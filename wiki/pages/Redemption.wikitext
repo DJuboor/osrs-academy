@@ -1,0 +1,16 @@
+{{Academy note|As this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+'''Redemption''' is a [[Prayer]] at level 49.
+
+== What it does ==
+* When a hit leaves you alive but under a tenth of your Hitpoints level, it heals you by a quarter of your Prayer level (24 at 99, rounded down), drains all your prayer points and switches every prayer off.
+* A hit that kills you outright does not trigger it.
+
+== Drain ==
+Its drain number is 6: with no prayer bonus it drains 0.1 points every 2 ticks, a point every 20 ticks. See [[Prayer flicking]].
+
+== With other prayers ==
+Only one of [[Protect from Melee]], [[Protect from Missiles]], [[Protect from Magic]], [[Retribution]], [[Redemption]] and [[Smite]] can be on at a time: switching one on switches the others off.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Prayer]]

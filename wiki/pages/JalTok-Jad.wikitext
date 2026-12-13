@@ -1,0 +1,32 @@
+{{Academy note|JalTok-Jad is later content brought into this world from Old School RuneScape's [[The Inferno]], as this world's code runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+'''JalTok-Jad''' is the Inferno's stronger [[TzTok-Jad]]. One is wave 67, three are wave 68, and one comes to [[TzKal-Zuk]]'s aid when Zuk falls to 480 hitpoints.
+
+== Getting there ==
+In [[The Inferno]], under [[Mor Ul Rek]]: a fire cape given to TzHaar-Ket-Keh lets you in, and he comes on waves 67 and 68 and at TzKal-Zuk.
+
+== Stats ==
+{| class="wikitable"
+! Level !! Hitpoints !! Max hit !! Attack speed !! Size
+|-
+| 900 || 350 || 113, any style || 8 ticks (9 each for the three of wave 68) || 5×5
+|}
+
+== His attacks ==
+* Each attack is '''ranged or magic''' at random, and from beside you (not diagonally) '''melee''' as well, each of the three styles then equally likely.
+* He shows which by his animation as he starts it. His ranged and magic attacks '''land 4 ticks later''', wherever you stand, and your protection prayer is read '''as they land''': the right prayer on in that tick makes the hit 0, whatever you had on when he started it.
+* His melee lands at once and is read for prayer as he swings, as other monsters' attacks are.
+* With the zaryte crossbow, ruby dragon bolts (e) and Rigour about two shots in three land on him; with a toxic blowpipe about half.
+
+== His healers ==
+* When he first falls to half his hitpoints (175), he calls '''[[Yt-HurKot]]''' along his north side: five on wave 67, three on wave 68 and at Zuk.
+* Each healer beside him heals him 15 to 24 every 4 ticks until you hit it. A healer you have hit stops healing and fights you in melee, up to 18 every 4 ticks. Yt-HurKot have 90 hitpoints.
+
+== At TzKal-Zuk ==
+The Jad that comes at 480 appears behind you and attacks the [[Ancestral Glyph]] until you hit him; then he turns on you. His healers come as above.
+
+== See also ==
+* [[The Inferno]]
+* [[TzKal-Zuk]]
+* [[TzTok-Jad]]
+
+[[Category:Academy pages]] [[Category:Bosses]]

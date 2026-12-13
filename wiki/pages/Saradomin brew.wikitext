@@ -1,0 +1,13 @@
+{{Academy note|What a dose does in this world, from the engine. Doses are 2 [[game tick]]s apart at the fastest (see [[Combo eating]]); a dose does not put your next attack back. The 2009 article follows.}}
+A dose of '''Saradomin brew''' heals, and can heal you above your Hitpoints level.
+
+== Drinking it ==
+* '''Heals''' 2 plus 15% of your Hitpoints level, rounded down (16 at 99). It can take you above your Hitpoints level, up to 15% over it plus 2 (115 at 99).
+* '''Raises Defence''' by 2 plus 20% of your Defence level (21 at 99, to 120), counted from your real level, as a [[Super defence]] does.
+* '''Lowers Attack, Strength, Ranged and Magic''' by 10% of each level, rounded down (9 at 99), every dose, from where they stand: four doses take 36 off each at 99. A [[Super restore]] dose brings them back; a [[Super attack]], [[Super strength]] or [[Ranging potion]] dose raises them again.
+* It can be drunk in the same tick as food and a karambwan: see [[Combo eating]].
+* Comes in 4, 3, 2 and 1 doses; the empty vial is kept.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Herblore]]

@@ -1,0 +1,16 @@
+{{Academy note|As this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+'''Smite''' is a [[Prayer]] at level 52.
+
+== What it does ==
+* Every hit you deal to a player that does damage drains a quarter of that damage from their prayer points (a hit of 20 drains 5). It does nothing to monsters.
+* It works with every combat style.
+
+== Drain ==
+Its drain number is 2: with no prayer bonus it drains 0.3 points every 2 ticks, a point every 6⅔ ticks. Each point of prayer bonus makes it drain 1/30 slower. See [[Prayer flicking]] for how drain is counted.
+
+== With other prayers ==
+Only one of [[Protect from Melee]], [[Protect from Missiles]], [[Protect from Magic]], [[Retribution]], [[Redemption]] and [[Smite]] can be on at a time: switching one on switches the others off. It can be on beside [[Piety]] or any other boosting prayer.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Prayer]]

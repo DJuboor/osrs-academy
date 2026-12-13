@@ -1,0 +1,15 @@
+{{Academy note|As this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+'''Eagle Eye''' is a [[Prayer]] at level 44, the strongest Ranged prayer of 2009.
+
+== What it does ==
+* Raises your Ranged by 15% of your level, for combat: both how often your shots land and how hard they hit.
+
+== Drain ==
+Its drain number is 3: with no prayer bonus it drains 0.2 points every 2 ticks, a point every 10 ticks. Each point of prayer bonus makes it drain 1/30 slower. See [[Prayer flicking]] for how drain is counted.
+
+== With other prayers ==
+Switching it on switches off the other Ranged and Magic prayers (Sharp Eye, Hawk Eye, Mystic Will, Mystic Lore, [[Mystic Might]], [[Rigour]], Augury) and every Attack or Strength prayer, [[Chivalry]] and [[Piety]] among them. It can be on beside a Defence prayer such as Steel Skin, and beside the protection prayers.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Prayer]]

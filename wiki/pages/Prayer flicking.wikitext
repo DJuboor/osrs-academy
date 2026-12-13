@@ -1,0 +1,42 @@
+{{Academy note|Prayer flicking as this world's engine allows it, from its prayer drain and the moment it reads a protection prayer. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+'''Prayer flicking''' is switching a prayer on only for the ticks it is needed and off again, so that it drains few or no prayer points. Its most common form is turning a protection prayer on for the tick a monster or player attacks.
+
+== How prayer drains ==
+* While at least one prayer is on, the game counts the ticks since the first went on. On every second tick of that count, each prayer that is on drains its share.
+* A prayer's share is 0.6 ÷ (its drain number × (1 + prayer bonus ÷ 30)) points. Prayer points drain in fractions: the orb shows whole points.
+* Turning every prayer off sets the count back to 0.
+* So a prayer that is on for one tick and off the next is never charged. Switching the same prayer off and on again in one tick keeps it on and the count running.
+
+{| class="wikitable"
+! Prayers !! Drain number !! Points every 2 ticks (no prayer bonus) !! A point every
+|-
+| [[Piety]], [[Chivalry]], [[Smite]], [[Rigour]], Augury, Protect from Summoning || 2 || 0.3 || 6⅔ ticks
+|-
+| [[Protect from Magic]], [[Protect from Missiles]], [[Eagle Eye]], [[Mystic Might]], [[Ultimate Strength]], [[Incredible Reflexes]], Steel Skin || 3 || 0.2 || 10 ticks
+|-
+| [[Protect from Melee]] || 4 || 0.15 || 13⅓ ticks
+|-
+| Rock Skin, Superhuman Strength, Improved Reflexes, Hawk Eye, Mystic Lore, [[Redemption]] || 6 || 0.1 || 20 ticks
+|-
+| Thick Skin, Burst of Strength, Clarity of Thought, Sharp Eye, Mystic Will, [[Retribution]] || 12 || 0.05 || 40 ticks
+|-
+| Rapid Heal, [[Protect Item]] || 18 || 0.033 || 60 ticks
+|-
+| Rapid Restore || 26 || 0.023 || 86⅔ ticks
+|}
+Prayers that are on together drain the sum of their shares: Piety and Protect from Melee together lose 0.45 points every 2 ticks.
+
+== When a protection prayer counts ==
+* Against almost every attack, a [[Protect from Melee|protection prayer]] counts if it is on in the tick the attack goes out: the hit is rolled and cut then, and lands later. Switching the prayer on after the swing does not stop that hit, and switching it off afterwards does not let it through.
+* [[TzTok-Jad]]'s and [[JalTok-Jad]]'s ranged and magic attacks are read as they land, 4 ticks after he starts them: the right prayer must be on in that tick.
+* Against monsters a protection prayer stops the hit (some bosses' attacks go through it); against players it takes 40% off.
+
+== Offensive prayers ==
+A prayer's boost to Attack, Strength, Defence, Ranged or Magic counts on the tick you attack or are attacked while it is on, so a boosting prayer flicked on for the tick of your own swing gives its full boost to that swing.
+
+== See also ==
+* [[Prayer]]
+* [[Game tick]]
+* [[Protect from Melee]], [[Protect from Missiles]], [[Protect from Magic]]
+
+[[Category:Academy pages]] [[Category:Prayer]]

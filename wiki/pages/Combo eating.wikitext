@@ -1,0 +1,32 @@
+{{Academy note|Combo eating as this world's engine allows it, from its eating and drinking clocks. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+'''Combo eating''' is eating a piece of food, drinking a potion and eating a [[Cooked karambwan]] in the same [[game tick]], so that all three heal at once. It lets a player heal far more in one tick than a single bite does, which matters most in player-versus-player fights, where an opponent's next hits can take everything a single shark gives back.
+
+== The rules ==
+The game keeps three clocks for every player: one for food, one for potions, and one for the karambwan, which every other bite and dose must also wait for.
+{| class="wikitable"
+! You take !! It needs !! Then
+|-
+| Food (a shark, a lobster and the like) || no food in the last 2 ticks, and no karambwan in the last 2 ticks || no more food for 2 ticks; your next attack comes 3 ticks later
+|-
+| A potion dose || no dose in the last tick, and no karambwan in the last 2 ticks || no more doses for 1 tick
+|-
+| A cooked karambwan || no karambwan in the last 2 ticks || no food, dose or karambwan for 2 ticks; your next attack comes 3 ticks later
+|}
+So in one tick:
+* '''Food, then a potion, then a karambwan''' all go through: food and a potion do not stop a karambwan.
+* A karambwan '''first''' stops the food and the potion that tick.
+* Two pieces of ordinary food never go in the same tick; the second waits 3 ticks.
+
+Each bite of food and each karambwan puts your next attack back by 3 ticks, counted from when the attack was due (or from now, if it was already due), so a shark and a karambwan together cost 6 ticks of attacking. Potions cost none.
+
+== How much it heals ==
+* A [[Shark]] heals 20 and a [[Cooked karambwan]] 18: 38 in one tick, on top of whatever the potion gives.
+* A [[Saradomin brew]] dose heals 2 plus 15% of your Hitpoints level (16 at 99) and can take you above your Hitpoints level, up to 15% over it plus 2; a shark or karambwan eaten at full health does not.
+* A shark, a brew and a karambwan in one tick heal 54 at 99 Hitpoints.
+
+== See also ==
+* [[Game tick]]
+* [[Attack speed]]
+* [[Saradomin brew]]
+
+[[Category:Academy pages]] [[Category:Combat]]

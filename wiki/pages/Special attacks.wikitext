@@ -78,11 +78,14 @@ A '''special attack''' is a stronger or stranger attack that some weapons can ma
 |-
 | [[Dorgeshuun crossbow]] || 75% || Always lands if the target is not fighting anyone. Lowers the target's Defence by the damage dealt, if not already lowered.
 |-
+| [[Zaryte crossbow]] || 75% || '''Evoke''': one bolt with accuracy x2. If it lands, an enchanted bolt's effect always fires, where it can work on the target (a diamond bolt's hit can reach 126% of your max).
+|-
 | [[Rune thrownaxe]] || 10% per target || In a multicombat area, the axe bounces to another target within 5 tiles after each hit, spending 10% more energy per bounce while you have it. Bounce hits always land.
 |-
 | [[Morrigan's javelin]] || 50% || A normal hit, then the target bleeds the same amount again, 5 damage every 3 ticks.
 |-
 | [[Morrigan's throwing axe]] || 50% || Damage from 20% to 120% of your max. A player hit is hamstrung for 100 ticks: their run energy drains four times faster.
 |}
+The [[Toxic blowpipe]] has no special attack in this world.
 
 [[Category:Academy pages]] [[Category:Combat]]

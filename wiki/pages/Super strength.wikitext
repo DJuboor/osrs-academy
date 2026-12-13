@@ -1,0 +1,11 @@
+{{Academy note|What a dose does in this world, from the engine. Doses are 2 [[game tick]]s apart at the fastest (see [[Combo eating]]); a dose does not put your next attack back. The 2009 article follows.}}
+A dose of '''Super strength''' raises your Strength by 5 plus 15% of your Strength level, rounded down: 19 at 99, to 118.
+
+== Drinking it ==
+* The boost counts from your real level: a second dose while boosted brings you back up to the same peak, never above it.
+* Comes in 4, 3, 2 and 1 doses; the empty vial is kept.
+* With a [[Super attack]] dose it makes up the melee boost most fighters bring; [[Saradomin brew]] lowers Strength again.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Herblore]]

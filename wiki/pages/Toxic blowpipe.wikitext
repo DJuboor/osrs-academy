@@ -1,0 +1,30 @@
+{{Academy note|The toxic blowpipe is later content brought into this world from Old School RuneScape, where [[Zulrah]] drops its fang. Here it is made and fired as Old School's is, from this world's code. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+The '''toxic blowpipe''' is a two-handed ranged weapon that fires darts very fast. It is loaded with Zulrah's scales and with darts.
+
+== Stats ==
+{| class="wikitable"
+! Ranged attack !! Ranged strength !! Attack speed !! Range !! Needs
+|-
+| +30 || +20, plus the loaded dart's || 3 ticks; 2 on Rapid || 5 tiles; 7 on Longrange || 75 Ranged
+|}
+* Two-handed: no shield with it. Weighs 0.5 kg. It cannot be traded.
+* The dart it fires is not worn: the blowpipe holds up to 16,383 darts of one kind and up to 16,383 scales. A [[Dragon dart|dragon dart]] adds +20 ranged strength. Arrows or bolts worn in the ammunition slot add nothing to its hits.
+* It has no special attack in this world.
+
+== Firing it ==
+* Each shot uses a dart and, two times in three, a scale. Ava's devices save darts as they do for thrown darts.
+* With no scales: "Your blowpipe needs to be charged with Zulrah's scales." With no darts: "Your blowpipe contains no darts." Either stops your attack.
+* A hit lands 1 + (0.3 × the distance in tiles), rounded up, ticks after the shot.
+* '''Venom''': one hit in four envenoms a monster (every hit, while you wear a charged serpentine helm). Venom hits 6 every 30 ticks, 2 more each time, up to 20. Monsters immune to poison are immune to venom.
+
+== Making it ==
+* A chisel on a tanzanite fang at 78 Fletching (120 XP) makes the empty blowpipe.
+* Use Zulrah's scales and unpoisoned darts on it to load it. An empty blowpipe dismantles into 20,000 scales.
+See [[Zulrah]] for the fang, the scales and the rest of its drops.
+
+== See also ==
+* [[Zulrah]]
+* [[Attack speed]]
+* [[TzKal-Zuk]], where it is the Inferno kit's second weapon
+
+[[Category:Academy pages]] [[Category:Equipment]]

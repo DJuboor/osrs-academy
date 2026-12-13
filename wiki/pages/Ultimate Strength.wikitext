@@ -1,0 +1,15 @@
+{{Academy note|As this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+'''Ultimate Strength''' is a [[Prayer]] at level 31.
+
+== What it does ==
+* Raises your Strength by 15% of your level, for combat: a bigger melee max hit.
+
+== Drain ==
+Its drain number is 3: with no prayer bonus it drains 0.2 points every 2 ticks, a point every 10 ticks. Each point of prayer bonus makes it drain 1/30 slower. See [[Prayer flicking]] for how drain is counted.
+
+== With other prayers ==
+Switching it on switches off the other Strength prayers (Burst of Strength, Superhuman Strength), [[Chivalry]] and [[Piety]], and every Ranged or Magic prayer. It can be on beside [[Incredible Reflexes]] and Steel Skin, and beside the protection prayers.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Prayer]]

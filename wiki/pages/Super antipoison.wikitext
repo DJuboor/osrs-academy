@@ -1,0 +1,12 @@
+{{Academy note|What a dose does in this world, from the engine. The 2009 article follows.}}
+A dose of '''super antipoison''' cures poison and keeps it off.
+
+== Drinking it ==
+* Cures poison at once.
+* Gives 6 minutes of immunity to poison; a message says when it runs out ("Your poison immunity has expired."). Dying ends it.
+* Drunk while you are envenomed, it ends the venom in place of its next hit ("The antipoison neutralises the venom."). Its immunity does not keep venom from taking hold; anti-venom does (see [[Zulrah]]).
+* Comes in 4, 3, 2 and 1 doses; the empty vial is kept.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Herblore]]

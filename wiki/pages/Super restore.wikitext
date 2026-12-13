@@ -1,0 +1,12 @@
+{{Academy note|What a dose does in this world, from the engine. Doses are 2 [[game tick]]s apart at the fastest (see [[Combo eating]]); a dose does not put your next attack back. The 2009 article follows.}}
+A dose of '''super restore''' brings back lowered stats and prayer points.
+
+== Drinking it ==
+* Every skill below its real level but Hitpoints (Attack, Strength, Defence, Ranged, Magic, Prayer and the rest) goes up by 8 plus 25% of its real level, rounded down (32 at 99), and never above its real level. A boosted skill is left as it is.
+* Your prayer points go up by 8 plus 25% of your Prayer level (32 at 99), up to your Prayer level. With a holy wrench in your pack it is 27% (34 at 99).
+* It undoes what [[Saradomin brew]] takes from Attack, Strength, Ranged and Magic, and does not touch the brew's Defence boost or the hitpoints it gave.
+* Comes in 4, 3, 2 and 1 doses; the empty vial is kept.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Herblore]]

@@ -1,0 +1,27 @@
+{{Academy note|How the two standards of [[Castle Wars]] are taken, carried, dropped and captured, as this world's code runs it.}}
+Each team in [[Castle Wars]] has a '''standard''' (a flag) on the stand on its castle's top floor. A team scores by carrying the other team's standard to its own stand.
+
+== Taking it ==
+* "Capture" on the '''enemy's stand''' takes their standard if it is there: "You take the Zamorak standard!" (or Saradomin). "The standard isn't here." if it is not.
+* The standard is '''two-handed''': taking it moves your weapon and shield to your pack, so you need a free pack space for each. Without them: "You don't have enough inventory space to hold the standard."
+* You can hold one standard at a time.
+* A '''yellow arrow''' over the carrier shows everyone where the standard is.
+
+== Scoring ==
+* Carry it to '''your own team's stand''' and use "Capture" on it. It scores only if your own standard is on its stand: "Your own standard must be on its stand before you can capture."
+* A capture is told to everyone in the game, and the enemy's standard goes straight back to its stand.
+* The team with more captures when the 20 minutes end wins.
+
+== Dropping and returning ==
+* The carrier '''drops''' it where they stand on dying or on taking it off. A dropped standard lies on the ground with a "Take" option, and the yellow arrow points to it.
+* Anyone may '''take''' a dropped standard. An enemy carries it on; its own team, picking it up inside its own castle, returns it to its stand at once.
+* A dropped standard nobody takes returns to its stand after '''2 minutes'''.
+* A standard that falls where it cannot lie returns to its stand at once, as does one its own team drops inside its own castle.
+* A carrier of their '''own''' team's standard who walks into their own castle returns it to the stand.
+* A carrier who logs out or leaves the game sends it back to its stand.
+
+== Where it cannot go ==
+* You cannot leave the game by the exit portal while holding a standard: "You can't leave while you are holding a standard."
+* You cannot take it into a respawn room: "You can't take a standard into the respawn room."
+
+[[Category:Academy pages]] [[Category:Minigames]]

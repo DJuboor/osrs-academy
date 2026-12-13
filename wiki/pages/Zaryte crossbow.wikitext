@@ -1,0 +1,31 @@
+{{Academy note|The zaryte crossbow is later content brought into this world from Old School RuneScape, where [[Nex]] drops it. Here it is fired as Old School's is, from this world's code. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+The '''zaryte crossbow''' is the strongest crossbow in this world, dropped by [[Nex]]. It is one-handed, so a shield can be worn with it.
+
+== Getting one ==
+One of [[Nex]]'s unique drops, shared out by each player's part of the damage (see [[Nex]]). It can be traded, so it can also be bought on the [[Grand Exchange]].
+
+== Stats ==
+{| class="wikitable"
+! Ranged attack !! Defence (stab / slash / crush / magic / ranged) !! Attack speed !! Range !! Needs
+|-
+| +110 || +14 / +14 / +15 / +15 / +17 || 6 ticks; 5 on Rapid || 8 tiles; 10 on Longrange, a tile more than other crossbows || 80 Ranged
+|}
+* It fires what a [[Rune crossbow]] fires, and [[dragon bolts]] too, which no other crossbow here fires. Its damage comes from the bolts: [[Dragon bolts|ruby dragon bolts (e)]] have +122 ranged strength.
+* Weighs 6 kg. It can be traded.
+
+== Bolt effects ==
+* Every enchanted bolt's effect is a tenth stronger fired from it, except jade's and topaz's. Ruby's Blood Forfeit takes 22% of the target's hitpoints instead of 20%, at most 110 (100 from other crossbows), and costs you a tenth of your own hitpoints as usual. Diamond's Armour Piercing can reach 126% of your max hit instead of 115%.
+* The chance of an effect is the bolt's own: against a player ruby 11%, diamond 5%, onyx 10%; against a monster ruby 6%, diamond 10%, onyx 11%, which this world raises to {{World|bolt_chance|6}}, {{World|bolt_chance|10}} and {{World|bolt_chance|11}}.
+
+== Special attack: Evoke ==
+* Costs 75% of the special bar.
+* Fires one bolt with twice the accuracy. If it hits, the bolt's enchanted effect always fires, where the effect can work on that target; diamond's makes the hit up to 15% harder (26% with the crossbow's tenth).
+* A miss does nothing.
+
+== See also ==
+* [[Nex]]
+* [[Dragon bolts]]
+* [[Special attacks]]
+* [[TzKal-Zuk]], where it is the Inferno kit's main weapon
+
+[[Category:Academy pages]] [[Category:Equipment]]

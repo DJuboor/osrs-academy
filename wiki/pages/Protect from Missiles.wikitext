@@ -1,0 +1,18 @@
+{{Academy note|Protect from Missiles as this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article, under its other name Protect from Ranged, follows.}}
+'''Protect from Missiles''' (often called Protect from Ranged) is a [[Prayer]] at level 40. While it is on, its icon shows over your head for everyone to see.
+
+== What it does ==
+* '''Against monsters''': a ranged hit you are praying against does 0 damage. The [[Kalphite King]] and the [[Rise of the Six]] brothers' hits are only halved, and some bosses' specials ignore prayer.
+* '''Against players''': a ranged hit you are praying against does 40% less (60% of the roll, rounded down). An enchanted bolt's effect that takes a share of the target's hitpoints (ruby's) is not cut.
+* The hit is rolled, and the prayer read, in the tick the attack goes out, except [[TzTok-Jad]]'s and [[JalTok-Jad]]'s ranged attack, read as it lands 4 ticks after he starts it. See [[Prayer flicking]].
+* A [[Dragon scimitar]] special that lands on a player switches their protection prayers off.
+
+== Drain ==
+Its drain number is 3: with no prayer bonus it drains 0.2 points every 2 ticks, a point every 10 ticks. Each point of prayer bonus makes it drain 1/30 slower.
+
+== With other prayers ==
+Only one of [[Protect from Melee]], Protect from Missiles, [[Protect from Magic]], [[Retribution]], [[Redemption]] and [[Smite]] can be on at a time. Protect from Summoning can be on beside it.
+
+{{2009 article|Protect from Ranged}}
+
+[[Category:Academy pages]] [[Category:Prayer]]

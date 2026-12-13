@@ -1,4 +1,4 @@
-{{Academy note|This world adds November 2011's [[Polypore Dungeon]]: its fungal magi drop [[accursed ashes]], scattered for Prayer (below, under Burying bones), and December 2009's [[Ancient Curses]], a second prayer book of twenty curses up to Turmoil at 95, from [[The Temple at Senntisten]]. The 2009 article follows; for this world's rates see [[Prayer training]].}}
+{{Academy note|This world adds November 2011's [[Polypore Dungeon]]: its fungal magi drop [[accursed ashes]], scattered for Prayer (below, under Burying bones), and December 2009's [[Ancient Curses]], a second prayer book of twenty curses up to Turmoil at 95, from [[The Temple at Senntisten]]. It also has Old School RuneScape's [[Rigour]] and Augury, learnt from scrolls. How fast each prayer drains here, and the tick a protection prayer counts, are on [[Prayer flicking]]. The 2009 article follows; for this world's rates see [[Prayer training]].}}
 {{topright|[[Image:Prayer.gif|Prayer]]}}
 
 [[Image:Prayer_Detail.PNG|left|A detailed image of the prayer icon.]]
