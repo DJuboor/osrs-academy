@@ -223,11 +223,13 @@ class TournamentTest {
         now = 3 * P
         stepUntil(40) { q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
         assertTrue(Seat.seated(q), "in round 2's duel")
+        val foe = Repository.getPlayerByName(Ladder.matchOf(q.username)!!.foe(platform.live.Live.key(q))!!.character)!!
         q.skills.lifepoints = 1
         stepUntil(600) { !Seat.seated(q) }
         step(10)
         assertTrue(Tournaments.LOBBY.insideBorder(q.location), "in the lobby, not at ${q.location}")
         assertEquals(635, q.interfaceManager.overlay?.id)
+        assertTrue(Tournaments.LOBBY.insideBorder(foe.location), "the anchor that won waits in the lobby, not at ${foe.location}")
     }
 
     /** Two of the house meeting fight it out as any pair: the scripted anchor's fighter plays both sides, and the bracket
