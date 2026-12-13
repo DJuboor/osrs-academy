@@ -15,6 +15,10 @@ rows kept from the board as it stands. A session is ranked only while its task i
 the instruction, the environment, the guide, the schema and the kernel); an older one stays on the board, marked stale
 with the fingerprint it had, below the ranked rows.
 
+Each task cell also holds the bot's measurement on the private seeds (grade.measure: a scored task's kill rate and
+time or kills an hour, a match's or round's win rate against the panel and a team game's margin), which keeps moving
+where the rating has met the panel's ceiling.
+
 `score` is the climb's scalar for one checkpoint without the Bench's bots or private seeds: its row against each
 task's panel alone on the task's public practice seeds, rated as the verifier rates a bot (the panel's ratings held).
 """
@@ -116,23 +120,32 @@ def flipped(row: dict) -> dict:
     return row | {"a": row["b"], "b": row["a"], "result": {"win": "loss", "loss": "win"}.get(row["result"], row["result"])}
 
 
-def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, threads: int, path: pathlib.Path | None = None) -> dict:
-    """Every pair of players on the seeds (a round robin of groups in a round): the head-to-head record. With [path],
+def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, threads: int, path: pathlib.Path | None = None,
+         panel: set[str] | None = None) -> tuple[dict, dict[str, dict]]:
+    """Every pair of players on the seeds (a round robin of groups in a round): the head-to-head record, and each
+    player's measurement (grade.measure: a match's or round's in its games against the [panel]'s players). With [path],
     the games of a pair (a match's) or of a player alone (a score's) are kept there under the players' [ids] (a name
     and what it plays), and only those not yet kept are played: a row added to the board plays its own games alone. A
     round's groups are dealt from every player at once, so a round plays whole each time. A player that fails keeps
     none of its games."""
     kind = g.ARENAS[task].kind
     kept = json.loads(path.read_text()) if path and path.is_file() else {}
+
+    def measured(rows: list[dict]) -> dict[str, dict]:
+        return {p.name: g.measure(task, g.games_of(rows, p.name, None if panel is None else panel - {p.name})) for p in players}
+
     if kind == "round" or path is None:
-        got, _ = g.play(task, players, seeds, threads, kits=g.kits_for(task, seeds))
-        return g.h2h_scores(got, g.pairs([p.name for p in players])) if kind == "score" else got
+        got, raw = g.play(task, players, seeds, threads, kits=g.kits_for(task, seeds))
+        if kind == "score":
+            return g.h2h_scores(got, g.pairs([p.name for p in players])), {n: g.measure(task, f) for n, f in raw["facts"].items()}
+        return got, measured(raw["fights"])
     if kind == "score":
         todo = [p for p in players if ids[p.name] not in kept]
-        got, _ = g.play(task, todo, seeds, threads) if todo else ({}, {})
-        kept |= {ids[n]: v for n, v in got.items() if not next(p for p in todo if p.name == n).failed}
-        scores = {p.name: got.get(p.name) or kept[ids[p.name]] for p in players}
-        out = g.h2h_scores(scores, g.pairs([p.name for p in players]))
+        got, raw = g.play(task, todo, seeds, threads) if todo else ({}, {"facts": {}})
+        kept |= {ids[n]: {"scores": v, "facts": raw["facts"][n]} for n, v in got.items() if not next(p for p in todo if p.name == n).failed}
+        done = {p.name: {"scores": got[p.name], "facts": raw["facts"][p.name]} if p.name in got else kept[ids[p.name]] for p in players}
+        out = g.h2h_scores({n: d["scores"] for n, d in done.items()}, g.pairs([p.name for p in players]))
+        measures = {n: g.measure(task, d["facts"]) for n, d in done.items()}
     else:
         games: dict[tuple[str, str], list[dict]] = {}
         todo = []
@@ -149,12 +162,13 @@ def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, t
         failed = {p.name for p in players if p.failed}
         kept |= {f"{ids[a.name]} {ids[b.name]}": games[a.name, b.name] for a, b in todo
                  if (a.name, b.name) in games and not {a.name, b.name} & failed}
-        out = g.h2h_duel([r for rs in games.values() for r in rs])
+        rows = [r for rs in games.values() for r in rs]
+        out, measures = g.h2h_duel(rows), measured(rows)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(kept) + "\n")
     log.info("%s: %d of %d %s played, the rest kept", task, len(todo), len(players) if kind == "score" else len(g.pairs(players)),
              "players" if kind == "score" else "pairs")
-    return out
+    return out, measures
 
 
 def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, refs: dict,
@@ -190,7 +204,8 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     if cache:
         here = pathlib.Path(g.__file__).parent
         path = cache / f"{task}-{sha_of(fingerprint(task, tasks_dir), sha, *(here / f for f in ('grade.py', 'botrun.py', 'unified.py')))[:16]}.json"
-    h2h = play(task, ok, {p.name: sha_of(p.name, plays[p.name])[:16] for p in ok}, seeds, threads, path)
+    h2h, measured = play(task, ok, {p.name: sha_of(p.name, plays[p.name])[:16] for p in ok}, seeds, threads, path,
+                         {n for n, k in kind.items() if k in ("panel", "reference")})
     for p in players:
         p.close()
     rated = [p for p in ok if not p.failed]  # a bot that failed during play is out of the fit
@@ -205,8 +220,10 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
             row.setdefault("sessions", []).append({"task": task, "job": s["job"], "fingerprint": s["fingerprint"], "tokens": s["tokens"],
                                                    "cost_usd": cost(s["tokens"], s["model"], prices)})
         if p.name in keep:
+            m = measured[p.name]
             row["tasks"][task] = {"rating": round(r[p.name], 1), "lo": round(ci[p.name][0], 1), "hi": round(ci[p.name][1], 1),
-                                  **{k: v for k, v in g.tally(h2h, p.name).items() if k in ("games", "win_share", "score_share")}}
+                                  **{k: v for k, v in g.tally(h2h, p.name).items() if k in ("games", "win_share", "score_share")},
+                                  "measure": m | {"said": g.said(task, m)}}
         else:
             row["tasks"][task] = {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": p.failed or "failed"}
     return sha

@@ -670,7 +670,13 @@ async function league() {
     const shade = (v, top) => v > 0 && top > 0 ? ' g' + Math.max(1, Math.round(5 * Math.min(1, v / top) ** 3)) : '';  // the page's CSP allows no inline style: five classes
     let runs = {};  // "<row>|<task>" -> its Bench run's replay on the map
     const watch = (r, t, text) => { const u = r.kind === 'bench' && runs[`${r.name}|${t}`]; return u ? `<a href="${esc(u)}" title="Watch its run on a practice seed">${text}</a>` : text; };
-    const cell = (x, top, r, t) => x == null ? '<td class="dim">-</td>' : x.status ? `<td class="dim" title="${esc(x.status)}">0</td>` : `<td class="t${shade(x.rating, top)}">${watch(r, t, Math.round(x.rating))}</td>`;
+    // a task's measurement under its rating, short (the whole of it on hover): a kill rate and the ticks a kill took, kills
+    // an hour, the win rate and a team game's margin
+    const pct = v => v ? Math.round(100 * v[0]) + '%' : '-';
+    const short = m => m.kill_rate ? pct(m.kill_rate) + (m.kill_ticks ? ` · ${fmt(Math.round(m.kill_ticks[0]))}t` : '')
+        : m.kills_per_hour ? `${m.kills_per_hour[0].toFixed(1)}/h` : pct(m.win_rate) + (m.margin ? ` · ${m.margin[0] >= 0 ? '+' : ''}${m.margin[0].toFixed(1)}` : '');
+    const measured = x => x.measure ? `<small class="lg-m" title="${esc(x.measure.said || '')}">${short(x.measure)}</small>` : '';
+    const cell = (x, top, r, t) => x == null ? '<td class="dim">-</td>' : x.status ? `<td class="dim" title="${esc(x.status)}">0</td>` : `<td class="t${shade(x.rating, top)}">${watch(r, t, Math.round(x.rating))}${measured(x)}</td>`;
     const named = r => r.kind === 'bench' && Object.keys(runs).some(k => k.startsWith(r.name + '|')) ? `<a href="/map?${new URLSearchParams({ bot: r.name })}" title="Its replays on the map">${modelName(r)}</a>` : modelName(r);
     const money = v => v == null ? '-' : '$' + (v < 1 ? v.toFixed(3) : v.toFixed(2));
     const tag = r => r.kind === 'reference' ? ' <small>ours</small>'

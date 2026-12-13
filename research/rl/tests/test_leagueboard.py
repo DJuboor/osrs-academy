@@ -172,7 +172,7 @@ def test_a_row_added_to_the_board_plays_its_own_games_alone_the_rest_kept(tmp_pa
 
     def play(task, players, seeds, threads, against=None, kits=None):
         played.extend(p.name for p in players)
-        return {p.name: [float(ord(p.name[0]))] for p in players}, {}
+        return {p.name: [float(ord(p.name[0]))] for p in players}, {"facts": {p.name: [{"killed": 1.0, "ticks": 100.0}] for p in players}}
     monkeypatch.setattr(g, "PROCS", 1)
     monkeypatch.setattr(g, "match", match)
     monkeypatch.setattr(g, "play", play)
@@ -183,14 +183,18 @@ def test_a_row_added_to_the_board_plays_its_own_games_alone_the_rest_kept(tmp_pa
         lb.play(task, old, ids, {}, 1, path)
         played.clear()
         # When a row is added before the others, a second time with its bot changed
-        got = lb.play(task, [Bot("a"), *old], ids, {}, 1, path)
+        got, measured = lb.play(task, [Bot("a"), *old], ids, {}, 1, path, set("bcd"))
         first = list(played)
         played.clear()
         lb.play(task, [Bot("a"), *old], ids | {"a": "a1"}, {}, 1, path)
-        # Then each time it alone plays (its pairs, or itself), and the record is the whole round robin's
+        # Then each time it alone plays (its pairs, or itself), the record is the whole round robin's, and every bot is
+        # measured, a kept one from its kept games
+        assert sorted(measured) == list("abcd")
         if task == "jad":
             assert first == ["a"] and played == ["a"]
             assert got == g.h2h_scores({n: [float(ord(n))] for n in "abcd"}, g.pairs(list("abcd")))
+            assert measured["b"] == measured["a"] and measured["b"]["kill_rate"][0] == 1.0
         else:
             assert first == [("a", "b"), ("a", "c"), ("a", "d")] == played
             assert got == {a: {b: [2, 0, 0] for b in "abcd" if b > a} for a in "abc"}
+            assert measured["a"]["win_rate"][0] == 1.0 and measured["d"]["games"] == 4
