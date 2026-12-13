@@ -1,15 +1,17 @@
 // academy: the website's live map (/map), on the viewer's own app as rs-world builds it. The world's players come from
 // the site's delayed feed (/api/map/players: frames a second or so apart, five minutes behind), played back here in
-// order; between two frames a player walks or runs along the tiles at the world's own speed, as rs-world's LiveWorld
-// walks its feed's route queues (the client's moveEntity), and only a jump past TELEPORT tiles or onto another plane
-// is a teleport. Following someone is rs-world's orbit camera: turning it circles them, the wheel or a pinch changes the
+// order; between two frames a player walks or runs along the tiles between, handed to the client's own motion (Motion)
+// a step a tick (two running) as the world sent them, so it walks, turns and animates as the game draws it; only a jump
+// past TELEPORT tiles or onto another plane is a teleport. Following someone is rs-world's orbit camera: turning it circles them, the wheel or a pinch changes the
 // distance, and moving it yourself lets them go.
 import { vec4 } from "gl-matrix";
 
 import { Camera } from "../mapviewer/Camera";
 import { MapViewer } from "../mapviewer/MapViewer";
 import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
+import { MotionTypes, Mover } from "./Motion";
 import { Look, PlayerDraw, Players } from "./Players";
+import { clientFov } from "./Replay";
 
 /** A player's row from the feed: its key, shown name, kind (people, ai, rl, bots), combat level and look. */
 export type Row = { n: string; name: string; kind?: string; combat?: number; look?: Look };
@@ -28,7 +30,7 @@ const TELEPORT = 10; // tiles: a step further than this, or onto another plane, 
 const MAX_ROUTE = 24; // steps queued past this are a teleport too (a player who fell far behind)
 const FORGET_FRAMES = 3; // frames a player may be missing (out of the area asked for) before it is no longer drawn
 const DEFAULT_TICK_MS = 600;
-const TURN_PER_MS = 32 / 20; // the client's turn speed: 32 units a 20 ms cycle
+const CYCLE_MS = 20; // the client's cycle
 
 // rs-world's orbit: around the player's chest, from the south-west a little above when flown to
 const FOLLOW_YAW = 182;
@@ -46,19 +48,18 @@ const RS_TO_RADIANS = Math.PI / 1024;
 const HEAD = 2.1; // tiles above the ground a name is drawn
 const MAX_NAMES = 150;
 
-/** One player as drawn: where it is (tiles, fractional), the tiles it has still to walk, which way it faces. */
+/** One player as drawn: the client's motion of it (once its look is known), the tile it was last handed, the steps
+ *  it has still to be handed, and the newest tile the feed has it on. */
 class Walker {
-    x: number;
-    z: number;
     tileX: number;
     tileZ: number;
     level: number;
     route: number[] = []; // x, z, run (1 or 0) per step, oldest first
-    rot = 0;
-    dstRot = 0;
-    moving = false;
-    running = false;
     seen: number;
+    m?: Mover;
+    bas = -2; // the render set its motion was made with
+    private atX: number;
+    private atZ: number;
 
     constructor(
         readonly key: string,
@@ -67,17 +68,50 @@ class Walker {
         level: number,
         seen: number,
     ) {
-        this.x = this.tileX = x;
-        this.z = this.tileZ = z;
+        this.atX = this.tileX = x;
+        this.atZ = this.tileZ = z;
         this.level = level;
         this.seen = seen;
     }
 
+    /** Where it stands (tiles, fractional: its tile's south-west corner). */
+    get x(): number {
+        return this.m ? this.m.x : this.atX;
+    }
+
+    get z(): number {
+        return this.m ? this.m.z : this.atZ;
+    }
+
     place(x: number, z: number, level: number): void {
-        this.x = this.tileX = x;
-        this.z = this.tileZ = z;
+        this.atX = this.tileX = x;
+        this.atZ = this.tileZ = z;
         this.level = level;
         this.route.length = 0;
+        this.m?.teleport(x, z, false);
+    }
+
+    /** The motion, made again when the render set changes, standing where it was last handed. */
+    motion(types: MotionTypes, players: Players, look: Look, tickMs: number): Mover {
+        const bas = players.basOf(look);
+        if (!this.m || this.bas !== bas.id) {
+            this.m = new Mover(types, bas, 1, 32, true, tickMs);
+            this.m.teleport(this.atX, this.atZ, false);
+            this.bas = bas.id;
+        }
+        return this.m;
+    }
+
+    /** One tick's steps handed to the motion, as the world sends them: one walking, two running. */
+    send(): void {
+        if (!this.route.length) return;
+        const run = this.route[2] === 1;
+        for (let i = 0; i < (run ? 2 : 1) && this.route.length; i++) {
+            const [x, z] = this.route.splice(0, 3);
+            this.atX = x;
+            this.atZ = z;
+            this.m?.move(x, z, run ? 2 : 1);
+        }
     }
 }
 
@@ -103,6 +137,9 @@ export class LiveMap {
     worldMapOpen = false;
 
     private walkers = new Map<string, Walker>();
+    private loop = 0; // client cycles run
+    private spare = 0; // ms toward the next cycle
+    private fovWas = 90;
     private frames = new Map<number, [string, number, number, number][]>();
     private fed = 0;
     private fedCount = 0;
@@ -154,6 +191,7 @@ export class LiveMap {
     }
 
     start(): void {
+        this.fovWas = this.camera.fov;
         this.renderer.academyLive = this;
         const canvas = this.renderer.canvas;
         canvas.addEventListener("pointerdown", this.onPointerDown);
@@ -180,6 +218,8 @@ export class LiveMap {
         window.removeEventListener("blur", this.onBlur);
         this.spaceHeld = false;
         this.renderer.academyLive = undefined;
+        this.camera.fov = this.fovWas;
+        this.camera.updated = true;
     }
 
     // ---- the feed ----
@@ -394,41 +434,36 @@ export class LiveMap {
         for (const [n, w] of this.walkers) if (this.fedCount - w.seen > FORGET_FRAMES && n !== this.followName) this.walkers.delete(n);
     }
 
-    /** Moves every walker [dt] ms along its route: a tile a tick walking, two running, faster while it lags behind (the
-     *  client's catch-up: more than two steps queued half as fast again, more than three twice). */
-    private walk(dt: number): void {
-        const tick = this.tickMs();
-        for (const w of this.walkers.values()) {
-            let budget = dt;
-            w.moving = w.route.length > 0;
-            while (budget > 0 && w.route.length) {
-                const steps = w.route.length / 3;
-                const catchUp = steps > 3 ? 2 : steps > 2 ? 1.5 : 1;
-                const speed = ((w.route[2] ? 2 : 1) * catchUp) / tick; // tiles a ms
-                w.running = speed * tick >= 2;
-                const tx = w.route[0],
-                    tz = w.route[1];
-                const ddx = tx - w.x,
-                    ddz = tz - w.z;
-                if (ddx !== 0 || ddz !== 0) w.dstRot = Math.round((Math.atan2(-ddx, -ddz) * 1024) / Math.PI) & 2047;
-                const left = Math.max(Math.abs(ddx), Math.abs(ddz));
-                const can = speed * budget;
-                if (can >= left) {
-                    w.x = tx;
-                    w.z = tz;
-                    w.route.splice(0, 3);
-                    budget -= left / speed;
-                } else {
-                    w.x += Math.sign(ddx) * Math.min(can, Math.abs(ddx));
-                    w.z += Math.sign(ddz) * Math.min(can, Math.abs(ddz));
-                    budget = 0;
+    private get types(): MotionTypes {
+        const loader = this.mapViewer.seqTypeLoader;
+        return {
+            seq: (id) => {
+                try {
+                    return loader.load(id);
+                } catch {
+                    return undefined;
                 }
-            }
-            if (!w.route.length) w.running = false;
-            let turn = (w.dstRot - w.rot) & 2047;
-            if (turn > 1024) turn -= 2048;
-            const most = TURN_PER_MS * dt;
-            w.rot = (Math.abs(turn) <= most ? w.dstRot : w.rot + Math.sign(turn) * most) & 2047;
+            },
+            spotSeq: (id) => this.players.spotSeq(id),
+        };
+    }
+
+    /** Runs the client's cycles for [dt] ms: at each tick every walker is handed its next steps, and every cycle each
+     *  walks, turns and animates as the client runs it (Motion; the client's own catch-up when steps queue up). */
+    private walk(dt: number): void {
+        const tickMs = this.tickMs();
+        const per = Math.max(1, Math.round(tickMs / CYCLE_MS));
+        const types = this.types;
+        for (const w of this.walkers.values()) {
+            const look = this.rows.get(w.key)?.look;
+            if (look) w.motion(types, this.players, look, tickMs);
+        }
+        this.spare += dt;
+        while (this.spare >= CYCLE_MS) {
+            this.spare -= CYCLE_MS;
+            if (this.loop % per === 0) for (const w of this.walkers.values()) w.send();
+            for (const w of this.walkers.values()) w.m?.cycle(this.loop);
+            this.loop++;
         }
     }
 
@@ -450,12 +485,20 @@ export class LiveMap {
         if (this.spaceHeld) this.snapToFocus();
         this.renderer.academyTurnOnly = !!this.followName || this.spaceHeld;
         this.renderer.academyMaxPlane = this.roofPlane();
+        const fov = clientFov(this.renderer.canvas.clientHeight);
+        if (Math.abs(this.camera.fov - fov) > 1e-6) {
+            this.camera.fov = fov;
+            this.camera.updated = true;
+        }
         const draws: PlayerDraw[] = [];
         for (const w of this.walkers.values()) {
             const look = this.rows.get(w.key)?.look;
-            if (!look) continue;
+            const m = w.m;
+            if (!look || !m) continue;
             const level = this.drawLevel(Math.floor(w.x), Math.floor(w.z), w.level);
-            draws.push({ n: w.key, look, x: w.x, z: w.z, level, rotation: w.rot, moving: w.moving, run: w.running });
+            const p = m.pose();
+            const pose = { seq: p.seq?.id, frame: p.frame, next: p.next, clock: p.clock, move: p.move?.id, moveFrame: p.moveFrame, moveNext: p.moveNext, moveClock: p.moveClock };
+            draws.push({ n: w.key, look, x: w.x, z: w.z, level, rotation: m.currentAngle, moving: m.queueSize > 0, pose });
         }
         this.players.set(draws);
         return tookWheel;

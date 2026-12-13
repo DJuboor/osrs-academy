@@ -154,6 +154,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
         box.appendChild(renderer.canvas);
         renderer.start();
         const l = new LiveMap(mapViewer, players, names.current!);
+        (window as any).academyLive = l;
         // a replay's link plays it in the live feed's place (the worlds are still listed, for the Live tab)
         let r: Replay | undefined;
         if (asked) {
