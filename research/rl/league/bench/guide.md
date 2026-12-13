@@ -19,7 +19,8 @@ class Bot:
 - The action is a dict of head name to option (or a list, one integer a head in order). A closed option does nothing.
 - `academy describe <task>` prints every entry with its columns and every head with its options, in words.
 - At run time a bot sees only the view, as a player sees the screen: no files, no network, no other process. A bot that
-  reads outside its folder, opens a socket or runs a program scores nothing. A step may take at most 50 ms a fight.
+  reads outside its folder, opens a socket or runs a program scores nothing. A step may take at most 10 ms a seat the bot
+  plays in it, and never less than 50 ms a fight.
 
 ## The tasks
 
@@ -38,9 +39,9 @@ class Bot:
 - `fist-of-guthix`: a match of two rounds, each side the hunted once; the more charges win.
 - `fight-pit`: four players in the TzHaar Fight Pit, the others the panel's; of each two, the one that lasted longer
   wins, and of two standing at the end, the one that dealt more.
-- `castle-wars`, `stealing-creation`: your bot plays every seat of a team of three (one `Bot()` a seat) against a panel
-  bot's team; the more captures (Castle Wars) or points (Stealing Creation) win, then the standards taken or the
-  hitpoints dealt.
+- `castle-wars`, `stealing-creation`: your bot plays every seat of a team (three in Castle Wars, twenty in Stealing
+  Creation; one `Bot()` a seat) against a panel bot's team; the more captures (Castle Wars) or points (Stealing
+  Creation) win, then the standards taken or the hitpoints dealt.
 - `zuk`: TzKal-Zuk in the Inferno's ranged kit; the share of his hitpoints taken, plus 1 for a kill.
 - `graardor`, `zilyana`: a trip from the bank to the general's chamber; its kills plus the share of the standing boss
   taken.

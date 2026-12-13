@@ -135,3 +135,16 @@ def test_the_served_checkpoint_plays_jad_as_a_reference_and_deals_damage():
     got = g.scored("jad", [p], g.draw_seeds("jad", 4, np.random.default_rng(1)), threads=2)
     # Then it scores on every seed (Jad's hitpoints taken)
     assert all(x > 0 for x in got["rl"]), got
+
+
+@kernel
+def test_play_sharded_over_processes_is_play_in_one():
+    # Given three of bounty-hunter's panel bots on two seeds
+    task = "bounty-hunter"
+    seeds = g.draw_seeds(task, 2, np.random.default_rng(5))
+    players = g.local_bots(BENCH / task / "tests" / "panel", Schema(task), ["baseline", "starter", "rando"])
+    # When they play their three pairings in this process and over three forked shards
+    one, _ = g.play(task, players, seeds, 2, procs=1)
+    three, _ = g.play(task, players, seeds, 2, procs=3)
+    # Then the head-to-head records are the same
+    assert one == three

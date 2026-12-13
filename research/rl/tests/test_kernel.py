@@ -2457,7 +2457,7 @@ def sc_unalike(w: list[dict], k: list[dict], roles: list[str]) -> tuple[list[str
     """sc_games' world rows `w` against its kernel rows `k`: a line for each key and the keys not shown equivalent. A key
     is equivalent when the 90% interval of its difference of means lies inside its margin, the larger of its floor (0.05
     for a rate, a tenth of the world's mean otherwise, at least 0.1; the lead's a tenth of the world's mean total) and
-    4.8/sqrt(n) of the world's per-game SD, n the world's games. The interval resamples whole games, a place's two seats
+    4.8/sqrt(n) of the world's per-game SD, n the world's games. The interval resamples whole games, a place's seats
     averaged in each: seats that share a game share its fights, so their rows are not independent draws. The SD term
     makes the test decidable at any n: with eight kernel games to one the difference's SD is about 1.06/sqrt(n) of the
     per-game SD and the interval's half-width 1.645 of that, so an equal key lands inside its margin 99.6% of the time
@@ -2511,13 +2511,14 @@ def test_sc_unalike_resamples_games_and_floors_the_margin_by_the_worlds_games():
 @pytest.mark.parametrize("noise", [0.0, 0.3])
 def test_stealing_creation_games_alike_in_the_world_and_the_kernel(noise):
     # Given KernelStealingCreationGoldenTest's plan (with `noise` of its acts drawn) on games of two teams in SC_PLACES' roles
-    # (each place its role's levels, its job and style), a game on each world (the world's own generators) and many in the
-    # kernel, on a short clock
+    # taken in turn (each place its role's levels, its job and style), a game on each world (the world's own generators) and
+    # many in the kernel, on a short clock
     from rs_rl.kernel import KernelStealingCreationEnv
-    side = int(os.environ.get("RS_KERNEL_SC_TEAM", len(SC_PLACES)))
+    side = int(os.environ.get("RS_KERNEL_SC_TEAM", 20))  # the game's twenty a side
     seats, steps, ticks = 2 * side, int(os.environ.get("RS_KERNEL_SC_STEPS", 3000)), int(os.environ.get("RS_KERNEL_SC_TICKS", 600))
-    places = SC_PLACES[:side]
+    places = [SC_PLACES[p % len(SC_PLACES)] for p in range(side)]
     roles = [r for r, _, _ in places]
+    kinds = list(dict.fromkeys(roles))  # each role once: its places' seats pooled in a game
     # the world's seats: the first half blue; the kernel's: blue and red alternating
     w_place, w_blue = [k % side for k in range(seats)], [k < side for k in range(seats)]
     k_place, k_blue = [k // 2 for k in range(seats)], [k % 2 == 0 for k in range(seats)]
@@ -2526,12 +2527,13 @@ def test_stealing_creation_games_alike_in_the_world_and_the_kernel(noise):
     kernel = KernelStealingCreationEnv(games * seats, seats=seats, ticks=ticks, roles=[roles[p] for p in k_place] * games, contract=world.contract)
     contract = world.contract
     pick = lambda pl, key: [places[p][key] for p in pl]
+    kind = lambda pl: [kinds.index(roles[p]) for p in pl]
     # When each plays its games
-    w = sc_games(world, steps, 41, sc_policy(contract, noise, pick(w_place, 2) * len(SC_WORLDS), pick(w_place, 1) * len(SC_WORLDS)), w_place, w_blue, contract)
-    k = sc_games(kernel, steps, 43, sc_policy(contract, noise, pick(k_place, 2) * games, pick(k_place, 1) * games), k_place, k_blue, contract)
-    # Then the share run to the budget, a game's steps, both teams' total score and blue's lead over red, and each place's
+    w = sc_games(world, steps, 41, sc_policy(contract, noise, pick(w_place, 2) * len(SC_WORLDS), pick(w_place, 1) * len(SC_WORLDS)), kind(w_place), w_blue, contract)
+    k = sc_games(kernel, steps, 43, sc_policy(contract, noise, pick(k_place, 2) * games, pick(k_place, 1) * games), kind(k_place), k_blue, contract)
+    # Then the share run to the budget, a game's steps, both teams' total score and blue's lead over red, and each role's
     # own score, damage dealt and taken, deaths and familiars summoned are equivalent (sc_unalike)
-    lines, failed = sc_unalike(w, k, roles)
+    lines, failed = sc_unalike(w, k, kinds)
     for line in lines:
         print(f"sc noise {noise} {line}")
     world.close(), kernel.close()
