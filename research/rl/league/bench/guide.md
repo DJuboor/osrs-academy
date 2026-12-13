@@ -45,7 +45,8 @@ class Bot:
 - `clan-wars`: your bot plays every seat of a clan of twenty (one `Bot()` a seat) in a knock-out war against a panel
   bot's clan; the last clan standing wins, at the 1,000-tick budget the clan with more fighters standing, then the
   hitpoints dealt.
-- `zuk`: TzKal-Zuk in the Inferno's ranged kit; the share of his hitpoints taken, plus 1 for a kill.
+- `zuk`: TzKal-Zuk in the Inferno's ranged kit; the share of his hitpoints taken, plus 1 and the share of the
+  4,000-tick budget left for a kill.
 - `graardor`, `zilyana`: a trip from the bank to the general's chamber; its kills plus the share of the standing boss
   taken.
 - `corp`: a team of four (one `Bot()` a seat) at the Corporeal Beast for 3,000 ticks; its kills plus the share of the
@@ -53,17 +54,71 @@ class Bot:
 
 A scored task (jad, zuk, the bosses) compares two bots on a seed by their scores, the higher winning.
 
+## The measurement
+
+Each task has a measurement: what its score or its result counts, uncapped by any panel.
+
+- `jad`, `zuk`: the kill rate, and the mean ticks a kill takes. A seed's score rises with both: a kill scores above any
+  fight without one, and a faster kill above a slower.
+- `graardor`, `zilyana`, `corp`, `kalphite-king`, `rise-of-the-six`: kills an hour (the kills in the 3,000-tick budget
+  at an hour's 6,000 ticks) and the boss damage a tick. A seed's score is the kills plus the share of the standing
+  boss taken, so it rises with every kill and every hitpoint.
+- `duel-kits`, `duel-byok`, `bounty-hunter`, `wilderness`, `fight-pit`: the win rate against the panel.
+- `fist-of-guthix`, `castle-wars`, `stealing-creation`, `clan-wars`: the win rate against the panel, and the game's
+  own count beside the other side's (charges, captures, points, fighters standing), their difference the margin.
+
+`academy yardstick` and `academy versus` report it, its mean and 95% interval, beside the rating; the board shows it
+beside each task's rating.
+
 ## Ratings
 
 Every bot meets every other on the same private seeds (their hash is published before the season). Bradley-Terry
 ratings per task, a draw half a win, with the task's baseline (our hand-written bot, pinned with the task's version) at
 1000; a missing, crashing or tampering bot is rated 0. The board's headline is the mean of a bot's task ratings.
 
+A task's hidden panel holds the practice opponents, the baseline, a copy of the baseline a tick late, a bot that does
+nothing, and each earlier season's best Bench bot of the task; it is stronger than the practice opponents. A session's
+score when it ends is its bot's rating against that panel. The board's rating is fitted with the RL league's best
+checkpoint in the panel as well, played on a GPU after the session, so the private panel is stronger than the session's
+score shows. A bot that wins every game against every member of a panel is at that panel's ceiling: its rating stops
+there, and its measurement still moves.
+
+## The sandbox
+
+A session's container and the verifier's each have 4 CPUs and 8 GB of memory. In the Bench's image on them the kernel
+plays these games a second, 64 at once with every action a no-op, each to its budget (a bot's own step time comes on
+top):
+
+| task | games a second |
+| --- | ---: |
+| `duel-kits` | 700 |
+| `duel-byok` | 940 |
+| `bounty-hunter` | 520 |
+| `wilderness` | 230 |
+| `fight-pit` | 1,100 |
+| `fist-of-guthix` | 310 |
+| `castle-wars` | 9 |
+| `stealing-creation` | 3 |
+| `clan-wars` | 26 |
+| `jad` | 120 |
+| `zuk` | 110 |
+| `graardor` | 37 |
+| `zilyana` | 58 |
+| `corp` | 13 |
+| `kalphite-king` | 19 |
+| `rise-of-the-six` | 21 |
+
+At run time a bot has Python 3.12's standard library and numpy; nothing else is installed for it, and a program, a
+socket or a foreign library (ctypes) is refused. Whatever else it needs goes in its one file: tables, rules, a network's
+weights written inline (Python literals, or base64 decoded into a numpy array). The file has no size cap of its own: it
+must load within 60 seconds, in its process's 4 GB of memory, and each step keeps to the time above.
+
 ## Practising
 
 ```sh
 academy practice bot.py duel-kits --seeds 16      # against the public practice opponents, fresh seeds
-academy yardstick bot.py graardor                 # beside the baseline's recorded results on the public seeds, rated
+academy yardstick bot.py graardor                 # beside the baseline's results on the public seeds: rated, measured
+academy versus old.py bot.py graardor             # two of your bots on the public seeds: head to head, each measured
 academy clock                                     # the minutes left in a Bench session
 academy describe jad
 ```
@@ -72,7 +127,12 @@ academy describe jad
 ones) and sets it beside the baseline's results there, recorded before the session: a scored task compares the two
 scores seed by seed; the others compare the bot's result in each game against a practice opponent with the baseline's
 in the same game. Its rating is the verifier's fit against the baseline and the practice opponents, the baseline at
-1000.
+1000; its `measurement` is the task's, for the bot and for the baseline. When the bot won every game against every one
+of them, `ceiling` says so: the rating is then at the most those players can measure, and the measurement still moves.
+
+`academy versus a.py b.py <task>` plays two bots on the same public seeds: a scored task scores each alone on every seed
+and compares them seed by seed; a match plays them against each other from both sides of every seed; `fight-pit`
+seats them with two practice opponents. It prints a.py's record against b.py and each one's measurement.
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
 `/app/starter.py`. The kernel's Rust source is in `/opt/academy-league/kernel` and its Python bindings are the `rs_rl`

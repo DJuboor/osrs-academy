@@ -35,12 +35,14 @@ def test_head_to_head_from_scores_counts_the_higher_score_a_win():
     assert g.tally(h, "b")["score_share"] == 0.5
 
 
-def test_a_zuk_fight_scores_the_share_taken_and_1_for_the_kill():
+def test_a_zuk_fight_scores_the_share_taken_then_1_and_the_budget_left_for_the_kill():
     info = np.zeros(13)
-    info[9] = 0.25  # Zuk's hitpoints left
+    info[9], info[8] = 0.25, 4000  # Zuk's hitpoints left at the budget
     assert g.score_of("zuk", info) == 0.75
-    info[2], info[9] = 1, 0.0
-    assert g.score_of("zuk", info) == 2.0
+    # a kill in 3,000 ticks and one in 1,000: the faster one scores higher, both above any fight he survives
+    info[2], info[9], info[8] = 1, 0.0, 3000
+    slow, info[8] = g.score_of("zuk", info), 1000
+    assert 2.0 < slow < g.score_of("zuk", info) == 2.75
 
 
 def test_a_trip_scores_its_kills_and_the_share_of_the_standing_boss_taken():
@@ -50,6 +52,72 @@ def test_a_trip_scores_its_kills_and_the_share_of_the_standing_boss_taken():
     info[10] = 0.0  # the boss not up again: nothing standing
     assert g.score_of("zilyana", info) == 2.0
     assert g.score_of("corp", info, kills=3.0) == 3.0
+
+
+def test_a_trips_score_keeps_rising_with_its_kills_and_the_damage_on_the_next():
+    # Given trips of the fixed budget: more kills (a faster pace) or more of the next boss taken
+    info = np.zeros(40)
+    got = []
+    for kills in range(6):
+        for left in (1.0, 0.75, 0.5, 0.25):
+            info[24], info[10] = kills, left
+            got.append(g.score_of("graardor", info))
+    # Then each scores above the last: no number of kills where the score stops rising
+    assert all(b > a for a, b in zip(got, got[1:])), got
+
+
+def test_the_measurement_of_kills_is_their_rate_and_time_and_of_trips_kills_an_hour():
+    # Given four Zuk fights, two kills
+    zuk = [{"killed": 1.0, "ticks": 1000.0}, {"killed": 1.0, "ticks": 3000.0}, {"killed": 0.0, "ticks": 4000.0}, {"killed": 0.0, "ticks": 2500.0}]
+    m = g.measure("zuk", zuk)
+    # Then half were killed, a kill took 2,000 ticks on average, and the interval holds the mean
+    assert m["kill_rate"][0] == 0.5 and m["kill_ticks"][0] == 2000.0
+    assert m["kill_rate"][1] <= 0.5 <= m["kill_rate"][2]
+    assert g.said("zuk", m) == "50% killed, 2,000 ticks a kill"
+    # And a trip of the 3,000-tick budget with three kills is six an hour, its damage over the ticks it lasted
+    trip = g.measure("graardor", [{"kills": 3.0, "dealt": 600.0, "ticks": 3000.0}])
+    assert trip["kills_per_hour"][0] == 6.0 and trip["damage_per_tick"][0] == 0.2
+
+
+def test_the_measurement_of_games_is_the_win_rate_and_a_team_games_margin_from_each_side():
+    # Given two Castle Wars games of a against b, b's side of the count kept in the row
+    rows = [{"a": "a", "b": "b", "seed": 0, "side": 0, "result": "win", "for": 3.0, "against": 1.0},
+            {"a": "a", "b": "b", "seed": 0, "side": 1, "result": "loss", "for": 0.0, "against": 2.0},
+            {"a": "a", "b": "c", "seed": 0, "side": 0, "result": "draw", "for": 1.0, "against": 1.0}]
+    # Then b's games are its own side of them, and its measurement against a alone
+    games = g.games_of(rows, "b", {"a"})
+    assert [x["result"] for x in games] == ["loss", "win"] and games[0]["for"] == 1.0
+    m = g.measure("castle-wars", games)
+    assert m["win_rate"][0] == 0.5 and m["margin"][0] == 0.0 and m["for"][0] == 1.5
+    assert g.said("castle-wars", m) == "50% won, 1.5 captures to 1.5"
+    # And a duel has no count, only its win rate and score share
+    duel = g.measure("duel-kits", g.games_of(rows, "a"))
+    assert "margin" not in duel and duel["score_share"][0] == pytest.approx(0.5)
+
+
+def test_the_panel_grades_with_its_season_bots_and_rl_plays_the_hand_written_alone(tmp_path):
+    # Given a panel of a hand-written bot and a season's model-written bot
+    idle = "class Bot:\n    def step(self, view):\n        return {}\n"
+    (tmp_path / "panel" / "season").mkdir(parents=True)
+    (tmp_path / "panel" / "baseline.py").write_text(idle)
+    (tmp_path / "panel" / "season" / "s1-model.py").write_text(idle)
+    (tmp_path / "panel" / "season" / "s1-broken.py").write_text("class Bot(\n")
+    spec = {"panel": ["baseline"], "season": ["s1-model", "s1-broken"]}
+    (tmp_path / "panel" / "panel.json").write_text(json.dumps(spec))
+    # Then RL's paths get the hand-written bot alone
+    assert [p.name for p in g.panel_of("jad", tmp_path / "panel", graded=False)] == ["baseline"]
+    # And grading refuses a panel whose season bot will not play
+    with pytest.raises(RuntimeError, match="s1-broken"):
+        g.panel_of("jad", tmp_path / "panel", user=None)
+    # And without it, the season bot plays sandboxed, in a process of its own
+    (tmp_path / "panel" / "panel.json").write_text(json.dumps(spec | {"season": ["s1-model"]}))
+    panel = g.panel_of("jad", tmp_path / "panel", user=None)
+    try:
+        assert [(p.name, type(p).__name__) for p in panel] == [("baseline", "Local"), ("s1-model", "Sandboxed")]
+        assert not panel[1].failed, panel[1].failed
+    finally:
+        for p in panel:
+            p.close()
 
 
 @pytest.mark.parametrize("task, cols, a_wins", [

@@ -76,6 +76,41 @@ def test_the_yardstick_rates_the_baseline_itself_at_1000_every_game_a_draw(tmp_p
     vs = got["against_baseline"]
     assert vs["won"] == vs["lost"] == 0 and vs["drawn"] > 0, got
     assert got["interval"][0] <= 1000 <= got["interval"][1], got
+    # And its measurement is the baseline's, beside it
+    assert got["measurement"]["bot"] == got["measurement"]["baseline"], got["measurement"]
+
+
+@kernel
+def test_the_yardstick_says_when_a_bot_has_beaten_every_recorded_player_on_every_seed(tmp_path, monkeypatch):
+    # Given graardor's public seeds where every recorded player scored nothing (as Donut does)
+    folder = public(tmp_path, "graardor", 4)
+    ref = json.loads((folder / "yardstick.json").read_text())
+    ref["scores"] = {n: [0.0] * 4 for n in ref["players"]}
+    (folder / "yardstick.json").write_text(json.dumps(ref))
+    monkeypatch.setattr(academy, "practice_folder", lambda t: folder / "opponents")
+    # When the baseline's copy is measured there
+    got = academy.yardstick(str(BENCH / "graardor" / "tests" / "panel" / "baseline.py"), "graardor", threads=2, folder=folder)
+    # Then it says the rating is at its ceiling, and the measurement (kills an hour) is beside it
+    assert got["ceiling"] == academy.CEILING
+    assert got["measurement"]["bot"]["kills_per_hour"][0] > 0, got["measurement"]
+
+
+@kernel
+@pytest.mark.parametrize("task", ["graardor", "duel-kits", "fight-pit"])
+def test_versus_plays_two_bots_on_the_public_seeds_and_measures_each(tmp_path, monkeypatch, task):
+    # Given a task's public seeds
+    folder = public(tmp_path, task, 4)
+    monkeypatch.setattr(academy, "practice_folder", lambda t: folder / "opponents")
+    base, starter = str(BENCH / task / "tests" / "panel" / "baseline.py"), str(BENCH / task / "environment" / "starter.py")
+    # When the baseline plays the starter, and a copy of itself
+    got = academy.versus(base, starter, task, threads=2, folder=folder)
+    mirror = academy.versus(base, base, task, threads=2, folder=folder)
+    # Then the baseline leads the starter, each is measured, and against itself it is measured as itself
+    assert got["record"]["won"] > got["record"]["lost"], got
+    assert set(got["measurement"]) == {base, starter}
+    if task == "graardor":  # alone on each seed: the same bot does the same
+        assert mirror["record"]["won"] == mirror["record"]["lost"] == 0
+        assert mirror["measurement"][base] == mirror["measurement"][f"{base} (again)"]
 
 
 @kernel

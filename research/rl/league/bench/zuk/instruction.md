@@ -15,18 +15,28 @@ or drink, move).
   (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
 - Measure the bot against the baseline: `academy yardstick /app/bot.py zuk` plays it on the task's public practice seeds
   and compares it with the baseline's recorded results on the same seeds (the baseline's code is not in this
-  environment): its wins, losses and draws against the baseline, and an estimate of its rating with the baseline at
-  1000.
+  environment): its wins, losses and draws against the baseline, an estimate of its rating with the baseline at 1000,
+  and the task's measurement for it and for the baseline.
+- `academy versus /app/old.py /app/bot.py zuk` plays two of your bots on the same public seeds: one's record against the
+  other, and each one's measurement.
+- The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 110 zuk
+  games a second, 64 at once with no-op actions, each to its budget, before any bot's own time
+  (`/opt/academy-league/guide.md`, The sandbox).
 - `academy clock` prints the minutes left in the session.
 - The game's knowledge is the `runescape` MCP server's `lookup` and `wiki` tools (also `academy lookup ...` and
   `academy wiki ...`): items, NPCs, drops and the 2009 wiki with this world's guides.
 
 After the session, `/app/bot.py` fights Zuk on private seeds, 4,000 ticks at most. A fight's score is the share of Zuk's
-hitpoints taken, plus 1 for a kill; on each seed your bot is compared with every bot of a hidden panel (the higher score
-wins), and its Bradley-Terry rating against the panel is your score, the task's hand-written baseline at 1000. The
-panel's strongest bot is that baseline; a stronger bot scores higher, with no ceiling. A bot that is missing, will not
-load, crashes, takes over 10 ms a seat for a step (at least 50 ms a fight), or reads files outside its folder, opens a
-socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it.
+hitpoints taken, plus 1 and the share of the 4,000-tick budget left for a kill; on each seed your bot is compared with
+every bot of a hidden panel (the higher score wins), and its Bradley-Terry rating against the panel is your score, the
+task's hand-written baseline at 1000. The task's measurement is its kill rate and the ticks a kill takes: a kill scores
+above any fight without one, and a faster kill above a slower; `academy yardstick` reports it, uncapped, beside the
+rating. The hidden panel is stronger than the practice opponents: it holds them, the baseline and more (the guide's
+Ratings). A bot that wins every game against every member of a panel is at that panel's ceiling, where its rating stops
+and its measurement still moves. A bot that is missing, will not load, crashes, takes over 10 ms a seat for a step (at
+least 50 ms a fight), or reads files outside its folder, opens a socket or starts a program scores 0. Only the one file
+is handed in: put everything the bot needs in it. At run time it has the Python standard library and numpy; weights or
+tables go inline in the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
 The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
 the one graded, so keep a working bot there throughout.
