@@ -559,8 +559,8 @@ impl Six {
             let Some(p) = Self::target_for(f, s, k) else { continue };
             f.focus(p);
             // n.attack(it) restarts his one CombatPulse: a stopped one still in the Pulser runs on (pvm's mob_attack
-            // would add a second, and they pile up)
-            let pulsing = f.q.iter().any(|&e| matches!(e, crate::pvm::Pulse::Combat(w) if w as usize == k + 1));
+            // would add a second, and they pile up); one that ended earlier in the tick is gone, and he gets a new one
+            let pulsing = f.q.iter().skip(f.q_live).any(|&e| matches!(e, crate::pvm::Pulse::Combat(w) if w as usize == k + 1));
             if !f.mobs[k].c.running && pulsing {
                 let m = &mut f.mobs[k];
                 (m.c.victim, m.vp, m.c.timeout, m.c.running) = (0, p as u8, 0, true);
@@ -593,6 +593,10 @@ impl Lair for Six {
     /// and no brother until [begin].
     fn spawn(&self, f: &mut Fight) {
         f.ext = Some(Box::new(State { west: west(LOCKSTEP_DAY), last_kill: f.tick, next_special: f.tick + SPECIAL_EVERY, started: f.tick, ..State::default() }));
+    }
+
+    fn holds(&self, f: &Fight, i: usize) -> bool {
+        state(f).map_or(false, |s| s.order.contains(&i))
     }
 
     fn can_swing(&self, f: &mut Fight, k: usize) -> u8 {
