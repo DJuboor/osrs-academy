@@ -63,7 +63,7 @@ public class SpiritScorpionNPC extends Familiar {
 		charge();
 		owner.graphics(new Graphics(1355, 180), 2);
 		visualize(new Animation(6261), new Graphics(1354, 95));
-		Projectile.create(this, owner, 1355, 95, 50, 50, 10).send();
+		Projectile.create(this, owner, 1355, 95, 50, 50, 60).send();
 		return false;
 	}
 

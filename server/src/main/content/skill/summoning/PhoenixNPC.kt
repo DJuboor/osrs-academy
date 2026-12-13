@@ -78,7 +78,7 @@ class PhoenixFamiliarListeners : InteractionListener {
             setAttribute(phoenix, "ash-blast", getWorldTicks() + PhoenixNPC.BLAST_DELAY)
             phoenix.faceTemporary(target, 2)
             animate(phoenix as NPC, 11084)
-            Projectile.create(phoenix, target, 1982, 40, 30, 50, 50, 14, 255).send()
+            Projectile.create(phoenix, target, 1982, 40, 30, 50, 100, 14, 255).send()
             val place = target.location
             runTask(player, 3) {
                 target.graphics(Graphics(1984))

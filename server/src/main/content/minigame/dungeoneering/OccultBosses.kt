@@ -261,7 +261,7 @@ class Necrolord(npc: DungeonMonster) : BossFight(npc) {
             val near = dungeon.map.tile(npc.room, if (RandomFunction.random(2) == 0) 5 else 10, 5)
             FurnishedBosses.free(this).filter { AbandonedBosses.near(it, near, 4) }.randomOrNull()
         }
-        for (l in tiles) Projectile.create(npc.location, l, Dg.spot(2590), 65, 0, 30, 0, 16, 0).send()
+        for (l in tiles) Projectile.create(npc.location, l, Dg.spot(2590), 65, 0, 30, 60, 16, 0).send()
         runTask(npc, 2) {
             val id = Monsters.pick("Skeletal minion", dungeon.monsterLevel) ?: return@runTask
             for (l in tiles) {
@@ -336,7 +336,7 @@ class RuneboundBehemoth(npc: DungeonMonster) : BossFight(npc) {
                 npc.graphics(Bosses.gfx(2771))
                 val free = FurnishedBosses.free(this, 0, 15)
                 for (p in party()) free.filter { AbandonedBosses.near(it, p.location, 2) }.shuffled().take(4).forEach { l ->
-                    rain += l; Projectile.create(npc.location, l, Dg.spot(2414), 120, 0, 20, 0, 20, 0).send()
+                    rain += l; Projectile.create(npc.location, l, Dg.spot(2414), 120, 0, 20, 90, 20, 0).send()
                 }
             }
             8 -> {
@@ -445,7 +445,7 @@ class YkLagor(npc: DungeonMonster) : BossFight(npc) {
         channelling = false
         animate(npc, Bosses.anim(14525)); npc.graphics(Bosses.gfx(2754)); npc.sendChat("You dare steal my power?!")
         for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2733), 75, 50, 20, 0, 20, 0).send()
+            Projectile.create(npc, p, Dg.spot(2733), 75, 50, 20, 50, 20, 0).send()
             p.impactHandler.manualHit(npc, RandomFunction.random(max(CombatStyle.MAGIC, p) + 1), HitsplatType.NORMAL)
             p.graphics(Bosses.gfx(2755))
         }
@@ -551,7 +551,7 @@ class FleshSpoiler(npc: DungeonMonster) : BossFight(npc) {
         npc.isWalks = false; npc.setNeverWalks(true)
         val centre = dungeon.map.tile(npc.room, 8, 7)
         val tiles = FurnishedBosses.free(this).filter { AbandonedBosses.near(it, centre, 6) }.shuffled().take(5)
-        for (l in tiles) Projectile.create(npc.location, l, Dg.spot(2765), 150, 0, 30, 1, 40, 0).send()
+        for (l in tiles) Projectile.create(npc.location, l, Dg.spot(2765), 150, 0, 30, 90, 40, 0).send()
         runTask(npc, 3) {
             for (l in tiles) spawn += DungeonMonster(Dg.npc634(SPAWN + step), l, dungeon, npc.room).also { it.init(); party().randomOrNull()?.let { p -> it.attack(p) } }
         }
