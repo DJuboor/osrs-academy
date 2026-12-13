@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 # `just bench <model>[@effort] [task...]`: a model's Bench sessions (Harbor, on config.yaml's host), every task by default
-# and each in its own containers at once, then the board refitted (web/league.json). `oracle` and `nop` are Harbor's
-# agents (the baseline handed in; nothing handed in); any other model is a claude-code session (BENCH_AGENT names another
-# Harbor agent), its keys from <data_dir>/league/agent.env on the host. The host keeps the season's private seeds
-# (<data_dir>/league/seeds/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
-# <data_dir>/league/jobs.
+# and each in its own containers at once, then those tasks refitted on the board (web/league.json; the other tasks' rows
+# stay as they stand). Before a task's session its baseline and practice opponents play its public seeds (academy
+# record: the numbers `academy yardstick` sets a bot beside, the baseline's code staying out of the session), and the job
+# keeps the fingerprint of what its session saw (fingerprint.json: a session on an older one is shown stale). `oracle`
+# and `nop` are Harbor's agents (the baseline handed in; nothing handed in); any other model is a claude-code session
+# (BENCH_AGENT names another Harbor agent), its keys from <data_dir>/league/agent.env on the host. The host keeps the
+# season's private seeds (<data_dir>/league/seeds/<task>.json) and the offline lookup and wiki
+# (<data_dir>/league/snapshot); the jobs land in <data_dir>/league/jobs.
 set -euo pipefail
 cd "$(dirname "$0")"
 tasks=$(for t in */task.toml; do dirname "$t"; done | tr '\n' ' ')
@@ -45,7 +48,13 @@ for t in "$@"; do
   cp "$L/seeds/$t.json" "league/bench/$t/tests/private/seeds.json"
   cp "$L/snapshot/knowledge.json" "$L/snapshot/wiki.db" "league/bench/$t/environment/snapshot/"
   find "league/bench/$t" -type f -not -path "*/__pycache__/*" -exec touch {} +  # Docker skips a context file of the same size and second as the last build's
-  harbor run -p "league/bench/$t" "${run[@]}" -o "$L/jobs" --job-name "${row//[^A-Za-z0-9._-]/_}-$t-$stamp" -y -q > "$L/jobs/.$t-$stamp.log" 2>&1 &
+  # the yardstick's numbers, and the fingerprint of what the session sees (beside the job: the board ranks on it)
+  (job="${row//[^A-Za-z0-9._-]/_}-$t-$stamp"
+   fp=$(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/rl" academy-league:bench sh -c \
+     'academy record "$0" --bench /rl/league/bench >&2 && academy fingerprint "$0" --bench /rl/league/bench' "$t")
+   rc=0; harbor run -p "league/bench/$t" "${run[@]}" -o "$L/jobs" --job-name "$job" -y -q || rc=$?
+   [ ! -d "$L/jobs/$job" ] || printf '{"task": "%s", "fingerprint": "%s"}\n' "$t" "$fp" > "$L/jobs/$job/fingerprint.json"
+   exit $rc) > "$L/jobs/.$t-$stamp.log" 2>&1 &
   pids+=($!)
 done
 failed=0
@@ -57,7 +66,7 @@ mkdir -p "$L/seeds"
 docker run --rm -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl rlpool-train uv sync -q
 docker run --rm --network none --gpus all --cpu-shares 128 --memory 32g -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl \
   -v "$L/jobs:/jobs:ro" -v "$L/seeds:/seeds:ro" -v "$L:/out" -v "$R/rl-runs:/runs:ro" rlpool-train uv run -q --no-sync \
-  python -m rs_rl.academy board --jobs /jobs --tasks league/bench --seeds /seeds --reference league/bench/reference.json --out /out/board.json
+  python -m rs_rl.academy board --jobs /jobs --tasks league/bench --seeds /seeds --reference league/bench/reference.json --out /out/board.json --only "$@"
 exit $failed
 EOF
 scp -q "$host:${R#\~/}/league/board.json" "$root/web/league.json"

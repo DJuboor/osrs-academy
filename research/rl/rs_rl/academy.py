@@ -4,11 +4,15 @@ in the repository).
 
     academy describe duel-kits                  the view's entries and the action's heads, in words
     academy practice bot.py duel-kits           your bot against the public practice opponents (any task: describe's)
+    academy yardstick bot.py graardor           your bot beside the baseline's recorded results on the public seeds, rated
+    academy clock                               the minutes left in the session
     academy lookup "dragon claws"               the game's lookup, offline (as an MCP player has it)
     academy wiki TzTok-Jad --section "Fighting TzTok-Jad"
     academy mcp                                 lookup and wiki as an MCP server on stdio (tools named as the game's)
     academy grade jad bot.py --panel P --seeds S --out O      the verifier
-    academy board --jobs J --tasks T --seeds D --out board.json   every Bench bot rated, the board
+    academy board --jobs J --tasks T --seeds D --out board.json [--only T...]   every Bench bot rated, the board
+    academy record graardor --bench B           the baseline's and the practice opponents' results on the public seeds
+    academy fingerprint graardor --bench B      the sha256 of everything a session of the task sees (the board ranks on it)
 """
 from __future__ import annotations
 
@@ -64,6 +68,118 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
     return out
 
 
+# ---- the yardstick: the baseline's recorded results on the public seeds, never its code ----
+
+RANK = {"loss": 0, "draw": 1, "win": 2}
+
+
+def results_of(rows: list[dict], name: str) -> dict[tuple[str, int, int], str]:
+    """[name]'s result in each game of [rows] (match's or round's), keyed by (the other player, seed, side or seating)."""
+    flip = {"win": "loss", "loss": "win", "draw": "draw"}
+    out = {}
+    for r in rows:
+        if r["a"] == name:
+            out[(r["b"], r["seed"], r["side"])] = r["result"]
+        elif r["b"] == name:
+            out[(r["a"], r["seed"], r["side"])] = flip[r["result"]]
+    return out
+
+
+def record(task: str, bench: pathlib.Path, threads: int = 4) -> dict:
+    """The yardstick's data for [task] (bench/<task>): the baseline and the practice opponents on the task's public
+    seeds (environment/practice/seeds.json), the baseline first. A scored task keeps every one's score a seed; the
+    others keep the baseline's result in each of its games against the opponents. With them, the four's ratings among
+    themselves, the baseline at 1000."""
+    from . import grade as g
+    from .botview import Schema
+    schema = Schema(task)
+    root = bench / task
+    seeds, sha = g.seeds_of(root / "environment" / "practice" / "seeds.json")
+    players = g.local_bots(root / "tests" / "panel", schema, [g.BASELINE]) + g.local_bots(root / "environment" / "practice" / "opponents", schema)
+    names = [p.name for p in players]
+    doc: dict[str, Any] = {"task": task, "seeds_sha256": sha, "players": names}
+    if g.ARENAS[task].kind == "score":
+        doc["scores"] = g.scored(task, players, seeds, threads)
+        h2h = g.h2h_scores(doc["scores"], g.pairs(names))
+    else:  # the round robin holds the baseline's games as the yardstick plays a bot's (the same seats, seeds and sides)
+        h2h, raw = g.play(task, players, seeds, threads, kits=g.kits_for(task, seeds))
+        doc["games"] = [{"opponent": o, "seed": j, "side": s, "result": res} for (o, j, s), res in results_of(raw["fights"], g.BASELINE).items()]
+    doc["ratings"] = g.rate(h2h)[0]
+    return doc
+
+
+def yardstick(bot_py: str, task: str, threads: int = 2, folder: pathlib.Path | None = None) -> dict:
+    """[bot_py] on the task's public seeds beside the baseline's recorded results there (record's): its wins, losses
+    and draws against the baseline seed by seed (a scored task: the higher score on a seed; the others: its result in
+    each game against a practice opponent beside the baseline's in the same game), and its Bradley-Terry rating
+    against the recorded players' ratings, the baseline at 1000, as the verifier rates against its panel. Runs the bot
+    in this process."""
+    from . import grade as g
+    from .botview import Schema, load_bot
+    folder = folder or practice_folder(task).parent
+    if not (folder / "yardstick.json").is_file():
+        raise SystemExit(f"academy yardstick: no recorded baseline in {folder} (academy record {task} --bench <league/bench>)")
+    ref = json.loads((folder / "yardstick.json").read_text())
+    seeds, sha = g.seeds_of(folder / "seeds.json")
+    if sha != ref["seeds_sha256"]:
+        raise SystemExit(f"academy yardstick: {folder / 'yardstick.json'} was recorded on other seeds")
+    schema = Schema(task)
+    bot = g.Local("bot", load_bot(bot_py), schema)
+    names = ref["players"]
+    t0 = time.monotonic()
+    out: dict[str, Any] = {"task": task, "seeds": g.n_seeds(seeds)}
+    if g.ARENAS[task].kind == "score":
+        mine = g.scored(task, [bot], seeds, threads)["bot"]
+        scores = ref["scores"] | {"bot": mine}
+        h2h = g.h2h_scores(scores, [("bot", n) for n in names])
+        vs = h2h["bot"][g.BASELINE]
+        base = scores[g.BASELINE]
+        out["mean_score"] = {n: round(float(np.mean(v)), 3) for n, v in scores.items()}
+        out["behind_the_baseline"] = {j: [mine[j], base[j]] for j in range(len(mine)) if mine[j] < base[j]}
+    else:
+        opponents = g.local_bots(practice_folder(task), schema, names[1:])
+        h2h, raw = g.play(task, opponents, seeds, threads, against=bot, kits=g.kits_for(task, seeds))
+        theirs = {(r["opponent"], r["seed"], r["side"]): r["result"] for r in ref["games"]}
+        vs = [0, 0, 0]
+        for key, res in results_of(raw["fights"], "bot").items():
+            d = RANK[res] - RANK[theirs[key]]
+            vs[0 if d > 0 else 1 if d < 0 else 2] += 1
+    r, ci = g.rate(h2h, fixed=ref["ratings"])
+    w, lo, d = vs
+    n = max(1, w + lo + d)
+    out |= {"against_baseline": {"won": w, "lost": lo, "drawn": d, "win_share": round(w / n, 3), "score_share": round((w + d / 2) / n, 3)},
+            "rating": r["bot"], "interval": list(ci["bot"]),
+            "against": {o: dict(zip(("won", "lost", "drawn"), g.record(h2h, "bot", o))) for o in names if sum(g.record(h2h, "bot", o))},
+            "step_errors": bot.errors, "last_error": bot.error, "seconds": round(time.monotonic() - t0, 1)}
+    log.info("rated %.0f (%.0f-%.0f) on %d public seeds, the baseline at 1000", r["bot"], *ci["bot"], out["seeds"])
+    return out
+
+
+# ---- the session's clock ----
+
+SESSION_MINUTES = 30  # every Bench task's session ([agent] timeout_sec in its task.toml)
+
+
+def session_start(proc: pathlib.Path = pathlib.Path("/proc"), pid: int | None = None) -> float:
+    """When the session began (seconds since the epoch): the start of the oldest process this one descends from below
+    the container's init, the process the harness ran the agent in (a container exec's process has no parent inside
+    the container; a daemon's is init). The kernel keeps a process's start time: nothing in the session moves it."""
+    hz = os.sysconf("SC_CLK_TCK")
+    boot = next(float(x.split()[1]) for x in (proc / "stat").read_text().splitlines() if x.startswith("btime "))
+    pid = pid or os.getpid()
+    while True:
+        fields = (proc / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()  # after the command's name, which may hold spaces
+        ppid, start = int(fields[1]), int(fields[19])
+        if ppid in (0, 1):
+            return boot + start / hz
+        pid = ppid
+
+
+def clock(start: float, now: float) -> str:
+    gone = (now - start) / 60
+    return f"{max(0.0, SESSION_MINUTES - gone):.1f} minutes left of the session's {SESSION_MINUTES} ({gone:.1f} gone)"
+
+
 def main(argv: list[str] | None = None) -> None:
     from . import knowledge as kn
     from .botview import TASKS, Schema
@@ -78,6 +194,11 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--seeds", type=int, default=8, help="seeds drawn (a match's seed is played from either side, a round's in every seating)")
     s.add_argument("--seed", type=int, default=0, help="the draw's seed")
     s.add_argument("--threads", type=int, default=2)
+    s = sub.add_parser("yardstick", help="a bot beside the baseline's recorded results on the public seeds, rated")
+    s.add_argument("bot")
+    s.add_argument("task", choices=list(TASKS))
+    s.add_argument("--threads", type=int, default=2)
+    sub.add_parser("clock", help="the minutes left in the session")
     for name in ("lookup", "wiki"):
         s = sub.add_parser(name, help=f"the game's {name} tool, offline")
         s.add_argument("query", nargs="?")
@@ -110,6 +231,14 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--user", default="nobody")
     s.add_argument("--device", default="cuda", help="where a reference checkpoint runs")
     s.add_argument("--cuda-fraction", type=float, default=0.1, help="the share of the GPU's memory a checkpoint may take")
+    s.add_argument("--only", nargs="+", choices=list(TASKS), help="refit these tasks alone, the others' rows kept from --out's board")
+    s = sub.add_parser("record", help="the yardstick's data: the baseline and the practice opponents on the public seeds")
+    s.add_argument("task", choices=list(TASKS))
+    s.add_argument("--bench", type=pathlib.Path, required=True, help="the Bench's folder (the task's tests/panel and environment/practice)")
+    s.add_argument("--threads", type=int, default=4)
+    s = sub.add_parser("fingerprint", help="the sha256 of everything a session of the task sees and plays in")
+    s.add_argument("task", choices=list(TASKS))
+    s.add_argument("--bench", type=pathlib.Path, required=True, help="the Bench's folder in the repository's research/rl")
     s = sub.add_parser("seeds", help="draw a season's private seeds")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--n", type=int, default=32)
@@ -119,6 +248,10 @@ def main(argv: list[str] | None = None) -> None:
         print(Schema(a.task).describe())
     elif a.cmd == "practice":
         print(json.dumps(practice(a.bot, a.task, a.seeds, a.seed, a.threads), indent=1))
+    elif a.cmd == "yardstick":
+        print(json.dumps(yardstick(a.bot, a.task, a.threads), indent=1))
+    elif a.cmd == "clock":
+        print(clock(session_start(), time.time()))
     elif a.cmd in ("lookup", "wiki"):
         k = kn.Knowledge(a.snapshot)
         args = {"query": a.query, "slug": a.slug} | ({"kind": a.kind, "limit": a.limit} if a.cmd == "lookup" else {"section": a.section})
@@ -133,9 +266,17 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps(grade(a.task, a.bot, a.panel, a.seeds, a.out, a.published, a.threads, a.user or None)))
     elif a.cmd == "board":
         from .leagueboard import board
-        doc = board(a.jobs, a.tasks, a.seeds, a.reference, a.threads, a.user or None, a.device, a.cuda_fraction)
+        previous = json.loads(a.out.read_text()) if a.only and a.out.exists() else None
+        doc = board(a.jobs, a.tasks, a.seeds, a.reference, a.threads, a.user or None, a.device, a.cuda_fraction, a.only, previous)
         a.out.write_text(json.dumps(doc, indent=1) + "\n")
         log.info("%s: %d rows", a.out, len(doc["rows"]))
+    elif a.cmd == "record":
+        out = a.bench / a.task / "environment" / "practice" / "yardstick.json"
+        out.write_text(json.dumps(record(a.task, a.bench, a.threads)) + "\n")
+        log.info("%s: the baseline's results on the public seeds", out)
+    elif a.cmd == "fingerprint":
+        from .leagueboard import fingerprint
+        print(fingerprint(a.task, a.bench))
     elif a.cmd == "seeds":
         from .grade import draw_seeds
         a.out.write_text(json.dumps(draw_seeds(a.task, a.n, np.random.default_rng(int.from_bytes(os.urandom(8), "little")))) + "\n")

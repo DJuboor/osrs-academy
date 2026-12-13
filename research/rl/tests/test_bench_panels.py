@@ -44,3 +44,25 @@ def test_the_baseline_clearly_leads_its_panel_and_the_starter_beats_rando_and_do
              if n != g.BASELINE and n not in EXEMPT.get(task, ()) and x > 1000 - MARGIN}
     assert not close, (task, {n: round(x) for n, x in r.items()})
     assert r["starter"] > max(r["rando"], r["donut"]), (task, {n: round(x) for n, x in r.items()})
+
+
+ALL = sorted(t for t in TASKS if (BENCH / t / "task.toml").exists())
+
+
+@pytest.mark.parametrize("task", ALL)
+def test_a_tasks_session_holds_public_seeds_and_no_bot_near_the_baseline(task):
+    # Given the task's environment (all of it the session's)
+    env = BENCH / task / "environment"
+    # Then its public seeds are the task's own and not the private ones
+    seeds, sha = g.seeds_of(env / "practice" / "seeds.json")
+    assert seeds["task"] == task and g.n_seeds(seeds) > 0
+    assert sha != (BENCH / task / "tests" / "seeds.sha256").read_text().strip()
+    if SEEDS.is_dir():
+        assert seeds["master"] != g.seeds_of(SEEDS / f"{task}.json")[0]["master"]
+    # And no file of it is the baseline or a hidden panel bot built on it (lagged)
+    hidden = {(BENCH / task / "tests" / "panel" / f"{n}.py").read_bytes() for n in ("baseline", "lagged")}
+    shipped = [p for p in env.rglob("*") if p.is_file() and p.read_bytes() in hidden]
+    assert not shipped, shipped
+    # And its instruction names the yardstick and the clock
+    text = (BENCH / task / "instruction.md").read_text()
+    assert f"academy yardstick /app/bot.py {task}" in text and "academy clock" in text
