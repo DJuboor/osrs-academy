@@ -240,6 +240,20 @@ class LeagueReplaysTest {
             assertTrue(chunks.all { (it[3] shr 6) == (t shr 8) && (it[4] shr 6) == (t and 0xFF) }, "each from the template: $chunks")
             val red = content.minigame.stealingcreation.StealingCreationLayout.redBaseChunk(8)
             assertEquals(2, chunks.single { it[0] == base.x + red * 8 && it[1] == base.y + red * 8 }[6], "red's base turned half round")
+            // and the scenery the server put over the templates, which the client is sent as changes: each base's
+            // coloured force fields, the Fog and the two exit portals in, the template's plain fields and fog bank out
+            val L = content.minigame.stealingcreation.StealingCreationLayout
+            val scenery = body["scenery"] as Map<String, List<Any>>
+            val added = (scenery["added"] as List<List<Number>>).map { o -> o.map { it.toInt() } }
+            val ids = added.map { it[0] }
+            assertEquals(2, ids.count { it == L.EXIT_PORTAL }, "both exit portals: $added")
+            assertTrue(L.FOG_LOC in ids, "the Fog: $ids")
+            assertTrue(ids.any { it in L.BLUE_FIELDS } && ids.any { it in L.RED_FIELDS }, "both teams' fields: $ids")
+            assertTrue(ids.all { it == L.EXIT_PORTAL || it == L.FOG_LOC || it in L.BLUE_FIELDS || it in L.RED_FIELDS }, "only what was swapped in: $ids")
+            assertTrue(added.all { it[1] >= base.x && it[2] >= base.y }, "in the arena's own places")
+            val gone = (scenery["gone"] as List<Number>).map { it.toInt() }
+            assertTrue(L.FOG_BANK in gone, "the template's fog bank: $gone")
+            assertTrue(org.rs09.consts.Scenery.FORCE_FIELD_39489 in gone, "the template's plain force fields: $gone")
             val e = ((body["frames"] as List<Map<String, Any?>>)[0]["e"] as List<Map<String, Any?>>).single()
             assertEquals(listOf(base.x + 3L, base.y + 3L), listOf(e["x"], e["y"]))
         } finally {

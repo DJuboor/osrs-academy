@@ -78,6 +78,8 @@ export type ReplayBody = {
     copy?: { x: number; y: number; of_x: number; of_y: number } | null;
     /** an instance built of template chunks: each [x, y, level, fromX, fromY, fromLevel, rotation] */
     chunks?: number[][] | null;
+    /** the scenery the server put over those chunks' templates once built */
+    scenery?: { added: number[][]; gone: number[] } | null;
     x?: number;
     y?: number;
     z?: number;
@@ -454,7 +456,7 @@ export class Replay {
             this.body = d;
             this.roofWas = undefined;
             placed(d);
-            if (d.chunks?.length) this.renderer.academySetChunks(d.chunks);
+            if (d.chunks?.length) this.renderer.academySetChunks(d.chunks, d.scenery ?? undefined);
         } catch (e: any) {
             this.error = unread(e?.message);
             this.version++;

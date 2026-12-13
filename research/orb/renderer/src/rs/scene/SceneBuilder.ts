@@ -31,6 +31,10 @@ function readTerrainValue(buffer: ByteBuffer, newFormat: boolean, signed: boolea
     }
 }
 
+/** academy: an instance's scenery over its templates: "added" each [id, x, y, level, type, rotation]; "gone" the
+ *  template ids none of it keeps. */
+export type AcademyScenery = { added: number[][]; gone: number[] };
+
 /** academy: RT4 SceneGraph.rotateX/rotateY, a tile's place in a chunk turned [rotation] quarter turns. */
 function academyRotateX(rotation: number, y: number, x: number): number {
     const r = rotation & 3;
@@ -94,6 +98,7 @@ export class SceneBuilder {
         smoothUnderlays: boolean = false,
         locLoadType: LocLoadType = LocLoadType.MODELS,
         academyChunks?: number[][],
+        academyScenery?: AcademyScenery,
     ): Scene {
         const scene = new Scene(Scene.MAX_LEVELS, sizeX, sizeY);
         // academy: an instance's chunks in this scene, each [x, y, level, fromX, fromY, fromLevel, rotation], the planes
@@ -159,9 +164,19 @@ export class SceneBuilder {
             }
         }
 
+        const gone = new Set(academyScenery?.gone ?? []);
         for (const c of chunks) {
             const data = this.getLocData(c[3] >> 6, c[4] >> 6);
-            if (data) this.academyChunkLocs(scene, data, c, baseX, baseY, locLoadType);
+            if (data) this.academyChunkLocs(scene, data, c, baseX, baseY, locLoadType, gone);
+        }
+        // the scenery the server swapped in once it built them, sent to the client as changes
+        for (const [id, x, y, level, type, rotation] of academyScenery?.added ?? []) {
+            const sx = x - baseX;
+            const sy = y - baseY;
+            if (sx <= 0 || sy <= 0 || sx >= sizeX - 1 || sy >= sizeY - 1) continue;
+            const collisionLevel = (scene.tileRenderFlags[1][sx][sy] & 2) === 2 ? level - 1 : level;
+            this.addLoc(scene, level, sx, sy, id, type, rotation,
+                collisionLevel >= 0 ? scene.collisionMaps[collisionLevel] : undefined, locLoadType);
         }
 
         this.addTileModels(scene, smoothUnderlays);
@@ -334,6 +349,7 @@ export class SceneBuilder {
         baseX: number,
         baseY: number,
         locLoadType: LocLoadType,
+        gone: Set<number>,
     ): void {
         const [x, y, level, fromX, fromY, fromLevel, rotation] = c;
         const srcX = fromX & 0x38;
@@ -350,7 +366,7 @@ export class SceneBuilder {
                 const localX = (pos >> 6) & 0x3f;
                 const localY = pos & 0x3f;
                 const attributes = buffer.readUnsignedByte();
-                if (pos >> 12 !== fromLevel || localX < srcX || localX >= srcX + 8 || localY < srcY || localY >= srcY + 8)
+                if (gone.has(id) || pos >> 12 !== fromLevel || localX < srcX || localX >= srcX + 8 || localY < srcY || localY >= srcY + 8)
                     continue;
                 const locRotation = attributes & 0x3;
                 const type = this.locTypeLoader.load(id);

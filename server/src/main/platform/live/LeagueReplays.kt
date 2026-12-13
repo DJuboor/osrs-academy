@@ -148,7 +148,7 @@ object LeagueReplays {
     }
 
     private val SHOWN = setOf("id", "a", "b", "winner", "ko", "kind", "game", "match", "rules", "x", "y", "z", "start", "end", "hits", "weapon", "plays",
-        "kit", "kit_name", "marks", "left", "counts", "ticks", "frames", "copy", "chunks", "seats", "info", "task", "labels")
+        "kit", "kit_name", "marks", "left", "counts", "ticks", "frames", "copy", "chunks", "scenery", "seats", "info", "task", "labels")
 
     /** A replay's body as anyone may see it: the match and its frames, with the League's names for its sides; nothing
      *  of who plays a character (its actor kind) or what was staked. */
@@ -285,6 +285,8 @@ object LeagueReplays {
         /** an arena built chunk by chunk from a template (Stealing Creation's), which no map holds as it stands: each
          *  chunk's place and the template chunk it is, [x, y, z, fromX, fromY, fromZ, rotation] in tiles and quarter turns */
         var chunks: List<List<Int>>? = null
+        /** the scenery the server put over that arena's templates once built, which the client is sent as changes */
+        var scenery: Map<String, Any>? = null
         /** the team game's score kept last */
         var score: Map<String, Int>? = null
         var start = System.currentTimeMillis()
@@ -330,12 +332,19 @@ object LeagueReplays {
         return now.takeIf { it != s.score }?.also { s.score = it }
     }
 
+    /** [r] and the built regions in its borders. */
+    private fun built(r: DynamicRegion): List<DynamicRegion> {
+        val b = r.borders ?: return emptyList()
+        return ((b.southWestX shr 6)..(b.northEastX shr 6)).flatMap { rx ->
+            ((b.southWestY shr 6)..(b.northEastY shr 6)).mapNotNull { ry -> RegionManager.forId((rx shl 8) or ry) as? DynamicRegion }
+        }
+    }
+
     /** The chunks of a built arena: [r] and the regions in its borders, each chunk taken from a template. */
     internal fun chunks(r: DynamicRegion): List<List<Int>> {
-        val b = r.borders ?: return emptyList()
         val out = ArrayList<List<Int>>()
-        for (rx in (b.southWestX shr 6)..(b.northEastX shr 6)) for (ry in (b.southWestY shr 6)..(b.northEastY shr 6)) {
-            val region = RegionManager.forId((rx shl 8) or ry) as? DynamicRegion ?: continue
+        for (region in built(r)) {
+            val rx = region.x; val ry = region.y
             for (cx in 0 until 8) for (cy in 0 until 8) for (z in 0 until 4) {
                 val c = region.chunks[cx][cy][z] ?: continue
                 val from = c.base ?: continue
@@ -345,6 +354,28 @@ object LeagueReplays {
             }
         }
         return out
+    }
+
+    /**
+     * The scenery a built arena holds that its template chunks do not ([chunks]): what the server swapped in once it built
+     * them (Stealing Creation's team-coloured force fields, its Fog, the exit portals), which the client is sent as
+     * changes. "added": each such object, [id, x, y, z, type, rotation]; "gone": the templates' ids none of the arena keeps.
+     */
+    internal fun scenery(r: DynamicRegion, chunks: List<List<Int>>): Map<String, Any> {
+        val templates = HashMap<Int, Set<Int>>() // a chunk's template ids, by the chunk's place
+        val all = HashSet<Int>()
+        for (c in chunks) {
+            val t = RegionManager.forId(((c[3] shr 6) shl 8) or (c[4] shr 6))
+            val ids = t.assembleObjectList(c[5]).filter { it.location.x in c[3] until c[3] + 8 && it.location.y in c[4] until c[4] + 8 }.map { it.id }.toSet()
+            templates[(c[0] shl 16) or (c[1] shl 2) or c[2]] = ids
+            all += ids
+        }
+        val held = built(r).flatMap { reg -> (0 until 4).flatMap { reg.assembleObjectList(it) } }
+        val added = held.filter { o ->
+            val l = o.location
+            o.id !in (templates[((l.x and 7.inv()) shl 16) or ((l.y and 7.inv()) shl 2) or l.z] ?: emptySet())
+        }.map { listOf(it.id, it.location.x, it.location.y, it.location.z, it.type, it.rotation) }
+        return mapOf("added" to added, "gone" to (all - held.map { it.id }.toSet()).sorted())
     }
 
     /** Feed.capture's tick, on the game thread: each scene's frame. */
@@ -369,7 +400,7 @@ object LeagueReplays {
         if (s.copy == null) (RegionManager.forId(seated[0].location.regionId) as? DynamicRegion)?.takeIf { it.regionId >= 0 }?.let { r ->
             s.copy = mapOf("x" to (r.x shl 6), "y" to (r.y shl 6), "of_x" to ((r.regionId shr 8) shl 6), "of_y" to ((r.regionId and 0xFF) shl 6))
         }
-        if (s.copy == null && s.chunks == null) (RegionManager.forId(seated[0].location.regionId) as? DynamicRegion)?.takeIf { it.regionId < 0 }?.let { s.chunks = chunks(it) }
+        if (s.copy == null && s.chunks == null) (RegionManager.forId(seated[0].location.regionId) as? DynamicRegion)?.takeIf { it.regionId < 0 }?.let { s.chunks = chunks(it); s.scenery = scenery(it, s.chunks!!) }
         // an instance's tiles are a copy's, which no map holds: each place moved back to the region it copies
         val dx = s.copy?.let { (it["of_x"] as Int) - (it["x"] as Int) } ?: 0; val dy = s.copy?.let { (it["of_y"] as Int) - (it["y"] as Int) } ?: 0
         fun home(m: Map<String, Any?>): Map<String, Any?> = if (dx == 0 && dy == 0) m else m + listOfNotNull("x" to (m["x"] as Int) + dx, "y" to (m["y"] as Int) + dy,
@@ -409,7 +440,7 @@ object LeagueReplays {
         add(r)
         if (s.frames.isNotEmpty()) {
             val body = linkedMapOf<String, Any?>("id" to s.id, "kind" to "bench", "task" to m["task"], "seats" to s.seats, "start" to s.start, "end" to now,
-                "ticks" to s.frames.size, "copy" to s.copy, "chunks" to s.chunks, "info" to info, "frames" to s.frames.toList()) +
+                "ticks" to s.frames.size, "copy" to s.copy, "chunks" to s.chunks, "scenery" to s.scenery, "info" to info, "frames" to s.frames.toList()) +
                 ((m["names"] as? List<*>)?.let { n -> listOf("labels" to s.seats.zip(n.map { it.toString() }).toMap()) } ?: emptyList())
             writer.execute {
                 try {

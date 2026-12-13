@@ -1,3 +1,4 @@
+import { AcademyScenery } from "../../../rs/scene/SceneBuilder";
 export type SdMapLoaderInput = {
     mapX: number;
     mapY: number;
@@ -14,4 +15,5 @@ export type SdMapLoaderInput = {
 
     /** academy: an instance's chunks about this square, built from their templates (SceneBuilder.buildScene) */
     academyChunks?: number[][];
+    academyScenery?: AcademyScenery;
 };

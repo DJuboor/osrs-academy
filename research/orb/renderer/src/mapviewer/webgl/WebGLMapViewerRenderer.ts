@@ -32,6 +32,7 @@ import { WebGLMapSquare } from "./WebGLMapSquare";
 import { SdMapData } from "./loader/SdMapData";
 import { SdMapDataLoader } from "./loader/SdMapDataLoader";
 import { DEFAULT_FOG, fogOf } from "../../academy/Sky";
+import { AcademyScenery } from "../../rs/scene/SceneBuilder";
 import { SdMapLoaderInput } from "./loader/SdMapLoaderInput";
 import {
     FRAME_FXAA_PROGRAM,
@@ -670,6 +671,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             minimizeDrawCalls: !this.hasMultiDraw,
             loadedTextureIds: this.loadedTextureIds,
             academyChunks: this.academyChunksAbout(mapX, mapY),
+            academyScenery: this.academyChunksAbout(mapX, mapY) && this.academyScenery,
         });
 
         if (mapData) {
@@ -757,8 +759,11 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
     /** academy: an instance's chunks, each [x, y, level, fromX, fromY, fromLevel, rotation] (a replay's recorded
      *  table): its squares, outside the cache's map, are built from the template chunks the server copied into them. */
     private academyChunks: number[][] = [];
+    /** academy: the scenery the server put over those chunks' templates (SceneBuilder.AcademyScenery) */
+    private academyScenery?: AcademyScenery;
 
-    academySetChunks(chunks: number[][]): void {
+    academySetChunks(chunks: number[][], scenery?: AcademyScenery): void {
+        this.academyScenery = scenery;
         // the squares of the old table and the new are built again (an old one: as the cache has it)
         const squares = [...this.academyChunks, ...chunks].map((c) => getMapSquareId(c[0] >> 6, c[1] >> 6));
         this.academyChunks = chunks;
