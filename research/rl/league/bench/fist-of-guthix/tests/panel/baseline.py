@@ -3,15 +3,22 @@
 draws or its shelter.
 
 Run on; prays against the opponent's weapon style. Hunted: takes and wields a stone, walks to the Fist and gathers
-there, out of the houses (a house stops the gathering); a bandage under 40%. Hunter: a bandage under 40%; attacks with a style the opponent is not protecting (ice barrage on one not
-frozen, then range, melee with the set's weapon, blood barrage), and with the opponent out of sight walks to the Fist,
-where the hunted gathers."""
+there, out of the houses (a house stops the gathering); a bandage under 40%. Hunter: a bandage under 40%; attacks with
+a style the opponent is not protecting (ice barrage on one not frozen, then range, melee with the set's weapon, blood
+barrage), a style held a few swings before it changes, and with the opponent out of sight walks to the Fist, where the
+hunted gathers."""
 
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1), (1, "mage", 2))
 PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}
 
 
+HOLD = 6  # the ticks a style is held before it changes away from a prayer against it: two or three of its swings
+
+
 class Bot:
+    def __init__(self):
+        self.held = 0
+
     def step(self, view):
         s, o, g, mask = view.self, view.opponent, view.game, view.mask
         a = {}
@@ -41,8 +48,14 @@ class Bot:
             open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
             fits = [(att, head, kind) for att, head, kind in open_
                     if not o[PROTECTS[att]] and not (head == "mage" and kind == 1 and o.frozen > 0)]
+            worn = next((att for att, col in ((1, "weapon_magic"), (2, "weapon_ranged"), (3, "weapon_melee")) if s[col] > 0.5), None)
+            held = next((x for x in fits + open_ if x[0] == worn), None)
+            self.held += 1
             if o.visible > 0.5 and (fits or open_):
-                att, head, kind = (fits or open_)[0]
+                pick = held if held and (self.held < HOLD or not o[PROTECTS[worn]]) else (fits or open_)[0]
+                if pick[0] != worn:
+                    self.held = 0
+                att, head, kind = pick
                 a["attack"] = att
                 if head:
                     a[head] = kind
