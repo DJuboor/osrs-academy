@@ -127,7 +127,8 @@ kernel-trained checkpoint plays unchanged in the live game.
 - **Known gaps** (the engine is right where they differ): the boss seat's long trip replays to step 1,123 of 1,500 and
   the Wilderness file to 1,094 of 1,100; the Fight Pit's first-out split differs by a few points; the Kalphite King's
   and the Six's team fights hold in distribution only (their content rolls outside a pair's Rolls, so no tick-for-tick
-  replay), and against a world the Six's baseline team still kills twice as often and meets fewer swings by prayer.
+  replay), and against a world the noisy baseline's short episodes still differ: the King's seats take about a tenth
+  less damage, the Six's deal about a fifth more.
 
 </details>
 
