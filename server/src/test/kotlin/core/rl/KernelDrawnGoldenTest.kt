@@ -17,6 +17,7 @@ import java.io.File
  * side fixed to one by its text (env_reset kits: Duel.loadout), the gear entry in every row (duel_drawn.txt, which the
  * kernel's the_drawn_loadouts_ticks_are_the_engines replays whole); and every piece of every loadout put on through the
  * engine's own equip handler at the loadout's levels, quests and book. In a JVM of its own, as KernelKitsGoldenTest.
+ * The curses: curses_kits.txt's loadouts on the Ancient Curses (duel_curses.txt, the kernel's the_curses_ticks_are_the_engines).
  * The arms: arms_kits.txt's loadouts (standard and Ancient casters at every tier of the mage head, every special of
  * the melee head's new options, the magic shortbow's and the dark bow's, a bot's godsword in hand) fought with the arms'
  * options open (duel_arms.txt, the kernel's the_arms_ticks_are_the_engines), and the move head's tiles with and without
@@ -29,6 +30,7 @@ class KernelDrawnGoldenTest {
         @AfterAll @JvmStatic fun restore() = ReplayTest.restore()
         private const val STEPS = 200
         private const val ARMS_STEPS = 300
+        private const val CURSE_STEPS = 400
         private const val MOVES = 600
     }
 
@@ -39,6 +41,10 @@ class KernelDrawnGoldenTest {
 
     /** The arms: arms_kits.txt's loadouts with the arms' options open (env_reset's `arms`), the masks whole. */
     @Test fun theArmsTicksAreTheGoldenFiles() = fights("arms_kits.txt", "duel_arms.txt", "ka", '@', ARMS_STEPS, arms = true)
+
+    /** The Ancient Curses: curses_kits.txt's loadouts (curses=1: Turmoil, the saps and leeches, Leech Ranged and Magic,
+     *  the Deflects and Soul Split; one side on Piety), each side's hitpoints and prayer in every row. */
+    @Test fun theCursesTicksAreTheGoldenFiles() = fights("curses_kits.txt", "duel_curses.txt", "kc", '%', CURSE_STEPS, arms = false)
 
     private fun fights(file: String, golden: String, prefix: String, mark: Char, steps: Int, arms: Boolean) {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
@@ -74,7 +80,7 @@ class KernelDrawnGoldenTest {
      *  EquipHandler as a click would: the worn set's taken off and put back, each other set's from the pack. */
     @Test fun everyDrawnLoadoutIsWornThroughTheEquipHandler() {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
-        val kits = loadouts() + loadouts("arms_kits.txt")
+        val kits = loadouts() + loadouts("arms_kits.txt") + loadouts("curses_kits.txt")
         LockstepTest.lockstep {
             val names = kits.indices.map { "kw${it / 2}${if (it % 2 == 0) "a" else "b"}" }
             k.tool("env_reset", "players" to names, "task" to "duel_macro_mixed", "seed" to 7L, "rolls" to KernelGoldenTest.ROLLS, "kits" to kits)

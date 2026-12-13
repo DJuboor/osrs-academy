@@ -60,17 +60,12 @@ public final class SeverSpecialHandler extends MeleeSwingHandler implements Plug
 			hit = RandomFunction.random(calculateHit(entity, victim, 1.0) + 1);
 			if (victim instanceof Player) {
 				Player p = (Player) victim;
-				if (p.getPrayer().get(PrayerType.PROTECT_FROM_MAGIC)) {
-					p.getPrayer().toggle(PrayerType.PROTECT_FROM_MAGIC);
-				}
-				if (p.getPrayer().get(PrayerType.PROTECT_FROM_MELEE)) {
-					p.getPrayer().toggle(PrayerType.PROTECT_FROM_MELEE);
-				}
-				if (p.getPrayer().get(PrayerType.PROTECT_FROM_MISSILES)) {
-					p.getPrayer().toggle(PrayerType.PROTECT_FROM_MISSILES);
-				}
-				if (p.getPrayer().get(PrayerType.PROTECT_FROM_SUMMONING)) {
-					p.getPrayer().toggle(PrayerType.PROTECT_FROM_SUMMONING);
+				// the protection prayers off, on the curses their Deflects (Prayer.toggle turns on or off only the open book's)
+				for (PrayerType type : new PrayerType[] { PrayerType.PROTECT_FROM_MAGIC, PrayerType.PROTECT_FROM_MELEE, PrayerType.PROTECT_FROM_MISSILES, PrayerType.PROTECT_FROM_SUMMONING }) {
+					PrayerType open = content.skill.prayer.AncientCurses.inOpenBook(p, type);
+					if (p.getPrayer().get(open)) {
+						p.getPrayer().toggle(open);
+					}
 				}
 			}
 		}

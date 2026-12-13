@@ -148,6 +148,20 @@ class AncientCursesTest {
         Assertions.assertEquals(-20, AncientCurses.adjustment(foe, Skills.STRENGTH))
     }
 
+    /** The dragon scimitar's Sever puts the victim's protection prayers off: on the curses, its Deflects. */
+    @Test fun severPutsADeflectOff() {
+        on(DEFLECT_MELEE, TURMOIL)
+        foe.equipment.replace(core.game.node.item.Item(org.rs09.consts.Items.DRAGON_SCIMITAR_4587), core.game.container.impl.EquipmentContainer.SLOT_WEAPON)
+        val sever = content.item.SeverSpecialHandler()
+        for (n in 0 until 200) {
+            if (!player.prayer.get(DEFLECT_MELEE)) break
+            foe.settings.specialEnergy = 100; foe.settings.setSpecialToggled(true)
+            sever.swing(foe, player, core.game.node.entity.combat.BattleState(foe, player))
+        }
+        Assertions.assertFalse(player.prayer.get(DEFLECT_MELEE), "a hit that lands puts the Deflect off")
+        Assertions.assertTrue(player.prayer.get(TURMOIL), "and nothing else")
+    }
+
     @Test fun berserkerSlowsABoostsFall() {
         player.skills.setLevel(Skills.STRENGTH, 118)
         Assertions.assertEquals(100, AncientCurses.restoreTicks(player, Skills.STRENGTH, 100))

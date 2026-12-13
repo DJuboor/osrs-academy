@@ -6,7 +6,10 @@ the kit it brings. Each seed names a budget bracket (1m, 10m or unlimited coins 
 and a build bracket (pure: 99 Attack, 1 Defence, 52 Prayer; zerker: 45 Defence; main: 99 Defence and Prayer; 99 in
 every other combat skill). Before any fight your bot's `kit(build, budget)` (budget in coins, None for unlimited)
 returns its kit as a loadout's text, `stats=...;sets=...;items=...;food=IDxN;combo=IDxN;pots=...;boosts=...;eagle=0;
-mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=`, as the kernel's Build::text writes it; it is sealed before
+mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=`, as the kernel's Build::text writes it (`;curses=1` after
+`quests=` prays the Ancient Curses: its boosts are curses, the saps, the leeches and Turmoil at 95 Prayer, eagle,
+mystic and smite stand for Leech Ranged, Leech Magic and Soul Split, and the prayer head's overheads are the
+Deflects); it is sealed before
 the opponent's is seen and fights at the build bracket's stats. A kit must be made of the kit table's pieces and
 supplies and the pieces a tier down puts in their place, worn at the bracket's levels, one piece a slot, no two-handed
 weapon with a shield, at most 28 slots carried, within the budget (`rs_rl.byok.check` says why one is not). A kit that

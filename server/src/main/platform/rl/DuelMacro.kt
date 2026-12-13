@@ -112,9 +112,6 @@ object DuelMacro {
      *  strength, ranging, prayer. */
     private val POTIONS = listOf(4, 5, 0, 1, 3, 2)
 
-    /** The prayer head's options 1-3: magic, missiles, melee (Naton1's order). */
-    private val OVERHEADS = listOf(PrayerType.PROTECT_FROM_MAGIC, PrayerType.PROTECT_FROM_MISSILES, PrayerType.PROTECT_FROM_MELEE)
-
     /** Naton1's dependency config: for a head, for each option, the (head, option) pairs it requires all of or none of. */
     val DEPENDENCIES: Map<String, Map<Int, Map<String, List<Pair<String, Int>>>>> =
         linkedMapOf("melee" to dep("attack", 3, 14), "mage" to dep("attack", 1, 16), "farcast" to dep("move", 3, 7))
@@ -159,8 +156,8 @@ object DuelMacro {
         "(its levels and worn gear show it). This side's build (one-hot 4: pure, tribrid, NH, main; 0 for none of them), its kit a tier down; " +
         "whether it carries a whole set for attack 1 (magic: a staff's set), 2 (ranged) and 3 (melee); whether it carries the weapon of each melee " +
         "special (2-5: Armadyl godsword, dragon claws, granite maul, dragon dagger); whether it can cast ice and blood barrage at all (the Ancient " +
-        "spellbook, the static level, runes left); whether its attack 3 puts on Piety, its attack 2 Eagle Eye, its attack 1 Mystic Might; Smite open " +
-        "to it; then the opponent's build (one-hot 4; 0 for none of them, a minigame bot) and its kit a tier down", KIT_COLS)
+        "spellbook, the static level, runes left); whether its attack 3 puts on Piety (or Turmoil), its attack 2 Eagle Eye, its attack 1 Mystic Might (on the curses Leech Ranged, Leech Magic); " +
+        "Smite (on the curses Soul Split) open to it; then the opponent's build (one-hot 4; 0 for none of them, a minigame bot) and its kit a tier down", KIT_COLS)
 
     /** Lunar's Vengeance (VengeanceSpell: the Lunar book's button 14, 94 Magic, these runes a cast, 50 ticks between
      *  casts) and the ring of recoil, as the venge head and entry read them. */
@@ -199,7 +196,7 @@ object DuelMacro {
             "doc" to "act is one integer per head, applied in the order: the attack's set, food, potion, karambwan, the overhead, the attack's prayer and " +
                 "special bar, a move, the cast or attack. attack 1-3 (magic, ranged, melee): put on the build's set for that style (the task's kit names " +
                 "each; a special: the melee set with the special's weapon, its shield off for a two-handed one), its offensive prayer (Mystic Might, " +
-                "Eagle Eye, the build's melee boosts, where the build has them) and attack the opponent this tick (each open only when the kit has that " +
+                "Eagle Eye, the build's melee boosts, where the build has them; on the curses Leech Magic, Leech Ranged, Turmoil or its leeches) and attack the opponent this tick (each open only when the kit has that " +
                 "style's set: no magic or range for a pure; magic: cast mage 1 ice barrage or 2 blood barrage, open while the cast would go out; melee: " +
                 "melee 1 the set's weapon, 2-5 the special of the godsword, the dragon claws, the granite maul, the dragon dagger with the bar on, open " +
                 "with the energy and the weapon in the kit; an ordinary attack puts the bar off). An attack started again after the wield keeps the swing's timer. With a move the set and prayer go " +
@@ -208,7 +205,7 @@ object DuelMacro {
                 "most). food 1, karambwan 1: open below max hitpoints. move 1: the nearest tile next to the opponent (not diagonal), 2: under it (open while it is " +
                 "frozen), 3: the nearest tile farcast 2 to 7 tiles from it (farcast 1-6), 4: the nearest tile diagonal to it; every move is closed while this " +
                 "player's attack is ready and while frozen, and held inside the fight zone ($RING_DESC). prayer 1-4: protect from magic, missiles, melee, Smite " +
-                "(the one chosen is kept or put on; 0 is open only when none of them is: the overhead is always chosen; melee needs melee range to be possible, " +
+                "(on the Ancient Curses, the kit's curses=1: Deflect Magic, Missiles, Melee, Soul Split; the one chosen is kept or put on; 0 is open only when none of them is: the overhead is always chosen; melee needs melee range to be possible, " +
                 "Smite the attack ready). Dependencies (Naton1's): melee is 0 unless attack is 3, then not 0; mage likewise with attack 1; farcast likewise with " +
                 "move 3. With env_reset's engage, attack 0 is closed while this player's attack is due and another option is open. " +
                 "R30 (d), each shut unless env_reset asks: attack 4 (tank): put on the build's defensive set (for each slot but the weapon's and the " +
@@ -311,8 +308,8 @@ object DuelMacro {
 
     /** The offensive prayers attack [attack] puts on. */
     fun prayers(b: Duel.Build, attack: Int): List<PrayerType> = when (attack) {
-        1 -> b.styleBoosts.filter { it == PrayerType.MYSTIC_MIGHT }
-        2, RANGED_SPECIAL -> b.styleBoosts.filter { it == PrayerType.EAGLE_EYE }
+        1 -> b.styleBoosts.filter { it == b.mysticPrayer }
+        2, RANGED_SPECIAL -> b.styleBoosts.filter { it == b.eaglePrayer }
         3 -> b.boosts
         else -> emptyList()
     }
@@ -398,8 +395,9 @@ object DuelMacro {
         val farcast = listOf(1) + (2..7).map { d -> i(alive && free && far(p, o!!, d)?.let { it != p.location } == true) }
         val pts = p.skills.prayerPoints > 0; val level = p.skills.getStaticLevel(Skills.PRAYER)
         val meleePossible = alive && (free || Duel.frozen(o!!) == 0 || meleeRange(p, o!!))
-        val prayer = mutableListOf(0, i(alive && pts && level >= OVERHEADS[0].level), i(alive && pts && level >= OVERHEADS[1].level),
-            i(meleePossible && pts && level >= OVERHEADS[2].level), i(alive && pts && b.smite && level >= PrayerType.SMITE.level && due))
+        val ov = b.overheads // the build's book's: protect from magic, missiles, melee and Smite, or the Deflects and Soul Split
+        val prayer = mutableListOf(0, i(alive && pts && level >= ov[0].level), i(alive && pts && level >= ov[1].level),
+            i(meleePossible && pts && level >= ov[2].level), i(alive && pts && b.smite && level >= b.smitePrayer.level && due))
         if (prayer.none { it == 1 }) prayer[0] = 1
         return linkedMapOf("attack" to attack, "melee" to melee, "mage" to mage, "potion" to potion,
             "food" to listOf(1, i(alive && hurt && Duel.count(p, b.food) > 0 && Duel.canEat(p))),
@@ -467,8 +465,8 @@ object DuelMacro {
         POTIONS.getOrNull(head("potion") - 1)?.let { k -> b.potions.getOrNull(k)?.let { (ids, _) -> if (ids.any { Duel.count(p, it) > 0 }) out.add(Click.Drink(k)) } }
         if (head("karambwan") == 1 && Duel.count(p, b.combo) > 0) out.add(Click.Combo)
         when (val pr = head("prayer")) {
-            in 1..3 -> OVERHEADS[pr - 1].let { if (!p.prayer.get(it)) out.add(Click.Pray(it, false)) }
-            4 -> if (b.smite && !p.prayer.get(PrayerType.SMITE)) out.add(Click.Pray(PrayerType.SMITE, false))
+            in 1..3 -> b.overheads[pr - 1].let { if (!p.prayer.get(it)) out.add(Click.Pray(it, false)) }
+            4 -> if (b.smite && !p.prayer.get(b.smitePrayer)) out.add(Click.Pray(b.smitePrayer, false))
         }
         if (attack > 0 && attack != TANK && p.skills.prayerPoints > 0) for (pr in prayers(b, attack))
             if (!p.prayer.get(pr) && p.skills.getStaticLevel(Skills.PRAYER) >= pr.level) out.add(Click.Pray(pr, true))
@@ -591,7 +589,7 @@ object DuelMacro {
         val b = s.build
         return build(b) + (1..3).map { a -> Duel.b(loadout(b, a)?.all { has(p, it) } == true) } + SPECS.map { Duel.b(has(p, it)) } +
             (0..1).map { Duel.b(canCast(p, it)) } +
-            listOf(Duel.b(PrayerType.PIETY in b.boosts), Duel.b(PrayerType.EAGLE_EYE in b.styleBoosts), Duel.b(PrayerType.MYSTIC_MIGHT in b.styleBoosts), Duel.b(b.smite)) +
+            listOf(Duel.b(PrayerType.PIETY in b.boosts || PrayerType.TURMOIL in b.boosts), Duel.b(b.eaglePrayer in b.styleBoosts), Duel.b(b.mysticPrayer in b.styleBoosts), Duel.b(b.smite)) +
             build(s.opp)
     }
 
@@ -610,7 +608,7 @@ object DuelMacro {
             (b.ammo?.let { "; ${it.second} ${n(it.first)} in the ammo slot whatever is worn" } ?: "") +
             ". Potions by the potion head's number: ${pots.joinToString(", ")}. Food: ${b.foods} ${n(b.food)}; karambwan: ${b.combos} ${n(b.combo)}." +
             (if (b.runes.isEmpty()) "" else " Runes: ${b.runes.joinToString(", ") { "${it.second} ${n(it.first)}" }}.") +
-            " Prayers: ${(b.boosts + b.styleBoosts).joinToString(", ") { it.name.lowercase().replace('_', ' ') }}${if (b.smite) ", smite" else ""}." +
+            " Prayers${if (b.curses) " (the Ancient Curses)" else ""}: ${(b.boosts + b.styleBoosts).joinToString(", ") { it.name.lowercase().replace('_', ' ') }}${if (b.smite) ", ${b.smitePrayer.name.lowercase().replace('_', ' ')}" else ""}." +
             " Stats: ${b.stats.entries.joinToString(", ") { "${it.key} ${it.value}" }}."
     }
 
