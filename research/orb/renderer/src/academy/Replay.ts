@@ -114,7 +114,21 @@ const PIVOT = 96; // fine units above the feet
 // the client's software projection: a point dx across at depth d lands (dx << 9) / d pixels from the viewport's centre
 // (rt4 ScriptRunner.projectToScreen), so the field of view is the one a 512 px focal length gives the canvas's height
 const FOCAL = 512;
+/** The camera's vertical field of view (degrees) that projects as the client does on a canvas [height] px high. */
+export const clientFov = (height: number): number =>
+    (2 * Math.atan(height / 2 / FOCAL) * 180) / Math.PI;
 const COUNT = ["3", "2", "1", "FIGHT!"];
+// the server's Direction as the client's angle (0 south, 512 west, 1024 north, 1536 east)
+const DIRECTION: Record<string, number> = {
+    south: 0,
+    south_west: 256,
+    west: 512,
+    north_west: 768,
+    north: 1024,
+    north_east: 1280,
+    east: 1536,
+    south_east: 1792,
+};
 const HEAD = 2.05; // tiles above the ground the health bar sits (an NPC's lower)
 
 type Hit = { damage: number; type: number; at: number; slot: number };
@@ -713,7 +727,10 @@ export class Replay {
                 ? all.find((x) => x !== e && (key(x.n) === t || key(x.name) === t))
                 : undefined;
             m.faceEntity = o ? this.movers.get(o.n) : undefined;
-            if (i === 0 && m.faceEntity) {
+            if (i === 0 && e.dir && DIRECTION[e.dir] !== undefined) {
+                // the way the server had it face when the replay starts
+                m.currentAngle = m.targetAngle = DIRECTION[e.dir];
+            } else if (i === 0 && m.faceEntity) {
                 // already facing it when the replay starts (it stood so before the first tick)
                 const a =
                     Math.round(
@@ -1018,7 +1035,7 @@ export class Replay {
             this.version++;
         }
         const cam = this.mapViewer.camera,
-            fov = (2 * Math.atan(this.renderer.canvas.clientHeight / 2 / FOCAL) * 180) / Math.PI;
+            fov = clientFov(this.renderer.canvas.clientHeight);
         if (Math.abs(cam.fov - fov) > 1e-6) {
             cam.fov = fov;
             cam.updated = true;

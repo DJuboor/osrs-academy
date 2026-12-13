@@ -3,7 +3,7 @@
 // Protocol.animateNpc, the same rule), the spot animation update (Protocol, player mask 0x100), and PathingEntity.move
 // and teleport. A replay's tick hands each entity what the server sent that tick (its tile, whom it faces, the
 // animation and spot animation it started); the cycles between ticks then walk, turn and animate it as the client does.
-// Left out: forced movement, slot animations, sounds, and tweening between frames (the map draws whole frames).
+// Left out: forced movement, slot animations and sounds. The draw tweens each frame toward the next (Players).
 import { BasType } from "../rs/config/bastype/BasType";
 import { SeqType } from "../rs/config/seqtype/SeqType";
 
