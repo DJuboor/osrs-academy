@@ -76,7 +76,9 @@ public final class DuelArenaActivity extends ActivityPlugin {
 	public boolean enter(Entity e) {
 		if (e instanceof Player) {
 			Player player = (Player) e;
-			player.getInterfaceManager().openOverlay(OVERLAY);
+			// academy: the tournament lobby under the arena is this activity's too, with its own overlay
+			if (platform.live.Tournaments.INSTANCE.getLOBBY().insideBorder(player)) Tournament.openOverlay(player);
+			else player.getInterfaceManager().openOverlay(OVERLAY);
 			// academy: a duel started from outside (the Group Finder's Fight: DuelSession.academyStart teleports straight into a ring)
 			// enters this zone and the ring's at once: the ring's Fight must not be put back to Challenge
 			if (player.getExtension(DuelSession.class) == null) player.getInteraction().set(CHALLENGE_OPTION);

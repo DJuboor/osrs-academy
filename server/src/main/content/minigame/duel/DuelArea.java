@@ -46,6 +46,15 @@ public class DuelArea extends MapZone {
 	public static final Location[] RESPAWN_LOCATIONS = new Location[] { Location.create(3371, 3275, 0), Location.create(3365, 3276, 0), Location.create(3366, 3274, 0), Location.create(3369, 3274, 0), Location.create(3372, 3275, 0), Location.create(3372, 3266, 0), Location.create(3371, 3269, 0), Location.create(3376, 3270, 0), Location.create(3376, 3273, 0), Location.create(3377, 3275, 0) };
 
 	/**
+	 * academy: where [p] is set down after its duel, won or lost: a tournament round's sides in the tournament lobby
+	 * (platform.live.Tournaments), anyone else in the arena's hospital.
+	 */
+	public static Location afterDuel(Player p) {
+		Location l = platform.live.Tournaments.INSTANCE.respawn(p);
+		return l != null ? l : RandomFunction.getRandomElement(RESPAWN_LOCATIONS);
+	}
+
+	/**
 	 * The zone borders set for the area.
 	 */
 	private final ZoneBorders border;
@@ -346,7 +355,7 @@ public class DuelArea extends MapZone {
 		if (entity instanceof Player) {
 			Player p = entity.asPlayer();
 			if (logout) {
-				p.setLocation(RandomFunction.getRandomElement(RESPAWN_LOCATIONS));
+				p.setLocation(afterDuel(p)); // academy: leaving loses the duel
 			}
 			p.lock(1);
 			leave(p);
@@ -401,7 +410,7 @@ public class DuelArea extends MapZone {
 		// arena, as every duel's loser does, and home is its respawn again once it stands: setting home here first would send
 		// people who died to a champion to Lumbridge, with the lobby's Challenge option still on them
 		if (core.game.node.entity.combat.DeathTask.isDead(p)) {
-			Location back = RandomFunction.getRandomElement(RESPAWN_LOCATIONS);
+			Location back = afterDuel(p);
 			p.getProperties().setSpawnLocation(back);
 			p.getProperties().safeRespawn = back;
 			GameWorld.getPulser().submit(new Pulse(1, p) {
@@ -428,7 +437,7 @@ public class DuelArea extends MapZone {
 	private static void remove(Player player) {
 		HintIconManager.removeHintIcon(player, player.getAttribute("duel:icon", -1));
 		if (player.getExtension(DuelSession.class) != null) {
-			player.teleport(RandomFunction.getRandomElement(RESPAWN_LOCATIONS));
+			player.teleport(afterDuel(player)); // academy: where its duel sets it down (a tournament round's: the lobby)
 		}
 	}
 
@@ -501,6 +510,11 @@ public class DuelArea extends MapZone {
 	public boolean startDeath(Entity entity, Entity killer) {
 		if (entity instanceof Player && platform.rl.Duel.ringOut(entity.asPlayer())) return false; // academy: two RL duellists' match ends in the ring: no death, no lobby
 		if (entity instanceof Player) platform.rl.Duel.died(entity.asPlayer()); // academy: an RL arena match ends on this death
+		if (entity instanceof Player) { // academy: the loser wakes where its duel sets it down (a tournament round's: the lobby)
+			Location back = afterDuel(entity.asPlayer());
+			entity.getProperties().setSpawnLocation(back);
+			entity.getProperties().safeRespawn = back;
+		}
 		if (entity instanceof Player) {
 			Player k = killer instanceof Player ? killer.asPlayer() : killer instanceof Familiar ? ((Familiar) killer).getOwner() : null;
 			if (k != null) {

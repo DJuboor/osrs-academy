@@ -332,6 +332,8 @@ object Ladder {
         /** the tick its duel ended (0 before), and its winner's entrant: null for none (a timed-out duel) */
         var endedAt = 0
         var winner: String? = null
+        /** the winner's character: two sides of one entrant (a tournament's house pair, the scripted anchor on both) told apart */
+        var won: String? = null
         /** the duel's latest fight record (platform.live.Fights), for its replay */
         var fight: Map<String, Any?>? = null
         /** why it did not count, once it is over (null: rated) */
@@ -466,10 +468,15 @@ object Ladder {
         val pa = Repository.getPlayerByName(m.a.character)!!; val pb = Repository.getPlayerByName(m.b.character)!!
         for (p in listOf(pa, pb)) { p.interfaceManager.close(); p.dialogueInterpreter.close() }
         // a champion fills a tournament's seat as itself: its own policy plays it, the other side in its kit, as a
-        // challenge answered "Its kit" starts (platform.rl.Env.house)
+        // challenge answered "Its kit" starts (platform.rl.Env.house); two champions each play their own side
+        if (m.sides().all { champion(it.entrant) }) {
+            if (!platform.rl.Env.houses(pa, pb)) throw IllegalStateException("${pa.username} and ${pb.username} are not both free to fight")
+            return
+        }
         m.sides().firstOrNull { champion(it.entrant) }?.let { c ->
             val champ = if (c === m.a) pa else pb; val foe = if (c === m.a) pb else pa
-            if (!platform.rl.Env.house(champ, foe)) throw IllegalStateException("${champ.username} is not free to fight")
+            // the scripted anchor's side is no person's play: it stays out of what reaches RL training (platform.rl.People)
+            if (!platform.rl.Env.house(champ, foe, record = m.foe(c.character)!!.entrant != SCRIPTED)) throw IllegalStateException("${champ.username} is not free to fight")
             foe.sendMessage("The tournament: ${name(c.entrant)}; your own gear, stats and bank come back when it ends.")
             return
         }
@@ -522,6 +529,7 @@ object Ladder {
         if (m.endedAt != 0) return
         m.endedAt = GameWorld.ticks
         m.winner = winner?.let { m.of(Live.key(it))?.entrant }
+        m.won = winner?.let { Live.key(it) }
     }
 
     /** A finished fight (Fights.end's record) of a Ladder match's two sides: its replay. On the game thread. */
@@ -535,16 +543,19 @@ object Ladder {
         for (s in m.sides()) matches.remove(s.character, m)
         // a duel still going (no result in [maxTicks]) ends as a timed-out one: both out of the arena, their own back
         m.sides().firstNotNullOfOrNull { s -> Repository.getPlayerByName(s.character)?.let { p -> p.getExtension<DuelSession>(DuelSession::class.java)?.let { p to it } } }
-            ?.let { (p, d) -> d.leave(p, 1); p.teleport(core.tools.RandomFunction.getRandomElement(content.minigame.duel.DuelArea.RESPAWN_LOCATIONS)) }
+            ?.let { (p, d) -> d.leave(p, 1); p.teleport(if (m.then != null) content.minigame.duel.Tournament.LOBBY_LANDING else core.tools.RandomFunction.getRandomElement(content.minigame.duel.DuelArea.RESPAWN_LOCATIONS)) }
         val ticks = if (m.fightAt == 0) 0 else (if (m.endedAt != 0) m.endedAt else GameWorld.ticks) - m.fightAt
         val kits = m.sides().associate { it.entrant to (it.worth?.let { w -> "${it.kit.name}, worth ${coins(w)}" } ?: it.kit.name) }
         val replay = m.fight?.takeIf { it["replay"] == true }?.get("id")?.toString()
         val winner = m.winner
-        if (unrated == null) record(m.ladder, m.a.entrant, m.b.entrant, winner, ticks, replay, detail = mapOf("match" to m.id, "kits" to kits,
+        // a tournament's house pair (anchor against anchor, a champion against either) fills seats: no rating moves on it
+        val house = m.a.entrant.startsWith("anchor:") && m.b.entrant.startsWith("anchor:")
+        val rated = unrated == null && !house
+        if (rated) record(m.ladder, m.a.entrant, m.b.entrant, winner, ticks, replay, detail = mapOf("match" to m.id, "kits" to kits,
             "left" to (m.fight?.get("left") as? Map<*, *>)?.get(m.sides().firstOrNull { it.entrant == winner }?.character), "sides" to m.sides().associate { it.character to it.entrant }))
         val rec = linkedMapOf("match" to m.id, "ladder" to m.ladder, "a" to m.a.entrant, "b" to m.b.entrant, "winner" to winner,
-            "outcome" to if (unrated != null) "no contest" else "won by $winner", "rated" to (unrated == null),
-            "note" to unrated, "ticks" to ticks, "kits" to kits, "replay" to replay)
+            "outcome" to if (unrated != null) "no contest" else "won by $winner", "rated" to rated,
+            "note" to (unrated ?: if (house) "the house's own pair: unrated" else null), "ticks" to ticks, "kits" to kits, "replay" to replay)
         for (s in m.sides()) last[s.character] = rec
         m.unrated = unrated
         for (s in m.sides()) {
