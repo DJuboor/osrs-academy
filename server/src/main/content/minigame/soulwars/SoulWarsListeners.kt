@@ -1,5 +1,6 @@
 package content.minigame.soulwars
 
+import content.minigame.TeamSeats
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -22,12 +23,14 @@ class SoulWarsListeners : InteractionListener {
             player.properties.teleportLocation = if (inRoom) outside else inside
         }
 
-        /** A lobby barrier: out of the room freely; in, if the rules let the player join that side. */
+        /** A lobby barrier: out of the room freely; in, if the rules let the player join that side (a person the balance
+         *  turns away takes the place of an AI character waiting there: TeamSeats). */
         fun passLobbyBarrier(player: Player, team: SoulWarsTeam) {
             val inRoom = team.waitingRoom.insideBorder(player.location)
             if (!inRoom) {
                 SoulWarsGame.joinError(player)?.let { sendMessage(player, it); return }
-                if (!SoulWarsGame.mayJoin(player, team)) {
+                SoulWarsGame.seatRefusal(player, team)?.let { sendMessage(player, it); return }
+                if (!SoulWarsGame.mayJoin(player, team) && !SoulWarsGame.giveWay(player, team)) {
                     sendMessage(player, "The ${team.teamName} team has more players than the other. Join the other team or use the balance portal.")
                     return
                 }
@@ -35,10 +38,12 @@ class SoulWarsListeners : InteractionListener {
             cross(player, team.lobbyBarrier, team.lobbyOut, inRoom)
         }
 
-        /** The balance portal: into the room of the side with fewer people. */
+        /** The balance portal: into the room of the side with fewer people (a player's AI character: its account's side, TeamSeats). */
         fun joinBalanced(player: Player) {
             SoulWarsGame.joinError(player)?.let { sendMessage(player, it); return }
-            player.properties.teleportLocation = SoulWarsGame.smallerTeam().waitingRoom.randomWalkableLoc
+            val team = TeamSeats.sideOf(player, SoulWarsGame.sides()) ?: SoulWarsGame.smallerTeam()
+            SoulWarsGame.seatRefusal(player, team)?.let { sendMessage(player, it); return }
+            player.properties.teleportLocation = team.waitingRoom.randomWalkableLoc
         }
 
         /** A base's barrier: its own team only; a ghost waits out its seconds first. */

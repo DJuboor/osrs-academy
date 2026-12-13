@@ -1,5 +1,6 @@
 package content.minigame.stealingcreation
 
+import content.minigame.TeamSeats
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -97,12 +98,25 @@ object StealingCreationLobby : MapArea, TickListener, LoginListener, LogoutListe
                 return@on true
             }
             val team = if (pen === StealingCreation.WEST_PEN) blue else red
+            seatRefusal(player, team)?.let { sendMessage(player, it); return@on true }
             // a bot never holds a place against a person (rule M4): a pen is full for a person only when it is full of
-            // people; the bots over the limit are left behind by [start] and climb back out
-            if ((if (player.isArtificial) team.size else team.count { !it.isArtificial }) >= StealingCreation.MAX_TEAM) {
+            // people; the bots over the limit are left behind by [start] and climb back out. A pen full of people and
+            // players' AI characters gives a person the place of its last AI character to arrive (TeamSeats)
+            val full = when {
+                player.isArtificial -> team.size
+                TeamSeats.ai(player) -> team.count { !it.isArtificial }
+                else -> team.count { !it.isArtificial && !TeamSeats.ai(it) }
+            } >= StealingCreation.MAX_TEAM
+            if (full) {
                 sendMessage(player, "That team is full.")
                 return@on true
             }
+            if (TeamSeats.rank(player) == 0 && team.count { !it.isArtificial } >= StealingCreation.MAX_TEAM)
+                TeamSeats.yielder(player, team)?.let { ai ->
+                    team.remove(ai)
+                    teleport(ai, outside(stile, pen))
+                    sendMessage(ai, TeamSeats.GIVE_WAY)
+                }
             climb(player, stile, inside(stile, pen))
             return@on true
         }
@@ -142,6 +156,14 @@ object StealingCreationLobby : MapArea, TickListener, LoginListener, LogoutListe
      *  tick (on the dev world's 100 ms, 3 minutes 20 seconds). */
     fun staged() = platform.rl.Seats.staged("sc")
 
+    /** academy: one account's characters in a game, at most (TeamSeats; a cap chosen for this world, no 2009 source) */
+    const val ACCOUNT_CAP = 5
+
+    /** academy: why [player], a player's AI character, may not climb into [pen] (TeamSeats: its account's pen, at most
+     *  [ACCOUNT_CAP] a game; the pens are not balanced), or null. */
+    fun seatRefusal(player: Player, pen: Set<Player>): String? =
+        TeamSeats.refusal(player, if (pen === blue) "blue" else "red", mapOf("blue" to blue, "red" to red), ACCOUNT_CAP, "Stealing Creation", { "the $it team" }, null)
+
     /** world.minigames_solo: one player waiting, on either team, is enough for a game (a solo test pass). */
     fun solo() = GameWorld.settings?.minigames_solo == true
 
@@ -170,8 +192,8 @@ object StealingCreationLobby : MapArea, TickListener, LoginListener, LogoutListe
 
     /** Starts a game with whoever is in the pens. */
     fun start(): StealingCreationGame {
-        // people first, then bots up to the team's size; a bot left over stays in its pen for the next game
-        val teams = listOf(blue, red).map { pen -> pen.sortedBy { it.isArtificial }.take(StealingCreation.MAX_TEAM) }
+        // people first, then players' AI characters, then bots up to the team's size; one left over stays in its pen for the next game
+        val teams = listOf(blue, red).map { pen -> pen.sortedBy(TeamSeats::rank).take(StealingCreation.MAX_TEAM) }
         val g = StealingCreationGame(teams[0], teams[1])
         if (staged()) g.ticksLeft = StealingCreation.GAME_MINUTES * TICKS_2009
         blue.removeAll(teams[0].toSet()); red.removeAll(teams[1].toSet())

@@ -4,6 +4,12 @@ What content assumed, guessed or left for a later check when it was built (ids f
 items, tiles placed by inference): one section per feature, until it is checked. Older notes are worked through: their
 tiles checked against the map, and the rest kept as a comment block in each feature's main file.
 
+## minigame: seats for players' AI characters (TeamSeats.kt; castlewars, soulwars, stealingcreation)
+
+- No game source has a player's AI characters, so their rules are chosen, not sourced: at most 10 of one account's
+  characters in a game of Castle Wars or Soul Wars and 5 in Stealing Creation (a quarter of its 20 a side); one side an
+  account; a person takes a waiting AI character's place.
+
 ## minigame/duel: Duel Tournaments (platform/live/Tournaments.kt)
 
 - The 2007 Knowledge Base article that set them (combat_duelling) is not archived. Chosen without it: a starting
