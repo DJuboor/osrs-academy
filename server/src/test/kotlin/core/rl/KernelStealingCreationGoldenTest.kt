@@ -31,8 +31,8 @@ class KernelStealingCreationGoldenTest {
         init { KernelGoldenTest }
         @AfterAll @JvmStatic fun restore() = ReplayTest.restore()
         /** Each game's players, its clock in ticks, the share of heads drawn at random (the rest by [plan]) and each seat's
-         *  role (null: none). */
-        private data class G(val players: Int, val ticks: Int, val noise: Double, val roles: List<String?>? = null)
+         *  role (null: none); [draw] the game's rolls and plan generator past their bases (its index unless given). */
+        private data class G(val players: Int, val ticks: Int, val noise: Double, val roles: List<String?>? = null, val draw: Int? = null)
         /** test_kernel.SC_PLACES: each place's role, job and style. */
         private val PLACES = listOf(Triple("miner", 0, 0), Triple("woodcutter", 5, 1), Triple("crafter", 4, 2), Triple("fighter", 6, 0),
             Triple("thief", 2, 1), Triple("builder", 1, 2), Triple("runner", 3, 0))
@@ -44,7 +44,11 @@ class KernelStealingCreationGoldenTest {
             // the world-and-kernel games' shape (test_kernel's SC_PLACES): their roles, jobs and styles on both teams, the
             // whole clock, with no noise and with that test's 0.3
             PLACES.map { it.first }.let { rs -> G(2 * rs.size, 600, 0.0, rs + rs) },
-            PLACES.map { it.first }.let { rs -> G(2 * rs.size, 600, 0.3, rs + rs) })
+            PLACES.map { it.first }.let { rs -> G(2 * rs.size, 600, 0.3, rs + rs) },
+            // that shape at 0.3 where a runner walking on queues a fifth crossing behind four that wait for it to stand
+            PLACES.map { it.first }.let { rs -> G(2 * rs.size, 600, 0.3, rs + rs, draw = 1031) })
+        /** Seat [i]'s place in a game of [players] in PLACES' roles: its team's first half blue, the places in turn. */
+        private fun place(i: Int, players: Int) = PLACES[i % (players / 2) % PLACES.size]
         /** Game 6's jobs by role: the gatherers the plan's own, the crafter 4, the runner the scout 3, the fighter 0, the thief
          *  the raider 2, the builder 1. */
         private val ROLE_JOBS = mapOf("crafter" to 4, "runner" to 3, "thief" to 2, "builder" to 1)
@@ -237,41 +241,70 @@ class KernelStealingCreationGoldenTest {
     @Test fun theGamesTicksAreTheGoldenFiles() {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         val out = StringBuilder(); val full = StringBuilder(); val arenas = StringBuilder()
-        LockstepTest.lockstep { for ((n, game) in GAMES.withIndex()) {
+        // -Dsc.many=N: N more games of the world-and-kernel shape at 0.3 (game 9) on other rolls, written to sc_many0.txt (not
+        // committed) for the kernel's replay to scan (SC_GOLDEN=sc_many0.txt), in place of the golden files; -Dsc.chain=C plays
+        // each set's C games back to back, each next one started by a step of null acts (as a world's next game in the
+        // world-and-kernel test)
+        val many = System.getProperty("sc.many")?.toInt()
+        val chain = if (many != null) System.getProperty("sc.chain")?.toInt() ?: 1 else 1
+        // -Dsc.side=S: those games S a side, the places taken in turn (test_kernel's world-and-kernel test at that size)
+        val side = System.getProperty("sc.side")?.toInt()
+        // -Dsc.from=F: those games' rolls F on (several runs at once, each its own range), written to sc_manyF.txt
+        val from = System.getProperty("sc.from")?.toInt() ?: 0
+        val shape9 = side?.let { s -> List(s) { PLACES[it % PLACES.size].first }.let { rs -> G(2 * s, 600, 0.3, rs + rs) } } ?: GAMES[9]
+        val games = many?.let { m -> List(m) { shape9 } } ?: GAMES
+        LockstepTest.lockstep { for ((n, game) in games.withIndex()) {
             val (players, ticks, noise) = game
+            val shape = if (many != null || n >= 8) 9 else n
+            val draw = game.draw ?: (n + if (many != null) 1000 + from else 0)
+            val rolls = ROLLS + draw
             val names = (0 until players).map { "ksc$n$it" }
             @Suppress("UNCHECKED_CAST")
-            var rs = k.tool("env_reset", "players" to names, "task" to Sc.SPACE, "seed" to 11L, "rolls" to ROLLS + n, "sc_ticks" to ticks, "roles" to game.roles)["agents"] as List<Map<String, Any?>>
+            var rs = k.tool("env_reset", "players" to names, "task" to Sc.SPACE, "seed" to 11L, "rolls" to rolls, "sc_ticks" to ticks, "roles" to game.roles)["agents"] as List<Map<String, Any?>>
             val seats = names.map { k.p(it) }
-            val g = StealingCreationGame.of(seats[0])!!
+            var g = StealingCreationGame.of(seats[0])!!
             val steps = ticks + 20
-            out.append("sc game $n players $players steps $steps rolls ${ROLLS + n} ticks $ticks base ${g.base.x} ${g.base.y} tickms ${core.ServerConstants.TICK_MS} size ${g.size}${game.roles?.let { " roles ${it.joinToString(",") { r -> r ?: "-" }}" } ?: ""}\n")
-            out.append("P " + (0 until g.size).joinToString(" ") { x -> (0 until g.size).joinToString(" ") { y -> "${g.plan[x][y].first},${g.plan[x][y].second}" } } + "\n")
+            fun header(id: Int, restart: Boolean) = "sc game $id players $players steps $steps rolls $rolls ticks $ticks base ${g.base.x} ${g.base.y} tickms ${core.ServerConstants.TICK_MS} size ${g.size}${game.roles?.let { " roles ${it.joinToString(",") { r -> r ?: "-" }}" } ?: ""}${if (restart) " restart" else ""}\n"
+            fun planLine() = "P " + (0 until g.size).joinToString(" ") { x -> (0 until g.size).joinToString(" ") { y -> "${g.plan[x][y].first},${g.plan[x][y].second}" } } + "\n"
+            out.append(header(n * chain, false))
+            out.append(planLine())
             @Suppress("UNCHECKED_CAST")
             for ((i, r) in rs.withIndex()) out.append("I $i ${((r["info"] as Map<String, Any?>)["rolls"] as List<Int>).joinToString(" ")} ${seats[i].index} ${Sc.SKILLS.joinToString(",") { s -> "${seats[i].skills.getStaticLevel(s)}" }} " +
                 "${(r["info"] as Map<String, Any?>)["build"]?.let { (it as Map<*, *>)["kit"] } ?: "-"}\n")
             arenas.append("arena $n base ${g.base.x} ${g.base.y} size ${g.size}\n").append(ground(g.base.x, g.base.y, maxOf(2, (g.size + 7) / 8) * 64)).append(objects(g.regions, g.base.x, g.base.y, g.size * 8))
-            val rng = java.util.Random(6161L + n)
-            val styles = IntArray(players) { rng.nextInt(3) }.let { s -> if (n >= 8) IntArray(players) { PLACES[it % PLACES.size].third } else s }
-            val jobs = when (n) { 4 -> intArrayOf(4, 1, 5, 2, 3, 4); 5 -> intArrayOf(1, 2, 1, 2); 6 -> game.roles!!.map { ROLE_JOBS[it] ?: 0 }.toIntArray(); 7 -> intArrayOf(6, 6, 0, 2, 6, 6, 0, 5); 8, 9 -> IntArray(players) { PLACES[it % PLACES.size].second }; else -> IntArray(players) { rng.nextInt(6) } }
+            val rng = java.util.Random(6161L + draw)
+            val styles = IntArray(players) { rng.nextInt(3) }.let { s -> if (n >= 8 || many != null) IntArray(players) { place(it, players).third } else s }
+            val jobs = when (shape) { 4 -> intArrayOf(4, 1, 5, 2, 3, 4); 5 -> intArrayOf(1, 2, 1, 2); 6 -> game.roles!!.map { ROLE_JOBS[it] ?: 0 }.toIntArray(); 7 -> intArrayOf(6, 6, 0, 2, 6, 6, 0, 5); 8, 9 -> IntArray(players) { place(it, players).second }; else -> IntArray(players) { rng.nextInt(6) } }
             fun emit(acts: List<List<Int>?>) {
                 out.append(gameLine(g, seats[0])).append(familiars(g, seats)).append('\n')
                 for ((i, q) in seats.withIndex()) { out.append(line(i, rs[i], acts[i], q, seats, g)).append('\n')
-                    @Suppress("UNCHECKED_CAST") full.append((rs[i]["obs"] as Map<String, List<Double>>).values.flatten().plus(rs[i]["privileged"] as List<Double>).joinToString(" ") { it.toFloat().toString() }).append('\n') }
+                    if (many == null) @Suppress("UNCHECKED_CAST") full.append((rs[i]["obs"] as Map<String, List<Double>>).values.flatten().plus(rs[i]["privileged"] as List<Double>).joinToString(" ") { it.toFloat().toString() }).append('\n') }
             }
             emit(names.map { null })
-            var done = false
             try {
-                repeat(steps) {
-                    val acts = names.indices.map { i -> if (done) null else plan(rs[i], rng, noise, styles[i], jobs[i]) }
-                    if (done) return@repeat
-                    @Suppress("UNCHECKED_CAST")
-                    rs = k.tool("env_step", "players" to names, "acts" to acts, "ticks" to 1)["agents"] as List<Map<String, Any?>>
-                    done = rs.any { it["terminated"] == true || it["truncated"] == true }
-                    emit(acts)
+                for (c in 0 until chain) {
+                    if (c > 0) {
+                        @Suppress("UNCHECKED_CAST")
+                        rs = k.tool("env_step", "players" to names, "acts" to names.map { null }, "ticks" to 1)["agents"] as List<Map<String, Any?>>
+                        g = StealingCreationGame.of(seats[0])!!
+                        out.append(header(n * chain + c, true)).append(planLine())
+                        emit(names.map { null })
+                    }
+                    var done = false
+                    repeat(steps) {
+                        val acts = names.indices.map { i -> if (done) null else plan(rs[i], rng, noise, styles[i], jobs[i]) }
+                        if (done) return@repeat
+                        @Suppress("UNCHECKED_CAST")
+                        rs = k.tool("env_step", "players" to names, "acts" to acts, "ticks" to 1)["agents"] as List<Map<String, Any?>>
+                        done = rs.any { it["terminated"] == true || it["truncated"] == true }
+                        emit(acts)
+                    }
                 }
             } finally { k.tool("env_logout", "players" to names) }
+            // each game as it ends, so a long run's games are read while it goes
+            if (many != null) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "sc_many$from.txt").let { if (n == 0) it.writeText(out.toString()) else it.appendText(out.toString()) }; out.setLength(0) }
         } }
+        if (many != null) return
         if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "sc_full.txt").writeText(full.toString()) } // not committed
         k.hold("stealingcreation.txt", out.toString())
         k.hold("sc_arena.txt", arenas.toString())

@@ -127,10 +127,15 @@ kernel-trained checkpoint plays unchanged in the live game.
 - **Known gaps** (the engine is right where they differ): the boss seat's long trip replays to step 1,123 of 1,500 and
   the Wilderness file to 1,094 of 1,100; the Fight Pit's first-out split differs by a few points; the Kalphite King's
   and the Six's team fights hold in distribution only (their content rolls outside a pair's Rolls, so no tick-for-tick
-  replay), and against a world, over four reads a side, the Bench baseline's seats still differ: under noise the King's
-  take about 8% less damage and the Six's deal about a fifth more, and the plain baseline kills the Six a little more
-  often (0.16 against 0.11). The King's max team without the marks wins 0.67 in the kernel (400 seeds) against the
-  engine's 0.78 (40).
+  replay), and against a world, over eight reads a side, the Bench baseline's seats still differ: under noise the King's
+  take about 5% less damage, the Six's land more of their damage on Karil and Ahrim and less on Verac (their total
+  alike), and the plain baseline kills the Six a little more often (0.16 against 0.11). The Six's dealt under noise
+  swings with the few fights a read starts over, so eight reads cannot tell their means (12.7 against 12.2) inside a
+  tenth. The King's max team without the marks wins 0.67 in the kernel (400 seeds) against the
+  engine's 0.78 (40). In Stealing Creation a seat dying on a game's last tick drops its bones
+  and draws a roll after the game's end in the engine, not in the kernel, so that world's next game parts (1 chained game
+  in 60); builder dealt and crafter taken read 11% apart at noise 0.3 (`r21-sc-tier3-pass`), not read again since
+  `r21-sc-lockstep-restart`'s fixes.
 
 </details>
 

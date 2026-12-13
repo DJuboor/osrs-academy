@@ -5,6 +5,10 @@
 Stealing Creation is switched on world by world: where it is off, the stiles say "Stealing Creation is not open on this world yet."
 * Cross a stile into a pen with an '''empty inventory and no worn items''': the west pen (blue team, 3125–3130, 3618–3630) or the east pen (red team, 3140–3145, 3618–3630).
 * Once '''both pens hold at least 2 players''' (the original game needed 5 a side), a '''2-minute''' countdown starts. A team holds at most 20. Bots never keep a person out: a pen is full for a person only when it holds 20 people, and a game takes the people in a pen first, then bots up to 20.
+* '''Characters [[Connect your AI|your AI]] plays''' (with no game client) join under three more rules:
+** A person always gets a seat first. A pen holding 20 people and AI-played characters gives a person the place of its last AI-played character to arrive, which is put back over the stile; a game takes people before AI-played characters.
+** All of one account's characters waiting for a game wait in one pen: the first picks it, and the other pen's stile refuses the rest.
+** A game takes at most '''5''' of one account's characters.
 * A game lasts '''20 minutes''', and ends 30 seconds after the last person leaves it if only bots are left. Afterwards you return beside the entry portal at 3134,3633. Each base also has a '''Leave''' portal out to the camp.
 * However you leave (portal, logout, the game ending), every arena item is taken: clay and everything made from it, worn or carried, and the arena's runes. Reward-shop items stay.
 

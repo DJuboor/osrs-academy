@@ -1,6 +1,7 @@
 package content.minigame.castlewars
 
 import content.data.skill.SkillingTool
+import content.minigame.TeamSeats
 import content.skill.agility.AgilityHandler
 import content.skill.summoning.BurdenBeast
 import core.api.*
@@ -430,7 +431,7 @@ class CastleWarsListeners : InteractionListener {
         playAudio(player, Sounds.PICK2_2582)
     }
 
-    private fun join(player: Player, team: CastleWarsTeam, portal: String): Boolean {
+    private fun join(player: Player, chosen: CastleWarsTeam, portal: String): Boolean {
         if (GameWorld.settings?.enable_castle_wars != true) {
             sendMessage(player, "The portal is not active.")
             return true
@@ -439,7 +440,14 @@ class CastleWarsListeners : InteractionListener {
             if (player.isArtificial) platform.bots.minigames.castlewars.CastleWarsBots.refused(player, it)
             sendMessage(player, it); return true
         }
-        if (portal != CastleWars.guthixName && !CastleWarsGame.mayJoin(player, team)) { sendMessage(player, "The ${team.teamName} team has more players than the other. Join the other team or use the Guthix portal."); return true } // academy: sides balanced on people
+        // academy: Guthix sends a player's AI character to its account's side (TeamSeats)
+        val team = if (portal == CastleWars.guthixName) TeamSeats.sideOf(player, CastleWarsGame.sides()) ?: chosen else chosen
+        CastleWarsGame.seatRefusal(player, team)?.let { sendMessage(player, it); return true }
+        // academy: sides balanced on people; a person the balance turns away takes the place of an AI character waiting there
+        if (portal != CastleWars.guthixName && !CastleWarsGame.mayJoin(player, team) && !CastleWarsGame.giveWay(player, team)) {
+            sendMessage(player, "The ${team.teamName} team has more players than the other. Join the other team or use the Guthix portal.")
+            return true
+        }
         setAttribute(player, CastleWars.portalAttribute, portal)
         player.properties.teleportLocation = team.waitingRoom.randomWalkableLoc
         return true

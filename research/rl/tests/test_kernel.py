@@ -2457,7 +2457,7 @@ def sc_unalike(w: list[dict], k: list[dict], roles: list[str]) -> tuple[list[str
     """sc_games' world rows `w` against its kernel rows `k`: a line for each key and the keys not shown equivalent. A key
     is equivalent when the 90% interval of its difference of means lies inside its margin, the larger of its floor (0.05
     for a rate, a tenth of the world's mean otherwise, at least 0.1; the lead's a tenth of the world's mean total) and
-    4.8/sqrt(n) of the world's per-game SD, n the world's games. The interval resamples whole games, a place's two seats
+    4.8/sqrt(n) of the world's per-game SD, n the world's games. The interval resamples whole games, a place's seats
     averaged in each: seats that share a game share its fights, so their rows are not independent draws. The SD term
     makes the test decidable at any n: with eight kernel games to one the difference's SD is about 1.06/sqrt(n) of the
     per-game SD and the interval's half-width 1.645 of that, so an equal key lands inside its margin 99.6% of the time
@@ -2511,13 +2511,14 @@ def test_sc_unalike_resamples_games_and_floors_the_margin_by_the_worlds_games():
 @pytest.mark.parametrize("noise", [0.0, 0.3])
 def test_stealing_creation_games_alike_in_the_world_and_the_kernel(noise):
     # Given KernelStealingCreationGoldenTest's plan (with `noise` of its acts drawn) on games of two teams in SC_PLACES' roles
-    # (each place its role's levels, its job and style), a game on each world (the world's own generators) and many in the
-    # kernel, on a short clock
+    # taken in turn (each place its role's levels, its job and style), a game on each world (the world's own generators) and
+    # many in the kernel, on a short clock
     from rs_rl.kernel import KernelStealingCreationEnv
-    side = int(os.environ.get("RS_KERNEL_SC_TEAM", len(SC_PLACES)))
+    side = int(os.environ.get("RS_KERNEL_SC_TEAM", 20))  # the game's twenty a side
     seats, steps, ticks = 2 * side, int(os.environ.get("RS_KERNEL_SC_STEPS", 3000)), int(os.environ.get("RS_KERNEL_SC_TICKS", 600))
-    places = SC_PLACES[:side]
+    places = [SC_PLACES[p % len(SC_PLACES)] for p in range(side)]
     roles = [r for r, _, _ in places]
+    kinds = list(dict.fromkeys(roles))  # each role once: its places' seats pooled in a game
     # the world's seats: the first half blue; the kernel's: blue and red alternating
     w_place, w_blue = [k % side for k in range(seats)], [k < side for k in range(seats)]
     k_place, k_blue = [k // 2 for k in range(seats)], [k % 2 == 0 for k in range(seats)]
@@ -2526,12 +2527,13 @@ def test_stealing_creation_games_alike_in_the_world_and_the_kernel(noise):
     kernel = KernelStealingCreationEnv(games * seats, seats=seats, ticks=ticks, roles=[roles[p] for p in k_place] * games, contract=world.contract)
     contract = world.contract
     pick = lambda pl, key: [places[p][key] for p in pl]
+    kind = lambda pl: [kinds.index(roles[p]) for p in pl]
     # When each plays its games
-    w = sc_games(world, steps, 41, sc_policy(contract, noise, pick(w_place, 2) * len(SC_WORLDS), pick(w_place, 1) * len(SC_WORLDS)), w_place, w_blue, contract)
-    k = sc_games(kernel, steps, 43, sc_policy(contract, noise, pick(k_place, 2) * games, pick(k_place, 1) * games), k_place, k_blue, contract)
-    # Then the share run to the budget, a game's steps, both teams' total score and blue's lead over red, and each place's
+    w = sc_games(world, steps, 41, sc_policy(contract, noise, pick(w_place, 2) * len(SC_WORLDS), pick(w_place, 1) * len(SC_WORLDS)), kind(w_place), w_blue, contract)
+    k = sc_games(kernel, steps, 43, sc_policy(contract, noise, pick(k_place, 2) * games, pick(k_place, 1) * games), kind(k_place), k_blue, contract)
+    # Then the share run to the budget, a game's steps, both teams' total score and blue's lead over red, and each role's
     # own score, damage dealt and taken, deaths and familiars summoned are equivalent (sc_unalike)
-    lines, failed = sc_unalike(w, k, roles)
+    lines, failed = sc_unalike(w, k, kinds)
     for line in lines:
         print(f"sc noise {noise} {line}")
     world.close(), kernel.close()
@@ -2590,7 +2592,7 @@ def test_a_fallen_seats_wait_ends_benched_as_the_worlds():
 
 # ---- the team fights (KernelSeatEnv's boss_team tasks: kk.rs and six.rs) against a world's ----
 
-TEAM_WORLD = os.environ.get("RS_KERNEL_TEAM_WORLD")
+TEAM_WORLD = os.environ.get("RS_KERNEL_TEAM_WORLD")  # one world, or several comma-separated: the reads split over them
 team_live = pytest.mark.skipif(not TEAM_WORLD, reason="RS_KERNEL_TEAM_WORLD names no world holding the King's lair and the Six's arena")
 TEAM_BENCH = {"boss_kalphiteking": "kalphite-king", "boss_six": "rise-of-the-six"}
 
@@ -2623,30 +2625,58 @@ def team_fights(env, task: str, steps: int, seed: int, noise: float) -> list[dic
     return fights
 
 
+def team_reads(task: str, world: str | None, seeds: list[int], noise: float, n: int, steps: int) -> list[list[dict]]:
+    """team_fights a read a seed, one after another on `world` (the kernel's KernelSeatEnv when None)."""
+    from rs_rl.kernel import KernelSeatEnv
+    out = []
+    for seed in seeds:
+        env = KernelSeatEnv(n, task, reset_args={"room": 4}) if world is None else \
+            RsSharedVectorEnv([world], n, task, ticks=1, contract=load_contract(), player="ktm", reset_args={"room": 4})
+        out.append(team_fights(env, task, steps, seed, noise))
+        env.close()
+    return out
+
+
+def t95(df: float) -> float:
+    """Student's t at 0.95 with `df` degrees of freedom (Cornish-Fisher, within 0.003 from 4 up)."""
+    z = 1.6448536
+    return z + (z**3 + z) / (4 * df) + (5 * z**5 + 16 * z**3 + 3 * z) / (96 * df**2) + (3 * z**7 + 19 * z**5 + 17 * z**3 - 15 * z) / (384 * df**3)
+
+
 @team_live
 @pytest.mark.parametrize("task", ["boss_kalphiteking", "boss_six"])
 @pytest.mark.parametrize("noise", [0.0, 0.3])
 def test_a_team_fights_go_alike_in_the_world_and_the_kernel(task, noise):
     # Given the Bench's baseline (with `noise` of its heads drawn) on a world's teams of four at the fight (the world's own
-    # generators) and on the kernel's
-    from rs_rl.kernel import KernelSeatEnv
+    # generators) and on the kernel's, `reads` reads a side: the world's at seeds 41, 51, ... split over the worlds named
+    # (each world's one after another), the kernel's at seeds 43, 44, ..., every one in a process of its own
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
     n, steps = int(os.environ.get("RS_KERNEL_TEAM_PLAYERS", 64)), int(os.environ.get("RS_KERNEL_TEAM_STEPS", 3000))
-    world = RsSharedVectorEnv([TEAM_WORLD], n, task, ticks=1, contract=load_contract(), player="ktm", reset_args={"room": 4})
-    kernel = KernelSeatEnv(n, task, reset_args={"room": 4})
+    reads = int(os.environ.get("RS_KERNEL_TEAM_READS", 8))
+    worlds = TEAM_WORLD.split(",")
+    assert reads >= 2, "a read's spread needs two reads a side"
     # When each plays its fights
-    w, k = team_fights(world, task, steps, 41, noise), team_fights(kernel, task, steps, 43, noise)
+    with ProcessPoolExecutor(len(worlds) + reads, mp_context=multiprocessing.get_context("fork")) as pool:
+        wj = [pool.submit(team_reads, task, url, [41 + 10 * r for r in range(i, reads, len(worlds))], noise, n, steps) for i, url in enumerate(worlds)]
+        kj = [pool.submit(team_reads, task, None, [43 + r], noise, n, steps) for r in range(reads)]
+        w, k = [x for j in wj for x in j.result()], [x for j in kj for x in j.result()]
     # Then each seat's kill and death rates, its episode's length, the damage it dealt and took, the supplies it used and
-    # the share of swings it prayed against are equivalent: the 90% interval of each difference of means inside its
-    # margin (0.05 for a rate or share, a tenth of the world's mean otherwise, at least 0.1)
-    rng = np.random.default_rng(1)
+    # the share of swings it prayed against are equivalent: the 90% interval of the difference of their means inside its
+    # margin (0.05 for a rate or share, a tenth of the world's mean otherwise, at least 0.1). A read is the unit: its
+    # seats play in teams of four and its episodes share their fights, so one read's damage swings with whether its fights
+    # started over (a brother risen or a fight new takes back hundreds), far more than its episodes' count would say.
     failed = []
-    for key in w[0]:
-        a, b = np.array([f[key] for f in w]), np.array([f[key] for f in k])
-        boot = [rng.choice(b, len(b)).mean() - rng.choice(a, len(a)).mean() for _ in range(2000)]
-        lo, hi = np.percentile(boot, [5, 95])
+    for key in w[0][0]:
+        a, b = (np.array([np.mean([f[key] for f in r]) for r in side]) for side in (w, k))
+        va, vb = a.var(ddof=1) / len(a), b.var(ddof=1) / len(b)
+        se = float(np.sqrt(va + vb))
+        half = t95(se**4 / (va**2 / (len(a) - 1) + vb**2 / (len(b) - 1))) * se if se > 0 else 0.0
+        d = b.mean() - a.mean()
+        lo, hi = d - half, d + half
         margin = 0.05 if key in ("killed", "died", "prayed_right") else 0.1 * max(a.mean(), 1.0)
-        print(f"{task} noise {noise} {key}: world {a.mean():.3f} (n {len(a)}), kernel {b.mean():.3f} (n {len(b)}), difference [{lo:.3f}, {hi:.3f}], margin {margin:.3f}")
+        print(f"{task} noise {noise} {key}: world {a.mean():.3f} (reads {np.round(a, 3).tolist()}), kernel {b.mean():.3f} (reads {np.round(b, 3).tolist()}), "
+              f"difference [{lo:.3f}, {hi:.3f}], margin {margin:.3f}")
         if not (-margin < lo and hi < margin):
             failed.append(key)
-    world.close(), kernel.close()
     assert not failed, failed

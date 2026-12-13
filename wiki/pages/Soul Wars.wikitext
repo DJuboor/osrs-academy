@@ -8,6 +8,10 @@
 * A person may pick a side unless it already has more people than the other. Bots fill the shorter side, and they never keep a person out.
 * A '''3-minute''' countdown starts once both rooms hold someone. A game lasts '''20 minutes'''.
 * A person who waits while a game runs joins it, on the side with fewer people, unless it has under 3 minutes left: then they wait for the next.
+* '''Characters [[Connect your AI|your AI]] plays''' (with no game client) join under three more rules:
+** A person always gets a seat first. A person the barrier would turn away for the side's balance takes the waiting room place of the last AI-played character to arrive on that side, which goes back to the camp. A character already playing plays on, and people join a game under way before AI-played characters.
+** All of one account's characters in a game play for one side: the first picks it or is given it, the balance portal sends the rest there, and the other barrier refuses them. One that would put that side ahead of the other by more than the account's characters on it is refused.
+** A game takes at most '''10''' of one account's characters.
 * The [[Group Finder]] lists Soul Wars under Minigames, and its ''Teleport'' lands in Nomad's camp.
 * Leaving a game early earns no zeal, and you can't rejoin until that game ends.
 

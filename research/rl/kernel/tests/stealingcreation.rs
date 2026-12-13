@@ -21,7 +21,7 @@ fn fnv(row: &[f32]) -> String {
 }
 
 /// Each game's steps replayed (all of them where a game holds whole).
-const UPTO: [usize; 10] = [usize::MAX; 10];
+const UPTO: [usize; 11] = [usize::MAX; 11];
 
 #[test]
 fn the_role_kits_are_the_engines() {
@@ -120,45 +120,62 @@ fn the_kernels_arenas_are_the_engines() {
 
 #[test]
 fn the_games_ticks_are_the_engines() {
-    let text = golden("stealingcreation.txt");
+    // SC_GOLDEN=<file> (the server test's -Dsc.many games): replays that file instead, each game to its first parting, and
+    // names every game that parts
+    let scan = std::env::var("SC_GOLDEN").ok();
+    let text = scan.as_ref().map_or_else(|| golden("stealingcreation.txt"), |p| std::fs::read_to_string(p).unwrap());
+    let mut fails: Vec<String> = Vec::new();
     let mut lines = text.lines().peekable();
     let full: Option<Vec<Vec<f32>>> = std::env::var("KERNEL_FULL").ok().map(|p| std::fs::read_to_string(p).unwrap().lines().map(|l| l.split_whitespace().map(|x| x.parse().unwrap()).collect()).collect());
     let mut at_full = 0;
+    // a game headed "restart" is the last one's players' next game, started by a step of null acts (sc_restart)
+    let mut last: Option<(Fight, bool)> = None;
     while let Some(hl) = lines.next() {
         let h = head(hl);
         let plan = plan_of(lines.next().unwrap());
         let n = h.n;
         assert_eq!(plan.len(), sc::size_for(n) * sc::size_for(n), "game {}: the arena's size", h.game);
-        let mut f = Fight::new(h.rolls, 0, [-1, -1], Cfg { attack_speed: 1.0, ..Cfg::default() });
-        for _ in 2..n {
-            f.p.push(Fighter::new(-1));
-        }
-        // each I line: the restore counters, the seat's index, its skills' levels (Sc.SKILLS' order)
-        let seat_lines: Vec<Vec<String>> = (0..n).map(|_| lines.next().unwrap().split_whitespace().map(String::from).collect()).collect();
-        let ids: Vec<Vec<i32>> = seat_lines.iter().map(|w| w[2..5].iter().map(|x| x.parse().unwrap()).collect()).collect();
-        let levels: Vec<Vec<i32>> = seat_lines.iter().map(|w| w[5].split(',').map(|x| x.parse().unwrap()).collect()).collect();
+        let restart = hl.split_whitespace().any(|x| x == "restart");
         let mut rows = vec![0f32; n * ROW];
         let mut masks = vec![0i8; n * MASKS];
         let mut outs = vec![Out::default(); n];
-        for i in 0..n {
-            f.p[i].index = ids[i][2] as u16;
-        }
-        // R21: the header's roles, each seat's
-        let t: Vec<&str> = hl.split_whitespace().collect();
-        if let Some(k) = t.iter().position(|&x| x == "roles") {
-            let rs: Vec<i8> = t[k + 1].split(',').map(|r| sc::roles().index(r).map_or(-1, |x| x as i8)).collect();
-            f.sc_roles(&rs, false, 0);
-        }
-        f.sc_reset(h.base, h.ticks, h.tick_ms, &mut rows, &mut masks, &mut outs);
-        assert_eq!(f.sc.as_deref().unwrap().plan, plan, "game {}: the kernel drew another arena", h.game);
-        for i in 0..n {
-            assert_eq!(f.sc.as_deref().unwrap().levels[i].to_vec(), levels[i], "game {} seat {i}: the skills' levels", h.game);
-        }
-        // the restore counters as the world's logins left them, after the reset's ticks (the I line's)
-        for i in 0..n {
-            (f.p[i].restore, f.p[i].spec_restore) = (ids[i][0], ids[i][1]);
-        }
-        let upto: usize = std::env::var("SC_UPTO").ok().map_or(UPTO[h.game], |s| s.split(',').nth(h.game).unwrap().parse().unwrap()).min(h.steps);
+        let (mut f, mut parted_at) = if restart {
+            let (mut f, parted) = last.take().unwrap();
+            if !parted {
+                f.sc_restart(h.base, h.ticks, h.tick_ms, &mut rows, &mut masks, &mut outs);
+                assert_eq!(f.sc.as_deref().unwrap().plan, plan, "game {}: the kernel drew another arena", h.game);
+            }
+            (f, parted)
+        } else {
+            let mut f = Fight::new(h.rolls, 0, [-1, -1], Cfg { attack_speed: 1.0, ..Cfg::default() });
+            for _ in 2..n {
+                f.p.push(Fighter::new(-1));
+            }
+            // each I line: the restore counters, the seat's index, its skills' levels (Sc.SKILLS' order)
+            let seat_lines: Vec<Vec<String>> = (0..n).map(|_| lines.next().unwrap().split_whitespace().map(String::from).collect()).collect();
+            let ids: Vec<Vec<i32>> = seat_lines.iter().map(|w| w[2..5].iter().map(|x| x.parse().unwrap()).collect()).collect();
+            let levels: Vec<Vec<i32>> = seat_lines.iter().map(|w| w[5].split(',').map(|x| x.parse().unwrap()).collect()).collect();
+            for i in 0..n {
+                f.p[i].index = ids[i][2] as u16;
+            }
+            // R21: the header's roles, each seat's
+            let t: Vec<&str> = hl.split_whitespace().collect();
+            if let Some(k) = t.iter().position(|&x| x == "roles") {
+                let rs: Vec<i8> = t[k + 1].split(',').map(|r| sc::roles().index(r).map_or(-1, |x| x as i8)).collect();
+                f.sc_roles(&rs, false, 0);
+            }
+            f.sc_reset(h.base, h.ticks, h.tick_ms, &mut rows, &mut masks, &mut outs);
+            assert_eq!(f.sc.as_deref().unwrap().plan, plan, "game {}: the kernel drew another arena", h.game);
+            for i in 0..n {
+                assert_eq!(f.sc.as_deref().unwrap().levels[i].to_vec(), levels[i], "game {} seat {i}: the skills' levels", h.game);
+            }
+            // the restore counters as the world's logins left them, after the reset's ticks (the I line's)
+            for i in 0..n {
+                (f.p[i].restore, f.p[i].spec_restore) = (ids[i][0], ids[i][1]);
+            }
+            (f, false)
+        };
+        let upto: usize = std::env::var("SC_UPTO").ok().and_then(|s| s.split(',').nth(h.game).map(|x| x.parse().unwrap())).unwrap_or(UPTO.get(h.game).copied().unwrap_or(usize::MAX)).min(h.steps);
         let mut step = 0;
         loop {
             let Some(gl) = lines.peek().copied() else { break };
@@ -167,7 +184,7 @@ fn the_games_ticks_are_the_engines() {
             }
             lines.next();
             let want: Vec<Vec<&str>> = (0..n).map(|_| lines.next().unwrap().split_whitespace().collect()).collect();
-            if step > upto {
+            if step > upto || parted_at {
                 step += 1;
                 continue;
             }
@@ -227,9 +244,15 @@ fn the_games_ticks_are_the_engines() {
                         h.game, f.tick, fnv(row), w[17], fnv(&lay), w[19], p.inv.iter().filter(|s| s.n > 0).map(|s| (s.id, s.n)).collect::<Vec<_>>(), &g.dying[..n], g.gather[a], p.current, p.qlen, p.walk_on, g.pass[a]);
                 }
             }
-            assert!(parted.is_empty(), "{parted}");
+            if !parted.is_empty() {
+                assert!(scan.is_some(), "{parted}");
+                fails.push(parted);
+                parted_at = true;
+            }
             step += 1;
         }
         at_full += step * n;
+        last = Some((f, parted_at));
     }
+    assert!(fails.is_empty(), "{} games part:\n{}", fails.len(), fails.join("\n"));
 }
