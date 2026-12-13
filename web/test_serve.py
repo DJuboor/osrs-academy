@@ -148,23 +148,57 @@ def test_the_league_board_is_league_json_or_an_empty_board(tmp_path):
     assert serve.league_board(tmp_path / "none.json") == {"season": 1, "tasks": [], "rows": []}
 
 
-def test_the_ladder_is_the_home_worlds_tables_with_replays_into_the_orb_when_the_site_has_one():
-    # Given Express's Ladder: a rated version with a replay, an anchor, an unrated version
+def test_the_ladder_is_the_home_worlds_tables_with_replays_on_the_map():
+    # Given Express's Ladder: a rated version with a replay, an anchor, an unrated version, and a recent match kept
     rows = [{"entrant": "anna/bot@2", "name": "bot", "version": 2, "elo": 1100.0, "lo": 1020.0, "hi": 1180.0, "matches": 9, "replay": "f1"},
             {"entrant": "anchor:scripted", "name": "Scripted bots", "anchor": True, "elo": 1000.0, "matches": 9, "replay": None},
             {"entrant": "anna/bot@3", "name": "bot", "version": 3, "elo": None, "matches": 0, "replay": None}]
-    world = World({"http://express/api/ladder": (200, {"season": 1, "arenas": [{"arena": "pure", "entrants": rows}]})})
-    # When the site with an orb and one without are asked for it
-    status, d = serve.Site({**CONFIG, "links": {**CONFIG["links"], "orb": "https://orb.example/"}}, fetch=world).ladder({})
-    _, plain = serve.Site(CONFIG, fetch=world).ladder({})
-    # Then each row stands as the world rated it, its replay a link into the orb only where both exist
+    matches = [{"a": "anna/bot@2", "b": "anchor:scripted", "winner": "anna/bot@2", "replay": "f1"}, {"a": "anna/bot@3", "b": "anchor:scripted", "replay": None}]
+    world = World({"http://express/api/ladder": (200, {"season": 1, "arenas": [{"arena": "pure", "entrants": rows}], "matches": matches})})
+    # When the site is asked for it
+    status, d = serve.Site(CONFIG, fetch=world).ladder({})
+    # Then each row stands as the world rated it, and a kept replay, an entrant's or a match's, plays on the map
     assert status == 200 and d["world"] == 6 and d["season"] == 1
-    assert [r["replay"] for r in d["arenas"][0]["entrants"]] == ["https://orb.example/live#fights/f1", None, None]
-    assert [r["replay"] for r in plain["arenas"][0]["entrants"]] == [None, None, None]
+    assert [r["replay"] for r in d["arenas"][0]["entrants"]] == ["/map?replay=f1&world=6", None, None]
+    assert [m["replay"] for m in d["matches"]] == ["/map?replay=f1&world=6", None]
     assert d["arenas"][0]["entrants"][0]["version"] == 2 and d["arenas"][0]["entrants"][2]["elo"] is None
     # And a world that does not answer says so; one not listed is not found
     assert serve.Site(CONFIG, fetch=World({})).ladder({})[0] == 502
     assert serve.Site(CONFIG, fetch=world).ladder({"world": "9"})[0] == 404
+
+
+def test_the_replays_tab_asks_the_world_for_one_view_and_refuses_what_a_world_would_not_take():
+    # Given Express's picks and one bot's replays
+    picks = {"live": [], "items": [{"id": "f1", "title": "Ironclad beat Mosswick", "why": "3 hp left"}]}
+    world = World({"http://express/api/league/replays?view=picks": (200, picks),
+                   "http://express/api/league/replays?view=bot&name=Tick+Perfect": (200, {"items": [], "bot": {"name": "Tick Perfect"}}),
+                   "http://express/api/league/replays?view=bot": (404, {"error": "no such bot"})})
+    site = serve.Site(CONFIG, fetch=world)
+    # When the tab asks for each
+    # Then the world's answer comes back with its world, a bot by its name, an unknown one not found
+    assert site.league_replays({}) == (200, {**picks, "world": 6})
+    assert site.league_replays({"view": "bot", "name": "Tick Perfect"})[1]["bot"] == {"name": "Tick Perfect"}
+    assert site.league_replays({"view": "bot", "name": "nobody"})[0] == 404
+    # And a view, a name or a tournament the world would not take is refused here, unasked
+    asked = len(world.calls)
+    for q in ({"view": "every"}, {"view": "bot"}, {"view": "bot", "name": "a" * 65}, {"view": "brackets", "tournament": "../x"}):
+        assert site.league_replays(q)[0] == 400
+    assert len(world.calls) == asked
+    assert serve.Site(CONFIG, fetch=World({})).league_replays({})[0] == 502
+
+
+def test_a_replay_is_asked_of_its_world_once_and_only_by_a_kept_replays_id():
+    # Given Express keeping one League replay
+    body = {"id": "f1", "a": "ironclad", "b": "mosswick", "frames": [{"t": 0, "e": [{"n": "ironclad", "x": 3348, "y": 3256, "z": 0}]}]}
+    world = World({"http://express/api/league/replay?id=f1": (200, body), "http://express/api/league/replay": (404, {"error": "no replay"})})
+    site = serve.Site(CONFIG, fetch=world)
+    # When it is watched twice, Then the world was asked once and both got the replay
+    assert site.league_replay({"world": "6", "id": "f1"}) == site.league_replay({"world": "6", "id": "f1"}) == (200, json.dumps(body).encode())
+    assert len(world.calls) == 1
+    # And one the world did not keep is not found (and asked again next time); a bad id or world is never asked
+    assert site.league_replay({"world": "6", "id": "f2"})[0] == 404
+    assert site.league_replay({"world": "6", "id": "a/../b"})[0] == site.league_replay({"world": "9", "id": "f1"})[0] == 404
+    assert len(world.calls) == 2
 
 
 def test_a_world_that_stops_answering_leaves_its_last_ranking_up_said_to_be_old():

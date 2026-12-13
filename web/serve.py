@@ -11,8 +11,11 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/player?world=&name=                     a character's page (the world's /api/hiscores/player): skills, wealth, kills, log, runs
     GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
     GET  /api/ladder?world=                           the Ladder's tables (the world's /api/ladder): an arena a kit, each bot
-                                                      version's live rating and season fit, its declared model, harness and spend
+                                                      version's live rating and season fit, its declared model, harness and spend, its replays on the map
     GET  /api/league                                  the Academy League's board (league.json beside this file, `just bench` refits it)
+    GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
+                                                      a bracket, the Bench's leaders or one bot's
+    GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay)
     GET  /api/downloads                               the client's build and the files the last ship placed, each with where it is
     GET  /download/<windows|mac>                      sends the visitor to that file (the config's `downloads`)
     GET  /research/view/<path>                        a released model's file as a page: the card's markdown, the scores as a table, the sums
@@ -166,6 +169,12 @@ IMMUTABLE = "public, max-age=31536000, immutable"
 KEPT = 24 * 3600  # seconds a world's last answer stands in for it while it is down
 RANKED = ["skills", "wealth"]  # the boards a listed world keeps unless the config says (a world's "boards")
 RUN = ("rank", "quest", "account", "source", "ticks", "finished", "multi")  # what the site says of a speedrun: never its kit
+# the League's replays (/api/league/*): the Replays tab's views, a replay's id and a bot's or tournament's name as a world
+# takes them, and how many replay bodies are kept here (a kept one never changes)
+REPLAY_VIEWS = ("picks", "brackets", "bench", "bot")
+REPLAY_ID = re.compile(r"[A-Za-z0-9._-]{1,120}")
+REPLAY_NAME = re.compile(r"[\w .@/:+-]{1,64}")
+REPLAYS_KEPT = 50
 # who plays a world, as its /api/world `actors` counts them: the site shows people, AI (the sum of these: the world's LLM
 # residents, players' own AIs and co-pilots), RL agents and scripted bots
 AI = ("residents", "own", "copilots")
@@ -398,6 +407,7 @@ class Site:
         # visitor (asked of the world by one thread at a time), and at most 300 map requests a minute an address
         self.maps, self.map_named, self.map_lock, self.watching = Cache(MAP_TTL, 50), Cache(MAP_PLAYER_TTL, 2000), threading.Lock(), Limit(300, 60)
         self.map_rows: dict[int, dict[str, tuple[dict, str, int]]] = {}  # a map world's players: row, its JSON, the world's time it last changed
+        self.replays = Cache(KEPT, REPLAYS_KEPT)  # League replays' bodies by URL, kept once a world had one
         self.confirm_inbox, self.confirms = Limit(CONFIRMS_PER_ADDRESS, 86400), Limit(CONFIRMS_PER_DAY, 86400)
 
     def default_world(self) -> int:
@@ -513,7 +523,7 @@ class Site:
     def ladder(self, q: dict[str, str]) -> tuple[int, dict]:
         """The Ladder's tables from the asked world (the home world unless `world` says): each arena's entrant
         versions with their live ratings, season fits and declared model, harness and spend, with the anchor panel; a row's replay
-        is a link into the orb (the config's links.orb) where the world kept one and the site has an orb to show it."""
+        is a link to watch it on the map (/map?replay=) where the world kept one, a recent match's too."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
         if wid not in self.worlds:
             return 404, {"error": "no such world"}
@@ -524,10 +534,55 @@ class Site:
             return 502, {"error": f"{self.worlds[wid]['name']} is not answering: the Ladder is unavailable until it is back"}
         if status != 200:
             return 502, {"error": "The Ladder is unavailable right now"}
-        orb = self.links.get("orb", "").rstrip("/")
-        arenas = [{**a, "entrants": [{**r, "replay": f"{orb}/live#fights/{r['replay']}" if orb and r.get("replay") else None} for r in a.get("entrants", [])]}
-                  for a in d.get("arenas", [])]
-        return 200, {**d, "arenas": arenas, "world": wid}
+        watch = lambda r: f"/map?{urlencode({'replay': r['replay'], 'world': wid})}" if r.get("replay") else None
+        arenas = [{**a, "entrants": [{**r, "replay": watch(r)} for r in a.get("entrants", [])]} for a in d.get("arenas", [])]
+        return 200, {**d, "arenas": arenas, "matches": [{**m, "replay": watch(m)} for m in d.get("matches", [])], "world": wid}
+
+    def league_replays(self, q: dict[str, str]) -> tuple[int, dict]:
+        """A world's League replays as the map's Replays tab lists them (the world's /api/league/replays): `view` picks
+        (on now, and those worth watching with why), brackets (a tournament's, `tournament` or the latest), bench (each
+        task's leader's median and best seed) or bot (`name`'s picked replays, Bench runs and the bots rated near it).
+        Kept like a ranking page, and the last answer stands while the world is down."""
+        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        view, name, tournament = q.get("view", "picks"), q.get("name", "").strip(), q.get("tournament", "")
+        if wid not in self.worlds:
+            return 404, {"error": "no such world"}
+        if view not in REPLAY_VIEWS or (view == "bot" and not REPLAY_NAME.fullmatch(name)) or (tournament and not REPLAY_ID.fullmatch(tournament)):
+            return 400, {"error": "bad request"}
+        ask = {"view": view, **({"name": name} if view == "bot" else {}), **({"tournament": tournament} if tournament else {})}
+        try:
+            status, d = self.ask(self.worlds[wid]["url"] + "/api/league/replays?" + urlencode(ask))
+        except Exception as e:
+            log.warning("world %s: replays failed (%s)", wid, e)
+            return 502, {"error": f"{self.worlds[wid]['name']} is not answering: its replays are back when it is"}
+        if status == 404:
+            return 404, {"error": "No such bot" if view == "bot" else "Nothing to show yet"}
+        if status != 200:
+            return 502, {"error": "The replays are unavailable right now"}
+        return 200, {**d, "world": wid}
+
+    def league_replay(self, q: dict[str, str]) -> tuple[int, bytes]:
+        """One kept League replay (the world's /api/league/replay: the fight, and every tick its fighters as the feed drew
+        them, with their kits when they changed), as JSON bytes; kept here once the world had it, so a crowd watching one
+        replay asks for it once. 404 for anything the world did not keep."""
+        wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
+        rid = q.get("id", "")
+        if wid not in self.worlds or not REPLAY_ID.fullmatch(rid):
+            return 404, b'{"error": "no such replay"}'
+        url = self.worlds[wid]["url"] + "/api/league/replay?" + urlencode({"id": rid})
+        hit = self.replays.peek(url)
+        if hit is not None:
+            return 200, hit
+        try:
+            status, d = self.fetch(url)
+        except Exception as e:
+            log.warning("world %s: replay failed (%s)", wid, e)
+            return 502, json.dumps({"error": f"{self.worlds[wid]['name']} is not answering: the replay is back when it is"}).encode()
+        if status != 200:
+            return (404, b'{"error": "no such replay"}') if status == 404 else (502, b'{"error": "The replay is unavailable right now"}')
+        body = json.dumps(d).encode()
+        self.replays.put(url, body)
+        return 200, body
 
     def status(self) -> dict:
         """The host's status file (deploy/host/monitor.py): `updating`, until when a ship restarts the worlds (epoch
@@ -1191,7 +1246,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, self.site.downloads(), "max-age=60")
             if path == "/api/name":
                 return self.json(*self.site.name(q.get("name", ""), self.address()))
-            if path.startswith("/api/map/"):
+            if path.startswith("/api/map/") or path.startswith("/api/league/replay"):
                 return self.map_api(path, q)
             if path.startswith("/caches/"):
                 return self.caches(path, q)
@@ -1282,7 +1337,8 @@ class Handler(BaseHTTPRequestHandler):
                 left -= len(chunk)
 
     def map_api(self, path: str, q: dict[str, str]) -> None:
-        """The live map's data: the map worlds with their counts, a world's delayed snapshot, a followed character's panels."""
+        """The live map's data: the map worlds with their counts, a world's delayed snapshot, a followed character's panels,
+        and the League's replays it plays."""
         if not self.site.watching.allow(self.address()):
             return self.json(429, {"error": "too many requests: slow down"})
         if path == "/api/map/worlds":
@@ -1290,6 +1346,11 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/api/map/players", "/api/map/player"):
             status, body = self.site.map_view(q, path == "/api/map/player")
             return self.send(status, body, "application/json; charset=utf-8", {"Cache-Control": f"max-age={int(MAP_TTL if path.endswith('s') else MAP_PLAYER_TTL)}"})
+        if path == "/api/league/replays":
+            return self.json(*self.site.league_replays(q), "max-age=15")
+        if path == "/api/league/replay":
+            status, body = self.site.league_replay(q)
+            return self.send(status, body, "application/json; charset=utf-8", {"Cache-Control": "max-age=3600" if status == 200 else "no-cache"})
         self.json(404, {"error": "not found"})
 
     def caches(self, path: str, q: dict[str, str]) -> None:
