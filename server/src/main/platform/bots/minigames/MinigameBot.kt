@@ -47,6 +47,8 @@ class MinigameBot(val player: Player, val profile: BotProfile) {
         val IDLE_STAND = 30..100
         /** Tiles past an idle spot's radius within which a bot is already there and waits rather than walks over. */
         const val IDLE_REACH = 6
+        /** Tiles tried for a waiting spot: a statue or table among them leaves a bot far off standing where it is. */
+        const val IDLE_PICKS = 6
     }
     val now: Int get() = GameWorld.ticks
     val hp: Int get() = player.skills.lifepoints
@@ -125,8 +127,9 @@ class MinigameBot(val player: Player, val profile: BotProfile) {
         if (near(centre, radius + IDLE_REACH) && !idleStepDue()) return
         // a tile one can stand on: one in a wall or under a table had the pathfinder search the whole area for a way to
         // it, for every idle bot in a lobby, most of a bot-heavy tick
-        val to = centre.transform(Random.nextInt(-radius, radius + 1), Random.nextInt(-radius, radius + 1), 0)
-        if (core.game.world.map.RegionManager.isTeleportPermitted(to)) walkTo(to)
+        val to = (1..IDLE_PICKS).map { centre.transform(Random.nextInt(-radius, radius + 1), Random.nextInt(-radius, radius + 1), 0) }
+            .firstOrNull { core.game.world.map.RegionManager.isTeleportPermitted(it) } ?: return
+        walkTo(to)
     }
 
     /** Whether a waiting bot may take its next few steps, starting the stand after them; a bot that has just begun to
