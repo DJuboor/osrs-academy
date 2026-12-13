@@ -1275,7 +1275,7 @@ def test_zuks_bench_pay_is_the_benchs_score_as_it_accrues_with_a_death_cheap_and
     assert FastZuk.terms(SimpleNamespace(args=parser().parse_args([])), task, info).tolist() == task.tolist()
 
 
-def test_the_team_fights_bench_pay_is_the_teams_kill_and_the_seats_share_with_a_death_priced_in_kills():
+def test_the_team_fights_bench_pay_is_the_teams_kill_and_the_seats_share_with_a_death_or_leave_priced_in_kills():
     from types import SimpleNamespace
 
     from rs_rl.fast import FastKernelTeam, parser
@@ -1284,7 +1284,13 @@ def test_the_team_fights_bench_pay_is_the_teams_kill_and_the_seats_share_with_a_
     info[0, 0], info[1, 2], info[2, 3] = 260, 1, 1
     args = parser().parse_args(["--boss-task", "boss_kalphiteking", "--team-pay", "bench", "--team-death", "0.86"])
     # When the team loop reads it under the Bench's pay: Then a tenth of him pays 0.1, the kill 1, the death 0.86 less
-    assert np.allclose(FastKernelTeam.terms(SimpleNamespace(args=args, HITPOINTS=FastKernelTeam.HITPOINTS), np.zeros(3), info), [0.1, 1.0, -0.86])
+    seat = SimpleNamespace(args=args, HITPOINTS=FastKernelTeam.HITPOINTS)
+    assert np.allclose(FastKernelTeam.terms(seat, np.zeros(3), info), [0.1, 1.0, -0.86])
+    # And a seat that leaves (its episode's leaves, seat info 26, rising) pays as a death once, not again after
+    info[:, :4] = 0
+    info[0, 26] = 1
+    assert np.allclose(FastKernelTeam.terms(seat, np.zeros(3), info), [-0.86, 0.0, 0.0])
+    assert np.allclose(FastKernelTeam.terms(seat, np.zeros(3), info), [0.0, 0.0, 0.0])
 
 
 def test_the_jad_damage_term_pays_his_new_lows_only_and_starts_over_on_a_restart():

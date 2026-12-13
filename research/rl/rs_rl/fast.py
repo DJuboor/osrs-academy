@@ -1995,11 +1995,14 @@ class FastKernelTeam(FastPvM):
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
         """FastPvM's, or under --team-pay bench the Bench's score as it accrues (rs_rl.grade's: the team's kill, the share
-        of the King or of the six brothers dealt), every seat paid the team's kill and its own share, a death costing
-        --team-death (the kills the seat's 400 ticks walking back in would have made at the baseline's rate)."""
+        of the King or of the six brothers dealt, net of their heals), every seat paid the team's kill and its own share, a
+        death or a leave costing --team-death (the kills the seat's 400 ticks walking back in would have made at the
+        baseline's rate): a leave is the episode's leaves (seat info 26) rising, which a reset starts over."""
         if self.args.team_pay == "task":
             return super().terms(rew, i)
-        return (i[:, 2] + i[:, 0] / self.HITPOINTS[self.args.boss_task] - self.args.team_death * i[:, 3]).astype(np.float32)
+        seen = getattr(self, "leaves_seen", np.zeros(len(i), np.float32))
+        left, self.leaves_seen = np.maximum(i[:, 26] - seen, 0.0), i[:, 26].astype(np.float32)
+        return (i[:, 2] + i[:, 0] / self.HITPOINTS[self.args.boss_task] - self.args.team_death * (i[:, 3] + left)).astype(np.float32)
 
     def reset_args(self) -> dict:
         from .grade import TEAM_ARGS
