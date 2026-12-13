@@ -1,0 +1,39 @@
+{{Academy note|The game tick as this world's engine counts it. A tick is {{World|seconds|1}} s on this world ({{World|tick_ms}} ms); RuneScape in 2009 used 0.6 s. Every number on this page is in ticks, so it holds on every world.}}
+A '''game tick''' is the game's unit of time. The server handles everything once a tick: the clicks it received since the last tick, every player's and monster's movement, attacks and hits, and every timer. Nothing in the game happens between two ticks, so two things done in the same tick happen at the same moment.
+
+== What counts in ticks ==
+{| class="wikitable"
+! What !! Ticks !! Notes
+|-
+| A player's attack || the weapon's [[attack speed]] (4 for a whip, 6 for a godsword or a rune crossbow, 5 for any spell) || On this world you attack {{World|player_attack_speed}} times as fast: the weapon's ticks divided by that, rounded down, never under 1. Monsters attack at 2009's speed.
+|-
+| A melee hit landing || 1 after the swing ||
+|-
+| A ranged hit landing || 1 + (0.3 × the distance in tiles), rounded up, after the shot || 2 ticks from up to 3 tiles away, 3 from up to 6.
+|-
+| A spell landing || 2 + (0.5 × the distance in tiles), rounded up, after the cast || A Blitz spell lands a tick later still.
+|-
+| Eating food || 3 between bites || A [[Cooked karambwan]] can be eaten in the same tick as other food: see [[Combo eating]]. Each bite puts your next attack back 3 ticks.
+|-
+| Drinking a potion || 2 between doses || A dose does not put your next attack back.
+|-
+| [[Special attacks|Special attack]] energy || 10% back every 50 || A full bar from empty takes 500 ticks.
+|-
+| [[Prayer]] drain || charged every 2nd tick while a prayer is on || See [[Prayer flicking]].
+|-
+| Walking || 1 tile a tick || Running is 2 tiles a tick.
+|}
+
+== When a hit is decided ==
+A hit is rolled the tick the attack goes out: its damage, and whether the target's [[Protect from Melee|protection prayer]] stops or cuts it, are settled then, and the hitsplat shows when it lands. A protection prayer switched on after a monster has swung does not stop that swing, and one switched off after it does not let it through. A few attacks are read as they land instead: [[TzTok-Jad]]'s and [[JalTok-Jad]]'s ranged and magic attacks, which land 4 ticks after he starts them.
+
+== Doing several things in one tick ==
+* Food, a potion and a karambwan can all be taken in the same tick, in that order: see [[Combo eating]].
+* A click on food in the 2 ticks after a bite does nothing: the 3 ticks between bites have to pass.
+
+== See also ==
+* [[Attack speed]]
+* [[Combo eating]]
+* [[Prayer flicking]]
+
+[[Category:Academy pages]] [[Category:Combat]]
