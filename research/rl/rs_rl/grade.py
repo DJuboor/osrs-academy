@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The Bench's grader: a handed-in bot.py played in the kernel on a task's seeds against a panel of bots, rated.
 
-The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bolt effects 2), each its arena (ARENAS):
+The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bolt effects 2, respawn 2), each its arena (ARENAS):
 
 - match (two sides of one game, each seed played from either side, the first game of each counted):
   duel-kits (a 1v1 duel, both sides in the seed's kit of the kit table: a death wins, a double death or the 1,000-tick
@@ -62,7 +62,8 @@ log = logging.getLogger("rs_rl.grade")
 ATTACK_SPEED = 2.0
 DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "arms": True}  # a duel seat's options (env_seat opens the arms)
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
-SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True}  # a boss trip from the bank, the hour's first
+RESPAWN = 2.0  # Express's respawn dial: a trip's boss stands again in half his delay
+SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True, "respawn": RESPAWN}  # a boss trip from the bank, the hour's first
 DUEL_TICKS, JAD_TICKS, ZUK_TICKS, TRIP_TICKS = 1000, 1500, 4000, 3000
 HOUR = 6000  # an hour's game ticks
 CW_SEATS = CL_SEATS = 40  # twenty a side
@@ -71,7 +72,7 @@ SC_SEATS = 40  # twenty a side, the game's most (StealingCreation.MAX_TEAM)
 CW_TICKS = SC_TICKS = 2000  # the games' own clocks
 PIT_SEATS, CORP_TEAM, TEAM = 4, 4, 4
 # a team fight's seats, a death or a leave walking back in for Team.LEG's 400 ticks as the pay prices it
-TEAM_ARGS = {"attack_speed": ATTACK_SPEED, "room": TEAM, "legs": {"inbound": 400, "out": 0, "bank": 0, "death": 0, "kits": 1, "spares": 0}}
+TEAM_ARGS = {"attack_speed": ATTACK_SPEED, "respawn": RESPAWN, "room": TEAM, "legs": {"inbound": 400, "out": 0, "bank": 0, "death": 0, "kits": 1, "spares": 0}}
 BASELINE = "baseline"
 SLOW_S, SLOW_SEAT_S, SLOW_FIGHT_S = 5.0, 0.01, 0.05  # a frame's answer: 5 s, plus 10 ms a seat in it, at least 50 ms a fight
 KIT_S = 5.0  # a bot's answer to a kit frame

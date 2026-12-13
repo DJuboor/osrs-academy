@@ -1065,6 +1065,15 @@ pub unsafe extern "C" fn rss_room(k: *mut seat::Kernel, room: usize) {
     (*k).rooms(room);
 }
 
+/// env_reset's respawn for every player, before the reset: the world's respawn dial (Express 2), a trip's boss standing
+/// again after his delay divided by it; 1 the table's own.
+#[no_mangle]
+pub unsafe extern "C" fn rss_respawn(k: *mut seat::Kernel, dial: f64) {
+    for e in (*k).eps.iter_mut() {
+        e.cfg.respawn = dial;
+    }
+}
+
 /// R41: env_reset's one_trip for every player, before the reset: an hour's first trip only, ended by its leave or death.
 #[no_mangle]
 pub unsafe extern "C" fn rss_one_trip(k: *mut seat::Kernel, on: i32) {

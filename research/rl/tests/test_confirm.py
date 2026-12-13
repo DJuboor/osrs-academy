@@ -62,6 +62,8 @@ def test_the_engine_plays_each_fight_as_the_kernel_grades_it():
     assert RESET["castle-wars"]["cw_ticks"] == CW_TICKS and RESET["stealing-creation"]["sc_ticks"] == SC_TICKS, "the games' clocks in ticks"
     from rs_rl.grade import JAD_ARGS
     assert RESET["zuk"] == JAD_ARGS and RESET["jad"] == JAD_ARGS, "the caves at Express's attack speed and bolt effects"
+    for task in ("graardor", "zilyana", "corp", "kalphite-king", "rise-of-the-six"):
+        assert RESET[task]["familiar"] == "none", f"{task}: no familiar, as the kernel's trips (the world draws one unless told)"
 
 
 def test_a_score_task_is_scored_as_the_grader_scores_it():

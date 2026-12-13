@@ -1590,6 +1590,9 @@ class KernelSeatEnv(gym.vector.VectorEnv):
         if a.get("rune_saving"):  # R30: the world's rune_saving dial for a spell kit's casts (Express 0.9); 0 off
             self.lib.rss_rune_saving.argtypes = [p, ctypes.c_double]
             self.lib.rss_rune_saving(self.k, float(a["rune_saving"]))
+        if a.get("respawn", 1.0) != 1.0:  # the world's respawn dial (Scaling.respawn, Express 2): a trip's boss stands again sooner
+            self.lib.rss_respawn.argtypes = [p, ctypes.c_double]
+            self.lib.rss_respawn(self.k, float(a["respawn"]))
         if a.get("one_trip"):  # R41: an hour's first trip only, ended by its leave or death (no restock)
             if self.task != "boss_seat_hour":
                 raise ValueError("one_trip: a boss_seat_hour task's")
