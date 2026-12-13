@@ -53,6 +53,18 @@ class DuelRingLoginTest {
         }
     }
 
+    /** A duel's winner leaves the ring by its duel's own teleport (a tournament round's: to the lobby), set before the
+     *  teleport lands and after its duel let go of it: the tick leaves that teleport as it is. */
+    @Test fun aWinnerOnItsWayOutOfTheRingKeepsItsTeleport() {
+        TestUtils.getMockPlayer("ringwinner").use { p ->
+            p.location = Location(3378, 3251, 0)
+            val lobby = content.minigame.duel.Tournament.LOBBY_LANDING
+            p.teleport(lobby)
+            DuelRingLogin().tick()
+            assertEquals(lobby, p.properties.teleportLocation)
+        }
+    }
+
     /** The ring's Entrance gates carry Forfeit as its trapdoor does, and it forfeits as the trapdoor does (a resident
      *  clicked them and nothing came of it). */
     @Test fun theRingsEntrancesForfeitAsItsTrapdoorDoes() {

@@ -12,7 +12,8 @@ import core.tools.RandomFunction
  * whoever stands in it: no step, no button, no drop, no teleport, and the forfeit trapdoor is out of reach (DuelArea's
  * handlers refuse all of it without a session); a champion's accept just before a restart can leave one there. At login
  * such a character is set down in the lobby, where a duel's end sets everyone down, and so is one found there on any
- * tick: a falling loser waits for its respawn, and the RL arena's duellists end a match where they stand.
+ * tick: a falling loser waits for its respawn, a winner already sent out keeps where it was sent, and the RL arena's
+ * duellists end a match where they stand.
  */
 class DuelRingLogin : LoginListener, TickListener {
     override fun login(player: Player) {
@@ -24,6 +25,7 @@ class DuelRingLogin : LoginListener, TickListener {
         for (p in Repository.players) {
             if (p == null || !p.isActive || !inRing(p) || p.getExtension<DuelSession>(DuelSession::class.java) != null) continue
             if (DeathTask.isDead(p) || platform.rl.Duel.arenaCharacter(p)) continue
+            if (p.properties.teleportLocation != null) continue // on its way out: a winner's teleport, set as its duel let go of it
             p.teleport(RandomFunction.getRandomElement(DuelArea.RESPAWN_LOCATIONS))
         }
     }
