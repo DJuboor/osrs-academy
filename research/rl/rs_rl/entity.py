@@ -227,6 +227,8 @@ def kind_of(space: dict) -> str:
         return "pvp_hunter"
     if {"self", "opponent", "fight", "kit", "wild"} <= names:
         return "pvp_wild"
+    if "clanwars" in names:
+        raise ValueError("no entity mapping for the clanwars space")  # its war is no duel: a checkpoint does not play it
     if {"self", "opponent", "fight", "kit"} <= names:
         return "duel"
     if {"self", "opponent", "game", "events"} <= names:

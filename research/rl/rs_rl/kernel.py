@@ -129,6 +129,13 @@ def load() -> ctypes.CDLL:
         k.rpt_sizes.argtypes = [p]
         k.rpt_reset.argtypes = [p] * 7
         k.rpt_step.argtypes = [p, p, ctypes.c_size_t] + [p] * 6
+    if hasattr(k, "rcl_new"):
+        k.rcl_new.restype = p
+        k.rcl_new.argtypes = [ctypes.c_size_t, ctypes.c_size_t, ctypes.c_int64, p, ctypes.c_double, ctypes.c_size_t]
+        k.rcl_free.argtypes = [p]
+        k.rcl_sizes.argtypes = [p]
+        k.rcl_reset.argtypes = [p] * 7
+        k.rcl_step.argtypes = [p, p, ctypes.c_size_t] + [p] * 6
     if hasattr(k, "rcw_new"):
         k.rcw_new.restype = p
         k.rcw_new.argtypes = [ctypes.c_size_t, ctypes.c_size_t, ctypes.c_int64, p, p, ctypes.c_double, ctypes.c_int32, ctypes.c_size_t]
@@ -719,6 +726,42 @@ class KernelCastleWarsEnv(KernelPitEnv):
         for h in getattr(self, "handles", []):
             self._fn("free")(h)
         self.handles, self.k = [], None
+
+
+# ---- Clan Wars (the clanwars task: rl/kernel/src/duel/clanwars.rs) ----
+
+CL_FOES = CL_ALLIES = 7  # ClanWarsRl.FOES, ALLIES: the nearest enemies and clanmates the entry shows
+CL_MAX = 40  # ClanWarsRl.MAX: 20 a side, the largest of the leaders' numbered sizes
+CL_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("clanwars", 10 + 18 * (CL_FOES + CL_ALLIES)))  # DuelMacro's entries, then ClanWarsRl.ENTRY
+CL_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("target", 1 + CL_FOES))  # ClanWarsRl.HEADS
+
+
+class KernelClanWarsEnv(KernelPitEnv):
+    """`agents` Clan Wars players in wars of `seats` (an even number up to 40, seats alternating the challenger's clan,
+    south, and the challenged clan, north) in the kernel: the clanwars task's wars (Plateau, knock-out, multi-combat and
+    safe) without the world. Each player's rows are duel_macro's against its focus (an enemy the target head chooses
+    among the seven nearest) and the clanwars entry over the war, its seven nearest enemies and clanmates. The war is its
+    players' episode: it ends for all of them when a clan has no fighter left or at the budget; the winners' seats are
+    paid +1 and the losers' -1; a knocked-out seat waits with every head shut but its first. An ended war starts over at
+    its next step, in place. Kits drawn as duel_macro_mixed's unless `kits` fixes them. info: out (the order a seat was
+    knocked out in, -1 while it fights), each clan's fighters standing (own, their) and kills (own, their)."""
+
+    TASK, OBS, HEADS, PREFIX = "clanwars", CL_OBS, CL_HEADS, "rcl"
+
+    def __init__(self, agents: int, seats: int = 40, task: str | None = None, reset_args: dict | None = None, threads: int = 4, kits: list | None = None, contract: dict | None = None):
+        if seats % 2 or not 2 <= seats <= CL_MAX or agents % seats:
+            raise ValueError(f"a war is an even number of seats, 2 to {CL_MAX}, and the agents whole wars of them")
+        self.seats = seats
+        KernelBountyEnv.__init__(self, agents, task, reset_args, threads, kits, contract)
+        self.paired = False
+
+    def step(self, actions):
+        obs, rew, term, trunc, info = super().step(actions)
+        i = self.info
+        info.update(died=i[:, 3] >= 0, out=i[:, 3].astype(np.int64), own_standing=i[:, 4].astype(np.int64), their_standing=i[:, 5].astype(np.int64),
+                    own_kills=i[:, 6].astype(np.int64), their_kills=i[:, 7].astype(np.int64))
+        del info["place"]
+        return obs, rew, term, trunc, info
 
 
 # ---- Stealing Creation (the stealingcreation task, R21: rl/kernel/src/duel/stealingcreation.rs) ----

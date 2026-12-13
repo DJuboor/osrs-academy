@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""A practice opponent for castle-wars: two attackers and a defender a team.
+"""A practice opponent for castle-wars: a third of a team defends, the rest attack.
 
-The Bots of a team take their roles in the order they are made: every third (the first of a team) defends, the others
+The Bots of a team take their roles in the order they are made: every third one made defends, the others
 attack. Every seat takes the standard act whenever it opens (take the enemy's, capture at its own stand, pick one up),
 eats below half its hitpoints and takes four bandages in the respawn room when it carries none. An attacker goes for
 the enemy's standard and home with it, fighting no one on the way. The defender holds its own stand, fighting an enemy

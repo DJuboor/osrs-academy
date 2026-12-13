@@ -9,6 +9,7 @@ mod engine;
 pub mod fog;
 pub mod pit;
 pub mod castlewars;
+pub mod clanwars;
 pub mod stealingcreation;
 pub mod gear;
 mod space;
@@ -22,6 +23,8 @@ use std::sync::{Arc, Condvar, Mutex};
 /// R30 (d) appended attack 4 (tank) and 5 (the ranged set's special) and melee 6 (the granite maul's twice in one tick);
 /// R31 the venge head; the arms melee 7-13 (MORE_SPECS) and mage 3-15 (CASTS).
 pub const HEADS: [usize; 10] = [6, 14, 16, 7, 2, 2, 5, 7, 5, 2];
+/// Swings on their way to one side at most (Duel.INCOMING has no cap): 20 attackers a war's side, two each.
+pub const INCOMING: usize = 40;
 pub const H_ATTACK: usize = 0;
 pub const H_MELEE: usize = 1;
 pub const H_MAGE: usize = 2;
@@ -594,7 +597,7 @@ pub struct Fighter {
     pub nlog: usize,
     pub tally: [i32; 8],
     /// swings on their way to this side
-    pub incoming: [Swing; 8],
+    pub incoming: [Swing; INCOMING],
     pub nincoming: usize,
     pub hits: [i32; 8],
     pub nhits: usize,
@@ -701,6 +704,8 @@ pub enum Pulse {
     BountyDeath(u8),
     /// the Fight Pit (crate::pit): a side's death sequence
     PitDeath(u8),
+    /// Clan Wars (crate::clanwars): a side's death sequence
+    ClDeath(u8),
     /// Castle Wars (crate::castlewars): a side's death sequence, a climb's landing, a large door's restore (its door, its generation)
     CwDeath(u8),
     CwClimb(u8),
@@ -775,8 +780,8 @@ pub struct Hit {
     pub plain: bool,
     /// a magic shortbow's special: its second arrow lands with the first from two tiles or nearer
     pub snap: bool,
-    /// a burst's or barrage's other targets in a multi-combat zone (the Fight Pit's), each with its hit (-1: a splash)
-    pub aoe: [(u16, i32); 7],
+    /// a burst's or barrage's other targets in a multi-combat zone (a war's, a game's, the Fight Pit's), up to findMultihitTargets' eight, each with its hit (-1: a splash)
+    pub aoe: [(u16, i32); 8],
     pub naoe: u8,
 }
 
@@ -937,6 +942,8 @@ pub struct Fight {
     pub cw: Option<Box<crate::castlewars::Game>>,
     /// a Stealing Creation game on these sides (crate::stealingcreation), none for a duel
     pub sc: Option<Box<crate::stealingcreation::Game>>,
+    /// a clan war on these sides (crate::clanwars), none for a duel
+    pub cl: Option<Box<crate::clanwars::War>>,
     /// the chunk entries so far (Fighter.chunk_seq)
     pub seq: u32,
 }
@@ -957,7 +964,7 @@ impl Fight {
         let (mut f, mut g) = (Fighter::new(kits[0]), Fighter::new(kits[1]));
         (f.target, f.foe, f.watch_v, g.target, g.foe, g.watch_v) = (1, 1, 1, 0, 0, 0);
         Fight { p: vec![f, g], tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), t: Tlr { s: mix(seed + 2) as u64 }, q: Grow::new(128), packets: Grow::new(96),
-            hits: vec![Hit::default(); 32], cfg, first: (0, 0), low: 0, cover: 0, ground: None, fog: None, bounty: None, wild: None, pit: None, cw: None, sc: None, seq: 0 }
+            hits: vec![Hit::default(); 32], cfg, first: (0, 0), low: 0, cover: 0, ground: None, fog: None, bounty: None, wild: None, pit: None, cw: None, sc: None, cl: None, seq: 0 }
     }
 }
 

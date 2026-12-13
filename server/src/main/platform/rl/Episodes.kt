@@ -166,7 +166,7 @@ object Episodes {
         Duel.ANCHOR, 16, 1000, emptyMap(),
         success = { _, _ -> false }, failure = { false }, reward = { _, _, _ -> 0.0 }, build = Duel.MAIN, mixed = true, macro = true, spaceName = DuelMacro.STEP_SPACE)
 
-    val tasks: Map<String, Task> = (listOf(woodcutting, cow, cooks, duelPure, duelTribrid, duelNh, duelMain, duelMixed, duelMacro, duelMacroMixed, duelStepMixed, Boss.task) + Boss.gwdTasks + Boss.pvmTasks + Team.tasks + Caves.tasks + InfernoRl.tasks + Fog.task + Bounty.task + Pit.task + Sc.task + Castle.task + Wild.task).associateBy { it.name }
+    val tasks: Map<String, Task> = (listOf(woodcutting, cow, cooks, duelPure, duelTribrid, duelNh, duelMain, duelMixed, duelMacro, duelMacroMixed, duelStepMixed, Boss.task) + Boss.gwdTasks + Boss.pvmTasks + Team.tasks + Caves.tasks + InfernoRl.tasks + Fog.task + Bounty.task + Pit.task + Sc.task + Castle.task + ClanWarsRl.task + Wild.task).associateBy { it.name }
 
     fun task(name: String): Task = tasks[name] ?: throw platform.agent.ToolError("no task \"$name\"; tasks: ${tasks.keys.joinToString()}")
 

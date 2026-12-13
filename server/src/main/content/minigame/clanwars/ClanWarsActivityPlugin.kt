@@ -57,6 +57,12 @@ class ClanWarsActivityPlugin(val settings: ClanWarSettings = ClanWarSettings(Cla
     val id = platform.live.Games.newId("clan_wars")
     var started = false; private set
     var ended = false; private set
+    /** academy: the war's end as platform.rl.ClanWarsRl reads it: the side that won (null a draw or an abort) and each
+     *  side's fighters when it ended */
+    var winner: Int? = null; private set
+    val standing = IntArray(2)
+    /** academy: the fighters knocked out, in the order they went (platform.rl.ClanWarsRl's) */
+    val knockedOut = ArrayList<Player>()
     private var ticks = 0
     private var pulse: Pulse? = null
     private val countdown = (countdownSeconds * 1000L / ServerConstants.TICK_MS).toInt()
@@ -104,7 +110,7 @@ class ClanWarsActivityPlugin(val settings: ClanWarSettings = ClanWarSettings(Cla
                 p.sendMessage("<col=ff0000>Battle will commence in ${countdownSeconds / 60} minutes.")
             }
         }
-        buildWall()
+        if (countdown > 0) buildWall() // a war with no countdown (platform.rl.ClanWarsRl's) has no wall to fall
         GameWorld.Pulser.submit(object : Pulse(1) {
             override fun pulse(): Boolean = tick()
         }.also { pulse = it })
@@ -164,6 +170,13 @@ class ClanWarsActivityPlugin(val settings: ClanWarSettings = ClanWarSettings(Cla
         return ended
     }
 
+    /** academy: the battle begun now, the countdown skipped (platform.rl.ClanWarsRl: every fighter already in). */
+    fun beginNow() {
+        if (started || ended) return
+        ticks = countdown
+        begin()
+    }
+
     private fun begin() {
         started = true
         lowerWall()
@@ -198,6 +211,8 @@ class ClanWarsActivityPlugin(val settings: ClanWarSettings = ClanWarSettings(Cla
     fun finish(winner: Int?, winCode: Int, loseCode: Int) {
         if (ended) return
         ended = true
+        this.winner = winner
+        for (side in 0..1) standing[side] = fighters[side].size
         pulse?.stop()
         // and anyone of either clan still standing in the arena, on no list: nobody is left behind in a finished war
         val arena = box(settings.arena.copy)
@@ -322,6 +337,7 @@ class ClanWarsActivityPlugin(val settings: ClanWarSettings = ClanWarSettings(Cla
     fun enterViewingRoom(player: Player) {
         val side = sideOf(player) ?: return
         val wasFighter = fighters[side].remove(player)
+        if (wasFighter && started) knockedOut.add(player)
         if (player !in viewers) viewers.add(player)
         player.properties.teleportLocation = at(if (side == 0) settings.arena.southView else settings.arena.northView)
         sendGameData()

@@ -1075,7 +1075,7 @@ impl Fight {
         put!(E + 3, p.opp_drank as f64);
         put!(E + 4, p.opp_switched as f64);
         put!(E + 5, step_ticks as f64 / 8.0);
-        put!(E + 6, p.ticks as f64 / if self.pit.is_some() { crate::pit::BUDGET } else if self.cw.is_some() { crate::castlewars::BUDGET } else { BUDGET } as f64); // the task's budget
+        put!(E + 6, p.ticks as f64 / if self.pit.is_some() { crate::pit::BUDGET } else if self.cl.is_some() { crate::clanwars::BUDGET } else if self.cw.is_some() { crate::castlewars::BUDGET } else { BUDGET } as f64); // the task's budget
         // fight: the opponent model, each own set against it now, hits on their way
         const F: usize = 384;
         let (mine, theirs) = (&p.log[..p.nlog.min(16)], &o.log[..o.nlog.min(16)]);
