@@ -299,7 +299,10 @@ class LiveSeatsTest {
                 // and out of the Wilderness the session ends
                 o.properties.combatPulse.stop(); p.properties.combatPulse.stop()
                 p.location = Wild.LOBBY
-                for (i in 0 until 10) { if (s.done.isDone) break; tick(p, o) }
+                // the session sees the way out on a tick it processes, which waits on the seat server's round trip in
+                // wall time: ticked until its end lands, within a bound
+                val by = System.currentTimeMillis() + 15_000
+                while (s.ended == null && System.currentTimeMillis() < by) tick(p, o)
                 assertEquals("you are out of the Wilderness", s.ended, "${s.view()}")
             } }
         } finally { server.stop(0); GameWorld.settings!!.wild_pvp_enabled = pvp }
