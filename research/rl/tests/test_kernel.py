@@ -1983,7 +1983,8 @@ def bounty_values(kinds: tuple, pairs: int, steps: int, seed: int = 5, gamma: fl
 def test_bounty_run_pay_values_fighting_over_leaving():
     # Given the run's pay (an exit a loss, a death's gp the share of the kit lost) and the plan as the opponent
     # When the plan, a leaver, a leaver once hit, a hider and random acts each play side 0 from an episode's start
-    v = bounty_values(("fighter", "leaver", "hit_leaver", "hider", "random"), pairs=32, steps=2400)
+    # 64 pairs: at 32 the one seed's spread crosses the claim (the fighter's value with the exit open sits at its tail)
+    v = bounty_values(("fighter", "leaver", "hit_leaver", "hider", "random"), pairs=64, steps=2400)
     for k, x in v.items():
         print(f"bounty run pay {k}: {x}")
     # Then fighting well is worth more at the run's gamma than leaving, leaving when hit, hiding or acting at random: over

@@ -299,23 +299,97 @@ fun moved(b: ByteArray, dy: Int = 0, dh: Int = 0): ByteArray {
     return out
 }
 
+/** The duel type dialog's script on varp 283 (varbit 4157: 1 friendly, 2 staked, 3 rated): it ticks the chosen radio. */
+const val TYPE_LAYOUT = 561
+private const val TYPE_VARBIT = 4157
+
+/** The dialog's labels (Friendly Duel, Staked Duel, Rated Duel) by the varbit's value that chooses each. */
+private val LABELS = mapOf(18 to 1, 19 to 2, 31 to 3)
+
+/** A hook's bytes: the script and its int arguments, as [comp] writes them. */
+private fun hook(vararg v: Int) = java.io.ByteArrayOutputStream().also { o ->
+    o.write(v.size); for (x in v) { o.write(0); for (s in listOf(24, 16, 8, 0)) o.write(x ushr s) }
+}.toByteArray()
+
+/** [b] with its label's mouse-leave hook (script 45 back to orange) made [TYPE_LAYOUT], which colours it by the choice. */
+private fun leaveByChoice(b: ByteArray): ByteArray {
+    val from = hook(45, HOVER, ORANGE)
+    val at = (0..b.size - from.size).filter { i -> from.indices.all { b[i + it] == from[it] } }.single()
+    return b.copyOfRange(0, at) + hook(TYPE_LAYOUT) + b.copyOfRange(at + from.size, b.size)
+}
+
 /**
  * The duel type dialog's third row, Rated Duel with the player's rating: the dialog a row taller, its bottom, corners
  * and Challenge! button down a row, the staked row's lines again a row lower (25-28), a radio (29, ticked 30, which the
- * server shows), the row's label (31, Select as the others) and the rating (32, which the server sets).
+ * server shows), the row's label (31, Select as the others) and the rating (32, which the server sets). The labels are
+ * white but the chosen one, orange ([typeLayout]); hovered, white.
  */
 fun ratedRow(base: List<ByteArray>): List<ByteArray> {
     check(base.size == 25) { "interface $DUEL_TYPE: ${base.size} components, not 530's 25" }
     val out = base.toMutableList()
+    for (i in listOf(18, 19)) out[i] = leaveByChoice(base[i])
     for (i in listOf(0, 1, 2, 4)) out[i] = moved(base[i], dh = ROW)
     for (i in listOf(6, 7, 9, 20, 23)) out[i] = moved(base[i], dy = ROW)
     for (i in listOf(12, 13, 16, 17)) out += moved(base[i], dy = ROW)
     out += comp(5, 188, 150 + ROW, 15, 15, 65535, spriteBody(1134, true), listOf("Ok"))
     out += comp(5, 188, 150 + ROW, 15, 15, 65535, spriteBody(1135, true), hidden = true)
-    out += comp(4, 217, 150 + ROW, 64, 15, 65535, textBody("Rated Duel", ORANGE, 494, 0, 1), listOf("Select"),
-        hooks = mapOf(1 to listOf(45, HOVER, WHITE), 2 to listOf(45, HOVER, ORANGE)))
+    out += comp(4, 217, 150 + ROW, 64, 15, 65535, textBody("Rated Duel", WHITE, 494, 0, 1), listOf("Select"),
+        hooks = mapOf(1 to listOf(45, HOVER, WHITE), 2 to listOf(TYPE_LAYOUT)))
     out += comp(4, 281, 150 + ROW, 47, 15, 65535, textBody("", 0xc8bfa8, 494, 2, 1))
     return out
+}
+
+private const val PUSH_INT = 0; private const val JUMP = 6; private const val IF_EQ = 8; private const val SWITCH = 51
+private const val PUSH_VARBIT = 25; private const val IF_SETCOLOUR = 2101; private const val RETURN = 21
+
+/** [TYPE_LAYOUT] with each label coloured by the choice (orange chosen, white not) before its return. */
+fun typeLayout(cs: Cs2) {
+    val ret = cs.ops.size - 1
+    check(cs.ops[ret] == RETURN && cs.ops.count { it == RETURN } == 1) { "clientscript $TYPE_LAYOUT: not one closing return" }
+    for ((label, choice) in LABELS) {
+        val component = (DUEL_TYPE shl 16) or label
+        val ops = listOf(PUSH_VARBIT, PUSH_INT, IF_EQ, PUSH_INT, PUSH_INT, IF_SETCOLOUR, JUMP, PUSH_INT, PUSH_INT, IF_SETCOLOUR)
+        val operands = listOf<Any>(TYPE_VARBIT, choice, 4, WHITE, component, 0, 3, ORANGE, component, 0)
+        cs.ops.addAll(cs.ops.size - 1, ops); cs.operands.addAll(cs.operands.size - 1, operands)
+    }
+}
+
+/** The chat type of a rated duel offer (the client's ":duelrated:" line), past 530's last (21). */
+const val CHAT_RATED = 22
+/** The friendly duel offer's type, whose line, chat filter and Accept challenge the rated offer's copies. */
+private const val CHAT_FRIENDLY = 15
+/** The chatbox's line script, which draws a line and its options by type; the other scripts that switch on a line's type. */
+const val CHAT_LINE = 84
+val CHAT_TYPE_SCRIPTS = listOf(CHAT_LINE, 90, 192, 193)
+
+/**
+ * A rated offer's line as the friendly one's: in [CHAT_LINE]'s first switch a copy of the friendly case at the script's
+ * end, "(rated)" for "(friendly)", jumping where it did; in every switch on a type, [CHAT_RATED] where [CHAT_FRIENDLY] goes.
+ */
+fun ratedChatLine(script: Int, cs: Cs2) {
+    val switches = cs.ops.indices.filter { cs.ops[it] == SWITCH }
+    if (script == CHAT_LINE) {
+        val at = switches.first()
+        val start = at + 1 + checkNotNull(cs.switches[cs.operands[at] as Int][CHAT_FRIENDLY]) { "clientscript $script: no friendly case" }
+        val end = (start until cs.ops.size).first { cs.ops[it] == JUMP }
+        val friendly = " wishes to duel with you (friendly)."
+        check((start until end).count { cs.operands[it] == friendly } == 1) { "clientscript $script: the friendly case has no \"$friendly\"" }
+        val copy = cs.ops.size
+        for (i in start..end) {
+            cs.ops += cs.ops[i]
+            cs.operands += when {
+                cs.operands[i] == friendly -> " wishes to duel with you (rated)."
+                i == end -> end + 1 + (cs.operands[end] as Int) - (copy + end - start + 1)
+                else -> cs.operands[i]
+            }
+        }
+        cs.switches[cs.operands[at] as Int][CHAT_RATED] = copy - (at + 1)
+    }
+    for (at in switches) {
+        val table = cs.switches[cs.operands[at] as Int]
+        if (CHAT_RATED !in table) table[CHAT_FRIENDLY]?.let { table[CHAT_RATED] = it }
+    }
+    check(switches.any { CHAT_RATED in cs.switches[cs.operands[it] as Int] }) { "clientscript $script: no switch on the friendly offer's type" }
 }
 
 /** Writes the rated duel's screens and the duel type dialog's third row; prints the components the server fills. */
@@ -335,6 +409,17 @@ fun editDuelScreens(root: Path, dryRun: Boolean) {
                 if (!dryRun) extra.forEach { cache.remove(IFACES, iface, it) }
             }
         }
+        fun script(id: Int, edit: (Cs2) -> Unit) {
+            val have = cache.read(SCRIPTS, id, 0).let { try { io.netty.buffer.ByteBufUtil.getBytes(it) } finally { it.release() } }
+            val cs = Cs2(have)
+            check(cs.encode().contentEquals(have)) { "clientscript $id: re-encoding changed it" }
+            edit(cs)
+            val bytes = cs.encode()
+            check(Cs2(bytes).encode().contentEquals(bytes)) { "clientscript $id: encoding" }
+            if (!bytes.contentEquals(have)) { changed++; if (!dryRun) cache.write(SCRIPTS, id, 0, Unpooled.wrappedBuffer(bytes)) }
+        }
+        script(TYPE_LAYOUT, ::typeLayout)
+        for (s in CHAT_TYPE_SCRIPTS) script(s) { ratedChatLine(s, it) }
         val dialog = generateSequence(0) { it + 1 }.map { read(DUEL_TYPE, it) }.takeWhile { it != null }.map { it!! }.toList()
         put(DUEL_TYPE, ratedRow(dialog))
         val model = checkNotNull(read(667, 13)) { "Equip Your Character's model (667:13)" }

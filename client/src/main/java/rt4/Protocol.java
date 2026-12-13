@@ -28,6 +28,7 @@ public class Protocol {
 	public static final JagString CLAN = JagString.parse(":clan:");
 	@OriginalMember(owner = "client!ij", name = "a", descriptor = "Lclient!na;")
 	public static final JagString DUELFRIEND = JagString.parse(":duelfriend:");
+	public static final JagString DUELRATED = JagString.parse(":duelrated:"); // academy: a rated duel offer, chat type 22 (the cache's chatbox draws it)
 	@OriginalMember(owner = "client!km", name = "Sc", descriptor = "Lclient!na;")
 	public static final JagString TRADE = JagString.parse(":trade:");
 	@OriginalMember(owner = "client!pb", name = "x", descriptor = "[[[I")
@@ -1069,6 +1070,19 @@ public class Protocol {
 				}
 				if (!ignored && Player.inTutorialIsland == 0) {
 					Chat.add(name, 15, JagString.EMPTY);
+				}
+			} else if (message.endsWith(DUELRATED)) { // academy
+				JagString name = message.substring(message.indexOf(JagString.COLON), 0);
+				long name37 = name.encode37();
+				boolean ignored = false;
+				for (int i = 0; i < IgnoreList.size; i++) {
+					if (IgnoreList.encodedUsernames[i] == name37) {
+						ignored = true;
+						break;
+					}
+				}
+				if (!ignored && Player.inTutorialIsland == 0) {
+					Chat.add(name, 22, JagString.EMPTY);
 				}
 			} else if (message.endsWith(CLAN_REQUEST_SUFFIX)) {
 				JagString name = message.substring(message.indexOf(JagString.COLON), 0);
