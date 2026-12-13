@@ -192,6 +192,8 @@ object Live {
             }
         }
         open("/api/ladder") { ex -> Http.json(ex, Ladder.view()) } // the Ladder's tables (the website's /ladder)
+        open("/api/league/replays") { ex -> LeagueReplays.list(ex) } // the League's replays, picked by rule (the website's map, Replays)
+        open("/api/league/replay") { ex -> LeagueReplays.serve(ex) } // one kept League replay; anything else 404
         route("/api/fights/ratings") { ex -> Http.query(ex).let { q -> Http.json(ex, Ratings.view(q["task"], q["anchor"])) } }
         route("/api/fights/replay") { ex -> Replays.serve(ex, Http.query(ex)["id"]) }
         route("/api/fights") { ex -> Http.query(ex).let { q -> Http.json(ex, Fights.view(q["days"]?.toIntOrNull() ?: 7, q["lite"] != null)) } }

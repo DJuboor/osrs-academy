@@ -1,0 +1,501 @@
+package platform.live
+
+import com.sun.net.httpserver.HttpExchange
+import core.game.node.entity.player.Player
+import core.game.world.GameWorld
+import core.game.world.map.RegionManager
+import core.game.world.map.build.DynamicRegion
+import core.game.world.repository.Repository
+import org.json.simple.JSONValue
+import platform.agent.Agents
+import platform.agent.Tool
+import platform.agent.ToolError
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
+
+/**
+ * The League's replays, for the website's live map (its Replays tab: Picks, Brackets, Bench and Bots). Three kinds of
+ * League match end here: a Ladder match ([ladder], from Ladder.record: its duel's replay is Fights'), a Duel Tournament's
+ * match (a Ladder match its bracket named with [tournament]) and a Bench confirmation run on the engine ([tools]'
+ * league_bench: a [Scene], every player and NPC around its seats each tick).
+ *
+ * What is kept, under data/logs/live/league/: every result, forever (results.jsonl, one line a match: who, the arena,
+ * the winner, both ratings before it, its length; [MEMORY] of them read back from the file's end at a start), and a
+ * match's replay (replays/<id>.json.gz) while it is reachable ([keep]): one of a bot's five picks ([botPicks]), a
+ * tournament's, among an entrant's last [LAST], a Bench run its task's latest, or opened by someone through the public
+ * route (an open marks it). The rest go a [WEEK] after their match, and past [CAP_BYTES] on disk the oldest go first,
+ * the unreachable before the reachable.
+ *
+ * Public, read-only and rate-limited by address (rule M1: nothing of an account; a duel's kit is the Ladder's, not the
+ * character's own):
+ *   GET /api/league/replays?view=picks|brackets|bench|bot&name=<bot>&tournament=<id>
+ *     {live, items: [{id, title, why, icon, arena, a, b, winner, at, ticks}], bracket?, tournaments?, bot?}
+ *   GET /api/league/replay?id=<id>: the replay's body (the match, `league` (source, arena, sides) and `frames`:
+ *     {t, e: [players], n: [NPCs], k: {name: kit}}), 404 for anything not a kept League replay.
+ */
+object LeagueReplays {
+    @Volatile internal var root = File("data/logs/live/league")
+    private val resultsFile get() = File(root, "results.jsonl")
+    private val dir get() = File(root, "replays")
+    private val openedFile get() = File(root, "opened.txt")
+    const val WEEK = 7 * 86_400_000L
+    /** What the kept replays may take on disk, all together. */
+    @Volatile internal var CAP_BYTES = 1L shl 30
+    /** The results held in memory, the newest: the listing's and the keep rules' window. */
+    const val MEMORY = 20_000
+    const val PICKS = 10
+    const val LAST = 10
+    /** A rating gap that makes a win an upset. */
+    const val UPSET = 100.0
+    /** The hitpoints left that make a win close. */
+    const val CLOSE = 15
+    /** A scene's longest: Zuk's budget, the Bench's longest task. */
+    const val MAX_SCENE_FRAMES = 4000
+    /** How far from a seat a scene keeps a player or an NPC: a client's view. */
+    const val RADIUS = 16
+    private val ID = Regex("[A-Za-z0-9._-]{1,120}")
+
+    /** The Bench's tasks, as rs_rl.grade names them. */
+    val BENCH = listOf("duel-kits", "duel-byok", "bounty-hunter", "wilderness", "fist-of-guthix", "castle-wars", "stealing-creation", "fight-pit",
+        "jad", "zuk", "graardor", "zilyana", "corp", "kalphite-king", "rise-of-the-six")
+
+    /** An arena's item for the list: the whip for the kit duels, coins for one's own kit, the obsidian cape for the Fight
+     *  Pit, a Castle Wars hood, sacred clay, the Fist of Guthix's token, and a boss's drop for its Bench task. */
+    fun icon(arena: String): Int = when (arena.substringBefore('/')) {
+        "duel-kits" -> 4151; "duel-byok" -> 995; "fight-pit" -> 6568; "castle-wars" -> 4513; "stealing-creation" -> 14118
+        "fist-of-guthix" -> 12852; "bounty-hunter" -> 1215; "wilderness" -> 4718; "jad" -> 6570; "zuk" -> 6529
+        "graardor" -> 11724; "zilyana" -> 11730; "corp" -> 13750; "rise-of-the-six" -> 4716; "kalphite-king" -> 3140
+        else -> 4151
+    }
+
+    private val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "league-replays").apply { isDaemon = true } }
+    private val lock = Any()
+    private val results = ArrayList<Map<String, Any?>>()
+    private val opened = HashSet<String>()
+    /** The replays on disk: id -> [its match's end, its bytes]. */
+    private val have = HashMap<String, LongArray>()
+    /** A tournament's matches as its bracket named them: Ladder match id -> (tournament, round). */
+    private val tags = ConcurrentHashMap<String, Pair<String, String>>()
+    @Volatile private var loaded: File? = null
+    @Volatile private var swept = 0L
+
+    private fun ready() {
+        if (loaded == root) return
+        synchronized(lock) {
+            if (loaded == root) return
+            results.clear(); opened.clear(); have.clear()
+            try {
+                @Suppress("UNCHECKED_CAST")
+                results.addAll(Fights.tail(resultsFile, MEMORY).mapNotNull { JSONValue.parse(it) as? Map<String, Any?> })
+                if (openedFile.isFile) openedFile.readLines().filter { ID.matches(it) }.toCollection(opened) // rewritten at each sweep to the kept ones
+                val ends = results.associate { it["id"].toString() to ((it["at"] as? Number)?.toLong() ?: 0L) }
+                dir.listFiles { f -> f.name.endsWith(".json.gz") }?.forEach { f ->
+                    val id = f.name.removeSuffix(".json.gz")
+                    have[id] = longArrayOf(ends[id] ?: f.lastModified(), f.length())
+                }
+            } catch (e: Exception) { e.printStackTrace() }
+            loaded = root
+        }
+    }
+
+    /** Everything forgotten and read again from [root] (tests). */
+    internal fun reload() { writer.submit {}.get(); synchronized(lock) { loaded = null }; tags.clear(); scenes.clear(); cache.clear(); ready() }
+
+    /** The file a kept replay is in, or null. */
+    fun file(id: String): File? = id.takeIf { ID.matches(it) }?.let { File(dir, "$it.json.gz") }?.takeIf { it.isFile }
+
+    // ---- results ----
+
+    /** [r] (a result) on the record: in memory and appended to the file, its replay's body moved in with it. */
+    private fun add(r: Map<String, Any?>) {
+        ready()
+        synchronized(lock) { results.add(r); while (results.size > MEMORY) results.removeAt(0) }
+        cache.clear()
+        writer.execute {
+            try { resultsFile.parentFile.mkdirs(); resultsFile.appendText(JSONValue.toJSONString(r) + "\n") } catch (e: Exception) { e.printStackTrace() }
+        }
+    }
+
+    /** [match]'s place in a tournament's bracket: [round] of [tournament] (Tournaments, as it starts the match). */
+    fun tournament(match: String, tournament: String, round: String) { tags[match] = tournament to round }
+
+    /** A Ladder match's result (Ladder.record): [a] against [b] on [kit], [winner] or a draw, its ratings before it ([ra],
+     *  [rb]: null for an unrated version), its fight's replay when Fights kept one. On the game thread. */
+    fun ladder(kit: String, a: String, b: String, winner: String?, ticks: Int, replay: String?, at: Long, detail: Map<String, Any?>, ra: Double?, rb: Double?) {
+        val tag = detail["match"]?.toString()?.let { tags.remove(it) }
+        val id = replay ?: "m-${detail["match"] ?: at}"
+        val r = linkedMapOf<String, Any?>("id" to id, "source" to if (tag != null) "tournament" else "ladder", "arena" to kit, "a" to a, "b" to b, "winner" to winner,
+            "at" to at, "ticks" to ticks, "replay" to (replay != null), "ra" to ra, "rb" to rb, "left" to (detail["left"] as? Number)?.toInt(),
+            "tournament" to tag?.first, "round" to tag?.second, "sides" to detail["sides"])
+        add(r)
+        if (replay != null) Replays.take(replay, File(dir, "$replay.json.gz"), { body -> publicBody(body, r) }) { bytes -> writer.execute { kept(replay, at, bytes) } }
+    }
+
+    private fun kept(id: String, at: Long, bytes: Long) {
+        synchronized(lock) { have[id] = longArrayOf(at, bytes) }
+        cache.clear()
+        sweep()
+    }
+
+    private val SHOWN = setOf("id", "a", "b", "winner", "ko", "kind", "game", "match", "rules", "x", "y", "z", "start", "end", "hits", "weapon", "plays",
+        "kit", "kit_name", "marks", "left", "counts", "ticks", "frames", "copy", "seats", "info", "task")
+
+    /** A replay's body as anyone may see it: the match and its frames, with the League's names for its sides; nothing
+     *  of who plays a character (its actor kind) or what was staked. */
+    internal fun publicBody(body: Map<String, Any?>, r: Map<String, Any?>): Map<String, Any?> =
+        body.filterKeys { it in SHOWN } + ("tickMs" to core.ServerConstants.TICK_MS) + ("ratings" to ratingsOf(r)) + ("league" to linkedMapOf("source" to r["source"], "arena" to r["arena"], "a" to name(r["a"]), "b" to name(r["b"]),
+            "winner" to name(r["winner"]), "tournament" to r["tournament"], "round" to r["round"], "seed" to r["seed"], "which" to r["which"], "score" to r["score"]))
+
+    /** Each fighter's rating before the match, by the character the frames name ([publicBody]): an unrated side has none. */
+    private fun ratingsOf(r: Map<String, Any?>): Map<String, Long> = (r["sides"] as? Map<*, *>).orEmpty().mapNotNull { (ch, e) ->
+        val s = if (e == r["a"]) "a" else if (e == r["b"]) "b" else null
+        s?.let { d(r["r$it"]) }?.let { ch.toString() to Math.round(it) }
+    }.toMap()
+
+    // ---- names: an entrant's, never its account's ----
+
+    /** The bot an entrant id stands for, across its versions: "<account>/<name>@<v>" -> its name; an anchor its id. */
+    internal fun bot(id: String?): String? = id?.let { if (it.startsWith("anchor:")) it else it.substringAfter('/').substringBeforeLast('@') }
+
+    /** What an entrant id is called in public: its name and version, an anchor's name, a Bench bot as it is. */
+    internal fun name(id: Any?): String? {
+        val s = id?.toString() ?: return null
+        Ladder.ANCHORS.firstOrNull { it.id == s }?.let { return it.name }
+        if (s.startsWith("anchor:champion:")) return s.removePrefix("anchor:champion:").replaceFirstChar { it.uppercase() } + " (champion)"
+        return if ('/' in s) s.substringAfter('/').replace("@", " v") else s
+    }
+
+    // ---- the picks and the keep rules (pure: tests call them) ----
+
+    class Pick(val r: Map<String, Any?>, val why: String, val score: Double)
+
+    private fun d(x: Any?) = (x as? Number)?.toDouble()
+    private fun id(r: Map<String, Any?>) = r["id"].toString()
+    private fun at(r: Map<String, Any?>) = (r["at"] as? Number)?.toLong() ?: 0L
+    private fun won(r: Map<String, Any?>, key: String) = bot(r["winner"]?.toString()) == key
+    private fun side(r: Map<String, Any?>, key: String) = if (bot(r["a"]?.toString()) == key) "a" else "b"
+    private fun foe(r: Map<String, Any?>, key: String) = if (side(r, key) == "a") "b" else "a"
+    /** A side's rating before the match; an unrated version stands where a new one does. */
+    private fun rating(r: Map<String, Any?>, s: String) = d(r["r$s"]) ?: 1000.0
+    /** The winner's rating gap under the loser's (positive: an upset's size). */
+    private fun gap(r: Map<String, Any?>): Double? {
+        val w = r["winner"] ?: return null
+        val ws = if (w == r["a"]) "a" else "b"
+        return rating(r, if (ws == "a") "b" else "a") - rating(r, ws)
+    }
+
+    /** Why [r] is worth watching and how much: a tournament's final, an upset (a win over a rating [UPSET] or more
+     *  higher), the closest (a win on [CLOSE] hitpoints or fewer), the top pair (two high ratings), a Bench run, a new
+     *  entrant (a version's first match), the longest; the best reason it has, worth less as it ages (half in 3 days). */
+    internal fun interest(r: Map<String, Any?>, now: Long): Pick? {
+        val reasons = ArrayList<Pair<String, Double>>()
+        if (r["round"] == "final") reasons.add("final" to 3.0)
+        gap(r)?.let { if (it >= UPSET) reasons.add("upset" to 1 + it / 100) }
+        (r["left"] as? Number)?.toInt()?.let { if (r["winner"] != null && it in 1..CLOSE) reasons.add("closest" to 1 + 2.0 * (CLOSE - it) / CLOSE) }
+        val ra = d(r["ra"]); val rb = d(r["rb"])
+        if (ra != null && rb != null && minOf(ra, rb) >= 1100) reasons.add("top pair" to (minOf(ra, rb) - 1000) / 200)
+        when (r["which"]) { "best" -> reasons.add("best run" to 1.2); "median" -> reasons.add("median run" to 0.8) }
+        if (r["source"] != "bench" && listOf("a", "b").any { r["r$it"] == null && r[it]?.toString()?.startsWith("anchor:") == false }) reasons.add("new entrant" to 1.0)
+        ((r["ticks"] as? Number)?.toInt() ?: 0).let { if (it >= 600) reasons.add("longest" to it / 600.0) }
+        val (why, score) = reasons.maxByOrNull { it.second } ?: return null
+        return Pick(r, why, score * Math.pow(0.5, (now - at(r)).coerceAtLeast(0) / (3 * 86_400_000.0)))
+    }
+
+    /** At most [PICKS] of [rs] (each with its replay) ranked by [interest]. */
+    internal fun picks(rs: List<Map<String, Any?>>, now: Long): List<Pick> = rs.mapNotNull { interest(it, now) }.sortedByDescending { it.score }.take(PICKS)
+
+    /** A bot's five picks from [rs] (newest last), by rule: its latest, its best win (over the highest rating), its worst
+     *  loss (to the lowest), its closest (the fewest hitpoints left at the end) and an upset (a win over a rating [UPSET]
+     *  higher, else a loss to one as much lower); each match once, a rule with none left out. Bench runs are not matches. */
+    internal fun botPicks(key: String, rs: List<Map<String, Any?>>): List<Pick> {
+        val mine = rs.filter { it["source"] != "bench" && (bot(it["a"]?.toString()) == key || bot(it["b"]?.toString()) == key) }.sortedByDescending { at(it) }
+        val out = LinkedHashMap<String, Pick>()
+        fun put(r: Map<String, Any?>?, why: String) { if (r != null && id(r) !in out) out[id(r)] = Pick(r, why, 0.0) }
+        put(mine.firstOrNull(), "latest")
+        put(mine.filter { won(it, key) }.maxByOrNull { rating(it, foe(it, key)) }, "best win")
+        put(mine.filter { it["winner"] != null && !won(it, key) }.minByOrNull { rating(it, foe(it, key)) }, "worst loss")
+        put(mine.filter { it["winner"] != null && it["left"] != null }.minByOrNull { (it["left"] as Number).toInt() }, "closest")
+        put(mine.filter { r -> r["winner"] != null && (gap(r) ?: 0.0) >= UPSET }.maxByOrNull { gap(it)!! }, "upset")
+        return out.values.toList()
+    }
+
+    /** The replays of [rs] (those in [files]: id -> [end, bytes]) to keep at [now]: a bot's five picks, a tournament's,
+     *  among an entrant's last [LAST], a Bench run its task's latest (each bot, each of its runs), one [opened]; the rest
+     *  for a [WEEK]. Past [cap] bytes the oldest go, the week's young before the reachable. */
+    internal fun keep(rs: List<Map<String, Any?>>, files: Map<String, LongArray>, opened: Set<String>, now: Long, cap: Long = CAP_BYTES): Set<String> {
+        val live = rs.filter { id(it) in files }
+        val reach = HashSet<String>()
+        reach += opened.filter { it in files }
+        reach += live.filter { it["tournament"] != null }.map { id(it) }
+        val bots = live.flatMap { listOf(bot(it["a"]?.toString()), bot(it["b"]?.toString())) }.filterNotNull().toSet()
+        for (k in bots) {
+            reach += botPicks(k, live).map { id(it.r) }
+            reach += live.filter { it["source"] != "bench" && (bot(it["a"]?.toString()) == k || bot(it["b"]?.toString()) == k) }.sortedByDescending { at(it) }.take(LAST).map { id(it) }
+        }
+        reach += live.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"]) }.values.map { g -> id(g.maxByOrNull { at(it) }!!) }
+        val young = files.filter { (k, v) -> k !in reach && now - v[0] < WEEK }.keys
+        val out = (reach + young).filterTo(HashSet()) { it in files }
+        var bytes = out.sumOf { files.getValue(it)[1] }
+        if (bytes > cap) for (k in out.sortedWith(compareBy({ it in reach }, { files.getValue(it)[0] }))) {
+            if (bytes <= cap) break
+            out.remove(k); bytes -= files.getValue(k)[1]
+        }
+        return out
+    }
+
+    /** The keep rules applied on disk, at most every ten minutes (on the writer's thread). */
+    private fun sweep(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - swept < 600_000L) return
+        swept = now
+        val (rs, files, op) = synchronized(lock) { Triple(results.toList(), HashMap(have), opened.toSet()) }
+        val keep = keep(rs, files, op, now)
+        val gone = files.keys - keep
+        for (k in gone) File(dir, "$k.json.gz").delete()
+        synchronized(lock) {
+            have.keys.removeAll(gone); opened.retainAll(have.keys)
+            try { root.mkdirs(); openedFile.writeText(opened.joinToString("") { "$it\n" }) } catch (_: Exception) {}
+        }
+        if (gone.isNotEmpty()) cache.clear()
+    }
+
+    /** The keep rules applied now (tests, and once at a start). */
+    internal fun sweepNow() { ready(); writer.submit { sweep(true) }.get() }
+
+    // ---- scenes: a team game's or a boss fight's every player and NPC ----
+
+    /** One recording: its seats (the players it follows), what it is ([meta]: the Bench's task, bot and seed), and each
+     *  tick every player within [RADIUS] of a seat, every NPC there, and a seat's kit when it changed. */
+    class Scene(val id: String, val seats: List<String>, val meta: Map<String, Any?>, val startTick: Int) {
+        val frames = ArrayList<Map<String, Any?>>()
+        val kits = HashMap<String, Map<String, Any?>>()
+        /** an instance's place: where its copy stands and which region it copies, so a map can draw the real one */
+        var copy: Map<String, Any?>? = null
+        var start = System.currentTimeMillis()
+    }
+
+    private val scenes = ConcurrentHashMap<String, Scene>()
+
+    fun record(seats: List<String>, meta: Map<String, Any?>): Scene {
+        val s = Scene("bench-${System.currentTimeMillis()}-${scenes.size}", seats.map { Live.key(it) }, meta, GameWorld.ticks)
+        scenes[s.id] = s
+        return s
+    }
+
+    /** Feed.capture's tick, on the game thread: each scene's frame. */
+    fun tick(online: List<Player>) {
+        if (scenes.isEmpty()) return
+        val byName = online.associateBy { Live.key(it) }
+        for (s in scenes.values) if (s.frames.size < MAX_SCENE_FRAMES) s.seats.mapNotNull { byName[it] }.takeIf { it.isNotEmpty() }?.let { frame(s, it, online) }
+    }
+
+    private fun near(a: core.game.world.map.Location, b: core.game.world.map.Location) = a.z == b.z && Math.abs(a.x - b.x) <= RADIUS && Math.abs(a.y - b.y) <= RADIUS
+
+    /** One tick of [s]: [seated] (its seats online), the players of [online] near any of them, and the NPCs near them. */
+    internal fun frame(s: Scene, seated: List<Player>, online: List<Player>) {
+        val around = (seated + online.filter { p -> seated.any { near(it.location, p.location) } }).distinct()
+        val npcs = Repository.renderableNpcs.filter { n -> n.isActive && !n.isInvisible && seated.any { near(it.location, n.location) } }
+        val kits = HashMap<String, Map<String, Any?>>()
+        for (p in seated) {
+            val k = Views.kit(p)
+            if (s.kits[Live.key(p)] != k) { s.kits[Live.key(p)] = k; kits[Live.key(p)] = k }
+        }
+        if (s.copy == null) (RegionManager.forId(seated[0].location.regionId) as? DynamicRegion)?.takeIf { it.regionId >= 0 }?.let { r ->
+            s.copy = mapOf("x" to (r.x shl 6), "y" to (r.y shl 6), "of_x" to ((r.regionId shr 8) shl 6), "of_y" to ((r.regionId and 0xFF) shl 6))
+        }
+        s.frames.add(mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { Feed.frame(it) }, "n" to npcs.map { npc(it) }, "k" to kits.ifEmpty { null }))
+    }
+
+    /** An NPC as a replay keeps it: the feed's row, which way it faces and whom it fights. */
+    private fun npc(n: core.game.node.entity.npc.NPC): Map<String, Any?> = Feed.npc(n) + listOfNotNull(
+        n.direction?.let { "dir" to it.name.lowercase() },
+        n.properties.combatPulse.getVictim()?.let { "target" to if (it is Player) Live.key(it) else "#${it.index}" })
+
+    /** [id]'s scene over: its replay kept and its result put on the record, a Bench run's ([winner] of its sides, a
+     *  [score] and what the engine said of each seat's end, [info]). */
+    fun finish(id: String, winner: String?, score: Double?, info: Any?): Map<String, Any?> {
+        val s = scenes.remove(id) ?: throw ToolError("no recording $id")
+        val now = System.currentTimeMillis()
+        val m = s.meta
+        val r = linkedMapOf<String, Any?>("id" to s.id, "source" to "bench", "arena" to m["task"], "a" to m["bot"], "b" to m["opponent"],
+            "winner" to winner, "at" to now, "ticks" to s.frames.size, "replay" to s.frames.isNotEmpty(), "seed" to m["seed"], "which" to m["which"],
+            "score" to score, "scripted" to m["scripted"], "driver" to m["driver"], "model" to m["model"])
+        add(r)
+        if (s.frames.isNotEmpty()) {
+            val body = linkedMapOf<String, Any?>("id" to s.id, "kind" to "bench", "task" to m["task"], "seats" to s.seats, "start" to s.start, "end" to now,
+                "ticks" to s.frames.size, "copy" to s.copy, "info" to info, "frames" to s.frames.toList())
+            writer.execute {
+                try {
+                    dir.mkdirs()
+                    val f = File(dir, "${s.id}.json.gz"); val tmp = File(dir, "${s.id}.json.gz.tmp")
+                    GZIPOutputStream(tmp.outputStream()).bufferedWriter().use { JSONValue.writeJSONString(publicBody(body, r), it) }
+                    java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+                    kept(s.id, now, f.length())
+                } catch (e: Exception) { e.printStackTrace() }
+            }
+        }
+        return mapOf("id" to s.id, "ticks" to s.frames.size, "result" to r)
+    }
+
+    /** Waits until everything handed to the writer is on disk (tests, and the bench tool's answer). */
+    internal fun flush() { writer.submit {}.get(10, TimeUnit.SECONDS) }
+
+    // ---- the public routes ----
+
+    private val asks = Guesses(240, Int.MAX_VALUE, 60_000L)
+    private val bodies = Guesses(60, Int.MAX_VALUE, 60_000L)
+    private val cache = ConcurrentHashMap<String, Pair<Long, Map<String, Any?>>>()
+
+    private fun limited(ex: HttpExchange, g: Guesses): Boolean {
+        val who = Access.address(ex)
+        if (g.blocked(who)) { Http.json(ex, mapOf("error" to "too many requests: slow down"), 429); return true }
+        g.wrong(who)
+        return false
+    }
+
+    /** GET /api/league/replay?id= */
+    fun serve(ex: HttpExchange) {
+        if (ex.requestURI.path != "/api/league/replay") return Http.notFound(ex)
+        if (limited(ex, bodies)) return
+        ready()
+        val id = Http.query(ex)["id"] ?: ""
+        val f = file(id)?.takeIf { synchronized(lock) { id in have } } ?: return Http.json(ex, mapOf("error" to "no League replay of that id"), 404)
+        if (synchronized(lock) { opened.add(id) }) writer.execute { try { openedFile.appendText("$id\n") } catch (_: Exception) {} }
+        Http.jsonGz(ex, f.readBytes())
+    }
+
+    /** GET /api/league/replays */
+    fun list(ex: HttpExchange) {
+        if (ex.requestURI.path != "/api/league/replays") return Http.notFound(ex)
+        if (limited(ex, asks)) return
+        val q = Http.query(ex)
+        Http.json(ex, view(q["view"] ?: "picks", q["name"]?.take(40), q["tournament"]?.take(120)))
+    }
+
+    /** One item of a list, as the map's panel shows it. */
+    private fun item(r: Map<String, Any?>, why: String): Map<String, Any?> {
+        val a = name(r["a"]); val b = name(r["b"]); val w = name(r["winner"])
+        val arena = r["arena"]?.toString() ?: ""
+        val title = when {
+            r["source"] == "bench" -> "${taskName(arena)}: $a" + (if (b != null) " v $b" else "")
+            w == null -> "$a and $b drew"
+            else -> "$w beat ${if (w == a) b else a}"
+        }
+        return linkedMapOf("id" to r["id"], "title" to title, "why" to why, "icon" to icon(arena), "arena" to arena, "a" to a, "b" to b, "winner" to w,
+            "at" to r["at"], "ticks" to r["ticks"]) + listOfNotNull(r["tournament"]?.let { "tournament" to it }, r["round"]?.let { "round" to it },
+            r["score"]?.let { "score" to it }, r["seed"]?.let { "seed" to it }).toMap()
+    }
+
+    private fun taskName(t: String) = t.split('-').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
+
+    /** The matches being fought now worth a look: a tournament's rounds, and the [n] top-rated pairs. */
+    private fun liveNow(n: Int = 3): List<Map<String, Any?>> {
+        if (!Ladder.on) return emptyList()
+        return try {
+            Agents.onGame {
+                val rated = Ladder.ratings()
+                val ms = Ladder.now().map { m -> m to (rated[m.ladder].orEmpty().let { r -> minOf(r[m.a.entrant] ?: 1000.0, r[m.b.entrant] ?: 1000.0) }) }
+                val tour = ms.filter { tags.containsKey(it.first.id) }
+                (tour + ms.filter { it !in tour }.sortedByDescending { it.second }.take(n)).map { (m, top) ->
+                    val p = Repository.getPlayerByName(m.a.character)
+                    linkedMapOf("title" to "${name(m.a.entrant)} v ${name(m.b.entrant)}", "why" to (tags[m.id]?.second ?: "top pair"),
+                        "a" to m.a.character, "b" to m.b.character, "match" to m.id, "arena" to m.ladder, "icon" to icon(m.ladder), "rating" to Math.round(top), "fighting" to (m.fightAt != 0),
+                        "tournament" to tags[m.id]?.first, "round" to tags[m.id]?.second, "x" to p?.location?.x, "y" to p?.location?.y, "z" to p?.location?.z)
+                }
+            }.get(2, TimeUnit.SECONDS)
+        } catch (_: Exception) { emptyList() }
+    }
+
+    /** The Replays tab's lists ([GET /api/league/replays]). */
+    fun view(view: String, name: String?, tournament: String?, now: Long = System.currentTimeMillis()): Map<String, Any?> {
+        val key = "$view|$name|$tournament"
+        cache[key]?.let { (at, body) -> if (now - at < 5_000L) return body }
+        ready()
+        val rs = synchronized(lock) { results.filter { id(it) in have } }
+        val out = linkedMapOf<String, Any?>("live" to liveNow())
+        when (view) {
+            "picks" -> out["items"] = picks(rs, now).map { item(it.r, it.why) }
+            "brackets" -> {
+                val tour = rs.filter { it["tournament"] != null }
+                out["tournaments"] = tour.groupBy { it["tournament"].toString() }.map { (t, ms) -> linkedMapOf("id" to t, "at" to ms.maxOf { at(it) }, "matches" to ms.size) }
+                    .sortedByDescending { it["at"] as Long }.take(20)
+                if (tournament != null) {
+                    val ms = tour.filter { it["tournament"] == tournament }.sortedBy { at(it) }
+                    out["items"] = ms.map { item(it, it["round"]?.toString() ?: "") }
+                    out["bracket"] = linkedMapOf("id" to tournament, "title" to "Tournament $tournament", "rounds" to ms.groupBy { it["round"]?.toString() ?: "" }.entries
+                        .sortedWith(compareBy({ it.key != "final" }, { -(it.key.filter(Char::isDigit).toIntOrNull() ?: 0) }))
+                        .map { (round, xs) -> linkedMapOf("name" to round, "nodes" to xs.map { item(it, round) }) })
+                } else out["items"] = tour.sortedByDescending { at(it) }.take(50).map { item(it, it["round"]?.toString() ?: "") }
+            }
+            "bench" -> out["items"] = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"]) }.values
+                .map { g -> g.maxByOrNull { at(it) }!! }.sortedWith(compareBy({ BENCH.indexOf(it["arena"]) }, { it["a"].toString() }))
+                .map { item(it, it["which"]?.toString() ?: "run") }
+            "bot" -> {
+                val k = name?.trim()?.lowercase()?.replace(' ', '_') ?: return out + ("error" to "name: a bot's name")
+                val all = synchronized(lock) { results.toList() }
+                val key = all.asReversed().flatMap { listOf(it["a"], it["b"]) }.map { it?.toString() }.firstOrNull { bot(it) == k || name(it)?.lowercase() == k }?.let { bot(it) } ?: k
+                out["items"] = botPicks(key, rs).map { item(it.r, it.why) }
+                out["bot"] = botView(key, all, rs)
+            }
+            else -> return mapOf("error" to "view: picks, brackets, bench or bot")
+        }
+        if (cache.size > 200) cache.clear()
+        cache[key] = now to out
+        return out
+    }
+
+    /** A bot's panel: its latest version's rating on its latest ladder, its wins and losses, its picks and Bench runs, and
+     *  the bots rated nearest it there. */
+    private fun botView(key: String, all: List<Map<String, Any?>>, rs: List<Map<String, Any?>>): Map<String, Any?> {
+        val mine = all.filter { it["source"] != "bench" && (bot(it["a"]?.toString()) == key || bot(it["b"]?.toString()) == key) }
+        val last = mine.maxByOrNull { at(it) }
+        val ladder = last?.get("arena")?.toString()
+        val version = last?.let { r -> listOf(r["a"], r["b"]).map { it.toString() }.first { bot(it) == key } }
+        val ratings = ladder?.let { Ladder.ratings()[it] }.orEmpty()
+        val wins = mine.count { won(it, key) }; val losses = mine.count { it["winner"] != null && !won(it, key) }
+        fun wl(k: String) = all.filter { it["source"] != "bench" && (bot(it["a"]?.toString()) == k || bot(it["b"]?.toString()) == k) }.let { xs -> "${xs.count { won(it, k) }}-${xs.count { it["winner"] != null && !won(it, k) }}" }
+        val me = version?.let { ratings[it] }
+        val near = if (me == null) emptyList() else ratings.filterKeys { bot(it) != key }.entries.sortedBy { Math.abs(it.value - me) }.take(4).sortedByDescending { it.value }
+            .map { (v, r) -> linkedMapOf("name" to name(v), "rating" to Math.round(r), "wl" to wl(bot(v)!!)) }
+        return linkedMapOf("name" to (version?.let { name(it) } ?: key), "ladder" to ladder, "rating" to me?.let { Math.round(it) }, "wl" to "$wins-$losses",
+            "picks" to botPicks(key, rs).map { item(it.r, it.why) },
+            "bench" to rs.filter { it["source"] == "bench" && bot(it["a"]?.toString()) == key }.sortedByDescending { at(it) }.map { item(it, it["which"]?.toString() ?: "run") },
+            "near" to near)
+    }
+
+    // ---- the Bench's confirmation runs: the operator's tool ----
+
+    private fun s(d: String) = mapOf("type" to "string", "description" to d)
+
+    val tools: List<Tool> = listOf(
+        Tool("league_bench", "Fixture worlds only (the dev world): records a Bench confirmation run as a League replay. start: `players` (the run's seats, " +
+            "env_reset's characters), `task` (a Bench task: ${BENCH.joinToString()}), `bot` (its name on the board), `opponent` (the panel bot it meets, for a match or a round), " +
+            "`seed` (the private seed's index), `which` (median or best: which of its seeds this is), `model` (who wrote the bot, as declared), `scripted` (true for a " +
+            "hand-written bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there and each seat's kit. " +
+            "finish: `id`, with `winner` (the bot's name, the opponent's, or none), `score` and `info` (each seat's last step's info) -> its result, which " +
+            "/api/league/replays?view=bench lists. The run's bot is code (rs_rl.confirm): no model plays it.",
+            mapOf("start" to mapOf("type" to "boolean"), "finish" to s("a recording's id"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
+                "task" to s("a Bench task"), "bot" to s("the bot's name"), "opponent" to s("the panel bot it meets"), "seed" to mapOf("type" to "integer"),
+                "which" to s("median or best"), "model" to s("who wrote the bot"), "scripted" to mapOf("type" to "boolean"),
+                "winner" to s("the winner's name"), "score" to mapOf("type" to "number"), "info" to mapOf("type" to "array")), emptyList()) { args ->
+            platform.agent.Fixtures.check()
+            args["finish"]?.toString()?.let { id ->
+                val out = Agents.onGame { finish(id, args["winner"]?.toString()?.takeIf { it.isNotBlank() }, (args["score"] as? Number)?.toDouble(), args["info"]) }.get(10, TimeUnit.SECONDS)
+                flush()
+                return@Tool out
+            }
+            if (args["start"] != true) throw ToolError("start: true with players, task and bot; or finish: a recording's id")
+            val players = (args["players"] as? List<*>)?.map { it.toString() }?.takeIf { it.isNotEmpty() } ?: throw ToolError("players: the run's seats")
+            val task = args["task"]?.toString()?.takeIf { it in BENCH } ?: throw ToolError("task: one of ${BENCH.joinToString()}")
+            val bot = args["bot"]?.toString()?.trim()?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9][a-z0-9 ._-]{0,39}")) } ?: throw ToolError("bot: its name, 1-40 letters, digits, spaces, . - _")
+            val which = args["which"]?.toString()?.also { if (it !in setOf("median", "best")) throw ToolError("which: median or best") }
+            val meta = linkedMapOf<String, Any?>("task" to task, "bot" to bot, "opponent" to args["opponent"]?.toString()?.trim()?.lowercase()?.take(40), "seed" to (args["seed"] as? Number)?.toInt(),
+                "which" to which, "model" to args["model"]?.toString()?.take(80), "scripted" to (args["scripted"] == true), "driver" to "bot")
+            mapOf("id" to record(players, meta).id)
+        },
+    )
+}

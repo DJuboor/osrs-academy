@@ -1,0 +1,148 @@
+"""A Bench confirmation run: a bot played on the real engine (a fixtures world: the dev world) on one of a task's seeds and
+kept there as a League replay, which the website's live map plays (/api/league/replays?view=bench).
+
+    python -m rs_rl.confirm BOT.py TASK [--seed J] [--seeds FILE] [--against PANEL.py ...] [--name NAME]
+        [--which median|best] [--model WHO] [--scripted] [--url URL]
+
+The task's seats are env_reset's own characters (rlconf0_0, ...). In a match the bot plays side a's seats and the opponent
+(--against, default the task's baseline) side b's; in a round (fight-pit) the bot seat 0 and the --against bots the rest
+in turn; in a score task (jad, zuk, the bosses, corp's whole team) the bot every seat. With --seeds (the private seeds,
+rs_rl.grade.draw_seeds) seed J's draw is the grader's (rs_rl.grade.kits_of: duel-kits' kit) and the engine's generator
+starts from the seeds' master seed plus J; the engine's rolls are its own, so a run shows the bot's play on the engine,
+not the kernel's fight again. The world keeps every player and NPC within reach of the seats each tick from the reset to
+the end (league_bench). The bot is code: no model plays; a hand-written bot is tagged scripted (--scripted, or any bot
+under research/rl/league).
+
+The operator token is read from ACADEMY_TOKEN (run it on the host beside the world).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+
+import numpy as np
+
+from .botview import TASKS, Schema, load_bot
+from .client import World
+from .env import RsSharedVectorEnv
+from .grade import ARENAS, ATTACK_SPEED, kits_of
+
+LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
+# env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS)
+BOSS = {"attack_speed": ATTACK_SPEED, "one_trip": True}
+RESET: dict[str, dict] = {
+    "duel-kits": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED},
+    "bounty-hunter": {}, "wilderness": {}, "fist-of-guthix": {}, "castle-wars": {}, "stealing-creation": {}, "fight-pit": {},
+    "jad": {"attack_speed": ATTACK_SPEED}, "zuk": {"attack_speed": ATTACK_SPEED},
+    "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
+}
+DUELS = ("duel-kits", "bounty-hunter", "wilderness")  # a death decides
+
+
+def sides(task: str, seats: int) -> list[int]:
+    """Who plays each seat: 0 the bot, k > 0 the k-th opponent (a round's seats one each; a match's side b all the first)."""
+    kind = ARENAS[task].kind
+    if kind == "score":
+        return [0] * seats
+    if kind == "round":
+        return list(range(seats))
+    if task == "stealing-creation":  # the engine's first half is blue
+        return [0] * (seats // 2) + [1] * (seats // 2)
+    return [s % 2 for s in range(seats)]  # Castle Wars' and the duels' seats alternate
+
+
+def winner(task: str, who: list[int], infos: list[dict], names: list[str]) -> str | None:
+    """The winner's name where a death decides it (a duel, Bounty Hunter, the Wilderness: the side still standing; a
+    Fight Pit round: the one seat not dead); else None, the seats' infos saying the rest."""
+    died = [bool(i.get("died")) for i in infos]
+    if task in DUELS:
+        a, b = any(d for d, w in zip(died, who) if w == 0), any(d for d, w in zip(died, who) if w != 0)
+        return None if a == b else names[1] if a else names[0]
+    if task == "fight-pit":
+        standing = [w for d, w in zip(died, who) if not d]
+        return names[standing[0]] if len(standing) == 1 else None
+    return None
+
+
+def score(task: str, infos: list[dict]) -> float | None:
+    """A score task's score as the engine reports it: the kills (a boss), or 1 for a win (Jad, Zuk)."""
+    if ARENAS[task].kind != "score":
+        return None
+    kills = [i.get("kills") for i in infos if isinstance(i.get("kills"), (int, float))]
+    return float(sum(kills)) if kills else float(any(i.get("success") for i in infos))
+
+
+def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seeds: dict | None = None, against: list[str] | None = None,
+        name: str | None = None, which: str | None = None, model: str | None = None, scripted: bool | None = None) -> dict:
+    if task not in RESET:
+        raise SystemExit(f"{task}: no engine run here yet (one of {', '.join(RESET)})")
+    arena = ARENAS[task]
+    seats = arena.seats
+    who = sides(task, seats)
+    against = against or [str(LEAGUE / "bench" / task / "tests" / "panel" / "baseline.py")]
+    paths = [bot_py] + [against[(k - 1) % len(against)] for k in range(1, max(who) + 1)]
+    classes = [load_bot(p) for p in paths]
+    names = [name or pathlib.Path(bot_py).stem] + [pathlib.Path(p).stem for p in paths[1:]]
+    if scripted is None:
+        scripted = LEAGUE in pathlib.Path(bot_py).resolve().parents
+    reset = dict(RESET[task])
+    env = RsSharedVectorEnv([url], seats, TASKS[task], ticks=1, token=token, player="rlconf", reset_args=reset)
+    if seeds is not None and task == "duel-kits":
+        env.kits = kits_of(task, seeds, seed)
+    world = World(url, token)
+    obs, info = env.reset(seed=int(seeds["master"]) + seed if seeds is not None else seed)
+    players = env.players[0]
+    rec = world.call("league_bench", start=True, players=players, task=task, bot=names[0], opponent=names[1] if len(names) > 1 else None,
+                     seed=seed, which=which, model=model, scripted=scripted)["id"]
+    schema = Schema(task)
+    bots = [classes[w]() for w in who]  # one Bot a seat, as the grader makes one a fight
+    done, last, errors = np.zeros(seats, bool), [{} for _ in range(seats)], 0
+    mask = info["mask"]
+    try:
+        for t in range(arena.ticks + 10):
+            live = [i for i in range(seats) if not done[i]]
+            if not live:
+                break
+            acts = []
+            for i in live:
+                try:
+                    view = schema.view({k: v[i] for k, v in obs.items()}, {h: m[i] for h, m in mask.items()}, t)
+                    acts.append([int(a) for a in schema.encode(bots[i].step(view))])
+                except Exception:  # noqa: BLE001 (counted: a bot's error is its seat doing nothing that tick)
+                    errors += 1
+                    acts.append([0] * len(schema.heads))
+            meta, o, _, m = env.layout.unpack_all(world.step(players=[players[i] for i in live], acts=acts, ticks=1, delay=0))
+            for j, i in enumerate(live):
+                for k in obs:
+                    obs[k][i] = o[k][j]
+                for h in mask:
+                    mask[h][i] = m[h][j]
+                if meta[j]["terminated"] or meta[j]["truncated"]:
+                    done[i], last[i] = True, meta[j].get("info", {})
+    finally:
+        result = world.call("league_bench", finish=rec, winner=winner(task, who, last, names) or "", score=score(task, last), info=last)
+        world.call("env_logout", players=players)
+    return {**result, "errors": errors, "ended": int(done.sum()), "seats": seats}
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(prog="python -m rs_rl.confirm", description=__doc__.split("\n\n")[0])
+    p.add_argument("bot")
+    p.add_argument("task", choices=sorted(RESET))
+    p.add_argument("--seed", type=int, default=0, help="the seed's index in --seeds, else the engine's seed itself")
+    p.add_argument("--seeds", help="the task's seeds file (rs_rl.grade.draw_seeds)")
+    p.add_argument("--against", action="append", help="the opponent's bot.py (repeat for a round's other seats); default the task's baseline")
+    p.add_argument("--name", help="the bot's name on the board (default its file's)")
+    p.add_argument("--which", choices=["median", "best"])
+    p.add_argument("--model", help="who wrote the bot, as declared")
+    p.add_argument("--scripted", action="store_true", default=None, help="a hand-written bot (default: any under research/rl/league)")
+    p.add_argument("--url", default="http://localhost:7797", help="the world's agent HTTP (the dev world's)")
+    a = p.parse_args(argv)
+    seeds = json.loads(pathlib.Path(a.seeds).read_text()) if a.seeds else None
+    print(json.dumps(run(a.bot, a.task, a.url, os.environ.get("ACADEMY_TOKEN"), a.seed, seeds, a.against, a.name, a.which, a.model, a.scripted), indent=1))
+
+
+if __name__ == "__main__":
+    main()
