@@ -5,6 +5,7 @@ import core.api.TickListener
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.GameWorld
+import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.repository.Repository
 import org.json.simple.JSONValue
@@ -35,7 +36,9 @@ import java.util.concurrent.TimeUnit
  * in one kit for the whole bracket, or a bring-your-own-kit bracket) and its size (8 or 16). At its start the entrants
  * in the world are seeded by rank, and empty seats go to house entrants ([house]): the lobby's champions in the
  * bracket's kit (Leaders' champions, the anchors made visible: Ladder.CHAMPION), then the scripted anchor's characters,
- * then byes. A house entrant pays nothing and wins nothing; two of them meeting are decided by rank. A match that ends
+ * then byes. A house entrant pays nothing and wins nothing; two of them meeting fight it out as any pair, each side
+ * played as it plays a person (the scripted anchor's fighter, a champion's own policy). A round's loser is set down in
+ * the lobby ([respawn]), not in the arena's hospital where a plain duel's loser wakes. A match that ends
  * with no result goes to the side that dealt more damage, then the higher seed (2009's judge after three minutes, the
  * Duel Tournament Changes of 29 November 2007); a side not in the world, or not free within [WAIT_TICKS], gives a
  * walkover.
@@ -45,6 +48,9 @@ import java.util.concurrent.TimeUnit
  * when only one paid); a withdrawal before the start, an entrant not in the world at it, and every bracket a restart
  * cut off owe their fees back. What is owed ([owed], kept in data/logs/live/tournaments.json) is paid into the
  * backpack whenever its character is in the world and not in a duel or a kit (a kit's backpack goes when the kit does).
+ * A payout is written to the file as an intent before its coins go in ([intend]) and its mark ([PAID]) goes into the
+ * character's own save with the coins ([land]); an intent still in the file at the start was cut off by a stop, and is
+ * owed again unless the character's save holds its mark ([settle]): paid once, whichever save a stop beat.
  */
 object Tournaments {
     /** The registrars' rank caps, Registrar 1 to 5 (the fifth has none). */
@@ -146,6 +152,15 @@ object Tournaments {
     @Volatile internal var file = File("data/logs/live/tournaments.json")
     private val saver = Executors.newSingleThreadExecutor { r -> Thread(r, "tournaments").apply { isDaemon = true } }
 
+    /** A payout under way: its id ([PAID] in the character's save once its coins are there) and its coins. */
+    private class Payout(val id: Long, val n: Long)
+    /** payouts written and not yet known to have landed, by character */
+    private val paying = HashMap<String, Payout>()
+    private var lastId = 0L
+    private var saves = 0L
+    private var written = 0L
+    private val writing = Any()
+
     init { load() }
 
     /** Registrar [r]'s next bracket, made when first asked. On the game thread. */
@@ -196,17 +211,46 @@ object Tournaments {
 
     /** Pays [p] what it is owed, as much as its backpack holds, unless it is in a duel or a kit. On the game thread. */
     fun pay(p: Player) {
+        settle(p)
         val c = Live.key(p)
         val due = owed[c] ?: return
         if (!p.isActive || Seat.seated(p) || p.getExtension<DuelSession>(DuelSession::class.java) != null) return
         val n = minOf(due, p.inventory.getMaximumAdd(Item(Items.COINS_995, Int.MAX_VALUE)).toLong(), Int.MAX_VALUE.toLong())
         if (n <= 0) return
-        // the debt goes down before the coins go in: whatever stops in between loses no coins to a copy
+        land(p, intend(c, n), n)
+    }
+
+    /** The latest payout whose coins went into the character's backpack, saved with it. */
+    const val PAID = "/save:tournament:paid"
+
+    /** [n] of [character]'s debt becomes a payout, written to the file before any coin moves; its id. */
+    internal fun intend(character: String, n: Long): Long {
+        val c = Live.key(character)
+        val due = owed[c] ?: 0L
         if (due - n > 0) owed[c] = due - n else owed.remove(c)
-        save()
+        val id = maxOf(System.currentTimeMillis(), lastId + 1).also { lastId = it }
+        paying[c] = Payout(id, n)
+        save(now = true)
+        return id
+    }
+
+    /** Payout [id]'s [n] coins go into [p]'s backpack with its mark, in one save of the character. */
+    internal fun land(p: Player, id: Long, n: Long) {
+        val c = Live.key(p)
+        paying.remove(c)
         if (!p.inventory.add(Item(Items.COINS_995, n.toInt()))) { owe(c, n); save(); return }
+        p.setAttribute(PAID, id)
         paidOut += n
+        save()
         p.sendMessage("The registrars pay you ${"%,d".format(n)} coins.")
+    }
+
+    /** [p]'s payout a stop cut off (read from the file at the start): landed if its save holds the mark, else owed again. */
+    private fun settle(p: Player) {
+        val c = Live.key(p)
+        val x = paying.remove(c) ?: return
+        if (((p.getAttribute<Any?>(PAID, null) as? Number)?.toLong() ?: 0L) < x.id) owe(c, x.n)
+        save()
     }
 
     // ---- the brackets (game thread) ----
@@ -227,7 +271,8 @@ object Tournaments {
         snapshot = made()
         if (GameWorld.ticks - lastPay >= 5) {
             lastPay = GameWorld.ticks
-            for (c in owed.keys.toList()) Repository.getPlayerByName(c)?.let { pay(it) }
+            for (c in (owed.keys + paying.keys).toList()) Repository.getPlayerByName(c)?.let { pay(it) }
+            for (p in Repository.players) if (p != null && p.isActive && p.interfaceManager.overlay?.id == content.minigame.duel.Tournament.OVERLAY) content.minigame.duel.Tournament.overlay(p)
         }
     }
 
@@ -288,7 +333,6 @@ object Tournaments {
             if (b.decided[i] || i in b.matches) continue
             val x = b.alive[2 * i]; val y = b.alive[2 * i + 1]
             if (x == null || y == null) { decide(b, i, x ?: y, "a bye"); continue }
-            if (x.house && y.house) { decide(b, i, seed(b, x, y), "the house's: the higher rank goes through"); continue }
             val gone = listOf(x, y).filter { !it.house && online(it) == null }
             if (gone.size == 2) { decide(b, i, seed(b, x, y), "neither was in the world: the higher seed goes through"); continue }
             if (gone.size == 1) { decide(b, i, if (gone[0] === x) y else x, "a walkover: ${gone[0].name()} was not in the world"); continue }
@@ -314,8 +358,8 @@ object Tournaments {
     /** The better seed of [x] and [y]. */
     private fun seed(b: Bracket, x: Place, y: Place): Place = if (b.seeds.indexOf(y) < b.seeds.indexOf(x)) y else x
 
-    /** [x] against [y] as a Ladder match: in the bracket's kit on duel-kits (a champion's own, the other side in it), each
-     *  one's own sealed kit else. False when it could not start. */
+    /** [x] against [y] as a Ladder match: in the bracket's kit on duel-kits (a champion's own, the other side in it; two
+     *  champions each in its own), each one's own sealed kit else. False when it could not start. */
     private fun start(b: Bracket, i: Int, x: Place, y: Place): Boolean {
         val champ = listOf(x, y).firstOrNull { Ladder.champion(it.entrant) }?.let { online(it) }
         val kit = champ?.let { platform.rl.Env.kitOf(it) } ?: b.format.kit?.let { Duel.kit(it) }
@@ -333,7 +377,7 @@ object Tournaments {
      *  the higher seed. */
     private fun result(b: Bracket, i: Int, x: Place, y: Place, m: Ladder.Match) {
         if (b.decided.getOrNull(i) != false || b.matches[i] !== m) return
-        val w = listOf(x, y).firstOrNull { m.winner != null && it.entrant == m.winner && (it.character == m.a.character || it.character == m.b.character) }
+        val w = listOf(x, y).firstOrNull { it.character == m.won }
         if (w != null) return decide(b, i, w, "won")
         val gone = listOf(x, y).filter { !it.house && online(it) == null }
         if (gone.size == 1) return decide(b, i, if (gone[0] === x) y else x, "a walkover: ${gone[0].name()} left the world")
@@ -375,6 +419,10 @@ object Tournaments {
         save()
     }
 
+    /** Where a tournament round's loser is set down (content.minigame.duel.DuelArea): the lobby; null for anyone not in
+     *  a round, who wakes in the arena's hospital. */
+    fun respawn(p: Player): Location? = if (Ladder.matchOf(p.username)?.then != null) content.minigame.duel.Tournament.LOBBY_LANDING else null
+
     // ---- views ----
 
     private fun seatView(s: Place): Map<String, Any?> = linkedMapOf("name" to s.name(), "entrant" to s.entrant, "rank" to s.rank, "house" to s.house)
@@ -415,20 +463,29 @@ object Tournaments {
 
     private fun entriesJson(b: Bracket) = b.entries.values.map { mapOf("character" to it.character, "fee" to it.fee) }
 
-    private fun save() {
+    /** The file as things stand, written by the saver thread, or [now] on this one (a payout's intent); a save made
+     *  before one already written is dropped, so a late one never puts an older state back. */
+    private fun save(now: Boolean = false) {
         val body = JSONValue.toJSONString(mapOf("owed" to HashMap(owed), "history" to history.toList(),
-            "unfinished" to (open.values + running).map { mapOf("id" to it.id, "entries" to entriesJson(it)) }))
-        saver.execute {
-            try {
-                file.parentFile.mkdirs()
-                val tmp = File(file.parentFile, file.name + ".tmp")
-                tmp.writeText(body)
-                tmp.renameTo(file)
-            } catch (e: Exception) { e.printStackTrace() }
-        }
+            "unfinished" to (open.values + running).map { mapOf("id" to it.id, "entries" to entriesJson(it)) },
+            "paying" to paying.mapValues { (_, x) -> mapOf("id" to x.id, "n" to x.n) }))
+        val n = ++saves
+        if (now) write(body, n) else saver.execute { write(body, n) }
     }
 
-    /** The file read at start: what is owed, the latest brackets, and every fee a bracket the world stopped in held, owed back. */
+    private fun write(body: String, n: Long) = synchronized(writing) {
+        if (n <= written) return@synchronized
+        try {
+            file.parentFile.mkdirs()
+            val tmp = File(file.parentFile, file.name + ".tmp")
+            java.io.FileOutputStream(tmp).use { it.write(body.toByteArray()); it.fd.sync() }
+            tmp.renameTo(file)
+            written = n
+        } catch (e: Exception) { e.printStackTrace() }
+    }
+
+    /** The file read at start: what is owed, the latest brackets, every fee a bracket the world stopped in held, owed
+     *  back, and the payouts a stop cut off, settled when their characters are next in the world ([settle]). */
     @Suppress("UNCHECKED_CAST")
     private fun load() {
         try {
@@ -437,11 +494,12 @@ object Tournaments {
             (d["owed"] as? Map<String, Number>)?.forEach { (c, n) -> owe(c, n.toLong()) }
             (d["history"] as? List<Map<String, Any?>>)?.let { history.addAll(it.takeLast(KEEP)) }
             (d["unfinished"] as? List<Map<String, Any?>>)?.forEach { b -> (b["entries"] as? List<Map<String, Any?>>)?.forEach { owe(it["character"].toString(), (it["fee"] as Number).toLong()) } }
+            (d["paying"] as? Map<String, Map<String, Number>>)?.forEach { (c, x) -> paying[c] = Payout(x["id"]!!.toLong(), x["n"]!!.toLong()); lastId = maxOf(lastId, x["id"]!!.toLong()) }
         } catch (e: Exception) { e.printStackTrace() }
     }
 
     /** Everything forgotten (tests): the brackets, the debts and the books. */
-    internal fun clear() { open.clear(); running.clear(); history.clear(); owed.clear(); taken = 0; paidOut = 0; snapshot = null }
+    internal fun clear() { open.clear(); running.clear(); history.clear(); owed.clear(); paying.clear(); taken = 0; paidOut = 0; snapshot = null }
 
     /** Every fee now in a pot (the audit: taken = paid out + owed + in pots). */
     internal fun inPots(): Long = (open.values + running).sumOf { it.pot }

@@ -16,7 +16,7 @@ import platform.live.Tournaments
  * The Duel Tournament lobby under the Duel Arena, as the 2009 game built it (region 12879): the ladder down in the
  * arena hospital's south room (the Tournament entrance, 3366,3268) and up again (the Tournament exit, 3232,5091); the
  * five registrars, each in front of their board of Upcoming tournament rules (interface 636); the Tournament scoreboard;
- * the bank chests; and the Head Registrar outside the hospital's east side, by its bank chests. platform.live.Tournaments
+ * the bank chests; its overlay ([OVERLAY]); and the Head Registrar outside the hospital's east side, by its bank chests. platform.live.Tournaments
  * holds the rules: who registers where, the brackets, the pot.
  */
 class Tournament : InteractionListener {
@@ -26,6 +26,34 @@ class Tournament : InteractionListener {
         /** the boards of Upcoming tournament rules, west to east: Registrar 1 to 5 */
         val BOARDS = intArrayOf(27680, 27681, 27682, 27683, 28095)
         const val SCOREBOARD = 27698
+        /** The lobby's overlay (DuelArenaActivity opens it in the lobby, the arena's 638 above): Tourn. Rank, Registrar,
+         *  Tourn. Value, Entry Fee and Time left, each label's value under it. */
+        const val OVERLAY = 635
+        private val O_VALUES = intArrayOf(38, 29, 34, 33, 31)
+        /** the entrant an overlay's rank is read for, kept from the lobby's entry (its lookup is the accounts' database) */
+        private const val O_ENTRANT = "tournament:overlay-entrant"
+
+        /** The overlay's values for [p], in [O_VALUES]' order: its tournament rank and the registrar it takes (its own
+         *  bracket's once registered), that registrar's next tournament's value and fee, and the time to its start (the
+         *  round, once running). */
+        fun overlayLines(p: Player): List<String> {
+            val mine = Tournaments.of(p.username)
+            val id = mine?.entries?.get(platform.live.Live.key(p))?.entrant ?: p.getAttribute<String?>(O_ENTRANT, null) ?: ""
+            val b = mine ?: Tournaments.next(Tournaments.registrar(Ladder.rankOf(Ladder.KITS, id)))
+            val left = ((b.start - Tournaments.clock()) / 1000).coerceAtLeast(0)
+            return listOf("${Ladder.rankOf(b.format.ladder, id)}", "${b.registrar}", "%,d".format(b.fee * b.format.size), "%,d".format(b.fee),
+                if (b.state == "open") "%d:%02d".format(left / 60, left % 60) else "Round ${b.round}")
+        }
+
+        /** The lobby's overlay opened for [p] (DuelArenaActivity, on its entry to the lobby) and filled. */
+        @JvmStatic fun openOverlay(p: Player) {
+            p.interfaceManager.openOverlay(Component(OVERLAY))
+            runCatching { Ladder.personOf(p.username) }.getOrNull()?.let { p.setAttribute(O_ENTRANT, it.id) } ?: p.removeAttribute(O_ENTRANT)
+            overlay(p)
+        }
+
+        /** The overlay's values sent again (the tournaments' tick, every few ticks, for whoever stands in the lobby). */
+        fun overlay(p: Player) = overlayLines(p).forEachIndexed { i, v -> setInterfaceText(p, v, OVERLAY, O_VALUES[i]) }
         val LOBBY_LANDING: Location = Location.create(3232, 5090, 0)
         val SURFACE_LANDING: Location = Location.create(3366, 3267, 0)
         /** the boards' x, west to east (the registrars stand in front of them, one tile south) */

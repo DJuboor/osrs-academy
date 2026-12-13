@@ -97,7 +97,7 @@ class TournamentTest {
     /** The match now open for [q], ended with [winner] the winner. */
     private fun win(winner: Player, loser: Player) {
         stepUntil(20) { Ladder.matchOf(winner.username) != null }
-        val m = Ladder.matchOf(winner.username) ?: throw AssertionError("no match for ${winner.username}: ${Tournaments.view(bracket()!!)}")
+        val m = Ladder.matchOf(winner.username) ?: throw AssertionError("no match for ${winner.username}: ${Tournaments.view()["running"]}")
         assertNotNull(m.of(platform.live.Live.key(loser)), "${winner.username} meets ${loser.username}")
         Ladder.duelled(winner, loser)
         stepUntil(10) { Ladder.matchOf(winner.username) == null }
@@ -193,6 +193,126 @@ class TournamentTest {
         assertEquals(start.toLong(), coins(qs[0]).toLong() + coins(qs[1]) + coins(qs[2]) + Tournaments.owedTotal(), "no coin made or lost")
     }
 
+    /** The lobby shows its own overlay (635), the arena above its own (638); the lobby's says the rank and its
+     *  registrar's next tournament. */
+    @Test fun theLobbyShowsItsOwnOverlayAndTheArenaItsOwn() = world {
+        val q = person("tnoverlay")
+        val arena = Location.create(3366, 3267, 0)
+        for ((at, overlay) in listOf(arena to 638, LOBBY to 635, arena to 638)) {
+            q.teleport(at); step(3)
+            assertEquals(overlay, q.interfaceManager.overlay?.id, "at $at")
+        }
+        val b = Tournaments.next(1)
+        assertEquals(listOf("1500", "1", "%,d".format(b.fee * b.format.size), "%,d".format(b.fee)), content.minigame.duel.Tournament.overlayLines(q).take(4))
+    }
+
+    /** The scripted anchor's characters, in the world for the house's seats. */
+    private fun anchors(): List<Player> {
+        Ladder.anchoring = true
+        for (n in Ladder.ANCHORS.flatMap { it.characters }) TestUtils.getMockPlayer(n).also { it.session.lastPing = Long.MAX_VALUE; it.setAttribute("tutorial:complete", true); made.add(it) }
+        return Ladder.ANCHORS.first { it.id == Ladder.SCRIPTED }.characters.map { Repository.getPlayerByName(it)!! }
+    }
+
+    /** A round's loser wakes in the lobby, where the next tournament is; a plain Ladder duel's in the arena's hospital
+     *  (LadderMatchTest). Seeds: the person, then the anchor's three; round 2 is the person against one of them. */
+    @Test fun aRoundsLoserWakesInTheLobby() = world {
+        anchors()
+        Ladder.duel = real
+        val q = person("tnloser")
+        Tournaments.register(q, Ladder.person(q.username), 1)
+        now = 3 * P
+        stepUntil(40) { q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
+        assertTrue(Seat.seated(q), "in round 2's duel")
+        q.skills.lifepoints = 1
+        stepUntil(600) { !Seat.seated(q) }
+        step(10)
+        assertTrue(Tournaments.LOBBY.insideBorder(q.location), "in the lobby, not at ${q.location}")
+        assertEquals(635, q.interfaceManager.overlay?.id)
+    }
+
+    /** Two of the house meeting fight it out as any pair: the scripted anchor's fighter plays both sides, and the bracket
+     *  takes the duel's result. Seeds: the person, then the anchor's three; round 2 holds an anchor-vs-anchor match, and
+     *  with the person out the final is another. */
+    @Test fun theHousesOwnPairsAreFought() = world {
+        val (s1, s2, s3) = anchors()
+        Ladder.duel = real
+        val max = Ladder.maxTicks
+        Ladder.maxTicks = 400
+        try {
+            val q = person("tnhouses")
+            Tournaments.register(q, Ladder.person(q.username), 1)
+            now = 3 * P
+            step(2)
+            val b = Tournaments.of(q.username)!!
+            stepUntil(40) { q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
+            q.skills.lifepoints = 1
+            stepUntil(1500) { b.state == "done" }
+            assertEquals("done", b.state, Tournaments.view(b).toString())
+            val house = b.log.filter { it["round"] as Int >= 2 && it["a"] == it["b"] }
+            assertEquals(2, house.size, b.log.toString())
+            assertTrue(house.all { it["how"] == "won" || it["how"].toString().startsWith("no result") }, b.log.toString())
+            assertTrue(b.placed[0].character in listOf(s1, s2, s3).map { platform.live.Live.key(it) })
+        } finally { Ladder.maxTicks = max }
+    }
+
+    /** Two champions meeting: each is played by its own policy (its episode takes a side), and the duel's winner goes
+     *  through, told apart by its character. */
+    @Test fun twoChampionsMeetingEachPlayTheirOwnSide() = world {
+        Ladder.duel = real
+        val kit = Tournaments.next(1).format.kit!!
+        val champs = (0..1).map { g ->
+            val r = Tools.all.first { it.name == "env_reset" }.run(mapOf("task" to "duel_$kit", "world" to false, "champion" to true, "label" to "tn", "gallery" to g)) as Map<String, Any?>
+            Repository.getPlayerByName(((r["agents"] as List<Map<String, Any?>>)[0]["info"] as Map<String, Any?>)["player"].toString())!!
+        }
+        val (a, c) = champs
+        try {
+            fun side(p: Player) = Ladder.Side(Ladder.CHAMPION + platform.live.Live.key(p), platform.live.Live.key(p), platform.rl.Env.kitOf(p)!!, null)
+            var ended: Ladder.Match? = null
+            Ladder.bracketMatch(Ladder.KITS, side(a), side(c)) { ended = it }
+            stepUntil(60) { a.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
+            assertEquals(1, a.getExtension<DuelSession>(DuelSession::class.java)?.fightState, "the duel is on")
+            assertNotNull(platform.rl.Env.episode(platform.live.Live.key(a))?.side, "the first champion's policy plays")
+            assertNotNull(platform.rl.Env.episode(platform.live.Live.key(c))?.side, "and the second's")
+            assertFalse(Seat.seated(a) || Seat.seated(c), "each in its own kit")
+            c.impactHandler.manualHit(a, c.skills.lifepoints, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            stepUntil(60) { ended != null }
+            assertEquals(platform.live.Live.key(a), ended?.won)
+        } finally {
+            Tools.all.first { it.name == "env_logout" }.run(mapOf("players" to champs.map { it.username }))
+            stepUntil(40) { champs.all { Repository.getPlayerByName(it.username) == null } }
+        }
+    }
+
+    /**
+     * A payout is written as an intent before its coins go in, and the intent replayed at the start: a crash before the
+     * coins reached the character's save owes them again, a crash after it (its save holds the payout's mark) pays
+     * nothing twice.
+     */
+    @Test fun aPayoutCutOffByACrashIsPaidExactlyOnce() = world {
+        val load = Tournaments::class.java.getDeclaredMethod("load").apply { isAccessible = true }
+        val fee = Tournaments.fee(1, 8)
+        val qs = listOf(person("tncrasha"), person("tncrashb"))
+        for (q in qs) Tournaments.register(q, Ladder.person(q.username), 1)
+        val file = Tournaments.file
+        stepUntil(20) { file.isFile && qs.all { it.username in file.readText() } }
+        Tournaments.clear(); load.invoke(Tournaments) // a restart: both fees owed back
+        val (a, b) = qs
+        // a: the intent is written, then the world stops before the coins go in
+        Tournaments.intend(a.username, fee)
+        // b: the coins go in, then the world stops before the ledger's next save
+        val id = Tournaments.intend(b.username, fee)
+        val cut = file.readText()
+        assertTrue("paying" in cut && platform.live.Live.key(a) in cut && platform.live.Live.key(b) in cut, "the intents are on disk before any coin moves: $cut")
+        Tournaments.land(b, id, fee)
+        stepUntil(20) { platform.live.Live.key(b) !in file.readText() }
+        file.writeText(cut)
+        Tournaments.clear(); load.invoke(Tournaments)
+        step(10)
+        assertEquals(5000, coins(a), "a's payout never landed: paid at the replay")
+        assertEquals(5000, coins(b), "b's landed: not paid twice")
+        assertEquals(0L, Tournaments.owing(a.username) + Tournaments.owing(b.username))
+    }
+
     @Test fun aRestartOwesBackEveryFeeItsBracketsHeld() = world {
         val q = person("tnrestart")
         Tournaments.register(q, Ladder.person(q.username), 1)
@@ -206,11 +326,11 @@ class TournamentTest {
     }
 
     /** The house fills the empty seats: the lobby's champion of the bracket's kit first (an anchor as the Ladder counts
-     *  them, its own rating), then the scripted anchor's characters; two of the house meeting go by seed, a person
-     *  meets the champion in a real duel, in the champion's kit, rated; the house pays and wins nothing. */
+     *  them, its own rating), then the scripted anchor's characters; two of the house meeting fight it out, the winner
+     *  told apart by its character; a person meets the champion in a real duel, in the champion's kit, rated; the house
+     *  pays and wins nothing. */
     @Test fun theChampionsAndTheAnchorFillEmptySeatsAndPayAndWinNothing() = world {
-        Ladder.anchoring = true
-        for (n in Ladder.ANCHORS.first { it.id == Ladder.SCRIPTED }.characters) TestUtils.getMockPlayer(n).also { it.session.lastPing = Long.MAX_VALUE; it.setAttribute("tutorial:complete", true); made.add(it) }
+        val (s1, s2, s3) = anchors()
         val kit = Tournaments.next(1).format.kit!!
         val r = Tools.all.first { it.name == "env_reset" }.run(mapOf("task" to "duel_$kit", "world" to false, "champion" to true, "label" to "tn", "gallery" to 0)) as Map<String, Any?>
         val champ = Repository.getPlayerByName(((r["agents"] as List<Map<String, Any?>>)[0]["info"] as Map<String, Any?>)["player"].toString())!!
@@ -226,9 +346,12 @@ class TournamentTest {
             val cid = Ladder.CHAMPION + platform.live.Live.key(champ)
             assertEquals(listOf(Ladder.person(a.username).id, cid) + List(3) { Ladder.SCRIPTED }, b.seeds.filterNotNull().map { it.entrant })
             assertTrue(b.seeds.filterNotNull().drop(1).all { it.house })
-            // round two: the person against an anchor (no fight here), the champion past the other anchor by seed
-            stepUntil(20) { Ladder.matchOf(a.username) != null }
-            win(a, Repository.getPlayerByName(Ladder.matchOf(a.username)!!.foe(platform.live.Live.key(a))!!.character)!!)
+            // seeds: the person, the champion, the anchor's three; round one: anchor against anchor (no fight here)
+            win(s3, s2)
+            stepUntil(10) { b.round == 2 }
+            assertEquals(1, b.out[platform.live.Live.key(s2)], "the anchor that lost is out, not the one seated first"); assertNull(b.out[platform.live.Live.key(s3)])
+            // round two: the person against that anchor, the champion against the other (no fights here)
+            win(a, s3); win(champ, s1)
             // the final: a real duel against the champion, in its kit
             Ladder.duel = real
             stepUntil(60) { a.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
@@ -237,7 +360,7 @@ class TournamentTest {
             a.dialogueInterpreter.actions.removeLast().handle(a, 2)
             stepUntil(60) { b.state == "done" }
             assertEquals("done", b.state); assertEquals(Ladder.name(cid), b.placed[0].name())
-            assertEquals(cid, Ladder.table(Ladder.KITS).first { it["wins"] == 1 && it["entrant"] == cid }["entrant"], "rated on the ladder as the champion")
+            assertEquals(2, Ladder.table(Ladder.KITS).first { it["entrant"] == cid }["wins"], "rated on the ladder as the champion: the anchor it beat, then the person")
             assertFalse(Ladder.anchorDue(Ladder.person(a.username).id, Ladder.KITS), "both its matches were the house's: anchors, as the queue's share counts them")
             stepUntil(20) { coins(a) == start }
             assertEquals(start, coins(a), "the sole payer: its own fee back, nothing to the house")
