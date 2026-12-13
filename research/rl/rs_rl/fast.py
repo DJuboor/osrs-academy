@@ -66,7 +66,7 @@ from .diagnose import record as record_skills
 from .entity import ACTORS, CAP, ITEM_KINDS, MOVES, PENDING, SIZES, TOKENS, Entity, Source
 from .env import for_task
 from .kernel import BOSSES as SEAT_ALL
-from .kernel import KITS, PORTED, SEAT_BOSSES, KernelCavesEnv, KernelSeatEnv, KernelZukEnv
+from .kernel import KITS, PORTED, SEAT_BOSSES, TEAM_TASKS, KernelCavesEnv, KernelSeatEnv, KernelZukEnv
 from .skills import EAT_AT
 from .latency import Latency, Reaction
 from .league import CAP as PVM_CAP
@@ -1978,6 +1978,23 @@ class FastTeam(FastPvM):
         a = self.args
         reset = {"room": a.boss_room} | ({"attack_speed": a.boss_attack_speed} if a.boss_attack_speed else {}) | ({"boss_kit": a.boss_kit} if a.boss_kit else {})
         return EngineSeats(a.boss_urls, a.boss_agents, a.boss_task, self.full, f"{a.player}{a.boss_task.removeprefix('boss_')[:4]}", reset)
+
+
+class FastKernelTeam(FastPvM):
+    """FastPvM's loop on the kernel's team fights as the Bench plays them (rs_rl.grade's kalphite-king and
+    rise-of-the-six: KernelSeatEnv's boss_kalphiteking and boss_six), each --boss-room rows a team in a room of its own, a
+    seat that falls walking back in for Team.LEG's 400 ticks (grade.TEAM_ARGS): rs_rl.mix's kk and rots tasks, FastTeam's
+    fights without the engine's worlds. No lessons."""
+
+    def __init__(self, args):
+        if args.lessons or args.boss_task not in TEAM_TASKS or args.boss_room < 2 or args.boss_agents % args.boss_room:
+            raise ValueError("the kernel's team fights: --boss-task boss_kalphiteking or boss_six, --boss-room seats a team, whole teams, no lessons")
+        super().__init__(args)
+
+    def reset_args(self) -> dict:
+        from .grade import TEAM_ARGS
+        a = self.args
+        return dict(TEAM_ARGS) | {"room": a.boss_room} | ({"attack_speed": a.boss_attack_speed} if a.boss_attack_speed else {})
 
 
 def caves_lessons(order: str = "late") -> list[dict]:

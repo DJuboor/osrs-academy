@@ -59,7 +59,7 @@ import torch.multiprocessing as mp
 from .ego import EgoNet
 from .entity import SIZES, Entity
 from .env import for_task, load_contract
-from .fast import Fast, FastCaves, FastPvM, FastTeam, FastZuk, Wire, gae, policy, survival_row, value
+from .fast import Fast, FastCaves, FastKernelTeam, FastPvM, FastTeam, FastZuk, Wire, gae, policy, survival_row, value
 from .fast import parser as fast_parser
 from .kernel import CW_OBS
 from .moe import build
@@ -108,6 +108,10 @@ TASKS: dict[str, tuple[type, str, str]] = {
     # a task's agents are its worlds' seats, not its share of --mix-rows (the share weighs nothing but the worker split)
     "king": (FastTeam, "", "--boss-task boss_kalphiteking --no-trip --boss-room 4 --boss-attack-speed 2 --steps 128"),
     "six": (FastTeam, "", "--boss-task boss_six --no-trip --boss-room 4 --boss-attack-speed 2 --steps 128"),
+    # the same fights in the kernel as the Bench plays them (rs_rl.fast.FastKernelTeam): teams of four, a fallen seat
+    # walking back in, their agents their share of --mix-rows in whole teams
+    "kk": (FastKernelTeam, "boss_kernel", "--boss-task boss_kalphiteking --no-trip --boss-room 4 --boss-attack-speed 2 --steps 128"),
+    "rots": (FastKernelTeam, "boss_kernel", "--boss-task boss_six --no-trip --boss-room 4 --boss-attack-speed 2 --steps 128"),
     # C7: TzKal-Zuk in the kernel (rs_rl.fast.FastZuk, pvm_inferno's zuk), the cave's long-fight terms (gamma,
     # a timeout a loss, the overhead's entropy floor); no specialist exists, so it trains on PPO alone
     "zuk": (FastZuk, "zuk_kernel", "--gamma 0.999 --boss-timeout-loss 1 --head-floor overhead=0.3 --steps 128"),
@@ -160,6 +164,8 @@ def unit(task: str, a) -> int:
     game, a party's room."""
     if TASKS[task][0] is FastPvM:
         return max(1, a.pvm_room)
+    if TASKS[task][0] is FastKernelTeam:
+        return a.boss_room
     if task == "pit":
         return a.pit_seats
     if task == "castlewars":
