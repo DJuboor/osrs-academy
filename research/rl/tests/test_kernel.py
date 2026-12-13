@@ -2454,12 +2454,13 @@ def sc_games(env, steps: int, seed: int, policy, place: list[int], blue: list[bo
 def sc_unalike(w: list[dict], k: list[dict], roles: list[str]) -> tuple[list[str], list[str]]:
     """sc_games' world rows `w` against its kernel rows `k`: a line for each key and the keys not shown equivalent. A key
     is equivalent when the 90% interval of its difference of means lies inside its margin, the larger of its floor (0.05
-    for a rate, a tenth of the world's mean otherwise, at least 0.1; the lead's a tenth of the world's mean total) and 0.2
-    of the world's per-game SD. The interval resamples whole games, a place's two seats averaged in each: seats that
-    share a game share its fights, so their rows are not independent draws. The SD term is what the worlds' few games can
-    resolve: at 180 world games and eight kernel games to one the interval's half-width is about 0.13 SD, so a fifth of
-    an SD is reachable when the two agree and a shift of a fifth of an SD still fails. Blue's win rate is printed, not
-    held: a game is one draw of it, and the lead carries it."""
+    for a rate, a tenth of the world's mean otherwise, at least 0.1; the lead's a tenth of the world's mean total) and
+    4.8/sqrt(n) of the world's per-game SD, n the world's games. The interval resamples whole games, a place's two seats
+    averaged in each: seats that share a game share its fights, so their rows are not independent draws. The SD term
+    makes the test decidable at any n: with eight kernel games to one the difference's SD is about 1.06/sqrt(n) of the
+    per-game SD and the interval's half-width 1.645 of that, so an equal key lands inside its margin 99.6% of the time
+    and the 25 or so held keys together about 91%, while a true shift of the margin's size still fails. Blue's win rate is
+    printed, not held: a game is one draw of it, and the lead carries it."""
     def per_game(rows, place, key):
         games = {}
         for e in rows:
@@ -2475,7 +2476,7 @@ def sc_unalike(w: list[dict], k: list[dict], roles: list[str]) -> tuple[list[str
         boot = [rng.choice(c, len(c)).mean() - rng.choice(a, len(a)).mean() for _ in range(2000)]
         lo, hi = np.percentile(boot, [5, 95])
         floor = 0.05 if key in ("won", "budget") else 0.1 * max(world_total if key == "lead" else a.mean(), 1.0)
-        margin = max(floor, 0.2 * a.std(ddof=1))
+        margin = max(floor, 4.8 / np.sqrt(len(a)) * a.std(ddof=1))
         name = key if place is None else f"{roles[place]} {key}"
         lines.append(f"{name}: world {a.mean():.4f} (games {len(a)}), kernel {c.mean():.4f} (games {len(c)}), difference [{lo:.4f}, {hi:.4f}], margin {margin:.4f}")
         if key != "won" and not (-margin < lo and hi < margin):
@@ -2484,9 +2485,9 @@ def sc_unalike(w: list[dict], k: list[dict], roles: list[str]) -> tuple[list[str
 
 
 
-def test_sc_unalike_resamples_games_and_floors_the_margin_at_a_fifth_of_an_sd():
-    # Given 180 world games and 1,440 kernel games of one place drawn alike, its damage dealt mostly 0 and now and then a
-    # fight's worth (a mean of about 6 and an SD near 15, as the fighter's at noise 0): a tenth of the mean is out of reach
+def test_sc_unalike_resamples_games_and_floors_the_margin_by_the_worlds_games():
+    # Given one place's games, its damage dealt mostly 0 and now and then a fight's worth (a mean of 6 and an SD near 21,
+    # as heavy as the fighter's): a tenth of the mean is out of reach of any affordable count of world games
     rng = np.random.default_rng(3)
     def rows(n, shift):
         out = []
@@ -2495,13 +2496,14 @@ def test_sc_unalike_resamples_games_and_floors_the_margin_at_a_fifth_of_an_sd():
             out += [{"game": g, "place": 0, "blue": blue, "won": 1.0 * blue, "budget": 1.0, "steps": 600.0, "total": 5000.0, "lead": 0.0, "score": 100.0,
                      "dealt": dealt, "taken": 5.0, "deaths": 0.0, "summons": 1.0} for blue in (True, False)]
         return out
-    w = rows(180, 0.0)
-    # When the kernel's games match it, and when the kernel's run a third of an SD higher
-    _, alike = sc_unalike(w, rows(1440, 0.0), ["fighter"])
-    _, shifted = sc_unalike(w, rows(1440, 5.0), ["fighter"])
-    # Then the matching games hold every key, and the shifted ones fail on damage dealt alone
-    assert alike == []
+    # When the kernel's games are drawn alike at 180 and at 360 world games (eight kernel games to one), and when at 360
+    # they run half an SD higher
+    alike = [sc_unalike(rows(n, 0.0), rows(8 * n, 0.0), ["fighter"])[1] for n in (180, 360)]
+    _, shifted = sc_unalike(rows(360, 0.0), rows(2880, 10.5), ["fighter"])
+    # Then the alike games hold every key, and the shifted ones fail on damage dealt alone
+    assert alike == [[], []]
     assert shifted == ["fighter dealt"]
+
 
 @sc_live
 @pytest.mark.parametrize("noise", [0.0, 0.3])
