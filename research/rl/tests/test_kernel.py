@@ -2416,8 +2416,9 @@ SC_PLACES = [("miner", 0, 0), ("woodcutter", 5, 1), ("crafter", 4, 2), ("fighter
 
 def sc_games(env, steps: int, seed: int, policy, place: list[int], blue: list[bool], contract: dict) -> list[dict]:
     """`steps` steps of `policy` on every seat: each seat's ended game, reckoned from its rows, pay and info alone (the same
-    on both): its place in its team, its team, its own score, its team's and the other's, won, the game run to the budget,
-    its steps, damage dealt and taken, its deaths and its familiars summoned."""
+    on both): its game (its seats' block and the step it ended), its place in its team, its team, its own score, its
+    team's and the other's, won, the game run to the budget, its steps, damage dealt and taken, its deaths and its
+    familiars summoned."""
     cols = [c for e in contract["observation"] for c in e["columns"]]
     names = [e["name"] for e in contract["observation"]]
     dying, familiar = cols.index("dying"), cols.index("familiar")
@@ -2427,7 +2428,7 @@ def sc_games(env, steps: int, seed: int, policy, place: list[int], blue: list[bo
     fresh = lambda: {"steps": 0.0, "dealt": 0.0, "taken": 0.0, "deaths": 0.0, "summons": 0.0}
     acc = [fresh() for _ in range(n)]
     out = []
-    for _ in range(steps):
+    for t in range(steps):
         was = np.concatenate([obs[k] for k in names], 1)
         obs, rew, term, trunc, info = env.step(policy(info["mask"], rng, obs))
         now = np.concatenate([obs[k] for k in names], 1)
@@ -2444,11 +2445,63 @@ def sc_games(env, steps: int, seed: int, policy, place: list[int], blue: list[bo
             if term[r] or trunc[r]:
                 got = info["infos"][r] if "infos" in info else {k: info[k][r] for k in ("score", "team_score", "other_score")}
                 mine, theirs = float(got["team_score"]), float(got["other_score"])
-                out.append(m | {"place": place[r % len(place)], "blue": blue[r % len(blue)], "score": float(got["score"]), "team_score": mine, "other_score": theirs,
+                out.append(m | {"game": f"{r // len(place)}:{t}", "place": place[r % len(place)], "blue": blue[r % len(blue)], "score": float(got["score"]), "team_score": mine, "other_score": theirs,
                                 "total": mine + theirs, "lead": mine - theirs, "won": float(mine > theirs), "budget": float(trunc[r])})
                 acc[r] = fresh()
     return out
 
+
+def sc_unalike(w: list[dict], k: list[dict], roles: list[str]) -> tuple[list[str], list[str]]:
+    """sc_games' world rows `w` against its kernel rows `k`: a line for each key and the keys not shown equivalent. A key
+    is equivalent when the 90% interval of its difference of means lies inside its margin, the larger of its floor (0.05
+    for a rate, a tenth of the world's mean otherwise, at least 0.1; the lead's a tenth of the world's mean total) and 0.2
+    of the world's per-game SD. The interval resamples whole games, a place's two seats averaged in each: seats that
+    share a game share its fights, so their rows are not independent draws. The SD term is what the worlds' few games can
+    resolve: at 180 world games and eight kernel games to one the interval's half-width is about 0.13 SD, so a fifth of
+    an SD is reachable when the two agree and a shift of a fifth of an SD still fails. Blue's win rate is printed, not
+    held: a game is one draw of it, and the lead carries it."""
+    def per_game(rows, place, key):
+        games = {}
+        for e in rows:
+            if (e["place"] == 0 and e["blue"]) if place is None else e["place"] == place:
+                games.setdefault(e["game"], []).append(e[key])
+        return np.array([np.mean(v) for v in games.values()])
+    rng = np.random.default_rng(1)
+    world_total = per_game(w, None, "total").mean()
+    keys = [(None, "won"), (None, "budget"), (None, "steps"), (None, "total"), (None, "lead")] + [(p, key) for p in range(len(roles)) for key in ("score", "dealt", "taken", "deaths", "summons")]
+    lines, failed = [], []
+    for place, key in keys:
+        a, c = per_game(w, place, key), per_game(k, place, key)
+        boot = [rng.choice(c, len(c)).mean() - rng.choice(a, len(a)).mean() for _ in range(2000)]
+        lo, hi = np.percentile(boot, [5, 95])
+        floor = 0.05 if key in ("won", "budget") else 0.1 * max(world_total if key == "lead" else a.mean(), 1.0)
+        margin = max(floor, 0.2 * a.std(ddof=1))
+        name = key if place is None else f"{roles[place]} {key}"
+        lines.append(f"{name}: world {a.mean():.4f} (games {len(a)}), kernel {c.mean():.4f} (games {len(c)}), difference [{lo:.4f}, {hi:.4f}], margin {margin:.4f}")
+        if key != "won" and not (-margin < lo and hi < margin):
+            failed.append(name)
+    return lines, failed
+
+
+
+def test_sc_unalike_resamples_games_and_floors_the_margin_at_a_fifth_of_an_sd():
+    # Given 180 world games and 1,440 kernel games of one place drawn alike, its damage dealt mostly 0 and now and then a
+    # fight's worth (a mean of about 6 and an SD near 15, as the fighter's at noise 0): a tenth of the mean is out of reach
+    rng = np.random.default_rng(3)
+    def rows(n, shift):
+        out = []
+        for g in range(n):
+            dealt = (rng.random() < 0.15) * rng.exponential(40) + shift
+            out += [{"game": g, "place": 0, "blue": blue, "won": 1.0 * blue, "budget": 1.0, "steps": 600.0, "total": 5000.0, "lead": 0.0, "score": 100.0,
+                     "dealt": dealt, "taken": 5.0, "deaths": 0.0, "summons": 1.0} for blue in (True, False)]
+        return out
+    w = rows(180, 0.0)
+    # When the kernel's games match it, and when the kernel's run a third of an SD higher
+    _, alike = sc_unalike(w, rows(1440, 0.0), ["fighter"])
+    _, shifted = sc_unalike(w, rows(1440, 5.0), ["fighter"])
+    # Then the matching games hold every key, and the shifted ones fail on damage dealt alone
+    assert alike == []
+    assert shifted == ["fighter dealt"]
 
 @sc_live
 @pytest.mark.parametrize("noise", [0.0, 0.3])
@@ -2473,23 +2526,9 @@ def test_stealing_creation_games_alike_in_the_world_and_the_kernel(noise):
     w = sc_games(world, steps, 41, sc_policy(contract, noise, pick(w_place, 2) * len(SC_WORLDS), pick(w_place, 1) * len(SC_WORLDS)), w_place, w_blue, contract)
     k = sc_games(kernel, steps, 43, sc_policy(contract, noise, pick(k_place, 2) * games, pick(k_place, 1) * games), k_place, k_blue, contract)
     # Then the share run to the budget, a game's steps, both teams' total score and blue's lead over red, and each place's
-    # own score, damage dealt and taken, deaths and familiars summoned (its two teams' seats together) are equivalent: the
-    # 90% interval of each difference of means inside its margin (0.05 for a rate, a tenth of the world's mean otherwise,
-    # at least 0.1; the lead's a tenth of the world's mean total). Blue's win rate is printed, not held: a game is one draw
-    # of it, and the worlds play too few for a 0.05 margin; the lead carries it
-    rng = np.random.default_rng(1)
-    failed = []
-    first = lambda rows: [e for e in rows if e["place"] == 0 and e["blue"]]  # one row a game
-    world_total = np.mean([e["total"] for e in first(w)])
-    keys = [(None, "won"), (None, "budget"), (None, "steps"), (None, "total"), (None, "lead")] + [(p, key) for p in range(side) for key in ("score", "dealt", "taken", "deaths", "summons")]
-    for place, key in keys:
-        a, c = (np.array([e[key] for e in (first(rows) if place is None else [e for e in rows if e["place"] == place])]) for rows in (w, k))
-        boot = [rng.choice(c, len(c)).mean() - rng.choice(a, len(a)).mean() for _ in range(2000)]
-        lo, hi = np.percentile(boot, [5, 95])
-        margin = 0.05 if key in ("won", "budget") else 0.1 * max(world_total if key == "lead" else a.mean(), 1.0)
-        name = key if place is None else f"{roles[place]} {key}"
-        print(f"sc noise {noise} {name}: world {a.mean():.4f} (n {len(a)}), kernel {c.mean():.4f} (n {len(c)}), difference [{lo:.4f}, {hi:.4f}], margin {margin:.4f}")
-        if key != "won" and not (-margin < lo and hi < margin):
-            failed.append(name)
+    # own score, damage dealt and taken, deaths and familiars summoned are equivalent (sc_unalike)
+    lines, failed = sc_unalike(w, k, roles)
+    for line in lines:
+        print(f"sc noise {noise} {line}")
     world.close(), kernel.close()
     assert not failed, failed
