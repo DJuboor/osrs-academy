@@ -59,7 +59,7 @@ import torch.multiprocessing as mp
 from .ego import EgoNet
 from .entity import SIZES, Entity
 from .env import for_task, load_contract
-from .fast import Fast, FastCaves, FastKernelTeam, FastPvM, FastTeam, FastZuk, Wire, gae, policy, survival_row, value
+from .fast import Fast, FastCaves, FastJad, FastKernelTeam, FastPvM, FastTeam, FastZuk, Wire, gae, policy, survival_row, value
 from .fast import parser as fast_parser
 from .kernel import CW_OBS
 from .moe import build
@@ -115,6 +115,9 @@ TASKS: dict[str, tuple[type, str, str]] = {
     # C7: TzKal-Zuk in the kernel (rs_rl.fast.FastZuk, pvm_inferno's zuk), the cave's long-fight terms (gamma,
     # a timeout a loss, the overhead's entropy floor); no specialist exists, so it trains on PPO alone
     "zuk": (FastZuk, "zuk_kernel", "--gamma 0.999 --boss-timeout-loss 1 --head-floor overhead=0.3 --steps 128"),
+    # the Bench's jad: Jad alone in the ranged kit (rs_rl.fast.FastJad), the fight's pay and its time cost; the cave's
+    # long-fight terms
+    "jadsolo": (FastJad, "zuk_kernel", "--gamma 0.999 --boss-timeout-loss 1 --head-floor overhead=0.3 --steps 128"),
 }
 
 
@@ -173,7 +176,7 @@ def unit(task: str, a) -> int:
         return len(sizes) * math.lcm(*sizes)
     if task == "stealingcreation":
         return 2 * a.sc_team
-    return 1 if task in ("caves", "jad", "zuk") else 2
+    return 1 if task in ("caves", "jad", "zuk", "jadsolo") else 2
 
 
 def agents(rows: float, steps: int, k: int) -> int:

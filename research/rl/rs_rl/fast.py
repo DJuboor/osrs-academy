@@ -66,7 +66,7 @@ from .diagnose import record as record_skills
 from .entity import ACTORS, CAP, ITEM_KINDS, MOVES, PENDING, SIZES, TOKENS, Entity, Source
 from .env import for_task
 from .kernel import BOSSES as SEAT_ALL
-from .kernel import KITS, PORTED, SEAT_BOSSES, TEAM_TASKS, KernelCavesEnv, KernelSeatEnv, KernelZukEnv
+from .kernel import KITS, PORTED, SEAT_BOSSES, TEAM_TASKS, KernelCavesEnv, KernelJadEnv, KernelSeatEnv, KernelZukEnv
 from .skills import EAT_AT
 from .latency import Latency, Reaction
 from .league import CAP as PVM_CAP
@@ -2247,6 +2247,31 @@ class FastZuk(FastPvM):
         return {"starts": {"cover_share": round(cover, 4), "late_share": a.zuk_late, "set_share": a.zuk_set, "weak_share": a.zuk_weak} | {k: {"episodes": len(v), "kills": round(float(np.mean([r["kills"] for r in v])), 3),
                 "died": round(float(np.mean([bool(r.get("died")) for r in v])), 3), "goal_dealt": round(float(np.mean([1.0 - r["goal_left"] for r in v])), 4)} for k, v in by.items() if v}}
 
+
+
+class FastJad(FastZuk):
+    """FastZuk's loop on the Bench's jad (rs_rl.grade's: KernelJadEnv, Jad alone in the ranged kit at grade.JAD_ARGS' attack
+    speed and bolt effects), the fight's own pay, its time cost with it, so a kill sooner pays more: rs_rl.mix's jadsolo
+    task. No lessons, no start curriculum."""
+
+    met_col = 9  # jad::INFO has no swings met: a column it leaves 0
+
+    def __init__(self, args):
+        super().__init__(args)
+        self.lessons = [{"name": "jad", "task": "jad", "trip": False, "bosses": ("jad",), "keep": (), "timeout_loss": args.boss_timeout_loss, "bar": None, "leave": True}]
+
+    def make_env(self, les: dict) -> KernelJadEnv:
+        from .grade import JAD_ARGS
+        return KernelJadEnv(self.args.boss_agents, "jad", self.full, dict(JAD_ARGS), threads=self.args.zuk_kernel)
+
+    def result(self, row: int) -> dict:
+        """The episode's record (KernelJadEnv's info.fight); its kills Jad's."""
+        i = self.g.env.info[row]
+        return {"killed": bool(i[2]), "kills": int(i[2]), "died": bool(i[3]), "timeout": bool(self.g.env.trunc[row]), "ticks": int(i[10]),
+                "goal_left": float(i[11]), "monsters": int(i[6]), "return": float(i[12]), "stage": 0, "general": "jad"}
+
+    def curriculum(self) -> dict:
+        return {}
 
 def parser():
     ap = unified_parser()
