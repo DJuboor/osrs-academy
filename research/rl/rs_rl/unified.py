@@ -61,11 +61,11 @@ from torch import nn
 
 from .boss import dense, eval_actor, timeout_as_loss
 from .duel import flat, food_on_death, layout, load_actor, save_whole, timed_out
-from .entity import ACTORS, CAP, NAMES, OPTIONS, SIZES, Entity, pending
+from .entity import ACTORS, CAP, HOLDS, NAMES, OPTIONS, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, Entity, _cols, pending, staying
 from .env import RsSharedVectorEnv, for_task, load_contract
 from .kernel import KernelBountyEnv, KernelCastleWarsEnv, KernelDuelEnv, KernelFogEnv, KernelPitEnv, KernelStealingCreationEnv, KernelWildEnv
 from .latency import Latency, Reaction
-from .moe import EntityNet, build, current, flat_width, split_widths, widen
+from .moe import EntityNet, Hold, build, current, flat_width, split_widths, widen
 from .ppo import OpponentPool, RewardNorm, gae, macro_terms
 
 log = logging.getLogger("rs_rl.unified")
@@ -331,6 +331,8 @@ class BossGroup(Group):
             mean = lambda f: round(float(np.mean([f(r) for r in rs])), 3)  # noqa: E731
             out = {"episodes": len(rs), "kills": mean(lambda r: r.get("kills", int(r.get("killed", 0)))), "death": mean(lambda r: float(r.get("died", 0))),
                    "timeout": mean(lambda r: float(r.get("timeout", 0))), "return": mean(lambda r: r.get("return", 0.0))}
+            if all("ticks" in r for r in rs):  # kills an hour of play (6000 ticks), every episode's ticks together
+                out["kills_h"] = round(float(sum(r.get("kills", int(r.get("killed", 0))) for r in rs) * 6000 / max(sum(r["ticks"] for r in rs), 1)), 3)
             if all("deaths" in r for r in rs):  # the hour's deaths (died is only whether it ended in one)
                 out["deaths"] = mean(lambda r: r["deaths"])
             if all("goal_left" in r for r in rs):  # pvm_survival: the share of the goal's (Jad's) hitpoints dealt
@@ -481,7 +483,7 @@ class DuelGroup(Group):
             mu = self.src.masks({k: v[rows] for k, v in self.info["mask"].items()}, sub)
             with torch.no_grad():
                 u = self.versions[name].act(torch.from_numpy(xu).to(self.tr.adev), torch.from_numpy(mu).to(self.tr.adev))[0].cpu().numpy()
-            return rows, self.src.to_source(u, sub)
+            return rows, self.src.to_source(self.src.settle(u), sub)
 
         if self.tr.args.parallel_versions and len(ver) > 1:  # each version's forward on its own thread (torch releases the GIL)
             if getattr(self, "vexec", None) is None:
@@ -499,7 +501,7 @@ class DuelGroup(Group):
         c0 = time.perf_counter()
         src = self.others()
         self.timing["others"] += time.perf_counter() - c0
-        src[mine] = self.src.to_source(union[mine], {k: v[mine] for k, v in self.obs.items()})
+        src[mine] = self.src.to_source(self.src.settle(union[mine]), {k: v[mine] for k, v in self.obs.items()})
         uni = np.zeros((self.n, len(SIZES)), np.int64)
         uni[mine] = union[mine]
         uni[~mine] = self.src.from_source(src[~mine], {k: v[~mine] for k, v in self.obs.items()})
@@ -683,19 +685,21 @@ class EntityPolicy:
         self.net = load_net(path, device, ent)
         self.known = trained_options(ck["config"].get("names")) if trained_only else None
         self.queues: list[list[np.ndarray]] | None = None
+        self.hold: Hold | None = None  # its walks held while they go on (moe.Hold), as it trained, a row's by its id
 
     def fresh(self) -> "EntityPolicy":
         out = copy.copy(self)
-        out.queues = None
+        out.queues, out.hold = None, None
         return out
 
     @torch.no_grad()
     def __call__(self, obs: dict, mask: dict, react: Reaction | None = None,
-                 queues: list[list[np.ndarray]] | None = None) -> np.ndarray:
+                 queues: list[list[np.ndarray]] | None = None, rows: list[int] | None = None, new: list[int] = ()) -> np.ndarray:
         """Source actions for a batch; with [react] (an eval's rs_rl.boss.reaction, which lands the clicks late) the
         delay and the clicks on their way are its, mapped into the union, else this policy's own at [delay]: each row's
         clicks on their way in [queues] where given (the fight server's batch of fights, each its own list, updated in
-        place), else this copy's."""
+        place), else this copy's. Its held walks (moe.Hold) go by each row's id in [rows] (those in [new] starting over),
+        else by its place in the batch."""
         n = len(next(iter(obs.values())))
         if react is not None:
             pend = pending(react.d, self.union_queues(react, obs))
@@ -705,10 +709,22 @@ class EntityPolicy:
                     self.queues = [[] for _ in range(n)]
                 queues = self.queues
             pend = pending(np.full(n, self.delay), queues) if self.delay else None
+        if self.src.kind in HOLDS:
+            ids = torch.as_tensor(np.arange(n) if rows is None else np.asarray(rows), dtype=torch.long)
+            if self.hold is None or len(self.hold.target) <= int(ids.max()):
+                self.hold = Hold(int(ids.max()) + 1)
+            head, *cols = HOLDS[self.src.kind]
+            xyh = np.stack([obs[e][:, _cols(self.src.space, e).index(c)] for e, c in cols], -1)
+            d = torch.as_tensor(react.d if react is not None else np.full(n, self.delay), dtype=torch.long)
+            on = self.hold.on(ids, torch.as_tensor(xyh[:, :2]), torch.as_tensor(xyh[:, 2]), d, torch.as_tensor(np.isin(ids.numpy(), list(new))))
+            mask = dict(mask)
+            mask[head] = np.where(on.numpy()[:, None] & (np.arange(mask[head].shape[1]) > 0), 0, mask[head]).astype(mask[head].dtype)
         x, m = to_flat(self.src.tokens(obs, pend)), self.src.masks(mask, obs)
         if self.known is not None:
             m = m & self.known
-        u = self.net.act(torch.from_numpy(x).to(self.device), torch.from_numpy(m).to(self.device))[0].cpu().numpy()
+        u = self.src.settle(self.net.act(torch.from_numpy(x).to(self.device), torch.from_numpy(m).to(self.device))[0].cpu().numpy())
+        if self.src.kind in HOLDS:
+            self.hold.after(ids, on, torch.from_numpy(u), torch.from_numpy(staying(STAYS, STAY_ATTACKS, STAY_KIND[self.src.kind], u)))
         if react is None and self.delay:
             for r in range(n):
                 queues[r][:] = (queues[r] + [u[r]])[-self.delay:]

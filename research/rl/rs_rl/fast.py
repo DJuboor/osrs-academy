@@ -63,14 +63,14 @@ from .ego import EgoNet
 from .diagnose import capture
 from .diagnose import diagnose as diagnose_skills
 from .diagnose import record as record_skills
-from .entity import ACTORS, CAP, ITEM_KINDS, MOVES, PENDING, SIZES, TOKENS, Entity, Source
+from .entity import ACTORS, CAP, HOLDS, ITEM_KINDS, MOVES, PENDING, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, TOKENS, WALKS, Entity, Source, staying
 from .env import for_task
 from .kernel import BOSSES as SEAT_ALL
 from .kernel import KITS, PORTED, SEAT_BOSSES, TEAM_TASKS, KernelCavesEnv, KernelJadEnv, KernelSeatEnv, KernelZukEnv
 from .skills import EAT_AT
 from .latency import Latency, Reaction
 from .league import CAP as PVM_CAP
-from .moe import Dense, Embed, Encoder, EntityNet, build, split_widths
+from .moe import Dense, Embed, Encoder, EntityNet, Hold, build, split_widths
 from .ppo import RewardNorm
 from .unified import ME, NAMES, SCRIPTED, SPEC, VER, BossGroup, Trainer, draw_shares, grown, hold, lesson_rates, passed, resumed, save_whole, to_flat
 from .unified import parser as unified_parser
@@ -291,6 +291,20 @@ class Table:
         return self.lut[a[:, self.one] * self.mult + a[:, self.two] + self.base]
 
 
+# What the learner does in a kernel minigame, logged in metrics.jsonl every update (Fast.behaviour): each counter the mean of
+# one source column, or of a sum of several, over the learner's live ticks; a duel's (every other task) the share of
+# ticks spent attacking. A task the counters stop moving on shows here before its rating does.
+BEHAVIOUR = {
+    "stealingcreation": {"at_deposit": ("self", "at_deposit"), "gathering": ("self", "gathering"), "at_table": ("self", "at_table"),
+                         "in_base": ("self", "in_base"), "clay": ("self", "clay1", "clay2", "clay3", "clay4", "clay5")},
+    "castlewars": {"in_their_castle": ("castlewars", "in_their_castle"), "carrying_theirs": ("castlewars", "carrying_theirs"),
+                   "attacking": ("self", "attacking_opponent")},
+    "pit": {"in_round": ("pit", "in_round"), "attacking": ("self", "attacking_opponent")},
+    "fog": {"stone_carried": ("self", "stone_carried"), "stone_worn": ("self", "stone_worn")},
+}
+DUEL_BEHAVIOUR = {"attacking": ("self", "attacking_opponent")}
+
+
 class Wire:
     """A source space's rows as the kernel writes them (the contract's entries in order, then the privileged block) as
     the net's inputs, on the device: the flat entity row, the union masks, the privileged block. Read off [src] itself:
@@ -408,6 +422,31 @@ class Wire:
         named_cols = lambda name: {c: int(starts[name] + k) for k, c in enumerate(next((e["columns"] for e in src.space["observation"] if e["name"] == name), []))}  # noqa: E731
         self.npc, self.general = named_cols("npcs"), named_cols("general")  # a boss space's NPC and general columns in the raw row (prayer_waste)
         self.kit, self.fight = named_cols("kit"), named_cols("fight")  # a duel's kit and fight columns in the raw row (under_terms, R24's ice waste)
+        self.columns = {e["name"]: named_cols(e["name"]) for e in src.space["observation"] if "columns" in e}  # every named entry's (Fast.behaviour)
+        self.stay_kind = STAY_KIND.get(src.kind, 0)  # whose acts a walk would undo (entity.STAYS); 0: none
+        self.stays, self.stay_attacks = (torch.from_numpy(t).to(dev) for t in (STAYS, STAY_ATTACKS))
+        self.holds = src.kind in HOLDS  # a goto walk held while it goes on (moe.Hold): the raw columns it reads, the walk mask it shuts
+        if self.holds:
+            head, *cols = HOLDS[src.kind]
+            at = dict(zip([h for h, _ in heads], np.cumsum([0] + [n for _, n in heads])))[head]
+            self.go_shut = torch.arange(at + 1, at + dict(heads)[head], device=dev)
+            self.hold_cols = [self.columns[e][c] for e, c in cols]
+
+    def kinds(self, x: torch.Tensor) -> torch.Tensor | None:
+        """The heads' [kinds] for rows [x] of this source: None where no act of its stays."""
+        return x.new_full((len(x),), self.stay_kind, dtype=torch.long) if self.stay_kind else None
+
+    def stayed(self, union: torch.Tensor) -> torch.Tensor:
+        """Whether each row's act stays (entity.STAYS): its walk heads then chose nothing."""
+        return staying(self.stays, self.stay_attacks, self.stay_kind, union)
+
+    def settle(self, union: torch.Tensor) -> torch.Tensor:
+        """Union actions as they are sent (Source.settle): the walk heads none where the act stays."""
+        if not self.stay_kind:
+            return union
+        out = union.clone()
+        out[:, list(WALKS)] = out[:, list(WALKS)].masked_fill(self.stayed(union)[:, None], 0)
+        return out
 
     def flat(self, raw: torch.Tensor, d: torch.Tensor, held: torch.Tensor, queue: torch.Tensor) -> torch.Tensor:
         """The flat rows of [raw] with the pending token entity.pending lays out: the delay [d] one-hot, then the
@@ -501,10 +540,10 @@ def policy(net: EntityNet | EgoNet, wire: Wire, x: torch.Tensor, mask: torch.Ten
     attention and read by no head its masks leave open, so the rest come out as the whole row's would. The ego network
     runs the actor slots the source has (EgoNet.policy)."""
     if isinstance(net, EgoNet):
-        return *net.policy(x, mask, actions, wire.actors), x.new_zeros(())
+        return *net.policy(x, mask, actions, wire.actors, kinds=wire.kinds(x)), x.new_zeros(())
     h, aux = encode(net.trunk, *embed(net.embed, wire, x), wire.read)
     actors = torch.cat([h, h.new_zeros(len(x), 1, h.shape[-1])], 1).index_select(1, wire.actor_at)
-    return *net.heads(h[:, -1], actors, mask, actions), aux
+    return *net.heads(h[:, -1], actors, mask, actions, kinds=wire.kinds(x)), aux
 
 
 def value(net: EntityNet | EgoNet, wire: Wire, x: torch.Tensor, priv: torch.Tensor) -> torch.Tensor:
@@ -520,7 +559,7 @@ def both(net: EntityNet | EgoNet, wire: Wire, x: torch.Tensor, mask: torch.Tenso
     """policy's four and the value of the same rows (with [ret]: the value loss against it): the ego network's in one
     pass over its torso, the token network's from its two trunks."""
     if isinstance(net, EgoNet):
-        u, lp, ents, v = net.both(x, mask, priv, actions, wire.actors, ret)
+        u, lp, ents, v = net.both(x, mask, priv, actions, wire.actors, ret, wire.kinds(x))
         return u, lp, ents, x.new_zeros(()), v
     v = value(net, wire, x, priv).float()
     return *policy(net, wire, x, mask, actions), v if ret is None else 0.5 * (v - ret).pow(2).mean()
@@ -583,13 +622,13 @@ def gae(rew: torch.Tensor, val: torch.Tensor, last: torch.Tensor, term: torch.Te
 
 def pvm_extras(a: argparse.Namespace) -> dict:
     """The seat's reset knobs: --pvm-familiar (one familiar, or a draw's weights), --pvm-prayer-pay (each style's
-    blocked damage paid), --pvm-kit-draw (the tank kit's share of the draws), --pvm-floor (the bosses' drops on the floor);
-    each left out when unset."""
+    blocked damage paid), --pvm-kit-draw (the tank kit's share of the draws), --pvm-floor (the bosses' drops on the floor),
+    --pvm-respawn (the world's respawn dial, grade.RESPAWN on the Bench); each left out when unset."""
     kv = lambda text: {k: float(v) for k, v in (x.split("=") for x in text.split(","))}  # noqa: E731
     return ({"familiar": kv(a.pvm_familiar) if "=" in a.pvm_familiar else a.pvm_familiar} if a.pvm_familiar else {}) \
         | ({"prayer_pay": {"melee": 0.0, "ranged": 0.0, "magic": 0.0} | kv(a.pvm_prayer_pay)} if a.pvm_prayer_pay else {}) \
         | ({"kit_draw": {"tank": a.pvm_kit_draw}} if a.pvm_kit_draw else {}) \
-        | ({"floor": True} if a.pvm_floor else {})
+        | ({"floor": True} if a.pvm_floor else {}) | ({"respawn": a.pvm_respawn} if a.pvm_respawn != 1.0 else {})
 
 
 def macro_terms(info: np.ndarray, prayer: float, freeze: float, no_prayer: float) -> np.ndarray:
@@ -875,7 +914,12 @@ class Fast(Trainer):
             self.trend, self.began = [tuple(x) for x in st.get("trend", [])], st.get("began", 0)
         self.draw_p, self.draw_names, self.draw_w = 0.0, [], np.zeros(0)
         self.wire = Wire(g.src, dev)
-        self.to_source = Table(lambda u: g.src.to_source(u, {}), SIZES, dev)
+        cols = self.wire.columns
+        self.behave_cols = {k: [cols[e][c] for c in cs] for k, (e, *cs) in BEHAVIOUR.get(args.duel_task, DUEL_BEHAVIOUR).items()}
+        self.behave_extra = ("walk_held", "walk_switch") if self.wire.holds else ()  # the hold's (moe.Hold): its ticks, a walk sent elsewhere than the one under way
+        self.behave = np.zeros(1 + len(self.behave_cols) + len(self.behave_extra))  # the live ticks, then each counter's sum over them
+        self.hold = None
+        self.to_source = Table(lambda u: g.src.to_source(u, {}), SIZES, dev)  # its rows settled first (Wire.settle)
         self.landed = Table(lambda u: g.src.from_source(g.src.to_source(u, {}), {}), SIZES, dev)  # a version's choice as its pending token shows it
         self.latency = Latency(inference_ms=args.reaction_ms, tick_ms=600.0, jitter=args.reaction_jitter) if args.reaction_ms > 0 else None
         self.draws = np.random.default_rng(args.seed + 7)
@@ -1140,6 +1184,26 @@ class Fast(Trainer):
             self.und += counts
         return out
 
+    def count_behaviour(self, rows: np.ndarray, live: np.ndarray, extra: np.ndarray | None = None) -> None:
+        """Adds the learner's [live] rows of this step to the behaviour counters (BEHAVIOUR), and [extra]'s columns to
+        behave_extra's."""
+        if self.behave_cols and live.any():
+            r = rows[live]
+            self.behave[0] += len(r)
+            self.behave[1:1 + len(self.behave_cols)] += [float(r[:, c].sum()) for c in self.behave_cols.values()]
+            if extra is not None:
+                self.behave[1 + len(self.behave_cols):] += extra[live].sum(0)
+
+    def behaviour(self) -> dict | None:
+        """The behaviour counters since the last call, each the mean over the learner's live ticks, and those ticks;
+        None with none counted."""
+        n = self.behave[0]
+        if not n:
+            return None
+        out = {k: round(float(v / n), 4) for k, v in zip([*self.behave_cols, *self.behave_extra], self.behave[1:])} | {"ticks": int(n)}
+        self.behave[:] = 0
+        return out
+
     def sc_own_points(self, i: np.ndarray) -> np.ndarray:
         """Stealing Creation: each seat's own points since its last step, in thousands (the kernel's info 3, its personal
         score: a clay gathered, a shape made, a deposit, less a withdrawal), from 0 again on its episode's first step
@@ -1173,6 +1237,12 @@ class Fast(Trainer):
             self.masks[torch.from_numpy(np.repeat(self.free, 2)), self.none_at] = 1
         raw, mask = self.rows.to(dev, non_blocking=True), self.masks.to(dev, non_blocking=True)
         d, done = self.up(self.d), self.up(self.prev_done)
+        if self.wire.holds:  # a walk under way held: the go head none alone, in the rollout's masks too
+            every, c = torch.arange(self.n, device=dev), self.wire.hold_cols
+            self.hold = self.hold or Hold(self.n, dev)
+            on = self.hold.on(every, raw[:, c[:2]], raw[:, c[2]], d, done)
+            mask = mask.clone()
+            mask[:, self.wire.go_shut] = mask[:, self.wire.go_shut].masked_fill(on[:, None], 0)
         held = self.react.held(d)
         r["raw"][t], r["mask"][t], r["d"][t], r["held"][t], r["queue"][t] = raw, mask, d, held, self.react.uni
         mine = self.seat == 0
@@ -1218,9 +1288,14 @@ class Fast(Trainer):
                 c0 = self.timed("frozen", c0)
         r["act"][t] = union
         surv = self.survive(own, raw, mask, union)
-        queued = self.landed(union)
-        queued[own] = union[own]
-        src = self.to_source(union)
+        settled = self.wire.settle(union)  # a staying act's walk none, as the learner's log probability leaves it out
+        extra = None
+        if self.wire.holds:
+            switch = self.hold.after(every, on, settled, self.wire.stayed(union))
+            extra = torch.stack([on, switch], -1).float().cpu().numpy()
+        queued = self.landed(settled)
+        queued[own] = settled[own]
+        src = self.to_source(settled)
         for rows, acts in direct:
             src[rows] = acts.to(src.dtype)
         sent = self.react.land(src, queued, d)
@@ -1260,6 +1335,7 @@ class Fast(Trainer):
             rew = rew - a.ice_waste * wasted
             self.ice += float((cast & mine_now).sum()), float((wasted & mine_now).sum())
         self.rew[t], self.term[t], self.trunc[t], self.own[t] = rew, term, trunc, mine & ~self.prev_done
+        self.count_behaviour(env.rows, mine & ~self.prev_done, extra)
         g.info = {"success": i[:, 2] > 0, "died": (i[:, 3] > 0) & (a.duel_task != "stealingcreation"), "steps": i[:, 11]} | ({"charges": i[:, 4].copy()} if a.duel_task == "fog" else {}) \
             | ({"score": i[:, 3].copy(), "lead": (i[:, 4] - i[:, 5]).copy()} if a.duel_task == "stealingcreation" else {}) \
             | ({"exited": i[:, 4] > 0} if a.duel_task == "wild" else {}) | ({"drill_own": i[:, 8].copy()} if a.duel_task in ("castlewars", "stealingcreation") else {})
@@ -1330,6 +1406,7 @@ class Fast(Trainer):
         pi = -torch.min(ratio * adv, ratio.clamp(1 - a.clip, 1 + a.clip) * adv).mean()
         ent = ents.sum(-1).mean()
         opens = torch.stack([o.sum(-1) >= 2 for o in m.split(SIZES, -1)], -1)
+        opens[:, list(WALKS)] &= ~self.wire.stayed(acts)[:, None]  # a staying act's walk has no choice
         open_ent = (ents.float() * opens).sum(0) / opens.sum(0).clamp(min=1)
         loss = pi + a.vf * v - coef * ent + a.aux * aux
         if floors is not None:
@@ -1470,7 +1547,7 @@ class Fast(Trainer):
             row = {"update": update, "time": round(time.time()), "steps_per_s": round(a.steps * self.n / took), "steps_per_s_all": round(total / (time.perf_counter() - t0)),
                    "samples": own, "samples_per_s": round(own / took), "clock_used": round(used, 1), "samples_total": done, "samples_by": dict(self.samples), **st,
                    "clock": {k: round(v, 2) for k, v in self.clock.items()}, g.name: g.stats(a.window), "fight_ticks": round(float(np.mean(ticks)), 1) if ticks else None,
-                   "opponents": self.opponents()}
+                   "opponents": self.opponents(), "behaviour": self.behaviour()}
             if self.surv.any():
                 row["survival"] = survival_row(self.surv)
                 self.surv_log = [*self.surv_log[-99:], self.surv.cpu().numpy().copy()]  # a copy: on the CPU, .cpu() is the tensor zeroed next
@@ -2356,6 +2433,7 @@ def parser():
     ap.add_argument("--pvm-familiar", default="", help="PvM: the seat's familiar, yak, unicorn or none, or a draw's weights (none=0.2,yak=0.4,unicorn=0.4); unset: the kernel's own")
     ap.add_argument("--pvm-prayer-pay", default="", help="PvM: each style's damage blocked by the right overhead paid, melee=..,ranged=..,magic=.. (a style left out 0)")
     ap.add_argument("--pvm-kit-draw", type=float, default=0.0, help="PvM: the tank kit's share of the seat's kit draws (0: off)")
+    ap.add_argument("--pvm-respawn", type=float, default=1.0, help="PvM: the world's respawn dial, a trip's boss standing again in his delay over it (2: Express and the Bench, grade.RESPAWN; 1: the table's)")
     ap.add_argument("--pvm-floor", action="store_true", help="PvM: the bosses' drops on the seat's floor (rs_kernel::floor), the inventory head's takes open")
     ap.add_argument("--pvm-taken", type=float, default=0.0, help="PvM (R41's kite lesson, #113): each step's damage taken costs this per 99 hitpoints "
                     "(0: none), so a kill without facetanking pays more")

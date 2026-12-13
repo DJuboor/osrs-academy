@@ -250,7 +250,7 @@ class Kernel:
                     x, mk = self.wire.flat(raw[r], dt[r], held[r], react.uni[r]), self.wire.mask(mask[r])
                     with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
                         union[r], ents[s] = self.act(nets[s], x, mk)
-                sent_src = self.to_source(union)
+                sent_src = self.to_source(self.wire.settle(union))
                 fighting = torch.from_numpy(np.repeat(live, 2) & ~prev_done).to(dev)
                 for s in "ab":  # the side's own decisions, in fights still counted (h2h.py's columns of duel_macro)
                     r = rows[s]

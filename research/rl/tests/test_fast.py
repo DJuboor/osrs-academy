@@ -174,13 +174,14 @@ def test_the_duel_lessons_pass_on_their_score_keep_the_passed_ones_and_survive_a
     assert again.stage == 3 and len(again.faced) == len(tr.faced)
 
 
-def test_the_seats_familiar_prayer_pay_kit_draw_and_floor_flags_reach_its_reset_only_when_set():
+def test_the_seats_familiar_prayer_pay_kit_draw_floor_and_respawn_flags_reach_its_reset_only_when_set():
     from rs_rl.fast import parser, pvm_extras
-    # Given the seat's reset flags, a familiar's draw weights, two styles' prayer pay, a tank share and the floor
-    a = parser().parse_args(["--pvm-familiar", "none=0.2,yak=0.8", "--pvm-prayer-pay", "ranged=0.1,magic=0.03", "--pvm-kit-draw", "0.3", "--pvm-floor"])
+    # Given the seat's reset flags, a familiar's draw weights, two styles' prayer pay, a tank share, the floor and Express's respawn
+    a = parser().parse_args(["--pvm-familiar", "none=0.2,yak=0.8", "--pvm-prayer-pay", "ranged=0.1,magic=0.03", "--pvm-kit-draw", "0.3", "--pvm-floor",
+                             "--pvm-respawn", "2"])
     # When the reset's knobs are read: Then each is the kernel's form, an unnamed style paid 0, and none is sent when unset
     assert pvm_extras(a) == {"familiar": {"none": 0.2, "yak": 0.8}, "prayer_pay": {"melee": 0.0, "ranged": 0.1, "magic": 0.03}, "kit_draw": {"tank": 0.3},
-                             "floor": True}
+                             "floor": True, "respawn": 2.0}
     assert pvm_extras(parser().parse_args(["--pvm-familiar", "yak"])) == {"familiar": "yak"} and pvm_extras(parser().parse_args([])) == {}
 
 
@@ -1335,6 +1336,133 @@ def test_a_stealing_creation_seat_is_paid_each_clay_it_gathers_and_starts_over_w
         paid.append(Fast.sc_clay_gathered(seat, info).tolist())
     # Then each step pays the clay gathered since the last, the points' move pays nothing, and a new episode counts from 0
     assert np.allclose(paid, [[0, 2], [3, 0], [1, 0]])
+
+
+@pytest.mark.parametrize("task", ["stealingcreation", "castlewars"])
+def test_a_staying_act_is_sent_without_its_walk_by_the_trainer_and_the_bench_alike(task):
+    from rs_rl.entity import ATTACKS, NAMES, STAY_ATTACKS, STAY_KIND, STAYS, WALKS, Entity, staying
+    from rs_rl.fast import Table, Wire
+    from rs_rl.mix import UNION
+    from rs_rl.unified import BOSS_TASK, DUEL_TASK, EntityPolicy, spaces
+    # Given the task's source in the one model's union, and union choices at random, a third of them a staying act
+    # (Stealing Creation's gather, Castle Wars' door break) with a walk beside it, the rest some staying (Stealing
+    # Creation's attacks among them) and some not
+    ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION))
+    src, rng, dev = ent.sources[for_task(load_contract(), task)["task"]["space"]], np.random.default_rng(3), torch.device("cpu")
+    u = np.stack([rng.integers(0, k, 300) for k in SIZES], 1)
+    u[::3, NAMES.index("errand")], u[::3, NAMES.index("goto")] = {"stealingcreation": 1, "castlewars": 4}[task], 2
+    stay = staying(STAYS, STAY_ATTACKS, STAY_KIND[src.kind], u)
+    # When the trainer sends them (Wire.settle, then its table) and the Bench's policy does (EntityPolicy, the net's draw these)
+    wire = Wire(src, dev)
+    trained = Table(lambda a: src.to_source(a, {}), SIZES, dev)(wire.settle(torch.from_numpy(u))).numpy()
+    walked = u.copy()
+    walked[np.ix_(stay, list(WALKS))] = 0
+    pol = EntityPolicy.__new__(EntityPolicy)
+    pol.src, pol.device, pol.known, pol.delay, pol.queues, pol.hold = src, "cpu", None, 0, None, None
+    pol.net = type("Drawn", (), {"act": lambda self, x, m: (torch.from_numpy(u), None)})()
+    c = for_task(load_contract(), task)
+    benched = pol({e["name"]: np.zeros((len(u), *e["shape"]), np.float32) for e in c["observation"]},
+                  {m["name"]: np.ones((len(u), *m["shape"]), np.int8) for m in c["masks"]})
+    # Then both send the same source actions: a staying act's with no walk and the rest of it as drawn, the others as drawn
+    assert stay[::3].all() and 0 < stay[1::3].sum() < 200 and (u[stay][:, list(WALKS)] > 0).any()
+    assert np.array_equal(trained, benched) and np.array_equal(benched, src.to_source(walked, {}))
+    walk = "go" if task == "stealingcreation" else "walk"
+    assert (benched[stay, src.heads.index(walk)] == 0).all() and np.array_equal(benched[~stay], src.to_source(u[~stay], {}))
+    if task == "stealingcreation":  # its attack and cast stay too: a walk's tick sends no fight
+        assert stay[np.isin(u[:, NAMES.index("attack")], [ATTACKS.index("melee"), ATTACKS.index("magic_ice")])].all()
+
+
+@pytest.mark.parametrize("task", ["stealingcreation", "castlewars"])
+def test_the_benchs_player_holds_a_walk_under_way_by_its_rows_ids(task):
+    from rs_rl.entity import NAMES, Entity
+    from rs_rl.mix import UNION
+    from rs_rl.unified import BOSS_TASK, DUEL_TASK, EntityPolicy, spaces
+    # Given a goto task's Bench player (EntityPolicy, its net's draws stubbed: a walk to the second goto place on every
+    # row: Stealing Creation's class-1 deposit, Castle Wars' walk 10) on rows 5 and 7, every option open
+    ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION))
+    c = for_task(load_contract(), task)
+    src = ent.sources[c["task"]["space"]]
+    u = np.zeros((2, len(SIZES)), np.int64)
+    u[:, NAMES.index("goto")] = 2
+    seen = []
+    pol = EntityPolicy.__new__(EntityPolicy)
+    pol.src, pol.device, pol.known, pol.delay, pol.queues, pol.hold = src, "cpu", None, 0, None, None
+    pol.net = type("Drawn", (), {"act": lambda self, x, m: (seen.append(m.clone()), (torch.from_numpy(u), None))[1]})()
+    obs = {e["name"]: np.zeros((2, *e["shape"]), np.float32) for e in c["observation"]}
+    mask = {m["name"]: np.ones((2, *m["shape"]), np.int8) for m in c["masks"]}
+    # When it plays three ticks, row 7 starting over on the third
+    for new in ([5, 7], [], [7]):
+        pol(obs, mask, rows=[5, 7], new=new)
+    # Then the walk is held from the tick after it is sent (the goto head none alone in the net's masks), row 7's
+    # hold ending as it starts over
+    at = int(np.cumsum([0] + SIZES)[NAMES.index("goto")])
+    shut = [m[:, at + 1:at + SIZES[NAMES.index("goto")]].sum(1).eq(0).tolist() for m in seen]
+    assert shut == [[False, False], [True, True], [True, False]]
+
+
+def test_a_staying_acts_walk_heads_leave_the_log_probability_and_the_entropy():
+    from rs_rl.entity import NAMES, Entity
+    from rs_rl.fast import Wire, policy
+    from rs_rl.mix import UNION, parser
+    from rs_rl.moe import build
+    from rs_rl.unified import BOSS_TASK, DUEL_TASK, net_config, spaces
+    torch.manual_seed(0)
+    # Given the one model's net and Stealing Creation's rows, every option open, the net's own draws but for the act and
+    # the fight: a gather (which a walk would cancel) on the first eight rows, a kit deposit on the rest, a walk and no
+    # attack on every row
+    ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION))
+    net = build(net_config(parser().parse_args([*EGO]), ent))
+    src = ent.sources[for_task(load_contract(), "stealingcreation")["task"]["space"]]
+    wire, n = Wire(src, torch.device("cpu")), 16
+    raw = torch.rand(n, wire.obs + src.space["privileged"][0]["shape"][0])
+    x = wire.flat(raw, torch.zeros(n, dtype=torch.long), torch.zeros(n, dtype=torch.long), torch.zeros((n, CAP, len(SIZES)), dtype=torch.long))
+    m = wire.mask(torch.ones((n, sum(int(np.prod(e["shape"])) for e in src.space["masks"])), dtype=torch.int8), raw)
+    with torch.no_grad():
+        a = policy(net, wire, x, m)[0]
+    a[:8, NAMES.index("errand")], a[8:, NAMES.index("errand")], a[:, NAMES.index("goto")], a[:, NAMES.index("attack")] = 1, 2, 2, 0
+    # When the policy scores them
+    _, lp, ents, _ = policy(net, wire, x, m, a)
+    walks = [NAMES.index("step"), NAMES.index("goto")]
+    out = [net.heads.mlps[h][4].weight for h in walks]  # the walk heads' own logits
+    # Then a gather's walk heads take no gradient from its log probability and have no entropy; a deposit's walk counts
+    assert all((g == 0).all() for g in torch.autograd.grad(lp[:8].sum(), out, retain_graph=True))
+    assert all((g != 0).any() for g in torch.autograd.grad(lp[8:].sum(), out))
+    assert (ents[:8, walks] == 0).all() and (ents[8:, walks] > 0).all()
+
+
+@pytest.mark.parametrize("task", ["stealingcreation", "castlewars", "pit", "fog", "duel_macro_mixed"])
+def test_each_tasks_behaviour_counters_name_columns_its_space_has(task):
+    from rs_rl.fast import BEHAVIOUR, DUEL_BEHAVIOUR
+    # Given the task's source space as the contract writes it
+    named = {e["name"]: e["columns"] for e in for_task(load_contract(), task)["observation"] if "columns" in e}
+    # Then every one of its behaviour counters reads columns the space has
+    for name, (entry, *cols) in BEHAVIOUR.get(task, DUEL_BEHAVIOUR).items():
+        assert all(c in named.get(entry, []) for c in cols), (task, name)
+
+
+def test_the_behaviour_counters_are_the_learners_live_means_and_start_over_each_update():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import Fast
+    # Given counters for one column (at a deposit) and a sum of two (clay), and two steps of three seats, one not live each
+    trainer = SimpleNamespace(behave_cols={"at_deposit": [0], "clay": [1, 2]}, behave_extra=(), behave=np.zeros(3))
+    rows = np.array([[1, 2, 1], [0, 0, 0], [1, 1, 1]], np.float32)
+    Fast.count_behaviour(trainer, rows, np.array([True, True, False]))
+    Fast.count_behaviour(trainer, rows, np.array([False, True, True]))
+    # Then the update logs each counter's mean over the four live ticks, and the next update starts from nothing
+    assert Fast.behaviour(trainer) == {"at_deposit": 0.5, "clay": 1.25, "ticks": 4}
+    assert Fast.behaviour(trainer) is None
+
+
+def test_a_boss_tasks_stats_count_its_kills_an_hour_of_play():
+    from types import SimpleNamespace
+
+    from rs_rl.unified import BossGroup
+    # Given a boss's episodes: two kills in 3000 ticks, one in 2000 and none in 1000
+    g = SimpleNamespace(stage=None, results=[{"kills": 2, "ticks": 3000, "general": "kk"}, {"kills": 1, "ticks": 2000, "general": "kk"},
+                                             {"kills": 0, "ticks": 1000, "general": "kk"}])
+    # Then its stats log three kills in 6000 ticks: three an hour
+    assert BossGroup.stats(g, 10)["all"]["kills_h"] == 3.0
 
 
 def test_the_jad_damage_term_pays_his_new_lows_only_and_starts_over_on_a_restart():
