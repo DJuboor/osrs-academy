@@ -39,9 +39,9 @@ class Bot:
 - `fist-of-guthix`: a match of two rounds, each side the hunted once; the more charges win.
 - `fight-pit`: four players in the TzHaar Fight Pit, the others the panel's; of each two, the one that lasted longer
   wins, and of two standing at the end, the one that dealt more.
-- `castle-wars`, `stealing-creation`: your bot plays every seat of a team (three in Castle Wars, twenty in Stealing
-  Creation; one `Bot()` a seat) against a panel bot's team; the more captures (Castle Wars) or points (Stealing
-  Creation) win, then the standards taken or the hitpoints dealt.
+- `castle-wars`, `stealing-creation`: your bot plays every seat of a team (twenty in each; one `Bot()` a seat) against
+  a panel bot's team; the more captures (Castle Wars) or points (Stealing Creation) win, then the standards taken or
+  the hitpoints dealt.
 - `zuk`: TzKal-Zuk in the Inferno's ranged kit; the share of his hitpoints taken, plus 1 for a kill.
 - `graardor`, `zilyana`: a trip from the bank to the general's chamber; its kills plus the share of the standing boss
   taken.

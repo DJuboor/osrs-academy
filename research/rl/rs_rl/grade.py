@@ -56,7 +56,7 @@ DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, 
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
 SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True}  # a boss trip from the bank, the hour's first
 DUEL_TICKS, JAD_TICKS, ZUK_TICKS, TRIP_TICKS = 1000, 1500, 4000, 3000
-CW_SEATS = 6  # three a side
+CW_SEATS = 40  # twenty a side
 SC_SEATS = 40  # twenty a side, the game's most (StealingCreation.MAX_TEAM)
 CW_TICKS = SC_TICKS = 2000  # the games' own clocks
 PIT_SEATS, CORP_TEAM, TEAM = 4, 4, 4
