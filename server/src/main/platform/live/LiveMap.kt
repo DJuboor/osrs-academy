@@ -166,13 +166,16 @@ object LiveMap {
         if (snap !== was || what != null) { changed.add(snap); shown.add(what) }
     }
 
+    /** Each direction's name as a frame has it, made once (every entity's every tick asks). */
+    private val DIRECTIONS = core.game.world.map.Direction.values().map { it.name.lowercase() }
+
     private fun snap(e: Entity, k: String, row: Row? = null): Snap {
         val m = e.updateMasks
         val face = if (m.hasSynced()) m.academySynced(EntityFlag.FaceEntity) else null
         val at = if (m.hasSynced()) m.academySynced(EntityFlag.FaceLocation) as? Location else null
         val p = e as? Player
         val n = e as? NPC
-        return Snap(k, n?.id ?: -1, n?.name, e.location.x, e.location.y, e.location.z, e.direction?.name?.lowercase(),
+        return Snap(k, n?.id ?: -1, n?.name, e.location.x, e.location.y, e.location.z, e.direction?.let { DIRECTIONS[it.ordinal] },
             e.skills.lifepoints, e.skills.maximumLifepoints, keyOf(e.properties.combatPulse.getVictim()), keyOf(face), at?.x ?: -1, at?.y ?: -1,
             p?.appearance?.headIcon ?: -1, p?.appearance?.skullIcon ?: -1, row)
     }

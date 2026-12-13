@@ -440,7 +440,8 @@ export class LiveMap {
                 }
                 t.hitAt = this.loop;
             }
-            if (e.chat) t.said = { text: e.chat, at: performance.now() };
+            // the client capitalises a line's first letter as it shows it overhead
+            if (e.chat) t.said = { text: e.chat.charAt(0).toUpperCase() + e.chat.slice(1), at: performance.now() };
         }
         // whom each faces: the entity its face mask names
         for (const t of this.ents.values()) if (t.m) t.m.faceEntity = t.e.face ? this.ents.get(t.e.face)?.m : undefined;

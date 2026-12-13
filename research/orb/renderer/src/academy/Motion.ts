@@ -173,7 +173,7 @@ export class Mover {
      *  starting [delay] cycles on at [height]. */
     spot(id: number, delay: number, height: number, loop: number): void {
         const seqOf = (spot: number) => {
-            const s = this.types.spotSeq(spot);
+            const s = spot >= 0 ? this.types.spotSeq(spot) : -1; // none showing: nothing to look up
             return s >= 0 ? this.types.seq(s) : undefined;
         };
         const now = seqOf(this.spotAnimId),
