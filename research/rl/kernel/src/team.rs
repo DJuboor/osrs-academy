@@ -137,12 +137,14 @@ pub fn kalphite_king(seed: i64, s: Script, cfg: Cfg) -> Outcome {
     f.party(4);
     f.focus(0);
     f.begin();
+    kk::begin(&mut f);
     let mut team = [Fighter { sharks: 20, pots: 8, next_eat: 0, to: None }; 4];
     for i in 0..4 {
         f.focus(i);
         if i > 0 {
             f.fixture();
         }
+        kk::join(&mut f, i);
         let at = (kk::ARRIVE.0 + (i as i32 % 2), kk::ARRIVE.1 + i as i32 / 2);
         f.p.w = Walker::new(at.0, at.1);
         f.p.teleport = None;
@@ -162,6 +164,10 @@ pub fn kalphite_king(seed: i64, s: Script, cfg: Cfg) -> Outcome {
         for i in 0..4 {
             f.focus(i);
             if f.p.dead {
+                // a death takes the player out of the lair (the game's own death: it wakes elsewhere)
+                if kk::inside(&f, i) {
+                    kk::leave(&mut f, i);
+                }
                 continue;
             }
             let me = &mut team[i];
@@ -237,12 +243,14 @@ pub fn rise_of_the_six(seed: i64, sc: Script, cfg: Cfg) -> Outcome {
     f.focus(0);
     f.begin();
     six::set_west(&mut f, six::west(seed));
+    six::begin(&mut f);
     let mut team = [Fighter { sharks: 20, pots: 8, next_eat: 0, to: None }; 4];
     for i in 0..4 {
         f.focus(i);
         if i > 0 {
             f.fixture();
         }
+        six::join(&mut f, i);
         let at = if split { seat(i, six::west(seed)) } else { (if i % 2 == 0 { 33 } else { 52 }, 29 + i as i32 / 2) };
         f.p.w = Walker::new(at.0, at.1);
         f.p.teleport = None;
@@ -270,6 +278,9 @@ pub fn rise_of_the_six(seed: i64, sc: Script, cfg: Cfg) -> Outcome {
         for i in 0..4 {
             f.focus(i);
             if f.p.dead {
+                if six::state(&f).is_some_and(|s| s.order.contains(&i)) {
+                    six::leave(&mut f, i);
+                }
                 continue;
             }
             let me = &mut team[i];

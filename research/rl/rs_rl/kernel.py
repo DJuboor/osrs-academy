@@ -1368,7 +1368,9 @@ class KernelGwdEnv(KernelBossEnv):
 
 # ---- the seat's episodes (boss_seat's fights and trips, boss_seat_hour's hours: rl/kernel/src/seat.rs) ----
 
-SEAT_TASKS = ("boss_seat", "boss_seat_hour")
+# The team fights (boss_team's tasks, platform.rl.Team): each its boss, after BOSSES in seat::TEAM_BOSSES
+TEAM_TASKS = {"boss_kalphiteking": "kalphiteking", "boss_six": "six"}
+SEAT_TASKS = ("boss_seat", "boss_seat_hour", *TEAM_TASKS)
 BOSSES = ("graardor", "zilyana", "kreearra", "kril", "kq", "dks", "mole", "chaos", "kbd", "corp")  # seat::BOSSES
 PORTED = BOSSES  # seat::PORTED: the bosses whose ports pass tier 3 (the seat's draws)
 SEAT_BOSSES = BOSSES[:5]  # boss_seat's general entry; the later ones are the hour's alone
@@ -1468,11 +1470,13 @@ class KernelSeatEnv(gym.vector.VectorEnv):
         self.ticks = 0
 
     def mode(self) -> int:
-        """seat::FIGHT, TRIP or HOUR."""
-        return 2 if self.task == "boss_seat_hour" else 1 if self.reset_args.get("trip") else 0
+        """seat::FIGHT, TRIP or HOUR (a team fight's is its own: seat::Episode::team)."""
+        return 2 if self.task == "boss_seat_hour" else 1 if self.reset_args.get("trip") and self.task not in TEAM_TASKS else 0
 
     def bosses(self) -> int:
         a = self.reset_args
+        if self.task in TEAM_TASKS:
+            return 1 << (len(BOSSES) + list(TEAM_TASKS).index(self.task))
         hour = self.task == "boss_seat_hour"
         names = [a["general"]] if a.get("general") else [b for b in a.get("bosses") or PORTED if hour or b in SEAT_BOSSES]
         if missing := set(names) - set(PORTED):
@@ -1550,8 +1554,8 @@ class KernelSeatEnv(gym.vector.VectorEnv):
             self.lib.rss_one_trip(self.k, 1)
         if int(a.get("room", 1)) > 1:  # R41: each `room` rows in turn a party at one boss, each episode one trip
             room = int(a["room"])
-            if self.agents % room or bin(self.bosses()).count("1") != 1 or self.task != "boss_seat_hour":
-                raise ValueError("room: a boss_seat_hour task at one boss, dividing its players")
+            if self.agents % room or bin(self.bosses()).count("1") != 1 or self.task not in ("boss_seat_hour", *TEAM_TASKS):
+                raise ValueError("room: a boss_seat_hour task at one boss or a team fight, dividing its players")
             self.lib.rss_room.argtypes = [p, ctypes.c_size_t]
             self.lib.rss_room(self.k, room)
 
@@ -1603,7 +1607,7 @@ class KernelSeatEnv(gym.vector.VectorEnv):
         i, hour, trip = self.info[r], self.task == "boss_seat_hour", self.mode() > 0
         out = {"killed": bool(i[24] > 0), "kills": int(i[24]), "trip": trip, "died": bool(i[3]), "timeout": bool(self.trunc[r]), "ticks": int(i[6]),
                "boss_left": float(i[10]), "dealt_boss": int(i[11]), "taken": int(i[12]), "minion_kills": int(i[8]), "food_used": int(i[13]),
-               "doses_used": int(i[14]), "hitpoints_left": int(i[15]), "prayed_right": float(i[16]), "general": BOSSES[int(i[33])],
+               "doses_used": int(i[14]), "hitpoints_left": int(i[15]), "prayed_right": float(i[16]), "general": (*BOSSES, *TEAM_TASKS.values())[int(i[33])],
                "taken_by": self.taken_by(i), "short": bool(i[39])}
         if trip:
             out |= {"familiar": "none", "familiar_out": False, "gp_lost": int(i[30]), "drop_gp": int(i[31]), "teleported": bool(i[32])}
@@ -1615,7 +1619,7 @@ class KernelSeatEnv(gym.vector.VectorEnv):
     @staticmethod
     def taken_by(i: np.ndarray) -> dict:
         """The episode's damage at the player by its room's sources (seat::Episode::info: 19-23, then 36-38)."""
-        boss = BOSSES[int(i[33])]
+        boss = (*BOSSES, *TEAM_TASKS.values())[int(i[33])]
         names = TAKEN_BY if boss == "graardor" else GWD_TAKEN_BY if boss in ("zilyana", "kreearra", "kril") else PVM_SOURCES.get(f"boss_{boss}", ())
         return dict(zip(names, map(int, np.concatenate([i[19:24], i[36:39]]))))
 
@@ -1632,7 +1636,9 @@ class KernelSeatEnv(gym.vector.VectorEnv):
         for r in range(self.agents):
             d = {"success": bool(i[r, 2]), "steps": int(i[r, 5]), "ticks": int(i[r, 6]), "return": float(i[r, 7]), "dealt": int(i[r, 0]), "dealt_share": float(i[r, 0]) / 255.0,
                  "taken": int(i[r, 1]), "reset": bool(reset[r]), "shape": {"protected": float(i[r, 17])}}
-            if self.done[r]:
+            if i[r, 40] > 0:
+                d["benched"] = True  # Boss.settle's benched step: a fallen seat waiting outside its team's fight, no fight of its own
+            elif self.done[r]:
                 d["fight"] = self.fight(r)
             infos.append(d)
         info = {"mask": mask, "privileged": priv, "tick": np.full(self.agents, self.ticks), "delay": np.zeros(self.agents, np.int64), "reset": reset,

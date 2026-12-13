@@ -57,7 +57,9 @@ SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True}
 DUEL_TICKS, JAD_TICKS, ZUK_TICKS, TRIP_TICKS = 1000, 1500, 4000, 3000
 CW_SEATS = SC_SEATS = 6  # three a side
 CW_TICKS = SC_TICKS = 2000  # the games' own clocks
-PIT_SEATS, CORP_TEAM = 4, 4
+PIT_SEATS, CORP_TEAM, TEAM = 4, 4, 4
+# a team fight's seats, a death or a leave walking back in for Team.LEG's 400 ticks as the pay prices it
+TEAM_ARGS = {"attack_speed": ATTACK_SPEED, "room": TEAM, "legs": {"inbound": 400, "out": 0, "bank": 0, "death": 0, "kits": 1, "spares": 0}}
 BASELINE = "baseline"
 SLOW_S, SLOW_ROW_S = 5.0, 0.05  # a bot's answer to a frame: at most 5 s and 50 ms a fight in it
 KIT_S = 5.0  # a bot's answer to a kit frame
@@ -352,6 +354,8 @@ ARENAS: dict[str, Arena] = {
     "graardor": Arena("score", 1, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "graardor"})),
     "zilyana": Arena("score", 1, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "zilyana"})),
     "corp": Arena("score", CORP_TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "corp", "room": CORP_TEAM})),
+    "kalphite-king": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_kalphiteking", TEAM_ARGS)),
+    "rise-of-the-six": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_six", TEAM_ARGS)),
 }
 GAME_ENVS = ("castle-wars", "stealing-creation", "fight-pit")  # an ended game starts over from its first seat's act alone
 
@@ -520,7 +524,9 @@ SCORES = {"jad": "the share of Jad's hitpoints dealt, plus 1 and the share of th
           "zuk": "1 for the kill, plus the share of TzKal-Zuk's hitpoints dealt (at most 2)",
           "graardor": "the trip's kills, plus the share dealt of the boss standing at its end",
           "zilyana": "the trip's kills, plus the share dealt of the boss standing at its end",
-          "corp": "the team's kills in the trip, plus the share dealt of the Corporeal Beast standing at its end"}
+          "corp": "the team's kills in the trip, plus the share dealt of the Corporeal Beast standing at its end",
+          "kalphite-king": "the team's kills of the Kalphite King, plus the share dealt of the King standing at the end",
+          "rise-of-the-six": "the team's clears of the six, plus the share dealt of the brothers standing at the end"}
 
 
 def score_of(task: str, info: np.ndarray, kills: float = 0.0) -> float:
@@ -532,7 +538,7 @@ def score_of(task: str, info: np.ndarray, kills: float = 0.0) -> float:
         return float(info[2] > 0) + (1.0 - min(1.0, max(0.0, float(info[9]))))
     if task in ("graardor", "zilyana"):
         return float(info[24]) + _standing(info)
-    if task == "corp":
+    if task in ("corp", "kalphite-king", "rise-of-the-six"):
         return kills + _standing(info)
     raise ValueError(f"{task} is not scored")
 
