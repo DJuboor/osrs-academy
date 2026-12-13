@@ -249,3 +249,154 @@ fn a_brother_out_of_combat_turns_on_the_nearest_player_his_timer_kept() {
     }
     assert_eq!((f.mobs[k].vp, f.mobs[k].c.next_attack), (1, was), "no swing while the dying player is nearest");
 }
+
+/// A monster in combat has its combat pulse in the world's list: the Six's tick, itself a pulse, restarts a stopped one
+/// still waiting in the list and never one that ended earlier in the tick (a brother left in combat with no pulse stands
+/// still for the rest of the fight). A party of four, each head drawn at random three times in ten.
+#[test]
+fn a_monster_in_combat_keeps_its_pulse() {
+    use rs_kernel::pvm::Pulse;
+    use rs_kernel::seat::{Cfg, Kernel, BOSSES, FIGHT, TEAM_MASKS};
+    const SIZES: [usize; 12] = [3, 8, 5, 3, 9, 4, 5, 7, 4, 2, 9, 3];
+    let mut s: u64 = 42;
+    let mut draw = |n: usize| {
+        s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (s >> 33) as usize % n
+    };
+    for b in 0..2 {
+        let name = rs_kernel::seat::boss_name(BOSSES.len() + b);
+        let cfg = Cfg { mode: FIGHT, bosses: 1 << (BOSSES.len() + b), ..Cfg::default() };
+        let mut k = Kernel::new(4, 7, cfg, 1);
+        k.rooms(4);
+        let (mut rows, mut masks) = (vec![0f32; 4 * k.row()], vec![0i8; 4 * TEAM_MASKS]);
+        k.reset_to(&mut rows, &mut masks, |_, _| {});
+        for _ in 0..3000 {
+            let mut acts = vec![0i32; 4 * 12];
+            for i in 0..4 {
+                let m = &masks[i * TEAM_MASKS..(i + 1) * TEAM_MASKS];
+                let mut off = 0;
+                for (h, &n) in SIZES.iter().enumerate() {
+                    let open: Vec<usize> = (0..n).filter(|&j| m[off + j] == 1).collect();
+                    acts[i * 12 + h] = if draw(10) < 3 { open[draw(open.len())] as i32 } else { 0 };
+                    off += n;
+                }
+                acts[i * 12 + 9] = 0;
+                if draw(3) > 0 && m[4] == 1 {
+                    (acts[i * 12], acts[i * 12 + 1]) = (1, 1);
+                }
+            }
+            k.step_to(&acts, &mut rows, &mut masks, |_, _| {});
+            let f = k.parties[0].room.as_ref().and_then(|r| r.fight()).expect("the party's fight");
+            for (j, m) in f.mobs[..f.n].iter().enumerate() {
+                let pulsing = f.q.iter().any(|&e| matches!(e, Pulse::Combat(w) if w as usize == j + 1));
+                assert!(!m.c.running || m.hp <= 0 || m.died >= 0 || pulsing, "{name} tick {}: {} in combat with no pulse", f.tick, m.id);
+            }
+        }
+    }
+}
+
+/// Team.Stage.enter: a seat comes in by teleport from outside, another region, so its first tick in the fight builds the
+/// scene again and its walk waits (WalkingQueue.updateRegion), at the first start and at each rejoin. The world's own
+/// trace: four seats at the King, each attacking him every step, the first leaving at its seventh.
+#[test]
+fn a_seat_in_from_outside_waits_its_first_tick() {
+    use rs_kernel::seat::{Cfg, Kernel, BOSSES, FIGHT, TEAM_MASKS};
+    let cfg = Cfg { mode: FIGHT, bosses: 1 << BOSSES.len(), ..Cfg::default() };
+    let mut k = Kernel::new(4, 5, cfg, 1);
+    k.rooms(4);
+    let (mut rows, mut masks) = (vec![0f32; 4 * k.row()], vec![0i8; 4 * TEAM_MASKS]);
+    k.reset_to(&mut rows, &mut masks, |_, _| {});
+    // the first seat's tiles before each step, as the world's rlw seats stood (its leave, step 6, lands at step 8)
+    let world = [(30, 19), (30, 19), (30, 20), (30, 21), (30, 22), (30, 23), (30, 24), (30, 25), (30, 26)];
+    let again = [(30, 19), (30, 19), (30, 20), (30, 21)];
+    let mut seen = Vec::new();
+    let mut back = Vec::new();
+    let mut done0 = None;
+    for step in 0..14 {
+        let f = k.parties[0].room.as_ref().and_then(|r| r.fight()).expect("the party's fight");
+        let at = f.player(0).w.at();
+        if step < world.len() {
+            seen.push(at);
+        }
+        if done0.is_some_and(|d| step >= d + 2 && back.len() < again.len()) {
+            back.push(at);
+        }
+        let mut acts = vec![0i32; 4 * 12];
+        for i in 0..4 {
+            (acts[i * 12], acts[i * 12 + 1]) = (1, 1);
+        }
+        if step == 6 {
+            acts[9] = 1;
+        }
+        if done0.is_some_and(|d| step == d + 1) {
+            acts[0] = -1; // the ended seat starts over (env_step's null acts)
+        }
+        let ended = std::sync::Mutex::new(false);
+        k.step_to(&acts, &mut rows, &mut masks, |i, o| {
+            if i == 0 && (o.terminated || o.truncated) {
+                *ended.lock().unwrap() = true;
+            }
+        });
+        if *ended.lock().unwrap() && done0.is_none() {
+            done0 = Some(step);
+        }
+    }
+    assert_eq!(seen, world, "the first seat's way in against the world's");
+    assert_eq!(done0, Some(8), "the leave lands as the world's");
+    assert_eq!(back, again, "the first seat's way back in against the world's");
+}
+
+/// A player gone out of a team fight stands in another region (Team.Stage.outside): a monster fighting it keeps it as
+/// its victim and makes no path to it (the world's marauders stand while their player is out, and walk to it once it
+/// is back in), nor swings at it.
+#[test]
+fn a_monster_stands_while_its_player_is_out() {
+    use rs_kernel::kk;
+    use rs_kernel::path::Walker;
+    use rs_kernel::pvm::Fight;
+    let mut f = Fight::new(&kk::LAIR, 3, 0, Cfg::default());
+    f.party(4);
+    f.focus(0);
+    f.begin();
+    kk::begin(&mut f);
+    for i in 0..4 {
+        f.focus(i);
+        if i > 0 {
+            f.fixture();
+        }
+        kk::join(&mut f, i);
+    }
+    // the King below his first wave's mark: his marauders rise, each on a player
+    let king = kk::king(&f);
+    f.mobs[king].hp = 1900;
+    let mut on = None;
+    for _ in 0..200 {
+        f.world_tick();
+        on = (0..f.n).find(|&j| f.mobs[j].id == kk::MARAUDER && f.mobs[j].c.running && f.mobs[j].c.victim == 0);
+        if on.is_some() {
+            break;
+        }
+    }
+    let j = on.expect("a marauder on a player");
+    let i = f.mobs[j].vp as usize;
+    // its player out, where the seat waits
+    kk::leave(&mut f, i);
+    f.focus(i);
+    f.p.w = Walker::new(0, 0);
+    let (at, hp) = (f.mobs[j].w.at(), f.p.hp);
+    for _ in 0..3 {
+        f.world_tick();
+    }
+    f.focus(i);
+    assert_eq!((f.mobs[j].w.at(), f.mobs[j].vp as usize, f.mobs[j].c.running), (at, i, true), "the marauder stands, its player kept");
+    assert_eq!(f.p.hp, hp, "no hit on a player out of the fight");
+}
+
+/// A combat pulse stopped and started again before its turn is in the world's pulse list twice (PulseManager.run submits
+/// it again while the stopped one waits), each running on: the King's team that only swings piles its players' pulses
+/// up past 160 at seed 184, and the fight plays through.
+#[test]
+fn the_pulse_list_holds_a_long_fights_piled_up_pulses() {
+    let o = kalphite_king(184, Script { plays: false, max: true, skip: None }, Cfg::default());
+    assert!(o.ticks > 0);
+}

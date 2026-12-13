@@ -69,6 +69,9 @@ pub const SEAT_BOSSES: usize = 5;
 pub const TEAM_BOSSES: [&str; 2] = ["kalphiteking", "six"];
 pub const TEAM_OBS: usize = 405;
 pub const TEAM_MASKS: usize = MASKS + 2;
+/// Where a team fight's seat stood outside when its scene was last built (Team.Stage.outside): another region, more than
+/// four map chunks from any tile of the fights' copies.
+const OUTSIDE_SCENE: (i32, i32) = (-4096, -4096);
 /// every boss's place (BOSSES, then TEAM_BOSSES)
 pub const ALL_BOSSES: usize = BOSSES.len() + TEAM_BOSSES.len();
 
@@ -1022,6 +1025,10 @@ impl Episode {
             if fresh {
                 st.begin(f);
             }
+            // the way in is a teleport from outside, another region, where the scene was built: the first tick in builds
+            // it again and the walk waits (WalkingQueue.updateRegion)
+            f.focus(me);
+            f.p.scene = OUTSIDE_SCENE;
         }
         self.benched = benched;
     }

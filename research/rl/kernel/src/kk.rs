@@ -916,6 +916,10 @@ impl Lair for Kk {
         f.mobs[k].id == MARAUDER || !state(f).map_or(false, |s| s.burrowed)
     }
 
+    fn holds(&self, f: &Fight, i: usize) -> bool {
+        inside(f, i)
+    }
+
     /// Lair.cheatsDeath: a killing blow below [REVIVE_BELOW] fails one time in five, once, as he revives to [REVIVE_TO].
     fn on_swing_at(&self, f: &mut Fight, k: usize, h: &mut Hit) {
         if f.mobs[k].id == MARAUDER {
