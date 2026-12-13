@@ -10,6 +10,7 @@ tiles checked against the map, and the rest kept as a comment block in each feat
   tournament rank of the live rating plus 500, milestones every 500, and Registrars 1-4's fees of 10k, 50k, 100k and
   500k at 64 seats (a bracket charges its size/64 of that). The registrars' dialogue and their tiles are written
   without a source.
+- Where 2009 set a round's loser down is not recorded: here at the lobby's ladder landing (3232,5090), one tile for all.
 
 ## item: Korasi's sword and Disrupt
 
