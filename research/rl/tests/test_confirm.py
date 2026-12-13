@@ -60,3 +60,17 @@ def test_the_engine_plays_each_fight_as_the_kernel_grades_it():
     for task in ("bounty-hunter", "wilderness", "fist-of-guthix", "castle-wars", "stealing-creation", "clan-wars", "fight-pit"):
         assert RESET[task]["attack_speed"] == ATTACK_SPEED, f"{task}: Express's attack speed, not the world's dial"
     assert RESET["castle-wars"]["cw_ticks"] == CW_TICKS and RESET["stealing-creation"]["sc_ticks"] == SC_TICKS, "the games' clocks in ticks"
+    from rs_rl.grade import JAD_ARGS
+    assert RESET["zuk"] == JAD_ARGS and RESET["jad"] == JAD_ARGS, "the caves at Express's attack speed and bolt effects"
+
+
+def test_a_score_task_is_scored_as_the_grader_scores_it():
+    from rs_rl.confirm import score
+    # Given the engine's last infos, a boss's and a cave's fight in info.fight
+    zil = [{"success": False, "fight": {"kills": 1, "boss_left": 0.533, "died": True}}]
+    zuk = [{"success": True, "fight": {"killed": True, "zuk_left": 0.0}}]
+    jad = [{"success": True, "fight": {"killed": True, "goal_left": 0.0, "ticks": 0}}]
+    team = [{"fight": {"boss_left": 0.6}}, {"fight": {"boss_left": 0.6}}, {}, {}]
+    # Then each is the kernel's score: the kills and the share dealt of the one standing, a kill and its share, a team's kills
+    assert abs(score("zilyana", zil) - 1.467) < 1e-9 and score("zuk", zuk) == 2.0 and score("jad", jad) == 3.0
+    assert abs(score("kalphite-king", team, kills=2) - 2.4) < 1e-9 and score("duel-kits", [{}, {}]) is None

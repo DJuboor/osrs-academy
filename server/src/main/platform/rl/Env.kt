@@ -117,8 +117,10 @@ object Env {
                     "The budget is per tick as given: a world's tick length is the caller's to scale. Steps of one tick, no delay. Kept over the set's restarts. Default: no budget"),
                 "rolls" to mapOf("type" to "integer", "description" to "a duel set in the fight zone: each pair's fight draws from generators of its own (Rolls), seeded from this and the pair's place, " +
                     "so a pair's fights replay from the seed whatever the rest of the world draws; kept until the next env_reset. Default: the world's generators"),
-                "attack_speed" to mapOf("type" to "number", "description" to "a duel or boss set's attack speed in place of the world's player_attack_speed dial (1: 2009's; 2: Express's, " +
-                    "where the champions fight people), kept over the set's restarts. Default: the world's dial")), emptyList()) { args -> reset(args) },
+                "attack_speed" to mapOf("type" to "number", "description" to "a duel, boss, cave or Inferno set's attack speed in place of the world's player_attack_speed dial (1: 2009's; 2: Express's, " +
+                    "where the champions fight people), kept over the set's restarts. Default: the world's dial"),
+                "bolt_effects" to mapOf("type" to "number", "description" to "a cave or Inferno set's bolt_effects in place of the world's dial (an enchanted bolt's effect " +
+                    "against a monster as if rolled this many times; 1: 2009's, 2: Express's), kept over the set's restarts. Default: the world's dial")), emptyList()) { args -> reset(args) },
     )
 
     /** The episode each player is in (env_reset), for env_step's act. */
@@ -249,7 +251,8 @@ object Env {
                 Scripted.spec(v, tasks[i])
             } }.also { s -> if (s.indices.step(2).any { s[it] != null && s[it + 1] != null }) throw ToolError("scripted: at most one of a pair") }
         }
-        if (names.size != 1) tasks.filter { Boss.owns(it) }.distinct().forEach { t -> Boss.generals(t).firstOrNull { !Boss.copies(it) }?.let { g ->
+        // one chamber a room: a world without copies of it holds one room (corp's whole team at the real lair), of the general asked for
+        if (names.size > room) tasks.filter { Boss.owns(it) }.distinct().forEach { t -> Boss.generals(t).filter { g -> params["general"].let { it == null || it == g.key } }.firstOrNull { !Boss.copies(it) }?.let { g ->
             throw ToolError("${t.name}: one player a world, or a play-area world holding ${g.area} (a copy of the chamber each); this world holds ${PlayArea.names.ifEmpty { listOf("no play area") }.joinToString()}") } }
         // a staged team fight (Team) is its instance's, and ends with its kill
         if (params["trip"] == true) tasks.firstOrNull { t -> Boss.owns(t) && Boss.generals(t).any { it.stage != null } }?.let { throw ToolError("${it.name}: no trips (the fight ends with its instance)") }
@@ -265,7 +268,9 @@ object Env {
         val rolls = (args["rolls"] as? Number)?.toLong()
         if (rolls != null && (champion || duelArena || tasks.any { it.build == null })) throw ToolError("rolls: a duel set in the fight zone only (no champion, no duel_arena)")
         val attackSpeed = (args["attack_speed"] as? Number)?.toDouble() ?: 0.0
-        if (attackSpeed != 0.0 && (attackSpeed < 1.0 || champion || tasks.any { it.build == null && !Boss.owns(it) })) throw ToolError("attack_speed: 1 or more, a duel or boss set's (no champion)")
+        if (attackSpeed != 0.0 && (attackSpeed < 1.0 || champion || tasks.any { it.build == null && !Boss.owns(it) && !Caves.owns(it) && !InfernoRl.owns(it) })) throw ToolError("attack_speed: 1 or more, a duel, boss, cave or Inferno set's (no champion)")
+        val boltEffects = (args["bolt_effects"] as? Number)?.toDouble() ?: 0.0
+        if (boltEffects != 0.0 && (boltEffects < 1.0 || tasks.any { !Caves.owns(it) && !InfernoRl.owns(it) })) throw ToolError("bolt_effects: 1 or more, a cave or Inferno set's")
         val body = {
             val start = System.nanoTime()
             val phases = linkedMapOf<String, Double>()
@@ -364,7 +369,7 @@ object Env {
             for (a in agents) seen[a.name] = a.log.last
             phase("fixture")
             val out = game {
-                val eps = agents.mapIndexed { i, a -> Episodes.Episode(a.name, tasks[i], seed, gamma, guide, params).also { episodes[a.name] = it; it.champion = champion; it.duelArena = duelArena; it.build = builds[i]; it.engage = engage; it.venge = venge; it.tank = tank; it.stack = stack; it.arms = arms; it.clicks = builds[i]?.clicks?.takeIf { c -> c > 0 }?.let { c -> DuelMacro.Budget(c, c, false) } ?: clicks; it.attackSpeed = attackSpeed; it.kit = if (tasks[i].mixed) kitOf(i) else null
+                val eps = agents.mapIndexed { i, a -> Episodes.Episode(a.name, tasks[i], seed, gamma, guide, params).also { episodes[a.name] = it; it.champion = champion; it.duelArena = duelArena; it.build = builds[i]; it.engage = engage; it.venge = venge; it.tank = tank; it.stack = stack; it.arms = arms; it.clicks = builds[i]?.clicks?.takeIf { c -> c > 0 }?.let { c -> DuelMacro.Budget(c, c, false) } ?: clicks; it.attackSpeed = attackSpeed; it.boltEffects = boltEffects; it.kit = if (tasks[i].mixed) kitOf(i) else null
                     if (!champion && !duelArena) it.anchor = generals[i]?.let { g -> Boss.anchor(i / room, g) } ?: anchor(tasks[i], i)
                     it.general = generals[i]; it.team = i / room
                     scripted?.get(i)?.let { sp -> it.scripted = sp; it.fighter = Rolls.with(a.player) { Scripted.kit(a.player!!, sp, builds[i]!!) } } } }
@@ -750,8 +755,12 @@ object Env {
         e.carried = p.inventory.toArray().sumOf { it?.amount ?: 0 }
         e.potential = Episodes.potential(p, e)
         if (Boss.owns(e.task)) return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Boss.begin(e, p, stepTicks)
-        if (Caves.owns(e.task)) return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Caves.begin(e, p, stepTicks)
-        if (InfernoRl.owns(e.task)) return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + InfernoRl.begin(e, p, stepTicks)
+        if (Caves.owns(e.task) || InfernoRl.owns(e.task)) {
+            // the set's own dials (env_reset attack_speed, bolt_effects), as a boss fight's attack speed (Boss.begin)
+            if (e.attackSpeed > 0.0) p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, e.attackSpeed) else p.removeAttribute(platform.scaling.Scaling.ATTACK_SPEED)
+            if (e.boltEffects > 0.0) p.setAttribute(platform.scaling.Scaling.BOLT_EFFECTS, e.boltEffects) else p.removeAttribute(platform.scaling.Scaling.BOLT_EFFECTS)
+            return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + if (Caves.owns(e.task)) Caves.begin(e, p, stepTicks) else InfernoRl.begin(e, p, stepTicks)
+        }
         if (Fog.owns(e.task)) return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Fog.begin(e, p)
         if (Bounty.owns(e.task)) e.side?.let { s -> return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Bounty.begin(e, p, s) }
         if (Pit.owns(e.task)) e.side?.let { s -> return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Pit.begin(e, p, s) }
@@ -801,7 +810,7 @@ object Env {
         platform.agent.Fixtures.setup(p, if (g != null) Boss.fixture(g, at!!, old.params["account"] as? Boss.Account, old.params) else InfernoRl.fixture(old.task, Caves.fixture(old.task, fixture(old.task, b, i, partner), old.params), old.params), arenaCharacter = !platform.agent.Fixtures.enabled)
         p.removeAttribute(PlayArea.LEFT)
         return Episodes.Episode(a.name, old.task, old.seed, old.gamma, old.guide, old.params).also { e ->
-            e.build = b; e.engage = old.engage; e.venge = old.venge; e.tank = old.tank; e.stack = old.stack; e.arms = old.arms; e.clicks = old.clicks; e.attackSpeed = old.attackSpeed; e.anchor = at ?: old.anchor; e.kit = old.kit; e.general = g; e.team = i / room
+            e.build = b; e.engage = old.engage; e.venge = old.venge; e.tank = old.tank; e.stack = old.stack; e.arms = old.arms; e.clicks = old.clicks; e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.anchor = at ?: old.anchor; e.kit = old.kit; e.general = g; e.team = i / room
             old.scripted?.let { sp -> e.scripted = sp; e.fighter = Scripted.kit(p, sp, b!!) } // a new draw each episode
         }
     }
@@ -893,6 +902,7 @@ object Env {
         for (i in names.indices) if (!pit && eps[i].side != null && (i xor 1 >= names.size || (acts[i] == null) != (acts[i xor 1] == null)))
             throw ToolError("a duel's pair starts over together: ${names[i]} and its partner both null, or neither")
         if (!Lockstep.on && eps.all { it.duelArena } && acts.none { it == null } && ticks == 1 && delay == 0) return pacedPairs(agents, eps, acts.map { it!! })
+        if (!Lockstep.on && eps.all { it.side == null && it.task.build == null && it.fighter == null && !pit } && ticks == 1 && delay == 0) return pacedFights(names, agents, eps, acts)
         val body = {
             advance(delay)
             val did = game {
@@ -954,6 +964,38 @@ object Env {
         }
         out
     }
+
+    /**
+     * A real-time world's batched step for fights with no side (the bosses, the caves, Zuk: a Bench bot's run on the engine,
+     * rs_rl.confirm), stepped as a lockstep world steps them: every click goes in at a tick's start, before its packets and
+     * pulses, where the world stands as the last tick's end left it (the observation the click was chosen on), and the
+     * step's result is read at that same tick's end. A caller that answers between two ticks steps every tick with no tick
+     * of reaction, as the Bench's kernel and a lockstep world play the fight; a step that comes after a tick has started
+     * goes in at the next, its info's ticks counting both. A null act starts that agent's episode over at the tick's start
+     * (a team's fallen seat coming back in), its result its new episode's first observation. The two-job form (a job for the clicks, a tick waited, a job for
+     * the results) stepped a Bench bot every second tick on the 100 ms dev world, each click a tick or two after the
+     * observation it answered: Zuk's glyph moved two tiles a step and every Claude bot died to his first blasts.
+     */
+    internal fun pacedFights(names: List<String>, agents: List<platform.agent.Agent>, eps: List<Episodes.Episode>, acts: List<List<Int>?>): List<Map<String, Any?>> =
+        platform.agent.Agents.atTickStart {
+            val did = eps.indices.map { i ->
+                val e = eps[i]; val a = agents[i]; val p = a.player ?: return@map "offline"; val v = acts[i]
+                if (v == null) { episodes[names[i]] = restart(a, p, e, i, e.task); return@map "reset" } // a team's fallen seat comes back in
+                e.fight?.let { Boss.act(a, p, it, v, Boss.layout(e.task.space)) } ?: Caves.fight(e)?.let { Caves.act(a, p, e, v) }
+                    ?: InfernoRl.fight(e)?.let { InfernoRl.act(a, p, e, v) } ?: Space.act(a, p, e.tables, v)
+            }
+            platform.agent.Agents.atTickEnd {
+                eps.indices.map { i ->
+                    val e = episodes[names[i]]!!
+                    (if (acts[i] == null && agents[i].player != null) begin(e, agents[i], 1) + mapOf("reward" to 0.0, "terminated" to false, "truncated" to false,
+                        "info" to mutableMapOf<String, Any?>("did" to "reset", "reset" to true, "success" to false, "steps" to 0, "ticks" to 0, "return" to 0.0, "events" to emptyList<String>()))
+                    else settle(e, agents[i], if (e.pacedAt == 0) 1 else maxOf(1, GameWorld.ticks - e.pacedAt), did[i])).also {
+                        e.pacedAt = GameWorld.ticks
+                        @Suppress("UNCHECKED_CAST") (it["info"] as? MutableMap<String, Any?>)?.put("paced", true)
+                    }
+                }
+            }
+        }.get(30, java.util.concurrent.TimeUnit.SECONDS).get(30, java.util.concurrent.TimeUnit.SECONDS)
 
     private fun settle(e: Episodes.Episode, a: platform.agent.Agent, stepTicks: Int, did: String): Map<String, Any?> {
         val p = a.player

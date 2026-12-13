@@ -91,6 +91,8 @@ object Episodes {
         var clicks: DuelMacro.Budget? = null
         /** a duel set's attack speed (env_reset attack_speed), 0 for the world's dial; kept over restarts */
         var attackSpeed = 0.0
+        /** a cave or Inferno set's bolt effects (env_reset bolt_effects), 0 for the world's dial; kept over restarts */
+        var boltEffects = 0.0
         /** A champion's or a Duel Arena pair's paced steps on a real-time world (Env.paced, Env.pacedPairs): the tick of the
          *  last, and what its click did. */
         var pacedAt = 0

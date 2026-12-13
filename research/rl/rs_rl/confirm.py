@@ -35,7 +35,7 @@ from . import byok
 from .botview import TASKS, Schema, load_bot
 from .client import World
 from .env import RsSharedVectorEnv
-from .grade import ARENAS, ATTACK_SPEED, CW_TICKS, SC_TICKS, TEAM_ARGS, Local, Player, Policy, Sandboxed, kits_of, seeds_of
+from .grade import ARENAS, ATTACK_SPEED, CW_TICKS, JAD_ARGS, JAD_TICKS, SC_TICKS, TEAM_ARGS, Local, Player, Policy, Sandboxed, kits_of, seeds_of
 
 LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 # env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS): Express's
@@ -46,7 +46,7 @@ RESET: dict[str, dict] = {
     "duel-kits": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED}, "duel-byok": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED},
     "bounty-hunter": FIGHT, "wilderness": FIGHT, "fist-of-guthix": FIGHT, "castle-wars": {**FIGHT, "cw_ticks": CW_TICKS},
     "stealing-creation": {**FIGHT, "sc_ticks": SC_TICKS}, "clan-wars": FIGHT, "fight-pit": FIGHT,
-    "jad": {}, "zuk": {},  # the caves take no attack_speed of a set's (the engine's own: the world's dial)
+    "jad": dict(JAD_ARGS), "zuk": dict(JAD_ARGS),  # Express's attack speed and bolt effects, as the kernel grades them
     "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
     "kalphite-king": dict(TEAM_ARGS), "rise-of-the-six": dict(TEAM_ARGS),
 }
@@ -98,12 +98,22 @@ def winner(task: str, who: list[int], infos: list[dict], names: list[str]) -> st
     return None
 
 
-def score(task: str, infos: list[dict]) -> float | None:
-    """A score task's score as the engine reports it: the kills (a boss), or 1 for a win (Jad, Zuk)."""
+def score(task: str, infos: list[dict], kills: float = 0.0) -> float | None:
+    """A score task's score as the grader scores the kernel's fight (rs_rl.grade.score_of), from the engine's last infos
+    (a boss's and a cave's in info.fight): Jad's share dealt, plus 1 and the time left for a kill; Zuk's kill plus his
+    share dealt; a general's kills plus the share dealt of the one standing; a team's [kills] in the trip plus that."""
     if ARENAS[task].kind != "score":
         return None
-    kills = [i.get("kills") for i in infos if isinstance(i.get("kills"), (int, float))]
-    return float(sum(kills)) if kills else float(any(i.get("success") for i in infos))
+    f = [i.get("fight") or {} for i in infos]
+    standing = [1.0 - x["boss_left"] for x in f if 0.0 < float(x.get("boss_left", 0.0)) <= 1.0]
+    if task == "jad":
+        killed, ticks = f[0].get("killed", False), float(f[0].get("ticks", 0))
+        return (1.0 - float(f[0].get("goal_left", 1.0))) + (1.0 + max(0.0, 1.0 - ticks / JAD_TICKS) if killed else 0.0)
+    if task == "zuk":
+        return float(bool(f[0].get("killed"))) + 1.0 - min(1.0, max(0.0, float(f[0].get("zuk_left", 1.0))))
+    if ARENAS[task].seats == 1:
+        return float(f[0].get("kills", 0)) + (standing[0] if standing else 0.0)
+    return kills + (standing[0] if standing else 0.0)
 
 
 def labels(who: list[int], names: list[str]) -> list[str]:
@@ -119,7 +129,9 @@ def labels(who: list[int], names: list[str]) -> list[str]:
 
 def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seeds: dict | None = None, against: list[str] | None = None,
         name: str | None = None, which: str | None = None, model: str | None = None, scripted: bool | None = None, player: str = "rlconf",
-        isolate: bool = True, device: str = "cuda", cap: float = 0.05) -> dict:
+        isolate: bool = True, device: str = "cuda", cap: float = 0.05, record: bool = True) -> dict:
+    """Plays [bot_py] on [task] on the world at [url] and returns the run (its replay's id unless not [record]: a parity check
+    (tests/test_bench_parity.py) plays without one), the score the grader would give it and the last infos."""
     if task not in RESET:
         raise SystemExit(f"{task}: no engine run here yet (one of {', '.join(RESET)})")
     arena = ARENAS[task]
@@ -146,35 +158,48 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     world = World(url, token)
     obs, info = env.reset(seed=int(seeds["master"]) + seed if seeds is not None else seed)
     players_at = env.players[0]
-    rec = world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if len(names) > 1 else None,
+    rec = None if not record else world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if len(names) > 1 else None,
                      seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names))["id"]
     done, last = np.zeros(seats, bool), [{} for _ in range(seats)]
     mask = info["mask"]
     new = set(range(seats))  # one Bot a seat, as the grader makes one a fight
+    # a team's trip runs the whole budget, a member that fell coming back in (a new Bot) and each step a seat's kill
+    # counted once, as the grader runs it (rs_rl.grade.scored)
+    team, kills = arena.kind == "score" and seats > 1, 0.0
     try:
-        for t in range(arena.ticks + 10):
-            live = [i for i in range(seats) if not done[i]]
+        for t in range(arena.ticks if team else arena.ticks + 10):
+            back = [i for i in range(seats) if team and done[i]]
+            live = [i for i in range(seats) if team or not done[i]]
             if not live:
                 break
+            new.update(back)
             acts = np.zeros((seats, len(schema.heads)), np.int32)
             for k, p in enumerate(players):
-                rows = [i for i in live if who[i] == k]
+                rows = [i for i in live if who[i] == k and i not in back]
                 if not rows:
                     continue
                 o = np.stack([np.concatenate([np.asarray(obs[n][i], np.float32).reshape(-1) for n, _, _ in schema.entries]) for i in rows])
                 m = np.stack([np.concatenate([np.asarray(mask[h][i], np.int8).reshape(-1) for h, _ in schema.heads]) for i in rows])
                 acts[rows] = p.act(rows, [i for i in rows if i in new], o, m, t)
-            new.clear()
-            meta, o, _, m = env.layout.unpack_all(world.step(players=[players_at[i] for i in live], acts=[[int(a) for a in acts[i]] for i in live], ticks=1, delay=0))
+            new.difference_update(i for i in live if i not in back)
+            meta, o, _, m = env.layout.unpack_all(world.step(players=[players_at[i] for i in live], ticks=1, delay=0,
+                                                             acts=[None if i in back else [int(a) for a in acts[i]] for i in live]))
+            kills += any(meta[j].get("info", {}).get("success") for j, i in enumerate(live) if i not in back)
             for j, i in enumerate(live):
                 for k in obs:
                     obs[k][i] = o[k][j]
                 for h in mask:
                     mask[h][i] = m[h][j]
-                if meta[j]["terminated"] or meta[j]["truncated"]:
+                if i in back:
+                    done[i] = False
+                elif team:
+                    done[i], last[i] = bool(meta[j]["terminated"] or meta[j]["truncated"]), meta[j].get("info", {})
+                elif meta[j]["terminated"] or meta[j]["truncated"]:
                     done[i], last[i] = True, meta[j].get("info", {})
     finally:
-        result = world.call("league_bench", finish=rec, winner=winner(task, who, last, names) or "", score=score(task, last), info=last)
+        result = {"score": score(task, last, kills), "info": last}
+        if record:
+            result |= world.call("league_bench", finish=rec, winner=winner(task, who, last, names) or "", score=result["score"], info=last)
         world.call("env_logout", players=players_at)
         for p in players:
             p.close()
