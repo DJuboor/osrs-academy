@@ -544,3 +544,92 @@ export class Mover {
         return { id: this.spotAnimId, seq, frame: this.spotAnimFrame, height: this.spotAnimY };
     }
 }
+
+/** A projectile as the client flies it (rt4 ProjAnim, set up by Protocol's MAP_PROJANIM): from its source, held until
+ *  [firstCycle], then each cycle aimed again at its target where it stands now and moved on, to land at [lastCycle].
+ *  Positions are fine units (128 a tile); z is a height, negative up, as the client's. */
+export class Projectile {
+    x = 0;
+    y = 0;
+    z = 0;
+    private velocityX = 0;
+    private velocityY = 0;
+    private velocityZ = 0;
+    private velocity = 0;
+    private accelerationZ = 0;
+    private isMobile = false;
+    yaw = 0;
+    pitch = 0;
+    seqFrame = 0;
+    private frameCycle = 0;
+
+    constructor(
+        private readonly types: MotionTypes,
+        readonly spotanimId: number,
+        private readonly sourceX: number,
+        private readonly sourceY: number,
+        private readonly sourceZ: number,
+        readonly firstCycle: number,
+        readonly lastCycle: number,
+        private readonly elevationPitch: number,
+        private readonly arcScale: number,
+        /** The height above its target's ground it lands at. */
+        readonly baseZ: number,
+    ) {}
+
+    /** ProjAnim.setTarget: aimed at a point from [cycle] (before its first move, it starts [arcScale] out from its
+     *  source toward the point); the velocities land it there at lastCycle. */
+    setTarget(targetX: number, targetY: number, targetZ: number, cycle: number): void {
+        if (!this.isMobile) {
+            const dx = targetX - this.sourceX,
+                dy = targetY - this.sourceY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            this.z = this.sourceZ;
+            this.x = dist ? (this.arcScale * dx) / dist + this.sourceX : this.sourceX;
+            this.y = dist ? (this.arcScale * dy) / dist + this.sourceY : this.sourceY;
+        }
+        const remaining = this.lastCycle + 1 - cycle;
+        this.velocityX = (targetX - this.x) / remaining;
+        this.velocityY = (targetY - this.y) / remaining;
+        this.velocity = Math.sqrt(
+            this.velocityX * this.velocityX + this.velocityY * this.velocityY,
+        );
+        if (this.elevationPitch === -1) {
+            this.velocityZ = (targetZ - this.z) / remaining;
+        } else {
+            if (!this.isMobile)
+                this.velocityZ = -this.velocity * Math.tan(this.elevationPitch * 0.02454369);
+            this.accelerationZ =
+                ((targetZ - this.z - this.velocityZ * remaining) * 2) / (remaining * remaining);
+        }
+    }
+
+    /** ProjAnim.update: [delta] cycles on, facing the way it flies, its spot animation's frames played (looping from
+     *  replayoff). */
+    update(delta: number): void {
+        this.x += this.velocityX * delta;
+        this.y += this.velocityY * delta;
+        this.isMobile = true;
+        if (this.elevationPitch === -1) {
+            this.z += this.velocityZ * delta;
+        } else {
+            this.z += delta * this.accelerationZ * 0.5 * delta + delta * this.velocityZ;
+            this.velocityZ += this.accelerationZ * delta;
+        }
+        this.yaw =
+            (Math.trunc(Math.atan2(this.velocityX, this.velocityY) * 325.949) + 1024) & 0x7ff;
+        this.pitch = Math.trunc(Math.atan2(this.velocityZ, this.velocity) * 325.949) & 0x7ff;
+        const seqId = this.types.spotSeq(this.spotanimId);
+        const seq = seqId !== -1 ? this.types.seq(seqId) : undefined;
+        if (!seq || !frames(seq)) return;
+        this.frameCycle += delta;
+        while (this.frameCycle > delay(seq, this.seqFrame)) {
+            this.frameCycle -= delay(seq, this.seqFrame);
+            this.seqFrame++;
+            if (this.seqFrame >= frames(seq)) {
+                this.seqFrame -= replayoff(seq);
+                if (this.seqFrame < 0 || this.seqFrame >= frames(seq)) this.seqFrame = 0;
+            }
+        }
+    }
+}

@@ -13,7 +13,7 @@ import { Scene } from "../rs/scene/Scene";
 import { SceneBuilder } from "../rs/scene/SceneBuilder";
 import { Entity } from "./AcademyRenderer";
 import { placeOrbit, snapOrbit, typing } from "./LiveMap";
-import { MotionTypes, Mover } from "./Motion";
+import { MotionTypes, Mover, Projectile } from "./Motion";
 import { Look, PlayerDraw, Players } from "./Players";
 
 export type Item = { slot?: number; id: number; name: string; count?: number };
@@ -32,6 +32,27 @@ export type Frame = {
     e: (Entity | null)[];
     n?: Entity[];
     k?: Record<string, Kit> | null;
+    /** The projectiles sent this tick, as clients get them (platform/live/LeagueReplays.projectile). */
+    p?: Shot[] | null;
+};
+/** A projectile: its spot animation, its source and target tiles, whom it flies from and at, its start and end heights
+ *  (a quarter of fine units, as the packet carries them), the client cycles until it shows and until it lands, its
+ *  climb ([angle]) and how far out from its source it starts ([distance], fine units). */
+export type Shot = {
+    id: number;
+    x: number;
+    y: number;
+    z: number;
+    toX?: number | null;
+    toY?: number | null;
+    from?: string | null;
+    at?: string | null;
+    startH: number;
+    endH: number;
+    delay: number;
+    speed: number;
+    angle: number;
+    distance: number;
 };
 export type ReplayBody = {
     id: string;
@@ -39,6 +60,8 @@ export type ReplayBody = {
     b?: string;
     winner?: string | null;
     kind?: string;
+    /** A League scene's seats (platform/live/LeagueReplays): the players it was recorded for. */
+    seats?: string[];
     kit_name?: string;
     title?: string;
     x?: number;
@@ -88,6 +111,9 @@ const MAX_DISTANCE = 40;
 const MIN_PITCH = -500;
 const MAX_PITCH = -16;
 const PIVOT = 96; // fine units above the feet
+// the client's software projection: a point dx across at depth d lands (dx << 9) / d pixels from the viewport's centre
+// (rt4 ScriptRunner.projectToScreen), so the field of view is the one a 512 px focal length gives the canvas's height
+const FOCAL = 512;
 const COUNT = ["3", "2", "1", "FIGHT!"];
 const HEAD = 2.05; // tiles above the ground the health bar sits (an NPC's lower)
 
@@ -245,6 +271,9 @@ export class Replay {
     private tracks = new Map<string, Track>();
     /** Each entity as the client runs it, [loop] cycles in (ticks applied through [simTick]). */
     private movers = new Map<string, Mover>();
+    /** The projectiles in flight, and whom each flies at. */
+    private flying: { p: Projectile; at?: string; level: number }[] = [];
+    private fovWas = 90;
     private simTick = -1;
     private loop = 0;
     private wait = 0; // ms into the current tick
@@ -293,22 +322,28 @@ export class Replay {
             return;
         }
         const seen: string[] = [];
-        for (const n of [this.body!.a, this.body!.b])
+        // a scene's sides are its seats (the players about them are drawn, not listed); a duel's, its two and anyone in it
+        const seats = this.body!.seats;
+        for (const n of seats ?? [this.body!.a, this.body!.b])
             if (n && this.frames.some((f) => f.e.some((e) => e?.n === n))) seen.push(n);
-        for (const f of this.frames)
-            for (const e of f.e) if (e && !seen.includes(e.n)) seen.push(e.n);
+        if (!seats)
+            for (const f of this.frames)
+                for (const e of f.e) if (e && !seen.includes(e.n)) seen.push(e.n);
         this.sides = seen;
         this.kitAt = kitsAt(this.frames, seen);
         this.events = events(this.frames, this.kitAt, seen);
         this.log = this.lines();
         const looks = this.frames[0].e.filter((e): e is Entity => !!e?.look).map((e) => e.look!);
         for (const e of this.frames[0].n ?? []) if (e.id != null) looks.push({ npc: e.id });
+        for (const id of new Set(this.frames.flatMap((f) => (f.p ?? []).map((s) => s.id))))
+            looks.push({ spot: id });
         this.players.prepare(looks);
         this.show(0);
         this.version++;
     }
 
     start(): void {
+        this.fovWas = this.mapViewer.camera.fov;
         this.renderer.academyLive = this;
         this.renderer.academyHoldMaps = true; // until the camera stands at the fight: its squares load first
         window.addEventListener("keydown", this.onKey);
@@ -320,6 +355,8 @@ export class Replay {
         if (this.renderer.academyLive === this) this.renderer.academyLive = undefined;
         this.renderer.academyHoldMaps = false;
         this.renderer.academyTurnOnly = false;
+        this.mapViewer.camera.fov = this.fovWas;
+        this.mapViewer.camera.updated = true;
         window.removeEventListener("keydown", this.onKey);
         window.removeEventListener("keyup", this.onKey);
         window.removeEventListener("blur", this.onBlur);
@@ -557,6 +594,7 @@ export class Replay {
         const target = i * per + cyc;
         if (this.simTick > i || this.loop > target) {
             this.movers.clear();
+            this.flying = [];
             this.simTick = -1;
             this.loop = 0;
         }
@@ -566,6 +604,7 @@ export class Replay {
                 this.applyTick(++this.simTick, types);
             if (this.loop >= target) break;
             for (const m of this.movers.values()) m.cycle(this.loop);
+            this.fly();
             this.loop++;
         }
     }
@@ -643,6 +682,50 @@ export class Replay {
                     m.currentAngle = m.targetAngle = a;
             }
         }
+        // the projectiles sent this tick (Protocol's MAP_PROJANIM: the heights four fine units a step, the cycles from now)
+        for (const s of fr.p ?? []) {
+            const level = this.drawLevel(s.x, s.y, s.z);
+            const fine = (v: number) => v * 128 + 64;
+            const p = new Projectile(
+                types,
+                s.id,
+                fine(s.x),
+                fine(s.y),
+                this.groundFine(fine(s.x), fine(s.y), level) - s.startH * 4,
+                this.loop + s.delay,
+                this.loop + s.speed,
+                s.angle === 255 ? -1 : s.angle,
+                s.distance,
+                s.endH * 4,
+            );
+            const tx = fine(s.toX ?? s.x),
+                ty = fine(s.toY ?? s.y);
+            p.setTarget(tx, ty, this.groundFine(tx, ty, level) - p.baseZ, this.loop + s.delay);
+            this.flying.push({ p, at: s.at ?? undefined, level });
+        }
+    }
+
+    /** ScriptRunner.updateSceneProjectiles for one cycle: a landed one goes; one under way is aimed again at its
+     *  target where it stands now (one gone keeps its last aim) and moved on. */
+    private fly(): void {
+        this.flying = this.flying.filter((f) => f.p.lastCycle >= this.loop);
+        for (const { p, at, level } of this.flying) {
+            if (this.loop < p.firstCycle) continue;
+            const m = at ? this.movers.get(at) : undefined;
+            if (m)
+                p.setTarget(
+                    m.xFine,
+                    m.yFine,
+                    this.groundFine(m.xFine, m.yFine, level) - p.baseZ,
+                    this.loop,
+                );
+            p.update(1);
+        }
+    }
+
+    /** The ground's height (fine units, negative up) under a point in fine units. */
+    private groundFine(x: number, y: number, level: number): number {
+        return this.ground(x / 128, y / 128, level);
     }
 
     private draws(_now: number): PlayerDraw[] {
@@ -682,6 +765,21 @@ export class Replay {
                     moving: false,
                     pose: { seq: sp.seq, frame: sp.frame },
                 });
+        }
+        for (const { p, level } of this.flying) {
+            if (this.loop < p.firstCycle) continue;
+            const seq = this.players.spotSeq(p.spotanimId);
+            out.push({
+                look: { spot: p.spotanimId } as Look,
+                x: (p.x - 64) / 128,
+                z: (p.y - 64) / 128,
+                level,
+                rotation: p.yaw,
+                moving: false,
+                pose: seq !== -1 ? { seq, frame: p.seqFrame } : undefined,
+                lift: this.groundFine(p.x, p.y, level) - p.z,
+                pitch: p.pitch,
+            });
         }
         return out;
     }
@@ -870,6 +968,12 @@ export class Replay {
         if (this.held && moved) {
             this.held = false;
             this.version++;
+        }
+        const cam = this.mapViewer.camera,
+            fov = (2 * Math.atan(this.renderer.canvas.clientHeight / 2 / FOCAL) * 180) / Math.PI;
+        if (Math.abs(cam.fov - fov) > 1e-6) {
+            cam.fov = fov;
+            cam.updated = true;
         }
         const took = this.held ? this.placeCamera(now, wheelDelta) : false;
         if (!this.held) this.lastYaw = undefined;

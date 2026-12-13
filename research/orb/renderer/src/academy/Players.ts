@@ -68,7 +68,9 @@ type BakedSeq = { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: n
 /** Who to draw this frame: the renderer's tracks, with each one's interpolated place, facing and gait. */
 /** [run]: moving at a run (the look's run sequence, baked when first wanted, the walk until then). [pose]: the frames to
  *  draw, as the client picks them (Motion): an action sequence's frame, a movement sequence's, or both at once. */
-export type PlayerDraw = { n?: string; look: Look; x: number; z: number; level: number; rotation: number; moving: boolean; run?: boolean; anim?: { seq: number; t0: number; hold?: boolean }; pose?: Pose };
+/** [lift] (fine units over the ground) and [pitch] (2048 a turn, about the model's x axis before it turns to face
+ *  [rotation]) place a projectile in flight (rt4 ProjAnim's height and model.rotateX). */
+export type PlayerDraw = { n?: string; look: Look; x: number; z: number; level: number; rotation: number; moving: boolean; run?: boolean; anim?: { seq: number; t0: number; hold?: boolean }; pose?: Pose; lift?: number; pitch?: number };
 /** [hold]: the last frame of a death, kept (stepped back past the frames where the body shrinks away). */
 export type Pose = { seq?: number; frame?: number; move?: number; moveFrame?: number; hold?: boolean };
 
@@ -593,7 +595,7 @@ export class Players {
                 if (d.n && d.look.spot == null) this.drawnSeq.set(d.n, posed.seq.id);
                 const range = transparent ? (posed.anim.framesAlpha ? posed.anim.framesAlpha[posed.f] : NULL_DRAW_RANGE) : posed.anim.frames[posed.f];
                 if (!range || range[1] === 0) continue;
-                this.drawCall(app, r, posed.vao, mapX, mapY, i, square, range);
+                this.drawCall(app, r, posed.vao, mapX, mapY, i, square, range, d);
                 continue;
             }
             // the feed's animation plays once from when it started, then the stand or walk again
@@ -612,11 +614,11 @@ export class Players {
             const vao = playing ? played!.vao : ran ? ran.vao : b.vao;
             const range = transparent ? (anim.framesAlpha ? anim.framesAlpha[f] : NULL_DRAW_RANGE) : anim.frames[f];
             if (!range || range[1] === 0) continue;
-            this.drawCall(app, r, vao, mapX, mapY, i, square, range);
+            this.drawCall(app, r, vao, mapX, mapY, i, square, range, d);
         }
     }
 
-    private drawCall(app: any, r: any, vao: VertexArray, mapX: number, mapY: number, slot: number, square: any, range: DrawRange): void {
+    private drawCall(app: any, r: any, vao: VertexArray, mapX: number, mapY: number, slot: number, square: any, range: DrawRange, d: PlayerDraw): void {
         const call: DrawCall = app
             .createDrawCall(r.npcProgram, vao)
             .uniformBlock("SceneUniforms", r.sceneUniformBuffer)
@@ -624,6 +626,8 @@ export class Players {
             .uniform("u_mapPos", vec2.fromValues(mapX, mapY))
             .uniform("u_npcDataOffset", slot)
             .uniform("u_drawId", 0)
+            .uniform("u_lift", d.lift ?? 0)
+            .uniform("u_pitch", d.pitch ?? 0)
             .texture("u_textures", r.textureArray)
             .texture("u_textureMaterials", r.textureMaterials)
             .texture("u_heightMap", square.heightMapTexture)

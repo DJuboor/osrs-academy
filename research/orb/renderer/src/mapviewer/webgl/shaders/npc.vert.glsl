@@ -26,6 +26,9 @@ uniform vec2 u_mapPos;
 uniform float u_timeLoaded;
 
 uniform int u_npcDataOffset;
+// academy: a projectile's height over the ground (fine units) and its pitch (rt4 ProjAnim; 0 for everything else)
+uniform float u_lift;
+uniform float u_pitch;
 
 uniform highp usampler2D u_npcDataTexture;
 uniform mediump isampler2DArray u_heightMap;
@@ -98,7 +101,11 @@ void main() {
 
     NpcInfo npcInfo = decodeNpcInfo(DRAW_ID + u_npcDataOffset);
 
-    vec4 localPos = vec4(vertex.pos, 1.0) * rotationY(float(npcInfo.rotation) * RS_TO_RADIANS) + vec4(npcInfo.tilePos.x, 0, npcInfo.tilePos.y, 0.0);
+    // academy: pitched about x as the client's Model.rotateX, then lifted, before it turns to face its way
+    float sp = sin(u_pitch * RS_TO_RADIANS), cp = cos(u_pitch * RS_TO_RADIANS);
+    vec3 pos = vec3(vertex.pos.x, vertex.pos.y * cp - vertex.pos.z * sp, vertex.pos.y * sp + vertex.pos.z * cp);
+    pos.y -= u_lift;
+    vec4 localPos = vec4(pos, 1.0) * rotationY(float(npcInfo.rotation) * RS_TO_RADIANS) + vec4(npcInfo.tilePos.x, 0, npcInfo.tilePos.y, 0.0);
 
     localPos.y -= getHeightInterp(npcInfo.tilePos, npcInfo.plane);
 
