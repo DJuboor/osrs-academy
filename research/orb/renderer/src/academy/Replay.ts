@@ -1194,7 +1194,10 @@ export class Replay {
             // hitsplats: the hitmark sprite (298: miss, hit, poison, ...) with the damage on it, in the client's four slots
             // round the chest (rt4 ScriptRunner: slot 1 20 px up, 2 and 3 10 px up and 15 px to each side)
             const chest = project(npc ? 0.6 * size : 1.0);
-            const hits = t.hits.filter((h) => this.showing(h, this.cycleNow()));
+            // slot by slot, a later slot over an earlier (rt4 ScriptRunner.drawOverheads)
+            const hits = t.hits
+                .filter((h) => this.showing(h, this.cycleNow()))
+                .sort((a, b) => a.slot - b.slot);
             if (!chest || !hits.length) continue;
             ctx.font = "16px 'OSRS Small', sans-serif";
             ctx.textBaseline = "middle";
