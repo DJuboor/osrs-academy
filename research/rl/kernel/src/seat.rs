@@ -44,7 +44,7 @@ pub const OLD_MASKS: usize = 48;
 /// the mask count before R30 (c)'s set head (a golden file recorded with `tiles` and without `switch` hashes these)
 pub const TILE_MASKS: usize = 57;
 /// info: see Episode::info
-pub const INFO: usize = 40;
+pub const INFO: usize = 41;
 pub const BUDGET_FIGHT: i32 = 1000;
 pub const BUDGET_TRIP: i32 = 3000;
 pub const BUDGET_HOUR: i32 = 6000;
@@ -1494,7 +1494,8 @@ impl Episode {
     /// sergeant's; a general's melee, ranged and magic and its melee and magic bodyguard's; a lair's own), 24 kills, 25
     /// deaths, 26 leaves, 27 trips, 28 leg ticks, 29 kits left, 30 gp lost, 31 the boss's mean drop (gp), 32
     /// teleported, 33 the boss (BOSSES' index), 34 the fewest spares left, 35 kills an hour, 36-38 taken by the room's
-    /// sources 6-8, 39 the short-kit drill drawn; the episode's unless said.
+    /// sources 6-8, 39 the short-kit drill drawn, 40 a benched seat's step (Boss.settle's: a team fight's fallen seat
+    /// waiting outside it); the episode's unless said.
     fn info(&mut self, out: &mut Out, dealt: i32, taken: i32, killed: bool, died: bool, dealt_minions: i32, teleported: bool) {
         let remaining = self.remaining();
         let (hp, by) = (self.f().hitpoints(), self.f().taken_by());
@@ -1837,6 +1838,7 @@ impl Episode {
             self.fm().mark();
             let mut out = Out { reward: 0.0, terminated: false, truncated: end, info: [0.0; INFO] };
             self.info(&mut out, 0, 0, false, false, 0, false);
+            out.info[40] = 1.0;
             return out;
         }
         let kings = self.f().kings();

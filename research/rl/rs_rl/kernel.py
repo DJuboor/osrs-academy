@@ -1636,7 +1636,9 @@ class KernelSeatEnv(gym.vector.VectorEnv):
         for r in range(self.agents):
             d = {"success": bool(i[r, 2]), "steps": int(i[r, 5]), "ticks": int(i[r, 6]), "return": float(i[r, 7]), "dealt": int(i[r, 0]), "dealt_share": float(i[r, 0]) / 255.0,
                  "taken": int(i[r, 1]), "reset": bool(reset[r]), "shape": {"protected": float(i[r, 17])}}
-            if self.done[r]:
+            if i[r, 40] > 0:
+                d["benched"] = True  # Boss.settle's benched step: a fallen seat waiting outside its team's fight, no fight of its own
+            elif self.done[r]:
                 d["fight"] = self.fight(r)
             infos.append(d)
         info = {"mask": mask, "privileged": priv, "tick": np.full(self.agents, self.ticks), "delay": np.zeros(self.agents, np.int64), "reset": reset,

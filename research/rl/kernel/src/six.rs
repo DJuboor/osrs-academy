@@ -67,6 +67,10 @@ fn at(id: i32) -> usize {
     BROTHERS.iter().position(|&b| b == id).unwrap()
 }
 
+/// The game day a lockstep world's clock reads (GameClock.LOCKSTEP_EPOCH, noon UTC on 2009-02-01, at a time_gates of 1):
+/// the day an RL fight's instance opens on, whatever the wall clock says.
+pub const LOCKSTEP_DAY: i64 = 1_233_489_600_000 / 86_400_000;
+
 /// RiseOfTheSix.west: the three west of the rift on a day, north to south (Collections.shuffle with Random(day), the first three).
 pub fn west(day: i64) -> [i32; 3] {
     let mut b = BROTHERS;
@@ -227,10 +231,12 @@ impl Six {
         from.into_iter().min_by(|&a, &b| euclid(f.player(a).w.at(), c).total_cmp(&euclid(f.player(b).w.at(), c)))
     }
 
-    /// BossHits.strike: a manual hit on player `i`.
-    fn strike(f: &mut Fight, by: usize, i: usize, dmg: i32) {
+    /// BossHits.strike: a hit by hand from mob `by` on player `i`, landing in `delay` ticks; `style` the engine's
+    /// CombatStyle (none for a hit of no style) and `max` its most, as Boss.struck counts them.
+    fn strike(f: &mut Fight, by: usize, i: usize, style: Option<i32>, dmg: i32, delay: i32, max: i32) {
         f.focus(i);
-        f.hurt(by as u8 + 1, dmg, 0, 0);
+        f.struck(by, style, dmg, delay, max, at(f.mobs[by].id));
+        f.hurt(by as u8 + 1, dmg, delay, 0);
     }
 
     fn rise(f: &mut Fight, s: &State, id: i32, hp: i32, k: Option<usize>) {
@@ -323,7 +329,7 @@ impl Six {
             let l = f.player(i).w.at();
             if h.tiles.iter().any(|t| (t.0 - l.0).abs() <= h.radius && (t.1 - l.1).abs() <= h.radius) {
                 let d = f.r.random2(h.lo, h.max + 1);
-                Self::strike(f, h.by, i, d);
+                Self::strike(f, h.by, i, None, d, 0, h.max);
             }
         }
         let _ = s;
@@ -425,6 +431,8 @@ impl Six {
                     // the blast
                     let c = f.mobs[k].w.at();
                     f.mobs[k].c.next_attack = f.mobs[k].c.next_attack.max(f.tick + BLAST_TICKS + 2);
+                    f.mobs[k].move_locked = f.tick + BLAST_TICKS + 2;
+                    f.mobs[k].w.reset();
                     s.hazards.push(Hazard { by: k, tiles: vec![c], at: f.tick + 2, until: f.tick + 2 + BLAST_TICKS, lo: BLAST_MAX * 2 / 3, max: BLAST_MAX, radius: 2, leap: None });
                     return;
                 }
@@ -435,6 +443,7 @@ impl Six {
             } else {
                 let c = f.mobs[k].w.at();
                 f.mobs[k].c.next_attack = f.mobs[k].c.next_attack.max(f.tick + SPIN_TICKS + 2);
+                f.mobs[k].move_locked = f.tick + SPIN_TICKS + 2;
                 f.mobs[k].w.reset();
                 s.hazards.push(Hazard { by: k, tiles: vec![c], at: f.tick + 2, until: f.tick + 2 + SPIN_TICKS, lo: SPIN_MAX * 4 / 5, max: SPIN_MAX, radius: 1, leap: None });
             }
@@ -445,9 +454,9 @@ impl Six {
         match t {
             Task::Pummel { p, k } => {
                 if s.pinned == Some(p) && f.mobs[k].hp > 0 && f.mobs[k].died < 0 {
+                    // by hand, through protect from melee
                     let d = f.r.random2(PUMMEL_MIN, PUMMEL_MAX + 1);
-                    let d = if f.player(p).praying(P_MELEE) { d / 2 } else { d };
-                    Self::strike(f, k, p, d);
+                    Self::strike(f, k, p, Some(0), d, 0, PUMMEL_MAX);
                 }
             }
             Task::Trail { p, k, step } => {
@@ -512,10 +521,10 @@ impl Six {
                 Some(g) if !f.player(p).dead && now < s.spear_ends => {
                     let (a, b) = (f.player(p).w.at(), f.mobs[g].w.at());
                     if (a.0 - b.0).abs().max((a.1 - b.1).abs()) <= 1 {
-                        Self::strike(f, g, p, SPEAR_OUT);
+                        Self::strike(f, g, p, None, SPEAR_OUT, 0, SPEAR_OUT);
                         s.speared = None;
                     } else {
-                        Self::strike(f, g, p, SPEAR_TICK);
+                        Self::strike(f, g, p, None, SPEAR_TICK, 0, SPEAR_TICK);
                     }
                 }
                 _ => s.speared = None,
@@ -527,8 +536,7 @@ impl Six {
                 if let Some(p) = Self::target_for(f, s, d) {
                     if s.soaked > 0 {
                         let hit = if f.player(p).praying(P_MELEE) { s.soaked / 2 } else { s.soaked };
-                        f.focus(p);
-                        f.hurt(d as u8 + 1, hit, 1, 0);
+                        Self::strike(f, d, p, Some(0), hit, 1, s.soaked);
                     }
                 }
             }
@@ -579,43 +587,51 @@ impl Lair for Six {
         &SOURCES
     }
 
-    /// RiseOfTheSix.open: a fight of its own on launch day's sides ([set_west] sets a day's), nobody in it and no brother
-    /// until [begin].
+    /// RiseOfTheSix.open: a fight of its own on the sides of [LOCKSTEP_DAY] ([set_west] sets another day's), nobody in it
+    /// and no brother until [begin].
     fn spawn(&self, f: &mut Fight) {
-        f.ext = Some(Box::new(State { west: [AHRIM, DHAROK, GUTHAN], last_kill: f.tick, next_special: f.tick + SPECIAL_EVERY, started: f.tick, ..State::default() }));
+        f.ext = Some(Box::new(State { west: west(LOCKSTEP_DAY), last_kill: f.tick, next_special: f.tick + SPECIAL_EVERY, started: f.tick, ..State::default() }));
     }
 
     fn can_swing(&self, f: &mut Fight, k: usize) -> u8 {
         match f.mobs[k].id {
-            AHRIM | KARIL => f.far_can_swing(k, 8),
+            // MagicSwingHandler's 10 tiles, RangeSwingHandler's 7 (their definitions set no combat distance)
+            AHRIM => f.far_can_swing(k, 10),
+            KARIL => f.far_can_swing(k, 7),
             _ => f.melee_can_swing(k as i32 + 1, true),
         }
     }
 
-    /// A brother's swing at his max (Dharok's rising), half through the protection prayer, every swing landing in the realm.
+    /// A brother's swing in the engine's order: his handler rolls at its own max (MagicSwingHandler's random(max), the
+    /// others' random(max + 1)); adjustBattleState halves it through the protection prayer (the Shadow's) and the Elysian
+    /// takes its share; Boss.swung sees it so, the handler's max its most; at the impact Fight.attacked scales it to his
+    /// own max (Dharok's rising) and, in the realm, lands a miss whole, 1 to his max.
     fn swing(&self, f: &mut Fight, k: usize) -> bool {
         let id = f.mobs[k].id;
         let style = match id { AHRIM => 2, KARIL => 1, _ => 0 };
         let max = Self::max_hit(f, k);
         let realm = state(f).is_some_and(|s| f.tick < s.realm_ends);
         let m = f.mobs[k];
-        let mut hit = if f.m.next_double() < chance(m.accuracy(style), f.player_defence(k, style), 1.0) { f.r.random(max + 1) } else { 0 };
-        if realm && hit <= 0 {
-            hit = f.r.random2(1, max + 1);
-        }
-        let rolled = hit; // adjustBattleState formats a hit over 0 after checkImpact's realm floor
+        let most = m.max_hit(style);
+        let mut hit = if f.m.next_double() < chance(m.accuracy(style), f.player_defence(k, style), 1.0) { f.r.random(if style == 2 { most } else { most + 1 }) } else { 0 };
         let prayed = f.p.praying(OVERHEADS[2 - style as usize]);
-        if prayed {
-            hit /= 2;
-        }
-        if rolled > 0 {
+        if hit > 0 {
+            if prayed {
+                hit /= 2;
+            }
             hit = crate::formulas::elysian(&mut f.r, f.p.worn()[5], hit);
         }
-        let hit = hit.min(f.p.hp);
         let dist = euclid(m.w.at(), f.p.w.at());
         let delay = match style { 0 => 1, 1 => 1 + (dist * 0.3).ceil() as i32, _ => 2 + (dist * 0.5).ceil() as i32 };
         let tick = f.tick;
-        f.swung(k, Swing { tick, style, lands: tick + delay, damage: hit, special: false, area: false, through: true, max }, Some(prayed), Some(at(id)));
+        f.swung(k, Swing { tick, style, lands: tick + delay, damage: hit, special: false, area: false, through: false, max: most }, Some(prayed), Some(at(id)));
+        if hit > 0 && most > 0 {
+            hit = hit * max / most;
+        }
+        if realm && hit <= 0 {
+            hit = f.r.random2(1, max + 1);
+        }
+        let hit = hit.min(f.p.hp);
         f.send(k as u8 + 1, 0, delay, hit, style, max, 0);
         f.mobs[k].c.next_attack = tick + SPEED[at(id)];
         true
@@ -951,5 +967,146 @@ impl crate::stage::Stage for Six {
         f.p.stop_combat();
         f.packets.push(crate::pvm::Packet::Walk(if west { WEST_LANDING } else { EAST_LANDING }, PORTAL_Y + dy));
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pvm::Cfg;
+
+    /// RiseOfTheSix.torag's pummel: BossHits.strike by hand at the pinned player, PUMMEL_MIN to PUMMEL_MAX whatever he
+    /// prays (a manual hit meets no protection prayer).
+    #[test]
+    fn torags_pummel_goes_through_protect_from_melee() {
+        let mut least = PUMMEL_MAX;
+        for seed in 1..40 {
+            let mut f = Fight::new(&LAIR, seed, 0, Cfg::default());
+            f.party(1);
+            f.focus(0);
+            f.begin();
+            begin(&mut f);
+            join(&mut f, 0);
+            f.p.prayer_points = 99.0;
+            f.p.toggle(P_MELEE);
+            assert!(f.p.praying(P_MELEE));
+            let k = alive(&f).into_iter().find(|&k| f.mobs[k].id == TORAG).unwrap();
+            let hp = f.p.hp;
+            let mut b = take(&mut f);
+            let s = b.downcast_mut::<State>().unwrap();
+            s.pinned = Some(0);
+            Six::run_task(&mut f, s, Task::Pummel { p: 0, k });
+            f.ext = Some(b);
+            least = least.min(hp - f.p.hp);
+        }
+        assert!(least >= PUMMEL_MIN, "a pummel through protect from melee hit {least}");
+    }
+
+    /// Fight.spin and Fight.blast: the brother stands where his hazard turns (n.locks.lockMovement(SPIN_TICKS + 2), and
+    /// BLAST_TICKS + 2), however far his target walks.
+    #[test]
+    fn a_spin_or_blast_holds_the_brother_on_its_tile() {
+        for (id, ticks) in [(GUTHAN, SPIN_TICKS), (AHRIM, BLAST_TICKS)] {
+            let mut f = Fight::new(&LAIR, 3, 0, Cfg::default());
+            f.party(1);
+            f.focus(0);
+            f.begin();
+            begin(&mut f);
+            join(&mut f, 0);
+            let k = alive(&f).into_iter().find(|&k| f.mobs[k].id == id).unwrap();
+            let mut b = take(&mut f);
+            let s = b.downcast_mut::<State>().unwrap();
+            s.rotation = alive(&f).iter().position(|&j| j == k).unwrap();
+            s.turns[at(id)] = 1;
+            Six::special(&mut f, s);
+            f.ext = Some(b);
+            let (tick, from) = (f.tick, f.mobs[k].w.at());
+            assert!(f.mobs[k].move_locked >= tick + ticks + 2, "{id}'s movement locked to {}, not {}", f.mobs[k].move_locked, tick + ticks + 2);
+            let far = if west_of(from) { (from.0 - 8, from.1) } else { (from.0 + 8, from.1) };
+            f.p.w = crate::path::Walker::new(far.0, far.1);
+            f.mobs[k].c.victim = 0;
+            for _ in 0..ticks + 1 {
+                f.world_tick();
+                assert_eq!(f.mobs[k].w.at(), from, "{id} walked off his hazard at tick {}", f.tick - tick);
+            }
+        }
+    }
+
+    /// Boss.swung: a brother's swing in his combat pulse goes out as one his overhead meets (halved, not through prayer):
+    /// only K'ril's slam is through.
+    #[test]
+    fn a_brothers_swing_is_not_through_prayer() {
+        let mut f = Fight::new(&LAIR, 2, 0, Cfg::default());
+        f.party(1);
+        f.focus(0);
+        f.begin();
+        begin(&mut f);
+        join(&mut f, 0);
+        let mut seen = 0;
+        for _ in 0..200 {
+            f.world_tick();
+            for s in f.inc[..f.ninc].iter().filter(|s| !s.special) {
+                assert!(!s.through, "a brother's swing through prayer: {s:?}");
+                seen += 1;
+            }
+        }
+        assert!(seen > 0, "no brother swung");
+    }
+
+    /// The engine's order for a brother's swing: the handler rolls at its own max, the Shadow halves it through the
+    /// protection prayer, Boss.swung sees it so (the handler's max its most), and at the impact Fight.attacked scales it to
+    /// his max and, in the realm, lands a miss whole: 1 to his max, the prayer no matter.
+    #[test]
+    fn a_brothers_swing_reads_as_the_handler_rolled_it_and_lands_as_scaled() {
+        let mut f = Fight::new(&LAIR, 4, 0, Cfg::default());
+        f.party(1);
+        f.focus(0);
+        f.begin();
+        begin(&mut f);
+        join(&mut f, 0);
+        f.p.prayer_points = 99.0;
+        f.p.toggle(P_MELEE);
+        let k = alive(&f).into_iter().find(|&k| f.mobs[k].id == TORAG).unwrap();
+        let (max, most) = (Six::max_hit(&f, k), f.mobs[k].max_hit(0));
+        assert!(most > max, "Torag's handler max {most} over his own {max}");
+        let (mut seen, mut whole) = (0, 0);
+        for _ in 0..400 {
+            let mut b = take(&mut f);
+            b.downcast_mut::<State>().unwrap().realm_ends = f.tick + 100;
+            f.ext = Some(b);
+            f.p.hp = 99;
+            f.ninc = 0;
+            f.q.truncate(0);
+            for h in f.hits.iter_mut() {
+                h.live = false;
+            }
+            f.mobs[k].c.victim = 0;
+            assert!(LAIR.swing(&mut f, k));
+            let sw = f.inc[f.ninc - 1];
+            assert_eq!(sw.max, most, "the swing's most the handler's");
+            seen = seen.max(sw.damage);
+            let h = f.hits.iter().find(|h| h.live).unwrap();
+            if h.est > max / 2 {
+                whole += 1;
+            }
+        }
+        assert!(seen > max / 2, "the swing as rolled at the handler's max and halved, before his own: at most {seen}");
+        assert!(whole > 0, "no realm hit over half his max through protect from melee");
+    }
+
+    /// RiseOfTheSix.Fight.west: an instance opens on the sides of the game day its clock reads, and a lockstep world's
+    /// clock (GameClock.LOCKSTEP_EPOCH) reads 2009-02-01 at an episode's start, whatever the wall clock says.
+    #[test]
+    fn a_fight_opens_on_the_lockstep_days_sides() {
+        let mut f = Fight::new(&LAIR, 1, 0, Cfg::default());
+        f.party(1);
+        f.focus(0);
+        f.begin();
+        begin(&mut f);
+        assert_eq!(state(&f).unwrap().west, west(1_233_489_600_000 / 86_400_000));
+        for (j, &id) in state(&f).unwrap().west.iter().enumerate() {
+            let k = alive(&f).into_iter().find(|&k| f.mobs[k].id == id).unwrap();
+            assert_eq!(f.mobs[k].w.at(), WEST_SPAWNS[j], "{} west of the rift", SOURCES[at(id)]);
+        }
     }
 }

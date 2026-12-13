@@ -2432,10 +2432,30 @@ def test_a_team_fights_its_boss_through_the_seats_room(task):
         acts[:, heads.index("attack")], acts[:, heads.index("target")] = np.where(ok, 1, 0), np.where(ok, on, 0)
         acts[:, heads.index("prayer")] = np.where(m["prayer"][:, 3] == 1, 3, 0)
         obs, _, term, trunc, info = env.step(acts)
-        eps += [info["infos"][r]["fight"] for r in np.flatnonzero(term | trunc)]
+        eps += [info["infos"][r]["fight"] for r in np.flatnonzero(term | trunc) if not info["infos"][r].get("benched")]
     # and the seats' episodes end (a kill, a death, or the fight's budget) under the boss's name
     assert eps and {e["general"] for e in eps} == {task.removeprefix("boss_")}
     assert all(e["ticks"] <= 3000 for e in eps)
+    env.close()
+
+
+def test_a_fallen_seats_wait_ends_benched_as_the_worlds():
+    # Given a team of four at the Six standing idle, each seat dying in a fight of one life (Team.Stage.oneLife)
+    from rs_rl.kernel import KernelSeatEnv
+    env = KernelSeatEnv(4, "boss_six", reset_args={"room": 4})
+    env.reset(seed=3)
+    heads = env.single_action_space.shape[0]
+    ends = []
+    for _ in range(1200):
+        _, _, term, trunc, info = env.step(np.zeros((4, heads), np.int64))
+        ends += [(info["infos"][r], bool(trunc[r])) for r in np.flatnonzero(term | trunc)]
+    # Then each death ends an episode with its fight, and the wait outside that follows ends, the fight over, as
+    # Boss.settle's benched step: flagged benched, no success and no fight
+    died = [d for d, _ in ends if d.get("fight", {}).get("died")]
+    waits = [(d, t) for d, t in ends if d.get("benched")]
+    assert died and waits
+    assert all("fight" not in d and not d["success"] and t for d, t in waits)
+    assert len(ends) == len(died) + len(waits)
     env.close()
 
 
@@ -2448,26 +2468,29 @@ TEAM_BENCH = {"boss_kalphiteking": "kalphite-king", "boss_six": "rise-of-the-six
 
 def team_fights(env, task: str, steps: int, seed: int, noise: float) -> list[dict]:
     """`steps` steps of the Bench's baseline (league/bench/<task>/solution/bot.py, a Bot a seat's episode) on every seat,
-    each head a legal draw instead at `noise`: each ended episode's outcome, length, damage and supplies."""
+    each head a legal draw instead at `noise`: each ended episode's outcome, length, damage and supplies (a fallen seat's
+    wait outside its team's fight, benched with every head shut, is no episode of play)."""
     from rs_rl.botview import Schema, load_bot
     bench = TEAM_BENCH[task]
     schema, bot = Schema(bench), load_bot(pathlib.Path(__file__).parent.parent / "league" / "bench" / bench / "solution" / "bot.py")
     rng = np.random.default_rng(seed)
     obs, info = env.reset(seed=seed)
-    bots, fights = [bot() for _ in range(env.num_envs)], []
+    bots, fights, played = [bot() for _ in range(env.num_envs)], [], np.zeros(env.num_envs, bool)
     for _ in range(steps):
         acts = np.zeros((env.num_envs, len(schema.heads)), np.int64)
         for r in range(env.num_envs):
             m = {k: v[r] for k, v in info["mask"].items()}
+            played[r] |= any(v[1:].any() for v in m.values())
             acts[r] = schema.encode(bots[r].step(schema.view({k: v[r] for k, v in obs.items()}, m)))
             for h, (name, _) in enumerate(schema.heads):
                 if rng.random() < noise:
                     acts[r, h] = 0 if rng.random() < 0.5 else int(rng.choice(np.flatnonzero(m[name])))
         obs, _, term, trunc, info = env.step(acts)
         for r in np.flatnonzero(term | trunc):
-            f = info["infos"][r]["fight"]
-            fights.append({k: float(f[k]) for k in ("killed", "died", "ticks", "taken", "dealt_boss", "minion_kills", "food_used", "doses_used", "prayed_right")})
-            bots[r] = bot()
+            if played[r] and not info["infos"][r].get("benched"):
+                f = info["infos"][r]["fight"]
+                fights.append({k: float(f[k]) for k in ("killed", "died", "ticks", "taken", "dealt_boss", "minion_kills", "food_used", "doses_used", "prayed_right")})
+            bots[r], played[r] = bot(), False
     return fights
 
 

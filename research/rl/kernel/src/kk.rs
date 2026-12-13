@@ -13,6 +13,7 @@
 //!
 //! The ground is kk_data.txt's `chamber` lines, from the copy's south-west corner (the template's 1920, 2240).
 
+use crate::data::data;
 use crate::duel::{P_MAGIC, P_MELEE, P_MISSILES, P_PIETY};
 use crate::formulas::chance;
 use crate::path::{euclid, permitted, smart_sized, Ground};
@@ -294,8 +295,12 @@ impl Kk {
     }
 
     /// Every hit he rolls outside the combat pulse (BossHits.strike), healing him in his red aura what it was before prayer.
-    fn strike(f: &mut Fight, s: &mut State, i: usize, dmg: i32, delay: i32, rolled: i32) {
+    /// `style` the engine's CombatStyle (none for a hit of no style), `max` the hit's most, as BossHits.strike tells them.
+    #[allow(clippy::too_many_arguments)]
+    fn strike(f: &mut Fight, s: &mut State, i: usize, style: Option<i32>, dmg: i32, delay: i32, max: i32, rolled: i32) {
         f.focus(i);
+        let k = king(f);
+        f.struck(k, style, dmg, delay, max, 0);
         f.hurt(1, dmg, delay, 0);
         s.dealt[0] += dmg;
         if s.aura == AURA_RED && rolled > 0 {
@@ -312,7 +317,7 @@ impl Kk {
         let rolled = if f.m.next_double() < chance(acc, def, 1.0) { f.r.random(max + 1) } else { 0 };
         let pr = [P_MELEE, P_MISSILES, P_MAGIC][style as usize];
         let dmg = if f.p.praying(pr) { rolled / 2 } else { rolled };
-        Self::strike(f, s, i, dmg, delay, rolled);
+        Self::strike(f, s, i, Some(style), dmg, delay, max, rolled);
         dmg
     }
 
@@ -394,7 +399,7 @@ impl Kk {
         let stance = f.mobs[k].id;
         if room <= 2 {
             let d = f.r.random2(IMPALE_MAX / 2, IMPALE_MAX + 1);
-            Self::strike(f, s, t, d, 1, d);
+            Self::strike(f, s, t, None, d, 1, IMPALE_MAX, d);
             return speed(stance);
         }
         let lane: Vec<(i32, i32)> = (1..=room).flat_map(|d| (0..5).map(move |i| (d, i))).map(|(d, i)| edge(d, i)).collect();
@@ -413,7 +418,7 @@ impl Kk {
         if !s.order.contains(&i) {
             return;
         }
-        Self::strike(f, s, i, GOO_IMPALE, 0, GOO_IMPALE);
+        Self::strike(f, s, i, None, GOO_IMPALE, 0, GOO_IMPALE, GOO_IMPALE);
     }
 
     fn ranged(f: &mut Fight, s: &mut State) {
@@ -538,7 +543,7 @@ impl Kk {
             for &p in &near {
                 if f.player(p).w.at() == at {
                     let d = f.r.random2(SPAWN_MIN, SPAWN_MAX + 1);
-                    Self::strike(f, s, p, d, 1, d);
+                    Self::strike(f, s, p, None, d, 1, SPAWN_MAX, d);
                 }
             }
             if !near.is_empty() {
@@ -636,14 +641,14 @@ impl Kk {
                 f.mobs[k].w.teleport(to);
                 for i in on {
                     let d = f.r.random2(CHARGE_MIN, CHARGE_MAX + 1);
-                    Self::strike(f, s, i, d, 0, d);
+                    Self::strike(f, s, i, None, d, 0, CHARGE_MAX, d);
                 }
                 Self::shove_aside(f, s, to);
             }
             Land::Orbs { max, burn } => {
                 for i in on {
                     let d = f.r.random2(ORB_MIN, max + 1);
-                    Self::strike(f, s, i, d, 0, d);
+                    Self::strike(f, s, i, None, d, 0, max, d);
                     if burn {
                         for b in 1..=3 {
                             s.tasks.push((f.tick + b * 4, Task::Burn { p: i }));
@@ -656,7 +661,7 @@ impl Kk {
                 f.mobs[k].w.teleport(up);
                 for i in on {
                     let d = f.r.random2(DIG_DAMAGE / 2, DIG_DAMAGE + 1);
-                    Self::strike(f, s, i, d, 0, d);
+                    Self::strike(f, s, i, None, d, 0, DIG_DAMAGE, d);
                 }
                 Self::shove_aside(f, s, up);
                 s.burrowed = false;
@@ -674,7 +679,7 @@ impl Kk {
                 let at = f.player(p).w.at();
                 let m = if at != last { max * moving } else { max };
                 let d = f.r.random(m + 1);
-                Self::strike(f, s, p, d, 0, d);
+                Self::strike(f, s, p, None, d, 0, m, d);
                 if left > 1 {
                     s.tasks.push((f.tick + 2, Task::Bleed { p, left: left - 1, max, moving, last: at }));
                 }
@@ -702,7 +707,7 @@ impl Kk {
                 }
                 let rolled = f.r.random2(INCENDIARY_MIN, INCENDIARY_MAX + 1);
                 let d = if f.player(p).praying(P_MISSILES) { rolled * 2 / 5 } else { rolled };
-                Self::strike(f, s, p, d, 0, rolled);
+                Self::strike(f, s, p, Some(1), d, 0, INCENDIARY_MAX, rolled);
             }
             Task::Stun { p, ticks } => {
                 if s.order.contains(&p) {
@@ -712,12 +717,16 @@ impl Kk {
             Task::Burn { p } => {
                 if s.order.contains(&p) {
                     let d = f.r.random(COMBUST_BURN + 1);
-                    Self::strike(f, s, p, d, 0, d);
+                    Self::strike(f, s, p, None, d, 0, COMBUST_BURN, d);
                 }
             }
             Task::Switch { to } => {
                 if f.mobs[k].hp > 0 {
-                    f.mobs[k].id = to;
+                    // NPC.transformWithHpCarryover: initConfig sets every level to the new stance's own (a drain is gone),
+                    // his hitpoints carried over
+                    let lv = data().npc(to).levels;
+                    let m = &mut f.mobs[k];
+                    (m.id, m.lv, m.fixed) = (to, lv, lv);
                 }
             }
             Task::Heal { amount } => {
@@ -783,7 +792,7 @@ impl Kk {
         for i in 0..f.np {
             if s.under[i] >= UNDER_AFTER {
                 let d = f.r.random2(1, UNDER_MAX + 1);
-                Self::strike(f, s, i, d, 0, d);
+                Self::strike(f, s, i, None, d, 0, UNDER_MAX, d);
             }
         }
         if s.wait > 0 {
@@ -880,7 +889,8 @@ impl Lair for Kk {
     }
 
     fn can_swing(&self, f: &mut Fight, k: usize) -> u8 {
-        if f.mobs[k].id == MARAUDER { f.far_can_swing(k, 8) } else { 0 }
+        // MagicSwingHandler's 10 tiles (its definition sets no combat distance)
+        if f.mobs[k].id == MARAUDER { f.far_can_swing(k, 10) } else { 0 }
     }
 
     /// The King never swings through the combat pulse; a marauder's magic is capped at [MARAUDER_MAX] and poisons 1 in 4.
@@ -954,7 +964,7 @@ impl Lair for Kk {
                     f.p.move_lock = 0;
                     f.focus(me);
                     let turned = f.p.praying(P_MELEE);
-                    Self::strike(f, s, me, if turned { 0 } else { GOO_IMPALE }, 1, GOO_IMPALE);
+                    Self::strike(f, s, me, Some(0), if turned { 0 } else { GOO_IMPALE }, 1, GOO_IMPALE, GOO_IMPALE);
                 }
             }
         }
@@ -1088,5 +1098,34 @@ impl crate::stage::Stage for Kk {
             4 => Some(ARRIVE),
             _ => None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::DEF;
+    use crate::pvm::Cfg;
+
+    /// KalphiteKing.switch: his stance change is NPC.transformWithHpCarryover, whose initConfig sets every level to the
+    /// new stance's own (a drain is gone), his hitpoints carried over.
+    #[test]
+    fn a_stance_change_restores_his_drained_levels() {
+        let mut f = Fight::new(&LAIR, 5, 0, Cfg::default());
+        f.party(1);
+        f.focus(0);
+        f.begin();
+        begin(&mut f);
+        let k = king(&f);
+        let to = STANCES.into_iter().find(|&x| x != f.mobs[k].id).unwrap();
+        f.mobs[k].lv[DEF] = 1;
+        f.mobs[k].hp -= 100;
+        let hp = f.mobs[k].hp;
+        let mut b = take(&mut f);
+        Kk::run_task(&mut f, b.downcast_mut::<State>().unwrap(), Task::Switch { to });
+        f.ext = Some(b);
+        assert_eq!(f.mobs[k].id, to);
+        assert_eq!(f.mobs[k].lv, data().npc(to).levels, "his levels the new stance's");
+        assert_eq!(f.mobs[k].hp, hp, "his hitpoints carried over");
     }
 }

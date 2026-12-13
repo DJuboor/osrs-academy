@@ -108,3 +108,85 @@ fn team_seats_play_both_fights_through_their_episodes() {
         }
     }
 }
+
+/// Boss.struck: the King's hits go out by hand (BossHits.strike, outside the combat pulse), and each still counts in its
+/// player's prayer correctness and damage split by source, and lands on the player's swings on their way, a special.
+#[test]
+fn the_kings_hand_rolled_hits_count_as_his_swings() {
+    use rs_kernel::kk;
+    use rs_kernel::path::Walker;
+    use rs_kernel::pvm::Fight;
+    let mut f = Fight::new(&kk::LAIR, 7, 0, Cfg::default());
+    f.party(4);
+    f.focus(0);
+    f.begin();
+    kk::begin(&mut f);
+    for i in 0..4 {
+        f.focus(i);
+        if i > 0 {
+            f.fixture();
+        }
+        kk::join(&mut f, i);
+        f.p.w = Walker::new(kk::ARRIVE.0 + i as i32 % 2, kk::ARRIVE.1 + i as i32 / 2);
+        f.p.teleport = None;
+    }
+    let (mut weighed, mut by_king, mut specials) = (0.0, 0, 0);
+    for _ in 0..400 {
+        f.world_tick();
+        for i in 0..4 {
+            f.focus(i);
+            specials += f.inc[..f.ninc].iter().filter(|s| s.special).count();
+        }
+    }
+    for i in 0..4 {
+        f.focus(i);
+        weighed += f.prayed[2];
+        by_king += f.taken_by[0];
+    }
+    assert!(weighed > 0.0, "no hit of the King's weighed in any seat's prayer correctness");
+    assert!(by_king > 0, "no damage taken by the King's source");
+    assert!(specials > 0, "none of his hits on its way to a seat");
+}
+
+/// RangeSwingHandler's and MagicSwingHandler's canSwing, no NPC definition here setting a combat distance: a magic NPC
+/// (Ahrim, the King's marauders) casts from 10 tiles of the player, a ranged one (Karil) shoots from 7.
+#[test]
+fn the_team_fights_far_attackers_reach_as_the_engines_handlers() {
+    use rs_kernel::path::Walker;
+    use rs_kernel::pvm::{Fight, Lair, Mob};
+    use rs_kernel::{kk, six};
+    fn reach(f: &mut Fight, lair: &dyn Lair, k: usize) -> i32 {
+        let s = f.mobs[k].size >> 1;
+        let c = (f.mobs[k].w.at().0 + s, f.mobs[k].w.at().1 + s);
+        f.mobs[k].c.victim = 0;
+        let mut most = 0;
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            for d in 1..=14 {
+                f.p.w = Walker::new(c.0 + dx * d, c.1 + dy * d);
+                if lair.can_swing(f, k) == 1 {
+                    most = most.max(d - s);
+                }
+            }
+        }
+        most
+    }
+    let mut f = Fight::new(&six::LAIR, 1, 0, Cfg::default());
+    f.party(1);
+    f.focus(0);
+    f.begin();
+    six::begin(&mut f);
+    six::join(&mut f, 0);
+    for (id, want) in [(six::AHRIM, 10), (six::KARIL, 7)] {
+        let k = (0..f.n).find(|&k| f.mobs[k].id == id).unwrap();
+        assert_eq!(reach(&mut f, &six::LAIR, k), want, "{} reaches", six::SOURCES[(id - six::AHRIM) as usize]);
+    }
+    let mut f = Fight::new(&kk::LAIR, 1, 0, Cfg::default());
+    f.party(1);
+    f.focus(0);
+    f.begin();
+    kk::begin(&mut f);
+    kk::join(&mut f, 0);
+    f.add(Mob::new(kk::MARAUDER, (kk::ARRIVE.0, kk::ARRIVE.1 + 4), None));
+    let k = f.n - 1;
+    assert_eq!(reach(&mut f, &kk::LAIR, k), 10, "a marauder reaches");
+}

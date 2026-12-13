@@ -1438,6 +1438,24 @@ impl Fight {
         }
     }
 
+    /// Boss.struck: a staged boss's hit by hand (BossHits.strike: the King's specials, the Six's) as it goes out from mob
+    /// `k` at the player in focus, a special on its way; one of a style (0 melee, 1 ranged, 2 magic) is the mob's swing,
+    /// in the prayer correctness by the overhead now and the damage by source `src`; one of none goes through every prayer.
+    pub fn struck(&mut self, k: usize, style: Option<i32>, hit: i32, delay: i32, most: i32, src: usize) {
+        let s = Swing { tick: self.tick, style: style.unwrap_or(0), lands: self.tick + delay, damage: hit, special: true, area: false, through: style.is_none(), max: most };
+        match style {
+            Some(st) => {
+                let prayed = self.p.praying(OVERHEADS[2 - st as usize]);
+                self.swung(k, s, Some(prayed), Some(src));
+            }
+            None if self.ninc < self.inc.len() => {
+                self.inc[self.ninc] = s;
+                self.ninc += 1;
+            }
+            None => {}
+        }
+    }
+
     /// The player's defence against mob `k`'s style (2 magic: the magic defence; else by its bonus type).
     pub fn player_defence(&self, k: usize, style: i32) -> i32 {
         // a steel titan out: 15% on its melee
