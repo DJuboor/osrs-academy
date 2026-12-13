@@ -2221,7 +2221,12 @@ class FastZuk(FastPvM):
         return KernelZukEnv(a.boss_agents, "zuk", self.full, self.reset_args() | {"cover": a.zuk_cover, "late": a.zuk_late, "set": a.zuk_set, "weak": a.zuk_weak}, threads=a.zuk_kernel)
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
-        return rew.astype(np.float32)
+        """The task's pay, or under --zuk-pay bench the Bench's score (rs_rl.grade's zuk: Zuk's share dealt, 1 for the kill,
+        a death free) as it accrues, a death costing --zuk-death: the task's pay prices 99 hitpoints taken as all of
+        Zuk's dealt, so its policy hides in the cover and swings at him on 2% of its ticks where the baseline swings on 45%."""
+        if self.args.zuk_pay == "task":
+            return rew.astype(np.float32)
+        return (i[:, 0] / 1200.0 + i[:, 2] - self.args.zuk_death * i[:, 3]).astype(np.float32)
 
     def result(self, row: int) -> dict:
         """The episode's record; its kills Zuk's (the stats' unit), the monsters it killed beside them, its start."""
@@ -2260,6 +2265,9 @@ class FastJad(FastZuk):
         super().__init__(args)
         self.lessons = [{"name": "jad", "task": "jad", "trip": False, "bosses": ("jad",), "keep": (), "timeout_loss": args.boss_timeout_loss, "bar": None, "leave": True}]
 
+    def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
+        return rew.astype(np.float32)
+
     def make_env(self, les: dict) -> KernelJadEnv:
         from .grade import JAD_ARGS
         return KernelJadEnv(self.args.boss_agents, "jad", self.full, dict(JAD_ARGS), threads=self.args.zuk_kernel)
@@ -2279,6 +2287,8 @@ def parser():
     ap.add_argument("--caves-kernel", type=int, default=0, help="the whole Fight Cave: the kernel's caves on this many threads (FastCaves; --boss-agents caves)")
     ap.add_argument("--zuk-kernel", type=int, default=0, help="TzKal-Zuk: the kernel's fight on this many threads (FastZuk; --boss-agents arenas)")
     ap.add_argument("--zuk-cover", type=float, default=0.0, help="Zuk: the share of episodes begun in the glyph's cover at the start, annealed by --zuk-anneal (FastZuk.curriculum)")
+    ap.add_argument("--zuk-pay", choices=["task", "bench"], default="task", help="Zuk's reward: the task's pay (InfernoRl.settle) or the Bench's score (FastZuk.terms)")
+    ap.add_argument("--zuk-death", type=float, default=0.25, help="Zuk under --zuk-pay bench: a death's cost")
     ap.add_argument("--zuk-anneal", type=float, default=0.5, help="Zuk: the share of his hitpoints dealt (episodes not begun in Jad's phase) at which the cover starts reach 0")
     ap.add_argument("--zuk-late", type=float, default=0.0, help="Zuk: the share of episodes begun in Jad's phase (Zuk at 241-479, the player in the glyph's cover)")
     ap.add_argument("--zuk-set", type=float, default=0.0, help="Zuk: of the episodes not begun in Jad's phase, the share begun with a set coming for the glyph (Zuk at 601-1200, the player in the cover)")

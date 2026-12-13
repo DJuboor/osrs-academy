@@ -1258,6 +1258,23 @@ def test_the_caves_prayer_cap_bounds_the_met_swings_pay_an_episode_not_the_misse
     assert np.allclose(pay, 0.1)
 
 
+def test_zuks_bench_pay_is_the_benchs_score_as_it_accrues_with_a_death_cheap_and_a_hit_taken_free():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import FastZuk, parser
+    # Given three rows' step: one dealt 120 of Zuk's 1200 and took 99, one killed him, one died (zuk::INFO 0 dealt, 1 taken, 2 killed, 3 died)
+    info = np.zeros((3, 16), np.float32)
+    info[0, :2] = 120, 99
+    info[1, 2] = 1
+    info[2, 3] = 1
+    task = np.array([-0.5, 1.0, -1.0])
+    # When Zuk's loop reads it under the Bench's pay: Then a tenth of him pays 0.1, the kill 1, the death --zuk-death's 0.25
+    bench = parser().parse_args(["--zuk-pay", "bench"])
+    assert np.allclose(FastZuk.terms(SimpleNamespace(args=bench), task, info), [0.1, 1.0, -0.25])
+    # And by default it is the task's pay unchanged
+    assert FastZuk.terms(SimpleNamespace(args=parser().parse_args([])), task, info).tolist() == task.tolist()
+
+
 def test_the_jad_damage_term_pays_his_new_lows_only_and_starts_over_on_a_restart():
     from rs_rl.fast import jad_damage_pay
     # Given one cave at 0.75 for Jad's whole bar: before he spawns, at full, hit to 0.8, healed to 0.9, hit to 0.7, killed,
