@@ -194,7 +194,8 @@ class PeopleTest {
     /** One fight from [seed]: A and B by [plan], or A by [acts] and B by the heads [recorded] gives (read once the reset
      *  has ended the last fight's recording); B's side recorded. (A's acts, each step's state, B's env results.) */
     private fun fight(seed: Long, acts: List<List<Int>>? = null, recorded: (() -> List<List<Int>>)? = null): Triple<List<List<Int>>, List<String>, List<Map<String, Any?>>> {
-        var r = tool("env_reset", "players" to listOf(A, B), "task" to "duel_macro", "seed" to seed)["agents"] as List<Map<String, Any?>>
+        // the pair's own rolls: its fight plays out alike whatever else the world spawns or draws (Rolls)
+        var r = tool("env_reset", "players" to listOf(A, B), "task" to "duel_macro", "seed" to seed, "rolls" to seed)["agents"] as List<Map<String, Any?>>
         val heads = recorded?.invoke()
         if (heads == null) planned.clear()
         Lockstep.onGame { People.start(p(B), p(A), Duel.NH, Episodes.task("duel_macro")) }.get()
