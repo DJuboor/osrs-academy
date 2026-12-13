@@ -72,3 +72,22 @@ def test_the_mcp_server_lists_the_games_tools_and_answers_them(k):
     assert [t["name"] for t in out[1]["result"]["tools"]] == ["lookup", "wiki"]
     assert json.loads(out[2]["result"]["content"][0]["text"])["page"]["slug"] == "item/dragon-claws"
     assert out[3]["result"]["isError"] is True
+
+
+def test_snapshot_refuses_a_store_the_wiki_was_not_built_from(tmp_path):
+    # Given a wiki whose page carries a game thing, and a store without it, When snapshotted, Then it is refused
+    c = sqlite3.connect(tmp_path / "wiki.db")
+    c.executescript("create table pages (title text primary key, json text); create table redirects (title text primary key, target text);"
+                    "create virtual table search using fts5(title, body);")
+    c.execute("insert into pages values (?, ?)", ("Kalphite King", json.dumps({"title": "Kalphite King", "world": [{"slug": "npc/kalphite-king"}]})))
+    c.commit()
+    c.close()
+    (tmp_path / "knowledge.json").write_text(json.dumps({"pages": PAGES}))
+    site = tmp_path / "site"  # world.py's two calls the snapshot makes, filling nothing
+    site.mkdir()
+    (site / "world.py").write_text("def defaults(world):\n    return {}\n\n\ndef fill(j, dials):\n    return j\n")
+    with pytest.raises(SystemExit, match="npc/kalphite-king"):
+        kn.snapshot(tmp_path / "wiki.db", tmp_path / "knowledge.json", site, tmp_path / "out")
+    # And with the thing in the store, the snapshot is made
+    (tmp_path / "knowledge.json").write_text(json.dumps({"pages": PAGES + [{"slug": "npc/kalphite-king", "kind": "npc"}]}))
+    assert set(kn.snapshot(tmp_path / "wiki.db", tmp_path / "knowledge.json", site, tmp_path / "out")) == {"knowledge.json", "wiki.db"}

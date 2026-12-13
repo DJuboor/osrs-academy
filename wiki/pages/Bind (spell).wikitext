@@ -1,0 +1,17 @@
+{{Academy note|Bind as this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows; where they differ, this note is right.}}
+'''Bind''' is a binding spell of the standard spellbook: it holds the target in place.
+
+{| class="wikitable"
+! Magic level !! Runes !! Experience !! Holds for !! Damage
+|-
+| 20 || 3 earth, 3 water, 2 nature || 30 ({{XP here|30}} here) || 9 ticks ({{World|duration|9}} here) || none
+|}
+* It must land: a splash does nothing. On a player it says "A magical force stops you from moving!"
+* The target cannot walk while held. It can still attack anything already in its reach, and cast and eat; it cannot walk to reach anything else.
+* After one of your binding spells lands you cannot cast another for 2 ticks after the hold ends: "You have recently cast a binding spell."
+* A protection prayer does not shorten the hold.
+* The weakest of the three: [[Snare]] holds for 17 ticks and [[Entangle]] for 25.
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Magic]]
