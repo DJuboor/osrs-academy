@@ -60,6 +60,39 @@ public final class AcademyOverlayFit {
 				}
 				moved |= root.x != wasX || root.y != wasY;
 			}
+			// roots that stretch with the canvas (the Duel Tournament lobby's, 635) hold the panels as their children:
+			// those of a fixed size move as one, so the panels keep their places to each other
+			java.util.List<Component> inner = new java.util.ArrayList<>();
+			java.util.List<int[]> was = new java.util.ArrayList<>();
+			int[] box = null;
+			for (Component root : group) {
+				if (root == null || root.overlayer != -1 || root.type != 0 || root.hidden || root.dynamicWidthValue == 0 && root.dynamicHeightValue == 0) {
+					continue;
+				}
+				InterfaceList.calculatePosition(root, holder.height, holder.width);
+				for (Component c : group) {
+					if (c == null || c.overlayer != root.id || c.dynamicWidthValue != 0 || c.dynamicHeightValue != 0) {
+						continue;
+					}
+					was.add(new int[] {c.x, c.y});
+					InterfaceList.calculatePosition(c, root.height, root.width); // its own place first
+					inner.add(c);
+					box = shown(group, c, holder.x + root.x + c.x, holder.y + root.y + c.y, box);
+				}
+			}
+			if (box != null) {
+				int up = shiftUp(box, panel);
+				box[1] -= up;
+				int left = shiftLeft(box, obstacles);
+				box[0] -= left;
+				others.add(box);
+				for (int i = 0; i < inner.size(); i++) {
+					Component c = inner.get(i);
+					c.y -= up;
+					c.x -= left;
+					moved |= c.x != was.get(i)[0] || c.y != was.get(i)[1];
+				}
+			}
 		}
 		if (moved) {
 			for (int i = 0; i < InterfaceList.rectangleDirty.length; i++) {
@@ -142,7 +175,7 @@ public final class AcademyOverlayFit {
 		if (c.hidden) {
 			return box;
 		}
-		boolean draws = c.type == 3 || c.type == 6 || c.type == 5 && c.spriteId != -1 || c.type == 4 && c.text != null && c.text.length() > 0;
+		boolean draws = c.type == 3 || c.type == 6 || c.type == 5 && c.spriteId != -1 || c.type == 4 && c.text != null && c.text.trim().length() > 0;
 		if (draws && c.width > 0 && c.height > 0) {
 			box = box == null ? new int[] {x, y, c.width, c.height} : union(box, x, y, c.width, c.height);
 		}

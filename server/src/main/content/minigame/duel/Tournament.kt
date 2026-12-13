@@ -30,6 +30,8 @@ class Tournament : InteractionListener {
          *  Tourn. Value, Entry Fee and Time left, each label's value under it. */
         const val OVERLAY = 635
         private val O_VALUES = intArrayOf(38, 29, 34, 33, 31)
+        private const val O_PANEL = 35
+        private val O_UNFILLED = intArrayOf(13, 14)
         /** the entrant an overlay's rank is read for, kept from the lobby's entry (its lookup is the accounts' database) */
         private const val O_ENTRANT = "tournament:overlay-entrant"
 
@@ -48,6 +50,9 @@ class Tournament : InteractionListener {
         /** The lobby's overlay opened for [p] (DuelArenaActivity, on its entry to the lobby) and filled. */
         @JvmStatic fun openOverlay(p: Player) {
             p.interfaceManager.openOverlay(Component(OVERLAY))
+            // the cache hides the boxed column (35); its Style and Options labels (13, 14) stay hidden: their icons are not filled
+            setComponentVisibility(p, OVERLAY, O_PANEL, false)
+            O_UNFILLED.forEach { setComponentVisibility(p, OVERLAY, it, true) }
             runCatching { Ladder.personOf(p.username) }.getOrNull()?.let { p.setAttribute(O_ENTRANT, it.id) } ?: p.removeAttribute(O_ENTRANT)
             overlay(p)
         }

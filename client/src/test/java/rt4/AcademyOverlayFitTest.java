@@ -81,6 +81,56 @@ public class AcademyOverlayFitTest {
 		}
 	}
 
+	@Test
+	public void anOverlayOnRootsThatStretchMovesItsPanelsAsOne() {
+		Component[][] saved = InterfaceList.components;
+		int savedTop = InterfaceList.topLevelInterface;
+		try {
+			InterfaceList.components = new Component[747][];
+			Component[] top = new Component[20];
+			for (int i = 0; i < top.length; i++) {
+				top[i] = part(746, i, -1, 0, 0, 0, 0, 0);
+			}
+			top[5] = part(746, 5, -1, 0, 0, 0, 1000, 700); // the walkable overlay's slot: the whole canvas
+			top[7] = part(746, 7, -1, 0, 780, 0, 220, 186);
+			top[18] = part(746, 18, 746 << 16 | 7, 5, 177, 172, 40, 14); // the wiki banner
+			top[18].spriteId = 1;
+			top[19] = part(746, 19, 746 << 16 | 7, 5, 56, 0, 164, 164); // the minimap's ring
+			top[19].spriteId = 2;
+			InterfaceList.components[746] = top;
+			// the Duel Tournament lobby's (635): two roots the canvas's size, the boxed column in one and the rank in the other
+			Component column = stretched(part(635, 35, -1, 0, 0, 0, 1000, 700));
+			Component box = part(635, 1, column.id, 3, 906, 74, 90, 131);
+			Component blank = part(635, 26, column.id, 4, 20, 650, 254, 32);
+			blank.text = JagString.parse(" ");
+			Component rankRoot = stretched(part(635, 36, -1, 0, 0, 50, 1000, 650));
+			Component rank = part(635, 38, rankRoot.id, 4, 910, 54, 60, 12);
+			rank.text = JagString.parse("1500");
+			InterfaceList.components[635] = new Component[] {null, box, column, blank, rankRoot, rank};
+			ComponentPointer ptr = new ComponentPointer();
+			ptr.interfaceId = 635;
+			InterfaceList.openInterfaces.put(ptr, 746 << 16 | 5);
+			InterfaceList.topLevelInterface = 746;
+
+			AcademyOverlayFit.update();
+			AcademyOverlayFit.update(); // from their own places again
+			int shift = 906 - (836 - AcademyOverlayFit.GAP - 90); // left of the ring; a blank text counts for nothing
+			assertEquals(906 - shift, box.x);
+			assertEquals(910 - shift, rank.x);
+			assertEquals(0, column.x);
+			ptr.unlink();
+		} finally {
+			InterfaceList.components = saved;
+			InterfaceList.topLevelInterface = savedTop;
+		}
+	}
+
+	private static Component stretched(Component c) {
+		c.dynamicWidthValue = 1;
+		c.dynamicHeightValue = 1;
+		return c;
+	}
+
 	private static Component part(int iface, int index, int overlayer, int type, int x, int y, int w, int h) {
 		Component c = new Component();
 		c.if3 = true;
