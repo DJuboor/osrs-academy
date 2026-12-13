@@ -5,7 +5,7 @@
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { NPC_COLOUR, Replay, ReplayEvent, SIDE_COLOURS, marks } from "./Replay";
+import { Item, Kit, NPC_COLOUR, Replay, ReplayEvent, SIDE_COLOURS, marks } from "./Replay";
 import "./ReplayPanel.css";
 
 /** A replay as the lists give it (the world's /api/league/replays). */
@@ -38,20 +38,7 @@ const SPEEDS: [number, string][] = [
     [1, "1×"],
     [2, "2×"],
 ];
-const WORN = [
-    "weapon",
-    "shield",
-    "head",
-    "body",
-    "legs",
-    "hands",
-    "feet",
-    "cape",
-    "neck",
-    "ring",
-    "ammo",
-];
-const KIT_ICONS = 8;
+const PACK_ICONS = 9; // a fighter's pack row: its switches, then its food and potions
 const LOG_LINES = 5;
 const MARK_PX = 26; // a mark's width on the strip: marks nearer than this fold into one
 
@@ -68,6 +55,45 @@ export function useVersion(of: { version: number } | undefined, ms = 250): void 
 
 const Icon = ({ src, title }: { src: string; title?: string }) => (
     <img className="rp-icon" src={`/sprite/${src}.png`} alt="" title={title} draggable={false} />
+);
+
+/** What of a pack matters in a fight, by the items' own options: the gear to switch to (Wield, Wear), and the food (Eat)
+ *  and potions (Drink) as stacks: the food counted, a potion by the doses left of all its vials. */
+function pack(
+    k: Kit | null | undefined,
+    actions: (id: number) => (string | null)[],
+): { gear: Item[]; stacks: Item[] } {
+    const gear: Item[] = [],
+        stacks: Item[] = [];
+    for (const x of k?.inventory ?? []) {
+        const does = actions(x.id).map((a) => (a || "").toLowerCase());
+        const doses = Number(/\((\d)\)$/.exec(x.name)?.[1] ?? 0);
+        if (does.includes("drink") && doses) {
+            const base = x.name.replace(/\(\d\)$/, "").trim();
+            const s = stacks.find((y) => y.name === base);
+            if (s) {
+                s.count = (s.count ?? 0) + doses;
+                if (doses > (s.slot ?? 0)) [s.id, s.slot] = [x.id, doses]; // the fullest vial's icon
+            } else stacks.push({ id: x.id, name: base, count: doses, slot: doses });
+        } else if (does.includes("eat")) {
+            const s = stacks.find((y) => y.id === x.id);
+            if (s) s.count = (s.count ?? 0) + (x.count || 1);
+            else stacks.push({ id: x.id, name: x.name, count: x.count || 1 });
+        } else if (
+            (does.includes("wield") || does.includes("wear")) &&
+            !gear.some((y) => y.id === x.id)
+        )
+            gear.push(x);
+    }
+    return { gear, stacks };
+}
+
+/** An item with its count over it in the game's yellow, as the inventory draws a stack. */
+const Stack = ({ x }: { x: Item }) => (
+    <span className="rp-stack" title={`${x.name} x ${x.count}`}>
+        <Icon src={`item/${x.id}`} />
+        <b>{x.count}</b>
+    </span>
 );
 
 /** The fight's log as the game's chatbox, bottom left, and the timeline strip with its controls under the scene. */
@@ -224,6 +250,7 @@ export function ReplayBox({
     const step = (d: number) =>
         playable.length && play(playable[(at + d + playable.length) % playable.length], queue);
     const npcs = (replay.frames[replay.i]?.n ?? []).filter((e) => e.maxHp);
+    const actions = (id: number) => replay.mapViewer.objTypeLoader.load(id).inventoryActions ?? [];
     const sub = [body?.kit_name, here >= 0 ? queue!.items[here].why : body?.title]
         .filter(Boolean)
         .join(" · ");
@@ -245,12 +272,8 @@ export function ReplayBox({
                         const k = kits[s];
                         const [c, m] = k?.hp ?? [0, 0];
                         const spec = k?.spec ?? 0;
-                        const worn = WORN.map((slot) => k?.equipment?.[slot]).filter(
-                            (x): x is NonNullable<typeof x> => !!x,
-                        );
-                        const carried = (k?.inventory ?? []).filter(
-                            (x, j, all) => all.findIndex((y) => y.id === x.id) === j,
-                        );
+                        const { gear, stacks } = pack(k, actions);
+                        const prayer = k?.prayer;
                         return (
                             <div key={n} className="rp-fighter">
                                 <div className="rp-who">
@@ -276,36 +299,52 @@ export function ReplayBox({
                                         {c}/{m}
                                     </span>
                                 </div>
-                                <div className="rp-meter" title="Special attack">
-                                    <div className="rp-track spec">
-                                        <i style={{ width: `${spec}%` }} />
+                                <div className="rp-meters">
+                                    {prayer?.max != null && (
+                                        <div className="rp-meter" title="Prayer points">
+                                            <div className="rp-track prayer">
+                                                <i
+                                                    style={{
+                                                        width: `${
+                                                            prayer.max
+                                                                ? (100 * (prayer.points ?? 0)) /
+                                                                  prayer.max
+                                                                : 0
+                                                        }%`,
+                                                    }}
+                                                />
+                                            </div>
+                                            <span className="live-value">{prayer.points ?? 0}</span>
+                                        </div>
+                                    )}
+                                    <div className="rp-meter" title="Special attack">
+                                        <div className="rp-track spec">
+                                            <i style={{ width: `${spec}%` }} />
+                                        </div>
+                                        <span className="live-value">{spec}%</span>
                                     </div>
-                                    <span className="live-value">{spec}%</span>
                                 </div>
-                                <div className="rp-kit">
-                                    {[...worn, ...carried].slice(0, KIT_ICONS).map((x, j) => (
-                                        <Icon
-                                            key={j}
-                                            src={`item/${x.id}`}
-                                            title={
-                                                x.count && x.count > 1
-                                                    ? `${x.name} x ${x.count}`
-                                                    : x.name
-                                            }
-                                        />
-                                    ))}
-                                </div>
+                                {(gear.length > 0 || stacks.length > 0) && (
+                                    <div className="rp-kit" title="In the pack">
+                                        {gear
+                                            .slice(0, Math.max(0, PACK_ICONS - stacks.length))
+                                            .map((x, j) => (
+                                                <Icon key={j} src={`item/${x.id}`} title={x.name} />
+                                            ))}
+                                        {stacks.slice(0, PACK_ICONS).map((x) => (
+                                            <Stack key={x.name} x={x} />
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         );
                     })}
                 {npcs.map((e) => (
-                    <div key={e.n} className="rp-fighter">
-                        <div className="rp-who">
+                    <div key={e.n} className="rp-fighter rp-npc">
+                        <div className="rp-meter" title="Hitpoints">
                             <span className="rp-name" style={{ color: NPC_COLOUR }}>
                                 {e.name}
                             </span>
-                        </div>
-                        <div className="rp-meter" title="Hitpoints">
                             <div className="rp-track hp">
                                 <i style={{ width: `${(100 * (e.hp ?? 0)) / (e.maxHp || 1)}%` }} />
                             </div>

@@ -322,7 +322,10 @@ export class Replay {
     show(i: number): void {
         const n = this.frames.length;
         if (!n) return;
-        this.i = Math.max(0, Math.min(n - 1, Math.round(i)));
+        const to = Math.max(0, Math.min(n - 1, Math.round(i)));
+        // the tick shown again (a step past either end) changes nothing: stepped again, its animations would start over
+        if (to === this.i && this.tracks.size) return;
+        this.i = to;
         this.wait = 0;
         const fr = this.frames[this.i];
         const now = performance.now(),
@@ -504,10 +507,11 @@ export class Replay {
 
     /** What this tick showed of an entity: an animation starts (-1 stops one), hits land, a spot animation plays. */
     private shown(t: Track, e: Entity, now: number): void {
+        // one at 0 hitpoints holds the last pose of what it does (its death: a boss's or a player's), never stands again
         if (e.anim != null)
             t.anim =
                 e.anim >= 0 && e.anim < 65535
-                    ? { seq: e.anim, t0: now, hold: e.anim === DEATH }
+                    ? { seq: e.anim, t0: now, hold: e.anim === DEATH || e.hp === 0 }
                     : undefined;
         // a player falls when its hitpoints reach 0 and lies there while they stay 0 (a replay ends on the knockout)
         if (
@@ -543,8 +547,10 @@ export class Replay {
             if (!look) continue;
             const [x, z] = this.at(t, now, ms);
             const moving = now - t.t1 < ms * 1.5 && (t.x0 !== t.x1 || t.z0 !== t.z1);
+            // two tiles in a tick is a run, as the live map's walkers
+            const run = Math.max(Math.abs(t.x1 - t.x0), Math.abs(t.z1 - t.z0)) > 1.5;
             const level = this.drawLevel(t.x1, t.z1, t.level);
-            out.push({ n: t.e.n, look, x, z, level, rotation: t.rot, moving, anim: t.anim });
+            out.push({ n: t.e.n, look, x, z, level, rotation: t.rot, moving, run, anim: t.anim });
             if (t.spot && now >= t.spot.t0) {
                 const play = this.players.spotPlay(t.spot.id);
                 if (now - t.spot.t0 > play.ms) t.spot = undefined;
@@ -555,7 +561,7 @@ export class Replay {
                         x,
                         z,
                         level,
-                        rotation: 0,
+                        rotation: t.rot, // a slash faces the way its maker does
                         moving: false,
                         anim: play.seq >= 0 ? { seq: play.seq, t0: t.spot.t0 } : undefined,
                     });
@@ -786,6 +792,11 @@ export class Replay {
         const ahead = Math.min((height * Math.sqrt(1 - down * down)) / down, 64);
         const yaw = ((cam.yaw - 1024) * Math.PI) / 1024;
         return [cam.getPosX() - Math.sin(yaw) * ahead, cam.getPosZ() - Math.cos(yaw) * ahead];
+    }
+
+    /** The plane the minimap draws: the fight's. */
+    minimapLevel(): number {
+        return this.tracks.get(this.sides[0])?.level ?? this.body?.z ?? 0;
     }
 
     /** The minimap's dots: the fighters white, the NPCs yellow. */

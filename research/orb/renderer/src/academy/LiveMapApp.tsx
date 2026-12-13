@@ -223,8 +223,14 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
         squares.has(mapX * 1000 + mapY) ? `/sprite/map/${mapX}_${mapY}.webp?v=${squaresV}` : undefined;
     // the minimap: the scene's own minimap image of a square it has loaded (the game's, 4 pixels a tile), else the
     // exported one; never a square loaded for the minimap alone (on a phone one would load and drop again each frame
-    // its edge passed out of the view's reach, and hold the view's own squares back)
-    const minimapUrl = (mapX: number, mapY: number) => mapViewer.minimapImageUrls.get(getMapSquareId(mapX, mapY)) ?? squareUrl(mapX, mapY);
+    // its edge passed out of the view's reach, and hold the view's own squares back). Above the ground (a dungeon's
+    // upper rooms, an upper floor) it is that plane's own, where the loaded square has one.
+    const minimapUrl = (mapX: number, mapY: number) => {
+        const id = getMapSquareId(mapX, mapY);
+        const level = scene?.minimapLevel() ?? 0;
+        if (level > 0) return mapViewer.academyMinimapUpper.get(id * 4 + level);
+        return mapViewer.minimapImageUrls.get(id) ?? squareUrl(mapX, mapY);
+    };
     const getDots = (reach: number): MinimapDot[] => (scene ? scene.dots(reach) : []);
     const getPosition = () => {
         const [x, y] = scene ? scene.lookAt() : [mapViewer.camera.getPosX(), mapViewer.camera.getPosZ()];

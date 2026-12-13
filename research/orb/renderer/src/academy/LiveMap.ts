@@ -545,6 +545,12 @@ export class LiveMap {
         this.version++;
     }
 
+    /** The plane the minimap draws: the followed one's, else the ground's. */
+    minimapLevel(): number {
+        const w = this.followName ? this.walkers.get(this.followName) : undefined;
+        return w ? w.level : 0;
+    }
+
     unfollow(): void {
         if (this.followName === undefined) return;
         this.followName = undefined;

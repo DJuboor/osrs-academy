@@ -324,9 +324,11 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
         if (deltaX !== 0 || deltaZ !== 0) {
             camera.move(deltaX, 0, deltaZ);
         }
-        // academy: the arrow keys turn and tilt the camera around what it looks at, as the game's do
-        const turn = (inputManager.isKeyDown("ArrowRight") ? 1 : 0) - (inputManager.isKeyDown("ArrowLeft") ? 1 : 0);
-        const tilt = (inputManager.isKeyDown("ArrowUp") ? 1 : 0) - (inputManager.isKeyDown("ArrowDown") ? 1 : 0);
+        // academy: the arrow keys turn and tilt the camera around what it looks at, as the game's do (GameShell's input
+        // loop): left turns the camera left (the scene slides right), up tilts it to look down more steeply. This
+        // viewer's yaw runs against the client's (the compass draws 2047 - yaw) and its pitch is negative downward.
+        const turn = (inputManager.isKeyDown("ArrowLeft") ? 1 : 0) - (inputManager.isKeyDown("ArrowRight") ? 1 : 0);
+        const tilt = (inputManager.isKeyDown("ArrowDown") ? 1 : 0) - (inputManager.isKeyDown("ArrowUp") ? 1 : 0);
         if (turn !== 0 || tilt !== 0) {
             this.orbitCamera(turn * ARROW_YAW_PER_SEC * deltaTimeSec, tilt * ARROW_PITCH_PER_SEC * deltaTimeSec, true);
         }

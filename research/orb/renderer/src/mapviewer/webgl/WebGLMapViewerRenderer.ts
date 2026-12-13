@@ -21,6 +21,7 @@ import { createTextureArray } from "../../picogl/PicoTexture";
 import { MenuTargetType } from "../../rs/MenuEntry";
 import { Scene } from "../../rs/scene/Scene";
 import { isTouchDevice, isWebGL2Supported, pixelRatio } from "../../util/DeviceUtil";
+import { getMapSquareId } from "../../rs/map/MapFileIndex";
 import { MapViewer } from "../MapViewer";
 import { MapViewerRenderer } from "../MapViewerRenderer";
 import { MapViewerRendererType, WEBGL } from "../MapViewerRenderers";
@@ -697,6 +698,12 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             true,
             false,
         );
+        mapData.academyMinimapUpper?.forEach((blob, level) => {
+            const k = getMapSquareId(mapX, mapY) * 4 + level;
+            const old = this.mapViewer.academyMinimapUpper.get(k);
+            if (old) URL.revokeObjectURL(old);
+            if (blob) this.mapViewer.academyMinimapUpper.set(k, URL.createObjectURL(blob));
+        });
 
         const frameCount = this.stats.frameCount;
         this.mapManager.addMap(

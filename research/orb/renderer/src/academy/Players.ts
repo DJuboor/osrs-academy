@@ -82,6 +82,8 @@ export class Players {
     private draws: PlayerDraw[] = [];
     /** This frame's draws within the render distance, nearest first (their order is their slot in the data texture). */
     private near: PlayerDraw[] = [];
+    /** The sequence each one drew last (by its name): the page's checks read it. */
+    readonly drawnSeq = new Map<string, number>();
     private bakes = 0;
     private lastEvict = 0;
     /** The GPU bytes of every baked look and sequence. */
@@ -146,6 +148,9 @@ export class Players {
         if (type.retextureFrom) for (let i = 0; i < type.retextureFrom.length; i++) m.retexture(type.retextureFrom[i], type.retextureTo[i]);
         const model = m.light(this.mv.textureLoader, type.ambient + 64, type.contrast + 850, -30, -50, -30);
         if (type.widthScale !== 128 || type.heightScale !== 128) model.scale(type.widthScale, type.heightScale, type.widthScale);
+        if (type.orientation === 90) model.rotate90();
+        else if (type.orientation === 180) model.rotate180();
+        else if (type.orientation === 270) model.rotate270();
         if (look.h) model.translate(0, -look.h, 0);
         return model;
     }
@@ -248,7 +253,8 @@ export class Players {
             const type = this.mv.npcTypeLoader.load(look.npc);
             const shown = type.transforms ? type.transform(this.mv.varManager, this.mv.npcTypeLoader) : type;
             if (shown) for (const id of shown.modelIds ?? []) read(() => this.models.getModel(id));
-            for (const s of [seq(type.idleSeqId), seq(type.walkSeqId), seq(seqId)]) frames = frames.concat(s?.frameIds ?? []);
+            const bas = this.mv.basTypeLoader;
+            for (const s of [seq(type.getIdleSeqId(bas)), seq(type.getWalkSeqId(bas)), seq(seqId)]) frames = frames.concat(s?.frameIds ?? []);
         } else {
             read(() => this.body(look));
             const bas = look.spot != null ? undefined : this.mv.basTypeLoader.load(look.bas ?? DEFAULT_BAS);
@@ -333,8 +339,11 @@ export class Players {
     /** An NPC type's model with every frame of its stand and walk sequences, as the viewer's NPC loader builds them. */
     private bakeNpc(id: number, r: any): Baked {
         const type = this.mv.npcTypeLoader.load(id);
-        const idleSeq = type.idleSeqId >= 0 ? this.mv.seqTypeLoader.load(type.idleSeqId) : undefined;
-        const walkSeq = type.walkSeqId >= 0 ? this.mv.seqTypeLoader.load(type.walkSeqId) : undefined;
+        // a type of this cache names its stand and walk through its render set (bas), as the map's own NPC loader reads them
+        const idleId = type.getIdleSeqId(this.mv.basTypeLoader), walkId = type.getWalkSeqId(this.mv.basTypeLoader);
+        const idleSeq = idleId >= 0 ? this.mv.seqTypeLoader.load(idleId) : undefined;
+        const walkSeq = walkId >= 0 ? this.mv.seqTypeLoader.load(walkId) : undefined;
+        const runSeqId = type.basTypeId !== -1 ? this.mv.basTypeLoader.load(type.basTypeId).runSeqId : undefined;
         const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
         const frames = (seq: SeqType | undefined): AnimationFrames | undefined => {
             const n = seq ? (seq.isSkeletalSeq() ? seq.getSkeletalDuration() : seq.frameIds?.length ?? 0) : 0;
@@ -358,7 +367,7 @@ export class Players {
             if (!m) throw new Error(`no model for npc ${id}`);
             idle = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: undefined };
         }
-        return { ...this.upload(buf), idle, walk, idleSeq, walkSeq, size: type.size || 1, used: 0 };
+        return { ...this.upload(buf), idle, walk, idleSeq, walkSeq, runSeqId, size: type.size || 1, used: 0 };
     }
 
     /** The look with every frame of one sequence (the feed's animation), or null when it cannot be built. */
@@ -481,6 +490,7 @@ export class Players {
             if (ran) ran.used = time;
             const anim = playing ? played!.frames : ran ? ran.frames : d.moving && b.walk ? b.walk : b.idle!;
             const seq = playing ? played!.seq : ran ? ran.seq : d.moving && b.walk ? b.walkSeq : b.idleSeq;
+            if (d.n) this.drawnSeq.set(d.n, seq?.id ?? -1);
             let f = playing ? this.frameAt(seq, anim.frames.length, time - d.anim!.t0, false) : this.frameAt(seq, anim.frames.length, time);
             // a held animation (a death) stops on its last whole frame: the game's own ends with the body shrunk to nothing
             if (playing && d.anim!.hold) while (f > 0 && anim.frames[f][1] < anim.frames[0][1] / 2) f--;

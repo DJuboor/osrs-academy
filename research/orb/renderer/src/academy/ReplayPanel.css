@@ -229,10 +229,61 @@
     background: #e0b33a;
 }
 
+.rp-track.prayer {
+    background: #10283a;
+}
+
+.rp-track.prayer i {
+    background: #3fb8e8;
+}
+
+/* prayer and special attack side by side, a line between them */
+.rp-meters {
+    display: flex;
+    gap: 8px;
+}
+
+.rp-meters .rp-meter {
+    flex: 1;
+    min-width: 0;
+}
+
+.rp-meters .live-value {
+    width: 34px;
+}
+
 .rp-kit {
     display: flex;
     gap: 2px;
     padding-top: 2px;
+}
+
+/* an item with its count drawn over its top left, as the game's inventory draws a stack: yellow on a black shadow */
+.rp-stack {
+    position: relative;
+    flex: none;
+}
+
+.rp-stack b {
+    position: absolute;
+    left: 0;
+    top: -2px;
+    font:
+        16px/1 "OSRS Small",
+        sans-serif;
+    font-weight: normal;
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #000;
+    pointer-events: none;
+}
+
+/* a boss's NPCs: a name and its hitpoints on one line */
+.rp-npc .rp-name {
+    width: 46%;
+    flex: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .rp-section {

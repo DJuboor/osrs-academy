@@ -21,6 +21,8 @@ export type SdMapData = {
     collisionDatas: CollisionData[];
 
     minimapBlob: Blob;
+    /** academy: the planes above the ground's minimaps, by plane (1-3), where the square has tiles on them */
+    academyMinimapUpper: (Blob | undefined)[];
 
     vertices: Uint8Array;
     indices: Int32Array;
