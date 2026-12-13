@@ -2290,7 +2290,9 @@ class FastJad(FastZuk):
         self.lessons = [{"name": "jad", "task": "jad", "trip": False, "bosses": ("jad",), "keep": (), "timeout_loss": args.boss_timeout_loss, "bar": None, "leave": True}]
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
-        return rew.astype(np.float32)
+        """The fight's pay, each tick costing --jad-time more: the kernel's time cost (jad::TIME, 0.0002 a tick against a
+        kill's 1) is a third of the Bench's (a kill's bonus falls by 1/1500 a tick, rs_rl.grade's JAD_TICKS)."""
+        return (rew - self.args.jad_time).astype(np.float32)
 
     def make_env(self, les: dict) -> KernelJadEnv:
         from .grade import JAD_ARGS
@@ -2315,6 +2317,7 @@ def parser():
     ap.add_argument("--team-death", type=float, default=0.0, help="kk and rots under --team-pay bench: a death's cost in kills")
     ap.add_argument("--zuk-pay", choices=["task", "bench"], default="task", help="Zuk's reward: the task's pay (InfernoRl.settle) or the Bench's score (FastZuk.terms)")
     ap.add_argument("--zuk-death", type=float, default=0.25, help="Zuk under --zuk-pay bench: a death's cost")
+    ap.add_argument("--jad-time", type=float, default=0.0, help="jadsolo: a tick's cost beside the kernel's own (FastJad.terms)")
     ap.add_argument("--zuk-anneal", type=float, default=0.5, help="Zuk: the share of his hitpoints dealt (episodes not begun in Jad's phase) at which the cover starts reach 0")
     ap.add_argument("--zuk-late", type=float, default=0.0, help="Zuk: the share of episodes begun in Jad's phase (Zuk at 241-479, the player in the glyph's cover)")
     ap.add_argument("--zuk-set", type=float, default=0.0, help="Zuk: of the episodes not begun in Jad's phase, the share begun with a set coming for the glyph (Zuk at 601-1200, the player in the cover)")

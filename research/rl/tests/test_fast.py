@@ -1275,6 +1275,19 @@ def test_zuks_bench_pay_is_the_benchs_score_as_it_accrues_with_a_death_cheap_and
     assert FastZuk.terms(SimpleNamespace(args=parser().parse_args([])), task, info).tolist() == task.tolist()
 
 
+def test_jads_tick_costs_the_jad_time_beside_the_fights_own_pay():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import FastJad, parser
+    # Given two rows' pay from the fight, one a kill
+    rew = np.array([-0.0002, 1.0])
+    # When the jadsolo loop reads it with --jad-time 0.0005: Then each tick costs 0.0005 more
+    args = parser().parse_args(["--jad-time", "0.0005"])
+    assert np.allclose(FastJad.terms(SimpleNamespace(args=args), rew, np.zeros((2, 13))), [-0.0007, 0.9995])
+    # And by default the fight's pay is unchanged
+    assert np.allclose(FastJad.terms(SimpleNamespace(args=parser().parse_args([])), rew, np.zeros((2, 13))), rew)
+
+
 def test_the_team_fights_bench_pay_is_the_teams_kill_and_the_seats_share_with_a_death_or_leave_priced_in_kills():
     from types import SimpleNamespace
 
