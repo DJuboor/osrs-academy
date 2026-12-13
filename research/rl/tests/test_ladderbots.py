@@ -70,6 +70,8 @@ class World:
         mask = {h: [1] * n for h, n in self.schema.heads}
         if name == "ladder_step":
             s = next(self.steps)
+            if s == "gone":
+                return {"error": "no episode"}
             return {"waiting": "the countdown"} if s == "waiting" else {"obs": obs, "mask": mask, "terminated": s == "end", "info": {}}
         if self.refuse_kit and "kit" in args:
             raise ToolError("the kit is worth 12,000,000 coins at the Grand Exchange's prices")
@@ -103,6 +105,17 @@ def test_a_row_queues_as_its_board_row_and_plays_its_match_through_ladder_step(t
     assert all(a["key"] == "k1" for a in steps)
     assert [len(a.get("act", [])) for a in steps] == [0, 0] + [len(Schema("duel-kits").heads)] * 3
     assert r.bots["duel-kits"].new == [[0], [], []]
+
+
+def test_a_match_whose_seat_is_gone_ends_and_the_row_plays_on(tmp_path, monkeypatch):
+    monkeypatch.setattr(ladderbots, "POLL_S", 0)
+    r = row(tmp_path)
+    w = World(Schema("duel-kits"))
+    # Given a seat the world no longer holds (it restarted under the match): ladder_step answers without an obs
+    w.steps = iter(["waiting", "gone"])
+    # When it plays, the match ends without an act and the row goes on
+    assert r.play(w, threading.Event(), rounds=1) == 1
+    assert r.bots["duel-kits"].new == []
 
 
 def test_a_byok_kit_the_world_refuses_fights_in_the_brackets_anchor_kit(tmp_path, monkeypatch):

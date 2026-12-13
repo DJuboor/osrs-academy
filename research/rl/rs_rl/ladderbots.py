@@ -110,6 +110,9 @@ def play_match(world: Any, key: str, bot: Any, schema: Schema, max_steps: int = 
         r = world.call("ladder_step", key=key)
     new = [0]
     for tick in range(max_steps):
+        if "obs" not in r:  # the seat is gone under it (the world restarted, the match closed): no fight to play
+            log.info("%s: %s", bot.name, r)
+            return {}
         row, mask = flat(schema, r["obs"], r["mask"])
         act = bot.act([0], new, row[None], mask[None], tick)[0]
         new = []
