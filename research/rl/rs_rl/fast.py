@@ -63,7 +63,7 @@ from .ego import EgoNet
 from .diagnose import capture
 from .diagnose import diagnose as diagnose_skills
 from .diagnose import record as record_skills
-from .entity import ACTORS, CAP, ITEM_KINDS, MOVES, PENDING, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, TOKENS, WALKS, Entity, Source, staying
+from .entity import ACTORS, CAP, HOLDS, ITEM_KINDS, MOVES, PENDING, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, TOKENS, WALKS, Entity, Source, staying
 from .env import for_task
 from .kernel import BOSSES as SEAT_ALL
 from .kernel import KITS, PORTED, SEAT_BOSSES, TEAM_TASKS, KernelCavesEnv, KernelJadEnv, KernelSeatEnv, KernelZukEnv
@@ -425,11 +425,12 @@ class Wire:
         self.columns = {e["name"]: named_cols(e["name"]) for e in src.space["observation"] if "columns" in e}  # every named entry's (Fast.behaviour)
         self.stay_kind = STAY_KIND.get(src.kind, 0)  # whose acts a walk would undo (entity.STAYS); 0: none
         self.stays, self.stay_attacks = (torch.from_numpy(t).to(dev) for t in (STAYS, STAY_ATTACKS))
-        self.holds = src.kind == "pvp_xsteal"  # a goto walk held while it goes on (moe.Hold): the raw columns it reads, the go mask it shuts
+        self.holds = src.kind in HOLDS  # a goto walk held while it goes on (moe.Hold): the raw columns it reads, the walk mask it shuts
         if self.holds:
-            go = dict(zip([h for h, _ in heads], np.cumsum([0] + [n for _, n in heads])))["go"]
-            self.go_shut = torch.arange(go + 1, go + dict(heads)["go"], device=dev)
-            self.hold_cols = [self.columns["self"][c] for c in ("x", "y", "hitpoints")]
+            head, *cols = HOLDS[src.kind]
+            at = dict(zip([h for h, _ in heads], np.cumsum([0] + [n for _, n in heads])))[head]
+            self.go_shut = torch.arange(at + 1, at + dict(heads)[head], device=dev)
+            self.hold_cols = [self.columns[e][c] for e, c in cols]
 
     def kinds(self, x: torch.Tensor) -> torch.Tensor | None:
         """The heads' [kinds] for rows [x] of this source: None where no act of its stays."""

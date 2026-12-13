@@ -61,7 +61,7 @@ from torch import nn
 
 from .boss import dense, eval_actor, timeout_as_loss
 from .duel import flat, food_on_death, layout, load_actor, save_whole, timed_out
-from .entity import ACTORS, CAP, NAMES, OPTIONS, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, Entity, _cols, pending, staying
+from .entity import ACTORS, CAP, HOLDS, NAMES, OPTIONS, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, Entity, _cols, pending, staying
 from .env import RsSharedVectorEnv, for_task, load_contract
 from .kernel import KernelBountyEnv, KernelCastleWarsEnv, KernelDuelEnv, KernelFogEnv, KernelPitEnv, KernelStealingCreationEnv, KernelWildEnv
 from .latency import Latency, Reaction
@@ -709,21 +709,21 @@ class EntityPolicy:
                     self.queues = [[] for _ in range(n)]
                 queues = self.queues
             pend = pending(np.full(n, self.delay), queues) if self.delay else None
-        if self.src.kind == "pvp_xsteal":
+        if self.src.kind in HOLDS:
             ids = torch.as_tensor(np.arange(n) if rows is None else np.asarray(rows), dtype=torch.long)
             if self.hold is None or len(self.hold.target) <= int(ids.max()):
                 self.hold = Hold(int(ids.max()) + 1)
-            s, named = obs["self"], _cols(self.src.space, "self")
-            cols = [named.index(c) for c in ("x", "y", "hitpoints")]
+            head, *cols = HOLDS[self.src.kind]
+            xyh = np.stack([obs[e][:, _cols(self.src.space, e).index(c)] for e, c in cols], -1)
             d = torch.as_tensor(react.d if react is not None else np.full(n, self.delay), dtype=torch.long)
-            on = self.hold.on(ids, torch.as_tensor(s[:, cols[:2]]), torch.as_tensor(s[:, cols[2]]), d, torch.as_tensor(np.isin(ids.numpy(), list(new))))
+            on = self.hold.on(ids, torch.as_tensor(xyh[:, :2]), torch.as_tensor(xyh[:, 2]), d, torch.as_tensor(np.isin(ids.numpy(), list(new))))
             mask = dict(mask)
-            mask["go"] = np.where(on.numpy()[:, None] & (np.arange(mask["go"].shape[1]) > 0), 0, mask["go"]).astype(mask["go"].dtype)
+            mask[head] = np.where(on.numpy()[:, None] & (np.arange(mask[head].shape[1]) > 0), 0, mask[head]).astype(mask[head].dtype)
         x, m = to_flat(self.src.tokens(obs, pend)), self.src.masks(mask, obs)
         if self.known is not None:
             m = m & self.known
         u = self.src.settle(self.net.act(torch.from_numpy(x).to(self.device), torch.from_numpy(m).to(self.device))[0].cpu().numpy())
-        if self.src.kind == "pvp_xsteal":
+        if self.src.kind in HOLDS:
             self.hold.after(ids, on, torch.from_numpy(u), torch.from_numpy(staying(STAYS, STAY_ATTACKS, STAY_KIND[self.src.kind], u)))
         if react is None and self.delay:
             for r in range(n):

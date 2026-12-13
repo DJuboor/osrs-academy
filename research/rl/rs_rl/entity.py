@@ -105,6 +105,10 @@ STAYS = np.zeros((3, len(ERRAND), len(MAKE)), bool)
 STAYS[1, [ERRAND.index(e) for e in ("gather", "attack_barrier", "attack_familiar")]] = True
 STAYS[2, 4] = True  # Castle Wars' act 4 (CW_ERRAND), the enemy's large door, whatever the make head says
 STAYS[2, 0, [3, 11]] = True  # its acts 11 and 19 (CW_MAKE), a pickaxe's dig and the enemy barricade's hack, the errand head none
+# The spaces with a goto head (a walk to a named place, many ticks long): a learned policy's walk there is held while
+# it goes on (moe.Hold), its source head that carries the walk shut to none, read by the seat's position and hitpoints
+HOLDS = {"pvp_xsteal": ("go", ("self", "x"), ("self", "y"), ("self", "hitpoints")),
+         "pvp_xcastle": ("walk", ("castlewars", "x"), ("castlewars", "y"), ("self", "hitpoints"))}
 STAY_ATTACKS = np.zeros((3, len(ATTACKS)), bool)
 STAY_ATTACKS[1, [ATTACKS.index("melee"), ATTACKS.index("magic_ice")]] = True  # Stealing Creation's fight head (Source.to_source)
 

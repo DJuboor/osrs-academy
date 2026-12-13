@@ -1372,14 +1372,15 @@ def test_a_staying_act_is_sent_without_its_walk_by_the_trainer_and_the_bench_ali
         assert stay[np.isin(u[:, NAMES.index("attack")], [ATTACKS.index("melee"), ATTACKS.index("magic_ice")])].all()
 
 
-def test_the_benchs_player_holds_a_walk_under_way_by_its_rows_ids():
+@pytest.mark.parametrize("task", ["stealingcreation", "castlewars"])
+def test_the_benchs_player_holds_a_walk_under_way_by_its_rows_ids(task):
     from rs_rl.entity import NAMES, Entity
     from rs_rl.mix import UNION
     from rs_rl.unified import BOSS_TASK, DUEL_TASK, EntityPolicy, spaces
-    # Given Stealing Creation's Bench player (EntityPolicy, its net's draws stubbed: a walk to the nearest class-1
-    # deposit on every row) on rows 5 and 7, every option open
+    # Given a goto task's Bench player (EntityPolicy, its net's draws stubbed: a walk to the second goto place on every
+    # row: Stealing Creation's class-1 deposit, Castle Wars' walk 10) on rows 5 and 7, every option open
     ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION))
-    c = for_task(load_contract(), "stealingcreation")
+    c = for_task(load_contract(), task)
     src = ent.sources[c["task"]["space"]]
     u = np.zeros((2, len(SIZES)), np.int64)
     u[:, NAMES.index("goto")] = 2
