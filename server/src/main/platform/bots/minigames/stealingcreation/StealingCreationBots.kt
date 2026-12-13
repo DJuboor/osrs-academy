@@ -332,10 +332,11 @@ object StealingCreationBots : PopulationController("sc") {
         p.settings.isRunToggled = false
         (bot.memory["errand"] as? String)?.let { if (errand(bot, it)) return }
         if (socialise(bot, CAMP_LINES)) return
-        when (Random.nextInt(14)) {
+        // an errand or a trade now and then (a minute or two apart): one every few decisions walks the crowd to and fro
+        when (Random.nextInt(60)) {
             0 -> { bot.memory["errand"] = "chest"; return }
             1 -> { bot.memory["errand"] = "rewards"; return }
-            2, 3 -> if (trade(bot)) return
+            2, 3, 4 -> if (trade(bot)) return
         }
         wander(bot, CAMP_SPOTS)
     }
