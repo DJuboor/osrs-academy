@@ -101,7 +101,7 @@ PENDING = CAP + 1 + CAP * sum(SIZES)
 LATE = ("terrain",)
 # Kinds whose spaces join a union after the late entries (Fist of Guthix's and Bounty Hunter's: a minigame run's union is
 # the union with its space's columns after all of it)
-LAST = ("pvp_fog", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xsteal")
+LAST = ("pvp_fog", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xsteal", "pvp_xwar")
 # Entries added after the minigames' kinds joined (R31's venge entry, R33's clicks entry, 12-02's gear entry, duel_macro's):
 # their columns go after every other's, the minigames' too, in this order, so a union with those kinds also only grows at its end
 NEWEST = ("venge", "clicks", "gear")
@@ -129,6 +129,11 @@ PVM_ITEMS = {"food": "food", "brew": "brew_doses", "restore": "restore_doses"}
 PVM_OVERHEAD = {0: 0, 3: 1, 2: 2, 1: 3, 5: 4}  # union overhead: pvm prayer
 PVM_SLOTS = 8
 PIT_GLOBAL = 8  # the pit entry's own columns before its slots
+# Clan Wars (the clanwars space, kind pvp_xwar; named to sort after pvp_xsteal): the pit's shape and heads over a war of
+# two clans. Its focus is actor 0, its seven nearest enemies (foe{k}_) actors 1-7 as the pit's slots, the union target
+# choosing the focus as the pit's does; its walk is the pit's (toward the focus, the field's middle, away from it). Its
+# own columns and its seven nearest clanmates' slots (ally{k}_, after the enemies') are area columns.
+CL_GLOBAL = 10  # the clanwars entry's own columns before its enemies' slots
 # Fist of Guthix (the fog space, kind pvp_fog, R21): a duel on the game's ground. Its bandages are its food; its eight
 # two-tile steps are pvm_survival's step head; its walks to the Fist, the nearest dispenser and the nearest house's
 # barrier are the move head's corner, away and door; its other game acts ride the familiar head, which it has no other
@@ -177,12 +182,12 @@ CW_GLOBAL = 74  # the castlewars entry's own columns before its slots (its last 
 # The minigames on duel_macro's fight with a walk and an act head of their own: kind -> (area entry, move, familiar); the
 # act head is the entry's name unless ACT_HEAD names it
 MINI = {"pvp_hunter": ("bounty", HUNTER_MOVE, HUNTER_FAMILIAR), "pvp_wild": ("wild", WILD_MOVE, WILD_FAMILIAR), "pvp_pit": ("pit", PIT_MOVE, {}),
-        "pvp_xcastle": ("castlewars", CW_MOVE, CW_FAMILIAR)}
+        "pvp_xcastle": ("castlewars", CW_MOVE, CW_FAMILIAR), "pvp_xwar": ("clanwars", PIT_MOVE, {})}
 ACT_HEAD = {"pvp_xcastle": "act"}
 # The kinds whose entry holds a slot for each other player (the pit's foe{k}_, Castle Wars' p{k}_): (entry, its own columns, slot prefix)
-SLOTTED = {"pvp_pit": ("pit", PIT_GLOBAL, "foe"), "pvp_xcastle": ("castlewars", CW_GLOBAL, "p")}
-PVP = ("duel", "pvp_fog", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle")  # the kinds whose actor 0 is the duel's opponent entry
-MACRO_KINDS = ("duel", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle")  # duel_macro's fight heads
+SLOTTED = {"pvp_pit": ("pit", PIT_GLOBAL, "foe"), "pvp_xcastle": ("castlewars", CW_GLOBAL, "p"), "pvp_xwar": ("clanwars", CL_GLOBAL, "foe")}
+PVP = ("duel", "pvp_fog", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xwar")  # the kinds whose actor 0 is the duel's opponent entry
+MACRO_KINDS = ("duel", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xwar")  # duel_macro's fight heads
 # Stealing Creation (the stealingcreation space, kind pvp_xsteal, R21): its own entries, no duel_macro fight. Its other players
 # (the players entry's slots) are actors 0-6, the union target picks among them (actor k is its target k + 1), its
 # fight's attack is the union's melee and its cast the union's ice (a standard spell); its steps are the step head, its
@@ -227,8 +232,8 @@ def kind_of(space: dict) -> str:
         return "pvp_hunter"
     if {"self", "opponent", "fight", "kit", "wild"} <= names:
         return "pvp_wild"
-    if "clanwars" in names:
-        raise ValueError("no entity mapping for the clanwars space")  # its war is no duel: a checkpoint does not play it
+    if {"self", "opponent", "fight", "kit", "clanwars"} <= names:
+        return "pvp_xwar"
     if {"self", "opponent", "fight", "kit"} <= names:
         return "duel"
     if {"self", "opponent", "game", "events"} <= names:
@@ -361,7 +366,7 @@ class Source:
         self.actor_map = [(np.array([ent.cols["actor"].index(c) for c in slot]), np.arange(len(slot))) for slot in _actor_cols(space)]
         ac = _area_cols(space)
         self.area_dst = np.array([ent.cols["area"].index(c) for c in ac])
-        items = {"duel": DUEL_ITEMS, "boss": BOSS_ITEMS, "pvm": PVM_ITEMS, "pvp_fog": FOG_ITEMS, "pvp_hunter": DUEL_ITEMS, "pvp_wild": DUEL_ITEMS, "pvp_pit": DUEL_ITEMS, "pvp_xcastle": DUEL_ITEMS, "pvp_xsteal": STEAL_ITEMS, "zuk": ZUK_ITEMS}[self.kind]
+        items = {"duel": DUEL_ITEMS, "boss": BOSS_ITEMS, "pvm": PVM_ITEMS, "pvp_fog": FOG_ITEMS, "pvp_hunter": DUEL_ITEMS, "pvp_wild": DUEL_ITEMS, "pvp_pit": DUEL_ITEMS, "pvp_xcastle": DUEL_ITEMS, "pvp_xwar": DUEL_ITEMS, "pvp_xsteal": STEAL_ITEMS, "zuk": ZUK_ITEMS}[self.kind]
         self.items = [(ITEM_KINDS.index(k), sc.index(c)) for k, c in items.items() if c in sc]
         self.leave = "leave" in self.heads  # boss_seat, boss_seat_hour: the teleport out
         if self.kind == "pvm":
@@ -395,12 +400,13 @@ class Source:
             actor[:, 0, dst] = obs["opponent"][:, src]
             actor[:, 0, 0] = 1.0  # fog: the token stays while the opponent shelters in a house (its visible column 0)
             mini = [obs[MINI[self.kind][0]]] if self.kind in MINI else []
-            if self.kind in SLOTTED:  # the slots to actors 1-7 (each its own present column), the game's own columns to the area
+            if self.kind in SLOTTED:  # the slots to actors 1-7 (each its own present column), the game's other columns to the area
                 entry, glob, _ = SLOTTED[self.kind]
-                slots = obs[entry][:, glob:].reshape(n, PIT_SLOTS, -1)
+                end = glob + PIT_SLOTS * len(self.actor_map[1][1])
+                slots = obs[entry][:, glob:end].reshape(n, PIT_SLOTS, -1)
                 for k, (dst, src) in enumerate(self.actor_map[1:]):
                     actor[:, 1 + k, dst] = slots[:, k, src]
-                mini = [obs[entry][:, :glob]]
+                mini = [obs[entry][:, :glob], obs[entry][:, end:]]
             area = np.concatenate([obs["game"], obs["events"]] if self.kind == "pvp_fog" else [obs["kit"], obs["fight"], obs["events"]] + mini
                                   + [obs[e] for e in NEWEST if e in self.entries], 1)
         elif self.kind == "pvp_xsteal":  # the slots to actors 0-6 (each its own present column), the arena to the area
@@ -610,7 +616,7 @@ class Source:
             u["leave"] = m["leave"]
         elif self.kind not in MINI:
             u["leave"][:, 0] = 1
-        if self.kind not in ("pvm", "pvp_fog", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xsteal", "zuk"):
+        if self.kind not in ("pvm", "pvp_fog", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xwar", "pvp_xsteal", "zuk"):
             u["step"][:, 0] = 1
         if self.kind != "pvp_xsteal":
             u["goto"][:, 0], u["errand"][:, 0], u["make"][:, 0] = 1, 1, 1

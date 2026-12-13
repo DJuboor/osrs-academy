@@ -209,6 +209,32 @@ def test_the_pit_takes_its_focus_as_actor_0_and_the_others_as_actors_1_to_7():
     assert u[0, off:off + 1 + ACTORS].tolist() == [1, 1, 1, 0, 0, 1, 0, 0, 0]
 
 
+
+def test_clan_wars_takes_its_enemies_as_the_pits_slots_and_its_clanmates_as_area_columns():
+    from rs_rl.unified import BOSS_TASK, DUEL_TASK, spaces
+    # Given the union with Clan Wars' space, and rows whose enemy slot 2 and clanmate slot 0 hold a player
+    e = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, "clanwars"))
+    src = next(s for s in e.sources.values() if s.kind == "pvp_xwar")
+    obs = obs_of(src.space, 4, np.random.default_rng(6))
+    cols = next(x for x in src.space["observation"] if x["name"] == "clanwars")["columns"]
+    obs["clanwars"][:] = 0.0
+    obs["clanwars"][:, cols.index("foe2_present")], obs["clanwars"][:, cols.index("foe2_hitpoints")] = 1.0, 0.6
+    obs["clanwars"][:, cols.index("ally0_present")], obs["clanwars"][:, cols.index("ally0_hitpoints")] = 1.0, 0.3
+    obs["clanwars"][:, cols.index("allies_left")] = 0.9
+    tok = src.tokens(obs)
+    # Then enemy k is actor k + 1, present only where one is; the clanmate and the war's own columns are area columns
+    assert np.allclose(tok["actor"][:, 3, e.cols["actor"].index("hitpoints")], 0.6)
+    assert tok["present"][:, 1:1 + ACTORS].tolist() == [[True, False, False, True, False, False, False, False]] * 4
+    area = e.cols["area"]
+    assert np.allclose(tok["area"][:, area.index("clanwars_ally0_hitpoints")], 0.3) and np.allclose(tok["area"][:, area.index("clanwars_allies_left")], 0.9)
+    # And the union's target picks the focus as the pit's does
+    a = np.zeros((3, len(SIZES)), np.int64)
+    a[:, NAMES.index("attack")] = 4
+    a[:, NAMES.index("target")] = [1, 2, 5]
+    s = src.to_source(a, obs)
+    assert s[:, src.heads.index("target")].tolist() == [0, 1, 4]
+    assert (src.from_source(s, obs)[:, NAMES.index("target")] == [1, 2, 5]).all()
+
 def test_castle_wars_takes_its_focus_as_actor_0_its_slots_as_actors_1_to_7_and_its_act_head_as_errand_and_make():
     from rs_rl.unified import BOSS_TASK, DUEL_TASK, spaces
     # Given the union with Castle Wars' space, and rows whose slots 1 and 4 hold a player (slot 1 a teammate)
