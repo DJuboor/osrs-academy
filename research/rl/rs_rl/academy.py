@@ -29,9 +29,11 @@ SNAPSHOT = pathlib.Path(os.environ.get("ACADEMY_SNAPSHOT", "/opt/academy-league/
 
 
 def practice_folder(task: str) -> pathlib.Path:
-    """The task's practice opponents: the image's (/app/practice/opponents), else the repository's."""
-    image = pathlib.Path("/app/practice/opponents")
-    return image if image.is_dir() else HERE.parent / "league" / "bench" / task / "environment" / "practice" / "opponents"
+    """The task's practice opponents: the image's (/app/practice/opponents), the wheel's (rs_rl/practice/<task>), else
+    the repository's."""
+    folders = [pathlib.Path("/app/practice/opponents"), HERE / "practice" / task,
+               HERE.parent / "league" / "bench" / task / "environment" / "practice" / "opponents"]
+    return next((f for f in folders if f.is_dir()), folders[-1])
 
 
 def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dict:
@@ -43,6 +45,8 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
     folder = practice_folder(task)
     bot = g.Local("bot", load_bot(bot_py), schema)
     opponents = g.local_bots(folder, schema)
+    if not opponents:
+        raise SystemExit(f"academy practice: no practice opponents in {folder}")
     drawn = g.draw_seeds(task, seeds, np.random.default_rng(seed))
     t0 = time.monotonic()
     out: dict[str, Any] = {"task": task, "seeds": seeds, "opponents": {}}

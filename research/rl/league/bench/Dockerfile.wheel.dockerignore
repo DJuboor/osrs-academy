@@ -1,0 +1,13 @@
+# the academy-league wheel's context (research/rl): the package, the contract, the kernel's source and the wheel's files
+*
+!contract.json
+!rs_rl
+!kernel/Cargo.toml
+!kernel/Cargo.lock
+!kernel/rust-toolchain.toml
+!kernel/src
+!kernel/tests/golden
+!league/bench/pyproject.toml
+!league/bench/LICENSE
+!league/bench/*/environment/practice/opponents
+**/__pycache__

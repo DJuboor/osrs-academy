@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import functools
 import json
 import logging
 import os
@@ -359,19 +360,20 @@ def promote(track: str, challenger: str, change: str = "", archive: bool = True,
     return won
 
 
-def kernel_duels(ckpt: str, ev: dict, threads: int = 4) -> list[dict]:
+def kernel_duels(ckpt: str, ev: dict, threads: int = 4, device: str = "cpu") -> list[dict]:
     """A column's eval set in the kernel: [ckpt] on the first side of ev's `pairs` pairs a build (each of ev's `builds`
     fixed to it, or drawn each fight by a gear draw's name: held, bots; ev's `arms` opens env_reset's arms for them), the kernel's scripted `vs` on the second (a Duel Arena bot for "bot"), at ev's attack speed, a fixed `delay` (the league's one-tick
     click) and `seed`; each pair's first fight only. ev's `engage` false lets neither side be made to attack on a due
     tick (the Duel Arena's free fight); ev's `union` widens the space to those tasks' (a one-model checkpoint's). A row
-    a fight: build, pair, the result for the checkpoint (a win, a loss, a draw or a timeout as a draw), ticks."""
+    a fight: build, pair, the result for the checkpoint (a win, a loss, a draw or a timeout as a draw), ticks. The policy
+    plays on [device]; the kernel steps on the CPU."""
     import torch
 
     from .compare import Kernel
     from .fast import Reactions
     from .kernel import KernelDuelEnv
     said = {"burst": {"role": "main", "maxed": True, "burst": True}, "maxed": {"role": "main", "maxed": True}, "bot": True}[ev["vs"]]
-    K = Kernel({"task": "duel_macro_mixed", "union": ev.get("union", ())}, threads, "cpu", None)
+    K = Kernel({"task": "duel_macro_mixed", "union": ev.get("union", ())}, threads, device, None)
     net = K.net(ckpt)
     builds, pairs = ev["builds"], ev["pairs"]
     P = pairs * len(builds)
@@ -381,19 +383,19 @@ def kernel_duels(ckpt: str, ev: dict, threads: int = 4) -> list[dict]:
     env.kits = [None if r % 2 else builds[r // 2 // pairs] for r in range(n)]
     env.reset(seed=ev["seed"])
     torch.manual_seed(ev["seed"])
-    d = torch.full((n,), int(ev["delay"]), dtype=torch.long)
+    d = torch.full((n,), int(ev["delay"]), dtype=torch.long, device=K.dev)
     react = Reactions(n, K.heads, K.dev)
     prev, live = np.zeros(n, bool), np.ones(P, bool)
     out: list[dict] = []
     with torch.no_grad():
         for t in range(int(ev.get("ticks", 3000))):
-            raw, mk = torch.from_numpy(env.rows.copy()), torch.from_numpy(env.masks.copy())
+            raw, mk = torch.from_numpy(env.rows.copy()).to(K.dev), torch.from_numpy(env.masks.copy()).to(K.dev)
             union, _ = K.act(net, K.wire.flat(raw, d, react.held(d), react.uni), K.wire.mask(mk, raw))
             sent = react.land(K.to_source(union), union, d)
-            gone = torch.from_numpy(prev)
+            gone = torch.from_numpy(prev).to(K.dev)
             sent[:, 0].masked_fill_(gone, -1)
             react.made.masked_fill_(gone, 0)
-            env.tick(np.ascontiguousarray(sent.to(torch.int32).numpy()))
+            env.tick(np.ascontiguousarray(sent.to(torch.int32).cpu().numpy()))
             ended = (env.term | env.trunc).astype(bool)
             won = env.info[:, 2] > 0
             for p in np.flatnonzero(live & ended[0::2]):
@@ -463,6 +465,7 @@ def main() -> None:
     ap.add_argument("ckpt", nargs="*", help="the checkpoint, as the trainer containers see it (/runs/<run>/checkpoints/uNNNNN.pt); column: KEY CKPT ...")
     ap.add_argument("--runs", help="column: rl-runs, where each checkpoint's league folder gets <key>.json for rs_rl.board")
     ap.add_argument("--threads", type=int, default=4, help="column: the kernel's and torch's threads")
+    ap.add_argument("--device", default="cuda", help="column: where the policy plays (cpu where there is no GPU)")
     ap.add_argument("--change", default="", help="promote: the one thing the challenger changed")
     ap.add_argument("--keep-run", action="store_true", help="promote: archive no run")
     args = ap.parse_intermixed_args()  # column: options between its key and checkpoints
@@ -472,7 +475,8 @@ def main() -> None:
         torch.set_num_threads(args.threads)
         key, *ckpts = args.ckpt
         for ck in ckpts:
-            d = column(args.track, key, ck, runs=pathlib.Path(args.runs) if args.runs else None, threads=args.threads)
+            d = column(args.track, key, ck, runs=pathlib.Path(args.runs) if args.runs else None, threads=args.threads,
+                       play=functools.partial(kernel_duels, device=args.device))
             print(f"{args.track} {key} {tag(ck)}: {json.dumps({k: v for k, v in d.items() if k not in ('samples', 'eval')})}", flush=True)
         return
     args.ckpt = args.ckpt[0] if args.ckpt else None
