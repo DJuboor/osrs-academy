@@ -93,7 +93,8 @@ def fit(checkpoint: str, rows: list[dict[str, np.ndarray]], epochs: int = 3, lr:
     with torch.no_grad():  # a row whose action its masks close (a closed option's log probability the masks' floor) cannot be fitted
         ok = torch.cat([(net.evaluate(x[i:i + batch].to(device).float(), m[i:i + batch].to(device), u[i:i + batch].to(device))[0] > CLOSED).cpu()
                         for i in range(0, len(x), batch)])
-    log.info("%d of %d rows within their masks", int(ok.sum()), len(ok))
+    at = np.cumsum([0] + [len(r["u"]) for r in rows])
+    log.info("rows within their masks: %s", ", ".join(f"{int(ok[at[k]:at[k + 1]].sum())} of {at[k + 1] - at[k]}" for k in range(len(rows))))
     x, m, u = x[ok], m[ok], u[ok]
     net.train()
     params = [p for n, p in net.named_parameters() if not n.startswith("critic")]
