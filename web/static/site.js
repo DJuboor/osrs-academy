@@ -763,7 +763,7 @@ function ladderSection(status, d, arenas) {
         + `<td>${esc(b.about)}</td><td class="t">${fmt(b.registered)}/${fmt(b.size)}</td><td class="t">${coins(b.fee)}</td><td>${soon(b.starts_in_s)}</td></tr>`).join('')
         : '<tr><td colspan="6" class="dim lg-empty">No tournaments on this world.</td></tr>';
     $('#ld-done').tBodies[0].innerHTML = (t.recent || []).length ? t.recent.map(b => `<tr><td>Registrar ${b.registrar}</td><td>${esc(b.about)}</td>`
-        + `<td>${esc((b.placed || [])[0] || '-')}${b.ended ? ` <small>${ago(b.ended)}</small>` : ''}</td><td>${esc((b.placed || [])[1] || '-')}</td>`
+        + `<td>${esc((b.placed || [])[0] || '-')}${b.ended ? ` <small>${ago(b.ended)}</small>` : ''}</td><td>${Object.entries(b.paid || {}).map(([n, c]) => `${esc(n)} ${coins(c)}`).join(', ') || '-'}</td>`
         + `<td class="t">${coins(Object.values(b.paid || {}).reduce((x, y) => x + y, 0))}</td></tr>`).join('')
         : '<tr><td colspan="5" class="dim lg-empty">No tournament has finished yet this season.</td></tr>';
     msg.className = 'msg'; msg.textContent = stale(d);
