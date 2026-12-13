@@ -1,0 +1,278 @@
+# SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
+"""duel-byok's kits: a bot brings its own, as the live Ladder's bring-your-own-kit duels take them
+(server/src/main/platform/live/Ladder.kt: BUDGETS, BUILDS, check, worth, anchorKit), on the kernel's loadout text.
+
+A kit is a loadout's text as the kernel's Build::text writes it (stats=...;sets=...;items=...;food=IDxN;combo=IDxN;
+pots=...;boosts=...;eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=). It fights at its build bracket's
+stats, whatever its text says (in_bracket), and must pass check: made of the kit table's pieces and supplies and the
+pieces a tier down puts in their place, each piece worn in its own slot at the bracket's levels, no two pieces in one
+slot of a set or a two-handed weapon with a shield, at most 28 slots carried, a book and prayers the bracket reaches,
+and worth at most the budget bracket's coins at the Grand Exchange's guide prices (price). A kit
+that fails, or a bot that brings none, fights in the bracket's anchor kit: of the kit table's kits and each a tier down,
+the one worth most that passes.
+
+ITEMS (byok_items.json, `python -m rs_rl.byok table <item_configs.json> <item-values.json>` from server/data) holds each
+allowed item's name, slot, requirements, whether it is two-handed, and its price: the guide the world's exchange starts
+it at (item-values.json), or for an item the exchange does not list its high alchemy value (Ladder.price's fallback),
+fixed so that a grade does not move with the market.
+"""
+from __future__ import annotations
+
+import argparse
+import ctypes
+import functools
+import json
+import pathlib
+import sys
+
+BUDGETS: dict[str, int | None] = {"1m": 1_000_000, "10m": 10_000_000, "unlimited": None}
+# the stats a bracket fights at, in the text's order: attack, defence, strength, hitpoints, ranged, prayer, magic
+BUILDS: dict[str, tuple[int, ...]] = {"pure": (99, 1, 99, 99, 99, 52, 99), "zerker": (99, 45, 99, 99, 99, 52, 99),
+                                       "main": (99, 99, 99, 99, 99, 99, 99)}
+SKILLS = ("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic")
+TABLE = ("pure", "tribrid", "nh", "main", "zerker_budget", "zerker_mid", "zerker_bis", "runepure_budget", "runepure_mid",
+         "runepure_bis", "med_budget", "med_mid", "med_bis", "void", "f2p", "nh_dbow")  # the kit table (Duel.KITS)
+TIER_DOWN = {4151: 4587, 11724: 3140, 11726: 4087, 6916: 4091, 6924: 4093, 2503: 2501, 2497: 2495, 11283: 8850, 6585: 1712,
+             1712: 1731, 6570: 6568, 10828: 1163, 11732: 4131}  # Duel.TIER_DOWN
+HEALS = (385, 373, 379, 333, 3144)  # Duel.HEALS: shark, swordfish, lobster, trout, cooked karambwan
+KARAMBWAN = 3144
+POTIONS = ((2436, 145, 147, 149), (2440, 157, 159, 161), (2434, 139, 141, 143), (2444, 169, 171, 173), (6685, 6687, 6689, 6691),
+           (3024, 3026, 3028, 3030))  # the pots field's kinds, 4 doses first (the kernel's POTIONS)
+RUNES = ((560, 120), (565, 80), (555, 120), (566, 10))  # runes=1: the barrages' (Duel.TRIBRID.runes)
+VENGE_RUNES = ((9075, 80), (560, 40), (557, 200))  # book=lunar: Vengeance's (Duel.VENGE_RUNES)
+# the boosts a kit may name (PrayerType ordinals): their Prayer and Defence levels
+PRAYERS = {6: (13, 0), 7: (16, 0), 14: (31, 0), 15: (34, 0), 26: (70, 70)}
+EAGLE, MYSTIC, SMITE = 44, 45, 52  # the Prayer levels of Eagle Eye, Mystic Might and Smite
+BOOKS = ("modern", "ancient", "lunar")
+# Every quest the kit table's kits and their tiers down name (Ladder.QUESTS): a kit's pieces are all wearable
+QUESTS = ("LOST_CITY", "DEATH_PLATEAU", "MONKEY_MADNESS", "DESERT_TREASURE", "THE_FREMENNIK_ISLES", "RECIPE_FOR_DISASTER",
+          "THE_FREMENNIK_TRIALS", "SUMMERS_END", "DRAGON_SLAYER", "ANIMAL_MAGNETISM")
+ITEMS_PATH = pathlib.Path(__file__).with_name("byok_items.json")
+
+
+class KitError(ValueError):
+    """Why a kit is not one a bracket takes."""
+
+
+def parse(text: str) -> dict:
+    """A loadout's text as fields (the kernel's gear::parse): ints, lists and (id, count) pairs; KitError for text that
+    is no loadout."""
+    try:
+        f = dict(x.split("=", 1) for x in text.strip().split(";") if "=" in x)
+        ints = lambda v: [int(x) for x in v.split(",")] if v else []  # noqa: E731
+        pair = lambda v: tuple(int(x) for x in v.split("x"))  # noqa: E731
+        k = {"stats": ints(f["stats"]), "sets": [ints(s) for s in f["sets"].split("/")], "items": ints(f["items"]),
+             "food": pair(f["food"]), "combo": pair(f["combo"]), "pots": ints(f["pots"]), "boosts": ints(f["boosts"]),
+             "eagle": f["eagle"] == "1", "mystic": f["mystic"] == "1", "smite": f["smite"] == "1", "ammo": pair(f["ammo"]),
+             "runes": f["runes"] == "1", "book": f["book"], "quests": f.get("quests", ""),
+             "more_runes": [pair(r) for r in f["more_runes"].split(",")] if f.get("more_runes") else []}
+    except (KeyError, ValueError) as e:
+        raise KitError(f"kit: a loadout as the kernel's Build::text writes it ({e})") from None
+    if len(k["stats"]) != 7 or len(k["pots"]) != 6 or len(k["food"]) != 2 or len(k["combo"]) != 2 or len(k["ammo"]) != 2:
+        raise KitError("kit: stats has 7 levels, pots 6 counts, food, combo and ammo an IDxN each")
+    return k
+
+
+def text(k: dict) -> str:
+    """[k] (parse's fields) as the kernel's loadout text."""
+    j = lambda xs: ",".join(str(x) for x in xs)  # noqa: E731
+    s = (f"stats={j(k['stats'])};sets={'/'.join(j(x) for x in k['sets'])};items={j(k['items'])};food={k['food'][0]}x{k['food'][1]};"
+         f"combo={k['combo'][0]}x{k['combo'][1]};pots={j(k['pots'])};boosts={j(k['boosts'])};eagle={int(k['eagle'])};"
+         f"mystic={int(k['mystic'])};smite={int(k['smite'])};ammo={k['ammo'][0]}x{k['ammo'][1]};runes={int(k['runes'])};"
+         f"book={k['book']};quests={k['quests']}")
+    return s + (f";more_runes={','.join(f'{i}x{n}' for i, n in k['more_runes'])}" if k["more_runes"] else "")
+
+
+def in_bracket(k: dict, build: str) -> dict:
+    """[k] as [build]'s bracket fights it: the bracket's stats, the kit table's quests done (Ladder.inBracket)."""
+    return {**k, "stats": list(BUILDS[build]), "quests": ",".join(QUESTS)}
+
+
+@functools.cache
+def _lib():
+    from .kernel import load
+    lib = load()
+    lib.rsk_kit_text.argtypes = [ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p, ctypes.c_size_t]
+    lib.rsk_kit_text.restype = ctypes.c_size_t
+    return lib
+
+
+def kit_text(name: str, down: bool = False) -> str:
+    """A kit of the kernel's kits by name (rs_rl.kernel.KITS), a tier down with [down], as its loadout text."""
+    from .kernel import KITS
+    buf = ctypes.create_string_buffer(4096)
+    n = _lib().rsk_kit_text(KITS[name], int(down), buf, len(buf))
+    if not n:
+        raise KeyError(name)
+    return buf.value.decode()
+
+
+def price(item: int) -> int:
+    """An allowed item's price in coins (ITEMS)."""
+    return items()[item]["price"]
+
+
+@functools.cache
+def items() -> dict[int, dict]:
+    """ITEMS: each allowed item's name, slot (0-13, -1 for a supply), requirements ({stat index: level}),
+    two-handedness and price."""
+    raw = json.loads(ITEMS_PATH.read_text())
+    return {int(i): {**v, "reqs": {int(s): lv for s, lv in v["reqs"].items()}} for i, v in raw.items()}
+
+
+def stacks(k: dict) -> list[tuple[int, int]]:
+    """What [k] carries in stacks, (id, count) each: ammunition, runes, potions, food, karambwans."""
+    out = [k["ammo"]] if k["ammo"][0] > 0 else []
+    out += list(RUNES) if k["runes"] else []
+    out += list(VENGE_RUNES) if k["book"] == "lunar" else []
+    out += list(k["more_runes"])
+    out += [(POTIONS[i][0], n) for i, n in enumerate(k["pots"]) if n > 0]
+    out += [p for p in (k["food"], k["combo"]) if p[1] > 0]
+    return out
+
+
+def gear(k: dict) -> list[int]:
+    """[k]'s pieces, each once: its sets' and its items."""
+    return list(dict.fromkeys(i for s in k["sets"] + [k["items"]] for i in s if i))
+
+
+def worth(k: dict) -> int:
+    """What [k] is worth: each piece once, and every stack whole."""
+    return sum(price(i) for i in gear(k)) + sum(price(i) * n for i, n in stacks(k))
+
+
+@functools.cache
+def allowed() -> frozenset[int]:
+    """The pieces and supplies a kit is made of: the kit table's (gear, ammunition, runes, every dose of its potions,
+    food) and the pieces a tier down puts in their place, and the foods."""
+    ids: set[int] = set(TIER_DOWN.values()) | set(HEALS)
+    for name in TABLE:
+        k = parse(kit_text(name))
+        ids |= set(gear(k)) | {i for i, _ in stacks(k)}
+        ids |= {d for i, n in enumerate(k["pots"]) if n > 0 for d in POTIONS[i]}
+    return frozenset(ids)
+
+
+def check(k: dict, budget: int | None) -> int:
+    """Checks [k] (in its bracket: in_bracket) for [budget] (None: none) and returns its worth; why not: a KitError."""
+    lv = k["stats"]
+    sets, its, table = k["sets"], [i for i in k["items"] if i], items()
+    if not sets or len(sets) > 4 or any(len(s) > 12 for s in sets) or len(its) > 12:
+        raise KitError("a kit has 1-4 sets of at most 12 pieces and at most 12 items")
+    pieces, st = gear(k), stacks(k)
+    bad = next((i for i in pieces + [i for i, _ in st] if i not in allowed()), None)
+    if bad is not None:
+        raise KitError(f"{bad} is not on the list: the kit table's pieces, supplies and their tier-down pieces")
+    if any(not 0 <= n <= 10_000 for _, n in st):
+        raise KitError("a stack holds 0 to 10,000")
+    if k["food"][1] > 0 and k["food"][0] not in HEALS:
+        raise KitError(f"food is one of {HEALS}")
+    if k["combo"][1] > 0 and k["combo"][0] != KARAMBWAN:
+        raise KitError("the combo food is the cooked karambwan")
+    for i in pieces + ([k["ammo"][0]] if k["ammo"][0] > 0 else []):
+        it = table.get(i)
+        if it is None or not 0 <= it["slot"] <= 13:
+            raise KitError(f"{i} is not worn")
+        for s, need in it["reqs"].items():
+            if need > lv[s]:
+                raise KitError(f"{it['name']} asks {need} {SKILLS[s]}; the bracket has {lv[s]}")
+    for n, s in enumerate(sets):
+        slots = [table[i]["slot"] for i in s if i]
+        if len(slots) != len(set(slots)):
+            raise KitError(f"gear {n + 1} wears two pieces in one slot")
+        if 5 in slots and any(table[i]["two_handed"] for i in s if i):
+            raise KitError(f"gear {n + 1}: a two-handed weapon and a shield")
+    first = set(sets[0])
+    carried = len({i for i in [i for s in sets[1:] for i in s] + its if i and i not in first})
+    rune_kinds = len(RUNES if k["runes"] else ()) + len(VENGE_RUNES if k["book"] == "lunar" else ()) + len(k["more_runes"])
+    carried += sum(k["pots"]) + rune_kinds + k["food"][1] + k["combo"][1]
+    if carried > 28:
+        raise KitError(f"the kit carries {carried} slots' worth; the pack has 28")
+    if k["book"] not in BOOKS:
+        raise KitError(f"book is one of {BOOKS}")
+    if k["book"] == "lunar" and lv[1] < 40:
+        raise KitError("the Lunar book asks 40 Defence")
+    for p in k["boosts"]:
+        if p not in PRAYERS:
+            raise KitError(f"boosts are PrayerType ordinals of {sorted(PRAYERS)}")
+        if PRAYERS[p][0] > lv[5] or PRAYERS[p][1] > lv[1]:
+            raise KitError(f"prayer {p} asks {PRAYERS[p][0]} Prayer and {PRAYERS[p][1]} Defence")
+    for on, need, name in ((k["eagle"], EAGLE, "Eagle Eye"), (k["mystic"], MYSTIC, "Mystic Might"), (k["smite"], SMITE, "Smite")):
+        if on and need > lv[5]:
+            raise KitError(f"{name} asks {need} Prayer")
+    w = worth(k)
+    if budget is not None and w > budget:
+        raise KitError(f"the kit is worth {w:,} coins at the Grand Exchange's prices; the bracket's budget is {budget:,}")
+    return w
+
+
+def seal(kit: str | None, budget: str, build: str) -> tuple[str, int] | None:
+    """A bot's kit for the brackets, in its bracket and checked: its text and worth; None when it is no kit the
+    brackets take."""
+    if not isinstance(kit, str):
+        return None
+    try:
+        k = in_bracket(parse(kit), build)
+        return text(k), check(k, BUDGETS[budget])
+    except KitError:
+        return None
+
+
+@functools.cache
+def anchor(budget: str, build: str) -> tuple[str, int]:
+    """The brackets' anchor kit (Ladder.anchorKit): of the kit table's kits and each a tier down, in the bracket, the
+    one worth most that passes check; its text and worth."""
+    best: tuple[str, int] | None = None
+    for name in TABLE:
+        for down in (False, True):
+            got = seal(kit_text(name, down), budget, build)
+            if got and (best is None or got[1] > best[1]):
+                best = got
+    if best is None:
+        raise KitError(f"no kit of the table passes {budget}/{build}")
+    return best
+
+
+# The game's high alchemy values (ItemDefinition.getAlchemyValue) of the allowed items the exchange does not list
+UNLISTED = {10499: 600, 10551: 12000, 11283: 500000, 11664: 5911, 2414: 60, 6570: 36000, 7460: 3000, 7462: 60000,
+            8839: 28800, 8840: 27000, 8842: 3631, 8850: 1}
+
+
+def table(configs: pathlib.Path, values: pathlib.Path) -> dict:
+    """ITEMS from item_configs.json and item-values.json: every allowed item's name, slot, requirements,
+    two-handedness and price."""
+    by_id = {int(e["id"]): e for e in json.loads(configs.read_text())}
+    guide = {int(i): int(v) for i, v in json.loads(values.read_text())["items"].items()}
+    out = {}
+    for i in sorted(allowed()):
+        e = by_id[i]
+        reqs = {}
+        for part in (e.get("requirements") or "").split("-"):
+            if part.strip("{}"):
+                s, need = (int(x) for x in part.strip("{}").split(","))
+                if s < 7:  # Skills' ids 0-6 are the text's stats in its order
+                    reqs[s] = need
+        out[str(i)] = {"name": e["name"], "slot": int(e.get("equipment_slot") or -1), "reqs": reqs,
+                       "two_handed": e.get("two_handed") == "true", "price": guide[i] if i in guide else UNLISTED[i]}
+    return out
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(prog="python -m rs_rl.byok", description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("table", help="write byok_items.json from server/data's configs/item_configs.json and academy/item-values.json")
+    s.add_argument("configs", type=pathlib.Path)
+    s.add_argument("values", type=pathlib.Path)
+    sub.add_parser("anchors", help="each bracket's anchor kit and worth")
+    a = ap.parse_args(argv)
+    if a.cmd == "table":
+        ITEMS_PATH.write_text(json.dumps(table(a.configs, a.values), indent=1, sort_keys=True) + "\n")
+    else:
+        for b in BUDGETS:
+            for d in BUILDS:
+                t, w = anchor(b, d)
+                sys.stdout.write(f"{b}/{d} {w:,}\n{t}\n")
+
+
+if __name__ == "__main__":
+    main()

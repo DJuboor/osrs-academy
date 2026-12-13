@@ -111,7 +111,7 @@ kernel-trained checkpoint plays unchanged in the live game.
 | `rs_rl/league.py`, `versus.py`, `table.py`, `league/` | The eval layer: fixed eval sets and their champions, a tie/beat/loss verdict on intervals, one Bradley-Terry table that can hold people, bots, language-model agents and checkpoints on the duel |
 | `rs_rl/read.py` | The released model's read: a reader a task at that read's sizes and seeds, and its score into `versus`' readings |
 | `rs_rl/fight.py`, `seats.py` | Serving: a checkpoint playing a character in the live game |
-| `league/bench/`, `rs_rl/botview.py`, `grade.py`, `botrun.py`, `knowledge.py`, `academy.py`, `leagueboard.py` | The Academy League's Bench (MIT): Harbor tasks in which a coding agent writes a bot in 30 minutes, the bot view the kernel and the live `ladder_step` share, the grader with the bot in its own process, the game's `lookup` and `wiki` offline, and the board (`web/league.json`). `just bench <model>` runs sessions, `just league <bot.py>` practises; `league/bench/guide.md` is the bot writer's guide |
+| `league/bench/`, `rs_rl/botview.py`, `grade.py`, `botrun.py`, `knowledge.py`, `academy.py`, `leagueboard.py` | The Academy League's Bench (MIT): Harbor tasks in which a coding agent writes a bot in 30 minutes, the bot view the kernel and the live `ladder_step` share, the grader with the bot in its own process, the game's `lookup` and `wiki` offline, and the board (`web/league.json`; `league/bench/reference.json` adds our released checkpoint as an unranked reference row, played on the host's GPU). `just bench <model>` runs sessions, `just league <bot.py>` practises; `league/bench/guide.md` is the bot writer's guide |
 | `experiments.jsonl` | Every result and pre-registration, one JSON row each. The released model's read is `rs_rl.read`; the other `rl-meas/...` scripts and files its rows cite were scratch on the training host and are not in the repository |
 | `pool.sh`, `sched.py` | On a training host: the engine-backed worlds, trainers and arenas in containers; the GPU's run queue (`rl-runs/queue.txt`). `just research rl push` copies `research/rl/` there |
 
@@ -152,7 +152,7 @@ The weights are not in the repository: download
 `https://osrs-academy.org/research/files/models/r39-v4p-s2-u01114.pt` (sha256
 `6a744d3a035342c05573601239ca4091cb1b24395cb1cac06f3c856ad46d9ccc`; `index.json`, `SHA256SUMS` and this card are beside
 it under `/research/files/`). The weights are licensed **CC BY 4.0** (`LICENSE-weights.txt` there has the attribution to
-give); the code is MIT, the kernel AGPL-3.0 (Licence, below). What is hosted is these files and, as the public benchmark, the Duel Arena's wall of
+give); the code is MIT, the kernel AGPL-3.0 (the Licence in research/rl/README.md). What is hosted is these files and, as the public benchmark, the Duel Arena's wall of
 champions in the live game; the simulator is not hosted, it runs on your machine.
 
 ```bash
@@ -182,8 +182,10 @@ actions = policy(obs, info["mask"])          # a batch's observation and masks i
 
 Scores of this checkpoint (`experiments.jsonl` `r39-v4-result`, 95% intervals), a different measure from the quick
 start's simpler `eval`. `rs_rl.read` reads every kernel row below at that read's sizes and seeds (Duel and Bosses are the
-engine's, `rs_rl.pvp score` and `rs_rl.boss` on a lockstep world); the scores are the release tree's, and the current
-kernel reads Fist of Guthix lower, 999 [918, 1,085] (`r39-v4-reread`):
+engine's, `rs_rl.pvp score` and `rs_rl.boss` on a lockstep world), and its `score` turns that read's logs into the same
+94 readings. The scores are the release tree's: today's kernel, changed since, reads two rows lower, Fist of Guthix at
+999-1,091 charges in three reads (999 [918, 1,085]) and Any gear at 0.35 [0.31, 0.40], and the release's own readers
+read the same on it (`r39-v4-reread`, `r39-v4-reread-cuda`):
 
 ```bash
 uv run python -m rs_rl.read wild models/r39-v4p-s2-u01114.pt --out read    # read/wild-<who>.log; --device cpu without a GPU

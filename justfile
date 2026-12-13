@@ -273,7 +273,8 @@ league *args:
     #!/usr/bin/env bash
     set -uo pipefail
     if [ $# -eq 0 ]; then
-      echo "usage: just league <bot.py> [duel-kits|jad]   your bot against the public practice opponents, on fresh seeds"
+      echo "usage: just league <bot.py> [task]   your bot against the public practice opponents, on fresh seeds"
+      echo "       tasks: $(cd research/rl/league/bench && ls -d */ | tr -d / | tr '\n' ' ')"
       echo "       (the bot interface: research/rl/league/bench/guide.md; a starter: research/rl/league/bench/<task>/environment/starter.py)"
       exit 2
     fi

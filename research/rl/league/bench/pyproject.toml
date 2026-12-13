@@ -20,4 +20,4 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["rs_rl"]
-artifacts = ["rs_rl/*.so", "rs_rl/*.dylib", "rs_rl/contract.json"]
+artifacts = ["rs_rl/*.so", "rs_rl/*.dylib", "rs_rl/contract.json", "rs_rl/practice/*/*.py"]

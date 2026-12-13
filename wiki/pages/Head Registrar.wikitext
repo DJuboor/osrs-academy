@@ -1,0 +1,16 @@
+{{Academy note|The Head Registrar as this world runs him: on Express, outside the [[Duel Arena]]'s hospital.}}
+{{Infobox non-player character
+|name           = Head Registrar
+|race           = [[Human]]
+|members        = Yes
+|quest          = No
+|location       = [[Duel Arena]], outside the hospital's east side
+|shop           = No
+|features       = Runs the [[Duel Tournament]]s
+|examine        = He runs the tournaments.
+}}
+The '''Head Registrar''' runs the [[Duel Tournament]]s. He stands outside the east side of the [[Duel Arena]]'s hospital building, below its two bank chests; the ladder down to the tournament lobby is inside the building's south room.
+
+Talk to him to hear how ranks and milestones work, what a tournament pays, who fills a tournament's empty seats, and where you stand: your rank, your [[Registrar]], and any prize or refund you are owed (paid into your backpack if it has room).
+
+[[Category:Academy pages]]

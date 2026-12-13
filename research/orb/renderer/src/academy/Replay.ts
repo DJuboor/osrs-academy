@@ -237,6 +237,8 @@ export class Replay {
     log: LogLine[] = [];
     /** The camera holds the fight (until moved by hand). */
     held = true;
+    /** Roofs drawn (the map's switch): off, none above the first fighter's plane. */
+    roofs = true;
 
     private tracks = new Map<string, Track>();
     private wait = 0; // ms into the current tick
@@ -581,10 +583,11 @@ export class Replay {
         }
     }
 
-    /** The planes drawn: the client's roof rule for the first fighter. */
+    /** The planes drawn: the client's roof rule for the first fighter, or with roofs off none above them. */
     private roofPlane(): number {
         const t = this.tracks.get(this.sides[0]);
-        if (!t) return 3;
+        if (!t) return this.roofs ? 3 : 0;
+        if (!this.roofs) return this.drawLevel(t.x1, t.z1, t.level);
         const sq: any = this.renderer.mapManager.getMap(
             Math.floor(t.x1 / 64),
             Math.floor(t.z1 / 64),

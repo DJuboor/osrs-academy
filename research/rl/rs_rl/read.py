@@ -7,7 +7,7 @@ seeds of that read by default, and the score that turns their outputs into rs_rl
 A reader writes <out>/<task>-<who>.log (what it prints, its arguments first; caves and jad also their rows to
 <task>-<who>.jsonl); <who> is the checkpoint's run and update unless named. The policy plays on --device (cuda, as
 the read did; cpu where there is none) with torch's memory on the GPU capped at --cap of it; gear, botgear and free are
-rs_rl.league's duel columns, which play on the CPU. `score` reads every reader's output in a folder, and the engine's
+rs_rl.league's duel columns. `score` reads every reader's output in a folder, and the engine's
 duel and pvm reads beside them (rs_rl.pvp score's duel-<who>/fights.jsonl, rs_rl.boss' pvm-<who>/fights.jsonl), into
 <dir>/readings.jsonl: a row a task and <who>, its mean and 95% interval (a bootstrap over episodes, a Wilson interval
 for a share of kills), and prints rs_rl.versus' table of them.
@@ -459,7 +459,7 @@ def column(a, say) -> None:
     from .mix import UNION
     key = {"gear": "gear_held", "botgear": "bot_gear"}[a.task]
     ev = league.column_of(league.load("pvp"), key)["eval"] | {"union": UNION}
-    doc = league.column_doc(a.ckpt, ev, league.kernel_duels(a.ckpt, ev, a.threads))
+    doc = league.column_doc(a.ckpt, ev, league.kernel_duels(a.ckpt, ev, a.threads, a.device))
     say(json.dumps({"key": key, "ckpt": a.ckpt} | {k: v for k, v in doc.items() if k not in ("samples", "eval")}))
 
 
@@ -471,7 +471,7 @@ def free(a, say) -> None:
     from .mix import UNION
     ev = {"kernel": "duel", "vs": "maxed", "builds": ["pure", "tribrid", "nh", "main"], "pairs": a.pairs, "seed": 11, "attack_speed": 2.0, "delay": 1,
           "engage": False, "union": UNION}
-    rows = league.kernel_duels(a.ckpt, ev, a.threads)
+    rows = league.kernel_duels(a.ckpt, ev, a.threads, a.device)
     rng = np.random.default_rng(0)
     out = {"ckpt": a.ckpt, "fights": len(rows)}
     for res in ("win", "draw", "loss"):
@@ -482,7 +482,6 @@ def free(a, say) -> None:
 
 READERS = {"caves": caves, "jad": jad, "wild": escape, "bounty": escape, "fog": fog, "pit": pit, "castlewars": castlewars,
            "stealingcreation": stealingcreation, "kite": seat, "corp": seat, "gear": column, "botgear": column, "free": free, "zilyana": zilyana}
-GPU = {"caves", "jad", "wild", "bounty", "fog", "pit", "castlewars", "stealingcreation", "kite", "corp", "zilyana"}  # the policy on --device
 
 
 # The score: the readers' outputs (and the engine's duel and pvm reads) as rs_rl.versus readings.
@@ -585,9 +584,8 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--out", type=pathlib.Path, default=pathlib.Path("."), help="where <task>-<who>.log goes (default .)")
         p.add_argument("--who", default=None, help="the label in the file names and readings (default: the checkpoint's run and update)")
         p.add_argument("--threads", type=int, default=threads, help="the kernel's threads")
-        if name in GPU:
-            p.add_argument("--device", default="cuda", help="where the policy plays (default cuda)")
-            p.add_argument("--cap", type=float, default=0.05, help="torch's share of the GPU's memory on cuda (0: no cap)")
+        p.add_argument("--device", default="cuda", help="where the policy plays (default cuda)")
+        p.add_argument("--cap", type=float, default=0.05, help="torch's share of the GPU's memory on cuda (0: no cap)")
         for k, v in sizes.items():
             p.add_argument(f"--{k}", type=type(v), default=v)
         return p
@@ -613,7 +611,7 @@ def main(argv: list[str] | None = None) -> None:
         print(show(table(rows)))
         print(len(rows), "readings to", a.dir / "readings.jsonl")
         return
-    if getattr(a, "device", "cpu").startswith("cuda") and a.cap:
+    if a.device.startswith("cuda") and a.cap:
         import torch
         torch.cuda.set_per_process_memory_fraction(a.cap)
     a.who = a.who or name_of(a.ckpt)

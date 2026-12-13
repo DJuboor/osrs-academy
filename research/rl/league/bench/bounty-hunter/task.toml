@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
+# The Academy League's Bench: bounty-hunter. A 30-minute session writes /app/bot.py; a separate verifier with no network grades it
+# against the hidden panel on the private seeds (tests/seeds.sha256 is their published hash) and its rating is the reward.
+schema_version = "1.4"
+artifacts = ["/app/bot.py"]
+
+[metadata]
+benchmark = "academy-league"
+task_version = "1"
+seeds_sha256 = "56cfb20fe5b680b6dde964de8b1b9eea35dd5e72ab53d50f45cefc38c30f8d23"  # the private seeds' hash, published before the season
+category = "pvp"
+
+[agent]
+timeout_sec = 1800.0
+user = "agent"
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]  # the model's API; Harbor adds the session's inference host
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 4
+memory_mb = 8192
+mcp_servers = [{ name = "runescape", transport = "stdio", command = "academy", args = ["mcp"] }]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+network_mode = "no-network"
+user = "root"
+
+[verifier.environment]
+cpus = 4
+memory_mb = 8192

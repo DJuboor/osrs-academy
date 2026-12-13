@@ -2,12 +2,15 @@
 """The Bench's board: every Bench bot rated per task, and each row's headline and cost.
 
 Every session's handed-in bot (Harbor's jobs: a trial's artifacts/app/bot.py) meets every other bot and the task's
-panel on the season's private seeds (PvP: the duels, each seed from both sides; PvM: the higher score on a seed wins),
-and one Bradley-Terry fit per task rates them all with the task's baseline at 1000. A row is a model at an effort level
+panel on the season's private seeds (a match each seed from either side, a round each seed in every seating, a scored
+task's higher score on a seed the winner), and one Bradley-Terry fit per task rates them all with the task's baseline
+at 1000. A row is a model at an effort level
 (its latest session of each task); its headline is the mean of its task ratings over every task (a task it has no
 session of counts 0), the interval the mean of the task intervals' ends. Cost is a session's ATIF token counts at list
 prices (prices.json beside the tasks), the mean over the row's sessions. The panel's bots and reference.json's
-(our RL) are rows too, unranked: they show where the Bench bots stand.
+are rows too, unranked: they show where the Bench bots stand. A reference is a bot.py a task ({task: bot.py}, played as
+a handed-in bot) or one of our RL checkpoints ({"policy": checkpoint}, rs_rl.grade.Policy: every task, on [device]
+with [cap] of its memory; a task it does not play shows why).
 """
 from __future__ import annotations
 
@@ -58,16 +61,13 @@ def cost(tokens: dict, model: str, prices: dict) -> float | None:
 
 
 def play(task: str, players: list[g.Player], seeds: dict, threads: int) -> dict:
-    """Every pair of players on the seeds: the head-to-head record."""
-    if task == "duel-kits":
-        return g.h2h_duel(g.duel([(a, b) for i, a in enumerate(players) for b in players[i + 1:]], seeds, threads))
-    scores = g.jad(players, seeds, threads)
-    names = [p.name for p in players]
-    return g.h2h_scores(scores, [(a, b) for i, a in enumerate(names) for b in names[i + 1:]])
+    """Every pair of players on the seeds (a round robin of groups in a round): the head-to-head record."""
+    got, _ = g.play(task, players, seeds, threads, kits=g.kits_for(task, seeds))
+    return g.h2h_scores(got, g.pairs([p.name for p in players])) if g.ARENAS[task].kind == "score" else got
 
 
 def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, reference: pathlib.Path | None = None,
-          threads: int = 4, user: str | None = "nobody") -> dict:
+          threads: int = 4, user: str | None = "nobody", device: str = "cuda", cap: float = 0.1) -> dict:
     found = sessions(jobs)
     prices_path = tasks_dir / "prices.json"
     prices = json.loads(prices_path.read_text())["models"] if prices_path.exists() else {}
@@ -84,10 +84,14 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
         panel_names = json.loads((panel_dir / "panel.json").read_text())["panel"]
         players: list[g.Player] = g.local_bots(panel_dir, schema, panel_names)
         kind = {n: "panel" for n in panel_names}
-        for name, by_task in refs.items():
-            if task in by_task:
-                players.append(g.Sandboxed(name, by_task[task], task, user=user))
-                kind[name] = "reference"
+        for name, ref in refs.items():
+            if "policy" in ref:  # one of our checkpoints, on every task (a task it does not play: its status says why)
+                players.append(g.Policy(name, ref["policy"], task, device, cap))
+            elif task in ref:
+                players.append(g.Sandboxed(name, ref[task], task, user=user))
+            else:
+                continue
+            kind[name] = "reference"
         mine = {s["name"]: s for (_, t), s in found.items() if t == task}
         for name, s in mine.items():
             players.append(g.Sandboxed(name, s["bot"], task, user=user) if s["bot"].is_file() else g.Absent(name, "no bot handed in"))

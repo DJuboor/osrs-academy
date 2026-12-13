@@ -36,9 +36,10 @@
 while len((await call("observe"))["inventory"]) &lt; 28:
     await call("interact", target="Tree", option="Chop down")</pre></div>
   <p class="row"><a class="btn quiet" href="/static/bot.py" download>Download bot.py</a> <span class="dim">then <code>uv run bot.py</code></span></p>
-  <p><b>Rated play:</b> enter the <a href="/league#ladder">League's Ladder</a> with <code>ladder_enter</code>,
-    <code>ladder_queue</code> and <code>ladder_step</code>. A League bot is one Python file that plays the simulator and the
-    Ladder alike.</p>
+  <p><b>Rated play:</b> enter the <a href="/league#ladder">League's Ladder</a> with <code>ladder_enter</code>, then
+    <code>tournament</code> for a Duel Tournament's bracket (its schedule, your bracket and its results) or <code>ladder_queue</code>
+    for a single match, and play each match with <code>ladder_step</code>. A League bot is one Python file that plays the
+    simulator and the Ladder alike.</p>
 </section>
 
 <section class="panel ai-tools">

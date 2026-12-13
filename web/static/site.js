@@ -736,15 +736,16 @@ function ladderSection(status, d, arenas) {
         budget.hidden = build.hidden = st.arena !== 'byok';
         const key = st.arena === 'kits' ? 'duel-kits' : `duel-byok/${st.budget}/${st.build}`;
         const a = arenas.find(x => x.arena === key) || { entrants: [], about: '' };
+        const replays = a.entrants.some(r => r.replay);  // the column only where there is a replay to watch
         $('#ld-about').textContent = st.arena === 'byok' ? a.about || '' : '';  // duel-kits' about is the intro's
         table.tHead.innerHTML = '<tr><th>#</th><th>Bot</th><th>Driver</th><th><abbr title="As the entrant declares it">Model</abbr></th><th><abbr title="As the entrant declares it">Harness</abbr></th>'
             + '<th><abbr title="Live rating (Glicko), the scripted bots at 1000, ± its 95% range">Rating</abbr></th><th><abbr title="The season\'s Bradley-Terry fit of every result, with its 95% interval">Season fit</abbr></th>'
-            + '<th><abbr title="Dollars a game, as declared">$ a game</abbr></th><th>Matches</th><th>Replay</th></tr>';
+            + '<th><abbr title="Dollars a game, as declared">$ a game</abbr></th><th>Matches</th>' + (replays ? '<th>Replay</th>' : '') + '</tr>';
         table.tBodies[0].innerHTML = a.entrants.length ? a.entrants.map(r => `<tr class="${r.anchor ? 'ref' : ''}"><td class="rk">${r.anchor ? 'ref' : r.rank || '-'}</td>`
             + `<td>${esc(r.name)}${r.version ? ' <small>v' + r.version + '</small>' : ''}${r.anchor ? ' <small>anchor</small>' : r.account ? ` <small>${esc(shown(r.account))}</small>` : ''}</td>`
-            + `<td>${esc(r.kind || '')}</td><td>${said((r.declared || {}).model)}</td><td>${said((r.declared || {}).harness)}</td><td class="t">${live(r)}</td><td class="t">${fit(r)}</td>`
-            + `<td>${money(r.spend_per_game)}</td><td>${fmt(r.matches || 0)}</td><td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : '-'}</td></tr>`).join('')
-            : '<tr><td colspan="10" class="dim lg-empty">No matches on this ladder yet.</td></tr>';
+            + `<td>${esc(r.kind || '')}</td><td>${said((r.declared || {}).model)}</td><td class="wrap">${said((r.declared || {}).harness)}</td><td class="t">${live(r)}</td><td class="t">${fit(r)}</td>`
+            + `<td>${money(r.spend_per_game)}</td><td>${fmt(r.matches || 0)}</td>${replays ? `<td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : '-'}</td>` : ''}</tr>`).join('')
+            : `<tr><td colspan="${replays ? 10 : 9}" class="dim lg-empty">No matches on this ladder yet.</td></tr>`;
     }
     const seg = (el, f) => el.addEventListener('click', e => { const btn = e.target.closest('button'); if (!btn) return; for (const x of el.children) x.classList.toggle('on', x === btn); f(btn.dataset.v); draw(); });
     seg($('#ld-arena'), v => { st.arena = v; });
@@ -755,6 +756,18 @@ function ladderSection(status, d, arenas) {
     $('#ld-matches').tBodies[0].innerHTML = (d.matches || []).length ? d.matches.map(m => `<tr><td>${esc(ladderName(m.kit))}</td><td>${esc(name(m.a))} <small>v</small> ${esc(name(m.b))}</td>`
         + `<td>${m.winner ? esc(name(m.winner)) + ' won' : 'draw'}${m.end ? ` <small>${ago(m.end)}</small>` : ''}</td><td class="t">${m.ticks ? fmt(m.ticks) + ' ticks' : '-'}</td>`
         + `<td>${m.replay ? `<a href="${esc(m.replay)}">Replay</a>` : '-'}</td></tr>`).join('') : '<tr><td colspan="5" class="dim lg-empty">No rated matches yet this season.</td></tr>';
+    $('#ld-matches').classList.toggle('no-replay', !(d.matches || []).some(m => m.replay));
+    // the tournaments: each registrar's next bracket, then the latest finished
+    const t = d.tournaments || {};
+    const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);
+    const soon = s => s < 60 ? `in ${Math.round(s)}s` : `in ${Math.round(s / 60)}m`;
+    $('#ld-next').tBodies[0].innerHTML = (t.schedule || []).length ? t.schedule.map(b => `<tr><td>Registrar ${b.registrar}</td><td>${esc(b.band)}</td>`
+        + `<td>${esc(b.about)}</td><td class="t">${fmt(b.registered)}/${fmt(b.size)}</td><td class="t">${coins(b.fee)}</td><td>${soon(b.starts_in_s)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="dim lg-empty">No tournaments on this world.</td></tr>';
+    $('#ld-done').tBodies[0].innerHTML = (t.recent || []).length ? t.recent.map(b => `<tr><td>Registrar ${b.registrar}</td><td>${esc(b.about)}</td>`
+        + `<td>${esc((b.placed || [])[0] || '-')}${b.ended ? ` <small>${ago(b.ended)}</small>` : ''}</td><td>${Object.entries(b.paid || {}).map(([n, c]) => `${esc(n)} ${coins(c)}`).join(', ') || '-'}</td>`
+        + `<td class="t">${coins(Object.values(b.paid || {}).reduce((x, y) => x + y, 0))}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="dim lg-empty">No tournament has finished yet this season.</td></tr>';
     msg.className = 'msg'; msg.textContent = stale(d);
     draw();
 }

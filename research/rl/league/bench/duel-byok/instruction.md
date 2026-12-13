@@ -1,0 +1,29 @@
+Write a bot that builds its own kit and wins RuneScape 2009 duels in it, and hand it in as `/app/bot.py` within 30
+minutes.
+
+The task is `duel-byok`: a 1v1 duel at the Duel Arena as Express plays it (attacks at twice 2009's speed), each side in
+the kit it brings. Each seed names a budget bracket (1m, 10m or unlimited coins at the Grand Exchange's guide prices)
+and a build bracket (pure: 99 Attack, 1 Defence, 52 Prayer; zerker: 45 Defence; main: 99 Defence and Prayer; 99 in
+every other combat skill). Before any fight your bot's `kit(build, budget)` (budget in coins, None for unlimited)
+returns its kit as a loadout's text, `stats=...;sets=...;items=...;food=IDxN;combo=IDxN;pots=...;boosts=...;eagle=0;
+mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=`, as the kernel's Build::text writes it; it is sealed before
+the opponent's is seen and fights at the build bracket's stats. A kit must be made of the kit table's pieces and
+supplies and the pieces a tier down puts in their place, worn at the bracket's levels, one piece a slot, no two-handed
+weapon with a shield, at most 28 slots carried, within the budget (`rs_rl.byok.check` says why one is not). A kit that
+breaks a rule, or none, fights in the brackets' anchor kit: of the kit table's kits and each a tier down, the one worth
+most within them. Then each tick your bot reads the view and answers one action, as in duel-kits.
+
+- The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
+  of the action: `academy describe duel-byok`. The kits, prices and rules: `rs_rl.byok` (`kit_text`, `price`, `check`,
+  `anchor`).
+- `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
+- Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py duel-byok`. The kernel
+  (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
+- The game's knowledge is the `runescape` MCP server's `lookup` and `wiki` tools (also `academy lookup ...` and
+  `academy wiki ...`): items, NPCs, drops and the 2009 wiki with this world's guides.
+
+After the session, `/app/bot.py` is graded on private seeds against a hidden panel of bots, each seed fought from both
+sides: a death wins, a double death or 1,000 ticks a draw. Its Bradley-Terry rating against the panel is your score,
+the task's hand-written baseline at 1000. A bot that is missing, will not load, crashes, takes over 50 ms a fight for a
+step, or reads files outside its folder, opens a socket or starts a program scores 0; a bot calls no kernel function
+at run time, so its kits are its own text. Only the one file is handed in: put everything the bot needs in it.

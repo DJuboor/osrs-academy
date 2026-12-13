@@ -4,9 +4,9 @@ import core.game.world.map.Location
 import java.io.File
 
 /**
- * The champions' gallery (in a row on a wall of the lobby, so a player picks
- * their challenge): the arena's champions stand on a row of tiles along a wall of the Duel Arena's
- * lobby, one stretch a kit, weakest to strongest; each goes by a short real first name and says "<Kit> · <rating>".
+ * The champions' gallery (in a row, so a player picks their challenge): the arena's champions stand on a row of tiles
+ * across the Duel Tournament lobby under the Duel Arena (platform.live.Tournaments: they fill its tournaments' empty
+ * seats), one stretch a kit, weakest to strongest; each goes by a short real first name and says "<Kit> · <rating>".
  */
 object Gallery {
     /** The champions' names: short real first names, no digits, at most 12 characters, none a resident's (bram, flint,
@@ -51,18 +51,15 @@ object Gallery {
     /** How many champions a kit's stretch holds. */
     const val PER_KIT = 4
 
-    /** The kits' stretches in the row's order, from its south-west end: main up the lobby building's west wall, then
-     *  pure, tribrid and NH along its north wall. */
+    /** The kits' stretches in the row's order, west to east: main, pure, tribrid, NH. */
     val ROW_ORDER = listOf("duel_main", "duel_pure", "duel_tribrid", "duel_nh")
 
     /**
-     * The row, read from the map's collision (the lobby building is x 3355-3381, y 3267-3279): up the inside of the
-     * west wall on x 3356 (y 3270-3276), then along the inside of the north wall on y 3278, where every other tile
-     * (x 3361-3375 odd) is blocked and the champions stand in the gaps between (x 3356-3378 even). Two tiles apart,
-     * facing into the lobby; within a stretch the weakest is first, so along the north wall strength rises west to east.
+     * The row, read from the map's collision (the tournament lobby's floor is x 3216-3249, y 5076-5107): across the
+     * lobby on y 5088, the open aisle between the registrars' benches and the spectators', x 3218-3248, two tiles apart;
+     * within a stretch the weakest is first, so strength rises west to east.
      */
-    private val ROW: List<Location> = (3270..3276 step 2).map { Location.create(3356, it, 0) } +
-        (3356..3378 step 2).map { Location.create(it, 3278, 0) }
+    private val ROW: List<Location> = (3218..3248 step 2).map { Location.create(it, 5088, 0) }
 
     /** Where [task]'s champion at [index] (0 the weakest) stands. A task not in the row stands in pure's stretch; an
      *  index past its stretch at the stretch's last tile. */
