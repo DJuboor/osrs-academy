@@ -563,7 +563,7 @@ def _placed(players: list[Player], place: np.ndarray, seed: int, seating: int, t
 
 
 SCORES = {"jad": "the share of Jad's hitpoints dealt, plus 1 and the share of the budget left for a kill (at most 3)",
-          "zuk": "1 for the kill, plus the share of TzKal-Zuk's hitpoints dealt (at most 2)",
+          "zuk": "the share of TzKal-Zuk's hitpoints dealt, plus 1 and the share of the budget left for a kill (at most 3)",
           "graardor": "the trip's kills, plus the share dealt of the boss standing at its end",
           "zilyana": "the trip's kills, plus the share dealt of the boss standing at its end",
           "corp": "the team's kills in the trip, plus the share dealt of the Corporeal Beast standing at its end",
@@ -577,7 +577,8 @@ def score_of(task: str, info: np.ndarray, kills: float = 0.0) -> float:
         killed, left, ticks = info[2] > 0, float(info[11]), float(info[10])
         return (1.0 - left) + (1.0 + max(0.0, 1.0 - ticks / JAD_TICKS) if killed else 0.0)
     if task == "zuk":
-        return float(info[2] > 0) + (1.0 - min(1.0, max(0.0, float(info[9]))))
+        killed, left, ticks = info[2] > 0, min(1.0, max(0.0, float(info[9]))), float(info[8])
+        return (1.0 - left) + (1.0 + max(0.0, 1.0 - ticks / ZUK_TICKS) if killed else 0.0)
     if task in ("graardor", "zilyana"):
         return float(info[24]) + _standing(info)
     if task in ("corp", "kalphite-king", "rise-of-the-six"):

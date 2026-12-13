@@ -35,12 +35,14 @@ def test_head_to_head_from_scores_counts_the_higher_score_a_win():
     assert g.tally(h, "b")["score_share"] == 0.5
 
 
-def test_a_zuk_fight_scores_the_share_taken_and_1_for_the_kill():
+def test_a_zuk_fight_scores_the_share_taken_then_1_and_the_budget_left_for_the_kill():
     info = np.zeros(13)
-    info[9] = 0.25  # Zuk's hitpoints left
+    info[9], info[8] = 0.25, 4000  # Zuk's hitpoints left at the budget
     assert g.score_of("zuk", info) == 0.75
-    info[2], info[9] = 1, 0.0
-    assert g.score_of("zuk", info) == 2.0
+    # a kill in 3,000 ticks and one in 1,000: the faster one scores higher, both above any fight he survives
+    info[2], info[9], info[8] = 1, 0.0, 3000
+    slow, info[8] = g.score_of("zuk", info), 1000
+    assert 2.0 < slow < g.score_of("zuk", info) == 2.75
 
 
 def test_a_trip_scores_its_kills_and_the_share_of_the_standing_boss_taken():
@@ -50,6 +52,18 @@ def test_a_trip_scores_its_kills_and_the_share_of_the_standing_boss_taken():
     info[10] = 0.0  # the boss not up again: nothing standing
     assert g.score_of("zilyana", info) == 2.0
     assert g.score_of("corp", info, kills=3.0) == 3.0
+
+
+def test_a_trips_score_keeps_rising_with_its_kills_and_the_damage_on_the_next():
+    # Given trips of the fixed budget: more kills (a faster pace) or more of the next boss taken
+    info = np.zeros(40)
+    got = []
+    for kills in range(6):
+        for left in (1.0, 0.75, 0.5, 0.25):
+            info[24], info[10] = kills, left
+            got.append(g.score_of("graardor", info))
+    # Then each scores above the last: no number of kills where the score stops rising
+    assert all(b > a for a, b in zip(got, got[1:])), got
 
 
 @pytest.mark.parametrize("task, cols, a_wins", [
