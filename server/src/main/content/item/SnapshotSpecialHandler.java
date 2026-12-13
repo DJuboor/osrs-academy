@@ -114,7 +114,7 @@ public final class SnapshotSpecialHandler extends RangeSwingHandler implements P
 		entity.visualize(ANIMATION, GRAPHIC);
 		int speed = (int) (27 + (entity.getLocation().getDistance(victim.getLocation()) * 5));
 		Projectile.create(entity, victim, 249, 40, 36, 20, speed, 15, 11).send();
-		speed = (int) (32 + (entity.getLocation().getDistance(victim.getLocation()) * 10));
-		Projectile.create(entity, victim, 249, 40, 36, 50, speed, 15, 11).send();
+		// the second arrow flies as the first, 30 cycles behind it (the client drops a projectile whose end is before its start)
+		Projectile.create(entity, victim, 249, 40, 36, 50, speed + 30, 15, 11).send();
 	}
 }

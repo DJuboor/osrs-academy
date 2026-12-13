@@ -1152,9 +1152,16 @@ export class Replay {
             if (first) add(task === "rise-of-the-six" ? "Crypts" : "Room", task === "rise-of-the-six" ? "The brothers' crypts" : "The boss's room", first[0], first[1], first[2], task === "rise-of-the-six" ? 30 : 18, -400);
             if (npcs.length && !first) add("Boss", "The boss", npcs[0].x1, npcs[0].z1, npcs[0].level, 14);
         }
-        if (this.teams.length || this.sides.length > 2) {
+        // the arena where everyone fights, named as the game names it
+        const arena: Record<string, [string, string]> = {
+            "clan-wars": ["Arena", "The Clan Wars arena, where everyone stands now"],
+            "fist-of-guthix": ["Cave", "The cave, where everyone stands now"],
+            "fight-pit": ["Pit", "The pit, where everyone stands now"],
+        };
+        if (this.teams.length || this.sides.length > 2 || arena[task]) {
+            const [label, tip] = arena[task] ?? ["All", "Everyone in the game where they stand now"];
             const all = this.spot("all");
-            if (all) add("All", "Everyone in the game where they stand now", all.x, all.z, all.level, Math.max(14, all.spread * 0.9), -420);
+            if (all) add(label, tip, all.x, all.z, all.level, Math.max(14, all.spread * 0.9), -420);
             for (const t of this.teams) {
                 const s = this.spot(t.name);
                 if (s) add(shortName(t.name), `${shortName(t.name)}'s team where it stands now`, s.x, s.z, s.level, Math.max(12, s.spread * 0.9), -400);
