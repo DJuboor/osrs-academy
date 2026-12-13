@@ -235,6 +235,9 @@ object Env {
             throw ToolError("a Fight Pit round is 2 to ${Pit.MAX} players of the pit task, with no other task in the set")
         if (tasks.any { Castle.owns(it) } && (champion || duelArena || tasks.any { !Castle.owns(it) } || tasks.size !in 2..Castle.MAX || tasks.size % 2 != 0))
             throw ToolError("a Castle Wars game is 2 to ${Castle.MAX} players of the castlewars task (an even number: seats alternate teams), with no other task in the set")
+        // the world has one Castle Wars game, and a set's start resets it (Castle.start): a game others play or wait for is refused, never reset under them
+        if (tasks.any { Castle.owns(it) }) game { Castle.others(names) { n -> episodes[n]?.let { Castle.owns(it.task) } == true } }.takeIf { it.isNotEmpty() }?.let {
+            throw ToolError("Castle Wars: this world's one game is ${it.size} other players' (${it.take(3).joinToString()}${if (it.size > 3) ", ..." else ""}); start the set once it ends") }
         if (tasks.any { ClanWarsRl.owns(it) } && (champion || duelArena || tasks.any { !ClanWarsRl.owns(it) } || tasks.size !in 2..ClanWarsRl.MAX || tasks.size % 2 != 0))
             throw ToolError("a clan war is 2 to ${ClanWarsRl.MAX} players of the clanwars task (an even number: seats alternate clans), with no other task in the set")
         val sc = tasks.any { Sc.owns(it) }

@@ -232,6 +232,13 @@ object Castle {
         Rolls.with(players[0]) { CastleWarsGame.startGame() }
     }
 
+    /** The players other than [names] in the world's game (playing while it runs, or waiting) that are still someone's:
+     *  a person's, or a set's whose episode [live] says stands. A set left without its logout landing yet is no one's. */
+    fun others(names: List<String>, live: (String) -> Boolean): List<String> =
+        ((if (CastleWarsGame.running) CastleWarsGame.playing.values.flatten() else emptyList()) + CastleWarsGame.waiting.values.flatten())
+            .map { it to it.username.lowercase().replace(' ', '_') }
+            .filter { (p, n) -> n !in names && (live(n) || p.getAttribute(ATTR, false) != true) }.map { it.second }
+
     /** A player put back before its next game: out of the game's sets without a walk to the lobby. */
     fun clear(p: Player) {
         p.removeAttribute(ATTR)
