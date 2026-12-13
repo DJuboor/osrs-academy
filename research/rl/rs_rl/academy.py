@@ -16,6 +16,7 @@ in the repository).
     academy score ckpt.pt --bench B --out O     one of our checkpoints against every task's panel on the public seeds
     academy record graardor --bench B           the baseline's and the practice opponents' results on the public seeds
     academy fingerprint graardor --bench B      the sha256 of everything a session of the task sees (the board ranks on it)
+    academy season --board B --jobs J --bench B each task's best Bench bot of the season into its next season's panel
 """
 from __future__ import annotations
 
@@ -296,6 +297,10 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("fingerprint", help="the sha256 of everything a session of the task sees and plays in")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--bench", type=pathlib.Path, required=True, help="the Bench's folder in the repository's research/rl")
+    s = sub.add_parser("season", help="each task's best Bench bot of the board's season into the task's panel, for the next season")
+    s.add_argument("--board", type=pathlib.Path, required=True, help="the season's board (web/league.json)")
+    s.add_argument("--jobs", type=pathlib.Path, required=True, help="Harbor's jobs folder")
+    s.add_argument("--bench", type=pathlib.Path, required=True, help="the Bench's folder in the repository's research/rl")
     s = sub.add_parser("seeds", help="draw a season's private seeds")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--n", type=int, default=32)
@@ -342,6 +347,9 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "fingerprint":
         from .leagueboard import fingerprint
         print(fingerprint(a.task, a.bench))
+    elif a.cmd == "season":
+        from .leagueboard import season_panel
+        print(json.dumps(season_panel(json.loads(a.board.read_text()), a.jobs, a.bench), indent=1))
     elif a.cmd == "seeds":
         from .grade import draw_seeds
         a.out.write_text(json.dumps(draw_seeds(a.task, a.n, np.random.default_rng(int.from_bytes(os.urandom(8), "little")))) + "\n")

@@ -27,8 +27,11 @@ the panel among itself with its baseline at 1000, then the handed-in bot against
 95% interval (elo_ci). A bot that is missing, will not load, crashes, runs too slowly or tampers (botrun's hook: a read
 of the verifier's files or the seeds, the network, a write outside its folder) scores nothing: rating 0.
 
-Panel bots are trusted and run in this process (Local); a handed-in bot runs in its own process as another user
-(Sandboxed, rs_rl.botrun), one process for all of its fights.
+The panel (panel_of, panel.json): the hand-written bots (`panel`, the baseline first), trusted and run in this process
+(Local), and the Bench bots of earlier seasons (`season`, tests/panel/season/<name>.py: model-written, each in its own
+process as a handed-in bot). The board (rs_rl.leagueboard) adds the RL league's best checkpoint after the sessions, on
+the GPU; the verifier never plays one. A handed-in bot runs in its own process as another user (Sandboxed,
+rs_rl.botrun), one process for all of its fights.
 """
 from __future__ import annotations
 
@@ -340,6 +343,26 @@ def local_bots(folder: str | pathlib.Path, schema: Schema, names: list[str] | No
     folder = pathlib.Path(folder)
     names = names or sorted(p.stem for p in folder.glob("*.py"))
     return [Local(n, load_bot(folder / f"{n}.py"), schema) for n in names]
+
+
+def panel_of(task: str, panel_dir: str | pathlib.Path, user: str | None = "nobody", graded: bool = True) -> list[Player]:
+    """[task]'s panel as panel_dir/panel.json names it: its hand-written bots (`panel`, the baseline first) and, with
+    [graded], its season bots (`season`: each earlier season's best Bench bot of the task, season/<name>.py,
+    model-written and so sandboxed as a handed-in bot). A season bot that will not play the task raises: the panel is
+    the published one or no grade. RL's own paths (leagueboard.score, the climb's scalar) take graded=False, so no RL
+    path plays a model-written bot."""
+    panel_dir = pathlib.Path(panel_dir)
+    spec = json.loads((panel_dir / "panel.json").read_text())
+    players = local_bots(panel_dir, Schema(task), spec["panel"])
+    if not graded:
+        return players
+    season: list[Player] = [Sandboxed(n, panel_dir / "season" / f"{n}.py", task, user=user) for n in spec.get("season", [])]
+    failed = {p.name: p.failed for p in season if p.failed}
+    if failed:
+        for p in season:
+            p.close()
+        raise RuntimeError(f"{task}: panel members that will not play: {failed}")
+    return players + season
 
 
 # ---- the arenas ----
@@ -942,8 +965,7 @@ def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threa
 def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_path: str | pathlib.Path, out: str | pathlib.Path,
           published: str | None = None, threads: int = 2, user: str | None = "nobody") -> dict:
     """Grade [bot_py] (None: no bot handed in) on [task]; writes out/grade.json and out/reward.json and returns the
-    reward. The panel is panel_dir's bots, panel_dir/panel.json naming them in order (the baseline first); grade.json
-    also holds the bot's
+    reward. The panel is panel_of's (panel_dir/panel.json, the baseline first); grade.json also holds the bot's
     measurement on the seeds (measure: against the panel, for a match or round)."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -956,13 +978,15 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
         bot = Sandboxed("bot", bot_py, task, user=user, log_path=out / "bot.log")
     t0 = time.monotonic()
     if not bot.failed:
-        names = json.loads((pathlib.Path(panel_dir) / "panel.json").read_text())["panel"]
-        panel = local_bots(panel_dir, Schema(task), names)
+        panel = panel_of(task, panel_dir, user=user)
+        names = [p.name for p in panel]
         kits = kits_for(task, seeds)
         panel_h2h, panel_raw = play_panel(task, panel, seeds, threads, kits)
         ratings, _ = rate(panel_h2h)
         mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
         bot.close()
+        for p in panel:
+            p.close()
         got = raw["facts"]["bot"] if ARENAS[task].kind == "score" else games_of(raw["fights"], "bot")
         doc |= {"panel": {n: ratings[n] for n in names}, "panel_errors": {p.name: p.errors for p in panel if p.errors}, "h2h": mine, "results": raw,
                 "measurement": measure(task, got)}

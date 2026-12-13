@@ -20,7 +20,8 @@ time or kills an hour, a match's or round's win rate against the panel and a tea
 where the rating has met the panel's ceiling.
 
 `score` is the climb's scalar for one checkpoint without the Bench's bots or private seeds: its row against each
-task's panel alone on the task's public practice seeds, rated as the verifier rates a bot (the panel's ratings held).
+task's hand-written panel alone (grade.panel_of with graded=False: never a season's model-written bot) on the task's
+public practice seeds, rated as the verifier rates a bot (the panel's ratings held).
 """
 from __future__ import annotations
 
@@ -35,7 +36,7 @@ from typing import Any
 import numpy as np
 
 from . import grade as g
-from .botview import TASKS, Schema
+from .botview import TASKS
 
 log = logging.getLogger("rs_rl.leagueboard")
 
@@ -177,12 +178,11 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     the games already played on the task as it stands (its fingerprint, the seeds, the grader and the bots' runners)
     are kept there and not played again (play)."""
     seeds, sha = g.seeds_of(seeds_dir / f"{task}.json")
-    schema = Schema(task)
     panel_dir = tasks_dir / task / "tests" / "panel"
-    panel_names = json.loads((panel_dir / "panel.json").read_text())["panel"]
-    players: list[g.Player] = g.local_bots(panel_dir, schema, panel_names)
-    kind = {n: "panel" for n in panel_names}
-    plays = {n: panel_dir / f"{n}.py" for n in panel_names}  # what each bot plays: its file, a checkpoint for ours
+    players: list[g.Player] = g.panel_of(task, panel_dir, user=user)  # its hand-written bots and earlier seasons' best
+    kind = {p.name: "panel" for p in players}
+    season = set(json.loads((panel_dir / "panel.json").read_text()).get("season", []))
+    plays = {p.name: panel_dir / ("season" if p.name in season else "") / f"{p.name}.py" for p in players}  # what each bot plays: its file, a checkpoint for ours
     for name, ref in refs.items():
         if "policy" in ref:  # one of our checkpoints, on every task (a task it does not play: its status says why)
             players.append(g.Policy(name, ref["policy"], task, device, cap))
@@ -282,6 +282,37 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
             "tasks": names, "seeds_sha256": seeds_hash, "rows": ordered}
 
 
+# ---- the next season's panel ----
+
+def season_panel(board_doc: dict, jobs: pathlib.Path, tasks_dir: pathlib.Path) -> dict[str, str]:
+    """Each task's best Bench bot of the season [board_doc] holds (its ranked rows' highest task rating) into the task's
+    panel for the next season: its handed-in bot.py, unchanged, as tests/panel/season/s<season>-<row>.py, named in
+    panel.json's `season`. Returns task -> the member's name. The panel grades only: grade.panel_of keeps season bots out
+    of every RL path."""
+    season = board_doc["season"]
+    out = {}
+    for task in board_doc["tasks"]:
+        rows = [r for r in board_doc["rows"] if r["kind"] == "bench" and not r.get("stale") and r["tasks"].get(task, {}).get("rating", 0) > 0
+                and any(x["task"] == task for x in r.get("sessions", []))]
+        if not rows:
+            continue
+        best = max(rows, key=lambda r: r["tasks"][task]["rating"])
+        job = next(x["job"] for x in best["sessions"] if x["task"] == task)
+        bots = sorted((jobs / job).glob("*/artifacts/app/bot.py"))
+        if not bots:
+            log.warning("%s: %s's session %s has no bot.py", task, best["name"], job)
+            continue
+        name = f"s{season}-" + "".join(c if c.isalnum() or c in "-_" else "-" for c in best["name"])
+        panel_dir = tasks_dir / task / "tests" / "panel"
+        (panel_dir / "season").mkdir(exist_ok=True)
+        (panel_dir / "season" / f"{name}.py").write_bytes(bots[0].read_bytes())
+        spec = json.loads((panel_dir / "panel.json").read_text())
+        spec["season"] = [*[n for n in spec.get("season", []) if n != name], name]
+        (panel_dir / "panel.json").write_text(json.dumps(spec) + "\n")
+        out[task] = name
+    return out
+
+
 # ---- a checkpoint's row on the public seeds (the climb's scalar) ----
 
 def panel_games(task: str, tasks_dir: pathlib.Path, seeds: dict, sha: str, threads: int, cache: pathlib.Path | None) -> tuple[list[g.Player], dict]:
@@ -289,8 +320,7 @@ def panel_games(task: str, tasks_dir: pathlib.Path, seeds: dict, sha: str, threa
     [cache] under everything that decides them (the task's fingerprint, the seeds, the panel's files, the grader): the
     panel's bots draw the same each fight, so a second checkpoint replays none of them."""
     panel_dir = tasks_dir / task / "tests" / "panel"
-    names = json.loads((panel_dir / "panel.json").read_text())["panel"]
-    panel = g.local_bots(panel_dir, Schema(task), names)
+    panel = g.panel_of(task, panel_dir, graded=False)
     h = hashlib.sha256((fingerprint(task, tasks_dir) + sha).encode())
     for f in [*sorted(p for p in panel_dir.iterdir() if p.is_file()), pathlib.Path(g.__file__)]:
         h.update(f.read_bytes())

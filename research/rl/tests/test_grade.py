@@ -95,6 +95,31 @@ def test_the_measurement_of_games_is_the_win_rate_and_a_team_games_margin_from_e
     assert "margin" not in duel and duel["score_share"][0] == pytest.approx(0.5)
 
 
+def test_the_panel_grades_with_its_season_bots_and_rl_plays_the_hand_written_alone(tmp_path):
+    # Given a panel of a hand-written bot and a season's model-written bot
+    idle = "class Bot:\n    def step(self, view):\n        return {}\n"
+    (tmp_path / "panel" / "season").mkdir(parents=True)
+    (tmp_path / "panel" / "baseline.py").write_text(idle)
+    (tmp_path / "panel" / "season" / "s1-model.py").write_text(idle)
+    (tmp_path / "panel" / "season" / "s1-broken.py").write_text("class Bot(\n")
+    spec = {"panel": ["baseline"], "season": ["s1-model", "s1-broken"]}
+    (tmp_path / "panel" / "panel.json").write_text(json.dumps(spec))
+    # Then RL's paths get the hand-written bot alone
+    assert [p.name for p in g.panel_of("jad", tmp_path / "panel", graded=False)] == ["baseline"]
+    # And grading refuses a panel whose season bot will not play
+    with pytest.raises(RuntimeError, match="s1-broken"):
+        g.panel_of("jad", tmp_path / "panel", user=None)
+    # And without it, the season bot plays sandboxed, in a process of its own
+    (tmp_path / "panel" / "panel.json").write_text(json.dumps(spec | {"season": ["s1-model"]}))
+    panel = g.panel_of("jad", tmp_path / "panel", user=None)
+    try:
+        assert [(p.name, type(p).__name__) for p in panel] == [("baseline", "Local"), ("s1-model", "Sandboxed")]
+        assert not panel[1].failed, panel[1].failed
+    finally:
+        for p in panel:
+            p.close()
+
+
 @pytest.mark.parametrize("task, cols, a_wins", [
     ("bounty-hunter", {(0, 2): 1}, "win"),  # side a killed
     ("bounty-hunter", {(1, 4): 1}, "win"),  # side b left by a portal

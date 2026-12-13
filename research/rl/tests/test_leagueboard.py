@@ -198,3 +198,31 @@ def test_a_row_added_to_the_board_plays_its_own_games_alone_the_rest_kept(tmp_pa
             assert first == [("a", "b"), ("a", "c"), ("a", "d")] == played
             assert got == {a: {b: [2, 0, 0] for b in "abcd" if b > a} for a in "abc"}
             assert measured["a"]["win_rate"][0] == 1.0 and measured["d"]["games"] == 4
+
+
+def test_a_seasons_best_bench_bot_joins_the_next_panel_and_never_the_climbs(tmp_path, monkeypatch):
+    # Given a season's board of jad: two ranked models and a stale one rated above both
+    from rs_rl import grade as g
+    bench = tmp_path / "bench"
+    shutil.copytree(pathlib.Path(__file__).resolve().parents[1] / "league" / "bench" / "jad" / "tests" / "panel", bench / "jad" / "tests" / "panel")
+    for job, model in (("a", "m/one"), ("b", "m/two"), ("c", "m/old")):
+        trial(tmp_path / "jobs", job, "jad", model, "high")
+        (tmp_path / "jobs" / job / "jad__x" / "artifacts" / "app" / "bot.py").write_text(f"# {model}\nclass Bot:\n    def step(self, view):\n        return {{}}\n")
+
+    def row(name, job, rating, **kw):
+        return {"name": name, "kind": "bench", "tasks": {"jad": {"rating": rating}}, "sessions": [{"task": "jad", "job": job}]} | kw
+    board = {"season": 1, "tasks": ["jad"], "rows": [row("m/one@high", "a", 1200.0), row("m/two@high", "b", 1300.0),
+                                                     row("m/old@high (stale)", "c", 1900.0, stale=True)]}
+    # When the season closes
+    got = lb.season_panel(board, tmp_path / "jobs", bench)
+    # Then the best ranked bot, unchanged, is a season member of the task's panel
+    assert got == {"jad": "s1-m-two-high"}
+    panel = bench / "jad" / "tests" / "panel"
+    assert (panel / "season" / "s1-m-two-high.py").read_text().startswith("# m/two")
+    assert json.loads((panel / "panel.json").read_text())["season"] == ["s1-m-two-high"]
+    # And the climb's panel games (an RL checkpoint's scalar) are the hand-written panel's alone
+    seen = []
+    monkeypatch.setattr(g, "play_panel", lambda task, panel, *a, **k: (seen.extend(p.name for p in panel), ({}, {"scores": {}}))[1])
+    monkeypatch.setattr(lb, "fingerprint", lambda task, tasks_dir: "f")
+    lb.panel_games("jad", bench, {}, "sha", 1, None)
+    assert seen and "s1-m-two-high" not in seen
