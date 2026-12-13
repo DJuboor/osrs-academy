@@ -423,6 +423,11 @@ public final class TzhaarFightPitsPlugin extends ActivityPlugin {
 		PULSE.setTicksPassed(0);
 	}
 
+	/** academy: the players in the pit's round (platform.rl.Pit), whom a new round of academyRound lets go. */
+	public static List<Player> fighters() {
+		return new ArrayList<>(WAR_PLAYERS);
+	}
+
 	/** academy: whether [p] is still in the round (platform.rl.Pit). */
 	public static boolean inBattle(Player p) {
 		return WAR_PLAYERS.contains(p);

@@ -1,5 +1,6 @@
 package core.rl
 
+import content.area.tzhaar.TzhaarFightPitsPlugin
 import content.minigame.castlewars.CastleWarsGame
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
@@ -7,9 +8,11 @@ import core.game.node.entity.skill.Skills
 import core.game.system.config.ServerConfigParser
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import platform.agent.Agents
+import platform.agent.ToolError
 import platform.agent.Tools
 import platform.rl.Castle
 import platform.rl.Duel
@@ -140,5 +143,26 @@ class DuelLiveTest {
         val end = Lockstep.exclusive { Env.pacedFights(names, ag, eps, listOf(none, none)) }
         assertEquals(true, end[0]["terminated"], "the game ended on its clock")
         assertEquals(2 * core.tools.ticksPerMinute, CastleWarsGame.droppedFlagTicks, "the world's own clocks back")
+    }
+
+    @Test fun aSecondCastleWarsSetIsRefusedWhileTheWorldsGameRuns() = duel {
+        Castle.ready()
+        val first = listOf("rlcwa", "rlcwb")
+        tool("env_reset", "players" to first, "task" to "castlewars", "seed" to 11L, "cw_ticks" to 300)
+        val left = CastleWarsGame.ticksLeft
+        val refused = assertThrows(ToolError::class.java) { tool("env_reset", "players" to listOf("rlcwc", "rlcwd"), "task" to "castlewars", "seed" to 12L) }
+        assertTrue("Castle Wars" in refused.message!!, refused.message)
+        assertTrue(CastleWarsGame.running && first.all { n -> CastleWarsGame.playing.values.any { s -> s.any { it.username.lowercase() == n } } }, "the first set's game plays on")
+        assertTrue(CastleWarsGame.ticksLeft <= left, "its clock not reset: ${CastleWarsGame.ticksLeft} after $left")
+        tool("env_reset", "players" to first, "task" to "castlewars", "seed" to 13L, "cw_ticks" to 300) // the set itself starts over
+    }
+
+    @Test fun aSecondFightPitSetIsRefusedWhileThePitsRoundIsOthers() = duel {
+        val first = listOf("rlpta", "rlptb")
+        tool("env_reset", "players" to first, "task" to "pit", "seed" to 11L)
+        val refused = assertThrows(ToolError::class.java) { tool("env_reset", "players" to listOf("rlptc", "rlptd"), "task" to "pit", "seed" to 12L) }
+        assertTrue("Fight Pit" in refused.message!!, refused.message)
+        assertTrue(first.all { TzhaarFightPitsPlugin.inBattle(p(it)) }, "the first set's round fights on")
+        tool("env_reset", "players" to first, "task" to "pit", "seed" to 13L) // the set itself starts over
     }
 }
