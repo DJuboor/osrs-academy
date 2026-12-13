@@ -8,6 +8,8 @@
 #     (bootcheck.sh), then the players' worlds and the services run the same build. A config of dev worlds only (the home
 #     one) has no public ship: --dev.
 # Merge before shipping; the gate (`just test`) should be green. Pushes main when the repository has a remote.
+# Before any world restarts, the Bench's fights are checked alike in the kernel and on the engine (deploy/ship/parity.sh)
+#   when the commits shipped touch research/rl/kernel, server/src/main/platform/rl or the grader (rs_rl confirm, grade).
 # A ship does only what the commits since what runs need: a world restarts only when what it runs moved since its build
 #   (deploy/stack.sh moved: the server, its data and cache, the deploy files of its image and host, its configuration),
 #   the dev world first and its boot read; the client is built, notarized, released and placed only when client/ moved
@@ -134,6 +136,12 @@ if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null; then
     if [ "$force" = true ]; then echo "ship: --force: shipping them"; else echo "ship: read them, then ship with --force"; exit 1; fi
   fi
 else echo "ship: the last ship's commit (${last:-none}) is not here: authors not checked"; fi
+# the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh, about 15 minutes), before anything
+# restarts, when the commits shipped touch either side or the grader (all of them when the last ship's is not here)
+parity_paths="research/rl/kernel server/src/main/platform/rl research/rl/rs_rl/confirm.py research/rl/rs_rl/grade.py"
+if [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null || [ -n "$(git diff --name-only "$last" "$SHA" -- $parity_paths)" ]; then
+  deploy/ship/parity.sh || { echo "ship: the Bench's fights differ in the kernel and on the engine (deploy/ship/parity.sh): fix them first"; exit 1; }
+fi
 for w in $go_devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
 # the client friends' clients update to (GET /api/client/ on each world: platform.live.ClientJar): this commit's client jar,
 # built unless the one in client/target already has this commit's client, in every world's data/academy/client/; and this

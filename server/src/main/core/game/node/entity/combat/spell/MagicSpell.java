@@ -235,7 +235,7 @@ public abstract class MagicSpell implements Plugin<SpellType> {
 				ArrayList<Item> toRemove = p.getAttribute("spell:runes", new ArrayList<>());
 				if (this instanceof CombatSpell) content.minigame.fistofguthix.FogRobes.spare(p, toRemove); // academy: combat and battle robes supply runes now and then
 				// academy: the rune_saving dial (0.5 in Express, where people cast twice as fast): a share of casts use no runes
-				if (!p.isArtificial() && core.tools.RandomFunction.RANDOM.nextDouble() < ((Number) platform.scaling.Preset.INSTANCE.getDials().get("rune_saving")).doubleValue()) toRemove.clear();
+				if (!p.isArtificial() && core.tools.RandomFunction.RANDOM.nextDouble() < platform.scaling.Scaling.runeSaving(p)) toRemove.clear();
 				content.skill.slayer.RunePouchSpells.remove(p, toRemove); // academy: what the inventory lacks comes from a carried rune pouch
 				p.removeAttribute("spell:runes");
 				content.minigame.dungeoneering.RewardRunes.used(p); // academy: and the box's charge goes

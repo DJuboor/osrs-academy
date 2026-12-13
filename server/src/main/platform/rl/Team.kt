@@ -317,7 +317,9 @@ object Team {
         private fun fight(f: Boss.Fight) = room(f).of as RiseOfTheSix.Fight
         private val MELEE = setOf(RiseOfTheSix.DHAROK, RiseOfTheSix.GUTHAN, RiseOfTheSix.TORAG, RiseOfTheSix.VERAC)
 
-        override fun open(): Pair<Any, Location> = RiseOfTheSix.open().let { it to it.base }
+        /** The game day whose sides a set's fights rise on (env_reset six_day, set at each seat's begin); null the world's day. */
+        var day: Long? = null
+        override fun open(): Pair<Any, Location> = RiseOfTheSix.open().also { x -> day?.let { x.west = RiseOfTheSix.west(it) } }.let { it to it.base }
         override fun regions(inst: Any) = (inst as RiseOfTheSix.Fight).regionIds
         override fun over(inst: Any) = (inst as RiseOfTheSix.Fight).over
         override fun end(inst: Any) = (inst as RiseOfTheSix.Fight).end()
