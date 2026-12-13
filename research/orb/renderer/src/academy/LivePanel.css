@@ -36,6 +36,15 @@
     align-self: flex-end;
     gap: 6px;
     flex: none;
+    width: max-content; /* one line: a full row reaches left past the column rather than wrap */
+}
+
+/* the Info stone: a square "?" */
+.live-tab.live-info {
+    justify-content: center;
+    box-sizing: border-box;
+    width: 32px;
+    padding: 0;
 }
 
 .live-tab {
@@ -244,7 +253,7 @@
     white-space: nowrap;
 }
 
-.live-worlds .live-button.on {
+.live-button.on {
     color: #ffff00;
     border-color: #ff981f;
 }

@@ -269,11 +269,13 @@ function Dock({ live, tab, setTab, mine }: { live: LiveMap; tab?: Tab; setTab: (
                         key={t}
                         role="tab"
                         aria-selected={open === t}
-                        className={"live-tab rs-border rs-background" + (open === t ? " on" : "")}
+                        className={"live-tab rs-border rs-background" + (t === "info" ? " live-info" : "") + (open === t ? " on" : "")}
+                        title={t === "info" ? label : undefined}
+                        aria-label={t === "info" ? label : undefined}
                         onClick={() => setTab(open === t ? undefined : t)}
                     >
                         {t === "live" && <span className={"live-dot " + live.status} />}
-                        {label}
+                        {t === "info" ? "?" : label}
                     </div>
                 ))}
             </div>
@@ -299,6 +301,14 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
                 <span className="live-toggle">-</span>
             </div>
             <>
+                    <div className="live-step" role="group" aria-label="Roofs">
+                        <button className={"live-button" + (live.roofs ? " on" : "")} onClick={() => live.setRoofs(true)}>
+                            Roofs on
+                        </button>
+                        <button className={"live-button" + (live.roofs ? "" : " on")} onClick={() => live.setRoofs(false)}>
+                            Roofs off
+                        </button>
+                    </div>
                     <div className="live-worlds" role="group" aria-label="World">
                         {live.worlds.map((w) => (
                             <button
