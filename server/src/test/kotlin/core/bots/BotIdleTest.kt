@@ -35,6 +35,23 @@ class BotIdleTest {
         (bot.player as MockPlayer).close()
     }
 
+    @Test fun aWaitingBotShiftsAStepOrTwoNotAcrossTheArea() {
+        val bot = bot("bot-idle-step", YARD)
+        var steps = 0
+        repeat(600) {
+            bot.idleAround(YARD, 4)
+            bot.player.walkingQueue.queue.peekLast()?.let { end ->
+                val far = maxOf(Math.abs(end.x - bot.player.location.x), Math.abs(end.y - bot.player.location.y))
+                assertTrue(far <= 2, "a waiting bot walked $far tiles")
+                steps++
+            }
+            bot.player.walkingQueue.reset()
+            TestUtils.advanceTicks(1, false)
+        }
+        assertTrue(steps > 0, "it never moved in 600 ticks")
+        (bot.player as MockPlayer).close()
+    }
+
     @Test fun aBotFarFromWhereItWaitsWalksOverAtOnce() {
         val bot = bot("bot-idle-far", YARD.transform(0, -16, 0))
         bot.idleAround(YARD, 2)

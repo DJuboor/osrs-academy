@@ -49,6 +49,8 @@ class MinigameBot(val player: Player, val profile: BotProfile) {
         const val IDLE_REACH = 6
         /** Tiles tried for a waiting spot: a statue or table among them leaves a bot far off standing where it is. */
         const val IDLE_PICKS = 6
+        /** Tiles a waiting bot shifts at most from where it stands. */
+        const val IDLE_STEP = 2
     }
     val now: Int get() = GameWorld.ticks
     val hp: Int get() = player.skills.lifepoints
@@ -120,15 +122,17 @@ class MinigameBot(val player: Player, val profile: BotProfile) {
     }
 
     /**
-     * Waits about [centre] the way people wait in a lobby: standing, and a few steps to another tile of it now and then
-     * ([IDLE_STAND] ticks apart). A bot well away from it walks over at once.
+     * Waits about [centre] the way people wait in a lobby: standing, and a step or two from where it stands now and then
+     * ([IDLE_STAND] ticks apart), never across the area. A bot well away from it walks over at once.
      */
     fun idleAround(centre: Location, radius: Int) {
-        if (near(centre, radius + IDLE_REACH) && !idleStepDue()) return
+        val there = near(centre, radius + IDLE_REACH)
+        if (there && !idleStepDue()) return
+        fun r(d: Int) = Random.nextInt(-d, d + 1)
         // a tile one can stand on: one in a wall or under a table had the pathfinder search the whole area for a way to
         // it, for every idle bot in a lobby, most of a bot-heavy tick
-        val to = (1..IDLE_PICKS).map { centre.transform(Random.nextInt(-radius, radius + 1), Random.nextInt(-radius, radius + 1), 0) }
-            .firstOrNull { core.game.world.map.RegionManager.isTeleportPermitted(it) } ?: return
+        val to = (1..IDLE_PICKS).map { if (there) player.location.transform(r(IDLE_STEP), r(IDLE_STEP), 0) else centre.transform(r(radius), r(radius), 0) }
+            .firstOrNull { (!there || it.withinDistance(centre, radius)) && core.game.world.map.RegionManager.isTeleportPermitted(it) } ?: return
         walkTo(to)
     }
 
