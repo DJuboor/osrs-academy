@@ -621,13 +621,13 @@ def gae(rew: torch.Tensor, val: torch.Tensor, last: torch.Tensor, term: torch.Te
 
 def pvm_extras(a: argparse.Namespace) -> dict:
     """The seat's reset knobs: --pvm-familiar (one familiar, or a draw's weights), --pvm-prayer-pay (each style's
-    blocked damage paid), --pvm-kit-draw (the tank kit's share of the draws), --pvm-floor (the bosses' drops on the floor);
-    each left out when unset."""
+    blocked damage paid), --pvm-kit-draw (the tank kit's share of the draws), --pvm-floor (the bosses' drops on the floor),
+    --pvm-respawn (the world's respawn dial, grade.RESPAWN on the Bench); each left out when unset."""
     kv = lambda text: {k: float(v) for k, v in (x.split("=") for x in text.split(","))}  # noqa: E731
     return ({"familiar": kv(a.pvm_familiar) if "=" in a.pvm_familiar else a.pvm_familiar} if a.pvm_familiar else {}) \
         | ({"prayer_pay": {"melee": 0.0, "ranged": 0.0, "magic": 0.0} | kv(a.pvm_prayer_pay)} if a.pvm_prayer_pay else {}) \
         | ({"kit_draw": {"tank": a.pvm_kit_draw}} if a.pvm_kit_draw else {}) \
-        | ({"floor": True} if a.pvm_floor else {})
+        | ({"floor": True} if a.pvm_floor else {}) | ({"respawn": a.pvm_respawn} if a.pvm_respawn != 1.0 else {})
 
 
 def macro_terms(info: np.ndarray, prayer: float, freeze: float, no_prayer: float) -> np.ndarray:
@@ -2432,6 +2432,7 @@ def parser():
     ap.add_argument("--pvm-familiar", default="", help="PvM: the seat's familiar, yak, unicorn or none, or a draw's weights (none=0.2,yak=0.4,unicorn=0.4); unset: the kernel's own")
     ap.add_argument("--pvm-prayer-pay", default="", help="PvM: each style's damage blocked by the right overhead paid, melee=..,ranged=..,magic=.. (a style left out 0)")
     ap.add_argument("--pvm-kit-draw", type=float, default=0.0, help="PvM: the tank kit's share of the seat's kit draws (0: off)")
+    ap.add_argument("--pvm-respawn", type=float, default=1.0, help="PvM: the world's respawn dial, a trip's boss standing again in his delay over it (2: Express and the Bench, grade.RESPAWN; 1: the table's)")
     ap.add_argument("--pvm-floor", action="store_true", help="PvM: the bosses' drops on the seat's floor (rs_kernel::floor), the inventory head's takes open")
     ap.add_argument("--pvm-taken", type=float, default=0.0, help="PvM (R41's kite lesson, #113): each step's damage taken costs this per 99 hitpoints "
                     "(0: none), so a kill without facetanking pays more")

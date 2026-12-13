@@ -174,13 +174,14 @@ def test_the_duel_lessons_pass_on_their_score_keep_the_passed_ones_and_survive_a
     assert again.stage == 3 and len(again.faced) == len(tr.faced)
 
 
-def test_the_seats_familiar_prayer_pay_kit_draw_and_floor_flags_reach_its_reset_only_when_set():
+def test_the_seats_familiar_prayer_pay_kit_draw_floor_and_respawn_flags_reach_its_reset_only_when_set():
     from rs_rl.fast import parser, pvm_extras
-    # Given the seat's reset flags, a familiar's draw weights, two styles' prayer pay, a tank share and the floor
-    a = parser().parse_args(["--pvm-familiar", "none=0.2,yak=0.8", "--pvm-prayer-pay", "ranged=0.1,magic=0.03", "--pvm-kit-draw", "0.3", "--pvm-floor"])
+    # Given the seat's reset flags, a familiar's draw weights, two styles' prayer pay, a tank share, the floor and Express's respawn
+    a = parser().parse_args(["--pvm-familiar", "none=0.2,yak=0.8", "--pvm-prayer-pay", "ranged=0.1,magic=0.03", "--pvm-kit-draw", "0.3", "--pvm-floor",
+                             "--pvm-respawn", "2"])
     # When the reset's knobs are read: Then each is the kernel's form, an unnamed style paid 0, and none is sent when unset
     assert pvm_extras(a) == {"familiar": {"none": 0.2, "yak": 0.8}, "prayer_pay": {"melee": 0.0, "ranged": 0.1, "magic": 0.03}, "kit_draw": {"tank": 0.3},
-                             "floor": True}
+                             "floor": True, "respawn": 2.0}
     assert pvm_extras(parser().parse_args(["--pvm-familiar", "yak"])) == {"familiar": "yak"} and pvm_extras(parser().parse_args([])) == {}
 
 
