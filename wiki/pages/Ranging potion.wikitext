@@ -1,0 +1,16 @@
+{{Academy note|What a dose does in this world, from the engine. Doses are 2 [[game tick]]s apart at the fastest (see [[Combo eating]]); a dose does not put your next attack back. The 2009 article (under the title the wiki later gave it) follows.}}
+A dose of '''ranging potion''' raises your Ranged by 4 plus 10% of your Ranged level, rounded down: 13 at 99, to 112.
+
+== Drinking it ==
+* The boost counts from your real level: a second dose while boosted brings you back up to the same peak, never above it.
+* It boosts both how often your shots land and how hard they hit, as Ranged does.
+* [[Saradomin brew]] lowers Ranged by 10% of your level a dose; a ranging dose after the brews puts it back up.
+* Comes in 4, 3, 2 and 1 doses; the empty vial is kept.
+
+== Making it ==
+* '''Needs''' 72 Herblore.
+* A dwarf weed potion (unf) and a wine of Zamorak make a Ranging potion(3), for 162.5 Herblore experience ({{XP here|162.5}} here).
+
+{{2009 article|Super ranging potion}}
+
+[[Category:Academy pages]] [[Category:Herblore]]
