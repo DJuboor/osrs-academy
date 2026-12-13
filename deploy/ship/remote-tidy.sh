@@ -28,3 +28,12 @@ for d in */; do d=${d%/}
   docker run --rm -v "$C":/c alpine rm -rf "/c/$d" && n=$((n + 1))   # the builds wrote as root
 done
 [ "$n" = 0 ] || echo "host: removed $n copies under compile/ (their own files in compile/_kept)"
+# a test client's folder whose container is gone (`tc down` takes both; a worker that ends without it leaves the folder)
+# and that nothing has touched for a day: 131 once
+T=$root/testclients; n=0
+for d in "$T"/*/; do [ -d "$d" ] || continue; b=$(basename "$d")
+  docker ps -a --format '{{.Names}}' | grep -qx "rs-testclient-$b" && continue
+  [ -n "$(find "$d" -maxdepth 0 -mmin -1440)" ] && continue
+  docker run --rm -v "$T":/t alpine rm -rf "/t/$b" && n=$((n + 1))   # the container wrote as root
+done
+[ "$n" = 0 ] || echo "host: removed $n test client folders without a container"

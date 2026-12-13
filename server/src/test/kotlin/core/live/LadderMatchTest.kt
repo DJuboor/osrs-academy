@@ -207,6 +207,38 @@ class LadderMatchTest {
         assertEquals(1, row["matches"]); assertEquals(0, row["wins"]); assertTrue((row["rating"] as Double) < 1000.0)
     }
 
+    /** An anchor's bodies are in the world only for their matches: none stands about while nobody queues, five versions
+     *  queued at once each get a body of the scripted anchor (its characters and more of it), all one entrant, and each
+     *  body leaves once its match is over. */
+    @Test fun anAnchorsBodiesAreInTheWorldOnlyForTheirMatches() = world {
+        Ladder.anchoring = true
+        fun anchorsIn() = Repository.players.filterNotNull().filter { it.isActive && it.username.startsWith("anchor_") }.map { it.username }
+        val qs = (1..5).map { person("ldbody$it") }
+        step(3)
+        assertEquals(emptyList<String>(), anchorsIn(), "no anchor in the world while nobody queues")
+        for (q in qs) Ladder.join(q.username, entrant(q.username + "_acct"), Ladder.KITS)
+        stepUntil(Ladder.WAIT_TICKS + 10) { qs.all { fighting(it) } }
+        val foes = qs.map { Ladder.matchOf(it.username)?.foe(platform.live.Live.key(it)) }
+        assertTrue(foes.all { it?.entrant == Ladder.SCRIPTED }, "each fights the scripted anchor: ${foes.map { it?.entrant }}, in the world ${anchorsIn()}")
+        assertEquals(5, foes.map { it!!.character }.distinct().size, "each on a body of its own")
+        for ((q, foe) in qs.zip(foes)) forfeit(q, Repository.getPlayerByName(foe!!.character)!!)
+        for (q in qs) (Ladder.state(q.username)["last"] as Map<String, Any?>).let { assertEquals(Ladder.SCRIPTED, it["b"]); assertEquals(true, it["rated"], it.toString()) }
+        stepUntil(60) { anchorsIn().isEmpty() }
+        assertEquals(emptyList<String>(), anchorsIn(), "each body leaves once its match is over")
+        // one queued alone, past its anchor share: the anchor's body comes once it has waited, and leaves after
+        val q = qs[0]
+        Ladder.join(q.username, entrant(q.username + "_acct"), Ladder.KITS)
+        step(Ladder.WAIT_TICKS - 2)
+        assertFalse(fighting(q)); assertEquals(emptyList<String>(), anchorsIn(), "not due one: no body before its wait is over")
+        stepUntil(10) { Ladder.matchOf(q.username) != null }
+        val foe = Ladder.matchOf(q.username)?.foe(platform.live.Live.key(q)) ?: throw AssertionError("no match ${Ladder.WAIT_TICKS + 8} ticks on")
+        assertEquals(Ladder.SCRIPTED, foe.entrant)
+        stepUntil(40) { fighting(q) } // the duel's countdown
+        forfeit(q, Repository.getPlayerByName(foe.character)!!)
+        stepUntil(60) { anchorsIn().isEmpty() }
+        assertEquals(emptyList<String>(), anchorsIn())
+    }
+
     /** A person the anchor beats wakes in the arena's hospital, as after any duel, not at home. */
     @Test fun aLoserToTheAnchorWakesInTheHospital() = world {
         Ladder.anchoring = true

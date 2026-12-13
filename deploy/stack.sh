@@ -87,7 +87,10 @@ b=$data/builds/$sha
 # services' compose files are taken from; of research/ only the orb, whose renderer the website's image builds (the map)
 tree_here() {
   server/tools/cache/build.sh   # the game cache goes with the tree: built here from its base when this tree's is stale
-  on "mkdir -p $b"
+  # a new commit's tree starts as a copy of the host's latest one, so only what changed crosses the network: the whole
+  # tree is about 800 MB, half an hour over a slow link
+  on "[ -e $b/server ] || { mkdir -p $b; p=\$(ls -td $data/builds/*/ 2>/dev/null | grep -v '/$sha/\$' | head -1); \
+      [ -z \"\$p\" ] || rsync -a --exclude .built --exclude build.log --exclude Dockerfile.legacy --exclude 'server/data/players' \"\$p\" $b/; }"
   sync -a --delete --exclude .git --exclude .worktrees --exclude .claude --exclude /client --exclude /docs \
     --exclude node_modules --include /research/ --include '/research/orb/***' --exclude '/research/*' \
     --exclude /server/src/test/kernel-golden --exclude 'server/data/players' \

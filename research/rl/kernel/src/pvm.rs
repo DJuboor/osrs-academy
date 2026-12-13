@@ -537,6 +537,11 @@ pub trait Lair: Sync {
     fn reachable(&self, _f: &Fight, _s: usize) -> bool {
         true
     }
+    /// whether party player `i` stands in the lair: a team fight's seat gone out of it is in another region
+    /// (Team.Stage.outside), where a monster fighting it makes no path to it and lands no swing
+    fn holds(&self, _f: &Fight, _i: usize) -> bool {
+        true
+    }
     /// a team fight's stage (crate::stage), which the seat's boss_team layout reads
     fn stage(&self) -> Option<&'static dyn crate::stage::Stage> {
         None
@@ -587,7 +592,12 @@ pub struct Fight {
     pub cfg: Cfg,
     /// R43: the seat's gear draw's kit (crate::kits::proper_pvm), in place of the cfg's
     pub drawn: Option<&'static Kit>,
-    pub q: Line<Pulse, 160>,
+    /// the world's pulse list: a stopped pulse started again before its turn is in it twice (PulseManager.run), so the
+    /// players' pulses pile up in a long fight (the King's 163 at most in his scripted fights)
+    pub q: Line<Pulse, 256>,
+    /// the first of the list's pulses still to run (the tick's later ones, then those kept for the next): the ones
+    /// before it have run this tick, and those not kept are gone though still in the list until the tick's end
+    pub q_live: usize,
     pub packets: Line<Packet, 8>,
     pub hits: [Hit; HITS],
     // the episode (Boss.Fight's)
@@ -975,7 +985,7 @@ impl Fight {
         let g = lair.general();
         let m0 = Mob::new(g.form_ids[0], (0, 0), None);
         Fight { drawn: None, lair, p: Player::fixture(cfg.kit.unwrap_or(lair.kit()), g.start, cfg.own), mobs: [m0; MOBS], n: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), cfg,
-            q: Line::new(Pulse::Hit(0)), packets: Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); HITS], steps: 0, ticks: 0, done: false, returned: 0.0, hp: [0; TEAM_SLOTS], form: 0,
+            q: Line::new(Pulse::Hit(0)), q_live: 0, packets: Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); HITS], steps: 0, ticks: 0, done: false, returned: 0.0, hp: [0; TEAM_SLOTS], form: 0,
             downed: [false; TEAM_SLOTS], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0, prayed: [0.0; 3],
             taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 8], prayed_by: [0.0; 3], casts: [0; 10], inc: [Swing::default(); 16], ninc: 0, slots: [None; TEAM_SLOTS], lx: [0; 80], door: None, second: false, seq: 0, np: 1, me: 0, bench: Vec::new(), titan: None, titan_died: false, p_attacker: -1, striker: 0, ext: None }
     }
@@ -2395,11 +2405,13 @@ impl Fight {
             return true;
         }
         let lair = self.lair;
-        let mut kind = if at_titan { lair.can_swing_titan(self, k) } else { lair.can_swing(self, k) };
+        let out = !at_titan && !lair.holds(self, self.me);
+        let mut kind = if out { 0 } else if at_titan { lair.can_swing_titan(self, k) } else { lair.can_swing(self, k) };
         if kind != 1 {
             // CombatPulse.interactable: a mover whose movement is locked (on its way back to its spawn) makes no path, and
-            // its swing at a moving victim just out of reach is none (Supreme at a ranged player stepping off, the Kings)
-            if self.mobs[k].move_locked <= self.tick {
+            // its swing at a moving victim just out of reach is none (Supreme at a ranged player stepping off, the Kings);
+            // nor is there a path to a victim gone out of the lair
+            if self.mobs[k].move_locked <= self.tick && !out {
                 self.mob_chase(k);
             } else {
                 kind = 0;
@@ -3313,6 +3325,7 @@ impl Fight {
         let lair = self.lair;
         self.striker = 0;
         for j in 0..n {
+            self.q_live = j + 1;
             let keep = match self.q.get(j) {
                 Pulse::Combat(w) if w >= PL => {
                     self.focus((w - PL) as usize);
@@ -3458,6 +3471,7 @@ impl Fight {
             }
         }
         self.q.shift(n);
+        self.q_live = 0;
         // the agent's watch (Agent.watch): what the player lost over the tick's pulses, heals netted
         for i in 0..self.np {
             self.focus(i);
