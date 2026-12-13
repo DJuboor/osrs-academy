@@ -4,6 +4,13 @@ What content assumed, guessed or left for a later check when it was built (ids f
 items, tiles placed by inference): one section per feature, until it is checked. Older notes are worked through: their
 tiles checked against the map, and the rest kept as a comment block in each feature's main file.
 
+## minigame/duel: Duel Tournaments (platform/live/Tournaments.kt)
+
+- The 2007 Knowledge Base article that set them (combat_duelling) is not archived. Chosen without it: a starting
+  tournament rank of the live rating plus 500, milestones every 500, and Registrars 1-4's fees of 10k, 50k, 100k and
+  500k at 64 seats (a bracket charges its size/64 of that). The registrars' dialogue and their tiles are written
+  without a source.
+
 ## item: Korasi's sword and Disrupt
 
 - The source, The Void Stares Back, is not in this world: nothing gives the sword out (the owner's call). Its config is

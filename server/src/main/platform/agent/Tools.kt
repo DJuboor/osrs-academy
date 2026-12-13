@@ -659,7 +659,7 @@ object Tools {
             val a = need(args)
             game { Economy.offer(a.player!!, args["side"].toString(), args["item"].toString(), n(args, "quantity")!!, n(args, "price")!!) } + game { status(a, a.player!!, a.log.last) }
         },
-        Tool("duel_standings", "The Duel Arena's standings: the RL champions in the lobby (who, their kit and label such as \"Tribrid · 1505\", the tile each stands on in the row along the lobby's wall, weakest first, what they play, their rating, the styles allowed, how to challenge them), the best-rated fighters of each kind of duel, and your own rating and rank. Every finished duel counts; beat a fighter rated above you to rise.", player, listOf("player")) { args ->
+        Tool("duel_standings", "The Duel Arena's standings: the RL champions in the lobby (who, their kit and label such as \"Tribrid · 1505\", the tile each stands on in the row across the tournament lobby under the arena, weakest first, what they play, their rating, the styles allowed, how to challenge them), the best-rated fighters of each kind of duel, and your own rating and rank. Every finished duel counts; beat a fighter rated above you to rise.", player, listOf("player")) { args ->
             val a = need(args); game { platform.live.Leaders.standings(a.player) }
         },
         Tool("ge_status", "Grand Exchange: your offer slots (side, item, quantity, price, how many traded, coins, state, a buy's buyLimit) and what waits to be collected. Works anywhere.", player, listOf("player")) { args ->
@@ -1278,7 +1278,7 @@ object Tools {
             try { mapOf("id" to platform.live.BugReports.file(a.name, args["text"]?.toString() ?: "", "agent", agent = a.takeIf { !it.live }, dry = args["dry"] == true)) } // a co-pilot's events are in copilot.jsonl
             catch (e: platform.live.BugReports.Refused) { throw ToolError(e.message ?: "refused") }
         },
-    ) + platform.rl.Env.tools + platform.rl.Fork.tools + platform.live.Ladder.tools
+    ) + platform.rl.Env.tools + platform.rl.Fork.tools + platform.live.Ladder.tools + platform.live.Tournaments.tools
 
     /** wait_event's until: true when every given part holds. */
     private fun holds(p: Player, u: Map<String, Any?>): Boolean {

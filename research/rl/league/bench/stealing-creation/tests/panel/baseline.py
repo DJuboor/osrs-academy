@@ -2,9 +2,14 @@
 """The stealing-creation baseline, held at 1000: every seat a gatherer that fights back.
 
 Each seat eats below half its hitpoints; turns on an enemy attacking it (its focus, attacked) while it carries no clay
-to save; with a full pack, or clay carried and the clock nearly out, goes home through the base's force field and
-deposits the clay at its table; else goes out through the field and gathers the lowest class of clay its skills work at
-the nearest deposit holding it, and lets a gathering run on."""
+to save; with a full pack of clay shapes it at the nearest kiln into weapons or armour (each deposits for twice its
+clay's worth) while the clock allows; with a full pack, or clay carried and the clock nearly out, goes home through the
+base's force field and deposits all it carries but its kit at its table; else goes out through the field and gathers the
+lowest class of clay its skills work at the nearest deposit holding it, and lets a gathering run on."""
+
+
+# the make head's kinds that deposit for twice their clay's worth, one a clay: weapons and armour
+SHAPES = (1, 2, 3, 4, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17)
 
 
 class Bot:
@@ -25,6 +30,15 @@ class Bot:
             elif mask["fight"][1]:
                 a["fight"] = 1
             return a
+        if s.free <= 0 and clay > 0 and s.time_left >= 0.08 and s.in_base < 0.5:  # shape the clay at a kiln first
+            if s.at_kiln > 0.5:
+                k = next((k for k in SHAPES if mask["make"][k]), 0)
+                if k:
+                    a["make"] = k
+                    return a
+            elif mask["go"][15]:
+                a["go"] = 15
+                return a
         home = s.free <= 0 or (clay > 0 and s.time_left < 0.05)
         if home != (s.in_base > 0.5):  # the base's force field between it and where it goes: walk to it, pass it
             if mask["act"][8]:
@@ -33,7 +47,9 @@ class Bot:
                 a["go"] = 17
             return a
         if home:
-            if mask["act"][9]:
+            if mask["act"][2]:
+                a["act"] = 2
+            elif mask["act"][9]:
                 a["act"] = 9
             elif mask["go"][16]:
                 a["go"] = 16

@@ -110,3 +110,28 @@ def test_the_baseline_handed_in_is_rated_near_1000_and_none_0(tmp_path, task):
     assert oracle["rating_lo"] <= 1000 <= oracle["rating_hi"], oracle
     assert none["reward"] == 0.0
     assert json.loads((tmp_path / "none" / "grade.json").read_text())["status"] == "no bot handed in"
+
+
+def test_a_reference_checkpoint_that_does_not_load_is_failed_with_the_reason(tmp_path):
+    # Given a reference policy whose checkpoint is not there
+    # When it is made for a task
+    p = g.Policy("rl", tmp_path / "missing.pt", "jad", device="cpu")
+    # Then it is failed, the task named in the reason, and it plays nothing
+    assert p.failed and "jad" in p.failed
+    assert not p.act([0], [0], np.zeros((1, Schema("jad").width), np.float32), np.ones((1, Schema("jad").mask_width), np.int8), 0).any()
+
+
+CHECKPOINT = pathlib.Path("/runs/r39-v4p-s2/checkpoints/u01114.pt")  # the served model, where the host mounts its runs
+
+
+@kernel
+@pytest.mark.skipif(not CHECKPOINT.exists(), reason="the served checkpoint is on the host (/runs)")
+def test_the_served_checkpoint_plays_jad_as_a_reference_and_deals_damage():
+    import torch
+    # Given the served checkpoint as a reference player
+    p = g.Policy("rl", CHECKPOINT, "jad", device="cuda" if torch.cuda.is_available() else "cpu")
+    assert not p.failed, p.failed
+    # When it plays Jad on four seeds
+    got = g.scored("jad", [p], g.draw_seeds("jad", 4, np.random.default_rng(1)), threads=2)
+    # Then it scores on every seed (Jad's hitpoints taken)
+    assert all(x > 0 for x in got["rl"]), got

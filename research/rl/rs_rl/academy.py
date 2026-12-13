@@ -29,9 +29,11 @@ SNAPSHOT = pathlib.Path(os.environ.get("ACADEMY_SNAPSHOT", "/opt/academy-league/
 
 
 def practice_folder(task: str) -> pathlib.Path:
-    """The task's practice opponents: the image's (/app/practice/opponents), else the repository's."""
-    image = pathlib.Path("/app/practice/opponents")
-    return image if image.is_dir() else HERE.parent / "league" / "bench" / task / "environment" / "practice" / "opponents"
+    """The task's practice opponents: the image's (/app/practice/opponents), the wheel's (rs_rl/practice/<task>), else
+    the repository's."""
+    folders = [pathlib.Path("/app/practice/opponents"), HERE / "practice" / task,
+               HERE.parent / "league" / "bench" / task / "environment" / "practice" / "opponents"]
+    return next((f for f in folders if f.is_dir()), folders[-1])
 
 
 def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dict:
@@ -43,6 +45,8 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
     folder = practice_folder(task)
     bot = g.Local("bot", load_bot(bot_py), schema)
     opponents = g.local_bots(folder, schema)
+    if not opponents:
+        raise SystemExit(f"academy practice: no practice opponents in {folder}")
     drawn = g.draw_seeds(task, seeds, np.random.default_rng(seed))
     t0 = time.monotonic()
     out: dict[str, Any] = {"task": task, "seeds": seeds, "opponents": {}}
@@ -99,10 +103,13 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--jobs", type=pathlib.Path, required=True, help="Harbor's jobs folder")
     s.add_argument("--tasks", type=pathlib.Path, required=True, help="the Bench's folder (its tasks' tests/panel)")
     s.add_argument("--seeds", type=pathlib.Path, required=True, help="a folder of <task>.json private seeds")
-    s.add_argument("--reference", type=pathlib.Path, help="reference.json: unranked rows (name -> {task: bot.py})")
+    s.add_argument("--reference", type=pathlib.Path,
+                   help="reference.json: unranked rows (name -> {task: bot.py}, or {policy: checkpoint} for every task)")
     s.add_argument("--out", type=pathlib.Path, required=True)
     s.add_argument("--threads", type=int, default=4)
     s.add_argument("--user", default="nobody")
+    s.add_argument("--device", default="cuda", help="where a reference checkpoint runs")
+    s.add_argument("--cuda-fraction", type=float, default=0.1, help="the share of the GPU's memory a checkpoint may take")
     s = sub.add_parser("seeds", help="draw a season's private seeds")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--n", type=int, default=32)
@@ -126,7 +133,7 @@ def main(argv: list[str] | None = None) -> None:
         print(json.dumps(grade(a.task, a.bot, a.panel, a.seeds, a.out, a.published, a.threads, a.user or None)))
     elif a.cmd == "board":
         from .leagueboard import board
-        doc = board(a.jobs, a.tasks, a.seeds, a.reference, a.threads, a.user or None)
+        doc = board(a.jobs, a.tasks, a.seeds, a.reference, a.threads, a.user or None, a.device, a.cuda_fraction)
         a.out.write_text(json.dumps(doc, indent=1) + "\n")
         log.info("%s: %d rows", a.out, len(doc["rows"]))
     elif a.cmd == "seeds":

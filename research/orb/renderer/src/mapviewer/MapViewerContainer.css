@@ -59,27 +59,30 @@
     pointer-events: none;
 }
 
-/* academy: on a phone the dock's tabs sit at the top right and the open box at the bottom, clear of the minimap */
+/* academy: on a phone the dock is the desktop's (its stones at the bottom right, the box above them), narrower, and
+   the box keeps below the minimap */
 .mobile .live-hud {
-    top: max(10px, env(safe-area-inset-top));
-    right: max(10px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
     width: min(calc(100vw - 20px), 250px);
-    justify-content: flex-start;
 }
 
 .mobile .live-tabs {
-    order: -1;
     gap: 4px;
 }
 
 .mobile .live-box {
-    margin-top: auto;
     max-height: calc(100% - 175px);
 }
 
 .mobile .live-panel.live-box {
     max-height: min(45dvh, calc(100% - 175px));
+}
+
+/* a phone on its side: the box stands beside the minimap, not under it, and takes the column's height */
+@media (orientation: landscape) {
+    .mobile .live-box,
+    .mobile .live-panel.live-box {
+        max-height: 100%;
+    }
 }
 
 .mobile .hud.left-top {

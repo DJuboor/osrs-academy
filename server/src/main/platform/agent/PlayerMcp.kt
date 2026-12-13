@@ -48,7 +48,7 @@ object PlayerMcp {
         "duel_standings", "quests", "quest_helper", "questing_status", "lookup", "places", "wiki",
         "pm", "chat", "interface", "prayer", "emote", "special", "examine", "trade", "duel", "move_item", "friends", "clan", "group", "diary",
         "report_bug", "copilot_status", "copilot_finish", "command", "ge_modify", "collection_log", "hiscores", "questing_shop", "reclaim",
-        "questing", "beta_tests", "beta_start", "beta_result", "beta_end", "ladder_queue", platform.live.Ladder.STEP,
+        "questing", "beta_tests", "beta_start", "beta_result", "beta_end", "ladder_queue", platform.live.Ladder.STEP, "tournament",
     )
     /** Tools of one kind of world, listed and called there only, so a player's AI finds the tools of the world it is
      *  on: a questing world's (world.questing: the Quest world) and a manual-test world's (world.manual_tests: Beta). questing_shop is everywhere: Eliza sells in Varrock on every world. */

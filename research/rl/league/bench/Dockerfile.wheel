@@ -1,0 +1,45 @@
+# The academy-league wheel as PyPI takes it: the kernel against glibc 2.28 (manylinux_2_28: Debian 10, Ubuntu 20.04,
+# RHEL 8 and newer) and the tasks' practice opponents beside it, the wheel tagged once auditwheel finds it
+# manylinux_2_28 (the kernel needs only glibc, so there is nothing to vendor), a wheel a platform. Everything runs on
+# the build machine, the kernel cross-built by cargo-zigbuild: no platform is emulated. Built with research/rl as the
+# context (Dockerfile.wheel.dockerignore), a platform a call:
+#   docker buildx build -f league/bench/Dockerfile.wheel --platform linux/amd64 -o dist/amd64 research/rl
+#   docker buildx build -f league/bench/Dockerfile.wheel --platform linux/arm64 -o dist/arm64 research/rl
+ARG BUILDARCH
+ARG TARGETARCH
+FROM --platform=$BUILDPLATFORM quay.io/pypa/manylinux_2_28_x86_64 AS build-amd64
+FROM --platform=$BUILDPLATFORM quay.io/pypa/manylinux_2_28_aarch64 AS build-arm64
+
+FROM build-${BUILDARCH} AS kernel
+ARG TARGETARCH
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y -q --profile minimal --default-toolchain none
+ENV PATH=/root/.cargo/bin:/opt/python/cp312-cp312/bin:$PATH
+RUN pip install -q ziglang==0.15.2 cargo-zigbuild==0.24.1
+WORKDIR /rl/kernel
+COPY kernel/Cargo.toml kernel/Cargo.lock kernel/rust-toolchain.toml ./
+COPY kernel/src ./src
+COPY kernel/tests/golden ./tests/golden
+RUN arch=$([ "$TARGETARCH" = amd64 ] && echo x86_64 || echo aarch64) \
+    && echo $arch > /arch && rustup target add $arch-unknown-linux-gnu \
+    && cargo zigbuild --release --quiet --target $arch-unknown-linux-gnu.2.28 \
+    && cp target/$arch-unknown-linux-gnu/release/librs_kernel.so /librs_kernel.so
+
+FROM build-${BUILDARCH} AS wheel
+ENV PATH=/opt/python/cp312-cp312/bin:$PATH
+RUN pip install -q hatchling==1.27.0 wheel==0.45.1 build==1.2.2
+WORKDIR /stage
+COPY league/bench/pyproject.toml league/bench/LICENSE ./
+COPY rs_rl ./rs_rl
+COPY contract.json ./rs_rl/
+COPY league/bench/duel-kits/environment/practice/opponents ./rs_rl/practice/duel-kits
+COPY league/bench/jad/environment/practice/opponents ./rs_rl/practice/jad
+COPY --from=kernel /librs_kernel.so /arch ./rs_rl/
+RUN arch=$(cat rs_rl/arch) && rm rs_rl/arch \
+    && python -m build --wheel --no-isolation --outdir /built . \
+    && python -m wheel tags --remove --platform-tag "linux_$arch" /built/*.whl \
+    && auditwheel show /built/*.whl | tee /dev/stderr | tr -s ' \n' ' ' | grep -q "platform tag: \"manylinux_2_28_$arch\"" \
+    && mkdir /dist && cp /built/*.whl /dist/ \
+    && python -m wheel tags --remove --platform-tag "manylinux_2_28_$arch" /dist/*.whl
+
+FROM scratch
+COPY --from=wheel /dist/ /

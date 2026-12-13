@@ -220,9 +220,6 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     getDots={getDots}
                     onMapClick={(x, z) => live?.lookOver(x, z)}
                 />
-                <a className="live-home rs-border rs-background" href="/" title="The OSRS Academy website">
-                    OSRS Academy
-                </a>
             </div>
             {live && <Dock live={live} tab={tab} setTab={setTab} mine={mine} />}
             <WorldMapModal
@@ -250,7 +247,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
  *  and the list a click follows from. */
 type Tab = "live" | "panels" | "info";
 
-/** The dock: its tabs (Live; Panels while following someone; Info) and the one open above them. A tab's second click
+/** The dock: its tabs (the link home; Live; Panels while following someone; Info) and the one open above them. A tab's second click
  *  folds it; following no one, the Panels tab goes. */
 function Dock({ live, tab, setTab, mine }: { live: LiveMap; tab?: Tab; setTab: (t?: Tab) => void; mine: Mine[] }): JSX.Element {
     useVersion(live);
@@ -264,16 +261,21 @@ function Dock({ live, tab, setTab, mine }: { live: LiveMap; tab?: Tab; setTab: (
             {open === "panels" && <PanelsBox live={live} fold={fold} />}
             {open === "info" && <InfoBox fold={fold} />}
             <div className="live-tabs" role="tablist">
+                <a className="live-tab live-home rs-border rs-background" href="/" title="The OSRS Academy website">
+                    {PHONE ? "Academy" : "OSRS Academy"}
+                </a>
                 {tabs.map(([t, label]) => (
                     <div
                         key={t}
                         role="tab"
                         aria-selected={open === t}
-                        className={"live-tab rs-border rs-background" + (open === t ? " on" : "")}
+                        className={"live-tab rs-border rs-background" + (t === "info" ? " live-info" : "") + (open === t ? " on" : "")}
+                        title={t === "info" ? label : undefined}
+                        aria-label={t === "info" ? label : undefined}
                         onClick={() => setTab(open === t ? undefined : t)}
                     >
                         {t === "live" && <span className={"live-dot " + live.status} />}
-                        {label}
+                        {t === "info" ? "?" : label}
                     </div>
                 ))}
             </div>
@@ -299,6 +301,14 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
                 <span className="live-toggle">-</span>
             </div>
             <>
+                    <div className="live-step" role="group" aria-label="Roofs">
+                        <button className={"live-button" + (live.roofs ? " on" : "")} onClick={() => live.setRoofs(true)}>
+                            Roofs on
+                        </button>
+                        <button className={"live-button" + (live.roofs ? "" : " on")} onClick={() => live.setRoofs(false)}>
+                            Roofs off
+                        </button>
+                    </div>
                     <div className="live-worlds" role="group" aria-label="World">
                         {live.worlds.map((w) => (
                             <button

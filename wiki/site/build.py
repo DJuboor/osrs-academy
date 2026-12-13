@@ -220,11 +220,8 @@ def world_sections(page: dict, title_of: dict[str, str], by_slug: dict[str, dict
                 [link(u["item"]), html.escape(u["skill"] or "—"), str(u["level"])] for u in sorted(used, key=lambda u: (u["skill"], u["level"]))], 20))
         # objects that take any item (a hat stand, a bank booth) say nothing about this one
         uses = [l for l in groups.get("use_with", []) + groups.get("use_on", []) if not by_slug.get(l["to"], {}).get("facts", {}).get("useAnyItem")]
-        if uses:
-            seen = []
-            for l in uses:
-                if l["to"] not in seen:
-                    seen.append(l["to"])
+        if uses:  # by name, so the knowledge store's link order (which varies between dumps) does not reach the page
+            seen = sorted({l["to"] for l in uses}, key=lambda s: ((by_slug[s]["title"] if s in by_slug else s).casefold(), s))
             out.append('<h3 id="Uses">Used with</h3><p>' + ", ".join(link(x) for x in seen[:60]) + (f" and {len(seen) - 60} more" if len(seen) > 60 else "") + "</p>")
     if page["kind"] == "npc" and groups.get("drops"):
         rows = sorted(groups["drops"], key=lambda l: -chance_of(l.get("rate")))
@@ -456,7 +453,12 @@ def main() -> None:
     meta, snap = load_snapshot(args.snapshot)
     academy = load_academy_pages(args.pages) if args.pages.exists() else {}
     facts = json.loads(args.facts.read_text())
-    kpages = facts["pages"]
+    # two dumps of one world list its things and each thing's links in different orders: sorted here, so every tie
+    # below (the thing that speaks for a page, a row's place among equals) and every unsorted list is the same each build
+    facts["pages"] = kpages = sorted(facts["pages"], key=lambda p: p["slug"])
+    for p in kpages:
+        if "links" in p:
+            p["links"] = sorted(p["links"], key=lambda l: json.dumps(l, sort_keys=True))
 
     # titles: snapshot articles and redirects, academy pages over them
     text: dict[str, str] = {}

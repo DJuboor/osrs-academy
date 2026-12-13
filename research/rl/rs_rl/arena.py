@@ -16,7 +16,7 @@ Two jobs, on the worlds' host beside the pool:
   bots to the orb), so the orb's Fights view shows it in the game. Its trace is written as it goes (matches/<id>.json,
   status live, then done); the last KEEP matches are kept. With --gallery-kits each is fought in one of those kits
   (the request's `kit`, else the next in turn), both sides in it.
-- Champions (--champion, --gallery N): checkpoints standing in the live world's Duel Arena lobby taking challenges;
+- Champions (--champion, --gallery N): checkpoints standing in the live world's Duel Tournament lobby taking challenges;
   with --gallery-kits a mixed-build run puts up N in each kit's stretch of the wall, each fixed to that kit. A stretch
   belongs to one run: <run>/wall.json (rs_rl.handover --apply) moves one to the run that won it ([stretches]), read
   again every minute, so the old holder's champions leave and the new holder's stand without a restart.
@@ -621,7 +621,7 @@ class Matches:
 
     def fight(self, req: dict, keep_trace: bool = True) -> None:
         """One fight between two entrants, played by the same two characters every time (rl_red, rl_blue): they stand
-        in the Duel Arena's lobby between fights and are kitted again there (env_reset rearm), so the orb's views of
+        in the Duel Tournament lobby between fights and are kitted again there (env_reset rearm), so the orb's views of
         them stay put. Each says at the start who plays it."""
         a, names = self.args, self.ent.refresh()
         red, blue = req["a"], req["b"]
@@ -728,12 +728,12 @@ def gallery(rows: list[dict], nets: list[str], n: int, games: int = 20, floor: f
 
 
 class Champion:
-    """The ladder's best checkpoint, standing in the live world's Duel Arena lobby as rl_champ: a player's Challenge starts
+    """The ladder's best checkpoint, standing in the live world's Duel Tournament lobby as rl_champ: a player's Challenge starts
     a friendly melee duel at once (Env.challenged), fought by the policy tick by tick. Each challenge is a match on the
     page (kind challenge). Between fights it is re-armed with a full kit; while it waits, a better checkpoint takes over.
 
     With [place] (--gallery), it is one of the gallery's champions: the checkpoint at that place of [Gallery.picks],
-    standing on that place of its task's row on the lobby wall, under a name the world picks for its version (Gallery.kt
+    standing on that place of its task's row in the lobby, under a name the world picks for its version (Gallery.kt
     on the server: the same checkpoint keeps its name across restarts); a new checkpoint at its place stands under its own.
     With [kit] (--gallery-kits, a mixed-build run) it stands in that kit's stretch, its build fixed to it (env_reset kit):
     the checkpoint at its place by its rating in that kit, labelled with that rating, named per checkpoint and kit.
@@ -1197,10 +1197,10 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--games", type=int, default=100, help="ladder games an entrant plays")
     ap.add_argument("--match-url", help="the world matches are fought on, at its Duel Arena (the live world: world.rl_arena)")
     ap.add_argument("--token-file", help="the match world's research token (its operator token also serves)")
-    ap.add_argument("--champion", action="store_true", help="keep the best checkpoint in the match world's Duel Arena lobby, taking challenges")
+    ap.add_argument("--champion", action="store_true", help="keep the best checkpoint in the match world's Duel Tournament lobby, taking challenges")
     ap.add_argument("--match-names", nargs=2, default=["rl_red", "rl_blue"], help="the two characters this arena's matches are fought by")
     ap.add_argument("--champion-name", default="rl_champ", help="the champion's character (rl_ and up to 9 more): one a kind of duel")
-    ap.add_argument("--gallery", type=int, default=0, help="N (at most 4: a kit's stretch of the row) champions of the task in a row on the Duel Arena lobby's wall, weakest to strongest, each its own character")
+    ap.add_argument("--gallery", type=int, default=0, help="N (at most 4: a kit's stretch of the row) champions of the task in a row across the Duel Tournament lobby, weakest to strongest, each its own character")
     ap.add_argument("--gallery-kits", type=kit_list, default=[], help="a mixed-build run's wall (comma-separated: pure,tribrid,nh,main): "
                     "--gallery N champions in each kit's stretch, each fixed to that kit, picked and labelled by their ratings in it; "
                     "the live matches are fought in these kits in turn")

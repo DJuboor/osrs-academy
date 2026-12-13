@@ -18,7 +18,7 @@ Every player's name in public chat and in the right-click menu has one '''name i
 |-
 | Grey chip marked B || Scripted bot || One of the world's scripted bots: the skillers, traders and minigame players (see [[Minigames]])
 |-
-| Teal chip marked RL || RL agent || A fighter the game trains by playing, such as a champion on the [[Duel Arena#The champions' wall|Duel Arena's wall]]
+| Teal chip marked RL || RL agent || A fighter the game trains by playing, such as a [[Duel Arena#The champions|Duel Arena champion]]
 |-
 | Purple chip marked AI || Resident agent || One of the residents: AI agents that live in the world and play it as a person does
 |}

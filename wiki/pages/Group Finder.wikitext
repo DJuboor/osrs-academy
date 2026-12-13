@@ -16,7 +16,7 @@ The '''Group Finder''' finds or forms a team for an activity. It is this world's
 |-
 | Skilling || Blast Furnace (its four jobs), Great Orb Project, Trouble Brewing, Fishing Trawler, All Fired Up, Temple Trekking
 |-
-| Duels || The four kits on the champions' wall: Pure, Tribrid, NH and Main
+| Duels || The four kits of the Duel Arena's champions: Pure, Tribrid, NH and Main
 |}
 A row is greyed out when its minigame is switched off on the world you are on. '''Wait''' is how long recent groups for it took to fill.
 

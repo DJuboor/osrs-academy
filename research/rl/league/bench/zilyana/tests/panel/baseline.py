@@ -1,34 +1,51 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""The zilyana baseline, held at 1000: a 2009 solo trip's rules (rs_rl.boss.BossBaseline's, in the bot interface).
+"""The zilyana baseline, held at 1000: a 2009 solo trip's rules (after rs_rl.boss.BossBaseline's, in the bot
+interface).
 
-Protect from melee and Piety while the boss stands or anything attacks it (both off while it waits to respawn, as a
-player saves prayer); the special on the boss while the bar is full, else the main set; a shark under 55% hitpoints and
-a karambwan with it under 35%; a prayer potion under 25 prayer, a brew under 35% with no food left, the antipoison
-when poisoned, a restore when drained, the boosting potions while they raise something. With a familiar: the unicorn's
-Healing Aura under 70% hitpoints, the spare pouch when the familiar is gone, a shark, prayer potion, brew or restore
-from the pack yak when that runs low; empty vials dropped, the floor's supplies taken between kills. Never turns to the
-bodyguards, never leaves."""
+A protect prayer and Piety while the boss stands or anything attacks it (both off while it waits to respawn, as a player
+saves prayer): the prayer against the swing due next at it (guard), from melee until one is due; the special on the boss
+while the bar is full, else the main set; a shark under 55% hitpoints and a karambwan with it under 35%; a prayer potion
+under 25 prayer, a brew under 35% with no food left, the antipoison when poisoned, a restore when drained, the boosting
+potions while they raise something. With a familiar: the unicorn's Healing Aura under 70% hitpoints, the spare pouch
+when the familiar is gone, a shark, prayer potion, brew or restore from the pack yak when that runs low; empty vials
+dropped, the floor's supplies taken between kills. Never turns to the bodyguards, never leaves."""
 
 PRAY = 3  # protect from melee
 STOCK = (("food", 0.5), ("prayer_doses", 0.4), ("brew_doses", 0.4), ("restore_doses", 0.4))  # the pack yak's withdrawals 3-6
 
 
 class Bot:
+    def guard(self, view) -> int:
+        """The protect prayer for the next swing at this player: of the boss and the bodyguards attacking it, the one
+        whose swing is due soonest, against the style of its last swing (melee before it has swung); a swing due in a
+        tick or more keeps the prayer on."""
+        s, n = view.self, view.npcs
+        on = next((k for k, c in ((1, "protect_magic"), (2, "protect_missiles"), (3, "protect_melee")) if s[c] > 0.5), PRAY)
+        who = [w for w in ["boss"] + [f"guard_{k}" for k in range(1, 5)]
+               if n[f"{w}_alive"] > 0.5 and (w == "boss" or n[f"{w}_attacking_me"] > 0.5)]
+        if not who:
+            return on
+        w = min(who, key=lambda w: n[f"{w}_ticks_to_next_attack"])
+        if n[f"{w}_ticks_to_next_attack"] * 8 > 1:
+            return on
+        style = max(range(3), key=lambda i: n[f"{w}_swing_" + ("melee", "ranged", "magic")[i]])
+        return (3, 2, 1)[style] if n[f"{w}_swing_" + ("melee", "ranged", "magic")[style]] > 0.5 else PRAY
+
     def step(self, view):
         s, n, mask = view.self, view.npcs, view.mask
         ok = lambda h, k: bool(mask[h][k])  # noqa: E731
         a = {}
         guards = any(n[f"guard_{k}_attacking_me"] > 0.5 for k in range(1, 5))
         idle = n.boss_alive < 0.5 and n.boss_attacking_me < 0.5 and not guards
-        prot = ("protect_magic", "protect_missiles", "protect_melee")[PRAY - 1]
         if idle:
             if ok("prayer", 4):
                 a["prayer"] = 4
             if s.boost_on > 0.5 and ok("boost", 2):
                 a["boost"] = 2
         else:
-            if s[prot] < 0.5 and ok("prayer", PRAY):
-                a["prayer"] = PRAY
+            pray = self.guard(view)
+            if s[("protect_magic", "protect_missiles", "protect_melee")[pray - 1]] < 0.5 and ok("prayer", pray):
+                a["prayer"] = pray
             if s.boost_on < 0.5 and ok("boost", 1):
                 a["boost"] = 1
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)

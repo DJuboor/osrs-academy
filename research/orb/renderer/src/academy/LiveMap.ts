@@ -21,6 +21,7 @@ export type FeedStatus = "connecting" | "open" | "closed";
 
 const PLAY_BEHIND = 2500; // ms behind the newest frame the playback runs, so the next frame is in hand when it is due
 const POLL_MS = 4000;
+const ROOFS_KEY = "academy.roofs"; // the roofs switch, kept between visits
 const ROSTER_MS = 10000; // how often a poll asks where everyone is (the list, the world map's dots); while the map is open, every poll
 const WORLDS_MS = 30000;
 const TELEPORT = 10; // tiles: a step further than this, or onto another plane, is a teleport, not walked
@@ -92,6 +93,8 @@ export class LiveMap {
     roster: RosterEntry[] = [];
     rosterAt = -1;
     followName?: string;
+    /** Roofs drawn (the visitor's switch, kept in localStorage and the URL as roofs=0): off, none anywhere. */
+    roofs = true;
     playerFilter = "";
     /** The world map is open: the roster is asked for at every poll. */
     worldMapOpen = false;
@@ -128,6 +131,15 @@ export class LiveMap {
         this.world = Number(params.get("world")) || 0;
         const follow = (params.get("follow") || "").toLowerCase().replace(/ /g, "_");
         if (follow) this.followName = follow;
+        const roofs = params.get("roofs") ?? localStorage.getItem(ROOFS_KEY);
+        this.roofs = roofs !== "0";
+    }
+
+    setRoofs(on: boolean): void {
+        this.roofs = on;
+        localStorage.setItem(ROOFS_KEY, on ? "1" : "0");
+        this.writeUrl();
+        this.version++;
     }
 
     private get renderer(): WebGLMapViewerRenderer {
@@ -656,6 +668,8 @@ export class LiveMap {
         if (this.followName) u.searchParams.set("follow", this.followName);
         else u.searchParams.delete("follow");
         if (this.world) u.searchParams.set("world", String(this.world));
+        if (this.roofs) u.searchParams.delete("roofs");
+        else u.searchParams.set("roofs", "0");
         window.history.replaceState(null, "", u);
     }
 
@@ -677,13 +691,15 @@ export class LiveMap {
         }
     }
 
-    /** The planes drawn: all of them for a free camera; following, the client's rule for roofs (the planes above the
-     *  player go while the tile they stand on is under a roof). */
+    /** The planes drawn. Following, the client's rule for roofs: the planes above the player go while the tile they
+     *  stand on is under a roof, and always with roofs off. A free camera draws them all, or with roofs off the ground
+     *  plane alone. */
     private roofPlane(): number {
         const w = this.followName ? this.walkers.get(this.followName) : undefined;
-        if (!w) return 3;
+        if (!w) return this.roofs ? 3 : 0;
         const x = Math.floor(w.x),
             z = Math.floor(w.z);
+        if (!this.roofs) return this.drawLevel(x, z, w.level);
         const sq = this.square(x, z);
         if (!sq) return 3;
         try {

@@ -18,7 +18,7 @@ import platform.rl.Duel
 import platform.rl.Gallery
 
 /**
- * The champions' gallery: a row along the Duel Arena lobby's wall, one stretch a kit, weakest first; each champion
+ * The champions' gallery: a row across the Duel Tournament lobby, one stretch a kit, weakest first; each champion
  * named from a fixed list of first names by its version; a Challenge goes to the one clicked.
  */
 @Suppress("UNCHECKED_CAST")
