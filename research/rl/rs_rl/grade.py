@@ -55,13 +55,14 @@ DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, 
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
 SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True}  # a boss trip from the bank, the hour's first
 DUEL_TICKS, JAD_TICKS, ZUK_TICKS, TRIP_TICKS = 1000, 1500, 4000, 3000
-CW_SEATS = SC_SEATS = 6  # three a side
+CW_SEATS = 6  # three a side
+SC_SEATS = 40  # twenty a side, the game's most (StealingCreation.MAX_TEAM)
 CW_TICKS = SC_TICKS = 2000  # the games' own clocks
 PIT_SEATS, CORP_TEAM, TEAM = 4, 4, 4
 # a team fight's seats, a death or a leave walking back in for Team.LEG's 400 ticks as the pay prices it
 TEAM_ARGS = {"attack_speed": ATTACK_SPEED, "room": TEAM, "legs": {"inbound": 400, "out": 0, "bank": 0, "death": 0, "kits": 1, "spares": 0}}
 BASELINE = "baseline"
-SLOW_S, SLOW_ROW_S = 5.0, 0.05  # a bot's answer to a frame: at most 5 s and 50 ms a fight in it
+SLOW_S, SLOW_SEAT_S, SLOW_FIGHT_S = 5.0, 0.01, 0.05  # a frame's answer: 5 s, plus 10 ms a seat in it, at least 50 ms a fight
 KIT_S = 5.0  # a bot's answer to a kit frame
 
 
@@ -264,7 +265,7 @@ class Sandboxed(Player):
             self._answer(1.0)  # a tamper answer may be waiting
             self._fail("its process ended")
             return out
-        ans = self._answer(SLOW_S + SLOW_ROW_S * len(rows))
+        ans = self._answer(SLOW_S + len(rows) * max(SLOW_SEAT_S, SLOW_FIGHT_S / ARENAS[self.task].team))
         if ans is None:
             return out
         body = self._read(len(rows) * self.heads * 4, time.monotonic() + SLOW_S)
@@ -317,6 +318,11 @@ class Arena(NamedTuple):
     seats: int
     ticks: int
     make: Callable[[int, list | None, int], Any]
+
+    @property
+    def team(self) -> int:
+        """The seats one player plays in a fight: a side of a match, one in a round, all of a score's."""
+        return self.seats // 2 if self.kind == "match" else 1 if self.kind == "round" else self.seats
 
 
 def _duel(rows: int, kits: list | None, threads: int):

@@ -128,7 +128,10 @@ kernel-trained checkpoint plays unchanged in the live game.
   the Wilderness file to 1,094 of 1,100; the Fight Pit's first-out split differs by a few points; the Kalphite King's
   and the Six's team fights hold in distribution only (their content rolls outside a pair's Rolls, so no tick-for-tick
   replay), and against a world the noisy baseline's short episodes still differ: the King's seats take about a tenth
-  less damage, the Six's deal about a fifth more.
+  less damage, the Six's deal about a fifth more. In Stealing Creation a seat dying on a game's last tick drops its bones
+  and draws a roll after the game's end in the engine, not in the kernel, so that world's next game parts (1 chained game
+  in 60); builder dealt and crafter taken read 11% apart at noise 0.3 (`r21-sc-tier3-pass`), not read again since
+  `r21-sc-lockstep-restart`'s fixes.
 
 </details>
 

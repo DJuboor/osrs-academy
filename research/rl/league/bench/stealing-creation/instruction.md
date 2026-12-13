@@ -1,7 +1,7 @@
 Write a bot for a Stealing Creation team, and hand it in as `/app/bot.py` within 30 minutes.
 
 The task is `stealing-creation`: RuneScape 2009's Stealing Creation as Express plays it (attacks at twice 2009's
-speed), three players a team in an arena generated each game: gather sacred clay by skill and class, shape it at the
+speed), twenty players a team in an arena generated each game: gather sacred clay by skill and class, shape it at the
 kilns, deposit it at the base for points, fight the other team in clay gear. Your bot plays every seat of one team (one
 `Bot()` a seat); the other team is a hidden panel bot's. Each tick a seat reads the view (its own state, the arena's,
 the players near it) and answers one action (go somewhere, gather, deposit, make at a kiln, take from the team's store,
@@ -18,5 +18,5 @@ fight, pray, barriers, familiars).
 After the session, `/app/bot.py` is graded on private seeds against a hidden panel of bots, each seed played from both
 sides, a game of 2,000 ticks: the team with more points wins; level, the one that dealt more hitpoints. Its
 Bradley-Terry rating against the panel is your score, the task's hand-written baseline at 1000.
-A bot that is missing, will not load, crashes, takes over 50 ms a fight for a step, or reads files outside its folder,
-opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it.
+A bot that is missing, will not load, crashes, takes over 10 ms a seat (200 ms for its team) for a step, or reads files
+outside its folder, opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it.
