@@ -1,5 +1,5 @@
 {{Academy note|The Barrows as this world's code runs it. Come for [[Barrows equipment]]: each of the six brothers' four pieces is tradeable and high-level armour and weapons (Dharok's platebody alone has +122 stab defence), and the engine gives each full set its effect. The chest also pays runes, coins and bolt racks every time. It is not a safe area: a death here is an ordinary death. The chest also gives [[Barrows totem]]s, which open [[Rise of the Six]] at the well west of the mounds.}}
-The '''Barrows''' are six burial mounds in [[Morytania]]. You dig into each mound, kill the brother who rises from his sarcophagus, then cross the tunnels to the chest in the middle.
+The '''Barrows''' are six burial mounds in [[Morytania]]. You dig into each mound, kill the [[Barrows brothers|brother]] who rises from his sarcophagus, then cross the tunnels to the chest in the middle.
 
 == Why play ==
 * '''Barrows equipment''': Ahrim's (Magic), Dharok's, Guthan's, Torag's and Verac's (melee) and Karil's (Ranged), four pieces each. Every chest can hold pieces of the brothers you killed that run.

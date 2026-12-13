@@ -1,0 +1,31 @@
+{{Academy note|TzTok-Jad as this world's code runs him, the last wave of the [[TzHaar Fight Cave]]. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows; where they differ, this note is right.}}
+'''TzTok-Jad''' is wave 63, the last of the [[TzHaar Fight Cave]], and comes alone. Killing him gives the [[Fire cape]].
+
+== Stats ==
+{| class="wikitable"
+! Level !! Hitpoints !! Max hit !! Attack speed !! Size
+|-
+| 702 || 250 || 97, any style || 8 ticks || 5×5
+|}
+
+== His attacks ==
+* Each attack is '''ranged''' or '''magic''', chosen at random. When you stand beside him he uses '''melee''' 40% of the time instead.
+* He shows the style by his animation as he starts the attack: a rock dropped from the cave roof for ranged, a fireball for magic.
+* His ranged and magic attacks '''land 4 ticks after his animation starts''', wherever you stand, and your protection prayer is read '''as they land''': [[Protect from Missiles]] or [[Protect from Magic]] on in that tick makes the hit 0, whatever you had on when he started it. Switch as soon as you see the animation.
+* His melee lands the tick after he swings and is read for prayer as he swings: [[Protect from Melee]] then makes it 0. Standing out of his reach means he never uses it.
+* A protection prayer stops every one of his hits completely. Without the right prayer a hit can be anything from 0 to 97.
+
+== His healers ==
+* When he falls below half his hitpoints (125), four '''[[Yt-HurKot]]''' (level 108, 60 hitpoints) appear.
+* Each one that you have not hit heals him 5 every swing, every 4 ticks. A healer you hit turns on you for good and fights in melee, up to 14.
+* If you kill the healers and Jad heals back above half, they come again the next time he drops below it.
+* Ice Blitz and Ice Barrage freeze him and his healers like any cave monster: frozen, they cannot walk but still swing at a player in reach.
+
+== See also ==
+* [[TzHaar Fight Cave]], for the waves before him and the rewards
+* [[JalTok-Jad]], his stronger kin in [[The Inferno]]
+* [[Prayer flicking]]
+
+{{2009 article}}
+
+[[Category:Academy pages]] [[Category:Bosses]]

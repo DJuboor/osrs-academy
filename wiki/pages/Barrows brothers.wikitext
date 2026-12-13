@@ -1,0 +1,26 @@
+{{Academy note|The six Barrows brothers and their equipment's set effects, as this world's code runs them. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+The '''Barrows brothers''' are six brothers buried in the mounds of the [[Barrows]], each with his own set of [[Barrows equipment]]. They rise from their sarcophagi in the Barrows, and their shadows fight together in [[Rise of the Six]].
+
+== The brothers at the Barrows ==
+{| class="wikitable"
+! Brother !! Fights with !! Level !! Hitpoints !! Max hit !! Attack speed !! His set's effect, worn in full
+|-
+| Ahrim the Blighted || Magic || 98 || 100 || 25 || 5 ticks || '''Blighted aura''': a spell that lands has a 25% chance to lower the target's Strength by 5.
+|-
+| Dharok the Wretched || Melee || 115 || 100 || 60 || 7 ticks || '''Wretched strength''': your melee max hit grows by 1% for every hitpoint you are below your Hitpoints level: at 1 hitpoint of 99, nearly twice as hard.
+|-
+| Guthan the Infested || Melee || 115 || 100 || 24 || 5 ticks || '''Infestation''': a hit has a 25% chance to heal you by its damage.
+|-
+| Karil the Tainted || Ranged || 98 || 100 || 20 || 4 ticks || '''Tainted shot''': a hit of 1 or more has a 25% chance to lower the target's Agility by a fifth.
+|-
+| Torag the Corrupted || Melee || 115 || 100 || 23 || 5 ticks || '''Corruption''': a hit of 1 or more has a 25% chance to take 20% run energy from a player.
+|-
+| Verac the Defiled || Melee || 115 || 100 || 25 || 5 ticks || '''Defiler''': a swing has a 25% chance to land whatever the target's Defence, and through protection prayers.
+|}
+* The protection prayer for a brother's style stops his attacks.
+* Where they stand, how a run goes and what the chest gives: see [[Barrows]].
+
+== In Rise of the Six ==
+Their shadows have 500 hitpoints each, fight all at once across a rift, and take turns at specials. See [[Rise of the Six]].
+
+[[Category:Academy pages]] [[Category:Monsters]]
