@@ -173,6 +173,7 @@ export function livePanel(p: any): PanelData | null {
         skills: p.skills,
         inventory: p.private ? undefined : p.inventory || [],
         worn: p.private ? undefined : p.worn || {},
+        familiar: p.private ? undefined : p.familiar,
         hp: lv("Hitpoints"),
         prayer: lv("Prayer"),
     };

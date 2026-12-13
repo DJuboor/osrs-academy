@@ -31,6 +31,8 @@ import { Interactions } from "./Interactions";
 import { WebGLMapSquare } from "./WebGLMapSquare";
 import { SdMapData } from "./loader/SdMapData";
 import { SdMapDataLoader } from "./loader/SdMapDataLoader";
+import { DEFAULT_FOG, fogOf } from "../../academy/Sky";
+import { AcademyScenery } from "../../rs/scene/SceneBuilder";
 import { SdMapLoaderInput } from "./loader/SdMapLoaderInput";
 import {
     FRAME_FXAA_PROGRAM,
@@ -668,6 +670,8 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             smoothTerrain: this.smoothTerrain,
             minimizeDrawCalls: !this.hasMultiDraw,
             loadedTextureIds: this.loadedTextureIds,
+            academyChunks: this.academyChunksAbout(mapX, mapY),
+            academyScenery: this.academyChunksAbout(mapX, mapY) && this.academyScenery,
         });
 
         if (mapData) {
@@ -750,6 +754,53 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         if (updated) {
             this.clearMaps();
         }
+    }
+
+    /** academy: an instance's chunks, each [x, y, level, fromX, fromY, fromLevel, rotation] (a replay's recorded
+     *  table): its squares, outside the cache's map, are built from the template chunks the server copied into them. */
+    private academyChunks: number[][] = [];
+    /** academy: the scenery the server put over those chunks' templates (SceneBuilder.AcademyScenery) */
+    private academyScenery?: AcademyScenery;
+
+    academySetChunks(chunks: number[][], scenery?: AcademyScenery): void {
+        this.academyScenery = scenery;
+        // the squares of the old table and the new are built again (an old one: as the cache has it)
+        const squares = [...this.academyChunks, ...chunks].map((c) => getMapSquareId(c[0] >> 6, c[1] >> 6));
+        this.academyChunks = chunks;
+        this.mapManager.academyAllow(new Set(squares));
+        this.academySkySquare = -1;
+    }
+
+    /** academy: the chunks within a square's scene (its tiles and the border the loader builds about them). */
+    private academyChunksAbout(mapX: number, mapY: number): number[][] | undefined {
+        const near = this.academyChunks.filter(
+            (c) => Math.abs((c[0] >> 6) - mapX) <= 1 && Math.abs((c[1] >> 6) - mapY) <= 1,
+        );
+        return near.length ? near : undefined;
+    }
+
+    /** academy: the camera's map square whose fog colour is the sky, and each square's colour read so far. */
+    private academySkySquare = -1;
+    private academyFogs = new Map<number, number>();
+
+    /** academy: the sky as the client clears it, the fog colour of the camera's map square (academy/Sky.ts). */
+    private academySky(mapX: number, mapY: number): void {
+        const square = (mapX << 8) | mapY;
+        if (square === this.academySkySquare) return;
+        this.academySkySquare = square;
+        // an instance's square: the template's (the client's chunk takes its template square's environment)
+        const copy = this.academyChunks.find((c) => c[0] >> 6 === mapX && c[1] >> 6 === mapY);
+        if (copy) [mapX, mapY] = [copy[3] >> 6, copy[4] >> 6];
+        let rgb = this.academyFogs.get((mapX << 8) | mapY);
+        if (rgb === undefined) {
+            let data: Int8Array | undefined;
+            try {
+                data = this.mapViewer.loaderFactory.getMapFileLoader().getTerrainData(mapX, mapY);
+            } catch {}
+            rgb = data ? fogOf(data) : DEFAULT_FOG;
+            this.academyFogs.set((mapX << 8) | mapY, rgb);
+        }
+        this.setSkyColor((rgb >> 16) & 0xff, (rgb >> 8) & 0xff, rgb & 0xff);
     }
 
     setSkyColor(r: number, g: number, b: number) {
@@ -870,6 +921,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         }
 
         camera.update(this.app.width, this.app.height);
+        this.academySky(camera.getMapX(), camera.getMapY());
 
         const renderDistance = this.mapViewer.renderDistance;
         // academy (from rs-world): the fog deepens with the distance, so a far view fades out instead of ending at a wall

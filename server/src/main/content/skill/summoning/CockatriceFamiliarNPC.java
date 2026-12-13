@@ -64,7 +64,7 @@ public final class CockatriceFamiliarNPC implements Plugin<Object> {
 				}else {
 					target.getSkills().updateLevel(skill, -3, 0);
 				}
-				Projectile.magic(familiar, target, 1468, 40, 36, 71, 10).send();
+				Projectile.create(familiar, target, 1468, 40, 36, 71, 81 + (int) (familiar.getLocation().getDistance(target.getLocation()) * 10), 10).send();
 				familiar.sendFamiliarHit(target, 10, Graphics.create(1469));
 				return true;
 			}

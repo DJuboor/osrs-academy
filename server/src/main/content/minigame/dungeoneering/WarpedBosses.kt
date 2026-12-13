@@ -516,7 +516,7 @@ class FamishedEye(npc: DungeonMonster, i: Int) : BossFight(npc) {
     fun shoot(t: Player) {
         animate(npc, Bosses.anim(14916))
         val at = t.location
-        Projectile.create(npc.location, at, Dg.spot(2849), 35, 30, 41, 40, 15, 0).send()
+        Projectile.create(npc.location, at, Dg.spot(2849), 35, 30, 41, 81, 15, 0).send()
         val around = (-1..1).flatMap { x -> (-1..1).map { y -> at.transform(x, y, 0) } }
         runWorldTask(1) { if (npc.isActive) for (l in around) if (l != at) Projectile.create(at, l, Dg.spot(2851), 35, 0, 26, 40, 16, 0).send() }
         runWorldTask(2) {

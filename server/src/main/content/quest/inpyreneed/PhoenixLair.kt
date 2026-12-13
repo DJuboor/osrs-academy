@@ -745,7 +745,7 @@ class PhoenixBehavior : NPCBehavior(PhoenixLair.PHOENIX) {
             // she beats her wings and the dust reaches the player two ticks later
             10 -> {
                 visualize(self, ANIM_WINGS, 1979)
-                Projectile.create(self, player, 1980, 40, 30, 50, 50, 14, 255).send()
+                Projectile.create(self, player, 1980, 40, 30, 50, 100, 14, 255).send()
                 runTask(player, 2) { if (self.isActive && self.skills.lifepoints > 0) dust(player) }
             }
             // the wave of fire: three ticks to get clear of her

@@ -89,7 +89,7 @@ class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
     fun rocks() {
         animate(npc, Bosses.anim(13006)); npc.graphics(Bosses.gfx(2394))
         for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2395), 35, 30, 41, 40).send()
+            Projectile.create(npc, p, Dg.spot(2395), 35, 30, 41, 81).send()
             runTask(p, 1) { p.graphics(Bosses.gfx(2396)) }
             AbandonedBosses.strike(this, p, CombatStyle.RANGE, max(CombatStyle.RANGE, p))
         }
@@ -156,7 +156,7 @@ class Geomancer(npc: DungeonMonster) : BossFight(npc) {
     fun earth() {
         animate(npc, Bosses.anim(12990))
         for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2368), 50, 18, 50, 50).send()
+            Projectile.create(npc, p, Dg.spot(2368), 50, 18, 50, 100).send()
             AbandonedBosses.strike(this, p, CombatStyle.MAGIC, max(CombatStyle.MAGIC, p) * 7 / 10)
         }
     }
@@ -301,7 +301,7 @@ class Ihlakhizan(npc: DungeonMonster) : BossFight(npc) {
         animate(npc, Bosses.anim(13019)); npc.graphics(Bosses.gfx(2370))
         val b = dungeon.map.roomBase(npc.room)
         val tiles = (0 until 10).map { b.transform(2 + RandomFunction.random(12), 2 + RandomFunction.random(12), 0) }.filter { Bosses.gap(npc, it) > 0 }
-        for (t in tiles) Projectile.create(npc.centerLocation, t, Dg.spot(2371), 120, 30, 41, 30, 16, 0).send()
+        for (t in tiles) Projectile.create(npc.centerLocation, t, Dg.spot(2371), 120, 30, 41, 71, 16, 0).send()
         runTask(npc, 2) {
             for (t in tiles) sendGraphics(Bosses.gfx(2374), t)
             for (p in party()) if (p.location in tiles) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(max(CombatStyle.RANGE, p)), HitsplatType.NORMAL)

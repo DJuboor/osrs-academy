@@ -38,6 +38,7 @@ object Views {
         "equipment" to SLOTS.mapValues { (_, slot) -> item(p.equipment[slot]) },
         "prayer" to mapOf("points" to p.skills.prayerPoints.toInt(), "max" to p.skills.getStaticLevel(Skills.PRAYER), "active" to p.prayer.active.map { title(it.name) }),
         "spec" to p.settings.specialEnergy,
+        "familiar" to familiar(p),
         "runEnergy" to p.settings.runEnergy.toInt(),
         // the quest tab: each quest's state by its name (0 not started, 1 started, 2 done), as the client script colours it
         "questPoints" to p.questRepository.points,
@@ -59,7 +60,17 @@ object Views {
         "prayer" to mapOf("points" to p.skills.prayerPoints.toInt(), "max" to p.skills.getStaticLevel(Skills.PRAYER), "active" to p.prayer.active.map { title(it.name) }),
         "spec" to p.settings.specialEnergy,
         "food" to p.inventory.toArray().count { it != null && it.definition.hasAction("eat") },
+        "skills" to Skills.SKILL_NAME.indices.associate { i -> skillName(i) to mapOf("level" to p.skills.getStaticLevel(i), "boosted" to p.skills.getLevel(i)) },
+        "familiar" to familiar(p),
     )
+
+    /** The familiar [p] has out, and what it carries when it is a beast of burden; null for none. */
+    fun familiar(p: Player): Map<String, Any?>? {
+        val f = p.familiarManager.takeIf { it.hasFamiliar() }?.familiar ?: return null
+        val pack = (f as? content.skill.summoning.BurdenBeast)?.container
+        return mapOf("id" to f.id, "name" to f.name,
+            "items" to pack?.toArray()?.mapIndexedNotNull { slot, it -> it?.let { mapOf("slot" to slot, "id" to it.id, "name" to it.name, "count" to it.amount) } })
+    }
 
     /** The academy's category for the bank's category tabs. */
     private fun group(it: Item): String {

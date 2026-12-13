@@ -52,7 +52,7 @@ public final class MinotaurFamiliarNPC implements Plugin<Object> {
 			return false;
 		}
 		familiar.sendFamiliarHit(target, maxHit); // academy: sendFamiliarHit rolls the hit (this rolled it twice)
-		Projectile.magic(familiar, target, 1497, 80, 36, 70, 10).send();
+		Projectile.create(familiar, target, 1497, 80, 36, 70, 80 + (int) (familiar.getLocation().getDistance(target.getLocation()) * 10), 10).send();
 		familiar.visualize(Animation.create(8026), Graphics.create(1496));
 		if (!(familiar instanceof BronzeMinotaurNPC || familiar instanceof RuneMinotaurNPC) && RandomFunction.random(10) < 6) {
 			final int ticks = 2 + (int) Math.floor(familiar.getLocation().getDistance(target.getLocation()) * 0.5);

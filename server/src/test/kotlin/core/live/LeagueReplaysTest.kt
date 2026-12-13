@@ -161,6 +161,8 @@ class LeagueReplaysTest {
             val online = seats + near + far
             LeagueReplays.tick(online)
             Projectile.ranged(boss, seats[0], 1200, 0, 0, 46, 1).send() // Graardor's rocks
+            Projectile.create(far.location, seats[0].location, 1201, 0, 0, 46, 90, 1, 0).send() // from past the scene's edge, at a seat
+            Projectile.create(far.location, near.location.transform(190, 0, 0), 1202, 0, 0, 46, 90, 1, 0).send() // far from every seat
             LeagueReplays.tick(online)
             seats[0].location = Location.create(2402, 5161, 0) // ran two tiles
             seats[0].inventory.add(Item(385, 3)) // three sharks
@@ -174,7 +176,9 @@ class LeagueReplaysTest {
             for (f in frames) assertTrue((f["n"] as List<Map<String, Any?>>).map { it["id"] }.containsAll(listOf(6260L, 6263L)), "the boss and its minion every tick: ${f["n"]}")
             val n = (frames[0]["n"] as List<Map<String, Any?>>).first { it["id"] == 6263L && it["x"] == 2398L }
             assertTrue(n["hp"] is Number && n["maxHp"] is Number && n["x"] == 2398L && n["dir"] is String, "the minion with its place, facing and hitpoints: $n")
-            val rock = (frames[1]["p"] as List<Map<String, Any?>>).single()
+            val shots = frames[1]["p"] as List<Map<String, Any?>>
+            assertEquals(listOf(1200L, 1201L), shots.map { it["id"] }, "the shots that start or land near a seat, on the tick they were sent: $shots")
+            val rock = shots[0]
             assertEquals(listOf(1200L, "#${boss.index}", "pitseat1"), listOf(rock["id"], rock["from"], rock["at"]), "the projectile on the tick it was sent: $rock")
             assertNull(frames[0]["p"])
             fun seat(i: Int) = (frames[i]["e"] as List<Map<String, Any?>>).single { it["n"] == "pitseat1" }
@@ -190,6 +194,71 @@ class LeagueReplaysTest {
         } finally {
             boss.clear(); minion.clear()
             (seats + near + far).forEach { it.close() }
+        }
+    }
+
+    @Test
+    fun aKitCarriesItsLevelsAndItsFamiliarsPack() {
+        content.skill.summoning.PackYakNPC().newInstance(null)
+        val p = TestUtils.getMockPlayer("kitseat")
+        try {
+            // Given a seat with a pack yak out, a shark in its pack, and its Attack drained
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.SUMMONING, 99); p.skills.setLevel(core.game.node.entity.skill.Skills.SUMMONING, 99)
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.ATTACK, 70); p.skills.setLevel(core.game.node.entity.skill.Skills.ATTACK, 65)
+            p.inventory.add(Item(12093, 1))
+            p.familiarManager.summon(Item(12093), false)
+            (p.familiarManager.familiar as content.skill.summoning.BurdenBeast).container.add(Item(385, 1))
+            // Then its kit, as a replay keeps it, has each level and boosted level and what the familiar carries
+            val k = platform.live.Views.kit(p)
+            assertEquals(mapOf("level" to 70, "boosted" to 65), (k["skills"] as Map<*, *>)["Attack"])
+            val f = k["familiar"] as Map<*, *>
+            assertEquals("Pack yak", f["name"])
+            assertEquals(listOf(385), (f["items"] as List<*>).map { (it as Map<*, *>)["id"] })
+        } finally {
+            p.close()
+        }
+    }
+
+    @Test
+    fun aBuiltArenaKeepsEachChunksTemplate() {
+        root()
+        val seat = TestUtils.getMockPlayer("arenaseat")
+        // Given a seat in a Stealing Creation arena: eight chunks a side, each a template chunk, red's base turned
+        val regions = content.minigame.stealingcreation.StealingCreationLayout.build(8)
+        try {
+            val base = regions[0].baseLocation
+            seat.location = base.transform(3, 3, 0)
+            val s = LeagueReplays.record(listOf("arenaseat"), mapOf("task" to "stealing-creation", "bot" to "tick"))
+            LeagueReplays.tick(listOf(seat))
+            LeagueReplays.finish(s.id, null, 0.0, null)
+            LeagueReplays.flush()
+            // Then the replay keeps every arena chunk's template chunk, and its places as they are
+            val body = JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>
+            val chunks = (body["chunks"] as List<List<Number>>).map { c -> c.map { it.toInt() } }
+            assertEquals(64, chunks.size, "the eight by eight arena's chunks, the void past it left out")
+            val t = content.minigame.stealingcreation.StealingCreationLayout.TEMPLATE
+            assertTrue(chunks.all { (it[3] shr 6) == (t shr 8) && (it[4] shr 6) == (t and 0xFF) }, "each from the template: $chunks")
+            val red = content.minigame.stealingcreation.StealingCreationLayout.redBaseChunk(8)
+            assertEquals(2, chunks.single { it[0] == base.x + red * 8 && it[1] == base.y + red * 8 }[6], "red's base turned half round")
+            // and the scenery the server put over the templates, which the client is sent as changes: each base's
+            // coloured force fields, the Fog and the two exit portals in, the template's plain fields and fog bank out
+            val L = content.minigame.stealingcreation.StealingCreationLayout
+            val scenery = body["scenery"] as Map<String, List<Any>>
+            val added = (scenery["added"] as List<List<Number>>).map { o -> o.map { it.toInt() } }
+            val ids = added.map { it[0] }
+            assertEquals(2, ids.count { it == L.EXIT_PORTAL }, "both exit portals: $added")
+            assertTrue(L.FOG_LOC in ids, "the Fog: $ids")
+            assertTrue(ids.any { it in L.BLUE_FIELDS } && ids.any { it in L.RED_FIELDS }, "both teams' fields: $ids")
+            assertTrue(ids.all { it == L.EXIT_PORTAL || it == L.FOG_LOC || it in L.BLUE_FIELDS || it in L.RED_FIELDS }, "only what was swapped in: $ids")
+            assertTrue(added.all { it[1] >= base.x && it[2] >= base.y }, "in the arena's own places")
+            val gone = (scenery["gone"] as List<Number>).map { it.toInt() }
+            assertTrue(L.FOG_BANK in gone, "the template's fog bank: $gone")
+            assertTrue(org.rs09.consts.Scenery.FORCE_FIELD_39489 in gone, "the template's plain force fields: $gone")
+            val e = ((body["frames"] as List<Map<String, Any?>>)[0]["e"] as List<Map<String, Any?>>).single()
+            assertEquals(listOf(base.x + 3L, base.y + 3L), listOf(e["x"], e["y"]))
+        } finally {
+            seat.close()
+            regions[0].flagInactive(true)
         }
     }
 

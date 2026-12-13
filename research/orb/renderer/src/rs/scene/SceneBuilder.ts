@@ -31,6 +31,21 @@ function readTerrainValue(buffer: ByteBuffer, newFormat: boolean, signed: boolea
     }
 }
 
+/** academy: an instance's scenery over its templates: "added" each [id, x, y, level, type, rotation]; "gone" the
+ *  template ids none of it keeps. */
+export type AcademyScenery = { added: number[][]; gone: number[] };
+
+/** academy: RT4 SceneGraph.rotateX/rotateY, a tile's place in a chunk turned [rotation] quarter turns. */
+function academyRotateX(rotation: number, y: number, x: number): number {
+    const r = rotation & 3;
+    return r === 0 ? x : r === 1 ? y : r === 2 ? 7 - x : 7 - y;
+}
+
+function academyRotateY(rotation: number, x: number, y: number): number {
+    const r = rotation & 3;
+    return r === 0 ? y : r === 1 ? 7 - x : r === 2 ? 7 - y : x;
+}
+
 export class SceneBuilder {
     static readonly BLEND_RADIUS = 5;
 
@@ -82,8 +97,15 @@ export class SceneBuilder {
         sizeY: number,
         smoothUnderlays: boolean = false,
         locLoadType: LocLoadType = LocLoadType.MODELS,
+        academyChunks?: number[][],
+        academyScenery?: AcademyScenery,
     ): Scene {
         const scene = new Scene(Scene.MAX_LEVELS, sizeX, sizeY);
+        // academy: an instance's chunks in this scene, each [x, y, level, fromX, fromY, fromLevel, rotation], the planes
+        // in order (a plane's heights build on the one below)
+        const chunks = (academyChunks ?? [])
+            .filter((c) => c[0] + 8 > baseX && c[0] < baseX + sizeX && c[1] + 8 > baseY && c[1] < baseY + sizeY)
+            .sort((a, b) => a[2] - b[2]);
 
         const mapStartX = Math.floor(baseX / Scene.MAP_SQUARE_SIZE);
         const mapStartY = Math.floor(baseY / Scene.MAP_SQUARE_SIZE);
@@ -125,6 +147,11 @@ export class SceneBuilder {
             }
         }
 
+        for (const c of chunks) {
+            const data = this.getTerrainData(c[3] >> 6, c[4] >> 6);
+            if (data) this.academyChunkTerrain(scene, data, c, baseX, baseY);
+        }
+
         for (let mx = mapStartX; mx < mapEndX; mx++) {
             for (let my = mapStartY; my < mapEndY; my++) {
                 const locData = this.getLocData(mx, my);
@@ -135,6 +162,21 @@ export class SceneBuilder {
                 const offsetY = my * Scene.MAP_SQUARE_SIZE - baseY;
                 this.decodeLocs(scene, locData, offsetX, offsetY, locLoadType);
             }
+        }
+
+        const gone = new Set(academyScenery?.gone ?? []);
+        for (const c of chunks) {
+            const data = this.getLocData(c[3] >> 6, c[4] >> 6);
+            if (data) this.academyChunkLocs(scene, data, c, baseX, baseY, locLoadType, gone);
+        }
+        // the scenery the server swapped in once it built them, sent to the client as changes
+        for (const [id, x, y, level, type, rotation] of academyScenery?.added ?? []) {
+            const sx = x - baseX;
+            const sy = y - baseY;
+            if (sx <= 0 || sy <= 0 || sx >= sizeX - 1 || sy >= sizeY - 1) continue;
+            const collisionLevel = (scene.tileRenderFlags[1][sx][sy] & 2) === 2 ? level - 1 : level;
+            this.addLoc(scene, level, sx, sy, id, type, rotation,
+                collisionLevel >= 0 ? scene.collisionMaps[collisionLevel] : undefined, locLoadType);
         }
 
         this.addTileModels(scene, smoothUnderlays);
@@ -272,6 +314,83 @@ export class SceneBuilder {
                             scene.collisionMaps[realLevel].setBlockedByFloor(x, y);
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /** academy: a template chunk's tiles, turned, on the instance's chunk (RT4 SceneGraph.readDynamicTerrain: the
+     *  template square's file read whole, its chunk's tiles placed by rotateX/rotateY, their overlays turned with it). */
+    academyChunkTerrain(scene: Scene, data: Int8Array, c: number[], baseX: number, baseY: number): void {
+        const [x, y, level, fromX, fromY, fromLevel, rotation] = c;
+        const srcX = fromX & 0x38;
+        const srcY = fromY & 0x38;
+        const buffer = new ByteBuffer(data);
+        for (let l = 0; l < Scene.MAX_LEVELS; l++) {
+            for (let tx = 0; tx < Scene.MAP_SQUARE_SIZE; tx++) {
+                for (let ty = 0; ty < Scene.MAP_SQUARE_SIZE; ty++) {
+                    if (l === fromLevel && tx >= srcX && tx < srcX + 8 && ty >= srcY && ty < srcY + 8) {
+                        const dx = academyRotateX(rotation, ty & 7, tx & 7) + x - baseX;
+                        const dy = academyRotateY(rotation, tx & 7, ty & 7) + y - baseY;
+                        this.decodeTerrainTile(scene, buffer, level, dx, dy, baseX, baseY, rotation);
+                    } else {
+                        this.decodeTerrainTile(scene, buffer, 0, -1, -1, baseX, baseY, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    /** academy: a template chunk's locs, turned, on the instance's chunk (RT4 LoginManager.readDynamicRegionLocs). */
+    academyChunkLocs(
+        scene: Scene,
+        data: Int8Array,
+        c: number[],
+        baseX: number,
+        baseY: number,
+        locLoadType: LocLoadType,
+        gone: Set<number>,
+    ): void {
+        const [x, y, level, fromX, fromY, fromLevel, rotation] = c;
+        const srcX = fromX & 0x38;
+        const srcY = fromY & 0x38;
+        const buffer = new ByteBuffer(data);
+        let id = -1;
+        let idDelta: number;
+        while ((idDelta = buffer.readSmart3()) !== 0) {
+            id += idDelta;
+            let pos = 0;
+            let posDelta: number;
+            while ((posDelta = buffer.readUnsignedSmart()) !== 0) {
+                pos += posDelta - 1;
+                const localX = (pos >> 6) & 0x3f;
+                const localY = pos & 0x3f;
+                const attributes = buffer.readUnsignedByte();
+                if (gone.has(id) || pos >> 12 !== fromLevel || localX < srcX || localX >= srcX + 8 || localY < srcY || localY >= srcY + 8)
+                    continue;
+                const locRotation = attributes & 0x3;
+                const type = this.locTypeLoader.load(id);
+                let w = type.sizeX;
+                let len = type.sizeY;
+                if ((locRotation & 1) === 1) [w, len] = [len, w];
+                const ix = localX & 7;
+                const iy = localY & 7;
+                const r = rotation & 3;
+                const dx = (r === 0 ? ix : r === 1 ? iy : r === 2 ? 8 - ix - w : 8 - iy - len) + x - baseX;
+                const dy = (r === 0 ? iy : r === 1 ? 8 - ix - w : r === 2 ? 8 - len - iy : ix) + y - baseY;
+                if (dx > 0 && dy > 0 && dx < scene.sizeX - 1 && dy < scene.sizeY - 1) {
+                    const collisionLevel = (scene.tileRenderFlags[1][dx][dy] & 2) === 2 ? level - 1 : level;
+                    this.addLoc(
+                        scene,
+                        level,
+                        dx,
+                        dy,
+                        id,
+                        attributes >> 2,
+                        (locRotation + rotation) & 3,
+                        collisionLevel >= 0 ? scene.collisionMaps[collisionLevel] : undefined,
+                        locLoadType,
+                    );
                 }
             }
         }

@@ -56,10 +56,12 @@ object LiveMap {
     /** Everyone as they stood at the end of the tick at [t]. */
     class Key(val t: Long, val snaps: Array<Snap>)
 
-    /** [skills]: each skill's level and boosted level in turn; [xp] each skill's; [inventory] and [worn]: each slot's
-     *  item id and count in turn, -1 for an empty slot. */
-    class Panel(val t: Long, val combat: Int, val skills: IntArray, val xp: IntArray, val inventory: IntArray, val worn: IntArray) {
-        fun same(o: Panel) = combat == o.combat && skills.contentEquals(o.skills) && xp.contentEquals(o.xp) && inventory.contentEquals(o.inventory) && worn.contentEquals(o.worn)
+    /** [skills]: each skill's level and boosted level in turn; [xp] each skill's; [inventory], [worn] and the familiar's
+     *  [pack]: each slot's item id and count in turn, -1 for an empty slot; [familiar] the familiar's NPC id, -1 for none. */
+    class Panel(val t: Long, val combat: Int, val skills: IntArray, val xp: IntArray, val inventory: IntArray, val worn: IntArray,
+                val familiar: Int = -1, val pack: IntArray = IntArray(0)) {
+        fun same(o: Panel) = combat == o.combat && skills.contentEquals(o.skills) && xp.contentEquals(o.xp) && inventory.contentEquals(o.inventory) &&
+            worn.contentEquals(o.worn) && familiar == o.familiar && pack.contentEquals(o.pack)
     }
 
     private val lock = Any()
@@ -207,9 +209,11 @@ object LiveMap {
 
     internal fun panel(p: Player, now: Long): Panel {
         val n = Skills.SKILL_NAME.size
+        val f = p.familiarManager.takeIf { it.hasFamiliar() }?.familiar
         return Panel(now, p.properties.currentCombatLevel,
             IntArray(n * 2) { i -> if (i % 2 == 0) p.skills.getStaticLevel(i / 2) else p.skills.getLevel(i / 2) },
-            IntArray(n) { p.skills.getExperience(it).toInt() }, items(p.inventory.toArray()), items(p.equipment.toArray()))
+            IntArray(n) { p.skills.getExperience(it).toInt() }, items(p.inventory.toArray()), items(p.equipment.toArray()),
+            f?.id ?: -1, (f as? content.skill.summoning.BurdenBeast)?.container?.toArray()?.let(::items) ?: IntArray(0))
     }
 
     /** The part of the world a viewer asks for: a box of tiles (x0..x1, y0..y1) and whom it follows. */
@@ -330,8 +334,9 @@ object LiveMap {
 
     /**
      * /api/map/player: one character's panels as they were [DELAY_MS] ago (skills with level, boosted level and xp,
-     * combat level and total; `worn` and `inventory` as the side panel has them, unless the character keeps its bank
-     * private: then `private` and neither), or null for a character not on the map then. Never the bank.
+     * combat level and total; `worn` and `inventory` as the side panel has them, and the `familiar` out with what it
+     * carries, unless the character keeps its bank private: then `private` and none), or null for a character not on the
+     * map then. Never the bank.
      */
     fun player(name: String, now: Long = System.currentTimeMillis()): Map<String, Any?>? {
         val key = Live.key(name)
@@ -343,6 +348,8 @@ object LiveMap {
             fun item(a: IntArray, slot: Int) = a[2 * slot].takeIf { it >= 0 }?.let { mapOf("id" to it, "name" to Academy.itemName(it), "count" to a[2 * slot + 1]) }
             out["worn"] = Views.SLOTS.mapValues { (_, slot) -> item(p.worn, slot) }
             out["inventory"] = (0 until p.inventory.size / 2).mapNotNull { s -> item(p.inventory, s)?.let { mapOf("slot" to s) + it } }
+            if (p.familiar >= 0) out["familiar"] = mapOf("id" to p.familiar, "name" to core.cache.def.impl.NPCDefinition.forId(p.familiar).name,
+                "items" to (0 until p.pack.size / 2).mapNotNull { s -> item(p.pack, s)?.let { mapOf("slot" to s) + it } })
         }
         return out
     }

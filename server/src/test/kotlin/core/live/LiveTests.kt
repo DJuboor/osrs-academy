@@ -642,6 +642,7 @@ class LiveTests {
             b.setAttribute(Fights.PLAYS, "u1500")
             a.properties.combatPulse.setVictim(b)
             Fights.tick(listOf(a, b))
+            core.game.node.entity.impl.Projectile.ranged(a, b, 27, 38, 36, 41, 5).send() // a bolt at the bot
             Fights.tick(listOf(a, b))
             b.skills.lifepoints = 0
             Fights.tick(listOf(a, b))
@@ -657,6 +658,9 @@ class LiveTests {
             assertEquals(3, frames.size)
             assertTrue(((frames[0] as Map<*, *>)["k"] as Map<*, *>).keys == setOf("replayer", "replaybot"), "the first tick carries both kits")
             assertEquals(null, (frames[1] as Map<*, *>)["k"], "an unchanged kit is not kept again")
+            val bolt = ((frames[1] as Map<*, *>)["p"] as List<*>).single() as Map<*, *>
+            assertEquals(listOf(27L, "replayer", "replaybot"), listOf(bolt["id"], bolt["from"], bolt["at"]), "the bolt on the tick it was sent")
+            assertEquals(null, (frames[0] as Map<*, *>)["p"])
         } finally {
             a.properties.combatPulse.setVictim(null)
             listOf(a, b).forEach { it.close() }

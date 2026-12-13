@@ -59,7 +59,7 @@ class DragonfireShieldListener: InteractionListener {
             }
             setVarp(player, 301, 1)
             player.setAttribute("dfs_spec", true)
-            val attack = SwitchAttack(null, Animation.create(6696), Graphics.create(1165), Graphics(1167, 96), Projectile.create(player, null, 1166, 36, 36, 80, 70, 0, 11))
+            val attack = SwitchAttack(null, Animation.create(6696), Graphics.create(1165), Graphics(1167, 96), Projectile.create(player, null, 1166, 36, 36, 80, 90, 0, 11))
             val handler: DragonfireSwingHandler = object : DragonfireSwingHandler(false, 25, attack, true) {
                 override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
                     if (entity is Player) {

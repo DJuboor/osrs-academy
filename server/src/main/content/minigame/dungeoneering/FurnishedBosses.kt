@@ -188,7 +188,7 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
     fun rocks() {
         animate(npc, Bosses.anim(13449)); npc.graphics(Bosses.gfx(2401))
         for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2402), 16, 16, 41, 30).send()
+            Projectile.create(npc, p, Dg.spot(2402), 16, 16, 41, 71).send()
             runTask(p, 1) { p.graphics(Bosses.gfx(2403)) }
             AbandonedBosses.strike(this, p, CombatStyle.RANGE, max(CombatStyle.RANGE, p))
         }
@@ -325,7 +325,7 @@ class HarLakk(npc: DungeonMonster) : BossFight(npc) {
 
     fun magic(t: Player) {
         animate(npc, Bosses.anim(13604))
-        Projectile.create(npc, t, Dg.spot(2579), 50, 30, 41, 40).send()
+        Projectile.create(npc, t, Dg.spot(2579), 50, 30, 41, 81).send()
         runTask(t, 1) { t.graphics(Bosses.gfx(2580)) }
         val dmg = max(CombatStyle.MAGIC, t)
         if (t.hasProtectionPrayer(CombatStyle.MAGIC) && t.skills.prayerPoints > 0) {
@@ -482,7 +482,7 @@ class Sagittare(npc: DungeonMonster) : BossFight(npc) {
     /** A bind at [t]: magic or ranged. */
     fun bind(t: Player, magic: Boolean) {
         animate(npc, Bosses.anim(13271)); npc.graphics(Bosses.gfx(if (magic) 2536 else 2539))
-        Projectile.create(npc, t, Dg.spot(if (magic) 2537 else 2540), 65, 50, 54, 35).send()
+        Projectile.create(npc, t, Dg.spot(if (magic) 2537 else 2540), 65, 50, 54, 89).send()
         AbandonedBosses.strike(this, t, CombatStyle.MAGIC, max(CombatStyle.MAGIC, t))
         val holds = if (magic) !t.hasProtectionPrayer(CombatStyle.MAGIC) else RandomFunction.random(2) == 0
         if (holds) hold(t)
@@ -503,7 +503,7 @@ class Sagittare(npc: DungeonMonster) : BossFight(npc) {
         runWorldTask(5) { if (!npc.isActive) return@runWorldTask; animate(npc, Bosses.anim(8939)); npc.graphics(Bosses.gfx(1576)) }
         runWorldTask(7) {
             if (!npc.isActive) return@runWorldTask
-            for (x in -1..1) for (y in -1..1) Projectile.create(npc.location, at.transform(x, y, 0), Dg.spot(2533), 250, 0, 40, 40, 16, 0).send()
+            for (x in -1..1) for (y in -1..1) Projectile.create(npc.location, at.transform(x, y, 0), Dg.spot(2533), 250, 0, 40, 80, 16, 0).send()
             val wall = FurnishedBosses.free(this).filter { l -> listOf(l.x - dungeon.map.roomBase(npc.room).x, l.y - dungeon.map.roomBase(npc.room).y).any { it == 1 || it == 14 } }
             wall.randomOrNull()?.let { npc.properties.teleportLocation = it }
             animate(npc, Bosses.anim(8941)); npc.graphics(Bosses.gfx(1577))
@@ -626,7 +626,7 @@ class NightGazer(npc: DungeonMonster) : BossFight(npc) {
     fun volley() {
         animate(npc, Bosses.anim(13425))
         for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2385), 60, 16, 41, 30).send()
+            Projectile.create(npc, p, Dg.spot(2385), 60, 16, 41, 71).send()
             AbandonedBosses.strike(this, p, CombatStyle.RANGE, max(CombatStyle.RANGE, p) * 6 / 10)
         }
     }
