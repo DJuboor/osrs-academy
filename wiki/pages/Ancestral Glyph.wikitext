@@ -1,0 +1,21 @@
+{{Academy note|The Ancestral Glyph as this world's code runs it, from Old School RuneScape's [[The Inferno]]. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+The '''Ancestral Glyph''' is the shield that slides along the lava in front of [[TzKal-Zuk]] in the last wave of [[The Inferno]]. Standing behind it is the only way to survive his blasts, which hit up to 148 through any prayer.
+
+== Getting there ==
+In [[The Inferno]], under [[Mor Ul Rek]]: a fire cape given to TzHaar-Ket-Keh lets you in, and it rises with [[TzKal-Zuk]], the 69th wave.
+
+== How it moves ==
+* It is 3 tiles wide. It rises in the middle of its lane, between Zuk and the arena, and starts sliding east.
+* It moves a tile a tick. At each end of its lane, 25 tiles from the other, it rests 5 ticks, then turns back.
+* So where it will be any number of ticks ahead can be counted from where it is, which way it is going and how long it has rested.
+
+== Its cover ==
+* You are behind the glyph when you stand on any of the three rows of tiles that begin two tiles south of it, from a tile west of it to a tile east of it: a block 5 tiles wide and 3 deep that moves with it.
+* Zuk's blast is judged the tick he throws it: if you are in the cover then, the blast strikes the glyph and you take nothing, even if the glyph has slid away by the time it would have landed. If you are not, it lands on you 4 ticks later wherever you are.
+
+== Its hitpoints ==
+* You cannot attack it, and Zuk's blasts do not wear it down.
+* It has 600 hitpoints against the monsters of his wave. Each [[Jal-Xil]], [[Jal-Zek]] and [[JalTok-Jad]] that comes attacks the glyph until you hit it; then it turns on you.
+* When its hitpoints run out the glyph is gone for the rest of the fight.
+
+[[Category:Academy pages]] [[Category:Minigames]]

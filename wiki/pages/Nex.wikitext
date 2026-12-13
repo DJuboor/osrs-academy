@@ -69,7 +69,7 @@ Everyone who did at least a twentieth of her hitpoints gets loot on her tile: th
 |-
 | Virtus mask, robe top, robe bottom || 78 Magic, 78 Defence || Magic armour.
 |-
-| Zaryte crossbow || 80 Ranged || Fires what a rune crossbow fires, and [[dragon bolts]]. Its enchanted bolts' effects are a tenth stronger (jade's and topaz's aside). Special ''Evoke'' (75%): a bolt with twice the accuracy whose enchanted effect is certain if it hits.
+| [[Zaryte crossbow]] || 80 Ranged || Fires what a rune crossbow fires, and [[dragon bolts]]. Its enchanted bolts' effects are a tenth stronger (jade's and topaz's aside). Special ''Evoke'' (75%): a bolt with twice the accuracy whose enchanted effect is certain if it hits.
 |-
 | Zaryte vambraces || 80 Ranged, 45 Defence ||
 |-

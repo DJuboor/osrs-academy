@@ -73,7 +73,7 @@ The uniques, the scales and the uncharged weapons are earned gear. The world's m
 {| class="wikitable"
 ! Item !! Made from !! Charges
 |-
-| Toxic blowpipe || Chisel on a tanzanite fang, 78 Fletching (120 XP) || Zulrah's scales (up to 16,383), and unpoisoned darts (one kind, up to 16,383). Wielded at 75 Ranged; two-handed; fires every 3 ticks (2 on rapid) at range 5 (7 on longrange); +30 ranged accuracy, +20 ranged strength plus the dart's. Uses a dart a shot (Ava's devices save most) and two scales in three.
+| [[Toxic blowpipe]] || Chisel on a tanzanite fang, 78 Fletching (120 XP) || Zulrah's scales (up to 16,383), and unpoisoned darts (one kind, up to 16,383). Wielded at 75 Ranged; two-handed; fires every 3 ticks (2 on rapid) at range 5 (7 on longrange); +30 ranged accuracy, +20 ranged strength plus the dart's. Uses a dart a shot (Ava's devices save most) and two scales in three.
 |-
 | Trident of the swamp || The magic fang on a mystic water staff, with a chisel, 59 Crafting || 1 death, 1 chaos, 5 fire runes and 1 scale per charge, up to 2,500, at 78 Magic. With no spell chosen it casts its own: up to Magic / 3 - 2 every 4 ticks. Dismantle gives back the fang and the staff.
 |-

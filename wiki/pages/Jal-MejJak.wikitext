@@ -1,0 +1,25 @@
+{{Academy note|Jal-MejJak is later content brought into this world from Old School RuneScape's [[The Inferno]], as this world's code runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+'''Jal-MejJak''' are [[TzKal-Zuk]]'s healers. Four rise on the lava in front of him when he falls to 240 hitpoints and enrages.
+
+== Getting there ==
+In [[The Inferno]], under [[Mor Ul Rek]]: a fire cape given to TzHaar-Ket-Keh lets you in, and they rise at [[TzKal-Zuk]], the 69th wave, when he is enraged.
+
+== Stats ==
+{| class="wikitable"
+! Level !! Hitpoints !! Attack !! Size
+|-
+| 250 || 75 || none: they heal him, then rain lava || 1×1
+|}
+
+== What they do ==
+* '''Healing''': each one that you have not hit heals Zuk 15 to 24 every 3 ticks. Four together can heal him by up to 96 in a tick.
+* '''Lava''': once you hit one, it stops healing for good and instead throws lava every 3 ticks onto a 3×3 patch of ground 2 to 5 tiles in front of it (towards the arena). Anyone standing in the patch when it lands, 2 ticks later, takes 5 to 10.
+* They never attack you otherwise, and stand on the lava beside the rocks, within reach of your shots from the glyph's rows.
+* With the zaryte crossbow nearly every shot lands on them.
+* When Zuk dies they die with him.
+
+== See also ==
+* [[TzKal-Zuk]]
+* [[The Inferno]]
+
+[[Category:Academy pages]] [[Category:Monsters]]

@@ -40,11 +40,11 @@ There is a bank chest, a deposit box and the banker TzHaar-Ket-Yil in Mor Ul Rek
 |-
 | Jal-ImKot || 240 || 75 || 49 melee || Melee. If it has not fought you, it burrows 50 ticks into the wave, and every 40 to 60 ticks after, and comes up beside you.
 |-
-| Jal-Xil || 370 || 125 || 46 ranged, 19 melee || Ranged; melee up to 19 from beside you.
+| [[Jal-Xil]] || 370 || 125 || 46 ranged, 19 melee || Ranged; melee up to 19 from beside you.
 |-
-| Jal-Zek || 490 || 220 || 70 magic, 52 melee || Magic; melee up to 52 from beside you. It raises the wave's dead, one at a time, each once, at half their hitpoints.
+| [[Jal-Zek]] || 490 || 220 || 70 magic, 52 melee || Magic; melee up to 52 from beside you. It raises the wave's dead, one at a time, each once, at half their hitpoints.
 |-
-| JalTok-Jad || 900 || 350 || 113 ranged, magic or melee || Ranged or Magic at random every 8 ticks, melee too from beside you. His ranged and magic land 4 ticks after he starts them, and your prayer counts when they land: the right prayer then makes the hit 0. At half his hitpoints he calls his healers, the Yt-HurKot (90 hitpoints): five on wave 67, three otherwise. Each heals him 15 to 24 every 4 ticks until you hit it.
+| [[JalTok-Jad]] || 900 || 350 || 113 ranged, magic or melee || Ranged or Magic at random every 8 ticks, melee too from beside you. His ranged and magic land 4 ticks after he starts them, and your prayer counts when they land: the right prayer then makes the hit 0. At half his hitpoints he calls his healers, the Yt-HurKot (90 hitpoints): five on wave 67, three otherwise. Each heals him 15 to 24 every 4 ticks until you hit it.
 |-
 | Yt-HurKot || 141 || 90 || 18 melee || Jad's healers. Each heals him 15 to 24 every 4 ticks until you hit it, then fights you in melee.
 |}
@@ -72,15 +72,16 @@ Every wave up to 66 comes with three Jal-Nibs, except the four waves of six Jal-
 |}
 
 == TzKal-Zuk ==
+:''Main article: [[TzKal-Zuk]]''
 TzKal-Zuk has 1,200 hitpoints and stands behind the lava at the arena's north end. Only Ranged and Magic reach him. His wave's Jal-Xil, Jal-Zek, JalTok-Jad and Yt-HurKot are as above.
 {| class="wikitable"
 ! Monster !! Level !! Hitpoints !! Max hit
 |-
-| TzKal-Zuk || 1,400 || 1,200 || 148, a blast no prayer stops
+| [[TzKal-Zuk]] || 1,400 || 1,200 || 148, a blast no prayer stops
 |-
-| Jal-MejJak || 250 || 75 || none: it heals him, or rains lava for 5 to 10
+| [[Jal-MejJak]] || 250 || 75 || none: it heals him, or rains lava for 5 to 10
 |}
-* '''His blast.''' Every 10 ticks he throws a blast of up to 148 that no prayer stops. The '''Ancestral Glyph''', a shield sliding east and west in front of him (a tile a tick, resting 5 ticks at each end), stops it for anyone standing behind it. Stay behind the glyph for every blast.
+* '''His blast.''' Every 10 ticks he throws a blast of up to 148 that no prayer stops. The '''[[Ancestral Glyph]]''', a shield sliding east and west in front of him (a tile a tick, resting 5 ticks at each end), stops it for anyone standing behind it. Stay behind the glyph for every blast.
 * '''The sets.''' Every 350 ticks a Jal-Xil and a Jal-Zek come. They attack the glyph, which has 600 hitpoints against them, until you hit them; then they turn on you.
 * '''At 600 hitpoints''' the set timer stops and gains 175 ticks. It runs again once Jad comes.
 * '''At 480''' a JalTok-Jad comes; at half his hitpoints, three Yt-HurKot. He too goes for the glyph until you hit him.
@@ -88,7 +89,7 @@ TzKal-Zuk has 1,200 hitpoints and stands behind the lava at the arena's north en
 * When he dies, everything else in the arena dies with him.
 
 == Tips ==
-* Bring your best Ranged weapon. The zaryte crossbow reaches 8 tiles, 10 on Longrange, a tile further than other crossbows; ruby bolts (e) hit up to 100 on any target, 110 from the zaryte crossbow.
+* Bring your best Ranged weapon. The [[zaryte crossbow]] reaches 8 tiles, 10 on Longrange, a tile further than other crossbows; ruby bolts (e) hit up to 100 on any target, 110 from the zaryte crossbow. The [[toxic blowpipe]] fires faster at closer range.
 * On the waves, stand where a rocky support hides you from all but one monster, and pray against that one.
 * Against a Jal-Ak, keep one protection prayer on: it then never uses that style.
 * At TzKal-Zuk, hit each monster of a set once as it comes, so it leaves the glyph, and step out from behind the glyph only between two blasts.

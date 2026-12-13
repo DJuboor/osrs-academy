@@ -1,1 +1,62 @@
-#REDIRECT [[The Inferno]]
+{{Academy note|TzKal-Zuk is later content brought into this world from Old School RuneScape, where he is the last wave of [[The Inferno]]. His fight here is Old School's, with his monsters' defences set so that this world's best gear hits them as often as Old School's does. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+'''TzKal-Zuk''' is the TzHaar's ancient champion and the 69th and last wave of [[The Inferno]]. He breaks out of the arena's north wall and fights from behind the lava, where melee cannot reach him. Killing him gives the [[Infernal cape]].
+
+== Getting there ==
+In [[The Inferno]], under [[Mor Ul Rek]]: a fire cape given to TzHaar-Ket-Keh lets you in, and he is the 69th wave, after the three JalTok-Jads.
+
+== Stats ==
+{| class="wikitable"
+! Level !! Hitpoints !! Attack !! Max hit !! Attack speed !! Size
+|-
+| 1,400 || 1,200 || A blast no prayer stops || 148 || 10 ticks; 7 once enraged || 7×7
+|}
+* Only Ranged and Magic reach him: a melee attack gets "TzKal-Zuk is out of reach."
+* He never moves and never retaliates in the usual way: his blasts come on his own clock whatever you do.
+* His defences are high. With the zaryte crossbow, ruby dragon bolts (e) and Rigour about half your shots land; with a toxic blowpipe about a third; with the best magic gear about a quarter.
+
+== His blast ==
+* His first blast comes 14 ticks after he rises, then one every 10 ticks (7 once he is enraged).
+* A blast hits 0 to 148, typeless: no protection prayer, armour or Defence cuts it.
+* It is stopped only by the [[Ancestral Glyph]]. Whether you are behind the glyph is judged in the tick he throws the blast; the blast then lands 4 ticks later. Behind the glyph, the blast strikes the glyph instead and does you no harm.
+* The glyph slides east and west in front of him a tile a tick, resting 5 ticks at each end of its lane, so the tiles in its cover move with it.
+
+== The phases ==
+{| class="wikitable"
+! When !! What comes
+|-
+| Every 350 ticks from when he rises || A '''set''': a [[Jal-Zek]] behind you to the south-west and a [[Jal-Xil]] to the south-east. They attack the glyph (600 hitpoints against them) until you hit each of them; then that one turns on you.
+|-
+| His hitpoints reach 600 || The set timer stops, and 175 ticks are added to it.
+|-
+| His hitpoints reach 480 || A [[JalTok-Jad]] comes behind you. He too attacks the glyph until you hit him. At half his hitpoints three [[Yt-HurKot]] come and heal him 15 to 24 each every 4 ticks until you hit them. The set timer runs again.
+|-
+| His hitpoints reach 240 || He enrages ("TzKal-Zuk becomes enraged!"): his blasts come every 7 ticks, and four [[Jal-MejJak]] rise on the lava in front of him. Each heals him 15 to 24 every 3 ticks until you hit it; a Jal-MejJak you have hit rains lava on the ground in front of it instead.
+|-
+| He dies || Every monster left in the arena dies with him, and the Inferno is won.
+|}
+* If the glyph's 600 hitpoints run out, it is gone for the rest of the fight and nothing stops his blasts.
+
+== The other monsters ==
+{| class="wikitable"
+! Monster !! Level !! Hitpoints !! Attacks
+|-
+| [[Jal-Xil]] || 370 || 125 || Ranged up to 46; melee up to 19 from beside you. Every 4 ticks.
+|-
+| [[Jal-Zek]] || 490 || 220 || Magic up to 70; melee up to 52 from beside you. Every 4 ticks.
+|-
+| [[JalTok-Jad]] || 900 || 350 || Ranged or magic up to 113 every 8 ticks, read for prayer as it lands 4 ticks later; melee too from beside you.
+|-
+| [[Yt-HurKot]] || 141 || 90 || Heals Jad; once hit, melee up to 18 every 4 ticks.
+|-
+| [[Jal-MejJak]] || 250 || 75 || Heals Zuk; once hit, lava for 5 to 10 every 3 ticks.
+|}
+
+== Rewards ==
+Killing him gives the [[Infernal cape]], 16,440 [[Tokkul]] for the whole run, and a 1 in 100 chance of the pet Jal-Nib-Rek. Dying to him is safe: you keep everything, and the next run starts at wave 1. See [[The Inferno]].
+
+== See also ==
+* [[The Inferno]]
+* [[Ancestral Glyph]]
+* [[TzTok-Jad]], his forerunner in the [[TzHaar Fight Cave]]
+
+[[Category:Academy pages]] [[Category:Bosses]]

@@ -1,0 +1,27 @@
+{{Academy note|Jal-Xil is later content brought into this world from Old School RuneScape's [[The Inferno]], as this world's code runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+'''Jal-Xil''' is the Inferno's ranger. It first comes on wave 18: waves 18 to 33 are built round it, and some later waves bring it beside a [[Jal-Zek]]; at [[TzKal-Zuk]] it comes with a Jal-Zek in each set, every 350 ticks.
+
+== Getting there ==
+In [[The Inferno]], under [[Mor Ul Rek]]: a fire cape given to TzHaar-Ket-Keh lets you in, and it comes from wave 18 on, and at TzKal-Zuk.
+
+== Stats ==
+{| class="wikitable"
+! Level !! Hitpoints !! Max hit !! Attack speed !! Size
+|-
+| 370 || 125 || 46 ranged; 19 melee || 4 ticks || 3×3
+|}
+
+== Its attacks ==
+* '''Ranged''', up to 46, from a distance. [[Protect from Missiles]] stops it, read as it fires.
+* '''Melee''', up to 19, when it stands beside you (not diagonally). [[Protect from Melee]] stops it.
+* Against the Inferno's ranged kit about a third of its shots land when you are not praying against them.
+* With the zaryte crossbow nearly every shot lands on it.
+
+== At TzKal-Zuk ==
+Each set's Jal-Xil comes behind you to the south-east and attacks the [[Ancestral Glyph]] until you hit it; then it turns on you.
+
+== See also ==
+* [[The Inferno]]
+* [[TzKal-Zuk]]
+
+[[Category:Academy pages]] [[Category:Monsters]]

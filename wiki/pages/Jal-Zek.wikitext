@@ -1,0 +1,28 @@
+{{Academy note|Jal-Zek is later content brought into this world from Old School RuneScape's [[The Inferno]], as this world's code runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+'''Jal-Zek''' is the Inferno's mage. It first comes on wave 35, and waves 35 to 66 are built round it; at [[TzKal-Zuk]] it comes with a [[Jal-Xil]] in each set, every 350 ticks.
+
+== Getting there ==
+In [[The Inferno]], under [[Mor Ul Rek]]: a fire cape given to TzHaar-Ket-Keh lets you in, and it comes from wave 35 on, and at TzKal-Zuk.
+
+== Stats ==
+{| class="wikitable"
+! Level !! Hitpoints !! Max hit !! Attack speed !! Size
+|-
+| 490 || 220 || 70 magic; 52 melee || 4 ticks || 4×4
+|}
+
+== Its attacks ==
+* '''Magic''', up to 70, from a distance. [[Protect from Magic]] stops it, read as it casts. The spell lands 1 + (1 + the distance in tiles) ÷ 3 ticks after it is cast.
+* '''Melee''', up to 52, when it stands beside you (not diagonally). [[Protect from Melee]] stops it.
+* Against the Inferno's ranged kit about two in three of its spells land when you are not praying against them.
+* '''Raising the dead''': now and then it raises a monster of its wave that has died, at half its hitpoints. Each dead monster can be raised once.
+* With the zaryte crossbow about four shots in five land on it.
+
+== At TzKal-Zuk ==
+Each set's Jal-Zek comes behind you to the south-west and attacks the [[Ancestral Glyph]] until you hit it; then it turns on you.
+
+== See also ==
+* [[The Inferno]]
+* [[TzKal-Zuk]]
+
+[[Category:Academy pages]] [[Category:Monsters]]
