@@ -120,3 +120,37 @@ def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel
         moved = lb.fingerprint("graardor", bench)
         assert moved != first, f
         first = moved
+
+
+def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_play_0(tmp_path, monkeypatch):
+    # Given a checkpoint that plays jad and not zuk, beating jad's baseline 3-1 on the public seeds
+    from rs_rl import grade as g
+    bench = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
+    played = []
+
+    class Policy(g.Player):
+        def __init__(self, name, checkpoint, task, device, cap):
+            self.name, self.failed = name, "does not play zuk" if task == "zuk" else None
+
+    def play_panel(task, panel, seeds, threads, kits=None):
+        played.append(task)
+        names = [p.name for p in panel]
+        return {"baseline": {n: [3, 1, 0] for n in names[1:]}}, {"scores": {n: [1.0, 0.5] for n in names}}
+
+    def play_against(task, bot, panel, seeds, threads, panel_raw, kits=None):
+        assert panel_raw["scores"]["baseline"] == [1.0, 0.5]
+        return {"policy": {"baseline": [3, 1, 0]}}, {"scores": {"policy": [2.0, 2.0]}}
+    monkeypatch.setattr(g, "Policy", Policy)
+    monkeypatch.setattr(g, "play_panel", play_panel)
+    monkeypatch.setattr(g, "play_against", play_against)
+    # When it is scored twice, the panel's games kept between
+    for _ in range(2):
+        doc = lb.score("ckpt.pt", bench, tmp_path / "row", ["jad", "zuk"], cache=tmp_path / "panel")
+    # Then the panel played jad once and zuk never, jad rates above the baseline, and the headline counts zuk and every
+    # task without a cell as 0
+    assert played == ["jad"]
+    jad, zuk = doc["tasks"]["jad"], doc["tasks"]["zuk"]
+    assert jad["rating"] > 1000 and jad["mean_score"]["policy"] == 2.0 and jad["seeds"] == 128
+    assert zuk["rating"] == 0.0 and zuk["status"] == "does not play zuk"
+    assert doc["headline"] == round(jad["rating"] / len(lb.TASKS), 1) and len(doc["missing"]) == len(lb.TASKS) - 2
+    assert json.loads((tmp_path / "row" / "headline.json").read_text()) == doc

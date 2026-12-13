@@ -11,6 +11,7 @@ in the repository).
     academy mcp                                 lookup and wiki as an MCP server on stdio (tools named as the game's)
     academy grade jad bot.py --panel P --seeds S --out O      the verifier
     academy board --jobs J --tasks T --seeds D --out board.json [--only T...]   every Bench bot rated, the board
+    academy score ckpt.pt --bench B --out O     one of our checkpoints against every task's panel on the public seeds
     academy record graardor --bench B           the baseline's and the practice opponents' results on the public seeds
     academy fingerprint graardor --bench B      the sha256 of everything a session of the task sees (the board ranks on it)
 """
@@ -232,6 +233,16 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--device", default="cuda", help="where a reference checkpoint runs")
     s.add_argument("--cuda-fraction", type=float, default=0.1, help="the share of the GPU's memory a checkpoint may take")
     s.add_argument("--only", nargs="+", choices=list(TASKS), help="refit these tasks alone, the others' rows kept from --out's board")
+    s = sub.add_parser("score", help="a checkpoint's Bench row against the panels alone, on the public practice seeds")
+    s.add_argument("checkpoint")
+    s.add_argument("--bench", type=pathlib.Path, required=True, help="the Bench's folder (its tasks' tests/panel and environment/practice)")
+    s.add_argument("--out", type=pathlib.Path, required=True, help="the row's folder: <task>.json a task, headline.json")
+    s.add_argument("--tasks", nargs="+", choices=list(TASKS), help="these tasks alone (default every task)")
+    s.add_argument("--seeds", type=pathlib.Path, help="a folder of <task>.json seeds in place of the public ones")
+    s.add_argument("--cache", type=pathlib.Path, help="where the panel's own games are kept (default: panel/ beside --out)")
+    s.add_argument("--threads", type=int, default=4)
+    s.add_argument("--device", default="cuda")
+    s.add_argument("--cuda-fraction", type=float, default=0.1)
     s = sub.add_parser("record", help="the yardstick's data: the baseline and the practice opponents on the public seeds")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--bench", type=pathlib.Path, required=True, help="the Bench's folder (the task's tests/panel and environment/practice)")
@@ -270,6 +281,11 @@ def main(argv: list[str] | None = None) -> None:
         doc = board(a.jobs, a.tasks, a.seeds, a.reference, a.threads, a.user or None, a.device, a.cuda_fraction, a.only, previous)
         a.out.write_text(json.dumps(doc, indent=1) + "\n")
         log.info("%s: %d rows", a.out, len(doc["rows"]))
+    elif a.cmd == "score":
+        from .leagueboard import score
+        doc = score(a.checkpoint, a.bench, a.out, a.tasks, a.seeds, a.threads, a.device, a.cuda_fraction, a.cache or a.out.parent / "panel")
+        log.info("headline %.1f [%.1f, %.1f]%s", doc["headline"], doc["headline_lo"], doc["headline_hi"],
+                 f"; no cell yet: {' '.join(doc['missing'])}" if doc["missing"] else "")
     elif a.cmd == "record":
         out = a.bench / a.task / "environment" / "practice" / "yardstick.json"
         out.write_text(json.dumps(record(a.task, a.bench, a.threads)) + "\n")
