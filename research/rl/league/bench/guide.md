@@ -59,8 +59,16 @@ ratings per task, a draw half a win, with the task's baseline (our hand-written 
 
 ```sh
 academy practice bot.py duel-kits --seeds 16      # against the public practice opponents, fresh seeds
+academy yardstick bot.py graardor                 # beside the baseline's recorded results on the public seeds, rated
+academy clock                                     # the minutes left in a Bench session
 academy describe jad
 ```
+
+`academy yardstick` plays the bot on the task's public practice seeds (`/app/practice/seeds.json`, never the private
+ones) and sets it beside the baseline's results there, recorded before the session: a scored task compares the two
+scores seed by seed; the others compare the bot's result in each game against a practice opponent with the baseline's
+in the same game. Its rating is the verifier's fit against the baseline and the practice opponents, the baseline at
+1000.
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
 `/app/starter.py`. The kernel's Rust source is in `/opt/academy-league/kernel` and its Python bindings are the `rs_rl`

@@ -1,3 +1,5 @@
-# filled on the host before a run (just bench): the offline lookup and wiki, and the season's private seeds
+# filled on the host before a run (just bench): the offline lookup and wiki, the season's private seeds, and the
+# baseline's recorded results on the public seeds (academy record)
 */environment/snapshot/
 */tests/private/
+*/environment/practice/yardstick.json
