@@ -264,6 +264,10 @@ public abstract class Component implements ImageObserver {
 		return px >= 0 && py >= 0 && px < getWidth() && py < getHeight();
 	}
 
+	public boolean contains(Point p) {
+		return contains(p.x, p.y);
+	}
+
 	public Color getBackground() {
 		return background != null ? background : Color.black;
 	}
