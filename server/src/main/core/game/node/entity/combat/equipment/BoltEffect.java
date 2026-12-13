@@ -246,7 +246,7 @@ public enum BoltEffect {
 	 * @return {@code True} if so.
 	 */
 	public final boolean canFire(BattleState state) {
-		return allows(state) && RandomFunction.RANDOM.nextDouble() < chance(state.getVictim());
+		return allows(state) && RandomFunction.RANDOM.nextDouble() < chance(state.getAttacker(), state.getVictim());
 	}
 
 	/**
@@ -254,7 +254,12 @@ public enum BoltEffect {
 	 * every 12 ticks at most); against a monster as if rolled the preset's bolt_effects times (platform.scaling.Scaling).
 	 */
 	public double chance(Entity victim) {
-		return victim instanceof NPC ? platform.scaling.Scaling.boltEffectChance(pvm / 100.0) : pvp / 100.0;
+		return chance(null, victim);
+	}
+
+	/** academy: [chance] for [attacker]'s bolt, its own bolt_effects where it has one (platform.scaling.Scaling.BOLT_EFFECTS). */
+	public double chance(Entity attacker, Entity victim) {
+		return victim instanceof NPC ? platform.scaling.Scaling.boltEffectChance(attacker, pvm / 100.0) : pvp / 100.0;
 	}
 
 	/**

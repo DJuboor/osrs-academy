@@ -121,7 +121,15 @@ object Scaling {
 
     /** An enchanted bolt's chance [p] against a monster as if rolled the preset's bolt_effects times (Express 2):
      *  1 - (1 - p)^n. */
-    @JvmStatic fun boltEffectChance(p: Double): Double = 1.0 - Math.pow(1.0 - p, Preset.double("bolt_effects"))
+    @JvmStatic fun boltEffectChance(p: Double): Double = boltEffectChance(null, p)
+
+    /** The same for [attacker]'s bolts: its own [BOLT_EFFECTS] in place of the dial where it has one. */
+    @JvmStatic fun boltEffectChance(attacker: core.game.node.entity.Entity?, p: Double): Double =
+        1.0 - Math.pow(1.0 - p, attacker?.getAttribute(BOLT_EFFECTS, 0.0)?.takeIf { it > 0.0 } ?: Preset.double("bolt_effects"))
+
+    /** A player's own bolt_effects in place of the dial (an RL cave or Inferno set's, env_reset bolt_effects: a Bench run on
+     *  the dev world plays under Express's dials, as the Bench's kernel does). */
+    const val BOLT_EFFECTS = "academy:bolt-effects"
 
     @JvmStatic fun waits(ticks: Int): Int = (ticks * Preset.double("wait_scale")).roundToInt()
 
