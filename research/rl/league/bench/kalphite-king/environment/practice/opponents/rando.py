@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""A practice opponent for kalphite-king: an open option on the attack (and then the target), prayer, potion and
+"""Rando, a practice opponent for kalphite-king: an open option on the attack (and then the target), prayer, potion and
 food heads, drawn (the same draws each fight)."""
 import numpy as np
 

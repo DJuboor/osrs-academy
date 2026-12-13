@@ -33,6 +33,8 @@ COPY rs_rl ./rs_rl
 COPY contract.json ./rs_rl/
 COPY league/bench/duel-kits/environment/practice/opponents ./rs_rl/practice/duel-kits
 COPY league/bench/jad/environment/practice/opponents ./rs_rl/practice/jad
+COPY league/bench/kalphite-king/environment/practice/opponents ./rs_rl/practice/kalphite-king
+COPY league/bench/rise-of-the-six/environment/practice/opponents ./rs_rl/practice/rise-of-the-six
 COPY --from=kernel /librs_kernel.so /arch ./rs_rl/
 RUN arch=$(cat rs_rl/arch) && rm rs_rl/arch \
     && python -m build --wheel --no-isolation --outdir /built . \
