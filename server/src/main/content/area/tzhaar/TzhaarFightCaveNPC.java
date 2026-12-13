@@ -406,7 +406,8 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
 			case MAGIC:
 				if (jad) {
 					// academy: the fireball leaves as the animation ends and lands with the hit, JAD_HIT_DELAY ticks (30 client cycles each) after it began
-					Projectile.create(entity, victim, 1627, 96, 36, 70, JAD_HIT_DELAY * 30 - 70).send();
+					// (both cycles count from the packet: the client drops a projectile whose end is before its start)
+					Projectile.create(entity, victim, 1627, 96, 36, 70, JAD_HIT_DELAY * 30).send();
 					entity.visualize(new Animation(9300, Priority.HIGH), Graphics.create(1626));
 				} else {
 					Projectile.magic(entity, victim, 1623, 41, 36, 50, 15).send();
