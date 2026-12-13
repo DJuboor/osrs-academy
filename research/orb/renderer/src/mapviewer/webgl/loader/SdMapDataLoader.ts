@@ -570,6 +570,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
             smoothTerrain,
             minimizeDrawCalls,
             loadedTextureIds,
+            academyChunks,
         }: SdMapLoaderInput,
     ): Promise<RenderDataResult<SdMapData | undefined>> {
         console.time(`load map ${mapX},${mapY}`);
@@ -604,7 +605,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
         const remote = RemoteStore.active;
         if (remote) {
             const dry = () => {
-                const s = state.sceneBuilder.buildScene(baseX, baseY, mapSize, mapSize, smoothTerrain);
+                const s = state.sceneBuilder.buildScene(baseX, baseY, mapSize, mapSize, smoothTerrain, undefined, academyChunks);
                 const l = getSceneLocs(locTypeLoader, s, borderSize, maxLevel);
                 addLocEntities(state.sceneBuilder.centerLocHeightWithSize, locModelLoader, varManager, s, l.locs,
                     new SceneBuffer(textureLoader, textureIdIndexMap, 1000), l.locEntities);
@@ -621,7 +622,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
         }
 
         console.time(`build scene ${mapX},${mapY}`);
-        const scene = state.sceneBuilder.buildScene(baseX, baseY, mapSize, mapSize, smoothTerrain);
+        const scene = state.sceneBuilder.buildScene(baseX, baseY, mapSize, mapSize, smoothTerrain, undefined, academyChunks);
         console.timeEnd(`build scene ${mapX},${mapY}`);
 
         const sceneBuf = new SceneBuffer(textureLoader, textureIdIndexMap, 100000);

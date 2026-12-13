@@ -24,8 +24,8 @@ export interface MapSquare {
 }
 
 export class MapManager<T extends MapSquare> {
-    static readonly MAX_MAP_X = 100;
-    static readonly MAX_MAP_Y = 200;
+    static readonly MAX_MAP_X = 128; // academy: the server's instance copies stand up to region x 127
+    static readonly MAX_MAP_Y = 256; // academy: and y 255
 
     static mapIntersectBox: number[][] = [
         [0, (-Scene.UNITS_LEVEL_HEIGHT * 10) / 128, 0],
@@ -121,6 +121,15 @@ export class MapManager<T extends MapSquare> {
             map.delete();
             this.mapSquares.delete(mapId);
         }
+    }
+
+    /** academy: squares outside the cache's map that are built after all (an instance's), drawn from now. */
+    academyAllow(mapIds: Iterable<number>): void {
+        for (const id of mapIds) {
+            this.invalidMapIds.delete(id);
+            this.removeMap(id >> 8, id & 0xff);
+        }
+        this.renderBounds[0] = -1; // the squares in range are listed again
     }
 
     addInvalidMap(mapX: number, mapY: number): void {

@@ -76,6 +76,8 @@ export type ReplayBody = {
     task?: string;
     /** An instance's place: where its copy stood and the region it copies (platform/live/LeagueReplays.Scene.copy). */
     copy?: { x: number; y: number; of_x: number; of_y: number } | null;
+    /** an instance built of template chunks: each [x, y, level, fromX, fromY, fromLevel, rotation] */
+    chunks?: number[][] | null;
     x?: number;
     y?: number;
     z?: number;
@@ -452,6 +454,7 @@ export class Replay {
             this.body = d;
             this.roofWas = undefined;
             placed(d);
+            if (d.chunks?.length) this.renderer.academySetChunks(d.chunks);
         } catch (e: any) {
             this.error = unread(e?.message);
             this.version++;
@@ -498,6 +501,7 @@ export class Replay {
     }
 
     stop(): void {
+        if (this.body?.chunks?.length) this.renderer.academySetChunks([]);
         if (this.renderer.academyLive === this) this.renderer.academyLive = undefined;
         this.renderer.academyHoldMaps = false;
         this.renderer.academyTurnOnly = false;
