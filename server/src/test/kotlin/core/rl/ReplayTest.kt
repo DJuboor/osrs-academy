@@ -142,6 +142,8 @@ class ReplayTest {
                     "woodcutting" -> { assertTrue(Agents.get(player)!!.player!!.skills.getExperience(core.game.node.entity.skill.Skills.WOODCUTTING) > 0.0, "it chopped"); assertNotEquals(first, other, "another seed: another woodcutting run (the axe's luck)") }
                     "cow" -> assertNotEquals(first, other, "another seed: another fight")
                 }
+                tool("logout", "player" to player)
+                repeat(20) { if (core.game.world.repository.Repository.getPlayerByName(player) != null) Lockstep.step(1) }
             }
             assertTrue(GameWorld.ticks > 0)
         }
@@ -168,6 +170,8 @@ class ReplayTest {
                 assertEquals(drawnTrace.size, trace.size, "$task: as many steps, drawn and lean")
                 assertTrue(drawnTrace == trace, "$task: every step's state, drawn and lean (target/replay.txt has where they part)")
                 assertEquals(drawn, lean)
+                tool("logout", "player" to player)
+                repeat(20) { if (core.game.world.repository.Repository.getPlayerByName(player) != null) Lockstep.step(1) }
             }
         }
     }
