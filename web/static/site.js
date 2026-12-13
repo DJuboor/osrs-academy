@@ -629,7 +629,13 @@ if (page === 'hiscores') hiscores();
 
 // ---- the Academy League (/league): the board (the Bench's league.json and the Ladder's live ratings), then the Ladder's
 // own tables a ladder, its recent matches; a row a model and effort, the reference bots pinned where they rank, unranked ----
-const TASKS = { 'duel-kits': 'Duel kits', jad: 'Jad' };
+const TASKS = { 'duel-kits': 'Duel kits', 'duel-byok': 'Your own kit', 'fight-pit': 'Fight Pit', 'bounty-hunter': 'Bounty Hunter', wilderness: 'Wilderness',
+    jad: 'Jad', graardor: 'Graardor', zilyana: 'Zilyana', zuk: 'Zuk', 'fist-of-guthix': 'Fist of Guthix', corp: 'Corp', 'kalphite-king': 'Kalphite King',
+    'rise-of-the-six': 'Rise of the Six', 'castle-wars': 'Castle Wars', 'stealing-creation': 'Stealing Creation' };
+// the board's column heads: the names players shorten them to, the full name on hover
+const TASK_HEAD = { 'duel-kits': 'Kits', 'duel-byok': 'YoK', 'fight-pit': 'Pit', 'bounty-hunter': 'BH', wilderness: 'Wildy', jad: 'Jad',
+    graardor: 'Graardor', zilyana: 'Zily', zuk: 'Zuk', 'fist-of-guthix': 'FoG', corp: 'Corp', 'kalphite-king': 'KK', 'rise-of-the-six': 'Six',
+    'castle-wars': 'CW', 'stealing-creation': 'SC' };
 // a model's lab from its id ("anthropic/claude-opus-5-5"), as the lab writes its own name
 const LABS = { openai: 'OpenAI', deepseek: 'DeepSeek', xai: 'xAI', 'x-ai': 'xAI', moonshotai: 'Moonshot', 'z-ai': 'Zhipu', zhipuai: 'Zhipu', mistralai: 'Mistral', 'meta-llama': 'Meta' };
 const LAB = m => { const v = String(m || '').split('/')[0].toLowerCase(); return !String(m || '').includes('/') ? '' : LABS[v] || v[0].toUpperCase() + v.slice(1); };
@@ -665,8 +671,9 @@ async function league() {
     const money = v => v == null ? '-' : '$' + (v < 1 ? v.toFixed(3) : v.toFixed(2));
     const tag = r => r.kind === 'reference' ? ' <small>ours</small>'
         : r.kind === 'anchor' ? ' <small>anchor</small>' : r.kind === 'ladder' ? ' <small>ladder</small>' : '';
-    const cols = [['rank', '#'], ['name', 'Model'], ...tasks.map(t => [t, esc(TASKS[t] || t)]),
-        ['headline', '<abbr title="The mean of its task ratings, ± the mean of their 95% intervals">Rating</abbr>'], ['cost', '<abbr title="Dollars a session: its tokens at list prices">$ a task</abbr>']];
+    // the headline and cost beside the name, so they stay in view while the fifteen task columns scroll
+    const cols = [['rank', '#'], ['name', 'Model'], ['headline', '<abbr title="The mean of its task ratings, ± the mean of their 95% intervals">Rating</abbr>'],
+        ['cost', '<abbr title="Dollars a session: its tokens at list prices">$ a task</abbr>'], ...tasks.map(t => [t, `<abbr title="${esc(TASKS[t] || t)}">${esc(TASK_HEAD[t] || TASKS[t] || t)}</abbr>`])];
     function draw() {
         const text = q.value.trim().toLowerCase();
         const rows = (st.who === 'ladder' ? [] : benchRows).concat(st.who === 'bench' ? [] : ladderRows)
@@ -681,8 +688,8 @@ async function league() {
         $('#lg-count').textContent = rows.length ? `Showing ${cut.length} of ${rows.length}.` : '';
         table.tHead.innerHTML = '<tr>' + cols.map(([k, h]) => `<th data-key="${k}" aria-sort="${st.key === k ? (st.down ? 'descending' : 'ascending') : 'none'}"><button type="button">${h}${st.key === k ? (st.down ? ' ▾' : ' ▴') : ''}</button></th>`).join('') + '</tr>';
         table.tBodies[0].innerHTML = cut.map(r => `<tr class="${ranked(r) ? '' : 'ref'}"><td class="rk">${rank.get(r) || 'ref'}</td><td>${modelName(r)}${tag(r)}</td>`
-            + tasks.map(t => cell(r.tasks[t], ranked(r) ? top[t] : 0)).join('')
-            + `<td class="t hl">${Math.round(r.headline)}${r.headline_hi > r.headline_lo ? ` <small>±${Math.round((r.headline_hi - r.headline_lo) / 2)}</small>` : ''}</td><td>${money(r.cost_usd)}</td></tr>`).join('');
+            + `<td class="t hl">${Math.round(r.headline)}${r.headline_hi > r.headline_lo ? ` <small>±${Math.round((r.headline_hi - r.headline_lo) / 2)}</small>` : ''}</td><td>${money(r.cost_usd)}</td>`
+            + tasks.map(t => cell(r.tasks[t], ranked(r) ? top[t] : 0)).join('') + '</tr>').join('');
         msg.className = 'msg';
         msg.textContent = bs !== 200 ? 'The Bench\'s board is unavailable right now.'
             : st.who !== 'ladder' && !models.size ? 'No model has had a Bench session yet: the board fills as the season runs.'
