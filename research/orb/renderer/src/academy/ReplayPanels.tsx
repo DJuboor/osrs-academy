@@ -24,6 +24,9 @@ export type ReplayRow = {
 /** The list a replay was played from, for Prev and Next. */
 export type Queue = { label: string; items: ReplayRow[] };
 export type ListView = "picks" | "brackets" | "bench" | "bot";
+
+/** What a Bench run is: the bot's play in the game itself, on a task's public practice seeds (the grading seeds stay private). */
+const PRACTICE = "Bench runs: each bot in the game itself, on its task's public practice seeds.";
 type Near = { name: string; rating?: number; wl?: [number, number] | string };
 
 const VIEWS: [ListView, string][] = [
@@ -497,6 +500,7 @@ export function ReplaysBox(props: {
     } else if (data && view === "bench") {
         body = (
             <>
+                <div className="live-dim rp-pad">{PRACTICE}</div>
                 {rows(data.items, { label: "Next on the Bench", items: data.items ?? [] })}
                 {!data.items?.length && <div className="live-dim rp-pad">No Bench runs yet.</div>}
             </>
@@ -519,6 +523,7 @@ export function ReplaysBox(props: {
                 {rows(b.picks, { label: `Next of ${name}'s`, items: b.picks ?? [] })}
                 {!b.picks?.length && <div className="live-dim rp-pad">None kept yet.</div>}
                 {b.bench?.length > 0 && section("Its Bench runs")}
+                {b.bench?.length > 0 && <div className="live-dim rp-pad">{PRACTICE}</div>}
                 {rows(b.bench, { label: `${name}'s Bench runs`, items: b.bench ?? [] })}
                 {b.near?.length > 0 && section("Others near it")}
                 {(b.near ?? []).map((o: Near) => (

@@ -645,6 +645,7 @@ async function league() {
     const msg = $('#lg-msg'), table = $('#lg-board'), all = $('#lg-all'), q = $('#lg-q'), labs = $('#lg-labs');
     $('#ld-msg').textContent = 'Asking the Ladder...';
     const ladderAsked = get('/api/ladder').catch(() => [0, {}]);  // asked of the world through this site: the board does not wait for it
+    const runsAsked = get('/api/league/replays?view=bench').catch(() => [0, {}]);  // each Bench bot's run on the map, a task's practice seed
     const [bs, bench] = await get('/api/league').catch(() => [0, {}]);
     const b = bs === 200 ? bench : { season: 1, tasks: [], rows: [] };
     const models = new Set(b.rows.filter(r => r.kind === 'bench').map(r => r.model || r.name));
@@ -667,7 +668,10 @@ async function league() {
         labs.innerHTML = ['', ...labNames].map(l => `<button type="button" data-v="${esc(l)}"${l === st.lab ? ' class="on"' : ''}>${l ? esc(l) : 'All labs'}</button>`).join('');
     };
     const shade = (v, top) => v > 0 && top > 0 ? ' g' + Math.max(1, Math.round(5 * Math.min(1, v / top) ** 3)) : '';  // the page's CSP allows no inline style: five classes
-    const cell = (x, top) => x == null ? '<td class="dim">-</td>' : x.status ? `<td class="dim" title="${esc(x.status)}">0</td>` : `<td class="t${shade(x.rating, top)}">${Math.round(x.rating)}</td>`;
+    let runs = {};  // "<row>|<task>" -> its Bench run's replay on the map
+    const watch = (r, t, text) => { const u = r.kind === 'bench' && runs[`${r.name}|${t}`]; return u ? `<a href="${esc(u)}" title="Watch its run on a practice seed">${text}</a>` : text; };
+    const cell = (x, top, r, t) => x == null ? '<td class="dim">-</td>' : x.status ? `<td class="dim" title="${esc(x.status)}">0</td>` : `<td class="t${shade(x.rating, top)}">${watch(r, t, Math.round(x.rating))}</td>`;
+    const named = r => r.kind === 'bench' && Object.keys(runs).some(k => k.startsWith(r.name + '|')) ? `<a href="/map?${new URLSearchParams({ bot: r.name })}" title="Its replays on the map">${modelName(r)}</a>` : modelName(r);
     const money = v => v == null ? '-' : '$' + (v < 1 ? v.toFixed(3) : v.toFixed(2));
     const tag = r => r.kind === 'reference' ? ' <small>ours</small>'
         : r.kind === 'anchor' ? ' <small>anchor</small>' : r.kind === 'ladder' ? ' <small>ladder</small>' : '';
@@ -687,9 +691,9 @@ async function league() {
         all.hidden = rows.length <= 26; all.textContent = st.all ? 'Show the top 26' : 'Show all rows';
         $('#lg-count').textContent = rows.length ? `Showing ${cut.length} of ${rows.length}.` : '';
         table.tHead.innerHTML = '<tr>' + cols.map(([k, h]) => `<th data-key="${k}" aria-sort="${st.key === k ? (st.down ? 'descending' : 'ascending') : 'none'}"><button type="button">${h}${st.key === k ? (st.down ? ' ▾' : ' ▴') : ''}</button></th>`).join('') + '</tr>';
-        table.tBodies[0].innerHTML = cut.map(r => `<tr class="${ranked(r) ? '' : 'ref'}"><td class="rk">${rank.get(r) || 'ref'}</td><td>${modelName(r)}${tag(r)}</td>`
+        table.tBodies[0].innerHTML = cut.map(r => `<tr class="${ranked(r) ? '' : 'ref'}"><td class="rk">${rank.get(r) || 'ref'}</td><td>${named(r)}${tag(r)}</td>`
             + `<td class="t hl">${Math.round(r.headline)}${r.headline_hi > r.headline_lo ? ` <small>±${Math.round((r.headline_hi - r.headline_lo) / 2)}</small>` : ''}</td><td>${money(r.cost_usd)}</td>`
-            + tasks.map(t => cell(r.tasks[t], ranked(r) ? top[t] : 0)).join('') + '</tr>').join('');
+            + tasks.map(t => cell(r.tasks[t], ranked(r) ? top[t] : 0, r, t)).join('') + '</tr>').join('');
         msg.className = 'msg';
         msg.textContent = bs !== 200 ? 'The Bench\'s board is unavailable right now.'
             : st.who !== 'ladder' && !models.size ? 'No model has had a Bench session yet: the board fills as the season runs.'
@@ -704,6 +708,9 @@ async function league() {
     all.addEventListener('click', () => { st.all = !st.all; draw(); });
     if (b.seeds_sha256) $('#lg-seeds').textContent = `Updated ${b.generated}. Seed hashes: ` + tasks.map(t => `${TASKS[t] || t} ${(b.seeds_sha256[t] || '').slice(0, 8)}`).join(', ');
     drawLabs();
+    draw();
+    const [rs, rd] = await runsAsked;
+    if (rs === 200) for (const x of rd.items || []) runs[`${x.a}|${x.arena}`] = `/map?${new URLSearchParams({ replay: x.id, world: rd.world })}`;
     draw();
     // the Ladder: its versions' live ratings on duel-kits join the board (the interval the rating's), the strip's live numbers
     const [status, lad] = await ladderAsked;
