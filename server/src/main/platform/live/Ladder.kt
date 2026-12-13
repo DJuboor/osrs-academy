@@ -362,6 +362,9 @@ object Ladder {
 
     fun leave(character: String) { queue.remove(Live.key(character)) }
 
+    /** The matches being fought now. On the game thread. */
+    internal fun now(): List<Match> = matches.values.distinct()
+
     /** Where [character] stands on the Ladder: queued, in a match, and its last match. The foe's kit shows once the fight is
      *  on. On the game thread. */
     fun state(character: String): Map<String, Any?> {
@@ -526,7 +529,8 @@ object Ladder {
         val kits = m.sides().associate { it.entrant to (it.worth?.let { w -> "${it.kit.name}, worth ${coins(w)}" } ?: it.kit.name) }
         val replay = m.fight?.takeIf { it["replay"] == true }?.get("id")?.toString()
         val winner = m.winner
-        if (unrated == null) record(m.ladder, m.a.entrant, m.b.entrant, winner, ticks, replay, detail = mapOf("match" to m.id, "kits" to kits))
+        if (unrated == null) record(m.ladder, m.a.entrant, m.b.entrant, winner, ticks, replay, detail = mapOf("match" to m.id, "kits" to kits,
+            "left" to (m.fight?.get("left") as? Map<*, *>)?.get(m.sides().firstOrNull { it.entrant == winner }?.character), "sides" to m.sides().associate { it.character to it.entrant }))
         val rec = linkedMapOf("match" to m.id, "ladder" to m.ladder, "a" to m.a.entrant, "b" to m.b.entrant, "winner" to winner,
             "outcome" to if (unrated != null) "no contest" else "won by $winner", "rated" to (unrated == null),
             "note" to unrated, "ticks" to ticks, "kits" to kits, "replay" to replay)
@@ -670,11 +674,17 @@ object Ladder {
     /** Whether [e] may play on [kit]'s ladder: one of the [MAX_VERSIONS] of its entrant there this season. */
     fun mayPlay(kit: String, e: Entrant): Boolean = versionsIn(kit, e.entrant).let { e.id in it || it.size < MAX_VERSIONS }
 
+    /** Every ladder's live ratings now: ladder -> version -> rating (the scripted anchor's 1000 where it played). */
+    fun ratings(): Map<String, Map<String, Double>> = synchronized(this) {
+        live.mapValues { (kit, m) -> m.mapValues { it.value[0] } + (if (pairs[kit].orEmpty().keys.any { SCRIPTED in it.split('\t') }) mapOf(SCRIPTED to 1000.0) else emptyMap()) }
+    }
+
     /** A match's result on [kit]'s ladder: [a] against [b] (versions' or anchors' ids), [winner] one of them or null for a
      *  draw, its length in [ticks], its replay's id where one was kept, and what else the match tells ([detail]: its kits). */
     fun record(kit: String, a: String, b: String, winner: String?, ticks: Int, replay: String? = null, now: Long = System.currentTimeMillis(),
                detail: Map<String, Any?> = emptyMap()) {
         require(kit in ladders() && a != b && (winner == null || winner == a || winner == b))
+        val before = synchronized(this) { listOf(a, b).map { x -> if (x == SCRIPTED) 1000.0 else live[kit]?.get(x)?.get(0) } }
         val rec = linkedMapOf<String, Any?>("kit" to kit, "a" to a, "b" to b, "winner" to winner,
             "outcome" to if (winner == null) "draw" else "won by $winner", "ticks" to ticks, "replay" to replay, "end" to now) + detail
         synchronized(this) {
@@ -688,6 +698,7 @@ object Ladder {
             fits.remove(kit)
         }
         saver.execute { save() }
+        LeagueReplays.ladder(kit, a, b, winner, ticks, replay, now, detail, before[0], before[1])
     }
 
     /** Everything forgotten (tests). */
@@ -1045,7 +1056,7 @@ object Ladder {
                 }
             } catch (e: Exception) { Thread.sleep(core.ServerConstants.TICK_MS); throw e } // a call takes a tick at least, a refused one too
         },
-    )
+    ) + LeagueReplays.tools
 }
 
 /** The Ladder's tick: the queue paired, the anchors played, matches nobody is in called off. */
