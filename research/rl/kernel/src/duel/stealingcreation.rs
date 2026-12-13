@@ -645,7 +645,7 @@ pub struct Game {
     pub gather: [(u32, u16, i32, i32); MAX],
     pub gen: u32,
     /// a force field's pass under way: the tick it lands and where; the tick its delay and locks end
-    pub pass: [[Option<(i32, (i32, i32))>; 4]; MAX],
+    pub pass: [Vec<(i32, (i32, i32))>; MAX],
     pub locked: [i32; MAX],
     pub items: Vec<Gi>,
     /// the tick the clock (Pulse::Sc) last ran
@@ -803,7 +803,7 @@ impl Game {
         Game { n, size: 8, plan: Vec::new(), base: (0, 0), ground: Box::new(Ground::new(0, 0, 0, 0, Vec::new(), Vec::new())), deps: Vec::new(), kilns: Vec::new(), tables: [Spot::default(); 2],
             fields: [Vec::new(), Vec::new()], fogs: Vec::new(), roomy: [Vec::new(), Vec::new()], active: false, over: false, ticks_left: 0, length: 1, in_game: [false; MAX], levels: [[0; NSKILLS]; MAX],
             scores: [0; MAX], scored: [0; MAX], log: [[0; MAX]; MAX], seen: [[0; MAX]; MAX], by: None, dying: [-1; MAX], slain_by: [0; MAX], moved: [0; MAX], shield: [0; MAX], gather: [(0, 0, 0, 0); MAX], gen: 0,
-            pass: [[None; 4]; MAX], locked: [0; MAX], items: Vec::new(), at: -1, cycles: 30, obstacles: Vec::new(), altars: Vec::new(), takes: [[None; TABLES]; 2],
+            pass: std::array::from_fn(|_| Vec::new()), locked: [0; MAX], items: Vec::new(), at: -1, cycles: 30, obstacles: Vec::new(), altars: Vec::new(), takes: [[None; TABLES]; 2],
             rings: Vec::new(), built: 0, stores: [Vec::new(), Vec::new()], combat: [-1; MAX], bash: [(0, 0, 0, 0, 0); MAX], roster: Roster::default(), goals: [0; 2],
             goals_paid: [0; MAX], armed: [false; MAX], held: [-1; 2], tally: [[0; TALLY.len()]; MAX], fams: [Fam::NONE; MAX], fam_seq: 0, attacker: [-1; MAX], summ: [0; MAX], bots: Vec::new(), calls: [None; 2] }
     }
@@ -845,7 +845,7 @@ impl Game {
         let mut g = Game {
             n, size, plan, base, ground: Box::new(ground), deps: Vec::new(), kilns: Vec::new(), tables: [Spot::default(); 2], fields: [Vec::new(), Vec::new()], fogs: Vec::new(),
             roomy: [Vec::new(), Vec::new()], active: true, over: false, ticks_left: ticks, length: ticks, in_game: [false; MAX], levels, scores: [0; MAX], scored: [0; MAX],
-            log: [[0; MAX]; MAX], seen: [[0; MAX]; MAX], by: None, dying: [-1; MAX], slain_by: [0; MAX], moved: [0; MAX], shield: [0; MAX], gather: [(0, 0, 0, 0); MAX], gen: 0, pass: [[None; 4]; MAX],
+            log: [[0; MAX]; MAX], seen: [[0; MAX]; MAX], by: None, dying: [-1; MAX], slain_by: [0; MAX], moved: [0; MAX], shield: [0; MAX], gather: [(0, 0, 0, 0); MAX], gen: 0, pass: std::array::from_fn(|_| Vec::new()),
             locked: [0; MAX], items: Vec::new(), at: -1, cycles: tick_ms / 20, obstacles: Vec::new(), altars: Vec::new(), takes: [[None; TABLES]; 2],
             rings: Vec::new(), built: 0, stores: [Vec::new(), Vec::new()], combat: [-1; MAX], bash: [(0, 0, 0, 0, 0); MAX],
             roster: Roster::default(), goals: [0; 2], goals_paid: [0; MAX], armed: [false; MAX], held: [-1; 2], tally: [[0; TALLY.len()]; MAX], fams: [Fam::NONE; MAX], fam_seq: 0, attacker: [-1; MAX], summ: [0; MAX],
@@ -1213,16 +1213,17 @@ pub(crate) fn death_pulse(f: &mut Fight, v: usize) -> bool {
 pub(crate) fn before_walk(f: &mut Fight, i: usize) {
     let tick = f.tick;
     // each queued script in turn (a fog bank's Enter left waiting while it walked lands before a later pass)
-    for k in 0..4 {
-        if let Some((arrive, to)) = g(f).pass[i][k] {
-            if tick >= arrive && g(f).moved[i] + 1 < tick {
-                gm(f).pass[i][k] = None;
-                f.p[i].teleport = Some(to);
-            }
-        }
+    if g(f).moved[i] + 1 >= tick {
+        return;
     }
-    let q = &mut gm(f).pass[i];
-    q.sort_by_key(|x| x.is_none()); // the queue's order kept, its gaps at the end
+    let mut q = std::mem::take(&mut gm(f).pass[i]);
+    q.retain(|&(arrive, to)| {
+        if tick >= arrive {
+            f.p[i].teleport = Some(to);
+        }
+        tick < arrive
+    });
+    gm(f).pass[i] = q;
 }
 /// Entity.tick's postMovement: the movement clock of a side whose tile changed this tick.
 pub(crate) fn after_walk(f: &mut Fight, i: usize, was: (i32, i32)) {
@@ -1918,7 +1919,7 @@ fn end(f: &mut Fight) {
     }
     for i in 0..n {
         gm(f).in_game[i] = false;
-        gm(f).pass[i] = [None; 4];
+        gm(f).pass[i].clear();
         if g(f).fams[i].on {
             gm(f).fams[i].load = [Slot::default(); 24]; // StealingCreationFamiliars.dismiss: its load stripped, nothing dropped
             dismiss(f, i, false);
@@ -2944,16 +2945,13 @@ impl Fight {
     }
 
     /// forceMove(player, its tile, `to`, 0, `cycles`): held (delayEntity's locks) until it lands, a tick after it has stood
-    /// still (finishedMoving) once its tick comes. The kernel holds four queued at once (a walk under way keeps them from
-    /// landing, so random play can stack more); a fifth is dropped, where the engine would queue it on.
+    /// still (finishedMoving) once its tick comes. A walk under way keeps them from landing, so they queue on, as many as come.
     fn force_move(&mut self, i: usize, to: (i32, i32), cycles: i32) {
         let tick = self.tick;
         let start = tick + 1;
         let arrive = start + (cycles as f64 / self.sg().cycles as f64).ceil() as i32;
         let gm = gm(self);
-        let q = &mut gm.pass[i];
-        let Some(free) = q.iter().position(|x| x.is_none()) else { return };
-        q[free] = Some((arrive, to));
+        gm.pass[i].push((arrive, to));
         gm.locked[i] = tick + (arrive - tick) + 1;
     }
 
@@ -3550,9 +3548,15 @@ impl Fight {
         if self.sc.as_deref().is_some_and(|g| g.active) {
             end(self);
         }
+        // a crossing's or a prayer's lock from the last game's end holds on into this one (delayEntity's lock outlives the
+        // game's leave, which drops only the move still to land)
+        let locked = self.sc.as_deref().map(|g| g.locked);
         let levels = self.sc_setup(base);
         self.begin();
         self.sc_start(base, levels, ticks, tick_ms);
+        if let Some(l) = locked {
+            gm(self).locked = l;
+        }
         self.world_tick();
         self.sc_first(1, rows, masks, outs);
     }
