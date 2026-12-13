@@ -62,6 +62,8 @@ export type ReplayBody = {
     kind?: string;
     /** A League scene's seats (platform/live/LeagueReplays): the players it was recorded for. */
     seats?: string[];
+    /** A Bench run's seats shown by their bots' names (platform/live/LeagueReplays). */
+    labels?: Record<string, string>;
     kit_name?: string;
     title?: string;
     x?: number;
@@ -1112,7 +1114,7 @@ export class Replay {
 
     /** A side's or NPC's shown name. */
     nameOf(k: string): string {
-        return k.startsWith("#") ? k.slice(1) : title(k);
+        return this.body?.labels?.[k] ?? (k.startsWith("#") ? k.slice(1) : title(k));
     }
 
     // ---- over the scene: names, health bars, hitsplats, overhead prayers, what is said ----

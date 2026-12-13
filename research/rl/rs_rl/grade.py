@@ -192,10 +192,14 @@ class Absent(Player):
 
 class Sandboxed(Player):
     """A handed-in bot in its own process (rs_rl.botrun), in a folder of its own with only its bot.py; as [user] when
-    this process may switch to it (the verifier runs as root), with a memory cap. Any failure marks it `failed`."""
+    this process may switch to it (the verifier runs as root), with a memory cap. Any failure marks it `failed`. With
+    [isolate] (a process that has the network, rs_rl.ladderbots) it also gets a network of its own with nothing in it, as
+    the verifier's container has none (Linux, and the right to: CAP_SYS_ADMIN); a process that cannot is refused."""
 
-    def __init__(self, name: str, bot_py: str | pathlib.Path, task: str, user: str | None = "nobody", log_path: pathlib.Path | None = None):
+    def __init__(self, name: str, bot_py: str | pathlib.Path, task: str, user: str | None = "nobody", log_path: pathlib.Path | None = None,
+                 isolate: bool = False):
         self.args = (name, bot_py, task, user, log_path)
+        self.isolate = isolate
         self.name, self.task, self.heads = name, task, len(Schema(task).heads)
         self.home = pathlib.Path(tempfile.mkdtemp(prefix="bot-"))
         shutil.copy(bot_py, self.home / "bot.py")
@@ -216,6 +220,8 @@ class Sandboxed(Player):
             import resource
             if sys.platform == "linux":  # macOS refuses an address-space cap
                 resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+            if isolate:
+                os.unshare(os.CLONE_NEWNET)  # before the user drops: no route anywhere, loopback down
             if gid is not None:
                 os.setgroups([])
                 os.setgid(gid)
@@ -291,7 +297,7 @@ class Sandboxed(Player):
             self.proc = None
             return
         name, bot_py, task, user, log_path = self.args
-        self.__init__(name, bot_py, task, user, log_path and pathlib.Path(f"{log_path}.{k}"))  # a process of its own
+        self.__init__(name, bot_py, task, user, log_path and pathlib.Path(f"{log_path}.{k}"), self.isolate)  # a process of its own
 
     def kit(self, build, budget):
         if self.failed:

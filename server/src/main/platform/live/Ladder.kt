@@ -199,8 +199,28 @@ object Ladder {
     }
     private val anchorCache = HashMap<String, Pair<Duel.Build, Long>?>()
 
-    private val NAME = Regex("[a-z0-9][a-z0-9 _-]{0,23}")
+    private val NAME = Regex("[a-z0-9][a-z0-9 ._@-]{0,23}")
     private const val FIELD = 80
+
+    // ---- the house's Bench bots ----
+
+    /** The account the house's Bench bots are entered under ([BENCH_TOOL]): no player's (a name has no '@'). A Bench bot
+     *  is a model-written bot.py from a Bench session, named by its board row ("claude-opus-5-5@max"); its code runs on our
+     *  side as the Bench runs it (rs_rl.ladderbots: its own process, no network, the step clock), never the model live. */
+    const val BENCH = "@bench"
+    const val BENCH_TOOL = "ladder_bench"
+    /** Whether [entrant] (a version's id) is a Bench bot of the house. */
+    fun bench(entrant: String?): Boolean = entrant?.startsWith("$BENCH/") == true
+    /** The characters that play the house's Bench bots ([BENCH_TOOL]). */
+    internal val benchCharacters = ConcurrentHashMap.newKeySet<String>()
+    /** Whether [character] plays a Bench bot: one of the house's characters for them, or a side of a Bench bot's match
+     *  or queue now, or a seat of a Bench confirmation run of a model's bot (LeagueReplays). What it plays never reaches RL training, cloning or a training opponent (platform.rl.People,
+     *  Fights' `learn`, the env episodes' logs): a Bench bot is evaluated, never learned from. */
+    fun benchPlays(character: String): Boolean = Live.key(character).let { c ->
+        c in benchCharacters || bench(matches[c]?.of(c)?.entrant) || bench(queue[c]?.entrant) || LeagueReplays.modelSeat(c)
+    }
+    /** Whether a match of [entrant]'s may reach RL training: not the scripted anchor's (no person's play) and not a Bench bot's. */
+    fun learnable(entrant: String?): Boolean = entrant != SCRIPTED && !bench(entrant)
 
     /** One anchor of the season's frozen panel: its entrant id, its first characters, the stem its further bodies are
      *  named by ([body]), its name and what drives it. Every body is the anchor, rated as one; a body plays one match at a
@@ -296,7 +316,7 @@ object Ladder {
         val acct = Live.key(account)
         val have = entrants(acct)
         val latest = have.filter { it.name == name }.maxByOrNull { it.version }
-        if (latest == null && have.map { it.name }.distinct().size >= MAX) throw ToolError("an account has at most $MAX entrants")
+        if (latest == null && acct != BENCH && have.map { it.name }.distinct().size >= MAX) throw ToolError("an account has at most $MAX entrants")
         val e = Entrant(acct, name, (latest?.version ?: 0) + 1, kind, model.trim(), harness.trim(), code.trim(), budget.trim(), spend, now)
         if (latest != null && latest.same(e)) return latest
         db { c ->
@@ -475,8 +495,8 @@ object Ladder {
         }
         m.sides().firstOrNull { champion(it.entrant) }?.let { c ->
             val champ = if (c === m.a) pa else pb; val foe = if (c === m.a) pb else pa
-            // the scripted anchor's side is no person's play: it stays out of what reaches RL training (platform.rl.People)
-            if (!platform.rl.Env.house(champ, foe, record = m.foe(c.character)!!.entrant != SCRIPTED)) throw IllegalStateException("${champ.username} is not free to fight")
+            // the scripted anchor's side is no person's play and a Bench bot's is a model's: neither reaches RL training (platform.rl.People)
+            if (!platform.rl.Env.house(champ, foe, record = learnable(m.foe(c.character)!!.entrant))) throw IllegalStateException("${champ.username} is not free to fight")
             foe.sendMessage("The tournament: ${name(c.entrant)}; your own gear, stats and bank come back when it ends.")
             return
         }
@@ -585,7 +605,10 @@ object Ladder {
 
     /** What an entrant id is called on the tables. */
     internal fun name(id: String): String = ANCHORS.firstOrNull { it.id == id }?.name
-        ?: if (champion(id)) "${id.removePrefix(CHAMPION).replaceFirstChar { it.uppercase() }} (champion)" else id.substringAfter('/').replace("@", " v")
+        ?: if (champion(id)) "${id.removePrefix(CHAMPION).replaceFirstChar { it.uppercase() }} (champion)" else version(id)
+
+    /** A version's id ("<account>/<name>@<v>") as the tables say it: "<name> v<v>" (a name may hold an '@' itself). */
+    fun version(id: String): String = id.substringAfter('/').let { if ('@' in it) it.substringBeforeLast('@') + " v" + it.substringAfterLast('@') else it }
 
     /** A champion of the lobby as a house entrant of a tournament ([Tournaments]): "anchor:champion:<name>", an anchor
      *  as the Ladder counts them (the anchors made visible), rated on its own. */
@@ -803,7 +826,7 @@ object Ladder {
     }
 
     /** Everything forgotten (tests). */
-    internal fun clear() { queue.clear(); matches.clear(); last.clear(); offers.clear(); called.clear(); failed.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear(); milestones.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
+    internal fun clear() { queue.clear(); matches.clear(); last.clear(); benchCharacters.clear(); offers.clear(); called.clear(); failed.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear(); milestones.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
 
     @Suppress("UNCHECKED_CAST")
     private fun load() {
@@ -1156,6 +1179,42 @@ object Ladder {
                     else -> platform.agent.Tools.all.first { it.name == "env_step" }.run(mapOf("player" to who, "act" to act))
                 }
             } catch (e: Exception) { Thread.sleep(core.ServerConstants.TICK_MS); throw e } // a call takes a tick at least, a refused one too
+        },
+        Tool(BENCH_TOOL, "The operator's (rs_rl.ladderbots): a Bench bot of the house on the Ladder. `character` (one of the house's characters for it) comes " +
+            "into the world as an anchor's body does, and `bot` (its board row, e.g. claude-opus-5-5@max) is entered under the house's account as a bot, " +
+            "with the `model` that wrote it, the `harness` it was written in and its `code` (a tag of its bot files), then queued on `ladder` as ladder_queue " +
+            "queues ($BYOK: `kit`, the bot's own, else the bracket's anchor kit). With no ladder, where it stands. Returns ladder_queue's state, the version " +
+            "and the character's `key` for $STEP. What a Bench bot plays never reaches RL training (a bot of the house is evaluated, never learned from).",
+            mapOf("character" to s("the house's character for the bot"), "bot" to s("the bot's board row"), "model" to s("the model that wrote it"),
+                "harness" to s("what it was written in"), "code" to s("a tag of its bot files"), "ladder" to s("$KITS or $BYOK"),
+                "budget" to s("$BYOK's budget bracket"), "build" to s("$BYOK's build bracket"), "kit" to s("$BYOK's kit, as Build::text writes it"),
+                "leave" to mapOf("type" to "boolean", "description" to "leave the queue")),
+            listOf("character")) { args ->
+            if (!on) notHere()
+            val c = Live.key(args["character"].toString())
+            if (c.length > 12) throw ToolError("character: a name of at most 12 letters")
+            benchCharacters.add(c)
+            val p = Repository.getPlayerByName(c)
+            if (p == null) {
+                val creds = platform.rl.Env.account(c)
+                game { if (Repository.getPlayerByName(c) == null) Agents.login(c, platform.rl.Env.PASSWORD, true, creds); Unit }
+                return@Tool mapOf("logging_in" to c)
+            }
+            val e = args["bot"]?.let { enter(BENCH, it.toString(), "bot", args["model"]?.toString() ?: "", args["harness"]?.toString() ?: "", args["code"]?.toString() ?: "", "",
+                Spend(0.0, 0L, null)) }
+            val ladder = args["ladder"]?.toString()?.trim()?.lowercase()?.let { l ->
+                if (l == BYOK) "$BYOK/${args["budget"]?.toString()?.trim()?.lowercase()}/${args["build"]?.toString()?.trim()?.lowercase()}".takeIf { it in ladders() }
+                    ?: throw ToolError("budget is one of ${BUDGETS.keys.joinToString()} and build one of ${BUILDS.keys.joinToString()}")
+                else l.takeIf { it in ladders() } ?: throw ToolError("ladder: $KITS or $BYOK")
+            }
+            if (ladder != null && e == null) throw ToolError("bot: its board row")
+            val sealed = if (ladder == null || ladder == KITS) null
+                else args["kit"]?.toString()?.takeIf { it.isNotBlank() }?.let { seal(it, ladder) } ?: anchorKit(ladder) ?: throw ToolError("$ladder: no kit of the table passes")
+            game {
+                if (args["leave"] == true) leave(c)
+                if (ladder != null) join(c, e!!, ladder, sealed?.first, sealed?.second)
+                state(c)
+            } + linkedMapOf("version" to e?.view(), "key" to platform.agent.AgentKeys.forLogin(c))
         },
     ) + LeagueReplays.tools
 }

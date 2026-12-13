@@ -250,6 +250,9 @@ object Fights {
         return out
     }
 
+    /** Whether a fight of [a] and [b] may reach RL training: neither plays a Bench bot (Ladder.benchPlays). */
+    internal fun learnable(a: String, b: String): Boolean = !Ladder.benchPlays(a) && !Ladder.benchPlays(b)
+
     private fun end(f: Fight, winner: String?) {
         val rec = linkedMapOf<String, Any?>("id" to f.id, "a" to f.a, "b" to f.b, "winner" to winner, "ko" to (winner != null), "kind" to f.kind,
             "game" to f.game, "match" to f.match, "actors" to f.actors, "rules" to f.rules, "stake" to f.stake, "x" to f.x, "y" to f.y, "z" to f.z, "start" to f.start, "end" to System.currentTimeMillis(), "hits" to f.hits.toList(),
@@ -259,6 +262,8 @@ object Fights {
         // two who only squared up, with no hit landed and nobody down, fought nothing: the Bounty Hunter crater's bots
         // made millions of these records
         if (winner == null && f.hits.isEmpty()) return
+        // a Bench bot's fight is evaluated, never learned from: no RL reader takes a record marked so (rs_rl.tally)
+        if (!learnable(f.a, f.b)) rec["learn"] = false
         Ratings.record(rec)
         if (f.record && f.frames.isNotEmpty()) {
             rec["replay"] = true

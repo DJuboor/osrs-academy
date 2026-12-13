@@ -204,10 +204,11 @@ object Mcp {
     /**
      * What the research token reaches (Access.research): the RL fight server's and the champions' arena's calls. The
      * environment's tools, and the few player tools the fight server walks a seated player in and out with, each only
-     * with that character's own agent key (the world hands the key with the fight: RlMembers.request).
+     * with that character's own agent key (the world hands the key with the fight: RlMembers.request); and the house's
+     * Bench bots on the Ladder (rs_rl.ladderbots: ladder_bench, then ladder_step with the key it hands).
      */
-    val RESEARCH = setOf("env_info", "env_contract", "env_reset", "env_seat", "env_step", "env_logout")
-    val RESEARCH_KEYED = setOf("observe", "interact", "travel_to", "inventory_option", "cast_spell", "dialogue_choose")
+    val RESEARCH = setOf("env_info", "env_contract", "env_reset", "env_seat", "env_step", "env_logout", "ladder_bench")
+    val RESEARCH_KEYED = setOf("observe", "interact", "travel_to", "inventory_option", "cast_spell", "dialogue_choose", "ladder_step")
 
     /** Why the research token may not make this call, or null when it may. */
     internal fun researchRefusal(method: Any?, tool: String?, args: Map<String, Any?>, keyHeader: String?): String? {

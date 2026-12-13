@@ -1,4 +1,6 @@
 """The asinine-action tally reads a live match's trace and a reel fight alike."""
+import json
+
 from rs_rl import tally
 
 
@@ -26,3 +28,22 @@ def test_a_weapon_names_its_style():
     assert tally.style_of("Ancient staff") == "magic" and tally.style_of(None) == "melee"
     # a style the duel's rules forbid is swung in melee
     assert tally.style_of("Magic shortbow", ["no magic", "no range"]) == "melee" and tally.style_of("Magic shortbow", ["no magic"]) == "ranged"
+
+
+def test_a_bench_bots_fight_is_never_taken_in(tmp_path):
+    from rs_rl.tally import live_matches
+    # Given a champion's two matches, one of them against a Bench bot (its fight marked learn false by the world)
+    m = tmp_path / "matches"
+    m.mkdir()
+    ticks = [[_row(99), _row(99), [], [], [0] * 9, [0] * 9]] * 3
+    for i, them in enumerate(["person1", "opus_5_5"]):
+        (m / f"c{i}.json").write_text(json.dumps({"id": f"c{i}", "status": "done", "a": "duel-x/u100", "b": them, "players": ["rl_champ", them],
+                                                 "started": 1000 + i * 100, "ticks": ticks, "winner": "rl_champ"}))
+    log = tmp_path / "fights.jsonl"
+    log.write_text("".join(json.dumps(r) + "\n" for r in [
+        {"a": "rl_champ", "b": "person1", "start": 1000_000, "weapon": {}, "rules": []},
+        {"a": "rl_champ", "b": "opus_5_5", "start": 1100_000, "weapon": {}, "rules": [], "learn": False}]))
+    # When the matches are tallied against the fights log
+    total, rows = live_matches([m], log)
+    # Then only the person's is
+    assert [r["vs"] for r in rows] == ["person1"] and total["fights"] == 1

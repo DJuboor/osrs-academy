@@ -311,7 +311,7 @@ up_world() {
   on "echo $(world_sum "$w") > $d/world.sum"
   fi
   # the RL services (services.yml) on this world's network, where its Group Finder and bots reach them by name
-  on "for s in rlfight rlseats rlarena; do docker network connect academy-${w}_default \$s >/dev/null 2>&1 || true; done"
+  on "for s in rlfight rlseats rlarena ladderbots; do docker network connect academy-${w}_default \$s >/dev/null 2>&1 || true; done"
   if [ "$host" != local ]; then   # a host that runs the worlds for good: the nightly backup and the five-minute health check
     copy=$(cfg get backup_copy_to)   # config.yaml's backup_copy_to: each archive also copied off the host
     # and the nightly prune, one line a host: every ship leaves a build, its image and build cache
@@ -479,7 +479,7 @@ up_services() {
   # the wiki and the website ask the worlds on this host by container name (config.py inside_url): on each one's network
   for w in $(cfg services-worlds); do for s in wiki web; do
     on "docker network connect academy-${w}_default academy-services-$s-1 2>/dev/null || true"   # already joined, or no such world yet
-  done; for s in rlseats rlfight rlarena; do   # and rl_image's seat and fight servers, which the worlds ask by name (config.py), and the wall, which asks its world
+  done; for s in rlseats rlfight rlarena ladderbots; do   # and rl_image's seat and fight servers, which the worlds ask by name (config.py), and the wall and the Bench bots, which ask their world
     on "docker network connect academy-${w}_default $s 2>/dev/null || true"
   done; done
   on "docker restart academy-services-tls-1 >/dev/null 2>&1 || true"   # the TLS proxy reads its sites only as it starts

@@ -276,6 +276,7 @@ def load() -> dict:
     c.setdefault("rl_runs_from", RELEASE_URL)  # <ssh host>:<its rl-runs>, or a release's URL (its models/ and SHA256SUMS)
     c.setdefault("rl_wall", "")  # with rl_image: the world whose Duel Arena lobby stands the champions' wall (services.yml rlarena)
     c.setdefault("rl_wall_run", "wall")  # the wall's run folder under rl-runs: its matches, and its wall.json where one was handed over
+    c.setdefault("ladder_bots", "")  # with rl_image: the world whose Ladder the house's Bench bots play (services.yml ladderbots)
     c.setdefault("friends", {})
     presets = json.loads(PRESETS.read_text())["presets"]
     ids = {}
@@ -714,11 +715,14 @@ def services_env(c: dict) -> dict:
                                                      ("selfhost", selfhost), ("seats", s.get("serve") and not image),
                                                      ("rl-seats", s.get("serve") and image), ("rl-fight", fights and image),
                                                      ("fight", fights and not image), ("rl-arena", c["rl_wall"] and image),
+                                                     ("ladder-bots", c["ladder_bots"] and image),
                                                      ("bridge", away), ("tls", c["domain"])) if on),
         # the fight server's worlds, each by its agent port, with the host's research token (services.yml rlfight, fight)
         **({"FIGHT_TOKENS": " ".join(f"--token {p}=/tmp/token" for p in fights)} if fights else {}),
         # the champions' wall (services.yml rlarena): the world it stands in, by name on its network, and its run's folder
         **({"WALL_URL": inside_url(c, c["rl_wall"]), "WALL_RUN": c["rl_wall_run"]} if c["rl_wall"] and image else {}),
+        # the house's Bench bots (services.yml ladderbots): the world whose Ladder they play, by name on its network
+        **({"LADDER_BOTS_URL": inside_url(c, c["ladder_bots"])} if c["ladder_bots"] and image else {}),
         # only when on (so an unchanged config restarts nothing): the seat server's port, its GPU memory cap (GB of the
         # host's shared RAM), its checkpoints by policy key, each minigame's by its space (games: {stealingcreation:
         # /runs/r21-sc-s1/pool/u650.pt}) and the CPUs it runs on (cpuset: the host's performance cores 5-9,15-19 held its

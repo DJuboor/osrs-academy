@@ -156,7 +156,8 @@ class LeagueReplaysTest {
             seats[0].location = Location.create(2400, 5160, 0); seats[1].location = Location.create(2405, 5162, 0)
             near.location = Location.create(2410, 5165, 0); far.location = Location.create(2600, 5165, 0)
             boss.init(); minion.init()
-            val s = LeagueReplays.record(listOf("PitSeat1", "pitseat2"), mapOf("task" to "fight-pit", "bot" to "tick", "opponent" to "baseline", "seed" to 3, "which" to "best"))
+            val s = LeagueReplays.record(listOf("PitSeat1", "pitseat2"), mapOf("task" to "fight-pit", "bot" to "tick", "opponent" to "baseline", "seed" to 3, "which" to "best",
+                "names" to listOf("tick", "baseline")))
             val online = seats + near + far
             LeagueReplays.tick(online)
             Projectile.ranged(boss, seats[0], 1200, 0, 0, 46, 1).send() // Graardor's rocks
@@ -183,11 +184,33 @@ class LeagueReplaysTest {
             val pack = ((frames[2]["k"] as Map<String, Any?>)["pitseat1"] as Map<String, Any?>)["inventory"] as List<Map<String, Any?>>
             assertEquals(listOf(1L, 1L, 1L), pack.filter { it["id"] == 385L }.map { it["count"] }, "the pack again when it changed, with ids and counts")
             assertEquals("tick", (body["league"] as Map<String, Any?>)["a"])
+            assertEquals(mapOf("pitseat1" to "tick", "pitseat2" to "baseline"), body["labels"], "each seat shown by its side's bot")
             val bench = LeagueReplays.view("bench", null, null)
             assertEquals(listOf("Fight Pit: tick v baseline"), (bench["items"] as List<Map<String, Any?>>).map { it["title"] })
         } finally {
             boss.clear(); minion.clear()
             (seats + near + far).forEach { it.close() }
+        }
+    }
+
+    @Test
+    fun anInstancedScenesPlacesAreTheRegionItCopies() {
+        root()
+        val seat = TestUtils.getMockPlayer("copyseat")
+        try {
+            // Given a seat in an instance: a copy of region 12850 (Lumbridge) elsewhere on the map
+            val copy = core.game.world.map.build.DynamicRegion.create(12850)
+            seat.location = Location.create(copy.baseLocation.x + 10, copy.baseLocation.y + 20, 0)
+            val s = LeagueReplays.record(listOf("copyseat"), mapOf("task" to "jad", "bot" to "tick"))
+            LeagueReplays.tick(listOf(seat))
+            LeagueReplays.finish(s.id, null, 0.0, null)
+            LeagueReplays.flush()
+            // Then the replay keeps it where the region it copies stands, which a map draws
+            val body = JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>
+            val e = ((body["frames"] as List<Map<String, Any?>>)[0]["e"] as List<Map<String, Any?>>).single()
+            assertEquals(listOf((12850 shr 8 shl 6) + 10L, ((12850 and 0xFF) shl 6) + 20L), listOf(e["x"], e["y"]))
+        } finally {
+            seat.close()
         }
     }
 

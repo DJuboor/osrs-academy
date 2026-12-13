@@ -120,7 +120,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
     const [yaw, setYaw] = useState(mapViewer.camera.getYaw());
     const [worldMapOpen, setWorldMapOpen] = useState(false);
     const asked = new URLSearchParams(window.location.search).get("replay");
-    const [tab, setTab] = useState<Tab | undefined>(isTouchDevice ? undefined : asked ? "replays" : "live"); // a phone opens with the map clear
+    const [tab, setTab] = useState<Tab | undefined>(isTouchDevice ? undefined : asked || listAsked() ? "replays" : "live"); // a phone opens with the map clear
     const [mine, setMine] = useState<Mine[]>([]);
     const [replay, setReplay] = useState<Replay>();
     const [queue, setQueue] = useState<Queue>();
@@ -338,13 +338,22 @@ type DockProps = {
     follow: (name: string) => void;
 };
 
+/** The list the page's address asks for (the League page's links): ?bot=<name> a bot's replays and Bench runs, ?replays=picks|brackets|bench one of the lists. */
+function listAsked(): { view: ListView; bot: string } | undefined {
+    const q = new URLSearchParams(window.location.search);
+    const bot = q.get("bot")?.trim();
+    if (bot) return { view: "bot", bot };
+    const view = q.get("replays");
+    return view === "picks" || view === "brackets" || view === "bench" ? { view, bot: "" } : undefined;
+}
+
 /** The dock: its tabs (the link home; Live; Panels while following someone; Replays; Info) and the one open above them. A tab's second
  *  click folds it; following no one, the Panels tab goes. While a replay plays, Replays opens its Replay panel and a
  *  second click its lists (their Back returns), and Live goes back to the live map. */
 function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: DockProps): JSX.Element {
     useVersion(live);
     const [listed, setListed] = useState(false);
-    const [lists, setLists] = useState<{ view: ListView; bot: string }>({ view: "picks", bot: "" });
+    const [lists, setLists] = useState<{ view: ListView; bot: string }>(listAsked() ?? { view: "picks", bot: "" });
     const followed = replay ? undefined : live.followName;
     const open = tab === "panels" && !followed ? undefined : tab;
     const tabs: [Tab, string][] = [["live", "Live"], ...(followed ? ([["panels", "Panels"]] as [Tab, string][]) : []), ["replays", "Replays"], ["info", "Info"]];

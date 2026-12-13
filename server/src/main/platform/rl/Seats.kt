@@ -436,7 +436,8 @@ object Seats {
             val row = linkedMapOf<String, Any?>("seat" to s.id, "policy" to (play?.space ?: s.bot?.let { policy(it) } ?: PERSON), "new" to s.fresh, "did" to s.did,
                 "obs" to obs, "mask" to mask, "privileged" to priv)
             if (play != null) row["space"] = play.space
-            if (logging) {
+            // a seat whose foe plays a Bench bot is evaluation only: its rows never reach the live log a training arm reads
+            if (logging && s.foe?.let { platform.live.Ladder.benchPlays(it.username) } != true) {
                 row["log"] = true
                 val competence = s.bot?.let { competence(it.profile.competence) } ?: PERSON; val role = s.bot?.profile?.role ?: PERSON
                 if (s.fresh && play != null) row.putAll(linkedMapOf("game" to s.game, "competence" to competence,

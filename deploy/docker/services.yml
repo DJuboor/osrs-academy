@@ -186,6 +186,22 @@ services:
     ports: []
     command: ["sh", "-c", "exec python -m rs_rl.fight --port 7830 --runs /runs ${FIGHT_TOKENS:-}"]
 
+  ladderbots:   # the house's Bench bots on the Ladder (config.yaml ladder_bots: its world): each model's duel bots from its
+    # Bench sessions, staged into <data_dir>/ladder-bots (rs_rl.ladderbots stage), queued and played at the Duel Arena with
+    # the research token. Its own process runs as root only to start each bot's as the Bench's verifier does: as nobody, in
+    # a network of its own with nothing in it (CAP_SYS_ADMIN, for that alone), held to its folder, on the step clock
+    <<: *rl
+    profiles: [ladder-bots]
+    container_name: ladderbots
+    user: "0"
+    cap_add: [SYS_ADMIN]
+    cpu_shares: 128
+    mem_limit: 2g
+    secrets: [{source: research_token, target: /tmp/token, mode: 0400}]
+    ports: []
+    volumes: ["${DATA_DIR}/ladder-bots:/bots:ro"]
+    command: ["sh", "-c", "exec python -m rs_rl.ladderbots play /bots --url ${LADDER_BOTS_URL:-} --token-file /tmp/token"]
+
   rlarena:   # the champions' wall (config.yaml rl_wall: its world, rl_wall_run: its run folder): the one model at every
     # place of every kit's stretch, without a ladder (the one model's tiers need no ratings); a stretch the folder's
     # wall.json hands to another run is left to it. It writes only the folder's matches (the challenges' and the page's

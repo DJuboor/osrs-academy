@@ -15,3 +15,33 @@ def test_a_death_decides_a_duel_and_a_pit_round():
     assert winner("duel-kits", [0, 1], [{"died": True}, {"died": True}], names) is None, "a double death is a draw"
     assert winner("fight-pit", [0, 1, 2, 3], [{"died": True}, {"died": True}, {}, {"died": True}], names) == "lagged"
     assert winner("castle-wars", [0, 1], [{}, {}], names) is None, "a score game's result is its infos'"
+
+
+def test_a_tasks_private_seeds_are_never_replayed(tmp_path, monkeypatch):
+    import hashlib
+
+    from rs_rl import confirm
+    # Given a task whose private seeds' hash is published, and its public practice seeds
+    secret, practice = tmp_path / "private.json", tmp_path / "practice.json"
+    secret.write_text('{"task": "jad", "master": 7, "n": 3}')
+    practice.write_text('{"task": "jad", "master": 8, "n": 3}')
+    (tmp_path / "bench" / "jad" / "tests").mkdir(parents=True)
+    (tmp_path / "bench" / "jad" / "tests" / "seeds.sha256").write_text(hashlib.sha256(secret.read_bytes()).hexdigest() + "\n")
+    monkeypatch.setattr(confirm, "LEAGUE", tmp_path)
+    # Then the private ones are known for what they are, and a run on them is refused before it starts
+    assert confirm.private("jad", secret) and not confirm.private("jad", practice)
+    import pytest
+    with pytest.raises(SystemExit, match="private seeds"):
+        confirm.main(["bot.py", "jad", "--seeds", str(secret)])
+
+
+def test_the_new_tasks_play_on_the_engine():
+    from rs_rl.confirm import DUELS, RESET, sides
+    assert {"duel-byok", "kalphite-king", "rise-of-the-six", "clan-wars"} <= set(RESET) and "duel-byok" in DUELS
+    assert sides("kalphite-king", 4) == [0, 0, 0, 0] and sides("duel-byok", 2) == [0, 1]
+
+
+def test_each_seat_is_named_by_its_sides_bot():
+    from rs_rl.confirm import labels
+    assert labels([0, 1], ["opus", "baseline"]) == ["opus", "baseline"]
+    assert labels([0, 1, 0, 1], ["opus", "baseline"]) == ["opus 1", "baseline 1", "opus 2", "baseline 2"]

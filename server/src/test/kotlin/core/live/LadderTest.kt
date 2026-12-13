@@ -50,6 +50,26 @@ class LadderTest {
         assertThrows(ToolError::class.java) { enter("ld_owner", "one more") }
     }
 
+    @Test fun aBenchBotIsTheHousesNamedByItsBoardRowAndNeverLearnedFrom() {
+        // Given a Bench bot entered as its board row under the house's account, and a player's bot
+        val bench = Ladder.enter(Ladder.BENCH, "claude-opus-5-5@max", "bot", "claude-opus-5-5", "the Bench", "kits 1a2b", "", none)
+        val theirs = enter("ld_p", "p")
+        Ladder.benchCharacters.add("opus_5_5")
+        // Then it is said by its row and version, and a Bench bot
+        assertEquals("@bench/claude-opus-5-5@max@1", bench.id)
+        assertEquals("claude-opus-5-5@max v1", Ladder.name(bench.id))
+        assertEquals("claude-opus-5-5@max v1", platform.live.LeagueReplays.name(bench.id))
+        assertEquals("claude-opus-5-5@max", platform.live.LeagueReplays.bot(bench.id), "its Bench runs and its matches are one bot's")
+        assertEquals("claude-opus-5-5@max", platform.live.LeagueReplays.bot("claude-opus-5-5@max"))
+        assertTrue(Ladder.bench(bench.id)); assertFalse(Ladder.bench(theirs.id))
+        // And nothing it plays is learned from: its matches against a champion, its character's fights
+        assertFalse(Ladder.learnable(bench.id)); assertFalse(Ladder.learnable(Ladder.SCRIPTED)); assertTrue(Ladder.learnable(theirs.id))
+        assertTrue(Ladder.benchPlays("Opus 5 5")); assertFalse(Ladder.benchPlays("ld_p"))
+        assertFalse(platform.live.Fights.learnable("ld_p", "opus_5_5")); assertTrue(platform.live.Fights.learnable("ld_p", "ld_q"))
+        // And the house holds any number of them
+        repeat(Ladder.MAX) { Ladder.enter(Ladder.BENCH, "model-$it@max", "bot", "", "", "", "", none) }
+    }
+
     @Test fun anEntrantPlaysAtMostItsVersionCapOnALadder() {
         val versions = (1..Ladder.MAX_VERSIONS + 1).map { enter("ld_v", "v", code = "bot-$it") }
         for (v in versions.take(Ladder.MAX_VERSIONS)) { assertTrue(Ladder.mayPlay(Ladder.KITS, v)); Ladder.record(Ladder.KITS, v.id, Ladder.SCRIPTED, v.id, 100) }
