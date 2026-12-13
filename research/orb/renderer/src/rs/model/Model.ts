@@ -813,6 +813,134 @@ export class Model extends Entity {
         }
     }
 
+    /** academy: rt4 Model.applyAnimationBlend: [frame] tweened [delta] of [length] cycles toward [next] (none: [frame]
+     *  alone), on the groups whose [animateLabels] entry is [condition] (all without them). Rotations are the 530
+     *  client's 11-bit angles (AnimFrame's decode) and its rounding (SoftwareModel.transformBone). */
+    blend(
+        base: SeqBase,
+        frame: SeqFrame,
+        next: SeqFrame | undefined,
+        delta: number,
+        length: number,
+        animateLabels: boolean[] | undefined,
+        condition: boolean,
+        op14: boolean,
+    ): void {
+        const wanted = (i: number) =>
+            !animateLabels ||
+            animateLabels[i] === condition ||
+            base.types[i] === SeqTransformType.ORIGIN;
+        const angle = (v: number) => ((v & 0xff) << 3) + ((v >> 8) & 0x7);
+        const apply = (type: number, i: number, x: number, y: number, z: number) => {
+            if (type === SeqTransformType.ROTATE) this.rotate11(base.labels[i], x, y, z);
+            else this.transform(type, base.labels[i], x, y, z, op14, 0xffff);
+        };
+        if (!next || next.base !== base || delta === 0) {
+            for (let k = 0; k < frame.transformCount; k++) {
+                const i = frame.transformGroups[k];
+                if (!wanted(i)) continue;
+                const reset = frame.resetOriginGroups[k];
+                if (reset !== -1) apply(SeqTransformType.ORIGIN, reset, 0, 0, 0);
+                const type = base.types[i];
+                const r = type === SeqTransformType.ROTATE;
+                const x = r ? angle(frame.transformX[k]) : frame.transformX[k];
+                const y = r ? angle(frame.transformY[k]) : frame.transformY[k];
+                const z = r ? angle(frame.transformZ[k]) : frame.transformZ[k];
+                apply(type, i, x, y, z);
+            }
+            return;
+        }
+        let k1 = 0,
+            k2 = 0;
+        for (let i = 0; i < base.types.length; i++) {
+            const in1 = k1 < frame.transformCount && frame.transformGroups[k1] === i;
+            const in2 = k2 < next.transformCount && next.transformGroups[k2] === i;
+            if (!in1 && !in2) continue;
+            if (!wanted(i)) {
+                if (in1) k1++;
+                if (in2) k2++;
+                continue;
+            }
+            const type = base.types[i];
+            const r = type === SeqTransformType.ROTATE;
+            const def = type === SeqTransformType.SCALE ? 128 : 0;
+            const v = (k: number, a: number[]) => (r ? angle(a[k]) : a[k]);
+            const x1 = in1 ? v(k1, frame.transformX) : def,
+                y1 = in1 ? v(k1, frame.transformY) : def,
+                z1 = in1 ? v(k1, frame.transformZ) : def,
+                o1 = in1 ? frame.resetOriginGroups[k1] : -1,
+                f1 = in1 ? frame.flags?.[k1] ?? 0 : 0;
+            const x2 = in2 ? v(k2, next.transformX) : def,
+                y2 = in2 ? v(k2, next.transformY) : def,
+                z2 = in2 ? v(k2, next.transformZ) : def,
+                o2 = in2 ? next.resetOriginGroups[k2] : -1,
+                f2 = in2 ? next.flags?.[k2] ?? 0 : 0;
+            if (in1) k1++;
+            if (in2) k2++;
+            const lerp = (a: number, d: number) => a + Math.trunc((d * delta) / length);
+            let bx: number, by: number, bz: number;
+            if ((f1 & 0x2) !== 0 || (f2 & 0x1) !== 0) {
+                bx = x1;
+                by = y1;
+                bz = z1;
+            } else if (r) {
+                const wrap = (d: number) => ((d & 0x7ff) >= 1024 ? (d & 0x7ff) - 2048 : d & 0x7ff);
+                bx = lerp(x1, wrap(x2 - x1)) & 0x7ff;
+                by = lerp(y1, wrap(y2 - y1)) & 0x7ff;
+                bz = lerp(z1, wrap(z2 - z1)) & 0x7ff;
+            } else if (type === SeqTransformType.LIGHT) {
+                let d = (x2 - x1) & 0x3f;
+                if (d >= 32) d -= 64;
+                bx = lerp(x1, d) & 0x3f;
+                by = lerp(y1, y2 - y1);
+                bz = lerp(z1, z2 - z1);
+            } else {
+                bx = lerp(x1, x2 - x1);
+                by = lerp(y1, y2 - y1);
+                bz = lerp(z1, z2 - z1);
+            }
+            if (o1 !== -1) apply(SeqTransformType.ORIGIN, o1, 0, 0, 0);
+            else if (o2 !== -1) apply(SeqTransformType.ORIGIN, o2, 0, 0, 0);
+            apply(type, i, bx, by, bz);
+        }
+    }
+
+    /** rt4 SoftwareModel.transformBone, type 2: about the origin by 11-bit angles, roll, then pitch, then yaw. */
+    private rotate11(labels: number[], ax: number, ay: number, az: number): void {
+        for (const label of labels) {
+            if (label >= this.vertexLabels.length) continue;
+            for (const v of this.vertexLabels[label]) {
+                let x = this.verticesX[v] - Model.animateOriginX,
+                    y = this.verticesY[v] - Model.animateOriginY,
+                    z = this.verticesZ[v] - Model.animateOriginZ;
+                if (az !== 0) {
+                    const sin = SINE[az],
+                        cos = COSINE[az];
+                    const t = (y * sin + x * cos + 32767) >> 16;
+                    y = (y * cos + 32767 - x * sin) >> 16;
+                    x = t;
+                }
+                if (ax !== 0) {
+                    const sin = SINE[ax],
+                        cos = COSINE[ax];
+                    const t = (y * cos + 32767 - z * sin) >> 16;
+                    z = (y * sin + z * cos + 32767) >> 16;
+                    y = t;
+                }
+                if (ay !== 0) {
+                    const sin = SINE[ay],
+                        cos = COSINE[ay];
+                    const t = (z * sin + x * cos + 32767) >> 16;
+                    z = (z * cos + 32767 - x * sin) >> 16;
+                    x = t;
+                }
+                this.verticesX[v] = x + Model.animateOriginX;
+                this.verticesY[v] = y + Model.animateOriginY;
+                this.verticesZ[v] = z + Model.animateOriginZ;
+            }
+        }
+    }
+
     transform(
         type: SeqTransformType,
         labels: number[],

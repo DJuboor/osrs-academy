@@ -23,6 +23,7 @@ import { Model } from "../rs/model/Model";
 import { ModelData } from "../rs/model/ModelData";
 import { IndexModelLoader } from "../rs/model/ModelLoader";
 import { NpcModelLoader } from "../rs/config/npctype/NpcModelLoader";
+import { NpcType } from "../rs/config/npctype/NpcType";
 
 /** gender, the body parts (0 none, 256 + kit id, 0x8000 + item id), the colours, the render animation (BAS); or an
  *  NPC's type (an NPC, or a player turned into one); or a spot effect's type at a height (a spell's graphic). */
@@ -63,7 +64,9 @@ const PLACEHOLDER: Look = {};
 const PLACEHOLDER_KEY = JSON.stringify(PLACEHOLDER);
 
 type Baked = { vao: VertexArray; free: () => void; idle?: AnimationFrames; walk?: AnimationFrames; idleSeq?: SeqType; walkSeq?: SeqType; runSeqId?: number; size: number; bytes: number; used: number };
-type BakedSeq = { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: number; free: () => void; bytes: number; used: number };
+/** [starts]: where each frame's tweens begin in [frames] (rt4 tweening: one drawn frame per cycle of the frame's delay,
+ *  blended toward the next), [lens] how many it has. */
+type BakedSeq = { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: number; free: () => void; bytes: number; used: number; starts?: number[]; lens?: number[] };
 
 /** Who to draw this frame: the renderer's tracks, with each one's interpolated place, facing and gait. */
 /** [run]: moving at a run (the look's run sequence, baked when first wanted, the walk until then). [pose]: the frames to
@@ -72,7 +75,9 @@ type BakedSeq = { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: n
  *  [rotation]) place a projectile in flight (rt4 ProjAnim's height and model.rotateX). */
 export type PlayerDraw = { n?: string; look: Look; x: number; z: number; level: number; rotation: number; moving: boolean; run?: boolean; anim?: { seq: number; t0: number; hold?: boolean }; pose?: Pose; lift?: number; pitch?: number };
 /** [hold]: the last frame of a death, kept (stepped back past the frames where the body shrinks away). */
-export type Pose = { seq?: number; frame?: number; move?: number; moveFrame?: number; hold?: boolean };
+/** [next] and [clock]: the frame the action tweens toward (-1 none) and its delay clock (Motion.pose); the movement's
+ *  [moveNext] and [moveClock] the same. */
+export type Pose = { seq?: number; frame?: number; next?: number; clock?: number; move?: number; moveFrame?: number; moveNext?: number; moveClock?: number; hold?: boolean };
 
 export class Players {
     private idk: ArchiveTypeLoader<IdkType>;
@@ -400,9 +405,43 @@ export class Players {
         return { ...this.upload(buf), idle, walk, idleSeq, walkSeq, runSeqId, size: type.size || 1, used: 0 };
     }
 
-    /** The look with every frame of one sequence (the feed's animation), or null when it cannot be built. */
-    private bakeSeq(look: Look, seqId: number): BakedSeq | null {
-        const key = JSON.stringify(look) + "|" + seqId;
+    /** The look's model before it is posed, and its NPC type (whose scale applies after the pose, as the loader does). */
+    private unposed(look: Look): { base?: Model; type?: NpcType } {
+        if (look.npc != null) {
+            let type: NpcType | undefined = this.mv.npcTypeLoader.load(look.npc);
+            if (type.transforms) type = type.transform(this.mv.varManager, this.mv.npcTypeLoader) ?? undefined;
+            if (!type) return {};
+            this.npcs.getModel(type, -1, -1);
+            return { base: (this.npcs as any).modelCache.get(type.id), type };
+        }
+        const lk = JSON.stringify(look);
+        let base = this.bodies.get(lk);
+        if (!base) {
+            base = this.body(look);
+            if (base) this.bodies.set(lk, base);
+        }
+        return { base };
+    }
+
+    /** One drawn frame (rt4 Model.applyAnimation): [frame] tweened [delta] cycles of its delay toward [next]. */
+    private tween(base: Model, type: NpcType | undefined, seq: SeqType, frame: number, next: number, delta: number): Model {
+        const f1 = this.mv.seqFrameLoader.load(seq.frameIds[frame]);
+        if (!f1) return Model.copyAnimated(base, true, true);
+        const f2 = next >= 0 && delta > 0 ? this.mv.seqFrameLoader.load(seq.frameIds[next]) : undefined;
+        const m = Model.copyAnimated(base, !(f1.hasAlphaTransform || f2?.hasAlphaTransform), !(f1.hasColorTransform || f2?.hasColorTransform));
+        if (m.vertexLabels) {
+            Model.resetAnimateOrigin();
+            m.blend(f1.base, f1, f2, delta, Math.max(1, seq.frameLengths[frame] ?? 0), undefined, true, seq.op14);
+            m.postAnimate();
+        }
+        if (type && (type.widthScale !== 128 || type.heightScale !== 128)) m.scale(type.widthScale, type.heightScale, type.widthScale);
+        return m;
+    }
+
+    /** The look with every frame of one sequence, each tweened every cycle of its delay toward the frame after it (a
+     *  movement sequence's last toward its first, an action's by its replayoff), or null when it cannot be built. */
+    private bakeSeq(look: Look, seqId: number, movement = false): BakedSeq | null {
+        const key = JSON.stringify(look) + "|" + seqId + (movement ? "|m" : "");
         if (this.seqs.has(key)) return this.seqs.get(key)!;
         if (this.bakes >= BAKES_PER_FRAME) return null;
         if (!this.warm(look, seqId)) return null;
@@ -410,33 +449,29 @@ export class Players {
         let out: BakedSeq | null = null;
         try {
             const seq = this.mv.seqTypeLoader.load(seqId);
-            if (seq && seq.frameIds?.length) {
+            const { base, type } = look.spot != null ? { base: this.body(look), type: undefined } : this.unposed(look);
+            if (seq && seq.frameIds?.length && base) {
                 const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
-                let frames: AnimationFrames | undefined;
-                if (look.npc != null) {
-                    const type = this.mv.npcTypeLoader.load(look.npc);
-                    const fs: DrawRange[] = [], alpha: DrawRange[] = [];
-                    let anyAlpha = false;
-                    for (let i = 0; i < seq.frameIds.length; i++) {
-                        const m = this.npcs.getModel(type, seqId, i);
-                        if (!m) throw new Error("no frame");
+                const n = seq.frameIds.length;
+                const fs: DrawRange[] = [], alpha: DrawRange[] = [], starts: number[] = [], lens: number[] = [];
+                let anyAlpha = false;
+                for (let i = 0; i < n; i++) {
+                    let next = i + 1;
+                    if (next >= n) next = movement ? 0 : next - seq.frameStep < n && next - seq.frameStep >= 0 ? next - seq.frameStep : -1;
+                    const len = Math.max(1, seq.frameLengths[i] ?? 0);
+                    starts.push(fs.length);
+                    lens.push(next === -1 ? 1 : len);
+                    for (let t = 0; t < (next === -1 ? 1 : len); t++) {
+                        const m = this.tween(base, type, seq, i, next, t);
                         fs.push(buf.addModelAnimFrame(m, false));
                         const a = buf.addModelAnimFrame(m, true);
                         alpha.push(a);
                         if (a[1] > 0) anyAlpha = true;
                     }
-                    frames = { frames: fs, framesAlpha: anyAlpha ? alpha : undefined };
-                } else {
-                    const lk = JSON.stringify(look);
-                    let body = this.bodies.get(lk);
-                    if (!body) { body = this.body(look); if (body) this.bodies.set(lk, body); }
-                    if (body) frames = this.frames(buf, body, seq);
                 }
-                if (frames) {
-                    let ms = 0;
-                    for (let i = 0; i < seq.frameIds.length; i++) ms += Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i)) * CLIENT_TICK_MS;
-                    out = { ...this.upload(buf), frames, seq, ms, used: 0 };
-                }
+                let ms = 0;
+                for (let i = 0; i < n; i++) ms += Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i)) * CLIENT_TICK_MS;
+                out = { ...this.upload(buf), frames: { frames: fs, framesAlpha: anyAlpha ? alpha : undefined }, seq, ms, used: 0, starts, lens };
             }
         } catch (e) {
             out = null;
@@ -452,8 +487,8 @@ export class Players {
 
     /** rt4 Model.applyDualAnimation: the action's frame on the skeleton's groups outside its framegroup, the movement's
      *  on those inside (the legs walk while the arms attack). One frame of the look, built when first drawn. */
-    private bakeDual(look: Look, seq: SeqType, frame: number, move: SeqType, moveFrame: number): BakedSeq | null {
-        const key = `${JSON.stringify(look)}|${seq.id}:${frame}|${move.id}:${moveFrame}`;
+    private bakeDual(look: Look, seq: SeqType, frame: number, next: number, t: number, move: SeqType, moveFrame: number, moveNext: number, moveT: number): BakedSeq | null {
+        const key = `${JSON.stringify(look)}|${seq.id}:${frame}>${next}+${t}|${move.id}:${moveFrame}>${moveNext}+${moveT}`;
         if (this.duals.has(key)) return this.duals.get(key)!;
         if (this.bakes >= BAKES_PER_FRAME) return null;
         if (!this.warm(look, seq.id) || !this.warm(look, move.id)) return null;
@@ -462,30 +497,19 @@ export class Players {
         try {
             const f1 = this.mv.seqFrameLoader.load(seq.frameIds[frame]);
             const f2 = this.mv.seqFrameLoader.load(move.frameIds[moveFrame]);
-            let base: Model | undefined, type;
-            if (look.npc != null) {
-                type = this.mv.npcTypeLoader.load(look.npc);
-                if (type.transforms) type = type.transform(this.mv.varManager, this.mv.npcTypeLoader) ?? undefined;
-                if (type) {
-                    this.npcs.getModel(type, -1, -1);
-                    base = (this.npcs as any).modelCache.get(type.id); // unscaled: scaled after it is posed, as the loader does
-                }
-            } else {
-                const lk = JSON.stringify(look);
-                base = this.bodies.get(lk);
-                if (!base) {
-                    base = this.body(look);
-                    if (base) this.bodies.set(lk, base);
-                }
-            }
+            const n1 = next >= 0 && t > 0 ? this.mv.seqFrameLoader.load(seq.frameIds[next]) : undefined;
+            const n2 = moveNext >= 0 && moveT > 0 ? this.mv.seqFrameLoader.load(move.frameIds[moveNext]) : undefined;
+            const { base, type } = this.unposed(look);
             if (base && f1 && f2) {
-                const m = Model.copyAnimated(base, !(f1.hasAlphaTransform || f2.hasAlphaTransform), !(f1.hasColorTransform || f2.hasColorTransform));
+                const alphas = f1.hasAlphaTransform || f2.hasAlphaTransform || n1?.hasAlphaTransform || n2?.hasAlphaTransform;
+                const colors = f1.hasColorTransform || f2.hasColorTransform || n1?.hasColorTransform || n2?.hasColorTransform;
+                const m = Model.copyAnimated(base, !alphas, !colors);
                 const group: boolean[] = [];
                 for (const g of seq.masks!) if (g < 256) group[g] = true;
                 Model.resetAnimateOrigin();
-                m.transformInterpolated(f1.base, f1, undefined, group, false, seq.op14, 0xffff);
+                m.blend(f1.base, f1, n1, t, Math.max(1, seq.frameLengths[frame] ?? 0), group, false, seq.op14);
                 Model.resetAnimateOrigin();
-                m.transformInterpolated(f1.base, f2, undefined, group, true, move.op14, 0xffff);
+                m.blend(f1.base, f2, n2, moveT, Math.max(1, move.frameLengths[moveFrame] ?? 0), group, true, move.op14);
                 m.postAnimate();
                 if (type && (type.widthScale !== 128 || type.heightScale !== 128)) m.scale(type.widthScale, type.heightScale, type.widthScale);
                 const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
@@ -511,20 +535,30 @@ export class Players {
         const seq = p.seq != null && p.seq >= 0 ? this.mv.seqTypeLoader.load(p.seq) : undefined;
         const move = p.move != null && p.move >= 0 ? this.mv.seqTypeLoader.load(p.move) : undefined;
         // Player.render: both drawn as one only when the action names a framegroup (Model.applyDualAnimation)
+        // the cycle of the frame's delay drawn: the clock less one (rt4 getBodyModel's delayClock - 1), 0 without a next
+        const cycle = (s: SeqType, frame: number, next: number | undefined, clock: number | undefined) =>
+            next == null || next < 0 ? 0 : Math.min(Math.max(0, (clock ?? 1) - 1), Math.max(1, s.frameLengths[frame] ?? 0) - 1);
         if (seq && move && seq.masks && seq.frameIds?.length && move.frameIds?.length) {
-            const dual = this.bakeDual(d.look, seq, Math.min(p.frame ?? 0, seq.frameIds.length - 1), move, Math.min(p.moveFrame ?? 0, move.frameIds.length - 1));
+            const f1 = Math.min(p.frame ?? 0, seq.frameIds.length - 1), f2 = Math.min(p.moveFrame ?? 0, move.frameIds.length - 1);
+            const dual = this.bakeDual(d.look, seq, f1, p.next ?? -1, cycle(seq, f1, p.next, p.clock), move, f2, p.moveNext ?? -1, cycle(move, f2, p.moveNext, p.moveClock));
             if (dual) dual.used = performance.now();
             return dual ? { vao: dual.vao, anim: dual.frames, f: 0, seq } : null;
         }
         const one = seq ?? move;
         if (!one) return null;
-        const baked = this.bakeSeq(d.look, one.id);
+        const baked = this.bakeSeq(d.look, one.id, !seq);
         if (!baked) return null;
         baked.used = performance.now();
-        let f = Math.min(Math.max(0, (seq ? p.frame : p.moveFrame) ?? 0), baked.frames.frames.length - 1);
+        const starts = baked.starts!, lens = baked.lens!;
+        let frame = Math.min(Math.max(0, (seq ? p.frame : p.moveFrame) ?? 0), starts.length - 1);
         // a held death stops on its last whole frame: the game's own ends with the body shrunk to nothing
-        if (p.hold) while (f > 0 && baked.frames.frames[f][1] < baked.frames.frames[0][1] / 2) f--;
-        return { vao: baked.vao, anim: baked.frames, f, seq: one };
+        const size = (i: number) => baked.frames.frames[starts[i]][1];
+        if (p.hold) {
+            while (frame > 0 && size(frame) < size(0) / 2) frame--;
+            return { vao: baked.vao, anim: baked.frames, f: starts[frame], seq: one };
+        }
+        const t = Math.min(cycle(one, frame, seq ? p.next : p.moveNext, seq ? p.clock : p.moveClock), lens[frame] - 1);
+        return { vao: baked.vao, anim: baked.frames, f: starts[frame] + t, seq: one };
     }
 
     /** The frame of a sequence at a time, by the sequence's own frame lengths (client ticks). */
@@ -608,10 +642,13 @@ export class Players {
             const anim = playing ? played!.frames : ran ? ran.frames : d.moving && b.walk ? b.walk : b.idle!;
             const seq = playing ? played!.seq : ran ? ran.seq : d.moving && b.walk ? b.walkSeq : b.idleSeq;
             if (d.n) this.drawnSeq.set(d.n, seq?.id ?? -1);
-            let f = playing ? this.frameAt(seq, anim.frames.length, time - d.anim!.t0, false) : this.frameAt(seq, anim.frames.length, time);
+            const count = (playing ? played!.starts?.length : ran ? ran.starts?.length : undefined) ?? anim.frames.length;
+            let f = playing ? this.frameAt(seq, count, time - d.anim!.t0, false) : this.frameAt(seq, count, time);
             // a held animation (a death) stops on its last whole frame: the game's own ends with the body shrunk to nothing
-            if (playing && d.anim!.hold) while (f > 0 && anim.frames[f][1] < anim.frames[0][1] / 2) f--;
+            if (playing && d.anim!.hold) while (f > 0 && anim.frames[played!.starts![f]][1] < anim.frames[0][1] / 2) f--;
             const vao = playing ? played!.vao : ran ? ran.vao : b.vao;
+            const starts = playing ? played!.starts : ran ? ran.starts : undefined; // a baked sequence's frame: its first tween
+            if (starts) f = starts[f];
             const range = transparent ? (anim.framesAlpha ? anim.framesAlpha[f] : NULL_DRAW_RANGE) : anim.frames[f];
             if (!range || range[1] === 0) continue;
             this.drawCall(app, r, vao, mapX, mapY, i, square, range, d);

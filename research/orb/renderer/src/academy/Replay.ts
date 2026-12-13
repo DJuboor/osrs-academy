@@ -781,8 +781,12 @@ export class Replay {
             const pose = {
                 seq: p.seq?.id,
                 frame: p.frame,
+                next: p.next,
+                clock: p.clock,
                 move: p.move?.id,
                 moveFrame: p.moveFrame,
+                moveNext: p.moveNext,
+                moveClock: p.moveClock,
                 hold: m.held,
             };
             out.push({

@@ -525,14 +525,44 @@ export class Mover {
 
     /** What the client draws (Player.render, Npc.render): the action sequence once its delay is out, and the movement
      *  sequence unless it only stands while an action plays. */
-    pose(): { seq?: SeqType; frame: number; move?: SeqType; moveFrame: number } {
+    /** Each with the frame it tweens toward and its delay clock (seqNextFrame and seqDelayClock, the movement's the
+     *  same; a next of -1 tweens to nothing), as processAnimations leaves them for the draw. */
+    pose(): {
+        seq?: SeqType;
+        frame: number;
+        next: number;
+        clock: number;
+        move?: SeqType;
+        moveFrame: number;
+        moveNext: number;
+        moveClock: number;
+    } {
         const seq =
             this.seqId !== -1 && this.seqDelay === 0 ? this.types.seq(this.seqId) : undefined;
         const move =
             this.movementSeqId === -1 || (this.movementSeqId === this.bas.idleSeqId && seq)
                 ? undefined
                 : this.types.seq(this.movementSeqId);
-        return { seq, frame: this.seqFrame, move, moveFrame: this.movementSeqFrame };
+        let next = -1;
+        if (seq) {
+            next = this.seqFrame + 1;
+            if (next >= frames(seq)) {
+                next -= replayoff(seq);
+                if (replaycount(seq) <= this.seqReplayCount + 1 || next < 0 || next >= frames(seq))
+                    next = -1;
+            }
+        }
+        const moveNext = move ? (this.movementSeqFrame + 1) % frames(move) : -1;
+        return {
+            seq,
+            frame: this.seqFrame,
+            next: this.held ? -1 : next,
+            clock: this.seqDelayClock,
+            move,
+            moveFrame: this.movementSeqFrame,
+            moveNext,
+            moveClock: this.movementSeqDelayClock,
+        };
     }
 
     /** The spot animation drawn now, if one plays (its sequence's frame, and its height). */
