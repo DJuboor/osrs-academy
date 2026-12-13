@@ -1,6 +1,7 @@
 package core.live
 
 import TestUtils
+import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.item.Item
 import core.game.world.map.Location
@@ -158,6 +159,7 @@ class LeagueReplaysTest {
             val s = LeagueReplays.record(listOf("PitSeat1", "pitseat2"), mapOf("task" to "fight-pit", "bot" to "tick", "opponent" to "baseline", "seed" to 3, "which" to "best"))
             val online = seats + near + far
             LeagueReplays.tick(online)
+            Projectile.ranged(boss, seats[0], 1200, 0, 0, 46, 1).send() // Graardor's rocks
             LeagueReplays.tick(online)
             seats[0].location = Location.create(2402, 5161, 0) // ran two tiles
             seats[0].inventory.add(Item(385, 3)) // three sharks
@@ -171,6 +173,9 @@ class LeagueReplaysTest {
             for (f in frames) assertTrue((f["n"] as List<Map<String, Any?>>).map { it["id"] }.containsAll(listOf(6260L, 6263L)), "the boss and its minion every tick: ${f["n"]}")
             val n = (frames[0]["n"] as List<Map<String, Any?>>).first { it["id"] == 6263L && it["x"] == 2398L }
             assertTrue(n["hp"] is Number && n["maxHp"] is Number && n["x"] == 2398L && n["dir"] is String, "the minion with its place, facing and hitpoints: $n")
+            val rock = (frames[1]["p"] as List<Map<String, Any?>>).single()
+            assertEquals(listOf(1200L, "#${boss.index}", "pitseat1"), listOf(rock["id"], rock["from"], rock["at"]), "the projectile on the tick it was sent: $rock")
+            assertNull(frames[0]["p"])
             fun seat(i: Int) = (frames[i]["e"] as List<Map<String, Any?>>).single { it["n"] == "pitseat1" }
             assertEquals(listOf(2400L, 2402L), listOf(seat(1)["x"], seat(2)["x"]), "a seat's place every tick")
             assertEquals(setOf("pitseat1", "pitseat2"), (frames[0]["k"] as Map<String, Any?>).keys, "only the seats' kits")

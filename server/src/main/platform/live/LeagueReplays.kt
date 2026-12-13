@@ -269,7 +269,7 @@ object LeagueReplays {
     // ---- scenes: a team game's or a boss fight's every player and NPC ----
 
     /** One recording: its seats (the players it follows), what it is ([meta]: the Bench's task, bot and seed), and each
-     *  tick every player within [RADIUS] of a seat, every NPC there, and a seat's kit when it changed. */
+     *  tick every player within [RADIUS] of a seat, every NPC there, the projectiles sent there, and a seat's kit when it changed. */
     class Scene(val id: String, val seats: List<String>, val meta: Map<String, Any?>, val startTick: Int) {
         val frames = ArrayList<Map<String, Any?>>()
         val kits = HashMap<String, Map<String, Any?>>()
@@ -286,17 +286,32 @@ object LeagueReplays {
         return s
     }
 
+    private val flying = java.util.concurrent.ConcurrentLinkedQueue<Map<String, Any?>>()
+
+    /** Projectile.send: a projectile as clients get it (its graphic, from and to, heights, delay and speed), kept for the
+     *  scenes it flies in; with none recording, nothing. */
+    @JvmStatic fun projectile(p: core.game.node.entity.impl.Projectile) {
+        if (scenes.isEmpty()) return
+        val from = p.sourceLocation ?: return
+        val to = p.endLocation ?: p.victim?.location
+        fun who(e: core.game.node.entity.Entity?) = when (e) { null -> null; is Player -> Live.key(e); else -> "#${e.index}" }
+        flying.add(linkedMapOf("id" to p.projectileId, "x" to from.x, "y" to from.y, "z" to from.z, "toX" to to?.x, "toY" to to?.y,
+            "from" to who(p.source), "at" to who(p.victim), "startH" to p.startHeight, "endH" to p.endHeight, "delay" to p.startDelay,
+            "speed" to p.speed, "angle" to p.angle, "distance" to p.distance))
+    }
+
     /** Feed.capture's tick, on the game thread: each scene's frame. */
     fun tick(online: List<Player>) {
+        val shot = generateSequence { flying.poll() }.toList()
         if (scenes.isEmpty()) return
         val byName = online.associateBy { Live.key(it) }
-        for (s in scenes.values) if (s.frames.size < MAX_SCENE_FRAMES) s.seats.mapNotNull { byName[it] }.takeIf { it.isNotEmpty() }?.let { frame(s, it, online) }
+        for (s in scenes.values) if (s.frames.size < MAX_SCENE_FRAMES) s.seats.mapNotNull { byName[it] }.takeIf { it.isNotEmpty() }?.let { frame(s, it, online, shot) }
     }
 
     private fun near(a: core.game.world.map.Location, b: core.game.world.map.Location) = a.z == b.z && Math.abs(a.x - b.x) <= RADIUS && Math.abs(a.y - b.y) <= RADIUS
 
     /** One tick of [s]: [seated] (its seats online), the players of [online] near any of them, and the NPCs near them. */
-    internal fun frame(s: Scene, seated: List<Player>, online: List<Player>) {
+    internal fun frame(s: Scene, seated: List<Player>, online: List<Player>, shot: List<Map<String, Any?>> = emptyList()) {
         val around = (seated + online.filter { p -> seated.any { near(it.location, p.location) } }).distinct()
         val npcs = Repository.renderableNpcs.filter { n -> n.isActive && !n.isInvisible && seated.any { near(it.location, n.location) } }
         val kits = HashMap<String, Map<String, Any?>>()
@@ -307,7 +322,9 @@ object LeagueReplays {
         if (s.copy == null) (RegionManager.forId(seated[0].location.regionId) as? DynamicRegion)?.takeIf { it.regionId >= 0 }?.let { r ->
             s.copy = mapOf("x" to (r.x shl 6), "y" to (r.y shl 6), "of_x" to ((r.regionId shr 8) shl 6), "of_y" to ((r.regionId and 0xFF) shl 6))
         }
-        s.frames.add(mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { Feed.frame(it) }, "n" to npcs.map { npc(it) }, "k" to kits.ifEmpty { null }))
+        s.frames.add(mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { Feed.frame(it) }, "n" to npcs.map { npc(it) },
+            "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) } }.ifEmpty { null },
+            "k" to kits.ifEmpty { null }))
     }
 
     /** An NPC as a replay keeps it: the feed's row, which way it faces and whom it fights. */
