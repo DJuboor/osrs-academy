@@ -25,6 +25,8 @@ import argparse
 import json
 import os
 import pathlib
+import signal
+import sys
 
 import numpy as np
 
@@ -40,7 +42,7 @@ BOSS = {"attack_speed": ATTACK_SPEED, "one_trip": True}
 RESET: dict[str, dict] = {
     "duel-kits": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED}, "duel-byok": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED},
     "bounty-hunter": {}, "wilderness": {}, "fist-of-guthix": {}, "castle-wars": {}, "stealing-creation": {}, "clan-wars": {}, "fight-pit": {},
-    "jad": {"attack_speed": ATTACK_SPEED}, "zuk": {"attack_speed": ATTACK_SPEED},
+    "jad": {}, "zuk": {},  # the caves take no attack_speed of a set's (the engine's own: the world's dial)
     "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
     "kalphite-king": dict(TEAM_ARGS), "rise-of-the-six": dict(TEAM_ARGS),
 }
@@ -96,6 +98,17 @@ def score(task: str, infos: list[dict]) -> float | None:
     return float(sum(kills)) if kills else float(any(i.get("success") for i in infos))
 
 
+def labels(who: list[int], names: list[str]) -> list[str]:
+    """Each seat's name in the replay: its side's bot, numbered where the side holds more than one seat."""
+    count = {k: who.count(k) for k in who}
+    nth = {k: 0 for k in who}
+    out = []
+    for k in who:
+        nth[k] += 1
+        out.append(names[k] + (f" {nth[k]}" if count[k] > 1 else ""))
+    return out
+
+
 def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seeds: dict | None = None, against: list[str] | None = None,
         name: str | None = None, which: str | None = None, model: str | None = None, scripted: bool | None = None, player: str = "rlconf",
         isolate: bool = True) -> dict:
@@ -123,7 +136,7 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     obs, info = env.reset(seed=int(seeds["master"]) + seed if seeds is not None else seed)
     players_at = env.players[0]
     rec = world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if len(names) > 1 else None,
-                     seed=seed, which=which, model=model, scripted=scripted)["id"]
+                     seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names))["id"]
     done, last = np.zeros(seats, bool), [{} for _ in range(seats)]
     mask = info["mask"]
     new = set(range(seats))  # one Bot a seat, as the grader makes one a fight
@@ -171,6 +184,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--url", default="http://localhost:7797", help="the world's agent HTTP (the dev world's)")
     p.add_argument("--player", default="rlconf", help="the seats' names' prefix (one a run at once on a world)")
     a = p.parse_args(argv)
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stopped run still finishes its recording (run's finally)
     if a.seeds and private(a.task, pathlib.Path(a.seeds)):
         raise SystemExit(f"{a.seeds}: {a.task}'s private seeds, the season's test set: never replayed (a practice seed: environment/practice/seeds.json)")
     seeds = json.loads(pathlib.Path(a.seeds).read_text()) if a.seeds else None

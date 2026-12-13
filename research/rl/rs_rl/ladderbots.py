@@ -170,6 +170,8 @@ class Row:
                     continue
                 raise
             if "logging_in" not in r:
+                if "key" not in r:  # a world without the house's Bench bots (ladder_bench) answers otherwise
+                    raise ToolError(f"ladder_bench: {r}")
                 return r
             time.sleep(POLL_S)
         raise ToolError(f"{self.character} did not come into the world")

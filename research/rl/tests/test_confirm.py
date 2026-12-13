@@ -39,3 +39,9 @@ def test_the_new_tasks_play_on_the_engine():
     from rs_rl.confirm import DUELS, RESET, sides
     assert {"duel-byok", "kalphite-king", "rise-of-the-six", "clan-wars"} <= set(RESET) and "duel-byok" in DUELS
     assert sides("kalphite-king", 4) == [0, 0, 0, 0] and sides("duel-byok", 2) == [0, 1]
+
+
+def test_each_seat_is_named_by_its_sides_bot():
+    from rs_rl.confirm import labels
+    assert labels([0, 1], ["opus", "baseline"]) == ["opus", "baseline"]
+    assert labels([0, 1, 0, 1], ["opus", "baseline"]) == ["opus 1", "baseline 1", "opus 2", "baseline 2"]

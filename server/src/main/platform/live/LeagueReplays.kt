@@ -148,7 +148,7 @@ object LeagueReplays {
     }
 
     private val SHOWN = setOf("id", "a", "b", "winner", "ko", "kind", "game", "match", "rules", "x", "y", "z", "start", "end", "hits", "weapon", "plays",
-        "kit", "kit_name", "marks", "left", "counts", "ticks", "frames", "copy", "seats", "info", "task")
+        "kit", "kit_name", "marks", "left", "counts", "ticks", "frames", "copy", "seats", "info", "task", "labels")
 
     /** A replay's body as anyone may see it: the match and its frames, with the League's names for its sides; nothing
      *  of who plays a character (its actor kind) or what was staked. */
@@ -360,7 +360,8 @@ object LeagueReplays {
         add(r)
         if (s.frames.isNotEmpty()) {
             val body = linkedMapOf<String, Any?>("id" to s.id, "kind" to "bench", "task" to m["task"], "seats" to s.seats, "start" to s.start, "end" to now,
-                "ticks" to s.frames.size, "copy" to s.copy, "info" to info, "frames" to s.frames.toList())
+                "ticks" to s.frames.size, "copy" to s.copy, "info" to info, "frames" to s.frames.toList()) +
+                ((m["names"] as? List<*>)?.let { n -> listOf("labels" to s.seats.zip(n.map { it.toString() }).toMap()) } ?: emptyList())
             writer.execute {
                 try {
                     dir.mkdirs()
@@ -511,12 +512,13 @@ object LeagueReplays {
         Tool("league_bench", "Fixture worlds only (the dev world): records a Bench confirmation run as a League replay. start: `players` (the run's seats, " +
             "env_reset's characters), `task` (a Bench task: ${BENCH.joinToString()}), `bot` (its name on the board), `opponent` (the panel bot it meets, for a match or a round), " +
             "`seed` (the seed's index in its seeds), `which` (median or best of the private seeds, or practice: a public practice seed), `model` (who wrote the bot, as declared), `scripted` (true for a " +
-            "hand-written bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there, the projectiles and each seat's kit, until $FALL ticks after every seat is dead or the opponent (an NPC's name) is killed. " +
+            "hand-written bot), `names` (each seat's name in the replay: its side's bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there, the projectiles and each seat's kit, until $FALL ticks after every seat is dead or the opponent (an NPC's name) is killed. " +
             "finish: `id`, with `winner` (the bot's name, the opponent's, or none), `score` and `info` (each seat's last step's info) -> its result, which " +
             "/api/league/replays?view=bench lists. The run's bot is code (rs_rl.confirm): no model plays it.",
             mapOf("start" to mapOf("type" to "boolean"), "finish" to s("a recording's id"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
                 "task" to s("a Bench task"), "bot" to s("the bot's name"), "opponent" to s("the panel bot it meets"), "seed" to mapOf("type" to "integer"),
                 "which" to s("median, best or practice"), "model" to s("who wrote the bot"), "scripted" to mapOf("type" to "boolean"),
+                "names" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
                 "winner" to s("the winner's name"), "score" to mapOf("type" to "number"), "info" to mapOf("type" to "array")), emptyList()) { args ->
             platform.agent.Fixtures.check()
             args["finish"]?.toString()?.let { id ->
@@ -528,9 +530,12 @@ object LeagueReplays {
             val players = (args["players"] as? List<*>)?.map { it.toString() }?.takeIf { it.isNotEmpty() } ?: throw ToolError("players: the run's seats")
             val task = args["task"]?.toString()?.takeIf { it in BENCH } ?: throw ToolError("task: one of ${BENCH.joinToString()}")
             val bot = args["bot"]?.toString()?.trim()?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9][a-z0-9 ._@-]{0,39}")) } ?: throw ToolError("bot: its name, 1-40 letters, digits, spaces, . @ - _")
+            val names = (args["names"] as? List<*>)?.map { it.toString().trim().lowercase() }?.also { n ->
+                if (n.size != players.size || n.any { !it.matches(Regex("[a-z0-9][a-z0-9 ._@-]{0,39}")) }) throw ToolError("names: one a player, each 1-40 letters, digits, spaces, . @ - _")
+            }
             val which = args["which"]?.toString()?.also { if (it !in WHICH) throw ToolError("which: ${WHICH.joinToString()}") }
             val meta = linkedMapOf<String, Any?>("task" to task, "bot" to bot, "opponent" to args["opponent"]?.toString()?.trim()?.lowercase()?.take(40), "seed" to (args["seed"] as? Number)?.toInt(),
-                "which" to which, "model" to args["model"]?.toString()?.take(80), "scripted" to (args["scripted"] == true), "driver" to "bot")
+                "which" to which, "model" to args["model"]?.toString()?.take(80), "scripted" to (args["scripted"] == true), "driver" to "bot", "names" to names)
             mapOf("id" to record(players, meta).id)
         },
     )

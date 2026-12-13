@@ -156,7 +156,8 @@ class LeagueReplaysTest {
             seats[0].location = Location.create(2400, 5160, 0); seats[1].location = Location.create(2405, 5162, 0)
             near.location = Location.create(2410, 5165, 0); far.location = Location.create(2600, 5165, 0)
             boss.init(); minion.init()
-            val s = LeagueReplays.record(listOf("PitSeat1", "pitseat2"), mapOf("task" to "fight-pit", "bot" to "tick", "opponent" to "baseline", "seed" to 3, "which" to "best"))
+            val s = LeagueReplays.record(listOf("PitSeat1", "pitseat2"), mapOf("task" to "fight-pit", "bot" to "tick", "opponent" to "baseline", "seed" to 3, "which" to "best",
+                "names" to listOf("tick", "baseline")))
             val online = seats + near + far
             LeagueReplays.tick(online)
             Projectile.ranged(boss, seats[0], 1200, 0, 0, 46, 1).send() // Graardor's rocks
@@ -183,6 +184,7 @@ class LeagueReplaysTest {
             val pack = ((frames[2]["k"] as Map<String, Any?>)["pitseat1"] as Map<String, Any?>)["inventory"] as List<Map<String, Any?>>
             assertEquals(listOf(1L, 1L, 1L), pack.filter { it["id"] == 385L }.map { it["count"] }, "the pack again when it changed, with ids and counts")
             assertEquals("tick", (body["league"] as Map<String, Any?>)["a"])
+            assertEquals(mapOf("pitseat1" to "tick", "pitseat2" to "baseline"), body["labels"], "each seat shown by its side's bot")
             val bench = LeagueReplays.view("bench", null, null)
             assertEquals(listOf("Fight Pit: tick v baseline"), (bench["items"] as List<Map<String, Any?>>).map { it["title"] })
         } finally {
