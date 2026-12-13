@@ -25,6 +25,10 @@ export type Kit = {
     prayer?: { points?: number; max?: number; active?: string[] };
     spec?: number;
     food?: number;
+    /** Each skill's level and boosted level (newer replays). */
+    skills?: Record<string, { level?: number; boosted?: number }>;
+    /** The familiar out, and what it carries (newer replays). */
+    familiar?: { name?: string; items?: Item[] } | null;
 };
 /** One tick: the players as the feed drew them, the NPCs in a boss replay, and the kits that changed. */
 export type Frame = {
@@ -34,6 +38,8 @@ export type Frame = {
     k?: Record<string, Kit> | null;
     /** The projectiles sent this tick, as clients get them (platform/live/LeagueReplays.projectile). */
     p?: Shot[] | null;
+    /** A team game's score when it changed, by team as the game names them (newer replays). */
+    s?: Record<string, number> | null;
 };
 /** A projectile: its spot animation, its source and target tiles, whom it flies from and at, its start and end heights
  *  (a quarter of fine units, as the packet carries them), the client cycles until it shows and until it lands, its
@@ -66,12 +72,18 @@ export type ReplayBody = {
     labels?: Record<string, string>;
     kit_name?: string;
     title?: string;
+    /** A Bench run's task (rs_rl.grade's name: castle-wars, jad, ...). */
+    task?: string;
+    /** An instance's place: where its copy stood and the region it copies (platform/live/LeagueReplays.Scene.copy). */
+    copy?: { x: number; y: number; of_x: number; of_y: number } | null;
     x?: number;
     y?: number;
     z?: number;
     end?: number;
     frames: Frame[];
     ratings?: Record<string, number>;
+    /** The League's names for it: its arena, its sides' entrants and the winner. */
+    league?: { source?: string; arena?: string; a?: string | null; b?: string | null; winner?: string | null };
     tickMs?: number;
     error?: string;
 };
@@ -90,6 +102,41 @@ export type LogLine = { i: number; s: number; who: string; text: string };
 /** Each side's colour (a red, b blue, as the orb's Fights page), and an NPC's in the log. */
 export const SIDE_COLOURS = ["#f2555a", "#5aa8f2", "#5ad27a", "#f2c84b", "#c27af2", "#f28f4b"];
 export const NPC_COLOUR = "#ffff00";
+/** A team game's two teams as the game colours them: Saradomin's blue and Zamorak's red (Castle Wars), Stealing Creation's
+ *  blue and red; Clan Wars' two clans the same. */
+export const TEAM_COLOURS = ["#5aa8f2", "#f2555a"];
+/** The Bench's team games: each side's seats one team (rs_rl.confirm.sides), the bot's the first (Saradomin, blue). */
+const TEAM_TASKS = ["castle-wars", "stealing-creation", "clan-wars"];
+/** Where a camera preset goes: a point on a plane, the camera's distance and pitch. */
+export type Place = { x: number; z: number; level: number; dist: number; pitch?: number };
+/** A camera preset's button: a place to glide to, or a seat to follow. */
+export type Preset = { label: string; title: string; to?: Place; follow?: string };
+/** Who is drawn: everyone, only the seats, only the focus's team, or only the focus. */
+export type Only = "all" | "seats" | "team" | "one";
+const GLIDE_MS = 900;
+/** The Duel Arena's rings (DuelArenaActivity.DUEL_AREAS: x0, y0, x1, y1). */
+const ARENAS = [
+    [3332, 3244, 3357, 3258],
+    [3364, 3244, 3388, 3259],
+    [3333, 3224, 3357, 3239],
+    [3364, 3225, 3388, 3240],
+    [3333, 3205, 3357, 3220],
+    [3364, 3206, 3388, 3221],
+];
+/** Castle Wars' standards, carried: Saradomin's and Zamorak's (the flag a player holds as its weapon). */
+const FLAGS = [4037, 4039];
+/** Each boss task's boss and the NPCs that fight with it (its bodyguards, its healers, its marauders), by name. */
+export const BOSSES: Record<string, RegExp> = {
+    graardor: /^(General Graardor|Sergeant (Strongstack|Steelwill|Grimspike))$/,
+    zilyana: /^(Commander Zilyana|Starlight|Bree|Growler)$/,
+    corp: /^(Corporeal Beast|Dark energy core)$/,
+    "kalphite-king": /^(Kalphite King|Exiled kalphite marauder)$/,
+    "rise-of-the-six": /the (Blighted|Infested|Tainted|Defiled|Corrupted|Wretched)$/,
+    jad: /^(TzTok-Jad|Yt-HurKot)$/,
+    zuk: /^(TzKal-Zuk|Jal-)/,
+};
+/** A team: its name (its bot's), its colour and its seats. */
+export type Team = { name: string; colour: string; seats: string[] };
 const TICK_MS = 600;
 const CYCLE_MS = 20; // the client's cycle
 const HIT_CYCLES = 70; // a hitsplat shows 70 cycles (rt4 PathingEntity.addHit)
@@ -154,6 +201,61 @@ const title = (k: string) =>
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(" ");
 const a = (name: string) => (/^[aeiou]/i.test(name) ? "an " : "a ") + name.toLowerCase();
+
+/** The League's tasks as the League page names them (web/static/site.js TASKS). */
+export const TASK_NAMES: Record<string, string> = {
+    "duel-kits": "Duel kits",
+    "duel-byok": "Your own kit",
+    "fight-pit": "Fight Pit",
+    "bounty-hunter": "Bounty Hunter",
+    wilderness: "Wilderness",
+    jad: "Jad",
+    graardor: "Graardor",
+    zilyana: "Zilyana",
+    zuk: "Zuk",
+    "fist-of-guthix": "Fist of Guthix",
+    corp: "Corp",
+    "kalphite-king": "Kalphite King",
+    "rise-of-the-six": "Rise of the Six",
+    "castle-wars": "Castle Wars",
+    "stealing-creation": "Stealing Creation",
+    "clan-wars": "Clan Wars",
+};
+/** An arena's task (an own-kit ladder's arena is its budget and build after the task). */
+export const taskOf = (arena?: string | null): string => String(arena ?? "").split("/")[0];
+export const taskName = (arena?: string | null): string =>
+    TASK_NAMES[taskOf(arena)] ?? title(taskOf(arena).replace(/-/g, "_"));
+
+// a Claude model's bot as the Bench and the Ladder name it ("claude-sonnet-5-5@max", its Ladder version "... v1", a seat
+// of its side "... 13", its character "sonnet_5_5")
+const MODEL = /^(?:claude[-_ ])?(opus|sonnet|haiku|fable)[-_ ](\d+)[-_ ](\d+)(?:@[a-z]+)?(?: v(\d+))?(?: (\d+))?$/i;
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+/** A bot's or a seat's name said short: "Sonnet 5.5", a later version's "v2", a side's seat "#13"; "Baseline". */
+export function shortName(raw?: string | null): string {
+    const s = String(raw ?? "").trim();
+    const m = MODEL.exec(s);
+    if (m)
+        return (
+            `${cap(m[1].toLowerCase())} ${m[2]}.${m[3]}` +
+            (m[4] && m[4] !== "1" ? ` v${m[4]}` : "") +
+            (m[5] ? ` #${m[5]}` : "")
+        );
+    const seat = /^(.*[a-z].*) (\d+)$/i.exec(s);
+    if (seat && !/ v$/.test(seat[1])) return `${cap(seat[1])} #${seat[2]}`;
+    return cap(s);
+}
+
+/** A list row's title from its parts: "Jad · Haiku 5.5", "Castle Wars · Sonnet 5.5 v Baseline", "Opus 5.5 beat Haiku 5.5". */
+export function rowTitle(r: { id?: string | null; title: string; arena?: string; a?: string; b?: string; winner?: string | null }): string {
+    if (!r.a) return r.title;
+    const a = shortName(r.a),
+        b = r.b ? shortName(r.b) : "";
+    if (r.id?.startsWith("bench-") || /^[^:]+: /.test(r.title)) return `${taskName(r.arena)} · ${a}${b ? ` v ${b}` : ""}`;
+    if (!r.winner) return b ? `${a} and ${b} drew` : a;
+    const w = shortName(r.winner);
+    return `${w} beat ${w === a ? b : a}`;
+}
 
 /** The kit of each side at every tick (a frame carries a kit only when it changed). */
 export function kitsAt(frames: Frame[], names: string[]): (Kit | null)[][] {
@@ -276,19 +378,32 @@ export class Replay {
     kitAt: (Kit | null)[][] = [];
     events: ReplayEvent[] = [];
     log: LogLine[] = [];
+    /** A team game's teams, the first the bot's; none for a duel, a round or a boss. */
+    teams: Team[] = [];
+    /** The ticks each seat died on. */
+    private deaths = new Map<string, number[]>();
     /** The camera holds the fight (until moved by hand). */
     held = true;
     /** Roofs drawn (the map's switch): off, none above the first fighter's plane. */
     roofs = true;
     /** Whom Space puts the camera on: the name last clicked in the Replay panel, else the first fighter. */
     focus?: string;
+    /** The one the held camera follows alone (a preset's: the flag's carrier), and whether it is the carrier's. */
+    follow?: string;
+    private followFlag = false;
+    /** Who is drawn. */
+    only: Only = "all";
+    /** A preset's glide under way, and the place the camera went last (its plane the view's while not held). */
+    private glide?: { from: Place; to: Place; t0: number };
+    private place?: Place;
+    private aim?: [number, number, number];
     private spaceHeld = false;
 
     private tracks = new Map<string, Track>();
     /** Each entity as the client runs it, [loop] cycles in (ticks applied through [simTick]). */
     private movers = new Map<string, Mover>();
     /** The projectiles in flight, and whom each flies at. */
-    private flying: { p: Projectile; at?: string; level: number }[] = [];
+    private flying: { p: Projectile; at?: string; from?: string; level: number }[] = [];
     private fovWas = 90;
     private roofWas?: number;
     /** On a jump, the splats the ticks before it left (hitsBefore), for the ones the tick shown draws. */
@@ -336,6 +451,7 @@ export class Replay {
                 throw new Error(d?.error || "That replay could not be read.");
             this.body = d;
             this.roofWas = undefined;
+            placed(d);
         } catch (e: any) {
             this.error = unread(e?.message);
             this.version++;
@@ -350,6 +466,16 @@ export class Replay {
             for (const f of this.frames)
                 for (const e of f.e) if (e && !seen.includes(e.n)) seen.push(e.n);
         this.sides = seen;
+        this.teams = teamsOf(this.body!, seen);
+        this.deaths = new Map();
+        const hp = new Map<string, number>();
+        this.frames.forEach((f, i) =>
+            f.e.forEach((e) => {
+                if (!e || !seen.includes(e.n)) return;
+                if ((e.hp ?? 1) <= 0 && (hp.get(e.n) ?? 1) > 0) this.deaths.set(e.n, [...(this.deaths.get(e.n) ?? []), i]);
+                hp.set(e.n, e.hp ?? 1);
+            }),
+        );
         this.kitAt = kitsAt(this.frames, seen);
         this.events = events(this.frames, this.kitAt, seen);
         this.log = this.lines();
@@ -453,6 +579,10 @@ export class Replay {
     /** Puts the camera back on the fight, from the side. */
     hold(): void {
         this.held = true;
+        this.glide = undefined;
+        this.place = undefined;
+        this.follow = undefined;
+        this.followFlag = false;
         this.turned = false;
         this.orbit = DISTANCE;
         this.mapViewer.camera.pitch = PITCH;
@@ -762,7 +892,7 @@ export class Replay {
             const tx = fine(s.toX ?? s.x),
                 ty = fine(s.toY ?? s.y);
             p.setTarget(tx, ty, this.groundFine(tx, ty, level) - p.baseZ, this.loop + s.delay);
-            this.flying.push({ p, at: s.at ?? undefined, level });
+            this.flying.push({ p, at: s.at ?? undefined, from: s.from ?? undefined, level });
         }
     }
 
@@ -794,7 +924,7 @@ export class Replay {
         for (const t of this.tracks.values()) {
             const look = t.e.look;
             const m = this.movers.get(t.e.n);
-            if (!look || !m) continue;
+            if (!look || !m || !this.shows(t.e.n, t.e.id != null)) continue;
             const level = this.drawLevel(t.x1, t.z1, t.level);
             const p = m.pose();
             const pose = {
@@ -831,8 +961,8 @@ export class Replay {
                     pose: { seq: sp.seq, frame: sp.frame },
                 });
         }
-        for (const { p, level } of this.flying) {
-            if (this.loop < p.firstCycle) continue;
+        for (const { p, level, from } of this.flying) {
+            if (this.loop < p.firstCycle || (from && !from.startsWith("#") && !this.shows(from))) continue;
             const seq = this.players.spotSeq(p.spotanimId);
             out.push({
                 look: { spot: p.spotanimId } as Look,
@@ -862,18 +992,20 @@ export class Replay {
 
     /** The planes drawn: the client's roof rule for the first fighter, or with roofs off none above them. */
     private roofPlane(): number {
-        const t = this.tracks.get(this.sides[0]);
+        // the point the view is of: a place the camera went to, else the held subject (the first seat)
+        const t = this.subjects()[0] ?? this.tracks.get(this.sides[0]);
+        const p = !this.held && this.place ? { x1: Math.floor(this.place.x), z1: Math.floor(this.place.z), level: this.place.level } : t;
         // gone (teleported out at the end): the plane drawn where it was stays, so its ground does not drop away
-        if (!t) return this.roofWas ?? (this.roofs ? 3 : 0);
-        if (!this.roofs) return (this.roofWas = this.drawLevel(t.x1, t.z1, t.level));
+        if (!p) return this.roofWas ?? (this.roofs ? 3 : 0);
+        if (!this.roofs) return (this.roofWas = this.drawLevel(p.x1, p.z1, p.level));
         const sq: any = this.renderer.mapManager.getMap(
-            Math.floor(t.x1 / 64),
-            Math.floor(t.z1 / 64),
+            Math.floor(p.x1 / 64),
+            Math.floor(p.z1 / 64),
         );
         try {
             return (this.roofWas =
-                sq && (sq.getTileRenderFlag(t.level, t.x1 & 63, t.z1 & 63) & 4) !== 0
-                    ? this.drawLevel(t.x1, t.z1, t.level)
+                sq && (sq.getTileRenderFlag(p.level, p.x1 & 63, p.z1 & 63) & 4) !== 0
+                    ? this.drawLevel(p.x1, p.z1, p.level)
                     : 3);
         } catch {
             return 3;
@@ -882,8 +1014,22 @@ export class Replay {
 
     // ---- the camera ----
 
-    /** The middle of the fight (the players, and the NPCs within a few tiles of them), how far apart they are, its plane,
-     *  and the two whose side the camera takes. */
+    /** A game of many seats (a team game, a team at a boss): the held camera keeps one seat, not the middle of all. */
+    private wide(): boolean {
+        return this.teams.length > 0 || this.sides.length > 4;
+    }
+
+    /** Whom the held camera keeps: the one followed (a row clicked, the flag's carrier), a wide game's focus, else every
+     *  side. */
+    private subjects(): Track[] {
+        const one = this.follow ?? (this.wide() ? this.focus ?? this.sides[0] : undefined);
+        const names = one ? [one] : this.sides;
+        return names.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t);
+    }
+
+    /** The middle of the fight (the subjects, and with a duel's two or a boss's seat the NPCs within a few tiles of
+     *  them), how far apart they are, its plane, and the two whose side the camera takes (a duel's two; a lone seat and
+     *  the one it fights). */
     private fight(now: number):
         | {
               x: number;
@@ -894,17 +1040,22 @@ export class Replay {
               q?: [number, number];
           }
         | undefined {
-        const people = this.sides.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t);
+        const people = this.subjects();
         if (!people.length) return undefined;
         const level = people[0].level;
         const pts = people.filter((t) => t.level === level).map((t) => this.at(t, now));
-        for (const t of this.tracks.values()) {
-            if (t.e.id == null || t.level !== level) continue;
-            const half = (this.size(t) - 1) / 2; // an NPC of n tiles stands centred on its n x n
-            const p = this.at(t, now).map((v) => v + half) as [number, number];
-            if (pts.some(([x, z]) => Math.max(Math.abs(x - p[0]), Math.abs(z - p[1])) <= 8))
-                pts.push(p);
-        }
+        let q: [number, number] | undefined = pts[1];
+        if (people.length <= 2 && !this.follow)
+            for (const t of this.tracks.values()) {
+                if (t.e.id == null || t.level !== level) continue;
+                const half = (this.size(t) - 1) / 2; // an NPC of n tiles stands centred on its n x n
+                const p = this.at(t, now).map((v) => v + half) as [number, number];
+                if (pts.some(([x, z]) => Math.max(Math.abs(x - p[0]), Math.abs(z - p[1])) <= 8)) {
+                    pts.push(p);
+                    // a lone seat's side-on partner: the NPC it fights, else the first near it
+                    if (people.length === 1 && (!q || key(people[0].e.target) === key(t.e.name))) q = p;
+                }
+            }
         const xs = pts.map((p) => p[0]),
             zs = pts.map((p) => p[1]);
         const x = (Math.min(...xs) + Math.max(...xs)) / 2,
@@ -913,10 +1064,11 @@ export class Replay {
             Math.max(...xs) - Math.min(...xs),
             Math.max(...zs) - Math.min(...zs),
         );
-        return { x: x + 0.5, z: z + 0.5, level, spread, p: pts[0], q: pts[1] };
+        const sideOn = !this.follow && !this.wide() && this.sides.length <= 2;
+        return { x: x + 0.5, z: z + 0.5, level, spread, p: sideOn ? pts[0] : undefined, q: sideOn ? q : undefined };
     }
 
-    private placeCamera(now: number, wheel: number): boolean {
+    private placeCamera(now: number, wheel: number, dt: number): boolean {
         const f = this.fight(now);
         if (!f) return false;
         const cam = this.mapViewer.camera;
@@ -945,24 +1097,181 @@ export class Replay {
             cam.yaw = Math.round(this.shownYaw);
         }
         cam.pitch = Math.min(Math.max(cam.pitch, MIN_PITCH), MAX_PITCH);
-        const ground = this.ground(
-            f.x,
-            f.z,
-            this.drawLevel(Math.floor(f.x), Math.floor(f.z), f.level),
-        );
+        // the point held eases after the subject (a seat changing hands, a group spreading) and cuts on a teleport
+        const a = this.aim;
+        if (!a || a[2] !== f.level || Math.hypot(a[0] - f.x, a[1] - f.z) > 12) this.aim = [f.x, f.z, f.level];
+        else {
+            const k = 1 - Math.exp(-dt / 160);
+            this.aim = [a[0] + (f.x - a[0]) * k, a[1] + (f.z - a[1]) * k, f.level];
+        }
+        const [x, z] = this.aim;
+        const ground = this.ground(x, z, this.drawLevel(Math.floor(x), Math.floor(z), f.level));
         const distance = this.orbit * Math.max(1, f.spread / 8);
         // no higher than the camera may go (where the world stops drawing): a shorter orbit at a steep pitch
         const down = Math.max(Math.sin((-cam.pitch * Math.PI) / 1024), 0.05);
         placeOrbit(
             cam,
-            f.x,
+            x,
             (ground - PIVOT) / 128,
-            f.z,
+            z,
             Math.min(distance, (this.renderer.maxCameraHeight + PIVOT / 128) / down),
         );
         this.lastYaw = cam.yaw;
         this.renderer.academyHoldMaps = false;
         return took;
+    }
+
+    // ---- the camera's places (each arena's worth seeing) and the glide there ----
+
+    /** The places worth seeing in this replay's arena, and its flag's carrier while a flag is carried (Castle Wars). */
+    presets(): Preset[] {
+        const out: Preset[] = [];
+        const task = this.body?.task ?? (this.body?.kind === "duel" ? "duel" : "");
+        const add = (label: string, tip: string, x: number, z: number, level: number, dist: number, pitch = -300) =>
+            out.push({ label, title: tip, to: { x: x + 0.5, z: z + 0.5, level, dist, pitch } });
+        if (task === "castle-wars") {
+            add("Field", "The whole field", 2400, 3104, 0, 70, -420);
+            add("Under", "The tunnels under the field", 2400, 9505, 0, 40, -420);
+            add("Sara 1", "Saradomin's castle, first floor", 2427, 3076, 1, 14, -380);
+            add("Zam 1", "Zamorak's castle, first floor", 2372, 3131, 1, 14, -380);
+            const c = this.carrier();
+            if (c) out.push({ label: "Flag", title: `Follow the flag's carrier: ${this.nameOf(c)}`, follow: c });
+        } else if (task === "duel" || task === "duel-kits" || task === "duel-byok") {
+            const t = this.tracks.get(this.sides[0]);
+            const ring = ARENAS.find(([x0, y0, x1, y1]) => t && t.x1 >= x0 && t.x1 <= x1 && t.z1 >= y0 && t.z1 <= y1);
+            if (ring) add("Ring", "The whole ring", (ring[0] + ring[2]) / 2, (ring[1] + ring[3]) / 2, 0, 22, -380);
+        } else if (task === "stealing-creation" && this.spot("all")) {
+            const all = this.spot("all")!;
+            add("Field", "The whole arena", all.x, all.z, 0, 50, -420);
+        }
+        // a boss fight: its room, where the boss stands; the Six's crypts, where the brothers stand
+        const boss = BOSSES[task];
+        if (boss) {
+            const npcs = [...this.tracks.values()].filter((t) => t.e.id != null && boss.test(t.e.name ?? ""));
+            const first = this.firstNpc(boss);
+            if (first) add(task === "rise-of-the-six" ? "Crypts" : "Room", task === "rise-of-the-six" ? "The brothers' crypts" : "The boss's room", first[0], first[1], first[2], task === "rise-of-the-six" ? 30 : 18, -400);
+            if (npcs.length && !first) add("Boss", "The boss", npcs[0].x1, npcs[0].z1, npcs[0].level, 14);
+        }
+        if (this.teams.length || this.sides.length > 2) {
+            const all = this.spot("all");
+            if (all) add("All", "Everyone in the game where they stand now", all.x, all.z, all.level, Math.max(14, all.spread * 0.9), -420);
+            for (const t of this.teams) {
+                const s = this.spot(t.name);
+                if (s) add(shortName(t.name), `${shortName(t.name)}'s team where it stands now`, s.x, s.z, s.level, Math.max(12, s.spread * 0.9), -400);
+            }
+        }
+        return out;
+    }
+
+    /** Where a group stands now (all seats, or a team's): the middle of the biggest plane's, and how far they spread. */
+    private spot(who: string): { x: number; z: number; level: number; spread: number } | undefined {
+        const names = who === "all" ? this.sides : this.teams.find((t) => t.name === who)?.seats ?? [];
+        const ts = names.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t);
+        if (!ts.length) return undefined;
+        const levels = new Map<number, number>();
+        for (const t of ts) levels.set(t.level, (levels.get(t.level) ?? 0) + 1);
+        const level = [...levels.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        const on = ts.filter((t) => t.level === level);
+        const xs = on.map((t) => t.x1).sort((a, b) => a - b),
+            zs = on.map((t) => t.z1).sort((a, b) => a - b);
+        // the middle half: a straggler (a seat respawned, one across the map) does not move the view
+        const lo = Math.floor(on.length / 4),
+            hi = Math.max(lo, Math.ceil((on.length * 3) / 4) - 1);
+        const x = (xs[lo] + xs[hi]) / 2,
+            z = (zs[lo] + zs[hi]) / 2;
+        return { x, z, level, spread: Math.hypot(xs[hi] - xs[lo], zs[hi] - zs[lo]) };
+    }
+
+    /** Where the boss of [boss] first stood in the replay: its room. */
+    private firstNpc(boss: RegExp): [number, number, number] | undefined {
+        const pts: [number, number, number][] = [];
+        for (const f of this.frames) {
+            for (const e of f.n ?? []) if (boss.test(e.name ?? "") && !pts.some((p) => p[0] === e.x && p[1] === e.y)) pts.push([e.x, e.y, e.z]);
+            if (pts.length >= 6) break;
+        }
+        if (!pts.length) return undefined;
+        return [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length, pts[0][2]];
+    }
+
+    /** Castle Wars: who carries a flag now (a team's standard in their hands). */
+    carrier(): string | undefined {
+        for (const n of this.sides) {
+            const w = this.tracks.get(n)?.e.look?.parts?.[3];
+            if (w != null && FLAGS.includes(w - 0x8000)) return n;
+        }
+        return undefined;
+    }
+
+    /** The camera glides to a place (then it is the visitor's to move), or follows the one a preset names. */
+    goTo(p: Preset): void {
+        this.glide = undefined;
+        if (p.follow) {
+            this.follow = p.follow;
+            this.followFlag = p.label === "Flag";
+            this.held = true;
+            this.turned = true; // a followed seat keeps the visitor's turn
+            this.version++;
+            return;
+        }
+        const to = p.to!;
+        const cam = this.mapViewer.camera;
+        const [x, z] = this.lookAt();
+        const from = { x, z, level: this.viewLevel(), dist: this.camDistance(x, z), pitch: cam.pitch };
+        this.glide = { from, to, t0: performance.now() };
+        this.place = to;
+        this.held = false;
+        this.follow = undefined;
+        this.followFlag = false;
+        this.version++;
+    }
+
+    /** How far the camera stands from a point on the ground under it. */
+    private camDistance(x: number, z: number): number {
+        const cam = this.mapViewer.camera;
+        const g = this.ground(x, z, this.viewLevel()) / 128;
+        return Math.min(Math.max(Math.hypot(cam.getPosX() - x, cam.getPosY() - g, cam.getPosZ() - z), MIN_DISTANCE), 200);
+    }
+
+    /** One frame of a glide: eased, the point, its distance and the pitch between where it started and the place. */
+    private glideStep(now: number): void {
+        const g = this.glide!;
+        const k = Math.min(1, (now - g.t0) / GLIDE_MS);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const lerp = (a: number, b: number) => a + (b - a) * e;
+        const cam = this.mapViewer.camera;
+        const x = lerp(g.from.x, g.to.x),
+            z = lerp(g.from.z, g.to.z);
+        const pitch = g.from.pitch ?? PITCH;
+        cam.pitch = Math.round(lerp(pitch, g.to.pitch ?? pitch));
+        const level = k < 0.5 ? g.from.level : g.to.level;
+        const ground = this.ground(x, z, this.drawLevel(Math.floor(x), Math.floor(z), level));
+        const down = Math.max(Math.sin((-cam.pitch * Math.PI) / 1024), 0.05);
+        placeOrbit(cam, x, (ground - PIVOT) / 128, z, Math.min(lerp(g.from.dist, g.to.dist), (this.renderer.maxCameraHeight + PIVOT / 128) / down));
+        if (k >= 1) this.glide = undefined;
+    }
+
+    /** The plane the view is of: the held subject's, a place's the camera went to, else the first seat's. */
+    private viewLevel(): number {
+        if (!this.held && this.place) return this.place.level;
+        return this.subjects()[0]?.level ?? this.tracks.get(this.sides[0])?.level ?? this.body?.z ?? 0;
+    }
+
+    /** Whether an entity is drawn: everyone, the seats, the focus's team or the focus alone (NPCs always). */
+    shows(n: string, npc = false): boolean {
+        if (npc || this.only === "all") return true;
+        if (this.only === "seats") return this.sides.includes(n);
+        const f = this.focus ?? this.sides[0];
+        if (this.only === "team") {
+            const t = this.teamOf(f);
+            return t ? t.seats.includes(n) : n === f;
+        }
+        return n === f;
+    }
+
+    /** Shows everyone, only the seats, only the focus's team or only the focus. */
+    setOnly(o: Only): void {
+        this.only = o;
+        this.version++;
     }
 
     /** The ground's height (fine units, negative up) at a point: the drawn square's, or before the square is drawn, the
@@ -1032,9 +1341,17 @@ export class Replay {
             this.simulate(this.i, Math.floor(this.wait / CYCLE_MS));
         }
         if (n) this.countdown(now);
-        if (this.held && moved) {
+        if ((this.held || this.glide) && moved) {
             this.held = false;
+            this.glide = undefined;
             this.version++;
+        }
+        if (this.followFlag) {
+            const c = this.carrier();
+            if (c && c !== this.follow) {
+                this.follow = c;
+                this.version++;
+            }
         }
         const cam = this.mapViewer.camera,
             fov = clientFov(this.renderer.canvas.clientHeight);
@@ -1042,7 +1359,8 @@ export class Replay {
             cam.fov = fov;
             cam.updated = true;
         }
-        const took = this.held ? this.placeCamera(now, wheelDelta) : false;
+        if (this.glide) this.glideStep(now);
+        const took = this.held ? this.placeCamera(now, wheelDelta, deltaTime) : false;
         if (!this.held) this.lastYaw = undefined;
         if (this.spaceHeld) this.snapToFocus();
         this.renderer.academyTurnOnly = this.held || this.spaceHeld;
@@ -1091,7 +1409,7 @@ export class Replay {
 
     /** The plane the minimap draws: the fight's. */
     minimapLevel(): number {
-        return this.tracks.get(this.sides[0])?.level ?? this.body?.z ?? 0;
+        return this.viewLevel();
     }
 
     /** The minimap's dots: the fighters white, the NPCs yellow. */
@@ -1100,6 +1418,7 @@ export class Replay {
         const now = performance.now();
         const out: [number, number, string][] = [];
         for (const t of this.tracks.values()) {
+            if (!this.shows(t.e.n, t.e.id != null)) continue;
             const [x, z] = this.at(t, now);
             if (Math.abs(x - cx) <= reach && Math.abs(z - cz) <= reach)
                 out.push([x, z, t.e.id != null ? "#ffff00" : "#ffffff"]);
@@ -1112,9 +1431,50 @@ export class Replay {
         return t.e.id != null ? this.mapViewer.npcTypeLoader.load(t.e.id).size || 1 : 1;
     }
 
-    /** A side's or NPC's shown name. */
+    /** A side's or NPC's shown name, short: a model and its seat's number ("Sonnet 5.5", then the seat). */
     nameOf(k: string): string {
-        return this.body?.labels?.[k] ?? (k.startsWith("#") ? k.slice(1) : title(k));
+        return k.startsWith("#") ? k.slice(1) : shortName(this.body?.labels?.[k] ?? title(k));
+    }
+
+    /** What is being watched, said short ("Castle Wars · Opus 5.5 v Baseline"). */
+    title(): string {
+        const l = this.body?.league;
+        if (l?.a) return rowTitle({ id: this.id, title: "", arena: l.arena, a: l.a, b: l.b ?? undefined, winner: l.winner });
+        return this.body?.title || this.sides.map((n) => this.nameOf(n)).join(" v ") || "a replay";
+    }
+
+    /** A side's full name, as the world recorded it ("claude-sonnet-5-5@max 13"). */
+    fullName(k: string): string {
+        return this.body?.labels?.[k] ?? k;
+    }
+
+    /** A seat's team, if a team game's. */
+    teamOf(k: string): Team | undefined {
+        return this.teams.find((t) => t.seats.includes(k));
+    }
+
+    /** A team's score at the tick shown: the game's own where the replay kept it, else the other team's deaths (its
+     *  kills); and which it is. */
+    scoreOf(t: Team): { n: number; what: string } {
+        for (let k = this.i; k >= 0; k--) {
+            const sc = this.frames[k]?.s;
+            if (!sc) continue;
+            const i = this.teams.indexOf(t);
+            const v = Object.values(sc)[i];
+            if (v != null) return { n: v, what: "score" };
+        }
+        let n = 0;
+        for (const o of this.teams)
+            if (o !== t) for (const seat of o.seats) n += (this.deaths.get(seat) ?? []).filter((d) => d <= this.i).length;
+        return { n, what: "kills" };
+    }
+
+    /** A player's colour: its team's in a team game, else its side's; anyone else white. */
+    colourOf(k: string): string {
+        const t = this.teamOf(k);
+        if (t) return t.colour;
+        const s = this.sides.indexOf(k);
+        return s >= 0 ? SIDE_COLOURS[s] ?? "#ffffff" : "#ffffff";
     }
 
     // ---- over the scene: names, health bars, hitsplats, overhead prayers, what is said ----
@@ -1146,9 +1506,11 @@ export class Replay {
         const p = vec4.create();
         const taken: [number, number, number][] = []; // the names drawn: a name that would cover one goes above it
         for (const t of this.tracks.values()) {
+            if (!this.shows(t.e.n, t.e.id != null)) continue;
             const size = this.size(t);
             const [x, z] = this.at(t, now).map((v) => v + (size - 1) / 2);
             const level = this.drawLevel(t.x1, t.z1, t.level);
+            if (this.roofWas !== undefined && level > this.roofWas) continue; // on a floor not drawn
             const ground = this.renderer.getGroundHeight(x + 0.5, z + 0.5, level);
             if (ground === undefined) continue;
             const project = (up: number): [number, number] | null => {
@@ -1199,12 +1561,19 @@ export class Replay {
                         ([bx, by, bw]) =>
                             Math.abs(bx - top[0]) < (bw + tw) / 2 + 4 && Math.abs(by - at) < 15,
                     );
-                while (covers(y)) y -= 15;
-                taken.push([top[0], y, tw]);
-                ctx.fillStyle = "#000";
-                ctx.fillText(this.nameOf(t.e.n), top[0] + 1, y + 1);
-                ctx.fillStyle = SIDE_COLOURS[this.sides.indexOf(t.e.n)] ?? "#ffffff";
-                ctx.fillText(this.nameOf(t.e.n), top[0], y);
+                // a crowd (a team's respawn room) would stack its names into a tower: past two lifts a name is left out
+                let lifts = 0;
+                while (covers(y) && lifts <= 2) {
+                    y -= 15;
+                    lifts++;
+                }
+                if (lifts <= 2) {
+                    taken.push([top[0], y, tw]);
+                    ctx.fillStyle = "#000";
+                    ctx.fillText(this.nameOf(t.e.n), top[0] + 1, y + 1);
+                    ctx.fillStyle = this.colourOf(t.e.n);
+                    ctx.fillText(this.nameOf(t.e.n), top[0], y);
+                }
                 y -= 16;
             }
             if (t.said && now - t.said.at < 3000) {
@@ -1246,6 +1615,56 @@ export class Replay {
             });
         }
     }
+}
+
+// the RL duel's ground: open sand east of the Duel Arena, the fight zone 12 tiles each way of its anchor
+// (platform/rl/Duel.ANCHOR, RING), where no zone of the arena's rules in the way; it stands for an arena duel, so a replay
+// draws it in the arena's first ring (content/minigame/duel/DuelArenaActivity.DUEL_AREAS[0], no obstacles), the anchor
+// at its middle
+const RL_DUEL_ANCHOR = [3440, 3140];
+const RL_DUEL_RING = 12;
+const ARENA_MIDDLE = [3345, 3251];
+
+/** [d]'s places where a map draws them: an instance's (recorded where its copy stood, before the world moved them back)
+ *  in the region it copies, and the RL duel's ground in the Duel Arena's ring. */
+function placed(d: ReplayBody): void {
+    const moves: [(x: number, y: number) => boolean, number, number][] = [];
+    const c = d.copy;
+    // an instance's tiles: its own regions and those beside it (a copy of two regions or more)
+    if (c) moves.push([(x, y) => Math.abs(x - c.x - 32) < 160 && Math.abs(y - c.y - 32) < 160, c.of_x - c.x, c.of_y - c.y]);
+    if (d.task === "duel-kits" || d.task === "duel-byok")
+        moves.push([
+            (x, y) => Math.max(Math.abs(x - RL_DUEL_ANCHOR[0]), Math.abs(y - RL_DUEL_ANCHOR[1])) <= RL_DUEL_RING + 4,
+            ARENA_MIDDLE[0] - RL_DUEL_ANCHOR[0],
+            ARENA_MIDDLE[1] - RL_DUEL_ANCHOR[1],
+        ]);
+    if (!moves.length) return;
+    const move = (o: { x: number; y: number; toX?: number | null; toY?: number | null }) => {
+        const m = moves.find(([at]) => at(o.x, o.y));
+        if (!m) return;
+        o.x += m[1];
+        o.y += m[2];
+        if (o.toX != null) o.toX += m[1];
+        if (o.toY != null) o.toY += m[2];
+    };
+    for (const f of d.frames) {
+        for (const e of f.e) if (e) move(e);
+        for (const e of f.n ?? []) move(e);
+        for (const p of f.p ?? []) move(p);
+    }
+}
+
+/** A team game's teams: each side's seats (a seat named for its side's bot, numbered), the bot's side first. */
+function teamsOf(d: ReplayBody, seats: string[]): Team[] {
+    if (!TEAM_TASKS.includes(d.task ?? "") || !d.labels) return [];
+    const out: Team[] = [];
+    for (const n of seats) {
+        const side = (d.labels[n] ?? "").replace(/ \d+$/, "");
+        let t = out.find((x) => x.name === side);
+        if (!t) out.push((t = { name: side, colour: TEAM_COLOURS[out.length] ?? "#ffffff", seats: [] }));
+        t.seats.push(n);
+    }
+    return out.length > 1 ? out : [];
 }
 
 /** A replay that could not be read, said plainly (the world's own words, or why). */

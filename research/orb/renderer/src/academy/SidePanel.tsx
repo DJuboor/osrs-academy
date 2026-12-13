@@ -1,0 +1,179 @@
+// academy: a player's side panel, the live map's followed player's and a replay's fighter's: the game's own tab contents
+// (ifaces.js draws the 530 interfaces: Inventory 149, Levels 320, Worn equipment 387, a familiar's pack in the
+// inventory's grid) alone on the panel's dark stone (sprite 1031), as a resizable game window shows its open tab, with
+// a row of only its tabs' stones above it (cut from the fixed frame's stone bar, sprite 1036, the open one on the red
+// stone, 1026/1030/1027) and the player's hitpoints and prayer as two bars up its left edge (as RuneLite's Status Bars
+// draw them beside the inventory). Hovering a stone shows that tab beside the panel, faded, without switching.
+import { useEffect, useRef, useState } from "react";
+
+export type PanelItem = { slot?: number; id: number; name: string; count?: number };
+/** What a panel shows: a pack, worn items by slot, levels by skill, a familiar's pack, hitpoints and prayer. */
+export type PanelData = {
+    inventory?: PanelItem[];
+    worn?: Record<string, PanelItem | null>;
+    skills?: Record<string, { level?: number; boosted?: number; xp?: number }>;
+    familiar?: { name?: string; items?: PanelItem[] } | null;
+    hp?: [number, number];
+    prayer?: [number, number];
+};
+
+type Tab = "inventory" | "skills" | "worn" | "familiar";
+// each tab: its interface, its icon, and where the stone bar (sprite 1036) has a stone of its shape: the bar's left end,
+// a middle one or its right end (x, width), the red stone under the open one and where its icon sits on the stone
+const TABS: { tab: Tab; label: string; iface: number; icon: number; iconX: number; iconY: number }[] = [
+    { tab: "inventory", label: "Inventory", iface: 149, icon: 900, iconX: 0, iconY: -1 },
+    { tab: "skills", label: "Levels", iface: 320, icon: 898, iconX: 0, iconY: 0 },
+    { tab: "worn", label: "Worn equipment", iface: 387, icon: 901, iconX: 0, iconY: 2 },
+    { tab: "familiar", label: "Familiar's pack", iface: 149, icon: 222, iconX: 4, iconY: 5 },
+];
+// [x, width] of the stone in the bar (the left one without the fixed frame's edge), the red stone and its x on it,
+// where an icon stands on it (the frame's own places)
+const STONES = { left: [3, 41, 1026, 3, 10], middle: [44, 33, 1030, 0, 0], right: [209, 40, 1027, 0, 1] } as const;
+const SKILL_TEXTS: Record<string, number> = { Attack: 77, Strength: 79, Defence: 81, Ranged: 83, Prayer: 85, Magic: 87, Runecraft: 89, Construction: 91, Hitpoints: 93, Agility: 95, Herblore: 97, Thieving: 99, Crafting: 101, Fletching: 103, Slayer: 105, Hunter: 107, Mining: 109, Smithing: 111, Fishing: 113, Cooking: 115, Firemaking: 117, Woodcutting: 119, Farming: 121, Summoning: 123 };
+const EQUIP_SLOTS: Record<string, number> = { head: 0, cape: 1, neck: 2, weapon: 3, body: 4, shield: 5, legs: 7, hands: 9, feet: 10, ring: 12, ammo: 13 };
+// the side panel's stone (sprite 1031), as the page serves the game's sprites
+const PANEL_BG = { backgroundImage: "url(/sprite/ui/1031.png)" };
+const fmt = (n: number) => Number(n).toLocaleString("en-US");
+let IFACES: Record<number, unknown> | null = null;
+// an item whose sprite is missing shows its name instead (the layout's onerror handler; the page's policy allows it by hash)
+(window as any).academyImgFail = (img: HTMLImageElement) => img.replaceWith(Object.assign(document.createElement("span"), { className: "nm", textContent: img.dataset.nm || "?" }));
+
+/** The tabs [d] has something for: the pack and worn items when shown, levels when known, a familiar's pack when it has one. */
+export function tabsOf(d?: PanelData | null): Tab[] {
+    if (!d) return [];
+    return TABS.filter(
+        ({ tab }) =>
+            (tab === "inventory" && !!d.inventory) ||
+            (tab === "skills" && !!d.skills) ||
+            (tab === "worn" && !!d.worn) ||
+            (tab === "familiar" && !!d.familiar),
+    ).map((t) => t.tab);
+}
+
+/** Draws [tab] of [d] into [box] (190 x 261, the side panel's content). */
+function draw(box: HTMLElement, d: PanelData, tab: Tab): void {
+    const ifaces = (window as any).academyIfaces;
+    if (!IFACES || !ifaces) return;
+    const hooks: Record<string, unknown> = {};
+    if (tab === "skills") {
+        const sk = d.skills || {},
+            text: Record<number, string> = {},
+            title: Record<number, string> = {};
+        for (const [s, ch] of Object.entries(SKILL_TEXTS)) {
+            const v = sk[s];
+            text[ch] = String(v?.boosted ?? v?.level ?? 1);
+            text[ch + 1] = String(v?.level ?? 1);
+            if (v?.xp != null) title[ch] = title[ch + 1] = `${s}: ${fmt(v.xp)} xp`;
+        }
+        hooks.text = (c: any) => text[c.child];
+        hooks.attrs = (c: any) => (title[c.child] ? `data-tip="${title[c.child]}"` : "");
+        hooks.hide = (c: any) => c.child <= 3; // the backing box behind the grid, which the client hides
+        hooks.fit = (c: any) => c.child === 149; // the eight rows in the tab's height, no scroll
+    }
+    if (tab === "inventory") hooks.items = () => d.inventory || [];
+    if (tab === "familiar") hooks.items = () => (d.familiar?.items || []).map((it, i) => ({ ...it, slot: it.slot ?? i }));
+    if (tab === "worn")
+        hooks.items = () =>
+            Object.entries(d.worn || {})
+                .filter(([s, it]) => it && EQUIP_SLOTS[s] != null)
+                .map(([s, it]) => ({ ...it!, slot: EQUIP_SLOTS[s] }));
+    ifaces.render(box, IFACES[TABS.find((t) => t.tab === tab)!.iface], hooks);
+}
+
+/** One tab's contents, drawn when [d] or [tab] changes. */
+function Contents({ d, tab, ready }: { d: PanelData; tab: Tab; ready: boolean }): JSX.Element {
+    const box = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (ready && box.current) draw(box.current, d, tab);
+    });
+    return <div className="sp-if" ref={box} />;
+}
+
+/** A bar up the panel's edge, filling from the bottom: [kind] hitpoints (green on red) or prayer (blue). */
+const Bar = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
+    const [c, m] = v ?? [0, 0];
+    return (
+        <div className={`sp-bar ${kind}`} title={`${kind === "hp" ? "Hitpoints" : "Prayer"} ${c}/${m}`}>
+            <i style={{ height: `${m ? Math.max(0, Math.min(100, (100 * c) / m)) : 0}%` }} />
+            <b>{c}</b>
+        </div>
+    );
+};
+
+/** The panel: [d]'s open tab on the panel's stone, its tabs' stones over it, its bars beside it; [note] while [d] is
+ *  not there yet. */
+export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): JSX.Element {
+    const [ready, setReady] = useState(!!IFACES);
+    const [tab, setTab] = useState<Tab>("inventory");
+    const [peek, setPeek] = useState<Tab>();
+    useEffect(() => {
+        if (IFACES) return;
+        (window as any).academyIfaces?.load().then((x: Record<number, unknown>) => {
+            IFACES = x;
+            setReady(true);
+        });
+    }, []);
+    const tabs = tabsOf(d);
+    const open = tabs.includes(tab) ? tab : tabs[0];
+    const stones = TABS.filter((t) => tabs.includes(t.tab));
+    return (
+        <div className="sp-panel">
+            <div className="sp-stones" role="tablist">
+                {stones.map((t, k) => {
+                    const shape = k === 0 ? STONES.left : k === stones.length - 1 ? STONES.right : STONES.middle;
+                    const [x, w, red, rx, ix] = shape;
+                    return (
+                        <div
+                            key={t.tab}
+                            role="tab"
+                            aria-selected={t.tab === open}
+                            className="sp-stone"
+                            title={t.label + (d?.familiar?.name && t.tab === "familiar" ? `: ${d.familiar.name}` : "")}
+                            style={{ width: w, backgroundImage: "url(/sprite/ui/1036.png)", backgroundPosition: `-${x}px 0` }}
+                            onClick={() => setTab(t.tab)}
+                            onMouseEnter={() => t.tab !== open && setPeek(t.tab)}
+                            onMouseLeave={() => setPeek(undefined)}
+                        >
+                            {t.tab === open && <img src={`/sprite/ui/${red}.png`} alt="" style={{ left: rx }} />}
+                            <img
+                                src={`/sprite/ui/${t.icon}.png`}
+                                alt=""
+                                style={{ left: ix + t.iconX, top: t.iconY }}
+                            />
+                        </div>
+                    );
+                })}
+            </div>
+            <div className="sp-body">
+                {d && (d.hp || d.prayer) && (
+                    <div className="sp-bars">
+                        <Bar kind="hp" v={d.hp} />
+                        <Bar kind="prayer" v={d.prayer} />
+                    </div>
+                )}
+                <div className="sp-box" style={PANEL_BG}>
+                    {d && open ? <Contents d={d} tab={open} ready={ready} /> : <p className="sp-note">{note}</p>}
+                    {d && peek && peek !== open && (
+                        <div className="sp-box sp-peek" style={PANEL_BG} aria-hidden>
+                            <Contents d={d} tab={peek} ready={ready} />
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/** A live map player's panel (/api/map/player) as a panel's data: its levels, pack and worn items, its bars from them. */
+export function livePanel(p: any): PanelData | null {
+    if (!p) return null;
+    const lv = (s: string): [number, number] | undefined =>
+        p.skills?.[s] ? [p.skills[s].boosted ?? p.skills[s].level, p.skills[s].level] : undefined;
+    return {
+        skills: p.skills,
+        inventory: p.private ? undefined : p.inventory || [],
+        worn: p.private ? undefined : p.worn || {},
+        hp: lv("Hitpoints"),
+        prayer: lv("Prayer"),
+    };
+}

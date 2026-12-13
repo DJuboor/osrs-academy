@@ -5,7 +5,9 @@
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Item, Kit, NPC_COLOUR, Replay, ReplayEvent, SIDE_COLOURS, marks } from "./Replay";
+import { BOSSES, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, marks, rowTitle, shortName, taskName, taskOf } from "./Replay";
+import { PanelData, SidePanel } from "./SidePanel";
+import { Entity, PHONE } from "./AcademyRenderer";
 import "./ReplayPanel.css";
 
 /** A replay as the lists give it (the world's /api/league/replays). */
@@ -41,7 +43,6 @@ const SPEEDS: [number, string][] = [
     [1, "1×"],
     [2, "2×"],
 ];
-const PACK_ICONS = 9; // a fighter's pack row: its switches, then its food and potions
 const LOG_LINES = 5;
 const MARK_PX = 26; // a mark's width on the strip: marks nearer than this fold into one
 
@@ -54,6 +55,19 @@ export function useVersion(of: { version: number } | undefined, ms = 250): void 
         const id = setInterval(() => setVersion(of?.version ?? 0), ms);
         return () => clearInterval(id);
     }, [of, ms]);
+}
+
+/** The dock's tab row's width (its stones reach left past the dock's column): the strip under the scene ends before it. */
+function useTabsWidth(): number {
+    const [w, setW] = useState(250);
+    useEffect(() => {
+        const el = document.querySelector(".live-tabs") as HTMLElement | null;
+        if (!el) return;
+        const seen = new ResizeObserver(() => setW(Math.max(250, el.offsetWidth)));
+        seen.observe(el);
+        return () => seen.disconnect();
+    }, []);
+    return w;
 }
 
 const Icon = ({ src, title }: { src: string; title?: string }) => (
@@ -105,6 +119,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     const strip = useRef<HTMLDivElement>(null);
     const [width, setWidth] = useState(700);
     const [copied, setCopied] = useState(false);
+    const tabs = useTabsWidth();
     useEffect(() => {
         const box = strip.current;
         if (!box) return;
@@ -121,7 +136,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     const i = replay.i;
     const pct = (t: number) => (100 * t) / Math.max(1, n - 1);
     const who = (s: number, name: string) => (
-        <span style={{ color: s >= 0 ? SIDE_COLOURS[s] ?? "#ffffff" : NPC_COLOUR }}>
+        <span style={{ color: s >= 0 ? replay.colourOf(name) : NPC_COLOUR }} title={s >= 0 ? replay.fullName(name) : undefined}>
             {s >= 0 ? replay.nameOf(name) : name}
         </span>
     );
@@ -135,13 +150,30 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     const link = `${window.location.origin}/map?replay=${encodeURIComponent(replay.id)}&world=${
         replay.world
     }`;
+    const presets = replay.presets();
     return (
         <div
             className="rp-bottom"
+            style={PHONE ? undefined : { right: tabs + 20 }}
             onMouseDown={
                 (e) => e.preventDefault() /* the buttons never take the keys (Space and K) */
             }
         >
+            {presets.length > 0 && (
+                <div className="rp-cams" role="group" aria-label="Camera">
+                    {presets.map((p) => (
+                        <button
+                            key={p.label}
+                            type="button"
+                            className={"live-button" + (p.follow && replay.follow === p.follow ? " on" : "")}
+                            title={p.title}
+                            onClick={() => replay.goTo(p)}
+                        >
+                            {p.label}
+                        </button>
+                    ))}
+                </div>
+            )}
             <div className="rp-chat rs-border rs-background" aria-label="The fight's log">
                 {lines.map((l, k) => (
                     <div key={`${l.i}-${k}`} className={"rp-line" + (l.i < i - 8 ? " old" : "")}>
@@ -160,7 +192,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                                 key={`${at}-${g[0].kind}`}
                                 type="button"
                                 className={"rp-mark" + (g[0].struck ? " struck" : "")}
-                                style={{ left: `${pct(at)}%`, borderColor: SIDE_COLOURS[g[0].s] }}
+                                style={{ left: `${pct(at)}%`, borderColor: replay.colourOf(replay.sides[g[0].s]) }}
                                 title={tip(g)}
                                 onClick={(e) => {
                                     e.stopPropagation();
@@ -231,8 +263,124 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     );
 }
 
-/** The dock's Replay panel: each fighter's hitpoints, special and kit at this tick (an NPC's hitpoints), and what is
- *  next in the list it was played from. A fighter's name puts the camera back on the fight. */
+const SHOWS: [Only, string, string][] = [
+    ["all", "All", "Everyone in view"],
+    ["seats", "Seats", "Only the run's players: the rest of the world hidden"],
+    ["team", "Team", "Only the chosen player's team"],
+    ["one", "One", "Only the chosen player"],
+];
+
+/** One fighter: its name (a click chooses it: the camera on it and its side panel), its rating, hitpoints, prayer and
+ *  special, what it wears and what of its pack matters ([full]); else a line: its name, its weapon and its hitpoints. */
+function Fighter(props: {
+    replay: Replay;
+    n: string;
+    k: Kit | null | undefined;
+    full: boolean;
+    chosen: boolean;
+    choose: (n: string) => void;
+}): JSX.Element {
+    const { replay, n, k, full, chosen, choose } = props;
+    const body = replay.body!;
+    const [c, m] = k?.hp ?? [0, 0];
+    const spec = k?.spec ?? 0;
+    const actions = (id: number) => replay.mapViewer.objTypeLoader.load(id).inventoryActions ?? [];
+    const name = (
+        <span
+            className="rp-name"
+            style={{ color: replay.colourOf(n) }}
+            title={`${replay.fullName(n)}: its panels, and the camera on it (Space)`}
+            onClick={() => choose(n)}
+        >
+            {replay.nameOf(n)}
+        </span>
+    );
+    const hp = (
+        <div className="rp-meter" title="Hitpoints">
+            <div className="rp-track hp">
+                <i style={{ width: `${m ? (100 * c) / m : 0}%` }} />
+            </div>
+            <span className="live-value">
+                {c}/{m}
+            </span>
+        </div>
+    );
+    if (!full) {
+        const w = k?.equipment?.weapon;
+        return (
+            <div className={"rp-fighter rp-line-fighter" + (chosen ? " chosen" : "")}>
+                {name}
+                {w ? <Icon src={`item/${w.id}`} title={w.name} /> : <span className="rp-icon" />}
+                {hp}
+            </div>
+        );
+    }
+    const { gear, stacks } = pack(k, actions);
+    const worn = Object.values(k?.equipment ?? {}).filter((x): x is Item => !!x);
+    const prayer = k?.prayer;
+    return (
+        <div className={"rp-fighter" + (chosen ? " chosen" : "")}>
+            <div className="rp-who">
+                {name}
+                {body.ratings?.[n] != null && <span className="live-dim">{Math.round(body.ratings[n])}</span>}
+            </div>
+            {hp}
+            <div className="rp-meters">
+                {prayer?.max != null && (
+                    <div className="rp-meter" title="Prayer points">
+                        <div className="rp-track prayer">
+                            <i style={{ width: `${prayer.max ? (100 * (prayer.points ?? 0)) / prayer.max : 0}%` }} />
+                        </div>
+                        <span className="live-value">{prayer.points ?? 0}</span>
+                    </div>
+                )}
+                <div className="rp-meter" title="Special attack">
+                    <div className="rp-track spec">
+                        <i style={{ width: `${spec}%` }} />
+                    </div>
+                    <span className="live-value">{spec}%</span>
+                </div>
+            </div>
+            {worn.length > 0 && (
+                <div className="rp-kit" title="Worn">
+                    <span className="rp-kit-label live-dim">Worn</span>
+                    {worn.map((x, j) => (
+                        <Icon key={j} src={`item/${x.id}`} title={x.name} />
+                    ))}
+                </div>
+            )}
+            {(gear.length > 0 || stacks.length > 0) && (
+                <div className="rp-kit" title="In the pack">
+                    <span className="rp-kit-label live-dim">Pack</span>
+                    {gear.map((x, j) => (
+                        <Icon key={j} src={`item/${x.id}`} title={x.name} />
+                    ))}
+                    {stacks.map((x) => (
+                        <Stack key={x.name} x={x} />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** A fighter's kit at this tick as its side panel shows it: its pack, what it wears, its levels and familiar where the
+ *  replay kept them, its hitpoints and prayer. */
+export function kitPanel(k: Kit | null | undefined): PanelData | null {
+    if (!k) return null;
+    return {
+        inventory: k.inventory ?? [],
+        worn: k.equipment ?? {},
+        skills: k.skills,
+        familiar: k.familiar,
+        hp: k.hp,
+        prayer: k.prayer?.max != null ? [k.prayer.points ?? 0, k.prayer.max] : undefined,
+    };
+}
+
+/** The dock's Replay panel: who is drawn, each fighter's hitpoints, special and kit at this tick (a team game's by team,
+ *  each team's score over it), and what is next in the list it was played from. A fighter's name chooses it: the camera
+ *  on it, and its side panel beside the dock. */
 export function ReplayBox({
     replay,
     queue,
@@ -245,6 +393,7 @@ export function ReplayBox({
     play: (row: ReplayRow, queue?: Queue) => void;
 }): JSX.Element {
     useVersion(replay);
+    const [chosen, setChosen] = useState<string>();
     const body = replay.body;
     const kits = replay.kitAt[replay.i] || [];
     const here = queue?.items.findIndex((r) => r.id === replay.id) ?? -1;
@@ -252,138 +401,136 @@ export function ReplayBox({
     const at = playable.findIndex((r) => r.id === replay.id);
     const step = (d: number) =>
         playable.length && play(playable[(at + d + playable.length) % playable.length], queue);
-    const npcs = (replay.frames[replay.i]?.n ?? []).filter((e) => e.maxHp);
-    const actions = (id: number) => replay.mapViewer.objTypeLoader.load(id).inventoryActions ?? [];
     const sub = [body?.kit_name, here >= 0 ? queue!.items[here].why : body?.title]
         .filter(Boolean)
         .join(" · ");
+    const choose = (n: string) => {
+        setChosen(chosen === n ? undefined : n);
+        replay.focusOn(n);
+    };
+    const full = replay.sides.length <= 4;
+    const fighter = (n: string) => (
+        <Fighter key={n} replay={replay} n={n} k={kits[replay.sides.indexOf(n)]} full={full} chosen={chosen === n} choose={choose} />
+    );
+    const team = (t: Team) => {
+        const sc = replay.scoreOf(t);
+        return (
+            <div key={t.name} className="rp-team">
+                <div className="rp-team-head" style={{ color: t.colour }}>
+                    <span title={t.name}>{shortName(t.name)}</span>
+                    <span title={sc.what === "kills" ? "Kills: the other team's deaths so far" : "The game's score"}>
+                        <span className="live-value">{sc.n}</span> <span className="live-dim">{sc.what}</span>
+                    </span>
+                </div>
+                {t.seats.map(fighter)}
+            </div>
+        );
+    };
+    const side = chosen && replay.sides.includes(chosen) ? kitPanel(kits[replay.sides.indexOf(chosen)]) : undefined;
     return (
-        <div className="live-panel live-box rs-border rs-background rp-box">
-            <div className="live-header" onClick={fold}>
-                <span className="live-dot open" />
-                <span className="live-title">Replay</span>
-                <span className="live-host">{sub}</span>
-                <span className="live-toggle">-</span>
-            </div>
-            <div className="rp-scroll">
-                {replay.error && <div className="live-error">{replay.error}</div>}
-                {!body && !replay.error && (
-                    <div className="live-dim rp-pad">Loading the replay...</div>
-                )}
-                {body &&
-                    replay.sides.map((n, s) => {
-                        const k = kits[s];
-                        const [c, m] = k?.hp ?? [0, 0];
-                        const spec = k?.spec ?? 0;
-                        const { gear, stacks } = pack(k, actions);
-                        const prayer = k?.prayer;
-                        return (
-                            <div key={n} className="rp-fighter">
-                                <div className="rp-who">
-                                    <span
-                                        className="rp-name"
-                                        style={{ color: SIDE_COLOURS[s] ?? "#ffffff" }}
-                                        title="Back on the fight; Space puts the camera on them"
-                                        onClick={() => replay.focusOn(n)}
-                                    >
-                                        {replay.nameOf(n)}
-                                    </span>
-                                    {body.ratings?.[n] != null && (
-                                        <span className="live-dim">
-                                            {Math.round(body.ratings[n])}
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="rp-meter" title="Hitpoints">
-                                    <div className="rp-track hp">
-                                        <i style={{ width: `${m ? (100 * c) / m : 0}%` }} />
-                                    </div>
-                                    <span className="live-value">
-                                        {c}/{m}
-                                    </span>
-                                </div>
-                                <div className="rp-meters">
-                                    {prayer?.max != null && (
-                                        <div className="rp-meter" title="Prayer points">
-                                            <div className="rp-track prayer">
-                                                <i
-                                                    style={{
-                                                        width: `${
-                                                            prayer.max
-                                                                ? (100 * (prayer.points ?? 0)) /
-                                                                  prayer.max
-                                                                : 0
-                                                        }%`,
-                                                    }}
-                                                />
-                                            </div>
-                                            <span className="live-value">{prayer.points ?? 0}</span>
-                                        </div>
-                                    )}
-                                    <div className="rp-meter" title="Special attack">
-                                        <div className="rp-track spec">
-                                            <i style={{ width: `${spec}%` }} />
-                                        </div>
-                                        <span className="live-value">{spec}%</span>
-                                    </div>
-                                </div>
-                                {(gear.length > 0 || stacks.length > 0) && (
-                                    <div className="rp-kit" title="In the pack">
-                                        {gear
-                                            .slice(0, Math.max(0, PACK_ICONS - stacks.length))
-                                            .map((x, j) => (
-                                                <Icon key={j} src={`item/${x.id}`} title={x.name} />
-                                            ))}
-                                        {stacks.slice(0, PACK_ICONS).map((x) => (
-                                            <Stack key={x.name} x={x} />
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })}
-                {npcs.map((e) => (
-                    <div key={e.n} className="rp-fighter rp-npc">
-                        <div className="rp-meter" title="Hitpoints">
-                            <span className="rp-name" style={{ color: NPC_COLOUR }}>
-                                {e.name}
-                            </span>
-                            <div className="rp-track hp">
-                                <i style={{ width: `${(100 * (e.hp ?? 0)) / (e.maxHp || 1)}%` }} />
-                            </div>
-                            <span className="live-value">
-                                {e.hp}/{e.maxHp}
-                            </span>
-                        </div>
+        <>
+            {chosen && (
+                <div className="rp-side" role="dialog" aria-label={`${replay.nameOf(chosen)}'s panels`}>
+                    <div className="lm-side-head">
+                        <span className="live-name" style={{ color: replay.colourOf(chosen) }} title={replay.fullName(chosen)}>
+                            {replay.nameOf(chosen)}
+                        </span>
+                        <span className="info-close" onClick={() => setChosen(undefined)}>
+                            x
+                        </span>
                     </div>
-                ))}
-                {queue && playable.length > 1 && (
-                    <>
-                        <div className="rp-section live-dim">{queue.label}</div>
-                        {[1, 2]
-                            .map((d) => playable[at + d])
-                            .filter((r): r is ReplayRow => !!r)
-                            .map((r) => (
-                                <div
-                                    key={r.id!}
-                                    className="live-player rp-row"
-                                    onClick={() => play(r, queue)}
-                                >
-                                    <span className="live-name">{r.title}</span>
-                                    <span className="live-dim">{r.why}</span>
-                                </div>
-                            ))}
-                        <div className="live-step rp-pad">
-                            <button className="live-button" onClick={() => step(-1)}>
-                                ‹ Prev
+                    <SidePanel d={side} note="Not in the fight at this tick." />
+                </div>
+            )}
+            <div className="live-panel live-box rs-border rs-background rp-box">
+                <div className="live-header" onClick={fold}>
+                    <span className="live-dot open" />
+                    <span className="live-title">Replay</span>
+                    <span className="live-host">{sub}</span>
+                    <span className="live-toggle">-</span>
+                </div>
+                {body && (
+                    <div className="live-step rp-shows" role="group" aria-label="Who is drawn">
+                        {SHOWS.filter(([o]) => o !== "team" || replay.teams.length > 0).map(([o, label, tip]) => (
+                            <button
+                                key={o}
+                                className={"live-button" + (replay.only === o ? " on" : "")}
+                                title={o === "one" || o === "team" ? `${tip} (${replay.nameOf(replay.focus ?? replay.sides[0] ?? "")})` : tip}
+                                onClick={() => replay.setOnly(o)}
+                            >
+                                {label}
                             </button>
-                            <button className="live-button" onClick={() => step(1)}>
-                                Next ›
-                            </button>
-                        </div>
-                    </>
+                        ))}
+                    </div>
                 )}
+                <div className="rp-scroll">
+                    {replay.error && <div className="live-error">{replay.error}</div>}
+                    {!body && !replay.error && <div className="live-dim rp-pad">Loading the replay...</div>}
+                    {body && (replay.teams.length ? replay.teams.map(team) : replay.sides.map(fighter))}
+                    {queue && playable.length > 1 && (
+                        <>
+                            <div className="rp-section live-dim">{queue.label}</div>
+                            {[1, 2]
+                                .map((d) => playable[at + d])
+                                .filter((r): r is ReplayRow => !!r)
+                                .map((r) => (
+                                    <div key={r.id!} className="live-player rp-row" title={r.title} onClick={() => play(r, queue)}>
+                                        <span className="live-name">{rowTitle(r)}</span>
+                                        <span className="live-dim">{r.why}</span>
+                                    </div>
+                                ))}
+                            <div className="live-step rp-pad">
+                                <button className="live-button" onClick={() => step(-1)}>
+                                    ‹ Prev
+                                </button>
+                                <button className="live-button" onClick={() => step(1)}>
+                                    Next ›
+                                </button>
+                            </div>
+                        </>
+                    )}
+                </div>
             </div>
+        </>
+    );
+}
+
+/** A boss fight's creatures, left under the minimap: the boss and those that fight beside it (a general's bodyguards,
+ *  the King's marauders, the Six), then the other creatures about; each with its hitpoints. Nameless ones (the game
+ *  shows them no name) are left out. */
+export function ReplayNpcs({ replay }: { replay: Replay }): JSX.Element | null {
+    useVersion(replay);
+    const boss = BOSSES[taskOf(replay.body?.task)];
+    const npcs = (replay.frames[replay.i]?.n ?? []).filter((e) => e.maxHp && e.name);
+    if (!boss || !npcs.length) return null;
+    const groups: [string, Entity[]][] = [];
+    const mine = npcs.filter((e) => boss.test(e.name!)).sort((a, b) => (b.maxHp ?? 0) - (a.maxHp ?? 0));
+    if (mine.length) groups.push([taskName(replay.body?.task), mine]);
+    const rest = npcs.filter((e) => !mine.includes(e));
+    if (rest.length) groups.push([mine.length ? "Others about" : "Creatures about", rest]);
+    return (
+        <div className="rp-npcs live-panel live-box rs-border rs-background">
+            {groups.map(([label, g]) => (
+                <div key={label}>
+                    <div className="rp-section live-dim">{label}</div>
+                    {g.slice(0, 24).map((e) => (
+                        <div key={e.n} className="rp-fighter rp-npc">
+                            <div className="rp-meter" title={`${e.name}: ${e.hp}/${e.maxHp}`}>
+                                <span className="rp-name" style={{ color: NPC_COLOUR }}>
+                                    {e.name}
+                                </span>
+                                <div className="rp-track hp">
+                                    <i style={{ width: `${(100 * (e.hp ?? 0)) / (e.maxHp || 1)}%` }} />
+                                </div>
+                                <span className="live-value">
+                                    {e.hp}/{e.maxHp}
+                                </span>
+                            </div>
+                        </div>
+                    ))}
+                    {g.length > 24 && <div className="live-dim rp-pad">and {g.length - 24} more</div>}
+                </div>
+            ))}
         </div>
     );
 }
@@ -406,6 +553,7 @@ export function ReplaysBox(props: {
     const { world, worldName, view, bot, setList, fold, play, follow, watching, back } = props;
     const [search, setSearch] = useState(bot);
     const [data, setData] = useState<any>();
+    const [task, setTask] = useState<string>();
     const [error, setError] = useState("");
     useEffect(() => {
         setData(undefined);
@@ -430,8 +578,14 @@ export function ReplaysBox(props: {
         };
     }, [world, view, bot, worldName]);
 
+    // the tasks this list has replays of, each its icon: a chip a task, which keeps only its replays
+    const all: ReplayRow[] = data
+        ? [...(data.items ?? []), ...(data.bracket?.rounds ?? []).flatMap((r: any) => r.nodes ?? []), ...(data.bot?.picks ?? []), ...(data.bot?.bench ?? [])]
+        : [];
+    const tasks = [...new Map(all.filter((r) => r.arena).map((r) => [taskOf(r.arena), r.icon] as [string, number | undefined])).entries()];
+    const keep = (r: ReplayRow) => !task || taskOf(r.arena) === task;
     const rows = (items: ReplayRow[] | undefined, queue: Queue) =>
-        (items ?? []).map((r, k) => (
+        (items ?? []).filter(keep).map((r, k) => (
             <div
                 key={`${r.id}-${k}`}
                 className={
@@ -439,12 +593,12 @@ export function ReplaysBox(props: {
                     (r.id ? "" : " off") +
                     (r.id && r.id === watching?.id ? " followed" : "")
                 }
-                title={r.id ? "Watch it" : "Not fought yet"}
-                onClick={() => r.id && play(r, queue)}
+                title={r.id ? `Watch it: ${r.title}` : "Not fought yet"}
+                onClick={() => r.id && play(r, { ...queue, items: queue.items.filter(keep) })}
             >
                 <span className="rp-title">
                     {r.icon ? <Icon src={`item/${r.icon}`} /> : <span className="rp-icon" />}
-                    <span className="live-name">{r.title}</span>
+                    <span className="live-name">{rowTitle(r)}</span>
                 </span>
                 <span className="live-dim">{r.why}</span>
             </div>
@@ -461,14 +615,14 @@ export function ReplaysBox(props: {
                     <div
                         key={k}
                         className="live-player rp-row"
-                        title={r.a ? `Follow ${r.a} on the live map` : undefined}
+                        title={r.a ? `Follow ${r.a} on the live map: ${r.title}` : r.title}
                         onClick={() => r.a && follow(r.a)}
                     >
                         <span className="rp-title">
                             <span className="rp-icon">
                                 <span className="live-dot closed" />
                             </span>
-                            <span className="live-name">{r.title}</span>
+                            <span className="live-name">{r.title.split(" v ").map(shortName).join(" v ")}</span>
                         </span>
                         <span className="live-dim">{r.why}</span>
                     </div>
@@ -507,7 +661,7 @@ export function ReplaysBox(props: {
         );
     } else if (data && view === "bot" && data.bot) {
         const b = data.bot;
-        const name = b.name || bot;
+        const name = shortName(b.name || bot);
         body = (
             <>
                 <div className="live-player rp-row followed">
@@ -536,7 +690,7 @@ export function ReplaysBox(props: {
                             setList("bot", o.name);
                         }}
                     >
-                        <span className="live-name">{o.name}</span>
+                        <span className="live-name">{shortName(o.name)}</span>
                         <span>
                             {o.rating != null && (
                                 <span className="live-value">{Math.round(o.rating)}</span>
@@ -585,6 +739,25 @@ export function ReplaysBox(props: {
                     <button className="live-button" onClick={back}>
                         Back
                     </button>
+                </div>
+            )}
+            {tasks.length > 1 && (
+                <div className="rp-chips" role="group" aria-label="Tasks">
+                    <button type="button" className={"rp-chip" + (!task ? " on" : "")} title="Every task" onClick={() => setTask(undefined)}>
+                        All
+                    </button>
+                    {tasks.map(([t, icon]) => (
+                        <button
+                            key={t}
+                            type="button"
+                            className={"rp-chip" + (task === t ? " on" : "")}
+                            title={taskName(t)}
+                            aria-label={taskName(t)}
+                            onClick={() => setTask(task === t ? undefined : t)}
+                        >
+                            {icon ? <Icon src={`item/${icon}`} /> : taskName(t).slice(0, 3)}
+                        </button>
+                    ))}
                 </div>
             )}
             {error && <div className="live-error">{error}</div>}

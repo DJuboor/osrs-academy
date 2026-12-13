@@ -252,10 +252,142 @@
     width: 34px;
 }
 
+/* what a fighter wears, then its pack's switches, food and potions: as many lines as they take */
 .rp-kit {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 2px;
     padding-top: 2px;
+}
+
+.rp-kit-label {
+    width: 32px;
+    flex: none;
+}
+
+/* a team game's seat on one line: its name, its weapon and its hitpoints */
+.rp-line-fighter {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 4px;
+    border-top: none;
+}
+
+.rp-line-fighter .rp-name {
+    width: 92px;
+    flex: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rp-line-fighter .rp-meter {
+    flex: 1;
+    min-width: 0;
+}
+
+.rp-line-fighter .rp-meter .live-value {
+    width: 44px;
+}
+
+.rp-fighter.chosen {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* a team: its name in its colour and its score, its seats under it */
+.rp-team {
+    border-top: 1px solid #3e3529;
+}
+
+.rp-team-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 4px;
+    font-family: "OSRS Bold", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.rp-shows {
+    padding: 2px 4px;
+}
+
+/* the camera's places for this arena, over the log */
+.rp-cams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.rp-cams .live-button {
+    margin-left: 0;
+}
+
+.rp-cams .live-button.on {
+    color: #ffff00;
+    border-color: #ff981f;
+}
+
+/* the Replays lists' task chips: each task's icon, a click keeps only its replays */
+.rp-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 2px 4px 4px;
+}
+
+.rp-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 28px;
+    padding: 0 2px;
+    font: inherit;
+    color: inherit;
+    text-shadow: inherit;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid #3e3529;
+    cursor: pointer;
+}
+
+.rp-chip:hover,
+.rp-chip.on {
+    color: #ffff00;
+    border-color: #ff981f;
+    background: rgba(255, 152, 31, 0.18);
+}
+
+/* a chosen fighter's side panel, left of the dock's column, over the scene */
+.rp-side {
+    position: fixed;
+    right: 270px;
+    bottom: 104px; /* over the timeline's strip */
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+/* a fight's creatures: under the minimap, clear of the log */
+.rp-npcs {
+    position: absolute;
+    left: 10px;
+    top: 190px;
+    width: 240px;
+    max-height: calc(100vh - 190px - 230px); /* clear of the camera's places and the log */
+    z-index: 3;
+    overflow-y: auto;
+    font-family: "OSRS Small", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    color: #ff981f;
+    text-shadow: 1px 1px 0 black;
+}
+
+.mobile .rp-npcs,
+.mobile .rp-cams {
+    display: none;
 }
 
 /* an item with its count drawn over its top left, as the game's inventory draws a stack: yellow on a black shadow */
