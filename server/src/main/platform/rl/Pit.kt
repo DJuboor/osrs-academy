@@ -84,15 +84,26 @@ object Pit {
         val r = Round(players, eps)
         for ((i, p) in players.withIndex()) {
             p.setAttribute("fight_pits", true)
+            p.setAttribute(ATTR, true)
             p.settings.setRunToggled(true)
             rounds[eps[i]] = r
         }
         Rolls.with(players[0]) { TzhaarFightPitsPlugin.academyRound(players) }
     }
 
-    /** A player put back before its next round: out of the pit's lists (leave), its attribute gone. */
+    /** A set's player, apart from the pit's own "fight_pits" (which a person in the pit has too). */
+    private const val ATTR = "rl:pit"
+
+    /** The people other than [names] in the pit's round (a bot is the world's crowd), or a set's whose episode [live]
+     *  says stands: a set left without its logout landing yet is no one's. */
+    fun others(names: List<String>, live: (String) -> Boolean): List<String> =
+        TzhaarFightPitsPlugin.fighters().filter { !it.isArtificial }.map { it to it.username.lowercase().replace(' ', '_') }
+            .filter { (p, n) -> n !in names && (live(n) || p.getAttribute(ATTR, false) != true) }.map { it.second }
+
+    /** A player put back before its next round: out of the pit's lists (leave), its attributes gone. */
     fun clear(p: Player) {
         p.removeAttribute("fight_pits")
+        p.removeAttribute(ATTR)
     }
 
     // ---- a live round's seat ----
