@@ -337,6 +337,12 @@ export class Replay {
         const to = Math.max(0, Math.min(n - 1, Math.round(i)));
         // the tick shown again (a step past either end) changes nothing: stepped again, its animations would start over
         if (to === this.i && this.tracks.size) return;
+        // a jump (anything but the next tick) leaves the splats and bars of where it was
+        if (to !== this.i + 1)
+            for (const t of this.tracks.values()) {
+                t.hits = [];
+                t.hitAt = 0;
+            }
         this.i = to;
         const fr = this.frames[this.i];
         const now = performance.now();
