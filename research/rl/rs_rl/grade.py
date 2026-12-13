@@ -67,6 +67,7 @@ TEAM_ARGS = {"attack_speed": ATTACK_SPEED, "room": TEAM, "legs": {"inbound": 400
 BASELINE = "baseline"
 SLOW_S, SLOW_SEAT_S, SLOW_FIGHT_S = 5.0, 0.01, 0.05  # a frame's answer: 5 s, plus 10 ms a seat in it, at least 50 ms a fight
 KIT_S = 5.0  # a bot's answer to a kit frame
+GPU_SHARDS = 4  # the shards a GPU player's items are dealt over: a CUDA context each, kept few beside the trainers
 PROCS = max(1, len(os.sched_getaffinity(0) if hasattr(os, "sched_getaffinity") else range(os.cpu_count() or 1)) - 1)  # shards: the cores less one
 
 
@@ -104,7 +105,8 @@ class Player:
     failed: str | None = None
     errors: int = 0
     error: str | None = None
-    forkable = True  # may play in a forked shard (a model on the GPU may not)
+    forkable = True  # may play in a forked shard
+    gpu = False  # plays on the GPU: its own CUDA context in each process it plays in (sharded keeps those few)
 
     def forked(self, k: int) -> None:
         """In shard k's forked process, before it plays: take up anew what it may not share with this one."""
@@ -147,9 +149,11 @@ class Local(Player):
 
 
 class Policy(Player):
-    """One of our RL checkpoints (rs_rl.unified's entity policy), trusted and played in this process on [device], every
-    row of a step in one batch: a reference row on the board, not a competitor. [cap] is the share of the GPU's memory it
-    may take. A task the checkpoint does not load on marks it failed, the reason its status."""
+    """One of our RL checkpoints (rs_rl.unified's entity policy), trusted and played on [device], every row of a step in
+    one batch: a reference row on the board, not a competitor. It loads on the CPU and goes to [device] at its first
+    step, in the process that plays it, so the process that made it may fork with no CUDA context of its own. [cap] is
+    the share of the GPU's memory it may take. A task the checkpoint does not load on marks it failed, the reason its
+    status."""
 
     def __init__(self, name: str, checkpoint: str | pathlib.Path, task: str, device: str = "cuda", cap: float = 0.1):
         self.name, self.heads = name, len(Schema(task).heads)
@@ -159,19 +163,23 @@ class Policy(Player):
             from .env import for_task, load_contract
             from .unified import entity_policy
             contract = for_task(load_contract(), TASKS[task])
-            if device.startswith("cuda"):
-                self.forkable = False
-                torch.cuda.set_per_process_memory_fraction(cap)
-            self.policy = entity_policy(str(checkpoint), contract, device=device)
+            self.policy = entity_policy(str(checkpoint), contract, device="cpu")
         except Exception as e:  # noqa: BLE001 (a space the checkpoint has no mapping for, a missing file: its status)
             self.failed = f"does not play {task}: {type(e).__name__}: {e}"
             return
         self.obs = [(e["name"], tuple(e["shape"])) for e in contract["observation"]]
         self.masks = [(h["name"], int(h["n"])) for h in contract["actions"]["heads"]]
+        self.device, self.cap, self.gpu = device, cap, device.startswith("cuda")
 
     def act(self, rows, new, obs, masks, tick):
         if self.failed:
             return np.zeros((len(rows), self.heads), np.int32)
+        if self.policy.device != self.device:
+            import torch
+            if self.gpu:
+                torch.cuda.set_per_process_memory_fraction(self.cap)
+            self.policy.net.to(self.device)
+            self.policy.device = self.device
         n, o, m, at = len(rows), {}, {}, 0
         for name, shape in self.obs:
             size = int(np.prod(shape))
@@ -737,7 +745,8 @@ def sharded(run: Callable[[list, int], Any], work: list, players_of: Callable[[A
             procs: int | None = None) -> list:
     """[run] (items, threads) over [work] split across up to [procs] forked processes (PROCS by default), each taking up
     its items' players anew (Player.forked); the items with a player that may not fork play in this process meanwhile.
-    Each part's result, and the players' failures and errors as though all had played here."""
+    The items with a GPU player are dealt over GPU_SHARDS shards of their own, the rest over the others. Each part's
+    result, and the players' failures and errors as though all had played here."""
     procs = PROCS if procs is None else procs
     away = [w for w in work if all(p.forkable for p in players_of(w))]
     home = [w for w in work if not all(p.forkable for p in players_of(w))]
@@ -747,9 +756,13 @@ def sharded(run: Callable[[list, int], Any], work: list, players_of: Callable[[A
     players = list({id(p): p for w in away for p in players_of(w)}.values())
     ctx = multiprocessing.get_context("fork")
     shards = []
-    for k in range(n):
+    on_gpu = [w for w in away if any(p.gpu for p in players_of(w))]
+    rest = [w for w in away if not any(p.gpu for p in players_of(w))]
+    g = min(GPU_SHARDS, len(on_gpu), n - 1 if rest else n)
+    deal = [d for d in [on_gpu[k::g] for k in range(g)] + [rest[k::n - g] for k in range(n - g)] if d]
+    for k, items in enumerate(deal):
         got, put = ctx.Pipe(duplex=False)
-        proc = ctx.Process(target=_shard, args=(k, run, away[k::n], players, put), daemon=True)
+        proc = ctx.Process(target=_shard, args=(k, run, items, players, put), daemon=True)
         proc.start()
         put.close()
         shards.append((proc, got))

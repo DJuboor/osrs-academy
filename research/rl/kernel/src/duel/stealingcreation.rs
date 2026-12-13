@@ -3627,6 +3627,7 @@ impl Fight {
         out.info[3] = self.sg().scores[i] as f32;
         out.info[4] = mine as f32;
         out.info[5] = theirs as f32;
+        out.info[6] = self.sg().tally[i][T_GATHERED] as f32; // the clay it has gathered into its pack this game
         (out.info[8], out.info[9]) = (goals[t] as f32, goals[1 - t] as f32);
         out.info[11] = self.p[i].steps as f32;
         self.sc_observe(i, row, mask);
@@ -3803,5 +3804,32 @@ mod tests {
         f.tick += 100;
         assert!(!death_pulse(f, n), "the old death ends without touching the new familiar");
         assert!(g(f).fams[0].on && g(f).fams[0].dying < 0);
+    }
+
+    /// Seat 0 takes three clay of its team's store and puts them back on its table, twice. A withdrawal costs what the
+    /// deposit pays, but a score stops at 0 (StealingCreationGame.addScore): from 0 the first trip pays the clay's worth
+    /// and the second nets nothing. Neither counts as clay gathered (info 6), which a deposit's take alone raises.
+    #[test]
+    fn a_store_round_trip_pays_from_a_score_of_0_alone_and_never_counts_as_gathered() {
+        let mut k = Kernel::new(1, 2, 7, &[-1, -1], &[-2, -2], Cfg::default(), 0, 1);
+        let (mut rows, mut masks, mut outs) = (vec![0f32; 2 * ROW], vec![0i8; 2 * MASKS], vec![Out::default(); 2]);
+        k.reset(&mut rows, &mut masks, &mut outs);
+        let acts = vec![0i32; 2 * HEADS.len()];
+        k.step(&acts, &mut rows, &mut masks, &mut outs); // into the arena
+        let f = &mut k.fights[0];
+        let (t, clay) = (team(g(f).n, 0), KINDS[CLAY].item(2));
+        store_add(gm(f), t, clay, 3);
+        assert_eq!(g(f).scores[0], 0);
+        f.withdraw(0, clay, 3);
+        assert_eq!(g(f).scores[0], 0, "a withdrawal from 0 costs nothing");
+        f.deposit(0, 2);
+        assert_eq!(g(f).scores[0], worth(CLAY, 2, 3), "and its deposit pays");
+        f.withdraw(0, clay, 3);
+        f.deposit(0, 2);
+        assert_eq!(g(f).scores[0], worth(CLAY, 2, 3), "above 0 a trip nets nothing");
+        assert_eq!(g(f).tally[0][T_GATHERED], 0);
+        let d = (0..g(f).deps.len()).find(|&d| g(f).deps[d].stock > 0).unwrap();
+        take(f, 0, d);
+        assert_eq!(g(f).tally[0][T_GATHERED], 1, "a take is one clay gathered");
     }
 }

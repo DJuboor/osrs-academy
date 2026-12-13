@@ -233,6 +233,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--device", default="cuda", help="where a reference checkpoint runs")
     s.add_argument("--cuda-fraction", type=float, default=0.1, help="the share of the GPU's memory a checkpoint may take")
     s.add_argument("--only", nargs="+", choices=list(TASKS), help="refit these tasks alone, the others' rows kept from --out's board")
+    s.add_argument("--cache", type=pathlib.Path, help="where the games played are kept, played once each (default: games/ beside --out)")
     s = sub.add_parser("score", help="a checkpoint's Bench row against the panels alone, on the public practice seeds")
     s.add_argument("checkpoint")
     s.add_argument("--bench", type=pathlib.Path, required=True, help="the Bench's folder (its tasks' tests/panel and environment/practice)")
@@ -278,7 +279,8 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "board":
         from .leagueboard import board
         previous = json.loads(a.out.read_text()) if a.only and a.out.exists() else None
-        doc = board(a.jobs, a.tasks, a.seeds, a.reference, a.threads, a.user or None, a.device, a.cuda_fraction, a.only, previous)
+        doc = board(a.jobs, a.tasks, a.seeds, a.reference, a.threads, a.user or None, a.device, a.cuda_fraction, a.only, previous,
+                    cache=a.cache or a.out.parent / "games")
         a.out.write_text(json.dumps(doc, indent=1) + "\n")
         log.info("%s: %d rows", a.out, len(doc["rows"]))
     elif a.cmd == "score":

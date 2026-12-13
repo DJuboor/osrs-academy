@@ -102,26 +102,80 @@ def cost(tokens: dict, model: str, prices: dict) -> float | None:
     return round((fresh * p["input"] + tokens["cached"] * p.get("cached", p["input"]) + tokens["output"] * p["output"]) / 1e6, 4)
 
 
-def play(task: str, players: list[g.Player], seeds: dict, threads: int) -> dict:
-    """Every pair of players on the seeds (a round robin of groups in a round): the head-to-head record."""
-    got, _ = g.play(task, players, seeds, threads, kits=g.kits_for(task, seeds))
-    return g.h2h_scores(got, g.pairs([p.name for p in players])) if g.ARENAS[task].kind == "score" else got
+def sha_of(*parts: str | bytes | pathlib.Path) -> str:
+    """The sha256 of [parts] in order, a path's bytes for a path, each length-prefixed."""
+    h = hashlib.sha256()
+    for p in parts:
+        b = p.read_bytes() if isinstance(p, pathlib.Path) else p.encode() if isinstance(p, str) else p
+        h.update(len(b).to_bytes(8, "little") + b)
+    return h.hexdigest()
+
+
+def flipped(row: dict) -> dict:
+    """A match game's row from the other player's side."""
+    return row | {"a": row["b"], "b": row["a"], "result": {"win": "loss", "loss": "win"}.get(row["result"], row["result"])}
+
+
+def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, threads: int, path: pathlib.Path | None = None) -> dict:
+    """Every pair of players on the seeds (a round robin of groups in a round): the head-to-head record. With [path],
+    the games of a pair (a match's) or of a player alone (a score's) are kept there under the players' [ids] (a name
+    and what it plays), and only those not yet kept are played: a row added to the board plays its own games alone. A
+    round's groups are dealt from every player at once, so a round plays whole each time. A player that fails keeps
+    none of its games."""
+    kind = g.ARENAS[task].kind
+    kept = json.loads(path.read_text()) if path and path.is_file() else {}
+    if kind == "round" or path is None:
+        got, _ = g.play(task, players, seeds, threads, kits=g.kits_for(task, seeds))
+        return g.h2h_scores(got, g.pairs([p.name for p in players])) if kind == "score" else got
+    if kind == "score":
+        todo = [p for p in players if ids[p.name] not in kept]
+        got, _ = g.play(task, todo, seeds, threads) if todo else ({}, {})
+        kept |= {ids[n]: v for n, v in got.items() if not next(p for p in todo if p.name == n).failed}
+        scores = {p.name: got.get(p.name) or kept[ids[p.name]] for p in players}
+        out = g.h2h_scores(scores, g.pairs([p.name for p in players]))
+    else:
+        games: dict[tuple[str, str], list[dict]] = {}
+        todo = []
+        for a, b in g.pairs(players):
+            ab, ba = f"{ids[a.name]} {ids[b.name]}", f"{ids[b.name]} {ids[a.name]}"
+            if ab in kept or ba in kept:
+                games[a.name, b.name] = kept[ab] if ab in kept else [flipped(r) for r in kept[ba]]
+            else:
+                todo.append((a, b))
+        kits = g.kits_for(task, seeds)
+        for part in g.sharded(lambda part, th: g.match(task, part, seeds, th, kits), todo, list, threads):
+            for r in part:
+                games.setdefault((r["a"], r["b"]), []).append(r)
+        failed = {p.name for p in players if p.failed}
+        kept |= {f"{ids[a.name]} {ids[b.name]}": games[a.name, b.name] for a, b in todo
+                 if (a.name, b.name) in games and not {a.name, b.name} & failed}
+        out = g.h2h_duel([r for rs in games.values() for r in rs])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(kept) + "\n")
+    log.info("%s: %d of %d %s played, the rest kept", task, len(todo), len(players) if kind == "score" else len(g.pairs(players)),
+             "players" if kind == "score" else "pairs")
+    return out
 
 
 def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, refs: dict,
-             prices: dict, threads: int, user: str | None, device: str, cap: float) -> str:
-    """Every bot of [task] in one round robin on its private seeds, rated into [rows]: the seeds' sha256."""
+             prices: dict, threads: int, user: str | None, device: str, cap: float, cache: pathlib.Path | None = None) -> str:
+    """Every bot of [task] in one round robin on its private seeds, rated into [rows]: the seeds' sha256. With [cache],
+    the games already played on the task as it stands (its fingerprint, the seeds, the grader and the bots' runners)
+    are kept there and not played again (play)."""
     seeds, sha = g.seeds_of(seeds_dir / f"{task}.json")
     schema = Schema(task)
     panel_dir = tasks_dir / task / "tests" / "panel"
     panel_names = json.loads((panel_dir / "panel.json").read_text())["panel"]
     players: list[g.Player] = g.local_bots(panel_dir, schema, panel_names)
     kind = {n: "panel" for n in panel_names}
+    plays = {n: panel_dir / f"{n}.py" for n in panel_names}  # what each bot plays: its file, a checkpoint for ours
     for name, ref in refs.items():
         if "policy" in ref:  # one of our checkpoints, on every task (a task it does not play: its status says why)
             players.append(g.Policy(name, ref["policy"], task, device, cap))
+            plays[name] = pathlib.Path(ref["policy"])
         elif task in ref:
             players.append(g.Sandboxed(name, ref[task], task, user=user))
+            plays[name] = pathlib.Path(ref[task])
         else:
             continue
         kind[name] = "reference"
@@ -129,9 +183,14 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     for name, s in mine.items():
         players.append(g.Sandboxed(name, s["bot"], task, user=user) if s["bot"].is_file() else g.Absent(name, "no bot handed in"))
         kind[name] = "check" if s["agent"] in ("oracle", "nop") else "bench"  # Harbor's self-checks: shown, never ranked
+        plays[name] = s["bot"]
     log.info("%s: %d bots on %s seeds", task, len(players), sha[:12])
     ok = [p for p in players if not p.failed]
-    h2h = play(task, ok, seeds, threads)
+    path = None
+    if cache:
+        here = pathlib.Path(g.__file__).parent
+        path = cache / f"{task}-{sha_of(fingerprint(task, tasks_dir), sha, *(here / f for f in ('grade.py', 'botrun.py', 'unified.py')))[:16]}.json"
+    h2h = play(task, ok, {p.name: sha_of(p.name, plays[p.name])[:16] for p in ok}, seeds, threads, path)
     for p in players:
         p.close()
     rated = [p for p in ok if not p.failed]  # a bot that failed during play is out of the fit
@@ -169,11 +228,12 @@ def kept(task: str, rows: dict[str, dict], previous: dict) -> str:
 
 def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, reference: pathlib.Path | None = None,
           threads: int = 4, user: str | None = "nobody", device: str = "cuda", cap: float = 0.1,
-          only: list[str] | None = None, previous: dict | None = None, current: dict[str, str] | None = None) -> dict:
+          only: list[str] | None = None, previous: dict | None = None, current: dict[str, str] | None = None,
+          cache: pathlib.Path | None = None) -> dict:
     """The board: every task with private seeds refitted, or [only] those, the rest of the tasks' rows kept from the
     [previous] board as they stand. The headlines and ranks cover every task on the board. A session is ranked only
     on its task's [current] fingerprint (by default the tasks' as they are under [tasks_dir]); a stale one sits below
-    the ranked rows."""
+    the ranked rows. The games played are kept in [cache] (fit_task)."""
     refit = [t for t in TASKS if (only is None or t in only) and (seeds_dir / f"{t}.json").exists()]
     current = current if current is not None else {t: fingerprint(t, tasks_dir) for t in refit}
     found = sessions(jobs, current)
@@ -184,7 +244,7 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
     seeds_hash = {}
     for task in TASKS:
         if task in refit:
-            seeds_hash[task] = fit_task(task, rows, found, tasks_dir, seeds_dir, refs, prices, threads, user, device, cap)
+            seeds_hash[task] = fit_task(task, rows, found, tasks_dir, seeds_dir, refs, prices, threads, user, device, cap, cache)
         elif previous and task in previous.get("seeds_sha256", {}):
             seeds_hash[task] = kept(task, rows, previous)
     names = list(seeds_hash)

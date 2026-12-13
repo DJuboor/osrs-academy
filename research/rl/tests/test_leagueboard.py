@@ -154,3 +154,43 @@ def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_
     assert zuk["rating"] == 0.0 and zuk["status"] == "does not play zuk"
     assert doc["headline"] == round(jad["rating"] / len(lb.TASKS), 1) and len(doc["missing"]) == len(lb.TASKS) - 2
     assert json.loads((tmp_path / "row" / "headline.json").read_text()) == doc
+
+
+def test_a_row_added_to_the_board_plays_its_own_games_alone_the_rest_kept(tmp_path, monkeypatch):
+    # Given a match task and a score task, each game's result decided by the players' names
+    from rs_rl import grade as g
+    played = []
+
+    class Bot(g.Player):
+        def __init__(self, name):
+            self.name = name
+
+    def match(task, pairings, seeds, threads, kits=None):
+        played.extend((a.name, b.name) for a, b in pairings)
+        return [{"a": a.name, "b": b.name, "seed": 0, "side": s, "ticks": 1, "result": "win" if a.name < b.name else "loss"}
+                for a, b in pairings for s in (0, 1)]
+
+    def play(task, players, seeds, threads, against=None, kits=None):
+        played.extend(p.name for p in players)
+        return {p.name: [float(ord(p.name[0]))] for p in players}, {}
+    monkeypatch.setattr(g, "PROCS", 1)
+    monkeypatch.setattr(g, "match", match)
+    monkeypatch.setattr(g, "play", play)
+    old = [Bot(n) for n in ("b", "c", "d")]
+    ids = {n: n + "0" for n in "abcd"}
+    for task in ("bounty-hunter", "jad"):
+        path = tmp_path / f"{task}.json"
+        lb.play(task, old, ids, {}, 1, path)
+        played.clear()
+        # When a row is added before the others, a second time with its bot changed
+        got = lb.play(task, [Bot("a"), *old], ids, {}, 1, path)
+        first = list(played)
+        played.clear()
+        lb.play(task, [Bot("a"), *old], ids | {"a": "a1"}, {}, 1, path)
+        # Then each time it alone plays (its pairs, or itself), and the record is the whole round robin's
+        if task == "jad":
+            assert first == ["a"] and played == ["a"]
+            assert got == g.h2h_scores({n: [float(ord(n))] for n in "abcd"}, g.pairs(list("abcd")))
+        else:
+            assert first == [("a", "b"), ("a", "c"), ("a", "d")] == played
+            assert got == {a: {b: [2, 0, 0] for b in "abcd" if b > a} for a in "abc"}
