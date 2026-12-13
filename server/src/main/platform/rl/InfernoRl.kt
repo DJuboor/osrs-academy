@@ -180,6 +180,7 @@ object InfernoRl {
 
     fun begin(e: Episodes.Episode, p: Player, stepTicks: Int = 0): Map<String, Any?> {
         p.removeAttribute(DEAD)
+        p.settings.setRunToggled(true) // a player runs in the Inferno, as the kernel's does (zuk.rs): every start, a restart's too (which turns run off)
         val f = Fight(e.task)
         fights[e] = f
         f.kc = Inferno.killCount(p)

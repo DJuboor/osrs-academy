@@ -986,7 +986,7 @@ object Env {
             }
             platform.agent.Agents.atTickEnd {
                 eps.indices.map { i ->
-                    val e = episodes[names[i]]!!
+                    val e = if (acts[i] == null) episodes[names[i]] ?: eps[i] else eps[i]
                     (if (acts[i] == null && agents[i].player != null) begin(e, agents[i], 1) + mapOf("reward" to 0.0, "terminated" to false, "truncated" to false,
                         "info" to mutableMapOf<String, Any?>("did" to "reset", "reset" to true, "success" to false, "steps" to 0, "ticks" to 0, "return" to 0.0, "events" to emptyList<String>()))
                     else settle(e, agents[i], if (e.pacedAt == 0) 1 else maxOf(1, GameWorld.ticks - e.pacedAt), did[i])).also {
@@ -1107,6 +1107,7 @@ object Env {
                 200 to pack(act(player, v, (int(args, "ticks") ?: 1).coerceIn(0, 1_000_000), (int(args, "delay") ?: 0).coerceIn(0, 1_000_000)))
             }
         } catch (e: Exception) {
+            (e.cause ?: e).takeIf { it !is ToolError }?.let { core.api.log(Env::class.java, core.tools.Log.ERR, "env_step: ${it.stackTraceToString().take(4000)}") } // a fault, not a refusal: where it threw
             400 to ((e.cause ?: e).let { if (it is ToolError) it.message else "${it::class.java.simpleName}: ${it.message}" } ?: "error").toByteArray()
         }
         ex.responseHeaders.add("Content-Type", if (status == 200) "application/octet-stream" else "text/plain")
