@@ -2,6 +2,7 @@ package core.live
 
 import content.minigame.duel.DuelSession
 import content.minigame.duel.RatedDuel
+import MockSession
 import core.game.component.Component
 import core.game.interaction.InterfaceListeners
 import core.game.node.entity.player.Player
@@ -88,6 +89,17 @@ class RatedDuelTest {
         assertTrue(fighting(a) && Seat.seated(a) && Seat.seated(b), "both Accept: the match, in the drawn kit")
         val m = Ladder.state(a.username)["match"] as Map<*, *>
         assertEquals(Ladder.KITS, m["ladder"])
+    }
+
+    @Test fun aRatedOfferIsItsOwnChatLine() {
+        val (a, b, c) = listOf("rdla", "rdlb", "rdlc").map { TestUtils.getMockPlayer(it) }
+        try {
+            fun lines() = core.net.packet.PacketWriteQueue.flush().let { (b.details.session as MockSession).getPacketsWithOpcode(70).map { String(it, Charsets.ISO_8859_1) } }
+            assertTrue(a.requestManager.request(b, RatedDuel.REQUEST))
+            assertTrue(lines().any { it.contains("rdla:duelrated:", ignoreCase = true) }, "the client draws it as \"wishes to duel with you (rated)\": ${lines()}")
+            assertTrue(c.requestManager.request(b, content.minigame.duel.DuelArenaActivity.FRIEND_REQUEST))
+            assertTrue(lines().any { it.contains("rdlc:duelfriend:", ignoreCase = true) }, "a friendly offer keeps its own: ${lines()}")
+        } finally { listOf(a, b, c).forEach { it.close() } }
     }
 
     @Test fun theSearchListsOnlyTheLaddersItems() {

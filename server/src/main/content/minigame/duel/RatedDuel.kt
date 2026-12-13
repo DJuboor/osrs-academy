@@ -62,7 +62,8 @@ object RatedDuel {
 
     // ---- the challenge ----
 
-    val REQUEST = RequestType("Sending rated duel offer...", ":duelfriend:", object : RequestModule {
+    /** The offer, its own chat line at the other's client ("wishes to duel with you (rated)", Accept challenge as a friendly offer's). */
+    val REQUEST = RequestType("Sending rated duel offer...", ":duelrated:", object : RequestModule {
         override fun open(player: Player?, target: Player?) = accepted(player!!, target!!)
     })
 
