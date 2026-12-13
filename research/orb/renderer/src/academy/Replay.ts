@@ -245,6 +245,7 @@ export function shortName(raw?: string | null): string {
             (m[4] && m[4] !== "1" ? ` v${m[4]}` : "") +
             (m[5] ? ` #${m[5]}` : "")
         );
+    if (/^r\d+-\S+$/.test(s)) return s; // an RL checkpoint's own name (r39-v4p-s2-u01114)
     const seat = /^(.*[a-z].*) (\d+)$/i.exec(s);
     if (seat && !/ v$/.test(seat[1])) return `${cap(seat[1])} #${seat[2]}`;
     return cap(s);
@@ -259,6 +260,13 @@ export function rowTitle(r: { id?: string | null; title: string; arena?: string;
     if (!r.winner) return b ? `${a} and ${b} drew` : a;
     const w = shortName(r.winner);
     return `${w} beat ${w === a ? b : a}`;
+}
+
+/** A list's row of a Bench run, whose task its list's chip already says: the bot and the seed, "Haiku 5.5 · seed 0"; any
+ *  other row its rowTitle. */
+export function listTitle(r: { id?: string | null; title: string; arena?: string; a?: string; b?: string; winner?: string | null; seed?: number | null }): string {
+    if (!r.a || !(r.id?.startsWith("bench-") || /^[^:]+: /.test(r.title))) return rowTitle(r);
+    return shortName(r.a) + (r.seed != null ? ` · seed ${r.seed}` : "");
 }
 
 /** The kit of each side at every tick (a frame carries a kit only when it changed). */

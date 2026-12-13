@@ -5,7 +5,7 @@
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { BOSSES, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, marks, rowTitle, shortName, taskName, taskOf } from "./Replay";
+import { BOSSES, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, shortName, taskName, taskOf } from "./Replay";
 import { PanelData, SidePanel } from "./SidePanel";
 import { Entity, PHONE } from "./AcademyRenderer";
 import "./ReplayPanel.css";
@@ -22,6 +22,8 @@ export type ReplayRow = {
     winner?: string | null;
     at?: number;
     ticks?: number;
+    /** A Bench run's seed, and the seeds it is of (practice, median or best) in [why] */
+    seed?: number | null;
 };
 /** The list a replay was played from, for Prev and Next. */
 export type Queue = { label: string; items: ReplayRow[] };
@@ -46,6 +48,8 @@ const SPEEDS: [number, string][] = [
 const LOG_LINES = 5;
 const MARK_PX = 26; // a mark's width on the strip: marks nearer than this fold into one
 
+/** Why a row is listed; a Bench run's seed is in its title, so "practice seed 0" says "practice". */
+const why = (r: ReplayRow) => (r.seed != null ? r.why?.replace(/ seed \d+$/, "") : r.why);
 const wl = (v?: [number, number] | string) => (Array.isArray(v) ? `${v[0]}-${v[1]}` : v || "");
 
 /** Redraws [of]'s panels as it changes (its version, asked every [ms]). */
@@ -475,8 +479,11 @@ export function ReplayBox({
                                 .filter((r): r is ReplayRow => !!r)
                                 .map((r) => (
                                     <div key={r.id!} className="live-player rp-row" title={r.title} onClick={() => play(r, queue)}>
-                                        <span className="live-name">{rowTitle(r)}</span>
-                                        <span className="live-dim">{r.why}</span>
+                                        <span className="rp-title">
+                                            {r.icon ? <Icon src={`item/${r.icon}`} /> : <span className="rp-icon" />}
+                                            <span className="live-name">{listTitle(r)}</span>
+                                        </span>
+                                        <span className="live-dim">{why(r)}</span>
                                     </div>
                                 ))}
                             <div className="live-step rp-pad">
@@ -598,9 +605,9 @@ export function ReplaysBox(props: {
             >
                 <span className="rp-title">
                     {r.icon ? <Icon src={`item/${r.icon}`} /> : <span className="rp-icon" />}
-                    <span className="live-name">{rowTitle(r)}</span>
+                    <span className="live-name">{listTitle(r)}</span>
                 </span>
-                <span className="live-dim">{r.why}</span>
+                <span className="live-dim">{why(r)}</span>
             </div>
         ));
     const section = (label: string) => <div className="rp-section live-dim">{label}</div>;
@@ -624,7 +631,7 @@ export function ReplaysBox(props: {
                             </span>
                             <span className="live-name">{r.title.split(" v ").map(shortName).join(" v ")}</span>
                         </span>
-                        <span className="live-dim">{r.why}</span>
+                        <span className="live-dim">{why(r)}</span>
                     </div>
                 ))}
                 {section("Worth watching")}
