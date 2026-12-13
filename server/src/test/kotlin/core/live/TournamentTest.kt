@@ -151,6 +151,8 @@ class TournamentTest {
         assertEquals("running", b.state); assertEquals(8, b.seeds.size); assertEquals(4, b.seeds.count { it == null }, "byes fill the empty seats")
         // seeds 1-4 meet the byes, then 1 meets 4 and 2 meets 3
         win(qs[0], qs[3]); win(qs[1], qs[2])
+        // a round's winner still looking at the duel's victory screen is fetched for the next, not walked over
+        qs[0].interfaceManager.open(core.game.component.Component(633))
         win(qs[1], qs[0])
         stepUntil(10) { coins(qs[1]) > 5000 - fee }
         assertEquals("done", b.state); assertEquals(listOf("tnbr2", "tnbr1"), b.placed.take(2).map { it.name() })

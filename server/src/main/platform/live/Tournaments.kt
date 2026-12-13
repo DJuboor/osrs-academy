@@ -275,11 +275,12 @@ object Tournaments {
 
     private fun online(s: Place): Player? = Repository.getPlayerByName(s.character)?.takeIf { it.isActive }
 
-    /** Whether [s]'s character can start a match now. */
+    /** Whether [s]'s character can start a match now. An open interface (the last round's victory screen) does not
+     *  hold it back: the match closes it as a Ladder match does. */
     private fun ready(s: Place): Boolean {
         val p = online(s) ?: return false
         if (Ladder.champion(s.entrant)) return platform.rl.Env.idle(p) && Ladder.matchOf(s.character) == null
-        return Ladder.free(p) && Ladder.mayTake(p) && Ladder.matchOf(s.character) == null && !p.interfaceManager.isOpened
+        return Ladder.free(p) && Ladder.mayTake(p) && Ladder.matchOf(s.character) == null
     }
 
     private fun step(b: Bracket) {
