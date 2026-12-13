@@ -21,7 +21,7 @@ fn fnv(row: &[f32]) -> String {
 }
 
 /// Each game's steps replayed (all of them where a game holds whole).
-const UPTO: [usize; 9] = [usize::MAX; 9];
+const UPTO: [usize; 10] = [usize::MAX; 10];
 
 #[test]
 fn the_role_kits_are_the_engines() {
