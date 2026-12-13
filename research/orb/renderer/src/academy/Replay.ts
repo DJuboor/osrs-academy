@@ -40,6 +40,16 @@ export type Frame = {
     p?: Shot[] | null;
     /** A team game's score when it changed, by team as the game names them (newer replays). */
     s?: Record<string, number> | null;
+    /** Castle Wars' standards by team (the score's keys), on the first frame and when one changed; null unchanged. */
+    f?: Record<string, Standard> | null;
+};
+/** A Castle Wars standard: on its stand, carried (by the entity named), or dropped on a tile. */
+export type Standard = { state: "stand" | "carried" | "dropped"; by?: string; x?: number; y?: number; z?: number };
+/** Each team's stand (CastleWarsTeam: the stand with its standard, the empty stand, the dropped standard; the stand's
+ *  tile) as content/minigame/castlewars has them. */
+const STANDS: Record<string, { full: number; empty: number; dropped: number; at: [number, number, number] }> = {
+    Saradomin: { full: 4902, empty: 4377, dropped: 4900, at: [2429, 3074, 3] },
+    Zamorak: { full: 4903, empty: 4378, dropped: 4901, at: [2370, 3133, 3] },
 };
 /** A projectile: its spot animation, its source and target tiles, whom it flies from and at, its start and end heights
  *  (a quarter of fine units, as the packet carries them), the client cycles until it shows and until it lands, its
@@ -430,6 +440,8 @@ export class Replay {
     /** On a jump, the splats the ticks before it left (hitsBefore), for the ones the tick shown draws. */
     private carried?: Map<string, { hits: Hit[]; hitAt: number }>;
     private simTick = -1;
+    /** The standards' scenery shown (standards), as its key. */
+    private locs?: string;
     /** The first tick the client ran from (its entities face the way that tick has them). */
     private simFrom = 0;
     private loop = 0;
@@ -519,6 +531,8 @@ export class Replay {
 
     stop(): void {
         if (this.body?.chunks?.length) this.renderer.academySetChunks([]);
+        if (this.locs) this.renderer.academySetLocs(undefined);
+        this.locs = undefined;
         if (this.renderer.academyLive === this) this.renderer.academyLive = undefined;
         this.renderer.academyHoldMaps = false;
         this.renderer.academyTurnOnly = false;
@@ -570,7 +584,29 @@ export class Replay {
             this.step({ ...e, look: e.look ?? (e.id != null ? { npc: e.id } : undefined) }, now);
         }
         for (const k of [...this.tracks.keys()]) if (!here.has(k)) this.tracks.delete(k);
+        this.standards();
         this.version++;
+    }
+
+    /** The scenery the standards leave at the tick shown, as the server changes it: a stand emptied while its standard
+     *  is away, a dropped standard on its tile (a carried one is the carrier's weapon). A replay without the record
+     *  keeps the map's. */
+    private standards(): void {
+        let at: Record<string, Standard> | undefined;
+        for (let k = this.i; k >= 0 && !at; k--) at = this.frames[k]?.f ?? undefined;
+        if (!at && !this.locs) return;
+        const swap: number[][] = [],
+            added: number[][] = [];
+        for (const [team, f] of Object.entries(at ?? {})) {
+            const st = STANDS[team];
+            if (!st || f.state === "stand") continue;
+            swap.push([...st.at, st.full, st.empty]);
+            if (f.state === "dropped" && f.x != null && f.y != null) added.push([st.dropped, f.x, f.y, f.z ?? 0, 10, 0]);
+        }
+        const key = JSON.stringify([swap, added]);
+        if (key === (this.locs ?? JSON.stringify([[], []]))) return;
+        this.locs = key;
+        this.renderer.academySetLocs(swap.length || added.length ? { added, gone: [], swap } : undefined);
     }
 
     toggle(): void {
