@@ -210,6 +210,24 @@ def test_the_served_checkpoint_plays_jad_as_a_reference_and_deals_damage():
 
 
 @kernel
+@pytest.mark.skipif(not CHECKPOINT.exists() or sys.platform != "linux", reason="the served checkpoint is on the host (/runs)")
+def test_a_checkpoint_on_a_gpu_this_process_holds_plays_its_pairings_here_not_in_a_fork():
+    import torch
+    if not torch.cuda.is_available():
+        pytest.skip("no GPU")
+    # Given the served checkpoint and two panel bots, in a process that holds a CUDA context (a score task played here)
+    task = "duel-kits"
+    p = g.Policy("rl", CHECKPOINT, task, device="cuda")
+    torch.zeros(1, device="cuda")
+    bots = g.local_bots(BENCH / task / "tests" / "panel", Schema(task), ["baseline", "starter"])
+    # When the three play their pairings over three shards
+    _, raw = g.play(task, [p] + bots, g.draw_seeds(task, 1, np.random.default_rng(2)), 2, procs=3)
+    # Then every pairing plays, the checkpoint's in this process
+    assert not p.failed, p.failed
+    assert {(r["a"], r["b"]) for r in raw["fights"]} == {(a.name, b.name) for a, b in g.pairs([p] + bots)}
+
+
+@kernel
 def test_play_sharded_over_processes_is_play_in_one():
     # Given three of bounty-hunter's panel bots on two seeds
     task = "bounty-hunter"
@@ -231,7 +249,8 @@ def test_a_gpu_players_items_play_in_shards_of_their_own_and_every_item_once():
     ckpt, bots = Bot("ckpt", gpu=True), [Bot(f"b{i}") for i in range(10)]
     work = [(ckpt, b) for b in bots] + g.pairs(bots)
     # When they are sharded over eight processes
-    parts = g.sharded(lambda items, th: [(os.getpid(), [p.name for p in w]) for w in items], work, list, 1, procs=8)
+    parts = g.sharded(lambda items, th: [(os.getpid(), [p.name for p in w]) for w in items], work, list, 1, procs=8,
+                        gpu_shards=g.GPU_SHARDS)
     played = [x for part in parts for x in part]
     # Then the checkpoint's items play in GPU_SHARDS processes and the bots' alone in the others, each item once
     on_gpu = {pid for pid, names in played if "ckpt" in names}

@@ -75,7 +75,7 @@ TEAM_ARGS = {"attack_speed": ATTACK_SPEED, "room": TEAM, "legs": {"inbound": 400
 BASELINE = "baseline"
 SLOW_S, SLOW_SEAT_S, SLOW_FIGHT_S = 5.0, 0.01, 0.05  # a frame's answer: 5 s, plus 10 ms a seat in it, at least 50 ms a fight
 KIT_S = 5.0  # a bot's answer to a kit frame
-GPU_SHARDS = 4  # the shards a GPU player's items are dealt over: a CUDA context each, kept few beside the trainers
+GPU_SHARDS = 4  # the board's shards for a GPU player's items: a CUDA context each, kept few beside the trainers
 PROCS = max(1, len(os.sched_getaffinity(0) if hasattr(os, "sched_getaffinity") else range(os.cpu_count() or 1)) - 1)  # shards: the cores less one
 
 
@@ -178,6 +178,12 @@ class Policy(Player):
         self.obs = [(e["name"], tuple(e["shape"])) for e in contract["observation"]]
         self.masks = [(h["name"], int(h["n"])) for h in contract["actions"]["heads"]]
         self.device, self.cap, self.gpu = device, cap, device.startswith("cuda")
+
+    @property
+    def forkable(self) -> bool:
+        """Not once this process holds a CUDA context: a process forked from it cannot take one up."""
+        import torch
+        return not (self.gpu and torch.cuda.is_initialized())
 
     def act(self, rows, new, obs, masks, tick):
         if self.failed:
@@ -864,11 +870,12 @@ def kits_for(task: str, seeds: dict) -> Callable | None:
 
 
 def sharded(run: Callable[[list, int], Any], work: list, players_of: Callable[[Any], list[Player]], threads: int,
-            procs: int | None = None) -> list:
+            procs: int | None = None, gpu_shards: int = 1) -> list:
     """[run] (items, threads) over [work] split across up to [procs] forked processes (PROCS by default), each taking up
     its items' players anew (Player.forked); the items with a player that may not fork play in this process meanwhile.
-    The items with a GPU player are dealt over GPU_SHARDS shards of their own, the rest over the others. Each part's
-    result, and the players' failures and errors as though all had played here."""
+    The items with a GPU player are dealt over [gpu_shards] shards of their own (a CUDA context each: one by default, as
+    a scorer's groups beside the trainers run several at once), the rest over the others. Each part's result, and the
+    players' failures and errors as though all had played here."""
     procs = PROCS if procs is None else procs
     away = [w for w in work if all(p.forkable for p in players_of(w))]
     home = [w for w in work if not all(p.forkable for p in players_of(w))]
@@ -880,7 +887,7 @@ def sharded(run: Callable[[list, int], Any], work: list, players_of: Callable[[A
     shards = []
     on_gpu = [w for w in away if any(p.gpu for p in players_of(w))]
     rest = [w for w in away if not any(p.gpu for p in players_of(w))]
-    g = min(GPU_SHARDS, len(on_gpu), n - 1 if rest else n)
+    g = min(gpu_shards, len(on_gpu), n - 1 if rest else n)
     deal = [d for d in [on_gpu[k::g] for k in range(g)] + [rest[k::n - g] for k in range(n - g)] if d]
     for k, items in enumerate(deal):
         got, put = ctx.Pipe(duplex=False)

@@ -157,7 +157,8 @@ def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, t
             else:
                 todo.append((a, b))
         kits = g.kits_for(task, seeds)
-        for part in g.sharded(lambda part, th: g.match(task, part, seeds, th, kits), todo, list, threads):
+        for part in g.sharded(lambda part, th: g.match(task, part, seeds, th, kits), todo, list, threads,
+                              gpu_shards=g.GPU_SHARDS):
             for r in part:
                 games.setdefault((r["a"], r["b"]), []).append(r)
         failed = {p.name for p in players if p.failed}
