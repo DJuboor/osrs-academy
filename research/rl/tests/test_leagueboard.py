@@ -1,6 +1,10 @@
-"""The board's sessions from Harbor's jobs, and a session's cost at list prices."""
+"""The board's sessions from Harbor's jobs, a session's cost at list prices, and a run of some tasks refitting those alone, and a
+session on a task changed since ranked no longer."""
 import json
+import pathlib
+import shutil
 
+from rs_rl import leagueboard as lb
 from rs_rl.leagueboard import cost, sessions
 
 
@@ -31,3 +35,88 @@ def test_a_sessions_cost_prices_cached_tokens_apart_and_an_unpriced_model_none()
     prices = {"claude-opus-5-5": {"input": 4.0, "cached": 0.2, "output": 20.0}}
     assert cost({"input": 1_000_000, "cached": 500_000, "output": 100_000}, "anthropic/claude-opus-5-5", prices) == 2.0 + 0.1 + 2.0
     assert cost({"input": 1, "cached": 0, "output": 1}, "someone/else", prices) is None
+
+
+def test_a_run_of_one_task_refits_it_alone_and_keeps_the_other_tasks_rows(tmp_path, monkeypatch):
+    # Given a board of jad and graardor
+    def cell(r):
+        return {"rating": r, "lo": r - 50, "hi": r + 50, "games": 10}
+    previous = {"tasks": ["jad", "graardor"], "seeds_sha256": {"jad": "j0", "graardor": "g0"}, "rows": [
+        {"name": "m@high", "kind": "bench", "model": "m", "effort": "high", "agent": "claude-code",
+         "tasks": {"jad": cell(900.0), "graardor": cell(800.0)},
+         "sessions": [{"task": "jad", "job": "a", "tokens": {}, "cost_usd": 1.0}, {"task": "graardor", "job": "b", "tokens": {}, "cost_usd": 3.0}]},
+        {"name": "baseline", "kind": "panel", "tasks": {"jad": cell(1000.0), "graardor": cell(1000.0)}}]}
+    # When graardor alone is run again, its fit rating m@high at 1100
+    refits = []
+
+    def fit_task(task, rows, *_):
+        refits.append(task)
+        rows.setdefault("m@high", {"name": "m@high", "kind": "bench", "tasks": {}})["tasks"][task] = cell(1100.0)
+        rows["m@high"].setdefault("sessions", []).append({"task": task, "job": "c", "tokens": {}, "cost_usd": 5.0})
+        rows.setdefault("baseline", {"name": "baseline", "kind": "panel", "tasks": {}})["tasks"][task] = cell(1000.0)
+        return "g1"
+    monkeypatch.setattr(lb, "fit_task", fit_task)
+    seeds = tmp_path / "seeds"
+    seeds.mkdir()
+    for t in ("jad", "graardor"):
+        (seeds / f"{t}.json").write_text("{}")
+    doc = lb.board(tmp_path / "jobs", tmp_path, seeds, only=["graardor"], previous=previous, current={})
+    # Then graardor alone was refitted, jad's rows stand as they were, and the headline covers both tasks
+    assert refits == ["graardor"]
+    assert doc["tasks"] == ["jad", "graardor"] and doc["seeds_sha256"] == {"jad": "j0", "graardor": "g1"}
+    m = next(r for r in doc["rows"] if r["name"] == "m@high")
+    assert m["tasks"]["jad"]["rating"] == 900.0 and m["tasks"]["graardor"]["rating"] == 1100.0
+    assert m["headline"] == 1000.0 and m["rank"] == 1 and m["model"] == "m"
+    assert sorted(s["job"] for s in m["sessions"]) == ["a", "c"] and m["cost_usd"] == 3.0
+
+
+def test_a_session_on_another_fingerprint_is_shown_stale_and_never_ranked(tmp_path, monkeypatch):
+    # Given two models' graardor sessions: one on the task as it is, one on an older task, and one from before
+    # fingerprints were kept
+    for job, model, fp in (("a", "m/now", "f" * 64), ("b", "m/old", "0" * 64), ("c", "m/older", None)):
+        trial(tmp_path, job, "graardor", model, "high")
+        if fp:
+            (tmp_path / job / lb.FINGERPRINT).write_text(json.dumps({"task": "graardor", "fingerprint": fp}))
+
+    def fit_task(task, rows, found, *_):  # the refit: every session rated, the stale ones above the current
+        for i, s in enumerate(sorted(found.values(), key=lambda s: s["stale"])):
+            rows[s["name"]] = {"name": s["name"], "kind": "bench", "tasks": {task: {"rating": 900.0 + 100 * i, "lo": 0.0, "hi": 0.0}}}
+            rows[s["name"]] |= {"stale": True} if s["stale"] else {}
+        return "g1"
+    monkeypatch.setattr(lb, "fit_task", fit_task)
+    seeds = tmp_path / "seeds"
+    seeds.mkdir()
+    (seeds / "graardor.json").write_text("{}")
+    doc = lb.board(tmp_path, tmp_path, seeds, current={"graardor": "f" * 64})
+    # Then the current session alone is ranked, first; the stale ones sit below it, marked, with the fingerprint they had
+    rows = [(r["name"], r.get("rank"), r.get("stale", False)) for r in doc["rows"]]
+    assert rows[0] == ("m/now@high", 1, False)
+    assert sorted(rows[1:]) == [("m/old@high (stale 00000000)", None, True), ("m/older@high (stale)", None, True)]
+    found = lb.sessions(tmp_path, {"graardor": "f" * 64})
+    assert found[("m/old@high (stale 00000000)", "graardor")]["fingerprint"] == "0" * 64
+
+
+def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel_or_seeds(tmp_path):
+    # Given a copy of research/rl's Bench, kernel and bot view
+    rl = tmp_path / "rl"
+    src = pathlib.Path(__file__).resolve().parents[1]
+    for f in ("contract.json", "rs_rl/kernel.py", "rs_rl/botview.py", "kernel/Cargo.toml", "kernel/Cargo.lock", "league/bench/guide.md"):
+        (rl / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(src / f, rl / f)
+    shutil.copytree(src / "kernel" / "src", rl / "kernel" / "src")
+    shutil.copytree(src / "league" / "bench" / "graardor", rl / "league" / "bench" / "graardor")
+    bench = rl / "league" / "bench"
+    first = lb.fingerprint("graardor", bench)
+    # When the hidden panel, the private seeds' hash, the recorded yardstick and the offline snapshot change, it holds
+    (bench / "graardor" / "tests" / "panel" / "baseline.py").write_text("class Bot: pass\n")
+    (bench / "graardor" / "tests" / "seeds.sha256").write_text("0" * 64)
+    (bench / "graardor" / "environment" / "practice" / "yardstick.json").write_text("{}")
+    (bench / "graardor" / "environment" / "snapshot").mkdir()
+    (bench / "graardor" / "environment" / "snapshot" / "wiki.db").write_text("x")
+    assert lb.fingerprint("graardor", bench) == first
+    # And the instruction, a practice opponent, the guide or the kernel each move it
+    for f in ("graardor/instruction.md", "graardor/environment/practice/opponents/rando.py", "guide.md", "../../kernel/src/lib.rs"):
+        (bench / f).write_text((bench / f).read_text() + "\n")
+        moved = lb.fingerprint("graardor", bench)
+        assert moved != first, f
+        first = moved

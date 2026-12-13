@@ -10,11 +10,15 @@ session of counts 0), the interval the mean of the task intervals' ends. Cost is
 prices (prices.json beside the tasks), the mean over the row's sessions. The panel's bots and reference.json's
 are rows too, unranked: they show where the Bench bots stand. A reference is a bot.py a task ({task: bot.py}, played as
 a handed-in bot) or one of our RL checkpoints ({"policy": checkpoint}, rs_rl.grade.Policy: every task, on [device]
-with [cap] of its memory; a task it does not play shows why).
+with [cap] of its memory; a task it does not play shows why). A run of some tasks refits only those, the other tasks'
+rows kept from the board as it stands. A session is ranked only while its task is as the session saw it (fingerprint:
+the instruction, the environment, the guide, the schema and the kernel); an older one stays on the board, marked stale
+with the fingerprint it had, below the ranked rows.
 """
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import logging
 import pathlib
@@ -28,8 +32,36 @@ from .botview import TASKS, Schema
 log = logging.getLogger("rs_rl.leagueboard")
 
 
-def sessions(jobs: pathlib.Path) -> dict[tuple[str, str], dict]:
-    """Each (row, task)'s latest finished trial: its row's name, model, effort and agent, its bot.py and its tokens."""
+FINGERPRINT = "fingerprint.json"  # beside a job's trials: {"task", "fingerprint"} of the session it ran (bench.sh writes it)
+
+
+def fingerprint(task: str, bench: pathlib.Path) -> str:
+    """The sha256 of everything a [task] session sees and plays in: its instruction, its environment (the starter, the
+    practice opponents, the public seeds), the bot writer's guide, `academy describe`'s schema and the kernel with its
+    bot view (rs_rl's kernel.py and botview.py, contract.json). The hidden panel, the private seeds, the grader and
+    the recorded yardstick (the baseline's play) are left out: a refit replays those."""
+    from . import botview
+    bench = bench.resolve()
+    rl = bench.parent.parent
+    env = bench / task / "environment"
+    files = [bench / task / "instruction.md", bench / "guide.md", rl / "contract.json", rl / "rs_rl" / "kernel.py",
+             rl / "rs_rl" / "botview.py", rl / "kernel" / "Cargo.toml", rl / "kernel" / "Cargo.lock"]
+    files += sorted(p for p in env.rglob("*") if p.is_file() and "__pycache__" not in p.parts
+                    and p.relative_to(env).parts[0] != "snapshot" and p.relative_to(env) != pathlib.Path("practice", "yardstick.json"))
+    files += sorted(p for p in (rl / "kernel" / "src").rglob("*") if p.is_file())
+    h = hashlib.sha256()
+    for f in files:
+        for part in (str(f.relative_to(rl)).encode(), f.read_bytes()):
+            h.update(len(part).to_bytes(8, "little") + part)
+    described = botview.Schema(task).describe().encode()
+    h.update(len(described).to_bytes(8, "little") + described)
+    return h.hexdigest()
+
+
+def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[tuple[str, str], dict]:
+    """Each (row, task)'s latest finished trial: its row's name, model, effort and agent, its bot.py and its tokens.
+    With the tasks' [current] fingerprints, a session run on another (or before fingerprints were kept) is stale: a
+    row of its own (its name marked stale), shown but never ranked."""
     found: dict[tuple[str, str], dict] = {}
     for result in sorted(jobs.glob("*/*/result.json"), key=lambda p: (p.stat().st_mtime, str(p))):
         r = json.loads(result.read_text())
@@ -41,9 +73,15 @@ def sessions(jobs: pathlib.Path) -> dict[tuple[str, str], dict]:
         model = cfg.get("model_name") or ""
         effort = (cfg.get("kwargs") or {}).get("reasoning_effort") or ""
         name = (model or agent) + (f"@{effort}" if effort else "")
+        mark = trial.parent / FINGERPRINT
+        fp = json.loads(mark.read_text())["fingerprint"] if mark.is_file() else None
+        stale = current is not None and r["task_name"] in current and fp != current[r["task_name"]]
+        if stale:
+            name += f" (stale {fp[:8]})" if fp else " (stale)"
         ctx = (r.get("agent_result") or {})
         found[(name, r["task_name"])] = {
             "name": name, "model": model, "effort": effort, "agent": agent, "trial": str(trial), "job": trial.parent.name,
+            "fingerprint": fp, "stale": stale,
             "bot": trial / "artifacts" / "app" / "bot.py",
             "tokens": {"input": ctx.get("n_input_tokens") or 0, "cached": ctx.get("n_cache_tokens") or 0, "output": ctx.get("n_output_tokens") or 0},
             "reward": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
@@ -66,56 +104,85 @@ def play(task: str, players: list[g.Player], seeds: dict, threads: int) -> dict:
     return g.h2h_scores(got, g.pairs([p.name for p in players])) if g.ARENAS[task].kind == "score" else got
 
 
+def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, refs: dict,
+             prices: dict, threads: int, user: str | None, device: str, cap: float) -> str:
+    """Every bot of [task] in one round robin on its private seeds, rated into [rows]: the seeds' sha256."""
+    seeds, sha = g.seeds_of(seeds_dir / f"{task}.json")
+    schema = Schema(task)
+    panel_dir = tasks_dir / task / "tests" / "panel"
+    panel_names = json.loads((panel_dir / "panel.json").read_text())["panel"]
+    players: list[g.Player] = g.local_bots(panel_dir, schema, panel_names)
+    kind = {n: "panel" for n in panel_names}
+    for name, ref in refs.items():
+        if "policy" in ref:  # one of our checkpoints, on every task (a task it does not play: its status says why)
+            players.append(g.Policy(name, ref["policy"], task, device, cap))
+        elif task in ref:
+            players.append(g.Sandboxed(name, ref[task], task, user=user))
+        else:
+            continue
+        kind[name] = "reference"
+    mine = {s["name"]: s for (_, t), s in found.items() if t == task}
+    for name, s in mine.items():
+        players.append(g.Sandboxed(name, s["bot"], task, user=user) if s["bot"].is_file() else g.Absent(name, "no bot handed in"))
+        kind[name] = "check" if s["agent"] in ("oracle", "nop") else "bench"  # Harbor's self-checks: shown, never ranked
+    log.info("%s: %d bots on %s seeds", task, len(players), sha[:12])
+    ok = [p for p in players if not p.failed]
+    h2h = play(task, ok, seeds, threads)
+    for p in players:
+        p.close()
+    rated = [p for p in ok if not p.failed]  # a bot that failed during play is out of the fit
+    keep = {p.name for p in rated}
+    h2h = {a: {b: v for b, v in row.items() if b in keep} for a, row in h2h.items() if a in keep}
+    r, ci = g.rate(h2h)
+    for p in players:
+        row = rows.setdefault(p.name, {"name": p.name, "kind": kind[p.name], "tasks": {}})
+        s = mine.get(p.name)
+        if s:
+            row |= {"model": s["model"], "effort": s["effort"], "agent": s["agent"]} | ({"stale": True} if s["stale"] else {})
+            row.setdefault("sessions", []).append({"task": task, "job": s["job"], "fingerprint": s["fingerprint"], "tokens": s["tokens"],
+                                                   "cost_usd": cost(s["tokens"], s["model"], prices)})
+        if p.name in keep:
+            row["tasks"][task] = {"rating": round(r[p.name], 1), "lo": round(ci[p.name][0], 1), "hi": round(ci[p.name][1], 1),
+                                  **{k: v for k, v in g.tally(h2h, p.name).items() if k in ("games", "win_share", "score_share")}}
+        else:
+            row["tasks"][task] = {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": p.failed or "failed"}
+    return sha
+
+
+def kept(task: str, rows: dict[str, dict], previous: dict) -> str:
+    """[task]'s rows from a [previous] board, unrefitted, into [rows]: the seeds' sha256 it was fitted on."""
+    for old in previous["rows"]:
+        if task not in old["tasks"]:
+            continue
+        row = rows.setdefault(old["name"], {"name": old["name"], "kind": old["kind"], "tasks": {}})
+        row |= {k: old[k] for k in ("model", "effort", "agent", "stale") if k in old}
+        row["tasks"][task] = old["tasks"][task]
+        sessions = [s for s in old.get("sessions", []) if s["task"] == task]
+        if sessions:
+            row.setdefault("sessions", []).extend(sessions)
+    return previous["seeds_sha256"][task]
+
+
 def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, reference: pathlib.Path | None = None,
-          threads: int = 4, user: str | None = "nobody", device: str = "cuda", cap: float = 0.1) -> dict:
-    found = sessions(jobs)
+          threads: int = 4, user: str | None = "nobody", device: str = "cuda", cap: float = 0.1,
+          only: list[str] | None = None, previous: dict | None = None, current: dict[str, str] | None = None) -> dict:
+    """The board: every task with private seeds refitted, or [only] those, the rest of the tasks' rows kept from the
+    [previous] board as they stand. The headlines and ranks cover every task on the board. A session is ranked only
+    on its task's [current] fingerprint (by default the tasks' as they are under [tasks_dir]); a stale one sits below
+    the ranked rows."""
+    refit = [t for t in TASKS if (only is None or t in only) and (seeds_dir / f"{t}.json").exists()]
+    current = current if current is not None else {t: fingerprint(t, tasks_dir) for t in refit}
+    found = sessions(jobs, current)
     prices_path = tasks_dir / "prices.json"
     prices = json.loads(prices_path.read_text())["models"] if prices_path.exists() else {}
     refs = json.loads(reference.read_text()) if reference and reference.exists() else {}
     rows: dict[str, dict[str, Any]] = {}
     seeds_hash = {}
     for task in TASKS:
-        if not (seeds_dir / f"{task}.json").exists():
-            continue
-        seeds, sha = g.seeds_of(seeds_dir / f"{task}.json")
-        seeds_hash[task] = sha
-        schema = Schema(task)
-        panel_dir = tasks_dir / task / "tests" / "panel"
-        panel_names = json.loads((panel_dir / "panel.json").read_text())["panel"]
-        players: list[g.Player] = g.local_bots(panel_dir, schema, panel_names)
-        kind = {n: "panel" for n in panel_names}
-        for name, ref in refs.items():
-            if "policy" in ref:  # one of our checkpoints, on every task (a task it does not play: its status says why)
-                players.append(g.Policy(name, ref["policy"], task, device, cap))
-            elif task in ref:
-                players.append(g.Sandboxed(name, ref[task], task, user=user))
-            else:
-                continue
-            kind[name] = "reference"
-        mine = {s["name"]: s for (_, t), s in found.items() if t == task}
-        for name, s in mine.items():
-            players.append(g.Sandboxed(name, s["bot"], task, user=user) if s["bot"].is_file() else g.Absent(name, "no bot handed in"))
-            kind[name] = "check" if s["agent"] in ("oracle", "nop") else "bench"  # Harbor's self-checks: shown, never ranked
-        log.info("%s: %d bots on %s seeds", task, len(players), sha[:12])
-        ok = [p for p in players if not p.failed]
-        h2h = play(task, ok, seeds, threads)
-        for p in players:
-            p.close()
-        rated = [p for p in ok if not p.failed]  # a bot that failed during play is out of the fit
-        keep = {p.name for p in rated}
-        h2h = {a: {b: v for b, v in row.items() if b in keep} for a, row in h2h.items() if a in keep}
-        r, ci = g.rate(h2h)
-        for p in players:
-            row = rows.setdefault(p.name, {"name": p.name, "kind": kind[p.name], "tasks": {}})
-            s = mine.get(p.name)
-            if s:
-                row |= {"model": s["model"], "effort": s["effort"], "agent": s["agent"]}
-                row.setdefault("sessions", []).append({"task": task, "job": s["job"], "tokens": s["tokens"], "cost_usd": cost(s["tokens"], s["model"], prices)})
-            if p.name in keep:
-                row["tasks"][task] = {"rating": round(r[p.name], 1), "lo": round(ci[p.name][0], 1), "hi": round(ci[p.name][1], 1),
-                                      **{k: v for k, v in g.tally(h2h, p.name).items() if k in ("games", "win_share", "score_share")}}
-            else:
-                row["tasks"][task] = {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": p.failed or "failed"}
+        if task in refit:
+            seeds_hash[task] = fit_task(task, rows, found, tasks_dir, seeds_dir, refs, prices, threads, user, device, cap)
+        elif previous and task in previous.get("seeds_sha256", {}):
+            seeds_hash[task] = kept(task, rows, previous)
     names = list(seeds_hash)
     for row in rows.values():
         got = [row["tasks"].get(t, {"rating": 0.0, "lo": 0.0, "hi": 0.0}) for t in names]
@@ -124,10 +191,10 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
         row["headline_hi"] = round(float(np.mean([x["hi"] for x in got])), 1)
         costs = [s["cost_usd"] for s in row.get("sessions", []) if s["cost_usd"] is not None]
         row["cost_usd"] = round(float(np.mean(costs)), 2) if costs else None
-    ordered = sorted(rows.values(), key=lambda x: -x["headline"])
+    ordered = sorted(rows.values(), key=lambda x: (x.get("stale", False), -x["headline"]))
     rank = 0
     for row in ordered:
-        if row["kind"] == "bench":
+        if row["kind"] == "bench" and not row.get("stale"):
             rank += 1
             row["rank"] = rank
     return {"benchmark": "academy-league", "season": 1, "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
