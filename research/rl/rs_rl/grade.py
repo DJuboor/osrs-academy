@@ -17,6 +17,10 @@ The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bol
 - score (alone on each seed, of two bots the higher score wins; score_of): jad, zuk, graardor and zilyana (a trip from
   the bank), corp (a whole team's trip).
 
+Each task has a measurement (measure: what the score or result stands for, uncapped by any panel): Jad's and Zuk's kill
+rate and kill time, a boss's kills an hour and damage a tick, a duel's or a PvP game's win rate against its opponents,
+a team game's captures, points or fighters standing and its margin over the other side.
+
 Every opponent meets on the same seeds: each pairing, group or bot is its own kernel batch reset from the seeds' master
 seed, so a seed's game starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo), a draw half a win:
 the panel among itself with its baseline at 1000, then the handed-in bot against the panel's ratings held fixed, with a
@@ -57,6 +61,7 @@ DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, 
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
 SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True}  # a boss trip from the bank, the hour's first
 DUEL_TICKS, JAD_TICKS, ZUK_TICKS, TRIP_TICKS = 1000, 1500, 4000, 3000
+HOUR = 6000  # an hour's game ticks
 CW_SEATS = CL_SEATS = 40  # twenty a side
 CL_TICKS = 1000  # a knock-out war's budget (ClanWarsRl.BUDGET): it has no clock of its own
 SC_SEATS = 40  # twenty a side, the game's most (StealingCreation.MAX_TEAM)
@@ -445,6 +450,16 @@ def outcome(task: str, info: np.ndarray, a: list[int], b: list[int], acc: dict[s
     raise ValueError(f"{task} is no match")
 
 
+# a match task's count beside its result, side a's and side b's (info 4 and 5 of a side's row): what the game itself
+# scores, uncapped by its win
+MARGINS = {"castle-wars": "captures", "stealing-creation": "points", "clan-wars": "fighters standing", "fist-of-guthix": "charges"}
+
+
+def margin(task: str, info: np.ndarray, a: list[int]) -> dict[str, float]:
+    """A match's count (MARGINS) for side a and against it, from the last step's info; nothing for a task without one."""
+    return {"for": float(info[a[0], 4]), "against": float(info[a[0], 5])} if task in MARGINS else {}
+
+
 def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2, kits: Callable | None = None) -> list[dict]:
     """Each pairing's games on every seed, from either side (game q is seed q // 2 with the first player on side q % 2,
     its seats s with s % 2 == q % 2): a row a game with the first player's result. [kits] (pairing, seed, the seat's
@@ -489,7 +504,7 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
             for q in np.flatnonzero(live[g] & ended):
                 ra, rb = side_rows[0][q], side_rows[1][q]
                 out.append({"a": a.name, "b": b.name, "seed": int(q // 2), "side": int(q % 2), "ticks": t + 1,
-                            "result": outcome(task, env.info, ra, rb, acc[g])})
+                            "result": outcome(task, env.info, ra, rb, acc[g])} | margin(task, env.info, ra))
                 live[g][q] = False
             prev[g] = ended & ~live[g]
     for g, (a, b) in enumerate(pairings):
@@ -592,9 +607,20 @@ def _standing(info: np.ndarray) -> float:
     return 1.0 - left if 0.0 < left <= 1.0 else 0.0
 
 
-def scored(task: str, players: list[Player], seeds: dict, threads: int = 2) -> dict[str, list[float]]:
-    """Each player alone on every seed (its whole team of `seats` rows where the task is a team's), scored (score_of).
-    A one-player fight ends at its end; a team's runs the whole budget, a member that falls coming back in (a new Bot)."""
+def fact_of(task: str, info: np.ndarray, kills: float, dealt: float) -> dict[str, float]:
+    """A PvE fight's measurement (measure's) from its last step's info: Jad's and Zuk's whether he died and the game
+    ticks it took; a trip's kills (a team's counted as they fell, [kills]), the boss damage it dealt ([dealt], summed a
+    step) and the game ticks it lasted (a seat's step may span several; a team's trip runs the whole budget)."""
+    if task in ("jad", "zuk"):
+        return {"killed": float(info[2] > 0), "ticks": float(info[10] if task == "jad" else info[8])}
+    solo = task in ("graardor", "zilyana")
+    return {"kills": float(info[24]) if solo else kills, "dealt": float(dealt), "ticks": float(info[6]) if solo else float(ARENAS[task].ticks)}
+
+
+def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, facts: dict | None = None) -> dict[str, list[float]]:
+    """Each player alone on every seed (its whole team of `seats` rows where the task is a team's), scored (score_of);
+    each seed's measurement (fact_of) into [facts] by player where given. A one-player fight ends at its end; a team's
+    runs the whole budget, a member that falls coming back in (a new Bot)."""
     arena = ARENAS[task]
     n, seats = n_seeds(seeds), arena.seats
     rows_n = n * seats
@@ -604,7 +630,8 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2) -> d
         env.reset(seed=int(seeds["master"]))
         heads = env.single_action_space.shape[0]
         live, prev = np.ones(n, bool), np.zeros(rows_n, bool)
-        got, kills = np.zeros(n), np.zeros(n)
+        got, kills, dealt = np.zeros(n), np.zeros(n), np.zeros(n)
+        seen: list[dict] = [{}] * n
         fresh = list(range(rows_n))
         for t in range(arena.ticks + 2):
             rows = [r for r in range(rows_n) if live[r // seats] and not prev[r]]
@@ -617,9 +644,12 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2) -> d
             fresh = list(np.flatnonzero(prev))
             env.tick(acts)
             ended = (env.term | env.trunc).astype(bool)
+            # a team's seats each see the boss's whole fall in a tick (its hitpoints before and after): the most of them
+            dealt += live * np.maximum(env.info[:, 0], 0.0).reshape(n, seats).max(1)
             if seats == 1:
                 for r in np.flatnonzero(live & ended):
                     got[r] = score_of(task, env.info[r])
+                    seen[r] = fact_of(task, env.info[r], 0.0, dealt[r])
                     live[r] = False
                 prev = ended
             else:
@@ -629,10 +659,78 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2) -> d
                     for q in np.flatnonzero(live):
                         standing = [r for r in range(q * seats, (q + 1) * seats) if not ended[r]]
                         got[q] = score_of(task, env.info[standing[0] if standing else q * seats], float(kills[q]))
+                        seen[q] = fact_of(task, env.info[q * seats], float(kills[q]), dealt[q])
                         live[q] = False
                 prev = ended & np.repeat(live, seats)
         out[player.name] = [round(float(x), 6) for x in got]
+        if facts is not None:
+            facts[player.name] = seen
         env.close()
+    return out
+
+
+# ---- the measurement: what a task's score or result stands for, uncapped ----
+
+def mean_ci(x: list[float] | np.ndarray, reps: int = 2000) -> list[float] | None:
+    """[x]'s mean with its 95% percentile bootstrap interval (a fixed draw: the same numbers give the same interval);
+    None for no values."""
+    x = np.asarray(x, float)
+    if not len(x):
+        return None
+    b = x[np.random.default_rng(0).integers(0, len(x), (reps, len(x)))].mean(axis=1)
+    return [round(float(v), 4) for v in (x.mean(), np.quantile(b, 0.025), np.quantile(b, 0.975))]
+
+
+def games_of(rows: list[dict], name: str, against: set[str] | None = None) -> list[dict]:
+    """[name]'s games in match or round rows, each from its side: the other player, seed, side, its result and (a task
+    with MARGINS) its count and the other side's; with [against] only the games against those players."""
+    flip = {"win": "loss", "loss": "win", "draw": "draw"}
+    out = []
+    for r in rows:
+        if name not in (r["a"], r["b"]) or r["a"] == r["b"]:
+            continue
+        mine = r["a"] == name
+        other = r["b"] if mine else r["a"]
+        if against is not None and other not in against:
+            continue
+        g = {"opponent": other, "seed": r["seed"], "side": r["side"], "result": r["result"] if mine else flip[r["result"]]}
+        if "for" in r:
+            g |= {"for": r["for"], "against": r["against"]} if mine else {"for": r["against"], "against": r["for"]}
+        out.append(g)
+    return out
+
+
+def measure(task: str, got: list[dict]) -> dict[str, Any]:
+    """A task's measurement over [got], each with its mean and 95% interval: a scored task's seed facts (fact_of) give
+    Jad's and Zuk's kill rate and kill time (the mean ticks of the kills), a boss's kills an hour (its kills in the
+    budget, at an hour's pace) and damage a tick; a match's or round's games (games_of) give the win rate and score
+    share (a draw half), and a task with MARGINS its count, the other side's and the margin."""
+    if ARENAS[task].kind == "score":
+        got = [f for f in got if f]
+        if task in ("jad", "zuk"):
+            kills = [f["ticks"] for f in got if f["killed"]]
+            return {"fights": len(got), "kill_rate": mean_ci([f["killed"] for f in got]), "kill_ticks": mean_ci(kills)}
+        return {"fights": len(got), "kills_per_hour": mean_ci([f["kills"] * HOUR / ARENAS[task].ticks for f in got]),
+                "damage_per_tick": mean_ci([f["dealt"] / max(1.0, f["ticks"]) for f in got])}
+    out: dict[str, Any] = {"games": len(got), "win_rate": mean_ci([g["result"] == "win" for g in got]),
+                           "score_share": mean_ci([{"win": 1.0, "draw": 0.5, "loss": 0.0}[g["result"]] for g in got])}
+    if task in MARGINS and got:
+        out |= {"count": MARGINS[task], "for": mean_ci([g["for"] for g in got]), "against": mean_ci([g["against"] for g in got]),
+                "margin": mean_ci([g["for"] - g["against"] for g in got])}
+    return out
+
+
+def said(task: str, m: dict[str, Any]) -> str:
+    """A measurement in a few words (the board's cell, the yardstick's line)."""
+    def pct(v: list[float] | None) -> str:
+        return "-" if v is None else f"{100 * v[0]:.0f}%"
+    if "kill_rate" in m:
+        return f"{pct(m['kill_rate'])} killed" + (f", {m['kill_ticks'][0]:,.0f} ticks a kill" if m["kill_ticks"] else "")
+    if "kills_per_hour" in m:
+        return "-" if m["kills_per_hour"] is None else f"{m['kills_per_hour'][0]:.2f} kills an hour, {m['damage_per_tick'][0]:.2f} damage a tick"
+    out = f"{pct(m['win_rate'])} won"
+    if "margin" in m:
+        out += f", {m['for'][0]:.1f} {m['count']} to {m['against'][0]:.1f}"
     return out
 
 
@@ -802,13 +900,16 @@ def _shard(k: int, run: Callable[[list, int], Any], items: list, players: list[P
 def play(task: str, players: list[Player], seeds: dict, threads: int, against: Player | None = None, kits: Callable | None = None,
          procs: int | None = None) -> tuple[dict, dict]:
     """[players] among themselves, or [against] each of them (each group of the rest with it, in a round): the
-    head-to-head record and the raw games (match, round) or scores (score); the pairings, groups or players sharded over
-    [procs] processes (sharded)."""
+    head-to-head record and the raw games (match, round) or scores and their seeds' facts (score); the pairings, groups
+    or players sharded over [procs] processes (sharded)."""
     arena = ARENAS[task]
     if arena.kind == "score":
-        parts = sharded(lambda ps, th: scored(task, ps, seeds, th), players if against is None else [against], lambda p: [p], threads, procs)
-        scores = {name: got for part in parts for name, got in part.items()}
-        return scores, {"scores": scores}
+        def run(ps: list[Player], th: int) -> tuple[dict, dict]:
+            facts: dict[str, list[dict]] = {}
+            return scored(task, ps, seeds, th, facts), facts
+        parts = sharded(run, players if against is None else [against], lambda p: [p], threads, procs)
+        scores = {name: got for part, _ in parts for name, got in part.items()}
+        return scores, {"scores": scores, "facts": {name: f for _, part in parts for name, f in part.items()}}
     if arena.kind == "round":
         k = n_seeds(seeds)
         gs = groups(players, arena.seats, k, np.random.default_rng(int(seeds["master"]) % (1 << 32))) if against is None else \
@@ -834,18 +935,19 @@ def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threa
     got, raw = play(task, panel, seeds, threads, against=bot, kits=kits)
     if ARENAS[task].kind == "score":
         scores = got | panel_raw["scores"]
-        return h2h_scores(scores, [(bot.name, p.name) for p in panel]), {"scores": {bot.name: scores[bot.name]}}
+        return h2h_scores(scores, [(bot.name, p.name) for p in panel]), {"scores": {bot.name: scores[bot.name]}, "facts": raw["facts"]}
     return got, raw
 
 
 def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_path: str | pathlib.Path, out: str | pathlib.Path,
           published: str | None = None, threads: int = 2, user: str | None = "nobody") -> dict:
     """Grade [bot_py] (None: no bot handed in) on [task]; writes out/grade.json and out/reward.json and returns the
-    reward. The panel is panel_dir's bots, panel_dir/panel.json naming them in order (the baseline first)."""
+    reward. The panel is panel_dir's bots, panel_dir/panel.json naming them in order (the baseline first); grade.json
+    also holds the bot's
+    measurement on the seeds (measure: against the panel, for a match or round)."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     seeds, sha = seeds_of(seeds_path)
-    schema = Schema(task)
     doc: dict[str, Any] = {"task": task, "seeds_sha256": sha, "seeds_published": published, "seeds_match": published in (None, sha)}
     bot: Player
     if not bot_py or not pathlib.Path(bot_py).is_file():
@@ -855,13 +957,15 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
     t0 = time.monotonic()
     if not bot.failed:
         names = json.loads((pathlib.Path(panel_dir) / "panel.json").read_text())["panel"]
-        panel = local_bots(panel_dir, schema, names)
+        panel = local_bots(panel_dir, Schema(task), names)
         kits = kits_for(task, seeds)
         panel_h2h, panel_raw = play_panel(task, panel, seeds, threads, kits)
         ratings, _ = rate(panel_h2h)
         mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
         bot.close()
-        doc |= {"panel": {n: ratings[n] for n in names}, "panel_errors": {p.name: p.errors for p in panel if p.errors}, "h2h": mine, "results": raw}
+        got = raw["facts"]["bot"] if ARENAS[task].kind == "score" else games_of(raw["fights"], "bot")
+        doc |= {"panel": {n: ratings[n] for n in names}, "panel_errors": {p.name: p.errors for p in panel if p.errors}, "h2h": mine, "results": raw,
+                "measurement": measure(task, got)}
     if bot.failed:
         doc |= {"status": bot.failed, "rating": 0.0, "interval": [0.0, 0.0], "win_share": 0.0, "score_share": 0.0}
     else:

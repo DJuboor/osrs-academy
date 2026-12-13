@@ -66,6 +66,35 @@ def test_a_trips_score_keeps_rising_with_its_kills_and_the_damage_on_the_next():
     assert all(b > a for a, b in zip(got, got[1:])), got
 
 
+def test_the_measurement_of_kills_is_their_rate_and_time_and_of_trips_kills_an_hour():
+    # Given four Zuk fights, two kills
+    zuk = [{"killed": 1.0, "ticks": 1000.0}, {"killed": 1.0, "ticks": 3000.0}, {"killed": 0.0, "ticks": 4000.0}, {"killed": 0.0, "ticks": 2500.0}]
+    m = g.measure("zuk", zuk)
+    # Then half were killed, a kill took 2,000 ticks on average, and the interval holds the mean
+    assert m["kill_rate"][0] == 0.5 and m["kill_ticks"][0] == 2000.0
+    assert m["kill_rate"][1] <= 0.5 <= m["kill_rate"][2]
+    assert g.said("zuk", m) == "50% killed, 2,000 ticks a kill"
+    # And a trip of the 3,000-tick budget with three kills is six an hour, its damage over the ticks it lasted
+    trip = g.measure("graardor", [{"kills": 3.0, "dealt": 600.0, "ticks": 3000.0}])
+    assert trip["kills_per_hour"][0] == 6.0 and trip["damage_per_tick"][0] == 0.2
+
+
+def test_the_measurement_of_games_is_the_win_rate_and_a_team_games_margin_from_each_side():
+    # Given two Castle Wars games of a against b, b's side of the count kept in the row
+    rows = [{"a": "a", "b": "b", "seed": 0, "side": 0, "result": "win", "for": 3.0, "against": 1.0},
+            {"a": "a", "b": "b", "seed": 0, "side": 1, "result": "loss", "for": 0.0, "against": 2.0},
+            {"a": "a", "b": "c", "seed": 0, "side": 0, "result": "draw", "for": 1.0, "against": 1.0}]
+    # Then b's games are its own side of them, and its measurement against a alone
+    games = g.games_of(rows, "b", {"a"})
+    assert [x["result"] for x in games] == ["loss", "win"] and games[0]["for"] == 1.0
+    m = g.measure("castle-wars", games)
+    assert m["win_rate"][0] == 0.5 and m["margin"][0] == 0.0 and m["for"][0] == 1.5
+    assert g.said("castle-wars", m) == "50% won, 1.5 captures to 1.5"
+    # And a duel has no count, only its win rate and score share
+    duel = g.measure("duel-kits", g.games_of(rows, "a"))
+    assert "margin" not in duel and duel["score_share"][0] == pytest.approx(0.5)
+
+
 @pytest.mark.parametrize("task, cols, a_wins", [
     ("bounty-hunter", {(0, 2): 1}, "win"),  # side a killed
     ("bounty-hunter", {(1, 4): 1}, "win"),  # side b left by a portal
