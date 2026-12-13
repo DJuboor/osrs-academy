@@ -136,3 +136,35 @@ def test_a_net_for_a_narrower_space_widens_with_its_weights_in_place_and_new_inp
     assert torch.equal(big["heads.q.weight"][:, :d + 10], small["heads.q.weight"]) and big["heads.q.weight"][:, d + 10:].abs().sum() == 0
     # And the widened state loads into the net as it is now, the new heads at their initialisation
     assert not set(n.load_state_dict(big, strict=False).missing_keys) - {k for k in sd if k.startswith(tuple(f"heads.mlps.{h}." for h in range(10, len(SIZES))))}
+
+
+def test_a_held_walk_goes_on_until_the_seat_stops_is_hurt_starts_over_or_stays():
+    from rs_rl.moe import Hold
+    # Given five seats that each send a walk to a goto target on tick 0 (the last a step: no hold), at delay 1
+    h, at, d = Hold(5), torch.arange(5), torch.ones(5, dtype=torch.long)
+    sent = torch.zeros((5, len(NAMES)), dtype=torch.long)
+    sent[:4, NAMES.index("goto")], sent[4, NAMES.index("step")] = torch.tensor([2, 3, 4, 5]), 1
+    xy, hp, no = torch.zeros((5, 2)), torch.ones(5), torch.zeros(5, dtype=torch.bool)
+    h.on(at, xy, hp, d, no)
+    h.after(at, no, sent, no)
+    # When none has moved yet (within its delay), then the fourth's act stays, the second seat is hurt, the third
+    # starts over, and the first walks on a while and stops
+    first = h.on(at, xy, hp, d, no)
+    h.after(at, first, torch.zeros_like(sent), torch.tensor([False, False, False, True, False]))
+    xy[0, 0], hp[1] = 0.1, 0.5
+    later = h.on(at, xy, hp, d, torch.tensor([False, False, True, False, False]))
+    h.after(at, later, torch.zeros_like(sent), no)
+    for _ in range(Hold.GRACE + 1):
+        xy[0, 0] += 0.1
+        last = h.on(at, xy, hp, d, no)
+        h.after(at, last, torch.zeros_like(sent), no)
+    # Then each goto walk holds through its delay; the stay ends the fourth's at once; hurt and started over end theirs;
+    # the step never holds; and the first, still moving, holds on
+    assert first.tolist() == [True, True, True, True, False]
+    assert later.tolist() == [True, False, False, False, False] and last.tolist() == [True, False, False, False, False]
+    # And once it stops past its delay it has arrived: the hold ends
+    assert h.on(at, xy, hp, d, no).tolist() == [False] * 5
+    # And a walk sent elsewhere than the one under way counts as a switch
+    walk = torch.zeros((1, len(NAMES)), dtype=torch.long)
+    walk[0, NAMES.index("goto")] = 3
+    assert h.after(at[:1], torch.tensor([False]), walk, torch.tensor([False])).tolist() == [True]

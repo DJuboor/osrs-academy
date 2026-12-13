@@ -296,8 +296,9 @@ def test_stealing_creation_maps_its_players_to_actors_and_its_heads_both_ways():
     hp = e.cols["actor"].index("hitpoints")
     assert np.allclose(tok["actor"][:, 0, hp], 0.2) and np.allclose(tok["actor"][:, 5, hp], 1.2)
     assert tok["present"][:, 1:1 + ACTORS].tolist() == [[True, False, False, False, False, True, False, False]] * 4
-    # And its heads go to the union and back: a walk to the class-3 deposit, gather, a staff at the kiln, a cast at
-    # slot 2, protect from melee; a walk to a barrier ring, a barrier shaped, a take from the bow table, a pickpocket
+    # And its heads go to the union and back unchanged, as a bot's (a baseline's, a Bench bot's) are sent, staying acts
+    # beside a walk too: a walk to the class-3 deposit, gather, a staff at the kiln, a cast at slot 2, protect from
+    # melee; a walk to a barrier ring, a barrier shaped, a take from the bow table, a pickpocket
     s = np.zeros((7, len(src.heads)), np.int64)
     s[:, src.heads.index("go")] = [12, 3, 9, 0, 0, 22, 23]
     s[:, src.heads.index("act")] = [0, 1, 4, 5, 8, 16, 29]
@@ -305,10 +306,12 @@ def test_stealing_creation_maps_its_players_to_actors_and_its_heads_both_ways():
     s[:, src.heads.index("fight")] = [0, 0, 2, 1, 0, 0, 0]
     s[:, src.heads.index("target")] = [0, 0, 3, 1, 0, 0, 0]
     s[:, src.heads.index("prayer")] = [3, 0, 4, 0, 0, 0, 0]
-    assert (src.to_source(src.from_source(s, obs), obs, settle=False) == s).all()
-    # And as sent, the gather's step is none (a walk would cancel it), the rest as they were
-    sent = src.to_source(src.from_source(s, obs), obs)
-    assert sent[1, src.heads.index("go")] == 0 and (np.delete(sent, 1, 0) == np.delete(s, 1, 0)).all()
+    assert (src.to_source(src.from_source(s, obs), obs) == s).all()
+    # And a learned policy's draw of them is sent settled: the gather's step none (a walk would cancel it), and the cast's
+    # walk too (a walk's tick sends no fight); the rest as they were
+    sent = src.to_source(src.settle(src.from_source(s, obs)), obs)
+    go = src.heads.index("go")
+    assert sent[1, go] == 0 and sent[2, go] == 0 and (np.delete(sent, [1, 2], 0) == np.delete(s, [1, 2], 0)).all()
     # And the masks open the union's options one to one: the goto head the go head's walks, make the kiln's kinds
     m = {k["name"]: np.zeros((1, *k["shape"]), np.int8) for k in src.space["masks"]}
     for h in m:

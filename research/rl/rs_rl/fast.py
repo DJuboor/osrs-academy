@@ -63,14 +63,14 @@ from .ego import EgoNet
 from .diagnose import capture
 from .diagnose import diagnose as diagnose_skills
 from .diagnose import record as record_skills
-from .entity import ACTORS, CAP, ITEM_KINDS, MOVES, NAMES as UNION_NAMES, PENDING, SIZES, STAY_KIND, STAYS, TOKENS, WALKS, Entity, Source
+from .entity import ACTORS, CAP, ITEM_KINDS, MOVES, PENDING, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, TOKENS, WALKS, Entity, Source, staying
 from .env import for_task
 from .kernel import BOSSES as SEAT_ALL
 from .kernel import KITS, PORTED, SEAT_BOSSES, TEAM_TASKS, KernelCavesEnv, KernelJadEnv, KernelSeatEnv, KernelZukEnv
 from .skills import EAT_AT
 from .latency import Latency, Reaction
 from .league import CAP as PVM_CAP
-from .moe import Dense, Embed, Encoder, EntityNet, build, split_widths
+from .moe import Dense, Embed, Encoder, EntityNet, Hold, build, split_widths
 from .ppo import RewardNorm
 from .unified import ME, NAMES, SCRIPTED, SPEC, VER, BossGroup, Trainer, draw_shares, grown, hold, lesson_rates, passed, resumed, save_whole, to_flat
 from .unified import parser as unified_parser
@@ -424,7 +424,12 @@ class Wire:
         self.kit, self.fight = named_cols("kit"), named_cols("fight")  # a duel's kit and fight columns in the raw row (under_terms, R24's ice waste)
         self.columns = {e["name"]: named_cols(e["name"]) for e in src.space["observation"] if "columns" in e}  # every named entry's (Fast.behaviour)
         self.stay_kind = STAY_KIND.get(src.kind, 0)  # whose acts a walk would undo (entity.STAYS); 0: none
-        self.stays = torch.from_numpy(STAYS[self.stay_kind]).to(dev)
+        self.stays, self.stay_attacks = (torch.from_numpy(t).to(dev) for t in (STAYS, STAY_ATTACKS))
+        self.holds = src.kind == "pvp_xsteal"  # a goto walk held while it goes on (moe.Hold): the raw columns it reads, the go mask it shuts
+        if self.holds:
+            go = dict(zip([h for h, _ in heads], np.cumsum([0] + [n for _, n in heads])))["go"]
+            self.go_shut = torch.arange(go + 1, go + dict(heads)["go"], device=dev)
+            self.hold_cols = [self.columns["self"][c] for c in ("x", "y", "hitpoints")]
 
     def kinds(self, x: torch.Tensor) -> torch.Tensor | None:
         """The heads' [kinds] for rows [x] of this source: None where no act of its stays."""
@@ -432,7 +437,7 @@ class Wire:
 
     def stayed(self, union: torch.Tensor) -> torch.Tensor:
         """Whether each row's act stays (entity.STAYS): its walk heads then chose nothing."""
-        return self.stays[union[:, UNION_NAMES.index("errand")], union[:, UNION_NAMES.index("make")]]
+        return staying(self.stays, self.stay_attacks, self.stay_kind, union)
 
     def settle(self, union: torch.Tensor) -> torch.Tensor:
         """Union actions as they are sent (Source.settle): the walk heads none where the act stays."""
@@ -910,9 +915,11 @@ class Fast(Trainer):
         self.wire = Wire(g.src, dev)
         cols = self.wire.columns
         self.behave_cols = {k: [cols[e][c] for c in cs] for k, (e, *cs) in BEHAVIOUR.get(args.duel_task, DUEL_BEHAVIOUR).items()}
-        self.behave = np.zeros(1 + len(self.behave_cols))  # the live ticks, then each counter's sum over them
-        self.to_source = Table(lambda u: g.src.to_source(u, {}, settle=False), SIZES, dev)  # settled by the caller (Wire.settle)
-        self.landed = Table(lambda u: g.src.from_source(g.src.to_source(u, {}, settle=False), {}), SIZES, dev)  # a version's choice as its pending token shows it
+        self.behave_extra = ("walk_held", "walk_switch") if self.wire.holds else ()  # the hold's (moe.Hold): its ticks, a walk sent elsewhere than the one under way
+        self.behave = np.zeros(1 + len(self.behave_cols) + len(self.behave_extra))  # the live ticks, then each counter's sum over them
+        self.hold = None
+        self.to_source = Table(lambda u: g.src.to_source(u, {}), SIZES, dev)  # its rows settled first (Wire.settle)
+        self.landed = Table(lambda u: g.src.from_source(g.src.to_source(u, {}), {}), SIZES, dev)  # a version's choice as its pending token shows it
         self.latency = Latency(inference_ms=args.reaction_ms, tick_ms=600.0, jitter=args.reaction_jitter) if args.reaction_ms > 0 else None
         self.draws = np.random.default_rng(args.seed + 7)
         pin = (lambda t: t.pin_memory()) if dev.type == "cuda" else (lambda t: t)
@@ -1176,12 +1183,15 @@ class Fast(Trainer):
             self.und += counts
         return out
 
-    def count_behaviour(self, rows: np.ndarray, live: np.ndarray) -> None:
-        """Adds the learner's [live] rows of this step to the behaviour counters (BEHAVIOUR)."""
+    def count_behaviour(self, rows: np.ndarray, live: np.ndarray, extra: np.ndarray | None = None) -> None:
+        """Adds the learner's [live] rows of this step to the behaviour counters (BEHAVIOUR), and [extra]'s columns to
+        behave_extra's."""
         if self.behave_cols and live.any():
             r = rows[live]
             self.behave[0] += len(r)
-            self.behave[1:] += [float(r[:, c].sum()) for c in self.behave_cols.values()]
+            self.behave[1:1 + len(self.behave_cols)] += [float(r[:, c].sum()) for c in self.behave_cols.values()]
+            if extra is not None:
+                self.behave[1 + len(self.behave_cols):] += extra[live].sum(0)
 
     def behaviour(self) -> dict | None:
         """The behaviour counters since the last call, each the mean over the learner's live ticks, and those ticks;
@@ -1189,7 +1199,7 @@ class Fast(Trainer):
         n = self.behave[0]
         if not n:
             return None
-        out = {k: round(float(v / n), 4) for k, v in zip(self.behave_cols, self.behave[1:])} | {"ticks": int(n)}
+        out = {k: round(float(v / n), 4) for k, v in zip([*self.behave_cols, *self.behave_extra], self.behave[1:])} | {"ticks": int(n)}
         self.behave[:] = 0
         return out
 
@@ -1226,6 +1236,12 @@ class Fast(Trainer):
             self.masks[torch.from_numpy(np.repeat(self.free, 2)), self.none_at] = 1
         raw, mask = self.rows.to(dev, non_blocking=True), self.masks.to(dev, non_blocking=True)
         d, done = self.up(self.d), self.up(self.prev_done)
+        if self.wire.holds:  # a walk under way held: the go head none alone, in the rollout's masks too
+            every, c = torch.arange(self.n, device=dev), self.wire.hold_cols
+            self.hold = self.hold or Hold(self.n, dev)
+            on = self.hold.on(every, raw[:, c[:2]], raw[:, c[2]], d, done)
+            mask = mask.clone()
+            mask[:, self.wire.go_shut] = mask[:, self.wire.go_shut].masked_fill(on[:, None], 0)
         held = self.react.held(d)
         r["raw"][t], r["mask"][t], r["d"][t], r["held"][t], r["queue"][t] = raw, mask, d, held, self.react.uni
         mine = self.seat == 0
@@ -1272,6 +1288,10 @@ class Fast(Trainer):
         r["act"][t] = union
         surv = self.survive(own, raw, mask, union)
         settled = self.wire.settle(union)  # a staying act's walk none, as the learner's log probability leaves it out
+        extra = None
+        if self.wire.holds:
+            switch = self.hold.after(every, on, settled, self.wire.stayed(union))
+            extra = torch.stack([on, switch], -1).float().cpu().numpy()
         queued = self.landed(settled)
         queued[own] = settled[own]
         src = self.to_source(settled)
@@ -1314,7 +1334,7 @@ class Fast(Trainer):
             rew = rew - a.ice_waste * wasted
             self.ice += float((cast & mine_now).sum()), float((wasted & mine_now).sum())
         self.rew[t], self.term[t], self.trunc[t], self.own[t] = rew, term, trunc, mine & ~self.prev_done
-        self.count_behaviour(env.rows, mine & ~self.prev_done)
+        self.count_behaviour(env.rows, mine & ~self.prev_done, extra)
         g.info = {"success": i[:, 2] > 0, "died": (i[:, 3] > 0) & (a.duel_task != "stealingcreation"), "steps": i[:, 11]} | ({"charges": i[:, 4].copy()} if a.duel_task == "fog" else {}) \
             | ({"score": i[:, 3].copy(), "lead": (i[:, 4] - i[:, 5]).copy()} if a.duel_task == "stealingcreation" else {}) \
             | ({"exited": i[:, 4] > 0} if a.duel_task == "wild" else {}) | ({"drill_own": i[:, 8].copy()} if a.duel_task in ("castlewars", "stealingcreation") else {})

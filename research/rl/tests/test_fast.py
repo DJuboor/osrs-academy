@@ -1339,34 +1339,63 @@ def test_a_stealing_creation_seat_is_paid_each_clay_it_gathers_and_starts_over_w
 
 @pytest.mark.parametrize("task", ["stealingcreation", "castlewars"])
 def test_a_staying_act_is_sent_without_its_walk_by_the_trainer_and_the_bench_alike(task):
-    from rs_rl.entity import NAMES, STAY_KIND, STAYS, WALKS, Entity
+    from rs_rl.entity import ATTACKS, NAMES, STAY_ATTACKS, STAY_KIND, STAYS, WALKS, Entity, staying
     from rs_rl.fast import Table, Wire
     from rs_rl.mix import UNION
     from rs_rl.unified import BOSS_TASK, DUEL_TASK, EntityPolicy, spaces
     # Given the task's source in the one model's union, and union choices at random, a third of them a staying act
-    # (Stealing Creation's gather, Castle Wars' door break) with a walk beside it
+    # (Stealing Creation's gather, Castle Wars' door break) with a walk beside it, the rest some staying (Stealing
+    # Creation's attacks among them) and some not
     ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION))
     src, rng, dev = ent.sources[for_task(load_contract(), task)["task"]["space"]], np.random.default_rng(3), torch.device("cpu")
     u = np.stack([rng.integers(0, k, 300) for k in SIZES], 1)
     u[::3, NAMES.index("errand")], u[::3, NAMES.index("goto")] = {"stealingcreation": 1, "castlewars": 4}[task], 2
-    stay = STAYS[STAY_KIND[src.kind], u[:, NAMES.index("errand")], u[:, NAMES.index("make")]]
+    stay = staying(STAYS, STAY_ATTACKS, STAY_KIND[src.kind], u)
     # When the trainer sends them (Wire.settle, then its table) and the Bench's policy does (EntityPolicy, the net's draw these)
     wire = Wire(src, dev)
-    trained = Table(lambda a: src.to_source(a, {}, settle=False), SIZES, dev)(wire.settle(torch.from_numpy(u))).numpy()
+    trained = Table(lambda a: src.to_source(a, {}), SIZES, dev)(wire.settle(torch.from_numpy(u))).numpy()
+    walked = u.copy()
+    walked[np.ix_(stay, list(WALKS))] = 0
     pol = EntityPolicy.__new__(EntityPolicy)
-    pol.src, pol.device, pol.known, pol.delay, pol.queues = src, "cpu", None, 0, None
+    pol.src, pol.device, pol.known, pol.delay, pol.queues, pol.hold = src, "cpu", None, 0, None, None
     pol.net = type("Drawn", (), {"act": lambda self, x, m: (torch.from_numpy(u), None)})()
     c = for_task(load_contract(), task)
     benched = pol({e["name"]: np.zeros((len(u), *e["shape"]), np.float32) for e in c["observation"]},
                   {m["name"]: np.ones((len(u), *m["shape"]), np.int8) for m in c["masks"]})
-    # Then both send the same source actions, a staying act's with no walk and its act kept, the rest as they were drawn
-    assert stay[::3].all() and 0 < stay[1::3].sum() < 200
-    assert np.array_equal(trained, benched) and np.array_equal(benched, src.to_source(src.settle(u), {}, settle=False))
+    # Then both send the same source actions: a staying act's with no walk and the rest of it as drawn, the others as drawn
+    assert stay[::3].all() and 0 < stay[1::3].sum() < 200 and (u[stay][:, list(WALKS)] > 0).any()
+    assert np.array_equal(trained, benched) and np.array_equal(benched, src.to_source(walked, {}))
     walk = "go" if task == "stealingcreation" else "walk"
-    col = {h: i for i, h in enumerate(src.heads)}
-    assert (benched[stay, col[walk]] == 0).all() and (benched[stay, col["act"]] > 0).all()
-    assert np.array_equal(benched[~stay], src.to_source(u[~stay], {}, settle=False))
-    assert (u[stay][:, list(WALKS)] > 0).any()
+    assert (benched[stay, src.heads.index(walk)] == 0).all() and np.array_equal(benched[~stay], src.to_source(u[~stay], {}))
+    if task == "stealingcreation":  # its attack and cast stay too: a walk's tick sends no fight
+        assert stay[np.isin(u[:, NAMES.index("attack")], [ATTACKS.index("melee"), ATTACKS.index("magic_ice")])].all()
+
+
+def test_the_benchs_player_holds_a_walk_under_way_by_its_rows_ids():
+    from rs_rl.entity import NAMES, Entity
+    from rs_rl.mix import UNION
+    from rs_rl.unified import BOSS_TASK, DUEL_TASK, EntityPolicy, spaces
+    # Given Stealing Creation's Bench player (EntityPolicy, its net's draws stubbed: a walk to the nearest class-1
+    # deposit on every row) on rows 5 and 7, every option open
+    ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION))
+    c = for_task(load_contract(), "stealingcreation")
+    src = ent.sources[c["task"]["space"]]
+    u = np.zeros((2, len(SIZES)), np.int64)
+    u[:, NAMES.index("goto")] = 2
+    seen = []
+    pol = EntityPolicy.__new__(EntityPolicy)
+    pol.src, pol.device, pol.known, pol.delay, pol.queues, pol.hold = src, "cpu", None, 0, None, None
+    pol.net = type("Drawn", (), {"act": lambda self, x, m: (seen.append(m.clone()), (torch.from_numpy(u), None))[1]})()
+    obs = {e["name"]: np.zeros((2, *e["shape"]), np.float32) for e in c["observation"]}
+    mask = {m["name"]: np.ones((2, *m["shape"]), np.int8) for m in c["masks"]}
+    # When it plays three ticks, row 7 starting over on the third
+    for new in ([5, 7], [], [7]):
+        pol(obs, mask, rows=[5, 7], new=new)
+    # Then the walk is held from the tick after it is sent (the goto head none alone in the net's masks), row 7's
+    # hold ending as it starts over
+    at = int(np.cumsum([0] + SIZES)[NAMES.index("goto")])
+    shut = [m[:, at + 1:at + SIZES[NAMES.index("goto")]].sum(1).eq(0).tolist() for m in seen]
+    assert shut == [[False, False], [True, True], [True, False]]
 
 
 def test_a_staying_acts_walk_heads_leave_the_log_probability_and_the_entropy():
@@ -1376,8 +1405,9 @@ def test_a_staying_acts_walk_heads_leave_the_log_probability_and_the_entropy():
     from rs_rl.moe import build
     from rs_rl.unified import BOSS_TASK, DUEL_TASK, net_config, spaces
     torch.manual_seed(0)
-    # Given the one model's net and Stealing Creation's rows, every option open, the net's own draws but for the act:
-    # a gather (which a walk would cancel) on the first eight rows, a kit deposit on the rest, and a walk on every row
+    # Given the one model's net and Stealing Creation's rows, every option open, the net's own draws but for the act and
+    # the fight: a gather (which a walk would cancel) on the first eight rows, a kit deposit on the rest, a walk and no
+    # attack on every row
     ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION))
     net = build(net_config(parser().parse_args([*EGO]), ent))
     src = ent.sources[for_task(load_contract(), "stealingcreation")["task"]["space"]]
@@ -1387,7 +1417,7 @@ def test_a_staying_acts_walk_heads_leave_the_log_probability_and_the_entropy():
     m = wire.mask(torch.ones((n, sum(int(np.prod(e["shape"])) for e in src.space["masks"])), dtype=torch.int8), raw)
     with torch.no_grad():
         a = policy(net, wire, x, m)[0]
-    a[:8, NAMES.index("errand")], a[8:, NAMES.index("errand")], a[:, NAMES.index("goto")] = 1, 2, 2
+    a[:8, NAMES.index("errand")], a[8:, NAMES.index("errand")], a[:, NAMES.index("goto")], a[:, NAMES.index("attack")] = 1, 2, 2, 0
     # When the policy scores them
     _, lp, ents, _ = policy(net, wire, x, m, a)
     walks = [NAMES.index("step"), NAMES.index("goto")]
@@ -1413,7 +1443,7 @@ def test_the_behaviour_counters_are_the_learners_live_means_and_start_over_each_
 
     from rs_rl.fast import Fast
     # Given counters for one column (at a deposit) and a sum of two (clay), and two steps of three seats, one not live each
-    trainer = SimpleNamespace(behave_cols={"at_deposit": [0], "clay": [1, 2]}, behave=np.zeros(3))
+    trainer = SimpleNamespace(behave_cols={"at_deposit": [0], "clay": [1, 2]}, behave_extra=(), behave=np.zeros(3))
     rows = np.array([[1, 2, 1], [0, 0, 0], [1, 1, 1]], np.float32)
     Fast.count_behaviour(trainer, rows, np.array([True, True, False]))
     Fast.count_behaviour(trainer, rows, np.array([False, True, True]))

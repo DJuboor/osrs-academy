@@ -322,7 +322,7 @@ def trace_kernel(args: argparse.Namespace) -> None:
         from .entity import SIZES
         from .fast import Table, Wire
         src = K.ent.sources[contract["task"]["space"]]
-        K.wire, K.to_source, K.heads = Wire(src, K.dev), Table(lambda u: src.to_source(u, {}, settle=False), SIZES, K.dev), len(contract["actions"]["heads"])
+        K.wire, K.to_source, K.heads = Wire(src, K.dev), Table(lambda u: src.to_source(u, {}), SIZES, K.dev), len(contract["actions"]["heads"])
     net = K.net(args.ckpt)
     heads = [h["name"] for h in contract["actions"]["heads"]]
     out = pathlib.Path(args.out)

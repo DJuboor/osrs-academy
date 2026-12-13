@@ -175,7 +175,7 @@ class Kernel:
         names = (protocol["task"], "boss_pvm1", "jad")  # the trainer's space, widened by the protocol's union
         self.ent = Entity(spaces(self.full, *names, *[u for u in protocol.get("union", ()) if u not in names]))
         src = self.ent.sources[contract["task"]["space"]]
-        self.wire, self.to_source = Wire(src, self.dev), Table(lambda u: src.to_source(u, {}, settle=False), SIZES, self.dev)
+        self.wire, self.to_source = Wire(src, self.dev), Table(lambda u: src.to_source(u, {}), SIZES, self.dev)
         self.heads = len(contract["actions"]["heads"])
         self.cache: dict = {}
 

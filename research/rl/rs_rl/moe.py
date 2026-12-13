@@ -25,7 +25,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .entity import ACTORS, DEPS, ITEM_KINDS, NAMES, SIZES, STAYS, TOKENS, WALKS
+from .entity import ACTORS, DEPS, ITEM_KINDS, NAMES, SIZES, STAY_ATTACKS, STAYS, TOKENS, WALKS, staying
 from .nets import RunningNorm, mlp
 
 T = len(TOKENS) + 1  # the tokens and the summary
@@ -239,7 +239,8 @@ class Heads(nn.Module):
 
         self.offsets = [sum(SIZES[:i]) for i in range(len(SIZES))]
         self.by_head = {i: [(opt, all_, on, on_opt) for head, opt, all_, on, on_opt in DEPS if head == i] for i in range(len(SIZES))}
-        self.register_buffer("stays", torch.from_numpy(STAYS), persistent=False)  # no checkpoint holds it
+        self.register_buffer("stays", torch.from_numpy(STAYS), persistent=False)  # no checkpoint holds these two
+        self.register_buffer("stay_attacks", torch.from_numpy(STAY_ATTACKS), persistent=False)
 
     def allowed(self, i: int, chosen: list[torch.Tensor], n: int, device: torch.device) -> torch.Tensor:
         ok = [torch.ones(n, dtype=torch.bool, device=device)] * self.sizes[i]  # a column an option, none written in place (torch.func.vmap)
@@ -293,10 +294,42 @@ class Heads(nn.Module):
             lps.append(lp.gather(-1, a[:, None]).squeeze(-1))
             ents.append(-(lp.exp() * lp).sum(-1))
         if kinds is not None:
-            stay = self.stays[kinds, chosen[NAMES.index("errand")], chosen[NAMES.index("make")]]
+            stay = staying(self.stays, self.stay_attacks, kinds, torch.stack(chosen, -1))
             for i in WALKS:
                 lps[i], ents[i] = lps[i].masked_fill(stay, 0.0), ents[i].masked_fill(stay, 0.0)
         return torch.stack(chosen, -1), torch.stack(lps, -1).sum(-1), torch.stack(ents, -1)
+
+
+class Hold:
+    """Each row's walk to a goto target held while it goes on: from the tick after a learned policy sends one (union goto
+    above none, no step), its walk is shut (the source's go head none alone, so the walk heads drop out of the log
+    probability and entropy and the walk under way goes on) until the seat stops moving once its delay [d] has passed,
+    takes damage, starts over, or its act stays (entity.STAYS), so a walk is not turned round tick by tick. Its rows are
+    the caller's own ids ([at]); a learned policy's composition only, as Source.settle."""
+    GRACE = 2  # ticks past the delay before a seat that has not moved counts as arrived
+
+    def __init__(self, n: int, device: torch.device | str = "cpu"):
+        self.target = torch.zeros(n, dtype=torch.long, device=device)
+        self.since = torch.zeros(n, dtype=torch.long, device=device)
+        self.xy = torch.zeros((n, 2), device=device)
+        self.hp = torch.zeros(n, device=device)
+
+    def on(self, at: torch.Tensor, xy: torch.Tensor, hp: torch.Tensor, d: torch.Tensor, fresh: torch.Tensor) -> torch.Tensor:
+        """Whether each of rows [at] holds its walk this tick, by its position [xy] and hitpoints [hp] now."""
+        moved = (xy != self.xy[at]).any(-1)
+        on = (self.target[at] > 0) & ~fresh & (hp >= self.hp[at]) & (moved | (self.since[at] <= d + self.GRACE))
+        self.xy[at], self.hp[at] = xy.float(), hp.float()
+        return on
+
+    def after(self, at: torch.Tensor, on: torch.Tensor, sent: torch.Tensor, stay: torch.Tensor) -> torch.Tensor:
+        """Rows [at]'s holds after this tick's [sent] union actions (settled), whose act stays where [stay]: whether each
+        sent a new walk to a target other than the one it held before (the behaviour log's walk switch)."""
+        go, step = sent[:, NAMES.index("goto")], sent[:, NAMES.index("step")]
+        keep, new = on & ~stay, (go > 0) & (step == 0)
+        switch = new & (self.target[at] > 0) & (go != self.target[at])
+        self.target[at] = torch.where(keep, self.target[at], torch.where(new, go, 0))
+        self.since[at] = torch.where(keep, self.since[at] + 1, 0)
+        return switch
 
 
 class EntityNet(nn.Module):

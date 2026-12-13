@@ -128,7 +128,7 @@ class Policy:
         x = to_flat(self.src.tokens(sub, pend))
         m = self.src.masks({k: v[rows] for k, v in mask.items()}, sub)
         u = self.net.act(torch.from_numpy(x).to(self.device), torch.from_numpy(m).to(self.device))[0].cpu().numpy()
-        return self.src.to_source(u, sub), u
+        return self.src.to_source(self.src.settle(u), sub), u
 
 
 def duel(args: argparse.Namespace) -> dict:

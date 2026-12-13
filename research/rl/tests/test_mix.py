@@ -27,7 +27,7 @@ def test_every_kernel_task_maps_into_one_union_within_the_fast_loops_tables():
         src = ent.sources[for_task(load_contract(), task)["task"]["space"]]
         # When its source is wired as the fast loop wires it (every source head off two union heads at most)
         wire = Wire(src, dev)
-        Table(lambda u: src.to_source(u, {}, settle=False), SIZES, dev)
+        Table(lambda u: src.to_source(u, {}), SIZES, dev)
         # Then every union head has an option its masks open, the heads it lacks only their no-op
         m = torch.ones((4, sum(int(np.prod(e["shape"])) for e in src.space["masks"])), dtype=torch.int8)
         u = wire.mask(m, torch.zeros((4, wire.obs + src.space["privileged"][0]["shape"][0])))
@@ -173,7 +173,7 @@ def test_a_mixed_run_plays_every_task_kickstarts_the_given_ones_and_its_checkpoi
     assert all("distill_nll" not in r["tasks"]["duel"] for r in rows) and "boss" in rows[0]["tasks"]["pvm"] and "duel" in rows[0]["tasks"]["pit"]
     # And each kernel minigame logs what its learner did on every update, the bosses their kills an hour
     assert all(r["tasks"][t]["behaviour"]["ticks"] > 0 for r in rows for t in ("duel", "pit", "castlewars", "stealingcreation"))
-    assert {"at_deposit", "gathering", "clay"} <= set(rows[0]["tasks"]["stealingcreation"]["behaviour"]) and "kills_h" in rows[0]["tasks"]["pvm"]["boss"]["all"]
+    assert {"at_deposit", "gathering", "clay", "walk_held", "walk_switch"} <= set(rows[0]["tasks"]["stealingcreation"]["behaviour"]) and "kills_h" in rows[0]["tasks"]["pvm"]["boss"]["all"]
     # And its checkpoint, loaded as the leagues load the combat network, plays the cave's and the pit's rows within their masks
     ck = str(tmp_path / "b" / "checkpoints" / "u00002.pt")
     for env, task in ((KernelCavesEnv(4, "caves", reset_args={"wave": [1, 1]}), "caves"), (KernelPitEnv(8, seats=4), "pit")):

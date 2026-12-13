@@ -57,7 +57,7 @@ import torch
 import torch.multiprocessing as mp
 
 from .ego import EgoNet
-from .entity import SIZES, WALKS, Entity
+from .entity import SIZES, WALKS, Entity, staying
 from .env import for_task, load_contract
 from .fast import Fast, FastCaves, FastJad, FastKernelTeam, FastPvM, FastTeam, FastZuk, Wire, gae, policy, survival_row, value
 from .fast import parser as fast_parser
@@ -227,7 +227,7 @@ def fused(net: EgoNet, x: torch.Tensor, m: torch.Tensor, priv: torch.Tensor, act
     ents = ents.float()
     opens = torch.stack([o.sum(-1) >= 2 for o in m.split(SIZES, -1)], -1)
     if kinds is not None:  # a staying act's walk has no choice
-        opens[:, list(WALKS)] &= ~net.heads.stays[kinds, acts[:, NAMES.index("errand")], acts[:, NAMES.index("make")]][:, None]
+        opens[:, list(WALKS)] &= ~staying(net.heads.stays, net.heads.stay_attacks, kinds, acts)[:, None]
     opens = opens.float()
 
     def by(r: torch.Tensor, at: torch.Tensor = seg) -> torch.Tensor:  # a sum a task, by a one-hot mask: Inductor's index_add_ into

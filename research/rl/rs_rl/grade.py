@@ -202,7 +202,7 @@ class Policy(Player):
         at = 0
         for name, k in self.masks:
             m[name], at = masks[:, at:at + k].astype(np.int8), at + k
-        return np.asarray(self.policy(o, m), np.int32).reshape(n, self.heads)
+        return np.asarray(self.policy(o, m, rows=rows, new=new), np.int32).reshape(n, self.heads)
 
 
 class Absent(Player):
