@@ -1293,6 +1293,21 @@ def test_the_team_fights_bench_pay_is_the_teams_kill_and_the_seats_share_with_a_
     assert np.allclose(FastKernelTeam.terms(seat, np.zeros(3), info), [0.0, 0.0, 0.0])
 
 
+def test_a_stealing_creation_seats_own_points_pay_as_they_rise_and_start_over_with_its_episode():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import Fast
+    # Given two seats' steps: personal points (info 3) 30, then 45 and a withdrawal back to 10, then a new episode at 15
+    seat = SimpleNamespace()
+    info = np.zeros((2, 16), np.float32)
+    paid = []
+    for own, steps in (((30, 30), (5, 5)), ((45, 10), (6, 6)), ((15, 15), (1, 7))):
+        info[:, 3], info[:, 11] = own, steps
+        paid.append(Fast.sc_own_points(seat, info).tolist())
+    # Then each step pays its own rise in thousands, a withdrawal costs, and a new episode counts from 0
+    assert np.allclose(paid, [[0.03, 0.03], [0.015, -0.02], [0.015, 0.005]])
+
+
 def test_the_jad_damage_term_pays_his_new_lows_only_and_starts_over_on_a_restart():
     from rs_rl.fast import jad_damage_pay
     # Given one cave at 0.75 for Jad's whole bar: before he spawns, at full, hit to 0.8, healed to 0.9, hit to 0.7, killed,

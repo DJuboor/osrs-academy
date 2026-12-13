@@ -176,6 +176,25 @@ def test_a_mixed_run_plays_every_task_kickstarts_the_given_ones_and_its_checkpoi
         env.close()
 
 
+def test_the_go_and_take_plan_teaches_every_seat_of_a_game_without_roles_and_only_runners_with_them():
+    import torch
+
+    from rs_rl import mix
+    from rs_rl.entity import SIZES
+    from rs_rl.unified import NAMES
+    cols = mix.cw_columns()
+    # Given three Castle Wars rows, the enemy's standard open to walk for (union goto 3): one without roles, one a
+    # runner, one a defender
+    raw = torch.zeros(3, mix.CW_AT + len(cols))
+    raw[1, mix.CW_AT + cols.index("role_runner")] = 1
+    raw[2, mix.CW_AT + cols.index("role_defender")] = 1
+    m = torch.ones(3, sum(SIZES), dtype=torch.int8)
+    # When the plan draws its teaching
+    rows, drawn, _ = mix.cw_plan(raw, m)
+    # Then the seat without roles and the runner are taught the walk for the enemy's standard, the defender not
+    assert rows.tolist() == [0, 1] and (drawn[:, NAMES.index("goto")] == 3).all()
+
+
 def test_a_save_keeps_the_one_before_it_beside_it(tmp_path):
     from rs_rl.duel import save_whole
     p = tmp_path / "latest.pt"

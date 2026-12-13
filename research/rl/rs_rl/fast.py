@@ -1140,6 +1140,15 @@ class Fast(Trainer):
             self.und += counts
         return out
 
+    def sc_own_points(self, i: np.ndarray) -> np.ndarray:
+        """Stealing Creation: each seat's own points since its last step, in thousands (the kernel's info 3, its personal
+        score: a clay gathered, a shape made, a deposit, less a withdrawal), from 0 again on its episode's first step
+        (info 11, its steps, back to 1). The team's lead pays a seat for its 19 mates' gathering as much as its own."""
+        steps, own = i[:, 11], i[:, 3].astype(np.float64)
+        before = np.where(steps <= 1, 0.0, getattr(self, "sc_points", np.zeros(len(i))))
+        self.sc_points = own
+        return (own - before) / 1000.0
+
     def low_bar(self, rows: torch.Tensor) -> float | torch.Tensor:
         """The hitpoints share a duel's low tick is at or under (survival_terms)."""
         return LOW_HP
@@ -1226,8 +1235,10 @@ class Fast(Trainer):
             rew = rew + macro_terms(i, a.prayer_reward if self.stage >= self.prayer_from else 0.0, a.freeze_reward, a.no_prayer_penalty)
         if surv is not None:
             rew = rew + surv.cpu().numpy()
-        if a.duel_task == "castlewars" and (a.cw_home or a.cw_go):  # a carrier's walk home (info 10), a runner's walk for their standard (info 13)
-            rew = rew + a.cw_home * i[:, 10] + a.cw_go * i[:, 13]
+        if a.duel_task == "castlewars" and (a.cw_home or a.cw_go or a.cw_take):  # a carrier's walk home (info 10), a runner's walk for their standard (info 13), a standard taken (info 7)
+            rew = rew + a.cw_home * i[:, 10] + a.cw_go * i[:, 13] + a.cw_take * i[:, 7]
+        if a.duel_task == "stealingcreation" and a.sc_own:
+            rew = rew + a.sc_own * self.sc_own_points(i)
         if a.venge:  # R31's vengeance lesson: Vengeance on when their special goes out, a cast hidden under its own special
             v = i[:, 16:20].astype(np.float64)
             rew = rew + a.venge_before * v[:, 3] + a.venge_hidden * v[:, 1]
@@ -2369,6 +2380,10 @@ def parser():
                     "the kernel's info 10) pays this (a carrier walking at random never got it home in a drill's clock, so no capture was ever learnt)")
     ap.add_argument("--cw-go", type=float, default=0.0, help="Castle Wars: a step whose runner carries nothing and walks for the enemy's standard (walk 11 with "
                     "no attack, not yet by it: the kernel's info 13) pays this (the match's runners never went for it after the carrying drills)")
+    ap.add_argument("--sc-own", type=float, default=0.0, help="Stealing Creation: a seat's own points since its last step, in thousands, pay this "
+                    "times over (Fast.sc_own_points) beside the team's lead")
+    ap.add_argument("--cw-take", type=float, default=0.0, help="Castle Wars: a standard taken off the enemy's stand (the kernel's info 7) pays this: "
+                    "the Bench's tiebreak after captures, which a match where both standards are out never reaches")
     ap.add_argument("--arms", action="store_true", help="duel_macro's melee 7-13 (every other special), mage 3-15 (the other Ancient and the standard book's spells) and attack 5 open; --gear opens them too")
     ap.add_argument("--gear", default="", choices=["", "wide", "held", "bots"], help="how each side with no kit is drawn: wide (the table's kits, the bots' dresses, kits with pieces swapped), held (loadouts with the held-out pieces), bots (a Duel Arena bot's dress); default the table's four")
     ap.add_argument("--duel-kit", default="", help="a lesson's fixed kit on every side the kernel does not play: duel_mixed's four or R25's, or several by comma, a pair's in turn (default: drawn)")
