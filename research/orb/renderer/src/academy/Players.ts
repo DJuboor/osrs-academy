@@ -56,6 +56,7 @@ const SLOTS = 1024; // players and NPCs drawn at once
 // drawn first. Bakes run on the page's thread, so a frame bakes a few, nearest first; the rest wait undrawn.
 const IDLE_MS = 2000;
 const BAKES_PER_FRAME = 4;
+const RETRY_MS = 3000; // a look whose build failed is tried again after this
 /** Who stands in for a player whose look is not built yet (or cannot be): the client's default body, built first. */
 const PLACEHOLDER: Look = {};
 const PLACEHOLDER_KEY = JSON.stringify(PLACEHOLDER);
@@ -71,7 +72,7 @@ export class Players {
     private idk: ArchiveTypeLoader<IdkType>;
     private models: IndexModelLoader;
     private baked = new Map<string, Baked>();
-    private failed = new Set<string>();
+    private failed = new Map<string, number>(); // a look whose build failed, and when
     private warmed = new Set<string>();
     private warming = new Set<string>();
     private textureIdIndexMap = new Map<number, number>();
@@ -235,15 +236,25 @@ export class Players {
     /** Reads what building the look (and its sequence) reads: in a dry run, what it lacks. */
     private reads(look: Look, seqId?: number): void {
         const seq = (id: number | undefined) => (id != null && id >= 0 ? this.mv.seqTypeLoader.load(id) : undefined);
+        // each read on its own: a missing archive fails only its own read, so one dry run lists every archive the build
+        // reads (a run that stopped at the first left the rest to synchronous fetches mid-bake)
+        const read = (f: () => unknown) => {
+            try {
+                f();
+            } catch {}
+        };
+        let frames: number[] = [];
         if (look.npc != null) {
             const type = this.mv.npcTypeLoader.load(look.npc);
-            this.npcs.getModel(type, -1, -1);
-            for (const s of [seq(type.idleSeqId), seq(type.walkSeqId), seq(seqId)]) for (let i = 0; i < (s?.frameIds?.length ?? 0); i++) this.npcs.getModel(type, s!.id, i);
+            const shown = type.transforms ? type.transform(this.mv.varManager, this.mv.npcTypeLoader) : type;
+            if (shown) for (const id of shown.modelIds ?? []) read(() => this.models.getModel(id));
+            for (const s of [seq(type.idleSeqId), seq(type.walkSeqId), seq(seqId)]) frames = frames.concat(s?.frameIds ?? []);
         } else {
-            this.body(look);
+            read(() => this.body(look));
             const bas = look.spot != null ? undefined : this.mv.basTypeLoader.load(look.bas ?? DEFAULT_BAS);
-            for (const s of [seq(bas?.idleSeqId), seq(bas?.walkSeqId), seq(seqId)]) for (const f of s?.frameIds ?? []) this.mv.seqFrameLoader.load(f);
+            for (const s of [seq(bas?.idleSeqId), seq(bas?.walkSeqId), seq(seqId)]) frames = frames.concat(s?.frameIds ?? []);
         }
+        for (const f of frames) read(() => this.mv.seqFrameLoader.load(f));
     }
 
     private fetch(keys: string[], missing: number[]): void {
@@ -282,7 +293,9 @@ export class Players {
     private bake(look: Look): Baked | undefined {
         const key = JSON.stringify(look);
         const have = this.baked.get(key);
-        if (have || this.failed.has(key)) return have;
+        if (have) return have;
+        const failedAt = this.failed.get(key);
+        if (failedAt !== undefined && performance.now() - failedAt < RETRY_MS) return undefined;
         if (this.bakes >= BAKES_PER_FRAME) return undefined;
         if (!this.warm(look)) return undefined;
         this.bakes++;
@@ -311,7 +324,8 @@ export class Players {
             return b;
         } catch (e) {
             console.warn("academy: player look failed", look, e);
-            this.failed.add(key);
+            this.failed.set(key, performance.now()); // tried again in a while: a fetch that failed may not fail twice
+            this.warmed.delete(JSON.stringify(look) + "|");
             return undefined;
         }
     }

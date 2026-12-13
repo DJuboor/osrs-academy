@@ -167,6 +167,9 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
      *  the camera and how far the wheel turned; it returns true when it took the wheel (an orbit's zoom). [drawn] runs
      *  once the frame is drawn (the names over heads). */
     academyLive?: { update(deltaTime: number, moved: boolean, wheelDelta: number): boolean; drawn(): void };
+    /** academy: no squares queued while set (a replay until its camera stands at the fight: the squares where the
+     *  camera waited would load first and the fight's own last). */
+    academyHoldMaps: boolean = false;
 
     // State
     lastClientTick: number = 0;
@@ -830,7 +833,9 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             return;
         }
 
-        if (resized) {
+        // academy: by the size drawn last, not only this frame's resize: a resize while the shaders still compiled (the
+        // frames above return early) left the framebuffers at their first size, the scene drawn into a corner of the view
+        if (resized || this.resolutionUni[0] !== this.app.width || this.resolutionUni[1] !== this.app.height) {
             this.framebuffer.resize();
             this.textureFramebuffer.resize();
             this.interactFramebuffer.resize();
@@ -864,7 +869,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         const fogDepth = this.autoRenderDistance ? Math.max(this.fogDepth, renderDistance / 8) : this.fogDepth;
 
         const mapManagerStart = performance.now();
-        this.mapManager.update(camera, frameCount, renderDistance, this.mapViewer.unloadDistance);
+        if (!this.academyHoldMaps) this.mapManager.update(camera, frameCount, renderDistance, this.mapViewer.unloadDistance);
         const mapManagerTime = performance.now() - mapManagerStart;
 
         this.cameraPosUni[0] = camera.getPosX();

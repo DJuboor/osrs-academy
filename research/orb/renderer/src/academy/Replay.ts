@@ -8,6 +8,8 @@ import { vec4 } from "gl-matrix";
 
 import { MapViewer } from "../mapviewer/MapViewer";
 import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
+import { Scene } from "../rs/scene/Scene";
+import { SceneBuilder } from "../rs/scene/SceneBuilder";
 import { Entity } from "./AcademyRenderer";
 import { placeOrbit } from "./LiveMap";
 import { Look, PlayerDraw, Players } from "./Players";
@@ -74,7 +76,7 @@ const HEADS = [
 // one mark a tick, the most telling first (a prayer flick every tick would bury the rest)
 const RANK = ["dead", "spec", "switch", "eat", "drink", "pray"];
 // the camera: the live map's orbit, from the side of the two, standing back as they part (beyond about 8 tiles apart)
-const PITCH = -120;
+const PITCH = -128; // the game camera's lowest
 const DISTANCE = 6;
 const MIN_DISTANCE = 4;
 const MAX_DISTANCE = 40;
@@ -245,6 +247,8 @@ export class Replay {
     private count?: number; // when the countdown started (performance.now())
     private images = new Map<string, HTMLImageElement>();
     private placed = false;
+    /** Each map square's ground read from the cache's terrain file (null: none), for a square not drawn yet. */
+    private terrain = new Map<number, Int32Array[][] | null>();
 
     constructor(
         readonly mapViewer: MapViewer,
@@ -298,11 +302,13 @@ export class Replay {
 
     start(): void {
         this.renderer.academyLive = this;
+        this.renderer.academyHoldMaps = true; // until the camera stands at the fight: its squares load first
         window.addEventListener("keydown", this.onKey);
     }
 
     stop(): void {
         if (this.renderer.academyLive === this) this.renderer.academyLive = undefined;
+        this.renderer.academyHoldMaps = false;
         this.renderer.academyTurnOnly = false;
         window.removeEventListener("keydown", this.onKey);
         this.players.set([]);
@@ -590,9 +596,7 @@ export class Replay {
 
     /** The middle of the fight (the players, and the NPCs within a few tiles of them), how far apart they are, its plane,
      *  and the two whose side the camera takes. */
-    private fight(
-        now: number,
-    ):
+    private fight(now: number):
         | {
               x: number;
               z: number;
@@ -653,12 +657,11 @@ export class Replay {
             cam.yaw = Math.round(this.shownYaw);
         }
         cam.pitch = Math.min(Math.max(cam.pitch, MIN_PITCH), MAX_PITCH);
-        const ground =
-            this.renderer.getGroundHeight(
-                f.x,
-                f.z,
-                this.drawLevel(Math.floor(f.x), Math.floor(f.z), f.level),
-            ) ?? 0;
+        const ground = this.ground(
+            f.x,
+            f.z,
+            this.drawLevel(Math.floor(f.x), Math.floor(f.z), f.level),
+        );
         const distance = this.orbit * Math.max(1, f.spread / 8);
         // no higher than the camera may go (where the world stops drawing): a shorter orbit at a steep pitch
         const down = Math.max(Math.sin((-cam.pitch * Math.PI) / 1024), 0.05);
@@ -670,7 +673,54 @@ export class Replay {
             Math.min(distance, (this.renderer.maxCameraHeight + PIVOT / 128) / down),
         );
         this.lastYaw = cam.yaw;
+        this.renderer.academyHoldMaps = false;
         return took;
+    }
+
+    /** The ground's height (fine units, negative up) at a point: the drawn square's, or before the square is drawn, the
+     *  cache's own terrain for it, so the camera stands at its height from the first frame and stays while it streams. */
+    private ground(x: number, z: number, level: number): number {
+        const drawn = this.renderer.getGroundHeight(x, z, level);
+        if (drawn !== undefined) return drawn;
+        const mx = Math.floor(x / 64),
+            mz = Math.floor(z / 64);
+        if (!this.terrain.has(mx * 256 + mz))
+            this.terrain.set(mx * 256 + mz, this.readTerrain(mx, mz));
+        const h = this.terrain.get(mx * 256 + mz);
+        if (!h) return 0;
+        const lx = x - mx * 64,
+            lz = z - mz * 64;
+        const tx = Math.min(Math.floor(lx), 63),
+            tz = Math.min(Math.floor(lz), 63),
+            ox = lx - tx,
+            oz = lz - tz;
+        // the square's own corners only: the far edge takes its last tile's
+        const at = (ix: number, iz: number) => h[level & 3][Math.min(ix, 63)][Math.min(iz, 63)];
+        const d0 = at(tx, tz) * (1 - ox) + at(tx + 1, tz) * ox;
+        const d1 = at(tx, tz + 1) * (1 - ox) + at(tx + 1, tz + 1) * ox;
+        return d0 * (1 - oz) + d1 * oz;
+    }
+
+    private readTerrain(mx: number, mz: number): Int32Array[][] | null {
+        try {
+            const loader = (this.mapViewer as any).loaderFactory.getMapFileLoader();
+            const data = loader.getTerrainData(mx, mz);
+            if (!data) return null;
+            const scene = new Scene(Scene.MAX_LEVELS, 64, 64);
+            const none = undefined as any;
+            new SceneBuilder(
+                this.mapViewer.loadedCache.info,
+                loader,
+                none,
+                none,
+                none,
+                none,
+                none,
+            ).decodeTerrain(scene, data, 0, 0, mx * 64, mz * 64);
+            return scene.tileHeights;
+        } catch {
+            return null;
+        }
     }
 
     // ---- the renderer's hooks ----
