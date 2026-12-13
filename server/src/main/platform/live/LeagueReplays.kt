@@ -57,6 +57,8 @@ object LeagueReplays {
     const val MAX_SCENE_FRAMES = 4000
     /** How far from a seat a scene keeps a player or an NPC: a client's view. */
     const val RADIUS = 16
+    /** The ticks a scene keeps after its fight ends (its seats dead, or the foe it names killed): the fall. */
+    const val FALL = 6
     private val ID = Regex("[A-Za-z0-9._-]{1,120}")
 
     /** The Bench's tasks, as rs_rl.grade names them. */
@@ -269,13 +271,16 @@ object LeagueReplays {
     // ---- scenes: a team game's or a boss fight's every player and NPC ----
 
     /** One recording: its seats (the players it follows), what it is ([meta]: the Bench's task, bot and seed), and each
-     *  tick every player within [RADIUS] of a seat, every NPC there, the projectiles sent there, and a seat's kit when it changed. */
+     *  tick every player within [RADIUS] of a seat, every NPC there, the projectiles sent there, and a seat's kit when it changed,
+     *  until [FALL] ticks after its fight ends: every seat dead, or the NPC its opponent names killed. */
     class Scene(val id: String, val seats: List<String>, val meta: Map<String, Any?>, val startTick: Int) {
         val frames = ArrayList<Map<String, Any?>>()
         val kits = HashMap<String, Map<String, Any?>>()
         /** an instance's place: where its copy stands and which region it copies, so a map can draw the real one */
         var copy: Map<String, Any?>? = null
         var start = System.currentTimeMillis()
+        /** the frame count it stops at once the fight is over ([FALL] past it) */
+        var stopAt = Int.MAX_VALUE
     }
 
     private val scenes = ConcurrentHashMap<String, Scene>()
@@ -305,7 +310,7 @@ object LeagueReplays {
         val shot = generateSequence { flying.poll() }.toList()
         if (scenes.isEmpty()) return
         val byName = online.associateBy { Live.key(it) }
-        for (s in scenes.values) if (s.frames.size < MAX_SCENE_FRAMES) s.seats.mapNotNull { byName[it] }.takeIf { it.isNotEmpty() }?.let { frame(s, it, online, shot) }
+        for (s in scenes.values) if (s.frames.size < minOf(MAX_SCENE_FRAMES, s.stopAt)) s.seats.mapNotNull { byName[it] }.takeIf { it.isNotEmpty() }?.let { frame(s, it, online, shot) }
     }
 
     private fun near(a: core.game.world.map.Location, b: core.game.world.map.Location) = a.z == b.z && Math.abs(a.x - b.x) <= RADIUS && Math.abs(a.y - b.y) <= RADIUS
@@ -325,6 +330,9 @@ object LeagueReplays {
         s.frames.add(mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { Feed.frame(it) }, "n" to npcs.map { npc(it) },
             "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) } }.ifEmpty { null },
             "k" to kits.ifEmpty { null }))
+        val foe = s.meta["opponent"]?.toString()
+        if (s.stopAt == Int.MAX_VALUE && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))
+            s.stopAt = s.frames.size + FALL
     }
 
     /** An NPC as a replay keeps it: the feed's row, which way it faces and whom it fights. */
@@ -452,7 +460,7 @@ object LeagueReplays {
                 .map { g -> g.maxByOrNull { at(it) }!! }.sortedWith(compareBy({ BENCH.indexOf(it["arena"]) }, { it["a"].toString() }))
                 .map { item(it, it["which"]?.toString() ?: "run") }
             "bot" -> {
-                val k = name?.trim()?.lowercase()?.replace(' ', '_') ?: return out + ("error" to "name: a bot's name")
+                val k = name?.trim()?.lowercase() ?: return out + ("error" to "name: a bot's name")
                 val all = synchronized(lock) { results.toList() }
                 val key = all.asReversed().flatMap { listOf(it["a"], it["b"]) }.map { it?.toString() }.firstOrNull { bot(it) == k || name(it)?.lowercase() == k }?.let { bot(it) } ?: k
                 out["items"] = botPicks(key, rs).map { item(it.r, it.why) }
@@ -492,7 +500,7 @@ object LeagueReplays {
         Tool("league_bench", "Fixture worlds only (the dev world): records a Bench confirmation run as a League replay. start: `players` (the run's seats, " +
             "env_reset's characters), `task` (a Bench task: ${BENCH.joinToString()}), `bot` (its name on the board), `opponent` (the panel bot it meets, for a match or a round), " +
             "`seed` (the private seed's index), `which` (median or best: which of its seeds this is), `model` (who wrote the bot, as declared), `scripted` (true for a " +
-            "hand-written bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there and each seat's kit. " +
+            "hand-written bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there, the projectiles and each seat's kit, until $FALL ticks after every seat is dead or the opponent (an NPC's name) is killed. " +
             "finish: `id`, with `winner` (the bot's name, the opponent's, or none), `score` and `info` (each seat's last step's info) -> its result, which " +
             "/api/league/replays?view=bench lists. The run's bot is code (rs_rl.confirm): no model plays it.",
             mapOf("start" to mapOf("type" to "boolean"), "finish" to s("a recording's id"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")),

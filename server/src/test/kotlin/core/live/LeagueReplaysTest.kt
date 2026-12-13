@@ -116,13 +116,13 @@ class LeagueReplaysTest {
         Replays.save("f-plain-1", mapOf("id" to "f-plain-1", "a" to "x", "b" to "y", "frames" to frames))
         Replays.save("f-league-1", mapOf("id" to "f-league-1", "a" to "ironbot", "b" to "anchor_bot", "actors" to mapOf("ironbot" to "person"), "stake" to 5, "frames" to frames))
         val at = System.currentTimeMillis()
-        LeagueReplays.ladder("duel-kits", "acct/ironclad@1", "anchor:scripted", "acct/ironclad@1", 120, "f-league-1", at, mapOf("match" to "m-1", "left" to 4, "sides" to mapOf("ironbot" to "acct/ironclad@1", "anchor_bot" to "anchor:scripted")), null, 1000.0)
+        LeagueReplays.ladder("duel-kits", "acct/iron clad@1", "anchor:scripted", "acct/iron clad@1", 120, "f-league-1", at, mapOf("match" to "m-1", "left" to 4, "sides" to mapOf("ironbot" to "acct/iron clad@1", "anchor_bot" to "anchor:scripted")), null, 1000.0)
         var code = 404
         for (i in 0 until 50) { code = get("/api/league/replay?id=f-league-1").first; if (code == 200) break; Thread.sleep(100) }
         assertEquals(200, code, "a League match's replay, once moved in")
         val body = JSONValue.parse(get("/api/league/replay?id=f-league-1").second) as Map<String, Any?>
         assertEquals(1, (body["frames"] as List<*>).size)
-        assertEquals(mapOf("source" to "ladder", "arena" to "duel-kits", "a" to "ironclad v1", "b" to "Scripted bots", "winner" to "ironclad v1"),
+        assertEquals(mapOf("source" to "ladder", "arena" to "duel-kits", "a" to "iron clad v1", "b" to "Scripted bots", "winner" to "iron clad v1"),
             (body["league"] as Map<String, Any?>).filterValues { it != null })
         assertFalse("actors" in body || "stake" in body, "nothing of who plays a side or what was staked")
         assertEquals(mapOf("anchor_bot" to 1000L), body["ratings"], "each rated fighter's rating before it, by the character the frames name")
@@ -135,10 +135,10 @@ class LeagueReplaysTest {
 
         val picks = JSONValue.parse(get("/api/league/replays?view=picks").second) as Map<String, Any?>
         val item = (picks["items"] as List<Map<String, Any?>>).single()
-        assertEquals(mapOf("id" to "f-league-1", "title" to "ironclad v1 beat Scripted bots", "why" to "closest", "icon" to 4151L, "arena" to "duel-kits",
-            "a" to "ironclad v1", "b" to "Scripted bots", "winner" to "ironclad v1", "at" to at, "ticks" to 120L), item)
+        assertEquals(mapOf("id" to "f-league-1", "title" to "iron clad v1 beat Scripted bots", "why" to "closest", "icon" to 4151L, "arena" to "duel-kits",
+            "a" to "iron clad v1", "b" to "Scripted bots", "winner" to "iron clad v1", "at" to at, "ticks" to 120L), item)
         assertEquals(emptyList<Any>(), picks["live"])
-        val bot = JSONValue.parse(get("/api/league/replays?view=bot&name=Ironclad").second) as Map<String, Any?>
+        val bot = JSONValue.parse(get("/api/league/replays?view=bot&name=Iron%20Clad").second) as Map<String, Any?>
         assertEquals(listOf("latest"), (bot["items"] as List<Map<String, Any?>>).map { it["why"] })
         assertEquals("1-0", (bot["bot"] as Map<String, Any?>)["wl"])
         assertTrue(File(LeagueReplays.root, "results.jsonl").readText().contains("f-league-1"), "the result on the record")
@@ -188,6 +188,22 @@ class LeagueReplaysTest {
         } finally {
             boss.clear(); minion.clear()
             (seats + near + far).forEach { it.close() }
+        }
+    }
+
+    @Test
+    fun aSceneEndsAFallAfterItsSeatDies() {
+        root()
+        val seat = TestUtils.getMockPlayer("fallseat")
+        try {
+            seat.location = Location.create(2870, 5358, 2)
+            val s = LeagueReplays.record(listOf("fallseat"), mapOf("task" to "graardor", "bot" to "tick", "opponent" to "general graardor"))
+            LeagueReplays.tick(listOf(seat))
+            seat.skills.setLifepoints(0)
+            repeat(20) { LeagueReplays.tick(listOf(seat)) }
+            assertEquals(2 + LeagueReplays.FALL, LeagueReplays.finish(s.id, null, 0.0, null)["ticks"], "the death's tick and the fall, not the walk from the respawn")
+        } finally {
+            seat.close()
         }
     }
 }
