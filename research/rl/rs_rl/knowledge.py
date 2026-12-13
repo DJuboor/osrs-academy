@@ -391,10 +391,18 @@ class Knowledge:
 
 def snapshot(wiki_db: pathlib.Path, knowledge: pathlib.Path, wiki_site: pathlib.Path, out: pathlib.Path) -> dict:
     """A snapshot folder from a built wiki (wiki/site/build.py's wiki.db) and a world's knowledge store: the store as it
-    is, the wiki's pages as JSON only, each filled for Express's dials (wiki/site/world.py, as serve.py fills an answer)."""
+    is, the wiki's pages as JSON only, each filled for Express's dials (wiki/site/world.py, as serve.py fills an answer).
+    The two must be a pair: the store the wiki was built from (`build.py --facts`). A wiki page's game thing the store
+    lacks (an older store beside a newer wiki) is refused, or lookup would not know a boss the wiki describes."""
     import hashlib
     import importlib.util
     import shutil
+    slugs = {p["slug"] for p in json.loads(knowledge.read_text())["pages"]}
+    with sqlite3.connect(f"file:{wiki_db}?mode=ro", uri=True) as c:
+        lacking = sorted({w["slug"] for (j,) in c.execute("select json from pages") for w in json.loads(j).get("world") or []} - slugs)
+    if lacking:
+        raise SystemExit(f"{knowledge} is not the store {wiki_db} was built from: it lacks {len(lacking)} of the wiki's things "
+                         f"({', '.join(lacking[:5])}); build the wiki with --facts {knowledge}, or snapshot the store it was built from")
     spec = importlib.util.spec_from_file_location("wiki_world", wiki_site / "world.py")  # the dials' formulas
     world = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(world)
