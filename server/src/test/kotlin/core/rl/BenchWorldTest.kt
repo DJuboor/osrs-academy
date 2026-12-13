@@ -49,13 +49,14 @@ class BenchWorldTest {
         LockstepTest.lockstep(block)
     }
 
-    @Test fun aZukSetPlaysAtItsOwnAttackSpeedAndBoltEffectsOverRestarts() = world {
+    @Test fun aZukSetRunsAtItsOwnAttackSpeedAndBoltEffectsOverRestarts() = world {
         tool("env_reset", "players" to listOf(NAME), "task" to InfernoRl.ZUK_TASK, "seed" to 3L, "attack_speed" to 2, "bolt_effects" to 2)
         val npc = NPC(1)
         for (when_ in listOf("reset", "restart")) {
             assertEquals(2.0, p().getAttribute(Scaling.ATTACK_SPEED, 0.0), "$when_: the set's attack speed")
             assertEquals(2, Scaling.attackDelay(p(), 5), "$when_: the crossbow's 5 ticks at Express's speed")
             assertEquals(1 - 0.94 * 0.94, BoltEffect.RUBY.chance(p(), npc), 1e-9, "$when_: a ruby bolt's 6% rolled twice")
+            assertTrue(p().settings.isRunToggled, "$when_: running, as the kernel's player runs")
             tool("env_step", "players" to listOf(NAME), "acts" to listOf(null), "ticks" to 1) // the set starts over in place
         }
         tool("env_reset", "players" to listOf(NAME), "task" to InfernoRl.ZUK_TASK, "seed" to 3L)
