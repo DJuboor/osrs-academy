@@ -33,11 +33,18 @@ class KernelStealingCreationGoldenTest {
         /** Each game's players, its clock in ticks, the share of heads drawn at random (the rest by [plan]) and each seat's
          *  role (null: none). */
         private data class G(val players: Int, val ticks: Int, val noise: Double, val roles: List<String?>? = null)
+        /** test_kernel.SC_PLACES: each place's role, job and style. */
+        private val PLACES = listOf(Triple("miner", 0, 0), Triple("woodcutter", 5, 1), Triple("crafter", 4, 2), Triple("fighter", 6, 0),
+            Triple("thief", 2, 1), Triple("builder", 1, 2), Triple("runner", 3, 0))
         private val GAMES = listOf(G(4, 500, 0.1), G(20, 300, 0.2), G(2, 300, 0.05), G(40, 150, 0.15), G(6, 700, 0.08), G(4, 400, 0.03),
             // every role on each team in its levels, the seats in its role (a token in each row)
             Sc.ROLES.roles.map { it.name }.let { rs -> G(2 * rs.size, 400, 0.1, rs + rs) },
             // the clay familiars: summoners on both teams (pouches, scrolls, their loads sent home) among fighters and raiders
-            G(8, 700, 0.06))
+            G(8, 700, 0.06),
+            // the world-and-kernel games' shape (test_kernel's SC_PLACES): their roles, jobs and styles on both teams, the
+            // whole clock, with no noise and with that test's 0.3
+            PLACES.map { it.first }.let { rs -> G(2 * rs.size, 600, 0.0, rs + rs) },
+            PLACES.map { it.first }.let { rs -> G(2 * rs.size, 600, 0.3, rs + rs) })
         /** Game 6's jobs by role: the gatherers the plan's own, the crafter 4, the runner the scout 3, the fighter 0, the thief
          *  the raider 2, the builder 1. */
         private val ROLE_JOBS = mapOf("crafter" to 4, "runner" to 3, "thief" to 2, "builder" to 1)
@@ -159,12 +166,14 @@ class KernelStealingCreationGoldenTest {
             }
             6 -> {
                 // a summoner: a pouch and scrolls from the kiln, its familiar summoned, its clay stored in it and sent home by
-                // scroll, the other team's familiars attacked; armed, it fights as the plan does once it has nothing to send
+                // scroll (or taken back out when it has none), the other team's familiars attacked; armed, it fights as the plan does once it has nothing to send
                 val S = Sc.SUMMON
                 val fam = c("familiar") > 0
                 if (rng.nextInt(3) == 0 && act(S + 3)) return true
                 if (act(S)) return true
                 if (fam && c("familiar_load") * 24 >= 2 && act(S + 2)) return true
+                // out of scrolls, its load taken back now and then to shape more at the kiln
+                if (fam && c("scrolls") == 0.0 && rng.nextInt(3) == 0 && act(S + 4)) return true
                 if (fam && act(S + 1)) return true
                 if (c("at_kiln") > 0 && clay > 0) {
                     val m = if (!fam && c("pouch") == 0.0) 25 else if (c("scrolls") == 0.0) 26 else 0
@@ -243,8 +252,8 @@ class KernelStealingCreationGoldenTest {
                 "${(r["info"] as Map<String, Any?>)["build"]?.let { (it as Map<*, *>)["kit"] } ?: "-"}\n")
             arenas.append("arena $n base ${g.base.x} ${g.base.y} size ${g.size}\n").append(ground(g.base.x, g.base.y, maxOf(2, (g.size + 7) / 8) * 64)).append(objects(g.regions, g.base.x, g.base.y, g.size * 8))
             val rng = java.util.Random(6161L + n)
-            val styles = IntArray(players) { rng.nextInt(3) }
-            val jobs = when (n) { 4 -> intArrayOf(4, 1, 5, 2, 3, 4); 5 -> intArrayOf(1, 2, 1, 2); 6 -> game.roles!!.map { ROLE_JOBS[it] ?: 0 }.toIntArray(); 7 -> intArrayOf(6, 6, 0, 2, 6, 6, 0, 5); else -> IntArray(players) { rng.nextInt(6) } }
+            val styles = IntArray(players) { rng.nextInt(3) }.let { s -> if (n >= 8) IntArray(players) { PLACES[it % PLACES.size].third } else s }
+            val jobs = when (n) { 4 -> intArrayOf(4, 1, 5, 2, 3, 4); 5 -> intArrayOf(1, 2, 1, 2); 6 -> game.roles!!.map { ROLE_JOBS[it] ?: 0 }.toIntArray(); 7 -> intArrayOf(6, 6, 0, 2, 6, 6, 0, 5); 8, 9 -> IntArray(players) { PLACES[it % PLACES.size].second }; else -> IntArray(players) { rng.nextInt(6) } }
             fun emit(acts: List<List<Int>?>) {
                 out.append(gameLine(g, seats[0])).append(familiars(g, seats)).append('\n')
                 for ((i, q) in seats.withIndex()) { out.append(line(i, rs[i], acts[i], q, seats, g)).append('\n')

@@ -729,7 +729,7 @@ SC_OBS = (("self", 73), ("sc", 89), ("players", 18 * SC_SLOTS))  # Sc.SELF (its 
 SC_ROLES = ("miner", "woodcutter", "fisher", "hunter", "crafter", "runner", "fighter", "thief", "builder")  # Sc.ROLES (R21): the role token's order
 SC_DRILLS = ("match", "gather", "arm", "hold", "raid")  # stealingcreation::DRILLS (R21): reset_args' drill
 SC_TALLY = ("gathered", "deposited", "made", "kills", "deaths", "dealt", "barriers", "repairs", "broken", "picked", "crossed", "score")  # stealingcreation::TALLY (R21)
-SC_HEADS = (("go", 24), ("act", 34), ("make", 27), ("fight", 3), ("target", 1 + SC_SLOTS), ("prayer", 5))  # Sc.HEADS
+SC_HEADS = (("go", 24), ("act", 35), ("make", 27), ("fight", 3), ("target", 1 + SC_SLOTS), ("prayer", 5))  # Sc.HEADS
 
 
 class KernelStealingCreationEnv(KernelBountyEnv):

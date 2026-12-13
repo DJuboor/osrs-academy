@@ -485,3 +485,221 @@ def fog_policy(contract: dict, noise: float):
             out[r] = [a.get(h, 0) for h in heads]
         return out
     return act
+
+
+def sc_policy(contract: dict, noise: float, styles: list[int], jobs: list[int]):
+    """KernelStealingCreationGoldenTest's plan, row r in style `styles[r]` (0 melee, 1 ranged, 2 magic) at job `jobs[r]`
+    (0 the plan's own: gather, shape a weapon, armour and supplies at a kiln, bank at home, fight the enemy near; 1 a
+    builder of barriers, 2 a raider of barriers and pockets, 3 a scout of the fog, rifts, walls and altars, 4 a crafter who
+    banks and takes from the tables, 5 a ranger, 6 a summoner; each job first out of its base through its force field
+    when it carries nothing to bank); `noise` of the time every head is a legal draw instead."""
+    names = [e["name"] for e in contract["observation"]]
+    cols = [c for e in contract["observation"] for c in e["columns"]]
+    at = {c: k for k, c in enumerate(cols)}
+    tables = 11  # Sc.TABLES
+    take, fog = 11, 11 + tables  # Sc.TAKE, Sc.FOG
+    summon = fog + 8  # Sc.SUMMON
+    slot0, slot_n, slots = at["p0_present"], at["p1_present"] - at["p0_present"], 7
+
+    def focus_near(o: np.ndarray) -> bool:
+        return any(o[slot0 + s * slot_n + 2] > 0 and o[slot0 + s * slot_n + 5] * 64 <= 10 for s in range(slots))
+
+    def job_plan(a: dict, job: int, rng: np.random.Generator, ok, c, clay: float, o: np.ndarray) -> bool:
+        carried = 28 - c("free") * 28
+
+        def act(k: int) -> bool:
+            if ok("act", k):
+                a["act"] = k
+                return True
+            return False
+
+        def go(k: int) -> bool:
+            if ok("go", k):
+                a["go"] = k
+                return True
+            return False
+        if job == 1:
+            held = c("barriers") * 28
+            if rng.integers(8) == 0 and act(fog + 5):
+                return True
+            if act(fog + 4) or act(fog + 3):
+                return True
+            if c("at_kiln") > 0 and clay > 0 and held < 4:
+                a["make"] = 25 if rng.integers(10) == 0 and ok("make", 25) else 26 if rng.integers(10) == 0 and ok("make", 26) else 24
+                return ok("make", a["make"])
+            if held >= 4:
+                return go(22)
+            if clay >= 4 - held:
+                return go(15)
+            if act(1):
+                return True
+            return go(10) or any(go(9 + k) for k in range(5, 1, -1))
+        if job == 2:
+            if rng.integers(2) == 0 and act(summon + 3):
+                return True
+            if act(fog + 7):
+                return True
+            if c("bashing") > 0:
+                return True
+            if act(fog + 6):
+                return True
+            if c("other_barriers") > 0 and rng.integers(3) > 0 and go(23):
+                return True
+            return focus_near(o) and rng.integers(2) == 0 and go(9)
+        if job == 3:
+            if rng.integers(2) == 0 and act(fog):
+                return True
+            if act(fog + 1) or act(fog + 2):
+                return True
+            if c("in_fog") > 0 and rng.integers(3) == 0:
+                return go(1 + int(rng.integers(8)))
+            return go((19, 20, 21)[int((1 - c("time_left")) * 30) % 3])
+        if job == 4:
+            made = 28 - c("free") * 28 - clay
+            if c("at_table") > 0 and (act(9) or act(10) or act(3)):
+                return True
+            takes = [take + k for k in range(tables) if ok("act", take + k)]
+            if takes and rng.integers(4) == 0:
+                a["act"] = takes[int(rng.integers(len(takes)))]
+                return True
+            if made >= 5 or (made >= 1 and clay == 0 and rng.integers(3) == 0):
+                return go(16) if c("in_base") > 0 else (act(8) or go(17))
+            if c("at_kiln") > 0 and clay > 0:
+                a["make"] = 1 + int(rng.integers(24))
+                return ok("make", a["make"])
+            if clay >= 6:
+                return go(15)
+            return act(1) or go(10)
+        if job == 5:
+            bow = c("weapon_ranged") > 0
+            if act(7) or act(6):
+                return True
+            if bow and c("arrows") * 300 > 0:
+                if focus_near(o) and ok("fight", 1):
+                    a["fight"] = 1
+                    return True
+                return go(9)
+            if c("at_kiln") > 0 and clay > 0:
+                a["make"] = 5 if bow else 4
+                return ok("make", a["make"])
+            if bow and rng.integers(3) == 0 and go(18):
+                return True
+            if clay >= 4:
+                return go(15)
+            return act(1) or go(10)
+        if job == 6:
+            fam = c("familiar") > 0
+            if rng.integers(3) == 0 and act(summon + 3):
+                return True
+            if act(summon):
+                return True
+            if fam and c("familiar_load") * 24 >= 2 and act(summon + 2):
+                return True
+            if fam and c("scrolls") == 0 and rng.integers(3) == 0 and act(summon + 4):
+                return True
+            if fam and act(summon + 1):
+                return True
+            if c("at_kiln") > 0 and clay > 0:
+                m = 25 if not fam and c("pouch") == 0 else 26 if c("scrolls") == 0 else 0
+                if m > 0 and ok("make", m):
+                    a["make"] = m
+                    return True
+            if clay >= 2 and ((not fam and c("pouch") == 0) or c("scrolls") == 0):
+                return go(15)
+            if fam and c("familiar_load") * 24 < 6 and carried < 20:
+                return act(1) or go(10) or go(11)
+            return False
+        return False
+
+    def act(mask: dict, rng: np.random.Generator, obs: dict) -> np.ndarray:
+        heads = list(mask)
+        n = len(mask[heads[0]])
+        flat = np.concatenate([obs[k] for k in names], 1)
+        out = np.zeros((n, len(heads)), np.int32)
+        for r in range(n):
+            o = flat[r]
+            c = lambda name: float(o[at[name]])
+            ok = lambda h, i: mask[h][r][i] == 1
+            opened = lambda h: [int(i) for i in np.flatnonzero(mask[h][r]) if i > 0]
+            a: dict = {}
+            if rng.random() < noise:
+                for h in heads:
+                    op = opened(h)
+                    if op and rng.integers(3) > 0:
+                        a[h] = op[rng.integers(len(op))]
+                out[r] = [a.get(h, 0) for h in heads]
+                continue
+            style, job = styles[r], jobs[r]
+            clay = sum(c(f"clay{k}") for k in range(1, 6)) * 28
+            carried = 28 - c("free") * 28
+            armed = c("weapon_class") > 0
+            if rng.integers(20) == 0 and opened("target"):
+                t = opened("target")
+                a["target"] = t[rng.integers(len(t))]
+            if rng.integers(25) == 0 and opened("prayer"):
+                p = opened("prayer")
+                a["prayer"] = p[rng.integers(len(p))]
+            if job > 0 and c("in_base") > 0 and carried < 4 and (ok("act", 8) or ok("go", 17)):  # out through its field first
+                a["act" if ok("act", 8) else "go"] = 8 if ok("act", 8) else 17
+                out[r] = [a.get(h, 0) for h in heads]
+                continue
+            if job > 0 and job_plan(a, job, rng, ok, c, clay, o):
+                out[r] = [a.get(h, 0) for h in heads]
+                continue
+            kiln = c("at_kiln") > 0 and clay > 0
+            if ok("act", 4) and c("hitpoints") < 0.6:
+                a["act"] = 4
+            elif ok("act", 5) and c("prayer") * 99 < 20 and rng.integers(4) == 0:
+                a["act"] = 5
+            elif ok("act", 6):
+                a["act"] = 6
+            elif ok("act", 7):
+                a["act"] = 7
+            elif armed and ok("fight", 1) and focus_near(o):
+                a["fight"] = 2 if style == 2 and ok("fight", 2) else 1
+            elif kiln and not armed:
+                a["make"] = (1, 4, 6)[style]
+            elif kiln and style == 1 and c("arrows") * 300 < 30 and ok("make", 5):
+                a["make"] = 5
+            elif kiln and style == 2 and c("elemental") * 300 < 40 and ok("make", 7):
+                a["make"] = 7
+            elif kiln and style == 2 and c("catalytic") * 300 < 15 and ok("make", 8):
+                a["make"] = 8
+            elif kiln and c("food") * 28 < 2 and ok("make", 18):
+                a["make"] = 18
+            elif kiln and c("potions") * 28 < 1 and rng.integers(3) == 0 and ok("make", 19):
+                a["make"] = 19
+            elif kiln and c("armour") * 15 < 3:
+                a["make"] = (10, 13, 16)[style]
+            elif kiln and c("food") * 28 < 3 and ok("make", 18):
+                a["make"] = 18
+            elif c("gathering") > 0 and carried < 26:
+                pass
+            elif ok("act", 1) and carried < 20:
+                a["act"] = 1
+            elif clay >= 4 and not armed:
+                a["go"] = 15
+            elif carried >= 8 or (carried >= 4 and c("time_left") < 0.3):
+                if c("at_table") > 0:
+                    a["act"] = 2
+                elif c("in_base") == 0 and ok("act", 8):
+                    a["act"] = 8
+                else:
+                    a["go"] = 16 if c("in_base") > 0 else 17
+            elif c("in_base") > 0:
+                if ok("act", 8):
+                    a["act"] = 8
+                else:
+                    a["go"] = 17
+            elif ok("go", 18) and rng.integers(4) == 0:
+                a["go"] = 18
+            else:
+                for k in range(5, 0, -1):
+                    if ok("go", 9 + k):
+                        a["go"] = 9 + k
+                        break
+            if rng.integers(15) == 0 and ok("go", 1):
+                a["go"] = 1 + int(rng.integers(8))
+            out[r] = [a.get(h, 0) for h in heads]
+        return out
+    return act

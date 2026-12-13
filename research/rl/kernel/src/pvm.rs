@@ -219,8 +219,10 @@ pub struct Mob {
     pub vp: u8,
     pub ap: u8,
     /// R41: the damage each party player has dealt it since it last stood (its ImpactHandler's player log): its killer is
-    /// the most (getMostDamageEntity), whose combat time its death takes off (DeathTask.start)
+    /// the most (getMostDamageEntity), whose combat time its death takes off (DeathTask.start); and the order each first
+    /// landed (1 the first, 0 none: the log keeps its insertion order, so a tie for the most goes to the first to land)
     pub log: [i32; PARTY],
+    pub first: [u8; PARTY],
     /// the player has swung at it (its combat-attacker), and the tick it was last swung at (its combat-time)
     pub attacker: bool,
     pub swung_at: i32,
@@ -720,7 +722,7 @@ impl Mob {
         let d = data().npc(id);
         Mob { id, slot, size: d.size, hp: d.hp, max: d.hp, lv: d.levels, fixed: d.levels, w: Walker::new(at.0, at.1), c: Combat::default(), spawn: at, walks: true,
             walk_radius: 11, next_walk: 0, aggressive: false, agg_ratio: 2, agg_radius: 4, agg_pause: 0, agg_switch: false, level: 1, respawn: -1, respawning: false, died: -1, restore: -1,
-            swing: None, vp: 0, ap: 0, log: [0; PARTY], attacker: false, swung_at: -100, teleport: None, timeout_max: 10, locked: 0, move_locked: 0, protects: [false; 3], gone: false, poison: 0, x: [0; 4], death: 5, returning: false, scripted: false, ret_end: None, ret_cut: false, immune: 0,
+            swing: None, vp: 0, ap: 0, log: [0; PARTY], first: [0; PARTY], attacker: false, swung_at: -100, teleport: None, timeout_max: 10, locked: 0, move_locked: 0, protects: [false; 3], gone: false, poison: 0, x: [0; 4], death: 5, returning: false, scripted: false, ret_end: None, ret_cut: false, immune: 0,
             frozen: 0, frozen_at: 0, frozen_immune: 0, frozen_immune_at: 0, thaw: false, magic_def: crate::dks::magic_defence(id), chunk: (i32::MIN, 0), seq: 0, by_titan: false }
     }
     pub fn up(&self, tick: i32) -> bool {
@@ -2088,11 +2090,15 @@ impl Fight {
         let est = est.min(self.mobs[k].hp);
         self.mobs[k].hp -= est;
         if est > 0 {
-            self.mobs[k].log[self.me] += est;
+            let m = &mut self.mobs[k];
+            if m.log[self.me] == 0 {
+                m.first[self.me] = 1 + m.first.iter().filter(|&&x| x > 0).count() as u8;
+            }
+            m.log[self.me] += est;
         }
         if self.mobs[k].hp <= 0 {
-            let log = std::mem::take(&mut self.mobs[k].log);
-            let killer = (0..self.np).fold(0, |best, i| if log[i] > log[best] { i } else { best });
+            let (log, first) = (std::mem::take(&mut self.mobs[k].log), std::mem::take(&mut self.mobs[k].first));
+            let killer = (0..self.np).fold(0, |best, i| if log[i] > log[best] || (log[i] > 0 && log[i] == log[best] && first[i] < first[best]) { i } else { best });
             if log[killer] > 0 {
                 if killer == self.me { self.p.combat_time = -100 } else { self.bench[killer].p.combat_time = -100 }
             }
