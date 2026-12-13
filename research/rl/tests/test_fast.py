@@ -1258,6 +1258,69 @@ def test_the_caves_prayer_cap_bounds_the_met_swings_pay_an_episode_not_the_misse
     assert np.allclose(pay, 0.1)
 
 
+def test_zuks_bench_pay_is_the_benchs_score_as_it_accrues_with_a_death_cheap_and_a_hit_taken_free():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import FastZuk, parser
+    # Given three rows' step: one dealt 120 of Zuk's 1200 and took 99, one killed him, one died (zuk::INFO 0 dealt, 1 taken, 2 killed, 3 died)
+    info = np.zeros((3, 16), np.float32)
+    info[0, :2] = 120, 99
+    info[1, 2] = 1
+    info[2, 3] = 1
+    task = np.array([-0.5, 1.0, -1.0])
+    # When Zuk's loop reads it under the Bench's pay: Then a tenth of him pays 0.1, the kill 1, the death --zuk-death's 0.25
+    bench = parser().parse_args(["--zuk-pay", "bench"])
+    assert np.allclose(FastZuk.terms(SimpleNamespace(args=bench), task, info), [0.1, 1.0, -0.25])
+    # And by default it is the task's pay unchanged
+    assert FastZuk.terms(SimpleNamespace(args=parser().parse_args([])), task, info).tolist() == task.tolist()
+
+
+def test_jads_tick_costs_the_jad_time_beside_the_fights_own_pay():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import FastJad, parser
+    # Given two rows' pay from the fight, one a kill
+    rew = np.array([-0.0002, 1.0])
+    # When the jadsolo loop reads it with --jad-time 0.0005: Then each tick costs 0.0005 more
+    args = parser().parse_args(["--jad-time", "0.0005"])
+    assert np.allclose(FastJad.terms(SimpleNamespace(args=args), rew, np.zeros((2, 13))), [-0.0007, 0.9995])
+    # And by default the fight's pay is unchanged
+    assert np.allclose(FastJad.terms(SimpleNamespace(args=parser().parse_args([])), rew, np.zeros((2, 13))), rew)
+
+
+def test_the_team_fights_bench_pay_is_the_teams_kill_and_the_seats_share_with_a_death_or_leave_priced_in_kills():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import FastKernelTeam, parser
+    # Given three seats' step at the King: one dealt 260 of his 2600, one saw the team's kill, one died (seat info 0, 2, 3)
+    info = np.zeros((3, 41), np.float32)
+    info[0, 0], info[1, 2], info[2, 3] = 260, 1, 1
+    args = parser().parse_args(["--boss-task", "boss_kalphiteking", "--team-pay", "bench", "--team-death", "0.86"])
+    # When the team loop reads it under the Bench's pay: Then a tenth of him pays 0.1, the kill 1, the death 0.86 less
+    seat = SimpleNamespace(args=args, HITPOINTS=FastKernelTeam.HITPOINTS)
+    assert np.allclose(FastKernelTeam.terms(seat, np.zeros(3), info), [0.1, 1.0, -0.86])
+    # And a seat that leaves (its episode's leaves, seat info 26, rising) pays as a death once, not again after
+    info[:, :4] = 0
+    info[0, 26] = 1
+    assert np.allclose(FastKernelTeam.terms(seat, np.zeros(3), info), [-0.86, 0.0, 0.0])
+    assert np.allclose(FastKernelTeam.terms(seat, np.zeros(3), info), [0.0, 0.0, 0.0])
+
+
+def test_a_stealing_creation_seats_own_points_pay_as_they_rise_and_start_over_with_its_episode():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import Fast
+    # Given two seats' steps: personal points (info 3) 30, then 45 and a withdrawal back to 10, then a new episode at 15
+    seat = SimpleNamespace()
+    info = np.zeros((2, 16), np.float32)
+    paid = []
+    for own, steps in (((30, 30), (5, 5)), ((45, 10), (6, 6)), ((15, 15), (1, 7))):
+        info[:, 3], info[:, 11] = own, steps
+        paid.append(Fast.sc_own_points(seat, info).tolist())
+    # Then each step pays its own rise in thousands, a withdrawal costs, and a new episode counts from 0
+    assert np.allclose(paid, [[0.03, 0.03], [0.015, -0.02], [0.015, 0.005]])
+
+
 def test_the_jad_damage_term_pays_his_new_lows_only_and_starts_over_on_a_restart():
     from rs_rl.fast import jad_damage_pay
     # Given one cave at 0.75 for Jad's whole bar: before he spawns, at full, hit to 0.8, healed to 0.9, hit to 0.7, killed,

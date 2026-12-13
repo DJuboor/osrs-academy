@@ -131,7 +131,8 @@ def cw_columns() -> list[str]:
 
 
 def cw_plan(raw: torch.Tensor, m: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """The go-and-take plan (rs_rl.policies' castlewars_policy) on Castle Wars' runner seats with no enemy beside them, as a
+    """The go-and-take plan (rs_rl.policies' castlewars_policy) on Castle Wars' runner seats (every seat in a game without
+    roles) with no enemy beside them, as a
     kickstart's draws: of these rows ([raw] the kernel's, [m] the union masks) the ones it teaches, its union actions there
     (no attack, no step, the walk for the enemy standard (union goto 3: walk 11; home when carrying it), the standard taken
     when that act is open) and the masks its loss reads them under: the real masks on those heads, every other head shut
@@ -142,7 +143,9 @@ def cw_plan(raw: torch.Tensor, m: torch.Tensor) -> tuple[torch.Tensor, torch.Ten
     near = ((slots[:, :, 2] > 0.5) & (slots[:, :, 6] * 32 <= 2)).any(1)
     ms = list(m.split(SIZES, -1))
     goto, errand, attack, step = (NAMES.index(h) for h in ("goto", "errand", "attack", "step"))
-    rows = torch.nonzero((cw[:, cols.index("role_runner")] > 0.5) & ~near & (ms[goto][:, 3] > 0)).squeeze(-1)
+    roles = cw[:, [cols.index(c) for c in cols if c.startswith("role_")]]
+    runner = (cw[:, cols.index("role_runner")] > 0.5) | (roles <= 0.5).all(1)  # a game without roles (the Bench's): every seat runs
+    rows = torch.nonzero(runner & ~near & (ms[goto][:, 3] > 0)).squeeze(-1)
     take = ms[errand][rows, 1] > 0
     drawn = torch.zeros(len(rows), len(NAMES), dtype=torch.long, device=m.device)
     drawn[:, goto], drawn[:, errand] = 3, take.long()

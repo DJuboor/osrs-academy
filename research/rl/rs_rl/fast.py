@@ -1140,6 +1140,15 @@ class Fast(Trainer):
             self.und += counts
         return out
 
+    def sc_own_points(self, i: np.ndarray) -> np.ndarray:
+        """Stealing Creation: each seat's own points since its last step, in thousands (the kernel's info 3, its personal
+        score: a clay gathered, a shape made, a deposit, less a withdrawal), from 0 again on its episode's first step
+        (info 11, its steps, back to 1). The team's lead pays a seat for its 19 mates' gathering as much as its own."""
+        steps, own = i[:, 11], i[:, 3].astype(np.float64)
+        before = np.where(steps <= 1, 0.0, getattr(self, "sc_points", np.zeros(len(i))))
+        self.sc_points = own
+        return (own - before) / 1000.0
+
     def low_bar(self, rows: torch.Tensor) -> float | torch.Tensor:
         """The hitpoints share a duel's low tick is at or under (survival_terms)."""
         return LOW_HP
@@ -1226,8 +1235,10 @@ class Fast(Trainer):
             rew = rew + macro_terms(i, a.prayer_reward if self.stage >= self.prayer_from else 0.0, a.freeze_reward, a.no_prayer_penalty)
         if surv is not None:
             rew = rew + surv.cpu().numpy()
-        if a.duel_task == "castlewars" and (a.cw_home or a.cw_go):  # a carrier's walk home (info 10), a runner's walk for their standard (info 13)
-            rew = rew + a.cw_home * i[:, 10] + a.cw_go * i[:, 13]
+        if a.duel_task == "castlewars" and (a.cw_home or a.cw_go or a.cw_take):  # a carrier's walk home (info 10), a runner's walk for their standard (info 13), a standard taken (info 7)
+            rew = rew + a.cw_home * i[:, 10] + a.cw_go * i[:, 13] + a.cw_take * i[:, 7]
+        if a.duel_task == "stealingcreation" and a.sc_own:
+            rew = rew + a.sc_own * self.sc_own_points(i)
         if a.venge:  # R31's vengeance lesson: Vengeance on when their special goes out, a cast hidden under its own special
             v = i[:, 16:20].astype(np.float64)
             rew = rew + a.venge_before * v[:, 3] + a.venge_hidden * v[:, 1]
@@ -1991,6 +2002,19 @@ class FastKernelTeam(FastPvM):
             raise ValueError("the kernel's team fights: --boss-task boss_kalphiteking or boss_six, --boss-room seats a team, whole teams, no lessons")
         super().__init__(args)
 
+    HITPOINTS = {"boss_kalphiteking": 2600, "boss_six": 6 * 500}  # the King's; the six brothers' together (a clear)
+
+    def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
+        """FastPvM's, or under --team-pay bench the Bench's score as it accrues (rs_rl.grade's: the team's kill, the share
+        of the King or of the six brothers dealt, net of their heals), every seat paid the team's kill and its own share, a
+        death or a leave costing --team-death (the kills the seat's 400 ticks walking back in would have made at the
+        baseline's rate): a leave is the episode's leaves (seat info 26) rising, which a reset starts over."""
+        if self.args.team_pay == "task":
+            return super().terms(rew, i)
+        seen = getattr(self, "leaves_seen", np.zeros(len(i), np.float32))
+        left, self.leaves_seen = np.maximum(i[:, 26] - seen, 0.0), i[:, 26].astype(np.float32)
+        return (i[:, 2] + i[:, 0] / self.HITPOINTS[self.args.boss_task] - self.args.team_death * (i[:, 3] + left)).astype(np.float32)
+
     def reset_args(self) -> dict:
         from .grade import TEAM_ARGS
         a = self.args
@@ -2221,7 +2245,12 @@ class FastZuk(FastPvM):
         return KernelZukEnv(a.boss_agents, "zuk", self.full, self.reset_args() | {"cover": a.zuk_cover, "late": a.zuk_late, "set": a.zuk_set, "weak": a.zuk_weak}, threads=a.zuk_kernel)
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
-        return rew.astype(np.float32)
+        """The task's pay, or under --zuk-pay bench the Bench's score (rs_rl.grade's zuk: Zuk's share dealt, 1 for the kill,
+        a death free) as it accrues, a death costing --zuk-death: the task's pay prices 99 hitpoints taken as all of
+        Zuk's dealt, so its policy hides in the cover and swings at him on 2% of its ticks where the baseline swings on 45%."""
+        if self.args.zuk_pay == "task":
+            return rew.astype(np.float32)
+        return (i[:, 0] / 1200.0 + i[:, 2] - self.args.zuk_death * i[:, 3]).astype(np.float32)
 
     def result(self, row: int) -> dict:
         """The episode's record; its kills Zuk's (the stats' unit), the monsters it killed beside them, its start."""
@@ -2260,6 +2289,11 @@ class FastJad(FastZuk):
         super().__init__(args)
         self.lessons = [{"name": "jad", "task": "jad", "trip": False, "bosses": ("jad",), "keep": (), "timeout_loss": args.boss_timeout_loss, "bar": None, "leave": True}]
 
+    def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
+        """The fight's pay, each tick costing --jad-time more: the kernel's time cost (jad::TIME, 0.0002 a tick against a
+        kill's 1) is a third of the Bench's (a kill's bonus falls by 1/1500 a tick, rs_rl.grade's JAD_TICKS)."""
+        return (rew - self.args.jad_time).astype(np.float32)
+
     def make_env(self, les: dict) -> KernelJadEnv:
         from .grade import JAD_ARGS
         return KernelJadEnv(self.args.boss_agents, "jad", self.full, dict(JAD_ARGS), threads=self.args.zuk_kernel)
@@ -2279,6 +2313,11 @@ def parser():
     ap.add_argument("--caves-kernel", type=int, default=0, help="the whole Fight Cave: the kernel's caves on this many threads (FastCaves; --boss-agents caves)")
     ap.add_argument("--zuk-kernel", type=int, default=0, help="TzKal-Zuk: the kernel's fight on this many threads (FastZuk; --boss-agents arenas)")
     ap.add_argument("--zuk-cover", type=float, default=0.0, help="Zuk: the share of episodes begun in the glyph's cover at the start, annealed by --zuk-anneal (FastZuk.curriculum)")
+    ap.add_argument("--team-pay", choices=["task", "bench"], default="task", help="kk and rots: the seat's pay or the Bench's score (FastKernelTeam.terms)")
+    ap.add_argument("--team-death", type=float, default=0.0, help="kk and rots under --team-pay bench: a death's cost in kills")
+    ap.add_argument("--zuk-pay", choices=["task", "bench"], default="task", help="Zuk's reward: the task's pay (InfernoRl.settle) or the Bench's score (FastZuk.terms)")
+    ap.add_argument("--zuk-death", type=float, default=0.25, help="Zuk under --zuk-pay bench: a death's cost")
+    ap.add_argument("--jad-time", type=float, default=0.0, help="jadsolo: a tick's cost beside the kernel's own (FastJad.terms)")
     ap.add_argument("--zuk-anneal", type=float, default=0.5, help="Zuk: the share of his hitpoints dealt (episodes not begun in Jad's phase) at which the cover starts reach 0")
     ap.add_argument("--zuk-late", type=float, default=0.0, help="Zuk: the share of episodes begun in Jad's phase (Zuk at 241-479, the player in the glyph's cover)")
     ap.add_argument("--zuk-set", type=float, default=0.0, help="Zuk: of the episodes not begun in Jad's phase, the share begun with a set coming for the glyph (Zuk at 601-1200, the player in the cover)")
@@ -2344,6 +2383,10 @@ def parser():
                     "the kernel's info 10) pays this (a carrier walking at random never got it home in a drill's clock, so no capture was ever learnt)")
     ap.add_argument("--cw-go", type=float, default=0.0, help="Castle Wars: a step whose runner carries nothing and walks for the enemy's standard (walk 11 with "
                     "no attack, not yet by it: the kernel's info 13) pays this (the match's runners never went for it after the carrying drills)")
+    ap.add_argument("--sc-own", type=float, default=0.0, help="Stealing Creation: a seat's own points since its last step, in thousands, pay this "
+                    "times over (Fast.sc_own_points) beside the team's lead")
+    ap.add_argument("--cw-take", type=float, default=0.0, help="Castle Wars: a standard taken off the enemy's stand (the kernel's info 7) pays this: "
+                    "the Bench's tiebreak after captures, which a match where both standards are out never reaches")
     ap.add_argument("--arms", action="store_true", help="duel_macro's melee 7-13 (every other special), mage 3-15 (the other Ancient and the standard book's spells) and attack 5 open; --gear opens them too")
     ap.add_argument("--gear", default="", choices=["", "wide", "held", "bots"], help="how each side with no kit is drawn: wide (the table's kits, the bots' dresses, kits with pieces swapped), held (loadouts with the held-out pieces), bots (a Duel Arena bot's dress); default the table's four")
     ap.add_argument("--duel-kit", default="", help="a lesson's fixed kit on every side the kernel does not play: duel_mixed's four or R25's, or several by comma, a pair's in turn (default: drawn)")
