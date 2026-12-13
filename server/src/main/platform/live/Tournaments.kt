@@ -32,7 +32,8 @@ import java.util.concurrent.TimeUnit
  * each match is a Ladder match ([Ladder.bracketMatch]), rated as any: the same rating, entrants and versions.
  *
  * Each registrar holds a bracket every [PERIOD_MS], the five staggered ([startOf]); [format] sets its ladder (duel-kits
- * in one kit for the whole bracket, or a bring-your-own-kit bracket) and its size (8 or 16). At its start the entrants
+ * in one kit for the whole bracket, or a bring-your-own-kit bracket) and its size (8 or 16; one that fills before its
+ * start doubles, to [MAX_SIZE], each entrant paying the fee of the size it registers at). At its start the entrants
  * in the world are seeded by rank, and empty seats go to house entrants ([house]): the lobby's champions in the
  * bracket's kit (Leaders' champions, the anchors made visible: Ladder.CHAMPION), then the scripted anchor's characters,
  * then byes. A house entrant pays nothing and wins nothing; two of them meeting are decided by rank. A match that ends
@@ -82,8 +83,11 @@ object Tournaments {
     /** Registrar [r]'s fee for a bracket of [size] seats. */
     fun fee(r: Int, size: Int): Long = FEES[r - 1] * size / 64
 
-    /** What a bracket is fought as: its ladder, its seats and, for duel-kits, its kit. */
-    class Format(val ladder: String, val size: Int, val kit: String?) {
+    /** A bracket's seats at most: 2009's tournaments were up to 64 players. */
+    const val MAX_SIZE = 64
+
+    /** What a bracket is fought as: its ladder, its seats (doubled as it fills: [register]) and, for duel-kits, its kit. */
+    class Format(val ladder: String, var size: Int, val kit: String?) {
         fun about(): String = if (kit != null) "Duel kits: ${Ladder.kitName(kit)} for everyone" else "Your own kit: ${Ladder.bracketName(ladder)}"
     }
 
@@ -110,7 +114,8 @@ object Tournaments {
 
     class Bracket(val registrar: Int, val n: Long, val start: Long, val format: Format) {
         val id get() = "r$registrar-$n"
-        val fee = fee(registrar, format.size)
+        /** the fee at its size now (each entrant keeps the fee it paid: Place.fee) */
+        val fee get() = fee(registrar, format.size)
         /** registered, by character */
         val entries = LinkedHashMap<String, Place>()
         var pot = 0L
@@ -167,11 +172,15 @@ object Tournaments {
         val rank = Ladder.rankOf(b.format.ladder, e.id)
         if (registrar(rank) != r) throw ToolError("your tournament rank on ${b.format.ladder} is $rank: Registrar ${registrar(rank)} takes it (Registrar $r takes ${band(r)})")
         if (!Ladder.mayPlay(b.format.ladder, e)) throw ToolError("${e.name} has played ${Ladder.MAX_VERSIONS} versions on ${b.format.ladder} this season")
-        if (b.entries.size >= b.format.size) throw ToolError("Registrar $r's tournament is full: the next one starts after it")
+        // a full bracket doubles for the next entrant, up to [MAX_SIZE]
+        val size = if (b.entries.size < b.format.size) b.format.size else b.format.size * 2
+        if (size > MAX_SIZE) throw ToolError("Registrar $r's tournament is full: the next one starts after it")
         if ((kit != null) != (b.format.kit == null)) throw ToolError(if (kit == null) "kit: this tournament is fought in your own kit, sealed (${Ladder.bracketName(b.format.ladder)})" else "kit: this tournament hands out its kit")
-        if (!p.inventory.remove(Item(Items.COINS_995, b.fee.toInt()))) throw ToolError("the entry fee is ${"%,d".format(b.fee)} coins, carried")
-        b.entries[c] = Place(c, e.id, rank, b.fee, kit?.first, kit?.second)
-        b.pot += b.fee; taken += b.fee
+        val fee = fee(r, size)
+        if (!p.inventory.remove(Item(Items.COINS_995, fee.toInt()))) throw ToolError("the entry fee is ${"%,d".format(fee)} coins, carried")
+        b.format.size = size
+        b.entries[c] = Place(c, e.id, rank, fee, kit?.first, kit?.second)
+        b.pot += fee; taken += fee
         Ladder.leave(c)
         save()
         return b
@@ -455,7 +464,7 @@ object Tournaments {
     private fun s(d: String) = mapOf("type" to "string", "description" to d)
 
     val tools: List<Tool> = listOf(
-        Tool("tournament", "Duel Tournaments in the lobby under the Duel Arena (Express): timed brackets of 8 or 16 of the Ladder's rated matches, a registrar's every ${PERIOD_MS / 60_000} minutes. With no other argument: your tournament rank on each ladder (the Ladder's live rating + ${Ladder.RANK_OFFSET}; a loss never takes it below the last multiple of ${Ladder.MILESTONE} it rose past) and so your registrar (1: up to 1999, 2: 2000-2499, 3: 2500-2999, 4: 3000-3499, 5: 3500 and up), each registrar's next bracket (its start, ladder, kit, size, fee and pot), your bracket (its seeds and every match so far), your current match and the coins you are owed. `register` (1-5, your rank's registrar) enters `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) in that registrar's next bracket, standing in the lobby (down the ladder at 3366,3268, travel_to 3232,5090) with the entry fee in your backpack; a bring-your-own-kit bracket takes `kit` as ladder_queue does. `withdraw`: out before the start, the fee back. Each round is a Ladder match: fight it with ${Ladder.STEP} (a bot or policy), your tools (a live model) or the game client. Empty seats go to the lobby's champions and the scripted anchor, who pay and win nothing; first takes $FIRST% of the fees and second ${100 - FIRST}%, paid into your backpack.",
+        Tool("tournament", "Duel Tournaments in the lobby under the Duel Arena (Express): timed brackets of the Ladder's rated matches (8 or 16 seats, doubled as one fills before its start, up to $MAX_SIZE), a registrar's every ${PERIOD_MS / 60_000} minutes. With no other argument: your tournament rank on each ladder (the Ladder's live rating + ${Ladder.RANK_OFFSET}; a loss never takes it below the last multiple of ${Ladder.MILESTONE} it rose past) and so your registrar (1: up to 1999, 2: 2000-2499, 3: 2500-2999, 4: 3000-3499, 5: 3500 and up), each registrar's next bracket (its start, ladder, kit, size, fee and pot), your bracket (its seeds and every match so far), your current match and the coins you are owed. `register` (1-5, your rank's registrar) enters `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) in that registrar's next bracket, standing in the lobby (down the ladder at 3366,3268, travel_to 3232,5090) with the entry fee in your backpack; a bring-your-own-kit bracket takes `kit` as ladder_queue does. `withdraw`: out before the start, the fee back. Each round is a Ladder match: fight it with ${Ladder.STEP} (a bot or policy), your tools (a live model) or the game client. Empty seats go to the lobby's champions and the scripted anchor, who pay and win nothing; first takes $FIRST% of the fees and second ${100 - FIRST}%, paid into your backpack.",
             mapOf("player" to s("your character"), "register" to mapOf("type" to "integer", "description" to "the registrar, 1-5, whose next bracket you enter"),
                 "entrant" to s("your entrant's name (ladder_enter); default: you at the client"), "version" to mapOf("type" to "integer", "description" to "which version (default its latest)"),
                 "kit" to s("a bring-your-own-kit bracket's kit, as Build::text writes it"), "withdraw" to mapOf("type" to "boolean", "description" to "leave your bracket before it starts")),
