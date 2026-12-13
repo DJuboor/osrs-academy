@@ -11,6 +11,7 @@ export class SeqFrame {
     static transformYCache: Int32Array = new Int32Array(500);
     static transformZCache: Int32Array = new Int32Array(500);
     static resetOriginGroupsCache: Int32Array = new Int32Array(500);
+    static flagsCache: Int32Array = new Int32Array(500);
 
     constructor(
         readonly frameLength: number,
@@ -23,6 +24,8 @@ export class SeqFrame {
         readonly resetOriginGroups: number[],
         readonly hasAlphaTransform: boolean,
         readonly hasColorTransform: boolean = false,
+        /** academy: each transform's tween flags (rt4 AnimFrame.flags, the header byte's bits 3 and 4). */
+        readonly flags?: number[],
     ) {}
 }
 
@@ -317,6 +320,7 @@ export class Dat2SeqFrame {
             }
 
             SeqFrame.transformGroupCache[transformCount] = i;
+            SeqFrame.flagsCache[transformCount] = (flag >>> 3) & 0x3;
 
             let defaultValue = 0;
             if (type === SeqTransformType.SCALE || type === SeqTransformType.TYPE_10) {
@@ -393,12 +397,14 @@ export class Dat2SeqFrame {
         const transformY: number[] = new Array(transformCount);
         const transformZ: number[] = new Array(transformCount);
         const resetOriginGroups: number[] = new Array(transformCount);
+        const flags: number[] = new Array(transformCount);
         for (let i = 0; i < transformCount; i++) {
             transformGroups[i] = SeqFrame.transformGroupCache[i];
             transformX[i] = SeqFrame.transformXCache[i];
             transformY[i] = SeqFrame.transformYCache[i];
             transformZ[i] = SeqFrame.transformZCache[i];
             resetOriginGroups[i] = SeqFrame.resetOriginGroupsCache[i];
+            flags[i] = SeqFrame.flagsCache[i];
         }
 
         return new SeqFrame(
@@ -412,6 +418,7 @@ export class Dat2SeqFrame {
             resetOriginGroups,
             hasAlphaTransform,
             hasColorTransform,
+            flags,
         );
     }
 }

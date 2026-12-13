@@ -1,0 +1,1254 @@
+// academy: a League replay on the website's map (/map?replay=<id>&world=<w>), in place of the live feed. The world kept
+// every tick of it (its fighters as the feed draws them, any NPCs in it, each fighter's kit when it changed); here it
+// plays tick by tick at ¼× to 2× as the orb's Fights page plays one (research/orb/web/fights.js): the fighters walk,
+// animate, take hitsplats (the hitmark sprite 298), show their health bars and overhead prayers and play their spot
+// animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
+// cycles between walk, turn and animate them), and the camera holds the fight from the side (the orb's two-fighter camera,
+// cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
+import { vec4 } from "gl-matrix";
+
+import { MapViewer } from "../mapviewer/MapViewer";
+import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
+import { Scene } from "../rs/scene/Scene";
+import { SceneBuilder } from "../rs/scene/SceneBuilder";
+import { Entity } from "./AcademyRenderer";
+import { placeOrbit, snapOrbit, typing } from "./LiveMap";
+import { MotionTypes, Mover, Projectile } from "./Motion";
+import { Look, PlayerDraw, Players } from "./Players";
+
+export type Item = { slot?: number; id: number; name: string; count?: number };
+/** A fighter's kit on a tick (platform/live/Views.kit): its backpack, what it wears, hitpoints, prayer, special, food. */
+export type Kit = {
+    inventory?: Item[];
+    equipment?: Record<string, Item | null>;
+    hp?: [number, number];
+    prayer?: { points?: number; max?: number; active?: string[] };
+    spec?: number;
+    food?: number;
+};
+/** One tick: the players as the feed drew them, the NPCs in a boss replay, and the kits that changed. */
+export type Frame = {
+    t: number;
+    e: (Entity | null)[];
+    n?: Entity[];
+    k?: Record<string, Kit> | null;
+    /** The projectiles sent this tick, as clients get them (platform/live/LeagueReplays.projectile). */
+    p?: Shot[] | null;
+};
+/** A projectile: its spot animation, its source and target tiles, whom it flies from and at, its start and end heights
+ *  (a quarter of fine units, as the packet carries them), the client cycles until it shows and until it lands, its
+ *  climb ([angle]) and how far out from its source it starts ([distance], fine units). */
+export type Shot = {
+    id: number;
+    x: number;
+    y: number;
+    z: number;
+    toX?: number | null;
+    toY?: number | null;
+    from?: string | null;
+    at?: string | null;
+    startH: number;
+    endH: number;
+    delay: number;
+    speed: number;
+    angle: number;
+    distance: number;
+};
+export type ReplayBody = {
+    id: string;
+    a?: string;
+    b?: string;
+    winner?: string | null;
+    kind?: string;
+    /** A League scene's seats (platform/live/LeagueReplays): the players it was recorded for. */
+    seats?: string[];
+    kit_name?: string;
+    title?: string;
+    x?: number;
+    y?: number;
+    z?: number;
+    end?: number;
+    frames: Frame[];
+    ratings?: Record<string, number>;
+    tickMs?: number;
+    error?: string;
+};
+/** Something a fighter did ([s] its side): ate, drank, specced, switched, prayed, died; [icon] a sprite (item/385). */
+export type ReplayEvent = {
+    i: number;
+    s: number;
+    kind: string;
+    icon: string;
+    struck?: boolean;
+    text: string;
+};
+/** A line of the fight's log: who (a side, or an NPC's name) and what. */
+export type LogLine = { i: number; s: number; who: string; text: string };
+
+/** Each side's colour (a red, b blue, as the orb's Fights page), and an NPC's in the log. */
+export const SIDE_COLOURS = ["#f2555a", "#5aa8f2", "#5ad27a", "#f2c84b", "#c27af2", "#f28f4b"];
+export const NPC_COLOUR = "#ffff00";
+const TICK_MS = 600;
+const CYCLE_MS = 20; // the client's cycle
+const HIT_CYCLES = 70; // a hitsplat shows 70 cycles (rt4 PathingEntity.addHit)
+const BAR_CYCLES = 300; // the health bar 300 cycles after a hit (rt4 Protocol: hitpointsBarVisibleUntil)
+const LAST_TICK_MS = 10000; // the knockout's tick plays on this long once the replay ends: the death falls whole
+const HEADS = [
+    "Protect From Melee",
+    "Protect From Missiles",
+    "Protect From Magic",
+    "Retribution",
+    "Smite",
+    "Redemption",
+];
+// one mark a tick, the most telling first (a prayer flick every tick would bury the rest)
+const RANK = ["dead", "spec", "switch", "eat", "drink", "pray"];
+// the camera: the live map's orbit, from the side of the two, standing back as they part (beyond about 8 tiles apart)
+const PITCH = -128; // the game camera's lowest
+const DISTANCE = 6;
+const MIN_DISTANCE = 4;
+const MAX_DISTANCE = 40;
+const MIN_PITCH = -500;
+const MAX_PITCH = -16;
+const PIVOT = 96; // fine units above the feet
+// the client's software projection: a point dx across at depth d lands (dx << 9) / d pixels from the viewport's centre
+// (rt4 ScriptRunner.projectToScreen), so the field of view is the one a 512 px focal length gives the canvas's height
+const FOCAL = 512;
+/** The camera's vertical field of view (degrees) that projects as the client does on a canvas [height] px high. */
+export const clientFov = (height: number): number =>
+    (2 * Math.atan(height / 2 / FOCAL) * 180) / Math.PI;
+const COUNT = ["3", "2", "1", "FIGHT!"];
+// the server's Direction as the client's angle (0 south, 512 west, 1024 north, 1536 east)
+const DIRECTION: Record<string, number> = {
+    south: 0,
+    south_west: 256,
+    west: 512,
+    north_west: 768,
+    north: 1024,
+    north_east: 1280,
+    east: 1536,
+    south_east: 1792,
+};
+const HEAD = 2.05; // tiles above the ground the health bar sits (an NPC's lower)
+
+type Hit = { damage: number; type: number; at: number; slot: number };
+type Track = {
+    x1: number;
+    z1: number;
+    level: number;
+    e: Entity;
+    hits: Hit[];
+    hitAt: number;
+    said?: { text: string; at: number };
+};
+
+const key = (s: string | null | undefined) =>
+    String(s ?? "")
+        .toLowerCase()
+        .replace(/ /g, "_");
+const title = (k: string) =>
+    k
+        .split("_")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ");
+const a = (name: string) => (/^[aeiou]/i.test(name) ? "an " : "a ") + name.toLowerCase();
+
+/** The kit of each side at every tick (a frame carries a kit only when it changed). */
+export function kitsAt(frames: Frame[], names: string[]): (Kit | null)[][] {
+    const out: (Kit | null)[][] = [];
+    for (const f of frames) {
+        const was = out[out.length - 1];
+        out.push(names.map((n, s) => f.k?.[n] || was?.[s] || null));
+    }
+    return out;
+}
+
+/** What each side did, tick by tick, read from its kit (fights.js events()). */
+export function events(frames: Frame[], kitAt: (Kit | null)[][], names: string[]): ReplayEvent[] {
+    const out: ReplayEvent[] = [];
+    const potion = (n: string) => /\(\d\)$/.test(n || "");
+    for (let i = 1; i < frames.length; i++)
+        for (let s = 0; s < names.length; s++) {
+            const was = kitAt[i - 1][s],
+                now = kitAt[i][s];
+            if (!was || !now || was === now) continue;
+            const gone = (was.inventory || []).filter(
+                (x) => !(now.inventory || []).some((y) => y.slot === x.slot && y.id === x.id),
+            );
+            const food = gone.filter((x) => !potion(x.name));
+            if ((now.food ?? 0) < (was.food ?? 0))
+                out.push({
+                    i,
+                    s,
+                    kind: "eat",
+                    icon: `item/${food[0]?.id ?? 385}`,
+                    text: `ate ${food.map((x) => a(x.name)).join(" and ") || "food"} (${was
+                        .hp?.[0]} → ${now.hp?.[0]} hp)`,
+                });
+            const drank = gone.filter((x) => potion(x.name));
+            if (drank.length)
+                out.push({
+                    i,
+                    s,
+                    kind: "drink",
+                    icon: `item/${drank[0].id}`,
+                    text: `drank ${drank
+                        .map((x) => a(x.name.replace(/\(\d\)$/, "").trim()))
+                        .join(" and ")}`,
+                });
+            const intoMelee = names.some(
+                (_, o) =>
+                    o !== s &&
+                    (kitAt[i][o]?.prayer?.active || []).some((p) =>
+                        p.startsWith("Protect From Melee"),
+                    ),
+            );
+            const weapon = now.equipment?.weapon ?? was.equipment?.weapon;
+            if ((now.spec ?? 0) < (was.spec ?? 0))
+                out.push({
+                    i,
+                    s,
+                    kind: "spec",
+                    icon: weapon ? `item/${weapon.id}` : "ui/149",
+                    text: `special attack${
+                        weapon ? ` with ${a(weapon.name.replace(/\(p\+*\)$/, "").trim())}` : ""
+                    }${intoMelee ? " into protect melee" : ""}`,
+                });
+            if (was.equipment?.weapon?.id !== now.equipment?.weapon?.id)
+                out.push({
+                    i,
+                    s,
+                    kind: "switch",
+                    icon: now.equipment?.weapon ? `item/${now.equipment.weapon.id}` : "ui/902",
+                    text: `switched to ${now.equipment?.weapon?.name.toLowerCase() || "nothing"}`,
+                });
+            const pa = (was.prayer?.active || []).join(", "),
+                pb = (now.prayer?.active || []).join(", ");
+            // the protect prayer as its icon in the prayer book (149 melee, 148 missiles, 147 magic), the star struck when off
+            const prot = (
+                {
+                    "Protect From Melee": 149,
+                    "Protect From Missiles": 148,
+                    "Protect From Magic": 147,
+                } as Record<string, number>
+            )[(now.prayer?.active || []).find((p) => p.startsWith("Protect")) ?? ""];
+            if (pa !== pb)
+                out.push({
+                    i,
+                    s,
+                    kind: "pray",
+                    icon: `ui/${prot ?? 902}`,
+                    struck: !pb,
+                    text: pb ? `prayed ${pb.toLowerCase()}` : "turned prayers off",
+                });
+            if (now.hp?.[0] === 0 && (was.hp?.[0] ?? 0) > 0)
+                out.push({ i, s, kind: "dead", icon: "item/964", text: "died" });
+        }
+    return out;
+}
+
+/** The marks on the timeline: one a chip's width ([gap] ticks), the most telling first; its tooltip has the rest. */
+export function marks(evs: ReplayEvent[], gap: number): ReplayEvent[][] {
+    const out: ReplayEvent[][] = [];
+    let last: ReplayEvent[] | null = null;
+    for (const e of [...evs].sort((x, y) => x.i - y.i)) {
+        if (last && e.i - last[0].i < gap) last.push(e);
+        else out.push((last = [e]));
+    }
+    return out.map((g) =>
+        [...g].sort((x, y) => RANK.indexOf(x.kind) - RANK.indexOf(y.kind) || x.i - y.i),
+    );
+}
+
+export class Replay {
+    body?: ReplayBody;
+    error = "";
+    /** Bumped on any change the panels show. */
+    version = 0;
+    /** The tick shown, and how it plays. */
+    i = 0;
+    playing = false;
+    speed = 1;
+    /** The fighters (players), a and b first, and their kits, what they did and the fight's log. */
+    sides: string[] = [];
+    kitAt: (Kit | null)[][] = [];
+    events: ReplayEvent[] = [];
+    log: LogLine[] = [];
+    /** The camera holds the fight (until moved by hand). */
+    held = true;
+    /** Roofs drawn (the map's switch): off, none above the first fighter's plane. */
+    roofs = true;
+    /** Whom Space puts the camera on: the name last clicked in the Replay panel, else the first fighter. */
+    focus?: string;
+    private spaceHeld = false;
+
+    private tracks = new Map<string, Track>();
+    /** Each entity as the client runs it, [loop] cycles in (ticks applied through [simTick]). */
+    private movers = new Map<string, Mover>();
+    /** The projectiles in flight, and whom each flies at. */
+    private flying: { p: Projectile; at?: string; level: number }[] = [];
+    private fovWas = 90;
+    private roofWas?: number;
+    /** On a jump, the splats the ticks before it left (hitsBefore), for the ones the tick shown draws. */
+    private carried?: Map<string, { hits: Hit[]; hitAt: number }>;
+    private simTick = -1;
+    private loop = 0;
+    private wait = 0; // ms into the current tick
+    private turned = false;
+    private orbit = DISTANCE;
+    private lastYaw?: number;
+    private shownYaw = 0;
+    private count?: number; // when the countdown started (performance.now())
+    private images = new Map<string, HTMLImageElement>();
+    private placed = false;
+    /** Each map square's ground read from the cache's terrain file (null: none), for a square not drawn yet. */
+    private terrain = new Map<number, Int32Array[][] | null>();
+
+    constructor(
+        readonly mapViewer: MapViewer,
+        readonly players: Players,
+        readonly names: HTMLCanvasElement,
+        readonly world: number,
+        readonly id: string,
+    ) {}
+
+    private get renderer(): WebGLMapViewerRenderer {
+        return this.mapViewer.renderer as WebGLMapViewerRenderer;
+    }
+
+    get frames(): Frame[] {
+        return this.body?.frames ?? [];
+    }
+
+    get tickMs(): number {
+        return this.body?.tickMs || TICK_MS;
+    }
+
+    async load(): Promise<void> {
+        try {
+            const r = await fetch(
+                `/api/league/replay?world=${this.world}&id=${encodeURIComponent(this.id)}`,
+            );
+            const d = await r.json();
+            if (!r.ok || !d?.frames?.length)
+                throw new Error(d?.error || "That replay could not be read.");
+            this.body = d;
+            this.roofWas = undefined;
+        } catch (e: any) {
+            this.error = unread(e?.message);
+            this.version++;
+            return;
+        }
+        const seen: string[] = [];
+        // a scene's sides are its seats (the players about them are drawn, not listed); a duel's, its two and anyone in it
+        const seats = this.body!.seats;
+        for (const n of seats ?? [this.body!.a, this.body!.b])
+            if (n && this.frames.some((f) => f.e.some((e) => e?.n === n))) seen.push(n);
+        if (!seats)
+            for (const f of this.frames)
+                for (const e of f.e) if (e && !seen.includes(e.n)) seen.push(e.n);
+        this.sides = seen;
+        this.kitAt = kitsAt(this.frames, seen);
+        this.events = events(this.frames, this.kitAt, seen);
+        this.log = this.lines();
+        const looks = this.frames[0].e.filter((e): e is Entity => !!e?.look).map((e) => e.look!);
+        for (const e of this.frames[0].n ?? []) if (e.id != null) looks.push({ npc: e.id });
+        for (const id of new Set(this.frames.flatMap((f) => (f.p ?? []).map((s) => s.id))))
+            looks.push({ spot: id });
+        this.players.prepare(looks);
+        this.show(0);
+        this.version++;
+    }
+
+    start(): void {
+        this.fovWas = this.mapViewer.camera.fov;
+        this.renderer.academyLive = this;
+        this.renderer.academyHoldMaps = true; // until the camera stands at the fight: its squares load first
+        window.addEventListener("keydown", this.onKey);
+        window.addEventListener("keyup", this.onKey);
+        window.addEventListener("blur", this.onBlur);
+    }
+
+    stop(): void {
+        if (this.renderer.academyLive === this) this.renderer.academyLive = undefined;
+        this.renderer.academyHoldMaps = false;
+        this.renderer.academyTurnOnly = false;
+        this.mapViewer.camera.fov = this.fovWas;
+        this.mapViewer.camera.updated = true;
+        window.removeEventListener("keydown", this.onKey);
+        window.removeEventListener("keyup", this.onKey);
+        window.removeEventListener("blur", this.onBlur);
+        this.players.set([]);
+        const ctx = this.names.getContext("2d");
+        ctx?.clearRect(0, 0, this.names.width, this.names.height);
+    }
+
+    // ---- playing ----
+
+    /** Shows tick [i]: every entity walks there over a tick at the speed played. */
+    show(i: number): void {
+        const n = this.frames.length;
+        if (!n) return;
+        const to = Math.max(0, Math.min(n - 1, Math.round(i)));
+        // the tick shown again (a step past either end) changes nothing: stepped again, its animations would start over
+        if (to === this.i && this.tracks.size) return;
+        // a jump (anything but the next tick): the splats and bars are the ones the ticks before it left, slot by slot
+        this.carried = to !== this.i + 1 ? this.hitsBefore(to) : undefined;
+        if (this.carried)
+            for (const [n, t] of this.tracks)
+                Object.assign(t, this.carried.get(n) ?? { hits: [], hitAt: -Infinity });
+        this.i = to;
+        const fr = this.frames[this.i];
+        const now = performance.now();
+        const kits = this.kitAt[this.i];
+        // a replay from before the frames carried the overhead prayer: the one its kit has on
+        const head = (e: Entity) => {
+            const h =
+                (e as any).head ??
+                HEADS.findIndex((p) =>
+                    (kits[this.sides.indexOf(e.n)]?.prayer?.active || []).includes(p),
+                );
+            return h < 0 ? undefined : h;
+        };
+        const here = new Set<string>();
+        for (const e of fr.e)
+            if (e) {
+                here.add(e.n);
+                this.step({ ...e, chat: undefined, head: head(e) } as Entity, now);
+            }
+        for (const e of fr.n ?? []) {
+            here.add(e.n);
+            this.step({ ...e, look: e.look ?? (e.id != null ? { npc: e.id } : undefined) }, now);
+        }
+        for (const k of [...this.tracks.keys()]) if (!here.has(k)) this.tracks.delete(k);
+        this.version++;
+    }
+
+    toggle(): void {
+        this.count = -1; // a visitor's play or pause ends the countdown
+        if (!this.playing && this.i >= this.frames.length - 1) this.show(0);
+        this.playing = !this.playing;
+        this.version++;
+    }
+
+    stepBy(d: number): void {
+        this.seek(this.i + d);
+    }
+
+    /** Goes to tick [i], paused (a visitor's own choice ends the countdown). */
+    seek(i: number): void {
+        this.count = -1;
+        this.playing = false;
+        this.wait = 0; // the tick stepped to plays out, then holds
+        this.show(i);
+    }
+
+    setSpeed(x: number): void {
+        this.speed = x;
+        this.version++;
+    }
+
+    /** Puts the camera back on the fight, from the side. */
+    hold(): void {
+        this.held = true;
+        this.turned = false;
+        this.orbit = DISTANCE;
+        this.mapViewer.camera.pitch = PITCH;
+        this.version++;
+    }
+
+    /** Picks whom Space puts the camera on, and puts the camera back on the fight. */
+    focusOn(name: string): void {
+        this.focus = name;
+        this.hold();
+    }
+
+    /** K plays or pauses, the comma and the period step a tick; a tap of Space puts the camera on the focus as it looks
+     *  now (letting go of the fight), and held keeps it there. */
+    private onKey = (e: KeyboardEvent) => {
+        if (!this.body || typing(e)) return;
+        if (e.code === "Space") {
+            e.preventDefault();
+            if (e.type === "keyup") this.spaceHeld = false;
+            else if (!e.repeat) {
+                this.spaceHeld = true;
+                this.held = false;
+                this.version++;
+                this.snapToFocus();
+            }
+            return;
+        }
+        if (e.type !== "keydown") return;
+        if (e.key === "k" || e.key === "K") this.toggle();
+        else if (e.key === ".") this.stepBy(1);
+        else if (e.key === ",") this.stepBy(-1);
+    };
+
+    private onBlur = () => {
+        this.spaceHeld = false;
+    };
+
+    private snapToFocus(): void {
+        const m = this.movers.get(this.focus ?? this.sides[0]);
+        const t = this.tracks.get(this.focus ?? this.sides[0]);
+        if (!m || !t) return;
+        const x = m.x + m.size / 2,
+            z = m.z + m.size / 2;
+        snapOrbit(
+            this.mapViewer.camera,
+            x,
+            (this.ground(x, z, this.drawLevel(t.x1, t.z1, t.level)) - PIVOT) / 128,
+            z,
+        );
+    }
+
+    /** The fight's log: what each did (events) and the hits each landed, a tick's hits on one line. */
+    private lines(): LogLine[] {
+        const out: LogLine[] = this.events.map((e) => ({
+            i: e.i,
+            s: e.s,
+            who: this.sides[e.s],
+            text: e.text,
+        }));
+        this.frames.forEach((fr, i) => {
+            const all = [...fr.e.filter((e): e is Entity => !!e), ...(fr.n ?? [])];
+            const dealt = new Map<string, number[]>();
+            for (const e of all) {
+                if (!e.hits?.length) continue;
+                // who hit them: one fighting them, else the one they fight, else (two fighters) the other
+                const by =
+                    all.find(
+                        (o) =>
+                            o !== e &&
+                            (key(o.target) === key(e.n) ||
+                                (e.name && key(o.target) === key(e.name))),
+                    ) ??
+                    all.find(
+                        (o) =>
+                            o !== e &&
+                            (key(e.target) === key(o.n) ||
+                                (o.name && key(e.target) === key(o.name))),
+                    ) ??
+                    (all.length === 2 ? all.find((o) => o !== e) : undefined);
+                if (!by) continue;
+                const k = by.id != null ? `#${by.name}` : by.n;
+                dealt.set(k, [...(dealt.get(k) ?? []), ...e.hits.map((h) => h.damage)]);
+            }
+            for (const [k, hits] of dealt) {
+                const s = k.startsWith("#") ? -1 : this.sides.indexOf(k);
+                const spec = out.find(
+                    (l) => l.i === i && l.s === s && s >= 0 && l.text.startsWith("special attack"),
+                );
+                const said = hits.every((h) => h === 0) ? "missed" : `hit ${hits.join(", ")}`;
+                if (spec) spec.text += `: ${hits.join(", ")}`;
+                else out.push({ i, s, who: k.startsWith("#") ? k.slice(1) : k, text: said });
+            }
+        });
+        return out.sort((x, y) => x.i - y.i);
+    }
+
+    // ---- the entities (AcademyRenderer's tracks) ----
+
+    private step(e: Entity, now: number): void {
+        let t = this.tracks.get(e.n);
+        if (!t) {
+            t = {
+                x1: e.x,
+                z1: e.y,
+                level: e.z,
+                e,
+                hits: [],
+                hitAt: -Infinity,
+                ...this.carried?.get(e.n),
+            };
+            this.tracks.set(e.n, t);
+        }
+        this.shown(t, e, now);
+        t.x1 = e.x;
+        t.z1 = e.y;
+        t.level = e.z;
+        t.e = e;
+    }
+
+    /** What this tick showed of an entity that the panels and overlays read: the hits that land. (Its animations and
+     *  movement are the client's: applyTick.) */
+    private shown(t: Track, e: Entity, now: number): void {
+        // the client's four hitsplat slots (rt4 PathingEntity.addHit): a hit takes the first free one for 70 cycles;
+        // with all four showing it is not drawn
+        const at = this.i * this.perTick(); // the tick's first cycle, when the client reads it
+        t.hits = this.landed(t.hits, e.hits, at);
+        if (e.hits?.length) t.hitAt = at;
+    }
+
+    /** The splats showing after [landing] land at cycle [at] on one already showing [hits]. */
+    private landed(hits: Hit[], landing: Entity["hits"], at: number): Hit[] {
+        const out = hits.filter((h) => this.showing(h, at));
+        for (const h of landing ?? []) {
+            const slot = [0, 1, 2, 3].find((k) => !out.some((o) => o.slot === k));
+            if (slot !== undefined) out.push({ damage: h.damage, type: h.type, at, slot });
+        }
+        return out;
+    }
+
+    /** Each one's splats and last hit as the ticks before [to] left them. */
+    private hitsBefore(to: number): Map<string, { hits: Hit[]; hitAt: number }> {
+        const out = new Map<string, { hits: Hit[]; hitAt: number }>();
+        for (let k = 0; k < to; k++) {
+            const f = this.frames[k];
+            for (const e of [...f.e, ...(f.n ?? [])]) {
+                if (!e?.hits?.length) continue;
+                const was = out.get(e.n);
+                const at = k * this.perTick();
+                out.set(e.n, { hits: this.landed(was?.hits ?? [], e.hits, at), hitAt: at });
+            }
+        }
+        return out;
+    }
+
+    /** Whether a hitsplat still shows at client cycle [cycle]: its 70 cycles from the tick it landed. */
+    private showing(h: Hit, cycle: number): boolean {
+        return cycle < h.at + HIT_CYCLES;
+    }
+
+    /** Client cycles a tick (20 ms each). */
+    private perTick(): number {
+        return Math.round(this.tickMs / CYCLE_MS);
+    }
+
+    /** The client cycle shown now: the tick's first, and the cycles played since. */
+    private cycleNow(): number {
+        return this.i * this.perTick() + Math.floor(this.wait / CYCLE_MS);
+    }
+
+    /** Where an entity stands now (tiles): where the client has walked it. */
+    private at(t: Track, _now?: number): [number, number] {
+        const m = this.movers.get(t.e.n);
+        return m ? [m.x, m.z] : [t.x1, t.z1];
+    }
+
+    // ---- the client's entities (Motion) ----
+
+    private get types(): MotionTypes {
+        const loader = this.mapViewer.seqTypeLoader;
+        return {
+            seq: (id) => {
+                try {
+                    return loader.load(id);
+                } catch {
+                    return undefined;
+                }
+            },
+            spotSeq: (id) => this.players.spotSeq(id),
+        };
+    }
+
+    /** Runs the client up to cycle [cyc] of tick [i]: each tick's update as it arrives, then the cycles to the next
+     *  (rt4 client.mainLoop: the server's update is read, then every entity's processEntity once a cycle). A step
+     *  back starts it over from the first tick. */
+    private simulate(i: number, cyc: number): void {
+        const per = this.perTick();
+        const target = i * per + cyc;
+        if (this.simTick > i || this.loop > target) {
+            this.movers.clear();
+            this.flying = [];
+            this.simTick = -1;
+            this.loop = 0;
+        }
+        const types = this.types;
+        while (true) {
+            while (this.simTick < i && this.loop >= (this.simTick + 1) * per)
+                this.applyTick(++this.simTick, types);
+            if (this.loop >= target) break;
+            for (const m of this.movers.values()) m.cycle(this.loop);
+            this.fly();
+            this.loop++;
+        }
+    }
+
+    /** One tick's update, as the client reads the server's: a step or two onto each one's queue (a run's two at run
+     *  speed, anything further a teleport), whom it faces, the animation and the spot animation it started. */
+    private applyTick(i: number, types: MotionTypes): void {
+        const fr = this.frames[i];
+        if (!fr) return;
+        const all: Entity[] = [
+            ...fr.e.filter((e): e is Entity => !!e),
+            ...(fr.n ?? []).map((e) => ({
+                ...e,
+                look: e.look ?? (e.id != null ? { npc: e.id } : undefined),
+            })),
+        ];
+        const here = new Set<string>();
+        for (const e of all) {
+            if (!e.look) continue;
+            here.add(e.n);
+            let m = this.movers.get(e.n);
+            if (!m) {
+                const npc =
+                    e.look.npc != null ? this.mapViewer.npcTypeLoader.load(e.look.npc) : undefined;
+                m = new Mover(
+                    types,
+                    this.players.basOf(e.look),
+                    npc?.size || 1,
+                    npc ? npc.rotationSpeed : 32,
+                    npc ? npc.isClickable : true,
+                    this.tickMs,
+                );
+                m.teleport(e.x, e.y, false);
+                m.level = e.z;
+                this.movers.set(e.n, m);
+            }
+            const dx = e.x - m.queueX[0],
+                dy = e.y - m.queueY[0];
+            if (e.z !== m.level || Math.max(Math.abs(dx), Math.abs(dy)) > 2)
+                m.teleport(e.x, e.y, false);
+            else if (Math.max(Math.abs(dx), Math.abs(dy)) === 2) {
+                // a run: two steps a tick, the first a step each way it goes
+                m.move(m.queueX[0] + Math.sign(dx), m.queueY[0] + Math.sign(dy), 2);
+                m.move(e.x, e.y, 2);
+            } else if (dx || dy) m.move(e.x, e.y, 1);
+            m.level = e.z;
+            if (e.anim !== undefined) m.animate(e.anim >= 0 && e.anim < 65535 ? e.anim : -1, 0);
+            if (e.gfx !== undefined)
+                m.spot(
+                    e.gfx >= 0 && e.gfx < 65535 ? e.gfx : -1,
+                    e.gfxD ?? 0,
+                    e.gfxH ?? 0,
+                    this.loop,
+                );
+            m.down = e.hp === 0;
+        }
+        for (const k of [...this.movers.keys()]) if (!here.has(k)) this.movers.delete(k);
+        // whom each faces: the one it fights (a player by name, an NPC by its name)
+        for (const e of all) {
+            const m = this.movers.get(e.n);
+            if (!m) continue;
+            const t = key(e.target);
+            const o = t
+                ? all.find((x) => x !== e && (key(x.n) === t || key(x.name) === t))
+                : undefined;
+            m.faceEntity = o ? this.movers.get(o.n) : undefined;
+            if (i === 0 && e.dir && DIRECTION[e.dir] !== undefined) {
+                // the way the server had it face when the replay starts
+                m.currentAngle = m.targetAngle = DIRECTION[e.dir];
+            } else if (i === 0 && m.faceEntity) {
+                // already facing it when the replay starts (it stood so before the first tick)
+                const a =
+                    Math.round(
+                        Math.atan2(m.xFine - m.faceEntity.xFine, m.yFine - m.faceEntity.yFine) *
+                            325.949,
+                    ) & 0x7ff;
+                if (m.xFine !== m.faceEntity.xFine || m.yFine !== m.faceEntity.yFine)
+                    m.currentAngle = m.targetAngle = a;
+            }
+        }
+        // the projectiles sent this tick (Protocol's MAP_PROJANIM: the heights four fine units a step, the cycles from now)
+        for (const s of fr.p ?? []) {
+            const level = this.drawLevel(s.x, s.y, s.z);
+            const fine = (v: number) => v * 128 + 64;
+            const p = new Projectile(
+                types,
+                s.id,
+                fine(s.x),
+                fine(s.y),
+                this.groundFine(fine(s.x), fine(s.y), level) - s.startH * 4,
+                this.loop + s.delay,
+                this.loop + s.speed,
+                s.angle === 255 ? -1 : s.angle,
+                s.distance,
+                s.endH * 4,
+            );
+            const tx = fine(s.toX ?? s.x),
+                ty = fine(s.toY ?? s.y);
+            p.setTarget(tx, ty, this.groundFine(tx, ty, level) - p.baseZ, this.loop + s.delay);
+            this.flying.push({ p, at: s.at ?? undefined, level });
+        }
+    }
+
+    /** ScriptRunner.updateSceneProjectiles for one cycle: a landed one goes; one under way is aimed again at its
+     *  target where it stands now (one gone keeps its last aim) and moved on. */
+    private fly(): void {
+        this.flying = this.flying.filter((f) => f.p.lastCycle >= this.loop);
+        for (const { p, at, level } of this.flying) {
+            if (this.loop < p.firstCycle) continue;
+            const m = at ? this.movers.get(at) : undefined;
+            if (m)
+                p.setTarget(
+                    m.xFine,
+                    m.yFine,
+                    this.groundFine(m.xFine, m.yFine, level) - p.baseZ,
+                    this.loop,
+                );
+            p.update(1);
+        }
+    }
+
+    /** The ground's height (fine units, negative up) under a point in fine units. */
+    private groundFine(x: number, y: number, level: number): number {
+        return this.ground(x / 128, y / 128, level);
+    }
+
+    private draws(_now: number): PlayerDraw[] {
+        const out: PlayerDraw[] = [];
+        for (const t of this.tracks.values()) {
+            const look = t.e.look;
+            const m = this.movers.get(t.e.n);
+            if (!look || !m) continue;
+            const level = this.drawLevel(t.x1, t.z1, t.level);
+            const p = m.pose();
+            const pose = {
+                seq: p.seq?.id,
+                frame: p.frame,
+                next: p.next,
+                clock: p.clock,
+                move: p.move?.id,
+                moveFrame: p.moveFrame,
+                moveNext: p.moveNext,
+                moveClock: p.moveClock,
+                hold: m.held,
+            };
+            out.push({
+                n: t.e.n,
+                look,
+                x: m.x,
+                z: m.z,
+                level,
+                rotation: m.currentAngle,
+                moving: m.queueSize > 0,
+                pose,
+            });
+            const sp = m.spotPose(this.loop);
+            if (sp)
+                out.push({
+                    n: t.e.n,
+                    look: { spot: sp.id, h: sp.height } as Look,
+                    x: m.x,
+                    z: m.z,
+                    level,
+                    rotation: m.currentAngle, // a slash faces the way its maker does
+                    moving: false,
+                    pose: { seq: sp.seq, frame: sp.frame },
+                });
+        }
+        for (const { p, level } of this.flying) {
+            if (this.loop < p.firstCycle) continue;
+            const seq = this.players.spotSeq(p.spotanimId);
+            out.push({
+                look: { spot: p.spotanimId } as Look,
+                x: (p.x - 64) / 128,
+                z: (p.y - 64) / 128,
+                level,
+                rotation: p.yaw,
+                moving: false,
+                pose: seq !== -1 ? { seq, frame: p.seqFrame } : undefined,
+                lift: this.groundFine(p.x, p.y, level) - p.z,
+                pitch: p.pitch,
+            });
+        }
+        return out;
+    }
+
+    /** The plane whose ground an entity on [level] stands on: the client's bridge rule (the Duel Arena's rings are one). */
+    private drawLevel(x: number, z: number, level: number): number {
+        if (level >= 3) return level;
+        const sq: any = this.renderer.mapManager.getMap(Math.floor(x / 64), Math.floor(z / 64));
+        try {
+            return sq && (sq.getTileRenderFlag(1, x & 63, z & 63) & 2) !== 0 ? level + 1 : level;
+        } catch {
+            return level;
+        }
+    }
+
+    /** The planes drawn: the client's roof rule for the first fighter, or with roofs off none above them. */
+    private roofPlane(): number {
+        const t = this.tracks.get(this.sides[0]);
+        // gone (teleported out at the end): the plane drawn where it was stays, so its ground does not drop away
+        if (!t) return this.roofWas ?? (this.roofs ? 3 : 0);
+        if (!this.roofs) return (this.roofWas = this.drawLevel(t.x1, t.z1, t.level));
+        const sq: any = this.renderer.mapManager.getMap(
+            Math.floor(t.x1 / 64),
+            Math.floor(t.z1 / 64),
+        );
+        try {
+            return (this.roofWas =
+                sq && (sq.getTileRenderFlag(t.level, t.x1 & 63, t.z1 & 63) & 4) !== 0
+                    ? this.drawLevel(t.x1, t.z1, t.level)
+                    : 3);
+        } catch {
+            return 3;
+        }
+    }
+
+    // ---- the camera ----
+
+    /** The middle of the fight (the players, and the NPCs within a few tiles of them), how far apart they are, its plane,
+     *  and the two whose side the camera takes. */
+    private fight(now: number):
+        | {
+              x: number;
+              z: number;
+              level: number;
+              spread: number;
+              p?: [number, number];
+              q?: [number, number];
+          }
+        | undefined {
+        const people = this.sides.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t);
+        if (!people.length) return undefined;
+        const level = people[0].level;
+        const pts = people.filter((t) => t.level === level).map((t) => this.at(t, now));
+        for (const t of this.tracks.values()) {
+            if (t.e.id == null || t.level !== level) continue;
+            const half = (this.size(t) - 1) / 2; // an NPC of n tiles stands centred on its n x n
+            const p = this.at(t, now).map((v) => v + half) as [number, number];
+            if (pts.some(([x, z]) => Math.max(Math.abs(x - p[0]), Math.abs(z - p[1])) <= 8))
+                pts.push(p);
+        }
+        const xs = pts.map((p) => p[0]),
+            zs = pts.map((p) => p[1]);
+        const x = (Math.min(...xs) + Math.max(...xs)) / 2,
+            z = (Math.min(...zs) + Math.max(...zs)) / 2;
+        const spread = Math.hypot(
+            Math.max(...xs) - Math.min(...xs),
+            Math.max(...zs) - Math.min(...zs),
+        );
+        return { x: x + 0.5, z: z + 0.5, level, spread, p: pts[0], q: pts[1] };
+    }
+
+    private placeCamera(now: number, wheel: number): boolean {
+        const f = this.fight(now);
+        if (!f) return false;
+        const cam = this.mapViewer.camera;
+        if (!this.placed) {
+            this.placed = true;
+            cam.pitch = PITCH;
+        }
+        if (this.lastYaw !== undefined && cam.yaw !== this.lastYaw) this.turned = true; // turned by hand: it stays where turned
+        let took = false;
+        if (wheel !== 0) {
+            this.orbit = Math.min(
+                Math.max(this.orbit * Math.exp(wheel * 0.0015), MIN_DISTANCE),
+                MAX_DISTANCE,
+            );
+            took = true;
+        }
+        // side-on to the two (one left, one right, nobody behind the other's bars and splats), the short way round
+        if (!this.turned && f.p && f.q && (f.p[0] !== f.q[0] || f.p[1] !== f.q[1])) {
+            const yaw =
+                ((Math.atan2(-(f.q[1] - f.p[1]), f.q[0] - f.p[0]) * 1024) / Math.PI + 1024 + 2048) %
+                2048;
+            const flip = (yaw + 1024) % 2048,
+                d = (y: number) =>
+                    Math.min(Math.abs(y - this.shownYaw), 2048 - Math.abs(y - this.shownYaw));
+            this.shownYaw = d(yaw) <= d(flip) ? yaw : flip;
+            cam.yaw = Math.round(this.shownYaw);
+        }
+        cam.pitch = Math.min(Math.max(cam.pitch, MIN_PITCH), MAX_PITCH);
+        const ground = this.ground(
+            f.x,
+            f.z,
+            this.drawLevel(Math.floor(f.x), Math.floor(f.z), f.level),
+        );
+        const distance = this.orbit * Math.max(1, f.spread / 8);
+        // no higher than the camera may go (where the world stops drawing): a shorter orbit at a steep pitch
+        const down = Math.max(Math.sin((-cam.pitch * Math.PI) / 1024), 0.05);
+        placeOrbit(
+            cam,
+            f.x,
+            (ground - PIVOT) / 128,
+            f.z,
+            Math.min(distance, (this.renderer.maxCameraHeight + PIVOT / 128) / down),
+        );
+        this.lastYaw = cam.yaw;
+        this.renderer.academyHoldMaps = false;
+        return took;
+    }
+
+    /** The ground's height (fine units, negative up) at a point: the drawn square's, or before the square is drawn, the
+     *  cache's own terrain for it, so the camera stands at its height from the first frame and stays while it streams. */
+    private ground(x: number, z: number, level: number): number {
+        const drawn = this.renderer.getGroundHeight(x, z, level);
+        if (drawn !== undefined) return drawn;
+        const mx = Math.floor(x / 64),
+            mz = Math.floor(z / 64);
+        if (!this.terrain.has(mx * 256 + mz))
+            this.terrain.set(mx * 256 + mz, this.readTerrain(mx, mz));
+        const h = this.terrain.get(mx * 256 + mz);
+        if (!h) return 0;
+        const lx = x - mx * 64,
+            lz = z - mz * 64;
+        const tx = Math.min(Math.floor(lx), 63),
+            tz = Math.min(Math.floor(lz), 63),
+            ox = lx - tx,
+            oz = lz - tz;
+        // the square's own corners only: the far edge takes its last tile's
+        const at = (ix: number, iz: number) => h[level & 3][Math.min(ix, 63)][Math.min(iz, 63)];
+        const d0 = at(tx, tz) * (1 - ox) + at(tx + 1, tz) * ox;
+        const d1 = at(tx, tz + 1) * (1 - ox) + at(tx + 1, tz + 1) * ox;
+        return d0 * (1 - oz) + d1 * oz;
+    }
+
+    private readTerrain(mx: number, mz: number): Int32Array[][] | null {
+        try {
+            const loader = (this.mapViewer as any).loaderFactory.getMapFileLoader();
+            const data = loader.getTerrainData(mx, mz);
+            if (!data) return null;
+            const scene = new Scene(Scene.MAX_LEVELS, 64, 64);
+            const none = undefined as any;
+            new SceneBuilder(
+                this.mapViewer.loadedCache.info,
+                loader,
+                none,
+                none,
+                none,
+                none,
+                none,
+            ).decodeTerrain(scene, data, 0, 0, mx * 64, mz * 64);
+            return scene.tileHeights;
+        } catch {
+            return null;
+        }
+    }
+
+    // ---- the renderer's hooks ----
+
+    update(deltaTime: number, moved: boolean, wheelDelta: number): boolean {
+        const now = performance.now();
+        const n = this.frames.length;
+        if (n) {
+            // paused, the tick shown plays out and holds; the last plays on while its animations do (the knockout)
+            this.wait += Math.min(deltaTime, 250) * this.speed;
+            while (this.playing && this.wait >= this.tickMs) {
+                if (this.i >= n - 1) {
+                    this.playing = false;
+                    this.version++;
+                } else {
+                    this.wait -= this.tickMs;
+                    this.show(this.i + 1);
+                }
+            }
+            this.wait = Math.min(this.wait, this.i >= n - 1 ? LAST_TICK_MS : this.tickMs);
+            this.simulate(this.i, Math.floor(this.wait / CYCLE_MS));
+        }
+        if (n) this.countdown(now);
+        if (this.held && moved) {
+            this.held = false;
+            this.version++;
+        }
+        const cam = this.mapViewer.camera,
+            fov = clientFov(this.renderer.canvas.clientHeight);
+        if (Math.abs(cam.fov - fov) > 1e-6) {
+            cam.fov = fov;
+            cam.updated = true;
+        }
+        const took = this.held ? this.placeCamera(now, wheelDelta) : false;
+        if (!this.held) this.lastYaw = undefined;
+        if (this.spaceHeld) this.snapToFocus();
+        this.renderer.academyTurnOnly = this.held || this.spaceHeld;
+        this.renderer.academyMaxPlane = this.roofPlane();
+        this.players.set(this.draws(now));
+        return took;
+    }
+
+    /** Once the ground under the fight has loaded: a duel's countdown over both (said before its first tick), then it plays. */
+    private countdown(now: number): void {
+        if (this.count === -1) return;
+        if (this.count === undefined) {
+            const f = this.fight(now);
+            if (f && this.renderer.getGroundHeight(f.x, f.z, f.level) !== undefined)
+                this.count = now + 1500;
+            return;
+        }
+        const words = this.body?.kind === "duel" ? COUNT : [];
+        const k = Math.floor((now - this.count) / 600);
+        if (k < 0) return;
+        if (k < words.length) {
+            for (const n of this.sides) {
+                const t = this.tracks.get(n);
+                if (t && t.said?.text !== words[k]) t.said = { text: words[k], at: now };
+            }
+            return;
+        }
+        this.count = -1;
+        if (this.i === 0 && !this.playing) {
+            this.playing = true;
+            this.version++;
+        }
+    }
+
+    /** Where the camera looks on the ground (tiles): the fight, or the ground ahead of a free camera. */
+    lookAt(): [number, number] {
+        const f = this.fight(performance.now());
+        if (f && this.held) return [f.x - 0.5, f.z - 0.5];
+        const cam = this.mapViewer.camera;
+        const height = Math.max(0, -cam.getPosY());
+        const down = Math.max(Math.sin((-cam.pitch * Math.PI) / 1024), 0.2);
+        const ahead = Math.min((height * Math.sqrt(1 - down * down)) / down, 64);
+        const yaw = ((cam.yaw - 1024) * Math.PI) / 1024;
+        return [cam.getPosX() - Math.sin(yaw) * ahead, cam.getPosZ() - Math.cos(yaw) * ahead];
+    }
+
+    /** The plane the minimap draws: the fight's. */
+    minimapLevel(): number {
+        return this.tracks.get(this.sides[0])?.level ?? this.body?.z ?? 0;
+    }
+
+    /** The minimap's dots: the fighters white, the NPCs yellow. */
+    dots(reach: number): [number, number, string][] {
+        const [cx, cz] = this.lookAt();
+        const now = performance.now();
+        const out: [number, number, string][] = [];
+        for (const t of this.tracks.values()) {
+            const [x, z] = this.at(t, now);
+            if (Math.abs(x - cx) <= reach && Math.abs(z - cz) <= reach)
+                out.push([x, z, t.e.id != null ? "#ffff00" : "#ffffff"]);
+        }
+        return out;
+    }
+
+    /** An entity's size in tiles (an NPC's type's). */
+    private size(t: Track): number {
+        return t.e.id != null ? this.mapViewer.npcTypeLoader.load(t.e.id).size || 1 : 1;
+    }
+
+    /** A side's or NPC's shown name. */
+    nameOf(k: string): string {
+        return k.startsWith("#") ? k.slice(1) : title(k);
+    }
+
+    // ---- over the scene: names, health bars, hitsplats, overhead prayers, what is said ----
+
+    private image(id: string): HTMLImageElement {
+        let im = this.images.get(id);
+        if (!im) {
+            im = new Image();
+            im.src = `/sprite/ui/${id}.png`;
+            this.images.set(id, im);
+        }
+        return im;
+    }
+
+    drawn(): void {
+        const canvas = this.names;
+        const scale = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth,
+            h = canvas.clientHeight;
+        if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+        }
+        const ctx = canvas.getContext("2d")!;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const now = performance.now();
+        const cam = this.mapViewer.camera;
+        const p = vec4.create();
+        const taken: [number, number, number][] = []; // the names drawn: a name that would cover one goes above it
+        for (const t of this.tracks.values()) {
+            const size = this.size(t);
+            const [x, z] = this.at(t, now).map((v) => v + (size - 1) / 2);
+            const level = this.drawLevel(t.x1, t.z1, t.level);
+            const ground = this.renderer.getGroundHeight(x + 0.5, z + 0.5, level);
+            if (ground === undefined) continue;
+            const project = (up: number): [number, number] | null => {
+                vec4.set(p, x + 0.5, ground / 128 - up, z + 0.5, 1);
+                vec4.transformMat4(p, p, cam.viewProjMatrix);
+                if (p[3] <= 0) return null;
+                const sx = ((p[0] / p[3]) * 0.5 + 0.5) * w,
+                    sy = (1 - ((p[1] / p[3]) * 0.5 + 0.5)) * h;
+                return sx < -60 || sy < -60 || sx > w + 60 || sy > h + 60 ? null : [sx, sy];
+            };
+            const npc = t.e.id != null;
+            const top = project(npc ? 0.9 + 0.6 * size : HEAD); // a big NPC's bar over its head, not its chest
+            if (!top) continue;
+            // the health bar over the head for a few seconds after the last hit, 30 x 5 as the client draws it
+            const max = t.e.maxHp || 0;
+            const barred = max > 0 && this.cycleNow() < t.hitAt + BAR_CYCLES;
+            if (barred) {
+                const bx = Math.round(top[0] - 15),
+                    by = Math.round(top[1] - 18);
+                ctx.fillStyle = "#ff0000";
+                ctx.fillRect(bx, by, 30, 5);
+                ctx.fillStyle = "#00ff00";
+                ctx.fillRect(bx, by, Math.round((30 * Math.max(0, t.e.hp ?? 0)) / max), 5);
+            }
+            // the overhead icons stacked over it: the skull (439), then the prayer (440)
+            const icons = [
+                (t.e as any).skull != null && `439_${(t.e as any).skull}`,
+                (t.e as any).head != null && `440_${(t.e as any).head}`,
+            ].filter(Boolean) as string[];
+            icons.forEach((id, k) => {
+                const im = this.image(id);
+                if (im.complete && im.naturalWidth)
+                    ctx.drawImage(
+                        im,
+                        Math.round(top[0] - im.naturalWidth / 2),
+                        Math.round(top[1] - 45 - k * 25),
+                    );
+            });
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            // the name over it all, white (the map's own), and what is said above the name in the client's yellow
+            let y = Math.round(top[1] - (icons.length ? 24 + icons.length * 25 : barred ? 24 : 8));
+            if (!npc) {
+                ctx.font = "16px 'OSRS Small', sans-serif";
+                const tw = ctx.measureText(this.nameOf(t.e.n)).width;
+                const covers = (at: number) =>
+                    taken.some(
+                        ([bx, by, bw]) =>
+                            Math.abs(bx - top[0]) < (bw + tw) / 2 + 4 && Math.abs(by - at) < 15,
+                    );
+                while (covers(y)) y -= 15;
+                taken.push([top[0], y, tw]);
+                ctx.fillStyle = "#000";
+                ctx.fillText(this.nameOf(t.e.n), top[0] + 1, y + 1);
+                ctx.fillStyle = SIDE_COLOURS[this.sides.indexOf(t.e.n)] ?? "#ffffff";
+                ctx.fillText(this.nameOf(t.e.n), top[0], y);
+                y -= 16;
+            }
+            if (t.said && now - t.said.at < 3000) {
+                ctx.font = "16px 'OSRS Bold', sans-serif";
+                ctx.fillStyle = "#000";
+                ctx.fillText(t.said.text, top[0] + 1, y + 1);
+                ctx.fillStyle = "#ffff00";
+                ctx.fillText(t.said.text, top[0], y);
+            }
+            // hitsplats: the hitmark sprite (298: miss, hit, poison, ...) with the damage on it, in the client's four slots
+            // round the chest (rt4 ScriptRunner: slot 1 20 px up, 2 and 3 10 px up and 15 px to each side)
+            const chest = project(npc ? 0.6 * size : 1.0);
+            // slot by slot, a later slot over an earlier (rt4 ScriptRunner.drawOverheads)
+            const hits = t.hits
+                .filter((h) => this.showing(h, this.cycleNow()))
+                .sort((a, b) => a.slot - b.slot);
+            if (!chest || !hits.length) continue;
+            ctx.font = "16px 'OSRS Small', sans-serif";
+            ctx.textBaseline = "middle";
+            hits.forEach((hit) => {
+                const im = this.image(
+                    `298_${
+                        hit.damage > 0 || hit.type > 1 ? Math.min(4, Math.max(1, hit.type)) : 0
+                    }`,
+                );
+                const [dx, dy] = [
+                    [0, 0],
+                    [0, -20],
+                    [-15, -10],
+                    [15, -10],
+                ][hit.slot];
+                const hx = Math.round(chest[0] + dx),
+                    hy = Math.round(chest[1] + dy);
+                if (im.complete && im.naturalWidth) ctx.drawImage(im, hx - 12, hy - 12);
+                ctx.fillStyle = "#000";
+                ctx.fillText(String(hit.damage), hx + 1, hy + 2);
+                ctx.fillStyle = "#fff";
+                ctx.fillText(String(hit.damage), hx, hy + 1);
+            });
+        }
+    }
+}
+
+/** A replay that could not be read, said plainly (the world's own words, or why). */
+function unread(message?: string): string {
+    return message && !/JSON|fetch/i.test(message)
+        ? message
+        : "That replay is not kept, or its world is not answering.";
+}

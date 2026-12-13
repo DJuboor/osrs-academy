@@ -763,6 +763,18 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
             borderSize,
             false,
         );
+        // academy: a plane above the ground gets its own minimap where the square has floor on it (a dungeon's upper
+        // rooms, a building's floors), for the minimap of someone standing there
+        const academyMinimapUpper: (Blob | undefined)[] = [];
+        for (let level = 1; level < Scene.MAX_LEVELS; level++) {
+            let floor = false;
+            for (let x = borderSize; x < scene.sizeX - borderSize && !floor; x++)
+                for (let y = borderSize; y < scene.sizeY - borderSize && !floor; y++)
+                    floor = !!scene.tiles[level][x][y];
+            academyMinimapUpper[level] = floor
+                ? await loadMinimapBlob(state.mapImageRenderer, scene, level, borderSize, false)
+                : undefined;
+        }
 
         const loadedTextures = new Map<number, Int32Array>();
         for (const textureId of sceneBuf.usedTextureIds) {
@@ -825,6 +837,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
                 collisionDatas: scene.collisionMaps,
 
                 minimapBlob,
+                academyMinimapUpper,
 
                 vertices,
                 indices,

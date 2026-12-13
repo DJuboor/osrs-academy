@@ -43,9 +43,9 @@ export class InputManager {
     // Accumulated wheel scroll (pixels, positive = towards the user) since the last read.
     wheelDelta: number = 0;
 
-    // academy: as map apps do, the left button (one finger) grabs the ground and pans; the right or middle button turns
-    // the camera around the ground it looks at, and two fingers pinch to zoom, twist to turn and slide up or down to tilt.
-    // The wheel and a pinch zoom toward the pointer (wheelX, wheelY).
+    // academy: as the game's camera does, the left or middle button turns the camera around what it looks at, and the
+    // right button pans while the camera is free (rightPans) and turns it too while it is held on someone. One finger
+    // grabs the ground and pans; two fingers pinch to zoom toward them, twist to turn and slide up or down to tilt.
     panX: number = -1;
     panY: number = -1;
     private panStartX: number = -1;
@@ -53,6 +53,8 @@ export class InputManager {
     private panMoved: boolean = false;
 
     isTouch: boolean = false;
+    /** academy: a right drag pans (the free map) rather than turns (a camera held on a replay or a followed player). */
+    rightPans: boolean = true;
 
     // academy: the turn (yaw) and tilt (pitch) asked for since the last read, in camera units
     orbitYaw: number = 0;
@@ -170,7 +172,7 @@ export class InputManager {
         return this.panX !== -1 && this.panY !== -1;
     }
 
-    // Mouse movement to pan by this frame, once a right drag has moved past the click threshold.
+    // Mouse movement to pan by this frame, once a right drag (one finger) has moved past the click threshold.
     getPanDeltaX(): number {
         return this.isPanning() && this.panMoved ? this.mouseX - this.panX : 0;
     }
@@ -245,7 +247,7 @@ export class InputManager {
             return;
         }
         const [x, y] = getMousePos(this.element, event);
-        if (event.button === 0) {
+        if (event.button === 2 && this.rightPans) {
             this.panX = this.panStartX = x;
             this.panY = this.panStartY = y;
             this.panMoved = false;
@@ -253,10 +255,10 @@ export class InputManager {
             this.mouseY = y;
             return;
         }
-        if (event.button !== 1 && event.button !== 2) {
+        if (event.button > 2) {
             return;
         }
-        event.preventDefault(); // the middle button's page scroll
+        if (event.button === 1) event.preventDefault(); // the middle button's page scroll
         this.dragX = x;
         this.dragY = y;
         this.mouseX = x;
@@ -288,7 +290,7 @@ export class InputManager {
     };
 
     private onMouseUp = (event: MouseEvent) => {
-        if (event.button === 0) {
+        if (this.isPanning()) {
             this.panX = -1;
             this.panY = -1;
             return;

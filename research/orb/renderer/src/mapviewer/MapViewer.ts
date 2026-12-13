@@ -85,6 +85,8 @@ export class MapViewer {
 
     mapImageUrls: Map<number, string> = new Map();
     minimapImageUrls: Map<number, string> = new Map();
+    /** academy: a loaded square's minimap of a plane above the ground, by map square id * 4 + plane */
+    academyMinimapUpper: Map<number, string> = new Map();
     loadingMapImageIds: Set<number> = new Set();
 
     cameraSpeed: number = 1;
@@ -358,8 +360,12 @@ export class MapViewer {
         for (const url of this.minimapImageUrls.values()) {
             URL.revokeObjectURL(url);
         }
+        for (const url of this.academyMinimapUpper.values()) {
+            URL.revokeObjectURL(url);
+        }
         this.mapImageUrls.clear();
         this.minimapImageUrls.clear();
+        this.academyMinimapUpper.clear();
         this.loadingMapImageIds.clear();
     }
 }

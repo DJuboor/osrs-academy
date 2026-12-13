@@ -16,9 +16,15 @@ import { MapViewerRendererType } from "./MapViewerRenderers";
 export const AUTO_RENDER_DISTANCE_BASE = 48;
 export const AUTO_RENDER_DISTANCE_PER_HEIGHT = 3.25;
 const AUTO_RENDER_DISTANCE_EASE_MS = 250;
-// academy: an orbit (a right or middle drag, a two-finger twist) keeps the camera looking down, between these pitches
+// academy: a two-finger orbit keeps the camera looking down, between these pitches
 const ORBIT_MIN_PITCH = -500;
 const ORBIT_MAX_PITCH = -16;
+// academy: a mouse drag or the arrow keys tilt within the game client's own pitches (128 to 383 of 2048), and the arrows
+// turn and tilt at these rates (camera units a second)
+const GAME_MIN_PITCH = -383;
+const GAME_MAX_PITCH = -128;
+const ARROW_YAW_PER_SEC = 768;
+const ARROW_PITCH_PER_SEC = 384;
 const viewInverse = mat4.create();
 const rayNear = vec4.create();
 const rayFar = vec4.create();
@@ -96,12 +102,15 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
             return;
         }
         const camera = this.mapViewer.camera;
-        // academy: zoom toward the ground under the pointer: the camera slides along the line to it, its height above
-        // that ground scaled (about 16% a wheel notch) and kept between the camera's height limits
+        // academy: zoom toward the ground the view rests on (a pinch: toward the fingers): the camera slides along the
+        // line to it, its height above that ground scaled (about 16% a wheel notch) and kept between its height limits
         const input = this.mapViewer.inputManager;
+        const middle = () => this.groundAt(this.canvas.offsetWidth / 2, this.canvas.offsetHeight / 2);
         const target =
             camera.projectionType === ProjectionType.PERSPECTIVE
-                ? this.groundAt(input.wheelX, input.wheelY) ?? this.groundAt(this.canvas.offsetWidth / 2, this.canvas.offsetHeight / 2)
+                ? input.isTouch
+                    ? this.groundAt(input.wheelX, input.wheelY) ?? middle()
+                    : middle()
                 : undefined;
         if (target) {
             const height = Math.max(target[1] - camera.getPosY(), 0.01);
@@ -126,7 +135,8 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
         }
     }
 
-    // Left drag (one finger on a touch screen): slide the camera over the ground so the ground follows the pointer.
+    // A right drag on the free camera (one finger on a touch screen): slide the camera over the ground so the ground
+    // follows the pointer.
     panCamera(deltaX: number, deltaY: number) {
         const camera = this.mapViewer.camera;
         // academy: the ground grabbed stays under the pointer: the camera moves by the ground between where the pointer
@@ -201,8 +211,9 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
         return [camera.getPosX() + d[0] * t, y, camera.getPosZ() + d[2] * t];
     }
 
-    // academy: a turn and tilt around the ground the view's middle rests on, as map apps orbit
-    orbitCamera(deltaYaw: number, deltaPitch: number) {
+    // academy: a turn and tilt around the ground the view's middle rests on, as the game's camera circles what it looks
+    // at ([game]: within the game's own pitches)
+    orbitCamera(deltaYaw: number, deltaPitch: number, game: boolean = false) {
         const camera = this.mapViewer.camera;
         const pivot =
             this.academyTurnOnly || camera.projectionType !== ProjectionType.PERSPECTIVE
@@ -210,7 +221,9 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
                 : this.groundAt(this.canvas.offsetWidth / 2, this.canvas.offsetHeight / 2);
         const distance = pivot ? Math.hypot(pivot[0] - camera.getPosX(), pivot[1] - camera.getPosY(), pivot[2] - camera.getPosZ()) : 0;
         camera.updateYaw(camera.yaw, deltaYaw);
-        camera.pitch = clamp(camera.pitch + deltaPitch, ORBIT_MIN_PITCH, ORBIT_MAX_PITCH);
+        camera.pitch = game
+            ? clamp(camera.pitch + deltaPitch, Math.min(GAME_MIN_PITCH, camera.pitch), Math.max(GAME_MAX_PITCH, camera.pitch))
+            : clamp(camera.pitch + deltaPitch, ORBIT_MIN_PITCH, ORBIT_MAX_PITCH);
         camera.updated = true;
         if (!pivot) return;
         const yaw = (camera.yaw - 1024) * RS_TO_RADIANS;
@@ -279,19 +292,19 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
         const deltaPos = 16 * (this.mapViewer.cameraSpeed * cameraSpeedMult) * deltaTimeSec;
         const deltaHeight = 8 * (this.mapViewer.cameraSpeed * cameraSpeedMult) * deltaTimeSec;
 
-        if (inputManager.isKeyDown("KeyW") || inputManager.isKeyDown("ArrowUp")) {
+        if (inputManager.isKeyDown("KeyW")) {
             // Forward
             deltaZ -= deltaPos;
         }
-        if (inputManager.isKeyDown("KeyA") || inputManager.isKeyDown("ArrowLeft")) {
+        if (inputManager.isKeyDown("KeyA")) {
             // Left
             deltaX += deltaPos;
         }
-        if (inputManager.isKeyDown("KeyS") || inputManager.isKeyDown("ArrowDown")) {
+        if (inputManager.isKeyDown("KeyS")) {
             // Back
             deltaZ += deltaPos;
         }
-        if (inputManager.isKeyDown("KeyD") || inputManager.isKeyDown("ArrowRight")) {
+        if (inputManager.isKeyDown("KeyD")) {
             // Right
             deltaX -= deltaPos;
         }
@@ -311,6 +324,14 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
         if (deltaX !== 0 || deltaZ !== 0) {
             camera.move(deltaX, 0, deltaZ);
         }
+        // academy: the arrow keys turn and tilt the camera around what it looks at, as the game's do (GameShell's input
+        // loop): left turns the camera left (the scene slides right), up tilts it to look down more steeply. This
+        // viewer's yaw runs against the client's (the compass draws 2047 - yaw) and its pitch is negative downward.
+        const turn = (inputManager.isKeyDown("ArrowLeft") ? 1 : 0) - (inputManager.isKeyDown("ArrowRight") ? 1 : 0);
+        const tilt = (inputManager.isKeyDown("ArrowDown") ? 1 : 0) - (inputManager.isKeyDown("ArrowUp") ? 1 : 0);
+        if (turn !== 0 || tilt !== 0) {
+            this.orbitCamera(turn * ARROW_YAW_PER_SEC * deltaTimeSec, tilt * ARROW_PITCH_PER_SEC * deltaTimeSec, true);
+        }
         if (deltaY !== 0) {
             camera.move(0, deltaY, 0);
         }
@@ -329,10 +350,12 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
             this.mapViewer.closeMenu();
         }
 
-        // academy: a right or middle drag, or a two-finger twist or slide, orbits
+        // academy: a left or middle drag (a right one while the camera is held), or a two-finger twist or slide, orbits;
+        // a right drag pans the free camera
+        inputManager.rightPans = !this.academyTurnOnly;
         const [orbitYaw, orbitPitch] = inputManager.takeOrbit();
         if (orbitYaw !== 0 || orbitPitch !== 0) {
-            this.orbitCamera(orbitYaw, orbitPitch);
+            this.orbitCamera(orbitYaw, orbitPitch, !inputManager.isTouch);
         }
         if (inputManager.isPointerLock()) {
             camera.updatePitch(camera.pitch, inputManager.getDeltaMouseY() * 0.9);

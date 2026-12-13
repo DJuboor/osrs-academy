@@ -1,7 +1,8 @@
 // academy: the website's live map (/map): the viewer's own app (the scene, the minimap with its globe, the world map)
-// with rs-world's live panels on it, fed by LiveMap. The panels share one dock, as the game's side tabs do: Live, the
-// followed player's Panels, or Info, one at a time. The page (web/pages/map.html) holds the root
-// and loads this bundle; ifaces.js, loaded beside it, draws the followed player's game panels.
+// with rs-world's live panels on it, fed by LiveMap, or by a League replay (Replay: /map?replay=<id>&world=<w>) in its
+// place. The panels share one dock, as the game's side tabs do: Live, the followed player's Panels, Replays, or Info,
+// one at a time. The page (web/pages/map.html) holds the root and loads this bundle; ifaces.js, loaded beside it, draws
+// the followed player's game panels.
 import { useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
 import { registerSerializer } from "threads";
@@ -30,6 +31,8 @@ import "./InfoPanel.css";
 import { LiveMap, MIN_CAMERA_HEIGHT } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
+import { Replay } from "./Replay";
+import { ListView, Queue, ReplayBar, ReplayBox, ReplayRow, ReplaysBox } from "./ReplayPanels";
 
 /** The farthest a phone draws, in tiles: the most that kept Safari's page under about 500 MB on an iPhone while
  *  panning (each 530 map square is up to 10 MB of geometry). A desktop goes to rs-world's 512. */
@@ -116,8 +119,11 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
     const [live, setLive] = useState<LiveMap>();
     const [yaw, setYaw] = useState(mapViewer.camera.getYaw());
     const [worldMapOpen, setWorldMapOpen] = useState(false);
-    const [tab, setTab] = useState<Tab | undefined>(isTouchDevice ? undefined : "live"); // a phone opens with the map clear
+    const asked = new URLSearchParams(window.location.search).get("replay");
+    const [tab, setTab] = useState<Tab | undefined>(isTouchDevice ? undefined : asked ? "replays" : "live"); // a phone opens with the map clear
     const [mine, setMine] = useState<Mine[]>([]);
+    const [replay, setReplay] = useState<Replay>();
+    const [queue, setQueue] = useState<Queue>();
 
     // a signed-in visitor's own characters (the shell names the sign-in; the session cookie is the proof), every world's
     useEffect(() => {
@@ -148,7 +154,13 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
         box.appendChild(renderer.canvas);
         renderer.start();
         const l = new LiveMap(mapViewer, players, names.current!);
-        l.start();
+        (window as any).academyLive = l;
+        // a replay's link plays it in the live feed's place (the worlds are still listed, for the Live tab)
+        let r: Replay | undefined;
+        if (asked) {
+            l.loadWorlds();
+            r = watch(l, asked, l.world);
+        } else l.start();
         setLive(l);
         (window as any).academyLiveMap = l; // the page's checks read it
         let raf = requestAnimationFrame(function spin() {
@@ -157,21 +169,73 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
         });
         return () => {
             cancelAnimationFrame(raf);
+            r?.stop();
             l.stop();
             renderer.stop();
             renderer.canvas.remove();
         };
-    }, [mapViewer, players, renderer]);
+    }, [mapViewer, players, renderer]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // a replay opened by its link: Prev and Next go through the world's Picks
+    useEffect(() => {
+        if (!replay || queue) return;
+        fetch(`/api/league/replays?view=picks${replay.world ? `&world=${replay.world}` : ""}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => d?.items?.length && setQueue({ label: "Next in Picks", items: d.items }))
+            .catch(() => undefined);
+    }, [replay]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    /** Plays a League replay in the live feed's place, its link in the address bar. */
+    function watch(l: LiveMap, id: string, world: number): Replay {
+        replay?.stop();
+        l.stop();
+        const r = new Replay(mapViewer, players, names.current!, world, id);
+        r.roofs = l.roofs;
+        r.start();
+        r.load();
+        setReplay(r);
+        (window as any).academyReplay = r;
+        const u = new URL(window.location.href);
+        u.searchParams.set("replay", id);
+        if (world) u.searchParams.set("world", String(world));
+        u.searchParams.delete("follow");
+        window.history.replaceState(null, "", u);
+        return r;
+    }
+    const play = (row: ReplayRow, q?: Queue) => {
+        if (!live || !row.id) return;
+        watch(live, row.id, replay?.world || live.world);
+        setQueue(q);
+    };
+    /** Back to the live map from a replay. */
+    const goLive = () => {
+        if (!replay || !live) return;
+        replay.stop();
+        setReplay(undefined);
+        setQueue(undefined);
+        (window as any).academyReplay = undefined;
+        const u = new URL(window.location.href);
+        u.searchParams.delete("replay");
+        window.history.replaceState(null, "", u);
+        live.start();
+    };
+    const scene = replay ?? live;
 
     const squareUrl = (mapX: number, mapY: number) =>
         squares.has(mapX * 1000 + mapY) ? `/sprite/map/${mapX}_${mapY}.webp?v=${squaresV}` : undefined;
     // the minimap: the scene's own minimap image of a square it has loaded (the game's, 4 pixels a tile), else the
     // exported one; never a square loaded for the minimap alone (on a phone one would load and drop again each frame
-    // its edge passed out of the view's reach, and hold the view's own squares back)
-    const minimapUrl = (mapX: number, mapY: number) => mapViewer.minimapImageUrls.get(getMapSquareId(mapX, mapY)) ?? squareUrl(mapX, mapY);
-    const getDots = (reach: number): MinimapDot[] => (live ? live.dots(reach) : []);
+    // its edge passed out of the view's reach, and hold the view's own squares back). Above the ground (a dungeon's
+    // upper rooms, an upper floor) it is that plane's own, where the loaded square has one.
+    const minimapUrl = (mapX: number, mapY: number) => {
+        const id = getMapSquareId(mapX, mapY);
+        const level = scene?.minimapLevel() ?? 0;
+        if (level > 0) return mapViewer.academyMinimapUpper.get(id * 4 + level);
+        return mapViewer.minimapImageUrls.get(id) ?? squareUrl(mapX, mapY);
+    };
+    const getDots = (reach: number): MinimapDot[] => (scene ? scene.dots(reach) : []);
     const getPosition = () => {
-        const [x, y] = live ? live.lookAt() : [mapViewer.camera.getPosX(), mapViewer.camera.getPosZ()];
+        const [x, y] = scene ? scene.lookAt() : [mapViewer.camera.getPosX(), mapViewer.camera.getPosZ()];
         return { x, y };
     };
     const openWorldMap = () => {
@@ -188,7 +252,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
     };
     const getMarkers = (): WorldMapMarker[] => {
         const markers: WorldMapMarker[] = [];
-        if (live) {
+        if (live && !replay) {
             for (const [key, x, z, level] of live.roster) {
                 const row = live.rows.get(key);
                 markers.push({
@@ -200,13 +264,13 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                 });
             }
         }
-        const [x, y] = live ? live.lookAt() : [mapViewer.camera.getPosX(), mapViewer.camera.getPosZ()];
+        const [x, y] = scene ? scene.lookAt() : [mapViewer.camera.getPosX(), mapViewer.camera.getPosZ()];
         markers.push({ key: "camera", x, y, label: "The camera", color: "#00ffff" });
         return markers;
     };
 
     return (
-        <div className={"map-viewer max-height" + (PHONE ? " mobile" : "")}>
+        <div className={"map-viewer max-height" + (PHONE ? " mobile" : "") + (replay ? " replaying" : "")}>
             <div className="live-overlay-container">
                 <canvas ref={names} className="live-overlay" />
             </div>
@@ -218,15 +282,31 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     getPosition={getPosition}
                     loadMapImageUrl={minimapUrl}
                     getDots={getDots}
-                    onMapClick={(x, z) => live?.lookOver(x, z)}
+                    onMapClick={(x, z) => (replay ? undefined : live?.lookOver(x, z))}
                 />
             </div>
-            {live && <Dock live={live} tab={tab} setTab={setTab} mine={mine} />}
+            {replay && <ReplayBar replay={replay} />}
+            {live && (
+                <Dock
+                    live={live}
+                    tab={tab}
+                    setTab={setTab}
+                    mine={mine}
+                    replay={replay}
+                    queue={queue}
+                    play={play}
+                    goLive={goLive}
+                    follow={(name) => {
+                        goLive();
+                        live.goTo(replay?.world || live.world, name);
+                    }}
+                />
+            )}
             <WorldMapModal
                 isOpen={worldMapOpen}
                 onRequestClose={closeWorldMap}
                 onMapClick={(x, y) => {
-                    live?.lookOver(x, y);
+                    if (!replay) live?.lookOver(x, y);
                     closeWorldMap();
                 }}
                 getPosition={getPosition}
@@ -245,20 +325,65 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
 
 /** rs-world's Live panel: the world (Express, Normal, Quest) and how far behind it is, who is online, find a player,
  *  and the list a click follows from. */
-type Tab = "live" | "panels" | "info";
+type Tab = "live" | "panels" | "replays" | "info";
+type DockProps = {
+    live: LiveMap;
+    tab?: Tab;
+    setTab: (t?: Tab) => void;
+    mine: Mine[];
+    replay?: Replay;
+    queue?: Queue;
+    play: (row: ReplayRow, queue?: Queue) => void;
+    goLive: () => void;
+    follow: (name: string) => void;
+};
 
-/** The dock: its tabs (the link home; Live; Panels while following someone; Info) and the one open above them. A tab's second click
- *  folds it; following no one, the Panels tab goes. */
-function Dock({ live, tab, setTab, mine }: { live: LiveMap; tab?: Tab; setTab: (t?: Tab) => void; mine: Mine[] }): JSX.Element {
+/** The dock: its tabs (the link home; Live; Panels while following someone; Replays; Info) and the one open above them. A tab's second
+ *  click folds it; following no one, the Panels tab goes. While a replay plays, Replays opens its Replay panel and a
+ *  second click its lists (their Back returns), and Live goes back to the live map. */
+function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: DockProps): JSX.Element {
     useVersion(live);
-    const followed = live.followName;
+    const [listed, setListed] = useState(false);
+    const [lists, setLists] = useState<{ view: ListView; bot: string }>({ view: "picks", bot: "" });
+    const followed = replay ? undefined : live.followName;
     const open = tab === "panels" && !followed ? undefined : tab;
-    const tabs: [Tab, string][] = [["live", "Live"], ...(followed ? ([["panels", "Panels"]] as [Tab, string][]) : []), ["info", "Info"]];
+    const tabs: [Tab, string][] = [["live", "Live"], ...(followed ? ([["panels", "Panels"]] as [Tab, string][]) : []), ["replays", "Replays"], ["info", "Info"]];
     const fold = () => setTab(undefined);
+    const choose = (t: Tab) => {
+        if (t === "live" && replay) {
+            goLive();
+            return setTab("live");
+        }
+        if (t === "replays" && open !== "replays") setListed(!replay);
+        else if (t === "replays" && replay && !listed) return setListed(true);
+        setTab(open === t ? undefined : t);
+    };
+    // a replay picked from a list: its panel, and on a phone the fight in clear view
+    const pick = (row: ReplayRow, q?: Queue) => {
+        play(row, q);
+        setListed(false);
+        if (PHONE) setTab(undefined);
+    };
+    const world = replay?.world || live.world;
     return (
         <div className="live-hud">
             {open === "live" && <LivePanel live={live} fold={fold} mine={mine} />}
             {open === "panels" && <PanelsBox live={live} fold={fold} />}
+            {open === "replays" && replay && !listed && <ReplayBox replay={replay} queue={queue} fold={fold} play={pick} />}
+            {open === "replays" && (!replay || listed) && (
+                <ReplaysBox
+                    world={world}
+                    worldName={live.worlds.find((w) => w.id === world)?.name ?? ""}
+                    view={lists.view}
+                    bot={lists.bot}
+                    setList={(view, bot) => setLists({ view, bot })}
+                    fold={fold}
+                    play={pick}
+                    follow={follow}
+                    watching={replay ? { id: replay.id, title: replay.body?.title || replay.sides.map((n) => replay.nameOf(n)).join(" v ") || "a replay" } : undefined}
+                    back={() => setListed(false)}
+                />
+            )}
             {open === "info" && <InfoBox fold={fold} />}
             <div className="live-tabs" role="tablist">
                 <a className="live-tab live-home rs-border rs-background" href="/" title="The OSRS Academy website">
@@ -272,7 +397,7 @@ function Dock({ live, tab, setTab, mine }: { live: LiveMap; tab?: Tab; setTab: (
                         className={"live-tab rs-border rs-background" + (t === "info" ? " live-info" : "") + (open === t ? " on" : "")}
                         title={t === "info" ? label : undefined}
                         aria-label={t === "info" ? label : undefined}
-                        onClick={() => setTab(open === t ? undefined : t)}
+                        onClick={() => choose(t)}
                     >
                         {t === "live" && <span className={"live-dot " + live.status} />}
                         {t === "info" ? "?" : label}
@@ -549,10 +674,16 @@ function InfoBox({ fold }: { fold: () => void }): JSX.Element {
             <p>
                 {isTouchDevice
                     ? "One finger moves over the ground. Two fingers pinch to zoom, twist to turn and slide up or down to tilt. "
-                    : "Drag to move over the ground, right-drag to turn and tilt, the wheel to zoom toward the pointer, WASD or the arrow keys to fly. "}
+                    : "Drag to turn and tilt around what you look at, as the game's camera does; right-drag to move over the ground; the wheel to zoom; the arrow keys turn and tilt, and WASD flies (letting go of whoever you follow). "}
                 {isTouchDevice
                     ? "A tap on the minimap goes there; the globe opens the world map. Tap a name or a list entry to follow them."
-                    : "A click on the minimap goes there; the globe opens the world map. Click a name or a list entry to follow them."}
+                    : "A click on the minimap goes there; the globe opens the world map. Click a name or a list entry to follow them; once you fly off, Space puts the camera back on them, and held keeps it there."}
+            </p>
+            <p>
+                Replays plays the League's kept fights here, tick by tick
+                {isTouchDevice
+                    ? "."
+                    : ": K plays or pauses, the comma and the period step a tick back and on. Space puts the camera on a fighter as it looks now (the name last clicked in the panel, else the first), and held keeps it there. Dragging circles the fight; WASD lets it go."}
             </p>
             <div className="info-links">
                 <a href="/">

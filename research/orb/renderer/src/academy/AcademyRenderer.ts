@@ -22,7 +22,7 @@ import { Gzip } from "../rs/compression/Gzip";
 import { checkMobile, isIos, isTouchDevice } from "../util/DeviceUtil";
 import { Look, PlayerDraw, Players } from "./Players";
 
-export type Entity = { n: string; x: number; y: number; z: number; dir?: number; anim?: number; hp?: number; maxHp?: number; chat?: string; look?: Look; id?: number; name?: string; target?: string | null; hits?: { damage: number; type: number }[]; gfx?: number; gfxH?: number; gfxD?: number };
+export type Entity = { n: string; x: number; y: number; z: number; dir?: string; anim?: number; hp?: number; maxHp?: number; chat?: string; look?: Look; id?: number; name?: string; target?: string | null; hits?: { damage: number; type: number }[]; gfx?: number; gfxH?: number; gfxD?: number };
 export type FeedTick = { tick: number; t: number; players: Entity[]; npcs?: Entity[] };
 /** [of]: the tracked entity the point belongs to (its ring, its bars), which stands on that entity's ground. */
 export type Project = (x: number, z: number, y?: number, of?: string) => [number, number] | null;

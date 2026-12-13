@@ -253,6 +253,7 @@ export class WebGLMapSquare {
         const drawRangesNpc = npcs.map((_npc) => newDrawRange(0, 0, 1));
 
         const drawCallNpc = createDrawCall(npcProgram, undefined, drawRangesNpc);
+        drawCallNpc.drawCall.uniform("u_lift", 0).uniform("u_pitch", 0); // academy: the shader's projectile placement, unused here
 
         const square = new WebGLMapSquare(
             mapX,
