@@ -1275,6 +1275,18 @@ def test_zuks_bench_pay_is_the_benchs_score_as_it_accrues_with_a_death_cheap_and
     assert FastZuk.terms(SimpleNamespace(args=parser().parse_args([])), task, info).tolist() == task.tolist()
 
 
+def test_the_team_fights_bench_pay_is_the_teams_kill_and_the_seats_share_with_a_death_priced_in_kills():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import FastKernelTeam, parser
+    # Given three seats' step at the King: one dealt 260 of his 2600, one saw the team's kill, one died (seat info 0, 2, 3)
+    info = np.zeros((3, 41), np.float32)
+    info[0, 0], info[1, 2], info[2, 3] = 260, 1, 1
+    args = parser().parse_args(["--boss-task", "boss_kalphiteking", "--team-pay", "bench", "--team-death", "0.86"])
+    # When the team loop reads it under the Bench's pay: Then a tenth of him pays 0.1, the kill 1, the death 0.86 less
+    assert np.allclose(FastKernelTeam.terms(SimpleNamespace(args=args, HITPOINTS=FastKernelTeam.HITPOINTS), np.zeros(3), info), [0.1, 1.0, -0.86])
+
+
 def test_the_jad_damage_term_pays_his_new_lows_only_and_starts_over_on_a_restart():
     from rs_rl.fast import jad_damage_pay
     # Given one cave at 0.75 for Jad's whole bar: before he spawns, at full, hit to 0.8, healed to 0.9, hit to 0.7, killed,

@@ -1991,6 +1991,16 @@ class FastKernelTeam(FastPvM):
             raise ValueError("the kernel's team fights: --boss-task boss_kalphiteking or boss_six, --boss-room seats a team, whole teams, no lessons")
         super().__init__(args)
 
+    HITPOINTS = {"boss_kalphiteking": 2600, "boss_six": 6 * 500}  # the King's; the six brothers' together (a clear)
+
+    def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
+        """FastPvM's, or under --team-pay bench the Bench's score as it accrues (rs_rl.grade's: the team's kill, the share
+        of the King or of the six brothers dealt), every seat paid the team's kill and its own share, a death costing
+        --team-death (the kills the seat's 400 ticks walking back in would have made at the baseline's rate)."""
+        if self.args.team_pay == "task":
+            return super().terms(rew, i)
+        return (i[:, 2] + i[:, 0] / self.HITPOINTS[self.args.boss_task] - self.args.team_death * i[:, 3]).astype(np.float32)
+
     def reset_args(self) -> dict:
         from .grade import TEAM_ARGS
         a = self.args
@@ -2287,6 +2297,8 @@ def parser():
     ap.add_argument("--caves-kernel", type=int, default=0, help="the whole Fight Cave: the kernel's caves on this many threads (FastCaves; --boss-agents caves)")
     ap.add_argument("--zuk-kernel", type=int, default=0, help="TzKal-Zuk: the kernel's fight on this many threads (FastZuk; --boss-agents arenas)")
     ap.add_argument("--zuk-cover", type=float, default=0.0, help="Zuk: the share of episodes begun in the glyph's cover at the start, annealed by --zuk-anneal (FastZuk.curriculum)")
+    ap.add_argument("--team-pay", choices=["task", "bench"], default="task", help="kk and rots: the seat's pay or the Bench's score (FastKernelTeam.terms)")
+    ap.add_argument("--team-death", type=float, default=0.0, help="kk and rots under --team-pay bench: a death's cost in kills")
     ap.add_argument("--zuk-pay", choices=["task", "bench"], default="task", help="Zuk's reward: the task's pay (InfernoRl.settle) or the Bench's score (FastZuk.terms)")
     ap.add_argument("--zuk-death", type=float, default=0.25, help="Zuk under --zuk-pay bench: a death's cost")
     ap.add_argument("--zuk-anneal", type=float, default=0.5, help="Zuk: the share of his hitpoints dealt (episodes not begun in Jad's phase) at which the cover starts reach 0")
