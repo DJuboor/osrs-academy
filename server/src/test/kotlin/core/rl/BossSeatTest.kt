@@ -27,6 +27,7 @@ import content.skill.slayer.SlayerRewards
 import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.node.entity.player.link.SpellBookManager
 
 /**
  * env_seat: a player of the world (logged in through the agent layer, kitted as they are) seated in a boss fight where
@@ -42,6 +43,7 @@ class BossSeatTest {
             // what a world's startup registers and a lean one does not: the spells and tablets a seat's leave casts and breaks
             content.skill.magic.ModernListeners().defineListeners()
             content.item.TeleTabsListener().defineListeners()
+            content.skill.magic.AncientTeleportPlugin().newInstance(null)
         }
         @AfterAll @JvmStatic fun restore() { PlayArea.forced = null; ReplayTest.restore() }
         private const val NAME = "seatboss"
@@ -216,6 +218,26 @@ class BossSeatTest {
         val pouch = SlayerRewards.of(p()).pouch
         assertEquals(listOf(1, 1), listOf(pouch.amount(Items.LAW_RUNE_563), pouch.amount(Items.FIRE_RUNE_554)), "one cast's runes, from the pouch")
         assertNull(Env.episode(NAME), "the seat ended with the leave")
+    }
+
+    /** The Ancients' teleports outside the Wilderness count, combination runes paying for them; so does a
+     *  Construction cape's portal teleport. */
+    @Test fun aLiveSeatsLeaveCastsAnAncientTeleportWithCombinationRunesThenTakesAConstructionCape() = world {
+        pack(Item(Items.LAW_RUNE_563, 2), Item(Items.SMOKE_RUNE_4697, 1))
+        Lockstep.onGame {
+            p().skills.setStaticLevel(Skills.MAGIC, 60); p().skills.setLevel(Skills.MAGIC, 60)
+            p().spellBookManager.setSpellBook(SpellBookManager.SpellBook.ANCIENT)
+        }.get()
+        assertEquals("Paddewwa Teleport" to 1, seat(), "two laws and a smoke rune pay for it")
+        assertEquals("Paddewwa Teleport", leave()["left_by"])
+        near(Location.create(3098, 9882, 0))
+
+        back(); Lockstep.onGame { p().skills.setStaticLevel(Skills.CONSTRUCTION, 99); p().skills.setLevel(Skills.CONSTRUCTION, 99) }.get()
+        pack(Item(Items.CONSTRUCT_CAPE_9789))
+        val cape = Item(Items.CONSTRUCT_CAPE_9789).name + " (Rimmington)"
+        assertEquals(cape to 1, seat(), "no runes: the cape's town portal")
+        assertEquals(cape, leave()["left_by"])
+        Lockstep.onGame { p().spellBookManager.setSpellBook(SpellBookManager.SpellBook.MODERN) }.get()
     }
 
     @Test fun aLiveSeatsLeaveRubsItsGloryThenTakesAMaxCapesTeleportThenBreaksATablet() = world {

@@ -19,6 +19,8 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.node.entity.combat.spell.MagicSpell
+import content.skill.magic.AncientTeleportPlugin
 import core.game.world.GameWorld
 import org.rs09.consts.Items
 
@@ -28,8 +30,8 @@ import org.rs09.consts.Items
  * own character seated through env_seat: their own teleport, by the game's own path, as their click would do it, so it
  * costs what it costs. In this order, each only if the character has it and can use it now:
  * 1. a teleport of their spellbook to a town or a guild (the standard book's, Trollheim's after Eadgar's Ruse among them,
- *    and the Lunar book's) at their Magic level, the runes counted as every spell counts them (the pack, a carried rune
- *    pouch, a staff), cast through the spell's own listener;
+ *    the Lunar book's and the Ancients' outside the Wilderness) at their Magic level, the runes counted as every spell
+ *    counts them (the pack, a carried rune pouch, a staff, combination runes), cast through the spell's own listener;
  * 2. teleport jewellery worn or carried with a charge left (glory, dueling, games, skills, combat, slaying), through
  *    the function its destination dialogue calls, its first destination; a Max cape or a skillcape with a teleport, its
  *    own option's teleport;
@@ -50,10 +52,11 @@ object WayOut {
     private fun runes(vararg r: Pair<Int, Int>) = r.map { (id, n) -> Item(id, n) }.toTypedArray()
     private const val LAW = Items.LAW_RUNE_563; private const val AIR = Items.AIR_RUNE_556; private const val FIRE = Items.FIRE_RUNE_554
     private const val WATER = Items.WATER_RUNE_555; private const val EARTH = Items.EARTH_RUNE_557; private const val ASTRAL = Items.ASTRAL_RUNE_9075
+    private const val SOUL = Items.SOUL_RUNE_566; private const val BLOOD = Items.BLOOD_RUNE_565
     /** The teleports of the standard and Lunar books to a town or a guild, with their level, runes and the quest a
      *  listener asks for, as ModernListeners and LunarListeners cast them (Trollheim with the trollheim_gwd dial lands
-     *  in God Wars, as its spell does). The Ancients' teleports (MagicSpell plugins, half of them into the Wilderness)
-     *  are not taken. */
+     *  in God Wars, as its spell does); the Ancients' that land outside the Wilderness, as AncientTeleportPlugin casts
+     *  them (Dareeyak, Carrallangar, Annakarl and Ghorrock land in it and are not taken). */
     private val SPELLS = listOf(
         Spell("Varrock Teleport", SpellBook.MODERN, Modern.VARROCK_TELEPORT, 25, runes(FIRE to 1, AIR to 3, LAW to 1)),
         Spell("Lumbridge Teleport", SpellBook.MODERN, Modern.LUMBRIDGE_TELEPORT, 31, runes(EARTH to 1, AIR to 3, LAW to 1)),
@@ -67,11 +70,16 @@ object WayOut {
         Spell("Barbarian Teleport", SpellBook.LUNAR, Lunar.BARBARIAN_TELEPORT, 75, runes(ASTRAL to 2, LAW to 2, FIRE to 3)),
         Spell("Khazard Teleport", SpellBook.LUNAR, Lunar.KHAZARD_TELEPORT, 78, runes(ASTRAL to 2, LAW to 2, WATER to 4)),
         Spell("Fishing Guild Teleport", SpellBook.LUNAR, Lunar.FISHING_GUILD_TELEPORT, 85, runes(ASTRAL to 3, LAW to 3, WATER to 10)),
-        Spell("Catherby Teleport", SpellBook.LUNAR, Lunar.CATHERBY_TELEPORT, 87, runes(ASTRAL to 3, LAW to 3, WATER to 10)))
+        Spell("Catherby Teleport", SpellBook.LUNAR, Lunar.CATHERBY_TELEPORT, 87, runes(ASTRAL to 3, LAW to 3, WATER to 10)),
+        Spell("Paddewwa Teleport", SpellBook.ANCIENT, 20, 54, runes(LAW to 2, FIRE to 1, AIR to 1)),
+        Spell("Senntisten Teleport", SpellBook.ANCIENT, 21, 60, runes(SOUL to 1, LAW to 2)),
+        Spell("Kharyrll Teleport", SpellBook.ANCIENT, 22, 66, runes(LAW to 2, BLOOD to 1)),
+        Spell("Lassar Teleport", SpellBook.ANCIENT, 23, 72, runes(LAW to 2, WATER to 4)),
+        Spell("Barrows Teleport", SpellBook.ANCIENT, AncientTeleportPlugin.BARROWS_BUTTON, 83, runes(BLOOD to 1, LAW to 2, SOUL to 2)))
 
     /** The capes' teleports taken, by their option's place (SkillcapeFunctions.options, MaxCape.TELEPORTS): towns and guilds. */
     private val CAPE_PLACES = listOf("Warriors' Guild", "Crafting Guild", "Fishing Guild", "Mining Guild", "Cooking Guild", "Wizards' Tower",
-        "Seers' Village", "Catherby patches", "Ardougne Market", "Gnome Course", "Mage Training Arena")
+        "Seers' Village", "Catherby patches", "Ardougne Market", "Gnome Course", "Mage Training Arena", "Rimmington")
 
     /** The tablets taken, towns first. */
     private val TABS = listOf(TeleTabs.VARROCK_TELEPORT, TeleTabs.LUMBRIDGE_TELEPORT, TeleTabs.FALADOR_TELEPORT, TeleTabs.CAMELOT_TELEPORT,
@@ -81,7 +89,10 @@ object WayOut {
     fun all(p: Player): Sequence<Way> = sequence {
         if (p.getAttribute("magic-delay", 0) <= GameWorld.ticks)
             for (s in SPELLS) if (p.spellBookManager.spellBook == s.book.interfaceId && p.skills.getLevel(Skills.MAGIC) >= s.level && s.known(p) && castable(p, s))
-                yield(Way(s.name, 0, null) { q -> started(q) { SpellListeners.run(s.button, SpellListener.NONE, s.book.name.lowercase(), q) } })
+                yield(Way(s.name, 0, null) { q -> started(q) {
+                    if (s.book == SpellBook.ANCIENT) MagicSpell.castSpell(q, SpellBook.ANCIENT, s.button, q)
+                    else SpellListeners.run(s.button, SpellListener.NONE, s.book.name.lowercase(), q)
+                } })
         val worn = (0 until 14).mapNotNull { p.equipment[it] }
         val carried = p.inventory.toArray().filterNotNull()
         for ((item, wearing) in worn.map { it to true } + carried.map { it to false }) {
@@ -108,7 +119,7 @@ object WayOut {
      *  (the pack's and a carried pouch's). */
     fun has(p: Player): String {
         val book = SpellBook.forInterface(p.spellBookManager.spellBook)?.name?.lowercase() ?: "unknown"
-        val runes = listOf(LAW, AIR, FIRE, WATER, EARTH, ASTRAL).mapNotNull { id -> RunePouchSpells.available(p, id).takeIf { it > 0 }?.let { "${Item(id).name} $it" } }
+        val runes = listOf(LAW, AIR, FIRE, WATER, EARTH, ASTRAL, SOUL, BLOOD).mapNotNull { id -> RunePouchSpells.available(p, id).takeIf { it > 0 }?.let { "${Item(id).name} $it" } }
         return "the $book spellbook, Magic ${p.skills.getLevel(Skills.MAGIC)}, runes (pack and pouch): ${runes.ifEmpty { listOf("none") }.joinToString()}" +
             (if (p.isTeleBlocked) "; teleblocked" else "")
     }
