@@ -232,16 +232,16 @@ object Tournaments {
     }
 
     /** The seats [b]'s entrants leave empty, filled by the house: the lobby's champions in its kit (the strongest first),
-     *  then the scripted anchor's characters (on a bring-your-own-kit bracket in its frozen kit there). */
+     *  then the scripted anchor's first characters (on a bring-your-own-kit bracket in its frozen kit there), each brought
+     *  into the world for its match ([ready]). */
     internal fun house(b: Bracket, n: Int): List<Place> {
         if (n <= 0 || !Ladder.anchoring) return emptyList()
         val out = ArrayList<Place>()
         if (b.format.kit != null) Repository.players.filterNotNull().filter { it.isActive && it.getAttribute<String?>(platform.rl.Env.CHAMPION, null) == "duel_${b.format.kit}" && platform.rl.Env.idle(it) }
             .sortedByDescending { it.getAttribute(platform.rl.Env.SPOT, 0) }
             .forEach { p -> val id = Ladder.CHAMPION + Live.key(p); out += Place(Live.key(p), id, Ladder.rankOf(b.format.ladder, id), 0, null, null) }
-        Ladder.keepAnchors()
         val kit = if (b.format.kit == null) Ladder.anchorKit(b.format.ladder) else null
-        if (b.format.kit != null || kit != null) Ladder.ANCHORS.first { it.id == Ladder.SCRIPTED }.characters.filter { Ladder.matchOf(it) == null && Ladder.free(Repository.getPlayerByName(it)) }
+        if (b.format.kit != null || kit != null) Ladder.ANCHORS.first { it.id == Ladder.SCRIPTED }.characters.filter { Ladder.matchOf(it) == null }
             .forEach { ch -> out += Place(ch, Ladder.SCRIPTED, Ladder.rankOf(b.format.ladder, Ladder.SCRIPTED), 0, kit?.first, kit?.second) }
         return out.take(n)
     }
@@ -278,6 +278,8 @@ object Tournaments {
     /** Whether [s]'s character can start a match now. An open interface (the last round's victory screen) does not
      *  hold it back: the match closes it as a Ladder match does. */
     private fun ready(s: Place): Boolean {
+        // the scripted anchor's body is in the world only for its match: called in when its pair is due
+        if (s.house && !Ladder.champion(s.entrant) && !Ladder.summon(s.character, "tournament")) return false
         val p = online(s) ?: return false
         if (Ladder.champion(s.entrant)) return platform.rl.Env.idle(p) && Ladder.matchOf(s.character) == null
         return Ladder.free(p) && Ladder.mayTake(p) && Ladder.matchOf(s.character) == null
