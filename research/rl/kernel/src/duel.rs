@@ -13,6 +13,7 @@ pub mod clanwars;
 pub mod stealingcreation;
 pub mod gear;
 mod space;
+pub mod curses;
 
 pub use crate::scripted::Bot;
 
@@ -96,6 +97,27 @@ pub const P_SMITE: u8 = 24;
 pub const P_PIETY: u8 = 26;
 /// Duel.PROTECT: melee, missiles, magic.
 pub const PROTECT: [u8; 3] = [P_MELEE, P_MISSILES, P_MAGIC];
+// the Ancient Curses, after every standard prayer (PrayerType's ordinals; duel::curses)
+pub const P_SAP_WARRIOR: u8 = 30;
+pub const P_SAP_RANGER: u8 = 31;
+pub const P_SAP_MAGE: u8 = 32;
+pub const P_SAP_SPIRIT: u8 = 33;
+pub const P_DEFLECT_MAGIC: u8 = 36;
+pub const P_DEFLECT_MISSILES: u8 = 37;
+pub const P_DEFLECT_MELEE: u8 = 38;
+pub const P_LEECH_ATTACK: u8 = 39;
+pub const P_LEECH_RANGED: u8 = 40;
+pub const P_LEECH_MAGIC: u8 = 41;
+pub const P_LEECH_DEFENCE: u8 = 42;
+pub const P_LEECH_STRENGTH: u8 = 43;
+pub const P_LEECH_ENERGY: u8 = 44;
+pub const P_LEECH_SPECIAL: u8 = 45;
+pub const P_SOUL_SPLIT: u8 = 47;
+pub const P_TURMOIL: u8 = 48;
+/// The first curse's ordinal (Protect Item's).
+pub const P_CURSES: u8 = 29;
+/// The Deflects by the style they protect from, as PROTECT.
+pub const DEFLECT: [u8; 3] = [P_DEFLECT_MELEE, P_DEFLECT_MISSILES, P_DEFLECT_MAGIC];
 
 pub const WHIP: i32 = 4151;
 pub const DDS: i32 = 5698;
@@ -194,6 +216,9 @@ pub struct Build {
     pub tier_down: bool,
     /// on the Lunar book with Vengeance's runes (LUNAR_RUNES; R31)
     pub lunar: bool,
+    /// on the Ancient Curses (Duel.Build.curses): its boosts are curses, and the prayer head's and the attacks' prayers
+    /// are the book's own (Build::overheads, smite_prayer, eagle_prayer, mystic_prayer)
+    pub curses: bool,
     /// a drawn loadout's ammunition and count (gear::draw); (0, 0): the kit's own (ammo_of, 100)
     pub quiver: (i32, i32),
     /// Runes it carries beside the barrages' and Vengeance's (a bot mage's seven, a standard caster's), id and
@@ -212,7 +237,7 @@ pub fn kit(name: u8) -> Build {
     let none = [0; 12];
     let melee = [P_ULTIMATE_STRENGTH, P_INCREDIBLE_REFLEXES];
     let b = Build { name, stats: [75, 1, 99, 90, 99, 52, 94], sets: [none; 4], nsets: 4, items: [0; 12], food: SHARK, foods: 7, combo: KARAMBWAN, combos: 3, pots: [1, 1, 2, 1, 2, 1], npots: 6,
-        boosts: melee, nboosts: 2, eagle: false, mystic: false, smite: true, ammo: true, runes: true, ancient: true, tier_down: false, lunar: false, quiver: (0, 0), more_runes: [(0, 0); 10] };
+        boosts: melee, nboosts: 2, eagle: false, mystic: false, smite: true, ammo: true, runes: true, ancient: true, tier_down: false, lunar: false, curses: false, quiver: (0, 0), more_runes: [(0, 0); 10] };
     match name {
         0 => Build { stats: [75, 1, 99, 90, 1, 52, 1], sets: [set(&[WHIP, 1725, 6568, 544, 542, 1059, 3105]), set(&[DDS]), none, none], nsets: 2, foods: 19, combos: 4, pots: [1, 1, 2, 0, 0, 0], npots: 3,
             ammo: false, runes: false, ancient: false, ..b },
@@ -347,6 +372,22 @@ pub fn ammo_of(name: u8) -> i32 {
 }
 
 impl Build {
+    /// The prayer head's options 1-3 (magic, missiles, melee) on its book: the protection prayers, or the Deflects.
+    pub fn overheads(&self) -> [u8; 3] {
+        if self.curses { [P_DEFLECT_MAGIC, P_DEFLECT_MISSILES, P_DEFLECT_MELEE] } else { [P_MAGIC, P_MISSILES, P_MELEE] }
+    }
+    /// The prayer head's option 4 (`smite`) on its book: Smite, or Soul Split.
+    pub fn smite_prayer(&self) -> u8 {
+        if self.curses { P_SOUL_SPLIT } else { P_SMITE }
+    }
+    /// What its ranged attack prays (`eagle`): Eagle Eye, or Leech Ranged.
+    pub fn eagle_prayer(&self) -> u8 {
+        if self.curses { P_LEECH_RANGED } else { P_EAGLE_EYE }
+    }
+    /// What its magic attack prays (`mystic`): Mystic Might, or Leech Magic.
+    pub fn mystic_prayer(&self) -> u8 {
+        if self.curses { P_LEECH_MAGIC } else { P_MYSTIC_MIGHT }
+    }
     /// What it wears in the ammo slot from the start (its kit's, or a drawn loadout's own), when it wears any.
     pub fn quiver(&self) -> Option<(i32, i32)> {
         if !self.ammo { None } else if self.quiver.0 > 0 { Some(self.quiver) } else { Some((ammo_of(self.name), 100)) }
@@ -624,7 +665,7 @@ pub struct Fighter {
     pub cnt: [i16; NCLASS],
     pub free: u8,
     /// its prayers as bits, and their boosts to Defence and Magic (prayed)
-    pub pmask: u32,
+    pub pmask: u64,
     pub pdef: f64,
     pub pmag: f64,
     /// from what it wears (recache): its worn defence column, the set its weapon is of, the weapon's kind, the
@@ -686,6 +727,16 @@ pub struct Fighter {
     /// "entangleDelay"). Neither is cleared between fights, as the engine's fixture leaves both.
     pub bound: i32,
     pub bind_delay: i32,
+    /// The Ancient Curses on it (AncientCurses.CurseState): its own leeches' boosts in whole percent by skill, the drains
+    /// others' saps and leeches put on it by curses::DRAINS' key and the tick each last changed, the side that last swung
+    /// at it with a curse on ("curses:attacker", -1 for none), and the Attack, Strength and Defence that Turmoil reads of
+    /// its victim (set as its combat pulse takes it) and of that side (set as it swings).
+    pub cboost: [i8; 7],
+    pub cdrain: [i8; curses::NDRAINS],
+    pub crenewed: [i32; curses::NDRAINS],
+    pub cursed_by: i8,
+    pub tlv: [i32; 3],
+    pub clv: [i32; 3],
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -732,6 +783,9 @@ pub enum Pulse {
     WildDeath(u8),
     WildTele(u8),
     WildGlory(u8, u8, u8, i32),
+    /// a Deflect curse's hit back (AncientCurses.deflect's manualHit a tick on): the side that deflected, the side it
+    /// lands on, the damage
+    Deflect(u8, u8, i32),
 }
 
 /// R33: one click of a duel_macro choice (DuelMacro.Click): a wield, food, a potion kind, a karambwan, a prayer's toggle

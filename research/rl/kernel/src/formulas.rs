@@ -30,10 +30,13 @@ pub struct Rolls<'a> {
     pub dharok: i32,
     /// the void ranger set worn (RangeSwingHandler.getSetMultiplier: a fifth more ranged level, accuracy and strength)
     pub void_range: bool,
+    /// the Ancient Curses' share of each skill's bonus (AncientCurses.skillBonus: Turmoil, its leeches' boosts, the drains
+    /// on it), by data::ATT..MAG; zeros off the curses
+    pub curse: [f64; 7],
 }
 
 impl Rolls<'_> {
-    /// Prayer.getSkillBonus.
+    /// Prayer.getSkillBonus: the prayers' bonuses, then the curses' share.
     pub fn prayer(&self, skill: usize) -> f64 {
         let mut b = 0.0;
         for &p in self.prayers {
@@ -43,7 +46,7 @@ impl Rolls<'_> {
                 }
             }
         }
-        b
+        b + self.curse[skill]
     }
     fn boosted(&self, skill: usize) -> f64 {
         let l = self.dynamic[skill] as f64;

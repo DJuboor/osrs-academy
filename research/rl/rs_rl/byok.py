@@ -3,7 +3,9 @@
 (server/src/main/platform/live/Ladder.kt: BUDGETS, BUILDS, check, worth, anchorKit), on the kernel's loadout text.
 
 A kit is a loadout's text as the kernel's Build::text writes it (stats=...;sets=...;items=...;food=IDxN;combo=IDxN;
-pots=...;boosts=...;eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=). It fights at its build bracket's
+pots=...;boosts=...;eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=, then ;curses=1 for a kit that prays
+the Ancient Curses: its boosts are curses, and eagle, mystic and smite stand for Leech Ranged, Leech Magic and Soul
+Split; the prayer head's overheads are then the Deflects). It fights at its build bracket's
 stats, whatever its text says (in_bracket), and must pass check: made of the kit table's pieces and supplies and the
 pieces a tier down puts in their place, each piece worn in its own slot at the bracket's levels, no two pieces in one
 slot of a set or a two-handed weapon with a shield, at most 28 slots carried, a book and prayers the bracket reaches,
@@ -43,6 +45,9 @@ VENGE_RUNES = ((9075, 80), (560, 40), (557, 200))  # book=lunar: Vengeance's (Du
 # the boosts a kit may name (PrayerType ordinals): their Prayer and Defence levels
 PRAYERS = {6: (13, 0), 7: (16, 0), 14: (31, 0), 15: (34, 0), 26: (70, 70)}
 EAGLE, MYSTIC, SMITE = 44, 45, 52  # the Prayer levels of Eagle Eye, Mystic Might and Smite
+# a curses kit's boosts (Ladder.CURSE_BOOSTS: the saps, the leeches, Turmoil) and their Prayer levels
+CURSES = {30: 50, 31: 52, 32: 54, 33: 56, 39: 74, 40: 76, 41: 78, 42: 80, 43: 82, 44: 84, 45: 86, 48: 95}
+LEECH_RANGED, LEECH_MAGIC, SOUL_SPLIT = 76, 78, 92  # on the curses: eagle's, mystic's and smite's Prayer levels
 BOOKS = ("modern", "ancient", "lunar")
 # Every quest the kit table's kits and their tiers down name (Ladder.QUESTS): a kit's pieces are all wearable
 QUESTS = ("LOST_CITY", "DEATH_PLATEAU", "MONKEY_MADNESS", "DESERT_TREASURE", "THE_FREMENNIK_ISLES", "RECIPE_FOR_DISASTER",
@@ -64,7 +69,7 @@ def parse(text: str) -> dict:
         k = {"stats": ints(f["stats"]), "sets": [ints(s) for s in f["sets"].split("/")], "items": ints(f["items"]),
              "food": pair(f["food"]), "combo": pair(f["combo"]), "pots": ints(f["pots"]), "boosts": ints(f["boosts"]),
              "eagle": f["eagle"] == "1", "mystic": f["mystic"] == "1", "smite": f["smite"] == "1", "ammo": pair(f["ammo"]),
-             "runes": f["runes"] == "1", "book": f["book"], "quests": f.get("quests", ""),
+             "runes": f["runes"] == "1", "book": f["book"], "quests": f.get("quests", ""), "curses": f.get("curses") == "1",
              "more_runes": [pair(r) for r in f["more_runes"].split(",")] if f.get("more_runes") else []}
     except (KeyError, ValueError) as e:
         raise KitError(f"kit: a loadout as the kernel's Build::text writes it ({e})") from None
@@ -79,7 +84,7 @@ def text(k: dict) -> str:
     s = (f"stats={j(k['stats'])};sets={'/'.join(j(x) for x in k['sets'])};items={j(k['items'])};food={k['food'][0]}x{k['food'][1]};"
          f"combo={k['combo'][0]}x{k['combo'][1]};pots={j(k['pots'])};boosts={j(k['boosts'])};eagle={int(k['eagle'])};"
          f"mystic={int(k['mystic'])};smite={int(k['smite'])};ammo={k['ammo'][0]}x{k['ammo'][1]};runes={int(k['runes'])};"
-         f"book={k['book']};quests={k['quests']}")
+         f"book={k['book']};quests={k['quests']}" + (";curses=1" if k.get("curses") else ""))
     return s + (f";more_runes={','.join(f'{i}x{n}' for i, n in k['more_runes'])}" if k["more_runes"] else "")
 
 
@@ -192,12 +197,21 @@ def check(k: dict, budget: int | None) -> int:
         raise KitError(f"book is one of {BOOKS}")
     if k["book"] == "lunar" and lv[1] < 40:
         raise KitError("the Lunar book asks 40 Defence")
+    curses = k.get("curses", False)
     for p in k["boosts"]:
+        if curses:
+            if p not in CURSES:
+                raise KitError(f"a curses kit's boosts are PrayerType ordinals of {sorted(CURSES)} (the saps, the leeches, Turmoil)")
+            if CURSES[p] > lv[5]:
+                raise KitError(f"curse {p} asks {CURSES[p]} Prayer")
+            continue
         if p not in PRAYERS:
-            raise KitError(f"boosts are PrayerType ordinals of {sorted(PRAYERS)}")
+            raise KitError(f"boosts are PrayerType ordinals of {sorted(PRAYERS)} (curses=1 for the Ancient Curses)")
         if PRAYERS[p][0] > lv[5] or PRAYERS[p][1] > lv[1]:
             raise KitError(f"prayer {p} asks {PRAYERS[p][0]} Prayer and {PRAYERS[p][1]} Defence")
-    for on, need, name in ((k["eagle"], EAGLE, "Eagle Eye"), (k["mystic"], MYSTIC, "Mystic Might"), (k["smite"], SMITE, "Smite")):
+    style = (((k["eagle"], LEECH_RANGED, "Leech Ranged"), (k["mystic"], LEECH_MAGIC, "Leech Magic"), (k["smite"], SOUL_SPLIT, "Soul Split")) if curses
+             else ((k["eagle"], EAGLE, "Eagle Eye"), (k["mystic"], MYSTIC, "Mystic Might"), (k["smite"], SMITE, "Smite")))
+    for on, need, name in style:
         if on and need > lv[5]:
             raise KitError(f"{name} asks {need} Prayer")
     w = worth(k)

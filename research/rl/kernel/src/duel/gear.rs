@@ -146,7 +146,7 @@ fn bot(r: &mut JavaRandom) -> Option<Build> {
     }
     Some(Build { name: DRAWN, stats: lv, sets: [set(&worn), [0; 12], [0; 12], [0; 12]], nsets: 1, items: if spec > 0 { set(&[spec]) } else { [0; 12] }, food, foods, combo: KARAMBWAN,
         combos: 0, pots: [0; 6], npots: 6, boosts, nboosts, eagle: lv[PRAY] >= 44, mystic: mage && lv[PRAY] >= 45, smite: lv[PRAY] >= 52, ammo: quiver.0 > 0, runes: false,
-        ancient: mage && equip[3].id == 4675 && lv[MAG] >= 58, tier_down: false, lunar: false, quiver, more_runes })
+        ancient: mage && equip[3].id == 4675 && lv[MAG] >= 58, tier_down: false, lunar: false, curses: false, quiver, more_runes })
 }
 
 /// How many of rune `id` a loadout starts with: the barrages', Vengeance's and its other runes.
@@ -300,8 +300,9 @@ impl Build {
     /// The loadout as text, one token (no spaces): stats (attack, defence, strength, hitpoints, ranged, prayer, magic),
     /// the sets (set 0 worn), the carried items, food and karambwans, the potion kinds' counts (Duel.POTIONS' order),
     /// the melee head's boosts (PrayerType ordinals), Eagle Eye, Mystic Might, Smite, the ammunition, the barrages'
-    /// runes, the book, and the quests its pieces ask (with Piety, the Knight Waves done); then its other runes (the
-    /// arms: id x count each) when it carries any.
+    /// runes, the book, and the quests its pieces ask (with Piety, the Knight Waves done); then the Ancient Curses
+    /// (curses=1: its boosts are curses, and Eagle Eye, Mystic Might and Smite stand for Leech Ranged, Leech Magic and
+    /// Soul Split) when it prays them, and its other runes (the arms: id x count each) when it carries any.
     pub fn text(&self) -> String {
         let book = if self.lunar { "lunar" } else if self.ancient { "ancient" } else { "modern" };
         let q = self.quiver().unwrap_or((0, 0));
@@ -309,6 +310,7 @@ impl Build {
             list(&self.stats), (0..self.nsets).map(|k| list(self.set(k))).collect::<Vec<_>>().join("/"), list(&self.items.iter().copied().filter(|&x| x != 0).collect::<Vec<_>>()),
             self.food, self.foods, self.combo, self.combos, list(&self.pots), list(&self.boosts[..self.nboosts].iter().map(|&x| x as i32).collect::<Vec<_>>()),
             self.eagle as i32, self.mystic as i32, self.smite as i32, q.0, q.1, self.runes as i32, book, quests(self).join(","))
+            + if self.curses { ";curses=1" } else { "" }
             + &if self.more_runes[0].1 > 0 {
                 format!(";more_runes={}", self.more_runes.iter().filter(|r| r.1 > 0).map(|r| format!("{}x{}", r.0, r.1)).collect::<Vec<_>>().join(","))
             } else {
@@ -340,7 +342,7 @@ pub fn parse(text: &str) -> Option<Build> {
     }
     let mut b = Build { name: DRAWN, stats, sets: [[0; 12]; 4], nsets: sets.len(), items: set(&items), food, foods, combo, combos, pots, npots: 6, boosts: [0; 2], nboosts: bo.len(),
         eagle: field("eagle")? == "1", mystic: field("mystic")? == "1", smite: field("smite")? == "1", ammo: quiver.0 > 0, runes: field("runes")? == "1",
-        ancient: book == "ancient", tier_down: false, lunar: book == "lunar", quiver, more_runes: [(0, 0); 10] };
+        ancient: book == "ancient", tier_down: false, lunar: book == "lunar", curses: field("curses") == Some("1"), quiver, more_runes: [(0, 0); 10] };
     b.more_runes[..more.len()].copy_from_slice(&more);
     for (k, s) in sets.iter().enumerate() {
         b.sets[k] = set(s);

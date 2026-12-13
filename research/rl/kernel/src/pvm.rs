@@ -860,7 +860,7 @@ impl Player {
         }
     }
     pub fn rolls(&self) -> Rolls<'_> {
-        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: self.void_range() }
+        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: self.void_range(), curse: [0.0; 7] }
     }
     /// Player.isWearingVoid(RANGE) (duel.rs's): the ranger helm, the robe, a top and the gloves.
     pub fn void_range(&self) -> bool {

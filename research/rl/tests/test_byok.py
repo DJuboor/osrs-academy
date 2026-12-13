@@ -60,3 +60,21 @@ def test_a_kit_over_its_budget_or_its_rules_is_refused():
 def test_the_item_table_is_the_kernels_allowed_set():
     # the Ladder's check reads byok_items.json where no kernel is built: a kit table change rewrites it (`rs_rl.byok table`)
     assert set(byok.items()) == byok.allowed()
+
+
+def test_a_curses_kit_is_taken_where_its_bracket_reaches_its_curses():
+    k = {**byok.parse(TEXT), "sets": [[4151, 1725, 6568], [5698]]}  # the whip and a dragon dagger(p++), on the list
+    turmoil = byok.text({**k, "boosts": [48], "eagle": True, "mystic": True, "smite": True, "curses": True})
+    assert turmoil.endswith(";curses=1") and byok.parse(turmoil)["curses"] and byok.text(byok.parse(turmoil)) == turmoil
+    assert byok.seal(turmoil, "unlimited", "main") is not None  # 99 Prayer: Turmoil, the leeches, Soul Split
+    with pytest.raises(byok.KitError, match="Turmoil|95"):
+        byok.check(byok.in_bracket(byok.parse(turmoil), "pure"), None)  # 52 Prayer
+    sap = byok.text({**k, "boosts": [30], "smite": False, "curses": True})  # Sap Warrior asks 50
+    assert byok.seal(sap, "unlimited", "pure") is not None
+    split = byok.text({**k, "boosts": [30], "smite": True, "curses": True})  # Soul Split asks 92
+    with pytest.raises(byok.KitError, match="Soul Split"):
+        byok.check(byok.in_bracket(byok.parse(split), "pure"), None)
+    with pytest.raises(byok.KitError, match="curses"):  # the standard book's Piety is not a curse
+        byok.check(byok.in_bracket(byok.parse(byok.text({**k, "boosts": [26], "curses": True})), "main"), None)
+    with pytest.raises(byok.KitError, match="curses=1"):  # nor Turmoil a standard prayer
+        byok.check(byok.in_bracket(byok.parse(byok.text({**k, "boosts": [48]})), "main"), None)
