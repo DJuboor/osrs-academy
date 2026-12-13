@@ -237,6 +237,33 @@ fn the_arms_ticks_are_the_engines() {
     assert!(mage[3..].iter().all(|&n| n > 0) && melee[7..].iter().all(|&n| n > 0) && ranged > 0, "the file chooses every arms option");
 }
 
+/// The Ancient Curses (KernelDrawnGoldenTest's duel_curses.txt): curses_kits.txt's loadouts, Turmoil, the saps and the
+/// leeches against each other and against Piety, the prayer head's Deflects and Soul Split; each side's hitpoints and
+/// prayer in every row are the engine's, so Soul Split's heal and drain, the Deflects' hits back and the curses' boosts
+/// and drains on every roll are too.
+#[test]
+fn the_curses_ticks_are_the_engines() {
+    replay_duel("duel_curses.txt");
+    let (mut overheads, mut melee) = ([0usize; 5], 0);
+    for line in golden("duel_curses.txt").lines().filter(|l| l.starts_with("A ")) {
+        let a: Vec<i32> = match line.split_whitespace().nth(2) { Some("-") | None => continue, Some(a) => a.split(',').map(|x| x.parse().unwrap()).collect() };
+        overheads[a[8] as usize] += 1; // the prayer head (attack, melee, mage, potion, food, karambwan, move, farcast, prayer)
+        melee += (a[0] == 3) as usize;
+    }
+    println!("duel_curses.txt: prayer head {overheads:?}, melee attacks {melee}");
+    assert!(overheads[1..].iter().all(|&n| n > 0) && melee > 0, "the file chooses every Deflect, Soul Split and the melee boosts");
+}
+
+/// The curses' loadouts are loadouts: each valid, its text itself.
+#[test]
+fn the_curses_loadouts_are_loadouts() {
+    for line in golden("curses_kits.txt").lines() {
+        let b = rs_kernel::duel::gear::parse(line).expect("a loadout");
+        assert!(rs_kernel::duel::gear::valid(&b), "{line}");
+        assert_eq!(b.text(), line);
+    }
+}
+
 /// The arms' loadouts are loadouts: each valid, its text itself.
 #[test]
 fn the_arms_loadouts_are_loadouts() {
@@ -422,20 +449,21 @@ fn replay_run(file: &str, run: &[&str], full: Option<&[Vec<f32>]>) -> [usize; 5]
     let on = |k: &str| head.iter().position(|&x| x == k).is_some_and(|p| head[p + 1] == "1");
     let venge = on("venge");
     // "#k" the k-th loadout of drawn_kits.txt (KernelDrawnGoldenTest's), the gear entry in its rows; "@k" the k-th of
-    // arms_kits.txt, its run with the arms' options open
+    // arms_kits.txt, its run with the arms' options open; "%k" the k-th of curses_kits.txt (the Ancient Curses')
     let (gear, arms) = (on("gear"), on("arms"));
-    let book = if kits.iter().any(|k| k.starts_with('@')) { "arms_kits.txt" } else { "drawn_kits.txt" };
-    let drawn: Vec<String> = if kits.iter().any(|k| k.starts_with('#') || k.starts_with('@')) { golden(book).lines().map(|l| l.to_string()).collect() } else { Vec::new() };
+    let marked = |k: &str| k.starts_with('#') || k.starts_with('@') || k.starts_with('%');
+    let book = if kits.iter().any(|k| k.starts_with('@')) { "arms_kits.txt" } else if kits.iter().any(|k| k.starts_with('%')) { "curses_kits.txt" } else { "drawn_kits.txt" };
+    let drawn: Vec<String> = if kits.iter().any(|k| marked(k)) { golden(book).lines().map(|l| l.to_string()).collect() } else { Vec::new() };
     // R33: "clicks n" a budget for every side, "clicks lo-hi" one drawn per fight and side; none without
     let clicks = head.iter().position(|&x| x == "clicks").map(|p| head[p + 1]);
     let budget = clicks.map_or((0, 0), |c| c.split_once('-').map_or_else(|| (c.parse().unwrap(), c.parse().unwrap()), |(lo, hi)| (lo.parse().unwrap(), hi.parse().unwrap())));
     let cfg = Cfg { attack_speed: field("attack_speed").parse().unwrap(), engage: field("engage") == "1", tank: on("tank"), stack: on("stack"), venge, clicks: budget,
         clicks_drawn: clicks.is_some_and(|c| c.contains('-')), arms, ..Cfg::default() };
     let wide = cfg.tank || cfg.stack; // a file recorded without R30 (d)'s options holds its masks as they were before them
-    let ids: Vec<i8> = kits.iter().map(|k| if k.starts_with('#') || k.starts_with('@') { -1 } else { rs_kernel::duel::kit_id(k) }).collect();
+    let ids: Vec<i8> = kits.iter().map(|k| if marked(k) { -1 } else { rs_kernel::duel::kit_id(k) }).collect();
     let mut fights: Vec<Fight> = (0..pairs).map(|k| Fight::new(rolls, k as i64, [ids[2 * k], ids[2 * k + 1]], cfg)).collect();
     for (a, k) in kits.iter().enumerate() {
-        if let Some(at) = k.strip_prefix('#').or_else(|| k.strip_prefix('@')) {
+        if let Some(at) = k.strip_prefix('#').or_else(|| k.strip_prefix('@')).or_else(|| k.strip_prefix('%')) {
             fights[a / 2].p[a % 2].loadout = Some(rs_kernel::duel::gear::parse(&drawn[at.parse::<usize>().unwrap()]).expect("a loadout"));
         }
     }

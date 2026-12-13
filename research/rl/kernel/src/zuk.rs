@@ -358,7 +358,7 @@ impl Player {
         }
     }
     pub fn rolls(&self) -> Rolls<'_> {
-        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: false }
+        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: false, curse: [0.0; 7] }
     }
     pub fn piped(&self) -> bool {
         self.equip[3].n > 0 && self.equip[3].id == BLOWPIPE

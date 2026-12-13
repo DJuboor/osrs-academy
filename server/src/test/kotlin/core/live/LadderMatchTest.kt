@@ -10,6 +10,7 @@ import core.game.global.action.DropListener
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerSaver
 import core.game.node.entity.player.link.SpellBookManager
+import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.player.link.request.RequestType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
@@ -289,6 +290,28 @@ class LadderMatchTest {
         refused("Build::text", "sets=4151")
         // every bracket has its frozen anchor kit, in the bracket and under its budget
         for (l in Ladder.ladders().drop(1)) assertNotNull(Ladder.anchorKit(l), l)
+    }
+
+    @Test fun aCursesKitFightsOnTheAncientCursesWhereItsBracketReachesThem() = world {
+        val turmoil = text(Duel.PURE, boosts = "${PrayerType.TURMOIL.ordinal}").replace("smite=0", "smite=1") + ";curses=1"
+        val (k, _) = Ladder.seal(turmoil, "duel-byok/unlimited/main")
+        assertTrue(k.curses); assertEquals(listOf(PrayerType.TURMOIL), k.boosts); assertEquals(PrayerType.SOUL_SPLIT, k.smitePrayer)
+        assertEquals(PrayerType.DEFLECT_MELEE, k.overheads[2])
+        fun refused(why: String, kit: String, ladder: String) = assertThrows(ToolError::class.java) { Ladder.seal(kit, ladder) }.message!!.let { assertTrue(why in it, it) }
+        refused("Turmoil asks 95 Prayer", turmoil, "duel-byok/unlimited/zerker")
+        refused("not in the Ancient Curses", text(Duel.PURE, boosts = "${PrayerType.PIETY.ordinal}") + ";curses=1", "duel-byok/unlimited/main")
+        refused("not in the standard prayer book", text(Duel.PURE, boosts = "${PrayerType.TURMOIL.ordinal}"), "duel-byok/unlimited/main")
+        refused("saps, the leeches and Turmoil", text(Duel.PURE, boosts = "${PrayerType.BERSERKER.ordinal}") + ";curses=1", "duel-byok/unlimited/main")
+        // in the match: the book open, the kit's own curse on, the standard book back after
+        val a = person("ldcursea"); val b = person("ldcurseb")
+        Ladder.join(a.username, entrant("ldcurse_a"), "duel-byok/unlimited/main", k, 1L)
+        Ladder.join(b.username, entrant("ldcurse_b"), "duel-byok/unlimited/main", Ladder.seal(text(Duel.PURE), "duel-byok/unlimited/main").first, 2L)
+        stepUntil(40) { fighting(a) }
+        assertTrue(content.skill.prayer.AncientCurses.isCursing(a), "the curses kit's side prays the curses")
+        assertFalse(content.skill.prayer.AncientCurses.isCursing(b), "the other side the standard book")
+        assertTrue(a.prayer.toggle(PrayerType.TURMOIL), "Turmoil turns on")
+        forfeit(a, b)
+        assertFalse(content.skill.prayer.AncientCurses.isCursing(a), "their own book back after")
     }
 
     // ---- nothing of a kit leaves the match ----

@@ -512,7 +512,7 @@ impl Fight {
             worn[k] = s.id;
         }
         p.build = Build { name: 4, stats: lv, sets: [worn, [0; 12], [0; 12], [0; 12]], nsets: 1, items: [0; 12], food: eats, foods: p.count(eats), combo: KARAMBWAN, combos: 0, pots: [0; 6],
-            npots: 0, boosts: [0; 2], nboosts: 0, eagle: false, mystic: false, smite: false, ammo: false, runes: false, ancient: false, tier_down: false, lunar: false, quiver: (0, 0), more_runes: [(0, 0); 10] };
+            npots: 0, boosts: [0; 2], nboosts: 0, eagle: false, mystic: false, smite: false, ammo: false, runes: false, ancient: false, tier_down: false, lunar: false, curses: false, quiver: (0, 0), more_runes: [(0, 0); 10] };
         p.worn_changed(true);
         let (lo, hi) = REACTION[competence as usize];
         p.bot = Some(Bot { role, competence, tier, next_act: tick + t.range(lo, hi + 1), main, shield: 0, prays: -1, praying: false, seen: -1, pray_at: 0,

@@ -294,7 +294,7 @@ impl Player {
         }
     }
     pub fn rolls(&self) -> Rolls<'_> {
-        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: crate::formulas::RANGE_ACCURATE, bonus_type: 4, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: false }
+        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: crate::formulas::RANGE_ACCURATE, bonus_type: 4, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: false, curse: [0.0; 7] }
     }
     pub(crate) fn praying(&self, pr: u8) -> bool {
         self.prayers[..self.nprayers].contains(&pr)

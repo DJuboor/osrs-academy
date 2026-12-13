@@ -84,7 +84,19 @@ object Duel {
         val clicks: Int = 0,
         /** a wall tier's ([tier]): the kit it is a tier of, [MIXED]'s by name (a challenger who takes the champion's kit gets this) */
         val tierOf: String? = null,
+        /** whether it prays the Ancient Curses (the fixture opens that book): its boosts are curses (Turmoil, the leeches),
+         *  its style boosts Leech Ranged and Leech Magic, and the prayer head's overheads the Deflects and Soul Split */
+        val curses: Boolean = false,
     ) {
+        /** the prayer head's options 1-3 on its book: protect from magic, missiles, melee, or their Deflects */
+        val overheads: List<PrayerType> get() = if (curses) listOf(PrayerType.DEFLECT_MAGIC, PrayerType.DEFLECT_MISSILES, PrayerType.DEFLECT_MELEE)
+            else listOf(PrayerType.PROTECT_FROM_MAGIC, PrayerType.PROTECT_FROM_MISSILES, PrayerType.PROTECT_FROM_MELEE)
+        /** the prayer head's option 4 on its book: Smite, or Soul Split */
+        val smitePrayer: PrayerType get() = if (curses) PrayerType.SOUL_SPLIT else PrayerType.SMITE
+        /** the ranged and magic style boosts on its book: Eagle Eye and Mystic Might, or Leech Ranged and Leech Magic */
+        val eaglePrayer: PrayerType get() = if (curses) PrayerType.LEECH_RANGED else PrayerType.EAGLE_EYE
+        val mysticPrayer: PrayerType get() = if (curses) PrayerType.LEECH_MAGIC else PrayerType.MYSTIC_MIGHT
+
         /** What the build carries, in the gear, item and drink heads' own numbers: a duellist's own backpack, told to whoever
          *  plays or writes for the task (the first written bots wore "set 4, the highest", the crossbow, to cast in). */
         fun kit(): String {
@@ -106,7 +118,7 @@ object Duel {
             "inventory" to (sets.drop(1).flatten() + items).filter { it !in sets[0] }.distinct().map { mapOf("id" to it) } +
                 potions.filter { it.second > 0 }.map { (ids, k) -> mapOf("id" to ids[0], "count" to k) } + runes.map { (id, n) -> mapOf("id" to id, "count" to n) } +
                 listOf(food to foods, combo to combos).filter { it.second > 0 }.map { (id, n) -> mapOf("id" to id, "count" to n) }, // the F2P kit carries no karambwans
-            "spellbook" to spellbook,
+            "spellbook" to spellbook, "prayerBook" to if (curses) "curses" else "standard",
             "bank" to emptyList<Any>(), "specialEnergy" to 100, "prayerPoints" to (stats["Prayer"] ?: 1),
             "x" to at.x, "y" to at.y, "z" to at.z) + (if (attributes.isEmpty()) emptyMap() else mapOf("attributes" to attributes))
 
@@ -375,8 +387,9 @@ object Duel {
     /** A loadout as the kernel's wide gear draw writes it (research/rl/kernel duel::gear, Build::text): stats (attack, defence,
      *  strength, hitpoints, ranged, prayer, magic), sets (set 0 worn, "/" between sets), items, food and karambwans (id x n),
      *  each potion kind's 4-dose potions ([TRIBRID]'s kinds), the melee boosts (PrayerType ordinals), Eagle Eye, Mystic
-     *  Might, Smite, the ammunition, the barrages' runes, the book and the quests its pieces ask, then (the arms) its other
-     *  runes when it carries any (more_runes: id x count each), ";" between fields. Named
+     *  Might, Smite, the ammunition, the barrages' runes, the book and the quests its pieces ask, then the Ancient Curses
+     *  when it prays them (curses=1: the boosts are curses, Eagle Eye, Mystic Might and Smite stand for Leech Ranged, Leech
+     *  Magic and Soul Split) and (the arms) its other runes when it carries any (more_runes: id x count each), ";" between fields. Named
      *  "drawn" (none of the kit entry's builds), fought as a draw is (steps open, inside the fight zone); with Piety the
      *  Knight Waves done, as [MAIN]'s. Null for text that is no loadout. */
     fun loadout(text: String): Build? = try {
@@ -389,12 +402,14 @@ object Duel {
         val (food, foods) = pair("food"); val (combo, combos) = pair("combo")
         val boosts = ints("boosts").map { PrayerType.values()[it] }
         val book = f.getValue("book")
+        val curses = f["curses"] == "1"
         Build("drawn", stats, sets, food, foods, combo, combos, pots(*ints("pots").toIntArray()), boosts,
             quests = f["quests"]?.split(',')?.filter { it.isNotEmpty() } ?: emptyList(), spellbook = book, steps = true, ammo = pair("ammo").takeIf { it.first > 0 },
             runes = (if (f["runes"] == "1") TRIBRID.runes else emptyList()) + (if (book == "lunar") VENGE_RUNES else emptyList()) +
                 (f["more_runes"]?.split(',')?.map { r -> r.split('x').let { it[0].toInt() to it[1].toInt() } } ?: emptyList()), arenaRules = TRIBRID.arenaRules,
-            smite = f["smite"] == "1", styleBoosts = listOfNotNull(PrayerType.EAGLE_EYE.takeIf { f["eagle"] == "1" }, PrayerType.MYSTIC_MIGHT.takeIf { f["mystic"] == "1" }),
-            items = ints("items"), attributes = if (PrayerType.PIETY in boosts) MAIN.attributes else emptyMap(), ring = true)
+            smite = f["smite"] == "1", styleBoosts = listOfNotNull((if (curses) PrayerType.LEECH_RANGED else PrayerType.EAGLE_EYE).takeIf { f["eagle"] == "1" },
+                (if (curses) PrayerType.LEECH_MAGIC else PrayerType.MYSTIC_MIGHT).takeIf { f["mystic"] == "1" }),
+            items = ints("items"), attributes = if (PrayerType.PIETY in boosts) MAIN.attributes else emptyMap(), ring = true, curses = curses)
     } catch (x: RuntimeException) { null }
 
     /** [p]'s loadout as it stands (env_seat's duel: a player or bot seated in its own gear, nothing changed): what
@@ -439,7 +454,7 @@ object Duel {
      *  champion's own build, a pure champion would read a 99 resident as a pure. */
     fun own(b: Build): Build = Build("own", b.stats, b.sets, b.food, b.foods, b.combo, b.combos, b.potions, b.boosts, quests = b.quests,
         spellbook = b.spellbook, steps = b.steps, ammo = b.ammo, runes = b.runes, arenaRules = b.arenaRules, smite = b.smite,
-        styleBoosts = b.styleBoosts, items = b.items, attributes = b.attributes, ring = b.ring)
+        styleBoosts = b.styleBoosts, items = b.items, attributes = b.attributes, ring = b.ring, curses = b.curses)
 
     /** [b] varied: a tier down ([TIER_DOWN_SHARE] of the time); each stat in [VARIED] moved by up to [SPREAD] either way
      *  within its caps, 99 above and below the highest its kit's pieces ask, its prayers' levels (Prayer), the cast
@@ -742,6 +757,7 @@ object Duel {
         p.removeAttribute(DEAD)
         p.equipment.clear()
         p.prayer.reset()
+        content.skill.prayer.AncientCurses.state(p).clear(); p.removeAttribute("curses:attacker") // no drain, boost or curser left from the last fight
         if (p.settings.isSpecialToggled) p.settings.toggleSpecialBar()
         for (c in listOf(Clocks.NEXT_EAT, Clocks.NEXT_CONSUME, Clocks.NEXT_DRINK, Clocks.NEXT_ATTACK)) p.clocks[c] = 0
         p.properties.combatPulse.setNextAttack(0)
@@ -831,7 +847,7 @@ object Duel {
             "appended (stage 4): ticks until the next hit already on its way lands on this player / 8 (0: none; 1: in the coming tick) and that hit's style " +
             "(one-hot 3: melee, ranged, magic), this player's attack runs before the opponent's within a tick (it began its attack, or began it again after a switch, " +
             "the earlier: its swing goes out first, and of two hits sent on one tick with one delay its own lands first; 0 while it is not attacking), " +
-            "damage dealt and taken this fight so far / 200, Eagle Eye on, Mystic Might on, each of the build's single items worn (12, in the item heads' order; 0 for a build without them); " +
+            "damage dealt and taken this fight so far / 200, Eagle Eye on, Mystic Might on (on the Ancient Curses, the kit's curses=1, this and Smite on are its book's: Leech Ranged, Leech Magic, Soul Split; a protection prayer is on while its Deflect is), each of the build's single items worn (12, in the item heads' order; 0 for a build without them); " +
             "appended (stage 5: what this player is): its static attack, strength, defence, hitpoints, ranged, magic, prayer levels / 99; for each item head's item " +
             "(12, ${ITEM_COLS.size} each; 0 for a build without them): present, its style (one-hot 3: melee, ranged, magic; 0 for a piece that is no weapon), " +
             "attack speed in ticks / 8 (weapons), accuracy / 150 (a weapon's attack bonus in its style, a piece's best attack bonus), strength / 150 (melee " +
@@ -1022,10 +1038,10 @@ object Duel {
             listOf(b(setWorn(p, bd) == 4), bd.potions.getOrNull(3)?.let { doses(p, it.first) / 8.0 } ?: 0.0,
                 p.skills.getLevel(Skills.MAGIC) / 99.0, p.skills.getLevel(Skills.RANGE) / 99.0, frozen(p) / 32.0) +
             SPELLS.indices.map { casts(p, it) / 28.0 } + listOf(b(ancient(p))) + style(p) +
-            listOf(kind(p, bd, 4) / 8.0, kind(p, bd, 5) / 8.0, b(p.prayer.get(PrayerType.SMITE)), b(o != null && under(p, o)), p.skills.getLevel(Skills.DEFENCE) / 99.0) +
+            listOf(kind(p, bd, 4) / 8.0, kind(p, bd, 5) / 8.0, b(p.prayer.get(bd.smitePrayer)), b(o != null && under(p, o)), p.skills.getLevel(Skills.DEFENCE) / 99.0) +
             incoming(p).let { h -> listOf(if (h == null) 0.0 else (h.lands - GameWorld.ticks + 1) / 8.0) + oneHot(h?.style ?: -1, 3) } +
             listOf(b(o != null && first(p, o)), s.dealtTotal / 200.0, s.takenTotal / 200.0,
-                b(p.prayer.get(PrayerType.EAGLE_EYE)), b(p.prayer.get(PrayerType.MYSTIC_MIGHT))) + worn(p, bd) +
+                b(p.prayer.get(bd.eaglePrayer)), b(p.prayer.get(bd.mysticPrayer))) + worn(p, bd) +
             baseLevels(p) + (0 until ITEMS).flatMap { k -> itemCols(bd.items.getOrNull(k), ammo(p)) } + (0 until 4).flatMap { k -> setCols(bd.sets.getOrNull(k), ammo(p)) } +
             listOf(wornDefence(p))
         val ob = s.opp
@@ -1034,7 +1050,7 @@ object Duel {
             listOf(o.skills.lifepoints.toDouble() / max(1, o.skills.maximumLifepoints)) + PROTECT.map { b(o.prayer.get(it)) } + oneHot(setWorn(o, ob), 4) +
                 listOf(b(oc.isAttacking && oc.getVictim() === p), (o.location.x - p.location.x) / 10.0, (o.location.y - p.location.y) / 10.0,
                     p.location.getDistance(o.location) / 10.0, b(dead(o)), 0.0) +
-                listOf(b(setWorn(o, ob) == 4), frozen(o) / 32.0) + style(o) + listOf(b(o.prayer.get(PrayerType.SMITE))) +
+                listOf(b(setWorn(o, ob) == 4), frozen(o) / 32.0) + style(o) + listOf(b(o.prayer.get(ob.smitePrayer))) +
                 listOf(b(s.oppSwing != null)) + oneHot(s.oppSwing?.style ?: -1, 3) + listOf(b(s.oppSwing?.special == true), wait(oc.getNextAttack(), 8),
                     max(0, s.oppFood - count(o, ob.food)) / 28.0, max(0, s.oppCombo - count(o, ob.combo)) / 28.0, max(0, s.oppDoses - allDoses(o, ob)) / 24.0) + worn(o, ob) +
                 baseLevels(o) + levelsNow(o) + weapon(o.equipment[3]?.id, ammo(o)).drop(3) + listOf(wornDefence(o))

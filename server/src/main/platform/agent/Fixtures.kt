@@ -192,6 +192,11 @@ object Fixtures {
             p.spellBookManager.update(p)
             done.add("spellbook ${book.name.lowercase()}")
         }
+        s["prayerBook"]?.toString()?.let { want ->
+            val curses = when (want.lowercase()) { "curses" -> true; "standard" -> false; else -> throw ToolError("no prayer book \"$want\"; prayer books: standard, curses") }
+            if (content.skill.prayer.AncientCurses.isCursing(p) != curses) content.skill.prayer.AncientCurses.setBook(p, curses)
+            done.add("prayer book ${want.lowercase()}")
+        }
         // the staff worn autocasts a spell of the book (its id there), as the staff's spell screen selects it (a barrage kit)
         (s["autocast"] as? Number)?.toInt()?.let { id ->
             val wi = p.getExtension<core.game.node.entity.combat.equipment.WeaponInterface>(core.game.node.entity.combat.equipment.WeaponInterface::class.java)

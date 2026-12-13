@@ -133,12 +133,18 @@ object Ladder {
     /** [b] as [build]'s bracket fights it: the bracket's stats, the kit table's quests, its steps open. */
     internal fun inBracket(b: Duel.Build, build: String, name: String = "byok"): Duel.Build = Duel.Build(name, BUILDS.getValue(build), b.sets, b.food, b.foods, b.combo, b.combos,
         b.potions, b.boosts, quests = QUESTS, spellbook = b.spellbook, steps = true, ammo = b.ammo, runes = b.runes, smite = b.smite, styleBoosts = b.styleBoosts,
-        items = b.items, attributes = b.attributes, ring = true)
+        items = b.items, attributes = b.attributes, ring = true, curses = b.curses)
+
+    /** The curses a kit's boosts may name: the saps, the leeches and Turmoil (the Deflects and Soul Split are the prayer
+     *  head's, and the duel has no use for Protect Item, Berserker, Deflect Summoning or Wrath). */
+    private val CURSE_BOOSTS = (PrayerType.SAP_WARRIOR.ordinal..PrayerType.SAP_SPIRIT.ordinal) + (PrayerType.LEECH_ATTACK.ordinal..PrayerType.LEECH_SPECIAL_ATTACK.ordinal) +
+        PrayerType.TURMOIL.ordinal
 
     /** Checks [b] (in its bracket: [inBracket]) for a [BYOK] ladder with [budget] (null: none) and returns its worth; why
      *  not: a [ToolError]. Every piece and supply is [ALLOWED]; each piece is worn in its own slot at the bracket's levels,
      *  no set wears two in one slot or a two-handed weapon with a shield; what it carries fits the pack's 28 slots; its book
-     *  is one the bracket reaches (Lunar asks 40 Defence) and its prayers too. */
+     *  is one the bracket reaches (Lunar asks 40 Defence) and its prayers too, all from one prayer book (the curses' boosts
+     *  the saps, leeches and Turmoil). */
     fun check(b: Duel.Build, budget: Long?): Long {
         fun name(id: Int) = Duel.def(id).name
         fun lv(s: String) = b.stats.getValue(s)
@@ -163,8 +169,10 @@ object Ladder {
         if (carried > 28) throw ToolError("the kit carries $carried slots' worth; the pack has 28")
         if (b.spellbook !in BOOKS) throw ToolError("book is one of ${BOOKS.joinToString()}")
         if (b.spellbook == "lunar" && lv("Defence") < 40) throw ToolError("the Lunar book asks 40 Defence (Lunar Diplomacy)")
-        for (pr in b.boosts + b.styleBoosts + listOfNotNull(PrayerType.SMITE.takeIf { b.smite })) {
-            if (pr.isCurse || pr.level > lv("Prayer") || pr.defenceReq > lv("Defence")) throw ToolError("${pr.displayName()} asks ${pr.level} Prayer${if (pr.defenceReq > 0) " and ${pr.defenceReq} Defence" else ""}")
+        for (pr in b.boosts + b.styleBoosts + listOfNotNull(b.smitePrayer.takeIf { b.smite })) {
+            if (pr.isCurse != b.curses) throw ToolError("${pr.displayName()} is not in the ${if (b.curses) "Ancient Curses" else "standard prayer book"} (curses=${if (b.curses) 1 else 0})")
+            if (b.curses && pr in b.boosts && pr.ordinal !in CURSE_BOOSTS) throw ToolError("a curses kit's boosts are the saps, the leeches and Turmoil")
+            if (pr.level > lv("Prayer") || pr.defenceReq > lv("Defence")) throw ToolError("${pr.displayName()} asks ${pr.level} Prayer${if (pr.defenceReq > 0) " and ${pr.defenceReq} Defence" else ""}")
         }
         val w = worth(b)
         if (budget != null && w > budget) throw ToolError("the kit is worth ${coins(w)} coins at the Grand Exchange's prices; the bracket's budget is ${coins(budget)}")
@@ -173,7 +181,7 @@ object Ladder {
 
     /** A [BYOK] kit from its text (Build::text) for [ladder], checked ([check]): the kit and its worth. */
     fun seal(text: String, ladder: String): Pair<Duel.Build, Long> {
-        val b = Duel.loadout(text.trim()) ?: throw ToolError("kit: a loadout as the kernel's Build::text writes it (stats=...;sets=...;items=...;food=IDxN;combo=IDxN;pots=...;boosts=...;eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=)")
+        val b = Duel.loadout(text.trim()) ?: throw ToolError("kit: a loadout as the kernel's Build::text writes it (stats=...;sets=...;items=...;food=IDxN;combo=IDxN;pots=...;boosts=...;eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=, then ;curses=1 for the Ancient Curses)")
         val k = inBracket(b, build(ladder))
         return k to check(k, budget(ladder))
     }
@@ -182,7 +190,8 @@ object Ladder {
     private fun down(b: Duel.Build): Duel.Build {
         fun swap(id: Int) = Duel.TIER_DOWN[id] ?: id
         return Duel.Build(b.name + " (a tier down)", b.stats, b.sets.map { s -> s.map(::swap) }, b.food, b.foods, b.combo, b.combos, b.potions, b.boosts,
-            quests = b.quests, spellbook = b.spellbook, ammo = b.ammo, runes = b.runes, smite = b.smite, styleBoosts = b.styleBoosts, items = b.items.map(::swap), attributes = b.attributes)
+            quests = b.quests, spellbook = b.spellbook, ammo = b.ammo, runes = b.runes, smite = b.smite, styleBoosts = b.styleBoosts, items = b.items.map(::swap), attributes = b.attributes,
+            curses = b.curses)
     }
 
     /** The scripted anchor's kit on a [BYOK] ladder and its worth, frozen for the season at its first match there: of the

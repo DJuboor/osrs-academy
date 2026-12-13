@@ -7,8 +7,6 @@ use std::sync::OnceLock;
 
 /// The potion head's options 1-6 as potion kinds: brew, restore, super attack, super strength, ranging, prayer.
 const POTION_HEAD: [usize; 6] = [4, 5, 0, 1, 3, 2];
-/// The prayer head's options 1-3: magic, missiles, melee.
-const OVERHEADS: [u8; 3] = [P_MAGIC, P_MISSILES, P_MELEE];
 
 fn cheb(a: (i32, i32), b: (i32, i32)) -> i32 {
     (a.0 - b.0).abs().max((a.1 - b.1).abs())
@@ -109,8 +107,9 @@ impl Layout {
         });
         let boost = |prayers: &[u8], skill: usize| -> f64 { prayers.iter().map(|&q| data().prayers[q as usize].bonuses.iter().filter(|x| x.0 == skill).map(|x| x.1).sum::<f64>()).sum() };
         let pr = &bd.boosts[..bd.nboosts];
-        let eagle: &[u8] = if bd.eagle { &[P_EAGLE_EYE] } else { &[] };
-        let mystic: &[u8] = if bd.mystic { &[P_MYSTIC_MIGHT] } else { &[] };
+        let (e, m) = ([bd.eagle_prayer()], [bd.mystic_prayer()]);
+        let eagle: &[u8] = if bd.eagle { &e } else { &[] };
+        let mystic: &[u8] = if bd.mystic { &m } else { &[] };
         let loads = [load(1, 1), load(2, 1), load(3, 1), load(3, 2), load(3, 3), load(3, 4), load(3, 5), load(A_TANK, 0), load(3, 7), load(3, 8), load(3, 9), load(3, 10),
             load(3, 11), load(3, 12), load(3, 13)];
         Layout { loads, boost: [boost(pr, ATT), boost(pr, STR), boost(eagle, RNG), boost(mystic, MAG)] }
@@ -408,7 +407,10 @@ impl Fight {
         let pts = p.prayer_points > 0.0;
         let level = p.fixed[PRAY];
         let melee_possible = alive && (free || o.frozen_ticks(tick) == 0 || beside);
-        let prayer = [alive && pts && level >= 37, alive && pts && level >= 40, melee_possible && pts && level >= 43, alive && pts && bd.smite && level >= 52 && due];
+        // the prayer head's options 1-4 on its book (Build::overheads, smite_prayer): the levels its prayers ask
+        let (ov, lv) = (bd.overheads(), |q: u8| data().prayers[q as usize].level);
+        let prayer = [alive && pts && level >= lv(ov[0]), alive && pts && level >= lv(ov[1]), melee_possible && pts && level >= lv(ov[2]),
+            alive && pts && bd.smite && level >= lv(bd.smite_prayer()) && due];
         let far: [bool; 6] = if alive && free { std::array::from_fn(|k| self.ring_open(i, k as i32 + 2)) } else { [false; 6] };
         let m: &mut [i8; MASKS] = m.try_into().unwrap();
         let mut k = 0;
@@ -570,12 +572,13 @@ impl Fight {
             out.push(Click::Combo);
         }
         match a[H_PRAYER] {
-            pr @ 1..=3 if !p.praying(OVERHEADS[pr as usize - 1]) => out.push(Click::Pray(OVERHEADS[pr as usize - 1], false)),
-            4 if bd.smite && !p.praying(P_SMITE) => out.push(Click::Pray(P_SMITE, false)),
+            pr @ 1..=3 if !p.praying(bd.overheads()[pr as usize - 1]) => out.push(Click::Pray(bd.overheads()[pr as usize - 1], false)),
+            4 if bd.smite && !p.praying(bd.smite_prayer()) => out.push(Click::Pray(bd.smite_prayer(), false)),
             _ => {}
         }
         if attack > 0 && attack != A_TANK && p.prayer_points > 0.0 {
-            let prayers: &[u8] = match attack { 1 if bd.mystic => &[P_MYSTIC_MIGHT], 2 | A_RANGED_SPECIAL if bd.eagle => &[P_EAGLE_EYE], 3 => &bd.boosts[..bd.nboosts], _ => &[] };
+            let (e, m) = ([bd.eagle_prayer()], [bd.mystic_prayer()]);
+            let prayers: &[u8] = match attack { 1 if bd.mystic => &m, 2 | A_RANGED_SPECIAL if bd.eagle => &e, 3 => &bd.boosts[..bd.nboosts], _ => &[] };
             for &pr in prayers {
                 if !p.praying(pr) && p.fixed[PRAY] >= data().prayers[pr as usize].level {
                     out.push(Click::Pray(pr, true));
@@ -697,6 +700,7 @@ impl Fight {
         p.spec_energy = 100;
         p.dead = false;
         p.nprayers = 0;
+        curses::clear(p);
         p.prayed();
         (p.next_eat, p.next_consume, p.next_drink, p.magic_delay) = (0, 0, 0, 0);
         p.next_attack = tick;
@@ -1012,7 +1016,7 @@ impl Fight {
         row[35 + p.wstyle as usize] = 1.0;
         put!(38, p.kind(bd, 4) as f64 / 8.0);
         put!(39, p.kind(bd, 5) as f64 / 8.0);
-        put!(40, b(p.praying(P_SMITE)));
+        put!(40, b(p.praying(bd.smite_prayer()))); // on the curses each column is its book's own prayer's
         put!(41, b(self.under(i)));
         put!(42, p.dynamic[DEF] as f64 / 99.0);
         if let Some(h) = incoming {
@@ -1022,8 +1026,8 @@ impl Fight {
         put!(47, b(self.first(i)));
         put!(48, p.dealt_total as f64 / 200.0);
         put!(49, p.taken_total as f64 / 200.0);
-        put!(50, b(p.praying(P_EAGLE_EYE)));
-        put!(51, b(p.praying(P_MYSTIC_MIGHT)));
+        put!(50, b(p.praying(bd.eagle_prayer())));
+        put!(51, b(p.praying(bd.mystic_prayer())));
         for k in 0..12 {
             put!(52 + k, (p.witems >> k & 1) as f64);
         }
@@ -1045,7 +1049,7 @@ impl Fight {
         put!(W + 14, b(o.worn == 4));
         put!(W + 15, o.frozen_ticks(tick) as f64 / 32.0);
         row[W + 16 + o.wstyle as usize] = 1.0;
-        put!(W + 19, b(o.praying(P_SMITE)));
+        put!(W + 19, b(o.praying(ob.smite_prayer())));
         if let Some(s) = p.opp_swing {
             row[W + 20] = 1.0;
             row[W + 21 + s.style as usize] = 1.0;
@@ -1116,11 +1120,11 @@ impl Fight {
         let attack_roll = |level: i32, mult: f64, bonus: i32| ((level as f64 + mult * level as f64).floor() + 8.0) * (bonus + 64) as f64;
         let max_hit = |level: i32, mult: f64, bonus: i32| (0.5 + ((level as f64 + mult * level as f64).floor() + 8.0) * (bonus + 64) as f64 / 640.0).floor() / 99.0;
         let defence_roll = |d: &Fighter, kind: usize| {
-            let l = d.dynamic[DEF] as f64;
-            let mut eff = (l + d.pdef * l).floor();
+            let (l, c) = (d.dynamic[DEF] as f64, d.curse_bonus()); // the prayers' boosts, then the curses' as they stand
+            let mut eff = (l + (d.pdef + c[DEF]) * l).floor();
             if kind == 3 {
                 let m = d.dynamic[MAG] as f64;
-                eff = (eff * 0.3 + (m + d.pmag * m).floor() * 0.7 + 8.0).floor();
+                eff = (eff * 0.3 + (m + (d.pmag + c[MAG]) * m).floor() * 0.7 + 8.0).floor();
             } else {
                 eff += 8.0;
             }
@@ -1178,7 +1182,7 @@ impl Fight {
         for k in 0..2 {
             put!(K + 12 + k, b(p.ancient && p.fixed[MAG] >= data().spells[k].level && p.casts(k) > 0));
         }
-        put!(K + 14, b(bd.boosts[0] == P_PIETY));
+        put!(K + 14, b(bd.boosts[0] == P_PIETY || bd.boosts[..bd.nboosts].contains(&P_TURMOIL)));
         put!(K + 15, b(bd.eagle));
         put!(K + 16, b(bd.mystic));
         put!(K + 17, b(bd.smite));

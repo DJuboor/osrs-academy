@@ -52,7 +52,8 @@ impl Fighter {
             nlog: 0, tally: [0; 8], incoming: [Swing::default(); INCOMING], nincoming: 0, hits: [0; 8], nhits: 0, seen: [0; 8], nseen: 0, steps: 0, ticks: 0, done: false, kit, loadout: None, cols_at: 0, cols_for: 0,
             lay: layout(0).clone(), cnt: [0; NCLASS], free: 28, pmask: 0, pdef: 0.0, pmag: 0.0, wdef: 0.0, worn: 0, wstyle: 0, witems: 0, wcols: [0.0; 5], sb: [SetBonus::default(); 3], has_loads: 0, has_specs: 0, stale: true,
             scripted: -1, bot: None, spec_attr: 0, quests: 0, run: false, run_energy: 100.0, energy_on: false, agility: 1, origin: None, fence: None, bars: None, scene: (i32::MIN / 4, i32::MIN / 4), rebuild: false, ran: false, ancient: false, xp: [0.0; 7], armour_set: -1,
-            venged: false, venge_at: -1, venge_hid: -1, recoil: 40, ev_venge: [0; 4], bound: 0, bind_delay: 0 }
+            venged: false, venge_at: -1, venge_hid: -1, recoil: 40, ev_venge: [0; 4], bound: 0, bind_delay: 0,
+            cboost: [0; 7], cdrain: [0; curses::NDRAINS], crenewed: [0; curses::NDRAINS], cursed_by: -1, tlv: [0; 3], clv: [0; 3] }
     }
 
     /// R33: its clicks carried to the next tick (none without a budget).
@@ -62,7 +63,7 @@ impl Fighter {
 
     pub fn rolls(&self) -> Rolls<'_> {
         Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers],
-            dharok: if self.armour_set == 1 { self.fixed[HP] - self.hp } else { 0 }, void_range: self.void_range() }
+            dharok: if self.armour_set == 1 { self.fixed[HP] - self.hp } else { 0 }, void_range: self.void_range(), curse: self.curse_bonus() }
     }
     /// Player.isWearingVoid(RANGE): the ranger helm, the robe, a top and the gloves.
     pub fn void_range(&self) -> bool {
@@ -126,28 +127,36 @@ impl Fighter {
         let c = &self.cnt[1 + 4 * k..5 + 4 * k];
         4 * c[0] as i32 + 3 * c[1] as i32 + 2 * c[2] as i32 + c[3] as i32
     }
+    /// Prayer.get: a protection prayer is on also while its Deflect is (the curses protect as the prayers do).
     pub fn praying(&self, p: u8) -> bool {
-        self.pmask >> p & 1 != 0
+        self.pmask >> p & 1 != 0 || PROTECT.iter().position(|&q| q == p).is_some_and(|k| self.pmask >> DEFLECT[k] & 1 != 0)
     }
     /// After its prayers changed: their bits and their boosts as the rolls sum them.
     pub fn prayed(&mut self) {
         self.pmask = self.prayers[..self.nprayers].iter().fold(0, |m, &p| m | 1 << p);
-        let r = self.rolls();
+        let mut r = self.rolls();
+        r.curse = [0.0; 7]; // the prayers' own: the curses' move with the fight and are read as they stand
         (self.pdef, self.pmag) = (r.prayer(DEF), r.prayer(MAG));
     }
     /// The overhead as the style it protects from (0 melee, 1 missiles, 2 magic), -1 for none.
     pub fn overhead(&self) -> i32 {
         PROTECT.iter().position(|&p| self.praying(p)).map_or(-1, |k| k as i32)
     }
-    /// Prayer.toggle: the book's click, with what it puts off.
+    /// Prayer.toggle: the book's click, with what it puts off; only the open book's prayers (PrayerType.permitted).
     pub fn toggle(&mut self, p: u8) {
         let d = &data().prayers[p as usize];
-        if !(self.prayer_points > 0.0) || self.fixed[PRAY] < d.level || self.fixed[DEF] < d.def_req {
+        if !(self.prayer_points > 0.0) || self.fixed[PRAY] < d.level || self.fixed[DEF] < d.def_req || (p >= P_CURSES) != self.build.curses {
             return;
         }
         if let Some(k) = self.prayers[..self.nprayers].iter().position(|&q| q == p) {
             self.prayers.copy_within(k + 1..self.nprayers, k);
             self.nprayers -= 1;
+            curses::off(self, p);
+            self.prayed();
+            return;
+        }
+        if p >= P_CURSES {
+            curses::on(self, p);
             self.prayed();
             return;
         }
@@ -940,17 +949,19 @@ impl Fight {
         if self.sc.is_some() && crate::stealingcreation::npc(self, t) {
             self.p[t].q_reset(); // CombatPulse.attack: an NPC victim's walking queue is reset
         }
+        let lv = curses::levels(&self.p[t]); // what Turmoil reads of its victim
         let p = &mut self.p[i];
         if p.attacking() {
             // a new victim while attacking another (the Fight Pit's): CombatPulse.setVictim, its pulse runs on (its movement's
             // last path end and the tile it walks for stay: setVictim changes only the destination)
-            (p.target, p.timeout) = (t as u8, 0);
+            (p.target, p.timeout, p.tlv) = (t as u8, 0, lv);
             self.p[t].weak = self.p[t].weak.wrapping_add(1); // and the victim's weak scripts go
             return;
         }
         p.weak = p.weak.wrapping_add(1); // PulseManager.run's clear: its own weak scripts go
         p.victim = true;
         p.target = t as u8;
+        p.tlv = lv;
         p.timeout = 0;
         // PulseManager.run: what it was doing stops, the combat pulse starts and joins the queue's end
         if p.current == 2 && p.walk_on {
@@ -1157,11 +1168,15 @@ impl Fight {
     /// seven hits in ten, the divine 30% off each while it has the prayer to pay 15% of the hit), then no more than it has left.
     fn formatted(&mut self, i: usize, style: usize, hit: i32, verac: bool) -> i32 {
         let o = self.target(i);
-        self.formatted_on(o, o, style, hit, verac)
+        self.formatted_on(i, o, o, style, hit, verac)
     }
-    fn formatted_on(&mut self, t: usize, o: usize, style: usize, hit: i32, verac: bool) -> i32 {
-        let v = &self.p[t];
-        let mut h = if !verac && v.praying(PROTECT[style]) { (hit as f64 * 0.6) as i32 } else { hit };
+    /// Side i's hit at side t (o the swing's victim); a Deflect on t may send some back (curses).
+    fn formatted_on(&mut self, i: usize, t: usize, o: usize, style: usize, hit: i32, verac: bool) -> i32 {
+        let blocks = !verac && self.p[t].praying(PROTECT[style]);
+        if blocks {
+            self.deflect(t, i, style, hit);
+        }
+        let mut h = if blocks { (hit as f64 * 0.6) as i32 } else { hit };
         let shield = self.p[o].equip[5];
         if shield.n > 0 && shield.id == ELYSIAN && self.r.random(100) < 70 {
             h = (h - (h as f64 * 0.25) as i32).max(0);
@@ -1439,7 +1454,8 @@ impl Fight {
                         let top = self.p[i].rolls().melee_max(if weapon == 1434 { 1.5 } else { 1.0 });
                         est[0] = self.r.random(top + 1);
                         if weapon == DSCIM {
-                            for pr in [P_MAGIC, P_MELEE, P_MISSILES] {
+                            let off = self.p[o].build.overheads(); // the open book's: a Deflect on the curses
+                            for pr in [off[0], off[2], off[1]] {
                                 if self.p[o].praying(pr) {
                                     self.p[o].toggle(pr);
                                 }
@@ -1456,7 +1472,7 @@ impl Fight {
                     two = true;
                     second = true;
                     snap = true;
-                    max = { let mut r = self.p[i].rolls(); r.prayers = &[]; r.ranged_max(1.0, false) };
+                    max = { let mut r = self.p[i].rolls(); (r.prayers, r.curse) = (&[], [0.0; 7]); r.ranged_max(1.0, false) };
                     for e in est.iter_mut().take(2) {
                         *e = if self.chance(i, 1.43) { self.r.random(max + 1) } else { 0 };
                     }
@@ -1571,7 +1587,7 @@ impl Fight {
                 *e = (*e).min(self.p[o].hp).min(crate::castlewars::bar_hp(self, *t as usize));
                 total += *e;
             } else if *e > 0 {
-                *e = self.formatted_on(*t as usize, o, 2, *e, false);
+                *e = self.formatted_on(i, *t as usize, o, 2, *e, false);
                 total += *e;
                 let v = &mut self.p[*t as usize];
                 if smite && *e > 0 && v.prayer_points > 0.0 {
@@ -1580,8 +1596,26 @@ impl Fight {
             }
         }
         self.wear_weapon(i);
+        // AncientCurses.onHit, after each state's weapon wear (checkWeaponDegrades draws first)
+        if !two {
+            for k in 0..n {
+                self.cursed(i, o, est[k].max(0)); // each battle state's own (the claws' four)
+            }
+            if n == 4 {
+                self.cursed(i, o, 0); // the claws' own state after its four, its hit none
+            }
+        }
+        for k in 0..naoe {
+            let (t, e) = aoe[k];
+            if (t as usize) < crate::castlewars::BAR {
+                self.cursed(i, t as usize, e.max(0)); // MagicSwingHandler: each target's own state, on that target
+            }
+        }
         if smite && two && total > 0 && self.p[o].prayer_points > 0.0 {
             self.p[o].prayer_points = (self.p[o].prayer_points - total as f64 * 0.25).max(0.0);
+        }
+        if two {
+            self.cursed(i, o, est[0].max(0) + est[1].max(0)); // one state, its secondary hit with it
         }
         if style == 2 && spell == crate::wild::TELEBLOCK as i32 && self.wild.is_some() {
             crate::wild::teleblock(self, i); // TeleblockSpell.fireEffect
@@ -2216,6 +2250,10 @@ impl Fight {
                 Pulse::WildDeath(i) => crate::wild::death_pulse(self, i as usize),
                 Pulse::WildTele(i) => crate::wild::tele_pulse(self, i as usize),
                 Pulse::WildGlory(i, slot, g, start) => crate::wild::glory_pulse(self, i as usize, slot, g, start),
+                Pulse::Deflect(_, to, d) => {
+                    self.impact_manual(to as usize, d);
+                    false
+                }
                 Pulse::Hit(h) => {
                     let h = h as usize;
                     let hit = &mut self.hits[h];
@@ -2420,12 +2458,14 @@ impl Fight {
         if poisoned > 0 {
             self.impact(i, poisoned, true);
         }
-        // Prayer.tick
+        // Prayer.tick: the drains others' curses put on it ease off first (AncientCurses.tick)
+        curses::ease(&mut self.p[i], tick);
         let p = &mut self.p[i];
         if p.nprayers > 0 { p.prayer_ticks += 1 } else { p.prayer_ticks = 0 }
         if p.prayer_ticks > 0 && p.prayer_ticks % 2 == 0 {
             if p.prayer_points == 0.0 {
                 p.nprayers = 0;
+                p.cboost = [0; 7]; // Prayer.reset: AncientCurses.prayersOff
                 p.prayed();
                 return;
             }
