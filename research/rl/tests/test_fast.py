@@ -1321,6 +1321,22 @@ def test_a_stealing_creation_seats_own_points_pay_as_they_rise_and_start_over_wi
     assert np.allclose(paid, [[0.03, 0.03], [0.015, -0.02], [0.015, 0.005]])
 
 
+def test_a_stealing_creation_seat_is_paid_each_clay_it_gathers_and_starts_over_with_its_episode():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import Fast
+    # Given two seats' steps: clay gathered (info 6) 0 and 2, then 3 and 2 while the first's points move through a store
+    # and table trip (info 3), then a new episode for the first at 1
+    seat = SimpleNamespace()
+    info = np.zeros((2, 16), np.float32)
+    paid = []
+    for got, own, steps in (((0, 2), (0, 30), (5, 5)), ((3, 2), (900, 30), (6, 6)), ((1, 2), (15, 30), (1, 7))):
+        info[:, 6], info[:, 3], info[:, 11] = got, own, steps
+        paid.append(Fast.sc_clay_gathered(seat, info).tolist())
+    # Then each step pays the clay gathered since the last, the points' move pays nothing, and a new episode counts from 0
+    assert np.allclose(paid, [[0, 2], [3, 0], [1, 0]])
+
+
 def test_the_jad_damage_term_pays_his_new_lows_only_and_starts_over_on_a_restart():
     from rs_rl.fast import jad_damage_pay
     # Given one cave at 0.75 for Jad's whole bar: before he spawns, at full, hit to 0.8, healed to 0.9, hit to 0.7, killed,
