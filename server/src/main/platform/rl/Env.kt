@@ -207,6 +207,7 @@ object Env {
             args["general"]?.toString()?.let { k -> "general" to k.also { if (tasks.any { t -> Boss.owns(t) && Boss.generals(t).none { g -> g.key == k } }) throw ToolError("general: one of ${Boss.BOSSES.joinToString { g -> g.key }}, a general of the task") } },
             (args["legs"] as? Map<*, *>)?.let { "legs" to it },
             (args["sc_ticks"] as? Number)?.let { "sc_ticks" to it.toInt() }, // a Stealing Creation game's clock (Sc), the game's own 20 minutes without
+            (args["cw_ticks"] as? Number)?.let { "cw_ticks" to it.toInt() }, // a Castle Wars game's clock (Castle.start), the world's 20 minutes without
             roles?.let { "roles" to it }, // each seat's role (Roles), its row's token
             args["familiar"]?.toString()?.let { k -> "familiar" to k.also {
                 if ('=' in k) try { Boss.familiarWeights(k) } catch (x: IllegalArgumentException) { throw ToolError(x.message ?: "familiar") }
@@ -902,7 +903,9 @@ object Env {
         for (i in names.indices) if (!pit && eps[i].side != null && (i xor 1 >= names.size || (acts[i] == null) != (acts[i xor 1] == null)))
             throw ToolError("a duel's pair starts over together: ${names[i]} and its partner both null, or neither")
         if (!Lockstep.on && eps.all { it.duelArena } && acts.none { it == null } && ticks == 1 && delay == 0) return pacedPairs(agents, eps, acts.map { it!! })
-        if (!Lockstep.on && eps.all { it.side == null && it.task.build == null && it.fighter == null && !pit } && ticks == 1 && delay == 0) return pacedFights(names, agents, eps, acts)
+        // a set's sides (its duels, rounds and team games) step paced too; their starting over together stays the batched form's
+        if (!Lockstep.on && eps.all { !it.duelArena && it.fighter == null && (it.side != null || it.task.build == null) } &&
+            (acts.none { it == null } || eps.all { it.side == null } && !pit) && ticks == 1 && delay == 0) return pacedFights(names, agents, eps, acts)
         val body = {
             advance(delay)
             val did = game {
@@ -966,8 +969,9 @@ object Env {
     }
 
     /**
-     * A real-time world's batched step for fights with no side (the bosses, the caves, Zuk: a Bench bot's run on the engine,
-     * rs_rl.confirm), stepped as a lockstep world steps them: every click goes in at a tick's start, before its packets and
+     * A real-time world's batched step for a set's fights (the bosses, the caves, Zuk; the duels, rounds and team games, each
+     * side's step ended as a duel's is, Duel.stepEnd: a Bench bot's run on the engine, rs_rl.confirm), stepped as a lockstep
+     * world steps them: every click goes in at a tick's start, before its packets and
      * pulses, where the world stands as the last tick's end left it (the observation the click was chosen on), and the
      * step's result is read at that same tick's end. A caller that answers between two ticks steps every tick with no tick
      * of reaction, as the Bench's kernel and a lockstep world play the fight; a step that comes after a tick has started
@@ -981,10 +985,11 @@ object Env {
             val did = eps.indices.map { i ->
                 val e = eps[i]; val a = agents[i]; val p = a.player ?: return@map "offline"; val v = acts[i]
                 if (v == null) { episodes[names[i]] = restart(a, p, e, i, e.task); return@map "reset" } // a team's fallen seat comes back in
-                e.fight?.let { Boss.act(a, p, it, v, Boss.layout(e.task.space)) } ?: Caves.fight(e)?.let { Caves.act(a, p, e, v) }
+                e.side?.let { duelAct(e, a, p, it, v) } ?: e.fight?.let { Boss.act(a, p, it, v, Boss.layout(e.task.space)) } ?: Caves.fight(e)?.let { Caves.act(a, p, e, v) }
                     ?: InfernoRl.fight(e)?.let { InfernoRl.act(a, p, e, v) } ?: Space.act(a, p, e.tables, v)
             }
             platform.agent.Agents.atTickEnd {
+                for (i in eps.indices) if (acts[i] != null) agents[i].player?.let { p -> eps[i].side?.let { Duel.stepEnd(p, it) } }
                 eps.indices.map { i ->
                     val e = if (acts[i] == null) episodes[names[i]] ?: eps[i] else eps[i]
                     (if (acts[i] == null && agents[i].player != null) begin(e, agents[i], 1) + mapOf("reward" to 0.0, "terminated" to false, "truncated" to false,

@@ -207,10 +207,16 @@ object Castle {
     fun game(e: Episodes.Episode): Game? = games[e]
     private const val ATTR = "rl:castlewars"
 
-    /** Starts a game of [players] (game thread, their fixtures on, each side made with its [first] focus). */
+    /** The world's own clocks (twenty minutes of its ticks, a dropped standard's two), which a set's `cw_ticks` stands in for. */
+    private fun worldClocks() { CastleWarsGame.gameTicks = CastleWars.gameTimeMinutes * core.tools.ticksPerMinute; CastleWarsGame.droppedFlagTicks = 2 * core.tools.ticksPerMinute }
+
+    /** Starts a game of [players] (game thread, their fixtures on, each side made with its [first] focus). A set's
+     *  `cw_ticks` is its game's clock in ticks, as the kernel's game_ticks, whatever the world's tick (a dropped standard
+     *  lies a tenth of it, the game's two minutes); the world's own clocks come back at the game's end ([update]). */
     fun start(players: List<Player>, eps: List<Episodes.Episode>) {
         ready()
         CastleWarsGame.reset()
+        (eps[0].params["cw_ticks"] as? Int)?.takeIf { it > 0 }?.let { CastleWarsGame.gameTicks = it; CastleWarsGame.droppedFlagTicks = it / 10 }
         val g = Game(players, eps)
         for ((i, p) in players.withIndex()) {
             val t = team(i)
@@ -995,7 +1001,7 @@ object Castle {
         if (g.at == GameWorld.ticks) return paid
         g.at = GameWorld.ticks
         for (t in CastleWarsTeam.values()) { paid[t.ordinal] = CastleWarsGame.score.getValue(t) - g.score[t.ordinal]; g.score[t.ordinal] = CastleWarsGame.score.getValue(t) }
-        if (!CastleWarsGame.running) g.over = true
+        if (!CastleWarsGame.running && !g.over) { g.over = true; if (g.eps[0].params["cw_ticks"] != null) worldClocks() }
         if (g.over) return paid
         for ((i, p) in g.players.withIndex()) {
             if (!inGame(p)) continue
