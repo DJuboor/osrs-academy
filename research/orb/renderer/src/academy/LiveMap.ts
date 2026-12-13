@@ -1,17 +1,19 @@
-// academy: the website's live map (/map), on the viewer's own app as rs-world builds it. The world's players come from
-// the site's delayed feed (/api/map/players: frames a second or so apart, five minutes behind), played back here in
-// order; between two frames a player walks or runs along the tiles between, handed to the client's own motion (Motion)
-// a step a tick (two running) as the world sent them, so it walks, turns and animates as the game draws it; only a jump
-// past TELEPORT tiles or onto another plane is a teleport. Following someone is rs-world's orbit camera: turning it circles them, the wheel or a pinch changes the
-// distance, and moving it yourself lets them go.
+// academy: the website's live map (/map), on the viewer's own app as rs-world builds it. The world comes from the site's
+// delayed feed (/api/map/players: five minutes behind, the part of the world in view and whoever is followed), every tick
+// as a client is shown it, in the frames a League replay keeps (Replay): each player and NPC walks, runs, turns to whom or
+// what it faces, animates, plays its spot animations, takes hitsplats and shows its health bar, overhead icons and what it
+// says, and projectiles fly, all as the client runs them (Motion: each tick hands the entities what the server sent, the
+// 20 ms client cycles between walk, turn and animate them). Following someone is rs-world's orbit camera: turning it
+// circles them, the wheel or a pinch changes the distance, and moving it yourself lets them go.
 import { vec4 } from "gl-matrix";
 
 import { Camera } from "../mapviewer/Camera";
 import { MapViewer } from "../mapviewer/MapViewer";
 import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
-import { MotionTypes, Mover } from "./Motion";
+import { Entity } from "./AcademyRenderer";
+import { MotionTypes, Mover, Projectile } from "./Motion";
 import { Look, PlayerDraw, Players } from "./Players";
-import { clientFov } from "./Replay";
+import { clientFov, Frame, Shot } from "./Replay";
 
 /** A player's row from the feed: its key, shown name, kind (people, ai, rl, bots), combat level and look. */
 export type Row = { n: string; name: string; kind?: string; combat?: number; look?: Look };
@@ -20,17 +22,32 @@ export type MapWorld = { id: number; name: string; online: boolean; players: num
 /** Everyone in the world, where they are: [key, x, z, plane]. */
 export type RosterEntry = [string, number, number, number];
 export type FeedStatus = "connecting" | "open" | "closed";
+/** A tick of the feed: a replay's frame, the first of an answer [full] (everyone in the area), and those who left it. */
+type LiveFrame = Frame & { full?: number; gone?: string[] };
 
 const PLAY_BEHIND = 2500; // ms behind the newest frame the playback runs, so the next frame is in hand when it is due
-const POLL_MS = 4000;
+const POLL_MS = 2000;
 const ROOFS_KEY = "academy.roofs"; // the roofs switch, kept between visits
 const ROSTER_MS = 10000; // how often a poll asks where everyone is (the list, the world map's dots); while the map is open, every poll
 const WORLDS_MS = 30000;
-const TELEPORT = 10; // tiles: a step further than this, or onto another plane, is a teleport, not walked
-const MAX_ROUTE = 24; // steps queued past this are a teleport too (a player who fell far behind)
-const FORGET_FRAMES = 3; // frames a player may be missing (out of the area asked for) before it is no longer drawn
 const DEFAULT_TICK_MS = 600;
 const CYCLE_MS = 20; // the client's cycle
+const HIT_CYCLES = 70; // a hitsplat shows 70 cycles (rt4 PathingEntity.addHit)
+const BAR_CYCLES = 300; // the health bar 300 cycles after a hit (rt4 Protocol: hitpointsBarVisibleUntil)
+const SAID_MS = 3000; // overhead text shows 150 cycles
+// the server's Direction as the client's angle (0 south, 512 west, 1024 north, 1536 east)
+const DIRECTION: Record<string, number> = {
+    south: 0,
+    south_west: 256,
+    west: 512,
+    north_west: 768,
+    north: 1024,
+    north_east: 1280,
+    east: 1536,
+    south_east: 1792,
+};
+// what a tick showed, not what the entity is: never kept on it
+const EVENTS = ["anim", "gfx", "gfxH", "gfxD", "hits", "chat", "faceAt"] as const;
 
 // rs-world's orbit: around the player's chest, from the south-west a little above when flown to
 const FOLLOW_YAW = 182;
@@ -48,72 +65,10 @@ const RS_TO_RADIANS = Math.PI / 1024;
 const HEAD = 2.1; // tiles above the ground a name is drawn
 const MAX_NAMES = 150;
 
-/** One player as drawn: the client's motion of it (once its look is known), the tile it was last handed, the steps
- *  it has still to be handed, and the newest tile the feed has it on. */
-class Walker {
-    tileX: number;
-    tileZ: number;
-    level: number;
-    route: number[] = []; // x, z, run (1 or 0) per step, oldest first
-    seen: number;
-    m?: Mover;
-    bas = -2; // the render set its motion was made with
-    private atX: number;
-    private atZ: number;
-
-    constructor(
-        readonly key: string,
-        x: number,
-        z: number,
-        level: number,
-        seen: number,
-    ) {
-        this.atX = this.tileX = x;
-        this.atZ = this.tileZ = z;
-        this.level = level;
-        this.seen = seen;
-    }
-
-    /** Where it stands (tiles, fractional: its tile's south-west corner). */
-    get x(): number {
-        return this.m ? this.m.x : this.atX;
-    }
-
-    get z(): number {
-        return this.m ? this.m.z : this.atZ;
-    }
-
-    place(x: number, z: number, level: number): void {
-        this.atX = this.tileX = x;
-        this.atZ = this.tileZ = z;
-        this.level = level;
-        this.route.length = 0;
-        this.m?.teleport(x, z, false);
-    }
-
-    /** The motion, made again when the render set changes, standing where it was last handed. */
-    motion(types: MotionTypes, players: Players, look: Look, tickMs: number): Mover {
-        const bas = players.basOf(look);
-        if (!this.m || this.bas !== bas.id) {
-            this.m = new Mover(types, bas, 1, 32, true, tickMs);
-            this.m.teleport(this.atX, this.atZ, false);
-            this.bas = bas.id;
-        }
-        return this.m;
-    }
-
-    /** One tick's steps handed to the motion, as the world sends them: one walking, two running. */
-    send(): void {
-        if (!this.route.length) return;
-        const run = this.route[2] === 1;
-        for (let i = 0; i < (run ? 2 : 1) && this.route.length; i++) {
-            const [x, z] = this.route.splice(0, 3);
-            this.atX = x;
-            this.atZ = z;
-            this.m?.move(x, z, run ? 2 : 1);
-        }
-    }
-}
+type Hit = { damage: number; type: number; at: number; slot: number };
+/** One entity as drawn: what the feed last said of it (its state, the events stripped), the client's motion of it once
+ *  its look is known, its hitsplats in the client's four slots, its last hit (the health bar) and what it said. */
+type Ent = { e: Entity; m?: Mover; bas: number; hits: Hit[]; hitAt: number; said?: { text: string; at: number } };
 
 export class LiveMap {
     worlds: MapWorld[] = [];
@@ -136,24 +91,24 @@ export class LiveMap {
     /** The world map is open: the roster is asked for at every poll. */
     worldMapOpen = false;
 
-    private walkers = new Map<string, Walker>();
+    /** Everyone in the area, by key (an NPC's is #index). */
+    private ents = new Map<string, Ent>();
+    private flying: { p: Projectile; at?: string; level: number }[] = [];
     private loop = 0; // client cycles run
     private spare = 0; // ms toward the next cycle
     private fovWas = 90;
-    private frames = new Map<number, [string, number, number, number][]>();
+    /** The frames in hand, by their time, to be played when it comes. */
+    private frames = new Map<number, LiveFrame>();
     private fed = 0;
-    private fedCount = 0;
     private offset = 0;
     private delay = 300000;
     private now = 0;
     private after = 0;
     private polling = false;
     private pollAgain = false;
-    /** The camera jumped: the next poll asks for the whole window's frames of the new area, not only newer ones. */
+    /** The camera jumped: the next poll asks for the new area from the moment played, not only after the last frame. */
     private jumped = false;
-    /** Placed by a jump from the roster (its newest frame, a moment ahead of the playback): moved to the played frame's
-     *  tile when the jump's frames come. */
-    private seeded = new Set<string>();
+    private images = new Map<string, HTMLImageElement>();
     private polledAt: [number, number] | null = null;
     private orbitDistance = 0;
     private lastRosterJump = -1;
@@ -238,7 +193,8 @@ export class LiveMap {
     setWorld(id: number): void {
         if (id === this.world) return;
         this.world = id;
-        this.walkers.clear();
+        this.ents.clear();
+        this.flying = [];
         this.frames.clear();
         this.rows.clear();
         this.roster = [];
@@ -256,7 +212,7 @@ export class LiveMap {
 
     /** Where the camera looks on the ground (tiles): the followed player, or the ground ahead of a free camera. */
     lookAt(): [number, number] {
-        const w = this.followName ? this.walkers.get(this.followName) : undefined;
+        const w = this.followName ? this.where(this.followName) : undefined;
         if (w) return [w.x, w.z];
         const cam = this.camera;
         const height = Math.max(0, -cam.getPosY());
@@ -267,15 +223,18 @@ export class LiveMap {
     }
 
     /** The minimap's dots: everyone within [reach] tiles of where the camera looks (those drawn where they walk, the
-     *  rest where the roster has them), white, and the followed one yellow, as [x, z, colour] of the tile's south-west
-     *  corner. */
+     *  rest where the roster has them), players white and NPCs yellow as the client has them, and the followed one
+     *  yellow, as [x, z, colour] of the tile's south-west corner. */
     dots(reach: number): [number, number, string][] {
         const [cx, cz] = this.lookAt();
         const out: [number, number, string][] = [];
         const near = (x: number, z: number) => Math.abs(x - cx) <= reach && Math.abs(z - cz) <= reach;
-        for (const w of this.walkers.values()) if (near(w.x, w.z) && w.key !== this.followName) out.push([w.x, w.z, "#ffffff"]);
-        for (const [key, x, z] of this.roster) if (near(x, z) && key !== this.followName && !this.walkers.has(key)) out.push([x, z, "#ffffff"]);
-        const f = this.followName ? this.walkers.get(this.followName) : undefined;
+        for (const t of this.ents.values()) {
+            const at = this.where(t.e.n)!;
+            if (near(at.x, at.z) && t.e.n !== this.followName) out.push([at.x, at.z, t.e.id != null ? "#ffff00" : "#ffffff"]);
+        }
+        for (const [key, x, z] of this.roster) if (near(x, z) && key !== this.followName && !this.ents.has(key)) out.push([x, z, "#ffffff"]);
+        const f = this.followName ? this.where(this.followName) : undefined;
         if (f) out.push([f.x, f.z, "#ffff00"]); // drawn last, over the rest
         return out;
     }
@@ -288,6 +247,13 @@ export class LiveMap {
     /** The area a poll asks for: as far as the camera draws, within reason. */
     private around(): number {
         return Math.round(Math.min(Math.max(this.mapViewer.renderDistance, 64), 160));
+    }
+
+    /** Where someone in the area stands (tiles, fractional: its tile's south-west corner), and its plane. */
+    private where(key: string): { x: number; z: number; level: number } | undefined {
+        const t = this.ents.get(key);
+        if (!t) return undefined;
+        return t.m ? { x: t.m.x, z: t.m.z, level: t.e.z } : { x: t.e.x, z: t.e.y, level: t.e.z };
     }
 
     async poll(): Promise<void> {
@@ -305,12 +271,14 @@ export class LiveMap {
         const q = new URLSearchParams({
             world: String(world),
             box: [cx - r, cz - r, cx + r, cz + r].map((n) => Math.max(0, n)).join(","),
-            since: String(this.now),
-            after: String(jumped ? 0 : this.after),
+            since: String(jumped ? 0 : this.now),
+            // a jump asks from the moment played: its first frame is the new area as it stands then
+            after: String(jumped ? this.fed : this.after),
         });
         if (this.followName) q.set("follow", this.followName);
         if (roster) q.set("roster", "1");
         this.polling = true;
+        this.polledAt = [cx, cz];
         try {
             const res = await fetch(`/api/map/players?${q}`);
             const d = await res.json();
@@ -325,8 +293,11 @@ export class LiveMap {
             this.offset = d.now - Date.now();
             this.delay = d.delay ?? this.delay;
             this.counts = d.counts || {};
-            this.polledAt = [cx, cz];
-            for (const p of d.players || []) this.rows.set(p.n, p);
+            const looks: Look[] = [];
+            for (const p of d.players || []) {
+                this.rows.set(p.n, p);
+                if (p.look) looks.push(p.look);
+            }
             if (d.roster) {
                 this.roster = d.roster;
                 this.rosterAt = Date.now();
@@ -334,21 +305,16 @@ export class LiveMap {
                 for (const n of this.rows.keys()) if (!here.has(n)) this.rows.delete(n);
             }
             let lacking = false;
-            let played: [string, number, number, number][] | undefined; // a jump's newest frame already played: where they stand now
-            for (const f of d.frames || []) {
-                this.after = Math.max(this.after, f.t);
-                for (const [n] of f.p) if (!this.rows.has(n)) lacking = true;
-                if (f.t <= this.fed) played = f.p;
-                else this.frames.set(f.t, f.p);
+            // a jump's answer replaces what was in hand: its frames are the new area's
+            if (jumped) this.frames.clear();
+            for (const f of (d.frames || []) as LiveFrame[]) {
+                for (const e of f.e) if (e && !this.rows.has(e.n) && !e.look) lacking = true;
+                for (const e of f.n ?? []) if (e.id != null) looks.push({ npc: e.id });
+                for (const s of f.p ?? []) looks.push({ spot: s.id });
+                this.frames.set(f.t, f);
             }
-            if (played) {
-                for (const [n, x, z, level] of played) {
-                    const w = this.walkers.get(n);
-                    if (!w) this.walkers.set(n, new Walker(n, x, z, level, this.fedCount));
-                    else if (this.seeded.has(n)) w.place(x, z, level);
-                }
-                this.seeded.clear();
-            }
+            this.players.prepare(looks);
+            this.after = Math.max(d.end ?? 0, jumped ? 0 : this.after);
             this.now = lacking ? 0 : d.now; // a player whose row this viewer lacks: every row again next time
             if (!this.after) this.error = "The map fills in five minutes after the world starts";
         } catch {
@@ -364,74 +330,36 @@ export class LiveMap {
         }
     }
 
-    /** The camera jumps to a new area (a click on the world map, the minimap or a list): its players are placed at
-     *  once where the roster has them and their looks start building, then the area's frames are asked for. */
+    /** The camera jumps to a new area (a click on the world map, the minimap or a list): its frames are asked for. */
     private jump(x: number, z: number): void {
         const r = this.around();
-        for (const [key, rx, rz, level] of this.roster) {
-            if (Math.abs(rx - x) > r || Math.abs(rz - z) > r || this.walkers.has(key) || !this.rows.get(key)?.look) continue;
-            this.walkers.set(key, new Walker(key, rx, rz, level, this.fedCount));
-            this.seeded.add(key);
-        }
-        this.players.prepare([...this.walkers.values()].filter((w) => Math.abs(w.x - x) <= r && Math.abs(w.z - z) <= r).map((w) => this.rows.get(w.key)?.look).filter((l): l is Look => !!l));
+        this.players.prepare(this.roster.filter(([, rx, rz]) => Math.abs(rx - x) <= r && Math.abs(rz - z) <= r).map(([k]) => this.rows.get(k)?.look).filter((l): l is Look => !!l));
         this.jumped = true;
         this.poll();
     }
 
-    /** A camera that moved well away from where the last poll asked about asks again at once. */
+    /** A camera that moved well away from where the last poll asked about asks again at once, for its new area whole
+     *  (those standing in it since before are in no later frame). */
     private pollIfMoved(): void {
         if (!this.polledAt) return;
         const [x, z] = this.lookAt();
-        if (Math.max(Math.abs(x - this.polledAt[0]), Math.abs(z - this.polledAt[1])) > this.around() / 2) this.poll();
+        if (Math.max(Math.abs(x - this.polledAt[0]), Math.abs(z - this.polledAt[1])) <= this.around() / 2) return;
+        this.jumped = true;
+        this.poll();
     }
 
-    /** Feeds each frame when its time comes (five minutes and a moment ago): every player in it walks there. */
+    /** Plays each frame when its time comes (five minutes and a moment ago); a frame played late (a jump's first, the
+     *  playback held up) sets everyone where it says without the walk between. */
     private play(): void {
         const now = Date.now() + this.offset - this.delay - PLAY_BEHIND;
-        const due = [...this.frames.keys()].filter((t) => t <= now && t > this.fed).sort((a, b) => a - b);
+        const due = [...this.frames.keys()].filter((t) => t <= now).sort((a, b) => a - b);
         for (const t of due) {
-            const ticks = this.fed ? Math.max(1, (t - this.fed) / this.tickMs()) : 1;
-            this.step(this.frames.get(t)!, ticks);
+            const f = this.frames.get(t)!;
             this.frames.delete(t);
-            this.fed = t;
+            if (t <= this.fed && !f.full) continue;
+            this.apply(f, t <= this.fed || now - t > 2 * this.tickMs());
+            this.fed = Math.max(this.fed, t);
         }
-        for (const t of [...this.frames.keys()]) if (t <= this.fed) this.frames.delete(t);
-    }
-
-    /** One frame: each player's tile, walked to from the last one along the tiles between (diagonal steps first, as the
-     *  game's pathing takes them); [ticks] the world's ticks since the last frame, which tell a walk from a run. */
-    private step(entries: [string, number, number, number][], ticks: number): void {
-        this.fedCount++;
-        for (const [n, x, z, level] of entries) {
-            const w = this.walkers.get(n);
-            if (!w) {
-                this.walkers.set(n, new Walker(n, x, z, level, this.fedCount));
-                continue;
-            }
-            w.seen = this.fedCount;
-            let dx = x - w.tileX,
-                dz = z - w.tileZ;
-            if (level !== w.level || Math.max(Math.abs(dx), Math.abs(dz)) > TELEPORT || w.route.length / 3 > MAX_ROUTE) {
-                w.place(x, z, level);
-                continue;
-            }
-            const steps = Math.max(Math.abs(dx), Math.abs(dz));
-            const run = steps > ticks * 1.3 ? 1 : 0;
-            let sx = w.tileX,
-                sz = w.tileZ;
-            while (dx !== 0 || dz !== 0) {
-                const ux = Math.sign(dx),
-                    uz = Math.sign(dz);
-                sx += ux;
-                sz += uz;
-                dx -= ux;
-                dz -= uz;
-                w.route.push(sx, sz, run);
-            }
-            w.tileX = x;
-            w.tileZ = z;
-        }
-        for (const [n, w] of this.walkers) if (this.fedCount - w.seen > FORGET_FRAMES && n !== this.followName) this.walkers.delete(n);
     }
 
     private get types(): MotionTypes {
@@ -448,21 +376,113 @@ export class LiveMap {
         };
     }
 
-    /** Runs the client's cycles for [dt] ms: at each tick every walker is handed its next steps, and every cycle each
-     *  walks, turns and animates as the client runs it (Motion; the client's own catch-up when steps queue up). */
-    private walk(dt: number): void {
-        const tickMs = this.tickMs();
-        const per = Math.max(1, Math.round(tickMs / CYCLE_MS));
+    /** The look an entity is drawn with: a player's row's, an NPC's type. */
+    private lookOf(e: Entity): Look | undefined {
+        return e.id != null ? { npc: e.id } : this.rows.get(e.n)?.look;
+    }
+
+    /** One tick as the client reads the server's update (rt4 Protocol, then the frame's projectiles): a step or two onto
+     *  each one's queue (a run's two at run speed, anything further a teleport), whom it faces, the animation and spot
+     *  animation it started, its hits and what it said. A [full] frame is everyone in the area: anyone else has left it.
+     *  [late]: a frame caught up on, whose walks and animations are long over: each is set where the frame has it. */
+    private apply(f: LiveFrame, late: boolean): void {
         const types = this.types;
-        for (const w of this.walkers.values()) {
-            const look = this.rows.get(w.key)?.look;
-            if (look) w.motion(types, this.players, look, tickMs);
+        const all = [...f.e.filter((e): e is Entity => !!e), ...(f.n ?? [])];
+        if (f.full) {
+            const here = new Set(all.map((e) => e.n));
+            for (const k of [...this.ents.keys()]) if (!here.has(k) && k !== this.followName) this.ents.delete(k);
         }
+        for (const k of f.gone ?? []) this.ents.delete(k);
+        for (const e of all) {
+            let t = this.ents.get(e.n);
+            const state: Entity = { ...(t?.e ?? {}), ...e };
+            for (const k of EVENTS) delete (state as any)[k];
+            if (!t) this.ents.set(e.n, (t = { e: state, bas: -2, hits: [], hitAt: -Infinity }));
+            t.e = state;
+            if (e.look) this.rows.set(e.n, { ...(this.rows.get(e.n) ?? { n: e.n, name: this.nameOf(e.n) }), look: e.look, combat: e.combat, kind: e.kind });
+            const look = this.lookOf(state);
+            if (!look) continue;
+            const bas = this.players.basOf(look);
+            let m = t.m;
+            const fresh = !m || t.bas !== bas.id;
+            if (fresh) {
+                const npc = state.id != null ? this.mapViewer.npcTypeLoader.load(state.id) : undefined;
+                m = t.m = new Mover(types, bas, npc?.size || 1, npc ? npc.rotationSpeed : 32, npc ? npc.isClickable : true, this.tickMs());
+                t.bas = bas.id;
+                m.teleport(e.x, e.y, false);
+                m.level = e.z;
+                // a new observer's view: the way it faces, and the tile it was told to face
+                if (state.dir && DIRECTION[state.dir] !== undefined) m.currentAngle = m.targetAngle = DIRECTION[state.dir];
+                if (state.faceAt) m.faceTile(state.faceAt[0], state.faceAt[1]);
+            } else {
+                const dx = e.x - m!.queueX[0],
+                    dy = e.y - m!.queueY[0];
+                if (late || e.z !== m!.level || Math.max(Math.abs(dx), Math.abs(dy)) > 2) m!.teleport(e.x, e.y, false);
+                else if (Math.max(Math.abs(dx), Math.abs(dy)) === 2) {
+                    // a run: two steps a tick, the first a step each way it goes
+                    m!.move(m!.queueX[0] + Math.sign(dx), m!.queueY[0] + Math.sign(dy), 2);
+                    m!.move(e.x, e.y, 2);
+                } else if (dx || dy) m!.move(e.x, e.y, 1);
+                m!.level = e.z;
+            }
+            if (late) continue;
+            if (e.anim !== undefined) m!.animate(e.anim >= 0 && e.anim < 65535 ? e.anim : -1, 0);
+            if (e.gfx !== undefined) m!.spot(e.gfx >= 0 && e.gfx < 65535 ? e.gfx : -1, e.gfxD ?? 0, e.gfxH ?? 0, this.loop);
+            if (e.faceAt) m!.faceTile(e.faceAt[0], e.faceAt[1]);
+            m!.down = state.hp === 0;
+            // the client's four hitsplat slots (rt4 PathingEntity.addHit): a hit takes the first free one for 70 cycles;
+            // with all four showing it is not drawn
+            if (e.hits?.length) {
+                t.hits = t.hits.filter((h) => this.loop < h.at + HIT_CYCLES);
+                for (const h of e.hits) {
+                    const slot = [0, 1, 2, 3].find((k) => !t!.hits.some((o) => o.slot === k));
+                    if (slot !== undefined) t.hits.push({ damage: h.damage, type: h.type, at: this.loop, slot });
+                }
+                t.hitAt = this.loop;
+            }
+            if (e.chat) t.said = { text: e.chat, at: performance.now() };
+        }
+        // whom each faces: the entity its face mask names
+        for (const t of this.ents.values()) if (t.m) t.m.faceEntity = t.e.face ? this.ents.get(t.e.face)?.m : undefined;
+        if (late) return;
+        // the projectiles sent this tick (Protocol's MAP_PROJANIM: the heights four fine units a step, the cycles from now)
+        for (const s of (f.p ?? []) as Shot[]) {
+            const level = this.drawLevel(s.x, s.y, s.z);
+            const fine = (v: number) => v * 128 + 64;
+            const p = new Projectile(types, s.id, fine(s.x), fine(s.y), this.groundFine(fine(s.x), fine(s.y), level) - s.startH * 4,
+                this.loop + s.delay, this.loop + s.speed, s.angle === 255 ? -1 : s.angle, s.distance, s.endH * 4);
+            const tx = fine(s.toX ?? s.x),
+                ty = fine(s.toY ?? s.y);
+            p.setTarget(tx, ty, this.groundFine(tx, ty, level) - p.baseZ, this.loop + s.delay);
+            this.flying.push({ p, at: s.at ?? undefined, level });
+        }
+    }
+
+    /** ScriptRunner.updateSceneProjectiles for one cycle: a landed one goes; one under way is aimed again at its
+     *  target where it stands now and moved on. */
+    private fly(): void {
+        this.flying = this.flying.filter((f) => f.p.lastCycle >= this.loop);
+        for (const { p, at, level } of this.flying) {
+            if (this.loop < p.firstCycle) continue;
+            const m = at ? this.ents.get(at)?.m : undefined;
+            if (m) p.setTarget(m.xFine, m.yFine, this.groundFine(m.xFine, m.yFine, level) - p.baseZ, this.loop);
+            p.update(1);
+        }
+    }
+
+    /** The ground's height (fine units, negative up) under a point in fine units. */
+    private groundFine(x: number, y: number, level: number): number {
+        return this.renderer.getGroundHeight(x / 128, y / 128, level) ?? 0;
+    }
+
+    /** Runs the client's cycles for [dt] ms: every cycle each entity walks, turns and animates as the client runs it
+     *  (Motion), and the projectiles fly. */
+    private walk(dt: number): void {
         this.spare += dt;
         while (this.spare >= CYCLE_MS) {
             this.spare -= CYCLE_MS;
-            if (this.loop % per === 0) for (const w of this.walkers.values()) w.send();
-            for (const w of this.walkers.values()) w.m?.cycle(this.loop);
+            for (const t of this.ents.values()) t.m?.cycle(this.loop);
+            this.fly();
             this.loop++;
         }
     }
@@ -490,21 +510,56 @@ export class LiveMap {
             this.camera.fov = fov;
             this.camera.updated = true;
         }
-        const draws: PlayerDraw[] = [];
-        for (const w of this.walkers.values()) {
-            const look = this.rows.get(w.key)?.look;
-            const m = w.m;
-            if (!look || !m) continue;
-            const level = this.drawLevel(Math.floor(w.x), Math.floor(w.z), w.level);
-            const p = m.pose();
-            const pose = { seq: p.seq?.id, frame: p.frame, next: p.next, clock: p.clock, move: p.move?.id, moveFrame: p.moveFrame, moveNext: p.moveNext, moveClock: p.moveClock };
-            draws.push({ n: w.key, look, x: w.x, z: w.z, level, rotation: m.currentAngle, moving: m.queueSize > 0, pose });
-        }
-        this.players.set(draws);
+        this.players.set(this.draws());
         return tookWheel;
     }
 
-    /** Names over heads, on the canvas over the scene: the followed one yellow, the rest white where they don't overlap. */
+    /** Everyone's model as the client poses it, their spot animations, and the projectiles in flight. */
+    private draws(): PlayerDraw[] {
+        const out: PlayerDraw[] = [];
+        for (const t of this.ents.values()) {
+            const look = this.lookOf(t.e);
+            const m = t.m;
+            if (!look || !m) continue;
+            const level = this.drawLevel(Math.floor(m.x), Math.floor(m.z), t.e.z);
+            const p = m.pose();
+            const pose = { seq: p.seq?.id, frame: p.frame, next: p.next, clock: p.clock, move: p.move?.id, moveFrame: p.moveFrame, moveNext: p.moveNext, moveClock: p.moveClock, hold: m.held };
+            out.push({ n: t.e.n, look, x: m.x, z: m.z, level, rotation: m.currentAngle, moving: m.queueSize > 0, pose });
+            const sp = m.spotPose(this.loop);
+            if (sp)
+                out.push({ n: t.e.n, look: { spot: sp.id, h: sp.height } as Look, x: m.x, z: m.z, level, rotation: m.currentAngle, moving: false, pose: { seq: sp.seq, frame: sp.frame } });
+        }
+        for (const { p, level } of this.flying) {
+            if (this.loop < p.firstCycle) continue;
+            const seq = this.players.spotSeq(p.spotanimId);
+            out.push({
+                look: { spot: p.spotanimId } as Look,
+                x: (p.x - 64) / 128,
+                z: (p.y - 64) / 128,
+                level,
+                rotation: p.yaw,
+                moving: false,
+                pose: seq !== -1 ? { seq, frame: p.seqFrame } : undefined,
+                lift: this.groundFine(p.x, p.y, level) - p.z,
+                pitch: p.pitch,
+            });
+        }
+        return out;
+    }
+
+    private image(id: string): HTMLImageElement {
+        let im = this.images.get(id);
+        if (!im) {
+            im = new Image();
+            im.src = `/sprite/ui/${id}.png`;
+            this.images.set(id, im);
+        }
+        return im;
+    }
+
+    /** Over the scene, as the client draws them (rt4 ScriptRunner.drawOverheads): each one's health bar for a while after
+     *  a hit, its overhead icons, what it said, and its hitsplats; and the players' names, the followed one yellow, the
+     *  rest white where they don't overlap. */
     drawn(): void {
         const canvas = this.names;
         const scale = Math.min(window.devicePixelRatio || 1, 2);
@@ -517,36 +572,100 @@ export class LiveMap {
         const ctx = canvas.getContext("2d")!;
         ctx.setTransform(scale, 0, 0, scale, 0, 0);
         ctx.clearRect(0, 0, w, h);
-        ctx.font = "16px 'OSRS Small', sans-serif";
         ctx.textAlign = "center";
         const cam = this.camera,
             far = this.mapViewer.renderDistance;
-        const list = [...this.walkers.values()]
-            .filter((p) => Math.max(Math.abs(p.x - cam.getPosX()), Math.abs(p.z - cam.getPosZ())) <= far)
-            .sort((a, b) => (a.key === this.followName ? -1 : b.key === this.followName ? 1 : 0));
+        const now = performance.now();
+        const list = [...this.ents.values()]
+            .filter((t) => t.m && Math.max(Math.abs(t.m.x - cam.getPosX()), Math.abs(t.m.z - cam.getPosZ())) <= far)
+            .sort((a, b) => (a.e.n === this.followName ? -1 : b.e.n === this.followName ? 1 : 0));
         const taken: [number, number, number][] = [];
         const p = vec4.create();
         this.shown = [];
-        for (const walker of list) {
-            if (taken.length >= MAX_NAMES) break;
-            const ground = this.renderer.getGroundHeight(walker.x + 0.5, walker.z + 0.5, this.drawLevel(Math.floor(walker.x), Math.floor(walker.z), walker.level));
+        for (const t of list) {
+            const m = t.m!;
+            const npc = t.e.id != null;
+            const size = m.size;
+            const x = m.x + (size - 1) / 2,
+                z = m.z + (size - 1) / 2;
+            const ground = this.renderer.getGroundHeight(x + 0.5, z + 0.5, this.drawLevel(Math.floor(x), Math.floor(z), t.e.z));
             if (ground === undefined) continue;
-            vec4.set(p, walker.x + 0.5, ground / 128 - HEAD, walker.z + 0.5, 1);
-            vec4.transformMat4(p, p, cam.viewProjMatrix);
-            if (p[3] <= 0) continue;
-            const sx = ((p[0] / p[3]) * 0.5 + 0.5) * w,
-                sy = (1 - ((p[1] / p[3]) * 0.5 + 0.5)) * h;
-            if (sx < 0 || sy < 0 || sx > w || sy > h) continue;
-            this.shown.push([walker.key, sx, sy + 24]);
-            const me = walker.key === this.followName;
-            const label = this.rows.get(walker.key)?.name || walker.key;
-            const tw = ctx.measureText(label).width;
-            if (!me && taken.some((b) => Math.abs(b[0] - sx) < (b[2] + tw) / 2 && Math.abs(b[1] - sy) < 14)) continue;
-            taken.push([sx, sy, tw]);
-            ctx.fillStyle = "#000";
-            ctx.fillText(label, sx + 1, sy + 1);
-            ctx.fillStyle = me ? "#ffff00" : "#ffffff";
-            ctx.fillText(label, sx, sy);
+            const project = (up: number): [number, number] | null => {
+                vec4.set(p, x + 0.5, ground / 128 - up, z + 0.5, 1);
+                vec4.transformMat4(p, p, cam.viewProjMatrix);
+                if (p[3] <= 0) return null;
+                const sx = ((p[0] / p[3]) * 0.5 + 0.5) * w,
+                    sy = (1 - ((p[1] / p[3]) * 0.5 + 0.5)) * h;
+                return sx < -60 || sy < -60 || sx > w + 60 || sy > h + 60 ? null : [sx, sy];
+            };
+            const top = project(npc ? 0.9 + 0.6 * size : HEAD); // a big NPC's bar over its head, not its chest
+            if (!top) continue;
+            if (!npc && top[0] >= 0 && top[1] >= 0 && top[0] <= w && top[1] <= h) this.shown.push([t.e.n, top[0], top[1] + 24]);
+            // the health bar over the head for a while after the last hit, 30 x 5 as the client draws it
+            const max = t.e.maxHp || 0;
+            const barred = max > 0 && this.loop < t.hitAt + BAR_CYCLES;
+            if (barred) {
+                const bx = Math.round(top[0] - 15),
+                    by = Math.round(top[1] - 18);
+                ctx.fillStyle = "#ff0000";
+                ctx.fillRect(bx, by, 30, 5);
+                ctx.fillStyle = "#00ff00";
+                ctx.fillRect(bx, by, Math.round((30 * Math.max(0, t.e.hp ?? 0)) / max), 5);
+            }
+            // the overhead icons stacked over it: the skull (439), then the prayer (440)
+            const icons = [t.e.skull != null && `439_${t.e.skull}`, t.e.head != null && `440_${t.e.head}`].filter(Boolean) as string[];
+            icons.forEach((id, k) => {
+                const im = this.image(id);
+                if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(top[0] - im.naturalWidth / 2), Math.round(top[1] - 45 - k * 25));
+            });
+            ctx.textBaseline = "alphabetic";
+            let y = Math.round(top[1] - (icons.length ? 24 + icons.length * 25 : barred ? 24 : 8));
+            // the name: players only (an NPC's is in its menu, never over it), within the cap, never over another's
+            if (!npc && taken.length < MAX_NAMES) {
+                ctx.font = "16px 'OSRS Small', sans-serif";
+                const me = t.e.n === this.followName;
+                const label = this.nameOf(t.e.n);
+                const tw = ctx.measureText(label).width;
+                if (me || !taken.some((b) => Math.abs(b[0] - top[0]) < (b[2] + tw) / 2 && Math.abs(b[1] - y) < 14)) {
+                    taken.push([top[0], y, tw]);
+                    ctx.fillStyle = "#000";
+                    ctx.fillText(label, top[0] + 1, y + 1);
+                    ctx.fillStyle = me ? "#ffff00" : "#ffffff";
+                    ctx.fillText(label, top[0], y);
+                    y -= 16;
+                }
+            }
+            // what it said, above, in the client's yellow
+            if (t.said && now - t.said.at < SAID_MS) {
+                ctx.font = "16px 'OSRS Bold', sans-serif";
+                ctx.fillStyle = "#000";
+                ctx.fillText(t.said.text, top[0] + 1, y + 1);
+                ctx.fillStyle = "#ffff00";
+                ctx.fillText(t.said.text, top[0], y);
+            }
+            // hitsplats: the hitmark sprite (298: miss, hit, poison, ...) with the damage on it, in the client's four slots
+            // round the chest (slot 1 20 px up, 2 and 3 10 px up and 15 px to each side), a later slot over an earlier
+            const hits = t.hits.filter((hit) => this.loop < hit.at + HIT_CYCLES).sort((a, b) => a.slot - b.slot);
+            const chest = hits.length ? project(npc ? 0.6 * size : 1.0) : null;
+            if (!chest) continue;
+            ctx.font = "16px 'OSRS Small', sans-serif";
+            ctx.textBaseline = "middle";
+            for (const hit of hits) {
+                const im = this.image(`298_${hit.damage > 0 || hit.type > 1 ? Math.min(4, Math.max(1, hit.type)) : 0}`);
+                const [dx, dy] = [
+                    [0, 0],
+                    [0, -20],
+                    [-15, -10],
+                    [15, -10],
+                ][hit.slot];
+                const hx = Math.round(chest[0] + dx),
+                    hy = Math.round(chest[1] + dy);
+                if (im.complete && im.naturalWidth) ctx.drawImage(im, hx - 12, hy - 12);
+                ctx.fillStyle = "#000";
+                ctx.fillText(String(hit.damage), hx + 1, hy + 2);
+                ctx.fillStyle = "#fff";
+                ctx.fillText(String(hit.damage), hx, hy + 1);
+            }
         }
     }
 
@@ -588,7 +707,7 @@ export class LiveMap {
 
     /** Flies to a player, wherever the roster has them, and follows them. */
     goToPlayer(key: string): void {
-        const w = this.walkers.get(key);
+        const w = this.where(key);
         const entry = this.roster.find((p) => p[0] === key);
         const at = w ? [w.x, w.z] : entry ? [entry[1], entry[2]] : undefined;
         if (!at) return;
@@ -604,7 +723,7 @@ export class LiveMap {
      *  goes to them once the world's roster has them). */
     goTo(world: number, key: string): void {
         if (world !== this.world) this.setWorld(world);
-        if (this.walkers.has(key) || this.roster.some((p) => p[0] === key)) return this.goToPlayer(key);
+        if (this.ents.has(key) || this.roster.some((p) => p[0] === key)) return this.goToPlayer(key);
         this.followName = key;
         this.lastRosterJump = -1;
         this.writeUrl();
@@ -613,7 +732,7 @@ export class LiveMap {
 
     /** The plane the minimap draws: the followed one's, else the ground's. */
     minimapLevel(): number {
-        const w = this.followName ? this.walkers.get(this.followName) : undefined;
+        const w = this.followName ? this.where(this.followName) : undefined;
         return w ? w.level : 0;
     }
 
@@ -631,7 +750,7 @@ export class LiveMap {
 
     /** The followed one is drawn here (not only on the roster). */
     followedInView(): boolean {
-        return !!this.followName && this.walkers.has(this.followName);
+        return !!this.followName && this.ents.has(this.followName);
     }
 
     /** Online players matching the panel's search, by name. */
@@ -698,7 +817,7 @@ export class LiveMap {
 
     private snapToFocus(): void {
         if (this.followName) return; // already on them
-        const w = this.lastFollow ? this.walkers.get(this.lastFollow) : undefined;
+        const w = this.lastFollow ? this.where(this.lastFollow) : undefined;
         if (!w) return;
         const ground = this.renderer.getGroundHeight(w.x + 0.5, w.z + 0.5, this.drawLevel(Math.floor(w.x), Math.floor(w.z), w.level));
         if (ground === undefined) return;
@@ -708,7 +827,7 @@ export class LiveMap {
     private updateFollow(): void {
         if (!this.followName) return;
         const cam = this.camera;
-        const w = this.walkers.get(this.followName);
+        const w = this.where(this.followName);
         if (!w) {
             // not drawn here (not yet polled for, or teleported away): go where the roster has them, once a roster
             if (this.rosterAt !== this.lastRosterJump) {
@@ -780,7 +899,7 @@ export class LiveMap {
      *  stand on is under a roof, and always with roofs off. A free camera draws them all, or with roofs off the ground
      *  plane alone. */
     private roofPlane(): number {
-        const w = this.followName ? this.walkers.get(this.followName) : undefined;
+        const w = this.followName ? this.where(this.followName) : undefined;
         if (!w) return this.roofs ? 3 : 0;
         const x = Math.floor(w.x),
             z = Math.floor(w.z);

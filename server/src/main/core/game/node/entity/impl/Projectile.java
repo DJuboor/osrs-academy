@@ -374,6 +374,7 @@ public class Projectile {
 	public static void send(Projectile p) {
 		RegionManager.getRegionChunk(p.getSourceLocation()).flag(new ProjectileUpdateFlag(p));
 		platform.live.LeagueReplays.projectile(p); // academy: a League replay keeps the projectiles its scene's clients see
+		platform.live.LiveMap.projectile(p); // academy: and the website's live map, every one
 	}
 
 	/**

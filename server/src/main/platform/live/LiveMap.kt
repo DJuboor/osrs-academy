@@ -1,32 +1,61 @@
 package platform.live
 
+import core.game.node.entity.Entity
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.world.map.Location
+import core.game.world.repository.Repository
+import core.game.world.update.flag.EntityFlag
+import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.ChatMessage
+import core.game.world.update.flag.context.Graphics
+import core.game.world.update.flag.context.HitMark
+import org.json.simple.JSONValue
+import java.util.concurrent.ConcurrentLinkedQueue
 
 /**
- * The website's live map, five minutes behind (/api/map/players, /api/map/player): where everyone stood and how they
- * looked, sampled once a second, and each character's skills, worn items and backpack, sampled every [PANEL_MS] and
- * kept only when they changed. Nothing is served sooner than [DELAY_MS] after it happened, so the map shows the world
- * but never where to find someone now. A character who keeps their bank private (/bankprivacy, [Profiles.bankPrivate])
- * shows their skills only, from the moment they ask. Memory is bounded: the frames are a ring of [DELAY_MS] +
- * [WINDOW_MS] of samples (looks shared while unchanged), the panels a few changes a character over the same time.
- * The frames draw at most [MAX_PLAYERS] (their looks are the weight); everyone else is in them by tile alone, so the
- * roster (the map's list and dots) has the whole world. Sampled on the game thread (Feed.capture), served from HTTP
- * threads.
+ * The website's live map, five minutes behind (/api/map/players, /api/map/player): every tick, every player and NPC as a
+ * client is shown them (where they stand, the animation and spot animation they play, whom or where they face, whom they
+ * fight, their hitsplats, health and overhead icons, what they say, their look as it changes) and the projectiles sent,
+ * in the frames a League replay keeps (LeagueReplays, the map's Replay); and each character's skills, worn items and
+ * backpack, sampled every [PANEL_MS] and kept only when they changed. Nothing is served sooner than [DELAY_MS] after it
+ * happened, so the map shows the world but never where to find someone now. A character who keeps their bank private
+ * (/bankprivacy, [Profiles.bankPrivate]) shows their skills only, from the moment they ask.
+ *
+ * A viewer asks for the part of the world it looks at: the frames carry the entities in its box (and whom it follows),
+ * an entity only on a tick it changed or showed something, so a busy world costs a viewer what is in view. Memory is
+ * bounded: the ticks of the last [DELAY_MS] + [WINDOW_MS], each holding the entities that changed (an unchanged one is the
+ * same [Snap] from tick to tick), and every [KEY_MS] a key of everyone's state, from which a request's first frame is
+ * worked out. Captured on the game thread (Feed.capture, before the masks are reset), served from HTTP threads.
  */
 object LiveMap {
     const val DELAY_MS = 5 * 60_000L
-    const val SAMPLE_MS = 1_000L
     const val PANEL_MS = 5_000L
-    /** The frames one answer carries: the page plays them back at its own pace and asks again well before they run out. */
+    /** The most one answer carries: the page plays it back at its own pace and asks again well before it runs out. */
     const val WINDOW_MS = 10_000L
-    private const val MAX_PLAYERS = 400
+    /** How often everyone's whole state is kept, for a request's first frame. */
+    const val KEY_MS = 5_000L
+    /** How often a player's kind is looked up again (it changes when a co-pilot takes over, not tick by tick). */
+    private const val KIND_MS = 1_000L
 
-    class Row(val key: String, val kind: String, val combat: Int, val x: Int, val y: Int, val z: Int, val look: Map<String, Any?>)
-    /** One beyond the drawn cap: where they stand, no look. */
-    class Spot(val key: String, val x: Int, val y: Int, val z: Int)
-    class Frame(val t: Long, val rows: List<Row>, val rest: List<Spot> = emptyList())
+    /** A player's row as the map lists it: its kind (people, ai, rl, bots), combat level and look, and when it changed. */
+    class Row(val kind: String, val combat: Int, val look: Map<String, Any?>, val at: Long)
+
+    /** An entity between ticks that change it: [npc] its type (-1 a player, whose [row] says the rest), where it stands
+     *  and faces ([dir]), its hitpoints, whom it fights ([target]), whom ([face]) or which tile ([faceX], [faceY]) it
+     *  faces as a new observer is told, and a player's overhead prayer and skull. */
+    data class Snap(val n: String, val npc: Int, val name: String?, val x: Int, val y: Int, val z: Int, val dir: String?,
+        val hp: Int, val maxHp: Int, val target: String?, val face: String?, val faceX: Int, val faceY: Int,
+        val head: Int, val skull: Int, val row: Row?)
+
+    /** One tick: the entities that changed and what each showed ([shown]: JSON members, or null), who left, the
+     *  projectiles sent. */
+    class Tick(val t: Long, val snaps: Array<Snap>, val shown: Array<String?>, val gone: Array<Snap>, val shots: List<Map<String, Any?>>)
+    /** Everyone as they stood at the end of the tick at [t]. */
+    class Key(val t: Long, val snaps: Array<Snap>)
+
     /** [skills]: each skill's level and boosted level in turn; [xp] each skill's; [inventory] and [worn]: each slot's
      *  item id and count in turn, -1 for an empty slot. */
     class Panel(val t: Long, val combat: Int, val skills: IntArray, val xp: IntArray, val inventory: IntArray, val worn: IntArray) {
@@ -34,36 +63,86 @@ object LiveMap {
     }
 
     private val lock = Any()
-    private val frames = ArrayDeque<Frame>()
+    private val ticks = ArrayDeque<Tick>()
+    private val keys = ArrayDeque<Key>()
     private val panels = HashMap<String, ArrayDeque<Panel>>()
     /** Each character's bank privacy as last sampled: it takes effect at once, never five minutes late. */
     private val private = HashMap<String, Boolean>()
-    private var sampledAt = 0L
     private var panelAt = 0L
-    /** The look last sampled per character (game thread): an unchanged look is the same object in every frame. */
-    private val looks = HashMap<String, Map<String, Any?>>()
+    private var keyAt = 0L
+    private var kindAt = 0L
 
-    /** The game thread, every tick: a frame once a [SAMPLE_MS], the panels once a [PANEL_MS]. A staff member hidden in
-     *  the world is never on the map. */
-    fun tick(online: List<Player>, now: Long = System.currentTimeMillis(), max: Int = MAX_PLAYERS) {
-        if (now - sampledAt in 0 until SAMPLE_MS) return
-        sampledAt = now
+    // the game thread's own: everyone as last captured, each player's row and the look's stamp it was made from, the
+    // kinds as last looked up, the keys by username and NPC index (made once, not every tick)
+    private val now = HashMap<String, Snap>()
+    private val rows = HashMap<String, Row>()
+    private val stamps = HashMap<String, Long>()
+    private val kinds = HashMap<String, String>()
+    private val names = HashMap<String, String>()
+    private var npcKeys = arrayOfNulls<String>(0)
+    private val shots = ConcurrentLinkedQueue<Map<String, Any?>>()
+
+    @Volatile private var tickedAt = 0L
+
+    /** Projectile.send: kept for the tick it flies in (none where no tick takes them, as in a test's world). */
+    @JvmStatic fun projectile(p: core.game.node.entity.impl.Projectile) {
+        if (System.currentTimeMillis() - tickedAt > KEY_MS) return
+        LeagueReplays.shot(p)?.let { shots.add(it) }
+    }
+
+    /** A test's clean slate. */
+    internal fun clear() = synchronized(lock) { ticks.clear(); keys.clear(); panels.clear(); private.clear(); now.clear(); rows.clear(); stamps.clear(); kinds.clear(); panelAt = 0; keyAt = 0; kindAt = 0; shots.clear() }
+
+    private fun key(p: Player) = names.getOrPut(p.username) { Live.key(p) }
+    private fun key(n: NPC): String {
+        if (n.index >= npcKeys.size) npcKeys = npcKeys.copyOf(maxOf(n.index + 1, npcKeys.size * 2))
+        return npcKeys[n.index] ?: "#${n.index}".also { npcKeys[n.index] = it }
+    }
+    private fun keyOf(e: Any?): String? = when (e) { is Player -> key(e); is NPC -> key(e); else -> null }
+
+    /** The game thread, every tick: everyone's state and what they showed, and the panels once a [PANEL_MS]. A staff
+     *  member hidden in the world is never on the map. */
+    fun tick(online: List<Player>, at: Long = System.currentTimeMillis(), npcs: List<NPC> = Repository.renderableNpcs) {
+        tickedAt = System.currentTimeMillis()
+        val kindsDue = at - kindAt !in 0 until KIND_MS
+        if (kindsDue) kindAt = at
+        val changed = ArrayList<Snap>()
+        val shown = ArrayList<String?>()
+        val seen = HashSet<String>(online.size + npcs.size)
         val visible = online.filter { !it.isInvisible }
-        val shown = Feed.capped(visible, max)
-        val rest = if (shown.size == visible.size) emptyList() else shown.toHashSet().let { drawn ->
-            visible.filter { it !in drawn }.map { Spot(Live.key(it), it.location.x, it.location.y, it.location.z) }
+        for (p in visible) {
+            val k = key(p)
+            seen.add(k)
+            if (kindsDue || k !in kinds) kinds[k] = group(Actor.kind(p))
+            val stamp = p.updateMasks.appearanceStamp
+            val was = rows[k]
+            val combat = p.properties.currentCombatLevel
+            val row = if (was == null || stamps[k] != stamp || was.combat != combat || was.kind != kinds[k]) {
+                val look = Feed.look(p)
+                stamps[k] = stamp
+                (if (was != null && was.look == look && was.combat == combat && was.kind == kinds[k]) was else Row(kinds.getValue(k), combat, look, at)).also { rows[k] = it }
+            } else was
+            capture(snap(p, k, row), shown(p), changed, shown)
         }
-        val rows = shown.map { p ->
-            val k = Live.key(p)
-            val look = Feed.look(p).let { l -> looks[k]?.takeIf { it == l } ?: l.also { looks[k] = it } }
-            Row(k, group(Actor.kind(p)), p.properties.currentCombatLevel, p.location.x, p.location.y, p.location.z, look)
+        for (n in npcs) if (n.isActive && !n.isInvisible) {
+            val k = key(n)
+            seen.add(k)
+            capture(snap(n, k), shown(n), changed, shown)
         }
-        if (looks.size > rows.size * 2) looks.keys.retainAll(rows.mapTo(HashSet()) { it.key })
-        val sampled = if (now - panelAt !in 0 until PANEL_MS) shown.map { Live.key(it) to panel(it, now) }.also { panelAt = now } else null
-        val privacy = sampled?.let { shown.associate { Live.key(it) to Profiles.bankPrivate(it) } }
+        val gone = now.values.filter { it.n !in seen }
+        for (g in gone) { now.remove(g.n); if (g.npc < 0) { rows.remove(g.n); stamps.remove(g.n); kinds.remove(g.n) } }
+        val sent = generateSequence { shots.poll() }.toList()
+        val tick = Tick(at, changed.toTypedArray(), shown.toTypedArray(), gone.toTypedArray(), sent)
+        val key = if (at - keyAt !in 0 until KEY_MS) Key(at, now.values.toTypedArray()).also { keyAt = at } else null
+        val sampled = if (at - panelAt !in 0 until PANEL_MS) visible.map { key(it) to panel(it, at) }.also { panelAt = at } else null
+        val privacy = sampled?.let { visible.associate { key(it) to Profiles.bankPrivate(it) } }
         synchronized(lock) {
-            frames.addLast(Frame(now, rows, rest))
-            while (frames.isNotEmpty() && frames.first().t < now - DELAY_MS - WINDOW_MS - SAMPLE_MS) frames.removeFirst()
+            ticks.addLast(tick)
+            key?.let { keys.addLast(it) }
+            val keep = at - DELAY_MS - WINDOW_MS
+            while (ticks.isNotEmpty() && ticks.first().t < keep - KEY_MS) ticks.removeFirst()
+            // the newest key at or before the oldest moment asked for stays, so a first frame is always worked out from one
+            while (keys.size >= 2 && keys[1].t <= keep) keys.removeFirst()
             if (sampled != null) {
                 for ((k, p) in sampled) {
                     val q = panels.getOrPut(k) { ArrayDeque() }
@@ -74,11 +153,48 @@ object LiveMap {
                 val it = panels.entries.iterator()
                 while (it.hasNext()) {
                     val (k, q) = it.next()
-                    while (q.size >= 2 && q[1].t <= now - DELAY_MS) q.removeFirst()
-                    if (q.last().t < now - DELAY_MS - WINDOW_MS && sampled.none { s -> s.first == k }) { it.remove(); private.remove(k) }
+                    while (q.size >= 2 && q[1].t <= at - DELAY_MS) q.removeFirst()
+                    if (q.last().t < at - DELAY_MS - WINDOW_MS && sampled.none { s -> s.first == k }) { it.remove(); private.remove(k) }
                 }
             }
         }
+    }
+
+    private fun capture(s: Snap, what: String?, changed: MutableList<Snap>, shown: MutableList<String?>) {
+        val was = now[s.n]
+        val snap = if (was != null && was == s) was else s.also { now[s.n] = it }
+        if (snap !== was || what != null) { changed.add(snap); shown.add(what) }
+    }
+
+    private fun snap(e: Entity, k: String, row: Row? = null): Snap {
+        val m = e.updateMasks
+        val face = if (m.hasSynced()) m.academySynced(EntityFlag.FaceEntity) else null
+        val at = if (m.hasSynced()) m.academySynced(EntityFlag.FaceLocation) as? Location else null
+        val p = e as? Player
+        val n = e as? NPC
+        return Snap(k, n?.id ?: -1, n?.name, e.location.x, e.location.y, e.location.z, e.direction?.name?.lowercase(),
+            e.skills.lifepoints, e.skills.maximumLifepoints, keyOf(e.properties.combatPulse.getVictim()), keyOf(face), at?.x ?: -1, at?.y ?: -1,
+            p?.appearance?.headIcon ?: -1, p?.appearance?.skullIcon ?: -1, row)
+    }
+
+    /** What this tick's masks showed of [e], as JSON members (the replay frames' names), or null for nothing. */
+    private fun shown(e: Entity): String? {
+        if (!e.updateMasks.isUpdateRequired) return null
+        val out = StringBuilder()
+        fun put(name: String, value: Any?) { if (out.isNotEmpty()) out.append(','); out.append('"').append(name).append("\":").append(JSONValue.toJSONString(value)) }
+        val hits = ArrayList<Map<String, Int>>(2)
+        for ((flag, ctx) in e.updateMasks.academyFlags()) when (flag) {
+            EntityFlag.Animate -> (ctx as? Animation)?.let { put("anim", it.id) }
+            EntityFlag.SpotAnim -> (ctx as? Graphics)?.let { put("gfx", it.id); put("gfxH", it.height); put("gfxD", it.delay) }
+            EntityFlag.PrimaryHit, EntityFlag.SecondaryHit -> (ctx as? HitMark)?.let { hits.add(mapOf("damage" to it.damage, "type" to it.type)) }
+            EntityFlag.Chat -> (ctx as? ChatMessage)?.let { put("chat", it.text) }
+            EntityFlag.ForceChat -> (ctx as? String)?.let { put("chat", it) }
+            EntityFlag.FaceEntity -> put("face", keyOf(ctx))
+            EntityFlag.FaceLocation -> (ctx as? Location)?.let { put("faceAt", listOf(it.x, it.y)) }
+            else -> {}
+        }
+        if (hits.isNotEmpty()) put("hits", hits)
+        return out.takeIf { it.isNotEmpty() }?.toString()
     }
 
     /** The map's kinds: people, AI (residents, players' own and co-pilots), RL and bots. */
@@ -93,26 +209,120 @@ object LiveMap {
             IntArray(n) { p.skills.getExperience(it).toInt() }, items(p.inventory.toArray()), items(p.equipment.toArray()))
     }
 
+    /** The part of the world a viewer asks for: a box of tiles (x0..x1, y0..y1) and whom it follows. */
+    class Area(val x0: Int, val y0: Int, val x1: Int, val y1: Int, val follow: String?) {
+        fun has(s: Snap) = s.x in x0..x1 && s.y in y0..y1 || s.n == follow
+        fun has(x: Int, y: Int) = x in x0..x1 && y in y0..y1
+    }
+
     /**
-     * /api/map/players: the frames of the [WINDOW_MS] that ended [DELAY_MS] ago, each `{t, p: [[i, x, y, z], ...]}` with
-     * `i` a row of `players` (`n` the key, `name`, `kind`, `combat`, `look`: as the last of those frames had them), and
-     * the kinds' counts and `roster` (everyone, drawn or past the cap, as `[key, x, y, z]`) in the last frame. Empty for
-     * the first five minutes after the world starts.
+     * /api/map/players: everyone's place five minutes ago (`roster`, with [roster], as `[key, x, y, z]`) and the kinds'
+     * counts; with an [area], the frames of the ticks after [after] (ms, the world's time; at most [WINDOW_MS] of them)
+     * up to [DELAY_MS] ago, `end` the last of them. A frame is a replay's (`t`, players `e`, NPCs `n`, projectiles `p`):
+     * the first is `full`, every entity in the area as it stood; each after carries an entity only on a tick it changed
+     * or showed something (whole when it came into the area), and `gone` those that left it. `players` has the rows
+     * (name, kind, combat, look) of the players that came in whole and whose row changed after [since] (0: all of them);
+     * a row that changes later is the frame's `look` and `combat`. Empty for the first five minutes after the world starts.
      */
-    fun players(now: Long = System.currentTimeMillis()): Map<String, Any?> {
-        val window = synchronized(lock) { frames.filter { it.t > now - DELAY_MS - WINDOW_MS && it.t <= now - DELAY_MS } }
-        val index = LinkedHashMap<String, Int>()
-        val latest = HashMap<String, Row>()
-        for (f in window) for (r in f.rows) { index.getOrPut(r.key) { index.size }; latest[r.key] = r }
+    fun players(area: Area?, after: Long = 0, since: Long = 0, roster: Boolean = true, at: Long = System.currentTimeMillis()): String {
+        val end = at - DELAY_MS
+        val start = maxOf(after, end - WINDOW_MS)
+        val (key, window) = synchronized(lock) {
+            val key = keys.lastOrNull { it.t <= start } ?: keys.firstOrNull { it.t <= end }
+            // from the key's own tick: a key past [start] is the first frame (its tick again changes nothing of it)
+            key to if (key == null) emptyList() else ticks.filter { it.t >= key.t && it.t <= end }
+        }
+        val state = HashMap<String, Snap>()
+        key?.snaps?.forEach { state[it.n] = it }
+        val out = StringBuilder(4096)
+        var last = 0L
+        val listed = LinkedHashMap<String, Row>()
+        if (area != null) {
+            out.append("\"frames\":[")
+            val inside = HashSet<String>()
+            var frames = 0
+            var first = true
+            for (t in window) {
+                val before = HashMap<String, Snap>(t.snaps.size)
+                for (s in t.snaps) state.put(s.n, s)?.let { before[s.n] = it }
+                for (g in t.gone) state.remove(g.n)
+                if (t.t <= start) continue
+                last = t.t
+                val e = StringBuilder(); val n = StringBuilder(); val gone = ArrayList<String>()
+                fun entry(s: Snap, body: String) { val to = if (s.npc < 0) e else n; if (to.isNotEmpty()) to.append(','); to.append(body) }
+                if (first) {
+                    val what = HashMap<String, String?>()
+                    for (i in t.snaps.indices) what[t.snaps[i].n] = t.shown[i]
+                    for (s in state.values) if (area.has(s)) { inside.add(s.n); entry(s, whole(s, what[s.n])); s.row?.let { r -> if (r.at > since) listed[s.n] = r } }
+                } else {
+                    for (i in t.snaps.indices) {
+                        val s = t.snaps[i]
+                        val was = s.n in inside
+                        if (!area.has(s)) { if (was) { inside.remove(s.n); gone.add(s.n) }; continue }
+                        if (!was) { inside.add(s.n); entry(s, whole(s, t.shown[i])); s.row?.let { r -> if (r.at > since) listed[s.n] = r }; continue }
+                        delta(before[s.n], s, t.shown[i])?.let { entry(s, it) }
+                    }
+                    for (g in t.gone) if (inside.remove(g.n)) gone.add(g.n)
+                }
+                val shot = t.shots.filter { area.has(it["x"] as Int, it["y"] as Int) || it["from"] == area.follow || it["at"] == area.follow }
+                if (!first && e.isEmpty() && n.isEmpty() && gone.isEmpty() && shot.isEmpty()) continue
+                if (frames++ > 0) out.append(',')
+                out.append("{\"t\":").append(t.t).append(",\"e\":[").append(e).append("],\"n\":[").append(n).append(']')
+                if (first) out.append(",\"full\":1")
+                if (gone.isNotEmpty()) out.append(",\"gone\":").append(JSONValue.toJSONString(gone))
+                if (shot.isNotEmpty()) out.append(",\"p\":").append(JSONValue.toJSONString(shot))
+                out.append('}')
+                first = false
+            }
+            out.append("],")
+        } else for (t in window) { for (s in t.snaps) state[s.n] = s; for (g in t.gone) state.remove(g.n); last = t.t }
+        val people = state.values.filter { it.npc < 0 }
         val counts = linkedMapOf("people" to 0, "ai" to 0, "rl" to 0, "bots" to 0)
-        val last = window.lastOrNull()
-        last?.rows?.forEach { counts[it.kind] = (counts[it.kind] ?: 0) + 1 }
-        val roster = last?.let { f -> f.rows.map { listOf(it.key, it.x, it.y, it.z) } + f.rest.map { listOf(it.key, it.x, it.y, it.z) } } ?: emptyList()
-        return mapOf(
-            "now" to now, "delay" to DELAY_MS, "counts" to counts, "roster" to roster,
-            "players" to index.keys.map { k -> latest.getValue(k).let { r -> mapOf("n" to k, "name" to Views.title(k), "kind" to r.kind, "combat" to r.combat, "look" to r.look) } },
-            "frames" to window.map { f -> mapOf("t" to f.t, "p" to f.rows.map { r -> listOf(index.getValue(r.key), r.x, r.y, r.z) }) },
-        )
+        for (s in people) s.row?.kind?.let { counts[it] = (counts[it] ?: 0) + 1 }
+        out.append("\"now\":").append(at).append(",\"delay\":").append(DELAY_MS).append(",\"end\":").append(maxOf(last, after))
+        out.append(",\"counts\":").append(JSONValue.toJSONString(counts))
+        out.append(",\"players\":").append(JSONValue.toJSONString(listed.map { (k, r) -> mapOf("n" to k, "name" to Views.title(k), "kind" to r.kind, "combat" to r.combat, "look" to r.look) }))
+        if (roster) out.append(",\"roster\":").append(JSONValue.toJSONString(people.map { listOf(it.n, it.x, it.y, it.z) }))
+        return "{$out}"
+    }
+
+    private fun StringBuilder.member(name: String, value: Any?): StringBuilder { append(",\"").append(name).append("\":").append(JSONValue.toJSONString(value)); return this }
+
+    /** An entity whole: where it stands and faces, its hitpoints, whom it fights and faces, its icons, and what it showed. */
+    private fun whole(s: Snap, shown: String?): String {
+        val b = StringBuilder("{\"n\":").append(JSONValue.toJSONString(s.n))
+        b.member("x", s.x).member("y", s.y).member("z", s.z).member("hp", s.hp).member("maxHp", s.maxHp)
+        if (s.dir != null) b.member("dir", s.dir)
+        if (s.npc >= 0) b.member("id", s.npc).member("name", s.name)
+        if (s.target != null) b.member("target", s.target)
+        if (s.face != null) b.member("face", s.face)
+        if (s.faceX >= 0) b.member("faceAt", listOf(s.faceX, s.faceY))
+        if (s.head >= 0) b.member("head", s.head)
+        if (s.skull >= 0) b.member("skull", s.skull)
+        if (shown != null) b.append(',').append(shown)
+        return b.append('}').toString()
+    }
+
+    /** What changed of an entity since [was], and what it showed; null for nothing. */
+    private fun delta(was: Snap?, s: Snap, shown: String?): String? {
+        if (was == null) return whole(s, shown)
+        val b = StringBuilder("{\"n\":").append(JSONValue.toJSONString(s.n))
+        b.member("x", s.x).member("y", s.y).member("z", s.z)
+        val moved = was.x != s.x || was.y != s.y || was.z != s.z
+        var any = moved || shown != null
+        if (was.hp != s.hp || was.maxHp != s.maxHp) { b.member("hp", s.hp).member("maxHp", s.maxHp); any = true }
+        if (was.target != s.target) { b.member("target", s.target); any = true }
+        if (was.npc != s.npc) { b.member("id", s.npc).member("name", s.name); any = true }
+        if (was.head != s.head) { b.member("head", s.head.takeIf { it >= 0 }); any = true }
+        if (was.skull != s.skull) { b.member("skull", s.skull.takeIf { it >= 0 }); any = true }
+        if (was.row !== s.row && s.row != null) {
+            if (was.row?.look != s.row.look) b.member("look", s.row.look)
+            b.member("combat", s.row.combat).member("kind", s.row.kind)
+            any = true
+        }
+        if (!any) return null
+        if (shown != null) b.append(',').append(shown)
+        return b.append('}').toString()
     }
 
     /**

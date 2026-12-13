@@ -63,6 +63,14 @@ object Http {
         send(ex, status, bytes)
     }
 
+    /** JSON already written as text. */
+    fun jsonText(ex: HttpExchange, text: String, status: Int = 200) {
+        isolate(ex)
+        ex.responseHeaders.set("Content-Type", "application/json")
+        ex.responseHeaders.set("Cache-Control", "no-cache")
+        send(ex, status, text.toByteArray())
+    }
+
     /** JSON kept gzipped (a fight's replay): sent as it is to a page that takes gzip, unpacked for one that does not. */
     fun jsonGz(ex: HttpExchange, gz: ByteArray) {
         isolate(ex)

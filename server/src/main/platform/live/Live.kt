@@ -125,7 +125,11 @@ object Live {
         // the website's live map, five minutes behind: everyone's place and look, and one character's panels (LiveMap)
         open("/api/map/") { ex ->
             when (ex.requestURI.path) {
-                "/api/map/players" -> Http.json(ex, LiveMap.players())
+                "/api/map/players" -> Http.query(ex).let { q ->
+                    val box = q["box"]?.split(',')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 4 }
+                    val area = box?.let { (x0, y0, x1, y1) -> LiveMap.Area(x0, y0, x1, y1, q["follow"]?.take(12)?.let { Live.key(it) }) }
+                    Http.jsonText(ex, LiveMap.players(area, q["after"]?.toLongOrNull() ?: 0, q["since"]?.toLongOrNull() ?: 0, roster = area == null || q["roster"] != null))
+                }
                 "/api/map/player" -> LiveMap.player(Http.query(ex)["name"]?.take(12) ?: "")?.let { Http.json(ex, it) } ?: Http.json(ex, mapOf("error" to "not on the map"), 404)
                 else -> Http.notFound(ex)
             }

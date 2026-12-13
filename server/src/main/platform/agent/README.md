@@ -147,9 +147,11 @@ holds every route to its class.
 - `/api/prices*`, `/api/item-stats`, `/api/places`: for the client's plugins, no player data.
 - `/api/client/*`: the shipped jar, its version and notes, the friends' zips.
 - `/api/copilot/health`; `/api/hiscores/grid|history` without banks or positions; `/api/hiscores/table` (levels and XP only).
-- `/api/map/players|player` (`platform/live/LiveMap.kt`), for the website's live map: where each player stood five
-  minutes ago and how they looked, and one character's skills, worn items and pack as they were then (skills only for
-  a player who keeps their bank private); never the bank, never anything newer. One snapshot a second at most, shared.
+- `/api/map/players|player` (`platform/live/LiveMap.kt`), for the website's live map: every tick of the part of the
+  world a viewer looks at as a client was shown it five minutes ago (players and NPCs where they stood, what they
+  played, faced, said and took, how they looked, the projectiles), everyone's place then, and one character's skills,
+  worn items and pack as they were then (skills only for a player who keeps their bank private); never the bank, never
+  anything newer. Each question kept a second by the website, shared by whoever asks the same.
 - `/mcp`'s `world_info` call only (a stranger's body is read to 4 KB), and `GET /mcp/tools`: what a player's AI may call
   (`PlayerMcp.catalogue`, a sentence each), which the website lists.
 

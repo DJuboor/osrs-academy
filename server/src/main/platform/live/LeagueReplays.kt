@@ -297,12 +297,17 @@ object LeagueReplays {
      *  scenes it flies in; with none recording, nothing. */
     @JvmStatic fun projectile(p: core.game.node.entity.impl.Projectile) {
         if (scenes.isEmpty()) return
-        val from = p.sourceLocation ?: return
+        shot(p)?.let { flying.add(it) }
+    }
+
+    /** A projectile as clients get it, as a replay and the live map keep it; null for one from nowhere. */
+    internal fun shot(p: core.game.node.entity.impl.Projectile): Map<String, Any?>? {
+        val from = p.sourceLocation ?: return null
         val to = p.endLocation ?: p.victim?.location
         fun who(e: core.game.node.entity.Entity?) = when (e) { null -> null; is Player -> Live.key(e); else -> "#${e.index}" }
-        flying.add(linkedMapOf("id" to p.projectileId, "x" to from.x, "y" to from.y, "z" to from.z, "toX" to to?.x, "toY" to to?.y,
+        return linkedMapOf("id" to p.projectileId, "x" to from.x, "y" to from.y, "z" to from.z, "toX" to to?.x, "toY" to to?.y,
             "from" to who(p.source), "at" to who(p.victim), "startH" to p.startHeight, "endH" to p.endHeight, "delay" to p.startDelay,
-            "speed" to p.speed, "angle" to p.angle, "distance" to p.distance))
+            "speed" to p.speed, "angle" to p.angle, "distance" to p.distance)
     }
 
     /** Feed.capture's tick, on the game thread: each scene's frame. */

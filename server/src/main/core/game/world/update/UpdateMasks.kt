@@ -251,6 +251,9 @@ class UpdateMasks (val owner: Entity) {
     /** academy: this tick's flags with their contexts, read by the live page's feed (platform.live.Feed) before [reset]. */
     fun academyFlags(): List<Pair<EntityFlag, Any?>> = elements.filterNotNull().map { it.encoder.flag to it.context }
 
+    /** academy: the context of a synced flag (whom or where it faces) as a new observer gets it, or null; for the live map. */
+    fun academySynced(flag: EntityFlag): Any? = syncedElements.firstOrNull { it?.encoder?.flag == flag }?.context
+
     fun reset() {
         for (i in elements.indices) {
             elements[i] = null
