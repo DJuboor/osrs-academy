@@ -17,7 +17,8 @@
   "corp",
   "zuk",
   "kalphite-king",
-  "rise-of-the-six"
+  "rise-of-the-six",
+  "clan-wars"
  ],
  "seeds_sha256": {
   "duel-kits": "d9aee31769a94e2ab81970f7f745fb1b06c1f3689e733e8c27ccb49a31c3d1b3",
@@ -26,17 +27,658 @@
   "fight-pit": "41bbcb1c0b7830dfe612ee799e9beec7616536cdad8919a2122eb73bbf492653",
   "bounty-hunter": "56cfb20fe5b680b6dde964de8b1b9eea35dd5e72ab53d50f45cefc38c30f8d23",
   "wilderness": "cfb921d47f99fcb3e8bd9a0d4158b4ea5c59b03780bcd7117300e57e34871077",
-  "castle-wars": "744799c88078865145680462653ca0e623df190b1ada19ac0fafb784c81999e8",
+  "castle-wars": "2878ebaeb2e1dd170a905fcef2fe48bf15ef32b53c482db3c0a62547f6f167fc",
   "fist-of-guthix": "4a06af98f40523744e2cec12d88c6d0ac7ecde6863cfde66ed13ea8fbb4c7a25",
-  "stealing-creation": "f3cdabac8e243ea0700321a2f4706cb348fc083f68a986abee38c2ba2edf6fcf",
+  "stealing-creation": "48ee8e9e05dc52093fdd950e344f511b08ffc7c7d519dbe090cd6620bf614aed",
   "graardor": "41f4f12de547c9361cc800effc0fdb9953a25ccd4f9c153a1585cb7ec48472f4",
   "zilyana": "9e6eea2ea82b35706c103a3d5bafd852c7ba1ab12c4fe1bec31df522615a2895",
   "corp": "a970a8346816126fcd1c15c9f427e959ca5ca9645e64e8f4f1d185e60b80326a",
   "zuk": "d6c104c7400aa114809f50cd3e2e29f992a49c8e0285d59261a6a8c731791670",
   "kalphite-king": "ee14d7b12a66000fc0828969c6dc5337578499ad1e519abb314474fafd96e91c",
-  "rise-of-the-six": "4be27a458b6818bdfcc267831312e92a984dffee56805c7cfe3a73b44de26ca6"
+  "rise-of-the-six": "4be27a458b6818bdfcc267831312e92a984dffee56805c7cfe3a73b44de26ca6",
+  "clan-wars": "782d81a84062099de126e91c1fc386b74537e315f6cb77993cb41ee5aef08330"
  },
  "rows": [
+  {
+   "name": "claude-opus-5-5@max",
+   "kind": "bench",
+   "tasks": {
+    "duel-kits": {
+     "rating": 1259.8,
+     "lo": 1228.6,
+     "hi": 1290.8,
+     "games": 1408,
+     "win_share": 0.7855,
+     "score_share": 0.8125
+    },
+    "jad": {
+     "rating": 1361.2,
+     "lo": 1326.3,
+     "hi": 1400.9,
+     "games": 1408,
+     "win_share": 0.9112,
+     "score_share": 0.9155
+    },
+    "duel-byok": {
+     "rating": 1566.7,
+     "lo": 1524.5,
+     "hi": 1605.0,
+     "games": 1408,
+     "win_share": 0.9432,
+     "score_share": 0.9482
+    },
+    "fight-pit": {
+     "rating": 1098.6,
+     "lo": 1055.1,
+     "hi": 1137.1,
+     "games": 384,
+     "win_share": 0.6458,
+     "score_share": 0.6458
+    },
+    "bounty-hunter": {
+     "rating": 1075.5,
+     "lo": 1049.8,
+     "hi": 1100.6,
+     "games": 1408,
+     "win_share": 0.6733,
+     "score_share": 0.674
+    },
+    "wilderness": {
+     "rating": 1098.1,
+     "lo": 1066.2,
+     "hi": 1111.7,
+     "games": 1408,
+     "win_share": 0.544,
+     "score_share": 0.658
+    },
+    "castle-wars": {
+     "rating": 1284.4,
+     "lo": 1189.4,
+     "hi": 1392.4,
+     "games": 208,
+     "win_share": 0.851,
+     "score_share": 0.8534
+    },
+    "fist-of-guthix": {
+     "rating": 1169.3,
+     "lo": 1131.5,
+     "hi": 1200.2,
+     "games": 1056,
+     "win_share": 0.7642,
+     "score_share": 0.7652
+    },
+    "stealing-creation": {
+     "rating": 1721.2,
+     "lo": 1521.7,
+     "hi": 1770.3,
+     "games": 192,
+     "win_share": 0.9167,
+     "score_share": 0.9167
+    },
+    "graardor": {
+     "rating": 2113.9,
+     "lo": 1951.2,
+     "hi": 2110.8,
+     "games": 768,
+     "win_share": 0.957,
+     "score_share": 0.9772
+    },
+    "zilyana": {
+     "rating": 1186.8,
+     "lo": 1132.6,
+     "hi": 1244.6,
+     "games": 704,
+     "win_share": 0.8778,
+     "score_share": 0.8786
+    },
+    "corp": {
+     "rating": 2243.7,
+     "lo": 1951.0,
+     "hi": 2230.7,
+     "games": 176,
+     "win_share": 0.9716,
+     "score_share": 0.9744
+    },
+    "zuk": {
+     "rating": 1858.5,
+     "lo": 1713.5,
+     "hi": 1819.2,
+     "games": 1408,
+     "win_share": 0.8374,
+     "score_share": 0.9183
+    },
+    "kalphite-king": {
+     "rating": 1215.2,
+     "lo": 1152.9,
+     "hi": 1282.7,
+     "games": 352,
+     "win_share": 0.8722,
+     "score_share": 0.8722
+    },
+    "rise-of-the-six": {
+     "rating": 1201.5,
+     "lo": 1128.8,
+     "hi": 1290.7,
+     "games": 352,
+     "win_share": 0.8182,
+     "score_share": 0.8182
+    },
+    "clan-wars": {
+     "rating": 1732.2,
+     "lo": 1589.2,
+     "hi": 1822.9,
+     "games": 320,
+     "win_share": 0.95,
+     "score_share": 0.95
+    }
+   },
+   "model": "claude-opus-5-5",
+   "effort": "max",
+   "agent": "claude-code",
+   "sessions": [
+    {
+     "task": "duel-kits",
+     "job": "claude-opus-5-5_max-duel-kits-20261213-032138",
+     "fingerprint": "e2d4d2c9431931a2b1c775fa641bb262966814ddf514fed4db35115b0712d412",
+     "tokens": {
+      "input": 5774732,
+      "cached": 5654153,
+      "output": 68981
+     },
+     "cost_usd": 2.9928
+    },
+    {
+     "task": "jad",
+     "job": "claude-opus-5-5_max-jad-20261213-032138",
+     "fingerprint": "63cae1656f448346cb923b51c07798471a0ba0d7df7aecbfeb12180dfcf05a27",
+     "tokens": {
+      "input": 6110468,
+      "cached": 5955322,
+      "output": 75110
+     },
+     "cost_usd": 3.3138
+    },
+    {
+     "task": "duel-byok",
+     "job": "claude-opus-5-5_max-duel-byok-20261213-032138",
+     "fingerprint": "e325940d12c0d1518ff18e42f394f03924a31450cac039bf91a36339a565da4b",
+     "tokens": {
+      "input": 4165606,
+      "cached": 4052022,
+      "output": 57892
+     },
+     "cost_usd": 2.4226
+    },
+    {
+     "task": "fight-pit",
+     "job": "claude-opus-5-5_max-fight-pit-20261213-032138",
+     "fingerprint": "69e006ed6fe89f6f432b7ccb05e0eab3eb1aa906959eb3f7edc77ed1b9128c3e",
+     "tokens": {
+      "input": 5745695,
+      "cached": 5615887,
+      "output": 54946
+     },
+     "cost_usd": 2.7413
+    },
+    {
+     "task": "bounty-hunter",
+     "job": "claude-opus-5-5_max-bounty-hunter-20261213-032138",
+     "fingerprint": "8fb4dcc1884da1d2420f04a3d47919367b93a913757475553d9191559712d7ab",
+     "tokens": {
+      "input": 2087422,
+      "cached": 2014088,
+      "output": 35530
+     },
+     "cost_usd": 1.4068
+    },
+    {
+     "task": "wilderness",
+     "job": "claude-opus-5-5_max-wilderness-20261213-032138",
+     "fingerprint": "4bccc602a430e7a7880d2d7d107c36fed1be48d8883c49c75a295fb16b4fb951",
+     "tokens": {
+      "input": 4713584,
+      "cached": 4590123,
+      "output": 61886
+     },
+     "cost_usd": 2.6496
+    },
+    {
+     "task": "castle-wars",
+     "job": "claude-opus-5-5_max-castle-wars-20261213-032138",
+     "fingerprint": "e3a1d991655d463d8b8f24d60128c10af7d62e545f14ef0be568bde7160a5672",
+     "tokens": {
+      "input": 3313153,
+      "cached": 3220117,
+      "output": 43900
+     },
+     "cost_usd": 1.8942
+    },
+    {
+     "task": "fist-of-guthix",
+     "job": "claude-opus-5-5_max-fist-of-guthix-20261213-032138",
+     "fingerprint": "364a66cc4c1dc23912d08df114fb10e3bc77f6f9b51a69a705d25e87adc77291",
+     "tokens": {
+      "input": 4018154,
+      "cached": 3895828,
+      "output": 65241
+     },
+     "cost_usd": 2.5733
+    },
+    {
+     "task": "stealing-creation",
+     "job": "claude-opus-5-5_max-stealing-creation-20261213-032138",
+     "fingerprint": "8648cb1fed847329c1f334ab2ba8f0c29a0108ca7a36abf3523f9aa69eb4d9b2",
+     "tokens": {
+      "input": 3104494,
+      "cached": 3024382,
+      "output": 38285
+     },
+     "cost_usd": 1.691
+    },
+    {
+     "task": "graardor",
+     "job": "claude-opus-5-5_max-graardor-20261213-032138",
+     "fingerprint": "c9c4fdc7804af31e30d9ad8c1ad1c969eddc635c63c64be522428b43eb1daed5",
+     "tokens": {
+      "input": 5300968,
+      "cached": 5161825,
+      "output": 62268
+     },
+     "cost_usd": 2.8343
+    },
+    {
+     "task": "zilyana",
+     "job": "claude-opus-5-5_max-zilyana-20261213-032138",
+     "fingerprint": "85e8f1dad803971852bd3d8999f82e971ab819b53b99f8e4f5feb39fdd12cb03",
+     "tokens": {
+      "input": 3782039,
+      "cached": 3666114,
+      "output": 59248
+     },
+     "cost_usd": 2.3819
+    },
+    {
+     "task": "corp",
+     "job": "claude-opus-5-5_max-corp-20261213-032138",
+     "fingerprint": "8a8404352ff35c933093591f81199db88e76005a4257dc1e6b0de14f30c734a9",
+     "tokens": {
+      "input": 3219709,
+      "cached": 3102642,
+      "output": 57286
+     },
+     "cost_usd": 2.2345
+    },
+    {
+     "task": "zuk",
+     "job": "claude-opus-5-5_max-zuk-20261213-032138",
+     "fingerprint": "4d12c7bb23abd003e8299a69d344c3cc5712c49b9f4b2c10816973654feb251b",
+     "tokens": {
+      "input": 8042592,
+      "cached": 7842202,
+      "output": 77756
+     },
+     "cost_usd": 3.9251
+    },
+    {
+     "task": "kalphite-king",
+     "job": "claude-opus-5-5_max-kalphite-king-20261213-032138",
+     "fingerprint": "0bb32c7be3b8ed8908b900f0a3f001dd2365d4b7f3c5b59529b9ad365f3501c5",
+     "tokens": {
+      "input": 3246026,
+      "cached": 3142891,
+      "output": 40910
+     },
+     "cost_usd": 1.8593
+    },
+    {
+     "task": "rise-of-the-six",
+     "job": "claude-opus-5-5_max-rise-of-the-six-20261213-032138",
+     "fingerprint": "4329cb3d4d15af97059ce1f9c74b57a975de935baf86dcd2bac129d5bb4c52b7",
+     "tokens": {
+      "input": 5147889,
+      "cached": 5000693,
+      "output": 67347
+     },
+     "cost_usd": 2.9359
+    },
+    {
+     "task": "clan-wars",
+     "job": "claude-opus-5-5_max-clan-wars-20261213-032138",
+     "fingerprint": "ffe4b5afbb1d31ef95187c1675980f5607a2ee0d8fa9c4fa10338ac001dfab18",
+     "tokens": {
+      "input": 3347029,
+      "cached": 3263277,
+      "output": 44202
+     },
+     "cost_usd": 1.8717
+    }
+   ],
+   "headline": 1449.2,
+   "headline_lo": 1357.0,
+   "headline_hi": 1488.2,
+   "cost_usd": 2.48,
+   "rank": 1
+  },
+  {
+   "name": "claude-sonnet-5-5@max",
+   "kind": "bench",
+   "tasks": {
+    "duel-kits": {
+     "rating": 1269.7,
+     "lo": 1240.5,
+     "hi": 1297.3,
+     "games": 1408,
+     "win_share": 0.7912,
+     "score_share": 0.821
+    },
+    "jad": {
+     "rating": 1270.3,
+     "lo": 1238.0,
+     "hi": 1303.0,
+     "games": 1408,
+     "win_share": 0.8608,
+     "score_share": 0.864
+    },
+    "duel-byok": {
+     "rating": 1335.7,
+     "lo": 1294.2,
+     "hi": 1375.9,
+     "games": 1408,
+     "win_share": 0.8274,
+     "score_share": 0.8281
+    },
+    "fight-pit": {
+     "rating": 1199.1,
+     "lo": 1141.1,
+     "hi": 1251.5,
+     "games": 384,
+     "win_share": 0.776,
+     "score_share": 0.776
+    },
+    "bounty-hunter": {
+     "rating": 1215.2,
+     "lo": 1189.7,
+     "hi": 1249.1,
+     "games": 1408,
+     "win_share": 0.8189,
+     "score_share": 0.8189
+    },
+    "wilderness": {
+     "rating": 1140.7,
+     "lo": 1110.8,
+     "hi": 1153.6,
+     "games": 1408,
+     "win_share": 0.6314,
+     "score_share": 0.7113
+    },
+    "castle-wars": {
+     "rating": 1403.6,
+     "lo": 1317.4,
+     "hi": 1533.1,
+     "games": 208,
+     "win_share": 0.9231,
+     "score_share": 0.9231
+    },
+    "fist-of-guthix": {
+     "rating": 1223.8,
+     "lo": 1188.7,
+     "hi": 1255.1,
+     "games": 1056,
+     "win_share": 0.8097,
+     "score_share": 0.8116
+    },
+    "stealing-creation": {
+     "rating": 1748.5,
+     "lo": 1478.9,
+     "hi": 1795.1,
+     "games": 192,
+     "win_share": 0.9271,
+     "score_share": 0.9271
+    },
+    "graardor": {
+     "rating": 1947.4,
+     "lo": 1806.7,
+     "hi": 1941.4,
+     "games": 768,
+     "win_share": 0.9115,
+     "score_share": 0.9336
+    },
+    "zilyana": {
+     "rating": 1125.7,
+     "lo": 1079.5,
+     "hi": 1183.8,
+     "games": 704,
+     "win_share": 0.8366,
+     "score_share": 0.8366
+    },
+    "corp": {
+     "rating": 2056.7,
+     "lo": 1702.0,
+     "hi": 2061.0,
+     "games": 176,
+     "win_share": 0.9091,
+     "score_share": 0.9148
+    },
+    "zuk": {
+     "rating": 1843.9,
+     "lo": 1706.1,
+     "hi": 1804.8,
+     "games": 1408,
+     "win_share": 0.8331,
+     "score_share": 0.9123
+    },
+    "kalphite-king": {
+     "rating": 1229.6,
+     "lo": 1150.9,
+     "hi": 1309.0,
+     "games": 352,
+     "win_share": 0.8807,
+     "score_share": 0.8807
+    },
+    "rise-of-the-six": {
+     "rating": 1430.9,
+     "lo": 1344.5,
+     "hi": 1527.8,
+     "games": 352,
+     "win_share": 0.9318,
+     "score_share": 0.9318
+    },
+    "clan-wars": {
+     "rating": 1703.9,
+     "lo": 1554.2,
+     "hi": 1782.8,
+     "games": 320,
+     "win_share": 0.9406,
+     "score_share": 0.9406
+    }
+   },
+   "model": "claude-sonnet-5-5",
+   "effort": "max",
+   "agent": "claude-code",
+   "sessions": [
+    {
+     "task": "duel-kits",
+     "job": "claude-sonnet-5-5_max-duel-kits-20261213-042200",
+     "fingerprint": "e2d4d2c9431931a2b1c775fa641bb262966814ddf514fed4db35115b0712d412",
+     "tokens": {
+      "input": 7397826,
+      "cached": 7208464,
+      "output": 105546
+     },
+     "cost_usd": 2.155
+    },
+    {
+     "task": "jad",
+     "job": "claude-sonnet-5-5_max-jad-20261213-042200",
+     "fingerprint": "63cae1656f448346cb923b51c07798471a0ba0d7df7aecbfeb12180dfcf05a27",
+     "tokens": {
+      "input": 9873566,
+      "cached": 9657928,
+      "output": 111465
+     },
+     "cost_usd": 2.5117
+    },
+    {
+     "task": "duel-byok",
+     "job": "claude-sonnet-5-5_max-duel-byok-20261213-042200",
+     "fingerprint": "e325940d12c0d1518ff18e42f394f03924a31450cac039bf91a36339a565da4b",
+     "tokens": {
+      "input": 12040167,
+      "cached": 11810287,
+      "output": 118625
+     },
+     "cost_usd": 2.827
+    },
+    {
+     "task": "fight-pit",
+     "job": "claude-sonnet-5-5_max-fight-pit-20261213-042200",
+     "fingerprint": "69e006ed6fe89f6f432b7ccb05e0eab3eb1aa906959eb3f7edc77ed1b9128c3e",
+     "tokens": {
+      "input": 7268085,
+      "cached": 7086435,
+      "output": 92832
+     },
+     "cost_usd": 2.0003
+    },
+    {
+     "task": "bounty-hunter",
+     "job": "claude-sonnet-5-5_max-bounty-hunter-20261213-042200",
+     "fingerprint": "8fb4dcc1884da1d2420f04a3d47919367b93a913757475553d9191559712d7ab",
+     "tokens": {
+      "input": 7703698,
+      "cached": 7505609,
+      "output": 106786
+     },
+     "cost_usd": 2.2146
+    },
+    {
+     "task": "wilderness",
+     "job": "claude-sonnet-5-5_max-wilderness-20261213-042200",
+     "fingerprint": "4bccc602a430e7a7880d2d7d107c36fed1be48d8883c49c75a295fb16b4fb951",
+     "tokens": {
+      "input": 10430106,
+      "cached": 10216939,
+      "output": 100764
+     },
+     "cost_usd": 2.4557
+    },
+    {
+     "task": "castle-wars",
+     "job": "claude-sonnet-5-5_max-castle-wars-20261213-042200",
+     "fingerprint": "e3a1d991655d463d8b8f24d60128c10af7d62e545f14ef0be568bde7160a5672",
+     "tokens": {
+      "input": 5114789,
+      "cached": 4960054,
+      "output": 67431
+     },
+     "cost_usd": 1.4798
+    },
+    {
+     "task": "fist-of-guthix",
+     "job": "claude-sonnet-5-5_max-fist-of-guthix-20261213-042200",
+     "fingerprint": "364a66cc4c1dc23912d08df114fb10e3bc77f6f9b51a69a705d25e87adc77291",
+     "tokens": {
+      "input": 6079882,
+      "cached": 5907785,
+      "output": 96396
+     },
+     "cost_usd": 1.8989
+    },
+    {
+     "task": "stealing-creation",
+     "job": "claude-sonnet-5-5_max-stealing-creation-20261213-042200",
+     "fingerprint": "8648cb1fed847329c1f334ab2ba8f0c29a0108ca7a36abf3523f9aa69eb4d9b2",
+     "tokens": {
+      "input": 7024159,
+      "cached": 6845522,
+      "output": 83755
+     },
+     "cost_usd": 1.8794
+    },
+    {
+     "task": "graardor",
+     "job": "claude-sonnet-5-5_max-graardor-20261213-042200",
+     "fingerprint": "c9c4fdc7804af31e30d9ad8c1ad1c969eddc635c63c64be522428b43eb1daed5",
+     "tokens": {
+      "input": 12938883,
+      "cached": 12691530,
+      "output": 121674
+     },
+     "cost_usd": 2.9806
+    },
+    {
+     "task": "zilyana",
+     "job": "claude-sonnet-5-5_max-zilyana-20261213-042200",
+     "fingerprint": "85e8f1dad803971852bd3d8999f82e971ab819b53b99f8e4f5feb39fdd12cb03",
+     "tokens": {
+      "input": 8657131,
+      "cached": 8450700,
+      "output": 118312
+     },
+     "cost_usd": 2.4411
+    },
+    {
+     "task": "corp",
+     "job": "claude-sonnet-5-5_max-corp-20261213-042200",
+     "fingerprint": "8a8404352ff35c933093591f81199db88e76005a4257dc1e6b0de14f30c734a9",
+     "tokens": {
+      "input": 2947683,
+      "cached": 2823576,
+      "output": 59966
+     },
+     "cost_usd": 1.1302
+    },
+    {
+     "task": "zuk",
+     "job": "claude-sonnet-5-5_max-zuk-20261213-042200",
+     "fingerprint": "4d12c7bb23abd003e8299a69d344c3cc5712c49b9f4b2c10816973654feb251b",
+     "tokens": {
+      "input": 8060129,
+      "cached": 7846628,
+      "output": 117530
+     },
+     "cost_usd": 2.387
+    },
+    {
+     "task": "kalphite-king",
+     "job": "claude-sonnet-5-5_max-kalphite-king-20261213-042200",
+     "fingerprint": "0bb32c7be3b8ed8908b900f0a3f001dd2365d4b7f3c5b59529b9ad365f3501c5",
+     "tokens": {
+      "input": 3613240,
+      "cached": 3480629,
+      "output": 69221
+     },
+     "cost_usd": 1.3055
+    },
+    {
+     "task": "rise-of-the-six",
+     "job": "claude-sonnet-5-5_max-rise-of-the-six-20261213-042200",
+     "fingerprint": "4329cb3d4d15af97059ce1f9c74b57a975de935baf86dcd2bac129d5bb4c52b7",
+     "tokens": {
+      "input": 6908586,
+      "cached": 6740667,
+      "output": 88458
+     },
+     "cost_usd": 1.8945
+    },
+    {
+     "task": "clan-wars",
+     "job": "claude-sonnet-5-5_max-clan-wars-20261213-042200",
+     "fingerprint": "ffe4b5afbb1d31ef95187c1675980f5607a2ee0d8fa9c4fa10338ac001dfab18",
+     "tokens": {
+      "input": 13527963,
+      "cached": 13356171,
+      "output": 89844
+     },
+     "cost_usd": 2.5776
+    }
+   ],
+   "headline": 1446.5,
+   "headline_lo": 1346.4,
+   "headline_hi": 1489.0,
+   "cost_usd": 2.13,
+   "rank": 2
+  },
   {
    "name": "baseline",
    "kind": "panel",
@@ -45,121 +687,129 @@
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 896,
-     "win_share": 0.6607,
-     "score_share": 0.7227
+     "games": 1408,
+     "win_share": 0.4915,
+     "score_share": 0.5476
     },
     "jad": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 896,
-     "win_share": 0.8092,
-     "score_share": 0.8806
+     "games": 1408,
+     "win_share": 0.5774,
+     "score_share": 0.6669
     },
     "duel-byok": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 896,
-     "win_share": 0.7511,
-     "score_share": 0.7896
+     "games": 1408,
+     "win_share": 0.5412,
+     "score_share": 0.5721
     },
     "fight-pit": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 384,
-     "win_share": 0.6562,
-     "score_share": 0.6562
+     "win_share": 0.513,
+     "score_share": 0.5169
     },
     "bounty-hunter": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 896,
-     "win_share": 0.7277,
-     "score_share": 0.7294
+     "games": 1408,
+     "win_share": 0.5831,
+     "score_share": 0.5842
     },
     "wilderness": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 896,
-     "win_share": 0.5547,
-     "score_share": 0.6674
+     "games": 1408,
+     "win_share": 0.424,
+     "score_share": 0.5263
     },
     "castle-wars": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 168,
-     "win_share": 0.7798,
-     "score_share": 0.7946
+     "games": 208,
+     "win_share": 0.5096,
+     "score_share": 0.5938
     },
     "fist-of-guthix": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 672,
-     "win_share": 0.7679,
-     "score_share": 0.7716
+     "games": 1056,
+     "win_share": 0.6051,
+     "score_share": 0.6089
     },
     "stealing-creation": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 112,
-     "win_share": 0.8393,
-     "score_share": 0.8393
+     "games": 192,
+     "win_share": 0.6406,
+     "score_share": 0.6406
     },
     "graardor": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 448,
-     "win_share": 0.6763,
-     "score_share": 0.7489
+     "games": 768,
+     "win_share": 0.4727,
+     "score_share": 0.5573
     },
     "zilyana": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 448,
-     "win_share": 0.7723,
-     "score_share": 0.8449
+     "games": 704,
+     "win_share": 0.6918,
+     "score_share": 0.7379
     },
     "corp": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 112,
-     "win_share": 0.7411,
-     "score_share": 0.8125
+     "games": 176,
+     "win_share": 0.483,
+     "score_share": 0.5284
     },
     "zuk": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 896,
-     "win_share": 0.8516,
-     "score_share": 0.9235
+     "games": 1408,
+     "win_share": 0.5582,
+     "score_share": 0.6048
     },
     "kalphite-king": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 224,
-     "win_share": 0.8438,
-     "score_share": 0.9152
+     "games": 352,
+     "win_share": 0.6875,
+     "score_share": 0.733
     },
     "rise-of-the-six": {
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 224,
-     "win_share": 0.8571,
-     "score_share": 0.9286
+     "games": 352,
+     "win_share": 0.6648,
+     "score_share": 0.7102
+    },
+    "clan-wars": {
+     "rating": 1000.0,
+     "lo": 1000.0,
+     "hi": 1000.0,
+     "games": 320,
+     "win_share": 0.6281,
+     "score_share": 0.6281
     }
    },
    "headline": 1000.0,
@@ -168,128 +818,902 @@
    "cost_usd": null
   },
   {
+   "name": "claude-haiku-5-5@max",
+   "kind": "bench",
+   "tasks": {
+    "duel-kits": {
+     "rating": 1170.2,
+     "lo": 1142.2,
+     "hi": 1201.2,
+     "games": 1408,
+     "win_share": 0.701,
+     "score_share": 0.7283
+    },
+    "jad": {
+     "rating": 1104.5,
+     "lo": 1072.1,
+     "hi": 1131.5,
+     "games": 1408,
+     "win_share": 0.7308,
+     "score_share": 0.7479
+    },
+    "duel-byok": {
+     "rating": 868.7,
+     "lo": 840.2,
+     "hi": 897.8,
+     "games": 1408,
+     "win_share": 0.4624,
+     "score_share": 0.4666
+    },
+    "fight-pit": {
+     "rating": 1030.4,
+     "lo": 989.7,
+     "hi": 1087.3,
+     "games": 384,
+     "win_share": 0.5443,
+     "score_share": 0.5495
+    },
+    "bounty-hunter": {
+     "rating": 934.7,
+     "lo": 886.7,
+     "hi": 932.3,
+     "games": 1408,
+     "win_share": 0.4609,
+     "score_share": 0.5046
+    },
+    "wilderness": {
+     "rating": 1059.2,
+     "lo": 1020.1,
+     "hi": 1066.5,
+     "games": 1408,
+     "win_share": 0.4837,
+     "score_share": 0.6069
+    },
+    "castle-wars": {
+     "rating": 941.4,
+     "lo": 859.2,
+     "hi": 1001.6,
+     "games": 208,
+     "win_share": 0.4087,
+     "score_share": 0.5312
+    },
+    "fist-of-guthix": {
+     "rating": 921.5,
+     "lo": 880.2,
+     "hi": 949.1,
+     "games": 1056,
+     "win_share": 0.5341,
+     "score_share": 0.5374
+    },
+    "stealing-creation": {
+     "rating": 485.7,
+     "lo": 397.7,
+     "hi": 619.4,
+     "games": 192,
+     "win_share": 0.3594,
+     "score_share": 0.3594
+    },
+    "graardor": {
+     "rating": 897.3,
+     "lo": 860.8,
+     "hi": 938.4,
+     "games": 768,
+     "win_share": 0.4818,
+     "score_share": 0.485
+    },
+    "zilyana": {
+     "rating": 576.1,
+     "lo": 523.0,
+     "hi": 629.1,
+     "games": 704,
+     "win_share": 0.4105,
+     "score_share": 0.4126
+    },
+    "corp": {
+     "rating": 1474.4,
+     "lo": 1285.3,
+     "hi": 1525.4,
+     "games": 176,
+     "win_share": 0.7273,
+     "score_share": 0.7273
+    },
+    "zuk": {
+     "rating": 1232.9,
+     "lo": 1181.6,
+     "hi": 1263.7,
+     "games": 1408,
+     "win_share": 0.6946,
+     "score_share": 0.696
+    },
+    "kalphite-king": {
+     "rating": 524.1,
+     "lo": 459.5,
+     "hi": 638.7,
+     "games": 352,
+     "win_share": 0.4915,
+     "score_share": 0.4915
+    },
+    "rise-of-the-six": {
+     "rating": 1355.7,
+     "lo": 1268.4,
+     "hi": 1470.8,
+     "games": 352,
+     "win_share": 0.8977,
+     "score_share": 0.8977
+    },
+    "clan-wars": {
+     "rating": 671.2,
+     "lo": 577.7,
+     "hi": 759.1,
+     "games": 320,
+     "win_share": 0.4375,
+     "score_share": 0.4375
+    }
+   },
+   "model": "claude-haiku-5-5",
+   "effort": "max",
+   "agent": "claude-code",
+   "sessions": [
+    {
+     "task": "duel-kits",
+     "job": "claude-haiku-5-5_max-duel-kits-20261213-052432",
+     "fingerprint": "e2d4d2c9431931a2b1c775fa641bb262966814ddf514fed4db35115b0712d412",
+     "tokens": {
+      "input": 4871202,
+      "cached": 4728156,
+      "output": 91276
+     },
+     "cost_usd": 0.5328
+    },
+    {
+     "task": "jad",
+     "job": "claude-haiku-5-5_max-jad-20261213-052432",
+     "fingerprint": "63cae1656f448346cb923b51c07798471a0ba0d7df7aecbfeb12180dfcf05a27",
+     "tokens": {
+      "input": 6614422,
+      "cached": 6393248,
+      "output": 126718
+     },
+     "cost_usd": 0.7248
+    },
+    {
+     "task": "duel-byok",
+     "job": "claude-haiku-5-5_max-duel-byok-20261213-052432",
+     "fingerprint": "e325940d12c0d1518ff18e42f394f03924a31450cac039bf91a36339a565da4b",
+     "tokens": {
+      "input": 4364813,
+      "cached": 4237696,
+      "output": 81118
+     },
+     "cost_usd": 0.477
+    },
+    {
+     "task": "fight-pit",
+     "job": "claude-haiku-5-5_max-fight-pit-20261213-052432",
+     "fingerprint": "69e006ed6fe89f6f432b7ccb05e0eab3eb1aa906959eb3f7edc77ed1b9128c3e",
+     "tokens": {
+      "input": 3456763,
+      "cached": 3338736,
+      "output": 79661
+     },
+     "cost_usd": 0.3855
+    },
+    {
+     "task": "bounty-hunter",
+     "job": "claude-haiku-5-5_max-bounty-hunter-20261213-052432",
+     "fingerprint": "8fb4dcc1884da1d2420f04a3d47919367b93a913757475553d9191559712d7ab",
+     "tokens": {
+      "input": 3203908,
+      "cached": 3080788,
+      "output": 82638
+     },
+     "cost_usd": 0.3617
+    },
+    {
+     "task": "wilderness",
+     "job": "claude-haiku-5-5_max-wilderness-20261213-052432",
+     "fingerprint": "4bccc602a430e7a7880d2d7d107c36fed1be48d8883c49c75a295fb16b4fb951",
+     "tokens": {
+      "input": 4572581,
+      "cached": 4415341,
+      "output": 100919
+     },
+     "cost_usd": 0.5077
+    },
+    {
+     "task": "castle-wars",
+     "job": "claude-haiku-5-5_max-castle-wars-20261213-052432",
+     "fingerprint": "e3a1d991655d463d8b8f24d60128c10af7d62e545f14ef0be568bde7160a5672",
+     "tokens": {
+      "input": 4296087,
+      "cached": 4162738,
+      "output": 81128
+     },
+     "cost_usd": 0.4702
+    },
+    {
+     "task": "fist-of-guthix",
+     "job": "claude-haiku-5-5_max-fist-of-guthix-20261213-052432",
+     "fingerprint": "364a66cc4c1dc23912d08df114fb10e3bc77f6f9b51a69a705d25e87adc77291",
+     "tokens": {
+      "input": 2421453,
+      "cached": 2315320,
+      "output": 67849
+     },
+     "cost_usd": 0.2761
+    },
+    {
+     "task": "stealing-creation",
+     "job": "claude-haiku-5-5_max-stealing-creation-20261213-052432",
+     "fingerprint": "8648cb1fed847329c1f334ab2ba8f0c29a0108ca7a36abf3523f9aa69eb4d9b2",
+     "tokens": {
+      "input": 2654049,
+      "cached": 2542254,
+      "output": 71173
+     },
+     "cost_usd": 0.301
+    },
+    {
+     "task": "graardor",
+     "job": "claude-haiku-5-5_max-graardor-20261213-052432",
+     "fingerprint": "c9c4fdc7804af31e30d9ad8c1ad1c969eddc635c63c64be522428b43eb1daed5",
+     "tokens": {
+      "input": 2635928,
+      "cached": 2533559,
+      "output": 60213
+     },
+     "cost_usd": 0.2937
+    },
+    {
+     "task": "zilyana",
+     "job": "claude-haiku-5-5_max-zilyana-20261213-052432",
+     "fingerprint": "85e8f1dad803971852bd3d8999f82e971ab819b53b99f8e4f5feb39fdd12cb03",
+     "tokens": {
+      "input": 4244626,
+      "cached": 4101674,
+      "output": 97331
+     },
+     "cost_usd": 0.4731
+    },
+    {
+     "task": "corp",
+     "job": "claude-haiku-5-5_max-corp-20261213-052432",
+     "fingerprint": "8a8404352ff35c933093591f81199db88e76005a4257dc1e6b0de14f30c734a9",
+     "tokens": {
+      "input": 2139410,
+      "cached": 2048302,
+      "output": 59174
+     },
+     "cost_usd": 0.2435
+    },
+    {
+     "task": "zuk",
+     "job": "claude-haiku-5-5_max-zuk-20261213-052432",
+     "fingerprint": "4d12c7bb23abd003e8299a69d344c3cc5712c49b9f4b2c10816973654feb251b",
+     "tokens": {
+      "input": 6580292,
+      "cached": 6381462,
+      "output": 148301
+     },
+     "cost_usd": 0.7322
+    },
+    {
+     "task": "kalphite-king",
+     "job": "claude-haiku-5-5_max-kalphite-king-20261213-052432",
+     "fingerprint": "0bb32c7be3b8ed8908b900f0a3f001dd2365d4b7f3c5b59529b9ad365f3501c5",
+     "tokens": {
+      "input": 4691255,
+      "cached": 4541823,
+      "output": 102993
+     },
+     "cost_usd": 0.5206
+    },
+    {
+     "task": "rise-of-the-six",
+     "job": "claude-haiku-5-5_max-rise-of-the-six-20261213-052432",
+     "fingerprint": "4329cb3d4d15af97059ce1f9c74b57a975de935baf86dcd2bac129d5bb4c52b7",
+     "tokens": {
+      "input": 2532538,
+      "cached": 2435887,
+      "output": 56944
+     },
+     "cost_usd": 0.2817
+    },
+    {
+     "task": "clan-wars",
+     "job": "claude-haiku-5-5_max-clan-wars-20261213-052432",
+     "fingerprint": "ffe4b5afbb1d31ef95187c1675980f5607a2ee0d8fa9c4fa10338ac001dfab18",
+     "tokens": {
+      "input": 3422492,
+      "cached": 3295538,
+      "output": 71646
+     },
+     "cost_usd": 0.3781
+    }
+   ],
+   "headline": 953.0,
+   "headline_lo": 890.3,
+   "headline_hi": 1007.0,
+   "cost_usd": 0.43,
+   "rank": 3
+  },
+  {
+   "name": "lagged",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 897.1,
+     "lo": 864.6,
+     "hi": 923.3,
+     "games": 1408,
+     "win_share": 0.392,
+     "score_share": 0.4389
+    },
+    "jad": {
+     "rating": 220.9,
+     "lo": 171.7,
+     "hi": 275.8,
+     "games": 1408,
+     "win_share": 0.1513,
+     "score_share": 0.1701
+    },
+    "duel-byok": {
+     "rating": 867.4,
+     "lo": 838.6,
+     "hi": 901.1,
+     "games": 1408,
+     "win_share": 0.4418,
+     "score_share": 0.4656
+    },
+    "fight-pit": {
+     "rating": 861.4,
+     "lo": 814.6,
+     "hi": 905.2,
+     "games": 384,
+     "win_share": 0.3073,
+     "score_share": 0.3086
+    },
+    "bounty-hunter": {
+     "rating": 875.6,
+     "lo": 853.2,
+     "hi": 903.0,
+     "games": 1408,
+     "win_share": 0.4339,
+     "score_share": 0.4339
+    },
+    "wilderness": {
+     "rating": 940.0,
+     "lo": 918.6,
+     "hi": 961.8,
+     "games": 1408,
+     "win_share": 0.3423,
+     "score_share": 0.4442
+    },
+    "castle-wars": {
+     "rating": 1000.0,
+     "lo": 936.3,
+     "hi": 1079.2,
+     "games": 208,
+     "win_share": 0.5433,
+     "score_share": 0.5938
+    },
+    "fist-of-guthix": {
+     "rating": 776.3,
+     "lo": 744.4,
+     "hi": 810.2,
+     "games": 1056,
+     "win_share": 0.4157,
+     "score_share": 0.4181
+    },
+    "stealing-creation": {
+     "rating": 971.9,
+     "lo": 870.9,
+     "hi": 1092.4,
+     "games": 192,
+     "win_share": 0.625,
+     "score_share": 0.625
+    },
+    "graardor": {
+     "rating": 742.2,
+     "lo": 695.5,
+     "hi": 791.8,
+     "games": 768,
+     "win_share": 0.3802,
+     "score_share": 0.3835
+    },
+    "zilyana": {
+     "rating": 588.0,
+     "lo": 527.5,
+     "hi": 641.8,
+     "games": 704,
+     "win_share": 0.419,
+     "score_share": 0.4205
+    },
+    "corp": {
+     "rating": 841.8,
+     "lo": 746.9,
+     "hi": 941.8,
+     "games": 176,
+     "win_share": 0.4261,
+     "score_share": 0.4261
+    },
+    "zuk": {
+     "rating": 202.2,
+     "lo": 185.9,
+     "hi": 300.6,
+     "games": 1408,
+     "win_share": 0.2138,
+     "score_share": 0.2798
+    },
+    "kalphite-king": {
+     "rating": 674.8,
+     "lo": 566.7,
+     "hi": 764.3,
+     "games": 352,
+     "win_share": 0.554,
+     "score_share": 0.554
+    },
+    "rise-of-the-six": {
+     "rating": 213.9,
+     "lo": 143.1,
+     "hi": 355.9,
+     "games": 352,
+     "win_share": 0.2869,
+     "score_share": 0.3011
+    },
+    "clan-wars": {
+     "rating": 990.6,
+     "lo": 919.4,
+     "hi": 1060.1,
+     "games": 320,
+     "win_share": 0.6219,
+     "score_share": 0.6219
+    }
+   },
+   "headline": 729.0,
+   "headline_lo": 674.9,
+   "headline_hi": 794.3,
+   "cost_usd": null
+  },
+  {
+   "name": "r39-v4p-s2-u01114",
+   "kind": "reference",
+   "tasks": {
+    "duel-kits": {
+     "rating": 1110.4,
+     "lo": 1083.8,
+     "hi": 1133.9,
+     "games": 1408,
+     "win_share": 0.6186,
+     "score_share": 0.6665
+    },
+    "jad": {
+     "rating": 812.2,
+     "lo": 786.7,
+     "hi": 840.5,
+     "games": 1408,
+     "win_share": 0.5291,
+     "score_share": 0.5302
+    },
+    "duel-byok": {
+     "rating": 1213.7,
+     "lo": 1180.4,
+     "hi": 1243.7,
+     "games": 1408,
+     "win_share": 0.7166,
+     "score_share": 0.7425
+    },
+    "fight-pit": {
+     "rating": 1069.7,
+     "lo": 1026.6,
+     "hi": 1110.0,
+     "games": 384,
+     "win_share": 0.6068,
+     "score_share": 0.6068
+    },
+    "bounty-hunter": {
+     "rating": 1172.3,
+     "lo": 1127.3,
+     "hi": 1196.1,
+     "games": 1408,
+     "win_share": 0.7635,
+     "score_share": 0.7784
+    },
+    "wilderness": {
+     "rating": 1150.5,
+     "lo": 1114.5,
+     "hi": 1157.1,
+     "games": 1408,
+     "win_share": 0.593,
+     "score_share": 0.723
+    },
+    "castle-wars": {
+     "rating": 205.6,
+     "lo": 108.2,
+     "hi": 367.2,
+     "games": 208,
+     "win_share": 0.0817,
+     "score_share": 0.1202
+    },
+    "fist-of-guthix": {
+     "rating": 1196.6,
+     "lo": 1157.1,
+     "hi": 1236.3,
+     "games": 1056,
+     "win_share": 0.786,
+     "score_share": 0.7888
+    },
+    "stealing-creation": {
+     "rating": 209.3,
+     "lo": 114.3,
+     "hi": 381.6,
+     "games": 192,
+     "win_share": 0.2188,
+     "score_share": 0.2188
+    },
+    "graardor": {
+     "rating": 1537.7,
+     "lo": 1441.1,
+     "hi": 1570.8,
+     "games": 768,
+     "win_share": 0.8177,
+     "score_share": 0.821
+    },
+    "zilyana": {
+     "rating": 898.5,
+     "lo": 852.3,
+     "hi": 956.5,
+     "games": 704,
+     "win_share": 0.6463,
+     "score_share": 0.6534
+    },
+    "corp": {
+     "rating": 711.0,
+     "lo": 613.6,
+     "hi": 819.5,
+     "games": 176,
+     "win_share": 0.3409,
+     "score_share": 0.3409
+    },
+    "zuk": {
+     "rating": -68.6,
+     "lo": -61.6,
+     "hi": 54.4,
+     "games": 1408,
+     "win_share": 0.0,
+     "score_share": 0.1218
+    },
+    "kalphite-king": {
+     "rating": 6.0,
+     "lo": -80.6,
+     "hi": 205.3,
+     "games": 352,
+     "win_share": 0.3267,
+     "score_share": 0.331
+    },
+    "rise-of-the-six": {
+     "rating": 158.1,
+     "lo": 92.2,
+     "hi": 314.1,
+     "games": 352,
+     "win_share": 0.2415,
+     "score_share": 0.2599
+    },
+    "clan-wars": {
+     "rating": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "status": "does not play clan-wars: ValueError: no entity mapping for the clanwars space"
+    }
+   },
+   "headline": 711.4,
+   "headline_lo": 659.7,
+   "headline_hi": 786.7,
+   "cost_usd": null
+  },
+  {
+   "name": "sparring",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 610.3,
+     "lo": 576.2,
+     "hi": 640.3,
+     "games": 1408,
+     "win_share": 0.1733,
+     "score_share": 0.1914
+    },
+    "jad": {
+     "rating": 365.1,
+     "lo": 324.0,
+     "hi": 411.1,
+     "games": 1408,
+     "win_share": 0.2642,
+     "score_share": 0.2656
+    },
+    "duel-byok": {
+     "rating": 584.4,
+     "lo": 539.5,
+     "hi": 623.0,
+     "games": 1408,
+     "win_share": 0.2678,
+     "score_share": 0.2706
+    },
+    "fight-pit": {
+     "rating": 785.9,
+     "lo": 734.2,
+     "hi": 829.0,
+     "games": 384,
+     "win_share": 0.2318,
+     "score_share": 0.2318
+    },
+    "bounty-hunter": {
+     "rating": 828.1,
+     "lo": 806.9,
+     "hi": 856.4,
+     "games": 1408,
+     "win_share": 0.3793,
+     "score_share": 0.3796
+    },
+    "wilderness": {
+     "rating": 904.8,
+     "lo": 884.2,
+     "hi": 930.6,
+     "games": 1408,
+     "win_share": 0.2976,
+     "score_share": 0.3974
+    },
+    "castle-wars": {
+     "rating": 868.6,
+     "lo": 787.9,
+     "hi": 934.9,
+     "games": 208,
+     "win_share": 0.4087,
+     "score_share": 0.4567
+    },
+    "fist-of-guthix": {
+     "rating": 661.2,
+     "lo": 609.8,
+     "hi": 712.6,
+     "games": 1056,
+     "win_share": 0.3362,
+     "score_share": 0.3395
+    },
+    "stealing-creation": {
+     "rating": 369.0,
+     "lo": 274.4,
+     "hi": 523.4,
+     "games": 192,
+     "win_share": 0.2969,
+     "score_share": 0.2969
+    },
+    "graardor": {
+     "rating": 531.5,
+     "lo": 477.7,
+     "hi": 597.9,
+     "games": 768,
+     "win_share": 0.2708,
+     "score_share": 0.2734
+    },
+    "zilyana": {
+     "rating": 443.9,
+     "lo": 394.9,
+     "hi": 501.4,
+     "games": 704,
+     "win_share": 0.331,
+     "score_share": 0.3317
+    },
+    "corp": {
+     "rating": 293.9,
+     "lo": 168.9,
+     "hi": 464.5,
+     "games": 176,
+     "win_share": 0.1307,
+     "score_share": 0.1307
+    },
+    "zuk": {
+     "rating": 449.1,
+     "lo": 440.4,
+     "hi": 560.8,
+     "games": 1408,
+     "win_share": 0.397,
+     "score_share": 0.4059
+    },
+    "kalphite-king": {
+     "rating": -94.5,
+     "lo": -143.0,
+     "hi": 159.1,
+     "games": 352,
+     "win_share": 0.2955,
+     "score_share": 0.2983
+    },
+    "rise-of-the-six": {
+     "rating": 251.1,
+     "lo": 178.8,
+     "hi": 389.0,
+     "games": 352,
+     "win_share": 0.3182,
+     "score_share": 0.3281
+    },
+    "clan-wars": {
+     "rating": 292.3,
+     "lo": 222.6,
+     "hi": 486.5,
+     "games": 320,
+     "win_share": 0.3094,
+     "score_share": 0.3094
+    }
+   },
+   "headline": 509.0,
+   "headline_lo": 454.8,
+   "headline_hi": 601.3,
+   "cost_usd": null
+  },
+  {
+   "name": "starter",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 794.8,
+     "lo": 762.7,
+     "hi": 822.0,
+     "games": 1408,
+     "win_share": 0.3374,
+     "score_share": 0.3395
+    },
+    "jad": {
+     "rating": 295.3,
+     "lo": 254.6,
+     "hi": 354.9,
+     "games": 1408,
+     "win_share": 0.2074,
+     "score_share": 0.2195
+    },
+    "duel-byok": {
+     "rating": 480.6,
+     "lo": 435.9,
+     "hi": 522.4,
+     "games": 1408,
+     "win_share": 0.2102,
+     "score_share": 0.212
+    },
+    "fight-pit": {
+     "rating": 983.2,
+     "lo": 940.0,
+     "hi": 1029.4,
+     "games": 384,
+     "win_share": 0.487,
+     "score_share": 0.4948
+    },
+    "bounty-hunter": {
+     "rating": 840.4,
+     "lo": 816.2,
+     "hi": 868.1,
+     "games": 1408,
+     "win_share": 0.3935,
+     "score_share": 0.3935
+    },
+    "wilderness": {
+     "rating": 896.1,
+     "lo": 869.3,
+     "hi": 917.9,
+     "games": 1408,
+     "win_share": 0.282,
+     "score_share": 0.386
+    },
+    "castle-wars": {
+     "rating": 856.2,
+     "lo": 828.1,
+     "hi": 957.2,
+     "games": 208,
+     "win_share": 0.2356,
+     "score_share": 0.4447
+    },
+    "fist-of-guthix": {
+     "rating": 430.5,
+     "lo": 369.0,
+     "hi": 476.9,
+     "games": 1056,
+     "win_share": 0.2235,
+     "score_share": 0.2268
+    },
+    "stealing-creation": {
+     "rating": 408.2,
+     "lo": 315.3,
+     "hi": 572.0,
+     "games": 192,
+     "win_share": 0.3177,
+     "score_share": 0.3177
+    },
+    "graardor": {
+     "rating": 340.5,
+     "lo": 270.8,
+     "hi": 435.5,
+     "games": 768,
+     "win_share": 0.1979,
+     "score_share": 0.2005
+    },
+    "zilyana": {
+     "rating": 185.5,
+     "lo": 104.2,
+     "hi": 253.1,
+     "games": 704,
+     "win_share": 0.206,
+     "score_share": 0.2109
+    },
+    "corp": {
+     "rating": 807.6,
+     "lo": 715.6,
+     "hi": 912.0,
+     "games": 176,
+     "win_share": 0.4034,
+     "score_share": 0.4034
+    },
+    "zuk": {
+     "rating": 273.4,
+     "lo": 269.2,
+     "hi": 385.1,
+     "games": 1408,
+     "win_share": 0.2763,
+     "score_share": 0.3196
+    },
+    "kalphite-king": {
+     "rating": -521.6,
+     "lo": -553.5,
+     "hi": -250.4,
+     "games": 352,
+     "win_share": 0.1534,
+     "score_share": 0.1705
+    },
+    "rise-of-the-six": {
+     "rating": 158.1,
+     "lo": 84.4,
+     "hi": 311.3,
+     "games": 352,
+     "win_share": 0.2358,
+     "score_share": 0.2599
+    },
+    "clan-wars": {
+     "rating": -220.8,
+     "lo": -238.5,
+     "hi": 76.2,
+     "games": 320,
+     "win_share": 0.2,
+     "score_share": 0.2
+    }
+   },
+   "headline": 438.0,
+   "headline_lo": 390.2,
+   "headline_hi": 540.2,
+   "cost_usd": null
+  },
+  {
    "name": "oracle",
    "kind": "check",
    "tasks": {
-    "duel-kits": {
-     "rating": 994.2,
-     "lo": 957.5,
-     "hi": 1027.1,
-     "games": 896,
-     "win_share": 0.6574,
-     "score_share": 0.716
-    },
-    "jad": {
-     "rating": 1000.0,
-     "lo": 970.2,
-     "hi": 1028.3,
-     "games": 896,
-     "win_share": 0.8092,
-     "score_share": 0.8806
-    },
-    "duel-byok": {
-     "rating": 1004.5,
-     "lo": 972.8,
-     "hi": 1039.1,
-     "games": 896,
-     "win_share": 0.7545,
-     "score_share": 0.7935
-    },
-    "fight-pit": {
-     "rating": 996.0,
-     "lo": 942.9,
-     "hi": 1034.0,
-     "games": 384,
-     "win_share": 0.6484,
-     "score_share": 0.6497
-    },
-    "bounty-hunter": {
-     "rating": 972.8,
-     "lo": 940.3,
-     "hi": 1005.1,
-     "games": 896,
-     "win_share": 0.6975,
-     "score_share": 0.6992
-    },
-    "wilderness": {
-     "rating": 999.6,
-     "lo": 971.8,
-     "hi": 1020.5,
-     "games": 896,
-     "win_share": 0.5435,
-     "score_share": 0.6669
-    },
     "castle-wars": {
-     "rating": 1032.0,
-     "lo": 921.0,
-     "hi": 1089.4,
-     "games": 168,
-     "win_share": 0.7976,
-     "score_share": 0.8244
-    },
-    "fist-of-guthix": {
-     "rating": 996.8,
-     "lo": 942.4,
-     "hi": 1042.7,
-     "games": 672,
-     "win_share": 0.7664,
-     "score_share": 0.7686
+     "rating": 1006.8,
+     "lo": 962.4,
+     "hi": 1064.8,
+     "games": 208,
+     "win_share": 0.5288,
+     "score_share": 0.601
     },
     "stealing-creation": {
-     "rating": 963.4,
-     "lo": 857.8,
-     "hi": 1116.2,
-     "games": 112,
-     "win_share": 0.8125,
-     "score_share": 0.8125
+     "rating": 907.8,
+     "lo": 823.1,
+     "hi": 1000.0,
+     "games": 192,
+     "win_share": 0.5885,
+     "score_share": 0.5885
     },
-    "graardor": {
-     "rating": 1000.0,
-     "lo": 962.0,
-     "hi": 1035.1,
-     "games": 448,
-     "win_share": 0.6763,
-     "score_share": 0.7489
-    },
-    "zilyana": {
-     "rating": 1000.0,
-     "lo": 965.4,
-     "hi": 1042.4,
-     "games": 448,
-     "win_share": 0.7723,
-     "score_share": 0.8449
-    },
-    "corp": {
-     "rating": 1000.0,
-     "lo": 932.6,
-     "hi": 1088.8,
-     "games": 112,
-     "win_share": 0.7411,
-     "score_share": 0.8125
-    },
-    "zuk": {
-     "rating": 1000.0,
-     "lo": 982.3,
-     "hi": 1013.1,
-     "games": 896,
-     "win_share": 0.8516,
-     "score_share": 0.9235
-    },
-    "kalphite-king": {
-     "rating": 1000.0,
-     "lo": 956.6,
-     "hi": 1040.3,
-     "games": 224,
-     "win_share": 0.8438,
-     "score_share": 0.9152
-    },
-    "rise-of-the-six": {
-     "rating": 1000.0,
-     "lo": 971.2,
-     "hi": 1023.7,
-     "games": 224,
-     "win_share": 0.8571,
-     "score_share": 0.9286
+    "clan-wars": {
+     "rating": 1056.9,
+     "lo": 976.4,
+     "hi": 1149.1,
+     "games": 320,
+     "win_share": 0.6656,
+     "score_share": 0.6656
     }
    },
    "model": "",
@@ -297,8 +1721,755 @@
    "agent": "oracle",
    "sessions": [
     {
+     "task": "castle-wars",
+     "job": "oracle-castle-wars-20261213-025448",
+     "fingerprint": "e3a1d991655d463d8b8f24d60128c10af7d62e545f14ef0be568bde7160a5672",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
+    },
+    {
+     "task": "stealing-creation",
+     "job": "oracle-stealing-creation-20261213-025448",
+     "fingerprint": "8648cb1fed847329c1f334ab2ba8f0c29a0108ca7a36abf3523f9aa69eb4d9b2",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
+    },
+    {
+     "task": "clan-wars",
+     "job": "oracle-clan-wars-20261213-025448",
+     "fingerprint": "ffe4b5afbb1d31ef95187c1675980f5607a2ee0d8fa9c4fa10338ac001dfab18",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
+    }
+   ],
+   "headline": 185.7,
+   "headline_lo": 172.6,
+   "headline_hi": 200.9,
+   "cost_usd": null
+  },
+  {
+   "name": "rando",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 647.9,
+     "lo": 605.5,
+     "hi": 673.5,
+     "games": 1408,
+     "win_share": 0.2166,
+     "score_share": 0.218
+    },
+    "jad": {
+     "rating": 266.1,
+     "lo": 215.3,
+     "hi": 321.8,
+     "games": 1408,
+     "win_share": 0.1875,
+     "score_share": 0.1999
+    },
+    "duel-byok": {
+     "rating": 367.0,
+     "lo": 315.5,
+     "hi": 422.5,
+     "games": 1408,
+     "win_share": 0.1562,
+     "score_share": 0.1573
+    },
+    "fight-pit": {
+     "rating": 867.7,
+     "lo": 824.2,
+     "hi": 907.9,
+     "games": 384,
+     "win_share": 0.3333,
+     "score_share": 0.3398
+    },
+    "bounty-hunter": {
+     "rating": 459.7,
+     "lo": 466.3,
+     "hi": 532.1,
+     "games": 1408,
+     "win_share": 0.0384,
+     "score_share": 0.0824
+    },
+    "wilderness": {
+     "rating": 706.4,
+     "lo": 708.2,
+     "hi": 754.2,
+     "games": 1408,
+     "win_share": 0.017,
+     "score_share": 0.174
+    },
+    "castle-wars": {
+     "rating": -36.6,
+     "lo": -31.1,
+     "hi": 241.0,
+     "games": 208,
+     "win_share": 0.0,
+     "score_share": 0.0409
+    },
+    "fist-of-guthix": {
+     "rating": -501.1,
+     "lo": -530.3,
+     "hi": -251.9,
+     "games": 1056,
+     "win_share": 0.0189,
+     "score_share": 0.0549
+    },
+    "stealing-creation": {
+     "rating": -192.2,
+     "lo": -346.2,
+     "hi": 9.3,
+     "games": 192,
+     "win_share": 0.0938,
+     "score_share": 0.0938
+    },
+    "graardor": {
+     "rating": -262.4,
+     "lo": -342.6,
+     "hi": -60.2,
+     "games": 768,
+     "win_share": 0.0664,
+     "score_share": 0.0723
+    },
+    "zilyana": {
+     "rating": -258.7,
+     "lo": -348.8,
+     "hi": -126.7,
+     "games": 704,
+     "win_share": 0.0511,
+     "score_share": 0.0767
+    },
+    "corp": {
+     "rating": 401.6,
+     "lo": 258.2,
+     "hi": 537.7,
+     "games": 176,
+     "win_share": 0.1761,
+     "score_share": 0.1761
+    },
+    "zuk": {
+     "rating": -68.6,
+     "lo": -60.7,
+     "hi": 57.6,
+     "games": 1408,
+     "win_share": 0.0,
+     "score_share": 0.1218
+    },
+    "kalphite-king": {
+     "rating": -806.4,
+     "lo": -848.9,
+     "hi": -502.8,
+     "games": 352,
+     "win_share": 0.0511,
+     "score_share": 0.081
+    },
+    "rise-of-the-six": {
+     "rating": -197.2,
+     "lo": -251.2,
+     "hi": -44.3,
+     "games": 352,
+     "win_share": 0.0142,
+     "score_share": 0.0497
+    },
+    "clan-wars": {
+     "rating": -851.9,
+     "lo": -784.6,
+     "hi": -399.1,
+     "games": 320,
+     "win_share": 0.05,
+     "score_share": 0.075
+    }
+   },
+   "headline": 33.8,
+   "headline_lo": -9.4,
+   "headline_hi": 192.0,
+   "cost_usd": null
+  },
+  {
+   "name": "donut",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 300.1,
+     "lo": 248.1,
+     "hi": 346.3,
+     "games": 1408,
+     "win_share": 0.0376,
+     "score_share": 0.0376
+    },
+    "jad": {
+     "rating": 102.0,
+     "lo": 56.1,
+     "hi": 153.4,
+     "games": 1408,
+     "win_share": 0.0803,
+     "score_share": 0.098
+    },
+    "duel-byok": {
+     "rating": -524.2,
+     "lo": -748.6,
+     "hi": -310.4,
+     "games": 1408,
+     "win_share": 0.0007,
+     "score_share": 0.0007
+    },
+    "fight-pit": {
+     "rating": 923.7,
+     "lo": 878.2,
+     "hi": 970.1,
+     "games": 384,
+     "win_share": 0.4141,
+     "score_share": 0.4232
+    },
+    "bounty-hunter": {
+     "rating": 544.5,
+     "lo": 590.6,
+     "hi": 640.6,
+     "games": 1408,
+     "win_share": 0.0376,
+     "score_share": 0.131
+    },
+    "wilderness": {
+     "rating": 747.6,
+     "lo": 758.5,
+     "hi": 799.3,
+     "games": 1408,
+     "win_share": 0.0348,
+     "score_share": 0.2131
+    },
+    "castle-wars": {
+     "rating": 84.5,
+     "lo": 42.4,
+     "hi": 303.5,
+     "games": 208,
+     "win_share": 0.0,
+     "score_share": 0.0793
+    },
+    "fist-of-guthix": {
+     "rating": -573.8,
+     "lo": -605.4,
+     "hi": -321.7,
+     "games": 1056,
+     "win_share": 0.0,
+     "score_share": 0.036
+    },
+    "stealing-creation": {
+     "rating": -821.2,
+     "lo": -945.1,
+     "hi": -467.6,
+     "games": 192,
+     "win_share": 0.0,
+     "score_share": 0.0
+    },
+    "graardor": {
+     "rating": -537.6,
+     "lo": -628.7,
+     "hi": -332.4,
+     "games": 768,
+     "win_share": 0.0091,
+     "score_share": 0.0143
+    },
+    "zilyana": {
+     "rating": -442.5,
+     "lo": -536.5,
+     "hi": -303.5,
+     "games": 704,
+     "win_share": 0.0,
+     "score_share": 0.0263
+    },
+    "corp": {
+     "rating": -114.7,
+     "lo": -381.8,
+     "hi": 112.2,
+     "games": 176,
+     "win_share": 0.0114,
+     "score_share": 0.0114
+    },
+    "zuk": {
+     "rating": -68.6,
+     "lo": -58.6,
+     "hi": 52.6,
+     "games": 1408,
+     "win_share": 0.0,
+     "score_share": 0.1218
+    },
+    "kalphite-king": {
+     "rating": -970.6,
+     "lo": -994.3,
+     "hi": -630.9,
+     "games": 352,
+     "win_share": 0.0,
+     "score_share": 0.0312
+    },
+    "rise-of-the-six": {
+     "rating": 85.6,
+     "lo": 2.9,
+     "hi": 252.5,
+     "games": 352,
+     "win_share": 0.2074,
+     "score_share": 0.2074
+    },
+    "clan-wars": {
+     "rating": -1035.9,
+     "lo": -1011.8,
+     "hi": -560.5,
+     "games": 320,
+     "win_share": 0.0,
+     "score_share": 0.025
+    }
+   },
+   "headline": -143.8,
+   "headline_lo": -208.4,
+   "headline_hi": 44.0,
+   "cost_usd": null
+  },
+  {
+   "name": "claude-opus-5-5@high (stale)",
+   "kind": "bench",
+   "tasks": {
+    "duel-kits": {
+     "rating": 1104.7,
+     "lo": 1079.4,
+     "hi": 1129.9,
+     "games": 1408,
+     "win_share": 0.625,
+     "score_share": 0.6605
+    },
+    "jad": {
+     "rating": 985.3,
+     "lo": 960.6,
+     "hi": 1013.5,
+     "games": 1408,
+     "win_share": 0.5724,
+     "score_share": 0.6555
+    },
+    "duel-byok": {
+     "rating": 1240.0,
+     "lo": 1204.0,
+     "hi": 1269.4,
+     "games": 1408,
+     "win_share": 0.7372,
+     "score_share": 0.7621
+    },
+    "fight-pit": {
+     "rating": 1045.2,
+     "lo": 1007.6,
+     "hi": 1080.0,
+     "games": 384,
+     "win_share": 0.5781,
+     "score_share": 0.5781
+    },
+    "bounty-hunter": {
+     "rating": 1057.5,
+     "lo": 1026.5,
+     "hi": 1080.6,
+     "games": 1408,
+     "win_share": 0.652,
+     "score_share": 0.6531
+    },
+    "wilderness": {
+     "rating": 1081.5,
+     "lo": 1050.5,
+     "hi": 1096.0,
+     "games": 1408,
+     "win_share": 0.5518,
+     "score_share": 0.6364
+    },
+    "castle-wars": {
+     "rating": 950.4,
+     "lo": 898.1,
+     "hi": 1021.7,
+     "games": 208,
+     "win_share": 0.4615,
+     "score_share": 0.5409
+    },
+    "fist-of-guthix": {
+     "rating": 1223.8,
+     "lo": 1187.7,
+     "hi": 1274.7,
+     "games": 1056,
+     "win_share": 0.8097,
+     "score_share": 0.8116
+    },
+    "stealing-creation": {
+     "rating": 1694.2,
+     "lo": 1484.4,
+     "hi": 1731.5,
+     "games": 192,
+     "win_share": 0.9062,
+     "score_share": 0.9062
+    },
+    "graardor": {
+     "rating": 1169.2,
+     "lo": 1114.1,
+     "hi": 1212.9,
+     "games": 768,
+     "win_share": 0.6654,
+     "score_share": 0.6673
+    },
+    "zilyana": {
+     "rating": 926.7,
+     "lo": 881.0,
+     "hi": 971.4,
+     "games": 704,
+     "win_share": 0.6733,
+     "score_share": 0.6768
+    },
+    "corp": {
+     "rating": 1833.0,
+     "lo": 1556.3,
+     "hi": 1825.4,
+     "games": 176,
+     "win_share": 0.8295,
+     "score_share": 0.8381
+    },
+    "zuk": {
+     "rating": 1798.1,
+     "lo": 1665.1,
+     "hi": 1759.2,
+     "games": 1408,
+     "win_share": 0.8189,
+     "score_share": 0.8931
+    },
+    "kalphite-king": {
+     "rating": 1138.4,
+     "lo": 1076.2,
+     "hi": 1210.9,
+     "games": 352,
+     "win_share": 0.8239,
+     "score_share": 0.8239
+    },
+    "rise-of-the-six": {
+     "rating": 591.6,
+     "lo": 490.5,
+     "hi": 696.7,
+     "games": 352,
+     "win_share": 0.5256,
+     "score_share": 0.5256
+    }
+   },
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "agent": "claude-code",
+   "stale": true,
+   "sessions": [
+    {
+     "task": "duel-kits",
+     "job": "claude-opus-5-5_high-duel-kits-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 669362,
+      "cached": 642953,
+      "output": 11138
+     },
+     "cost_usd": 0.457
+    },
+    {
+     "task": "jad",
+     "job": "claude-opus-5-5_high-jad-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 661885,
+      "cached": 627679,
+      "output": 10313
+     },
+     "cost_usd": 0.4686
+    },
+    {
+     "task": "duel-byok",
+     "job": "claude-opus-5-5_high-duel-byok-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 1232327,
+      "cached": 1181775,
+      "output": 15847
+     },
+     "cost_usd": 0.7555
+    },
+    {
+     "task": "fight-pit",
+     "job": "claude-opus-5-5_high-fight-pit-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 814943,
+      "cached": 780298,
+      "output": 10273
+     },
+     "cost_usd": 0.5001
+    },
+    {
+     "task": "bounty-hunter",
+     "job": "claude-opus-5-5_high-bounty-hunter-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 752818,
+      "cached": 718237,
+      "output": 10168
+     },
+     "cost_usd": 0.4853
+    },
+    {
+     "task": "wilderness",
+     "job": "claude-opus-5-5_high-wilderness-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 870771,
+      "cached": 829573,
+      "output": 11508
+     },
+     "cost_usd": 0.5609
+    },
+    {
+     "task": "castle-wars",
+     "job": "claude-opus-5-5_high-castle-wars-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 1182484,
+      "cached": 1141606,
+      "output": 12444
+     },
+     "cost_usd": 0.6407
+    },
+    {
+     "task": "fist-of-guthix",
+     "job": "claude-opus-5-5_high-fist-of-guthix-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 1064723,
+      "cached": 1021416,
+      "output": 16158
+     },
+     "cost_usd": 0.7007
+    },
+    {
+     "task": "stealing-creation",
+     "job": "claude-opus-5-5_high-stealing-creation-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 773766,
+      "cached": 736585,
+      "output": 12800
+     },
+     "cost_usd": 0.552
+    },
+    {
+     "task": "graardor",
+     "job": "claude-opus-5-5_high-graardor-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 990086,
+      "cached": 949399,
+      "output": 12880
+     },
+     "cost_usd": 0.6102
+    },
+    {
+     "task": "zilyana",
+     "job": "claude-opus-5-5_high-zilyana-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 1078273,
+      "cached": 1030146,
+      "output": 10599
+     },
+     "cost_usd": 0.6105
+    },
+    {
+     "task": "corp",
+     "job": "claude-opus-5-5_high-corp-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 895020,
+      "cached": 846358,
+      "output": 10638
+     },
+     "cost_usd": 0.5767
+    },
+    {
+     "task": "zuk",
+     "job": "claude-opus-5-5_high-zuk-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 1591992,
+      "cached": 1521308,
+      "output": 20896
+     },
+     "cost_usd": 1.0049
+    },
+    {
+     "task": "kalphite-king",
+     "job": "claude-opus-5-5_high-kalphite-king-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 898205,
+      "cached": 857529,
+      "output": 9386
+     },
+     "cost_usd": 0.5219
+    },
+    {
+     "task": "rise-of-the-six",
+     "job": "claude-opus-5-5_high-rise-of-the-six-20261213-005729",
+     "fingerprint": null,
+     "tokens": {
+      "input": 930861,
+      "cached": 890127,
+      "output": 9542
+     },
+     "cost_usd": 0.5318
+    }
+   ],
+   "headline": 1115.0,
+   "headline_lo": 1042.6,
+   "headline_hi": 1148.4,
+   "cost_usd": 0.6
+  },
+  {
+   "name": "oracle (stale)",
+   "kind": "check",
+   "tasks": {
+    "duel-kits": {
+     "rating": 991.1,
+     "lo": 964.8,
+     "hi": 1011.8,
+     "games": 1408,
+     "win_share": 0.4808,
+     "score_share": 0.538
+    },
+    "jad": {
+     "rating": 1000.0,
+     "lo": 976.5,
+     "hi": 1022.6,
+     "games": 1408,
+     "win_share": 0.5774,
+     "score_share": 0.6669
+    },
+    "duel-byok": {
+     "rating": 1002.6,
+     "lo": 967.2,
+     "hi": 1036.8,
+     "games": 1408,
+     "win_share": 0.5419,
+     "score_share": 0.5742
+    },
+    "fight-pit": {
+     "rating": 1010.7,
+     "lo": 962.8,
+     "hi": 1057.6,
+     "games": 384,
+     "win_share": 0.5286,
+     "score_share": 0.5286
+    },
+    "bounty-hunter": {
+     "rating": 985.4,
+     "lo": 960.9,
+     "hi": 1010.9,
+     "games": 1408,
+     "win_share": 0.5653,
+     "score_share": 0.5664
+    },
+    "wilderness": {
+     "rating": 997.9,
+     "lo": 973.2,
+     "hi": 1018.4,
+     "games": 1408,
+     "win_share": 0.4169,
+     "score_share": 0.5234
+    },
+    "castle-wars": {
+     "rating": 1018.0,
+     "lo": 938.2,
+     "hi": 1089.9,
+     "games": 208,
+     "win_share": 0.5433,
+     "score_share": 0.613
+    },
+    "fist-of-guthix": {
+     "rating": 991.8,
+     "lo": 954.0,
+     "hi": 1022.0,
+     "games": 1056,
+     "win_share": 0.5975,
+     "score_share": 0.6013
+    },
+    "stealing-creation": {
+     "rating": 944.2,
+     "lo": 843.2,
+     "hi": 1079.9,
+     "games": 192,
+     "win_share": 0.6094,
+     "score_share": 0.6094
+    },
+    "graardor": {
+     "rating": 1000.0,
+     "lo": 963.7,
+     "hi": 1033.1,
+     "games": 768,
+     "win_share": 0.4727,
+     "score_share": 0.5573
+    },
+    "zilyana": {
+     "rating": 1000.0,
+     "lo": 961.8,
+     "hi": 1037.4,
+     "games": 704,
+     "win_share": 0.6918,
+     "score_share": 0.7379
+    },
+    "corp": {
+     "rating": 1000.0,
+     "lo": 916.8,
+     "hi": 1063.9,
+     "games": 176,
+     "win_share": 0.483,
+     "score_share": 0.5284
+    },
+    "zuk": {
+     "rating": 1000.0,
+     "lo": 978.4,
+     "hi": 1027.7,
+     "games": 1408,
+     "win_share": 0.5582,
+     "score_share": 0.6048
+    },
+    "kalphite-king": {
+     "rating": 1000.0,
+     "lo": 948.4,
+     "hi": 1045.9,
+     "games": 352,
+     "win_share": 0.6875,
+     "score_share": 0.733
+    },
+    "rise-of-the-six": {
+     "rating": 1000.0,
+     "lo": 952.1,
+     "hi": 1054.5,
+     "games": 352,
+     "win_share": 0.6648,
+     "score_share": 0.7102
+    }
+   },
+   "model": "",
+   "effort": "",
+   "agent": "oracle",
+   "stale": true,
+   "sessions": [
+    {
      "task": "duel-kits",
      "job": "oracle-duel-kits-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -309,6 +2480,7 @@
     {
      "task": "jad",
      "job": "oracle-jad-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -319,6 +2491,7 @@
     {
      "task": "duel-byok",
      "job": "oracle-duel-byok-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -329,6 +2502,7 @@
     {
      "task": "fight-pit",
      "job": "oracle-fight-pit-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -339,6 +2513,7 @@
     {
      "task": "bounty-hunter",
      "job": "oracle-bounty-hunter-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -349,6 +2524,7 @@
     {
      "task": "wilderness",
      "job": "oracle-wilderness-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -359,6 +2535,7 @@
     {
      "task": "castle-wars",
      "job": "oracle-castle-wars-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -369,6 +2546,7 @@
     {
      "task": "fist-of-guthix",
      "job": "oracle-fist-of-guthix-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -379,6 +2557,7 @@
     {
      "task": "stealing-creation",
      "job": "oracle-stealing-creation-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -389,6 +2568,7 @@
     {
      "task": "graardor",
      "job": "oracle-graardor-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -399,6 +2579,7 @@
     {
      "task": "zilyana",
      "job": "oracle-zilyana-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -409,6 +2590,7 @@
     {
      "task": "corp",
      "job": "oracle-corp-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -419,6 +2601,7 @@
     {
      "task": "zuk",
      "job": "oracle-zuk-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -429,6 +2612,7 @@
     {
      "task": "kalphite-king",
      "job": "oracle-kalphite-king-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -439,6 +2623,7 @@
     {
      "task": "rise-of-the-six",
      "job": "oracle-rise-of-the-six-20261212-220749",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -447,663 +2632,118 @@
      "cost_usd": null
     }
    ],
-   "headline": 997.3,
-   "headline_lo": 949.8,
-   "headline_hi": 1043.1,
+   "headline": 933.9,
+   "headline_lo": 891.4,
+   "headline_hi": 975.8,
    "cost_usd": null
   },
   {
-   "name": "r39-v4p-s2-u01114",
-   "kind": "reference",
+   "name": "oracle (stale 741cc249)",
+   "kind": "check",
    "tasks": {
-    "duel-kits": {
-     "rating": 1048.4,
-     "lo": 1020.8,
-     "hi": 1080.3,
-     "games": 896,
-     "win_share": 0.7366,
-     "score_share": 0.7768
-    },
-    "jad": {
-     "rating": 834.9,
-     "lo": 793.6,
-     "hi": 881.9,
-     "games": 896,
-     "win_share": 0.7723,
-     "score_share": 0.7723
-    },
-    "duel-byok": {
-     "rating": 1054.3,
-     "lo": 1011.9,
-     "hi": 1093.3,
-     "games": 896,
-     "win_share": 0.8125,
-     "score_share": 0.8354
-    },
-    "fight-pit": {
-     "rating": 1046.1,
-     "lo": 995.7,
-     "hi": 1086.6,
-     "games": 384,
-     "win_share": 0.7266,
-     "score_share": 0.7266
-    },
-    "bounty-hunter": {
-     "rating": 1111.5,
-     "lo": 1059.2,
-     "hi": 1128.7,
-     "games": 896,
-     "win_share": 0.8225,
-     "score_share": 0.841
-    },
-    "wilderness": {
-     "rating": 1084.5,
-     "lo": 1033.9,
-     "hi": 1091.6,
-     "games": 896,
-     "win_share": 0.6395,
-     "score_share": 0.7718
-    },
-    "castle-wars": {
-     "rating": 449.2,
-     "lo": 397.3,
-     "hi": 580.5,
-     "games": 168,
-     "win_share": 0.0774,
-     "score_share": 0.1994
-    },
-    "fist-of-guthix": {
-     "rating": 1065.1,
-     "lo": 1011.7,
-     "hi": 1110.8,
-     "games": 672,
-     "win_share": 0.8304,
-     "score_share": 0.8304
-    },
-    "stealing-creation": {
-     "rating": -9.6,
-     "lo": -79.5,
-     "hi": 298.8,
-     "games": 112,
-     "win_share": 0.2857,
-     "score_share": 0.2857
-    },
-    "graardor": {
-     "rating": 1456.6,
-     "lo": 1368.9,
-     "hi": 1578.7,
-     "games": 448,
-     "win_share": 0.9777,
-     "score_share": 0.9777
-    },
-    "zilyana": {
-     "rating": 978.2,
-     "lo": 907.3,
-     "hi": 1035.4,
-     "games": 448,
-     "win_share": 0.8259,
-     "score_share": 0.8292
-    },
-    "corp": {
-     "rating": 768.6,
-     "lo": 658.4,
-     "hi": 884.6,
-     "games": 112,
-     "win_share": 0.5714,
-     "score_share": 0.5759
-    },
-    "zuk": {
-     "rating": -157.3,
-     "lo": -218.0,
-     "hi": -41.2,
-     "games": 896,
-     "win_share": 0.0,
-     "score_share": 0.1914
-    },
-    "kalphite-king": {
-     "rating": 88.3,
-     "lo": 19.0,
-     "hi": 322.6,
-     "games": 224,
-     "win_share": 0.5357,
-     "score_share": 0.5357
-    },
-    "rise-of-the-six": {
-     "rating": 79.5,
-     "lo": 61.1,
-     "hi": 284.5,
-     "games": 224,
-     "win_share": 0.375,
-     "score_share": 0.4085
+    "clan-wars": {
+     "rating": 1028.3,
+     "lo": 960.3,
+     "hi": 1091.0,
+     "games": 320,
+     "win_share": 0.6469,
+     "score_share": 0.6469
     }
    },
-   "headline": 726.6,
-   "headline_lo": 669.4,
-   "headline_hi": 827.8,
+   "model": "",
+   "effort": "",
+   "agent": "oracle",
+   "stale": true,
+   "sessions": [
+    {
+     "task": "clan-wars",
+     "job": "oracle-clan-wars-20261213-021123",
+     "fingerprint": "741cc249a85d46c3d63a6249e9e70ea9a973d1a2363d84204f448c222b5dc122",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
+    }
+   ],
+   "headline": 64.3,
+   "headline_lo": 60.0,
+   "headline_hi": 68.2,
    "cost_usd": null
   },
   {
-   "name": "lagged",
-   "kind": "panel",
+   "name": "oracle (stale ad0b75a1)",
+   "kind": "check",
    "tasks": {
-    "duel-kits": {
-     "rating": 887.1,
-     "lo": 862.2,
-     "hi": 917.4,
-     "games": 896,
-     "win_share": 0.5391,
-     "score_share": 0.5848
-    },
-    "jad": {
-     "rating": 193.5,
-     "lo": 106.2,
-     "hi": 266.2,
-     "games": 896,
-     "win_share": 0.2366,
-     "score_share": 0.2651
-    },
-    "duel-byok": {
-     "rating": 834.5,
-     "lo": 797.2,
-     "hi": 863.0,
-     "games": 896,
-     "win_share": 0.615,
-     "score_share": 0.6429
-    },
-    "fight-pit": {
-     "rating": 853.4,
-     "lo": 804.7,
-     "hi": 898.8,
-     "games": 384,
-     "win_share": 0.4453,
-     "score_share": 0.4453
-    },
-    "bounty-hunter": {
-     "rating": 827.9,
-     "lo": 796.2,
-     "hi": 857.7,
-     "games": 896,
-     "win_share": 0.5301,
-     "score_share": 0.5301
-    },
-    "wilderness": {
-     "rating": 908.4,
-     "lo": 887.9,
-     "hi": 932.7,
-     "games": 896,
-     "win_share": 0.4286,
-     "score_share": 0.5424
-    },
     "castle-wars": {
-     "rating": 946.1,
-     "lo": 869.0,
-     "hi": 1008.4,
-     "games": 168,
-     "win_share": 0.7262,
-     "score_share": 0.7411
-    },
-    "fist-of-guthix": {
-     "rating": 838.9,
-     "lo": 783.2,
-     "hi": 883.0,
-     "games": 672,
-     "win_share": 0.6131,
-     "score_share": 0.6161
-    },
-    "stealing-creation": {
-     "rating": 1037.7,
-     "lo": 920.5,
-     "hi": 1198.1,
-     "games": 112,
-     "win_share": 0.8661,
-     "score_share": 0.8661
-    },
-    "graardor": {
-     "rating": 778.2,
-     "lo": 724.1,
-     "hi": 827.8,
-     "games": 448,
-     "win_share": 0.5848,
-     "score_share": 0.5882
-    },
-    "zilyana": {
-     "rating": 569.1,
-     "lo": 493.1,
-     "hi": 644.0,
-     "games": 448,
-     "win_share": 0.5469,
-     "score_share": 0.5469
-    },
-    "corp": {
-     "rating": 854.0,
-     "lo": 760.4,
-     "hi": 939.1,
-     "games": 112,
-     "win_share": 0.6607,
-     "score_share": 0.6652
-    },
-    "zuk": {
-     "rating": 113.5,
-     "lo": 25.9,
-     "hi": 202.3,
-     "games": 896,
-     "win_share": 0.3348,
-     "score_share": 0.4386
-    },
-    "kalphite-king": {
-     "rating": 640.0,
-     "lo": 511.1,
-     "hi": 773.3,
-     "games": 224,
-     "win_share": 0.7411,
-     "score_share": 0.7411
-    },
-    "rise-of-the-six": {
-     "rating": 170.0,
-     "lo": 156.9,
-     "hi": 379.9,
-     "games": 224,
-     "win_share": 0.4732,
-     "score_share": 0.5022
+     "rating": 1013.5,
+     "lo": 951.3,
+     "hi": 1087.4,
+     "games": 208,
+     "win_share": 0.5385,
+     "score_share": 0.6082
     }
    },
-   "headline": 696.8,
-   "headline_lo": 633.2,
-   "headline_hi": 772.8,
+   "model": "",
+   "effort": "",
+   "agent": "oracle",
+   "stale": true,
+   "sessions": [
+    {
+     "task": "castle-wars",
+     "job": "oracle-castle-wars-20261213-021123",
+     "fingerprint": "ad0b75a14ec7ce973f0aa68e1e0431805a9f3a90329daa9075d8e624df3a7ab2",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
+    }
+   ],
+   "headline": 63.3,
+   "headline_lo": 59.5,
+   "headline_hi": 68.0,
    "cost_usd": null
   },
   {
-   "name": "sparring",
-   "kind": "panel",
+   "name": "oracle (stale 2a2f5490)",
+   "kind": "check",
    "tasks": {
-    "duel-kits": {
-     "rating": 645.7,
-     "lo": 616.8,
-     "hi": 683.9,
-     "games": 896,
-     "win_share": 0.269,
-     "score_share": 0.298
-    },
-    "jad": {
-     "rating": 320.2,
-     "lo": 234.1,
-     "hi": 394.8,
-     "games": 896,
-     "win_share": 0.3906,
-     "score_share": 0.3929
-    },
-    "duel-byok": {
-     "rating": 512.8,
-     "lo": 464.4,
-     "hi": 555.6,
-     "games": 896,
-     "win_share": 0.3761,
-     "score_share": 0.3795
-    },
-    "fight-pit": {
-     "rating": 797.1,
-     "lo": 741.3,
-     "hi": 838.2,
-     "games": 384,
-     "win_share": 0.3698,
-     "score_share": 0.3698
-    },
-    "bounty-hunter": {
-     "rating": 782.1,
-     "lo": 748.4,
-     "hi": 813.7,
-     "games": 896,
-     "win_share": 0.4766,
-     "score_share": 0.4771
-    },
-    "wilderness": {
-     "rating": 862.4,
-     "lo": 844.2,
-     "hi": 892.5,
-     "games": 896,
-     "win_share": 0.3683,
-     "score_share": 0.4782
-    },
-    "castle-wars": {
-     "rating": 709.8,
-     "lo": 636.8,
-     "hi": 780.5,
-     "games": 168,
-     "win_share": 0.3929,
-     "score_share": 0.4792
-    },
-    "fist-of-guthix": {
-     "rating": 737.9,
-     "lo": 680.3,
-     "hi": 782.8,
-     "games": 672,
-     "win_share": 0.5193,
-     "score_share": 0.5238
-    },
-    "stealing-creation": {
-     "rating": 552.8,
-     "lo": 421.2,
-     "hi": 713.8,
-     "games": 112,
-     "win_share": 0.5268,
-     "score_share": 0.5268
-    },
     "graardor": {
-     "rating": 586.8,
-     "lo": 508.3,
-     "hi": 648.3,
-     "games": 448,
-     "win_share": 0.4509,
-     "score_share": 0.4554
-    },
-    "zilyana": {
-     "rating": 436.4,
-     "lo": 360.2,
-     "hi": 509.9,
-     "games": 448,
-     "win_share": 0.4621,
-     "score_share": 0.4632
-    },
-    "corp": {
-     "rating": 313.8,
-     "lo": 158.3,
-     "hi": 460.3,
-     "games": 112,
-     "win_share": 0.2054,
-     "score_share": 0.2054
-    },
-    "zuk": {
-     "rating": 368.6,
-     "lo": 302.7,
-     "hi": 452.8,
-     "games": 896,
-     "win_share": 0.6239,
-     "score_share": 0.6378
-    },
-    "kalphite-king": {
-     "rating": -105.7,
-     "lo": -136.1,
-     "hi": 140.7,
-     "games": 224,
-     "win_share": 0.4375,
-     "score_share": 0.4442
-    },
-    "rise-of-the-six": {
-     "rating": 113.3,
-     "lo": 103.8,
-     "hi": 347.3,
-     "games": 224,
-     "win_share": 0.3973,
-     "score_share": 0.4442
+     "rating": 1000.0,
+     "lo": 969.4,
+     "hi": 1029.2,
+     "games": 768,
+     "win_share": 0.4727,
+     "score_share": 0.5573
     }
    },
-   "headline": 508.9,
-   "headline_lo": 445.6,
-   "headline_hi": 601.0,
-   "cost_usd": null
-  },
-  {
-   "name": "starter",
-   "kind": "panel",
-   "tasks": {
-    "duel-kits": {
-     "rating": 819.6,
-     "lo": 791.7,
-     "hi": 854.8,
-     "games": 896,
-     "win_share": 0.4978,
-     "score_share": 0.5
-    },
-    "jad": {
-     "rating": 271.1,
-     "lo": 195.0,
-     "hi": 346.7,
-     "games": 896,
-     "win_share": 0.3259,
-     "score_share": 0.3438
-    },
-    "duel-byok": {
-     "rating": 425.8,
-     "lo": 370.4,
-     "hi": 480.3,
-     "games": 896,
-     "win_share": 0.3114,
-     "score_share": 0.3136
-    },
-    "fight-pit": {
-     "rating": 872.2,
-     "lo": 821.4,
-     "hi": 920.7,
-     "games": 384,
-     "win_share": 0.4974,
-     "score_share": 0.5
-    },
-    "bounty-hunter": {
-     "rating": 791.4,
-     "lo": 756.8,
-     "hi": 825.6,
-     "games": 896,
-     "win_share": 0.4877,
-     "score_share": 0.4877
-    },
-    "wilderness": {
-     "rating": 852.8,
-     "lo": 831.8,
-     "hi": 882.6,
-     "games": 896,
-     "win_share": 0.3504,
-     "score_share": 0.4648
-    },
-    "castle-wars": {
-     "rating": 751.5,
-     "lo": 689.7,
-     "hi": 853.6,
-     "games": 168,
-     "win_share": 0.494,
-     "score_share": 0.5268
-    },
-    "fist-of-guthix": {
-     "rating": 484.5,
-     "lo": 416.6,
-     "hi": 544.8,
-     "games": 672,
-     "win_share": 0.3423,
-     "score_share": 0.3467
-    },
-    "stealing-creation": {
-     "rating": 552.8,
-     "lo": 411.2,
-     "hi": 734.7,
-     "games": 112,
-     "win_share": 0.5268,
-     "score_share": 0.5268
-    },
-    "graardor": {
-     "rating": 373.6,
-     "lo": 265.7,
-     "hi": 474.6,
-     "games": 448,
-     "win_share": 0.3281,
-     "score_share": 0.3326
-    },
-    "zilyana": {
-     "rating": 159.5,
-     "lo": 59.5,
-     "hi": 275.5,
-     "games": 448,
-     "win_share": 0.3013,
-     "score_share": 0.3092
-    },
-    "corp": {
-     "rating": 824.3,
-     "lo": 716.3,
-     "hi": 894.2,
-     "games": 112,
-     "win_share": 0.6339,
-     "score_share": 0.6339
-    },
-    "zuk": {
-     "rating": 186.8,
-     "lo": 128.7,
-     "hi": 280.8,
-     "games": 896,
-     "win_share": 0.4342,
-     "score_share": 0.5022
-    },
-    "kalphite-king": {
-     "rating": -485.7,
-     "lo": -534.0,
-     "hi": -215.7,
-     "games": 224,
-     "win_share": 0.2188,
-     "score_share": 0.2589
-    },
-    "rise-of-the-six": {
-     "rating": 145.7,
-     "lo": 123.3,
-     "hi": 362.4,
-     "games": 224,
-     "win_share": 0.4464,
-     "score_share": 0.4777
+   "model": "",
+   "effort": "",
+   "agent": "oracle",
+   "stale": true,
+   "sessions": [
+    {
+     "task": "graardor",
+     "job": "oracle-graardor-20261213-002624",
+     "fingerprint": "2a2f54901ba828bc4cfc77aee0a34b1bda4dc70fe660309fbf6b6042ebac542e",
+     "tokens": {
+      "input": 0,
+      "cached": 0,
+      "output": 0
+     },
+     "cost_usd": null
     }
-   },
-   "headline": 468.4,
-   "headline_lo": 402.9,
-   "headline_hi": 567.7,
+   ],
+   "headline": 62.5,
+   "headline_lo": 60.6,
+   "headline_hi": 64.3,
    "cost_usd": null
   },
   {
-   "name": "rando",
-   "kind": "panel",
-   "tasks": {
-    "duel-kits": {
-     "rating": 686.2,
-     "lo": 643.7,
-     "hi": 712.4,
-     "games": 896,
-     "win_share": 0.3393,
-     "score_share": 0.3415
-    },
-    "jad": {
-     "rating": 239.8,
-     "lo": 146.0,
-     "hi": 304.1,
-     "games": 896,
-     "win_share": 0.2924,
-     "score_share": 0.3119
-    },
-    "duel-byok": {
-     "rating": 325.7,
-     "lo": 267.6,
-     "hi": 391.9,
-     "games": 896,
-     "win_share": 0.2433,
-     "score_share": 0.2444
-    },
-    "fight-pit": {
-     "rating": 755.9,
-     "lo": 714.8,
-     "hi": 803.6,
-     "games": 384,
-     "win_share": 0.2995,
-     "score_share": 0.3008
-    },
-    "bounty-hunter": {
-     "rating": 387.6,
-     "lo": 362.5,
-     "hi": 452.9,
-     "games": 896,
-     "win_share": 0.0513,
-     "score_share": 0.12
-    },
-    "wilderness": {
-     "rating": 631.6,
-     "lo": 628.6,
-     "hi": 685.5,
-     "games": 896,
-     "win_share": 0.0212,
-     "score_share": 0.192
-    },
-    "castle-wars": {
-     "rating": 430.0,
-     "lo": 414.8,
-     "hi": 572.6,
-     "games": 168,
-     "win_share": 0.006,
-     "score_share": 0.1815
-    },
-    "fist-of-guthix": {
-     "rating": -439.0,
-     "lo": -466.7,
-     "hi": -201.2,
-     "games": 672,
-     "win_share": 0.0298,
-     "score_share": 0.0863
-    },
-    "stealing-creation": {
-     "rating": -498.3,
-     "lo": -536.8,
-     "hi": -48.1,
-     "games": 112,
-     "win_share": 0.1429,
-     "score_share": 0.1429
-    },
-    "graardor": {
-     "rating": -223.7,
-     "lo": -393.4,
-     "hi": -29.5,
-     "games": 448,
-     "win_share": 0.1138,
-     "score_share": 0.1239
-    },
-    "zilyana": {
-     "rating": -262.7,
-     "lo": -402.8,
-     "hi": -112.2,
-     "games": 448,
-     "win_share": 0.0804,
-     "score_share": 0.1205
-    },
-    "corp": {
-     "rating": 421.5,
-     "lo": 271.8,
-     "hi": 579.1,
-     "games": 112,
-     "win_share": 0.2768,
-     "score_share": 0.2768
-    },
-    "zuk": {
-     "rating": -157.3,
-     "lo": -216.8,
-     "hi": -43.7,
-     "games": 896,
-     "win_share": 0.0,
-     "score_share": 0.1914
-    },
-    "kalphite-king": {
-     "rating": -741.6,
-     "lo": -754.2,
-     "hi": -438.9,
-     "games": 224,
-     "win_share": 0.0491,
-     "score_share": 0.1183
-    },
-    "rise-of-the-six": {
-     "rating": -192.6,
-     "lo": -197.4,
-     "hi": 17.2,
-     "games": 224,
-     "win_share": 0.0402,
-     "score_share": 0.1429
-    }
-   },
-   "headline": 90.9,
-   "headline_lo": 32.1,
-   "headline_hi": 243.0,
-   "cost_usd": null
-  },
-  {
-   "name": "nop",
+   "name": "nop (stale)",
    "kind": "check",
    "tasks": {
     "duel-kits": {
@@ -1122,10 +2762,12 @@
    "model": "",
    "effort": "",
    "agent": "nop",
+   "stale": true,
    "sessions": [
     {
      "task": "duel-kits",
      "job": "nop-duel-kits",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -1136,6 +2778,7 @@
     {
      "task": "jad",
      "job": "nop-jad",
+     "fingerprint": null,
      "tokens": {
       "input": 0,
       "cached": 0,
@@ -1147,136 +2790,6 @@
    "headline": 0.0,
    "headline_lo": 0.0,
    "headline_hi": 0.0,
-   "cost_usd": null
-  },
-  {
-   "name": "donut",
-   "kind": "panel",
-   "tasks": {
-    "duel-kits": {
-     "rating": 338.5,
-     "lo": 267.8,
-     "hi": 384.6,
-     "games": 896,
-     "win_share": 0.0603,
-     "score_share": 0.0603
-    },
-    "jad": {
-     "rating": 74.1,
-     "lo": -2.3,
-     "hi": 153.9,
-     "games": 896,
-     "win_share": 0.1261,
-     "score_share": 0.1529
-    },
-    "duel-byok": {
-     "rating": -567.6,
-     "lo": -803.6,
-     "hi": -352.4,
-     "games": 896,
-     "win_share": 0.0011,
-     "score_share": 0.0011
-    },
-    "fight-pit": {
-     "rating": 780.4,
-     "lo": 722.5,
-     "hi": 817.8,
-     "games": 384,
-     "win_share": 0.3464,
-     "score_share": 0.3516
-    },
-    "bounty-hunter": {
-     "rating": 380.9,
-     "lo": 369.9,
-     "hi": 452.3,
-     "games": 896,
-     "win_share": 0.0379,
-     "score_share": 0.1155
-    },
-    "wilderness": {
-     "rating": 655.2,
-     "lo": 653.9,
-     "hi": 703.9,
-     "games": 896,
-     "win_share": 0.0379,
-     "score_share": 0.2165
-    },
-    "castle-wars": {
-     "rating": 503.7,
-     "lo": 466.1,
-     "hi": 622.2,
-     "games": 168,
-     "win_share": 0.0,
-     "score_share": 0.253
-    },
-    "fist-of-guthix": {
-     "rating": -511.7,
-     "lo": -550.6,
-     "hi": -274.4,
-     "games": 672,
-     "win_share": 0.0,
-     "score_share": 0.0565
-    },
-    "stealing-creation": {
-     "rating": -1106.3,
-     "lo": -1141.5,
-     "hi": -544.7,
-     "games": 112,
-     "win_share": 0.0,
-     "score_share": 0.0
-    },
-    "graardor": {
-     "rating": -498.8,
-     "lo": -665.0,
-     "hi": -296.1,
-     "games": 448,
-     "win_share": 0.0156,
-     "score_share": 0.0246
-    },
-    "zilyana": {
-     "rating": -446.8,
-     "lo": -581.4,
-     "hi": -274.7,
-     "games": 448,
-     "win_share": 0.0,
-     "score_share": 0.0413
-    },
-    "corp": {
-     "rating": -94.7,
-     "lo": -409.2,
-     "hi": 163.8,
-     "games": 112,
-     "win_share": 0.0179,
-     "score_share": 0.0179
-    },
-    "zuk": {
-     "rating": -157.3,
-     "lo": -217.0,
-     "hi": -46.9,
-     "games": 896,
-     "win_share": 0.0,
-     "score_share": 0.1914
-    },
-    "kalphite-king": {
-     "rating": -830.2,
-     "lo": -855.3,
-     "hi": -514.8,
-     "games": 224,
-     "win_share": 0.0,
-     "score_share": 0.0714
-    },
-    "rise-of-the-six": {
-     "rating": -163.0,
-     "lo": -173.1,
-     "hi": 80.4,
-     "games": 224,
-     "win_share": 0.0714,
-     "score_share": 0.1674
-    }
-   },
-   "headline": -109.6,
-   "headline_lo": -194.6,
-   "headline_hi": 71.7,
    "cost_usd": null
   }
  ]

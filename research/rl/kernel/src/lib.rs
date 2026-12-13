@@ -14,6 +14,7 @@ pub use duel::wild;
 pub use duel::fog;
 pub use duel::pit;
 pub use duel::castlewars;
+pub use duel::clanwars;
 pub use duel::stealingcreation;
 pub mod floor;
 pub mod formulas;
@@ -367,6 +368,42 @@ pub unsafe extern "C" fn rpt_step(k: *mut pit::Kernel, acts: *const i32, acts_le
     let n = k.seats * k.fights.len();
     let mut outs = vec![Out::default(); n];
     k.step(acts_in(acts, acts_len, n * pit::HEADS.len()), std::slice::from_raw_parts_mut(rows, n * pit::ROW), std::slice::from_raw_parts_mut(masks, n * pit::MASKS), &mut outs);
+    pit_outs(&outs, rewards, terminated, truncated, info);
+}
+
+// ---- Clan Wars (clanwars::Kernel): a war of `seats` sides, seats alternating the challenger's clan and the challenged ----
+
+/// Arrays as for the pit with Clan Wars' sizes: rows n x clanwars::ROW float32, masks n x clanwars::MASKS int8, info n x
+/// clanwars::INFO, n = wars x seats (agent k * seats + i war k's seat i); kits one an agent (-1 drawn).
+#[no_mangle]
+pub unsafe extern "C" fn rcl_new(wars: usize, seats: usize, seed: i64, kits: *const i8, attack_speed: f64, threads: usize) -> *mut clanwars::Kernel {
+    let kits = std::slice::from_raw_parts(kits, wars * seats);
+    Box::into_raw(Box::new(clanwars::Kernel::new(wars, seats, seed, kits, Cfg { attack_speed, ..Cfg::default() }, threads)))
+}
+#[no_mangle]
+pub unsafe extern "C" fn rcl_free(k: *mut clanwars::Kernel) {
+    drop(Box::from_raw(k));
+}
+/// clanwars::ROW, clanwars::MASKS, clanwars::INFO into `out`.
+#[no_mangle]
+pub unsafe extern "C" fn rcl_sizes(out: *mut usize) {
+    (*out, *out.add(1), *out.add(2)) = (clanwars::ROW, clanwars::MASKS, clanwars::INFO);
+}
+#[no_mangle]
+pub unsafe extern "C" fn rcl_reset(k: *mut clanwars::Kernel, rows: *mut f32, masks: *mut i8, rewards: *mut f64, terminated: *mut u8, truncated: *mut u8, info: *mut f32) {
+    let k = &mut *k;
+    let n = k.seats * k.fights.len();
+    let mut outs = vec![Out::default(); n];
+    k.reset(std::slice::from_raw_parts_mut(rows, n * clanwars::ROW), std::slice::from_raw_parts_mut(masks, n * clanwars::MASKS), &mut outs);
+    pit_outs(&outs, rewards, terminated, truncated, info);
+}
+/// `acts`: n x 9 int32; a war whose first seat's first value is negative starts over in place.
+#[no_mangle]
+pub unsafe extern "C" fn rcl_step(k: *mut clanwars::Kernel, acts: *const i32, acts_len: usize, rows: *mut f32, masks: *mut i8, rewards: *mut f64, terminated: *mut u8, truncated: *mut u8, info: *mut f32) {
+    let k = &mut *k;
+    let n = k.seats * k.fights.len();
+    let mut outs = vec![Out::default(); n];
+    k.step(acts_in(acts, acts_len, n * clanwars::HEADS.len()), std::slice::from_raw_parts_mut(rows, n * clanwars::ROW), std::slice::from_raw_parts_mut(masks, n * clanwars::MASKS), &mut outs);
     pit_outs(&outs, rewards, terminated, truncated, info);
 }
 

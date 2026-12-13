@@ -23,9 +23,9 @@ After the session, `/app/bot.py` is graded on private seeds against a hidden pan
 seating, 400 ticks at most a round: of each two players of a round the one that lasted longer wins (the last one
 standing first; of two still standing at the end, the one that dealt more hitpoints). Its Bradley-Terry rating against
 the panel is your score, the task's hand-written baseline at 1000. The panel's strongest bot is that baseline; a
-stronger bot scores higher, with no ceiling. A bot that is missing, will not load, crashes, takes over 50 ms a fight for
-a step, or reads files outside its folder, opens a socket or starts a program scores 0. Only the one file is handed in:
-put everything the bot needs in it.
+stronger bot scores higher, with no ceiling. A bot that is missing, will not load, crashes, takes over 10 ms a seat for
+a step (at least 50 ms a fight), or reads files outside its folder, opens a socket or starts a program scores 0. Only
+the one file is handed in: put everything the bot needs in it.
 
 The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
 the one graded, so keep a working bot there throughout.

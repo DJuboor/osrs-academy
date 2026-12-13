@@ -10,7 +10,8 @@ The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bol
   a kill wins, then a side that left loses, then the more hitpoints dealt); fist-of-guthix (a match of two rounds, each
   side the hunted once: the more charges); castle-wars and stealing-creation (two whole teams, the bot every seat of
   one: the game's score, Castle Wars' captures and Stealing Creation's points, then the standards taken, then the
-  hitpoints dealt).
+  hitpoints dealt); clan-wars (two clans of 20, the bot every seat of one, a knock-out war: the last clan standing
+  wins; at the budget the clan with more fighters standing, then the hitpoints dealt).
 - round: fight-pit (four distinct players in the TzHaar Fight Pit, each seed in every seating: each pair of a round
   ranked by who lasted longer, the last one standing first, two standing at the budget by the hitpoints dealt).
 - score (alone on each seed, of two bots the higher score wins; score_of): jad, zuk, graardor and zilyana (a trip from
@@ -56,7 +57,8 @@ DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, 
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
 SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True}  # a boss trip from the bank, the hour's first
 DUEL_TICKS, JAD_TICKS, ZUK_TICKS, TRIP_TICKS = 1000, 1500, 4000, 3000
-CW_SEATS = 6  # three a side
+CW_SEATS = CL_SEATS = 40  # twenty a side
+CL_TICKS = 1000  # a knock-out war's budget (ClanWarsRl.BUDGET): it has no clock of its own
 SC_SEATS = 40  # twenty a side, the game's most (StealingCreation.MAX_TEAM)
 CW_TICKS = SC_TICKS = 2000  # the games' own clocks
 PIT_SEATS, CORP_TEAM, TEAM = 4, 4, 4
@@ -369,6 +371,7 @@ ARENAS: dict[str, Arena] = {
     "fist-of-guthix": Arena("match", 2, 2040, _kernel("KernelFogEnv", reset_args={"attack_speed": ATTACK_SPEED})),
     "castle-wars": Arena("match", CW_SEATS, CW_TICKS, _kernel("KernelCastleWarsEnv", seats=CW_SEATS, reset_args={"attack_speed": ATTACK_SPEED, "game_ticks": CW_TICKS})),
     "stealing-creation": Arena("match", SC_SEATS, SC_TICKS, _kernel("KernelStealingCreationEnv", seats=SC_SEATS, ticks=SC_TICKS, reset_args={"attack_speed": ATTACK_SPEED})),
+    "clan-wars": Arena("match", CL_SEATS, CL_TICKS, _kernel("KernelClanWarsEnv", seats=CL_SEATS, reset_args={"attack_speed": ATTACK_SPEED})),
     "fight-pit": Arena("round", PIT_SEATS, 400, _kernel("KernelPitEnv", seats=PIT_SEATS, reset_args={"attack_speed": ATTACK_SPEED})),
     "jad": Arena("score", 1, JAD_TICKS, _solo("KernelJadEnv", "jad", JAD_ARGS)),
     "zuk": Arena("score", 1, ZUK_TICKS, _solo("KernelZukEnv", "zuk", JAD_ARGS)),
@@ -378,7 +381,7 @@ ARENAS: dict[str, Arena] = {
     "kalphite-king": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_kalphiteking", TEAM_ARGS)),
     "rise-of-the-six": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_six", TEAM_ARGS)),
 }
-GAME_ENVS = ("castle-wars", "stealing-creation", "fight-pit")  # an ended game starts over from its first seat's act alone
+GAME_ENVS = ("castle-wars", "stealing-creation", "clan-wars", "fight-pit")  # an ended game starts over from its first seat's act alone
 
 
 def kits_of(task: str, seeds: dict, j: int) -> list | None:
@@ -420,6 +423,10 @@ def outcome(task: str, info: np.ndarray, a: list[int], b: list[int], acc: dict[s
     if task == "castle-wars":  # the score (captures); then the standards taken; then the hitpoints dealt
         return cmp(info[ra, 4], info[ra, 5]) or cmp(acc["took"][a].sum(), acc["took"][b].sum()) or dealt or "draw"
     if task == "stealing-creation":  # the team's points (the game's winner has more); then the hitpoints dealt
+        return cmp(info[ra, 4], info[ra, 5]) or dealt or "draw"
+    if task == "clan-wars":  # the last clan standing; at the budget the more fighters standing; then the hitpoints dealt
+        if info[ra, 2] > 0 or info[rb, 2] > 0:
+            return "win" if info[ra, 2] > 0 else "loss"
         return cmp(info[ra, 4], info[ra, 5]) or dealt or "draw"
     raise ValueError(f"{task} is no match")
 

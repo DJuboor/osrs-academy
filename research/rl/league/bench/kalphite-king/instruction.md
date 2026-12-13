@@ -24,8 +24,9 @@ After the session, `/app/bot.py` plays 3,000 ticks on each private seed: the sco
 the share of the standing King's hitpoints taken at the end. On each seed your bot is compared with every bot of a
 hidden panel (the higher score wins), and its Bradley-Terry rating against the panel is your score, the task's
 hand-written baseline at 1000. The panel's strongest bot is that baseline; a stronger bot scores higher, with no
-ceiling. A bot that is missing, will not load, crashes, takes over 50 ms a fight for a step, or reads files outside its
-folder, opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it.
+ceiling. A bot that is missing, will not load, crashes, takes over 10 ms a seat for a step (at least 50 ms a fight), or
+reads files outside its folder, opens a socket or starts a program scores 0. Only the one file is handed in: put
+everything the bot needs in it.
 
 The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
 the one graded, so keep a working bot there throughout.

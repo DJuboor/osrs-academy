@@ -34,7 +34,7 @@ LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 BOSS = {"attack_speed": ATTACK_SPEED, "one_trip": True}
 RESET: dict[str, dict] = {
     "duel-kits": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED},
-    "bounty-hunter": {}, "wilderness": {}, "fist-of-guthix": {}, "castle-wars": {}, "stealing-creation": {}, "fight-pit": {},
+    "bounty-hunter": {}, "wilderness": {}, "fist-of-guthix": {}, "castle-wars": {}, "stealing-creation": {}, "clan-wars": {}, "fight-pit": {},
     "jad": {"attack_speed": ATTACK_SPEED}, "zuk": {"attack_speed": ATTACK_SPEED},
     "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
 }

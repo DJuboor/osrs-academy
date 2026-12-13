@@ -1567,6 +1567,39 @@ def test_pit_rounds_run_pay_their_places_and_start_over():
     env.close()
 
 
+def test_clan_wars_end_with_a_clan_knocked_out_and_pay_each_side_once():
+    """KernelClanWarsEnv: two wars of 20 a side, every seat attacking in the last style open, its other heads drawn; a war
+    ends for all its seats at once, every winning seat paid +1 and every losing one -1, and the next war starts."""
+    from rs_rl.kernel import CL_HEADS, KernelClanWarsEnv
+
+    env = KernelClanWarsEnv(80, seats=40, threads=2)
+    obs, info = env.reset(seed=3)
+    assert obs["clanwars"].shape == (80, 10 + 18 * 14) and info["mask"]["target"].shape == (80, 8)
+    rng, wars, paid = np.random.default_rng(0), 0, np.zeros(80)
+    for _ in range(1200):
+        acts = np.zeros((80, len(CL_HEADS)), np.int32)
+        for h, (name, _) in enumerate(CL_HEADS):
+            for r in range(80):
+                open_ = np.flatnonzero(info["mask"][name][r])
+                acts[r, h] = open_[-1] if name == "attack" else open_[min(1, len(open_) - 1)] if name in ("melee", "mage") else rng.choice(open_) if rng.random() < 0.2 else open_[0]
+        obs, rew, term, trunc, info = env.step(acts)
+        paid += rew
+        for k in range(2):
+            war = slice(40 * k, 40 * k + 40)
+            ended = (term | trunc)[war]
+            assert ended.all() or not ended.any(), "a war ends for all its seats"
+            if term[40 * k]:
+                wars += 1
+                won = info["success"][war]
+                assert won[0::2].all() != won[1::2].all() and (won[0::2] == won[0]).all(), "one clan wins"
+                assert (paid[war] == np.where(won, 1.0, -1.0)).all()
+                assert ((info["their_standing"][war] == 0) | (info["own_standing"][war] == 0)).all()
+            if ended.any():
+                paid[war] = 0.0
+    assert wars >= 1
+    env.close()
+
+
 PIT_WORLDS = [u for u in os.environ.get("RS_KERNEL_PIT_WORLDS", "").split(",") if u]
 pit_live = pytest.mark.skipif(not PIT_WORLDS, reason="RS_KERNEL_PIT_WORLDS names no worlds (a round a world) with the pit task")
 PIT_KITS = ["main", "nh", "tribrid", "pure"]  # the golden file's first round's: a seat's outcomes are its kit's

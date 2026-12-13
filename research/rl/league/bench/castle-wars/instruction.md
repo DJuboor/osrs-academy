@@ -1,6 +1,6 @@
 Write a bot for a Castle Wars team, and hand it in as `/app/bot.py` within 30 minutes.
 
-The task is `castle-wars`: RuneScape 2009's Castle Wars as Express plays it (attacks at twice 2009's speed), three
+The task is `castle-wars`: RuneScape 2009's Castle Wars as Express plays it (attacks at twice 2009's speed), 20
 players a team, multi-combat and safe, a death back in the team's respawn room, each player in a kit the seed draws
 from the champions' wall without hats or capes. Your bot plays every seat of one team (one `Bot()` a seat); the other
 team is a hidden panel bot's. Each tick a seat reads the view (its own state, its focus's, the game's: the standards,
@@ -24,8 +24,9 @@ After the session, `/app/bot.py` is graded on private seeds against a hidden pan
 sides, a game of 2,000 ticks: the team with more captures wins; level, the one that took the enemy's standard more
 often, then the one that dealt more hitpoints. Its Bradley-Terry rating against the panel is your score, the task's
 hand-written baseline at 1000. The panel's strongest bot is that baseline; a stronger bot scores higher, with no
-ceiling. A bot that is missing, will not load, crashes, takes over 50 ms a fight for a step, or reads files outside its
-folder, opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it.
+ceiling. A bot that is missing, will not load, crashes, takes over 10 ms a seat for a step (at least 50 ms a fight), or
+reads files outside its folder, opens a socket or starts a program scores 0. Only the one file is handed in: put
+everything the bot needs in it.
 
 The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
 the one graded, so keep a working bot there throughout.

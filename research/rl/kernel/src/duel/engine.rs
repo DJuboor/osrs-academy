@@ -49,7 +49,7 @@ impl Fighter {
             moving: false, frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, restore: 0, spec_restore: 0, dead: false, last_hp: -1, last_victim_hp: -1, ev_dealt: 0,
             ev_taken: 0, food_start: 0, prayer_start: 0.0, doses_start: 0, dealt: 0, taken: 0, dealt_total: 0, taken_total: 0, opp_ate: 0, opp_drank: 0, opp_switched: 0, last_opp: (0, 0, 0),
             opp_food: 0, opp_combo: 0, opp_doses: 0, opp_swing: None, since: 0, last: 0, reattack: false, respec: false, respec2: false, froze_me: 0, froze_opp: 0, budget: 0, carried: None, swing: None, by_style: [None; 3], log: [Swing::default(); 16],
-            nlog: 0, tally: [0; 8], incoming: [Swing::default(); 8], nincoming: 0, hits: [0; 8], nhits: 0, seen: [0; 8], nseen: 0, steps: 0, ticks: 0, done: false, kit, loadout: None, cols_at: 0, cols_for: 0,
+            nlog: 0, tally: [0; 8], incoming: [Swing::default(); INCOMING], nincoming: 0, hits: [0; 8], nhits: 0, seen: [0; 8], nseen: 0, steps: 0, ticks: 0, done: false, kit, loadout: None, cols_at: 0, cols_for: 0,
             lay: layout(0).clone(), cnt: [0; NCLASS], free: 28, pmask: 0, pdef: 0.0, pmag: 0.0, wdef: 0.0, worn: 0, wstyle: 0, witems: 0, wcols: [0.0; 5], sb: [SetBonus::default(); 3], has_loads: 0, has_specs: 0, stale: true,
             scripted: -1, bot: None, spec_attr: 0, quests: 0, run: false, run_energy: 100.0, energy_on: false, agility: 1, origin: None, fence: None, bars: None, scene: (i32::MIN / 4, i32::MIN / 4), rebuild: false, ran: false, ancient: false, xp: [0.0; 7], armour_set: -1,
             venged: false, venge_at: -1, venge_hid: -1, recoil: 40, ev_venge: [0; 4], bound: 0, bind_delay: 0 }
@@ -905,7 +905,7 @@ impl Fight {
     }
     /// Whether side i logged in before side o (its clientIndex the lower): a pair's `low`, the Fight Pit's indices.
     pub(crate) fn earlier(&self, i: usize, o: usize) -> bool {
-        if self.pit.is_some() || self.cw.is_some() || self.sc.is_some() { self.p[i].index < self.p[o].index } else { i == self.low }
+        if self.pit.is_some() || self.cw.is_some() || self.sc.is_some() || self.cl.is_some() { self.p[i].index < self.p[o].index } else { i == self.low }
     }
     /// Whether side o's combat pulse is on side i (CombatPulse.getVictim() === i).
     fn on(&self, o: usize, i: usize) -> bool {
@@ -929,7 +929,7 @@ impl Fight {
 
     /// CombatPulse.attack on side t (a retaliation's on its attacker).
     pub fn attack_on(&mut self, i: usize, t: usize) {
-        if self.bounty.is_some() && crate::bounty::locked(self, i) || self.wild.is_some() && crate::wild::locked(self, i) || self.pit.is_some() && crate::pit::locked(self, i) || self.cw.is_some() && crate::castlewars::locked(self, i) || self.sc.is_some() && crate::stealingcreation::locked(self, i) {
+        if self.bounty.is_some() && crate::bounty::locked(self, i) || self.wild.is_some() && crate::wild::locked(self, i) || self.pit.is_some() && crate::pit::locked(self, i) || self.cl.is_some() && crate::clanwars::locked(self, i) || self.cw.is_some() && crate::castlewars::locked(self, i) || self.sc.is_some() && crate::stealingcreation::locked(self, i) {
             return; // CombatPulse.attack: a death's lock refuses it
         }
         let tick = self.tick;
@@ -1087,7 +1087,7 @@ impl Fight {
         if !self.p[i].victim {
             return true;
         }
-        if self.fog.is_some() && crate::fog::dying(self, i) || self.bounty.is_some() && crate::bounty::dying(self, i) || self.wild.is_some() && crate::wild::dying(self, i) || self.pit.is_some() && crate::pit::dying(self, i) || self.cw.is_some() && crate::castlewars::dying(self, i) || self.sc.is_some() && crate::stealingcreation::dying(self, i) {
+        if self.fog.is_some() && crate::fog::dying(self, i) || self.bounty.is_some() && crate::bounty::dying(self, i) || self.wild.is_some() && crate::wild::dying(self, i) || self.pit.is_some() && crate::pit::dying(self, i) || self.cl.is_some() && crate::clanwars::dying(self, i) || self.cw.is_some() && crate::castlewars::dying(self, i) || self.sc.is_some() && crate::stealingcreation::dying(self, i) {
             return true; // CombatPulse.pulse: either side in its death stops the fight
         }
         let mut kind = self.can_swing(i);
@@ -1109,7 +1109,7 @@ impl Fight {
         }
         self.p[i].timeout = 0;
         if self.p[i].next_attack <= self.tick {
-            if self.fog.is_some() && !crate::fog::attackable(self, i) || self.bounty.is_some() && !crate::bounty::attackable(self, i) || self.wild.is_some() && !crate::wild::attackable(self, i) || self.pit.is_some() && !crate::pit::attackable(self, i) || self.cw.is_some() && !crate::castlewars::attackable(self, i) || self.sc.is_some() && !crate::stealingcreation::attackable(self, i) {
+            if self.fog.is_some() && !crate::fog::attackable(self, i) || self.bounty.is_some() && !crate::bounty::attackable(self, i) || self.wild.is_some() && !crate::wild::attackable(self, i) || self.pit.is_some() && !crate::pit::attackable(self, i) || self.cl.is_some() && !crate::clanwars::attackable(self, i) || self.cw.is_some() && !crate::castlewars::attackable(self, i) || self.sc.is_some() && !crate::stealingcreation::attackable(self, i) {
                 return true; // isAttackable: the zone's continueAttack refuses
             }
             if self.p[i].dead || self.p[o].dead {
@@ -1258,7 +1258,7 @@ impl Fight {
         let tick = self.tick;
         let weapon = self.p[i].weapon();
         let mut est = [0i32; 4];
-        let (mut aoe, mut naoe) = ([(0u16, -1i32); 7], 0usize);
+        let (mut aoe, mut naoe) = ([(0u16, -1i32); _], 0usize);
         let mut n = 1;
         let (style, mut max) = (if self.p[i].spell >= 0 { 2 } else { self.p[i].cstyle as usize }, 0);
         // Player.getSwingHandler: the bar on and a special of this weapon's in its style's handler (none: an ordinary swing, the bar left on)
@@ -1327,8 +1327,8 @@ impl Fight {
             let top = magic_max(sp.base);
             est[0] = if self.chance(i, 1.0) { self.r.random(top) } else { -1 };
             // a burst's or barrage's other targets in the 3x3 about the victim, in a multi-combat zone (BloodSpells, IceSpells.getTargets)
-            if (self.pit.is_some() || self.cw.is_some()) && matches!(sp.kind, 6 | 8) {
-                for t in if self.cw.is_some() { crate::castlewars::multihit(self, i, o) } else { crate::pit::multihit(self, i, o) } {
+            if (self.pit.is_some() || self.cw.is_some() || self.cl.is_some()) && matches!(sp.kind, 6 | 8) {
+                for t in if self.cw.is_some() { crate::castlewars::multihit(self, i, o) } else if self.cl.is_some() { crate::clanwars::multihit(self, i, o) } else { crate::pit::multihit(self, i, o) } {
                     let hits = if t >= crate::castlewars::BAR { crate::castlewars::bar_chance(self, i) } else { self.chance_on(i, t, 1.0) };
                     let e = if hits { self.r.random(top) } else { -1 };
                     aoe[naoe] = (t as u16, e);
@@ -1738,7 +1738,7 @@ impl Fight {
         }
         p.tally[if sw.prayer != sw.style { 6 } else { 7 }] += 1;
         let v = &mut self.p[o];
-        if flight && v.nincoming < 8 {
+        if flight && v.nincoming < INCOMING {
             v.incoming[v.nincoming] = sw;
             v.nincoming += 1;
         }
@@ -1783,7 +1783,7 @@ impl Fight {
 
     /// ImpactHandler.handleImpact on side v: the hitsplat, and the fight's end when it has nothing left.
     fn impact(&mut self, v: usize, hit: i32, poison: bool) {
-        if self.fog.is_some() && crate::fog::shielded(self, v) || self.bounty.is_some() && crate::bounty::shielded(self, v) || self.wild.is_some() && crate::wild::shielded(self, v) || self.pit.is_some() && crate::pit::shielded(self, v) || self.cw.is_some() && crate::castlewars::shielded(self, v) || self.sc.is_some() && crate::stealingcreation::shielded(self, v) {
+        if self.fog.is_some() && crate::fog::shielded(self, v) || self.bounty.is_some() && crate::bounty::shielded(self, v) || self.wild.is_some() && crate::wild::shielded(self, v) || self.pit.is_some() && crate::pit::shielded(self, v) || self.cl.is_some() && crate::clanwars::shielded(self, v) || self.cw.is_some() && crate::castlewars::shielded(self, v) || self.sc.is_some() && crate::stealingcreation::shielded(self, v) {
             return; // ImpactHandler's disabled ticks: a death and the ticks after it take no hit
         }
         let tick = self.tick;
@@ -1809,6 +1809,8 @@ impl Fight {
             crate::wild::fall(self, v);
         } else if p.hp < 1 && self.pit.is_some() {
             crate::pit::fall(self, v);
+        } else if p.hp < 1 && self.cl.is_some() {
+            crate::clanwars::fall(self, v);
         } else if p.hp < 1 && self.cw.is_some() {
             crate::castlewars::fall(self, v);
         } else if p.hp < 1 && self.sc.is_some() {
@@ -2099,7 +2101,7 @@ impl Fight {
 
     /// The minigames' interaction locks (a death's, a climb's, a barrier's): an item click does nothing.
     fn item_locked(&self, i: usize) -> bool {
-        self.fog.is_some() && crate::fog::locked(self, i) || self.bounty.is_some() && crate::bounty::locked(self, i) || self.wild.is_some() && crate::wild::locked(self, i) || self.pit.is_some() && crate::pit::locked(self, i) || self.cw.is_some() && crate::castlewars::locked(self, i) || self.sc.is_some() && crate::stealingcreation::locked(self, i)
+        self.fog.is_some() && crate::fog::locked(self, i) || self.bounty.is_some() && crate::bounty::locked(self, i) || self.wild.is_some() && crate::wild::locked(self, i) || self.pit.is_some() && crate::pit::locked(self, i) || self.cl.is_some() && crate::clanwars::locked(self, i) || self.cw.is_some() && crate::castlewars::locked(self, i) || self.sc.is_some() && crate::stealingcreation::locked(self, i)
     }
 
     fn packets(&mut self) {
@@ -2195,6 +2197,7 @@ impl Fight {
                 Pulse::BountyExit(i) => crate::bounty::exit_pulse(self, i as usize),
                 Pulse::BountyDeath(i) => crate::bounty::death_pulse(self, i as usize),
                 Pulse::PitDeath(i) => crate::pit::death_pulse(self, i as usize),
+                Pulse::ClDeath(i) => crate::clanwars::death_pulse(self, i as usize),
                 Pulse::CwDeath(i) => crate::castlewars::death_pulse(self, i as usize),
                 Pulse::CwClimb(i) => crate::castlewars::climb_pulse(self, i as usize),
                 Pulse::CwDoor(k, gen) => crate::castlewars::door_pulse(self, k as usize, gen),
@@ -2220,7 +2223,7 @@ impl Fight {
                     let (by, to) = (hit.by as usize, hit.to as usize);
                     if hit.passed < hit.delay {
                         true
-                    } else if self.bounty.is_some() && crate::bounty::dropped(self, by) || self.wild.is_some() && crate::wild::dying(self, by) || self.pit.is_some() && crate::pit::dropped(self, by, to) || self.cw.is_some() && crate::castlewars::dropped(self, by, to) || self.sc.is_some() && crate::stealingcreation::dropped(self, by, to) {
+                    } else if self.bounty.is_some() && crate::bounty::dropped(self, by) || self.wild.is_some() && crate::wild::dying(self, by) || self.pit.is_some() && crate::pit::dropped(self, by, to) || self.cl.is_some() && crate::clanwars::dropped(self, by, to) || self.cw.is_some() && crate::castlewars::dropped(self, by, to) || self.sc.is_some() && crate::stealingcreation::dropped(self, by, to) {
                         self.hits[h].live = false; // the swing's pulse: either side in its death, and the hit is gone
                         false
                     } else {
@@ -2254,7 +2257,7 @@ impl Fight {
                                     self.impact(v, hit.later, false);
                                 } else {
                                     let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-                                    self.hits[slot] = Hit { live: true, by: hit.by, to: hit.to, delay: 1, passed: 0, impact: true, est: [hit.later, 0, 0, 0], n: 1, later: -1, plain: true, snap: false, aoe: [(0, -1); 7], naoe: 0 };
+                                    self.hits[slot] = Hit { live: true, by: hit.by, to: hit.to, delay: 1, passed: 0, impact: true, est: [hit.later, 0, 0, 0], n: 1, later: -1, plain: true, snap: false, aoe: [(0, -1); _], naoe: 0 };
                                     self.q.push(Pulse::Hit(slot as u8));
                                 }
                             }
@@ -2318,7 +2321,7 @@ impl Fight {
             crate::stealingcreation::npc_tick(self);
         }
         // each player's own tick in login order, the first logged in first
-        if self.pit.is_some() || self.cw.is_some() || self.sc.is_some() {
+        if self.pit.is_some() || self.cw.is_some() || self.sc.is_some() || self.cl.is_some() {
             let np = self.sc.as_deref().map_or(self.p.len(), |g| g.n.min(self.p.len())); // a familiar's side is no player
             let mut order: [(u16, u8); crate::castlewars::MAX] = [(u16::MAX, 0); crate::castlewars::MAX]; // Castle Wars' 50 seats cover Stealing Creation's
             for (k, p) in self.p[..np].iter().enumerate() {

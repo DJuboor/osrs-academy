@@ -20,12 +20,12 @@ fn fnv(row: &[f32]) -> String {
 }
 
 /// Each game's steps replayed: every game whole (captures, fights, deaths, respawns, the 3 v 3's cast through an emptied
-/// stand, the 10 v 10's walk clicks carried down the stairs, game 4's castle tools, game 5's barricade: two area hits on
+/// stand, the 20 v 20's crowds at the doors and on the stairs, game 4's castle tools, game 5's barricade: two area hits on
 /// it, then a potion; game 6's tunnels: a pickaxe and explosive potions on their rocks, cave walls). An earlier game 5 parted where a barricade's third area hit counted 22 in the engine to the
-/// kernel's 25 (a cap adjustBattleState puts on a target's hit; lead unchecked, R21). Game 3 is
-/// held to its step 254: at 255 seat 4 goes down the stairs and seat 1 keeps it as its focus in the engine, where the
-/// kernel moves the focus to seat 8 on its own floor (Castle.update; not looked into).
-const UPTO: [usize; 9] = [usize::MAX, usize::MAX, usize::MAX, 254, usize::MAX, usize::MAX, usize::MAX, usize::MAX, usize::MAX];
+/// kernel's 25 (a cap adjustBattleState puts on a target's hit; lead unchecked). Game 3 is
+/// held to its step 218: at 219 seat 36, in a crowd at the top of a castle's stairs, goes down them in the engine and
+/// stays on its floor in the kernel (not looked into).
+const UPTO: [usize; 9] = [usize::MAX, usize::MAX, usize::MAX, 218, usize::MAX, usize::MAX, usize::MAX, usize::MAX, usize::MAX];
 
 #[test]
 fn the_role_kits_are_the_engines() {

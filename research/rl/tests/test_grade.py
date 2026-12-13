@@ -57,6 +57,8 @@ def test_a_trip_scores_its_kills_and_the_share_of_the_standing_boss_taken():
     ("fist-of-guthix", {(0, 4): 300, (0, 5): 500}, "loss"),  # fewer charges
     ("castle-wars", {(0, 4): 2, (0, 5): 1}, "win"),  # more captures
     ("stealing-creation", {(0, 4): 900, (0, 5): 900}, "draw"),  # level points, level dealt
+    ("clan-wars", {(1, 2): 1, (0, 4): 0, (0, 5): 3}, "loss"),  # side b's clan the last standing
+    ("clan-wars", {(0, 4): 5, (0, 5): 2}, "win"),  # the budget: more of side a's clan standing
 ])
 def test_a_match_is_won_by_the_task_s_measure(task, cols, a_wins):
     info = np.zeros((2, 40))
@@ -97,7 +99,7 @@ def test_a_bot_in_several_pairings_keeps_a_bot_apiece(tmp_path):
 
 @kernel
 @pytest.mark.parametrize("task", ["duel-kits", "jad", "zuk", "graardor", "zilyana", "corp", "bounty-hunter", "wilderness",
-                                  "fist-of-guthix", "fight-pit", "castle-wars", "stealing-creation", "duel-byok"])
+                                  "fist-of-guthix", "fight-pit", "castle-wars", "stealing-creation", "clan-wars", "duel-byok"])
 def test_the_baseline_handed_in_is_rated_near_1000_and_none_0(tmp_path, task):
     # Given the task's panel and a few seeds
     seeds = tmp_path / "seeds.json"
