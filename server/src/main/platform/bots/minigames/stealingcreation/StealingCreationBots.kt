@@ -311,7 +311,7 @@ object StealingCreationBots : PopulationController("sc") {
                 bot.task = "joining ${if (wantBlue) "blue" else "red"}"
                 climb(bot, wantBlue, inward = true)
             }
-            inBlue || inRed -> { bot.task = "waiting in the ${if (inBlue) "blue" else "red"} pen"; if (!socialise(bot, PEN_LINES)) wander(bot, penArea(p.location)) }
+            inBlue || inRed -> { bot.task = "waiting in the ${if (inBlue) "blue" else "red"} pen"; if (!socialise(bot, PEN_LINES)) wander(bot, listOf(penArea(p.location))) }
             bot.retiring -> { StealingCreation.restoreOwnKit(p); bot.task = "heading off"; bot.idleAround(StealingCreation.CAMP_EXIT.transform(0, 6, 0), 4) }
             else -> camp(bot)
         }
@@ -332,12 +332,13 @@ object StealingCreationBots : PopulationController("sc") {
         p.settings.isRunToggled = false
         (bot.memory["errand"] as? String)?.let { if (errand(bot, it)) return }
         if (socialise(bot, CAMP_LINES)) return
-        when (Random.nextInt(14)) {
+        // an errand or a trade now and then (a minute or two apart): one every few decisions walks the crowd to and fro
+        when (Random.nextInt(60)) {
             0 -> { bot.memory["errand"] = "chest"; return }
             1 -> { bot.memory["errand"] = "rewards"; return }
-            2, 3 -> if (trade(bot)) return
+            2, 3, 4 -> if (trade(bot)) return
         }
-        wander(bot, CAMP_SPOTS.random())
+        wander(bot, CAMP_SPOTS)
     }
 
     /** One step of an errand: to the bank chest (a look in it) or the Rewards mystic (a look at what points buy). True while it lasts. */
@@ -371,10 +372,11 @@ object StealingCreationBots : PopulationController("sc") {
         return true
     }
 
-    /** Walks to a spot in [area] and stands about it a while before picking the next one, so a crowd spreads over it. */
-    private fun wander(bot: MinigameBot, area: ZoneBorders) {
-        val spot = (bot.memory["spot"] as? Location)?.takeIf { area.insideBorder(it) }
-        if (spot == null || (bot.near(spot, 1) && Random.nextInt(10) == 0)) { bot.memory["spot"] = area.randomWalkableLoc; return }
+    /** Walks to a spot in one of [areas] and stands about it a while (a minute or so) before picking the next one, so a
+     *  crowd spreads over them and stands as a crowd does. */
+    private fun wander(bot: MinigameBot, areas: List<ZoneBorders>) {
+        val spot = (bot.memory["spot"] as? Location)?.takeIf { s -> areas.any { it.insideBorder(s) } }
+        if (spot == null || (bot.near(spot, 1) && Random.nextInt(30) == 0)) { bot.memory["spot"] = areas.random().randomWalkableLoc; return }
         if (!bot.near(spot, 1)) bot.walkTo(spot)
     }
 

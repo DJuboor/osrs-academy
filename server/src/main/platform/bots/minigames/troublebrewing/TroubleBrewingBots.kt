@@ -122,7 +122,7 @@ object TroubleBrewingBots : PopulationController("tb") {
     private fun lobby(bot: MinigameBot) {
         val p = bot.player
         val waiting = TroubleBrewing.waitingTeamOf(p)
-        if (waiting != null) { if (bot.ready() && !bot.busy()) { bot.idleAround(waiting.room.randomWalkableLoc, 2); bot.acted(Random.nextInt(5, 15)) }; return }
+        if (waiting != null) { if (bot.ready() && !bot.busy()) { bot.idleAround(if (waiting.room.insideBorder(p.location)) p.location else waiting.room.randomWalkableLoc, 2); bot.acted(Random.nextInt(5, 15)) }; return }
         val side = bot.side as? Team
         if (side == null || bot.retiring) { if (bot.ready() && !bot.busy()) { bot.idleAround(Location(3812, 3024, 0), 5); bot.acted(Random.nextInt(5, 20)) }; return }
         if (!bot.ready() || bot.busy()) return

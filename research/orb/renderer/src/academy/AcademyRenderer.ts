@@ -22,7 +22,9 @@ import { Gzip } from "../rs/compression/Gzip";
 import { checkMobile, isIos, isTouchDevice } from "../util/DeviceUtil";
 import { Look, PlayerDraw, Players } from "./Players";
 
-export type Entity = { n: string; x: number; y: number; z: number; dir?: string; anim?: number; hp?: number; maxHp?: number; chat?: string; look?: Look; id?: number; name?: string; target?: string | null; hits?: { damage: number; type: number }[]; gfx?: number; gfxH?: number; gfxD?: number };
+/** An entity on a tick as the server's feeds carry it (the live map's also: whom ([face]) or which tile ([faceAt]) it
+ *  faces, its overhead prayer ([head]) and skull, and a player's [combat] and [kind] when its row changes). */
+export type Entity = { n: string; x: number; y: number; z: number; dir?: string; anim?: number; hp?: number; maxHp?: number; chat?: string; look?: Look; id?: number; name?: string; target?: string | null; hits?: { damage: number; type: number }[]; gfx?: number; gfxH?: number; gfxD?: number; face?: string | null; faceAt?: [number, number]; head?: number | null; skull?: number | null; combat?: number; kind?: string };
 export type FeedTick = { tick: number; t: number; players: Entity[]; npcs?: Entity[] };
 /** [of]: the tracked entity the point belongs to (its ring, its bars), which stands on that entity's ground. */
 export type Project = (x: number, z: number, y?: number, of?: string) => [number, number] | null;

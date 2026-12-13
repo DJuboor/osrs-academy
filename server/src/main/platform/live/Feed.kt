@@ -87,7 +87,7 @@ object Feed {
             val online = Repository.players.filterNotNull().filter { it.isActive }
             Fights.tick(online)
             LeagueReplays.tick(online)
-            LiveMap.tick(online)
+            TickTimes.part("live_map") { LiveMap.tick(online) }
             if (subscribers.isEmpty()) return
             val players = capped(online)
             val now = System.currentTimeMillis()

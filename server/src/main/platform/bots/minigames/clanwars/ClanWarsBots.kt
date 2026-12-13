@@ -493,7 +493,7 @@ object ClanWarsBots : PopulationController("clanwars") {
         when {
             war != null && !wanted(bot, war) -> { bot.task = "sitting this war out"; mill(bot) }
             war != null -> { bot.task = "going to war"; portal()?.let { bot.interact(it, it.definition.options?.firstOrNull { o -> o != null && o != "null" } ?: "Enter") } }
-            ClanWarsSetup.isPending(myClan) -> { bot.task = "waiting for the terms"; bot.idleAround(spawnArea.randomLoc, 2) }
+            ClanWarsSetup.isPending(myClan) -> { bot.task = "waiting for the terms"; bot.idleAround(if (spawnArea.insideBorder(p.location)) p.location else spawnArea.randomLoc, 2) }
             role(bot) == CwarRole.LEADER && home != null && !mercenary(bot) -> challenge(bot, home)
             else -> mill(bot)
         }
@@ -529,7 +529,7 @@ object ClanWarsBots : PopulationController("clanwars") {
             // true, and how a person finds the chat to join: a clan chat goes by its owner's name
             1 -> (bot.side as? BotClan)?.takeIf { !mercenary(bot) && Random.nextInt(4) == 0 }?.let { c -> c.leader?.let { bot.say("${c.spec.name} cc: ${it.name}. join to watch our wars") } }
             2, 3 -> p.animate(Animation(EMOTES.random()))
-            else -> bot.idleAround(spawnArea.randomLoc, 3)
+            else -> bot.idleAround(if (spawnArea.insideBorder(p.location)) p.location else spawnArea.randomLoc, 3)
         }
     }
 

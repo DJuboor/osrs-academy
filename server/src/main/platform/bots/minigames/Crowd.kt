@@ -99,7 +99,7 @@ class Crowd(
             }
             "banking" -> {
                 bot.task = "banking"
-                if (bot.now >= until) { bot.memory["crowd:leg"] = "there"; bot.memory.remove("crowd:spot"); bot.memory["crowd:until"] = bot.now + Random.nextInt(40, 160) }
+                if (bot.now >= until) { bot.memory["crowd:leg"] = "there"; bot.memory.remove("crowd:spot"); bot.memory["crowd:until"] = bot.now + Random.nextInt(100, 300) }
                 // walking back is the standing leg's first step, once the time is up
                 if (bot.memory["crowd:leg"] == "there") Route.go(bot, spot(bot), 2)
             }
@@ -123,10 +123,11 @@ class Crowd(
 
     /** A trader looks for another of the crowd standing near, walks over and starts a trade. */
     private fun seekTrade(bot: MinigameBot, others: List<MinigameBot>): Boolean {
-        if (Random.nextInt(8) != 0) return false
+        // a trade now and then with someone a few steps off: one every few decisions walks a trader to and fro
+        if (Random.nextInt(30) != 0) return false
         val other = others.filter {
             it !== bot && !it.retiring && it.memory["crowd:partner"] == null && it.memory["crowd:leg"] != "banking" &&
-                it.player.location.withinDistance(bot.player.location, 12)
+                it.player.location.withinDistance(bot.player.location, 8)
         }.randomOrNull() ?: return false
         val until = bot.now + Random.nextInt(15, 40)
         bot.memory["crowd:partner"] = other; bot.memory["crowd:until"] = until; bot.memory["crowd:asked"] = false

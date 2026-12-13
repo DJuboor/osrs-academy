@@ -50,6 +50,9 @@ export class Mover {
     yawDecelThreshold = 0;
     yawAccelerating = false;
     faceEntity?: Mover;
+    /** PathingEntity.faceX and faceY: a tile it turns to once it stands (fine units of the tile's centre), 0 for none. */
+    faceX = 0;
+    faceY = 0;
     movementSeqId = -1;
     movementSeqFrame = 0;
     movementSeqDelayClock = 0;
@@ -112,6 +115,12 @@ export class Mover {
         this.yFine = this.size * 64 + tileY * 128;
     }
 
+    /** Protocol's face coordinate: the tile's centre, turned to once it stands. */
+    faceTile(tileX: number, tileY: number): void {
+        this.faceX = tileX * 128 + 64;
+        this.faceY = tileY * 128 + 64;
+    }
+
     /** PathingEntity.move: one step onto the queue, at a speed (1 walk, 2 run). */
     move(tileX: number, tileY: number, speed: number): void {
         const s = this.seqId !== -1 ? this.types.seq(this.seqId) : undefined;
@@ -164,7 +173,7 @@ export class Mover {
      *  starting [delay] cycles on at [height]. */
     spot(id: number, delay: number, height: number, loop: number): void {
         const seqOf = (spot: number) => {
-            const s = this.types.spotSeq(spot);
+            const s = spot >= 0 ? this.types.spotSeq(spot) : -1; // none showing: nothing to look up
             return s >= 0 ? this.types.seq(s) : undefined;
         };
         const now = seqOf(this.spotAnimId),
@@ -345,6 +354,13 @@ export class Mover {
             const dx = this.xFine - f.xFine,
                 dy = this.yFine - f.yFine;
             if (dx !== 0 || dy !== 0) this.targetAngle = (Math.atan2(dx, dy) * 325.949) & 0x7ff;
+        }
+        // NpcList.processFacing: a tile to face is turned to once the walk is done, then forgotten
+        if ((this.faceX !== 0 || this.faceY !== 0) && (this.queueSize === 0 || this.catchupTicks > 0)) {
+            const dx = this.xFine - this.faceX,
+                dy = this.yFine - this.faceY;
+            if (dx !== 0 || dy !== 0) this.targetAngle = (Math.atan2(dx, dy) * 325.949) & 0x7ff;
+            this.faceX = this.faceY = 0;
         }
         const idx = (this.targetAngle - this.currentAngle) & 0x7ff;
         if (idx === 0) {
