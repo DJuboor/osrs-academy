@@ -255,6 +255,40 @@ class TournamentTest {
         } finally { Ladder.maxTicks = max }
     }
 
+    /** A round's winner plays on: it is set back in the lobby, not in the arena's hospital (a plain Ladder duel's winner
+     *  is, LadderMatchTest). */
+    @Test fun aRoundsWinnerWaitsInTheLobby() = world {
+        anchors()
+        Ladder.duel = real
+        val q = person("tnwinner")
+        Tournaments.register(q, Ladder.person(q.username), 1)
+        now = 3 * P
+        stepUntil(40) { q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
+        val foe = Repository.getPlayerByName(Ladder.matchOf(q.username)!!.foe(platform.live.Live.key(q))!!.character)!!
+        foe.impactHandler.manualHit(q, foe.skills.lifepoints, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        stepUntil(60) { q.getExtension<DuelSession>(DuelSession::class.java) == null }
+        step(3)
+        assertTrue(Tournaments.LOBBY.insideBorder(q.location), "in the lobby, not at ${q.location}")
+    }
+
+    /** The house's own pairs (anchor against anchor, a champion against an anchor or another champion) fill seats and
+     *  are unrated; a round with a paying entrant on a side is rated. */
+    @Test fun theHousesOwnPairsAreUnrated() = world {
+        val (s1, s2) = anchors()
+        val kit = platform.rl.Duel.kit(Tournaments.next(1).format.kit!!)!!
+        val (c, d, q) = listOf(person("tnchampa"), person("tnchampb"), person("tnrated"))
+        fun side(p: Player, entrant: String) = Ladder.Side(entrant, platform.live.Live.key(p), kit, null)
+        fun champ(p: Player) = side(p, Ladder.CHAMPION + platform.live.Live.key(p))
+        val qid = Ladder.person(q.username).id
+        for ((x, y) in listOf(side(s1, Ladder.SCRIPTED) to side(s2, Ladder.SCRIPTED), champ(c) to side(s1, Ladder.SCRIPTED), champ(c) to champ(d), side(q, qid) to champ(c))) {
+            Ladder.bracketMatch(Ladder.KITS, x, y) {}
+            win(Repository.getPlayerByName(x.character)!!, Repository.getPlayerByName(y.character)!!)
+        }
+        val table = Ladder.table(Ladder.KITS)
+        assertEquals(1, table.first { it["entrant"] == qid }["wins"], "the person's round is rated")
+        assertTrue(table.none { it["entrant"] != qid && (it["wins"] as? Int ?: 0) > 0 }, "no house pair's win counts: $table")
+    }
+
     /** Two champions meeting: each is played by its own policy (its episode takes a side), and the duel's winner goes
      *  through, told apart by its character. */
     @Test fun twoChampionsMeetingEachPlayTheirOwnSide() = world {
@@ -360,7 +394,7 @@ class TournamentTest {
             a.dialogueInterpreter.actions.removeLast().handle(a, 2)
             stepUntil(60) { b.state == "done" }
             assertEquals("done", b.state); assertEquals(Ladder.name(cid), b.placed[0].name())
-            assertEquals(2, Ladder.table(Ladder.KITS).first { it["entrant"] == cid }["wins"], "rated on the ladder as the champion: the anchor it beat, then the person")
+            assertEquals(1, Ladder.table(Ladder.KITS).first { it["entrant"] == cid }["wins"], "rated on the ladder as the champion: the person, not the anchor it beat")
             assertFalse(Ladder.anchorDue(Ladder.person(a.username).id, Ladder.KITS), "both its matches were the house's: anchors, as the queue's share counts them")
             stepUntil(20) { coins(a) == start }
             assertEquals(start, coins(a), "the sole payer: its own fee back, nothing to the house")

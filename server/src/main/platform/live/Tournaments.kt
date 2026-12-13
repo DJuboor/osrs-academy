@@ -37,8 +37,9 @@ import java.util.concurrent.TimeUnit
  * in the world are seeded by rank, and empty seats go to house entrants ([house]): the lobby's champions in the
  * bracket's kit (Leaders' champions, the anchors made visible: Ladder.CHAMPION), then the scripted anchor's characters,
  * then byes. A house entrant pays nothing and wins nothing; two of them meeting fight it out as any pair, each side
- * played as it plays a person (the scripted anchor's fighter, a champion's own policy). A round's loser is set down in
- * the lobby ([respawn]), not in the arena's hospital where a plain duel's loser wakes. A match that ends
+ * played as it plays a person (the scripted anchor's fighter, a champion's own policy), and unrated (Ladder.close). Both
+ * sides of a round are set down in the lobby after its duel ([respawn]), the winner to play on and the loser to wait for
+ * the next, not in the arena's hospital where a plain duel's go. A match that ends
  * with no result goes to the side that dealt more damage, then the higher seed (2009's judge after three minutes, the
  * Duel Tournament Changes of 29 November 2007); a side not in the world, or not free within [WAIT_TICKS], gives a
  * walkover.
@@ -419,8 +420,8 @@ object Tournaments {
         save()
     }
 
-    /** Where a tournament round's loser is set down (content.minigame.duel.DuelArea): the lobby; null for anyone not in
-     *  a round, who wakes in the arena's hospital. */
+    /** Where a tournament round's sides are set down after its duel, winner and loser (content.minigame.duel.DuelArea):
+     *  the lobby; null for anyone not in a round, who goes to the arena's hospital. */
     fun respawn(p: Player): Location? = if (Ladder.matchOf(p.username)?.then != null) content.minigame.duel.Tournament.LOBBY_LANDING else null
 
     // ---- views ----

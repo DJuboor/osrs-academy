@@ -262,7 +262,7 @@ public final class DuelSession extends ComponentPlugin {
 		}
 		Player o = getOpposite(p);
 		o.getImpactHandler().setDisabledTicks(6);
-		o.teleport(RandomFunction.getRandomElement(DuelArea.RESPAWN_LOCATIONS));
+		o.teleport(DuelArea.afterDuel(o)); // academy: a tournament round's winner plays on from the lobby
 		boolean victory = type == 0 || type == 2 || type == 1 && p.getImpactHandler().getPlayerImpactLog().containsKey(o.getDetails().getUid());
 		fightState = 2;
 		platform.live.Ladder.INSTANCE.duelled(victory ? o : null, p); // academy: a Ladder match's result is its duel's own

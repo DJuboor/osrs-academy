@@ -529,17 +529,18 @@ object Ladder {
         for (s in m.sides()) matches.remove(s.character, m)
         // a duel still going (no result in [maxTicks]) ends as a timed-out one: both out of the arena, their own back
         m.sides().firstNotNullOfOrNull { s -> Repository.getPlayerByName(s.character)?.let { p -> p.getExtension<DuelSession>(DuelSession::class.java)?.let { p to it } } }
-            ?.let { (p, d) -> d.leave(p, 1); p.teleport(core.tools.RandomFunction.getRandomElement(content.minigame.duel.DuelArea.RESPAWN_LOCATIONS)) }
+            ?.let { (p, d) -> d.leave(p, 1); p.teleport(if (m.then != null) content.minigame.duel.Tournament.LOBBY_LANDING else core.tools.RandomFunction.getRandomElement(content.minigame.duel.DuelArea.RESPAWN_LOCATIONS)) }
         val ticks = if (m.fightAt == 0) 0 else (if (m.endedAt != 0) m.endedAt else GameWorld.ticks) - m.fightAt
         val kits = m.sides().associate { it.entrant to (it.worth?.let { w -> "${it.kit.name}, worth ${coins(w)}" } ?: it.kit.name) }
         val replay = m.fight?.takeIf { it["replay"] == true }?.get("id")?.toString()
         val winner = m.winner
-        // one entrant on both sides (a tournament's house pair: the scripted anchor against itself) tells no rating anything
-        val rated = unrated == null && m.a.entrant != m.b.entrant
+        // a tournament's house pair (anchor against anchor, a champion against either) fills seats: no rating moves on it
+        val house = m.a.entrant.startsWith("anchor:") && m.b.entrant.startsWith("anchor:")
+        val rated = unrated == null && !house
         if (rated) record(m.ladder, m.a.entrant, m.b.entrant, winner, ticks, replay, detail = mapOf("match" to m.id, "kits" to kits))
         val rec = linkedMapOf("match" to m.id, "ladder" to m.ladder, "a" to m.a.entrant, "b" to m.b.entrant, "winner" to winner,
             "outcome" to if (unrated != null) "no contest" else "won by $winner", "rated" to rated,
-            "note" to (unrated ?: if (!rated) "one entrant on both sides: unrated" else null), "ticks" to ticks, "kits" to kits, "replay" to replay)
+            "note" to (unrated ?: if (house) "the house's own pair: unrated" else null), "ticks" to ticks, "kits" to kits, "replay" to replay)
         for (s in m.sides()) last[s.character] = rec
         m.unrated = unrated
         for (s in m.sides()) {
