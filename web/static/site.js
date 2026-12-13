@@ -631,11 +631,11 @@ if (page === 'hiscores') hiscores();
 // own tables a ladder, its recent matches; a row a model and effort, the reference bots pinned where they rank, unranked ----
 const TASKS = { 'duel-kits': 'Duel kits', 'duel-byok': 'Your own kit', 'fight-pit': 'Fight Pit', 'bounty-hunter': 'Bounty Hunter', wilderness: 'Wilderness',
     jad: 'Jad', graardor: 'Graardor', zilyana: 'Zilyana', zuk: 'Zuk', 'fist-of-guthix': 'Fist of Guthix', corp: 'Corp', 'kalphite-king': 'Kalphite King',
-    'rise-of-the-six': 'Rise of the Six', 'castle-wars': 'Castle Wars', 'stealing-creation': 'Stealing Creation' };
+    'rise-of-the-six': 'Rise of the Six', 'castle-wars': 'Castle Wars', 'stealing-creation': 'Stealing Creation', 'clan-wars': 'Clan Wars' };
 // the board's column heads: the names players shorten them to, the full name on hover
 const TASK_HEAD = { 'duel-kits': 'Kits', 'duel-byok': 'YoK', 'fight-pit': 'Pit', 'bounty-hunter': 'BH', wilderness: 'Wildy', jad: 'Jad',
     graardor: 'Graardor', zilyana: 'Zily', zuk: 'Zuk', 'fist-of-guthix': 'FoG', corp: 'Corp', 'kalphite-king': 'KK', 'rise-of-the-six': 'Six',
-    'castle-wars': 'CW', 'stealing-creation': 'SC' };
+    'castle-wars': 'CW', 'stealing-creation': 'SC', 'clan-wars': 'ClanW' };
 // a model's lab from its id ("anthropic/claude-opus-5-5"), as the lab writes its own name
 const LABS = { openai: 'OpenAI', deepseek: 'DeepSeek', xai: 'xAI', 'x-ai': 'xAI', moonshotai: 'Moonshot', 'z-ai': 'Zhipu', zhipuai: 'Zhipu', mistralai: 'Mistral', 'meta-llama': 'Meta' };
 const LAB = m => { const v = String(m || '').split('/')[0].toLowerCase(); return !String(m || '').includes('/') ? '' : LABS[v] || v[0].toUpperCase() + v.slice(1); };

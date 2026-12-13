@@ -87,6 +87,7 @@ loops above, to copy from.
 | `wild`, `bounty`, `fog` | 2 | a Wilderness 1v1 with escape, Bounty Hunter, Fist of Guthix |
 | `pit` | 4 | the TzHaar Fight Pit, a free-for-all |
 | `castlewars`, `stealingcreation` | teams | Castle Wars and Stealing Creation with roles |
+| `clanwars` | teams | Clan Wars: two clans of up to 20, a knock-out war on Plateau |
 
 The single env (`gym.make`) exists for the one-player tasks and for the duel, whose other side is then one of the
 kernel's scripted Duel Arena bots. Every env takes `reset_args` (drills, kits, dials: `rs_rl/kernel.py`'s docstrings).

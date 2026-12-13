@@ -691,7 +691,7 @@ pub(crate) fn multihit(f: &Fight, i: usize, o: usize) -> Vec<usize> {
             out.extend(r(f).bars.iter().enumerate().filter(|(_, b)| !b.gone && b.dying < 0 && b.team as usize != team(i) && (b.at.0 >> 3, b.at.1 >> 3) == (cx, cy) && cheb(b.at, t) <= 1).map(|(k, _)| BAR + k));
         }
     }
-    out.truncate(7);
+    out.truncate(8);
     out
 }
 

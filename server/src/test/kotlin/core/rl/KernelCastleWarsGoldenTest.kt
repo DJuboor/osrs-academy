@@ -37,7 +37,7 @@ class KernelCastleWarsGoldenTest {
          *  brings besides its kit (item ids joined by +, put in its pack after the reset's rows: the header's `carry`). */
         private data class G(val kits: List<String?>, val noise: Double, val ticks: Int, val steps: Int, val carry: List<String>? = null, val roles: List<String?>? = null)
         private val GAMES = listOf(G(listOf("main", "nh"), 0.05, 650, 700), G(listOf("tribrid", "pure", "main", "nh"), 0.1, 2000, 650), G(listOf(null, null, null, null, null, null), 0.2, 2000, 450),
-            G(List(20) { null }, 0.1, 2000, 400), // 10 v 10: crowds at the doors and on the stairs
+            G(List(40) { null }, 0.1, 2000, 400), // 20 v 20, the Bench's game: crowds at the doors and on the stairs
             G(listOf("main", "main", "nh", "nh"), 0.05, 2000, 650), // the castles' tools: a breaker at Zamorak's door, its mender, a gunner, a sapper at its catapult
             G(listOf("main", "tribrid", "main", "nh"), 0.0, 2000, 400), // a barricade in the field's middle with its setter on it, Zamorak's mage at them
             G(listOf("main", "nh", "main", "nh"), 0.0, 2000, 500), // the tunnels: a pickaxe on the north mouth, explosive potions on the south one, cave walls
@@ -366,7 +366,7 @@ class KernelCastleWarsGoldenTest {
                     @Suppress("UNCHECKED_CAST") if (debug != null) for ((i, r) in rs.withIndex()) debug.append("$n ${step + 1} $i ${(r["info"] as? Map<String, Any?>)?.get("did")}\n")
                     emit(acts)
                 }
-            } finally { k.tool("env_logout", "players" to names) }
+            } finally { k.tool("env_logout", "players" to names); platform.rl.Lockstep.step(2) } // the logouts land before the next war logs in: its seats take the freed indices in seat order, the kernel's tick order
         } }
         if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "castlewars_full.txt").writeText(full.toString()) } // not committed
         debug?.let { File(KernelGoldenTest.dir, "castlewars_did.txt").writeText(it.toString()) } // what each act did (-Dcw.did), not committed

@@ -227,11 +227,13 @@ object Env {
         val stretch = Gallery.stretch(tasks[0].name, kit?.name)
         if (arenaOnly && (resetWorld || !(duelArena || champion) || tasks.any { it.build == null } || names.any { !Duel.arenaName(it) }))
             throw ToolError("this world kits only the RL arena's duellists: players named rl_... or from the gallery's list, a duel task, world false and duel_arena or champion")
-        val pit = tasks.any { Pit.owns(it) || Castle.owns(it) }
+        val pit = tasks.any { Pit.owns(it) || Castle.owns(it) || ClanWarsRl.owns(it) }
         if (tasks.any { Pit.owns(it) } && (champion || duelArena || tasks.any { !Pit.owns(it) } || tasks.size !in 2..Pit.MAX))
             throw ToolError("a Fight Pit round is 2 to ${Pit.MAX} players of the pit task, with no other task in the set")
         if (tasks.any { Castle.owns(it) } && (champion || duelArena || tasks.any { !Castle.owns(it) } || tasks.size !in 2..Castle.MAX || tasks.size % 2 != 0))
             throw ToolError("a Castle Wars game is 2 to ${Castle.MAX} players of the castlewars task (an even number: seats alternate teams), with no other task in the set")
+        if (tasks.any { ClanWarsRl.owns(it) } && (champion || duelArena || tasks.any { !ClanWarsRl.owns(it) } || tasks.size !in 2..ClanWarsRl.MAX || tasks.size % 2 != 0))
+            throw ToolError("a clan war is 2 to ${ClanWarsRl.MAX} players of the clanwars task (an even number: seats alternate clans), with no other task in the set")
         val sc = tasks.any { Sc.owns(it) }
         if (sc && (champion || duelArena || tasks.any { !Sc.owns(it) } || tasks.size !in 2..Sc.MAX || tasks.size % 2 != 0))
             throw ToolError("a Stealing Creation game is 2 to ${Sc.MAX} players (an even number, the first half blue) of the stealingcreation task, with no other task in the set")
@@ -259,7 +261,7 @@ object Env {
         if ((tank || stack || arms) && (champion || duelArena || tasks.any { it.build == null })) throw ToolError("tank, stack, arms: a duel set in the fight zone only (no champion, no duel_arena)")
         val (clicks, bad) = DuelMacro.Budget.of(args["clicks"])
         if (bad != null) throw ToolError(bad)
-        if (clicks != null && tasks.any { !it.macro || Fog.owns(it) || Bounty.owns(it) || Wild.owns(it) || Pit.owns(it) || Castle.owns(it) || Sc.owns(it) }) throw ToolError("clicks: a duel_macro set (duel_macro, duel_macro_mixed, duel_step...) or champion")
+        if (clicks != null && tasks.any { !it.macro || Fog.owns(it) || Bounty.owns(it) || Wild.owns(it) || Pit.owns(it) || Castle.owns(it) || ClanWarsRl.owns(it) || Sc.owns(it) }) throw ToolError("clicks: a duel_macro set (duel_macro, duel_macro_mixed, duel_step...) or champion")
         val rolls = (args["rolls"] as? Number)?.toLong()
         if (rolls != null && (champion || duelArena || tasks.any { it.build == null })) throw ToolError("rolls: a duel set in the fight zone only (no champion, no duel_arena)")
         val attackSpeed = (args["attack_speed"] as? Number)?.toDouble() ?: 0.0
@@ -397,14 +399,14 @@ object Env {
     /** The fixture of [task] in [build] for the set's [i]th player, whose partner plays [partner]: a duel's pair stands
      *  side by side, the first on the anchor; a macro pair's sides where DuelMacro.start draws them. A cross-space pair
      *  stands as the click space's does, which the macro space's draw also holds: the only start a click policy knows. */
-    private fun fixture(task: Episodes.Task, build: Duel.Build?, i: Int, partner: Episodes.Task) = if (Fog.owns(task)) Fog.fixture(build!!, i) else if (Sc.owns(task)) Sc.fixture(build!!, i) else if (Pit.owns(task)) Pit.fixture(build!!, i) else if (Castle.owns(task)) Castle.fixture(build!!, i) else if (Bounty.owns(task)) Bounty.fixture(build!!, i) else if (Wild.owns(task)) Wild.fixture(build!!, i) else anchor(task, i).let { at -> build?.fixture(if (task.macro && partner.macro) DuelMacro.start(at, i) else at.transform(i % 2, 0, 0))
+    private fun fixture(task: Episodes.Task, build: Duel.Build?, i: Int, partner: Episodes.Task) = if (Fog.owns(task)) Fog.fixture(build!!, i) else if (Sc.owns(task)) Sc.fixture(build!!, i) else if (Pit.owns(task)) Pit.fixture(build!!, i) else if (Castle.owns(task)) Castle.fixture(build!!, i) else if (ClanWarsRl.owns(task)) ClanWarsRl.fixture(build!!, i) else if (Bounty.owns(task)) Bounty.fixture(build!!, i) else if (Wild.owns(task)) Wild.fixture(build!!, i) else anchor(task, i).let { at -> build?.fixture(if (task.macro && partner.macro) DuelMacro.start(at, i) else at.transform(i % 2, 0, 0))
         ?: (task.fixture + mapOf("x" to at.x, "y" to at.y, "z" to at.z)) }
 
     /** Where the set's [i]th player's task is anchored: in a world started with the duel's play area, a duel pair (i / 2)
      *  fights in its own copy of the fight zone (PlayArea.copy, made on first use; game thread); a boss fight in its own
      *  copy of the chamber (Boss.anchor: its general's, Graardor's unless drawn); else the task's anchor. */
     private fun anchor(task: Episodes.Task, i: Int): core.game.world.map.Location =
-        if (Fog.owns(task) || Bounty.owns(task) || Wild.owns(task) || Pit.owns(task) || Castle.owns(task) || Sc.owns(task)) task.anchor // Fist of Guthix's arena, Bounty Hunter's craters: the game's own, every pair in them
+        if (Fog.owns(task) || Bounty.owns(task) || Wild.owns(task) || Pit.owns(task) || Castle.owns(task) || ClanWarsRl.owns(task) || Sc.owns(task)) task.anchor // Fist of Guthix's arena, Bounty Hunter's craters: the game's own, every pair in them
         else if (task.build != null && Duel.PLAY_AREA in PlayArea.names) PlayArea.copy(Duel.PLAY_AREA, i / 2).at(task.anchor).also { Duel.zone(it) }
         else if (Boss.owns(task)) Boss.anchor(i, Boss.generals(task)[0])
         else task.anchor
@@ -430,7 +432,7 @@ object Env {
 
     /** Starts the fights of a set's duel pairs (0-1, 2-3, ...), on the game thread. */
     private fun pair(agents: List<platform.agent.Agent>, eps: List<Episodes.Episode>) {
-        if (eps.any { Pit.owns(it.task) || Castle.owns(it.task) }) { round(agents.map { it.player!! }, eps); return }
+        if (eps.any { Pit.owns(it.task) || Castle.owns(it.task) || ClanWarsRl.owns(it.task) }) { round(agents.map { it.player!! }, eps); return }
         if (eps.any { Sc.owns(it.task) }) { scGame(agents.map { it.player!! }, eps); return }
         for (i in agents.indices) {
             if (eps[i].build == null) continue
@@ -445,7 +447,7 @@ object Env {
     private fun round(players: List<core.game.node.entity.player.Player>, eps: List<Episodes.Episode>) {
         val n = players.size
         for (i in players.indices) eps[i].side = side(players[i], players[Pit.first(i, n)], eps[i], eps[Pit.first(i, n)])
-        if (Castle.owns(eps[0].task)) Castle.start(players, eps) else Pit.start(players, eps)
+        if (Castle.owns(eps[0].task)) Castle.start(players, eps) else if (ClanWarsRl.owns(eps[0].task)) ClanWarsRl.start(players, eps) else Pit.start(players, eps)
     }
 
     /** Starts a Stealing Creation game of a set's players (game thread): each side made with its first focus, then the game. */
@@ -741,6 +743,7 @@ object Env {
         if (Bounty.owns(e.task)) e.side?.let { s -> return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Bounty.begin(e, p, s) }
         if (Pit.owns(e.task)) e.side?.let { s -> return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Pit.begin(e, p, s) }
         if (Castle.owns(e.task)) e.side?.let { s -> return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Castle.begin(e, p, s) }
+        if (ClanWarsRl.owns(e.task)) e.side?.let { s -> return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + ClanWarsRl.begin(e, p, s) }
         if (Sc.owns(e.task)) e.side?.let { return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Sc.begin(e, p) }
         if (Wild.owns(e.task)) e.side?.let { s -> return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Wild.begin(e, p, s) }
         e.side?.let { s -> return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + duelArrays(e, p, s, stepTicks) }
@@ -764,6 +767,7 @@ object Env {
         if (Fog.owns(old.task)) Fog.clear(p) // a match not yet over ends before the next starts
         if (Pit.owns(old.task)) Pit.clear(p)
         if (Castle.owns(old.task)) Castle.clear(p)
+        if (ClanWarsRl.owns(old.task)) ClanWarsRl.clear(p)
         if (Sc.owns(old.task)) Sc.clear(p)
         if (old.task.build != null) Duel.clear(p)
         // a boss fight's next general (boss_gwd draws one), whose chamber (its copy's) starts over with it
@@ -871,7 +875,7 @@ object Env {
         if (eps.map { it.task.build != null }.toSet().size > 1) throw ToolError("a batched step's players are all duellists or none")
         if (eps.any { it.clicks != null } && (ticks != 1 || delay != 0)) throw ToolError("clicks: steps of one tick and no delay (a budget is a tick's)")
         val sc = eps.any { Sc.owns(it.task) }
-        val pit = sc || eps.any { Pit.owns(it.task) || Castle.owns(it.task) } // a group's sides start over together, as a Fight Pit round's
+        val pit = sc || eps.any { Pit.owns(it.task) || Castle.owns(it.task) || ClanWarsRl.owns(it.task) } // a group's sides start over together, as a Fight Pit round's
         if (pit && acts.any { it == null } && acts.any { it != null }) throw ToolError("a Fight Pit round, a Castle Wars or a Stealing Creation game starts over together: every act null, or none")
         for (i in names.indices) if (!pit && eps[i].side != null && (i xor 1 >= names.size || (acts[i] == null) != (acts[i xor 1] == null)))
             throw ToolError("a duel's pair starts over together: ${names[i]} and its partner both null, or neither")
@@ -955,6 +959,7 @@ object Env {
         if (Bounty.owns(e.task)) return Bounty.settle(e, p, e.side, stepTicks, did, dealt, taken, events.map { it.kind })
         if (Pit.owns(e.task)) return Pit.settle(e, p, e.side, stepTicks, did, dealt, taken, events.map { it.kind })
         if (Castle.owns(e.task)) return Castle.settle(e, p, e.side, stepTicks, did, dealt, taken, events.map { it.kind })
+        if (ClanWarsRl.owns(e.task)) return ClanWarsRl.settle(e, p, e.side, stepTicks, did, dealt, taken, events.map { it.kind })
         if (Sc.owns(e.task)) return Sc.settle(e, p, stepTicks, did, dealt, taken, events.map { it.kind })
         if (Wild.owns(e.task)) return Wild.settle(e, p, e.side, stepTicks, did, dealt, taken, events.map { it.kind })
         e.side?.let { s -> return settleDuel(e, s, p, stepTicks, did, dealt, taken, events.map { it.kind }) }
@@ -1019,9 +1024,9 @@ object Env {
         else linkedMapOf("obs" to Duel.observe(p, s, e, stepTicks), "mask" to Duel.masks(p, s), "privileged" to Duel.privileged(p, s))
 
     private fun duelAct(e: Episodes.Episode, a: platform.agent.Agent, p: core.game.node.entity.player.Player, s: Duel.Side, act: List<Int>) =
-        if (Fog.owns(e.task)) Fog.act(a, p, e, act) else if (Pit.owns(e.task)) Pit.act(a, p, s, e, act) else if (Castle.owns(e.task)) Castle.act(a, p, s, e, act) else if (Sc.owns(e.task)) Sc.act(a, p, s, e, act) else if (Bounty.owns(e.task)) Bounty.act(a, p, s, e, act) else if (Wild.owns(e.task)) Wild.act(a, p, s, e, act) else if (e.task.macro) DuelMacro.act(a, p, s, act, e.task.space == DuelMacro.STEP_SPACE) else Duel.act(a, p, s, act)
+        if (Fog.owns(e.task)) Fog.act(a, p, e, act) else if (Pit.owns(e.task)) Pit.act(a, p, s, e, act) else if (Castle.owns(e.task)) Castle.act(a, p, s, e, act) else if (ClanWarsRl.owns(e.task)) ClanWarsRl.act(a, p, s, e, act) else if (Sc.owns(e.task)) Sc.act(a, p, s, e, act) else if (Bounty.owns(e.task)) Bounty.act(a, p, s, e, act) else if (Wild.owns(e.task)) Wild.act(a, p, s, e, act) else if (e.task.macro) DuelMacro.act(a, p, s, act, e.task.space == DuelMacro.STEP_SPACE) else Duel.act(a, p, s, act)
 
-    private fun waiting(task: Episodes.Task) = if (Fog.owns(task)) Fog.waiting() else if (Pit.owns(task)) Pit.waiting() else if (Castle.owns(task)) Castle.waiting() else if (Sc.owns(task)) Sc.waiting() else if (Bounty.owns(task)) Bounty.waiting() else if (Wild.owns(task)) Wild.waiting() else if (task.macro) DuelMacro.waiting(task.space == DuelMacro.STEP_SPACE) else Duel.waiting()
+    private fun waiting(task: Episodes.Task) = if (Fog.owns(task)) Fog.waiting() else if (Pit.owns(task)) Pit.waiting() else if (Castle.owns(task)) Castle.waiting() else if (ClanWarsRl.owns(task)) ClanWarsRl.waiting() else if (Sc.owns(task)) Sc.waiting() else if (Bounty.owns(task)) Bounty.waiting() else if (Wild.owns(task)) Wild.waiting() else if (task.macro) DuelMacro.waiting(task.space == DuelMacro.STEP_SPACE) else Duel.waiting()
 
     internal fun episode(player: String): Episodes.Episode? = episodes[player]
     /** A forked episode in [player]'s place (Fork.restore). */
@@ -1093,7 +1098,7 @@ object Env {
      */
     @Suppress("UNCHECKED_CAST")
     internal fun packAll(rs: List<Map<String, Any?>>, spaces: List<String> = emptyList()): ByteArray {
-        val sizes = rs.indices.map { when (spaces.getOrNull(it)) { "duel" -> Duel.sizes; "duel_macro" -> DuelMacro.sizes; DuelMacro.STEP_SPACE -> DuelMacro.stepSizes; Boss.SPACE -> Boss.sizes; Boss.GWD_SPACE -> Boss.GWD_LAYOUT.sizes; Boss.PVM_SPACE -> Boss.PVM_LAYOUT.sizes; Boss.PVM1_SPACE -> Boss.PVM1_LAYOUT.sizes; Boss.TRIP_SPACE -> Boss.TRIP_LAYOUT.sizes; Boss.HOUR_SPACE -> Boss.HOUR_LAYOUT.sizes; Boss.SEAT_SPACE -> Boss.SEAT_LAYOUT.sizes; Boss.SEAT_HOUR_SPACE -> Boss.SEAT_HOUR_LAYOUT.sizes; Team.SPACE -> Team.LAYOUT.sizes; Caves.SPACE -> Caves.sizes; InfernoRl.SPACE -> InfernoRl.sizes; Fog.SPACE -> Fog.sizes; Bounty.SPACE -> Bounty.sizes; Pit.SPACE -> Pit.sizes; Sc.SPACE -> Sc.sizes; Castle.SPACE -> Castle.sizes; Wild.SPACE -> Wild.sizes; else -> clickSizes } }
+        val sizes = rs.indices.map { when (spaces.getOrNull(it)) { "duel" -> Duel.sizes; "duel_macro" -> DuelMacro.sizes; DuelMacro.STEP_SPACE -> DuelMacro.stepSizes; Boss.SPACE -> Boss.sizes; Boss.GWD_SPACE -> Boss.GWD_LAYOUT.sizes; Boss.PVM_SPACE -> Boss.PVM_LAYOUT.sizes; Boss.PVM1_SPACE -> Boss.PVM1_LAYOUT.sizes; Boss.TRIP_SPACE -> Boss.TRIP_LAYOUT.sizes; Boss.HOUR_SPACE -> Boss.HOUR_LAYOUT.sizes; Boss.SEAT_SPACE -> Boss.SEAT_LAYOUT.sizes; Boss.SEAT_HOUR_SPACE -> Boss.SEAT_HOUR_LAYOUT.sizes; Team.SPACE -> Team.LAYOUT.sizes; Caves.SPACE -> Caves.sizes; InfernoRl.SPACE -> InfernoRl.sizes; Fog.SPACE -> Fog.sizes; Bounty.SPACE -> Bounty.sizes; Pit.SPACE -> Pit.sizes; Sc.SPACE -> Sc.sizes; Castle.SPACE -> Castle.sizes; ClanWarsRl.SPACE -> ClanWarsRl.sizes; Wild.SPACE -> Wild.sizes; else -> clickSizes } }
         val meta = org.json.simple.JSONValue.toJSONString(rs.map { r -> r.filterKeys { it != "obs" && it != "mask" && it != "privileged" } }).toByteArray()
         val b = java.nio.ByteBuffer.allocate(8 + meta.size + sizes.sumOf { (f, m) -> 4 * f + m }).order(java.nio.ByteOrder.LITTLE_ENDIAN)
         b.putInt(rs.size).putInt(meta.size).put(meta)
