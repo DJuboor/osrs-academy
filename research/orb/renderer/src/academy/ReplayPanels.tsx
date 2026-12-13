@@ -136,7 +136,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
         <div
             className="rp-bottom"
             onMouseDown={
-                (e) => e.preventDefault() /* the buttons never take the keys (space plays) */
+                (e) => e.preventDefault() /* the buttons never take the keys (Space and K) */
             }
         >
             <div className="rp-chat rs-border rs-background" aria-label="The fight's log">
@@ -174,7 +174,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                     <button
                         type="button"
                         className="live-button rp-play"
-                        title="Play or pause (space)"
+                        title="Play or pause (K)"
                         onClick={() => replay.toggle()}
                     >
                         {replay.playing ? "❚❚" : "▶"}
@@ -280,8 +280,8 @@ export function ReplayBox({
                                     <span
                                         className="rp-name"
                                         style={{ color: SIDE_COLOURS[s] ?? "#ffffff" }}
-                                        title="Back on the fight"
-                                        onClick={() => replay.hold()}
+                                        title="Back on the fight; Space puts the camera on them"
+                                        onClick={() => replay.focusOn(n)}
                                     >
                                         {replay.nameOf(n)}
                                     </span>

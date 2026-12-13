@@ -1,10 +1,28 @@
 import { ByteBuffer } from "../../io/ByteBuffer";
 import { Type } from "../Type";
 
+const id = (v: number) => (v === 0xffff ? -1 : v); // academy
+
 export class BasType extends Type {
     idleSeqId = -1;
     walkSeqId = -1;
     runSeqId = -1; // academy: the live map's runners
+    // academy: what rt4 BasType keeps for its movement choice (NpcList.processMovement, processFacing), by the client's names
+    slowWalkSeqId = -1;
+    slowWalkFullTurnSeqId = -1;
+    slowWalkCCWTurnSeqId = -1;
+    slowWalkCWTurnSeqId = -1;
+    runFullTurnSeqId = -1;
+    runCCWTurnSeqId = -1;
+    runCWTurnSeqId = -1;
+    yawAcceleration = 0;
+    yawMaxSpeed = 0;
+    movementAcceleration = -1;
+    standingCCWTurnSeqId = -1;
+    standingCWTurnSeqId = -1;
+    walkFullTurnSeqId = -1;
+    walkCCWTurnSeqId = -1;
+    walkCWTurnSeqId = -1;
 
     modelRotateTranslate?: number[][];
 
@@ -19,24 +37,24 @@ export class BasType extends Type {
                 this.walkSeqId = -1;
             }
         } else if (opcode === 2) {
-            const crawlSeqId = buffer.readUnsignedShort();
+            this.slowWalkSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 3) {
-            const crawlBackSeqId = buffer.readUnsignedShort();
+            this.slowWalkFullTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 4) {
-            const crawlLeftSeqId = buffer.readUnsignedShort();
+            this.slowWalkCCWTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 5) {
-            const crawlRightSeqId = buffer.readUnsignedShort();
+            this.slowWalkCWTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 6) {
             this.runSeqId = buffer.readUnsignedShort();
             if (this.runSeqId === 0xffff) {
                 this.runSeqId = -1;
             }
         } else if (opcode === 7) {
-            const runBackSeqId = buffer.readUnsignedShort();
+            this.runFullTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 8) {
-            const runLeftSeqId = buffer.readUnsignedShort();
+            this.runCCWTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 9) {
-            const runRightSeqId = buffer.readUnsignedShort();
+            this.runCWTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 26) {
             const anInt1059 = buffer.readUnsignedByte() * 4;
             const anInt1050 = buffer.readUnsignedByte() * 4;
@@ -58,9 +76,9 @@ export class BasType extends Type {
                 this.modelRotateTranslate[bodyPartId][type] = buffer.readShort();
             }
         } else if (opcode === 29) {
-            const yawAcceleration = buffer.readUnsignedByte();
+            this.yawAcceleration = buffer.readUnsignedByte();
         } else if (opcode === 30) {
-            const yawMaxSpeed = buffer.readUnsignedShort();
+            this.yawMaxSpeed = buffer.readUnsignedShort();
         } else if (opcode === 31) {
             const rollAcceleration = buffer.readUnsignedByte();
         } else if (opcode === 32) {
@@ -74,17 +92,17 @@ export class BasType extends Type {
         } else if (opcode === 36) {
             const pitchTargetAngle = buffer.readShort();
         } else if (opcode === 37) {
-            const movementAcceleration = buffer.readUnsignedByte();
+            this.movementAcceleration = buffer.readUnsignedByte();
         } else if (opcode === 38) {
-            const idleLeftSeqId = buffer.readUnsignedShort();
+            this.standingCCWTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 39) {
-            const idleRightSeqId = buffer.readUnsignedShort();
+            this.standingCWTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 40) {
-            const walkBackSeqId = buffer.readUnsignedShort();
+            this.walkFullTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 41) {
-            const walkLeftSeqId = buffer.readUnsignedShort();
+            this.walkCCWTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 42) {
-            const walkRightSeqId = buffer.readUnsignedShort();
+            this.walkCWTurnSeqId = id(buffer.readUnsignedShort());
         } else if (opcode === 43) {
             buffer.readUnsignedShort();
         } else if (opcode === 44) {

@@ -2,7 +2,8 @@
 // every tick of it (its fighters as the feed draws them, any NPCs in it, each fighter's kit when it changed); here it
 // plays tick by tick at ¼× to 2× as the orb's Fights page plays one (research/orb/web/fights.js): the fighters walk,
 // animate, take hitsplats (the hitmark sprite 298), show their health bars and overhead prayers and play their spot
-// animations as AcademyRenderer's tracks do, and the camera holds the fight from the side (the orb's two-fighter camera,
+// animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
+// cycles between walk, turn and animate them), and the camera holds the fight from the side (the orb's two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
 import { vec4 } from "gl-matrix";
 
@@ -11,7 +12,8 @@ import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRendere
 import { Scene } from "../rs/scene/Scene";
 import { SceneBuilder } from "../rs/scene/SceneBuilder";
 import { Entity } from "./AcademyRenderer";
-import { placeOrbit } from "./LiveMap";
+import { placeOrbit, snapOrbit, typing } from "./LiveMap";
+import { MotionTypes, Mover } from "./Motion";
 import { Look, PlayerDraw, Players } from "./Players";
 
 export type Item = { slot?: number; id: number; name: string; count?: number };
@@ -64,7 +66,8 @@ export type LogLine = { i: number; s: number; who: string; text: string };
 export const SIDE_COLOURS = ["#f2555a", "#5aa8f2", "#5ad27a", "#f2c84b", "#c27af2", "#f28f4b"];
 export const NPC_COLOUR = "#ffff00";
 const TICK_MS = 600;
-const DEATH = 836; // the player's death animation
+const CYCLE_MS = 20; // the client's cycle
+const LAST_TICK_MS = 10000; // the knockout's tick plays on this long once the replay ends: the death falls whole
 const HEADS = [
     "Protect From Melee",
     "Protect From Missiles",
@@ -88,19 +91,13 @@ const HEAD = 2.05; // tiles above the ground the health bar sits (an NPC's lower
 
 type Hit = { damage: number; type: number; at: number };
 type Track = {
-    x0: number;
-    z0: number;
     x1: number;
     z1: number;
-    t1: number;
     level: number;
     e: Entity;
-    rot: number;
-    anim?: { seq: number; t0: number; hold?: boolean };
     hits: Hit[];
     hitAt: number;
     said?: { text: string; at: number };
-    spot?: { id: number; h: number; t0: number };
 };
 
 const key = (s: string | null | undefined) =>
@@ -239,8 +236,15 @@ export class Replay {
     held = true;
     /** Roofs drawn (the map's switch): off, none above the first fighter's plane. */
     roofs = true;
+    /** Whom Space puts the camera on: the name last clicked in the Replay panel, else the first fighter. */
+    focus?: string;
+    private spaceHeld = false;
 
     private tracks = new Map<string, Track>();
+    /** Each entity as the client runs it, [loop] cycles in (ticks applied through [simTick]). */
+    private movers = new Map<string, Mover>();
+    private simTick = -1;
+    private loop = 0;
     private wait = 0; // ms into the current tick
     private turned = false;
     private orbit = DISTANCE;
@@ -306,6 +310,8 @@ export class Replay {
         this.renderer.academyLive = this;
         this.renderer.academyHoldMaps = true; // until the camera stands at the fight: its squares load first
         window.addEventListener("keydown", this.onKey);
+        window.addEventListener("keyup", this.onKey);
+        window.addEventListener("blur", this.onBlur);
     }
 
     stop(): void {
@@ -313,6 +319,8 @@ export class Replay {
         this.renderer.academyHoldMaps = false;
         this.renderer.academyTurnOnly = false;
         window.removeEventListener("keydown", this.onKey);
+        window.removeEventListener("keyup", this.onKey);
+        window.removeEventListener("blur", this.onBlur);
         this.players.set([]);
         const ctx = this.names.getContext("2d");
         ctx?.clearRect(0, 0, this.names.width, this.names.height);
@@ -328,10 +336,8 @@ export class Replay {
         // the tick shown again (a step past either end) changes nothing: stepped again, its animations would start over
         if (to === this.i && this.tracks.size) return;
         this.i = to;
-        this.wait = 0;
         const fr = this.frames[this.i];
-        const now = performance.now(),
-            ms = this.tickMs / this.speed;
+        const now = performance.now();
         const kits = this.kitAt[this.i];
         // a replay from before the frames carried the overhead prayer: the one its kit has on
         const head = (e: Entity) => {
@@ -346,28 +352,13 @@ export class Replay {
         for (const e of fr.e)
             if (e) {
                 here.add(e.n);
-                this.step({ ...e, chat: undefined, head: head(e) } as Entity, now, ms);
+                this.step({ ...e, chat: undefined, head: head(e) } as Entity, now);
             }
         for (const e of fr.n ?? []) {
             here.add(e.n);
-            this.step(
-                { ...e, look: e.look ?? (e.id != null ? { npc: e.id } : undefined) },
-                now,
-                ms,
-            );
+            this.step({ ...e, look: e.look ?? (e.id != null ? { npc: e.id } : undefined) }, now);
         }
         for (const k of [...this.tracks.keys()]) if (!here.has(k)) this.tracks.delete(k);
-        // facing: one standing still turns to whom it fights
-        for (const t of this.tracks.values()) {
-            if (t.x0 !== t.x1 || t.z0 !== t.z1 || !t.e.target) continue;
-            const o = [...this.tracks.entries()].find(
-                ([k, x]) => x !== t && (k === key(t.e.target) || key(x.e.name) === key(t.e.target)),
-            )?.[1];
-            if (o && (o.x1 !== t.x1 || o.z1 !== t.z1))
-                t.rot =
-                    Math.round((Math.atan2(-(o.x1 - t.x1), -(o.z1 - t.z1)) * 1024) / Math.PI) &
-                    2047;
-        }
         this.version++;
     }
 
@@ -386,6 +377,7 @@ export class Replay {
     seek(i: number): void {
         this.count = -1;
         this.playing = false;
+        this.wait = 0; // the tick stepped to plays out, then holds
         this.show(i);
     }
 
@@ -403,24 +395,50 @@ export class Replay {
         this.version++;
     }
 
+    /** Picks whom Space puts the camera on, and puts the camera back on the fight. */
+    focusOn(name: string): void {
+        this.focus = name;
+        this.hold();
+    }
+
+    /** K plays or pauses, the comma and the period step a tick; a tap of Space puts the camera on the focus as it looks
+     *  now (letting go of the fight), and held keeps it there. */
     private onKey = (e: KeyboardEvent) => {
-        const tag = (e.target as HTMLElement)?.tagName;
-        if (
-            !this.body ||
-            tag === "INPUT" ||
-            tag === "SELECT" ||
-            tag === "TEXTAREA" ||
-            e.metaKey ||
-            e.ctrlKey ||
-            e.altKey
-        )
-            return;
-        if (e.key === " ") {
+        if (!this.body || typing(e)) return;
+        if (e.code === "Space") {
             e.preventDefault();
-            this.toggle();
-        } else if (e.key === ".") this.stepBy(1);
+            if (e.type === "keyup") this.spaceHeld = false;
+            else if (!e.repeat) {
+                this.spaceHeld = true;
+                this.held = false;
+                this.version++;
+                this.snapToFocus();
+            }
+            return;
+        }
+        if (e.type !== "keydown") return;
+        if (e.key === "k" || e.key === "K") this.toggle();
+        else if (e.key === ".") this.stepBy(1);
         else if (e.key === ",") this.stepBy(-1);
     };
+
+    private onBlur = () => {
+        this.spaceHeld = false;
+    };
+
+    private snapToFocus(): void {
+        const m = this.movers.get(this.focus ?? this.sides[0]);
+        const t = this.tracks.get(this.focus ?? this.sides[0]);
+        if (!m || !t) return;
+        const x = m.x + m.size / 2,
+            z = m.z + m.size / 2;
+        snapOrbit(
+            this.mapViewer.camera,
+            x,
+            (this.ground(x, z, this.drawLevel(t.x1, t.z1, t.level)) - PIVOT) / 128,
+            z,
+        );
+    }
 
     /** The fight's log: what each did (events) and the hits each landed, a tick's hits on one line. */
     private lines(): LogLine[] {
@@ -469,105 +487,183 @@ export class Replay {
 
     // ---- the entities (AcademyRenderer's tracks) ----
 
-    private step(e: Entity, now: number, ms: number): void {
-        const t = this.tracks.get(e.n);
+    private step(e: Entity, now: number): void {
+        let t = this.tracks.get(e.n);
         if (!t) {
-            const n: Track = {
-                x0: e.x,
-                z0: e.y,
-                x1: e.x,
-                z1: e.y,
-                t1: now,
-                level: e.z,
-                e,
-                rot: 0,
-                hits: [],
-                hitAt: 0,
-            };
-            this.tracks.set(e.n, n);
-            this.shown(n, e, now);
-            return;
-        }
-        const [cx, cz] = this.at(t, now, ms);
-        t.x0 = cx;
-        t.z0 = cz;
-        // a jump (a seek, a teleport, a new floor) is not walked across the map
-        if (Math.abs(e.x - t.x1) + Math.abs(e.y - t.z1) > 4 || e.z !== t.level) {
-            t.x0 = e.x;
-            t.z0 = e.y;
+            t = { x1: e.x, z1: e.y, level: e.z, e, hits: [], hitAt: 0 };
+            this.tracks.set(e.n, t);
         }
         this.shown(t, e, now);
-        // facing: the way it walks (the client's orientation: 0 south, 512 west, 1024 north, 1536 east)
-        if (e.x !== t.x1 || e.y !== t.z1)
-            t.rot = Math.round((Math.atan2(-(e.x - t.x1), -(e.y - t.z1)) * 1024) / Math.PI) & 2047;
         t.x1 = e.x;
         t.z1 = e.y;
-        t.t1 = now;
         t.level = e.z;
         t.e = e;
     }
 
-    /** What this tick showed of an entity: an animation starts (-1 stops one), hits land, a spot animation plays. */
+    /** What this tick showed of an entity that the panels and overlays read: the hits that land. (Its animations and
+     *  movement are the client's: applyTick.) */
     private shown(t: Track, e: Entity, now: number): void {
-        // one at 0 hitpoints holds the last pose of what it does (its death: a boss's or a player's), never stands again
-        if (e.anim != null)
-            t.anim =
-                e.anim >= 0 && e.anim < 65535
-                    ? { seq: e.anim, t0: now, hold: e.anim === DEATH || e.hp === 0 }
-                    : undefined;
-        // a player falls when its hitpoints reach 0 and lies there while they stay 0 (a replay ends on the knockout)
-        if (
-            e.hp === 0 &&
-            t.e !== e &&
-            (t.e.hp ?? 1) > 0 &&
-            e.look?.npc == null &&
-            t.anim?.seq !== DEATH
-        )
-            t.anim = { seq: DEATH, t0: now, hold: true };
-        if (t.anim?.hold && (e.hp ?? 0) > 0) t.anim = undefined; // up again (stepped back before the knockout)
         t.hits = e.hits?.length
             ? e.hits.map((h) => ({ damage: h.damage, type: h.type, at: now }))
             : t.hits.filter((h) => now - h.at < 1500);
         if (e.hits?.length) t.hitAt = now;
-        if (e.gfx != null)
-            t.spot =
-                e.gfx >= 0 && e.gfx < 65535
-                    ? { id: e.gfx, h: e.gfxH ?? 0, t0: now + (e.gfxD ?? 0) * 20 }
-                    : undefined; // its delay is in client cycles
     }
 
-    private at(t: Track, now: number, ms = this.tickMs / this.speed): [number, number] {
-        const f = Math.min(1, Math.max(0, (now - t.t1) / ms));
-        return [t.x0 + (t.x1 - t.x0) * f, t.z0 + (t.z1 - t.z0) * f];
+    /** Where an entity stands now (tiles): where the client has walked it. */
+    private at(t: Track, _now?: number): [number, number] {
+        const m = this.movers.get(t.e.n);
+        return m ? [m.x, m.z] : [t.x1, t.z1];
     }
 
-    private draws(now: number): PlayerDraw[] {
+    // ---- the client's entities (Motion) ----
+
+    private get types(): MotionTypes {
+        const loader = this.mapViewer.seqTypeLoader;
+        return {
+            seq: (id) => {
+                try {
+                    return loader.load(id);
+                } catch {
+                    return undefined;
+                }
+            },
+            spotSeq: (id) => this.players.spotSeq(id),
+        };
+    }
+
+    /** Runs the client up to cycle [cyc] of tick [i]: each tick's update as it arrives, then the cycles to the next
+     *  (rt4 client.mainLoop: the server's update is read, then every entity's processEntity once a cycle). A step
+     *  back starts it over from the first tick. */
+    private simulate(i: number, cyc: number): void {
+        const per = Math.round(this.tickMs / CYCLE_MS);
+        const target = i * per + cyc;
+        if (this.simTick > i || this.loop > target) {
+            this.movers.clear();
+            this.simTick = -1;
+            this.loop = 0;
+        }
+        const types = this.types;
+        while (true) {
+            while (this.simTick < i && this.loop >= (this.simTick + 1) * per)
+                this.applyTick(++this.simTick, types);
+            if (this.loop >= target) break;
+            for (const m of this.movers.values()) m.cycle(this.loop);
+            this.loop++;
+        }
+    }
+
+    /** One tick's update, as the client reads the server's: a step or two onto each one's queue (a run's two at run
+     *  speed, anything further a teleport), whom it faces, the animation and the spot animation it started. */
+    private applyTick(i: number, types: MotionTypes): void {
+        const fr = this.frames[i];
+        if (!fr) return;
+        const all: Entity[] = [
+            ...fr.e.filter((e): e is Entity => !!e),
+            ...(fr.n ?? []).map((e) => ({
+                ...e,
+                look: e.look ?? (e.id != null ? { npc: e.id } : undefined),
+            })),
+        ];
+        const here = new Set<string>();
+        for (const e of all) {
+            if (!e.look) continue;
+            here.add(e.n);
+            let m = this.movers.get(e.n);
+            if (!m) {
+                const npc =
+                    e.look.npc != null ? this.mapViewer.npcTypeLoader.load(e.look.npc) : undefined;
+                m = new Mover(
+                    types,
+                    this.players.basOf(e.look),
+                    npc?.size || 1,
+                    npc ? npc.rotationSpeed : 32,
+                    npc ? npc.isClickable : true,
+                    this.tickMs,
+                );
+                m.teleport(e.x, e.y, false);
+                m.level = e.z;
+                this.movers.set(e.n, m);
+            }
+            const dx = e.x - m.queueX[0],
+                dy = e.y - m.queueY[0];
+            if (e.z !== m.level || Math.max(Math.abs(dx), Math.abs(dy)) > 2)
+                m.teleport(e.x, e.y, false);
+            else if (Math.max(Math.abs(dx), Math.abs(dy)) === 2) {
+                // a run: two steps a tick, the first a step each way it goes
+                m.move(m.queueX[0] + Math.sign(dx), m.queueY[0] + Math.sign(dy), 2);
+                m.move(e.x, e.y, 2);
+            } else if (dx || dy) m.move(e.x, e.y, 1);
+            m.level = e.z;
+            if (e.anim !== undefined) m.animate(e.anim >= 0 && e.anim < 65535 ? e.anim : -1, 0);
+            if (e.gfx !== undefined)
+                m.spot(
+                    e.gfx >= 0 && e.gfx < 65535 ? e.gfx : -1,
+                    e.gfxD ?? 0,
+                    e.gfxH ?? 0,
+                    this.loop,
+                );
+            m.down = e.hp === 0;
+        }
+        for (const k of [...this.movers.keys()]) if (!here.has(k)) this.movers.delete(k);
+        // whom each faces: the one it fights (a player by name, an NPC by its name)
+        for (const e of all) {
+            const m = this.movers.get(e.n);
+            if (!m) continue;
+            const t = key(e.target);
+            const o = t
+                ? all.find((x) => x !== e && (key(x.n) === t || key(x.name) === t))
+                : undefined;
+            m.faceEntity = o ? this.movers.get(o.n) : undefined;
+            if (i === 0 && m.faceEntity) {
+                // already facing it when the replay starts (it stood so before the first tick)
+                const a =
+                    Math.round(
+                        Math.atan2(m.xFine - m.faceEntity.xFine, m.yFine - m.faceEntity.yFine) *
+                            325.949,
+                    ) & 0x7ff;
+                if (m.xFine !== m.faceEntity.xFine || m.yFine !== m.faceEntity.yFine)
+                    m.currentAngle = m.targetAngle = a;
+            }
+        }
+    }
+
+    private draws(_now: number): PlayerDraw[] {
         const out: PlayerDraw[] = [];
-        const ms = this.tickMs / this.speed;
         for (const t of this.tracks.values()) {
             const look = t.e.look;
-            if (!look) continue;
-            const [x, z] = this.at(t, now, ms);
-            const moving = now - t.t1 < ms * 1.5 && (t.x0 !== t.x1 || t.z0 !== t.z1);
-            // two tiles in a tick is a run, as the live map's walkers
-            const run = Math.max(Math.abs(t.x1 - t.x0), Math.abs(t.z1 - t.z0)) > 1.5;
+            const m = this.movers.get(t.e.n);
+            if (!look || !m) continue;
             const level = this.drawLevel(t.x1, t.z1, t.level);
-            out.push({ n: t.e.n, look, x, z, level, rotation: t.rot, moving, run, anim: t.anim });
-            if (t.spot && now >= t.spot.t0) {
-                const play = this.players.spotPlay(t.spot.id);
-                if (now - t.spot.t0 > play.ms) t.spot = undefined;
-                else
-                    out.push({
-                        n: t.e.n,
-                        look: { spot: t.spot.id, h: t.spot.h } as Look,
-                        x,
-                        z,
-                        level,
-                        rotation: t.rot, // a slash faces the way its maker does
-                        moving: false,
-                        anim: play.seq >= 0 ? { seq: play.seq, t0: t.spot.t0 } : undefined,
-                    });
-            }
+            const p = m.pose();
+            const pose = {
+                seq: p.seq?.id,
+                frame: p.frame,
+                move: p.move?.id,
+                moveFrame: p.moveFrame,
+                hold: m.held,
+            };
+            out.push({
+                n: t.e.n,
+                look,
+                x: m.x,
+                z: m.z,
+                level,
+                rotation: m.currentAngle,
+                moving: m.queueSize > 0,
+                pose,
+            });
+            const sp = m.spotPose(this.loop);
+            if (sp)
+                out.push({
+                    n: t.e.n,
+                    look: { spot: sp.id, h: sp.height } as Look,
+                    x: m.x,
+                    z: m.z,
+                    level,
+                    rotation: m.currentAngle, // a slash faces the way its maker does
+                    moving: false,
+                    pose: { seq: sp.seq, frame: sp.frame },
+                });
         }
         return out;
     }
@@ -737,14 +833,20 @@ export class Replay {
     update(deltaTime: number, moved: boolean, wheelDelta: number): boolean {
         const now = performance.now();
         const n = this.frames.length;
-        if (n && this.playing) {
+        if (n) {
+            // paused, the tick shown plays out and holds; the last plays on while its animations do (the knockout)
             this.wait += Math.min(deltaTime, 250) * this.speed;
-            if (this.wait >= this.tickMs) {
+            while (this.playing && this.wait >= this.tickMs) {
                 if (this.i >= n - 1) {
                     this.playing = false;
                     this.version++;
-                } else this.show(this.i + 1);
+                } else {
+                    this.wait -= this.tickMs;
+                    this.show(this.i + 1);
+                }
             }
+            this.wait = Math.min(this.wait, this.i >= n - 1 ? LAST_TICK_MS : this.tickMs);
+            this.simulate(this.i, Math.floor(this.wait / CYCLE_MS));
         }
         if (n) this.countdown(now);
         if (this.held && moved) {
@@ -753,7 +855,8 @@ export class Replay {
         }
         const took = this.held ? this.placeCamera(now, wheelDelta) : false;
         if (!this.held) this.lastYaw = undefined;
-        this.renderer.academyTurnOnly = this.held;
+        if (this.spaceHeld) this.snapToFocus();
+        this.renderer.academyTurnOnly = this.held || this.spaceHeld;
         this.renderer.academyMaxPlane = this.roofPlane();
         this.players.set(this.draws(now));
         return took;

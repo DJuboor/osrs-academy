@@ -93,6 +93,9 @@ export class LiveMap {
     roster: RosterEntry[] = [];
     rosterAt = -1;
     followName?: string;
+    /** Who Space puts the camera on: the one followed, or last followed. */
+    private lastFollow?: string;
+    private spaceHeld = false;
     /** Roofs drawn (the visitor's switch, kept in localStorage and the URL as roofs=0): off, none anywhere. */
     roofs = true;
     playerFilter = "";
@@ -155,6 +158,9 @@ export class LiveMap {
         const canvas = this.renderer.canvas;
         canvas.addEventListener("pointerdown", this.onPointerDown);
         canvas.addEventListener("pointerup", this.onPointerUp);
+        window.addEventListener("keydown", this.onKey);
+        window.addEventListener("keyup", this.onKey);
+        window.addEventListener("blur", this.onBlur);
         this.loadWorlds().then(() => this.poll());
         this.timers.push(
             window.setInterval(() => this.poll(), POLL_MS),
@@ -169,6 +175,10 @@ export class LiveMap {
         const canvas = this.renderer.canvas;
         canvas.removeEventListener("pointerdown", this.onPointerDown);
         canvas.removeEventListener("pointerup", this.onPointerUp);
+        window.removeEventListener("keydown", this.onKey);
+        window.removeEventListener("keyup", this.onKey);
+        window.removeEventListener("blur", this.onBlur);
+        this.spaceHeld = false;
         this.renderer.academyLive = undefined;
     }
 
@@ -437,7 +447,8 @@ export class LiveMap {
             }
         }
         this.updateFollow();
-        this.renderer.academyTurnOnly = !!this.followName;
+        if (this.spaceHeld) this.snapToFocus();
+        this.renderer.academyTurnOnly = !!this.followName || this.spaceHeld;
         this.renderer.academyMaxPlane = this.roofPlane();
         const draws: PlayerDraw[] = [];
         for (const w of this.walkers.values()) {
@@ -565,6 +576,7 @@ export class LiveMap {
 
     unfollow(): void {
         if (this.followName === undefined) return;
+        this.lastFollow = this.followName;
         this.followName = undefined;
         this.writeUrl();
         this.version++;
@@ -624,6 +636,30 @@ export class LiveMap {
         this.orbitDistance = FOLLOW_DISTANCE;
         const ground = this.renderer.getGroundHeight(x, z);
         placeOrbit(cam, x, (ground ?? 0) / 128 - ORBIT_PIVOT_HEIGHT / 128, z, FOLLOW_DISTANCE);
+    }
+
+    /** Space: a tap puts the camera on the one followed (or last followed), as it looks now; held, it stays on them. */
+    private onKey = (e: KeyboardEvent) => {
+        if (e.code !== "Space" || typing(e)) return;
+        e.preventDefault();
+        if (e.type === "keyup") this.spaceHeld = false;
+        else if (!e.repeat) {
+            this.spaceHeld = true;
+            this.snapToFocus();
+        }
+    };
+
+    private onBlur = () => {
+        this.spaceHeld = false;
+    };
+
+    private snapToFocus(): void {
+        if (this.followName) return; // already on them
+        const w = this.lastFollow ? this.walkers.get(this.lastFollow) : undefined;
+        if (!w) return;
+        const ground = this.renderer.getGroundHeight(w.x + 0.5, w.z + 0.5, this.drawLevel(Math.floor(w.x), Math.floor(w.z), w.level));
+        if (ground === undefined) return;
+        snapOrbit(this.camera, w.x + 0.5, (ground - ORBIT_PIVOT_HEIGHT) / 128, w.z + 0.5);
     }
 
     private updateFollow(): void {
@@ -718,6 +754,20 @@ export class LiveMap {
 
 // Camera.update: yaw 0 faces north (+z), negative pitch looks down; the view direction is
 // (-cos(p) sin(t), -sin(p), -cos(p) cos(t)) with t = yaw - 1024 and p = pitch in RS angle units.
+/** Puts the camera over a point as it looks now: its yaw and pitch kept, and its distance (its height over the point's
+ *  ground, along the way it looks). */
+export function snapOrbit(camera: Camera, x: number, y: number, z: number): void {
+    const down = Math.sin(camera.pitch * RS_TO_RADIANS);
+    const distance = down < -0.05 ? (camera.getPosY() - y) / down : MAX_ORBIT_DISTANCE;
+    placeOrbit(camera, x, y, z, clamp(distance, MIN_ORBIT_DISTANCE, MAX_ORBIT_DISTANCE));
+}
+
+/** Whether a key went to a text field (not the map). */
+export function typing(e: KeyboardEvent): boolean {
+    const tag = (e.target as HTMLElement)?.tagName;
+    return tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey;
+}
+
 export function placeOrbit(camera: Camera, x: number, y: number, z: number, distance: number): void {
     const yaw = (camera.yaw - 1024) * RS_TO_RADIANS;
     const pitch = camera.pitch * RS_TO_RADIANS;

@@ -676,13 +676,13 @@ function InfoBox({ fold }: { fold: () => void }): JSX.Element {
                     : "Drag to turn and tilt around what you look at, as the game's camera does; right-drag to move over the ground; the wheel to zoom; the arrow keys turn and tilt, and WASD flies (letting go of whoever you follow). "}
                 {isTouchDevice
                     ? "A tap on the minimap goes there; the globe opens the world map. Tap a name or a list entry to follow them."
-                    : "A click on the minimap goes there; the globe opens the world map. Click a name or a list entry to follow them."}
+                    : "A click on the minimap goes there; the globe opens the world map. Click a name or a list entry to follow them; once you fly off, Space puts the camera back on them, and held keeps it there."}
             </p>
             <p>
                 Replays plays the League's kept fights here, tick by tick
                 {isTouchDevice
                     ? "."
-                    : ": space plays or pauses, the comma and the period step a tick back and on. Dragging circles the fight; WASD lets it go."}
+                    : ": K plays or pauses, the comma and the period step a tick back and on. Space puts the camera on a fighter as it looks now (the name last clicked in the panel, else the first), and held keeps it there. Dragging circles the fight; WASD lets it go."}
             </p>
             <div className="info-links">
                 <a href="/">

@@ -15,6 +15,7 @@ import { RemoteStore } from "../rs/cache/store/RemoteStore";
 import { ConfigType } from "../rs/cache/ConfigType";
 import { IndexType } from "../rs/cache/IndexType";
 import { ArchiveTypeLoader, IndexTypeLoader } from "../rs/config/TypeLoader";
+import { BasType } from "../rs/config/bastype/BasType";
 import { IdkType } from "../rs/config/idktype/IdkType";
 import { SeqType } from "../rs/config/seqtype/SeqType";
 import { SpotAnimType } from "../rs/config/spotanimtype/SpotAnimType";
@@ -65,8 +66,11 @@ type Baked = { vao: VertexArray; free: () => void; idle?: AnimationFrames; walk?
 type BakedSeq = { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: number; free: () => void; bytes: number; used: number };
 
 /** Who to draw this frame: the renderer's tracks, with each one's interpolated place, facing and gait. */
-/** [run]: moving at a run (the look's run sequence, baked when first wanted, the walk until then). */
-export type PlayerDraw = { n?: string; look: Look; x: number; z: number; level: number; rotation: number; moving: boolean; run?: boolean; anim?: { seq: number; t0: number; hold?: boolean } };
+/** [run]: moving at a run (the look's run sequence, baked when first wanted, the walk until then). [pose]: the frames to
+ *  draw, as the client picks them (Motion): an action sequence's frame, a movement sequence's, or both at once. */
+export type PlayerDraw = { n?: string; look: Look; x: number; z: number; level: number; rotation: number; moving: boolean; run?: boolean; anim?: { seq: number; t0: number; hold?: boolean }; pose?: Pose };
+/** [hold]: the last frame of a death, kept (stepped back past the frames where the body shrinks away). */
+export type Pose = { seq?: number; frame?: number; move?: number; moveFrame?: number; hold?: boolean };
 
 export class Players {
     private idk: ArchiveTypeLoader<IdkType>;
@@ -94,6 +98,9 @@ export class Players {
     /** A look playing one sequence (an attack, a skill, eating): baked when first seen, the oldest dropped past a limit. */
     private seqs = new Map<string, BakedSeq | null>();
     private static readonly SEQS_KEPT = 200;
+    /** An action's frame over a movement's (an attack while walking), one frame each, built when first drawn. */
+    private duals = new Map<string, BakedSeq | null>();
+    private static readonly DUALS_KEPT = 600;
 
     constructor(
         private mv: MapViewer,
@@ -126,6 +133,27 @@ export class Players {
             }
         }
         return parts;
+    }
+
+    /** A spot effect's sequence (rt4 SpotAnimType.seqId), -1 for none. */
+    spotSeq(id: number): number {
+        try {
+            return this.spots.load(id).sequenceId ?? -1;
+        } catch {
+            return -1;
+        }
+    }
+
+    /** The render set (stand, walks, turns, run) a look moves by: a player's own, or an NPC type's (its bas, else the
+     *  stand and walk its type names). */
+    basOf(look: Look): BasType {
+        if (look.npc == null) return this.mv.basTypeLoader.load(look.bas ?? DEFAULT_BAS);
+        const type = this.mv.npcTypeLoader.load(look.npc);
+        if (type.basTypeId !== -1) return this.mv.basTypeLoader.load(type.basTypeId);
+        const own = new BasType(-1, this.mv.loadedCache.info);
+        own.idleSeqId = type.getIdleSeqId(this.mv.basTypeLoader);
+        own.walkSeqId = type.getWalkSeqId(this.mv.basTypeLoader);
+        return own;
     }
 
     /** A spot effect's sequence and how long it plays (ms), for the renderer to start and end it. */
@@ -420,6 +448,83 @@ export class Players {
         return out;
     }
 
+    /** rt4 Model.applyDualAnimation: the action's frame on the skeleton's groups outside its framegroup, the movement's
+     *  on those inside (the legs walk while the arms attack). One frame of the look, built when first drawn. */
+    private bakeDual(look: Look, seq: SeqType, frame: number, move: SeqType, moveFrame: number): BakedSeq | null {
+        const key = `${JSON.stringify(look)}|${seq.id}:${frame}|${move.id}:${moveFrame}`;
+        if (this.duals.has(key)) return this.duals.get(key)!;
+        if (this.bakes >= BAKES_PER_FRAME) return null;
+        if (!this.warm(look, seq.id) || !this.warm(look, move.id)) return null;
+        this.bakes++;
+        let out: BakedSeq | null = null;
+        try {
+            const f1 = this.mv.seqFrameLoader.load(seq.frameIds[frame]);
+            const f2 = this.mv.seqFrameLoader.load(move.frameIds[moveFrame]);
+            let base: Model | undefined, type;
+            if (look.npc != null) {
+                type = this.mv.npcTypeLoader.load(look.npc);
+                if (type.transforms) type = type.transform(this.mv.varManager, this.mv.npcTypeLoader) ?? undefined;
+                if (type) {
+                    this.npcs.getModel(type, -1, -1);
+                    base = (this.npcs as any).modelCache.get(type.id); // unscaled: scaled after it is posed, as the loader does
+                }
+            } else {
+                const lk = JSON.stringify(look);
+                base = this.bodies.get(lk);
+                if (!base) {
+                    base = this.body(look);
+                    if (base) this.bodies.set(lk, base);
+                }
+            }
+            if (base && f1 && f2) {
+                const m = Model.copyAnimated(base, !(f1.hasAlphaTransform || f2.hasAlphaTransform), !(f1.hasColorTransform || f2.hasColorTransform));
+                const group: boolean[] = [];
+                for (const g of seq.masks!) if (g < 256) group[g] = true;
+                Model.resetAnimateOrigin();
+                m.transformInterpolated(f1.base, f1, undefined, group, false, seq.op14, 0xffff);
+                Model.resetAnimateOrigin();
+                m.transformInterpolated(f1.base, f2, undefined, group, true, move.op14, 0xffff);
+                m.postAnimate();
+                if (type && (type.widthScale !== 128 || type.heightScale !== 128)) m.scale(type.widthScale, type.heightScale, type.widthScale);
+                const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
+                const a = buf.addModelAnimFrame(m, true);
+                const frames = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: a[1] > 0 ? [a] : undefined };
+                out = { ...this.upload(buf), frames, seq, ms: 0, used: 0 };
+            }
+        } catch (e) {
+            out = null;
+        }
+        this.duals.set(key, out);
+        if (this.duals.size > Players.DUALS_KEPT) {
+            const [oldest, v] = this.duals.entries().next().value as [string, any];
+            v?.free();
+            this.duals.delete(oldest);
+        }
+        return out;
+    }
+
+    /** What a posed draw shows: the frames the client picked (Motion), or null while they build. */
+    private posed(d: PlayerDraw): { vao: VertexArray; anim: AnimationFrames; f: number; seq: SeqType } | null {
+        const p = d.pose!;
+        const seq = p.seq != null && p.seq >= 0 ? this.mv.seqTypeLoader.load(p.seq) : undefined;
+        const move = p.move != null && p.move >= 0 ? this.mv.seqTypeLoader.load(p.move) : undefined;
+        // Player.render: both drawn as one only when the action names a framegroup (Model.applyDualAnimation)
+        if (seq && move && seq.masks && seq.frameIds?.length && move.frameIds?.length) {
+            const dual = this.bakeDual(d.look, seq, Math.min(p.frame ?? 0, seq.frameIds.length - 1), move, Math.min(p.moveFrame ?? 0, move.frameIds.length - 1));
+            if (dual) dual.used = performance.now();
+            return dual ? { vao: dual.vao, anim: dual.frames, f: 0, seq } : null;
+        }
+        const one = seq ?? move;
+        if (!one) return null;
+        const baked = this.bakeSeq(d.look, one.id);
+        if (!baked) return null;
+        baked.used = performance.now();
+        let f = Math.min(Math.max(0, (seq ? p.frame : p.moveFrame) ?? 0), baked.frames.frames.length - 1);
+        // a held death stops on its last whole frame: the game's own ends with the body shrunk to nothing
+        if (p.hold) while (f > 0 && baked.frames.frames[f][1] < baked.frames.frames[0][1] / 2) f--;
+        return { vao: baked.vao, anim: baked.frames, f, seq: one };
+    }
+
     /** The frame of a sequence at a time, by the sequence's own frame lengths (client ticks). */
     private frameAt(seq: SeqType | undefined, count: number, time: number, loop = true): number {
         if (!seq || count <= 1) return 0;
@@ -481,6 +586,16 @@ export class Players {
             const b = own ?? (d.look.spot == null ? this.baked.get(PLACEHOLDER_KEY) : undefined); // a spot effect waits for its own
             if (!b) continue;
             b.used = time;
+            const posed = own && d.pose ? this.posed(d) : null;
+            if (d.pose && !posed && d.look.spot != null) continue; // a spot effect's frames still build: nothing yet
+            // a posed one whose frames still build stands or walks meanwhile, as below
+            if (posed) {
+                if (d.n && d.look.spot == null) this.drawnSeq.set(d.n, posed.seq.id);
+                const range = transparent ? (posed.anim.framesAlpha ? posed.anim.framesAlpha[posed.f] : NULL_DRAW_RANGE) : posed.anim.frames[posed.f];
+                if (!range || range[1] === 0) continue;
+                this.drawCall(app, r, posed.vao, mapX, mapY, i, square, range);
+                continue;
+            }
             // the feed's animation plays once from when it started, then the stand or walk again
             const played = own && d.anim && time - d.anim.t0 >= 0 ? this.bakeSeq(d.look, d.anim.seq) : null;
             if (played) played.used = time;
@@ -497,20 +612,24 @@ export class Players {
             const vao = playing ? played!.vao : ran ? ran.vao : b.vao;
             const range = transparent ? (anim.framesAlpha ? anim.framesAlpha[f] : NULL_DRAW_RANGE) : anim.frames[f];
             if (!range || range[1] === 0) continue;
-            const call: DrawCall = app
-                .createDrawCall(r.npcProgram, vao)
-                .uniformBlock("SceneUniforms", r.sceneUniformBuffer)
-                .uniform("u_timeLoaded", -1000)
-                .uniform("u_mapPos", vec2.fromValues(mapX, mapY))
-                .uniform("u_npcDataOffset", i)
-                .uniform("u_drawId", 0)
-                .texture("u_textures", r.textureArray)
-                .texture("u_textureMaterials", r.textureMaterials)
-                .texture("u_heightMap", square.heightMapTexture)
-                .texture("u_npcDataTexture", this.dataTexture)
-                .drawRanges(range);
-            call.draw();
+            this.drawCall(app, r, vao, mapX, mapY, i, square, range);
         }
+    }
+
+    private drawCall(app: any, r: any, vao: VertexArray, mapX: number, mapY: number, slot: number, square: any, range: DrawRange): void {
+        const call: DrawCall = app
+            .createDrawCall(r.npcProgram, vao)
+            .uniformBlock("SceneUniforms", r.sceneUniformBuffer)
+            .uniform("u_timeLoaded", -1000)
+            .uniform("u_mapPos", vec2.fromValues(mapX, mapY))
+            .uniform("u_npcDataOffset", slot)
+            .uniform("u_drawId", 0)
+            .texture("u_textures", r.textureArray)
+            .texture("u_textureMaterials", r.textureMaterials)
+            .texture("u_heightMap", square.heightMapTexture)
+            .texture("u_npcDataTexture", this.dataTexture!)
+            .drawRanges(range);
+        call.draw();
     }
 
     /** Over the budget, the looks and sequences not drawn for IDLE_MS go (their GPU buffers), least recently drawn first. */
@@ -519,11 +638,13 @@ export class Players {
         const idle: [string, Baked | BakedSeq, boolean][] = [];
         for (const [k, b] of this.baked) if (time - b.used > IDLE_MS && k !== PLACEHOLDER_KEY) idle.push([k, b, false]);
         for (const [k, b] of this.seqs) if (b && time - b.used > IDLE_MS) idle.push([k, b, true]);
+        for (const [k, b] of this.duals) if (b && time - b.used > IDLE_MS) idle.push(["dual|" + k, b, true]);
         idle.sort((a, b) => a[1].used - b[1].used);
         for (const [k, b, seq] of idle) {
             if (this.bytes <= this.budget) break;
             b.free();
-            if (seq) this.seqs.delete(k);
+            if (k.startsWith("dual|")) this.duals.delete(k.slice(5));
+            else if (seq) this.seqs.delete(k);
             else {
                 this.baked.delete(k);
                 this.bodies.delete(k);
