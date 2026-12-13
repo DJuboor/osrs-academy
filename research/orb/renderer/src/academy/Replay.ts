@@ -90,8 +90,8 @@ export const SIDE_COLOURS = ["#f2555a", "#5aa8f2", "#5ad27a", "#f2c84b", "#c27af
 export const NPC_COLOUR = "#ffff00";
 const TICK_MS = 600;
 const CYCLE_MS = 20; // the client's cycle
-const HIT_MS = 70 * CYCLE_MS; // a hitsplat shows 70 cycles (rt4 PathingEntity.addHit)
-const BAR_MS = 300 * CYCLE_MS; // the health bar 300 cycles after a hit (rt4 Protocol: hitpointsBarVisibleUntil)
+const HIT_CYCLES = 70; // a hitsplat shows 70 cycles (rt4 PathingEntity.addHit)
+const BAR_CYCLES = 300; // the health bar 300 cycles after a hit (rt4 Protocol: hitpointsBarVisibleUntil)
 const LAST_TICK_MS = 10000; // the knockout's tick plays on this long once the replay ends: the death falls whole
 const HEADS = [
     "Protect From Melee",
@@ -274,6 +274,9 @@ export class Replay {
     /** The projectiles in flight, and whom each flies at. */
     private flying: { p: Projectile; at?: string; level: number }[] = [];
     private fovWas = 90;
+    private roofWas?: number;
+    /** On a jump, the splats the ticks before it left (hitsBefore), for the ones the tick shown draws. */
+    private carried?: Map<string, { hits: Hit[]; hitAt: number }>;
     private simTick = -1;
     private loop = 0;
     private wait = 0; // ms into the current tick
@@ -316,6 +319,7 @@ export class Replay {
             if (!r.ok || !d?.frames?.length)
                 throw new Error(d?.error || "That replay could not be read.");
             this.body = d;
+            this.roofWas = undefined;
         } catch (e: any) {
             this.error = unread(e?.message);
             this.version++;
@@ -374,12 +378,11 @@ export class Replay {
         const to = Math.max(0, Math.min(n - 1, Math.round(i)));
         // the tick shown again (a step past either end) changes nothing: stepped again, its animations would start over
         if (to === this.i && this.tracks.size) return;
-        // a jump (anything but the next tick) leaves the splats and bars of where it was
-        if (to !== this.i + 1)
-            for (const t of this.tracks.values()) {
-                t.hits = [];
-                t.hitAt = 0;
-            }
+        // a jump (anything but the next tick): the splats and bars are the ones the ticks before it left, slot by slot
+        this.carried = to !== this.i + 1 ? this.hitsBefore(to) : undefined;
+        if (this.carried)
+            for (const [n, t] of this.tracks)
+                Object.assign(t, this.carried.get(n) ?? { hits: [], hitAt: -Infinity });
         this.i = to;
         const fr = this.frames[this.i];
         const now = performance.now();
@@ -535,7 +538,15 @@ export class Replay {
     private step(e: Entity, now: number): void {
         let t = this.tracks.get(e.n);
         if (!t) {
-            t = { x1: e.x, z1: e.y, level: e.z, e, hits: [], hitAt: 0 };
+            t = {
+                x1: e.x,
+                z1: e.y,
+                level: e.z,
+                e,
+                hits: [],
+                hitAt: -Infinity,
+                ...this.carried?.get(e.n),
+            };
             this.tracks.set(e.n, t);
         }
         this.shown(t, e, now);
@@ -550,18 +561,49 @@ export class Replay {
     private shown(t: Track, e: Entity, now: number): void {
         // the client's four hitsplat slots (rt4 PathingEntity.addHit): a hit takes the first free one for 70 cycles;
         // with all four showing it is not drawn
-        const hits = t.hits.filter((h) => this.showing(h, now));
-        for (const h of e.hits ?? []) {
-            const slot = [0, 1, 2, 3].find((k) => !hits.some((o) => o.slot === k));
-            if (slot !== undefined) hits.push({ damage: h.damage, type: h.type, at: now, slot });
-        }
-        t.hits = hits;
-        if (e.hits?.length) t.hitAt = now;
+        const at = this.i * this.perTick(); // the tick's first cycle, when the client reads it
+        t.hits = this.landed(t.hits, e.hits, at);
+        if (e.hits?.length) t.hitAt = at;
     }
 
-    /** Whether a hitsplat still shows: its 70 cycles at the speed played. */
-    private showing(h: Hit, now: number): boolean {
-        return (now - h.at) * this.speed < HIT_MS;
+    /** The splats showing after [landing] land at cycle [at] on one already showing [hits]. */
+    private landed(hits: Hit[], landing: Entity["hits"], at: number): Hit[] {
+        const out = hits.filter((h) => this.showing(h, at));
+        for (const h of landing ?? []) {
+            const slot = [0, 1, 2, 3].find((k) => !out.some((o) => o.slot === k));
+            if (slot !== undefined) out.push({ damage: h.damage, type: h.type, at, slot });
+        }
+        return out;
+    }
+
+    /** Each one's splats and last hit as the ticks before [to] left them. */
+    private hitsBefore(to: number): Map<string, { hits: Hit[]; hitAt: number }> {
+        const out = new Map<string, { hits: Hit[]; hitAt: number }>();
+        for (let k = 0; k < to; k++) {
+            const f = this.frames[k];
+            for (const e of [...f.e, ...(f.n ?? [])]) {
+                if (!e?.hits?.length) continue;
+                const was = out.get(e.n);
+                const at = k * this.perTick();
+                out.set(e.n, { hits: this.landed(was?.hits ?? [], e.hits, at), hitAt: at });
+            }
+        }
+        return out;
+    }
+
+    /** Whether a hitsplat still shows at client cycle [cycle]: its 70 cycles from the tick it landed. */
+    private showing(h: Hit, cycle: number): boolean {
+        return cycle < h.at + HIT_CYCLES;
+    }
+
+    /** Client cycles a tick (20 ms each). */
+    private perTick(): number {
+        return Math.round(this.tickMs / CYCLE_MS);
+    }
+
+    /** The client cycle shown now: the tick's first, and the cycles played since. */
+    private cycleNow(): number {
+        return this.i * this.perTick() + Math.floor(this.wait / CYCLE_MS);
     }
 
     /** Where an entity stands now (tiles): where the client has walked it. */
@@ -590,7 +632,7 @@ export class Replay {
      *  (rt4 client.mainLoop: the server's update is read, then every entity's processEntity once a cycle). A step
      *  back starts it over from the first tick. */
     private simulate(i: number, cyc: number): void {
-        const per = Math.round(this.tickMs / CYCLE_MS);
+        const per = this.perTick();
         const target = i * per + cyc;
         if (this.simTick > i || this.loop > target) {
             this.movers.clear();
@@ -798,16 +840,18 @@ export class Replay {
     /** The planes drawn: the client's roof rule for the first fighter, or with roofs off none above them. */
     private roofPlane(): number {
         const t = this.tracks.get(this.sides[0]);
-        if (!t) return this.roofs ? 3 : 0;
-        if (!this.roofs) return this.drawLevel(t.x1, t.z1, t.level);
+        // gone (teleported out at the end): the plane drawn where it was stays, so its ground does not drop away
+        if (!t) return this.roofWas ?? (this.roofs ? 3 : 0);
+        if (!this.roofs) return (this.roofWas = this.drawLevel(t.x1, t.z1, t.level));
         const sq: any = this.renderer.mapManager.getMap(
             Math.floor(t.x1 / 64),
             Math.floor(t.z1 / 64),
         );
         try {
-            return sq && (sq.getTileRenderFlag(t.level, t.x1 & 63, t.z1 & 63) & 4) !== 0
-                ? this.drawLevel(t.x1, t.z1, t.level)
-                : 3;
+            return (this.roofWas =
+                sq && (sq.getTileRenderFlag(t.level, t.x1 & 63, t.z1 & 63) & 4) !== 0
+                    ? this.drawLevel(t.x1, t.z1, t.level)
+                    : 3);
         } catch {
             return 3;
         }
@@ -1097,7 +1141,7 @@ export class Replay {
             if (!top) continue;
             // the health bar over the head for a few seconds after the last hit, 30 x 5 as the client draws it
             const max = t.e.maxHp || 0;
-            const barred = max > 0 && (now - t.hitAt) * this.speed < BAR_MS;
+            const barred = max > 0 && this.cycleNow() < t.hitAt + BAR_CYCLES;
             if (barred) {
                 const bx = Math.round(top[0] - 15),
                     by = Math.round(top[1] - 18);
@@ -1150,7 +1194,7 @@ export class Replay {
             // hitsplats: the hitmark sprite (298: miss, hit, poison, ...) with the damage on it, in the client's four slots
             // round the chest (rt4 ScriptRunner: slot 1 20 px up, 2 and 3 10 px up and 15 px to each side)
             const chest = project(npc ? 0.6 * size : 1.0);
-            const hits = t.hits.filter((h) => this.showing(h, now));
+            const hits = t.hits.filter((h) => this.showing(h, this.cycleNow()));
             if (!chest || !hits.length) continue;
             ctx.font = "16px 'OSRS Small', sans-serif";
             ctx.textBaseline = "middle";
