@@ -80,6 +80,8 @@ object People {
      *  duel has begun: [p]'s partner is [o]). [meta] goes into the header (the champion's checkpoint, its ladder). */
     fun start(p: Player, o: Player, b: Duel.Build, task: Episodes.Task, meta: Map<String, Any?> = emptyMap()) {
         if (recording(p)) return
+        // a Bench bot's side is a model's code, never a person's play: it is not learned from (platform.live.Ladder.benchPlays)
+        if (platform.live.Ladder.benchPlays(p.username) || platform.live.Ladder.benchPlays(o.username)) return
         val side = Duel.begin(p, o, b)
         val e = Episodes.Episode(p.username.lowercase().replace(' ', '_'), task, 0L, 0.99, null)
         val now = System.currentTimeMillis()

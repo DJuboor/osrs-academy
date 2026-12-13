@@ -111,7 +111,7 @@ def live_matches(dirs: list[pathlib.Path], fights_log: pathlib.Path | None, min_
     """Every champion match in [dirs] (a run's matches/), joined to the live world's fights log for the opponent's
     weapon and the fight's ticks; the sum and one row a match. [min_update]: only checkpoints from this update on. A
     match the log has no fight for (a challenge that never came to blows: three of Rook's, the champion
-    idle through 199-528 steps) is a row but not in the sum."""
+    idle through 199-528 steps) is a row but not in the sum; a fight the log marks learn false (a Bench bot's) is none."""
     log = [json.loads(line) for line in fights_log.read_text().splitlines()] if fights_log and fights_log.exists() else []
     total, rows = _empty(), []
     for d in dirs:
@@ -124,6 +124,8 @@ def live_matches(dirs: list[pathlib.Path], fights_log: pathlib.Path | None, min_
                 continue
             champ, them = m["players"]
             rec = next((r for r in log if {r["a"], r["b"]} == {champ, them} and abs(r["start"] / 1000 - m["started"]) < 60), None)
+            if rec is not None and rec.get("learn") is False:  # a Bench bot's fight (Fights.kt): evaluated, never learned from
+                continue
             opp = style_of(rec.get("weapon", {}).get(them), rec.get("rules")) if rec else None
             t = trace(m["ticks"], 0, m.get("winner"), opp)
             fought = rec is not None or not log  # with the log: a match it has no fight for never came to blows (left out)

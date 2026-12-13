@@ -208,6 +208,24 @@ class SeatsTest {
     }
 
     @Test
+    fun a_seat_against_a_bench_bot_never_reaches_the_live_log() {
+        val (port, server) = stub()
+        try {
+            Seats.urlOverride = "http://127.0.0.1:$port"; Seats.dialOverride["duel"] = true; Seats.logOverride = true
+            platform.live.Ladder.benchCharacters.add("log-bench")
+            TestUtils.getMockPlayer("log-bench").use { bench ->
+                // Given a seated bot on a world that keeps its play, fighting a character that plays a Bench bot
+                val bot = duel(bench)
+                fight(bench, bot, 5, answered = true)
+                // Then the policy plays it, and none of its rows is marked for the log a training arm reads
+                assertTrue(metas.isNotEmpty())
+                assertTrue(metas.none { it.contains("\"log\":true") }, metas.last())
+                bot.player.getExtension<DuelSession>(DuelSession::class.java)?.takeIf { it.fightState == 1 }?.leave(bot.player, 0)
+            }
+        } finally { server.stop(0); platform.live.Ladder.benchCharacters.remove("log-bench") }
+    }
+
+    @Test
     fun an_act_back_after_its_ticks_end_is_played_at_the_next_ticks_start() {
         val (port, server) = stub(delayMs = 50)
         try {

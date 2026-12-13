@@ -127,6 +127,30 @@ class PeopleTest {
         repeat(40) { if (Repository.getPlayerByName(CHAMP) != null) Lockstep.step(1) }
     }
 
+    @Test fun aBenchBotsDuelAgainstTheChampionIsNeverRecorded() = world {
+        if (!arenaUp) { core.game.world.map.zone.ZoneBuilder.configure(content.minigame.duel.DuelArenaActivity()); arenaUp = true }
+        val d = dir("bench")
+        // Given a character that plays a Bench bot (a model's code) challenging the champion in its kit
+        platform.live.Ladder.benchCharacters.add("rlp5bench")
+        try {
+            tool("env_reset", "player" to CHAMP, "task" to "duel_tribrid", "world" to false, "champion" to true, "label" to "duel-tribrid-3/u100", "ladder" to "duel-tribrid-3:u100")
+            val champ = p(CHAMP)
+            val q = TestUtils.getMockPlayer("rlp5bench").also { it.session.lastPing = Long.MAX_VALUE; it.setAttribute("tutorial:complete", true); it.location = champ.location.transform(1, 0, 0) }
+            ChallengeOptionPlugin().handle(q, champ, "challenge")
+            q.dialogueInterpreter.actions.removeLast().handle(q, 2) // its kit
+            stepUntil(30) { q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
+            stepUntil(5) { false }
+            // Then its side is never recorded: no row of it reaches cloning or the human-play term (rs_rl.clone, rs_rl.duel --humans)
+            assertTrue(q.getExtension<DuelSession>(DuelSession::class.java) != null, "the duel is on")
+            assertFalse(People.recording(q))
+            People.flush()
+            assertTrue(files(d, "rlp5bench").isEmpty())
+            Repository.removePlayer(q)
+            tool("env_logout", "players" to listOf(CHAMP))
+            repeat(40) { if (Repository.getPlayerByName(CHAMP) != null) Lockstep.step(1) }
+        } finally { platform.live.Ladder.benchCharacters.remove("rlp5bench") }
+    }
+
     // ---- replay ----
 
     private val space: Map<String, Any?> by lazy { (tool("env_contract")["spaces"] as Map<String, Map<String, Any?>>)["duel_macro"]!! }

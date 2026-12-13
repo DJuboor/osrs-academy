@@ -61,8 +61,12 @@ object LeagueReplays {
     const val FALL = 6
     private val ID = Regex("[A-Za-z0-9._-]{1,120}")
 
+    /** Which of a bot's seeds a Bench run is on: the private seeds' median or best, or a public practice seed's (the
+     *  practice seeds are public: environment/practice/seeds.json). */
+    val WHICH = setOf("median", "best", "practice")
+
     /** The Bench's tasks, as rs_rl.grade names them. */
-    val BENCH = listOf("duel-kits", "duel-byok", "bounty-hunter", "wilderness", "fist-of-guthix", "castle-wars", "stealing-creation", "fight-pit",
+    val BENCH = listOf("duel-kits", "duel-byok", "bounty-hunter", "wilderness", "fist-of-guthix", "castle-wars", "stealing-creation", "clan-wars", "fight-pit",
         "jad", "zuk", "graardor", "zilyana", "corp", "kalphite-king", "rise-of-the-six")
 
     /** An arena's item for the list: the whip for the kit duels, coins for one's own kit, the obsidian cape for the Fight
@@ -161,14 +165,14 @@ object LeagueReplays {
     // ---- names: an entrant's, never its account's ----
 
     /** The bot an entrant id stands for, across its versions: "<account>/<name>@<v>" -> its name; an anchor its id. */
-    internal fun bot(id: String?): String? = id?.let { if (it.startsWith("anchor:")) it else it.substringAfter('/').substringBeforeLast('@') }
+    internal fun bot(id: String?): String? = id?.let { if (it.startsWith("anchor:") || '/' !in it) it else it.substringAfter('/').substringBeforeLast('@') }
 
     /** What an entrant id is called in public: its name and version, an anchor's name, a Bench bot as it is. */
     internal fun name(id: Any?): String? {
         val s = id?.toString() ?: return null
         Ladder.ANCHORS.firstOrNull { it.id == s }?.let { return it.name }
         if (s.startsWith("anchor:champion:")) return s.removePrefix("anchor:champion:").replaceFirstChar { it.uppercase() } + " (champion)"
-        return if ('/' in s) s.substringAfter('/').replace("@", " v") else s
+        return if ('/' in s) Ladder.version(s) else s
     }
 
     // ---- the picks and the keep rules (pure: tests call them) ----
@@ -284,6 +288,10 @@ object LeagueReplays {
     }
 
     private val scenes = ConcurrentHashMap<String, Scene>()
+
+    /** Whether [character] is a seat of a confirmation run of a model's bot (not scripted) now: what it plays is never
+     *  learned from (Ladder.benchPlays). */
+    fun modelSeat(character: String): Boolean = scenes.isNotEmpty() && scenes.values.any { it.meta["scripted"] != true && character in it.seats }
 
     fun record(seats: List<String>, meta: Map<String, Any?>): Scene {
         val s = Scene("bench-${System.currentTimeMillis()}-${scenes.size}", seats.map { Live.key(it) }, meta, GameWorld.ticks)
@@ -415,6 +423,9 @@ object LeagueReplays {
             r["score"]?.let { "score" to it }, r["seed"]?.let { "seed" to it }).toMap()
     }
 
+    /** Why a Bench run is listed: which of its seeds it is (a practice seed's by its number). */
+    private fun benchWhy(r: Map<String, Any?>): String = r["which"]?.toString()?.let { if (it == "practice") "practice seed ${r["seed"] ?: ""}".trim() else it } ?: "run"
+
     private fun taskName(t: String) = t.split('-').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
 
     /** The matches being fought now worth a look: a tournament's rounds, and the [n] top-rated pairs. */
@@ -458,7 +469,7 @@ object LeagueReplays {
             }
             "bench" -> out["items"] = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"]) }.values
                 .map { g -> g.maxByOrNull { at(it) }!! }.sortedWith(compareBy({ BENCH.indexOf(it["arena"]) }, { it["a"].toString() }))
-                .map { item(it, it["which"]?.toString() ?: "run") }
+                .map { item(it, benchWhy(it)) }
             "bot" -> {
                 val k = name?.trim()?.lowercase() ?: return out + ("error" to "name: a bot's name")
                 val all = synchronized(lock) { results.toList() }
@@ -488,7 +499,7 @@ object LeagueReplays {
             .map { (v, r) -> linkedMapOf("name" to name(v), "rating" to Math.round(r), "wl" to wl(bot(v)!!)) }
         return linkedMapOf("name" to (version?.let { name(it) } ?: key), "ladder" to ladder, "rating" to me?.let { Math.round(it) }, "wl" to "$wins-$losses",
             "picks" to botPicks(key, rs).map { item(it.r, it.why) },
-            "bench" to rs.filter { it["source"] == "bench" && bot(it["a"]?.toString()) == key }.sortedByDescending { at(it) }.map { item(it, it["which"]?.toString() ?: "run") },
+            "bench" to rs.filter { it["source"] == "bench" && bot(it["a"]?.toString()) == key }.sortedByDescending { at(it) }.map { item(it, benchWhy(it)) },
             "near" to near)
     }
 
@@ -499,13 +510,13 @@ object LeagueReplays {
     val tools: List<Tool> = listOf(
         Tool("league_bench", "Fixture worlds only (the dev world): records a Bench confirmation run as a League replay. start: `players` (the run's seats, " +
             "env_reset's characters), `task` (a Bench task: ${BENCH.joinToString()}), `bot` (its name on the board), `opponent` (the panel bot it meets, for a match or a round), " +
-            "`seed` (the private seed's index), `which` (median or best: which of its seeds this is), `model` (who wrote the bot, as declared), `scripted` (true for a " +
+            "`seed` (the seed's index in its seeds), `which` (median or best of the private seeds, or practice: a public practice seed), `model` (who wrote the bot, as declared), `scripted` (true for a " +
             "hand-written bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there, the projectiles and each seat's kit, until $FALL ticks after every seat is dead or the opponent (an NPC's name) is killed. " +
             "finish: `id`, with `winner` (the bot's name, the opponent's, or none), `score` and `info` (each seat's last step's info) -> its result, which " +
             "/api/league/replays?view=bench lists. The run's bot is code (rs_rl.confirm): no model plays it.",
             mapOf("start" to mapOf("type" to "boolean"), "finish" to s("a recording's id"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
                 "task" to s("a Bench task"), "bot" to s("the bot's name"), "opponent" to s("the panel bot it meets"), "seed" to mapOf("type" to "integer"),
-                "which" to s("median or best"), "model" to s("who wrote the bot"), "scripted" to mapOf("type" to "boolean"),
+                "which" to s("median, best or practice"), "model" to s("who wrote the bot"), "scripted" to mapOf("type" to "boolean"),
                 "winner" to s("the winner's name"), "score" to mapOf("type" to "number"), "info" to mapOf("type" to "array")), emptyList()) { args ->
             platform.agent.Fixtures.check()
             args["finish"]?.toString()?.let { id ->
@@ -516,8 +527,8 @@ object LeagueReplays {
             if (args["start"] != true) throw ToolError("start: true with players, task and bot; or finish: a recording's id")
             val players = (args["players"] as? List<*>)?.map { it.toString() }?.takeIf { it.isNotEmpty() } ?: throw ToolError("players: the run's seats")
             val task = args["task"]?.toString()?.takeIf { it in BENCH } ?: throw ToolError("task: one of ${BENCH.joinToString()}")
-            val bot = args["bot"]?.toString()?.trim()?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9][a-z0-9 ._-]{0,39}")) } ?: throw ToolError("bot: its name, 1-40 letters, digits, spaces, . - _")
-            val which = args["which"]?.toString()?.also { if (it !in setOf("median", "best")) throw ToolError("which: median or best") }
+            val bot = args["bot"]?.toString()?.trim()?.lowercase()?.takeIf { it.matches(Regex("[a-z0-9][a-z0-9 ._@-]{0,39}")) } ?: throw ToolError("bot: its name, 1-40 letters, digits, spaces, . @ - _")
+            val which = args["which"]?.toString()?.also { if (it !in WHICH) throw ToolError("which: ${WHICH.joinToString()}") }
             val meta = linkedMapOf<String, Any?>("task" to task, "bot" to bot, "opponent" to args["opponent"]?.toString()?.trim()?.lowercase()?.take(40), "seed" to (args["seed"] as? Number)?.toInt(),
                 "which" to which, "model" to args["model"]?.toString()?.take(80), "scripted" to (args["scripted"] == true), "driver" to "bot")
             mapOf("id" to record(players, meta).id)

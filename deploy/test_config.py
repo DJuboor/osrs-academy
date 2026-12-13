@@ -376,9 +376,10 @@ def test_a_host_without_the_rl_pool_serves_the_policy_from_the_image(tmp_path):
         assert s["profiles"] == [profile] and s["container_name"] == name and s["image"] == "academy-rl" and "deploy" not in s
         assert s["cpu_shares"] <= 256 and s["mem_limit"] == "1g"
     assert svc["rlfight"]["ports"] == [] and "rs_rl.fight" in svc["rlfight"]["command"][-1]
-    # the image runs as nobody, so a token it reads is nobody's (root's 0400 file crash-looped the fight server)
+    # the image runs as nobody, so a token it reads is nobody's (root's 0400 file crash-looped the fight server); a service
+    # run as root (the Bench bots', whose bots run as nobody) keeps it root's, out of its bots' reach
     for s in (s for s in svc.values() if s.get("image") == "academy-rl"):
-        assert all(t.get("uid") == "65534" for t in s.get("secrets", [])), s["container_name"]
+        assert all(t.get("uid", "0") == ("0" if s.get("user") == "0" else "65534") for t in s.get("secrets", [])), s["container_name"]
     # while a GPU host without rl_image runs the pool's seats and fight server and copies nothing, the fight server holding
     # every world that asks it, on this machine by name or on another at this host's address
     c = conf(tmp_path, "address: 10.0.0.2\nseats: {serve: true}\nworlds:\n  express: {id: 6, rl_members: true}\n"
@@ -700,6 +701,22 @@ def test_a_host_without_the_rl_pool_stands_the_champions_wall(tmp_path):
     # while without rl_image (a GPU host runs its own arenas: research/rl/pool.sh arena) nothing of it
     c = conf(tmp_path, "rl_wall: express\nworlds:\n  express: {id: 6}\n")
     assert "rl-arena" not in config.services_env(c)["COMPOSE_PROFILES"].split(",") and "WALL_URL" not in config.services_env(c)
+
+
+def test_the_houses_bench_bots_play_the_named_worlds_ladder_sandboxed(tmp_path):
+    # Given the public host's form with ladder_bots naming its express world
+    c = conf(tmp_path, "rl_image: true\nladder_bots: express\nworlds:\n  express: {id: 6}\n")
+    env = config.services_env(c)
+    # Then the Bench bots' runner plays that world's Ladder, asking it by name on its network with the research token
+    assert "ladder-bots" in env["COMPOSE_PROFILES"].split(",") and env["LADDER_BOTS_URL"] == "http://academy-express-server-1:7796"
+    s = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]["ladderbots"]
+    assert s["image"] == "academy-rl" and s["cpu_shares"] <= 128 and s["mem_limit"] == "2g" and s["ports"] == []
+    assert s["secrets"][0]["source"] == "research_token" and "--token-file /tmp/token" in s["command"][-1]
+    # with the right to give each bot a network of its own and nothing more, the bots read-only
+    assert s["cap_add"] == ["SYS_ADMIN"] and s["volumes"] == ["${DATA_DIR}/ladder-bots:/bots:ro"]
+    # and without it named, nothing of it
+    c = conf(tmp_path, "rl_image: true\nworlds:\n  express: {id: 6}\n")
+    assert "ladder-bots" not in config.services_env(c)["COMPOSE_PROFILES"].split(",") and "LADDER_BOTS_URL" not in config.services_env(c)
 
 
 def test_rl_true_is_the_rl_services_on_the_cpu_from_the_released_model(tmp_path):
