@@ -72429,13 +72429,14 @@
     "strength_level": "1"
   },
   {
-    "id": "6505",
-    "name": "Registrar 1"
+    "id": "6506",
+    "name": "Registrar 1",
+    "examine": "Registers players for tournaments: Rank Cap 1999."
   },
   {
     "id": "6507",
     "name": "Registrar 2",
-    "examine": "A very noble spider and attendant to the Queen.",
+    "examine": "Registers players for tournaments: Rank Cap 2499.",
     "attack_level": "1",
     "death_animation": "0",
     "defence_animation": "0",
@@ -72451,7 +72452,7 @@
   {
     "id": "6508",
     "name": "Registrar 3",
-    "examine": "The highest ranking of the Spider Queen's servants.",
+    "examine": "Registers players for tournaments: Rank Cap 2999.",
     "attack_level": "1",
     "death_animation": "0",
     "defence_animation": "0",
@@ -72467,7 +72468,7 @@
   {
     "id": "6509",
     "name": "Registrar 4",
-    "examine": "The head of the Spider Queen's army.",
+    "examine": "Registers players for tournaments: Rank Cap 3499.",
     "attack_level": "1",
     "death_animation": "0",
     "defence_animation": "0",
@@ -72581,7 +72582,8 @@
   },
   {
     "id": "6520",
-    "name": "Head Registrar"
+    "name": "Head Registrar",
+    "examine": "He runs the tournaments."
   },
   {
     "id": "6521",
@@ -72718,7 +72720,7 @@
   {
     "id": "6536",
     "name": "Registrar 5",
-    "examine": "Chief architect of the Spider Realm.",
+    "examine": "Registers players for tournaments: No Rank Cap.",
     "attack_level": "1",
     "death_animation": "0",
     "defence_animation": "0",

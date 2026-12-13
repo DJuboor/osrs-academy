@@ -4,8 +4,8 @@ import core.game.node.entity.player.Player
 import core.game.world.repository.Repository
 
 /**
- * Who leads the Duel Arena: the RL champions standing in the lobby (the arena's rl_champ and rl_tribrid, each the best
- * checkpoint of its kind of duel, replaced as better ones come, or a gallery of them in a row along the lobby's wall,
+ * Who leads the Duel Arena: the RL champions standing in the tournament lobby (the arena's rl_champ and rl_tribrid, each the best
+ * checkpoint of its kind of duel, replaced as better ones come, or a gallery of them in a row across the lobby,
  * weakest to strongest; Env marks them) and every fighter's rating (Ratings).
  * The arena's scoreboard opens with the champions, and duel_standings gives a player the champions, each kind of
  * duel's best, and its own place, so it knows whom it has to beat.
@@ -24,7 +24,7 @@ object Leaders {
         val at = platform.rl.Gallery.spot(task, place)
         mapOf("name" to p.username, "task" to task, "kit" to platform.rl.Gallery.kit(task), "label" to platform.rl.Env.label(p),
             "spot" to mapOf("x" to at.x, "y" to at.y, "place" to place + 1), "plays" to plays, "as" to plays?.let { Arena.pretty(it) }, "styles" to
-            if (task == "duel_pure") "melee only" else "melee, ranged and magic", "where" to "the Duel Arena lobby's wall, at its spot: right-click it, Challenge") +
+            if (task == "duel_pure") "melee only" else "melee, ranged and magic", "where" to "the Duel Tournament lobby under the Duel Arena (down the ladder in the hospital), at its spot: right-click it, Challenge") +
             (row?.let { mapOf("fight" to it.first, "rating" to it.second["elo"], "low" to it.second["lo"], "high" to it.second["hi"], "fights" to it.second["games"]) } ?: emptyMap())
     }.sortedWith(compareBy({ platform.rl.Gallery.KITS.indexOf(it["task"]).let { i -> if (i < 0) 99 else i } }, { (it["spot"] as Map<*, *>)["place"] as Int }))
 
@@ -59,7 +59,7 @@ object Leaders {
     fun scoreboard(): List<String> {
         val champs = champions()
         if (champs.isEmpty()) return emptyList()
-        val out = mutableListOf("Champions: challenge them in the lobby")
+        val out = mutableListOf("Champions: in the tournament lobby below")
         for (c in champs) {
             out += "${c["name"]}: ${c["label"]}".take(40)
             out += ("  ${c["kit"]} row, #${(c["spot"] as Map<*, *>)["place"]}" + (c["rating"]?.let { ", live ${(it as Double).toInt()}" } ?: "")).take(40)

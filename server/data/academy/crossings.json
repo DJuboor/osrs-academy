@@ -14550,5 +14550,51 @@
   },
   "both": false,
   "ticks": 4
+ },
+ {
+  "name": "Duel Tournament lobby ladder (down)",
+  "kind": "other",
+  "from": [
+   3366,
+   3267,
+   0
+  ],
+  "to": [
+   3232,
+   5090,
+   0
+  ],
+  "click": {
+   "id": 27669,
+   "x": 3366,
+   "y": 3268,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 3
+ },
+ {
+  "name": "Duel Tournament lobby ladder (up)",
+  "kind": "other",
+  "from": [
+   3232,
+   5090,
+   0
+  ],
+  "to": [
+   3366,
+   3267,
+   0
+  ],
+  "click": {
+   "id": 27668,
+   "x": 3232,
+   "y": 5091,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 3
  }
 ]

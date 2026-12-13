@@ -151,6 +151,8 @@ public final class DuelArenaActivity extends ActivityPlugin {
 		}
 		parseScoreboard();
 		register(new ZoneBorders(3325, 3201, 3396, 3280));
+		// academy: the tournament lobby under it (platform.live.Tournaments) is the arena's too: its champions take a Challenge there
+		register(platform.live.Tournaments.INSTANCE.getLOBBY());
 		ClassScanner.definePlugin(new DuelArea.ForfeitTrapdoorPlugin());
 		ClassScanner.definePlugins(new DuelSession(null, null, false), new DuelComponentPlugin(), new ChallengeOptionPlugin());
 	}
