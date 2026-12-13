@@ -161,9 +161,18 @@ object Fights {
         pending = seen
     }
 
+    /** The projectiles sent since the last tick while a fight is recorded, as a replay keeps them. */
+    private val flying = java.util.concurrent.ConcurrentLinkedQueue<Map<String, Any?>>()
+
+    /** Projectile.send: kept for a recorded fight's next frame. */
+    @JvmStatic fun projectile(p: core.game.node.entity.impl.Projectile) {
+        if (live.values.any { it.record }) LeagueReplays.shot(p)?.let { flying.add(it) }
+    }
+
     /** UpdateSequence.end via Feed.capture, on the game thread. */
     fun tick(players: List<Player>) {
         val tick = GameWorld.ticks
+        val shot = generateSequence { flying.poll() }.toList()
         val byName = players.associateBy { Live.key(it) }
         arranging(players)
         for (p in players) {
@@ -197,7 +206,7 @@ object Fights {
                     f.lastActive = tick
                 }
             }
-            if (f.record && f.frames.size < MAX_FRAMES) frame(f, tick, pa, pb)
+            if (f.record && f.frames.size < MAX_FRAMES) frame(f, tick, pa, pb, shot)
             val deadA = pa == null || pa.skills.lifepoints <= 0
             val deadB = pb == null || pb.skills.lifepoints <= 0
             val winner = when { deadA && !deadB && pa != null -> f.b; deadB && !deadA && pb != null -> f.a; else -> null }
@@ -208,8 +217,9 @@ object Fights {
         }
     }
 
-    /** One tick of a replay: both fighters as the feed has them, and each one's kit when it changed. */
-    private fun frame(f: Fight, tick: Int, pa: Player?, pb: Player?) {
+    /** One tick of a replay: both fighters as the feed has them, each one's kit when it changed, and the projectiles
+     *  either sent or was hit by. */
+    private fun frame(f: Fight, tick: Int, pa: Player?, pb: Player?, shot: List<Map<String, Any?>>) {
         val kits = HashMap<String, Map<String, Any?>>()
         for (p in listOfNotNull(pa, pb)) {
             val n = Live.key(p)
@@ -222,7 +232,9 @@ object Fights {
             f.kits[n] = k
             kits[n] = k
         }
-        f.frames.add(mapOf("t" to tick - f.startTick, "e" to listOf(pa?.let { Feed.frame(it) }, pb?.let { Feed.frame(it) }), "k" to kits.ifEmpty { null }))
+        val sides = setOf(f.a, f.b)
+        f.frames.add(mapOf("t" to tick - f.startTick, "e" to listOf(pa?.let { Feed.frame(it) }, pb?.let { Feed.frame(it) }), "k" to kits.ifEmpty { null },
+            "p" to shot.filter { it["from"] in sides || it["at"] in sides }.ifEmpty { null }))
     }
 
     private fun tally(t: Tally, was: Map<String, Any?>, now: Map<String, Any?>, other: Map<String, Any?>?) {
