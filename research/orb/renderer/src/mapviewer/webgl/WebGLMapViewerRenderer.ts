@@ -31,6 +31,7 @@ import { Interactions } from "./Interactions";
 import { WebGLMapSquare } from "./WebGLMapSquare";
 import { SdMapData } from "./loader/SdMapData";
 import { SdMapDataLoader } from "./loader/SdMapDataLoader";
+import { DEFAULT_FOG, fogOf } from "../../academy/Sky";
 import { SdMapLoaderInput } from "./loader/SdMapLoaderInput";
 import {
     FRAME_FXAA_PROGRAM,
@@ -752,6 +753,27 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         }
     }
 
+    /** academy: the camera's map square whose fog colour is the sky, and each square's colour read so far. */
+    private academySkySquare = -1;
+    private academyFogs = new Map<number, number>();
+
+    /** academy: the sky as the client clears it, the fog colour of the camera's map square (academy/Sky.ts). */
+    private academySky(mapX: number, mapY: number): void {
+        const square = (mapX << 8) | mapY;
+        if (square === this.academySkySquare) return;
+        this.academySkySquare = square;
+        let rgb = this.academyFogs.get(square);
+        if (rgb === undefined) {
+            let data: Int8Array | undefined;
+            try {
+                data = this.mapViewer.loaderFactory.getMapFileLoader().getTerrainData(mapX, mapY);
+            } catch {}
+            rgb = data ? fogOf(data) : DEFAULT_FOG;
+            this.academyFogs.set(square, rgb);
+        }
+        this.setSkyColor((rgb >> 16) & 0xff, (rgb >> 8) & 0xff, rgb & 0xff);
+    }
+
     setSkyColor(r: number, g: number, b: number) {
         this.skyColor[0] = r / 255;
         this.skyColor[1] = g / 255;
@@ -870,6 +892,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         }
 
         camera.update(this.app.width, this.app.height);
+        this.academySky(camera.getMapX(), camera.getMapY());
 
         const renderDistance = this.mapViewer.renderDistance;
         // academy (from rs-world): the fog deepens with the distance, so a far view fades out instead of ending at a wall
