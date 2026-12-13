@@ -1,4 +1,4 @@
-"""A Bench confirmation run's seats and result (rs_rl.confirm): who plays each seat, and who won where a death decides."""
+"""A Bench confirmation run's seats and result (rs_rl.confirm): who plays each seat, and who won."""
 from rs_rl.confirm import sides, winner
 
 
@@ -14,7 +14,14 @@ def test_a_death_decides_a_duel_and_a_pit_round():
     assert winner("duel-kits", [0, 1], [{"died": False}, {"died": True}], names) == "tick"
     assert winner("duel-kits", [0, 1], [{"died": True}, {"died": True}], names) is None, "a double death is a draw"
     assert winner("fight-pit", [0, 1, 2, 3], [{"died": True}, {"died": True}, {}, {"died": True}], names) == "lagged"
-    assert winner("castle-wars", [0, 1], [{}, {}], names) is None, "a score game's result is its infos'"
+    assert winner("castle-wars", [0, 1], [{}, {}], names) is None, "a game that names no winner is a draw"
+
+
+def test_a_team_game_names_the_side_its_game_says_won():
+    names = ["tick", "baseline"]
+    assert winner("clan-wars", [0, 1, 0, 1], [{"success": False}, {"success": True}, {"success": False}, {"success": True}], names) == "baseline"
+    assert winner("castle-wars", [0, 1], [{"success": True}, {"success": False}], names) == "tick"
+    assert winner("fist-of-guthix", [0, 1], [{"success": False}, {"success": False}], names) is None, "a level game is a draw"
 
 
 def test_a_tasks_private_seeds_are_never_replayed(tmp_path, monkeypatch):
@@ -45,3 +52,11 @@ def test_each_seat_is_named_by_its_sides_bot():
     from rs_rl.confirm import labels
     assert labels([0, 1], ["opus", "baseline"]) == ["opus", "baseline"]
     assert labels([0, 1, 0, 1], ["opus", "baseline"]) == ["opus 1", "baseline 1", "opus 2", "baseline 2"]
+
+
+def test_the_engine_plays_each_fight_as_the_kernel_grades_it():
+    from rs_rl.confirm import RESET
+    from rs_rl.grade import ATTACK_SPEED, CW_TICKS, SC_TICKS
+    for task in ("bounty-hunter", "wilderness", "fist-of-guthix", "castle-wars", "stealing-creation", "clan-wars", "fight-pit"):
+        assert RESET[task]["attack_speed"] == ATTACK_SPEED, f"{task}: Express's attack speed, not the world's dial"
+    assert RESET["castle-wars"]["cw_ticks"] == CW_TICKS and RESET["stealing-creation"]["sc_ticks"] == SC_TICKS, "the games' clocks in ticks"

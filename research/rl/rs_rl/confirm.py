@@ -15,7 +15,8 @@ are the season's test set: a seeds file whose hash is a task's published one (te
 keeps every player and NPC within reach of the seats each tick from the reset to the end (league_bench). The bot is code:
 no model plays; a hand-written bot is tagged scripted (--scripted, or any bot under research/rl/league) and runs here, any
 other as the Bench's verifier runs it (rs_rl.grade.Sandboxed: its own process as nobody, no network, the step clock),
-and the world keeps a model's bot's play out of RL training (platform.live.Ladder.benchPlays).
+and the world keeps a model's bot's play out of RL training (platform.live.Ladder.benchPlays). A checkpoint (a .pt, the
+board's reference row) plays as the board plays it: rs_rl.grade.Policy on the GPU (--device, a capped share of its memory).
 
 The operator token is read from ACADEMY_TOKEN (run it on the host beside the world).
 """
@@ -34,14 +35,17 @@ from . import byok
 from .botview import TASKS, Schema, load_bot
 from .client import World
 from .env import RsSharedVectorEnv
-from .grade import ARENAS, ATTACK_SPEED, TEAM_ARGS, Local, Player, Sandboxed, kits_of, seeds_of
+from .grade import ARENAS, ATTACK_SPEED, CW_TICKS, SC_TICKS, TEAM_ARGS, Local, Player, Policy, Sandboxed, kits_of, seeds_of
 
 LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
-# env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS)
+# env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS): Express's
+# attack speed whatever the world's dial, and the games' clocks in ticks (the kernel's), not the world's twenty minutes
 BOSS = {"attack_speed": ATTACK_SPEED, "one_trip": True}
+FIGHT = {"attack_speed": ATTACK_SPEED}
 RESET: dict[str, dict] = {
     "duel-kits": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED}, "duel-byok": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED},
-    "bounty-hunter": {}, "wilderness": {}, "fist-of-guthix": {}, "castle-wars": {}, "stealing-creation": {}, "clan-wars": {}, "fight-pit": {},
+    "bounty-hunter": FIGHT, "wilderness": FIGHT, "fist-of-guthix": FIGHT, "castle-wars": {**FIGHT, "cw_ticks": CW_TICKS},
+    "stealing-creation": {**FIGHT, "sc_ticks": SC_TICKS}, "clan-wars": FIGHT, "fight-pit": FIGHT,
     "jad": {}, "zuk": {},  # the caves take no attack_speed of a set's (the engine's own: the world's dial)
     "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
     "kalphite-king": dict(TEAM_ARGS), "rise-of-the-six": dict(TEAM_ARGS),
@@ -79,7 +83,8 @@ def sides(task: str, seats: int) -> list[int]:
 
 def winner(task: str, who: list[int], infos: list[dict], names: list[str]) -> str | None:
     """The winner's name where a death decides it (a duel, Bounty Hunter, the Wilderness: the side still standing; a
-    Fight Pit round: the one seat not dead); else None, the seats' infos saying the rest."""
+    Fight Pit round: the one seat not dead); a team game's (Castle Wars, Stealing Creation, Clan Wars, Fist of Guthix)
+    the side the game says won (a seat's info success); else None, a draw or a score task."""
     died = [bool(i.get("died")) for i in infos]
     if task in DUELS:
         a, b = any(d for d, w in zip(died, who) if w == 0), any(d for d, w in zip(died, who) if w != 0)
@@ -87,6 +92,9 @@ def winner(task: str, who: list[int], infos: list[dict], names: list[str]) -> st
     if task == "fight-pit":
         standing = [w for d, w in zip(died, who) if not d]
         return names[standing[0]] if len(standing) == 1 else None
+    if ARENAS[task].kind == "match":
+        won = {w for i, w in zip(infos, who) if i.get("success")}
+        return names[won.pop()] if len(won) == 1 else None
     return None
 
 
@@ -111,7 +119,7 @@ def labels(who: list[int], names: list[str]) -> list[str]:
 
 def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seeds: dict | None = None, against: list[str] | None = None,
         name: str | None = None, which: str | None = None, model: str | None = None, scripted: bool | None = None, player: str = "rlconf",
-        isolate: bool = True) -> dict:
+        isolate: bool = True, device: str = "cuda", cap: float = 0.05) -> dict:
     if task not in RESET:
         raise SystemExit(f"{task}: no engine run here yet (one of {', '.join(RESET)})")
     arena = ARENAS[task]
@@ -124,7 +132,10 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
         scripted = LEAGUE in pathlib.Path(bot_py).resolve().parents
     schema = Schema(task)
     # the bot: in this process when it is ours, else as the verifier runs a handed-in one; the opponents are the panel's
-    players: list[Player] = [Local(names[0], load_bot(bot_py), schema) if scripted else Sandboxed(names[0], bot_py, task, isolate=isolate)]
+    if bot_py.endswith(".pt"):
+        players: list[Player] = [Policy(names[0], bot_py, task, device, cap)]
+    else:
+        players = [Local(names[0], load_bot(bot_py), schema) if scripted else Sandboxed(names[0], bot_py, task, isolate=isolate)]
     players += [Local(n, load_bot(p), schema) for n, p in zip(names[1:], paths[1:])]
     if players[0].failed:
         raise SystemExit(f"{names[0]}: {players[0].failed}")
@@ -183,12 +194,15 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--scripted", action="store_true", default=None, help="a hand-written bot (default: any under research/rl/league)")
     p.add_argument("--url", default="http://localhost:7797", help="the world's agent HTTP (the dev world's)")
     p.add_argument("--player", default="rlconf", help="the seats' names' prefix (one a run at once on a world)")
+    p.add_argument("--device", default="cuda", help="a checkpoint's device")
+    p.add_argument("--cap", type=float, default=0.05, help="a checkpoint's share of the GPU's memory")
     a = p.parse_args(argv)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stopped run still finishes its recording (run's finally)
     if a.seeds and private(a.task, pathlib.Path(a.seeds)):
         raise SystemExit(f"{a.seeds}: {a.task}'s private seeds, the season's test set: never replayed (a practice seed: environment/practice/seeds.json)")
     seeds = json.loads(pathlib.Path(a.seeds).read_text()) if a.seeds else None
-    print(json.dumps(run(a.bot, a.task, a.url, os.environ.get("ACADEMY_TOKEN"), a.seed, seeds, a.against, a.name, a.which, a.model, a.scripted, a.player), indent=1))
+    print(json.dumps(run(a.bot, a.task, a.url, os.environ.get("ACADEMY_TOKEN"), a.seed, seeds, a.against, a.name, a.which, a.model, a.scripted, a.player,
+                         device=a.device, cap=a.cap), indent=1))
 
 
 if __name__ == "__main__":
