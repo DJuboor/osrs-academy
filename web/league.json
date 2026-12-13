@@ -164,12 +164,12 @@
      "score_share": 0.8182
     },
     "clan-wars": {
-     "rating": 1732.2,
-     "lo": 1589.2,
-     "hi": 1822.9,
-     "games": 320,
-     "win_share": 0.95,
-     "score_share": 0.95
+     "rating": 1705.8,
+     "lo": 1586.2,
+     "hi": 1794.5,
+     "games": 352,
+     "win_share": 0.9545,
+     "score_share": 0.9545
     }
    },
    "model": "claude-opus-5-5",
@@ -353,9 +353,9 @@
      "cost_usd": 1.8717
     }
    ],
-   "headline": 1449.2,
-   "headline_lo": 1357.0,
-   "headline_hi": 1488.2,
+   "headline": 1447.5,
+   "headline_lo": 1356.8,
+   "headline_hi": 1486.4,
    "cost_usd": 2.48,
    "rank": 1
   },
@@ -484,12 +484,12 @@
      "score_share": 0.9318
     },
     "clan-wars": {
-     "rating": 1703.9,
-     "lo": 1554.2,
-     "hi": 1782.8,
-     "games": 320,
-     "win_share": 0.9406,
-     "score_share": 0.9406
+     "rating": 1622.9,
+     "lo": 1496.4,
+     "hi": 1752.1,
+     "games": 352,
+     "win_share": 0.9261,
+     "score_share": 0.9261
     }
    },
    "model": "claude-sonnet-5-5",
@@ -673,9 +673,9 @@
      "cost_usd": 2.5776
     }
    ],
-   "headline": 1446.5,
-   "headline_lo": 1346.4,
-   "headline_hi": 1489.0,
+   "headline": 1441.5,
+   "headline_lo": 1342.8,
+   "headline_hi": 1487.1,
    "cost_usd": 2.13,
    "rank": 2
   },
@@ -807,9 +807,9 @@
      "rating": 1000.0,
      "lo": 1000.0,
      "hi": 1000.0,
-     "games": 320,
-     "win_share": 0.6281,
-     "score_share": 0.6281
+     "games": 352,
+     "win_share": 0.5966,
+     "score_share": 0.5966
     }
    },
    "headline": 1000.0,
@@ -942,12 +942,12 @@
      "score_share": 0.8977
     },
     "clan-wars": {
-     "rating": 671.2,
-     "lo": 577.7,
-     "hi": 759.1,
-     "games": 320,
-     "win_share": 0.4375,
-     "score_share": 0.4375
+     "rating": 682.4,
+     "lo": 609.2,
+     "hi": 777.4,
+     "games": 352,
+     "win_share": 0.4062,
+     "score_share": 0.4062
     }
    },
    "model": "claude-haiku-5-5",
@@ -1131,149 +1131,11 @@
      "cost_usd": 0.3781
     }
    ],
-   "headline": 953.0,
-   "headline_lo": 890.3,
-   "headline_hi": 1007.0,
+   "headline": 953.7,
+   "headline_lo": 892.2,
+   "headline_hi": 1008.1,
    "cost_usd": 0.43,
    "rank": 3
-  },
-  {
-   "name": "lagged",
-   "kind": "panel",
-   "tasks": {
-    "duel-kits": {
-     "rating": 897.1,
-     "lo": 864.6,
-     "hi": 923.3,
-     "games": 1408,
-     "win_share": 0.392,
-     "score_share": 0.4389
-    },
-    "jad": {
-     "rating": 220.9,
-     "lo": 171.7,
-     "hi": 275.8,
-     "games": 1408,
-     "win_share": 0.1513,
-     "score_share": 0.1701
-    },
-    "duel-byok": {
-     "rating": 867.4,
-     "lo": 838.6,
-     "hi": 901.1,
-     "games": 1408,
-     "win_share": 0.4418,
-     "score_share": 0.4656
-    },
-    "fight-pit": {
-     "rating": 861.4,
-     "lo": 814.6,
-     "hi": 905.2,
-     "games": 384,
-     "win_share": 0.3073,
-     "score_share": 0.3086
-    },
-    "bounty-hunter": {
-     "rating": 875.6,
-     "lo": 853.2,
-     "hi": 903.0,
-     "games": 1408,
-     "win_share": 0.4339,
-     "score_share": 0.4339
-    },
-    "wilderness": {
-     "rating": 940.0,
-     "lo": 918.6,
-     "hi": 961.8,
-     "games": 1408,
-     "win_share": 0.3423,
-     "score_share": 0.4442
-    },
-    "castle-wars": {
-     "rating": 1000.0,
-     "lo": 936.3,
-     "hi": 1079.2,
-     "games": 208,
-     "win_share": 0.5433,
-     "score_share": 0.5938
-    },
-    "fist-of-guthix": {
-     "rating": 776.3,
-     "lo": 744.4,
-     "hi": 810.2,
-     "games": 1056,
-     "win_share": 0.4157,
-     "score_share": 0.4181
-    },
-    "stealing-creation": {
-     "rating": 971.9,
-     "lo": 870.9,
-     "hi": 1092.4,
-     "games": 192,
-     "win_share": 0.625,
-     "score_share": 0.625
-    },
-    "graardor": {
-     "rating": 742.2,
-     "lo": 695.5,
-     "hi": 791.8,
-     "games": 768,
-     "win_share": 0.3802,
-     "score_share": 0.3835
-    },
-    "zilyana": {
-     "rating": 588.0,
-     "lo": 527.5,
-     "hi": 641.8,
-     "games": 704,
-     "win_share": 0.419,
-     "score_share": 0.4205
-    },
-    "corp": {
-     "rating": 841.8,
-     "lo": 746.9,
-     "hi": 941.8,
-     "games": 176,
-     "win_share": 0.4261,
-     "score_share": 0.4261
-    },
-    "zuk": {
-     "rating": 202.2,
-     "lo": 185.9,
-     "hi": 300.6,
-     "games": 1408,
-     "win_share": 0.2138,
-     "score_share": 0.2798
-    },
-    "kalphite-king": {
-     "rating": 674.8,
-     "lo": 566.7,
-     "hi": 764.3,
-     "games": 352,
-     "win_share": 0.554,
-     "score_share": 0.554
-    },
-    "rise-of-the-six": {
-     "rating": 213.9,
-     "lo": 143.1,
-     "hi": 355.9,
-     "games": 352,
-     "win_share": 0.2869,
-     "score_share": 0.3011
-    },
-    "clan-wars": {
-     "rating": 990.6,
-     "lo": 919.4,
-     "hi": 1060.1,
-     "games": 320,
-     "win_share": 0.6219,
-     "score_share": 0.6219
-    }
-   },
-   "headline": 729.0,
-   "headline_lo": 674.9,
-   "headline_hi": 794.3,
-   "cost_usd": null
   },
   {
    "name": "r39-v4p-s2-u01114",
@@ -1400,15 +1262,155 @@
      "score_share": 0.2599
     },
     "clan-wars": {
-     "rating": 0.0,
-     "lo": 0.0,
-     "hi": 0.0,
-     "status": "does not play clan-wars: ValueError: no entity mapping for the clanwars space"
+     "rating": 1225.0,
+     "lo": 1163.3,
+     "hi": 1304.7,
+     "games": 352,
+     "win_share": 0.7472,
+     "score_share": 0.7472
     }
    },
-   "headline": 711.4,
-   "headline_lo": 659.7,
-   "headline_hi": 786.7,
+   "headline": 788.0,
+   "headline_lo": 732.4,
+   "headline_hi": 868.2,
+   "cost_usd": null
+  },
+  {
+   "name": "lagged",
+   "kind": "panel",
+   "tasks": {
+    "duel-kits": {
+     "rating": 897.1,
+     "lo": 864.6,
+     "hi": 923.3,
+     "games": 1408,
+     "win_share": 0.392,
+     "score_share": 0.4389
+    },
+    "jad": {
+     "rating": 220.9,
+     "lo": 171.7,
+     "hi": 275.8,
+     "games": 1408,
+     "win_share": 0.1513,
+     "score_share": 0.1701
+    },
+    "duel-byok": {
+     "rating": 867.4,
+     "lo": 838.6,
+     "hi": 901.1,
+     "games": 1408,
+     "win_share": 0.4418,
+     "score_share": 0.4656
+    },
+    "fight-pit": {
+     "rating": 861.4,
+     "lo": 814.6,
+     "hi": 905.2,
+     "games": 384,
+     "win_share": 0.3073,
+     "score_share": 0.3086
+    },
+    "bounty-hunter": {
+     "rating": 875.6,
+     "lo": 853.2,
+     "hi": 903.0,
+     "games": 1408,
+     "win_share": 0.4339,
+     "score_share": 0.4339
+    },
+    "wilderness": {
+     "rating": 940.0,
+     "lo": 918.6,
+     "hi": 961.8,
+     "games": 1408,
+     "win_share": 0.3423,
+     "score_share": 0.4442
+    },
+    "castle-wars": {
+     "rating": 1000.0,
+     "lo": 936.3,
+     "hi": 1079.2,
+     "games": 208,
+     "win_share": 0.5433,
+     "score_share": 0.5938
+    },
+    "fist-of-guthix": {
+     "rating": 776.3,
+     "lo": 744.4,
+     "hi": 810.2,
+     "games": 1056,
+     "win_share": 0.4157,
+     "score_share": 0.4181
+    },
+    "stealing-creation": {
+     "rating": 971.9,
+     "lo": 870.9,
+     "hi": 1092.4,
+     "games": 192,
+     "win_share": 0.625,
+     "score_share": 0.625
+    },
+    "graardor": {
+     "rating": 742.2,
+     "lo": 695.5,
+     "hi": 791.8,
+     "games": 768,
+     "win_share": 0.3802,
+     "score_share": 0.3835
+    },
+    "zilyana": {
+     "rating": 588.0,
+     "lo": 527.5,
+     "hi": 641.8,
+     "games": 704,
+     "win_share": 0.419,
+     "score_share": 0.4205
+    },
+    "corp": {
+     "rating": 841.8,
+     "lo": 746.9,
+     "hi": 941.8,
+     "games": 176,
+     "win_share": 0.4261,
+     "score_share": 0.4261
+    },
+    "zuk": {
+     "rating": 202.2,
+     "lo": 185.9,
+     "hi": 300.6,
+     "games": 1408,
+     "win_share": 0.2138,
+     "score_share": 0.2798
+    },
+    "kalphite-king": {
+     "rating": 674.8,
+     "lo": 566.7,
+     "hi": 764.3,
+     "games": 352,
+     "win_share": 0.554,
+     "score_share": 0.554
+    },
+    "rise-of-the-six": {
+     "rating": 213.9,
+     "lo": 143.1,
+     "hi": 355.9,
+     "games": 352,
+     "win_share": 0.2869,
+     "score_share": 0.3011
+    },
+    "clan-wars": {
+     "rating": 975.8,
+     "lo": 897.0,
+     "hi": 1031.3,
+     "games": 352,
+     "win_share": 0.5795,
+     "score_share": 0.5795
+    }
+   },
+   "headline": 728.1,
+   "headline_lo": 673.5,
+   "headline_hi": 792.5,
    "cost_usd": null
   },
   {
@@ -1536,17 +1538,17 @@
      "score_share": 0.3281
     },
     "clan-wars": {
-     "rating": 292.3,
-     "lo": 222.6,
-     "hi": 486.5,
-     "games": 320,
-     "win_share": 0.3094,
-     "score_share": 0.3094
+     "rating": 316.6,
+     "lo": 241.9,
+     "hi": 452.2,
+     "games": 352,
+     "win_share": 0.2841,
+     "score_share": 0.2841
     }
    },
-   "headline": 509.0,
-   "headline_lo": 454.8,
-   "headline_hi": 601.3,
+   "headline": 510.6,
+   "headline_lo": 456.0,
+   "headline_hi": 599.1,
    "cost_usd": null
   },
   {
@@ -1674,17 +1676,17 @@
      "score_share": 0.2599
     },
     "clan-wars": {
-     "rating": -220.8,
-     "lo": -238.5,
-     "hi": 76.2,
-     "games": 320,
-     "win_share": 0.2,
-     "score_share": 0.2
+     "rating": -208.9,
+     "lo": -212.3,
+     "hi": 77.0,
+     "games": 352,
+     "win_share": 0.1818,
+     "score_share": 0.1818
     }
    },
-   "headline": 438.0,
-   "headline_lo": 390.2,
-   "headline_hi": 540.2,
+   "headline": 438.7,
+   "headline_lo": 391.8,
+   "headline_hi": 540.3,
    "cost_usd": null
   },
   {
@@ -1708,12 +1710,12 @@
      "score_share": 0.5885
     },
     "clan-wars": {
-     "rating": 1056.9,
-     "lo": 976.4,
-     "hi": 1149.1,
-     "games": 320,
-     "win_share": 0.6656,
-     "score_share": 0.6656
+     "rating": 1036.2,
+     "lo": 971.6,
+     "hi": 1102.6,
+     "games": 352,
+     "win_share": 0.6222,
+     "score_share": 0.6222
     }
    },
    "model": "",
@@ -1754,9 +1756,9 @@
      "cost_usd": null
     }
    ],
-   "headline": 185.7,
-   "headline_lo": 172.6,
-   "headline_hi": 200.9,
+   "headline": 184.4,
+   "headline_lo": 172.3,
+   "headline_hi": 198.0,
    "cost_usd": null
   },
   {
@@ -1884,17 +1886,17 @@
      "score_share": 0.0497
     },
     "clan-wars": {
-     "rating": -851.9,
-     "lo": -784.6,
-     "hi": -399.1,
-     "games": 320,
-     "win_share": 0.05,
-     "score_share": 0.075
+     "rating": -844.2,
+     "lo": -808.5,
+     "hi": -427.1,
+     "games": 352,
+     "win_share": 0.0455,
+     "score_share": 0.0682
     }
    },
-   "headline": 33.8,
-   "headline_lo": -9.4,
-   "headline_hi": 192.0,
+   "headline": 34.3,
+   "headline_lo": -10.9,
+   "headline_hi": 190.3,
    "cost_usd": null
   },
   {
@@ -2022,17 +2024,17 @@
      "score_share": 0.2074
     },
     "clan-wars": {
-     "rating": -1035.9,
-     "lo": -1011.8,
-     "hi": -560.5,
-     "games": 320,
+     "rating": -1028.2,
+     "lo": -966.6,
+     "hi": -580.4,
+     "games": 352,
      "win_share": 0.0,
-     "score_share": 0.025
+     "score_share": 0.0227
     }
    },
-   "headline": -143.8,
-   "headline_lo": -208.4,
-   "headline_hi": 44.0,
+   "headline": -143.3,
+   "headline_lo": -205.5,
+   "headline_hi": 42.7,
    "cost_usd": null
   },
   {
@@ -2642,12 +2644,12 @@
    "kind": "check",
    "tasks": {
     "clan-wars": {
-     "rating": 1028.3,
-     "lo": 960.3,
-     "hi": 1091.0,
-     "games": 320,
-     "win_share": 0.6469,
-     "score_share": 0.6469
+     "rating": 1020.1,
+     "lo": 947.9,
+     "hi": 1086.6,
+     "games": 352,
+     "win_share": 0.6108,
+     "score_share": 0.6108
     }
    },
    "model": "",
@@ -2667,9 +2669,9 @@
      "cost_usd": null
     }
    ],
-   "headline": 64.3,
-   "headline_lo": 60.0,
-   "headline_hi": 68.2,
+   "headline": 63.8,
+   "headline_lo": 59.2,
+   "headline_hi": 67.9,
    "cost_usd": null
   },
   {
