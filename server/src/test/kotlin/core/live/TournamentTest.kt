@@ -166,6 +166,32 @@ class TournamentTest {
         assertEquals("tnbr2", ((Ladder.view()["tournaments"] as Map<String, Any?>)["recent"] as List<Map<String, Any?>>)[0]["placed"].let { (it as List<*>)[0] })
     }
 
+    /** A bracket that fills before its start doubles: the ninth entrant of an 8 makes it 16, at the 16-seat fee, and
+     *  the eight before keep the fee they paid. */
+    @Test fun aFullBracketGrowsAndSeedsItsNewSize() = world {
+        val qs = (1..9).map { person("tnfull$it") }
+        for (q in qs) Tournaments.register(q, Ladder.person(q.username), 1)
+        val b = bracket()!!
+        assertEquals(16, b.format.size, "the ninth doubles it")
+        assertEquals(Tournaments.fee(1, 8), b.entries.getValue(platform.live.Live.key(qs[0])).fee); assertEquals(Tournaments.fee(1, 16), b.entries.getValue(platform.live.Live.key(qs[8])).fee)
+        assertEquals(8 * Tournaments.fee(1, 8) + Tournaments.fee(1, 16), b.pot)
+        step(1)
+        assertEquals(16, (Tournaments.view()["schedule"] as List<Map<String, Any?>>)[0]["size"], "/api/ladder shows it")
+        now = 3 * P
+        step(2)
+        assertEquals("running", b.state); assertEquals(16, b.seeds.size); assertEquals(7, b.seeds.count { it == null })
+    }
+
+    /** It grows to 64 at most: the 65th is turned away to the next one. */
+    @Test fun aBracketGrowsTo64AndTurnsTheNextAway() = world {
+        val qs = (1..65).map { person("tngrow$it", coins = 20_000) }
+        for (q in qs.take(64)) Tournaments.register(q, Ladder.person(q.username), 1)
+        assertEquals(64, bracket()!!.format.size)
+        val full = assertThrows(ToolError::class.java) { Tournaments.register(qs[64], Ladder.person(qs[64].username), 1) }
+        assertTrue("full" in full.message!!, full.message)
+        assertEquals(64, bracket()!!.entries.size)
+    }
+
     @Test fun aCharacterGoneFromTheWorldIsRefundedBeforeTheStartAndWalkedOverAfter() = world {
         val qs = (1..3).map { person("tngone$it") }
         val start = qs.sumOf { coins(it) }

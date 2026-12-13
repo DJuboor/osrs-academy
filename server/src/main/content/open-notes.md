@@ -9,7 +9,8 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - The 2007 Knowledge Base article that set them (combat_duelling) is not archived. Chosen without it: a starting
   tournament rank of the live rating plus 500, milestones every 500, and Registrars 1-4's fees of 10k, 50k, 100k and
   500k at 64 seats (a bracket charges its size/64 of that). The registrars' dialogue and their tiles are written
-  without a source.
+  without a source. 2009's brackets went up to 64 players; how one grew is not recorded: here a bracket that fills
+  before its start doubles (8, 16, 32, 64), each entrant paying the fee of the size it registered at.
 
 ## item: Korasi's sword and Disrupt
 

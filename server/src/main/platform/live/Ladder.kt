@@ -46,6 +46,8 @@ import java.util.concurrent.TimeUnit
  * frozen panel ([ANCHORS]): the Duel Arena bots' fighter at its best, held at 1000 (in a [BYOK] bracket in the bracket's
  * own frozen kit, [anchorKit]), and the released model while the seat server answers. An anchor takes a version's match
  * while fewer than [ANCHOR_SHARE] of its matches on the ladder were an anchor's, and a match it waited [WAIT_TICKS] for.
+ * An anchor plays through house characters, its bodies ([Anchor.body], up to [BODIES]), each one match at a time and in
+ * the world only for it: logged in when a match wants it and logged out once the match has put its own state back.
  *
  * Each match's result comes from the duel's fight record (platform.live.Fights) by [record] and is kept per ladder for
  * the [SEASON] (data/logs/live/ladder-season-<n>.json: every pair's wins and draws, the live ratings and the latest
@@ -200,14 +202,23 @@ object Ladder {
     private val NAME = Regex("[a-z0-9][a-z0-9 _-]{0,23}")
     private const val FIELD = 80
 
-    /** One anchor of the season's frozen panel: its entrant id, the characters that fight as it (one a match at once), its
-     *  name and what drives it. */
-    class Anchor(val id: String, val characters: List<String>, val name: String, val kind: String, val model: String, val harness: String)
+    /** One anchor of the season's frozen panel: its entrant id, its first characters, the stem its further bodies are
+     *  named by ([body]), its name and what drives it. Every body is the anchor, rated as one; a body plays one match at a
+     *  time and is in the world only for it ([anchorFor]). */
+    class Anchor(val id: String, val characters: List<String>, private val stem: String, val name: String, val kind: String, val model: String, val harness: String) {
+        /** Its [n]th body (from 0): its first characters, then the stem numbered on (a name of at most 12 letters). */
+        fun body(n: Int): String = characters.getOrNull(n) ?: "$stem${n + 1}"
+        /** Its bodies: [BODIES], the model's no more than the fight service seats at once (Fights.max; the seat server
+         *  answers every seat of a tick in one batch). */
+        fun bodies(): List<String> = (0 until if (id == MODEL) minOf(BODIES, platform.agent.Fights.max()) else BODIES).map(::body)
+    }
+    /** The bodies an anchor has at most, so a flood of the queue makes no more characters than this. */
+    const val BODIES = 32
     const val SCRIPTED = "anchor:scripted"
     const val MODEL = "anchor:model"
     val ANCHORS = listOf(
-        Anchor(SCRIPTED, listOf("anchor_bot", "anchor_bot2", "anchor_bot3"), "Scripted bots", "scripted bot", "none", "the Duel Arena bots' fighter, elite, in the kit"),
-        Anchor(MODEL, listOf("anchor_model"), "Released model", "our RL", platform.agent.Fights.MODEL, "the seat server"),
+        Anchor(SCRIPTED, listOf("anchor_bot", "anchor_bot2", "anchor_bot3"), "anchor_bot", "Scripted bots", "scripted bot", "none", "the Duel Arena bots' fighter, elite, in the kit"),
+        Anchor(MODEL, listOf("anchor_model"), "anchor_mdl", "Released model", "our RL", platform.agent.Fights.MODEL, "the seat server"),
     )
 
     /** What a version spends a game, as declared: dollars, tokens, GPU-seconds (null: not said). */
@@ -399,26 +410,24 @@ object Ladder {
     internal fun free(p: Player?): Boolean = p != null && p.isActive && platform.agent.Tutorial.done(p) && p.getExtension<DuelSession>(DuelSession::class.java) == null &&
         !Seat.seated(p) && p.skills.lifepoints > 0 && !p.familiarManager.hasFamiliar()
 
-    /** The anchors' characters that can fight on [ladder] now, fewest games against [entrant] there first. */
-    private fun anchorsFree(entrant: String, ladder: String): List<Pair<Anchor, String>> = if (!anchoring) emptyList() else ANCHORS.filter { a ->
-        (a.id != MODEL || (modelUp && ladder == KITS)) && (a.id != SCRIPTED || ladder == KITS || anchorKit(ladder) != null)
-    }.sortedBy { a -> synchronized(this) { pairs[ladder]?.get(key(a.id, entrant))?.sum() ?: 0 } }
-        .flatMap { a -> a.characters.filter { it !in matches && free(Repository.getPlayerByName(it)) }.take(1).map { a to it } }
-
     /** Pairs the queue (each tick): an anchor for a version due one, else another entrant of the ladder, else an anchor
-     *  once it has waited [WAIT_TICKS]. */
+     *  once it has waited [WAIT_TICKS]. A version due an anchor whose body is on its way ([anchorFor]: a login, a few
+     *  ticks) waits for it, up to [WAIT_TICKS]. */
     internal fun pair() {
         for (e in queue.values.toList()) {
             if (e.character !in queue) continue // paired with one before it this tick
             val p = Repository.getPlayerByName(e.character)
             if (p == null || !p.isActive) { queue.remove(e.character); continue }
             if (!free(p)) continue
-            val anchor = { anchorsFree(e.entrant, e.ladder).firstOrNull() }
-            val due = if (anchorDue(e.entrant, e.ladder)) anchor() else null
-            if (due != null) { if (takeable(e)) start(e, null, due); continue }
+            val waited = GameWorld.ticks - e.since
+            if (anchorDue(e.entrant, e.ladder)) {
+                val a = anchorFor(e)
+                if (a != null) { if (takeable(e)) start(e, null, a); continue }
+                if (coming(e) && waited < WAIT_TICKS) continue
+            }
             val o = queue.values.firstOrNull { o -> o !== e && o.ladder == e.ladder && o.entrant.substringBeforeLast('@') != e.entrant.substringBeforeLast('@') && free(Repository.getPlayerByName(o.character)) }
             if (o != null) { if (takeable(e) && takeable(o)) start(e, o, null); continue }
-            if (GameWorld.ticks - e.since >= WAIT_TICKS) anchor()?.let { if (takeable(e)) start(e, null, it) }
+            if (waited >= WAIT_TICKS) anchorFor(e)?.let { if (takeable(e)) start(e, null, it) }
         }
     }
 
@@ -439,7 +448,7 @@ object Ladder {
 
     /** Starts [e]'s match against [o] or the anchor [a] (its character), off the queue. On the game thread. */
     private fun start(e: Entry, o: Entry?, a: Pair<Anchor, String>?, drawn: Duel.Build? = if (e.ladder == KITS) draw() else null) {
-        queue.remove(e.character); o?.let { queue.remove(it.character) }
+        queue.remove(e.character); o?.let { queue.remove(it.character) }; a?.let { called.remove(it.second) }
         fun side(x: Entry) = Side(x.entrant, x.character, drawn ?: x.kit!!, x.worth)
         val foe = o?.let(::side) ?: a!!.let { (anchor, ch) -> if (drawn != null) Side(anchor.id, ch, drawn, null) else anchorKit(e.ladder)!!.let { (k, w) -> Side(anchor.id, ch, k, w) } }
         val m = Match("${System.currentTimeMillis()}-${nextId++}", e.ladder, side(e), foe, GameWorld.ticks)
@@ -475,10 +484,11 @@ object Ladder {
         }
     }
 
-    /** Each tick: the queue paired, the scripted anchor's step, and a match nobody is in any more called off. */
+    /** Each tick: the queue paired, the scripted anchor's step, a match nobody is in any more called off, and the anchors'
+     *  bodies with nothing to play logged out. */
     fun tick() {
         if (!on) return
-        if (queue.isNotEmpty()) { keepAnchors(); pair() }
+        if (queue.isNotEmpty()) { askSeats(); pair() }
         for (m in matches.values.distinct()) {
             val sides = m.sides().map { Repository.getPlayerByName(it.character) }
             val d = sides.firstNotNullOfOrNull { it?.getExtension<DuelSession>(DuelSession::class.java) }
@@ -502,6 +512,7 @@ object Ladder {
                 m.endedAt == 0 && GameWorld.ticks - m.start > maxTicks -> close(m, "no result in $maxTicks ticks")
             }
         }
+        dismiss()
     }
 
     /** A Ladder match's duel is over (DuelSession.leave): [winner] beat [loser] (a death, a forfeit, a logout after a hit
@@ -550,7 +561,7 @@ object Ladder {
      *  the same on both; a champion's: its own, the other side in it), started now and rated as any match; [then] is told
      *  how it ended. On the game thread. */
     fun bracketMatch(ladder: String, a: Side, b: Side, then: (Match) -> Unit): Match {
-        queue.remove(a.character); queue.remove(b.character)
+        queue.remove(a.character); queue.remove(b.character); called.remove(a.character); called.remove(b.character)
         val m = Match("${System.currentTimeMillis()}-${nextId++}", ladder, a, b, GameWorld.ticks)
         m.then = then
         duel(m)
@@ -570,26 +581,103 @@ object Ladder {
     const val CHAMPION = "anchor:champion:"
     fun champion(id: String) = id.startsWith(CHAMPION)
 
-    // ---- the anchors' characters ----
+    // ---- the anchors' bodies ----
 
+    /** A body called for a match: who it is held for (a queued character, or a tournament's seat) and the tick that last
+     *  asked for it. */
+    private class Call(var who: String, var asked: Int)
+    /** Bodies called and not yet in their match, by body. */
+    private val called = HashMap<String, Call>()
+    /** Bodies logging in, off the game thread. */
     private val logging = ConcurrentHashMap.newKeySet<String>()
+    /** The tick an anchor's body last failed to log in, by anchor: none of it is called for [WAIT_TICKS] after. */
+    private val failed = ConcurrentHashMap<String, Int>()
     @Volatile private var modelUp = false
     @Volatile private var askedAt = 0L
 
-    /** The anchors' characters in the world while anyone queues (logged in by the agent layer with the environment's
-     *  password), and whether the seat server answers, for the model's. */
-    internal fun keepAnchors() {
-        if (!anchoring) return
-        for (c in ANCHORS.flatMap { it.characters }) {
-            // a new anchor character leaves Tutorial Island before its first match
-            Repository.getPlayerByName(c)?.let { p -> if (!platform.agent.Tutorial.done(p) && c !in matches && !Seat.seated(p)) platform.agent.Tutorial.skip(p) }
-            if (Repository.getPlayerByName(c) != null || !logging.add(c)) continue
-            worker.execute {
-                try { platform.agent.Tools.all.first { it.name == "login" }.run(mapOf("username" to c, "password" to platform.rl.Env.PASSWORD)) }
-                catch (e: Exception) { System.err.println("ladder: $c did not log in: ${e.message}") }
-                finally { logging.remove(c) }
-            }
+    /** The anchor [character] is a body of, if any. */
+    fun anchorOf(character: String): Anchor? = ANCHORS.firstOrNull { a -> a.bodies().contains(character) }
+
+    /** The anchors that may play [entrant] on [ladder] now, fewest games against it there first: the scripted one where
+     *  it has a kit, the model on duel-kits while the seat server answers and the fight service seats one more. */
+    private fun panel(entrant: String, ladder: String): List<Anchor> = ANCHORS.filter { a ->
+        (a.id != MODEL || (modelUp && ladder == KITS && platform.agent.Fights.running() + called.keys.count { it in a.bodies() } < platform.agent.Fights.max())) &&
+            (a.id != SCRIPTED || ladder == KITS || anchorKit(ladder) != null)
+    }.sortedBy { a -> synchronized(this) { pairs[ladder]?.get(key(a.id, entrant))?.sum() ?: 0 } }
+
+    /** Whether body [b] can start a match now: in the world, off Tutorial Island (a new body leaves it), free. */
+    private fun ready(b: String): Boolean {
+        if (b in matches) return false
+        val p = Repository.getPlayerByName(b) ?: return false
+        if (!platform.agent.Tutorial.done(p) && !Seat.seated(p)) platform.agent.Tutorial.skip(p)
+        return free(p)
+    }
+
+    /** Whether body [b] can be logged in for a match: out of the world, its last logout saved, none of its anchor's
+     *  logins failing lately. */
+    private fun callable(a: Anchor, b: String): Boolean = b !in called && b !in logging && b !in matches && Repository.getPlayerByName(b) == null &&
+        b !in Repository.disconnectionQueue && b !in Repository.disconnectionQueue.pendingSaves && failed[a.id]?.let { GameWorld.ticks - it < WAIT_TICKS } != true
+
+    /** An anchor's body for [e] to fight now: the one called for it once it is in the world, else one in the world with
+     *  nothing to play. With none, a body is called for it ([call]) and null returned: it comes within a few ticks. */
+    private fun anchorFor(e: Entry): Pair<Anchor, String>? {
+        if (!anchoring) return null
+        val panel = panel(e.entrant, e.ladder)
+        called.entries.firstOrNull { it.value.who == e.character }?.let { (b, c) ->
+            val a = anchorOf(b)
+            if (a != null && a in panel) { c.asked = GameWorld.ticks; return if (ready(b)) a to b else null }
+            called.remove(b)
         }
+        for (a in panel) a.bodies().firstOrNull { it !in called && ready(it) }?.let { return a to it }
+        for (a in panel) a.bodies().firstOrNull { callable(a, it) }?.let { call(a, it, e.character); return null }
+        return null
+    }
+
+    /** Whether a body is on its way for [e]. */
+    private fun coming(e: Entry): Boolean = called.values.any { it.who == e.character }
+
+    /** Whether [b] (an anchor's body) can start [who]'s match now: it is called for it when out of the world, and held
+     *  for it until the match starts (a tournament's house seat: Tournaments). On the game thread. */
+    fun summon(b: String, who: String): Boolean {
+        val a = anchorOf(b) ?: return false
+        called[b]?.let { it.who = who; it.asked = GameWorld.ticks }
+        if (ready(b)) { called.getOrPut(b) { Call(who, GameWorld.ticks) }; return true }
+        if (b !in called && callable(a, b)) call(a, b, who)
+        return false
+    }
+
+    /** [b] logs in for [who]'s match (the agent layer, with the environment's password: a first login makes its account),
+     *  off the game thread. */
+    private fun call(a: Anchor, b: String, who: String) {
+        called[b] = Call(who, GameWorld.ticks)
+        logging.add(b)
+        logins.execute {
+            try {
+                val creds = platform.rl.Env.account(b)
+                Agents.onGame { if (Repository.getPlayerByName(b) == null) Agents.login(b, platform.rl.Env.PASSWORD, true, creds); Unit }.get(30, TimeUnit.SECONDS)
+            } catch (e: Exception) {
+                System.err.println("ladder: $b did not log in: ${e.message}")
+                failed[a.id] = GameWorld.ticks
+                Agents.onGame { called.remove(b) }
+            } finally { logging.remove(b) }
+        }
+    }
+
+    /** Each tick: a call nobody asked for in [CALL_TICKS] is dropped, and a body in the world with nothing to play (its
+     *  match over and its own state back, or a call dropped) logs out. */
+    private fun dismiss() {
+        called.values.removeIf { GameWorld.ticks - it.asked > CALL_TICKS }
+        for (a in ANCHORS) for (b in a.bodies()) {
+            if (b in matches || b in called || b in logging) continue
+            val p = Repository.getPlayerByName(b) ?: continue
+            if (p.getExtension<DuelSession>(DuelSession::class.java) != null || Seat.seated(p) || p.skills.lifepoints <= 0 || platform.agent.Fights.running(b)) continue
+            Agents.get(b)?.let { Agents.logout(it) }
+        }
+    }
+    private const val CALL_TICKS = 5
+
+    /** Whether the seat server answers, for the model's bodies: asked once a minute while anyone queues. */
+    private fun askSeats() {
         val now = System.currentTimeMillis()
         if (now - askedAt < 60_000L) return
         askedAt = now
@@ -604,6 +692,8 @@ object Ladder {
     }
 
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "ladder-anchors").apply { isDaemon = true } }
+    /** The bodies' logins, a few at once (each an account check and a tick's wait). */
+    private val logins = Executors.newFixedThreadPool(4) { r -> Thread(r, "ladder-logins").apply { isDaemon = true } }
 
     // ---- the results and the ratings ----
 
@@ -702,7 +792,7 @@ object Ladder {
     }
 
     /** Everything forgotten (tests). */
-    internal fun clear() { queue.clear(); matches.clear(); last.clear(); offers.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear(); milestones.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
+    internal fun clear() { queue.clear(); matches.clear(); last.clear(); offers.clear(); called.clear(); failed.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear(); milestones.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
 
     @Suppress("UNCHECKED_CAST")
     private fun load() {
