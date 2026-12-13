@@ -73,8 +73,9 @@ export class Mover {
 
     constructor(
         readonly types: MotionTypes,
-        /** Its render set (PathingEntity.getBasType): a player's, or an NPC type's. */
-        readonly bas: BasType,
+        /** Its render set (PathingEntity.getBasType): a player's, or an NPC type's; a player's changes with its look
+         *  (Player.decodeAppearance: the weapon's own stand and walk, a stone of power's). */
+        public bas: BasType,
         readonly size: number,
         /** PathingEntity.turnSpeed: 32 for a player, an NPC's type's rotationspeed. */
         readonly turnSpeed: number,

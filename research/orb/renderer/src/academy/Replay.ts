@@ -857,6 +857,11 @@ export class Replay {
                 m.level = e.z;
                 this.movers.set(e.n, m);
             }
+            // a new look's render set (its weapon's stand and walk) from this tick on, as the client's appearance update
+            if (e.look.npc == null) {
+                const bas = this.players.basOf(e.look);
+                if (bas.id !== m.bas.id) m.bas = bas;
+            }
             const dx = e.x - m.queueX[0],
                 dy = e.y - m.queueY[0];
             if (e.z !== m.level || Math.max(Math.abs(dx), Math.abs(dy)) > 2)
