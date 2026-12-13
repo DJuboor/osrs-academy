@@ -280,7 +280,7 @@ object LeagueReplays {
     class Scene(val id: String, val seats: List<String>, val meta: Map<String, Any?>, val startTick: Int) {
         val frames = ArrayList<Map<String, Any?>>()
         val kits = HashMap<String, Map<String, Any?>>()
-        /** an instance's place: where its copy stands and which region it copies, so a map can draw the real one */
+        /** an instance's place: where its copy stands and which region it copies; its frames are kept in the region it copies, where a map draws it */
         var copy: Map<String, Any?>? = null
         var start = System.currentTimeMillis()
         /** the frame count it stops at once the fight is over ([FALL] past it) */
@@ -335,8 +335,12 @@ object LeagueReplays {
         if (s.copy == null) (RegionManager.forId(seated[0].location.regionId) as? DynamicRegion)?.takeIf { it.regionId >= 0 }?.let { r ->
             s.copy = mapOf("x" to (r.x shl 6), "y" to (r.y shl 6), "of_x" to ((r.regionId shr 8) shl 6), "of_y" to ((r.regionId and 0xFF) shl 6))
         }
-        s.frames.add(mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { Feed.frame(it) }, "n" to npcs.map { npc(it) },
-            "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) } }.ifEmpty { null },
+        // an instance's tiles are a copy's, which no map holds: each place moved back to the region it copies
+        val dx = s.copy?.let { (it["of_x"] as Int) - (it["x"] as Int) } ?: 0; val dy = s.copy?.let { (it["of_y"] as Int) - (it["y"] as Int) } ?: 0
+        fun home(m: Map<String, Any?>): Map<String, Any?> = if (dx == 0 && dy == 0) m else m + listOfNotNull("x" to (m["x"] as Int) + dx, "y" to (m["y"] as Int) + dy,
+            (m["toX"] as? Int)?.let { "toX" to it + dx }, (m["toY"] as? Int)?.let { "toY" to it + dy })
+        s.frames.add(mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { home(Feed.frame(it)) }, "n" to npcs.map { home(npc(it)) },
+            "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) } }.map(::home).ifEmpty { null },
             "k" to kits.ifEmpty { null }))
         val foe = s.meta["opponent"]?.toString()
         if (s.stopAt == Int.MAX_VALUE && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))

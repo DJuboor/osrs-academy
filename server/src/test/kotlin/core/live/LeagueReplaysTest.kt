@@ -194,6 +194,27 @@ class LeagueReplaysTest {
     }
 
     @Test
+    fun anInstancedScenesPlacesAreTheRegionItCopies() {
+        root()
+        val seat = TestUtils.getMockPlayer("copyseat")
+        try {
+            // Given a seat in an instance: a copy of region 12850 (Lumbridge) elsewhere on the map
+            val copy = core.game.world.map.build.DynamicRegion.create(12850)
+            seat.location = Location.create(copy.baseLocation.x + 10, copy.baseLocation.y + 20, 0)
+            val s = LeagueReplays.record(listOf("copyseat"), mapOf("task" to "jad", "bot" to "tick"))
+            LeagueReplays.tick(listOf(seat))
+            LeagueReplays.finish(s.id, null, 0.0, null)
+            LeagueReplays.flush()
+            // Then the replay keeps it where the region it copies stands, which a map draws
+            val body = JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>
+            val e = ((body["frames"] as List<Map<String, Any?>>)[0]["e"] as List<Map<String, Any?>>).single()
+            assertEquals(listOf((12850 shr 8 shl 6) + 10L, ((12850 and 0xFF) shl 6) + 20L), listOf(e["x"], e["y"]))
+        } finally {
+            seat.close()
+        }
+    }
+
+    @Test
     fun aSceneEndsAFallAfterItsSeatDies() {
         root()
         val seat = TestUtils.getMockPlayer("fallseat")
