@@ -220,9 +220,6 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     getDots={getDots}
                     onMapClick={(x, z) => live?.lookOver(x, z)}
                 />
-                <a className="live-home rs-border rs-background" href="/" title="The OSRS Academy website">
-                    OSRS Academy
-                </a>
             </div>
             {live && <Dock live={live} tab={tab} setTab={setTab} mine={mine} />}
             <WorldMapModal
@@ -250,7 +247,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
  *  and the list a click follows from. */
 type Tab = "live" | "panels" | "info";
 
-/** The dock: its tabs (Live; Panels while following someone; Info) and the one open above them. A tab's second click
+/** The dock: its tabs (the link home; Live; Panels while following someone; Info) and the one open above them. A tab's second click
  *  folds it; following no one, the Panels tab goes. */
 function Dock({ live, tab, setTab, mine }: { live: LiveMap; tab?: Tab; setTab: (t?: Tab) => void; mine: Mine[] }): JSX.Element {
     useVersion(live);
@@ -264,6 +261,9 @@ function Dock({ live, tab, setTab, mine }: { live: LiveMap; tab?: Tab; setTab: (
             {open === "panels" && <PanelsBox live={live} fold={fold} />}
             {open === "info" && <InfoBox fold={fold} />}
             <div className="live-tabs" role="tablist">
+                <a className="live-tab live-home rs-border rs-background" href="/" title="The OSRS Academy website">
+                    {PHONE ? "Academy" : "OSRS Academy"}
+                </a>
                 {tabs.map(([t, label]) => (
                     <div
                         key={t}
