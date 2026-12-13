@@ -160,7 +160,7 @@ def check(k: dict, budget: int | None) -> int:
     if not sets or len(sets) > 4 or any(len(s) > 12 for s in sets) or len(its) > 12:
         raise KitError("a kit has 1-4 sets of at most 12 pieces and at most 12 items")
     pieces, st = gear(k), stacks(k)
-    bad = next((i for i in pieces + [i for i, _ in st] if i not in allowed()), None)
+    bad = next((i for i in pieces + [i for i, _ in st] if i not in table), None)  # ITEMS is allowed()'s, no kernel needed
     if bad is not None:
         raise KitError(f"{bad} is not on the list: the kit table's pieces, supplies and their tier-down pieces")
     if any(not 0 <= n <= 10_000 for _, n in st):

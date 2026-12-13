@@ -54,3 +54,9 @@ def test_a_kit_over_its_budget_or_its_rules_is_refused():
         byok.check(byok.in_bracket(byok.parse(two), "main"), None)
     off = byok.text({**k, "items": [995]})  # coins: not on the list
     assert byok.seal(off, "unlimited", "pure") is None
+
+
+@kernel
+def test_the_item_table_is_the_kernels_allowed_set():
+    # the Ladder's check reads byok_items.json where no kernel is built: a kit table change rewrites it (`rs_rl.byok table`)
+    assert set(byok.items()) == byok.allowed()
