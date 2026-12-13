@@ -14,6 +14,9 @@ with [cap] of its memory; a task it does not play shows why). A run of some task
 rows kept from the board as it stands. A session is ranked only while its task is as the session saw it (fingerprint:
 the instruction, the environment, the guide, the schema and the kernel); an older one stays on the board, marked stale
 with the fingerprint it had, below the ranked rows.
+
+`score` is the climb's scalar for one checkpoint without the Bench's bots or private seeds: its row against each
+task's panel alone on the task's public practice seeds, rated as the verifier rates a bot (the panel's ratings held).
 """
 from __future__ import annotations
 
@@ -22,6 +25,7 @@ import hashlib
 import json
 import logging
 import pathlib
+import time
 from typing import Any
 
 import numpy as np
@@ -199,3 +203,72 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
             row["rank"] = rank
     return {"benchmark": "academy-league", "season": 1, "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
             "tasks": names, "seeds_sha256": seeds_hash, "rows": ordered}
+
+
+# ---- a checkpoint's row on the public seeds (the climb's scalar) ----
+
+def panel_games(task: str, tasks_dir: pathlib.Path, seeds: dict, sha: str, threads: int, cache: pathlib.Path | None) -> tuple[list[g.Player], dict]:
+    """[task]'s panel and its games among itself on [seeds]: the head-to-head and a scored task's scores a seed, kept in
+    [cache] under everything that decides them (the task's fingerprint, the seeds, the panel's files, the grader): the
+    panel's bots draw the same each fight, so a second checkpoint replays none of them."""
+    panel_dir = tasks_dir / task / "tests" / "panel"
+    names = json.loads((panel_dir / "panel.json").read_text())["panel"]
+    panel = g.local_bots(panel_dir, Schema(task), names)
+    h = hashlib.sha256((fingerprint(task, tasks_dir) + sha).encode())
+    for f in [*sorted(p for p in panel_dir.iterdir() if p.is_file()), pathlib.Path(g.__file__)]:
+        h.update(f.read_bytes())
+    path = cache / f"{task}-{h.hexdigest()[:16]}.json" if cache else None
+    if path and path.is_file():
+        return panel, json.loads(path.read_text())
+    h2h, raw = g.play_panel(task, panel, seeds, threads, g.kits_for(task, seeds))
+    doc = {"h2h": h2h, "scores": raw.get("scores")}
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(doc) + "\n")
+    return panel, doc
+
+
+def score_task(task: str, checkpoint: str, tasks_dir: pathlib.Path, seeds_path: pathlib.Path, threads: int = 4, device: str = "cuda",
+               cap: float = 0.1, cache: pathlib.Path | None = None) -> dict:
+    """[checkpoint] against [task]'s panel on the seeds at [seeds_path]: its rating with a 95% interval, the panel's
+    ratings held (grade's fit), 0 where it does not play the task."""
+    t0 = time.monotonic()
+    seeds, sha = g.seeds_of(seeds_path)
+    cell: dict[str, Any] = {"checkpoint": str(checkpoint), "seeds": g.n_seeds(seeds), "seeds_sha256": sha}
+    policy = g.Policy("policy", checkpoint, task, device, cap)
+    if policy.failed:
+        return cell | {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": policy.failed, "seconds": round(time.monotonic() - t0, 1)}
+    panel, games = panel_games(task, tasks_dir.resolve(), seeds, sha, threads, cache)
+    mine, raw = g.play_against(task, policy, panel, seeds, threads, {"scores": games["scores"]}, g.kits_for(task, seeds))
+    r, ci = g.rate(g.merge(mine, games["h2h"]), fixed=g.rate(games["h2h"])[0])
+    cell |= {"rating": round(r["policy"], 1), "lo": round(ci["policy"][0], 1), "hi": round(ci["policy"][1], 1),
+             **{k: v for k, v in g.tally(mine, "policy").items() if k in ("games", "wins", "losses", "draws", "score_share")}}
+    if games["scores"]:
+        cell["mean_score"] = {n: round(float(np.mean(v)), 3) for n, v in {**games["scores"], **raw["scores"]}.items()}
+    return cell | {"seconds": round(time.monotonic() - t0, 1)}
+
+
+def score(checkpoint: str, tasks_dir: pathlib.Path, out: pathlib.Path, tasks: list[str] | None = None, seeds_dir: pathlib.Path | None = None,
+          threads: int = 4, device: str = "cuda", cap: float = 0.1, cache: pathlib.Path | None = None) -> dict:
+    """[checkpoint]'s Bench row against the panels alone: each of [tasks] (every task by default) on its public practice
+    seeds (environment/practice/seeds.json; [seeds_dir]'s <task>.json in their place), out/<task>.json as each lands,
+    then headline's over out. Runs of a few tasks each into one [out] make one row."""
+    out.mkdir(parents=True, exist_ok=True)
+    for task in tasks or list(TASKS):
+        seeds_path = seeds_dir / f"{task}.json" if seeds_dir else tasks_dir / task / "environment" / "practice" / "seeds.json"
+        cell = score_task(task, checkpoint, tasks_dir, seeds_path, threads, device, cap, cache)
+        (out / f"{task}.json").write_text(json.dumps(cell) + "\n")
+        log.info("%s: %.1f [%.1f, %.1f] in %.0f s%s", task, cell["rating"], cell["lo"], cell["hi"], cell["seconds"],
+                 f" ({cell['status']})" if "status" in cell else "")
+    return headline(out)
+
+
+def headline(out: pathlib.Path) -> dict:
+    """The row in [out]: every task's cell, the headline the mean of their ratings over every Bench task (0 for a task
+    with no cell yet, as for one it does not play), its interval the mean of the ends; written to out/headline.json."""
+    cells = {t: json.loads((out / f"{t}.json").read_text()) for t in TASKS if (out / f"{t}.json").is_file()}
+    got = [cells.get(t, {"rating": 0.0, "lo": 0.0, "hi": 0.0}) for t in TASKS]
+    doc = {"headline": round(float(np.mean([x["rating"] for x in got])), 1), "headline_lo": round(float(np.mean([x["lo"] for x in got])), 1),
+           "headline_hi": round(float(np.mean([x["hi"] for x in got])), 1), "missing": [t for t in TASKS if t not in cells], "tasks": cells}
+    (out / "headline.json").write_text(json.dumps(doc, indent=1) + "\n")
+    return doc
