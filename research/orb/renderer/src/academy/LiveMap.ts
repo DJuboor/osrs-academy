@@ -696,7 +696,7 @@ export class LiveMap {
 
 // Camera.update: yaw 0 faces north (+z), negative pitch looks down; the view direction is
 // (-cos(p) sin(t), -sin(p), -cos(p) cos(t)) with t = yaw - 1024 and p = pitch in RS angle units.
-function placeOrbit(camera: Camera, x: number, y: number, z: number, distance: number): void {
+export function placeOrbit(camera: Camera, x: number, y: number, z: number, distance: number): void {
     const yaw = (camera.yaw - 1024) * RS_TO_RADIANS;
     const pitch = camera.pitch * RS_TO_RADIANS;
     camera.pos[0] = x + Math.cos(pitch) * Math.sin(yaw) * distance;

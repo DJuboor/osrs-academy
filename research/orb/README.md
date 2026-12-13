@@ -60,7 +60,9 @@ page's files; a world run from the checkout serves `web/` from here.
 
 `renderer/` is dennisdev's [rs-map-viewer](https://github.com/dennisdev/rs-map-viewer) (BSD-2, `renderer/LICENSE`).
 `src/academy/` is this project's: `AcademyRenderer.ts` (the page's renderer, on `window.academyRenderer`),
-`Interfaces.ts` (the 530 interface reader), `Players.ts`, `Export.ts` (the sprite export); changes to upstream files
+`Interfaces.ts` (the 530 interface reader), `Players.ts`, `Export.ts` (the sprite export), and the website's map:
+`LiveMapApp.tsx`, `LiveMap.ts` (the delayed feed) and `Replay.ts` with `ReplayPanels.tsx` (a League replay played there, ported
+from `web/fights.js`); changes to upstream files
 carry `// academy:`. `src/index.tsx` loads `AcademyRenderer` at `/live`, `/map` and `/`, the upstream viewer anywhere
 else. It reads the world's own cache from `/caches/` on the serving origin.
 
