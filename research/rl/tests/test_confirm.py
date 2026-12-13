@@ -64,6 +64,9 @@ def test_the_engine_plays_each_fight_as_the_kernel_grades_it():
     assert RESET["zuk"] == JAD_ARGS and RESET["jad"] == JAD_ARGS, "the caves at Express's attack speed and bolt effects"
     for task in ("graardor", "zilyana", "corp", "kalphite-king", "rise-of-the-six"):
         assert RESET[task]["familiar"] == "none", f"{task}: no familiar, as the kernel's trips (the world draws one unless told)"
+    for task in ("duel-kits", "duel-byok", "graardor", "zilyana", "corp"):
+        assert RESET[task]["rune_saving"] == 0.9, f"{task}: Express's rune saving, as the grader's kernel casts"
+    assert RESET["rise-of-the-six"]["six_day"] == 14276, "the Six on the kernel's day (LOCKSTEP_DAY), not the world's"
 
 
 def test_a_score_task_is_scored_as_the_grader_scores_it():

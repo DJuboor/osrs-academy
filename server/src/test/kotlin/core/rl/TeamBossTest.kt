@@ -159,6 +159,14 @@ class TeamBossTest {
         for (r in rs) shaped(r)
     }
 
+    @Test fun aSixSetRisesOnTheSidesOfTheDayItNames() = world(NAMES) {
+        val launch = 1_233_489_600_000L / 86_400_000 // the kernel's day (six.rs LOCKSTEP_DAY)
+        tool("env_reset", "players" to NAMES, "task" to Team.SIX.task, "room" to 2, "seed" to 7L, "six_day" to launch)
+        assertEquals(RiseOfTheSix.west(launch), RiseOfTheSix.fight(p(NAMES[0]))!!.west, "launch day's three west of the rift")
+        tool("env_reset", "players" to NAMES, "task" to Team.SIX.task, "room" to 2, "seed" to 7L, "six_day" to launch + 1)
+        assertEquals(RiseOfTheSix.west(launch + 1), RiseOfTheSix.fight(p(NAMES[0]))!!.west, "and the next day's on the next")
+    }
+
     @Test fun withLegsADeadSeatWalksBackFromTheBankAndComesInToTheFightStillGoing() = world(NAMES) {
         val way = 6
         tool("env_reset", "players" to NAMES, "task" to Team.KING.task, "room" to 2, "seed" to 7L, "legs" to mapOf("inbound" to way, "out" to 0, "bank" to 0, "death" to 0, "kits" to 1, "spares" to 0))

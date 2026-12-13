@@ -86,6 +86,7 @@ object Env {
                 "tiles" to mapOf("type" to "boolean", "description" to "the seat's and the Fight Cave's tile head open (a one-tile step toward a compass point), kept over the set's restarts. Default: shut (the head is there, every option but none closed), so a net trained before it plays as it did"),
                 "switch" to mapOf("type" to "boolean", "description" to "the seat's set head open (keep, the kit's main set, its second set: the Kalphite Queen's tier kits' rune crossbow, packed in two sharks' place), kept over the set's restarts. Default: shut and the second set not packed, so a net trained before it plays as it did"),
                 "account" to mapOf("type" to "object", "description" to "a boss task's character, kept over the set's restarts: stats (levels over the kit's 99s, e.g. {\"Attack\": 75}; prayer points follow Prayer), gear (kit, or rune: a mid-level account's armour, cape, amulet and ring), supplies (0-1] of the kit's food and potions; or worn and inventory ({id, count} items: the character's own gear and pack), or draw true (a seat-like character drawn each episode: levels, gear, supplies, the food and potion kinds); with worn, inventory or draw the fight reads its kit as a seat does (Boss.own). Default: the kit's"),
+                "six_day" to mapOf("type" to "integer", "description" to "the Six's game day (days since 1970, TimeGates.day): which three brothers rise west of the rift in the set's fights, kept over the set's restarts. Default: the world's day"),
                 "legs" to mapOf("type" to "object", "description" to "boss_hour: the game ticks charged outside the fight (inbound: the bank to inside the boss door; out: the room to the bank; bank: a kit withdrawn; death: a death's way back to a bank) and kits (the bank's), kept over the set's restarts. Default: Boss.LEGS, as rs_rl.route timed them"),
                 "players" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "a shared world's agents, instead of player"),
                 "tasks" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "one task per player (default: task for every one)"),
@@ -120,8 +121,15 @@ object Env {
                 "attack_speed" to mapOf("type" to "number", "description" to "a duel, boss, cave or Inferno set's attack speed in place of the world's player_attack_speed dial (1: 2009's; 2: Express's, " +
                     "where the champions fight people), kept over the set's restarts. Default: the world's dial"),
                 "bolt_effects" to mapOf("type" to "number", "description" to "a cave or Inferno set's bolt_effects in place of the world's dial (an enchanted bolt's effect " +
-                    "against a monster as if rolled this many times; 1: 2009's, 2: Express's), kept over the set's restarts. Default: the world's dial")), emptyList()) { args -> reset(args) },
+                    "against a monster as if rolled this many times; 1: 2009's, 2: Express's), kept over the set's restarts. Default: the world's dial"),
+                "rune_saving" to mapOf("type" to "number", "description" to "a duel or boss set's rune_saving in place of the world's dial (the share of the player's casts " +
+                    "that use no runes; 0.9: Express's), kept over the set's restarts. Default: the world's dial")), emptyList()) { args -> reset(args) },
     )
+
+    /** [e]'s rune_saving on its player (env_reset rune_saving), or the world's dial. */
+    fun runes(p: core.game.node.entity.player.Player, e: Episodes.Episode) {
+        if (e.runeSaving > 0.0) p.setAttribute(platform.scaling.Scaling.RUNE_SAVING, e.runeSaving) else p.removeAttribute(platform.scaling.Scaling.RUNE_SAVING)
+    }
 
     /** The episode each player is in (env_reset), for env_step's act. */
     private val episodes = ConcurrentHashMap<String, Episodes.Episode>()
@@ -206,6 +214,7 @@ object Env {
             (args["boss"] as? Map<*, *>)?.let { "boss" to try { Boss.Start.of(it) } catch (x: IllegalArgumentException) { throw ToolError("boss: ${x.message}") } },
             args["general"]?.toString()?.let { k -> "general" to k.also { if (tasks.any { t -> Boss.owns(t) && Boss.generals(t).none { g -> g.key == k } }) throw ToolError("general: one of ${Boss.BOSSES.joinToString { g -> g.key }}, a general of the task") } },
             (args["legs"] as? Map<*, *>)?.let { "legs" to it },
+            (args["six_day"] as? Number)?.toLong()?.let { d -> "six_day" to d.also { if (tasks.any { t -> t.name != Team.SIX.task }) throw ToolError("six_day: the Six's task") } },
             (args["sc_ticks"] as? Number)?.let { "sc_ticks" to it.toInt() }, // a Stealing Creation game's clock (Sc), the game's own 20 minutes without
             (args["cw_ticks"] as? Number)?.let { "cw_ticks" to it.toInt() }, // a Castle Wars game's clock (Castle.start), the world's 20 minutes without
             roles?.let { "roles" to it }, // each seat's role (Roles), its row's token
@@ -278,6 +287,8 @@ object Env {
         if (attackSpeed != 0.0 && (attackSpeed < 1.0 || champion || tasks.any { it.build == null && !Boss.owns(it) && !Caves.owns(it) && !InfernoRl.owns(it) })) throw ToolError("attack_speed: 1 or more, a duel, boss, cave or Inferno set's (no champion)")
         val boltEffects = (args["bolt_effects"] as? Number)?.toDouble() ?: 0.0
         if (boltEffects != 0.0 && (boltEffects < 1.0 || tasks.any { !Caves.owns(it) && !InfernoRl.owns(it) })) throw ToolError("bolt_effects: 1 or more, a cave or Inferno set's")
+        val runeSaving = (args["rune_saving"] as? Number)?.toDouble() ?: 0.0
+        if (runeSaving != 0.0 && (runeSaving !in 0.0..1.0 || champion || tasks.any { it.build == null && !Boss.owns(it) })) throw ToolError("rune_saving: a share up to 1, a duel or boss set's (no champion)")
         val body = {
             val start = System.nanoTime()
             val phases = linkedMapOf<String, Double>()
@@ -376,7 +387,7 @@ object Env {
             for (a in agents) seen[a.name] = a.log.last
             phase("fixture")
             val out = game {
-                val eps = agents.mapIndexed { i, a -> Episodes.Episode(a.name, tasks[i], seed, gamma, guide, params).also { episodes[a.name] = it; it.champion = champion; it.duelArena = duelArena; it.build = builds[i]; it.engage = engage; it.venge = venge; it.tank = tank; it.stack = stack; it.arms = arms; it.clicks = builds[i]?.clicks?.takeIf { c -> c > 0 }?.let { c -> DuelMacro.Budget(c, c, false) } ?: clicks; it.attackSpeed = attackSpeed; it.boltEffects = boltEffects; it.kit = if (tasks[i].mixed) kitOf(i) else null
+                val eps = agents.mapIndexed { i, a -> Episodes.Episode(a.name, tasks[i], seed, gamma, guide, params).also { episodes[a.name] = it; it.champion = champion; it.duelArena = duelArena; it.build = builds[i]; it.engage = engage; it.venge = venge; it.tank = tank; it.stack = stack; it.arms = arms; it.clicks = builds[i]?.clicks?.takeIf { c -> c > 0 }?.let { c -> DuelMacro.Budget(c, c, false) } ?: clicks; it.attackSpeed = attackSpeed; it.boltEffects = boltEffects; it.runeSaving = runeSaving; it.kit = if (tasks[i].mixed) kitOf(i) else null
                     if (!champion && !duelArena) it.anchor = generals[i]?.let { g -> Boss.anchor(i / room, g) } ?: anchor(tasks[i], i)
                     it.general = generals[i]; it.team = i / room
                     scripted?.get(i)?.let { sp -> it.scripted = sp; it.fighter = Rolls.with(a.player) { Scripted.kit(a.player!!, sp, builds[i]!!) } } } }
@@ -435,6 +446,7 @@ object Env {
     private fun side(p: core.game.node.entity.player.Player, op: core.game.node.entity.player.Player, e: Episodes.Episode, o: Episodes.Episode): Duel.Side {
         val own = e.fighter?.build ?: e.build!!
         if (e.attackSpeed > 0.0) p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, e.attackSpeed) else p.removeAttribute(platform.scaling.Scaling.ATTACK_SPEED)
+        runes(p, e)
         Duel.fresh(p)
         return Duel.begin(p, op, own, if (e.task.mixed) o.fighter?.build ?: o.build!! else own, e.anchor).also { it.engage = e.engage; it.venge = e.venge; it.tank = e.tank; it.stack = e.stack; it.arms = e.arms; it.clicks = budget(p, e) }
     }
@@ -817,7 +829,7 @@ object Env {
         platform.agent.Fixtures.setup(p, if (g != null) Boss.fixture(g, at!!, old.params["account"] as? Boss.Account, old.params) else InfernoRl.fixture(old.task, Caves.fixture(old.task, fixture(old.task, b, i, partner), old.params), old.params), arenaCharacter = !platform.agent.Fixtures.enabled)
         p.removeAttribute(PlayArea.LEFT)
         return Episodes.Episode(a.name, old.task, old.seed, old.gamma, old.guide, old.params).also { e ->
-            e.build = b; e.engage = old.engage; e.venge = old.venge; e.tank = old.tank; e.stack = old.stack; e.arms = old.arms; e.clicks = old.clicks; e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.anchor = at ?: old.anchor; e.kit = old.kit; e.general = g; e.team = i / room
+            e.build = b; e.engage = old.engage; e.venge = old.venge; e.tank = old.tank; e.stack = old.stack; e.arms = old.arms; e.clicks = old.clicks; e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.runeSaving = old.runeSaving; e.anchor = at ?: old.anchor; e.kit = old.kit; e.general = g; e.team = i / room
             old.scripted?.let { sp -> e.scripted = sp; e.fighter = Scripted.kit(p, sp, b!!) } // a new draw each episode
         }
     }

@@ -1587,10 +1587,11 @@ object Boss {
         // Guardians passive for every fight after the first ten minutes of a world
         p.location?.region?.tolerances?.put(p.name, platform.clock.GameClock.millis())
         // a seat's player keeps their own attack speed (a seat names none: taking it off put a check's player at 2009's swings)
-        if (!e.seat) { if (e.attackSpeed > 0.0) p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, e.attackSpeed) else p.removeAttribute(platform.scaling.Scaling.ATTACK_SPEED) }
+        if (!e.seat) { if (e.attackSpeed > 0.0) p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, e.attackSpeed) else p.removeAttribute(platform.scaling.Scaling.ATTACK_SPEED); Env.runes(p, e) }
         val owns = (e.params["account"] as? Account)?.owns == true // a seat-like character: its kit read as a seat's is
         // a staged team fight: into its team's instance (a new one when it has none open), the fight anchored on it; a seat
         // sits in the fight its player is in already (its group's own)
+        if (e.general === Team.SIX) Team.Six.day = e.params["six_day"] as? Long
         val staged = e.general?.stage?.let { st -> if (e.seat) st.adopt(p) ?: throw IllegalStateException("${p.username} is in no ${e.general!!.title} fight") else st.enter(e.team, budget(e), p) }
             ?.also { e.anchor = it.base }
         val f = (e.general ?: GRAARDOR).let { g -> Fight(g, e.anchor, e.bossKit ?: if (owns) own(p) else kit(g, e.params)) }.also { e.fight = it; it.stage = staged }

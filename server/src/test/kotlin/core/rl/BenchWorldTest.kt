@@ -22,7 +22,7 @@ import platform.scaling.Scaling
 
 /**
  * A Bench bot's run on the engine (rs_rl.confirm) as the Bench's kernel plays it: a cave or Inferno set takes Express's
- * attack speed and bolt effects whatever the world's dials, and a real-time world's batched step of a fight with no side
+ * attack speed and bolt effects whatever the world's dials, a boss set its rune saving, and a real-time world's batched step of a fight with no side
  * clicks at a tick's start and observes at that tick's end, so the click is in the observation it returns, as a lockstep
  * step's is.
  */
@@ -63,6 +63,18 @@ class BenchWorldTest {
         assertEquals(0.0, p().getAttribute(Scaling.BOLT_EFFECTS, 0.0), "a set without them plays at the world's dials")
         val bad = runCatching { tool("env_reset", "players" to listOf(NAME), "task" to "boss_seat_hour", "bolt_effects" to 2) }.exceptionOrNull()
         assertTrue("bolt_effects" in ((bad?.cause ?: bad)?.message ?: ""), "$bad")
+    }
+
+    @Test fun aBossSetCastsAtItsOwnRuneSavingOverRestarts() = world {
+        tool("env_reset", "players" to listOf(NAME), "task" to "boss_seat_hour", "general" to "graardor", "seed" to 3L, "rune_saving" to 0.9)
+        for (when_ in listOf("reset", "restart")) {
+            assertEquals(0.9, Scaling.runeSaving(p()), "$when_: Express's nine casts in ten without runes, whatever the world's dial")
+            tool("env_step", "players" to listOf(NAME), "acts" to listOf(null), "ticks" to 1)
+        }
+        tool("env_reset", "players" to listOf(NAME), "task" to "boss_seat_hour", "general" to "graardor", "seed" to 3L)
+        assertEquals(platform.scaling.Preset.double("rune_saving"), Scaling.runeSaving(p()), "a set without it casts at the world's dial")
+        val bad = runCatching { tool("env_reset", "players" to listOf(NAME), "task" to InfernoRl.ZUK_TASK, "rune_saving" to 0.9) }.exceptionOrNull()
+        assertTrue("rune_saving" in ((bad?.cause ?: bad)?.message ?: ""), "$bad")
     }
 
     @Test fun aRealTimeFightsStepClicksAtTheTicksStartAndObservesAtItsEnd() = world {

@@ -144,6 +144,12 @@ object Scaling {
      *  under the live world's dial for some pairs and 2009's for others). */
     const val ATTACK_SPEED = "academy:attack-speed"
 
+    /** A player's own rune_saving in place of the dial (an RL duel's or boss set's, env_reset rune_saving). */
+    const val RUNE_SAVING = "academy:rune-saving"
+
+    /** The share of [p]'s casts that use no runes: its own [RUNE_SAVING] where it has one, else the rune_saving dial. */
+    @JvmStatic fun runeSaving(p: core.game.node.entity.player.Player): Double = p.getAttribute(RUNE_SAVING, 0.0).takeIf { it > 0.0 } ?: Preset.double("rune_saving")
+
     /** The ticks until a person's next attack: 2009's divided by the player_attack_speed dial (or the player's own
      *  [ATTACK_SPEED]), never under one. Bots and NPCs keep 2009's. */
     @JvmStatic fun attackDelay(entity: core.game.node.entity.Entity, ticks: Int): Int {
