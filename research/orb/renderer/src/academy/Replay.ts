@@ -1,6 +1,6 @@
 // academy: a League replay on the website's map (/map?replay=<id>&world=<w>), in place of the live feed. The world kept
 // every tick of it (its fighters as the feed draws them, any NPCs in it, each fighter's kit when it changed); here it
-// plays tick by tick at ¼× to 2× as the orb's Fights page plays one (research/orb/web/fights.js): the fighters walk,
+// plays tick by tick, a tick every 100 ms to 1 s (the game's 600 ms first), as the orb's Fights page plays one (research/orb/web/fights.js): the fighters walk,
 // animate, take hitsplats (the hitmark sprite 298), show their health bars and overhead prayers and play their spot
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (the orb's two-fighter camera,
@@ -143,6 +143,7 @@ export const BOSSES: Record<string, RegExp> = {
 export type Team = { name: string; colour: string; seats: string[] };
 const TICK_MS = 600;
 const CYCLE_MS = 20; // the client's cycle
+const WARM_TICKS = 16; // a jump runs the client from this many ticks before it (a step back starts it over there)
 const HIT_CYCLES = 70; // a hitsplat shows 70 cycles (rt4 PathingEntity.addHit)
 const BAR_CYCLES = 300; // the health bar 300 cycles after a hit (rt4 Protocol: hitpointsBarVisibleUntil)
 const LAST_TICK_MS = 10000; // the knockout's tick plays on this long once the replay ends: the death falls whole
@@ -389,10 +390,10 @@ export class Replay {
     error = "";
     /** Bumped on any change the panels show. */
     version = 0;
-    /** The tick shown, and how it plays. */
+    /** The tick shown, and how it plays: [speed] the milliseconds a tick takes, the game's own 600 first. */
     i = 0;
     playing = false;
-    speed = 1;
+    speed = TICK_MS;
     /** The fighters (players), a and b first, and their kits, what they did and the fight's log. */
     sides: string[] = [];
     kitAt: (Kit | null)[][] = [];
@@ -429,6 +430,8 @@ export class Replay {
     /** On a jump, the splats the ticks before it left (hitsBefore), for the ones the tick shown draws. */
     private carried?: Map<string, { hits: Hit[]; hitAt: number }>;
     private simTick = -1;
+    /** The first tick the client ran from (its entities face the way that tick has them). */
+    private simFrom = 0;
     private loop = 0;
     private wait = 0; // ms into the current tick
     private turned = false;
@@ -455,10 +458,6 @@ export class Replay {
 
     get frames(): Frame[] {
         return this.body?.frames ?? [];
-    }
-
-    get tickMs(): number {
-        return this.body?.tickMs || TICK_MS;
     }
 
     async load(): Promise<void> {
@@ -593,8 +592,14 @@ export class Replay {
         this.show(i);
     }
 
-    setSpeed(x: number): void {
-        this.speed = x;
+    /** Plays a tick every [ms] milliseconds: the client of a world on that tick, its 20 ms cycles [ms] / 20 a tick. */
+    setSpeed(ms: number): void {
+        if (ms === this.speed) return;
+        this.wait = (this.wait * ms) / this.speed; // as far into the tick shown
+        this.speed = ms;
+        this.simTick = Infinity; // the client starts over at its new cycles a tick (simulate)
+        const hits = this.hitsBefore(this.i + 1); // and the splats with them, slot by slot
+        for (const [n, t] of this.tracks) Object.assign(t, hits.get(n) ?? { hits: [], hitAt: -Infinity });
         this.version++;
     }
 
@@ -764,9 +769,9 @@ export class Replay {
         return cycle < h.at + HIT_CYCLES;
     }
 
-    /** Client cycles a tick (20 ms each). */
+    /** Client cycles a tick (20 ms each) at the speed played. */
     private perTick(): number {
-        return Math.round(this.tickMs / CYCLE_MS);
+        return Math.round(this.speed / CYCLE_MS);
     }
 
     /** The client cycle shown now: the tick's first, and the cycles played since. */
@@ -798,15 +803,16 @@ export class Replay {
 
     /** Runs the client up to cycle [cyc] of tick [i]: each tick's update as it arrives, then the cycles to the next
      *  (rt4 client.mainLoop: the server's update is read, then every entity's processEntity once a cycle). A step
-     *  back starts it over from the first tick. */
+     *  back or a jump ahead starts it over [WARM_TICKS] before [i], each entity placed where that tick has it. */
     private simulate(i: number, cyc: number): void {
         const per = this.perTick();
         const target = i * per + cyc;
-        if (this.simTick > i || this.loop > target) {
+        if (this.simTick > i || this.loop > target || i - this.simTick > WARM_TICKS) {
             this.movers.clear();
             this.flying = [];
-            this.simTick = -1;
-            this.loop = 0;
+            this.simTick = Math.max(-1, i - WARM_TICKS);
+            this.simFrom = this.simTick + 1;
+            this.loop = this.simFrom * per;
         }
         const types = this.types;
         while (true) {
@@ -845,7 +851,7 @@ export class Replay {
                     npc?.size || 1,
                     npc ? npc.rotationSpeed : 32,
                     npc ? npc.isClickable : true,
-                    this.tickMs,
+                    this.speed,
                 );
                 m.teleport(e.x, e.y, false);
                 m.level = e.z;
@@ -881,10 +887,10 @@ export class Replay {
                 ? all.find((x) => x !== e && (key(x.n) === t || key(x.name) === t))
                 : undefined;
             m.faceEntity = o ? this.movers.get(o.n) : undefined;
-            if (i === 0 && e.dir && DIRECTION[e.dir] !== undefined) {
-                // the way the server had it face when the replay starts
+            if (i === this.simFrom && e.dir && DIRECTION[e.dir] !== undefined) {
+                // the way the server had it face when the client starts
                 m.currentAngle = m.targetAngle = DIRECTION[e.dir];
-            } else if (i === 0 && m.faceEntity) {
+            } else if (i === this.simFrom && m.faceEntity) {
                 // already facing it when the replay starts (it stood so before the first tick)
                 const a =
                     Math.round(
@@ -1357,17 +1363,17 @@ export class Replay {
         const n = this.frames.length;
         if (n) {
             // paused, the tick shown plays out and holds; the last plays on while its animations do (the knockout)
-            this.wait += Math.min(deltaTime, 250) * this.speed;
-            while (this.playing && this.wait >= this.tickMs) {
+            this.wait += Math.min(deltaTime, 250);
+            while (this.playing && this.wait >= this.speed) {
                 if (this.i >= n - 1) {
                     this.playing = false;
                     this.version++;
                 } else {
-                    this.wait -= this.tickMs;
+                    this.wait -= this.speed;
                     this.show(this.i + 1);
                 }
             }
-            this.wait = Math.min(this.wait, this.i >= n - 1 ? LAST_TICK_MS : this.tickMs);
+            this.wait = Math.min(this.wait, this.i >= n - 1 ? LAST_TICK_MS : this.speed);
             this.simulate(this.i, Math.floor(this.wait / CYCLE_MS));
         }
         if (n) this.countdown(now);

@@ -39,11 +39,12 @@ const VIEWS: [ListView, string][] = [
     ["bench", "Bench"],
     ["bot", "Bots"],
 ];
+/** The speeds a replay plays at, as tick rates: the dev world's, Express's, the game's own and a slow one. */
 const SPEEDS: [number, string][] = [
-    [0.25, "¼×"],
-    [0.5, "½×"],
-    [1, "1×"],
-    [2, "2×"],
+    [100, "100 ms"],
+    [400, "400 ms"],
+    [600, "600 ms"],
+    [1000, "1 s"],
 ];
 const LOG_LINES = 5;
 const MARK_PX = 26; // a mark's width on the strip: marks nearer than this fold into one
@@ -240,6 +241,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                                 key={x}
                                 type="button"
                                 className={"live-button" + (replay.speed === x ? " on" : "")}
+                                title={`A tick every ${label}`}
                                 onClick={() => replay.setSpeed(x)}
                             >
                                 {label}
@@ -248,7 +250,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                     </span>
                     <span className="rp-clock live-dim">
                         tick <span className="live-value">{i}</span> / {n - 1} ·{" "}
-                        {((i * replay.tickMs) / 1000).toFixed(1)} s
+                        {((i * replay.speed) / 1000).toFixed(1)} s
                     </span>
                     <button
                         type="button"
