@@ -230,6 +230,9 @@ pub struct Cfg {
     /// R43's prayer probe (the kernel's own pay, off by default): each style's (melee, ranged, magic) weight on the step's
     /// prayer correctness by style (Room::prayed_by), a met swing paid, an unmet one charged, by its max hit / 99
     pub prayer_pay: [f64; 3],
+    /// the world's respawn dial (Scaling.respawn): a trip's boss stands again after his table delay divided by it, at
+    /// least a tick; 1 the table's own, Express 2
+    pub respawn: f64,
     /// R43's floor (off by default, so a net trained without it plays as it was trained): each boss's and bodyguard's drop on the
     /// room's floor as the engine rolls it (crate::floor), the familiar entry's floor columns and the inventory head's
     /// takes open, as boss_seat has them; a party's room has none (its drops are the killer's)
@@ -239,7 +242,7 @@ pub struct Cfg {
 impl Default for Cfg {
     fn default() -> Self {
         Cfg { mode: HOUR, fight: boss::Cfg::default(), account: Account::default(), legs: None, bosses: 1, weights: [1.0; ALL_BOSSES], league: true, price_fights: false, short: (0.0, 1.0), kit: 0, tiles: false,
-            special: 0, kit_of: None, switch: false, rune_saving: 0.0, own: None, one_trip: false, familiar: [1.0, 0.0, 0.0, 0.0], prayer_pay: [0.0; 3], gear: None, floor: false }
+            special: 0, kit_of: None, switch: false, rune_saving: 0.0, own: None, one_trip: false, familiar: [1.0, 0.0, 0.0, 0.0], prayer_pay: [0.0; 3], gear: None, floor: false, respawn: 1.0 }
     }
 }
 
@@ -692,11 +695,16 @@ pub trait Room: Send {
     }
 }
 
+/// Scaling.respawn: a delay of `ticks` shorter by the world's respawn dial, at least a tick.
+fn scaled(ticks: i32, dial: f64) -> i32 {
+    if ticks <= 0 { ticks } else { ((ticks as f64 / dial).round() as i32).max(1) }
+}
+
 /// The room for BOSSES[b] with the generators of player `index` of a kernel seeded `seed`, if the kernel has a port.
 /// A single fight's boss never stands again (it ends at his death); a trip's does, after his respawn delay.
 pub fn room(b: usize, seed: i64, index: i64, cfg: &Cfg) -> Option<Box<dyn Room>> {
     let c = &cfg.fight;
-    let respawn = if cfg.mode == FIGHT { 0 } else { tables().respawn.get(boss_name(b)).copied().unwrap_or(150) };
+    let respawn = if cfg.mode == FIGHT { 0 } else { scaled(tables().respawn.get(boss_name(b)).copied().unwrap_or(150), cfg.respawn) };
     assert!(cfg.own.is_none() || b > 3, "an own kit plays the boss_pvm lairs only, not {}", boss_name(b));
     let own = cfg.own.map(|i| &crate::kits::owns()[i]);
     match b {

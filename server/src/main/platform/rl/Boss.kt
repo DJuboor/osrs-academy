@@ -1948,6 +1948,8 @@ object Boss {
         if (p == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
         look(f)
         // one life: a benched seat waits outside, paid nothing, till the fight it died in ends (truncated: the team goes on)
+        // a seat back from the bank comes in to the fight still going (Team.Stage.back), its first step counted from there
+        if (f.benched && !f.g.stage!!.ended(f, budget(e)) && f.g.stage!!.back(f, p)) { f.benched = false; look(f); for (i in f.npcs.indices) f.hp[i] = stood(f, i) }
         if (f.benched) {
             val end = f.g.stage!!.ended(f, budget(e))
             e.done = end
@@ -2022,6 +2024,8 @@ object Boss {
         // discounted return still sees what a leave costs)
         // a staged fight: a death or a leave is the way back in (Team.LEG), at the hour's price
         if (died) (f.stage as? Team.Room)?.fallen?.add(p.username)
+        // env_reset's legs: a death or a leave walks back from the bank before it comes in again (Team.Stage.away)
+        if ((died || teleported || left) && e.params["legs"] != null) f.g.stage?.away(p, legs(e, f.g).let { (if (died) it.death else it.out) + it.bank + it.inbound })
         val spent = if (f.g.stage != null) (if (died || teleported) Team.LEG else 0)
             else if (!hour) 0 else (f.legTicks - legsBefore) + (if (died && !restocked) max(0, HOUR - e.ticks) else 0)
         val parts = linkedMapOf("kill" to if (killed) KILL else 0.0, "damage" to DAMAGE * share,

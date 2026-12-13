@@ -40,7 +40,7 @@ from .grade import ARENAS, ATTACK_SPEED, CW_TICKS, JAD_ARGS, JAD_TICKS, SC_TICKS
 LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 # env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS): Express's
 # attack speed whatever the world's dial, and the games' clocks in ticks (the kernel's), not the world's twenty minutes
-BOSS = {"attack_speed": ATTACK_SPEED, "one_trip": True}
+BOSS = {"attack_speed": ATTACK_SPEED, "one_trip": True, "familiar": "none"}  # the kernel's trips bring no familiar; the world's draw one
 FIGHT = {"attack_speed": ATTACK_SPEED}
 RESET: dict[str, dict] = {
     "duel-kits": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED}, "duel-byok": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED},
@@ -48,7 +48,7 @@ RESET: dict[str, dict] = {
     "stealing-creation": {**FIGHT, "sc_ticks": SC_TICKS}, "clan-wars": FIGHT, "fight-pit": FIGHT,
     "jad": dict(JAD_ARGS), "zuk": dict(JAD_ARGS),  # Express's attack speed and bolt effects, as the kernel grades them
     "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
-    "kalphite-king": dict(TEAM_ARGS), "rise-of-the-six": dict(TEAM_ARGS),
+    "kalphite-king": {**TEAM_ARGS, "familiar": "none"}, "rise-of-the-six": {**TEAM_ARGS, "familiar": "none"},
 }
 DUELS = ("duel-kits", "duel-byok", "bounty-hunter", "wilderness")  # a death decides
 

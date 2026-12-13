@@ -95,6 +95,8 @@ object Team {
         val portals = HashMap<Int, Scenery?>()
         /** the seats that died in it: at a one-life fight ([Stage.oneLife]) none comes back in */
         val fallen = HashSet<String>()
+        /** its NPCs rose with its first player in */
+        var begun = false
     }
 
     private fun cheb(a: Location, b: Location) = max(abs(a.x - b.x), abs(a.y - b.y))
@@ -159,32 +161,42 @@ object Team {
 
         private val rooms = HashMap<Int, Room>()
         protected fun room(f: Boss.Fight) = f.stage as Room
+        /** The tick each seat that died or left is back from the bank (env_reset's `legs`: its way back in); till then it
+         *  waits outside, every head shut (Boss.Fight.benched), and comes in once back if the fight still goes. */
+        private val away = HashMap<String, Int>()
+        fun away(p: Player, ticks: Int) { if (ticks > 0) away[p.username] = GameWorld.ticks + ticks }
 
         /** [p] into its team's fight (game thread): the one it has open, or a new one once that is won, ended or [budget]
          *  ticks old (never joined again: its last seats leave it as they start over). The player stands in it at once. */
         fun enter(team: Int, budget: Int, p: Player): Room {
             rooms[team]?.let { if (over(it.of) || GameWorld.ticks - it.started >= budget) { end(it.of); rooms.remove(team) } }
             // one life: a seat that died in the fight still going waits outside it, not joined (Boss.Fight.benched)
-            rooms[team]?.let { if (benched(it, p)) return it }
-            val known = rooms[team]
-            val room = known ?: open().let { (inst, base) -> Room(inst, base) }.also { r ->
+            // one on its way back from the bank waits outside the fight it finds, a new one opened for the team if need be
+            val room = rooms[team] ?: open().let { (inst, base) -> Room(inst, base) }.also { r ->
                 rooms[team] = r
                 Boss.zone(); for (id in regions(r.of)) Boss.Chamber.registerRegion(id) // an RL player's death here: Boss.Chamber's
             }
+            if (!benched(room, p)) come(room, p)
+            return room
+        }
+
+        private fun come(room: Room, p: Player) {
             join(room.of, p)
             // the way in is a teleport that lands in the player's next tick; the Six's own tick comes before it and drops a
             // player not yet in its arena, and the first observation is taken from where the player stands
             p.walkingQueue.updateTeleport()
-            if (known == null) begin(room.of) // with its first player in: a fight with nobody in it ends itself
-            return room
+            if (!room.begun) { room.begun = true; begin(room.of) } // with its first player in: a fight with nobody in it ends itself
         }
 
-        /** Whether [p] died in [room] and, the fight having one life, waits outside it till it ends. */
-        fun benched(room: Room, p: Player) = oneLife && p.username in room.fallen
+        /** A benched seat back from the bank, into its fight as it stands (Team.Stage.enter's way in); false while it waits. */
+        fun back(f: Boss.Fight, p: Player): Boolean = !benched(room(f), p).also { if (!it) come(room(f), p) }
+
+        /** Whether [p] waits outside [room]: on its way back from the bank, or dead in it and the fight having one life (till it ends). */
+        fun benched(room: Room, p: Player) = oneLife && p.username in room.fallen || GameWorld.ticks < (away[p.username] ?: 0)
         /** The fight is won, ended or [budget] ticks old: a benched seat's wait is over. */
         fun ended(f: Boss.Fight, budget: Int) = over(room(f).of) || expired(f, budget)
         /** Every fight of this stage ended (a new set's world). */
-        fun reset() { for (r in rooms.values) end(r.of); rooms.clear() }
+        fun reset() { for (r in rooms.values) end(r.of); rooms.clear(); away.clear() }
         /** The ticks since the fight began. */
         fun age(f: Boss.Fight) = GameWorld.ticks - room(f).started
         fun expired(f: Boss.Fight, budget: Int) = age(f) >= budget

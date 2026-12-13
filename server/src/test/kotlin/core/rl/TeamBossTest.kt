@@ -159,6 +159,29 @@ class TeamBossTest {
         for (r in rs) shaped(r)
     }
 
+    @Test fun withLegsADeadSeatWalksBackFromTheBankAndComesInToTheFightStillGoing() = world(NAMES) {
+        val way = 6
+        tool("env_reset", "players" to NAMES, "task" to Team.KING.task, "room" to 2, "seed" to 7L, "legs" to mapOf("inbound" to way, "out" to 0, "bank" to 0, "death" to 0, "kits" to 1, "spares" to 0))
+        val (a, b) = NAMES
+        val lair = KalphiteKing.lair(p(a))!!
+        game { p(a).impactHandler.manualHit(lair.king!!, 200, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL) }
+        var rs = steps(NAMES, listOf(act(), act()))
+        assertTrue(rs[0]["terminated"] == true && info(rs[0])["success"] == false, "a's episode ends at its death: ${info(rs[0])}")
+        // a's next episode: outside, every head shut, while it walks back in
+        rs = steps(NAMES, listOf(null, act()))
+        assertFalse(p(a) in lair.players, "a is on its way back"); assertTrue(mask(rs[0])["target"]!!.drop(1).all { it == 0 }, "every head shut")
+        var waited = 0
+        do {
+            game { p(b).skills.lifepoints = p(b).skills.maximumLifepoints }
+            rs = steps(NAMES, listOf(act(), act())); waited++
+            assertTrue(rs[0]["terminated"] != true && rs[0]["truncated"] != true, "waiting, not ended: ${info(rs[0])}")
+            assertTrue(waited <= way + 2, "back after its way in")
+        } while (info(rs[0])["benched"] == true)
+        assertTrue(waited >= way - 2, "a waited its way back in ($waited of $way)")
+        assertSame(lair, KalphiteKing.lair(p(a)), "then in the same lair, the fight still going, in the same episode")
+        assertTrue(rs[0]["terminated"] != true && info(rs[0])["benched"] != true, "${info(rs[0])}")
+    }
+
     /** env_seat in a team's fight (a Group Finder member's seat): a player of the world, kitted, down the tunnel as players go. */
     @Test fun aSeatSitsInThePlayersOwnLairAndTheKillEndsItsEpisode() {
         val name = "rlteamseat"

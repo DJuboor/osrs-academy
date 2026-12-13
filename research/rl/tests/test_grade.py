@@ -257,3 +257,8 @@ def test_a_gpu_players_items_play_in_shards_of_their_own_and_every_item_once():
     rest = {pid for pid, names in played if "ckpt" not in names}
     assert len(on_gpu) == g.GPU_SHARDS and not on_gpu & rest
     assert sorted(names for _, names in played) == sorted([p.name for p in w] for w in work)
+
+
+def test_the_boss_trips_are_graded_at_expresss_respawn():
+    from rs_rl.grade import RESPAWN, SEAT_ARGS, TEAM_ARGS
+    assert RESPAWN == 2.0 and SEAT_ARGS["respawn"] == RESPAWN and TEAM_ARGS["respawn"] == RESPAWN, "Express's respawn dial (presets.json)"

@@ -1152,6 +1152,37 @@ def test_a_seat_floor_lays_the_drops_and_a_take_picks_one_up():
     env.close()
 
 
+def test_a_trips_boss_stands_again_sooner_by_the_respawn_dial():
+    # Given a seat's trips at a weak Graardor, at the table's respawn and at Express's dial (2)
+    from rs_rl.kernel import KernelSeatEnv
+    c = for_task(load_contract(), "boss_seat_hour")
+    heads = [h["name"] for h in c["actions"]["heads"]]
+    alive = next(e["columns"] for e in c["observation"] if e["name"] == "npcs").index("boss_alive")
+    gaps = {}
+    for dial in (1.0, 2.0):
+        env = KernelSeatEnv(8, "boss_seat_hour", reset_args={"general": "graardor", "boss": {"boss_hp": 0.05}, "respawn": dial})
+        obs, info = env.reset(seed=5)
+        down, seen = np.full(8, -1), []
+        for t in range(400):
+            acts = np.zeros((8, len(heads)), np.int64)
+            acts[:, heads.index("attack")], acts[:, heads.index("target")] = 1, info["mask"]["target"][:, 1]
+            was = obs["npcs"][:, alive] > 0.5
+            obs, _, term, trunc, info = env.step(acts)
+            now = obs["npcs"][:, alive] > 0.5
+            for r in range(8):
+                if term[r] or trunc[r]:
+                    down[r] = -1
+                elif was[r] and not now[r]:
+                    down[r] = t
+                elif now[r] and not was[r] and down[r] >= 0:
+                    seen.append(t - down[r]); down[r] = -1
+        gaps[dial] = max(seen, default=0)
+        env.close()
+    # When he dies: Then he stands again after his table's delay (Graardor's 150), and after half of it at Express's
+    # (the death's own ticks either side of it, as the world's 75 to 77)
+    assert 140 <= gaps[1.0] <= 156 and 70 <= gaps[2.0] <= 80, gaps
+
+
 def test_a_seat_with_boss_kit_starts_each_boss_in_its_tier_kit():
     # Given the seat's hours at every ported boss in R29's budget kits (Boss.KITS)
     from rs_rl.kernel import KernelSeatEnv
