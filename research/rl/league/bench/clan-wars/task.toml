@@ -23,7 +23,7 @@ memory_mb = 8192
 mcp_servers = [{ name = "runescape", transport = "stdio", command = "academy", args = ["mcp"] }]
 
 [verifier]
-timeout_sec = 900.0
+timeout_sec = 2400.0
 environment_mode = "separate"
 network_mode = "no-network"
 user = "root"

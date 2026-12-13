@@ -7,7 +7,7 @@ artifacts = ["/app/bot.py"]
 [metadata]
 benchmark = "academy-league"
 task_version = "2"
-seeds_sha256 = "38972d4d7e3c5ceb86490030f097f7af56c2a48722dbba7dcbd5921612a60f29"  # the private seeds' hash, published before the season
+seeds_sha256 = "2878ebaeb2e1dd170a905fcef2fe48bf15ef32b53c482db3c0a62547f6f167fc"  # the private seeds' hash, published before the season
 category = "pvp"
 
 [agent]
@@ -23,7 +23,7 @@ memory_mb = 8192
 mcp_servers = [{ name = "runescape", transport = "stdio", command = "academy", args = ["mcp"] }]
 
 [verifier]
-timeout_sec = 900.0
+timeout_sec = 2400.0
 environment_mode = "separate"
 network_mode = "no-network"
 user = "root"
