@@ -41,7 +41,13 @@ class MinigameBot(val player: Player, val profile: BotProfile) {
     var retiring = false
 
     val name: String get() = player.username
-    private companion object { const val STUCK = 12 }
+    private companion object {
+        const val STUCK = 12
+        /** Ticks a waiting bot stands between its few steps about the place (about 20 s to a minute at 600 ms). */
+        val IDLE_STAND = 30..100
+        /** Tiles past an idle spot's radius within which a bot is already there and waits rather than walks over. */
+        const val IDLE_REACH = 6
+    }
     val now: Int get() = GameWorld.ticks
     val hp: Int get() = player.skills.lifepoints
     val maxHp: Int get() = player.skills.maximumLifepoints
@@ -75,7 +81,8 @@ class MinigameBot(val player: Player, val profile: BotProfile) {
         // only an idle bot dithers: not one on its way somewhere or in a fight
         if (Route.travelling(this) || fighting() || Random.nextDouble() >= profile.competence.mistakeRate) return false
         task = "dithering"
-        step(player.location.transform(Random.nextInt(-2, 3), Random.nextInt(-2, 3), 0))
+        // its step or two is a waiting bot's next few steps: a dither between them is a moment's hesitation
+        if (idleStepDue()) step(player.location.transform(Random.nextInt(-2, 3), Random.nextInt(-2, 3), 0))
         acted(Random.nextInt(2, 6))
         return true
     }
@@ -110,13 +117,25 @@ class MinigameBot(val player: Player, val profile: BotProfile) {
         return true
     }
 
-    /** Wanders around [centre] the way people mill about a lobby. */
+    /**
+     * Waits about [centre] the way people wait in a lobby: standing, and a few steps to another tile of it now and then
+     * ([IDLE_STAND] ticks apart). A bot well away from it walks over at once.
+     */
     fun idleAround(centre: Location, radius: Int) {
-        if (Random.nextInt(4) != 0) return
+        if (near(centre, radius + IDLE_REACH) && !idleStepDue()) return
         // a tile one can stand on: one in a wall or under a table had the pathfinder search the whole area for a way to
         // it, for every idle bot in a lobby, most of a bot-heavy tick
         val to = centre.transform(Random.nextInt(-radius, radius + 1), Random.nextInt(-radius, radius + 1), 0)
         if (core.game.world.map.RegionManager.isTeleportPermitted(to)) walkTo(to)
+    }
+
+    /** Whether a waiting bot may take its next few steps, starting the stand after them; a bot that has just begun to
+     *  wait stands first. (A new tile every few seconds is pacing, not waiting.) */
+    private fun idleStepDue(): Boolean {
+        val next = memory["idle:next"] as? Int ?: (now + IDLE_STAND.random()).also { memory["idle:next"] = it }
+        if (now < next) return false
+        memory["idle:next"] = now + IDLE_STAND.random()
+        return true
     }
 
     /** Runs back toward [to], dropping the fight. */

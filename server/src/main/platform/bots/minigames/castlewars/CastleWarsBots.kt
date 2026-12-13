@@ -225,7 +225,8 @@ object CastleWarsBots : PopulationController("cw") {
         // a spot it has not reached after a while has no way to it (the lobby has walled-off tiles by the portals): four
         // bots stood a tile short of theirs for good
         val stale = spot != null && !bot.near(spot, 2) && now - (bot.memory["lobbySpotAt"] as? Int ?: now) > SPOT_TICKS
-        if (spot == null || stale || (bot.near(spot, 2) && Random.nextInt(12) == 0)) {
+        // one there stands a minute or two before the next: a new spot every few seconds is pacing
+        if (spot == null || stale || (bot.near(spot, 2) && Random.nextInt(40) == 0)) {
             bot.memory["lobbySpot"] = lobbySpots.random().transform(Random.nextInt(-2, 3), Random.nextInt(-2, 3), 0)
             bot.memory["lobbySpotAt"] = now
         }
