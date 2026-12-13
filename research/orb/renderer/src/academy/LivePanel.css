@@ -296,11 +296,13 @@
     flex-direction: column;
     align-items: flex-end;
     gap: 2px;
+    overflow: visible; /* a hovered tab's contents show left of it, past the column */
 }
 
 .lm-side-head {
     box-sizing: border-box;
-    width: 249px;
+    width: 223px; /* the side panel's: its two bars and its stone */
+    overflow: hidden;
     display: flex;
     align-items: baseline;
     gap: 6px;
@@ -320,4 +322,177 @@
 
 .lm-side-head .info-close {
     margin-left: auto;
+}
+
+/* academy: a player's side panel (SidePanel.tsx): its tabs' stones over the open tab on the panel's stone, the bars up
+   its left edge, a hovered tab's contents faded beside it */
+.sp-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font: 400 11px/1 Arial, Helvetica, sans-serif;
+    color: #ff981f;
+    text-shadow: none;
+}
+
+.sp-stones {
+    display: flex;
+    height: 36px;
+    margin-right: 0;
+}
+
+.sp-stone {
+    position: relative;
+    height: 36px;
+    overflow: hidden;
+    cursor: pointer;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.sp-stone img {
+    position: absolute;
+    top: 0;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.sp-body {
+    display: flex;
+    gap: 3px;
+    align-items: stretch;
+}
+
+.sp-box {
+    position: relative;
+    width: 190px;
+    height: 261px;
+    flex: none;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    box-shadow: 0 0 0 1px #000;
+}
+
+.sp-if {
+    position: absolute;
+    inset: 0;
+}
+
+/* a hovered tab: its contents faded on the panel's stone to the left of the open one */
+.sp-peek {
+    position: absolute;
+    top: 0;
+    right: calc(100% + 36px);
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+.sp-box .ic {
+    position: absolute;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.sp-box .ic.it {
+    display: flex;
+    white-space: nowrap;
+}
+
+.sp-box .ic.ly.scroll {
+    overflow: hidden;
+}
+
+.sp-box .ic.slot {
+    width: 32px;
+    height: 32px;
+    pointer-events: auto;
+}
+
+.sp-box .ic.slot img {
+    width: 32px;
+    height: 32px;
+    display: block;
+    image-rendering: pixelated;
+}
+
+.sp-box .ic.slot .nm {
+    font-size: 8px;
+    color: #e8d9b0;
+    text-align: center;
+    line-height: 1.1;
+    display: block;
+    padding-top: 10px;
+}
+
+/* a stack's count over its top left in the client's small font: yellow, white with K, green with M */
+.sp-box .ic.slot .n {
+    position: absolute;
+    left: 0;
+    top: -1px;
+    font: 16px/1 "OSRS Small", Arial, sans-serif;
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.sp-box .ic.slot .n.k {
+    color: #fff;
+}
+
+.sp-box .ic.slot .n.m {
+    color: #00ff80;
+}
+
+.sp-note {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 110px;
+    margin: 0;
+    text-align: center;
+    font: 16px/1.2 "OSRS Small", Arial, sans-serif;
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+}
+
+/* the status bars: hitpoints green on red and prayer blue on black, filling from the bottom, the number at the top */
+.sp-bars {
+    display: flex;
+    gap: 2px;
+}
+
+.sp-bar {
+    position: relative;
+    width: 14px;
+    height: 261px;
+    background: #7a0000;
+    box-shadow: 0 0 0 1px #000;
+}
+
+.sp-bar.prayer {
+    background: #0b1a24;
+}
+
+.sp-bar i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #00b000;
+}
+
+.sp-bar.prayer i {
+    background: #32c8c8;
+}
+
+.sp-bar b {
+    position: absolute;
+    top: 2px;
+    left: -2px;
+    right: -2px;
+    text-align: center;
+    font: 16px/1 "OSRS Small", Arial, sans-serif;
+    font-weight: normal;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 #000;
 }

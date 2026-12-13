@@ -32,7 +32,8 @@ import { LiveMap, MIN_CAMERA_HEIGHT } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
 import { Replay } from "./Replay";
-import { ListView, Queue, ReplayBar, ReplayBox, ReplayRow, ReplaysBox } from "./ReplayPanels";
+import { ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox } from "./ReplayPanels";
+import { SidePanel, livePanel } from "./SidePanel";
 
 /** The farthest a phone draws, in tiles: the most that kept Safari's page under about 500 MB on an iPhone while
  *  panning (each 530 map square is up to 10 MB of geometry). A desktop goes to rs-world's 512. */
@@ -286,6 +287,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                 />
             </div>
             {replay && <ReplayBar replay={replay} />}
+            {replay && <ReplayNpcs replay={replay} />}
             {live && (
                 <Dock
                     live={live}
@@ -389,7 +391,7 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: 
                     fold={fold}
                     play={pick}
                     follow={follow}
-                    watching={replay ? { id: replay.id, title: replay.body?.title || replay.sides.map((n) => replay.nameOf(n)).join(" v ") || "a replay" } : undefined}
+                    watching={replay ? { id: replay.id, title: replay.title() } : undefined}
                     back={() => setListed(false)}
                 />
             )}
@@ -544,84 +546,12 @@ function Yours({ live, mine }: { live: LiveMap; mine: Mine[] }): JSX.Element | n
     );
 }
 
-// The followed player's panels: the game's own side panel (interface 548's, 249 x 335) holding its Stats, Worn
-// equipment or Inventory tab (ifaces.js), as of five minutes ago.
-const PANEL = { origin: [516, 168], frame: [34, 16, 60, 54, 78], tabs: { 1: 320, 3: 149, 4: 387 } as Record<number, number> };
-// the top row's stones (combat, stats, quests, inventory, worn, prayer, magic): each one's red back, shown only under the
-// open tab as the game shows it, and its icon; the bottom row's backs, none open here
-const TOP_BACKS = [38, 39, 40, 41, 42, 43, 44];
-const TOP_ICONS = [45, 46, 47, 48, 49, 50, 51];
-const BOTTOM_BACKS = [20, 21, 22, 23, 24, 25, 26];
-const SKILL_TEXTS: Record<string, number> = { Attack: 77, Strength: 79, Defence: 81, Ranged: 83, Prayer: 85, Magic: 87, Runecraft: 89, Construction: 91, Hitpoints: 93, Agility: 95, Herblore: 97, Thieving: 99, Crafting: 101, Fletching: 103, Slayer: 105, Hunter: 107, Mining: 109, Smithing: 111, Fishing: 113, Cooking: 115, Firemaking: 117, Woodcutting: 119, Farming: 121, Summoning: 123 };
-const EQUIP_SLOTS: Record<string, number> = { head: 0, cape: 1, neck: 2, weapon: 3, body: 4, shield: 5, legs: 7, hands: 9, feet: 10, ring: 12, ammo: 13 };
-const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-let IFACES: Record<number, unknown> | null = null;
-
-/** Draws the side panel into [box]: the frame with [tab]'s stone lit and only the [open] tabs' stones live, and the
- *  tab's content from [d] (the player's panels), or [note] while there are none. */
-function drawPanel(box: HTMLElement, d: any, tab: number, open: number[], note: string): void {
-    const ifaces = (window as any).academyIfaces;
-    if (!IFACES || !ifaces) return;
-    const key = `${tab}:${open}`;
-    if (box.dataset.key !== key) {
-        box.innerHTML = '<div class="pw"><div class="pf"><div class="frame"></div><div class="pc"><div class="if"></div></div></div></div>';
-        ifaces.render(box.querySelector(".frame"), IFACES[548], {
-            origin: PANEL.origin,
-            within: PANEL.frame,
-            hide: (c: any) => (TOP_BACKS.includes(c.child) && c.child !== TOP_BACKS[tab]) || BOTTOM_BACKS.includes(c.child),
-            attrs: (c: any) => {
-                const i = Math.max(TOP_BACKS.indexOf(c.child), TOP_ICONS.indexOf(c.child));
-                return open.includes(i) ? `data-tab="${i}"` : "";
-            },
-        });
-        box.dataset.key = key;
-    }
-    const content = box.querySelector(".if") as HTMLElement;
-    if (!d) {
-        content.innerHTML = `<p class="note">${esc(note)}</p>`;
-        return;
-    }
-    const hooks: Record<string, unknown> = {};
-    if (tab === 1) {
-        const sk = d.skills || {},
-            text: Record<number, string> = {},
-            title: Record<number, string> = {};
-        for (const [s, ch] of Object.entries(SKILL_TEXTS)) {
-            const v = sk[s];
-            text[ch] = String(v?.boosted ?? v?.level ?? 1);
-            text[ch + 1] = String(v?.level ?? 1);
-            title[ch] = title[ch + 1] = `${s}: ${fmt(v?.xp ?? 0)} xp`;
-        }
-        hooks.text = (c: any) => text[c.child];
-        hooks.attrs = (c: any) => (title[c.child] ? `title="${esc(title[c.child])}"` : "");
-        hooks.hide = (c: any) => c.child <= 3; // the backing box behind the grid, which the client hides
-        hooks.fit = (c: any) => c.child === 149; // the eight rows in the tab's height, no scroll
-    }
-    if (tab === 3) hooks.items = () => d.inventory || [];
-    if (tab === 4) hooks.items = () => Object.entries(d.worn || {}).filter(([s, it]) => it && EQUIP_SLOTS[s] != null).map(([s, it]: [string, any]) => ({ ...it, slot: EQUIP_SLOTS[s] }));
-    ifaces.render(content, IFACES[PANEL.tabs[tab]], hooks);
-}
-// an item whose sprite is missing shows its name instead (the layout's onerror handler; the page's policy allows it by hash)
-(window as any).academyImgFail = (img: HTMLImageElement) => img.replaceWith(Object.assign(document.createElement("span"), { className: "nm", textContent: img.dataset.nm || "?" }));
-
-/** The followed player's side panel, as of five minutes ago: its Stats, Worn equipment or Inventory, chosen by the
- *  game's own tab stones as in the game; a line over it names them. */
+/** The followed player's side panel, as of five minutes ago: its Inventory, Levels and Worn equipment (SidePanel); a
+ *  line over it names them. */
 function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Element {
     const [panel, setPanel] = useState<any>(null);
-    const [ready, setReady] = useState(!!IFACES);
-    const [tab, setTab] = useState(1);
-    const box = useRef<HTMLDivElement>(null);
     const followed = live.followName!;
     const world = live.worlds.find((w) => w.id === live.world);
-    const open = panel?.private ? [1] : [1, 3, 4];
-    const shown = open.includes(tab) ? tab : 1;
-
-    useEffect(() => {
-        (window as any).academyIfaces?.load().then((d: Record<number, unknown>) => {
-            IFACES = d;
-            setReady(true);
-        });
-    }, []);
     useEffect(() => {
         setPanel(null);
         let gone = false;
@@ -641,9 +571,6 @@ function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
             clearInterval(id);
         };
     }, [followed, live]);
-    useEffect(() => {
-        if (ready && box.current) drawPanel(box.current, panel, shown, open, "Their panels show once they have been on the map five minutes.");
-    }, [panel, ready, shown, open.length]);
 
     const name = live.nameOf(followed);
     return (
@@ -657,14 +584,7 @@ function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
                 </span>
             </div>
             {panel?.private && <div className="lm-side-head live-dim">Their bank is private: no worn items or backpack.</div>}
-            <div
-                className="lm-panel"
-                ref={box}
-                onClick={(e) => {
-                    const t = Number((e.target as HTMLElement).closest("[data-tab]")?.getAttribute("data-tab"));
-                    if (open.includes(t)) setTab(t);
-                }}
-            />
+            <SidePanel d={livePanel(panel)} note="Their panels show once they have been on the map five minutes." />
         </div>
     );
 }
