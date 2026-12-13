@@ -796,6 +796,9 @@ pub struct Episode {
     /// a team fight's seat on its way back after a death or a leave: the room's tick it comes in at (the legs given:
     /// Boss.restock's way back and in; none given, at once as Boss.begin enters it)
     pub back_at: i32,
+    /// the start of the fight a benched seat waits on: its wait is over when that fight ends, though the team's next has
+    /// opened (Team.enter hands a benched seat its own room, which stays over)
+    pub waits: i32,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -823,7 +826,7 @@ impl Episode {
             kits_left: 0, leg_ticks: 0, gp_lost: 0, spares: Vec::new(), teleport_at: -1, leaving: false, respawning: false, form: 0, downed: [false; 5], hp: [0; 5],
             dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, ev: [0.0; 7], taken_by: [0; 8], fam: Fam::default(),
             floor: { let b = seed.wrapping_mul(1_000_003).wrapping_add(index * 16 + 11); Floor { r: JavaRandom::new(mix(b)), t: Tlr { s: mix(b + 2) as u64 }, ..Floor::default() } }, party: false,
-            benched: false, team_hp: [0; crate::pvm::TEAM_SLOTS], back_at: 0 }
+            benched: false, team_hp: [0; crate::pvm::TEAM_SLOTS], back_at: 0, waits: 0 }
     }
 
     /// The room of this episode's boss.
@@ -997,9 +1000,14 @@ impl Episode {
         if join || going { f.rejoin() } else { f.begin(false) }
         *f.prayed() = [0.0; 3];
         f.outfit(a.levels, a.supplies);
-        // a team fight's seat starts outside its fight (Team.Stage.outside), entered at its first row
+        // a team fight's seat starts outside its fight (Team.Stage.outside), entered at its first row: Boss.clear lets a
+        // seat still in it go first (Team.clear), and the fight ends there with its last player out
         self.benched = false;
         if let Some(f) = self.fm().fight_mut().filter(|f| f.stage().is_some()) {
+            let (st, me) = (f.stage().unwrap(), f.me);
+            if st.players(f).contains(&me) {
+                st.left_fight(f, me);
+            }
             f.p.w = crate::path::Walker::new(0, 0);
             f.p.teleport = None;
         }
@@ -1030,6 +1038,7 @@ impl Episode {
             f.focus(me);
             f.p.scene = OUTSIDE_SCENE;
         }
+        self.waits = st.started(f);
         self.benched = benched;
     }
 
@@ -1827,7 +1836,7 @@ impl Episode {
         if self.benched {
             let x = self.f().fight().unwrap();
             let st = x.stage().unwrap();
-            let end = st.over(x) || x.tick - st.started(x) >= budget;
+            let end = st.over(x) || st.started(x) != self.waits || x.tick - self.waits >= budget;
             if !end && self.back_at > 0 && x.tick >= self.back_at {
                 // back from the bank: in, as Boss.begin enters a seat
                 self.back_at = 0;
@@ -1837,7 +1846,7 @@ impl Episode {
         if self.benched {
             let x = self.f().fight().unwrap();
             let st = x.stage().unwrap();
-            let end = st.over(x) || x.tick - st.started(x) >= budget;
+            let end = st.over(x) || st.started(x) != self.waits || x.tick - self.waits >= budget;
             self.done = end;
             self.ev = [0.0; 7];
             self.observe(row);
@@ -1884,10 +1893,8 @@ impl Episode {
         }
         let killed = !died && st.won(x);
         let left = !died && !st.players(x).contains(&me);
+        // a leave's seat stays in the fight till its restart lets it go (Boss.clear), as its dead go now (Team.clear)
         let teleported = !died && teleport_at >= 0 && x.tick >= teleport_at;
-        if teleported && !left {
-            st.left_fight(x, me);
-        }
         let expired = x.tick - st.started(x) >= budget;
         let now = x.tick;
         let protected = self.fm().prayed()[0];

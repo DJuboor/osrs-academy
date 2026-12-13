@@ -400,3 +400,110 @@ fn the_pulse_list_holds_a_long_fights_piled_up_pulses() {
     let o = kalphite_king(184, Script { plays: false, max: true, skip: None }, Cfg::default());
     assert!(o.ticks > 0);
 }
+
+/// A seat's leave lets it go from its fight at its restart (Boss.clear: Team.clear, the content's leave, then
+/// Team.enter), not as its teleport lands: the fight ends only when the last of its players go out in one step. Over
+/// two world reads of the Six, none of 62 fights whose last seats left a step apart ended, and every one whose last
+/// left together did.
+#[test]
+fn a_fight_goes_on_while_its_last_seats_leave_a_step_apart() {
+    use rs_kernel::seat::{Cfg, Kernel, BOSSES, FIGHT, TEAM_MASKS};
+    for b in 0..2 {
+        for apart in [true, false] {
+            let cfg = Cfg { mode: FIGHT, bosses: 1 << (BOSSES.len() + b), ..Cfg::default() };
+            let mut k = Kernel::new(4, 5, cfg, 1);
+            k.rooms(4);
+            let (mut rows, mut masks) = (vec![0f32; 4 * k.row()], vec![0i8; 4 * TEAM_MASKS]);
+            k.reset_to(&mut rows, &mut masks, |_, _| {});
+            let started = |k: &Kernel| {
+                let f = k.parties[0].room.as_ref().and_then(|r| r.fight()).expect("the party's fight");
+                f.stage().unwrap().started(f)
+            };
+            let first = started(&k);
+            let mut done = [false; 4];
+            let mut ended = [None; 4];
+            for step in 0..20 {
+                let mut acts = vec![0i32; 4 * 12];
+                for i in 0..4 {
+                    // three leave at step 6, the first seat at 6 or 7 (it settles before the others come back in)
+                    if step == 6 && (i > 0 || !apart) || step == 7 && i == 0 && apart {
+                        acts[i * 12 + 9] = 1;
+                    }
+                    if done[i] {
+                        acts[i * 12] = -1;
+                    }
+                }
+                let out = std::sync::Mutex::new([false; 4]);
+                k.step_to(&acts, &mut rows, &mut masks, |i, o| {
+                    if o.terminated || o.truncated {
+                        out.lock().unwrap()[i] = true;
+                    }
+                });
+                done = *out.lock().unwrap();
+                for i in 0..4 {
+                    if done[i] && ended[i].is_none() {
+                        ended[i] = Some(step);
+                    }
+                }
+            }
+            let boss = rs_kernel::seat::boss_name(BOSSES.len() + b);
+            assert!(ended.iter().all(|e| e.is_some()), "{boss}: every seat left ({ended:?})");
+            assert_eq!(ended[0].unwrap() - ended[3].unwrap(), apart as i32, "{boss}: the last seat's leave lands as it was cast");
+            assert_eq!(started(&k) == first, apart, "{boss}: the fight {} (seats out at {ended:?})", if apart { "goes on" } else { "starts over" });
+        }
+    }
+}
+
+/// A seat that fell in the Six's one-life fight waits on that fight: when its last player's leave ends it, the wait is
+/// over (Team.enter handed the benched seat its own room, which stays over) though that player's way back in has opened
+/// the team's next fight, and the team goes into the next together.
+#[test]
+fn a_fallen_seats_wait_ends_with_its_fight() {
+    use rs_kernel::seat::{Cfg, Kernel, BOSSES, FIGHT, TEAM_MASKS};
+    let cfg = Cfg { mode: FIGHT, bosses: 1 << (BOSSES.len() + 1), ..Cfg::default() };
+    let mut k = Kernel::new(4, 5, cfg, 1);
+    k.rooms(4);
+    let (mut rows, mut masks) = (vec![0f32; 4 * k.row()], vec![0i8; 4 * TEAM_MASKS]);
+    k.reset_to(&mut rows, &mut masks, |_, _| {});
+    // three seats fall in it
+    {
+        let f = k.parties[0].room.as_mut().and_then(|r| r.fight_mut()).expect("the party's fight");
+        let st = f.stage().unwrap();
+        for i in 1..4 {
+            st.left_fight(f, i);
+            st.fall(f, i);
+        }
+    }
+    let mut restart = [false, true, true, true];
+    let mut ended = [None; 4];
+    for step in 0..20 {
+        let mut acts = vec![0i32; 4 * 12];
+        if step == 3 {
+            acts[9] = 1; // the last player leaves
+        }
+        for i in 0..4 {
+            if restart[i] {
+                acts[i * 12] = -1;
+            }
+        }
+        let out = std::sync::Mutex::new([false; 4]);
+        k.step_to(&acts, &mut rows, &mut masks, |i, o| {
+            if o.terminated || o.truncated {
+                out.lock().unwrap()[i] = true;
+            }
+        });
+        restart = *out.lock().unwrap();
+        for i in 0..4 {
+            if restart[i] && step > 0 && ended[i].is_none() {
+                ended[i] = Some(step);
+            }
+        }
+        if step == 0 {
+            assert!((1..4).all(|i| k.eps[i].benched), "the fallen seats wait outside");
+        }
+    }
+    let gone = ended[0].expect("the last player's leave lands");
+    for i in 1..4 {
+        assert!(ended[i].is_some_and(|e| e <= gone + 1), "seat {i}'s wait ends with its fight ({ended:?})");
+    }
+}
