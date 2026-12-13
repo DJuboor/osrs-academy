@@ -367,6 +367,7 @@ object Tournaments {
         fun side(s: Place) = Ladder.Side(s.entrant, s.character, kit ?: s.kit!!, if (kit != null) null else s.worth)
         return try {
             b.matches[i] = Ladder.bracketMatch(b.format.ladder, side(x), side(y)) { m -> result(b, i, x, y, m) }
+            LeagueReplays.tournament(b.matches[i]!!.id, b.id, if (b.alive.size == 2) "final" else "round ${b.round}")
             true
         } catch (e: Exception) {
             System.err.println("tournament ${b.id}: a match did not start: ${e.message}")

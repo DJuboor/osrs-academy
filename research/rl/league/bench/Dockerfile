@@ -27,4 +27,11 @@ COPY kernel/Cargo.toml kernel/Cargo.lock kernel/rust-toolchain.toml /opt/academy
 COPY kernel/src /opt/academy-league/kernel/src
 COPY kernel/tests/golden /opt/academy-league/kernel/tests/golden
 COPY league/bench/guide.md /opt/academy-league/guide.md
-ENV PYTHONUNBUFFERED=1
+# Claude Code for the claude-code agent's sessions: a session reaches only the model's API, so it cannot download it
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates procps \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL https://downloads.claude.ai/claude-code-releases/bootstrap.sh | bash \
+    && install -m 0755 "$(readlink -f /root/.local/bin/claude)" /usr/local/bin/claude \
+    && rm -rf /root/.local/bin/claude /root/.local/share/claude \
+    && claude --version
+ENV PYTHONUNBUFFERED=1 DISABLE_AUTOUPDATER=1

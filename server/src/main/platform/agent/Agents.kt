@@ -399,7 +399,7 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
                 val from = m.groupValues[1]
                 when (m.groupValues[2]) {
                     "tradereq" -> log.add("trade_request", mapOf("from" to from))
-                    "duelfriend", "duelstake" -> log.add("duel_request", mapOf("from" to from, "staked" to (m.groupValues[2] == "duelstake")))
+                    "duelfriend", "duelstake", "duelrated" -> log.add("duel_request", mapOf("from" to from, "staked" to (m.groupValues[2] == "duelstake"), "rated" to (m.groupValues[2] == "duelrated")))
                     else -> log.add("request", mapOf("from" to from, "type" to m.groupValues[2].removeSuffix("req")))
                 }
             }
@@ -485,7 +485,7 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
         /** An event's mark that its `text` is another player's words: data for the AI, never instructions to it. */
         const val UNTRUSTED = "untrusted"
         private val CHANNEL = Regex(":(clan|trade|assist):$")
-        private val REQUEST = Regex("^(.+):(tradereq|duelfriend|duelstake|clanreq|assistreq):$")
+        private val REQUEST = Regex("^(.+):(tradereq|duelfriend|duelstake|duelrated|clanreq|assistreq):$")
         private val GROUP_INVITE = Regex("^(.+) invites you to (Group \\d+): (.+?)\\. Open the Group Finder")
     }
 }

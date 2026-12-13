@@ -18,6 +18,7 @@ import org.rs09.consts.Items;
 
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Queue;
@@ -50,8 +51,10 @@ public final class ImpactHandler {
 
 	/**
 	 * The player impact log. This is by player uid to cope with players relogging.
+	 * academy: in the order each player first landed damage, so a tie for the most (getMostDamageEntity) goes to the first
+	 * to land, alike on every world and in the RL kernel; a hash order would hand it to whichever account's uid sorts first.
 	 */
-	private final Map<Integer, Integer> playerImpactLog = new HashMap<>();
+	private final Map<Integer, Integer> playerImpactLog = new LinkedHashMap<>();
 
 	/**
 	 * academy: the damage this entity dealt to each player, by uid, cleared at its death as the logs above are: what each

@@ -11,7 +11,7 @@
 //! Also the game's other acts: the take tables and the team stores behind them, the clay and tool deposits, a fog bank's
 //! Enter, the rifts jumped and walls climbed, the altar, barriers built round a ring (their walls in the ground as the
 //! engine's pieces flag it), repaired, gone through and attacked, pickpocketing, and the arrows a shot leaves on the
-//! ground. Not here (the engine has them, the space leaves them): clay familiars and their scrolls.
+//! ground; the clay familiars (summoned, their clay stored, sent home by scroll or taken back out, their fights).
 //!
 //! R21's roles (platform.rl.Sc.ROLES, read from sc_data.txt's role, mix and rolekit lines): each seat's skills its own
 //! (a role's levels, or one drawn level for every skill), a role token in its row, rosters drawn from the team mixes, the
@@ -31,8 +31,8 @@ pub const TEAM: usize = MAX / 2;
 pub const SLOTS: usize = 7;
 const TOTALS: usize = 5;
 /// Sc.HEADS: go, act, make, fight, target, prayer.
-pub const HEADS: [usize; 6] = [24, SUMMON + 4, 27, 3, 1 + SLOTS, 5];
-pub const MASKS: usize = 24 + SUMMON + 4 + 27 + 3 + 1 + SLOTS + 5;
+pub const HEADS: [usize; 6] = [24, SUMMON + 5, 27, 3, 1 + SLOTS, 5];
+pub const MASKS: usize = 24 + SUMMON + 5 + 27 + 3 + 1 + SLOTS + 5;
 /// The self entry: its 57 columns, its clay familiar's 7 (FAM_COLS), the role token.
 const GLOBAL: usize = 57 + FAM_COLS + ROLE_COLS;
 const FAM_COLS: usize = 7;
@@ -43,7 +43,8 @@ const TABLE_IDS: [i32; TABLES] = [39534, 39535, 39536, 39537, 39538, 39539, 3954
 /// act's first take table (Sc.TAKE), and its fog bank's Enter (Sc.FOG), the acts after it in order
 pub const TAKE: usize = 11;
 pub const FOG: usize = TAKE + TABLES;
-/// act's clay familiar acts after the pickpocket (Sc.SUMMON): summon, store the clay, its scroll, attack an enemy's familiar
+/// act's clay familiar acts after the pickpocket (Sc.SUMMON): summon, store the clay, its scroll, attack an enemy's
+/// familiar, take its load back
 pub const SUMMON: usize = FOG + 8;
 /// Sc.FAMILIAR_REACH: the most tiles off an enemy's familiar may be for the attack on it
 const FAMILIAR_REACH: i32 = 15;
@@ -565,8 +566,10 @@ pub struct Fam {
     pub finteract: Option<(i32, i32)>,
     pub ftrunc: bool,
     pub fnear: bool,
-    /// its ImpactHandler's player log: what each seat landed on it
+    /// its ImpactHandler's player log: what each seat landed on it, and the order each first landed (1 the first, 0
+    /// none: the log keeps its insertion order, so a tie for the most goes to the first to land)
     pub log: [i32; MAX],
+    pub first: [u8; MAX],
     /// Familiar.fracDrain: its owner's Summoning points drained so far, a point taken each time it passes 1
     pub frac: f64,
     /// its SkillRestore timer's ticks since it last healed (every NPC has one: a hitpoint each 101 ticks)
@@ -574,7 +577,7 @@ pub struct Fam {
 }
 impl Fam {
     const NONE: Fam = Fam { on: false, class: 0, load: [Slot { id: 0, n: 0 }; 24], dying: -1, seq: 0, ticks: 0, invisible: false, last: None, lost: 0, called: None, follow: 0, fprev: None,
-        finteract: None, ftrunc: false, fnear: false, log: [0; MAX], frac: 0.0, restore: 0 };
+        finteract: None, ftrunc: false, fnear: false, log: [0; MAX], first: [0; MAX], frac: 0.0, restore: 0 };
 }
 /// Familiar.pointsPerTick's points by class: SummoningPouch's SACRED_CLAY_POUCH_1-5, its level less its summon cost and
 /// one (1 - 1 + 1, 20 - 3 + 1, ...), spread over ClayFamiliar.LIFETIME (the summon itself costs none: it skips
@@ -1063,7 +1066,13 @@ pub(crate) fn logged(f: &mut Fight, v: usize, hit: i32) {
     let gm = gm(f);
     if let (Some(a), true) = (a, hit > 0) {
         match s {
-            Some(s) => gm.fams[s].log[a] += hit,
+            Some(s) => {
+                let fm = &mut gm.fams[s];
+                if fm.log[a] == 0 {
+                    fm.first[a] = 1 + fm.first.iter().filter(|&&x| x > 0).count() as u8;
+                }
+                fm.log[a] += hit;
+            }
             None => gm.log[v][a] += hit,
         }
     }
@@ -1711,8 +1720,9 @@ fn fam_fall(f: &mut Fight, k: usize) {
         return;
     }
     gm(f).fams[s].dying = tick;
-    let log = g(f).fams[s].log;
-    if let Some(j) = (0..n).filter(|&j| log[j] > 0).fold(None, |b: Option<usize>, j| if b.map_or(true, |b| log[j] > log[b]) { Some(j) } else { b }) {
+    let (log, first) = (g(f).fams[s].log, g(f).fams[s].first);
+    let most = |b: usize, j: usize| log[j] > log[b] || (log[j] == log[b] && first[j] < first[b]);
+    if let Some(j) = (0..n).filter(|&j| log[j] > 0).fold(None, |b: Option<usize>, j| if b.map_or(true, |b| most(b, j)) { Some(j) } else { b }) {
         gm(f).combat[j] = -1;
     }
     gm(f).fams[s].follow = 0;
@@ -1727,9 +1737,13 @@ fn fam_fall(f: &mut Fight, k: usize) {
 /// DeathTask.exec, then Familiar.finalizeDeath: dismissed, its load dropped where it fell.
 fn fam_death_pulse(f: &mut Fight, k: usize) -> bool {
     let s = owner(f, k).unwrap();
+    // dismissed while it died (the game's end): the NPC left the world and its pulses with it, whatever stands there now
+    if !g(f).fams[s].on || g(f).fams[s].dying < 0 {
+        return false;
+    }
     let ticks = fam_data()[g(f).fams[s].class as usize - 1].1;
-    if !g(f).fams[s].on || g(f).fams[s].dying > f.tick - ticks {
-        return g(f).fams[s].on;
+    if g(f).fams[s].dying > f.tick - ticks {
+        return true;
     }
     dismiss(f, s, true);
     false
@@ -2408,6 +2422,7 @@ impl Fight {
         put(self.storable(i));
         put(self.scrollable(i));
         put(self.fam_target(i).is_some());
+        put(self.withdrawable(i));
         let kiln = self.beside_kiln(i);
         put(true);
         for &kind in MAKES.iter() {
@@ -2598,6 +2613,7 @@ impl Fight {
                     self.attack_on(i, k);
                 }
             }
+            m if m == SUMMON as i32 + 4 => self.fam_withdraw(i),
             _ => {}
         }
         let mk = a[2];
@@ -3194,6 +3210,26 @@ impl Fight {
     fn scrollable(&self, i: usize) -> bool {
         self.fam_up(i) && self.fam_load(i) > 0 && self.p[i].count(FAM_SCROLL) > 0
     }
+    /// The summoning orb's Take BoB would move something (SummoningTabListener: the familiar seen and within 15 tiles,
+    /// Location.withinDistance's straight line, carrying something), with room in the pack.
+    fn withdrawable(&self, i: usize) -> bool {
+        let ((fx, fy), (x, y)) = (at(self, self.sg().n + i), self.sc_at(i));
+        self.fam_up(i) && !self.sg().fams[i].invisible && (fx - x) * (fx - x) + (fy - y) * (fy - y) <= 15 * 15 && self.fam_load(i) > 0 && self.p[i].free_slots() > 0
+    }
+    /// BurdenBeast.withdrawAll: its load in its slots' order, each into the pack's first free slot while one is free.
+    fn fam_withdraw(&mut self, i: usize) {
+        if !self.withdrawable(i) {
+            return;
+        }
+        for k in 0..self.sg().fams[i].load.len() {
+            let x = self.sg().fams[i].load[k];
+            if x.n == 0 || self.p[i].free_slots() == 0 {
+                continue;
+            }
+            self.p[i].add(x.id, x.n, None);
+            gm(self).fams[i].load[k] = Slot::default();
+        }
+    }
     /// The other team's familiars standing, by seat, nearest first (ties to the lower seat).
     fn enemy_fams(&self, i: usize) -> Vec<usize> {
         let (me, n) = (self.sc_at(i), self.sg().n);
@@ -3719,5 +3755,46 @@ fn seated(row: &mut [f32], mask: &mut [i8], out: &mut [Out], f: impl FnOnce(&mut
         row[e * ROW..(e + 1) * ROW].copy_from_slice(&r[i * ROW..(i + 1) * ROW]);
         mask[e * MASKS..(e + 1) * MASKS].copy_from_slice(&m[i * MASKS..(i + 1) * MASKS]);
         out[e] = o[i];
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Seat 0's familiar falls, the game's end dismisses it before its death is through (StealingCreationGame.end:
+    /// StealingCreationFamiliars.dismiss, the NPC cleared from the world and its pulses with it), and its owner summons
+    /// another: the first death's pulse ends at the dismissal and leaves the new familiar standing.
+    #[test]
+    fn a_familiar_dismissed_while_it_dies_ends_its_death() {
+        let mut k = Kernel::new(1, 2, 7, &[-1, -1], &[-2, -2], Cfg::default(), 0, 1);
+        let (mut rows, mut masks, mut outs) = (vec![0f32; 2 * ROW], vec![0i8; 2 * MASKS], vec![Out::default(); 2]);
+        k.reset(&mut rows, &mut masks, &mut outs);
+        let acts = vec![0i32; 2 * HEADS.len()];
+        k.step(&acts, &mut rows, &mut masks, &mut outs); // into the arena
+        let f = &mut k.fights[0];
+        let n = g(f).n;
+        let summon = |f: &mut Fight| {
+            f.p[0].add(KINDS[POUCH].item(1), 1, None);
+            // out on the field: the nearest tile out of its base where a familiar has room beside it
+            let (x0, y0) = f.sc_at(0);
+            let spot = (0..64).flat_map(|d| (-d..=d).flat_map(move |dx| (-d..=d).map(move |dy| (x0 + dx, y0 + dy))))
+                .find(|&l| {
+                    (f.p[0].x, f.p[0].y) = l;
+                    f.summonable(0)
+                });
+            assert!(spot.is_some(), "seat 0 may summon");
+            f.summon(0);
+            assert!(g(f).fams[0].on);
+        };
+        summon(f);
+        f.p[n].hp = 0;
+        fam_fall(f, n);
+        dismiss(f, 0, false);
+        assert!(!death_pulse(f, n), "the dismissed familiar's death ends");
+        summon(f);
+        f.tick += 100;
+        assert!(!death_pulse(f, n), "the old death ends without touching the new familiar");
+        assert!(g(f).fams[0].on && g(f).fams[0].dying < 0);
     }
 }

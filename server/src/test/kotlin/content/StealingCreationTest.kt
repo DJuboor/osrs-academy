@@ -161,6 +161,30 @@ class StealingCreationTest {
     private fun arenaObjects(game: StealingCreationGame) = game.regions.flatMap { it.assembleObjectList(0) }
 
     @Test
+    fun damage_dealt_before_a_game_earns_nothing_in_it() {
+        val blue = (1..2).map { TestUtils.getMockPlayer("sc-dmg-b$it") }
+        val red = (1..2).map { TestUtils.getMockPlayer("sc-dmg-r$it") }
+        val (b1, _) = blue; val (r1, _) = red
+        try {
+            // Given blue's first player hit red's for 40 in an earlier game (a player's impact log lasts until they die)
+            r1.impactHandler.playerImpactLog[b1.details.uid] = 40
+            StealingCreationLobby.blue.addAll(blue); StealingCreationLobby.red.addAll(red)
+            val game = StealingCreationLobby.start()
+            TestUtils.advanceTicks(2, false)
+            // When the new game counts its damage, Then the earlier game's earns nothing
+            assertEquals(0, game.score(b1))
+            // and a hit in this game earns its points
+            r1.impactHandler.playerImpactLog[b1.details.uid] = 43
+            TestUtils.advanceTicks(1, false)
+            assertEquals(3 * StealingCreation.DAMAGE_POINTS, game.score(b1))
+            game.end()
+            TestUtils.advanceTicks(6, false)
+        } finally {
+            (blue + red).forEach { it.close() }
+        }
+    }
+
+    @Test
     fun a_base_force_field_lets_its_own_team_through_and_stops_the_other() = withGame("ff") { game, b1, _, r1, _ ->
         // Given the blue base's north gap holds blue's coloured force fields, and no uncoloured template field is left
         assertTrue(arenaObjects(game).none { it.id == Scenery.FORCE_FIELD_39489 || it.id == Scenery.FORCE_FIELD_39490 })

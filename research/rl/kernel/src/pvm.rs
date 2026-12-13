@@ -37,6 +37,9 @@ use std::sync::Mutex;
 
 /// NPC slots the space observes (the boss and four others).
 pub const SLOTS: usize = 5;
+/// the most NPC slots a fight holds (boss_team's seven: the King and six marauders, the six brothers); a lair shows
+/// [Lair::slots] of them, boss_pvm's lairs [SLOTS]
+pub const TEAM_SLOTS: usize = 7;
 /// R41: the most players one fight holds (a party at one boss: env_reset's room, the Group Finder's Corp group of five)
 pub const PARTY: usize = 5;
 /// Hits in flight a fight holds: the King's fifteen marauders' and his own at a party of four with theirs passed 32
@@ -219,8 +222,10 @@ pub struct Mob {
     pub vp: u8,
     pub ap: u8,
     /// R41: the damage each party player has dealt it since it last stood (its ImpactHandler's player log): its killer is
-    /// the most (getMostDamageEntity), whose combat time its death takes off (DeathTask.start)
+    /// the most (getMostDamageEntity), whose combat time its death takes off (DeathTask.start); and the order each first
+    /// landed (1 the first, 0 none: the log keeps its insertion order, so a tie for the most goes to the first to land)
     pub log: [i32; PARTY],
+    pub first: [u8; PARTY],
     /// the player has swung at it (its combat-attacker), and the tick it was last swung at (its combat-time)
     pub attacker: bool,
     pub swung_at: i32,
@@ -524,6 +529,18 @@ pub trait Lair: Sync {
     fn entries(&self) -> usize {
         0
     }
+    /// how many NPC slots its space shows (boss_pvm's [SLOTS]; boss_team's [TEAM_SLOTS])
+    fn slots(&self) -> usize {
+        SLOTS
+    }
+    /// whether the player in focus may fight the NPC in slot `s` from where it stands (the Six's rift)
+    fn reachable(&self, _f: &Fight, _s: usize) -> bool {
+        true
+    }
+    /// a team fight's stage (crate::stage), which the seat's boss_team layout reads
+    fn stage(&self) -> Option<&'static dyn crate::stage::Stage> {
+        None
+    }
     /// mob `k`'s death sequence ended (a trip's boss: [Fight::respawn_boss])
     fn died(&self, f: &mut Fight, k: usize) {
         let ticks = f.respawn_boss(k, 50);
@@ -579,9 +596,9 @@ pub struct Fight {
     pub done: bool,
     pub returned: f64,
     /// each slot's hitpoints at the last step; the boss's form; the kings down once
-    pub hp: [i32; SLOTS],
+    pub hp: [i32; TEAM_SLOTS],
     pub form: i32,
-    pub downed: [bool; SLOTS],
+    pub downed: [bool; TEAM_SLOTS],
     pub dealt_boss: i32,
     pub taken_all: i32,
     pub minion_kills: i32,
@@ -605,7 +622,7 @@ pub struct Fight {
     pub inc: [Swing; 16],
     pub ninc: usize,
     /// the mob in each slot (its place in `mobs`), none for an empty slot
-    pub slots: [Option<usize>; SLOTS],
+    pub slots: [Option<usize>; TEAM_SLOTS],
     /// the lair's own state (what its pulses carry: a splash's tiles), kept through a reset for the pulses that outlive it
     /// ([Lair::keeps]): the lair's `spawn` clears what does not
     pub lx: [i32; 80],
@@ -641,9 +658,9 @@ pub struct Bench {
     ticks: i32,
     done: bool,
     returned: f64,
-    hp: [i32; SLOTS],
+    hp: [i32; TEAM_SLOTS],
     form: i32,
-    downed: [bool; SLOTS],
+    downed: [bool; TEAM_SLOTS],
     dealt_boss: i32,
     taken_all: i32,
     minion_kills: i32,
@@ -720,7 +737,7 @@ impl Mob {
         let d = data().npc(id);
         Mob { id, slot, size: d.size, hp: d.hp, max: d.hp, lv: d.levels, fixed: d.levels, w: Walker::new(at.0, at.1), c: Combat::default(), spawn: at, walks: true,
             walk_radius: 11, next_walk: 0, aggressive: false, agg_ratio: 2, agg_radius: 4, agg_pause: 0, agg_switch: false, level: 1, respawn: -1, respawning: false, died: -1, restore: -1,
-            swing: None, vp: 0, ap: 0, log: [0; PARTY], attacker: false, swung_at: -100, teleport: None, timeout_max: 10, locked: 0, move_locked: 0, protects: [false; 3], gone: false, poison: 0, x: [0; 4], death: 5, returning: false, scripted: false, ret_end: None, ret_cut: false, immune: 0,
+            swing: None, vp: 0, ap: 0, log: [0; PARTY], first: [0; PARTY], attacker: false, swung_at: -100, teleport: None, timeout_max: 10, locked: 0, move_locked: 0, protects: [false; 3], gone: false, poison: 0, x: [0; 4], death: 5, returning: false, scripted: false, ret_end: None, ret_cut: false, immune: 0,
             frozen: 0, frozen_at: 0, frozen_immune: 0, frozen_immune_at: 0, thaw: false, magic_def: crate::dks::magic_defence(id), chunk: (i32::MIN, 0), seq: 0, by_titan: false }
     }
     pub fn up(&self, tick: i32) -> bool {
@@ -958,9 +975,9 @@ impl Fight {
         let g = lair.general();
         let m0 = Mob::new(g.form_ids[0], (0, 0), None);
         Fight { drawn: None, lair, p: Player::fixture(cfg.kit.unwrap_or(lair.kit()), g.start, cfg.own), mobs: [m0; MOBS], n: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), cfg,
-            q: Line::new(Pulse::Hit(0)), packets: Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); HITS], steps: 0, ticks: 0, done: false, returned: 0.0, hp: [0; SLOTS], form: 0,
-            downed: [false; SLOTS], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0, prayed: [0.0; 3],
-            taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 8], prayed_by: [0.0; 3], casts: [0; 10], inc: [Swing::default(); 16], ninc: 0, slots: [None; SLOTS], lx: [0; 80], door: None, second: false, seq: 0, np: 1, me: 0, bench: Vec::new(), titan: None, titan_died: false, p_attacker: -1, striker: 0, ext: None }
+            q: Line::new(Pulse::Hit(0)), packets: Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); HITS], steps: 0, ticks: 0, done: false, returned: 0.0, hp: [0; TEAM_SLOTS], form: 0,
+            downed: [false; TEAM_SLOTS], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0, prayed: [0.0; 3],
+            taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 8], prayed_by: [0.0; 3], casts: [0; 10], inc: [Swing::default(); 16], ninc: 0, slots: [None; TEAM_SLOTS], lx: [0; 80], door: None, second: false, seq: 0, np: 1, me: 0, bench: Vec::new(), titan: None, titan_died: false, p_attacker: -1, striker: 0, ext: None }
     }
 
     pub fn g(&self) -> &'static Ground {
@@ -1039,6 +1056,10 @@ impl Fight {
         self.mobs[k].chunk = at;
     }
 
+    /// The NPC slots this fight's space shows ([Lair::slots]).
+    pub fn seen(&self) -> usize {
+        self.lair.slots()
+    }
     /// The mob in slot `s`, if one stands there this fight.
     pub fn in_slot(&self, s: usize) -> Option<usize> {
         self.slots[s].filter(|&k| !self.mobs[k].gone)
@@ -1084,7 +1105,7 @@ impl Fight {
         self.fixture();
         // the lair's reset
         self.n = 0;
-        self.slots = [None; SLOTS];
+        self.slots = [None; TEAM_SLOTS];
         // what outlives the lair's reset, as in the world: a manual hit on its way to the player (its pulse checks only the
         // player) and a lair's pulse that checks none of the lair's NPCs ([Lair::keeps]: a splash in flight)
         let lair = self.lair;
@@ -1148,7 +1169,7 @@ impl Fight {
         (self.steps, self.ticks, self.done, self.returned) = (0, 0, false, 0.0);
         (self.dealt_boss, self.taken_all, self.minion_kills, self.ate_all, self.drank_all) = (0, 0, 0, 0, 0);
         (self.respec, self.reattack, self.prayed, self.taken, self.taken_by, self.ninc) = (false, -1, [0.0; 3], 0, [0; 8], 0);
-        (self.form, self.downed) = (0, [false; SLOTS]);
+        (self.form, self.downed) = (0, [false; TEAM_SLOTS]);
         self.last_hp = self.p.hp;
         self.ev = [0.0; 7];
     }
@@ -1169,7 +1190,7 @@ impl Fight {
 
     /// Boss.begin, after the step's tick: the hitpoints, food and doses the step's settle counts from.
     fn first(&mut self) {
-        for s in 0..SLOTS {
+        for s in 0..self.seen() {
             self.hp[s] = self.in_slot(s).map_or(0, |k| self.mobs[k].hp);
         }
         self.food = self.p.food();
@@ -1416,6 +1437,24 @@ impl Fight {
         if self.ninc < self.inc.len() {
             self.inc[self.ninc] = s;
             self.ninc += 1;
+        }
+    }
+
+    /// Boss.struck: a staged boss's hit by hand (BossHits.strike: the King's specials, the Six's) as it goes out from mob
+    /// `k` at the player in focus, a special on its way; one of a style (0 melee, 1 ranged, 2 magic) is the mob's swing,
+    /// in the prayer correctness by the overhead now and the damage by source `src`; one of none goes through every prayer.
+    pub fn struck(&mut self, k: usize, style: Option<i32>, hit: i32, delay: i32, most: i32, src: usize) {
+        let s = Swing { tick: self.tick, style: style.unwrap_or(0), lands: self.tick + delay, damage: hit, special: true, area: false, through: style.is_none(), max: most };
+        match style {
+            Some(st) => {
+                let prayed = self.p.praying(OVERHEADS[2 - st as usize]);
+                self.swung(k, s, Some(prayed), Some(src));
+            }
+            None if self.ninc < self.inc.len() => {
+                self.inc[self.ninc] = s;
+                self.ninc += 1;
+            }
+            None => {}
         }
     }
 
@@ -2088,11 +2127,15 @@ impl Fight {
         let est = est.min(self.mobs[k].hp);
         self.mobs[k].hp -= est;
         if est > 0 {
-            self.mobs[k].log[self.me] += est;
+            let m = &mut self.mobs[k];
+            if m.log[self.me] == 0 {
+                m.first[self.me] = 1 + m.first.iter().filter(|&&x| x > 0).count() as u8;
+            }
+            m.log[self.me] += est;
         }
         if self.mobs[k].hp <= 0 {
-            let log = std::mem::take(&mut self.mobs[k].log);
-            let killer = (0..self.np).fold(0, |best, i| if log[i] > log[best] { i } else { best });
+            let (log, first) = (std::mem::take(&mut self.mobs[k].log), std::mem::take(&mut self.mobs[k].first));
+            let killer = (0..self.np).fold(0, |best, i| if log[i] > log[best] || (log[i] > 0 && log[i] == log[best] && first[i] < first[best]) { i } else { best });
             if log[killer] > 0 {
                 if killer == self.me { self.p.combat_time = -100 } else { self.bench[killer].p.combat_time = -100 }
             }
@@ -3605,9 +3648,12 @@ impl Fight {
     // ---- the space ----
 
     /// Boss.destination: where move `m` walks to (none: no move, the boss gone, or already there).
-    fn destination(&self, mv: i32) -> Option<(i32, i32)> {
+    pub fn destination(&self, mv: i32) -> Option<(i32, i32)> {
         let g = self.general();
         let me = self.p.w.at();
+        if let Some(st) = self.lair.stage() {
+            return st.destination(self, mv).filter(|&t| t != me);
+        }
         let boss = if self.alive(0) { Some(self.mobs[self.slots[0].unwrap()].w.at()) } else { None };
         let inside = |x: i32, y: i32| (x.clamp(0, g.chamber.0), y.clamp(0, g.chamber.1));
         let to = match mv {
@@ -3629,7 +3675,7 @@ impl Fight {
     }
 
     /// Whether the player's melee reaches mob `k` now: next to its footprint, not diagonally, not under it.
-    fn reach(&self, k: usize) -> bool {
+    pub fn reach(&self, k: usize) -> bool {
         let m = &self.mobs[k];
         let (s, (x, y), (nx, ny)) = (m.size, self.p.w.at(), m.w.at());
         let in_x = x >= nx && x < nx + s;
@@ -3644,7 +3690,7 @@ impl Fight {
     }
 
     /// Boss.inRange: melee next to it, ranged 1-7 tiles off its footprint.
-    fn in_range(&self, k: usize) -> bool {
+    pub fn in_range(&self, k: usize) -> bool {
         let magic = self.kit().spell > 0 && !self.second;
         if !self.ranged_set() && !magic {
             return self.reach(k);
@@ -3674,17 +3720,18 @@ impl Fight {
         let g = self.general();
         let live = !p.dead;
         let i = |v: bool| v as i8;
-        let targets: [bool; SLOTS] = std::array::from_fn(|s| live && self.alive(s) && (kit.ranged || g.meleeable));
+        let n = self.seen();
+        let targets: [bool; TEAM_SLOTS] = std::array::from_fn(|s| s < n && live && self.alive(s) && (kit.ranged || g.meleeable) && self.lair.reachable(self, s));
         let any = targets.iter().any(|&t| t);
         let pts = p.prayer_points > 0.0;
         m[0] = 1;
         m[1] = i(any && kit.main.iter().filter(|&&id| id > 0).all(|&id| p.has(id)));
         m[2] = i(any && p.spec_ok(kit));
         m[3] = 1;
-        for s in 0..SLOTS {
+        for s in 0..n {
             m[4 + s] = i(targets[s]);
         }
-        let c = 4 + SLOTS;
+        let c = 4 + n;
         m[c] = 1;
         for k in 0..3 {
             m[c + 1 + k] = i(live && pts && !p.praying(OVERHEADS[k]));
@@ -3709,8 +3756,10 @@ impl Fight {
         m[c + 3] = i(live && hurt && fish > 0 && combos > 0 && p.can_eat(tick));
         let c = c + 4;
         m[c] = 1;
+        // a team fight holds a player in place (the King's goo, a pin, a stun): no step then
+        let free = self.lair.stage().map_or(true, |st| st.held_ticks(self, self.me) == 0);
         for mv in 1..5 {
-            m[c + mv as usize] = i(live && self.destination(mv).is_some());
+            m[c + mv as usize] = i(live && free && self.destination(mv).is_some());
         }
     }
 
@@ -3733,7 +3782,7 @@ impl Fight {
         let kit = self.kit();
         let g = self.general();
         let attack = if (1..=2).contains(&a[0]) { a[0] } else { 0 };
-        let target = if attack > 0 && (1..=SLOTS as i32).contains(&a[1]) && self.alive(a[1] as usize - 1) && (kit.ranged || g.meleeable) { self.in_slot(a[1] as usize - 1) } else { None };
+        let target = if attack > 0 && (1..=self.seen() as i32).contains(&a[1]) && self.alive(a[1] as usize - 1) && (kit.ranged || g.meleeable) { self.in_slot(a[1] as usize - 1) } else { None };
         let mut wielded = false;
         // R30 (c): the set head picks the set the attack head's main option wields; without an attack, its items now (an
         // attack under way starts again at the step's end, as a wield clears it)
@@ -3876,7 +3925,7 @@ impl Fight {
             self.form = self.form.max(g.form_ids.iter().position(|&id| id == self.mobs[k].id && id > 0).unwrap_or(0) as i32);
         }
         let (mut dealt_boss, mut dealt_minions, mut kills) = (0, 0, 0);
-        for s in 0..SLOTS {
+        for s in 0..self.seen() {
             let now = if self.alive(s) { self.mobs[self.slots[s].unwrap()].hp } else { 0 };
             let fell = (self.hp[s] - now).max(0);
             if g.kings > 1 && s < g.kings as usize {
@@ -4007,8 +4056,9 @@ impl Fight {
         put(row, wait(p.next_consume + 1, 3));
         put(row, wait(p.next_drink + 1, 3));
         put(row, b(attacking));
-        let target = if attacking { (0..SLOTS).find(|&s| self.slots[s] == Some(p.c.victim as usize - 1)).map_or(0, |s| s + 1) } else { 0 };
-        for k in 0..1 + SLOTS {
+        let n = self.seen();
+        let target = if attacking { (0..n).find(|&s| self.slots[s] == Some(p.c.victim as usize - 1)).map_or(0, |s| s + 1) } else { 0 };
+        for k in 0..1 + n {
             put(row, b(k == target));
         }
         for o in OVERHEADS {
@@ -4062,7 +4112,7 @@ impl Fight {
         put(row, kit.spec_cost as f64 / 100.0);
         kind(row, &mut put, inc.first());
         // npcs
-        for s in 0..SLOTS {
+        for s in 0..n {
             let Some(k) = self.in_slot(s) else {
                 for _ in 0..NPC_COLS {
                     put(row, 0.0);
@@ -4200,7 +4250,13 @@ impl crate::seat::Room for Fight {
         crate::seat::BOSSES.iter().position(|&k| k == self.general().key).unwrap_or(0)
     }
     fn layout(&self) -> crate::seat::Layout {
-        crate::seat::Layout::Pvm
+        if self.lair.stage().is_some() { crate::seat::Layout::Team } else { crate::seat::Layout::Pvm }
+    }
+    fn fight(&self) -> Option<&Fight> {
+        Some(self)
+    }
+    fn fight_mut(&mut self) -> Option<&mut Fight> {
+        Some(self)
     }
     fn width(&self) -> usize {
         ROW
@@ -4218,7 +4274,7 @@ impl crate::seat::Room for Fight {
         self.general().kings as usize
     }
     fn targets(&self) -> usize {
-        SLOTS
+        self.seen()
     }
     fn potions(&self) -> usize {
         8
@@ -4431,7 +4487,8 @@ impl crate::seat::Room for Fight {
         self.taken_by
     }
     fn show(&mut self, dealt_boss: i32, taken_all: i32, minion_kills: i32, ev: [f64; 7], form: i32, downed: [bool; 5]) {
-        (self.dealt_boss, self.taken_all, self.minion_kills, self.ev, self.form, self.downed) = (dealt_boss, taken_all, minion_kills, ev, form, downed);
+        (self.dealt_boss, self.taken_all, self.minion_kills, self.ev, self.form) = (dealt_boss, taken_all, minion_kills, ev, form);
+        self.downed[..5].copy_from_slice(&downed);
     }
     fn observe(&self, row: &mut [f32]) {
         Fight::observe(self, row);

@@ -125,8 +125,10 @@ kernel-trained checkpoint plays unchanged in the live game.
 - **Transfer.** A kernel-trained policy scored on the engine: the released model's sixteen Duel Arena tiers land in the
   same Elo bands on the engine as in the kernel (`experiments.jsonl` `r39-wall-tiers`).
 - **Known gaps** (the engine is right where they differ): the boss seat's long trip replays to step 1,123 of 1,500 and
-  the Wilderness file to 1,094 of 1,100; the Fight Pit's first-out split differs by a few points; Rise of the Six is
-  not at parity and has no kernel task; the Kalphite King's team fight has none yet.
+  the Wilderness file to 1,094 of 1,100; the Fight Pit's first-out split differs by a few points; the Kalphite King's
+  and the Six's team fights hold in distribution only (their content rolls outside a pair's Rolls, so no tick-for-tick
+  replay), and against a world the noisy baseline's short episodes still differ: the King's seats take about a tenth
+  less damage, the Six's deal about a fifth more.
 
 </details>
 
@@ -152,7 +154,7 @@ The weights are not in the repository: download
 `https://osrs-academy.org/research/files/models/r39-v4p-s2-u01114.pt` (sha256
 `6a744d3a035342c05573601239ca4091cb1b24395cb1cac06f3c856ad46d9ccc`; `index.json`, `SHA256SUMS` and this card are beside
 it under `/research/files/`). The weights are licensed **CC BY 4.0** (`LICENSE-weights.txt` there has the attribution to
-give); the code is MIT, the kernel AGPL-3.0 (Licence, below). What is hosted is these files and, as the public benchmark, the Duel Arena's wall of
+give); the code is MIT, the kernel AGPL-3.0 (the Licence in research/rl/README.md). What is hosted is these files and, as the public benchmark, the Duel Arena's wall of
 champions in the live game; the simulator is not hosted, it runs on your machine.
 
 ```bash
@@ -182,8 +184,10 @@ actions = policy(obs, info["mask"])          # a batch's observation and masks i
 
 Scores of this checkpoint (`experiments.jsonl` `r39-v4-result`, 95% intervals), a different measure from the quick
 start's simpler `eval`. `rs_rl.read` reads every kernel row below at that read's sizes and seeds (Duel and Bosses are the
-engine's, `rs_rl.pvp score` and `rs_rl.boss` on a lockstep world); the scores are the release tree's, and the current
-kernel reads Fist of Guthix lower, 999 [918, 1,085] (`r39-v4-reread`):
+engine's, `rs_rl.pvp score` and `rs_rl.boss` on a lockstep world), and its `score` turns that read's logs into the same
+94 readings. The scores are the release tree's: today's kernel, changed since, reads two rows lower, Fist of Guthix at
+999-1,091 charges in three reads (999 [918, 1,085]) and Any gear at 0.35 [0.31, 0.40], and the release's own readers
+read the same on it (`r39-v4-reread`, `r39-v4-reread-cuda`):
 
 ```bash
 uv run python -m rs_rl.read wild models/r39-v4p-s2-u01114.pt --out read    # read/wild-<who>.log; --device cpu without a GPU

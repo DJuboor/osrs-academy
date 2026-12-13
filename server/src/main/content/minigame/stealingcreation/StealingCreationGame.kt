@@ -146,6 +146,9 @@ class StealingCreationGame(blueTeam: List<Player>, redTeam: List<Player>) {
     private fun enter(p: Player, team: Team) {
         // nothing from outside comes in, by any way in (a stile checks, but a login or a bot can land straight in a pen)
         StealingCreation.storeOwnItems(p)
+        // damage counts from here: a player's impact log lasts until they die, so what it holds from an earlier game or
+        // fight is seen already (each game scores only the damage done in it)
+        damageSeen[p] = HashMap(p.impactHandler.playerImpactLog)
         setAttribute(p, ATTR, this)
         playing.incrementAndGet()
         setAttribute(p, StealingCreation.IN_ARENA, true)

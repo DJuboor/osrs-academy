@@ -86,6 +86,7 @@ object Feed {
             // world's bots never crowd a person or a resident off the page
             val online = Repository.players.filterNotNull().filter { it.isActive }
             Fights.tick(online)
+            LeagueReplays.tick(online)
             LiveMap.tick(online)
             if (subscribers.isEmpty()) return
             val players = capped(online)
@@ -142,15 +143,16 @@ object Feed {
         return out
     }
 
-    /** A player as a replay keeps it: the feed's row with its look every time, leaving [sentLooks] alone. */
+    /** A player as a replay keeps it: the feed's row with its look every time and which way it faces, leaving [sentLooks] alone. */
     internal fun frame(p: Player): Map<String, Any?> {
         val out = linkedMapOf<String, Any?>("n" to Live.key(p), "x" to p.location.x, "y" to p.location.y, "z" to p.location.z,
             "hp" to p.skills.lifepoints, "maxHp" to p.skills.maximumLifepoints, "target" to p.properties.combatPulse.getVictim()?.name, "look" to look(p))
+        p.direction?.let { out["dir"] = it.name.lowercase() }
         shown(p, out)
         return out
     }
 
-    private fun npc(n: NPC): Map<String, Any?> {
+    internal fun npc(n: NPC): Map<String, Any?> {
         val out = linkedMapOf<String, Any?>(
             "n" to "#${n.index}", "id" to n.id, "name" to n.name, "x" to n.location.x, "y" to n.location.y, "z" to n.location.z,
             "hp" to n.skills.lifepoints, "maxHp" to n.skills.maximumLifepoints,

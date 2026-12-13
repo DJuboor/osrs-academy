@@ -1,10 +1,11 @@
 /* academy: the dock, as the game's side tabs: its tabs at the bottom right and the one box open above them, in a
-   column nothing else shares */
+   column nothing else shares; the box takes what height the stones leave and scrolls inside itself, so at any window
+   height the stones stay on screen */
 .live-hud {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    bottom: 10px;
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
     width: 250px;
     display: flex;
     flex-direction: column;
@@ -35,6 +36,15 @@
     align-self: flex-end;
     gap: 6px;
     flex: none;
+    width: max-content; /* one line: a full row reaches left past the column rather than wrap */
+}
+
+/* the Info stone: a square "?" */
+.live-tab.live-info {
+    justify-content: center;
+    box-sizing: border-box;
+    width: 32px;
+    padding: 0;
 }
 
 .live-tab {
@@ -44,6 +54,7 @@
     padding: 0 8px;
     cursor: pointer;
     font-family: "OSRS Bold", ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: nowrap; /* one line each: a stone never grows taller than its row */
     user-select: none;
 }
 
@@ -58,7 +69,7 @@
 }
 
 .live-panel.live-box {
-    max-height: min(100%, 60vh);
+    max-height: min(100%, 60dvh);
     overflow: hidden;
 }
 
@@ -242,7 +253,7 @@
     white-space: nowrap;
 }
 
-.live-worlds .live-button.on {
+.live-button.on {
     color: #ffff00;
     border-color: #ff981f;
 }
@@ -273,19 +284,10 @@
 }
 
 /* academy: the way back to the website, under the minimap in the dock's style */
+/* the link home: a stone first in the dock's row, as the tabs are */
 .live-home {
-    display: inline-block;
-    margin-top: 4px;
-    padding: 0 8px;
-    font-family: "OSRS Bold", ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 16px;
-    color: #ff981f;
-    text-shadow: 1px 1px 0 black;
+    color: inherit;
     text-decoration: none;
-}
-
-.live-home:hover {
-    color: #ffff00;
 }
 
 /* academy: the followed player's side panel: the game's own frame alone, a line naming them over it */

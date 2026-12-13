@@ -1,0 +1,209 @@
+package core.live
+
+import TestUtils
+import core.game.node.entity.impl.Projectile
+import core.game.node.entity.npc.NPC
+import core.game.node.item.Item
+import core.game.world.map.Location
+import org.json.simple.JSONValue
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import platform.agent.Mcp
+import platform.live.LeagueReplays
+import platform.live.Live
+import platform.live.Replays
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.zip.GZIPInputStream
+
+/**
+ * The League's replays (platform.live.LeagueReplays): picked by rule, kept while reachable, served publicly only when
+ * they are a kept League replay, and a team game's or boss fight's frames carrying every player and NPC around its seats.
+ */
+@Suppress("UNCHECKED_CAST")
+class LeagueReplaysTest {
+    companion object {
+        init { TestUtils.preTestSetup() }
+        private const val DAY = 86_400_000L
+        private val served: Unit by lazy { Live.register(); Mcp.start(0) }
+    }
+
+    private val now = 100 * DAY
+
+    private fun match(id: String, a: String, b: String, winner: String?, ra: Double? = 1000.0, rb: Double? = 1000.0, left: Int? = null, ticks: Int = 100,
+                      ago: Long = 0, extra: Map<String, Any?> = emptyMap()): Map<String, Any?> =
+        linkedMapOf<String, Any?>("id" to id, "source" to "ladder", "arena" to "duel-kits", "a" to a, "b" to b, "winner" to winner, "at" to now - ago, "ticks" to ticks,
+            "replay" to true, "ra" to ra, "rb" to rb, "left" to left) + extra
+
+    private fun root(): File = java.nio.file.Files.createTempDirectory("league").toFile().also { LeagueReplays.root = it; LeagueReplays.reload() }
+
+    @Test
+    fun picksRankByInterestEachWithItsReason() {
+        val rs = listOf(
+            match("plain", "x/a@1", "x/b@1", "x/a@1"),
+            match("upset", "x/low@1", "x/high@1", "x/low@1", ra = 1000.0, rb = 1300.0),
+            match("close", "x/a@1", "x/b@1", "x/a@1", left = 2),
+            match("top", "x/c@1", "x/d@1", "x/c@1", ra = 1500.0, rb = 1450.0),
+            match("new", "x/fresh@1", "anchor:scripted", "anchor:scripted", ra = null),
+            match("long", "x/a@1", "x/b@1", null, ticks = 900),
+            match("old-upset", "x/low@1", "x/high@1", "x/low@1", ra = 1000.0, rb = 1300.0, ago = 9 * DAY),
+        )
+        val picks = LeagueReplays.picks(rs, now)
+        val why = picks.associate { it.r["id"] to it.why }
+        assertEquals(mapOf("upset" to "upset", "close" to "closest", "top" to "top pair", "new" to "new entrant", "long" to "longest", "old-upset" to "upset"), why,
+            "a plain win has no reason; the rest each theirs")
+        assertEquals(listOf("upset", "close", "top"), picks.take(3).map { it.r["id"] }, "a 300-point upset first, then a win on 2 hp, then a pair of 1450s")
+        assertTrue(picks.indexOfFirst { it.r["id"] == "old-upset" } > picks.indexOfFirst { it.r["id"] == "upset" }, "the same upset nine days old is worth less")
+        assertEquals(10, LeagueReplays.picks((1..30).map { match("u$it", "x/low@1", "x/high@1", "x/low@1", rb = 1200.0 + it) }, now).size, "ten at most")
+    }
+
+    @Test
+    fun aBotsFivePicksFollowTheRules() {
+        val rs = listOf(
+            match("beat-strong", "x/me@1", "x/strong@1", "x/me@1", ra = 1100.0, rb = 1400.0, left = 40, ago = 50),
+            match("lost-weak", "x/weak@1", "x/me@2", "x/weak@1", ra = 900.0, rb = 1200.0, left = 30, ago = 40),
+            match("beat-weak-close", "x/me@2", "x/weak@1", "x/me@2", ra = 1200.0, rb = 900.0, left = 3, ago = 30),
+            match("lost-strong", "x/me@2", "x/strong@1", "x/strong@1", ra = 1200.0, rb = 1400.0, left = 20, ago = 20),
+            match("latest", "x/me@2", "x/mid@1", "x/me@2", ra = 1200.0, rb = 1150.0, left = 50, ago = 10),
+            match("others", "x/weak@1", "x/strong@1", "x/strong@1"),
+        )
+        val picks = LeagueReplays.botPicks("me", rs).associate { it.why to it.r["id"] }
+        assertEquals(linkedMapOf("latest" to "latest", "best win" to "beat-strong", "worst loss" to "lost-weak", "closest" to "beat-weak-close"), picks.filterKeys { it != "upset" },
+            "its versions together: the latest, the win over the highest rating, the loss to the lowest, the fewest hitpoints left")
+        assertFalse("upset" in picks, "its upset (beat-strong) is already its best win: each match once")
+        assertTrue(LeagueReplays.botPicks("me", rs).none { it.r["id"] == "others" })
+    }
+
+    @Test
+    fun keptWhileReachableTheRestAfterAWeek() {
+        val week = LeagueReplays.WEEK
+        val rs = ArrayList<Map<String, Any?>>()
+        // twelve old matches of one pair: their last ten stay, and their picks among them
+        for (i in 1..12) rs.add(match("me$i", "x/me@1", "x/foe@1", "x/me@1", ago = week + (13 - i) * DAY))
+        rs.add(match("old-foes", "x/p@1", "x/q@1", "x/p@1", ago = week + 30 * DAY)) // p's and q's only match: reachable as their picks
+        rs.add(match("tour", "x/r@1", "x/s@1", "x/r@1", ago = week * 3, extra = mapOf("tournament" to "t1", "round" to "final")))
+        rs.add(linkedMapOf("id" to "bench-old", "source" to "bench", "arena" to "jad", "a" to "tick", "which" to "best", "at" to now - week * 2, "replay" to true))
+        rs.add(linkedMapOf("id" to "bench-new", "source" to "bench", "arena" to "jad", "a" to "tick", "which" to "best", "at" to now - week - DAY, "replay" to true))
+        val files = rs.associate { it["id"].toString() to longArrayOf(it["at"] as Long, 100L) } + ("orphan" to longArrayOf(now - week - 1, 100L)) + ("seen" to longArrayOf(0L, 100L)) + ("fresh" to longArrayOf(now - DAY, 100L))
+        val keep = LeagueReplays.keep(rs, files, setOf("seen"), now)
+        assertTrue((3..12).all { "me$it" in keep }, "the bots' last ten")
+        assertFalse("me1" in keep || "me2" in keep, "its older ones, past a week and no pick")
+        assertTrue("old-foes" in keep, "a bot's pick (its latest)")
+        assertTrue("tour" in keep, "a tournament's")
+        assertTrue("fresh" in keep, "under a week")
+        assertTrue("bench-new" in keep && "bench-old" !in keep, "a Bench run while it is its task's latest")
+        assertTrue("seen" in keep, "one someone opened")
+        assertFalse("orphan" in keep, "a file with no reach, past a week")
+        // past the cap the oldest go, the young before the reachable
+        val capped = LeagueReplays.keep(rs, files, setOf("seen"), now, cap = 100L * (keep.size - 1))
+        assertEquals(keep - "fresh", capped)
+    }
+
+    @Test
+    fun thePublicRouteServesAKeptLeagueReplayAndNothingElse() {
+        served
+        root()
+        val port = Mcp.port!!
+        fun get(path: String): Pair<Int, String> {
+            val c = URL("http://127.0.0.1:$port$path").openConnection() as HttpURLConnection
+            return c.responseCode to (if (c.responseCode < 400) c.inputStream.bufferedReader().readText() else "")
+        }
+        val frames = listOf(mapOf("t" to 0, "e" to listOf(mapOf("n" to "ironbot"), mapOf("n" to "anchor_bot")), "k" to null))
+        Replays.save("f-plain-1", mapOf("id" to "f-plain-1", "a" to "x", "b" to "y", "frames" to frames))
+        Replays.save("f-league-1", mapOf("id" to "f-league-1", "a" to "ironbot", "b" to "anchor_bot", "actors" to mapOf("ironbot" to "person"), "stake" to 5, "frames" to frames))
+        val at = System.currentTimeMillis()
+        LeagueReplays.ladder("duel-kits", "acct/iron clad@1", "anchor:scripted", "acct/iron clad@1", 120, "f-league-1", at, mapOf("match" to "m-1", "left" to 4, "sides" to mapOf("ironbot" to "acct/iron clad@1", "anchor_bot" to "anchor:scripted")), null, 1000.0)
+        var code = 404
+        for (i in 0 until 50) { code = get("/api/league/replay?id=f-league-1").first; if (code == 200) break; Thread.sleep(100) }
+        assertEquals(200, code, "a League match's replay, once moved in")
+        val body = JSONValue.parse(get("/api/league/replay?id=f-league-1").second) as Map<String, Any?>
+        assertEquals(1, (body["frames"] as List<*>).size)
+        assertEquals(mapOf("source" to "ladder", "arena" to "duel-kits", "a" to "iron clad v1", "b" to "Scripted bots", "winner" to "iron clad v1"),
+            (body["league"] as Map<String, Any?>).filterValues { it != null })
+        assertFalse("actors" in body || "stake" in body, "nothing of who plays a side or what was staked")
+        assertEquals(mapOf("anchor_bot" to 1000L), body["ratings"], "each rated fighter's rating before it, by the character the frames name")
+        assertFalse(get("/api/league/replay?id=f-league-1").second.contains("acct"), "nothing of the account")
+        assertEquals(404, get("/api/league/replay?id=f-plain-1").first, "a fight that was no League match")
+        assertEquals(404, get("/api/league/replay?id=nothing").first)
+        assertEquals(404, get("/api/league/replay?id=../replays/f-plain-1").first)
+        LeagueReplays.flush()
+        assertTrue(File(LeagueReplays.root, "opened.txt").readText().contains("f-league-1"), "an open marks it kept")
+
+        val picks = JSONValue.parse(get("/api/league/replays?view=picks").second) as Map<String, Any?>
+        val item = (picks["items"] as List<Map<String, Any?>>).single()
+        assertEquals(mapOf("id" to "f-league-1", "title" to "iron clad v1 beat Scripted bots", "why" to "closest", "icon" to 4151L, "arena" to "duel-kits",
+            "a" to "iron clad v1", "b" to "Scripted bots", "winner" to "iron clad v1", "at" to at, "ticks" to 120L), item)
+        assertEquals(emptyList<Any>(), picks["live"])
+        val bot = JSONValue.parse(get("/api/league/replays?view=bot&name=Iron%20Clad").second) as Map<String, Any?>
+        assertEquals(listOf("latest"), (bot["items"] as List<Map<String, Any?>>).map { it["why"] })
+        assertEquals("1-0", (bot["bot"] as Map<String, Any?>)["wl"])
+        assertTrue(File(LeagueReplays.root, "results.jsonl").readText().contains("f-league-1"), "the result on the record")
+    }
+
+    @Test
+    fun aSceneFrameCarriesEverySeatBystanderAndNpcAroundItEachTick() {
+        root()
+        val seats = listOf(TestUtils.getMockPlayer("pitseat1"), TestUtils.getMockPlayer("pitseat2"))
+        val near = TestUtils.getMockPlayer("pitnear")
+        val far = TestUtils.getMockPlayer("pitfar")
+        val boss = NPC.create(6260, Location.create(2402, 5160, 0)) // General Graardor
+        val minion = NPC.create(6263, Location.create(2398, 5158, 0)) // Sergeant Steelwill
+        try {
+            seats[0].location = Location.create(2400, 5160, 0); seats[1].location = Location.create(2405, 5162, 0)
+            near.location = Location.create(2410, 5165, 0); far.location = Location.create(2600, 5165, 0)
+            boss.init(); minion.init()
+            val s = LeagueReplays.record(listOf("PitSeat1", "pitseat2"), mapOf("task" to "fight-pit", "bot" to "tick", "opponent" to "baseline", "seed" to 3, "which" to "best"))
+            val online = seats + near + far
+            LeagueReplays.tick(online)
+            Projectile.ranged(boss, seats[0], 1200, 0, 0, 46, 1).send() // Graardor's rocks
+            LeagueReplays.tick(online)
+            seats[0].location = Location.create(2402, 5161, 0) // ran two tiles
+            seats[0].inventory.add(Item(385, 3)) // three sharks
+            LeagueReplays.tick(online)
+            val out = LeagueReplays.finish(s.id, "tick", 1.0, null)
+            assertEquals(3, out["ticks"])
+            LeagueReplays.flush()
+            val body = JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>
+            val frames = body["frames"] as List<Map<String, Any?>>
+            assertEquals(setOf("pitseat1", "pitseat2", "pitnear"), (frames[0]["e"] as List<Map<String, Any?>>).map { it["n"] }.toSet(), "every player near a seat, none far off")
+            for (f in frames) assertTrue((f["n"] as List<Map<String, Any?>>).map { it["id"] }.containsAll(listOf(6260L, 6263L)), "the boss and its minion every tick: ${f["n"]}")
+            val n = (frames[0]["n"] as List<Map<String, Any?>>).first { it["id"] == 6263L && it["x"] == 2398L }
+            assertTrue(n["hp"] is Number && n["maxHp"] is Number && n["x"] == 2398L && n["dir"] is String, "the minion with its place, facing and hitpoints: $n")
+            val rock = (frames[1]["p"] as List<Map<String, Any?>>).single()
+            assertEquals(listOf(1200L, "#${boss.index}", "pitseat1"), listOf(rock["id"], rock["from"], rock["at"]), "the projectile on the tick it was sent: $rock")
+            assertNull(frames[0]["p"])
+            fun seat(i: Int) = (frames[i]["e"] as List<Map<String, Any?>>).single { it["n"] == "pitseat1" }
+            assertEquals(listOf(2400L, 2402L), listOf(seat(1)["x"], seat(2)["x"]), "a seat's place every tick")
+            assertEquals(setOf("pitseat1", "pitseat2"), (frames[0]["k"] as Map<String, Any?>).keys, "only the seats' kits")
+            assertNull(frames[1]["k"], "an unchanged kit is not kept again")
+            val pack = ((frames[2]["k"] as Map<String, Any?>)["pitseat1"] as Map<String, Any?>)["inventory"] as List<Map<String, Any?>>
+            assertEquals(listOf(1L, 1L, 1L), pack.filter { it["id"] == 385L }.map { it["count"] }, "the pack again when it changed, with ids and counts")
+            assertEquals("tick", (body["league"] as Map<String, Any?>)["a"])
+            val bench = LeagueReplays.view("bench", null, null)
+            assertEquals(listOf("Fight Pit: tick v baseline"), (bench["items"] as List<Map<String, Any?>>).map { it["title"] })
+        } finally {
+            boss.clear(); minion.clear()
+            (seats + near + far).forEach { it.close() }
+        }
+    }
+
+    @Test
+    fun aSceneEndsAFallAfterItsSeatDies() {
+        root()
+        val seat = TestUtils.getMockPlayer("fallseat")
+        try {
+            seat.location = Location.create(2870, 5358, 2)
+            val s = LeagueReplays.record(listOf("fallseat"), mapOf("task" to "graardor", "bot" to "tick", "opponent" to "general graardor"))
+            LeagueReplays.tick(listOf(seat))
+            seat.skills.setLifepoints(0)
+            repeat(20) { LeagueReplays.tick(listOf(seat)) }
+            assertEquals(2 + LeagueReplays.FALL, LeagueReplays.finish(s.id, null, 0.0, null)["ticks"], "the death's tick and the fall, not the walk from the respawn")
+        } finally {
+            seat.close()
+        }
+    }
+}
