@@ -67,6 +67,8 @@ export const SIDE_COLOURS = ["#f2555a", "#5aa8f2", "#5ad27a", "#f2c84b", "#c27af
 export const NPC_COLOUR = "#ffff00";
 const TICK_MS = 600;
 const CYCLE_MS = 20; // the client's cycle
+const HIT_MS = 70 * CYCLE_MS; // a hitsplat shows 70 cycles (rt4 PathingEntity.addHit)
+const BAR_MS = 300 * CYCLE_MS; // the health bar 300 cycles after a hit (rt4 Protocol: hitpointsBarVisibleUntil)
 const LAST_TICK_MS = 10000; // the knockout's tick plays on this long once the replay ends: the death falls whole
 const HEADS = [
     "Protect From Melee",
@@ -89,7 +91,7 @@ const PIVOT = 96; // fine units above the feet
 const COUNT = ["3", "2", "1", "FIGHT!"];
 const HEAD = 2.05; // tiles above the ground the health bar sits (an NPC's lower)
 
-type Hit = { damage: number; type: number; at: number };
+type Hit = { damage: number; type: number; at: number; slot: number };
 type Track = {
     x1: number;
     z1: number;
@@ -503,10 +505,20 @@ export class Replay {
     /** What this tick showed of an entity that the panels and overlays read: the hits that land. (Its animations and
      *  movement are the client's: applyTick.) */
     private shown(t: Track, e: Entity, now: number): void {
-        t.hits = e.hits?.length
-            ? e.hits.map((h) => ({ damage: h.damage, type: h.type, at: now }))
-            : t.hits.filter((h) => now - h.at < 1500);
+        // the client's four hitsplat slots (rt4 PathingEntity.addHit): a hit takes the first free one for 70 cycles;
+        // with all four showing it is not drawn
+        const hits = t.hits.filter((h) => this.showing(h, now));
+        for (const h of e.hits ?? []) {
+            const slot = [0, 1, 2, 3].find((k) => !hits.some((o) => o.slot === k));
+            if (slot !== undefined) hits.push({ damage: h.damage, type: h.type, at: now, slot });
+        }
+        t.hits = hits;
         if (e.hits?.length) t.hitAt = now;
+    }
+
+    /** Whether a hitsplat still shows: its 70 cycles at the speed played. */
+    private showing(h: Hit, now: number): boolean {
+        return (now - h.at) * this.speed < HIT_MS;
     }
 
     /** Where an entity stands now (tiles): where the client has walked it. */
@@ -975,7 +987,7 @@ export class Replay {
             if (!top) continue;
             // the health bar over the head for a few seconds after the last hit, 30 x 5 as the client draws it
             const max = t.e.maxHp || 0;
-            const barred = max > 0 && now - t.hitAt < 5000;
+            const barred = max > 0 && (now - t.hitAt) * this.speed < BAR_MS;
             if (barred) {
                 const bx = Math.round(top[0] - 15),
                     by = Math.round(top[1] - 18);
@@ -1025,12 +1037,14 @@ export class Replay {
                 ctx.fillStyle = "#ffff00";
                 ctx.fillText(t.said.text, top[0], y);
             }
-            // hitsplats: the hitmark sprite (298: miss, hit, poison, ...) with the damage on it, up to four around the chest
+            // hitsplats: the hitmark sprite (298: miss, hit, poison, ...) with the damage on it, in the client's four slots
+            // round the chest (rt4 ScriptRunner: slot 1 20 px up, 2 and 3 10 px up and 15 px to each side)
             const chest = project(npc ? 0.6 * size : 1.0);
-            if (!chest || !t.hits.length) continue;
+            const hits = t.hits.filter((h) => this.showing(h, now));
+            if (!chest || !hits.length) continue;
             ctx.font = "16px 'OSRS Small', sans-serif";
             ctx.textBaseline = "middle";
-            t.hits.slice(-4).forEach((hit, k) => {
+            hits.forEach((hit) => {
                 const im = this.image(
                     `298_${
                         hit.damage > 0 || hit.type > 1 ? Math.min(4, Math.max(1, hit.type)) : 0
@@ -1038,10 +1052,10 @@ export class Replay {
                 );
                 const [dx, dy] = [
                     [0, 0],
-                    [0, -14],
-                    [-12, -7],
-                    [12, -7],
-                ][k];
+                    [0, -20],
+                    [-15, -10],
+                    [15, -10],
+                ][hit.slot];
                 const hx = Math.round(chest[0] + dx),
                     hy = Math.round(chest[1] + dy);
                 if (im.complete && im.naturalWidth) ctx.drawImage(im, hx - 12, hy - 12);
