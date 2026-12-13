@@ -7,6 +7,8 @@
 #                               replaces at `go`: it does the static part of its boot and holds (platform.live.Standby)
 #   go <world>                  once the running server has saved (the update's countdown): it is stopped and the standby
 #                               goes on and binds the ports; fails, the standby removed, where `up <world>` is the way
+#   moved <world>               the commit the world's server runs and, after it, why it would restart for this commit
+#                               (a path that moved, its configuration); that commit alone when it runs this one's equal
 #   status [silence <check> [hours]|unsilence <check>|test]   what runs, its ports and build, and the host's check (monitor.py)
 #   logs <world|wiki|viewer|residents|copilot|model>   follow a log
 #   secret <NAME>               print one of the host's secrets (the harness's operator token)
@@ -71,16 +73,35 @@ case "$cmd" in
     echo "login_modulus: \"$(on "openssl rsa -in $data/login-rsa.pem -noout -modulus" | cut -d= -f2)\"   # into config.yaml, then: just ship \"...\" (a client ship: older clients are told to restart)"
     exit 0 ;;
   up|build) [[ " all services $worlds " == *" $target "* ]] || unknown "$target" "usage: just up [all|services|<world>]   (worlds of config.yaml: $worlds)" all services $worlds ;;
-  standby|go) [[ " $worlds " == *" $target "* ]] || unknown "$target" "usage: stack.sh $cmd <world>   (worlds of config.yaml: $worlds)" $worlds ;;
-  *) echo "stack.sh: no command '$cmd' (up, build, standby, go, down, status, logs, secret, login-key)"; exit 1 ;;
+  standby|go|moved) [[ " $worlds " == *" $target "* ]] || unknown "$target" "usage: stack.sh $cmd <world>   (worlds of config.yaml: $worlds)" $worlds ;;
+  *) echo "stack.sh: no command '$cmd' (up, build, standby, go, moved, down, status, logs, secret, login-key)"; exit 1 ;;
 esac
+sha=${SHA:-$(git rev-parse --short HEAD)}
+
+# What a world runs from: the server (not its tests or the viewer's tool) with its data and cache, and the deploy files its
+# image, its compose project and its host's cron lines are made from; and its configuration as a start renders it (its
+# config file and environment, the wiki's address, the orb its image carries), whose sum each start leaves in
+# <world>/world.sum. A world started before the sum was kept has none: its configuration is taken as unchanged.
+world_paths=(server ':!server/src/test' ':!server/tools/viewer' deploy/docker ':!deploy/docker/services.yml' deploy/host)
+world_sum() { { cfg conf "$1"; cfg env "$1"; cfg get wiki_url; cfg published orb 2>/dev/null || true; } | shasum | cut -c1-16; }
+moved_world() {
+  local w=$1 host img s r f
+  host=$(cfg host "$w")
+  read -r img s <<<"$(on "echo \"\$(docker inspect -f '{{.Config.Image}}' academy-$w-server-1 2>/dev/null || echo -) \$(cat $data/$w/world.sum 2>/dev/null || echo -)\"" < /dev/null || true)"
+  r=${img#academy:}
+  if [ -z "$r" ] || [ "$r" = - ]; then echo "- no server runs"
+  elif ! git cat-file -e "$r^{commit}" 2>/dev/null; then echo "$r its build is not a commit here"
+  elif f=$(git diff --name-only "$r" "$sha" -- "${world_paths[@]}" | sed -n 1p) && [ -n "$f" ]; then echo "$r $f"
+  elif [ -n "$s" ] && [ "$s" != - ] && [ "$s" != "$(world_sum "$w")" ]; then echo "$r its configuration"
+  else echo "$r"; fi
+}
+[ "$cmd" != moved ] || { moved_world "$target"; exit 0; }
 
 # a clone made in the home directory has data_dir's default name: the builds would be copied into the tree they come from
 [ "$host" != local ] || [ "$(cd "${data/#\~/$HOME}" 2>/dev/null && pwd -P)" != "$(pwd -P)" ] || { echo "up: data_dir ($data) is this checkout: name another directory in config.yaml (data_dir: ~/rs-data)"; exit 1; }
 git diff --quiet HEAD -- server deploy wiki web ||{ echo "up: commit first (a build is named by its commit)"; exit 1; }
 # worlds other machines reach have the host's own login key, never 2009scape's published one (the world refuses that too)
 [ "$cmd" != up ] || cfg login-key-check || exit 1
-sha=${SHA:-$(git rev-parse --short HEAD)}
 b=$data/builds/$sha
 
 # this commit's tree on one host, under builds/<sha>: what its images are built from, and what a world's data and the
@@ -98,6 +119,8 @@ tree_here() {
     --exclude server/data/cache.build --exclude server/data/planner ./ "$b/"
   on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
 }
+# whether the host has this commit's tree whole (tree_here writes the build's commit last)
+tree_there() { on "grep -qsx $sha $b/server/data/academy/build.txt"; }
 # that tree and its server image, built there for that host's own architecture, with the orb (/live) where the host
 # has the research half's published one
 make_here() {
@@ -168,12 +191,13 @@ fetch() {
     # the image is the host user's (the Dockerfile's UID and GID) and the host's architecture's: a build host of another
     # (an arm64 one for an x86 public host) builds it for the host's platform, its compile stages natively (the
     # Dockerfile's $BUILDPLATFORM) and the image's own under QEMU, and needs only the tree; one of the same tags its own
+    # server image; any other image needs only the tree
     local mine theirs plat=""
     mine=$(on 'uname -m; id -u; id -g' | tr '\n' ' '); theirs=$(at "$bhost" on 'uname -m; id -u; id -g' | tr '\n' ' ')
     [ "${mine#* }" = "${theirs#* }" ] || { echo "up: $bhost cannot build for $host: another user id"; exit 1; }
     [ "${mine%% *}" = "${theirs%% *}" ] || plat=linux/$(echo "${mine%% *}" | sed 's/x86_64/amd64/; s/aarch64/arm64/')
-    if [ -n "$plat" ]; then at "$bhost" on "test -f $b/.built" || at "$bhost" tree_here
-    else at "$bhost" on "test -f $b/.built" || at "$bhost" make_here; fi
+    if [ "$target" = server ] && [ -z "$plat" ]; then at "$bhost" on "test -f $b/.built" || at "$bhost" make_here
+    else at "$bhost" on "test -f $b/.built" || at "$bhost" tree_there || at "$bhost" tree_here; fi
     local args=""; case "$target" in server) args="$(at "$bhost" orb_arg)"'--build-arg UID=$(id -u) --build-arg GID=$(id -g)' ;; wiki) args=$(cfg wiki-args) ;; viewer) args="--build-arg BUILD=$sha" ;; esac
     if [ "$target" = server ] && [ -z "$plat" ]; then make="docker tag academy:$sha $ref"
     else make="docker build ${plat:+--platform $plat }-f \$(ls deploy/docker/Dockerfile.legacy 2>/dev/null || echo deploy/docker/Dockerfile) --target $target $args -t $ref . >build-$target.log 2>&1"; fi
@@ -187,9 +211,10 @@ fetch() {
 }
 
 # the build on one host: this commit's tree there and its server image, built there or, with a registry, pulled; and that
-# host's secrets, made once
+# host's secrets, made once. `build_here tree`: the tree alone, all the services need (their compose files and configs)
 build_here() {
-  if ! on "test -f $b/.built"; then
+  if [ "${1:-}" = tree ]; then on "test -f $b/.built" || tree_there || tree_here
+  elif ! on "test -f $b/.built"; then
     if pulls; then echo "up: academy:$sha on $host from $registry"; tree_here; fetch server "academy:$sha"; on "touch $b/.built"
     else make_here; fi
   fi
@@ -272,6 +297,7 @@ up_world() {
     on "cd $d && was=\$($(servers "$w")); env $envs STANDBY=1 GC_LOG=/tmp/gc.log CPU_SHARES=128 DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) \
       docker compose -p academy-$w up -d --no-deps --no-recreate --scale server=2 server >/dev/null && for c in \$($(servers "$w")); do [ \"\$c\" = \"\$was\" ] || echo \$c > $d/standby.id; done"
     on "test -s $d/standby.id" || { echo "standby: no standby container for $w"; exit 3; }
+    on "echo $(world_sum "$w") > $d/world.sum.next"   # the world's at its go
     echo "standby: $w's next server on academy:$sha holds before the live state, beside the running one (stack.sh go $w)"
   else
   # the ports and networks are the net container's (world.yml): a server from before it, which holds them itself, is
@@ -282,6 +308,7 @@ up_world() {
   # as it was restarts onto the data just copied
   on "cd $d && was=\$($(servers "$w")); env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d --remove-orphans >/dev/null \
     && { [ \"\$($(servers "$w"))\" != \"\$was\" ] || docker compose -p academy-$w restart server >/dev/null; } && $(named "$w")"
+  on "echo $(world_sum "$w") > $d/world.sum"
   fi
   # the RL services (services.yml) on this world's network, where its Group Finder and bots reach them by name
   on "for s in rlfight rlseats rlarena; do docker network connect academy-${w}_default \$s >/dev/null 2>&1 || true; done"
@@ -336,6 +363,7 @@ go_world() {
     sleep 1
   done
   echo "go: $w runs academy:$sha: $(on "docker logs --since $((t0 - 5)) $id 2>&1 | grep -o ' started in .*' | tail -1")"
+  on "mv -f $d/world.sum.next $d/world.sum 2>/dev/null || true"
 }
 
 # rl_image's checkpoints (config.py rl-files) into <data_dir>/rl-runs, each one this host lacks fetched from rl_runs_from:
@@ -467,7 +495,7 @@ up_services() {
 # the hosts this target runs on: every one for all and build, config's for the services, a world's own for one world
 case "$cmd/$target" in build/*|*/all) hosts=$(cfg get hosts) ;; */services) hosts=$host ;; *) hosts=$(cfg host "$target") ;; esac
 [ "$cmd" != go ] || { go_world "$target"; exit 0; }
-for h in $hosts; do at "$h" build_here; done
+for h in $hosts; do if [ "$cmd/$target" = up/services ]; then at "$h" build_here tree; else at "$h" build_here; fi; done
 [ "$cmd" = build ] && { echo "built academy:$sha on $hosts"; exit 0; }
 case "$target" in
   all) for w in $worlds; do up_world "$w"; done; up_services ;;

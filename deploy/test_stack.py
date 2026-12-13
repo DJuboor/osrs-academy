@@ -22,6 +22,9 @@ case "$2" in
   "test -f "*/.built) grep -qx "$1" "$STUB/built" ;;
   "test -s "*/standby.id) test -f "$STUB/standby" ;;   # a standby was made (STUB/standby)
   "test -s "*) exit 1 ;;   # no file of rl-runs is there yet
+  "grep -qsx "*) grep -qx "$1" "$STUB/tree" ;;   # a host has this commit's tree once $STUB/tree lists it (its build.txt lists it)
+  "echo "*/build.txt) echo "$1" >> "$STUB/tree" ;;
+  *"{{.Config.Image}}"*) cat "$STUB/running" 2>/dev/null ;;   # the image a world's server runs and the sum of its last start
   "cat "*/standby.id*) cat "$STUB/standby" 2>/dev/null ;;
   *MemAvailable*) cat "$STUB/avail" 2>/dev/null || echo 65536 ;;   # MiB available on the host
   *"{{.State.Running}}"*) echo true ;;
@@ -40,7 +43,8 @@ esac
 STUBS = {
     "ssh": SSH,
     "rsync": '#!/bin/sh\necho "$@" >> "$STUB/rsync.log"\n',
-    "git": f'#!/bin/sh\ncase "$1" in rev-parse) echo {SHA} ;; esac\n',  # a clean tree at this commit
+    # a clean tree at this commit; `git diff --name-only` names $STUB/diff's paths
+    "git": f'#!/bin/sh\ncase "$1" in rev-parse) echo {SHA} ;; diff) [ "$2" != --name-only ] || cat "$STUB/diff" 2>/dev/null ;; esac\n',
     "uv": '#!/bin/sh\nshift 3\nexec "$PYTHON" "$@"\n',  # `uv run -q --script deploy/config.py ...`
 }
 
@@ -66,6 +70,7 @@ def stack(tmp_path):
         (stub / "built").write_text("".join(f"{h}\n" for h in built))
         (stub / "registry").write_text("".join(f"{r}\n" for r in registry))
         (stub / "images").write_text("".join(f"{i}\n" for i in images))
+        (stub / "tree").write_text("")
         env = {**os.environ, "PATH": f"{stub}:{os.environ['PATH']}", "STUB": str(stub), "PYTHON": sys.executable,
                "RA_CONFIG": str(tmp_path / "config.yaml")}
         r = subprocess.run(["bash", str(tree / "deploy/stack.sh"), *args], env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -89,7 +94,7 @@ COMPOSE = f"cd ~/rs/builds/{SHA} && docker compose -p academy-services -f deploy
 
 def test_without_a_registry_a_host_builds_its_own_images_as_before(stack):
     # Given a config that names no registry, and a host without this commit's build that has the pinned orb's image
-    told = stack(HOME + "images: {orb: 'academy-orb:o1'}\n", "up", "services", images=("academy-orb:o1",))
+    told = stack(HOME + "images: {orb: 'academy-orb:o1'}\n", "up", "all", images=("academy-orb:o1",))
     # Then the tree goes to the host and the server image, with that orb, and every service's are built there
     assert told["rsync"] == [f"box:rs/builds/{SHA}/"] and set(told) == {"rsync", "box", "out"}
     assert "docker tag academy-orb:o1 academy-orb" in told["box"] and BUILD.format(orb="--build-arg ORB_IMAGE=academy-orb ") in told["box"]
@@ -100,7 +105,7 @@ def test_without_a_registry_a_host_builds_its_own_images_as_before(stack):
 
 def test_with_a_registry_the_build_host_builds_and_pushes_and_the_host_only_pulls(stack):
     # Given a registry that lacks this commit's images, and no build of it anywhere
-    told = stack(PUBLIC, "up", "services")
+    told = stack(PUBLIC, "up", "all")
     # Then both machines get the tree; the build host builds each image, the wiki with this config's addresses, and pushes it
     assert told["rsync"] == [f"box:rs/builds/{SHA}/", f"builder:rs/builds/{SHA}/"]
     bh, box = " | ".join(told["builder"]), " | ".join(told["box"])
@@ -118,6 +123,31 @@ def test_with_a_registry_the_build_host_builds_and_pushes_and_the_host_only_pull
                       (f"{REGISTRY}/academy-web:{SHA}", "academy-web")):
         assert f"docker pull -q {ref} >/dev/null" in told["box"] and f"docker tag {ref} {name} && docker rmi {ref} >/dev/null" in told["box"]
     assert f"touch ~/rs/builds/{SHA}/.built" in told["box"] and f"{COMPOSE} up -d --remove-orphans >/dev/null" in told["box"]
+
+
+def test_the_services_alone_take_the_tree_and_their_own_images_never_the_servers(stack):
+    # Given a registry without this commit's images, and a ship that brings up the services alone (no world moved)
+    told = stack(PUBLIC, "up", "services")
+    # Then the host and the build host get the tree once each, and only the services' images are built and pulled
+    assert told["rsync"] == [f"box:rs/builds/{SHA}/", f"builder:rs/builds/{SHA}/"]
+    assert not any("--target server" in c or BUILD.format(orb="") in c or f"academy:{SHA}" in c for c in told["builder"] + told["box"])
+    assert f"docker pull -q {REGISTRY}/academy-web:{SHA} >/dev/null" in told["box"] and f"touch ~/rs/builds/{SHA}/.built" not in told["box"]
+
+
+def test_moved_names_what_a_world_runs_and_why_it_would_restart(stack, tmp_path):
+    # Given express running an older build, its start's configuration sum kept or not
+    (tmp_path / "stub/running").write_text("academy:old1234 -\n")
+    # Then with nothing a world runs from moved, it names that build alone
+    assert stack(HOME, "moved", "express")["out"] == "old1234\n"
+    # and a moved server path, or another configuration than its start's, is why it restarts
+    (tmp_path / "stub/diff").write_text("server/src/main/core/Server.kt\n")
+    assert stack(HOME, "moved", "express")["out"] == "old1234 server/src/main/core/Server.kt\n"
+    (tmp_path / "stub/diff").unlink()
+    (tmp_path / "stub/running").write_text("academy:old1234 0000000000000000\n")
+    assert stack(HOME, "moved", "express")["out"] == "old1234 its configuration\n"
+    # and a world with no server restarts
+    (tmp_path / "stub/running").write_text("- -\n")
+    assert stack(HOME, "moved", "express")["out"] == "- no server runs\n"
 
 
 def test_an_image_the_registry_has_is_pulled_and_the_build_host_is_left_alone(stack):

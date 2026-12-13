@@ -45,6 +45,13 @@ world's heap and 1 GiB available beside the other standbys, and one that is not 
 removed and the world restarts plainly (`stack.sh up <world>`), as does a world from before its net container (its
 first `up` stops the server, makes the net container and starts the server in it).
 
+**What a ship does.** Only what the commits since what runs need. A world restarts when what it runs moved since the
+build its server runs (`stack.sh moved <world>`: the server but its tests and the viewer's tool, the deploy files of its
+image and host, or its configuration, whose sum each start leaves in `<world>/world.sum`); the client is built, notarized,
+released and placed when `client/` moved since the last shipped client, each host fetching the jar and zips from the
+release itself; the services rebuild only the images that moved, from the tree alone (no server image). `just ship
+--help` prints what this ship would do; `WORLDS=1` and `CLIENT=1` ship either part all the same.
+
 **The planner's snapshot.** The travel planner's build (the walkable map and the transport graph) is saved at
 `data/planner/snapshot.bin` under a hash of all it reads (the server's jar, the cache, the data tables, the world's config
 and environment); a boot with the same inputs loads it, any other builds and saves anew. Not backed up, never copied.
@@ -197,8 +204,8 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
 ## 🎮 Players' client
 
 Players get the game as a zip that carries its own Java: with a `domain` the website's `/download/`, else the Express
-world's agent layer (`uv run deploy/config.py get downloads_url` prints where). `just ship` rebuilds the Windows and Mac
-zips and places them on every world, and with a `domain` lays the jar, its signature and the zips out for the TLS proxy
+world's agent layer (`uv run deploy/config.py get downloads_url` prints where). A ship whose `client/` moved rebuilds the
+Windows and Mac zips and places them on every world, and with a `domain` lays the jar, its signature and the zips out for the TLS proxy
 (`client_files.py`, `<data_dir>/web/client`, the three newest builds), which serves them from disk so no download
 passes through a world's JVM. Their config is `config.py friends` (`friends:` overrides it).
 
