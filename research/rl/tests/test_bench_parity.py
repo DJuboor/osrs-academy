@@ -2,8 +2,9 @@
 by the kernel (rs_rl.grade.scored) and played on a real-time world as a confirmation plays it (rs_rl.confirm.run), scores
 the same within noise. The engine's rolls are its own, so the two agree in distribution, not fight for fight.
 
-Runs on the host beside a real-time world from this tree, not lean (as the dev world: RS_BENCH_WORLD=http://127.0.0.1:7930,
-ACADEMY_TOKEN its operator token; RS_BENCH_SEEDS seeds a task, default 4)."""
+Runs on the host beside a real-time world from this tree, not lean (as the dev world: RS_BENCH_WORLD=http://127.0.0.1:7938,
+ACADEMY_TOKEN its operator token where it has one; RS_BENCH_SEEDS seeds a task, default 4); each task its own players, so
+the tasks can play at once (deploy/ship/parity.sh, `just research rl parity`)."""
 import json
 import os
 import pathlib
@@ -25,7 +26,10 @@ pytestmark = [pytest.mark.skipif(not built, reason="rl/kernel is not built and c
 FLOOR = 0.35
 
 
-@pytest.mark.parametrize("task", ["zuk", "zilyana", "jad", "graardor", "kalphite-king", "rise-of-the-six", "corp"])
+TASKS = ["zuk", "zilyana", "jad", "graardor", "kalphite-king", "rise-of-the-six", "corp"]
+
+
+@pytest.mark.parametrize("task", TASKS)
 def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(task):
     from rs_rl import confirm
     from rs_rl.botview import Schema, load_bot
@@ -35,7 +39,8 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(task):
     seeds = {**json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text()), "n": SEEDS}
     # When the kernel grades it and the engine plays each seed
     kernel = np.array(scored(task, [Local("baseline", load_bot(str(bot)), Schema(task))], seeds)["baseline"])
-    world = np.array([confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False)["score"]
+    world = np.array([confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,
+                                  player=f"rlpar{TASKS.index(task)}")["score"]
                       for j in range(SEEDS)])
     # Then the means agree within three standard errors of the two
     noise = max(FLOOR, 3 * np.sqrt((kernel.var(ddof=1) + world.var(ddof=1)) / SEEDS))
