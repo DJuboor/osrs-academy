@@ -223,8 +223,9 @@ impl Six {
 
     fn target_for(f: &Fight, s: &State, k: usize) -> Option<usize> {
         let side = west_of(f.mobs[k].w.at());
-        // a player down in his death is in Fight.players until his grave takes him, but n.attack refuses him
-        let near: Vec<usize> = s.order.iter().copied().filter(|&i| !f.player(i).dead).collect();
+        // a player down in his death is in Fight.players until the fight lets him go, and n.attack takes him (the
+        // brother's pulse then ends on a dead victim)
+        let near: Vec<usize> = s.order.clone();
         let mine: Vec<usize> = near.iter().copied().filter(|&i| west_of(f.player(i).w.at()) == side).collect();
         let from = if mine.is_empty() { near } else { mine };
         let c = f.mobs[k].w.at();
@@ -550,20 +551,21 @@ impl Six {
             s.last_kill = now;
         }
         for k in alive(f) {
+            // only a brother out of combat (no one has swung at him for 10 s of game clock: NPC.inCombat), and he takes
+            // his target every tick, though he fights another: CombatPulse.attack switches him, his timer kept
+            if (now - f.mobs[k].swung_at) * 600 < 10_000 {
+                continue;
+            }
+            let Some(p) = Self::target_for(f, s, k) else { continue };
+            f.focus(p);
             // n.attack(it) restarts his one CombatPulse: a stopped one still in the Pulser runs on (pvm's mob_attack
             // would add a second, and they pile up)
             let pulsing = f.q.iter().any(|&e| matches!(e, crate::pvm::Pulse::Combat(w) if w as usize == k + 1));
             if !f.mobs[k].c.running && pulsing {
-                if let Some(p) = Self::target_for(f, s, k) {
-                    f.focus(p);
-                    let m = &mut f.mobs[k];
-                    (m.c.victim, m.vp, m.c.timeout, m.c.running) = (0, p as u8, 0, true);
-                }
-            } else if !f.mobs[k].c.running {
-                if let Some(p) = Self::target_for(f, s, k) {
-                    f.focus(p);
-                    f.mob_attack(k);
-                }
+                let m = &mut f.mobs[k];
+                (m.c.victim, m.vp, m.c.timeout, m.c.running) = (0, p as u8, 0, true);
+            } else {
+                f.mob_attack(k);
             }
         }
         if now >= s.next_special {

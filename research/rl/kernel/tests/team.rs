@@ -190,3 +190,62 @@ fn the_team_fights_far_attackers_reach_as_the_engines_handlers() {
     let k = f.n - 1;
     assert_eq!(reach(&mut f, &kk::LAIR, k), 10, "a marauder reaches");
 }
+
+/// RiseOfTheSix.Fight.tick: every tick a brother no one has swung at for 10 s of game clock (NPC.inCombat) takes the
+/// nearest player on his side, though he is fighting another; CombatPulse.attack's switch keeps his attack timer. One
+/// swung at within it keeps his victim. A player in his death is still the fight's (targetFor keeps him): the brother
+/// turns on him, his pulse ends on the dead victim when it next runs, and the fight turns him on him again: no swing
+/// while the dying player is nearest.
+#[test]
+fn a_brother_out_of_combat_turns_on_the_nearest_player_his_timer_kept() {
+    use rs_kernel::path::Walker;
+    use rs_kernel::pvm::Fight;
+    use rs_kernel::six;
+    /// A tick on from the second player put beside a brother fighting the first: the fight, the brother and the next
+    /// attack he had.
+    fn after(swung_at_now: bool, dying: bool) -> (Fight, usize, i32) {
+        let mut f = Fight::new(&six::LAIR, 3, 0, Cfg::default());
+        f.party(2);
+        f.focus(0);
+        f.begin();
+        six::begin(&mut f);
+        for i in 0..2 {
+            f.focus(i);
+            if i > 0 {
+                f.fixture();
+            }
+            six::join(&mut f, i);
+        }
+        f.world_tick();
+        let (k, at) = six::alive(&f)
+            .into_iter()
+            .filter(|&k| f.mobs[k].c.running && f.mobs[k].vp == 0)
+            .find_map(|k| {
+                let (x, y) = f.mobs[k].w.at();
+                let side = six::west_of((x, y));
+                [(-1, 0), (0, -1), (0, 1), (1, 0)].into_iter().map(|(dx, dy)| (x + dx * 2, y + dy * 2)).find(|&t| six::west_of(t) == side).map(|t| (k, t))
+            })
+            .expect("a brother on the first player");
+        f.focus(1);
+        f.p.w = Walker::new(at.0, at.1);
+        f.p.teleport = None;
+        f.p.dead = dying;
+        f.focus(0);
+        let next = f.tick + 3;
+        f.mobs[k].c.next_attack = next;
+        f.mobs[k].swung_at = if swung_at_now { f.tick } else { -100 };
+        f.world_tick();
+        (f, k, next)
+    }
+    let (f, k, was) = after(false, false);
+    assert_eq!((f.mobs[k].vp, f.mobs[k].c.running), (1, true), "a brother out of combat takes the player beside him");
+    assert_eq!(f.mobs[k].c.next_attack, was, "the switch keeps his attack timer");
+    let (f, k, _) = after(true, false);
+    assert_eq!(f.mobs[k].vp, 0, "a brother swung at keeps his victim");
+    let (mut f, k, was) = after(false, true);
+    assert_eq!(f.mobs[k].vp, 1, "a brother out of combat turns on a dying player beside him");
+    for _ in 0..5 {
+        f.world_tick();
+    }
+    assert_eq!((f.mobs[k].vp, f.mobs[k].c.next_attack), (1, was), "no swing while the dying player is nearest");
+}
