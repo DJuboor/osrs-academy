@@ -527,7 +527,8 @@ class Site:
         orb = self.links.get("orb", "").rstrip("/")
         arenas = [{**a, "entrants": [{**r, "replay": f"{orb}/live#fights/{r['replay']}" if orb and r.get("replay") else None} for r in a.get("entrants", [])]}
                   for a in d.get("arenas", [])]
-        return 200, {**d, "arenas": arenas, "world": wid}
+        matches = [{**m, "replay": f"{orb}/live#fights/{m['replay']}" if orb and m.get("replay") else None} for m in d.get("matches", [])]
+        return 200, {**d, "arenas": arenas, "matches": matches, "world": wid}
 
     def status(self) -> dict:
         """The host's status file (deploy/host/monitor.py): `updating`, until when a ship restarts the worlds (epoch
@@ -1012,9 +1013,18 @@ def research_view(root: Path | None, rel: str) -> tuple[str, str] | None:
     return title, f'<section class="panel prose doc">{raw}{body}</section>'
 
 
-def short(text: str, most: int = 140) -> str:
-    """[text] cut at a word to at most [most] characters."""
-    return text if len(text) <= most else text[:most].rsplit(" ", 1)[0].rstrip(",:;(") + "..."
+def short(text: str) -> str:
+    """A tool description's opening clause, its parentheticals dropped: the descriptions are written for models and open
+    with what the tool does, so the page shows that whole rather than a cut. A heading-like opener ("Grand Exchange:")
+    keeps its next clause."""
+    text = re.sub(r"\s*\([^()]*\)", "", text)
+    parts = re.split(r"(?<=[^.]{6})([.:;])(?:\s|$)", text)
+    lead = parts[0].strip()
+    if len(lead) < 25 and len(parts) > 2 and parts[1] == ":" and parts[2].strip():
+        lead = f"{lead}: {parts[2].strip()}"
+    if "(" in lead:  # a parenthetical the clause cut through: the clause before it
+        lead = lead[:lead.index("(")].rsplit(", ", 1)[0].rstrip()
+    return lead if lead.endswith((".", "?", "!")) else lead + "."
 
 
 def tool_list(tools: list[dict]) -> str:

@@ -1128,3 +1128,11 @@ def test_the_cache_is_served_archive_by_archive_from_its_sectors_with_every_url_
         assert ask(base + "/caches/rs2-530_000000000000/boot")[0] == 404
     finally:
         serve.Handler.archives = None
+
+
+def test_a_tool_shows_its_opening_clause_whole():
+    long = "Where the player is and what it has: position and place, hitpoints (" + "x" * 300 + "), skills."
+    assert serve.short(long) == "Where the player is and what it has."
+    assert serve.short("Grand Exchange: collect what your offers bought (or sold). More.") == "Grand Exchange: collect what your offers bought."
+    assert serve.short("Buy from the open shop (by name, an amount). Then more.") == "Buy from the open shop."
+    assert serve.short("Your log: slots filled, each category, and with `category` (e.g.") == "Your log: slots filled, each category."
