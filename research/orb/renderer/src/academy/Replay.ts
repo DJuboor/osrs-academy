@@ -177,6 +177,18 @@ const MAX_DISTANCE = 40;
 const MIN_PITCH = -500;
 const MAX_PITCH = -16;
 const PIVOT = 96; // fine units above the feet
+// a followed player's camera, the client's own (rt4 Camera, ScriptRunner's calculateRenderPosition): its zoom (Camera.ZOOM,
+// the wheel's 50 a notch between 250 and 1200 as AcademyZoom has it), its pitches (128 to 383), the point 50 fine units over
+// the player's tile it circles at ZOOM + 3 x pitch, and the 16th of the way a cycle (20 ms) it eases after the player,
+// cutting to it past 500 fine units
+const FOLLOW_ZOOM = 600;
+const FOLLOW_ZOOM_MIN = 250;
+const FOLLOW_ZOOM_MAX = 1200;
+const FOLLOW_ZOOM_STEP = 50;
+const FOLLOW_MIN_PITCH = -383;
+const FOLLOW_MAX_PITCH = -128;
+const FOLLOW_LIFT = 50;
+const FOLLOW_CUT = 500 / 128;
 // the client's software projection: a point dx across at depth d lands (dx << 9) / d pixels from the viewport's centre
 // (rt4 ScriptRunner.projectToScreen), so the field of view is the one a 512 px focal length gives the canvas's height
 const FOCAL = 512;
@@ -453,6 +465,8 @@ export class Replay {
     private wait = 0; // ms into the current tick
     private turned = false;
     private orbit = DISTANCE;
+    /** The followed player's camera zoom (Camera.ZOOM), the visitor's by the wheel. */
+    private zoom = FOLLOW_ZOOM;
     private lastYaw?: number;
     private shownYaw = 0;
     private count?: number; // when the countdown started (performance.now())
@@ -661,6 +675,8 @@ export class Replay {
     focusOn(name: string): void {
         this.focus = name;
         this.hold();
+        this.follow = name; // the camera keeps the one chosen, as the client keeps its own player
+        this.renderer.canvas.focus({ preventScroll: true }); // and the arrow keys turn it at once, as the game's do
     }
 
     /** K plays or pauses, the comma and the period step a tick; a tap of Space puts the camera on the focus as it looks
@@ -1144,6 +1160,7 @@ export class Replay {
     }
 
     private placeCamera(now: number, wheel: number, dt: number): boolean {
+        if (this.follow) return this.followCamera(now, wheel, dt);
         const f = this.fight(now);
         if (!f) return false;
         const cam = this.mapViewer.camera;
@@ -1191,6 +1208,36 @@ export class Replay {
             z,
             Math.min(distance, (this.renderer.maxCameraHeight + PIVOT / 128) / down),
         );
+        this.lastYaw = cam.yaw;
+        this.renderer.academyHoldMaps = false;
+        return took;
+    }
+
+    /** The camera on the followed player as the client's on its own: centred on them, at the visitor's zoom, turn and
+     *  tilt and nothing else (no side-on turn, no zoom out for a crowd). */
+    private followCamera(now: number, wheel: number, dt: number): boolean {
+        const t = this.tracks.get(this.follow!);
+        if (!t) return false;
+        const cam = this.mapViewer.camera;
+        let took = false;
+        if (wheel !== 0) {
+            this.zoom = Math.min(Math.max(this.zoom + (wheel / 100) * FOLLOW_ZOOM_STEP, FOLLOW_ZOOM_MIN), FOLLOW_ZOOM_MAX);
+            took = true;
+        }
+        cam.pitch = Math.min(Math.max(cam.pitch, FOLLOW_MIN_PITCH), FOLLOW_MAX_PITCH);
+        const half = (this.size(t) - 1) / 2;
+        const [px, pz] = this.at(t, now).map((v) => v + half + 0.5);
+        const a = this.aim;
+        if (!a || a[2] !== t.level || Math.hypot(a[0] - px, a[1] - pz) > FOLLOW_CUT) this.aim = [px, pz, t.level];
+        else {
+            const k = 1 - Math.pow(15 / 16, dt / CYCLE_MS);
+            this.aim = [a[0] + (px - a[0]) * k, a[1] + (pz - a[1]) * k, t.level];
+        }
+        const [x, z] = this.aim;
+        const ground = this.ground(x, z, this.drawLevel(Math.floor(x), Math.floor(z), t.level));
+        // the GL client's longer reach on a taller view (ScriptRunner: 256 to 320 / 256 as it grows from 334 to 434 high)
+        const reach = ((Math.min(Math.max(this.renderer.canvas.clientHeight - 334, 0), 100) * 64) / 100 + 256) / 256;
+        placeOrbit(cam, x, (ground - FOLLOW_LIFT) / 128, z, ((this.zoom - 3 * cam.pitch) / 128) * reach);
         this.lastYaw = cam.yaw;
         this.renderer.academyHoldMaps = false;
         return took;

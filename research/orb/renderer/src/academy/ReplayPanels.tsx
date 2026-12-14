@@ -416,9 +416,11 @@ export function ReplayBox({
     const sub = [body?.kit_name, here >= 0 ? queue!.items[here].why : body?.title]
         .filter(Boolean)
         .join(" · ");
+    // a fighter chosen: its panel, the camera following it; chosen again, both go and the camera holds the fight
     const choose = (n: string) => {
         setChosen(chosen === n ? undefined : n);
-        replay.focusOn(n);
+        if (chosen === n) replay.hold();
+        else replay.focusOn(n);
     };
     const full = replay.sides.length <= 4;
     const fighter = (n: string) => (
