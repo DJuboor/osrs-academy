@@ -414,6 +414,8 @@ impl Fam {
         add(&mut p.inv[..], s.pouch, 1, false);
         (*p.summoning_max, *p.summoning) = (99, 99);
         self.call(p, at);
+        // the fixture's familiar starts its bunyip's clock (BunyipNPC.setLastHeal) a tick after the kernel's summon
+        self.heal_in += 1;
         for (kind, &n) in s.stock.iter().enumerate() {
             for _ in 0..n {
                 add(&mut self.bob, STOCK[kind][0], 1, false);
@@ -423,14 +425,14 @@ impl Fam {
     }
 
     /// FamiliarManager.summon: a pouch from the pack and its points spent, the familiar out for its whole time beside the
-    /// player (RegionManager.getSpawnLocation's first tile, north-west, for a familiar of two tiles).
+    /// player (RegionManager.getSpawnLocation's first tile: Direction.get(0), north).
     fn call(&mut self, p: &mut Body, at: (i32, i32)) -> bool {
         let Some(s) = self.s() else { return false };
         if *p.summoning < s.summon_cost || !remove(&mut p.inv[..], s.pouch, 1) {
             return false;
         }
         *p.summoning -= s.summon_cost;
-        (self.out, self.ticks, self.special, self.frac, self.at, self.me) = (true, s.ticks, 60, 0.0, (at.0 - 2, at.1 + 1), at);
+        (self.out, self.ticks, self.special, self.frac, self.at, self.me) = (true, s.ticks, 60, 0.0, (at.0, at.1 + 1), at);
         self.heal_in = BUNYIP_EVERY;
         true
     }
@@ -468,7 +470,7 @@ impl Fam {
         // walking update); else it follows, a step to where the player stood
         let off = ((self.at.0 - now.0).pow(2) + (self.at.1 - now.1).pow(2)) as f64;
         if off.sqrt() > 12.0 {
-            (self.at, self.me) = ((now.0 - 2, now.1 + 1), now);
+            (self.at, self.me) = ((now.0, now.1 + 1), now);
         } else if self.me != now {
             (self.at, self.me) = (self.me, now);
         }
