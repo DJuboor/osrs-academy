@@ -294,9 +294,14 @@ object Playback {
             held {
                 val k = minOf(n, r.frames.size - r.next)
                 // a real-time world runs each call in its next tick: a frame a tick, the last tick's regen undone first
-                if (Lockstep.on) repeat(k) { game { apply(r, r.next++) }; Lockstep.step(1); game { hold(r) } }
-                else repeat(k) { game { hold(r); apply(r, r.next++) } }
-                game { hold(r); status(r, r.next >= r.frames.size) }
+                if (Lockstep.on) {
+                    repeat(k) { game { apply(r, r.next++) }; Lockstep.step(1); game { hold(r) } }
+                    return@held game { status(r, r.next >= r.frames.size) }
+                }
+                // the status read with the last frame, so a call's end costs no tick of its own
+                var out: Map<String, Any?>? = null
+                repeat(k) { out = game { hold(r); apply(r, r.next++); status(r, r.next >= r.frames.size) } }
+                out ?: game { status(r, r.next >= r.frames.size) }
             }
         },
     )
