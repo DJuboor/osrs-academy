@@ -3,18 +3,18 @@
 
 The clan's seats share one process, so they share a called target (CLANS[made // 20]): the enemy the last seat to choose
 a focus chose, where it stood. Before the first enemy shows each seat walks to its clanmates in view until fourteen
-stand within four tiles of it, then the clan walks to the field's middle together. Its focus: of the enemies in view
-still fighting, the one most piled on, counting the players already attacking it, three more for the called target
-(within two tiles of where it was called) and one for each enemy beside it (a barrage's 3x3 reaches them), then the
-weakest, then the nearest; held while that enemy fights unless another ranks as high and is weaker. It walks at its
-focus while it is over 7 tiles off. It prays against the style most of the enemies attacking it swing (with none, its
-focus's next swing). With an enemy beside its focus it barrages: ice on a focus not frozen and not praying magic,
-else blood barrage; otherwise its weapon's special once the focus is under 55% (godsword,
-claws, maul, dragon dagger, as carried), else a style the focus is not protecting (ice barrage on one not frozen,
-range, melee with the set's weapon, blood barrage). It eats below half and a karambwan below a third, a brew below
-40%, a restore or prayer potion at low prayer, its boosts while they raise something; under 30% with two enemies on
-it or nothing left to eat or drink, it walks away from its focus. Each seat eats only its own food: the war has no
-way to hand it over."""
+stand within four tiles of it, then the clan walks to the field's middle together, and on from there toward the side the
+enemy started on while no enemy is in view (the clans start farther apart than a client draws). Its focus: of the
+enemies in view still fighting, the one most piled on, counting the players already attacking it, three more for the
+called target (within two tiles of where it was called) and one for each enemy beside it (a barrage's 3x3 reaches them),
+then the weakest, then the nearest; held while that enemy fights unless another ranks as high and is weaker. It walks at
+its focus while it is over 7 tiles off. It prays against the style most of the enemies attacking it swing (with none,
+its focus's next swing). With an enemy beside its focus it barrages: ice on a focus not frozen and not praying magic,
+else blood barrage; otherwise its weapon's special once the focus is under 55% (godsword, claws, maul, dragon dagger, as
+carried), else a style the focus is not protecting (ice barrage on one not frozen, range, melee with the set's weapon,
+blood barrage). It eats below half and a karambwan below a third, a brew below 40%, a restore or prayer potion at low
+prayer, its boosts while they raise something; under 30% with two enemies on it or nothing left to eat or drink, it
+walks away from its focus. Each seat eats only its own food: the war has no way to hand it over."""
 
 CLANS = {}  # what each clan's seats share: CLANS[made // 20]
 FOES, ALLIES = 20, 19
@@ -33,6 +33,21 @@ class Bot:
     def __init__(self):
         self.clan = CLANS.setdefault(Bot.made // 20, {"call": None})
         Bot.made += 1
+        self.start = None  # its first tile on the field, from the field's middle
+
+    def seek(self, c, mask, a):
+        """No enemy in view: to the field's middle, then on toward the side the enemy started on (the clans start
+        farther apart than a client draws, so an enemy that waits is found only by walking to it)."""
+        x, y = c.x * 32, c.y * 32
+        if self.start is None or x * self.start[0] + y * self.start[1] > 4:  # still on its own side of the middle
+            if mask["walk"][10]:
+                a["walk"] = 10
+            return a
+        tx, ty = -self.start[0], -self.start[1]
+        d = max(range(8), key=lambda i: DIRS[i][0] * (tx - x) + DIRS[i][1] * (ty - y))
+        if mask["walk"][d + 1]:
+            a["walk"] = d + 1
+        return a
 
     def foes(self, c):
         return [k for k in range(FOES) if c[f"foe{k}_present"] > 0.5 and c[f"foe{k}_dying"] < 0.5]
@@ -57,6 +72,8 @@ class Bot:
         s, o, mask, c = view.self, view.opponent, view.mask, view.clanwars
         tick = view.tick
         a = {}
+        if self.start is None and max(abs(c.x), abs(c.y)) * 32 <= 24:  # on the field (the countdown holds it off it)
+            self.start = (c.x * 32, c.y * 32)
         foes = self.foes(c)
         mine = next((k for k in foes if c[f"foe{k}_focus"] > 0.5), None)
         call = self.clan["call"]
@@ -104,9 +121,7 @@ class Bot:
                         a["walk"] = d + 1
                         return a
                 return a
-            if mask["walk"][10]:
-                a["walk"] = 10
-            return a
+            return self.seek(c, mask, a)
         if mine is not None and c[f"foe{mine}_distance"] * 32 > 7 and mask["walk"][9]:
             a["walk"] = 9
             return a
