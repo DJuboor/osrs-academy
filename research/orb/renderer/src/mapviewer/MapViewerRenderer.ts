@@ -23,8 +23,9 @@ const ORBIT_MAX_PITCH = -16;
 // turn and tilt at these rates (camera units a second)
 const GAME_MIN_PITCH = -383;
 const GAME_MAX_PITCH = -128;
-const ARROW_YAW_PER_SEC = 768;
-const ARROW_PITCH_PER_SEC = 384;
+// the client's arrow keys (GameShell.mainInputLoop): calcRenderDelta(24) of yaw and (18) of pitch a frame, 24 x 24 and 18 x 18 a second
+const ARROW_YAW_PER_SEC = 576;
+const ARROW_PITCH_PER_SEC = 324;
 const viewInverse = mat4.create();
 const rayNear = vec4.create();
 const rayFar = vec4.create();

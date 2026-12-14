@@ -2,8 +2,7 @@
 // (ifaces.js draws the 530 interfaces: Inventory 149, Levels 320, Worn equipment 387, a familiar's pack in the
 // inventory's grid) alone on the panel's dark stone (sprite 1031), as a resizable game window shows its open tab, with
 // a row of only its tabs' stones above it (cut from the fixed frame's stone bar, sprite 1036, the open one on the red
-// stone, 1026/1030/1027) and the player's hitpoints and prayer as two bars up its left edge (as RuneLite's Status Bars
-// draw them beside the inventory). Hovering a stone shows that tab beside the panel, faded, without switching.
+// stone, 1026/1030/1027) and the player's hitpoints and prayer as the client's orbs above them. Hovering a stone shows that tab beside the panel, faded, without switching.
 import { useEffect, useRef, useState } from "react";
 
 export type PanelItem = { slot?: number; id: number; name: string; count?: number };
@@ -30,6 +29,11 @@ const TABS: { tab: Tab; label: string; iface: number; icon: number; iconX: numbe
 // where an icon stands on it (the frame's own places)
 const STONES = { left: [3, 41, 1026, 3, 10], middle: [44, 33, 1030, 0, 0], right: [209, 40, 1027, 0, 1] } as const;
 const SKILL_TEXTS: Record<string, number> = { Attack: 77, Strength: 79, Defence: 81, Ranged: 83, Prayer: 85, Magic: 87, Runecraft: 89, Construction: 91, Hitpoints: 93, Agility: 95, Herblore: 97, Thieving: 99, Crafting: 101, Fletching: 103, Slayer: 105, Hunter: 107, Mining: 109, Smithing: 111, Fishing: 113, Cooking: 115, Firemaking: 117, Woodcutting: 119, Farming: 121, Summoning: 123 };
+// the levels tab as the game lays it out: the three columns of eight cells centred on the panel, at their own
+// proportions, and the total level under them (the tab's own line, above its scrolling grid in the cache), all in the
+// panel's 190 x 261 without a scroll
+const SKILL_GRID = { x: 12, y: 0, h: 243 };
+const SKILL_TOTAL = { x: 4, y: 243, w: 182, h: 16, halign: 1 };
 const EQUIP_SLOTS: Record<string, number> = { head: 0, cape: 1, neck: 2, weapon: 3, body: 4, shield: 5, legs: 7, hands: 9, feet: 10, ring: 12, ammo: 13 };
 // the side panel's stone (sprite 1031), as the page serves the game's sprites
 const PANEL_BG = { backgroundImage: "url(/sprite/ui/1031.png)" };
@@ -65,11 +69,15 @@ function draw(box: HTMLElement, d: PanelData, tab: Tab): void {
             text[ch + 1] = String(v?.level ?? 1);
             if (v?.xp != null) title[ch] = title[ch + 1] = `${s}: ${fmt(v.xp)} xp`;
         }
+        text[4] = `Total level: ${fmt(Object.keys(SKILL_TEXTS).reduce((n, s) => n + (sk[s]?.level ?? 1), 0))}`;
         hooks.text = (c: any) => text[c.child];
-        hooks.attrs = (c: any) => (title[c.child] ? `data-tip="${title[c.child]}"` : "");
+        hooks.attrs = (c: any) => (c.child === 4 ? "data-total" : text[c.child] ? `data-lv ${title[c.child] ? `data-tip="${title[c.child]}"` : ""}` : "");
         hooks.hide = (c: any) => c.child <= 3; // the backing box behind the grid, which the client hides
         hooks.fit = (c: any) => c.child === 149; // the eight rows in the tab's height, no scroll
     }
+    const comps = (IFACES[TABS.find((t) => t.tab === tab)!.iface] as any[]).map((c) =>
+        tab !== "skills" ? c : c.child === 149 ? { ...c, ...SKILL_GRID } : c.child === 4 ? { ...c, ...SKILL_TOTAL } : c,
+    );
     if (tab === "inventory") hooks.items = () => d.inventory || [];
     if (tab === "familiar") hooks.items = () => (d.familiar?.items || []).map((it, i) => ({ ...it, slot: it.slot ?? i }));
     if (tab === "worn")
@@ -77,7 +85,7 @@ function draw(box: HTMLElement, d: PanelData, tab: Tab): void {
             Object.entries(d.worn || {})
                 .filter(([s, it]) => it && EQUIP_SLOTS[s] != null)
                 .map(([s, it]) => ({ ...it!, slot: EQUIP_SLOTS[s] }));
-    ifaces.render(box, IFACES[TABS.find((t) => t.tab === tab)!.iface], hooks);
+    ifaces.render(box, comps, hooks);
 }
 
 /** One tab's contents, drawn when [d] or [tab] changes. */
@@ -89,18 +97,25 @@ function Contents({ d, tab, ready }: { d: PanelData; tab: Tab; ready: boolean })
     return <div className="sp-if" ref={box} />;
 }
 
-/** A bar up the panel's edge, filling from the bottom: [kind] hitpoints (green on red) or prayer (blue). */
-const Bar = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
+/** An orb as the 2009 client draws its hitpoints and prayer by the minimap: the frame (sprite 1206), its fill (1208 red,
+ *  1209 prayer's) emptied from the top as [v]'s current falls from its maximum, the icon on it (1197, 1198) and the
+ *  number in the frame's box, green at full through yellow to red at empty. */
+const ORBS = { hp: { label: "Hitpoints", fill: 1208, icon: 1197 }, prayer: { label: "Prayer", fill: 1209, icon: 1198 } };
+const Orb = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
     const [c, m] = v ?? [0, 0];
+    const f = m ? Math.max(0, Math.min(1, c / m)) : 0;
+    const o = ORBS[kind];
     return (
-        <div className={`sp-bar ${kind}`} title={`${kind === "hp" ? "Hitpoints" : "Prayer"} ${c}/${m}`}>
-            <i style={{ height: `${m ? Math.max(0, Math.min(100, (100 * c) / m)) : 0}%` }} />
-            <b>{c}</b>
+        <div className="sp-orb" title={`${o.label} ${c}/${m}`}>
+            <img src="/sprite/ui/1206.png" alt="" />
+            <img src={`/sprite/ui/${o.fill}.png`} alt="" style={{ clipPath: `inset(${(2 + 27 * (1 - f)).toFixed(1)}px 0 0 0)` }} />
+            <img src={`/sprite/ui/${o.icon}.png`} alt="" className="sp-orb-icon" />
+            <b style={{ color: `rgb(${Math.round(255 * Math.min(1, 2 * (1 - f)))}, ${Math.round(255 * Math.min(1, 2 * f))}, 0)` }}>{c}</b>
         </div>
     );
 };
 
-/** The panel: [d]'s open tab on the panel's stone, its tabs' stones over it, its bars beside it; [note] while [d] is
+/** The panel: [d]'s open tab on the panel's stone, its tabs' stones over it, its orbs above them; [note] while [d] is
  *  not there yet. */
 export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): JSX.Element {
     const [ready, setReady] = useState(!!IFACES);
@@ -118,6 +133,12 @@ export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): 
     const stones = TABS.filter((t) => tabs.includes(t.tab));
     return (
         <div className="sp-panel">
+            {d && (d.hp || d.prayer) && (
+                <div className="sp-orbs">
+                    <Orb kind="hp" v={d.hp} />
+                    <Orb kind="prayer" v={d.prayer} />
+                </div>
+            )}
             <div className="sp-stones" role="tablist">
                 {stones.map((t, k) => {
                     const shape = k === 0 ? STONES.left : k === stones.length - 1 ? STONES.right : STONES.middle;
@@ -145,12 +166,6 @@ export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): 
                 })}
             </div>
             <div className="sp-body">
-                {d && (d.hp || d.prayer) && (
-                    <div className="sp-bars">
-                        <Bar kind="hp" v={d.hp} />
-                        <Bar kind="prayer" v={d.prayer} />
-                    </div>
-                )}
                 <div className="sp-box" style={PANEL_BG}>
                     {d && open ? <Contents d={d} tab={open} ready={ready} /> : <p className="sp-note">{note}</p>}
                     {d && peek && peek !== open && (

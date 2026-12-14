@@ -299,16 +299,28 @@
     overflow: visible; /* a hovered tab's contents show left of it, past the column */
 }
 
+/* the panel's stone's width: the name and its x on the first line, the rest (level, total, Hiscores) wrapping under it */
 .lm-side-head {
     box-sizing: border-box;
-    width: 223px; /* the side panel's: its two bars and its stone */
-    overflow: hidden;
+    width: 190px;
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px;
+    column-gap: 6px;
     padding: 0 4px;
     background: rgba(0, 0, 0, 0.6);
     white-space: nowrap;
+}
+
+.lm-side-head .live-name {
+    flex: 1 1 calc(100% - 24px);
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.lm-side-head > :not(.live-name):not(.info-close) {
+    order: 2;
 }
 
 .lm-side-head a {
@@ -324,8 +336,8 @@
     margin-left: auto;
 }
 
-/* academy: a player's side panel (SidePanel.tsx): its tabs' stones over the open tab on the panel's stone, the bars up
-   its left edge, a hovered tab's contents faded beside it */
+/* academy: a player's side panel (SidePanel.tsx): its orbs and its tabs' stones over the open tab on the panel's stone,
+   a hovered tab's contents faded beside it */
 .sp-panel {
     position: relative;
     display: flex;
@@ -443,6 +455,15 @@
     color: #00ff80;
 }
 
+/* the levels tab's levels in the client's small font (p11) and its total in its bold one (b12) */
+.sp-box .ic.it[data-lv] {
+    font: 16px/15px "OSRS Small", Arial, sans-serif !important;
+}
+
+.sp-box .ic.it[data-total] {
+    font: 16px/16px "OSRS Bold", Arial, sans-serif !important;
+}
+
 .sp-note {
     position: absolute;
     left: 8px;
@@ -455,44 +476,39 @@
     text-shadow: 1px 1px 0 #000;
 }
 
-/* the status bars: hitpoints green on red and prayer blue on black, filling from the bottom, the number at the top */
-.sp-bars {
+/* the hitpoints and prayer orbs (SidePanel's Orb): frame, fill, icon, and the number in the frame's box */
+.sp-orbs {
     display: flex;
-    gap: 2px;
+    gap: 4px;
+    align-self: flex-start;
+    margin-bottom: 1px;
 }
 
-.sp-bar {
+.sp-orb {
     position: relative;
-    width: 14px;
-    height: 261px;
-    background: #7a0000;
-    box-shadow: 0 0 0 1px #000;
+    width: 57px;
+    height: 34px;
 }
 
-.sp-bar.prayer {
-    background: #0b1a24;
-}
-
-.sp-bar i {
+.sp-orb img {
     position: absolute;
     left: 0;
-    right: 0;
-    bottom: 0;
-    background: #00b000;
+    top: 0;
+    image-rendering: pixelated;
 }
 
-.sp-bar.prayer i {
-    background: #32c8c8;
+.sp-orb img.sp-orb-icon {
+    left: 5px;
+    top: 5px;
 }
 
-.sp-bar b {
+.sp-orb b {
     position: absolute;
-    top: 2px;
-    left: -2px;
-    right: -2px;
+    left: 30px;
+    top: 12px;
+    width: 25px;
     text-align: center;
-    font: 16px/1 "OSRS Small", Arial, sans-serif;
+    font: 16px/16px "OSRS Small", Arial, sans-serif;
     font-weight: normal;
-    color: #ffffff;
     text-shadow: 1px 1px 0 #000;
 }
