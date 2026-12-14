@@ -148,6 +148,20 @@ def test_the_league_board_is_league_json_or_an_empty_board(tmp_path):
     assert serve.league_board(tmp_path / "none.json") == {"season": 1, "tasks": [], "rows": []}
 
 
+def test_the_research_page_leads_with_the_benchs_ranked_rows_and_its_references():
+    # Given a board of two ranked models, a stale one, the baseline, two RL checkpoints and a panel bot
+    row = lambda name, kind, h, **k: {"name": name, "kind": kind, "headline": h, "headline_lo": h - 20, "headline_hi": h + 20, "cost_usd": None, **k}
+    board = {"rows": [row("a@max", "bench", 1400, model="anthropic/claude-a", effort="max", rank=1, cost_usd=2.5),
+                      row("b@max", "bench", 900, model="claude-b", effort="max", rank=2), row("c@high (stale)", "bench", 1500, model="claude-c"),
+                      row("baseline", "panel", 1000), row("r1", "reference", 950), row("r0", "reference", 700), row("lagged", "panel", 730)]}
+    html = serve.bench_board(board)
+    # Then the ranked rows and the baseline and our best RL show, by rating; the stale row, the weaker RL and the panel do not
+    assert [n.strip() for n in re.findall(r'<td class="rk">[^<]*</td><td>([^<]*)', html)] == ["claude-a", "Baseline", "League RL", "claude-b"]
+    assert "$2.50" in html and "±20" in html and "claude-c" not in html and "lagged" not in html
+    # And an empty board says it is empty
+    assert "No model" in serve.bench_board({"rows": []})
+
+
 def test_the_ladder_is_the_home_worlds_tables_with_replays_on_the_map():
     # Given Express's Ladder: a rated version with a replay, an anchor, an unrated version, and a recent match kept
     rows = [{"entrant": "anna/bot@2", "name": "bot", "version": 2, "elo": 1100.0, "lo": 1020.0, "hi": 1180.0, "matches": 9, "replay": "f1"},
@@ -657,7 +671,7 @@ def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_
     serve.Handler.research = root
     try:
         page = ask(base + "/research")[2].decode()
-        assert block not in page and "/w/Duel_Arena" in page and "not hosted" in page
+        assert block not in page and "The board" in page
         # When a release is placed there (research/rl/rs_rl/release.py's layout)
         name, weights = "r39-v4p-s2-u01114", bytes(range(256)) * 8
         entry = {"name": name, "file": f"models/{name}.pt", "bytes": len(weights), "sha256": "ab" * 32, "commit": "abc1234", "tasks": ["jad"],

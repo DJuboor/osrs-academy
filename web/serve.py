@@ -1075,6 +1075,29 @@ def league_board(path: Path) -> dict:
         return {"season": 1, "tasks": [], "rows": []}
 
 
+def bench_board(board: dict, top: int = 5) -> str:
+    """The research page's board: the Bench's [top] ranked rows, with the baseline (1000) and our best RL where they
+    stand among them, unranked; the League page has the rest, task by task."""
+    e = html.escape
+    ranked = sorted((r for r in board.get("rows", []) if r.get("kind") == "bench" and r.get("rank")), key=lambda r: r["rank"])[:top]
+    if not ranked:
+        return '<p class="dim">No model has had a Bench session yet: the board fills as the season runs.</p>'
+    refs = [{**r, "name": "Baseline"} for r in board["rows"] if r.get("kind") == "panel" and r.get("name") == "baseline"]
+    refs += [{**r, "name": "League RL"} for r in sorted((r for r in board["rows"] if r.get("kind") == "reference"), key=lambda r: -r["headline"])[:1]]
+
+    def row(r: dict) -> str:
+        ref = r.get("kind") != "bench"
+        name = e(r["name"]) if ref else e(str(r.get("model") or r["name"]).split("/")[-1]) + (f' <small>{e(r["effort"])}</small>' if r.get("effort") else "")
+        half = (r.get("headline_hi", 0) - r.get("headline_lo", 0)) / 2
+        cost = r.get("cost_usd")
+        return (f'<tr{' class="ref"' if ref else ""}><td class="rk">{"ref" if ref else r["rank"]}</td><td>{name}</td>'
+                f'<td class="t hl">{round(r["headline"])}{f" <small>±{round(half)}</small>" if half > 0 else ""}</td>'
+                f'<td>{"-" if cost is None else f"${cost:.2f}"}</td></tr>')
+    rows = "".join(row(r) for r in sorted(ranked + refs, key=lambda r: -r["headline"]))
+    return ('<div class="scroll"><table class="league"><thead><tr><th>#</th><th>Model</th><th>Rating</th><th>$ a task</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>')
+
+
 def credit_list(path: Path) -> str:
     """The credits page's list: each fixed report's player and its one line, newest first; an exploit by its kind only,
     never what it was. credits.json: [{name, title, exploit?}], appended as reports are fixed (deploy/issues/bugs.py credit)."""
@@ -1174,6 +1197,7 @@ class Handler(BaseHTTPRequestHandler):
                 "reel.player": reel(s.reels.get("player", ""), "player"),
                 "reel.research": reel(s.reels.get("research", ""), "research"),
                 "research.download": released(self.research) if name == "research" else "",
+                "research.board": bench_board(league_board(HERE / "league.json")) if name == "research" else "",
                 "repo.clone": html.escape(s.links.get("repo") or f"https://github.com/<owner>/{s.repo}"), "repo.name": html.escape(s.repo)}
         who = self.signed_in()
         fill["account.name"] = html.escape(who)
