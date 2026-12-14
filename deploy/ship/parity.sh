@@ -20,27 +20,28 @@ S=$(cfg get host) R=$(cfg get data_dir)
 cfg test-host-check "$S" || exit 2   # never on a machine of players' worlds
 tasks=${*:-zuk corp kalphite-king rise-of-the-six graardor zilyana jad}   # the longest first: each world takes the next in turn
 d=$R/scratch/parity-check r=${R#\~/}/scratch/parity-check repo=$R/repo.git
+t=tree-$(git rev-parse --short HEAD)-$$   # each run its own tree: a run waiting for the lock never touches another's
 full=$(git rev-parse HEAD) url=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@([^/]+)/#https://\1/#')
 [ -z "$(git status --porcelain --untracked-files=no -- server research/rl deploy)" ] || echo "parity: uncommitted changes are not checked: $(git rev-parse --short HEAD) is"
 echo "parity: $(git rev-parse --short HEAD) on $S: $tasks"
 server/tools/cache/build.sh >/dev/null || exit 2   # the worlds read the built cache
 ssh "$S" "[ -d $repo ] || git init -q --bare $repo; [ -z '$url' ] || git -C $repo fetch -q '$url' '+refs/heads/*:refs/heads/*'; git -C $repo cat-file -e $full^{commit} 2>/dev/null" \
   || git push -q "$S:${repo#\~/}" "$full:refs/builds/$(git rev-parse --short HEAD)" || { echo "parity: could not put the commit on $S"; exit 2; }
-# the tree afresh (the kernel's build kept beside it; the last tree removed through a container, as root wrote some of it),
+# the run's tree (the kernel's build kept beside it; trees a day old removed through a container, as root wrote some of them),
 # its cache first the host's last build's so only what changed crosses
-ssh "$S" "set -o pipefail; mkdir -p $d/kernel-target; docker run --rm -v $d:/d alpine rm -rf /d/tree && mkdir -p $d/tree/server/data; p=\$(ls -td $R/builds/*/ 2>/dev/null | head -1); \
-  [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $d/tree/server/data/; \
-  git -C $repo archive $full -- server research/rl deploy/config.py ':(exclude)server/tools/cache/base' | tar -x -C $d/tree && ln -sfn $d/kernel-target $d/tree/research/rl/kernel/target" \
+ssh "$S" "set -o pipefail; mkdir -p $d/kernel-target; docker run --rm -v $d:/d alpine sh -c 'rm -rf /d/tree; find /d -maxdepth 1 -name "tree-*" -mmin +1440 -exec rm -rf {} +' && mkdir -p $d/$t/server/data; p=\$(ls -td $R/builds/*/ 2>/dev/null | head -1); \
+  [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $d/$t/server/data/; \
+  git -C $repo archive $full -- server research/rl deploy/config.py ':(exclude)server/tools/cache/base' | tar -x -C $d/$t && ln -sfn $d/kernel-target $d/$t/research/rl/kernel/target" \
   || { echo "parity: no tree of the commit on $S"; exit 2; }
-rsync -a --delete server/data/cache/ "$S:$r/tree/server/data/cache/" || exit 2
-ssh "$S" "D=$d TASKS='$tasks' N=${PARITY_WORLDS:-4} bash -s" <<'EOF'
+rsync -a --delete server/data/cache/ "$S:$r/$t/server/data/cache/" || exit 2
+ssh "$S" "D=$d T=$d/$t TASKS='$tasks' N=${PARITY_WORLDS:-4} bash -s" <<'EOF'
 set -uo pipefail
-exec 9>"$D/lock"; flock -n 9 || { echo "parity: another check runs on this host"; exit 2; }
+exec 9>"$D/lock"; flock -n 9 || { echo "parity: another check runs on this host: waiting for it"; flock 9; }
 n=$(echo $TASKS | wc -w); [ "$N" -le "$n" ] || N=$n
 down() { for k in $(seq 0 $((N - 1))); do docker rm -f rlparity$k >/dev/null 2>&1 || true; done; }
-trap down EXIT
-(cd "$D/tree/research/rl/kernel" && nice "${CARGO:-$HOME/.cargo/bin/cargo}" build --release -q) || { echo "parity: the kernel did not build"; exit 2; }
-docker run --rm -v "$D/tree/server":/app/server -v academy-compile-m2:/root/.m2 -w /app/server maven:3-openjdk-11-slim \
+trap 'down; docker run --rm -v "$D":/d alpine rm -rf "/d/${T##*/}"' EXIT   # the run's tree goes with it
+(cd "$T/research/rl/kernel" && nice "${CARGO:-$HOME/.cargo/bin/cargo}" build --release -q) || { echo "parity: the kernel did not build"; exit 2; }
+docker run --rm -v "$T/server":/app/server -v academy-compile-m2:/root/.m2 -w /app/server maven:3-openjdk-11-slim \
   sh -c "unset MAVEN_CONFIG; mvn -q -B -DskipTests package >/tmp/out 2>&1 || { tail -30 /tmp/out; exit 1; }; chown -R $(id -u):$(id -g) target" \
   || { echo "parity: the server did not build"; exit 2; }
 # the worlds: each a fresh copy of the tree's data, accounts off, the RL pool's database
@@ -48,15 +49,15 @@ down; docker run --rm -v "$D":/d alpine sh -c 'rm -rf /d/world*'
 for k in $(seq 0 $((N - 1))); do
   id=$((148 + k)) port=$((7938 + k)) W=$D/world$k name=rlparity$k
   mkdir -p "$W/server/data/players" "$W/server/data/eco" "$W/server/data/logs" "$W/cfg"
-  cp "$D/tree/server/target/server-1.0.0-jar-with-dependencies.jar" "$W/server.jar"
-  cp -a "$D/tree/server/worldprops" "$W/server/"
-  rsync -a --exclude cache --exclude players --exclude eco --exclude logs --exclude playerstats --exclude serverstore "$D/tree/server/data/" "$W/server/data/"
+  cp "$T/server/target/server-1.0.0-jar-with-dependencies.jar" "$W/server.jar"
+  cp -a "$T/server/worldprops" "$W/server/"
+  rsync -a --exclude cache --exclude players --exclude eco --exclude logs --exclude playerstats --exclude serverstore "$T/server/data/" "$W/server/data/"
   printf "address: 127.0.0.1\nworlds:\n  dev: {id: $id, name: $name, activity: Parity, preset: research, lean: false, use_auth: false, persist_accounts: false, noauth_default_admin: false, lockstep: true, fixtures: true, open: true, database_address: rlpool-db}\n" > "$W/cfg/config.yaml"
-  mkdir -p "$W/cfg/deploy"; cp "$D/tree/deploy/config.py" "$W/cfg/deploy/"; ln -sfn "$D/tree/server" "$W/cfg/server"   # config.py reads its tree's
+  mkdir -p "$W/cfg/deploy"; cp "$T/deploy/config.py" "$W/cfg/deploy/"; ln -sfn "$T/server" "$W/cfg/server"   # config.py reads its tree's
   python3 "$W/cfg/deploy/config.py" conf dev --db-password rlpool > "$W/server/worldprops/default.conf" || { echo "parity: no world config"; exit 2; }
   docker run -d --name $name --network rlpool -p 127.0.0.1:$port:$port --cpu-shares 512 -e AGENT_HTTP_PORT=$port -e WIKI_URL= -e ACADEMY_WATCHDOG_S=0 \
     -e JAVA_TOOL_OPTIONS="-Xmx3g -Xms256m -Djava.awt.headless=true -XX:+ExitOnOutOfMemoryError" \
-    -v "$W/server":/w/server -v "$D/tree/server/data/cache":/w/server/data/cache:ro -v "$W/server.jar":/w/server.jar:ro -w /w/server \
+    -v "$W/server":/w/server -v "$T/server/data/cache":/w/server/data/cache:ro -v "$W/server.jar":/w/server.jar:ro -w /w/server \
     maven:3-openjdk-11-slim java -Dnashorn.args=--no-deprecation-warning -jar /w/server.jar >/dev/null || { echo "parity: world $k did not start"; exit 2; }
 done
 for k in $(seq 0 $((N - 1))); do
@@ -66,7 +67,7 @@ done
 # the tasks dealt to the worlds in turn, each world's one after another, each its own pytest; the environment synced
 # once first (two syncs at once break each other's libraries) into a volume of its own, so the tree gets no root's files
 docker run --rm --network host --cpu-shares 128 -v rlpool-uv:/root/.cache/uv -v rlparity-venv:/venv -e UV_PROJECT_ENVIRONMENT=/venv \
-  -e PYTHONDONTWRITEBYTECODE=1 -v "$D/tree/research/rl":/rl -v "$D/kernel-target":/rl/kernel/target -w /rl -e PYTHONPATH=/rl \
+  -e PYTHONDONTWRITEBYTECODE=1 -v "$T/research/rl":/rl -v "$D/kernel-target":/rl/kernel/target -w /rl -e PYTHONPATH=/rl \
   -e TASKS="$TASKS" -e N=$N rlpool-train sh -c '
   uv sync -q --frozen || exit 2
   k=0; for t in $TASKS; do eval "q$k=\"\$q$k $t\""; k=$(( (k + 1) % N )); done
