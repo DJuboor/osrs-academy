@@ -18,6 +18,8 @@ class ShootingStarBot : Script() {
 
     override fun tick() {
         bot.fullRestore()
+        // parked on its unreachable home tile between stars, it is out of the world: no map, client or count sees it there
+        bot.isInvisible = bot.location.withinDistance(spawnLoc, 1)
 
         if(timerCountdown > 0) {
             --timerCountdown
