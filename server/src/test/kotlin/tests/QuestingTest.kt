@@ -334,6 +334,21 @@ class QuestingTest {
         assertEquals(1, QuestingStore.board("Cook's Assistant", Kits.STANDARD, null, null, 1).size)
     }
 
+    /** A character a person plays at the game client, its run made by the agent layer, is the person's on the boards, as on the hiscores. */
+    @Test fun aRunOfACharacterSeenAtTheClientIsNeverAResidents() {
+        fun run(account: String, ticks: Int) = QuestingStore.record(QuestingStore.Record(account, "Cook's Assistant", Kits.STANDARD, "resident",
+            Kits.standard(Quests.COOKS_ASSISTANT).json(), 0, "", ticks, emptyList(), null)).get()
+        run("clientqueen", 200); run("resi", 250)
+        TestUtils.getMockPlayer("clientqueen").use { p ->
+            platform.live.Academy.live(p) // seen at a game client
+            platform.live.Academy.sawAgent("clientqueen")
+        }
+        val board = QuestingStore.board("Cook's Assistant", Kits.STANDARD, null, null, 10)
+        assertEquals(listOf("clientqueen" to "player", "resi" to "resident"), board.map { it["account"] to it["source"] })
+        assertEquals("player", QuestingStore.recordRuns(Kits.STANDARD).single { it["quest"] == "Cook's Assistant" }["source"])
+        assertEquals("player", QuestingStore.runs("clientqueen").single()["source"])
+    }
+
     /** A run made while another of the account's accounts was on the world (multi) is listed in Standard, unranked, and holds no record. */
     @Test fun aMultiRunIsListedButNotRankedInStandard() {
         fun run(account: String, ticks: Int, multi: Boolean) = QuestingStore.record(QuestingStore.Record(account, "Cook's Assistant", Kits.STANDARD, "player",

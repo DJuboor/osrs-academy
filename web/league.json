@@ -1,6 +1,8 @@
 {
  "benchmark": "academy-league",
  "season": 1,
+ "bench": "0.1.0",
+ "kernel": "94a9a4e681c10ecb2dcec78307ed65b7849dfd8fe066251520562110b99a63df",
  "generated": "2026-12-13",
  "tasks": [
   "duel-kits",

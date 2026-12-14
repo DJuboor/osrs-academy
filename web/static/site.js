@@ -695,7 +695,7 @@ async function league() {
         const top = Object.fromEntries(['headline', ...tasks].map(k => [k, Math.max(0, ...rows.filter(ranked).map(r => k === 'headline' ? r.headline : (r.tasks[k] || {}).rating || 0))]));
         const cut = st.all ? rows : rows.slice(0, 26);
         all.hidden = rows.length <= 26; all.textContent = st.all ? 'Show the top 26' : 'Show all rows';
-        $('#lg-count').textContent = rows.length ? `Showing ${cut.length} of ${rows.length}.` : '';
+        $('#lg-count').textContent = cut.length < rows.length ? `Showing ${cut.length} of ${rows.length}.` : '';
         table.tHead.innerHTML = '<tr>' + cols.map(([k, h]) => `<th data-key="${k}" aria-sort="${st.key === k ? (st.down ? 'descending' : 'ascending') : 'none'}"><button type="button">${h}${st.key === k ? (st.down ? ' ▾' : ' ▴') : ''}</button></th>`).join('') + '</tr>';
         table.tBodies[0].innerHTML = cut.map(r => `<tr class="${ranked(r) ? '' : 'ref'}"><td class="rk">${rank.get(r) || 'ref'}</td><td>${named(r)}${tag(r)}</td>`
             + `<td class="t hl">${Math.round(r.headline)}${r.headline_hi > r.headline_lo ? ` <small>±${Math.round((r.headline_hi - r.headline_lo) / 2)}</small>` : ''}</td><td>${money(r.cost_usd)}</td>`
@@ -712,7 +712,8 @@ async function league() {
     seg($('#lg-who'), v => { st.who = v; draw(); });
     q.addEventListener('input', draw);
     all.addEventListener('click', () => { st.all = !st.all; draw(); });
-    if (b.seeds_sha256) $('#lg-seeds').textContent = `Updated ${b.generated}. Seed hashes: ` + tasks.map(t => `${TASKS[t] || t} ${(b.seeds_sha256[t] || '').slice(0, 8)}`).join(', ');
+    // what the board was played on: the season, the Bench's version and the kernel's fingerprint
+    $('#lg-versions').textContent = [`Season ${b.season || 1}`, b.bench && `Bench ${b.bench}`, b.kernel && `kernel ${b.kernel.slice(0, 12)}`].filter(Boolean).join(' · ');
     drawLabs();
     draw();
     const [rs, rd] = await runsAsked;
@@ -773,10 +774,20 @@ function ladderSection(status, d, arenas) {
     seg(build, v => { st.build = v; });
     const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
     const ladderName = k => k === 'duel-kits' ? 'Duel kits' : 'Own kit ' + k.split('/').slice(1).map(label).join(' ');
-    $('#ld-matches').tBodies[0].innerHTML = (d.matches || []).length ? d.matches.map(m => `<tr><td>${esc(ladderName(m.kit))}</td><td>${esc(name(m.a))} <small>v</small> ${esc(name(m.b))}</td>`
-        + `<td>${m.winner ? esc(name(m.winner)) + ' won' : 'draw'}${m.end ? ` <small>${ago(m.end)}</small>` : ''}</td><td class="t">${m.ticks ? fmt(m.ticks) + ' ticks' : '-'}</td>`
-        + `<td>${m.replay ? `<a href="${esc(m.replay)}">Replay</a>` : '-'}</td></tr>`).join('') : '<tr><td colspan="5" class="dim lg-empty">No rated matches yet this season.</td></tr>';
-    $('#ld-matches').classList.toggle('no-replay', !(d.matches || []).some(m => m.replay));
+    // the latest ten, the rest behind a button, as the board's rows
+    const matches = d.matches || [], moreAll = $('#ld-all');
+    let allMatches = false;
+    const drawMatches = () => {
+        const cut = allMatches ? matches : matches.slice(0, 10);
+        $('#ld-matches').tBodies[0].innerHTML = cut.length ? cut.map(m => `<tr><td>${esc(ladderName(m.kit))}</td><td>${esc(name(m.a))} <small>v</small> ${esc(name(m.b))}</td>`
+            + `<td>${m.winner ? esc(name(m.winner)) + ' won' : 'draw'}${m.end ? ` <small>${ago(m.end)}</small>` : ''}</td><td class="t">${m.ticks ? fmt(m.ticks) + ' ticks' : '-'}</td>`
+            + `<td>${m.replay ? `<a href="${esc(m.replay)}">Replay</a>` : '-'}</td></tr>`).join('') : '<tr><td colspan="5" class="dim lg-empty">No rated matches yet this season.</td></tr>';
+        $('#ld-count').textContent = cut.length < matches.length ? `Showing ${cut.length} of ${matches.length}.` : '';
+        moreAll.hidden = matches.length <= 10; moreAll.textContent = allMatches ? 'Show the latest 10' : 'Show all matches';
+    };
+    moreAll.addEventListener('click', () => { allMatches = !allMatches; drawMatches(); });
+    drawMatches();
+    $('#ld-matches').classList.toggle('no-replay', !matches.some(m => m.replay));
     // the tournaments: each registrar's next bracket, then the latest finished
     const t = d.tournaments || {};
     const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);

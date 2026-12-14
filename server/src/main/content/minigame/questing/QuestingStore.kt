@@ -170,7 +170,13 @@ object QuestingStore {
     private fun balance(c: Connection, account: String): Int =
         query(c, "SELECT earned - spent AS n FROM $POINTS WHERE account = ?", account).firstOrNull()?.let { (it["n"] as Number).toInt() } ?: 0
 
-    internal fun parsed(row: Map<String, Any?>) = row + mapOf("kit" to JSONValue.parse(row["kit"].toString()), "splits" to JSONValue.parse(row["splits"].toString()))
+    internal fun parsed(row: Map<String, Any?>) = runner(row) + mapOf("kit" to JSONValue.parse(row["kit"].toString()), "splits" to JSONValue.parse(row["splits"].toString()))
+
+    /** A run as the boards say who ran it: an agent's run on a character a person plays (seen at a game client, or played by
+     *  its person's own AI) is the person's, never a resident's, by the hiscores' rule ([platform.live.Hiscores.who]). */
+    internal fun runner(row: Map<String, Any?>): Map<String, Any?> =
+        if (row["source"] == "resident" && platform.live.Hiscores.who(row["account"].toString(), platform.live.Actor.RESIDENT) == platform.live.Actor.PERSON)
+            row + ("source" to "player") else row
 
     /** An account's runs, newest first. */
     fun runs(account: String): List<Map<String, Any?>> = db { c -> query(c, "SELECT * FROM $RUNS WHERE account = ? ORDER BY id DESC", account).map(::parsed) }
@@ -240,7 +246,7 @@ object QuestingStore {
     /** The same records as rows, by quest name, each with who ran it and when it finished: the website's overall board. */
     fun recordRuns(category: String): List<Map<String, Any?>> = db { c ->
         query(c, "SELECT quest, account, source, ticks, finished FROM $RUNS WHERE category = ? AND source <> 'scripted'${if (category == Kits.STANDARD) " AND multi = 0" else ""} ORDER BY ticks, finished, id", category)
-            .distinctBy { it["quest"] }.sortedBy { it["quest"].toString() }
+            .distinctBy { it["quest"] }.sortedBy { it["quest"].toString() }.map(::runner)
     }
 
     /** [account]'s place on [quest]'s board in [category] (and Open's [bracket]): its rank and how many are ranked; null unranked. */

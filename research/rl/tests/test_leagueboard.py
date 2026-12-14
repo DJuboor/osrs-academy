@@ -122,6 +122,22 @@ def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel
         first = moved
 
 
+def test_the_board_says_the_benchs_version_and_the_kernels_fingerprint(tmp_path):
+    # Given a copy of the Bench's wheel project and the kernel
+    rl = tmp_path / "rl"
+    src = pathlib.Path(__file__).resolve().parents[1]
+    for f in ("contract.json", "kernel/Cargo.lock", "league/bench/pyproject.toml"):
+        (rl / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(src / f, rl / f)
+    shutil.copytree(src / "kernel" / "src", rl / "kernel" / "src")
+    bench = rl / "league" / "bench"
+    first = lb.versions(bench)
+    assert first["bench"] == "0.1.0" and len(first["kernel"]) == 64
+    # When the kernel's source changes, its fingerprint moves and the Bench's version holds
+    (rl / "kernel" / "src" / "lib.rs").write_text((rl / "kernel" / "src" / "lib.rs").read_text() + "\n")
+    assert lb.versions(bench)["kernel"] != first["kernel"] and lb.versions(bench)["bench"] == "0.1.0"
+
+
 def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_play_0(tmp_path, monkeypatch):
     # Given a checkpoint that plays jad and not zuk, beating jad's baseline 3-1 on the public seeds
     from rs_rl import grade as g

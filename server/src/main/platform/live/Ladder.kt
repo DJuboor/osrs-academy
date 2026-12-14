@@ -96,8 +96,9 @@ object Ladder {
 
     /** What a ladder is, in a line. */
     fun about(ladder: String): String = if (ladder == KITS) "A kit of the kernel's table (${Duel.KITS.joinToString { it.name }}), drawn each match, the same on both sides, under its rules."
-        else "Your own kit, sealed until the fight, worth at most ${budget(ladder)?.let { coins(it) + " coins" } ?: "any sum"} at the Grand Exchange's prices, at the ${build(ladder)} " +
-            "stats (${BUILDS.getValue(build(ladder)).entries.joinToString { "${it.key} ${it.value}" }}); every style allowed."
+        else BUILDS.getValue(build(ladder)).filterValues { it != 99 }.entries.joinToString { "${it.key} ${it.value}" }.let { low ->
+            "Your own kit, ${budget(ladder)?.let { "up to ${it / 1_000_000}M" } ?: "any value"} at GE prices, 99 stats${if (low.isEmpty()) "" else " but $low"}, sealed until the fight."
+        }
 
     /** The pieces and supplies a [BYOK] kit is made of: the kit table's (each kit's gear, ammunition, runes, potions and food)
      *  and the pieces a tier down puts in their place. */

@@ -50,6 +50,12 @@ class LadderTest {
         assertThrows(ToolError::class.java) { enter("ld_owner", "one more") }
     }
 
+    /** An own-kit ladder says itself in one short line: its budget, its stats and the seal. */
+    @Test fun anOwnKitLadderIsOneShortLine() {
+        assertEquals("Your own kit, up to 10M at GE prices, 99 stats but Defence 1, Prayer 52, sealed until the fight.", Ladder.about("duel-byok/10m/pure"))
+        assertEquals("Your own kit, any value at GE prices, 99 stats, sealed until the fight.", Ladder.about("duel-byok/unlimited/main"))
+    }
+
     @Test fun aBenchBotIsTheHousesNamedByItsBoardRowAndNeverLearnedFrom() {
         // Given a Bench bot entered as its board row under the house's account, and a player's bot
         val bench = Ladder.enter(Ladder.BENCH, "claude-opus-5-5@max", "bot", "claude-opus-5-5", "the Bench", "kits 1a2b", "", none)
