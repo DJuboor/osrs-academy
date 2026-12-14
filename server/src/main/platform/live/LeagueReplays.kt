@@ -333,8 +333,10 @@ object LeagueReplays {
 
     /** A Castle Wars run's score by team (Saradomin's first) on the tick it changed, else null. */
     private fun score(s: Scene): Map<String, Int>? {
-        if (s.meta["task"] != "castle-wars" || !content.minigame.castlewars.CastleWarsGame.running) return null
-        val now = content.minigame.castlewars.CastleWarsTeam.values().associate { it.teamName to content.minigame.castlewars.CastleWarsGame.score.getValue(it) }
+        if (s.meta["task"] != "castle-wars") return null
+        // a graded fight played back (platform.rl.Playback): the record's score, not the world's game's
+        val now = platform.rl.Playback.score(s.seats) ?: if (!content.minigame.castlewars.CastleWarsGame.running) return null else
+            content.minigame.castlewars.CastleWarsTeam.values().associate { it.teamName to content.minigame.castlewars.CastleWarsGame.score.getValue(it) }
         return now.takeIf { it != s.score }?.also { s.score = it }
     }
 
@@ -344,7 +346,7 @@ object LeagueReplays {
     private fun standards(s: Scene): Map<String, Map<String, Any>>? {
         if (s.meta["task"] != "castle-wars") return null
         val g = content.minigame.castlewars.CastleWarsGame
-        val now = content.minigame.castlewars.CastleWarsTeam.values().associate { t -> t.teamName to when (g.flagState.getValue(t)) {
+        val now = platform.rl.Playback.standards(s.seats) ?: content.minigame.castlewars.CastleWarsTeam.values().associate { t -> t.teamName to when (g.flagState.getValue(t)) {
             content.minigame.castlewars.FlagState.SAFE -> mapOf<String, Any>("state" to "stand")
             content.minigame.castlewars.FlagState.TAKEN -> g.flagCarrier[t]?.let { mapOf<String, Any>("state" to "carried", "by" to Live.key(it)) } ?: mapOf("state" to "stand")
             content.minigame.castlewars.FlagState.DROPPED -> g.droppedAt(t)?.let { mapOf<String, Any>("state" to "dropped", "x" to it.x, "y" to it.y, "z" to it.z) } ?: mapOf("state" to "stand")
