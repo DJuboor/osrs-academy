@@ -2482,7 +2482,7 @@ def parser():
                     "(Fast.sc_clay_gathered) beside the team's lead")
     ap.add_argument("--cw-take", type=float, default=0.0, help="Castle Wars: a standard taken off the enemy's stand (the kernel's info 7) pays this: "
                     "the Bench's tiebreak after captures, which a match where both standards are out never reaches")
-    ap.add_argument("--arms", action="store_true", help="duel_macro's melee 7-13 (every other special), mage 3-15 (the other Ancient and the standard book's spells) and attack 5 open; --gear opens them too")
+    ap.add_argument("--arms", action="store_true", help="duel_macro's melee 7-29 (every other special), mage 3-15 (the other Ancient and the standard book's spells) and attack 5 open; --gear opens them too")
     ap.add_argument("--gear", default="", choices=["", "wide", "held", "bots"], help="how each side with no kit is drawn: wide (the table's kits, the bots' dresses, kits with pieces swapped), held (loadouts with the held-out pieces), bots (a Duel Arena bot's dress); default the table's four")
     ap.add_argument("--duel-kit", default="", help="a lesson's fixed kit on every side the kernel does not play: duel_mixed's four or R25's, or several by comma, a pair's in turn (default: drawn)")
     ap.add_argument("--low-uneaten", type=float, default=0.0, help="R22: a low tick (35%% hitpoints or under) whose food or karambwan is open and not chosen costs this times the open ones' share left")

@@ -704,7 +704,7 @@ object Duel {
         /** The tank and stack options (env_reset `tank`, `stack`): duel_macro's attack 4 (tank) and the stack options (attack 5,
          *  melee 6) open; shut otherwise, so a run without them has the masks it had. */
         var tank = false; var stack = false
-        /** The arms (env_reset `arms`, a duel seat's): duel_macro's melee 7-13, mage 3-15 and attack 5 open; shut
+        /** The arms (env_reset `arms`, a duel seat's): duel_macro's melee 7-29, mage 3-15 and attack 5 open; shut
          *  otherwise, so a run without them has the masks it had. */
         var arms = false
         /** duel_macro's clicks a tick (env_reset's `clicks`, 0: no budget), and its last choice's clicks still to go (DuelMacro.act). */
@@ -1081,9 +1081,20 @@ object Duel {
     /** What duel_macro's bar asks of the worn weapon: [SPECIALS], and the stack kit's dark bow (kept out of [SPECIALS], which
      *  the rows read: a scripted side's dark bow shows as it did). */
     internal fun macroCost(id: Int?) = SPECIALS[id] ?: MORE_COSTS[id]
-    /** The arms: the other specials' costs, as their handlers drain them (kept out of [SPECIALS] too). */
-    private val MORE_COSTS = mapOf(Items.DARK_BOW_11235 to 55, Items.MAGIC_SHORTBOW_861 to 55, Items.DRAGON_LONGSWORD_1305 to 25, Items.DRAGON_DAGGER_1215 to 25,
-        Items.DRAGON_MACE_1434 to 25, Items.BANDOS_GODSWORD_11696 to 100, Items.SARADOMIN_GODSWORD_11698 to 50)
+    /** The arms: every other special's cost by its weapons, as its handler drains it (kept out of [SPECIALS] too; Liquefy
+     *  drains none). The kernel's specials table (research/rl/kernel duel::engine::specials) holds the same. */
+    private val MORE_COSTS: Map<Int, Int> = listOf(
+        10 to listOf(805), // Chain-hit
+        0 to listOf(11037), // Liquefy
+        25 to listOf(1215, 1231, 5680, 13465, 13466, 13467, 13468, 1434, 13479, 13899, 13901, 3101, 1305, 13475, 1249, 1263, 3176, 5716, 5730, 11716, 14662),
+        30 to listOf(3204), // Sweep
+        35 to listOf(13902, 13904, 859, 10284), // Smash, Powershot
+        50 to listOf(13879, 13880, 13881, 13882, 13450, 14486, 13883, 13452, 13905, 13907, 6746, 10887, 16015, 11694, 11698, 14484, 4151, 4153) + (13117..13146),
+        55 to listOf(4587, 13477, 861, 11235, 13405, 14803, 14804, 14805, 14806), // Sever, Snapshot, Descent of Darkness
+        60 to listOf(7158, 11700, 13453, 16590), // Powerstab, Ice Cleave, Disrupt
+        75 to listOf(8872, 8874, 8876, 8878, 8880, 16012), // Backstab, Snipe, Evoke
+        100 to listOf(35, 14632, 11061, 11696, 13451, 1377, 6739, 6724, 11730, 16329), // Sanctuary, the ancient mace's, Warstrike, Rampage, Clobber, Soulshot, Saradomin's Lightning, Power of Light
+    ).flatMap { (cost, ids) -> ids.map { it to cost } }.toMap()
     /** The energy the spec head asks of [p]: the worn weapon's special's cost on a build with item heads (none without a
      *  special: a staff, a crossbow); the builds before them keep the 25 they were trained under, whatever is worn. */
     private fun specCost(p: Player, bd: Build) = if (bd.items.isEmpty()) 25 else SPECIALS[p.equipment[3]?.id] ?: Int.MAX_VALUE

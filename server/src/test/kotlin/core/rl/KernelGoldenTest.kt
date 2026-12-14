@@ -49,6 +49,7 @@ class KernelGoldenTest {
             core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.Frozen())
             core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.FrozenImmunity())
             core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.SkillRestore()) // a world's own: stats and special energy come back
+            core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.HealOverTime()) // a world's own: the enhanced Excalibur's heal
             // what only the scripted bots' kits reach: six more specials, the standard book's spells, Barrows pieces that wear
             content.item.CleaveSpecialHandler().newInstance(null); content.item.WarstrikeSpecialHandler().newInstance(null)
             content.item.HealingBladeSpecialHandler().newInstance(null); content.item.SnapshotSpecialHandler().newInstance(null)
@@ -59,6 +60,19 @@ class KernelGoldenTest {
             // the arms: the rest of the standard book's combat spells the mage head casts
             content.skill.magic.AirSpell().newInstance(null); content.skill.magic.EarthSpell().newInstance(null); content.skill.magic.BindSpell().newInstance(null)
             content.item.BarrowsEquipmentRegister().newInstance(null)
+            // every other special a world has (its class scan's), each by one of its weapons, so any kit fights as on a world
+            for ((id, make) in listOf<Pair<Int, () -> core.plugin.Plugin<Any>>>(
+                8872 to { content.item.BackstabSpecialHandler() }, 805 to { content.item.ChainhitSpecialHandler() }, 8880 to { content.item.SnipeSpecialHandler() },
+                3204 to { content.item.SweepSpecialHandler() }, 13902 to { content.item.SmashSpecialHandler() }, 13879 to { content.item.PhantomStrikeSpecialHandler() },
+                35 to { content.item.ExcaliburSpecialHandler() }, 11061 to { content.item.AncientMaceSpecialHandler() }, 7158 to { content.item.PowerstabSpecialHandler() },
+                859 to { content.item.PowershotSpecialHandler() }, 13899 to { content.item.FeintSpecialHandler() }, 3101 to { content.item.ImpaleSpecialHandler() },
+                1377 to { content.item.RampageSpecialHandler() }, 1249 to { content.item.ShoveSpecialHandler() }, 11700 to { content.item.IceCleaveSpecialHandler() },
+                13883 to { content.item.HamstringSpecialHandler() }, 11037 to { content.item.LiquefySpecialHandler() }, 6739 to { content.item.ClobberSpecialHandler() },
+                6724 to { content.item.SeercullSpecialHandler() }, 13905 to { content.item.SpearWallSpecialHandler() }, 6746 to { content.item.WeakenSpecialHandler() },
+                11730 to { content.item.SaradominsLightningHandler() }, 16590 to { content.item.KorasiSword() }, 16329 to { content.item.tier90.StaffOfLight() },
+                10887 to { content.boss.SunderSpecialHandler() }, 16015 to { content.boss.nex.AncientGodswordSpecial() }, 16012 to { content.boss.nex.ZaryteCrossbowSpecial() },
+                13117 to { content.quest.legacyofseergaze.RetainerSpecialHandler() },
+            )) if (CombatStyle.MELEE.swingHandler.getSpecial(id) == null && CombatStyle.RANGE.swingHandler.getSpecial(id) == null) make().newInstance(null)
         }
         @AfterAll @JvmStatic fun restore() = ReplayTest.restore()
         internal val dir = File(System.getProperty("kernel.golden") ?: "src/test/kernel-golden")

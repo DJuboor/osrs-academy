@@ -30,7 +30,7 @@ table's kits, the Duel Arena bots' dresses, kits with pieces swapped and the mai
 loadouts with the held-out pieces;
 "bots": a bot's dress), the kernel's own; a `kits` entry "wide", "held" or "bots" draws that side so whatever `gear`
 says, and an entry that is a loadout's text (rs_kernel::duel::gear's, env_reset's) fixes that side to it. The row's
-gear entry says what a loadout carries and faces. reset_args' `arms` (as env_reset's) opens melee 7-13, mage 3-15
+gear entry says what a loadout carries and faces. reset_args' `arms` (as env_reset's) opens melee 7-29, mage 3-15
 and attack 5: every special and every spell a drawn loadout can hold (the gear draws are drawn for them).
 """
 from __future__ import annotations
@@ -263,7 +263,7 @@ class KernelDuelEnv(gym.vector.VectorEnv):
             if drill.get("frozen"):  # R24: the second side frozen this many ticks at each fight's start
                 self.lib.rsk_drill_frozen.argtypes = [ctypes.c_void_p, ctypes.c_int32]
                 self.lib.rsk_drill_frozen(self.k, int(drill["frozen"]))
-        if self.reset_args.get("arms"):  # melee 7-13, mage 3-15 and attack 5 open
+        if self.reset_args.get("arms"):  # melee 7-29, mage 3-15 and attack 5 open
             self.lib.rsk_arms.argtypes = [ctypes.c_void_p, ctypes.c_int32]
             self.lib.rsk_arms(self.k, 1)
         if self.reset_args.get("venge"):  # R31: the venge head open

@@ -223,7 +223,7 @@ fn the_drawn_loadouts_ticks_are_the_engines() {
 #[test]
 fn the_arms_ticks_are_the_engines() {
     replay_duel("duel_arms.txt");
-    let (mut mage, mut melee, mut ranged) = ([0usize; 16], [0usize; 14], 0);
+    let (mut mage, mut melee, mut ranged) = ([0usize; 16], [0usize; 30], 0);
     for line in golden("duel_arms.txt").lines().filter(|l| l.starts_with("A ")) {
         let a: Vec<i32> = match line.split_whitespace().nth(2) { Some("-") | None => continue, Some(a) => a.split(',').map(|x| x.parse().unwrap()).collect() };
         match a[0] {
@@ -234,7 +234,50 @@ fn the_arms_ticks_are_the_engines() {
         }
     }
     println!("duel_arms.txt: mage {mage:?}, melee {melee:?}, ranged specials {ranged}");
-    assert!(mage[3..].iter().all(|&n| n > 0) && melee[7..].iter().all(|&n| n > 0) && ranged > 0, "the file chooses every arms option");
+    assert!(mage[3..].iter().all(|&n| n > 0) && melee[7..14].iter().all(|&n| n > 0) && ranged > 0, "the file chooses every arms option");
+}
+
+/// Every special (KernelDrawnGoldenTest's duel_specials.txt): specials_kits.txt's loadouts, each in two pairs, the arms
+/// open; the file picks melee 14-29 (each set's own weapon's special, each item's) and the kernel follows every tick. The
+/// weapons the picks put on with the bar on are counted, and every special the engine has, by one of its weapons, is among them.
+#[test]
+fn the_specials_ticks_are_the_engines() {
+    use rs_kernel::duel::gear;
+    replay_duel("duel_specials.txt");
+    let text = golden("duel_specials.txt");
+    let head: Vec<&str> = text.lines().next().unwrap().split_whitespace().collect();
+    let kits: Vec<usize> = head[head.iter().position(|&x| x == "kits").unwrap() + 1].split(',').map(|k| k[1..].parse().unwrap()).collect();
+    let book: Vec<rs_kernel::duel::Build> = golden("specials_kits.txt").lines().map(|l| gear::parse(l).expect("a loadout")).collect();
+    let weapon = |b: &rs_kernel::duel::Build, m: usize| -> i32 {
+        let pick = |s: &[i32]| s.iter().copied().find(|&id| rs_kernel::data::data().item(id).slot == 3).unwrap_or(0);
+        if m < 18 { pick(b.set(m - 14)) } else { b.items[m - 18] }
+    };
+    let mut picked: std::collections::BTreeMap<i32, usize> = std::collections::BTreeMap::new();
+    for line in text.lines().filter(|l| l.starts_with("A ")) {
+        let mut w = line.split_whitespace();
+        let side: usize = w.next().and(w.next()).unwrap().parse().unwrap();
+        let a: Vec<i32> = match w.next() { Some("-") | None => continue, Some(a) => a.split(',').map(|x| x.parse().unwrap()).collect() };
+        if a[0] == 3 && a[1] >= 14 {
+            *picked.entry(weapon(&book[kits[side]], a[1] as usize)).or_default() += 1;
+        }
+    }
+    println!("duel_specials.txt: melee 14-29 picks by weapon {picked:?}");
+    // every weapon of the loadouts that has a special, each variant its own
+    let mut each: Vec<i32> = book.iter().flat_map(|b| (14..30).map(|m| weapon(b, m))).filter(|&w| rs_kernel::duel::macro_cost(w) >= 0).collect();
+    each.sort();
+    each.dedup();
+    let missing: Vec<i32> = each.iter().copied().filter(|w| !picked.contains_key(w)).collect();
+    assert!(missing.is_empty(), "the file picks every special: none for {missing:?}");
+}
+
+/// The specials' loadouts are loadouts: each valid, its text itself.
+#[test]
+fn the_specials_loadouts_are_loadouts() {
+    for line in golden("specials_kits.txt").lines() {
+        let b = rs_kernel::duel::gear::parse(line).expect("a loadout");
+        assert!(rs_kernel::duel::gear::valid(&b), "{line}");
+        assert_eq!(b.text(), line);
+    }
 }
 
 /// The Ancient Curses (KernelDrawnGoldenTest's duel_curses.txt): curses_kits.txt's loadouts, Turmoil, the saps and the
@@ -449,10 +492,11 @@ fn replay_run(file: &str, run: &[&str], full: Option<&[Vec<f32>]>) -> [usize; 5]
     let on = |k: &str| head.iter().position(|&x| x == k).is_some_and(|p| head[p + 1] == "1");
     let venge = on("venge");
     // "#k" the k-th loadout of drawn_kits.txt (KernelDrawnGoldenTest's), the gear entry in its rows; "@k" the k-th of
-    // arms_kits.txt, its run with the arms' options open; "%k" the k-th of curses_kits.txt (the Ancient Curses')
+    // arms_kits.txt, its run with the arms' options open; "%k" the k-th of curses_kits.txt (the Ancient Curses'); "&k" the
+    // k-th of specials_kits.txt (every special's)
     let (gear, arms) = (on("gear"), on("arms"));
-    let marked = |k: &str| k.starts_with('#') || k.starts_with('@') || k.starts_with('%');
-    let book = if kits.iter().any(|k| k.starts_with('@')) { "arms_kits.txt" } else if kits.iter().any(|k| k.starts_with('%')) { "curses_kits.txt" } else { "drawn_kits.txt" };
+    let marked = |k: &str| k.starts_with('#') || k.starts_with('@') || k.starts_with('%') || k.starts_with('&');
+    let book = if kits.iter().any(|k| k.starts_with('@')) { "arms_kits.txt" } else if kits.iter().any(|k| k.starts_with('%')) { "curses_kits.txt" } else if kits.iter().any(|k| k.starts_with('&')) { "specials_kits.txt" } else { "drawn_kits.txt" };
     let drawn: Vec<String> = if kits.iter().any(|k| marked(k)) { golden(book).lines().map(|l| l.to_string()).collect() } else { Vec::new() };
     // R33: "clicks n" a budget for every side, "clicks lo-hi" one drawn per fight and side; none without
     let clicks = head.iter().position(|&x| x == "clicks").map(|p| head[p + 1]);
@@ -463,7 +507,7 @@ fn replay_run(file: &str, run: &[&str], full: Option<&[Vec<f32>]>) -> [usize; 5]
     let ids: Vec<i8> = kits.iter().map(|k| if marked(k) { -1 } else { rs_kernel::duel::kit_id(k) }).collect();
     let mut fights: Vec<Fight> = (0..pairs).map(|k| Fight::new(rolls, k as i64, [ids[2 * k], ids[2 * k + 1]], cfg)).collect();
     for (a, k) in kits.iter().enumerate() {
-        if let Some(at) = k.strip_prefix('#').or_else(|| k.strip_prefix('@')).or_else(|| k.strip_prefix('%')) {
+        if let Some(at) = k.strip_prefix('#').or_else(|| k.strip_prefix('@')).or_else(|| k.strip_prefix('%')).or_else(|| k.strip_prefix('&')) {
             fights[a / 2].p[a % 2].loadout = Some(rs_kernel::duel::gear::parse(&drawn[at.parse::<usize>().unwrap()]).expect("a loadout"));
         }
     }

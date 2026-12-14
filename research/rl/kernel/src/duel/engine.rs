@@ -11,6 +11,9 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 use std::sync::OnceLock;
 
+pub(in crate::duel) mod specials;
+use specials::{handler, Sp};
+
 pub(super) fn it(id: i32) -> &'static Item {
     data().item(id)
 }
@@ -52,7 +55,7 @@ impl Fighter {
             nlog: 0, tally: [0; 8], incoming: [Swing::default(); INCOMING], nincoming: 0, hits: [0; 8], nhits: 0, seen: [0; 8], nseen: 0, steps: 0, ticks: 0, done: false, kit, loadout: None, cols_at: 0, cols_for: 0,
             lay: layout(0).clone(), cnt: [0; NCLASS], free: 28, pmask: 0, pdef: 0.0, pmag: 0.0, wdef: 0.0, worn: 0, wstyle: 0, witems: 0, wcols: [0.0; 5], sb: [SetBonus::default(); 3], has_loads: 0, has_specs: 0, stale: true,
             scripted: -1, bot: None, spec_attr: 0, quests: 0, run: false, run_energy: 100.0, energy_on: false, agility: 1, origin: None, fence: None, bars: None, scene: (i32::MIN / 4, i32::MIN / 4), rebuild: false, ran: false, ancient: false, xp: [0.0; 7], armour_set: -1,
-            venged: false, venge_at: -1, venge_hid: -1, recoil: 40, ev_venge: [0; 4], bound: 0, bind_delay: 0,
+            venged: false, venge_at: -1, venge_hid: -1, recoil: 40, ev_venge: [0; 4], bound: 0, bind_delay: 0, locked: 0, sol_until: 0, bleed: [(0, 0, 0, 0); 4], hot: (0, 0, 0),
             cboost: [0; 7], cdrain: [0; curses::NDRAINS], crenewed: [0; curses::NDRAINS], cursed_by: -1, tlv: [0; 3], clv: [0; 3] }
     }
 
@@ -556,30 +559,17 @@ fn xp_table() -> &'static [i32; 100] {
     })
 }
 
-/// The style whose handler holds a special for the weapon (CombatSwingHandler.getSpecial): 0 melee, 1 ranged; -1 for none.
-pub fn special_of(id: i32) -> i32 {
-    match id {
-        DDS | 1215 | AGS | CLAWS | MAUL | 1305 | 11696 | 11698 | WHIP | DSCIM | 1434 => 0,
-        861 | 11235 => 1,
-        _ => -1,
-    }
-}
-/// What each special's handler drains.
-fn handler_cost(id: i32) -> i32 {
-    match id {
-        DDS | 1215 | 1305 | 1434 => 25,
-        11696 => 100,
-        DSCIM | 861 | 11235 => 55,
-        _ => 50,
-    }
-}
 /// The quest an item's Wield asks done (ItemQuestRequirementListener), as a bit of Fighter.quests: Lost City 1, Monkey
-/// Madness 2; 128 for one no duel fixture sets (Heroes' Quest's dragon mace, Legends' Quest's dragon square shield).
+/// Madness 2, Regicide 8, Shadow of the Storm 16, Another Slice of H.A.M. 32; 128 for Heroes' Quest's dragon mace and
+/// Rampage's battleaxe and Legends' Quest's dragon square shield.
 fn quest_of(id: i32) -> u8 {
     match id {
-        1215 | DDS | 1305 => 1,
+        1215 | 1231 | 5680 | DDS | 1305 => 1,
         DSCIM => 2,
-        1434 | 1187 => 128,
+        3204 => 8,
+        6746 => 16,
+        11061 => 32,
+        1434 | 1377 | 1187 => 128,
         _ => 0,
     }
 }
@@ -945,8 +935,8 @@ impl Fight {
         }
         let tick = self.tick;
         let p = &mut self.p[i];
-        if p.attacking() && p.target as usize == t {
-            return;
+        if p.attacking() && p.target as usize == t || p.locked > tick {
+            return; // already on it, or its interactions locked (a jade bolt's)
         }
         if self.sc.is_some() && crate::stealingcreation::npc(self, t) {
             self.p[t].q_reset(); // CombatPulse.attack: an NPC victim's walking queue is reset
@@ -996,13 +986,16 @@ impl Fight {
         let d = euclid(a, b);
         match self.p[i].cstyle {
             0 => {
-                let adjacent = (a.0 - b.0).abs() + (a.1 - b.1).abs() <= 1;
+                // a halberd's two tiles (MeleeSwingHandler.usingHalberd: its line of sight over what blocks no projectile)
+                let w = self.p[i].weapon();
+                let halberd = (3190..=3204).contains(&w) || w == 6599;
+                let adjacent = if halberd { d <= 2.0 } else { (a.0 - b.0).abs() + (a.1 - b.1).abs() <= 1 };
                 let (mut kind, mut good) = (1, adjacent);
                 if !good && !self.on(o, i) && self.p[o].moving {
                     kind = 2;
-                    good = d <= if self.p[i].run { 3.0 } else { 2.0 };
+                    good = d <= if halberd { 2.0 } else { 1.0 } + if self.p[i].run { 2.0 } else { 1.0 };
                 }
-                if !los(self.ground, a, b, true) || !self.attackable(i) || !good || !step_towards(self.ground, a, b) {
+                if !los(self.ground, a, b, !halberd) || !self.attackable(i) || !good || !step_towards(self.ground, a, b) {
                     return 0;
                 }
                 let far = if self.p[i].ran { if self.p[o].ran { 3.0 } else { 4.0 } } else { 2.0 };
@@ -1017,7 +1010,8 @@ impl Fight {
                 }
                 // a bow's seven tiles (a dark bow's ten, a thrown weapon's five), a spell's ten
                 let w = it(self.p[i].weapon());
-                let reach = if style != 1 || matches!(w.wtype, 2 | 4) { 10.0 } else if w.iface == 91 { 5.0 } else { 7.0 };
+                let zaryte = if self.p[i].weapon() == specials::ZARYTE { 1.0 } else { 0.0 }; // a tile past other crossbows
+                let reach = if style != 1 || matches!(w.wtype, 2 | 4) { 10.0 } else if w.iface == 91 { 5.0 } else { 7.0 + zaryte };
                 let (mut kind, mut good) = (1, d <= reach);
                 if self.p[o].moving && !good {
                     good = d <= reach + 1.0;
@@ -1178,12 +1172,21 @@ impl Fight {
         self.formatted_on(i, o, o, style, hit, verac)
     }
     /// Side i's hit at side t (o the swing's victim); a Deflect on t may send some back (curses).
+    /// `style` 3: a state with no style (the Seercull's), which no prayer cuts.
     fn formatted_on(&mut self, i: usize, t: usize, o: usize, style: usize, hit: i32, verac: bool) -> i32 {
-        let blocks = !verac && self.p[t].praying(PROTECT[style]);
+        let blocks = style < 3 && !verac && self.p[t].praying(PROTECT[style]);
         if blocks {
             self.deflect(t, i, style, hit);
         }
         let mut h = if blocks { (hit as f64 * 0.6) as i32 } else { hit };
+        // StaffOfLight.shield: Power of Light halves a melee hit while the staff is in hand, and ends on a hit without it
+        if self.p[o].sol_until > self.tick {
+            if self.p[o].weapon() != specials::STAFF_OF_LIGHT {
+                self.p[o].sol_until = 0;
+            } else if style == 0 {
+                h /= 2;
+            }
+        }
         let shield = self.p[o].equip[5];
         if shield.n > 0 && shield.id == ELYSIAN && self.r.random(100) < 70 {
             h = (h - (h as f64 * 0.25) as i32).max(0);
@@ -1195,6 +1198,9 @@ impl Fight {
                 h = (h - (h as f64 * 0.30) as i32).max(0);
                 w.prayer_points = (w.prayer_points - drain.max(1.0)).max(0.0);
             }
+        }
+        if style == 2 && self.p[i].weapon() == specials::STAFF_OF_LIGHT {
+            h += (h as f64 * 0.15) as i32; // the staff of light's own: its wielder's magic hits 15% harder
         }
         h.min(self.p[t].hp)
     }
@@ -1215,8 +1221,16 @@ impl Fight {
             rate = 0.33;
         }
         let left = before.n - amount;
-        self.p[i].equip[13] = if left > 0 { Slot { id: before.id, n: left } } else { Slot::default() };
-        if left <= 0 {
+        let at = if it(weapon).ammo_slot == 3 { 3 } else { 13 };
+        self.p[i].equip[at] = if left > 0 { Slot { id: before.id, n: left } } else { Slot::default() };
+        if at == 3 {
+            // a thrown weapon's own slot: the equipment's listener puts the weapon's interface up again, the bar off
+            if left > 0 {
+                self.p[i].spec_on = false;
+            } else {
+                self.p[i].worn_changed(true);
+            }
+        } else if left <= 0 {
             self.p[i].recache(); // the listener's bonuses stay as they were; what the rows read of the quiver does not
         }
         if clip_at(self.ground, self.p[o].x, self.p[o].y) & 0x200000 == 0 && it(weapon).drop_ammo {
@@ -1284,7 +1298,8 @@ impl Fight {
         let mut n = 1;
         let (style, mut max) = (if self.p[i].spell >= 0 { 2 } else { self.p[i].cstyle as usize }, 0);
         // Player.getSwingHandler: the bar on and a special of this weapon's in its style's handler (none: an ordinary swing, the bar left on)
-        let special = style != 2 && self.p[i].spec_on && special_of(weapon) == style as i32;
+        let sp = handler(weapon);
+        let special = style != 2 && self.p[i].spec_on && sp.is_some_and(|s| s.style() == style as i32);
         let set = self.p[i].wears_set(style);
         self.p[i].armour_set = set;
         let bot = self.p[i].bot.is_some();
@@ -1299,8 +1314,12 @@ impl Fight {
         let mut two = false;
         let mut second = false;
         let mut snap = false;
-        // RangeSwingHandler.hasAmmo for a ranged swing: the quiver as it stands, and whether both of a dark bow's arrows go
-        let quiver = self.p[i].equip[13];
+        if special && sp.is_some_and(|s| s.dorgeshuun()) && self.p[i].quests & specials::DORGESHUUN == 0 {
+            self.p[i].spec_on = false; // DeathToTheDorgeshuun.maySpecial: the bar off, no swing
+            return false;
+        }
+        // RangeSwingHandler.hasAmmo for a ranged swing: the quiver (a thrown weapon's own slot) as it stands, and whether both of a dark bow's arrows go
+        let quiver = self.p[i].equip[if it(weapon).ammo_slot == 3 { 3 } else { 13 }];
         let mut shots = if it(weapon).wtype == 2 { 2 } else { 1 };
         if style == 1 {
             if shots == 2 && quiver.n < 2 {
@@ -1314,6 +1333,26 @@ impl Fight {
                 return false;
             }
         }
+        // the specials that need no target, by the swing's timer with the bar left on: their effect, and no swing
+        if let Some(s) = sp.filter(|s| special && s.instant() && *s != Sp::QuickSmash) {
+            self.sanctuary(i, s);
+            return false;
+        }
+        // the specials whose handler drains the bar and swings as its style's own (Liquefy drains none; a single-combat
+        // zone's Powerstab and Spear Wall; Chain-hit, which lands from its own pulse)
+        let plain = special && matches!(sp, Some(Sp::Liquefy | Sp::Powerstab | Sp::SpearWall | Sp::Chainhit));
+        let chain = plain && sp == Some(Sp::Chainhit);
+        if plain {
+            let cost = sp.unwrap().cost();
+            self.p[i].spec_on = false;
+            if cost > self.p[i].spec_energy {
+                return false;
+            }
+            self.p[i].spec_energy -= cost;
+        }
+        let effect = it(quiver.id).bolt;
+        let mut bolt = if style == 1 && effect != specials::DIAMOND { effect } else { -1 };
+        let (mut fstyle, mut raw, mut freeze, mut disrupt, mut evoke) = (style, false, false, false, false);
         if style == 2 {
             if self.p[i].spell < 0 {
                 return false; // a magic style left over with no spell clicked: the swing fails and the style follows the weapon again
@@ -1372,30 +1411,31 @@ impl Fight {
                 self.mark(M_MAUL);
             }
             delay = 1;
-        } else if special {
+        } else if special && !plain {
+            let s = sp.unwrap();
             self.p[i].spec_on = false;
-            let cost = handler_cost(weapon);
+            let cost = s.cost();
             if cost > self.p[i].spec_energy {
                 return false;
             }
             self.p[i].spec_energy -= cost;
-            delay = if style == 1 { 1 + (self.dist_of(i, o) * 0.3).ceil() as i32 } else { 1 };
+            let mut d = if style == 1 { 1 + (self.dist_of(i, o) * 0.3).ceil() as i32 } else { 1 };
             self.mark(match weapon { 1215 => M_DAGGER, 1305 => M_CLEAVE, 11696 => M_WARSTRIKE, 11698 => M_HEALING, 861 => M_SNAPSHOT, 11235 => M_DESCENT, WHIP => M_DRAIN, DSCIM => M_SEVER, 1434 => M_SHATTER, _ => 0 });
-            match weapon {
-                DDS | 1215 => {
+            match s {
+                Sp::Puncture => {
                     n = 2;
                     two = true;
                     for e in est.iter_mut().take(2) {
                         *e = if self.chance(i, 1.15) { let top = self.p[i].rolls().melee_max(1.15); self.r.random(top + 1) } else { 0 };
                     }
                 }
-                AGS => {
+                Sp::Judgement => {
                     if self.chance(i, 2.0) {
                         let top = (self.p[i].rolls().melee_max(1.1) as f64 * 1.25) as i32;
                         est[0] = self.r.random(top + 1);
                     }
                 }
-                CLAWS => {
+                Sp::SliceAndDice => {
                     n = 4;
                     let top = self.p[i].rolls().melee_max(1.0);
                     let roll = |f: &mut Fight, hi: i32, lo: i32| if f.chance(i, 1.0) { f.r.random2(lo, hi + 1) } else { 0 };
@@ -1418,14 +1458,14 @@ impl Fight {
                     };
                 }
                 // a dragon longsword's Cleave
-                1305 => {
+                Sp::Cleave => {
                     if self.chance(i, 1.0) {
                         let top = self.p[i].rolls().melee_max(1.25);
                         est[0] = self.r.random(top + 1);
                     }
                 }
                 // a Bandos godsword's Warstrike: the hit as rolled comes off the victim's Defence, then its Strength
-                11696 => {
+                Sp::Warstrike => {
                     if self.chance(i, 2.0) {
                         let top = (self.p[i].rolls().melee_max(1.1) as f64 * 1.1) as i32;
                         est[0] = self.r.random(top + 1);
@@ -1445,7 +1485,7 @@ impl Fight {
                     }
                 }
                 // a Saradomin godsword's Healing Blade
-                11698 => {
+                Sp::HealingBlade => {
                     if self.chance(i, 2.0) {
                         let top = self.p[i].rolls().melee_max(1.1);
                         est[0] = self.r.random(top + 1);
@@ -1456,11 +1496,11 @@ impl Fight {
                 }
                 // the whip's Energy Drain (ten of the victim's run energy to the attacker), the dragon scimitar's Sever
                 // (the victim's protection prayers off), the dragon mace's Shatter
-                WHIP | DSCIM | 1434 => {
+                Sp::EnergyDrain | Sp::Sever | Sp::Shatter => {
                     if self.chance(i, 1.25) {
-                        let top = self.p[i].rolls().melee_max(if weapon == 1434 { 1.5 } else { 1.0 });
+                        let top = self.p[i].rolls().melee_max(if s == Sp::Shatter { 1.5 } else { 1.0 });
                         est[0] = self.r.random(top + 1);
-                        if weapon == DSCIM {
+                        if s == Sp::Sever {
                             let off = self.p[o].build.overheads(); // the open book's: a Deflect on the curses
                             for pr in [off[0], off[2], off[1]] {
                                 if self.p[o].praying(pr) {
@@ -1469,13 +1509,13 @@ impl Fight {
                             }
                         }
                     }
-                    if weapon == WHIP {
+                    if s == Sp::EnergyDrain {
                         self.p[o].run_energy = (self.p[o].run_energy - 10.0).max(0.0);
                         self.p[i].run_energy = (self.p[i].run_energy + 10.0).min(100.0);
                     }
                 }
                 // a magic shortbow's Snapshot: two arrows at once, no prayer in their strength
-                861 => {
+                Sp::Snapshot => {
                     two = true;
                     second = true;
                     snap = true;
@@ -1486,7 +1526,7 @@ impl Fight {
                     self.use_ammo(i, weapon, quiver, 1);
                 }
                 // a dark bow's Descent of Darkness (of Dragons with dragon arrows): each arrow no less than 5 (8)
-                _ => {
+                Sp::Descent => {
                     let (m, least) = if quiver.id == 11212 { (1.5, 8) } else { (1.3, 5) };
                     max = self.p[i].rolls().ranged_max(m, false);
                     for e in est.iter_mut().take(shots as usize) {
@@ -1495,12 +1535,22 @@ impl Fight {
                     two = shots == 2;
                     second = two; // its arrows spent once, in postSwing (D1 (a2): its swing spent them too)
                 }
+                _ => {
+                    let out = self.special(i, o, s, quiver);
+                    (est, n, two, max, d) = (out.est, out.n, out.two, out.max, out.delay);
+                    (fstyle, raw, freeze, disrupt, evoke) = (out.pstyle, out.raw, out.freeze, out.disrupt, out.evoke);
+                    if evoke {
+                        bolt = out.bolt;
+                    }
+                }
             }
+            delay = d;
         } else if style == 1 {
-            // a diamond bolt's armour piercing: BoltEffect.canFire, OSRS's 5% against a player
-            let pierce = quiver.id == BOLTS && self.r.next_double() < 0.05;
+            // a diamond bolt's armour piercing: BoltEffect.canFire, OSRS's 5% against a player; a tenth more from a zaryte crossbow
+            let pierce = effect == specials::DIAMOND && self.r.next_double() < 0.05;
             if pierce || self.chance(i, 1.0) {
-                max = if pierce { (self.p[i].rolls().ranged_max(1.0, true) as f64 * 1.15) as i32 } else { self.p[i].rolls().ranged_max(1.0, false) };
+                let power = if weapon == specials::ZARYTE { 1.1 } else { 1.0 };
+                max = if pierce { (self.p[i].rolls().ranged_max(1.0, true) as f64 * 1.15 * power) as i32 } else { self.ranged_hit(i, 1.0, chain) };
                 est[0] = self.r.random(max + 1);
             }
             if shots == 2 {
@@ -1564,7 +1614,9 @@ impl Fight {
         // Duel.swing: the swing as its victim sees it go out
         let a = self.p[i].rolls();
         let roll = match style { 2 => a.magic_accuracy(), 1 => a.ranged_accuracy(), _ => a.melee_accuracy() };
-        let mut sw = Swing { by: i as u8, tick, style: style as i32, special, lands: tick + delay, prayer: self.p[o].overhead(), speed: if style == 2 { 5 } else { self.p[i].attack_speed },
+        // its special by the weapon worn now: a thrown special's last javelin gone with it is a swing of no special
+        let seen = special && handler(self.p[i].weapon()) == sp;
+        let mut sw = Swing { by: i as u8, tick, style: style as i32, special: seen, lands: tick + delay, prayer: self.p[o].overhead(), speed: if style == 2 { 5 } else { self.p[i].attack_speed },
             bonus_type: if style == 2 { 3 } else { self.p[i].bonus_type }, roll, damage: 0, max: 0 };
         // adjustBattleState: a poisoned blade's roll, protection, the weapon's wear, Smite, a spell's effect
         if style == 0 && est[0] > 0 && it(weapon).poison > 0 && self.r.random(10) < 4 {
@@ -1577,11 +1629,22 @@ impl Fight {
                 v.severity = s;
             }
         }
+        // RangeSwingHandler.adjustBattleState: a poisoned arrow's, bolt's or thrown weapon's roll
+        if style == 1 && it(quiver.id).ammo_poison > 8 && est[0] > 0 && self.r.random(10) < 4 {
+            let s = it(quiver.id).ammo_poison;
+            let v = &mut self.p[o];
+            if v.poison == 0 {
+                v.poison = 1;
+                v.severity = s;
+            } else if v.severity <= s {
+                v.severity = s;
+            }
+        }
         let smite = self.p[i].praying(P_SMITE);
         let mut total = 0;
         for k in 0..n {
             if est[k] > 0 {
-                est[k] = self.formatted(i, style, est[k], verac);
+                est[k] = if raw { est[k].min(self.p[o].hp) } else { self.formatted(i, fstyle, est[k], verac) };
                 total += est[k];
                 if smite && !two && est[k] > 0 && self.p[o].prayer_points > 0.0 {
                     self.p[o].prayer_points = (self.p[o].prayer_points - est[k] as f64 * 0.25).max(0.0);
@@ -1611,6 +1674,15 @@ impl Fight {
             if n == 4 {
                 self.cursed(i, o, 0); // the claws' own state after its four, its hit none
             }
+        }
+        if disrupt {
+            // Korasi's sword: its hit is a target state's, adjusted first; then its own state's, with no hit
+            self.wear_weapon(i);
+            self.cursed(i, o, 0);
+        }
+        if freeze && est[0] > 0 && self.p[o].frozen == 0 && self.p[o].immune == 0 {
+            self.p[o].frozen = 1; // Ice Cleave: Frozen for 33 ticks, refused while frozen or immune
+            self.p[o].frozen_at = 33;
         }
         for k in 0..naoe {
             let (t, e) = aoe[k];
@@ -1749,9 +1821,20 @@ impl Fight {
         }
         let later = if second { est[1] } else { -1 };
         let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-        self.hits[slot] = Hit { live: true, by: i as u8, to: o as u8, delay: delay - 1, passed: 0, impact: false, est, n: if second { 1 } else { n }, later, plain: false, snap, aoe, naoe: naoe as u8 };
+        self.hits[slot] = Hit { live: true, by: i as u8, to: o as u8, delay: delay - 1, passed: 0, impact: false, est, n: if second { 1 } else { n }, later, plain: false, snap, aoe, naoe: naoe as u8, chain: chain as u8, bolt, evoke };
         self.q.push(Pulse::Hit(slot as u8));
+        if chain && delay - 1 < 1 {
+            self.chain_hit(slot); // visualizeImpact at the swing
+        }
         true
+    }
+
+    /// ChainhitSpecialHandler.visualizeImpact: the throw's hit lands from a pulse of its own a tick on (handleHit).
+    fn chain_hit(&mut self, h: usize) {
+        let hit = self.hits[h];
+        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
+        self.hits[slot] = Hit { delay: 0, passed: 0, impact: true, n: 1, later: -1, plain: true, chain: 2, bolt: -1, evoke: false, ..hit };
+        self.q.push(Pulse::Hit(slot as u8));
     }
 
     /// Duel.swing and Duel.swung: the swing in its side's record and, when its hit is in flight, in its victim's.
@@ -1953,7 +2036,7 @@ impl Fight {
     fn retaliate(&mut self, v: usize, by: usize) {
         let p = &self.p[v];
         let npc = self.sc.is_some() && crate::stealingcreation::npc(self, v); // an NPC fights back walking or not
-        if !p.attacking() && p.next_attack < self.tick && (npc || p.qlen == 0 && !p.moving_pulse()) {
+        if !p.attacking() && p.locked <= self.tick && p.next_attack < self.tick && (npc || p.qlen == 0 && !p.moving_pulse()) {
             self.attack_on(v, by);
         }
     }
@@ -2151,7 +2234,7 @@ impl Fight {
 
     /// The minigames' interaction locks (a death's, a climb's, a barrier's): an item click does nothing.
     fn item_locked(&self, i: usize) -> bool {
-        self.fog.is_some() && crate::fog::locked(self, i) || self.bounty.is_some() && crate::bounty::locked(self, i) || self.wild.is_some() && crate::wild::locked(self, i) || self.pit.is_some() && crate::pit::locked(self, i) || self.cl.is_some() && crate::clanwars::locked(self, i) || self.cw.is_some() && crate::castlewars::locked(self, i) || self.sc.is_some() && crate::stealingcreation::locked(self, i)
+        self.p[i].locked > self.tick || self.fog.is_some() && crate::fog::locked(self, i) || self.bounty.is_some() && crate::bounty::locked(self, i) || self.wild.is_some() && crate::wild::locked(self, i) || self.pit.is_some() && crate::pit::locked(self, i) || self.cl.is_some() && crate::clanwars::locked(self, i) || self.cw.is_some() && crate::castlewars::locked(self, i) || self.sc.is_some() && crate::stealingcreation::locked(self, i)
     }
 
     fn packets(&mut self) {
@@ -2277,6 +2360,20 @@ impl Fight {
                     self.impact_manual(to as usize, d);
                     false
                 }
+                Pulse::Mark(by, to, at) => {
+                    let (by, to) = (by as usize, to as usize);
+                    if self.tick < at {
+                        true
+                    } else {
+                        // the ancient godsword's mark bursts on a victim within five tiles of its wielder
+                        if euclid((self.p[by].x, self.p[by].y), (self.p[to].x, self.p[to].y)) <= 5.0 {
+                            self.impact_manual(to, 25);
+                            let p = &mut self.p[by];
+                            p.hp = if p.hp + 25 > p.fixed[HP] { p.fixed[HP].max(p.hp) } else { p.hp + 25 };
+                        }
+                        false
+                    }
+                }
                 Pulse::Hit(h) => {
                     let h = h as usize;
                     let hit = &mut self.hits[h];
@@ -2293,15 +2390,30 @@ impl Fight {
                         if self.sc.is_some() && lands && crate::stealingcreation::fogged(self, to) {
                             self.hits[h].live = false; // StealingCreationGame.missesInFog: it lands on fog and misses
                             false
-                        } else if lands {
+                        } else if lands && self.hits[h].chain == 2 {
+                            // Chain-hit's pulse, outside the pair's rolls: Entity.onImpact, then the hitsplat
                             let hit = self.hits[h];
+                            self.hits[h].live = false;
+                            let (v, by) = (hit.to as usize, hit.by as usize);
+                            self.retaliate(v, by);
+                            self.struck(v, by, hit.est[0], -1);
+                            let r = self.r;
+                            self.wear_armour(v);
+                            self.r = r;
+                            self.impact(v, hit.est[0], false);
+                            false
+                        } else if lands {
+                            let mut hit = self.hits[h];
                             self.hits[h].live = false;
                             if let Some(g) = self.sc.as_deref_mut() {
                                 g.by = Some(hit.by);
                             }
                             let (v, by) = (hit.to as usize, hit.by as usize);
+                            if hit.bolt >= 0 {
+                                self.bolt(by, v, hit.bolt, hit.evoke, &mut hit.est[0]); // RangeSwingHandler.impact: the bolt's effect first
+                            }
                             for k in 0..hit.n {
-                                if hit.est[k] >= 0 {
+                                if hit.est[k] >= 0 && hit.chain == 0 {
                                     self.impact(v, hit.est[k], false);
                                 } else if let Some(t) = self.tape.as_deref_mut() {
                                     t.hit(v, 0, -1); // a splash
@@ -2320,7 +2432,7 @@ impl Fight {
                                     self.impact(v, hit.later, false);
                                 } else {
                                     let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-                                    self.hits[slot] = Hit { live: true, by: hit.by, to: hit.to, delay: 1, passed: 0, impact: true, est: [hit.later, 0, 0, 0], n: 1, later: -1, plain: true, snap: false, aoe: [(0, -1); _], naoe: 0 };
+                                    self.hits[slot] = Hit { live: true, by: hit.by, to: hit.to, delay: 1, passed: 0, impact: true, est: [hit.later, 0, 0, 0], n: 1, later: -1, plain: true, snap: false, aoe: [(0, -1); _], naoe: 0, chain: 0, bolt: -1, evoke: false };
                                     self.q.push(Pulse::Hit(slot as u8));
                                 }
                             }
@@ -2348,6 +2460,9 @@ impl Fight {
                         } else {
                             self.hits[h].delay = 1;
                             self.hits[h].impact = true;
+                            if self.hits[h].chain == 1 {
+                                self.chain_hit(h); // visualizeImpact
+                            }
                             true
                         }
                     }
@@ -2496,6 +2611,7 @@ impl Fight {
         if poisoned > 0 {
             self.impact(i, poisoned, true);
         }
+        self.special_timers(i);
         // Prayer.tick: the drains others' curses put on it ease off first (AncientCurses.tick)
         curses::ease(&mut self.p[i], tick);
         let p = &mut self.p[i];
