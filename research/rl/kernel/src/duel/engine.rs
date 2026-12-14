@@ -1209,16 +1209,21 @@ impl Fight {
     /// asks twice and spends once), unless Ava's device keeps it, and a roll says whether it drops beside the victim.
     fn use_ammo(&mut self, i: usize, weapon: i32, before: Slot, amount: i32) {
         let o = self.target(i);
-        // getDropRate: Ava's device saves four shots in five (never a bolt rack) and a third of the rest drop
-        let cape = self.p[i].equip[1];
+        // getDropRate: Ava's device, the Ranging cape and the Max capes save four shots in five (never a bolt rack's, nor a
+        // chinchompa's) and a third of the rest drop; a metal body in the way (its worn model) keeps none and drops as usual
+        let (cape, quiver, body) = (self.p[i].equip[1], self.p[i].equip[13], self.p[i].equip[4]);
         let mut rate = 1.0;
-        if cape.n > 0 && matches!(cape.id, 10498 | 10499) && before.id != 4740 {
+        if cape.n > 0 && matches!(cape.id, 10498 | 10499 | 9756 | 9757 | 14663 | 14692 | 14694 | 14696 | 14698 | 14690 | 14717 | 14719 | 14721 | 14723)
+            && !matches!(weapon, 10033 | 10034) && !(quiver.n > 0 && quiver.id == 4740) {
             if self.r.random(100) < 80 {
-                self.mark(M_AVA_KEPT);
-                return;
+                if !(body.n > 0 && matches!(it(body.id).model, 301 | 306 | 3379)) {
+                    self.mark(M_AVA_KEPT);
+                    return;
+                }
+            } else {
+                self.mark(M_AVA_LOST);
+                rate = 0.33;
             }
-            self.mark(M_AVA_LOST);
-            rate = 0.33;
         }
         let left = before.n - amount;
         let at = if it(weapon).ammo_slot == 3 { 3 } else { 13 };
@@ -2090,11 +2095,13 @@ impl Fight {
         let max = p.fixed[HP];
         let heal = |p: &mut Fighter, n: i32| p.hp = if p.hp + n > max { max.max(p.hp) } else { p.hp + n }; // Skills.heal: never lowers hitpoints over the maximum
         let eaten = |p: &mut Fighter| if p.inv[slot].id == id { p.put(slot, Slot::default()) };
+        let mut fed = 0;
         match id {
             KARAMBWAN => {
                 if p.next_consume < tick {
                     eaten(p);
                     heal(p, 18);
+                    fed = 18;
                     p.next_consume = tick + 2;
                     p.next_eat = tick + 2;
                     p.next_attack = p.next_attack.max(tick) + 3;
@@ -2103,7 +2110,8 @@ impl Fight {
             SHARK | 333 | 379 | 373 => {
                 if p.next_consume < tick && p.next_eat < tick {
                     eaten(p);
-                    heal(p, match id { 333 => 7, 379 => 12, 373 => 14, _ => 20 }); // a bot's trout, lobster, swordfish
+                    fed = match id { 333 => 7, 379 => 12, 373 => 14, _ => 20 }; // a bot's trout, lobster, swordfish
+                    heal(p, fed);
                     p.next_eat = tick + 2;
                     p.next_attack = p.next_attack.max(tick) + 3;
                 }
@@ -2157,6 +2165,17 @@ impl Fight {
                     }
                 }
                 p.next_drink = tick + 1;
+            }
+        }
+        // Consumable.consume: food heals a tenth more with the Hitpoints cape or a Max cape worn (SkillcapeFunctions.extra:
+        // the fraction a chance of one more, drawn whatever it is), once there is room
+        let cape = self.p[i].equip[1];
+        if fed > 0 && cape.n > 0 && matches!(cape.id, 9768 | 9769 | 14663 | 14692 | 14694 | 14696 | 14698 | 14690 | 14717 | 14719 | 14721 | 14723) {
+            let bonus = fed as f64 * 0.1;
+            let extra = bonus as i32 + (self.r.next_double() < bonus % 1.0) as i32;
+            let p = &mut self.p[i];
+            if extra > 0 && p.hp < max {
+                p.hp = (p.hp + extra).min(max);
             }
         }
     }
@@ -2573,7 +2592,10 @@ impl Fight {
                 p.dynamic[s] += (p.fixed[s] - p.dynamic[s]).signum();
             }
             if p.hp < p.fixed[HP] {
-                p.hp += 1;
+                // getHealAmount: twice with the regen bracelet, twice again with the Hitpoints cape or a Max cape
+                let worn = |s: usize, ids: &[i32]| p.equip[s].n > 0 && ids.contains(&p.equip[s].id);
+                let heal = if worn(9, &[11133]) { 2 } else { 1 } * if worn(1, &[9768, 9769, 14663, 14692, 14694, 14696, 14698, 14690, 14717, 14719, 14721, 14723]) { 2 } else { 1 };
+                p.hp = (p.hp + heal).min(p.fixed[HP]);
             }
             p.restore = 0;
         }

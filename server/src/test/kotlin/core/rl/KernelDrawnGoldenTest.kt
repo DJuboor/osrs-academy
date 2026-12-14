@@ -67,7 +67,7 @@ class KernelDrawnGoldenTest {
         k.hold("specials_data.txt", out.toString())
     }
 
-    private fun fights(file: String, golden: String, prefix: String, mark: Char, steps: Int, arms: Boolean, turned: Boolean = false) {
+    internal fun fights(file: String, golden: String, prefix: String, mark: Char, steps: Int, arms: Boolean, turned: Boolean = false) {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         val book = loadouts(file)
         val at = book.indices.toList().let { if (turned) it + (it.drop(1) + it.take(1)) else it }

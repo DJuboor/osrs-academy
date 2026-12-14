@@ -764,7 +764,7 @@ impl Fight {
             p.equip[it(id).slot as usize] = Slot { id, n: 1 };
         }
         if let Some((id, n)) = build.quiver() {
-            p.equip[13] = Slot { id, n };
+            p.equip[it(id).slot as usize] = Slot { id, n }; // the fixture's: in the ammunition's own slot (a thrown weapon's is the weapon's)
         }
         p.worn_changed(true);
         p.teleport = Some(at);

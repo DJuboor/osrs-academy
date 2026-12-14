@@ -10,8 +10,9 @@ mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=`, as the kernel's Build::
 `quests=` prays the Ancient Curses: its boosts are curses, the saps, the leeches and Turmoil at 95 Prayer, eagle,
 mystic and smite stand for Leech Ranged, Leech Magic and Soul Split, and the prayer head's overheads are the
 Deflects); it is sealed before
-the opponent's is seen and fights at the build bracket's stats. A kit must be made of the kit table's pieces and
-supplies and the pieces a tier down puts in their place, worn at the bracket's levels, one piece a slot, no two-handed
+the opponent's is seen and fights at the build bracket's stats. A kit may wear any equippable item, each with its
+bonuses, its set's effects and its special attack, and carries the kit table's supplies (its foods, potions and runes);
+its pieces are worn at the bracket's levels, one piece a slot, no two-handed
 weapon with a shield, at most 28 slots carried, within the budget (`rs_rl.byok.check` says why one is not). A kit that
 breaks a rule, or none, fights in the brackets' anchor kit: of the kit table's kits and each a tier down, the one worth
 most within them. Then each tick your bot reads the view and answers one action, as in duel-kits.

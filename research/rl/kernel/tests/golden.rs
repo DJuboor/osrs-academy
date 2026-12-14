@@ -280,6 +280,13 @@ fn the_specials_loadouts_are_loadouts() {
     }
 }
 
+/// Any gear: gear_kits.txt's loadouts, each piece drawn from every item its slot takes, each side fixed to one, the arms'
+/// options open (KernelAnyGearGoldenTest's duel_gear.txt).
+#[test]
+fn the_any_gear_ticks_are_the_engines() {
+    replay_duel("duel_gear.txt");
+}
+
 /// The Ancient Curses (KernelDrawnGoldenTest's duel_curses.txt): curses_kits.txt's loadouts, Turmoil, the saps and the
 /// leeches against each other and against Piety, the prayer head's Deflects and Soul Split; each side's hitpoints and
 /// prayer in every row are the engine's, so Soul Split's heal and drain, the Deflects' hits back and the curses' boosts
@@ -493,10 +500,10 @@ fn replay_run(file: &str, run: &[&str], full: Option<&[Vec<f32>]>) -> [usize; 5]
     let venge = on("venge");
     // "#k" the k-th loadout of drawn_kits.txt (KernelDrawnGoldenTest's), the gear entry in its rows; "@k" the k-th of
     // arms_kits.txt, its run with the arms' options open; "%k" the k-th of curses_kits.txt (the Ancient Curses'); "&k" the
-    // k-th of specials_kits.txt (every special's)
+    // k-th of specials_kits.txt (every special's); "^k" the k-th of gear_kits.txt (any gear, KernelAnyGearGoldenTest's)
     let (gear, arms) = (on("gear"), on("arms"));
-    let marked = |k: &str| k.starts_with('#') || k.starts_with('@') || k.starts_with('%') || k.starts_with('&');
-    let book = if kits.iter().any(|k| k.starts_with('@')) { "arms_kits.txt" } else if kits.iter().any(|k| k.starts_with('%')) { "curses_kits.txt" } else if kits.iter().any(|k| k.starts_with('&')) { "specials_kits.txt" } else { "drawn_kits.txt" };
+    let marked = |k: &str| k.starts_with('#') || k.starts_with('@') || k.starts_with('%') || k.starts_with('&') || k.starts_with('^');
+    let book = if kits.iter().any(|k| k.starts_with('@')) { "arms_kits.txt" } else if kits.iter().any(|k| k.starts_with('%')) { "curses_kits.txt" } else if kits.iter().any(|k| k.starts_with('&')) { "specials_kits.txt" } else if kits.iter().any(|k| k.starts_with('^')) { "gear_kits.txt" } else { "drawn_kits.txt" };
     let drawn: Vec<String> = if kits.iter().any(|k| marked(k)) { golden(book).lines().map(|l| l.to_string()).collect() } else { Vec::new() };
     // R33: "clicks n" a budget for every side, "clicks lo-hi" one drawn per fight and side; none without
     let clicks = head.iter().position(|&x| x == "clicks").map(|p| head[p + 1]);
@@ -507,7 +514,7 @@ fn replay_run(file: &str, run: &[&str], full: Option<&[Vec<f32>]>) -> [usize; 5]
     let ids: Vec<i8> = kits.iter().map(|k| if marked(k) { -1 } else { rs_kernel::duel::kit_id(k) }).collect();
     let mut fights: Vec<Fight> = (0..pairs).map(|k| Fight::new(rolls, k as i64, [ids[2 * k], ids[2 * k + 1]], cfg)).collect();
     for (a, k) in kits.iter().enumerate() {
-        if let Some(at) = k.strip_prefix('#').or_else(|| k.strip_prefix('@')).or_else(|| k.strip_prefix('%')).or_else(|| k.strip_prefix('&')) {
+        if let Some(at) = k.strip_prefix('#').or_else(|| k.strip_prefix('@')).or_else(|| k.strip_prefix('%')).or_else(|| k.strip_prefix('&')).or_else(|| k.strip_prefix('^')) {
             fights[a / 2].p[a % 2].loadout = Some(rs_kernel::duel::gear::parse(&drawn[at.parse::<usize>().unwrap()]).expect("a loadout"));
         }
     }

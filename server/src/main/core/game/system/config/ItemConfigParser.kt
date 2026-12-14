@@ -299,6 +299,7 @@ class ItemConfigParser {
                         ARCHERY_TICKET_PRICE,
                         CASTLE_WARS_TICKET_PRICE,
                         RUSTY_COIN_PRICE,
+                        SHOP_PRICE,
                         "ge_buy_limit",
                         "weapon_interface",
                         "attack_speed",
