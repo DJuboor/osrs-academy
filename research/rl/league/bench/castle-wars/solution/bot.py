@@ -18,6 +18,7 @@ style the focus is not protecting."""
 
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1))
 PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}
+SLOTS = 49  # the entry's player slots (p0 to p48), the players in view filling them
 WORN = {1: "weapon_magic", 2: "weapon_ranged", 3: "weapon_melee"}
 
 
@@ -84,7 +85,7 @@ class Bot:
             elif mask["walk"][12]:
                 a["walk"] = 12
             return a
-        foes = [k for k in range(7) if cw[f"p{k}_present"] > 0.5 and cw[f"p{k}_teammate"] < 0.5 and cw[f"p{k}_dying"] < 0.5
+        foes = [k for k in range(SLOTS) if cw[f"p{k}_present"] > 0.5 and cw[f"p{k}_teammate"] < 0.5 and cw[f"p{k}_dying"] < 0.5
                 and cw[f"p{k}_distance"] < 1]  # on its floor
         nearest = min(foes, key=lambda k: cw[f"p{k}_distance"], default=None)
         if cw.own_safe < 0.5 and (self.guards or cw.their_safe < 0.5):  # its own standard: after it

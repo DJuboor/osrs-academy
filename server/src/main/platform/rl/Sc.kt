@@ -66,8 +66,10 @@ object Sc {
     /** The most players a game takes: the game's own cap a side (StealingCreation.MAX_TEAM, 2009's twenty). */
     const val MAX = 2 * StealingCreation.MAX_TEAM
     const val TEAM = MAX / 2
-    /** The other players a row shows: the nearest seven in the game (the entity space's actor tokens); the teams as totals. */
-    const val SLOTS = 7
+    /** The other players a row shows: every other player of a full game, those in its view (Sight) only. */
+    const val SLOTS = MAX - 1
+    /** The game's twenty minutes in the timer's seconds. */
+    private const val GAME_SECONDS = 1200.0
     const val PAY = 1000.0
     const val SPAN = 64.0
     /** The gathering and making skills' one level, drawn per player. */
@@ -247,11 +249,13 @@ object Sc {
         for ((i, p) in players.withIndex()) {
             p.settings.setRunToggled(true)
             rounds[eps[i]] = r
+            Sight.watch(p)
         }
     }
 
     /** A player put back before its next game: out of a game still running (a truncated one ends there). */
     fun clear(p: Player) {
+        Sight.forget(p)
         StealingCreationGame.of(p)?.let { g -> if (g.active) g.end() }
     }
 
@@ -263,12 +267,14 @@ object Sc {
     /** [game]'s round as it stands (game thread, once a tick): its players blue first, each with an episode of this task
      *  (its own role kept from the last round); null once the game is over. */
     fun live(game: StealingCreationGame): Round? {
-        if (!game.active) return null
+        if (!game.active) { lives.remove(game)?.players?.forEach(Sight::forget); return null }
         val cur = lives[game]
         if (cur != null && cur.at == GameWorld.ticks) return cur
         val blue = game.teams.filterValues { it == Team.BLUE }.keys.toList()
         val players = blue + game.teams.filterValues { it == Team.RED }.keys
+        players.forEach(Sight::keep) // a member has no client to render for it: each player's view kept as a seat's
         if (cur != null && cur.players == players) { cur.at = GameWorld.ticks; return cur }
+        cur?.players?.filter { it !in players }?.forEach(Sight::forget)
         val r = Round(players, players.map { Episodes.Episode(it.username, task, 0L, 1.0, null) }, game, blue.size, cur)
         if (cur != null) for ((i, p) in players.withIndex()) cur.seat(p).takeIf { it >= 0 }?.let { r.roles[i] = cur.roles[it] }
         for (e in r.eps) rounds[e] = r
@@ -309,7 +315,7 @@ object Sc {
 
     // ---- the space ----
 
-    val GLOBAL = listOf("in_game", "hitpoints", "prayer", "run", "x", "y", "in_base", "in_fog", "frozen", "time_left", "score", "lead",
+    val GLOBAL = listOf("in_game", "hitpoints", "prayer", "run", "x", "y", "in_base", "in_fog", "frozen", "time_left", "score",
         "free", "clay1", "clay2", "clay3", "clay4", "clay5", "food", "potions", "arrows", "elemental", "catalytic",
         "weapon_melee", "weapon_ranged", "weapon_magic", "weapon_class", "armour", "level", "attack", "strength", "defence", "ranged", "magic",
         "pickaxe", "hatchet", "harpoon", "net", "dying", "attackers", "focus", "protect_magic", "protect_missiles", "protect_melee",
@@ -320,7 +326,6 @@ object Sc {
     private fun place(name: String, vararg more: String) = (listOf("present", "dx", "dy", "distance") + more).map { "${name}_$it" }
     val SITES = (1..5).flatMap { c -> PLACE.map { "class${c}_$it" } } + listOf("kiln_dx", "kiln_dy", "kiln_distance", "table_dx", "table_dy", "table_distance",
         "clay_present", "clay_dx", "clay_dy", "clay_distance") +
-        listOf("own", "other").flatMap { t -> listOf("players", "hitpoints", "clay", "gathering", "armed").map { "${t}_team_$it" } } +
         place("fog") + place("obstacle", "rift") + place("altar") + place("ring", "site") + place("barrier", "own", "hp", "class") +
         TABLE_NAMES.map { "store_$it" } + listOf("own_barriers", "other_barriers") + place("familiar", "hp", "class")
     val SLOT = listOf("present", "enemy", "focus", "dx", "dy", "distance", "hitpoints", "weapon_melee", "weapon_ranged", "weapon_magic", "weapon_class",
@@ -328,22 +333,22 @@ object Sc {
     val PLAYERS = (0 until SLOTS).flatMap { k -> SLOT.map { "p${k}_$it" } }
     val COLS = GLOBAL + SITES + PLAYERS
     internal val SELF = Duel.Entry("self", GLOBAL.size, "this player: in the game, hitpoints, prayer / 99, run energy / 100, its tile from the arena's " +
-        "corner / 64, in its base, in fog, frozen, the clock left, its score and its team's lead / 10,000, free slots, clay by class, food, potions " +
+        "corner / 64, in its base, in fog, frozen, the timer's seconds left / 1,200, its score (the game's messages tell it) / 10,000, free slots, clay by class, food, potions " +
         "/ 28, arrows, elemental and catalytic runes / 300, its weapon's style and class, its armour's classes / 15, its best gathering skill's level, attack, " +
-        "strength, defence, ranged, magic / 99, its best tool of each gathering kind / 5, dying, enemies attacking it / $TEAM, its focus in the " +
-        "game, its protection prayers, beside a deposit it can work, a kiln, its deposit table, gathering; in combat (no pickpocketing), the " +
+        "strength, defence, ranged, magic / 99, its best tool of each gathering kind / 5, dying, enemies in its view attacking it / $TEAM, its focus in " +
+        "the game and in its view, its protection prayers, beside a deposit it can work, a kiln, its deposit table, gathering; in combat (no pickpocketing), the " +
         "barriers it carries / 28, its summoning points / 99, beside a fog bank (out of it), a rift or wall it may cross, an altar, a free barrier " +
         "ring, a standing barrier, attacking a barrier; its clay familiar (there is one, its class / 5, its hitpoints' share, what it carries / 24, " +
         "fighting), the best pouch class it may summon / 5, its scrolls / 28; ${ROLES.doc()}", GLOBAL)
     internal val ARENA = Duel.Entry("sc", SITES.size, "the arena as this player sees it: the nearest deposit with clay of each class its skills " +
         "work (there is one, dx, dy, distance / 64, clay left / 50), the nearest kiln, its deposit table, the nearest clay or arrows on the ground it " +
-        "may take; then each team, its own first: its players in the game / $TEAM, their mean hitpoints, the clay they carry / 100, those gathering " +
-        "and those armed / $TEAM; then the nearest fog bank's nearest tile, rift or wall it may cross (a rift), altar, free barrier ring with a site " +
+        "may take; then the nearest fog bank's nearest tile, rift or wall it may cross (a rift), altar, free barrier ring with a site " +
         "(its class / 5), standing barrier (its own team's, its hitpoints' share, its class / 5), each (there is one, dx, dy, distance / 64); the best " +
         "class its team's store holds for each take table / 5; the barriers standing, its team's and the other's / 10; the nearest familiar of " +
-        "the other team's (there is one, dx, dy, distance / 64, its hitpoints' share, its class / 5)", SITES)
-    internal val OTHERS = Duel.Entry("players", PLAYERS.size, "the $SLOTS other players in the game nearest it (slot 0 the nearest; ties to the " +
-        "lower seat): there is one, on the other team, " +
+        "the other team's in its view (there is one, dx, dy, distance / 64, its hitpoints' share, its class / 5)", SITES)
+    internal val OTHERS = Duel.Entry("players", PLAYERS.size, "the other players in the game in its view (the world's render: on its plane " +
+        "within 15 tiles, kept to 17, none while either stands in fog), the other team's first, each nearest first (ties to the lower seat), from " +
+        "slot 0 on: there is one, on the other team, " +
         "the focus, dx, dy, distance / 64, hitpoints, weapon style and class, armour / 15, in a base, in fog, attacking this player, dying, clay " +
         "carried / 28, has a familiar", PLAYERS)
     private val OBS = listOf(SELF, ARENA, OTHERS)
@@ -474,10 +479,14 @@ object Sc {
     private fun gathering(p: Player) = p.pulseManager.current?.let { it.isRunning && it.javaClass.name.startsWith(StealingCreationGame::class.java.name + "\$gather") } == true
     private fun food(p: Player) = p.inventory.toArray().filterNotNull().filter { Kind.of(it.id)?.first == Kind.FOOD }.maxByOrNull { Kind.of(it.id)!!.second }
     private fun potion(p: Player) = p.inventory.toArray().filterNotNull().firstOrNull { Kind.of(it.id)?.first == Kind.POTION }
-    /** The seats a row's slots show: the [SLOTS] others in the game nearest seat [i], ties to the lower seat. */
+    /** Whether seat [p]'s view holds [o] (Sight). */
+    private fun sees(p: Player, o: Player?) = Sight.sees(p, o)
+    /** The seats a row's slots show: the others in the game in seat [i]'s view, the other team's first, each nearest first
+     *  (ties to the lower seat). */
     fun nearest(r: Round, i: Int): List<Int> {
-        val me = r.players[i].location
-        return (0 until r.n).filter { it != i && inGame(r, r.players[it]) }.sortedWith(compareBy({ cheb(r.players[it].location, me) }, { it })).take(SLOTS)
+        val p = r.players[i]; val me = p.location
+        return (0 until r.n).filter { it != i && inGame(r, r.players[it]) && sees(p, r.players[it]) }
+            .sortedWith(compareBy({ r.team(it) == r.team(i) }, { cheb(r.players[it].location, me) }, { it })).take(SLOTS)
     }
     private fun enemies(r: Round, i: Int) = if (i < r.blue) (r.blue until r.n).toList() else (0 until r.blue).toList()
     private fun attacking(o: Player, v: Player?) = v != null && o.properties.combatPulse.let { it.isAttacking && it.getVictim() === v }
@@ -535,7 +544,7 @@ object Sc {
         val p = r.players[i]
         val f = Duel.partner(p) ?: return null
         val j = r.seat(f)
-        if (j < 0 || !inGame(r, f) || dying(f) || r.team(j) == r.team(i) || r.game.teamAt(f.location) != null || cheb(f.location, p.location) > 1) return null
+        if (j < 0 || !inGame(r, f) || dying(f) || !sees(p, f) || r.team(j) == r.team(i) || r.game.teamAt(f.location) != null || cheb(f.location, p.location) > 1) return null
         if (f.skills.getStaticLevel(Skills.THIEVING) > p.skills.getStaticLevel(Skills.THIEVING) + 20 || p.inCombat() || p.inventory.freeSlots() == 0) return null
         return f
     }
@@ -558,10 +567,10 @@ object Sc {
      *  something; BurdenBeast.withdrawAll fills the pack's free slots in the load's order). */
     private fun withdrawable(p: Player) = familiar(p)?.let { f -> !f.isInvisible && f.location.withinDistance(p.location) && !f.container.isEmpty } == true &&
         p.inventory.freeSlots() > 0
-    /** The other team's familiars standing, with their owners' seats, nearest [p] first (ties to the lower seat). */
+    /** The other team's familiars standing in [i]'s view (Sight), with their owners' seats, nearest [p] first (ties to the lower seat). */
     private fun enemyFamiliars(r: Round, i: Int): List<Pair<Int, ClayFamiliar>> {
-        val me = r.players[i].location
-        return enemies(r, i).mapNotNull { j -> familiar(r.players[j])?.let { j to it } }.sortedWith(compareBy({ cheb(it.second.location, me) }, { it.first }))
+        val p = r.players[i]; val me = p.location
+        return enemies(r, i).mapNotNull { j -> familiar(r.players[j])?.takeIf { Sight.sees(p, it) }?.let { j to it } }.sortedWith(compareBy({ cheb(it.second.location, me) }, { it.first }))
     }
     /** The nearest familiar of the other team's [i] may attack now (ClayFamiliar.isAttackable), within [FAMILIAR_REACH]. */
     private fun famTarget(r: Round, i: Int): ClayFamiliar? {
@@ -584,7 +593,7 @@ object Sc {
         if (!live(r, p)) return HEADS.mapValues { (_, n) -> List(n) { if (it == 0) 1 else 0 } }
         val walk = Duel.frozen(p) == 0
         val f = Duel.partner(p)
-        val focus = f != null && inGame(r, f) && !dying(f)
+        val focus = f != null && inGame(r, f) && !dying(f) && sees(p, f)
         val ground = grounds(r, p)
         val go = listOf(1) + List(8) { i(walk) } + listOf(i(walk && focus)) + (1..5).map { c -> i(walk && nearDeposit(r, i, c) != null) } +
             listOf(i(walk && r.kilns.isNotEmpty()), i(walk), i(walk), i(walk && ground.isNotEmpty()), i(walk && r.fogs.isNotEmpty()), i(walk && nearObstacle(r, i) != null),
@@ -669,7 +678,7 @@ object Sc {
         if (mk in 1..MAKES.size && besideKiln(r, p) != null) { if (StealingCreationKiln.makeMany(p, game, MAKES[mk - 1], 1) > 0) did.add("make ${MAKES[mk - 1].label}") }
         // a crossing under way (the force field's, the fog's, a rift's or wall's) or a door gone through: no walk, no attack
         if (did.any { it == "pass" || it == "enter fog" || it == "cross" || it == "through" }) return did.joinToString(", ")
-        val o = Duel.partner(p)
+        val o = Duel.partner(p)?.takeIf { sees(p, it) } // a walk to and an attack on the focus need it in view
         val go = head("go")
         val to = when {
             Duel.frozen(p) > 0 -> null
@@ -707,19 +716,18 @@ object Sc {
         if (!inGame(r, p)) return waiting()
         val i = r.seat(p); val game = r.game; val me = p.location
         val team = r.team(i); val f = Duel.partner(p)
-        val mine = teamScore(r, team); val theirs = teamScore(r, if (team == Team.BLUE) Team.RED else Team.BLUE)
         val (lx, ly) = local(r, me)
         val w = weapon(p)
         val g = listOf(1.0, p.skills.lifepoints.toDouble() / max(1, p.skills.maximumLifepoints), p.skills.prayerPoints / 99.0, p.settings.runEnergy / 100.0,
-            lx / SPAN, ly / SPAN, b(game.teamAt(me) == team), b(game.inFog(me)), b(Duel.frozen(p) > 0), game.ticksLeft.coerceAtLeast(0) / r.length.toDouble(),
-            game.score(p) / 10000.0, (mine - theirs) / 10000.0, p.inventory.freeSlots() / 28.0) + (1..5).map { clay(p, it) / 28.0 } +
+            lx / SPAN, ly / SPAN, b(game.teamAt(me) == team), b(game.inFog(me)), b(Duel.frozen(p) > 0), game.secondsLeft() / GAME_SECONDS,
+            game.score(p) / 10000.0, p.inventory.freeSlots() / 28.0) + (1..5).map { clay(p, it) / 28.0 } +
             listOf(count(p, Kind.FOOD) / 28.0, count(p, Kind.POTION) / 28.0,
                 (count(p, Kind.ARROWS) + (p.equipment[EquipmentContainer.SLOT_ARROWS]?.takeIf { Kind.of(it.id)?.first == Kind.ARROWS }?.amount ?: 0)) / 300.0,
                 count(p, Kind.ELEMENTAL_RUNES) / 300.0, count(p, Kind.CATALYTIC_RUNES) / 300.0) + styleCols(p) + listOf((w?.second ?: 0) / 5.0, armour(p) / 15.0,
             GATHER.maxOf { level(r, i, it) } / 99.0) + listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGE, Skills.MAGIC).map { p.skills.getStaticLevel(it) / 99.0 } +
             listOf(Kind.PICKAXE, Kind.HATCHET, Kind.HARPOON, Kind.NET).map { StealingCreation.toolClass(p, it) / 5.0 } +
-            listOf(b(dying(p)), enemies(r, i).count { inGame(r, r.players[it]) && attacking(r.players[it], p) } / TEAM.toDouble(),
-                b(f != null && inGame(r, f) && !dying(f))) + OVERHEADS.map { b(p.prayer.get(it)) } +
+            listOf(b(dying(p)), enemies(r, i).count { inGame(r, r.players[it]) && sees(p, r.players[it]) && attacking(r.players[it], p) } / TEAM.toDouble(),
+                b(f != null && inGame(r, f) && !dying(f) && sees(p, f))) + OVERHEADS.map { b(p.prayer.get(it)) } +
             listOf(b(besideDeposit(r, i) != null), b(besideKiln(r, p) != null), b(besideTable(r, i) != null && game.teamAt(me) == team),
                 b(gathering(p))) +
             listOf(b(p.inCombat()), count(p, Kind.BARRIER) / 28.0, p.skills.getLevel(Skills.SUMMONING) / 99.0, b(besideFog(r, p) != null), b(besideObstacle(r, i) != null),
@@ -735,11 +743,6 @@ object Sc {
         for (s in listOf(nearest(me, r.kilns) { it.location }, r.tables[team])) sites += if (s == null) listOf(0.0, 0.0, 0.0) else listOf((s.location.x - me.x) / SPAN, (s.location.y - me.y) / SPAN, cheb(s.location, me) / SPAN)
         val gi = grounds(r, p).firstOrNull()
         sites += if (gi == null) listOf(0.0, 0.0, 0.0, 0.0) else listOf(1.0, (gi.location.x - me.x) / SPAN, (gi.location.y - me.y) / SPAN, cheb(gi.location, me) / SPAN)
-        for (t in listOf(team, if (team == Team.BLUE) Team.RED else Team.BLUE)) {
-            val on = (0 until r.n).filter { r.team(it) == t && inGame(r, r.players[it]) }.map { r.players[it] }
-            sites += listOf(on.size / TEAM.toDouble(), if (on.isEmpty()) 0.0 else on.sumOf { it.skills.lifepoints.toDouble() / max(1, it.skills.maximumLifepoints) } / on.size,
-                on.sumOf { carried(it) } / 100.0, on.count { gathering(it) } / TEAM.toDouble(), on.count { weapon(it) != null } / TEAM.toDouble())
-        }
         fun at(l: Location?, d: Int, vararg more: Double) = if (l == null) List(4 + more.size) { 0.0 } else listOf(1.0, (l.x - me.x) / SPAN, (l.y - me.y) / SPAN, d / SPAN) + more.toList()
         val fog = nearFog(r, p)
         sites += at(fog?.let { StealingCreationObstacles.entry(fogBox(it), me) }, fog?.let { fogDist(it, me) } ?: 0)

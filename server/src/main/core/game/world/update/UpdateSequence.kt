@@ -54,6 +54,7 @@ class UpdateSequence
      */
     fun run() {
         var playerRenderStart = System.currentTimeMillis()
+        platform.rl.Sight.render() // academy: the views of seats with no client (a team game's sets), as this render's
         RenderPass.begin() // academy: one render, its blocks encoded once and its packets built on all cores at its end
         try {
             renderablePlayers.forEach(Player::update)
