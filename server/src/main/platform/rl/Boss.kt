@@ -1203,7 +1203,7 @@ object Boss {
     class Fight(val g: General = GRAARDOR, at: Location = g.start, val kit: Kit = g.kit) {
         /** where this fight's chamber lies from the real one (0, 0 there; a copy's offset) */
         val dx = at.x - g.start.x; val dy = at.y - g.start.y
-        val chamber = if (dx == 0 && dy == 0) g.chamber else shift(g.chamber, dx, dy, g.start.z)
+        val chamber = chamberAt(g, at)
         val start: Location = g.start.transform(dx, dy, 0)
         /** the boss and the others in its room ([General.minions]' order) */
         val npcs = arrayOfNulls<NPC>(1 + g.minions.size)
@@ -1364,6 +1364,9 @@ object Boss {
     private val spawns: Map<General, List<NPCSpawner.Spawn>> by lazy { val all = NPCSpawner.spawns(); ALL.associateWith { g -> all.filter { g.floor.insideBorder(it.location) } } }
 
     private fun shift(b: ZoneBorders, dx: Int, dy: Int, z: Int) = ZoneBorders(b.southWestX + dx, b.southWestY + dy, b.northEastX + dx, b.northEastY + dy, z, true)
+
+    /** [g]'s chamber of the fight whose door is [at]: the real one, or a copy's moved by its offset. */
+    fun chamberAt(g: General, at: Location): ZoneBorders = if (at.x == g.start.x && at.y == g.start.y) g.chamber else shift(g.chamber, at.x - g.start.x, at.y - g.start.y, g.start.z)
 
     /** Whether this world gives each agent its own copy of [g]'s chamber: a play-area world holding its area. */
     fun copies(g: General = GRAARDOR): Boolean = g.stage != null || PlayArea.on && g.area in PlayArea.names && PlayArea.registry[g.area]!!.copies

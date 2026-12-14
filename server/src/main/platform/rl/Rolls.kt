@@ -26,7 +26,7 @@ object Rolls {
         public override fun next(bits: Int): Int { s = (s * 0x5DEECE66DL + 0xBL) and MASK; return (s ushr (48 - bits)).toInt() }
     }
 
-    class Pair(seed: Long) { @JvmField val r = Gen(Seed.mix(seed)); @JvmField val m = Gen(Seed.mix(seed + 1)); @JvmField var t = Seed.mix(seed + 2) }
+    class Pair(@JvmField val seed: Long, @JvmField val own: Boolean = false) { @JvmField val r = Gen(Seed.mix(seed)); @JvmField val m = Gen(Seed.mix(seed + 1)); @JvmField var t = Seed.mix(seed + 2) }
 
     /** RandomFunction.RANDOM: the world's generator, but a pair's own inside its scope. */
     class Shared : java.util.Random() {
@@ -34,7 +34,7 @@ object Rolls {
     }
 
     @JvmStatic private var scope: Pair? = null
-    private var held = 0L
+    private var saved = 0L
 
     /** The hit chance's draw: Math.random(), or the scope's. */
     @JvmStatic fun chance(): Double = scope?.m?.nextDouble() ?: Math.random()
@@ -42,22 +42,65 @@ object Rolls {
     /** Regions whose NPCs draw from a pair: [area]. */
     private val areas = HashMap<Int, Pair>()
 
+    /** Regions whose NPCs each draw from their own set ([area]'s `each`). */
+    private val each = HashSet<Int>()
+
+    /** Each NPC in an `each` [area] its own set from the area's pair, its id and its spawn tile: what it draws then does not hang
+     *  on the order the NPCs tick in (their indices, which a reset's respawns hand out by what is free). */
+    private val own = java.util.WeakHashMap<core.game.node.entity.npc.NPC, Pair>()
+
+    private fun own(n: core.game.node.entity.npc.NPC, a: Pair): Pair {
+        val at = n.properties.spawnLocation ?: n.location // within its region: an instance's copy stands wherever one is free
+        val key = a.seed * 31L + n.id * 1_000_003L + ((at.x and 63).toLong() shl 16) + ((at.y and 63).toLong() shl 2) + at.z
+        return own.getOrPut(n) { Pair(key, true) }
+    }
+
+    /** An `each` [area]'s own set for what its fight runs outside its NPCs' ticks (a staged fight's pulse): [at]. */
+    private val fights = HashMap<Int, Pair>()
+
+    /** [block] in the own set of the `each` [area] [region] is in (nothing else when it is none). Game thread. */
+    fun <T> at(region: Int, block: () -> T): T {
+        val a = if (region in each) areas[region] else null
+        val t = a?.let { resume(fights.getOrPut(region) { Pair(it.seed * 31L + 0x5EEDL, true) }) }
+        try { return block() } finally { exit(t) }
+    }
+
+    /** The scope open now when it is an NPC's or a fight's own set: what a pulse started in it runs in (core Pulse.rolls). */
+    @JvmStatic fun held(): Any? = scope?.takeIf { it.own }
+
+    /** Opens [held]'s scope again (a pulse's, [held]), unless a scope is open: what [exit] takes. */
+    @JvmStatic fun resume(held: Any?): Any? {
+        val p = held as? Pair ?: return null
+        if (scope != null) return null
+        java.util.concurrent.ThreadLocalRandom.current() // the thread's generator is initialised before its seed is swapped
+        saved = Seed.tlr(p.t)
+        scope = p
+        return p
+    }
+
     /** [e]'s pair: a player's own; a monster's its region's ([area]), else its victim's (TzTok-Jad's the player's, a
      *  healer's through Jad's). */
     fun of(e: Entity?, depth: Int = 0): Pair? = when (e) {
         is Player -> e.getAttribute<Pair?>(ATTR, null)
-        is core.game.node.entity.npc.NPC -> (if (areas.isEmpty()) null else areas[e.location.regionId]) ?: if (depth < 2) of(e.properties.combatPulse.getVictim(), depth + 1) else null
+        is core.game.node.entity.npc.NPC -> (if (areas.isEmpty()) null else areas[e.location.regionId]?.let { if (e.location.regionId in each) own(e, it) else it }) ?: if (depth < 2) of(e.properties.combatPulse.getVictim(), depth + 1) else null
         else -> null
     }
 
-    /** The NPCs standing in [regions] draw from [p]'s pair (none: they go back to the world's), in their ticks too. */
-    fun area(regions: Collection<Int>, p: Player?) {
+    /** The NPCs standing in [regions] draw from [p]'s pair (none: they go back to the world's), in their ticks too; with
+     *  [each], every one from its own set of the pair's (a boss chamber's: its NPCs' order is the reset's respawns'). */
+    @JvmOverloads fun area(regions: Collection<Int>, p: Player?, each: Boolean = false) {
         val pair = p?.getAttribute<Pair?>(ATTR, null)
         for (r in regions) if (pair == null) areas.remove(r) else areas[r] = pair
+        for (r in regions) if (pair != null && each) this.each.add(r) else this.each.remove(r)
+        own.keys.removeIf { it.location.regionId in regions } // a new fight's NPCs start their sets afresh, a seed's again alike
+        for (r in regions) fights.remove(r)
     }
 
     /** No region's NPCs draw from a pair any more. */
-    fun clearAreas() = areas.clear()
+    fun clearAreas() { areas.clear(); each.clear(); own.clear(); fights.clear() }
+
+    /** Opens [n]'s own set's scope when it stands in an `each` [area] (its death's drops, DeathTask), else nothing. */
+    @JvmStatic fun own(n: core.game.node.entity.npc.NPC): Any? = if (n.location.regionId in each) enter(n) else null
 
     /** [n]'s tick, in its region's pair's scope when it stands in an [area] (UpdateSequence.tickNpcs). */
     @JvmStatic fun tick(n: core.game.node.entity.npc.NPC) {
@@ -80,18 +123,11 @@ object Rolls {
     }
 
     /** Opens [e]'s pair's scope (nothing for an entity without one, or inside a scope): what [exit] takes. Game thread. */
-    @JvmStatic fun enter(e: Entity?): Any? {
-        if (scope != null) return null
-        val p = of(e) ?: return null
-        java.util.concurrent.ThreadLocalRandom.current() // the thread's generator is initialised before its seed is swapped
-        held = Seed.tlr(p.t)
-        scope = p
-        return p
-    }
+    @JvmStatic fun enter(e: Entity?): Any? = if (scope != null) null else resume(of(e))
 
     @JvmStatic fun exit(token: Any?) {
         val p = token as? Pair ?: return
-        p.t = Seed.tlr(held)
+        p.t = Seed.tlr(saved)
         scope = null
     }
 

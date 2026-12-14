@@ -29,6 +29,9 @@ public abstract class Pulse implements Runnable {
 	 */
 	protected Node[] checks;
 
+	/** academy: a boss chamber's own rolls when it is started in their scope (platform.rl.Rolls.held), which it runs in. */
+	public final Object rolls = platform.rl.Rolls.held();
+
 	/**
 	 * Constructs a new {@code Pulse} {@code Object}.
 	 */

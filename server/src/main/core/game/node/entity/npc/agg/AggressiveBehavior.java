@@ -136,8 +136,9 @@ public class AggressiveBehavior {
 	public Entity getLogicalTarget(Entity entity, List<Entity> possibleTargets) {
 		Entity target = null;
 		double comparingFlag = Double.MAX_VALUE;
+		boolean own = platform.rl.Rolls.held() != null; // academy: an RL room's own NPC draws from its own rolls (platform.rl.Rolls)
 		for (Entity e : possibleTargets) {
-			double flag = (double)getPriorityFlag(e) + Math.random();
+			double flag = (double)getPriorityFlag(e) + (own ? platform.rl.Rolls.chance() : Math.random());
 			if (flag <= comparingFlag) {
 				comparingFlag = flag;
 				target = e;
