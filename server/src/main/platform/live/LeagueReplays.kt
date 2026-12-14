@@ -437,16 +437,21 @@ object LeagueReplays {
             s.stopAt = s.frames.size + FALL
     }
 
-    /** A boss task's room: an NPC is kept while it is one of a seat's fight (its boss and the others its room holds, a
-     *  staged fight's as they come) or stands in a general's chamber; null where no seat fights a boss (every NPC near a
-     *  seat), so a trip's walk past the dungeon's other monsters keeps none of them. */
+    /** A boss task's room: its own team, their familiars, and an NPC while it is one of a seat's fight (its boss and the
+     *  others its room holds, a staged fight's as they come) or stands in a general's chamber; null where no seat fights
+     *  a boss (every NPC near a seat), so a trip's walk past the dungeon's other monsters keeps none of them. */
     private fun room(seated: List<Player>): ((core.game.node.entity.Entity) -> Boolean)? =
-        seated.mapNotNull { platform.rl.Env.episode(it.username.lowercase().replace(' ', '_'))?.fight }.takeIf { it.isNotEmpty() }?.let(::inRoom)
+        seated.mapNotNull { platform.rl.Env.episode(it.username.lowercase().replace(' ', '_'))?.fight }.takeIf { it.isNotEmpty() }?.let { inRoom(it, seated) }
 
-    /** Whether a player or NPC is in one of [fights]' rooms: one of a fight's own NPCs anywhere, else in a general's
-     *  chamber, or a team stage's instance (its boss's region). */
-    internal fun inRoom(fights: List<platform.rl.Boss.Fight>): (core.game.node.entity.Entity) -> Boolean = { e ->
-        fights.any { f -> f.npcs.any { it === e } || if (f.g.stage == null) f.chamber.insideBorder(e.location) else f.npcs[0]?.location?.regionId == e.location.regionId }
+    /** Whether a player or NPC is in one of [fights]' rooms: a player only if one of [seats] (another set at the same
+     *  chamber is another fight), a familiar only if a seat's, and another NPC if one of a fight's own anywhere, else in
+     *  a general's chamber or a team stage's instance (its boss's region). */
+    internal fun inRoom(fights: List<platform.rl.Boss.Fight>, seats: List<Player>): (core.game.node.entity.Entity) -> Boolean = { e ->
+        when (e) {
+            is Player -> seats.any { it === e }
+            is content.skill.summoning.Familiar -> seats.any { it === e.owner }
+            else -> fights.any { f -> f.npcs.any { it === e } || if (f.g.stage == null) f.chamber.insideBorder(e.location) else f.npcs[0]?.location?.regionId == e.location.regionId }
+        }
     }
 
     /** An NPC as a replay keeps it: the feed's row, which way it faces and whom it fights. */

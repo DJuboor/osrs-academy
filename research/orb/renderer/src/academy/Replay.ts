@@ -501,6 +501,10 @@ export class Replay {
                 throw new Error(d?.error || "That replay could not be read.");
             this.body = d;
             this.roofWas = undefined;
+            // a Bench run of one bot (a boss task's team) is that team's fight alone: another set's players in the same
+            // chamber are another fight, which the recorder leaves out too (LeagueReplays.inRoom)
+            if (d.kind === "bench" && d.seats && !d.league?.b)
+                for (const f of d.frames as Frame[]) f.e = f.e.filter((e) => !e || d.seats.includes(e.n));
             placed(d);
             if (d.chunks?.length) this.renderer.academySetChunks(d.chunks, d.scenery ?? undefined);
         } catch (e: any) {

@@ -210,11 +210,37 @@ class LeagueReplaysTest {
         val f = platform.rl.Boss.Fight() // General Graardor's own chamber
         val sergeant = NPC.create(6263, Location.create(2870, 5360, 2)) // Sergeant Steelwill, in the chamber
         val outside = NPC.create(6276, Location.create(2855, 5350, 2)) // a spiritual ranger in the stronghold, past the door
-        val room = LeagueReplays.inRoom(listOf(f))
+        val room = LeagueReplays.inRoom(listOf(f), emptyList())
         assertTrue(room(sergeant), "an NPC standing in the chamber")
         assertFalse(room(outside), "the stronghold's monsters outside it, however near a seat")
         f.npcs[1] = outside
         assertTrue(room(outside), "one of the fight's own NPCs wherever it stands")
+    }
+
+    @Test
+    fun aBossTasksSceneKeepsItsOwnTeamAndTheirFamiliarsOnly() {
+        content.skill.summoning.PackYakNPC().newInstance(null)
+        val seat = TestUtils.getMockPlayer("roomseat")
+        val other = TestUtils.getMockPlayer("roomother")
+        try {
+            // Given a seat at Graardor's chamber and another set's player in the same chamber, each with a pack yak out
+            val f = platform.rl.Boss.Fight()
+            val inChamber = Location.create(2870, 5360, 2)
+            for (p in listOf(seat, other)) {
+                p.skills.setStaticLevel(core.game.node.entity.skill.Skills.SUMMONING, 99); p.skills.setLevel(core.game.node.entity.skill.Skills.SUMMONING, 99)
+                p.inventory.add(Item(12093, 1)); p.familiarManager.summon(Item(12093), false)
+            }
+            other.location = inChamber; other.familiarManager.familiar.location = inChamber
+            seat.familiarManager.familiar.location = Location.create(2855, 5350, 2) // a step behind its owner, past the door
+            val room = LeagueReplays.inRoom(listOf(f), listOf(seat))
+            // Then the scene keeps the seat and its familiar wherever it stands, and neither the other player nor its familiar
+            assertTrue(room(seat), "the scene's own seat")
+            assertTrue(room(seat.familiarManager.familiar), "the seat's familiar, outside the chamber")
+            assertFalse(room(other), "another set's player in the same chamber")
+            assertFalse(room(other.familiarManager.familiar), "another set's familiar in the same chamber")
+        } finally {
+            seat.close(); other.close()
+        }
     }
 
     @Test
