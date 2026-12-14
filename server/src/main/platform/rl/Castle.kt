@@ -84,6 +84,13 @@ object Castle {
     /** A hat or cape slot's item (head 0, cape 1): the arena's rule. */
     private fun hatOrCape(id: Int) = Duel.slot(id) == EquipmentContainer.SLOT_HAT || Duel.slot(id) == EquipmentContainer.SLOT_CAPE
 
+    /** [b] as the arena has it: its sets without their hats and capes, so a switch puts on the rest under the team's hood
+     *  and cloak (a pure's whip set, its obsidian cape left out, is still its melee). */
+    fun kit(b: Duel.Build): Duel.Build = Duel.Build(b.name, b.stats, b.sets.map { s -> s.filter { !hatOrCape(it) } }, b.food, b.foods, b.combo, b.combos,
+        b.potions, b.boosts, quests = b.quests, spellbook = b.spellbook, steps = b.steps, ammo = b.ammo, runes = b.runes, arenaRules = b.arenaRules,
+        smite = b.smite, styleBoosts = b.styleBoosts, items = b.items, attributes = b.attributes, tierDown = b.tierDown, ring = b.ring, clicks = b.clicks,
+        tierOf = b.tierOf, curses = b.curses)
+
     /** [b]'s fixture in the lobby, the set's [i]th player: its hats and capes left out, worn or carried. */
     fun fixture(b: Duel.Build, i: Int): Map<String, Any?> {
         ready()
@@ -438,7 +445,7 @@ object Castle {
         "read as under the field: y - 6400), each tunnel mouth's rocks (1 whole, 0.5 loosened, 0 cleared), the nearest ladder or trapdoor " +
         "on its floor dx, dy / ${SPAN.toInt()} (0, 0 for none), each catapult on fire (its own, then theirs), tinderboxes, buckets of water and " +
         "empty buckets carried, the nearest stepping stone dx, dy / ${SPAN.toInt()} (0, 0 off the ground floor), ${ROLES.doc()}; " +
-        "then the $SLOTS other players nearest it (on its floor first, by distance, then the lower seat): there is one, a teammate, this player's " +
+        "then $SLOTS other players (a standard's carriers first, then its enemies before its teammates, each on its floor first, by distance, then the lower seat): there is one, a teammate, this player's " +
         "focus, its dx, dy / ${SPAN.toInt()} and dz / 3, its " +
         "distance / ${SPAN.toInt()} (1 on another floor), hitpoints fraction, protect from melee, missiles, magic on, its weapon's style (melee, " +
         "ranged, magic), attacking this player, carrying a standard, in its death, frozen, combat level / 126", CW_COLS)
@@ -934,10 +941,12 @@ object Castle {
             ?.let { CastleWarsListeners.closeSideDoor(it) }
     }
 
-    /** The seats of the [SLOTS] other players nearest [p]: on its floor first (by Chebyshev distance), then the others
-     *  (by theirs, floors aside), the lower seat first on a tie; players out of the game last. */
+    /** The seats of the [SLOTS] other players [p] shows: a standard's carriers first, then the enemies before its
+     *  teammates, each on its floor first (by Chebyshev distance), then the others (by theirs, floors aside), the lower
+     *  seat first on a tie; players out of the game last. */
     fun nearest(g: Game, p: Player): List<Int> = g.players.indices.filter { g.players[it] !== p }.sortedWith(compareBy<Int>(
-        { if (inGame(g.players[it])) 0 else 1 }, { if (onFloor(p, g.players[it])) 0 else 1 }, { cheb(g.players[it].location, p.location) }, { it })).take(SLOTS)
+        { if (inGame(g.players[it])) 0 else 1 }, { if (CastleWarsGame.carrying(g.players[it]) != null) 0 else 1 }, { if (enemy(p, g.players[it])) 0 else 1 },
+        { if (onFloor(p, g.players[it])) 0 else 1 }, { cheb(g.players[it].location, p.location) }, { it })).take(SLOTS)
 
     private fun refocus(g: Game, p: Player, s: Duel.Side, o: Player) {
         if (Duel.partner(p) !== o) Duel.refocus(p, s, o, g.eps[g.seat(o)].build!!)
