@@ -256,3 +256,21 @@ fn the_games_ticks_are_the_engines() {
     }
     assert!(fails.is_empty(), "{} games part:\n{}", fails.len(), fails.join("\n"));
 }
+
+#[test]
+fn a_games_time_left_reads_its_ticks_on_a_world_of_any_clock() {
+    // the row's time_left (Sc.GLOBAL's tenth column): a game of 2,000 ticks starts at its whole twenty minutes on a 100 ms
+    // world as on a 600 ms one, as the engine's row reads it (Sc.gameSeconds)
+    let read = |tick_ms: i32| {
+        let n = 4;
+        let mut f = Fight::new(7, 0, [-1, -1], Cfg { attack_speed: 1.0, ..Cfg::default() });
+        for _ in 2..n {
+            f.p.push(Fighter::new(-1));
+        }
+        let (mut rows, mut masks, mut outs) = (vec![0f32; n * ROW], vec![0i8; n * MASKS], vec![Out::default(); n]);
+        f.sc_reset(sc::BASE, 2000, tick_ms, &mut rows, &mut masks, &mut outs);
+        rows[9]
+    };
+    assert_eq!(read(600), 1.0);
+    assert_eq!(read(100), 1.0);
+}

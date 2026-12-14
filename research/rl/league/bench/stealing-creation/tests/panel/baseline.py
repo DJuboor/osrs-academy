@@ -137,6 +137,8 @@ class Bot:
         gatherer with four clay of a class above its tools goes to the kiln for that class's tools first."""
         if s.free <= 0 or (clay > 0 and s.time_left < 0.05):
             self.home = True
+        elif s.free >= 1:  # an empty pack (a death empties it) has nothing to bank
+            self.home = False
         if not self.home and self.role == "gatherer" and s.time_left > 0.2:
             tool = min(round(s[col] * 5) for _, col in TOOLS)
             c = max((c for c in range(1, 6) if s[f"clay{c}"] > 0), default=0)
