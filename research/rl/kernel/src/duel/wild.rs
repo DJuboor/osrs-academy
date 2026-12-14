@@ -221,7 +221,7 @@ fn at(f: &Fight, i: usize) -> (i32, i32) {
 /// Teleblock as a spell (TeleblockSpell: 85 Magic, a law, a death and a chaos rune, no damage, 80 experience).
 pub fn teleblock_spell() -> &'static crate::data::Spell {
     static S: OnceLock<crate::data::Spell> = OnceLock::new();
-    S.get_or_init(|| crate::data::Spell { level: 85, kind: 0, runes: vec![(LAW, 1), (DEATH_RUNE, 1), (CHAOS, 1)], base: 0, ancient: false, ice: false, blood: false, xp: 80.0, ..Default::default() })
+    S.get_or_init(|| crate::data::Spell { level: 85, kind: 0, runes: vec![(LAW, 1), (DEATH_RUNE, 1), (CHAOS, 1)], base: 0, ancient: false, ice: false, blood: false, xp: 80.0, id: 63, ..Default::default() })
 }
 
 // ---- the engine's hooks (engine.rs) ----

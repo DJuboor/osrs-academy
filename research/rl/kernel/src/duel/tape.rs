@@ -1,0 +1,75 @@
+//! The duel engine's record writer (crate::tape) for every game on it: a duel, Fist of Guthix, Bounty Hunter, the
+//! Wilderness, the Fight Pit, Castle Wars, Stealing Creation and Clan Wars. An actor a side, in the fight's order (a
+//! Stealing Creation seat's clay familiar is the side past the seats, an NPC). Tiles are the map's (x, y, plane), but a
+//! duel's, which count from its fight zone's middle, and Stealing Creation's, from its arena's corner (the arena is
+//! built each game, its plan in the state).
+
+use super::*;
+use crate::tape::{Actor, Tape};
+use std::fmt::Write;
+
+/// Turns the record on (a fresh one) or off.
+pub fn on(f: &mut Fight, on: bool) {
+    f.tape = on.then(Tape::new);
+}
+
+fn tile(f: &Fight, i: usize) -> (i32, i32, i32) {
+    let p = &f.p[i];
+    if f.cw.is_some() {
+        return crate::castlewars::real(p.x, p.y);
+    }
+    if f.fog.is_some() {
+        return (p.x + 1663, p.y + 5694, 0);
+    }
+    (p.x, p.y, 0)
+}
+
+/// The minigame's state as drawn: Castle Wars' score and standards (each 0 on its stand, 1 carried, 2 dropped; its
+/// carrier; where it lies), Stealing Creation's points a team and its arena's plan, Clan Wars' fighters standing.
+fn state(f: &Fight) -> String {
+    let mut s = String::new();
+    if let Some(g) = f.cw.as_deref() {
+        use crate::castlewars::Flag;
+        let flag = |t: usize| match g.flag[t] { Flag::Safe => 0, Flag::Taken => 1, Flag::Dropped => 2 };
+        let _ = write!(s, "{{\"score\":[{},{}],\"flags\":[", g.score[0], g.score[1]);
+        for t in 0..2 {
+            let d = g.dropped[t];
+            let _ = write!(s, "{}[{},{},{},{},{}]", if t > 0 { "," } else { "" }, flag(t), g.carrier[t], d.0, d.1, d.2);
+        }
+        s.push_str("]}");
+    } else if let Some(g) = f.sc.as_deref() {
+        let team = |t: usize| (0..g.n).filter(|&i| (i >= g.n / 2) as usize == t).map(|i| g.scores[i]).sum::<i32>();
+        let _ = write!(s, "{{\"score\":[{},{}],\"size\":{},\"plan\":", team(0), team(1), g.size);
+        s.push('[');
+        for (k, x) in g.plan.iter().enumerate() {
+            let _ = write!(s, "{}{x}", if k > 0 { "," } else { "" });
+        }
+        s.push_str("]}");
+    } else if let Some(w) = f.cl.as_deref() {
+        let _ = write!(s, "{{\"standing\":[{},{}],\"winner\":{}}}", w.standing[0], w.standing[1], w.winner);
+    }
+    s
+}
+
+/// The tick's frame of a fight with a record, after its step; nothing without one.
+pub fn frame(f: &mut Fight) {
+    let Some(mut t) = f.tape.take() else { return };
+    let actors: Vec<Actor> = (0..f.p.len())
+        .map(|i| {
+            let p = &f.p[i];
+            let (x, y, z) = tile(f, i);
+            let fam = f.sc.as_deref().and_then(|g| (i >= g.n).then(|| &g.fams[i - g.n]));
+            let id = fam.map_or(-1, |m| if m.class > 0 { crate::stealingcreation::fam_data()[m.class as usize - 1].0 } else { -1 });
+            let shown = fam.map_or(true, |m| m.on && !m.invisible);
+            Actor { x, y, z, hp: p.hp, max: p.fixed[crate::data::HP], target: if p.attacking() { p.target as i32 } else { -1 }, id, shown,
+                worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv, spec: p.spec_energy, venge: p.venge_at }
+        })
+        .collect();
+    t.frame(f.tick, &actors, &state(f));
+    f.tape = Some(t);
+}
+
+/// The record so far as JSON (an empty array without one).
+pub fn json(f: &Fight) -> String {
+    f.tape.as_ref().map_or_else(|| "[]".to_string(), |t| t.json())
+}

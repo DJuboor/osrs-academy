@@ -747,6 +747,14 @@ pub trait Room: Send {
     fn rejoin(&mut self) {
         panic!("a party plays a boss_pvm lair (Corp's)")
     }
+    /// The room's record (crate::tape) on (a fresh one) or off; a room without a writer keeps none.
+    fn tape(&mut self, _on: bool) {}
+    /// The tick's frame of a room with a record, after its tick.
+    fn tape_frame(&mut self) {}
+    /// The record so far as JSON.
+    fn tape_json(&self) -> String {
+        "[]".to_string()
+    }
 }
 
 /// Scaling.respawn: a delay of `ticks` shorter by the world's respawn dial, at least a tick.
