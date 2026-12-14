@@ -2595,8 +2595,8 @@ impl crate::seat::Room for Fight {
     fn tape(&mut self, on: bool) {
         self.tape = on.then(crate::tape::Tape::new);
     }
-    fn tape_frame(&mut self) {
-        crate::tape::boss::frame(self);
+    fn tape_frame(&mut self, fams: &[crate::tape::Familiar]) {
+        crate::tape::boss::frame(self, fams);
     }
     fn tape_json(&self) -> String {
         self.tape.as_ref().map_or_else(|| "[]".to_string(), |t| t.json())

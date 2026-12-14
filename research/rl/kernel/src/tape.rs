@@ -7,7 +7,8 @@
 //! or NPC (its place in the fight's own order), `target` the actor it fights (-1 none), `shown` 0 for one gone (its tile
 //! then not drawn: an NPC dead and waiting for its respawn, a familiar dismissed). "n", "w" and "p" carry an actor only on
 //! its first frame and when they change (an NPC's id changes with its form); an "n" of `[id, max, 1]` is a new NPC at a
-//! place another had (a cave's next monster). "s" only when it changes. Events, in the order they came in the tick:
+//! place another had (a cave's next monster), an id of -2 an empty place (a familiar not summoned yet); an `hp` of -1 is
+//! hitpoints the record does not keep (a familiar's). "s" only when it changes. Events, in the order they came in the tick:
 //! - `["s", by, at, style, spell, special, weapon]` a swing: style 0 melee, 1 ranged, 2 magic; the spell ([spell]: -1 none);
 //!   special 1 for a special attack; the weapon it swung (an NPC's -1)
 //! - `["h", to, dmg, kind]` a hitsplat landing: kind 1 a hit (0 damage a block), 2 poison, -1 a splash (no damage)
@@ -20,6 +21,23 @@ pub mod pvm;
 
 use crate::duel::Slot;
 use std::fmt::Write;
+
+/// The world's NPC of each of the seat's familiars (crate::seat::SUMMONS' order: PackYakNPC, UnicornStallionNPC,
+/// SteelTitanNPC, WarTortoiseNPC and BunyipNPC, each its getIds' first).
+pub const FAMILIARS: [i32; 5] = [6873, 6822, 7343, 6815, 6813];
+
+/// A member's familiar as a room's writer draws it: its NPC (-2 none summoned yet: an empty place), its tile in the
+/// room's own coordinates, and whether it is out.
+#[derive(Clone, Copy, Debug)]
+pub struct Familiar {
+    pub id: i32,
+    pub at: (i32, i32),
+    pub out: bool,
+}
+
+pub fn familiar(f: &crate::seat::Fam) -> Familiar {
+    Familiar { id: f.summon.map_or(-2, |s| FAMILIARS[s]), at: f.at, out: f.out }
+}
 
 /// A spell as a swing names it: its id in its book (SpellBook's button id), plus 1000 for the Ancient book.
 pub fn spell(s: &crate::data::Spell) -> i32 {

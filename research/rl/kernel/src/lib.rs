@@ -1279,8 +1279,14 @@ pub unsafe extern "C" fn rss_tape(k: *mut seat::Kernel, ep: usize, on: i32) {
 /// Episode `ep`'s room's frame of the step just taken (nothing without a record).
 #[no_mangle]
 pub unsafe extern "C" fn rss_frame(k: *mut seat::Kernel, ep: usize) {
+    // the room's members' familiars: a party's each, else the episode's own
+    let fams: Vec<tape::Familiar> = {
+        let s = &*k;
+        let from = if s.room > 1 { ep / s.room * s.room } else { ep };
+        s.eps[from..from + s.room.max(1)].iter().map(|e| tape::familiar(&e.fam)).collect()
+    };
     if let Some(r) = seat_room(k, ep) {
-        r.tape_frame();
+        r.tape_frame(&fams);
     }
 }
 

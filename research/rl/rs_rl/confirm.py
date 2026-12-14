@@ -238,10 +238,13 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
         if bot.failed:
             raise SystemExit(f"{names[0]}: {bot.failed}")
         rec = tape.graded(task, bot, other, seeds, seed)
+        # the familiar the graded trip brought, not one the world draws
+        familiar = familiar_of(task, bot) if task in FAMILIARS else None
     finally:
         bot.close()
         other.close()
-    env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player, reset_args=dict(RESET[task]))
+    reset = dict(RESET[task]) | ({"familiar": familiar} if task in FAMILIARS else {})
+    env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player, reset_args=reset)
     env.kits = kits_of(task, seeds, seed)
     world = World(url, token)
     env.reset(seed=int(seeds["master"]) + seed)

@@ -70,7 +70,7 @@ fn boss_run(taped: bool) -> (String, Option<(String, Vec<i32>)>) {
     for _ in 0..600 {
         let acts = act(&mut r, &boss::HEADS, &masks);
         k.step_to(&acts, &mut rows, &mut masks, |_, o| outs.lock().unwrap().push(format!("{o:?}")));
-        rs_kernel::seat::Room::tape_frame(&mut k.fights[0]);
+        rs_kernel::seat::Room::tape_frame(&mut k.fights[0], &[]);
         let o = outs.lock().unwrap();
         if o.last().is_some_and(|l| l.contains("terminated: true") || l.contains("truncated: true")) {
             break;
@@ -90,5 +90,7 @@ fn graardors_record_changes_nothing_and_ends_with_the_chambers_hitpoints() {
     let (json, hp) = got.unwrap();
     assert_eq!(json.matches("{\"t\":").count(), plain.lines().count());
     assert_eq!(json.matches("\"1\":[6260,").count(), 1, "the boss named once");
-    assert_eq!(last_actors(&json).iter().map(|a| a[3]).collect::<Vec<_>>(), hp);
+    let last = last_actors(&json);
+    assert_eq!(last.last().map(|a| a[3]), Some(-1), "the familiar's place, its hitpoints not kept");
+    assert_eq!(last[..last.len() - 1].iter().map(|a| a[3]).collect::<Vec<_>>(), hp);
 }

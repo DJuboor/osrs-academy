@@ -116,6 +116,7 @@ object Playback {
         (f["n"] as? Map<*, *>)?.entries?.map { (a, n) -> a.toString().toInt() to ints(n) }?.sortedBy { it.first }?.forEach { (i, n) ->
             val e = r.actors.getOrNull(i)
             when {
+                n[0] == -2 -> {} // an empty place (a familiar not summoned yet)
                 // its first, or a new NPC at a place another had (the cave's next monster)
                 e == null || e is NPC && n.getOrNull(2) == 1 -> join(r, i, n[0], Location.create(tiles[i][0] + r.dx, tiles[i][1] + r.dy, tiles[i][2] + r.dz))
                 e is NPC && e.id != n[0] -> e.transform(n[0]) // a form's change
@@ -154,6 +155,7 @@ object Playback {
         }
         for ((i, a) in tiles.withIndex()) {
             val e = r.actors.getOrNull(i) ?: continue
+            if (a[3] < 0) continue // hitpoints the record does not keep (a familiar's)
             if (e.skills.lifepoints != a[3]) e.skills.lifepoints = a[3]
             if (r.hp[i] > 0 && a[3] <= 0) { r.deaths[i]++; e.animate(e.properties.deathAnimation) }
             r.hp[i] = a[3]

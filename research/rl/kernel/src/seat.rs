@@ -749,8 +749,8 @@ pub trait Room: Send {
     }
     /// The room's record (crate::tape) on (a fresh one) or off; a room without a writer keeps none.
     fn tape(&mut self, _on: bool) {}
-    /// The tick's frame of a room with a record, after its tick.
-    fn tape_frame(&mut self) {}
+    /// The tick's frame of a room with a record, after its tick; `fams` each member's familiar (crate::tape::familiar).
+    fn tape_frame(&mut self, _fams: &[crate::tape::Familiar]) {}
     /// The record so far as JSON.
     fn tape_json(&self) -> String {
         "[]".to_string()

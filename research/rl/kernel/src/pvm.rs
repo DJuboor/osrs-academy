@@ -2148,7 +2148,7 @@ impl Fight {
         let est = est.min(self.mobs[k].hp);
         self.mobs[k].hp -= est;
         if let Some(t) = self.tape.as_deref_mut() {
-            t.hit(self.np + k, est.max(0), if est >= 0 { 1 } else { -1 });
+            t.hit(2 * self.np + k, est.max(0), if est >= 0 { 1 } else { -1 });
         }
         if est > 0 {
             let m = &mut self.mobs[k];
@@ -4277,8 +4277,8 @@ impl crate::seat::Room for Fight {
     fn tape(&mut self, on: bool) {
         self.tape = on.then(crate::tape::Tape::new);
     }
-    fn tape_frame(&mut self) {
-        crate::tape::pvm::frame(self);
+    fn tape_frame(&mut self, fams: &[crate::tape::Familiar]) {
+        crate::tape::pvm::frame(self, fams);
     }
     fn tape_json(&self) -> String {
         self.tape.as_ref().map_or_else(|| "[]".to_string(), |t| t.json())
