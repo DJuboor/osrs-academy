@@ -442,6 +442,27 @@ def test_zuk_fights_fill_the_contracts_entries_and_start_over_in_place():
     env.close()
 
 
+def test_an_inferno_run_starts_at_its_wave_with_the_supports_up_and_its_monsters_come():
+    from rs_rl.kernel import KernelZukEnv
+    c = for_task(load_contract(), "inferno")
+    fc = next(e["columns"] for e in c["observation"] if e["name"] == "fight")
+    sc = next(e["columns"] for e in c["observation"] if e["name"] == "supports")
+    noop = np.zeros((16, len(c["actions"]["heads"])), np.int32)
+    for wave in (1, 31, 69):
+        # Given 16 runs started at a wave
+        env = KernelZukEnv(16, "inferno", threads=2, reset_args={"wave": wave})
+        obs, _ = env.reset(seed=5)
+        # Then the run is at that wave, its three supports standing but on Zuk's
+        assert np.allclose(obs["fight"][:, fc.index("wave")], wave / 69)
+        up = obs["supports"][:, [sc.index(f"support{i}_present") for i in (1, 2, 3)]]
+        assert (up == (wave < 69)).all()
+        # And when its first ticks pass, the wave's monsters come (on Zuk's, Zuk)
+        for _ in range(15):
+            obs, _, _, _, _ = env.step(noop)
+        assert (obs["fight"][:, fc.index("monsters_left")] > 0).all() if wave < 69 else (obs["zuk"][:, 0] == 1).all()
+        env.close()
+
+
 def test_zuk_training_starts_put_the_player_in_the_glyphs_cover_zuk_in_jads_phase_or_a_set_up():
     from rs_rl.kernel import KernelZukEnv
     c = for_task(load_contract(), "zuk")

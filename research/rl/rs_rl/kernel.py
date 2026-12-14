@@ -962,9 +962,11 @@ class KernelJadEnv(gym.vector.VectorEnv):
 
 
 class KernelZukEnv(KernelJadEnv):
-    """`agents` players, each in an Inferno arena of its own at TzKal-Zuk (pvm_inferno's zuk, C7) in the kernel, as
-    KernelJadEnv plays jad: the engine's space and pay, an ended episode starting over at its next step. reset_args:
-    attack_speed and bolt_effects (the world's dials); cover, late and set, the training starts' shares (starts())."""
+    """`agents` players, each in an Inferno arena of its own (pvm_inferno, C7) in the kernel, as KernelJadEnv plays jad:
+    task "zuk" TzKal-Zuk alone (wave 69), "inferno" the whole run from wave 1 (reset_args' `wave`: any of 1-69) through
+    him, each wave cleared paying a tenth of a kill; the engine's space and pay, an ended episode starting over at its next
+    step. reset_args: attack_speed and bolt_effects (the world's dials); the zuk task's cover, late and set, the training
+    starts' shares (starts())."""
 
     def __init__(self, agents: int, task: str = "zuk", contract: dict | None = None, reset_args: dict | None = None, threads: int = 4):
         self.lib = lib = load()
@@ -973,12 +975,13 @@ class KernelZukEnv(KernelJadEnv):
         lib.rsz_new.argtypes = [ctypes.c_size_t, ctypes.c_int64, ctypes.c_double, ctypes.c_double, ctypes.c_size_t]
         lib.rsz_free.argtypes = [p]
         lib.rsz_starts.argtypes = [p, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double]
+        lib.rsz_task.argtypes = [p, ctypes.c_int32, ctypes.c_int32]
         lib.rsz_sizes.argtypes = [p]
         lib.rsz_reset.argtypes = [p] * 7
         lib.rsz_step.argtypes = [p, p, ctypes.c_size_t] + [p] * 6
         self.contract = for_task(contract or load_contract(), task)
-        if self.contract.get("task", {}).get("space") != "pvm_inferno" or task != "zuk":
-            raise ValueError(f"the kernel plays pvm_inferno's zuk, not {task}")
+        if self.contract.get("task", {}).get("space") != "pvm_inferno" or task not in ("zuk", "inferno"):
+            raise ValueError(f"the kernel plays pvm_inferno's zuk or inferno, not {task}")
         self.single_observation_space, self.single_action_space = spaces(self.contract)
         self.agents = self.num_envs = agents
         self.observation_space = gym.vector.utils.batch_space(self.single_observation_space, agents)
@@ -1007,6 +1010,8 @@ class KernelZukEnv(KernelJadEnv):
             self.lib.rsz_free(self.k)
         self.k = self.lib.rsz_new(self.agents, seed, float(self.reset_args.get("attack_speed", 1.0)), float(self.reset_args.get("bolt_effects", 1.0)), self.threads)
         self.starts(self.reset_args.get("cover", 0.0), self.reset_args.get("late", 0.0), self.reset_args.get("set", 0.0), self.reset_args.get("weak", 0.0))
+        wave = 69 if self.task == "zuk" else int(self.reset_args.get("wave", 1))
+        self.lib.rsz_task(self.k, wave, int(self.contract["task"]["budget"]))
         self.lib.rsz_reset(self.k, *self._out())
         self.done[:], self.total[:], self.ticks = False, 0, 0
         obs, mask, priv = self._arrays()
@@ -1051,7 +1056,7 @@ class KernelZukEnv(KernelJadEnv):
         i = self.info[r]
         # goal_left: of his hitpoints at the start (one in Jad's phase has him at 241-479)
         return {"killed": bool(i[2]), "died": bool(i[3]), "timeout": bool(self.trunc[r]), "ticks": int(i[8]), "zuk_left": float(i[9]), "goal_left": float(i[9] * 1200 / max(i[12], 1)),
-                "kills": int(i[6]), "taken": int(self.total[r]), "start": int(i[11])}
+                "kills": int(i[6]), "taken": int(self.total[r]), "start": int(i[11]), "waves_cleared": int(i[7])}
 
     def close_extras(self, **kwargs):
         if self.k is not None:

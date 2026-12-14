@@ -1,11 +1,11 @@
-//! TzKal-Zuk against the engine (C7): zuk_data.txt's rolls both ways, and zuk.txt's and zuk_mejjak.txt's forced-roll
-//! fights tick for tick (KernelInfernoGoldenTest writes them). KERNEL_ZUK_FIGHTS=<seed,...> replays only those fights; KERNEL_ZUK_DBG=<seed>
+//! The Inferno against the engine (C7): zuk_data.txt's and inferno_data.txt's rolls both ways, and zuk.txt's,
+//! zuk_mejjak.txt's and inferno.txt's forced-roll fights tick for tick (KernelInfernoGoldenTest writes them). KERNEL_ZUK_FIGHTS=<seed,...> replays only those fights; KERNEL_ZUK_DBG=<seed>
 //! prints that fight's state at every step.
 
 use rs_kernel::data::{data, DEF, RNG};
 use rs_kernel::formulas::LONG_RANGE;
 use rs_kernel::rng::{mix, JavaRandom};
-use rs_kernel::zuk::{Cfg, Fight, Out, HEADS, MASKS, ROW};
+use rs_kernel::zuk::{Cfg, Fight, Out, HEADS, MASKS, ROW, RUN_BUDGET, ZUK};
 
 fn golden(name: &str) -> String {
     std::fs::read_to_string(format!("{}/tests/golden/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
@@ -23,13 +23,25 @@ fn fnv(row: &[f32]) -> String {
 
 #[test]
 fn the_kits_rolls_at_zuk_are_the_engines() {
-    for (n, line) in golden("zuk_data.txt").lines().filter(|l| l.starts_with("F ")).enumerate() {
+    rolls("zuk_data.txt");
+}
+
+#[test]
+fn the_kits_rolls_at_the_waves_are_the_engines() {
+    rolls("inferno_data.txt");
+}
+
+fn rolls(name: &str) {
+    for (n, line) in golden(name).lines().filter(|l| l.starts_with("F ")).enumerate() {
         let (spec, want) = line[2..].split_once(" | ").unwrap();
         let t: Vec<&str> = spec.split_whitespace().collect();
         let m = data().npc(t[0].parse().unwrap());
-        // the player as the last fight left it: the crossbow and the Elysian on, longrange
+        // the player as the last fight left it (zuk_data.txt: the crossbow and the Elysian on, longrange) or as a run
+        // starts (inferno_data.txt, written at the first fight's reset)
         let mut f = Fight::new(1, 0, Cfg::default());
-        f.p.style = LONG_RANGE;
+        if name == "zuk_data.txt" {
+            f.p.style = LONG_RANGE;
+        }
         f.p.dynamic[RNG] = t[1].parse().unwrap();
         f.p.dynamic[DEF] = t[2].parse().unwrap();
         if t[3] != "-" {
@@ -41,12 +53,13 @@ fn the_kits_rolls_at_zuk_are_the_engines() {
         let r = f.p.rolls();
         let got = vec![r.ranged_accuracy(), m.defence(1, 4), f.p.ranged_max(1.0), f.p.ranged_max(1.15), m.accuracy(0), m.accuracy(1), m.accuracy(2), r.defence(m.bonus_type), r.defence(m.bonus_type), r.magic_defence()];
         let want: Vec<i32> = want.split_whitespace().map(|x| x.parse().unwrap()).collect();
-        assert_eq!(want, got, "zuk_data.txt's F line {}: {line}", n + 1);
+        assert_eq!(want, got, "{name}'s F line {}: {line}", n + 1);
     }
 }
 
-/// A step's line as the engine's test writes it, from the reward on.
-fn zuk_line(f: &Fight, o: &Out, row: &[f32], mask: &[i8]) -> Vec<String> {
+/// A step's line as the engine's test writes it, from the reward on (inferno.txt's with the run's wave and the supports'
+/// hitpoints after).
+fn zuk_line(f: &Fight, o: &Out, row: &[f32], mask: &[i8], whole: bool) -> Vec<String> {
     let glyph = f.find_glyph();
     let victim = |v: i32| -> String {
         match v {
@@ -71,8 +84,16 @@ fn zuk_line(f: &Fight, o: &Out, row: &[f32], mask: &[i8]) -> Vec<String> {
         at += n;
         s
     }).collect();
-    vec![format!("{}", o.reward), o.terminated.to_string(), o.truncated.to_string(), (o.info[0] as i32).to_string(), (o.info[1] as i32).to_string(), (o.info[2] > 0.0).to_string(),
-        f.p.hp.to_string(), format!("{}", f.p.prayer_points), f.p.w.x.to_string(), f.p.w.y.to_string(), if npcs.is_empty() { "-".into() } else { npcs.join(";") }, fight, fnv(row), masks.join(",")]
+    let mut v = vec![format!("{}", o.reward), o.terminated.to_string(), o.truncated.to_string(), (o.info[0] as i32).to_string(), (o.info[1] as i32).to_string(), (o.info[2] > 0.0).to_string(),
+        f.p.hp.to_string(), format!("{}", f.p.prayer_points), f.p.w.x.to_string(), f.p.w.y.to_string(), if npcs.is_empty() { "-".into() } else { npcs.join(";") }, fight, fnv(row), masks.join(",")];
+    if whole {
+        // the run is gone once Zuk is dead (InfernoRun.won)
+        let run = !f.won;
+        let sup: Vec<String> = f.supports[..f.nsupports].iter().filter_map(|&k| f.mobs[..f.nmobs].iter().find(|m| m.key == k)).map(|m| m.hp.to_string()).collect();
+        v.push(if run { f.wave.to_string() } else { "-".into() });
+        v.push(if !run || sup.is_empty() { "-".into() } else { sup.join(",") });
+    }
+    v
 }
 
 #[test]
@@ -86,8 +107,15 @@ fn the_mejjak_phases_ticks_are_the_engines() {
     replay("zuk_mejjak.txt");
 }
 
+/// inferno.txt: the whole run from the waves its R lines name.
+#[test]
+fn the_inferno_runs_ticks_are_the_engines() {
+    replay("inferno.txt");
+}
+
 fn replay(name: &str) {
     let text = golden(name);
+    let whole = text.starts_with("inferno ");
     let mut lines = text.lines();
     let head: Vec<&str> = lines.next().unwrap().split_whitespace().collect();
     let rolls: i64 = head[head.iter().position(|&x| x == "rolls").unwrap() + 1].parse().unwrap();
@@ -96,7 +124,8 @@ fn replay(name: &str) {
     let mut set = true;
     let only: Option<Vec<i64>> = std::env::var("KERNEL_ZUK_FIGHTS").ok().map(|s| s.split(',').map(|x| x.parse().unwrap()).collect());
     let dbg: Option<i64> = std::env::var("KERNEL_ZUK_DBG").ok().map(|x| x.parse().unwrap());
-    let names = ["reward", "terminated", "truncated", "dealt", "taken", "success", "hp", "prayer", "x", "y", "npcs", "fight", "hash", "mask"];
+    let names = ["reward", "terminated", "truncated", "dealt", "taken", "success", "hp", "prayer", "x", "y", "npcs", "fight", "hash", "mask", "wave", "supports"];
+    let mut weak = false;
     let (mut row, mut mask) = ([0f32; ROW], [0i8; MASKS]);
     let mut f = Fight::new(rolls, 0, Cfg::default());
     let (mut seed, mut step, mut played) = (0i64, 0usize, 0);
@@ -109,12 +138,14 @@ fn replay(name: &str) {
                 continue;
             }
             played += 1;
-            f = Fight::new(rolls, 0, Cfg::default());
+            let cfg = if whole { Cfg { wave: t[t.len() - 2].parse().unwrap(), budget: RUN_BUDGET, ..Cfg::default() } } else { Cfg::default() };
+            weak = whole && t[t.len() - 1] == "1";
+            f = Fight::new(rolls, 0, cfg);
             f.reset(&mut row, &mut mask);
             let s = (rolls + seed).wrapping_mul(1_000_003);
             f.r = JavaRandom::new(mix(s));
             f.m = JavaRandom::new(mix(s + 1));
-            let counter: i32 = t[t.len() - 1].parse().unwrap();
+            let counter: i32 = t[t.len() - if whole { 3 } else { 1 }].parse().unwrap();
             (f.p.restore, f.p.spec_restore) = (counter, counter);
             set = zuk_hp.is_none();
             assert_eq!((f.p.w.x, f.p.w.y), (t[2].parse().unwrap(), t[3].parse().unwrap()), "fight {seed}: the start");
@@ -135,7 +166,7 @@ fn replay(name: &str) {
                 f.mobs[..f.nmobs].iter().map(|m| format!("{}#{}@{},{} hp{} v{} run{} to{} q{}", m.id, m.key, m.w.x, m.w.y, m.hp, m.c.victim, m.c.running as i32, m.c.timeout, m.w.qlen)).collect::<Vec<_>>().join(" "));
         }
         let want = &t[2..];
-        let got = zuk_line(&f, &o, &row, &mask);
+        let got = zuk_line(&f, &o, &row, &mask, whole);
         for (c, (w, g)) in want.iter().zip(got.iter()).enumerate() {
             let same = match (w.parse::<f64>(), g.parse::<f64>()) { (Ok(x), Ok(y)) if c < 10 => (x - y).abs() < 1e-9, _ => w == g };
             assert!(same, "{name} fight {seed} step {step}: {} is {g}, the engine's {w}\n  engine: {}\n  kernel: {}", names[c], want.join(" "), got.join(" "));
@@ -143,6 +174,14 @@ fn replay(name: &str) {
         if let (false, Some(hp), Some(z)) = (set, zuk_hp, f.zuk().filter(|&z| f.mobs[z].died < 0)) {
             f.mobs[z].hp = hp;
             set = true;
+        }
+        // a weak run: each monster of the waves before Zuk's back at 1 hitpoint after each step
+        if weak && f.wave < 69 {
+            for k in f.listed() {
+                if f.mobs[k].id != ZUK && f.mobs[k].hp > 1 && f.mobs[k].died < 0 {
+                    f.mobs[k].hp = 1;
+                }
+            }
         }
     }
     assert!(played > 0 || only.is_some(), "no fight replayed");

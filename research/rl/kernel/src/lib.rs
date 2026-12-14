@@ -662,7 +662,16 @@ pub unsafe extern "C" fn rsj_step(k: *mut jad::Kernel, acts: *const i32, acts_le
 /// attack_speed and bolt_effects the world's dials.
 #[no_mangle]
 pub unsafe extern "C" fn rsz_new(n: usize, seed: i64, attack_speed: f64, bolt_effects: f64, threads: usize) -> *mut zuk::Kernel {
-    Box::into_raw(Box::new(zuk::Kernel::new(n, seed, zuk::Cfg { attack_speed, bolt_effects }, threads)))
+    Box::into_raw(Box::new(zuk::Kernel::new(n, seed, zuk::Cfg { attack_speed, bolt_effects, ..zuk::Cfg::default() }, threads)))
+}
+
+/// The task from each arena's next episode: the wave the run starts at (69 the zuk task's Zuk alone, else the inferno
+/// task's whole run from there) and the episode's budget in ticks.
+#[no_mangle]
+pub unsafe extern "C" fn rsz_task(k: *mut zuk::Kernel, wave: i32, budget: i32) {
+    for f in (*k).fights.iter_mut() {
+        (f.cfg.wave, f.cfg.budget) = (wave.clamp(1, 69), budget);
+    }
 }
 
 /// The training starts (zuk::Fight::start_in) from each arena's next episode: the shares begun in the glyph's cover, in
