@@ -597,9 +597,9 @@ class KernelPitEnv(KernelBountyEnv):
 
 # ---- Castle Wars (the castlewars task, R21: rl/kernel/src/duel/castlewars.rs) ----
 
-CW_SLOTS = 7  # Castle.SLOTS: the nearest others the entry shows, whatever the game's size
+CW_SLOTS = 49  # Castle.SLOTS: every other seat of the largest game, those the seat sees filling them
 CW_MAX = 50  # Castle.MAX: CastleWarsGame has no cap of its own, so 25 a team
-CW_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("castlewars", 74 + 19 * CW_SLOTS))  # DuelMacro's entries, then Castle.CW
+CW_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("castlewars", 68 + 19 * CW_SLOTS))  # DuelMacro's entries, then Castle.CW
 CW_ROLES = ("runner", "freezer", "ranger", "defender", "tunneler", "catapult", "support")  # Castle.ROLES (R21): the role token's order
 CW_DRILLS = ("match", "carry", "freeze", "stairs", "collapse", "home", "field", "take", "raid", "go")  # castlewars::DRILLS (R21): reset_args' drill
 CW_TALLY = ("captures", "took", "kills", "deaths", "freezes", "barricades", "barricades_destroyed", "collapse_kills", "rocks", "doors_broken",
@@ -632,7 +632,7 @@ class KernelCastleWarsEnv(KernelPitEnv):
     seat 0 Saradomin's; a list such as "10,20" splits the agents evenly over games of each size, a kernel each) in the
     kernel: the castlewars task's games (the engine's arena, its doors, stairs and respawn rooms, the standards, the
     clock) without the world. Each player's rows are duel_macro's against its focus (an enemy the target head chooses),
-    the castlewars entry over the game, the teams' counts and the seven players nearest it. The game is its players'
+    the castlewars entry over the game as its overlay and view show it and the players in its view. The game is its players'
     episode: it ends for all of them at the game's clock (reset_args' game_ticks, CastleWarsGame's 2,000 unless set); a
     capture pays the capturing team's seats +1 and the other's -1. An ended game starts over at its next step, in place.
     Kits drawn as duel_macro_mixed's unless `kits` fixes them; hats and capes are left out. `roles` (R21): None (no
@@ -730,9 +730,9 @@ class KernelCastleWarsEnv(KernelPitEnv):
 
 # ---- Clan Wars (the clanwars task: rl/kernel/src/duel/clanwars.rs) ----
 
-CL_FOES = CL_ALLIES = 7  # ClanWarsRl.FOES, ALLIES: the nearest enemies and clanmates the entry shows
+CL_FOES, CL_ALLIES = 20, 19  # ClanWarsRl.FOES, ALLIES: every enemy and clanmate of the largest war, those the seat sees filling them
 CL_MAX = 40  # ClanWarsRl.MAX: 20 a side, the largest of the leaders' numbered sizes
-CL_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("clanwars", 10 + 18 * (CL_FOES + CL_ALLIES)))  # DuelMacro's entries, then ClanWarsRl.ENTRY
+CL_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("clanwars", 12 + 18 * (CL_FOES + CL_ALLIES)))  # DuelMacro's entries, then ClanWarsRl.ENTRY
 CL_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("target", 1 + CL_FOES))  # ClanWarsRl.HEADS
 
 
@@ -740,7 +740,7 @@ class KernelClanWarsEnv(KernelPitEnv):
     """`agents` Clan Wars players in wars of `seats` (an even number up to 40, seats alternating the challenger's clan,
     south, and the challenged clan, north) in the kernel: the clanwars task's wars (Plateau, knock-out, multi-combat and
     safe) without the world. Each player's rows are duel_macro's against its focus (an enemy the target head chooses
-    among the seven nearest) and the clanwars entry over the war, its seven nearest enemies and clanmates. The war is its
+    among those in view) and the clanwars entry over the war's overlay and the enemies and clanmates in its view. The war is its
     players' episode: it ends for all of them when a clan has no fighter left or at the budget; the winners' seats are
     paid +1 and the losers' -1; a knocked-out seat waits with every head shut but its first. An ended war starts over at
     its next step, in place. Kits drawn as duel_macro_mixed's unless `kits` fixes them. info: out (the order a seat was
@@ -766,9 +766,9 @@ class KernelClanWarsEnv(KernelPitEnv):
 
 # ---- Stealing Creation (the stealingcreation task, R21: rl/kernel/src/duel/stealingcreation.rs) ----
 
-SC_SLOTS = 7  # Sc.SLOTS: the other players a row shows, the nearest first
+SC_SLOTS = 39  # Sc.SLOTS: the other players a row shows, those in view, the other team's first
 SC_MAX = 40  # Sc.MAX: StealingCreation.MAX_TEAM a side
-SC_OBS = (("self", 73), ("sc", 89), ("players", 18 * SC_SLOTS))  # Sc.SELF (its clay familiar's 7 columns, then its last 9 the role token, R21), Sc.ARENA (the sites, then each team's totals), Sc.OTHERS (the seven nearest)
+SC_OBS = (("self", 72), ("sc", 79), ("players", 18 * SC_SLOTS))  # Sc.SELF (its clay familiar's 7 columns, then its last 9 the role token, R21), Sc.ARENA (the sites), Sc.OTHERS (the players in view)
 SC_ROLES = ("miner", "woodcutter", "fisher", "hunter", "crafter", "runner", "fighter", "thief", "builder")  # Sc.ROLES (R21): the role token's order
 SC_DRILLS = ("match", "gather", "arm", "hold", "raid")  # stealingcreation::DRILLS (R21): reset_args' drill
 SC_TALLY = ("gathered", "deposited", "made", "kills", "deaths", "dealt", "barriers", "repairs", "broken", "picked", "crossed", "score")  # stealingcreation::TALLY (R21)
@@ -780,7 +780,8 @@ class KernelStealingCreationEnv(KernelBountyEnv):
     alternating from blue, so each pair 2p, 2p + 1 is one of each team) in the kernel: the stealingcreation task's games
     without the world. Each game draws its arena
     as the engine does, its players gather clay by skill and class, shape it at the kilns, bank it through their base's
-    force field and fight the other team in clay gear; each step pays the team score's lead gained / 1,000, and the
+    force field and fight the other team in clay gear; each row shows the arena and the players in its view (the world's
+    render, none while either stands in fog); each step pays the team score's lead gained / 1,000, and the
     game's end 1 / -1 / 0 for a win, loss or draw. The game is its players' episode (`ticks` its clock: 0 the game's own
     2,000); an ended game starts over at its next step, in place. Combat levels drawn as duel_macro_mixed's unless `kits`
     fixes them (one an agent); the skills' level drawn per player. `roles` (R21): None (no roles, the token all 0),

@@ -4,7 +4,7 @@
 //! alternating, the challenger's south), the start at each clan's start box (the plugin's join: `at`), the plugin's rule
 //! that only a fighter of the other clan is attacked, the knock-out (a death is out, to its clan's viewing room; the
 //! last clan standing wins), each side's focus (its partner: the one its duel row, masks and clicks are about), the
-//! `clanwars` entry over the nearest enemies and clanmates, the war's end paid.
+//! `clanwars` entry over the enemies and clanmates in each seat's view (super::sight), the war's end paid.
 
 use super::*;
 use crate::path::{permitted, Ground};
@@ -15,9 +15,12 @@ pub const BUDGET: i32 = 1000;
 /// The most seats a war takes, twenty a side.
 pub const MAX: usize = 40;
 pub const SIDE: usize = MAX / 2;
-/// The entry's slots: the nearest enemies (the target head's choices), the nearest clanmates.
-pub const FOES: usize = 7;
-pub const ALLIES: usize = 7;
+/// The entry's slots: every enemy (the target head's choices) and every clanmate a war holds, those the seat sees
+/// filling them (ClanWarsRl.FOES, ALLIES).
+pub const FOES: usize = SIDE;
+pub const ALLIES: usize = SIDE - 1;
+/// The attackers column's scale (ClanWarsRl.ATTACKERS).
+const ATTACKERS: f64 = 7.0;
 /// A walk's leg toward or away from the focus, in tiles.
 pub const LEG: i32 = 16;
 /// Plateau's copy (ClanWarsArena.PLATEAU.copy): its south-west corner and size, the ground clanwars_data.txt holds.
@@ -38,8 +41,8 @@ pub const KIT: (i32, i32) = (2818, 5890);
 pub const DEATH_TICKS: i32 = 4;
 /// ClanWarsRl.HEADS: attack, melee, mage, potion, food, karambwan, prayer, walk, target.
 pub const HEADS: [usize; 9] = [4, 6, 3, 7, 2, 2, 5, 12, 1 + FOES];
-pub const MASKS: usize = 49;
-const GLOBAL: usize = 10;
+pub const MASKS: usize = 42 + FOES;
+const GLOBAL: usize = 12;
 const SLOT: usize = 18;
 pub const COLS: usize = GLOBAL + SLOT * (FOES + ALLIES);
 /// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the clanwars entry, the privileged 21.
@@ -47,6 +50,17 @@ pub const ROW: usize = MACRO + COLS + 21;
 const MACRO: usize = 467;
 pub const INFO: usize = 16;
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
+/// duel_macro's opponent and fight entries in the row: read as none while the focus is out of view.
+const OPPONENT: (usize, usize) = (316, 377);
+const FIGHT: (usize, usize) = (384, 444);
+/// events' opponent columns (ate, drank, switched): after its damage dealt and taken
+const EVENTS: usize = 377 + 2;
+
+/// The render (super::sight): each seat's view of the others, on the war's one plane.
+pub(crate) fn sight(f: &mut Fight) {
+    let n = f.p.len();
+    super::sight::players(f, n, |f, j| (f.p[j].x, f.p[j].y, 0), |_, _, _| false);
+}
 
 /// Plateau's ground in the original map's tiles (clanwars_data.txt, KernelClanWarsGoldenTest's).
 pub fn ground() -> &'static Ground {
@@ -289,10 +303,14 @@ impl Fight {
     fn cl_attacking_on(&self, o: usize, v: usize) -> bool {
         self.p[o].attacking() && self.target(o) == v
     }
-    /// ClanWarsRl.nearest: seat i's fighters of clan c other than itself, nearest first (then the lower seat), at most k.
+    /// ClanWarsRl.sees: seat i's view holds j (super::sight).
+    fn cl_sees(&self, i: usize, j: usize) -> bool {
+        super::sight::sees(self, i, j)
+    }
+    /// ClanWarsRl.nearest: the fighters of clan c in seat i's view other than itself, nearest first (then the lower seat), at most k.
     fn cl_nearest(&self, i: usize, c: usize, k: usize) -> Vec<usize> {
         let me = self.cl_tile(i);
-        let mut v: Vec<(i32, usize)> = (0..self.p.len()).filter(|&j| j != i && side(j) == c && self.wr().fighting[j]).map(|j| (cheb(self.cl_tile(j), me), j)).collect();
+        let mut v: Vec<(i32, usize)> = (0..self.p.len()).filter(|&j| j != i && side(j) == c && self.wr().fighting[j] && self.cl_sees(i, j)).map(|j| (cheb(self.cl_tile(j), me), j)).collect();
         v.sort_unstable();
         v.into_iter().take(k).map(|x| x.1).collect()
     }
@@ -310,6 +328,7 @@ impl Fight {
             return;
         }
         let live = self.cl_live(i);
+        let seen = self.cl_sees(i, self.foe(i)); // an attack and a leg at the focus need it in view
         let mut m = [0i8; super::MASKS];
         self.masks(i, &mut m);
         let foes = self.cl_nearest(i, 1 - side(i), FOES);
@@ -319,15 +338,16 @@ impl Fight {
             k += 1;
         };
         let h = &super::HEAD_AT;
-        for (at, n) in [(h[0], 4usize), (h[1], 6), (h[2], 3), (h[3], 7), (h[4], 2), (h[5], 2), (h[8], 5)] {
+        for (k, (at, n)) in [(h[0], 4usize), (h[1], 6), (h[2], 3), (h[3], 7), (h[4], 2), (h[5], 2), (h[8], 5)].into_iter().enumerate() {
+            let open = live && (k > 2 || seen); // attack, melee and mage only at a focus in view
             for j in 0..n {
-                put(if live { if at == 0 && j == 0 { true } else { m[at + j] != 0 } } else { j == 0 });
+                put(if open { if at == 0 && j == 0 { true } else { m[at + j] != 0 } } else { j == 0 });
             }
         }
         let walk = live && self.p[i].frozen_ticks(self.tick) == 0;
         put(true);
-        for _ in 0..11 {
-            put(walk);
+        for w in 1..12 {
+            put(walk && (seen || w != 9 && w != 11));
         }
         put(true);
         for s in 0..FOES {
@@ -349,18 +369,19 @@ impl Fight {
             }
         }
         let o = self.foe(i);
+        let seen = self.cl_sees(i, o);
         let to = if self.p[i].frozen_ticks(self.tick) > 0 {
             None
         } else {
             match a[7] {
                 w @ 1..=8 => Some(self.field((self.p[i].x + DIRS[w as usize - 1].0, self.p[i].y + DIRS[w as usize - 1].1))),
-                9 => Some(self.cl_leg(i, self.cl_tile(o), 1)),
+                9 if seen => Some(self.cl_leg(i, self.cl_tile(o), 1)),
                 10 => Some(self.cl_leg(i, MIDDLE, 1)),
-                11 => Some(self.cl_leg(i, self.cl_tile(o), -1)),
+                11 if seen => Some(self.cl_leg(i, self.cl_tile(o), -1)),
                 _ => None,
             }
         };
-        let macro_act = [a[0], a[1], a[2], a[3], a[4], a[5], 0, 0, a[6], 0];
+        let macro_act = if seen { [a[0], a[1], a[2], a[3], a[4], a[5], 0, 0, a[6], 0] } else { [0, 0, 0, a[3], a[4], a[5], 0, 0, a[6], 0] };
         self.act_walk(i, &macro_act, to);
     }
 
@@ -378,14 +399,23 @@ impl Fight {
         // as Bounty's: no Duel.watch moves Duel.Side.last off 0, so these are the whole fight's (the kernel's tallies)
         row[384 + 47] = (self.p[f].tally[7] > 0) as i32 as f32;
         row[384 + 48] = (self.p[i].tally[7] > 0) as i32 as f32;
+        let seen = self.cl_sees(i, f);
+        if !seen {
+            row[OPPONENT.0..OPPONENT.1].fill(0.0);
+            row[FIGHT.0..FIGHT.1].fill(0.0);
+            row[EVENTS..EVENTS + 3].fill(0.0); // the opponent ate, drank, switched
+        }
         let (n, me, tick, s) = (self.p.len(), self.cl_tile(i), self.tick, side(i));
         let g = self.wr();
-        let mine = (0..n).filter(|&j| j != i && side(j) == s && g.fighting[j]).count();
+        // the overlay's numbers (varcs 261-264): each clan's fighters left, each clan's kills
+        let mine = (0..n).filter(|&j| side(j) == s && g.fighting[j]).count();
         let theirs = (0..n).filter(|&j| side(j) != s && g.fighting[j]).count();
-        let attackers = (0..n).filter(|&j| side(j) != s && g.fighting[j] && self.cl_attacking_on(j, i)).count();
-        let on_focus = (0..n).filter(|&j| j != i && side(j) == s && g.fighting[j] && self.cl_attacking_on(j, f)).count();
-        let v = [1.0, b(self.cl_dying(i)), mine as f64 / SIDE as f64, theirs as f64 / SIDE as f64, (BUDGET - self.p[i].ticks).max(0) as f64 / BUDGET as f64,
-            (me.0 - MIDDLE.0) as f64 / SPAN, (me.1 - MIDDLE.1) as f64 / SPAN, attackers as f64 / FOES as f64, b(g.fighting[f]), on_focus as f64 / SIDE as f64];
+        // what its view shows: the enemies attacking it, its focus, its clanmates on its focus
+        let attackers = (0..n).filter(|&j| side(j) != s && g.fighting[j] && self.cl_sees(i, j) && self.cl_attacking_on(j, i)).count();
+        let on_focus = if seen { (0..n).filter(|&j| j != i && side(j) == s && g.fighting[j] && self.cl_sees(i, j) && self.cl_attacking_on(j, f)).count() } else { 0 };
+        let v = [1.0, b(self.cl_dying(i)), mine as f64 / SIDE as f64, theirs as f64 / SIDE as f64, g.kills[s] as f64 / SIDE as f64, g.kills[1 - s] as f64 / SIDE as f64,
+            (BUDGET - self.p[i].ticks).max(0) as f64 / BUDGET as f64, (me.0 - MIDDLE.0) as f64 / SPAN, (me.1 - MIDDLE.1) as f64 / SPAN, attackers as f64 / ATTACKERS,
+            b(g.fighting[f] && seen), on_focus as f64 / SIDE as f64];
         for (k, x) in v.iter().enumerate() {
             row[MACRO + k] = *x as f32;
         }
@@ -400,7 +430,7 @@ impl Fight {
             let o = &self.p[j];
             let them = self.cl_tile(j);
             let style = o.wstyle as usize;
-            let attacked = (0..n).filter(|&q| q != j && self.wr().fighting[q] && self.cl_attacking_on(q, j)).count();
+            let attacked = (0..n).filter(|&q| q != j && self.wr().fighting[q] && (q == i || self.cl_sees(i, q)) && self.cl_attacking_on(q, j)).count();
             let cols = [1.0, b(j == f), (them.0 - me.0) as f64 / SPAN, (them.1 - me.1) as f64 / SPAN, cheb(them, me) as f64 / SPAN,
                 o.hp as f64 / o.fixed[HP].max(1) as f64, b(o.praying(PROTECT[0])), b(o.praying(PROTECT[1])), b(o.praying(PROTECT[2])),
                 b(style == 0), b(style == 1), b(style == 2), b(self.cl_attacking_on(j, i)), b(self.cl_attacking_on(j, f)), b(self.cl_dying(j)),
@@ -417,6 +447,7 @@ impl Fight {
     fn cl_start(&mut self) {
         let n = self.p.len();
         let mut g = War::new(n);
+        self.sight.clear(); // a new war's views start empty (ClanWarsRl.start's)
         for i in 0..n {
             g.fighting[i] = true;
             self.p[i].run = true;
@@ -528,10 +559,10 @@ impl Fight {
                 continue;
             }
             let f = self.foe(i);
-            if self.wr().fighting[f] && !self.cl_dying(f) {
+            if self.wr().fighting[f] && !self.cl_dying(f) && self.cl_sees(i, f) {
                 continue;
             }
-            let near = (0..n).filter(|&j| side(j) != side(i) && self.wr().fighting[j] && !self.cl_dying(j)).min_by_key(|&j| (cheb(self.cl_tile(j), self.cl_tile(i)), j));
+            let near = (0..n).filter(|&j| side(j) != side(i) && self.wr().fighting[j] && !self.cl_dying(j) && self.cl_sees(i, j)).min_by_key(|&j| (cheb(self.cl_tile(j), self.cl_tile(i)), j));
             if let Some(j) = near {
                 self.cl_refocus(i, j);
             }

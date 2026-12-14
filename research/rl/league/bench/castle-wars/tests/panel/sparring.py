@@ -10,6 +10,7 @@ carrier, the standard where it lies, and fights the carrier within two tiles."""
 
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1))
 PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}
+SLOTS = 49  # the entry's player slots (p0 to p48), the players in view filling them
 
 
 class Bot:
@@ -32,7 +33,7 @@ class Bot:
             if mask["walk"][11]:
                 a["walk"] = 11
             return a
-        others = [k for k in range(7) if cw[f"p{k}_present"] > 0.5 and cw[f"p{k}_teammate"] < 0.5 and cw[f"p{k}_dying"] < 0.5]
+        others = [k for k in range(SLOTS) if cw[f"p{k}_present"] > 0.5 and cw[f"p{k}_teammate"] < 0.5 and cw[f"p{k}_dying"] < 0.5]
         if cw.own_taken > 0.5:
             want = next((k for k in others if cw[f"p{k}_carrying"] > 0.5), None)
         else:

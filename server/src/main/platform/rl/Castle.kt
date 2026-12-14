@@ -35,10 +35,11 @@ import kotlin.math.roundToInt
  *
  * The space is the Fight Pit's shape over two teams: duel_macro's fight against one enemy, the side's focus, with a walk
  * in place of the move, a target head choosing the focus among the enemies, an act head for the game's clicks (the
- * standard on a stand or the ground, the bandages, a door) and a `castlewars` entry that sees the game and every other
- * player. The walk's goes take the castles' ways one hop at a time ([route]: a respawn room's energy barrier, a large
- * door opened when shut, a castle's stairs between its floors); a focus on another floor is out of reach, its opponent
- * and fight entries zero and the attack closed.
+ * standard on a stand or the ground, the bandages, a door) and a `castlewars` entry that sees the game as the player's
+ * client would: the team overlay's clock and score, and the players and barricades its view holds ([Sight]). The walk's
+ * goes take the castles' ways one hop at a time ([route]: a respawn room's energy barrier, a large door opened when
+ * shut, a castle's stairs between its floors); a focus out of view is out of reach, its opponent and fight entries zero
+ * and the attack closed.
  *
  * The game is the episode of all its players: it ends for everyone at the game's end (CastleWarsGame.endGame) or at the
  * budget. A capture pays its team's seats +1 and the other team's -1 (zero-sum; a game's return is its score's margin).
@@ -54,10 +55,10 @@ object Castle {
     const val BUDGET = 2100
     /** The most seats a game takes: CastleWarsGame has no cap of its own (it balances its sides on people), so 25 a team. */
     const val MAX = 50
-    /** The entry's slots: the nearest other players (a fixed width whatever the game's size). */
-    const val SLOTS = 7
-    /** The team counts' scale. */
-    const val TEAM = 25.0
+    /** The entry's slots: every other player a game holds, those the seat sees ([Sight]) filling them. */
+    const val SLOTS = MAX - 1
+    /** The attackers column's scale. */
+    const val ATTACKERS = 7.0
     const val LEG = 16
     /** The lobby by the bank, where a game's players are kitted (CastleWars.lobbyBankArea's corner), five a row. */
     val LOBBY: Location = Location.create(2440, 3086, 0)
@@ -228,6 +229,7 @@ object Castle {
         for ((i, p) in players.withIndex()) {
             val t = team(i)
             p.setAttribute(ATTR, true)
+            Sight.watch(p)
             p.settings.setRunToggled(true)
             // as the waiting room's areaEnter: the team's set, what was brought, its colours
             CastleWarsGame.waiting.getValue(t).add(p)
@@ -249,6 +251,7 @@ object Castle {
     /** A player put back before its next game: out of the game's sets without a walk to the lobby. */
     fun clear(p: Player) {
         p.removeAttribute(ATTR)
+        Sight.forget(p)
         CastleWarsGame.carrying(p)?.let { CastleWarsGame.flagCarrier.remove(it) }
         CastleWarsGame.playing.values.forEach { it.remove(p) }
         CastleWarsGame.waiting.values.forEach { it.remove(p) }
@@ -264,10 +267,12 @@ object Castle {
     /** The game being played as its roster stands (game thread, once a tick): Saradomin's players, then Zamorak's, each
      *  with an episode of this task in its gear as it stood when it came in (kept over a changed roster); null between games. */
     fun live(): Game? {
-        if (!CastleWarsGame.running) return null
+        if (!CastleWarsGame.running) { lives?.players?.forEach(Sight::forget); return null }
         val players = CastleWarsTeam.values().flatMap { CastleWarsGame.playing.getValue(it) }
+        players.forEach(Sight::keep) // a member has no client to render for it: each player's view kept as a seat's
         val cur = lives
         if (cur != null && cur.players == players) return cur
+        cur?.players?.filter { it !in players }?.forEach(Sight::forget)
         val eps = players.map { q -> cur?.seat(q)?.takeIf { it >= 0 }?.let { cur.eps[it] } ?: Episodes.Episode(q.username, task, 0L, 1.0, null).also { it.build = Duel.read(q) } }
         return Game(players, eps).also { g ->
             if (cur != null) for ((i, q) in players.withIndex()) cur.seat(q).takeIf { it >= 0 }?.let { g.roles[i] = cur.roles[it]; g.stoneDir[i] = cur.stoneDir[it] }
@@ -306,14 +311,14 @@ object Castle {
             if (me < 0) return null
             games[fight.e] = g
             g.roles[me] = role
-            fun pick(floor: Boolean) = g.players.filter { enemy(p, it) && !dying(it) && (!floor || onFloor(p, it)) }
+            fun pick(seen: Boolean) = g.players.filter { enemy(p, it) && !dying(it) && (!seen || sees(p, it)) }
                 .minWithOrNull(compareBy<Player> { cheb(it.location, p.location) }.thenBy { g.seat(it) })
             if (fight.side == null) (pick(true) ?: pick(false))?.let { fight.begin(it, g.eps[g.seat(it)].build!!) }
             val side = fight.side ?: return waiting()
             fight.step()
             val f = Duel.partner(p)
-            if (f == null || !inGame(f) || dying(f) || !onFloor(p, f)) pick(true)?.let { fight.focus(it, g.eps[g.seat(it)].build!!) }
-            return arrays(fight.e, p, side, 1, CastleWarsGame.gameTicks.toDouble())
+            if (f == null || !inGame(f) || dying(f) || !sees(p, f)) pick(true)?.let { fight.focus(it, g.eps[g.seat(it)].build!!) }
+            return arrays(fight.e, p, side, 1, CastleWarsGame.gameTicks.toDouble() / core.tools.ticksPerMinute)
         }
 
         override fun act(a: Agent, act: List<Int>): String = fight.side?.let { Castle.act(a, p, it, fight.e, act) } ?: "nobody to fight"
@@ -426,26 +431,26 @@ object Castle {
     val GLOBAL = listOf("zamorak", "respawn_room", "dying", "time_left", "own_score", "their_score", "own_safe", "own_taken", "own_dropped",
         "their_safe", "their_taken", "their_dropped", "carrying_theirs", "carrying_own", "x", "y", "floor", "in_own_castle", "in_their_castle",
         "own_flag_dx", "own_flag_dy", "own_flag_dz", "their_flag_dx", "their_flag_dy", "their_flag_dz", "locked", "own_doors_open",
-        "their_doors_open", "own_side_open", "their_side_open", "attackers", "focus_on_floor", "bandages", "own_up", "their_up", "own_in_room", "their_in_room", "own_door_health", "their_door_health", "toolkits", "rocks", "explosive_potions", "own_catapult_broken", "their_catapult_broken", "ropes", "rope_here", "barricades", "own_barricades", "their_barricades", "barricade_near", "barricade_dx", "barricade_dy",
+        "their_doors_open", "own_side_open", "their_side_open", "attackers", "focus_seen", "bandages", "own_door_broken", "their_door_broken", "toolkits", "rocks", "explosive_potions", "own_catapult_broken", "their_catapult_broken", "ropes", "rope_here", "barricades", "barricade_near", "barricade_dx", "barricade_dy",
         "pickaxes", "in_tunnels", "rocks_0", "rocks_1", "rocks_2", "rocks_3", "climb_dx", "climb_dy",
         "own_catapult_burning", "their_catapult_burning", "tinderboxes", "buckets_of_water", "buckets", "stone_dx", "stone_dy") + ROLES.columns()
     val SLOT = listOf("present", "teammate", "focus", "dx", "dy", "dz", "distance", "hitpoints", "protect_melee", "protect_missiles", "protect_magic",
         "weapon_melee", "weapon_ranged", "weapon_magic", "attacking_me", "carrying", "dying", "frozen", "combat")
     val CW_COLS = GLOBAL + (0 until SLOTS).flatMap { k -> SLOT.map { "p${k}_$it" } }
-    internal val CW = Duel.Entry("castlewars", CW_COLS.size, "the game as this player sees it: its team (1 Zamorak), in its respawn room, in its death, " +
-        "the game's ticks left / ${CastleWars.gameTimeMinutes * 100}, each team's captures / 5, each standard safe, taken or dropped (own, then " +
+    internal val CW = Duel.Entry("castlewars", CW_COLS.size, "the game as this player's client shows it (the players and barricades its " +
+        "view holds: within 15 tiles on its floor, kept to 17): its team (1 Zamorak), in its respawn room, in its death, " +
+        "the overlay's minutes left / ${CastleWars.gameTimeMinutes}, each team's captures / 5, each standard safe, taken or dropped (own, then " +
         "theirs), carrying theirs, carrying its own, its tile from the field's middle / ${SPAN.toInt()} and floor / 3, in its own castle, in theirs, " +
-        "where each standard is (its stand, where it lies or its carrier) dx, dy / ${SPAN.toInt()} and dz / 3, locked (a climb or a barrier), each " +
-        "castle's large doors open, each side door open, the enemies attacking it / $SLOTS, its focus on its floor, bandages carried / 10, each " +
-        "team's players up (in the game, not in their death) / ${TEAM.toInt()} (its own, then theirs), each team's in its respawn room / ${TEAM.toInt()}, " +
-        "each castle's large door's health / 100 (its own, then theirs; 0 broken), toolkits, rocks and explosive potions carried, each " +
+        "where each standard is (its stand, where it lies or its carrier; 0 while the carrier is out of view) dx, dy / ${SPAN.toInt()} and dz / 3, locked (a climb or a barrier), each " +
+        "castle's large doors open, each side door open, the enemies in view attacking it / ${ATTACKERS.toInt()}, its focus in view, bandages carried / 10, " +
+        "each castle's large door broken (its own, then theirs), toolkits, rocks and explosive potions carried, each " +
         "catapult broken (its own, then theirs), climbing ropes carried, a rope over the battlements it stands on, barricades " +
-        "carried, each team's barricades up / ${CastleWars.maxBarricades} (its own, then theirs), an enemy barricade within a tile, the " +
-        "nearest enemy barricade on its floor dx, dy / ${SPAN.toInt()} (0, 0 for none), pickaxes carried, in the tunnels (its floor -1, its tiles " +
+        "carried, an enemy barricade within a tile, the " +
+        "nearest enemy barricade in view on its floor dx, dy / ${SPAN.toInt()} (0, 0 for none), pickaxes carried, in the tunnels (its floor -1, its tiles " +
         "read as under the field: y - 6400), each tunnel mouth's rocks (1 whole, 0.5 loosened, 0 cleared), the nearest ladder or trapdoor " +
         "on its floor dx, dy / ${SPAN.toInt()} (0, 0 for none), each catapult on fire (its own, then theirs), tinderboxes, buckets of water and " +
         "empty buckets carried, the nearest stepping stone dx, dy / ${SPAN.toInt()} (0, 0 off the ground floor), ${ROLES.doc()}; " +
-        "then $SLOTS other players (a standard's carriers first, then its enemies before its teammates, each on its floor first, by distance, then the lower seat): there is one, a teammate, this player's " +
+        "then the other players in view in $SLOTS slots (a standard's carriers first, then its enemies before its teammates, each on its floor first, by distance, then the lower seat): there is one, a teammate, this player's " +
         "focus, its dx, dy / ${SPAN.toInt()} and dz / 3, its " +
         "distance / ${SPAN.toInt()} (1 on another floor), hitpoints fraction, protect from melee, missiles, magic on, its weapon's style (melee, " +
         "ranged, magic), attacking this player, carrying a standard, in its death, frozen, combat level / 126", CW_COLS)
@@ -467,7 +472,7 @@ object Castle {
                     "south, south-west, west, north-west; 9 toward the focus, 10 away from it (a leg of at most $LEG tiles, its floor only); goes, a hop " +
                     "a step by the castles' ways (a respawn room's barrier, a large door opened when shut, the stairs): 11 the enemy's standard (its " +
                     "stand, where it lies or its carrier; this player's own stand while it carries it), 12 its own stand, 13 its own standard where " +
-                    "it is, 14 the field's middle, 15 its own supply room (the ground floor's tables), 16 outside the enemy's large door (the enemy's " +
+                    "it is (11 and 13: a carrier out of view's stand, where it takes the standard), 14 the field's middle, 15 its own supply room (the ground floor's tables), 16 outside the enemy's large door (the enemy's " +
                     "battlements nearest it while it carries a climbing rope), 17 inside " +
                     "its own, 18 a catapult (the enemy's while it carries an explosive potion or a tinderbox and no rock, else its own). target: 0 keep the focus, k the entry's slot k - 1 (an enemy in the game) as the focus. act: 1 the " +
                     "standard (take it off the enemy's stand, capture at its own, pick one up where it lies, each within a tile), 2 bandages (four " +
@@ -513,7 +518,8 @@ object Castle {
     private fun live(g: Game, p: Player) = !g.over && CastleWarsGame.running && inGame(p) && !dying(p) && !locked(p)
     private fun attacking(o: Player, v: Player?) = v != null && o.properties.combatPulse.let { it.isAttacking && it.getVictim() === v }
     private fun enemy(p: Player, o: Player) = CastleWarsGame.teamOf(o).let { it != null && it != CastleWarsGame.teamOf(p) }
-    private fun onFloor(p: Player, o: Player?) = o != null && level(o.location) == level(p.location)
+    /** Whether [p]'s view holds [o] this tick (its client's, or [Sight]'s for a set's seat). */
+    private fun sees(p: Player, o: Player?) = Sight.sees(p, o)
     /** In the tunnels under the field (y 9472-9535, plane 0). */
     fun inTunnels(l: Location) = l.y > 9000
     /** A tile's floor, the tunnels -1 (under the ground floor). */
@@ -538,12 +544,18 @@ object Castle {
     }
 
     /** Where a go of walk option [w] heads for. */
+    /** Where [p] knows [t]'s standard to be: where it is, or, while a carrier [p] does not see holds it, the stand
+     *  that carrier takes it to. */
+    fun flagFor(p: Player, t: CastleWarsTeam): Location =
+        CastleWarsGame.flagCarrier[t]?.takeIf { CastleWarsGame.flagState.getValue(t) == FlagState.TAKEN && it !== p && !sees(p, it) }
+            ?.let { t.other.standLocation } ?: flagAt(t)
+
     fun goal(p: Player, w: Int): Location? {
         val t = CastleWarsGame.teamOf(p) ?: return null
         return when (w) {
-            11 -> if (CastleWarsGame.carrying(p) == t.other) t.standLocation else flagAt(t.other)
+            11 -> if (CastleWarsGame.carrying(p) == t.other) t.standLocation else flagFor(p, t.other)
             12 -> t.standLocation
-            13 -> flagAt(t)
+            13 -> flagFor(p, t)
             14 -> MIDDLE
             15 -> SUPPLIES.getValue(t)
             16 -> if (p.inventory.contains(CastleWars.cwClimbingRope, 1)) battlements(t.other).minByOrNull { cheb(it, p.location) } else outside(t.other)
@@ -593,14 +605,14 @@ object Castle {
         if (!inGame(p)) return HEADS.mapValues { (_, n) -> List(n) { if (it == 0) 1 else 0 } }
         val live = live(g, p)
         val o = Duel.partner(p)
-        val fight = live && CastleWarsGame.carrying(p) == null && o != null && onFloor(p, o) && inGame(o) && !dying(o)
+        val fight = live && CastleWarsGame.carrying(p) == null && o != null && sees(p, o) && inGame(o) && !dying(o)
         val m = DuelMacro.masks(p, ds)
         val out = linkedMapOf<String, List<Int>>()
         for (h in listOf("attack", "melee", "mage")) out[h] = if (fight) m[h]!!.take(HEADS[h]!!) else List(HEADS[h]!!) { if (it == 0) 1 else 0 }
         for (h in listOf("potion", "food", "karambwan", "prayer")) out[h] = if (live) m[h]!!.take(HEADS[h]!!) else List(HEADS[h]!!) { if (it == 0) 1 else 0 }
         if (live) { val a = out["attack"]!!.toMutableList(); a[0] = 1; out["attack"] = a }
         val walk = live && Duel.frozen(p) == 0
-        val near = walk && onFloor(p, o)
+        val near = walk && sees(p, o)
         out["walk"] = listOf(1) + List(8) { i(walk) } + listOf(i(near), i(near)) + (11..18).map { w -> i(walk && goal(p, w)?.let { route(p.location, it) } != null) }
         val me = g.seat(p)
         val shown = g.shown[me] ?: nearest(g, p)
@@ -704,8 +716,8 @@ object Castle {
         var moved = climbed
         if (Duel.frozen(p) == 0 && !climbed) when {
             w in 1..8 -> to = DIRS[w - 1].let { (dx, dy) -> p.location.transform(dx, dy, 0) }
-            w == 9 && onFloor(p, o) -> to = leg(p, o!!.location, 1)
-            w == 10 && onFloor(p, o) -> to = leg(p, o!!.location, -1)
+            w == 9 && sees(p, o) -> to = leg(p, o!!.location, 1)
+            w == 10 && sees(p, o) -> to = leg(p, o!!.location, -1)
             w in 11..18 -> when (val hop = goal(p, w)?.let { route(p.location, it) }) {
                 is Hop.Walk -> to = hop.to
                 is Hop.Climb -> { pc.stop(); p.walkingQueue.reset(); ClimbActionHandler.climbLadder(p, hop.stair.scenery()!!, hop.stair.option); moved = true; did.add("climb") }
@@ -714,7 +726,7 @@ object Castle {
                 null -> {}
             }
         }
-        val fight = CastleWarsGame.carrying(p) == null && onFloor(p, o) && !moved
+        val fight = CastleWarsGame.carrying(p) == null && sees(p, o) && !moved
         val macro = DuelMacro.HEADS.keys.map { k -> if (k == "move" || k == "farcast" || (!fight && k in listOf("attack", "melee", "mage"))) 0 else head(k) }
         did.add(DuelMacro.act(a, p, ds, macro, walk = to))
         return did.joinToString(", ")
@@ -941,12 +953,12 @@ object Castle {
             ?.let { CastleWarsListeners.closeSideDoor(it) }
     }
 
-    /** The seats of the [SLOTS] other players [p] shows: a standard's carriers first, then the enemies before its
+    /** The seats of the other players [p] sees, in its slots: a standard's carriers first, then the enemies before its
      *  teammates, each on its floor first (by Chebyshev distance), then the others (by theirs, floors aside), the lower
      *  seat first on a tie; players out of the game last. */
-    fun nearest(g: Game, p: Player): List<Int> = g.players.indices.filter { g.players[it] !== p }.sortedWith(compareBy<Int>(
+    fun nearest(g: Game, p: Player): List<Int> = g.players.indices.filter { g.players[it] !== p && sees(p, g.players[it]) }.sortedWith(compareBy<Int>(
         { if (inGame(g.players[it])) 0 else 1 }, { if (CastleWarsGame.carrying(g.players[it]) != null) 0 else 1 }, { if (enemy(p, g.players[it])) 0 else 1 },
-        { if (onFloor(p, g.players[it])) 0 else 1 }, { cheb(g.players[it].location, p.location) }, { it })).take(SLOTS)
+        { if (level(g.players[it].location) == level(p.location)) 0 else 1 }, { cheb(g.players[it].location, p.location) }, { it })).take(SLOTS)
 
     private fun refocus(g: Game, p: Player, s: Duel.Side, o: Player) {
         if (Duel.partner(p) !== o) Duel.refocus(p, s, o, g.eps[g.seat(o)].build!!)
@@ -956,9 +968,9 @@ object Castle {
 
     private const val OPPONENT = "opponent"
 
-    /** [length]: the game's clock in ticks, which its time left is the share of (the task's: 2009's twenty minutes; a
+    /** [length]: the game's clock in minutes, which its minutes left are the share of (the task's: 2009's twenty; a
      *  live game's: the world's, [Live]). */
-    fun arrays(e: Episodes.Episode, p: Player, ds: Duel.Side, stepTicks: Int, length: Double = CastleWars.gameTimeMinutes * 100.0): Map<String, Any?> {
+    fun arrays(e: Episodes.Episode, p: Player, ds: Duel.Side, stepTicks: Int, length: Double = CastleWars.gameTimeMinutes.toDouble()): Map<String, Any?> {
         val g = games[e] ?: return waiting()
         if (!inGame(p)) return waiting()
         val me = g.seat(p); val f = Duel.partner(p)
@@ -968,20 +980,20 @@ object Castle {
         fun state(t: CastleWarsTeam) = CastleWarsGame.flagState.getValue(t).let { s -> listOf(b(s == FlagState.SAFE), b(s == FlagState.TAKEN), b(s == FlagState.DROPPED)) }
         fun sideOpen(t: CastleWarsTeam) = RegionManager.getObject(SIDE_DOORS.getValue(t))?.id != (if (t == CastleWarsTeam.SARADOMIN) CastleWars.saradominSideDoor else CastleWars.zamorakSideDoor)
         val carrying = CastleWarsGame.carrying(p)
-        val glob = listOf(b(team == CastleWarsTeam.ZAMORAK), b(team.respawnRoom.insideBorder(p.location)), b(dying(p)), CastleWarsGame.ticksLeft / length,
+        // where a standard is (its stand, where it lies, its carrier), none while its carrier is out of this player's view
+        fun flag(t: CastleWarsTeam) = CastleWarsGame.flagCarrier[t]?.takeIf { it !== p && !sees(p, it) }?.let { listOf(0.0, 0.0, 0.0) } ?: rel(flagAt(t))
+        val minutes = (max(0, CastleWarsGame.ticksLeft) + core.tools.ticksPerMinute - 1) / core.tools.ticksPerMinute // varp 380, the overlay's clock
+        val glob = listOf(b(team == CastleWarsTeam.ZAMORAK), b(team.respawnRoom.insideBorder(p.location)), b(dying(p)), minutes / length,
             CastleWarsGame.score.getValue(team) / 5.0, CastleWarsGame.score.getValue(team.other) / 5.0) + state(team) + state(team.other) +
             listOf(b(carrying == team.other), b(carrying == team), (p.location.x - MIDDLE.x) / SPAN, (flatY(p.location) - MIDDLE.y) / SPAN, level(p.location) / 3.0,
                 b(team.castle.insideBorder(p.location.x, p.location.y)), b(team.other.castle.insideBorder(p.location.x, p.location.y))) +
-            rel(flagAt(team)) + rel(flagAt(team.other)) + listOf(b(locked(p)), b(doorOpen(team)), b(doorOpen(team.other)), b(sideOpen(team)), b(sideOpen(team.other)),
-                others.count { enemy(p, it) && attacking(it, p) } / SLOTS.toDouble(), b(onFloor(p, f)), bandages(p) / 10.0) +
-            listOf(team, team.other).map { t -> g.players.count { CastleWarsGame.teamOf(it) == t && !dying(it) } / TEAM } +
-            listOf(team, team.other).map { t -> g.players.count { CastleWarsGame.teamOf(it) == t && t.respawnRoom.insideBorder(it.location) } / TEAM } +
-            listOf(doorHealth(team) / 100.0, doorHealth(team.other) / 100.0, p.inventory.getAmount(CastleWars.cwToolkit).toDouble(),
+            flag(team) + flag(team.other) + listOf(b(locked(p)), b(doorOpen(team)), b(doorOpen(team.other)), b(sideOpen(team)), b(sideOpen(team.other)),
+                others.count { enemy(p, it) && sees(p, it) && attacking(it, p) } / ATTACKERS, b(sees(p, f)), bandages(p) / 10.0) +
+            listOf(b(doorHealth(team) <= 0), b(doorHealth(team.other) <= 0), p.inventory.getAmount(CastleWars.cwToolkit).toDouble(),
                 p.inventory.getAmount(CastleWars.cwRock).toDouble(), p.inventory.getAmount(CastleWars.cwExplosivePotion).toDouble(),
                 b(catapultBroken(team)), b(catapultBroken(team.other)), p.inventory.getAmount(CastleWars.cwClimbingRope).toDouble(), b(ropeAt(p.location) != null),
-                p.inventory.getAmount(CastleWars.cwBarricade).toDouble(), barricades(team).size / CastleWars.maxBarricades.toDouble(),
-                barricades(team.other).size / CastleWars.maxBarricades.toDouble(), b(enemyBarricadeNear(p) != null)) +
-            (barricades(team.other).filter { level(it.location) == level(p.location) }.minByOrNull { cheb(it.location, p.location) }
+                p.inventory.getAmount(CastleWars.cwBarricade).toDouble(), b(enemyBarricadeNear(p) != null)) +
+            (barricades(team.other).filter { level(it.location) == level(p.location) && Sight.sees(p, it) }.minByOrNull { cheb(it.location, p.location) }
                 ?.let { listOf((it.location.x - p.location.x) / SPAN, (it.location.y - p.location.y) / SPAN) } ?: listOf(0.0, 0.0)) +
             listOf(pickaxes(p).toDouble(), b(inTunnels(p.location))) + (0 until 4).map { rocks(it) } +
             (CLIMBS.filter { level(it.at) == level(p.location) }.minByOrNull { cheb(it.at, p.location) }
@@ -995,14 +1007,15 @@ object Castle {
         val slots = (0 until SLOTS).flatMap { k ->
             val o = near.getOrNull(k)?.let { g.players[it] }
             if (o == null || !inGame(o)) listOf(b(o != null)) + List(SLOT.size - 1) { 0.0 }
-            else listOf(1.0, b(!enemy(p, o)), b(o === f)) + rel(o.location) + listOf(if (onFloor(p, o)) cheb(o.location, p.location) / SPAN else 1.0,
+            else listOf(1.0, b(!enemy(p, o)), b(o === f)) + rel(o.location) + listOf(if (level(o.location) == level(p.location)) cheb(o.location, p.location) / SPAN else 1.0,
                 o.skills.lifepoints.toDouble() / max(1, o.skills.maximumLifepoints)) + Duel.PROTECT.map { b(o.prayer.get(it)) } + Duel.style(o) +
                 listOf(b(attacking(o, p)), b(CastleWarsGame.carrying(o) != null), b(dying(o)), b(Duel.frozen(o) > 0), o.properties.currentCombatLevel / 126.0)
         }
         val obs = LinkedHashMap(DuelMacro.observe(p, ds, e, stepTicks) - DuelMacro.VENGE.name - DuelMacro.CLICKS.name - DuelMacro.GEAR.name)
-        if (!onFloor(p, f)) { // the focus out of reach on another floor: its opponent and fight entries read as none
+        if (!sees(p, f)) { // the focus out of this player's view: its opponent and fight entries and what it ate, drank and switched read as none
             obs[OPPONENT] = List(obs[OPPONENT]!!.size) { 0.0 }
             obs["fight"] = List(obs["fight"]!!.size) { 0.0 }
+            obs["events"] = obs["events"]!!.mapIndexed { k, x -> if (k in 2..4) 0.0 else x }
         }
         obs[CW.name] = glob + slots
         return linkedMapOf("obs" to obs, "mask" to masks(g, p, ds), "privileged" to Duel.privileged(p, ds))
@@ -1022,8 +1035,8 @@ object Castle {
         for ((i, p) in g.players.withIndex()) {
             if (!inGame(p)) continue
             val f = Duel.partner(p)
-            if (f != null && inGame(f) && !dying(f) && onFloor(p, f)) continue
-            g.players.filter { enemy(p, it) && !dying(it) && onFloor(p, it) }.minWithOrNull(compareBy<Player> { cheb(it.location, p.location) }.thenBy { g.seat(it) })
+            if (f != null && inGame(f) && !dying(f) && sees(p, f)) continue
+            g.players.filter { enemy(p, it) && !dying(it) && sees(p, it) }.minWithOrNull(compareBy<Player> { cheb(it.location, p.location) }.thenBy { g.seat(it) })
                 ?.let { refocus(g, p, g.eps[i].side!!, it) }
         }
         return paid

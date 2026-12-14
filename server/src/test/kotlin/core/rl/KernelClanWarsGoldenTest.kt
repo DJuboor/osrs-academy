@@ -47,6 +47,7 @@ class KernelClanWarsGoldenTest {
             if (rng.nextInt(20) == 0) open("target").takeIf { it.isNotEmpty() }?.let { a["target"] = it[rng.nextInt(it.size)] }
             val dist = obs["opponent"]!![11] // the focus's distance / 10
             if (dist > 0.7 && ok("walk", 9)) a["walk"] = 9
+            else if (!ok("walk", 9) && ok("walk", 10)) a["walk"] = 10 // the focus out of view: to the field's middle
             else {
                 val s = if (ok("attack", style)) style else open("attack").firstOrNull() ?: 0
                 if (s > 0) { a["attack"] = s; if (s == 3) a["melee"] = open("melee").let { if (it.size > 1 && rng.nextInt(5) == 0) it[rng.nextInt(it.size)] else it.first() }; if (s == 1) a["mage"] = open("mage").let { it[rng.nextInt(it.size)] } }

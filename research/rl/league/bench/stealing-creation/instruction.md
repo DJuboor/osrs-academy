@@ -4,12 +4,15 @@ The task is `stealing-creation`: RuneScape 2009's Stealing Creation as Express p
 speed), twenty players a team in an arena generated each game: gather sacred clay by skill and class, shape it at the
 kilns, deposit it at the base for points, fight the other team in clay gear. Your bot plays every seat of one team (one
 `Bot()` a seat); the other team is a hidden panel bot's. Each tick a seat reads the view (its own state, the arena's,
-the players near it) and answers one action (go somewhere, gather, deposit, make at a kiln, take from the team's store,
+the players in its view: those its client would show, within 15 tiles, none while it or they stand in fog) and answers one action (go somewhere, gather, deposit, make at a kiln, take from the team's store,
 fight, pray, barriers, familiars).
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe stealing-creation`.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
+- One process runs every seat of your team, so its seats may share what they see, as players on a call do: a team's
+  twenty Bots are made one after another (seat order), and state kept at module level under `made // 20` is that
+  team's own (the starter's `TEAMS`).
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py stealing-creation`.
   The kernel (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
 - Measure the bot against the baseline: `academy yardstick /app/bot.py stealing-creation` plays it on the task's public

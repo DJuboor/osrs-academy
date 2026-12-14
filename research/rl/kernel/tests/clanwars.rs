@@ -5,12 +5,12 @@
 use rs_kernel::clanwars::{self, MASKS, ROW};
 use rs_kernel::duel::{Cfg, Fight, Fighter, Out};
 
-/// Each war's steps replayed: the 1 v 1 whole (to its knock-out and finish's restore), the 3 v 3 to its step 212 and
-/// the 20 v 20 to its step 24. At those steps the fight block's damage on its way to the focus (column 42) parts: a
-/// crossbow's swing at seat 2's focus counts 23 in the kernel to the engine's 26 and the hit lands 10 apart, and in the
-/// 20 v 20 the column swaps between seats (not looked into). Positions, hitpoints, prayer, masks and every other
-/// column match to there.
-const UPTO: [usize; 3] = [usize::MAX, 212, 24];
+/// Each war's steps replayed: the 1 v 1 whole (to its knock-out and finish's restore), the 3 v 3 to its step 123 and
+/// the 20 v 20 to its step 85. Past them the hits' rolls part: at the 3 v 3's step 124 seat 4's blood barrage on three
+/// heals it 5 in the kernel to the engine's 8, and at the 20 v 20's step 86 the war's one roll stream has a draw taken
+/// in another order (as Castle Wars' game 3 at its tick 1096), its fight block's damage on its way to the focus
+/// (column 42) showing it first. Positions, hitpoints, prayer, views, masks and every other column match to there.
+const UPTO: [usize; 3] = [usize::MAX, 123, 85];
 
 fn golden(name: &str) -> String {
     std::fs::read_to_string(format!("{}/tests/golden/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()

@@ -330,8 +330,9 @@ class Wire:
             entry = {"pvp_pit": "pit", "pvp_xcastle": "castlewars", "pvp_xsteal": "players"}.get(src.kind, "npcs")
             at = dict(zip([e for e, _ in entries], np.cumsum([0] + [n for _, n in entries])))[entry]
             alive = next(e for e in src.space["observation"] if e["name"] == entry)["columns"].index({"boss": "boss_alive", "pvm": "npc1_present", "zuk": "npc1_present", "pvp_pit": "foe0_present", "pvp_xcastle": "p0_present", "pvp_xsteal": "p0_present"}[src.kind])
-            width = (len(next(e for e in src.space["observation"] if e["name"] == entry)["columns"]) - alive) // (len(src.actor_map) - 1) if slotted \
-                else len(next(e for e in src.space["observation"] if e["name"] == entry)["columns"]) // len(src.actor_map) if src.kind == "pvp_xsteal" else src.npc_width
+            cols = next(e for e in src.space["observation"] if e["name"] == entry)["columns"]
+            pre = {"pvp_pit": "foe0_", "pvp_xcastle": "p0_", "pvp_xsteal": "p0_"}.get(src.kind)
+            width = sum(c.startswith(pre) for c in cols) if pre else src.npc_width  # a slot's own columns (the entry holds more slots than actors)
             for k in range(len(src.actor_map) - slotted):
                 row = np.zeros((1, self.obs), np.float32)
                 row[0, at + k * width + alive] = 0.5

@@ -326,3 +326,35 @@ def test_a_checkpoint_from_before_the_tortoise_and_bunyip_columns_widens_by_name
         assert torch.equal(n_old.act(x_old, m, sample=False)[0], wide.act(x_new, m, sample=False)[0]), name
         assert torch.allclose(n_old.value(x_old, torch.from_numpy(src.privileged(priv))),
                               wide.value(x_new, torch.from_numpy(new.sources[name].privileged(priv))), atol=1e-4), name
+
+
+def test_a_checkpoint_whose_columns_the_game_stopped_showing_loads_and_acts_as_it_did_where_they_were_zero():
+    from rs_rl.entity import Entity
+    from rs_rl.moe import build
+    from rs_rl.mix import UNION
+    from rs_rl.unified import BOSS_TASK, DUEL_TASK, grown, spaces, to_flat
+    # Given a named net trained on a union whose Stealing Creation arena held one more column (`lead`), which today's has not
+    sp = spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION)
+    more = lambda e: e | {"columns": e["columns"] + ["lead"], "shape": [e["shape"][0] + 1]} if e["name"] == "sc" else e  # noqa: E731
+    old, new = Entity({k: v | {"observation": [more(e) for e in v["observation"]]} for k, v in sp.items()}), Entity(sp)
+    assert "sc_lead" in old.cols["area"] and "sc_lead" not in new.cols["area"]
+    torch.manual_seed(4)
+    n_old = build(dict(net="ego", widths=old.widths, priv=old.priv, width=32, names=old.names()))
+    with torch.no_grad():
+        for p in n_old.heads.parameters():
+            p.mul_(20.0)
+    # When it loads into today's union
+    big, cfg = grown({"net": n_old.state_dict(), "config": n_old.config}, new)
+    wide = build(cfg)
+    wide.load_state_dict(big)
+    # Then on every space's rows, the gone column 0 where it was shown, it draws and values as it did
+    rng = np.random.default_rng(6)
+    for name, src in new.sources.items():
+        obs = obs_of(src.space, 32, rng)
+        was = obs | {"sc": np.concatenate([obs["sc"], np.zeros((32, 1), np.float32)], 1)} if "sc" in obs else obs
+        x_old, x_new = (torch.from_numpy(to_flat(s.tokens(o))) for s, o in ((old.sources[name], was), (src, obs)))
+        m = torch.from_numpy(src.masks({k["name"]: np.ones((32, *k["shape"]), np.int8) for k in src.space["masks"]}, obs))
+        priv = rng.random((32, src.space["privileged"][0]["shape"][0])).astype(np.float32)
+        assert torch.equal(n_old.act(x_old, m, sample=False)[0], wide.act(x_new, m, sample=False)[0]), name
+        assert torch.allclose(n_old.value(x_old, torch.from_numpy(old.sources[name].privileged(priv))),
+                              wide.value(x_new, torch.from_numpy(src.privileged(priv))), atol=1e-4), name

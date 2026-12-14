@@ -28,10 +28,10 @@ import kotlin.math.roundToInt
  * wall to fall.
  *
  * The space is the Fight Pit's over two clans: duel_macro's fight against one enemy, the side's focus, a walk in place
- * of the move (its legs kept to the arena's multi-combat field), a target head choosing the focus among the nearest
- * enemies and a `clanwars` entry: the war as this player sees it, then the [FOES] nearest enemies and the [ALLIES]
- * nearest clanmates, each nearest first (then the lower seat). A focus out of the war is replaced by the nearest enemy
- * still in it.
+ * of the move (its legs kept to the arena's multi-combat field), a target head choosing the focus among the enemies in
+ * view and a `clanwars` entry: the war's overlay and what this player sees, then the enemies and the clanmates in its
+ * view (those its client would show: [Sight]), each nearest first (then the lower seat). A focus out of the war or out of
+ * view is replaced by the nearest enemy in view still in it.
  *
  * The war is the episode of all its players: it ends for everyone when a clan has no fighter left (the war's end) or at
  * the budget. The winning clan's seats are paid +1 and the other's -1 at the war's end. A seat knocked out waits in its
@@ -44,9 +44,11 @@ object ClanWarsRl {
     /** The most seats a war takes: twenty a side, the largest of ClanWarSettings.SIZES' numbered sizes. */
     const val MAX = 40
     const val SIDE = MAX / 2
-    /** The entry's slots: the nearest enemies (the target head's choices) and the nearest clanmates. */
-    const val FOES = 7
-    const val ALLIES = 7
+    /** The entry's slots: every enemy (the target head's choices) and every clanmate a war holds, those in view filling them. */
+    const val FOES = SIDE
+    const val ALLIES = SIDE - 1
+    /** The attackers column's scale. */
+    const val ATTACKERS = 7.0
     /** A walk's leg toward or away from the focus, in tiles. */
     const val LEG = 16
     val ARENA = ClanWarsArena.PLATEAU
@@ -115,6 +117,7 @@ object ClanWarsRl {
             p.communication.clan = cs[side(i)]
             cs[side(i)].enter(p)
             p.settings.setRunToggled(true)
+            Sight.watch(p)
         }
         val keep = ClanWarsActivityPlugin.countdownSeconds
         ClanWarsActivityPlugin.countdownSeconds = 0
@@ -135,6 +138,7 @@ object ClanWarsRl {
 
     /** A player put back before its next war: a war still going ends (a draw) and its clan lets it go. */
     fun clear(p: Player) {
+        Sight.forget(p)
         val c = p.communication.clan?.takeIf { it.owner.startsWith(OWNER) } ?: return
         (c.clanWar as? ClanWarsActivityPlugin)?.takeIf { !it.ended }?.finish(null, 2, 2)
         c.players.remove(ClanEntry(p))
@@ -144,16 +148,19 @@ object ClanWarsRl {
 
     // ---- the space ----
 
-    val GLOBAL = listOf("fighting", "dying", "allies_left", "foes_left", "time_left", "x", "y", "attackers", "focus_fighting", "allies_on_focus")
+    val GLOBAL = listOf("fighting", "dying", "allies_left", "foes_left", "own_kills", "their_kills", "time_left", "x", "y", "attackers", "focus_seen",
+        "allies_on_focus")
     val SLOT = listOf("present", "focus", "dx", "dy", "distance", "hitpoints", "protect_melee", "protect_missiles", "protect_magic",
         "weapon_melee", "weapon_ranged", "weapon_magic", "attacking_me", "attacking_focus", "dying", "frozen", "combat", "attacked")
     val CW_COLS = GLOBAL + (0 until FOES).flatMap { k -> SLOT.map { "foe${k}_$it" } } + (0 until ALLIES).flatMap { k -> SLOT.map { "ally${k}_$it" } }
-    internal val ENTRY = Duel.Entry("clanwars", CW_COLS.size, "the war as this player sees it: still fighting (not knocked out), in its death, its " +
-        "clanmates and the enemies still fighting / $SIDE, the budget's ticks left / $BUDGET, its tile from the field's middle / ${SPAN.toInt()}, the " +
-        "enemies attacking it / $FOES, its focus still fighting, its clanmates attacking its focus / $SIDE; then the $FOES enemies and the $ALLIES " +
-        "clanmates still fighting nearest it (each nearest first, then the lower seat): there is one, this player's focus, its dx, dy and distance " +
-        "/ ${SPAN.toInt()}, hitpoints fraction, protect from melee, missiles, magic on, its weapon's style (melee, ranged, magic), attacking this " +
-        "player, attacking this player's focus, in its death, frozen, combat level / 126, the players attacking it / $SIDE", CW_COLS)
+    internal val ENTRY = Duel.Entry("clanwars", CW_COLS.size, "the war as this player sees it: still fighting (not knocked out), in its death; the " +
+        "overlay's numbers: its clan's and the enemy's fighters left / $SIDE, its clan's and the enemy's kills / $SIDE; the budget's ticks left / " +
+        "$BUDGET, its tile from the field's middle / ${SPAN.toInt()}, the enemies in view attacking it / ${ATTACKERS.toInt()}, its focus fighting and " +
+        "in view, its clanmates in view attacking its focus / $SIDE; then the enemies ($FOES slots) and the clanmates ($ALLIES) still fighting in " +
+        "its view, those its client would show within 15 tiles (each nearest first, then the lower seat; the rest zero): there is one, this " +
+        "player's focus, its dx, dy and distance / ${SPAN.toInt()}, hitpoints fraction, protect from melee, missiles, magic on, its weapon's style " +
+        "(melee, ranged, magic), attacking this player, attacking this player's focus, in its death, frozen, combat level / 126, the players in view " +
+        "attacking it / $SIDE", CW_COLS)
     val HEADS = linkedMapOf("attack" to 4, "melee" to 6, "mage" to 3, "potion" to 7, "food" to 2, "karambwan" to 2, "prayer" to 5, "walk" to 12, "target" to 1 + FOES)
     private val OBS get() = DuelMacro.observation() + ENTRY
     val sizes: Pair<Int, Int> get() = (OBS.sumOf { it.n } + Duel.PRIVILEGED.n) to HEADS.values.sum()
@@ -186,10 +193,12 @@ object ClanWarsRl {
     private fun live(w: War, p: Player) = fighting(w, p) && !dying(p) && w.war.box(ARENA.copy).insideBorder(p.location)
     private fun attacking(o: Player, v: Player?) = v != null && o.properties.combatPulse.let { it.isAttacking && it.getVictim() === v }
 
-    /** Seat [i]'s fighters of side [s] other than itself, nearest first (then the lower seat), at most [k]. */
+    private fun sees(p: Player, o: Player?) = Sight.sees(p, o)
+
+    /** The fighters of side [s] in seat [i]'s view other than itself, nearest first (then the lower seat), at most [k]. */
     fun nearest(w: War, i: Int, s: Int, k: Int): List<Int> {
         val me = w.players[i].location
-        return w.players.indices.filter { it != i && side(it) == s && fighting(w, w.players[it]) }
+        return w.players.indices.filter { it != i && side(it) == s && fighting(w, w.players[it]) && sees(w.players[i], w.players[it]) }
             .sortedWith(compareBy<Int> { cheb(w.players[it].location, me) }.thenBy { it }).take(k)
     }
 
@@ -214,12 +223,16 @@ object ClanWarsRl {
         fun i(v: Boolean) = if (v) 1 else 0
         if (!fighting(w, p)) return HEADS.mapValues { (_, n) -> List(n) { if (it == 0) 1 else 0 } }
         val live = live(w, p)
+        val seen = sees(p, Duel.partner(p)) // an attack and a leg at the focus need it in view
         val m = DuelMacro.masks(p, ds)
         val out = linkedMapOf<String, List<Int>>()
-        for (h in listOf("attack", "melee", "mage", "potion", "food", "karambwan", "prayer")) out[h] = if (live) m[h]!!.take(HEADS[h]!!) else List(HEADS[h]!!) { if (it == 0) 1 else 0 }
-        if (live) { val a = out["attack"]!!.toMutableList(); a[0] = 1; out["attack"] = a }
+        for (h in listOf("attack", "melee", "mage", "potion", "food", "karambwan", "prayer")) {
+            val open = live && (seen || h !in listOf("attack", "melee", "mage"))
+            out[h] = if (open) m[h]!!.take(HEADS[h]!!) else List(HEADS[h]!!) { if (it == 0) 1 else 0 }
+        }
+        if (live && seen) { val a = out["attack"]!!.toMutableList(); a[0] = 1; out["attack"] = a }
         val walk = live && Duel.frozen(p) == 0
-        out["walk"] = listOf(1) + List(11) { i(walk) }
+        out["walk"] = listOf(1) + (1..11).map { i(walk && (seen || (it != 9 && it != 11))) }
         val me = w.seat(p)
         val foes = nearest(w, me, 1 - side(me), FOES)
         out["target"] = listOf(1) + (0 until FOES).map { k -> i(live && foes.getOrNull(k)?.let { !dying(w.players[it]) } == true) }
@@ -239,16 +252,17 @@ object ClanWarsRl {
             nearest(w, me, 1 - side(me), FOES).getOrNull(t - 1)?.let { w.players[it] }?.takeIf { !dying(it) }?.let { refocus(w, p, ds, it); did.add("focus ${w.seat(it)}") }
         }
         val o = Duel.partner(p)!!
+        val seen = sees(p, o)
         val wk = head("walk")
         val to = when {
             Duel.frozen(p) > 0 -> null
             wk in 1..8 -> DIRS[wk - 1].let { (dx, dy) -> field(w, p.location.transform(dx, dy, 0)) }
-            wk == 9 -> leg(w, p, o.location, 1)
+            wk == 9 && seen -> leg(w, p, o.location, 1)
             wk == 10 -> leg(w, p, w.here(MIDDLE), 1)
-            wk == 11 -> leg(w, p, o.location, -1)
+            wk == 11 && seen -> leg(w, p, o.location, -1)
             else -> null
         }
-        val macro = DuelMacro.HEADS.keys.map { k -> if (k == "move" || k == "farcast") 0 else head(k) }
+        val macro = DuelMacro.HEADS.keys.map { k -> if (k == "move" || k == "farcast" || (!seen && k in listOf("attack", "melee", "mage"))) 0 else head(k) }
         did.add(DuelMacro.act(a, p, ds, macro, walk = to))
         return did.joinToString(", ")
     }
@@ -257,7 +271,7 @@ object ClanWarsRl {
 
     private fun slot(w: War, j: Int?, p: Player, f: Player?): List<Double> {
         val o = j?.let { w.players[it] } ?: return List(SLOT.size) { 0.0 }
-        val attacked = w.players.count { it !== o && fighting(w, it) && attacking(it, o) }
+        val attacked = w.players.count { it !== o && fighting(w, it) && (it === p || sees(p, it)) && attacking(it, o) }
         return listOf(1.0, b(o === f), (o.location.x - p.location.x) / SPAN, (o.location.y - p.location.y) / SPAN, cheb(o.location, p.location) / SPAN,
             o.skills.lifepoints.toDouble() / max(1, o.skills.maximumLifepoints)) + Duel.PROTECT.map { b(o.prayer.get(it)) } + Duel.style(o) +
             listOf(b(attacking(o, p)), b(attacking(o, f)), b(dying(o)), b(Duel.frozen(o) > 0), o.properties.currentCombatLevel / 126.0, attacked / SIDE.toDouble())
@@ -267,16 +281,27 @@ object ClanWarsRl {
         val w = wars[e] ?: return waiting()
         if (!fighting(w, p)) return waiting()
         val me = w.seat(p); val f = Duel.partner(p); val s = side(me)
-        val mine = w.players.indices.filter { it != me && side(it) == s && fighting(w, w.players[it]) }
+        val seen = sees(p, f)
+        // the overlay's numbers (varcs 261-264): each clan's fighters left, each clan's kills
+        val mine = w.players.indices.filter { side(it) == s && fighting(w, w.players[it]) }
         val theirs = w.players.indices.filter { side(it) != s && fighting(w, w.players[it]) }
         val at = w.orig(p.location)
-        val g = listOf(1.0, b(dying(p)), mine.size / SIDE.toDouble(), theirs.size / SIDE.toDouble(), (BUDGET - e.ticks).coerceAtLeast(0) / BUDGET.toDouble(),
-            (at.x - MIDDLE.x) / SPAN, (at.y - MIDDLE.y) / SPAN, theirs.count { attacking(w.players[it], p) } / FOES.toDouble(),
-            b(f != null && fighting(w, f)), mine.count { attacking(w.players[it], f) } / SIDE.toDouble())
+        // what its view shows: the enemies attacking it, its focus, its clanmates on its focus
+        val inView = { j: Int -> sees(p, w.players[j]) }
+        val g = listOf(1.0, b(dying(p)), mine.size / SIDE.toDouble(), theirs.size / SIDE.toDouble(), w.war.kills[s] / SIDE.toDouble(), w.war.kills[1 - s] / SIDE.toDouble(),
+            (BUDGET - e.ticks).coerceAtLeast(0) / BUDGET.toDouble(), (at.x - MIDDLE.x) / SPAN, (at.y - MIDDLE.y) / SPAN,
+            theirs.count { inView(it) && attacking(w.players[it], p) } / ATTACKERS, b(f != null && fighting(w, f) && seen),
+            if (seen) mine.count { it != me && inView(it) && attacking(w.players[it], f) } / SIDE.toDouble() else 0.0)
         val foes = nearest(w, me, 1 - s, FOES); val allies = nearest(w, me, s, ALLIES)
         val slots = (0 until FOES).flatMap { slot(w, foes.getOrNull(it), p, f) } + (0 until ALLIES).flatMap { slot(w, allies.getOrNull(it), p, f) }
-        return linkedMapOf("obs" to DuelMacro.observe(p, ds, e, stepTicks) - DuelMacro.VENGE.name - DuelMacro.CLICKS.name - DuelMacro.GEAR.name + (ENTRY.name to g + slots),
-            "mask" to masks(w, p, ds), "privileged" to Duel.privileged(p, ds))
+        val obs = LinkedHashMap(DuelMacro.observe(p, ds, e, stepTicks) - DuelMacro.VENGE.name - DuelMacro.CLICKS.name - DuelMacro.GEAR.name)
+        if (!seen) { // the focus out of this player's view: its opponent and fight entries and what it ate, drank and switched read as none
+            obs["opponent"] = List(obs["opponent"]!!.size) { 0.0 }
+            obs["fight"] = List(obs["fight"]!!.size) { 0.0 }
+            obs["events"] = obs["events"]!!.mapIndexed { k, x -> if (k in 2..4) 0.0 else x }
+        }
+        obs[ENTRY.name] = g + slots
+        return linkedMapOf("obs" to obs, "mask" to masks(w, p, ds), "privileged" to Duel.privileged(p, ds))
     }
 
     fun begin(e: Episodes.Episode, p: Player, ds: Duel.Side): Map<String, Any?> = arrays(e, p, ds, 0)
@@ -294,8 +319,8 @@ object ClanWarsRl {
         for ((i, p) in w.players.withIndex()) {
             if (!fighting(w, p)) continue
             val f = Duel.partner(p)
-            if (f != null && fighting(w, f) && !dying(f)) continue
-            w.players.indices.filter { side(it) != side(i) && fighting(w, w.players[it]) && !dying(w.players[it]) }
+            if (f != null && fighting(w, f) && !dying(f) && sees(p, f)) continue
+            w.players.indices.filter { side(it) != side(i) && fighting(w, w.players[it]) && !dying(w.players[it]) && sees(p, w.players[it]) }
                 .minWithOrNull(compareBy<Int> { cheb(w.players[it].location, p.location) }.thenBy { it })
                 ?.let { refocus(w, p, w.eps[i].side!!, w.players[it]) }
         }

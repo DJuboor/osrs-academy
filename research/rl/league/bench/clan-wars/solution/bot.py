@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The clan-wars baseline, held at 1000: the fight-pit baseline's fighter in a clan that piles on.
 
-Its focus: of the seven nearest enemies still fighting, the one its clan piles on most (the players attacking it), then
-the weakest, then the nearest; held while that enemy fights unless another is at least as piled on and weaker. It walks
-at its focus while it is over 7 tiles off; prays against its focus's next swing (guard); attacks with a style the focus
+Its focus: of the enemies in its view still fighting, the one its clan piles on most (the players attacking it), then
+the weakest, then the nearest; held while that enemy fights unless another is at least as piled on and weaker. With no
+enemy in view it walks to the field's middle; it walks at its focus while it is over 7 tiles off; prays against its focus's next swing (guard); attacks with a style the focus
 is not protecting (ice barrage on one not frozen, then range, melee with the set's weapon, blood barrage; with every
 open style prayed against, the first open one anyway); a special (godsword, claws, maul, dragon dagger, as carried)
 once the focus is under 55%; eats below half and a karambwan below a third; a brew below 40%, a restore or prayer
 potion at low prayer, its boosts while they raise something."""
 
+FOES = 20  # the entry's enemy slots: every enemy of a war of 20, those in view filling them
 # (attack, its kind's head, kind): ice barrage, range, melee with the set's weapon, blood barrage
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1), (1, "mage", 2))
 PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}  # what the focus prays against each attack
@@ -27,7 +28,7 @@ class Bot:
     def step(self, view):
         s, o, mask, c = view.self, view.opponent, view.mask, view.clanwars
         a = {}
-        foes = [k for k in range(7) if c[f"foe{k}_present"] > 0.5 and c[f"foe{k}_dying"] < 0.5]
+        foes = [k for k in range(FOES) if c[f"foe{k}_present"] > 0.5 and c[f"foe{k}_dying"] < 0.5]
         mine = next((k for k in foes if c[f"foe{k}_focus"] > 0.5), None)
 
         def rank(k):
@@ -46,6 +47,9 @@ class Bot:
         low_prayer = s.prayer * 99 < 15
         a["potion"] = next((k for k, want in ((2, low_prayer), (6, low_prayer), (1, hp < 0.4), (3, True), (4, True), (5, True))
                             if want and mask["potion"][k]), 0)
+        if not foes and mask["walk"][10]:
+            a["walk"] = 10
+            return a
         if mine is not None and c[f"foe{mine}_distance"] * 32 > 7 and mask["walk"][9]:
             a["walk"] = 9
             return a
