@@ -35,8 +35,8 @@ from . import byok
 from .botview import TASKS, Schema, load_bot
 from .client import World
 from .env import RsSharedVectorEnv
-from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, FAMILIARS, JAD_ARGS, JAD_TICKS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy,
-                    Sandboxed, familiar_of, kits_of, seeds_of)
+from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, FAMILIARS, JAD_ARGS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy,
+                    Sandboxed, dungeon_score, familiar_of, kits_of, seeds_of)
 
 LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 # env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS): Express's
@@ -51,7 +51,7 @@ RESET: dict[str, dict] = {
     "duel-byok": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": DUEL_ARGS["rune_saving"]},
     "bounty-hunter": FIGHT, "wilderness": FIGHT, "fist-of-guthix": FIGHT, "castle-wars": {**FIGHT, "cw_ticks": CW_TICKS},
     "stealing-creation": {**FIGHT, "sc_ticks": SC_TICKS}, "clan-wars": FIGHT, "fight-pit": FIGHT,
-    "jad": dict(JAD_ARGS), "zuk": dict(JAD_ARGS),  # Express's attack speed and bolt effects, as the kernel grades them
+    "jad": {**JAD_ARGS, "wave": 1}, "zuk": {**JAD_ARGS, "wave": 1},  # the whole dungeon at Express's attack speed and bolt effects, as the kernel grades it
     "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
     "kalphite-king": dict(TEAM_ARGS), "rise-of-the-six": {**TEAM_ARGS, "six_day": SIX_DAY},
 }
@@ -105,17 +105,16 @@ def winner(task: str, who: list[int], infos: list[dict], names: list[str]) -> st
 
 def score(task: str, infos: list[dict], kills: float = 0.0) -> float | None:
     """A score task's score as the grader scores the kernel's fight (rs_rl.grade.score_of), from the engine's last infos
-    (a boss's and a cave's in info.fight): Jad's share dealt, plus 1 and the time left for a kill; Zuk's kill plus his
-    share dealt; a general's kills plus the share dealt of the one standing; a team's [kills] in the trip plus that."""
+    (a boss's and a dungeon's in info.fight): a dungeon's kill and time, or its waves cleared and the boss's share dealt;
+    a general's kills plus the share dealt of the one standing; a team's [kills] in the trip plus that."""
     if ARENAS[task].kind != "score":
         return None
     f = [i.get("fight") or {} for i in infos]
     standing = [1.0 - x["boss_left"] for x in f if 0.0 < float(x.get("boss_left", 0.0)) <= 1.0]
-    if task == "jad":
-        killed, ticks = f[0].get("killed", False), float(f[0].get("ticks", 0))
-        return (1.0 - float(f[0].get("goal_left", 1.0))) + (1.0 + max(0.0, 1.0 - ticks / JAD_TICKS) if killed else 0.0)
-    if task == "zuk":
-        return float(bool(f[0].get("killed"))) + 1.0 - min(1.0, max(0.0, float(f[0].get("zuk_left", 1.0))))
+    if task in ("jad", "zuk"):
+        x = f[0]
+        return dungeon_score(task, float(bool(x.get("killed"))), float(x.get("ticks", 0)), float(x.get("waves_cleared", 0)),
+                             float(x.get("goal_left" if task == "jad" else "zuk_left", 1.0)))
     if ARENAS[task].seats == 1:
         return float(f[0].get("kills", 0)) + (standing[0] if standing else 0.0)
     return kills + (standing[0] if standing else 0.0)

@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """A starter bot for zuk: copy it to /app/bot.py and make it better.
 
-Each tick it walks north toward the glyph until it stands in the glyph's cover, then keeps Protect from Magic up, drinks
-a Saradomin brew below half its hitpoints and shoots TzKal-Zuk. It never follows the glyph as it moves, never reads the
+Each tick it keeps Protect from Magic up, drinks a Saradomin brew below half its hitpoints and shoots the nearest
+monster of the wave; on Zuk's wave it walks north toward the glyph until it stands in the glyph's cover and shoots
+TzKal-Zuk. It never changes its prayer for a wave's monsters, never follows the glyph as it moves, never reads the
 blast's timer, never touches the healers or Jad. `academy describe zuk` lists every column of the view and every option
 of the action."""
 
@@ -17,7 +18,9 @@ class Bot:
             act["prayer"] = 3
         if s.hitpoints < 0.5 and mask["consume"][1]:
             act["consume"] = 1
-        zuk = next((k for k in range(1, 11) if n[f"npc{k}_present"] > 0.5 and n[f"npc{k}_zuk"] > 0.5), 0)
-        if "move" not in act and zuk and mask["attack"][zuk]:
-            act["attack"] = zuk
+        up = [k for k in range(1, 11) if n[f"npc{k}_present"] > 0.5]
+        zuk = next((k for k in up if n[f"npc{k}_zuk"] > 0.5), 0)
+        target = zuk if z.present > 0.5 else min(up, key=lambda k: n[f"npc{k}_distance"], default=0)
+        if "move" not in act and target and mask["attack"][target]:
+            act["attack"] = target
         return act

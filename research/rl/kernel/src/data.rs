@@ -154,7 +154,8 @@ pub fn data() -> &'static Data {
         let table = |l: &&str| l.starts_with("item ") || l.starts_with("npc ");
         let mut known: std::collections::HashSet<String> = base.lines().filter(table).map(id).collect();
         let lairs: String = [include_str!("../tests/golden/kq_data.txt"), include_str!("../tests/golden/dks_data.txt"), include_str!("../tests/golden/corp_data.txt"), include_str!("../tests/golden/kbd_data.txt"), include_str!("../tests/golden/mole_data.txt"), include_str!("../tests/golden/chaos_data.txt"), include_str!("../tests/golden/caves_data.txt"), include_str!("../tests/golden/boss_kits.txt"), include_str!("../tests/golden/familiar_data.txt"),
-            include_str!("../tests/golden/kk_data.txt"), include_str!("../tests/golden/six_data.txt"), include_str!("../tests/golden/zuk_data.txt")]
+            include_str!("../tests/golden/kk_data.txt"), include_str!("../tests/golden/six_data.txt"), include_str!("../tests/golden/zuk_data.txt"),
+            include_str!("../tests/golden/inferno_data.txt")]
             .iter().flat_map(|t| t.lines()).filter(table).filter(|l| known.insert(id(l))).map(|l| format!("{l}\n")).collect();
         // Fist of Guthix's own items (the stone, bandages, orb, the game's runes) and their weights, after everything else
         let fog = include_str!("../tests/golden/fog_data.txt");

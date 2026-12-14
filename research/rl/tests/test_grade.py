@@ -35,14 +35,25 @@ def test_head_to_head_from_scores_counts_the_higher_score_a_win():
     assert g.tally(h, "b")["score_share"] == 0.5
 
 
-def test_a_zuk_fight_scores_the_share_taken_then_1_and_the_budget_left_for_the_kill():
+def test_a_dungeon_run_scores_its_waves_and_the_boss_taken_then_2_and_the_budget_left_for_the_kill():
+    # Given Inferno runs that fell on wave 40, on Zuk's wave with a quarter of him left, and two kills
     info = np.zeros(13)
-    info[9], info[8] = 0.25, 4000  # Zuk's hitpoints left at the budget
-    assert g.score_of("zuk", info) == 0.75
-    # a kill in 3,000 ticks and one in 1,000: the faster one scores higher, both above any fight he survives
-    info[2], info[9], info[8] = 1, 0.0, 3000
-    slow, info[8] = g.score_of("zuk", info), 1000
-    assert 2.0 < slow < g.score_of("zuk", info) == 2.75
+    info[7], info[9] = 39, 1.0
+    early = g.score_of("zuk", info)
+    info[7], info[9] = 68, 0.25
+    late = g.score_of("zuk", info)
+    info[2], info[9], info[8] = 1, 0.0, 60000
+    slow, info[8] = g.score_of("zuk", info), 20000
+    # Then a failed run is its waves and the boss's share taken over the 69 waves, under 1, and a kill 2 and the budget
+    # left: the faster one higher, both above any failed run
+    assert early == pytest.approx(39 / 69) and late == pytest.approx((68 + 0.75) / 69) and early < late < 1.0
+    assert 2.0 < slow < g.score_of("zuk", info) == pytest.approx(2.75)
+    # And a Fight Cave run counts Jad's hitpoints only once his wave is reached
+    cave = np.zeros(20)
+    cave[9], cave[13], cave[11] = 40, 39, 0.0
+    assert g.score_of("jad", cave) == pytest.approx(39 / 63)
+    cave[9], cave[13], cave[11] = 63, 62, 0.5
+    assert g.score_of("jad", cave) == pytest.approx(62.5 / 63)
 
 
 def test_a_trip_scores_its_kills_and_the_share_of_the_standing_boss_taken():
@@ -67,13 +78,14 @@ def test_a_trips_score_keeps_rising_with_its_kills_and_the_damage_on_the_next():
 
 
 def test_the_measurement_of_kills_is_their_rate_and_time_and_of_trips_kills_an_hour():
-    # Given four Zuk fights, two kills
-    zuk = [{"killed": 1.0, "ticks": 1000.0}, {"killed": 1.0, "ticks": 3000.0}, {"killed": 0.0, "ticks": 4000.0}, {"killed": 0.0, "ticks": 2500.0}]
+    # Given four Inferno runs, two completed and two that failed after 30 and 50 waves
+    zuk = [{"killed": 1.0, "ticks": 30000.0, "cleared": 69.0}, {"killed": 1.0, "ticks": 34000.0, "cleared": 69.0},
+           {"killed": 0.0, "ticks": 9000.0, "cleared": 30.0}, {"killed": 0.0, "ticks": 18000.0, "cleared": 50.0}]
     m = g.measure("zuk", zuk)
-    # Then half were killed, a kill took 2,000 ticks on average, and the interval holds the mean
-    assert m["kill_rate"][0] == 0.5 and m["kill_ticks"][0] == 2000.0
+    # Then half were completed, a run took 32,000 ticks on average, a failed one cleared 40 waves, and the interval holds the mean
+    assert m["kill_rate"][0] == 0.5 and m["kill_ticks"][0] == 32000.0 and m["failed_waves"][0] == 40.0
     assert m["kill_rate"][1] <= 0.5 <= m["kill_rate"][2]
-    assert g.said("zuk", m) == "50% killed, 2,000 ticks a kill"
+    assert g.said("zuk", m) == "50% completed, 32,000 ticks a run, 40.0 waves cleared a failed run"
     # And a trip of the 3,000-tick budget with three kills is six an hour, its damage over the ticks it lasted
     trip = g.measure("graardor", [{"kills": 3.0, "dealt": 600.0, "ticks": 3000.0}])
     assert trip["kills_per_hour"][0] == 6.0 and trip["damage_per_tick"][0] == 0.2
@@ -198,14 +210,14 @@ CHECKPOINT = pathlib.Path("/runs/r39-v4p-s2/checkpoints/u01114.pt")  # the serve
 
 @kernel
 @pytest.mark.skipif(not CHECKPOINT.exists(), reason="the served checkpoint is on the host (/runs)")
-def test_the_served_checkpoint_plays_jad_as_a_reference_and_deals_damage():
+def test_the_served_checkpoint_plays_jad_as_a_reference_and_clears_waves():
     import torch
     # Given the served checkpoint as a reference player
     p = g.Policy("rl", CHECKPOINT, "jad", device="cuda" if torch.cuda.is_available() else "cpu")
     assert not p.failed, p.failed
-    # When it plays Jad on four seeds
+    # When it plays the Fight Cave on four seeds
     got = g.scored("jad", [p], g.draw_seeds("jad", 4, np.random.default_rng(1)), threads=2)
-    # Then it scores on every seed (Jad's hitpoints taken)
+    # Then it scores on every seed (waves cleared)
     assert all(x > 0 for x in got["rl"]), got
 
 

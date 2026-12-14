@@ -333,9 +333,10 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
         return n
     }
 
-    /** A wave monster's death: Jal-Ak splits, and the fallen are noted for Jal-Zek. */
+    /** A wave monster's death: Jal-Ak splits, and the fallen are noted for Jal-Zek. Once a death: DeathTask starts twice
+     *  (NodeTask.schedule, then PulseManager.run), so its behaviour's onDeathStarted comes twice. */
     fun died(n: NPC) {
-        monsters.remove(n)
+        if (!monsters.remove(n)) return
         val id = n.id
         if (id == Inferno.AK) {
             spawn(Inferno.AK_MEJ, n.location)

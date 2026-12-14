@@ -14,12 +14,13 @@ The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bol
   wins; at the budget the clan with more fighters standing, then the hitpoints dealt).
 - round: fight-pit (four distinct players in the TzHaar Fight Pit, each seed in every seating: each pair of a round
   ranked by who lasted longer, the last one standing first, two standing at the budget by the hitpoints dealt).
-- score (alone on each seed, of two bots the higher score wins; score_of): jad, zuk, graardor and zilyana (a trip from
-  the bank), corp (a whole team's trip); a boss trip brings the familiar its bot picks (Bot.familiar, FAMILIARS).
+- score (alone on each seed, of two bots the higher score wins; score_of): jad and zuk (the whole Fight Cave and the
+  whole Inferno from wave 1), graardor and zilyana (a trip from the bank), corp (a whole team's trip); a boss trip brings
+  the familiar its bot picks (Bot.familiar, FAMILIARS).
 
-Each task has a measurement (measure: what the score or result stands for, uncapped by any panel): Jad's and Zuk's kill
-rate and kill time, a boss's kills an hour and damage a tick, a duel's or a PvP game's win rate against its opponents,
-a team game's captures, points or fighters standing and its margin over the other side.
+Each task has a measurement (measure: what the score or result stands for, uncapped by any panel): a dungeon's completion
+rate, its time and the waves a failed run cleared, a boss's kills an hour and damage a tick, a duel's or a PvP game's win
+rate against its opponents, a team game's captures, points or fighters standing and its margin over the other side.
 
 Every opponent meets on the same seeds: each pairing, group or bot is its own kernel batch reset from the seeds' master
 seed, so a seed's game starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo), a draw half a win:
@@ -64,7 +65,9 @@ DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, 
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
 RESPAWN = 2.0  # Express's respawn dial: a trip's boss stands again in half his delay
 SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True, "respawn": RESPAWN}  # a boss trip from the bank, the hour's first
-DUEL_TICKS, JAD_TICKS, ZUK_TICKS, TRIP_TICKS = 1000, 1500, 4000, 3000
+DUEL_TICKS, TRIP_TICKS = 1000, 3000
+CAVE_TICKS, INFERNO_TICKS = 20000, 80000  # the whole dungeon's budget: the world's caves and inferno tasks' own
+DUNGEONS = {"jad": (63, CAVE_TICKS), "zuk": (69, INFERNO_TICKS)}  # a dungeon task's boss wave and budget
 HOUR = 6000  # an hour's game ticks
 CW_SEATS = CL_SEATS = 40  # twenty a side
 CL_TICKS = 1000  # a knock-out war's budget (ClanWarsRl.BUDGET): it has no clock of its own
@@ -448,8 +451,8 @@ ARENAS: dict[str, Arena] = {
     "stealing-creation": Arena("match", SC_SEATS, SC_TICKS, _kernel("KernelStealingCreationEnv", seats=SC_SEATS, ticks=SC_TICKS, reset_args={"attack_speed": ATTACK_SPEED})),
     "clan-wars": Arena("match", CL_SEATS, CL_TICKS, _kernel("KernelClanWarsEnv", seats=CL_SEATS, reset_args={"attack_speed": ATTACK_SPEED})),
     "fight-pit": Arena("round", PIT_SEATS, 400, _kernel("KernelPitEnv", seats=PIT_SEATS, reset_args={"attack_speed": ATTACK_SPEED})),
-    "jad": Arena("score", 1, JAD_TICKS, _solo("KernelJadEnv", "jad", JAD_ARGS)),
-    "zuk": Arena("score", 1, ZUK_TICKS, _solo("KernelZukEnv", "zuk", JAD_ARGS)),
+    "jad": Arena("score", 1, CAVE_TICKS, _solo("KernelCavesEnv", "caves", {**JAD_ARGS, "wave": 1})),
+    "zuk": Arena("score", 1, INFERNO_TICKS, _solo("KernelZukEnv", "inferno", {**JAD_ARGS, "wave": 1})),
     "graardor": Arena("score", 1, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "graardor"})),
     "zilyana": Arena("score", 1, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "zilyana"})),
     "corp": Arena("score", CORP_TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "corp", "room": CORP_TEAM})),
@@ -646,8 +649,8 @@ def _placed(players: list[Player], place: np.ndarray, seed: int, seating: int, t
             for i in range(len(players)) for j in range(i + 1, len(players))]
 
 
-SCORES = {"jad": "the share of Jad's hitpoints dealt, plus 1 and the share of the budget left for a kill (at most 3)",
-          "zuk": "the share of TzKal-Zuk's hitpoints dealt, plus 1 and the share of the budget left for a kill (at most 3)",
+SCORES = {"jad": "a kill of TzTok-Jad 2 plus the share of the 20,000-tick budget left; a failed run the waves cleared and the share of Jad's hitpoints dealt, over 63",
+          "zuk": "a kill of TzKal-Zuk 2 plus the share of the 80,000-tick budget left; a failed run the waves cleared and the share of Zuk's hitpoints dealt, over 69",
           "graardor": "the trip's kills, plus the share dealt of the boss standing at its end",
           "zilyana": "the trip's kills, plus the share dealt of the boss standing at its end",
           "corp": "the team's kills in the trip, plus the share dealt of the Corporeal Beast standing at its end",
@@ -657,17 +660,32 @@ SCORES = {"jad": "the share of Jad's hitpoints dealt, plus 1 and the share of th
 
 def score_of(task: str, info: np.ndarray, kills: float = 0.0) -> float:
     """A PvE fight's score (SCORES) from its last step's info, a team's [kills] counted as they fell."""
-    if task == "jad":
-        killed, left, ticks = info[2] > 0, float(info[11]), float(info[10])
-        return (1.0 - left) + (1.0 + max(0.0, 1.0 - ticks / JAD_TICKS) if killed else 0.0)
-    if task == "zuk":
-        killed, left, ticks = info[2] > 0, min(1.0, max(0.0, float(info[9]))), float(info[8])
-        return (1.0 - left) + (1.0 + max(0.0, 1.0 - ticks / ZUK_TICKS) if killed else 0.0)
+    if task in DUNGEONS:
+        return dungeon_score(task, **dungeon_fact(task, info))
     if task in ("graardor", "zilyana"):
         return float(info[24]) + _standing(info)
     if task in ("corp", "kalphite-king", "rise-of-the-six"):
         return kills + _standing(info)
     raise ValueError(f"{task} is not scored")
+
+
+def dungeon_fact(task: str, info: np.ndarray) -> dict[str, float]:
+    """A dungeon run's end from its last step's info (KernelCavesEnv's and KernelZukEnv's): whether the boss died, its
+    ticks, the waves it cleared and the boss's hitpoints left as a share (Jad's 0, Zuk's 1, before he stands)."""
+    if task == "jad":
+        return {"killed": float(info[2] > 0), "ticks": float(info[10]), "cleared": float(info[13]), "left": float(info[11])}
+    return {"killed": float(info[2] > 0), "ticks": float(info[8]), "cleared": float(info[7]), "left": float(info[9])}
+
+
+def dungeon_score(task: str, killed: float, ticks: float, cleared: float, left: float) -> float:
+    """A dungeon run's score (SCORES): a kill 2 and the share of the budget left, in [2, 3]; a failed run the waves it
+    cleared and the share it dealt of the boss on his wave, over the waves, in [0, 1]. A boss not killed with none of his
+    hitpoints left is one not yet up (Jad's share reads 0 then)."""
+    waves, budget = DUNGEONS[task]
+    if killed:
+        return 2.0 + max(0.0, 1.0 - ticks / budget)
+    boss = 1.0 - min(1.0, left) if cleared >= waves - 1 and left > 0.0 else 0.0
+    return min(waves - 1.0, cleared) / waves + boss / waves
 
 
 def _standing(info: np.ndarray) -> float:
@@ -677,11 +695,12 @@ def _standing(info: np.ndarray) -> float:
 
 
 def fact_of(task: str, info: np.ndarray, kills: float, dealt: float) -> dict[str, float]:
-    """A PvE fight's measurement (measure's) from its last step's info: Jad's and Zuk's whether he died and the game
-    ticks it took; a trip's kills (a team's counted as they fell, [kills]), the boss damage it dealt ([dealt], summed a
-    step) and the game ticks it lasted (a seat's step may span several; a team's trip runs the whole budget)."""
-    if task in ("jad", "zuk"):
-        return {"killed": float(info[2] > 0), "ticks": float(info[10] if task == "jad" else info[8])}
+    """A PvE fight's measurement (measure's) from its last step's info: a dungeon's whether the boss died, the game ticks
+    it took and the waves it cleared (dungeon_fact); a trip's kills (a team's counted as they fell, [kills]), the boss
+    damage it dealt ([dealt], summed a step) and the game ticks it lasted (a seat's step may span several; a team's trip
+    runs the whole budget)."""
+    if task in DUNGEONS:
+        return dungeon_fact(task, info)
     solo = task in ("graardor", "zilyana")
     return {"kills": float(info[24]) if solo else kills, "dealt": float(dealt), "ticks": float(info[6]) if solo else float(ARENAS[task].ticks)}
 
@@ -773,14 +792,16 @@ def games_of(rows: list[dict], name: str, against: set[str] | None = None) -> li
 
 def measure(task: str, got: list[dict]) -> dict[str, Any]:
     """A task's measurement over [got], each with its mean and 95% interval: a scored task's seed facts (fact_of) give
-    Jad's and Zuk's kill rate and kill time (the mean ticks of the kills), a boss's kills an hour (its kills in the
-    budget, at an hour's pace) and damage a tick; a match's or round's games (games_of) give the win rate and score
-    share (a draw half), and a task with MARGINS its count, the other side's and the margin."""
+    a dungeon's completion rate, its time (the mean ticks of the completed runs) and the waves the failed runs cleared, a
+    boss's kills an hour (its kills in the budget, at an hour's pace) and damage a tick; a match's or round's games
+    (games_of) give the win rate and score share (a draw half), and a task with MARGINS its count, the other side's and
+    the margin."""
     if ARENAS[task].kind == "score":
         got = [f for f in got if f]
-        if task in ("jad", "zuk"):
+        if task in DUNGEONS:
             kills = [f["ticks"] for f in got if f["killed"]]
-            return {"fights": len(got), "kill_rate": mean_ci([f["killed"] for f in got]), "kill_ticks": mean_ci(kills)}
+            return {"fights": len(got), "kill_rate": mean_ci([f["killed"] for f in got]), "kill_ticks": mean_ci(kills),
+                    "failed_waves": mean_ci([f["cleared"] for f in got if not f["killed"]])}
         return {"fights": len(got), "kills_per_hour": mean_ci([f["kills"] * HOUR / ARENAS[task].ticks for f in got]),
                 "damage_per_tick": mean_ci([f["dealt"] / max(1.0, f["ticks"]) for f in got])}
     out: dict[str, Any] = {"games": len(got), "win_rate": mean_ci([g["result"] == "win" for g in got]),
@@ -796,7 +817,8 @@ def said(task: str, m: dict[str, Any]) -> str:
     def pct(v: list[float] | None) -> str:
         return "-" if v is None else f"{100 * v[0]:.0f}%"
     if "kill_rate" in m:
-        return f"{pct(m['kill_rate'])} killed" + (f", {m['kill_ticks'][0]:,.0f} ticks a kill" if m["kill_ticks"] else "")
+        return (f"{pct(m['kill_rate'])} completed" + (f", {m['kill_ticks'][0]:,.0f} ticks a run" if m["kill_ticks"] else "")
+                + (f", {m['failed_waves'][0]:.1f} waves cleared a failed run" if m.get("failed_waves") else ""))
     if "kills_per_hour" in m:
         return "-" if m["kills_per_hour"] is None else f"{m['kills_per_hour'][0]:.2f} kills an hour, {m['damage_per_tick'][0]:.2f} damage a tick"
     out = f"{pct(m['win_rate'])} won"

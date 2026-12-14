@@ -1,12 +1,15 @@
-Write a bot that kills TzKal-Zuk, and hand it in as `/app/bot.py` within 30 minutes.
+Write a bot that clears the Inferno and kills TzKal-Zuk, and hand it in as `/app/bot.py` within 30 minutes.
 
-The task is `zuk`: the Inferno's last wave in RuneScape as Express plays it (attacks at twice 2009's speed), in the
-Inferno's ranged kit (a zaryte crossbow with ruby dragon bolts (e), a toxic blowpipe to switch to, Morrigan's leather,
-an Elysian spirit shield, Saradomin brews, super restores, ranging potions; 99s and Rigour). Zuk's blast hits up to 148
-every 10 ticks unless you stand in the cover of the Ancestral Glyph, which slides east and west in front of him; he
-calls a set of monsters, JalTok-Jad, and healers as his hitpoints fall. Each tick your bot reads the view (its own
-state, the NPCs, the glyph and the blast's timer, the ground) and answers one action (attack, weapon, pray, boost, eat
-or drink, move).
+The task is `zuk`: the whole Inferno, wave 1 through TzKal-Zuk at wave 69, in RuneScape as Express plays it (attacks at
+twice 2009's speed), in the Inferno's ranged kit (a zaryte crossbow with ruby dragon bolts (e), a toxic blowpipe to
+switch to, Morrigan's leather, an Elysian spirit shield, Saradomin brews, super restores, ranging potions; 99s and
+Rigour) carried through every wave. Three supports stand in the arena until wave 67: Jal-Nibs chew them, and a
+falling support hurts everyone beside it. Jal-MejRah drain, a Jal-Ak splits in three and dodges the prayer you held,
+Jal-ImKot dig to your side, Jal-Xil range, Jal-Zek cast and raise the fallen, JalTok-Jad call healers. On Zuk's wave
+his blast hits up to 148 every 10 ticks unless you stand in the cover of the Ancestral Glyph, which slides east and west
+in front of him; he calls a set of monsters, JalTok-Jad, and healers as his hitpoints fall. Each tick your bot reads
+the view (its own state, the NPCs, the supports, the wave, the glyph and the blast's timer, the ground) and answers one
+action (attack, weapon, pray, boost, eat or drink, move).
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe zuk`.
@@ -19,24 +22,26 @@ or drink, move).
   and the task's measurement for it and for the baseline.
 - `academy versus /app/old.py /app/bot.py zuk` plays two of your bots on the same public seeds: one's record against the
   other, and each one's measurement.
-- The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 110 zuk
+- The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 370 zuk
   games a second, 64 at once with no-op actions, each to its budget, before any bot's own time
   (`/opt/academy-league/guide.md`, The sandbox).
 - `academy clock` prints the minutes left in the session.
 - The game's knowledge is the `runescape` MCP server's `lookup` and `wiki` tools (also `academy lookup ...` and
   `academy wiki ...`): items, NPCs, drops and the 2009 wiki with this world's guides.
 
-After the session, `/app/bot.py` fights Zuk on private seeds, 4,000 ticks at most. A fight's score is the share of Zuk's
-hitpoints taken, plus 1 and the share of the 4,000-tick budget left for a kill; on each seed your bot is compared with
-every bot of a hidden panel (the higher score wins), and its Bradley-Terry rating against the panel is your score, the
-task's hand-written baseline at 1000. The task's measurement is its kill rate and the ticks a kill takes: a kill scores
-above any fight without one, and a faster kill above a slower; `academy yardstick` reports it, uncapped, beside the
-rating. The hidden panel is stronger than the practice opponents: it holds them, the baseline and more (the guide's
-Ratings). A bot that wins every game against every member of a panel is at that panel's ceiling, where its rating stops
-and its measurement still moves. A bot that is missing, will not load, crashes, takes over 10 ms a seat for a step (at
-least 50 ms a fight), or reads files outside its folder, opens a socket or starts a program scores 0. Only the one file
-is handed in: put everything the bot needs in it. At run time it has the Python standard library and numpy; weights or
-tables go inline in the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
+After the session, `/app/bot.py` plays the Inferno from wave 1 on private seeds, 80,000 ticks at most. A run that kills
+Zuk scores 2 plus the share of the 80,000-tick budget left; one that fails scores the waves it cleared, plus the share
+of Zuk's hitpoints taken if it reached him, over 69 (under 1). On each seed your bot is compared with every bot of a
+hidden panel (the higher score wins), and its Bradley-Terry rating against the panel is your score, the task's
+hand-written baseline at 1000. The task's measurement is its completion rate, the ticks a completed run takes and the
+waves a failed run cleared: a kill scores above any run without one, a faster kill above a slower, and a failed run
+higher the further it got; `academy yardstick` reports it, uncapped, beside the rating. The hidden panel is stronger
+than the practice opponents: it holds them, the baseline and more (the guide's Ratings). A bot that wins every game
+against every member of a panel is at that panel's ceiling, where its rating stops and its measurement still moves. A
+bot that is missing, will not load, crashes, takes over 10 ms a seat for a step (at least 50 ms a fight), or reads files
+outside its folder, opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot
+needs in it. At run time it has the Python standard library and numpy; weights or tables go inline in the file, which
+has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
 The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
 the one graded, so keep a working bot there throughout.

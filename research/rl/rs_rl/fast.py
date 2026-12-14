@@ -2336,8 +2336,8 @@ class FastZuk(FastPvM):
         return KernelZukEnv(a.boss_agents, "zuk", self.full, self.reset_args() | {"cover": a.zuk_cover, "late": a.zuk_late, "set": a.zuk_set, "weak": a.zuk_weak}, threads=a.zuk_kernel)
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
-        """The task's pay, or under --zuk-pay bench the Bench's score (rs_rl.grade's zuk: Zuk's share dealt, 1 for the kill,
-        a death free) as it accrues, a death costing --zuk-death: the task's pay prices 99 hitpoints taken as all of
+        """The task's pay, or under --zuk-pay bench a boss-only score (Zuk's share dealt, 1 for the kill, a death free) as
+        it accrues, a death costing --zuk-death: the task's pay prices 99 hitpoints taken as all of
         Zuk's dealt, so its policy hides in the cover and swings at him on 2% of its ticks where the baseline swings on 45%."""
         if self.args.zuk_pay == "task":
             return rew.astype(np.float32)
@@ -2370,8 +2370,8 @@ class FastZuk(FastPvM):
 
 
 class FastJad(FastZuk):
-    """FastZuk's loop on the Bench's jad (rs_rl.grade's: KernelJadEnv, Jad alone in the ranged kit at grade.JAD_ARGS' attack
-    speed and bolt effects), the fight's own pay, its time cost with it, so a kill sooner pays more: rs_rl.mix's jadsolo
+    """FastZuk's loop on the kernel's jad (KernelJadEnv, Jad alone in the ranged kit at grade.JAD_ARGS' attack speed and
+    bolt effects), the fight's own pay, its time cost with it, so a kill sooner pays more: rs_rl.mix's jadsolo
     task. No lessons, no start curriculum."""
 
     met_col = 9  # jad::INFO has no swings met: a column it leaves 0
@@ -2382,7 +2382,7 @@ class FastJad(FastZuk):
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
         """The fight's pay, each tick costing --jad-time more: the kernel's time cost (jad::TIME, 0.0002 a tick against a
-        kill's 1) is a third of the Bench's (a kill's bonus falls by 1/1500 a tick, rs_rl.grade's JAD_TICKS)."""
+        kill's 1) is a third of a kill's bonus falling by 1/1500 a tick over the task's 1,500-tick budget."""
         return (rew - self.args.jad_time).astype(np.float32)
 
     def make_env(self, les: dict) -> KernelJadEnv:
