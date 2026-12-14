@@ -1,6 +1,9 @@
 package platform.rl
 
 import content.area.tzhaar.TzhaarFightCavesPlugin
+import content.minigame.castlewars.CastleWars
+import content.minigame.castlewars.CastleWarsBarricade
+import content.minigame.castlewars.CastleWarsTeam
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
@@ -31,7 +34,8 @@ import java.util.concurrent.TimeUnit
  * own), takes the record's hits as hitsplats with the engine's impact graphics, eats, drinks and wears what the record
  * says, and has the record's hitpoints; nothing it does is decided here. The seats are env_reset's characters, in its
  * order; an NPC of the record is the seats' fight's own where it has one of that id, the world's nearest of that id,
- * else one made for the run. A Castle Wars record's score and standards are the replay's (LeagueReplays.score).
+ * else one made for the run. A Castle Wars record's score, standards and tunnel rocks are the replay's (LeagueReplays.score),
+ * and its barricades stand as the game's own NPCs, made for the run: put up, set alight and knocked down as it says.
  */
 object Playback {
     /** Food's and Potion's animation: the record's eat or drink. */
@@ -51,6 +55,10 @@ object Playback {
         val pending = HashMap<Int, ArrayDeque<Swing>>()
         var score: Map<String, Int>? = null
         var standards: Map<String, Map<String, Any>>? = null
+        /** each barricade standing, by the record's id, and the ones whose death has played; each mouth's rocks */
+        val bars = HashMap<Int, NPC>()
+        val dying = HashSet<Int>()
+        var mouths: List<Int>? = null
     }
 
     @Volatile private var run: Run? = null
@@ -60,6 +68,9 @@ object Playback {
 
     /** A Castle Wars record's standards (LeagueReplays.standards' form), for a scene of [seats]. */
     fun standards(seats: List<String>): Map<String, Map<String, Any>>? = run?.takeIf { it.castle && it.seats.any { s -> s in seats } }?.standards
+
+    /** A Castle Wars record's tunnel mouths' rocks (LeagueReplays.mouths' form), for a scene of [seats]. */
+    fun mouths(seats: List<String>): List<Int>? = run?.takeIf { it.castle && it.seats.any { s -> s in seats } }?.mouths
 
     private fun num(x: Any?): Int = (x as Number).toInt()
     private fun ints(x: Any?): List<Int> = (x as List<*>).map(::num)
@@ -245,7 +256,8 @@ object Playback {
     }
 
     /** A Castle Wars frame's score and standards (the kernel's: Saradomin's first; a standard on its stand 0, carried 1
-     *  by its carrier, dropped 2 on a tile). */
+     *  by its carrier, dropped 2 on a tile), its barricades (each `[id, team, x, y, z, burning, dying]`: one gone from the
+     *  list knocked down) and its tunnel mouths' rocks (0 whole, 1 loosened, 2 cleared). */
     private fun castle(r: Run, s: Map<*, *>) {
         val teams = content.minigame.castlewars.CastleWarsTeam.values().map { it.teamName }
         r.score = teams.zip(ints(s["score"])).toMap()
@@ -256,6 +268,17 @@ object Playback {
                 else -> mapOf<String, Any>("state" to "stand")
             }
         }
+        (s["bars"] as? List<*>)?.map(::ints)?.let { now ->
+            for (id in r.bars.keys - now.map { it[0] }.toSet()) r.bars.remove(id)?.let { r.made.remove(it); it.clear() }
+            for (b in now) {
+                val npc = r.bars.getOrPut(b[0]) {
+                    CastleWarsBarricade.spawn(CastleWarsTeam.values()[b[1]], Location.create(b[2] + r.dx, b[3] + r.dy, b[4] + r.dz)).also { r.made.add(it) }
+                }
+                if (b[5] == 1 && npc.id != CastleWars.burningBarricade) npc.transform(CastleWars.burningBarricade)
+                if (b[6] == 1 && r.dying.add(b[0])) npc.animate(npc.properties.deathAnimation)
+            }
+        }
+        (s["mouths"] as? List<*>)?.let { r.mouths = ints(it) }
     }
 
     /** The run's end: the NPCs made for it gone. Game thread. */

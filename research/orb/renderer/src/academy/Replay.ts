@@ -42,6 +42,8 @@ export type Frame = {
     s?: Record<string, number> | null;
     /** Castle Wars' standards by team (the score's keys), on the first frame and when one changed; null unchanged. */
     f?: Record<string, Standard> | null;
+    /** Castle Wars' tunnel mouths' rocks (ROCKS' order: 0 whole, 1 loosened, 2 cleared), when they changed. */
+    m?: number[] | null;
 };
 /** A Castle Wars standard: on its stand, carried (by the entity named), or dropped on a tile. */
 export type Standard = { state: "stand" | "carried" | "dropped"; by?: string; x?: number; y?: number; z?: number };
@@ -51,6 +53,8 @@ const STANDS: Record<string, { full: number; empty: number; dropped: number; at:
     Saradomin: { full: 4902, empty: 4377, dropped: 4900, at: [2429, 3074, 3] },
     Zamorak: { full: 4903, empty: 4378, dropped: 4901, at: [2370, 3133, 3] },
 };
+/** The tunnels' four mouths, where the rocks stand (CastleWars.rockSites), and the rocks whole and loosened. */
+const ROCKS = { at: [[2391, 9501], [2401, 9494], [2409, 9503], [2400, 9512]], whole: 4437, loose: 4438 };
 /** A projectile: its spot animation, its source and target tiles, whom it flies from and at, its start and end heights
  *  (a quarter of fine units, as the packet carries them), the client cycles until it shows and until it lands, its
  *  climb ([angle]) and how far out from its source it starts ([distance], fine units). */
@@ -618,13 +622,15 @@ export class Replay {
         this.version++;
     }
 
-    /** The scenery the standards leave at the tick shown, as the server changes it: a stand emptied while its standard
-     *  is away, a dropped standard on its tile (a carried one is the carrier's weapon). A replay without the record
-     *  keeps the map's. */
+    /** The scenery the standards and the tunnels' rocks leave at the tick shown, as the server changes it: a stand
+     *  emptied while its standard is away, a dropped standard on its tile (a carried one is the carrier's weapon), a
+     *  mouth's rocks loosened or cleared. A replay without the record keeps the map's. */
     private standards(): void {
         let at: Record<string, Standard> | undefined;
         for (let k = this.i; k >= 0 && !at; k--) at = this.frames[k]?.f ?? undefined;
-        if (!at && !this.locs) return;
+        let rocks: number[] | undefined;
+        for (let k = this.i; k >= 0 && !rocks; k--) rocks = this.frames[k]?.m ?? undefined;
+        if (!at && !rocks && !this.locs) return;
         const swap: number[][] = [],
             added: number[][] = [];
         for (const [team, f] of Object.entries(at ?? {})) {
@@ -633,6 +639,9 @@ export class Replay {
             swap.push([...st.at, st.full, st.empty]);
             if (f.state === "dropped" && f.x != null && f.y != null) added.push([st.dropped, f.x, f.y, f.z ?? 0, 10, 0]);
         }
+        (rocks ?? []).forEach((m, k) => {
+            if (m > 0) swap.push([...ROCKS.at[k], 0, ROCKS.whole, m === 1 ? ROCKS.loose : -1]);
+        });
         const key = JSON.stringify([swap, added]);
         if (key === (this.locs ?? JSON.stringify([[], []]))) return;
         this.locs = key;

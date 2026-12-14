@@ -25,7 +25,9 @@ fn tile(f: &Fight, i: usize) -> (i32, i32, i32) {
 }
 
 /// The minigame's state as drawn: Castle Wars' score and standards (each 0 on its stand, 1 carried, 2 dropped; its
-/// carrier; where it lies), Stealing Creation's points a team and its arena's plan, Clan Wars' fighters standing.
+/// carrier; where it lies), its barricades standing (each `[id, team, x, y, z, burning, dying]`, in the order they went
+/// up) and its tunnel mouths' rocks (each 0 whole, 1 loosened, 2 cleared: a collapse makes them whole again), Stealing
+/// Creation's points a team and its arena's plan, Clan Wars' fighters standing.
 fn state(f: &Fight) -> String {
     let mut s = String::new();
     if let Some(g) = f.cw.as_deref() {
@@ -36,7 +38,13 @@ fn state(f: &Fight) -> String {
             let d = g.dropped[t];
             let _ = write!(s, "{}[{},{},{},{},{}]", if t > 0 { "," } else { "" }, flag(t), g.carrier[t], d.0, d.1, d.2);
         }
-        s.push_str("]}");
+        s.push_str("],\"bars\":[");
+        for (k, b) in g.bars.iter().filter(|b| !b.gone).enumerate() {
+            let (x, y, z) = crate::castlewars::real(b.at.0, b.at.1);
+            let _ = write!(s, "{}[{},{},{x},{y},{z},{},{}]", if k > 0 { "," } else { "" }, b.id, b.team, b.fire as u8, (b.dying >= 0) as u8);
+        }
+        let m = g.mouths;
+        let _ = write!(s, "],\"mouths\":[{},{},{},{}]}}", m[0], m[1], m[2], m[3]);
     } else if let Some(g) = f.sc.as_deref() {
         let team = |t: usize| (0..g.n).filter(|&i| (i >= g.n / 2) as usize == t).map(|i| g.scores[i]).sum::<i32>();
         let _ = write!(s, "{{\"score\":[{},{}],\"size\":{},\"plan\":", team(0), team(1), g.size);

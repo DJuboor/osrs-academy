@@ -33,7 +33,8 @@ function readTerrainValue(buffer: ByteBuffer, newFormat: boolean, signed: boolea
 
 /** academy: an instance's scenery over its templates: "added" each [id, x, y, level, type, rotation]; "gone" the
  *  template ids none of it keeps; "swap" each [x, y, level, from, to], the map's loc [from] at a tile drawn as [to] in
- *  its shape and turn (the server's SceneryBuilder.replace: a Castle Wars stand while its standard is away). */
+ *  its shape and turn (the server's SceneryBuilder.replace: a Castle Wars stand while its standard is away), or not
+ *  drawn where [to] is -1 (SceneryBuilder.remove: a tunnel mouth's rocks cleared). */
 export type AcademyScenery = { added: number[][]; gone: number[]; swap?: number[][] };
 
 /** academy: RT4 SceneGraph.rotateX/rotateY, a tile's place in a chunk turned [rotation] quarter turns. */
@@ -526,6 +527,7 @@ export class SceneBuilder {
                     const to = swap?.find(
                         (w) => w[0] === sceneX + baseX && w[1] === sceneY + baseY && w[2] === level && w[3] === id,
                     )?.[4];
+                    if (to === -1) continue;
                     this.addLoc(
                         scene,
                         level,

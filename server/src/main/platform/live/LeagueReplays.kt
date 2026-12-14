@@ -295,6 +295,8 @@ object LeagueReplays {
         var score: Map<String, Int>? = null
         /** the team game's standards kept last ([standards]) */
         var standards: Map<String, Map<String, Any>>? = null
+        /** a Castle Wars run's tunnel mouths' rocks kept last ([mouths]) */
+        var mouths: List<Int>? = null
         var start = System.currentTimeMillis()
         /** the frame count it stops at once the fight is over ([FALL] past it) */
         var stopAt = Int.MAX_VALUE
@@ -352,6 +354,15 @@ object LeagueReplays {
             content.minigame.castlewars.FlagState.DROPPED -> g.droppedAt(t)?.let { mapOf<String, Any>("state" to "dropped", "x" to it.x, "y" to it.y, "z" to it.z) } ?: mapOf("state" to "stand")
         } }
         return now.takeIf { it != s.standards }?.also { s.standards = it }
+    }
+
+    /** A Castle Wars run's tunnel mouths' rocks (CastleWars.rockSites' order) on the tick one changed, else null: each 0
+     *  whole (the rocks' loc), 1 loosened (the weakened rocks'), 2 cleared (none). */
+    private fun mouths(s: Scene): List<Int>? {
+        if (s.meta["task"] != "castle-wars") return null
+        val c = content.minigame.castlewars.CastleWars
+        val now = platform.rl.Playback.mouths(s.seats) ?: c.rockSites.map { when (core.api.getScenery(it)?.id) { c.tunnelRocks -> 0; c.tunnelRocksWeakened -> 1; else -> 2 } }
+        return now.takeIf { it != s.mouths }?.also { s.mouths = it }
     }
 
     /** [r] and the built regions in its borders. */
@@ -433,7 +444,7 @@ object LeagueReplays {
             // a shot that starts or lands near a seat: a big boss's leave its middle, past the scene's edge (Zuk's)
             "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) ||
                 p["toX"] != null && near(it.location, core.game.world.map.Location.create(p["toX"] as Int, p["toY"] as Int, p["z"] as Int)) } }.map(::home).ifEmpty { null },
-            "k" to kits.ifEmpty { null }, "s" to score(s), "f" to standards(s)))
+            "k" to kits.ifEmpty { null }, "s" to score(s), "f" to standards(s), "m" to mouths(s)))
         val foe = s.meta["opponent"]?.toString()
         if (s.stopAt == Int.MAX_VALUE && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))
             s.stopAt = s.frames.size + FALL
