@@ -2,9 +2,11 @@
 by the kernel (rs_rl.grade.scored) and played on a real-time world as a confirmation plays it (rs_rl.confirm.run), scores
 the same within noise. The engine's rolls are its own, so the two agree in distribution, not fight for fight.
 
-Runs on the host beside a real-time world from this tree, not lean (as the dev world: RS_BENCH_WORLD=http://127.0.0.1:7938,
-ACADEMY_TOKEN its operator token where it has one; RS_BENCH_SEEDS seeds a task, default 4); each task its own players, so
-the tasks can play at once (deploy/ship/parity.sh, `just research rl parity`)."""
+Runs on the host beside a lockstep world from this tree, not lean, that plays nothing else meanwhile (RS_BENCH_WORLD=
+http://127.0.0.1:7938, ACADEMY_TOKEN its operator token where it has one; RS_BENCH_SEEDS seeds a task, default 8): one
+seed's fight on the engine scores anywhere in a wide spread (Graardor's first practice seed 2.3 to 6.9 over 16 plays), so
+the means are compared over enough seeds that the spread's own estimate holds (deploy/ship/parity.sh, `just research rl
+parity`)."""
 import json
 import os
 import pathlib
@@ -16,7 +18,7 @@ import pytest
 from rs_rl.kernel import CRATE
 
 WORLD = os.environ.get("RS_BENCH_WORLD")
-SEEDS = int(os.environ.get("RS_BENCH_SEEDS", 4))
+SEEDS = int(os.environ.get("RS_BENCH_SEEDS", 8))
 BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
 built = (CRATE / "target" / "release").exists() or shutil.which("cargo") is not None
 pytestmark = [pytest.mark.skipif(not built, reason="rl/kernel is not built and cargo is not on the path"),
@@ -44,4 +46,6 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(task):
                       for j in range(SEEDS)])
     # Then the means agree within three standard errors of the two
     noise = max(FLOOR, 3 * np.sqrt((kernel.var(ddof=1) + world.var(ddof=1)) / SEEDS))
-    assert abs(kernel.mean() - world.mean()) <= noise, f"{task}: kernel {kernel.round(3)} engine {world.round(3)}"
+    said = f"{task}: kernel {kernel.mean():.3f} engine {world.mean():.3f} (allowed {noise:.3f}; kernel {kernel.round(3)} engine {world.round(3)})"
+    print(said)
+    assert abs(kernel.mean() - world.mean()) <= noise, said
