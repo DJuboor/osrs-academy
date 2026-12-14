@@ -57,7 +57,7 @@ import torch
 import torch.multiprocessing as mp
 
 from .ego import EgoNet
-from .entity import SIZES, WALKS, Entity, staying
+from .entity import SIZES, WALKS, Entity, actors_of, pad, staying
 from .env import for_task, load_contract
 from .fast import Fast, FastCaves, FastJad, FastKernelTeam, FastPvM, FastTeam, FastZuk, Wire, gae, policy, survival_row, value
 from .fast import parser as fast_parser
@@ -719,6 +719,9 @@ class Mix:
                         at += len(idx)
                     if not ins:
                         continue
+                    most = max(actors_of(self.ent.widths, r[0].shape[1]) for r in ins)
+                    for r in ins:  # each task's rows laid out for the most actor tokens among this minibatch's tasks
+                        r[0] = pad(r[0], self.ent.widths, most)
                     x, m, priv, acts, logp, adv, ret, seg, kinds = (torch.cat(c) for c in zip(*ins))
                     self.opt.zero_grad()
                     kick = (torch.cat(krow), torch.cat(drawn), torch.cat(kseg), kw, torch.cat(kmask)) if krow else ()

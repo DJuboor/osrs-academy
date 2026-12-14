@@ -75,6 +75,30 @@ def test_the_wire_and_tables_make_what_entity_py_makes_of_a_sources_rows(task):
         assert np.array_equal(src.to_source(src.from_source(s, {}), {}), s)
 
 
+@pytest.mark.parametrize("space,entry,n", [("castlewars", "castlewars", 49), ("stealingcreation", "players", 39)])
+def test_the_wire_makes_what_entity_py_makes_of_a_team_game_showing_every_player(space, entry, n):
+    from rs_rl.entity import Entity
+    from rs_rl.fast import Wire
+    from rs_rl.unified import BOSS_TASK, DUEL_TASK, spaces, to_flat
+    from tests.test_entity import every_player
+    # Given a team game whose rows show n other players, and rows and masks drawn at random
+    sp = {k: every_player(v, entry, n) if k == space else v for k, v in spaces(load_contract(), DUEL_TASK, BOSS_TASK, space).items()}
+    src, rng, rows = Entity(sp).sources[space], np.random.default_rng(2), 32
+    c = src.space
+    obs = {e["name"]: (rng.random((rows, *e["shape"])) * rng.integers(0, 2, (rows, *e["shape"]))).astype(np.float32) for e in c["observation"]}
+    mask = {m["name"]: rng.integers(0, 2, (rows, *m["shape"])).astype(np.int8) for m in c["masks"]}
+    priv = rng.random((rows, c["privileged"][0]["shape"][0]), np.float32)
+    d, queue = rng.integers(0, CAP + 1, rows), np.stack([rng.integers(0, k, (rows, CAP)) for k in SIZES], -1)
+    wire, t = Wire(src, torch.device("cpu")), torch.from_numpy
+    # When the wire maps them
+    raw = t(np.concatenate([*obs.values(), priv], 1))
+    x = wire.flat(raw, t(d), t(d * 0), t(queue))
+    # Then its rows are Source's, laid out for its own actors, and its masks Source's
+    assert np.array_equal(x.numpy(), to_flat(src.tokens(obs, pending(d, [[] for _ in range(rows)]))))
+    assert np.array_equal(wire.mask(t(np.concatenate(list(mask.values()), 1)), raw).numpy(), src.masks(mask, obs))
+    assert len(wire.actors) == src.actors == n + (space == "castlewars")
+
+
 def test_the_reaction_queues_land_and_show_what_latency_reaction_does():
     from rs_rl.fast import Reactions, Wire
     from rs_rl.unified import union

@@ -1,7 +1,7 @@
 """The entity space: both fights' observations as tokens in one set of columns, and their actions one to one."""
 import numpy as np
 
-from rs_rl.entity import ACTORS, ERRAND, GOTO, ITEM_KINDS, MAKE, NAMES, SIZES, TOKENS, Entity, pending
+from rs_rl.entity import BASE, ERRAND, GOTO, ITEM_KINDS, MAKE, NAMES, SIZES, Entity, pending, tokens_of
 from rs_rl.env import load_contract
 
 
@@ -91,7 +91,7 @@ def test_shared_meanings_share_a_column_and_each_actor_keeps_its_slot():
     assert td["self"][0, hp] == tb["self"][0, hp] == 0.75
     assert td["actor"][0, 0, ahp] == 0.25 and tb["actor"][0, 2, ahp] == 0.25
     assert td["present"][0, 1] and not td["present"][0, 2] and tb["present"][0, 3]
-    assert td["present"].shape == (2, len(TOKENS)) and td["actor"].shape[1] == ACTORS
+    assert td["present"].shape == (2, len(tokens_of(BASE))) and td["actor"].shape[1] == BASE
 
 
 def test_the_pending_token_holds_the_delay_and_the_newest_choice_first():
@@ -159,10 +159,10 @@ def test_the_survival_fights_take_eight_actor_slots_and_their_kit_sets_the_boost
     tok = s.tokens(obs)
     # Then the monsters are actor tokens 0 and 6, present, their hitpoints in the shared column
     hp = e.cols["actor"].index("hitpoints")
-    assert tok["present"][0, 1:1 + ACTORS].tolist() == [True, False, False, False, False, False, True, False]
+    assert tok["present"][0, 1:1 + BASE].tolist() == [True, False, False, False, False, False, True, False]
     assert np.isclose(tok["actor"][0, 6, hp], 0.7)
     # And the boost doses are ranging with the crossbow and super strength in the beast's melee kit
-    rng_k, str_k = 1 + ACTORS + ITEM_KINDS.index("ranging"), 1 + ACTORS + ITEM_KINDS.index("super_strength")
+    rng_k, str_k = 1 + BASE + ITEM_KINDS.index("ranging"), 1 + BASE + ITEM_KINDS.index("super_strength")
     assert tok["present"][0, rng_k] and not tok["present"][0, str_k] and tok["present"][1, str_k] and not tok["present"][1, rng_k]
     assert np.isclose(tok["item"][0, ITEM_KINDS.index("ranging"), -1], 0.5) and np.isclose(tok["item"][1, ITEM_KINDS.index("super_strength"), -1], 0.5)
 
@@ -193,7 +193,7 @@ def test_the_pit_takes_its_focus_as_actor_0_and_the_others_as_actors_1_to_7():
     hp = e.cols["actor"].index("hitpoints")
     assert np.allclose(tok["actor"][:, 0, hp], obs["opponent"][:, 0])
     assert np.allclose(tok["actor"][:, 1, hp], 0.25) and np.allclose(tok["actor"][:, 4, hp], 1.0)
-    assert tok["present"][:, 1:1 + ACTORS].tolist() == [[True, True, False, False, True, False, False, False]] * 5
+    assert tok["present"][:, 1:1 + BASE].tolist() == [[True, True, False, False, True, False, False, False]] * 5
     # And a union attack with target actor k + 1 sends the pit's target k + 1 (a new focus); actor 0 keeps the focus
     a = np.zeros((3, len(SIZES)), np.int64)
     a[:, NAMES.index("attack")] = 4
@@ -206,7 +206,7 @@ def test_the_pit_takes_its_focus_as_actor_0_and_the_others_as_actors_1_to_7():
     m["target"][:] = [[1, 1, 0, 0, 1, 0, 0, 0]]
     u = src.masks(m, {k: v[:1] for k, v in obs.items()})
     off = int(np.sum(SIZES[:NAMES.index("target")]))
-    assert u[0, off:off + 1 + ACTORS].tolist() == [1, 1, 1, 0, 0, 1, 0, 0, 0]
+    assert u[0, off:off + 1 + BASE].tolist() == [1, 1, 1, 0, 0, 1, 0, 0, 0]
 
 
 
@@ -224,7 +224,7 @@ def test_clan_wars_takes_its_enemies_as_the_pits_slots_and_its_clanmates_as_area
     tok = src.tokens(obs)
     # Then enemy k is actor k + 1, present only where one is; the clanmate and the war's own columns are area columns
     assert np.allclose(tok["actor"][:, 3, e.cols["actor"].index("hitpoints")], 0.6)
-    assert tok["present"][:, 1:1 + ACTORS].tolist() == [[True, False, False, True, False, False, False, False]] * 4
+    assert tok["present"][:, 1:1 + BASE].tolist() == [[True, False, False, True, False, False, False, False]] * 4
     area = e.cols["area"]
     assert np.allclose(tok["area"][:, area.index("clanwars_ally0_hitpoints")], 0.3) and np.allclose(tok["area"][:, area.index("clanwars_allies_left")], 0.9)
     # And the union's target picks the focus as the pit's does
@@ -252,7 +252,7 @@ def test_castle_wars_takes_its_focus_as_actor_0_its_slots_as_actors_1_to_7_and_i
     hp, mate = e.cols["actor"].index("hitpoints"), e.cols["actor"].index("teammate")
     assert np.allclose(tok["actor"][:, 2, hp], 0.2) and np.allclose(tok["actor"][:, 5, hp], 0.8)
     assert np.allclose(tok["actor"][:, 2, mate], 1.0) and np.allclose(tok["actor"][:, 5, mate], 0.0)
-    assert tok["present"][:, 1:1 + ACTORS].tolist() == [[True, False, True, False, False, True, False, False]] * 4
+    assert tok["present"][:, 1:1 + BASE].tolist() == [[True, False, True, False, False, True, False, False]] * 4
     # And the union's target picks the focus as the pit's does, its errand options 1-3 are the act head's, its gotos the walk's goes
     a = np.zeros((3, len(SIZES)), np.int64)
     a[:, NAMES.index("target")] = [1, 3, 6]
@@ -280,6 +280,60 @@ def test_castle_wars_takes_its_focus_as_actor_0_its_slots_as_actors_1_to_7_and_i
     assert (src.from_source(s, obs)[:, NAMES.index("make")] == [1, 6, 11]).all()
 
 
+def every_player(space: dict, entry: str, n: int) -> dict:
+    """[space] as a team game that shows [n] other players: its [entry]'s slots p0_.. grown to n (each slot's columns as
+    p0_'s, after the last old slot's), its target head and mask over them all."""
+    import copy
+    sp = copy.deepcopy(space)
+    e = next(x for x in sp["observation"] if x["name"] == entry)
+    cols = e["columns"]
+    one = [c[3:] for c in cols if c.startswith("p0_")]
+    have = next(k for k in range(len(cols)) if f"p{k}_present" not in cols)
+    end = cols.index(f"p{have - 1}_{one[-1]}") + 1
+    e["columns"] = cols[:end] + [f"p{k}_{c}" for k in range(have, n) for c in one] + cols[end:]
+    e["shape"] = [len(e["columns"])]
+    head = next(h for h in sp["actions"]["heads"] if h["name"] == "target")
+    head["n"] = (head["n"] - have) + n  # the focus kept (Castle Wars') or none, then a slot each
+    next(m for m in sp["masks"] if m["name"] == "target")["shape"] = [head["n"]]
+    return sp
+
+
+def test_a_team_game_showing_every_player_takes_each_as_an_actor_and_its_target_over_them_all():
+    from rs_rl.entity import ACTORS, layout
+    from rs_rl.unified import BOSS_TASK, DUEL_TASK, spaces, to_flat
+    # Given the union with Castle Wars showing 49 other players and Stealing Creation 39, and rows whose last slot holds one
+    sp = spaces(load_contract(), DUEL_TASK, BOSS_TASK, "castlewars", "stealingcreation")
+    sp = {k: every_player(v, "castlewars", 49) if k == "castlewars" else every_player(v, "players", 39) if k == "stealingcreation" else v for k, v in sp.items()}
+    e = Entity(sp)
+    cw, sc = e.sources["castlewars"], e.sources["stealingcreation"]
+    duel = next(s for s in e.sources.values() if s.kind == "duel")
+    rng = np.random.default_rng(3)
+    for src, entry, last, actor in ((cw, "castlewars", 48, 49), (sc, "players", 38, 38)):
+        obs = obs_of(src.space, 3, rng)
+        cols = next(x for x in src.space["observation"] if x["name"] == entry)["columns"]
+        obs[entry][:, [i for i, c in enumerate(cols) if c.endswith("_present")]] = 0.0
+        obs[entry][:, cols.index(f"p{last}_present")] = 1.0
+        obs[entry][:, cols.index(f"p{last}_hitpoints")] = 0.7
+        tok = src.tokens(obs)
+        # Then the rows hold an actor token for each (the focus first in Castle Wars), the last slot its own token
+        assert src.actors == actor + 1 and tok["actor"].shape[1] == actor + 1 and len(tok["present"][0]) == len(tokens_of(actor + 1))
+        assert np.allclose(tok["actor"][:, actor, e.cols["actor"].index("hitpoints")], 0.7) and tok["present"][:, 1 + actor].all()
+        assert to_flat(tok).shape[1] == sum(w for _, w in layout(e.widths, actor + 1))
+        # And the union's target reaches it, and its mask opens it alone (beside Castle Wars' none and focus, always open)
+        a = np.zeros((1, len(SIZES)), np.int64)
+        a[:, NAMES.index("target")] = actor + 1
+        s = src.to_source(a, {k: v[:1] for k, v in obs.items()})
+        assert s[0, src.heads.index("target")] == last + 1
+        m = {k["name"]: np.ones((1, *k["shape"]), np.int8) for k in src.space["masks"]}
+        m["target"][:] = 0
+        m["target"][0, last + 1] = 1
+        u = src.masks(m, {k: v[:1] for k, v in obs.items()})
+        off = int(np.sum(SIZES[:NAMES.index("target")]))
+        assert np.flatnonzero(u[0, off:off + 1 + ACTORS]).tolist() == ([0, 1, actor + 1] if src is cw else [actor + 1])
+    # And a duel's rows still hold eight
+    assert duel.actors == BASE
+
+
 def test_stealing_creation_maps_its_players_to_actors_and_its_heads_both_ways():
     from rs_rl.unified import BOSS_TASK, DUEL_TASK, spaces
     # Given the union with Stealing Creation's space, and rows whose player slots 0 and 5 hold a player
@@ -295,7 +349,7 @@ def test_stealing_creation_maps_its_players_to_actors_and_its_heads_both_ways():
     # Then slot k is actor k, present only where a player is
     hp = e.cols["actor"].index("hitpoints")
     assert np.allclose(tok["actor"][:, 0, hp], 0.2) and np.allclose(tok["actor"][:, 5, hp], 1.2)
-    assert tok["present"][:, 1:1 + ACTORS].tolist() == [[True, False, False, False, False, True, False, False]] * 4
+    assert tok["present"][:, 1:1 + BASE].tolist() == [[True, False, False, False, False, True, False, False]] * 4
     # And its heads go to the union and back unchanged, as a bot's (a baseline's, a Bench bot's) are sent, staying acts
     # beside a walk too: a walk to the class-3 deposit, gather, a staff at the kiln, a cast at slot 2, protect from
     # melee; a walk to a barrier ring, a barrier shaped, a take from the bow table, a pickpocket
@@ -341,7 +395,7 @@ def test_boss_team_takes_seven_actor_slots_and_adds_its_team_and_hazard_entries_
     assert {"shielded", "reachable"} <= set(e.cols["actor"]) - set(base.cols["actor"])
     assert {"general_kalphiteking", "general_six", "team_mate_1_present", "hazard_here_lands"} <= set(e.cols["area"]) - set(base.cols["area"])
     # And the boss and the fifth guard are actor tokens 0 and 5, its shield read, the marked tile in the area
-    assert tok["present"][0, 1:1 + ACTORS].tolist() == [True, False, False, False, False, True, False, False]
+    assert tok["present"][0, 1:1 + BASE].tolist() == [True, False, False, False, False, True, False, False]
     assert tok["actor"][0, 5, e.cols["actor"].index("shielded")] == 1
     assert np.allclose(tok["area"][:, e.cols["area"].index("hazard_here_lands")], 0.5)
     # And a target of the sixth guard, a step and the portal's move go to the union and come back unchanged
@@ -373,15 +427,15 @@ def test_the_inferno_takes_its_first_eight_slots_as_actors_its_heads_both_ways_a
     assert {k: v for k, v in e.priv_at.items() if k != "zuk"} == old.priv_at and e.priv_at["zuk"] == old.priv
     assert {"zuk", "mejjak", "healing", "attacking_glyph"} <= set(e.cols["actor"]) - set(old.cols["actor"])
     # And the first eight slots are the actors (a healer the cave's Yt-HurKot), the ninth unseen
-    assert tok["present"][0, 1:1 + ACTORS].tolist() == [True] + [False] * 6 + [True]
+    assert tok["present"][0, 1:1 + BASE].tolist() == [True] + [False] * 6 + [True]
     assert tok["actor"][0, 7, e.cols["actor"].index("yt_hurkot")] == 1
     # And its actions go to the union and back: an attack on each seen slot with Evoke or not, the hold, the weapon, the
     # style, the overheads, Rigour, each dose and each step
     h = {name: i for i, name in enumerate(s.heads)}
     sizes = [x["n"] for x in s.space["actions"]["heads"]]
     a = np.stack([rng.integers(0, k, 400) for k in sizes], 1)
-    a[:, h["attack"]] = rng.choice([0, *range(1, 1 + ACTORS), 11], 400)
-    a[:, h["special"]] = np.where((a[:, h["attack"]] >= 1) & (a[:, h["attack"]] <= ACTORS), a[:, h["special"]], 0)
+    a[:, h["attack"]] = rng.choice([0, *range(1, 1 + BASE), 11], 400)
+    a[:, h["special"]] = np.where((a[:, h["attack"]] >= 1) & (a[:, h["attack"]] <= BASE), a[:, h["special"]], 0)
     o = obs_of(s.space, 400, rng)
     u = s.from_source(a, o)
     assert (s.to_source(u, o) == a).all()

@@ -3,7 +3,7 @@ not, the critic's switches, and a checkpoint of it through the loaders the token
 import numpy as np
 import pytest
 
-from rs_rl.entity import ACTORS, NAMES, SIZES
+from rs_rl.entity import ACTORS, BASE, NAMES, SIZES
 from rs_rl.env import for_task, load_contract
 from tests.test_entity import entity, obs_of
 from tests.test_moe import batch
@@ -22,9 +22,9 @@ def net(**kw):
     return n
 
 
-def actor_columns(n, slot):
-    """The flat row's columns of one actor slot."""
-    a, w = n.cut["actor"][0], n.config["widths"]["actor"]
+def actor_columns(n, slot, x):
+    """The flat row's columns of one actor slot of rows [x]."""
+    a, w = n.cut(x.shape[1])[1]["actor"][0], n.config["widths"]["actor"]
     return slice(a + slot * w, a + (slot + 1) * w)
 
 
@@ -51,25 +51,25 @@ def test_the_pointer_follows_the_entity_it_points_at_and_an_absent_one_is_not_re
     e, x, m = batch()
     n = net()
     x = x[64:128].clone()
-    present = n.cut["present"][0]
-    x[:, present + 1:present + 1 + ACTORS] = torch.tensor([1.0, 1, 1, 0, 0, 0, 0, 0])
+    present = n.cut(x.shape[1])[1]["present"][0]
+    x[:, present + 1:present + 1 + BASE] = torch.tensor([1.0, 1, 1, 0, 0, 0, 0, 0])
     m = m[64:128]
     a, logp = n.act(x, m)
     # When the empty slot's columns change: Then nothing the net says does
     there = x.clone()
-    there[:, actor_columns(n, 3)] += 3.0
+    there[:, actor_columns(n, 3, there)] += 3.0
     assert torch.allclose(n.evaluate(there, m, a)[0], logp, atol=1e-5)
     assert torch.allclose(n.value(there, torch.zeros(64, e.priv)), n.value(x, torch.zeros(64, e.priv)), atol=1e-5)
     # When a bodyguard's change: Then the draws' probabilities move, the pointer's among them
     moved = x.clone()
-    moved[:, actor_columns(n, 2)] += 3.0
+    moved[:, actor_columns(n, 2, moved)] += 3.0
     assert not torch.allclose(n.evaluate(moved, m, a)[0], logp, atol=1e-3)
     s, keys = n.torso(n.inputs(x))
     s2, keys2 = n.torso(n.inputs(moved))
     assert torch.equal(keys[:, :2], keys2[:, :2]) and not torch.allclose(keys[:, 2], keys2[:, 2]) and keys.shape == (64, ACTORS, 128)
     # And with nobody there at all it still acts, on the fighter's own state alone
     alone = x.clone()
-    alone[:, present + 1:present + 1 + ACTORS] = 0.0
+    alone[:, present + 1:present + 1 + BASE] = 0.0
     s3, _ = n.torso(n.inputs(alone))
     assert (s3[:, 32:] == 0).all() and torch.isfinite(n.act(alone, m)[1]).all()
 
@@ -272,3 +272,19 @@ def test_the_token_network_still_builds_from_its_own_config():
     assert ego.config["net"] == "ego" and ego.ego[0].out_features == 512
     with pytest.raises(ValueError):
         net_config(parser().parse_args(["--value", "hl"]), e)
+
+
+def test_a_row_padded_to_more_actor_tokens_plays_and_values_as_it_was():
+    from rs_rl.entity import pad
+    # Given duel and boss rows (eight actor tokens each) and the same rows padded to the union's most
+    e, x, m = batch()
+    n = net()
+    wide = pad(x, n.config["widths"], ACTORS)
+    a, priv = n.act(x, m, sample=False)[0], torch.zeros(len(x), n.config["priv"])
+    # When the net reads both
+    lp, ents, _ = n.evaluate(x, m, a)
+    lp2, ents2, _ = n.evaluate(wide, m, a)
+    # Then the log probabilities, entropies and values are the same: a padded slot is no one
+    assert wide.shape[1] > x.shape[1]
+    assert torch.allclose(lp, lp2, atol=1e-5) and torch.allclose(ents, ents2, atol=1e-5)
+    assert torch.allclose(n.value(x, priv), n.value(wide, priv), atol=1e-5)

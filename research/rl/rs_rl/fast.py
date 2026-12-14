@@ -63,7 +63,7 @@ from .ego import EgoNet
 from .diagnose import capture
 from .diagnose import diagnose as diagnose_skills
 from .diagnose import record as record_skills
-from .entity import ACTORS, CAP, HOLDS, ITEM_KINDS, MOVES, PENDING, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, TOKENS, WALKS, Entity, Source, staying
+from .entity import ACTORS, CAP, HOLDS, ITEM_KINDS, MOVES, PENDING, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, WALKS, Entity, Source, staying, tokens_of
 from .env import for_task
 from .kernel import BOSSES as SEAT_ALL
 from .kernel import KITS, PORTED, SEAT_BOSSES, TEAM_TASKS, KernelCavesEnv, KernelJadEnv, KernelSeatEnv, KernelZukEnv
@@ -323,7 +323,8 @@ class Wire:
         # a boss space's NPC is there while it is alive (Source.tokens: its token's present flags): a flat column that is
         # (a source column > 0), found by setting each slot's alive column alone to a value that is not 1
         self.when, self.when_col = [], []
-        has_all = zero[-len(TOKENS):] > 0.5
+        nt = len(tokens_of(src.actors))  # its rows' tokens (entity.layout: its own actor count)
+        has_all = zero[-nt:] > 0.5
         slotted = src.kind in ("pvp_pit", "pvp_xcastle")
         if src.kind in ("boss", "pvm", "zuk", "pvp_pit", "pvp_xcastle", "pvp_xsteal"):  # pvm_survival's (and the Inferno's) slot is there while its `present` column is (the caves), the pit's, Castle Wars' and Stealing Creation's other players likewise
             entry = {"pvp_pit": "pit", "pvp_xcastle": "castlewars", "pvp_xsteal": "players"}.get(src.kind, "npcs")
@@ -338,7 +339,7 @@ class Wire:
                 for c in np.flatnonzero((lit == 1.0) & (zero != 1.0)):
                     self.when.append(int(c))
                     self.when_col.append(int(at + k * width + alive))
-                has_all |= lit[-len(TOKENS):] > 0.5
+                has_all |= lit[-nt:] > 0.5
         # each source column alone at 0.5: the flat columns it moves and by how much (a boss trip's food is its sharks and
         # the mantas picked up: two columns summed)
         terms: dict[int, list[tuple[int, float]]] = {}
@@ -355,7 +356,7 @@ class Wire:
         self.col = torch.tensor([copy[c] for c in dst.tolist()], dtype=torch.long, device=dev)
         self.more_at, self.more_col, self.more_w = (torch.tensor([m[k] for m in more], dtype=dt, device=dev) for k, dt in ((0, torch.long), (1, torch.long), (2, torch.float32)))
         self.when, self.when_col = torch.tensor(self.when, dtype=torch.long, device=dev), torch.tensor(self.when_col, dtype=torch.long, device=dev)
-        self.pend_at = sum(w for _, w in split_widths(src.ent.widths)[:4])
+        self.pend_at = sum(w for _, w in split_widths(src.ent.widths, src.actors)[:4])
         shut = np.ones((nm + 1, nm), np.int8)  # row k: source bit k closed; the last row: every bit open
         shut[np.arange(nm), np.arange(nm)] = 0
 
@@ -396,8 +397,10 @@ class Wire:
         two = self.two.cpu().numpy()
         self.priv_at, self.priv = src.ent.priv_at[src.kind], src.ent.priv
         self.kind = src.kind  # survival_terms reads Fist of Guthix's self row its own way
-        # the tokens this source has, the summary last; an actor token it lacks must be one its target mask never opens
-        has = has_all
+        # the tokens this source has, the summary last; an actor token it lacks must be one its target mask never opens.
+        # Its rows hold src.actors actor tokens; the token network's places are the union's ACTORS (moe.Embed pads to them)
+        na = src.actors
+        has = np.r_[has_all[:1 + na], np.zeros(ACTORS - na, bool), has_all[1 + na:]]
         if any(two[SIZES[0] + 1 + k, 0] != nm + 1 for k in range(ACTORS) if not has[1 + k]):
             raise ValueError("a target the masks can open has no token: every token must be run")
         if not (has[0] and has[-2] and has[-1]):

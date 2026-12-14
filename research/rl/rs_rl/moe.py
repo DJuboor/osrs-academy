@@ -25,16 +25,15 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .entity import ACTORS, DEPS, ITEM_KINDS, NAMES, SIZES, STAY_ATTACKS, STAYS, TOKENS, WALKS, staying
+from .entity import ACTORS, DEPS, ITEM_KINDS, NAMES, SIZES, STAY_ATTACKS, STAYS, TOKENS, WALKS, layout, pad, staying
 from .nets import RunningNorm, mlp
 
 T = len(TOKENS) + 1  # the tokens and the summary
 
 
-def split_widths(widths: dict[str, int]) -> list[tuple[str, int]]:
-    """The flat row's parts (Batch.flat's order): each token type's features, then which tokens are present."""
-    return [("self", widths["self"]), ("actor", ACTORS * widths["actor"]), ("item", len(ITEM_KINDS) * widths["item"]),
-            ("area", widths["area"]), ("pending", widths["pending"]), ("present", len(TOKENS))]
+def split_widths(widths: dict[str, int], actors: int = ACTORS) -> list[tuple[str, int]]:
+    """The flat row's parts for [actors] actor tokens (entity.layout)."""
+    return layout(widths, actors)
 
 
 def flat_width(widths: dict[str, int]) -> int:
@@ -52,6 +51,7 @@ class Embed(nn.Module):
         self.pos = nn.Parameter(torch.randn(T, d) * 0.02)
 
     def pieces(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
+        x = pad(x, self.widths, ACTORS)  # every token a place of its own: a row of fewer actors with the rest absent
         out, at = {}, 0
         for k, w in self.parts:
             out[k] = x[:, at:at + w]
