@@ -27,14 +27,15 @@ pub mod scripted;
 /// The most players a game takes, StealingCreation.MAX_TEAM (20) a side.
 pub const MAX: usize = 40;
 pub const TEAM: usize = MAX / 2;
-/// The other players a row shows: the nearest seven in the game (the entity space's actor tokens), the teams as totals.
-pub const SLOTS: usize = 7;
-const TOTALS: usize = 5;
+/// The other players a row shows: every other player of a full game, those in its view (super::sight) only.
+pub const SLOTS: usize = MAX - 1;
+/// The game's twenty minutes in the timer's seconds (Sc.GAME_SECONDS).
+const GAME_SECONDS: f64 = 1200.0;
 /// Sc.HEADS: go, act, make, fight, target, prayer.
 pub const HEADS: [usize; 6] = [24, SUMMON + 5, 27, 3, 1 + SLOTS, 5];
 pub const MASKS: usize = 24 + SUMMON + 5 + 27 + 3 + 1 + SLOTS + 5;
-/// The self entry: its 57 columns, its clay familiar's 7 (FAM_COLS), the role token.
-const GLOBAL: usize = 57 + FAM_COLS + ROLE_COLS;
+/// The self entry: its 56 columns, its clay familiar's 7 (FAM_COLS), the role token.
+const GLOBAL: usize = 56 + FAM_COLS + ROLE_COLS;
 const FAM_COLS: usize = 7;
 const PLACE: usize = 5;
 /// The take tables (Sc.TABLES): the clay table's, then StealingCreation.ITEM_TABLES' order (their loc ids run so).
@@ -48,7 +49,7 @@ pub const FOG: usize = TAKE + TABLES;
 pub const SUMMON: usize = FOG + 8;
 /// Sc.FAMILIAR_REACH: the most tiles off an enemy's familiar may be for the attack on it
 const FAMILIAR_REACH: i32 = 15;
-const SITES: usize = 5 * PLACE + 10 + 2 * TOTALS + 4 + 5 + 4 + 5 + 7 + TABLES + 2 + 6;
+const SITES: usize = 5 * PLACE + 10 + 4 + 5 + 4 + 5 + 7 + TABLES + 2 + 6;
 const SLOT: usize = 18;
 pub const COLS: usize = GLOBAL + SITES + SLOT * SLOTS;
 const PRIV: usize = 2;
@@ -629,6 +630,8 @@ pub struct Game {
     pub scores: [i32; MAX],
     /// each seat's team lead as last paid
     pub scored: [i32; MAX],
+    /// each seat's view of the other seats' clay familiars (a bit an owner's seat: super::sight::npc)
+    pub fam_sight: [u64; MAX],
     /// ImpactHandler's player log (victim, dealer): what each dealt each since the victim's last death; and the game's damageSeen
     pub log: [[i32; MAX]; MAX],
     pub seen: [[i32; MAX]; MAX],
@@ -801,7 +804,7 @@ impl Game {
     /// No game yet (a reset's fixture ticks): every seat ticks as a game's would, nothing is in one.
     fn placeholder(n: usize) -> Game {
         Game { n, size: 8, plan: Vec::new(), base: (0, 0), ground: Box::new(Ground::new(0, 0, 0, 0, Vec::new(), Vec::new())), deps: Vec::new(), kilns: Vec::new(), tables: [Spot::default(); 2],
-            fields: [Vec::new(), Vec::new()], fogs: Vec::new(), roomy: [Vec::new(), Vec::new()], active: false, over: false, ticks_left: 0, length: 1, in_game: [false; MAX], levels: [[0; NSKILLS]; MAX],
+            fields: [Vec::new(), Vec::new()], fogs: Vec::new(), roomy: [Vec::new(), Vec::new()], active: false, over: false, ticks_left: 0, length: 1, in_game: [false; MAX], fam_sight: [0; MAX], levels: [[0; NSKILLS]; MAX],
             scores: [0; MAX], scored: [0; MAX], log: [[0; MAX]; MAX], seen: [[0; MAX]; MAX], by: None, dying: [-1; MAX], slain_by: [0; MAX], moved: [0; MAX], shield: [0; MAX], gather: [(0, 0, 0, 0); MAX], gen: 0,
             pass: std::array::from_fn(|_| Vec::new()), locked: [0; MAX], items: Vec::new(), at: -1, cycles: 30, obstacles: Vec::new(), altars: Vec::new(), takes: [[None; TABLES]; 2],
             rings: Vec::new(), built: 0, stores: [Vec::new(), Vec::new()], combat: [-1; MAX], bash: [(0, 0, 0, 0, 0); MAX], roster: Roster::default(), goals: [0; 2],
@@ -844,7 +847,7 @@ impl Game {
         let stock = |class: i32| 24 + 6 * class * (n as i32).min(40);
         let mut g = Game {
             n, size, plan, base, ground: Box::new(ground), deps: Vec::new(), kilns: Vec::new(), tables: [Spot::default(); 2], fields: [Vec::new(), Vec::new()], fogs: Vec::new(),
-            roomy: [Vec::new(), Vec::new()], active: true, over: false, ticks_left: ticks, length: ticks, in_game: [false; MAX], levels, scores: [0; MAX], scored: [0; MAX],
+            roomy: [Vec::new(), Vec::new()], active: true, over: false, ticks_left: ticks, length: ticks, in_game: [false; MAX], fam_sight: [0; MAX], levels, scores: [0; MAX], scored: [0; MAX],
             log: [[0; MAX]; MAX], seen: [[0; MAX]; MAX], by: None, dying: [-1; MAX], slain_by: [0; MAX], moved: [0; MAX], shield: [0; MAX], gather: [(0, 0, 0, 0); MAX], gen: 0, pass: std::array::from_fn(|_| Vec::new()),
             locked: [0; MAX], items: Vec::new(), at: -1, cycles: tick_ms / 20, obstacles: Vec::new(), altars: Vec::new(), takes: [[None; TABLES]; 2],
             rings: Vec::new(), built: 0, stores: [Vec::new(), Vec::new()], combat: [-1; MAX], bash: [(0, 0, 0, 0, 0); MAX],
@@ -955,6 +958,10 @@ impl Game {
         g
     }
 
+    /// StealingCreationGame.secondsLeft: the timer's seconds (VARP_TIMER), rounded up.
+    pub fn seconds_left(&self) -> i32 {
+        ((self.ticks_left as i64 * (self.cycles * 20) as i64 + 999) / 1000).max(0) as i32
+    }
     pub fn in_fog(&self, l: (i32, i32)) -> bool {
         self.fogs.iter().any(|f| (f.0..f.0 + 4).contains(&l.0) && (f.1..f.1 + 4).contains(&l.1))
     }
@@ -1252,6 +1259,30 @@ pub(crate) fn flags(f: &mut Fight, i: usize) {
 /// A side's size: a clay familiar's 2 by 2, a player's 1.
 fn size(f: &Fight, i: usize) -> i32 {
     if npc(f, i) { 2 } else { 1 }
+}
+/// The render (super::sight): each seat's view of the players (none while either stands in fog:
+/// StealingCreationGame.hiddenFrom) and of the other seats' clay familiars (NPCRenderer's ranges).
+pub(crate) fn sight(f: &mut Fight) {
+    let n = g(f).n.min(f.p.len());
+    super::sight::players(f, n, |f, j| (f.p[j].x, f.p[j].y, 0), |f, i, j| {
+        let gm = g(f);
+        (gm.in_game[i] || gm.in_game[j]) && (gm.in_fog(at(f, j)) || gm.in_fog(at(f, i)))
+    });
+    for i in 0..n {
+        let me = (f.p[i].x, f.p[i].y, 0);
+        let mut keep = 0u64;
+        for s in (0..n).filter(|&s| g(f).fams[s].on) {
+            let q = &f.p[n + s];
+            if super::sight::npc(fam_seen(g(f), i, s), me, (q.x, q.y, 0), q.teleported, g(f).fams[s].invisible) {
+                keep |= 1 << s;
+            }
+        }
+        gm(f).fam_sight[i] = keep;
+    }
+}
+/// Whether seat i's view holds seat s's familiar.
+fn fam_seen(g: &Game, i: usize, s: usize) -> bool {
+    g.fam_sight[i] >> s & 1 != 0
 }
 /// An invisible familiar (one its call found no place for): NPC.isHidden.
 fn hidden(f: &Fight, i: usize) -> bool {
@@ -1683,8 +1714,8 @@ fn fam_tick(f: &mut Fight, s: usize) {
         dismiss(f, s, false);
         return;
     }
-    let secs = (g(f).ticks_left as i64 * (g(f).cycles * 20) as i64 + 999) / 1000;
-    gm(f).fams[s].ticks = secs.max(0) as i32 * 100 / 60 + 102;
+    let secs = g(f).seconds_left();
+    gm(f).fams[s].ticks = secs * 100 / 60 + 102;
     if !g(f).fams[s].invisible && g(f).fams[s].dying < 0 && !f.p[k].attacking() {
         // its owner's victim, else whoever last swung at it, while its owner fights; a player of the other team out of
         // the fog and the bases, and itself out of the fog
@@ -2138,17 +2169,22 @@ impl Fight {
         let p = &self.p[i];
         (0..28).find(|&s| p.inv[s].n > 0 && kind_of(p.inv[s].id).is_some_and(|k| k.0 == POTION))
     }
-    /// Sc.nearest: the players a row's slots show, the nearest in the game first (ties to the lower seat), at most SLOTS.
+    /// Sc.nearest: the players a row's slots show, those in the game in its view, the other team's first, each nearest
+    /// first (ties to the lower seat).
     pub fn nearest_others(&self, i: usize) -> ([usize; SLOTS], usize) {
         let (n, me) = (self.sg().n, self.sc_at(i));
-        let mut v: Vec<(i32, usize)> = (0..n).filter(|&j| j != i && self.sc_in(j)).map(|j| (cheb(self.sc_at(j), me), j)).collect();
+        let mut v: Vec<(bool, i32, usize)> = (0..n).filter(|&j| j != i && self.sc_in(j) && self.sc_sees(i, j)).map(|j| (team(n, j) == team(n, i), cheb(self.sc_at(j), me), j)).collect();
         v.sort_unstable();
         let mut out = [0usize; SLOTS];
         let k = v.len().min(SLOTS);
         for s in 0..k {
-            out[s] = v[s].1;
+            out[s] = v[s].2;
         }
         (out, k)
+    }
+    /// Sc.sees: seat i's view holds j (super::sight).
+    fn sc_sees(&self, i: usize, j: usize) -> bool {
+        super::sight::sees(self, i, j)
     }
     fn enemies(&self, i: usize) -> std::ops::Range<usize> {
         let n = self.sg().n;
@@ -2177,7 +2213,7 @@ impl Fight {
     }
     fn focus_ok(&self, i: usize) -> bool {
         let f = self.foe(i);
-        f != i && self.sc_in(f) && !self.sc_dying(f)
+        f != i && self.sc_in(f) && !self.sc_dying(f) && self.sc_sees(i, f)
     }
 
     // ---- the fog, the obstacles, the altar, the barriers, the take tables, pickpocketing (Sc's) ----
@@ -2347,7 +2383,7 @@ impl Fight {
     /// The focus it may pickpocket now (the listener's checks, and beside it).
     fn pickable(&self, i: usize) -> Option<usize> {
         let (g, f) = (self.sg(), self.foe(i));
-        let ok = f != i && self.sc_in(f) && !self.sc_dying(f) && team(g.n, f) != team(g.n, i) && g.team_at(self.sc_at(f)).is_none() && cheb(self.sc_at(f), self.sc_at(i)) <= 1
+        let ok = f != i && self.sc_in(f) && !self.sc_dying(f) && self.sc_sees(i, f) && team(g.n, f) != team(g.n, i) && g.team_at(self.sc_at(f)).is_none() && cheb(self.sc_at(f), self.sc_at(i)) <= 1
             && g.levels[f][S_THIEVING] <= g.levels[i][S_THIEVING] + 20 && !self.in_combat(i) && self.p[i].free_slots() > 0;
         ok.then_some(f)
     }
@@ -2626,13 +2662,14 @@ impl Fight {
             return;
         }
         let o = self.foe(i);
+        let seen = self.sc_sees(i, o); // a walk to and an attack on the focus need it in view
         let go = a[0];
         let to = if self.p[i].frozen_ticks(tick) > 0 {
             None
         } else {
             match go {
                 1..=8 => { let d = DIRS[go as usize - 1]; Some((self.p[i].x + d.0, self.p[i].y + d.1)) }
-                9 => self.sc_in(o).then(|| self.sc_at(o)),
+                9 => (seen && self.sc_in(o)).then(|| self.sc_at(o)),
                 10..=14 => self.near_deposit(i, go - 9).map(|d| { let d = &self.sg().deps[d]; (d.x, d.y) }),
                 15 => self.near_kiln(i).map(|k| (k.x, k.y)),
                 16 => { let s = self.sg().tables[team(self.sg().n, i)]; Some((s.x, s.y)) }
@@ -2653,12 +2690,12 @@ impl Fight {
         let fighting = self.sc_attacking_on(i, o);
         match a[3] {
             1 => {
-                if self.sc_attackable(i, o) && !fighting {
+                if seen && self.sc_attackable(i, o) && !fighting {
                     self.attack(i);
                 }
             }
             2 => {
-                if self.sc_attackable(i, o) {
+                if seen && self.sc_attackable(i, o) {
                     if let Some(j) = self.castable_k(i) {
                         self.packets.push(Packet::Cast(i as u8, (MODERN + j) as u8));
                     }
@@ -2967,15 +3004,14 @@ impl Fight {
         let gm = self.sg();
         let (n, tick, me) = (gm.n, self.tick, self.sc_at(i));
         let t = team(n, i);
-        let (mine, theirs) = (gm.team_score(t), gm.team_score(1 - t));
         let p = &self.p[i];
         let f = self.foe(i);
         let w = self.weapon_of(i);
         let style = self.style_cols(i);
         let mut v: Vec<f64> = Vec::with_capacity(ROW);
         v.extend([1.0, p.hp as f64 / p.fixed[HP].max(1) as f64, p.prayer_points / 99.0, p.run_energy / 100.0, me.0 as f64 / SPAN, me.1 as f64 / SPAN,
-            b(gm.team_at(me) == Some(t)), b(gm.in_fog(me)), b(p.frozen_ticks(tick) > 0), gm.ticks_left.max(0) as f64 / gm.length as f64,
-            gm.scores[i] as f64 / 10000.0, (mine - theirs) as f64 / 10000.0, p.free_slots() as f64 / 28.0]);
+            b(gm.team_at(me) == Some(t)), b(gm.in_fog(me)), b(p.frozen_ticks(tick) > 0), gm.seconds_left() as f64 / GAME_SECONDS,
+            gm.scores[i] as f64 / 10000.0, p.free_slots() as f64 / 28.0]);
         for c in 1..=5 {
             v.push(self.clay(i, c) as f64 / 28.0);
         }
@@ -2992,7 +3028,7 @@ impl Fight {
             v.push(self.tool_class(i, kind) as f64 / 5.0);
         }
         let es = self.enemies(i);
-        v.extend([b(self.sc_dying(i)), es.clone().filter(|&j| self.sc_in(j) && self.sc_attacking_on(j, i)).count() as f64 / TEAM as f64, b(self.focus_ok(i))]);
+        v.extend([b(self.sc_dying(i)), es.clone().filter(|&j| self.sc_in(j) && self.sc_sees(i, j) && self.sc_attacking_on(j, i)).count() as f64 / TEAM as f64, b(self.focus_ok(i))]);
         for pr in OVERHEADS {
             v.push(b(p.praying(pr)));
         }
@@ -3026,13 +3062,6 @@ impl Fight {
         match self.grounds(i).first() {
             Some(&k) => { let it = &gm.items[k]; v.extend([1.0, (it.x - me.0) as f64 / SPAN, (it.y - me.1) as f64 / SPAN, cheb((it.x, it.y), me) as f64 / SPAN]) }
             None => v.extend([0.0; 4]),
-        }
-        // each team's totals, its own first: players in the game, their mean hitpoints, clay carried, gathering, armed
-        for tt in [t, 1 - t] {
-            let on: Vec<usize> = (0..n).filter(|&j| team(n, j) == tt && self.sc_in(j)).collect();
-            let hp = if on.is_empty() { 0.0 } else { on.iter().map(|&j| self.p[j].hp as f64 / self.p[j].fixed[HP].max(1) as f64).sum::<f64>() / on.len() as f64 };
-            v.extend([on.len() as f64 / TEAM as f64, hp, on.iter().map(|&j| self.sc_carried(j)).sum::<i32>() as f64 / 100.0,
-                on.iter().filter(|&&j| self.p[j].current == 3).count() as f64 / TEAM as f64, on.iter().filter(|&&j| self.weapon_of(j).is_some()).count() as f64 / TEAM as f64]);
         }
         // the fog, the obstacles, the altar, the rings and barriers (there is one, dx, dy, distance; what more each says)
         let at = |v: &mut Vec<f64>, l: Option<((i32, i32), i32)>, more: &[f64]| match l {
@@ -3142,6 +3171,7 @@ impl Fight {
         gm.roster = roster;
         self.ground = None; // it borrows the game replaced here: re-pointed at the new game's below
         self.sc = Some(Box::new(gm));
+        self.sight.clear(); // a new game's views start empty (Sc.start's)
         if roster.scripted[..n].iter().any(|&s| s) {
             self.sc_profiles();
         }
@@ -3231,7 +3261,7 @@ impl Fight {
     /// The other team's familiars standing, by seat, nearest first (ties to the lower seat).
     fn enemy_fams(&self, i: usize) -> Vec<usize> {
         let (me, n) = (self.sc_at(i), self.sg().n);
-        let mut v: Vec<(i32, usize)> = self.enemies(i).filter(|&j| self.fam_up(j)).map(|j| (cheb(at(self, n + j), me), j)).collect();
+        let mut v: Vec<(i32, usize)> = self.enemies(i).filter(|&j| self.fam_up(j) && fam_seen(self.sg(), i, j)).map(|j| (cheb(at(self, n + j), me), j)).collect();
         v.sort_unstable();
         v.into_iter().map(|x| x.1).collect()
     }

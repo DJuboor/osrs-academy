@@ -10,6 +10,7 @@ lowest class of clay its skills work at the nearest deposit holding it, and lets
 
 # the make head's kinds that deposit for twice their clay's worth, one a clay: weapons and armour
 SHAPES = (1, 2, 3, 4, 6, 9, 10, 11, 12, 13, 14, 15, 16, 17)
+SLOTS = 39  # the players entry's slots: those in view, the other team's first
 
 
 class Bot:
@@ -22,7 +23,7 @@ class Bot:
         if s.hitpoints < 0.5 and mask["act"][4]:
             a["act"] = 4
             return a
-        foe = next((k for k in range(7) if pl[f"p{k}_present"] > 0.5 and pl[f"p{k}_enemy"] > 0.5
+        foe = next((k for k in range(SLOTS) if pl[f"p{k}_present"] > 0.5 and pl[f"p{k}_enemy"] > 0.5
                     and pl[f"p{k}_attacking_me"] > 0.5 and pl[f"p{k}_dying"] < 0.5), None)
         if foe is not None and clay == 0:
             if pl[f"p{foe}_focus"] < 0.5 and mask["target"][foe + 1]:

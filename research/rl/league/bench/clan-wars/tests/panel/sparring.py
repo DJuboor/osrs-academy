@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """Sparring, a panel bot for clan-wars: every seat fights the nearest enemy.
 
-Each tick a seat takes the nearest enemy still fighting as its focus, walks at it while it is over 7 tiles off and
+Each tick a seat takes the nearest enemy in view still fighting as its focus (with none in view it walks to the field's
+middle), walks at it while it is over 7 tiles off and
 attacks it with a style it is not protecting (melee with the set's weapon, range, ice barrage; else the first open),
 keeps Protect from Melee up and eats below half its hitpoints."""
 
@@ -15,6 +16,9 @@ class Bot:
         a = {"prayer": 3 if mask["prayer"][3] else 0}
         if s.hitpoints < 0.5 * s.max_hitpoints and mask["food"][1]:
             a["food"] = 1
+        if c.foe0_present < 0.5 and mask["walk"][10]:
+            a["walk"] = 10
+            return a
         if mask["target"][1] and c.foe0_focus < 0.5:
             a["target"] = 1
             return a

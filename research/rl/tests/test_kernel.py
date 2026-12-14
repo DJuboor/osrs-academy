@@ -1663,7 +1663,7 @@ def test_clan_wars_end_with_a_clan_knocked_out_and_pay_each_side_once():
 
     env = KernelClanWarsEnv(80, seats=40, threads=2)
     obs, info = env.reset(seed=3)
-    assert obs["clanwars"].shape == (80, 10 + 18 * 14) and info["mask"]["target"].shape == (80, 8)
+    assert obs["clanwars"].shape == (80, 12 + 18 * 39) and info["mask"]["target"].shape == (80, 21)
     rng, wars, paid = np.random.default_rng(0), 0, np.zeros(80)
     for _ in range(1200):
         acts = np.zeros((80, len(CL_HEADS)), np.int32)
@@ -1829,7 +1829,7 @@ def test_castle_wars_games_capture_pay_both_teams_and_start_over():
 
     env = KernelCastleWarsEnv(8, seats=4, threads=1, reset_args={"game_ticks": 700})
     obs, info = env.reset(seed=5)
-    assert obs["castlewars"].shape == (8, 74 + 19 * 7) and info["mask"]["walk"].shape == (8, 19)
+    assert obs["castlewars"].shape == (8, 68 + 19 * 49) and info["mask"]["walk"].shape == (8, 19)
     plan, heads = castlewars_policy(for_task(load_contract(), "castlewars")), [h for h, _ in CW_HEADS]
     rng, games, captures, paid = np.random.default_rng(1), 0, 0, np.zeros(8)
     for _ in range(1600):
@@ -1860,7 +1860,7 @@ def test_castle_wars_mixes_game_sizes_with_one_entry_width_and_teams_on_one_draw
 
     env = KernelCastleWarsEnv(80, seats="4,20", threads=1, reset_args={"game_ticks": 200})
     obs, info = env.reset(seed=2)
-    assert env.groups == [(0, 40, 4), (40, 40, 20)] and obs["castlewars"].shape == (80, 74 + 19 * 7)
+    assert env.groups == [(0, 40, 4), (40, 40, 20)] and obs["castlewars"].shape == (80, 68 + 19 * 49)
     assert env.game_first.tolist() == [2 * (p // 2) for p in range(20)] + [20] * 10 + [30] * 10
     plan, rng, ended = castlewars_policy(for_task(load_contract(), "castlewars")), np.random.default_rng(0), np.zeros(80, bool)
     for _ in range(260):
@@ -1878,7 +1878,7 @@ def test_castle_wars_rosters_drawn_put_each_seat_in_a_role_and_its_kit_and_fixed
     last own columns), each in its role's kit, drawn again when a game starts over; fixed roles keep their seats' and kits."""
     from rs_rl.kernel import CW_ROLES, KITS, KernelCastleWarsEnv
 
-    tok = slice(74 - len(CW_ROLES), 74)
+    tok = slice(68 - len(CW_ROLES), 68)
     env = KernelCastleWarsEnv(40, seats=20, threads=1, reset_args={"game_ticks": 30}, roles="drawn")
     obs, info = env.reset(seed=3)
     t = obs["castlewars"][:, tok]
@@ -1917,7 +1917,7 @@ def test_castle_wars_role_drills_set_their_seats_and_pay_their_goals():
             assert sorted(cw[list(who), col(check)].tolist()) == [0, 1]
         else:
             assert (cw[list(who), col(check)] == (5 if check == "barricades" else 1)).all(), drill
-        assert (cw[:, col("time_left")] * 2000 < 400).all(), drill  # its own clock
+        assert (cw[:, col("time_left")] * 20 <= 4).all(), drill  # its own clock: the overlay's minutes left
         if drill == "collapse":
             assert (cw[[6, 7], col("pickaxes")] == 1).all() and (cw[[6, 7], col("explosive_potions")] >= 1).all()
             paid, clicked = np.zeros(8), np.zeros(8, bool)
@@ -1949,7 +1949,7 @@ def test_castle_wars_carrying_drills_are_won_by_carrying_the_standard_home():
 
     for drill, ticks in (("home", 50), ("field", 200), ("carry", 300), ("take", 320), ("raid", 500), ("go", 700)):
         env = KernelCastleWarsEnv(32, seats=8, threads=1, roles="drawn", reset_args={"drill": drill})
-        obs, info = env.reset(seed=7)
+        obs, info = env.reset(seed=10)
         plan, rng, captures, goals, home, raid = castlewars_policy(for_task(load_contract(), "castlewars")), np.random.default_rng(0), 0, 0, 0, 0
         for _ in range(ticks + 20):  # past the drill's clock
             carrying = obs["castlewars"][:, carry] > 0.5
@@ -2418,7 +2418,7 @@ def test_stealing_creation_games_run_pay_the_lead_and_start_over():
 
     env = KernelStealingCreationEnv(8, seats=4, ticks=150, threads=1)
     obs, info = env.reset(seed=5)
-    assert obs["players"].shape == (8, 18 * 7) and info["mask"]["target"].shape == (8, 8) and info["mask"]["act"].shape == (8, 35)
+    assert obs["players"].shape == (8, 18 * 39) and info["mask"]["target"].shape == (8, 40) and info["mask"]["act"].shape == (8, 35)
     assert list(env.game_first) == [0, 0, 2, 2]
     rng, games, paid = np.random.default_rng(1), 0, np.zeros(8)
     for _ in range(700):

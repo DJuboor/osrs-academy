@@ -4,10 +4,22 @@
 Each tick a seat leaves the base through its force field, walks to the nearest deposit of the lowest class of clay its
 skills work and gathers there (each clay scores as it is gathered); with a full pack it goes home through the field and
 deposits the clay at its table; it eats below half its hitpoints. It never shapes clay at a kiln, fights or builds.
-`academy describe stealing-creation` lists every column of the view and every option of the action."""
+`academy describe stealing-creation` lists every column of the view and every option of the action.
+
+A seat sees only the players its client would show; one process runs every seat of the team, so the seats may share
+what they see as players on a call do: a team's twenty Bots are made one after another, so TEAMS[made // 20] is its
+own (the starter keeps nothing in it yet)."""
+
+TEAMS = {}  # what each team's seats share: TEAMS[made // 20]
 
 
 class Bot:
+    made = 0
+
+    def __init__(self):
+        self.team = TEAMS.setdefault(Bot.made // 20, {})  # this seat's team's shared state
+        Bot.made += 1
+
     def step(self, view):
         s, sc, mask = view.self, view.sc, view.mask
         if s.hitpoints < 0.5 and mask["act"][4]:

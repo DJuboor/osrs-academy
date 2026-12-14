@@ -3,13 +3,16 @@ Write a bot for a Clan Wars clan, and hand it in as `/app/bot.py` within 30 minu
 The task is `clan-wars`: RuneScape 2009's Clan Wars as Express plays it (attacks at twice 2009's speed), a war of two
 clans of 20 on the Plateau arena, knock-out (a death is out of the war, to its clan's viewing room), multi-combat and
 safe, each player in a kit the seed draws from the champions' wall. Your bot plays every seat of one clan (one `Bot()`
-a seat); the other clan is a hidden panel bot's. Each tick a seat reads the view (its own state, its focus's, the war's:
-each clan's fighters left and the seven enemies and seven clanmates nearest it) and answers one action (choose a focus
-among the nearest enemies, walk, attack, pray, eat, drink).
+a seat); the other clan is a hidden panel bot's. Each tick a seat reads the view (its own state, its focus's, the war's
+overlay: each clan's fighters left and kills; and the enemies and clanmates in its view: those its client would show,
+within 15 tiles) and answers one action (choose a focus among the enemies in view, walk, attack, pray, eat, drink).
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe clan-wars`.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
+- One process runs every seat of your clan, so its seats may share what they see, as players on a call do: a clan's
+  twenty Bots are made one after another (seat order), and state kept at module level under `made // 20` is that
+  clan's own (the starter's `CLANS`).
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py clan-wars`. The kernel
   (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
 - Measure the bot against the baseline: `academy yardstick /app/bot.py clan-wars` plays it on the task's public practice

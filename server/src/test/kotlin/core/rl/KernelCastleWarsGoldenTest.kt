@@ -165,7 +165,7 @@ class KernelCastleWarsGoldenTest {
             // the nearest one), then that one its focus and its area spells at it (the last mage option open), else a walk at it
             if (role == 8) {
                 val g1 = Castle.GLOBAL.indexOf("barricade_dx"); val bdx = cw[g1]; val bdy = cw[g1 + 1]
-                val k = if (cw[Castle.GLOBAL.indexOf("their_barricades")] > 0) (0 until Castle.SLOTS).firstOrNull { k -> val o = Castle.GLOBAL.size + k * Castle.SLOT.size
+                val k = if (bdx != 0.0 || bdy != 0.0) (0 until Castle.SLOTS).firstOrNull { k -> val o = Castle.GLOBAL.size + k * Castle.SLOT.size
                     cw[o] > 0.5 && cw[o + 1] < 0.5 && kotlin.math.abs(cw[o + 3] - bdx) < 1.5 / Castle.SPAN && kotlin.math.abs(cw[o + 4] - bdy) < 1.5 / Castle.SPAN } else null
                 if (k != null) {
                     val o = Castle.GLOBAL.size + k * Castle.SLOT.size
@@ -178,8 +178,8 @@ class KernelCastleWarsGoldenTest {
             }
             // game 5's sapper (role 9): late on, an explosive potion from the supply room on the enemy barricade in the middle
             if (role == 9 && cw[3] < 0.93) {
-                val g1 = Castle.GLOBAL.indexOf("barricades"); val potion = cw[Castle.GLOBAL.indexOf("explosive_potions")] > 0
-                val bdx = cw[g1 + 4]; val bdy = cw[g1 + 5]
+                val g1 = Castle.GLOBAL.indexOf("barricade_dx"); val potion = cw[Castle.GLOBAL.indexOf("explosive_potions")] > 0
+                val bdx = cw[g1]; val bdy = cw[g1 + 1]
                 val sx = if (bdx > 0.02) 1 else if (bdx < -0.02) -1 else 0; val sy = if (bdy > 0.02) 1 else if (bdy < -0.02) -1 else 0
                 val step = listOf(0 to 1, 1 to 1, 1 to 0, 1 to -1, 0 to -1, -1 to -1, -1 to 0, -1 to 1).indexOf(sx to sy) + 1
                 when {
@@ -191,14 +191,14 @@ class KernelCastleWarsGoldenTest {
                 if (hp < 0.4 && ok("food", 1)) a["food"] = 1
                 return Castle.HEADS.keys.map { a[it] ?: 0 }
             }
-            val g0 = Castle.GLOBAL.indexOf("own_door_health") // then theirs, toolkits, rocks, potions, each catapult broken
+            val g0 = Castle.GLOBAL.indexOf("own_door_broken") // then theirs, toolkits, rocks, potions, each catapult broken
             // the breaker: to Zamorak's door and at it (a click now and then, which starts its hits again); out of the fight
             if (role == 3) {
                 // a barricade first: one from the supply room on the way out, set up where it stands at Zamorak's door
-                val g1 = Castle.GLOBAL.indexOf("barricades"); val carried = cw[g1] > 0
-                if (!carried && cw[g1 + 1] <= 0.0 && ok("act", 9)) a["act"] = 9
-                else if (!carried && cw[g1 + 1] <= 0.0 && ok("walk", 15)) a["walk"] = 15
-                else if (carried && ok("act", 4) && ok("act", 9)) a["act"] = 9
+                val g1 = Castle.GLOBAL.indexOf("barricades"); val carried = cw[g1] > 0; val set = phase.getOrDefault(role, 0) > 0
+                if (!carried && !set && ok("act", 9)) a["act"] = 9
+                else if (!carried && !set && ok("walk", 15)) a["walk"] = 15
+                else if (carried && ok("act", 4) && ok("act", 9)) { a["act"] = 9; phase[role] = 1 }
                 else if (ok("act", 4)) { if (rng.nextInt(10) == 0) a["act"] = 4 } else if (ok("act", 1)) a["act"] = 1 else if (cw[27] < 0.5 && ok("walk", 16)) a["walk"] = 16 else if (ok("walk", 11)) a["walk"] = 11 // their door open: in for the standard
                 if (hp < 0.3 && ok("food", 1)) a["food"] = 1
                 return Castle.HEADS.keys.map { a[it] ?: 0 }
@@ -207,8 +207,8 @@ class KernelCastleWarsGoldenTest {
             // (a rock in hand and its catapult broken: out to fight till a meal frees a slot for a toolkit)
             if (role == 5 && !ok("act", 1) && !(cw[g0 + 5] > 0.5 && cw[g0 + 2] <= 0 && cw[g0 + 3] > 0 && !ok("act", 5) && hp > 0.9)) {
                 val kit = cw[g0 + 2] > 0; val rock = cw[g0 + 3] > 0; val broken = cw[g0 + 5] > 0.5
-                // Saradomin's barricades up and no rock in hand: an explosive potion for them, then a step at the nearest
-                val bars = cw[g0 + 11] > 0 && !rock; val potion = cw[g0 + 4] > 0; val bx = cw[g0 + 13]; val by = cw[g0 + 14]
+                // a Saradomin barricade in view and no rock in hand: an explosive potion for it, then a step at it
+                val bx = cw[g0 + 11]; val by = cw[g0 + 12]; val bars = (bx != 0.0 || by != 0.0) && !rock; val potion = cw[g0 + 4] > 0
                 fun toward(): Int { val sx = if (bx > 0.02) 1 else if (bx < -0.02) -1 else 0; val sy = if (by > 0.02) 1 else if (by < -0.02) -1 else 0
                     return listOf(0 to 1, 1 to 1, 1 to 0, 1 to -1, 0 to -1, -1 to -1, -1 to 0, -1 to 1).indexOf(sx to sy) + 1 }
                 when {
@@ -233,8 +233,8 @@ class KernelCastleWarsGoldenTest {
                 when {
                     bar && atDoor && ok("act", 9) -> a["act"] = 9
                     bar && ok("walk", 16) -> a["walk"] = 16
-                    theirs && !potion && cw[g0 + 10] < 1.0 && ok("act", 9) -> a["act"] = 9
-                    theirs && !potion && cw[g0 + 10] < 1.0 && ok("walk", 15) -> a["walk"] = 15
+                    theirs && !potion && ok("act", 9) -> a["act"] = 9
+                    theirs && !potion && ok("walk", 15) -> a["walk"] = 15
                     ok("act", 7) -> a["act"] = 7
                     !potion && !theirs && ok("walk", 15) -> a["walk"] = 15
                     potion && ok("walk", 18) -> a["walk"] = 18
@@ -244,9 +244,9 @@ class KernelCastleWarsGoldenTest {
             // game 5's barricader (role 7): a barricade from the supply room, set up in the field's middle, then stood on
             // (role 8, Zamorak's, is the hunter casting: its bursts and barrages about its focus take the barricade in)
             if (role == 7 && !ok("act", 1)) {
-                val g1 = Castle.GLOBAL.indexOf("barricades"); val carried = cw[g1] > 0; val placed = cw[g1 + 1] > 0
+                val g1 = Castle.GLOBAL.indexOf("barricades"); val carried = cw[g1] > 0; val placed = phase.getOrDefault(role, 0) > 0
                 when {
-                    carried && kotlin.math.abs(cw[14]) < 0.05 && kotlin.math.abs(cw[15]) < 0.05 && ok("act", 9) -> a["act"] = 9
+                    carried && kotlin.math.abs(cw[14]) < 0.05 && kotlin.math.abs(cw[15]) < 0.05 && ok("act", 9) -> { a["act"] = 9; phase[role] = 1 }
                     carried && ok("walk", 14) -> a["walk"] = 14
                     !carried && !placed && ok("act", 9) -> a["act"] = 9
                     !carried && !placed && ok("walk", 15) -> a["walk"] = 15
@@ -256,7 +256,7 @@ class KernelCastleWarsGoldenTest {
             }
             // the mender: a toolkit from the supply room, then to its own door while it is broken
             if (role == 4 && !ok("act", 1)) {
-                val broken = cw[g0] <= 0.0; val kit = cw[g0 + 2] > 0; val catapult = cw[g0 + 5] > 0.5
+                val broken = cw[g0] > 0.5; val kit = cw[g0 + 2] > 0; val catapult = cw[g0 + 5] > 0.5
                 when {
                     (cw[g0 + 7] > 0 || cw[g0 + 8] > 0.5) && ok("act", 8) -> a["act"] = 8 // a rope in hand goes over first, then the climb
                     cw[g0 + 7] > 0 && cw[18] < 0.5 && ok("walk", 16) -> a["walk"] = 16
@@ -550,11 +550,11 @@ class KernelCastleWarsGoldenTest {
         }
         // the floors' respawning items (Castle.SPAWNS' order): the item, its tile and its respawn's ticks in this world
         for (s in Castle.SPAWNS) out.append("spawn ${s.id} ${s.location.x} ${s.location.y} ${s.location.z} ${s.respawnDuration}\n")
-        // each stair's front candidates in ClimbActionHandler.getDestination's order (the first a teleport may land on and the
-        // way out of it open is the front: a dropped standard on one moves it): its tile and the way's traversal flags
+        // each stair's candidates in ClimbActionHandler.getDestination's order (the first a teleport may land on and the way
+        // out of it open wins: a dropped standard on one moves it): its tile and the way's traversal flags; the front is the
+        // stair's own (where a click walks to), the landing the stair's other end (none for a special ladder's fixed one)
         val traversal = core.game.world.map.Direction::class.java.getDeclaredField("traversal").apply { isAccessible = true }
-        for (t in CastleWarsTeam.values()) for ((j, s) in Castle.STAIRS.getValue(t).withIndex()) {
-            val o = s.scenery()!!
+        fun candidates(kind: String, t: CastleWarsTeam, j: Int, o: Scenery) {
             var sx = o.definition.sizeX; var sy = o.definition.sizeY
             if (o.rotation % 2 != 0) sx = sy.also { sy = sx }
             var dir = core.game.world.map.Direction.forWalkFlag(o.definition.walkingFlag, o.rotation)
@@ -563,9 +563,13 @@ class KernelCastleWarsGoldenTest {
                 val ls = if (dir.toInteger() % 2 != 0) { val x = if (dir.stepX > 0) dir.stepX * sx else dir.stepX; (0 until sy).map { y -> o.location.transform(x, y, 0) } }
                     else { val y = if (dir.stepY > 0) dir.stepY * sy else dir.stepY; (0 until sx).map { x -> o.location.transform(x, y, 0) } }
                 val mask = (traversal.get(dir) as IntArray).fold(0) { m, f -> m or f }
-                for (l in ls) out.append("front ${t.ordinal} $j ${l.x} ${l.y} ${l.z} ${Integer.toHexString(mask)}\n")
+                for (l in ls) out.append("$kind ${t.ordinal} $j ${l.x} ${l.y} ${l.z} ${Integer.toHexString(mask)}\n")
                 dir = core.game.world.map.Direction.get((dir.toInteger() + 1) % 4)
             }
+        }
+        for (t in CastleWarsTeam.values()) for ((j, s) in Castle.STAIRS.getValue(t).withIndex()) {
+            candidates("front", t, j, s.scenery()!!)
+            if (core.game.global.action.SpecialLadders.getDestination(s.at) == null) candidates("land", t, j, ClimbActionHandler.getLadder(s.scenery()!!, !s.up)!!)
         }
         for (t in CastleWarsTeam.values()) for ((j, s) in Castle.STAIRS.getValue(t).withIndex()) {
             val f = s.front(); val d = s.dest()

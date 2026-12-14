@@ -23,18 +23,21 @@ use std::sync::OnceLock;
 
 /// The most seats a game takes: CastleWarsGame has no cap (it balances on people), so 25 a team (Castle.MAX).
 pub const MAX: usize = 50;
-/// The entry's slots: the nearest other players, a fixed width whatever the game's size (Castle.SLOTS).
-pub const SLOTS: usize = 7;
-const TEAM: f64 = 25.0;
+/// The entry's slots: every other player a game holds (Castle.SLOTS), those the seat sees filling them.
+pub const SLOTS: usize = MAX - 1;
+/// The attackers column's scale (Castle.ATTACKERS).
+const ATTACKERS: f64 = 7.0;
 pub const LEG: i32 = 16;
 /// The game's twenty minutes and a little (Castle.BUDGET): the game's end comes first.
 pub const BUDGET: i32 = 2100;
 /// CastleWars.gameTimeMinutes in ticks: the game clock's scale in the entry.
 pub const GAME_TICKS: i32 = 2000;
+/// A minute of ticks (core.tools.ticksPerMinute at the game's 600 ms): the overlay's clock counts them.
+const MINUTE: i32 = 100;
 /// Castle.HEADS: attack, melee, mage, potion, food, karambwan, prayer, walk, target, act.
 pub const HEADS: [usize; 10] = [4, 6, 3, 7, 2, 2, 5, 19, 1 + SLOTS, 20];
-pub const MASKS: usize = 76;
-const GLOBAL: usize = 67 + ROLE_COLS;
+pub const MASKS: usize = 69 + SLOTS;
+const GLOBAL: usize = 61 + ROLE_COLS;
 const SLOT: usize = 19;
 pub const COLS: usize = GLOBAL + SLOT * SLOTS;
 /// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the castlewars entry, the privileged 21.
@@ -42,6 +45,8 @@ pub const ROW: usize = MACRO + COLS + 21;
 const MACRO: usize = 467;
 const OPPONENT: (usize, usize) = (316, 377);
 const FIGHT: (usize, usize) = (384, 444);
+/// events' opponent columns (ate, drank, switched): after its damage dealt and taken
+const EVENTS: usize = 377 + 2;
 pub const INFO: usize = 16;
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
 
@@ -134,10 +139,19 @@ pub type Loc = (i32, i32, i32);
 /// four chunks from where the scene was built, with no step that tick: WalkingQueue.updateRegion) reads the engine's
 /// x and y, its floor aside.
 pub(crate) fn land(p: &mut Fighter, l: Loc) {
-    // a walk click's MovementPulse outlives the climb and paths to its tile on the floor it lands on (the tunnels are plane 0's)
-    p.walk_to.1 += FLOOR * (l.2 - real(p.x, p.y).2);
     p.teleport = Some(kernel(l));
     p.origin = Some((0, if l.1 > 9000 { SHIFT } else { -FLOOR * l.2 }));
+}
+
+/// After a tick's teleports: a walk click's MovementPulse outlives the landing and paths to its tile on the floor it
+/// landed on (the click's x and y; the tunnels are plane 0's), its click taken before the landing or after.
+pub(crate) fn landed(f: &mut Fight) {
+    for p in f.p.iter_mut().filter(|p| p.teleported) {
+        let z = real(p.x, p.y).2;
+        let on = |l: (i32, i32)| (l.0, l.1 + FLOOR * (z - real(l.0, l.1).2));
+        p.walk_to = on(p.walk_to);
+        p.walk_interact = p.walk_interact.map(on);
+    }
 }
 
 /// The kernel's tile of an engine tile, and back (the tunnels' band at y - 5920).
@@ -210,6 +224,8 @@ pub struct Arena {
     burns: [Vec<(i32, i32, i32, i32)>; 2],
     /// each stair's front candidates in ClimbActionHandler.getDestination's order: the tile and its way out's traversal flags
     fronts: [[Vec<(Loc, i32)>; 6]; 2],
+    /// each stair's landing candidates in the same order (none: a special ladder's fixed landing, its dest)
+    lands: [[Vec<(Loc, i32)>; 6]; 2],
     /// the floors' respawning items (GroundSpawnLoader's in the arena, by x, y, id): the item, its tile and its respawn's ticks
     pub spawns: Vec<(i32, Loc, i32)>,
 }
@@ -229,7 +245,7 @@ pub fn arena() -> &'static Arena {
     A.get_or_init(|| {
         let text = include_str!("../../tests/golden/castlewars_data.txt");
         let mut a = Arena { stairs: [[Stair::default(); 6]; 2], barriers: [[((0, 0, 0), 0); 2]; 2], grounds: (0..256 * ROCK_KEYS).map(|_| OnceLock::new()).collect(), base: String::new(), deltas: Default::default(), scars: Default::default(), stands: Default::default(), drops: Default::default(), tables: Default::default(), battlements: Vec::new(), barricade: (0, 0, 0, 6), land: vec![0; ((X1 - X0) * HEIGHT / 64 + 1) as usize],
-            climbs: Vec::new(), mouths: [(0, 0, 0); 4], rocks: Default::default(), walls: Vec::new(), pickaxe: (0, 1), taps: Vec::new(), stones: Vec::new(), burns: Default::default(), fronts: Default::default(), spawns: Vec::new() };
+            climbs: Vec::new(), mouths: [(0, 0, 0); 4], rocks: Default::default(), walls: Vec::new(), pickaxe: (0, 1), taps: Vec::new(), stones: Vec::new(), burns: Default::default(), fronts: Default::default(), lands: Default::default(), spawns: Vec::new() };
         let mut nb = [0usize; 2];
         for line in text.lines() {
             let t: Vec<&str> = line.split_whitespace().collect();
@@ -269,6 +285,7 @@ pub fn arena() -> &'static Arena {
                 Some(&"stone") => a.stones.push(real(n(1), n(2))),
                 Some(&"spawn") => a.spawns.push((n(1), (n(2), n(3), n(4)), n(5))),
                 Some(&"front") => a.fronts[n(1) as usize][n(2) as usize].push(((n(3), n(4), n(5)), i32::from_str_radix(t[6], 16).unwrap())),
+                Some(&"land") => a.lands[n(1) as usize][n(2) as usize].push(((n(3), n(4), n(5)), i32::from_str_radix(t[6], 16).unwrap())),
                 Some(&"kb") => a.burns[n(1) as usize].push((n(2), n(3), i32::from_str_radix(t[4], 16).unwrap(), i32::from_str_radix(t[5], 16).unwrap())),
                 Some(&"battlements") => a.battlements.push((n(1) as usize, n(2), n(3), n(4))),
                 Some(&"table") => a.tables[n(1) as usize].push((n(2), (n(3), n(4), n(5)))),
@@ -393,13 +410,34 @@ fn round(x: f64) -> i32 {
 fn inside(r: (i32, i32, i32, i32), x: i32, y: i32) -> bool {
     (r.0..=r.2).contains(&x) && (r.1..=r.3).contains(&y)
 }
-/// Castle.nearest: the seats of the SLOTS others seat i shows: a standard's carriers first, then the enemies before
-/// its teammates, each on its floor first, by Chebyshev distance, then the lower seat; players out of the game last;
-/// 255 where there is none.
+/// The render (super::sight): each seat's view of the players and of the barricades (NPCs: within 15 tiles each way, kept to 17).
+pub(crate) fn sight(f: &mut Fight) {
+    let n = f.p.len();
+    super::sight::players(f, n, |f, j| real(f.p[j].x, f.p[j].y), |_, _, _| false);
+    let tiles: Vec<Loc> = (0..n).map(|i| real(f.p[i].x, f.p[i].y)).collect();
+    let g = rm(f);
+    let (bars, seen) = (&g.bars, &mut g.seen_bars);
+    seen.resize(n, Vec::new());
+    for (i, w) in seen.iter_mut().enumerate() {
+        w.resize(bars.len().div_ceil(64), 0);
+        for (k, b) in bars.iter().enumerate() {
+            let held = w[k / 64] >> (k % 64) & 1 != 0;
+            let on = !b.gone && super::sight::npc(held, tiles[i], real(b.at.0, b.at.1), false, false);
+            w[k / 64] = w[k / 64] & !(1 << (k % 64)) | (on as u64) << (k % 64);
+        }
+    }
+}
+/// Whether seat i's view holds barricade k.
+fn seen_bar(g: &Game, i: usize, k: usize) -> bool {
+    g.seen_bars.get(i).and_then(|w| w.get(k / 64)).is_some_and(|w| w >> (k % 64) & 1 != 0)
+}
+/// Castle.nearest: the seats of the others seat i sees (super::sight), in its slots: a standard's carriers first, then the
+/// enemies before its teammates, each on its floor first, by Chebyshev distance, then the lower seat; players out of
+/// the game last; 255 where there is none.
 fn nearest(f: &Fight, i: usize) -> [u8; SLOTS] {
     let me = real(f.p[i].x, f.p[i].y);
     let g = r(f);
-    let mut others: Vec<(u8, u8, u8, u8, i32, usize)> = (0..f.p.len()).filter(|&j| j != i).map(|j| {
+    let mut others: Vec<(u8, u8, u8, u8, i32, usize)> = (0..f.p.len()).filter(|&j| j != i && super::sight::sees(f, i, j)).map(|j| {
         let l = real(f.p[j].x, f.p[j].y);
         (!g.playing[j] as u8, !g.carrier.contains(&(j as i8)) as u8, (team(j) == team(i)) as u8, (level(l) != level(me)) as u8, cheb3(l, me), j)
     }).collect();
@@ -478,9 +516,12 @@ pub struct Game {
     pub shield: [i32; MAX],
     /// locked (a climb's, a barrier's) until this tick
     pub lock: [i32; MAX],
-    /// a climb's landing, a barrier's landing and its tick
+    /// a climb's landing; a stepping stone's landing and its tick
     pub climb: [Loc; MAX],
     pub pass: [(Loc, i32); MAX],
+    /// each seat's barrier passes still to land, in order (forceMove's scripts: one lands from its tick on, on a tick its
+    /// player neither stepped nor landed the tick before, finishedMoving, since a walk click's MovementPulse outlives the pass)
+    pub forced: Vec<Vec<(Loc, i32)>>,
     /// the doors open (bit k), each large door's restore count and its pulse's generation
     pub doors: u8,
     /// the doors shut again since the world began (bit k: door k), whose leftover the ground keeps
@@ -517,6 +558,8 @@ pub struct Game {
     /// the barricades, in the order they went up (a chunk's NPCs' order): its team, its tile (kernel y), hitpoints, the
     /// tick its death began (-1: none), gone (cleared)
     pub bars: Vec<Bar>,
+    /// the barricades each seat's view holds (NPCRenderer's), a bit each in bars' order
+    pub seen_bars: Vec<Vec<u64>>,
     /// each tunnel mouth's rocks: WHOLE, LOOSE, CLEAR
     pub mouths: [u8; 4],
     /// each seat's Mine on a mouth's rocks (its queued script): the mouth (-1 none), the rocks' state it swings at
@@ -642,7 +685,7 @@ impl Game {
     fn new(n: usize, game_ticks: i32) -> Game {
         Game { n, running: false, over: false, ticks_left: 0, game_ticks, score: [0; 2], paid: [0; 2], flag: [Flag::Safe; 2], carrier: [-1; 2], dropped: [(0, 0, 0); 2],
             dropped_left: [0; 2], playing: [false; MAX], entered: [-1; MAX], respawn: [(0, 0, 0); MAX], dying: [-1; MAX], shield: [0; MAX], lock: [0; MAX],
-            climb: [(0, 0, 0); MAX], pass: [((0, 0, 0), -1); MAX], doors: 0, scars: 0, door_left: [0; 2], door_gen: [0; 2], captured: [0; MAX], took: [0; MAX], died: [false; MAX], homeward: [false; MAX], raiding: [false; MAX], arrived: 0, shown: [[255; SLOTS]; MAX], door_hp: [DOOR_HP; 2], bash: [Bash { door: -1, weak: 0, next: 0, stage: 0 }; MAX], catapult_broken: [false; 2], catapult_fire: [0; 2], fire_by: [0; 2], rocks: Vec::new(), rope_left: vec![0; arena().battlements.len()], bars: Vec::new(),
+            climb: [(0, 0, 0); MAX], pass: [((0, 0, 0), -1); MAX], forced: vec![Vec::new(); MAX], doors: 0, scars: 0, door_left: [0; 2], door_gen: [0; 2], captured: [0; MAX], took: [0; MAX], died: [false; MAX], homeward: [false; MAX], raiding: [false; MAX], arrived: 0, shown: [[255; SLOTS]; MAX], door_hp: [DOOR_HP; 2], bash: [Bash { door: -1, weak: 0, next: 0, stage: 0 }; MAX], catapult_broken: [false; 2], catapult_fire: [0; 2], fire_by: [0; 2], rocks: Vec::new(), rope_left: vec![0; arena().battlements.len()], bars: Vec::new(), seen_bars: Vec::new(),
             mouths: [WHOLE; 4], mine: [Mine { site: -1, state: 0, weak: 0, next: 0, stage: 0 }; MAX], collapse: [(0, 0, 0); MAX], gen: 0, stone_dir: [0; MAX],
             spawned: vec![true; arena().spawns.len()], hack: [Hack { bar: -1, id: 0, weak: 0, next: 0 }; MAX], roles: [-1; MAX], draw_roles: false, roster: JavaRandom::new(0), drill: 0, goals: [0; 2], goals_paid: [0; 2], froze: [false; 2], tally: [[0; TALLY.len()]; MAX], was_frozen: [false; MAX] }
     }
@@ -743,6 +786,7 @@ pub(crate) fn death_pulse(f: &mut Fight, v: usize) -> bool {
     p.hp = p.fixed[HP];
     p.prayer_points = p.fixed[PRAY] as f64;
     (p.frozen, p.immune, p.poison) = (0, 0, 0);
+    p.update_style(); // openDefaultTabs: WeaponInterface.open's updateStyle (a cast cut short by the death leaves no magic style)
     land(p, to);
     false
 }
@@ -779,6 +823,14 @@ pub(crate) fn clock(f: &mut Fight) {
         if at == tick {
             land(&mut f.p[i], to);
             rm(f).pass[i].1 = -1;
+        }
+        if !f.p[i].moving && !f.p[i].teleported && r(f).forced[i].iter().any(|&(_, at)| at <= tick) {
+            let mut left = std::mem::take(&mut rm(f).forced[i]);
+            for &(to, _) in left.iter().filter(|&&(_, at)| at <= tick) {
+                land(&mut f.p[i], to); // in the queue's order: the last one's landing stands
+            }
+            left.retain(|&(_, at)| at > tick);
+            rm(f).forced[i] = left;
         }
     }
     if !r(f).running {
@@ -1622,13 +1674,22 @@ fn area(l: Loc) -> Option<(i32, i32)> {
 /// with its way out open, else the stair's own tile.
 fn front(g: &Ground, t: usize, k: usize) -> Loc {
     let a = arena();
-    a.fronts[t][k].iter().find(|&&(l, mask)| { let (x, y) = kernel(l); permitted(g, l) && g.clip(x, y) & mask == 0 }).map_or(a.stairs[t][k].at, |c| c.0)
+    open_of(g, &a.fronts[t][k]).unwrap_or(a.stairs[t][k].at)
+}
+/// Where the stair lands now (climbLadder): its other end's first open candidate, or none (the climb leads nowhere); a
+/// special ladder's fixed landing as it is.
+fn landing(g: &Ground, t: usize, k: usize) -> Option<Loc> {
+    let a = arena();
+    if a.lands[t][k].is_empty() { Some(a.stairs[t][k].dest) } else { open_of(g, &a.lands[t][k]) }
+}
+fn open_of(g: &Ground, candidates: &[(Loc, i32)]) -> Option<Loc> {
+    candidates.iter().find(|&&(l, mask)| { let (x, y) = kernel(l); permitted(g, l) && g.clip(x, y) & mask == 0 }).map(|c| c.0)
 }
 
 #[derive(Clone, Copy, Debug)]
 enum Hop {
     Walk(Loc),
-    Climb(Stair),
+    Climb(Option<Loc>),
     Pass(Loc, i32),
     Open(usize),
 }
@@ -1647,7 +1708,6 @@ fn route(g: &Ground, doors: u8, from: Loc, to: Loc) -> Option<Hop> {
             let (at, rot) = if cheb3(bs[1].0, from) < cheb3(bs[0].0, from) { bs[1] } else { bs[0] };
             return Some(if from == at { Hop::Pass(at, rot) } else { Hop::Walk(at) });
         }
-        let st = &arena().stairs[t];
         let stair = if bb.0 == c && (1..=3).contains(&bb.1) && bb.1 > z {
             Some(2 * z as usize)
         } else if bb.0 == c && bb.1 == 4 && z == 0 {
@@ -1658,8 +1718,8 @@ fn route(g: &Ground, doors: u8, from: Loc, to: Loc) -> Option<Hop> {
             None
         };
         if let Some(k) = stair {
-            let (s, front) = (st[k], front(g, t, k));
-            return Some(if from == front { Hop::Climb(s) } else { Hop::Walk(front) });
+            let front = front(g, t, k);
+            return Some(if from == front { Hop::Climb(landing(g, t, k)) } else { Hop::Walk(front) });
         }
         if z == 4 || (bb.0 == c && bb.1 == 4) {
             return None;
@@ -1714,6 +1774,10 @@ impl Fight {
     }
     fn on_floor(&self, i: usize, j: usize) -> bool {
         level(self.at3(i)) == level(self.at3(j))
+    }
+    /// Castle.sees: seat i's view holds j (super::sight).
+    fn sees(&self, i: usize, j: usize) -> bool {
+        super::sight::sees(self, i, j)
     }
     fn carrying(&self, i: usize) -> Option<usize> {
         (0..2).find(|&t| self.cr().carrier[t] == i as i8)
@@ -1784,7 +1848,7 @@ impl Fight {
         }
         let live = self.cw_live(i);
         let o = self.foe(i);
-        let fight = live && self.carrying(i).is_none() && self.on_floor(i, o) && self.cr().playing[o] && !self.cw_dying(o);
+        let fight = live && self.carrying(i).is_none() && self.sees(i, o) && self.cr().playing[o] && !self.cw_dying(o);
         let mut m = [0i8; super::MASKS];
         self.masks(i, &mut m);
         let mut k = 0;
@@ -1804,7 +1868,7 @@ impl Fight {
             }
         }
         let walk = live && self.p[i].frozen_ticks(self.tick) == 0;
-        let near = walk && self.on_floor(i, o);
+        let near = walk && self.sees(i, o);
         put(true);
         for _ in 0..8 {
             put(walk);
@@ -2281,22 +2345,22 @@ impl Fight {
         if self.p[i].frozen_ticks(tick) == 0 && !climbed {
             match w {
                 1..=8 => to = Some((self.p[i].x + DIRS[w as usize - 1].0, self.p[i].y + DIRS[w as usize - 1].1)),
-                9 if self.on_floor(i, o) => to = Some(self.cw_leg(i, (self.p[o].x, self.p[o].y), 1)),
-                10 if self.on_floor(i, o) => to = Some(self.cw_leg(i, (self.p[o].x, self.p[o].y), -1)),
+                9 if self.sees(i, o) => to = Some(self.cw_leg(i, (self.p[o].x, self.p[o].y), 1)),
+                10 if self.sees(i, o) => to = Some(self.cw_leg(i, (self.p[o].x, self.p[o].y), -1)),
                 11..=18 => {
                     let doors = self.cr().doors;
                     match self.goal(i, w).and_then(|g| route(self.ground.unwrap(), doors, self.at3(i), g)) {
                         Some(Hop::Walk(l)) => to = Some(kernel(l)),
-                        Some(Hop::Climb(s)) => {
+                        Some(Hop::Climb(dest)) => {
                             let p = &mut self.p[i];
                             if p.running {
                                 p.stop_combat(tick);
                             }
                             p.q_reset();
-                            // a standard dropped on the landing blocks it: the climb leads nowhere (ClimbActionHandler.getDestination)
-                            if permitted(self.ground.unwrap(), s.dest) {
+                            // standards dropped on every landing block it: the climb leads nowhere (ClimbActionHandler.getDestination)
+                            if let Some(dest) = dest {
                                 let g = rm(self);
-                                (g.lock[i], g.climb[i]) = (tick + 2, s.dest);
+                                (g.lock[i], g.climb[i]) = (tick + 2, dest);
                                 self.q.push(Pulse::CwClimb(i as u8));
                             }
                             moved = true;
@@ -2309,7 +2373,8 @@ impl Fight {
                             }
                             p.q_reset();
                             let g = rm(self);
-                            (g.lock[i], g.pass[i]) = (tick + PASS_LOCK, (end_of(from, at, rot), tick + PASS_LAND));
+                            g.lock[i] = tick + PASS_LOCK;
+                            g.forced[i].push((end_of(from, at, rot), tick + PASS_LAND));
                             moved = true;
                         }
                         Some(Hop::Open(t)) => large_door(self, t),
@@ -2319,7 +2384,7 @@ impl Fight {
                 _ => {}
             }
         }
-        let fight = self.carrying(i).is_none() && self.on_floor(i, o) && !moved;
+        let fight = self.carrying(i).is_none() && self.sees(i, o) && !moved;
         let macro_act = if fight { [a[0], a[1], a[2], a[3], a[4], a[5], 0, 0, a[6], 0] } else { [0, 0, 0, a[3], a[4], a[5], 0, 0, a[6], 0] };
         self.act_walk(i, &macro_act, to);
     }
@@ -2339,9 +2404,10 @@ impl Fight {
         // the walk's end as the engine measures it, its floor aside (a queue's last point from before a climb)
         let (me, last) = (self.at3(i), self.p[i].q_last().map(|s| real(s.x, s.y)));
         row[384 + 52] = (last.map_or(0, |l| cheb((me.0, me.1), (l.0, l.1))).min(7) as f64 / 7.0) as f32;
-        if !self.on_floor(i, f) {
+        if !self.sees(i, f) {
             row[OPPONENT.0..OPPONENT.1].fill(0.0);
             row[FIGHT.0..FIGHT.1].fill(0.0);
+            row[EVENTS..EVENTS + 3].fill(0.0); // the opponent ate, drank, switched
         }
         let (n, me, tick) = (self.p.len(), self.at3(i), self.tick);
         let t = team(i);
@@ -2349,34 +2415,32 @@ impl Fight {
         let rel = |l: Loc| [(l.0 - me.0) as f64 / SPAN, (flat_y(l) - flat_y(me)) as f64 / SPAN, (level(l) - level(me)) as f64 / 3.0];
         let state = |s: Flag| [b(s == Flag::Safe), b(s == Flag::Taken), b(s == Flag::Dropped)];
         let carrying = self.carrying(i);
-        let attackers = (0..n).filter(|&j| j != i && self.enemy(i, j) && self.cw_attacking_on(j, i)).count();
-        let (own, theirs) = (self.flag_at(t), self.flag_at(1 - t));
+        let attackers = (0..n).filter(|&j| j != i && self.enemy(i, j) && self.sees(i, j) && self.cw_attacking_on(j, i)).count();
+        // where each standard is: its stand, where it lies, its carrier (none while the carrier is out of its view)
+        let flag = |t: usize| match g.flag[t] {
+            Flag::Taken if g.carrier[t] >= 0 && g.carrier[t] as usize != i && !self.sees(i, g.carrier[t] as usize) => None,
+            _ => Some(self.flag_at(t)),
+        };
+        let (own, theirs) = (flag(t), flag(1 - t));
         let mut v: Vec<f64> = Vec::with_capacity(GLOBAL);
-        v.extend([b(t == ZAM), b(in_room(t, me)), b(self.cw_dying(i)), g.ticks_left as f64 / GAME_TICKS as f64, g.score[t] as f64 / 5.0, g.score[1 - t] as f64 / 5.0]);
+        // the clock as the team overlay's minutes (varp 380, rounded up) of the game's twenty
+        let minutes = (g.ticks_left.max(0) + MINUTE - 1) / MINUTE;
+        v.extend([b(t == ZAM), b(in_room(t, me)), b(self.cw_dying(i)), minutes as f64 / 20.0, g.score[t] as f64 / 5.0, g.score[1 - t] as f64 / 5.0]);
         v.extend(state(g.flag[t]));
         v.extend(state(g.flag[1 - t]));
         v.extend([b(carrying == Some(1 - t)), b(carrying == Some(t)), (me.0 - MIDDLE.0) as f64 / SPAN, (flat_y(me) - MIDDLE.1) as f64 / SPAN, level(me) as f64 / 3.0,
             b(in_castle(t, me)), b(in_castle(1 - t, me))]);
-        v.extend(rel(own));
-        v.extend(rel(theirs));
+        v.extend(own.map_or([0.0; 3], rel));
+        v.extend(theirs.map_or([0.0; 3], rel));
         v.extend([b(self.cw_locked(i)), b(g.doors >> t & 1 != 0), b(g.doors >> (1 - t) & 1 != 0), b(g.doors >> (2 + t) & 1 != 0), b(g.doors >> (3 - t) & 1 != 0),
-            attackers as f64 / SLOTS as f64, b(self.on_floor(i, f)), self.p[i].count(BANDAGES) as f64 / 10.0]);
-        let health = [g.door_hp[t].max(0) as f64 / DOOR_HP as f64, g.door_hp[1 - t].max(0) as f64 / DOOR_HP as f64, self.p[i].count(TOOLKIT) as f64,
+            attackers as f64 / ATTACKERS, b(self.sees(i, f)), self.p[i].count(BANDAGES) as f64 / 10.0]);
+        v.extend([b(g.door_hp[t] <= 0), b(g.door_hp[1 - t] <= 0), self.p[i].count(TOOLKIT) as f64,
             self.p[i].count(ROCK) as f64, self.p[i].count(POTION) as f64, b(g.catapult_broken[t]), b(g.catapult_broken[1 - t]),
             self.p[i].count(ROPE) as f64, b(battlement_at(self.at3(i)).is_some_and(|k| g.rope_left[k] > 0)),
-            self.p[i].count(BARRICADE) as f64, up(g, t) as f64 / MAX_BARRICADES as f64, up(g, 1 - t) as f64 / MAX_BARRICADES as f64,
-            b(enemy_bar_near(self, i).is_some())];
+            self.p[i].count(BARRICADE) as f64, b(enemy_bar_near(self, i).is_some())]);
         let mk = (self.p[i].x, self.p[i].y);
-        let near = g.bars.iter().filter(|b| !b.gone && b.team as usize == 1 - t && level(real(b.at.0, b.at.1)) == level(me)).min_by_key(|b| cheb(b.at, mk));
-        let bar_at = near.map_or([0.0, 0.0], |b| [(b.at.0 - mk.0) as f64 / SPAN, (b.at.1 - mk.1) as f64 / SPAN]);
-        for k in [t, 1 - t] {
-            v.push((0..n).filter(|&j| g.playing[j] && team(j) == k && !self.cw_dying(j)).count() as f64 / TEAM);
-        }
-        for k in [t, 1 - t] {
-            v.push((0..n).filter(|&j| g.playing[j] && team(j) == k && in_room(k, self.at3(j))).count() as f64 / TEAM);
-        }
-        v.extend(health);
-        v.extend(bar_at);
+        let near = g.bars.iter().enumerate().filter(|(k, b)| !b.gone && b.team as usize == 1 - t && level(real(b.at.0, b.at.1)) == level(me) && seen_bar(g, i, *k)).min_by_key(|(_, b)| cheb(b.at, mk));
+        v.extend(near.map_or([0.0, 0.0], |(_, b)| [(b.at.0 - mk.0) as f64 / SPAN, (b.at.1 - mk.1) as f64 / SPAN]));
         // the tunnels: pickaxes carried, in them, each mouth's rocks, the nearest ladder or trapdoor on its floor
         v.extend([self.p[i].count(PICKAXE) as f64, b(me.1 > 9000)]);
         v.extend(g.mouths.iter().map(|&m| [1.0, 0.5, 0.0][m as usize]));
@@ -2433,6 +2497,7 @@ impl Fight {
         let pulses = self.cr().gen; // the barricades' ids run on from game to game
         let spawned = self.cr().spawned.clone(); // the floors' items lie as they lay
         let mut g = Game::new(n, gt);
+        self.sight.clear(); // a new game's views start empty (Castle.start's)
         (g.gen, g.spawned) = (pulses, spawned);
         (g.roles, g.draw_roles, g.roster, g.drill) = (self.cr().roles, self.cr().draw_roles, self.cr().roster, self.cr().drill);
         // CastleWarsGame.reset: the side doors shut (resetScenery); the large doors as they stand, their restores running on
@@ -2755,11 +2820,11 @@ impl Fight {
                 continue;
             }
             let f = self.foe(i);
-            if self.cr().playing[f] && !self.cw_dying(f) && self.on_floor(i, f) {
+            if self.cr().playing[f] && !self.cw_dying(f) && self.sees(i, f) {
                 continue;
             }
             let me = self.at3(i);
-            let near = (0..n).filter(|&j| self.enemy(i, j) && !self.cw_dying(j) && self.on_floor(i, j)).min_by_key(|&j| (cheb3(self.at3(j), me), j));
+            let near = (0..n).filter(|&j| self.enemy(i, j) && !self.cw_dying(j) && self.sees(i, j)).min_by_key(|&j| (cheb3(self.at3(j), me), j));
             if let Some(j) = near {
                 self.cw_refocus(i, j);
             }
