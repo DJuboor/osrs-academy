@@ -310,8 +310,10 @@ def test_the_advantages_and_the_step_terms_are_ppos():
 @pytest.mark.parametrize("net", [(), EGO], ids=["token", "ego"])
 def test_an_update_learns_what_unifieds_update_learns_from_the_same_rollout(tmp_path, net):
     from rs_rl.unified import Trainer
-    # Given a rollout of the kernel's duels on the fast loop (either network), and the net and optimiser as they stood
-    tr = trainer(tmp_path, "--no-norm-reward", *net)
+    # Given a rollout of the kernel's duels on the fast loop (either network), and the net and optimiser as they stood;
+    # one minibatch of every row, so one Adam step: over several, the token net's update turns a rounding's difference
+    # into one past the bound (a weight moved 1e-7 moves the fast loop's own result up to 2e-4)
+    tr = trainer(tmp_path, "--no-norm-reward", "--minibatch", "1024", *net)
     tr.g.at_speed(1, 3)
     tr.begin()
     for step in range(tr.args.steps):
