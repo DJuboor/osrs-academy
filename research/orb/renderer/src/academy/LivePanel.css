@@ -542,3 +542,18 @@
     height: 13px;
     line-height: 16px;
 }
+
+/* the hover text of an item (ifaces.js's tip) as the client's own tooltip box (rt4 Cs1ScriptRunner): the plain 12 font
+   in black on pale yellow (#ffffa0) inside a black rule, 3 pixels in; over the map's root (the site's .lm-root, z 100),
+   which would otherwise cover it */
+.hstip {
+    z-index: 200;
+    padding: 2px 3px 3px;
+    border: 1px solid #000000;
+    border-radius: 0;
+    background: #ffffa0;
+    color: #000000;
+    box-shadow: none;
+    font: 16px/13px "OSRS Plain", Arial, sans-serif;
+    text-shadow: none;
+}

@@ -78,6 +78,10 @@ function useTabsWidth(): number {
 const Icon = ({ src, title }: { src: string; title?: string }) => (
     <img className="rp-icon" src={`/sprite/${src}.png`} alt="" title={title} draggable={false} />
 );
+/** An item's icon whose name shows at once beside the pointer, as the game's hover text does (ifaces.js's data-tip). */
+const ItemIcon = ({ x }: { x: Item }) => (
+    <img className="rp-icon" src={`/sprite/item/${x.id}.png`} alt="" data-tip={x.name} draggable={false} />
+);
 
 /** What of a pack matters in a fight, by the items' own options: the gear to switch to (Wield, Wear), and the food (Eat)
  *  and potions (Drink) as stacks: the food counted, a potion by the doses left of all its vials. */
@@ -112,8 +116,8 @@ function pack(
 
 /** An item with its count over it in the game's yellow, as the inventory draws a stack. */
 const Stack = ({ x }: { x: Item }) => (
-    <span className="rp-stack" title={`${x.name} x ${x.count}`}>
-        <Icon src={`item/${x.id}`} />
+    <span className="rp-stack" data-tip={`${x.name} x ${x.count}`}>
+        <img className="rp-icon" src={`/sprite/item/${x.id}.png`} alt="" draggable={false} />
         <b>{x.count}</b>
     </span>
 );
@@ -322,7 +326,7 @@ function Fighter(props: {
         return (
             <div className={"rp-fighter rp-line-fighter" + (chosen ? " chosen" : "")}>
                 {name}
-                {w ? <Icon src={`item/${w.id}`} title={w.name} /> : <span className="rp-icon" />}
+                {w ? <ItemIcon x={w} /> : <span className="rp-icon" />}
                 {hp}
             </div>
         );
@@ -354,18 +358,18 @@ function Fighter(props: {
                 </div>
             </div>
             {worn.length > 0 && (
-                <div className="rp-kit" title="Worn">
+                <div className="rp-kit">
                     <span className="rp-kit-label live-dim">Worn</span>
                     {worn.map((x, j) => (
-                        <Icon key={j} src={`item/${x.id}`} title={x.name} />
+                        <ItemIcon key={j} x={x} />
                     ))}
                 </div>
             )}
             {(gear.length > 0 || stacks.length > 0) && (
-                <div className="rp-kit" title="In the pack">
+                <div className="rp-kit">
                     <span className="rp-kit-label live-dim">Pack</span>
                     {gear.map((x, j) => (
-                        <Icon key={j} src={`item/${x.id}`} title={x.name} />
+                        <ItemIcon key={j} x={x} />
                     ))}
                     {stacks.map((x) => (
                         <Stack key={x.name} x={x} />
