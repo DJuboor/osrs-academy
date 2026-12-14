@@ -7,12 +7,13 @@
 # models: skill_success_multiplier 1 among the world's own keys; their agent ports on the host's loopback only), each
 # playing one task at a time: a lockstep world ticks only when its one task steps, so no other task's reset or fight
 # touches it (on a shared world a boss task's env_reset puts every general's chamber back, its neighbours' fights too),
-# and it runs as fast as the bots answer. Each task's baseline (in a task:familiar case bringing that familiar) plays its
-# seeds there and in the kernel, and a task its first seed twice on the engine, which must play the same (not the whole
-# dungeons, jad and zuk); the tasks dealt among PARITY_WORLDS worlds (default 4) side by side, a task's verdict printed
-# as it ends; then the worlds go down. Uncommitted changes are not checked. Exits 1 when a task's scores differ, 2 when
-# the check could not run. Run from the checkout root, sandbox off: `just research rl parity [task...]` (default every
-# task); `just ship` runs it when the commits it ships touch the kernel, the RL platform or the grader.
+# and it runs as fast as the bots answer. Each task's baseline (in a task:familiar case bringing that familiar, in a
+# task:bot case against that panel bot) plays its seeds there and in the kernel, and a task its first seed twice on the
+# engine, which must play the same (not the whole dungeons, jad and zuk); the tasks dealt among PARITY_WORLDS worlds
+# (default 4) side by side, a task's verdict printed as it ends; then the worlds go down. Uncommitted changes are not
+# checked. Exits 1 when a task's scores differ, 2 when the check could not run. Run from the checkout root, sandbox off:
+# `just research rl parity [task...]` (default every task); `just ship` runs it when the commits it ships touch the
+# kernel, the RL platform or the grader.
 set -uo pipefail
 [ -d server/src ] && [ -d research/rl/kernel ] || { echo "parity: run from the checkout root"; exit 2; }
 dev=$(uv run -q --script deploy/config.py which dev) || exit 2   # the home host's config: a public ship's run checks there too
@@ -20,7 +21,7 @@ cfg() { RA_CONFIG=$dev uv run -q --script deploy/config.py "$@"; }
 S=$(cfg get host) R=$(cfg get data_dir)
 [ -n "$S" ] && [ "$S" != local ] || { echo "parity: the dev config's host is local (the check runs on an ssh host: host: <ssh name>)"; exit 2; }
 cfg test-host-check "$S" || exit 2   # never on a machine of players' worlds
-tasks=${*:-zuk jad rise-of-the-six kalphite-king corp kalphite-king:bunyip rise-of-the-six:tortoise castle-wars stealing-creation graardor zilyana graardor:yak graardor:unicorn graardor:tortoise graardor:bunyip duel-kits duel-byok bounty-hunter wilderness fight-pit clan-wars fist-of-guthix}   # the longest first: each world takes the next in turn
+tasks=${*:-zuk jad rise-of-the-six kalphite-king corp kalphite-king:bunyip rise-of-the-six:tortoise castle-wars stealing-creation stealing-creation:sparring graardor zilyana graardor:yak graardor:unicorn graardor:tortoise graardor:bunyip duel-kits duel-byok bounty-hunter wilderness fight-pit clan-wars fist-of-guthix}   # the longest first: each world takes the next in turn
 d=$R/scratch/parity-check r=${R#\~/}/scratch/parity-check repo=$R/repo.git
 t=tree-$(git rev-parse --short HEAD)-$$   # each run its own tree: a run waiting for the lock never touches another's
 full=$(git rev-parse HEAD) url=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@([^/]+)/#https://\1/#')
