@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""A practice opponent for zuk: walks into the glyph's cover and follows it as it moves (the cover's middle, where the
-glyph stands now), prays against magic, drinks a brew below half and a restore at low prayer, and shoots Zuk only."""
+"""A practice opponent for zuk: through the waves it prays against magic and shoots the nearest monster; on Zuk's wave it
+walks into the glyph's cover and follows it as it moves (the cover's middle, where the glyph stands now), prays against
+magic and shoots Zuk only. A brew below half, a restore at low prayer."""
 
 WAYS = {(0, 1): 1, (1, 1): 2, (1, 0): 3, (1, -1): 4, (0, -1): 5, (-1, -1): 6, (-1, 0): 7, (-1, 1): 8}
 
@@ -25,7 +26,9 @@ class Bot:
             act["consume"] = 1
         elif s.prayer < 0.3 and mask["consume"][2]:
             act["consume"] = 2
-        zuk = next((k for k in range(1, 11) if n[f"npc{k}_present"] > 0.5 and n[f"npc{k}_zuk"] > 0.5), 0)
-        if "move" not in act and "tile" not in act and zuk and mask["attack"][zuk]:
-            act["attack"] = zuk
+        up = [k for k in range(1, 11) if n[f"npc{k}_present"] > 0.5]
+        zuk = next((k for k in up if n[f"npc{k}_zuk"] > 0.5), 0)
+        target = zuk if z.present > 0.5 else min(up, key=lambda k: n[f"npc{k}_distance"], default=0)
+        if "move" not in act and "tile" not in act and target and mask["attack"][target]:
+            act["attack"] = target
         return act

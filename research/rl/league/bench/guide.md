@@ -27,9 +27,9 @@ class Bot:
 - `duel-kits`: a 1v1 duel, both sides in one kit drawn from the Duel Arena's kit table (pure, tribrid, NH, main and
   more), as Express plays it. Each private seed is fought from both sides; a win, a loss, or a draw (both die or 1,000
   ticks pass).
-- `jad`: TzTok-Jad at the Fight Cave's last wave, in the 2009 ranged kit. A fight's score is the share of Jad's
-  hitpoints taken, plus 1 and the share of the 1,500-tick budget left for a kill; of two bots on one seed the higher
-  score wins.
+- `jad`: the whole Fight Cave, wave 1 through TzTok-Jad (63), in the 2009 ranged kit. A run that kills Jad scores 2
+  plus the share of the 20,000-tick budget left; one that fails, the waves it cleared plus the share of Jad's hitpoints
+  taken if it reached him, over 63. Of two bots on one seed the higher score wins.
 - `duel-byok`: duel-kits with your own kit: `Bot.kit(build, budget)` returns a loadout's text (as the kernel's
   Build::text writes it) for the seed's build bracket (pure, zerker, main) and budget (1m, 10m, unlimited coins at the
   Grand Exchange's prices), sealed before the fight; one that breaks the rules (`rs_rl.byok`) or none fights in the
@@ -45,8 +45,9 @@ class Bot:
 - `clan-wars`: your bot plays every seat of a clan of twenty (one `Bot()` a seat) in a knock-out war against a panel
   bot's clan; the last clan standing wins, at the 1,000-tick budget the clan with more fighters standing, then the
   hitpoints dealt.
-- `zuk`: TzKal-Zuk in the Inferno's ranged kit; the share of his hitpoints taken, plus 1 and the share of the
-  4,000-tick budget left for a kill.
+- `zuk`: the whole Inferno, wave 1 through TzKal-Zuk (69), in the Inferno's ranged kit. A run that kills Zuk scores 2
+  plus the share of the 80,000-tick budget left; one that fails, the waves it cleared plus the share of Zuk's hitpoints
+  taken if it reached him, over 69.
 - `graardor`, `zilyana`: a trip from the bank to the general's chamber; its kills plus the share of the standing boss
   taken.
 - `corp`: a team of four (one `Bot()` a seat) at the Corporeal Beast for 3,000 ticks; its kills plus the share of the
@@ -58,8 +59,9 @@ A scored task (jad, zuk, the bosses) compares two bots on a seed by their scores
 
 Each task has a measurement: what its score or its result counts, uncapped by any panel.
 
-- `jad`, `zuk`: the kill rate, and the mean ticks a kill takes. A seed's score rises with both: a kill scores above any
-  fight without one, and a faster kill above a slower.
+- `jad`, `zuk`: the completion rate (the boss killed), the mean ticks a completed run takes, and the mean waves a failed
+  run cleared. A seed's score rises with each: a kill scores above any run without one, a faster kill above a slower,
+  and a failed run higher the further it got.
 - `graardor`, `zilyana`, `corp`, `kalphite-king`, `rise-of-the-six`: kills an hour (the kills in the 3,000-tick budget
   at an hour's 6,000 ticks) and the boss damage a tick. A seed's score is the kills plus the share of the standing
   boss taken, so it rises with every kill and every hitpoint.
@@ -100,8 +102,8 @@ top):
 | `castle-wars` | 9 |
 | `stealing-creation` | 3 |
 | `clan-wars` | 26 |
-| `jad` | 120 |
-| `zuk` | 110 |
+| `jad` | 190 |
+| `zuk` | 370 |
 | `graardor` | 37 |
 | `zilyana` | 58 |
 | `corp` | 13 |
@@ -136,7 +138,7 @@ seats them with two practice opponents. It prints a.py's record against b.py and
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
 `/app/starter.py`. The kernel's Rust source is in `/opt/academy-league/kernel` and its Python bindings are the `rs_rl`
-package (`rs_rl.kernel.KernelDuelEnv`, `KernelJadEnv`), for anything practice does not cover.
+package (`rs_rl.kernel.KernelDuelEnv`, `KernelCavesEnv`), for anything practice does not cover.
 
 ## The game's knowledge
 

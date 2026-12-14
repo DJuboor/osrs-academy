@@ -1,6 +1,8 @@
 """The Bench's PvE fights play alike in the kernel and on the engine: each task's baseline on its first practice seeds, graded
 by the kernel (rs_rl.grade.scored) and played on a real-time world as a confirmation plays it (rs_rl.confirm.run), scores
-the same within noise. The engine's rolls are its own, so the two agree in distribution, not fight for fight.
+the same within noise. The engine's rolls are its own, so the two agree in distribution, not fight for fight. jad and zuk
+are whole dungeons, a run a seed played in real time (the Inferno's up to 80,000 ticks: over two hours at the dev world's
+100 ms), so a run of them takes hours at the default seeds.
 
 Runs on the host beside a lockstep world from this tree, not lean, that plays nothing else meanwhile (RS_BENCH_WORLD=
 http://127.0.0.1:7938, ACADEMY_TOKEN its operator token where it has one; RS_BENCH_SEEDS seeds a task, default 8): one
