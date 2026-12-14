@@ -10,7 +10,10 @@ import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.MethodOrderer
+import org.junit.jupiter.api.Order
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestMethodOrder
 import platform.agent.Agents
 import platform.agent.Tools
 import platform.rl.Duel
@@ -25,6 +28,7 @@ import platform.rl.PlayArea
  * it fight (BossTest: a seeded fight in a copy ends as in the real chamber).
  */
 @Suppress("UNCHECKED_CAST")
+@TestMethodOrder(MethodOrderer.OrderAnnotation::class) // the single pair's comparison first, while the world holds no copies but its own
 class PlayAreaTest {
     companion object {
         init {
@@ -103,7 +107,7 @@ class PlayAreaTest {
 
     /** One test, in this order: a reset makes each copy's NPCs again, so the single pair's comparison runs while the
      *  world holds one copy, as a full world holds one fight zone. */
-    @Test fun aDuelInItsCopyOfThePlayAreaEndsTickForTickAsInTheFightZoneAndTwoPairsGetTwoCopies() = world {
+    @Test @Order(1) fun aDuelInItsCopyOfThePlayAreaEndsTickForTickAsInTheFightZoneAndTwoPairsGetTwoCopies() = world {
         PlayArea.forced = emptyList()
         val (ring, ringAt) = fight(41L, 1)
         PlayArea.forced = listOf(Duel.PLAY_AREA)
@@ -120,7 +124,46 @@ class PlayAreaTest {
         assertTrue(Repository.players.none { it != null && it.isActive && it.username in PLAYERS }, "all logged out")
     }
 
-    @Test fun aBossRoomHoldsItsBossAndMinionsFencesAnAgentInAndItFights() = world {
+    /** Two duel sets at once (two env_resets, as two Bench runs make): each pair fights in a copy of its own, the later
+     *  set's reset moves none of the earlier's, and stepped side by side each scores step by step what it scores alone
+     *  (the earlier alone idling the ticks the later's reset took). */
+    @Test @Order(3) fun twoDuelSetsAtOnceEachFightInACopyOfItsOwnAndScoreAsAlone() = world {
+        PlayArea.forced = listOf(Duel.PLAY_AREA)
+        val sets = listOf(PLAYERS.take(2), PLAYERS.drop(2))
+        fun start(names: List<String>) = tool("env_reset", "players" to names, "task" to "duel_macro", "seed" to 41L, "rolls" to 7L)["agents"] as List<Map<String, Any?>>
+        // each seat's reward, ending, damage dealt and taken, step by step, for [names] played by [plan] from their
+        // reset's results [first] (a seat that ended starts over)
+        fun play(names: List<String>, first: List<Map<String, Any?>>, count: Int): List<List<Any?>> {
+            var rs = first
+            return (0 until count).flatMap { step ->
+                val acts = rs.map { r -> if (r["terminated"] == true || r["truncated"] == true) null else plan(r, step) }
+                rs = tool("env_step", "players" to names, "acts" to acts, "ticks" to 1)["agents"] as List<Map<String, Any?>>
+                rs.map { r -> (r["info"] as Map<String, Any?>).let { listOf(r["reward"], r["terminated"], r["truncated"], it["dealt"], it["taken"]) } }
+            }
+        }
+        fun out(names: List<String>) { tool("env_logout", "players" to names); Lockstep.step(5) }
+        val n = 400
+        val a = start(sets[0])
+        val at = Duel.anchor(p(sets[0][0]))
+        val before = GameWorld.ticks
+        val b = start(sets[1])
+        val idle = GameWorld.ticks - before
+        assertTrue(idle > 0, "the world kept its clock for the set still fighting")
+        assertEquals(at, Duel.anchor(p(sets[0][0])), "the later reset left the earlier pair where it fights")
+        assertNotEquals(at, Duel.anchor(p(sets[1][0])), "each set its own copy")
+        val all = play(sets.flatten(), a + b, n).chunked(4)
+        val together = all.flatMap { it.take(2) } to all.flatMap { it.drop(2) }
+        out(sets.flatten())
+        val first = start(sets[0]).also { Lockstep.step(idle) }.let { play(sets[0], it, n) }
+        out(sets[0])
+        val second = play(sets[1], start(sets[1]), n)
+        out(sets[1])
+        assertTrue(together.first.any { it[1] == true } && together.second.any { it[1] == true }, "each set's fight ended")
+        assertEquals(first, together.first, "the earlier set scores as alone")
+        assertEquals(second, together.second, "the later set scores as alone")
+    }
+
+    @Test @Order(2) fun aBossRoomHoldsItsBossAndMinionsFencesAnAgentInAndItFights() = world {
         PlayArea.forced = listOf("gwd-bandos")
         // the world's generator from a seed of this test's own: the fight is a few whip swings against Graardor's
         // defence, and the draws the class's duel test left behind decided whether one landed (an enchanted bolt's
