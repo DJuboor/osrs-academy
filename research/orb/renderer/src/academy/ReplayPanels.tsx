@@ -5,7 +5,7 @@
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { BOSSES, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, marks, rowTitle, shortName, taskName, taskOf } from "./Replay";
+import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, shortName, taskName, taskOf } from "./Replay";
 import { PanelData, SidePanel } from "./SidePanel";
 import { Entity, PHONE } from "./AcademyRenderer";
 import "./ReplayPanel.css";
@@ -22,6 +22,8 @@ export type ReplayRow = {
     winner?: string | null;
     at?: number;
     ticks?: number;
+    /** A Bench run's seed, and the seeds it is of (practice, median or best) in [why] */
+    seed?: number | null;
 };
 /** The list a replay was played from, for Prev and Next. */
 export type Queue = { label: string; items: ReplayRow[] };
@@ -37,15 +39,18 @@ const VIEWS: [ListView, string][] = [
     ["bench", "Bench"],
     ["bot", "Bots"],
 ];
+/** The speeds a replay plays at, as tick rates: the dev world's, Express's, the game's own and a slow one. */
 const SPEEDS: [number, string][] = [
-    [0.25, "¼×"],
-    [0.5, "½×"],
-    [1, "1×"],
-    [2, "2×"],
+    [100, "100 ms"],
+    [400, "400 ms"],
+    [600, "600 ms"],
+    [1000, "1 s"],
 ];
 const LOG_LINES = 5;
 const MARK_PX = 26; // a mark's width on the strip: marks nearer than this fold into one
 
+/** Why a row is listed; a Bench run's seed is in its title, so "practice seed 0" says "practice". */
+const why = (r: ReplayRow) => (r.seed != null ? r.why?.replace(/ seed \d+$/, "") : r.why);
 const wl = (v?: [number, number] | string) => (Array.isArray(v) ? `${v[0]}-${v[1]}` : v || "");
 
 /** Redraws [of]'s panels as it changes (its version, asked every [ms]). */
@@ -236,6 +241,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                                 key={x}
                                 type="button"
                                 className={"live-button" + (replay.speed === x ? " on" : "")}
+                                title={`A tick every ${label}`}
                                 onClick={() => replay.setSpeed(x)}
                             >
                                 {label}
@@ -244,7 +250,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                     </span>
                     <span className="rp-clock live-dim">
                         tick <span className="live-value">{i}</span> / {n - 1} ·{" "}
-                        {((i * replay.tickMs) / 1000).toFixed(1)} s
+                        {((i * replay.speed) / 1000).toFixed(1)} s
                     </span>
                     <button
                         type="button"
@@ -475,8 +481,11 @@ export function ReplayBox({
                                 .filter((r): r is ReplayRow => !!r)
                                 .map((r) => (
                                     <div key={r.id!} className="live-player rp-row" title={r.title} onClick={() => play(r, queue)}>
-                                        <span className="live-name">{rowTitle(r)}</span>
-                                        <span className="live-dim">{r.why}</span>
+                                        <span className="rp-title">
+                                            {r.icon ? <Icon src={`item/${r.icon}`} /> : <span className="rp-icon" />}
+                                            <span className="live-name">{listTitle(r)}</span>
+                                        </span>
+                                        <span className="live-dim">{why(r)}</span>
                                     </div>
                                 ))}
                             <div className="live-step rp-pad">
@@ -513,21 +522,24 @@ export function ReplayNpcs({ replay }: { replay: Replay }): JSX.Element | null {
             {groups.map(([label, g]) => (
                 <div key={label}>
                     <div className="rp-section live-dim">{label}</div>
-                    {g.slice(0, 24).map((e) => (
-                        <div key={e.n} className="rp-fighter rp-npc">
-                            <div className="rp-meter" title={`${e.name}: ${e.hp}/${e.maxHp}`}>
-                                <span className="rp-name" style={{ color: NPC_COLOUR }}>
-                                    {e.name}
-                                </span>
-                                <div className="rp-track hp">
-                                    <i style={{ width: `${(100 * (e.hp ?? 0)) / (e.maxHp || 1)}%` }} />
+                    {g.slice(0, 24).map((e) => {
+                        const name = colName(e.name);
+                        return (
+                            <div key={e.n} className="rp-fighter rp-npc">
+                                <div className="rp-meter" title={`${name.text}: ${e.hp}/${e.maxHp}`}>
+                                    <span className="rp-name" style={{ color: name.colour ?? NPC_COLOUR }}>
+                                        {name.text}
+                                    </span>
+                                    <div className="rp-track hp">
+                                        <i style={{ width: `${(100 * (e.hp ?? 0)) / (e.maxHp || 1)}%` }} />
+                                    </div>
+                                    <span className="live-value">
+                                        {e.hp}/{e.maxHp}
+                                    </span>
                                 </div>
-                                <span className="live-value">
-                                    {e.hp}/{e.maxHp}
-                                </span>
                             </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                     {g.length > 24 && <div className="live-dim rp-pad">and {g.length - 24} more</div>}
                 </div>
             ))}
@@ -598,9 +610,9 @@ export function ReplaysBox(props: {
             >
                 <span className="rp-title">
                     {r.icon ? <Icon src={`item/${r.icon}`} /> : <span className="rp-icon" />}
-                    <span className="live-name">{rowTitle(r)}</span>
+                    <span className="live-name">{listTitle(r)}</span>
                 </span>
-                <span className="live-dim">{r.why}</span>
+                <span className="live-dim">{why(r)}</span>
             </div>
         ));
     const section = (label: string) => <div className="rp-section live-dim">{label}</div>;
@@ -624,7 +636,7 @@ export function ReplaysBox(props: {
                             </span>
                             <span className="live-name">{r.title.split(" v ").map(shortName).join(" v ")}</span>
                         </span>
-                        <span className="live-dim">{r.why}</span>
+                        <span className="live-dim">{why(r)}</span>
                     </div>
                 ))}
                 {section("Worth watching")}

@@ -1,6 +1,6 @@
 // academy: a League replay on the website's map (/map?replay=<id>&world=<w>), in place of the live feed. The world kept
 // every tick of it (its fighters as the feed draws them, any NPCs in it, each fighter's kit when it changed); here it
-// plays tick by tick at ¼× to 2× as the orb's Fights page plays one (research/orb/web/fights.js): the fighters walk,
+// plays tick by tick, a tick every 100 ms to 1 s (the game's 600 ms first), as the orb's Fights page plays one (research/orb/web/fights.js): the fighters walk,
 // animate, take hitsplats (the hitmark sprite 298), show their health bars and overhead prayers and play their spot
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (the orb's two-fighter camera,
@@ -40,6 +40,16 @@ export type Frame = {
     p?: Shot[] | null;
     /** A team game's score when it changed, by team as the game names them (newer replays). */
     s?: Record<string, number> | null;
+    /** Castle Wars' standards by team (the score's keys), on the first frame and when one changed; null unchanged. */
+    f?: Record<string, Standard> | null;
+};
+/** A Castle Wars standard: on its stand, carried (by the entity named), or dropped on a tile. */
+export type Standard = { state: "stand" | "carried" | "dropped"; by?: string; x?: number; y?: number; z?: number };
+/** Each team's stand (CastleWarsTeam: the stand with its standard, the empty stand, the dropped standard; the stand's
+ *  tile) as content/minigame/castlewars has them. */
+const STANDS: Record<string, { full: number; empty: number; dropped: number; at: [number, number, number] }> = {
+    Saradomin: { full: 4902, empty: 4377, dropped: 4900, at: [2429, 3074, 3] },
+    Zamorak: { full: 4903, empty: 4378, dropped: 4901, at: [2370, 3133, 3] },
 };
 /** A projectile: its spot animation, its source and target tiles, whom it flies from and at, its start and end heights
  *  (a quarter of fine units, as the packet carries them), the client cycles until it shows and until it lands, its
@@ -143,6 +153,7 @@ export const BOSSES: Record<string, RegExp> = {
 export type Team = { name: string; colour: string; seats: string[] };
 const TICK_MS = 600;
 const CYCLE_MS = 20; // the client's cycle
+const WARM_TICKS = 16; // a jump runs the client from this many ticks before it (a step back starts it over there)
 const HIT_CYCLES = 70; // a hitsplat shows 70 cycles (rt4 PathingEntity.addHit)
 const BAR_CYCLES = 300; // the health bar 300 cycles after a hit (rt4 Protocol: hitpointsBarVisibleUntil)
 const LAST_TICK_MS = 10000; // the knockout's tick plays on this long once the replay ends: the death falls whole
@@ -245,6 +256,7 @@ export function shortName(raw?: string | null): string {
             (m[4] && m[4] !== "1" ? ` v${m[4]}` : "") +
             (m[5] ? ` #${m[5]}` : "")
         );
+    if (/^r\d+-\S+$/.test(s)) return s; // an RL checkpoint's own name (r39-v4p-s2-u01114)
     const seat = /^(.*[a-z].*) (\d+)$/i.exec(s);
     if (seat && !/ v$/.test(seat[1])) return `${cap(seat[1])} #${seat[2]}`;
     return cap(s);
@@ -259,6 +271,21 @@ export function rowTitle(r: { id?: string | null; title: string; arena?: string;
     if (!r.winner) return b ? `${a} and ${b} drew` : a;
     const w = shortName(r.winner);
     return `${w} beat ${w === a ? b : a}`;
+}
+
+/** A name as the game shows it: the text without its <col=rrggbb> markup, and the colour it opens with (an Ancestral
+ *  Glyph's cyan). */
+export function colName(raw?: string | null): { text: string; colour?: string } {
+    const s = String(raw ?? "");
+    const m = /<col=([0-9a-f]{6})>/i.exec(s);
+    return { text: s.replace(/<\/?col(=[0-9a-f]*)?>/gi, ""), colour: m ? `#${m[1]}` : undefined };
+}
+
+/** A list's row of a Bench run, whose task its list's chip already says: the bot and the seed, "Haiku 5.5 · seed 0"; any
+ *  other row its rowTitle. */
+export function listTitle(r: { id?: string | null; title: string; arena?: string; a?: string; b?: string; winner?: string | null; seed?: number | null }): string {
+    if (!r.a || !(r.id?.startsWith("bench-") || /^[^:]+: /.test(r.title))) return rowTitle(r);
+    return shortName(r.a) + (r.seed != null ? ` · seed ${r.seed}` : "");
 }
 
 /** The kit of each side at every tick (a frame carries a kit only when it changed). */
@@ -373,10 +400,10 @@ export class Replay {
     error = "";
     /** Bumped on any change the panels show. */
     version = 0;
-    /** The tick shown, and how it plays. */
+    /** The tick shown, and how it plays: [speed] the milliseconds a tick takes, the game's own 600 first. */
     i = 0;
     playing = false;
-    speed = 1;
+    speed = TICK_MS;
     /** The fighters (players), a and b first, and their kits, what they did and the fight's log. */
     sides: string[] = [];
     kitAt: (Kit | null)[][] = [];
@@ -413,6 +440,10 @@ export class Replay {
     /** On a jump, the splats the ticks before it left (hitsBefore), for the ones the tick shown draws. */
     private carried?: Map<string, { hits: Hit[]; hitAt: number }>;
     private simTick = -1;
+    /** The standards' scenery shown (standards), as its key. */
+    private locs?: string;
+    /** The first tick the client ran from (its entities face the way that tick has them). */
+    private simFrom = 0;
     private loop = 0;
     private wait = 0; // ms into the current tick
     private turned = false;
@@ -439,10 +470,6 @@ export class Replay {
 
     get frames(): Frame[] {
         return this.body?.frames ?? [];
-    }
-
-    get tickMs(): number {
-        return this.body?.tickMs || TICK_MS;
     }
 
     async load(): Promise<void> {
@@ -504,6 +531,8 @@ export class Replay {
 
     stop(): void {
         if (this.body?.chunks?.length) this.renderer.academySetChunks([]);
+        if (this.locs) this.renderer.academySetLocs(undefined);
+        this.locs = undefined;
         if (this.renderer.academyLive === this) this.renderer.academyLive = undefined;
         this.renderer.academyHoldMaps = false;
         this.renderer.academyTurnOnly = false;
@@ -555,7 +584,29 @@ export class Replay {
             this.step({ ...e, look: e.look ?? (e.id != null ? { npc: e.id } : undefined) }, now);
         }
         for (const k of [...this.tracks.keys()]) if (!here.has(k)) this.tracks.delete(k);
+        this.standards();
         this.version++;
+    }
+
+    /** The scenery the standards leave at the tick shown, as the server changes it: a stand emptied while its standard
+     *  is away, a dropped standard on its tile (a carried one is the carrier's weapon). A replay without the record
+     *  keeps the map's. */
+    private standards(): void {
+        let at: Record<string, Standard> | undefined;
+        for (let k = this.i; k >= 0 && !at; k--) at = this.frames[k]?.f ?? undefined;
+        if (!at && !this.locs) return;
+        const swap: number[][] = [],
+            added: number[][] = [];
+        for (const [team, f] of Object.entries(at ?? {})) {
+            const st = STANDS[team];
+            if (!st || f.state === "stand") continue;
+            swap.push([...st.at, st.full, st.empty]);
+            if (f.state === "dropped" && f.x != null && f.y != null) added.push([st.dropped, f.x, f.y, f.z ?? 0, 10, 0]);
+        }
+        const key = JSON.stringify([swap, added]);
+        if (key === (this.locs ?? JSON.stringify([[], []]))) return;
+        this.locs = key;
+        this.renderer.academySetLocs(swap.length || added.length ? { added, gone: [], swap } : undefined);
     }
 
     toggle(): void {
@@ -577,8 +628,14 @@ export class Replay {
         this.show(i);
     }
 
-    setSpeed(x: number): void {
-        this.speed = x;
+    /** Plays a tick every [ms] milliseconds: the client of a world on that tick, its 20 ms cycles [ms] / 20 a tick. */
+    setSpeed(ms: number): void {
+        if (ms === this.speed) return;
+        this.wait = (this.wait * ms) / this.speed; // as far into the tick shown
+        this.speed = ms;
+        this.simTick = Infinity; // the client starts over at its new cycles a tick (simulate)
+        const hits = this.hitsBefore(this.i + 1); // and the splats with them, slot by slot
+        for (const [n, t] of this.tracks) Object.assign(t, hits.get(n) ?? { hits: [], hitAt: -Infinity });
         this.version++;
     }
 
@@ -669,7 +726,7 @@ export class Replay {
                     ) ??
                     (all.length === 2 ? all.find((o) => o !== e) : undefined);
                 if (!by) continue;
-                const k = by.id != null ? `#${by.name}` : by.n;
+                const k = by.id != null ? `#${colName(by.name).text}` : by.n;
                 dealt.set(k, [...(dealt.get(k) ?? []), ...e.hits.map((h) => h.damage)]);
             }
             for (const [k, hits] of dealt) {
@@ -748,9 +805,9 @@ export class Replay {
         return cycle < h.at + HIT_CYCLES;
     }
 
-    /** Client cycles a tick (20 ms each). */
+    /** Client cycles a tick (20 ms each) at the speed played. */
     private perTick(): number {
-        return Math.round(this.tickMs / CYCLE_MS);
+        return Math.round(this.speed / CYCLE_MS);
     }
 
     /** The client cycle shown now: the tick's first, and the cycles played since. */
@@ -782,15 +839,16 @@ export class Replay {
 
     /** Runs the client up to cycle [cyc] of tick [i]: each tick's update as it arrives, then the cycles to the next
      *  (rt4 client.mainLoop: the server's update is read, then every entity's processEntity once a cycle). A step
-     *  back starts it over from the first tick. */
+     *  back or a jump ahead starts it over [WARM_TICKS] before [i], each entity placed where that tick has it. */
     private simulate(i: number, cyc: number): void {
         const per = this.perTick();
         const target = i * per + cyc;
-        if (this.simTick > i || this.loop > target) {
+        if (this.simTick > i || this.loop > target || i - this.simTick > WARM_TICKS) {
             this.movers.clear();
             this.flying = [];
-            this.simTick = -1;
-            this.loop = 0;
+            this.simTick = Math.max(-1, i - WARM_TICKS);
+            this.simFrom = this.simTick + 1;
+            this.loop = this.simFrom * per;
         }
         const types = this.types;
         while (true) {
@@ -829,11 +887,16 @@ export class Replay {
                     npc?.size || 1,
                     npc ? npc.rotationSpeed : 32,
                     npc ? npc.isClickable : true,
-                    this.tickMs,
+                    this.speed,
                 );
                 m.teleport(e.x, e.y, false);
                 m.level = e.z;
                 this.movers.set(e.n, m);
+            }
+            // a new look's render set (its weapon's stand and walk) from this tick on, as the client's appearance update
+            if (e.look.npc == null) {
+                const bas = this.players.basOf(e.look);
+                if (bas.id !== m.bas.id) m.bas = bas;
             }
             const dx = e.x - m.queueX[0],
                 dy = e.y - m.queueY[0];
@@ -865,10 +928,10 @@ export class Replay {
                 ? all.find((x) => x !== e && (key(x.n) === t || key(x.name) === t))
                 : undefined;
             m.faceEntity = o ? this.movers.get(o.n) : undefined;
-            if (i === 0 && e.dir && DIRECTION[e.dir] !== undefined) {
-                // the way the server had it face when the replay starts
+            if (i === this.simFrom && e.dir && DIRECTION[e.dir] !== undefined) {
+                // the way the server had it face when the client starts
                 m.currentAngle = m.targetAngle = DIRECTION[e.dir];
-            } else if (i === 0 && m.faceEntity) {
+            } else if (i === this.simFrom && m.faceEntity) {
                 // already facing it when the replay starts (it stood so before the first tick)
                 const a =
                     Math.round(
@@ -1001,8 +1064,9 @@ export class Replay {
         // the point the view is of: a place the camera went to, else the held subject (the first seat)
         const t = this.subjects()[0] ?? this.tracks.get(this.sides[0]);
         const p = !this.held && this.place ? { x1: Math.floor(this.place.x), z1: Math.floor(this.place.z), level: this.place.level } : t;
-        // gone (teleported out at the end): the plane drawn where it was stays, so its ground does not drop away
-        if (!p) return this.roofWas ?? (this.roofs ? 3 : 0);
+        // gone (teleported out at the end): the plane drawn where it was stays, so its ground does not drop away; none yet,
+        // with roofs off the ground where the camera aims (a bridge's plane where one is: the Duel Arena's rings)
+        if (!p) return this.roofWas ?? (this.roofs ? 3 : this.aim ? this.drawLevel(Math.floor(this.aim[0]), Math.floor(this.aim[1]), this.aim[2]) : 0);
         if (!this.roofs) return (this.roofWas = this.drawLevel(p.x1, p.z1, p.level));
         const sq: any = this.renderer.mapManager.getMap(
             Math.floor(p.x1 / 64),
@@ -1340,17 +1404,17 @@ export class Replay {
         const n = this.frames.length;
         if (n) {
             // paused, the tick shown plays out and holds; the last plays on while its animations do (the knockout)
-            this.wait += Math.min(deltaTime, 250) * this.speed;
-            while (this.playing && this.wait >= this.tickMs) {
+            this.wait += Math.min(deltaTime, 250);
+            while (this.playing && this.wait >= this.speed) {
                 if (this.i >= n - 1) {
                     this.playing = false;
                     this.version++;
                 } else {
-                    this.wait -= this.tickMs;
+                    this.wait -= this.speed;
                     this.show(this.i + 1);
                 }
             }
-            this.wait = Math.min(this.wait, this.i >= n - 1 ? LAST_TICK_MS : this.tickMs);
+            this.wait = Math.min(this.wait, this.i >= n - 1 ? LAST_TICK_MS : this.speed);
             this.simulate(this.i, Math.floor(this.wait / CYCLE_MS));
         }
         if (n) this.countdown(now);
@@ -1446,7 +1510,7 @@ export class Replay {
 
     /** A side's or NPC's shown name, short: a model and its seat's number ("Sonnet 5.5", then the seat). */
     nameOf(k: string): string {
-        return k.startsWith("#") ? k.slice(1) : shortName(this.body?.labels?.[k] ?? title(k));
+        return k.startsWith("#") ? colName(k.slice(1)).text : shortName(this.body?.labels?.[k] ?? title(k));
     }
 
     /** What is being watched, said short ("Castle Wars · Opus 5.5 v Baseline"). */

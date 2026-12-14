@@ -32,8 +32,9 @@ function readTerrainValue(buffer: ByteBuffer, newFormat: boolean, signed: boolea
 }
 
 /** academy: an instance's scenery over its templates: "added" each [id, x, y, level, type, rotation]; "gone" the
- *  template ids none of it keeps. */
-export type AcademyScenery = { added: number[][]; gone: number[] };
+ *  template ids none of it keeps; "swap" each [x, y, level, from, to], the map's loc [from] at a tile drawn as [to] in
+ *  its shape and turn (the server's SceneryBuilder.replace: a Castle Wars stand while its standard is away). */
+export type AcademyScenery = { added: number[][]; gone: number[]; swap?: number[][] };
 
 /** academy: RT4 SceneGraph.rotateX/rotateY, a tile's place in a chunk turned [rotation] quarter turns. */
 function academyRotateX(rotation: number, y: number, x: number): number {
@@ -160,7 +161,7 @@ export class SceneBuilder {
                 }
                 const offsetX = mx * Scene.MAP_SQUARE_SIZE - baseX;
                 const offsetY = my * Scene.MAP_SQUARE_SIZE - baseY;
-                this.decodeLocs(scene, locData, offsetX, offsetY, locLoadType);
+                this.decodeLocs(scene, locData, offsetX, offsetY, locLoadType, academyScenery?.swap, baseX, baseY);
             }
         }
 
@@ -478,6 +479,9 @@ export class SceneBuilder {
         offsetX: number,
         offsetY: number,
         locLoadType: LocLoadType,
+        swap?: number[][],
+        baseX = 0,
+        baseY = 0,
     ): void {
         const buffer = new ByteBuffer(data);
 
@@ -519,12 +523,15 @@ export class SceneBuilder {
                         collisionMap = scene.collisionMaps[transformedLevel];
                     }
 
+                    const to = swap?.find(
+                        (w) => w[0] === sceneX + baseX && w[1] === sceneY + baseY && w[2] === level && w[3] === id,
+                    )?.[4];
                     this.addLoc(
                         scene,
                         level,
                         sceneX,
                         sceneY,
-                        id,
+                        to ?? id,
                         type,
                         rotation,
                         collisionMap,

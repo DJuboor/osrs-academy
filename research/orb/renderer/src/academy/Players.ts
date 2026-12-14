@@ -173,7 +173,8 @@ export class Players {
         return { seq: seqId, ms };
     }
 
-    /** A spot effect's model at its height, lit as the client lights them. */
+    /** A spot effect's model, lit as the client lights them (rt4 SpotAnimType.constructModel's cached model): posed
+     *  first, then placed (placeSpot). */
     private spot(look: Look): Model | undefined {
         const type = this.spots.load(look.spot!);
         const data = type.modelId != null ? this.models.getModel(type.modelId) : undefined;
@@ -181,7 +182,14 @@ export class Players {
         const m = ModelData.merge([data], 1);
         if (type.recolorFrom) for (let i = 0; i < type.recolorFrom.length; i++) m.recolor(type.recolorFrom[i], type.recolorTo[i]);
         if (type.retextureFrom) for (let i = 0; i < type.retextureFrom.length; i++) m.retexture(type.retextureFrom[i], type.retextureTo[i]);
-        const model = m.light(this.mv.textureLoader, type.ambient + 64, type.contrast + 850, -30, -50, -30);
+        return m.light(this.mv.textureLoader, type.ambient + 64, type.contrast + 850, -30, -50, -30);
+    }
+
+    /** A posed spot effect resized, turned and raised to its height, in that order after its frame as the client does
+     *  (SpotAnimType.constructModel, then Player.render's translate by spotAnimY): done before the pose, a frame's
+     *  origin that no vertex sets (an absolute point) scales and turns the raised model about the wrong place. */
+    private placeSpot(model: Model, look: Look): Model {
+        const type = this.spots.load(look.spot!);
         if (type.widthScale !== 128 || type.heightScale !== 128) model.scale(type.widthScale, type.heightScale, type.widthScale);
         if (type.orientation === 90) model.rotate90();
         else if (type.orientation === 180) model.rotate180();
@@ -357,7 +365,8 @@ export class Players {
             let idle = this.frames(buf, model, idleSeq);
             const walk = this.frames(buf, model, walkSeq);
             if (!idle) {
-                const still = { frames: [buf.addModelAnimFrame(model, false)], framesAlpha: undefined };
+                const shown = look.spot != null ? this.placeSpot(Model.copyAnimated(model, true, true), look) : model;
+                const still = { frames: [buf.addModelAnimFrame(shown, false)], framesAlpha: undefined };
                 idle = still;
             }
             const b: Baked = { ...this.upload(buf), idle, walk, idleSeq, walkSeq, runSeqId: bas?.runSeqId, size: 1, used: 0 };
@@ -462,7 +471,8 @@ export class Players {
                     starts.push(fs.length);
                     lens.push(next === -1 ? 1 : len);
                     for (let t = 0; t < (next === -1 ? 1 : len); t++) {
-                        const m = this.tween(base, type, seq, i, next, t);
+                        let m = this.tween(base, type, seq, i, next, t);
+                        if (look.spot != null) m = this.placeSpot(m, look);
                         fs.push(buf.addModelAnimFrame(m, false));
                         const a = buf.addModelAnimFrame(m, true);
                         alpha.push(a);

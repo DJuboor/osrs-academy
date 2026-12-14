@@ -62,6 +62,14 @@ class LeagueReplaysTest {
     }
 
     @Test
+    fun aBenchRunMadeAgainIsPickedInPlaceOfTheOldOne() {
+        fun bench(id: String, ticks: Int, ago: Long) = linkedMapOf<String, Any?>("id" to id, "source" to "bench", "arena" to "stealing-creation", "a" to "bot",
+            "which" to "practice", "seed" to 0, "at" to now - ago, "ticks" to ticks, "replay" to true)
+        val picks = LeagueReplays.picks(listOf(bench("old-long", 4000, 2 * DAY), bench("new", 2000, DAY)), now).map { it.r["id"] }
+        assertEquals(listOf("new"), picks, "the run made again stands for its task's bot and seeds, however long the old one was")
+    }
+
+    @Test
     fun aBotsFivePicksFollowTheRules() {
         val rs = listOf(
             match("beat-strong", "x/me@1", "x/strong@1", "x/me@1", ra = 1100.0, rb = 1400.0, left = 40, ago = 50),

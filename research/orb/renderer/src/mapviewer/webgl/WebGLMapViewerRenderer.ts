@@ -671,7 +671,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             minimizeDrawCalls: !this.hasMultiDraw,
             loadedTextureIds: this.loadedTextureIds,
             academyChunks: this.academyChunksAbout(mapX, mapY),
-            academyScenery: this.academyChunksAbout(mapX, mapY) && this.academyScenery,
+            academyScenery: this.academyChunksAbout(mapX, mapY) ? this.academyScenery : this.academyLocsAbout(mapX, mapY),
         });
 
         if (mapData) {
@@ -769,6 +769,28 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         this.academyChunks = chunks;
         this.mapManager.academyAllow(new Set(squares));
         this.academySkySquare = -1;
+    }
+
+    /** academy: the map's scenery as the server changed it while a replay plays, outside any instance ("swap" and
+     *  "added" of AcademyScenery: a Castle Wars standard away from its stand, or dropped on a tile). */
+    private academyLocs?: AcademyScenery;
+
+    academySetLocs(locs?: AcademyScenery): void {
+        const at = (l?: AcademyScenery) => [...(l?.swap ?? []).map((w) => [w[0], w[1]]), ...(l?.added ?? []).map((a) => [a[1], a[2]])];
+        const squares = new Set([...at(this.academyLocs), ...at(locs)].map(([x, y]) => getMapSquareId(x >> 6, y >> 6)));
+        this.academyLocs = locs;
+        // the squares they touch are built again: the client's loc change, here a square's scene at a time
+        if (squares.size) this.mapManager.academyAllow(squares);
+    }
+
+    /** academy: the scenery changes within a square, none where it has none. */
+    private academyLocsAbout(mapX: number, mapY: number): AcademyScenery | undefined {
+        const l = this.academyLocs;
+        if (!l) return undefined;
+        const ours = (x: number, y: number) => x >> 6 === mapX && y >> 6 === mapY;
+        const swap = (l.swap ?? []).filter((w) => ours(w[0], w[1]));
+        const added = l.added.filter((a) => ours(a[1], a[2]));
+        return swap.length || added.length ? { added, gone: [], swap } : undefined;
     }
 
     /** academy: the chunks within a square's scene (its tiles and the border the loader builds about them). */
