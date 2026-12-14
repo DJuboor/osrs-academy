@@ -512,19 +512,17 @@ export function ReplayBox({
     );
 }
 
-/** A boss fight's creatures, left under the minimap: the boss and those that fight beside it (a general's bodyguards,
- *  the King's marauders, the Six), then the other creatures about; each with its hitpoints. Nameless ones (the game
- *  shows them no name) are left out. */
+/** A boss fight's own creatures, left under the minimap: the boss and those that fight beside it (a general's
+ *  bodyguards, the King's marauders, the Six), each with its hitpoints as the game's bar over an NPC; the creatures
+ *  about that are no part of the fight are not listed. */
 export function ReplayNpcs({ replay }: { replay: Replay }): JSX.Element | null {
     useVersion(replay);
     const boss = BOSSES[taskOf(replay.body?.task)];
     const npcs = (replay.frames[replay.i]?.n ?? []).filter((e) => e.maxHp && e.name);
-    if (!boss || !npcs.length) return null;
-    const groups: [string, Entity[]][] = [];
+    if (!boss) return null;
     const mine = npcs.filter((e) => boss.test(e.name!)).sort((a, b) => (b.maxHp ?? 0) - (a.maxHp ?? 0));
-    if (mine.length) groups.push([taskName(replay.body?.task), mine]);
-    const rest = npcs.filter((e) => !mine.includes(e));
-    if (rest.length) groups.push([mine.length ? "Others about" : "Creatures about", rest]);
+    if (!mine.length) return null;
+    const groups: [string, Entity[]][] = [[taskName(replay.body?.task), mine]];
     return (
         <div className="rp-npcs live-panel live-box rs-border rs-background">
             {groups.map(([label, g]) => (
