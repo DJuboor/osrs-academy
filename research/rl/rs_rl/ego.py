@@ -199,11 +199,15 @@ def input_names(names: dict) -> dict[str, list[str]]:
     return {"ego": ego, "ent": list(names["actor"]), "priv": priv}
 
 
+GONE = -1 << 40  # widen: an input the new config lacks (stays negative under any offset added to it)
+
+
 def widen(sd: dict, old: dict, new: dict) -> dict:
     """An ego checkpoint's state dict [sd] (config [old]) as one for config [new], each input column, head and option
     found by its name (the configs' `names`, Entity.names; a checkpoint saved without them is given the ones of the
     union it was trained on, rs_rl.unified.legacy_names): a new input's weights are zero and its normaliser fresh (mean
-    0, variance 1), so the net ignores it; a head's layers move to its new place and read the earlier heads' options by
+    0, variance 1), so the net ignores it; an input the new config no longer has (a column the game stopped showing) loses
+    its weights, which changes nothing on a row where it was 0; a head's layers move to its new place and read the earlier heads' options by
     name; a new option's output row is zero (a source's masks shut it where the source lacks it); a new head's layers
     are not in [sd] and keep their initialisation (load with strict=False), and its masks shut it unless a run opens
     it. Every old head draws as it did."""
@@ -213,19 +217,21 @@ def widen(sd: dict, old: dict, new: dict) -> dict:
         raise ValueError(f"not a widening: heads {o_heads} -> {n_heads}, actors {old['actors']} -> {new['actors']}")
     io, inn = input_names(on), input_names(nw)
 
-    def where(o: list[str], n: list[str]) -> np.ndarray:
+    def where(o: list[str], n: list[str], drop: bool = False) -> np.ndarray:
+        """Each of [o]'s places in [n]; with [drop], one [n] lacks is GONE (its weights dropped), else an error."""
         at = {c: i for i, c in enumerate(n)}
         gone = [c for c in o if c not in at]
-        if gone:
+        if gone and not drop:
             raise ValueError(f"not a widening: {gone[:5]} are gone")
-        return np.array([at[c] for c in o], np.int64)
+        return np.array([at.get(c, GONE) for c in o], np.int64)
 
     def put(t: torch.Tensor, idx: np.ndarray, n: int, fill: float = 0.0, dim: int = -1) -> torch.Tensor:
         t = t.movedim(dim, -1)
         w = t.new_full((*t.shape[:-1], n), fill)
-        w[..., torch.as_tensor(idx)] = t
+        keep = idx >= 0
+        w[..., torch.as_tensor(idx[keep])] = t[..., torch.as_tensor(np.flatnonzero(keep))]
         return w.movedim(-1, dim)
-    ego, ent, priv = (where(io[k], inn[k]) for k in ("ego", "ent", "priv"))
+    ego, ent, priv = (where(io[k], inn[k], drop=True) for k in ("ego", "ent", "priv"))
     n_ego, n_ent, n_priv = len(inn["ego"]), len(inn["ent"]), len(inn["priv"])
     d = sd["ego.0.weight"].shape[0] + ENT
     crit = ((np.r_[ego, n_ego + np.arange(ENT), n_ego + ENT + priv], n_ego + ENT + n_priv) if old.get("critic") == "own"
