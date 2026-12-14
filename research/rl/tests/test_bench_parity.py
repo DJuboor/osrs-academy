@@ -38,8 +38,8 @@ SHARE = 0.1
 
 # a task, or task:familiar for its baseline bringing that familiar in place of its own (the graardor baseline brings the
 # steel titan, corp's the unicorn stallion: every other familiar a boss trip offers plays at Graardor, and the team
-# fights' one beside each seat), or task:bot for its baseline against that panel bot (stealing-creation's baseline
-# gathers and fights back only: against the role team's thieves and fighters the game's fighting is compared too)
+# fights' one beside each seat), or task:bot for its baseline against that panel bot, a side that plays otherwise
+# (stealing-creation's role team against gatherers that fight back: raids met, not mirrored)
 TASKS = ["zuk", "zilyana", "jad", "graardor", "kalphite-king", "rise-of-the-six", "corp", "graardor:yak", "graardor:unicorn",
          "graardor:tortoise", "graardor:bunyip", "kalphite-king:bunyip", "rise-of-the-six:tortoise", "duel-kits", "duel-byok",
          "fight-pit", "bounty-hunter", "wilderness", "castle-wars", "fist-of-guthix", "stealing-creation",
