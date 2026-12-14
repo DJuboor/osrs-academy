@@ -51,3 +51,10 @@ def test_a_cave_and_a_team_boss_record_their_graded_trip(task):
     assert rec["result"]["score"] == g.scored(task, [baseline(task)], {**seeds, "n": 1})["baseline"][0]
     hits = [e for f in rec["frames"] for e in f.get("e", []) if e[0] == "h"]
     assert len(rec["frames"]) == rec["ticks"] and hits and all(e[1] < len(rec["frames"][-1]["a"]) for e in hits)
+
+
+def test_stealing_creations_record_names_its_seats_players_and_its_familiar_places_empty():
+    rec = tape.graded("stealing-creation", baseline("stealing-creation"), baseline("stealing-creation"), practice("stealing-creation"))
+    first = rec["frames"][0]["n"]
+    assert sorted(int(k) for k, v in first.items() if v[0] == -1) == list(range(rec["seats"]))
+    assert all(v[0] != -1 for k, v in first.items() if int(k) >= rec["seats"])

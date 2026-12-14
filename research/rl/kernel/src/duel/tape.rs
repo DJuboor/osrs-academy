@@ -59,7 +59,7 @@ pub fn frame(f: &mut Fight) {
             let p = &f.p[i];
             let (x, y, z) = tile(f, i);
             let fam = f.sc.as_deref().and_then(|g| (i >= g.n).then(|| &g.fams[i - g.n]));
-            let id = fam.map_or(-1, |m| if m.class > 0 { crate::stealingcreation::fam_data()[m.class as usize - 1].0 } else { -1 });
+            let id = fam.map_or(-1, |m| if m.class > 0 { crate::stealingcreation::fam_data()[m.class as usize - 1].0 } else { -2 });
             let shown = fam.map_or(true, |m| m.on && !m.invisible);
             Actor { x, y, z, hp: p.hp, max: p.fixed[crate::data::HP], target: if p.attacking() { p.target as i32 } else { -1 }, id, shown,
                 worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv, spec: p.spec_energy, venge: p.venge_at }
