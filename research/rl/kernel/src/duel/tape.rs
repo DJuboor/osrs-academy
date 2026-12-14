@@ -60,7 +60,13 @@ pub fn frame(f: &mut Fight) {
     let actors: Vec<Actor> = (0..f.p.len())
         .map(|i| {
             let p = &f.p[i];
-            let (x, y, z) = tile(f, i, t.frames == 0);
+            // a Stealing Creation seat out of the game (its end sends it to the camp, a tile of the map, not the arena's
+            // own) stands where it last stood in the arena: the record's tiles stay the arena's to its last frame
+            let left = f.sc.as_deref().is_some_and(|g| i < g.n && !g.in_game[i]);
+            let (x, y, z) = match t.last.get(i) {
+                Some(&at) if left => at,
+                _ => tile(f, i, t.frames == 0),
+            };
             let fam = f.sc.as_deref().and_then(|g| (i >= g.n).then(|| &g.fams[i - g.n]));
             let id = fam.map_or(-1, |m| if m.class > 0 { crate::stealingcreation::fam_data()[m.class as usize - 1].0 } else { -2 });
             let shown = fam.map_or(true, |m| m.on && !m.invisible);
@@ -68,6 +74,7 @@ pub fn frame(f: &mut Fight) {
                 worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv, spec: p.spec_energy, venge: p.venge_at }
         })
         .collect();
+    t.last = actors.iter().map(|a| (a.x, a.y, a.z)).collect();
     t.frame(f.tick, &actors, &state(f));
     f.tape = Some(t);
 }
