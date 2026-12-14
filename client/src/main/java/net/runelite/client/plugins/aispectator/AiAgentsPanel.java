@@ -55,9 +55,9 @@ import rt4.AcademyAgents;
  * in red while in danger, else what it is doing in green, Paused or Waiting in yellow, Online, Logged out (yours) or
  * Offline (an agent's) in red, as the friends list colours them. Under the mouse its icon buttons take the status's
  * place, each with its word as the tooltip: Watch, Take over, Pause / Resume and Stop while an AI plays it, else Log in
- * (Hop in the game). The one on the game's stones is lit, its name orange, with its total level, its overall rank and
- * the places climbed since yesterday under it. A right-click picks another world of a character on several, hands one
- * of yours to an agent or takes an agent's back. Every width is measured with the panel's own fonts, so nothing is
+ * (Hop in the game); a click elsewhere on a row an AI plays watches it. The one on the game's stones is lit, its
+ * name orange, with its total level, its overall rank and the places climbed since yesterday under it. A right-click
+ * picks another world of a character on several, hands one of yours to an agent or takes an agent's back. Every width is measured with the panel's own fonts, so nothing is
  * clipped at RuneLite's panel width. RuneLite's dark side-panel look; the spectator's switches are the plugin's config.
  */
 class AiAgentsPanel extends PluginPanel
@@ -313,6 +313,12 @@ class AiAgentsPanel extends PluginPanel
 				right.revalidate();
 			}
 		});
+		if (l.watch)
+		{
+			// a click anywhere but its buttons watches it
+			row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+			clicks(row, () -> actions.watch(c));
+		}
 		return row;
 	}
 
@@ -359,6 +365,7 @@ class AiAgentsPanel extends PluginPanel
 		JLabel b = new JLabel(ICONS.get(a));
 		b.setPreferredSize(new Dimension(ICON, ICON));
 		b.setToolTipText(a.word);
+		b.setName("button");
 		b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		b.addMouseListener(new MouseAdapter()
 		{
@@ -477,6 +484,33 @@ class AiAgentsPanel extends PluginPanel
 			{
 				((JComponent) k).setInheritsPopupMenu(true);
 				hover(row, (JComponent) k, lit);
+			}
+		}
+	}
+
+	/** [r] run by a left click on [c] or anything in it but a button. */
+	private static void clicks(JComponent c, Runnable r)
+	{
+		if ("button".equals(c.getName()))
+		{
+			return;
+		}
+		c.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mousePressed(MouseEvent ev)
+			{
+				if (SwingUtilities.isLeftMouseButton(ev))
+				{
+					r.run();
+				}
+			}
+		});
+		for (Component k : c.getComponents())
+		{
+			if (k instanceof JComponent)
+			{
+				clicks((JComponent) k, r);
 			}
 		}
 	}

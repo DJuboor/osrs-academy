@@ -26,6 +26,9 @@ public final class AcademyWatch {
 	private static String token;
 	/** When the next try at the watch's login goes (on the title screen); 0: now. */
 	private static long nextTry;
+	/** The character this client played before its watch began, and its world: Back to me's; null: none. */
+	private static String home;
+	private static int homeWorld;
 	private static String status = "";
 
 	private AcademyWatch() {
@@ -78,6 +81,10 @@ public final class AcademyWatch {
 		if (t == null) {
 			return "Log in once with Remember me ticked to watch your characters.";
 		}
+		if (!on && client.gameState == 30 && PlayerList.self != null && PlayerList.self.username != null) {
+			home = key(PlayerList.self.username.toString());
+			homeWorld = AcademyHop.currentWorld();
+		}
 		on = true;
 		target = key(name);
 		token = t;
@@ -107,6 +114,22 @@ public final class AcademyWatch {
 		}
 		on = false;
 		return AcademyHop.hopAs(world, key(name), t);
+	}
+
+	/**
+	 * Back to me (the watch's strip): the watch ends and this client logs in as the character it played before the watch,
+	 * else the one the title screen logs in; null, or why it can't.
+	 */
+	public static String backToMe() {
+		String t = token != null ? token : tokenFor();
+		String me = home != null ? home : AcademyLogin.selected();
+		int world = home != null ? homeWorld : AcademyLogin.selectedWorld();
+		if (t == null || me == null) {
+			return "Log in once with Remember me ticked to go back to your character.";
+		}
+		on = false;
+		home = null;
+		return AcademyHop.hopAs(world > 0 ? world : AcademyHop.currentWorld(), key(me), t);
 	}
 
 	/** The player's own Logout (MiniMenu, the Logout tab's door): the watch ends there, not tried again. */

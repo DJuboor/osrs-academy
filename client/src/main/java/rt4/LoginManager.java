@@ -1503,6 +1503,7 @@ public class LoginManager {
 		AcademyXpSetup.draw(); // academy: Configure XP Drops over the game
 		AcademyTests.draw(); // academy: Beta's test box and Tests window over the game
 		AcademyQuestingOrb.draw(); // academy: the Questing world's Speedrun orb
+		AcademyWatchStrip.draw(); // academy: Watching X, Take over, Pause, Back to me on the chatbox
 		if (GlRenderer.enabled) {
 			GlRaster.resetClipRegion();
 		} else {

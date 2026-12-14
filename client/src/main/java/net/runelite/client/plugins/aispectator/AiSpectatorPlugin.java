@@ -264,6 +264,12 @@ public class AiSpectatorPlugin extends Plugin
 		boolean on = name != null && client.getGameState() == GameState.LOGGED_IN;
 		String lit = on ? key(name) : null;
 		int litWorld = on ? rt4.AcademyHop.currentWorld() : 0;
+		if (v != null && v != rt4.AcademyAgents.pinned)
+		{
+			// the watch's strip reads whose AI the watched one is, and whether it is paused, from here
+			rt4.AcademyAgents.last = v;
+			rt4.AcademyAgents.lastFor = v.account;
+		}
 		rt4.AcademyAgents.View view = v;
 		String line = why;
 		SwingUtilities.invokeLater(() -> panel.show(view, line, me, meWorld, inGame, lit, litWorld));
