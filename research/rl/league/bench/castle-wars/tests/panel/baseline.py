@@ -1,117 +1,677 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""The castle-wars baseline, held at 1000: a team that takes the enemy's standard, brings it home, wins its own back
-and guards its stand.
+"""The castle-wars baseline, held at 1000: a clan's team of twenty, each seat a role, playing on what its client shows
+and what its team calls out.
 
-The Bots of a team take their roles in the order they are made: every fourth one made guards its own stand, the
-others go for the enemy's. Every seat takes the standard act whenever it opens (take the enemy's, capture at its own
-stand, pick one up), eats below half its hitpoints and takes four bandages in the respawn room when it carries none;
-beside the enemy's standard with too full a pack to take it (the standard takes the slots of the weapon and shield it
-holds), uses a bandage, eats or drinks (the potion with the fewest doses) to free one.
+The roles, by the order a team's Bots are made (ROLES): two gate keepers, two guards, two flank runners, two
+tunnellers, seven attackers, two healers and three hunters.
 
-The enemy's standard goes home to its stand, and waits there for its own to come back. Its own standard, taken or
-dropped, is the guards' and, once the enemy's is off its stand too, everyone's but that carrier's: each goes to it,
-fights its carrier and picks it up where it lies, and carried, drops it inside its own castle, which sends it home.
-Otherwise a guard holds near its stand (a step off it, its own way, once there) and fights an enemy within six tiles on
-its floor; an attacker goes for the enemy's standard (where it lies, or with its carrier), fighting an enemy within two
-tiles on the way. A fight keeps the weapon it holds until a swing is due into a protect prayer against it, then takes a
-style the focus is not protecting."""
+- Keepers take a barricade and an explosive potion from the supply room and hold the gate: the foot of the stair up to
+  the top floor, where the standard stands. One sets its barricade there, and no one climbs past it; both then hold two
+  tiles off it (a barrage cast on a defender beside it would hit it too). When the team's own carrier is at the gate and
+  no enemy waits by it, a keeper drops its potion there, which blows the barricade up; the carrier climbs, the other
+  keeper sets the gate again, and a keeper short of either restocks. Guards hold the floor below the top, kept off the
+  barricade; hunters and healers hold it with them until the first barricade is up.
+- Flank runners go round by the river's stepping stones (Saradomin's the south-west crossing, Zamorak's the north-east)
+  to the enemy castle's side door, pick its lock and go in by it, the way no one holds.
+- Tunnellers take a pickaxe and an explosive potion, go down their own castle's trapdoor, mine the rocks at the tunnel
+  mouths (a potion where the pickaxe is gone) and climb into the enemy's castle by its ladder; they bring the standard
+  home the same way. One standing by a cave wall that sees an enemy on that wall's mouth brings the wall down on it.
+- Attackers take an explosive potion and go in by the front door (opened where it is shut), blowing up, burning or
+  hacking down the barricades in their way, and fight round their carrier on its way home.
+- Healers bandage hurt teammates beside them and go with the attack.
+- Hunters hold the field's middle and go with a carrier of their own.
 
+Every seat takes the standard act whenever it opens (take the enemy's, capture at its own stand, pick one up), prays
+against the style that hits it, eats, drinks and uses its bandages, takes four bandages in the respawn room, and
+fights the enemy its team has called (a carrier first, then one hitting it, then the most hurt) with a style its focus
+is not protecting. A team shares what its seats see (TEAMS): its carrier, the enemy's carrier, its calls, the gate.
+While its own standard is away the guards, hunters, healers and the attackers not escorting a carrier go after it,
+where they see it or where the team last saw it. The ways it walks by its own steps (to the stones' bank, the side
+door, the trapdoors and through the tunnels) are on the arena's ground, held below as each tile's open steps."""
+import base64
+import collections
+import zlib
+
+SLOTS, SLOT = 49, 19  # the entry's player slots and each one's columns
+TEAM = 20
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1))
 PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}
-SLOTS = 49  # the entry's player slots (p0 to p48), the players in view filling them
 WORN = {1: "weapon_magic", 2: "weapon_ranged", 3: "weapon_melee"}
+PRAY = {0: 3, 1: 2, 2: 1}  # an incoming weapon style (melee, ranged, magic) -> the prayer head's protection
+ROLES = ("keeper",) * 2 + ("guard",) * 2 + ("flank",) * 2 + ("tunneller",) * 2 + ("attacker",) * 7 + ("healer",) * 2 + ("hunter",) * 3
+DIRS = ((0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1))  # walk 1-8, a step each (a walk takes two)
+MID = (2400, 3104)  # the field's middle, the entry's origin
+UNDER = 480  # a tunnel tile's y in the map below: the entry's (under the field) + 480
+# each team's tiles (Saradomin's, Zamorak's): its large doors, the side door, the gate (the foot of the stair up to the
+# top floor, floor 2), its trapdoor down to the tunnels (floor 0) and the ladder up from them, the crossing its flank
+# runners take
+DOORS = ((2426, 3088), (2373, 3119))  # each castle's large doors, the leaf a click opens first
+SIDE_OUT = (((2414, 3073), 3), ((2386, 3134), 7))  # outside each castle's side door, and the walk in through it
+AWAY = (2, 6)  # the way off each gate, towards the stair up from the floor below
+GATE = ((2425, 3077), (2374, 3130))
+TRAPDOOR = ((2430, 3082), (2369, 3125))
+LADDER = ((2430, 3562), (2369, 3605))  # the tunnels' ladders up into each castle (map tiles)
+# where a seat stands to climb each: the trapdoors' and the ladders' tiles beside them
+TRAP_AT = ((2430, 3083), (2369, 3126))
+LADDER_AT = ((2430, 3563), (2369, 3604))
+CROSSING = (((2378, 3083), 1), ((2418, 3126), 5))  # the near bank and the walk off the far end
+MOUTHS = ((2391, 3581), (2401, 3574), (2409, 3583), (2400, 3592))  # each mouth's rocks (2 by 2 from the tile), map tiles
+WALLS = ((2390, 3580), (2390, 3583), (2393, 3580), (2393, 3583), (2399, 3591), (2399, 3594), (2400, 3573), (2400, 3576),
+         (2402, 3591), (2402, 3594), (2403, 3573), (2403, 3576), (2408, 3582), (2408, 3585), (2411, 3582), (2411, 3585))
+WALL_MOUTH = (0, 0, 0, 0, 3, 3, 1, 1, 3, 3, 1, 1, 2, 2, 2, 2)  # the mouth each cave wall brings down
+
+# The arena's ground (castlewars_data.txt): for each tile of x 2360-2439 and of y 3064-3143 (the ground floor) then
+# 3552-3615 (the tunnels, their mouths' rocks cleared), the steps it may take (bit k: DIRS[k]), as the engine's clip flags
+# allow a step.
+X0, X1 = 2360, 2440
+YS = list(range(3064, 3144)) + list(range(3552, 3616))
+YI = {y: i for i, y in enumerate(YS)}
+GROUND = zlib.decompress(base64.b64decode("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"))
+DIST = {}  # each goal's distance field (tile -> steps), made once
+
+
+def opens(x, y):
+    if X0 <= x < X1 and y in YI:
+        return GROUND[(x - X0) * len(YS) + YI[y]]
+    return 0
+
+
+def dist(goal):
+    """Every tile's steps to [goal], the map's own walk."""
+    d = DIST.get(goal)
+    if d is None:
+        d = {goal: 0}
+        q = collections.deque([goal])
+        while q:
+            c = q.popleft()
+            n0 = d[c] + 1
+            for k, (dx, dy) in enumerate(DIRS):
+                n = (c[0] - dx, c[1] - dy)
+                if n not in d and opens(*n) >> k & 1:
+                    d[n] = n0
+                    q.append(n)
+        DIST[goal] = d
+    return d
+
+
+def toward(me, goal):
+    """The walk (1-8) that brings [me] nearest [goal] by the map's walk, two steps a walk (one where the second is shut);
+    0 at it or with no way."""
+    d = dist(goal)
+    here = d.get(me)
+    if here is None or here == 0:
+        return 0
+    best, pick = here, 0
+    for k, (dx, dy) in enumerate(DIRS):
+        if not opens(*me) >> k & 1:
+            continue
+        one = (me[0] + dx, me[1] + dy)
+        two = (one[0] + dx, one[1] + dy)
+        at = d.get(two, 99999) if opens(*one) >> k & 1 else 99999
+        at = min(at, d.get(one, 99999) + 0.5)
+        if at < best:
+            best, pick = at, k + 1
+    return pick
+
+
+TEAMS = {}  # what each team's seats share: TEAMS[made // 20]
 
 
 class Bot:
     made = 0
 
     def __init__(self):
-        self.guards = Bot.made % 4 == 0
-        self.way = Bot.made % 8 + 1  # a guard's step off the stand: its own of the eight ways
-        self.stepped = False
+        self.k = Bot.made % TEAM
+        self.team = TEAMS.setdefault(Bot.made // TEAM, {"calls": {}, "gate": False, "carrier": None, "foe_carrier": None})
         Bot.made += 1
+        self.role = ROLES[self.k]
+        self.deeds = collections.Counter()
+        self.t = 0
+        self.life()
 
-    def attack(self, view, a):
-        """A swing at the focus: the style it holds, unless a swing is due into a prayer against it."""
-        s, o, mask = view.self, view.opponent, view.mask
+    def life(self):
+        """What a seat starts each life with: its plan from the respawn room."""
+        self.stage = "stock"
+        self.last_me, self.last_walk = None, None
+        self.stuck = 0
+        self.last = None
+        self.mining = None
+
+    # ---- the view ----
+
+    def read(self, view):
+        cw = view.castlewars
+        if not hasattr(Bot, "IX"):
+            names = list(cw)
+            Bot.IX = {n: i for i, n in enumerate(names)}
+            Bot.P0 = Bot.IX["p0_present"]
+        a = cw.array
+        ix = Bot.IX
+        self.cw, self.a, self.s, self.o, self.mask, self.view = cw, a, view.self, view.opponent, view.mask, view
+        self.side = int(a[ix["zamorak"]] > 0.5)
+        fl = round(a[ix["floor"]] * 3)
+        x, fy = MID[0] + round(a[ix["x"]] * 32), MID[1] + round(a[ix["y"]] * 32)
+        self.fl, self.me = fl, (x, fy + UNDER if fl < 0 else fy)
+        self.slots = a[Bot.P0:Bot.P0 + SLOTS * SLOT].reshape(SLOTS, SLOT)
+
+    def col(self, name):
+        return float(self.a[Bot.IX[name]])
+
+    def at(self, k):
+        """Slot k's tile (absolute, on the map's y) and floor."""
+        s = self.slots[k]
+        fl = self.fl + round(s[5] * 3)
+        x, fy = self.me[0] + round(s[3] * 32), (self.me[1] - (UNDER if self.fl < 0 else 0)) + round(s[4] * 32)
+        return (x, fy + UNDER if fl < 0 else fy), fl
+
+    def foes(self, reach=99):
+        """The enemies in view on its floor within [reach] tiles, not in their death: (slot, distance)."""
+        out = []
+        for k in range(SLOTS):
+            s = self.slots[k]
+            if s[0] < 0.5:
+                break
+            if s[1] < 0.5 and s[16] < 0.5 and s[6] < 1 and s[6] * 32 <= reach + 0.01:
+                out.append((k, s[6] * 32))
+        return out
+
+    # ---- a fight ----
+
+    def attack(self, a, slot):
+        """A swing at the focus: the style it holds, unless the focus protects against it."""
+        s, o, mask = self.s, self.o, self.mask
         open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
         if not open_:
             return False
-        pick = next((x for x in open_ if s[WORN[x[0]]] > 0.5), None)
-        if pick is None or (s.ticks_to_next_attack * 8 <= 1 and o[PROTECTS[pick[0]]] > 0.5):
-            pick = next((x for x in open_ if not o[PROTECTS[x[0]]]), pick or open_[0])
+        sl = self.slots[slot]
+        prot = {1: sl[10], 2: sl[9], 3: sl[8]}  # the slot's protect magic, missiles, melee
+        pick = next((x for x in open_ if s[WORN[x[0]]] > 0.5 and prot[x[0]] < 0.5), None)
+        if pick is None:
+            free = [x for x in open_ if prot[x[0]] < 0.5]
+            pick = (free or open_)[0]
+            if sl[15] > 0.5 or sl[3] * 32 > 1.5:  # a carrier, or one at range: ice barrage first, where it is open
+                pick = next((x for x in free if x[0] == 1), pick)
         a["attack"] = pick[0]
         if pick[1]:
             a[pick[1]] = pick[2]
         return True
 
-    def fight(self, view, a, want, reach):
-        """Focus [want] (an entry slot) and swing at it within [reach] tiles; whether it swung."""
-        cw, mask = view.castlewars, view.mask
-        if want is None:
+    def fight(self, a, reach):
+        """Fight the best enemy within [reach] tiles on its floor: its own standard's carrier, the team's call, one
+        hitting it, the most hurt; whether it fights."""
+        if self.carrying:
             return False
-        if cw[f"p{want}_focus"] < 0.5:
-            if mask["target"][want + 1]:
-                a["target"] = want + 1
+        foes = self.foes(reach)
+        if not foes:
             return False
-        return cw[f"p{want}_distance"] * 32 <= reach and self.attack(view, a)
+        calls = self.team["calls"]
+        def score(f):
+            k, d = f
+            s = self.slots[k]
+            v = d * 0.2 + s[7] * 3  # near and hurt
+            if s[15] > 0.5:
+                v -= 20  # a carrier
+            if s[14] > 0.5:
+                v -= 1.5  # hitting this seat
+            if s[2] > 0.5:
+                v -= 0.8  # its focus: keep it
+            here, _ = self.at(k)
+            if calls.get((here, self.fl), -9) >= self.t - 1:
+                v -= 2.5
+            return v
+        k, d = min(foes, key=score)
+        here, _ = self.at(k)
+        if len(calls) > 200:
+            for key in [key for key, t in calls.items() if t < self.t - 1]:
+                del calls[key]
+        calls[(here, self.fl)] = self.t
+        if self.slots[k][2] < 0.5:
+            if self.mask["target"][k + 1]:
+                a["target"] = k + 1
+            return True
+        if self.attack(a, k):
+            return True
+        return False
+
+    def keep(self, a):
+        """Prayer, food and potions, every tick."""
+        s, mask = self.s, self.mask
+        styles = [0, 0, 0]
+        for k in range(SLOTS):
+            sl = self.slots[k]
+            if sl[0] < 0.5:
+                break
+            if sl[1] < 0.5 and sl[14] > 0.5:
+                for st in range(3):
+                    styles[st] += sl[11 + st]
+        if max(styles) > 0:
+            want = PRAY[styles.index(max(styles))]
+        elif s.protect_melee > 0.5 or s.protect_missiles > 0.5 or s.protect_magic > 0.5:
+            want = 3 if s.protect_melee > 0.5 else 2 if s.protect_missiles > 0.5 else 1
+        else:
+            want = 0
+        if want and mask["prayer"][want]:
+            a["prayer"] = want
+        elif want == 0 and (s.protect_melee > 0.5 or s.protect_missiles > 0.5 or s.protect_magic > 0.5):
+            for p in (3, 2, 1):
+                if mask["prayer"][p]:
+                    a["prayer"] = p
+                    break
+        hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
+        if hp < 0.55 and mask["food"][1]:
+            a["food"] = 1
+            if hp < 0.35 and mask["karambwan"][1]:
+                a["karambwan"] = 1
+        elif hp < 0.45 and mask["potion"][1]:
+            a["potion"] = 1  # a brew
+        elif s.prayer < 0.12 and (mask["potion"][6] or mask["potion"][2]):
+            a["potion"] = 6 if mask["potion"][6] else 2
+        elif hp < 0.8 and self.col("bandages") > 0 and mask["act"][2] and "act" not in a and self.col("respawn_room") < 0.5:
+            a["act"] = 2
+            self.deeds["bandages_used"] += 1
+
+    # ---- the way ----
+
+    def go(self, a, goal):
+        """A walk toward [goal] (a map tile) by the map; whether it walks."""
+        w = toward(self.me, goal)
+        if w and self.mask["walk"][w]:
+            a["walk"] = w
+            return True
+        return False
+
+    def walk(self, a, w):
+        if self.mask["walk"][w]:
+            a["walk"] = w
+            return True
+        return False
+
+    def take(self, a, act, have):
+        """Its supply room's item by [act] when it has none: there (walk 15) and from the table, a slot freed for it where
+        the pack is full; whether it is still about it (False: it has one, or there is no room to be made)."""
+        if have > 0:
+            return False
+        if self.mask["act"][act]:
+            a["act"] = act
+            return True
+        at = (2427, 3074) if self.side == 0 else (2372, 3133)
+        if self.fl == 0 and max(abs(self.me[0] - at[0]), abs(self.me[1] - at[1])) <= 2:
+            return self.room(a)
+        self.walk(a, 15)
+        return True
+
+    def room(self, a):
+        """A full pack: a slot freed (the potion with the fewest doses, a bite, a bandage); whether it could."""
+        s, mask = self.s, self.mask
+        drinks = [k for k in range(1, 7) if mask["potion"][k]]
+        if drinks:
+            a["potion"] = min(drinks, key=lambda k: s[f"potion_{k}_doses"])
+            return True
+        if mask["food"][1]:
+            a["food"] = 1
+            return True
+        if mask["act"][2] and self.col("bandages") > 0:
+            a["act"] = 2
+            return True
+        return False
+
+    # ---- the tick ----
 
     def step(self, view):
-        s, cw, mask = view.self, view.castlewars, view.mask
+        self.t += 1
+        self.read(view)
+        team, mask = self.team, self.mask
         a = {}
+        if self.col("respawn_room") > 0.5 or self.col("dying") > 0.5:
+            if self.stage != "stock" or self.t == 1:
+                self.life()
+        self.carrying = self.col("carrying_theirs") > 0.5 or self.col("carrying_own") > 0.5
+        if self.fl == 0 and self.me[0] >= 2436 and self.me[1] < 3100:
+            return a  # the lobby: the game not begun
+        # the team's calls: its carrier, the enemy's carrier seen
+        if self.col("carrying_theirs") > 0.5:
+            team["carrier"] = (self.t, self.me, self.fl, self.k)
+        elif team["carrier"] and team["carrier"][3] == self.k:
+            team["carrier"] = None
+        for k in range(SLOTS):
+            sl = self.slots[k]
+            if sl[0] < 0.5:
+                break
+            if sl[15] > 0.5 and sl[1] < 0.5:
+                team["foe_carrier"] = (self.t,) + self.at(k)
+        if self.col("own_safe") > 0.5:
+            team["foe_carrier"] = None
         if mask["act"][1]:
             a["act"] = 1
-        elif cw.respawn_room > 0.5 and cw.bandages < 0.05 and mask["act"][2]:
+        elif (self.col("respawn_room") > 0.5 and self.col("bandages") < 0.05 and mask["act"][2]
+              and self.role not in ("keeper", "tunneller", "flank")):
             a["act"] = 2
-        elif cw.their_safe > 0.5 and cw.their_flag_dz == 0 and max(abs(cw.their_flag_dx), abs(cw.their_flag_dy)) * 32 < 2:
-            # a full pack: the standard takes the hands' slots; a bandage, food or a potion's last dose frees one
-            if mask["act"][2]:
-                a["act"] = 2
-            elif mask["food"][1]:
-                a["food"] = 1
-            else:
-                drinks = [k for k in range(1, 7) if mask["potion"][k]]
-                if drinks:
-                    a["potion"] = min(drinks, key=lambda k: s[f"potion_{k}_doses"])
-        if s.hitpoints < 0.5 * s.max_hitpoints and mask["food"][1]:
-            a["food"] = 1
-        if cw.carrying_theirs > 0.5:  # home with it; the stand's capture waits for its own standard
-            if mask["walk"][11]:
-                a["walk"] = 11
+        self.keep(a)
+        if mask["act"][3] and self.fl == 0:
+            # a large door shut in its way: opened (the enemy's on the way in, its own on the way home)
+            mine = self.col("carrying_theirs") > 0.5 or self.col("carrying_own") > 0.5
+            t = self.side if mine else 1 - self.side
+            door = DOORS[t]
+            shut = self.col("own_doors_open" if mine else "their_doors_open") < 0.5
+            if shut and max(abs(self.me[0] - door[0]), abs(self.me[1] - door[1])) <= 2:
+                a["act"] = 3
+                self.deeds["doors_opened"] += 1
+                return a
+        if self.col("carrying_theirs") > 0.5:
+            self.carry(a)
             return a
-        if cw.carrying_own > 0.5:  # its own castle sends it home
-            if cw.in_own_castle > 0.5 and mask["act"][15]:
+        if self.col("carrying_own") > 0.5:
+            if self.col("in_own_castle") > 0.5 and mask["act"][15]:
                 a["act"] = 15
-            elif mask["walk"][12]:
-                a["walk"] = 12
+            else:
+                self.walk(a, 12)
             return a
-        foes = [k for k in range(SLOTS) if cw[f"p{k}_present"] > 0.5 and cw[f"p{k}_teammate"] < 0.5 and cw[f"p{k}_dying"] < 0.5
-                and cw[f"p{k}_distance"] < 1]  # on its floor
-        nearest = min(foes, key=lambda k: cw[f"p{k}_distance"], default=None)
-        if cw.own_safe < 0.5 and (self.guards or cw.their_safe < 0.5):  # its own standard: after it
-            carrier = next((k for k in foes if cw[f"p{k}_carrying"] > 0.5), None)
-            if self.fight(view, a, carrier, 10) or self.fight(view, a, nearest if nearest is not None and cw[f"p{nearest}_distance"] * 32 <= 2 else None, 2):
-                return a
-            if carrier is not None and cw[f"p{carrier}_focus"] > 0.5 and mask["walk"][9]:
-                a["walk"] = 9
-            elif mask["walk"][13]:
-                a["walk"] = 13
+        own_away = self.col("own_safe") < 0.5
+        escort = self.role == "attacker" and self.k < 11 and team["carrier"]  # four attackers stay with a carrier
+        if own_away and (self.role in ("guard", "hunter", "healer") or (self.role == "attacker" and not escort)):
+            self.recover(a)
             return a
-        if self.guards:
-            near = nearest if nearest is not None and cw[f"p{nearest}_distance"] * 32 <= 6 else None
-            if self.fight(view, a, near, 6):
-                return a
-            if near is not None and cw[f"p{near}_focus"] > 0.5 and mask["walk"][9]:
-                a["walk"] = 9
-            elif cw.own_flag_dz != 0 or max(abs(cw.own_flag_dx), abs(cw.own_flag_dy)) * 32 > 3:
-                self.stepped = False
-                if mask["walk"][12]:
-                    a["walk"] = 12
-            elif not self.stepped and mask["walk"][self.way]:
-                a["walk"], self.stepped = self.way, True
+        if self.role in ("hunter", "healer") and not team["gate"] and self.t < 400:
+            self.guard(a)  # the opening: the top floor held until the gate is up
             return a
-        if self.fight(view, a, nearest if nearest is not None and cw[f"p{nearest}_distance"] * 32 <= 2 else None, 2):
-            return a
-        if mask["walk"][11]:
-            a["walk"] = 11
+        getattr(self, self.role)(a)
         return a
+
+    def recover(self, a):
+        """Its own standard away: fight its carrier, else go where it lies or where the team last saw it."""
+        foes = self.foes()
+        carrier = next((k for k, d in foes if self.slots[k][15] > 0.5), None)
+        if carrier is not None:
+            if self.slots[carrier][2] < 0.5:
+                if self.mask["target"][carrier + 1]:
+                    a["target"] = carrier + 1
+            elif self.slots[carrier][6] * 32 <= 8 and self.attack(a, carrier):
+                return
+            if self.slots[carrier][2] > 0.5 and self.walk(a, 9):
+                return
+        if self.fight(a, 2):
+            return
+        seen = self.team["foe_carrier"]
+        lost = self.col("own_flag_dx") == 0 and self.col("own_flag_dy") == 0  # out of its view
+        if seen and seen[0] >= self.t - 3 and seen[2] == 0 and self.fl == 0 and lost:
+            if self.go(a, seen[1]):
+                return
+        self.walk(a, 13)
+
+    def carry(self, a):
+        """Home with the enemy's standard: by the tunnels where it came that way, else the castles' ways."""
+        if self.role == "tunneller" and self.stage in ("in", "home") and self.tunnel_home(a):
+            return
+        self.walk(a, 11)
+
+    # ---- the roles ----
+
+    def attacker(self, a):
+        if self.stage == "stock":
+            if self.take(a, 7, self.col("explosive_potions")):
+                return
+            self.stage = "go"
+        if self.breach(a):
+            return
+        c = self.team["carrier"]
+        if c and c[0] >= self.t - 2:  # the escort: fights near its carrier, on its way
+            if self.fight(a, 4):
+                return
+        self.walk(a, 11)
+
+    def breach(self, a):
+        """An enemy barricade in the way: a potion on it, else a tinderbox, else an attack."""
+        if self.col("barricade_near") < 0.5:
+            return False
+        for act, deed in ((7, "barricades_blown"), (12, "barricades_lit"), (19, "barricades_hacked")):
+            if self.mask["act"][act] and (act != 7 or self.col("explosive_potions") > 0):
+                a["act"] = act
+                self.deeds[deed] += 1
+                return True
+        return False
+
+    def healer(self, a):
+        mask = self.mask
+        if mask["act"][14] and self.col("bandages") > 0:
+            a["act"] = 14
+            self.deeds["bandages_used"] += 1
+            return
+        if self.fight(a, 2):
+            return
+        self.walk(a, 11)
+
+    def hunter(self, a):
+        if self.fight(a, 6):
+            return
+        if self.team["carrier"]:
+            self.walk(a, 11)
+        elif self.walk(a, 14):
+            pass
+
+    def gate_off(self):
+        """Its distance from its own gate on the floor below the top, else None."""
+        if self.fl != 2 or self.col("in_own_castle") < 0.5:
+            return None
+        gate = GATE[self.side]
+        return max(abs(self.me[0] - gate[0]), abs(self.me[1] - gate[1]))
+
+    def clear(self, a):
+        """Off the barricade's tiles: a barrage cast on a defender beside it would hit it too."""
+        off = self.gate_off()
+        if off is not None and off <= 1 and self.team["gate"]:
+            return self.walk(a, AWAY[self.side])
+        return False
+
+    def guard(self, a):
+        """Below the gate: the floor under the top, fighting what comes up, kept off the barricade."""
+        if self.clear(a):
+            return
+        if self.fight(a, 6):
+            return
+        off = self.gate_off()
+        if off is not None and off <= 4:
+            return
+        self.walk(a, 12)
+
+    def keeper(self, a):
+        """The gate: a barricade on the foot of the stair to the top floor, blown with a potion for its own carrier
+        only when that carrier is at the gate, set again once it has climbed; held from two tiles off."""
+        team, mask = self.team, self.mask
+        bars, pots = self.col("barricades"), self.col("explosive_potions")
+        if self.stage == "stock":
+            if self.take(a, 9, bars) or self.take(a, 7, pots):
+                return
+            self.stage = "gate" if bars + pots > 0 else "full"
+        if self.stage == "full":
+            return self.guard(a)  # no room in the pack for either
+        gate = GATE[self.side]
+        off = self.gate_off()
+        c = team["carrier"]
+        at_gate = bool(c and c[0] >= self.t - 2 and c[2] == 2 and max(abs(c[1][0] - gate[0]), abs(c[1][1] - gate[1])) <= 4)
+        if at_gate and not team.get("waits"):
+            team["waits"] = self.t
+        if not at_gate:
+            team["waits"] = None
+        crowd = any(d <= 4 for k, d in self.foes(6))  # enemies at the gate would climb behind the carrier
+        if at_gate and team["gate"] and pots > 0 and (not crowd or self.t - team["waits"] > 40):
+            if off is not None and off <= 1 and mask["act"][16]:
+                a["act"] = 16  # the gate blown open for its carrier
+                team["gate"] = False
+                self.deeds["gate_opened"] += 1
+                return
+            if off is not None and off <= 4:
+                self.walk(a, 12)
+                return
+        if off == 0 and mask["act"][9] and bars > 0 and not at_gate:
+            a["act"] = 9
+            team["gate"] = True
+            self.deeds["barricades_set"] += 1
+            return
+        if off == 1 and self.last_walk == 12 and self.me == self.last_me:
+            team["gate"] = True  # the foot of the stair refuses it: a barricade stands there
+        self.last_me, self.last_walk = self.me, None
+        if bars == 0 or (pots == 0 and team["gate"]):
+            self.stage = "stock"  # restocks what it lacks
+            self.walk(a, 15)
+            return
+        if team["gate"]:
+            if self.clear(a):
+                return
+            if self.fight(a, 4):
+                return
+            if off is not None and off <= 4:
+                if self.t - team.get("checked", 0) > 60 and off == 2:
+                    team["checked"] = self.t  # still up? a step at it tells
+                    if self.walk(a, 12):
+                        self.last_walk = 12
+                return
+            self.walk(a, 12)
+            return
+        if off is not None and off > 0 and self.fight(a, 1):
+            return
+        if off != 0 and self.walk(a, 12):
+            self.last_walk = 12
+
+    def flank(self, a):
+        """Round by the stepping stones and in by the enemy's side door, its lock picked: the way nobody holds."""
+        if self.stage == "stock":
+            self.stage = "out"
+        if self.stage == "out":
+            bank, off = CROSSING[self.side]
+            if self.fl == 0 and self.me in dist(bank):
+                if self.mask["act"][17] and max(abs(self.me[0] - bank[0]), abs(self.me[1] - bank[1])) <= 1:
+                    a["act"] = 17
+                    self.stage = "stones"
+                    self.deeds["stones_crossed"] += 1
+                    return
+                if self.go(a, bank):
+                    return
+            if self.fight(a, 1):
+                return
+            self.walk(a, 16)
+            return
+        if self.stage == "stones":
+            if self.col("locked") > 0.5:
+                return
+            if self.mask["act"][17]:
+                a["act"] = 17
+                return
+            self.walk(a, CROSSING[self.side][1])
+            self.stage = "side"
+            return
+        if self.stage == "side":
+            door, step = SIDE_OUT[1 - self.side]
+            there = self.fl == 0 and max(abs(self.me[0] - door[0]), abs(self.me[1] - door[1])) <= 1
+            if there and self.mask["act"][3]:
+                a["act"] = 3  # the lock picked (the enemy's own team opens it outright)
+                self.deeds["locks_picked"] += 1
+                return
+            if there and self.col("their_side_open") > 0.5:
+                self.walk(a, step)
+                self.stage = "in"
+                self.deeds["side_door_runs"] += 1
+                return
+            if self.fight(a, 1):
+                return
+            if self.fl == 0 and self.go(a, door):
+                return
+            self.stage = "in"
+        if self.fight(a, 1):
+            return
+        self.walk(a, 11)
+
+    def tunneller(self, a):
+        """Down its trapdoor, through the tunnels (their rocks mined), up into the enemy's castle by its ladder."""
+        if self.stage == "stock":
+            if self.take(a, 11, self.col("pickaxes")) or self.take(a, 7, self.col("explosive_potions")):
+                return
+            self.stage = "down" if self.col("pickaxes") > 0 else "go"
+        if self.stage == "go":
+            return self.attacker(a)
+        if self.fl < 0:
+            if self.dig(a):
+                return
+            if self.collapse(a):
+                return
+            if self.stage == "down":
+                self.stage = "through"
+            if self.climb(a, LADDER[1 - self.side], LADDER_AT[1 - self.side]):
+                if a.get("act") == 10:
+                    self.stage = "in"
+                    self.deeds["tunnel_runs"] += 1
+                return
+            self.stuck += 1
+            if self.stuck > 20:
+                self.stage = "go"
+            return
+        if self.stage == "down":
+            if self.fl == 0 and self.climb(a, TRAPDOOR[self.side], TRAP_AT[self.side]):
+                return
+            self.walk(a, 15)
+            return
+        if self.fight(a, 1):
+            return
+        self.walk(a, 11)
+
+    def dig(self, a):
+        """At a mouth whose rocks stand, the pickaxe on them (no other click while it swings), or a potion."""
+        for k, m in enumerate(MOUTHS):
+            r = self.col(f"rocks_{k}")
+            if r <= 0:
+                continue
+            if max(abs(self.me[0] - m[0]), abs(self.me[0] - m[0] - 1), abs(self.me[1] - m[1]), abs(self.me[1] - m[1] - 1)) > 2:
+                continue
+            near = min(max(abs(self.me[0] - x), abs(self.me[1] - y)) for x in (m[0], m[0] + 1) for y in (m[1], m[1] + 1))
+            if near > 1:
+                continue
+            if self.mining == k and self.t - self.mine_t < 14:
+                return True  # its swings run on
+            if self.view.fight.moving > 0 or self.view.fight.destination_distance > 0:
+                return True  # the walk ends first (a walk's pulse would stop the swings)
+            if self.mask["act"][11] and self.col("pickaxes") > 0:
+                a["act"] = 11
+                if self.mining != k:
+                    self.deeds["rocks_mined"] += 1
+                self.mining, self.mine_t = k, self.t
+                return True
+            if self.mask["act"][7] and self.col("explosive_potions") > 0:
+                a["act"] = 7
+                self.deeds["rocks_blown"] += 1
+                return True
+        self.mining = None
+        return False
+
+    def tunnel_home(self, a):
+        """The enemy's standard home by the tunnels: down the enemy's trapdoor, along them, up its own ladder."""
+        if self.fl < 0:
+            if self.dig(a):
+                return True
+            return self.climb(a, LADDER[self.side], LADDER_AT[self.side])
+        if self.fl == 0 and self.col("in_their_castle") > 0.5:
+            return self.climb(a, TRAPDOOR[1 - self.side], TRAP_AT[1 - self.side])
+        return False
+
+    def climb(self, a, it, beside):
+        """The ladder or trapdoor [it]: climbed within a tile, else a walk to the tile [beside] it; whether it goes."""
+        if max(abs(self.me[0] - it[0]), abs(self.me[1] - it[1])) <= 1 and self.mask["act"][10]:
+            a["act"] = 10
+            return True
+        return self.go(a, beside)
+
+    def collapse(self, a):
+        """A cave wall it stands by brought down on an enemy at that wall's mouth."""
+        if not self.mask["act"][11] or (self.col("pickaxes") == 0 and self.col("explosive_potions") == 0):
+            return False
+        for w, mouth in zip(WALLS, WALL_MOUTH):
+            if max(abs(self.me[0] - w[0]), abs(self.me[1] - w[1])) > 1 or self.col(f"rocks_{mouth}") > 0:
+                continue
+            m = MOUTHS[mouth]
+            if max(abs(self.me[0] - m[0]), abs(self.me[1] - m[1])) <= 2:
+                continue  # it stands on the mouth itself
+            for k, d in self.foes(6):
+                there, _ = self.at(k)
+                if m[0] <= there[0] <= m[0] + 1 and m[1] <= there[1] <= m[1] + 1:
+                    a["act"] = 11
+                    self.deeds["collapses"] += 1
+                    return True
+        return False

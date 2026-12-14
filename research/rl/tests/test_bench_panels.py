@@ -16,11 +16,9 @@ SEEDS = pathlib.Path(os.environ.get("BENCH_SEEDS", "/nonexistent"))
 MARGIN = 100  # Elo points under the baseline's 1000: the baseline expected to score at least 64% against each
 # Panel bots a task's baseline need not clear by MARGIN, and why. In the team games the lagged copy is its baseline a
 # tick late, and a tick barely counts. Stealing Creation's games are long gathering runs that the seed's arena and
-# rosters decide, and the lag costs nothing measurable: the two rate alike. In Castle Wars the baseline beats its lagged copy head to head (about 70% of
-# their games) but the copy plays the rest of the panel as well as the baseline does, so the fit puts it some 80 under.
-# Clan Wars' knock-outs are a brawl of 40 decided by who piles onto whom: a tick late changes no pile, and the copy
-# rates about even with its baseline.
-EXEMPT = {"stealing-creation": {"lagged"}, "castle-wars": {"lagged"}, "clan-wars": {"lagged"}}
+# rosters decide, and the lag costs nothing measurable: the two rate alike. Clan Wars' knock-outs are a brawl of 40
+# decided by who piles onto whom: a tick late changes no pile, and the copy rates about even with its baseline.
+EXEMPT = {"stealing-creation": {"lagged"}, "clan-wars": {"lagged"}}
 
 
 def panel_ratings(task: str, threads: int = 8) -> dict[str, float]:
