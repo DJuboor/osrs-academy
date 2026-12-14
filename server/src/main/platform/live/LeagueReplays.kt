@@ -392,10 +392,12 @@ object LeagueReplays {
 
     private fun near(a: core.game.world.map.Location, b: core.game.world.map.Location) = a.z == b.z && Math.abs(a.x - b.x) <= RADIUS && Math.abs(a.y - b.y) <= RADIUS
 
-    /** One tick of [s]: [seated] (its seats online), the players of [online] near any of them, and the NPCs near them. */
+    /** One tick of [s]: [seated] (its seats online), the players of [online] near any of them, and the NPCs near them (a
+     *  boss task's bystanders only those in its room: [room]). */
     internal fun frame(s: Scene, seated: List<Player>, online: List<Player>, shot: List<Map<String, Any?>> = emptyList()) {
-        val around = (seated + online.filter { p -> seated.any { near(it.location, p.location) } }).distinct()
-        val npcs = Repository.renderableNpcs.filter { n -> n.isActive && !n.isInvisible && seated.any { near(it.location, n.location) } }
+        val room = room(seated)
+        val around = (seated + online.filter { p -> seated.any { near(it.location, p.location) } && room?.invoke(p) != false }).distinct()
+        val npcs = Repository.renderableNpcs.filter { n -> n.isActive && !n.isInvisible && seated.any { near(it.location, n.location) } && room?.invoke(n) != false }
         val kits = HashMap<String, Map<String, Any?>>()
         for (p in seated) {
             val k = Views.kit(p)
@@ -417,6 +419,18 @@ object LeagueReplays {
         val foe = s.meta["opponent"]?.toString()
         if (s.stopAt == Int.MAX_VALUE && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))
             s.stopAt = s.frames.size + FALL
+    }
+
+    /** A boss task's room: an NPC is kept while it is one of a seat's fight (its boss and the others its room holds, a
+     *  staged fight's as they come) or stands in a general's chamber; null where no seat fights a boss (every NPC near a
+     *  seat), so a trip's walk past the dungeon's other monsters keeps none of them. */
+    private fun room(seated: List<Player>): ((core.game.node.entity.Entity) -> Boolean)? =
+        seated.mapNotNull { platform.rl.Env.episode(it.username.lowercase().replace(' ', '_'))?.fight }.takeIf { it.isNotEmpty() }?.let(::inRoom)
+
+    /** Whether a player or NPC is in one of [fights]' rooms: one of a fight's own NPCs anywhere, else in a general's
+     *  chamber, or a team stage's instance (its boss's region). */
+    internal fun inRoom(fights: List<platform.rl.Boss.Fight>): (core.game.node.entity.Entity) -> Boolean = { e ->
+        fights.any { f -> f.npcs.any { it === e } || if (f.g.stage == null) f.chamber.insideBorder(e.location) else f.npcs[0]?.location?.regionId == e.location.regionId }
     }
 
     /** An NPC as a replay keeps it: the feed's row, which way it faces and whom it fights. */

@@ -206,6 +206,18 @@ class LeagueReplaysTest {
     }
 
     @Test
+    fun aBossTasksSceneKeepsOnlyTheNpcsInItsRoom() {
+        val f = platform.rl.Boss.Fight() // General Graardor's own chamber
+        val sergeant = NPC.create(6263, Location.create(2870, 5360, 2)) // Sergeant Steelwill, in the chamber
+        val outside = NPC.create(6276, Location.create(2855, 5350, 2)) // a spiritual ranger in the stronghold, past the door
+        val room = LeagueReplays.inRoom(listOf(f))
+        assertTrue(room(sergeant), "an NPC standing in the chamber")
+        assertFalse(room(outside), "the stronghold's monsters outside it, however near a seat")
+        f.npcs[1] = outside
+        assertTrue(room(outside), "one of the fight's own NPCs wherever it stands")
+    }
+
+    @Test
     fun aKitCarriesItsLevelsAndItsFamiliarsPack() {
         content.skill.summoning.PackYakNPC().newInstance(null)
         val p = TestUtils.getMockPlayer("kitseat")
