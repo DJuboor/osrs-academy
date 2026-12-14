@@ -13,15 +13,18 @@ pub fn on(f: &mut Fight, on: bool) {
     f.tape = on.then(Tape::new);
 }
 
-fn tile(f: &Fight, i: usize) -> (i32, i32, i32) {
+/// Actor [i]'s tile; on a record's [first] frame where a pending teleport lands it (a Stealing Creation seat is kitted
+/// at the camp and goes into the arena on the first tick: the fight starts there, where a world stages it).
+fn tile(f: &Fight, i: usize, first: bool) -> (i32, i32, i32) {
     let p = &f.p[i];
+    let (x, y) = if first { p.teleport.unwrap_or((p.x, p.y)) } else { (p.x, p.y) };
     if f.cw.is_some() {
-        return crate::castlewars::real(p.x, p.y);
+        return crate::castlewars::real(x, y);
     }
     if f.fog.is_some() {
-        return (p.x + 1663, p.y + 5694, 0);
+        return (x + 1663, y + 5694, 0);
     }
-    (p.x, p.y, 0)
+    (x, y, 0)
 }
 
 /// The minigame's state as drawn: Castle Wars' score and standards (each 0 on its stand, 1 carried, 2 dropped; its
@@ -57,7 +60,7 @@ pub fn frame(f: &mut Fight) {
     let actors: Vec<Actor> = (0..f.p.len())
         .map(|i| {
             let p = &f.p[i];
-            let (x, y, z) = tile(f, i);
+            let (x, y, z) = tile(f, i, t.frames == 0);
             let fam = f.sc.as_deref().and_then(|g| (i >= g.n).then(|| &g.fams[i - g.n]));
             let id = fam.map_or(-1, |m| if m.class > 0 { crate::stealingcreation::fam_data()[m.class as usize - 1].0 } else { -2 });
             let shown = fam.map_or(true, |m| m.on && !m.invisible);
