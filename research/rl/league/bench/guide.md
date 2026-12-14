@@ -52,6 +52,10 @@ class Bot:
 - `corp`: a team of four (one `Bot()` a seat) at the Corporeal Beast for 3,000 ticks; its kills plus the share of the
   standing Beast taken.
 
+A boss trip (graardor, zilyana, corp, kalphite-king, rise-of-the-six) brings a familiar as part of its kit: `Bot.familiar(self)` returns its name (a
+pack yak, a unicorn stallion, a steel titan, a war tortoise, a bunyip: the task's instruction lists those it offers), or
+None for none. The Fight Caves and the Inferno take none, as the game refuses a follower there.
+
 A scored task (jad, zuk, the bosses) compares two bots on a seed by their scores, the higher winning.
 
 ## The measurement

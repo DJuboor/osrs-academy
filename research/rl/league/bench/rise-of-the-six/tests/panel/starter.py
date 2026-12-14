@@ -6,12 +6,16 @@ shark below half its hitpoints, drinks a prayer potion under 25 prayer, steps of
 attacks the weakest brother it may that is not shielded (Dharok soaking, Ahrim in flight) with the main set, crossing
 the rift by the portal when none on its side is left. It never answers a bind, a pin or a spear, and never uses the
 special.
+Its seats bring no familiar: `familiar` names the one they bring (the task's instruction lists them).
 `academy describe rise-of-the-six` lists every column of the view and every option of the action."""
 
 SLOTS = ("boss", "guard_1", "guard_2", "guard_3", "guard_4", "guard_5")
 
 
 class Bot:
+    def familiar(self):
+        return None
+
     def step(self, view):
         s, n, mask = view.self, view.npcs, view.mask
         act = {}

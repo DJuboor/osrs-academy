@@ -1105,6 +1105,43 @@ def test_a_seat_familiar_carries_supplies_and_heals():
     ti.close()
 
 
+def test_a_seat_war_tortoise_raises_defence_and_a_bunyip_heals_on_its_own():
+    # Given a seat hour at Graardor with a war tortoise
+    from rs_rl.kernel import KernelSeatEnv
+    c = for_task(load_contract(), "boss_seat_hour")
+    cols = {e["name"]: e["columns"] for e in c["observation"]}
+    f, s = cols["familiar"], cols["self"]
+    heads = [h["name"] for h in c["actions"]["heads"]]
+    tor = KernelSeatEnv(4, "boss_seat_hour", reset_args={"general": "graardor", "familiar": "tortoise"})
+    obs, info = tor.reset(seed=3)
+    # Then it is out with half the yak's sharks, and Testudo is open
+    assert (obs["familiar"][:, f.index("with_tortoise")] == 1).all() and np.allclose(obs["familiar"][:, f.index("bob_shark")], 6 / 12)
+    assert (info["mask"]["familiar"][:, 1] == 1).all()
+    # When it casts Testudo: Then Defence rises by 9 for a scroll and 20 points, and Testudo shuts at the cap
+    defence = obs["self"][:, s.index("defence_level")].copy()
+    acts = np.zeros((4, len(heads)), np.int64)
+    acts[:, heads.index("familiar")] = 1
+    obs, _, _, _, info = tor.step(acts)
+    assert np.allclose(obs["self"][:, s.index("defence_level")] - defence, 9 / 99) and np.allclose(obs["familiar"][:, f.index("scrolls")], 49 / 50)
+    assert np.allclose(obs["familiar"][:, f.index("special_points")], 40 / 60) and (info["mask"]["familiar"][:, 1] == 0).all()
+    tor.close()
+    # Given hurt seats with a bunyip and with none on one seed, standing in the fight: Then the two play alike tick for tick
+    # until the bunyip's heal, and that first difference is its 2 hitpoints
+    envs = {}
+    for fam in ("bunyip", "none"):
+        envs[fam] = KernelSeatEnv(4, "boss_seat_hour", reset_args={"general": "graardor", "familiar": fam, "drill": {"hp": 0.5}})
+        obs, info = envs[fam].reset(seed=3)
+        assert (obs["familiar"][:, f.index("with_bunyip")] == float(fam == "bunyip")).all() and (info["mask"]["familiar"][:, 1] == 0).all()
+    for _ in range(80):
+        hp = {k: e.step(np.zeros((4, len(heads)), np.int64))[0]["self"][:, s.index("hitpoints")] for k, e in envs.items()}
+        if not np.allclose(hp["bunyip"], hp["none"]):
+            break
+    differs = ~np.isclose(hp["bunyip"], hp["none"])
+    assert differs.any() and np.allclose((hp["bunyip"] - hp["none"])[differs], 2 / 99), hp
+    for e in envs.values():
+        e.close()
+
+
 def test_a_seat_gear_draw_wields_the_best_defender_and_packs_the_tank():
     # Given seat hours at Graardor in the boss's kit with the gear draw, every episode on the tank pack (R43)
     from rs_rl.kernel import KernelSeatEnv
@@ -2632,6 +2669,37 @@ def test_a_team_fights_its_boss_through_the_seats_room(task):
     assert eps and {e["general"] for e in eps} == {task.removeprefix("boss_")}
     assert all(e["ticks"] <= 3000 for e in eps)
     env.close()
+
+
+@pytest.mark.parametrize("task", ["boss_kalphiteking", "boss_six"])
+def test_a_team_seats_familiar_keeps_its_time_and_heals_as_a_trips(task):
+    # Given a team of four at a team fight, each with a bunyip, and one each with a war tortoise
+    from rs_rl.kernel import KernelSeatEnv
+    c = for_task(load_contract(), task)
+    cols = {e["name"]: e["columns"] for e in c["observation"]}
+    f, s = cols["familiar"], cols["self"]
+    heads = [m["name"] for m in c["masks"]]
+    bun = KernelSeatEnv(4, task, reset_args={"room": 4, "familiar": "bunyip", "drill": {"hp": 0.5}})
+    obs, info = bun.reset(seed=4)
+    time0, hp0 = obs["familiar"][:, f.index("time_left")].copy(), obs["self"][:, s.index("hitpoints")].copy()
+    assert (obs["familiar"][:, f.index("with_bunyip")] == 1).all() and (obs["familiar"][:, f.index("out")] == 1).all()
+    # When they stand 27 ticks: Then the familiar's time runs down and its first heal lands, as on a trip
+    for _ in range(27):
+        obs, _, term, trunc, info = bun.step(np.zeros((4, len(heads)), np.int64))
+        assert not (term | trunc).any()
+    assert (obs["familiar"][:, f.index("time_left")] < time0).all()
+    assert (obs["self"][:, s.index("hitpoints")] > hp0).any()
+    bun.close()
+    # And a war tortoise's Testudo raises Defence by 9 for a scroll
+    tor = KernelSeatEnv(4, task, reset_args={"room": 4, "familiar": "tortoise"})
+    obs, info = tor.reset(seed=4)
+    assert (info["mask"]["familiar"][:, 1] == 1).all()
+    defence = obs["self"][:, s.index("defence_level")].copy()
+    acts = np.zeros((4, len(heads)), np.int64)
+    acts[:, heads.index("familiar")] = 1
+    obs, *_ = tor.step(acts)
+    assert np.allclose(obs["self"][:, s.index("defence_level")] - defence, 9 / 99) and np.allclose(obs["familiar"][:, f.index("scrolls")], 49 / 50)
+    tor.close()
 
 
 def test_a_fallen_seats_wait_ends_benched_as_the_worlds():

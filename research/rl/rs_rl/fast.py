@@ -2433,7 +2433,7 @@ def parser():
     ap.add_argument("--pvm-deficit", action="store_true", help="PvM --lessons: the hour's bosses drawn by each one's deficit against the league's reference "
                     "(deficit_shares: draw_shares of kills an hour over the reference, capped at 2; a team boss at its even share), not evenly")
     ap.add_argument("--pvm-short", default="", help="PvM: share,scale: in the lessons whose leave is open, that share of episodes on kits whose supplies are scaled by scale (the short-kit drill: a leave pays)")
-    ap.add_argument("--pvm-familiar", default="", help="PvM: the seat's familiar, yak, unicorn or none, or a draw's weights (none=0.2,yak=0.4,unicorn=0.4); unset: the kernel's own")
+    ap.add_argument("--pvm-familiar", default="", help="PvM: the seat's familiar (none, yak, unicorn, titan, tortoise or bunyip: rs_rl.kernel.SUMMONS), or a draw's weights (none=0.2,yak=0.4,unicorn=0.4); unset: the kernel's own, none")
     ap.add_argument("--pvm-prayer-pay", default="", help="PvM: each style's damage blocked by the right overhead paid, melee=..,ranged=..,magic=.. (a style left out 0)")
     ap.add_argument("--pvm-kit-draw", type=float, default=0.0, help="PvM: the tank kit's share of the seat's kit draws (0: off)")
     ap.add_argument("--pvm-respawn", type=float, default=1.0, help="PvM: the world's respawn dial, a trip's boss standing again in his delay over it (2: Express and the Bench, grade.RESPAWN; 1: the table's)")

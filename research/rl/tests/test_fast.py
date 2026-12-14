@@ -215,7 +215,7 @@ def test_a_familiar_draw_from_the_flag_is_weights_the_kernel_takes():
     # Given --pvm-familiar's draw with the steel titan in it, as the trainer sends it to the reset (a dict)
     sent = pvm_extras(parser().parse_args(["--pvm-familiar", "none=0.2,yak=0.3,unicorn=0.2,titan=0.3"]))["familiar"]
     # When the kernel reads it: Then its weights are the draw's, none first, then SUMMONS' order, as the string form's
-    assert familiar_weights(sent) == pytest.approx([0.2, 0.3, 0.2, 0.3]) == familiar_weights("none=0.2,yak=0.3,unicorn=0.2,titan=0.3")
+    assert familiar_weights(sent) == pytest.approx([0.2, 0.3, 0.2, 0.3, 0.0, 0.0]) == familiar_weights("none=0.2,yak=0.3,unicorn=0.2,titan=0.3")
 
 
 def test_a_lesson_whose_bar_is_not_met_moves_on_once_its_sample_budget_is_spent():

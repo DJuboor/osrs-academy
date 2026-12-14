@@ -4,17 +4,21 @@ the team alike.
 
 Protect from magic and Piety while the boss stands or anything attacks it (both off while it waits to respawn, as a
 player saves prayer); the special on the boss while the bar is full, else the main set; a shark under 55% hitpoints and
-a karambwan with it under 35%; a prayer potion under 25 prayer, a brew under 35% with no food left, the antipoison
-when poisoned, a restore when drained, the boosting potions while they raise something. With a familiar: the unicorn's
-Healing Aura under 70% hitpoints, the spare pouch when the familiar is gone, a shark, prayer potion, brew or restore
-from the pack yak when that runs low; empty vials dropped, the floor's supplies taken between kills. Never turns to the
-dark energy core, never leaves."""
+a karambwan with it under 35%; a prayer potion under 25 prayer, a brew under 35% with no food left, the antipoison when
+poisoned, a restore when drained, the boosting potions while they raise something. Its trips bring the unicorn stallion
+(the kernel's party rooms have no steel titan). With a familiar: the unicorn's Healing Aura under 70% hitpoints, the
+steel titan's Steel of Legends and the war tortoise's Testudo whenever they are open, the spare pouch when the familiar
+is gone, a shark, prayer potion, brew or restore from the pack yak when that runs low; empty vials dropped, the floor's
+supplies taken between kills. Never turns to the dark energy core, never leaves."""
 
 PRAY = 1  # protect from magic (the Beast's magic hits hardest and reaches the whole room)
 STOCK = (("food", 0.5), ("prayer_doses", 0.4), ("brew_doses", 0.4), ("restore_doses", 0.4))  # the pack yak's withdrawals 3-6
 
 
 class Bot:
+    def familiar(self):
+        return "unicorn"
+
     def step(self, view):
         s, n, mask = view.self, view.npcs, view.mask
         ok = lambda h, k: bool(mask[h][k])  # noqa: E731
@@ -43,7 +47,8 @@ class Bot:
             a["potion"] = potion
         f = view.familiar
         free = s.free_slots * 28
-        if ok("familiar", 1) and hp < 0.7:
+        eager = f.with_titan > 0.5 or f.with_tortoise > 0.5  # a charge or a raise: whenever open
+        if ok("familiar", 1) and (hp < 0.7 or eager):
             a["familiar"] = 1
         elif ok("familiar", 2):
             a["familiar"] = 2

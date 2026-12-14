@@ -18,7 +18,7 @@ fn a_titan_in_every_bosss_room_plays_random_hours_without_a_panic() {
         (s >> 33) as usize % n
     };
     for b in 0..BOSSES.len() {
-        let cfg = Cfg { mode: HOUR, bosses: 1 << b, tiles: true, familiar: [0.0, 0.0, 0.0, 1.0], ..Cfg::default() };
+        let cfg = Cfg { mode: HOUR, bosses: 1 << b, tiles: true, familiar: [0.0, 0.0, 0.0, 1.0, 0.0, 0.0], ..Cfg::default() };
         for i in 0..16 {
             let mut ep = Episode::new(20261204, i, cfg);
             let (mut row, mut mask) = (vec![0f32; ep.obs_width() + PRIV], [0i8; MASKS]);

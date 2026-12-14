@@ -5,6 +5,16 @@ twice 2009's speed), from the bank, in the trip's kit. Each tick your bot reads 
 its bodyguards', the familiar's, the room's ground) and answers one action (attack or special, target, pray, boost,
 drink, eat, move, the familiar, the floor's items).
 
+- The familiar is part of the trip's kit: `Bot.familiar(self)` returns the one its trips bring, or None for none (a name
+  the task does not offer is none). It is summoned at the door at 99 Summoning, its summon's points spent, with a spare
+  pouch packed in a shark's place and, for one whose scroll special helps, 50 scrolls in another: `"yak"` (a pack yak
+  carrying 12 sharks, 6 prayer potions, 6 Saradomin brews and 6 super restores), `"unicorn"` (a unicorn stallion:
+  Healing Aura heals 15% of the hitpoints), `"titan"` (a steel titan fighting beside you in the multi-way chamber: Steel
+  of Legends makes its next swing hit four times), `"tortoise"` (a war tortoise carrying 6 sharks and 4 of each potion:
+  Testudo raises Defence by 9) or `"bunyip"` (heals 2 hitpoints every 26 ticks on its own). Its upkeep is the game's:
+  Summoning points drained over its time, special points (60) coming back 15 every 30 seconds, and its time running out.
+  The view's `familiar` entry shows it and the `familiar` head uses it (its special, the spare pouch, a withdrawal from
+  a beast of burden).
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe graardor`.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.

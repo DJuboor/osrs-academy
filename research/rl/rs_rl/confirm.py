@@ -35,13 +35,15 @@ from . import byok
 from .botview import TASKS, Schema, load_bot
 from .client import World
 from .env import RsSharedVectorEnv
-from .grade import ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, JAD_ARGS, JAD_TICKS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy, Sandboxed, kits_of, seeds_of
+from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, FAMILIARS, JAD_ARGS, JAD_TICKS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy,
+                    Sandboxed, familiar_of, kits_of, seeds_of)
 
 LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 # env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS): Express's
 # attack speed whatever the world's dial, and the games' clocks in ticks (the kernel's), not the world's twenty minutes
-# Express's dials as the grader plays them: rune saving for a spell kit's casts; the kernel's trips bring no familiar, the world's draw one
-BOSS = {"attack_speed": ATTACK_SPEED, "rune_saving": SEAT_ARGS["rune_saving"], "one_trip": True, "familiar": "none"}
+# Express's dials as the grader plays them: rune saving for a spell kit's casts; and the bot's familiar (run: grade.familiar_of),
+# which the world summons
+BOSS = {"attack_speed": ATTACK_SPEED, "rune_saving": SEAT_ARGS["rune_saving"], "one_trip": True}
 FIGHT = {"attack_speed": ATTACK_SPEED}
 SIX_DAY = 1_233_489_600_000 // 86_400_000  # the kernel's Six rises on launch day's sides (six.rs LOCKSTEP_DAY); the world's on its own day
 RESET: dict[str, dict] = {
@@ -51,7 +53,7 @@ RESET: dict[str, dict] = {
     "stealing-creation": {**FIGHT, "sc_ticks": SC_TICKS}, "clan-wars": FIGHT, "fight-pit": FIGHT,
     "jad": dict(JAD_ARGS), "zuk": dict(JAD_ARGS),  # Express's attack speed and bolt effects, as the kernel grades them
     "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
-    "kalphite-king": {**TEAM_ARGS, "familiar": "none"}, "rise-of-the-six": {**TEAM_ARGS, "familiar": "none", "six_day": SIX_DAY},
+    "kalphite-king": dict(TEAM_ARGS), "rise-of-the-six": {**TEAM_ARGS, "six_day": SIX_DAY},
 }
 DUELS = ("duel-kits", "duel-byok", "bounty-hunter", "wilderness")  # a death decides
 
@@ -155,6 +157,8 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     if players[0].failed:
         raise SystemExit(f"{names[0]}: {players[0].failed}")
     reset = dict(RESET[task])
+    if task in FAMILIARS:  # the trip's familiar is the bot's (a boss trip names it: the world draws one where it is absent)
+        reset["familiar"] = familiar_of(task, players[0])
     env = RsSharedVectorEnv([url], seats, TASKS[task], ticks=1, token=token, player=player, reset_args=reset)
     if seeds is not None:
         env.kits = byok_kits(task, seeds, seed, players, who) or kits_of(task, seeds, seed)

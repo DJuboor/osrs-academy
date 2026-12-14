@@ -6,12 +6,16 @@ off any tile one of his marks covers (an orb, a dig, a charge) to the nearest cl
 hitpoints, drinks a prayer potion under 25 prayer and otherwise attacks the Kalphite King with the main set. It never
 answers the green goo, never turns to the marauders, never uses the special or other potions, and steps off a mark as
 soon as it appears, though a move breaks the attack off.
+Its seats bring no familiar: `familiar` names the one they bring (the task's instruction lists them).
 `academy describe kalphite-king` lists every column of the view and every option of the action."""
 
 PRAY = (("boss_magic", 1, "protect_magic"), ("boss_ranged", 2, "protect_missiles"), ("boss_melee", 3, "protect_melee"))
 
 
 class Bot:
+    def familiar(self):
+        return None
+
     def step(self, view):
         s, g, h, mask = view.self, view.general, view.hazard, view.mask
         act = {}

@@ -47,8 +47,8 @@ fn the_sixs_scripted_teams_end_as_the_engines_do() {
     held("six", ["floor", "spearbind", "split"], rise_of_the_six);
 }
 
-/// boss_team's seats in the kernel (seat.rs over kk.rs and six.rs): a team of four (and one alone) plays random
-/// acts through many episodes of each fight: rows finite and the space's widths, a benched seat's heads shut, every
+/// boss_team's seats in the kernel (seat.rs over kk.rs and six.rs): a team of four (and one alone), each trip's familiar
+/// drawn, plays random acts through many episodes of each fight: rows finite and the space's widths, a benched seat's heads shut, every
 /// episode ending (a kill, a death, a leave or the fight's budget).
 #[test]
 fn team_seats_play_both_fights_through_their_episodes() {
@@ -62,7 +62,8 @@ fn team_seats_play_both_fights_through_their_episodes() {
     };
     for b in 0..2 {
         for room in [4, 1] {
-            let cfg = Cfg { mode: FIGHT, bosses: 1 << (BOSSES.len() + b), ..Cfg::default() };
+            // every familiar drawn alike (the steel titan, in no team room, none)
+            let cfg = Cfg { mode: FIGHT, bosses: 1 << (BOSSES.len() + b), familiar: [1.0; 6], ..Cfg::default() };
             let mut k = Kernel::new(4, 7 + b as i64, cfg, 1);
             if room > 1 {
                 k.rooms(room);

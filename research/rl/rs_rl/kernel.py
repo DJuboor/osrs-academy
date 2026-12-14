@@ -1422,7 +1422,7 @@ BOSS_KITS = ("budget", "mid", "bis", "max")  # env_reset's boss_kit (Boss.TIERS,
 LEGS = ("inbound", "out", "bank", "death", "kits", "spares")
 
 
-SUMMONS = ("yak", "unicorn", "titan")  # seat::SUMMONS (Boss.SUMMONS): the familiars a seat's trip can bring
+SUMMONS = ("yak", "unicorn", "titan", "tortoise", "bunyip")  # seat::SUMMONS (Boss.SUMMONS): the familiars a seat's trip can bring
 
 
 def familiar_weights(k: str | dict | None) -> list[float]:
@@ -1465,7 +1465,7 @@ class KernelSeatEnv(gym.vector.VectorEnv):
     he stands), and the fast path's own: `price_fights` (a single fight's death priced as a trip's) and `short`
     ({share, scale}: that share of episodes on kits whose supplies are scaled by scale), tiles (R30: the tile head open). familiar (R43: none, a key of
     SUMMONS or weights such as "none=0.7,yak=0.15,unicorn=0.15" each trip draws by; absent, none, where the engine's
-    boss_trip draws one of the two) and prayer_pay (R43's
+    boss_trip draws one of the first three) and prayer_pay (R43's
     probe, the kernel's own: {melee, ranged, magic} weights on the step's prayer correctness by the swing's style) and kit_draw (R43's gear draw,
     the kernel's own: {"tank": share}, each kit's defender the best the levels allow, that share on a brew-and-restore pack) and floor (R43:
     the bosses' and bodyguards' drops on the room's floor as the engine rolls them, the inventory head's takes open). info.infos[i]["fight"] at an episode's end carries Boss.settle's info.fight for the seat (the

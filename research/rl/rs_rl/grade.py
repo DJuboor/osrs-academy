@@ -15,7 +15,7 @@ The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bol
 - round: fight-pit (four distinct players in the TzHaar Fight Pit, each seed in every seating: each pair of a round
   ranked by who lasted longer, the last one standing first, two standing at the budget by the hitpoints dealt).
 - score (alone on each seed, of two bots the higher score wins; score_of): jad, zuk, graardor and zilyana (a trip from
-  the bank), corp (a whole team's trip).
+  the bank), corp (a whole team's trip); a boss trip brings the familiar its bot picks (Bot.familiar, FAMILIARS).
 
 Each task has a measurement (measure: what the score or result stands for, uncapped by any panel): Jad's and Zuk's kill
 rate and kill time, a boss's kills an hour and damage a tick, a duel's or a PvP game's win rate against its opponents,
@@ -127,6 +127,10 @@ class Player:
         """The bot's kit for a bring-your-own-kit duel (Bot.kit), None for none."""
         return None
 
+    def familiar(self) -> str | None:
+        """The familiar the bot's boss trip brings (Bot.familiar: a key of FAMILIARS' task's), None for none."""
+        return None
+
     def close(self) -> None:
         pass
 
@@ -153,6 +157,13 @@ class Local(Player):
         try:
             got = self.bot().kit(build, budget)
         except Exception:  # noqa: BLE001 (no kit: the bracket's anchor kit)
+            return None
+        return got if isinstance(got, str) else None
+
+    def familiar(self):
+        try:
+            got = self.bot().familiar() if hasattr(self.bot, "familiar") else None
+        except Exception:  # noqa: BLE001 (no familiar)
             return None
         return got if isinstance(got, str) else None
 
@@ -337,6 +348,21 @@ class Sandboxed(Player):
         got = ans and ans.get("kit")
         return got if isinstance(got, str) else None
 
+    def familiar(self):
+        if self.failed:
+            return None
+        head = json.dumps({"familiar": True}).encode()
+        try:
+            self.proc.stdin.write(struct.pack("<I", len(head)) + head)
+            self.proc.stdin.flush()
+        except (BrokenPipeError, OSError):
+            self._answer(1.0)
+            self._fail("its process ended")
+            return None
+        ans = self._answer(KIT_S)
+        got = ans and ans.get("familiar")
+        return got if isinstance(got, str) else None
+
     def close(self) -> None:
         if getattr(self, "proc", None) and self.proc.poll() is None:
             self.proc.kill()
@@ -430,7 +456,20 @@ ARENAS: dict[str, Arena] = {
     "kalphite-king": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_kalphiteking", TEAM_ARGS)),
     "rise-of-the-six": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_six", TEAM_ARGS)),
 }
-GAME_ENVS = ("castle-wars", "stealing-creation", "clan-wars", "fight-pit")  # an ended game starts over from its first seat's act alone
+GAME_ENVS = ("castle-wars", "stealing-creation", "clan-wars", "fight-pit")
+# the familiars a boss task's trip may bring (Bot.familiar; Boss.SUMMONS, rs_rl.kernel.SUMMONS), every seat of a team the
+# bot's one: the Fight Caves and the Inferno take none (their zones refuse followers); the steel titan, a combat
+# familiar, fights in the kernel's one-player rooms only, so the team rooms (the Corporeal Beast's party, the King, the
+# Six) offer the others
+PARTY_FAMILIARS = ("yak", "unicorn", "tortoise", "bunyip")
+FAMILIARS = {"graardor": ("yak", "unicorn", "titan", "tortoise", "bunyip"), "zilyana": ("yak", "unicorn", "titan", "tortoise", "bunyip"),
+             "corp": PARTY_FAMILIARS, "kalphite-king": PARTY_FAMILIARS, "rise-of-the-six": PARTY_FAMILIARS}
+
+
+def familiar_of(task: str, player: Player) -> str:
+    """The familiar [player]'s trips at [task] bring: its Bot.familiar where the task allows it, else none."""
+    got = player.familiar() if task in FAMILIARS else None
+    return got if got in FAMILIARS.get(task, ()) else "none"  # an ended game starts over from its first seat's act alone
 
 
 def kits_of(task: str, seeds: dict, j: int) -> list | None:
@@ -657,6 +696,8 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, fact
     out = {}
     for player in players:
         env = arena.make(rows_n, None, threads)
+        if task in FAMILIARS:
+            env.reset_args["familiar"] = familiar_of(task, player)
         env.reset(seed=int(seeds["master"]))
         heads = env.single_action_space.shape[0]
         live, prev = np.ones(n, bool), np.zeros(rows_n, bool)

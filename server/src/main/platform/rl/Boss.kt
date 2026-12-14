@@ -695,8 +695,8 @@ object Boss {
     /**
      * A familiar a trip brings, as the 2009 wiki (snapshot 2009-02-01, archive/wiki-2009-local) and the server's own code
      * (content/skill/summoning) agree on it: summoned at the door with one pouch, a spare pouch packed (a shark's slot),
-     * [scrolls] of its scroll packed (another shark's slot), what a beast of burden carries ([stock]), and [heals]: its
-     * scroll special heals the summoner ([ticks]: how long it stays; [cost]: what a special takes of its 60 points).
+     * [scrolls] of its scroll packed (another shark's slot), what a beast of burden carries ([stock]), and [special]: what
+     * its scroll special does ([ticks]: how long it stays; [cost]: what a special takes of its 60 points).
      *  - The pack yak (96 Summoning): a beast of burden of 30 slots for 58 minutes (PackYakNPC: 5800 ticks, 30, the summon
      *    costing 10 points); its special, Winter Storage, banks an item, nothing to a trip that never banks: no scrolls.
      *  - The unicorn stallion (88): Healing Aura heals 15% of the summoner's hitpoints for 20 special points
@@ -705,33 +705,50 @@ object Boss {
      *    each swing, 64 minutes in the server, 54 on the wiki: the server's here) that joins its owner's fight in a multi-way
      *    room, its damage credited to the owner; Steel of Legends (a scroll and 12 special points) makes its next swing
      *    hit four times (ChargedSpecial: a charge lapses after 10 ticks); 50 scrolls packed.
-     * Left out: the war tortoise (its Testudo raises Defence by 9 in the server, 8 on the wiki), the bunyip (its heal is
-     * passive and its scroll eats raw fish, which no kit carries).
+     *  - The war tortoise (67): a beast of burden of 18 slots for 43 minutes (WarTortoiseNPC: 4300 ticks, 7 points to
+     *    summon, a peaceful pouch), loaded with the pack yak's kinds in its proportion; Testudo (a scroll and 20 special
+     *    points) raises Defence by 9, to at most 9 over its level (the server's 9; the wiki's 8); 50 scrolls packed.
+     *  - The bunyip (68): heals its summoner 2 hitpoints every 26 ticks (BunyipNPC: its next heal 25 ticks on, due once the
+     *    world's clock is past it) for 44 minutes (4400 ticks, 7 points to summon, a peaceful pouch); its special, Swallow
+     *    Whole, eats a raw fish, which no kit carries: no scrolls.
+     * The other combat familiars (the iron, fire, moss, ice, lava, swamp and geyser titans, the wolpertinger, ...) fight as
+     * the steel titan does and want a combat port of their own in the kernel; the spirit terrorbird is a smaller pack yak.
      */
-    class Summon(val key: String, val title: String, val pouch: Int, val scroll: Int, val scrolls: Int, val heals: Boolean, val cost: Int, val ticks: Int,
+    enum class Special { NONE, HEAL, CHARGE, DEFENCE }
+    class Summon(val key: String, val title: String, val pouch: Int, val scroll: Int, val scrolls: Int, val special: Special, val cost: Int, val ticks: Int,
                  val stock: List<Pair<Stock, Int>>, val text: String) {
         val summonCost: Int get() = SummoningPouch.get(pouch).summonCost
         /** the sharks the pack gives up for the spare pouch and the scrolls */
         val sharks = 1 + (if (scrolls > 0) 1 else 0)
     }
-    val YAK = Summon("yak", "pack yak", Items.PACK_YAK_POUCH_12093, Items.WINTER_STORAGE_SCROLL_12435, 0, false, 12, 5800,
+    val YAK = Summon("yak", "pack yak", Items.PACK_YAK_POUCH_12093, Items.WINTER_STORAGE_SCROLL_12435, 0, Special.NONE, 12, 5800,
         STOCK.map { it to it.carried }, "A pack yak (99 Summoning) summoned at the door, carrying 12 sharks, 6 prayer potions, 6 Saradomin brews and " +
             "6 super restores (4 doses each) to withdraw one at a time; a spare pack yak pouch in a shark's place.")
-    val UNICORN = Summon("unicorn", "unicorn stallion", Items.UNICORN_STALLION_POUCH_12039, Items.HEALING_AURA_SCROLL_12434, 50, true, 20, 5400,
+    val UNICORN = Summon("unicorn", "unicorn stallion", Items.UNICORN_STALLION_POUCH_12039, Items.HEALING_AURA_SCROLL_12434, 50, Special.HEAL, 20, 5400,
         emptyList(), "A unicorn stallion (99 Summoning) summoned at the door, its Healing Aura (a scroll and 20 of its 60 special points, which " +
             "come back 15 every 30 seconds) healing 15% of the summoner's hitpoints; 50 healing aura scrolls and a spare unicorn stallion pouch " +
             "in two sharks' places.")
-    val TITAN = Summon("titan", "steel titan", Items.STEEL_TITAN_POUCH_12790, Items.STEEL_OF_LEGENDS_SCROLL_12825, 50, false, 12, 6400,
+    val TITAN = Summon("titan", "steel titan", Items.STEEL_TITAN_POUCH_12790, Items.STEEL_OF_LEGENDS_SCROLL_12825, 50, Special.CHARGE, 12, 6400,
         emptyList(), "A steel titan (99 Summoning) summoned at the door, fighting beside this player in a multi-way room (750 hitpoints; " +
             "ranged, magic or melee each swing, drawn at random); its Steel of Legends (a scroll and 12 of its 60 special points) makes its next " +
             "swing hit four times; 50 Steel of Legends scrolls and a spare steel titan pouch in two sharks' places.")
-    /** the familiars (with_titan is the familiar entry's last column: it came after the others) */
-    val SUMMONS = listOf(YAK, UNICORN, TITAN)
+    val TORTOISE = Summon("tortoise", "war tortoise", Items.WAR_TORTOISE_POUCH_12031, Items.TESTUDO_SCROLL_12439, 50, Special.DEFENCE, 20, 4300,
+        STOCK.zip(listOf(6, 4, 4, 4)), "A war tortoise (99 Summoning) summoned at the door, carrying 6 sharks, 4 prayer potions, 4 Saradomin brews " +
+            "and 4 super restores (4 doses each) to withdraw one at a time; its Testudo (a scroll and 20 of its 60 special points) raises Defence " +
+            "by 9, to at most 9 over its level; 50 Testudo scrolls and a spare war tortoise pouch in two sharks' places.")
+    val BUNYIP = Summon("bunyip", "bunyip", Items.BUNYIP_POUCH_12029, Items.SWALLOW_WHOLE_SCROLL_12438, 0, Special.NONE, 3, 4400,
+        emptyList(), "A bunyip (99 Summoning) summoned at the door, healing this player 2 hitpoints every 26 ticks while it is out; its " +
+            "Swallow Whole eats a raw fish, which the kit has none of; a spare bunyip pouch in a shark's place.")
+    /** the familiars (the steel titan's, the war tortoise's and the bunyip's one-hots are the familiar entry's last columns:
+     *  they came after the others) */
+    val SUMMONS = listOf(YAK, UNICORN, TITAN, TORTOISE, BUNYIP)
+    /** the familiars a trip draws where env_reset names none */
+    private val DRAWN = listOf(YAK, UNICORN, TITAN)
 
     /** A trip's familiar (game thread, from the world's generator when it draws): env_reset's `familiar` where given
-     *  ("none": none; weights such as "none=0.7,yak=0.15,unicorn=0.15": drawn by them), else one of [SUMMONS] drawn. */
+     *  ("none": none; weights such as "none=0.7,yak=0.15,unicorn=0.15": drawn by them), else one of [DRAWN] drawn. */
     fun drawSummon(params: Map<String, Any?>): Summon? = when (val k = params["familiar"] as? String) {
-        null -> SUMMONS[core.tools.RandomFunction.RANDOM.nextInt(SUMMONS.size)]
+        null -> DRAWN[core.tools.RandomFunction.RANDOM.nextInt(DRAWN.size)]
         "none" -> null
         else -> if ('=' in k) familiarWeights(k).let { w ->
             var x = core.tools.RandomFunction.RANDOM.nextDouble() * w.values.sum()
@@ -939,14 +956,14 @@ object Boss {
         val hourCols = listOf("hour_left", "kits_left", "trips", "leg_ticks")
         val bankCols = listOf("gear_spares", "gp_lost")
         val riskCols = listOf("at_risk")
-        private val familiarDoc = "the trip's familiar (one-hot ${SUMMONS.size}: ${SUMMONS.joinToString { it.title }}, the last in the entry's last column; zeros: none), it is out (summoned, " +
+        private val familiarDoc = "the trip's familiar (one-hot ${SUMMONS.size}: ${SUMMONS.joinToString { it.title }}, the last three in the entry's last columns; zeros: none), it is out (summoned, " +
             "in the world), its health fraction, its distance / 16, an NPC is attacking it, this player's summoning points / 99, its special points / 60, " +
             "its time left / its whole time, scrolls carried / the kit's, spare pouches carried; what a beast of burden still carries (" +
             STOCK.joinToString { if (it.potion) "${it.name} doses / ${4 * it.carried}" else "${it.name}s / ${it.carried}" } + "), its free slots / 30; " +
             "manta rays carried / 4 (picked up: food 1 eats them after the sharks), empty vials carried / 4; on the floor of this fight's room: " +
             "supplies the kit uses (food, doses of its potions' kinds) / 8, the nearest's dx and dy from this player / 16 and distance / 16, other " +
             "items / 8, the most valuable's worth (log10(1 + coins) / 6) and distance / 16; the worth of the other items carried (log10(1 + coins) / 6); " +
-            "since the last step: items withdrawn from the familiar, items taken from the floor, hitpoints its special healed / 20; with a steel titan"
+            "since the last step: items withdrawn from the familiar, items taken from the floor, hitpoints its special healed / 20; with a steel titan, a war tortoise, a bunyip"
 
         private val selfDoc = if (!gwd) "hitpoints / 99, max hitpoints / 99, prayer / 99, its base / 99, special energy / 100, special bar on, " +
             "ticks to the next attack / 8, to the next eat, combo eat and drink / 3, attacking; whom it attacks (one-hot 5: none, the boss, " +
@@ -1037,7 +1054,8 @@ object Boss {
                     "2: the tile 5 away from the boss on the line through this player (held inside the chamber), 3: under the boss (its south-west tile), " +
                     "4: the door's tile where the fight starts; a move breaks an attack off (the weapon and prayers still go on, nothing goes out)." +
                     (if (trip) " familiar 1: the familiar's scroll special (the unicorn stallion's Healing Aura on this player, open when it would heal; " +
-                        "the steel titan's Steel of Legends at its fight, open with a fight to fire into and no charge waiting; each with the special " +
+                        "the steel titan's Steel of Legends at its fight, open with a fight to fire into and no charge waiting; the war tortoise's Testudo, " +
+                        "open while Defence is under 9 over its level; each with the special " +
                         "points and a scroll there and the familiar within 15 tiles), 2: summon the spare pouch (open with no familiar out " +
                         "and the points it costs), 3-${2 + STOCK.size}: withdraw one ${STOCK.joinToString { it.name }} from the beast of burden (open " +
                         "when it carries one, stands near and a slot is free). inventory 1: drop an empty vial, 2: take the nearest supply the kit uses " +
@@ -1132,7 +1150,7 @@ object Boss {
             "kill_needed column), kept so boss-pvm-1's checkpoints play (a trip: env_reset's trip).",
             START, 16, BUDGET, BANDOS.fixture, success = { _, _ -> false }, failure = { false }, reward = { _, _, _ -> 0.0 }, spaceName = PVM1_SPACE) +
         Episodes.Task(TRIP_TASK, "boss_pvm1's five bosses and kits (the God Wars Dungeon's four generals and the Kalphite Queen, one drawn each " +
-            "episode) with a 2009 tripper's familiar, drawn each episode (env_reset's `familiar` fixes one, or none): " + SUMMONS.joinToString(" ") { it.text } +
+            "episode) with a 2009 tripper's familiar, one of the first three drawn each episode (env_reset's `familiar` fixes any of them, or none): " + SUMMONS.joinToString(" ") { it.text } +
             " The kit gives up a shark for each item the familiar brings into the pack. Its scroll special, a summon from the spare pouch and " +
             "withdrawals are the familiar head; dropping empty vials and taking supplies or loot from the floor (the bosses and their bodyguards " +
             "drop as the game's drop tables have them) the inventory head. Pays as boss_pvm1, a scroll used counting as a supply. Meant for trips " +
@@ -1865,8 +1883,12 @@ object Boss {
         val s = f.summon; val fam = familiar(p); val bob = fam as? BurdenBeast
         val free = p.inventory.freeSlots() > 0
         val hurt = p.skills.lifepoints < p.skills.maximumLifepoints
-        val special = live && s != null && fam != null && (if (s.heals) hurt else titanReady(p, fam)) && fam.getSpecialPoints() >= s.cost &&
-            Duel.count(p, s.scroll) > 0 && fam.location.getDistance(p.location) <= 15
+        // the special open where it would do something: a heal while hurt, a titan's charge with a fight to fire into, Testudo
+        // while Defence is under the 9 over its level it raises it to (Skills.updateLevel's cap)
+        val does = fam != null && when (s?.special) { Special.HEAL -> hurt; Special.CHARGE -> titanReady(p, fam)
+            Special.DEFENCE -> p.skills.getLevel(Skills.DEFENCE) < p.skills.getStaticLevel(Skills.DEFENCE) + 9; else -> false }
+        val special = live && s != null && fam != null && does && fam.getSpecialPoints() >= s.cost && Duel.count(p, s.scroll) > 0 &&
+            fam.location.getDistance(p.location) <= 15
         val again = live && s != null && fam == null && Duel.count(p, s.pouch) > 0 && p.skills.getLevel(Skills.SUMMONING) >= s.summonCost
         val withdraw = STOCK.map { k -> live && bob != null && free && near(p, bob) && k.ids.any { bob.container.contains(it, 1) } }
         val items = if (live && free) floor(f, p) else emptyList()

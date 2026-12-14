@@ -29,10 +29,10 @@ use std::sync::{Mutex, OnceLock};
 pub const FIGHT: i32 = 0;
 pub const TRIP: i32 = 1;
 pub const HOUR: i32 = 2;
-/// boss_seat: general 10, self 59, npcs 5 x 25, events 7, familiar 30, risk 1, terrain 45 (R30); boss_seat_hour adds
+/// boss_seat: general 10, self 59, npcs 5 x 25, events 7, familiar 32, risk 1, terrain 45 (R30); boss_seat_hour adds
 /// the general's five later bosses, hour 4 and bank 2 (before risk); privileged 10 either way
-pub const SEAT_OBS: usize = 232 + TERRAIN;
-pub const HOUR_OBS: usize = 243 + TERRAIN;
+pub const SEAT_OBS: usize = 234 + TERRAIN;
+pub const HOUR_OBS: usize = 245 + TERRAIN;
 pub const PRIV: usize = 10;
 pub const MASKS: usize = 60;
 /// the heads: attack 3, target 6, prayer 5, boost 3, potion 9, food 4, move 5, familiar 7, inventory 4, leave 2, tile 9
@@ -64,10 +64,10 @@ pub const PORTED: [usize; 10] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 /// boss_seat names the first five (its general entry); the hour's later bosses are drawn only in hours
 pub const SEAT_BOSSES: usize = 5;
 /// The team fights (platform.rl.Team: boss_team's tasks boss_kalphiteking and boss_six), their places after BOSSES; an
-/// episode plays one named alone, never a draw's. Their row (general 12, self 61, npcs 7 x 27, events 7, familiar 30,
+/// episode plays one named alone, never a draw's. Their row (general 12, self 61, npcs 7 x 27, events 7, familiar 32,
 /// risk 1, terrain 45, team 20, hazard 40) and masks (the target head two wider).
 pub const TEAM_BOSSES: [&str; 2] = ["kalphiteking", "six"];
-pub const TEAM_OBS: usize = 405;
+pub const TEAM_OBS: usize = 407;
 pub const TEAM_MASKS: usize = MASKS + 2;
 /// Where a team fight's seat stood outside when its scene was last built (Team.Stage.outside): another region, more than
 /// four map chunks from any tile of the fights' copies.
@@ -223,7 +223,7 @@ pub struct Cfg {
     /// R41: env_reset's one_trip: an hour's first trip only, ended by its leave or death (no restock), its budget a trip's
     pub one_trip: bool,
     /// R43: env_reset's familiar, each trip's drawn by these weights (none, then SUMMONS' order); none alone by default
-    pub familiar: [f64; 4],
+    pub familiar: [f64; 1 + SUMMONS.len()],
     /// R43's gear draw (the kernel's own, off by default): every kit's rune defender the best one the levels allow, and
     /// this share of episodes on the brew-and-restore pack (crate::kits::proper_gwd); None the kits as they are
     pub gear: Option<f64>,
@@ -242,32 +242,35 @@ pub struct Cfg {
 impl Default for Cfg {
     fn default() -> Self {
         Cfg { mode: HOUR, fight: boss::Cfg::default(), account: Account::default(), legs: None, bosses: 1, weights: [1.0; ALL_BOSSES], league: true, price_fights: false, short: (0.0, 1.0), kit: 0, tiles: false,
-            special: 0, kit_of: None, switch: false, rune_saving: 0.0, own: None, one_trip: false, familiar: [1.0, 0.0, 0.0, 0.0], prayer_pay: [0.0; 3], gear: None, floor: false, respawn: 1.0 }
+            special: 0, kit_of: None, switch: false, rune_saving: 0.0, own: None, one_trip: false, familiar: NO_FAMILIAR, prayer_pay: [0.0; 3], gear: None, floor: false, respawn: 1.0 }
     }
 }
 
 // ---- a trip's familiar (R43: Boss.Summon, boss_trip's and the seat's familiar entry and head) ----
 
-/// The player as a familiar reaches it: its pack, hitpoints and their maximum, its Summoning level now and its static.
+/// The player as a familiar reaches it: its pack, hitpoints and their maximum, its Summoning level now and its static,
+/// its Defence now and its static (a war tortoise's Testudo raises it).
 pub struct Body<'a> {
     pub inv: &'a mut [crate::duel::Slot; 28],
     pub hp: &'a mut i32,
     pub max_hp: i32,
     pub summoning: &'a mut i32,
     pub summoning_max: &'a mut i32,
+    pub defence: &'a mut i32,
+    pub defence_max: i32,
 }
 
 /// Boss.Summon: a familiar a trip brings, as the engine's content/skill/summoning has it (the pouch table's level and
 /// summon cost, the NPC's minutes and special cost): summoned at the door with one pouch, a spare pouch packed (a shark's
 /// slot), `scrolls` of its scroll packed (another shark's slot), what a beast of burden carries (`stock`: Boss.STOCK's
-/// shark, prayer potion, brew and super restore, each whole).
+/// shark, prayer potion, brew and super restore, each whole; `slots` the beast of burden's room for them).
 pub struct Summon {
     pub key: &'static str,
     pub pouch: i32,
     pub scroll: i32,
     pub scrolls: i32,
-    /// its scroll special heals the summoner (the unicorn stallion's Healing Aura: 15% of the maximum)
-    pub heals: bool,
+    /// what its scroll special does (Boss.Special)
+    pub special: Special,
     /// special points a special takes of 60
     pub cost: i32,
     /// how long it stays
@@ -276,21 +279,47 @@ pub struct Summon {
     pub level: i32,
     pub summon_cost: i32,
     pub stock: [i32; 4],
+    pub slots: usize,
+}
+
+/// Boss.Special: what a familiar's scroll special does on a trip: nothing (no scroll packed, or none that helps), the unicorn
+/// stallion's heal (15% of the maximum hitpoints), the steel titan's charge (crate::titan), the war tortoise's Testudo
+/// (Defence 9 up, to 9 over its level: Skills.updateLevel's cap).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Special {
+    None,
+    Heal,
+    Charge,
+    Defence,
 }
 
 /// Boss.SUMMONS: the pack yak (PackYakNPC: 30 slots, 58 minutes, Winter Storage banks an item, nothing to a trip), the
-/// unicorn stallion (UnicornStallionNPC: Healing Aura for 20 points, 54 minutes, 50 scrolls packed) and the steel titan
-/// (SteelTitanNPC: Steel of Legends for 12 points, 64 minutes, 50 scrolls packed; its one-hot the familiar entry's last
-/// column).
-pub const SUMMONS: [Summon; 3] = [
-    Summon { key: "yak", pouch: 12093, scroll: 12435, scrolls: 0, heals: false, cost: 12, ticks: 5800, level: 96, summon_cost: 10, stock: [12, 6, 6, 6] },
-    Summon { key: "unicorn", pouch: 12039, scroll: 12434, scrolls: 50, heals: true, cost: 20, ticks: 5400, level: 88, summon_cost: 9, stock: [0; 4] },
-    Summon { key: "titan", pouch: 12790, scroll: 12825, scrolls: 50, heals: false, cost: 12, ticks: 6400, level: 99, summon_cost: 10, stock: [0; 4] },
+/// unicorn stallion (UnicornStallionNPC: Healing Aura for 20 points, 54 minutes, 50 scrolls packed), the steel titan
+/// (SteelTitanNPC: Steel of Legends for 12 points, 64 minutes, 50 scrolls packed), the war tortoise (WarTortoiseNPC: 18
+/// slots, 43 minutes, Testudo for 20 points, 50 scrolls packed) and the bunyip (BunyipNPC: 2 hitpoints every 26 ticks, 44
+/// minutes, Swallow Whole eats a raw fish no kit carries: no scrolls). The last three's one-hots are the familiar entry's
+/// last columns.
+pub const SUMMONS: [Summon; 5] = [
+    Summon { key: "yak", pouch: 12093, scroll: 12435, scrolls: 0, special: Special::None, cost: 12, ticks: 5800, level: 96, summon_cost: 10, stock: [12, 6, 6, 6], slots: 30 },
+    Summon { key: "unicorn", pouch: 12039, scroll: 12434, scrolls: 50, special: Special::Heal, cost: 20, ticks: 5400, level: 88, summon_cost: 9, stock: [0; 4], slots: 0 },
+    Summon { key: "titan", pouch: 12790, scroll: 12825, scrolls: 50, special: Special::Charge, cost: 12, ticks: 6400, level: 99, summon_cost: 10, stock: [0; 4], slots: 0 },
+    Summon { key: "tortoise", pouch: 12031, scroll: 12439, scrolls: 50, special: Special::Defence, cost: 20, ticks: 4300, level: 67, summon_cost: 7, stock: [6, 4, 4, 4], slots: 18 },
+    Summon { key: "bunyip", pouch: 12029, scroll: 12438, scrolls: 0, special: Special::None, cost: 3, ticks: 4400, level: 68, summon_cost: 7, stock: [0; 4], slots: 0 },
 ];
-/// SUMMONS' one-hot columns in the familiar entry (the titan's came after the entry's others)
-const WITH: [usize; 3] = [0, 1, 29];
-/// the steel titan's place in SUMMONS
+/// Cfg.familiar's none alone
+pub const NO_FAMILIAR: [f64; 1 + SUMMONS.len()] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+/// the familiar entry's columns
+pub const FAM_COLS: usize = 32;
+/// SUMMONS' one-hot columns in the familiar entry (the titan's, the tortoise's and the bunyip's came after the entry's others)
+const WITH: [usize; 5] = [0, 1, 29, 30, 31];
+/// the steel titan's place in SUMMONS, the bunyip's
 pub const TITAN: usize = 2;
+pub const BUNYIP: usize = 4;
+/// BunyipNPC's heal: 2 hitpoints, its next one 25 ticks on and due once the world's clock is past it
+const BUNYIP_HEAL: i32 = 2;
+const BUNYIP_EVERY: i32 = 26;
+/// Testudo's raise of Defence, and the most over its level it raises it to
+const TESTUDO: i32 = 9;
 /// Boss.STOCK's kinds: a shark, then a prayer potion's, Saradomin brew's and super restore's ids from 4 doses to 1
 const STOCK: [[i32; 4]; 4] = [[385, 0, 0, 0], [2434, 139, 141, 143], [6685, 6687, 6689, 6691], [3024, 3026, 3028, 3030]];
 const STOCK_CARRIED: [i32; 4] = [12, 6, 6, 6];
@@ -318,6 +347,8 @@ pub struct Fam {
     pub me: (i32, i32),
     /// the scrolls carried at the last step's end
     pub scrolls: i32,
+    /// the bunyip's ticks to its next heal
+    pub heal_in: i32,
     /// the step's: items withdrawn, hitpoints healed; what the withdrawals added to the pack (not eaten)
     pub withdrew: i32,
     pub healed: i32,
@@ -327,7 +358,7 @@ pub struct Fam {
 
 impl Default for Fam {
     fn default() -> Self {
-        Fam { summon: None, out: false, ticks: 0, special: 0, frac: 0.0, bob: [crate::duel::Slot::default(); BOB], at: (0, 0), me: (0, 0), scrolls: 0, withdrew: 0, healed: 0, gain_food: 0, gain_doses: 0 }
+        Fam { summon: None, out: false, ticks: 0, special: 0, frac: 0.0, bob: [crate::duel::Slot::default(); BOB], at: (0, 0), me: (0, 0), scrolls: 0, heal_in: 0, withdrew: 0, healed: 0, gain_food: 0, gain_doses: 0 }
     }
 }
 
@@ -383,6 +414,8 @@ impl Fam {
         add(&mut p.inv[..], s.pouch, 1, false);
         (*p.summoning_max, *p.summoning) = (99, 99);
         self.call(p, at);
+        // the fixture's familiar starts its bunyip's clock (BunyipNPC.setLastHeal) a tick after the kernel's summon
+        self.heal_in += 1;
         for (kind, &n) in s.stock.iter().enumerate() {
             for _ in 0..n {
                 add(&mut self.bob, STOCK[kind][0], 1, false);
@@ -392,14 +425,15 @@ impl Fam {
     }
 
     /// FamiliarManager.summon: a pouch from the pack and its points spent, the familiar out for its whole time beside the
-    /// player (RegionManager.getSpawnLocation's first tile, north-west, for a familiar of two tiles).
+    /// player (RegionManager.getSpawnLocation's first tile: Direction.get(0), north).
     fn call(&mut self, p: &mut Body, at: (i32, i32)) -> bool {
         let Some(s) = self.s() else { return false };
         if *p.summoning < s.summon_cost || !remove(&mut p.inv[..], s.pouch, 1) {
             return false;
         }
         *p.summoning -= s.summon_cost;
-        (self.out, self.ticks, self.special, self.frac, self.at, self.me) = (true, s.ticks, 60, 0.0, (at.0 - 2, at.1 + 1), at);
+        (self.out, self.ticks, self.special, self.frac, self.at, self.me) = (true, s.ticks, 60, 0.0, (at.0, at.1 + 1), at);
+        self.heal_in = BUNYIP_EVERY;
         true
     }
 
@@ -419,6 +453,14 @@ impl Fam {
         if self.ticks % 50 == 0 {
             self.special = (self.special + 15).min(60);
         }
+        // BunyipNPC.tick: its heal once the clock is past the one it set (Skills.heal: up to the maximum)
+        if self.summon == Some(BUNYIP) {
+            self.heal_in -= 1;
+            if self.heal_in == 0 {
+                self.heal_in = BUNYIP_EVERY;
+                *p.hp = (*p.hp + BUNYIP_HEAL).min(p.max_hp).max(*p.hp);
+            }
+        }
         if self.ticks == 0 {
             self.out = false;
             self.bob = [crate::duel::Slot::default(); BOB];
@@ -428,7 +470,7 @@ impl Fam {
         // walking update); else it follows, a step to where the player stood
         let off = ((self.at.0 - now.0).pow(2) + (self.at.1 - now.1).pow(2)) as f64;
         if off.sqrt() > 12.0 {
-            (self.at, self.me) = ((now.0 - 2, now.1 + 1), now);
+            (self.at, self.me) = ((now.0, now.1 + 1), now);
         } else if self.me != now {
             (self.at, self.me) = (self.me, now);
         }
@@ -446,7 +488,13 @@ impl Fam {
         let hurt = *p.hp < p.max_hp;
         let free = first_free(&p.inv[..]).is_some();
         let mut m = [false; 6];
-        m[0] = live && self.near(me) && s.heals && hurt && self.special >= s.cost && count(&p.inv[..], s.scroll) > 0;
+        // open where it would do something (Boss.tripMasks): the heal while hurt, Testudo while Defence is under its cap
+        let does = match s.special {
+            Special::Heal => hurt,
+            Special::Defence => *p.defence < p.defence_max + TESTUDO,
+            Special::None | Special::Charge => false,
+        };
+        m[0] = live && self.near(me) && does && self.special >= s.cost && count(&p.inv[..], s.scroll) > 0;
         m[1] = live && !self.out && count(&p.inv[..], s.pouch) > 0 && *p.summoning >= s.summon_cost;
         for k in 0..4 {
             m[2 + k] = live && self.near(me) && free && self.bob.iter().any(|x| x.n > 0 && STOCK[k].contains(&x.id));
@@ -454,14 +502,20 @@ impl Fam {
         m
     }
 
-    /// Boss.tripAct's familiar head: the scroll special (Healing Aura: 15% of the maximum hitpoints, a scroll and its
-    /// points), a summon from the spare pouch, a withdrawal of one of a kind (the first the familiar carries) into the pack.
+    /// Boss.tripAct's familiar head: the scroll special (Healing Aura: 15% of the maximum hitpoints; Testudo: Defence 9
+    /// up to 9 over its level, nothing when it is above that already; each a scroll and its points), a summon from the
+    /// spare pouch, a withdrawal of one of a kind (the first the familiar carries) into the pack.
     fn act(&mut self, o: i32, p: &mut Body, at: (i32, i32)) {
         let Some(s) = self.s() else { return };
+        let special = matches!(s.special, Special::Heal | Special::Defence);
         match o {
-            1 if self.near(at) && s.heals && self.special >= s.cost && count(&p.inv[..], s.scroll) > 0 => {
+            1 if special && self.near(at) && self.special >= s.cost && count(&p.inv[..], s.scroll) > 0 => {
                 let before = *p.hp;
-                *p.hp = (*p.hp + (p.max_hp as f64 * 0.15) as i32).min(p.max_hp).max(before);
+                if s.special == Special::Heal {
+                    *p.hp = (*p.hp + (p.max_hp as f64 * 0.15) as i32).min(p.max_hp).max(before);
+                } else if *p.defence <= p.defence_max + TESTUDO {
+                    *p.defence = (*p.defence + TESTUDO).min(p.defence_max + TESTUDO);
+                }
                 remove(&mut p.inv[..], s.scroll, 1);
                 self.special -= s.cost;
                 self.healed += (*p.hp - before).max(0);
@@ -489,8 +543,8 @@ impl Fam {
 
     /// Boss.familiarObs' columns but the floor's (the kernel has no floor: zeros), the player's Summoning and empty vials
     /// read from the room.
-    fn observe(&self, p: &Body, me: (i32, i32), vials: i32) -> [f64; 30] {
-        let mut c = [0.0; 30];
+    fn observe(&self, p: &Body, me: (i32, i32), vials: i32) -> [f64; FAM_COLS] {
+        let mut c = [0.0; FAM_COLS];
         let s = self.s();
         if let Some(k) = self.summon {
             c[WITH[k]] = 1.0;
@@ -510,7 +564,7 @@ impl Fam {
                 let n: i32 = STOCK[k].iter().enumerate().filter(|(_, &id)| id > 0).map(|(d, &id)| count(&self.bob, id) * if k > 0 { 4 - d as i32 } else { 1 }).sum();
                 c[11 + k] = n as f64 / if k > 0 { 4.0 * STOCK_CARRIED[k] as f64 } else { STOCK_CARRIED[k] as f64 };
             }
-            c[15] = self.bob.iter().filter(|x| x.n == 0).count() as f64 / 30.0;
+            c[15] = (s.unwrap().slots - self.bob.iter().filter(|x| x.n > 0).count()) as f64 / 30.0;
         }
         c[17] = vials as f64 / 4.0;
         c[26] = self.withdrew as f64;
@@ -1055,7 +1109,7 @@ impl Episode {
         let w = self.cfg.familiar;
         let pick = if w.iter().filter(|&&x| x > 0.0).count() > 1 {
             let mut x = self.d.next_double() * w.iter().sum::<f64>();
-            (0..4).find(|&k| { x -= w[k]; w[k] > 0.0 && x <= 0.0 }).unwrap_or(0)
+            (0..w.len()).find(|&k| { x -= w[k]; w[k] > 0.0 && x <= 0.0 }).unwrap_or(0)
         } else {
             w.iter().position(|&x| x > 0.0).unwrap_or(0)
         };
@@ -1270,7 +1324,7 @@ impl Episode {
     /// The familiar entry's floor columns (Boss.familiarObs): the supplies the kit uses lying there,
     /// the nearest's offset and distance, the other items, the most valuable's worth and distance, the worth of the
     /// other items carried, the step's takes.
-    fn floor_cols(&self, c: &mut [f64; 30]) {
+    fn floor_cols(&self, c: &mut [f64; FAM_COLS]) {
         let (me, kinds) = (self.f().site().1, self.kinds());
         let worth = |v: i64| (1.0 + v as f64).log10() / 6.0;
         let sup: Vec<&Ground> = self.floor.items.iter().filter(|g| kinds.contains(&g.id)).collect();
@@ -1832,6 +1886,13 @@ impl Episode {
     /// risen again taken back), a death let go by the fight and the way back in charged (Team.LEG at the hour's price),
     /// the kill ending every seat in it, the fight's age its budget.
     fn settle_team(&mut self, row: &mut [f32], mask: &mut [i8]) -> Out {
+        // the familiar's tick, as a trip's (its NPC ticks wherever its player is, benched outside or in the fight)
+        if self.fam.out {
+            let me = self.f().site().1;
+            let mut fam = self.fam;
+            fam.tick(&mut self.fm().body(), me);
+            self.fam = fam;
+        }
         let benched = self.benched;
         let f = self.fm();
         f.land();
@@ -1884,9 +1945,19 @@ impl Episode {
         self.minion_kills += kills;
         self.taken_all += taken;
         let (food, doses) = self.f().supplies();
-        let ate = (self.food - food).max(0);
-        let drank = (self.doses - doses).max(0);
+        // a withdrawal's food and doses added back, and the scrolls a special read (Boss.settle's gainFood, gainDoses, read)
+        let ate = (self.food + self.fam.gain_food - food).max(0);
+        let drank = (self.doses + self.fam.gain_doses - doses).max(0);
         (self.food, self.doses) = (food, doses);
+        (self.fam.gain_food, self.fam.gain_doses) = (0, 0);
+        let read = match self.fam.s() {
+            Some(s) => {
+                let now = count(&self.fm().body().inv[..], s.scroll);
+                std::mem::replace(&mut self.fam.scrolls, now) - now
+            }
+            None => 0,
+        }
+        .max(0);
         self.ate_all += ate;
         self.drank_all += drank;
         let died = self.f().dead();
@@ -1914,7 +1985,7 @@ impl Episode {
             let way = if died { self.legs.death } else { self.legs.out } + self.legs.bank + self.legs.inbound;
             self.back_at = if way > 0 { now + way } else { 0 };
         }
-        let parts = [if killed { KILL } else { 0.0 }, DAMAGE * share, if died { DEATH } else { 0.0 }, SUPPLY * (ate + drank) as f64, TIME + HOUR_TICK * spent as f64, prayer];
+        let parts = [if killed { KILL } else { 0.0 }, DAMAGE * share, if died { DEATH } else { 0.0 }, SUPPLY * (ate + drank + read) as f64, TIME + HOUR_TICK * spent as f64, prayer];
         let r: f64 = parts.iter().sum();
         let terminated = killed || died || left || teleported;
         let truncated = !terminated && (self.ticks >= budget || expired);
@@ -1923,6 +1994,7 @@ impl Episode {
         self.ev = [dealt_boss as f64 / 50.0, dealt_minions as f64 / 50.0, taken as f64 / 50.0, kills as f64, ate as f64, drank as f64, 1.0 / 8.0];
         self.observe(row);
         self.masks(mask);
+        (self.fam.withdrew, self.fam.healed) = (0, 0);
         self.fm().mark();
         let mut out = Out { reward: r, terminated, truncated, info: [0.0; INFO] };
         self.info(&mut out, dealt_boss, taken, killed, died, dealt_minions, teleported);

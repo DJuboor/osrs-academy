@@ -1454,6 +1454,13 @@ fn the_seat_titans_are_the_engines() {
     replay_seat("seat_titan.txt", &[usize::MAX; 5]);
 }
 
+/// The war tortoise's and the bunyip's trips and hours beside the seat (KernelFamiliarGoldenTest): Testudo cast whenever
+/// open, the bunyip's heal on its own clock.
+#[test]
+fn the_seat_tortoises_and_bunyips_are_the_engines() {
+    replay_seat("seat_tortoise.txt", &[usize::MAX; 5]);
+}
+
 #[test]
 fn the_seat_hours_at_the_corporeal_beast_are_the_engines() {
     replay_seat("seat_corp.txt", &[usize::MAX]);
@@ -1534,7 +1541,8 @@ fn replay_party(file: &str, held: usize) {
         for k in 0..n {
             let obs = eps[k].obs_width();
             let terrain = obs - rs_kernel::path::TERRAIN..obs;
-            let row: Vec<f32> = rows[k * w..(k + 1) * w].iter().enumerate().filter(|(c, _)| !terrain.contains(c)).map(|(_, &v)| v).collect();
+            let mut row: Vec<f32> = rows[k * w..(k + 1) * w].iter().enumerate().filter(|(c, _)| !terrain.contains(c)).map(|(_, &v)| v).collect();
+            narrow(&mut row, rs_kernel::seat::familiar_at(true));
             let mask = &masks[k * MASKS..k * MASKS + rs_kernel::seat::OLD_MASKS];
             let got = party.with(&mut eps, k, |e| seat_line(e, &outs[k], &row, mask));
             let want = &block[k][3..];
@@ -1555,6 +1563,13 @@ fn replay_party(file: &str, held: usize) {
     }
 }
 
+/// A seat row as a run without a war tortoise or a bunyip hashes it (KernelEpisodeGoldenTest.floorless): its familiar
+/// entry (from `fam`) without their one-hots, its last two columns.
+fn narrow(row: &mut Vec<f32>, fam: usize) {
+    let end = fam + rs_kernel::seat::FAM_COLS;
+    row.drain(end - 2..end);
+}
+
 /// A seat file's runs (KernelEpisodeGoldenTest): `held` how many steps of each run are held tick for tick.
 fn replay_seat(file: &str, held: &[usize]) {
     use rs_kernel::seat::{Cfg, Episode, Legs, Out, BOSSES, HOUR, MASKS, PRIV, TRIP};
@@ -1573,6 +1588,7 @@ fn replay_seat(file: &str, held: &[usize]) {
     let (mut step, mut line_at, mut run) = (0, 0, 0);
     let mut tiles = false;
     let mut switch = false;
+    let mut wide = false;
     for line in text.lines() {
         let t: Vec<String> = line.split_whitespace().map(String::from).collect();
         if t[0] == "seat" {
@@ -1606,11 +1622,13 @@ fn replay_seat(file: &str, held: &[usize]) {
                 let dial = |name: &str, none: f64| t.iter().position(|x| x == name).map_or(none, |i| t[i + 1].parse::<f64>().unwrap());
                 // R10: an account's own kit (an `own` token naming it in own_kits.txt; none, the kit's)
                 let own = t.iter().position(|x| x == "own").map(|i| rs_kernel::kits::owns().iter().position(|o| o.name == t[i + 1]).expect("an own kit of own_kits.txt"));
-                // R43: the trips' familiar (a `familiar` token naming one of seat::SUMMONS; none, none)
-                let familiar = t.iter().position(|x| x == "familiar").map_or([1.0, 0.0, 0.0, 0.0], |i| {
+                // R43: the trips' familiar (a `familiar` token naming one of seat::SUMMONS; none, none); a run with neither a
+                // war tortoise nor a bunyip hashes its familiar entry without their one-hots, as it was before they came
+                let familiar = t.iter().position(|x| x == "familiar").map_or(rs_kernel::seat::NO_FAMILIAR, |i| {
                     let k = rs_kernel::seat::SUMMONS.iter().position(|s| s.key == t[i + 1]).expect("a familiar of seat::SUMMONS");
                     std::array::from_fn(|j| (j == k + 1) as i32 as f64)
                 });
+                wide = familiar[4] > 0.0 || familiar[5] > 0.0;
                 let mut cfg = Cfg { mode, legs: (mode == HOUR).then_some(Legs { inbound: l[0], out: l[1], bank: l[2], death: l[3], kits: l[4], spares: l[5] }), bosses: 1 << boss, league: false, kit,
                     tiles, special, kit_of, switch, rune_saving: dial("rune_saving", 0.0), own, familiar, ..Cfg::default() };
                 cfg.fight.attack_speed = dial("attack_speed", cfg.fight.attack_speed);
@@ -1649,7 +1667,11 @@ fn replay_seat(file: &str, held: &[usize]) {
                         (rows[k].iter().enumerate().filter(|(c, _)| !terrain.contains(c)).map(|(_, &v)| v).collect(), &masks[k][..rs_kernel::seat::OLD_MASKS])
                     };
                     // the familiar's distance is left out of the engine's hash (KernelEpisodeGoldenTest.floorless, R43)
-                    row[rs_kernel::seat::familiar_at(eps[k].obs_width() == rs_kernel::seat::HOUR_OBS) + 4] = 0.0;
+                    let fam = rs_kernel::seat::familiar_at(eps[k].obs_width() == rs_kernel::seat::HOUR_OBS);
+                    row[fam + 4] = 0.0;
+                    if !wide {
+                        narrow(&mut row, fam);
+                    }
                     let got = seat_line(&eps[k], &outs[k], &row, mask);
                     if std::env::var("KERNEL_SEAT_DBG").is_ok() {
                         println!("{file} {run} {k} {}", eps[k].f().debug());

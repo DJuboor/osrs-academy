@@ -53,10 +53,10 @@ class KernelEpisodeGoldenTest {
         if (plan == "leave" && obs["npcs"]!![0] == 0.0 && ok("leave", 1)) a["leave"] = 1
         if (k % 40 == 39 && ok("inventory", 1)) a["inventory"] = 1
         // "fam" uses the trip's familiar: its heal below three quarters of the hitpoints (a steel titan's Steel of Legends
-        // whenever open), a withdrawal every fifth step, the spare pouch once it is gone
+        // and a war tortoise's Testudo whenever open), a withdrawal every fifth step, the spare pouch once it is gone
         if (plan == "fam") { val hp = s("hitpoints") / s("max_hitpoints")
-            val titan = obs["familiar"]!![cols["familiar"]!!.indexOf("with_titan")] == 1.0
-            if (ok("familiar", 1) && (hp < 0.75 || titan)) a["familiar"] = 1 else if (ok("familiar", 2)) a["familiar"] = 2
+            val eager = listOf("with_titan", "with_tortoise").any { obs["familiar"]!![cols["familiar"]!!.indexOf(it)] == 1.0 }
+            if (ok("familiar", 1) && (hp < 0.75 || eager)) a["familiar"] = 1 else if (ok("familiar", 2)) a["familiar"] = 2
             else (3..6).firstOrNull { ok("familiar", it) && k % 5 == 2 }?.let { a["familiar"] = it } }
         // the safespot check (KernelSafespotGoldenTest): "spot" walks to its boss's safespot and holds it by the terrain
         // view; "base" is the same plan without it, the tile head open and never used. At the Kings both take Rex first.
@@ -141,14 +141,18 @@ class KernelEpisodeGoldenTest {
      *  there, what was taken), and the inventory head's takes. The drops are rolled by the world's own generator, not the
      *  episode's (an NPC's death is finalised outside its tick's scope), so no forced roll decides them; the kernel has
      *  none, and [seatAct] never takes. Nor the familiar's distance: its follow is the engine's pathfinder, which the
-     *  kernel stands in for with a step to where the player stood (a passive familiar's tile touches nothing else). */
-    internal fun floorless(space: String, obs: Map<String, List<Double>>, priv: List<Double>, mask: Map<String, List<Int>>, tiles: Boolean = false, switch: Boolean = false): Pair<List<Double>, String> {
+     *  kernel stands in for with a step to where the player stood (a passive familiar's tile touches nothing else). A run
+     *  that brings neither a war tortoise nor a bunyip hashes its familiar entry without their one-hots ([wide]), as it was
+     *  before they came. */
+    internal fun floorless(space: String, obs: Map<String, List<Double>>, priv: List<Double>, mask: Map<String, List<Int>>, tiles: Boolean = false, switch: Boolean = false,
+                           wide: Boolean = false): Pair<List<Double>, String> {
         val fc = platform.rl.Boss.layout(space).familiarCols
         val floor = listOf("distance", "floor_supplies", "supply_dx", "supply_dy", "supply_distance", "floor_loot", "loot_value", "loot_distance", "loot_carried").map { fc.indexOf(it) }.toSet()
+        val late = if (wide) emptySet() else listOf("with_tortoise", "with_bunyip").map { fc.indexOf(it) }.toSet()
         // a run recorded without the tile head hashes its row and masks as they were before it (no terrain, no tile);
         // one without the switch its masks without the set head
         val whole = tiles || switch
-        val row = obs.filterKeys { whole || it != "terrain" }.flatMap { (e, v) -> if (e == "familiar") v.mapIndexed { i, x -> if (i in floor) 0.0 else x } else v } + priv
+        val row = obs.filterKeys { whole || it != "terrain" }.flatMap { (e, v) -> if (e == "familiar") v.mapIndexedNotNull { i, x -> if (i in late) null else if (i in floor) 0.0 else x } else v } + priv
         return row to mask.filterKeys { (whole || it != "tile") && (switch || it != "set") }.flatMap { (h, v) -> if (h == "inventory") v.mapIndexed { i, x -> if (i >= 2) 0 else x } else v }.joinToString("")
     }
 
@@ -233,7 +237,8 @@ class KernelEpisodeGoldenTest {
                         val q = g.p(n); val r = rs[i]; val f = g.bossFight(n)!!; val sw = f.chamber.southWestX; val sy = f.chamber.southWestY
                         val info = r["info"] as? Map<String, Any?> ?: emptyMap()
                         val npcs = f.npcs.joinToString(";") { it?.let { x -> "${x.id}:${x.skills.lifepoints}:${x.location.x - sw}:${x.location.y - sy}:${if (x.isActive && !core.game.node.entity.combat.DeathTask.isDead(x) && x.respawnTick <= core.game.world.GameWorld.ticks) 1 else 0}" } ?: "-" }
-                        val (obs, mask) = floorless(space, r["obs"] as Map<String, List<Double>>, r["privileged"] as List<Double>, r["mask"] as Map<String, List<Int>>, tiles, switch)
+                        val (obs, mask) = floorless(space, r["obs"] as Map<String, List<Double>>, r["privileged"] as List<Double>, r["mask"] as Map<String, List<Int>>, tiles, switch,
+                            params["familiar"] in listOf("tortoise", "bunyip"))
                         // the reward to 9 places: a death's price is over the boss's mean drop, whose sum's last digits move with its table's order
                         o.append(listOf("E", i, acts[i]?.joinToString(",") ?: "-", String.format(java.util.Locale.ROOT, "%.9f", (r["reward"] as? Number)?.toDouble() ?: 0.0), r["terminated"] ?: false, r["truncated"] ?: false, info["dealt"] ?: 0, info["taken"] ?: 0,
                             info["success"] ?: false, info["ticks"] ?: 0, f.kills, f.deaths, f.leaves, f.trips, f.kitsLeft, f.gpLost, q.skills.lifepoints, q.skills.prayerPoints, q.settings.specialEnergy,
