@@ -211,8 +211,12 @@ object LeagueReplays {
         return Pick(r, why, score * Math.pow(0.5, (now - at(r)).coerceAtLeast(0) / (3 * 86_400_000.0)))
     }
 
-    /** At most [PICKS] of [rs] (each with its replay) ranked by [interest]. */
-    internal fun picks(rs: List<Map<String, Any?>>, now: Long): List<Pick> = rs.mapNotNull { interest(it, now) }.sortedByDescending { it.score }.take(PICKS)
+    /** At most [PICKS] of [rs] (each with its replay) ranked by [interest]; a Bench run only while it is its task's latest
+     *  for its bot and seeds (a run made again stands for it, as in the Bench view). */
+    internal fun picks(rs: List<Map<String, Any?>>, now: Long): List<Pick> {
+        val latest = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"]) }.values.map { g -> id(g.maxByOrNull { at(it) }!!) }.toSet()
+        return rs.filter { it["source"] != "bench" || id(it) in latest }.mapNotNull { interest(it, now) }.sortedByDescending { it.score }.take(PICKS)
+    }
 
     /** A bot's five picks from [rs] (newest last), by rule: its latest, its best win (over the highest rating), its worst
      *  loss (to the lowest), its closest (the fewest hitpoints left at the end) and an upset (a win over a rating [UPSET]
