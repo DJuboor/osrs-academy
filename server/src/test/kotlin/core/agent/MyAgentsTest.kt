@@ -199,4 +199,34 @@ class MyAgentsTest {
             assertTrue(messages(alt).none { "Woody Alt" in it }, "the character itself is not told")
         } }
     }
+
+    /** The Fleet view's feed: each of the account's characters in this world, live, with the players and NPCs about it
+     *  and what it fights, as offsets from its tile; nobody else's characters. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun nearSaysWhereEachOwnCharacterIsAndWhatIsAbout() {
+        val token = accounts()
+        TestUtils.getMockPlayer("zander").use { me -> TestUtils.getMockPlayer("woody_alt").use { alt ->
+        TestUtils.getMockPlayer("stranger").use { other -> TestUtils.getMockPlayer("woox").use { _ ->
+            me.location = core.game.world.map.Location.create(3222, 3218, 0)
+            alt.location = core.game.world.map.Location.create(3100, 3300, 0)
+            other.location = core.game.world.map.Location.create(3103, 3298, 0)
+            val cow = core.game.node.entity.npc.NPC(81, core.game.world.map.Location.create(3101, 3301, 0)).also { it.isWalks = false; it.init() }
+            try {
+                alt.properties.combatPulse.setVictim(cow)
+                alt.skills.lifepoints = 3
+                val (code, m) = http("POST", "/api/agents/mine/near", mapOf("player" to "zander", "token" to token))
+                assertEquals(200, code, m.toString())
+                val chars = m["characters"] as List<Map<String, Any?>>
+                assertEquals(listOf("woody_alt@express", "zander@express"), chars.map { it["character"] as String }.sorted(), "the account's own here, nobody else's")
+                val a = chars.first { it["character"] == "woody_alt@express" }
+                assertEquals(listOf(3100L, 3300L, 0L), listOf(a["x"], a["y"], a["z"]))
+                assertEquals(3L, a["hp"]); assertEquals(alt.skills.maximumLifepoints.toLong(), a["maxHp"])
+                assertTrue("prayer" in a && "maxPrayer" in a, a.toString())
+                assertEquals(listOf(listOf(3L, -2L)), a["players"], "the stranger, three east and two south")
+                assertTrue(listOf(1L, 1L) in (a["npcs"] as List<*>), a.toString())
+                assertEquals(mapOf("dx" to 1L, "dy" to 1L, "name" to cow.name), a["target"])
+                assertEquals(401, http("POST", "/api/agents/mine/near", mapOf("player" to "zander", "token" to "wrong")).first)
+            } finally { cow.clear() }
+        } } } }
+    }
 }
