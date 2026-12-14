@@ -38,7 +38,7 @@ log = logging.getLogger("rs_rl.ladderbots")
 KITS, BYOK = "duel-kits", "duel-byok"
 TASKS = (KITS, BYOK)  # the Bench's tasks the Ladder plays
 LADDERS = [KITS] + [f"{BYOK}/{b}/{u}" for b in BUDGETS for u in BUILDS]
-HARNESS = "Claude Code on the Bench: a 30-minute session"
+HARNESS = "Claude Code"
 POLL_S = 1.0
 DOWN_S = 30.0  # a world that does not answer (a ship's restart) is asked again this much later
 
