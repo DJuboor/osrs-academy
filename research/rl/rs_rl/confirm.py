@@ -33,12 +33,13 @@ import os
 import pathlib
 import signal
 import sys
+import time
 
 import numpy as np
 
 from . import byok, tape
 from .botview import TASKS, Schema, load_bot
-from .client import World
+from .client import ToolError, World
 from .env import RsSharedVectorEnv
 from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, FAMILIARS, JAD_ARGS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy,
                     Sandboxed, dungeon_score, familiar_of, kits_of, seeds_of)
@@ -108,6 +109,19 @@ def winner(task: str, who: list[int], infos: list[dict], names: list[str]) -> st
     return None
 
 
+def start(env: RsSharedVectorEnv, seed: int, wait: float = 1800.0):
+    """[env]'s reset, once the world lets it: a chamber, pit or game another set holds is refused till that set ends, so
+    sets that share one run one after another."""
+    until = time.monotonic() + wait
+    while True:
+        try:
+            return env.reset(seed=seed)
+        except ToolError as e:
+            if "start the set once it ends" not in str(e) or time.monotonic() > until:
+                raise
+            time.sleep(5)
+
+
 def score(task: str, infos: list[dict], kills: float = 0.0) -> float | None:
     """A score task's score as the grader scores the kernel's fight (rs_rl.grade.score_of), from the engine's last infos
     (a boss's and a dungeon's in info.fight): a dungeon's kill and time, or its waves cleared and the boss's share dealt;
@@ -168,7 +182,7 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     if seeds is not None:
         env.kits = byok_kits(task, seeds, seed, players, who) or kits_of(task, seeds, seed)
     world = World(url, token)
-    obs, info = env.reset(seed=at)
+    obs, info = start(env, at)
     players_at = env.players[0]
     rec = None if not record else world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if len(names) > 1 else None,
                      seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names))["id"]
@@ -252,7 +266,7 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
     env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player, reset_args=reset)
     env.kits = kits_of(task, seeds, seed)
     world = World(url, token)
-    env.reset(seed=int(seeds["master"]) + seed)
+    start(env, int(seeds["master"]) + seed)
     players_at = env.players[0]
     who = rec["sides"]
     row = rec["result"]

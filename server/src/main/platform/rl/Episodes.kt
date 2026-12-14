@@ -220,13 +220,13 @@ object Episodes {
      * Puts [tasks]' areas back as the world loaded them (a shared world's set: every agent's task); on the game thread, with
      * no player in the world. Every scenery change
      * waiting to be undone is undone now (a cut tree stands again: its restore pulse fires early, whatever area it is in);
-     * every region goes to sleep; the area's spawned
+     * every region goes to sleep but [held] (another set's rooms: Boss.held); the area's spawned
      * NPCs are removed (dead ones included, so no respawn is left pending) and made again from npc_spawns.json; its
      * ground items go and its item spawns are laid again from ground_spawns.json. The places the reset's new character
      * stands before its fixture moves it (the new-player location, then Lumbridge: Tutorial.skip) are put back the same
      * way: NPCs there tick and draw while it stands there.
      */
-    fun resetArea(tasks: List<Task>) {
+    fun resetArea(tasks: List<Task>, held: Set<Int> = emptySet()) {
         val areas = tasks.distinct().map { it.anchor to it.area + WAKE } + listOf(ServerConstants.START_LOCATION to WAKE, platform.agent.Tutorial.LUMBRIDGE to WAKE)
         fun inArea(l: Location) = areas.any { (at, r) -> inArea(l, at, r) }
         for (pulse in GameWorld.Pulser.currentPulses) {
@@ -236,7 +236,7 @@ object Episodes {
         // every region nobody is in goes to sleep now, not on its own timer, its map kept: its NPCs stop ticking, and wake
         // in a fixed order when a player comes
         for (region in RegionManager.regionCache.values.toList()) {
-            if (!region.isActive || !region.sleep()) continue
+            if (!region.isActive || region.id in held || !region.sleep()) continue
             // a game's own copy of a place (a Fight Cave) is nobody's now and is not come back to: asleep it stayed loaded
             // for good with its place taken, one an episode, so it is unloaded as at its own timer's end (a play area's
             // copies are permanent: they sleep)

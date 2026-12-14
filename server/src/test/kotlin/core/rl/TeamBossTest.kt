@@ -167,6 +167,45 @@ class TeamBossTest {
         assertEquals(RiseOfTheSix.west(launch + 1), RiseOfTheSix.fight(p(NAMES[0]))!!.west, "and the next day's on the next")
     }
 
+    /** Two sets at once on one world (two env_resets, as two Bench runs make): each fights in rooms of its own, the later
+     *  set's reset ends none of the earlier's, and stepped side by side each scores step by step what it scores alone
+     *  (the earlier alone idling the ticks the later's reset took). */
+    @Test fun twoSetsAtOnceEachFightInTheirOwnRoomsAndScoreAsAlone() {
+        val sets = listOf(NAMES, listOf("rlteamc", "rlteamd"))
+        val swing = act("attack" to 1, "target" to 1, "prayer" to 3)
+        fun start(names: List<String>) = tool("env_reset", "players" to names, "task" to Team.KING.task, "room" to 2, "seed" to 7L, "rolls" to 7L)
+        // each seat's reward and ending, step by step, for [names] played with [swing] (a seat that ended starts over)
+        fun play(names: List<String>, count: Int): List<List<Any?>> {
+            var acts = names.map<String, List<Int>?> { swing }
+            return (0 until count).flatMap { _ ->
+                val rs = steps(names, acts)
+                acts = rs.map { if (it["terminated"] == true || it["truncated"] == true) null else swing }
+                rs.map { listOf(it["reward"], it["terminated"], it["truncated"]) }
+            }
+        }
+        val n = 80
+        var idle = 0
+        var together: Pair<List<List<Any?>>, List<List<Any?>>>? = null
+        var first: List<List<Any?>>? = null; var second: List<List<Any?>>? = null
+        world(sets.flatten()) {
+            start(sets[0])
+            val lair = KalphiteKing.lair(p(sets[0][0]))!!
+            val before = game { core.game.world.GameWorld.ticks }
+            start(sets[1])
+            idle = game { core.game.world.GameWorld.ticks } - before
+            assertTrue(idle > 0, "the world kept its clock for the set still fighting")
+            assertSame(lair, KalphiteKing.lair(p(sets[0][0])), "the later reset left the earlier set's lair standing"); assertFalse(lair.over)
+            assertNotSame(lair, KalphiteKing.lair(p(sets[1][0])), "each set its own lair"); assertSame(KalphiteKing.lair(p(sets[1][0])), KalphiteKing.lair(p(sets[1][1])))
+            val all = play(sets.flatten(), n).chunked(4)
+            together = all.flatMap { it.take(2) } to all.flatMap { it.drop(2) }
+        }
+        world(sets[0]) { start(sets[0]); Lockstep.step(idle); first = play(sets[0], n) }
+        world(sets[1]) { start(sets[1]); second = play(sets[1], n) }
+        assertTrue(together!!.first.any { it[0] != 0.0 }, "the fight paid something")
+        assertEquals(first, together!!.first, "the earlier set scores as alone")
+        assertEquals(second, together!!.second, "the later set scores as alone")
+    }
+
     @Test fun withLegsADeadSeatWalksBackFromTheBankAndComesInToTheFightStillGoing() = world(NAMES) {
         val way = 6
         tool("env_reset", "players" to NAMES, "task" to Team.KING.task, "room" to 2, "seed" to 7L, "legs" to mapOf("inbound" to way, "out" to 0, "bank" to 0, "death" to 0, "kits" to 1, "spares" to 0))
