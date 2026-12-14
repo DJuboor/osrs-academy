@@ -61,10 +61,10 @@ class LadderTest {
         val bench = Ladder.enter(Ladder.BENCH, "claude-opus-5-5@max", "bot", "claude-opus-5-5", "the Bench", "kits 1a2b", "", none)
         val theirs = enter("ld_p", "p")
         Ladder.benchCharacters.add("opus_5_5")
-        // Then it is said by its row and version, and a Bench bot
+        // Then it is said by its row, never its version, and a Bench bot
         assertEquals("@bench/claude-opus-5-5@max@1", bench.id)
-        assertEquals("claude-opus-5-5@max v1", Ladder.name(bench.id))
-        assertEquals("claude-opus-5-5@max v1", platform.live.LeagueReplays.name(bench.id))
+        assertEquals("claude-opus-5-5@max", Ladder.name(bench.id))
+        assertEquals("claude-opus-5-5@max", platform.live.LeagueReplays.name(bench.id))
         assertEquals("claude-opus-5-5@max", platform.live.LeagueReplays.bot(bench.id), "its Bench runs and its matches are one bot's")
         assertEquals("claude-opus-5-5@max", platform.live.LeagueReplays.bot("claude-opus-5-5@max"))
         assertTrue(Ladder.bench(bench.id)); assertFalse(Ladder.bench(theirs.id))
@@ -104,5 +104,25 @@ class LadderTest {
         assertTrue((rows[c]!!["elo"] as Double) > (rows[d]!!["elo"] as Double))
         assertEquals(listOf(c, Ladder.SCRIPTED, d), Ladder.table(Ladder.KITS).map { it["entrant"] }, "best live rating first")
         assertTrue(Ladder.table(BYOK).isEmpty(), "another ladder's table is its own")
+    }
+
+    @Test fun aTableHasOneRowAnEntrantItsMostPlayedVersions() {
+        // Given an entrant whose first version played three matches and its second one, and another entrant
+        val v1 = enter("ld_e", "e", code = "bot-1").id; val v2 = enter("ld_e", "e", code = "bot-2").id; val f = enter("ld_f", "f").id
+        repeat(3) { Ladder.record(Ladder.KITS, v1, Ladder.SCRIPTED, v1, 100, "r$it") }
+        Ladder.record(Ladder.KITS, v2, Ladder.SCRIPTED, v2, 100, "late")
+        Ladder.record(Ladder.KITS, f, Ladder.SCRIPTED, Ladder.SCRIPTED, 100)
+        // When the table is read
+        val rows = Ladder.table(Ladder.KITS)
+        // Then the entrant is one row, its most played version's, named without a version, with its latest replay of any version
+        val e = rows.single { it["name"] == "e" }
+        assertEquals(v1, e["entrant"]); assertEquals(3, e["matches"]); assertEquals("late", e["replay"])
+        assertEquals(listOf(v1, Ladder.SCRIPTED, f), rows.map { it["entrant"] })
+        assertEquals(listOf(1, 2, 3), rows.map { it["rank"] }, "ranked again among the rows shown")
+        // And the second version is still stored and rated on its own
+        assertTrue(Ladder.ratings()[Ladder.KITS]!!.containsKey(v2))
+        // And once the second has played more, it is the row
+        repeat(3) { Ladder.record(Ladder.KITS, v2, Ladder.SCRIPTED, v2, 100) }
+        assertEquals(v2, Ladder.table(Ladder.KITS).single { it["name"] == "e" }["entrant"])
     }
 }

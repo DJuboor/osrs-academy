@@ -615,10 +615,14 @@ object Ladder {
 
     /** What an entrant id is called on the tables. */
     internal fun name(id: String): String = ANCHORS.firstOrNull { it.id == id }?.name
-        ?: if (champion(id)) "${id.removePrefix(CHAMPION).replaceFirstChar { it.uppercase() }} (champion)" else version(id)
+        ?: if (champion(id)) "${id.removePrefix(CHAMPION).replaceFirstChar { it.uppercase() }} (champion)" else shown(id)
 
-    /** A version's id ("<account>/<name>@<v>") as the tables say it: "<name> v<v>" (a name may hold an '@' itself). */
-    fun version(id: String): String = id.substringAfter('/').let { if ('@' in it) it.substringBeforeLast('@') + " v" + it.substringAfterLast('@') else it }
+    /** A version's id ("<account>/<name>@<v>") as the tables say it: its entrant's name, whatever the version (a name may
+     *  hold an '@' itself). */
+    fun shown(id: String): String = id.substringAfter('/').let { if ('@' in it) it.substringBeforeLast('@') else it }
+
+    /** The entrant a version's id is of ("<account>/<name>"); an anchor's id is its own. */
+    private fun entrantOf(id: String): String = if ('/' in id) id.substringBeforeLast('@') else id
 
     /** A champion of the lobby as a house entrant of a tournament ([Tournaments]): "anchor:champion:<name>", an anchor
      *  as the Ladder counts them (the anchors made visible), rated on its own. */
@@ -869,9 +873,12 @@ object Ladder {
         } catch (e: Exception) { e.printStackTrace() }
     }
 
-    /** A ladder's table, best live rating first: rank, entrant, driver kind, declared model, harness and budget, the live
-     *  rating with its deviation, its tournament rank and milestone, the season's Bradley-Terry fit with its 95% interval,
-     *  matches and wins, and its latest match's replay where one was kept. */
+    /** A ladder's table, best live rating first, one row an entrant: rank, entrant, driver kind, declared model, harness and
+     *  budget, the live rating with its deviation, its tournament rank and milestone, the season's Bradley-Terry fit with
+     *  its 95% interval, matches and wins, and its latest match's replay where one was kept. Of an entrant's versions the
+     *  row is the one with the most rated matches, the latest on a tie: its rating is the best measured, a new version does
+     *  not drop the entrant to unrated until it has played more, and no entrant can show its luckiest version. Every
+     *  version stays stored and rated on its own. */
     @Suppress("UNCHECKED_CAST")
     fun table(kit: String): List<Map<String, Any?>> {
         val (fit, recent, now) = synchronized(this) {
@@ -882,17 +889,20 @@ object Ladder {
         val bt = (fit["entrants"] as List<Map<String, Any?>>).associateBy { it["entrant"].toString() }
         val ids = (bt.keys + recent.flatMap { listOf(it["a"].toString(), it["b"].toString()) }).distinct()
         fun liveOf(id: String) = if (id == SCRIPTED && id in bt) doubleArrayOf(1000.0, MIN_RD) else now[id]
-        return ids.sortedWith(compareBy({ liveOf(it) == null }, { -(liveOf(it)?.get(0) ?: 0.0) })).mapIndexed { i, id ->
+        fun played(id: String) = ((bt[id]?.get("games") as? Number)?.toInt() ?: 0)
+        val shown = ids.groupBy(::entrantOf).values.map { vs -> vs.maxWith(compareBy({ played(it) }, { it.substringAfterLast('@').toIntOrNull() ?: 0 })) }
+        var n = 0
+        return shown.sortedWith(compareBy({ liveOf(it) == null }, { -(liveOf(it)?.get(0) ?: 0.0) })).map { id ->
             val r = bt[id]; val g = liveOf(id)
             val who = ANCHORS.firstOrNull { it.id == id }?.let { a -> linkedMapOf("entrant" to a.id, "name" to a.name, "account" to null, "kind" to a.kind, "anchor" to true,
                 "version" to null, "declared" to linkedMapOf("model" to a.model, "harness" to a.harness, "code" to null, "budget" to null), "spend_per_game" to null) }
                 ?: (if (champion(id)) linkedMapOf("entrant" to id, "name" to name(id), "account" to null, "kind" to "champion", "anchor" to true, "version" to null,
                     "declared" to linkedMapOf("model" to "our RL", "harness" to "the lobby's champion", "code" to null, "budget" to null), "spend_per_game" to null) else null)
                 ?: entrant(id)?.view() ?: mapOf("entrant" to id, "name" to id)
-            who + linkedMapOf("rank" to (if (g == null) null else i + 1), "rating" to g?.get(0), "rd" to g?.get(1),
+            who + linkedMapOf("rank" to (if (g == null) null else ++n), "rating" to g?.get(0), "rd" to g?.get(1),
                 "tournament_rank" to g?.let { rank(it[0]) }, "milestone" to milestone(kit, id),
                 "elo" to r?.get("elo"), "lo" to r?.get("lo"), "hi" to r?.get("hi"), "matches" to (r?.get("games") ?: 0), "wins" to (r?.get("wins") ?: 0),
-                "replay" to recent.firstOrNull { (it["a"] == id || it["b"] == id) && it["replay"] != null }?.get("replay"))
+                "replay" to recent.firstOrNull { m -> listOf(m["a"], m["b"]).any { entrantOf(it.toString()) == entrantOf(id) } && m["replay"] != null }?.get("replay"))
         }
     }
 

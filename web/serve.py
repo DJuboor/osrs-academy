@@ -10,8 +10,9 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/hiscores?world=&skill=&who=&page=&name= one page of a ranking (the world's /api/hiscores/table; skill=Wealth: the richest)
     GET  /api/player?world=&name=                     a character's page (the world's /api/hiscores/player): skills, wealth, kills, log, runs
     GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
-    GET  /api/ladder?world=                           the Ladder's tables (the world's /api/ladder): an arena a kit, each bot
-                                                      version's live rating and season fit, its declared model, harness and spend, its replays on the map
+    GET  /api/ladder?world=                           the Ladder's tables (the world's /api/ladder): an arena a kit, each entrant's
+                                                      live rating and season fit, its declared model, harness and spend, its replays on
+                                                      the map; the League board's rows of it and the latest matches a pairing
     GET  /api/league                                  the Academy League's board (league.json beside this file, `just bench` refits it)
     GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
                                                       a bracket, the Bench's leaders or one bot's
@@ -142,9 +143,6 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}")
 DOWNLOADS = {"windows": "Windows", "mac": "Mac (Apple silicon)"}
 WHOLE_MOST = 1 << 20  # a file larger is sent from disk in pieces, never read whole into memory
 REPO = "osrs-academy"  # the public repository's name (the config's repo_name): the folder a clone makes
-# why the released model is the one offered: what the later versions it beats lost (research/rl/experiments.jsonl r39-v4-result, r39-v5k-s1-result)
-WHY = ("The strongest one model so far: no later checkpoint beats it on every task. The newest, v5k, kills the Kalphite King in"
-       " 8 of 8 teams but falls behind on any gear (0.35 against 0.50), the duel with no forced engagement and the familiar task.")
 # the scores page's rows: a task's name and what its number measures (the model card's table, research/rl/README.md)
 SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoints, on the engine"),
           "free": ("Duel, no forced engagement", "the same, neither side made to fight"),
@@ -158,7 +156,20 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
           "kite": ("Kiting", "kills at a kiting seat"), "kite_taken": ("Kiting: damage taken", "a trip"),
           "corp": ("Corporeal Beast", "kill in a trip, a party of five"), "gear": ("Any gear", "the league's held-out-gear column"),
           "botgear": ("Any gear against bots", "the same against the scripted bots")}
-QUICKSTART = ("cd research/rl", "uv sync", "cargo build --release --manifest-path kernel/Cargo.toml", "uv run python -m rs_rl.quickstart eval --ckpt {file} --task jad")
+# the League's sixteen tasks in their four groups, as the board orders its columns and the task cards show them: a task's
+# key (league.json's), its name, its icon (an item sprite) and what its rating measures
+TASK_GROUPS = (
+    ("Solo PvP", (("duel-kits", "Duel kits", 4151, "wins, both sides in one kit"), ("duel-byok", "Your own kit", 995, "wins, a sealed kit in a GE budget"),
+                  ("fight-pit", "Fight Pit", 6523, "placement, four in the pit"), ("bounty-hunter", "Bounty Hunter", 5698, "wins"),
+                  ("wilderness", "Wilderness", 4675, "wins"), ("fist-of-guthix", "Fist of Guthix", 12852, "points a game"))),
+    ("Solo PvE", (("jad", "Fight Caves", 6570, "waves to Jad, faster for a kill"), ("graardor", "Graardor", 11724, "kills an hour"),
+                  ("zilyana", "Zilyana", 11730, "kills an hour"), ("zuk", "Inferno", 6568, "waves to Zuk, faster for a kill"))),
+    ("Team PvP", (("clan-wars", "Clan Wars", 4315, "wins; team of 20"), ("castle-wars", "Castle Wars", 4037, "wins, then captures; team of 20"),
+                  ("stealing-creation", "Stealing Creation", 14107, "wins, then points; team of 20"))),
+    ("Team PvE", (("corp", "Corp", 13742, "kills, team of four"), ("kalphite-king", "Kalphite King", 16301, "kills, team of four"),
+                  ("rise-of-the-six", "Rise of the Six", 4718, "kills, team of four"))),
+)
+OWN_KIT = "duel-byok"  # the board's column for the Ladder's own-kit ladders (duel-byok/<budget>/<build>)
 TIMEOUT = 4.0  # seconds a world gets to answer
 # the live map (/map): the archives one bundle request may name (the renderer asks for at most 400 at once), and how long
 # a world's delayed snapshot and a followed character's panels are kept here (the world moves them on once a second):
@@ -494,9 +505,10 @@ class Site:
         return 200, {"world": w["id"], "quest": d.get("quest"), "tickMs": d.get("tickMs", 600), "rows": rows, **({"stale": True} if d.get("stale") else {})}
 
     def ladder(self, q: dict[str, str]) -> tuple[int, dict]:
-        """The Ladder's tables from the asked world (the home world unless `world` says): each arena's entrant
-        versions with their live ratings, season fits and declared model, harness and spend, with the anchor panel; a row's replay
-        is a link to watch it on the map (/map?replay=) where the world kept one, a recent match's too."""
+        """The Ladder's tables from the asked world (the home world unless `world` says): each arena's entrants with
+        their live ratings, season fits and declared model, harness and spend, with the anchor panel; a row's replay is a
+        link to watch it on the map (/map?replay=) where the world kept one, a recent match's too. With them the League
+        board's rows (`board`, ladder_board) and the latest matches a pairing (`recent`, match_groups)."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
         if wid not in self.worlds:
             return 404, {"error": "no such world"}
@@ -509,7 +521,8 @@ class Site:
             return 502, {"error": "The Ladder is unavailable right now"}
         watch = lambda r: f"/map?{urlencode({'replay': r['replay'], 'world': wid})}" if r.get("replay") else None
         arenas = [{**a, "entrants": [{**r, "replay": watch(r)} for r in a.get("entrants", [])]} for a in d.get("arenas", [])]
-        return 200, {**d, "arenas": arenas, "matches": [{**m, "replay": watch(m)} for m in d.get("matches", [])], "world": wid}
+        matches = [{**m, "replay": watch(m)} for m in d.get("matches", [])]
+        return 200, {**d, "arenas": arenas, "matches": matches, "board": ladder_board(arenas), "recent": match_groups(matches, arenas, d.get("anchors", [])), "world": wid}
 
     def league_replays(self, q: dict[str, str]) -> tuple[int, dict]:
         """A world's League replays as the map's Replays tab lists them (the world's /api/league/replays): `view` picks
@@ -924,28 +937,22 @@ def reel(url: str, name: str) -> str:
     return f'<video class="reel" controls preload="none" playsinline poster="/static/reel/{name}-poster.jpg" src="/static/reel/{name}.mp4"></video>'
 
 
-def released(root: Path | None) -> str:
-    """The research page's download block, from the release directory's index.json (research/rl/rs_rl/release.py: every model's
-    name, file, bytes, sha256, licence and card); nothing while there is no release."""
+def released(root: Path | None, board: dict) -> str:
+    """The research page's line on the released model, from the release directory's index.json (research/rl/rs_rl/release.py:
+    every model's name, file, bytes, sha256, licence and card) and its rating where the board has it; nothing while there
+    is no release. The card, the scores and the sums are /research/view pages; the file is the proxy's."""
     try:
         models = [m for m in json.loads((root / "index.json").read_text())["models"] if (root / m["file"]).is_file()]
     except (OSError, ValueError, KeyError, TypeError):
         return ""
     if not models:
         return ""
-    e, at, view = html.escape, "/research/files/", "/research/view/"
-    rows = "".join(
-        f'<div class="model"><p class="model-head"><b>{e(m["name"])}</b>'
-        f'<span>{m["bytes"] / 1048576:.1f} MB · weights <a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a></span></p>'
-        f'<a class="btn big" href="{at}{e(m["file"])}" download>Download the model</a>'
-        f'<p class="sum"><span class="dim">sha256</span> <code title="{e(m["sha256"])}">{e(m["sha256"][:12])}...{e(m["sha256"][-6:])}</code>'
-        f' <button type="button" class="copy" data-copy="{e(m["sha256"])}">Copy</button></p>'
-        f'<p class="links"><a class="btn quiet" href="{view}{e(m["card"])}">Model card</a> <a class="btn quiet" href="{view}{e(m["benchmark"])}">Scores</a>'
-        f' <a class="btn quiet" href="{view}SHA256SUMS">Checksums</a></p></div>' for m in models)
-    lines = "\n".join(e(line.format(file=Path(models[-1]["file"]).name)) for line in QUICKSTART)
-    return ('<section class="panel" id="model"><h2>Download the model</h2>'
-            f"<p>One trained network that plays the simulator's tasks, on any CPU. {WHY}</p>"
-            f"{rows}<p>Put the file in <code>research/rl/</code> of the repository, then:</p><pre>{lines}</pre></section>")
+    e, at, view, m = html.escape, "/research/files/", "/research/view/", models[-1]
+    rated = next((r for r in board.get("rows", []) if r.get("kind") == "reference" and r.get("name") == m["name"]), None)
+    return (f'<p class="model-line" id="model">Our released RL model, <b>{e(m["name"])}</b>{f", rated {round(rated['headline'])} on the board" if rated else ""}, '
+            f'plays every task on any CPU ({m["bytes"] / 1048576:.1f} MB, weights <a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a>): '
+            f'<a href="{at}{e(m["file"])}" download>download</a> · <a href="{view}{e(m["card"])}">model card</a> · '
+            f'<a href="{view}{e(m["benchmark"])}">scores</a> · <a href="{view}SHA256SUMS">checksums</a></p>')
 
 
 def inline(text: str) -> str:
@@ -1067,6 +1074,72 @@ def tool_list(tools: list[dict]) -> str:
             + group("Play", "While you are away, or on a goal you hand it from the game.", [t for t in tools if not t.get("looks")]))
 
 
+def entrant_of(id_: str) -> str:
+    """The entrant a version's id is of ("<account>/<name>@<v>" -> "<account>/<name>"); an anchor's id is its own."""
+    return id_.rsplit("@", 1)[0] if "/" in id_ else id_
+
+
+def shown_entrant(entrant: str, names: dict[str, str]) -> str:
+    """What an entrant ("<account>/<name>", or an anchor's id) is called: its name on the tables, else its id without the account."""
+    return names.get(entrant) or entrant.split("/", 1)[-1]
+
+
+def ladder_board(arenas: list[dict]) -> list[dict]:
+    """The Ladder's rows for the League board: one an entrant, whatever its versions (on a ladder, the row with the most
+    matches, the latest version on a tie, as the world's table keeps it), with its Duel kits rating and its own-kit rating
+    (the mean over the own-kit ladders it is rated on), each with its 95% range (1.96 deviations), and their mean as its
+    rating. Only the tasks it is rated on are in its row, so a view of these rows has those columns alone."""
+    def one(entrants: list[dict]) -> dict[str, dict]:
+        best: dict[str, dict] = {}
+        for r in entrants:
+            k = entrant_of(str(r.get("entrant", "")))
+            if r.get("rating") is not None and (k not in best or (r.get("matches", 0), r.get("version") or 0) > (best[k].get("matches", 0), best[k].get("version") or 0)):
+                best[k] = r
+        return best
+    kits = one(next((a["entrants"] for a in arenas if a.get("arena") == "duel-kits"), []))
+    own: dict[str, list[dict]] = {}
+    for a in arenas:
+        if str(a.get("arena", "")).startswith(OWN_KIT + "/"):
+            for k, r in one(a.get("entrants", [])).items():
+                own.setdefault(k, []).append(r)
+    rated = lambda rs: {"rating": sum(r["rating"] for r in rs) / len(rs), "lo": sum(r["rating"] - 1.96 * (r.get("rd") or 0) for r in rs) / len(rs),
+                        "hi": sum(r["rating"] + 1.96 * (r.get("rd") or 0) for r in rs) / len(rs)}
+    rows = []
+    for k in list(kits) + [k for k in own if k not in kits]:
+        tasks = {**({"duel-kits": rated([kits[k]])} if k in kits else {}), **({OWN_KIT: {**rated(own[k]), "ladders": len(own[k])}} if k in own else {})}
+        r = kits.get(k) or own[k][0]
+        rows.append({"name": r.get("name") or k, "model": (r.get("declared") or {}).get("model") or "", "kind": "anchor" if r.get("anchor") else "ladder",
+                     "tasks": tasks, "headline": sum(t["rating"] for t in tasks.values()) / len(tasks),
+                     "headline_lo": sum(t["lo"] for t in tasks.values()) / len(tasks), "headline_hi": sum(t["hi"] for t in tasks.values()) / len(tasks), "cost_usd": None})
+    return rows
+
+
+def match_groups(matches: list[dict], arenas: list[dict], anchors: list[dict]) -> list[dict]:
+    """The latest matches a pairing, newest first: its two entrants (whatever their versions), the ladders it was played
+    on, each side's wins and the draws, the latest one's end, its ticks and its replay (the latest kept)."""
+    names = {entrant_of(str(r.get("entrant", ""))): r.get("name") for a in arenas for r in a.get("entrants", []) if r.get("name")}
+    names.update({x["entrant"]: x["name"] for x in anchors if x.get("entrant") and x.get("name")})
+    groups: dict[tuple[str, str], dict] = {}
+    for m in matches:
+        a, b = entrant_of(str(m.get("a", ""))), entrant_of(str(m.get("b", "")))
+        g = groups.get((a, b)) or groups.get((b, a))
+        if g is None:
+            g = groups[(a, b)] = {"a": shown_entrant(a, names), "b": shown_entrant(b, names), "ladders": [], "wins": [0, 0], "draws": 0, "games": 0,
+                                  "end": m.get("end"), "ticks": m.get("ticks"), "replay": None, "_a": a}
+        if m.get("kit") and m["kit"] not in g["ladders"]:
+            g["ladders"].append(m["kit"])
+        w = entrant_of(str(m["winner"])) if m.get("winner") else None
+        if w is None:
+            g["draws"] += 1
+        else:
+            g["wins"][0 if w == g["_a"] else 1] += 1
+        g["games"] += 1
+        g["replay"] = g["replay"] or m.get("replay")
+        if (m.get("end") or 0) > (g["end"] or 0):
+            g["end"], g["ticks"] = m.get("end"), m.get("ticks")
+    return sorted(({k: v for k, v in g.items() if k != "_a"} for g in groups.values()), key=lambda g: -(g["end"] or 0))
+
+
 def league_board(path: Path) -> dict:
     """The Academy League's board as `just bench` wrote it; none yet, an empty one."""
     try:
@@ -1075,27 +1148,126 @@ def league_board(path: Path) -> dict:
         return {"season": 1, "tasks": [], "rows": []}
 
 
-def bench_board(board: dict, top: int = 5) -> str:
-    """The research page's board: the Bench's [top] ranked rows, with the baseline (1000) and our best RL where they
-    stand among them, unranked; the League page has the rest, task by task."""
-    e = html.escape
-    ranked = sorted((r for r in board.get("rows", []) if r.get("kind") == "bench" and r.get("rank")), key=lambda r: r["rank"])[:top]
+def beats_baseline(rating: float) -> float:
+    """The chance a rating beats the scripted baseline (1000) in one game, by the Bradley-Terry fit's own scale (400 a
+    tenfold of the odds, research/rl/rs_rl/record.py)."""
+    return 1 / (1 + 10 ** ((1000 - rating) / 400))
+
+
+def task_order() -> list[str]:
+    """The sixteen tasks' keys in their groups' order."""
+    return [t[0] for _, tasks in TASK_GROUPS for t in tasks]
+
+
+def bench_rows(board: dict, top: int = 5) -> list[dict]:
+    """The Bench's [top] ranked rows with the baseline and our best RL where they stand among them, by rating; the
+    references named as the pages say them."""
+    rows = board.get("rows", [])
+    ranked = sorted((r for r in rows if r.get("kind") == "bench" and r.get("rank")), key=lambda r: r["rank"])[:top]
     if not ranked:
+        return []
+    refs = [{**r, "name": "Baseline"} for r in rows if r.get("kind") == "panel" and r.get("name") == "baseline"]
+    refs += [{**r, "name": "our RL"} for r in sorted((r for r in rows if r.get("kind") == "reference"), key=lambda r: -r["headline"])[:1]]
+    return sorted(ranked + refs, key=lambda r: -r["headline"])
+
+
+def model_name(r: dict) -> str:
+    """A Bench row's model without its lab; a reference's name as it is."""
+    return str(r.get("model") or r["name"]).split("/")[-1] if r.get("kind") == "bench" else r["name"]
+
+
+def said(names: list[str]) -> str:
+    """Names as a sentence says them: "a", "a and b", "a, b and c"."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def bench_finding(board: dict) -> str:
+    """The board in plain words, read off its rows: who leads (tied where their 95% intervals overlap the leader's), with
+    the chance it beats the baseline; who sits near the baseline (their interval holds 1000) and who falls below it."""
+    rows = bench_rows(board)
+    if not rows:
+        return ""
+    e = html.escape
+    bench = [r for r in rows if r.get("kind") == "bench"]
+    lead = bench[0]
+    tied = [r for r in bench if r.get("headline_hi", r["headline"]) >= lead.get("headline_lo", lead["headline"])]
+    named = lambda rs: said([f"<b>{e(model_name(r))}</b>" if r.get("kind") == "bench" else e(model_name(r)) for r in rs])
+    cap = lambda text: "O" + text[1:] if text.startswith("our ") else text  # "our RL" opening a sentence; a model's id stays as it is
+    out = [f"{named(tied)} {'are tied at the top' if len(tied) > 1 else 'leads'}: "
+           f"{'each beats' if len(tied) > 1 else 'it beats'} the scripted baseline in about {round(100 * beats_baseline(min(r['headline'] for r in tied)))}% of games on a typical task."]
+    rest = [r for r in rows if r not in tied and r.get("name") != "Baseline"]
+    near = [r for r in rest if r.get("headline_lo", r["headline"]) <= 1000 <= r.get("headline_hi", r["headline"])]
+    below = [r for r in rest if r.get("headline_hi", r["headline"]) < 1000]
+    between = [r for r in rest if r not in near and r not in below]
+    if between:
+        out.append(cap(f"{named(between)} {'follow' if len(between) > 1 else 'follows'}, above the baseline."))
+    if near:
+        out.append(cap(f"{named(near)} {'sit' if len(near) > 1 else 'sits'} near the baseline."))
+    if below:
+        out.append(cap(f"{named(below)} {'fall' if len(below) > 1 else 'falls'} below it."))
+    return " ".join(out)
+
+
+def task_strip(r: dict) -> str:
+    """A row's sixteen task ratings as a strip of bars, in the groups' order: up from the baseline's line for a task it
+    beats the baseline on, down for one it loses, each bar's task and rating on hover; best and worst said for a reader."""
+    names = {t[0]: t[1] for _, tasks in TASK_GROUPS for t in tasks}
+    bars, x, rated = [], 0, []
+    for _, tasks in TASK_GROUPS:
+        for key, name, _, _ in tasks:
+            v = (r.get("tasks", {}).get(key) or {}).get("rating")
+            if v is not None:
+                rated.append((v, name))
+                up = v >= 1000
+                h = max(1, round(15 * min(1, (v - 1000) / 1000)) if up else round(10 * min(1, (1000 - v) / 800)))
+                bars.append(f'<rect class="{"up" if up else "dn"}" x="{x}" y="{15 - h if up else 15}" width="5" height="{h}"><title>{html.escape(name)} {round(v)}</title></rect>')
+            x += 6
+        x += 5
+    if not rated:
+        return ""
+    best, worst = max(rated), min(rated)
+    label = f"best {best[1]} {round(best[0])}, worst {worst[1]} {round(worst[0])}"
+    return (f'<svg class="strip" viewBox="0 0 {x - 6} 26" width="{x - 6}" height="26" role="img" aria-label="{html.escape(label)}">'
+            f'<line x1="0" x2="{x - 6}" y1="15" y2="15"/>{"".join(bars)}</svg>')
+
+
+def bench_board(board: dict) -> str:
+    """The research page's board: the Bench's top ranked rows with the baseline (1000) and our best RL where they stand
+    among them, unranked: each row's rating, its chance against the baseline and its tasks as a strip; the League page
+    has the rest, task by task."""
+    rows = bench_rows(board)
+    if not rows:
         return '<p class="dim">No model has had a Bench session yet: the board fills as the season runs.</p>'
-    refs = [{**r, "name": "Baseline"} for r in board["rows"] if r.get("kind") == "panel" and r.get("name") == "baseline"]
-    refs += [{**r, "name": "League RL"} for r in sorted((r for r in board["rows"] if r.get("kind") == "reference"), key=lambda r: -r["headline"])[:1]]
+    e = html.escape
 
     def row(r: dict) -> str:
         ref = r.get("kind") != "bench"
-        name = e(r["name"]) if ref else e(str(r.get("model") or r["name"]).split("/")[-1]) + (f' <small>{e(r["effort"])}</small>' if r.get("effort") else "")
+        name = e(model_name(r)) + (f' <small>{e(r["effort"])}</small>' if not ref and r.get("effort") else "")
         half = (r.get("headline_hi", 0) - r.get("headline_lo", 0)) / 2
         cost = r.get("cost_usd")
         return (f'<tr{' class="ref"' if ref else ""}><td class="rk">{"ref" if ref else r["rank"]}</td><td>{name}</td>'
-                f'<td class="t hl">{round(r["headline"])}{f" <small>±{round(half)}</small>" if half > 0 else ""}</td>'
-                f'<td>{"-" if cost is None else f"${cost:.2f}"}</td></tr>')
-    rows = "".join(row(r) for r in sorted(ranked + refs, key=lambda r: -r["headline"]))
-    return ('<div class="scroll"><table class="league"><thead><tr><th>#</th><th>Model</th><th>Rating</th><th>$ a task</th></tr></thead>'
-            f'<tbody>{rows}</tbody></table></div>')
+                f'<td class="hl">{round(r["headline"])}{f" <small>±{round(half)}</small>" if half > 0 else ""}</td>'
+                f'<td class="sp">{task_strip(r)}</td><td class="vs">{round(100 * beats_baseline(r["headline"]))}%<small> vs baseline</small></td>'
+                f'<td class="usd">{"-" if cost is None else f"${cost:.2f}"}</td></tr>')
+    return ('<div class="scroll"><table class="bench"><thead><tr><th>#</th><th>Model</th><th>Rating</th>'
+            '<th><abbr title="Each task a bar, up where it beats the baseline, down where it loses">Tasks</abbr></th>'
+            '<th><abbr title="Its chance to beat the scripted baseline in one game of a typical task">vs baseline</abbr></th>'
+            f'<th><abbr title="Dollars a session: its tokens at list prices">$ a task</abbr></th></tr></thead><tbody>{"".join(row(r) for r in rows)}</tbody></table></div>')
+
+
+def task_cards(board: dict) -> str:
+    """The tasks as icon cards in their four groups, each naming the board's best ranked model on it (data-bot): the page
+    links a card to that bot's run on the map where the world kept one (site.js)."""
+    e, top = html.escape, {}
+    for r in board.get("rows", []):
+        if r.get("kind") == "bench" and r.get("rank"):
+            for t, x in (r.get("tasks") or {}).items():
+                if x and x.get("rating") is not None and x["rating"] > top.get(t, (None, float("-inf")))[1]:
+                    top[t] = (r["name"], x["rating"])
+    card = lambda key, name, icon, what: (f'<li data-task="{e(key)}"{f' data-bot="{e(top[key][0])}"' if key in top else ""}>'
+                                          f'<img src="/sprite/item/{icon}.png" alt="" width="36" height="32"><b>{e(name)}</b><span class="dim">{e(what)}</span></li>')
+    return '<div class="lg-groups">' + "".join(f'<div><h3 class="lg-group">{g}</h3><ul class="lg-cards">{"".join(card(*t) for t in tasks)}</ul></div>'
+                                               for g, tasks in TASK_GROUPS) + "</div>"
 
 
 def credit_list(path: Path) -> str:
@@ -1192,12 +1364,14 @@ class Handler(BaseHTTPRequestHandler):
         """A page of pages/ in the shell, or with [doc] (title, body) a page made here, put in after the fill so its
         text is never read as a {{key}}."""
         s = self.site
+        board = league_board(HERE / "league.json") if name in ("research", "league") else {}
         fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found"), "page": name, "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "", "turnstile": html.escape(s.turnstile[0]),
                 "v": str(int(max(f.stat().st_mtime for f in (HERE / "static").iterdir()))),
                 "reel.player": reel(s.reels.get("player", ""), "player"),
-                "reel.research": reel(s.reels.get("research", ""), "research"),
-                "research.download": released(self.research) if name == "research" else "",
-                "research.board": bench_board(league_board(HERE / "league.json")) if name == "research" else "",
+                "research.download": released(self.research, board) if name == "research" else "",
+                "research.board": bench_board(board) if name == "research" else "",
+                "research.finding": bench_finding(board) if name == "research" else "",
+                "league.tasks": task_cards(board) if name in ("research", "league") else "",
                 "repo.clone": html.escape(s.links.get("repo") or f"https://github.com/<owner>/{s.repo}"), "repo.name": html.escape(s.repo)}
         who = self.signed_in()
         fill["account.name"] = html.escape(who)
