@@ -368,7 +368,8 @@ def score_task(task: str, checkpoint: str, tasks_dir: pathlib.Path, seeds_path: 
     mine, raw = g.play_against(task, policy, panel, seeds, threads, {"scores": games["scores"]}, g.kits_for(task, seeds))
     r, ci = g.rate(g.merge(mine, games["h2h"]), fixed=g.rate(games["h2h"])[0])
     cell |= {"rating": round(r["policy"], 1), "lo": round(ci["policy"][0], 1), "hi": round(ci["policy"][1], 1),
-             **{k: v for k, v in g.tally(mine, "policy").items() if k in ("games", "wins", "losses", "draws", "score_share")}}
+             **{k: v for k, v in g.tally(mine, "policy").items() if k in ("games", "wins", "losses", "draws", "score_share")},
+             "h2h": mine}  # its games by opponent: with the panel's cache, the fit again without a replay
     if games["scores"]:
         cell["mean_score"] = {n: round(float(np.mean(v)), 3) for n, v in {**games["scores"], **raw["scores"]}.items()}
     return cell | {"seconds": round(time.monotonic() - t0, 1)}
