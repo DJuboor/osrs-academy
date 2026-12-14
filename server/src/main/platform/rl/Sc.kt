@@ -70,9 +70,6 @@ object Sc {
     const val SLOTS = MAX - 1
     /** The game's twenty minutes in the timer's seconds. */
     private const val GAME_SECONDS = 1200.0
-    /** The game's ticks left in the timer's seconds (rounded up) at the source game's 600 ms tick: a game is its ticks, so a
-     *  row reads alike on a world of any clock (the varp timer shows the world's own seconds). */
-    private fun gameSeconds(g: StealingCreationGame) = ((g.ticksLeft.toLong() * 600 + 999) / 1000).coerceAtLeast(0).toDouble()
     const val PAY = 1000.0
     const val SPAN = 64.0
     /** The gathering and making skills' one level, drawn per player. */
@@ -722,7 +719,7 @@ object Sc {
         val (lx, ly) = local(r, me)
         val w = weapon(p)
         val g = listOf(1.0, p.skills.lifepoints.toDouble() / max(1, p.skills.maximumLifepoints), p.skills.prayerPoints / 99.0, p.settings.runEnergy / 100.0,
-            lx / SPAN, ly / SPAN, b(game.teamAt(me) == team), b(game.inFog(me)), b(Duel.frozen(p) > 0), gameSeconds(game) / GAME_SECONDS,
+            lx / SPAN, ly / SPAN, b(game.teamAt(me) == team), b(game.inFog(me)), b(Duel.frozen(p) > 0), game.gameSeconds() / GAME_SECONDS,
             game.score(p) / 10000.0, p.inventory.freeSlots() / 28.0) + (1..5).map { clay(p, it) / 28.0 } +
             listOf(count(p, Kind.FOOD) / 28.0, count(p, Kind.POTION) / 28.0,
                 (count(p, Kind.ARROWS) + (p.equipment[EquipmentContainer.SLOT_ARROWS]?.takeIf { Kind.of(it.id)?.first == Kind.ARROWS }?.amount ?: 0)) / 300.0,

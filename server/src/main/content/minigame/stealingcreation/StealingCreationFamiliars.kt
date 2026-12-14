@@ -127,7 +127,7 @@ class ClayFamiliar @JvmOverloads constructor(owner: Player? = null, id: Int = St
         val game = StealingCreationGame.of(owner)
         if (game == null || !game.active) { StealingCreationFamiliars.dismiss(owner); return }
         // the details tab's minutes, and never down to the one-minute warning (Familiar warns at 100 and 50 ticks left)
-        ticks = game.secondsLeft() * 100 / 60 + 102
+        ticks = game.gameSeconds() * 100 / 60 + 102
         if (isInvisible || properties.combatPulse.isAttacking) return
         val foe = (owner.properties.combatPulse.getVictim() ?: owner.getAttribute<Entity?>("combat-attacker", null)) as? Player ?: return
         if (!owner.inCombat() && !owner.properties.combatPulse.isAttacking) return

@@ -161,6 +161,20 @@ class StealingCreationTest {
     private fun arenaObjects(game: StealingCreationGame) = game.regions.flatMap { it.assembleObjectList(0) }
 
     @Test
+    fun a_crossing_takes_the_games_ticks_on_a_world_of_any_clock() {
+        val was = core.ServerConstants.TICK_MS
+        try {
+            for (ms in listOf(600L, 400L, 100L)) {
+                core.ServerConstants.TICK_MS = ms
+                // the force field's pass, a wall's climb and a rift's jump land in 1, 2 and 2 ticks, as at 600 ms
+                assertEquals(listOf(1, 2, 2), listOf(30, 45, 60).map { core.tools.cyclesToTicks(StealingCreation.cycles(it)) }, "at $ms ms")
+            }
+        } finally {
+            core.ServerConstants.TICK_MS = was
+        }
+    }
+
+    @Test
     fun damage_dealt_before_a_game_earns_nothing_in_it() {
         val blue = (1..2).map { TestUtils.getMockPlayer("sc-dmg-b$it") }
         val red = (1..2).map { TestUtils.getMockPlayer("sc-dmg-r$it") }
