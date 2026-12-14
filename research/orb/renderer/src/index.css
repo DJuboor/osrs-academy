@@ -6,6 +6,10 @@
     font-family: "OSRS Small";
     src: url(./media/RuneScape-Plain-11.ttf);
 }
+@font-face {
+    font-family: "OSRS Plain";
+    src: url(./media/RuneScape-Plain-12.ttf);
+}
 
 html,
 body {

@@ -409,6 +409,17 @@ export function marks(evs: ReplayEvent[], gap: number): ReplayEvent[][] {
     );
 }
 
+const replayUrl = (world: number, id: string) => `/api/league/replay?world=${world}&id=${encodeURIComponent(id)}`;
+/** Replays asked for before the map could play them (the page's own link, while the cache loads): [Replay.load] takes
+ *  the answer instead of asking again. */
+const early = new Map<string, Promise<Response>>();
+
+/** Asks for a replay now, for its [Replay.load] once the map is ready. */
+export function fetchEarly(world: number, id: string): void {
+    const u = replayUrl(world, id);
+    if (!early.has(u)) early.set(u, fetch(u));
+}
+
 export class Replay {
     body?: ReplayBody;
     error = "";
@@ -493,9 +504,9 @@ export class Replay {
 
     async load(): Promise<void> {
         try {
-            const r = await fetch(
-                `/api/league/replay?world=${this.world}&id=${encodeURIComponent(this.id)}`,
-            );
+            const u = replayUrl(this.world, this.id);
+            const r = await (early.get(u) ?? fetch(u));
+            early.delete(u);
             const d = await r.json();
             if (!r.ok || !d?.frames?.length)
                 throw new Error(d?.error || "That replay could not be read.");
@@ -1578,6 +1589,22 @@ export class Replay {
         const ahead = Math.min((height * Math.sqrt(1 - down * down)) / down, 64);
         const yaw = ((cam.yaw - 1024) * Math.PI) / 1024;
         return [cam.getPosX() - Math.sin(yaw) * ahead, cam.getPosZ() - Math.cos(yaw) * ahead];
+    }
+
+    /** Whether the scene shows the fight yet: the ground under it is drawn (or the replay could not be read, which its
+     *  panel says). */
+    sceneReady(): boolean {
+        if (this.error) return true;
+        const f = this.fight(performance.now());
+        return !!f && this.renderer.getGroundHeight(f.x, f.z, f.level) !== undefined;
+    }
+
+    /** How much of what the view asks for is built, 0 to 99, while the scene loads; undefined until the replay is read. */
+    loadPercent(): number | undefined {
+        if (!this.frames.length) return undefined;
+        const m = this.renderer.mapManager;
+        const want = m.mapSquares.size + m.loadingMapIds.size;
+        return want ? Math.min(99, Math.floor((100 * m.mapSquares.size) / want)) : 0;
     }
 
     /** The plane the minimap draws: the fight's. */

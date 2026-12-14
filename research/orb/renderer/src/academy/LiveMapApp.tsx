@@ -3,7 +3,7 @@
 // place. The panels share one dock, as the game's side tabs do: Live, the followed player's Panels, Replays, or Info,
 // one at a time. The page (web/pages/map.html) holds the root and loads this bundle; ifaces.js, loaded beside it, draws
 // the followed player's game panels.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
 import { registerSerializer } from "threads";
 import WebFont from "webfontloader";
@@ -31,7 +31,7 @@ import "./InfoPanel.css";
 import { LiveMap, MIN_CAMERA_HEIGHT } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
-import { Replay } from "./Replay";
+import { Replay, fetchEarly } from "./Replay";
 import { ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox } from "./ReplayPanels";
 import { SidePanel, livePanel } from "./SidePanel";
 
@@ -51,7 +51,7 @@ export function mount(root: HTMLElement): void {
     ReactDOM.createRoot(root).render(<LiveMapApp />);
 }
 
-async function load(say: (text: string) => void): Promise<Loaded> {
+async function load(say: (percent: number) => void): Promise<Loaded> {
     Bzip2.initWasm();
     Gzip.initWasm();
     registerSerializer(renderDataLoaderSerializer);
@@ -63,7 +63,7 @@ async function load(say: (text: string) => void): Promise<Loaded> {
     if (!cacheList) throw new Error("no cache list");
     const info = cacheList.latest;
     const [cache, objSpawns, npcSpawns] = await Promise.all([
-        loadCacheFiles(info, undefined, (p) => say(`Loading the world... ${((100 * p.current) / p.total) | 0}%`)),
+        loadCacheFiles(info, undefined, (p) => say(((100 * p.current) / p.total) | 0)),
         fetchObjSpawns(),
         fetchNpcSpawns(getNpcSpawnsUrl(info)),
     ]);
@@ -92,16 +92,21 @@ async function load(say: (text: string) => void): Promise<Loaded> {
 
 function LiveMapApp(): JSX.Element {
     const [loaded, setLoaded] = useState<Loaded>();
-    const [text, setText] = useState("Loading the world...");
+    const [percent, setPercent] = useState<number>();
+    const [error, setError] = useState("");
     useEffect(() => {
-        load(setText)
+        // a replay's link: its fight is asked for while the cache loads, not after
+        const q = new URLSearchParams(window.location.search);
+        const asked = q.get("replay");
+        if (asked) fetchEarly(Number(q.get("world")) || 0, asked);
+        load(setPercent)
             .then(setLoaded)
             .catch((e) => {
                 console.error(e);
-                setText("The map could not load here: " + (e?.message || e));
+                setError("The map could not load here: " + (e?.message || e));
             });
     }, []);
-    if (!loaded) return <div className="center-container max-height content-text">{text}</div>;
+    if (!loaded) return error ? <div className="center-container max-height content-text">{error}</div> : <LoadingBox percent={percent} />;
     return <LiveMapView {...loaded} />;
 }
 
@@ -286,6 +291,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     onMapClick={(x, z) => (replay ? undefined : live?.lookOver(x, z))}
                 />
             </div>
+            {replay && <SceneLoading key={replay.id} replay={replay} />}
             {replay && <ReplayBar replay={replay} />}
             {replay && <ReplayNpcs replay={replay} />}
             {live && (
@@ -323,6 +329,50 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
             <div ref={holder} style={{ width: "100%", height: "100%" }} tabIndex={0} />
         </div>
     );
+}
+
+/** The game's own box while a region loads (rt4 Fonts.drawTextOnScreen): "Loading - please wait." in white on black
+ *  inside a white rule, with how far it has come under it where that is known. */
+function LoadingBox({ percent }: { percent?: number }): JSX.Element {
+    const box = useRef<HTMLDivElement>(null);
+    // each line centred on a whole pixel, as the client's own centring rounds down (a half-pixel start blurs the font)
+    useLayoutEffect(() => {
+        const lines = [...(box.current?.children ?? [])] as HTMLElement[];
+        for (const l of lines) l.style.paddingLeft = "0";
+        const widths = lines.map((l) => l.firstElementChild!.getBoundingClientRect().width);
+        const most = Math.max(...widths);
+        lines.forEach((l, i) => (l.style.paddingLeft = `${Math.floor((most - widths[i]) / 2)}px`));
+    });
+    return (
+        <div className="lm-loading" role="status">
+            <div className="lm-loading-box" ref={box}>
+                <div>
+                    <span>Loading - please wait.</span>
+                </div>
+                {percent !== undefined && (
+                    <div>
+                        <span>({percent}%)</span>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/** [LoadingBox] over the world until a replay's fight is drawn. */
+function SceneLoading({ replay }: { replay: Replay }): JSX.Element | null {
+    const [ready, setReady] = useState(false);
+    const [, setTick] = useState(0);
+    useEffect(() => {
+        const id = setInterval(() => {
+            if (replay.sceneReady()) {
+                setReady(true);
+                clearInterval(id);
+            } else setTick((n) => n + 1);
+        }, 200);
+        return () => clearInterval(id);
+    }, [replay]);
+    return ready ? null : <LoadingBox percent={replay.loadPercent()} />;
 }
 
 /** rs-world's Live panel: the world (Express, Normal, Quest) and how far behind it is, who is online, find a player,
