@@ -67,6 +67,24 @@ def fingerprint(task: str, bench: pathlib.Path) -> str:
     return h.hexdigest()
 
 
+def versions(bench: pathlib.Path) -> dict[str, str]:
+    """What the board is played on, as its page says it: the Bench's version (the academy-league wheel's, pyproject.toml
+    beside the tasks) and the kernel's fingerprint (the sha256 of its Rust source, Cargo.lock and contract.json); either
+    left out where its files are not there."""
+    out = {}
+    if (project := bench / "pyproject.toml").is_file():
+        import tomllib
+        out["bench"] = tomllib.loads(project.read_text())["project"]["version"]
+    rl = bench.resolve().parent.parent
+    if (rl / "kernel" / "src").is_dir():
+        h = hashlib.sha256()
+        for f in [rl / "contract.json", rl / "kernel" / "Cargo.lock", *sorted(p for p in (rl / "kernel" / "src").rglob("*") if p.is_file())]:
+            for part in (str(f.relative_to(rl)).encode(), f.read_bytes()):
+                h.update(len(part).to_bytes(8, "little") + part)
+        out["kernel"] = h.hexdigest()
+    return out
+
+
 def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[tuple[str, str], dict]:
     """Each (row, task)'s latest finished trial: its row's name, model, effort and agent, its bot.py and its tokens.
     With the tasks' [current] fingerprints, a session run on another (or before fingerprints were kept) is stale: a
@@ -279,7 +297,7 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
         if row["kind"] == "bench" and not row.get("stale"):
             rank += 1
             row["rank"] = rank
-    return {"benchmark": "academy-league", "season": 1, "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
+    return {"benchmark": "academy-league", "season": 1, **versions(tasks_dir), "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
             "tasks": names, "seeds_sha256": seeds_hash, "rows": ordered}
 
 
