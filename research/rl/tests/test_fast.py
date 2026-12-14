@@ -942,10 +942,11 @@ def test_a_drilled_pvm_run_pays_and_counts_the_survival_terms(tmp_path):
             "--steps", "32", "--minibatch", "256", "--updates", "2", "--out", str(tmp_path), *EGO, "--pvm-drill", "hp=0.7", "--low-uneaten", "0.05", "--food-waste", "0.02"]
     torch.backends.mkldnn.enabled = False
     tr = FastPvM(parser().parse_args(args))
-    # When it trains: Then each update counted low ticks with food open and learnt
+    # When it trains: Then the first update counted the drill's low ticks with food open (a later update has them only
+    # where an episode restarted within it: the hour's fights run on), each update counted, and each learnt
     tr.train()
     rows = [json.loads(line) for line in open(tmp_path / "metrics.jsonl")]
-    assert all(r["survival"]["low_open"] > 0 for r in rows) and all(np.isfinite(r["pi"]) for r in rows)
+    assert rows[0]["survival"]["low_open"] > 0 and all(r["survival"]["low_open"] >= 0 for r in rows) and all(np.isfinite(r["pi"]) for r in rows)
     # And the share of the dragon's swings its overhead met (R23's reading) is in each row, with the prayer spent
     assert all(0.0 <= r["met"] <= 1.0 and r["prayer_spent"] >= 0 for r in rows)
 
