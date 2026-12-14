@@ -1,6 +1,8 @@
 //! Castle Wars against the engine (tests/golden/castlewars.txt and castlewars_data.txt, written and held by the server's
 //! KernelCastleWarsGoldenTest): forced-roll games tick for tick. KERNEL_FULL=<castlewars_full.txt> (the regen's
-//! uncommitted file of whole rows) names the columns that part; CW_UPTO=a,b,c replays each game to that step.
+//! uncommitted file of whole rows) names the columns that part; CW_UPTO=a,b,c replays each game to that step;
+//! KERNEL_DRAWS=<castlewars_draws.txt> (the server's -Dkernel.draws, not committed; `--features draws`) names the first
+//! draw of the game's rolls that parts (rs_kernel::rng::draws).
 
 use rs_kernel::castlewars::{self, real, Flag, MASKS, ROW};
 use rs_kernel::duel::{Cfg, Fight, Fighter, Out};
@@ -18,16 +20,6 @@ fn fnv(row: &[f32]) -> String {
     }
     format!("{h:x}")
 }
-
-/// Each game's steps replayed: every game whole (captures, fights, deaths, respawns, the 3 v 3's cast through an emptied
-/// stand, the 20 v 20's crowds at the doors and on the stairs, game 4's castle tools, game 5's barricade: two area hits on
-/// it, then a potion; game 6's tunnels: a pickaxe and explosive potions on their rocks, cave walls). An earlier game 5 parted where a barricade's third area hit counted 22 in the engine to the
-/// kernel's 25 (a cap adjustBattleState puts on a target's hit; lead unchecked). Game 3 is
-/// held to its step 94: at tick 1096 seat 37's crossbow shot at seat 2 rolls 24 in the kernel to the engine's 6 (both
-/// at a max of 34), a draw of the game's one roll stream taken in another order around it (seat 2's shot at 37 and
-/// seat 9's at 26, about to die, come between in the kernel); its hits on their way (fight column 42) show it first,
-/// the hitpoints two steps later.
-const UPTO: [usize; 9] = [usize::MAX, usize::MAX, usize::MAX, 94, usize::MAX, usize::MAX, usize::MAX, usize::MAX, usize::MAX];
 
 #[test]
 fn the_role_kits_are_the_engines() {
@@ -79,12 +71,16 @@ fn the_stairs_land_on_their_floors_and_the_respawn_rooms_stand() {
     }
 }
 
+/// Every game replayed whole: captures, fights, deaths, respawns, the 3 v 3's cast through an emptied stand, the 20 v 20's
+/// crowds at the doors and on the stairs, game 4's castle tools, game 5's barricade (two area hits on it, then a
+/// potion), game 6's tunnels (a pickaxe and explosive potions on their rocks, cave walls).
 #[test]
 fn the_games_ticks_are_the_engines() {
     let text = golden("castlewars.txt");
     let mut lines = text.lines().peekable();
     let full: Option<Vec<Vec<f32>>> = std::env::var("KERNEL_FULL").ok().map(|p| std::fs::read_to_string(p).unwrap().lines().map(|l| l.split_whitespace().map(|x| x.parse().unwrap()).collect()).collect());
     let mut at_full = 0;
+    rs_kernel::rng::draws::open();
     while let Some(head) = lines.next() {
         let head: Vec<&str> = head.split_whitespace().collect();
         let field = |k: &str| head[head.iter().position(|&x| x == k).unwrap() + 1];
@@ -119,7 +115,7 @@ fn the_games_ticks_are_the_engines() {
         for i in 0..n {
             (f.p[i].restore, f.p[i].spec_restore) = (counters[i][0], counters[i][1]);
         }
-        let upto: usize = std::env::var("CW_UPTO").ok().map_or(UPTO[game], |s| s.split(',').nth(game).unwrap().parse().unwrap()).min(steps);
+        let upto: usize = std::env::var("CW_UPTO").ok().map_or(steps, |s| s.split(',').nth(game).unwrap().parse().unwrap()).min(steps);
         for step in 0..=steps {
             let want: Vec<Vec<&str>> = (0..n).map(|_| lines.next().unwrap().split_whitespace().collect()).collect();
             let gline: Vec<&str> = lines.next().unwrap().split_whitespace().collect();
@@ -134,6 +130,7 @@ fn the_games_ticks_are_the_engines() {
                     f.cw_step(&acts, &mut rows, &mut masks, &mut outs);
                 }
             }
+            rs_kernel::rng::draws::check(game, step);
             if let Ok(t) = std::env::var("CW_TRACE") {
                 let v: Vec<usize> = t.split(',').map(|x| x.parse().unwrap()).collect();
                 if game == v[0] && (v[1]..=v[2]).contains(&step) {

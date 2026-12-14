@@ -23,7 +23,21 @@ object Rolls {
     /** java.util.Random's own generator with its state in reach. */
     class Gen(seed: Long) : java.util.Random(0L) {
         @JvmField var s = (seed xor 0x5DEECE66DL) and MASK
-        public override fun next(bits: Int): Int { s = (s * 0x5DEECE66DL + 0xBL) and MASK; return (s ushr (48 - bits)).toInt() }
+        public override fun next(bits: Int): Int { s = (s * 0x5DEECE66DL + 0xBL) and MASK; draws?.let { drew(it, s, bits) }; return (s ushr (48 - bits)).toInt() }
+    }
+
+    /** The draws' log (a golden test's -Dkernel.draws; off, null): each draw of a pair's generators as `<tick> <who> <state>
+     *  <bits> <caller>`, who the clientIndex of the player whose scope is open (an NPC's -2 - its index, none -1), the state
+     *  the generator's after it, the caller the first frame outside the generators. research/rl/kernel's `draws` feature
+     *  writes its own alike and names the first draw where the two part. */
+    @JvmStatic var draws: StringBuilder? = null
+    private var who = -1
+    private val walker by lazy { StackWalker.getInstance() }
+    private fun outside(c: String) = !c.startsWith("java.") && !c.startsWith("kotlin.") && !c.startsWith("platform.rl.Rolls") && !c.startsWith("core.tools.RandomFunction")
+    private fun drew(log: StringBuilder, s: Long, bits: Int) {
+        val f = walker.walk { fs -> fs.filter { outside(it.className) }.findFirst().orElse(null) }
+        log.append(core.game.world.GameWorld.ticks).append(' ').append(who).append(' ').append(java.lang.Long.toHexString(s)).append(' ').append(bits).append(' ')
+            .append(f?.let { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" } ?: "?").append('\n')
     }
 
     class Pair(seed: Long) { @JvmField val r = Gen(Seed.mix(seed)); @JvmField val m = Gen(Seed.mix(seed + 1)); @JvmField var t = Seed.mix(seed + 2) }
@@ -86,6 +100,7 @@ object Rolls {
         java.util.concurrent.ThreadLocalRandom.current() // the thread's generator is initialised before its seed is swapped
         held = Seed.tlr(p.t)
         scope = p
+        who = if (e is core.game.node.entity.npc.NPC) -2 - e.index else e?.index ?: -1
         return p
     }
 
@@ -93,6 +108,7 @@ object Rolls {
         val p = token as? Pair ?: return
         p.t = Seed.tlr(held)
         scope = null
+        who = -1
     }
 
     /** What a login leaves running that a fight's replay must start from: [p]'s restore counters (stats, special energy). */
