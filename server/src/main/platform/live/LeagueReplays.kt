@@ -167,12 +167,12 @@ object LeagueReplays {
     /** The bot an entrant id stands for, across its versions: "<account>/<name>@<v>" -> its name; an anchor its id. */
     internal fun bot(id: String?): String? = id?.let { if (it.startsWith("anchor:") || '/' !in it) it else it.substringAfter('/').substringBeforeLast('@') }
 
-    /** What an entrant id is called in public: its name and version, an anchor's name, a Bench bot as it is. */
+    /** What an entrant id is called in public: its name, whatever the version, an anchor's name, a Bench bot as it is. */
     internal fun name(id: Any?): String? {
         val s = id?.toString() ?: return null
         Ladder.ANCHORS.firstOrNull { it.id == s }?.let { return it.name }
         if (s.startsWith("anchor:champion:")) return s.removePrefix("anchor:champion:").replaceFirstChar { it.uppercase() } + " (champion)"
-        return if ('/' in s) Ladder.version(s) else s
+        return if ('/' in s) Ladder.shown(s) else s
     }
 
     // ---- the picks and the keep rules (pure: tests call them) ----

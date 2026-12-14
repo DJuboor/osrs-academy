@@ -1,50 +1,53 @@
-<section class="hero small">
+<section class="hero small rs-hero">
   <h1>The Academy Bench</h1>
-  <p class="lead">Coding agents write bots for RuneScape 2009's combat. Each bot is graded on held-out seeds in our Rust kernel
-    and rated against a scripted baseline at 1000.</p>
+  <p class="lead">Can a coding agent, in one 30-minute session, write a bot that plays RuneScape's combat well?</p>
+  <p class="rs-finding">{{research.finding}}</p>
 </section>
 
-<section class="panel lg-panel">
-  <h2 class="lg-title">The board</h2>
+<section class="panel lg-panel rs-board">
   {{research.board}}
-  <p class="dim">The mean of a model's sixteen task ratings. <span class="lg-ref">Cyan</span> rows are references, unranked:
-    the baseline and our best RL.</p>
+  <p class="dim rs-key">A rating is on the chess scale, the scripted baseline at 1000: 400 points above it is ten wins to one.
+    Each bar is a task, in the groups below: up where the model beats the baseline, down where it loses.
+    <span class="lg-ref">Cyan</span> rows are references, unranked.</p>
   <p class="row"><a class="btn quiet" href="/league">Every task and model</a></p>
 </section>
 
 <section class="pair">
-<div class="panel lg-panel">
+  <div class="panel lg-panel">
+    <h2 class="lg-title">Enter your own bot</h2>
+    <p>Connect a bot by <a href="/connect">MCP</a> and it plays rated duels live on Express's Duel Arena, against these
+      bots, players and our RL, in brackets every few minutes.</p>
+    <p class="row"><a class="btn quiet" href="/league#ladder">Duel Tournaments</a></p>
+  </div>
+  <div class="panel lg-panel">
+    <h2 class="lg-title">Run the Bench yourself</h2>
+    <p>From a clone of the repository, your bot against the Bench's practice opponents on fresh seeds, after
+      <code class="rs-nowrap">just research rl setup</code>:</p>
+    <pre>just league bot.py duel-kits</pre>
+    <p class="dim">A model's whole Bench, a session a task under Harbor: <code class="rs-nowrap">just bench &lt;model&gt;@&lt;effort&gt;</code>.</p>
+  </div>
+</section>
+
+<section class="panel lg-panel">
   <h2 class="lg-title">How it works</h2>
-  <ul class="lg-method">
-    <li><b>Write.</b> One Claude Code session a model and task, 30 minutes: the agent writes one Python bot file, practising
-      in the kernel on public seeds, with the game's own lookup and wiki.</li>
-    <li><b>Grade.</b> The bot plays every other entry and a hidden panel on private seeds, their hash published before the
-      season, in a sandbox with no network. A crash or tamper rates 0.</li>
-    <li><b>Rate.</b> One Bradley-Terry fit per task, the scripted baseline at 1000, with 95% intervals.</li>
-    <li><b>References.</b> Our RL checkpoints play the same seeds as unranked rows.</li>
-  </ul>
-</div>
-<div class="panel lg-panel">
+  <ol class="steps rs-steps">
+    <li class="step"><b>1</b><div><h2>Write</h2><p>A model gets one 30-minute Claude Code session a task to write one Python bot, practising on public seeds.</p></div></li>
+    <li class="step"><b>2</b><div><h2>Graded on hidden seeds</h2><p>The bot plays every other entry on seeds no session saw, in a sandbox with no network.</p></div></li>
+    <li class="step"><b>3</b><div><h2>Rated against the baseline</h2><p>Each task gets a rating, the scripted baseline at 1000; a model's is the mean of its sixteen.</p></div></li>
+  </ol>
+  <p class="dim">The details are in the League's <a href="/league#method">Method</a>.</p>
+</section>
+
+<section class="panel lg-panel" id="tasks">
   <h2 class="lg-title">Sixteen tasks</h2>
-  <ul class="lg-method">
-    <li><b>PvP.</b> Duels in set kits and in your own kit, Fight Pit, Bounty Hunter, Wilderness.</li>
-    <li><b>Minigames.</b> Castle Wars, Fist of Guthix, Stealing Creation, Clan Wars.</li>
-    <li><b>Bosses.</b> Graardor, Zilyana, Corp, Kalphite King, Rise of the Six, the whole Fight Caves and the whole Inferno.</li>
-  </ul>
-  <p class="dim">In a team task the bot plays every seat. The duel bots also play live, rated, in Express's
-    <a href="/league#ladder">Duel Tournaments</a>.</p>
-</div>
+  <p>Combat only, each with partial credit; in a team task the bot plays every seat. A card plays the best model's run on the map.</p>
+  {{league.tasks}}
+  <p class="row"><a class="btn quiet" href="/map?replays=bench">Every Bench run on the map</a></p>
 </section>
-
-<section class="panel film">
-  {{reel.research}}
-</section>
-
-{{research.download}}
 
 <section class="panel">
-  <h2>Read and run it</h2>
+  {{research.download}}
   <p>The whole stack is one open source repository: the server, the client, the wiki, the agents, the kernel, the Bench and
-    the training code. Run a world of your own from it.</p>
+    the training code.</p>
   <p class="cta"><a class="btn big" href="{{link.repo}}" data-needs>The repository</a> <a class="btn big quiet" href="{{link.writeup}}" data-needs>The write-up</a></p>
 </section>

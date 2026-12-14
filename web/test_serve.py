@@ -17,7 +17,7 @@ CONFIG = {
                {"id": 6, "number": 2, "name": "Express", "about": "Faster", "url": "http://express", "home": True}],
     "signup": "http://express",
     "links": {"wiki": "https://wiki.example", "mcp": "https://wiki.example/w/Bring_your_own_AI", "testflight": "https://testflight.example/join/abc"},
-    "reels": {"player": "", "research": ""},
+    "reels": {"player": ""},
 }
 
 
@@ -156,10 +156,44 @@ def test_the_research_page_leads_with_the_benchs_ranked_rows_and_its_references(
                       row("baseline", "panel", 1000), row("r1", "reference", 950), row("r0", "reference", 700), row("lagged", "panel", 730)]}
     html = serve.bench_board(board)
     # Then the ranked rows and the baseline and our best RL show, by rating; the stale row, the weaker RL and the panel do not
-    assert [n.strip() for n in re.findall(r'<td class="rk">[^<]*</td><td>([^<]*)', html)] == ["claude-a", "Baseline", "League RL", "claude-b"]
+    assert [n.strip() for n in re.findall(r'<td class="rk">[^<]*</td><td>([^<]*)', html)] == ["claude-a", "Baseline", "our RL", "claude-b"]
     assert "$2.50" in html and "±20" in html and "claude-c" not in html and "lagged" not in html
+    # And each says its chance against the baseline on the fit's scale: 1400 is about 91%, the baseline itself even
+    assert "91%" in html and "50%" in html and serve.beats_baseline(1400) == pytest.approx(0.909, abs=1e-3)
     # And an empty board says it is empty
-    assert "No model" in serve.bench_board({"rows": []})
+    assert "No model" in serve.bench_board({"rows": []}) and serve.bench_finding({"rows": []}) == ""
+
+
+def test_the_research_page_says_the_board_in_words_and_each_rows_tasks_as_a_strip():
+    # Given two models whose intervals overlap at the top, one whose interval holds the baseline, our RL below it
+    row = lambda name, kind, h, half, **k: {"name": name, "kind": kind, "headline": h, "headline_lo": h - half, "headline_hi": h + half, **k}
+    board = {"rows": [row("a@max", "bench", 1450, 60, model="a", rank=1, tasks={"corp": {"rating": 2200}, "bounty-hunter": {"rating": 900}}),
+                      row("b@max", "bench", 1420, 60, model="b", rank=2), row("c@max", "bench", 980, 50, model="c", rank=3),
+                      row("baseline", "panel", 1000, 0), row("r1", "reference", 800, 50)]}
+    # Then the finding names the tie, the chance it beats the baseline, who sits near it and who falls below
+    said = re.sub(r"</?b>", "", serve.bench_finding(board))
+    assert said == ("a and b are tied at the top: each beats the scripted baseline in about 92% of games on a typical task. "
+                    "c sits near the baseline. Our RL falls below it.")
+    # And a row's strip has a bar for each task it is rated on, up for a win over the baseline, down for a loss
+    strip = serve.task_strip(board["rows"][0])
+    assert strip.count('class="up"') == 1 and strip.count('class="dn"') == 1 and "best Corp 2200, worst Bounty Hunter 900" in strip
+
+
+def test_the_tasks_are_four_groups_with_no_minigames_and_each_card_names_its_best_model():
+    # The sixteen tasks of the board, each in one of four groups
+    groups = {g: [t[0] for t in tasks] for g, tasks in serve.TASK_GROUPS}
+    assert list(groups) == ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE"]
+    assert groups["Solo PvP"] == ["duel-kits", "duel-byok", "fight-pit", "bounty-hunter", "wilderness", "fist-of-guthix"]
+    assert groups["Solo PvE"] == ["jad", "graardor", "zilyana", "zuk"] and groups["Team PvP"] == ["clan-wars", "castle-wars", "stealing-creation"]
+    assert groups["Team PvE"] == ["corp", "kalphite-king", "rise-of-the-six"]
+    assert sorted(serve.task_order()) == sorted(serve.league_board(serve.HERE / "league.json")["tasks"])
+    # And a card names the best ranked model on its task, the one whose run it links to
+    board = {"rows": [{"name": "a@max", "kind": "bench", "rank": 1, "tasks": {"jad": {"rating": 1100}, "corp": {"rating": 900}}},
+                      {"name": "b@max", "kind": "bench", "rank": 2, "tasks": {"jad": {"rating": 1000}, "corp": {"rating": 1300}}},
+                      {"name": "r1", "kind": "reference", "tasks": {"jad": {"rating": 2000}}}]}
+    cards = serve.task_cards(board)
+    assert '<li data-task="jad" data-bot="a@max">' in cards and '<li data-task="corp" data-bot="b@max">' in cards and '<li data-task="zuk">' in cards
+    assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
 
 
 def test_the_ladder_is_the_home_worlds_tables_with_replays_on_the_map():
@@ -612,7 +646,9 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
     home = ask(base + "/")[2].decode()
     assert 'href="/connect"' in home and 'src="/static/reel/player.mp4"' in home
     assert 'href="https://wiki.example/w/Bring_your_own_AI"' in ask(base + "/connect")[2].decode()
-    assert 'src="/static/reel/research.mp4"' in ask(base + "/research")[2].decode()
+    research = ask(base + "/research")[2].decode()
+    assert "<video" not in research and 'data-task="duel-kits"' in research and 'href="/league#ladder"' in research
+    assert 'data-task="duel-kits"' in ask(base + "/league")[2].decode()
     assert 'src="https://films.example/p.mp4"' in serve.reel("https://films.example/p.mp4", "player")
 
 
@@ -663,7 +699,7 @@ def test_a_reel_is_served_in_ranges_so_it_seeks(base):
 
 def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_to_serve(base, tmp_path):
     # Given no release directory, then an empty one: the page offers nothing
-    block, at = "Download the model", base + "/research/files/"
+    block, at = 'id="model"', base + "/research/files/"
     assert block not in ask(base + "/research")[2].decode() and ask(at + "index.json")[0] == 404
     root = tmp_path / "research"
     (root / "models").mkdir(parents=True)
@@ -671,7 +707,7 @@ def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_
     serve.Handler.research = root
     try:
         page = ask(base + "/research")[2].decode()
-        assert block not in page and "The board" in page
+        assert block not in page and 'class="bench"' in page
         # When a release is placed there (research/rl/rs_rl/release.py's layout)
         name, weights = "r39-v4p-s2-u01114", bytes(range(256)) * 8
         entry = {"name": name, "file": f"models/{name}.pt", "bytes": len(weights), "sha256": "ab" * 32, "commit": "abc1234", "tasks": ["jad"],
@@ -683,9 +719,9 @@ def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_
         (root / entry["benchmark"]).write_text(json.dumps({"model": name, "source": "research/rl/experiments.jsonl r39-v4-result", "date": "2026-12-04", "interval": "95%",
                                                            "method": "read", "scores": {"jad": {"value": 0.956, "low": 0.923, "high": 0.975}, "zilyana": {"value": 0.69}}}))
         (root / "SHA256SUMS").write_text("ab  index.json\n")
-        # Then the page names it with its size, sum, licence and card, and the quick start's lines are the README's own
+        # Then the page names it in one line with its size, licence, file, card, scores and sums
         page = ask(base + "/research")[2].decode()
-        for part in (block, name, "0.0 MB", f'data-copy="{"ab" * 32}"', "abababababab...ababab", "CC-BY-4.0", f'href="/research/files/models/{name}.pt"', f'href="/research/view/models/{name}.md"',
+        for part in (block, name, "0.0 MB", "CC-BY-4.0", f'href="/research/files/models/{name}.pt"', f'href="/research/view/models/{name}.md"',
                      f'href="/research/view/benchmark/{name}.json"', 'href="/research/view/SHA256SUMS"'):
             assert part in page, part
         # and the card, the scores and the sums are pages in the site's frame, each with its raw file
@@ -697,9 +733,6 @@ def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_
         assert "<td><code>index.json</code></td><td><code>ab</code></td>" in ask(base + "/research/view/SHA256SUMS")[2].decode()
         for path in ("index.json", "../secret.txt", "models/nothing.md"):
             assert ask(base + "/research/view/" + path)[0] == 404, path
-        readme = (Path(serve.__file__).parent.parent / "research/rl/README.md").read_text()
-        for line in serve.QUICKSTART:
-            assert line.format(file=name + ".pt") in readme and line.format(file=name + ".pt") in page, line
         # and the files themselves are not sent from here (the proxy serves /research/files/ from its disk), nor anything beside them
         for path in ("index.json", f"models/{name}.md", f"models/{name}.pt", "SHA256SUMS", "../secret.txt", "%2e%2e/secret.txt", "models/../../secret.txt", "", "models"):
             assert ask(at + path)[0] == 404, path
@@ -1171,3 +1204,39 @@ def test_a_tool_shows_its_opening_clause_whole():
     assert serve.short("Grand Exchange: collect what your offers bought (or sold). More.") == "Grand Exchange: collect what your offers bought."
     assert serve.short("Buy from the open shop (by name, an amount). Then more.") == "Buy from the open shop."
     assert serve.short("Your log: slots filled, each category, and with `category` (e.g.") == "Your log: slots filled, each category."
+
+
+def test_the_boards_ladder_rows_are_one_an_entrant_with_only_the_ladders_columns():
+    # Given an entrant with two versions on Duel kits (the first more played) and own-kit ratings on two ladders, an anchor,
+    # and a version not rated yet
+    e = lambda id_, name, rating, rd=50.0, matches=5, **k: {"entrant": id_, "name": name, "rating": rating, "rd": rd, "matches": matches, **k}
+    arenas = [{"arena": "duel-kits", "entrants": [e("anna/bot@1", "bot", 1100.0, matches=40, version=1), e("anna/bot@2", "bot", 1300.0, matches=3, version=2),
+                                                  e("anchor:scripted", "Scripted bots", 1000.0, anchor=True), e("ben/new@1", "new", None, matches=0, version=1)]},
+              {"arena": "duel-byok/1m/pure", "entrants": [e("anna/bot@2", "bot", 1200.0, version=2)]},
+              {"arena": "duel-byok/10m/main", "entrants": [e("anna/bot@1", "bot", 1400.0, version=1)]}]
+    rows = serve.ladder_board(arenas)
+    # Then the entrant is one row: its most played version's Duel kits rating, its own-kit rating the mean of its ladders
+    bot = next(r for r in rows if r["name"] == "bot")
+    assert [r["name"] for r in rows] == ["bot", "Scripted bots"]
+    assert bot["tasks"]["duel-kits"]["rating"] == 1100.0 and bot["tasks"]["duel-byok"]["rating"] == 1300.0 and bot["tasks"]["duel-byok"]["ladders"] == 2
+    assert bot["headline"] == 1200.0 and bot["kind"] == "ladder" and rows[1]["kind"] == "anchor"
+    # And no row has a column the Ladder does not rate, nor a version in its name
+    assert {t for r in rows for t in r["tasks"]} == {"duel-kits", "duel-byok"}
+    assert all(" v" not in r["name"] for r in rows)
+
+
+def test_the_latest_matches_are_one_row_a_pairing_whatever_the_versions():
+    # Given two versions of one bot beating the anchor on two ladders, then a match between two bots
+    arenas = [{"arena": "duel-kits", "entrants": [{"entrant": "anna/bot@1", "name": "bot"}, {"entrant": "ben/cat@1", "name": "cat"}]}]
+    anchors = [{"entrant": "anchor:scripted", "name": "Scripted bots"}]
+    matches = [{"kit": "duel-kits", "a": "anna/bot@2", "b": "ben/cat@1", "winner": None, "end": 50, "ticks": 90, "replay": "/map?replay=x"},
+               {"kit": "duel-byok/1m/pure", "a": "anchor:scripted", "b": "anna/bot@2", "winner": "anna/bot@2", "end": 40, "ticks": 80, "replay": None},
+               {"kit": "duel-kits", "a": "anna/bot@1", "b": "anchor:scripted", "winner": "anna/bot@1", "end": 30, "ticks": 70, "replay": "/map?replay=y"},
+               {"kit": "duel-kits", "a": "anna/bot@1", "b": "anchor:scripted", "winner": "anchor:scripted", "end": 20, "ticks": 60, "replay": None}]
+    groups = serve.match_groups(matches, arenas, anchors)
+    # Then each pairing is one row, newest first, its sides by name, its ladders, its wins and draws and its latest replay
+    assert [(g["a"], g["b"]) for g in groups] == [("bot", "cat"), ("Scripted bots", "bot")]
+    assert groups[0]["draws"] == 1 and groups[0]["wins"] == [0, 0] and groups[0]["replay"] == "/map?replay=x"
+    assert groups[1]["ladders"] == ["duel-byok/1m/pure", "duel-kits"] and groups[1]["wins"] == [1, 2] and groups[1]["games"] == 3
+    assert groups[1]["end"] == 40 and groups[1]["replay"] == "/map?replay=y"
+
