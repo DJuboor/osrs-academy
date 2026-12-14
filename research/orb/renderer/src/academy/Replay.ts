@@ -501,10 +501,17 @@ export class Replay {
                 throw new Error(d?.error || "That replay could not be read.");
             this.body = d;
             this.roofWas = undefined;
-            // a Bench run of one bot (a boss task's team) is that team's fight alone: another set's players in the same
-            // chamber are another fight, which the recorder leaves out too (LeagueReplays.inRoom)
-            if (d.kind === "bench" && d.seats && !d.league?.b)
-                for (const f of d.frames as Frame[]) f.e = f.e.filter((e) => !e || d.seats.includes(e.n));
+            // a Bench run is its seats' fight alone (both sides' in a two-bot task): the world's other players about them
+            // (residents at an arena, another set in the same chamber, LeagueReplays.inRoom) are not of it; its NPCs (the
+            // task's, the seats' familiars) stay as the recorder kept them, and so does a shot but one to or from those players
+            if (d.kind === "bench" && d.seats) {
+                const out = new Set<string>();
+                for (const f of d.frames as Frame[]) for (const e of f.e) if (e && !d.seats.includes(e.n)) out.add(e.n);
+                for (const f of d.frames as Frame[]) {
+                    f.e = f.e.filter((e) => !e || d.seats.includes(e.n));
+                    if (out.size && f.p) f.p = f.p.filter((s) => !out.has(s.from ?? "") && !out.has(s.at ?? ""));
+                }
+            }
             placed(d);
             if (d.chunks?.length) this.renderer.academySetChunks(d.chunks, d.scenery ?? undefined);
         } catch (e: any) {
