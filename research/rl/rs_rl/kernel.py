@@ -8,7 +8,8 @@ and the kernel unchanged. The kernel is held to the engine by golden files the s
 world.
 
 The library is built where it runs: `cargo build --release` in rl/kernel (the pool's containers see rl/ as /rl, so a
-build on the host is the trainers' too); load() builds it when cargo is on the path and it is missing.
+build on the host is the trainers' too); load() builds it when cargo is on the path and it is missing or older than
+its sources (a pushed tree keeps the build it had), and refuses a stale one without cargo.
 
 What it plays: duel_macro_mixed's four builds (drawn or fixed by `kits`), attack speed and forced engagement as
 env_reset takes them, and env_reset's `scripted` sides (the Duel Arena bots and the maxed main, platform.rl.Scripted:
@@ -83,15 +84,22 @@ def entry(said) -> int:
 SHAPE = ("protected", "hit_off", "frozen_me", "frozen_opp")
 
 
+def stale(lib: pathlib.Path, crate: pathlib.Path = CRATE) -> bool:
+    """Whether [crate]'s sources changed after [lib] was built from them."""
+    built = lib.stat().st_mtime
+    return any(f.stat().st_mtime > built for f in [crate / "Cargo.toml", crate / "Cargo.lock", *(crate / "src").rglob("*.rs")] if f.exists())
+
+
 def load() -> ctypes.CDLL:
-    """The kernel's library, built first when it is missing and cargo is at hand."""
+    """The kernel's library, built first when it is missing or stale and cargo is at hand."""
     name = "librs_kernel.dylib" if sys.platform == "darwin" else "librs_kernel.so"
     lib = CRATE / "target" / "release" / name
     if not lib.exists() and (pathlib.Path(__file__).resolve().parent / name).exists():
         lib = pathlib.Path(__file__).resolve().parent / name  # the academy-league wheel's, built with it
-    if not lib.exists():
+    elif not lib.exists() or stale(lib):
         if shutil.which("cargo") is None:
-            raise FileNotFoundError(f"{lib} is not built: cargo build --release in {CRATE}")
+            why = "older than its sources" if lib.exists() else "not built"
+            raise FileNotFoundError(f"{lib} is {why}: cargo build --release in {CRATE}")
         subprocess.run(["cargo", "build", "--release", "--quiet"], cwd=CRATE, check=True)
     k = ctypes.CDLL(str(lib))
     p = ctypes.c_void_p
