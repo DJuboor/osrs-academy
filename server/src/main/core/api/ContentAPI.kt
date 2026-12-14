@@ -2318,6 +2318,7 @@ fun announceIfRare(player: Player, item: Item) {
     if (item.definition.getConfiguration(ItemConfigParser.RARE_ITEM, false)) {
         sendNews("${player.username} has just received: ${item.amount} x ${item.name}.")
         PlayerStatsCounter.incrementRareDrop(player, item)
+        platform.live.FleetAlerts.drop(player, item) // academy: told to the account's other sessions here
     }
 }
 

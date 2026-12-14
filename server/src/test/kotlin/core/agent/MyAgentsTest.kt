@@ -1,5 +1,7 @@
 package core.agent
 
+import MockPlayer
+import MockSession
 import TestUtils
 import org.json.simple.JSONValue
 import org.junit.jupiter.api.AfterEach
@@ -176,5 +178,25 @@ class MyAgentsTest {
             val quest = chars(http("POST", "/api/agents/mine", mapOf("player" to "zander", "token" to token)).second, "own").first { it["character"] == "zander@quest" }
             assertEquals(null, quest["hp"], "another world's live state is not this world's to say")
         }
+    }
+
+    private fun messages(p: MockPlayer): List<String> = core.net.packet.PacketWriteQueue.flush().let { (p.details.session as MockSession).getPacketsWithOpcode(70).map { String(it, Charsets.ISO_8859_1) } }
+
+    /** The account's other characters' level-ups and low hitpoints reach its own session as game messages; the character
+     *  itself is not told. */
+    @Test fun alertsReachTheOwnersSession() {
+        accounts()
+        TestUtils.getMockPlayer("zander").use { me -> TestUtils.getMockPlayer("woody_alt").use { alt ->
+            platform.live.FleetAlerts.tick() // the first look: nothing to compare
+            alt.skills.addExperience(core.game.node.entity.skill.Skills.WOODCUTTING, 2000.0)
+            alt.skills.lifepoints = 2
+            platform.live.FleetAlerts.tick()
+            val said = messages(me)
+            assertTrue(said.any { "Woody Alt advanced a Woodcutting level: ${alt.skills.getStaticLevel(core.game.node.entity.skill.Skills.WOODCUTTING)}." in it }, said.toString())
+            assertTrue(said.any { "Woody Alt's hitpoints are low: 2/${alt.skills.maximumLifepoints}." in it }, said.toString())
+            platform.live.FleetAlerts.tick()
+            assertEquals(said.size, messages(me).size, "each told once")
+            assertTrue(messages(alt).none { "Woody Alt" in it }, "the character itself is not told")
+        } }
     }
 }

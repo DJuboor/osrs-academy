@@ -253,6 +253,13 @@ object Watch {
         }
     }
 
+    /** A game message [text] to [w]'s client alone (the Fleet's alerts): sent as [w]'s character's, redirected to it. */
+    internal fun say(w: Watcher, text: String) {
+        redirect.set(w)
+        redirects++
+        try { w.target.packetDispatch.sendMessage(text) } finally { redirects--; redirect.remove() }
+    }
+
     /** The scene the character's client has: built about where it was last built ([p]'s anchor), as its updates place it. */
     private fun scene(p: Player) {
         val anchor = p.playerFlags.lastSceneGraph ?: p.location
@@ -378,9 +385,9 @@ object Watch {
         }.toMap()
 }
 
-/** The board's XP/h starts at each login; a tick lets go of watchers whose character left. */
+/** The board's XP/h starts at each login; a tick lets go of watchers whose character left, and says the Fleet's alerts. */
 class WatchListeners : LoginListener, LogoutListener, TickListener {
     override fun login(player: Player) = Watch.loggedIn(player)
     override fun logout(player: Player) = Watch.loggedOut(player)
-    override fun tick() = Watch.tick()
+    override fun tick() { Watch.tick(); FleetAlerts.tick() }
 }
