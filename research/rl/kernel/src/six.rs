@@ -120,6 +120,8 @@ pub struct State {
     last_kill: i32,
     next_special: i32,
     rotation: usize,
+    /// how many brothers have risen: each one's place in Fight.alive's order (his mob's x[0])
+    rises: i32,
     turns: [i32; 6],
     pub realm_ends: i32,
     realm_done: bool,
@@ -174,9 +176,12 @@ pub fn west_of(l: (i32, i32)) -> bool {
     l.0 < RIFT_X
 }
 
-/// The brothers standing: (place in `mobs`, id).
+/// The brothers standing (their places in `mobs`) in Fight.alive's order: a LinkedHashMap, so in the order they rose,
+/// a brother risen again at its end.
 pub fn alive(f: &Fight) -> Vec<usize> {
-    (0..f.n).filter(|&k| f.mobs[k].hp > 0 && f.mobs[k].died < 0 && !f.mobs[k].gone).collect()
+    let mut up: Vec<usize> = (0..f.n).filter(|&k| f.mobs[k].hp > 0 && f.mobs[k].died < 0 && !f.mobs[k].gone).collect();
+    up.sort_by_key(|&k| f.mobs[k].x[0]);
+    up
 }
 
 /// Fight.players, as they came in.
@@ -240,7 +245,7 @@ impl Six {
         f.hurt(by as u8 + 1, dmg, delay, 0);
     }
 
-    fn rise(f: &mut Fight, s: &State, id: i32, hp: i32, k: Option<usize>) {
+    fn rise(f: &mut Fight, s: &mut State, id: i32, hp: i32, k: Option<usize>) {
         let (x, y) = match s.west.iter().position(|&w| w == id) {
             Some(j) => WEST_SPAWNS[j],
             None => EAST_SPAWNS[BROTHERS.iter().filter(|b| !s.west.contains(b)).position(|&b| b == id).unwrap()],
@@ -249,6 +254,8 @@ impl Six {
         let mut m = Mob::new(id, (x, y + dy), Some(at(id)));
         (m.walks, m.walk_radius, m.aggressive, m.level, m.death, m.scripted) = (true, 4, false, 650, 3, true);
         m.hp = hp;
+        m.x[0] = s.rises;
+        s.rises += 1;
         match k {
             Some(k) => {
                 f.mobs[k] = m;
@@ -1036,6 +1043,27 @@ mod tests {
                 assert_eq!(f.mobs[k].w.at(), from, "{id} walked off his hazard at tick {}", f.tick - tick);
             }
         }
+    }
+
+    /// Fight.alive is a LinkedHashMap: a brother risen again stands at its end, after those still standing, and the
+    /// specials' turns go by it.
+    #[test]
+    fn a_risen_brother_takes_his_turn_after_those_standing() {
+        let mut f = Fight::new(&LAIR, 3, 0, Cfg::default());
+        f.party(1);
+        f.focus(0);
+        f.begin();
+        begin(&mut f);
+        join(&mut f, 0);
+        let k = alive(&f)[0];
+        let id = f.mobs[k].id;
+        f.mobs[k].hp = 0;
+        let mut b = take(&mut f);
+        let s = b.downcast_mut::<State>().unwrap();
+        Six::killed(&mut f, s, k);
+        Six::rise(&mut f, s, id, HITPOINTS / 2, Some(k));
+        f.ext = Some(b);
+        assert_eq!(alive(&f).last(), Some(&k), "{id} risen again stands at {:?}", alive(&f));
     }
 
     /// Boss.swung: a brother's swing in his combat pulse goes out as one his overhead meets (halved, not through prayer):
