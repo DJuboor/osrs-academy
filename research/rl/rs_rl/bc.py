@@ -133,6 +133,8 @@ def main() -> None:
         np.savez(a.out, **got)
         log.info("%s: %d rows", a.task, len(got["u"]))
     else:
+        if a.device.startswith("cuda"):  # the context before the rows: on spark's unified memory a process already
+            torch.zeros(1, device=a.device)  # holding a few GB of rows is refused one (CUDA_ERROR_OUT_OF_MEMORY)
         ck, _ = fit(a.checkpoint, [dict(np.load(p)) for p in a.rows], a.epochs, a.lr, device=a.device)
         save_whole(ck, pathlib.Path(a.out))
 
