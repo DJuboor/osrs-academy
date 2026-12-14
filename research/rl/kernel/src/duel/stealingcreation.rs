@@ -962,6 +962,10 @@ impl Game {
     pub fn seconds_left(&self) -> i32 {
         ((self.ticks_left as i64 * (self.cycles * 20) as i64 + 999) / 1000).max(0) as i32
     }
+    /// Sc.gameSeconds: the game's ticks left in the timer's seconds at the source game's 600 ms tick, whatever the world's.
+    pub fn game_seconds(&self) -> i32 {
+        ((self.ticks_left as i64 * 600 + 999) / 1000).max(0) as i32
+    }
     pub fn in_fog(&self, l: (i32, i32)) -> bool {
         self.fogs.iter().any(|f| (f.0..f.0 + 4).contains(&l.0) && (f.1..f.1 + 4).contains(&l.1))
     }
@@ -3013,7 +3017,7 @@ impl Fight {
         let style = self.style_cols(i);
         let mut v: Vec<f64> = Vec::with_capacity(ROW);
         v.extend([1.0, p.hp as f64 / p.fixed[HP].max(1) as f64, p.prayer_points / 99.0, p.run_energy / 100.0, me.0 as f64 / SPAN, me.1 as f64 / SPAN,
-            b(gm.team_at(me) == Some(t)), b(gm.in_fog(me)), b(p.frozen_ticks(tick) > 0), gm.seconds_left() as f64 / GAME_SECONDS,
+            b(gm.team_at(me) == Some(t)), b(gm.in_fog(me)), b(p.frozen_ticks(tick) > 0), gm.game_seconds() as f64 / GAME_SECONDS,
             gm.scores[i] as f64 / 10000.0, p.free_slots() as f64 / 28.0]);
         for c in 1..=5 {
             v.push(self.clay(i, c) as f64 / 28.0);
