@@ -33,6 +33,7 @@ class PulseRunner {
             val pulse = pulses.take()
 
             val elapsedTime = measure {
+                val rolls = platform.rl.Rolls.resume(pulse.rolls) // academy: started in a chamber's own rolls, run in them
                 try {
                     if (!pulse.update() && pulse.isRunning) {
                         pulses.add(pulse)
@@ -40,7 +41,7 @@ class PulseRunner {
                 } catch (e: Exception) {
                     log(this::class.java, Log.ERR,  "Pulse execution error. Stack trace below.")
                     e.printStackTrace()
-                }
+                } finally { platform.rl.Rolls.exit(rolls) }
             }
 
             var pulseName = pulse::class.java.name

@@ -9,8 +9,9 @@ The task's seats are env_reset's own characters (rlconf0_0, ...). In a match the
 in turn; in a score task (jad, zuk, the bosses, corp's, the King's and the Six's whole teams) the bot every seat. With
 --seeds (rs_rl.grade.draw_seeds' format: a task's public practice seeds, environment/practice/seeds.json) seed J's draw is
 the grader's (rs_rl.grade.kits_of: duel-kits' kit, the other PvP tasks' kit a seat; duel-byok's brackets, each side in the
-kit it brings, sealed as the grader seals it) and the engine's generator starts from the seeds' master seed plus J; the
-engine's rolls are its own, so a run shows the bot's play on the engine, not the kernel's fight again. The private seeds
+kit it brings, sealed as the grader seals it) and the engine's generator and the fight's own rolls (env_reset's rolls)
+start from the seeds' master seed plus J, so on a lockstep world a seed plays the same each time; the engine's rolls are
+not the kernel's, so a run shows the bot's play on the engine, not the kernel's fight again. The private seeds
 are the season's test set: a seeds file whose hash is a task's published one (tests/seeds.sha256) is refused. The world
 keeps every player and NPC within reach of the seats each tick from the reset to the end (league_bench). The bot is code:
 no model plays; a hand-written bot is tagged scripted (--scripted, or any bot under research/rl/league) and runs here, any
@@ -155,14 +156,15 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     players += [Local(n, load_bot(p), schema) for n, p in zip(names[1:], paths[1:])]
     if players[0].failed:
         raise SystemExit(f"{names[0]}: {players[0].failed}")
-    reset = dict(RESET[task])
+    at = int(seeds["master"]) + seed if seeds is not None else seed
+    reset = {**RESET[task], "rolls": at}  # the fight's own generators from the seed, whatever else the world runs
     if task in FAMILIARS:  # the trip's familiar is the bot's (a boss trip names it: the world draws one where it is absent)
         reset["familiar"] = familiar_of(task, players[0])
     env = RsSharedVectorEnv([url], seats, TASKS[task], ticks=1, token=token, player=player, reset_args=reset)
     if seeds is not None:
         env.kits = byok_kits(task, seeds, seed, players, who) or kits_of(task, seeds, seed)
     world = World(url, token)
-    obs, info = env.reset(seed=int(seeds["master"]) + seed if seeds is not None else seed)
+    obs, info = env.reset(seed=at)
     players_at = env.players[0]
     rec = None if not record else world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if len(names) > 1 else None,
                      seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names))["id"]
@@ -172,6 +174,7 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     # a team's trip runs the whole budget, a member that fell coming back in (a new Bot) and each step a seat's kill
     # counted once, as the grader runs it (rs_rl.grade.scored)
     team, kills = arena.kind == "score" and seats > 1, 0.0
+    steps, dealt = 0, 0.0  # the steps the fight ran and the hitpoints every seat dealt in them (a parity check's measures)
     try:
         for t in range(arena.ticks if team else arena.ticks + 10):
             back = [i for i in range(seats) if team and done[i]]
@@ -191,6 +194,7 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
             meta, o, _, m = env.layout.unpack_all(world.step(players=[players_at[i] for i in live], ticks=1, delay=0,
                                                              acts=[None if i in back else [int(a) for a in acts[i]] for i in live]))
             kills += any(meta[j].get("info", {}).get("success") for j, i in enumerate(live) if i not in back)
+            steps, dealt = t + 1, dealt + sum(float(m.get("info", {}).get("dealt") or 0) for m in meta)
             for j, i in enumerate(live):
                 for k in obs:
                     obs[k][i] = o[k][j]
@@ -209,7 +213,8 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
         world.call("env_logout", players=players_at)
         for p in players:
             p.close()
-    return {**result, "errors": players[0].errors, "error": players[0].error, "failed": players[0].failed, "ended": int(done.sum()), "seats": seats}
+    return {**result, "errors": players[0].errors, "error": players[0].error, "failed": players[0].failed, "ended": int(done.sum()), "seats": seats,
+            "steps": steps, "dealt": dealt}
 
 
 def main(argv: list[str] | None = None) -> None:

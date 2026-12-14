@@ -1,8 +1,12 @@
-"""The Bench's PvE fights play alike in the kernel and on the engine: each task's baseline on its first practice seeds, graded
-by the kernel (rs_rl.grade.scored) and played on a real-time world as a confirmation plays it (rs_rl.confirm.run), scores
-the same within noise. The engine's rolls are its own, so the two agree in distribution, not fight for fight. jad and zuk
-are whole dungeons, a run a seed played in real time (the Inferno's up to 80,000 ticks: over two hours at the dev world's
-100 ms), so a run of them takes hours at the default seeds.
+"""Every Bench task plays alike in the kernel and on the engine: the task's baseline on its first practice seeds, in the
+kernel as the grader plays it (rs_rl.grade's arena, every seat the baseline: a score task's trip, a match's or a round's
+mirror) and on a world as a confirmation plays it (rs_rl.confirm.run), measures the same within noise. A score task
+measures its score (rs_rl.grade.scored); a match or a round its length in ticks and the hitpoints its seats dealt, and a
+team game its count (rs_rl.grade.MARGINS: captures, points, fighters standing, charges) both sides' together, since a
+mirror's winner is a coin. The two draw from generators of their own, so they agree in distribution, not fight for fight;
+the engine's fight draws from the seed alone (env_reset's rolls: a pair's, a round's or a room's, each boss chamber's NPCs
+their own), so on a lockstep world one seed plays the same each time it is played. jad and zuk are whole dungeons, a run
+a seed played to its end (the Inferno's up to 80,000 ticks), so a run of them takes hours at the default seeds.
 
 Runs on the host beside a lockstep world from this tree, not lean, that plays nothing else meanwhile (RS_BENCH_WORLD=
 http://127.0.0.1:7938, ACADEMY_TOKEN its operator token where it has one; RS_BENCH_SEEDS seeds a task, default 8): one
@@ -24,24 +28,86 @@ SEEDS = int(os.environ.get("RS_BENCH_SEEDS", 8))
 BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
 built = (CRATE / "target" / "release").exists() or shutil.which("cargo") is not None
 pytestmark = [pytest.mark.skipif(not built, reason="rl/kernel is not built and cargo is not on the path"),
-              pytest.mark.skipif(not WORLD, reason="RS_BENCH_WORLD names no real-time world")]
+              pytest.mark.skipif(not WORLD, reason="RS_BENCH_WORLD names no world")]
 # a score's spread a seed in the kernel's own fights decides the noise allowed; the floor covers a task whose baseline
 # scores alike on every seed (a kill each)
 FLOOR = 0.35
-
+# a count's floor (ticks, hitpoints, a game's count): a tenth of the kernel's mean, as the kernel's world checks allow
+# (tests/test_kernel.py), for a mirror whose games all run the budget (a spread of none)
+SHARE = 0.1
 
 # a task, or task:familiar for its baseline bringing that familiar in place of its own (the graardor baseline brings the
 # steel titan, corp's the unicorn stallion: every other familiar a boss trip offers plays at Graardor, and the team
 # fights' one beside each seat)
 TASKS = ["zuk", "zilyana", "jad", "graardor", "kalphite-king", "rise-of-the-six", "corp", "graardor:yak", "graardor:unicorn",
-         "graardor:tortoise", "graardor:bunyip", "kalphite-king:bunyip", "rise-of-the-six:tortoise"]
+         "graardor:tortoise", "graardor:bunyip", "kalphite-king:bunyip", "rise-of-the-six:tortoise", "duel-kits", "duel-byok",
+         "fight-pit", "bounty-hunter", "wilderness", "castle-wars", "fist-of-guthix", "stealing-creation", "clan-wars"]
+# each task played twice; not the whole dungeons: Jad's cave monsters walk on the world's generator (KernelGoldenTest
+# replays TzTok-Jad's port tick for tick on those draws), and a whole Inferno twice would double the check's longest run
+REPLAYS = [t for t in TASKS if ":" not in t and t not in ("jad", "zuk")]
+
+
+def kernel_games(task: str, bot, seeds: dict, n: int) -> list[dict]:
+    """The baseline in every seat of the task's first [n] seeds in the kernel, a game each, played as rs_rl.grade.match
+    plays a pairing (a game's end starts it over, uncounted): each game's ticks, hitpoints dealt and count (MARGINS)."""
+    from rs_rl.grade import ARENAS, MARGINS, _restart, byok_kits, kits_of
+    arena = ARENAS[task]
+    seats = arena.seats
+    if task == "duel-byok":
+        kit = byok_kits(seeds)
+        kits = [kit((bot, bot), j, bot) for j in range(n) for _ in range(seats)]
+    else:
+        kits = [k for j in range(n) for k in kits_of(task, seeds, j)] if "kits" in seeds else None
+    env = arena.make(n * seats, kits, 2)
+    env.reset(seed=int(seeds["master"]))
+    heads = env.single_action_space.shape[0]
+    live, prev = np.ones(n, bool), np.zeros(n, bool)
+    games = [{"ticks": arena.ticks, "dealt": 0.0, "count": 0.0} for _ in range(n)]
+    for t in range(arena.ticks + 2):
+        rows = [q * seats + s for q in np.flatnonzero(live) for s in range(seats)]
+        acts = np.zeros((n * seats, heads), np.int32)
+        acts[rows] = bot.act(rows, rows if t == 0 else [], env.rows[rows], env.masks[rows], t)
+        _restart(task, acts, prev, seats)
+        env.tick(acts)
+        dealt = np.maximum(env.info[:, 0], 0.0).reshape(n, seats).sum(1)
+        ended = (env.term | env.trunc).astype(bool).reshape(n, seats).any(1)
+        for q in np.flatnonzero(live):
+            games[q]["dealt"] += float(dealt[q])
+            if ended[q]:
+                games[q]["ticks"] = t + 1
+                if task in MARGINS:
+                    games[q]["count"] = float(env.info[q * seats, 4] + env.info[q * seats, 5])
+        prev = ended & live
+        live &= ~ended
+        if not live.any():
+            break
+    env.close()
+    return games
+
+
+def world_count(task: str, infos: list[dict]) -> float:
+    """A team game's count both sides' together (MARGINS) from the engine's last infos: its first seat's own and theirs."""
+    i = infos[0]
+    if task == "clan-wars":
+        return float(sum(i.get("standing") or [0, 0]))
+    own, theirs = {"castle-wars": ("own_score", "their_score"), "stealing-creation": ("team_score", "other_score"),
+                   "fist-of-guthix": ("charges", "their_charges")}[task]
+    return float(i.get(own) or 0) + float(i.get(theirs) or 0)
+
+
+def alike(task: str, name: str, kernel: np.ndarray, world: np.ndarray, floor: float) -> str | None:
+    """Whether the means agree within three standard errors of the two (at least [floor]): None, or what differs."""
+    noise = max(floor, 3 * np.sqrt((kernel.var(ddof=1) + world.var(ddof=1)) / len(world)))
+    said = f"{name} kernel {kernel.mean():.3f} engine {world.mean():.3f} (allowed {noise:.3f}; kernel {kernel.round(2)} engine {world.round(2)})"
+    print(f"{task}: {said}")
+    return None if abs(kernel.mean() - world.mean()) <= noise else said
 
 
 @pytest.mark.parametrize("case", TASKS)
 def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path):
     from rs_rl import confirm
     from rs_rl.botview import Schema, load_bot
-    from rs_rl.grade import Local, scored
+    from rs_rl.grade import ARENAS, MARGINS, Local, scored
     # Given the task's baseline (bringing the case's familiar) and its first practice seeds
     task, _, fam = case.partition(":")
     bot = BENCH / task / "tests" / "panel" / "baseline.py"
@@ -50,13 +116,35 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
         bot = tmp_path / "baseline.py"
         bot.write_text(text)
     seeds = {**json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text()), "n": SEEDS}
-    # When the kernel grades it and the engine plays each seed
-    kernel = np.array(scored(task, [Local("baseline", load_bot(str(bot)), Schema(task))], seeds)["baseline"])
-    world = np.array([confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,
-                                  player=f"rlpar{TASKS.index(case)}")["score"]
-                      for j in range(SEEDS)])
-    # Then the means agree within three standard errors of the two
-    noise = max(FLOOR, 3 * np.sqrt((kernel.var(ddof=1) + world.var(ddof=1)) / SEEDS))
-    said = f"{case}: kernel {kernel.mean():.3f} engine {world.mean():.3f} (allowed {noise:.3f}; kernel {kernel.round(3)} engine {world.round(3)})"
-    print(said)
-    assert abs(kernel.mean() - world.mean()) <= noise, said
+    player = Local("baseline", load_bot(str(bot)), Schema(task))
+    # When the kernel plays it and the engine plays each seed
+    world = [confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,
+                         player=f"rlpar{TASKS.index(case)}") for j in range(SEEDS)]
+    differ = []
+    if ARENAS[task].kind == "score":
+        kernel = np.array(scored(task, [player], seeds)["baseline"])
+        differ.append(alike(case, "score", kernel, np.array([w["score"] for w in world]), FLOOR))
+    else:
+        games = kernel_games(task, player, seeds, SEEDS)
+        for key, of in (("ticks", lambda w: w["steps"]), ("dealt", lambda w: w["dealt"]), ("count", lambda w: world_count(task, w["info"]))):
+            if key == "count" and task not in MARGINS:
+                continue
+            k = np.array([g[key] for g in games], float)
+            differ.append(alike(task, key, k, np.array([of(w) for w in world], float), SHARE * max(abs(k.mean()), 1.0)))
+    # Then each measure's means agree within three standard errors of the two
+    assert not any(differ), f"{case}: " + "; ".join(d for d in differ if d)
+
+
+@pytest.mark.parametrize("task", REPLAYS)
+def test_a_seed_plays_the_same_each_time_on_the_engine(task):
+    from rs_rl import confirm
+    # Given the task's baseline and its first practice seed
+    bot = BENCH / task / "tests" / "panel" / "baseline.py"
+    seeds = json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text())
+    # When the engine plays it twice
+    runs = [confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), 0, seeds, scripted=True, record=False,
+                        player=f"rlrep{TASKS.index(task)}") for _ in range(2)]
+    # Then both play the same fight: its score, its length and the hitpoints dealt
+    a, b = ({k: r[k] for k in ("score", "steps", "dealt")} for r in runs)
+    print(f"{task}: seed 0 twice {a} {b}")
+    assert a == b, f"{task}: seed 0 played {a}, then {b}"

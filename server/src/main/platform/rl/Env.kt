@@ -51,7 +51,7 @@ object Env {
             if (strangers.isNotEmpty()) throw ToolError("not the environment's characters: ${strangers.joinToString()}")
             game { for (n in names) {
                 episodes.remove(n)?.let { e -> Agents.get(n)?.player?.let { p -> if (e.side != null) Duel.clear(p); if (e.fight != null) Boss.clear(p) } }
-                Agents.get(n)?.let { a -> if (a.player != null) Agents.logout(a) }
+                Agents.get(n)?.let { a -> if (a.player != null) { Agents.logout(a); leaving += n } }
             } }
             mapOf("logged_out" to names)
         },
@@ -117,7 +117,8 @@ object Env {
                     "bar click, Vengeance, walk and cast or attack is one, in the order a step applies them; the rest go in at the next ticks (DuelMacro.act). " +
                     "The budget is per tick as given: a world's tick length is the caller's to scale. Steps of one tick, no delay. Kept over the set's restarts. Default: no budget"),
                 "rolls" to mapOf("type" to "integer", "description" to "a duel set in the fight zone: each pair's fight draws from generators of its own (Rolls), seeded from this and the pair's place, " +
-                    "so a pair's fights replay from the seed whatever the rest of the world draws; kept until the next env_reset. Default: the world's generators"),
+                    "so a pair's fights replay from the seed whatever the rest of the world draws; a boss, cave or Inferno set's each room (its players and the NPCs of its " +
+                    "chamber, cave or arena) likewise; kept until the next env_reset. Default: the world's generators"),
                 "attack_speed" to mapOf("type" to "number", "description" to "a duel, boss, cave or Inferno set's attack speed in place of the world's player_attack_speed dial (1: 2009's; 2: Express's, " +
                     "where the champions fight people), kept over the set's restarts. Default: the world's dial"),
                 "bolt_effects" to mapOf("type" to "number", "description" to "a cave or Inferno set's bolt_effects in place of the world's dial (an enchanted bolt's effect " +
@@ -133,6 +134,8 @@ object Env {
 
     /** The episode each player is in (env_reset), for env_step's act. */
     private val episodes = ConcurrentHashMap<String, Episodes.Episode>()
+    /** The characters env_logout let go whose logouts have not landed (a lockstep world's land in its next tick). */
+    private val leaving = ConcurrentHashMap.newKeySet<String>()
     /** What the environment's characters logged in with before [PASSWORD]: every copy of the source has it. */
     const val OLD_PASSWORD = "rl-env-character"
 
@@ -282,7 +285,8 @@ object Env {
         if (bad != null) throw ToolError(bad)
         if (clicks != null && tasks.any { !it.macro || Fog.owns(it) || Bounty.owns(it) || Wild.owns(it) || Pit.owns(it) || Castle.owns(it) || ClanWarsRl.owns(it) || Sc.owns(it) }) throw ToolError("clicks: a duel_macro set (duel_macro, duel_macro_mixed, duel_step...) or champion")
         val rolls = (args["rolls"] as? Number)?.toLong()
-        if (rolls != null && (champion || duelArena || tasks.any { it.build == null })) throw ToolError("rolls: a duel set in the fight zone only (no champion, no duel_arena)")
+        val pve = tasks.all { Boss.owns(it) || Caves.owns(it) || InfernoRl.owns(it) }
+        if (rolls != null && (champion || duelArena || tasks.any { it.build == null } && !pve)) throw ToolError("rolls: a duel set in the fight zone or a boss, cave or Inferno set (no champion, no duel_arena)")
         val attackSpeed = (args["attack_speed"] as? Number)?.toDouble() ?: 0.0
         if (attackSpeed != 0.0 && (attackSpeed < 1.0 || champion || tasks.any { it.build == null && !Boss.owns(it) && !Caves.owns(it) && !InfernoRl.owns(it) })) throw ToolError("attack_speed: 1 or more, a duel, boss, cave or Inferno set's (no champion)")
         val boltEffects = (args["bolt_effects"] as? Number)?.toDouble() ?: 0.0
@@ -329,6 +333,9 @@ object Env {
                 Agents.get(name)?.let { a -> if (a.player != null) game { if (old?.side != null) Duel.clear(a.player!!); if (old?.fight != null) Boss.clear(a.player!!); Agents.logout(a) } }
             }
             if (!rearm) for (name in names) if (!until(300) { Repository.getPlayerByName(name) == null }) throw ToolError("$name did not log out")
+            // an earlier set's characters out too, before the seed: a logout landing in the episode's first tick moved its draws
+            if (!until(300) { leaving.all { Repository.getPlayerByName(it) == null } }) throw ToolError("${leaving.joinToString()} did not log out")
+            leaving.clear()
             // in real time the logout's save is written off the game thread, in wall time (a lockstep world's lands in its tick)
             val saved = System.currentTimeMillis() + 10_000
             if (!rearm) for (name in names) {
@@ -369,8 +376,11 @@ object Env {
             // rolls: each pair's own generators (Rolls), which its draws below and its fight take from
             if (pit || sc) game { Rolls.group(agents.map { it.player!! }, rolls, 0) } // a round's own generators, as a pair's
             else if (!champion && !duelArena && tasks[0].build != null) game { for (i in agents.indices step 2) Rolls.pair(agents[i].player!!, agents[i + 1].player!!, rolls, i / 2) }
+            else if (pve) game { agents.chunked(room).forEachIndexed { r, team -> Rolls.group(team.map { it.player!! }, rolls, r) } } // a room's own, as a round's
             game { for ((i, a) in agents.withIndex()) Rolls.with(a.player) { val b = (kitOf(i)?.takeIf { tasks[i].mixed } ?: if (rolls != null) drawn(tasks[i]) else drawn(tasks[i], draws)).let { if (Castle.owns(tasks[i])) it?.let(Castle::kit) else it }.also { builds[i] = it }
                 val g = if (Boss.owns(tasks[i])) Boss.draw(tasks[i], params, draws).also { generals[i] = it; bossChamber(it, i / room) } else null
+                // its chamber's NPCs draw from the room's rolls from the tick the player comes in (none: the world's again)
+                if (g != null && g.stage == null) Rolls.area(Boss.chamberAt(g, Boss.anchor(i / room, g)).getRegionIds(), a.player, each = true)
                 platform.agent.Fixtures.setup(a.player!!, when {
                 g != null -> Boss.fixture(g, Boss.anchor(i / room, g), params["account"] as? Boss.Account, params)
                 champion -> b!!.fixture(Gallery.spot(stretch, place ?: 0))

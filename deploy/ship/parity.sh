@@ -7,11 +7,11 @@
 # loopback only), each playing one task at a time: a lockstep world ticks only when its one task steps, so no other task's
 # reset or fight touches it (on a shared world a boss task's env_reset puts every general's chamber back, its neighbours'
 # fights too), and it runs as fast as the bots answer. Each task's baseline (in a task:familiar case bringing that
-# familiar) plays its seeds there and in the kernel, the tasks dealt among PARITY_WORLDS worlds (default 4) side by side,
-# a task's verdict printed as it ends; then the worlds go down. Uncommitted changes are not checked. Exits 1 when a task's
-# scores differ, 2 when the check could not run. Run from the checkout root, sandbox off: `just research rl parity
-# [task...]` (default every task); `just ship` runs it when the commits it ships touch the kernel, the RL platform or the
-# grader.
+# familiar) plays its seeds there and in the kernel, and a task its first seed twice on the engine, which must play the
+# same (not the whole dungeons, jad and zuk); the tasks dealt among PARITY_WORLDS worlds (default 4) side by side, a task's
+# verdict printed as it ends; then the worlds go down. Uncommitted changes are not checked. Exits 1 when a task's scores
+# differ, 2 when the check could not run. Run from the checkout root, sandbox off: `just research rl parity [task...]`
+# (default every task); `just ship` runs it when the commits it ships touch the kernel, the RL platform or the grader.
 set -uo pipefail
 [ -d server/src ] && [ -d research/rl/kernel ] || { echo "parity: run from the checkout root"; exit 2; }
 dev=$(uv run -q --script deploy/config.py which dev) || exit 2   # the home host's config: a public ship's run checks there too
@@ -19,7 +19,7 @@ cfg() { RA_CONFIG=$dev uv run -q --script deploy/config.py "$@"; }
 S=$(cfg get host) R=$(cfg get data_dir)
 [ -n "$S" ] && [ "$S" != local ] || { echo "parity: the dev config's host is local (the check runs on an ssh host: host: <ssh name>)"; exit 2; }
 cfg test-host-check "$S" || exit 2   # never on a machine of players' worlds
-tasks=${*:-zuk corp kalphite-king rise-of-the-six kalphite-king:bunyip rise-of-the-six:tortoise graardor zilyana jad graardor:yak graardor:unicorn graardor:tortoise graardor:bunyip}   # the longest first: each world takes the next in turn
+tasks=${*:-zuk jad rise-of-the-six kalphite-king corp kalphite-king:bunyip rise-of-the-six:tortoise castle-wars stealing-creation graardor zilyana graardor:yak graardor:unicorn graardor:tortoise graardor:bunyip duel-kits duel-byok bounty-hunter wilderness fight-pit clan-wars fist-of-guthix}   # the longest first: each world takes the next in turn
 d=$R/scratch/parity-check r=${R#\~/}/scratch/parity-check repo=$R/repo.git
 t=tree-$(git rev-parse --short HEAD)-$$   # each run its own tree: a run waiting for the lock never touches another's
 full=$(git rev-parse HEAD) url=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@([^/]+)/#https://\1/#')
@@ -74,9 +74,11 @@ docker run --rm --network host --cpu-shares 128 -v rlpool-uv:/root/.cache/uv -v 
   k=0; for t in $TASKS; do eval "q$k=\"\$q$k $t\""; k=$(( (k + 1) % N )); done
   for k in $(seq 0 $((N - 1))); do eval "ts=\$q$k"; (
     for t in $ts; do
+      # and its first seed twice, which plays the same each time (not jad, zuk or a familiar case: REPLAYS in the test)
+      again=""; case $t in jad|zuk|*:*) ;; *) again="tests/test_bench_parity.py::test_a_seed_plays_the_same_each_time_on_the_engine[$t]";; esac
       RS_BENCH_WORLD=http://127.0.0.1:$((7938 + k)) uv run --no-sync -q pytest -q -p no:cacheprovider -s \
-        "tests/test_bench_parity.py::test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine[$t]" > /tmp/$t.log 2>&1
-      if grep -q " passed" /tmp/$t.log && ! grep -q -e failed -e error /tmp/$t.log; then echo "parity: $t alike: $(grep -h "^$t: " /tmp/$t.log)"
+        "tests/test_bench_parity.py::test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine[$t]" $again > /tmp/$t.log 2>&1
+      if grep -q " passed" /tmp/$t.log && ! grep -q -e failed -e error /tmp/$t.log; then printf "parity: %s alike\n%s\n" $t "$(grep -h "^$t: " /tmp/$t.log | sed "s/^/  /")"
       else echo "parity: $t DIFFERS"; grep -E "^E |AssertionError|Error" /tmp/$t.log | head -5; touch /tmp/differs; fi
     done) & done
   wait; [ ! -e /tmp/differs ]'

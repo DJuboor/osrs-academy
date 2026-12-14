@@ -175,6 +175,7 @@ object Team {
             val room = rooms[team] ?: open().let { (inst, base) -> Room(inst, base) }.also { r ->
                 rooms[team] = r
                 Boss.zone(); for (id in regions(r.of)) Boss.Chamber.registerRegion(id) // an RL player's death here: Boss.Chamber's
+                Rolls.area(regions(r.of), p, each = true) // its NPCs and its own tick draw from the team's rolls when it has them (env_reset's rolls)
             }
             if (!benched(room, p)) come(room, p)
             return room
@@ -185,7 +186,7 @@ object Team {
             // the way in is a teleport that lands in the player's next tick; the Six's own tick comes before it and drops a
             // player not yet in its arena, and the first observation is taken from where the player stands
             p.walkingQueue.updateTeleport()
-            if (!room.begun) { room.begun = true; begin(room.of) } // with its first player in: a fight with nobody in it ends itself
+            if (!room.begun) { room.begun = true; Rolls.at(regions(room.of).first()) { begin(room.of) } } // with its first player in: a fight with nobody in it ends itself
         }
 
         /** A benched seat back from the bank, into its fight as it stands (Team.Stage.enter's way in); false while it waits. */

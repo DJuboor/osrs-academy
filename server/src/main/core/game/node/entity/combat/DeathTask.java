@@ -81,7 +81,8 @@ public final class DeathTask extends NodeTask {
 		e.getAnimator().forceAnimation(Animator.RESET_A);
 		e.getProperties().setTeleportLocation(spawn);
 		e.unlock();
-		e.finalizeDeath(killer);
+		Object rolls = e instanceof core.game.node.entity.npc.NPC ? platform.rl.Rolls.own((core.game.node.entity.npc.NPC) e) : null; // academy: a boss chamber's NPC drops from its own rolls (platform.rl.Rolls.area)
+		try { e.finalizeDeath(killer); } finally { platform.rl.Rolls.exit(rolls); }
 		e.getImpactHandler().getNpcImpactLog().clear();// check if this needs to be before finalize
 		e.getImpactHandler().getPlayerImpactLog().clear();// check if this needs to be before finalize
 		e.getImpactHandler().getDealtToPlayers().clear(); // academy: as the logs above
