@@ -71,7 +71,7 @@ object Playback {
     fun standards(seats: List<String>): Map<String, Map<String, Any>>? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.standards
 
     /** A Castle Wars record's tunnel mouths' rocks (LeagueReplays.mouths' form), for a scene of [seats]. */
-    fun mouths(seats: List<String>): List<Int>? = run?.takeIf { it.castle && it.seats.any { s -> s in seats } }?.mouths
+    fun mouths(seats: List<String>): List<Int>? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.mouths
 
     private fun num(x: Any?): Int = (x as Number).toInt()
     private fun ints(x: Any?): List<Int> = (x as List<*>).map(::num)
