@@ -1242,3 +1242,18 @@ def test_the_latest_matches_are_one_row_a_pairing_whatever_the_versions():
     assert groups[1]["ladders"] == ["duel-byok/1m/pure", "duel-kits"] and groups[1]["wins"] == [1, 2] and groups[1]["games"] == 3
     assert groups[1]["end"] == 40 and groups[1]["replay"] == "/map?replay=y"
 
+
+
+def test_the_released_model_line_names_the_boards_better_checkpoint_when_it_is_another(tmp_path):
+    # Given a release rated 780 and a later checkpoint rated 946 on the board
+    name = "r39-v4p-s2-u01114"
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models" / f"{name}.pt").write_bytes(b"w")
+    (tmp_path / "index.json").write_text(json.dumps({"models": [{"name": name, "file": f"models/{name}.pt", "bytes": 1, "licence": "CC-BY-4.0",
+                                                                 "card": f"models/{name}.md", "benchmark": f"benchmark/{name}.json"}]}))
+    rows = [{"kind": "reference", "name": name, "headline": 780.2}, {"kind": "reference", "name": "r39-v7-s1-u00500", "headline": 946.4}]
+    # When the line is written, then it gives both, so the board's "our RL" does not read as a contradiction
+    line = serve.released(tmp_path, {"rows": rows})
+    assert "rated 780 on the board" in line and "r39-v7-s1-u00500, at 946" in line
+    # and with the release the board's best, it names only the release
+    assert "later checkpoint" not in serve.released(tmp_path, {"rows": rows[:1]})
