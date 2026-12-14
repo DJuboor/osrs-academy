@@ -1179,11 +1179,10 @@ class NavTests {
     }
 
     @Test @Order(15) fun theKingBlackDragonsLeverGoesIntoThePublicLair() {
-        // the lever asks public room or private instance: the trip picks the public room, not hand back each pull (an AI
-        // pulled it a dozen times beside the poison spiders)
+        // the lever's Pull goes into the public lair at once (its Private is the instance): the trip pulls it once, not
+        // hand back each pull (an AI pulled it a dozen times beside the poison spiders)
         content.area.wilderness.WildernessPlugin.KBDPlugin().newInstance(null)
         val e = Nav.graph!!.edges.first { it.click.id == platform.agent.nav.TransportGraph.KBD_LEVER }
-        assertEquals("Go into the public room.", e.pick)
         TestUtils.getMockPlayer("navkbd").use { p ->
             platform.agent.Agents.online["navkbd"] = platform.agent.Agent("navkbd", live = true)
             try {
