@@ -1,5 +1,6 @@
 """The website's server: what it asks of the worlds, what it keeps, and what it refuses."""
 
+import gzip
 import json
 import re
 import threading
@@ -239,9 +240,10 @@ def test_a_replay_is_asked_of_its_world_once_and_only_by_a_kept_replays_id():
     # Given Express keeping one League replay
     body = {"id": "f1", "a": "ironclad", "b": "mosswick", "frames": [{"t": 0, "e": [{"n": "ironclad", "x": 3348, "y": 3256, "z": 0}]}]}
     world = World({"http://express/api/league/replay?id=f1": (200, body), "http://express/api/league/replay": (404, {"error": "no replay"})})
-    site = serve.Site(CONFIG, fetch=world)
-    # When it is watched twice, Then the world was asked once and both got the replay
-    assert site.league_replay({"world": "6", "id": "f1"}) == site.league_replay({"world": "6", "id": "f1"}) == (200, json.dumps(body).encode())
+    site = serve.Site(CONFIG, fetch_gz=lambda url: (lambda status, d: (status, gzip.compress(json.dumps(d).encode())))(*world(url)))
+    # When it is watched twice, Then the world was asked once and both got the replay, gzipped as the world sent it
+    first, again = site.league_replay({"world": "6", "id": "f1"}), site.league_replay({"world": "6", "id": "f1"})
+    assert first == again and first[0] == 200 and json.loads(gzip.decompress(first[1])) == body
     assert len(world.calls) == 1
     # And one the world did not keep is not found (and asked again next time); a bad id or world is never asked
     assert site.league_replay({"world": "6", "id": "f2"})[0] == 404

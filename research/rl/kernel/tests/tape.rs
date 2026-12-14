@@ -94,3 +94,44 @@ fn graardors_record_changes_nothing_and_ends_with_the_chambers_hitpoints() {
     assert_eq!(last.last().map(|a| a[3]), Some(-1), "the familiar's place, its hitpoints not kept");
     assert_eq!(last[..last.len() - 1].iter().map(|a| a[3]).collect::<Vec<_>>(), hp);
 }
+
+/// The last frame's minigame state ("s"), as written.
+fn last_state(json: &str) -> &str {
+    let at = json.rfind("\"s\":").unwrap() + 4;
+    &json[at..at + json[at..].find("]}").unwrap() + 2]
+}
+
+#[test]
+fn a_castle_wars_record_draws_its_barricades_and_tunnel_rocks() {
+    use rs_kernel::castlewars::{self, Bar, ROW, MASKS};
+    let kits = [duel::kit_id("main"), duel::kit_id("nh")];
+    let mut f = duel::Fight::new(20261211, 0, kits, duel::Cfg::default());
+    let (mut rows, mut masks, mut outs) = (vec![0f32; 2 * ROW], vec![0i8; 2 * MASKS], vec![duel::Out::default(); 2]);
+    f.cw_reset(650, &mut rows, &mut masks, &mut outs);
+    duel::tape::on(&mut f, true);
+    let at = castlewars::kernel((2425, 3077, 2)); // Saradomin's gate, the stair's head on the second floor
+    let g = f.cw.as_mut().unwrap();
+    g.bars.push(Bar { team: 0, at, hp: 50, dying: -1, gone: false, fire: false, id: 7, lit_by: 0 });
+    g.mouths[1] = 1;
+    duel::tape::frame(&mut f);
+    let json = duel::tape::json(&f);
+    assert!(last_state(&json).contains("\"bars\":[[7,0,2425,3077,2,0,0]],\"mouths\":[0,1,0,0]"), "{}", last_state(&json));
+    // alight, then dying, then gone; the mouth cleared, then a collapse's rocks back
+    let g = f.cw.as_mut().unwrap();
+    g.bars[0].fire = true;
+    g.mouths[1] = 2;
+    f.tick += 1;
+    duel::tape::frame(&mut f);
+    assert!(last_state(&duel::tape::json(&f)).contains("\"bars\":[[7,0,2425,3077,2,1,0]],\"mouths\":[0,2,0,0]"));
+    let g = f.cw.as_mut().unwrap();
+    g.bars[0].dying = f.tick;
+    f.tick += 1;
+    duel::tape::frame(&mut f);
+    assert!(last_state(&duel::tape::json(&f)).contains("\"bars\":[[7,0,2425,3077,2,1,1]]"));
+    let g = f.cw.as_mut().unwrap();
+    g.bars[0].gone = true;
+    g.mouths[1] = 0;
+    f.tick += 1;
+    duel::tape::frame(&mut f);
+    assert!(last_state(&duel::tape::json(&f)).contains("\"bars\":[],\"mouths\":[0,0,0,0]"));
+}

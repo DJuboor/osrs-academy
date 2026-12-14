@@ -35,7 +35,9 @@ import java.util.zip.GZIPOutputStream
  *   GET /api/league/replays?view=picks|brackets|bench|bot&name=<bot>&tournament=<id>
  *     {live, items: [{id, title, why, icon, arena, a, b, winner, at, ticks}], bracket?, tournaments?, bot?}
  *   GET /api/league/replay?id=<id>: the replay's body (the match, `league` (source, arena, sides) and `frames`:
- *     {t, e: [players], n: [NPCs], k: {name: kit}}), 404 for anything not a kept League replay.
+ *     {t, e: [players], n: [NPCs], k: {name: kit}}), 404 for anything not a kept League replay. A scene's frames keep only
+ *     what changed: a player's look on the tick it first stands there or changes, a seat's kit whole on its first tick
+ *     and after that only its parts that changed (the viewer carries each forward).
  */
 object LeagueReplays {
     @Volatile internal var root = File("data/logs/live/league")
@@ -279,11 +281,14 @@ object LeagueReplays {
     // ---- scenes: a team game's or a boss fight's every player and NPC ----
 
     /** One recording: its seats (the players it follows), what it is ([meta]: the Bench's task, bot and seed), and each
-     *  tick every player within [RADIUS] of a seat, every NPC there, the projectiles sent there, and a seat's kit when it changed,
+     *  tick every player within [RADIUS] of a seat (its look when it changed), every NPC there, the projectiles sent there, and
+ *  the parts of a seat's kit that changed,
      *  until [FALL] ticks after its fight ends: every seat dead, or the NPC its opponent names killed. */
     class Scene(val id: String, val seats: List<String>, val meta: Map<String, Any?>, val startTick: Int) {
         val frames = ArrayList<Map<String, Any?>>()
         val kits = HashMap<String, Map<String, Any?>>()
+        /** each player's look as last kept */
+        val looks = HashMap<String, Any?>()
         /** an instance's place: where its copy stands and which region it copies; its frames are kept in the region it copies, where a map draws it */
         var copy: Map<String, Any?>? = null
         /** an arena built chunk by chunk from a template (Stealing Creation's), which no map holds as it stands: each
@@ -295,6 +300,8 @@ object LeagueReplays {
         var score: Map<String, Int>? = null
         /** the team game's standards kept last ([standards]) */
         var standards: Map<String, Map<String, Any>>? = null
+        /** a Castle Wars run's tunnel mouths' rocks kept last ([mouths]) */
+        var mouths: List<Int>? = null
         var start = System.currentTimeMillis()
         /** the frame count it stops at once the fight is over ([FALL] past it) */
         var stopAt = Int.MAX_VALUE
@@ -352,6 +359,15 @@ object LeagueReplays {
             content.minigame.castlewars.FlagState.DROPPED -> g.droppedAt(t)?.let { mapOf<String, Any>("state" to "dropped", "x" to it.x, "y" to it.y, "z" to it.z) } ?: mapOf("state" to "stand")
         } }
         return now.takeIf { it != s.standards }?.also { s.standards = it }
+    }
+
+    /** A Castle Wars run's tunnel mouths' rocks (CastleWars.rockSites' order) on the tick one changed, else null: each 0
+     *  whole (the rocks' loc), 1 loosened (the weakened rocks'), 2 cleared (none). */
+    private fun mouths(s: Scene): List<Int>? {
+        if (s.meta["task"] != "castle-wars") return null
+        val c = content.minigame.castlewars.CastleWars
+        val now = platform.rl.Playback.mouths(s.seats) ?: c.rockSites.map { when (core.api.getScenery(it)?.id) { c.tunnelRocks -> 0; c.tunnelRocksWeakened -> 1; else -> 2 } }
+        return now.takeIf { it != s.mouths }?.also { s.mouths = it }
     }
 
     /** [r] and the built regions in its borders. */
@@ -419,7 +435,8 @@ object LeagueReplays {
         val kits = HashMap<String, Map<String, Any?>>()
         for (p in seated) {
             val k = Views.kit(p)
-            if (s.kits[Live.key(p)] != k) { s.kits[Live.key(p)] = k; kits[Live.key(p)] = k }
+            val was = s.kits[Live.key(p)]
+            if (was != k) { s.kits[Live.key(p)] = k; kits[Live.key(p)] = if (was == null) k else k.filterKeys { was[it] != k[it] } }
         }
         if (s.copy == null) (RegionManager.forId(seated[0].location.regionId) as? DynamicRegion)?.takeIf { it.regionId >= 0 }?.let { r ->
             s.copy = mapOf("x" to (r.x shl 6), "y" to (r.y shl 6), "of_x" to ((r.regionId shr 8) shl 6), "of_y" to ((r.regionId and 0xFF) shl 6))
@@ -429,11 +446,12 @@ object LeagueReplays {
         val dx = s.copy?.let { (it["of_x"] as Int) - (it["x"] as Int) } ?: 0; val dy = s.copy?.let { (it["of_y"] as Int) - (it["y"] as Int) } ?: 0
         fun home(m: Map<String, Any?>): Map<String, Any?> = if (dx == 0 && dy == 0) m else m + listOfNotNull("x" to (m["x"] as Int) + dx, "y" to (m["y"] as Int) + dy,
             (m["toX"] as? Int)?.let { "toX" to it + dx }, (m["toY"] as? Int)?.let { "toY" to it + dy })
-        s.frames.add(mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { home(Feed.frame(it)) }, "n" to npcs.map { home(npc(it)) },
+        fun look(m: Map<String, Any?>): Map<String, Any?> = if ("look" in m && s.looks.put(m["n"].toString(), m["look"]) == m["look"]) m - "look" else m
+        s.frames.add(mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { look(home(Feed.frame(it))) }, "n" to npcs.map { home(npc(it)) },
             // a shot that starts or lands near a seat: a big boss's leave its middle, past the scene's edge (Zuk's)
             "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) ||
                 p["toX"] != null && near(it.location, core.game.world.map.Location.create(p["toX"] as Int, p["toY"] as Int, p["z"] as Int)) } }.map(::home).ifEmpty { null },
-            "k" to kits.ifEmpty { null }, "s" to score(s), "f" to standards(s)))
+            "k" to kits.ifEmpty { null }, "s" to score(s), "f" to standards(s), "m" to mouths(s)))
         val foe = s.meta["opponent"]?.toString()
         if (s.stopAt == Int.MAX_VALUE && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))
             s.stopAt = s.frames.size + FALL

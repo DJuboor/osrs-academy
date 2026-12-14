@@ -186,6 +186,7 @@ REPLAY_VIEWS = ("picks", "brackets", "bench", "bot")
 REPLAY_ID = re.compile(r"[A-Za-z0-9._-]{1,120}")
 REPLAY_NAME = re.compile(r"[\w .@/:+-]{1,64}")
 REPLAYS_KEPT = 50
+REPLAY_TIMEOUT = 30.0  # seconds a world gets to send a replay: a team game's is megabytes even gzipped
 # who plays a world, as its /api/world `actors` counts them: the site shows people, AI (the sum of these: the world's LLM
 # residents, players' own AIs and co-pilots), RL agents and scripted bots
 AI = ("residents", "own", "copilots")
@@ -392,11 +393,22 @@ def fetch(url: str, headers: dict | None = None, body: bytes | None = None) -> t
         return e.code, json.loads(e.read() or b"{}")
 
 
+def fetch_gz(url: str) -> tuple[int, bytes]:
+    """A world's answer gzipped as the world keeps it (a League replay: tens of megabytes of JSON, a few gzipped), passed
+    on as it is rather than read; an answer the world did not gzip is gzipped here."""
+    try:
+        with urlopen(Request(url, None, {"Accept": "application/json", "Accept-Encoding": "gzip"}), timeout=REPLAY_TIMEOUT) as r:
+            body = r.read()
+            return r.status, body if r.headers.get("Content-Encoding") == "gzip" else gzip.compress(body, 6)
+    except HTTPError as e:
+        return e.code, b""
+
+
 class Site:
     """The config, and everything asked of the worlds."""
 
     def __init__(self, config: dict, token: str = "", fetch=fetch, mail: Mail | None = None, turnstile: tuple[str, str] = ("", ""),
-                 status: Path | None = None, now=time.time, hostagent=None):
+                 status: Path | None = None, now=time.time, hostagent=None, fetch_gz=fetch_gz):
         self.worlds = {int(w["id"]): w for w in config.get("worlds", [])}
         # the signup's challenge, on only with both its keys: (site key, secret)
         self.turnstile = turnstile if all(turnstile) else ("", "")
@@ -404,7 +416,7 @@ class Site:
         self.signup_url = config.get("signup") or ""
         self.links = {k: str(v or "") for k, v in (config.get("links") or {}).items()}
         self.reels = {k: str(v or "") for k, v in (config.get("reels") or {}).items()}
-        self.token, self.fetch = token, fetch
+        self.token, self.fetch, self.fetch_gz = token, fetch, fetch_gz
         self.counts, self.ranks, self.client, self.kept, self.catalogue = Cache(10), Cache(15), Cache(60), Cache(KEPT), Cache(300)
         self.signups, self.asks, self.accounts = Limit(10, 600), Limit(30, 60), Limit(30, 600)
         self.staffing = Limit(600, 600)  # the staff portal's requests an address: a working session's clicks, not a flood
@@ -418,7 +430,7 @@ class Site:
         # seconds a followed name, shared by every visitor who asks the same (asked of the world by one thread at a time),
         # and at most 300 map requests a minute an address
         self.maps, self.map_named, self.map_lock, self.watching = Cache(MAP_TTL, 500), Cache(MAP_PLAYER_TTL, 2000), threading.Lock(), Limit(300, 60)
-        self.replays = Cache(KEPT, REPLAYS_KEPT)  # League replays' bodies by URL, kept once a world had one
+        self.replays = Cache(KEPT, REPLAYS_KEPT)  # League replays' gzipped bodies by URL, kept once a world had one
         self.confirm_inbox, self.confirms = Limit(CONFIRMS_PER_ADDRESS, 86400), Limit(CONFIRMS_PER_DAY, 86400)
 
     def default_world(self) -> int:
@@ -549,8 +561,8 @@ class Site:
 
     def league_replay(self, q: dict[str, str]) -> tuple[int, bytes]:
         """One kept League replay (the world's /api/league/replay: the fight, and every tick its fighters as the feed drew
-        them, with their kits when they changed), as JSON bytes; kept here once the world had it, so a crowd watching one
-        replay asks for it once. 404 for anything the world did not keep."""
+        them, with their kits when they changed), as gzipped JSON bytes, the world's own; kept here once the world had it,
+        so a crowd watching one replay asks for it once. 404 for anything the world did not keep."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
         rid = q.get("id", "")
         if wid not in self.worlds or not REPLAY_ID.fullmatch(rid):
@@ -560,13 +572,12 @@ class Site:
         if hit is not None:
             return 200, hit
         try:
-            status, d = self.fetch(url)
+            status, body = self.fetch_gz(url)
         except Exception as e:
             log.warning("world %s: replay failed (%s)", wid, e)
             return 502, json.dumps({"error": f"{self.worlds[wid]['name']} is not answering: the replay is back when it is"}).encode()
         if status != 200:
             return (404, b'{"error": "no such replay"}') if status == 404 else (502, b'{"error": "The replay is unavailable right now"}')
-        body = json.dumps(d).encode()
         self.replays.put(url, body)
         return 200, body
 
@@ -1299,7 +1310,9 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def send(self, code: int, body: bytes, ctype: str, extra: dict | None = None) -> None:
-        if len(body) > 1024 and "gzip" in self.headers.get("Accept-Encoding", "") and ctype.startswith(("text/", "application/json")):
+        if (extra or {}).get("Content-Encoding") == "gzip" and "gzip" not in self.headers.get("Accept-Encoding", ""):
+            body, extra = gzip.decompress(body), {k: v for k, v in extra.items() if k != "Content-Encoding"}  # gzipped already: undone for a client that takes none
+        elif len(body) > 1024 and "gzip" in self.headers.get("Accept-Encoding", "") and ctype.startswith(("text/", "application/json")) and "Content-Encoding" not in (extra or {}):
             body, extra = gzip.compress(body, 5), {**(extra or {}), "Content-Encoding": "gzip"}
         self.send_response(code)
         self.send_header("Content-Type", ctype)
@@ -1530,7 +1543,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(*self.site.league_replays(q), "max-age=15")
         if path == "/api/league/replay":
             status, body = self.site.league_replay(q)
-            return self.send(status, body, "application/json; charset=utf-8", {"Cache-Control": "max-age=3600" if status == 200 else "no-cache"})
+            return self.send(status, body, "application/json; charset=utf-8", {"Cache-Control": "max-age=3600" if status == 200 else "no-cache",
+                                                                              **({"Content-Encoding": "gzip"} if status == 200 else {})})
         self.json(404, {"error": "not found"})
 
     def caches(self, path: str, q: dict[str, str]) -> None:
