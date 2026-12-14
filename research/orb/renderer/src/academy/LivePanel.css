@@ -299,16 +299,28 @@
     overflow: visible; /* a hovered tab's contents show left of it, past the column */
 }
 
+/* the panel's stone's width: the name and its x on the first line, the rest (level, total, Hiscores) wrapping under it */
 .lm-side-head {
     box-sizing: border-box;
-    width: 190px; /* the side panel's stone's */
-    overflow: hidden;
+    width: 190px;
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px;
+    column-gap: 6px;
     padding: 0 4px;
     background: rgba(0, 0, 0, 0.6);
     white-space: nowrap;
+}
+
+.lm-side-head .live-name {
+    flex: 1 1 calc(100% - 24px);
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.lm-side-head > :not(.live-name):not(.info-close) {
+    order: 2;
 }
 
 .lm-side-head a {
