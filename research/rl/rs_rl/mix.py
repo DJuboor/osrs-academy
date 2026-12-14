@@ -549,9 +549,16 @@ def split(weights: dict[str, float], k: int) -> list[list[str]]:
 def align_saves(root: pathlib.Path, tasks: list[str]) -> None:
     """The tasks' saves under [root] at one update before a resume. Each worker saves its own tasks, so a trainer
     stopped between two workers' saves leaves some a save ahead (r39-v4n-s2 twice, 310/320 and 470/480);
-    those go back to the save they kept (prev.pt), their newer one kept as ahead.pt. Anything else is left for
-    Mix's own check to refuse."""
+    those go back to the save they kept (prev.pt), their newer one kept as ahead.pt. A first save cut short (a task
+    that played, its folder there, with none) sends every task back to the start, each save kept as ahead.pt.
+    Anything else is left for Mix's own check to refuse."""
     ups = {t: torch.load(p, map_location="cpu", weights_only=False)["update"] for t in tasks if (p := root / t / "latest.pt").exists()}
+    unsaved = [t for t in tasks if (root / t).is_dir() and t not in ups]
+    if ups and unsaved:
+        for t in ups:
+            (root / t / "latest.pt").replace(root / t / "ahead.pt")
+        log.warning("resume: %s never saved; %s back to the start", ", ".join(unsaved), ", ".join(ups))
+        return
     if len(set(ups.values())) < 2:
         return
     low = min(ups.values())

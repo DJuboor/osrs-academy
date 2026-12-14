@@ -223,3 +223,14 @@ def test_resume_rolls_the_tasks_a_save_ahead_back_to_the_rest(tmp_path):
     align_saves(tmp_path, ["duel", "pvm", "fog"])
     assert {t: torch.load(tmp_path / t / "latest.pt", weights_only=False)["update"] for t in ("duel", "pvm", "fog")} == {"duel": 470, "pvm": 470, "fog": 470}
     assert torch.load(tmp_path / "duel" / "ahead.pt", weights_only=False)["update"] == 480
+
+
+def test_resume_after_a_first_save_cut_short_starts_every_task_over(tmp_path):
+    from rs_rl.mix import align_saves
+    for task in ("duel", "pvm", "fog"):
+        (tmp_path / task).mkdir()
+    torch.save({"update": 10}, tmp_path / "duel" / "latest.pt")
+    (tmp_path / "pvm" / "latest.pt.tmp").write_bytes(b"cut short")
+    align_saves(tmp_path, ["duel", "pvm", "fog", "kk"])  # kk: new to the mix, never played
+    assert not any((tmp_path / t / "latest.pt").exists() for t in ("duel", "pvm", "fog"))
+    assert torch.load(tmp_path / "duel" / "ahead.pt", weights_only=False)["update"] == 10
