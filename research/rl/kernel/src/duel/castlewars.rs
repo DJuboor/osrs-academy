@@ -1791,13 +1791,22 @@ impl Fight {
             Flag::Taken => if g.carrier[t] >= 0 { self.at3(g.carrier[t] as usize) } else { stand(t) },
         }
     }
+    /// Castle.flagFor: where seat i knows team t's standard to be: where it is, or, while a carrier it does not see
+    /// holds it, the stand that carrier takes it to.
+    fn flag_for(&self, i: usize, t: usize) -> Loc {
+        let c = self.cr().carrier[t];
+        if self.cr().flag[t] == Flag::Taken && c >= 0 && c as usize != i && !self.sees(i, c as usize) {
+            return stand(1 - t);
+        }
+        self.flag_at(t)
+    }
     /// Castle.goal: where a go of walk option w heads for.
     fn goal(&self, i: usize, w: i32) -> Option<Loc> {
         let t = team(i);
         match w {
-            11 => Some(if self.carrying(i) == Some(1 - t) { stand(t) } else { self.flag_at(1 - t) }),
+            11 => Some(if self.carrying(i) == Some(1 - t) { stand(t) } else { self.flag_for(i, 1 - t) }),
             12 => Some(stand(t)),
-            13 => Some(self.flag_at(t)),
+            13 => Some(self.flag_for(i, t)),
             14 => Some((MIDDLE.0, MIDDLE.1, 0)),
             15 => Some((SUPPLIES[t].0, SUPPLIES[t].1, 0)),
             16 => Some(if self.p[i].count(ROPE) > 0 {

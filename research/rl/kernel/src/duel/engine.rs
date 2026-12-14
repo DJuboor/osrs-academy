@@ -1094,13 +1094,18 @@ impl Fight {
         if self.cfg.attack_speed <= 1.0 { speed } else { ((speed as f64 / self.cfg.attack_speed).floor() as i32).max(1) }
     }
 
+    /// Side i or its target in its death (a minigame's DeathTask).
+    fn dying(&self, i: usize) -> bool {
+        self.fog.is_some() && crate::fog::dying(self, i) || self.bounty.is_some() && crate::bounty::dying(self, i) || self.wild.is_some() && crate::wild::dying(self, i) || self.pit.is_some() && crate::pit::dying(self, i) || self.cl.is_some() && crate::clanwars::dying(self, i) || self.cw.is_some() && crate::castlewars::dying(self, i) || self.sc.is_some() && crate::stealingcreation::dying(self, i)
+    }
+
     /// CombatPulse.pulse; true when the pulse ends.
     fn combat(&mut self, i: usize) -> bool {
         let o = self.target(i);
         if !self.p[i].victim {
             return true;
         }
-        if self.fog.is_some() && crate::fog::dying(self, i) || self.bounty.is_some() && crate::bounty::dying(self, i) || self.wild.is_some() && crate::wild::dying(self, i) || self.pit.is_some() && crate::pit::dying(self, i) || self.cl.is_some() && crate::clanwars::dying(self, i) || self.cw.is_some() && crate::castlewars::dying(self, i) || self.sc.is_some() && crate::stealingcreation::dying(self, i) {
+        if self.dying(i) {
             return true; // CombatPulse.pulse: either side in its death stops the fight
         }
         let mut kind = self.can_swing(i);
@@ -1786,8 +1791,8 @@ impl Fight {
         let o = self.target(i);
         let (a, b) = ((self.p[i].x, self.p[i].y), (self.p[o].x, self.p[o].y));
         let beside = (a.0 - b.0).abs() + (a.1 - b.1).abs() <= 1;
-        if !self.p[i].victim || !beside {
-            return false; // no victim (the special is not for a first strike) or out of reach: the bar stays as it is
+        if !self.p[i].victim || !beside || self.dying(i) {
+            return false; // no victim (the special is not for a first strike), out of reach or in its death (DeathTask.isDead): the bar stays as it is
         }
         if !self.p[i].spec_on {
             return false;

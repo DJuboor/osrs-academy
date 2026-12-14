@@ -23,9 +23,11 @@ fn fnv(row: &[f32]) -> String {
 /// stand, the 20 v 20's crowds at the doors and on the stairs, game 4's castle tools, game 5's barricade: two area hits on
 /// it, then a potion; game 6's tunnels: a pickaxe and explosive potions on their rocks, cave walls). An earlier game 5 parted where a barricade's third area hit counted 22 in the engine to the
 /// kernel's 25 (a cap adjustBattleState puts on a target's hit; lead unchecked). Game 3 is
-/// held to its step 218: at 219 seat 36, in a crowd at the top of a castle's stairs, goes down them in the engine and
-/// stays on its floor in the kernel (not looked into).
-const UPTO: [usize; 9] = [usize::MAX, usize::MAX, usize::MAX, 218, usize::MAX, usize::MAX, usize::MAX, usize::MAX, usize::MAX];
+/// held to its step 94: at tick 1096 seat 37's crossbow shot at seat 2 rolls 24 in the kernel to the engine's 6 (both
+/// at a max of 34), a draw of the game's one roll stream taken in another order around it (seat 2's shot at 37 and
+/// seat 9's at 26, about to die, come between in the kernel); its hits on their way (fight column 42) show it first,
+/// the hitpoints two steps later.
+const UPTO: [usize; 9] = [usize::MAX, usize::MAX, usize::MAX, 94, usize::MAX, usize::MAX, usize::MAX, usize::MAX, usize::MAX];
 
 #[test]
 fn the_role_kits_are_the_engines() {

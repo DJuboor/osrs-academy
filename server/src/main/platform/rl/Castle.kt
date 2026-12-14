@@ -472,7 +472,7 @@ object Castle {
                     "south, south-west, west, north-west; 9 toward the focus, 10 away from it (a leg of at most $LEG tiles, its floor only); goes, a hop " +
                     "a step by the castles' ways (a respawn room's barrier, a large door opened when shut, the stairs): 11 the enemy's standard (its " +
                     "stand, where it lies or its carrier; this player's own stand while it carries it), 12 its own stand, 13 its own standard where " +
-                    "it is, 14 the field's middle, 15 its own supply room (the ground floor's tables), 16 outside the enemy's large door (the enemy's " +
+                    "it is (11 and 13: a carrier out of view's stand, where it takes the standard), 14 the field's middle, 15 its own supply room (the ground floor's tables), 16 outside the enemy's large door (the enemy's " +
                     "battlements nearest it while it carries a climbing rope), 17 inside " +
                     "its own, 18 a catapult (the enemy's while it carries an explosive potion or a tinderbox and no rock, else its own). target: 0 keep the focus, k the entry's slot k - 1 (an enemy in the game) as the focus. act: 1 the " +
                     "standard (take it off the enemy's stand, capture at its own, pick one up where it lies, each within a tile), 2 bandages (four " +
@@ -544,12 +544,18 @@ object Castle {
     }
 
     /** Where a go of walk option [w] heads for. */
+    /** Where [p] knows [t]'s standard to be: where it is, or, while a carrier [p] does not see holds it, the stand
+     *  that carrier takes it to. */
+    fun flagFor(p: Player, t: CastleWarsTeam): Location =
+        CastleWarsGame.flagCarrier[t]?.takeIf { CastleWarsGame.flagState.getValue(t) == FlagState.TAKEN && it !== p && !sees(p, it) }
+            ?.let { t.other.standLocation } ?: flagAt(t)
+
     fun goal(p: Player, w: Int): Location? {
         val t = CastleWarsGame.teamOf(p) ?: return null
         return when (w) {
-            11 -> if (CastleWarsGame.carrying(p) == t.other) t.standLocation else flagAt(t.other)
+            11 -> if (CastleWarsGame.carrying(p) == t.other) t.standLocation else flagFor(p, t.other)
             12 -> t.standLocation
-            13 -> flagAt(t)
+            13 -> flagFor(p, t)
             14 -> MIDDLE
             15 -> SUPPLIES.getValue(t)
             16 -> if (p.inventory.contains(CastleWars.cwClimbingRope, 1)) battlements(t.other).minByOrNull { cheb(it, p.location) } else outside(t.other)
