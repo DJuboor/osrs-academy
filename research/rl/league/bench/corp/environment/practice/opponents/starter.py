@@ -6,10 +6,14 @@ hitpoints (a karambwan with it below 35%), drinks a prayer potion under 25 praye
 else a super attack or super strength while it raises something, and attacks the Corporeal Beast: with the special
 while the bar is full, else the main set. It never uses the familiar, never kills the dark energy core, and never saves
 prayer while the boss respawns.
+Its trips bring no familiar: `familiar` names the one they bring (the task's instruction lists them).
 `academy describe corp` lists every column of the view and every option of the action."""
 
 
 class Bot:
+    def familiar(self):
+        return None
+
     def step(self, view):
         s, mask = view.self, view.mask
         act = {}

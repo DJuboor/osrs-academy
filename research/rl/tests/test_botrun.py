@@ -58,3 +58,17 @@ def test_a_bot_in_its_own_process_names_its_kit(tmp_path):
     # Then the one answers with its text and the other with none
     assert got == ("pure 1000000", None)
     assert not kit.failed and not none.failed
+
+
+def test_a_bot_in_its_own_process_names_its_familiar(tmp_path):
+    # Given a boss trip's bot that brings a war tortoise, and one that names none
+    (tmp_path / "bot.py").write_text("class Bot:\n    def familiar(self):\n        return 'tortoise'\n" + FINE[10:])
+    (tmp_path / "none.py").write_text(FINE)
+    fam = Sandboxed("bot", tmp_path / "bot.py", "graardor", user=None)
+    none = Sandboxed("none", tmp_path / "none.py", "graardor", user=None)
+    # When the grader asks each for its familiar
+    got = fam.familiar(), none.familiar()
+    fam.close(), none.close()
+    # Then the one answers with its key and the other with none
+    assert got == ("tortoise", None)
+    assert not fam.failed and not none.failed

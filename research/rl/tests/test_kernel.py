@@ -1105,6 +1105,39 @@ def test_a_seat_familiar_carries_supplies_and_heals():
     ti.close()
 
 
+def test_a_seat_war_tortoise_raises_defence_and_a_bunyip_heals_on_its_own():
+    # Given a seat hour at Graardor with a war tortoise
+    from rs_rl.kernel import KernelSeatEnv
+    c = for_task(load_contract(), "boss_seat_hour")
+    cols = {e["name"]: e["columns"] for e in c["observation"]}
+    f, s = cols["familiar"], cols["self"]
+    heads = [h["name"] for h in c["actions"]["heads"]]
+    tor = KernelSeatEnv(4, "boss_seat_hour", reset_args={"general": "graardor", "familiar": "tortoise"})
+    obs, info = tor.reset(seed=3)
+    # Then it is out with half the yak's sharks, and Testudo is open
+    assert (obs["familiar"][:, f.index("with_tortoise")] == 1).all() and np.allclose(obs["familiar"][:, f.index("bob_shark")], 6 / 12)
+    assert (info["mask"]["familiar"][:, 1] == 1).all()
+    # When it casts Testudo: Then Defence rises by 9 for a scroll and 20 points, and Testudo shuts at the cap
+    defence = obs["self"][:, s.index("defence_level")].copy()
+    acts = np.zeros((4, len(heads)), np.int64)
+    acts[:, heads.index("familiar")] = 1
+    obs, _, _, _, info = tor.step(acts)
+    assert np.allclose(obs["self"][:, s.index("defence_level")] - defence, 9 / 99) and np.allclose(obs["familiar"][:, f.index("scrolls")], 49 / 50)
+    assert np.allclose(obs["familiar"][:, f.index("special_points")], 40 / 60) and (info["mask"]["familiar"][:, 1] == 0).all()
+    tor.close()
+    # Given hurt seats with a bunyip and with none, when they wait at the door: Then the bunyip's heals 2 every 26 ticks
+    hp = {}
+    for fam in ("bunyip", "none"):
+        env = KernelSeatEnv(4, "boss_seat_hour", reset_args={"general": "graardor", "familiar": fam, "drill": {"hp": 0.5}})
+        obs, info = env.reset(seed=3)
+        assert (obs["familiar"][:, f.index("with_bunyip")] == float(fam == "bunyip")).all() and (info["mask"]["familiar"][:, 1] == 0).all()
+        for _ in range(26):
+            obs, *_ = env.step(np.zeros((4, len(heads)), np.int64))
+        hp[fam] = obs["self"][:, s.index("hitpoints")]
+        env.close()
+    assert np.allclose(hp["bunyip"] - hp["none"], 2 / 99), hp
+
+
 def test_a_seat_gear_draw_wields_the_best_defender_and_packs_the_tank():
     # Given seat hours at Graardor in the boss's kit with the gear draw, every episode on the tank pack (R43)
     from rs_rl.kernel import KernelSeatEnv

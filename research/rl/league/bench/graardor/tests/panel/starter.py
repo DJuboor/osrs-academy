@@ -3,10 +3,14 @@
 
 Each tick it keeps Protect from Melee up, eats a shark below half its hitpoints and attacks General Graardor with the
 main set. It never uses the special, Piety, potions or the familiar, and never saves prayer while the boss respawns.
+Its trips bring no familiar: `familiar` names the one they bring (the task's instruction lists them).
 `academy describe graardor` lists every column of the view and every option of the action."""
 
 
 class Bot:
+    def familiar(self):
+        return None
+
     def step(self, view):
         s, mask = view.self, view.mask
         act = {}

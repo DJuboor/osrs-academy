@@ -4,7 +4,8 @@
 It reads frames on fd 0 and answers on fd 1 (the bot's own prints go to stderr). A frame is a u32 length and that much
 JSON ({tick, rows, new}), then each row's observation (float32) and masks (int8) side by side; the answer is a u32
 length and JSON ({errors, error}) then one int32 a head for each row. A Bot is made for each row named in `new`. A
-frame {kit: [build, budget]} alone asks a new Bot for its bring-your-own-kit duel's kit (Bot.kit): the answer {kit}.
+frame {kit: [build, budget]} alone asks a new Bot for its bring-your-own-kit duel's kit (Bot.kit): the answer {kit}; a
+frame {familiar: true} alone a new Bot for the familiar its boss trip brings (Bot.familiar): the answer {familiar}.
 
 Before the bot is imported an audit hook (sys.addaudithook) holds it to its folder: it may read the Python install and
 its own folder and write only in its folder; a socket, a subprocess, a foreign call (ctypes), a read of anything else
@@ -126,6 +127,14 @@ def main() -> None:
             except Exception:  # noqa: BLE001 (no kit: the bracket's anchor kit)
                 pass
             answer({"kit": kit if isinstance(kit, str) else None})
+            continue
+        if "familiar" in head:  # a boss trip asks for its familiar: the bot's key, or None
+            fam = None
+            try:
+                fam = Bot().familiar() if hasattr(Bot, "familiar") else None
+            except Exception:  # noqa: BLE001 (no familiar)
+                pass
+            answer({"familiar": fam if isinstance(fam, str) else None})
             continue
         rows, W = head["rows"], int(head["width"])  # a kernel row: the entries, then the privileged block (never read)
         obs = np.frombuffer(read(len(rows) * W * 4), np.float32).reshape(len(rows), W)

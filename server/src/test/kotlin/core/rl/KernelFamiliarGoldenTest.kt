@@ -6,7 +6,8 @@ import java.io.File
 
 /**
  * The engine's side of the kernel seat's familiars (research/rl/kernel/src/seat.rs Fam): boss_seat's trips and
- * boss_seat_hour's hours with a pack yak or a unicorn stallion (Boss.SUMMONS) at General Graardor, K'ril, the King Black
+ * boss_seat_hour's hours with a pack yak or a unicorn stallion (Boss.SUMMONS; the steel titan's, the war tortoise's and the bunyip's
+ * below) at General Graardor, K'ril, the King Black
  * Dragon and the Corporeal Beast, on forced rolls, a plan that uses the familiar head, held against
  * server/src/test/kernel-golden/seat_familiar.txt as KernelEpisodeGoldenTest holds the seat (its runs, rows and act), and the
  * pouches' and scrolls' prices a death loses (familiar_data.txt). Its own class, so its own JVM: the league's prices it
@@ -55,6 +56,25 @@ class KernelFamiliarGoldenTest {
         try { LockstepTest.lockstep {
             e.play(runs, 1500, 20261205L, out, full, dbg)
             if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "titan_full.txt").writeText(full.toString()); File(KernelGoldenTest.dir, "titan_dbg.txt").writeText(dbg.toString()) }
+            for ((f, text) in out) g.hold(f, text.toString())
+        } } finally { platform.rl.Lean.forced = null; platform.rl.PlayArea.forced = null }
+    }
+
+    /** The war tortoise's and the bunyip's trips and hours (Boss.TORTOISE, Boss.BUNYIP) held against
+     *  server/src/test/kernel-golden/seat_tortoise.txt: General Graardor's trip and hour, K'ril's trip, the King Black
+     *  Dragon's hour and the Corporeal Beast's, the familiar plan casting Testudo whenever it is open, withdrawing from the
+     *  tortoise and summoning the spare pouch; the bunyip heals on its own. */
+    @Test fun theWarTortoisesAndBunyipsTicksAreTheGoldenFile() {
+        e.setup()
+        content.skill.summoning.WarTortoiseNPC().newInstance(null); content.skill.summoning.BunyipNPC().newInstance(null)
+        val out = LinkedHashMap<String, StringBuilder>(); val full = StringBuilder(); val dbg = StringBuilder()
+        val file = "seat_tortoise.txt"
+        val runs = listOf(KernelEpisodeGoldenTest.Run("graardor", with(e.trip, "tortoise"), file), KernelEpisodeGoldenTest.Run("graardor", with(e.hour, "bunyip"), file),
+            KernelEpisodeGoldenTest.Run("kril", with(e.trip, "bunyip"), file), KernelEpisodeGoldenTest.Run("kbd", with(e.hour, "tortoise"), file),
+            KernelEpisodeGoldenTest.Run("corp", with(e.hour, "bunyip"), file))
+        try { LockstepTest.lockstep {
+            e.play(runs, 1500, 20261213L, out, full, dbg)
+            if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "tortoise_full.txt").writeText(full.toString()); File(KernelGoldenTest.dir, "tortoise_dbg.txt").writeText(dbg.toString()) }
             for ((f, text) in out) g.hold(f, text.toString())
         } } finally { platform.rl.Lean.forced = null; platform.rl.PlayArea.forced = null }
     }

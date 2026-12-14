@@ -288,3 +288,41 @@ def test_a_row_padded_to_more_actor_tokens_plays_and_values_as_it_was():
     assert wide.shape[1] > x.shape[1]
     assert torch.allclose(lp, lp2, atol=1e-5) and torch.allclose(ents, ents2, atol=1e-5)
     assert torch.allclose(n.value(x, priv), n.value(wide, priv), atol=1e-5)
+
+
+def test_a_checkpoint_from_before_the_tortoise_and_bunyip_columns_widens_by_name_and_acts_as_it_did():
+    from rs_rl.entity import Entity
+    from rs_rl.moe import build
+    from rs_rl.unified import grown, spaces, to_flat
+    # Given a named net trained on the union whose familiar entries end at with_titan (the familiar's 30 columns)
+    new_cols = ("with_tortoise", "with_bunyip")
+    full = load_contract()
+    narrow = lambda e: e | {"columns": [c for c in e["columns"] if c not in new_cols], "shape": [e["shape"][0] - len(new_cols)]} if e["name"] == "familiar" else e  # noqa: E731
+    sp = {k: v | {"observation": [narrow(e) for e in v["observation"]]} for k, v in spaces(full).items()}
+    assert any(e["name"] == "familiar" and e["columns"][-len(new_cols):] == list(new_cols) for v in spaces(full).values() for e in v["observation"])
+    old, new = Entity(sp), Entity(spaces(full))
+    torch.manual_seed(3)
+    n_old = build(dict(net="ego", widths=old.widths, priv=old.priv, width=32, names=old.names()))
+    with torch.no_grad():
+        for p in n_old.heads.parameters():
+            p.mul_(20.0)
+    # When it loads into today's union
+    big, cfg = grown({"net": n_old.state_dict(), "config": n_old.config}, new)
+    wide = build(cfg)
+    wide.load_state_dict(big)
+    assert cfg["names"] == new.names() and {f"familiar_{c}" for c in new_cols} <= set(new.cols["area"])
+    # Then on every familiar space's rows, whatever the new columns hold, it draws and values as it did
+    rng = np.random.default_rng(5)
+    for name, src in old.sources.items():
+        space = new.sources[name].space
+        if not any(e["name"] == "familiar" for e in space["observation"]):
+            continue
+        obs = obs_of(space, 32, rng)
+        keep = [i for i, c in enumerate(next(e["columns"] for e in space["observation"] if e["name"] == "familiar")) if c not in new_cols]
+        x_old = torch.from_numpy(to_flat(src.tokens(obs | {"familiar": obs["familiar"][:, keep]})))
+        x_new = torch.from_numpy(to_flat(new.sources[name].tokens(obs)))
+        m = torch.from_numpy(new.sources[name].masks({k["name"]: np.ones((32, *k["shape"]), np.int8) for k in space["masks"]}, obs))
+        priv = rng.random((32, space["privileged"][0]["shape"][0])).astype(np.float32)
+        assert torch.equal(n_old.act(x_old, m, sample=False)[0], wide.act(x_new, m, sample=False)[0]), name
+        assert torch.allclose(n_old.value(x_old, torch.from_numpy(src.privileged(priv))),
+                              wide.value(x_new, torch.from_numpy(new.sources[name].privileged(priv))), atol=1e-4), name

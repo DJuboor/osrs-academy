@@ -2721,7 +2721,8 @@ impl crate::seat::Room for Fight {
     }
     fn body(&mut self) -> crate::seat::Body<'_> {
         let p = &mut self.p;
-        crate::seat::Body { max_hp: p.fixed[HP], inv: &mut p.inv, hp: &mut p.hp, summoning: &mut p.summoning, summoning_max: &mut p.summoning_max }
+        crate::seat::Body { max_hp: p.fixed[HP], inv: &mut p.inv, hp: &mut p.hp, summoning: &mut p.summoning, summoning_max: &mut p.summoning_max,
+            defence: &mut p.dynamic[DEF], defence_max: p.fixed[DEF] }
     }
     fn draw_kit(&mut self, att: i32, def: i32, tank: bool) {
         self.drawn = Some(crate::kits::proper_gwd(self.cfg.kit.unwrap_or(&BANDOS), att, def, tank));

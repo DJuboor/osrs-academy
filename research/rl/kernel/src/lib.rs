@@ -1029,12 +1029,12 @@ pub unsafe extern "C" fn rss_gear(k: *mut seat::Kernel, tank: f64) {
     }
 }
 
-/// env_reset's familiar (R43) for every player: each trip's drawn by four weights (none, the pack yak, the unicorn
-/// stallion, the steel titan: seat::SUMMONS' order), from each row's next episode on.
+/// env_reset's familiar (R43) for every player: each trip's drawn by six weights (none, the pack yak, the unicorn
+/// stallion, the steel titan, the war tortoise, the bunyip: seat::SUMMONS' order), from each row's next episode on.
 #[no_mangle]
 pub unsafe extern "C" fn rss_familiar(k: *mut seat::Kernel, w: *const f64) {
-    let mut v = [0f64; 4];
-    v.copy_from_slice(std::slice::from_raw_parts(w, 4));
+    let mut v = seat::NO_FAMILIAR;
+    v.copy_from_slice(std::slice::from_raw_parts(w, seat::NO_FAMILIAR.len()));
     for e in (*k).eps.iter_mut() {
         e.cfg.familiar = v;
     }
