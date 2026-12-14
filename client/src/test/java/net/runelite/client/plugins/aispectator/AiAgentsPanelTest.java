@@ -2,24 +2,28 @@ package net.runelite.client.plugins.aispectator;
 
 import static net.runelite.client.plugins.aispectator.AiAgentsModelTest.agent;
 import static net.runelite.client.plugins.aispectator.AiAgentsModelTest.ch;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Rectangle;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import net.runelite.client.ui.PluginPanel;
 import org.junit.Test;
 import rt4.AcademyAgents;
 
-/** The Agents panel laid out at RuneLite's panel width: nothing clipped, nothing over the icons. */
+/** The Agents panel laid out at RuneLite's panel width: nothing clipped, nothing over the icons, at rest and under the mouse. */
 public class AiAgentsPanelTest
 {
-	/** Every group open, long names and action lines: all of it inside the panel, every label whole, no text under an icon. */
+	/** Long names and action lines, a lit row in danger: all of it inside the panel, every label whole, no text under an icon. */
 	@Test
 	public void nothingIsWiderThanThePanel()
 	{
@@ -50,15 +54,37 @@ public class AiAgentsPanelTest
 			}
 		});
 		AcademyAgents.View v = view();
-		panel.show(v, "", "kestrel", 6, false);
-		panel.toggle(null);
-		for (AcademyAgents.Agent a : v.agents)
-		{
-			panel.toggle(a.name);
-		}
+		AcademyAgents.Char lit = v.own.get(3);
+		lit.total = 1999;
+		lit.rank = 12345;
+		lit.rankYesterday = 12400;
+		lit.skill = "Ranged";
+		lit.hp = 8;
+		lit.maxHp = 99;
+		lit.wilderness = 31;
+		panel.show(v, "", "kestrel", 6, false, lit.name, 6);
 		panel.setSize(PluginPanel.PANEL_WIDTH, panel.getPreferredSize().height);
 		layout(panel);
+		List<Rectangle> skills = check(panel);
+		assertEquals("one row a character, whatever its worlds", 9, rows(panel).size());
+		assertEquals("a skill's place in every row", 9, skills.size());
 
+		// under the mouse a row's buttons take its status's place
+		for (JPanel row : rows(panel))
+		{
+			MouseEvent in = new MouseEvent(row, MouseEvent.MOUSE_ENTERED, 0, 0, 1, 1, 0, false);
+			for (MouseListener m : row.getMouseListeners())
+			{
+				m.mouseEntered(in);
+			}
+		}
+		layout(panel);
+		assertTrue("an icon per button", check(panel).size() - skills.size() > 20);
+	}
+
+	/** Every label inside the panel and whole, the long ones cut to fit, no text over an icon; the icons' places. */
+	private static List<Rectangle> check(AiAgentsPanel panel)
+	{
 		List<Rectangle> icons = new ArrayList<>(), texts = new ArrayList<>();
 		boolean cut = false;
 		for (JLabel l : labels(panel))
@@ -71,7 +97,6 @@ public class AiAgentsPanelTest
 			cut |= l.getText() != null && l.getText().endsWith(AiAgentsModel.ELLIPSIS);
 		}
 		assertTrue("the long ones were cut to fit", cut);
-		assertTrue("an icon per button", icons.size() > 20);
 		for (Rectangle t : texts)
 		{
 			for (Rectangle i : icons)
@@ -79,6 +104,24 @@ public class AiAgentsPanelTest
 				assertTrue("text " + t + " clear of icon " + i, !t.intersects(i));
 			}
 		}
+		return icons;
+	}
+
+	private static List<JPanel> rows(Container c)
+	{
+		List<JPanel> out = new ArrayList<>();
+		for (Component k : c.getComponents())
+		{
+			if (k instanceof JPanel && "row".equals(k.getName()))
+			{
+				out.add((JPanel) k);
+			}
+			else if (k instanceof Container)
+			{
+				out.addAll(rows((Container) k));
+			}
+		}
+		return out;
 	}
 
 	/** Shaped like a busy account: 10 characters on 4 worlds, 6 agents, long names and action lines. */

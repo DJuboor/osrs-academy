@@ -23,10 +23,13 @@ import java.util.Set;
  */
 public final class AcademyAgents {
 	/** One character: name@world, its world, its status (running, waiting, paused, stopping: an AI plays it; online:
-	 *  the person; offline), its action line, and the agent that owns it (null: the player's own). */
+	 *  the person; offline), its action line, and the agent that owns it (null: the player's own). In the world that
+	 *  answered, while it is there: its hitpoints, its Wilderness level (0 outside) and the skill it trains now (null:
+	 *  none); there, its total level and its overall rank now and when yesterday ended (null: not known). */
 	public static final class Char {
-		public String character, name, world, worldName, status, line, goal, agent;
+		public String character, name, world, worldName, status, line, goal, agent, skill;
 		public int worldId, number;
+		public Integer hp, maxHp, wilderness, total, rank, rankYesterday;
 	}
 
 	/** An agent: its status and world (its most active character's), the machine it runs on, its characters. */
