@@ -230,25 +230,27 @@ class MacroBaseline:
 
 # The kernel's scripted plans for the PvP minigames: the golden tests' and the read's (rs_rl.read) opponents.
 
-def castlewars_policy():
+def castlewars_policy(contract: dict):
     """The go-and-take plan (r21-cw-selfplay's opponent, rl-meas/r21/castlewars/eval_cw.py's): go for the enemy's standard
     (home with it), the standard act whenever it opens, a melee swing at a focus that is near on its floor, food when
     below half its hitpoints, the respawn room's bandages when it carries none."""
+    cols = next(e["columns"] for e in contract["observation"] if e["name"] == "castlewars")
+    slot = [[i for i, c in enumerate(cols) if c[:1] == "p" and c.split("_", 1)[0][1:].isdigit() and c.endswith(f"_{x}")] for x in ("focus", "distance")]
+    room, bandages = cols.index("respawn_room"), cols.index("bandages")
 
     def act(mask: dict, rng: np.random.Generator, obs: dict) -> np.ndarray:
         heads = list(mask)
         n = len(mask["attack"])
         out = np.zeros((n, len(heads)), np.int32)
         cw = obs["castlewars"]
-        focus = cw[:, 74:].reshape(n, 7, 19)
-        near = ((focus[:, :, 2] > 0.5) & (focus[:, :, 6] * 32 <= 2)).any(1)
+        near = ((cw[:, slot[0]] > 0.5) & (cw[:, slot[1]] * 32 <= 2)).any(1)
         melee = near & (mask["attack"][:, 3] > 0) & (mask["melee"][:, 1] > 0)
         out[:, heads.index("attack")] = np.where(melee, 3, 0)
         out[:, heads.index("melee")] = np.where(melee, 1, 0)
         out[:, heads.index("walk")] = np.where(melee, 0, np.where(mask["walk"][:, 11] > 0, 11, 0))
         hurt = obs["self"][:, 0] < 0.5 * obs["self"][:, 1]
         out[:, heads.index("food")] = np.where(hurt & (mask["food"][:, 1] > 0), 1, 0)
-        bandage = (cw[:, 1] > 0.5) & (cw[:, 32] < 0.05) & (mask["act"][:, 2] > 0)
+        bandage = (cw[:, room] > 0.5) & (cw[:, bandages] < 0.05) & (mask["act"][:, 2] > 0)
         out[:, heads.index("act")] = np.where(mask["act"][:, 1] > 0, 1, np.where(bandage, 2, 0))
         return out
 

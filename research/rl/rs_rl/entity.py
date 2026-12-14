@@ -200,12 +200,10 @@ BOSS_MOVE = {0: 0, 5: 1, 6: 2, 2: 3, 7: 4}  # union move: boss move (none, corne
 PVM_ITEMS = {"food": "food", "brew": "brew_doses", "restore": "restore_doses"}
 PVM_OVERHEAD = {0: 0, 3: 1, 2: 2, 1: 3, 5: 4}  # union overhead: pvm prayer
 PVM_SLOTS = 8
-PIT_GLOBAL = 8  # the pit entry's own columns before its slots
 # Clan Wars (the clanwars space, kind pvp_xwar; named to sort after pvp_xsteal): the pit's shape and heads over a war of
 # two clans. Its focus is actor 0, its enemies (foe{k}_, nearest first) actors 1.. as the pit's slots, the union target
 # choosing the focus as the pit's does; its walk is the pit's (toward the focus, the field's middle, away from it). Its
 # own columns and its clanmates' slots (ally{k}_, after the enemies') are area columns.
-CL_GLOBAL = 10  # the clanwars entry's own columns before its enemies' slots
 # Fist of Guthix (the fog space, kind pvp_fog, R21): a duel on the game's ground. Its bandages are its food; its eight
 # two-tile steps are pvm_survival's step head; its walks to the Fist, the nearest dispenser and the nearest house's
 # barrier are the move head's corner, away and door; its other game acts ride the familiar head, which it has no other
@@ -249,14 +247,14 @@ CW_GOTO = {k: 8 + k for k in range(1, 11)}  # union goto k: castlewars walk 8 + 
 CW_FAMILIAR: dict[int, int] = {}  # union familiar: none (the acts ride errand and make)
 CW_ERRAND = {k: k for k in range(1, 9)}  # union errand option: castlewars act 1-8 (the errand head's eight)
 CW_MAKE = {k: 8 + k for k in range(1, 12)}  # union make option: castlewars act 9-19
-CW_GLOBAL = 74  # the castlewars entry's own columns before its slots (its last 7 the role token, R21)
 # The minigames on duel_macro's fight with a walk and an act head of their own: kind -> (area entry, move, familiar); the
 # act head is the entry's name unless ACT_HEAD names it
 MINI = {"pvp_hunter": ("bounty", HUNTER_MOVE, HUNTER_FAMILIAR), "pvp_wild": ("wild", WILD_MOVE, WILD_FAMILIAR), "pvp_pit": ("pit", PIT_MOVE, {}),
         "pvp_xcastle": ("castlewars", CW_MOVE, CW_FAMILIAR), "pvp_xwar": ("clanwars", PIT_MOVE, {})}
 ACT_HEAD = {"pvp_xcastle": "act"}
-# The kinds whose entry holds a slot for each other player (the pit's foe{k}_, Castle Wars' p{k}_): (entry, its own columns, slot prefix)
-SLOTTED = {"pvp_pit": ("pit", PIT_GLOBAL, "foe"), "pvp_xcastle": ("castlewars", CW_GLOBAL, "p"), "pvp_xwar": ("clanwars", CL_GLOBAL, "foe")}
+# The kinds whose entry holds a slot for each other player (the pit's foe{k}_, Castle Wars' p{k}_): (entry, slot prefix);
+# the slots are contiguous, the entry's own columns before and after them read by name
+SLOTTED = {"pvp_pit": ("pit", "foe"), "pvp_xcastle": ("castlewars", "p"), "pvp_xwar": ("clanwars", "foe")}
 PVP = ("duel", "pvp_fog", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xwar")  # the kinds whose actor 0 is the duel's opponent entry
 MACRO_KINDS = ("duel", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xwar")  # duel_macro's fight heads
 # Stealing Creation (the stealingcreation space, kind pvp_xsteal, R21): its own entries, no duel_macro fight. Its other players
@@ -325,7 +323,7 @@ def _actor_cols(space: dict) -> list[list[str]]:
     """Each actor slot's columns, prefix stripped (boss_, guard_k_), aliased; the duel's opponent in slot 0."""
     kind = kind_of(space)
     if kind in SLOTTED:  # the focus, then the entry's slots (the pit's foe{k}_, Castle Wars' p{k}_)
-        entry, _, pre = SLOTTED[kind]
+        entry, pre = SLOTTED[kind]
         return [[ALIAS.get(c, c) for c in _cols(space, "opponent")]] + [[c[len(f"{pre}{k}_"):] for c in _cols(space, entry) if c.startswith(f"{pre}{k}_")] for k in range(_slots(space, entry, pre))]
     if kind in PVP:
         return [[ALIAS.get(c, c) for c in _cols(space, "opponent")]]
@@ -354,7 +352,7 @@ BOSS_KNOWN = {"general", "self", "npcs", "events", "familiar"}
 def _area_cols(space: dict) -> list[str]:
     kind = kind_of(space)
     if kind in MACRO_KINDS:
-        pre = SLOTTED[kind][2] if kind in SLOTTED else None
+        pre = SLOTTED[kind][1] if kind in SLOTTED else None
         more = [f"{MINI[kind][0]}_{c}" for c in _cols(space, MINI[kind][0]) if not (pre and c.startswith(pre) and c[len(pre):len(pre) + 1].isdigit())] if kind in MINI else []  # the slots are actors
         newest = [f"{e}_{c}" for e in NEWEST if any(x["name"] == e for x in space["observation"]) for c in _cols(space, e)]
         return [f"kit_{c}" for c in _cols(space, "kit")] + [f"fight_{c}" for c in _cols(space, "fight")] + [f"events_{ALIAS.get(c, c)}" for c in _cols(space, "events")] + more + newest
@@ -441,6 +439,9 @@ class Source:
         self.self_dst, self.self_src = np.array([ent.cols["self"].index(ALIAS.get(c, c)) for c in sc]), np.arange(len(sc))
         self.actor_map = [(np.array([ent.cols["actor"].index(c) for c in slot]), np.arange(len(slot))) for slot in _actor_cols(space)]
         self.actors = max(BASE, len(self.actor_map))  # its rows' actor tokens (layout)
+        if self.kind in SLOTTED:  # where its entry's slots start
+            entry, pre = SLOTTED[self.kind]
+            self.slots_at = next(i for i, c in enumerate(_cols(space, entry)) if c.startswith(f"{pre}0_"))
         if self.actors > ACTORS:
             raise ValueError(f"{name} shows {self.actors} actors: the target head points at {ACTORS} at most")
         ac = _area_cols(space)
@@ -481,7 +482,7 @@ class Source:
             actor[:, 0, 0] = 1.0  # fog: the token stays while the opponent shelters in a house (its visible column 0)
             mini = [obs[MINI[self.kind][0]]] if self.kind in MINI else []
             if self.kind in SLOTTED:  # the slots to actors 1.. (each its own present column), the game's other columns to the area
-                entry, glob, _ = SLOTTED[self.kind]
+                entry, glob = SLOTTED[self.kind][0], self.slots_at
                 end = glob + (len(self.actor_map) - 1) * len(self.actor_map[1][1])
                 slots = obs[entry][:, glob:end].reshape(n, len(self.actor_map) - 1, -1)
                 for k, (dst, src) in enumerate(self.actor_map[1:]):

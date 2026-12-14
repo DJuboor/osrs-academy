@@ -285,7 +285,7 @@ def castlewars(a, say) -> None:
     n, seats = a.games, a.seats
     env = KernelCastleWarsEnv(n * seats, seats=seats, threads=a.threads, contract=load_contract(), roles="drawn")
     obs, info = env.reset(seed=29)
-    rng, plan = np.random.default_rng(7), castlewars_policy()
+    rng, plan = np.random.default_rng(7), castlewars_policy(contract)
     me = None if a.ckpt == "plan" else player(a.ckpt, contract, a, rng)
     seat, game = np.arange(n * seats) % seats, np.arange(n * seats) // seats
     mine = (seat % 2) == (game % 2)  # Saradomin's seats (even) in even games, Zamorak's (odd) in odd ones
