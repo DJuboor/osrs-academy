@@ -89,7 +89,7 @@ def test_a_team_task_plays_its_worlds_seats_and_its_engine_steps_fill_a_kernel_e
 def test_one_pass_over_every_tasks_rows_learns_what_each_tasks_own_loss_and_kickstart_learn():
     from types import SimpleNamespace
 
-    from rs_rl.entity import CAP, SIZES, Entity
+    from rs_rl.entity import CAP, SIZES, Entity, actors_of, pad
     from rs_rl.fast import Fast, Wire, policy
     from rs_rl.mix import UNION, fused, parser
     from rs_rl.moe import build
@@ -120,8 +120,9 @@ def test_one_pass_over_every_tasks_rows_learns_what_each_tasks_own_loss_and_kick
     own = sum(len(x) / total * (Fast.losses(SimpleNamespace(args=a, net=net, wire=wire), x, m, p, acts, lo, ad, re, c, f)[0]
                                 + (w * -policy(net, wire, x.repeat(k, 1), m.repeat(k, 1), dr)[1].mean() if i == 0 else 0.0))
               for i, (wire, x, m, p, acts, lo, ad, re, c, f, dr) in enumerate(rows))
-    # and when it is one pass over both tasks' rows
-    cat = lambda j: torch.cat([r[j] for r in rows])  # noqa: E731
+    # and when it is one pass over both tasks' rows, laid out for the most actor tokens among them (as mix.learn does)
+    most = max(actors_of(ent.widths, r[1].shape[1]) for r in rows)
+    cat = lambda j: torch.cat([pad(r[j], ent.widths, most) if j == 1 else r[j] for r in rows])  # noqa: E731
     seg = torch.cat([torch.full((len(r[1]),), i) for i, r in enumerate(rows)])
     one = torch.tensor([a.clip] * 3), torch.tensor([a.vf] * 3)
     kinds = torch.cat([torch.full((len(r[1]),), r[0].stay_kind) for r in rows])
