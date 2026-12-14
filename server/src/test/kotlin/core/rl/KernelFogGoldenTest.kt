@@ -106,6 +106,22 @@ class KernelFogGoldenTest {
         org.junit.jupiter.api.Assertions.assertEquals(listOf(listOf("attack", 3L)), (melee["1"] as Map<*, *>)["require_all"])
     }
 
+    /** The arena is the world's one: a second set's reset while a set fights there is refused with the words
+     *  rs_rl.confirm.start waits on, and goes through once that set has left. */
+    @Test fun aSecondSetWaitsForTheArena() {
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
+        LockstepTest.lockstep {
+            val (a, b) = listOf("kfwa", "kfwb") to listOf("kfwc", "kfwd")
+            fun start(names: List<String>) = k.tool("env_reset", "players" to names, "task" to "fog", "seed" to 11L, "rolls" to ROLLS, "kits" to listOf("main", "tribrid"))
+            start(a)
+            val refused = org.junit.jupiter.api.assertThrows<platform.agent.ToolError> { start(b) }
+            org.junit.jupiter.api.Assertions.assertTrue("start the set once it ends" in refused.message!!, refused.message)
+            k.tool("env_logout", "players" to a); platform.rl.Lockstep.step(5)
+            start(b)
+            k.tool("env_logout", "players" to b); platform.rl.Lockstep.step(5)
+        }
+    }
+
     @Test fun theFistOfGuthixTicksAreTheGoldenFiles() {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         LockstepTest.lockstep {

@@ -206,6 +206,24 @@ class TeamBossTest {
         assertEquals(second, together!!.second, "the later set scores as alone")
     }
 
+    /** A set whose run stopped (no reset or step for Env.staleMs: a crashed process) holds nothing: the next set's reset
+     *  logs its players out, ends its episodes and starts the world from its own seed, as for a set alone. */
+    @Test fun aStoppedSetIsLoggedOutAtTheNextResetAndHoldsNothing() {
+        val (stopped, next) = NAMES to listOf("rlteamc", "rlteamd")
+        fun start(names: List<String>) = tool("env_reset", "players" to names, "task" to Team.KING.task, "room" to 2, "seed" to 7L, "rolls" to 7L)
+        world(next) {
+            start(stopped)
+            val alone = game { core.game.world.GameWorld.ticks }
+            val stale = Env.staleMs
+            try { Env.staleMs = 0; Thread.sleep(5); start(next) } finally { Env.staleMs = stale }
+            assertTrue(game { core.game.world.GameWorld.ticks } <= alone, "the world started over, not kept for the stopped set")
+            for (n in stopped) {
+                assertTrue(Env.episode(n) == null, "$n's episode ended")
+                assertTrue(core.game.world.repository.Repository.getPlayerByName(n) == null, "$n logged out")
+            }
+        }
+    }
+
     @Test fun withLegsADeadSeatWalksBackFromTheBankAndComesInToTheFightStillGoing() = world(NAMES) {
         val way = 6
         tool("env_reset", "players" to NAMES, "task" to Team.KING.task, "room" to 2, "seed" to 7L, "legs" to mapOf("inbound" to way, "out" to 0, "bank" to 0, "death" to 0, "kits" to 1, "spares" to 0))
