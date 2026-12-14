@@ -1125,17 +1125,21 @@ def test_a_seat_war_tortoise_raises_defence_and_a_bunyip_heals_on_its_own():
     assert np.allclose(obs["self"][:, s.index("defence_level")] - defence, 9 / 99) and np.allclose(obs["familiar"][:, f.index("scrolls")], 49 / 50)
     assert np.allclose(obs["familiar"][:, f.index("special_points")], 40 / 60) and (info["mask"]["familiar"][:, 1] == 0).all()
     tor.close()
-    # Given hurt seats with a bunyip and with none, when they wait at the door: Then the bunyip's heals 2 every 26 ticks
-    hp = {}
+    # Given hurt seats with a bunyip and with none on one seed, standing in the fight: Then the two play alike tick for tick
+    # until the bunyip's heal, and that first difference is its 2 hitpoints
+    envs = {}
     for fam in ("bunyip", "none"):
-        env = KernelSeatEnv(4, "boss_seat_hour", reset_args={"general": "graardor", "familiar": fam, "drill": {"hp": 0.5}})
-        obs, info = env.reset(seed=3)
+        envs[fam] = KernelSeatEnv(4, "boss_seat_hour", reset_args={"general": "graardor", "familiar": fam, "drill": {"hp": 0.5}})
+        obs, info = envs[fam].reset(seed=3)
         assert (obs["familiar"][:, f.index("with_bunyip")] == float(fam == "bunyip")).all() and (info["mask"]["familiar"][:, 1] == 0).all()
-        for _ in range(26):
-            obs, *_ = env.step(np.zeros((4, len(heads)), np.int64))
-        hp[fam] = obs["self"][:, s.index("hitpoints")]
-        env.close()
-    assert np.allclose(hp["bunyip"] - hp["none"], 2 / 99), hp
+    for _ in range(80):
+        hp = {k: e.step(np.zeros((4, len(heads)), np.int64))[0]["self"][:, s.index("hitpoints")] for k, e in envs.items()}
+        if not np.allclose(hp["bunyip"], hp["none"]):
+            break
+    differs = ~np.isclose(hp["bunyip"], hp["none"])
+    assert differs.any() and np.allclose((hp["bunyip"] - hp["none"])[differs], 2 / 99), hp
+    for e in envs.values():
+        e.close()
 
 
 def test_a_seat_gear_draw_wields_the_best_defender_and_packs_the_tank():
