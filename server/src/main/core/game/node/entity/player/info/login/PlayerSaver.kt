@@ -115,9 +115,9 @@ class PlayerSaver (val player: Player){
     }
 
     // academy: the autosave: the text is built here, on the tick thread, and written on the save thread
-    fun saveLater() {
-        val json = render() ?: return
-        write(player.name, json)
+    fun saveLater(): Future<*>? {
+        val json = render() ?: return null
+        return write(player.name, json)
     }
 
     fun savePouches(root: JSONObject){
