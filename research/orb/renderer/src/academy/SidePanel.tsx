@@ -30,6 +30,11 @@ const TABS: { tab: Tab; label: string; iface: number; icon: number; iconX: numbe
 // where an icon stands on it (the frame's own places)
 const STONES = { left: [3, 41, 1026, 3, 10], middle: [44, 33, 1030, 0, 0], right: [209, 40, 1027, 0, 1] } as const;
 const SKILL_TEXTS: Record<string, number> = { Attack: 77, Strength: 79, Defence: 81, Ranged: 83, Prayer: 85, Magic: 87, Runecraft: 89, Construction: 91, Hitpoints: 93, Agility: 95, Herblore: 97, Thieving: 99, Crafting: 101, Fletching: 103, Slayer: 105, Hunter: 107, Mining: 109, Smithing: 111, Fishing: 113, Cooking: 115, Firemaking: 117, Woodcutting: 119, Farming: 121, Summoning: 123 };
+// the levels tab as the game lays it out: the three columns of eight cells centred on the panel, at their own
+// proportions, and the total level under them (the tab's own line, above its scrolling grid in the cache), all in the
+// panel's 190 x 261 without a scroll
+const SKILL_GRID = { x: 12, y: 0, h: 243 };
+const SKILL_TOTAL = { x: 4, y: 243, w: 182, h: 16, halign: 1 };
 const EQUIP_SLOTS: Record<string, number> = { head: 0, cape: 1, neck: 2, weapon: 3, body: 4, shield: 5, legs: 7, hands: 9, feet: 10, ring: 12, ammo: 13 };
 // the side panel's stone (sprite 1031), as the page serves the game's sprites
 const PANEL_BG = { backgroundImage: "url(/sprite/ui/1031.png)" };
@@ -65,11 +70,15 @@ function draw(box: HTMLElement, d: PanelData, tab: Tab): void {
             text[ch + 1] = String(v?.level ?? 1);
             if (v?.xp != null) title[ch] = title[ch + 1] = `${s}: ${fmt(v.xp)} xp`;
         }
+        text[4] = `Total level: ${fmt(Object.keys(SKILL_TEXTS).reduce((n, s) => n + (sk[s]?.level ?? 1), 0))}`;
         hooks.text = (c: any) => text[c.child];
-        hooks.attrs = (c: any) => (title[c.child] ? `data-tip="${title[c.child]}"` : "");
+        hooks.attrs = (c: any) => (c.child === 4 ? "data-total" : text[c.child] ? `data-lv ${title[c.child] ? `data-tip="${title[c.child]}"` : ""}` : "");
         hooks.hide = (c: any) => c.child <= 3; // the backing box behind the grid, which the client hides
         hooks.fit = (c: any) => c.child === 149; // the eight rows in the tab's height, no scroll
     }
+    const comps = (IFACES[TABS.find((t) => t.tab === tab)!.iface] as any[]).map((c) =>
+        tab !== "skills" ? c : c.child === 149 ? { ...c, ...SKILL_GRID } : c.child === 4 ? { ...c, ...SKILL_TOTAL } : c,
+    );
     if (tab === "inventory") hooks.items = () => d.inventory || [];
     if (tab === "familiar") hooks.items = () => (d.familiar?.items || []).map((it, i) => ({ ...it, slot: it.slot ?? i }));
     if (tab === "worn")
@@ -77,7 +86,7 @@ function draw(box: HTMLElement, d: PanelData, tab: Tab): void {
             Object.entries(d.worn || {})
                 .filter(([s, it]) => it && EQUIP_SLOTS[s] != null)
                 .map(([s, it]) => ({ ...it!, slot: EQUIP_SLOTS[s] }));
-    ifaces.render(box, IFACES[TABS.find((t) => t.tab === tab)!.iface], hooks);
+    ifaces.render(box, comps, hooks);
 }
 
 /** One tab's contents, drawn when [d] or [tab] changes. */

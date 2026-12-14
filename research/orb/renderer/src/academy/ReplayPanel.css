@@ -370,6 +370,15 @@
     gap: 2px;
 }
 
+/* on a phone, across the middle under the minimap: the dock's column fills the screen's right */
+.mobile .rp-side {
+    right: auto;
+    left: 50%;
+    bottom: auto;
+    top: 150px;
+    transform: translateX(-50%);
+}
+
 /* a fight's creatures: under the minimap, clear of the log */
 .rp-npcs {
     position: absolute;

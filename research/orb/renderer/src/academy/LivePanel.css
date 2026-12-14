@@ -443,6 +443,15 @@
     color: #00ff80;
 }
 
+/* the levels tab's levels in the client's small font (p11) and its total in its bold one (b12) */
+.sp-box .ic.it[data-lv] {
+    font: 16px/15px "OSRS Small", Arial, sans-serif !important;
+}
+
+.sp-box .ic.it[data-total] {
+    font: 16px/16px "OSRS Bold", Arial, sans-serif !important;
+}
+
 .sp-note {
     position: absolute;
     left: 8px;
