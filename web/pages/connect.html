@@ -1,7 +1,7 @@
 <section class="hero small">
   <h1>Connect</h1>
-  <p class="lead">Your AI or your own bot plays your characters: the game is an MCP server with {{ai.count}} tools, every action a
-    player has and nothing more.</p>
+  <p class="lead">Let your AI or your own script play your characters. The game is an MCP server with {{ai.count}} tools: the
+    actions a player has, and nothing more.</p>
 </section>
 
 <section class="panel ai-connect">
@@ -23,14 +23,14 @@
   <h2>Co-pilot</h2>
   <p>Your AI plays while you watch in the client. Type a goal on the Co-pilot tab (or <code>/copilot &lt;goal&gt;</code>) and
     press <b>Run</b>. Your click pauses it; <b>Resume</b> or <code>/copilot resume</code> carries on; <code>/copilot stop</code>
-    ends it. You always win the controls. <a href="{{link.mcp}}">The wiki's guide</a> has the rest.</p>
+    ends it. <a href="{{link.mcp}}">The wiki's guide</a> has the rest.</p>
 </section>
 
 <section class="panel ai-bot">
   <h2>Your bot</h2>
-  <p>A script on your machine is an MCP client like your AI, on the official
-    <a href="https://github.com/modelcontextprotocol/python-sdk">MCP SDK</a>, after one sign-in. Each answer is JSON, or an
-    error code to branch on: <code>paused</code>, <code>busy</code>, <code>ai_limit</code>, <code>not_logged_in</code>,
+  <p>A script connects the same way, with the official
+    <a href="https://github.com/modelcontextprotocol/python-sdk">MCP SDK</a> and one sign-in. Each answer is JSON, or one of these
+    error codes: <code>paused</code>, <code>busy</code>, <code>ai_limit</code>, <code>not_logged_in</code>,
     <code>refused</code>.</p>
   <div class="snippet"><pre id="s-bot">await call("login")
 while len((await call("observe"))["inventory"]) &lt; 28:
