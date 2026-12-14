@@ -2,7 +2,7 @@
 kept there as a League replay, which the website's live map plays (/api/league/replays?view=bench).
 
     python -m rs_rl.confirm BOT.py TASK [--seed J] [--seeds FILE] [--against PANEL.py ...] [--name NAME]
-        [--which median|best|practice] [--model WHO] [--scripted] [--url URL] [--player PREFIX]
+        [--which median|best|practice] [--model WHO] [--scripted] [--url URL] [--player PREFIX] [--graded]
 
 The task's seats are env_reset's own characters (rlconf0_0, ...). In a match the bot plays side a's seats and the opponent
 (--against, default the task's baseline) side b's; in a round (fight-pit) the bot seat 0 and the --against bots the rest
@@ -18,6 +18,10 @@ other as the Bench's verifier runs it (rs_rl.grade.Sandboxed: its own process as
 and the world keeps a model's bot's play out of RL training (platform.live.Ladder.benchPlays). A checkpoint (a .pt, the
 board's reference row) plays as the board plays it: rs_rl.grade.Policy on the GPU (--device, a capped share of its memory).
 
+With --graded the replay is the graded fight itself: the grader plays the bot on the kernel as it grades it (seed J of
+--seeds, the bot's side a's), its record (rs_rl.tape) goes to the world, which draws it on env_reset's characters
+(env_playback: no roll of the world's), and the replay's result is the grade's.
+
 The operator token is read from ACADEMY_TOKEN (run it on the host beside the world).
 """
 from __future__ import annotations
@@ -31,7 +35,7 @@ import sys
 
 import numpy as np
 
-from . import byok
+from . import byok, tape
 from .botview import TASKS, Schema, load_bot
 from .client import World
 from .env import RsSharedVectorEnv
@@ -212,6 +216,52 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     return {**result, "errors": players[0].errors, "error": players[0].error, "failed": players[0].failed, "ended": int(done.sum()), "seats": seats}
 
 
+def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, seed: int = 0, against: list[str] | None = None,
+           name: str | None = None, which: str | None = None, model: str | None = None, scripted: bool | None = None, player: str = "rlconf",
+           isolate: bool = True, device: str = "cuda", cap: float = 0.05, chunk: int = 100) -> dict:
+    """[bot_py]'s graded fight on [task]'s seed [seed] (the grader's own, on the kernel) drawn on the world at [url] and
+    kept as its replay: the run's result is the grade's row, and the world's last hitpoints and deaths a seat each."""
+    if task not in RESET:
+        raise SystemExit(f"{task}: no engine run here yet (one of {', '.join(RESET)})")
+    arena = ARENAS[task]
+    against = against or [str(LEAGUE / "bench" / task / "tests" / "panel" / "baseline.py")]
+    names = [name or pathlib.Path(bot_py).stem, pathlib.Path(against[0]).stem]
+    if scripted is None:
+        scripted = LEAGUE in pathlib.Path(bot_py).resolve().parents
+    schema = Schema(task)
+    if bot_py.endswith(".pt"):
+        bot: Player = Policy(names[0], bot_py, task, device, cap)
+    else:
+        bot = Local(names[0], load_bot(bot_py), schema) if scripted else Sandboxed(names[0], bot_py, task, isolate=isolate)
+    other = Local(names[1], load_bot(against[0]), schema)
+    try:
+        if bot.failed:
+            raise SystemExit(f"{names[0]}: {bot.failed}")
+        rec = tape.graded(task, bot, other, seeds, seed)
+    finally:
+        bot.close()
+        other.close()
+    env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player, reset_args=dict(RESET[task]))
+    env.kits = kits_of(task, seeds, seed)
+    world = World(url, token)
+    env.reset(seed=int(seeds["master"]) + seed)
+    players_at = env.players[0]
+    who = rec["sides"]
+    row = rec["result"]
+    rec_id = world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if arena.kind != "score" else None,
+                        seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names[:max(who) + 1]))["id"]
+    try:
+        out = world.call("env_playback", record=rec, players=players_at)
+        while not out["done"]:
+            out = world.call("env_playback", ticks=chunk)
+    finally:
+        won = {"win": names[0], "loss": names[1]}.get(row.get("result")) if arena.kind != "score" else None
+        result = world.call("league_bench", finish=rec_id, winner=won or "", score=row.get("score"), info=rec["info"])
+        world.call("env_playback", end=True)
+        world.call("env_logout", players=players_at)
+    return {**result, "graded": row, "played": {k: out[k] for k in ("hp", "deaths", "score")}, "last": rec["frames"][-1]["a"], "seats": arena.seats}
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="python -m rs_rl.confirm", description=__doc__.split("\n\n")[0])
     p.add_argument("bot")
@@ -227,11 +277,18 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--player", default="rlconf", help="the seats' names' prefix (one a run at once on a world)")
     p.add_argument("--device", default="cuda", help="a checkpoint's device")
     p.add_argument("--cap", type=float, default=0.05, help="a checkpoint's share of the GPU's memory")
+    p.add_argument("--graded", action="store_true", help="the replay is the graded fight itself (needs --seeds)")
     a = p.parse_args(argv)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # a stopped run still finishes its recording (run's finally)
     if a.seeds and private(a.task, pathlib.Path(a.seeds)):
         raise SystemExit(f"{a.seeds}: {a.task}'s private seeds, the season's test set: never replayed (a practice seed: environment/practice/seeds.json)")
     seeds = json.loads(pathlib.Path(a.seeds).read_text()) if a.seeds else None
+    if a.graded:
+        if seeds is None:
+            raise SystemExit("--graded plays a seed of --seeds")
+        print(json.dumps(graded(a.bot, a.task, a.url, os.environ.get("ACADEMY_TOKEN"), seeds, a.seed, a.against, a.name, a.which, a.model, a.scripted,
+                                a.player, device=a.device, cap=a.cap)))
+        return
     print(json.dumps(run(a.bot, a.task, a.url, os.environ.get("ACADEMY_TOKEN"), a.seed, seeds, a.against, a.name, a.which, a.model, a.scripted, a.player,
                          device=a.device, cap=a.cap), indent=1))
 
