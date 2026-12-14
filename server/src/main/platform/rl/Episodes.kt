@@ -220,13 +220,13 @@ object Episodes {
      * Puts [tasks]' areas back as the world loaded them (a shared world's set: every agent's task); on the game thread, with
      * no player in the world. Every scenery change
      * waiting to be undone is undone now (a cut tree stands again: its restore pulse fires early, whatever area it is in);
-     * every region goes to sleep; the area's spawned
+     * every region goes to sleep but [held] (another set's rooms and fight zones), whose copies keep their NPCs; the area's spawned
      * NPCs are removed (dead ones included, so no respawn is left pending) and made again from npc_spawns.json; its
      * ground items go and its item spawns are laid again from ground_spawns.json. The places the reset's new character
      * stands before its fixture moves it (the new-player location, then Lumbridge: Tutorial.skip) are put back the same
      * way: NPCs there tick and draw while it stands there.
      */
-    fun resetArea(tasks: List<Task>) {
+    fun resetArea(tasks: List<Task>, held: Set<Int> = emptySet()) {
         val areas = tasks.distinct().map { it.anchor to it.area + WAKE } + listOf(ServerConstants.START_LOCATION to WAKE, platform.agent.Tutorial.LUMBRIDGE to WAKE)
         fun inArea(l: Location) = areas.any { (at, r) -> inArea(l, at, r) }
         for (pulse in GameWorld.Pulser.currentPulses) {
@@ -236,7 +236,7 @@ object Episodes {
         // every region nobody is in goes to sleep now, not on its own timer, its map kept: its NPCs stop ticking, and wake
         // in a fixed order when a player comes
         for (region in RegionManager.regionCache.values.toList()) {
-            if (!region.isActive || !region.sleep()) continue
+            if (!region.isActive || region.id in held || !region.sleep()) continue
             // a game's own copy of a place (a Fight Cave) is nobody's now and is not come back to: asleep it stayed loaded
             // for good with its place taken, one an episode, so it is unloaded as at its own timer's end (a play area's
             // copies are permanent: they sleep)
@@ -257,8 +257,8 @@ object Episodes {
         // in a play-area world the reset makes what a full world's makes, in the same order, so it draws from the
         // generators as that reset draws and a seeded episode plays out alike in both (PlayAreaTest); only a copied area's
         // spawns are made in its copies, at their own turn in the file, and its original stands empty
-        if (PlayArea.on) PlayArea.clearCopies()
-        for (s in npcSpawns) if (PlayArea.copied(s.location)) PlayArea.respawn(s) else if (inArea(s.location)) s.spawn()
+        if (PlayArea.on) PlayArea.clearCopies(held)
+        for (s in npcSpawns) if (PlayArea.copied(s.location)) PlayArea.respawn(s, held) else if (inArea(s.location)) s.spawn()
         for (g in GroundItemManager.getItems().toTypedArray()) {
             if (!inArea(g.location)) continue
             GroundItemManager.getItems().remove(g)

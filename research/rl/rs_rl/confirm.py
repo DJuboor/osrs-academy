@@ -4,8 +4,9 @@ kept there as a League replay, which the website's live map plays (/api/league/r
     python -m rs_rl.confirm BOT.py TASK [--seed J] [--seeds FILE] [--against PANEL.py ...] [--name NAME]
         [--which median|best|practice] [--model WHO] [--scripted] [--url URL] [--player PREFIX] [--graded]
 
-The task's seats are env_reset's own characters (rlconf0_0, ...). In a match the bot plays side a's seats and the opponent
-(--against, default the task's baseline) side b's; in a round (fight-pit) the bot seat 0 and the --against bots the rest
+The task's seats are env_reset's own characters (rc1234560_0, ...: a prefix of the run's own, so runs at once on one
+world never share a name). In a match the bot plays side a's seats and the opponent (--against, default the task's
+baseline) side b's; in a round (fight-pit) the bot seat 0 and the --against bots the rest
 in turn; in a score task (jad, zuk, the bosses, corp's, the King's and the Six's whole teams) the bot every seat. With
 --seeds (rs_rl.grade.draw_seeds' format: a task's public practice seeds, environment/practice/seeds.json) seed J's draw is
 the grader's (rs_rl.grade.kits_of: duel-kits' kit, the other PvP tasks' kit a seat; duel-byok's brackets, each side in the
@@ -31,14 +32,16 @@ import argparse
 import json
 import os
 import pathlib
+import secrets
 import signal
 import sys
+import time
 
 import numpy as np
 
 from . import byok, tape
 from .botview import TASKS, Schema, load_bot
-from .client import World
+from .client import ToolError, World
 from .env import RsSharedVectorEnv
 from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, FAMILIARS, JAD_ARGS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy,
                     Sandboxed, dungeon_score, familiar_of, kits_of, seeds_of)
@@ -108,6 +111,19 @@ def winner(task: str, who: list[int], infos: list[dict], names: list[str]) -> st
     return None
 
 
+def start(env: RsSharedVectorEnv, seed: int, wait: float = 1800.0):
+    """[env]'s reset, once the world lets it: a chamber, pit or game another set holds is refused till that set ends, so
+    sets that share one run one after another."""
+    until = time.monotonic() + wait
+    while True:
+        try:
+            return env.reset(seed=seed)
+        except ToolError as e:
+            if "start the set once it ends" not in str(e) or time.monotonic() > until:
+                raise
+            time.sleep(5)
+
+
 def score(task: str, infos: list[dict], kills: float = 0.0) -> float | None:
     """A score task's score as the grader scores the kernel's fight (rs_rl.grade.score_of), from the engine's last infos
     (a boss's and a dungeon's in info.fight): a dungeon's kill and time, or its waves cleared and the boss's share dealt;
@@ -136,8 +152,14 @@ def labels(who: list[int], names: list[str]) -> list[str]:
     return out
 
 
+def prefix() -> str:
+    """A run's own prefix for its seats' names: two runs at once on one world log in different characters (a name is at
+    most 12 characters: rc, six digits, the world and the seat)."""
+    return f"rc{secrets.randbelow(10**6):06d}"
+
+
 def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seeds: dict | None = None, against: list[str] | None = None,
-        name: str | None = None, which: str | None = None, model: str | None = None, scripted: bool | None = None, player: str = "rlconf",
+        name: str | None = None, which: str | None = None, model: str | None = None, scripted: bool | None = None, player: str | None = None,
         isolate: bool = True, device: str = "cuda", cap: float = 0.05, record: bool = True) -> dict:
     """Plays [bot_py] on [task] on the world at [url] and returns the run (its replay's id unless not [record]: a parity check
     (tests/test_bench_parity.py) plays without one), the score the grader would give it and the last infos."""
@@ -164,11 +186,11 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     reset = {**RESET[task], "rolls": at}  # the fight's own generators from the seed, whatever else the world runs
     if task in FAMILIARS:  # the trip's familiar is the bot's (a boss trip names it: the world draws one where it is absent)
         reset["familiar"] = familiar_of(task, players[0])
-    env = RsSharedVectorEnv([url], seats, TASKS[task], ticks=1, token=token, player=player, reset_args=reset)
+    env = RsSharedVectorEnv([url], seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=reset)
     if seeds is not None:
         env.kits = byok_kits(task, seeds, seed, players, who) or kits_of(task, seeds, seed)
     world = World(url, token)
-    obs, info = env.reset(seed=at)
+    obs, info = start(env, at)
     players_at = env.players[0]
     rec = None if not record else world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if len(names) > 1 else None,
                      seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names))["id"]
@@ -222,7 +244,7 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
 
 
 def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, seed: int = 0, against: list[str] | None = None,
-           name: str | None = None, which: str | None = None, model: str | None = None, scripted: bool | None = None, player: str = "rlconf",
+           name: str | None = None, which: str | None = None, model: str | None = None, scripted: bool | None = None, player: str | None = None,
            isolate: bool = True, device: str = "cuda", cap: float = 0.05, chunk: int = 100) -> dict:
     """[bot_py]'s graded fight on [task]'s seed [seed] (the grader's own, on the kernel) drawn on the world at [url] and
     kept as its replay: the run's result is the grade's row, and the world's last hitpoints and deaths a seat each."""
@@ -249,10 +271,10 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
         bot.close()
         other.close()
     reset = dict(RESET[task]) | ({"familiar": familiar} if task in FAMILIARS else {})
-    env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player, reset_args=reset)
+    env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=reset)
     env.kits = kits_of(task, seeds, seed)
     world = World(url, token)
-    env.reset(seed=int(seeds["master"]) + seed)
+    start(env, int(seeds["master"]) + seed)
     players_at = env.players[0]
     who = rec["sides"]
     row = rec["result"]
@@ -282,7 +304,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--model", help="who wrote the bot, as declared")
     p.add_argument("--scripted", action="store_true", default=None, help="a hand-written bot (default: any under research/rl/league)")
     p.add_argument("--url", default="http://localhost:7797", help="the world's agent HTTP (the dev world's)")
-    p.add_argument("--player", default="rlconf", help="the seats' names' prefix (one a run at once on a world)")
+    p.add_argument("--player", help="the seats' names' prefix (default: one of the run's own)")
     p.add_argument("--device", default="cuda", help="a checkpoint's device")
     p.add_argument("--cap", type=float, default=0.05, help="a checkpoint's share of the GPU's memory")
     p.add_argument("--graded", action="store_true", help="the replay is the graded fight itself (needs --seeds)")

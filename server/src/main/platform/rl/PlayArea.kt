@@ -52,6 +52,8 @@ object PlayArea {
     class Copy(val area: Area, val dx: Int, val dy: Int) {
         val rects = area.rects.map { it.shift(dx, dy) }
         fun at(l: Location): Location = l.transform(dx, dy, 0)
+        /** The regions the copy lies in (its area's, moved by whole regions). */
+        val regions: Set<Int> = area.regionX.flatMap { x -> area.regionY.map { y -> ((x + (dx shr 6)) shl 8) or (y + (dy shr 6)) } }.toSet()
         /** The NPCs made in this copy from its area's spawns (an episode's reset makes them again: [respawn]). */
         val npcs = ArrayList<core.game.node.entity.npc.NPC>()
     }
@@ -107,10 +109,14 @@ object PlayArea {
         for (s in spawnList) if (c.area.has(s.location)) c.npcs.add(NPCSpawner.Spawn(s.id, c.at(s.location), s.walks, s.direction).spawn())
     }
 
-    /** Every copy's NPCs removed (game thread; an episode's reset, before [respawn] makes them again). */
-    fun clearCopies() {
-        for (c in copies.values) { c.npcs.forEach(::remove); c.npcs.clear() }
+    /** Every copy's NPCs removed but those of copies in the regions [held] (another set's), game thread: an episode's
+     *  reset, before [respawn] makes them again. */
+    fun clearCopies(held: Set<Int> = emptySet()) {
+        for (c in copies.values) if (c.regions.none { it in held }) { c.npcs.forEach(::remove); c.npcs.clear() }
     }
+
+    /** The regions of area [name]'s copies [keys] made so far. */
+    fun regions(name: String, keys: Collection<Int>): Set<Int> = keys.flatMapTo(HashSet()) { copies[name to it]?.regions ?: emptySet() }
 
     /** [npc] out of the world for good, as an episode's reset removes its area's (no respawn left pending). */
     private fun remove(npc: core.game.node.entity.npc.NPC) {
@@ -120,9 +126,10 @@ object PlayArea {
         Repository.removeRenderableNPC(npc)
     }
 
-    /** Spawn [s] made again in every copy of an area that holds it, copies in the order they were made (game thread). */
-    fun respawn(s: NPCSpawner.Spawn) {
-        for (c in copies.values) if (c.area.has(s.location)) c.npcs.add(NPCSpawner.Spawn(s.id, c.at(s.location), s.walks, s.direction).spawn())
+    /** Spawn [s] made again in every copy of an area that holds it but those in the regions [held], copies in the order
+     *  they were made (game thread). */
+    fun respawn(s: NPCSpawner.Spawn, held: Set<Int> = emptySet()) {
+        for (c in copies.values) if (c.area.has(s.location) && c.regions.none { it in held }) c.npcs.add(NPCSpawner.Spawn(s.id, c.at(s.location), s.walks, s.direction).spawn())
     }
 
     /**
