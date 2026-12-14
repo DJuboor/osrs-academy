@@ -1,0 +1,69 @@
+package core.rl
+
+import core.game.system.config.ServerConfigParser
+import org.json.simple.JSONValue
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import platform.rl.Castle
+import java.io.File
+import java.util.zip.GZIPInputStream
+
+/**
+ * A graded fight played on the world (platform.rl.Playback): the kernel's record of practice seed 0 (rs_rl.tape,
+ * tests/golden/tape_*.json.gz) drawn on env_reset's characters ends as the grade did: each actor's hitpoints the
+ * record's last, General Graardor's deaths the trip's kills, Castle Wars' score the game's.
+ */
+@Suppress("UNCHECKED_CAST")
+class PlaybackTest {
+    companion object {
+        init {
+            KernelGoldenTest
+            core.game.world.map.zone.ZoneBuilder.configure(core.game.world.map.zone.impl.MultiwayCombatZone.getInstance())
+        }
+        @AfterAll @JvmStatic fun restore() { platform.rl.Lean.forced = null; platform.rl.PlayArea.forced = null; ReplayTest.restore() }
+
+        private fun record(name: String): Map<String, Any?> =
+            JSONValue.parse(GZIPInputStream(File(KernelGoldenTest.dir, name).inputStream()).reader().readText()) as Map<String, Any?>
+    }
+
+    private val k = KernelGoldenTest()
+
+    /** [rec] played whole on [names]: the world's hitpoints and deaths an actor, and its score. */
+    private fun play(rec: Map<String, Any?>, names: List<String>): Map<String, Any?> {
+        var out = k.tool("env_playback", "record" to rec, "players" to names)
+        while (out["done"] != true) out = k.tool("env_playback", "ticks" to 200)
+        return out
+    }
+
+    private fun lastHp(rec: Map<String, Any?>) = ((rec["frames"] as List<Map<String, Any?>>).last()["a"] as List<List<Number>>).map { it[3].toInt() }
+
+    @Test fun graardorsGradedTripEndsWithItsKillsAndHitpoints() {
+        KernelEpisodeGoldenTest().setup()
+        LockstepTest.lockstep {
+            k.tool("env_reset", "players" to listOf("rlpb0"), "task" to "boss_seat_hour", "general" to "graardor", "seed" to 0L, "one_trip" to true, "familiar" to "none")
+            val rec = record("tape_graardor.json.gz")
+            val out = play(rec, listOf("rlpb0"))
+            assertEquals(lastHp(rec), out["hp"], "each actor's hitpoints: the player's, the general's and his bodyguards'")
+            assertEquals((rec["result"] as Map<String, Any?>)["kills"].let { (it as Number).toInt() }, (out["deaths"] as List<Int>)[1], "the general's deaths: the trip's kills")
+            assertEquals(1, (out["deaths"] as List<Int>)[0], "the player's death that ended the trip")
+            k.tool("env_playback", "end" to true)
+        }
+    }
+
+    @Test fun castleWarsGradedGameEndsWithItsScoreAndHitpoints() {
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
+        Castle.ready()
+        LockstepTest.lockstep {
+            val names = (0 until 40).map { "rlpc$it" }
+            k.tool("env_reset", "players" to names, "task" to "castlewars", "seed" to 0L, "cw_ticks" to 2000)
+            val rec = record("tape_castlewars.json.gz")
+            val out = play(rec, names)
+            val row = rec["result"] as Map<String, Any?>
+            assertEquals(mapOf("Saradomin" to (row["for"] as Number).toInt(), "Zamorak" to (row["against"] as Number).toInt()), out["score"], "the game's score, side a Saradomin's")
+            assertEquals(lastHp(rec), out["hp"], "each seat's hitpoints")
+            assertEquals(out["score"], platform.rl.Playback.score(names), "the score the replay keeps")
+            k.tool("env_playback", "end" to true)
+        }
+    }
+}

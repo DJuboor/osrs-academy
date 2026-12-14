@@ -532,10 +532,11 @@ def margin(task: str, info: np.ndarray, a: list[int]) -> dict[str, float]:
     return {"for": float(info[a[0], 4]), "against": float(info[a[0], 5])} if task in MARGINS else {}
 
 
-def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2, kits: Callable | None = None) -> list[dict]:
+def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2, kits: Callable | None = None, tape: Any = None) -> list[dict]:
     """Each pairing's games on every seed, from either side (game q is seed q // 2 with the first player on side q % 2,
     its seats s with s % 2 == q % 2): a row a game with the first player's result. [kits] (pairing, seed, the seat's
-    side's player) -> the seat's kit, where the players bring their own (duel-byok: byok_kits); else the seed's."""
+    side's player) -> the seat's kit, where the players bring their own (duel-byok: byok_kits); else the seed's. [tape]
+    (rs_rl.tape.Tape) records its pairing's game as it is played."""
     arena = ARENAS[task]
     k, seats = n_seeds(seeds), arena.seats
     games = 2 * k
@@ -550,6 +551,8 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
                     row_kits.append(kits((a, b), q // 2, a if side_a else b) if kits else kits_of(task, seeds, q // 2)[s])
         env = arena.make(games * seats, row_kits, threads)
         env.reset(seed=int(seeds["master"]))
+        if tape is not None and tape.g == len(envs):
+            tape.start(env)
         envs.append(env)
     heads = envs[0].single_action_space.shape[0] if envs else 0
     side_rows = [[[q * seats + s for s in range(seats) if s % 2 == (q % 2) ^ team] for q in range(games)] for team in (0, 1)]
@@ -569,6 +572,8 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
                     acts[rows] = player.act(ids, ids if t == 0 else [], env.rows[rows], env.masks[rows], t)
             _restart(task, acts, prev[g], seats)
             env.tick(acts)
+            if tape is not None and tape.g == g and live[g][tape.q]:
+                tape.frame(env)
             acc[g]["dealt"] += env.info[:, 0]
             if task == "castle-wars":
                 acc[g]["took"] += env.info[:, 7]
@@ -578,6 +583,8 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
                 out.append({"a": a.name, "b": b.name, "seed": int(q // 2), "side": int(q % 2), "ticks": t + 1,
                             "result": outcome(task, env.info, ra, rb, acc[g])} | margin(task, env.info, ra))
                 live[g][q] = False
+                if tape is not None and tape.g == g and tape.q == q:
+                    tape.finish(env, out[-1])
             prev[g] = ended & ~live[g]
     for g, (a, b) in enumerate(pairings):
         out += [{"a": a.name, "b": b.name, "seed": int(q // 2), "side": int(q % 2), "ticks": -1, "result": "draw"} for q in np.flatnonzero(live[g])]
@@ -705,19 +712,23 @@ def fact_of(task: str, info: np.ndarray, kills: float, dealt: float) -> dict[str
     return {"kills": float(info[24]) if solo else kills, "dealt": float(dealt), "ticks": float(info[6]) if solo else float(ARENAS[task].ticks)}
 
 
-def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, facts: dict | None = None) -> dict[str, list[float]]:
+def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, facts: dict | None = None, tape: Any = None) -> dict[str, list[float]]:
     """Each player alone on every seed (its whole team of `seats` rows where the task is a team's), scored (score_of);
     each seed's measurement (fact_of) into [facts] by player where given. A one-player fight ends at its end; a team's
-    runs the whole budget, a member that falls coming back in (a new Bot)."""
+    runs the whole budget, a member that falls coming back in (a new Bot). [tape] (rs_rl.tape.Tape) records its
+    player's fight on its seed as it is played."""
     arena = ARENAS[task]
     n, seats = n_seeds(seeds), arena.seats
     rows_n = n * seats
     out = {}
-    for player in players:
+    for g, player in enumerate(players):
         env = arena.make(rows_n, None, threads)
         if task in FAMILIARS:
             env.reset_args["familiar"] = familiar_of(task, player)
         env.reset(seed=int(seeds["master"]))
+        taped = tape is not None and tape.g == g
+        if taped:
+            tape.start(env)
         heads = env.single_action_space.shape[0]
         live, prev = np.ones(n, bool), np.zeros(rows_n, bool)
         got, kills, dealt = np.zeros(n), np.zeros(n), np.zeros(n)
@@ -733,6 +744,8 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, fact
             acts[prev, 0] = -1
             fresh = list(np.flatnonzero(prev))
             env.tick(acts)
+            if taped and live[tape.q]:
+                tape.frame(env)
             ended = (env.term | env.trunc).astype(bool)
             # a team's seats each see the boss's whole fall in a tick (its hitpoints before and after): the most of them
             dealt += live * np.maximum(env.info[:, 0], 0.0).reshape(n, seats).max(1)
@@ -741,6 +754,8 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, fact
                     got[r] = score_of(task, env.info[r])
                     seen[r] = fact_of(task, env.info[r], 0.0, dealt[r])
                     live[r] = False
+                    if taped and tape.q == r:
+                        tape.finish(env, {"score": round(float(got[r]), 6)} | seen[r])
                 prev = ended
             else:
                 team = env.info[:, 2].reshape(n, seats)
@@ -751,6 +766,8 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, fact
                         got[q] = score_of(task, env.info[standing[0] if standing else q * seats], float(kills[q]))
                         seen[q] = fact_of(task, env.info[q * seats], float(kills[q]), dealt[q])
                         live[q] = False
+                        if taped and tape.q == q:
+                            tape.finish(env, {"score": round(float(got[q]), 6)} | seen[q])
                 prev = ended & np.repeat(live, seats)
         out[player.name] = [round(float(x), 6) for x in got]
         if facts is not None:

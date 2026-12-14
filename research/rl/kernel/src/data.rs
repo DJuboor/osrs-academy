@@ -72,6 +72,8 @@ pub struct Spell {
     /// whether it holds with no hit (Bind's own: its landed hit is dropped)
     pub bind: i32,
     pub no_hit: bool,
+    /// its id in its book (SpellBook's), as the engine registers it
+    pub id: i32,
 }
 
 /// ArmourSet's pieces as they come new: helm, weapon, body, legs.
@@ -219,13 +221,13 @@ fn parse(text: &str) -> Data {
             }
             Some("spell") => {
                 let runes = t[4].split(',').map(|r| { let (a, b) = r.split_once(':').unwrap(); (a.parse().unwrap(), b.parse().unwrap()) }).collect();
-                d.spells.push(Spell { level: n(2), kind: n(3), runes, base: [30, 29, 26][d.spells.len()], ancient: true, ice: d.spells.len() != 1, blood: d.spells.len() == 1, xp: [52.0, 51.0, 46.0][d.spells.len()], ..Default::default() });
+                d.spells.push(Spell { level: n(2), kind: n(3), runes, base: [30, 29, 26][d.spells.len()], ancient: true, ice: d.spells.len() != 1, blood: d.spells.len() == 1, xp: [52.0, 51.0, 46.0][d.spells.len()], id: n(1), ..Default::default() });
             }
             Some("cast") => {
                 let runes = t[6].split(',').map(|r| { let (a, b) = r.split_once(':').unwrap(); (a.parse().unwrap(), b.parse().unwrap()) }).collect();
                 // BindSpell's holds by its spell id: bind 9 ticks (and no hit), snare 17, entangle 25
                 let bind = if t[7] == "BindSpell" { match n(2) { 30 => 17, 56 => 25, _ => 9 } } else { 0 };
-                d.casts.push(Spell { level: n(3), kind: n(4), runes, base: n(5), ancient: n(1) == 1, ice: t[7] == "IceSpells", blood: t[7] == "BloodSpells", xp: t[8].parse().unwrap(), bind, no_hit: bind == 9 });
+                d.casts.push(Spell { level: n(3), kind: n(4), runes, base: n(5), ancient: n(1) == 1, ice: t[7] == "IceSpells", blood: t[7] == "BloodSpells", xp: t[8].parse().unwrap(), bind, no_hit: bind == 9, id: n(2) });
             }
             Some("npc") => {
                 let mut m = Npc { id: n(1), size: n(2), hp: n(3), speed: n(26), bonus_type: n(28), style: n(29), max_hit: n(30), ..Default::default() };

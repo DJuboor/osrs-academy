@@ -288,6 +288,8 @@ pub struct Fight {
     /// ends (Entity.inCombat: ten seconds after that swing)
     pub p_attacker: i32,
     pub p_combat_until: i32,
+    /// the fight's record for a world to draw (crate::tape), none unless asked for
+    pub tape: Option<Box<crate::tape::Tape>>,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -495,7 +497,7 @@ impl Fight {
         let seed = rolls.wrapping_mul(1_000_003).wrapping_add(index * 16);
         Fight { drawn: None, p: Player::new(cfg.kit.unwrap_or(&BANDOS)), mobs: std::array::from_fn(|k| Mob::new(k, &cfg)), gone: [false; 4], tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)),
             q: crate::duel::Line::new(Pulse::Hit(0)), packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); 32], cfg, steps: 0, ticks: 0, done: false, returned: 0.0,
-            hp: [0; 4], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0, prayed: [0.0; 3], taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 5], prayed_by: [0.0; 3], inc: [(0, 0, 0); 16], ninc: 0, inc_src: [(0, 0); 16], door: None, titan: None, titan_died: false, p_attacker: -1, p_combat_until: -1 }
+            hp: [0; 4], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0, prayed: [0.0; 3], taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 5], prayed_by: [0.0; 3], inc: [(0, 0, 0); 16], ninc: 0, inc_src: [(0, 0); 16], door: None, titan: None, titan_died: false, p_attacker: -1, p_combat_until: -1, tape: None }
     }
 
     /// Whether the boss or sergeant `k` stands (Boss.alive).
@@ -763,6 +765,9 @@ impl Fight {
     }
 
     fn send(&mut self, by: u8, at: u8, delay: i32, est: i32, style: i32, slam: bool, most: i32) -> usize {
+        if let Some(t) = self.tape.as_deref_mut() {
+            t.swing(by as usize, at as i32, style, -1, false, if by == 0 { self.p.equip[3].id } else { -1 });
+        }
         let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
         self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style, slam, most, second: -1, plain: false };
         self.q.push(Pulse::Hit(slot as u8));
@@ -1044,6 +1049,9 @@ impl Fight {
                 self.taken_by[1] += est;
             }
             // a splash lands nothing, but the swing's onImpact still comes (the retaliation below)
+            if let Some(t) = self.tape.as_deref_mut() {
+                t.hit(0, est.clamp(0, self.p.hp), if est >= 0 { 1 } else { -1 });
+            }
             if est >= 0 {
                 let est = est.min(self.p.hp);
                 self.p.hp -= est;
@@ -1070,6 +1078,9 @@ impl Fight {
         }
         let est = h.est.min(self.mobs[k].hp);
         self.mobs[k].hp -= est;
+        if let Some(t) = self.tape.as_deref_mut() {
+            t.hit(k + 1, est.max(0), if est >= 0 { 1 } else { -1 });
+        }
         if h.second >= 0 {
             // DualWield.impact: the off-hand's hitsplat a tick after the main hand's, with nothing else
             let s = self.send(h.by, h.at, 1, h.second, h.style, false, 0);
@@ -2581,6 +2592,15 @@ impl Fight {
 
 /// The seat's room (rl/kernel/src/seat.rs) over General Graardor's fight, in the `boss` space.
 impl crate::seat::Room for Fight {
+    fn tape(&mut self, on: bool) {
+        self.tape = on.then(crate::tape::Tape::new);
+    }
+    fn tape_frame(&mut self, fams: &[crate::tape::Familiar]) {
+        crate::tape::boss::frame(self, fams);
+    }
+    fn tape_json(&self) -> String {
+        self.tape.as_ref().map_or_else(|| "[]".to_string(), |t| t.json())
+    }
     fn boss(&self) -> usize {
         0
     }

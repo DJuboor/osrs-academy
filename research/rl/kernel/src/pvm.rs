@@ -657,12 +657,14 @@ pub struct Fight {
     /// R42: a lair's own state past `lx` (the team fights': the King's hazards and tasks, the Six's), which its hooks take
     /// out and put back
     pub ext: Option<Box<dyn std::any::Any + Send + Sync>>,
+    /// the fight's record for a world to draw (crate::tape), none unless asked for
+    pub tape: Option<Box<crate::tape::Tape>>,
 }
 
 /// R41: what of a fight is a party player's own (the player and its episode's counts), kept apart while another is in focus.
 #[derive(Clone, Copy)]
 pub struct Bench {
-    p: Player,
+    pub(crate) p: Player,
     packets: Line<Packet, 8>,
     steps: i32,
     ticks: i32,
@@ -987,7 +989,7 @@ impl Fight {
         Fight { drawn: None, lair, p: Player::fixture(cfg.kit.unwrap_or(lair.kit()), g.start, cfg.own), mobs: [m0; MOBS], n: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), cfg,
             q: Line::new(Pulse::Hit(0)), q_live: 0, packets: Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); HITS], steps: 0, ticks: 0, done: false, returned: 0.0, hp: [0; TEAM_SLOTS], form: 0,
             downed: [false; TEAM_SLOTS], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0, prayed: [0.0; 3],
-            taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 8], prayed_by: [0.0; 3], casts: [0; 10], inc: [Swing::default(); 16], ninc: 0, slots: [None; TEAM_SLOTS], lx: [0; 80], door: None, second: false, seq: 0, np: 1, me: 0, bench: Vec::new(), titan: None, titan_died: false, p_attacker: -1, striker: 0, ext: None }
+            taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 8], prayed_by: [0.0; 3], casts: [0; 10], inc: [Swing::default(); 16], ninc: 0, slots: [None; TEAM_SLOTS], lx: [0; 80], door: None, second: false, seq: 0, np: 1, me: 0, bench: Vec::new(), titan: None, titan_died: false, p_attacker: -1, striker: 0, ext: None, tape: None }
     }
 
     pub fn g(&self) -> &'static Ground {
@@ -1399,6 +1401,9 @@ impl Fight {
     /// A hit on its way: by (0 the player, a mob's place + 1), at, the ticks it takes, its damage (-1 a splash), style,
     /// its max, the lair's tag.
     pub fn send(&mut self, by: u8, at: u8, delay: i32, est: i32, style: i32, most: i32, kind: i32) {
+        if let Some(t) = self.tape.as_deref_mut() {
+            crate::tape::pvm::swing(t, self.np, self.me, by, at, style, if by == 0 { self.p.equip[3].id } else { -1 });
+        }
         let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
         self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style, most, kind, manual: false, second: -1, n: 0, later: false, ests: [0; 4], states: 1, nt: 0, tg: [0; 8], te: [0; 8], pl: self.me as u8 };
         self.q.push(Pulse::Hit(slot as u8));
@@ -1991,6 +1996,9 @@ impl Fight {
         if est >= 0 {
             let est = est.min(self.p.hp);
             self.p.hp -= est;
+            if let Some(t) = self.tape.as_deref_mut() {
+                t.hit(self.me, est, 1);
+            }
             if self.p.hp < 1 {
                 self.player_died();
             }
@@ -2033,6 +2041,9 @@ impl Fight {
                 return;
             }
             // a splash lands nothing, but the swing's onImpact still comes (the retaliation)
+            if let Some(t) = self.tape.as_deref_mut() {
+                t.hit(self.me, h.est.clamp(0, self.p.hp), if h.est >= 0 { 1 } else { -1 });
+            }
             if h.est >= 0 {
                 let est = h.est.min(self.p.hp);
                 self.p.hp -= est;
@@ -2136,6 +2147,9 @@ impl Fight {
         let tick = self.tick;
         let est = est.min(self.mobs[k].hp);
         self.mobs[k].hp -= est;
+        if let Some(t) = self.tape.as_deref_mut() {
+            t.hit(2 * self.np + k, est.max(0), if est >= 0 { 1 } else { -1 });
+        }
         if est > 0 {
             let m = &mut self.mobs[k];
             if m.log[self.me] == 0 {
@@ -4259,6 +4273,15 @@ impl Kernel {
 impl crate::seat::Room for Fight {
     fn casts(&self) -> [u32; 10] {
         self.casts
+    }
+    fn tape(&mut self, on: bool) {
+        self.tape = on.then(crate::tape::Tape::new);
+    }
+    fn tape_frame(&mut self, fams: &[crate::tape::Familiar]) {
+        crate::tape::pvm::frame(self, fams);
+    }
+    fn tape_json(&self) -> String {
+        self.tape.as_ref().map_or_else(|| "[]".to_string(), |t| t.json())
     }
     fn boss(&self) -> usize {
         crate::seat::BOSSES.iter().position(|&k| k == self.general().key).unwrap_or(0)

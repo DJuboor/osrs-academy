@@ -590,7 +590,7 @@ const FAM_CAPACITY: [usize; 5] = [1, 6, 12, 18, 24];
 const FAM_SCROLL: i32 = 14421;
 const FAM_LIFETIME: i32 = 3000;
 /// Each class's familiar as it fights (its combat form's NPC id) and its death's ticks: sc_data.txt's scfam lines.
-fn fam_data() -> &'static [(i32, i32); 5] {
+pub(crate) fn fam_data() -> &'static [(i32, i32); 5] {
     static T: OnceLock<[(i32, i32); 5]> = OnceLock::new();
     T.get_or_init(|| {
         let mut t = [(0, 0); 5];
@@ -1501,6 +1501,9 @@ pub(crate) fn fam_swing(f: &mut Fight, k: usize) -> bool {
     }
     let xp = est as f64 * 4.0 * f.cfg.xp;
     f.p[s].gain(ATT, xp);
+    if let Some(t) = f.tape.as_deref_mut() {
+        t.swing(k, v as i32, 0, -1, false, -1);
+    }
     let slot = f.hits.iter().position(|h| !h.live).expect("a hit slot");
     f.hits[slot] = Hit { live: true, by: k as u8, to: v as u8, delay: 0, passed: 0, impact: false, est: [est, 0, 0, 0], n: 1, later: -1, plain: false, snap: false, aoe: [(0, -1); _], naoe: 0 };
     f.q.push(Pulse::Hit(slot as u8));

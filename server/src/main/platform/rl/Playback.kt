@@ -1,0 +1,308 @@
+package platform.rl
+
+import content.area.tzhaar.TzhaarFightCavesPlugin
+import core.game.node.entity.Entity
+import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.ImpactHandler
+import core.game.node.entity.combat.RangeSwingHandler
+import core.game.node.entity.combat.spell.CombatSpell
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import core.game.node.entity.player.link.prayer.PrayerType
+import core.game.node.item.Item
+import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.game.world.map.build.DynamicRegion
+import core.game.world.repository.Repository
+import core.game.world.update.flag.context.Animation
+import org.json.simple.JSONValue
+import platform.agent.Agents
+import platform.agent.Tool
+import platform.agent.ToolError
+import platform.live.Live
+import java.util.concurrent.TimeUnit
+
+/**
+ * A graded fight played on a world: the kernel's record of it (rs_rl.tape) drawn by the engine, with no rolls. Each
+ * tick every player and NPC of the record walks (or, a jump past a step or a floor, is put) to its tile, faces its
+ * target, swings as the engine draws that swing (its swing handler's own animation, graphics and projectile; a spell's
+ * own), takes the record's hits as hitsplats with the engine's impact graphics, eats, drinks and wears what the record
+ * says, and has the record's hitpoints; nothing it does is decided here. The seats are env_reset's characters, in its
+ * order; an NPC of the record is the seats' fight's own where it has one of that id, the world's nearest of that id,
+ * else one made for the run. A Castle Wars record's score and standards are the replay's (LeagueReplays.score).
+ */
+object Playback {
+    /** Food's and Potion's animation: the record's eat or drink. */
+    private val EAT = Animation(829)
+
+    /** A swing gone out and not yet landed: its hit draws the impact its handler draws. */
+    private class Swing(val by: Entity, val style: CombatStyle, val spell: CombatSpell?)
+
+    private class Run(val frames: List<Map<*, *>>, val seats: List<String>, val players: List<Player>, val fight: Boss.Fight?, val dx: Int, val dy: Int, val dz: Int,
+                      val castle: Boolean) {
+        var next = 0
+        /** each actor's entity, in the record's order (a cave's monsters join as they come) */
+        val actors = ArrayList<Entity?>()
+        val made = ArrayList<NPC>()
+        val hp = ArrayList<Int>()
+        val deaths = ArrayList<Int>()
+        val pending = HashMap<Int, ArrayDeque<Swing>>()
+        var score: Map<String, Int>? = null
+        var standards: Map<String, Map<String, Any>>? = null
+    }
+
+    @Volatile private var run: Run? = null
+
+    /** A Castle Wars record's score by team (Saradomin's first) as its last played frame had it, for a scene of [seats]. */
+    fun score(seats: List<String>): Map<String, Int>? = run?.takeIf { it.castle && it.seats.any { s -> s in seats } }?.score
+
+    /** A Castle Wars record's standards (LeagueReplays.standards' form), for a scene of [seats]. */
+    fun standards(seats: List<String>): Map<String, Map<String, Any>>? = run?.takeIf { it.castle && it.seats.any { s -> s in seats } }?.standards
+
+    private fun num(x: Any?): Int = (x as Number).toInt()
+    private fun ints(x: Any?): List<Int> = (x as List<*>).map(::num)
+
+    /** [rec] on the world: where its tiles stand here, and its first frame (its actors found or made there). Game thread. */
+    private fun load(rec: Map<*, *>, seats: List<String>): Run {
+        val frames = (rec["frames"] as? List<*>)?.map { it as Map<*, *> }?.takeIf { it.isNotEmpty() } ?: throw ToolError("record: no frames")
+        val tiles = (frames[0]["a"] as List<*>).map(::ints)
+        val players = seats.map { Agents.get(it)?.player ?: throw ToolError("$it: not online (env_reset's characters, in its order)") }
+        val anchor = players[0].location
+        val fight = Env.episode(Live.key(seats[0]))?.fight
+        // where the record's tiles stand on this world: a team fight's from its instance's corner and a Fight Cave's from
+        // its copy's (the kernel's are from the template's), a fight's copy of its chamber, a duel's or an arena's tiles
+        // from its first seat's (the kernel's are from its middle), else the map's own (a copy of its region moved there)
+        val cave = players[0].getAttribute<TzhaarFightCavesPlugin?>(TzhaarFightCavesPlugin.CAVE, null)?.base
+        val (dx, dy, dz) = when {
+            fight?.stage is Team.Room -> (fight.stage as Team.Room).base.let { Triple(it.x, it.y, it.z) }
+            cave != null -> Triple(cave.x, cave.y, cave.z)
+            fight != null -> Triple(fight.dx, fight.dy, 0)
+            rec["relative"] == true -> Triple(anchor.x - tiles[0][0], anchor.y - tiles[0][1], anchor.z - tiles[0][2])
+            else -> (RegionManager.forId(anchor.regionId) as? DynamicRegion)?.takeIf { it.regionId >= 0 }
+                ?.let { r -> Triple((r.x shl 6) - ((r.regionId shr 8) shl 6), (r.y shl 6) - ((r.regionId and 0xFF) shl 6), 0) } ?: Triple(0, 0, 0)
+        }
+        val r = Run(frames, seats.map { Live.key(it) }, players, fight, dx, dy, dz, rec["task"] == "castle-wars")
+        apply(r, 0, jump = true)
+        r.next = 1
+        return r
+    }
+
+    /** Actor [k] of the record, NPC [id] first seen at [at]: a seat in order for a player; for an NPC the fight's own of
+     *  that id, the world's nearest, else one made for the run; each held still for the record to move. Game thread. */
+    private fun join(r: Run, k: Int, id: Int, at: Location) {
+        while (r.actors.size <= k) { r.actors.add(null); r.hp.add(-1); r.deaths.add(0) }
+        (r.actors[k] as? NPC)?.let { old -> if (r.made.remove(old)) old.clear() else old.isInvisible = true; r.actors[k] = null; r.hp[k] = -1; r.pending.remove(k) }
+        val e: Entity = if (id < 0) r.players.getOrNull(r.actors.count { it is Player }) ?: throw ToolError("record: more players than seats") else {
+            val taken = r.actors.filterIsInstance<NPC>().toSet()
+            val own = r.fight?.npcs?.firstOrNull { it != null && it.id == id && it !in taken }
+                ?: Repository.npcs.filter { it.id == id && it !in taken && it.location.z == at.z && it.location.withinDistance(at, 32) }.minByOrNull { it.location.getDistance(at) }
+            (own ?: NPC(id, at).also { it.init(); r.made.add(it) }).also { it.setWalks(false); it.setNeverWalks(true); it.setAggressive(false) }
+        }
+        e.properties.combatPulse.stop()
+        e.pulseManager.clear()
+        e.walkingQueue.reset()
+        e.impactHandler.impactQueue.clear()
+        e.properties.teleportLocation = at
+        r.actors[k] = e
+    }
+
+    /** The record's frame [k] on its actors: moves, looks, swings, hits, hitpoints and the game's state. Game thread. */
+    private fun apply(r: Run, k: Int, jump: Boolean = false) {
+        val f = r.frames[k]
+        val tiles = (f["a"] as List<*>).map(::ints)
+        (f["n"] as? Map<*, *>)?.entries?.map { (a, n) -> a.toString().toInt() to ints(n) }?.sortedBy { it.first }?.forEach { (i, n) ->
+            val e = r.actors.getOrNull(i)
+            when {
+                n[0] == -2 -> {} // an empty place (a familiar not summoned yet)
+                // its first, or a new NPC at a place another had (the cave's next monster)
+                e == null || e is NPC && n.getOrNull(2) == 1 -> join(r, i, n[0], Location.create(tiles[i][0] + r.dx, tiles[i][1] + r.dy, tiles[i][2] + r.dz))
+                e is NPC && e.id != n[0] -> e.transform(n[0]) // a form's change
+            }
+        }
+        (f["w"] as? Map<*, *>)?.forEach { (a, ids) -> (r.actors.getOrNull(a.toString().toInt()) as? Player)?.let { wear(it, ints(ids)) } }
+        (f["p"] as? Map<*, *>)?.forEach { (a, ps) -> (r.actors.getOrNull(a.toString().toInt()) as? Player)?.let { pray(it, ints(ps)) } }
+        for ((i, a) in tiles.withIndex()) {
+            val e = r.actors.getOrNull(i) ?: continue
+            val to = Location.create(a[0] + r.dx, a[1] + r.dy, a[2] + r.dz)
+            val at = e.location
+            val hidden = e is NPC && a[5] == 0
+            if (at != to && !hidden) {
+                val far = jump || at.z != to.z || maxOf(Math.abs(at.x - to.x), Math.abs(at.y - to.y)) > 2 || e is NPC && e.isInvisible
+                if (far) e.properties.teleportLocation = to else {
+                    if (e is Player) e.settings.runEnergy = 100.0
+                    e.walkingQueue.reset(maxOf(Math.abs(at.x - to.x), Math.abs(at.y - to.y)) > 1)
+                    e.walkingQueue.addPath(to.x, to.y)
+                }
+            }
+            if (e is NPC) e.isInvisible = hidden
+            val victim = r.actors.getOrNull(a[4])
+            if (e.properties.combatPulse.getVictim() !== victim) {
+                e.properties.combatPulse.setVictim(victim)
+                e.face(victim)
+            }
+        }
+        for (ev in (f["e"] as? List<*>).orEmpty()) {
+            val v = ev as List<*>
+            when (v[0]) {
+                "s" -> swing(r, num(v[1]), num(v[2]), num(v[3]), num(v[4]), v[5] == true || v[5] == 1L || v[5] == 1, num(v[6]))
+                "h" -> hit(r, num(v[1]), num(v[2]), num(v[3]))
+                "u" -> r.actors.getOrNull(num(v[1]))?.animate(EAT)
+                "v" -> r.actors.getOrNull(num(v[1]))?.let { SpellBook.LUNAR.getSpell(14)?.visualize(it, it) } // Vengeance's cast
+            }
+        }
+        for ((i, a) in tiles.withIndex()) {
+            val e = r.actors.getOrNull(i) ?: continue
+            if (a[3] < 0) continue // hitpoints the record does not keep (a familiar's)
+            if (e.skills.lifepoints != a[3]) e.skills.lifepoints = a[3]
+            if (r.hp[i] > 0 && a[3] <= 0) { r.deaths[i]++; e.animate(e.properties.deathAnimation) }
+            r.hp[i] = a[3]
+        }
+        if (r.castle) (f["s"] as? Map<*, *>)?.let { s -> castle(r, s) }
+    }
+
+    /** Each actor's hitpoints back to its frame's after the world's tick: the world's own regeneration is not the record's. */
+    private fun hold(r: Run) {
+        for ((i, e) in r.actors.withIndex()) if (e != null && r.hp[i] >= 0 && e.skills.lifepoints != r.hp[i]) e.skills.lifepoints = r.hp[i]
+    }
+
+    /** A swing as the engine draws it: [by]'s handler for [style] (its special's where [special]), a spell's own. */
+    private fun swing(r: Run, by: Int, at: Int, style: Int, spellId: Int, special: Boolean, weapon: Int) {
+        val e = r.actors.getOrNull(by) ?: return
+        val v = r.actors.getOrNull(at) ?: return
+        val cs = CombatStyle.values()[style.coerceIn(0, 2)]
+        val spell = when {
+            cs != CombatStyle.MAGIC -> null
+            spellId >= 1000 -> SpellBook.ANCIENT.getSpell(spellId - 1000) as? CombatSpell
+            spellId >= 0 -> SpellBook.MODERN.getSpell(spellId) as? CombatSpell
+            else -> e.properties.autocastSpell
+        }
+        val state = state(e, v, cs, spell, 0)
+        try {
+            if (e is Player) {
+                if (cs == CombatStyle.RANGE) (cs.swingHandler as RangeSwingHandler).configureRangeData(e, state)
+                val h = if (special) cs.swingHandler.getSpecial(weapon) ?: cs.swingHandler else cs.swingHandler
+                if (spell != null) spell.visualize(e, v) else h.visualize(e, v, state)
+            } else {
+                // an NPC's own handler (a general's slam) where it has one, else its style's
+                val own = e.getSwingHandler(true)
+                if (own.javaClass.`package`?.name == "core.game.node.entity.combat") cs.swingHandler.visualize(e, v, state) else own.visualize(e, v, state)
+            }
+        } catch (t: Exception) {
+            e.animate(e.properties.attackAnimation) // a handler that wants a real swing's state: the plain attack
+        }
+        r.pending.getOrPut(at) { ArrayDeque() }.addLast(Swing(e, cs, spell))
+    }
+
+    /** A hit on [to]: its hitsplat (a miss, a hit or poison), and the impact its swing's handler draws (a splash). */
+    private fun hit(r: Run, to: Int, dmg: Int, kind: Int) {
+        val v = r.actors.getOrNull(to) ?: return
+        val type = when { kind == 2 -> ImpactHandler.HitsplatType.POISON; dmg <= 0 -> ImpactHandler.HitsplatType.MISS; else -> ImpactHandler.HitsplatType.NORMAL }
+        val sw = if (kind == 2) null else r.pending[to]?.removeFirstOrNull()
+        v.impactHandler.impactQueue.add(ImpactHandler.Impact(sw?.by, maxOf(dmg, 0), sw?.style, type))
+        sw ?: return
+        val state = state(sw.by, v, sw.style, sw.spell, if (kind < 0) -1 else dmg)
+        try {
+            if (sw.spell != null) sw.spell.visualizeImpact(sw.by, v, state) else sw.style.swingHandler.visualizeImpact(sw.by, v, state)
+        } catch (_: Exception) {}
+    }
+
+    private fun state(e: Entity, v: Entity, style: CombatStyle, spell: CombatSpell?, hit: Int): BattleState {
+        val inner = BattleState(e, v).also { it.style = style; it.spell = spell; it.estimatedHit = hit }
+        return BattleState(e, v).also { it.style = style; it.spell = spell; it.estimatedHit = hit; it.targets = arrayOf(inner) }
+    }
+
+    /** What [p] wears as the record has it (an id a slot, -1 none). */
+    private fun wear(p: Player, ids: List<Int>) {
+        var changed = false
+        for ((slot, id) in ids.withIndex()) {
+            if ((p.equipment[slot]?.id ?: -1) == id) continue
+            p.equipment.replace(if (id < 0) null else Item(id, if (slot == 13) 100 else 1), slot)
+            changed = true
+        }
+        if (changed) p.appearance.sync()
+    }
+
+    /** [p]'s overhead as the prayers the record has on draw it (PrayerType's ICON_CACHE; AncientCurses.updateHeadIcon). */
+    private fun pray(p: Player, ids: List<Int>) {
+        val on = ids.mapNotNull { PrayerType.values().getOrNull(it) }.toSet()
+        val summoning = PrayerType.PROTECT_FROM_SUMMONING in on
+        val icon = when {
+            PrayerType.PROTECT_FROM_MELEE in on -> if (summoning) 8 else 0
+            PrayerType.PROTECT_FROM_MISSILES in on -> if (summoning) 9 else 1
+            PrayerType.PROTECT_FROM_MAGIC in on -> if (summoning) 10 else 2
+            summoning -> 7
+            PrayerType.RETRIBUTION in on -> 3
+            PrayerType.SMITE in on -> 4
+            PrayerType.REDEMPTION in on -> 5
+            PrayerType.DEFLECT_MELEE in on -> 12
+            PrayerType.DEFLECT_MISSILES in on -> 14
+            PrayerType.DEFLECT_MAGIC in on -> 13
+            else -> -1
+        }
+        if (p.appearance.headIcon != icon) { p.appearance.headIcon = icon; p.appearance.sync() }
+    }
+
+    /** A Castle Wars frame's score and standards (the kernel's: Saradomin's first; a standard on its stand 0, carried 1
+     *  by its carrier, dropped 2 on a tile). */
+    private fun castle(r: Run, s: Map<*, *>) {
+        val teams = content.minigame.castlewars.CastleWarsTeam.values().map { it.teamName }
+        r.score = teams.zip(ints(s["score"])).toMap()
+        r.standards = teams.zip((s["flags"] as List<*>).map(::ints)).associate { (t, g) ->
+            t to when (g[0]) {
+                1 -> (r.actors.getOrNull(g[1]) as? Player)?.let { mapOf<String, Any>("state" to "carried", "by" to Live.key(it)) } ?: mapOf("state" to "stand")
+                2 -> mapOf<String, Any>("state" to "dropped", "x" to g[2], "y" to g[3], "z" to g[4])
+                else -> mapOf<String, Any>("state" to "stand")
+            }
+        }
+    }
+
+    /** The run's end: the NPCs made for it gone. Game thread. */
+    private fun end(r: Run) {
+        for (n in r.made) n.clear()
+        if (run === r) run = null
+    }
+
+    private fun <T> game(block: () -> T): T = Agents.onGame(block).get(30, TimeUnit.SECONDS)
+
+    private fun <T> held(body: () -> T): T = if (Lockstep.on) Lockstep.exclusive(body) else body()
+
+    private fun status(r: Run, done: Boolean): Map<String, Any?> = linkedMapOf("at" to r.next, "frames" to r.frames.size, "done" to done,
+        "hp" to r.actors.map { it?.skills?.lifepoints }, "deaths" to r.deaths.toList(), "score" to r.score)
+
+    val tools: List<Tool> = listOf(
+        Tool("env_playback", "Fixture worlds only (the dev world): plays a graded fight's record (rs_rl.tape: the kernel's own fight, the one the Bench graded) " +
+            "on env_reset's characters, its NPCs the fight's own (or the world's, or made for it): each tick they walk to the record's tiles, swing as the engine " +
+            "draws each swing (animations, graphics, projectiles, a spell's own), take its hits as hitsplats and have its hitpoints, wear, eat and pray as it says; " +
+            "no roll is made. `record` (the record, or its JSON) with `players` (env_reset's characters, in its order) loads it and puts each at its first tile; " +
+            "`ticks` plays that many more of its frames, a tick each; the last frame's state stays (a Castle Wars score the replay keeps) until `end` " +
+            "(true), which takes away the NPCs made for it. Returns at (the next frame), frames, done, hp and deaths (each actor's, the world's), and " +
+            "score (a Castle Wars record's, by team); league_bench records it as a Bench run's replay.",
+            mapOf("record" to mapOf("type" to "object"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")), "ticks" to mapOf("type" to "integer"),
+                "end" to mapOf("type" to "boolean")),
+            emptyList()) { args ->
+            platform.agent.Fixtures.check()
+            args["record"]?.let { raw ->
+                val rec = (if (raw is String) JSONValue.parse(raw) else raw) as? Map<*, *> ?: throw ToolError("record: rs_rl.tape's record")
+                val seats = (args["players"] as? List<*>)?.map { it.toString() }?.takeIf { it.isNotEmpty() } ?: throw ToolError("players: env_reset's characters")
+                return@Tool held { game { run?.let(::end); load(rec, seats).also { run = it }.let { status(it, it.next >= it.frames.size) } } }
+            }
+            val r = run ?: throw ToolError("no record loaded: record and players first")
+            if (args["end"] == true) return@Tool game { status(r, true).also { end(r) } }
+            val n = (args["ticks"] as? Number)?.toInt() ?: throw ToolError("ticks: frames to play, or end")
+            held {
+                val k = minOf(n, r.frames.size - r.next)
+                // a real-time world runs each call in its next tick: a frame a tick, the last tick's regen undone first
+                if (Lockstep.on) {
+                    repeat(k) { game { apply(r, r.next++) }; Lockstep.step(1); game { hold(r) } }
+                    return@held game { status(r, r.next >= r.frames.size) }
+                }
+                // the status read with the last frame, so a call's end costs no tick of its own
+                var out: Map<String, Any?>? = null
+                repeat(k) { out = game { hold(r); apply(r, r.next++); status(r, r.next >= r.frames.size) } }
+                out ?: game { status(r, r.next >= r.frames.size) }
+            }
+        },
+    )
+}

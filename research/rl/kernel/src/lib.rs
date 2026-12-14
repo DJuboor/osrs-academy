@@ -32,6 +32,7 @@ pub mod roles;
 pub mod scripted;
 pub mod six;
 pub mod stage;
+pub mod tape;
 pub mod team;
 pub mod seat;
 pub mod titan;
@@ -1216,4 +1217,101 @@ pub unsafe extern "C" fn rsp_step(k: *mut pvm::Kernel, acts: *const i32, acts_le
     let n = k.fights.len();
     let to = PvmSink(rewards, terminated, truncated, info);
     k.step_to(acts_in(acts, acts_len, n * 7), std::slice::from_raw_parts_mut(rows, n * pvm::ROW), std::slice::from_raw_parts_mut(masks, n * pvm::MASKS), |c, o| to.put(c, o));
+}
+
+// ---- a graded fight's record (crate::tape), for the duel engine's kernels ----
+
+/// The fights of a duel-engine kernel of kind `kind`: 0 rsk (a duel), 1 rsf (Fist of Guthix), 2 rsh (Bounty Hunter), 3
+/// rsw (the Wilderness), 4 rpt (the Fight Pit), 5 rcw (Castle Wars), 6 rstc (Stealing Creation), 7 rcl (Clan Wars).
+unsafe fn duel_fights<'a>(kind: i32, k: *mut std::ffi::c_void) -> &'a mut Vec<duel::Fight> {
+    match kind {
+        0 => &mut (*(k as *mut Kernel)).fights,
+        1 => &mut (*(k as *mut fog::Kernel)).fights,
+        2 => &mut (*(k as *mut bounty::Kernel)).fights,
+        3 => &mut (*(k as *mut wild::Kernel)).fights,
+        4 => &mut (*(k as *mut pit::Kernel)).fights,
+        5 => &mut (*(k as *mut castlewars::Kernel)).fights,
+        6 => &mut (*(k as *mut stealingcreation::Kernel)).fights,
+        7 => &mut (*(k as *mut clanwars::Kernel)).fights,
+        _ => panic!("no duel-engine kernel of kind {kind}"),
+    }
+}
+
+/// Fight `fight`'s record on (a fresh one) or off.
+#[no_mangle]
+pub unsafe extern "C" fn rtd_tape(kind: i32, k: *mut std::ffi::c_void, fight: usize, on: i32) {
+    duel::tape::on(&mut duel_fights(kind, k)[fight], on != 0);
+}
+
+/// Fight `fight`'s frame of the step just taken (nothing without a record).
+#[no_mangle]
+pub unsafe extern "C" fn rtd_frame(kind: i32, k: *mut std::ffi::c_void, fight: usize) {
+    duel::tape::frame(&mut duel_fights(kind, k)[fight]);
+}
+
+/// Fight `fight`'s record as JSON into `buf` when it fits in `cap` bytes with its NUL: its length either way.
+#[no_mangle]
+pub unsafe extern "C" fn rtd_json(kind: i32, k: *mut std::ffi::c_void, fight: usize, buf: *mut u8, cap: usize) -> usize {
+    tape::copy_out(&duel::tape::json(&duel_fights(kind, k)[fight]), buf, cap)
+}
+
+// ---- a graded fight's record (crate::tape), for the seat's boss rooms ----
+
+/// Seat kernel `k`'s room of episode `ep`: a party's (env_reset's room over 1: party ep / room) or the episode's own boss's.
+unsafe fn seat_room<'a>(k: *mut seat::Kernel, ep: usize) -> Option<&'a mut Box<dyn seat::Room>> {
+    let k = &mut *k;
+    if k.room > 1 {
+        return k.parties.get_mut(ep / k.room).and_then(|p| p.room.as_mut());
+    }
+    let e = &mut k.eps[ep];
+    let b = e.boss;
+    e.rooms.get_mut(b).and_then(|r| r.as_mut())
+}
+
+/// Episode `ep`'s room's record on (a fresh one) or off.
+#[no_mangle]
+pub unsafe extern "C" fn rss_tape(k: *mut seat::Kernel, ep: usize, on: i32) {
+    if let Some(r) = seat_room(k, ep) {
+        r.tape(on != 0);
+    }
+}
+
+/// Episode `ep`'s room's frame of the step just taken (nothing without a record).
+#[no_mangle]
+pub unsafe extern "C" fn rss_frame(k: *mut seat::Kernel, ep: usize) {
+    // the room's members' familiars: a party's each, else the episode's own
+    let fams: Vec<tape::Familiar> = {
+        let s = &*k;
+        let from = if s.room > 1 { ep / s.room * s.room } else { ep };
+        s.eps[from..from + s.room.max(1)].iter().map(|e| tape::familiar(&e.fam)).collect()
+    };
+    if let Some(r) = seat_room(k, ep) {
+        r.tape_frame(&fams);
+    }
+}
+
+/// Episode `ep`'s room's record as JSON into `buf` when it fits in `cap` bytes with its NUL: its length either way.
+#[no_mangle]
+pub unsafe extern "C" fn rss_json(k: *mut seat::Kernel, ep: usize, buf: *mut u8, cap: usize) -> usize {
+    tape::copy_out(&seat_room(k, ep).map_or_else(|| "[]".to_string(), |r| r.tape_json()), buf, cap)
+}
+
+/// The whole Fight Cave's record (crate::tape::caves) for cave `fight` of `k`: on or off, the tick's frame, the frames so far.
+#[no_mangle]
+pub unsafe extern "C" fn rsc_tape(k: *mut caves::Kernel, fight: usize, on: i32) {
+    let k = &mut *k;
+    k.fights[fight].tape = (on != 0).then(tape::Tape::new);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn rsc_frame(k: *mut caves::Kernel, fight: usize) {
+    let k = &mut *k;
+    tape::caves::frame(&mut k.fights[fight]);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn rsc_json(k: *mut caves::Kernel, fight: usize, buf: *mut u8, cap: usize) -> usize {
+    let k = &*k;
+    let f = &k.fights[fight];
+    tape::copy_out(&f.tape.as_ref().map_or("[]".to_string(), |t| t.json()), buf, cap)
 }

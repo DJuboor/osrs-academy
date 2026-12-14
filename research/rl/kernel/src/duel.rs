@@ -15,6 +15,7 @@ pub mod sight;
 pub mod gear;
 mod space;
 pub mod curses;
+pub mod tape;
 
 pub use crate::scripted::Bot;
 
@@ -1005,6 +1006,8 @@ pub struct Fight {
     pub seq: u32,
     /// a team game's views: the players each seat's client holds, a bit a seat (crate::duel::sight)
     pub sight: Vec<u64>,
+    /// the fight's record for a world to draw (crate::tape), none unless asked for
+    pub tape: Option<Box<crate::tape::Tape>>,
 }
 
 /// A step's results for one side beside its row and masks.
@@ -1023,7 +1026,7 @@ impl Fight {
         let (mut f, mut g) = (Fighter::new(kits[0]), Fighter::new(kits[1]));
         (f.target, f.foe, f.watch_v, g.target, g.foe, g.watch_v) = (1, 1, 1, 0, 0, 0);
         Fight { p: vec![f, g], tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), t: Tlr { s: mix(seed + 2) as u64 }, q: Grow::new(128), packets: Grow::new(96),
-            hits: vec![Hit::default(); 32], cfg, first: (0, 0), low: 0, cover: 0, ground: None, fog: None, bounty: None, wild: None, pit: None, cw: None, sc: None, cl: None, seq: 0, sight: Vec::new() }
+            hits: vec![Hit::default(); 32], cfg, first: (0, 0), low: 0, cover: 0, ground: None, fog: None, bounty: None, wild: None, pit: None, cw: None, sc: None, cl: None, seq: 0, sight: Vec::new(), tape: None }
     }
 }
 

@@ -1677,6 +1677,9 @@ impl Fight {
         }
         sw.damage = total.max(0);
         sw.max = max.max(0);
+        if let Some(t) = self.tape.as_deref_mut() {
+            t.swing(i, o as i32, style as i32, if style == 2 { crate::tape::spell(spell_def(spell)) } else { -1 }, sw.special, weapon);
+        }
         self.record(i, sw, flight);
         // addExperience: Hitpoints and the attack style's skill by the damage (a spell's own beside it)
         if !(special && weapon == MAUL) {
@@ -1817,6 +1820,9 @@ impl Fight {
         if !cycle {
             let sw = Swing { by: i as u8, tick: self.tick, style: 0, special: true, lands: self.tick, prayer: self.p[o].overhead(), speed: self.p[i].attack_speed, bonus_type: self.p[i].bonus_type,
                 roll: accuracy, damage: 0, max: 0 };
+            if let Some(t) = self.tape.as_deref_mut() {
+                t.swing(i, o as i32, 0, -1, true, MAUL);
+            }
             self.record(i, sw, false);
         }
         true
@@ -1831,6 +1837,9 @@ impl Fight {
         let p = &mut self.p[v];
         let hit = hit.min(p.hp);
         p.hp -= hit;
+        if let Some(t) = self.tape.as_deref_mut().filter(|_| !poison || hit > 0) {
+            t.hit(v, hit, if poison { 2 } else { 1 });
+        }
         if self.sc.is_some() {
             crate::stealingcreation::logged(self, v, hit); // ImpactHandler's player log
         }
@@ -2287,6 +2296,8 @@ impl Fight {
                             for k in 0..hit.n {
                                 if hit.est[k] >= 0 {
                                     self.impact(v, hit.est[k], false);
+                                } else if let Some(t) = self.tape.as_deref_mut() {
+                                    t.hit(v, 0, -1); // a splash
                                 }
                             }
                             for &(t, e) in &hit.aoe[..hit.naoe as usize] {
