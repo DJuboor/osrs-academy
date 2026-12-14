@@ -221,37 +221,6 @@
     background: #00d000;
 }
 
-.rp-track.spec {
-    background: #2b2416;
-}
-
-.rp-track.spec i {
-    background: #e0b33a;
-}
-
-.rp-track.prayer {
-    background: #10283a;
-}
-
-.rp-track.prayer i {
-    background: #3fb8e8;
-}
-
-/* prayer and special attack side by side, a line between them */
-.rp-meters {
-    display: flex;
-    gap: 8px;
-}
-
-.rp-meters .rp-meter {
-    flex: 1;
-    min-width: 0;
-}
-
-.rp-meters .live-value {
-    width: 34px;
-}
-
 /* what a fighter wears, then its pack's switches, food and potions: as many lines as they take */
 .rp-kit {
     display: flex;
@@ -266,7 +235,7 @@
     flex: none;
 }
 
-/* a team game's seat on one line: its name, its weapon and its hitpoints */
+/* a team game's seat on one line: its name, its weapon and its hitpoints orb */
 .rp-line-fighter {
     display: flex;
     align-items: center;
@@ -281,15 +250,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.rp-line-fighter .rp-meter {
-    flex: 1;
-    min-width: 0;
-}
-
-.rp-line-fighter .rp-meter .live-value {
-    width: 44px;
 }
 
 .rp-fighter.chosen {
@@ -520,4 +480,19 @@
 
 .mobile.replaying .live-hud {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px);
+}
+
+/* a fighter's orbs (SidePanel's), the special attack's number beside them */
+.rp-orbs {
+    align-items: center;
+    padding-top: 2px;
+}
+
+.rp-spec {
+    margin-left: auto;
+}
+
+.rp-line-fighter .sp-orb {
+    flex: none;
+    margin-left: auto;
 }

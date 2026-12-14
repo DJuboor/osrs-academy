@@ -101,7 +101,7 @@ function Contents({ d, tab, ready }: { d: PanelData; tab: Tab; ready: boolean })
  *  1209 prayer's) emptied from the top as [v]'s current falls from its maximum, the icon on it (1197, 1198) and the
  *  number in the frame's box, green at full through yellow to red at empty. */
 const ORBS = { hp: { label: "Hitpoints", fill: 1208, icon: 1197 }, prayer: { label: "Prayer", fill: 1209, icon: 1198 } };
-const Orb = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
+export const Orb = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
     const [c, m] = v ?? [0, 0];
     const f = m ? Math.max(0, Math.min(1, c / m)) : 0;
     const o = ORBS[kind];

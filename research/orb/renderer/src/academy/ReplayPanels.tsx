@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, shortName, taskName, taskOf } from "./Replay";
-import { PanelData, SidePanel } from "./SidePanel";
+import { Orb, PanelData, SidePanel } from "./SidePanel";
 import { Entity, PHONE } from "./AcademyRenderer";
 import "./ReplayPanel.css";
 
@@ -311,16 +311,7 @@ function Fighter(props: {
             {replay.nameOf(n)}
         </span>
     );
-    const hp = (
-        <div className="rp-meter" title="Hitpoints">
-            <div className="rp-track hp">
-                <i style={{ width: `${m ? (100 * c) / m : 0}%` }} />
-            </div>
-            <span className="live-value">
-                {c}/{m}
-            </span>
-        </div>
-    );
+    const hp = <Orb kind="hp" v={k?.hp ? [c, m] : undefined} />;
     if (!full) {
         const w = k?.equipment?.weapon;
         return (
@@ -340,22 +331,14 @@ function Fighter(props: {
                 {name}
                 {body.ratings?.[n] != null && <span className="live-dim">{Math.round(body.ratings[n])}</span>}
             </div>
-            {hp}
-            <div className="rp-meters">
-                {prayer?.max != null && (
-                    <div className="rp-meter" title="Prayer points">
-                        <div className="rp-track prayer">
-                            <i style={{ width: `${prayer.max ? (100 * (prayer.points ?? 0)) / prayer.max : 0}%` }} />
-                        </div>
-                        <span className="live-value">{prayer.points ?? 0}</span>
-                    </div>
-                )}
-                <div className="rp-meter" title="Special attack">
-                    <div className="rp-track spec">
-                        <i style={{ width: `${spec}%` }} />
-                    </div>
-                    <span className="live-value">{spec}%</span>
-                </div>
+            {/* the client's orbs by the minimap: hitpoints and prayer; the special attack, which the 2009 client
+                gives no orb (it is the combat tab's), as its number */}
+            <div className="sp-orbs rp-orbs">
+                {hp}
+                {prayer?.max != null && <Orb kind="prayer" v={[prayer.points ?? 0, prayer.max]} />}
+                <span className="rp-spec" data-tip="Special attack energy">
+                    <span className="live-dim">Special</span> <span className="live-value">{spec}%</span>
+                </span>
             </div>
             {worn.length > 0 && (
                 <div className="rp-kit">
