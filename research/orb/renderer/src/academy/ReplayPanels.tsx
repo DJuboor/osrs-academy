@@ -448,7 +448,7 @@ export function ReplayBox({
                     <SidePanel d={side} note="Not in the fight at this tick." />
                 </div>
             )}
-            <div className="live-panel live-box rs-border rs-background rp-box">
+            <div className={"live-panel live-box rs-border rs-background rp-box" + (chosen ? " rp-picked" : "")}>
                 <div className="live-header" onClick={fold}>
                     <span className="live-dot open" />
                     <span className="live-title">Replay</span>

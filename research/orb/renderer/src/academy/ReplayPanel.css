@@ -379,6 +379,12 @@
     transform: translateX(-50%);
 }
 
+/* and the roster under it folds to the replay's header while it is open, its x bringing the roster back */
+.mobile .rp-picked .rp-shows,
+.mobile .rp-picked .rp-scroll {
+    display: none;
+}
+
 /* a fight's creatures: under the minimap, clear of the log */
 .rp-npcs {
     position: absolute;

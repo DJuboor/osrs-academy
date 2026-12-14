@@ -2,8 +2,7 @@
 // (ifaces.js draws the 530 interfaces: Inventory 149, Levels 320, Worn equipment 387, a familiar's pack in the
 // inventory's grid) alone on the panel's dark stone (sprite 1031), as a resizable game window shows its open tab, with
 // a row of only its tabs' stones above it (cut from the fixed frame's stone bar, sprite 1036, the open one on the red
-// stone, 1026/1030/1027) and the player's hitpoints and prayer as two bars up its left edge (as RuneLite's Status Bars
-// draw them beside the inventory). Hovering a stone shows that tab beside the panel, faded, without switching.
+// stone, 1026/1030/1027) and the player's hitpoints and prayer as the client's orbs above them. Hovering a stone shows that tab beside the panel, faded, without switching.
 import { useEffect, useRef, useState } from "react";
 
 export type PanelItem = { slot?: number; id: number; name: string; count?: number };
@@ -98,18 +97,25 @@ function Contents({ d, tab, ready }: { d: PanelData; tab: Tab; ready: boolean })
     return <div className="sp-if" ref={box} />;
 }
 
-/** A bar up the panel's edge, filling from the bottom: [kind] hitpoints (green on red) or prayer (blue). */
-const Bar = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
+/** An orb as the 2009 client draws its hitpoints and prayer by the minimap: the frame (sprite 1206), its fill (1208 red,
+ *  1209 prayer's) emptied from the top as [v]'s current falls from its maximum, the icon on it (1197, 1198) and the
+ *  number in the frame's box, green at full through yellow to red at empty. */
+const ORBS = { hp: { label: "Hitpoints", fill: 1208, icon: 1197 }, prayer: { label: "Prayer", fill: 1209, icon: 1198 } };
+const Orb = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
     const [c, m] = v ?? [0, 0];
+    const f = m ? Math.max(0, Math.min(1, c / m)) : 0;
+    const o = ORBS[kind];
     return (
-        <div className={`sp-bar ${kind}`} title={`${kind === "hp" ? "Hitpoints" : "Prayer"} ${c}/${m}`}>
-            <i style={{ height: `${m ? Math.max(0, Math.min(100, (100 * c) / m)) : 0}%` }} />
-            <b>{c}</b>
+        <div className="sp-orb" title={`${o.label} ${c}/${m}`}>
+            <img src="/sprite/ui/1206.png" alt="" />
+            <img src={`/sprite/ui/${o.fill}.png`} alt="" style={{ clipPath: `inset(${(2 + 27 * (1 - f)).toFixed(1)}px 0 0 0)` }} />
+            <img src={`/sprite/ui/${o.icon}.png`} alt="" className="sp-orb-icon" />
+            <b style={{ color: `rgb(${Math.round(255 * Math.min(1, 2 * (1 - f)))}, ${Math.round(255 * Math.min(1, 2 * f))}, 0)` }}>{c}</b>
         </div>
     );
 };
 
-/** The panel: [d]'s open tab on the panel's stone, its tabs' stones over it, its bars beside it; [note] while [d] is
+/** The panel: [d]'s open tab on the panel's stone, its tabs' stones over it, its orbs above them; [note] while [d] is
  *  not there yet. */
 export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): JSX.Element {
     const [ready, setReady] = useState(!!IFACES);
@@ -127,6 +133,12 @@ export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): 
     const stones = TABS.filter((t) => tabs.includes(t.tab));
     return (
         <div className="sp-panel">
+            {d && (d.hp || d.prayer) && (
+                <div className="sp-orbs">
+                    <Orb kind="hp" v={d.hp} />
+                    <Orb kind="prayer" v={d.prayer} />
+                </div>
+            )}
             <div className="sp-stones" role="tablist">
                 {stones.map((t, k) => {
                     const shape = k === 0 ? STONES.left : k === stones.length - 1 ? STONES.right : STONES.middle;
@@ -154,12 +166,6 @@ export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): 
                 })}
             </div>
             <div className="sp-body">
-                {d && (d.hp || d.prayer) && (
-                    <div className="sp-bars">
-                        <Bar kind="hp" v={d.hp} />
-                        <Bar kind="prayer" v={d.prayer} />
-                    </div>
-                )}
                 <div className="sp-box" style={PANEL_BG}>
                     {d && open ? <Contents d={d} tab={open} ready={ready} /> : <p className="sp-note">{note}</p>}
                     {d && peek && peek !== open && (
