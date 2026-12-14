@@ -25,6 +25,9 @@ pub struct Item {
     pub bonus0: i32,
     pub ammo_slot: i32,
     pub drop_ammo: bool,
+    /// as ammunition (Ammunition): its poison's severity (0 none) and its enchanted bolt's effect (BoltEffect's ordinal, -1 none)
+    pub ammo_poison: i32,
+    pub bolt: i8,
     pub req: [i32; 7],
     pub bonus: [i32; 15],
     /// what a held weapon is by its name (Pvp.kit): 0 melee, 1 ranged, 2 magic; -1 for no weapon
@@ -38,6 +41,8 @@ pub struct Item {
     pub weight: f64,
     /// its weapon interface (91: thrown)
     pub iface: i32,
+    /// its worn model (maleWornModelId1; 0 where its table leaves it out)
+    pub model: i32,
     /// what its first use in a fight turns it into (a Barrows piece's "100"), 0 for none
     pub wears_to: i32,
     /// the Barrows set it is a piece of (ArmourSet's ordinal: 0 Ahrim, 1 Dharok, 2 Guthan, 3 Karil, 4 Torag, 5 Verac) and its place in it, -1 for none
@@ -169,17 +174,23 @@ pub fn data() -> &'static Data {
         let more = kits.lines().filter(|l| l.starts_with("more ") && l.split_whitespace().nth(1).is_some_and(|k| ids.contains(k)));
         let kit_items: String = added.iter().copied().chain(more).map(|l| format!("{l}\n")).collect();
         // R10: the own kits' items the tables above lack (KernelOwnKitGoldenTest's own_kits.txt), the same way
-        let own = include_str!("../tests/golden/own_kits.txt");
+        let own = [include_str!("../tests/golden/own_kits.txt"), include_str!("../tests/golden/specials_data.txt")].concat(); // and every special weapon's and bolt's (KernelDrawnGoldenTest's specials_data.txt)
         let added: Vec<&str> = own.lines().filter(|l| l.starts_with("item ") && known.insert(id(l))).collect();
         let ids: std::collections::HashSet<&str> = added.iter().filter_map(|l| l.split_whitespace().nth(1)).collect();
         let more = own.lines().filter(|l| l.starts_with("more ") && l.split_whitespace().nth(1).is_some_and(|k| ids.contains(k)));
         let own_items: String = added.iter().copied().chain(more).map(|l| format!("{l}\n")).collect();
-        parse(&[base, lairs, fog_items, kit_items, own_items].concat())
+        // every equippable item the tables above lack (a bring-your-own kit wears any: KernelAnyGearGoldenTest's gear_data.txt)
+        let gear = include_str!("../tests/golden/gear_data.txt");
+        let added: Vec<&str> = gear.lines().filter(|l| l.starts_with("item ") && known.insert(id(l))).collect();
+        let ids: std::collections::HashSet<&str> = added.iter().filter_map(|l| l.split_whitespace().nth(1)).collect();
+        let more = gear.lines().filter(|l| l.starts_with("more ") && l.split_whitespace().nth(1).is_some_and(|k| ids.contains(k)));
+        let gear_items: String = added.iter().copied().chain(more).map(|l| format!("{l}\n")).collect();
+        parse(&[base, lairs, fog_items, kit_items, own_items, gear_items].concat())
     })
 }
 
 fn parse(text: &str) -> Data {
-    let mut d = Data { items: Vec::new(), npcs: Vec::new(), index: vec![-1; 20000], prayers: Vec::new(), spells: Vec::new(), casts: Vec::new(), staves: Vec::new(), clip: vec![0; 128 * 128], pclip: vec![0; 128 * 128], none: Item { slot: -1, speed: 4, ammo_slot: -1, kind: -1, poison: -1, wtype: -1, set: -1, piece: -1, ..Default::default() } };
+    let mut d = Data { items: Vec::new(), npcs: Vec::new(), index: vec![-1; 32768], prayers: Vec::new(), spells: Vec::new(), casts: Vec::new(), staves: Vec::new(), clip: vec![0; 128 * 128], pclip: vec![0; 128 * 128], none: Item { slot: -1, speed: 4, ammo_slot: -1, kind: -1, poison: -1, wtype: -1, set: -1, piece: -1, bolt: -1, ..Default::default() } };
     for line in text.lines() {
         let t: Vec<&str> = line.split_whitespace().collect();
         let n = |k: usize| -> i32 { t[k].parse().unwrap() };
@@ -205,7 +216,7 @@ fn parse(text: &str) -> Data {
                 } else {
                     -1
                 };
-                let mut it = Item { id: n(1), slot, speed: n(3), two_handed: n(4) == 1, stackable: n(5) == 1, style0: n(6), bonus0: n(7), ammo_slot: n(8), wtype: n(9), drop_ammo: n(10) == 1, kind, poison, set: -1, piece: -1, ..Default::default() };
+                let mut it = Item { id: n(1), slot, speed: n(3), two_handed: n(4) == 1, stackable: n(5) == 1, style0: n(6), bonus0: n(7), ammo_slot: n(8), wtype: n(9), drop_ammo: n(10) == 1, ammo_poison: n(11), bolt: n(12) as i8, kind, poison, set: -1, piece: -1, ..Default::default() };
                 for k in 0..7 {
                     it.req[k] = n(13 + k);
                 }
@@ -245,6 +256,7 @@ fn parse(text: &str) -> Data {
                 d.items[at].weight = t[2].parse().unwrap();
                 d.items[at].ammo = if t[3] == "-" { Vec::new() } else { t[3].split(',').map(|x| x.parse().unwrap()).collect() };
                 d.items[at].iface = n(4);
+                d.items[at].model = t.get(6).map_or(0, |m| m.parse().unwrap());
             }
             Some("worn") => {
                 let ids: Vec<i32> = t[2..].iter().map(|x| x.parse().unwrap()).collect();

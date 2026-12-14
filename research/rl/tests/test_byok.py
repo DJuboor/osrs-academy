@@ -1,4 +1,5 @@
 """duel-byok's kits: a kit is sealed in its bracket and checked as the Ladder checks one; a bad kit is no kit."""
+import pathlib
 import shutil
 
 import pytest
@@ -52,14 +53,18 @@ def test_a_kit_over_its_budget_or_its_rules_is_refused():
     two = byok.text({**k, "sets": [[4153, 1201]]})  # a granite maul and a rune kiteshield in one set
     with pytest.raises(byok.KitError, match="two-handed"):
         byok.check(byok.in_bracket(byok.parse(two), "main"), None)
-    off = byok.text({**k, "items": [995]})  # coins: not on the list
+    off = byok.text({**k, "items": [995]})  # coins: not worn
     assert byok.seal(off, "unlimited", "pure") is None
 
 
-@kernel
-def test_the_item_table_is_the_kernels_allowed_set():
-    # the Ladder's check reads byok_items.json where no kernel is built: a kit table change rewrites it (`rs_rl.byok table`)
-    assert set(byok.items()) == byok.allowed()
+CONFIGS = pathlib.Path(__file__).resolve().parents[1].parent.parent / "server" / "data" / "configs" / "item_configs.json"  # the tree's, none in a copy of research/rl alone
+
+
+@pytest.mark.skipif(not CONFIGS.is_file(), reason="no server/data beside this copy of research/rl")
+def test_the_item_table_is_every_equippable_item_and_the_supplies():
+    # the Ladder's check reads byok_items.json where no item configs are: an item change rewrites it (`rs_rl.byok table`)
+    assert set(byok.items()) == byok.allowed(CONFIGS)
+    assert byok.supplies() <= set(byok.items()) and 35 in byok.items()  # Excalibur, no kit table's piece
 
 
 def test_a_curses_kit_is_taken_where_its_bracket_reaches_its_curses():

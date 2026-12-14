@@ -22,6 +22,10 @@ import java.io.File
  * the melee head's new options, the magic shortbow's and the dark bow's, a bot's godsword in hand) fought with the arms'
  * options open (duel_arms.txt, the kernel's the_arms_ticks_are_the_engines), and the move head's tiles with and without
  * a seat's roaming zone (roam_moves.txt, the kernel's the_moves_tiles_are_the_engines).
+ * Every special: specials_kits.txt's loadouts (every special weapon the engine has a handler for, each variant id, in
+ * sets and as items, and the crossbows with every enchanted bolt) fought with the arms open, each loadout twice against
+ * two others (duel_specials.txt, the kernel's the_specials_ticks_are_the_engines), and their items' lines for the
+ * kernel's table (specials_data.txt).
  */
 @Suppress("UNCHECKED_CAST")
 class KernelDrawnGoldenTest {
@@ -46,9 +50,28 @@ class KernelDrawnGoldenTest {
      *  the Deflects and Soul Split; one side on Piety), each side's hitpoints and prayer in every row. */
     @Test fun theCursesTicksAreTheGoldenFiles() = fights("curses_kits.txt", "duel_curses.txt", "kc", '%', CURSE_STEPS, arms = false)
 
-    private fun fights(file: String, golden: String, prefix: String, mark: Char, steps: Int, arms: Boolean) {
+    /** Every special: specials_kits.txt's loadouts, the arms open, each loadout in two pairs (the file, then the file
+     *  turned by one: each against the one before and the one after it). */
+    @Test fun theSpecialsTicksAreTheGoldenFiles() = fights("specials_kits.txt", "duel_specials.txt", "ks", '&', ARMS_STEPS, arms = true, turned = true)
+
+    /** The kernel's item lines for specials_kits.txt's pieces and ammunition (data.rs takes the ones its tables lack). */
+    @Test fun theSpecialsItemsAreTheGoldenFile() {
+        val ids = loadouts("specials_kits.txt").flatMap { l -> Duel.loadout(l)!!.let { b -> b.sets.flatten() + b.items + listOfNotNull(b.ammo?.first) } }.distinct().sorted()
+        val out = StringBuilder()
+        for (id in ids) out.append(k.itemLine(id)).append('\n')
+        for (id in ids) {
+            val rw = core.game.node.entity.combat.equipment.RangeWeapon.get(id)
+            out.append("more $id ${core.cache.def.impl.ItemDefinition.forId(id).getConfiguration(core.game.system.config.ItemConfigParser.WEIGHT, 0.0)} ${rw?.ammunition?.joinToString(",")?.ifEmpty { "-" } ?: "-"} " +
+                "${core.game.node.entity.combat.equipment.WeaponInterface.getWeaponInterface(core.game.node.item.Item(id)).interfaceId}\n")
+        }
+        k.hold("specials_data.txt", out.toString())
+    }
+
+    internal fun fights(file: String, golden: String, prefix: String, mark: Char, steps: Int, arms: Boolean, turned: Boolean = false) {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
-        val kits = loadouts(file)
+        val book = loadouts(file)
+        val at = book.indices.toList().let { if (turned) it + (it.drop(1) + it.take(1)) else it }
+        val kits = at.map { book[it] }
         LockstepTest.lockstep {
             val names = kits.indices.map { "$prefix${it / 2}${if (it % 2 == 0) "a" else "b"}" }
             var rs = k.tool("env_reset", "players" to names, "task" to "duel_macro_mixed", "seed" to 7L, "engage" to true, "attack_speed" to 2.0,
@@ -57,7 +80,7 @@ class KernelDrawnGoldenTest {
                 val out = StringBuilder(); val full = StringBuilder()
                 val rng = java.util.Random(4545L)
                 val anchors = names.map { n -> k.p(n).getAttribute("rl:duel-anchor", Duel.ANCHOR) }
-                out.append("duel_macro_mixed pairs ${names.size / 2} steps $steps rolls ${KernelGoldenTest.ROLLS} attack_speed 2 engage 1 kits ${kits.indices.joinToString(",") { "$mark$it" }} gear 1${if (arms) " arms 1" else ""}\n")
+                out.append("duel_macro_mixed pairs ${names.size / 2} steps $steps rolls ${KernelGoldenTest.ROLLS} attack_speed 2 engage 1 kits ${at.joinToString(",") { "$mark$it" }} gear 1${if (arms) " arms 1" else ""}\n")
                 for ((i, r) in rs.withIndex()) out.append("I $i ${((r["info"] as Map<String, Any?>)["rolls"] as List<Int>).joinToString(" ")} ${k.p(names[i]).index}\n")
                 fun emit(acts: List<List<Int>?>) { for ((i, n) in names.withIndex()) { out.append(k.line(i, rs[i], acts[i], k.p(n), anchors[i], gear = true, arms = arms)).append('\n')
                     full.append((rs[i]["obs"] as Map<String, List<Double>>).values.flatten().plus(rs[i]["privileged"] as List<Double>).joinToString(" ") { it.toFloat().toString() }).append('\n') } }
@@ -80,7 +103,7 @@ class KernelDrawnGoldenTest {
      *  EquipHandler as a click would: the worn set's taken off and put back, each other set's from the pack. */
     @Test fun everyDrawnLoadoutIsWornThroughTheEquipHandler() {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
-        val kits = loadouts() + loadouts("arms_kits.txt") + loadouts("curses_kits.txt")
+        val kits = loadouts() + loadouts("arms_kits.txt") + loadouts("curses_kits.txt") + loadouts("specials_kits.txt")
         LockstepTest.lockstep {
             val names = kits.indices.map { "kw${it / 2}${if (it % 2 == 0) "a" else "b"}" }
             k.tool("env_reset", "players" to names, "task" to "duel_macro_mixed", "seed" to 7L, "rolls" to KernelGoldenTest.ROLLS, "kits" to kits)

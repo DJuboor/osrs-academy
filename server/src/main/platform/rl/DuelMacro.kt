@@ -52,10 +52,10 @@ object DuelMacro {
      *  restore, super attack, super strength, ranging, prayer); food; karambwan; move (none, next to the opponent, under
      *  it, a farcast tile, diagonal to it); farcast (none, 2 to 7 tiles away); prayer (the overhead: none, magic,
      *  missiles, melee, Smite); venge (none, cast Vengeance; shut unless env_reset's `venge` opens it). Append-only,
-     *  as Duel.HEADS: the arms appended melee 7-13 ([MORE_SPECS]) and mage 3-15 ([CASTS]), shut unless env_reset's
-     *  `arms` opens them. [BASE]: the heads before venge (duel_step's tile step goes after them, so a duel_step net keeps
+     *  as Duel.HEADS: the arms appended melee 7-13 ([MORE_SPECS]) and mage 3-15 ([CASTS]), then melee 14-17 ([SETS]: each
+     *  gear set's own weapon's special) and 18-29 ([ITEMS]: each item's), shut unless env_reset's `arms` opens them. [BASE]: the heads before venge (duel_step's tile step goes after them, so a duel_step net keeps
      *  its places). */
-    private val BASE: Map<String, Int> = linkedMapOf("attack" to 6, "melee" to 14, "mage" to 16, "potion" to 7, "food" to 2, "karambwan" to 2,
+    private val BASE: Map<String, Int> = linkedMapOf("attack" to 6, "melee" to 30, "mage" to 16, "potion" to 7, "food" to 2, "karambwan" to 2,
         "move" to 5, "farcast" to 7, "prayer" to 5)
     val HEADS: Map<String, Int> = BASE + ("venge" to 2)
 
@@ -74,14 +74,22 @@ object DuelMacro {
 
     /** The melee head's specials from option 2 on, by weapon. */
     val SPECS = listOf(Items.ARMADYL_GODSWORD_11694, Items.DRAGON_CLAWS_14484, Items.GRANITE_MAUL_4153, Items.DRAGON_DAGGERP_PLUS_PLUS_5698)
-    /** The arms: the melee head's specials from option 7 on, every other special a loadout can hold that the engine
-     *  has a handler for (the Zamorak godsword has none): the dragon longsword, the Bandos and Saradomin godswords, the
-     *  plain dragon dagger, the dragon mace, the dragon scimitar, the whip. */
+    /** The arms: the melee head's specials from option 7 on: the dragon longsword, the Bandos and Saradomin godswords,
+     *  the plain dragon dagger, the dragon mace, the dragon scimitar, the whip. */
     val MORE_SPECS = listOf(Items.DRAGON_LONGSWORD_1305, Items.BANDOS_GODSWORD_11696, Items.SARADOMIN_GODSWORD_11698, Items.DRAGON_DAGGER_1215,
         Items.DRAGON_MACE_1434, Items.DRAGON_SCIMITAR_4587, Items.ABYSSAL_WHIP_4151)
     const val MORE = 7
-    /** The weapon melee option [k] (2-13) puts on. */
-    private fun specWeapon(k: Int) = when (k) { in 2..5 -> SPECS[k - 2]; DOUBLE_MAUL -> Items.GRANITE_MAUL_4153; else -> MORE_SPECS[k - MORE] }
+    /** The arms' every special: melee 14-17 the special of gear set k's own weapon (the set put on as it stands), 18-29
+     *  item k's (swapped into the melee set as the fixed specials' weapons are), whatever special it is. */
+    const val SETS = 14
+    const val ITEMS = 18
+    /** The weapon melee option [k] (2-13, 18-29) puts on into the melee set; null for an item that is no weapon. */
+    private fun specWeapon(b: Duel.Build, k: Int): Int? = when (k) {
+        in 2..5 -> SPECS[k - 2]
+        DOUBLE_MAUL -> Items.GRANITE_MAUL_4153
+        in ITEMS..ITEMS + 11 -> b.items.getOrNull(k - ITEMS)?.takeIf { Duel.slot(it) == 3 }
+        else -> MORE_SPECS[k - MORE]
+    }
     /** The arms: the mage head's options from 3 on, each its book's spells the cast goes out with, the first that
      *  would go out: ice and blood blitz, burst, rush (the Ancient book); strike, bolt, blast, wave (the standard book,
      *  fire, earth, water, air: the strongest first); bind, snare, entangle. God spells are left out: no loadout carries
@@ -114,7 +122,7 @@ object DuelMacro {
 
     /** Naton1's dependency config: for a head, for each option, the (head, option) pairs it requires all of or none of. */
     val DEPENDENCIES: Map<String, Map<Int, Map<String, List<Pair<String, Int>>>>> =
-        linkedMapOf("melee" to dep("attack", 3, 14), "mage" to dep("attack", 1, 16), "farcast" to dep("move", 3, 7))
+        linkedMapOf("melee" to dep("attack", 3, 30), "mage" to dep("attack", 1, 16), "farcast" to dep("move", 3, 7))
     private fun dep(head: String, option: Int, n: Int) =
         (0 until n).associateWith { k -> mapOf((if (k == 0) "require_none" else "require_all") to listOf(head to option)) }
 
@@ -218,7 +226,10 @@ object DuelMacro {
                 "burst, blood burst, ice rush, blood rush (the Ancient book), strike, bolt, blast, wave (the standard book: the strongest " +
                 "element that would go out, fire, earth, water, air), bind, snare, entangle (open while the cast would go out: the book, the " +
                 "level, the runes or the staff, a binding spell's wait); attack 5 open with them (the ranged set's special: the dark bow's, " +
-                "the magic shortbow's). A seat's fight zone (env_seat's duel) is the square of ${Duel.RING} tiles about where it stands " +
+                "the magic shortbow's); melee 14-17: the special of gear set 1-4's own weapon (that set put on as it stands, bar on), " +
+                "18-29: the special of item 1-12 (the melee set with that item as its weapon, its shield off for a two-handed one, bar on), " +
+                "each open with the weapon's special (any the engine holds; one that needs no target, Rampage, Sanctuary, Power of Light, " +
+                "goes off as the bar is clicked) and its energy and every piece in the kit. A seat's fight zone (env_seat's duel) is the square of ${Duel.RING} tiles about where it stands " +
                 "now, so its moves and steps are relative to it." +
                 (if (step) " step (duel_step) 1-8: a walk one tile, 9-16: two tiles, toward the opponent (north while under it), then turning " +
                     "anticlockwise by 45 degrees (toward and left, left, away and left, away, away and right, right, toward and right); open whenever " +
@@ -286,9 +297,10 @@ object DuelMacro {
      *  is the melee set with its weapon, without the shield a two-handed one takes off (the main's dragonfire shield). */
     fun loadout(b: Duel.Build, attack: Int, melee: Int = 1): List<Int>? {
         if (attack == TANK) return tankSet(b).ifEmpty { null }
+        if (attack == 3 && melee in SETS until ITEMS) return b.sets.getOrNull(melee - SETS)
         val set = styleSet(b, if (attack == RANGED_SPECIAL) 2 else attack) ?: return null
         if (attack != 3 || melee <= 1) return set
-        val w = specWeapon(melee)
+        val w = specWeapon(b, melee) ?: return null
         return set.mapNotNull { when { Duel.slot(it) == 3 -> w; Duel.slot(it) == 5 && twoHanded(w) -> null; else -> it } }
     }
 
@@ -348,7 +360,7 @@ object DuelMacro {
         val set = loadout(b, 3, k) ?: return false
         if (!set.all { has(p, it) }) return false
         if (k == 1) return true
-        val w = specWeapon(k)
+        val w = set.firstOrNull { Duel.slot(it) == 3 } ?: return false // the special's, the set's own, the item
         if (p.settings.specialEnergy < (Duel.macroCost(w) ?: Int.MAX_VALUE) * (if (k == DOUBLE_MAUL) 2 else 1)) return false
         return !twoHanded(w) || p.equipment[5] == null || p.inventory.freeSlots() > 0
     }
@@ -374,9 +386,9 @@ object DuelMacro {
         val due = p.properties.combatPulse.getNextAttack() <= GameWorld.ticks
         val free = Duel.frozen(p) == 0
         val reach = alive && (free || meleeRange(p, o!!))
-        // the arms (env_reset's `arms`, a duel seat's): melee 7-13 and mage 3-15, shut without it
+        // the arms (env_reset's `arms`, a duel seat's): melee 7-29 and mage 3-15, shut without it
         val melee = listOf(1) + (1..5).map { i(reach && meleeOk(p, b, it)) } + i(s.stack && reach && meleeOk(p, b, DOUBLE_MAUL)) +
-            (MORE until MORE + MORE_SPECS.size).map { i(s.arms && reach && meleeOk(p, b, it)) }
+            (MORE until ITEMS + 12).map { i(s.arms && reach && meleeOk(p, b, it)) }
         val mage = listOf(1) + (0..1).map { i(alive && styleSet(b, 1) != null && Duel.castable(p, o!!, it)) } +
             (3 until 3 + CASTS.size).map { i(s.arms && alive && styleSet(b, 1) != null && castOf(p, o!!, it) != null) }
         val ranged = alive && loadout(b, 2)?.all { has(p, it) } == true
@@ -454,7 +466,7 @@ object DuelMacro {
         val b = s.build
         val out = ArrayList<Click>()
         val attack = head("attack").takeIf { it in 1..5 } ?: 0
-        val melee = if (attack == 3) head("melee").coerceIn(1, 13) else 0
+        val melee = if (attack == 3) head("melee").coerceIn(1, ITEMS + 11) else 0
         val spell = if (attack == 1) head("mage").coerceIn(1, 15) else 0
         val fighting = p.properties.combatPulse.let { it.isAttacking && it.getVictim() === o }
         // the style's whole set, each piece not worn by its Wield or Wear click (Duel.act's gear head)

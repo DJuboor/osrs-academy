@@ -31,8 +31,8 @@ import java.util.concurrent.TimeUnit
  * Two duel tasks, each bracket a ladder of its own ([ladders]):
  * - [KITS]: a kit of the kernel's kit table (platform.rl.Duel.KITS), drawn each match, the same on both sides;
  * - [BYOK]: each side's own kit, named when it queues and sealed: the other side sees it once the fight is on. A kit is a
- *   loadout as the kernel writes one (Build::text, platform.rl.Duel.loadout), of the kit table's pieces, supplies and
- *   their tier-down pieces ([ALLOWED]), worth at most its budget bracket's coins at the Grand Exchange's prices
+ *   loadout as the kernel writes one (Build::text, platform.rl.Duel.loadout), of any equippable items and the kit
+ *   table's supplies ([ALLOWED]), worth at most its budget bracket's coins at the Grand Exchange's prices
  *   ([BUDGETS]), fought at its build bracket's stats ([BUILDS]) with every quest the kit table names done.
  * For the match the world dresses both sides and sets the stats (platform.rl.Seat: the character's own gear, stats and
  * quests kept first and put back however the duel ends, the bank never touched); while seated nothing of the kit can be
@@ -100,11 +100,14 @@ object Ladder {
             "Your own kit, ${budget(ladder)?.let { "up to ${it / 1_000_000}M" } ?: "any value"} at GE prices, 99 stats${if (low.isEmpty()) "" else " but $low"}, sealed until the fight."
         }
 
-    /** The pieces and supplies a [BYOK] kit is made of: the kit table's (each kit's gear, ammunition, runes, potions and food)
-     *  and the pieces a tier down puts in their place. */
+    /** The pieces and supplies a [BYOK] kit is made of: any equippable item (an equipment slot of 0-13), and the kit
+     *  table's supplies (its runes, every dose of its potions, the foods). */
     val ALLOWED: Set<Int> by lazy {
-        (Duel.KITS.flatMap { b -> b.sets.flatten() + b.items + listOfNotNull(b.ammo?.first) + b.runes.map { it.first } + b.potions.flatMap { it.first } + listOf(b.food, b.combo) } +
-            Duel.TIER_DOWN.values + Duel.HEALS.keys).toSet()
+        core.cache.def.impl.ItemDefinition.getDefinitions().keys.filter { Duel.slot(it) in 0..13 }.toSet() + SUPPLIES
+    }
+    /** The kit table's supplies: what [ALLOWED] holds that is not worn. */
+    private val SUPPLIES: Set<Int> by lazy {
+        (Duel.KITS.flatMap { b -> b.runes.map { it.first } + b.potions.flatMap { it.first } + listOf(b.food, b.combo) } + Duel.HEALS.keys + POTIONS.flatten()).toSet()
     }
     /** The quests a [BYOK] kit has done for its match: every one the kit table names, so each of its pieces is worn. */
     private val QUESTS: List<String> by lazy { Duel.KITS.flatMap { it.quests }.distinct() }
@@ -113,8 +116,36 @@ object Ladder {
     private val BOOKS = setOf("modern", "ancient", "lunar")
 
     /** One item's worth in coins: the Grand Exchange's guide price, its high alchemy value for an item the exchange does not
-     *  list (tests set it). */
-    @Volatile internal var price: (Int) -> Long = { core.game.ge.PriceIndex.getValue(it).toLong() }
+     *  list, for one worth nothing there its [store] value, then its [statPrice] (tests set it). */
+    @Volatile internal var price: (Int) -> Long = { id -> core.game.ge.PriceIndex.getValue(id).toLong().takeIf { it > 0 } ?: unlisted(id) }
+    /** The price of a piece the exchange does not list (rs_rl.byok's too, through gear_data.txt): its high alchemy value,
+     *  else its [store] value, else its [statPrice]. */
+    fun unlisted(id: Int): Long = Duel.def(id).getAlchemyValue(true).toLong().takeIf { it > 0 } ?: store(id).takeIf { it > 0 } ?: statPrice(id)
+    /** An item's store value: its config's shop price, else its definition's value (what a store asks), else 0. No shop of
+     *  this world sells an equippable piece the exchange values at nothing (the diary rewards, the rings of kinship, the
+     *  costumes are given), so a store's price is the only one there is. */
+    fun store(id: Int): Long = Duel.def(id).getConfiguration<Int?>(core.game.system.config.ItemConfigParser.SHOP_PRICE, null)?.toLong()
+        ?: Duel.def(id).value.toLong().coerceAtLeast(0)
+    /** A piece with no exchange, alchemy or store price takes a stat-equivalent price, so no piece with combat bonuses is
+     *  free in every budget: the guide (item-values.json, platform.market.Values) of the cheapest tradeable item of its slot
+     *  whose combat bonuses sum to at least its own, else of the dearest tradeable item of that slot; 0 for a piece with no
+     *  combat bonus. The sum is of the attack bonuses, the defence bonuses with Summoning's, melee strength, magic damage and
+     *  ranged strength (bonuses 0-11, 13 and 14: not Prayer's). Ties go to the lower id. */
+    fun statPrice(id: Int): Long {
+        val own = combat(id)
+        if (own.all { it == 0 }) return 0
+        val slot = Duel.slot(id); val need = own.sum()
+        val tradeable = GUIDED.filter { Duel.slot(it) == slot }
+        val guide = { it: Int -> platform.market.Values.changed[it] ?: 0 }
+        return (tradeable.filter { combat(it).sum() >= need }.minWithOrNull(compareBy({ guide(it) }, { it }))
+            ?: tradeable.maxWithOrNull(compareBy<Int>({ guide(it) }).thenByDescending { it }))?.let { guide(it).toLong() } ?: 0
+    }
+    private fun combat(id: Int): List<Int> = Duel.def(id).getConfiguration(core.game.system.config.ItemConfigParser.BONUS, IntArray(15))
+        .let { b -> ((0..11) + listOf(13, 14)).map { b.getOrElse(it) { 0 } } }
+    /** Every tradeable equippable item with a guide: [statPrice]'s candidates. */
+    private val GUIDED: List<Int> by lazy {
+        platform.market.Values.changed.filter { (id, v) -> v > 0 && Duel.slot(id) in 0..13 && Duel.def(id).getConfiguration(core.game.system.config.ItemConfigParser.TRADEABLE, false) }.keys.toList()
+    }
     /** [price]s asked in the last minute (the exchange's are a database read each): a kit's worth is summed at each click
      *  of the kit builder. */
     private val prices = ConcurrentHashMap<Int, Pair<Long, Long>>()
@@ -153,7 +184,7 @@ object Ladder {
         val stacks = listOfNotNull(b.ammo) + b.runes + b.potions.filter { it.second > 0 }.map { it.first[0] to it.second } +
             listOf(b.food to b.foods, b.combo to b.combos).filter { it.second > 0 }
         if (b.sets.isEmpty() || b.sets.size > 4 || b.sets.any { it.size > 12 } || b.items.size > Duel.ITEMS) throw ToolError("a kit has 1-4 sets of at most 12 pieces and at most ${Duel.ITEMS} items")
-        (gear + stacks.map { it.first }).firstOrNull { it !in ALLOWED }?.let { throw ToolError("${name(it)} ($it) is not on the Ladder's list: the kit table's pieces, supplies and their tier-down pieces") }
+        (gear + stacks.map { it.first }).firstOrNull { it !in ALLOWED }?.let { throw ToolError("${name(it)} ($it) is neither an equippable item nor one of the kit table's supplies") }
         stacks.firstOrNull { it.second !in 0..10_000 }?.let { throw ToolError("${name(it.first)}: 0 to 10,000") }
         if (b.foods > 0 && b.food !in Duel.HEALS) throw ToolError("food is one of ${Duel.HEALS.keys.joinToString { name(it) }}")
         if (b.combos > 0 && b.combo != org.rs09.consts.Items.COOKED_KARAMBWAN_3144) throw ToolError("the combo food is the cooked karambwan")
@@ -1156,7 +1187,7 @@ object Ladder {
             mapOf("player" to s("the account")), listOf("player")) { args ->
             view() + ("yours" to entrants(Characters.owner(args["player"].toString())).map { it.view() })
         },
-        Tool("ladder_queue", "Queue your character for a Ladder match (Express): `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) on a ladder. $KITS: a kit of the kernel's kit table, drawn each match, the same on both sides. $BYOK: your own `kit`, a loadout as the kernel's Build::text writes it (stats are the build bracket's, whatever it says), sealed until the fight: of the kit table's pieces and supplies and their tier-down pieces, worth at most the `budget` bracket (${BUDGETS.keys.joinToString()}) at the Grand Exchange's prices, at the `build` bracket's stats (${BUILDS.entries.joinToString("; ") { (k, v) -> "$k: ${v.entries.joinToString { "${it.key} ${it.value}" }}" }}). The world dresses your character for the match and puts its own gear, stats and bank back when it ends; nothing of the kit can be traded, dropped, banked or kept. The queue pairs you with another entrant of the ladder or an anchor (the scripted duel fighter, held at 1000, or the released model): at least ${(ANCHOR_SHARE * 100).toInt()}% of a version's matches are an anchor's while one is free, and an entrant plays at most $MAX_VERSIONS versions on a ladder a season. Fight it with $STEP (a bot or policy), your tools (a live model) or the game client (a player). leave: true leaves the queue; with neither, where you stand: queued, your match, its foe and (once the fight is on) the foe's kit, and your last match's result. A Duel Tournament's bracket of these matches: the tournament tool.",
+        Tool("ladder_queue", "Queue your character for a Ladder match (Express): `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) on a ladder. $KITS: a kit of the kernel's kit table, drawn each match, the same on both sides. $BYOK: your own `kit`, a loadout as the kernel's Build::text writes it (stats are the build bracket's, whatever it says), sealed until the fight: any equippable items and the kit table's supplies, worth at most the `budget` bracket (${BUDGETS.keys.joinToString()}) at the Grand Exchange's prices, at the `build` bracket's stats (${BUILDS.entries.joinToString("; ") { (k, v) -> "$k: ${v.entries.joinToString { "${it.key} ${it.value}" }}" }}). The world dresses your character for the match and puts its own gear, stats and bank back when it ends; nothing of the kit can be traded, dropped, banked or kept. The queue pairs you with another entrant of the ladder or an anchor (the scripted duel fighter, held at 1000, or the released model): at least ${(ANCHOR_SHARE * 100).toInt()}% of a version's matches are an anchor's while one is free, and an entrant plays at most $MAX_VERSIONS versions on a ladder a season. Fight it with $STEP (a bot or policy), your tools (a live model) or the game client (a player). leave: true leaves the queue; with neither, where you stand: queued, your match, its foe and (once the fight is on) the foe's kit, and your last match's result. A Duel Tournament's bracket of these matches: the tournament tool.",
             mapOf("player" to s("your character"), "entrant" to s("your entrant's name"), "version" to mapOf("type" to "integer", "description" to "which version (default its latest)"),
                 "ladder" to s("$KITS or $BYOK"), "budget" to s("$BYOK's budget bracket: ${BUDGETS.keys.joinToString()}"), "build" to s("$BYOK's build bracket: ${BUILDS.keys.joinToString()}"),
                 "kit" to s("$BYOK's kit, as Build::text writes it"), "leave" to mapOf("type" to "boolean", "description" to "leave the queue")),

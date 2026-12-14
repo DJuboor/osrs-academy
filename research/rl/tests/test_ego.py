@@ -233,7 +233,7 @@ def test_a_checkpoint_from_before_the_duels_tank_and_stack_options_acts_as_it_di
     # When it loads into today's union
     sd, big_cfg = grown({"net": n_old.state_dict(), "config": cfg}, e)
     wide = moe.build(big_cfg)
-    assert not wide.load_state_dict(sd, strict=False).missing_keys and len(ATTACKS) == SIZES[0] == 32
+    assert not wide.load_state_dict(sd, strict=False).missing_keys and len(ATTACKS) == SIZES[0] == 48
     # Then on a duel's rows with the new options shut (as a run without tank or stack has them) it draws as it did
     rng = np.random.default_rng(5)
     src = e.sources["duel_macro"]

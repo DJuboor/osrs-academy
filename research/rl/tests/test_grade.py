@@ -222,6 +222,7 @@ def test_the_served_checkpoint_plays_jad_as_a_reference_and_clears_waves():
 
 
 @kernel
+@pytest.mark.gpu
 @pytest.mark.skipif(not CHECKPOINT.exists() or sys.platform != "linux", reason="the served checkpoint is on the host (/runs)")
 def test_a_checkpoint_on_a_gpu_this_process_holds_plays_its_pairings_here_not_in_a_fork():
     import torch

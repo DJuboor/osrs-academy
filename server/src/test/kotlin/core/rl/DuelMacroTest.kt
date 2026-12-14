@@ -107,7 +107,7 @@ class DuelMacroTest {
     @Test fun aSpecialGoesOutWithItsWeaponAndBarInOneChoice() = duel {
         val r = reset(4L)
         val m = mask(r[0])["melee"]!!
-        assertEquals(listOf(1, 1, 1, 1, 1, 0, 0) + List(7) { 0 }, m, "whip, godsword, claws, maul at full energy; no dragon dagger in the NH's kit; the arms shut")
+        assertEquals(listOf(1, 1, 1, 1, 1, 0, 0) + List(23) { 0 }, m, "whip, godsword, claws, maul at full energy; no dragon dagger in the NH's kit; the arms shut")
         val a = p(A)
         step(act("attack" to 3, "melee" to 2), idle)
         assertTrue(worn(a, Items.ARMADYL_GODSWORD_11694) && a.settings.isSpecialToggled, "the godsword on, its bar on")

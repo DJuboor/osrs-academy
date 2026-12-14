@@ -53,8 +53,10 @@ ITEM_KINDS = ("food", "combo", "brew", "restore", "super_attack", "super_strengt
 ARMS_MAGE = ("magic_ice_blitz", "magic_blood_blitz", "magic_ice_burst", "magic_blood_burst", "magic_ice_rush", "magic_blood_rush", "magic_strike",
              "magic_bolt", "magic_blast", "magic_wave", "magic_bind", "magic_snare", "magic_entangle")
 ARMS_SPECS = ("spec_longsword", "spec_bandos", "spec_saradomin", "spec_dragon_dagger", "spec_mace", "spec_scimitar", "spec_whip")
+# then duel_macro's melee 14-29: the special of gear set 1-4's own weapon, of item 1-12 (each right after ARMS_SPECS, as there)
+ARMS_EVERY = tuple(f"spec_set{k}" for k in range(1, 5)) + tuple(f"spec_item{k}" for k in range(1, 13))
 ATTACKS = ("none", "magic_ice", "magic_blood", "ranged", "melee", "spec_godsword", "spec_claws", "spec_maul", "spec_dagger", "spec_bow",
-           "tank", "spec_maul_twice") + ARMS_MAGE + ARMS_SPECS
+           "tank", "spec_maul_twice") + ARMS_MAGE + ARMS_SPECS + ARMS_EVERY
 MAGE0, SPEC0 = ATTACKS.index(ARMS_MAGE[0]), ATTACKS.index(ARMS_SPECS[0])  # mage option 3's and melee option 7's
 OVERHEADS = ("keep", "magic", "missiles", "melee", "smite", "off")
 POTIONS = ("none",) + ITEM_KINDS[2:]
@@ -561,7 +563,7 @@ class Source:
                 u["attack"][:, 11] = a[:, 3] & me[:, 6]
             if ma.shape[1] > 3:  # duel_macro's 12-02 arms (the minigames' spaces stop before them)
                 u["attack"][:, MAGE0:MAGE0 + len(ARMS_MAGE)] = a[:, 1:2] & ma[:, 3:]
-                u["attack"][:, SPEC0:SPEC0 + len(ARMS_SPECS)] = a[:, 3:4] & me[:, 7:]
+                u["attack"][:, SPEC0:SPEC0 + me.shape[1] - 7] = a[:, 3:4] & me[:, 7:]  # melee 7-13, then 14-29 where the space has them
             u["target"][:, :2] = 1
             u["overhead"][:, :5] = m["prayer"]
             u["boost"][:, 0] = 1

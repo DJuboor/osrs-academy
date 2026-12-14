@@ -310,8 +310,10 @@ def test_the_advantages_and_the_step_terms_are_ppos():
 @pytest.mark.parametrize("net", [(), EGO], ids=["token", "ego"])
 def test_an_update_learns_what_unifieds_update_learns_from_the_same_rollout(tmp_path, net):
     from rs_rl.unified import Trainer
-    # Given a rollout of the kernel's duels on the fast loop (either network), and the net and optimiser as they stood
-    tr = trainer(tmp_path, "--no-norm-reward", *net)
+    # Given a rollout of the kernel's duels on the fast loop (either network), and the net and optimiser as they stood;
+    # one minibatch of every row, so one Adam step: over several, the token net's update turns a rounding's difference
+    # into one past the bound (a weight moved 1e-7 moves the fast loop's own result up to 2e-4)
+    tr = trainer(tmp_path, "--no-norm-reward", "--minibatch", "1024", *net)
     tr.g.at_speed(1, 3)
     tr.begin()
     for step in range(tr.args.steps):
@@ -942,10 +944,11 @@ def test_a_drilled_pvm_run_pays_and_counts_the_survival_terms(tmp_path):
             "--steps", "32", "--minibatch", "256", "--updates", "2", "--out", str(tmp_path), *EGO, "--pvm-drill", "hp=0.7", "--low-uneaten", "0.05", "--food-waste", "0.02"]
     torch.backends.mkldnn.enabled = False
     tr = FastPvM(parser().parse_args(args))
-    # When it trains: Then each update counted low ticks with food open and learnt
+    # When it trains: Then the first update counted the drill's low ticks with food open (a later update has them only
+    # where an episode restarted within it: the hour's fights run on), each update counted, and each learnt
     tr.train()
     rows = [json.loads(line) for line in open(tmp_path / "metrics.jsonl")]
-    assert all(r["survival"]["low_open"] > 0 for r in rows) and all(np.isfinite(r["pi"]) for r in rows)
+    assert rows[0]["survival"]["low_open"] > 0 and all(r["survival"]["low_open"] >= 0 for r in rows) and all(np.isfinite(r["pi"]) for r in rows)
     # And the share of the dragon's swings its overhead met (R23's reading) is in each row, with the prayer spent
     assert all(0.0 <= r["met"] <= 1.0 and r["prayer_spent"] >= 0 for r in rows)
 

@@ -64,11 +64,13 @@ const PIECES: &[(i32, u8)] = &[
 /// training draws show the game's best defender.
 pub const HELD_OUT: [i32; 16] = [4745, 4747, 4749, 4751, 4952, 4958, 4964, 4970, 4732, 4734, 4736, 4738, 4928, 4934, 4940, 4946];
 /// The quest each piece asks before it can be worn (ItemQuestRequirementListener), by the engine's Quests name.
-const QUESTS: [(i32, &str); 23] = [(1215, "LOST_CITY"), (5698, "LOST_CITY"), (1305, "LOST_CITY"), (4587, "MONKEY_MADNESS"), (4675, "DESERT_TREASURE"),
+const QUESTS: [(i32, &str); 33] = [(1215, "LOST_CITY"), (1231, "LOST_CITY"), (5680, "LOST_CITY"), (5698, "LOST_CITY"), (1305, "LOST_CITY"), (4587, "MONKEY_MADNESS"), (4675, "DESERT_TREASURE"),
     (1127, "DRAGON_SLAYER"), (1135, "DRAGON_SLAYER"), (3751, "THE_FREMENNIK_TRIALS"), (3749, "THE_FREMENNIK_TRIALS"), (10828, "THE_FREMENNIK_ISLES"),
     (10499, "ANIMAL_MAGNETISM"), (1052, "LEGENDS_QUEST"), (1187, "LEGENDS_QUEST"), (7462, "RECIPE_FOR_DISASTER"), (3105, "DEATH_PLATEAU"), (13734, "SUMMERS_END"), (13736, "SUMMERS_END"), (13738, "SUMMERS_END"), (13740, "SUMMERS_END"),
     (13742, "SUMMERS_END"), (13744, "SUMMERS_END"),
-    (1434, "HEROES_QUEST"), (1377, "HEROES_QUEST")];
+    (1434, "HEROES_QUEST"), (1377, "HEROES_QUEST"), (3204, "REGICIDE"), (6746, "SHADOW_OF_THE_STORM"), (11061, "ANOTHER_SLICE_OF_HAM"),
+    // the bone daggers' and the Dorgeshuun crossbow's specials, which ask Death to the Dorgeshuun done
+    (8872, "DEATH_TO_THE_DORGESHUUN"), (8874, "DEATH_TO_THE_DORGESHUUN"), (8876, "DEATH_TO_THE_DORGESHUUN"), (8878, "DEATH_TO_THE_DORGESHUUN"), (8880, "DEATH_TO_THE_DORGESHUUN")];
 
 /// What a food heals (the engine's: the kits' and the bots' foods), 0 for anything else.
 pub fn heal(id: i32) -> i32 {
@@ -286,10 +288,13 @@ pub fn quests(b: &Build) -> Vec<&'static str> {
 }
 
 /// Fighter.quests' bits for a drawn loadout (engine::quest_of's): Lost City for a dragon dagger or longsword, Monkey
-/// Madness for a dragon scimitar, 128 for Heroes' Quest's dragon mace or Legends' Quest's dragon square shield.
+/// Madness for a dragon scimitar, Death to the Dorgeshuun for the bone weapons' specials, Regicide for a dragon halberd,
+/// Shadow of the Storm for Darklight, Another Slice of H.A.M. for the ancient mace, 128 for Heroes' Quest's dragon mace
+/// and battleaxe or Legends' Quest's dragon square shield.
 pub fn quest_bits(b: &Build) -> u8 {
     let q = quests(b);
-    q.contains(&"LOST_CITY") as u8 | (q.contains(&"MONKEY_MADNESS") as u8) << 1 | ((q.contains(&"HEROES_QUEST") || q.contains(&"LEGENDS_QUEST")) as u8) << 7
+    q.contains(&"LOST_CITY") as u8 | (q.contains(&"MONKEY_MADNESS") as u8) << 1 | (q.contains(&"DEATH_TO_THE_DORGESHUUN") as u8) << 2 | (q.contains(&"REGICIDE") as u8) << 3
+        | (q.contains(&"SHADOW_OF_THE_STORM") as u8) << 4 | (q.contains(&"ANOTHER_SLICE_OF_HAM") as u8) << 5 | ((q.contains(&"HEROES_QUEST") || q.contains(&"LEGENDS_QUEST")) as u8) << 7
 }
 
 fn list(xs: &[i32]) -> String {

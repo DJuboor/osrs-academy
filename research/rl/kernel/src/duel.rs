@@ -24,8 +24,9 @@ use crate::rng::{mix, JavaRandom, Tlr};
 use std::sync::{Arc, Condvar, Mutex};
 
 /// R30 (d) appended attack 4 (tank) and 5 (the ranged set's special) and melee 6 (the granite maul's twice in one tick);
-/// R31 the venge head; the arms melee 7-13 (MORE_SPECS) and mage 3-15 (CASTS).
-pub const HEADS: [usize; 10] = [6, 14, 16, 7, 2, 2, 5, 7, 5, 2];
+/// R31 the venge head; the arms melee 7-13 (MORE_SPECS) and mage 3-15 (CASTS), then melee 14-17 (each gear set's own
+/// weapon's special) and 18-29 (each item's, swapped into the melee set).
+pub const HEADS: [usize; 10] = [6, 30, 16, 7, 2, 2, 5, 7, 5, 2];
 /// Swings on their way to one side at most (Duel.INCOMING has no cap): 20 attackers a war's side, two each.
 pub const INCOMING: usize = 40;
 pub const H_ATTACK: usize = 0;
@@ -39,7 +40,7 @@ pub const H_FARCAST: usize = 7;
 pub const H_PRAYER: usize = 8;
 /// R31's venge head (DuelMacro.HEADS' last): shut unless env_reset's `venge` opens it (Cfg.venge).
 pub const H_VENGE: usize = 9;
-pub const MASKS: usize = 66;
+pub const MASKS: usize = 82;
 /// The mask bits before the arms (melee's first 7 options, mage's first 3): a file recorded without `arms` holds
 /// its masks as these (narrow_masks), then legacy_masks' filter.
 pub const NARROW_MASKS: usize = 46;
@@ -60,7 +61,7 @@ pub fn legacy_masks(m: &[i8]) -> impl Iterator<Item = i8> + '_ {
     m[..OLD_MASKS].iter().enumerate().filter(|&(k, _)| !(4..6).contains(&k) && k != 12).map(|(_, &v)| v)
 }
 /// Where each head's bits start in a step's masks.
-pub const HEAD_AT: [usize; 10] = [0, 6, 20, 36, 43, 45, 47, 52, 59, 64];
+pub const HEAD_AT: [usize; 10] = [0, 6, 36, 52, 59, 61, 63, 68, 75, 80];
 /// A row's floats: self 316, opponent 61, events 7, fight 60, kit 23, venge 6 (R31), clicks 2 (R33), gear 10, then
 /// the privileged block's 21.
 pub const ROW: usize = 506;
@@ -144,11 +145,14 @@ pub const VENGE_DELAY: i32 = 50;
 pub const SPECS: [i32; 4] = [AGS, CLAWS, MAUL, DDS];
 pub const DARK_BOW: i32 = 11235;
 pub const MSB: i32 = 861;
-/// The arms (DuelMacro.MORE_SPECS): the melee head's specials from option 7 on, every other special a loadout can
-/// hold that the engine has a handler for: the dragon longsword, the Bandos and Saradomin godswords, the plain dragon
-/// dagger, the dragon mace, the dragon scimitar, the whip (the Zamorak godsword has none).
+/// The arms (DuelMacro.MORE_SPECS): the melee head's specials from option 7 on: the dragon longsword, the Bandos and
+/// Saradomin godswords, the plain dragon dagger, the dragon mace, the dragon scimitar, the whip.
 pub const MORE_SPECS: [i32; 7] = [1305, 11696, 11698, 1215, 1434, DSCIM, WHIP];
 pub const M_MORE: usize = 7;
+/// The arms' every special (DuelMacro.SETS, ITEMS): melee 14-17 the special of gear set k's own weapon, the set put on
+/// as it stands; 18-29 item k's, swapped into the melee set as the fixed specials' weapons are.
+pub const M_SETS: usize = 14;
+pub const M_ITEMS: usize = 18;
 /// The weapon melee option `k` (2-13) puts on: SPECS', the maul's twice (6), MORE_SPECS'.
 pub fn spec_weapon(k: usize) -> i32 {
     match k {
@@ -166,16 +170,10 @@ pub const CASTS: [&[i32]; 13] = [&[5], &[6], &[7], &[8], &[9], &[10], &[17, 19, 
 pub const A_TANK: usize = 4;
 pub const A_RANGED_SPECIAL: usize = 5;
 pub const M_DOUBLE_MAUL: usize = 6;
-/// Duel.macroCost: what duel_macro's bar asks of a weapon, special_cost and the dark bow's (kept out of special_cost,
-/// which the rows read).
+/// Duel.macroCost: what duel_macro's bar asks of a weapon, its special's cost as its handler drains it; -1 for a weapon
+/// with none.
 pub fn macro_cost(id: i32) -> i32 {
-    match id {
-        DARK_BOW | MSB => 55,
-        1305 | 1215 | 1434 => 25,
-        11696 => 100,
-        11698 => 50,
-        _ => special_cost(id),
-    }
+    engine::specials::bar_cost(id)
 }
 /// Duel.SPECIALS.
 pub fn special_cost(id: i32) -> i32 {
@@ -683,7 +681,7 @@ pub struct Fighter {
     pub wcols: [f64; 5],
     pub sb: [SetBonus; 3],
     /// which loadouts it holds every piece of, which of SPECS it holds (derive, when `stale`)
-    pub has_loads: u16,
+    pub has_loads: u32,
     pub has_specs: u8,
     pub stale: bool,
     // what only a scripted side or its kit reaches
@@ -732,6 +730,14 @@ pub struct Fighter {
     /// "entangleDelay"). Neither is cleared between fights, as the engine's fixture leaves both.
     pub bound: i32,
     pub bind_delay: i32,
+    /// The specials' marks on it: the tick its interaction lock ends (a jade bolt's Player.lock: no attack, retaliation
+    /// or item click while it is ahead of the tick), the tick Power of Light ends, the javelins' bleeds (a timer each:
+    /// 0 none, 1 registered this tick, 2 running; what is left; the side that threw; its next run) and Excalibur's heal
+    /// over time (the same states; its next run; what is left).
+    pub locked: i32,
+    pub sol_until: i32,
+    pub bleed: [(u8, i32, u8, i32); 4],
+    pub hot: (u8, i32, i32),
     /// The Ancient Curses on it (AncientCurses.CurseState): its own leeches' boosts in whole percent by skill, the drains
     /// others' saps and leeches put on it by curses::DRAINS' key and the tick each last changed, the side that last swung
     /// at it with a curse on ("curses:attacker", -1 for none), and the Attack, Strength and Defence that Turmoil reads of
@@ -791,6 +797,8 @@ pub enum Pulse {
     /// a Deflect curse's hit back (AncientCurses.deflect's manualHit a tick on): the side that deflected, the side it
     /// lands on, the damage
     Deflect(u8, u8, i32),
+    /// the ancient godsword's mark (its Pulse(8)): the wielder, the marked, the tick it bursts
+    Mark(u8, u8, i32),
 }
 
 /// R33: one click of a duel_macro choice (DuelMacro.Click): a wield, food, a potion kind, a karambwan, a prayer's toggle
@@ -842,6 +850,12 @@ pub struct Hit {
     /// a burst's or barrage's other targets in a multi-combat zone (a war's, a game's, the Fight Pit's), up to findMultihitTargets' eight, each with its hit (-1: a splash)
     pub aoe: [(u16, i32); 8],
     pub naoe: u8,
+    /// a rune thrownaxe's Chain-hit: 1 the swing's own pulse (its landing has no hitsplat, only Entity.onImpact), 2 the
+    /// pulse its impact submits (Entity.onImpact, then the hitsplat, a tick after)
+    pub chain: u8,
+    /// the enchanted bolt's effect as the shot lands (specials::OPAL..ONYX; -1 none), certain (the zaryte crossbow's special)
+    pub bolt: i8,
+    pub evoke: bool,
 }
 
 /// A short list held in place (a fight's share of the pulse queue, its tick's packets): no fight owns memory of its own.
@@ -952,7 +966,7 @@ pub struct Cfg {
     /// How a side with no kit of its own (kit -1) is drawn (gear::draw): TABLE (duel_mixed's four, varied),
     /// WIDE (the training draw), HELD (the held-out draw), BOTS (a Duel Arena bot's dress)
     pub gear: u8,
-    /// env_reset's arms (Duel.Side.arms): melee 7-13 (MORE_SPECS), mage 3-15 (CASTS) and attack 5 (the ranged set's
+    /// env_reset's arms (Duel.Side.arms): melee 7-29 (MORE_SPECS, SETS, ITEMS), mage 3-15 (CASTS) and attack 5 (the ranged set's
     /// special) open; off, they stay shut
     pub arms: bool,
     /// env_reset's roam (Duel.Side.roam, a duel seat's): the fight zone is the square of RING about where a side

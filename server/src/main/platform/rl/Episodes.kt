@@ -85,7 +85,7 @@ object Episodes {
         var venge = false
         /** duel_macro's tank option and stack options open (env_reset `tank`, `stack`), kept over restarts. */
         var tank = false; var stack = false
-        /** duel_macro's arms open (env_reset `arms`: melee 7-13, mage 3-15, attack 5), kept over restarts. */
+        /** duel_macro's arms open (env_reset `arms`: melee 7-29, mage 3-15, attack 5), kept over restarts. */
         var arms = false
         /** duel_macro's click budget (env_reset's `clicks`), drawn for each fight's side (Duel.Side.clicks); kept over restarts. */
         var clicks: DuelMacro.Budget? = null

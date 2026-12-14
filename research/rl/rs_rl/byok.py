@@ -6,17 +6,19 @@ A kit is a loadout's text as the kernel's Build::text writes it (stats=...;sets=
 pots=...;boosts=...;eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=, then ;curses=1 for a kit that prays
 the Ancient Curses: its boosts are curses, and eagle, mystic and smite stand for Leech Ranged, Leech Magic and Soul
 Split; the prayer head's overheads are then the Deflects). It fights at its build bracket's
-stats, whatever its text says (in_bracket), and must pass check: made of the kit table's pieces and supplies and the
-pieces a tier down puts in their place, each piece worn in its own slot at the bracket's levels, no two pieces in one
+stats, whatever its text says (in_bracket), and must pass check: its pieces any equippable items (item_configs.json's
+equipment slot) and its supplies the kit table's (food, potions, runes), each piece worn in its own slot at the
+bracket's levels, no two pieces in one
 slot of a set or a two-handed weapon with a shield, at most 28 slots carried, a book and prayers the bracket reaches,
 and worth at most the budget bracket's coins at the Grand Exchange's guide prices (price). A kit
 that fails, or a bot that brings none, fights in the bracket's anchor kit: of the kit table's kits and each a tier down,
 the one worth most that passes.
 
-ITEMS (byok_items.json, `python -m rs_rl.byok table <item_configs.json> <item-values.json>` from server/data) holds each
-allowed item's name, slot, requirements, whether it is two-handed, and its price: the guide the world's exchange starts
-it at (item-values.json), or for an item the exchange does not list its high alchemy value (Ladder.price's fallback),
-fixed so that a grade does not move with the market.
+ITEMS (byok_items.json, `python -m rs_rl.byok table <item_configs.json> <item-values.json> <gear_data.txt>` from
+server/data and the kernel's golden tables) holds each allowed item's name, slot, requirements, whether it is
+two-handed, and its price: the guide the world's exchange starts it at (item-values.json), or for an item the exchange
+does not list its high alchemy value, else its store value, else its stat-equivalent price (Ladder.unlisted;
+gear_data.txt's alch lines), fixed so that a grade does not move with the market.
 """
 from __future__ import annotations
 
@@ -146,16 +148,23 @@ def worth(k: dict) -> int:
     return sum(price(i) for i in gear(k)) + sum(price(i) * n for i, n in stacks(k))
 
 
-@functools.cache
-def allowed() -> frozenset[int]:
-    """The pieces and supplies a kit is made of: the kit table's (gear, ammunition, runes, every dose of its potions,
-    food) and the pieces a tier down puts in their place, and the foods."""
-    ids: set[int] = set(TIER_DOWN.values()) | set(HEALS)
-    for name in TABLE:
-        k = parse(kit_text(name))
-        ids |= set(gear(k)) | {i for i, _ in stacks(k)}
-        ids |= {d for i, n in enumerate(k["pots"]) if n > 0 for d in POTIONS[i]}
-    return frozenset(ids)
+def supplies() -> frozenset[int]:
+    """The supplies a kit carries: the kit table's runes, every dose of its potions, and the foods."""
+    return frozenset(set(HEALS) | {KARAMBWAN} | {r for r, _ in RUNES + VENGE_RUNES} | {d for p in POTIONS for d in p})
+
+
+def unlisted(gear_data: pathlib.Path) -> dict[int, int]:
+    """Each equippable item's price where the exchange does not list it (gear_data.txt's alch lines, Ladder.unlisted):
+    its high alchemy value, else its store value (Ladder.store), else its stat-equivalent price (Ladder.statPrice)."""
+    return {int(t[1]): next((int(v) for v in t[2:5] if int(v) > 0), 0)
+            for t in (line.split() for line in gear_data.read_text().splitlines()) if t and t[0] == "alch"}
+
+
+def allowed(configs: pathlib.Path) -> frozenset[int]:
+    """The pieces and supplies a kit is made of: every equippable item of [configs] (item_configs.json: an equipment slot
+    of 0-13) and supplies()."""
+    worn = {int(e["id"]) for e in json.loads(configs.read_text()) if 0 <= int(e.get("equipment_slot") or -1) <= 13}
+    return frozenset(worn | supplies())
 
 
 def check(k: dict, budget: int | None) -> int:
@@ -167,7 +176,7 @@ def check(k: dict, budget: int | None) -> int:
     pieces, st = gear(k), stacks(k)
     bad = next((i for i in pieces + [i for i, _ in st] if i not in table), None)  # ITEMS is allowed()'s, no kernel needed
     if bad is not None:
-        raise KitError(f"{bad} is not on the list: the kit table's pieces, supplies and their tier-down pieces")
+        raise KitError(f"{bad} is neither an equippable item nor one of the kit table's supplies")
     if any(not 0 <= n <= 10_000 for _, n in st):
         raise KitError("a stack holds 0 to 10,000")
     if k["food"][1] > 0 and k["food"][0] not in HEALS:
@@ -247,18 +256,14 @@ def anchor(budget: str, build: str) -> tuple[str, int]:
     return best
 
 
-# The game's high alchemy values (ItemDefinition.getAlchemyValue) of the allowed items the exchange does not list
-UNLISTED = {10499: 600, 10551: 12000, 11283: 500000, 11664: 5911, 2414: 60, 6570: 36000, 7460: 3000, 7462: 60000,
-            8839: 28800, 8840: 27000, 8842: 3631, 8850: 1}
-
-
-def table(configs: pathlib.Path, values: pathlib.Path) -> dict:
-    """ITEMS from item_configs.json and item-values.json: every allowed item's name, slot, requirements,
-    two-handedness and price."""
+def table(configs: pathlib.Path, values: pathlib.Path, gear_data: pathlib.Path) -> dict:
+    """ITEMS from item_configs.json, item-values.json and gear_data.txt: every allowed item's name, slot, requirements,
+    two-handedness and price (the exchange's guide, else the item's high alchemy value)."""
     by_id = {int(e["id"]): e for e in json.loads(configs.read_text())}
     guide = {int(i): int(v) for i, v in json.loads(values.read_text())["items"].items()}
+    value = unlisted(gear_data)
     out = {}
-    for i in sorted(allowed()):
+    for i in sorted(allowed(configs)):
         e = by_id[i]
         reqs = {}
         for part in (e.get("requirements") or "").split("-"):
@@ -267,20 +272,22 @@ def table(configs: pathlib.Path, values: pathlib.Path) -> dict:
                 if s < 7:  # Skills' ids 0-6 are the text's stats in its order
                     reqs[s] = need
         out[str(i)] = {"name": e["name"], "slot": int(e.get("equipment_slot") or -1), "reqs": reqs,
-                       "two_handed": e.get("two_handed") == "true", "price": guide[i] if i in guide else UNLISTED[i]}
+                       "two_handed": e.get("two_handed") == "true", "price": guide[i] if i in guide else value[i]}
     return out
 
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m rs_rl.byok", description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("table", help="write byok_items.json from server/data's configs/item_configs.json and academy/item-values.json")
+    s = sub.add_parser("table", help="write byok_items.json from server/data's configs/item_configs.json and academy/item-values.json "
+                       "and the kernel's tests/golden/gear_data.txt")
     s.add_argument("configs", type=pathlib.Path)
     s.add_argument("values", type=pathlib.Path)
+    s.add_argument("gear_data", type=pathlib.Path)
     sub.add_parser("anchors", help="each bracket's anchor kit and worth")
     a = ap.parse_args(argv)
     if a.cmd == "table":
-        ITEMS_PATH.write_text(json.dumps(table(a.configs, a.values), indent=1, sort_keys=True) + "\n")
+        ITEMS_PATH.write_text(json.dumps(table(a.configs, a.values, a.gear_data), indent=1, sort_keys=True) + "\n")
     else:
         for b in BUDGETS:
             for d in BUILDS:

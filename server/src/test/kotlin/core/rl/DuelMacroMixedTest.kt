@@ -94,7 +94,7 @@ class DuelMacroMixedTest {
         for ((build, seed) in seeds()) {
             val r = reset(seed)
             val m = mask(r[0]); val k = cols(r[0], "kit")
-            assertEquals(melee[build]!! + List(7) { 0 }, m["melee"], "$build: its specials (the arms shut without env_reset's arms)")
+            assertEquals(melee[build]!! + List(23) { 0 }, m["melee"], "$build: its specials (the arms shut without env_reset's arms)")
             val ranged = build != "pure"
             assertEquals(if (ranged) 1 else 0, m["attack"]!![2], "$build: range"); assertEquals(1, m["attack"]!![3], "$build: melee")
             assertEquals(if (ranged) 1 else 0, m["mage"]!![1], "$build: ice barrage (both start within 10 tiles)")

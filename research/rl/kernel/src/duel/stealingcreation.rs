@@ -1505,7 +1505,7 @@ pub(crate) fn fam_swing(f: &mut Fight, k: usize) -> bool {
         t.swing(k, v as i32, 0, -1, false, -1);
     }
     let slot = f.hits.iter().position(|h| !h.live).expect("a hit slot");
-    f.hits[slot] = Hit { live: true, by: k as u8, to: v as u8, delay: 0, passed: 0, impact: false, est: [est, 0, 0, 0], n: 1, later: -1, plain: false, snap: false, aoe: [(0, -1); _], naoe: 0 };
+    f.hits[slot] = Hit { live: true, by: k as u8, to: v as u8, delay: 0, passed: 0, impact: false, est: [est, 0, 0, 0], n: 1, later: -1, plain: false, snap: false, aoe: [(0, -1); _], naoe: 0, chain: 0, bolt: -1, evoke: false };
     f.q.push(Pulse::Hit(slot as u8));
     true
 }

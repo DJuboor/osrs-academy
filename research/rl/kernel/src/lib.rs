@@ -93,7 +93,7 @@ pub unsafe extern "C" fn rsk_options(k: *mut Kernel, tank: i32, stack: i32) {
     }
 }
 
-/// env_reset's arms for every pair, before the reset: melee 7-13, mage 3-15 and attack 5 open (duel::Cfg.arms);
+/// env_reset's arms for every pair, before the reset: melee 7-29, mage 3-15 and attack 5 open (duel::Cfg.arms);
 /// 0 shuts them.
 #[no_mangle]
 pub unsafe extern "C" fn rsk_arms(k: *mut Kernel, on: i32) {

@@ -37,13 +37,29 @@ impl Build {
         }).or_else(|| if attack == 3 { (0..self.nsets).find(|&k| weapon(k).is_some_and(|w| it(w).kind == 0)) } else { None })
     }
     /// DuelMacro.loadout: what attack `attack` with melee option `melee` wears.
-    fn loadout(&self, attack: usize, melee: usize) -> Option<([i32; 10], usize)> {
-        let set = self.set(self.style_set(attack)?);
-        let mut out = [0; 10];
+    fn loadout(&self, attack: usize, melee: usize) -> Option<([i32; 12], usize)> {
+        let mut out = [0; 12];
         let mut n = 0;
+        if attack == 3 && (M_SETS..M_ITEMS).contains(&melee) {
+            // a gear set as it stands
+            let k = melee - M_SETS;
+            if k >= self.nsets {
+                return None;
+            }
+            for &id in self.set(k) {
+                out[n] = id;
+                n += 1;
+            }
+            return Some((out, n));
+        }
+        let item = if attack == 3 && melee >= M_ITEMS { self.items[melee - M_ITEMS] } else { 0 };
+        if attack == 3 && melee >= M_ITEMS && (item == 0 || it(item).slot != 3) {
+            return None;
+        }
+        let set = self.set(self.style_set(attack)?);
         for &id in set {
             let id = if attack == 3 && melee > 1 {
-                let w = spec_weapon(melee);
+                let w = if melee >= M_ITEMS { item } else { spec_weapon(melee) };
                 if it(id).slot == 3 { w } else if it(id).slot == 5 && it(w).two_handed { continue } else { id }
             } else {
                 id
@@ -55,7 +71,7 @@ impl Build {
     }
     /// DuelMacro.tankSet: for each worn slot but the weapon's and the ammunition's, the kit's piece with the most defence
     /// (its five defence bonuses summed; the first among equals) where that is above 0, in slot order.
-    fn tank_set(&self) -> Option<([i32; 10], usize)> {
+    fn tank_set(&self) -> Option<([i32; 12], usize)> {
         let mut best = [(0i32, 0i32); 14];
         for id in self.kit_items() {
             let sl = it(id).slot;
@@ -67,7 +83,7 @@ impl Build {
                 best[sl as usize] = (id, d);
             }
         }
-        let mut out = [0; 10];
+        let mut out = [0; 12];
         let mut n = 0;
         for &(id, _) in best.iter().filter(|b| b.0 != 0) {
             out[n] = id;
@@ -80,18 +96,18 @@ impl Build {
 /// A loadout with each piece's worn slot and counted class beside it.
 #[derive(Clone, Debug)]
 pub struct Load {
-    pub ids: [i32; 10],
-    pub slot: [i8; 10],
-    pub cls: [u8; 10],
+    pub ids: [i32; 12],
+    pub slot: [i8; 12],
+    pub cls: [u8; 12],
     pub n: usize,
 }
 
-/// What a build's sets and prayers fix: its fifteen loadouts (magic, ranged, melee, melee with each of SPECS, R30 (d)'s
-/// tank set, melee with each of MORE_SPECS: melee option k's at k + 1) and the boosts of the prayers its attacks go out
-/// under (melee's attack and strength, ranged, magic).
+/// What a build's sets and prayers fix: its 31 loadouts (magic, ranged, melee, melee with each of SPECS, R30 (d)'s
+/// tank set, melee with each of MORE_SPECS, each gear set, melee with each item: melee option k's at k + 1) and the
+/// boosts of the prayers its attacks go out under (melee's attack and strength, ranged, magic).
 #[derive(Clone, Debug)]
 pub struct Layout {
-    pub loads: [Option<Load>; 15],
+    pub loads: [Option<Load>; 31],
     pub boost: [f64; 4],
 }
 
@@ -99,7 +115,7 @@ impl Layout {
     /// A build's own layout (a kit's is the same as `layout` keeps it; a drawn loadout's is made at its setup).
     pub fn of(bd: &Build) -> Layout {
         let load = |attack: usize, melee: usize| if attack == A_TANK { bd.tank_set() } else { bd.loadout(attack, melee) }.map(|(ids, n)| {
-            let mut l = Load { ids, slot: [-1; 10], cls: [0; 10], n };
+            let mut l = Load { ids, slot: [-1; 12], cls: [0; 12], n };
             for j in 0..n {
                 (l.slot[j], l.cls[j]) = (it(ids[j]).slot as i8, class(ids[j]) as u8);
             }
@@ -110,8 +126,12 @@ impl Layout {
         let (e, m) = ([bd.eagle_prayer()], [bd.mystic_prayer()]);
         let eagle: &[u8] = if bd.eagle { &e } else { &[] };
         let mystic: &[u8] = if bd.mystic { &m } else { &[] };
-        let loads = [load(1, 1), load(2, 1), load(3, 1), load(3, 2), load(3, 3), load(3, 4), load(3, 5), load(A_TANK, 0), load(3, 7), load(3, 8), load(3, 9), load(3, 10),
-            load(3, 11), load(3, 12), load(3, 13)];
+        let loads = std::array::from_fn(|k| match k {
+            0 => load(1, 1),
+            1 => load(2, 1),
+            7 => load(A_TANK, 0),
+            _ => load(3, k - 1),
+        });
         Layout { loads, boost: [boost(pr, ATT), boost(pr, STR), boost(eagle, RNG), boost(mystic, MAG)] }
     }
 }
@@ -143,7 +163,7 @@ impl Fighter {
     /// Which loadouts it holds every piece of, which of SPECS it holds: made again once its inventory or what it
     /// wears has changed.
     pub(super) fn derive(&mut self) {
-        let mut loads = 0u16;
+        let mut loads = 0u32;
         for (k, l) in self.lay.loads.iter().enumerate() {
             let Some(l) = l else { continue };
             let held = |j: usize| (l.slot[j] >= 0 && self.equip[l.slot[j] as usize].id == l.ids[j] && self.equip[l.slot[j] as usize].n > 0) || if l.cls[j] != 0 { self.cnt[l.cls[j] as usize] > 0 } else { self.slot_of(l.ids[j]).is_some() };
@@ -175,8 +195,9 @@ impl Fighter {
         if k == 1 {
             return true;
         }
-        let w = spec_weapon(k);
-        self.spec_energy >= macro_cost(w) * times && (!it(w).two_handed || self.equip[5].n == 0 || self.free_slots() > 0)
+        // the loadout's weapon: the special's (2-13), the set's own (14-17), the item (18-29)
+        let Some(w) = self.lay.loads[k + 1].as_ref().and_then(|l| l.ids[..l.n].iter().copied().find(|&id| it(id).slot == 3)) else { return false };
+        macro_cost(w) >= 0 && self.spec_energy >= macro_cost(w) * times && (!it(w).two_handed || self.equip[5].n == 0 || self.free_slots() > 0)
     }
     /// R30 (d)'s tank open (past the run's option): a piece of the tank set held and not worn.
     fn tank_ok(&self) -> bool {
@@ -379,16 +400,17 @@ impl Fight {
         let reach = alive && (free || beside);
         let melee: [bool; 5] = std::array::from_fn(|k| reach && p.melee_ok(k + 1));
         let mage: [bool; 2] = std::array::from_fn(|k| alive && p.lay.loads[0].is_some() && self.castable(i, k));
-        // the arms (env_reset's `arms`): melee 7-13 and mage 3-15, shut without it
+        // the arms (env_reset's `arms`): melee 7-29 and mage 3-15, shut without it
         let arms = self.cfg.arms;
         let more: [bool; 7] = std::array::from_fn(|k| arms && reach && p.melee_ok(M_MORE + k));
+        let every: [bool; 16] = std::array::from_fn(|k| arms && reach && p.melee_ok(M_SETS + k));
         let casts: [bool; 13] = std::array::from_fn(|k| arms && alive && p.lay.loads[0].is_some() && self.cast_of(i, k + 3).is_some());
         let ranged = alive && p.has_loads & 2 != 0;
         let double = self.cfg.stack && reach && p.melee_ok(M_DOUBLE_MAUL);
         let tank = self.cfg.tank && alive && p.tank_ok();
         let bow = p.lay.loads[1].as_ref().and_then(|l| l.ids[..l.n].iter().copied().find(|&id| it(id).slot == 3)).unwrap_or(0);
-        let ranged_special = (self.cfg.stack || arms) && ranged && macro_cost(bow) > 0 && p.spec_energy >= macro_cost(bow);
-        let attack = [mage.iter().chain(&casts).any(|&x| x), ranged, melee.iter().chain(&more).any(|&x| x), tank, ranged_special];
+        let ranged_special = (self.cfg.stack || arms) && ranged && macro_cost(bow) >= 0 && p.spec_energy >= macro_cost(bow);
+        let attack = [mage.iter().chain(&casts).any(|&x| x), ranged, melee.iter().chain(&more).chain(&every).any(|&x| x), tank, ranged_special];
         let engaged = self.cfg.engage && alive && due && self.in_zone(i, p.at()) && self.in_zone(i, o.at()) && attack.iter().any(|&x| x);
         let st = |s: usize| p.fixed[s];
         let now = |s: usize| p.dynamic[s];
@@ -421,6 +443,7 @@ impl Fight {
         melee.iter().for_each(|&v| put(v));
         put(double);
         more.iter().for_each(|&v| put(v));
+        every.iter().for_each(|&v| put(v));
         put(true);
         mage.iter().for_each(|&v| put(v));
         casts.iter().for_each(|&v| put(v));
@@ -505,10 +528,10 @@ impl Fight {
                     let cost = macro_cost(p.weapon());
                     if wielded {
                         if again { p.respec2 = true } else { p.respec = true }
-                    } else if !again && !p.spec_on && cost > 0 && p.spec_energy >= cost {
+                    } else if !again && !p.spec_on && cost >= 0 && p.spec_energy >= cost {
                         p.spec_on = true;
-                        if fighting && p.weapon() == MAUL {
-                            self.maul(i, false);
+                        if fighting {
+                            self.instant(i);
                         }
                     } else if again && fighting && !p.spec_on && p.weapon() == MAUL && p.spec_energy >= 50 {
                         p.spec_on = true;
@@ -546,7 +569,7 @@ impl Fight {
         let p = &self.p[i];
         let bd = p.build;
         let attack = if (1..=5).contains(&a[H_ATTACK]) { a[H_ATTACK] as usize } else { 0 };
-        let melee = if attack == 3 { a[H_MELEE].clamp(1, 13) as usize } else { 0 };
+        let melee = if attack == 3 { a[H_MELEE].clamp(1, 29) as usize } else { 0 };
         let spell = if attack == 1 { a[H_MAGE].clamp(1, 15) as usize } else { 0 };
         let fighting = self.fighting(i);
         let loads = &p.lay.loads;
@@ -635,11 +658,9 @@ impl Fight {
         if self.p[i].respec {
             self.p[i].respec = false;
             let cost = macro_cost(self.p[i].weapon());
-            if alive && !self.p[i].spec_on && cost > 0 && self.p[i].spec_energy >= cost {
+            if alive && !self.p[i].spec_on && cost >= 0 && self.p[i].spec_energy >= cost {
                 self.p[i].spec_on = true;
-                if self.p[i].weapon() == MAUL {
-                    self.maul(i, false);
-                }
+                self.instant(i);
             }
         }
         if self.p[i].respec2 {
@@ -743,7 +764,7 @@ impl Fight {
             p.equip[it(id).slot as usize] = Slot { id, n: 1 };
         }
         if let Some((id, n)) = build.quiver() {
-            p.equip[13] = Slot { id, n };
+            p.equip[it(id).slot as usize] = Slot { id, n }; // the fixture's: in the ammunition's own slot (a thrown weapon's is the weapon's)
         }
         p.worn_changed(true);
         p.teleport = Some(at);
