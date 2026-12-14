@@ -29,9 +29,10 @@ FLOOR = 0.35
 
 
 # a task, or task:familiar for its baseline bringing that familiar in place of its own (the graardor baseline brings the
-# steel titan, corp's the unicorn stallion: every other familiar a boss trip offers plays at Graardor)
+# steel titan, corp's the unicorn stallion: every other familiar a boss trip offers plays at Graardor, and the team
+# fights' one beside each seat)
 TASKS = ["zuk", "zilyana", "jad", "graardor", "kalphite-king", "rise-of-the-six", "corp", "graardor:yak", "graardor:unicorn",
-         "graardor:tortoise", "graardor:bunyip"]
+         "graardor:tortoise", "graardor:bunyip", "kalphite-king:bunyip", "rise-of-the-six:tortoise"]
 
 
 @pytest.mark.parametrize("case", TASKS)
@@ -43,10 +44,9 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
     task, _, fam = case.partition(":")
     bot = BENCH / task / "tests" / "panel" / "baseline.py"
     if fam:
-        text = bot.read_text()
-        assert text.count('return "titan"') == 1
+        text = bot.read_text() + f"\n\nclass Bot(Bot):\n    def familiar(self):\n        return {fam!r}\n"
         bot = tmp_path / "baseline.py"
-        bot.write_text(text.replace('return "titan"', f'return "{fam}"'))
+        bot.write_text(text)
     seeds = {**json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text()), "n": SEEDS}
     # When the kernel grades it and the engine plays each seed
     kernel = np.array(scored(task, [Local("baseline", load_bot(str(bot)), Schema(task))], seeds)["baseline"])

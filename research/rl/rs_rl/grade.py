@@ -459,9 +459,11 @@ ARENAS: dict[str, Arena] = {
 GAME_ENVS = ("castle-wars", "stealing-creation", "clan-wars", "fight-pit")
 # the familiars a boss task's trip may bring (Bot.familiar; Boss.SUMMONS, rs_rl.kernel.SUMMONS), every seat of a team the
 # bot's one: the Fight Caves and the Inferno take none (their zones refuse followers); the steel titan, a combat
-# familiar, fights in the kernel's one-player rooms only, so the Corporeal Beast's party has none yet
+# familiar, fights in the kernel's one-player rooms only, so the team rooms (the Corporeal Beast's party, the King, the
+# Six) offer the others
+PARTY_FAMILIARS = ("yak", "unicorn", "tortoise", "bunyip")
 FAMILIARS = {"graardor": ("yak", "unicorn", "titan", "tortoise", "bunyip"), "zilyana": ("yak", "unicorn", "titan", "tortoise", "bunyip"),
-             "corp": ("yak", "unicorn", "tortoise", "bunyip")}
+             "corp": PARTY_FAMILIARS, "kalphite-king": PARTY_FAMILIARS, "rise-of-the-six": PARTY_FAMILIARS}
 
 
 def familiar_of(task: str, player: Player) -> str:

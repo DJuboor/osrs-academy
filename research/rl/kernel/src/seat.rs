@@ -1886,6 +1886,13 @@ impl Episode {
     /// risen again taken back), a death let go by the fight and the way back in charged (Team.LEG at the hour's price),
     /// the kill ending every seat in it, the fight's age its budget.
     fn settle_team(&mut self, row: &mut [f32], mask: &mut [i8]) -> Out {
+        // the familiar's tick, as a trip's (its NPC ticks wherever its player is, benched outside or in the fight)
+        if self.fam.out {
+            let me = self.f().site().1;
+            let mut fam = self.fam;
+            fam.tick(&mut self.fm().body(), me);
+            self.fam = fam;
+        }
         let benched = self.benched;
         let f = self.fm();
         f.land();
@@ -1938,9 +1945,19 @@ impl Episode {
         self.minion_kills += kills;
         self.taken_all += taken;
         let (food, doses) = self.f().supplies();
-        let ate = (self.food - food).max(0);
-        let drank = (self.doses - doses).max(0);
+        // a withdrawal's food and doses added back, and the scrolls a special read (Boss.settle's gainFood, gainDoses, read)
+        let ate = (self.food + self.fam.gain_food - food).max(0);
+        let drank = (self.doses + self.fam.gain_doses - doses).max(0);
         (self.food, self.doses) = (food, doses);
+        (self.fam.gain_food, self.fam.gain_doses) = (0, 0);
+        let read = match self.fam.s() {
+            Some(s) => {
+                let now = count(&self.fm().body().inv[..], s.scroll);
+                std::mem::replace(&mut self.fam.scrolls, now) - now
+            }
+            None => 0,
+        }
+        .max(0);
         self.ate_all += ate;
         self.drank_all += drank;
         let died = self.f().dead();
@@ -1968,7 +1985,7 @@ impl Episode {
             let way = if died { self.legs.death } else { self.legs.out } + self.legs.bank + self.legs.inbound;
             self.back_at = if way > 0 { now + way } else { 0 };
         }
-        let parts = [if killed { KILL } else { 0.0 }, DAMAGE * share, if died { DEATH } else { 0.0 }, SUPPLY * (ate + drank) as f64, TIME + HOUR_TICK * spent as f64, prayer];
+        let parts = [if killed { KILL } else { 0.0 }, DAMAGE * share, if died { DEATH } else { 0.0 }, SUPPLY * (ate + drank + read) as f64, TIME + HOUR_TICK * spent as f64, prayer];
         let r: f64 = parts.iter().sum();
         let terminated = killed || died || left || teleported;
         let truncated = !terminated && (self.ticks >= budget || expired);
@@ -1977,6 +1994,7 @@ impl Episode {
         self.ev = [dealt_boss as f64 / 50.0, dealt_minions as f64 / 50.0, taken as f64 / 50.0, kills as f64, ate as f64, drank as f64, 1.0 / 8.0];
         self.observe(row);
         self.masks(mask);
+        (self.fam.withdrew, self.fam.healed) = (0, 0);
         self.fm().mark();
         let mut out = Out { reward: r, terminated, truncated, info: [0.0; INFO] };
         self.info(&mut out, dealt_boss, taken, killed, died, dealt_minions, teleported);

@@ -2671,6 +2671,37 @@ def test_a_team_fights_its_boss_through_the_seats_room(task):
     env.close()
 
 
+@pytest.mark.parametrize("task", ["boss_kalphiteking", "boss_six"])
+def test_a_team_seats_familiar_keeps_its_time_and_heals_as_a_trips(task):
+    # Given a team of four at a team fight, each with a bunyip, and one each with a war tortoise
+    from rs_rl.kernel import KernelSeatEnv
+    c = for_task(load_contract(), task)
+    cols = {e["name"]: e["columns"] for e in c["observation"]}
+    f, s = cols["familiar"], cols["self"]
+    heads = [m["name"] for m in c["masks"]]
+    bun = KernelSeatEnv(4, task, reset_args={"room": 4, "familiar": "bunyip", "drill": {"hp": 0.5}})
+    obs, info = bun.reset(seed=4)
+    time0, hp0 = obs["familiar"][:, f.index("time_left")].copy(), obs["self"][:, s.index("hitpoints")].copy()
+    assert (obs["familiar"][:, f.index("with_bunyip")] == 1).all() and (obs["familiar"][:, f.index("out")] == 1).all()
+    # When they stand 27 ticks: Then the familiar's time runs down and its first heal lands, as on a trip
+    for _ in range(27):
+        obs, _, term, trunc, info = bun.step(np.zeros((4, len(heads)), np.int64))
+        assert not (term | trunc).any()
+    assert (obs["familiar"][:, f.index("time_left")] < time0).all()
+    assert (obs["self"][:, s.index("hitpoints")] > hp0).any()
+    bun.close()
+    # And a war tortoise's Testudo raises Defence by 9 for a scroll
+    tor = KernelSeatEnv(4, task, reset_args={"room": 4, "familiar": "tortoise"})
+    obs, info = tor.reset(seed=4)
+    assert (info["mask"]["familiar"][:, 1] == 1).all()
+    defence = obs["self"][:, s.index("defence_level")].copy()
+    acts = np.zeros((4, len(heads)), np.int64)
+    acts[:, heads.index("familiar")] = 1
+    obs, *_ = tor.step(acts)
+    assert np.allclose(obs["self"][:, s.index("defence_level")] - defence, 9 / 99) and np.allclose(obs["familiar"][:, f.index("scrolls")], 49 / 50)
+    tor.close()
+
+
 def test_a_fallen_seats_wait_ends_benched_as_the_worlds():
     # Given a team of four at the Six standing idle, each seat dying in a fight of one life (Team.Stage.oneLife)
     from rs_rl.kernel import KernelSeatEnv

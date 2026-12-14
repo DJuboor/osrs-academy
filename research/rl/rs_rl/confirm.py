@@ -53,7 +53,6 @@ RESET: dict[str, dict] = {
     "stealing-creation": {**FIGHT, "sc_ticks": SC_TICKS}, "clan-wars": FIGHT, "fight-pit": FIGHT,
     "jad": dict(JAD_ARGS), "zuk": dict(JAD_ARGS),  # Express's attack speed and bolt effects, as the kernel grades them
     "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
-    # a team's fight: no familiar unless env_reset names one
     "kalphite-king": dict(TEAM_ARGS), "rise-of-the-six": {**TEAM_ARGS, "six_day": SIX_DAY},
 }
 DUELS = ("duel-kits", "duel-byok", "bounty-hunter", "wilderness")  # a death decides
