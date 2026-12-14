@@ -438,7 +438,7 @@ impl Six {
                 _ => {
                     // the blast
                     let c = f.mobs[k].w.at();
-                    f.mobs[k].c.next_attack = f.mobs[k].c.next_attack.max(f.tick + BLAST_TICKS + 2);
+                    f.mobs[k].c.next_attack = f.mobs[k].c.next_attack.max(f.tick) + BLAST_TICKS + 2; // CombatPulse.delayNextAttack
                     f.mobs[k].move_locked = f.tick + BLAST_TICKS + 2;
                     f.mobs[k].w.reset();
                     s.hazards.push(Hazard { by: k, tiles: vec![c], at: f.tick + 2, until: f.tick + 2 + BLAST_TICKS, lo: BLAST_MAX * 2 / 3, max: BLAST_MAX, radius: 2, leap: None });
@@ -450,7 +450,7 @@ impl Six {
                 s.hazards.push(Hazard { by: k, tiles: vec![l], at: f.tick + 4, until: 0, lo: METEOR_MAX / 2, max: METEOR_MAX, radius: 2, leap: Some(l) });
             } else {
                 let c = f.mobs[k].w.at();
-                f.mobs[k].c.next_attack = f.mobs[k].c.next_attack.max(f.tick + SPIN_TICKS + 2);
+                f.mobs[k].c.next_attack = f.mobs[k].c.next_attack.max(f.tick) + SPIN_TICKS + 2; // CombatPulse.delayNextAttack
                 f.mobs[k].move_locked = f.tick + SPIN_TICKS + 2;
                 f.mobs[k].w.reset();
                 s.hazards.push(Hazard { by: k, tiles: vec![c], at: f.tick + 2, until: f.tick + 2 + SPIN_TICKS, lo: SPIN_MAX * 4 / 5, max: SPIN_MAX, radius: 1, leap: None });
@@ -1042,6 +1042,30 @@ mod tests {
                 f.world_tick();
                 assert_eq!(f.mobs[k].w.at(), from, "{id} walked off his hazard at tick {}", f.tick - tick);
             }
+        }
+    }
+
+    /// CombatPulse.delayNextAttack: a spin or blast puts his next swing SPIN_TICKS + 2 (BLAST_TICKS + 2) past the one he
+    /// had coming, not past now.
+    #[test]
+    fn a_spin_or_blast_puts_off_the_swing_he_had_coming() {
+        for (id, ticks) in [(GUTHAN, SPIN_TICKS), (AHRIM, BLAST_TICKS)] {
+            let mut f = Fight::new(&LAIR, 3, 0, Cfg::default());
+            f.party(1);
+            f.focus(0);
+            f.begin();
+            begin(&mut f);
+            join(&mut f, 0);
+            let k = alive(&f).into_iter().find(|&k| f.mobs[k].id == id).unwrap();
+            let coming = f.tick + 3;
+            f.mobs[k].c.next_attack = coming;
+            let mut b = take(&mut f);
+            let s = b.downcast_mut::<State>().unwrap();
+            s.rotation = alive(&f).iter().position(|&j| j == k).unwrap();
+            s.turns[at(id)] = 1;
+            Six::special(&mut f, s);
+            f.ext = Some(b);
+            assert_eq!(f.mobs[k].c.next_attack, coming + ticks + 2, "{id}'s next swing");
         }
     }
 
