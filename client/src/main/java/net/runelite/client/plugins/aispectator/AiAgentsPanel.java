@@ -32,6 +32,7 @@ import java.util.function.Consumer;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.Icon;
+import javax.swing.JButton;
 import javax.swing.ImageIcon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -78,6 +79,9 @@ class AiAgentsPanel extends PluginPanel
 		void handOver(AcademyAgents.Char c, String agent);
 
 		void takeBack(AcademyAgents.Char c);
+
+		/** The Fleet view: every character in this world at once, on the world map. */
+		void fleet();
 	}
 
 	/** The friends list's green and red, the game's yellow; a danger red and a fall's red; the lit row's ground. */
@@ -121,8 +125,17 @@ class AiAgentsPanel extends PluginPanel
 		JLabel title = new JLabel("Your agents");
 		title.setFont(FontManager.getRunescapeBoldFont());
 		title.setForeground(Color.WHITE);
-		title.setBorder(new EmptyBorder(0, 0, 2, 0));
-		add(title);
+		JButton fleet = new JButton("Fleet view");
+		fleet.setFont(smallFont);
+		fleet.setFocusable(false);
+		fleet.setToolTipText("Every character in this world at once, on the world map");
+		fleet.addActionListener(e -> actions.fleet());
+		JPanel top = new JPanel(new BorderLayout());
+		top.setOpaque(false);
+		top.setBorder(new EmptyBorder(0, 0, 2, 0));
+		top.add(title, BorderLayout.WEST);
+		top.add(fleet, BorderLayout.EAST);
+		add(top);
 
 		message.setFont(smallFont);
 		message.setForeground(ColorScheme.LIGHT_GRAY_COLOR);

@@ -185,6 +185,11 @@ public class AiSpectatorPlugin extends Plugin
 		keyManager.registerKeyListener(nextAgent);
 		poller = executor.scheduleWithFixedDelay(this::poll, POLL_MS, POLL_MS, TimeUnit.MILLISECONDS);
 		agentsPanel = new AiAgentsPanel(agentActions);
+		rt4.AcademyFleet.status = c ->
+		{
+			AiAgentsModel.Status s = AiAgentsModel.status(c);
+			return new Object[] {s.text, AiAgentsPanel.color(s.kind).getRGB() & 0xFFFFFF};
+		};
 		agentsButton = NavigationButton.builder()
 			.tooltip("AI Agents")
 			.icon(AiAgentsPanel.icon())
@@ -213,6 +218,7 @@ public class AiSpectatorPlugin extends Plugin
 			agentsPoller.cancel(false);
 		}
 		clientToolbar.removeNavigation(agentsButton);
+		rt4.AcademyFleet.status = null;
 		view = null;
 		lastSeq = -1;
 		arrived.clear();
@@ -375,6 +381,17 @@ public class AiSpectatorPlugin extends Plugin
 			Map<String, Object> body = new LinkedHashMap<>();
 			body.put("character", c.character);
 			executor.execute(() -> manage("/api/mcp-token/take", body, rt4.AcademyCharacters.shownName(c.name) + " is yours again."));
+		}
+
+		@Override
+		public void fleet()
+		{
+			if (client.getGameState() != GameState.LOGGED_IN)
+			{
+				agentsReport("Log in to see your characters in the Fleet view.");
+				return;
+			}
+			clientThread.invokeLater(rt4.AcademyFleet::open);
 		}
 	};
 
