@@ -12,7 +12,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.item.Item
-import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
@@ -267,13 +266,6 @@ object Playback {
 
     private fun <T> game(block: () -> T): T = Agents.onGame(block).get(30, TimeUnit.SECONDS)
 
-    /** One tick: stepped in lockstep, waited for in real time. */
-    private fun tick() {
-        if (Lockstep.on) return Lockstep.step(1)
-        val until = GameWorld.ticks + 1
-        while (GameWorld.ticks < until) Thread.sleep(2)
-    }
-
     private fun <T> held(body: () -> T): T = if (Lockstep.on) Lockstep.exclusive(body) else body()
 
     private fun status(r: Run, done: Boolean): Map<String, Any?> = linkedMapOf("at" to r.next, "frames" to r.frames.size, "done" to done,
@@ -300,8 +292,11 @@ object Playback {
             if (args["end"] == true) return@Tool game { status(r, true).also { end(r) } }
             val n = (args["ticks"] as? Number)?.toInt() ?: throw ToolError("ticks: frames to play, or end")
             held {
-                repeat(minOf(n, r.frames.size - r.next)) { game { apply(r, r.next++) }; tick(); game { hold(r) } }
-                game { status(r, r.next >= r.frames.size) }
+                val k = minOf(n, r.frames.size - r.next)
+                // a real-time world runs each call in its next tick: a frame a tick, the last tick's regen undone first
+                if (Lockstep.on) repeat(k) { game { apply(r, r.next++) }; Lockstep.step(1); game { hold(r) } }
+                else repeat(k) { game { hold(r); apply(r, r.next++) } }
+                game { hold(r); status(r, r.next >= r.frames.size) }
             }
         },
     )
