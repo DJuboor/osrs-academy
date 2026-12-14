@@ -152,4 +152,29 @@ class MyAgentsTest {
         assertEquals("online", ((m["agents"] as List<Map<String, Any?>>)[0]["characters"] as List<Map<String, Any?>>)[0]["status"])
         assertEquals("offline", (m["agents"] as List<Map<String, Any?>>)[0]["status"], "an agent whose characters no AI plays is offline")
     }
+
+    /** The Fleet panel's line: a character on this world in the Wilderness at low hitpoints says so, with the skill it
+     *  trains now, its total level, and its overall rank now and at the end of yesterday. */
+    @Test fun saysHitpointsWildernessSkillAndRank() {
+        val token = accounts()
+        val n = core.game.node.entity.skill.Skills.SKILL_NAME.size
+        val dir = kotlin.io.path.createTempDirectory("myagents-ranks").toFile().also { it.deleteOnExit() }
+        fun char(name: String, level: Int) = platform.live.Academy.Char(name, true, IntArray(n) { level }, DoubleArray(n) { level * 1e3 }, emptyList(), emptyList(), emptyList(), 0, 0, 0, 0, 0)
+        val day = 86_400_000L * 20_000
+        platform.live.Hiscores.refresh(File(dir, "none"), File(dir, "hiscores.tsv"), now = day - 1000) { listOf(char("rival", 50), char("zander", 40)) }
+        platform.live.Hiscores.refresh(File(dir, "none"), File(dir, "hiscores.tsv"), now = day + 1000) { listOf(char("rival", 50), char("zander", 60)) }
+        TestUtils.getMockPlayer("zander").use { p ->
+            p.skullManager.isWilderness = true; p.skullManager.level = 28
+            p.skills.lifepoints = 12
+            p.skills.addExperience(core.game.node.entity.skill.Skills.WOODCUTTING, 50.0)
+            val zander = chars(http("POST", "/api/agents/mine", mapOf("player" to "zander", "token" to token)).second, "own").first { it["character"] == "zander@express" }
+            assertEquals(12L, zander["hp"]); assertEquals(p.skills.maximumLifepoints.toLong(), zander["maxHp"])
+            assertEquals(28L, zander["wilderness"])
+            assertEquals("Woodcutting", zander["skill"])
+            assertTrue("total" in zander, zander.toString())
+            assertEquals(1L, zander["rank"], "above rival now"); assertEquals(2L, zander["rankYesterday"], "below rival when yesterday ended")
+            val quest = chars(http("POST", "/api/agents/mine", mapOf("player" to "zander", "token" to token)).second, "own").first { it["character"] == "zander@quest" }
+            assertEquals(null, quest["hp"], "another world's live state is not this world's to say")
+        }
+    }
 }

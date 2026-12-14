@@ -71,6 +71,9 @@ object Hiscores {
         /** What a character's account has on the Grand Exchange. */
         fun exchange(r: Row): Long = ge[r.name] ?: 0L
 
+        /** Each ranked character's place on everyone's overall board, from 1. */
+        val ranks: Map<String, Int> by lazy { order(EVERYONE, -1).withIndex().associate { (i, r) -> rows[r].name to i + 1 } }
+
         /** The ranking of [who]'s characters by [skill] (-1: overall; [BY_WEALTH]). A skill ranks those with XP in it,
          *  wealth those with any. */
         fun order(who: String, skill: Int): IntArray = orders.getOrPut("$who $skill") {
@@ -199,11 +202,11 @@ object Hiscores {
     @Volatile var levelsFilled = false
 
     /** One rebuild: the table from [dir] and the characters [online] gives (read on the game thread), and its file when a save moved. */
-    @Synchronized fun refresh(dir: File = File("data/players"), cache: File = file, online: () -> List<Academy.Char>) {
+    @Synchronized fun refresh(dir: File = File("data/players"), cache: File = file, now: Long = System.currentTimeMillis(), online: () -> List<Academy.Char>) {
         val previous = (if (keptIn == cache) kept else null) ?: read(cache)
         keptIn = cache
         val guides = try { PriceIndex.allValues() } catch (e: Exception) { emptyMap() }
-        val next = build(dir, try { online() } catch (e: Exception) { emptyList() }, previous, guides = guides, held = try { held(guides) } catch (e: Exception) { emptyMap() })
+        val next = build(dir, try { online() } catch (e: Exception) { emptyList() }, previous, now, guides, try { held(guides) } catch (e: Exception) { emptyMap() })
         val saved = next.rows.filter { it.stamp != 0L }.associateBy { it.name }
         // someone online has no row from a save this time: the last one stands for when they log out before their file moves
         val keep = previous.filterKeys { it !in saved } + saved
@@ -214,7 +217,37 @@ object Hiscores {
         val levels = if (levelsFilled) moved else saved
         try { platform.accounts.Characters.levels(levels.mapValues { (_, r) -> combat(r.levels) to r.total }); levelsFilled = true } catch (_: Exception) {}
         kept = keep
+        val day = Math.floorDiv(now, DAY_MS)
+        val dayFile = File(cache.absoluteFile.parentFile, "ranks-yesterday.tsv")
+        if (yesterdayIn != dayFile) { yesterday = readDay(dayFile); yesterdayIn = dayFile }
+        if (yesterday.first != day) {
+            // the first build of a day: the last build's ranks are how yesterday ended (the first build ever: today's own)
+            yesterday = day to (if (table.rows.isEmpty()) next else table).ranks
+            try { writeDay(dayFile, yesterday) } catch (_: Exception) {}
+        }
         table = next
+    }
+
+    private const val DAY_MS = 86_400_000L
+    /** Everyone's overall rank when yesterday ended (UTC), with the day it was taken on: the Fleet panel's change since.
+     *  Kept beside the table's cache, so a restart keeps it. */
+    @Volatile private var yesterday: Pair<Long, Map<String, Int>> = -1L to emptyMap()
+    private var yesterdayIn: File? = null
+
+    /** [name]'s place on everyone's overall board now, and when yesterday ended; null: not ranked. */
+    fun rank(name: String): Int? = table.ranks[name]
+    fun rankYesterday(name: String): Int? = yesterday.second[name]
+
+    private fun readDay(f: File): Pair<Long, Map<String, Int>> = try {
+        val lines = f.readLines()
+        lines.first().toLong() to lines.drop(1).associate { l -> l.split('\t').let { it[0] to it[1].toInt() } }
+    } catch (_: Exception) { -1L to emptyMap() }
+
+    private fun writeDay(f: File, d: Pair<Long, Map<String, Int>>) {
+        f.parentFile?.mkdirs()
+        val tmp = File(f.path + ".new")
+        tmp.writeText(buildString { append(d.first).append('\n'); for ((n, r) in d.second) append(n).append('\t').append(r).append('\n') })
+        tmp.renameTo(f)
     }
 
     private fun combat(levels: IntArray): Int = Academy.combat(Academy.Char("", false, levels, DoubleArray(levels.size), emptyList(), emptyList(), emptyList(), 0, 0, 0, 0, 0))
