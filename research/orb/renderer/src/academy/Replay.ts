@@ -311,7 +311,8 @@ export function kitsAt(frames: Frame[], names: string[]): (Kit | null)[][] {
     const out: (Kit | null)[][] = [];
     for (const f of frames) {
         const was = out[out.length - 1];
-        out.push(names.map((n, s) => f.k?.[n] || was?.[s] || null));
+        // a kit's parts that changed over the one before (a whole kit on its first tick, and in older replays every time)
+        out.push(names.map((n, s) => (f.k?.[n] ? (was?.[s] ? { ...was[s], ...f.k[n] } : f.k[n]) : was?.[s] || null)));
     }
     return out;
 }
@@ -516,6 +517,12 @@ export class Replay {
                     if (out.size && f.p) f.p = f.p.filter((s) => !out.has(s.from ?? "") && !out.has(s.at ?? ""));
                 }
             }
+            // a player's look is kept when it changed (LeagueReplays.frame): each tick's carried forward from the last
+            const looks = new Map<string, Look>();
+            for (const f of d.frames as Frame[])
+                for (const e of f.e)
+                    if (e?.look) looks.set(e.n, e.look);
+                    else if (e && looks.has(e.n)) e.look = looks.get(e.n);
             placed(d);
             if (d.chunks?.length) this.renderer.academySetChunks(d.chunks, d.scenery ?? undefined);
         } catch (e: any) {

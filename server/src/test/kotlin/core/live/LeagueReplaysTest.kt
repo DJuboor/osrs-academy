@@ -195,6 +195,9 @@ class LeagueReplaysTest {
             assertNull(frames[1]["k"], "an unchanged kit is not kept again")
             val pack = ((frames[2]["k"] as Map<String, Any?>)["pitseat1"] as Map<String, Any?>)["inventory"] as List<Map<String, Any?>>
             assertEquals(listOf(1L, 1L, 1L), pack.filter { it["id"] == 385L }.map { it["count"] }, "the pack again when it changed, with ids and counts")
+            val parts = ((frames[2]["k"] as Map<String, Any?>)["pitseat1"] as Map<String, Any?>).keys
+            assertTrue("inventory" in parts && "equipment" !in parts && "skills" !in parts, "only the kit's parts that changed: $parts")
+            assertTrue(seat(0)["look"] != null && "look" !in seat(1) && "look" !in seat(2), "a player's look on its first tick, not again unchanged")
             assertEquals("tick", (body["league"] as Map<String, Any?>)["a"])
             assertEquals(mapOf("pitseat1" to "tick", "pitseat2" to "baseline"), body["labels"], "each seat shown by its side's bot")
             val bench = LeagueReplays.view("bench", null, null)
