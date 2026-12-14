@@ -315,6 +315,12 @@
 /* the camera's places for this arena, over the log */
 .rp-cams {
     display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rp-cams-row {
+    display: flex;
     flex-wrap: wrap;
     gap: 4px;
 }
