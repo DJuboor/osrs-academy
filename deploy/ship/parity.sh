@@ -3,15 +3,16 @@
 # the commit's server, research/rl and deploy/config.py on the dev config's host (<data_dir>/scratch/parity-check), from
 # git as a ship's build is (deploy/stack.sh tree_here: the host's copy of the repository fetches origin, this checkout pushes
 # it what origin lacks) with the game cache copied over the host's last build's; the kernel and the server jar built there;
-# lockstep worlds from that jar (the research preset, not lean, as the dev world plays; their agent ports on the host's
-# loopback only), each playing one task at a time: a lockstep world ticks only when its one task steps, so no other task's
-# reset or fight touches it (on a shared world a boss task's env_reset puts every general's chamber back, its neighbours'
-# fights too), and it runs as fast as the bots answer. Each task's baseline (in a task:familiar case bringing that
-# familiar) plays its seeds there and in the kernel, and a task its first seed twice on the engine, which must play the
-# same (not the whole dungeons, jad and zuk); the tasks dealt among PARITY_WORLDS worlds (default 4) side by side, a task's
-# verdict printed as it ends; then the worlds go down. Uncommitted changes are not checked. Exits 1 when a task's scores
-# differ, 2 when the check could not run. Run from the checkout root, sandbox off: `just research rl parity [task...]`
-# (default every task); `just ship` runs it when the commits it ships touch the kernel, the RL platform or the grader.
+# lockstep worlds from that jar (the research preset, not lean, as the dev world plays, but at the success dial the kernel
+# models: skill_success_multiplier 1 among the world's own keys; their agent ports on the host's loopback only), each
+# playing one task at a time: a lockstep world ticks only when its one task steps, so no other task's reset or fight
+# touches it (on a shared world a boss task's env_reset puts every general's chamber back, its neighbours' fights too),
+# and it runs as fast as the bots answer. Each task's baseline (in a task:familiar case bringing that familiar) plays its
+# seeds there and in the kernel, and a task its first seed twice on the engine, which must play the same (not the whole
+# dungeons, jad and zuk); the tasks dealt among PARITY_WORLDS worlds (default 4) side by side, a task's verdict printed
+# as it ends; then the worlds go down. Uncommitted changes are not checked. Exits 1 when a task's scores differ, 2 when
+# the check could not run. Run from the checkout root, sandbox off: `just research rl parity [task...]` (default every
+# task); `just ship` runs it when the commits it ships touch the kernel, the RL platform or the grader.
 set -uo pipefail
 [ -d server/src ] && [ -d research/rl/kernel ] || { echo "parity: run from the checkout root"; exit 2; }
 dev=$(uv run -q --script deploy/config.py which dev) || exit 2   # the home host's config: a public ship's run checks there too
@@ -53,7 +54,7 @@ for k in $(seq 0 $((N - 1))); do
   cp "$T/server/target/server-1.0.0-jar-with-dependencies.jar" "$W/server.jar"
   cp -a "$T/server/worldprops" "$W/server/"
   rsync -a --exclude cache --exclude players --exclude eco --exclude logs --exclude playerstats --exclude serverstore "$T/server/data/" "$W/server/data/"
-  printf "address: 127.0.0.1\nworlds:\n  dev: {id: $id, name: $name, activity: Parity, preset: research, lean: false, use_auth: false, persist_accounts: false, noauth_default_admin: false, lockstep: true, fixtures: true, open: true, database_address: rlpool-db}\n" > "$W/cfg/config.yaml"
+  printf "address: 127.0.0.1\nworlds:\n  dev: {id: $id, name: $name, activity: Parity, preset: research, skill_success_multiplier: 1, lean: false, use_auth: false, persist_accounts: false, noauth_default_admin: false, lockstep: true, fixtures: true, open: true, database_address: rlpool-db}\n" > "$W/cfg/config.yaml"
   mkdir -p "$W/cfg/deploy"; cp "$T/deploy/config.py" "$W/cfg/deploy/"; ln -sfn "$T/server" "$W/cfg/server"   # config.py reads its tree's
   python3 "$W/cfg/deploy/config.py" conf dev --db-password rlpool > "$W/server/worldprops/default.conf" || { echo "parity: no world config"; exit 2; }
   docker run -d --name $name --network rlpool -p 127.0.0.1:$port:$port --cpu-shares 512 -e AGENT_HTTP_PORT=$port -e WIKI_URL= -e ACADEMY_WATCHDOG_S=0 \
