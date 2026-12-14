@@ -41,6 +41,7 @@ public final class AcademyComponentDraw {
 		AcademyToolbelt.drawn(component, x, y); // where the toolbelt's panel and button are
 		AcademyPortalNexus.drawn(component, x, y); // where the Portal Nexus window is, for its hovers and lists
 		AcademyHouseViewer.drawn(component, x, y); // where the House Viewer is, for its drag and hovers
+		AcademySkillHover.drawn(component, x, y); // where the skill tooltip and the Skills tab are
 		Listener l = debug;
 		if (l != null) {
 			try {
