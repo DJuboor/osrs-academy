@@ -51,7 +51,7 @@ object Env {
             if (strangers.isNotEmpty()) throw ToolError("not the environment's characters: ${strangers.joinToString()}")
             game { for (n in names) {
                 episodes.remove(n)?.let { e -> Agents.get(n)?.player?.let { p -> if (e.side != null) Duel.clear(p); if (e.fight != null) Boss.clear(p) } }
-                Agents.get(n)?.let { a -> if (a.player != null) Agents.logout(a) }
+                Agents.get(n)?.let { a -> if (a.player != null) { Agents.logout(a); leaving += n } }
             } }
             mapOf("logged_out" to names)
         },
@@ -134,6 +134,8 @@ object Env {
 
     /** The episode each player is in (env_reset), for env_step's act. */
     private val episodes = ConcurrentHashMap<String, Episodes.Episode>()
+    /** The characters env_logout let go whose logouts have not landed (a lockstep world's land in its next tick). */
+    private val leaving = ConcurrentHashMap.newKeySet<String>()
     /** What the environment's characters logged in with before [PASSWORD]: every copy of the source has it. */
     const val OLD_PASSWORD = "rl-env-character"
 
@@ -331,6 +333,9 @@ object Env {
                 Agents.get(name)?.let { a -> if (a.player != null) game { if (old?.side != null) Duel.clear(a.player!!); if (old?.fight != null) Boss.clear(a.player!!); Agents.logout(a) } }
             }
             if (!rearm) for (name in names) if (!until(300) { Repository.getPlayerByName(name) == null }) throw ToolError("$name did not log out")
+            // an earlier set's characters out too, before the seed: a logout landing in the episode's first tick moved its draws
+            if (!until(300) { leaving.all { Repository.getPlayerByName(it) == null } }) throw ToolError("${leaving.joinToString()} did not log out")
+            leaving.clear()
             // in real time the logout's save is written off the game thread, in wall time (a lockstep world's lands in its tick)
             val saved = System.currentTimeMillis() + 10_000
             if (!rearm) for (name in names) {
