@@ -61,7 +61,7 @@ from torch import nn
 
 from .boss import dense, eval_actor, timeout_as_loss
 from .duel import flat, food_on_death, layout, load_actor, save_whole, timed_out
-from .entity import ACTORS, CAP, HOLDS, NAMES, OPTIONS, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, Entity, _cols, pending, staying
+from .entity import ACTORS, CAP, HOLDS, NAMES, OPTIONS, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, Entity, _cols, pad, pending, staying
 from .env import RsSharedVectorEnv, for_task, load_contract
 from .kernel import KernelBountyEnv, KernelCastleWarsEnv, KernelDuelEnv, KernelFogEnv, KernelPitEnv, KernelStealingCreationEnv, KernelWildEnv
 from .latency import Latency, Reaction
@@ -151,7 +151,7 @@ def spaces(contract: dict, duel_task: str = DUEL_TASK, boss_task: str = BOSS_TAS
 
 
 def to_flat(tok: dict[str, np.ndarray]) -> np.ndarray:
-    """Source.tokens' arrays as the net's flat rows (moe.split_widths' order)."""
+    """Source.tokens' arrays as the net's flat rows (entity.layout's order, for the source's own actor tokens)."""
     n = len(tok["self"])
     return np.concatenate([tok["self"], tok["actor"].reshape(n, -1), tok["item"].reshape(n, -1), tok["area"], tok["pending"],
                            tok["present"].astype(np.float32)], 1)
@@ -212,8 +212,9 @@ class Group:
         return None
 
     def inputs(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Every row's flat entity input, union mask and privileged block."""
-        x = to_flat(self.src.tokens(self.obs, self.pending_union()))
+        """Every row's flat entity input (laid out for the union's ACTORS, as every group's in one buffer), union mask and
+        privileged block."""
+        x = pad(to_flat(self.src.tokens(self.obs, self.pending_union())), self.src.ent.widths, ACTORS)
         return x, self.src.masks(self.info["mask"], self.obs), self.src.privileged(self.info["privileged"])
 
     def source_x(self) -> tuple[np.ndarray, np.ndarray]:

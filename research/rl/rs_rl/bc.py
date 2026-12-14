@@ -82,12 +82,14 @@ def fit(checkpoint: str, rows: list[dict[str, np.ndarray]], epochs: int = 3, lr:
         device: str = "cpu", seed: int = 0) -> tuple[dict, list[float]]:
     """A copy of [checkpoint] fitted to [rows]' union actions by maximum likelihood (EntityNet.evaluate under each row's
     mask): the checkpoint dict to save, and each epoch's mean negative log likelihood over the rows it kept."""
-    from .entity import Entity
+    from .entity import Entity, actors_of, pad
     from .mix import UNION
     from .unified import BOSS_TASK, DUEL_TASK, load_net, spaces
     ck = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    net = load_net(checkpoint, device, Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *ck.get("union", UNION))))  # the union its rows were put in (EntityPolicy's)
-    x = torch.from_numpy(np.concatenate([r["x"] for r in rows]).astype(np.float16))  # float32 a batch at a time
+    ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *ck.get("union", UNION)))  # the union its rows were put in (EntityPolicy's)
+    net = load_net(checkpoint, device, ent)
+    most = max(actors_of(ent.widths, r["x"].shape[1]) for r in rows)  # each task's rows laid out for the most actor tokens among them
+    x = torch.from_numpy(np.concatenate([pad(r["x"], ent.widths, most) for r in rows]).astype(np.float16))  # float32 a batch at a time
     m = torch.from_numpy(np.concatenate([r["mask"] for r in rows]))
     u = torch.from_numpy(np.concatenate([r["u"] for r in rows]).astype(np.int64))
     with torch.no_grad():  # a row whose action its masks close (a closed option's log probability the masks' floor) cannot be fitted

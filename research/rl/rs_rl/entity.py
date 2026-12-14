@@ -39,7 +39,11 @@ from __future__ import annotations
 
 import numpy as np
 
-ACTORS, CAP = 8, 3  # actor tokens (pvm_survival's eight slots; five before it); the reaction delay's cap (duel-macro-mixed-1's)
+# A space's rows hold BASE actor tokens, or one for each other fighter it shows where that is more (the team games show
+# every other player: Castle Wars its focus and 49 others); ACTORS is the most any space has, the target head's pointer
+# slots. A row is laid out for its own space's count (layout), so a duel or a boss pays for eight; rows of several
+# spaces in one batch are padded to the most among them (pad). CAP: the reaction delay's cap (duel-macro-mixed-1's)
+BASE, ACTORS, CAP = 8, 50, 3
 ITEM_KINDS = ("food", "combo", "brew", "restore", "super_attack", "super_strength", "super_defence", "ranging", "prayer", "antipoison")
 # R30 (d) appended the duel's tank (its build's defensive set on, no attack) and the granite maul's special twice in one
 # tick; the duel's dark bow special is spec_bow
@@ -119,8 +123,49 @@ def staying(stays, attacks, kinds, a):
     return stays[kinds, a[:, NAMES.index("errand")], a[:, NAMES.index("make")]] | attacks[kinds, a[:, NAMES.index("attack")]]
 
 
-TOKENS = ["self"] + ["actor"] * ACTORS + ["item"] * len(ITEM_KINDS) + ["area", "pending"]
+
+
+def tokens_of(actors: int) -> list[str]:
+    """The tokens of a row with [actors] actor tokens, in their order."""
+    return ["self"] + ["actor"] * actors + ["item"] * len(ITEM_KINDS) + ["area", "pending"]
+
+
+TOKENS = tokens_of(ACTORS)  # the most tokens a row has
 PENDING = CAP + 1 + CAP * sum(SIZES)
+
+
+def layout(widths: dict[str, int], actors: int = ACTORS) -> list[tuple[str, int]]:
+    """A flat row's parts (rs_rl.unified.to_flat's order) for [actors] actor tokens: each token type's features, then
+    which tokens are present."""
+    return [("self", widths["self"]), ("actor", actors * widths["actor"]), ("item", len(ITEM_KINDS) * widths["item"]),
+            ("area", widths["area"]), ("pending", widths["pending"]), ("present", len(tokens_of(actors)))]
+
+
+def actors_of(widths: dict[str, int], width: int) -> int:
+    """The actor tokens of a flat row [width] wide."""
+    rest = sum(w for _, w in layout(widths, 0))
+    n, left = divmod(width - rest, widths["actor"] + 1)
+    if left or n < 0:
+        raise ValueError(f"a flat row of {width} is no layout of {widths}")
+    return n
+
+
+def pad(x, widths: dict[str, int], actors: int):
+    """Flat rows [x] (numpy or torch) laid out for [actors] actor tokens: an added slot's columns zero, not present."""
+    have = actors_of(widths, x.shape[1])
+    if have == actors:
+        return x
+    if have > actors:
+        raise ValueError(f"rows with {have} actor tokens do not fit {actors}")
+    s, a, more = widths["self"], widths["actor"], actors - have
+    end = sum(w for _, w in layout(widths, have)[:-1])  # the present block's start
+    parts = [x[:, :s + have * a], None, x[:, s + have * a:end + 1 + have], None, x[:, end + 1 + have:]]
+    if isinstance(x, np.ndarray):
+        parts[1], parts[3] = np.zeros((len(x), more * a), x.dtype), np.zeros((len(x), more), x.dtype)
+        return np.concatenate(parts, 1)
+    import torch
+    parts[1], parts[3] = x.new_zeros(len(x), more * a), x.new_zeros(len(x), more)
+    return torch.cat(parts, 1)
 
 # Observation entries a source added after the union was first built (R30's terrain view): their columns go after every
 # other's in the union, whichever space names them first, so the union only grows at its end (the token network's
@@ -157,9 +202,9 @@ PVM_OVERHEAD = {0: 0, 3: 1, 2: 2, 1: 3, 5: 4}  # union overhead: pvm prayer
 PVM_SLOTS = 8
 PIT_GLOBAL = 8  # the pit entry's own columns before its slots
 # Clan Wars (the clanwars space, kind pvp_xwar; named to sort after pvp_xsteal): the pit's shape and heads over a war of
-# two clans. Its focus is actor 0, its seven nearest enemies (foe{k}_) actors 1-7 as the pit's slots, the union target
+# two clans. Its focus is actor 0, its enemies (foe{k}_, nearest first) actors 1.. as the pit's slots, the union target
 # choosing the focus as the pit's does; its walk is the pit's (toward the focus, the field's middle, away from it). Its
-# own columns and its seven nearest clanmates' slots (ally{k}_, after the enemies') are area columns.
+# own columns and its clanmates' slots (ally{k}_, after the enemies') are area columns.
 CL_GLOBAL = 10  # the clanwars entry's own columns before its enemies' slots
 # Fist of Guthix (the fog space, kind pvp_fog, R21): a duel on the game's ground. Its bandages are its food; its eight
 # two-tile steps are pvm_survival's step head; its walks to the Fist, the nearest dispenser and the nearest house's
@@ -188,10 +233,9 @@ WILD_FAMILIAR = {1: 4, 2: 3, 3: 2, 4: 6, 6: 5}  # union familiar option: wild ac
 # 0 keeps the focus, actor k + 1 makes the pit's slot k the focus (the pit's target k + 1). Its walk toward the focus,
 # to the pit's middle and away from the focus are the move head's adjacent, corner and away; it has no act head.
 PIT_MOVE = {1: 9, 5: 10, 6: 11}  # union move: pit walk (toward the focus, the pit's middle, away from the focus)
-PIT_SLOTS = 7
 # Castle Wars (the castlewars space, kind pvp_xcastle, R21; named to sort after pvp_wild, so the privileged blocks of the
 # kinds before it keep their offsets in a union with it): the pit's shape over two teams. Its focus is actor 0, the entry's
-# slots for the other players (teammates and enemies, a `teammate` column) actors 1-7, the union target choosing the
+# slots for the other players (teammates and enemies, a `teammate` column; every one the game has) actors 1.., the union target choosing the
 # focus as the pit's does. Its walk's options past the eight steps (toward the focus, away from it, the enemy's standard,
 # its own stand, its own standard where it is, the field's middle, its supply room, outside the enemy's large door,
 # inside its own, a catapult) are the goto head's ten, so the walk reads two heads (step, goto); its act head's twenty
@@ -216,11 +260,10 @@ SLOTTED = {"pvp_pit": ("pit", PIT_GLOBAL, "foe"), "pvp_xcastle": ("castlewars", 
 PVP = ("duel", "pvp_fog", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xwar")  # the kinds whose actor 0 is the duel's opponent entry
 MACRO_KINDS = ("duel", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xwar")  # duel_macro's fight heads
 # Stealing Creation (the stealingcreation space, kind pvp_xsteal, R21): its own entries, no duel_macro fight. Its other players
-# (the players entry's slots) are actors 0-6, the union target picks among them (actor k is its target k + 1), its
+# (the players entry's slots, every one the game has) are actors 0.., the union target picks among them (actor k is its target k + 1), its
 # fight's attack is the union's melee and its cast the union's ice (a standard spell); its steps are the step head, its
 # other walks the goto head, its acts the errand head and the kiln the make head, one to one. Its kind sorts after every
 # pvp_ kind, Castle Wars' pvp_xcastle too, so their privileged offsets stay.
-STEAL_SLOTS = 7
 STEAL_ITEMS = {"food": "food", "prayer": "potions"}
 # The Inferno (the pvm_inferno space, kind zuk, C7: TzKal-Zuk's task, the whole Inferno's too): pvm_survival's shape. Its
 # ten monster slots (InfernoRl.npcs: by kind, Zuk, the Jal-MejJak, the Yt-HurKot, Jad, the set's Jal-Zek and Jal-Xil, the
@@ -283,15 +326,21 @@ def _actor_cols(space: dict) -> list[list[str]]:
     kind = kind_of(space)
     if kind in SLOTTED:  # the focus, then the entry's slots (the pit's foe{k}_, Castle Wars' p{k}_)
         entry, _, pre = SLOTTED[kind]
-        return [[ALIAS.get(c, c) for c in _cols(space, "opponent")]] + [[c[len(f"{pre}{k}_"):] for c in _cols(space, entry) if c.startswith(f"{pre}{k}_")] for k in range(PIT_SLOTS)]
+        return [[ALIAS.get(c, c) for c in _cols(space, "opponent")]] + [[c[len(f"{pre}{k}_"):] for c in _cols(space, entry) if c.startswith(f"{pre}{k}_")] for k in range(_slots(space, entry, pre))]
     if kind in PVP:
         return [[ALIAS.get(c, c) for c in _cols(space, "opponent")]]
     if kind == "pvp_xsteal":  # the players entry's slots (p{k}_)
-        return [[c[len(f"p{k}_"):] for c in _cols(space, "players") if c.startswith(f"p{k}_")] for k in range(STEAL_SLOTS)]
+        return [[c[len(f"p{k}_"):] for c in _cols(space, "players") if c.startswith(f"p{k}_")] for k in range(_slots(space, "players", "p"))]
     cols = _cols(space, "npcs")
-    guards = [f"guard_{k}_" for k in range(1, ACTORS) if f"guard_{k}_alive" in cols]  # four; boss_team's six (the Six's brothers, the King's marauders)
-    prefixes = ["boss_"] + guards if kind == "boss" else [f"npc{k}_" for k in range(1, (ACTORS if kind == "zuk" else PVM_SLOTS) + 1)]
+    guards = [f"guard_{k}_" for k in range(1, BASE) if f"guard_{k}_alive" in cols]  # four; boss_team's six (the Six's brothers, the King's marauders)
+    prefixes = ["boss_"] + guards if kind == "boss" else [f"npc{k}_" for k in range(1, (BASE if kind == "zuk" else PVM_SLOTS) + 1)]
     return [[ALIAS.get(c[len(p):], c[len(p):]) for c in cols if c.startswith(p)] for p in prefixes]
+
+
+def _slots(space: dict, entry: str, pre: str) -> int:
+    """How many slots [entry] holds for the other players ({pre}{k}_present, k from 0): the team games show them all."""
+    cols = set(_cols(space, entry))
+    return next(k for k in range(len(cols) + 1) if f"{pre}{k}_present" not in cols)
 
 
 def _extra_entries(space: dict, known: set[str]) -> list[str]:
@@ -391,6 +440,9 @@ class Source:
         sc = _cols(space, "self")
         self.self_dst, self.self_src = np.array([ent.cols["self"].index(ALIAS.get(c, c)) for c in sc]), np.arange(len(sc))
         self.actor_map = [(np.array([ent.cols["actor"].index(c) for c in slot]), np.arange(len(slot))) for slot in _actor_cols(space)]
+        self.actors = max(BASE, len(self.actor_map))  # its rows' actor tokens (layout)
+        if self.actors > ACTORS:
+            raise ValueError(f"{name} shows {self.actors} actors: the target head points at {ACTORS} at most")
         ac = _area_cols(space)
         self.area_dst = np.array([ent.cols["area"].index(c) for c in ac])
         items = {"duel": DUEL_ITEMS, "boss": BOSS_ITEMS, "pvm": PVM_ITEMS, "pvp_fog": FOG_ITEMS, "pvp_hunter": DUEL_ITEMS, "pvp_wild": DUEL_ITEMS, "pvp_pit": DUEL_ITEMS, "pvp_xcastle": DUEL_ITEMS, "pvp_xwar": DUEL_ITEMS, "pvp_xsteal": STEAL_ITEMS, "zuk": ZUK_ITEMS}[self.kind]
@@ -413,31 +465,32 @@ class Source:
     # ---- observations ----
 
     def tokens(self, obs: dict[str, np.ndarray], pending: np.ndarray | None = None) -> dict[str, np.ndarray]:
-        """A batch of this space's observations as token features: self (N, S), actor (N, ACTORS, A), item (N, 10, I),
-        area (N, R), pending (N, P), and present (N, len(TOKENS)), which tokens exist (in TOKENS' order)."""
+        """A batch of this space's observations as token features: self (N, S), actor (N, its actors, A), item (N, 10, I),
+        area (N, R), pending (N, P), and present (N, its tokens), which tokens exist (in tokens_of's order)."""
         e = self.ent
         n = len(obs["self"])
         out = {k: np.zeros((n, e.widths[k]), np.float32) for k in ("self", "area", "pending")}
         out["self"][:, self.self_dst] = obs["self"][:, self.self_src]
-        actor = np.zeros((n, ACTORS, e.widths["actor"]), np.float32)
-        present = np.zeros((n, len(TOKENS)), bool)
+        na = self.actors
+        actor = np.zeros((n, na, e.widths["actor"]), np.float32)
+        present = np.zeros((n, len(tokens_of(na))), bool)
         present[:, 0] = True
         if self.kind in PVP:
             dst, src = self.actor_map[0]
             actor[:, 0, dst] = obs["opponent"][:, src]
             actor[:, 0, 0] = 1.0  # fog: the token stays while the opponent shelters in a house (its visible column 0)
             mini = [obs[MINI[self.kind][0]]] if self.kind in MINI else []
-            if self.kind in SLOTTED:  # the slots to actors 1-7 (each its own present column), the game's other columns to the area
+            if self.kind in SLOTTED:  # the slots to actors 1.. (each its own present column), the game's other columns to the area
                 entry, glob, _ = SLOTTED[self.kind]
-                end = glob + PIT_SLOTS * len(self.actor_map[1][1])
-                slots = obs[entry][:, glob:end].reshape(n, PIT_SLOTS, -1)
+                end = glob + (len(self.actor_map) - 1) * len(self.actor_map[1][1])
+                slots = obs[entry][:, glob:end].reshape(n, len(self.actor_map) - 1, -1)
                 for k, (dst, src) in enumerate(self.actor_map[1:]):
                     actor[:, 1 + k, dst] = slots[:, k, src]
                 mini = [obs[entry][:, :glob], obs[entry][:, end:]]
             area = np.concatenate([obs["game"], obs["events"]] if self.kind == "pvp_fog" else [obs["kit"], obs["fight"], obs["events"]] + mini
                                   + [obs[e] for e in NEWEST if e in self.entries], 1)
-        elif self.kind == "pvp_xsteal":  # the slots to actors 0-6 (each its own present column), the arena to the area
-            slots = obs["players"].reshape(n, STEAL_SLOTS, -1)
+        elif self.kind == "pvp_xsteal":  # the slots to actors 0.. (each its own present column), the arena to the area
+            slots = obs["players"].reshape(n, len(self.actor_map), -1)
             for k, (dst, src) in enumerate(self.actor_map):
                 actor[:, k, dst] = slots[:, k, src]
             area = obs["sc"]
@@ -457,7 +510,7 @@ class Source:
             area = np.concatenate([obs["general"], obs["events"]] + ([obs["familiar"]] if self.familiar else []) + more, 1)
         out["area"][:, self.area_dst] = area
         out["actor"] = actor
-        present[:, 1:1 + ACTORS] = actor[:, :, 0] > 0
+        present[:, 1:1 + na] = actor[:, :, 0] > 0
         item = np.zeros((n, len(ITEM_KINDS), e.widths["item"]), np.float32)
         for k in range(len(ITEM_KINDS)):
             item[:, k, k] = 1.0
@@ -465,13 +518,13 @@ class Source:
             item[:, k, -1] = obs["self"][:, c]
             if self.familiar and k == ITEM_KINDS.index("food"):
                 item[:, k, -1] += obs["familiar"][:, self.mantas_col]
-            present[:, 1 + ACTORS + k] = True
+            present[:, 1 + na + k] = True
         if self.kind == "pvm":  # the boost doses: ranging with the crossbow, super strength with the beast's melee kit
             melee = self.melee(obs)
             for kind, rows in (("ranging", ~melee), ("super_strength", melee)):
                 k = ITEM_KINDS.index(kind)
                 item[rows, k, -1] = obs["self"][rows, self.boost_col]
-                present[rows, 1 + ACTORS + k] = True
+                present[rows, 1 + na + k] = True
         out["item"] = item
         if pending is not None:
             out["pending"][:] = pending
@@ -528,7 +581,7 @@ class Source:
                     u["move"][:, k] = w[:, s]
                 if self.kind in SLOTTED:  # the target over the slots; Castle Wars' act head on the familiar head, no leave
                     u["leave"][:, 0] = 1
-                    u["target"][:, 2:2 + PIT_SLOTS] = m["target"][:, 1:]
+                    u["target"][:, 2:1 + m["target"].shape[1]] = m["target"][:, 1:]
                     for k, s in fams.items():
                         u["familiar"][:, k] = m[ACT_HEAD[self.kind]][:, s]
                     if self.kind == "pvp_xcastle":
@@ -548,7 +601,7 @@ class Source:
         elif self.kind == "pvp_xsteal":
             go, act, f = m["go"], m["act"], m["fight"]
             u["attack"][:, 0], u["attack"][:, ATTACKS.index("melee")], u["attack"][:, ATTACKS.index("magic_ice")] = f[:, 0], f[:, 1], f[:, 2]
-            u["target"][:, :1 + STEAL_SLOTS] = m["target"]
+            u["target"][:, :m["target"].shape[1]] = m["target"]
             u["overhead"][:, :4] = m["prayer"][:, :4]
             u["overhead"][:, 5] = m["prayer"][:, 4]
             u["boost"][:, 0], u["farcast"][:, 0], u["inventory"][:, 0], u["leave"][:, 0] = 1, 1, 1, 1
@@ -601,11 +654,11 @@ class Source:
         elif self.kind == "zuk":
             a = m["attack"]
             u["attack"][:, 0] = a[:, 0]
-            u["attack"][:, ZUK_ATTACK] = a[:, 1:1 + ACTORS].any(1)
+            u["attack"][:, ZUK_ATTACK] = a[:, 1:1 + BASE].any(1)
             u["attack"][:, ZUK_SPEC] = m["special"][:, 1]
             u["attack"][:, ZUK_HOLD] = a[:, ZUK_SLOTS + 1]
             u["target"][:, 0] = 1
-            u["target"][:, 1:] = a[:, 1:1 + ACTORS]
+            u["target"][:, 1:1 + BASE] = a[:, 1:1 + BASE]
             for k, s in PVM_OVERHEAD.items():
                 u["overhead"][:, k] = m["prayer"][:, s]
             u["boost"] = m["boost"]
@@ -706,7 +759,7 @@ class Source:
             out[:, col["act"]] = a[:, NAMES.index("errand")]
             out[:, col["make"]] = a[:, NAMES.index("make")]
             out[:, col["fight"]] = np.select([att == ATTACKS.index("melee"), att == ATTACKS.index("magic_ice")], [1, 2], 0)
-            out[:, col["target"]] = np.where(tgt <= STEAL_SLOTS, tgt, 0)
+            out[:, col["target"]] = np.where(tgt <= len(self.actor_map), tgt, 0)
             out[:, col["prayer"]] = np.select([ov <= 3, ov == 5], [ov, 4], 0)
         elif self.kind == "pvp_fog":
             out[:, col["attack"]] = np.select([att == 0, att <= 2, att == 3, att <= 8], [0, 1, 2, 3], 0)
@@ -729,7 +782,7 @@ class Source:
             out[:, col["consume"]] = np.select(pick, [1, 2, 3, 4], 0)
             out[:, col["move"]] = a[:, NAMES.index("step")]
         elif self.kind == "zuk":
-            hit = (tgt >= 1) & (tgt <= ACTORS) & ((att == ZUK_ATTACK) | (att == ZUK_SPEC))
+            hit = (tgt >= 1) & (tgt <= BASE) & ((att == ZUK_ATTACK) | (att == ZUK_SPEC))
             out[:, col["attack"]] = np.select([hit, att == ZUK_HOLD], [tgt, ZUK_SLOTS + 1], 0)
             out[:, col["special"]] = (att == ZUK_SPEC).astype(np.int64)
             out[:, col["weapon"]] = a[:, NAMES.index("set")]
@@ -823,7 +876,7 @@ class Source:
             u[:, 5] = (c == 1).astype(np.int64)
             u[:, NAMES.index("step")] = h("move")
         elif self.kind == "zuk":
-            att, seen = h("attack"), (h("attack") >= 1) & (h("attack") <= ACTORS)
+            att, seen = h("attack"), (h("attack") >= 1) & (h("attack") <= BASE)
             u[:, 0] = np.select([att == ZUK_SLOTS + 1, h("special") == 1, seen], [ZUK_HOLD, ZUK_SPEC, ZUK_ATTACK], 0)
             u[:, 1] = np.select([seen, att == ZUK_SLOTS + 1], [att, 1], 0)  # the hold's target is actor 0's, unread
             u[:, 2] = lut({v: k for k, v in PVM_OVERHEAD.items()}, 5)[h("prayer")]

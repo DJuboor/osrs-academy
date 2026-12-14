@@ -31,7 +31,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from .entity import ACTORS, ITEM_KINDS, SIZES
+from .entity import ACTORS, ITEM_KINDS, SIZES, actors_of
 from .moe import Heads, split_widths
 from .nets import BINS, VMAX, VMIN, RunningNorm, hl_gauss, mlp
 
@@ -52,8 +52,7 @@ class EgoNet(nn.Module):
         self.config = dict(net="ego", widths=widths, priv=priv, width=width, critic=critic, value=value, span=span, actors=ACTORS, sizes=list(SIZES))
         if names is not None:  # its columns' and heads' names (Entity.names), so a later union widens it by name
             self.config["names"] = names
-        at = np.cumsum([0] + [w for _, w in split_widths(widths)])
-        self.cut = {k: (int(at[i]), int(at[i + 1])) for i, (k, _) in enumerate(split_widths(widths))}
+        self.widths, self.cuts = widths, {}
         self.own, self.hl, self.span = critic == "own", value == "hl", span  # span: the returns the classes cover, +-
         self.ego_in = widths["self"] + 2 * len(ITEM_KINDS) + widths["area"] + widths["pending"]
         self.norm_ego, self.norm_ent, self.norm_priv = RunningNorm(self.ego_in), RunningNorm(widths["actor"]), RunningNorm(priv)
@@ -71,16 +70,25 @@ class EgoNet(nn.Module):
         self.register_buffer("centers", torch.linspace(VMIN, VMAX, BINS))
         self.aux = torch.zeros(())  # the token network's load-balancing loss: none here
 
+    def cut(self, width: int) -> tuple[int, dict[str, tuple[int, int]]]:
+        """The actor tokens of a flat row [width] wide and where its parts are (entity.layout)."""
+        if width not in self.cuts:
+            n = actors_of(self.widths, width)
+            at = np.cumsum([0] + [w for _, w in split_widths(self.widths, n)])
+            self.cuts[width] = n, {k: (int(at[i]), int(at[i + 1])) for i, (k, _) in enumerate(split_widths(self.widths, n))}
+        return self.cuts[width]
+
     def split(self, x: torch.Tensor, slots: torch.Tensor | None = None) -> Parts:
         """A flat row's parts: the fighter's own columns (self, each item kind's amount and whether it is carried, area,
-        pending), the entities at [slots] (default every actor slot), and which of those are there."""
+        pending), the entities at [slots] (default every actor slot its rows hold), and which of those are there."""
         b = len(x)
-        part = lambda k: x[:, self.cut[k][0]:self.cut[k][1]]  # noqa: E731
+        n, cut = self.cut(x.shape[1])
+        part = lambda k: x[:, cut[k][0]:cut[k][1]]  # noqa: E731
         present = part("present") > 0.5
-        carried = present[:, 1 + ACTORS:1 + ACTORS + len(ITEM_KINDS)].to(x.dtype)
+        carried = present[:, 1 + n:1 + n + len(ITEM_KINDS)].to(x.dtype)
         amount = part("item").reshape(b, len(ITEM_KINDS), -1)[:, :, -1] * carried
         ego = torch.cat([part("self"), amount, carried, part("area"), part("pending")], 1)
-        ent, has = part("actor").reshape(b, ACTORS, -1), present[:, 1:1 + ACTORS]
+        ent, has = part("actor").reshape(b, n, -1), present[:, 1:1 + n]
         if slots is not None:
             ent, has = ent.index_select(1, slots), has.index_select(1, slots)
         return ego, ent, has
@@ -92,7 +100,8 @@ class EgoNet(nn.Module):
 
     def torso(self, parts: Parts, slots: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
         """What every head reads (the fighter's vector, then what it attends to among the entities: zero with none
-        there), and each actor slot's embedding for the pointer (zero for a slot that was not run)."""
+        there), and each of the union's ACTORS slots' embedding for the pointer (zero for a slot that was not run or
+        that the rows do not hold)."""
         ego, ent, has = parts
         b, n = ent.shape[:2]
         e, t = self.ego(ego), self.ent(ent)
@@ -103,6 +112,8 @@ class EgoNet(nn.Module):
         if slots is not None:  # each slot's place among the ones run; one past them (the zero row) for the rest
             at = slots.new_full((ACTORS,), n).scatter(0, slots, torch.arange(n, device=slots.device))
             t = torch.cat([t, t.new_zeros(b, 1, ENT)], 1).index_select(1, at)
+        elif n < ACTORS:
+            t = torch.cat([t, t.new_zeros(b, ACTORS - n, ENT)], 1)
         return torch.cat([e, att], 1), t
 
     def critic_out(self, s: torch.Tensor | None, parts: Parts, priv: torch.Tensor) -> torch.Tensor:
@@ -198,7 +209,7 @@ def widen(sd: dict, old: dict, new: dict) -> dict:
     it. Every old head draws as it did."""
     on, nw = old["names"], new["names"]
     o_heads, n_heads = [h for h, _ in on["heads"]], [h for h, _ in nw["heads"]]
-    if old["actors"] != new["actors"] or [h for h in n_heads if h in o_heads] != o_heads or o_heads[:2] != n_heads[:2]:
+    if old["actors"] > new["actors"] or [h for h in n_heads if h in o_heads] != o_heads or o_heads[:2] != n_heads[:2]:
         raise ValueError(f"not a widening: heads {o_heads} -> {n_heads}, actors {old['actors']} -> {new['actors']}")
     io, inn = input_names(on), input_names(nw)
 
