@@ -1772,7 +1772,7 @@ def test_castle_wars_games_capture_pay_both_teams_and_start_over():
     env = KernelCastleWarsEnv(8, seats=4, threads=1, reset_args={"game_ticks": 700})
     obs, info = env.reset(seed=5)
     assert obs["castlewars"].shape == (8, 74 + 19 * 7) and info["mask"]["walk"].shape == (8, 19)
-    plan, heads = castlewars_policy(), [h for h, _ in CW_HEADS]
+    plan, heads = castlewars_policy(for_task(load_contract(), "castlewars")), [h for h, _ in CW_HEADS]
     rng, games, captures, paid = np.random.default_rng(1), 0, 0, np.zeros(8)
     for _ in range(1600):
         acts = plan(info["mask"], rng, obs)
@@ -1804,7 +1804,7 @@ def test_castle_wars_mixes_game_sizes_with_one_entry_width_and_teams_on_one_draw
     obs, info = env.reset(seed=2)
     assert env.groups == [(0, 40, 4), (40, 40, 20)] and obs["castlewars"].shape == (80, 74 + 19 * 7)
     assert env.game_first.tolist() == [2 * (p // 2) for p in range(20)] + [20] * 10 + [30] * 10
-    plan, rng, ended = castlewars_policy(), np.random.default_rng(0), np.zeros(80, bool)
+    plan, rng, ended = castlewars_policy(for_task(load_contract(), "castlewars")), np.random.default_rng(0), np.zeros(80, bool)
     for _ in range(260):
         obs, rew, term, trunc, info = env.step(plan(info["mask"], rng, obs))
         ended |= term
@@ -1892,7 +1892,7 @@ def test_castle_wars_carrying_drills_are_won_by_carrying_the_standard_home():
     for drill, ticks in (("home", 50), ("field", 200), ("carry", 300), ("take", 320), ("raid", 500), ("go", 700)):
         env = KernelCastleWarsEnv(32, seats=8, threads=1, roles="drawn", reset_args={"drill": drill})
         obs, info = env.reset(seed=7)
-        plan, rng, captures, goals, home, raid = castlewars_policy(), np.random.default_rng(0), 0, 0, 0, 0
+        plan, rng, captures, goals, home, raid = castlewars_policy(for_task(load_contract(), "castlewars")), np.random.default_rng(0), 0, 0, 0, 0
         for _ in range(ticks + 20):  # past the drill's clock
             carrying = obs["castlewars"][:, carry] > 0.5
             assert not info["mask"]["act"][carrying, 15].any(), drill  # the standard's drop shut in a carrying drill

@@ -139,8 +139,8 @@ def cw_plan(raw: torch.Tensor, m: torch.Tensor) -> tuple[torch.Tensor, torch.Ten
     to its option 0, so only the plan's heads carry the loss."""
     cols = cw_columns()
     cw = raw[:, CW_AT:CW_AT + len(cols)]
-    slots = cw[:, 74:74 + 7 * 19].reshape(len(cw), 7, 19)
-    near = ((slots[:, :, 2] > 0.5) & (slots[:, :, 6] * 32 <= 2)).any(1)
+    focus, distance = ([i for i, c in enumerate(cols) if c[:1] == "p" and c.split("_", 1)[0][1:].isdigit() and c.endswith(f"_{x}")] for x in ("focus", "distance"))
+    near = ((cw[:, focus] > 0.5) & (cw[:, distance] * 32 <= 2)).any(1)
     ms = list(m.split(SIZES, -1))
     goto, errand, attack, step = (NAMES.index(h) for h in ("goto", "errand", "attack", "step"))
     roles = cw[:, [cols.index(c) for c in cols if c.startswith("role_")]]
