@@ -92,6 +92,24 @@ def test_a_strong_entrants_interval_holds_its_point_when_a_third_of_its_games_ar
     assert lo <= elo(h2h)["a"] <= hi
 
 
+def test_an_interval_holds_its_point_when_one_opponent_draws_more_than_the_fit_allows():
+    from rs_rl.record import elo, elo_ci
+    # Given a Bench cell's games: the panel's own, its ratings held, and the policy's, half of them drawn against the
+    # one opponent that never fights back (bounty-hunter's donut), which the fit says it beats 99 times in 100
+    panel = {"baseline": {"sparring": [109, 19, 0], "starter": [87, 41, 0], "rando": [118, 10, 0], "lagged": [110, 18, 0], "donut": [123, 5, 0]},
+             "starter": {"rando": [128, 0, 0], "lagged": [36, 92, 0], "donut": [126, 2, 0]}, "rando": {"lagged": [6, 122, 0], "donut": [1, 15, 112]},
+             "lagged": {"donut": [128, 0, 0]}, "sparring": {"starter": [91, 37, 0], "rando": [117, 11, 0], "lagged": [55, 73, 0], "donut": [115, 13, 0]}}
+    h2h = panel | {"policy": {"donut": [63, 0, 65], "baseline": [100, 28, 0], "starter": [105, 23, 0], "sparring": [110, 18, 0],
+                              "lagged": [117, 11, 0], "rando": [127, 1, 0]}}
+    held = elo(panel)
+    # Then its interval holds its own rating (redrawing that pair's draws at their share put it at [996, 1058] under 1080)
+    lo, hi = elo_ci(h2h, fixed=held)["policy"]
+    assert lo <= elo(h2h, fixed=held)["policy"] <= hi
+    # And fitted all together, as the board fits its round robin, every entrant's does (the passive pair's above theirs)
+    r, ci = elo(h2h), elo_ci(h2h)
+    assert all(ci[n][0] <= r[n] <= ci[n][1] for n in r), {n: (r[n], ci[n]) for n in r}
+
+
 def test_a_ratings_95_interval_holds_the_true_rating_about_95_times_in_100():
     import numpy as np
     from rs_rl.record import elo_ci

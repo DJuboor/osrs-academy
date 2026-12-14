@@ -247,6 +247,11 @@ def elo_ci(h2h: dict[str, dict[str, list[int]]], anchor: str = "baseline", reps:
                 # the decided games' win chance that keeps the pair's expected score at pa with its draws worth half:
                 # drawing them at pa itself pulled a pair with many draws toward even, and a strong entrant's
                 # interval fell below its own point (duel-step-1 u300 on the PvP pool: 1091 [1054, 1090])
+                # A pair drawn more than its win chance allows (a strong side drawing half its games against a
+                # passive opponent it beats 99 in 100) redraws with only as many draws as that chance leaves room for:
+                # clipping its decided games' chance instead dropped the pair's expected score below pa, every
+                # resample's fit fell with it, and the rating sat above its own interval (bounty-hunter 1080 [1002, 1058])
+                d = min(d, 2 * min(pa, 1 - pa))
                 q = float(np.clip((pa - d / 2) / (1 - d), 0.0, 1.0)) if d < 1 else 0.5
                 boot.setdefault(a, {})[b] = list(rng.multinomial(n, [(1 - d) * q, (1 - d) * (1 - q), d]))
         for nm, v in elo(boot, anchor, fixed=fixed).items():
