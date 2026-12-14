@@ -42,7 +42,8 @@ let IFACES: Record<number, unknown> | null = null;
 // an item whose sprite is missing shows its name instead (the layout's onerror handler; the page's policy allows it by hash)
 (window as any).academyImgFail = (img: HTMLImageElement) => img.replaceWith(Object.assign(document.createElement("span"), { className: "nm", textContent: img.dataset.nm || "?" }));
 
-/** The tabs [d] has something for: the pack and worn items when shown, levels when known, a familiar's pack when it has one. */
+/** The tabs [d] has something for: the pack and worn items when shown, levels when known, a familiar's pack when it is a
+ *  beast of burden. */
 export function tabsOf(d?: PanelData | null): Tab[] {
     if (!d) return [];
     return TABS.filter(
@@ -50,7 +51,9 @@ export function tabsOf(d?: PanelData | null): Tab[] {
             (tab === "inventory" && !!d.inventory) ||
             (tab === "skills" && !!d.skills) ||
             (tab === "worn" && !!d.worn) ||
-            (tab === "familiar" && !!d.familiar),
+            // a beast of burden's store only: the server sends a familiar's items where the game gives it one
+            // (content.skill.summoning.BurdenBeast), none for one that carries nothing (a unicorn, a titan)
+            (tab === "familiar" && Array.isArray(d.familiar?.items)),
     ).map((t) => t.tab);
 }
 
