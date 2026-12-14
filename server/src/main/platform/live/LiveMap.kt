@@ -335,7 +335,7 @@ object LiveMap {
     /**
      * /api/map/player: one character's panels as they were [DELAY_MS] ago (skills with level, boosted level and xp,
      * combat level and total; `worn` and `inventory` as the side panel has them, and the `familiar` out with what it
-     * carries, unless the character keeps its bank private: then `private` and none), or null for a character not on the
+     * carries (`items` null for one that is no beast of burden), unless the character keeps its bank private: then `private` and none), or null for a character not on the
      * map then. Never the bank.
      */
     fun player(name: String, now: Long = System.currentTimeMillis()): Map<String, Any?>? {
@@ -348,8 +348,9 @@ object LiveMap {
             fun item(a: IntArray, slot: Int) = a[2 * slot].takeIf { it >= 0 }?.let { mapOf("id" to it, "name" to Academy.itemName(it), "count" to a[2 * slot + 1]) }
             out["worn"] = Views.SLOTS.mapValues { (_, slot) -> item(p.worn, slot) }
             out["inventory"] = (0 until p.inventory.size / 2).mapNotNull { s -> item(p.inventory, s)?.let { mapOf("slot" to s) + it } }
+            // a beast of burden's store, null for a familiar with none (only a BurdenBeast has slots in [Panel.pack])
             if (p.familiar >= 0) out["familiar"] = mapOf("id" to p.familiar, "name" to core.cache.def.impl.NPCDefinition.forId(p.familiar).name,
-                "items" to (0 until p.pack.size / 2).mapNotNull { s -> item(p.pack, s)?.let { mapOf("slot" to s) + it } })
+                "items" to p.pack.takeIf { it.isNotEmpty() }?.let { a -> (0 until a.size / 2).mapNotNull { s -> item(a, s)?.let { mapOf("slot" to s) + it } } })
         }
         return out
     }

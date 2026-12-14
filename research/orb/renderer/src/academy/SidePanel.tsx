@@ -42,7 +42,8 @@ let IFACES: Record<number, unknown> | null = null;
 // an item whose sprite is missing shows its name instead (the layout's onerror handler; the page's policy allows it by hash)
 (window as any).academyImgFail = (img: HTMLImageElement) => img.replaceWith(Object.assign(document.createElement("span"), { className: "nm", textContent: img.dataset.nm || "?" }));
 
-/** The tabs [d] has something for: the pack and worn items when shown, levels when known, a familiar's pack when it has one. */
+/** The tabs [d] has something for: the pack and worn items when shown, levels when known, a familiar's pack when it is a
+ *  beast of burden. */
 export function tabsOf(d?: PanelData | null): Tab[] {
     if (!d) return [];
     return TABS.filter(
@@ -50,7 +51,9 @@ export function tabsOf(d?: PanelData | null): Tab[] {
             (tab === "inventory" && !!d.inventory) ||
             (tab === "skills" && !!d.skills) ||
             (tab === "worn" && !!d.worn) ||
-            (tab === "familiar" && !!d.familiar),
+            // a beast of burden's store only: the server sends a familiar's items where the game gives it one
+            // (content.skill.summoning.BurdenBeast), none for one that carries nothing (a unicorn, a titan)
+            (tab === "familiar" && Array.isArray(d.familiar?.items)),
     ).map((t) => t.tab);
 }
 
@@ -101,7 +104,7 @@ function Contents({ d, tab, ready }: { d: PanelData; tab: Tab; ready: boolean })
  *  1209 prayer's) emptied from the top as [v]'s current falls from its maximum, the icon on it (1197, 1198) and the
  *  number in the frame's box, green at full through yellow to red at empty. */
 const ORBS = { hp: { label: "Hitpoints", fill: 1208, icon: 1197 }, prayer: { label: "Prayer", fill: 1209, icon: 1198 } };
-const Orb = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
+export const Orb = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
     const [c, m] = v ?? [0, 0];
     const f = m ? Math.max(0, Math.min(1, c / m)) : 0;
     const o = ORBS[kind];

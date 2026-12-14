@@ -1,4 +1,5 @@
 import { CacheIndex } from "../cache/CacheIndex";
+import { RemoteStore } from "../cache/store/RemoteStore";
 import { ByteBuffer } from "../io/ByteBuffer";
 import { TextureCombineMode } from "./TextureCombineMode";
 import { TextureLoader } from "./TextureLoader";
@@ -208,6 +209,24 @@ export class ProceduralTextureLoader implements TextureLoader {
 
     getTextureIds(): number[] {
         return this.textureIds;
+    }
+
+    /** academy: the archives (RemoteStore keys) that drawing [ids]' textures reads: their sprites and those of the
+     *  textures they draw from, found from the textures' own lists rather than by drawing each. */
+    academySpriteArchives(ids: number[]): number[] {
+        const out = new Set<number>();
+        const seen = new Set<number>();
+        const todo = [...ids];
+        while (todo.length) {
+            const id = todo.pop()!;
+            if (seen.has(id)) continue;
+            seen.add(id);
+            const t = this.getTexture(id)?.proceduralTexture;
+            if (!t) continue;
+            for (const sprite of t.spriteDependencies) out.add(RemoteStore.key(this.spriteIndex.id, sprite));
+            todo.push(...t.textureDependencies);
+        }
+        return [...out];
     }
 
     getTextureIndex(id: number): number {

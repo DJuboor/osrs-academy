@@ -68,12 +68,8 @@ export abstract class MapViewerRenderer<T extends MapSquare = MapSquare> extends
             this.mapViewer.mapFileIndex,
             SceneBuilder.fillEmptyTerrain(this.mapViewer.loadedCache.info),
         );
-        this.mapManager.update(
-            this.mapViewer.camera,
-            this.stats.frameCount,
-            this.mapViewer.renderDistance,
-            this.mapViewer.unloadDistance,
-        );
+        // academy: no squares queued here around the camera's starting place: the first frame asks for those it looks
+        // at, once the live map or a replay has put the camera there (else a replay's fight waits behind nine of Lumbridge's)
     }
 
     getControls(): Schema {
