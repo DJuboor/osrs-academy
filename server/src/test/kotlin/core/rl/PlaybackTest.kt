@@ -52,6 +52,23 @@ class PlaybackTest {
         }
     }
 
+    @Test fun aCallSentAgainPlaysNothingAndTheEndHoldsPastItsLastFrame() {
+        KernelEpisodeGoldenTest().setup()
+        LockstepTest.lockstep {
+            k.tool("env_reset", "players" to listOf("rlpb1"), "task" to "boss_seat_hour", "general" to "graardor", "seed" to 0L, "one_trip" to true, "familiar" to "none")
+            val rec = record("tape_graardor.json.gz")
+            val frames = (rec["frames"] as List<*>).size
+            val first = k.tool("env_playback", "record" to rec, "players" to listOf("rlpb1"))["at"] as Number
+            assertEquals(first.toInt() + 5, k.tool("env_playback", "ticks" to 5, "from" to first)["at"], "a chunk plays its frames")
+            assertEquals(first.toInt() + 5, k.tool("env_playback", "ticks" to 5, "from" to first)["at"], "the same chunk sent again plays none")
+            val end = k.tool("env_playback", "ticks" to frames + 10)
+            assertEquals(listOf(frames, true), listOf(end["at"], end["done"]), "the record played to its last frame")
+            assertEquals(frames, k.tool("env_playback", "ticks" to 5, "players" to listOf("rlpb1"))["at"], "a call past the end plays nothing")
+            k.tool("env_playback", "end" to true, "players" to listOf("rlpb1"))
+            assertEquals(true, k.tool("env_playback", "end" to true, "players" to listOf("rlpb1"))["done"], "an end sent again ends nothing more")
+        }
+    }
+
     @Test fun castleWarsGradedGameEndsWithItsScoreHitpointsAndBarricades() {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         Castle.ready()

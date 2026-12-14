@@ -53,8 +53,14 @@ def test_a_cave_and_a_team_boss_record_their_graded_trip(task):
     assert len(rec["frames"]) == rec["ticks"] and hits and all(e[1] < len(rec["frames"][-1]["a"]) for e in hits)
 
 
-def test_stealing_creations_record_names_its_seats_players_and_its_familiar_places_empty():
+def test_stealing_creations_record_names_its_seats_and_familiar_places_and_stays_in_its_arena():
     rec = tape.graded("stealing-creation", baseline("stealing-creation"), baseline("stealing-creation"), practice("stealing-creation"))
     first = rec["frames"][0]["n"]
     assert sorted(int(k) for k, v in first.items() if v[0] == -1) == list(range(rec["seats"]))
     assert all(v[0] != -1 for k, v in first.items() if int(k) >= rec["seats"])
+    # the fight starts in the arena (where a world stages it, its tiles the arena's own), not at the camp it was kitted in
+    a, b = rec["frames"][0]["a"], rec["frames"][1]["a"]
+    assert all(max(abs(a[i][0] - b[i][0]), abs(a[i][1] - b[i][1])) <= 2 for i in range(rec["seats"]))
+    # and ends there: the game's end sends the seats to the camp, which is the map's tile, not the arena's
+    end, before = rec["frames"][-1]["a"], rec["frames"][-2]["a"]
+    assert all(end[i][:3] == before[i][:3] for i in range(rec["seats"]))
