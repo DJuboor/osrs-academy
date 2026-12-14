@@ -709,7 +709,7 @@ def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_
     serve.Handler.research = root
     try:
         page = ask(base + "/research")[2].decode()
-        assert block not in page and 'class="bench"' in page
+        assert block not in page and 'rs-board' in page
         # When a release is placed there (research/rl/rs_rl/release.py's layout)
         name, weights = "r39-v4p-s2-u01114", bytes(range(256)) * 8
         entry = {"name": name, "file": f"models/{name}.pt", "bytes": len(weights), "sha256": "ab" * 32, "commit": "abc1234", "tasks": ["jad"],
