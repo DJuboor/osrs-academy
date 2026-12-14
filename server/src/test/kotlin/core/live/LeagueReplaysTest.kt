@@ -220,6 +220,32 @@ class LeagueReplaysTest {
     }
 
     @Test
+    fun aCastleWarsSceneKeepsEachStandardOnTheTickItMoves() {
+        root()
+        val seat = TestUtils.getMockPlayer("cwflagseat")
+        val g = content.minigame.castlewars.CastleWarsGame
+        val zamorak = content.minigame.castlewars.CastleWarsTeam.ZAMORAK
+        try {
+            // Given a Castle Wars scene with both standards on their stands
+            val s = LeagueReplays.record(listOf("cwflagseat"), mapOf("task" to "castle-wars", "bot" to "tick"))
+            LeagueReplays.tick(listOf(seat))
+            // When the seat takes Zamorak's standard and holds it a tick
+            g.flagState[zamorak] = content.minigame.castlewars.FlagState.TAKEN; g.flagCarrier[zamorak] = seat
+            LeagueReplays.tick(listOf(seat)); LeagueReplays.tick(listOf(seat))
+            LeagueReplays.finish(s.id, null, 0.0, null)
+            LeagueReplays.flush()
+            // Then the first frame has both on their stands, the next Zamorak's carried by the seat, and the one after no change
+            val frames = (JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>)["frames"] as List<Map<String, Any?>>
+            assertEquals(mapOf("Saradomin" to mapOf("state" to "stand"), "Zamorak" to mapOf("state" to "stand")), frames[0]["f"])
+            assertEquals(mapOf("Saradomin" to mapOf("state" to "stand"), "Zamorak" to mapOf("state" to "carried", "by" to "cwflagseat")), frames[1]["f"])
+            assertNull(frames[2]["f"])
+        } finally {
+            g.flagState[zamorak] = content.minigame.castlewars.FlagState.SAFE; g.flagCarrier.clear()
+            seat.close()
+        }
+    }
+
+    @Test
     fun aBuiltArenaKeepsEachChunksTemplate() {
         root()
         val seat = TestUtils.getMockPlayer("arenaseat")

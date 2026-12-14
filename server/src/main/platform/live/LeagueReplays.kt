@@ -289,6 +289,8 @@ object LeagueReplays {
         var scenery: Map<String, Any>? = null
         /** the team game's score kept last */
         var score: Map<String, Int>? = null
+        /** the team game's standards kept last ([standards]) */
+        var standards: Map<String, Map<String, Any>>? = null
         var start = System.currentTimeMillis()
         /** the frame count it stops at once the fight is over ([FALL] past it) */
         var stopAt = Int.MAX_VALUE
@@ -330,6 +332,20 @@ object LeagueReplays {
         if (s.meta["task"] != "castle-wars" || !content.minigame.castlewars.CastleWarsGame.running) return null
         val now = content.minigame.castlewars.CastleWarsTeam.values().associate { it.teamName to content.minigame.castlewars.CastleWarsGame.score.getValue(it) }
         return now.takeIf { it != s.score }?.also { s.score = it }
+    }
+
+    /** A Castle Wars run's standards by team (Saradomin's first) on the tick one changed, else null: each on its stand
+     *  (`{"state": "stand"}`), carried (`{"state": "carried", "by": <the carrier's entity name>}`) or dropped on a tile
+     *  (`{"state": "dropped", "x", "y", "z"}`). */
+    private fun standards(s: Scene): Map<String, Map<String, Any>>? {
+        if (s.meta["task"] != "castle-wars") return null
+        val g = content.minigame.castlewars.CastleWarsGame
+        val now = content.minigame.castlewars.CastleWarsTeam.values().associate { t -> t.teamName to when (g.flagState.getValue(t)) {
+            content.minigame.castlewars.FlagState.SAFE -> mapOf<String, Any>("state" to "stand")
+            content.minigame.castlewars.FlagState.TAKEN -> g.flagCarrier[t]?.let { mapOf<String, Any>("state" to "carried", "by" to Live.key(it)) } ?: mapOf("state" to "stand")
+            content.minigame.castlewars.FlagState.DROPPED -> g.droppedAt(t)?.let { mapOf<String, Any>("state" to "dropped", "x" to it.x, "y" to it.y, "z" to it.z) } ?: mapOf("state" to "stand")
+        } }
+        return now.takeIf { it != s.standards }?.also { s.standards = it }
     }
 
     /** [r] and the built regions in its borders. */
@@ -409,7 +425,7 @@ object LeagueReplays {
             // a shot that starts or lands near a seat: a big boss's leave its middle, past the scene's edge (Zuk's)
             "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) ||
                 p["toX"] != null && near(it.location, core.game.world.map.Location.create(p["toX"] as Int, p["toY"] as Int, p["z"] as Int)) } }.map(::home).ifEmpty { null },
-            "k" to kits.ifEmpty { null }, "s" to score(s)))
+            "k" to kits.ifEmpty { null }, "s" to score(s), "f" to standards(s)))
         val foe = s.meta["opponent"]?.toString()
         if (s.stopAt == Int.MAX_VALUE && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))
             s.stopAt = s.frames.size + FALL

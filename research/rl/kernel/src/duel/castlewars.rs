@@ -393,18 +393,20 @@ fn round(x: f64) -> i32 {
 fn inside(r: (i32, i32, i32, i32), x: i32, y: i32) -> bool {
     (r.0..=r.2).contains(&x) && (r.1..=r.3).contains(&y)
 }
-/// Castle.nearest: the seats of the SLOTS others nearest seat i (on its floor first, by Chebyshev distance, then the
-/// lower seat; players out of the game last); 255 where there is none.
+/// Castle.nearest: the seats of the SLOTS others seat i shows: a standard's carriers first, then the enemies before
+/// its teammates, each on its floor first, by Chebyshev distance, then the lower seat; players out of the game last;
+/// 255 where there is none.
 fn nearest(f: &Fight, i: usize) -> [u8; SLOTS] {
     let me = real(f.p[i].x, f.p[i].y);
-    let mut others: Vec<(u8, u8, i32, usize)> = (0..f.p.len()).filter(|&j| j != i).map(|j| {
+    let g = r(f);
+    let mut others: Vec<(u8, u8, u8, u8, i32, usize)> = (0..f.p.len()).filter(|&j| j != i).map(|j| {
         let l = real(f.p[j].x, f.p[j].y);
-        (!r(f).playing[j] as u8, (level(l) != level(me)) as u8, cheb3(l, me), j)
+        (!g.playing[j] as u8, !g.carrier.contains(&(j as i8)) as u8, (team(j) == team(i)) as u8, (level(l) != level(me)) as u8, cheb3(l, me), j)
     }).collect();
     others.sort_unstable();
     let mut out = [255u8; SLOTS];
     for (k, o) in others.iter().take(SLOTS).enumerate() {
-        out[k] = o.3 as u8;
+        out[k] = o.5 as u8;
     }
     out
 }
@@ -2082,9 +2084,12 @@ impl Fight {
                         p.stop_combat(tick);
                     }
                     p.q_reset();
-                    let g = rm(self);
-                    (g.lock[i], g.climb[i]) = (tick + 2, arena().climbs[k].1);
-                    self.q.push(Pulse::CwClimb(i as u8));
+                    let to = arena().climbs[k].1;
+                    if permitted(self.ground.unwrap(), to) {
+                        let g = rm(self);
+                        (g.lock[i], g.climb[i]) = (tick + 2, to);
+                        self.q.push(Pulse::CwClimb(i as u8));
+                    }
                     climbed = true;
                 }
             }
@@ -2288,9 +2293,12 @@ impl Fight {
                                 p.stop_combat(tick);
                             }
                             p.q_reset();
-                            let g = rm(self);
-                            (g.lock[i], g.climb[i]) = (tick + 2, s.dest);
-                            self.q.push(Pulse::CwClimb(i as u8));
+                            // a standard dropped on the landing blocks it: the climb leads nowhere (ClimbActionHandler.getDestination)
+                            if permitted(self.ground.unwrap(), s.dest) {
+                                let g = rm(self);
+                                (g.lock[i], g.climb[i]) = (tick + 2, s.dest);
+                                self.q.push(Pulse::CwClimb(i as u8));
+                            }
                             moved = true;
                         }
                         Some(Hop::Pass(at, rot)) => {
@@ -2602,6 +2610,13 @@ impl Fight {
             for (s, x) in kept.into_iter().enumerate() {
                 p.put(s, x);
             }
+            // Castle.kit: its sets without the hats and capes left out, so a switch wears the rest under the team's hood and cloak
+            for s in p.build.sets.iter_mut() {
+                let kept: Vec<i32> = s.iter().copied().filter(|&id| id != 0 && !matches!(it(id).slot, 0 | 1)).collect();
+                *s = [0; 12];
+                s[..kept.len()].copy_from_slice(&kept);
+            }
+            p.lay = super::space::Layout::of(&p.build);
             p.worn_changed(true);
             let f = first(i, n) as u8;
             (p.foe, p.target, p.watch_v) = (f, f, f);

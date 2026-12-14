@@ -369,7 +369,7 @@ object Env {
             // rolls: each pair's own generators (Rolls), which its draws below and its fight take from
             if (pit || sc) game { Rolls.group(agents.map { it.player!! }, rolls, 0) } // a round's own generators, as a pair's
             else if (!champion && !duelArena && tasks[0].build != null) game { for (i in agents.indices step 2) Rolls.pair(agents[i].player!!, agents[i + 1].player!!, rolls, i / 2) }
-            game { for ((i, a) in agents.withIndex()) Rolls.with(a.player) { val b = (kitOf(i)?.takeIf { tasks[i].mixed } ?: if (rolls != null) drawn(tasks[i]) else drawn(tasks[i], draws)).also { builds[i] = it }
+            game { for ((i, a) in agents.withIndex()) Rolls.with(a.player) { val b = (kitOf(i)?.takeIf { tasks[i].mixed } ?: if (rolls != null) drawn(tasks[i]) else drawn(tasks[i], draws)).let { if (Castle.owns(tasks[i])) it?.let(Castle::kit) else it }.also { builds[i] = it }
                 val g = if (Boss.owns(tasks[i])) Boss.draw(tasks[i], params, draws).also { generals[i] = it; bossChamber(it, i / room) } else null
                 platform.agent.Fixtures.setup(a.player!!, when {
                 g != null -> Boss.fixture(g, Boss.anchor(i / room, g), params["account"] as? Boss.Account, params)
@@ -825,7 +825,7 @@ object Env {
         for (i in core.game.node.entity.skill.Skills.SKILL_NAME.indices) p.skills.setStaticLevel(i, if (i == core.game.node.entity.skill.Skills.HITPOINTS) 10 else 1)
         p.fullRestore()
         p.settings.setRunToggled(false)
-        val b = old.kit ?: drawn(old.task)
+        val b = (old.kit ?: drawn(old.task)).let { if (Castle.owns(old.task)) it?.let(Castle::kit) else it }
         platform.agent.Fixtures.setup(p, if (g != null) Boss.fixture(g, at!!, old.params["account"] as? Boss.Account, old.params) else InfernoRl.fixture(old.task, Caves.fixture(old.task, fixture(old.task, b, i, partner), old.params), old.params), arenaCharacter = !platform.agent.Fixtures.enabled)
         p.removeAttribute(PlayArea.LEFT)
         return Episodes.Episode(a.name, old.task, old.seed, old.gamma, old.guide, old.params).also { e ->
