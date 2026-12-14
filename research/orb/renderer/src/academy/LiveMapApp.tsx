@@ -399,16 +399,34 @@ function listAsked(): { view: ListView; bot: string } | undefined {
     return view === "picks" || view === "brackets" || view === "bench" ? { view, bot: "" } : undefined;
 }
 
-/** The dock: its tabs (the link home; Live; Panels while following someone; Replays; Info) and the one open above them. A tab's second
- *  click folds it; following no one, the Panels tab goes. While a replay plays, Replays opens its Replay panel and a
- *  second click its lists (their Back returns), and Live goes back to the live map. */
+/** The dock: its tabs (the link home; Live; Panels while following someone; Replays on a world that keeps replays or while
+ *  one plays; Info) and the one open above them. A tab's second click folds it; following no one, the Panels tab goes.
+ *  While a replay plays, Replays opens its Replay panel and a second click its lists (their Back returns), and Live goes
+ *  back to the live map. */
 function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: DockProps): JSX.Element {
     useVersion(live);
     const [listed, setListed] = useState(false);
     const [lists, setLists] = useState<{ view: ListView; bot: string }>(listAsked() ?? { view: "picks", bot: "" });
+    const world = replay?.world || live.world;
+    // whether a world keeps replays, by its own answer: a world whose Picks list nothing (no League there, or none kept
+    // yet) or that cannot answer has no Replays tab
+    const [kept, setKept] = useState<Record<number, boolean>>({});
+    useEffect(() => {
+        if (!world || world in kept) return;
+        fetch(`/api/league/replays?view=picks&world=${world}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+            .then((d) => setKept((k) => ({ ...k, [world]: !!(d?.live?.length || d?.items?.length) })));
+    }, [world, kept]);
+    const replays = !!replay || !!kept[world];
     const followed = replay ? undefined : live.followName;
-    const open = tab === "panels" && !followed ? undefined : tab;
-    const tabs: [Tab, string][] = [["live", "Live"], ...(followed ? ([["panels", "Panels"]] as [Tab, string][]) : []), ["replays", "Replays"], ["info", "Info"]];
+    const open = (tab === "panels" && !followed) || (tab === "replays" && !replays) ? undefined : tab;
+    const tabs: [Tab, string][] = [
+        ["live", "Live"],
+        ...(followed ? ([["panels", "Panels"]] as [Tab, string][]) : []),
+        ...(replays ? ([["replays", "Replays"]] as [Tab, string][]) : []),
+        ["info", "Info"],
+    ];
     const fold = () => setTab(undefined);
     const choose = (t: Tab) => {
         if (t === "live" && replay) {
@@ -425,7 +443,6 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: 
         setListed(false);
         if (PHONE) setTab(undefined);
     };
-    const world = replay?.world || live.world;
     return (
         <div className="live-hud">
             {open === "live" && <LivePanel live={live} fold={fold} mine={mine} />}
