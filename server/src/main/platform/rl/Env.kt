@@ -49,10 +49,7 @@ object Env {
             val names = (args["players"] as? List<*>)?.map { it.toString().lowercase().replace(' ', '_') } ?: throw ToolError("players: a list of names")
             val strangers = names.filter { !episodes.containsKey(it) || episodes[it]?.seat == true } // a seat's player is the world's, not ours
             if (strangers.isNotEmpty()) throw ToolError("not the environment's characters: ${strangers.joinToString()}")
-            game { for (n in names) {
-                episodes.remove(n)?.let { e -> Agents.get(n)?.player?.let { p -> if (e.side != null) Duel.clear(p); if (e.fight != null) Boss.clear(p) } }
-                Agents.get(n)?.let { a -> if (a.player != null) { Agents.logout(a); leaving += n } }
-            } }
+            game { release(names) }
             mapOf("logged_out" to names)
         },
         Tool("env_seat", "A boss fight for a player of the world, as they stand (a resident handing a fight to a trained policy): the player, online through this layer, stands in a boss's chamber in their own gear and supplies; it starts a boss task's episode for them with nothing reset (no fixture, no chamber reset, no save touched), in a kit read from what they wear and carry (Boss.own), and env_step's act steps it, on a real-time world once a tick (the click goes in on the tick after the observation it was chosen on). Their death is the game's own. The episode ends with the fight (a trip: at a death or the trip's budget, or a leave once its teleport lands outside: info.fight.left_by); `end` ends it early and returns the fight so far. A task with a leave head (boss_seat, boss_seat_hour) leaves by the player's own teleport (Boss's WayOut: a standard spellbook teleport they can cast, runes in a carried pouch counted; teleport jewellery or a cape; a tablet), cast as their click would; with none the head is shut. A Fight Cave task (pvm_survival's caves, jad, caves_late) seats a player fighting in a cave of their own instead, its run as it stands, until Jad dies, they die (the cave's own death: out, their kit kept) or leave. Returns the first observation, mask and privileged block, and info (general, kit, trip, way_out: what the leave head would take, or none; a cave's wave). A duel_macro task (duel_macro_mixed) with `opponent` seats a duel instead: the player, or a bot of the world online through this layer, fights `opponent` where both stand, each in their own gear as it stands (Duel.read; no kit, no fixture), under the place's own rules (a Duel Arena session, a minigame); the episode ends at either's death or `end`; info.kit is the loadout as the macro heads read it.",
@@ -148,6 +145,35 @@ object Env {
     private fun otherSets(names: List<String>) = live(chambers, names)
     /** The lowest key from which [n] keys lie clear of every range in [taken]. */
     private fun free(taken: Collection<IntRange>, n: Int) = generateSequence(0) { it + 1 }.first { b -> taken.none { r -> b <= r.last && r.first < b + n } }
+    /** When each of the environment's characters was last reset or stepped (wall clock, ms). */
+    private val touched = ConcurrentHashMap<String, Long>()
+    /** How long a set's players may go unstepped before it counts as a stopped run (a crashed process that never sent
+     *  env_logout): far above a slow model's turn, as a stopped run holds its place and the world's clock until then. */
+    @Volatile @JvmField var staleMs = 15 * 60_000L
+    private fun touch(names: Collection<String>) { val now = System.currentTimeMillis(); for (n in names) touched[n] = now }
+
+    /** [names]' episodes ended and their characters logged out (game thread), as env_logout does. */
+    private fun release(names: Collection<String>) { for (n in names) {
+        episodes.remove(n)?.let { e -> Agents.get(n)?.player?.let { p -> if (e.side != null) Duel.clear(p); if (e.fight != null) Boss.clear(p) } }
+        Agents.get(n)?.let { a -> if (a.player != null) { Agents.logout(a); leaving += n } }
+        touched.remove(n)
+    } }
+
+    /** The environment's characters other than [names] that no one has reset or stepped for [staleMs] (a run that
+     *  stopped), but a seat's player (the world's) and a champion waiting for a challenge: released, their sets freed.
+     *  A fixtures world's only: the live world's arena duellists stand between matches as long as they like. */
+    private fun reap(names: List<String>) {
+        if (!platform.agent.Fixtures.enabled) return
+        val now = System.currentTimeMillis()
+        val stale = episodes.filter { (n, e) -> n !in names && !e.seat && !e.champion && now - (touched[n] ?: now) > staleMs }.keys
+        if (stale.isNotEmpty()) game { release(stale) }
+    }
+
+    /** The places of the game's own where every pair of a set fights (Fist of Guthix's arena, Bounty Hunter's craters,
+     *  the Wilderness, Stealing Creation's and a clan war's grounds): one a world, so one set at once. */
+    private val PLACES: List<Pair<String, (Episodes.Task) -> Boolean>> = listOf("Fist of Guthix" to Fog::owns, "Bounty Hunter" to Bounty::owns,
+        "the Wilderness" to Wild::owns, "Stealing Creation" to Sc::owns, "Clan Wars" to ClanWarsRl::owns)
+
     /** What the environment's characters logged in with before [PASSWORD]: every copy of the source has it. */
     const val OLD_PASSWORD = "rl-env-character"
 
@@ -204,6 +230,8 @@ object Env {
         val many = args["players"] as? List<*>
         val names = (many ?: listOf(args["player"] ?: throw ToolError("env_reset needs a player or players"))).map { it.toString().lowercase().replace(' ', '_') }
         if (names.isEmpty() || names.toSet().size != names.size) throw ToolError("players: one or more distinct names")
+        reap(names)
+        touch(names)
         val tasks = (args["tasks"] as? List<*>)?.map { Episodes.task(it.toString()) }?.also { if (it.size != names.size) throw ToolError("tasks: one per player") }
             ?: List(names.size) { Episodes.task(args["task"]?.toString() ?: throw ToolError("env_reset needs a task or tasks")) }
         // kits: one per player (null: drawn as ever), that mixed-build side fixed to the build over its restarts (a trainer's
@@ -267,6 +295,9 @@ object Env {
             throw ToolError("Castle Wars: this world's one game is ${it.size} other players' (${it.take(3).joinToString()}${if (it.size > 3) ", ..." else ""}); start the set once it ends") }
         if (tasks.any { ClanWarsRl.owns(it) } && (champion || duelArena || tasks.any { !ClanWarsRl.owns(it) } || tasks.size !in 2..ClanWarsRl.MAX || tasks.size % 2 != 0))
             throw ToolError("a clan war is 2 to ${ClanWarsRl.MAX} players of the clanwars task (an even number: seats alternate clans), with no other task in the set")
+        // a game's own place holds one set's fight (its start resets it): a place another set fights in is refused, never reset under it
+        for ((place, owns) in PLACES) if (tasks.any(owns)) episodes.filter { (n, e) -> n !in names && !e.seat && owns(e.task) }.keys.toList().takeIf { it.isNotEmpty() }?.let {
+            throw ToolError("$place: this world's one place for it is ${it.size} other players' (${it.take(3).joinToString()}${if (it.size > 3) ", ..." else ""}); start the set once it ends") }
         // a chamber with no copies (a world without its play area) holds one set's fight: one another set fights in is refused
         val boss = tasks.any { Boss.owns(it) }
         if (boss) otherSets(names).keys.mapNotNull { episodes[it]?.task }.flatMap { Boss.generals(it) }.toSet().let { held ->
@@ -1259,6 +1290,7 @@ object Env {
     }
 
     private fun step(args: Map<String, Any?>): Map<String, Any?> {
+        touch((args["players"] as? List<*>)?.map { it.toString().lowercase().replace(' ', '_') } ?: listOfNotNull(args["player"]?.toString()?.lowercase()?.replace(' ', '_')))
         val ticks = (int(args, "ticks") ?: 1).coerceIn(0, 1_000_000)
         val delay = (int(args, "delay") ?: 0).coerceIn(0, 1_000_000)
         batch(args)?.let { return linkedMapOf("tick" to GameWorld.ticks, "agents" to it) }
