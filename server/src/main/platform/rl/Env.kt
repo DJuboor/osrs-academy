@@ -136,6 +136,11 @@ object Env {
     private val episodes = ConcurrentHashMap<String, Episodes.Episode>()
     /** The characters env_logout let go whose logouts have not landed (a lockstep world's land in its next tick). */
     private val leaving = ConcurrentHashMap.newKeySet<String>()
+    /** Each boss set's rooms, by its first player: the set's [i]th player's room is the key first + i / room (a chamber's
+     *  copy, a staged fight's instance), so two sets at once never share a chamber and one's reset leaves the other's be. */
+    private val chambers = ConcurrentHashMap<String, IntRange>()
+    /** The boss sets other than [names]'s still in an episode, by their first player. */
+    private fun otherSets(names: List<String>) = chambers.filter { (lead, _) -> lead !in names && episodes.containsKey(lead) }
     /** What the environment's characters logged in with before [PASSWORD]: every copy of the source has it. */
     const val OLD_PASSWORD = "rl-env-character"
 
@@ -255,6 +260,11 @@ object Env {
             throw ToolError("Castle Wars: this world's one game is ${it.size} other players' (${it.take(3).joinToString()}${if (it.size > 3) ", ..." else ""}); start the set once it ends") }
         if (tasks.any { ClanWarsRl.owns(it) } && (champion || duelArena || tasks.any { !ClanWarsRl.owns(it) } || tasks.size !in 2..ClanWarsRl.MAX || tasks.size % 2 != 0))
             throw ToolError("a clan war is 2 to ${ClanWarsRl.MAX} players of the clanwars task (an even number: seats alternate clans), with no other task in the set")
+        // a chamber with no copies (a world without its play area) holds one set's fight: one another set fights in is refused
+        val boss = tasks.any { Boss.owns(it) }
+        if (boss) otherSets(names).keys.mapNotNull { episodes[it]?.task }.flatMap { Boss.generals(it) }.toSet().let { held ->
+            tasks.filter { Boss.owns(it) }.flatMap { Boss.generals(it) }.firstOrNull { it in held && !Boss.copies(it) }?.let { g ->
+                throw ToolError("${g.title}: this world's one chamber is another set's; start the set once it ends") } }
         val sc = tasks.any { Sc.owns(it) }
         if (sc && (champion || duelArena || tasks.any { !Sc.owns(it) } || tasks.size !in 2..Sc.MAX || tasks.size % 2 != 0))
             throw ToolError("a Stealing Creation game is 2 to ${Sc.MAX} players (an even number, the first half blue) of the stealingcreation task, with no other task in the set")
@@ -348,14 +358,24 @@ object Env {
             phase("logout")
             if (!rearm) for (name in names) account(name)
             phase("account")
+            // the set's rooms: the lowest keys no other live boss set holds (a set alone: from 0)
+            val others = otherSets(names)
+            val rooms = names.size / room
+            val first = if (!boss) 0 else generateSequence(0) { it + 1 }.first { b -> others.values.none { r -> b <= r.last && r.first < b + rooms } }
+            if (boss) chambers[names[0]] = first until first + rooms else chambers.remove(names[0])
+            fun team(i: Int) = first + i / room
+            val keep = others.values.flatMapTo(HashSet()) { it }
             if (resetWorld) game {
                 // a duel set's copies of the play area exist before the seed: making one makes its NPCs, which draws
-                if (!champion && !duelArena) for (i in tasks.indices step 2) anchor(tasks[i], if (Boss.owns(tasks[i])) i / room else i)
-                for (i in tasks.indices) if (Boss.owns(tasks[i])) Boss.anchors(tasks[i], i / room) // a boss fight's copies of its chambers likewise (a room's one)
-                if (Lockstep.on) { platform.clock.GameClock.reset(epoch); GameWorld.ticks = 0; Seed.seed(seed) }
-                // the bodyguards the last bosses made are no spawns: resetArea leaves them
-                if (tasks.any { Boss.owns(it) }) Boss.clearChamber(tasks.filter { Boss.owns(it) }.flatMap { Boss.generals(it) }.distinct())
-                Episodes.resetArea(tasks)
+                if (!champion && !duelArena) for (i in tasks.indices step 2) anchor(tasks[i], if (Boss.owns(tasks[i])) team(i) else i)
+                for (i in tasks.indices) if (Boss.owns(tasks[i])) Boss.anchors(tasks[i], team(i)) // a boss fight's copies of its chambers likewise (a room's one)
+                // another boss set's fight goes on: the world keeps its clock and generators (that set's ticks and budgets
+                // are the clock's; this set's fight draws from its own rolls)
+                if (Lockstep.on && others.isEmpty()) { platform.clock.GameClock.reset(epoch); GameWorld.ticks = 0; Seed.seed(seed) }
+                // the bodyguards the last bosses made are no spawns: resetArea leaves them; another set's rooms stand
+                if (boss) Boss.clearChamber(tasks.filter { Boss.owns(it) }.flatMap { Boss.generals(it) }.distinct(), keep,
+                    episodes.filterValues { Boss.owns(it.task) && it.team in keep }.keys)
+                Episodes.resetArea(tasks, Boss.held(keep))
             }
             if (PlayArea.on) game { PlayArea.ready() }
             phase("world")
@@ -378,11 +398,11 @@ object Env {
             else if (!champion && !duelArena && tasks[0].build != null) game { for (i in agents.indices step 2) Rolls.pair(agents[i].player!!, agents[i + 1].player!!, rolls, i / 2) }
             else if (pve) game { agents.chunked(room).forEachIndexed { r, team -> Rolls.group(team.map { it.player!! }, rolls, r) } } // a room's own, as a round's
             game { for ((i, a) in agents.withIndex()) Rolls.with(a.player) { val b = (kitOf(i)?.takeIf { tasks[i].mixed } ?: if (rolls != null) drawn(tasks[i]) else drawn(tasks[i], draws)).let { if (Castle.owns(tasks[i])) it?.let(Castle::kit) else it }.also { builds[i] = it }
-                val g = if (Boss.owns(tasks[i])) Boss.draw(tasks[i], params, draws).also { generals[i] = it; bossChamber(it, i / room) } else null
+                val g = if (Boss.owns(tasks[i])) Boss.draw(tasks[i], params, draws).also { generals[i] = it; bossChamber(it, team(i)) } else null
                 // its chamber's NPCs draw from the room's rolls from the tick the player comes in (none: the world's again)
-                if (g != null && g.stage == null) Rolls.area(Boss.chamberAt(g, Boss.anchor(i / room, g)).getRegionIds(), a.player, each = true)
+                if (g != null && g.stage == null) Rolls.area(Boss.chamberAt(g, Boss.anchor(team(i), g)).getRegionIds(), a.player, each = true)
                 platform.agent.Fixtures.setup(a.player!!, when {
-                g != null -> Boss.fixture(g, Boss.anchor(i / room, g), params["account"] as? Boss.Account, params)
+                g != null -> Boss.fixture(g, Boss.anchor(team(i), g), params["account"] as? Boss.Account, params)
                 champion -> b!!.fixture(Gallery.spot(stretch, place ?: 0))
                 duelArena && inRing -> b!!.fixture(a.player!!.location)
                 duelArena -> b!!.fixture(LOBBY.transform(i % 2, 2, 0))
@@ -398,8 +418,8 @@ object Env {
             phase("fixture")
             val out = game {
                 val eps = agents.mapIndexed { i, a -> Episodes.Episode(a.name, tasks[i], seed, gamma, guide, params).also { episodes[a.name] = it; it.champion = champion; it.duelArena = duelArena; it.build = builds[i]; it.engage = engage; it.venge = venge; it.tank = tank; it.stack = stack; it.arms = arms; it.clicks = builds[i]?.clicks?.takeIf { c -> c > 0 }?.let { c -> DuelMacro.Budget(c, c, false) } ?: clicks; it.attackSpeed = attackSpeed; it.boltEffects = boltEffects; it.runeSaving = runeSaving; it.kit = if (tasks[i].mixed) kitOf(i) else null
-                    if (!champion && !duelArena) it.anchor = generals[i]?.let { g -> Boss.anchor(i / room, g) } ?: anchor(tasks[i], i)
-                    it.general = generals[i]; it.team = i / room
+                    if (!champion && !duelArena) it.anchor = generals[i]?.let { g -> Boss.anchor(team(i), g) } ?: anchor(tasks[i], i)
+                    it.general = generals[i]; it.team = team(i)
                     scripted?.get(i)?.let { sp -> it.scripted = sp; it.fighter = Rolls.with(a.player) { Scripted.kit(a.player!!, sp, builds[i]!!) } } } }
                 if (champion) {
                     // the lobby's standing champion for its task: the scoreboard and duel_standings name it (Leaders)
@@ -824,7 +844,7 @@ object Env {
         // a boss fight's next general (boss_gwd draws one), whose chamber (its copy's) starts over with it
         val g = if (Boss.owns(old.task)) Boss.draw(old.task, old.params) else null
         val room = (old.params["room"] as? Int) ?: 1 // a room's agent rejoins its fight as it stands: the chamber is the room's, not its own
-        val at = g?.let { Boss.anchor(i / room, it) }
+        val at = g?.let { Boss.anchor(old.team, it) }
         if (g != null) { Boss.clear(p); if (room == 1) Boss.resetChamber(at!!, g) }
         p.pulseManager.clear()
         p.walkingQueue.reset()
@@ -839,7 +859,7 @@ object Env {
         platform.agent.Fixtures.setup(p, if (g != null) Boss.fixture(g, at!!, old.params["account"] as? Boss.Account, old.params) else InfernoRl.fixture(old.task, Caves.fixture(old.task, fixture(old.task, b, i, partner), old.params), old.params), arenaCharacter = !platform.agent.Fixtures.enabled)
         p.removeAttribute(PlayArea.LEFT)
         return Episodes.Episode(a.name, old.task, old.seed, old.gamma, old.guide, old.params).also { e ->
-            e.build = b; e.engage = old.engage; e.venge = old.venge; e.tank = old.tank; e.stack = old.stack; e.arms = old.arms; e.clicks = old.clicks; e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.runeSaving = old.runeSaving; e.anchor = at ?: old.anchor; e.kit = old.kit; e.general = g; e.team = i / room
+            e.build = b; e.engage = old.engage; e.venge = old.venge; e.tank = old.tank; e.stack = old.stack; e.arms = old.arms; e.clicks = old.clicks; e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.runeSaving = old.runeSaving; e.anchor = at ?: old.anchor; e.kit = old.kit; e.general = g; e.team = old.team
             old.scripted?.let { sp -> e.scripted = sp; e.fighter = Scripted.kit(p, sp, b!!) } // a new draw each episode
         }
     }

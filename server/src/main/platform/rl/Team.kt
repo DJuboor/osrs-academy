@@ -197,7 +197,13 @@ object Team {
         /** The fight is won, ended or [budget] ticks old: a benched seat's wait is over. */
         fun ended(f: Boss.Fight, budget: Int) = over(room(f).of) || expired(f, budget)
         /** Every fight of this stage ended (a new set's world). */
-        fun reset() { for (r in rooms.values) end(r.of); rooms.clear(); away.clear() }
+        /** Every room's fight ended but those of the teams [keep] (another set's), and every seat's way back but [players]'. */
+        fun reset(keep: Set<Int> = emptySet(), players: Set<String> = emptySet()) {
+            rooms.entries.removeIf { (team, r) -> (team !in keep).also { if (it) end(r.of) } }
+            away.keys.removeIf { it.lowercase().replace(' ', '_') !in players }
+        }
+        /** The regions of the teams [keep]'s fights. */
+        fun held(keep: Set<Int>): Set<Int> = rooms.filterKeys { it in keep }.values.flatMapTo(HashSet()) { regions(it.of) }
         /** The ticks since the fight began. */
         fun age(f: Boss.Fight) = GameWorld.ticks - room(f).started
         fun expired(f: Boss.Fight, budget: Int) = age(f) >= budget

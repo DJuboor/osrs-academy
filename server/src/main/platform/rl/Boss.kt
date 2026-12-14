@@ -1374,6 +1374,8 @@ object Boss {
     /** The copies made so far, by their fight's start. */
     private val copies = HashMap<Location, PlayArea.Copy>()
     private val generalAt = HashMap<Location, General>()
+    /** Each copy's room (anchor's [i]), by its fight's start. */
+    private val roomAt = HashMap<Location, Int>()
 
     /** Where the set's [i]th agent starts a fight with [g] (game thread): the door of its own copy of the chamber (made on
      *  first ask, with its boss, bodyguards and death rule), or the real chamber's door in a world without copies. */
@@ -1382,7 +1384,7 @@ object Boss {
         if (!copies(g)) return g.start
         val c = PlayArea.copy(g.area, i)
         val at = c.at(g.start)
-        if (copies.put(at, c) == null) { zone(); Chamber.register(shift(g.chamber, c.dx, c.dy, g.start.z)); generalAt[at] = g }
+        if (copies.put(at, c) == null) { zone(); Chamber.register(shift(g.chamber, c.dx, c.dy, g.start.z)); generalAt[at] = g; roomAt[at] = i }
         return at
     }
 
@@ -1413,14 +1415,21 @@ object Boss {
     /** Every chamber's NPCs out of the world for good (game thread), but those a copy keeps (PlayArea.clearCopies removes
      *  them): those standing in a real chamber and the bosses' and their bodyguards' ids wherever they are (the bodyguards
      *  are made by the boss's init, not by a spawn, so an area reset that removes spawns leaves them behind), and the drops
-     *  on every chamber's floor; of the generals [gs] (the set's tasks'). */
-    fun clearChamber(gs: List<General> = listOf(GRAARDOR)) {
+     *  on every chamber's floor; of the generals [gs] (the set's tasks'). The rooms [keep] (another set's, Env's keys) and
+     *  their players [players] stand as they are. */
+    fun clearChamber(gs: List<General> = listOf(GRAARDOR), keep: Set<Int> = emptySet(), players: Set<String> = emptySet()) {
         val kept = copies.values.flatMapTo(HashSet()) { it.npcs }
-        for (n in Repository.npcs.toTypedArray()) if (n !in kept && gs.any { g -> n.id in g.ids || g.floor.insideBorder(n.location) }) remove(n)
+        val held = held(keep)
+        for (n in Repository.npcs.toTypedArray()) if (n !in kept && n.location.regionId !in held && gs.any { g -> n.id in g.ids || g.floor.insideBorder(n.location) }) remove(n)
         for (g in gs) clearDrops(g.floor)
-        for (g in gs) g.stage?.reset()
-        for ((at, c) in copies) { val g = generalAt[at]!!; if (g in gs) clearDrops(shift(g.chamber, c.dx, c.dy, g.start.z)) }
+        for (g in gs) g.stage?.reset(keep, players)
+        for ((at, c) in copies) { val g = generalAt[at]!!; if (g in gs && roomAt[at] !in keep) clearDrops(shift(g.chamber, c.dx, c.dy, g.start.z)) }
     }
+
+    /** The regions of the rooms [keep]: their chambers' copies and their staged fights' instances. */
+    fun held(keep: Set<Int>): Set<Int> = if (keep.isEmpty()) emptySet() else
+        copies.keys.filter { roomAt[it] in keep }.flatMapTo(HashSet()) { chamberAt(generalAt[it]!!, it).getRegionIds() } +
+            Team.GENERALS.mapNotNull { it.stage }.flatMap { it.held(keep) }
 
     /** The chamber of the fight with [g] that starts at [at] as the world loaded it: cleared, its spawns made again (the
      *  boss's init makes its bodyguards); in a copy, only that copy's. */
