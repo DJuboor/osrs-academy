@@ -245,8 +245,6 @@ pub struct Fight {
     /// kills of the last episode's monsters whose death sequences end in this one (the kill is the agent's then)
     pub pending: i32,
     pub pending_at: i32,
-    /// the fight's record for a world to draw (crate::tape), none unless asked for
-    pub tape: Option<Box<crate::tape::Tape>>,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -361,7 +359,7 @@ impl Fight {
         let mob = Mob { key: 0, id: 0, size: 1, hp: 0, max: 1, w: Walker::new(0, 0), c: Combat::default(), distracted: false, minions: false, swing: [-1; 3], met: [-1; 2], died: -1, restore: 0 };
         Fight { p: Player::new(), mobs: [mob; 9], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), q: crate::duel::Line::new(Pulse::Hit(0)),
             packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); 16], cfg, rotation: 0, next_rotation: -1, steps: 0, ticks: 0, done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0,
-            goal_hp: 0, goal_max: 1, goal: false, food: 0, doses: 0, swings: 0, met: 0, met_at: -1, dealt_total: 0, kills: 0, taken: 0, step_kills: 0, died_at: -1, ev: [0.0; 6], last_hp: -1, pending: 0, pending_at: 0, tape: None }
+            goal_hp: 0, goal_max: 1, goal: false, food: 0, doses: 0, swings: 0, met: 0, met_at: -1, dealt_total: 0, kills: 0, taken: 0, step_kills: 0, died_at: -1, ev: [0.0; 6], last_hp: -1, pending: 0, pending_at: 0 }
     }
 
     fn mob(&self, key: i32) -> Option<usize> {
@@ -684,9 +682,6 @@ impl Fight {
     }
 
     fn send(&mut self, by: i32, at: i32, delay: i32, est: i32, style: i32) {
-        if let Some(t) = self.tape.as_deref_mut().filter(|_| style < 3) {
-            t.swing(by as usize, at, style, -1, false, if by == 0 { self.p.equip[3].id } else { -1 });
-        }
         let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
         self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style };
         self.q.push(Pulse::Hit(slot as u8));
@@ -754,9 +749,6 @@ impl Fight {
             }
             let est = est.min(self.p.hp);
             self.p.hp -= est;
-            if let Some(t) = self.tape.as_deref_mut() {
-                t.hit(0, est.max(0), if est >= 0 { 1 } else { -1 });
-            }
             if self.p.hp < 1 {
                 self.player_died();
                 return;
@@ -781,9 +773,6 @@ impl Fight {
         }
         let est = h.est.min(self.mobs[k].hp);
         self.mobs[k].hp -= est;
-        if let Some(t) = self.tape.as_deref_mut() {
-            t.hit(h.at as usize, est.max(0), if est >= 0 { 1 } else { -1 });
-        }
         if self.mobs[k].hp <= 0 {
             self.mobs[k].died = self.tick;
             self.mobs[k].c.running = false;

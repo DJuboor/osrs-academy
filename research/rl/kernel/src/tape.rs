@@ -4,9 +4,10 @@
 //!
 //! A frame a tick: `{"t": tick, "a": [[x, y, z, hp, target, shown], ...], "n": {actor: [npc id, max hp]}, "w": {actor:
 //! [worn ids, 14 slots]}, "p": {actor: [prayer ids]}, "e": [events], "s": {the minigame's state}}`, an actor each player
-//! or NPC (its place in the fight's own order), `target` the actor it fights (-1 none), `shown` 0 for one gone (its tile then not drawn: an NPC
-//! dead and waiting for its respawn, a familiar dismissed). "n", "w" and "p" carry an actor only on its first frame and
-//! when they change; "s" only when it changes. Events, in the order they came in the tick:
+//! or NPC (its place in the fight's own order), `target` the actor it fights (-1 none), `shown` 0 for one gone (its tile
+//! then not drawn: an NPC dead and waiting for its respawn, a familiar dismissed). "n", "w" and "p" carry an actor only on
+//! its first frame and when they change (an NPC's id changes with its form); an "n" of `[id, max, 1]` is a new NPC at a
+//! place another had (a cave's next monster). "s" only when it changes. Events, in the order they came in the tick:
 //! - `["s", by, at, style, spell, special, weapon]` a swing: style 0 melee, 1 ranged, 2 magic; the spell ([spell]: -1 none);
 //!   special 1 for a special attack; the weapon it swung (an NPC's -1)
 //! - `["h", to, dmg, kind]` a hitsplat landing: kind 1 a hit (0 damage a block), 2 poison, -1 a splash (no damage)
@@ -14,7 +15,7 @@
 //! - `["v", who]` Vengeance cast
 
 pub mod boss;
-pub mod jad;
+pub mod caves;
 pub mod pvm;
 
 use crate::duel::Slot;
@@ -76,6 +77,10 @@ pub struct Tape {
     seen: Vec<Option<Seen>>,
     state: String,
     pub frames: usize,
+    /// a writer's own: the key at each actor place, -1 a free one (crate::tape::caves)
+    pub places: Vec<i32>,
+    /// the places a new actor takes at the next frame (fresh)
+    renewed: Vec<usize>,
 }
 
 fn counts(inv: &[Slot]) -> Vec<(i32, i32)> {
@@ -139,7 +144,7 @@ impl Tape {
             let sep = |s: &mut String| if !s.is_empty() { s.push(',') };
             if was.as_ref().map_or(true, |s| (s.id, s.max) != (now.id, now.max)) {
                 sep(&mut n);
-                let _ = write!(n, "\"{k}\":[{},{}]", a.id, a.max);
+                let _ = write!(n, "\"{k}\":[{},{}{}]", a.id, a.max, if self.renewed.contains(&k) { ",1" } else { "" });
             }
             if was.as_ref().map_or(true, |s| s.worn != now.worn) {
                 sep(&mut w);
@@ -168,6 +173,7 @@ impl Tape {
             }
             self.seen[k] = Some(now);
         }
+        self.renewed.clear();
         for ev in self.ev.drain(..) {
             if !e.is_empty() {
                 e.push(',');
@@ -196,6 +202,24 @@ impl Tape {
         }
         o.push('}');
         self.frames += 1;
+    }
+
+    /// Actor `k` comes anew: the next frame writes it as its first (its "n", "w" and "p"), a world's NPC there a new one.
+    pub fn fresh(&mut self, k: usize) {
+        if let Some(s) = self.seen.get_mut(k) {
+            *s = None;
+            self.renewed.push(k);
+        }
+    }
+
+    /// The tick's events' actors through `f` (a writer whose hooks name them otherwise, by key).
+    pub fn map(&mut self, f: impl Fn(i32) -> i32) {
+        for e in &mut self.ev {
+            match e {
+                Ev::Swing { by, at, .. } => (*by, *at) = (f(*by as i32) as u16, if *at >= 0 { f(*at) } else { *at }),
+                Ev::Hit { to, .. } => *to = f(*to as i32) as u16,
+            }
+        }
     }
 
     /// How many actors the frames have held so far (a fight whose NPCs come as it goes: the next is this one).

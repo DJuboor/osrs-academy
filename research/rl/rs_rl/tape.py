@@ -38,10 +38,10 @@ def _bind(lib: ctypes.CDLL) -> None:
     lib.rss_frame.argtypes = [p, ctypes.c_size_t]
     lib.rss_json.argtypes = [p, ctypes.c_size_t, p, ctypes.c_size_t]
     lib.rss_json.restype = ctypes.c_size_t
-    lib.rsj_tape.argtypes = [p, ctypes.c_size_t, ctypes.c_int32]
-    lib.rsj_frame.argtypes = [p, ctypes.c_size_t]
-    lib.rsj_json.argtypes = [p, ctypes.c_size_t, p, ctypes.c_size_t]
-    lib.rsj_json.restype = ctypes.c_size_t
+    lib.rsc_tape.argtypes = [p, ctypes.c_size_t, ctypes.c_int32]
+    lib.rsc_frame.argtypes = [p, ctypes.c_size_t]
+    lib.rsc_json.argtypes = [p, ctypes.c_size_t, p, ctypes.c_size_t]
+    lib.rsc_json.restype = ctypes.c_size_t
 
 
 class Tape:
@@ -72,10 +72,10 @@ class Tape:
             kind, seats = DUEL_KINDS[name], getattr(env, "seats", 2)
             self._fns = (lambda on: lib.rtd_tape(kind, env.k, self.q, on), lambda: lib.rtd_frame(kind, env.k, self.q),
                          lambda buf, cap: lib.rtd_json(kind, env.k, self.q, buf, cap))
-        elif name == "KernelJadEnv":
+        elif name == "KernelCavesEnv":
             seats = 1
-            self._fns = (lambda on: lib.rsj_tape(env.k, self.q, on), lambda: lib.rsj_frame(env.k, self.q),
-                         lambda buf, cap: lib.rsj_json(env.k, self.q, buf, cap))
+            self._fns = (lambda on: lib.rsc_tape(env.k, self.q, on), lambda: lib.rsc_frame(env.k, self.q),
+                         lambda buf, cap: lib.rsc_json(env.k, self.q, buf, cap))
         else:
             raise NotImplementedError(f"no record for {name}")
         self.seats = seats

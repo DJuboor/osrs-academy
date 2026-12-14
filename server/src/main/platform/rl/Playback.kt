@@ -94,6 +94,7 @@ object Playback {
      *  that id, the world's nearest, else one made for the run; each held still for the record to move. Game thread. */
     private fun join(r: Run, k: Int, id: Int, at: Location) {
         while (r.actors.size <= k) { r.actors.add(null); r.hp.add(-1); r.deaths.add(0) }
+        (r.actors[k] as? NPC)?.let { old -> if (r.made.remove(old)) old.clear() else old.isInvisible = true; r.actors[k] = null; r.hp[k] = -1; r.pending.remove(k) }
         val e: Entity = if (id < 0) r.players.getOrNull(r.actors.count { it is Player }) ?: throw ToolError("record: more players than seats") else {
             val taken = r.actors.filterIsInstance<NPC>().toSet()
             val own = r.fight?.npcs?.firstOrNull { it != null && it.id == id && it !in taken }
@@ -112,8 +113,13 @@ object Playback {
     private fun apply(r: Run, k: Int, jump: Boolean = false) {
         val f = r.frames[k]
         val tiles = (f["a"] as List<*>).map(::ints)
-        (f["n"] as? Map<*, *>)?.entries?.map { (a, n) -> a.toString().toInt() to ints(n)[0] }?.sortedBy { it.first }?.forEach { (i, id) ->
-            if (r.actors.getOrNull(i) == null) join(r, i, id, Location.create(tiles[i][0] + r.dx, tiles[i][1] + r.dy, tiles[i][2] + r.dz))
+        (f["n"] as? Map<*, *>)?.entries?.map { (a, n) -> a.toString().toInt() to ints(n) }?.sortedBy { it.first }?.forEach { (i, n) ->
+            val e = r.actors.getOrNull(i)
+            when {
+                // its first, or a new NPC at a place another had (the cave's next monster)
+                e == null || e is NPC && n.getOrNull(2) == 1 -> join(r, i, n[0], Location.create(tiles[i][0] + r.dx, tiles[i][1] + r.dy, tiles[i][2] + r.dz))
+                e is NPC && e.id != n[0] -> e.transform(n[0]) // a form's change
+            }
         }
         (f["w"] as? Map<*, *>)?.forEach { (a, ids) -> (r.actors.getOrNull(a.toString().toInt()) as? Player)?.let { wear(it, ints(ids)) } }
         (f["p"] as? Map<*, *>)?.forEach { (a, ps) -> (r.actors.getOrNull(a.toString().toInt()) as? Player)?.let { pray(it, ints(ps)) } }

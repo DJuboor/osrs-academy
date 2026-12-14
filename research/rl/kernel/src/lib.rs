@@ -1290,21 +1290,21 @@ pub unsafe extern "C" fn rss_json(k: *mut seat::Kernel, ep: usize, buf: *mut u8,
     tape::copy_out(&seat_room(k, ep).map_or_else(|| "[]".to_string(), |r| r.tape_json()), buf, cap)
 }
 
-/// The Fight Cave's record (crate::tape::jad) for fight `fight` of `k`: on or off, the tick's frame, the frames so far.
+/// The whole Fight Cave's record (crate::tape::caves) for cave `fight` of `k`: on or off, the tick's frame, the frames so far.
 #[no_mangle]
-pub unsafe extern "C" fn rsj_tape(k: *mut jad::Kernel, fight: usize, on: i32) {
+pub unsafe extern "C" fn rsc_tape(k: *mut caves::Kernel, fight: usize, on: i32) {
     let k = &mut *k;
     k.fights[fight].tape = (on != 0).then(tape::Tape::new);
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn rsj_frame(k: *mut jad::Kernel, fight: usize) {
+pub unsafe extern "C" fn rsc_frame(k: *mut caves::Kernel, fight: usize) {
     let k = &mut *k;
-    tape::jad::frame(&mut k.fights[fight]);
+    tape::caves::frame(&mut k.fights[fight]);
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn rsj_json(k: *mut jad::Kernel, fight: usize, buf: *mut u8, cap: usize) -> usize {
+pub unsafe extern "C" fn rsc_json(k: *mut caves::Kernel, fight: usize, buf: *mut u8, cap: usize) -> usize {
     let k = &*k;
     let f = &k.fights[fight];
     tape::copy_out(&f.tape.as_ref().map_or("[]".to_string(), |t| t.json()), buf, cap)
