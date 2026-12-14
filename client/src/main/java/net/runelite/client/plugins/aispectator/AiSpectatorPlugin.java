@@ -260,9 +260,13 @@ public class AiSpectatorPlugin extends Plugin
 		boolean inGame = name != null && client.getGameState() == GameState.LOGGED_IN && !rt4.AcademyWatch.on();
 		String me = inGame ? key(name) : rt4.AcademyLogin.selected();
 		int meWorld = inGame ? rt4.AcademyHop.currentWorld() : rt4.AcademyLogin.selectedWorld();
+		// lit: the character on the stones, the one watched or played
+		boolean on = name != null && client.getGameState() == GameState.LOGGED_IN;
+		String lit = on ? key(name) : null;
+		int litWorld = on ? rt4.AcademyHop.currentWorld() : 0;
 		rt4.AcademyAgents.View view = v;
 		String line = why;
-		SwingUtilities.invokeLater(() -> panel.show(view, line, me, meWorld, inGame));
+		SwingUtilities.invokeLater(() -> panel.show(view, line, me, meWorld, inGame, lit, litWorld));
 	}
 
 	/** A button's outcome: over the panel's list, and in the chat in the game; the list read again. */

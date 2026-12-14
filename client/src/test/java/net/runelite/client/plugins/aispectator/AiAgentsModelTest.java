@@ -123,6 +123,56 @@ public class AiAgentsModelTest
 			new AiAgentsModel.Line(ch("oakley", "Express", 6, "stopping", "oak", null), true, false, false).acts());
 	}
 
+	/** A row says one thing: hitpoints in danger first, else what it is doing, else its state; offline yours are logged out. */
+	@Test
+	public void eachRowSaysOneStatus()
+	{
+		AcademyAgents.Char low = ch("brindle", "Express", 6, "running", "woody", "killing hill giants");
+		low.hp = 12;
+		low.maxHp = 74;
+		assertEquals(AiAgentsModel.Kind.DANGER, AiAgentsModel.status(low).kind);
+		assertEquals("12/74 hitpoints", AiAgentsModel.status(low).text);
+
+		AiAgentsModel.Status doing = AiAgentsModel.status(hp(ch("brindle", "Express", 6, "running", "woody", "killing hill giants"), 30, 74, 0));
+		assertEquals("under a half, outside the Wilderness: not yet", AiAgentsModel.Kind.DOING, doing.kind);
+		assertEquals("killing hill giants", doing.text);
+		assertEquals("under a half in the Wilderness: danger", AiAgentsModel.Kind.DANGER,
+			AiAgentsModel.status(hp(ch("brindle", "Express", 6, "running", "woody", "revenants"), 30, 74, 28)).kind);
+		assertEquals("Running", AiAgentsModel.status(ch("oak", "Express", 6, "running", "oak", null)).text);
+
+		assertEquals(AiAgentsModel.Kind.PAUSED, AiAgentsModel.status(hp(ch("ironwren", "Express", 6, "paused", null, "slayer"), 70, 70, 0)).kind);
+		assertEquals("a paused one in danger still says so", AiAgentsModel.Kind.DANGER,
+			AiAgentsModel.status(hp(ch("ironwren", "Express", 6, "paused", null, "slayer"), 5, 70, 0)).kind);
+		assertEquals(AiAgentsModel.Kind.WAITING, AiAgentsModel.status(ch("quillon", "Quest", 8, "waiting", null, "the next task")).kind);
+		assertEquals("Logged out", AiAgentsModel.status(ch("fleetview", "Express", 6, "offline", null, null)).text);
+		assertEquals(AiAgentsModel.Kind.OFFLINE, AiAgentsModel.status(ch("thornby", "Express", 6, "offline", "woody", null)).kind);
+		assertEquals("an offline one's last hitpoints are no danger", AiAgentsModel.Kind.OFFLINE,
+			AiAgentsModel.status(hp(ch("thornby", "Express", 6, "offline", "woody", null), 1, 70, 0)).kind);
+	}
+
+	/** The watched row's second line: total level and rank, and the places climbed since yesterday. */
+	@Test
+	public void theWatchedRowSaysTotalAndRank()
+	{
+		AcademyAgents.Char c = ch("kestrel", "Express", 6, "running", null, "chopping willows");
+		assertNull("nothing known, no line", AiAgentsModel.standing(c));
+		c.total = 1273;
+		c.rank = 1204;
+		c.rankYesterday = 1216;
+		assertEquals("Total 1,273   Rank 1,204", AiAgentsModel.standing(c));
+		assertEquals(12, AiAgentsModel.climbed(c));
+		c.rankYesterday = null;
+		assertEquals(0, AiAgentsModel.climbed(c));
+	}
+
+	private static AcademyAgents.Char hp(AcademyAgents.Char c, int hp, int max, int wilderness)
+	{
+		c.hp = hp;
+		c.maxHp = max;
+		c.wilderness = wilderness;
+		return c;
+	}
+
 	/** Agents with nobody in a world come after the rest, in the world's order. */
 	@Test
 	public void offlineAgentsSortLast()

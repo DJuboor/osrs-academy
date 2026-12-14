@@ -40,10 +40,22 @@ final class AiAgentsModel
 			this.main = main;
 		}
 
-		/** The key its open dropdown is kept by. */
+		/** The key its rows are kept by. */
 		String key()
 		{
 			return agent == null ? "" : agent;
+		}
+
+		/** Its characters, one row each: its main, then the others. */
+		List<Named> rows()
+		{
+			List<Named> out = new ArrayList<>();
+			if (main != null)
+			{
+				out.add(main);
+			}
+			out.addAll(alts);
+			return out;
 		}
 
 		/** Whether none of its characters is in a world. */
@@ -117,11 +129,92 @@ final class AiAgentsModel
 		}
 	}
 
+	/** What a row says right of the name: one status, the most urgent. */
+	enum Kind
+	{
+		DANGER, DOING, PAUSED, WAITING, ONLINE, LOGGED_OUT, OFFLINE
+	}
+
+	static final class Status
+	{
+		final Kind kind;
+		final String text;
+
+		Status(Kind kind, String text)
+		{
+			this.kind = kind;
+			this.text = text;
+		}
+	}
+
+	/**
+	 * [c]'s one status: its hitpoints while in danger (under a third of its most, or under a half in the Wilderness),
+	 * else what it is doing (its action line; "Running" without one), Paused, Stopping, Waiting, Online (the person
+	 * plays it); offline, "Logged out" for your own and "Offline" for an agent's.
+	 */
+	static Status status(AcademyAgents.Char c)
+	{
+		String s = c.status == null ? "offline" : c.status;
+		if (!"offline".equals(s) && danger(c))
+		{
+			return new Status(Kind.DANGER, c.hp + "/" + c.maxHp + " hitpoints");
+		}
+		switch (s)
+		{
+			case "running":
+				return new Status(Kind.DOING, c.line == null || c.line.trim().isEmpty() ? "Running" : c.line.trim());
+			case "paused":
+				return new Status(Kind.PAUSED, "Paused");
+			case "stopping":
+				return new Status(Kind.PAUSED, "Stopping");
+			case "waiting":
+				return new Status(Kind.WAITING, "Waiting");
+			case "online":
+				return new Status(Kind.ONLINE, "Online");
+			default:
+				return c.agent == null ? new Status(Kind.LOGGED_OUT, "Logged out") : new Status(Kind.OFFLINE, "Offline");
+		}
+	}
+
+	/** Whether [c]'s hitpoints are under a third of its most, or under a half in the Wilderness. */
+	static boolean danger(AcademyAgents.Char c)
+	{
+		if (c.hp == null || c.maxHp == null || c.maxHp <= 0)
+		{
+			return false;
+		}
+		boolean wild = c.wilderness != null && c.wilderness > 0;
+		return wild ? c.hp * 2 < c.maxHp : c.hp * 3 < c.maxHp;
+	}
+
+	/** The watched row's second line: "Total 1,273   Rank 1,204", or null when neither is known. */
+	static String standing(AcademyAgents.Char c)
+	{
+		List<String> parts = new ArrayList<>();
+		if (c.total != null && c.total > 0)
+		{
+			parts.add(String.format("Total %,d", c.total));
+		}
+		if (c.rank != null)
+		{
+			parts.add(String.format("Rank %,d", c.rank));
+		}
+		return parts.isEmpty() ? null : String.join("   ", parts);
+	}
+
+	/** Places [c] climbed since yesterday ended (negative: fell); 0 when not known. */
+	static int climbed(AcademyAgents.Char c)
+	{
+		return c.rank == null || c.rankYesterday == null ? 0 : c.rankYesterday - c.rank;
+	}
+
 	/** One character on one world, and what may be done with it. */
 	static final class Line
 	{
 		final AcademyAgents.Char c;
 		final String status, world;
+		/** What its row says right of the name. */
+		final Status one;
 		/** Its action line, or "": what the AI last said or did, else its goal. */
 		final String line;
 		final boolean watch, takeOver, pause, resume, stop, handOver, takeBack;
@@ -138,6 +231,7 @@ final class AiAgentsModel
 			this.status = AcademyAgents.word(c.status);
 			this.world = c.worldName == null || c.worldName.isEmpty() ? "World " + c.number : c.worldName;
 			this.line = c.line == null ? "" : c.line;
+			this.one = AiAgentsModel.status(c);
 			boolean ai = AcademyAgents.ai(c.status);
 			watch = ai && !here;
 			takeOver = ai && !here;
