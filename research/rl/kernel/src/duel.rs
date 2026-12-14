@@ -604,6 +604,7 @@ pub struct Fighter {
     pub dead: bool,
     // the agent's watch
     pub last_hp: i32,
+    pub last_max: i32,
     pub last_victim_hp: i32,
     pub ev_dealt: i32,
     pub ev_taken: i32,

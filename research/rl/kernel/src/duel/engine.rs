@@ -46,7 +46,7 @@ impl Fighter {
             attack_speed: 4, style: 0, bonus_type: 2, prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, magic_delay: 0, running: false, victim: false, target: 0, foe: 0, watch_v: 0, chunk_seq: 0, index: 0,
             last_victim: false, combat_stop: -1, next_attack: -1, timeout: 0, cstyle: 0, spell: -1, current: 0, weak: 0, walk_gen: 0, walk_on: false, walk_to: (0, 0), walk_interact: None, walk_near: false,
             walk_truncated: false, stall_at: None, stall: 0, chase_interact: None, chase_prev: None, chase_truncated: false, x: 0, y: 0, teleport: None, teleported: false, queue: [Pt::default(); 64], qhead: 0, qlen: 0,
-            moving: false, frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, restore: 0, spec_restore: 0, dead: false, last_hp: -1, last_victim_hp: -1, ev_dealt: 0,
+            moving: false, frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, restore: 0, spec_restore: 0, dead: false, last_hp: -1, last_max: -1, last_victim_hp: -1, ev_dealt: 0,
             ev_taken: 0, food_start: 0, prayer_start: 0.0, doses_start: 0, dealt: 0, taken: 0, dealt_total: 0, taken_total: 0, opp_ate: 0, opp_drank: 0, opp_switched: 0, last_opp: (0, 0, 0),
             opp_food: 0, opp_combo: 0, opp_doses: 0, opp_swing: None, since: 0, last: 0, reattack: false, respec: false, respec2: false, froze_me: 0, froze_opp: 0, budget: 0, carried: None, swing: None, by_style: [None; 3], log: [Swing::default(); 16],
             nlog: 0, tally: [0; 8], incoming: [Swing::default(); INCOMING], nincoming: 0, hits: [0; 8], nhits: 0, seen: [0; 8], nseen: 0, steps: 0, ticks: 0, done: false, kit, loadout: None, cols_at: 0, cols_for: 0,
@@ -2365,10 +2365,11 @@ impl Fight {
             let (was, t) = (self.p[self.p[i].watch_v as usize].hp, self.target(i));
             let vhp = self.p[t].hp;
             let p = &mut self.p[i];
-            if p.last_hp != -1 && p.hp < p.last_hp {
+            // hitpoints set lower with the level (a kit's fixture) are no hit: only a drop at the same level is
+            if p.last_hp != -1 && p.hp < p.last_hp && p.fixed[HP] >= p.last_max {
                 p.ev_taken += p.last_hp - p.hp;
             }
-            p.last_hp = p.hp;
+            (p.last_hp, p.last_max) = (p.hp, p.fixed[HP]);
             if p.last_victim_hp != -1 && was < p.last_victim_hp {
                 p.ev_dealt += p.last_victim_hp - was;
             }
