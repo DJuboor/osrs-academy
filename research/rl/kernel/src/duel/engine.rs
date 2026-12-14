@@ -2202,10 +2202,17 @@ impl Fight {
 
     /// One tick of the world for this pair.
     pub fn world_tick(&mut self) {
+        crate::rng::draws::tick(self.tick);
         self.packets();
         // the queue as it stood when the tick came to it; what stays goes back to its end in turn
         let n = self.q.len();
         for k in 0..n {
+            #[cfg(feature = "draws")]
+            crate::rng::draws::who(match self.q.get(k) {
+                Pulse::Combat(i) | Pulse::Walk(i, _) | Pulse::Item(i, ..) => self.p[i as usize].index as i32,
+                Pulse::Hit(h) => self.p[self.hits[h as usize].by as usize].index as i32,
+                _ => -1,
+            });
             let keep = match self.q.get(k) {
                 Pulse::Combat(i) => {
                     let i = i as usize;
@@ -2368,6 +2375,7 @@ impl Fight {
             p.last_victim_hp = if p.attacking() { vhp } else { -1 };
             p.watch_v = t as u8;
         }
+        crate::rng::draws::who(-1);
         // Castle Wars' clock (a tick listener: after the pulses, before the players)
         if self.cw.is_some() {
             crate::castlewars::clock(self);
@@ -2376,17 +2384,15 @@ impl Fight {
         if self.sc.is_some() {
             crate::stealingcreation::npc_tick(self);
         }
-        // each player's own tick in login order, the first logged in first
+        // each player's own tick in login order, the first logged in first (UpdateSequence's renderablePlayers, in the
+        // order they joined it: env_reset logs the seats in in seat order, whatever index each is given)
         if self.pit.is_some() || self.cw.is_some() || self.sc.is_some() || self.cl.is_some() {
             let np = self.sc.as_deref().map_or(self.p.len(), |g| g.n.min(self.p.len())); // a familiar's side is no player
-            let mut order: [(u16, u8); crate::castlewars::MAX] = [(u16::MAX, 0); crate::castlewars::MAX]; // Castle Wars' 50 seats cover Stealing Creation's
-            for (k, p) in self.p[..np].iter().enumerate() {
-                order[k] = (p.index, k as u8);
-            }
-            order[..np].sort_unstable();
             for k in 0..np {
-                self.player_tick(order[k].1 as usize);
+                crate::rng::draws::who(self.p[k].index as i32);
+                self.player_tick(k);
             }
+            crate::rng::draws::who(-1);
         } else {
             self.player_tick(self.low);
             self.player_tick(1 - self.low);

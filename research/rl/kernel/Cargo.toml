@@ -5,6 +5,10 @@ edition = "2021"
 description = "The fights of platform.rl ported for RL: N fights stepped a call, beside the network"
 license = "AGPL-3.0-only"  # it ports the server's combat and monster code (../../../LICENSE)
 
+[features]
+# the golden tests' draws log (rng::draws, KERNEL_DRAWS): each draw with its caller, never in a build for training
+draws = []
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 

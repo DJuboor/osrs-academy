@@ -91,8 +91,11 @@ class KernelClanWarsGoldenTest {
     @Test fun theWarsTicksAreTheGoldenFiles() {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         val out = StringBuilder(); val full = StringBuilder()
+        val draws = if (System.getProperty("kernel.draws") != null) StringBuilder() else null // each step's draws (platform.rl.Rolls.draws), for the kernel's KERNEL_DRAWS
+        platform.rl.Rolls.draws = draws
         LockstepTest.lockstep { for ((n, war) in WARS.withIndex()) {
             val names = war.kits.indices.map { "kc$n$it" }
+            draws?.append("g $n 0\n")
             @Suppress("UNCHECKED_CAST")
             var rs = k.tool("env_reset", "players" to names, "task" to "clanwars", "seed" to 11L, "rolls" to ROLLS + n, "kits" to war.kits)["agents"] as List<Map<String, Any?>>
             val rng = java.util.Random(6262L + n)
@@ -110,6 +113,7 @@ class KernelClanWarsGoldenTest {
                     if (done) return@repeat
                     if (step % 40 == 0) for (i in names.indices) styles[i] = 1 + rng.nextInt(3)
                     val acts = names.indices.map { i -> plan(rs[i], rng, war.noise, styles[i]) }
+                    draws?.append("g $n ${step + 1}\n")
                     @Suppress("UNCHECKED_CAST")
                     rs = k.tool("env_step", "players" to names, "acts" to acts, "ticks" to 1)["agents"] as List<Map<String, Any?>>
                     done = rs.any { it["terminated"] == true || it["truncated"] == true }
@@ -118,6 +122,8 @@ class KernelClanWarsGoldenTest {
             } finally { k.tool("env_logout", "players" to names); platform.rl.Lockstep.step(2) } // the logouts land before the next war logs in: its seats take the freed indices in seat order, the kernel's tick order
         } }
         if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "clanwars_full.txt").writeText(full.toString()) } // not committed
+        platform.rl.Rolls.draws = null
+        draws?.let { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "clanwars_draws.txt").writeText(it.toString()) } // not committed
         k.hold("clanwars.txt", out.toString())
         k.hold("clanwars_data.txt", data())
     }

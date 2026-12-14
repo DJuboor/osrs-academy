@@ -1,16 +1,10 @@
 //! Clan Wars against the engine (tests/golden/clanwars.txt and clanwars_data.txt, written and held by the server's
 //! KernelClanWarsGoldenTest): forced-roll wars tick for tick. KERNEL_FULL=<clanwars_full.txt> (the regen's uncommitted
-//! file of whole rows) names the columns that part.
+//! file of whole rows) names the columns that part; KERNEL_DRAWS=<clanwars_draws.txt> (the server's -Dkernel.draws, not
+//! committed; `--features draws`) the first draw of the war's rolls that parts (rs_kernel::rng::draws).
 
 use rs_kernel::clanwars::{self, MASKS, ROW};
 use rs_kernel::duel::{Cfg, Fight, Fighter, Out};
-
-/// Each war's steps replayed: the 1 v 1 whole (to its knock-out and finish's restore), the 3 v 3 to its step 123 and
-/// the 20 v 20 to its step 85. Past them the hits' rolls part: at the 3 v 3's step 124 seat 4's blood barrage on three
-/// heals it 5 in the kernel to the engine's 8, and at the 20 v 20's step 86 the war's one roll stream has a draw taken
-/// in another order (as Castle Wars' game 3 at its tick 1096), its fight block's damage on its way to the focus
-/// (column 42) showing it first. Positions, hitpoints, prayer, views, masks and every other column match to there.
-const UPTO: [usize; 3] = [usize::MAX, 123, 85];
 
 fn golden(name: &str) -> String {
     std::fs::read_to_string(format!("{}/tests/golden/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
@@ -35,12 +29,15 @@ fn every_start_box_is_ground_to_stand_on() {
     }
 }
 
+/// Every war replayed whole: the 1 v 1 to its knock-out and finish's restore, the 3 v 3 and the 20 v 20 through their
+/// barrages, deaths and the viewing rooms.
 #[test]
 fn the_wars_ticks_are_the_engines() {
     let text = golden("clanwars.txt");
     let mut lines = text.lines().peekable();
     let full: Option<Vec<Vec<f32>>> = std::env::var("KERNEL_FULL").ok().map(|p| std::fs::read_to_string(p).unwrap().lines().map(|l| l.split_whitespace().map(|x| x.parse().unwrap()).collect()).collect());
     let mut at_full = 0;
+    rs_kernel::rng::draws::open();
     while let Some(head) = lines.next() {
         let head: Vec<&str> = head.split_whitespace().collect();
         let field = |k: &str| head[head.iter().position(|&x| x == k).unwrap() + 1];
@@ -55,12 +52,14 @@ fn the_wars_ticks_are_the_engines() {
         let mut rows = vec![0f32; n * ROW];
         let mut masks = vec![0i8; n * MASKS];
         let mut outs = vec![Out::default(); n];
+        for i in 0..n {
+            f.p[i].index = counters[i][2] as u16; // each seat's place among the world's players: who ticks first (the reset's teleports into their chunks too), who strikes first on one tile
+        }
         f.cl_reset(&mut rows, &mut masks, &mut outs);
         for i in 0..n {
             (f.p[i].restore, f.p[i].spec_restore) = (counters[i][0], counters[i][1]);
-            f.p[i].index = counters[i][2] as u16; // each seat's place among the world's players: who ticks first, who strikes first on one tile
         }
-        let upto: usize = std::env::var("CL_UPTO").ok().map_or(UPTO[war], |s| s.split(',').nth(war).unwrap().parse().unwrap()).min(steps); // CL_UPTO=a,b,c: each war's steps replayed
+        let upto: usize = std::env::var("CL_UPTO").ok().map_or(steps, |s| s.split(',').nth(war).unwrap().parse().unwrap()).min(steps); // CL_UPTO=a,b,c: each war's steps replayed
         let mut step = 0;
         while lines.peek().is_some_and(|l| l.starts_with("A ")) {
             let want: Vec<Vec<&str>> = (0..n).map(|_| lines.next().unwrap().split_whitespace().collect()).collect();
@@ -72,6 +71,7 @@ fn the_wars_ticks_are_the_engines() {
                 let acts: Vec<i32> = (0..n).flat_map(|i| want[i][2].split(',').map(|x| x.parse::<i32>().unwrap()).collect::<Vec<_>>()).collect();
                 f.cl_step(&acts, &mut rows, &mut masks, &mut outs);
             }
+            rs_kernel::rng::draws::check(war, step);
             let mut parted = String::new();
             for a in 0..n {
                 let (w, o, p) = (&want[a], &outs[a], &f.p[a]);

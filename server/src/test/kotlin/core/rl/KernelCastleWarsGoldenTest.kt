@@ -334,9 +334,12 @@ class KernelCastleWarsGoldenTest {
         val out = StringBuilder(); val full = StringBuilder()
         var data = ""
         val debug = if (System.getProperty("cw.did") != null) StringBuilder() else null
+        val draws = if (System.getProperty("kernel.draws") != null) StringBuilder() else null // each step's draws (platform.rl.Rolls.draws), for the kernel's KERNEL_DRAWS
+        platform.rl.Rolls.draws = draws
         LockstepTest.lockstep { for ((n, game) in GAMES.withIndex()) {
             val names = game.kits.indices.map { "kc$n$it" }
             CastleWarsGame.gameTicks = game.ticks
+            draws?.append("g $n 0\n")
             @Suppress("UNCHECKED_CAST")
             var rs = k.tool("env_reset", "players" to names, "task" to "castlewars", "seed" to 11L, "rolls" to ROLLS + n, "kits" to game.kits, "roles" to game.roles)["agents"] as List<Map<String, Any?>>
             if (n == 0) data = data(k.p(names[0]))
@@ -360,6 +363,7 @@ class KernelCastleWarsGoldenTest {
                 repeat(game.steps) { step ->
                     if (step % 40 == 0) for (i in names.indices) styles[i] = 1 + rng.nextInt(3)
                     val acts = names.indices.map { i -> if (done) null else role(n, i, names.size).let { r -> plan(rs[i], rng, game.noise, if (r == 8) 1 else styles[i], r) } }
+                    draws?.append("g $n ${step + 1}\n")
                     @Suppress("UNCHECKED_CAST")
                     rs = k.tool("env_step", "players" to names, "acts" to acts, "ticks" to 1)["agents"] as List<Map<String, Any?>>
                     done = rs.any { it["terminated"] == true || it["truncated"] == true }
@@ -370,6 +374,8 @@ class KernelCastleWarsGoldenTest {
         } }
         if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "castlewars_full.txt").writeText(full.toString()) } // not committed
         debug?.let { File(KernelGoldenTest.dir, "castlewars_did.txt").writeText(it.toString()) } // what each act did (-Dcw.did), not committed
+        platform.rl.Rolls.draws = null
+        draws?.let { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "castlewars_draws.txt").writeText(it.toString()) } // not committed
         k.hold("castlewars.txt", out.toString())
         k.hold("castlewars_data.txt", data)
     }

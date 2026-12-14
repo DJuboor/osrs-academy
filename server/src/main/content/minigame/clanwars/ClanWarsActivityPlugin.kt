@@ -325,7 +325,7 @@ class ClanWarsActivityPlugin(val settings: ClanWarSettings = ClanWarSettings(Cla
             }
         }
         if (settings.victory.runIns && !ended) {
-            e.properties.teleportLocation = at(if (side == 0) settings.arena.southStart else settings.arena.northStart)
+            e.properties.teleportLocation = platform.rl.Rolls.with(e) { at(if (side == 0) settings.arena.southStart else settings.arena.northStart) } // academy: an RL war's own rolls (platform.rl.ClanWarsRl)
             sendGameData()
         } else {
             enterViewingRoom(e)
@@ -339,7 +339,7 @@ class ClanWarsActivityPlugin(val settings: ClanWarSettings = ClanWarSettings(Cla
         val wasFighter = fighters[side].remove(player)
         if (wasFighter && started) knockedOut.add(player)
         if (player !in viewers) viewers.add(player)
-        player.properties.teleportLocation = at(if (side == 0) settings.arena.southView else settings.arena.northView)
+        player.properties.teleportLocation = platform.rl.Rolls.with(player) { at(if (side == 0) settings.arena.southView else settings.arena.northView) } // academy: an RL war's own rolls (platform.rl.ClanWarsRl)
         sendGameData()
         if (wasFighter) checkKnockOut()
     }

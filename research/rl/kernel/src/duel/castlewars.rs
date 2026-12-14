@@ -722,7 +722,8 @@ pub(crate) fn attackable(f: &Fight, i: usize) -> bool {
     let (g, t) = (r(f), f.target(i));
     g.playing[i] && g.playing[t] && team(i) != team(t) && in_arena(real(f.p[i].x, f.p[i].y)) && in_arena(real(f.p[t].x, f.p[t].y))
 }
-/// findMultihitTargets in the arena's multi-combat: the other team's players in the 3x3 about o (in the game, not dying),
+/// findMultihitTargets in the arena's multi-combat: the other team's players in the 3x3 about o (in the game; one in its
+/// death too: Player.isAttackable asks only the zone's isPvpAllowed, so its chance is rolled and the hit lands on nothing),
 /// in RegionManager.getLocalEntities' order.
 pub(crate) fn multihit(f: &Fight, i: usize, o: usize) -> Vec<usize> {
     let (t, n) = ((f.p[o].x, f.p[o].y), f.p.len());
@@ -731,7 +732,7 @@ pub(crate) fn multihit(f: &Fight, i: usize, o: usize) -> Vec<usize> {
         for cy in (t.1 >> 3) - 1..=(t.1 >> 3) + 1 {
             let mut here: Vec<usize> = (0..n).filter(|&j| (f.p[j].x >> 3, f.p[j].y >> 3) == (cx, cy)).collect();
             here.sort_by_key(|&j| f.p[j].chunk_seq);
-            out.extend(here.into_iter().filter(|&j| j != i && j != o && cheb((f.p[j].x, f.p[j].y), t) <= 1 && r(f).playing[j] && team(j) != team(i) && !dead(f, j)));
+            out.extend(here.into_iter().filter(|&j| j != i && j != o && cheb((f.p[j].x, f.p[j].y), t) <= 1 && r(f).playing[j] && team(j) != team(i)));
             // then the chunk's NPCs: the enemy's barricades about the victim, not in their death (CastleWarsBarricade.isAttackable)
             out.extend(r(f).bars.iter().enumerate().filter(|(_, b)| !b.gone && b.dying < 0 && b.team as usize != team(i) && (b.at.0 >> 3, b.at.1 >> 3) == (cx, cy) && cheb(b.at, t) <= 1).map(|(k, _)| BAR + k));
         }
