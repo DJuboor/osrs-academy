@@ -87,13 +87,24 @@ object Hiscores {
     @Volatile var table = Table(0, emptyList())
         private set
 
-    /** Who a character counts as here: the RL arena's and the scripted bots are bots, the world's agents residents, the rest
-     *  people; a person's own AI playing their character keeps it a person, its XP the share under an AI. */
+    /** Who a character counts as here: the RL arena's and the scripted bots are bots; the world's agents residents, and
+     *  with them the world owners' agents' own characters (platform.accounts.AccountAgents: made by or handed to one of
+     *  an owner's agents, which plays it with its own token and no client) and a resident's "<owner> <role><n>" alts; the
+     *  rest people. A character seen at a game client is a person's, and a person's own AI playing their character (any
+     *  other account's agent's too) keeps it a person, its XP the share under an AI. */
     fun who(name: String, actor: String): String = when {
         actor == Actor.BOT || platform.rl.Duel.arenaName(name) -> Actor.BOT
-        actor == Actor.RESIDENT && !platform.agent.PlayerMcp.plays(name) && !Academy.isPerson(name) -> Actor.RESIDENT
+        Academy.isPerson(name) -> Actor.PERSON
+        actor == Actor.RESIDENT && !platform.agent.PlayerMcp.plays(name) -> Actor.RESIDENT
+        agents(name) -> Actor.RESIDENT
+        Academy.owner(name)?.let { o -> o != name && !Academy.isPerson(o) && (Academy.kind(o) == "resident" || agents(o)) } == true -> Actor.RESIDENT
         else -> Actor.PERSON
     }
+
+    /** Whether [name] is one of the world owners' agents' own characters on this world. */
+    private fun agents(name: String) = try {
+        platform.accounts.AccountAgents.account(name, platform.accounts.Characters.here())?.let(WorldPreset::ownerName) == true
+    } catch (_: Exception) { false }
 
     private fun row(c: Academy.Char, stamp: Long, guides: Map<Int, Int>) =
         Row(c.name, who(c.name, c.actor), c.levels.copyOf(), IntArray(c.xp.size) { c.xp[it].toInt() }, stamp, Prices.worth(c.owned + c.wornCounts, guides),
@@ -150,10 +161,11 @@ object Hiscores {
     fun build(dir: File, online: List<Academy.Char>, previous: Map<String, Row>, now: Long = System.currentTimeMillis(),
               guides: Map<Int, Int> = emptyMap(), held: Map<Int, Long> = emptyMap(), uid: (String) -> Int = ::uid): Table {
         val rows = LinkedHashMap<String, Row>()
-        for (c in online) rows[c.name] = row(c, 0, guides)
+        // the Ladder's house characters fight for a Duel Tournament entrant: no player, on no board
+        for (c in online) if (!Ladder.house(c.name)) rows[c.name] = row(c, 0, guides)
         for (f in dir.listFiles { f -> f.name.endsWith(".json") }.orEmpty()) {
             val name = f.name.removeSuffix(".json")
-            if (name in rows) continue
+            if (name in rows || Ladder.house(name)) continue
             val stamp = f.lastModified()
             val old = previous[name]
             val r = if (old != null && old.stamp == stamp) old else Academy.saved(f)?.let { row(it, stamp, guides) } ?: old ?: continue

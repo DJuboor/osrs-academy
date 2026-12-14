@@ -221,8 +221,19 @@ object Ladder {
     const val BENCH_TOOL = "ladder_bench"
     /** Whether [entrant] (a version's id) is a Bench bot of the house. */
     fun bench(entrant: String?): Boolean = entrant?.startsWith("$BENCH/") == true
+    /** Where [benchCharacters] are kept, a name a line, so a restart still knows them. */
+    private val benchFile = File("data/logs/live/ladder-bench.txt")
     /** The characters that play the house's Bench bots ([BENCH_TOOL]). */
-    internal val benchCharacters = ConcurrentHashMap.newKeySet<String>()
+    internal val benchCharacters: MutableSet<String> = ConcurrentHashMap.newKeySet<String>().also { s ->
+        try { if (benchFile.isFile) s.addAll(benchFile.readLines().filter { it.isNotBlank() }) } catch (_: Exception) {}
+    }
+    /** [character] plays a Bench bot of the house: remembered, in [benchFile] too. */
+    internal fun benched(character: String) {
+        if (benchCharacters.add(character)) try { benchFile.parentFile?.mkdirs(); benchFile.appendText("$character\n") } catch (_: Exception) {}
+    }
+    /** Whether [character] is one of the house's: an anchor's body or a Bench bot's. It fights for a Duel Tournament
+     *  entrant and is no player: the hiscores rank none of them (Hiscores.build). */
+    fun house(character: String): Boolean = Live.key(character).let { c -> c in benchCharacters || ANCHORS.any { a -> (0 until BODIES).any { a.body(it) == c } } }
     /** Whether [character] plays a Bench bot: one of the house's characters for them, or a side of a Bench bot's match
      *  or queue now, or a seat of a Bench confirmation run of a model's bot (LeagueReplays). What it plays never reaches RL training, cloning or a training opponent (platform.rl.People,
      *  Fights' `learn`, the env episodes' logs): a Bench bot is evaluated, never learned from. */
@@ -1213,7 +1224,7 @@ object Ladder {
             if (!on) notHere()
             val c = Live.key(args["character"].toString())
             if (c.length > 12) throw ToolError("character: a name of at most 12 letters")
-            benchCharacters.add(c)
+            benched(c)
             val p = Repository.getPlayerByName(c)
             if (p == null) {
                 val creds = platform.rl.Env.account(c)

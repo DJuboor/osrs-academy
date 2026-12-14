@@ -79,6 +79,11 @@ object AccountAgents {
         return o
     }
 
+    /** The account whose agent plays [name]@[world], or null for a player's own character. */
+    fun account(name: String, world: Int): String? = db { c ->
+        c.prepareStatement("SELECT account FROM $OWNED WHERE name = ? AND world = ?").use { s -> s.setString(1, key(name)); s.setInt(2, world); s.executeQuery().use { r -> if (r.next()) r.getString(1) else null } }
+    }
+
     private fun set(account: String, character: String, world: Int, agent: String?) {
         db { c ->
             c.prepareStatement("DELETE FROM $OWNED WHERE name = ? AND world = ?").use { it.setString(1, key(character)); it.setInt(2, world); it.executeUpdate() }
