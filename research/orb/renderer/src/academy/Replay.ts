@@ -123,8 +123,9 @@ export const TEAM_COLOURS = ["#5aa8f2", "#f2555a"];
 const TEAM_TASKS = ["castle-wars", "stealing-creation", "clan-wars"];
 /** Where a camera preset goes: a point on a plane, the camera's distance and pitch. */
 export type Place = { x: number; z: number; level: number; dist: number; pitch?: number };
-/** A camera preset's button: a place to glide to, or a seat to follow. */
-export type Preset = { label: string; title: string; to?: Place; follow?: string };
+/** A camera preset's button: a place to glide to, a seat to follow, or a team's standard to keep wherever it is; the
+ *  row of buttons it stands in. */
+export type Preset = { label: string; title: string; to?: Place; follow?: string; flag?: string; row?: number };
 /** Who is drawn: everyone, only the seats, only the focus's team, or only the focus. */
 export type Only = "all" | "seats" | "team" | "one";
 const GLIDE_MS = 900;
@@ -139,6 +140,7 @@ const ARENAS = [
 ];
 /** Castle Wars' standards, carried: Saradomin's and Zamorak's (the flag a player holds as its weapon). */
 const FLAGS = [4037, 4039];
+const FLAG_OF: Record<string, number> = { Saradomin: 4037, Zamorak: 4039 };
 /** Each boss task's boss and the NPCs that fight with it (its bodyguards, its healers, its marauders), by name. */
 export const BOSSES: Record<string, RegExp> = {
     graardor: /^(General Graardor|Sergeant (Strongstack|Steelwill|Grimspike))$/,
@@ -175,6 +177,18 @@ const MAX_DISTANCE = 40;
 const MIN_PITCH = -500;
 const MAX_PITCH = -16;
 const PIVOT = 96; // fine units above the feet
+// a followed player's camera, the client's own (rt4 Camera, ScriptRunner's calculateRenderPosition): its zoom (Camera.ZOOM,
+// the wheel's 50 a notch between 250 and 1200 as AcademyZoom has it), its pitches (128 to 383), the point 50 fine units over
+// the player's tile it circles at ZOOM + 3 x pitch, and the 16th of the way a cycle (20 ms) it eases after the player,
+// cutting to it past 500 fine units
+const FOLLOW_ZOOM = 600;
+const FOLLOW_ZOOM_MIN = 250;
+const FOLLOW_ZOOM_MAX = 1200;
+const FOLLOW_ZOOM_STEP = 50;
+const FOLLOW_MIN_PITCH = -383;
+const FOLLOW_MAX_PITCH = -128;
+const FOLLOW_LIFT = 50;
+const FOLLOW_CUT = 500 / 128;
 // the client's software projection: a point dx across at depth d lands (dx << 9) / d pixels from the viewport's centre
 // (rt4 ScriptRunner.projectToScreen), so the field of view is the one a 512 px focal length gives the canvas's height
 const FOCAL = 512;
@@ -419,9 +433,12 @@ export class Replay {
     roofs = true;
     /** Whom Space puts the camera on: the name last clicked in the Replay panel, else the first fighter. */
     focus?: string;
-    /** The one the held camera follows alone (a preset's: the flag's carrier), and whether it is the carrier's. */
+    /** The one the held camera follows alone (a preset's, or a standard's carrier). */
     follow?: string;
-    private followFlag = false;
+    /** The team whose standard the camera keeps (a Flag preset's): its carrier followed, else its stand or the tile it
+     *  lies on, and that place's key once the camera went there. */
+    flagTeam?: string;
+    private flagAt?: string;
     /** Who is drawn. */
     only: Only = "all";
     /** A preset's glide under way, and the place the camera went last (its plane the view's while not held). */
@@ -448,6 +465,8 @@ export class Replay {
     private wait = 0; // ms into the current tick
     private turned = false;
     private orbit = DISTANCE;
+    /** The followed player's camera zoom (Camera.ZOOM), the visitor's by the wheel. */
+    private zoom = FOLLOW_ZOOM;
     private lastYaw?: number;
     private shownYaw = 0;
     private count?: number; // when the countdown started (performance.now())
@@ -482,6 +501,10 @@ export class Replay {
                 throw new Error(d?.error || "That replay could not be read.");
             this.body = d;
             this.roofWas = undefined;
+            // a Bench run of one bot (a boss task's team) is that team's fight alone: another set's players in the same
+            // chamber are another fight, which the recorder leaves out too (LeagueReplays.inRoom)
+            if (d.kind === "bench" && d.seats && !d.league?.b)
+                for (const f of d.frames as Frame[]) f.e = f.e.filter((e) => !e || d.seats.includes(e.n));
             placed(d);
             if (d.chunks?.length) this.renderer.academySetChunks(d.chunks, d.scenery ?? undefined);
         } catch (e: any) {
@@ -645,7 +668,7 @@ export class Replay {
         this.glide = undefined;
         this.place = undefined;
         this.follow = undefined;
-        this.followFlag = false;
+        this.flagTeam = undefined;
         this.turned = false;
         this.orbit = DISTANCE;
         this.mapViewer.camera.pitch = PITCH;
@@ -656,6 +679,8 @@ export class Replay {
     focusOn(name: string): void {
         this.focus = name;
         this.hold();
+        this.follow = name; // the camera keeps the one chosen, as the client keeps its own player
+        this.renderer.canvas.focus({ preventScroll: true }); // and the arrow keys turn it at once, as the game's do
     }
 
     /** K plays or pauses, the comma and the period step a tick; a tap of Space puts the camera on the focus as it looks
@@ -1139,6 +1164,7 @@ export class Replay {
     }
 
     private placeCamera(now: number, wheel: number, dt: number): boolean {
+        if (this.follow) return this.followCamera(now, wheel, dt);
         const f = this.fight(now);
         if (!f) return false;
         const cam = this.mapViewer.camera;
@@ -1191,6 +1217,36 @@ export class Replay {
         return took;
     }
 
+    /** The camera on the followed player as the client's on its own: centred on them, at the visitor's zoom, turn and
+     *  tilt and nothing else (no side-on turn, no zoom out for a crowd). */
+    private followCamera(now: number, wheel: number, dt: number): boolean {
+        const t = this.tracks.get(this.follow!);
+        if (!t) return false;
+        const cam = this.mapViewer.camera;
+        let took = false;
+        if (wheel !== 0) {
+            this.zoom = Math.min(Math.max(this.zoom + (wheel / 100) * FOLLOW_ZOOM_STEP, FOLLOW_ZOOM_MIN), FOLLOW_ZOOM_MAX);
+            took = true;
+        }
+        cam.pitch = Math.min(Math.max(cam.pitch, FOLLOW_MIN_PITCH), FOLLOW_MAX_PITCH);
+        const half = (this.size(t) - 1) / 2;
+        const [px, pz] = this.at(t, now).map((v) => v + half + 0.5);
+        const a = this.aim;
+        if (!a || a[2] !== t.level || Math.hypot(a[0] - px, a[1] - pz) > FOLLOW_CUT) this.aim = [px, pz, t.level];
+        else {
+            const k = 1 - Math.pow(15 / 16, dt / CYCLE_MS);
+            this.aim = [a[0] + (px - a[0]) * k, a[1] + (pz - a[1]) * k, t.level];
+        }
+        const [x, z] = this.aim;
+        const ground = this.ground(x, z, this.drawLevel(Math.floor(x), Math.floor(z), t.level));
+        // the GL client's longer reach on a taller view (ScriptRunner: 256 to 320 / 256 as it grows from 334 to 434 high)
+        const reach = ((Math.min(Math.max(this.renderer.canvas.clientHeight - 334, 0), 100) * 64) / 100 + 256) / 256;
+        placeOrbit(cam, x, (ground - FOLLOW_LIFT) / 128, z, ((this.zoom - 3 * cam.pitch) / 128) * reach);
+        this.lastYaw = cam.yaw;
+        this.renderer.academyHoldMaps = false;
+        return took;
+    }
+
     // ---- the camera's places (each arena's worth seeing) and the glide there ----
 
     /** The places worth seeing in this replay's arena, and its flag's carrier while a flag is carried (Castle Wars). */
@@ -1200,12 +1256,22 @@ export class Replay {
         const add = (label: string, tip: string, x: number, z: number, level: number, dist: number, pitch = -300) =>
             out.push({ label, title: tip, to: { x: x + 0.5, z: z + 0.5, level, dist, pitch } });
         if (task === "castle-wars") {
-            add("Field", "The whole field", 2400, 3104, 0, 70, -420);
+            // two rows that stay: the castles' floors, both castles drawn at that floor; then everyone, the tunnels, each
+            // team's standard wherever it is, and the teams
+            add("Ground", "Both castles' ground floors and the field", 2400, 3104, 0, 70, -420);
+            add("Floor 1", "Both castles' first floors", 2400, 3104, 1, 70, -420);
+            add("Floor 2", "Both castles' second floors", 2400, 3104, 2, 70, -420);
+            const all = this.spot("all") ?? { x: 2400, z: 3104, level: 0, spread: 60 };
+            out.push({ label: "All", title: "Everyone in the game where they stand now", to: { x: all.x, z: all.z, level: all.level, dist: Math.max(14, all.spread * 0.9), pitch: -420 }, row: 1 });
             add("Under", "The tunnels under the field", 2400, 9505, 0, 40, -420);
-            add("Sara 1", "Saradomin's castle, first floor", 2427, 3076, 1, 14, -380);
-            add("Zam 1", "Zamorak's castle, first floor", 2372, 3131, 1, 14, -380);
-            const c = this.carrier();
-            if (c) out.push({ label: "Flag", title: `Follow the flag's carrier: ${this.nameOf(c)}`, follow: c });
+            out[out.length - 1].row = 1;
+            out.push({ label: "Flag (red)", title: "Zamorak's standard, wherever it is: its stand, its carrier, the tile it was dropped on", flag: "Zamorak", row: 1 });
+            out.push({ label: "Flag (blue)", title: "Saradomin's standard, wherever it is: its stand, its carrier, the tile it was dropped on", flag: "Saradomin", row: 1 });
+            for (const t of this.teams) {
+                const s = this.spot(t.name);
+                if (s) out.push({ label: shortName(t.name), title: `${shortName(t.name)}'s team where it stands now`, to: { x: s.x, z: s.z, level: s.level, dist: Math.max(12, s.spread * 0.9), pitch: -400 }, row: 1 });
+            }
+            return out;
         } else if (task === "duel" || task === "duel-kits" || task === "duel-byok") {
             const t = this.tracks.get(this.sides[0]);
             const ring = ARENAS.find(([x0, y0, x1, y1]) => t && t.x1 >= x0 && t.x1 <= x1 && t.z1 >= y0 && t.z1 <= y1);
@@ -1270,35 +1336,71 @@ export class Replay {
         return [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length, pts[0][2]];
     }
 
-    /** Castle Wars: who carries a flag now (a team's standard in their hands). */
-    carrier(): string | undefined {
+    /** Castle Wars: who carries a flag now (a team's standard in their hands; [team]'s alone when named). */
+    carrier(team?: string): string | undefined {
         for (const n of this.sides) {
             const w = this.tracks.get(n)?.e.look?.parts?.[3];
-            if (w != null && FLAGS.includes(w - 0x8000)) return n;
+            if (w != null && (team ? w - 0x8000 === FLAG_OF[team] : FLAGS.includes(w - 0x8000))) return n;
         }
         return undefined;
+    }
+
+    /** Keeps the camera on [flagTeam]'s standard at the tick shown: its carrier followed, else a glide to the tile it
+     *  lies on or to its stand (once each time it moves there; the visitor's own moves stand until it moves again). */
+    private keepFlag(): void {
+        const team = this.flagTeam!;
+        let at: Standard | undefined;
+        for (let k = this.i; k >= 0 && !at; k--) at = this.frames[k]?.f?.[team];
+        const by = at ? (at.state === "carried" ? at.by : undefined) : this.carrier(team);
+        if (by && this.tracks.has(by)) {
+            if (this.follow !== by) {
+                this.follow = by;
+                this.held = true;
+                this.turned = true;
+                this.glide = undefined;
+                this.flagAt = undefined;
+                this.version++;
+            }
+            return;
+        }
+        const [x, y, z] = at?.state === "dropped" && at.x != null && at.y != null ? [at.x, at.y, at.z ?? 0] : STANDS[team].at;
+        const key = `${x},${y},${z}`;
+        if (key === this.flagAt) return;
+        this.flagAt = key;
+        this.follow = undefined;
+        this.glideTo({ x: x + 0.5, z: y + 0.5, level: z, dist: 14, pitch: -380 });
     }
 
     /** The camera glides to a place (then it is the visitor's to move), or follows the one a preset names. */
     goTo(p: Preset): void {
         this.glide = undefined;
+        this.flagTeam = p.flag;
+        this.flagAt = undefined;
+        if (p.flag) {
+            this.follow = undefined;
+            this.keepFlag();
+            this.version++;
+            return;
+        }
         if (p.follow) {
             this.follow = p.follow;
-            this.followFlag = p.label === "Flag";
             this.held = true;
             this.turned = true; // a followed seat keeps the visitor's turn
             this.version++;
             return;
         }
-        const to = p.to!;
+        this.follow = undefined;
+        this.glideTo(p.to!);
+    }
+
+    /** The camera glides to [to] from where it looks now, then is the visitor's to move. */
+    private glideTo(to: Place): void {
         const cam = this.mapViewer.camera;
         const [x, z] = this.lookAt();
         const from = { x, z, level: this.viewLevel(), dist: this.camDistance(x, z), pitch: cam.pitch };
         this.glide = { from, to, t0: performance.now() };
         this.place = to;
         this.held = false;
-        this.follow = undefined;
-        this.followFlag = false;
         this.version++;
     }
 
@@ -1423,13 +1525,7 @@ export class Replay {
             this.glide = undefined;
             this.version++;
         }
-        if (this.followFlag) {
-            const c = this.carrier();
-            if (c && c !== this.follow) {
-                this.follow = c;
-                this.version++;
-            }
-        }
+        if (this.flagTeam) this.keepFlag();
         const cam = this.mapViewer.camera,
             fov = clientFov(this.renderer.canvas.clientHeight);
         if (Math.abs(cam.fov - fov) > 1e-6) {

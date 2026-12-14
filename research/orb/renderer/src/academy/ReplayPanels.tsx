@@ -166,16 +166,22 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
         >
             {presets.length > 0 && (
                 <div className="rp-cams" role="group" aria-label="Camera">
-                    {presets.map((p) => (
-                        <button
-                            key={p.label}
-                            type="button"
-                            className={"live-button" + (p.follow && replay.follow === p.follow ? " on" : "")}
-                            title={p.title}
-                            onClick={() => replay.goTo(p)}
-                        >
-                            {p.label}
-                        </button>
+                    {[...new Set(presets.map((p) => p.row ?? 0))].map((row) => (
+                        <div key={row} className="rp-cams-row">
+                            {presets
+                                .filter((p) => (p.row ?? 0) === row)
+                                .map((p) => (
+                                    <button
+                                        key={p.label}
+                                        type="button"
+                                        className={"live-button" + ((p.flag ? replay.flagTeam === p.flag : p.follow && replay.follow === p.follow) ? " on" : "")}
+                                        title={p.title}
+                                        onClick={() => replay.goTo(p)}
+                                    >
+                                        {p.label}
+                                    </button>
+                                ))}
+                        </div>
                     ))}
                 </div>
             )}
@@ -410,9 +416,11 @@ export function ReplayBox({
     const sub = [body?.kit_name, here >= 0 ? queue!.items[here].why : body?.title]
         .filter(Boolean)
         .join(" · ");
+    // a fighter chosen: its panel, the camera following it; chosen again, both go and the camera holds the fight
     const choose = (n: string) => {
         setChosen(chosen === n ? undefined : n);
-        replay.focusOn(n);
+        if (chosen === n) replay.hold();
+        else replay.focusOn(n);
     };
     const full = replay.sides.length <= 4;
     const fighter = (n: string) => (
@@ -448,7 +456,7 @@ export function ReplayBox({
                     <SidePanel d={side} note="Not in the fight at this tick." />
                 </div>
             )}
-            <div className="live-panel live-box rs-border rs-background rp-box">
+            <div className={"live-panel live-box rs-border rs-background rp-box" + (chosen ? " rp-picked" : "")}>
                 <div className="live-header" onClick={fold}>
                     <span className="live-dot open" />
                     <span className="live-title">Replay</span>
