@@ -17,8 +17,8 @@ the one worth most that passes.
 ITEMS (byok_items.json, `python -m rs_rl.byok table <item_configs.json> <item-values.json> <gear_data.txt>` from
 server/data and the kernel's golden tables) holds each allowed item's name, slot, requirements, whether it is
 two-handed, and its price: the guide the world's exchange starts it at (item-values.json), or for an item the exchange
-does not list its high alchemy value, else its store value, else 0 (Ladder.price's fallback; gear_data.txt's alch
-lines), fixed so that a grade does not move with the market.
+does not list its high alchemy value, else its store value, else its stat-equivalent price (Ladder.unlisted;
+gear_data.txt's alch lines), fixed so that a grade does not move with the market.
 """
 from __future__ import annotations
 
@@ -154,9 +154,9 @@ def supplies() -> frozenset[int]:
 
 
 def unlisted(gear_data: pathlib.Path) -> dict[int, int]:
-    """Each equippable item's price where the exchange does not list it (gear_data.txt's alch lines, Ladder.price's
-    fallback): its high alchemy value, else its store value (Ladder.store), else 0."""
-    return {int(t[1]): int(t[2]) if int(t[2]) > 0 else int(t[3])
+    """Each equippable item's price where the exchange does not list it (gear_data.txt's alch lines, Ladder.unlisted):
+    its high alchemy value, else its store value (Ladder.store), else its stat-equivalent price (Ladder.statPrice)."""
+    return {int(t[1]): next((int(v) for v in t[2:5] if int(v) > 0), 0)
             for t in (line.split() for line in gear_data.read_text().splitlines()) if t and t[0] == "alch"}
 
 

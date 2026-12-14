@@ -116,13 +116,36 @@ object Ladder {
     private val BOOKS = setOf("modern", "ancient", "lunar")
 
     /** One item's worth in coins: the Grand Exchange's guide price, its high alchemy value for an item the exchange does not
-     *  list, and for one worth nothing there its [store] value (tests set it). */
-    @Volatile internal var price: (Int) -> Long = { id -> core.game.ge.PriceIndex.getValue(id).toLong().takeIf { it > 0 } ?: store(id) }
+     *  list, for one worth nothing there its [store] value, then its [statPrice] (tests set it). */
+    @Volatile internal var price: (Int) -> Long = { id -> core.game.ge.PriceIndex.getValue(id).toLong().takeIf { it > 0 } ?: unlisted(id) }
+    /** The price of a piece the exchange does not list (rs_rl.byok's too, through gear_data.txt): its high alchemy value,
+     *  else its [store] value, else its [statPrice]. */
+    fun unlisted(id: Int): Long = Duel.def(id).getAlchemyValue(true).toLong().takeIf { it > 0 } ?: store(id).takeIf { it > 0 } ?: statPrice(id)
     /** An item's store value: its config's shop price, else its definition's value (what a store asks), else 0. No shop of
      *  this world sells an equippable piece the exchange values at nothing (the diary rewards, the rings of kinship, the
      *  costumes are given), so a store's price is the only one there is. */
     fun store(id: Int): Long = Duel.def(id).getConfiguration<Int?>(core.game.system.config.ItemConfigParser.SHOP_PRICE, null)?.toLong()
         ?: Duel.def(id).value.toLong().coerceAtLeast(0)
+    /** A piece with no exchange, alchemy or store price takes a stat-equivalent price, so no piece with combat bonuses is
+     *  free in every budget: the guide (item-values.json, platform.market.Values) of the cheapest tradeable item of its slot
+     *  whose combat bonuses sum to at least its own, else of the dearest tradeable item of that slot; 0 for a piece with no
+     *  combat bonus. The sum is of the attack bonuses, the defence bonuses with Summoning's, melee strength, magic damage and
+     *  ranged strength (bonuses 0-11, 13 and 14: not Prayer's). Ties go to the lower id. */
+    fun statPrice(id: Int): Long {
+        val own = combat(id)
+        if (own.all { it == 0 }) return 0
+        val slot = Duel.slot(id); val need = own.sum()
+        val tradeable = GUIDED.filter { Duel.slot(it) == slot }
+        val guide = { it: Int -> platform.market.Values.changed[it] ?: 0 }
+        return (tradeable.filter { combat(it).sum() >= need }.minWithOrNull(compareBy({ guide(it) }, { it }))
+            ?: tradeable.maxWithOrNull(compareBy<Int>({ guide(it) }).thenByDescending { it }))?.let { guide(it).toLong() } ?: 0
+    }
+    private fun combat(id: Int): List<Int> = Duel.def(id).getConfiguration(core.game.system.config.ItemConfigParser.BONUS, IntArray(15))
+        .let { b -> ((0..11) + listOf(13, 14)).map { b.getOrElse(it) { 0 } } }
+    /** Every tradeable equippable item with a guide: [statPrice]'s candidates. */
+    private val GUIDED: List<Int> by lazy {
+        platform.market.Values.changed.filter { (id, v) -> v > 0 && Duel.slot(id) in 0..13 && Duel.def(id).getConfiguration(core.game.system.config.ItemConfigParser.TRADEABLE, false) }.keys.toList()
+    }
     /** [price]s asked in the last minute (the exchange's are a database read each): a kit's worth is summed at each click
      *  of the kit builder. */
     private val prices = ConcurrentHashMap<Int, Pair<Long, Long>>()

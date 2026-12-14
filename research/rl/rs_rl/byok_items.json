@@ -1426,7 +1426,7 @@
  },
  "10501": {
   "name": "Snowball",
-  "price": 0,
+  "price": 1,
   "reqs": {},
   "slot": 3,
   "two_handed": false
@@ -2739,7 +2739,7 @@
  },
  "10732": {
   "name": "Rubber chicken",
-  "price": 0,
+  "price": 1,
   "reqs": {},
   "slot": 3,
   "two_handed": false
@@ -3169,7 +3169,7 @@
  },
  "10858": {
   "name": "Shadow sword",
-  "price": 0,
+  "price": 45,
   "reqs": {},
   "slot": 3,
   "two_handed": true
@@ -3405,7 +3405,7 @@
  },
  "11014": {
   "name": "Beacon ring",
-  "price": 0,
+  "price": 80100,
   "reqs": {},
   "slot": 12,
   "two_handed": false
@@ -3784,21 +3784,21 @@
  },
  "11136": {
   "name": "Karamja gloves 1",
-  "price": 0,
+  "price": 72,
   "reqs": {},
   "slot": 9,
   "two_handed": false
  },
  "11138": {
   "name": "Karamja gloves 2",
-  "price": 0,
+  "price": 72,
   "reqs": {},
   "slot": 9,
   "two_handed": false
  },
  "11140": {
   "name": "Karamja gloves 3",
-  "price": 0,
+  "price": 72,
   "reqs": {},
   "slot": 9,
   "two_handed": false
@@ -4854,21 +4854,21 @@
  },
  "11756": {
   "name": "Varrock armour 1",
-  "price": 0,
+  "price": 9,
   "reqs": {},
   "slot": 4,
   "two_handed": false
  },
  "11757": {
   "name": "Varrock armour 2",
-  "price": 0,
+  "price": 9,
   "reqs": {},
   "slot": 4,
   "two_handed": false
  },
  "11758": {
   "name": "Varrock armour 3",
-  "price": 0,
+  "price": 76,
   "reqs": {},
   "slot": 4,
   "two_handed": false
@@ -26717,7 +26717,7 @@
  },
  "4566": {
   "name": "Rubber chicken",
-  "price": 0,
+  "price": 1,
   "reqs": {},
   "slot": 3,
   "two_handed": false
@@ -32734,14 +32734,14 @@
  },
  "7671": {
   "name": "Boxing gloves",
-  "price": 0,
+  "price": 1,
   "reqs": {},
   "slot": 3,
   "two_handed": true
  },
  "7673": {
   "name": "Boxing gloves",
-  "price": 0,
+  "price": 1,
   "reqs": {},
   "slot": 3,
   "two_handed": true

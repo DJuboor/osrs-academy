@@ -437,7 +437,17 @@ class LadderMatchTest {
         assertTrue(Items.BEARHEAD_4502 in Ladder.LISTED && Items.VARROCK_ARMOUR_1_11756 in Ladder.LISTED, "any equippable item, worth something or not")
         assertEquals(0, Duel.def(Items.BEARHEAD_4502).getAlchemyValue(true))
         assertEquals(3000L, Ladder.store(Items.BEARHEAD_4502), "its item config's shop price")
-        assertEquals(0L, Ladder.store(Items.VARROCK_ARMOUR_1_11756), "no store sells it: free in every budget")
+        assertEquals(0L, Ladder.store(Items.VARROCK_ARMOUR_1_11756), "no store sells it")
+    }
+
+    @Test fun aPieceNothingPricesCostsWhatItsStatsBuy() {
+        if (platform.market.Values.version == null) platform.market.Values.apply()
+        // Varrock armour 3's bonuses sum to 77: the cheapest tradeable body summing as much is a hardleather body
+        assertEquals(platform.market.Values.changed[Items.HARDLEATHER_BODY_1131]!!.toLong(), Ladder.statPrice(Items.VARROCK_ARMOUR_3_11758))
+        assertEquals(Ladder.statPrice(Items.VARROCK_ARMOUR_3_11758), Ladder.unlisted(Items.VARROCK_ARMOUR_3_11758))
+        assertTrue(Ladder.statPrice(Items.SHADOW_SWORD_10858) > 0, "a weapon with real stats is never free")
+        assertEquals(0L, Ladder.unlisted(17107), "a ring of kinship: no combat bonus, free")
+        assertEquals(3000L, Ladder.unlisted(Items.BEARHEAD_4502), "a store price comes before the stats'")
     }
 
     @Test fun aDeathKeepsNothingOfTheKit() = world {

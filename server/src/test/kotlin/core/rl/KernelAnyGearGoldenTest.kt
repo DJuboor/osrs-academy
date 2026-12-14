@@ -10,7 +10,7 @@ import java.io.File
 /**
  * Any gear against the kernel: a bring-your-own kit may wear any equippable item (item_configs.json's equipment slot), so
  * the kernel's table holds every one (gear_data.txt: each item's item line, its weight, ammunition, interface and worn model, and its
- * high alchemy and store values, the byok price of an item the exchange does not list), and gear_kits.txt's loadouts, each piece
+ * high alchemy, store and stat-equivalent values, the byok price of an item the exchange does not list), and gear_kits.txt's loadouts, each piece
  * drawn from every item a slot takes, fight in the macro space with the arms open on forced rolls (duel_gear.txt, the
  * kernel's the_any_gear_ticks_are_the_engines). In a JVM of its own, as KernelDrawnGoldenTest.
  */
@@ -40,7 +40,8 @@ class KernelAnyGearGoldenTest {
             out.append("more $id ${ItemDefinition.forId(id).getConfiguration(core.game.system.config.ItemConfigParser.WEIGHT, 0.0)} ${rw?.ammunition?.joinToString(",")?.ifEmpty { "-" } ?: "-"} " +
                 "${core.game.node.entity.combat.equipment.WeaponInterface.getWeaponInterface(core.game.node.item.Item(id)).interfaceId} " +
                 "${if (ItemDefinition.forId(id).getConfiguration(core.game.system.config.ItemConfigParser.HAS_SPECIAL, false)) 1 else 0} ${ItemDefinition.forId(id).maleWornModelId1}\n") }
-        for (id in ids) out.append("alch $id ${ItemDefinition.forId(id).getAlchemyValue(true)} ${platform.live.Ladder.store(id)}\n")
+        if (platform.market.Values.version == null) platform.market.Values.apply() // the guides statPrice reads
+        for (id in ids) out.append("alch $id ${ItemDefinition.forId(id).getAlchemyValue(true)} ${platform.live.Ladder.store(id)} ${platform.live.Ladder.statPrice(id)}\n")
         k.hold("gear_data.txt", out.toString())
     }
 
