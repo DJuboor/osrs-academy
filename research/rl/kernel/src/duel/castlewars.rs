@@ -2875,7 +2875,8 @@ impl Fight {
 }
 
 /// CastleWarsGame.endGame: the tickets (2 to the winners, 1 each at a draw), each player out (leave: a standard home,
-/// the arena's items gone, the walk out to the lobby), the arena reset (the standards home, the side doors shut).
+/// the arena's items gone, the walk out to the lobby), the arena reset (the standards home, the side doors shut, the
+/// rocks and the large doors whole).
 fn end_game(f: &mut Fight) {
     rm(f).running = false;
     if DRILLS[r(f).drill as usize] == "stairs" {
@@ -2903,6 +2904,7 @@ fn end_game(f: &mut Fight) {
     }
     let d = r(f).doors & 3;
     rm(f).mouths = [WHOLE; 4]; // resetScenery: the rocks back
+    rm(f).door_hp = [DOOR_HP; 2]; // and the large doors whole (doorHealth cleared)
     set_doors(f, d);
     rm(f).ticks_left = 500;
 }
