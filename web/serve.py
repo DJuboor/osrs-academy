@@ -2,7 +2,7 @@
 
     python serve.py --config web.json --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts --port 7850
 
-Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /bench (/league and /ladder lead there) /research /connect. Data, each asked of a
+Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /bench (/league and /ladder lead there) /rl (/research leads there) /connect. Data, each asked of a
 world's agent layer on the home network and kept for a few seconds, so a crowd of visitors is a handful of requests there.
 A ranking or page a world answered stays as it was while that world is down (restarting, or stopped for a ship), said so:
 
@@ -85,11 +85,11 @@ log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 # the released RL checkpoints by version: beside this file in the image, the tree's own here
 RELEASES = (HERE / "releases.json", HERE.parent / "research/rl/league/releases.json")
-PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
+PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/rl": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
 TITLES = {"home": "OSRS Academy", "signup": "Create an account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
-          "hiscores": "Hiscores", "player": "Player", "research": "Research", "connect": "Connect your AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
+          "hiscores": "Hiscores", "player": "Player", "research": "The RL model", "connect": "Connect your AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
           "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
@@ -973,8 +973,8 @@ def reel(url: str, name: str) -> str:
 
 
 def released(root: Path | None, board: dict) -> str:
-    """The research page's releases, newest first: each of our released checkpoints (the board's `releases`) by version,
-    its run, its Bench mean where the board rated it and, for one whose files the site serves (the release directory's
+    """The RL model page's releases, newest first: each of our released checkpoints (the board's `releases`) by version,
+    its run, its Bench mean where the board rated it (only the latest is; the column sorts) and, for one whose files the site serves (the release directory's
     index.json, research/rl/rs_rl/release.py), its download with size and licence, card, scores and sums; the card,
     scores and sums are /research/view pages, the file the proxy's."""
     try:
@@ -993,12 +993,14 @@ def released(root: Path | None, board: dict) -> str:
         return (f'<a href="{at}{e(m["file"])}" download>download</a> <small>{m["bytes"] / 1048576:.1f} MB</small> · '
                 f'<a href="{view}{e(m["card"])}">model card</a> · <a href="{view}{e(m["benchmark"])}">scores</a> · '
                 f'<a href="{view}SHA256SUMS">checksums</a> · weights <a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a>')
+    mean = lambda n: (f'<td data-v="{rated[n]["headline"]:.1f}">{round(rated[n]["headline"])}</td>' if n in rated
+                      else f'<td class="dim" data-tip>{tip("Not on this Bench", "Only the latest release is rated.")}-</td>')
     rows = "".join(
         f'<tr{' id="model"' if n == newest else ""}><th scope="row">{logo({"kind": "reference"})}{f"RL v{e(versions[n])}" if versions[n] else "RL"}</th>'
-        f'<td><code>{e(n)}</code></td><td>{round(rated[n]["headline"]) if n in rated else "-"}</td><td class="wrap">{files(models[n]) if n in models else "-"}</td></tr>'
+        f'<td><code>{e(n)}</code></td>{mean(n)}<td class="wrap">{files(models[n]) if n in models else "-"}</td></tr>'
         for n in order)
     return ('<div class="scroll"><table class="results releases"><thead><tr><th scope="col">Release</th><th scope="col">Checkpoint</th>'
-            f'<th scope="col">Bench mean</th><th scope="col">Files</th></tr></thead><tbody>{rows}</tbody></table></div>')
+            f'<th scope="col" data-sort>Bench mean</th><th scope="col">Files</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
 def inline(text: str) -> str:
@@ -1089,7 +1091,7 @@ def research_view(root: Path | None, rel: str) -> tuple[str, str] | None:
         title, body = "Licence of the weights", f"<h1>Licence of the weights</h1><pre>{e(text)}</pre>"
     else:
         return None
-    raw = f'<p class="dim"><a href="/research#model">Back to the model</a> · <a href="/research/files/{e(rel)}" download>raw</a></p>'
+    raw = f'<p class="dim"><a href="/rl#model">Back to the model</a> · <a href="/research/files/{e(rel)}" download>raw</a></p>'
     return title, f'<section class="panel prose doc">{raw}{body}</section>'
 
 
@@ -1575,6 +1577,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.page(PAGES[path])
             if path in ("/league", "/ladder"):  # the Bench's old names: the page, and its Open ladder section
                 return self.send(301, b"", "text/plain", {"Location": "/bench" if path == "/league" else "/bench#ladder"})
+            if path == "/research":  # the RL model page's old name
+                return self.send(301, b"", "text/plain", {"Location": "/rl"})
             if path == "/api/worlds":
                 return self.json(200, {"worlds": self.site.world_list(), "incidents": self.site.incidents()}, "max-age=10")
             if path == "/api/hiscores":
@@ -1772,7 +1776,7 @@ def main() -> None:
     ap.add_argument("--fonts", type=Path, required=True, help="the game's fonts (server/data/academy/fonts: RuneScape-Plain-11.ttf, RuneScape-Plain-12.ttf, RuneScape-Bold-12.ttf)")
     ap.add_argument("--cache", type=Path, help="the game's cache (server/data/cache, with ../configs/xteas.json): the map's renderer reads it here")
     ap.add_argument("--orb", type=Path, help="research/orb: the renderer's map build (renderer/build-map) and web/ifaces.js, for the map")
-    ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the research page's block and /research/view")
+    ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the RL model page's block and /research/view")
     ap.add_argument("--status", type=Path, help="the host's status file (deploy/host/monitor.py): a ship's restart window and the incidents")
     ap.add_argument("--hostagent", type=Path, help="the host agent's socket (deploy/host/hostagent.py), with HOSTAGENT_TOKEN: the staff portal's Capacity page")
     ap.add_argument("--host", default="0.0.0.0")

@@ -63,6 +63,8 @@ main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 12px 
 .hero h1 { font-size: 48px; }
 .lead { font-size: 16px; max-width: 520px; margin: 12px auto; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 8px; }
+/* a row whose every link is unnamed by the config takes no room */
+.cta:not(:has(a:not([hidden]))) { display: none; }
 /* who is playing: each kind on its own line, its number lined up on the right */
 .online { width: max-content; min-width: 200px; margin: 12px auto 0; padding: 6px 12px; background: rgba(0, 0, 0, 0.55); border: 1px solid #6b6453; }
 .online dl { display: grid; grid-template-columns: auto auto; gap: 1px 24px; margin: 0; }
@@ -284,7 +286,7 @@ button.copy:hover { color: #fff; }
 .tools code { display: block; }
 .tools span { color: #ebe4d0; }
 
-/* ---- the Bench (/bench) and research (/research): results tables, charts, the Open ladder, how bots see the game.
+/* ---- the Bench (/bench) and the RL model (/rl): results tables, charts, the Open ladder, how bots see the game.
    The game's fonts are 16 units an em, drawn on whole pixels only at 16 px (or 32): every size here is one of those,
    so no text is resampled into a blur that reads as bold. ---- */
 .lg-title { color: var(--yellow); font-size: 16px; margin-bottom: 4px; }

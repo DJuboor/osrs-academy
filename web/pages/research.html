@@ -1,6 +1,6 @@
 <section class="hero small rs-hero">
-  <h1>Research</h1>
-  <p class="lead">One network for every fight: duels, bosses, the Fight Cave, the minigames. Trained in a simulator, it plays the live game.</p>
+  <h1>The RL model</h1>
+  <p class="lead">One policy plays all 16 Bench tasks, from duels and Zuk to 20-a-side Castle Wars. Trained in our Rust simulator, it plays the live game unchanged.</p>
 </section>
 
 <section class="panel lg-panel" id="releases">
@@ -11,29 +11,29 @@
 <section class="panel lg-panel" id="results">
   <h2 class="lg-title">On the Bench</h2>
   {{research.results}}
-  <p class="dim lg-key">Elo scale, Baseline 1000. The coding agents' rows are on the <a href="/bench">Bench</a>.</p>
+  <p class="dim lg-key">The latest release is the one on the <a href="/bench">Bench</a>.</p>
 </section>
 
 <div class="pair lg-pair">
   <section class="panel lg-panel" id="training">
     <h2 class="lg-title">Training</h2>
     <table class="schema">
-      <tr><th scope="row">Network</th><td>entity tokens (self, up to 50 actors, the area, items), width 512, 3.8M weights, 15 MB</td></tr>
-      <tr><th scope="row">Algorithm</th><td>PPO, the rollout on the GPU</td></tr>
-      <tr><th scope="row">Opponents</th><td>its past versions, the scripted bots, frozen checkpoints</td></tr>
-      <tr><th scope="row">Teachers</th><td>pulled toward a teacher's actions (floor 0.3) on the tasks a teacher beat it</td></tr>
-      <tr><th scope="row">Reaction</th><td>800 ms delays, ±35%</td></tr>
-      <tr><th scope="row">Tasks</th><td>14: duels, bosses alone and in teams, the Fight Cave, the Inferno, Wilderness, Bounty Hunter, Fist of Guthix, Fight Pit, Castle Wars, Stealing Creation</td></tr>
+      <tr><th scope="row">Network</th><td>entity tokens: self, up to 50 actors, the area, items · width 512 · 3.8M weights · 15 MB</td></tr>
+      <tr><th scope="row">Algorithm</th><td>PPO, rollouts on the GPU</td></tr>
+      <tr><th scope="row">Opponents</th><td>past versions, scripted bots, frozen checkpoints</td></tr>
+      <tr><th scope="row">Teachers</th><td>imitates a teacher's actions (weight floor 0.3) on tasks a teacher beats it</td></tr>
+      <tr><th scope="row">Reaction</th><td>800 ms ±35%</td></tr>
+      <tr><th scope="row">Tasks</th><td>14: duels, solo and team bosses, Fight Cave, Inferno, Wilderness, Bounty Hunter, Fist of Guthix, Fight Pit, Castle Wars, Stealing Creation</td></tr>
     </table>
   </section>
   <section class="panel lg-panel" id="transfer">
     <h2 class="lg-title">Simulator to live game</h2>
     <table class="schema">
-      <tr><th scope="row">Kernel</th><td>one Rust crate: 450,000 duel steps a second on one core</td></tr>
-      <tr><th scope="row">Held to the engine</th><td>100 replay files the game engine's own tests write, replayed tick for tick</td></tr>
-      <tr><th scope="row">One contract</th><td>a kernel-trained checkpoint plays the live game unchanged</td></tr>
-      <tr><th scope="row">Live</th><td>the latest release: the Duel Arena, bosses, the Fight Cave, the Group Finder, Stealing Creation</td></tr>
-      <tr><th scope="row">Arena wall</th><td>pure, tribrid, NH and main champions, each at Novice, Adept, Expert and Champion; the tiers land in the same Elo bands on the engine as in the kernel</td></tr>
+      <tr><th scope="row">Kernel</th><td>Rust engine: 10K–500K steps/sec on one core</td></tr>
+      <tr><th scope="row">Held to the engine</th><td>100 replays from the engine's own tests, matched tick for tick</td></tr>
+      <tr><th scope="row">One contract</th><td>kernel-trained checkpoints play the live game unchanged</td></tr>
+      <tr><th scope="row">Live</th><td>the latest release: Duel Arena, bosses, Fight Cave, Group Finder, Stealing Creation</td></tr>
+      <tr><th scope="row">Arena wall</th><td>pure, tribrid, NH and main champions at four tiers, each in the same Elo band on the engine as in the kernel</td></tr>
     </table>
   </section>
 </div>
@@ -43,5 +43,5 @@
   <div class="snippet"><pre id="rs-run">just research rl setup
 just research rl train jad --minutes 3
 just research rl eval jad</pre><button type="button" class="copy icon" data-copy-from="rs-run" aria-label="Copy" title="Copy"></button></div>
-  <p class="cta"><a class="btn big" href="{{link.repo}}" data-needs>The repository</a> <a class="btn big quiet" href="{{link.writeup}}" data-needs>The write-up</a></p>
+  <p class="cta"><a class="btn big quiet" href="{{link.writeup}}" data-needs>The write-up</a></p>
 </section>

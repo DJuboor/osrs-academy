@@ -23,7 +23,7 @@ import subprocess
 from pathlib import Path
 
 RL = Path(__file__).resolve().parent.parent
-SITE = "https://osrs-academy.org/research"
+SITE = "https://osrs-academy.org/rl"
 LICENCE = "CC-BY-4.0"
 REPO = "osrs-academy"  # the public repository's name, as the attribution gives it (web: repo_name)
 SECTION = "The released model"  # README.md's heading over the card
