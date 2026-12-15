@@ -678,7 +678,7 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
     home = ask(base + "/")[2].decode()
     assert 'href="/connect"' in home and 'src="/static/reel/player.mp4"' in home
     assert 'href="https://wiki.example/w/Bring_your_own_AI"' in ask(base + "/connect")[2].decode()
-    research = ask(base + "/research")[2].decode()
+    research = ask(base + "/rl")[2].decode()
     assert "<video" not in research and 'id="releases"' in research and 'href="/bench"' in research
     bench = ask(base + "/bench")[2].decode()
     assert 'data-task="duel-kits"' in bench and 'id="ladder"' in bench and 'id="bench-data"' in bench and "https://osrs-academy.org/bench" in bench
@@ -687,8 +687,9 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
 
 def test_the_leagues_old_links_lead_to_the_bench(base):
     # Given the one Bench page; When an old link asks for /league or /ladder; Then it lands on the page or its Open ladder
+    # (and the RL model's old /research on its page)
     opener = urllib.request.build_opener(type("NoFollow", (urllib.request.HTTPRedirectHandler,), {"redirect_request": lambda *a: None}))
-    for path, where in (("/league", "/bench"), ("/ladder", "/bench#ladder")):
+    for path, where in (("/league", "/bench"), ("/ladder", "/bench#ladder"), ("/research", "/rl")):
         try:
             opener.open(urllib.request.Request(base + path), timeout=5)
             raise AssertionError("no redirect")
@@ -732,13 +733,13 @@ def test_a_reel_is_served_in_ranges_so_it_seeks(base):
 def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_to_serve(base, tmp_path):
     # Given no release directory, then an empty one: the page offers nothing
     block, at = 'id="model"', base + "/research/files/"
-    assert block not in ask(base + "/research")[2].decode() and ask(at + "index.json")[0] == 404
+    assert block not in ask(base + "/rl")[2].decode() and ask(at + "index.json")[0] == 404
     root = tmp_path / "research"
     (root / "models").mkdir(parents=True)
     (tmp_path / "secret.txt").write_text("outside")
     serve.Handler.research = root
     try:
-        page = ask(base + "/research")[2].decode()
+        page = ask(base + "/rl")[2].decode()
         assert block not in page and 'id="releases"' in page
         # When a release is placed there (research/rl/rs_rl/release.py's layout)
         name, weights = "r39-v4p-s2-u01114", bytes(range(256)) * 8
@@ -752,7 +753,7 @@ def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_
                                                            "method": "read", "scores": {"jad": {"value": 0.956, "low": 0.923, "high": 0.975}, "zilyana": {"value": 0.69}}}))
         (root / "SHA256SUMS").write_text("ab  index.json\n")
         # Then the page names it in one line with its size, licence, file, card, scores and sums
-        page = ask(base + "/research")[2].decode()
+        page = ask(base + "/rl")[2].decode()
         for part in (block, name, "0.0 MB", "CC-BY-4.0", f'href="/research/files/models/{name}.pt"', f'href="/research/view/models/{name}.md"',
                      f'href="/research/view/benchmark/{name}.json"', 'href="/research/view/SHA256SUMS"'):
             assert part in page, part
@@ -942,13 +943,15 @@ def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais
     assert "<p>MCP server with 80+ tools</p>" in ask(base + "/")[2].decode()
 
 
-def test_the_connect_page_shows_a_bot_and_the_ladder(base):
+def test_the_connect_page_shows_a_bot_and_its_tools(base):
     serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
     page = ask(base + "/connect")[2].decode()
     bot = page[page.index('<section class="panel ai-bot">'):page.index("</section>", page.index("ai-bot"))]
     assert 'await call("login")' in bot and "MCP SDK" in bot and '<code>paused</code>' in bot and 'href="/static/bot.py"' in bot
     assert b"from mcp import ClientSession" in ask(base + "/static/bot.py")[2]
-    assert "ladder_enter" in bot and 'href="/bench#ladder"' in bot
+    assert "X-Driver: script" in bot and 'href="/bench#ladder"' in bot and "skilling" in bot
+    # And the tools are a card of their own, headed by their count
+    assert "<h2>MCP tools (2)</h2>" in page and page.index("<h2>Limits</h2>") < page.index("<h2>MCP tools (2)</h2>") < page.index("<code>walk_to</code>")
 
 
 def test_a_staff_action_goes_to_its_world_with_the_session_and_only_its_plain_fields():
@@ -1291,7 +1294,9 @@ def test_the_releases_are_our_versions_newest_first_with_the_served_ones_files(t
     board = {"releases": {"r39-v4p-s2-u01114": "1.0.0", name: "1.1.0"}, "rows": [{"kind": "reference", "name": "r39-v4p-s2-u01114", "headline": 780.2}]}
     table = serve.released(tmp_path, board)
     # Then each is its version, newest first, its mean where rated and the files where served
-    assert table.index("RL v1.1.0") < table.index("RL v1.0.0") and "<td>780</td>" in table and '<tr id="model">' in table
+    assert table.index("RL v1.1.0") < table.index("RL v1.0.0") and '<td data-v="780.2">780</td>' in table and '<tr id="model">' in table
+    # And a release off the board says so on hover; the mean's column sorts
+    assert '<td class="dim" data-tip><span class="tip"><b>Not on this Bench</b>' in table and '<th scope="col" data-sort>Bench mean</th>' in table
     assert f'href="/research/files/models/{name}.pt"' in table and table.count(" download>") == 1
     assert "No release yet." in serve.released(None, {"rows": []})
 
