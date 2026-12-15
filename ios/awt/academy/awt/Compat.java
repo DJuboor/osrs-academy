@@ -71,4 +71,15 @@ public final class Compat {
 
 	private Compat() {
 	}
+
+	/** Arrays.mismatch over two ranges (Java 9): the first index from the ranges' starts where they differ, -1 for none. */
+	public static int mismatch(int[] a, int aFrom, int aTo, int[] b, int bFrom, int bTo) {
+		int n = Math.min(aTo - aFrom, bTo - bFrom);
+		for (int i = 0; i < n; i++) {
+			if (a[aFrom + i] != b[bFrom + i]) {
+				return i;
+			}
+		}
+		return aTo - aFrom == bTo - bFrom ? -1 : n;
+	}
 }

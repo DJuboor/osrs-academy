@@ -739,6 +739,7 @@ public final class GlRenderer {
 			enabled = true;
 			canvasWidth = canvas.getSize().width;
 			canvasHeight = canvas.getSize().height;
+			if (AcademyStretch.scale != 1.0) { canvasWidth = GameShell.canvasWidth; canvasHeight = GameShell.canvasHeight; } // academy: the game's size, not the stretched canvas's
 			result = checkContext();
 			if (result != 0) {
 				quit();

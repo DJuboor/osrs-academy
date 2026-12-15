@@ -3982,14 +3982,14 @@ public class SceneGraph {
 		if (depthNW < 50) {
 			return;
 		}
-		@Pc(275) int screenXSW = Rasteriser.centerX + (rotXSW << 9) / depthSW;
-		@Pc(283) int screenYSW = Rasteriser.centerY + (savedZSW << 9) / depthSW;
-		@Pc(291) int screenXSE = Rasteriser.centerX + (x1 << 9) / depthSE;
-		@Pc(299) int screenYSE = Rasteriser.centerY + (heightSE << 9) / depthSE;
-		@Pc(307) int screenXNE = Rasteriser.centerX + (rotXNE << 9) / y1;
-		@Pc(315) int screenYNE = Rasteriser.centerY + (heightNE << 9) / y1;
-		@Pc(323) int screenXNW = Rasteriser.centerX + (rotXNW << 9) / depthNW;
-		@Pc(331) int screenYNW = Rasteriser.centerY + (temp << 9) / depthNW;
+		@Pc(275) int screenXSW = Rasteriser.centerX + rotXSW * AcademyHiRes.focal / depthSW; // academy: the projection's distance (focal) is the game's << 9 (512), wider for Stretched Mode's sharp 3D world
+		@Pc(283) int screenYSW = Rasteriser.centerY + savedZSW * AcademyHiRes.focal / depthSW;
+		@Pc(291) int screenXSE = Rasteriser.centerX + x1 * AcademyHiRes.focal / depthSE;
+		@Pc(299) int screenYSE = Rasteriser.centerY + heightSE * AcademyHiRes.focal / depthSE;
+		@Pc(307) int screenXNE = Rasteriser.centerX + rotXNE * AcademyHiRes.focal / y1;
+		@Pc(315) int screenYNE = Rasteriser.centerY + heightNE * AcademyHiRes.focal / y1;
+		@Pc(323) int screenXNW = Rasteriser.centerX + rotXNW * AcademyHiRes.focal / depthNW;
+		@Pc(331) int screenYNW = Rasteriser.centerY + temp * AcademyHiRes.focal / depthNW;
 		Rasteriser.alpha = 0;
 		@Pc(475) int avgColor;
 		if ((screenXNE - screenXNW) * (screenYSE - screenYNW) - (screenYNE - screenYNW) * (screenXSE - screenXNW) > 0) {
@@ -4071,15 +4071,15 @@ public class SceneGraph {
 		if (nearDepth < 1) {
 			nearDepth = 1;
 		}
-		@Pc(50) int nearScreenX = (rotatedX << 9) / nearDepth;
-		@Pc(56) int nearScreenY = (nearScreenZ << 9) / nearDepth;
+		@Pc(50) int nearScreenX = rotatedX * AcademyHiRes.focal / nearDepth; // academy: the projection's distance (focal) is the game's << 9 (512), wider for Stretched Mode's sharp 3D world
+		@Pc(56) int nearScreenY = nearScreenZ * AcademyHiRes.focal / nearDepth;
 		@Pc(66) int farDepth = zFar * sinPitch + rotatedY * cosPitch >> 16;
 		@Pc(76) int farScreenZ = zFar * cosPitch - rotatedY * sinPitch >> 16;
 		if (farDepth < 1) {
 			farDepth = 1;
 		}
-		@Pc(87) int farScreenX = (rotatedX << 9) / farDepth;
-		@Pc(93) int farScreenY = (farScreenZ << 9) / farDepth;
+		@Pc(87) int farScreenX = rotatedX * AcademyHiRes.focal / farDepth;
+		@Pc(93) int farScreenY = farScreenZ * AcademyHiRes.focal / farDepth;
 		if (nearDepth < 50 && farDepth < 50) {
 			return false;
 		} else if (nearDepth > maxDepth && farDepth > maxDepth) {
@@ -4336,8 +4336,8 @@ public class SceneGraph {
 				projectedY[i] = scrZ;
 				projectedZ[i] = depth;
 			}
-			screenX[i] = Rasteriser.centerX + (rotX << 9) / depth;
-			screenY[i] = Rasteriser.centerY + (scrZ << 9) / depth;
+			screenX[i] = Rasteriser.centerX + rotX * AcademyHiRes.focal / depth; // academy: the projection's distance (focal) is the game's << 9 (512), wider for Stretched Mode's sharp 3D world
+			screenY[i] = Rasteriser.centerY + scrZ * AcademyHiRes.focal / depth;
 		}
 		Rasteriser.alpha = 0;
 		vertexCount = tile.triangleVertexA.length;

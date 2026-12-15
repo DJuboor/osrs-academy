@@ -284,6 +284,7 @@ public final class ScriptRunner {
 		} else {
 			SoftwareRaster.setClip(left, top, width + left, height + top);
 			Rasteriser.prepare();
+			AcademyHiRes.begin(left, top, width, height); // academy: Stretched Mode's sharp 3D world (drawn at the screen's resolution)
 		}
 		if (Cs1ScriptRunner.isMenuOpen || interfaceMouseX < left || interfaceMouseX >= width + left || top > interfaceMouseY || height + top <= interfaceMouseY) {
 			RawModel.allowInput = false;
@@ -323,8 +324,9 @@ public final class ScriptRunner {
 			AcademyRuneLite.sceneDrawn(left, top, width, height, viewportZoom, viewportZoom); // academy: the camera, for RuneLite's Perspective
 			MiniMap.renderHeadHints(width, left, height, viewportZoom, viewportZoom, top);
 		} else {
-			SoftwareRaster.fillRect(left, top, width, height, 0);
+			if (!AcademyHiRes.cleared()) SoftwareRaster.fillRect(left, top, width, height, 0); // academy: AcademyHiRes.begin cleared the big picture the scene goes into
 			SceneGraph.setPlainTile(Camera.renderX, Camera.renderZ, Camera.renderY, Camera.cameraPitch, Camera.cameraYaw, roofVisibility, roofGroupMaxHeight, roofGroupMinX, roofGroupMaxX, roofGroupMaxZ, roofGroupMinZ, Player.plane + 1, roofCycle, PlayerList.self.xFine >> 7, PlayerList.self.yFine >> 7);
+			AcademyHiRes.end(); // academy: back to the game's frame for what is drawn over the world
 			client.audioLoop();
 			clearSceneScenery();
 			drawOverheads(top, width, left, 256, height, 256);

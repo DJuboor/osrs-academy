@@ -90,6 +90,7 @@ public class PluginManager
 		net.runelite.client.plugins.bugreport.BugReportPlugin.class,
 		net.runelite.client.plugins.bettershiftdrop.BetterShiftDropPlugin.class,
 		net.runelite.client.plugins.escclose.EscClosePlugin.class,
+		net.runelite.client.plugins.stretchedmode.StretchedModePlugin.class, // academy: RuneLite's Stretched Mode (rt4.AcademyStretch)
 		net.runelite.client.plugins.unlockfps.UnlockFpsPlugin.class, // academy: Unlock FPS (rt4.AcademyFps)
 		net.runelite.client.plugins.camera.CameraPlugin.class, // academy: RuneLite's Camera (rt4.AcademyCamera)
 		net.runelite.client.plugins.interfacedebug.InterfaceDebugPlugin.class,

@@ -36,6 +36,7 @@ public final class Backport {
 		CALLS.put("java/lang/reflect/Method.getParameterCount()I", "(Ljava/lang/reflect/Method;)I");
 		CALLS.put("java/net/URLEncoder.encode(Ljava/lang/String;Ljava/nio/charset/Charset;)Ljava/lang/String;", "(Ljava/lang/String;Ljava/nio/charset/Charset;)Ljava/lang/String;");
 		CALLS.put("java/net/URLDecoder.decode(Ljava/lang/String;Ljava/nio/charset/Charset;)Ljava/lang/String;", "(Ljava/lang/String;Ljava/nio/charset/Charset;)Ljava/lang/String;");
+		CALLS.put("java/util/Arrays.mismatch([III[III)I", "([III[III)I");
 	}
 
 	/**

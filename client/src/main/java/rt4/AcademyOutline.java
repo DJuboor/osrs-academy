@@ -58,9 +58,9 @@ public final class AcademyOutline {
 			if (screenX[va] == -5000 || screenX[vb] == -5000 || screenX[vc] == -5000) {
 				continue; // behind the camera
 			}
-			t.add(screenX[va] + offsetX, screenY[va] + offsetY);
-			t.add(screenX[vb] + offsetX, screenY[vb] + offsetY);
-			t.add(screenX[vc] + offsetX, screenY[vc] + offsetY);
+			t.add(AcademyHiRes.down(screenX[va]) + offsetX, AcademyHiRes.down(screenY[va]) + offsetY); // academy: the sharp 3D world's pixels as the game's
+			t.add(AcademyHiRes.down(screenX[vb]) + offsetX, AcademyHiRes.down(screenY[vb]) + offsetY);
+			t.add(AcademyHiRes.down(screenX[vc]) + offsetX, AcademyHiRes.down(screenY[vc]) + offsetY);
 		}
 	}
 

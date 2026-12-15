@@ -49,7 +49,7 @@ public final class AcademyFps {
 
 	/** The plugin's switch and its limit (0: the screen's refresh rate). */
 	public static void set(boolean on, int fpsLimit) {
-		unlocked = on;
+		unlocked = on && !AcademyPhone.on; // the phone keeps the game's own rate (its battery; the setting syncs from the desktop)
 		limit = Math.max(0, fpsLimit);
 	}
 

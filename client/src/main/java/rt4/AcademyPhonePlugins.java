@@ -200,8 +200,10 @@ public final class AcademyPhonePlugins {
 		}
 		if (shown == null) {
 			List<Plugin> all = new ArrayList<>(plugins().getPlugins());
-			// not the two that are the desktop's own side of this sheet and of the strip's report button
-			all.removeIf(p -> p.getClass().getAnnotation(PluginDescriptor.class) == null || p instanceof net.runelite.client.plugins.config.ConfigPlugin || p instanceof net.runelite.client.plugins.bugreport.BugReportPlugin);
+			// not the two that are the desktop's own side of this sheet and of the strip's report button, nor the desktop's
+			// Stretched Mode (the phone fits the game to its screen itself) and Unlock FPS (the phone keeps the game's rate)
+			all.removeIf(p -> p.getClass().getAnnotation(PluginDescriptor.class) == null || p instanceof net.runelite.client.plugins.config.ConfigPlugin || p instanceof net.runelite.client.plugins.bugreport.BugReportPlugin
+				|| p instanceof net.runelite.client.plugins.stretchedmode.StretchedModePlugin || p instanceof net.runelite.client.plugins.unlockfps.UnlockFpsPlugin);
 			all.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
 			for (Plugin p : all) {
 				Row r = new Row();
