@@ -1,8 +1,8 @@
 // academy: a player's side panel, the live map's followed player's and a replay's fighter's: the game's own tab contents
 // (ifaces.js draws the 530 interfaces: Inventory 149, Levels 320, Worn equipment 387, a familiar's pack in the
 // inventory's grid) alone on the panel's dark stone (sprite 1031), as a resizable game window shows its open tab, with
-// a row of only its tabs' stones above it (cut from the fixed frame's stone bar, sprite 1036, the open one on the red
-// stone, 1026/1030/1027) and the player's hitpoints and prayer as the client's orbs above them. Hovering a stone shows that tab beside the panel, faded, without switching.
+// a row of its tabs' icons above it (the open one on the frame's red stone, 1030) and the player's hitpoints and prayer
+// as RuneLite's Status Bars beside it. Hovering a tab shows it beside the panel, faded, without switching.
 import { useEffect, useRef, useState } from "react";
 
 export type PanelItem = { slot?: number; id: number; name: string; count?: number };
@@ -17,17 +17,13 @@ export type PanelData = {
 };
 
 type Tab = "inventory" | "skills" | "worn" | "familiar";
-// each tab: its interface, its icon, and where the stone bar (sprite 1036) has a stone of its shape: the bar's left end,
-// a middle one or its right end (x, width), the red stone under the open one and where its icon sits on the stone
+// each tab: its interface, its icon, and where its icon sits on the frame's middle stone (red under the open tab, 1030)
 const TABS: { tab: Tab; label: string; iface: number; icon: number; iconX: number; iconY: number }[] = [
-    { tab: "inventory", label: "Inventory", iface: 149, icon: 900, iconX: 0, iconY: -1 },
-    { tab: "skills", label: "Levels", iface: 320, icon: 898, iconX: 0, iconY: 0 },
-    { tab: "worn", label: "Worn equipment", iface: 387, icon: 901, iconX: 0, iconY: 2 },
-    { tab: "familiar", label: "Familiar's pack", iface: 149, icon: 222, iconX: 4, iconY: 5 },
+    { tab: "inventory", label: "Inventory", iface: 149, icon: 900, iconX: 3, iconY: -1 },
+    { tab: "skills", label: "Levels", iface: 320, icon: 898, iconX: 3, iconY: 0 },
+    { tab: "worn", label: "Worn equipment", iface: 387, icon: 901, iconX: 3, iconY: 2 },
+    { tab: "familiar", label: "Familiar's pack", iface: 149, icon: 222, iconX: 7, iconY: 5 },
 ];
-// [x, width] of the stone in the bar (the left one without the fixed frame's edge), the red stone and its x on it,
-// where an icon stands on it (the frame's own places)
-const STONES = { left: [3, 41, 1026, 3, 10], middle: [44, 33, 1030, 0, 0], right: [209, 40, 1027, 0, 1] } as const;
 const SKILL_TEXTS: Record<string, number> = { Attack: 77, Strength: 79, Defence: 81, Ranged: 83, Prayer: 85, Magic: 87, Runecraft: 89, Construction: 91, Hitpoints: 93, Agility: 95, Herblore: 97, Thieving: 99, Crafting: 101, Fletching: 103, Slayer: 105, Hunter: 107, Mining: 109, Smithing: 111, Fishing: 113, Cooking: 115, Firemaking: 117, Woodcutting: 119, Farming: 121, Summoning: 123 };
 // the levels tab as the game lays it out: the three columns of eight cells centred on the panel, at their own
 // proportions, and the total level under them (the tab's own line, above its scrolling grid in the cache), all in the
@@ -100,26 +96,30 @@ function Contents({ d, tab, ready }: { d: PanelData; tab: Tab; ready: boolean })
     return <div className="sp-if" ref={box} />;
 }
 
-/** An orb as the 2009 client draws its hitpoints and prayer by the minimap: the frame (sprite 1206), its fill (1208 red,
- *  1209 prayer's) emptied from the top as [v]'s current falls from its maximum, the icon on it (1197, 1198) and the
- *  number in the frame's box, green at full through yellow to red at empty. */
-const ORBS = { hp: { label: "Hitpoints", fill: 1208, icon: 1197 }, prayer: { label: "Prayer", fill: 1209, icon: 1198 } };
-export const Orb = ({ kind, v }: { kind: "hp" | "prayer"; v?: [number, number] }) => {
+/** A status as RuneLite's Status Bars plugin draws it (statusbars/BarRenderer): a translucent black bar with a 1 px
+ *  rim, its fill in the status's colour grown from the bottom (or, lying down, from the left) as its current is of its
+ *  maximum, the status's icon at its top (the client's orb icons: 1197 hitpoints, 1198 prayer) and its counter under the
+ *  icon in the small font (the plugin's "Show counters"). */
+const BARS = {
+    hp: { label: "Hitpoints", colour: "rgba(225, 35, 0, 0.49)", icon: 1197 },
+    prayer: { label: "Prayer", colour: "rgba(50, 200, 200, 0.69)", icon: 1198 },
+    spec: { label: "Special attack", colour: "rgba(3, 153, 0, 0.76)", icon: 0 },
+};
+export const Bar = ({ kind, v, across, text }: { kind: keyof typeof BARS; v?: [number, number]; across?: boolean; text?: string }) => {
     const [c, m] = v ?? [0, 0];
     const f = m ? Math.max(0, Math.min(1, c / m)) : 0;
-    const o = ORBS[kind];
+    const o = BARS[kind];
     return (
-        <div className="sp-orb" title={`${o.label} ${c}/${m}`}>
-            <img src="/sprite/ui/1206.png" alt="" />
-            <img src={`/sprite/ui/${o.fill}.png`} alt="" style={{ clipPath: `inset(${(2 + 27 * (1 - f)).toFixed(1)}px 0 0 0)` }} />
-            <img src={`/sprite/ui/${o.icon}.png`} alt="" className="sp-orb-icon" />
-            <b style={{ color: `rgb(${Math.round(255 * Math.min(1, 2 * (1 - f)))}, ${Math.round(255 * Math.min(1, 2 * f))}, 0)` }}>{c}</b>
+        <div className={"sp-bar" + (across ? " across" : "")} data-tip={`${o.label} ${c}/${m}`}>
+            <i style={{ background: o.colour, [across ? "width" : "height"]: `${100 * f}%` }} />
+            {o.icon > 0 && <img src={`/sprite/ui/${o.icon}.png`} alt="" />}
+            <b>{text ?? c}</b>
         </div>
     );
 };
 
-/** The panel: [d]'s open tab on the panel's stone, its tabs' stones over it, its orbs above them; [note] while [d] is
- *  not there yet. */
+/** The panel: [d]'s open tab on the panel's stone, its tabs over it, its hitpoints' bar left of it and its prayer's
+ *  right (the plugin's defaults); [note] while [d] is not there yet. */
 export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): JSX.Element {
     const [ready, setReady] = useState(!!IFACES);
     const [tab, setTab] = useState<Tab>("inventory");
@@ -136,37 +136,24 @@ export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): 
     const stones = TABS.filter((t) => tabs.includes(t.tab));
     return (
         <div className="sp-panel">
-            {d && (d.hp || d.prayer) && (
-                <div className="sp-orbs">
-                    <Orb kind="hp" v={d.hp} />
-                    <Orb kind="prayer" v={d.prayer} />
-                </div>
-            )}
+            {d?.hp && <Bar kind="hp" v={d.hp} />}
+            <div className="sp-column">
             <div className="sp-stones" role="tablist">
-                {stones.map((t, k) => {
-                    const shape = k === 0 ? STONES.left : k === stones.length - 1 ? STONES.right : STONES.middle;
-                    const [x, w, red, rx, ix] = shape;
-                    return (
-                        <div
-                            key={t.tab}
-                            role="tab"
-                            aria-selected={t.tab === open}
-                            className="sp-stone"
-                            title={t.label + (d?.familiar?.name && t.tab === "familiar" ? `: ${d.familiar.name}` : "")}
-                            style={{ width: w, backgroundImage: "url(/sprite/ui/1036.png)", backgroundPosition: `-${x}px 0` }}
-                            onClick={() => setTab(t.tab)}
-                            onMouseEnter={() => t.tab !== open && setPeek(t.tab)}
-                            onMouseLeave={() => setPeek(undefined)}
-                        >
-                            {t.tab === open && <img src={`/sprite/ui/${red}.png`} alt="" style={{ left: rx }} />}
-                            <img
-                                src={`/sprite/ui/${t.icon}.png`}
-                                alt=""
-                                style={{ left: ix + t.iconX, top: t.iconY }}
-                            />
-                        </div>
-                    );
-                })}
+                {stones.map((t) => (
+                    <div
+                        key={t.tab}
+                        role="tab"
+                        aria-selected={t.tab === open}
+                        className="sp-stone"
+                        title={t.label + (d?.familiar?.name && t.tab === "familiar" ? `: ${d.familiar.name}` : "")}
+                        onClick={() => setTab(t.tab)}
+                        onMouseEnter={() => t.tab !== open && setPeek(t.tab)}
+                        onMouseLeave={() => setPeek(undefined)}
+                    >
+                        {t.tab === open && <img src="/sprite/ui/1030.png" alt="" />}
+                        <img src={`/sprite/ui/${t.icon}.png`} alt="" style={{ left: t.iconX, top: t.iconY }} />
+                    </div>
+                ))}
             </div>
             <div className="sp-body">
                 <div className="sp-box" style={PANEL_BG}>
@@ -178,6 +165,8 @@ export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): 
                     )}
                 </div>
             </div>
+            </div>
+            {d?.prayer && <Bar kind="prayer" v={d.prayer} />}
         </div>
     );
 }

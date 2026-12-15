@@ -235,7 +235,7 @@
     flex: none;
 }
 
-/* a team game's seat on one line: its name, its weapon and its hitpoints orb */
+/* a team game's seat on one line: its name, its weapon and its hitpoints' bar */
 .rp-line-fighter {
     display: flex;
     align-items: center;
@@ -482,17 +482,13 @@
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px);
 }
 
-/* a fighter's orbs (SidePanel's), the special attack's number beside them */
-.rp-orbs {
-    align-items: center;
-    padding-top: 2px;
+/* a fighter's bars (SidePanel's Bar, lying down): hitpoints, prayer and special in a row */
+.rp-bars {
+    display: flex;
+    gap: 3px;
+    padding-top: 3px;
 }
 
-.rp-spec {
-    margin-left: auto;
-}
-
-.rp-line-fighter .sp-orb {
-    flex: none;
-    margin-left: auto;
+.rp-line-fighter .sp-bar {
+    flex: 1;
 }

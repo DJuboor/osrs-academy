@@ -336,35 +336,39 @@
     margin-left: auto;
 }
 
-/* academy: a player's side panel (SidePanel.tsx): its orbs and its tabs' stones over the open tab on the panel's stone,
-   a hovered tab's contents faded beside it */
+/* academy: a player's side panel (SidePanel.tsx): its tabs over the open tab on the panel's stone, a status bar either
+   side of it, a hovered tab's contents faded beside it */
 .sp-panel {
     position: relative;
     display: flex;
-    flex-direction: column;
     align-items: flex-end;
+    gap: 3px;
     font: 400 11px/1 Arial, Helvetica, sans-serif;
     color: #ff981f;
     text-shadow: none;
 }
 
+.sp-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
 .sp-stones {
     display: flex;
     height: 36px;
-    margin-right: 0;
 }
 
 .sp-stone {
     position: relative;
+    width: 38px;
     height: 36px;
-    overflow: hidden;
     cursor: pointer;
-    background-repeat: no-repeat;
-    image-rendering: pixelated;
 }
 
 .sp-stone img {
     position: absolute;
+    left: 0;
     top: 0;
     image-rendering: pixelated;
     pointer-events: none;
@@ -476,41 +480,73 @@
     text-shadow: 1px 1px 0 #000;
 }
 
-/* the hitpoints and prayer orbs (SidePanel's Orb): frame, fill, icon, and the number in the frame's box */
-.sp-orbs {
-    display: flex;
-    gap: 4px;
-    align-self: flex-start;
-    margin-bottom: 1px;
-}
-
-.sp-orb {
+/* a status bar (SidePanel's Bar, RuneLite's statusbars/BarRenderer): 20 px wide and the panel's height, black at 150 of
+   255 with a 1 px rim, the fill from the bottom, the icon 4 px from its top and the counter under it; lying down (across)
+   the fill from the left, the icon at its left and the counter over the bar */
+.sp-bar {
     position: relative;
-    width: 57px;
-    height: 34px;
+    flex: none;
+    box-sizing: border-box;
+    width: 20px;
+    height: 261px;
+    background: rgba(0, 0, 0, 0.59);
+    border: 1px solid rgba(0, 0, 0, 0.59);
 }
 
-.sp-orb img {
+.sp-bar i {
     position: absolute;
     left: 0;
-    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.sp-bar img {
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 16px;
+    height: 16px;
+    transform: translateX(-50%);
     image-rendering: pixelated;
 }
 
-.sp-orb img.sp-orb-icon {
-    left: 5px;
-    top: 5px;
-}
-
-.sp-orb b {
+.sp-bar b {
     position: absolute;
-    left: 30px;
-    top: 12px;
-    width: 25px;
+    left: -4px;
+    right: -4px;
+    top: 21px;
     text-align: center;
     font: 16px/16px "OSRS Small", Arial, sans-serif;
     font-weight: normal;
+    color: #fff;
     text-shadow: 1px 1px 0 #000;
+}
+
+.sp-bar.across {
+    width: auto;
+    height: 16px;
+    flex: 1;
+    min-width: 0;
+}
+
+.sp-bar.across i {
+    top: 0;
+    right: auto;
+}
+
+.sp-bar.across img {
+    left: 1px;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    transform: none;
+}
+
+.sp-bar.across b {
+    left: 16px;
+    right: 0;
+    top: -1px;
+    line-height: 16px;
 }
 
 /* the game's box while a region loads (rt4 Fonts.drawTextOnScreen): the plain 12 font in white on black, a white rule,

@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, shortName, taskName, taskOf } from "./Replay";
-import { Orb, PanelData, SidePanel } from "./SidePanel";
+import { Bar, PanelData, SidePanel } from "./SidePanel";
 import { Entity, PHONE } from "./AcademyRenderer";
 import "./ReplayPanel.css";
 
@@ -287,7 +287,8 @@ const SHOWS: [Only, string, string][] = [
 ];
 
 /** One fighter: its name (a click chooses it: the camera on it and its side panel), its rating, hitpoints, prayer and
- *  special, what it wears and what of its pack matters ([full]); else a line: its name, its weapon and its hitpoints. */
+ *  special as bars, what it wears and what of its pack matters ([full]); else a line: its name, its weapon and its
+ *  hitpoints' bar. */
 function Fighter(props: {
     replay: Replay;
     n: string;
@@ -311,7 +312,7 @@ function Fighter(props: {
             {replay.nameOf(n)}
         </span>
     );
-    const hp = <Orb kind="hp" v={k?.hp ? [c, m] : undefined} />;
+    const hp = <Bar kind="hp" v={k?.hp ? [c, m] : undefined} across />;
     if (!full) {
         const w = k?.equipment?.weapon;
         return (
@@ -331,14 +332,11 @@ function Fighter(props: {
                 {name}
                 {body.ratings?.[n] != null && <span className="live-dim">{Math.round(body.ratings[n])}</span>}
             </div>
-            {/* the client's orbs by the minimap: hitpoints and prayer; the special attack, which the 2009 client
-                gives no orb (it is the combat tab's), as its number */}
-            <div className="sp-orbs rp-orbs">
+            {/* hitpoints, prayer and the special attack as RuneLite's status bars, lying down */}
+            <div className="rp-bars">
                 {hp}
-                {prayer?.max != null && <Orb kind="prayer" v={[prayer.points ?? 0, prayer.max]} />}
-                <span className="rp-spec" data-tip="Special attack energy">
-                    <span className="live-dim">Special</span> <span className="live-value">{spec}%</span>
-                </span>
+                {prayer?.max != null && <Bar kind="prayer" v={[prayer.points ?? 0, prayer.max]} across />}
+                <Bar kind="spec" v={[spec, 100]} across text={`${spec}%`} />
             </div>
             {worn.length > 0 && (
                 <div className="rp-kit">
