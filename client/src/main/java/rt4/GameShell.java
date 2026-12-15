@@ -515,6 +515,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			canvas.setSize(canvasWidth, canvasHeight);
 			canvas.setVisible(true);
 			canvasScale = getCurrentDevice().getDefaultConfiguration().getDefaultTransform().getScaleX();
+			AcademyFps.screen(getCurrentDevice().getDisplayMode().getRefreshRate()); // academy: frame rate (AcademyFps)
 			if (frame != null && fullScreenFrame == null) {
 				@Pc(84) Insets insets = frame.getInsets();
 				canvas.setLocation(insets.left + leftMargin, topMargin + insets.top);
@@ -548,14 +549,14 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 
 	public void mainInputLoop() {
 		if (Keyboard.pressedKeys[Keyboard.KEY_UP] || Keyboard.pressedKeys[Keyboard.KEY_DOWN] || Keyboard.pressedKeys[Keyboard.KEY_LEFT] || Keyboard.pressedKeys[Keyboard.KEY_RIGHT]) {
-			double vertical = calcRenderDelta(18.0d);
+			double vertical = calcRenderDelta(18.0d) * AcademyCamera.speed(); // academy: the Camera plugin's camera speed
 			if (Keyboard.pressedKeys[Keyboard.KEY_UP]) {
 				Camera.pitchTarget += vertical;
 			} else if (Keyboard.pressedKeys[Keyboard.KEY_DOWN]) {
 				Camera.pitchTarget -= vertical;
 			}
 
-			double horizontal = calcRenderDelta(24.0d);
+			double horizontal = calcRenderDelta(24.0d) * AcademyCamera.speed(); // academy: the Camera plugin's camera speed
 			if (Keyboard.pressedKeys[Keyboard.KEY_LEFT]) {
 				Camera.yawTarget -= horizontal;
 			} else if (Keyboard.pressedKeys[Keyboard.KEY_RIGHT]) {
@@ -628,25 +629,27 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 				updateDelta = currentTime - lastUpdateTime;
 				renderDelta = currentTime - lastDrawTime;
 
-				nextUpdate = Math.min(FIXED_UPDATE_RATE_NS - updateDelta, VARIABLE_RENDER_RATE_NS - renderDelta);
-				// Convert from ns to ms
-				nextUpdate /= 1_000_000;
-				ThreadUtils.sleep(nextUpdate);
+				nextUpdate = AcademyFps.waitNs(FIXED_UPDATE_RATE_NS - updateDelta, VARIABLE_RENDER_RATE_NS - renderDelta); // academy: frame rate (AcademyFps)
+				AcademyFps.pause(nextUpdate); // academy: frame rate (AcademyFps)
 
 				// Game update
 				if (updateDelta >= FIXED_UPDATE_RATE_NS) {
 					logicCycles = timer.count(minimumDelay, (int) FIXED_UPDATE_RATE);
 					for (int cycle = 0; cycle < logicCycles; ++cycle) {
+						AcademyFps.beforeStep(); // academy: frame rate (AcademyFps)
 						this.mainLoopWrapper();
 					}
+					AcademyFps.stepped(logicCycles); // academy: frame rate (AcademyFps)
 					lastUpdateTime = currentTime;
 					flush(signLink, canvas);
 				}
 
 				// Render update
-				if (renderDelta >= VARIABLE_RENDER_RATE_NS) {
+				if (AcademyFps.drawNow(renderDelta)) { // academy: frame rate (AcademyFps; inherited: renderDelta >= VARIABLE_RENDER_RATE_NS)
+					AcademyFps.frame(); // academy: frame rate (AcademyFps)
 					this.mainInputLoop();
 					this.mainRedrawWrapper();
+					AcademyFps.restore(); // academy: frame rate (AcademyFps)
 					lastDrawTime = currentTime;
 					Thread.yield();
 				}

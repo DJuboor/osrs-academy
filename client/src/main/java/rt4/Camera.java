@@ -104,11 +104,11 @@ public class Camera {
 
 	@OriginalMember(owner = "client!gn", name = "b", descriptor = "(B)V")
 	public static void clampCameraAngle() {
-		if (pitchTarget < 128) {
-			pitchTarget = 128;
+		if (pitchTarget < AcademyCamera.minPitch()) { // academy: the Camera plugin's pitch limit (the game's: 128)
+			pitchTarget = AcademyCamera.minPitch();
 		}
-		if (pitchTarget > 383) {
-			pitchTarget = 383;
+		if (pitchTarget > AcademyCamera.maxPitch()) { // academy: the Camera plugin's pitch limit (the game's: 383)
+			pitchTarget = AcademyCamera.maxPitch();
 		}
 		yawTarget = mod(yawTarget, 2047.0d);
 		@Pc(33) int tileX = cameraX >> 7;

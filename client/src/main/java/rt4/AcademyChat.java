@@ -495,10 +495,10 @@ public final class AcademyChat {
 				break;
 			case "zoom":
 				try {
-					Camera.ZOOM = Math.max(250, Math.min(1200, Integer.parseInt(args)));
+					Camera.ZOOM = AcademyCamera.clampZoom(Integer.parseInt(args)); // academy: the Camera plugin's limits when it is on
 					AcademySettings.save(); // kept for the next start, as the wheel's zoom is
 				} catch (NumberFormatException e) {
-					message("Zoom takes a number from 250 to 1200.");
+					message("Zoom takes a number from " + AcademyCamera.minZoom() + " to " + AcademyCamera.maxZoom() + ".");
 				}
 				break;
 		}

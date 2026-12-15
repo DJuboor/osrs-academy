@@ -173,7 +173,7 @@ public final class AcademySettings {
 		graphics("Idle animations", () -> Preferences.manyIdleAnimations, v -> Preferences.manyIdleAnimations = v, false).about("Scenery and creatures move while nothing is happening to them."),
 		graphics("Flickering effects", () -> Preferences.flickeringEffectsOn, v -> Preferences.flickeringEffectsOn = v, false).about("Fires and other lights flicker."),
 		graphics("Character shadows", () -> Preferences.characterShadowsOn, v -> Preferences.characterShadowsOn = v, false).about("Players and creatures cast a shadow on the ground."),
-		slider("Display", "Camera zoom", 250, 1200, () -> Camera.ZOOM, v -> Camera.ZOOM = v).in("Camera").about("How far the camera sits from you."),
+		slider("Display", "Camera zoom", 0, AcademyCamera.SLIDER, () -> AcademyCamera.toSlider(Camera.ZOOM), v -> Camera.ZOOM = AcademyCamera.fromSlider(v)) /* academy: over the Camera plugin's limits of the moment */.in("Camera").about("How far the camera sits from you."),
 		slider("Display", "Minimap zoom", -128, 256, () -> -AcademyZoom.minimap, v -> AcademyZoom.minimap = -v).in("Camera").about("How much of the map the minimap shows."),
 		toggle("Display", "Solid chat box and side panel (resizable)", () -> AcademyUi.opaque, v -> AcademyUi.opaque = v).in("Resizable").about("In resizable mode the chat box and side panel have a solid background, not see-through."),
 		slider("Audio", "Music volume", 0, 255, () -> Preferences.musicVolume, AcademySettings::setMusic).in("Volume"),
@@ -332,7 +332,7 @@ public final class AcademySettings {
 				AcademyZoom.minimap = ((Number) m.get("minimapZoom")).intValue();
 			}
 			if (m.get("cameraZoom") instanceof Number) {
-				Camera.ZOOM = Math.max(250, Math.min(1200, ((Number) m.get("cameraZoom")).intValue()));
+				Camera.ZOOM = AcademyCamera.clampSaved(((Number) m.get("cameraZoom")).intValue()); // academy: within the Camera plugin's widest limits
 			}
 			if (m.get("bankExpanded") instanceof Number) {
 				AcademyBank.expanded = ((Number) m.get("bankExpanded")).intValue();

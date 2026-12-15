@@ -6,7 +6,6 @@ package rt4;
  * Over the game means the last menu built had Walk here: the scene adds it only when no interface is under the cursor.
  */
 public final class AcademyZoom {
-	private static final int CAMERA_MIN = 250, CAMERA_MAX = 1200, CAMERA_STEP = 50;
 	private static final int MINIMAP_MIN = -128, MINIMAP_MAX = 256, MINIMAP_STEP = 32; // the scale grows to zoom out
 	/** Added to the minimap's scale (256 = 1x). */
 	public static int minimap = 0;
@@ -32,7 +31,7 @@ public final class AcademyZoom {
 		if (overMinimap) {
 			minimap = Math.max(MINIMAP_MIN, Math.min(MINIMAP_MAX, minimap + wheel * MINIMAP_STEP)); // wheel up (negative) zooms in
 		} else if (overScene()) {
-			Camera.ZOOM = Math.max(CAMERA_MIN, Math.min(CAMERA_MAX, Camera.ZOOM + wheel * CAMERA_STEP));
+			Camera.ZOOM = AcademyCamera.wheel(Camera.ZOOM, wheel); // the game's 250 to 1200 by 50, or the Camera plugin's limits and speed
 		} else {
 			return;
 		}

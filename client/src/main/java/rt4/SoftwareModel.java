@@ -809,7 +809,7 @@ public final class SoftwareModel extends Model {
 		@Pc(24) int b = sceneZ * sinCameraPitch + a * cosCameraPitch >> 16;
 		@Pc(38) int c = b + (this.lengthXZ * cosCameraPitch + this.maxY * sinCameraPitch >> 16);
 		@Pc(53) int d = b + (-this.lengthXZ * cosCameraPitch + this.minY * sinCameraPitch >> 16);
-		if (c <= 50 || d >= 3500) { // near and far clip
+		if (c <= 50 || d >= AcademyCamera.modelFar) { // near and far clip (academy: deeper for the Camera plugin's far zoom; the game's: 3500)
 			return;
 		}
 

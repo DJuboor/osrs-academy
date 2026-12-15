@@ -147,7 +147,7 @@ is under it.
 | `lib/jogl-all*.jar`, `lib/gluegen-rt*.jar` (16) | JOGL 2.4.0 and GlueGen with natives | Upstream: `c97bf0d4` 2022-04-20 Pazaz "Upgrade to JOGL 2.4.0"; `ff4f4893` 2023-01-21 downthecrop "Add arm64 linux natives" | BSD 2-Clause (JogAmp), notices inside the jars |
 | `lib/gson.jar` | Gson | Upstream | Apache-2.0 |
 | `src/main/java/net/runelite/client/plugins/{bettershiftdrop,escclose,interfacedebug,overheaddebug,varplog}/` (5) | 2009scape's own client plugins Better Shift Drop, Esc Close, Interface Debug, Overhead Debug and Varp Log, rewritten as RuneLite plugins (the rest of `plugin-playground/` was removed) | Upstream: `a6577064` 2022-07-10 ceikry onward; rewritten 2026-12-10 | AGPL-3.0 with the client |
-| `src/main/java/rt4/AcademyWindow.java` | The game window reopening where and as large as it was closed | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `8f1b833ae` | AGPL-3.0 with the client |
+| `src/main/java/rt4/AcademyWindow.java`, `AcademyFps.java`, `AcademyCamera.java`, `src/main/java/net/runelite/client/plugins/{unlockfps,camera}/` | The game window reopening where and as large as it was closed; the frame rate and the Unlock FPS plugin; the Camera plugin | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `8f1b833ae`, `ef02c2ca2`, `660a5c244`, `378022fab` | AGPL-3.0 with the client |
 | `title/` (7) | The title screen's art: the background, logo, login box and button as PNG | Taken from an installed client's files | unknown (Jagex game art) |
 
 ## Agents

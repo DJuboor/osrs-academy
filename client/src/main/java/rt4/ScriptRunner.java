@@ -205,6 +205,7 @@ public final class ScriptRunner {
 	@OriginalMember(owner = "client!ui", name = "a", descriptor = "(IIZIII)V")
 	public static void renderGameScene(@OriginalArg(1) int height, @OriginalArg(2) boolean minimapOnly, @OriginalArg(3) int left, @OriginalArg(4) int width, @OriginalArg(5) int top) {
 		renderCycle++;
+		AcademyFps.place(); // academy: frame rate (AcademyFps: smooth between game steps)
 		AcademyHintArrows.sceneStart(); // academy: the hint arrows wait for the overlays
 		clearTileEntityCounts();
 		if (!minimapOnly) {
@@ -229,7 +230,7 @@ public final class ScriptRunner {
 		if (Camera.cameraType == 1) {
 			savedRenderZ = Camera.yawDrift + (int) Camera.yawTarget & 0x7FF;
 			savedRenderX = (int) Camera.pitchTarget;
-			if (savedRenderX < Camera.maxPitchDistance / 256) {
+			if (savedRenderX < AcademyCamera.pushUp(Camera.maxPitchDistance / 256)) { // academy: the Camera plugin (camera stays low near buildings)
 				savedRenderX = Camera.maxPitchDistance / 256;
 			}
 			if (Camera.customCameraActive[4] && Camera.cameraAmplitude[4] + 128 > savedRenderX) {
@@ -245,7 +246,7 @@ public final class ScriptRunner {
 		@Pc(127) int i;
 		@Pc(171) int shakeOffset;
 		for (i = 0; i < 5; i++) {
-			if (Camera.customCameraActive[i]) {
+			if (Camera.customCameraActive[i] && AcademyCamera.shake()) { // academy: the Camera plugin (disable camera shake)
 				shakeOffset = (int) ((double) -Camera.cameraJitter[i] + (double) (Camera.cameraJitter[i] * 2 + 1) * Math.random() + Math.sin((double) Protocol.cameraShakePhase[i] * ((double) Camera.cameraFrequency[i] / 100.0D)) * (double) Camera.cameraAmplitude[i]);
 				if (i == 3) {
 					Camera.cameraYaw = shakeOffset + Camera.cameraYaw & 0x7FF;
