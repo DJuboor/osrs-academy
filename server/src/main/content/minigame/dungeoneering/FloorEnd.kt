@@ -126,7 +126,10 @@ object FloorEnd {
             Dungeoneering.save(p, progress)
         }
         val before = p.skills.getExperience(Skills.DUNGEONEERING)
-        if (paid.xp > 0) rewardXP(p, Skills.DUNGEONEERING, paid.xp.toDouble())
+        if (paid.xp > 0) {
+            rewardXP(p, Skills.DUNGEONEERING, paid.xp.toDouble())
+            platform.scaling.Telemetry.spent(p, Skills.DUNGEONEERING, (GameWorld.ticks - d.startedAt) * core.ServerConstants.TICK_MS.toLong()) // the whole floor is the skill's time
+        }
         val given = p.skills.getExperience(Skills.DUNGEONEERING) - before
         // the screen and the message say what was given: the world's XP rate (Express's x25) comes on top of dg_xp, so
         // each XP line takes it too, the tokens not

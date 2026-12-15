@@ -49,6 +49,13 @@ class Telemetry : TickListener {
 
         fun skillMs(p: Player, skill: Int): Long = getAttribute(p, SKILL_MS[skill], 0L)
 
+        /** [ms] spent training [skill] that no gap between XP drops measured: a Dungeoneering floor pays its XP in one drop
+         *  at its end, after the floor's combat XP has taken the time between drops. */
+        @JvmStatic fun spent(p: Player, skill: Int, ms: Long) {
+            if (p.isArtificial || ms <= 0) return
+            setAttribute(p, SKILL_MS[skill], skillMs(p, skill) + ms)
+        }
+
         /** Skills.addExperience: [skill] gained XP now. */
         @JvmStatic fun gained(p: Player, skill: Int) {
             if (p.isArtificial) return

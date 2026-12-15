@@ -220,6 +220,8 @@ class DungeonTest {
 
     @Test fun the_boss_ladder_ends_the_floor_with_xp_tokens_and_progress() = withFloor("end") { p, d ->
         val before = p.skills.getExperience(Skills.DUNGEONEERING)
+        val timed = platform.scaling.Telemetry.skillMs(p, Skills.DUNGEONEERING)
+        d.startedAt = core.game.world.GameWorld.ticks - 1000 // a floor of 1,000 ticks
         d.layout.rooms.forEach { d.open(it) }
         d.bossKilled()
         d.ladder(p, d.map.tile(d.layout.boss, 7, 7))
@@ -228,6 +230,8 @@ class DungeonTest {
         assertNull(Dungeon.of(p))
         assertEquals(Dungeon.OUTSIDE, p.location)
         assertTrue(p.skills.getExperience(Skills.DUNGEONEERING) > before)
+        assertTrue(platform.scaling.Telemetry.skillMs(p, Skills.DUNGEONEERING) - timed >= 1000L * core.ServerConstants.TICK_MS,
+            "the floor's whole time is Dungeoneering's, not the seconds since the last combat XP")
         assertTrue(Dungeoneering.tokens(p) > 0)
         assertTrue(Dungeoneering.progress(p).isDone(1))
         // everything but the ring stays behind
