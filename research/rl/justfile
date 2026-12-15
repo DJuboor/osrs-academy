@@ -2,7 +2,7 @@
 # prints). Needs uv and Rust; no game server, Java or GPU.
 set positional-arguments
 set no-exit-message
-model := "r39-v4p-s2-u01114"
+model := "r39-v8k-s1-u00150"
 release := "https://osrs-academy.org/research/files"
 
 [private]

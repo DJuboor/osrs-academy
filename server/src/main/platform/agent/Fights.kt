@@ -34,8 +34,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * The account's own record per boss, by policy and by hand, is `fight_stats`.
  */
 object Fights {
-    const val MODEL = "r39-v4p-s2-u01114"
-    const val SOURCE = "research/rl/experiments.jsonl r39-v4-result (95% intervals) unless a task names another read"
+    const val MODEL = "r39-v8k-s1-u00150"
+    const val SOURCE = "research/rl/experiments.jsonl r39-v8k-result: the Academy League Bench (research/rl/league/bench), each task's rating against its panel of scripted bots (95% intervals) and its games against the panel's baseline bot (won-lost-drawn)"
 
     /** A task the model plays: what it is, its score and measure, the sample, how a player's AI hands it off here. */
     class Task(val id: String, val what: String, val score: String, val measure: String, val sample: String, val handOff: String, val weak: Boolean = false) {
@@ -48,33 +48,35 @@ object Fights {
      *  kernel's: no live game of a person's character has been measured. */
     private const val SEATED = "the seat server's policy plays every act in your own gear, where this world's seat server serves the game (else fight says so). Live play of a person's character: unmeasured"
     private const val DUEL = "fight {target: \"duel\"} before or during a Duel Arena duel you set up (player_option Challenge, then the rules and stake screens): the seat server's policy fights it"
+    private const val BENCH = "the Academy League Bench, in the kernel; live: unmeasured"
     val TASKS = listOf(
-        Task("boss_seat", "bosses in your own kit: General Graardor, Kree'arra, K'ril Tsutsaroth, the Kalphite Queen", "8.72 [8.37, 9.04] kills a trip, 3 deaths in 96 trips",
-            "General Graardor on the engine, a fixed account, attack speed 2", "96 trips", "$HERE: in the boss's chamber (or at its door)"),
-        Task("zilyana", "Commander Zilyana", "0.69 kills an hour", "her hour in her kit in the kernel", "32 rows, no interval", "$HERE: in her chamber", weak = true),
+        Task("boss_seat", "bosses in your own kit: General Graardor, Kree'arra, K'ril Tsutsaroth, the Kalphite Queen", "rated 1,548 [1,413, 1,628] at General Graardor; a score of 8.2 a trip (its kills plus the share of the standing boss taken) to the baseline bot's 4.7 (62-2)",
+            "the Bench's Graardor trip, in the kernel; live: unmeasured", "the Bench's private seeds", "$HERE: in the boss's chamber (or at its door)"),
+        Task("zilyana", "Commander Zilyana", "rated 891 [834, 948]; a score of 1.4 a trip (its kills plus the share of the standing boss taken) to the baseline bot's 1.8 (21-42-1)", BENCH, "the Bench's private seeds", "$HERE: in her chamber", weak = true),
         Task("boss_seat_hour", "the hour bosses: Dagannoth Kings, King Black Dragon, Giant Mole, Chaos Elemental", "no score of their own in the release", "-", "-", "$HERE: in the boss's lair"),
-        Task("corp", "Corporeal Beast", "0.938 [0.900, 0.969] kills a trip in a party of five; alone no kills", "a party of five seats in the kernel", "-", "$HERE: best in a full Group Finder party", weak = true),
-        Task("caves", "the Fight Cave from wave 1", "0.935 [0.919, 0.950] of runs kill TzTok-Jad", "Jad killed from wave 1 in the kernel", "1,000 runs", "fight {target: \"Fight Cave\"} at its entrance"),
-        Task("jad", "TzTok-Jad from wave 55 on short supplies", "0.956 [0.923, 0.975] of those reaching him kill him", "the kernel", "-", "part of a Fight Cave session"),
-        Task("kalphite_king", "the Kalphite King, a team fight", "0 of 8 teams of four kill him (the King left 89%)", "zero-shot, research/rl/experiments.jsonl r42-zero", "8 teams, 32 seats", "$HERE: inside your group's lair", weak = true),
-        Task("rise_of_the_six", "Rise of the Six, a team fight", "0 of 8 teams of four win (70% of the six's hitpoints left)", "zero-shot, research/rl/experiments.jsonl r42-zero", "8 teams, 32 seats", "$HERE: inside your group's arena", weak = true),
-        Task("zuk", "TzKal-Zuk", "0 kills", "research/rl/experiments.jsonl r39-v5z-s1-stop, zuk-spec3/4-result", "0 of 256 in every read", NOT_HERE, weak = true),
-        Task("duel_macro_mixed", "duels in mixed kits (pure, tribrid, NH, main)", "0.894 [0.877, 0.910] against a frozen pool of earlier duel checkpoints; live against the game's scripted duel bots 0.324 of 1,249",
-            "the engine; live: research/rl/experiments.jsonl r39-serve-result (at the champions' click budget, a person's seat's, 0.223 of 318 against the elite bots)", "1,249 live duels", DUEL),
-        Task("free", "duels with no forced engagement", "0.856 [0.822, 0.885]", "unengaged duels against a maxed main", "-", "$DUEL (a Duel Arena duel is unengaged)"),
-        Task("gear", "any gear (held-out kits)", "0.503 [0.459, 0.544]; against bots in held-out gear 0.500 [0.456, 0.542]", "the league's held-out-gear column", "-", "what every boss session plays in: your own kit", weak = true),
-        Task("wild", "Wilderness fights", "0.917 [0.870, 0.948] kills over kills and deaths", "against a scripted plan in the kernel, on one stretch at levels 11-41; live: unmeasured", "-",
+        Task("corp", "Corporeal Beast", "rated 1,063 [955, 1,179] in a team of four; even with the baseline bot's team (9-7, 9.2 a seed each)", BENCH, "the Bench's private seeds", "$HERE: best in a full Group Finder party"),
+        Task("caves", "the Fight Cave from wave 1", "rated 1,062 [1,014, 1,107]; kills Jad more often than the baseline bot (a mean score of 2.72 to 1.99, a kill 2 or more), the baseline faster (52-76)",
+            "the Bench's jad: wave 1 to TzTok-Jad in the 2009 ranged kit, in the kernel; live: unmeasured", "the Bench's private seeds", "fight {target: \"Fight Cave\"} at its entrance"),
+        Task("jad", "TzTok-Jad from wave 55 on short supplies", "no score of its own: the Fight Cave's", "-", "-", "part of a Fight Cave session"),
+        Task("kalphite_king", "the Kalphite King, a team fight", "rated 764 [676, 857] in a team of four; 4-28 against the baseline bot's team", BENCH, "the Bench's private seeds", "$HERE: inside your group's lair", weak = true),
+        Task("rise_of_the_six", "Rise of the Six, a team fight", "rated 660 [579, 767] in a team of four; 7-25 against the baseline bot's team (4.1 to 10.5 a seed)", BENCH, "the Bench's private seeds", "$HERE: inside your group's arena", weak = true),
+        Task("zuk", "TzKal-Zuk", "rated 417 [373, 480]; 0-128 against the baseline bot", "the Bench's zuk: the whole Inferno, in the kernel", "the Bench's private seeds", NOT_HERE, weak = true),
+        Task("duel_macro_mixed", "duels in mixed kits (pure, tribrid, NH, main)", "rated 1,107 [1,069, 1,133]; 84-19-25 against the baseline bot",
+            "the Bench's duel-kits, both sides in one kit of the Duel Arena's kit table, in the kernel; live: unmeasured", "the Bench's private seeds", DUEL),
+        Task("free", "duels with no forced engagement", "no score of its own in the release", "-", "-", "$DUEL (a Duel Arena duel is unengaged)"),
+        Task("gear", "any gear (held-out kits)", "no score of its own in the release", "-", "-", "what every boss session plays in: your own kit"),
+        Task("wild", "Wilderness fights", "rated 1,116 [1,092, 1,146]; 94-10-24 against the baseline bot", BENCH, "the Bench's private seeds",
             "fight {target: \"Wilderness\"} in the Wilderness, against whoever attacks you or you attacked: $SEATED. It never logs out, and what you carry is at risk as in any Wilderness fight"),
-        Task("bounty", "Bounty Hunter", "0.978 [0.939, 0.993] kills over kills and deaths", "against a scripted plan in the kernel, one opponent in the crater; live: unmeasured", "-",
+        Task("bounty", "Bounty Hunter", "rated 1,061 [1,022, 1,098]; 102-26 against the baseline bot", BENCH, "the Bench's private seeds",
             "fight {target: \"Bounty Hunter\"} inside a crater, against whoever attacks you, else your target: $SEATED. What you carry is at risk as in any crater"),
-        Task("fog", "Fist of Guthix", "1,168 [1,057, 1,290] charges a match", "the kernel; live: unmeasured", "-",
+        Task("fog", "Fist of Guthix", "rated 932 [889, 990]; even with the baseline bot (47-49)", BENCH, "the Bench's private seeds",
             "fight {target: \"Fist of Guthix\"} in its waiting room or match: $SEATED"),
-        Task("pit", "the Fight Pit", "0.270 [0.215, 0.324] of rounds won of four seats (0.25 is even)", "the kernel; live: unmeasured", "-",
-            "fight {target: \"Fight Pit\"} in the pit's lobby or round: $SEATED", weak = true),
-        Task("castlewars", "Castle Wars", "0 wins, 0 captures", "against a scripted plan in the kernel; live: unmeasured", "256 games",
+        Task("pit", "the Fight Pit", "rated 938 [929, 948]; 564-396 against the baseline bot", BENCH, "the Bench's private seeds",
+            "fight {target: \"Fight Pit\"} in the pit's lobby or round: $SEATED"),
+        Task("castlewars", "Castle Wars", "rated 350 [293, 417] as a team of twenty; 0-16 against the baseline bot's team", BENCH, "the Bench's private seeds",
             "fight {target: \"Castle Wars\"} in a waiting room or the game, in the role nearest your kit: $SEATED", weak = true),
-        Task("stealingcreation", "Stealing Creation", "0.930 [0.883, 0.969] of games won against a team acting at random; live 3 of 3 games won, at about a quarter of the older specialist's score",
-            "the kernel; live: research/rl/experiments.jsonl r39-serve-result", "3 live games", "fight {target: \"Stealing Creation\"} in its lobby or game: the seat server's policy plays every act of the game, in the role of your best gathering skill"),
+        Task("stealingcreation", "Stealing Creation", "rated 82 [-60, 229] as a team of twenty; 0-16 against the baseline bot's team", BENCH, "the Bench's private seeds",
+            "fight {target: \"Stealing Creation\"} in its lobby or game: the seat server's policy plays every act of the game, in the role of your best gathering skill", weak = true),
         Task("npc", "any other monster (cows, goblins, guards)", "not trained: the session attacks, waits for the kill and eats; no prayer, no kiting", "-", "-", "fight {target: the NPC's name} near them"),
     )
 

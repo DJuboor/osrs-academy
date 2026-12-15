@@ -1,1 +1,1 @@
-{"r39-v4p-s2-u01114": {"policy": "/runs/r39-v4p-s2/checkpoints/u01114.pt"}, "r39-v8-s1-u00550": {"policy": "/runs/r39-v8-s1/checkpoints/u00550.pt"}}
+{"r39-v8k-s1-u00150": {"policy": "/runs/r39-v8k-s1/checkpoints/u00150.pt"}, "r39-v8-s1-u00550": {"policy": "/runs/r39-v8-s1/checkpoints/u00550.pt"}}
