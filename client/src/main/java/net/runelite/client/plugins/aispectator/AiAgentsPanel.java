@@ -82,6 +82,9 @@ class AiAgentsPanel extends PluginPanel
 
 		/** The Fleet view: every character in this world at once, on the world map. */
 		void fleet();
+
+		/** The Fleet view's Bank: every bank of the characters in this world as one. */
+		void bank();
 	}
 
 	/** The friends list's green and red, the game's yellow; a danger red and a fall's red; the lit row's ground. */
@@ -130,11 +133,20 @@ class AiAgentsPanel extends PluginPanel
 		fleet.setFocusable(false);
 		fleet.setToolTipText("Every character in this world at once, on the world map");
 		fleet.addActionListener(e -> actions.fleet());
+		JButton bank = new JButton("Bank");
+		bank.setFont(smallFont);
+		bank.setFocusable(false);
+		bank.setToolTipText("Every bank of your characters in this world as one");
+		bank.addActionListener(e -> actions.bank());
+		JPanel buttons = new JPanel(new GridLayout(1, 2, 2, 0));
+		buttons.setOpaque(false);
+		buttons.add(fleet);
+		buttons.add(bank);
 		JPanel top = new JPanel(new BorderLayout());
 		top.setOpaque(false);
 		top.setBorder(new EmptyBorder(0, 0, 2, 0));
 		top.add(title, BorderLayout.WEST);
-		top.add(fleet, BorderLayout.EAST);
+		top.add(buttons, BorderLayout.EAST);
 		add(top);
 
 		message.setFont(smallFont);
