@@ -349,7 +349,7 @@ class PlayerMcpTest {
         @Suppress("UNCHECKED_CAST")
         val tools = ((rpc(token, "tools/list").second["result"] as Map<*, *>)["tools"] as List<Map<*, *>>)
         val fight = tools.single { it["name"] == "fight" }["description"].toString()
-        assertTrue(platform.agent.Fights.MODEL in fight && "8.72 [8.37, 9.04] kills a trip" in fight && "fight by hand, or write your own bot" in fight, fight)
+        assertTrue(platform.agent.Fights.MODEL in fight && "a score of 8.2 a trip" in fight && "fight by hand, or write your own bot" in fight, fight)
         val tasks = (JSONValue.parse(call(token, "fight_tasks")) as Map<*, *>)["tasks"] as List<*>
         val ids = tasks.map { (it as Map<*, *>)["task"] }
         assertTrue(ids.containsAll(listOf("boss_seat", "caves", "duel_macro_mixed", "free", "gear", "wild", "bounty", "fog", "pit", "castlewars", "stealingcreation", "npc")), "$ids")
