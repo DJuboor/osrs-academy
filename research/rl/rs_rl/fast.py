@@ -48,6 +48,7 @@ import json
 import logging
 import math
 import pathlib
+import sys
 import time
 from collections.abc import Callable
 
@@ -254,6 +255,48 @@ class Frozen:
             x = torch.cat([x, source_pending(d, held, src, self.heads, self.cap)], 1)
         with torch.autocast(raw.device.type, enabled=False):  # in float32, as it trained
             return self.net.act(x, mask)[0]
+
+
+class Bots:
+    """A panel bot of the Bench's task (league/bench/<task>/tests/panel/<name>.py: our hand-written scripted bots, never a
+    Bench session's) on rows of a kernel team game in the trainer: as a fixed opponent side (--bot-play, a Frozen's
+    place) or as a teacher whose choices on the learner's own seats a kick distils (--bot-teach, rs_rl.mix's kick
+    `bot`). One Bot a row from its game's first row, a team's twenty made in turn as the grader makes them (the panel
+    bots share a team's memory by the order they are made), each stepped every tick of its game on the row's own view;
+    its choices in the task's heads."""
+
+    entity, cap = False, 0
+
+    def __init__(self, path: str, task: str, seats: int):
+        from .botview import TASKS, Schema, load_bot
+        bench = next(b for b, t in TASKS.items() if t == task)
+        if seats != 40:
+            raise ValueError(f"--bot: the panel's bots play {bench} twenty a side, not {seats // 2}")
+        self.name, self.bot, self.schema, self.seats = f"bot-{pathlib.Path(path).stem}", load_bot(path), Schema(bench), seats
+        self.teams = getattr(sys.modules[self.bot.__module__], "TEAMS", None)  # a team's shared memory: the old ones dropped
+        self.bots: dict[int, object] = {}
+        self.ticks: dict[int, int] = {}
+
+    def drop(self, rows: np.ndarray) -> None:
+        """The bots of rows whose game ended: the next game's row makes new ones."""
+        for r in rows:
+            self.bots.pop(int(r), None)
+
+    def act(self, rows: np.ndarray, obs: np.ndarray, masks: np.ndarray) -> np.ndarray:
+        """The bots' choices on [rows] (every row of each of their teams, its game under way) from the kernel's rows and
+        masks, a row each: the task's heads."""
+        new = sorted((int(r) for r in rows if int(r) not in self.bots), key=lambda r: (r // self.seats, r % 2, r))
+        for r in new:
+            self.bots[r], self.ticks[r] = self.bot(), 0
+        if new and self.teams is not None and len(self.teams) > 64:
+            for k in sorted(self.teams)[:-64]:
+                del self.teams[k]
+        out = np.zeros((len(rows), len(self.schema.heads)), np.int32)
+        for i, r in enumerate(rows):
+            r = int(r)
+            out[i] = self.schema.encode(self.bots[r].step(self.schema.view_of_row(obs[r, :self.schema.width], masks[r], self.ticks[r])))
+            self.ticks[r] += 1
+        return out
 
 
 class Table:
@@ -902,6 +945,12 @@ class Fast(Trainer):
         self.surv_log: list[np.ndarray] = []  # each update's counts in the lesson (a survival lesson's pass: skilled)
         args.survival_stats = args.survival_stats or args.survival_lessons
         self.frozen = [Frozen(spec, for_task(self.full, args.duel_task), self.ent, dev) for spec in pool]
+        self.bots = Bots(args.bot, args.duel_task, env.seats) if args.bot else None
+        if (args.bot_play or args.bot_teach) and not self.bots:
+            raise ValueError("--bot-play and --bot-teach play the panel bot --bot names")
+        if args.bot_play:  # a fixed opponent side, as a Frozen
+            self.frozen.append(self.bots)
+        self.taught = np.arange(self.n) < round(self.n // env.seats * args.bot_teach) * env.seats if args.bot_teach else np.zeros(self.n, bool)
         self.frozen_at = {f.name: k for k, f in enumerate(self.frozen)}
         if args.lessons and (missing := {o for les in self.course() for o in les["opponents"]} - {BOT, MAXED, BURST, VERSIONS} - set(self.frozen_at)):
             raise ValueError(f"the lessons' opponents need --duel-pool entries named {sorted(missing)}")
@@ -960,6 +1009,8 @@ class Fast(Trainer):
         z = lambda *shape, dtype=torch.int8: torch.zeros((T, n, *shape), dtype=dtype, device=dev)  # noqa: E731
         self.roll = {"raw": z(env.rows.shape[1], dtype=torch.float32), "mask": z(env.masks.shape[1]), "d": z(), "held": z(), "queue": z(CAP, len(SIZES)),
                      "act": z(len(SIZES)), "logp": z(dtype=torch.float32), "val": z(dtype=torch.float32)}
+        if args.bot_teach:  # the panel bot's choices on the learner's seats of the taught games, as union actions, and where they are
+            self.roll |= {"teach": z(len(SIZES)), "taught": z(dtype=torch.bool)}
         self.rew, self.term, self.trunc, self.own = np.zeros((T, n), np.float32), np.zeros((T, n), bool), np.zeros((T, n), bool), np.zeros((T, n), bool)
 
     def begin(self) -> None:
@@ -1000,13 +1051,14 @@ class Fast(Trainer):
         --lesson-weights' draw shares) less --lesson-keep of that for the passed lessons' opponents evenly; else
         --duel-pool's evenly over --pool-share."""
         a = self.args
+        side = {self.bots.name: a.bot_play} if a.bot_play else {}  # the panel bot's side: its own share, beside the lessons'
         if not a.lessons:
-            return {f.name: a.pool_share / len(self.frozen) for f in self.frozen}
+            return {f.name: a.pool_share / len(self.frozen) for f in self.frozen if f is not self.bots} | side
         now = self.course()[self.stage]["opponents"]
         before = list(dict.fromkeys(o for les in self.course()[:self.stage] for o in les["opponents"] if o not in now))
         keep = a.lesson_keep if before else 0.0
         w = self.shares or {o: 1.0 / len(now) for o in now}
-        return {o: a.lesson_share * (1 - keep) * w[o] for o in now} | {o: a.lesson_share * keep / len(before) for o in before}
+        return {o: a.lesson_share * (1 - keep) * w[o] for o in now} | {o: a.lesson_share * keep / len(before) for o in before} | side
 
     def weigh(self) -> None:
         """The chance a fight in a pair the kernel does not play draws a Frozen opponent, and each one's weight, from mix()."""
@@ -1280,7 +1332,22 @@ class Fast(Trainer):
                     union[rows] = policy(g.versions[name], self.wire, *self.inputs(rows, raw, mask, d, held))[0]
             c0 = self.timed("others", c0)
             direct = []  # a specialist's rows and its source actions
+            if self.bots is not None:  # the panel bot's rows this tick: its side's and the taught games' own, in one pass
+                self.bots.drop(np.flatnonzero(self.prev_done))
+                side = -2 - self.frozen_at[self.bots.name] if self.bots.name in self.frozen_at else None
+                play = (self.seat == side) & ~self.prev_done if side is not None else np.zeros(self.n, bool)
+                teach = self.taught & (self.seat == 0) & ~self.prev_done
+                rows = np.flatnonzero(play | teach)
+                chose = self.bots.act(rows, g.env.rows, g.env.masks) if len(rows) else np.zeros((0, len(g.heads)), np.int32)
+                if play.any():
+                    direct.append((self.up(np.flatnonzero(play)), torch.from_numpy(chose[play[rows]]).to(dev)))
+                if a.bot_teach:
+                    r["taught"][t] = self.up(teach)
+                    if teach.any():
+                        r["teach"][t, self.up(np.flatnonzero(teach))] = torch.from_numpy(g.src.from_source(chose[teach[rows]], {})).to(dev, r["teach"].dtype)
             for k, f in enumerate(self.frozen):
+                if f is self.bots:
+                    continue
                 at = np.flatnonzero(self.seat == -2 - k)
                 for rows in self.up(at).split(a.act_rows) if len(at) else []:
                     if f.entity:
@@ -2512,6 +2579,9 @@ def parser():
     ap.add_argument("--frozen-reach", type=float, default=0.0, help="R24: a tick with the target frozen pays this when under it or out of a frozen meleer's reach")
     ap.add_argument("--frozen-under", type=float, default=0.0, help="R24 re-scoped: a tick under a frozen meleer pays this, only in a melee-only kit (fast.under_terms; metrics.jsonl under)")
     ap.add_argument("--ice-waste", type=float, default=0.0, help="R24: an ice barrage at a frozen or immune target costs this (fast.ice_wasted; metrics.jsonl ice, counted whenever a freeze term is on)")
+    ap.add_argument("--bot", default="", help="Castle Wars and Stealing Creation: a panel bot of the Bench's task (league/bench/<task>/tests/panel/<name>.py) for --bot-play and --bot-teach")
+    ap.add_argument("--bot-play", type=float, default=0.0, help="the share of games whose other side --bot plays (a fixed opponent beside the lessons' own)")
+    ap.add_argument("--bot-teach", type=float, default=0.0, help="the share of games (the first ones) whose learner seats --bot labels each tick, for rs_rl.mix's kick TASK=bot")
     ap.add_argument("--sc-scripted", type=float, default=0.0, help="the share of Stealing Creation games whose red team the kernel plays itself as the live world's bots "
                     "(ScBrains: roles, styles and levels drawn each game; the learner's team blue); 0 none")
     ap.add_argument("--scripted-role", default="", choices=["", "main", "pure", "tank", "ranger", "mage"], help="R24: the kernel's scripted sides in this role (competence drawn)")

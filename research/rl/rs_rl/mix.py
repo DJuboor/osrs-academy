@@ -55,6 +55,7 @@ import traceback
 import numpy as np
 import torch
 import torch.multiprocessing as mp
+from torch.nn import functional as F
 
 from .ego import EgoNet
 from .entity import SIZES, WALKS, Entity, actors_of, pad, staying
@@ -125,6 +126,7 @@ TASKS: dict[str, tuple[type, str, str]] = {
 
 
 PLAN = "plan"  # --kick castlewars=plan: the scripted go-and-take plan on the runner seats (cw_plan)
+BOT = "bot"  # --kick TASK=bot: the panel bot's choices on the learner's own seats (the task's --bot and --bot-teach: rs_rl.fast.Bots)
 CW_AT = sum(n for _, n in CW_OBS[:-1])  # the castlewars entry's place in its rows
 
 
@@ -158,6 +160,22 @@ def cw_plan(raw: torch.Tensor, m: torch.Tensor) -> tuple[torch.Tensor, torch.Ten
         shut[:, 0] = 1
         km.append(x[rows] if h in (attack, step, goto) else torch.where(take[:, None], x[rows], shut) if h == errand else shut)
     return rows, drawn, torch.cat(km, -1)
+
+
+def bot_labels(heads, m: torch.Tensor, d: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """A panel bot's choices [d] (union actions) as a kick's draws under the rows' union masks [m]: head by head, a choice
+    the masks or the heads' rules on the earlier choices (moe.Heads.allowed) shut is replaced by the first option open,
+    and that head's mask is the option alone, so it teaches nothing; the rest are the bot's under the row's masks."""
+    d, out, n = d.clone(), [], len(d)
+    for h, o in enumerate(m.split(SIZES, -1)):
+        ok = o != 0
+        if heads.by_head[h]:
+            ok = ok & heads.allowed(h, [d[:, k] for k in range(h)], n, d.device)
+        ok[:, 0] |= ~ok.any(-1)
+        bad = ~ok.gather(1, d[:, [h]]).squeeze(1)
+        d[:, h] = torch.where(bad, ok.float().argmax(-1), d[:, h])
+        out.append(torch.where(bad[:, None], F.one_hot(d[:, h], o.shape[1]).to(o.dtype), o))
+    return d, torch.cat(out, -1)
 
 
 def pairs(items: list[str], what: str) -> dict[str, str]:
@@ -631,12 +649,14 @@ class Mix:
             if task in weights:
                 if path == PLAN and task != "castlewars":
                     raise ValueError("--kick: the scripted plan is Castle Wars' runners' (castlewars=plan)")
-                self.kick[task] = PLAN if path == PLAN else self.teacher(path)
+                if path == BOT and not self.targs[task].bot_teach:
+                    raise ValueError(f"--kick {task}=bot: the task's flags name the bot and the games it teaches (--bot, --bot-teach)")
+                self.kick[task] = path if path in (PLAN, BOT) else self.teacher(path)
         self.floor = {t: float(v) for t, v in pairs(args.kick_floor, "--kick-floor").items()}
         self.hold = {t: int(v) for t, v in pairs(args.kick_hold, "--kick-hold").items()}
         self.fade = {t: int(v) for t, v in pairs(args.kick_updates, "--kick-updates").items()}
         # the kickstart's draws and every task's loss, compiled as the tasks' acting forwards are
-        self.policy = torch.compile(policy, dynamic=True) if args.compile and any(v != PLAN for v in self.kick.values()) else policy
+        self.policy = torch.compile(policy, dynamic=True) if args.compile and any(v not in (PLAN, BOT) for v in self.kick.values()) else policy
         self.losses = torch.compile(fused, dynamic=True) if args.compile else fused
         state = self.out / "mix.json"
         self.entered: dict[str, int] = json.loads(state.read_text())["entered"] if args.resume and state.exists() else {}
@@ -716,6 +736,15 @@ class Mix:
                         here[i] = 1.0
                         if w[t] > 0 and self.kick[t] == PLAN:  # the plan's draws on the runner rows it teaches
                             rows, d, km = cw_plan(p.roll["raw"][p.tt[idx], p.rr[idx]], m)
+                            drawn.append(d)
+                            kmask.append(km)
+                            krow.append(at + rows)
+                            kseg.append(torch.full((len(rows),), i, device=dev))
+                            there[i] = 1.0
+                        elif w[t] > 0 and self.kick[t] == BOT:  # the panel bot's choices on the rows it chose on; a head whose choice
+                            # the row's masks shut (a walk held, the learner's own gates) teaches nothing: its mask that choice alone
+                            rows = torch.nonzero(p.roll["taught"][p.tt[idx], p.rr[idx]]).squeeze(-1)
+                            d, km = bot_labels(self.net.heads, m[rows], p.roll["teach"][p.tt[idx[rows]], p.rr[idx[rows]]].long())
                             drawn.append(d)
                             kmask.append(km)
                             krow.append(at + rows)
