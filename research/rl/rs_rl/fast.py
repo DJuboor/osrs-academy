@@ -263,16 +263,16 @@ class Bots:
     place) or as a teacher whose choices on the learner's own seats a kick distils (--bot-teach, rs_rl.mix's kick
     `bot`). One Bot a row from its game's first row, a team's twenty made in turn as the grader makes them (the panel
     bots share a team's memory by the order they are made), each stepped every tick of its game on the row's own view;
-    its choices in the task's heads."""
+    its choices in the task's heads. A boss task's (seats 0: rs_rl.fast.FastPvM) teaches only, its seats each their own."""
 
     entity, cap = False, 0
 
     def __init__(self, path: str, task: str, seats: int):
         from .botview import TASKS, Schema, load_bot
-        bench = next(b for b, t in TASKS.items() if t == task)
-        if seats != 40:
+        bench = next(b for b, t in TASKS.items() if t == task)  # the bench tasks of one contract task share its space
+        if seats and seats != 40:
             raise ValueError(f"--bot: the panel's bots play {bench} twenty a side, not {seats // 2}")
-        self.name, self.bot, self.schema, self.seats = f"bot-{pathlib.Path(path).stem}", load_bot(path), Schema(bench), seats
+        self.name, self.bot, self.schema, self.seats = f"bot-{pathlib.Path(path).stem}", load_bot(path), Schema(bench), seats or 1
         self.teams = getattr(sys.modules[self.bot.__module__], "TEAMS", None)  # a team's shared memory: the old ones dropped
         self.bots: dict[int, object] = {}
         self.ticks: dict[int, int] = {}
@@ -1871,6 +1871,13 @@ class FastPvM(Fast):
         z = lambda *shape, dtype=torch.int8: torch.zeros((T, n, *shape), dtype=dtype, device=dev)  # noqa: E731
         self.roll = {"raw": z(env.rows.shape[1], dtype=torch.float32), "mask": z(env.masks.shape[1]), "d": z(), "held": z(), "queue": z(CAP, len(SIZES)),
                      "act": z(len(SIZES)), "logp": z(dtype=torch.float32), "val": z(dtype=torch.float32)}
+        if a.bot_play:
+            raise ValueError("--bot-play is the team games' (Castle Wars, Stealing Creation): a boss task's bot teaches only")
+        self.bots = Bots(a.bot, env.contract["task"]["name"], 0) if a.bot_teach else None
+        if a.bot_teach:  # the first rows, in whole rooms and teams, the panel bot labels each tick (rs_rl.mix's kick TASK=bot)
+            unit = max(1, a.pvm_room, a.boss_room if isinstance(self, FastKernelTeam) else 1)
+            self.taught = np.arange(n) < round(n // unit * a.bot_teach) * unit
+            self.roll |= {"teach": z(len(SIZES)), "taught": z(dtype=torch.bool)}
         self.rew, self.term, self.trunc, self.own = np.zeros((T, n), np.float32), np.zeros((T, n), bool), np.zeros((T, n), bool), np.zeros((T, n), bool)
         g.env.reset(seed=seed)
         self.shut()
@@ -1932,6 +1939,14 @@ class FastPvM(Fast):
                 union[rows], r["logp"][t, rows], r["val"][t, rows] = self.forward(*self.inputs(rows, raw, mask, d, held), self.wire.privileged(raw[rows]))
         c0 = self.timed("act", c0)
         r["act"][t] = union
+        if self.bots is not None:  # the panel bot on the taught rows, every tick of their episodes
+            self.bots.drop(np.flatnonzero(self.prev_done))
+            teach = self.taught & ~self.prev_done
+            r["taught"][t] = self.up(teach)
+            if teach.any():
+                rows = np.flatnonzero(teach)
+                r["teach"][t, self.up(rows)] = torch.from_numpy(g.src.from_source(self.bots.act(rows, g.env.rows, g.env.masks), {})).to(dev, r["teach"].dtype)
+            c0 = self.timed("bot", c0)
         surv = self.survive(torch.arange(self.n, device=dev), raw, mask, union)
         sent = self.react.land(self.to_source(union), union, d)
         sent[:, 0].masked_fill_(done, -1)  # an ended episode starts over in place

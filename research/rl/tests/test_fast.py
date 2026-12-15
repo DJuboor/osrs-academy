@@ -1345,6 +1345,27 @@ def test_the_panel_bot_plays_a_castle_wars_side_and_labels_the_learners_seats_of
     assert len(tr.bots.bots) == 60 and isinstance(tr.bots, Bots)
 
 
+@kernel
+def test_the_panel_bot_labels_the_taught_rows_of_an_inferno_run_on_their_own_states(tmp_path):
+    from rs_rl.fast import FastZuk, parser
+    from rs_rl.mix import UNION
+    # Given the whole Inferno on 16 arenas, the zuk baseline teaching the first half
+    args = ["--zuk-kernel", "1", "--boss-agents", "16", "--pve-delay", "1", "--steps", "8", "--minibatch", "64", "--zuk-run", "inferno",
+            "--bot", "league/bench/zuk/tests/panel/baseline.py", "--bot-teach", "0.5", "--out", str(tmp_path), *EGO]
+    a = parser().parse_args(args)
+    a.union = UNION
+    tr = FastZuk(a)
+    tr.arrange(1)
+    # When a rollout's ticks are played
+    for t in range(8):
+        tr.tick(t)
+    # Then the first eight arenas' rows carry the bot's choices every tick, the rest none: Rigour turned on first
+    r = tr.roll
+    assert r["taught"][:, :8].all() and not r["taught"][:, 8:].any()
+    from rs_rl.entity import NAMES
+    assert (r["teach"][0, :8, NAMES.index("boost")] == 1).all()
+
+
 def test_a_panel_bots_labels_keep_its_choices_where_the_masks_and_the_heads_rules_let_them():
     from rs_rl.entity import SIZES
     from rs_rl.mix import bot_labels
