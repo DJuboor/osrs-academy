@@ -942,13 +942,15 @@ def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais
     assert "<p>MCP server with 80+ tools</p>" in ask(base + "/")[2].decode()
 
 
-def test_the_connect_page_shows_a_bot_and_the_ladder(base):
+def test_the_connect_page_shows_a_bot_and_its_tools(base):
     serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
     page = ask(base + "/connect")[2].decode()
     bot = page[page.index('<section class="panel ai-bot">'):page.index("</section>", page.index("ai-bot"))]
     assert 'await call("login")' in bot and "MCP SDK" in bot and '<code>paused</code>' in bot and 'href="/static/bot.py"' in bot
     assert b"from mcp import ClientSession" in ask(base + "/static/bot.py")[2]
-    assert "ladder_enter" in bot and 'href="/bench#ladder"' in bot
+    assert "X-Driver: script" in bot and 'href="/bench#ladder"' in bot and "skilling" in bot
+    # And the tools are a card of their own, headed by their count
+    assert "<h2>MCP tools (2)</h2>" in page and page.index("<h2>Limits</h2>") < page.index("<h2>MCP tools (2)</h2>") < page.index("<code>walk_to</code>")
 
 
 def test_a_staff_action_goes_to_its_world_with_the_session_and_only_its_plain_fields():
