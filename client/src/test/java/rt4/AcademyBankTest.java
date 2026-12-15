@@ -290,8 +290,8 @@ public class AcademyBankTest {
 			AcademyBank.cut(3, 32, 36), AcademyBank.cut(16, 32, 36), AcademyBank.cut(29, 32, 36), AcademyBank.cut(31, 32, 36)});
 	}
 
-	/** Show worn items draws its figure (901, 33 x 36: drawn in rows 2-33 and columns 3-29) as OSRS's bank does, at
-	 *  33 x 30 and centred, so all of it is inside its face's 3 px bevel with a row clear. */
+	/** Show worn items draws its figure (901, 33 x 36: drawn in rows 2-33 and columns 3-29) as OSRS's bank does: about
+	 *  25 px a side, centred, with five rows and columns of the face clear around it. */
 	@Test
 	public void wornItemsFigureFitsInsideItsFace() {
 		Component face = new Component(), icon = new Component(), hit = new Component();
@@ -300,7 +300,8 @@ public class AcademyBankTest {
 		AcademyBankWorn.button(face, icon, hit, 0, 0, AcademyBankWorn.BUTTON, AcademyBankWorn.BUTTON);
 		int[] drawn = {icon.x + 3 * icon.width / 33, icon.y + 2 * icon.height / 36, icon.x + 29 * icon.width / 33, icon.y + 33 * icon.height / 36};
 		for (int edge : drawn) {
-			assertTrue("the figure's edges " + java.util.Arrays.toString(drawn), edge >= 4 && edge < AcademyBankWorn.BUTTON - 4);
+			assertTrue("the figure's edges " + java.util.Arrays.toString(drawn), edge >= 4 && edge <= AcademyBankWorn.BUTTON - 6);
 		}
+		assertTrue("as big as OSRS's", drawn[2] - drawn[0] >= 23 && drawn[3] - drawn[1] >= 23);
 	}
 }
