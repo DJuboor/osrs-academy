@@ -39,6 +39,8 @@ object Actor {
     /** Which of [counts]' kinds plays [p]. */
     fun kind(p: Player): String = when {
         platform.rl.Duel.arenaCharacter(p) -> "rl"
+        // the world's own (logged in with its RL password): the arena's characters by their names, the Ladder's house bots
+        platform.agent.Agents.get(p.username)?.byWorld == true -> if (platform.rl.Duel.arenaName(p.username)) "rl" else "bots"
         p.isArtificial -> "bots"
         p.session is AgentSession -> if (platform.agent.PlayerMcp.headless(p.username)) "own" else "residents"
         Copilot.session(p.username)?.state == "running" -> "copilots"

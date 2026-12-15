@@ -47,6 +47,18 @@ class LiveTests {
         } }
     }
 
+    /** The world's own characters are never counted as AI: a champion of the gallery's names logged back in after a
+     *  restart (its arena mark not yet set again) is RL, and the Ladder's house characters, which play its bots, are bots. */
+    @Test
+    fun theWorldsOwnCharactersCountAsRlOrBots() {
+        TestUtils.getMockPlayer("Zora").use { champion -> TestUtils.getMockPlayer("anchor_bot").use { house ->
+            listOf("zora", "anchor_bot").forEach { n -> platform.agent.Agents.online[n] = platform.agent.Agent(n).also { it.byWorld = true } }
+            try {
+                assertEquals("rl", Actor.kind(champion)); assertEquals("bots", Actor.kind(house))
+            } finally { listOf("zora", "anchor_bot").forEach { platform.agent.Agents.online.remove(it) } }
+        } }
+    }
+
     @Test
     fun aPostedScorecardKeepsItsKnownPartsAsWholeNumbersInRange() {
         val s = Live.score(mapOf("score" to 42.6, "gear" to 140, "alts" to null, "wealth" to -3, "junk" to "x"))
