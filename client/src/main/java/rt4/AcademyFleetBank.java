@@ -17,8 +17,10 @@ import java.util.Map;
  * lit). The kinds where the bank counts its items, at the top left. On the tab row the character chooser, All characters
  * or one alone (its arrows step through them, a click on it lists them), and what the shown banks are worth at the
  * exchange's guide prices, with how many kinds the exchange does not price. On the bar a search ("Find an item...",
- * which has the keyboard while it is lit) and Sort by value, count or name. A click on an item lists which characters
- * hold it, in the game's right-click menu look.
+ * which has the keyboard while it is lit) and the sorts as chips: Value, Count (all the banks' together), Name, Stack (the
+ * largest one stack) and Bank (where the items sit in the bank in the game: its tabs, then slots; for all characters the
+ * bank of the character played first, then what it lacks in the next one's order, and so on). A click on an item lists
+ * which characters hold it, in the game's right-click menu look.
  */
 public final class AcademyFleetBank {
 	/** The world's answer. */
@@ -47,9 +49,12 @@ public final class AcademyFleetBank {
 	static final class Held {
 		String character;
 		long count;
+		/** Where the item sits in this character's bank: its tab (1-9, 10 the main tab) and slot; null when not said. */
+		Integer tab, slot;
 	}
 
-	static final String[] SORTS = {"Value", "Count", "Name"};
+	static final String[] SORTS = {"Value", "Count", "Name", "Stack", "Bank"};
+	private static final int VALUE = 0, COUNT_SORT = 1, NAME = 2, STACK = 3, BANK_ORDER = 4;
 	/** The bank's grid: a slot every 52 px across and 44 down, the icon 36 x 32; from eight columns to the wide bank's ten. */
 	private static final int COL = 52, ROW = 44, MIN_COLS = 8, MAX_COLS = 10;
 	/** 762's frame around its grid: the grid's width plus this, the grid from GRID_X, GRID_Y. */
@@ -63,7 +68,7 @@ public final class AcademyFleetBank {
 	private static final int TOP_LEFT = 1123, TOP_RIGHT = 1125, BOTTOM_LEFT = 826, BOTTOM_RIGHT = 827, TAB_RULE = 851, BAR_RULE = 1074, CLOSE = 831;
 	// OSRS's (sprites/osrs): the square face and lit, the search icon, the arrows, the dropdown's arrow
 	private static final int FACE = 170, FACE_ON = 179, SEARCH_ICON = 1043, LEFT = 2852, RIGHT = 2857, DOWN = 788;
-	private static final int BUTTON = 36, SORT_W = 46, FIELD_W = 150, CHOOSER_W = 210;
+	private static final int BUTTON = 36, SORT_W = 40, FIELD_W = 140, CHOOSER_W = 210;
 	private static final long POLL_MS = 3000;
 
 	static volatile Bank bank;
@@ -125,8 +130,9 @@ public final class AcademyFleetBank {
 	// ---- what the window shows ----
 
 	/** [b]'s items held by [character] (null: all, with their totals; else with its own count and worth) whose names
-	 *  hold [q], in sort [by]'s order: Value and Count the most first, Name A to Z. */
-	static List<Item> shown(Bank b, String character, String q, int by) {
+	 *  hold [q], in sort [by]'s order: Value, Count and Stack the most first, Name A to Z, Bank as the bank lays them out,
+	 *  for all characters [first]'s bank first (a name; null: the world's order of characters). */
+	static List<Item> shown(Bank b, String character, String q, int by, String first) {
 		String lower = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
 		List<Item> out = new ArrayList<>();
 		for (Item i : b.items) {
@@ -150,10 +156,76 @@ public final class AcademyFleetBank {
 			}
 		}
 		Comparator<Item> name = Comparator.comparing(i -> i.name == null ? "" : i.name.toLowerCase(Locale.ROOT));
-		Comparator<Item> order = by == 1 ? Comparator.<Item>comparingLong(i -> -i.total).thenComparing(name)
-			: by == 2 ? name : Comparator.<Item>comparingLong(i -> -i.value).thenComparing(name);
+		Comparator<Item> order;
+		if (by == COUNT_SORT) {
+			order = Comparator.<Item>comparingLong(i -> -i.total).thenComparing(name);
+		} else if (by == NAME) {
+			order = name;
+		} else if (by == STACK) {
+			order = Comparator.<Item>comparingLong(i -> -stack(i, character)).thenComparing(name);
+		} else if (by == BANK_ORDER) {
+			List<String> banks = order(b, character, first);
+			order = Comparator.<Item, long[]>comparing(i -> place(i, banks), (x, y) -> {
+				for (int k = 0; k < x.length; k++) {
+					if (x[k] != y[k]) {
+						return Long.compare(x[k], y[k]);
+					}
+				}
+				return 0;
+			}).thenComparing(name);
+		} else {
+			order = Comparator.<Item>comparingLong(i -> -i.value).thenComparing(name);
+		}
 		out.sort(order);
 		return out;
+	}
+
+	/** The item's largest one stack: [character]'s own, else the largest any character holds. */
+	private static long stack(Item i, String character) {
+		long most = 0;
+		for (Held h : i.holders) {
+			if (character == null || character.equals(h.character)) {
+				most = Math.max(most, h.count);
+			}
+		}
+		return most;
+	}
+
+	/** The banks Bank goes through, in turn: [character]'s alone, else [first]'s (a name) and then the world's order. */
+	private static List<String> order(Bank b, String character, String first) {
+		List<String> out = new ArrayList<>();
+		if (character != null) {
+			out.add(character);
+			return out;
+		}
+		for (Char c : b.characters) {
+			if (first != null && first.equals(c.name)) {
+				out.add(0, c.character);
+			} else {
+				out.add(c.character);
+			}
+		}
+		return out;
+	}
+
+	/** Where [i] sits for Bank: the first of [banks] that holds it, then its tab and slot there; unplaced last. */
+	private static long[] place(Item i, List<String> banks) {
+		for (int k = 0; k < banks.size(); k++) {
+			for (Held h : i.holders) {
+				if (banks.get(k).equals(h.character) && h.tab != null && h.slot != null) {
+					return new long[] {k, h.tab, h.slot};
+				}
+			}
+		}
+		return new long[] {Long.MAX_VALUE, 0, 0};
+	}
+
+	/** The character played first in Bank's order: in the game the one on the stones, else the one the title screen plays. */
+	private static String me() {
+		if (client.gameState == 30 && PlayerList.self != null && PlayerList.self.username != null) {
+			return AcademyAccounts.key(PlayerList.self.username.toString());
+		}
+		return AcademyLogin.selected();
 	}
 
 	static long worth(List<Item> items) {
@@ -237,8 +309,9 @@ public final class AcademyFleetBank {
 			who = -1;
 		}
 		String character = who < 0 ? null : b.characters.get(who).character;
-		List<Item> items = shown(b, character, query.toString(), sort);
-		List<Item> all = query.length() == 0 ? items : shown(b, character, "", sort);
+		String first = me();
+		List<Item> items = shown(b, character, query.toString(), sort, first);
+		List<Item> all = query.length() == 0 ? items : shown(b, character, "", sort, first);
 		// the kinds where the bank counts its items
 		p11.renderLeft(JagString.of(String.format(Locale.US, "%,d", all.size()) + (all.size() == 1 ? " kind" : " kinds")), wx + 22, wy + 34, COUNT, 0);
 		// the tab row: the chooser and its arrows, and the worth
