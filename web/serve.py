@@ -1297,7 +1297,8 @@ def name_cell(r: dict, board: dict) -> str:
 
 def results_table(board: dict, rows: list[dict], empty: str) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
-    green by where it stands in its column, the mean last; a cell's interval, games and measurement on hover."""
+    green by where it stands in its column, the mean last; a cell's interval, sessions (a model's several), games and
+    measurement on hover."""
     e = html.escape
     order = task_order()
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or order
@@ -1315,6 +1316,7 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
         if "status" in x:
             return f'<td class="dim" title="{e(name)}: {e(x["status"])}">0</td>'
         tip = f'{name}: {round(x["rating"])} [{round(x.get("lo", x["rating"]))}, {round(x.get("hi", x["rating"]))}]'
+        tip += f', {x["n_sessions"]} sessions' if x.get("n_sessions", 1) > 1 else ""
         tip += f', {x["games"]:,} games' if x.get("games") else ""
         tip += f'. {x["measure"]["said"]}' if (x.get("measure") or {}).get("said") else ""
         run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""

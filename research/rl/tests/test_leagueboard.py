@@ -1,5 +1,6 @@
-"""The board's sessions from Harbor's jobs, a session's cost at list prices, and a run of some tasks refitting those alone, and a
-session on a task changed since ranked no longer."""
+"""The board's sessions from Harbor's jobs, every session of a model on a task its own bot and the model's task rating their
+mean, a session's cost at list prices, and a run of some tasks refitting those alone, and a session on a task changed since
+ranked no longer."""
 import json
 import pathlib
 import shutil
@@ -8,27 +9,95 @@ from rs_rl import leagueboard as lb
 from rs_rl.leagueboard import cost, sessions
 
 
-def trial(jobs, job, task, model, effort, tokens=(0, 0, 0), bot=True):
+def trial(jobs, job, task, model, effort, tokens=(0, 0, 0), bot=True, ran=True):
     t = jobs / job / f"{task}__x"
     (t / "artifacts" / "app").mkdir(parents=True)
     if bot:
         (t / "artifacts" / "app" / "bot.py").write_text("class Bot:\n    def step(self, view):\n        return {}\n")
     (t / "result.json").write_text(json.dumps({
         "task_name": task, "config": {"agent": {"name": "claude-code", "model_name": model, "kwargs": {"reasoning_effort": effort}}},
-        "agent_result": {"n_input_tokens": tokens[0], "n_cache_tokens": tokens[1], "n_output_tokens": tokens[2]},
+        "agent_result": {"n_input_tokens": tokens[0], "n_cache_tokens": tokens[1], "n_output_tokens": tokens[2]} if ran else None,
         "verifier_result": {"rewards": {"reward": 900.0}}}))
 
 
-def test_a_row_is_a_model_at_an_effort_level_with_its_latest_session_a_task(tmp_path):
-    # Given two sessions of one model and effort on jad, and one at another effort
+def test_a_row_is_a_model_at_an_effort_level_with_every_session_it_finished_a_task(tmp_path):
+    # Given two sessions of one model and effort on jad, one at another effort, and one whose environment never came up
     trial(tmp_path, "a", "jad", "anthropic/claude-opus-5-5", "high")
     trial(tmp_path, "b", "jad", "anthropic/claude-opus-5-5", "high", tokens=(1000, 400, 50))
     trial(tmp_path, "c", "jad", "anthropic/claude-opus-5-5", "low", bot=False)
+    trial(tmp_path, "d", "jad", "anthropic/claude-opus-5-5", "high", bot=False, ran=False)
     found = sessions(tmp_path)
-    # Then each row keeps its latest session, its bot and its tokens
+    # Then each row keeps every session its agent ran, oldest first, each with its bot and its tokens
     assert sorted(found) == [("anthropic/claude-opus-5-5@high", "jad"), ("anthropic/claude-opus-5-5@low", "jad")]
-    assert found[("anthropic/claude-opus-5-5@high", "jad")]["tokens"] == {"input": 1000, "cached": 400, "output": 50}
-    assert not found[("anthropic/claude-opus-5-5@low", "jad")]["bot"].exists()
+    high = found[("anthropic/claude-opus-5-5@high", "jad")]
+    assert [s["job"] for s in high] == ["a", "b"] and high[1]["tokens"] == {"input": 1000, "cached": 400, "output": 50}
+    assert not found[("anthropic/claude-opus-5-5@low", "jad")][0]["bot"].exists()
+
+
+def test_a_models_task_cell_is_its_sessions_mean_its_interval_widened_by_their_spread():
+    # Given one session's fit, and three sessions of one model alike and spread apart
+    def cell(r, games=100):
+        return {"rating": r, "lo": r - 40, "hi": r + 60, "games": games, "win_share": 0.5, "measure": {"games": games, "win_rate": [0.5, 0.4, 0.6]}}
+    one = lb.combined("jad", [cell(1200.0) | {"job": "a"}])
+    alike = lb.combined("jad", [cell(1200.0) | {"job": j} for j in "abc"])
+    spread = lb.combined("jad", [cell(r) | {"job": j} for r, j in ((1100.0, "a"), (1200.0, "b"), (1300.0, "c"))])
+    # Then one session's cell is its fit's, as it was, with its count
+    assert {k: one[k] for k in ("rating", "lo", "hi", "games", "n_sessions")} == {"rating": 1200.0, "lo": 1160.0, "hi": 1260.0, "games": 100, "n_sessions": 1}
+    # And sessions alike keep the fit's interval, their games summed, each session listed
+    assert (alike["rating"], alike["lo"], alike["hi"], alike["games"], alike["n_sessions"]) == (1200.0, 1160.0, 1260.0, 300, 3)
+    assert [s["job"] for s in alike["sessions"]] == ["a", "b", "c"] and alike["measure"]["win_rate"] == [0.5, 0.4, 0.6]
+    # And sessions spread apart: their mean, the interval wider on both sides by the spread's t interval (s/sqrt(n), t at
+    # n-1 degrees of freedom) in quadrature with the fit's
+    half = 4.303 * 100.0 / 3 ** 0.5
+    assert spread["rating"] == 1200.0 and spread["n_sessions"] == 3
+    assert spread["lo"] == round(1200 - (40 ** 2 + half ** 2) ** 0.5, 1) and spread["hi"] == round(1200 + (60 ** 2 + half ** 2) ** 0.5, 1)
+    # And a session that handed in nothing counts 0; with none rated the cell says why
+    lost = lb.combined("jad", [cell(1200.0) | {"job": "a"}, {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": "no bot handed in", "job": "b"}])
+    assert lost["rating"] == 600.0 and lost["games"] == 100 and "status" not in lost
+    none = lb.combined("jad", [{"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": "no bot handed in", "job": "a"}])
+    assert none["status"] == "no bot handed in" and none["rating"] == 0.0
+
+
+def test_every_session_plays_as_its_own_bot_on_the_task_and_its_model_rows_their_mean(tmp_path, monkeypatch):
+    # Given three sessions of m on jad, one of h, and a panel of the baseline alone, a game won by the stronger bot
+    from rs_rl import grade as g
+    jobs, bench = tmp_path / "jobs", tmp_path / "bench"
+    for job, model in (("a", "m"), ("b", "m"), ("c", "m"), ("d", "h")):
+        trial(jobs, job, "jad", model, "max", tokens=(100 * (ord(job) - 96), 0, 0))
+    (bench / "jad" / "tests" / "panel").mkdir(parents=True)
+    (bench / "jad" / "tests" / "panel" / "panel.json").write_text(json.dumps({"panel": ["baseline"]}))
+    (bench / "jad" / "tests" / "panel" / "baseline.py").write_text("class Bot: pass\n")
+
+    class Bot(g.Player):
+        def __init__(self, name, *_, **__):
+            self.name = name
+
+        def close(self):
+            pass
+    strength = {"baseline": 0, "m@max": 3, "m@max #2": 5, "m@max #3": 7, "h@max": 1}
+    entrants = []
+
+    def play(task, players, ids, seeds, threads, path=None, panel=None):
+        entrants.extend(p.name for p in players)
+        h2h = {a.name: {b.name: [strength[a.name], strength[b.name], 1] for b in players[i + 1:]} for i, a in enumerate(players)}
+        return h2h, {p.name: {"games": 1, "win_rate": [0.5, 0.4, 0.6]} for p in players}
+    monkeypatch.setattr(g, "seeds_of", lambda path: ({}, "sha"))
+    monkeypatch.setattr(g, "panel_of", lambda task, panel_dir, user=None: [Bot("baseline")])
+    monkeypatch.setattr(g, "Sandboxed", Bot)
+    monkeypatch.setattr(lb, "play", play)
+    rows = {}
+    lb.fit_task("jad", rows, lb.sessions(jobs), bench, tmp_path, {}, {}, 1, None, "cpu", 0.1)
+    # Then each session played as its own bot against every other, the first under its model's name
+    assert sorted(entrants) == ["baseline", "h@max", "m@max", "m@max #2", "m@max #3"]
+    r, ci = g.rate({a: {b: v for b, v in row.items()} for a, row in play("jad", [Bot(n) for n in strength], {}, {}, 1)[0].items()})
+    # And m's row is its sessions' mean over three sessions, its costs each session's; h's is its one session's fit, as before
+    m, h = rows["m@max"], rows["h@max"]
+    assert m["tasks"]["jad"]["rating"] == round(sum(round(r[n], 1) for n in ("m@max", "m@max #2", "m@max #3")) / 3, 1)
+    assert m["tasks"]["jad"]["n_sessions"] == 3 and [s["job"] for s in m["tasks"]["jad"]["sessions"]] == ["a", "b", "c"]
+    assert [s["tokens"]["input"] for s in m["sessions"]] == [100, 200, 300] and len(h["sessions"]) == 1
+    assert (h["tasks"]["jad"]["rating"], h["tasks"]["jad"]["lo"], h["tasks"]["jad"]["hi"]) == (
+        round(r["h@max"], 1), round(ci["h@max"][0], 1), round(ci["h@max"][1], 1))
+    assert "m@max #2" not in rows and rows["baseline"]["kind"] == "panel"
 
 
 def test_a_sessions_cost_prices_cached_tokens_apart_and_an_unpriced_model_none():
@@ -48,7 +117,7 @@ def test_a_row_says_its_usage_its_models_release_and_a_released_checkpoints_vers
     bench.mkdir(parents=True)
     (bench / "prices.json").write_text(json.dumps({"models": {"claude-opus-5-5": {"input": 4.0, "output": 20.0, "released": "2026-09-22"}}}))
     (bench.parent / "releases.json").write_text(json.dumps({"r39-v8k-s1/u00150": "1.1.0"}))
-    s = sessions(tmp_path / "jobs")[("anthropic/claude-opus-5-5@max", "jad")]
+    s = sessions(tmp_path / "jobs")[("anthropic/claude-opus-5-5@max", "jad")][0]
     assert s["tool_calls"] == 3
     rows = [{"name": "m", "kind": "bench", "model": "anthropic/claude-opus-5-5", "sessions": [
                 {"tokens": {"input": 1000, "output": 50}, "cost_usd": 1.0, "tool_calls": 3},
@@ -104,7 +173,7 @@ def test_a_session_on_another_fingerprint_is_shown_stale_and_never_ranked(tmp_pa
             (tmp_path / job / lb.FINGERPRINT).write_text(json.dumps({"task": "graardor", "fingerprint": fp}))
 
     def fit_task(task, rows, found, *_):  # the refit: every session rated, the stale ones above the current
-        for i, s in enumerate(sorted(found.values(), key=lambda s: s["stale"])):
+        for i, s in enumerate(sorted((ss[0] for ss in found.values()), key=lambda s: s["stale"])):
             rows[s["name"]] = {"name": s["name"], "kind": "bench", "tasks": {task: {"rating": 900.0 + 100 * i, "lo": 0.0, "hi": 0.0}}}
             rows[s["name"]] |= {"stale": True} if s["stale"] else {}
         return "g1"
@@ -118,7 +187,14 @@ def test_a_session_on_another_fingerprint_is_shown_stale_and_never_ranked(tmp_pa
     assert rows[0] == ("m/now@high", 1, False)
     assert sorted(rows[1:]) == [("m/old@high (stale 00000000)", None, True), ("m/older@high (stale)", None, True)]
     found = lb.sessions(tmp_path, {"graardor": "f" * 64})
-    assert found[("m/old@high (stale 00000000)", "graardor")]["fingerprint"] == "0" * 64
+    assert found[("m/old@high (stale 00000000)", "graardor")][0]["fingerprint"] == "0" * 64
+    # And a model's sessions on the task as it is count together, its older ones apart in their stale row
+    for job, fp in (("d", "f" * 64), ("e", "0" * 64)):
+        trial(tmp_path, job, "graardor", "m/now", "high")
+        (tmp_path / job / lb.FINGERPRINT).write_text(json.dumps({"task": "graardor", "fingerprint": fp}))
+    found = lb.sessions(tmp_path, {"graardor": "f" * 64})
+    assert [s["job"] for s in found[("m/now@high", "graardor")]] == ["a", "d"]
+    assert [s["job"] for s in found[("m/now@high (stale 00000000)", "graardor")]] == ["e"]
 
 
 def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel_or_seeds(tmp_path):

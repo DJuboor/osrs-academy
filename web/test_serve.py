@@ -161,6 +161,9 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     # And a column a task by its icon, the mean last; a cell its rating, its interval and games on hover, shaded in its column
     assert '<th scope="col" title="Fight Caves"><img src="/sprite/task/jad.png"' in html and ">Mean</th>" in html
     assert 'class="g5" title="Fight Caves: 1500 [1470, 1530], 1,536 games. wins 76%" data-row="claude-opus-5-5@max" data-task="jad">1500<' in html
+    # And a model of several sessions says how many where it says its games
+    board["rows"][0]["tasks"]["corp"] |= {"n_sessions": 3}
+    assert 'title="Corp: 1300 [1270, 1330], 3 sessions, 1,536 games. wins 76%"' in serve.results_table(board, rows, "none yet")
     assert 'title="Corp: crashed">0<' in html and 'src="/static/logos/claude.svg"' in html and '<i class="logo rl"' in html
     assert "<small>max</small>" in html and "lagged" not in html and "Claude C" not in html
     # And an empty board keeps its sixteen columns and says it is empty
