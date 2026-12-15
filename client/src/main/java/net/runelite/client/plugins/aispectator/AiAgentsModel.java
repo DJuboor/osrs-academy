@@ -162,7 +162,8 @@ final class AiAgentsModel
 		switch (s)
 		{
 			case "running":
-				return new Status(Kind.DOING, c.line == null || c.line.trim().isEmpty() ? "Running" : c.line.trim());
+				String line = plain(c.line);
+				return new Status(Kind.DOING, line.isEmpty() ? "Running" : line);
 			case "paused":
 				return new Status(Kind.PAUSED, "Paused");
 			case "stopping":
@@ -230,7 +231,7 @@ final class AiAgentsModel
 			this.c = c;
 			this.status = AcademyAgents.word(c.status);
 			this.world = c.worldName == null || c.worldName.isEmpty() ? "World " + c.number : c.worldName;
-			this.line = c.line == null ? "" : c.line;
+			this.line = plain(c.line);
 			this.one = AiAgentsModel.status(c);
 			boolean ai = AcademyAgents.ai(c.status);
 			watch = ai && !here;
@@ -427,6 +428,12 @@ final class AiAgentsModel
 	// ---- text to a width ----
 
 	static final String ELLIPSIS = "…";
+
+	/** [text] without the game's tags (<col=ff0000>, </col>, <img=1>, <br> ...), trimmed; null as "". */
+	static String plain(String text)
+	{
+		return text == null ? "" : text.replaceAll("<[^>]*>", "").trim();
+	}
 
 	/**
 	 * [text] in at most [max] lines no wider than [width] px by [fm], broken between words; what does not fit ends the last

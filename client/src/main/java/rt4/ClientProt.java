@@ -54,6 +54,9 @@ public class ClientProt {
 		if (!sendToServer || !InterfaceList.getServerActiveProperties(component).isButtonEnabled(op - 1)) {
 			return;
 		}
+		if (AcademyFleet.closeLocally(componentId)) { // academy: the world map's Close while a watch opened it here
+			return;
+		}
 		if (op == 1) {
 			Protocol.outboundBuffer.p1isaac(155);
 			Protocol.outboundBuffer.p4(componentId);
