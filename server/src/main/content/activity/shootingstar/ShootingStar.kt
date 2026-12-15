@@ -9,7 +9,6 @@ import core.ServerStore.Companion.getBoolean
 import core.ServerStore.Companion.getInt
 import core.ServerStore.Companion.getString
 
-import content.bots.ShootingStarBot
 import core.game.world.repository.Repository
 import core.tools.RandomFunction
 
@@ -73,7 +72,6 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
     var isSpawned = false
     var spriteSpawned = false
     var firstStar = true
-    var selfBots = ArrayList<ShootingStarBot>()
     var activePlayers = HashSet<Player>()
 
     /**
@@ -104,7 +102,6 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
      */
     fun clear() {
         SceneryBuilder.remove(starObject)
-        selfBots.filter { it.isMining() }.forEach { it.sleep() } // academy: a replaced star's miners go home, free for the next one
         clearSprite()
     }
 
@@ -113,16 +110,6 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
      */
     fun fire() {
         SceneryBuilder.add(starObject)
-        // academy: the star's three miners are made once and serve every star after it; three more were made for each new
-        // star and none ever left (366 after 300,000 ticks, most of the tick's cost). A lean world has none.
-        if(selfBots.isEmpty() && !platform.rl.Lean.on) {
-            (0..2).forEach {
-                selfBots.add(ShootingStarBot.new())
-            }
-        }
-        if (level.ordinal + 1 > 5) {
-            selfBots.filter { !it.isMining() }.forEach { it.activate(true) } // academy: and one on its way home, as an idle one
-        }
         isSpawned = true
         Repository.sendNews("A shooting star level ${level.ordinal + 1} just crashed near ${location}!")
         ShootingStarPlugin.getStoreFile()["level"] = level.ordinal
@@ -160,7 +147,6 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
     }
 
     fun spawnSprite() {
-        selfBots.filter { it.isMining() }.forEach { it.sleep() }
         SceneryBuilder.remove(starObject)
         isSpawned = false
         starSprite.location = starObject.location
@@ -201,10 +187,6 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
      * Notifies the star when a player begins mining it
      */
     fun notifyNewPlayer(player: Player) {
-        if(activePlayers.size < 3){
-            val leavingBot = selfBots.firstOrNull { it.isMining() }
-            leavingBot?.sleep()
-        }
         activePlayers.add(player)
     }
 
@@ -213,10 +195,6 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
      */
     fun notifyPlayerLeave(player: Player) {
         activePlayers.remove(player)
-        if (activePlayers.size < 3){
-            val newBot = selfBots.firstOrNull() { it.isIdle() }
-            newBot?.activate(true)
-        }
     }
 
     /**
