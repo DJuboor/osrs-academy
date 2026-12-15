@@ -37,7 +37,7 @@ class KernelCastleWarsGoldenTest {
          *  brings besides its kit (item ids joined by +, put in its pack after the reset's rows: the header's `carry`). */
         private data class G(val kits: List<String?>, val noise: Double, val ticks: Int, val steps: Int, val carry: List<String>? = null, val roles: List<String?>? = null)
         private val GAMES = listOf(G(listOf("main", "nh"), 0.05, 650, 700), G(listOf("tribrid", "pure", "main", "nh"), 0.1, 2000, 650), G(listOf(null, null, null, null, null, null), 0.2, 2000, 450),
-            G(List(40) { null }, 0.1, 2000, 400), // 20 v 20, the Bench's game: crowds at the doors and on the stairs
+            G(List(40) { null }, 0.1, 2000, 2000), // 20 v 20, the Bench's game to its clock's end: crowds at the doors and on the stairs
             G(listOf("main", "main", "nh", "nh"), 0.05, 2000, 650), // the castles' tools: a breaker at Zamorak's door, its mender, a gunner, a sapper at its catapult
             G(listOf("main", "tribrid", "main", "nh"), 0.0, 2000, 400), // a barricade in the field's middle with its setter on it, Zamorak's mage at them
             G(listOf("main", "nh", "main", "nh"), 0.0, 2000, 500), // the tunnels: a pickaxe on the north mouth, explosive potions on the south one, cave walls
@@ -331,7 +331,7 @@ class KernelCastleWarsGoldenTest {
     @Test fun theCastleWarsTicksAreTheGoldenFiles() {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         Castle.ready()
-        val out = StringBuilder(); val full = StringBuilder()
+        val out = StringBuilder(); val full = if (KernelGoldenTest.regen) StringBuilder() else null // the whole rows: a regen's only (the 20 v 20's outgrow the test's heap)
         var data = ""
         val debug = if (System.getProperty("cw.did") != null) StringBuilder() else null
         val draws = if (System.getProperty("kernel.draws") != null) StringBuilder() else null // each step's draws (platform.rl.Rolls.draws), for the kernel's KERNEL_DRAWS
@@ -350,7 +350,7 @@ class KernelCastleWarsGoldenTest {
             val seats = names.map { k.p(it) }
             fun emit(acts: List<List<Int>?>) {
                 for ((i, nm) in names.withIndex()) { out.append(line(i, rs[i], acts[i], k.p(nm), seats)).append('\n')
-                    @Suppress("UNCHECKED_CAST") full.append((rs[i]["obs"] as Map<String, List<Double>>).values.flatten().plus(rs[i]["privileged"] as List<Double>).joinToString(" ") { it.toFloat().toString() }).append('\n') }
+                    @Suppress("UNCHECKED_CAST") full?.append((rs[i]["obs"] as Map<String, List<Double>>).values.flatten().plus(rs[i]["privileged"] as List<Double>).joinToString(" ") { it.toFloat().toString() })?.append('\n') }
                 out.append(game(seats)).append('\n')
             }
             emit(names.map { null })
