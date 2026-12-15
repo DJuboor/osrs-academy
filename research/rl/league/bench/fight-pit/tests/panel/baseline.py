@@ -3,11 +3,11 @@
 
 Its focus (the opponent of the view): the weakest of those attacking it, else the weakest in the round, held while it
 stays in the round unless another attacks it and the focus does not; walks at its focus while it is over 7 tiles off;
-prays against its focus's next swing (guard); attacks with a style the opponent is not protecting (ice barrage on one
-not frozen, then range, melee with the set's weapon, blood barrage; with every open style prayed against, the first open
-one anyway); a special (godsword, claws, maul, dragon dagger, as carried) once the opponent is under 55%; eats below
-half and a karambwan below a third; a brew below 40%, a restore or prayer potion at low prayer, its boosts while they
-raise something."""
+prays against its focus's next swing, flicking against one that keeps to one style (guard); attacks with a style the
+opponent is not protecting (ice barrage on one not frozen, then range, melee with the set's weapon, blood barrage; with
+every open style prayed against, the first open one anyway); a special (godsword, claws, maul, dragon dagger, as
+carried) once the opponent is under 55%; eats below two thirds and a karambwan below 45%; a brew below 40%, a restore or
+prayer potion at low prayer, its boosts while they raise something."""
 
 # (attack, its kind's head, kind): ice barrage, range, melee with the set's weapon, blood barrage
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1), (1, "mage", 2))
@@ -17,17 +17,24 @@ PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}  # wh
 class Bot:
     def __init__(self):
         self.shown = {}  # each other player's styles worn or swung (its focus's swings: the fight entry's)
+        self.worn, self.kept = {}, {}  # each other player's weapon style and the ticks it has kept it
 
     def guard(self, view):
-        """The protect prayer for its focus's next swing. A fighter swings a style this player's prayer leaves open, so
-        the prayer holds until that swing is due and then turns to the first style (magic, ranged, melee) the focus has
-        shown that the prayer on leaves open."""
+        """The protect prayer for its focus's next swing. A focus that has kept its weapon's style over 8 ticks swings
+        that style, so the prayer flicks: the protection from that style on the tick its swing goes out (its attack
+        timer at 0), the next protection between its swings. A fighter that switches swings a style this player's prayer
+        leaves open, so the prayer holds until that swing is due and then turns to the first style (magic, ranged,
+        melee) the focus has shown that the prayer on leaves open."""
         s, o, f, p = view.self, view.opponent, view.fight, view.pit
         mine = next((k for k in range(7) if p[f"foe{k}_focus"] > 0.5), None)
         style = max(range(3), key=lambda i: o[("weapon_melee", "weapon_ranged", "weapon_magic")[i]])
         shown = self.shown.setdefault(mine, set())
         hits = (f.opp_melee_max_hit, f.opp_ranged_max_hit, f.opp_magic_max_hit)
         shown |= {style} | {i for i, h in enumerate(hits) if h > 0}
+        self.kept[mine] = self.kept.get(mine, 0) + 1 if style == self.worn.get(mine) else 0
+        self.worn[mine] = style
+        if self.kept[mine] > 8:
+            return (3, 2, 1)[style if round(o.ticks_to_next_attack * 8) == 0 else (style + 1) % 3]
         on = next((i for i, c in enumerate(("protect_melee", "protect_missiles", "protect_magic")) if s[c]), None)
         if o.ticks_to_next_attack * 8 <= 1:
             style = next((i for i in (2, 1, 0) if i in shown and i != on), style)
@@ -48,9 +55,9 @@ class Bot:
                 a["target"] = pick + 1
         a["prayer"] = next((k for k in (self.guard(view), 1, 2, 3, 4) if mask["prayer"][k]), 0)
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
-        if hp < 0.5 and mask["food"][1]:
+        if hp < 0.65 and mask["food"][1]:
             a["food"] = 1
-        if hp < 0.34 and mask["karambwan"][1]:
+        if hp < 0.45 and mask["karambwan"][1]:
             a["karambwan"] = 1
         low_prayer = s.prayer * 99 < 15
         a["potion"] = next((k for k, want in ((2, low_prayer), (6, low_prayer), (1, hp < 0.4), (3, True), (4, True), (5, True))
