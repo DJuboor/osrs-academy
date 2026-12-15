@@ -27,6 +27,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py published <rl|agents|orb>   the research half's published image the deploy runs (`just research publish`):
                                           config.yaml's images.<name>, else academy-<name>:<the commit deploy/published.json
                                           pins> (the registry's, with one); nothing when none is pinned
+    config.py stale <rl|agents|orb> <ref>  why the pinned image is behind <ref>'s research/<name> (moved since, or no commit here); nothing when current
     config.py rl-files                    with rl_image: the files the seat and fight servers and the wall (rl_wall) read, under rl-runs
     config.py rl-sha256 <file>            the sha256 research/rl/league/fight.json pins for that file under rl-runs (its one model's checkpoint), or nothing
     config.py wiki-args                   the wiki image's build arguments, as `docker build` takes them
@@ -820,6 +821,20 @@ def published(c: dict, name: str) -> str:
     return f"{c['registry']}/academy-{name}{digest}" if digest else f"{c['registry']}/academy-{name}:{tag}"
 
 
+
+def stale(c: dict, name: str, ref: str = "main") -> str:
+    """Why the image deploy/published.json pins for [name] is behind [ref]: research/<name>, its whole build context,
+    moved since the pinned commit, or the pin is no commit here; empty when it is current, unpinned, or config.yaml
+    names the image itself. `just ship` publishes a stale one from main first, so a ship never runs an older image."""
+    pin = json.loads(PINS.read_text()).get(name, "") if PINS.is_file() else ""
+    if c["images"].get(name) or not pin:
+        return ""
+    commit = str(pin).split("@")[0]
+    git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True)
+    if git("cat-file", "-e", f"{commit}^{{commit}}").returncode:
+        return f"its pin {commit} is no commit here"
+    return f"research/{name} moved since {commit}" if git("diff", "--quiet", commit, ref, "--", f"research/{name}").returncode else ""
+
 # what a listed world is, in a few words (the website's world list): by its role where the role says it, else its preset
 WEB_ABOUT = {"authentic": "2009's rates: about 1,500 hours to max.", "express": "About 30 hours to max, with every quest done.",
              "quest": "Timed quest speedruns with leaderboards.",
@@ -1164,6 +1179,10 @@ def main(argv: list[str]) -> None:
         if len(args) != 1 or args[0] not in PUBLISHED:
             raise SystemExit(f"config.py published: one of {', '.join(PUBLISHED)}")
         print(published(c, args[0]))
+    elif cmd == "stale":
+        if len(args) != 2 or args[0] not in PUBLISHED:
+            raise SystemExit(f"config.py stale: one of {', '.join(PUBLISHED)}, then the ref")
+        print(stale(c, *args))
     elif cmd == "rl-sha256":
         print(rl_sha256(args[0]) if args else "")
     elif cmd == "image":

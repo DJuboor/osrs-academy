@@ -683,6 +683,30 @@ def test_a_pin_with_its_digest_is_pulled_by_the_digest_and_a_pin_that_is_not_one
             config.published(c, "rl")
 
 
+def test_a_pinned_image_is_stale_once_its_folder_moves_past_the_pin(tmp_path, monkeypatch):
+    # Given a repository whose research/rl is pinned at its first commit
+    import subprocess
+    git = lambda *a: subprocess.run(["git", "-C", str(tmp_path), *a], check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q", "-b", "main"); git("config", "user.email", "t@t"); git("config", "user.name", "t")
+    (tmp_path / "research/rl").mkdir(parents=True); (tmp_path / "research/rl/fight.json").write_text("{}")
+    git("add", "."); git("commit", "-qm", "rl"); pin = git("rev-parse", "--short", "HEAD")
+    pins = tmp_path / "published.json"
+    pins.write_text(json.dumps({"rl": f"{pin}@sha256:" + "ab" * 32, "orb": ""}))
+    monkeypatch.setattr(config, "ROOT", tmp_path); monkeypatch.setattr(config, "PINS", pins)
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
+    # Then it is current, and so it stays when only another folder moves; an image pinned nowhere is never stale
+    assert config.stale(c, "rl", "main") == "" and config.stale(c, "orb", "main") == ""
+    (tmp_path / "server.txt").write_text("x"); git("add", "."); git("commit", "-qm", "server")
+    assert config.stale(c, "rl", "main") == ""
+    # When research/rl moves, Then the pin is behind main and says since when
+    (tmp_path / "research/rl/fight.json").write_text('{"model": "new"}'); git("commit", "-qam", "model")
+    assert config.stale(c, "rl", "main") == f"research/rl moved since {pin}"
+    # And a pin that is no commit here is stale too, unless config.yaml names the image itself
+    pins.write_text(json.dumps({"rl": "d96e2fcb0"}))
+    assert config.stale(c, "rl", "main") == "its pin d96e2fcb0 is no commit here"
+    assert config.stale(conf(tmp_path, "images: {rl: academy-rl:mine}\nworlds:\n  express: {id: 6}\n"), "rl", "main") == ""
+
+
 def test_a_host_without_the_rl_pool_stands_the_champions_wall(tmp_path):
     # Given the public host's form with rl_wall naming its express world
     c = conf(tmp_path, "rl_image: true\nrl_wall: express\nworlds:\n  express: {id: 6}\n")

@@ -15,6 +15,8 @@
 #   the dev world first and its boot read; the client is built, notarized, released and placed only when client/ moved
 #   since the last shipped client; the services rebuild only what moved (stack.sh up services). WORLDS=1 restarts every
 #   world and CLIENT=1 ships the client all the same.
+# A research image (rl, agents, orb) whose folder moved since deploy/published.json's pin is published from main first and
+#   its pin committed (config.py stale; deploy/publish.sh), so the services never run an older fight.json, model or page.
 # --client-required: the worlds refuse the clients shipped before this one at login (platform.live.ClientJar); a
 # refused client fetches this one, starts it and logs back in by itself (the client's AcademyUpdate). --force: ship even with commits since the last ship that this checkout's git
 # identity neither wrote nor committed.
@@ -82,9 +84,10 @@ plan() {
     else echo "  worlds: unchanged since $since, not restarted"; fi
     if [ -n "$why_client" ]; then echo "  client: built from $SHA (moved: $why_client), signed, notarized, released and placed for the worlds$([ "$required" = true ] && echo ', older clients refused at login')"
     else echo "  client: unchanged since $lastclient, not rebuilt; the worlds keep serving it$([ "$required" = true ] && echo ', the clients shipped before it refused at login')"; fi
+    for n in rl agents orb; do why=$(cfg stale "$n" main); [ -z "$why" ] || echo "  images: $n published from main first and its pin committed ($why)"; done
     echo "  services: those whose images moved rebuilt and restarted (stack.sh up services says which); pushes main"; fi
 }
-if [ "$help" = true ]; then sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; echo; [ "$dev" = true ] || [ -z "$players" ] || decide; plan; exit 0; fi
+if [ "$help" = true ]; then sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; echo; [ "$dev" = true ] || [ -z "$players" ] || decide; plan; exit 0; fi
 # a world onto this build: `standby <world>` starts its next server beside it (deploy/stack.sh standby: the static part of a
 # boot, held), one world after another so each sees the memory the last took; `restart <world> [wait command...]`, once the
 # wait has run (the update's countdown: the world saved), sets the standby going in the old server's place (stack.sh go),
@@ -113,6 +116,15 @@ fi
 [ -n "$players" ] || { echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"; exit 1; }
 # the public ship runs from its own tree at main's commit: this script re-run there
 if [ "$(pwd -P)" != "$(cd "$tree" 2>/dev/null && pwd -P)" ]; then
+  # a research image behind main's folder is published from main and pinned first: the ship then runs main with that pin
+  for n in rl agents orb; do
+    why=$(cfg stale "$n" main); [ -n "$why" ] || continue
+    [ "$(git rev-parse HEAD)" = "$(git rev-parse main)" ] || { echo "ship: the $n image is behind main ($why): ship from main's checkout, which publishes it"; exit 1; }
+    echo "ship: the $n image is behind main ($why): publishing it"
+    deploy/publish.sh "$n"
+    git commit -q -m "Pin the $n image" -- deploy/published.json
+  done
+  SHA=$(git rev-parse --short main)
   [ -d "$tree" ] || git worktree add -q --detach "$tree" "$SHA"
   [ -z "$(git -C "$tree" status --porcelain --untracked-files=no)" ] || { echo "ship: $tree has uncommitted changes: commit or drop them there"; exit 1; }
   git -C "$tree" checkout -q --detach "$SHA"
