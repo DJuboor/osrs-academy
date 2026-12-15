@@ -2,7 +2,7 @@
 
     python serve.py --config web.json --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts --port 7850
 
-Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /league (/ladder is its Ladder section) /research /connect. Data, each asked of a
+Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /hiscores /player /bench (/league and /ladder lead there) /research /connect. Data, each asked of a
 world's agent layer on the home network and kept for a few seconds, so a crowd of visitors is a handful of requests there.
 A ranking or page a world answered stays as it was while that world is down (restarting, or stopped for a ship), said so:
 
@@ -10,10 +10,10 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/hiscores?world=&skill=&who=&page=&name= one page of a ranking (the world's /api/hiscores/table; skill=Wealth: the richest)
     GET  /api/player?world=&name=                     a character's page (the world's /api/hiscores/player): skills, wealth, kills, log, runs
     GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
-    GET  /api/ladder?world=                           the Ladder's tables (the world's /api/ladder): an arena a kit, each entrant's
+    GET  /api/ladder?world=                           the Open ladder's tables (the world's /api/ladder): an arena a kit, each entrant's
                                                       live rating and season fit, its declared model, harness and spend, its replays on
-                                                      the map; the League board's rows of it and the latest matches a pairing
-    GET  /api/league                                  the Academy League's board (league.json beside this file, `just bench` refits it)
+                                                      the map; its rows as a board and the latest matches a pairing
+    GET  /api/league                                  the Bench's board (league.json beside this file, `just bench` refits it)
     GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
                                                       a bracket, the Bench's leaders or one bot's
     GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay)
@@ -83,10 +83,10 @@ log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
-         "/admin": "admin", "/map": "map", "/league": "league"}
+         "/admin": "admin", "/map": "map", "/bench": "bench"}
 TITLES = {"home": "OSRS Academy", "signup": "Create an account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
           "hiscores": "Hiscores", "player": "Player", "research": "Research", "connect": "Connect your AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
-          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map", "league": "Academy League"}
+          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
 STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
@@ -169,6 +169,7 @@ TASK_GROUPS = (
     ("Team PvE", (("corp", "Corp", 13742, "kills, team of four"), ("kalphite-king", "Kalphite King", 16301, "kills, team of four"),
                   ("rise-of-the-six", "Rise of the Six", 4718, "kills, team of four"))),
 )
+LOGOS = {"claude": "/static/logos/claude.svg"}  # a model family (in its id) -> its maker's logo, as the results show it
 OWN_KIT = "duel-byok"  # the board's column for the Ladder's own-kit ladders (duel-byok/<budget>/<build>)
 TIMEOUT = 4.0  # seconds a world gets to answer
 # the live map (/map): the archives one bundle request may name (the renderer asks for at most 400 at once), and how long
@@ -532,9 +533,13 @@ class Site:
         if status != 200:
             return 502, {"error": "The Ladder is unavailable right now"}
         watch = lambda r: f"/map?{urlencode({'replay': r['replay'], 'world': wid})}" if r.get("replay") else None
-        arenas = [{**a, "entrants": [{**r, "replay": watch(r)} for r in a.get("entrants", [])]} for a in d.get("arenas", [])]
+        rl = latest_release(league_board(HERE / "league.json"))
+        named = lambda r: {**r, "name": ladder_name(str(r.get("entrant", "")), str(r.get("name") or ""), rl)}
+        arenas = [{**a, "entrants": [{**named(r), "replay": watch(r)} for r in a.get("entrants", [])]} for a in d.get("arenas", [])]
+        anchors = [named(x) for x in d.get("anchors", [])]
         matches = [{**m, "replay": watch(m)} for m in d.get("matches", [])]
-        return 200, {**d, "arenas": arenas, "matches": matches, "board": ladder_board(arenas), "recent": match_groups(matches, arenas, d.get("anchors", [])), "world": wid}
+        return 200, {**d, "arenas": arenas, "anchors": anchors, "matches": matches, "board": ladder_board(arenas),
+                     "recent": match_groups(matches, arenas, anchors), "world": wid}
 
     def league_replays(self, q: dict[str, str]) -> tuple[int, dict]:
         """A world's League replays as the map's Replays tab lists them (the world's /api/league/replays): `view` picks
@@ -949,24 +954,32 @@ def reel(url: str, name: str) -> str:
 
 
 def released(root: Path | None, board: dict) -> str:
-    """The research page's line on the released model, from the release directory's index.json (research/rl/rs_rl/release.py:
-    every model's name, file, bytes, sha256, licence and card) and its rating where the board has it; nothing while there
-    is no release. The card, the scores and the sums are /research/view pages; the file is the proxy's."""
+    """The research page's releases, newest first: each of our released checkpoints (the board's `releases`) by version,
+    its run, its Bench mean where the board rated it and, for one whose files the site serves (the release directory's
+    index.json, research/rl/rs_rl/release.py), its download with size and licence, card, scores and sums; the card,
+    scores and sums are /research/view pages, the file the proxy's."""
     try:
-        models = [m for m in json.loads((root / "index.json").read_text())["models"] if (root / m["file"]).is_file()]
+        models = {m["name"]: m for m in json.loads((root / "index.json").read_text())["models"] if (root / m["file"]).is_file()}
     except (OSError, ValueError, KeyError, TypeError):
-        return ""
-    if not models:
-        return ""
-    e, at, view, m = html.escape, "/research/files/", "/research/view/", models[-1]
-    refs = sorted((r for r in board.get("rows", []) if r.get("kind") == "reference"), key=lambda r: -r["headline"])
-    rated = next((r for r in refs if r.get("name") == m["name"]), None)
-    # the board's "our RL" row is its best checkpoint; when that is not the release, both are named so the two ratings agree
-    best = f" (the board's &ldquo;our RL&rdquo; is a later checkpoint, {e(refs[0]['name'])}, at {round(refs[0]['headline'])})" if rated and refs[0] is not rated else ""
-    return (f'<p class="model-line" id="model">Our released RL model, <b>{e(m["name"])}</b>{f", rated {round(rated['headline'])} on the board{best}" if rated else ""}, '
-            f'plays every task on any CPU ({m["bytes"] / 1048576:.1f} MB, weights <a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a>): '
-            f'<a href="{at}{e(m["file"])}" download>download</a> · <a href="{view}{e(m["card"])}">model card</a> · '
-            f'<a href="{view}{e(m["benchmark"])}">scores</a> · <a href="{view}SHA256SUMS">checksums</a></p>')
+        models = {}
+    versions = {**{n: "" for n in models}, **board.get("releases", {})}
+    if not versions:
+        return '<p class="dim">No release yet.</p>'
+    e, at, view = html.escape, "/research/files/", "/research/view/"
+    rated = {r["name"]: r for r in board.get("rows", []) if r.get("kind") == "reference"}
+    order = sorted(versions, key=lambda n: [int(x) for x in versions[n].split(".") if x.isdigit()], reverse=True)
+    newest = next((n for n in order if n in models), None)
+
+    def files(m: dict) -> str:
+        return (f'<a href="{at}{e(m["file"])}" download>download</a> <small>{m["bytes"] / 1048576:.1f} MB</small> · '
+                f'<a href="{view}{e(m["card"])}">model card</a> · <a href="{view}{e(m["benchmark"])}">scores</a> · '
+                f'<a href="{view}SHA256SUMS">checksums</a> · weights <a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a>')
+    rows = "".join(
+        f'<tr{' id="model"' if n == newest else ""}><th scope="row">{logo({"kind": "reference"})}{f"RL v{e(versions[n])}" if versions[n] else "RL"}</th>'
+        f'<td><code>{e(n)}</code></td><td>{round(rated[n]["headline"]) if n in rated else "-"}</td><td class="wrap">{files(models[n]) if n in models else "-"}</td></tr>'
+        for n in order)
+    return ('<div class="scroll"><table class="results releases"><thead><tr><th scope="col">Release</th><th scope="col">Checkpoint</th>'
+            f'<th scope="col">Bench mean</th><th scope="col">Files</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
 def inline(text: str) -> str:
@@ -1093,6 +1106,19 @@ def entrant_of(id_: str) -> str:
     return id_.rsplit("@", 1)[0] if "/" in id_ else id_
 
 
+def ladder_name(entrant: str, name: str, rl: str) -> str:
+    """What the pages call an Open ladder entrant: the scripted anchor the Baseline, the model anchor our latest release
+    (RL v<version>), a Bench bot ("<model>@<effort>") its model's name and effort; anyone else by their own name."""
+    if entrant == "anchor:scripted":
+        return "Baseline"
+    if entrant == "anchor:model":
+        return f"RL v{rl}" if rl else "RL"
+    if re.fullmatch(r"[^@\s/]+@\w+", name):
+        model, effort = name.split("@")
+        return f"{model_title(model)} {effort}"
+    return name
+
+
 def shown_entrant(entrant: str, names: dict[str, str]) -> str:
     """What an entrant ("<account>/<name>", or an anchor's id) is called: its name on the tables, else its id without the account."""
     return names.get(entrant) or entrant.split("/", 1)[-1]
@@ -1130,7 +1156,8 @@ def ladder_board(arenas: list[dict]) -> list[dict]:
 
 def match_groups(matches: list[dict], arenas: list[dict], anchors: list[dict]) -> list[dict]:
     """The latest matches a pairing, newest first: its two entrants (whatever their versions), the ladders it was played
-    on, each side's wins and the draws, the latest one's end, its ticks and its replay (the latest kept)."""
+    on, each side's wins and the draws, the latest one's end, its ticks and its replay (the latest kept); `house` where both
+    sides are the house's (anchors and champions filling a bracket)."""
     names = {entrant_of(str(r.get("entrant", ""))): r.get("name") for a in arenas for r in a.get("entrants", []) if r.get("name")}
     names.update({x["entrant"]: x["name"] for x in anchors if x.get("entrant") and x.get("name")})
     groups: dict[tuple[str, str], dict] = {}
@@ -1139,7 +1166,8 @@ def match_groups(matches: list[dict], arenas: list[dict], anchors: list[dict]) -
         g = groups.get((a, b)) or groups.get((b, a))
         if g is None:
             g = groups[(a, b)] = {"a": shown_entrant(a, names), "b": shown_entrant(b, names), "ladders": [], "wins": [0, 0], "draws": 0, "games": 0,
-                                  "end": m.get("end"), "ticks": m.get("ticks"), "replay": None, "_a": a}
+                                  "end": m.get("end"), "ticks": m.get("ticks"), "replay": None, "_a": a,
+                                  "house": a.startswith("anchor:") and b.startswith("anchor:")}
         if m.get("kit") and m["kit"] not in g["ladders"]:
             g["ladders"].append(m["kit"])
         w = entrant_of(str(m["winner"])) if m.get("winner") else None
@@ -1155,11 +1183,11 @@ def match_groups(matches: list[dict], arenas: list[dict], anchors: list[dict]) -
 
 
 def league_board(path: Path) -> dict:
-    """The Academy League's board as `just bench` wrote it; none yet, an empty one."""
+    """The Bench's board as `just bench` wrote it; none yet, an empty one."""
     try:
         return json.loads(path.read_text())
     except (OSError, ValueError):
-        return {"season": 1, "tasks": [], "rows": []}
+        return {"tasks": [], "rows": []}
 
 
 def beats_baseline(rating: float) -> float:
@@ -1173,21 +1201,51 @@ def task_order() -> list[str]:
     return [t[0] for _, tasks in TASK_GROUPS for t in tasks]
 
 
-def bench_rows(board: dict, top: int = 5) -> list[dict]:
-    """The Bench's [top] ranked rows with the baseline and our best RL where they stand among them, by rating; the
-    references named as the pages say them."""
+def model_title(model: str) -> str:
+    """A model's id as its name: "anthropic/claude-opus-5-5" is Claude Opus 5.5."""
+    parts = model.split("/")[-1].split("-")
+    words, digits = [p for p in parts if not p.isdigit()], [p for p in parts if p.isdigit()]
+    return " ".join(w[:1].upper() + w[1:] for w in words) + (" " + ".".join(digits) if digits else "")
+
+
+def latest_release(board: dict) -> str:
+    """Our latest released checkpoint's version ("1.1.0"), "" with none."""
+    versions = list(board.get("releases", {}).values())
+    return max(versions, key=lambda v: [int(x) for x in v.split(".") if x.isdigit()]) if versions else ""
+
+
+def row_name(r: dict, board: dict | None = None) -> str:
+    """What the pages call a row: Baseline, RL v<version> (RL (<run>/<update>) for an unreleased checkpoint), a Bench
+    model by its name; anything else by its own."""
+    if r.get("kind") == "panel" and r.get("name") == "baseline":
+        return "Baseline"
+    if r.get("kind") == "reference":
+        v = r.get("version") or (board or {}).get("releases", {}).get(r["name"])
+        run, _, update = r["name"].rpartition("-")
+        return f"RL v{v}" if v else f"RL ({run}/{update})" if run else f"RL ({r['name']})"
+    if r.get("kind") == "bench" and r.get("model"):
+        return model_title(r["model"])
+    return str(r.get("name", ""))
+
+
+def logo(r: dict) -> str:
+    """A row's mark: its model's maker's logo where the site has one; ours and the baseline a disc of their colour."""
+    if r.get("kind") == "reference":
+        return '<i class="logo rl" aria-hidden="true"></i>'
+    if r.get("kind") == "panel":
+        return '<i class="logo base" aria-hidden="true"></i>'
+    family = next((f for f in LOGOS if f in str(r.get("model") or r.get("name", "")).lower()), None)
+    return f'<img class="logo" src="{LOGOS[family]}" alt="" width="16" height="16">' if family else '<i class="logo" aria-hidden="true"></i>'
+
+
+def bench_rows(board: dict, every_rl: bool = False) -> list[dict]:
+    """The rows a results table shows, best first: the Bench's ranked models, the baseline and our released checkpoints
+    ([every_rl]: every checkpoint on the board)."""
     rows = board.get("rows", [])
-    ranked = sorted((r for r in rows if r.get("kind") == "bench" and r.get("rank")), key=lambda r: r["rank"])[:top]
-    if not ranked:
-        return []
-    refs = [{**r, "name": "Baseline"} for r in rows if r.get("kind") == "panel" and r.get("name") == "baseline"]
-    refs += [{**r, "name": "our RL"} for r in sorted((r for r in rows if r.get("kind") == "reference"), key=lambda r: -r["headline"])[:1]]
-    return sorted(ranked + refs, key=lambda r: -r["headline"])
-
-
-def model_name(r: dict) -> str:
-    """A Bench row's model without its lab; a reference's name as it is."""
-    return str(r.get("model") or r["name"]).split("/")[-1] if r.get("kind") == "bench" else r["name"]
+    out = [r for r in rows if r.get("kind") == "bench" and r.get("rank")]
+    out += [r for r in rows if r.get("kind") == "panel" and r.get("name") == "baseline"]
+    out += [r for r in rows if r.get("kind") == "reference" and (every_rl or r.get("version") or r["name"] in board.get("releases", {}))]
+    return sorted(out, key=lambda r: -r["headline"])
 
 
 def said(names: list[str]) -> str:
@@ -1199,74 +1257,112 @@ def bench_finding(board: dict) -> str:
     """The board in plain words, read off its rows: who leads (tied where their 95% intervals overlap the leader's), with
     the chance it beats the baseline; who sits near the baseline (their interval holds 1000) and who falls below it."""
     rows = bench_rows(board)
-    if not rows:
+    bench = [r for r in rows if r.get("kind") == "bench"]
+    if not bench:
         return ""
     e = html.escape
-    bench = [r for r in rows if r.get("kind") == "bench"]
     lead = bench[0]
     tied = [r for r in bench if r.get("headline_hi", r["headline"]) >= lead.get("headline_lo", lead["headline"])]
-    named = lambda rs: said([f"<b>{e(model_name(r))}</b>" if r.get("kind") == "bench" else e(model_name(r)) for r in rs])
-    cap = lambda text: "O" + text[1:] if text.startswith("our ") else text  # "our RL" opening a sentence; a model's id stays as it is
+    named = lambda rs: said([f"<b>{e(row_name(r, board))}</b>" if r.get("kind") == "bench" else e(row_name(r, board)) for r in rs])
     out = [f"{named(tied)} {'are tied at the top' if len(tied) > 1 else 'leads'}: "
            f"{'each beats' if len(tied) > 1 else 'it beats'} the scripted baseline in about {round(100 * beats_baseline(min(r['headline'] for r in tied)))}% of games on a typical task."]
-    rest = [r for r in rows if r not in tied and r.get("name") != "Baseline"]
+    rest = [r for r in rows if r not in tied and row_name(r) != "Baseline"]
     near = [r for r in rest if r.get("headline_lo", r["headline"]) <= 1000 <= r.get("headline_hi", r["headline"])]
     below = [r for r in rest if r.get("headline_hi", r["headline"]) < 1000]
     between = [r for r in rest if r not in near and r not in below]
     if between:
-        out.append(cap(f"{named(between)} {'follow' if len(between) > 1 else 'follows'}, above the baseline."))
+        out.append(f"{named(between)} {'follow' if len(between) > 1 else 'follows'}, above the baseline.")
     if near:
-        out.append(cap(f"{named(near)} {'sit' if len(near) > 1 else 'sits'} near the baseline."))
+        out.append(f"{named(near)} {'sit' if len(near) > 1 else 'sits'} near the baseline.")
     if below:
-        out.append(cap(f"{named(below)} {'fall' if len(below) > 1 else 'falls'} below it."))
+        out.append(f"{named(below)} {'fall' if len(below) > 1 else 'falls'} below it.")
     return " ".join(out)
 
 
-def task_strip(r: dict) -> str:
-    """A row's sixteen task ratings as a strip of bars, in the groups' order: up from the baseline's line for a task it
-    beats the baseline on, down for one it loses, each bar's task and rating on hover; best and worst said for a reader."""
-    names = {t[0]: t[1] for _, tasks in TASK_GROUPS for t in tasks}
-    bars, x, rated = [], 0, []
-    for _, tasks in TASK_GROUPS:
-        for key, name, _, _ in tasks:
-            v = (r.get("tasks", {}).get(key) or {}).get("rating")
-            if v is not None:
-                rated.append((v, name))
-                up = v >= 1000
-                h = max(1, round(15 * min(1, (v - 1000) / 1000)) if up else round(10 * min(1, (1000 - v) / 800)))
-                bars.append(f'<rect class="{"up" if up else "dn"}" x="{x}" y="{15 - h if up else 15}" width="5" height="{h}"><title>{html.escape(name)} {round(v)}</title></rect>')
-            x += 6
-        x += 5
-    if not rated:
-        return ""
-    best, worst = max(rated), min(rated)
-    label = f"best {best[1]} {round(best[0])}, worst {worst[1]} {round(worst[0])}"
-    return (f'<svg class="strip" viewBox="0 0 {x - 6} 26" width="{x - 6}" height="26" role="img" aria-label="{html.escape(label)}">'
-            f'<line x1="0" x2="{x - 6}" y1="15" y2="15"/>{"".join(bars)}</svg>')
+def shade(v: float, values: list[float], low_best: bool = False) -> str:
+    """A cell's green, g0 (least) to g5 (most), by where [v] stands among its column's [values]: the page's CSP allows no
+    inline style, so six classes."""
+    lo, hi = min(values), max(values)
+    x = 1.0 if hi == lo else (v - lo) / (hi - lo)
+    return f"g{round(5 * (1 - x if low_best else x))}"
 
 
-def bench_board(board: dict) -> str:
-    """The research page's board: the Bench's top ranked rows with the baseline (1000) and our best RL where they stand
-    among them, unranked: each row's rating, its chance against the baseline and its tasks as a strip; the League page
-    has the rest, task by task."""
-    rows = bench_rows(board)
-    if not rows:
-        return '<p class="dim">No model has had a Bench session yet: the board fills as the season runs.</p>'
+def name_cell(r: dict, board: dict) -> str:
+    """A row's model cell: its logo, its name and, for a Bench model, its effort level."""
+    effort = f' <small>{html.escape(r["effort"])}</small>' if r.get("kind") == "bench" and r.get("effort") else ""
+    return f'<th scope="row">{logo(r)}{html.escape(row_name(r, board))}{effort}</th>'
+
+
+def results_table(board: dict, rows: list[dict], empty: str) -> str:
+    """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
+    green by where it stands in its column, the mean last; a cell's interval, games and measurement on hover."""
     e = html.escape
+    order = task_order()
+    tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or order
+    meta = {t[0]: t for _, ts in TASK_GROUPS for t in ts}
+    head = "".join(f'<th scope="col" title="{e(meta[t][1])}"><img src="/sprite/item/{meta[t][2]}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
+                   if t in meta else f'<th scope="col">{e(t)}</th>' for t in tasks)
+    cols = {t: [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
+    means = [r["headline"] for r in rows]
+
+    def cell(r: dict, t: str) -> str:
+        x = r.get("tasks", {}).get(t)
+        name = meta[t][1] if t in meta else t
+        if not x:
+            return '<td class="dim">-</td>'
+        if "status" in x:
+            return f'<td class="dim" title="{e(name)}: {e(x["status"])}">0</td>'
+        tip = f'{name}: {round(x["rating"])} [{round(x.get("lo", x["rating"]))}, {round(x.get("hi", x["rating"]))}]'
+        tip += f', {x["games"]:,} games' if x.get("games") else ""
+        tip += f'. {x["measure"]["said"]}' if (x.get("measure") or {}).get("said") else ""
+        run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
+        return f'<td class="{shade(x["rating"], cols[t])}" title="{e(tip)}"{run}>{round(x["rating"])}</td>'
 
     def row(r: dict) -> str:
-        ref = r.get("kind") != "bench"
-        name = e(model_name(r)) + (f' <small>{e(r["effort"])}</small>' if not ref and r.get("effort") else "")
-        half = (r.get("headline_hi", 0) - r.get("headline_lo", 0)) / 2
-        cost = r.get("cost_usd")
-        return (f'<tr{' class="ref"' if ref else ""}><td class="rk">{"ref" if ref else r["rank"]}</td><td>{name}</td>'
-                f'<td class="hl">{round(r["headline"])}{f" <small>±{round(half)}</small>" if half > 0 else ""}</td>'
-                f'<td class="sp">{task_strip(r)}</td><td class="vs">{round(100 * beats_baseline(r["headline"]))}%<small> vs baseline</small></td>'
-                f'<td class="usd">{"-" if cost is None else f"${cost:.2f}"}</td></tr>')
-    return ('<div class="scroll"><table class="bench"><thead><tr><th>#</th><th>Model</th><th>Rating</th>'
-            '<th><abbr title="Each task a bar, up where it beats the baseline, down where it loses">Tasks</abbr></th>'
-            '<th><abbr title="Its chance to beat the scripted baseline in one game of a typical task">vs baseline</abbr></th>'
-            f'<th><abbr title="Dollars a session: its tokens at list prices">$ a task</abbr></th></tr></thead><tbody>{"".join(row(r) for r in rows)}</tbody></table></div>')
+        tip = f'{row_name(r, board)}: {round(r["headline"])} [{round(r.get("headline_lo", r["headline"]))}, {round(r.get("headline_hi", r["headline"]))}]'
+        return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}{"".join(cell(r, t) for t in tasks)}'
+                f'<td class="hl {shade(r["headline"], means)}" title="{e(tip)}">{round(r["headline"])}</td></tr>')
+    body = "".join(row(r) for r in rows) or f'<tr><td colspan="{len(tasks) + 2}" class="dim lg-empty">{e(empty)}</td></tr>'
+    return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>{head}'
+            f'<th scope="col" title="The mean of the task ratings">Mean</th></tr></thead><tbody>{body}</tbody></table></div>')
+
+
+def tokens(n: float | None) -> str:
+    """A token count short: 4.4M, 57k, 900."""
+    return "-" if n is None else f"{n / 1e6:.1f}M" if n >= 1e6 else f"{round(n / 1e3)}k" if n >= 1e3 else str(round(n))
+
+
+def usage_table(board: dict) -> str:
+    """The Bench's models by their headline with what a session cost them: dollars at list prices, tokens in and out and
+    tool calls, each a mean over its sessions; the headline greener higher, the cost greener cheaper."""
+    e = html.escape
+    rows = [r for r in bench_rows(board) if r.get("kind") == "bench"]
+    means, costs = [r["headline"] for r in rows], [r["cost_usd"] for r in rows if r.get("cost_usd") is not None]
+
+    def row(r: dict) -> str:
+        c = r.get("cost_usd")
+        return (f'<tr>{name_cell(r, board)}<td class="{shade(r["headline"], means)}">{round(r["headline"])}</td>'
+                f'<td class="{shade(c, costs, low_best=True) if c is not None else "dim"}">{"-" if c is None else f"${c:.2f}"}</td>'
+                f'<td>{tokens(r.get("tokens_in"))} / {tokens(r.get("tokens_out"))}</td>'
+                f'<td>{"-" if r.get("tool_calls") is None else round(r["tool_calls"])}</td></tr>')
+    body = "".join(row(r) for r in rows) or '<tr><td colspan="5" class="dim lg-empty">No sessions yet.</td></tr>'
+    return ('<div class="scroll"><table class="results usage"><thead><tr><th scope="col">Model</th><th scope="col">Mean</th>'
+            '<th scope="col">Avg cost / session</th><th scope="col">Avg tokens in / out</th><th scope="col">Avg tool calls</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div>')
+
+
+def chart_data(board: dict) -> str:
+    """The charts' points as JSON for the page (site.js draws them at the panel's width): each Bench model's name, logo,
+    headline with its interval, mean cost a session and release date, and the baseline's and our newest release's on
+    the board as reference lines. Safe inside a script element."""
+    rows = bench_rows(board)
+    points = [{"name": row_name(r, board) + (f' {r["effort"]}' if r.get("effort") else ""), "logo": next((LOGOS[f] for f in LOGOS if f in str(r.get("model", "")).lower()), ""),
+               "headline": r["headline"], "lo": r.get("headline_lo", r["headline"]), "hi": r.get("headline_hi", r["headline"]),
+               "cost": r.get("cost_usd"), "released": r.get("released")} for r in rows if r.get("kind") == "bench"]
+    ours = [r for r in rows if r.get("kind") == "reference"]
+    newest = max(ours, key=lambda r: [int(x) for x in row_name(r, board)[4:].split(".") if x.isdigit()], default=None)
+    refs = [{"name": row_name(r, board), "headline": r["headline"], "kind": r["kind"]} for r in rows if r.get("kind") == "panel" or r is newest]
+    return json.dumps({"points": points, "refs": refs}).replace("</", "<\\/")
 
 
 def task_cards(board: dict) -> str:
@@ -1282,6 +1378,18 @@ def task_cards(board: dict) -> str:
                                           f'<img src="/sprite/item/{icon}.png" alt="" width="36" height="32"><b>{e(name)}</b><span class="dim">{e(what)}</span></li>')
     return '<div class="lg-groups">' + "".join(f'<div><h3 class="lg-group">{g}</h3><ul class="lg-cards">{"".join(card(*t) for t in tasks)}</ul></div>'
                                                for g, tasks in TASK_GROUPS) + "</div>"
+
+
+def bench_version(board: dict) -> str:
+    """The line under the Bench's title: its version, the models on the board and their sessions."""
+    rows = [r for r in board.get("rows", []) if r.get("kind") == "bench" and r.get("rank")]
+    parts = [f'Bench v{html.escape(board["bench"])}' if board.get("bench") else "Bench"]
+    if rows:
+        parts.append(f'{len({r.get("model") or r["name"] for r in rows})} models')
+        parts.append(f'{sum(len(r.get("sessions", [])) for r in rows)} sessions')
+    if board.get("generated"):
+        parts.append(f'updated {html.escape(board["generated"])}')
+    return " · ".join(parts)
 
 
 def credit_list(path: Path) -> str:
@@ -1380,14 +1488,19 @@ class Handler(BaseHTTPRequestHandler):
         """A page of pages/ in the shell, or with [doc] (title, body) a page made here, put in after the fill so its
         text is never read as a {{key}}."""
         s = self.site
-        board = league_board(HERE / "league.json") if name in ("research", "league") else {}
+        board = league_board(HERE / "league.json") if name in ("research", "bench") else {}
         fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found"), "page": name, "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "", "turnstile": html.escape(s.turnstile[0]),
                 "v": str(int(max(f.stat().st_mtime for f in (HERE / "static").iterdir()))),
                 "reel.player": reel(s.reels.get("player", ""), "player"),
-                "research.download": released(self.research, board) if name == "research" else "",
-                "research.board": bench_board(board) if name == "research" else "",
-                "research.finding": bench_finding(board) if name == "research" else "",
-                "league.tasks": task_cards(board) if name in ("research", "league") else "",
+                "research.releases": released(self.research, board) if name == "research" else "",
+                "research.results": results_table(board, [r for r in bench_rows(board, every_rl=True) if r.get("kind") != "bench"],
+                                                  "No checkpoint on the Bench's board yet.") if name == "research" else "",
+                "bench.version": bench_version(board) if name == "bench" else "",
+                "bench.finding": bench_finding(board) if name == "bench" else "",
+                "bench.results": results_table(board, bench_rows(board), "No model has had a Bench session yet.") if name == "bench" else "",
+                "bench.usage": usage_table(board) if name == "bench" else "",
+                "bench.charts": chart_data(board) if name == "bench" else "",
+                "bench.tasks": task_cards(board) if name == "bench" else "",
                 "repo.clone": html.escape(s.links.get("repo") or f"https://github.com/<owner>/{s.repo}"), "repo.name": html.escape(s.repo)}
         who = self.signed_in()
         fill["account.name"] = html.escape(who)
@@ -1424,8 +1537,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path in PAGES:
                 return self.page(PAGES[path])
-            if path == "/ladder":  # the Ladder is a section of the League's page
-                return self.send(301, b"", "text/plain", {"Location": "/league#ladder"})
+            if path in ("/league", "/ladder"):  # the Bench's old names: the page, and its Open ladder section
+                return self.send(301, b"", "text/plain", {"Location": "/bench" if path == "/league" else "/bench#ladder"})
             if path == "/api/worlds":
                 return self.json(200, {"worlds": self.site.world_list(), "incidents": self.site.incidents()}, "max-age=10")
             if path == "/api/hiscores":

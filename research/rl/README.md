@@ -112,7 +112,7 @@ kernel-trained checkpoint plays unchanged in the live game.
 | `rs_rl/league.py`, `versus.py`, `table.py`, `league/` | The eval layer: fixed eval sets and their champions, a tie/beat/loss verdict on intervals, one Bradley-Terry table that can hold people, bots, language-model agents and checkpoints on the duel |
 | `rs_rl/read.py` | The released model's read: a reader a task at that read's sizes and seeds, and its score into `versus`' readings |
 | `rs_rl/fight.py`, `seats.py` | Serving: a checkpoint playing a character in the live game |
-| `league/bench/`, `rs_rl/botview.py`, `grade.py`, `botrun.py`, `knowledge.py`, `academy.py`, `leagueboard.py` | The Academy League's Bench (MIT): Harbor tasks in which a coding agent writes a bot in 30 minutes, the bot view the kernel and the live `ladder_step` share, the grader with the bot in its own process, the game's `lookup` and `wiki` offline, and the board (`web/league.json`; `league/bench/reference.json` adds our released checkpoint as an unranked reference row, played on the host's GPU). `just bench <model>` runs sessions, `just league <bot.py>` practises; `league/bench/guide.md` is the bot writer's guide. A task's hidden panel (`tests/panel/panel.json`) also holds each earlier season's best Bench bot (`academy season`); a session's reward plays that panel, and the board plays the reference checkpoint beside it. The panel grades only: `grade.panel_of(graded=False)` is the panel every RL path gets (the climb's `academy score`), so RL never trains on, clones or plays a model-written bot; a checkpoint meets one only on the board, whose games feed no RL run |
+| `league/bench/`, `rs_rl/botview.py`, `grade.py`, `botrun.py`, `knowledge.py`, `academy.py`, `leagueboard.py` | The OSRS Academy Bench (MIT): Harbor tasks in which a coding agent writes a bot in 30 minutes, the bot view the kernel and the live `ladder_step` share, the grader with the bot in its own process, the game's `lookup` and `wiki` offline, and the board (`web/league.json`; `league/bench/reference.json` adds our released checkpoint as an unranked reference row, played on the host's GPU). `just bench <model>` runs sessions, `just league <bot.py>` practises; `league/bench/guide.md` is the bot writer's guide. A task's hidden panel (`tests/panel/panel.json`) also holds each earlier season's best Bench bot (`academy season`); a session's reward plays that panel, and the board plays the reference checkpoint beside it. The panel grades only: `grade.panel_of(graded=False)` is the panel every RL path gets (the climb's `academy score`), so RL never trains on, clones or plays a model-written bot; a checkpoint meets one only on the board, whose games feed no RL run |
 | `experiments.jsonl` | Every result and pre-registration, one JSON row each. The released model's read is `rs_rl.read`; the other `rl-meas/...` scripts and files its rows cite were scratch on the training host and are not in the repository |
 | `pool.sh`, `sched.py` | On a training host: the engine-backed worlds, trainers and arenas in containers; the GPU's run queue (`rl-runs/queue.txt`). `just research rl push` copies `research/rl/` there |
 
@@ -156,7 +156,7 @@ server jar; `pool.sh jar <tree>` then `pool.sh up <n> lockstep` start worlds tha
 ## 🧠 The released model
 
 `r39-v8k-s1-u00150.pt`: one network (3.8M weights, 15 MB, loads with `torch.load(..., weights_only=True)`) that plays
-every task of the Academy League Bench. It is the model the project's live game serves at the Duel Arena, at bosses and in its minigames.
+every task of the OSRS Academy Bench. It is the model the project's live game serves at the Duel Arena, at bosses and in its minigames.
 
 The weights are not in the repository: download
 `https://osrs-academy.org/research/files/models/r39-v8k-s1-u00150.pt` (sha256
@@ -189,7 +189,7 @@ actions = policy(obs, info["mask"])          # a batch's observation and masks i
 | Plays | `duel_macro_mixed`, `boss_seat`, `boss_seat_hour`, `jad`, `caves`, `wild`, `bounty`, `fog`, `pit`, `castlewars`, `stealingcreation`, `boss_kalphiteking`, `boss_six`, `zuk` |
 | Dials | trained at the game's Express preset (attack speed 2: `--reset-args '{"attack_speed": 2}'`) with the trainers' drawn accounts; `eval` plays each task's defaults unless told |
 
-Scores of this checkpoint on the Academy League Bench (`experiments.jsonl` `r39-v8k-result`, 95% intervals): each task's
+Scores of this checkpoint on the OSRS Academy Bench (`experiments.jsonl` `r39-v8k-result`, 95% intervals): each task's
 rating against its panel of hand-written scripted bots on the Bench's private seeds, the panel's ratings held. The
 headline is the mean of the 16 ratings. Scoring the same checkpoint again moves the headline by about 5 points,
 so a smaller gap is no real difference. The quick start's `eval` is a different, simpler measure.

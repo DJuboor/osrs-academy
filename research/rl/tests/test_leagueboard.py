@@ -60,6 +60,7 @@ def test_a_row_says_its_usage_its_models_release_and_a_released_checkpoints_vers
     assert {k: rows[0][k] for k in ("cost_usd", "tokens_in", "tokens_out", "tool_calls", "released")} == {
         "cost_usd": 1.5, "tokens_in": 2000, "tokens_out": 100, "tool_calls": 3, "released": "2026-09-22"}
     assert rows[1]["version"] == "1.1.0" and "version" not in rows[2] and rows[1]["cost_usd"] is None
+    assert lb.released(bench) == {"r39-v8k-s1-u00150": "1.1.0"}
 
 def test_a_run_of_one_task_refits_it_alone_and_keeps_the_other_tasks_rows(tmp_path, monkeypatch):
     # Given a board of jad and graardor

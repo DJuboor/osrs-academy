@@ -61,6 +61,12 @@ document.addEventListener('click', async e => {
     const b = e.target.closest('button.copy');
     if (!b) return;
     const text = b.dataset.copy ?? $('#' + b.dataset.copyFrom).textContent;
+    if (b.classList.contains('icon')) {  // an icon: its label and a tick say it
+        try { await navigator.clipboard.writeText(text); b.title = 'Copied'; } catch { b.title = 'Select and copy'; }
+        b.classList.add('done');
+        setTimeout(() => { b.title = 'Copy'; b.classList.remove('done'); }, 1500);
+        return;
+    }
     const was = b.textContent;
     try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Select and copy'; }
     setTimeout(() => { b.textContent = was; }, 1500);
@@ -627,207 +633,185 @@ function hiscores() {
 if (page === 'hiscores') hiscores();
 
 
-// ---- the Academy League (/league): the board (the Bench's league.json and the Ladder's live ratings), then the Ladder's
-// own tables a ladder, its recent matches; a row a model and effort, the reference bots pinned where they rank, unranked ----
-const TASKS = { 'duel-kits': 'Duel kits', 'duel-byok': 'Your own kit', 'fight-pit': 'Fight Pit', 'bounty-hunter': 'Bounty Hunter', wilderness: 'Wilderness',
-    jad: 'Fight Caves', graardor: 'Graardor', zilyana: 'Zilyana', zuk: 'Inferno', 'fist-of-guthix': 'Fist of Guthix', corp: 'Corp', 'kalphite-king': 'Kalphite King',
-    'rise-of-the-six': 'Rise of the Six', 'castle-wars': 'Castle Wars', 'stealing-creation': 'Stealing Creation', 'clan-wars': 'Clan Wars' };
-// the board's column heads: the names players shorten them to, the full name on hover
-const TASK_HEAD = { 'duel-kits': 'Kits', 'duel-byok': 'YoK', 'fight-pit': 'Pit', 'bounty-hunter': 'BH', wilderness: 'Wildy', jad: 'Caves',
-    graardor: 'Graardor', zilyana: 'Zily', zuk: 'Inferno', 'fist-of-guthix': 'FoG', corp: 'Corp', 'kalphite-king': 'KK', 'rise-of-the-six': 'Six',
-    'castle-wars': 'CW', 'stealing-creation': 'SC', 'clan-wars': 'ClanW' };
-// a model's lab from its id ("anthropic/claude-opus-5-5"), as the lab writes its own name
-const LABS = { openai: 'OpenAI', deepseek: 'DeepSeek', xai: 'xAI', 'x-ai': 'xAI', moonshotai: 'Moonshot', 'z-ai': 'Zhipu', zhipuai: 'Zhipu', mistralai: 'Mistral', 'meta-llama': 'Meta' };
-const LAB = m => { const v = String(m || '').split('/')[0].toLowerCase(); return !String(m || '').includes('/') ? '' : LABS[v] || v[0].toUpperCase() + v.slice(1); };
-// a Bench row's name: the model without its lab, its effort level beside it; a Bench bot on the Ladder ("<model>@<effort>") the same
-const modelName = r => r.kind === 'bench' && r.model ? esc(r.model.split('/').pop()) + (r.effort ? ` <small>${esc(r.effort)}</small>` : '')
-    : r.kind === 'ladder' && /^[^@\s]+@\w+$/.test(r.name) ? esc(r.name.split('@')[0]) + ` <small>${esc(r.name.split('@')[1])}</small>` : esc(r.name);
-async function league() {
-    const msg = $('#lg-msg'), table = $('#lg-board'), all = $('#lg-all'), q = $('#lg-q'), labs = $('#lg-labs');
-    $('#ld-msg').textContent = 'Asking the Ladder...';
-    const ladderAsked = get('/api/ladder').catch(() => [0, {}]);  // asked of the world through this site: the board does not wait for it
-    const runsAsked = get('/api/league/replays?view=bench').catch(() => [0, {}]);  // each Bench bot's run on the map, a task's practice seed
-    const [bs, bench] = await get('/api/league').catch(() => [0, {}]);
-    const b = bs === 200 ? bench : { season: 1, tasks: [], rows: [] };
-    const models = new Set(b.rows.filter(r => r.kind === 'bench').map(r => r.model || r.name));
-    $('#lg-s-models').textContent = fmt(models.size);
-    $('#lg-s-season').textContent = b.season || '-';
-    // the task columns in the cards' groups (Solo PvP, Solo PvE, Team PvP, Team PvE), any task the cards lack after them
-    const grouped = [...document.querySelectorAll('#tasks [data-task]')].map(x => x.dataset.task);
-    const tasks = [...grouped.filter(t => b.tasks.includes(t)), ...b.tasks.filter(t => !grouped.includes(t))];
-    // the board's references: the baseline every rating is measured against and our strongest RL; the other panel bots and
-    // Harbor's self-checks are the grading's own (in the JSON, not on the board)
-    const rl = b.rows.filter(r => r.kind === 'reference').sort((x, y) => y.headline - x.headline)[0];
-    const benchRows = b.rows.filter(r => r.kind === 'bench' || (r.kind === 'panel' && r.name === 'baseline')).map(r => r.kind === 'panel' ? { ...r, name: 'Baseline' } : r)
-        .concat(rl ? [{ ...rl, name: 'League RL' }] : []);
-    let ls = null, ladderRows = [];  // the Ladder's answer (null while it is asked) and its versions' rows
-    const ranked = r => r.kind === 'bench' || r.kind === 'ladder';
-    const st = { key: 'headline', down: true, all: false, lab: '', fold: 'best', who: 'bench' };
-    const value = (r, key) => key === 'name' ? r.name.toLowerCase() : key === 'cost' ? (r.cost_usd ?? Infinity) : key === 'headline' ? r.headline : (r.tasks[key] || {}).rating ?? -1;
-    const best = {};  // each model's best row: its other effort levels behind the toggle
-    for (const r of b.rows) { const m = r.model || r.name; if (r.kind === 'bench' && (!best[m] || r.headline > best[m].headline)) best[m] = r; }
-    const drawLabs = () => {
-        const labNames = [...new Set(b.rows.concat(ladderRows).map(r => LAB(r.model)).filter(Boolean))].sort();
-        labs.innerHTML = ['', ...labNames].map(l => `<button type="button" data-v="${esc(l)}"${l === st.lab ? ' class="on"' : ''}>${l ? esc(l) : 'All labs'}</button>`).join('');
-    };
-    const shade = (v, top) => v > 0 && top > 0 ? ' g' + Math.max(1, Math.round(5 * Math.min(1, v / top) ** 3)) : '';  // the page's CSP allows no inline style: five classes
-    let runs = {};  // "<row>|<task>" -> its Bench run's replay on the map
-    const watch = (r, t, text) => { const u = r.kind === 'bench' && runs[`${r.name}|${t}`]; return u ? `<a href="${esc(u)}" title="Watch its run on a practice seed">${text}</a>` : text; };
-    // a task's measurement under its rating, short (the whole of it on hover): a kill rate and the ticks a kill took, kills
-    // an hour, the win rate and a team game's margin
-    const pct = v => v ? Math.round(100 * v[0]) + '%' : '-';
-    const short = m => m.kill_rate ? pct(m.kill_rate) + (m.kill_ticks ? ` · ${fmt(Math.round(m.kill_ticks[0]))}t` : '')
-        : m.kills_per_hour ? `${m.kills_per_hour[0].toFixed(1)}/h` : pct(m.win_rate) + (m.margin ? ` · ${m.margin[0] >= 0 ? '+' : ''}${m.margin[0].toFixed(1)}` : '');
-    const measured = x => x.measure ? `<small class="lg-m" title="${esc(x.measure.said || '')}">${short(x.measure)}</small>` : '';
-    const cell = (x, top, r, t) => x == null ? '<td class="dim">-</td>' : x.status ? `<td class="dim" title="${esc(x.status)}">0</td>` : `<td class="t${shade(x.rating, top)}">${watch(r, t, Math.round(x.rating))}${measured(x)}</td>`;
-    const named = r => r.kind === 'bench' && Object.keys(runs).some(k => k.startsWith(r.name + '|')) ? `<a href="/map?${new URLSearchParams({ bot: r.name })}" title="Its replays on the map">${modelName(r)}</a>` : modelName(r);
-    const money = v => v == null ? '-' : '$' + (v < 1 ? v.toFixed(3) : v.toFixed(2));
-    const tag = r => r.kind === 'reference' ? ' <small>ours</small>'
-        : r.kind === 'anchor' ? ' <small>anchor</small>' : r.kind === 'ladder' ? ' <small>ladder</small>' : '';
-    // the headline and cost beside the name, so they stay in view while the task columns scroll; a view shows only the task
-    // columns its rows are rated on (the Ladder rates Duel kits and Your own kit alone)
-    const head = t => [t, `<abbr title="${esc(TASKS[t] || t)}">${esc(TASK_HEAD[t] || TASKS[t] || t)}</abbr>`];
-    const fixed = [['rank', '#'], ['name', 'Model'], ['headline', '<abbr title="The mean of its task ratings, ± the mean of their 95% intervals">Rating</abbr>'],
-        ['cost', '<abbr title="Dollars a session: its tokens at list prices">$ a task</abbr>']];
-    function draw() {
-        const text = q.value.trim().toLowerCase();
-        const rows = (st.who === 'ladder' ? [] : benchRows).concat(st.who === 'bench' ? [] : ladderRows)
-            .filter(r => r.kind !== 'bench' || st.fold === 'all' || best[r.model || r.name] === r)
-            .filter(r => !ranked(r) || ((!st.lab || LAB(r.model) === st.lab) && (!text || (r.name + ' ' + (r.model || '')).toLowerCase().includes(text))));
-        const sign = st.down ? -1 : 1, key = st.key === 'rank' ? 'headline' : st.key, down = st.key === 'rank' ? !st.down : st.down;
-        rows.sort((x, y) => { const a = value(x, key), c = value(y, key); return a < c ? (down ? 1 : -1) : a > c ? (down ? -1 : 1) : y.headline - x.headline; });
-        let n = 0; const rank = new Map(rows.filter(ranked).sort((x, y) => y.headline - x.headline).map(r => [r, ++n]));
-        const top = Object.fromEntries(['headline', ...tasks].map(k => [k, Math.max(0, ...rows.filter(ranked).map(r => k === 'headline' ? r.headline : (r.tasks[k] || {}).rating || 0))]));
-        const shown = tasks.filter(t => rows.some(r => r.tasks[t]));
-        const cols = [...fixed, ...shown.map(head)];
-        if (!shown.includes(st.key) && !fixed.some(([k]) => k === st.key)) st.key = 'headline';
-        const cut = st.all ? rows : rows.slice(0, 26);
-        all.hidden = rows.length <= 26; all.textContent = st.all ? 'Show the top 26' : 'Show all rows';
-        $('#lg-count').textContent = cut.length < rows.length ? `Showing ${cut.length} of ${rows.length}.` : '';
-        table.tHead.innerHTML = '<tr>' + cols.map(([k, h]) => `<th data-key="${k}" aria-sort="${st.key === k ? (st.down ? 'descending' : 'ascending') : 'none'}"><button type="button">${h}${st.key === k ? (st.down ? ' ▾' : ' ▴') : ''}</button></th>`).join('') + '</tr>';
-        table.tBodies[0].innerHTML = cut.map(r => `<tr class="${ranked(r) ? '' : 'ref'}"><td class="rk">${rank.get(r) || 'ref'}</td><td>${named(r)}${tag(r)}</td>`
-            + `<td class="t hl">${Math.round(r.headline)}${r.headline_hi > r.headline_lo ? ` <small>±${Math.round((r.headline_hi - r.headline_lo) / 2)}</small>` : ''}</td><td>${money(r.cost_usd)}</td>`
-            + shown.map(t => cell(r.tasks[t], ranked(r) ? top[t] : 0, r, t)).join('') + '</tr>').join('');
-        msg.className = 'msg';
-        msg.textContent = bs !== 200 ? 'The Bench\'s board is unavailable right now.'
-            : st.who !== 'ladder' && !models.size ? 'No model has had a Bench session yet: the board fills as the season runs.'
-            : st.who === 'ladder' && !ladderRows.length ? (ls === null ? 'Asking the Ladder...' : ls === 200 ? 'No rated matches on the Ladder yet.' : 'The Ladder is unavailable right now.') : '';
-    }
-    table.tHead.addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.key; st.down = st.key === k ? !st.down : k !== 'name' && k !== 'cost'; st.key = k; draw(); });
-    const seg = (el, f) => el.addEventListener('click', e => { const btn = e.target.closest('button'); if (!btn) return; for (const x of el.children) x.classList.toggle('on', x === btn); f(btn.dataset.v); });
-    seg(labs, v => { st.lab = v; draw(); });
-    seg($('#lg-fold'), v => { st.fold = v; draw(); });
-    seg($('#lg-who'), v => { st.who = v; draw(); });
-    q.addEventListener('input', draw);
-    all.addEventListener('click', () => { st.all = !st.all; draw(); });
-    // what the board was played on: the season, the Bench's version and the kernel's fingerprint
-    $('#lg-versions').textContent = [`Season ${b.season || 1}`, b.bench && `Bench ${b.bench}`, b.kernel && `kernel ${b.kernel.slice(0, 12)}`].filter(Boolean).join(' · ');
-    drawLabs();
-    draw();
-    const [rs, rd] = await runsAsked;
-    if (rs === 200) for (const x of rd.items || []) runs[`${x.a}|${x.arena}`] = `/map?${new URLSearchParams({ replay: x.id, world: rd.world })}`;
-    draw();
-    // the Ladder: its entrants' live ratings on Duel kits and Your own kit join the board (the site's rows of them, one an
-    // entrant), the strip's live numbers
-    const [status, lad] = await ladderAsked;
-    ls = status;
-    const arenas = ls === 200 ? lad.arenas || [] : [];
-    ladderRows = ls === 200 ? lad.board || [] : [];
-    const versions = new Set(arenas.flatMap(a => a.entrants.filter(r => !r.anchor).map(r => r.entrant.replace(/@\d+$/, ''))));
-    const midnight = new Date().setHours(0, 0, 0, 0);
-    $('#lg-s-bots').textContent = ls === 200 ? `${fmt(versions.size)} bot${versions.size === 1 ? '' : 's'}` : '-';
-    $('#lg-s-today').textContent = ls === 200 ? fmt((lad.matches || []).filter(m => (m.end || 0) >= midnight).length) : '-';
-    drawLabs();
-    draw();
-    ladderSection(ls, lad, arenas);
-}
-
-// the Ladder's section: one ladder's table at a time (duel-kits, or a budget and a build of your own kit), then the latest matches
-function ladderSection(status, d, arenas) {
-    const msg = $('#ld-msg'), table = $('#ld-table'), budget = $('#ld-budget'), build = $('#ld-build');
-    if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'The Ladder is unavailable right now.'; return; }
-    const byok = arenas.filter(a => a.arena.startsWith('duel-byok/')).map(a => ({ a, budget: a.arena.split('/')[1], build: a.arena.split('/')[2] }));
-    const budgets = [...new Set(byok.map(x => x.budget))], builds = [...new Set(byok.map(x => x.build))];
-    const label = v => v === 'unlimited' ? 'Unlimited' : /^\d+[mk]$/.test(v) ? v.toUpperCase() : v[0].toUpperCase() + v.slice(1);
-    budget.innerHTML = budgets.map((v, i) => `<button type="button" data-v="${esc(v)}"${i ? '' : ' class="on"'}>${esc(label(v))}</button>`).join('');
-    build.innerHTML = builds.map((v, i) => `<button type="button" data-v="${esc(v)}"${i ? '' : ' class="on"'}>${esc(label(v))}</button>`).join('');
-    const st = { arena: 'kits', budget: budgets[0], build: builds[0] };
-    const live = r => r.rating == null ? '<span class="dim">unrated</span>' : `${Math.round(r.rating)} <small>±${Math.round(1.96 * r.rd)}</small>`;
-    const fit = r => r.elo == null ? '-' : `${Math.round(r.elo)} <small>[${Math.round(r.lo)}, ${Math.round(r.hi)}]</small>`;
-    const money = s => s && s.dollars != null ? '$' + (s.dollars < 1 ? s.dollars.toFixed(3).replace(/0+$/, '').replace(/\.$/, '') : s.dollars.toFixed(2)) : '-';
-    const said = v => v ? esc(v) : '-';
-    function draw() {
-        budget.hidden = build.hidden = st.arena !== 'byok';
-        const key = st.arena === 'kits' ? 'duel-kits' : `duel-byok/${st.budget}/${st.build}`;
-        const a = arenas.find(x => x.arena === key) || { entrants: [], about: '' };
-        const replays = a.entrants.some(r => r.replay);  // the column only where there is a replay to watch
-        $('#ld-about').textContent = st.arena === 'byok' ? a.about || '' : '';  // duel-kits' about is the intro's
-        table.tHead.innerHTML = '<tr><th>#</th><th>Bot</th><th>Driver</th><th><abbr title="As the entrant declares it">Model</abbr></th><th><abbr title="As the entrant declares it">Harness</abbr></th>'
-            + '<th><abbr title="Live rating (Glicko), the scripted bots at 1000, ± its 95% range">Rating</abbr></th><th><abbr title="The season\'s Bradley-Terry fit of every result, with its 95% interval">Season fit</abbr></th>'
-            + '<th><abbr title="Dollars a game, as declared">$ a game</abbr></th><th>Matches</th>' + (replays ? '<th>Replay</th>' : '') + '</tr>';
-        table.tBodies[0].innerHTML = a.entrants.length ? a.entrants.map(r => `<tr class="${r.anchor ? 'ref' : ''}"><td class="rk">${r.anchor ? 'ref' : r.rank || '-'}</td>`
-            + `<td>${esc(r.name)}${r.anchor ? ' <small>anchor</small>' : r.account ? ` <small>${esc(shown(r.account))}</small>` : ''}</td>`
-            + `<td>${esc(r.kind || '')}</td><td>${said((r.declared || {}).model)}</td><td class="wrap">${said((r.declared || {}).harness)}</td><td class="t">${live(r)}</td><td class="t">${fit(r)}</td>`
-            + `<td>${money(r.spend_per_game)}</td><td>${fmt(r.matches || 0)}</td>${replays ? `<td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : '-'}</td>` : ''}</tr>`).join('')
-            : `<tr><td colspan="${replays ? 10 : 9}" class="dim lg-empty">No matches on this ladder yet.</td></tr>`;
-    }
-    const seg = (el, f) => el.addEventListener('click', e => { const btn = e.target.closest('button'); if (!btn) return; for (const x of el.children) x.classList.toggle('on', x === btn); f(btn.dataset.v); draw(); });
-    seg($('#ld-arena'), v => { st.arena = v; });
-    seg(budget, v => { st.budget = v; });
-    seg(build, v => { st.build = v; });
-    const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
-    const ladderName = k => k === 'duel-kits' ? 'Duel kits' : 'Own kit ' + k.split('/').slice(1).map(label).join(' ');
-    // the ladders a pairing played on: the first two named, the rest counted (every one on hover)
-    const ladders = ks => { const n = ks.map(ladderName); return `<span title="${esc(n.join(', '))}">${esc(n.slice(0, 2).join(', '))}${n.length > 2 ? ` <small>+${n.length - 2} more</small>` : ''}</span>`; };
-    // the latest matches a pairing (the site groups them, whatever the versions): the latest ten pairings, the rest behind a button
-    const groups = d.recent || [], moreAll = $('#ld-all');
-    let allMatches = false;
-    const drawMatches = () => {
-        const cut = allMatches ? groups : groups.slice(0, 10);
-        $('#ld-matches').tBodies[0].innerHTML = cut.length ? cut.map(g => `<tr><td>${ladders(g.ladders)}</td><td>${esc(g.a)} <small>v</small> ${esc(g.b)}</td>`
-            + `<td class="t">${g.wins[0]}-${g.wins[1]}${g.draws ? ` <small>${g.draws} drawn</small>` : ''}</td><td class="t">${g.end ? ago(g.end) : '-'}</td>`
-            + `<td>${g.replay ? `<a href="${esc(g.replay)}">Replay</a>` : '-'}</td></tr>`).join('') : '<tr><td colspan="5" class="dim lg-empty">No rated matches yet this season.</td></tr>';
-        const games = groups.reduce((n, g) => n + g.games, 0);
-        $('#ld-count').textContent = games ? `The latest ${fmt(games)} matches${cut.length < groups.length ? `, ${cut.length} of ${groups.length} pairings shown` : ''}.` : '';
-        moreAll.hidden = groups.length <= 10; moreAll.textContent = allMatches ? 'Show the latest 10' : 'Show every pairing';
-    };
-    moreAll.addEventListener('click', () => { allMatches = !allMatches; drawMatches(); });
-    drawMatches();
-    $('#ld-matches').classList.toggle('no-replay', !groups.some(g => g.replay));
-    // the tournaments: each registrar's next bracket, then the latest finished
-    const t = d.tournaments || {};
-    const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);
-    const soon = s => s < 60 ? `in ${Math.round(s)}s` : `in ${Math.round(s / 60)}m`;
-    $('#ld-next').tBodies[0].innerHTML = (t.schedule || []).length ? t.schedule.map(b => `<tr><td>Registrar ${b.registrar}</td><td>${esc(b.band)}</td>`
-        + `<td>${esc(b.about)}</td><td class="t">${fmt(b.registered)}/${fmt(b.size)}</td><td class="t">${coins(b.fee)}</td><td>${soon(b.starts_in_s)}</td></tr>`).join('')
-        : '<tr><td colspan="6" class="dim lg-empty">No tournaments on this world.</td></tr>';
-    $('#ld-done').tBodies[0].innerHTML = (t.recent || []).length ? t.recent.map(b => `<tr><td>Registrar ${b.registrar}</td><td>${esc(b.about)}</td>`
-        + `<td>${esc((b.placed || [])[0] || '-')}${b.ended ? ` <small>${ago(b.ended)}</small>` : ''}</td><td>${Object.entries(b.paid || {}).map(([n, c]) => `${esc(n)} ${coins(c)}`).join(', ') || '-'}</td>`
-        + `<td class="t">${coins(Object.values(b.paid || {}).reduce((x, y) => x + y, 0))}</td></tr>`).join('')
-        : '<tr><td colspan="5" class="dim lg-empty">No tournament has finished yet this season.</td></tr>';
-    msg.className = 'msg'; msg.textContent = stale(d);
-    draw();
-}
-if (page === 'league') league();
-
-// the task cards (the League and research pages): a card whose best model has a Bench run kept plays it on the map
-async function taskCards() {
-    const cards = [...document.querySelectorAll('.lg-cards li[data-bot]')];
-    if (!cards.length) return;
+// ---- the Bench (/bench): the results' cells and the task cards linked to their runs on the map, the charts drawn at
+// the panel's width (the game's font is crisp only at its own size, so nothing is scaled), and the Open ladder ----
+async function benchRuns() {
     const [rs, rd] = await get('/api/league/replays?view=bench').catch(() => [0, {}]);
     if (rs !== 200) return;
-    for (const li of cards) {
-        const run = (rd.items || []).find(x => x.a === li.dataset.bot && x.arena === li.dataset.task);
-        if (!run) continue;
+    const run = (bot, task) => (rd.items || []).find(x => x.a === bot && x.arena === task);
+    const href = x => `/map?${new URLSearchParams({ replay: x.id, world: rd.world })}`;
+    for (const td of document.querySelectorAll('td[data-row][data-task]')) {
+        const x = run(td.dataset.row, td.dataset.task);
+        if (x) td.innerHTML = `<a href="${esc(href(x))}">${td.innerHTML}</a>`;
+    }
+    for (const li of document.querySelectorAll('.lg-cards li[data-bot]')) {
+        const x = run(li.dataset.bot, li.dataset.task);
+        if (!x) continue;
         const a = document.createElement('a');
         a.className = 'lg-watch';
-        a.href = `/map?${new URLSearchParams({ replay: run.id, world: rd.world })}`;
+        a.href = href(x);
         a.title = `Watch ${li.dataset.bot} play it on the map`;
         a.setAttribute('aria-label', `${li.querySelector('b').textContent}: watch ${li.dataset.bot} play it`);
         li.append(a);
     }
 }
-if (page === 'league' || page === 'research') taskCards();
+
+const SVG = 'http://www.w3.org/2000/svg';
+const node = (parent, tag, attrs = {}, text) => {
+    const n = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text != null) n.textContent = text;
+    parent.append(n);
+    return n;
+};
+// a rating axis: the values and references with room above and below, stepped so it carries four to seven ticks
+function ratingAxis(values) {
+    const lo = Math.min(...values), hi = Math.max(...values);
+    const step = [50, 100, 200, 250, 500, 1000].find(s => (hi - lo + 2 * s) / s <= 7) || 1000;
+    return { lo: Math.floor((lo - step / 2) / step) * step, hi: Math.ceil((hi + step / 2) / step) * step, step };
+}
+// a chart's frame at the box's width: the grid, the axes' ticks and titles, the references' dashed lines; returns the
+// scales and the layer the marks go in
+function frame(box, { x0, x1, xScale, xTicks, xTitle, yValues, refs }) {
+    box.textContent = '';
+    const w = Math.max(300, box.clientWidth), small = w < 560, h = small ? 300 : 380;
+    const m = { l: 52, r: 16, t: 12, b: 44 };
+    const svg = node(box, 'svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}` });
+    const ya = ratingAxis(yValues.length ? yValues : [1000]);
+    const X = v => m.l + (xScale(v) - xScale(x0)) / (xScale(x1) - xScale(x0)) * (w - m.l - m.r);
+    const Y = v => m.t + (ya.hi - v) / (ya.hi - ya.lo) * (h - m.t - m.b);
+    const grid = node(svg, 'g', { class: 'grid' });
+    for (let v = ya.lo; v <= ya.hi; v += ya.step) {
+        node(grid, 'line', { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v) });
+        node(svg, 'text', { class: 'tick', x: m.l - 6, y: Y(v) + 5, 'text-anchor': 'end' }, fmt(v));
+    }
+    const ticks = xTicks.filter(t => t.v >= x0 && t.v <= x1);
+    for (const [i, t] of ticks.entries()) {
+        node(grid, 'line', { x1: X(t.v), x2: X(t.v), y1: m.t, y2: h - m.b });
+        if (!small || i % 2 === 0 || ticks.length <= 4) node(svg, 'text', { class: 'tick', x: X(t.v), y: h - m.b + 18, 'text-anchor': 'middle' }, t.label);
+    }
+    node(svg, 'text', { class: 'tick', x: (m.l + w - m.r) / 2, y: h - 6, 'text-anchor': 'middle' }, xTitle);
+    for (const r of refs) {
+        const cls = r.kind === 'reference' ? 'ref rl' : 'ref';
+        node(svg, 'line', { class: cls, x1: m.l, x2: w - m.r, y1: Y(r.headline), y2: Y(r.headline) });
+        node(svg, 'text', { class: cls, x: m.l + 6, y: Y(r.headline) - 5 }, `${r.name} ${Math.round(r.headline)}`);
+    }
+    return { svg, X, Y, w, h, m, labels: [] };
+}
+// a model's mark: its logo (or a disc), a wider hit target with the tooltip, and its name beside it where it collides
+// with no other label
+function mark(f, p, x, y, ringed) {
+    const g = node(f.svg, 'g', { class: 'pt' });
+    node(g, 'title', {}, `${p.name}: ${Math.round(p.headline)} [${Math.round(p.lo)}, ${Math.round(p.hi)}]`
+        + (p.cost != null ? `, $${p.cost.toFixed(2)} a session` : '') + (p.released ? `, released ${p.released}` : ''));
+    if (ringed) node(g, 'circle', { class: 'ring', cx: x, cy: y, r: 15 });
+    node(g, 'circle', { class: 'hit', cx: x, cy: y, r: 16 });
+    if (p.logo) node(g, 'image', { href: p.logo, x: x - 10, y: y - 10, width: 20, height: 20 });
+    else node(g, 'circle', { class: 'dot', cx: x, cy: y, r: 6 });
+    const t = node(g, 'text', { class: 'lbl', x: x + 18, y: y + 5 }, p.name);
+    const fits = () => { const b = t.getBBox(); return b.x >= f.m.l && b.x + b.width <= f.w - f.m.r && b.y >= 0 && !f.labels.some(o => b.x < o.x + o.width && o.x < b.x + b.width && b.y < o.y + o.height && o.y < b.y + b.height); };
+    for (const [dx, dy, anchor] of [[18, 5, 'start'], [-18, 5, 'end'], [0, 32, 'middle'], [0, -20, 'middle']]) {
+        t.setAttribute('x', x + dx); t.setAttribute('y', y + dy); t.setAttribute('text-anchor', anchor);
+        if (fits()) { f.labels.push(t.getBBox()); return; }
+    }
+    t.remove();  // no room: its name is in the tooltip
+}
+// every model's mark, the best first; no name is placed over another's mark or name
+function marks(f, list) {
+    f.labels.push(...list.map(([, x, y]) => ({ x: x - 13, y: y - 13, width: 26, height: 26 })));
+    for (const [p, x, y, ringed] of [...list].sort((a, b) => b[0].headline - a[0].headline)) mark(f, p, x, y, ringed);
+}
+
+// cost against the mean: log dollars, the Pareto frontier (no cheaper model scores higher) dashed
+function costChart(box, d) {
+    const pts = d.points.filter(p => p.cost != null && p.cost > 0);
+    const costs = pts.map(p => p.cost);
+    const x0 = costs.length ? Math.min(...costs) / 1.8 : 0.1, x1 = costs.length ? Math.max(...costs) * 1.8 : 10;
+    const ticks = [];
+    for (let e = -3; e <= 3; e++) for (const k of [1, 2, 5]) { const v = k * 10 ** e; ticks.push({ v, label: '$' + (v < 1 ? +v.toFixed(3) : v) }); }
+    if (!pts.length) { box.innerHTML = '<p class="dim">No Bench sessions yet.</p>'; return; }
+    const f = frame(box, { x0, x1, xScale: Math.log10, xTicks: ticks, xTitle: 'Avg API cost a session (USD, log scale)', yValues: [...pts.flatMap(p => [p.headline]), ...d.refs.map(r => r.headline)], refs: d.refs });
+    let best = -Infinity;
+    const front = [...pts].sort((a, b) => a.cost - b.cost || b.headline - a.headline).filter(p => p.headline > best && (best = p.headline, true));
+    if (front.length > 1) node(f.svg, 'polyline', { class: 'front', points: front.map(p => `${f.X(p.cost)},${f.Y(p.headline)}`).join(' ') });
+    marks(f, pts.map(p => [p, f.X(p.cost), f.Y(p.headline), false]));
+}
+
+// the mean against the release date: the best to date as a step line, the models that set it ringed
+function dateChart(box, d) {
+    const day = 864e5, at = s => Date.parse(s + 'T00:00:00Z');
+    const pts = d.points.filter(p => p.released).map(p => ({ ...p, t: at(p.released) }));
+    const ts = pts.map(p => p.t), now = Date.now();
+    const x0 = ts.length ? Math.min(...ts) - 30 * day : now - 365 * day, x1 = ts.length ? Math.max(...ts) + 30 * day : now;
+    const months = (x1 - x0) / (30 * day), every = [1, 2, 3, 6, 12].find(n => months / n <= 6) || 12;
+    const ticks = [];
+    for (let dt = new Date(Date.UTC(new Date(x0).getUTCFullYear(), 0, 1)); +dt <= x1; dt.setUTCMonth(dt.getUTCMonth() + every))
+        ticks.push({ v: +dt, label: dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) });
+    if (!pts.length) { box.innerHTML = '<p class="dim">No Bench sessions yet.</p>'; return; }
+    const f = frame(box, { x0, x1, xScale: v => v, xTicks: ticks, xTitle: 'Model release date', yValues: [...pts.map(p => p.headline), ...d.refs.map(r => r.headline)], refs: d.refs });
+    const byDate = [...pts].sort((a, b) => a.t - b.t || b.headline - a.headline);
+    let best = -Infinity;
+    const records = byDate.filter(p => p.headline > best && (best = p.headline, true));
+    let path = `M${f.X(records[0].t)},${f.Y(records[0].headline)}`;
+    for (const p of records.slice(1)) path += `H${f.X(p.t)}V${f.Y(p.headline)}`;
+    node(f.svg, 'path', { class: 'front', d: path + `H${f.w - f.m.r}` });
+    marks(f, pts.map(p => [p, f.X(p.t), f.Y(p.headline), records.includes(p)]));
+}
+
+function benchCharts() {
+    const data = $('#bench-data');
+    if (!data) return;
+    const d = JSON.parse(data.textContent || '{"points":[],"refs":[]}');
+    const draw = () => { costChart($('#ch-cost'), d); dateChart($('#ch-dates'), d); };
+    draw();
+    let wide = innerWidth, timer;
+    addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(timer); timer = setTimeout(draw, 150); });
+}
+
+// the Open ladder: its ratings a ladder, the tournaments with seats taken or a winner, and the latest matches with a
+// person's or a player's bot in them (the house's own pairs fill brackets, not this list); a part with nothing is hidden
+async function openLadder() {
+    const msg = $('#ld-msg');
+    const [status, d] = await get('/api/ladder').catch(() => [0, {}]);
+    if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'The Open ladder is unavailable right now.'; return; }
+    const label = v => v === 'unlimited' ? 'Unlimited' : /^\d+[mk]$/.test(v) ? v.toUpperCase() : v[0].toUpperCase() + v.slice(1);
+    const ladderName = k => k === 'duel-kits' ? 'Duel kits' : 'Own kit ' + k.split('/').slice(1).map(label).join(' ');
+    const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
+    const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);
+    const arenas = (d.arenas || []).filter(a => a.entrants.some(r => r.rating != null));
+    if (arenas.length) {
+        const seg = $('#ld-arena'), table = $('#ld-table');
+        seg.innerHTML = arenas.map((a, i) => `<button type="button" data-v="${esc(a.arena)}"${i ? '' : ' class="on"'}>${esc(ladderName(a.arena))}</button>`).join('');
+        seg.hidden = arenas.length < 2;
+        const draw = key => {
+            const a = arenas.find(x => x.arena === key), rows = a.entrants.filter(r => r.rating != null);
+            const replays = rows.some(r => r.replay);
+            table.tHead.innerHTML = '<tr><th>#</th><th>Bot</th><th>Model</th><th>Rating</th><th>Matches</th>' + (replays ? '<th></th>' : '') + '</tr>';
+            table.tBodies[0].innerHTML = rows.map(r => `<tr class="${r.anchor ? 'ref' : ''}"><td>${r.anchor ? '' : r.rank || ''}</td><td>${esc(r.name)}</td>`
+                + `<td>${esc((r.declared || {}).model || '')}</td><td title="±${Math.round(1.96 * (r.rd || 0))}">${Math.round(r.rating)}</td><td>${fmt(r.matches || 0)}</td>`
+                + (replays ? `<td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : ''}</td>` : '') + '</tr>').join('');
+        };
+        seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of seg.children) x.classList.toggle('on', x === b); draw(b.dataset.v); });
+        draw(arenas[0].arena);
+        $('#ld-rated').hidden = false;
+    }
+    const t = d.tournaments || {};
+    const open = (t.schedule || []).filter(b => b.registered > 0), done = (t.recent || []).filter(b => (b.placed || []).length);
+    if (open.length || done.length) {
+        $('#ld-tours').tBodies[0].innerHTML = open.map(b => `<tr><td>${esc(b.about)}</td><td>${fmt(b.registered)}/${fmt(b.size)} seats</td><td>${coins(b.fee)} fee</td><td>in ${Math.max(1, Math.round(b.starts_in_s / 60))}m</td></tr>`).join('')
+            + done.slice(0, 5).map(b => `<tr><td>${esc(b.about)}</td><td>${esc(b.placed[0])} won</td><td>${coins(Object.values(b.paid || {}).reduce((x, y) => x + y, 0))} pot</td><td>${b.ended ? ago(b.ended) : ''}</td></tr>`).join('');
+        $('#ld-tour').hidden = false;
+    }
+    const recent = (d.recent || []).filter(g => !g.house).slice(0, 6);
+    if (recent.length) {
+        $('#ld-matches').tBodies[0].innerHTML = recent.map(g => `<tr><td>${esc(g.a)} <small>v</small> ${esc(g.b)}</td><td>${g.wins[0]}-${g.wins[1]}${g.draws ? ` <small>${g.draws} drawn</small>` : ''}</td>`
+            + `<td>${g.end ? ago(g.end) : ''}</td><td>${g.replay ? `<a href="${esc(g.replay)}">Replay</a>` : ''}</td></tr>`).join('');
+        $('#ld-recent').hidden = false;
+    }
+    msg.className = 'msg';
+    msg.textContent = stale(d) || (arenas.length || open.length || done.length || recent.length ? '' : 'No rated matches yet.');
+}
+if (page === 'bench') { benchRuns(); benchCharts(); openLadder(); }
 
 // ---- a player's page: every skill with its rank, account value and its top slots, kill counts, collection log, speedruns ----
 async function player() {

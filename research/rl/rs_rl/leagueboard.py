@@ -308,7 +308,13 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
             rank += 1
             row["rank"] = rank
     return {"benchmark": "academy-league", "season": 1, **versions(tasks_dir), "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
-            "tasks": names, "seeds_sha256": seeds_hash, "rows": ordered}
+            "tasks": names, "seeds_sha256": seeds_hash, "releases": released(tasks_dir), "rows": ordered}
+
+
+def released(bench: pathlib.Path) -> dict[str, str]:
+    """Our released checkpoints by board name ("<run>-<update>") with their versions (releases.json beside the Bench)."""
+    path = bench.parent / "releases.json"
+    return {k.replace("/", "-"): v for k, v in json.loads(path.read_text()).items()} if path.is_file() else {}
 
 
 def named(rows: list[dict], bench: pathlib.Path) -> None:
@@ -317,8 +323,7 @@ def named(rows: list[dict], bench: pathlib.Path) -> None:
     release version (releases.json beside the Bench: "<run>/<update>" for the row "<run>-<update>")."""
     prices = bench / "prices.json"
     models = json.loads(prices.read_text())["models"] if prices.is_file() else {}
-    releases = bench.parent / "releases.json"
-    versions = {k.replace("/", "-"): v for k, v in json.loads(releases.read_text()).items()} if releases.is_file() else {}
+    versions = released(bench)
 
     def mean(values: list, digits: int) -> float | None:
         got = [v for v in values if v is not None]
@@ -329,8 +334,8 @@ def named(rows: list[dict], bench: pathlib.Path) -> None:
         row["tokens_in"] = mean([(s.get("tokens") or {}).get("input") for s in ss], 0)
         row["tokens_out"] = mean([(s.get("tokens") or {}).get("output") for s in ss], 0)
         row["tool_calls"] = mean([s.get("tool_calls") for s in ss], 1)
-        if row.get("model") and (released := models.get(row["model"].split("/")[-1], {}).get("released")):
-            row["released"] = released
+        if row.get("model") and (date := models.get(row["model"].split("/")[-1], {}).get("released")):
+            row["released"] = date
         if row["kind"] == "reference" and row["name"] in versions:
             row["version"] = versions[row["name"]]
 

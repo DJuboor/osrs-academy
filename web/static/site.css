@@ -254,28 +254,12 @@ button.copy:hover { color: #fff; }
 .sum code { word-break: break-all; }
 .model-line b { color: var(--yellow); font-weight: normal; }
 
-/* ---- research: the question and the board's finding, the board with each row's tasks as a strip, three steps ---- */
+/* ---- the Bench and research heroes: the question and the board's finding ---- */
 .rs-hero { padding: 32px 8px 4px; }
-.rs-hero .lead { max-width: 760px; font-size: 20px; color: var(--yellow); }
+.rs-hero .lead, .lg-hero .lead { max-width: 760px; color: var(--yellow); }
 .rs-finding { max-width: 720px; margin: 8px auto 0; text-wrap: pretty; }
 .rs-finding b { font-weight: normal; color: var(--yellow); }
-table.bench { width: auto; margin: 0 auto; }
-table.bench th, table.bench td { padding: 2px 12px; white-space: nowrap; vertical-align: middle; }
-table.bench th:first-child, table.bench td.rk { width: auto; padding-right: 4px; text-align: left; color: var(--yellow); }
-table.bench td.hl { color: var(--yellow); }
-table.bench td.sp { line-height: 0; text-align: left; }
-table.bench td.vs small { display: none; }
-.rs-board .row { text-align: center; margin-bottom: 0; }
 .rs-nowrap { white-space: nowrap; }
-table.bench tr.ref td, table.bench tr.ref td.rk, table.bench tr.ref td small { color: var(--cyan); }
-table.bench abbr { text-decoration: none; }
-.strip line { stroke: #8a826c; stroke-width: 1; }
-.strip .up { fill: var(--green); }
-.strip .dn { fill: #ff5a4a; }
-.rs-key { max-width: 900px; margin: 8px auto 0; text-align: center; }
-.rs-steps { list-style: none; padding: 0; margin: 8px 0 0; }
-.rs-steps .step { margin: 0; }
-.rs-steps h2 { font-size: 16px; color: var(--orange); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 
 /* ---- bring your own AI ---- */
@@ -299,65 +283,79 @@ table.bench abbr { text-decoration: none; }
 .tools code { display: block; }
 .tools span { color: #ebe4d0; }
 
-/* ---- the Academy League's board: its heading and bot column stay put while it scrolls ---- */
-/* ---- the Academy League (/league): the hero's strip, the board, the Ladder, how bots see the game, method and cite ---- */
-.lg-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin: 16px auto 0; padding: 8px 16px; max-width: 760px;
-    background: rgba(0, 0, 0, 0.55); border: 1px solid #6b6453; }
-.lg-strip div { display: flex; gap: 8px; align-items: baseline; }
-.lg-strip dt { color: var(--orange); }
-.lg-strip dd { margin: 0; color: var(--yellow); font-variant-numeric: tabular-nums; }
-.lg-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--green); vertical-align: 1px; }
-.lg-title { color: var(--yellow); font-size: 20px; margin-bottom: 4px; }
-.lg-panel h3 { margin: 12px 0 0; color: var(--orange); font-size: 16px; }
-.lg-tools { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 10px 0 8px; }
-.lg-tools input { width: 190px; min-height: 32px; padding: 4px 8px; }
-.lg-tools .seg button { min-height: 32px; }
-.lg-scroll { max-height: 75vh; scrollbar-color: #8a826c rgba(0, 0, 0, 0.35); }
-/* the board's sixteen task columns: its panel takes the width the screen has beyond the page's, up to 1360 px, and what
-   still does not fit scrolls with a scrollbar always drawn, the model column kept in place */
-#board { margin-inline: calc((100% - min(1360px, 100vw - 32px)) / 2); }
-.lg-scroll::-webkit-scrollbar { height: 10px; width: 10px; }
-.lg-scroll::-webkit-scrollbar-thumb { background: #8a826c; border-radius: 5px; }
-.lg-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.35); }
-table.league { margin-top: 0; }
-#lg-board { width: auto; }
-table.league th, table.league td:nth-child(2) { position: sticky; background: #2c2a2c; }
-table.league th { top: 0; z-index: 2; }
-table.league td:nth-child(2), table.league th:nth-child(2) { left: 0; z-index: 1; text-align: left; white-space: nowrap; }
-table.league th, table.league td { padding: 3px 6px; }
-table.league th:nth-child(2) { z-index: 3; }
-table.league th:first-child, table.league td.rk { width: 36px; text-align: left; color: var(--yellow); }
-table.league th button { font: inherit; color: inherit; text-shadow: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-table.league abbr { text-decoration: none; }
-table.league td.hl { color: var(--yellow); }
-table.league tr.ref td, table.league tr.ref td.rk, table.league tr.ref td small, .lg-ref { color: var(--cyan); }
-table.league td.g1 { background: rgba(13, 193, 13, 0.08); }
-table.league td.g2 { background: rgba(13, 193, 13, 0.18); }
-table.league td.g3 { background: rgba(13, 193, 13, 0.3); }
-table.league td.g4 { background: rgba(13, 193, 13, 0.42); }
-table.league td.g5 { background: rgba(13, 193, 13, 0.55); }
-table.league .lg-m { display: block; font-size: 0.75em; color: var(--dim); white-space: nowrap; }
-td.lg-empty { text-align: left; }
-table.lg-ladder td, table.lg-ladder th { white-space: nowrap; }
-table.lg-ladder td:nth-child(2), table.lg-ladder th:nth-child(2) { width: auto; }
-table.lg-matches.no-replay th:nth-child(5), table.lg-matches.no-replay td:nth-child(5) { display: none; }
-table.lg-ladder td.wrap { white-space: normal; min-width: 9em; }
-table.lg-matches th:first-child, table.lg-matches td:first-child { text-align: left; width: auto; white-space: nowrap; }
-#ld-matches td:first-child { white-space: normal; min-width: 9em; }
-#ld-matches td:nth-child(2) { min-width: 12em; }
-.lg-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; }
+/* ---- the Bench (/bench) and research (/research): results tables, charts, the Open ladder, how bots see the game.
+   The game's fonts are 16 units an em, drawn on whole pixels only at 16 px (or 32): every size here is one of those,
+   so no text is resampled into a blur that reads as bold. ---- */
+.lg-title { color: var(--yellow); font-size: 16px; margin-bottom: 4px; }
+.lg-panel h3 { margin: 12px 0 4px; color: var(--orange); font-size: 16px; font-weight: 400; }
+.lg-ver { margin: 6px 0 0; }
 .lg-key { margin: 6px 0 0; }
-.lg-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 20px; align-items: start; padding: 10px 0; }
-.lg-row + .lg-row { border-top: 1px solid #6b6453; }
-.lg-row h3 { margin-top: 0; }
-.lg-row p { margin: 4px 0; }
-.lg-row pre { margin-top: 0; }
+/* a results table: the model column stays put while the task columns scroll; each task's icon heads its column */
+table.results { margin-top: 0; width: auto; min-width: 100%; }
+table.results th, table.results td { padding: 3px 6px; white-space: nowrap; text-align: right; vertical-align: middle; }
+table.results thead th { padding: 2px 4px; text-align: center; }
+table.results thead th:first-child, table.results tbody th { text-align: left; width: auto; }
+table.results thead img { display: block; margin: 0 auto; width: 36px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+table.results tbody th { position: sticky; left: 0; z-index: 1; background: #2c2a2c; color: var(--text); font-weight: 400; border-bottom: 0; }
+table.results tbody tr:nth-child(odd) th { background: #262427; }
+table.results tbody th small { color: var(--dim); font-size: inherit; }
+table.results tr.ref th { color: var(--cyan); }
+table.results td.hl { color: var(--yellow); border-left: 1px solid #6b6453; }
+table.results td[title] { cursor: help; }
+table.results td a { color: inherit; text-decoration: underline dotted; }
+.logo { display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -2px; border-radius: 50%; background: #6b6453; }
+img.logo { border-radius: 0; background: none; }
+.logo.rl { background: var(--cyan); }
+.logo.base { background: var(--dim); }
+td.g0 { background: rgba(13, 193, 13, 0.04); }
+td.g1 { background: rgba(13, 193, 13, 0.12); }
+td.g2 { background: rgba(13, 193, 13, 0.22); }
+td.g3 { background: rgba(13, 193, 13, 0.32); }
+td.g4 { background: rgba(13, 193, 13, 0.44); }
+td.g5 { background: rgba(13, 193, 13, 0.58); }
+td.lg-empty { text-align: left !important; }
+table.usage td:nth-child(n+4) { color: var(--dim); }
+table.usage thead th, table.releases thead th { text-align: right; padding: 3px 6px; }
+table.usage thead th:first-child, table.releases thead th:first-child, table.releases thead th:nth-child(2), table.releases thead th:nth-child(4) { text-align: left; }
+table.releases td.wrap { white-space: normal; text-align: left; min-width: 16em; }
+table.releases td:nth-child(2) { text-align: left; }
+/* a chart: drawn at its panel's width in the game's own colours, the grid recessive, a model its logo */
+.chart { margin-top: 4px; }
+.chart svg { display: block; overflow: visible; }
+.chart text { font: 400 16px RuneScape, sans-serif; fill: var(--text); }
+.chart text.tick { fill: var(--dim); }
+.chart .grid line { stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; }
+.chart line.ref { stroke: var(--dim); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.chart line.ref.rl { stroke: var(--cyan); }
+.chart text.ref { fill: var(--dim); }
+.chart text.ref.rl { fill: var(--cyan); }
+.chart .front { fill: none; stroke: var(--orange); stroke-width: 2; stroke-dasharray: 6 4; }
+.chart .ring { fill: none; stroke: var(--yellow); stroke-width: 2; }
+.chart .hit { fill: transparent; }
+.chart .dot { fill: var(--orange); stroke: #000; stroke-width: 2; }
+.chart .pt { cursor: help; }
+/* how bots see the game: the bot beside its view and action schema, then the commands */
+.lg-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 20px; align-items: start; }
+table.schema { margin-top: 4px; }
+table.schema th, table.schema td { text-align: left; vertical-align: top; padding: 3px 6px; border: 0; white-space: normal; }
+table.schema th { width: auto; color: var(--orange); font-weight: 400; white-space: nowrap; }
+table.schema small { display: block; color: var(--dim); font-size: inherit; }
+.lg-cmds { margin-top: 4px; }
 .lg-pair { align-items: start; }
-.lg-method { padding-left: 1.2em; }
+.lg-method { padding-left: 1.4em; margin: 6px 0; }
 .lg-method li { margin: 4px 0; }
+.lg-method b { color: var(--yellow); font-weight: 400; }
 .lg-panel p, .lg-panel li, .lg-hero .lead { text-wrap: pretty; }
-.lg-arenas { margin: 4px 0 8px; padding-left: 18px; }
-.lg-arenas b { color: var(--yellow); font-weight: normal; margin-right: 6px; }
+.credits-list { list-style: none; padding: 0; margin: 6px 0; }
+.credits-list li { margin: 2px 0; }
+/* the Open ladder: three small tables side by side, each shown only with something in it */
+.ld-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 4px 16px; align-items: start; }
+.ld-grid h3 { margin-top: 4px; }
+table.ld-table td, table.ld-table th { padding: 3px 6px; }
+table.ld-table td:first-child, table.ld-table th:first-child { text-align: left; width: auto; }
+table.ld-table td:nth-child(2) { text-align: left; }
+table.ld-table tr.ref td { color: var(--cyan); }
+.seg + .scroll { margin-top: 6px; }
 .lg-group { margin: 12px 0 6px; color: var(--yellow); font-size: 16px; }
 /* the four groups of tasks, two a row: Solo PvP beside Solo PvE, Team PvP beside Team PvE */
 .lg-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: start; }
@@ -369,16 +367,20 @@ table.lg-matches th:first-child, table.lg-matches td:first-child { text-align: l
     padding: 6px 8px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(0, 0, 0, 0.45); border-radius: 4px; }
 /* a card with a kept run: the whole card plays it, a play mark at its right */
 .lg-watch { position: absolute; inset: 0; border-radius: 4px; }
-.lg-watch::after { content: "▶"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--orange); font-size: 12px; }
+.lg-watch::after { content: "▶"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--orange); font-size: 16px; }
 .lg-cards li:has(.lg-watch) { padding-right: 24px; }
 .lg-cards li:has(.lg-watch:hover) { background: rgba(0, 0, 0, 0.5); border-color: var(--orange); }
 .lg-cards li:has(.lg-watch:hover) b { color: var(--yellow); }
 .lg-cards img { grid-row: 1 / 3; width: 36px; height: 32px; object-fit: contain; image-rendering: pixelated; justify-self: center; }
 .lg-cards b { font-weight: normal; color: var(--text); }
-.lg-cards span { font-size: 14px; }
-.lg-method b { color: var(--yellow); }
-/* a code sample keeps its lines: it scrolls sideways on a narrow screen rather than wrapping */
-.lg-panel .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; padding-right: 8px; padding-bottom: 42px; }
+.lg-cards span { font-family: RuneScapeSmall, RuneScape, sans-serif; font-size: 16px; }
+/* a copy button on a code sample: an icon inside the sample's top right corner, clear of the panel's rim */
+.snippet pre { margin-top: 4px; }
+.lg-panel .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; padding-right: 44px; }
+button.copy.icon { position: absolute; top: 5px; right: 5px; bottom: auto; width: 32px; height: 32px; min-height: 0; padding: 0;
+    background: rgba(0, 0, 0, 0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffff00' d='M5 1h8v1h1v9h-1v1H5v-1H4V2h1zm1 2v7h6V3zM2 5h1v8h7v1H3v-1H2z'/%3E%3C/svg%3E") center / 16px no-repeat; }
+button.copy.icon.done { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%230dc10d' d='M13 3h2v2h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H8v1H7v1H5v-1H4v-1H3v-1H2V9H1V8h2v1h1v1h1v1h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h1z'/%3E%3C/svg%3E"); }
+button.copy.icon:hover { border-color: var(--yellow); }
 .ai-bot .snippet pre { white-space: pre; word-break: normal; overflow-x: auto; }
 /* a table wider than its panel scrolls inside it; a grid's item never grows past the page for a wide table */
 .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -387,11 +389,7 @@ main > *, .pair > * { min-width: 0; }
 
 /* ---- a phone ---- */
 @media (max-width: 720px) {
-    .lg-row { grid-template-columns: minmax(0, 1fr); }
-    .lg-tools input { width: 100%; }
-    .lg-strip { flex-direction: column; align-items: stretch; gap: 2px; }
-    .lg-strip div { justify-content: space-between; }
-    .lg-scroll { max-height: none; }
+    .lg-how { grid-template-columns: minmax(0, 1fr); }
     .byo { grid-template-columns: auto minmax(0, 1fr); }
     .byo .btn { grid-column: 1 / -1; text-align: center; }
     .byo h2 { font-size: 16px; }
@@ -403,19 +401,6 @@ main > *, .pair > * { min-width: 0; }
     .bar .signin, .bar .acct { margin-left: auto; }
     .bar .signin + .play, .bar .acct + .play { margin-left: 0; }
     .steps, .tiles, .tiles.three { grid-template-columns: 1fr; }
-    /* a row in two lines: its rank, model and rating; then its tasks, its chance against the baseline and its cost */
-    table.bench thead { display: none; }
-    table.bench, table.bench tbody { display: block; width: 100%; }
-    table.bench tr { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.35); }
-    table.bench th, table.bench td { padding: 2px 4px; }
-    table.bench td.rk { grid-row: 1; grid-column: 1; }
-    table.bench td:nth-child(2) { grid-row: 1; grid-column: 2 / 4; }
-    table.bench td.hl { grid-row: 1; grid-column: 4; }
-    table.bench td.sp { grid-row: 2; grid-column: 2; }
-    table.bench td.vs { grid-row: 2; grid-column: 3; }
-    table.bench td.vs small { display: inline; }
-    table.bench td.usd { grid-row: 2; grid-column: 4; }
-    .rs-hero .lead { font-size: 18px; }
     .home-grid, .dl, .tools, .pair { grid-template-columns: 1fr; }
     table.who th, table.who td { padding: 6px 4px; }
     .panel { padding: 8px 6px; }
