@@ -165,6 +165,9 @@ class StealingCreationGame(blueTeam: List<Player>, redTeam: List<Player>) {
 
     /** The game's time left in real seconds, rounded up (what the timer at the top of the screen shows). */
     fun secondsLeft() = (ticksLeft.toLong() * core.tools.tick + 999).div(1000).toInt().coerceAtLeast(0)
+    /** The ticks left in the timer's seconds (rounded up) at the source game's 600 ms tick: what a game's rules and a
+     *  row read, alike on a world of any clock (the varp timer shows the world's own seconds). */
+    fun gameSeconds() = ((ticksLeft.toLong() * 600 + 999) / 1000).toInt().coerceAtLeast(0)
 
     private fun tick() {
         ticksLeft--

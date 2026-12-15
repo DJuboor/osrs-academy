@@ -102,7 +102,7 @@ class StealingCreationListeners : InteractionListener {
             val game = StealingCreationGame.of(player) ?: return@on true
             val team = if (node.id in StealingCreationLayout.BLUE_FIELDS) StealingCreationGame.Team.BLUE else StealingCreationGame.Team.RED
             if (game.teamOf(player) != team) { sendMessage(player, "Only the ${team.label} team may pass."); return@on true }
-            forceMove(player, player.location, DoorActionHandler.getEndLocation(player, node as Scenery), 0, 30)
+            forceMove(player, player.location, DoorActionHandler.getEndLocation(player, node as Scenery), 0, StealingCreation.cycles(30))
             return@on true
         }
 

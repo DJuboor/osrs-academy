@@ -962,7 +962,7 @@ impl Game {
     pub fn seconds_left(&self) -> i32 {
         ((self.ticks_left as i64 * (self.cycles * 20) as i64 + 999) / 1000).max(0) as i32
     }
-    /// Sc.gameSeconds: the game's ticks left in the timer's seconds at the source game's 600 ms tick, whatever the world's.
+    /// StealingCreationGame.gameSeconds: the game's ticks left in the timer's seconds at the source game's 600 ms tick, whatever the world's.
     pub fn game_seconds(&self) -> i32 {
         ((self.ticks_left as i64 * 600 + 999) / 1000).max(0) as i32
     }
@@ -1721,7 +1721,7 @@ fn fam_tick(f: &mut Fight, s: usize) {
         dismiss(f, s, false);
         return;
     }
-    let secs = g(f).seconds_left();
+    let secs = g(f).game_seconds();
     gm(f).fams[s].ticks = secs * 100 / 60 + 102;
     if !g(f).fams[s].invisible && g(f).fams[s].dying < 0 && !f.p[k].attacking() {
         // its owner's victim, else whoever last swung at it, while its owner fights; a player of the other team out of
@@ -2993,7 +2993,9 @@ impl Fight {
     fn force_move(&mut self, i: usize, to: (i32, i32), cycles: i32) {
         let tick = self.tick;
         let start = tick + 1;
-        let arrive = start + (cycles as f64 / self.sg().cycles as f64).ceil() as i32;
+        // StealingCreation.cycles: the client's cycles at the source game's 600 ms tick, then the world's cyclesToTicks
+        let cycles = (cycles as f64 * (self.sg().cycles * 20) as f64 / 600.0).ceil();
+        let arrive = start + (cycles / self.sg().cycles as f64).ceil() as i32;
         let gm = gm(self);
         gm.pass[i].push((arrive, to));
         gm.locked[i] = tick + (arrive - tick) + 1;

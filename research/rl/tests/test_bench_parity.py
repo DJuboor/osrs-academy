@@ -38,18 +38,22 @@ SHARE = 0.1
 
 # a task, or task:familiar for its baseline bringing that familiar in place of its own (the graardor baseline brings the
 # steel titan, corp's the unicorn stallion: every other familiar a boss trip offers plays at Graardor, and the team
-# fights' one beside each seat)
+# fights' one beside each seat), or task:bot for its baseline against that panel bot, a side that plays otherwise
+# (stealing-creation's role team against gatherers that fight back: raids met, not mirrored)
 TASKS = ["zuk", "zilyana", "jad", "graardor", "kalphite-king", "rise-of-the-six", "corp", "graardor:yak", "graardor:unicorn",
          "graardor:tortoise", "graardor:bunyip", "kalphite-king:bunyip", "rise-of-the-six:tortoise", "duel-kits", "duel-byok",
-         "fight-pit", "bounty-hunter", "wilderness", "castle-wars", "fist-of-guthix", "stealing-creation", "clan-wars"]
+         "fight-pit", "bounty-hunter", "wilderness", "castle-wars", "fist-of-guthix", "stealing-creation",
+         "stealing-creation:sparring", "clan-wars"]
 # each task played twice; not the whole dungeons: Jad's cave monsters walk on the world's generator (KernelGoldenTest
 # replays TzTok-Jad's port tick for tick on those draws), and a whole Inferno twice would double the check's longest run
 REPLAYS = [t for t in TASKS if ":" not in t and t not in ("jad", "zuk")]
 
 
-def kernel_games(task: str, bot, seeds: dict, n: int) -> list[dict]:
-    """The baseline in every seat of the task's first [n] seeds in the kernel, a game each, played as rs_rl.grade.match
-    plays a pairing (a game's end starts it over, uncounted): each game's ticks, hitpoints dealt and count (MARGINS)."""
+def kernel_games(task: str, bot, seeds: dict, n: int, other=None) -> list[dict]:
+    """The baseline in every seat of the task's first [n] seeds in the kernel ([other] in the second side's, the odd
+    rows: Stealing Creation's red, the engine's second half as rs_rl.confirm.sides seats it), a game each, played as
+    rs_rl.grade.match plays a pairing (a game's end starts it over, uncounted): each game's ticks, hitpoints dealt and
+    count (MARGINS)."""
     from rs_rl.grade import ARENAS, MARGINS, _restart, byok_kits, kits_of
     arena = ARENAS[task]
     seats = arena.seats
@@ -66,7 +70,9 @@ def kernel_games(task: str, bot, seeds: dict, n: int) -> list[dict]:
     for t in range(arena.ticks + 2):
         rows = [q * seats + s for q in np.flatnonzero(live) for s in range(seats)]
         acts = np.zeros((n * seats, heads), np.int32)
-        acts[rows] = bot.act(rows, rows if t == 0 else [], env.rows[rows], env.masks[rows], t)
+        for p, side in ((bot, [r for r in rows if other is None or r % 2 == 0]), (other, [r for r in rows if other is not None and r % 2])):
+            if side:
+                acts[side] = p.act(side, side if t == 0 else [], env.rows[side], env.masks[side], t)
         _restart(task, acts, prev, seats)
         env.tick(acts)
         dealt = np.maximum(env.info[:, 0], 0.0).reshape(n, seats).sum(1)
@@ -108,10 +114,13 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
     from rs_rl import confirm
     from rs_rl.botview import Schema, load_bot
     from rs_rl.grade import ARENAS, MARGINS, Local, scored
-    # Given the task's baseline (bringing the case's familiar) and its first practice seeds
+    # Given the task's baseline (bringing the case's familiar, or against the case's panel bot) and its first practice seeds
     task, _, fam = case.partition(":")
-    bot = BENCH / task / "tests" / "panel" / "baseline.py"
-    if fam:
+    panel = BENCH / task / "tests" / "panel"
+    bot, against = panel / "baseline.py", panel / f"{fam}.py"
+    if not fam or not against.exists():
+        against = None
+    if fam and against is None:
         text = bot.read_text() + f"\n\nclass Bot(Bot):\n    def familiar(self):\n        return {fam!r}\n"
         bot = tmp_path / "baseline.py"
         bot.write_text(text)
@@ -119,18 +128,18 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
     player = Local("baseline", load_bot(str(bot)), Schema(task))
     # When the kernel plays it and the engine plays each seed
     world = [confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,
-                         player=f"rlpar{TASKS.index(case)}") for j in range(SEEDS)]
+                         against=against and [str(against)], player=f"rlpar{TASKS.index(case)}") for j in range(SEEDS)]
     differ = []
     if ARENAS[task].kind == "score":
         kernel = np.array(scored(task, [player], seeds)["baseline"])
         differ.append(alike(case, "score", kernel, np.array([w["score"] for w in world]), FLOOR))
     else:
-        games = kernel_games(task, player, seeds, SEEDS)
+        games = kernel_games(task, player, seeds, SEEDS, against and Local(against.stem, load_bot(str(against)), Schema(task)))
         for key, of in (("ticks", lambda w: w["steps"]), ("dealt", lambda w: w["dealt"]), ("count", lambda w: world_count(task, w["info"]))):
             if key == "count" and task not in MARGINS:
                 continue
             k = np.array([g[key] for g in games], float)
-            differ.append(alike(task, key, k, np.array([of(w) for w in world], float), SHARE * max(abs(k.mean()), 1.0)))
+            differ.append(alike(case, key, k, np.array([of(w) for w in world], float), SHARE * max(abs(k.mean()), 1.0)))
     # Then each measure's means agree within three standard errors of the two
     assert not any(differ), f"{case}: " + "; ".join(d for d in differ if d)
 
