@@ -131,14 +131,30 @@ object BossInstances {
             if (inst == null) public() else { pass(); enter(p, inst) }
             return
         }
+        ask(p, room, pass, public)
+    }
+
+    /**
+     * [p] at the lever of [room] that has its own option for an instance (the King Black Dragon's Private, as OSRS's
+     * lever has; its Pull goes into the public lair at once, as 2009's did, under the poison spiders' bites, which close
+     * any dialogue as the source game's hits do): the question without the public room.
+     */
+    fun privately(p: Player, room: Room, pass: () -> Unit = {}) {
+        if (platform.live.Update.refuse(p, "boss fights")) return
+        ask(p, room, pass, null)
+    }
+
+    /** The door's question: the public room (when [public] is given), a new instance, the instances [p] may join, stay out. */
+    private fun ask(p: Player, room: Room, pass: () -> Unit, public: (() -> Unit)?) {
         val joins = joinable(p, room).take(2)
-        val options = listOf("Go into the public room.", "Start a private instance (${"%,d".format(room.fee)} coins).") +
+        val first = if (public != null) 0 else 1
+        val options = listOf("Go into the public room.", "Start a private instance (${"%,d".format(room.fee)} coins).").drop(first) +
             joins.map { if (it.owner == p.username) "Rejoin your instance." else "Join ${core.tools.StringUtils.formatDisplayName(it.owner)}'s instance." } +
             "Stay out."
         sendDialogueOptions(p, room.name, *options.toTypedArray())
         addDialogueAction(p) { pl, button ->
-            when (val i = button - 2) {
-                0 -> public()
+            when (val i = button - 2 + first) {
+                0 -> public?.invoke()
                 1 -> if (open(pl, room) != null) pass()
                 in 2 until 2 + joins.size -> if (join(pl, joins[i - 2])) pass()
             }

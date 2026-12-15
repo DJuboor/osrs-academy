@@ -50,9 +50,10 @@ import java.util.concurrent.TimeUnit
  * when only one paid); a withdrawal before the start, an entrant not in the world at it, and every bracket a restart
  * cut off owe their fees back. What is owed ([owed], kept in data/logs/live/tournaments.json) is paid into the
  * backpack whenever its character is in the world and not in a duel or a kit (a kit's backpack goes when the kit does).
- * A payout is written to the file as an intent before its coins go in ([intend]) and its mark ([PAID]) goes into the
- * character's own save with the coins ([land]); an intent still in the file at the start was cut off by a stop, and is
- * owed again unless the character's save holds its mark ([settle]): paid once, whichever save a stop beat.
+ * A payout is written to the file as an intent before its coins go in ([intend]), its mark ([PAID]) goes into the
+ * character's own save with the coins, written at once ([land]), and the intent leaves the file only once that save is
+ * on disk; an intent still in the file at the start was cut off by a stop, and is owed again unless the character's save
+ * holds its mark ([settle]): paid once, whichever save a stop beat.
  */
 object Tournaments {
     /** The registrars' rank caps, Registrar 1 to 5 (the fifth has none). */
@@ -158,8 +159,11 @@ object Tournaments {
     @Volatile internal var file = File("data/logs/live/tournaments.json")
     private val saver = Executors.newSingleThreadExecutor { r -> Thread(r, "tournaments").apply { isDaemon = true } }
 
-    /** A payout under way: its id ([PAID] in the character's save once its coins are there) and its coins. */
-    private class Payout(val id: Long, val n: Long)
+    /** A payout under way: its id ([PAID] in the character's save once its coins are there), its coins, and once they
+     *  are in the backpack the character's save that holds them ([land]). */
+    private class Payout(val id: Long, val n: Long, val saved: java.util.concurrent.Future<*>? = null)
+    /** The character's save written now, done once it is on disk (tests hold it back). */
+    @Volatile internal var characterSave: (Player) -> java.util.concurrent.Future<*>? = { core.game.node.entity.player.info.login.PlayerSaver(it).saveLater() }
     /** payouts written and not yet known to have landed, by character */
     private val paying = HashMap<String, Payout>()
     private var lastId = 0L
@@ -221,7 +225,7 @@ object Tournaments {
 
     /** Pays [p] what it is owed, as much as its backpack holds, unless it is in a duel or a kit. On the game thread. */
     fun pay(p: Player) {
-        settle(p)
+        if (!settle(p)) return
         val c = Live.key(p)
         val due = owed[c] ?: return
         if (!p.isActive || Seat.seated(p) || p.getExtension<DuelSession>(DuelSession::class.java) != null) return
@@ -244,23 +248,29 @@ object Tournaments {
         return id
     }
 
-    /** Payout [id]'s [n] coins go into [p]'s backpack with its mark, in one save of the character. */
+    /** Payout [id]'s [n] coins go into [p]'s backpack with its mark, in one save of the character written now. Its intent
+     *  stays in the file until that save is on disk ([settle]): a stop before it owes the coins again. */
     internal fun land(p: Player, id: Long, n: Long) {
         val c = Live.key(p)
-        paying.remove(c)
-        if (!p.inventory.add(Item(Items.COINS_995, n.toInt()))) { owe(c, n); save(); return }
+        if (!p.inventory.add(Item(Items.COINS_995, n.toInt()))) { paying.remove(c); owe(c, n); save(); return }
         p.setAttribute(PAID, id)
         paidOut += n
+        paying[c] = Payout(id, n, characterSave(p) ?: java.util.concurrent.CompletableFuture.completedFuture(Unit))
         save()
         p.sendMessage("The registrars pay you ${"%,d".format(n)} coins.")
     }
 
-    /** [p]'s payout a stop cut off (read from the file at the start): landed if its save holds the mark, else owed again. */
-    private fun settle(p: Player) {
+    /** [p]'s payout under way: one that landed leaves the file once the character's save holding it is on disk; one a
+     *  stop cut off (read from the file at the start) is landed if the save holds its mark, else owed again. False
+     *  while a landed one's save is still being written: no next payout until it is. */
+    private fun settle(p: Player): Boolean {
         val c = Live.key(p)
-        val x = paying.remove(c) ?: return
-        if (((p.getAttribute<Any?>(PAID, null) as? Number)?.toLong() ?: 0L) < x.id) owe(c, x.n)
+        val x = paying[c] ?: return true
+        if (x.saved != null && !x.saved.isDone) return false
+        paying.remove(c)
+        if (x.saved == null && ((p.getAttribute<Any?>(PAID, null) as? Number)?.toLong() ?: 0L) < x.id) owe(c, x.n)
         save()
+        return true
     }
 
     // ---- the brackets (game thread) ----

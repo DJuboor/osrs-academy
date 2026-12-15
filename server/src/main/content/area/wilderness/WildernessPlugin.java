@@ -90,6 +90,7 @@ public final class WildernessPlugin extends OptionHandler {
 			SceneryDefinition.forId(1765).getHandlers().put("option:climb-down", this);// ladder
 			SceneryDefinition.forId(1766).getHandlers().put("option:climb-up", this);// ladder
 			SceneryDefinition.forId(1816).getHandlers().put("option:pull", this);// kbd
+			SceneryDefinition.forId(1816).getHandlers().put("option:private", this);// academy: kbd's instance
 			SceneryDefinition.forId(1817).getHandlers().put("option:pull", this);// kbd
 			return this;
 		}
@@ -122,19 +123,28 @@ public final class WildernessPlugin extends OptionHandler {
 					break;
 				}
 				break;
+			case "private": // academy: the King Black Dragon lever's own option for an instance, as OSRS's
+				if (id == 1816 && player.getLocation().withinDistance(LOCATIONS[5])) {
+					content.boss.instances.BossInstances.INSTANCE.privately(player, content.boss.instances.BossInstances.INSTANCE.room("kbd"), () -> kotlin.Unit.INSTANCE);
+				}
+				break;
 			case "pull":
 				switch (id) {
 				case 1816:// kbd lever.
 					if (player.getLocation().withinDistance(LOCATIONS[5])) {
-						// academy: into the public lair or a private instance (content.boss.instances)
-						content.boss.instances.BossInstances.INSTANCE.door(player, content.boss.instances.BossInstances.INSTANCE.room("kbd"), () -> kotlin.Unit.INSTANCE, () -> {
+						kotlin.jvm.functions.Function0<kotlin.Unit> lair = () -> {
 							animate(player, 2140, false);
 							playAudio(player, Sounds.LEVER_2400);
 							player.getPacketDispatch().sendMessage("You pull the lever...");
 							player.getTeleporter().send(LOCATIONS[4], TeleportType.NORMAL, TeleportManager.WILDY_TELEPORT);
 							player.getPacketDispatch().sendMessage("... and teleport into the lair of the King Black Dragon!", 5);
 							return kotlin.Unit.INSTANCE;
-						});
+						};
+						content.boss.instances.BossInstances bi = content.boss.instances.BossInstances.INSTANCE;
+						// academy: a person's Pull is the public lair at once, as 2009's; a private instance is the lever's
+						// Private option (content.boss.instances). A playing agent or bot goes where its team is.
+						if (bi.automatic(player)) bi.door(player, bi.room("kbd"), () -> kotlin.Unit.INSTANCE, lair);
+						else if (!platform.live.Update.INSTANCE.refuse(player, "boss fights")) lair.invoke();
 					}
 					break;
 				case 1817:

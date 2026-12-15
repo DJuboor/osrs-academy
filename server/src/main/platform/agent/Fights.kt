@@ -109,6 +109,8 @@ object Fights {
         val policy: Boolean get() = boss != null || game != null
         @Volatile var ended: String? = null
         @Volatile var stop = false
+        /** why a stop from the world's side ended it ([dropped]), told in place of "stopped" */
+        @Volatile var reason: String? = null
         @Volatile var told = false // its end was shown on a tool result
         var ending = false
         @Volatile var started = System.currentTimeMillis()
@@ -171,7 +173,7 @@ object Fights {
 
     /** [s] ends ([why] unless it has a reason already): its policy seat freed, its record written on the game thread. */
     private fun end(s: Session, why: String) {
-        synchronized(s) { if (s.ending) return; s.ending = true; if (s.ended == null) s.ended = why }
+        synchronized(s) { if (s.ending) return; s.ending = true; if (s.ended == null) s.ended = s.reason ?: why }
         if (s.policy) policies.decrementAndGet()
         Waits.game { Repository.getPlayerByName(s.account)?.let { record(it, s) }; Unit }.whenComplete { _, _ -> s.done.complete(Unit) }
     }
@@ -182,6 +184,24 @@ object Fights {
         s.stop = true
         if (s.boss != null) try { Tools.all.first { it.name == "env_seat" }.run(mapOf("player" to account, "end" to true)) } catch (_: Exception) {}
         return s
+    }
+
+    /**
+     * A drop [g] landed on the floor for [p] (game thread): a rare one (the game's rare-drop flag, the drops the world
+     * announces) that [p]'s pack has no room for stops their session there and says so, so it lies where they stand,
+     * theirs to make room for and pick up before it turns public and decays; fought past, it was gone with the room. A
+     * common drop does not stop it: a full pack of food meets a boss's bones and hides on every kill.
+     */
+    fun dropped(p: Player, g: core.game.node.item.GroundItem) {
+        val account = platform.live.Live.key(p)
+        val s = sessions[account]?.takeIf { it.ended == null && !it.stop } ?: return
+        if (!g.definition.getConfiguration(core.game.system.config.ItemConfigParser.RARE_ITEM, false) || p.inventory.hasSpaceFor(g)) return
+        val why = "a ${g.name} dropped and your pack has no room for it: it lies at ${g.location.x}, ${g.location.y} " +
+            "for about ${core.tools.ticksToSeconds(g.decayTime - GameWorld.ticks) / 60 + 1} minutes; make room and pick it up"
+        s.reason = why; s.stop = true
+        core.api.sendMessage(p, "<col=ff0000>Your fight stops: ${why.replaceFirstChar { it.uppercase() }}.</col>")
+        // off the game thread: a seat's end waits for it
+        java.util.concurrent.ForkJoinPool.commonPool().execute { stop(account) }
     }
 
     /** Why [s] ends now by its own condition, or null. On the game thread. */
