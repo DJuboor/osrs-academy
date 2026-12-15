@@ -386,9 +386,10 @@ public class AiSpectatorPlugin extends Plugin
 		@Override
 		public void fleet()
 		{
-			if (client.getGameState() != GameState.LOGGED_IN)
+			String why = rt4.AcademyFleet.unavailable();
+			if (why != null)
 			{
-				agentsReport("Log in to see your characters in the Fleet view.");
+				agentsReport(why);
 				return;
 			}
 			clientThread.invokeLater(rt4.AcademyFleet::open);
@@ -397,9 +398,10 @@ public class AiSpectatorPlugin extends Plugin
 		@Override
 		public void bank()
 		{
-			if (client.getGameState() != GameState.LOGGED_IN)
+			String why = rt4.AcademyFleet.unavailable();
+			if (why != null)
 			{
-				agentsReport("Log in to see your characters' banks.");
+				agentsReport(why);
 				return;
 			}
 			clientThread.invokeLater(rt4.AcademyFleet::openBank);

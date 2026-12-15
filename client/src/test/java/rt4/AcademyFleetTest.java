@@ -3,11 +3,14 @@ package rt4;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-/** The Fleet view's arithmetic: its tiles in the world map's area, a dot's place in a tile, the bar's count. */
+/** The Fleet view's arithmetic: its tiles in the world map's area, a dot's place in a tile, the bar's count; where it
+ *  opens and whose feed it reads. */
 public class AcademyFleetTest {
 	/** The world map's area in the 993x768 window: 981x719 at 6,7. */
 	private static final int X = 6, Y = 7, W = 981, H = 719;
@@ -50,5 +53,22 @@ public class AcademyFleetTest {
 		// the surface map as the world map loads it: origin 2048,2496, 1856 wide, 1664 long
 		assertTrue(AcademyFleet.onMap(3222, 3218, 2048, 2496, 1856, 1664));
 		assertFalse("Lumbridge's cellar, 6400 north", AcademyFleet.onMap(3222, 9618, 2048, 2496, 1856, 1664));
+	}
+
+	@Test
+	public void itOpensInTheGameAndOnTheTitleScreenWithARememberedAccount() {
+		assertNull("in the game", AcademyFleet.unavailable(30, false));
+		assertNull("on the title screen, the account remembered", AcademyFleet.unavailable(10, true));
+		assertNotNull("on the title screen, no account remembered", AcademyFleet.unavailable(10, false));
+		assertNotNull("while the game loads", AcademyFleet.unavailable(25, true));
+	}
+
+	@Test
+	public void theFeedIsTheSessionsInTheGameAndTheTokensOffIt() {
+		AcademyAccounts.Account a = new AcademyAccounts.Account("Mod Main", "tok", 0L);
+		assertArrayEquals("in the game: the session key", new String[] {"walk_alt", null}, AcademyFleet.auth(true, false, "Walk Alt", a));
+		assertArrayEquals("on the title screen: the remembered account's token", new String[] {"mod_main", "tok"}, AcademyFleet.auth(false, false, null, a));
+		assertArrayEquals("watching: the token", new String[] {"mod_main", "tok"}, AcademyFleet.auth(true, true, "Walk Alt", a));
+		assertNull("off the game with nothing remembered", AcademyFleet.auth(false, false, null, null));
 	}
 }
