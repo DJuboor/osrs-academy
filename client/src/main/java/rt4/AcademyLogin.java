@@ -332,8 +332,12 @@ public final class AcademyLogin {
 		handleResume();
 		handleRejoin();
 		handleAi();
-		handleKeys();
-		handleClick();
+		if (AcademyFleet.onTitle()) { // the Fleet view covers the box: its keys and clicks
+			AcademyFleet.titleInput();
+		} else {
+			handleKeys();
+			handleClick();
+		}
 	}
 
 	/** The login a client update interrupted goes on by itself, if this computer holds the account's token (Remember me). */

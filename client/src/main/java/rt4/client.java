@@ -870,7 +870,9 @@ public final class client extends GameShell {
 		} else if (gameState == 5) {
 			LoadingBar.render(false, Fonts.b12Full);
 		} else if (gameState == 10) {
-			AcademyLogin.render(); // academy: the OSRS-style login in place of 530's title scroll
+			if (!AcademyFleet.drawTitle()) { // academy: the Fleet view over the title screen while it is open
+				AcademyLogin.render(); // academy: the OSRS-style login in place of 530's title scroll
+			}
 		} else if (gameState == 25 || gameState == 28) {
 			if (LoginManager.loadingScreenState == 1) {
 				if (peakMapFilesMissing < LoginManager.mapFilesMissingCount) {

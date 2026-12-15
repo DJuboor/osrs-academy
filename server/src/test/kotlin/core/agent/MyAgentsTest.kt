@@ -249,8 +249,9 @@ class MyAgentsTest {
                 val items = (m["items"] as List<Map<String, Any?>>).associateBy { (it["id"] as Long).toInt() }
                 assertEquals(setOf(995, 1333, 1), items.keys, "the account's own banks, nobody else's")
                 assertEquals(1500L, items[995]!!["total"]); assertEquals(3L, items[1333]!!["total"])
-                assertEquals(listOf(mapOf("character" to "zander@express", "count" to 1L), mapOf("character" to "woody_alt@express", "count" to 2L)), items[1333]!!["holders"])
-                assertEquals(listOf(mapOf("character" to "woody_alt@express", "count" to 3L)), items[1]!!["holders"])
+                fun who(id: Int) = (items[id]!!["holders"] as List<Map<String, Any?>>).map { it["character"] to it["count"] }
+                assertEquals(listOf("zander@express" to 1L, "woody_alt@express" to 2L), who(1333))
+                assertEquals(listOf("woody_alt@express" to 3L), who(1))
                 val chars = (m["characters"] as List<Map<String, Any?>>).associateBy { it["character"] }
                 assertEquals(true, chars["zander@express"]!!["live"]); assertEquals(false, chars["woody_alt@express"]!!["live"])
                 assertEquals(3L, m["kinds"]); assertEquals(3L, chars["woody_alt@express"]!!["kinds"])
@@ -264,6 +265,36 @@ class MyAgentsTest {
                 assertEquals(listOf(16_000L, 30_500L), (priced["characters"] as List<Map<String, Any?>>).map { it["value"] })
                 assertEquals(401, http("POST", "/api/agents/mine/bank", mapOf("player" to "zander", "token" to "wrong")).first)
             } }
+        } finally { alt.delete() }
+    }
+
+    /** Each holder says where the item sits in that character's own bank, as the game lays it out: its tab (1-9 the
+     *  player's tabs, 10 the main tab after them) and its slot; a live bank's and a save's alike. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun bankSaysWhereEachItemSitsInItsBank() {
+        val token = accounts()
+        val saves = File(core.ServerConstants.PLAYER_SAVE_PATH ?: "data/players").also { it.mkdirs() }
+        // woody_alt's save: scimitars in slot 0, its tab 1; coins in slot 2, the main tab's
+        val alt = File(saves, "woody_alt.json")
+        val tabs = (0..10).joinToString(",") { """{"index":"$it","startSlot":"${if (it <= 1) 0 else 2}"}""" }
+        alt.writeText("""{"skills":[],"core_data":{"inventory":[],"bank":[{"id":"1333","amount":"2","slot":"0"},{"id":"995","amount":"500","slot":"2"}],
+            "bankTabs":[$tabs],"equipment":[]}}""")
+        try {
+            TestUtils.getMockPlayer("zander").use { me ->
+                me.bank.add(core.game.node.item.Item(995, 1000)); me.bank.add(core.game.node.item.Item(1333, 1))
+                // the first slot in tab 1, the rest in the main tab
+                val starts = me.bank.tabStartSlot
+                for (t in starts.indices) starts[t] = if (t <= 1) 0 else 1
+                val first = me.bank.get(0).id
+                val (code, m) = http("POST", "/api/agents/mine/bank", mapOf("player" to "zander", "token" to token))
+                assertEquals(200, code, m.toString())
+                val items = (m["items"] as List<Map<String, Any?>>).associateBy { (it["id"] as Long).toInt() }
+                fun at(id: Int, who: String) = (items[id]!!["holders"] as List<Map<String, Any?>>).first { it["character"] == who }.let { it["tab"] to it["slot"] }
+                assertEquals(1L to 0L, at(first, "zander@express"), "live: its first slot, in tab 1")
+                assertEquals(10L to 1L, at(if (first == 995) 1333 else 995, "zander@express"), "live: the main tab's")
+                assertEquals(1L to 0L, at(1333, "woody_alt@express"), "saved: slot 0, tab 1")
+                assertEquals(10L to 2L, at(995, "woody_alt@express"), "saved: slot 2, the main tab")
+            }
         } finally { alt.delete() }
     }
 }

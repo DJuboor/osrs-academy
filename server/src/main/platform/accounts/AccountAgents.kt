@@ -255,8 +255,27 @@ object AccountAgents {
         Http.json(ex, mapOf(when (cmd) { AgentRuns.Cmd.STOP -> "stopping"; AgentRuns.Cmd.PAUSE -> "paused"; AgentRuns.Cmd.NONE -> "resumed" } to shown))
     }
 
-    /** One character's bank in this world: read [live] from the game, else from its save. */
-    class Bank(val name: String, val live: Boolean, val items: List<Pair<Int, Int>>)
+    /** One character's bank in this world: read [live] from the game, else from its save; [at]: where each item first
+     *  sits in it, {tab, slot} by item id (the tabs 1-9, then the main tab, 10, as the game lays the bank out). */
+    class Bank(val name: String, val live: Boolean, val items: List<Pair<Int, Int>>, val at: Map<Int, Pair<Int, Int>> = emptyMap())
+
+    /** The tab of [slot] for the tabs' first slots [starts], as BankContainer.getTabByItemSlot reads them. */
+    private fun tabOf(starts: IntArray, slot: Int): Int = starts.indices.lastOrNull { slot >= starts[it] } ?: 0
+
+    /** Where each item first sits in a save's bank: its items' slots and its tabs' first slots (PlayerSaver). */
+    private fun savedAt(save: java.io.File): Map<Int, Pair<Int, Int>> = try {
+        val data = (org.json.simple.JSONValue.parse(save.readText()) as Map<*, *>)["core_data"] as Map<*, *>
+        val starts = IntArray(core.game.container.impl.BankContainer.TAB_SIZE)
+        (data["bankTabs"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }.forEach { t ->
+            val i = t["index"].toString().toInt()
+            if (i in starts.indices) starts[i] = t["startSlot"].toString().toInt()
+        }
+        val out = LinkedHashMap<Int, Pair<Int, Int>>()
+        (data["bank"] as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }.mapNotNull { i ->
+            i["slot"]?.toString()?.toIntOrNull()?.let { slot -> i["id"].toString().toInt() to slot }
+        }.sortedBy { it.second }.forEach { (id, slot) -> out.putIfAbsent(id, tabOf(starts, slot) to slot) }
+        out
+    } catch (e: Exception) { emptyMap() }
 
     /**
      * The banks of [names] in this world: each online character's as the game holds it now, the others' from their saves
@@ -265,33 +284,38 @@ object AccountAgents {
      */
     fun banks(names: List<String>, saves: java.io.File = java.io.File(core.ServerConstants.PLAYER_SAVE_PATH ?: "data/players")): List<Bank> {
         val live = platform.agent.Agents.onGame {
-            names.distinct().mapNotNull { n -> core.game.world.repository.Repository.getPlayerByName(n)?.takeIf { it.isActive }
-                ?.let { p -> n to p.bank.toArray().filterNotNull().map { it.id to it.amount } } }.toMap()
+            names.distinct().mapNotNull { n -> core.game.world.repository.Repository.getPlayerByName(n)?.takeIf { it.isActive }?.let { p ->
+                val slots = p.bank.toArray()
+                val at = LinkedHashMap<Int, Pair<Int, Int>>()
+                slots.forEachIndexed { slot, it -> if (it != null) at.putIfAbsent(it.id, p.bank.getTabByItemSlot(slot) to slot) }
+                n to Bank(n, true, slots.filterNotNull().map { it.id to it.amount }, at)
+            } }.toMap()
         }.get(5, java.util.concurrent.TimeUnit.SECONDS)
         return names.distinct().mapNotNull { n ->
-            live[n]?.let { Bank(n, true, it) } ?: java.io.File(saves, "$n.json").takeIf { it.isFile }?.let(platform.live.Academy::saved)?.let { Bank(n, false, it.bank) }
+            live[n] ?: java.io.File(saves, "$n.json").takeIf { it.isFile }?.let { f -> platform.live.Academy.saved(f)?.let { Bank(n, false, it.bank, savedAt(f)) } }
         }
     }
 
     /**
      * The swarm bank (GET|POST /api/agents/mine/bank, the client's Fleet view): [banks] as one, valued at the exchange's
      * guide prices [guides] as the hiscores value wealth (platform.market.Prices.worth). Every item with its total, worth
-     * and holders (each character with its count, in [banks]' order), the most valuable first; each character's kinds and
+     * and holders (each character with its count and, where known, the item's tab and slot in its bank, in [banks]'
+     * order), the most valuable first; each character's kinds and
      * worth; and in all the kinds, the worth and how many kinds the exchange does not price (`unpriced`: worth 0).
      */
     fun bank(banks: List<Bank>, guides: Map<Int, Int>): Map<String, Any?> {
         val world = Characters.worldName(Characters.here())
-        val held = LinkedHashMap<Int, MutableList<Pair<String, Long>>>()
+        val held = LinkedHashMap<Int, MutableList<Map<String, Any?>>>()
         val per = banks.map { b ->
             val stacks = b.items.filter { it.second > 0 }.groupBy({ it.first }, { it.second.toLong() }).mapValues { it.value.sum() }
-            stacks.forEach { (id, n) -> held.getOrPut(id) { ArrayList() }.add("${b.name}@$world" to n) }
+            stacks.forEach { (id, n) -> held.getOrPut(id) { ArrayList() }.add(linkedMapOf("character" to "${b.name}@$world", "count" to n)
+                .also { h -> b.at[id]?.let { (tab, slot) -> h["tab"] = tab; h["slot"] = slot } }) }
             Triple(b, stacks, stacks.entries.sumOf { (id, n) -> platform.market.Prices.worth(listOf(id to 1), guides) * n })
         }
         val items = held.map { (id, holders) ->
-            val total = holders.sumOf { it.second }
+            val total = holders.sumOf { it["count"] as Long }
             linkedMapOf("id" to id, "name" to platform.live.Academy.itemName(id), "total" to total,
-                "value" to platform.market.Prices.worth(listOf(id to 1), guides) * total,
-                "holders" to holders.map { mapOf("character" to it.first, "count" to it.second) })
+                "value" to platform.market.Prices.worth(listOf(id to 1), guides) * total, "holders" to holders)
         }.sortedWith(compareByDescending<Map<String, Any?>> { it["value"] as Long }.thenBy { it["name"] as String })
         return linkedMapOf("world" to world, "kinds" to items.size, "value" to items.sumOf { it["value"] as Long },
             "unpriced" to items.count { it["value"] == 0L },

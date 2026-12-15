@@ -25,7 +25,10 @@ import java.util.function.Function;
  * is in danger. The map's bar holds the view's sizes and the count. A click on a tile watches that character, as its
  * row in the panel does. The surface map only: a character off it (a dungeon, a cellar) shows "Underground" and its
  * line in its tile, no map. The bar's Bank button (or the Agents panel's) shows the characters' banks as one in the
- * map's place (AcademyFleetBank); a size goes back to the tiles.
+ * map's place (AcademyFleetBank); a size goes back to the tiles. On the title screen, with the account remembered (its
+ * Remember-me token reads the feed, as the Agents panel's list there), the view covers the title screen with the surface
+ * map loaded from the cache as the world map loads it, the bar below with a Close; a click on a tile logs in watching
+ * that character, and any login ends the view.
  */
 public final class AcademyFleet {
 	private static final int WORLD_MAP = 755;
@@ -37,6 +40,8 @@ public final class AcademyFleet {
 	private static final float ZOOM = 8F;
 	/** The divider between tiles: the frame's border columns, dark, light edge, stone, stone, lit stone, dark. */
 	private static final int[] SEP = {0x312a1b, 0x756b59, 0x4e4836, 0x4e4836, 0x565040, 0x312a1b};
+	/** The bar's height under the tiles on the title screen, and its ground: the frame's stone. */
+	private static final int BAR_H = 32, STONE = 0x3e3529;
 	private static final int ORANGE = 0xff981f, YELLOW = 0xffff00, WHITE = 0xffffff, RED = 0xff0000, GREEN = 0x00ff00;
 	/** The orbs' sprites: the resizable layout's mirrored frame, the fills, the drained cover, the icons. */
 	private static final int ORB_FRAME = 1207, HP_FILL = 1208, PRAYER_FILL = 1209, ORB_EMPTY = 1245, HP_ICON = 1197, PRAYER_ICON = 1198;
@@ -78,6 +83,8 @@ public final class AcademyFleet {
 	public static volatile Function<AcademyAgents.Char, Object[]> status;
 
 	private static volatile boolean on;
+	/** The view covers the title screen, not the world map's window. */
+	private static volatile boolean title;
 	/** The Bank in the map's place, not the tiles. */
 	private static volatile boolean bank;
 	private static volatile List<Near> fleet = Collections.emptyList();
@@ -94,20 +101,41 @@ public final class AcademyFleet {
 	private static int[][] drawnTiles = new int[0][];
 	private static final List<Near> drawnFleet = new ArrayList<>();
 	private static final int BUTTON_W = 42, BUTTON_H = 26;
-	/** The bar's buttons: 2x2, 3x3, 4x4, then Bank. */
-	private static final int BANK_BUTTON = 3;
+	/** The bar's buttons: 2x2, 3x3, 4x4, then Bank; on the title screen Close at its right end. */
+	private static final int BANK_BUTTON = 3, CLOSE_BUTTON = 4, CLOSE_W = 52;
 	private static final Map<Integer, Sprite> sprites = new HashMap<>();
 	private static boolean spritesGl;
 
-	/** The Agents panel's Fleet view button: the world map opened as its orb opens it, with the view on. Client thread. */
+	/** Why the Agents panel's Fleet view and Bank buttons can't open the view now; null: they can. */
+	public static String unavailable() {
+		AcademyAccounts.Account a = AcademyLogin.remembered();
+		return unavailable(client.gameState, a != null && a.token != null);
+	}
+
+	/** In the game (state 30), or on the title screen (10) with an account remembered whose token reads the feed. */
+	static String unavailable(int gameState, boolean remembered) {
+		if (gameState == 30 || gameState == 10 && remembered) {
+			return null;
+		}
+		return gameState == 10 ? "Log in once with Remember me ticked to see your characters in the Fleet view." : "Wait for the game to load to open the Fleet view.";
+	}
+
+	/** The Agents panel's Fleet view button: the world map opened as its orb opens it, with the view on; on the title
+	 *  screen, the view over it. Client thread. */
 	public static void open() {
-		if (client.gameState != 30) {
+		if (unavailable() != null) {
 			return;
 		}
 		on = true;
 		bank = false;
 		seen = false;
 		openedAt = System.currentTimeMillis();
+		drawnTiles = new int[0][];
+		title = client.gameState == 10;
+		if (title) {
+			surface();
+			return;
+		}
 		if (InterfaceList.topLevelInterface == WORLD_MAP) {
 			return;
 		}
@@ -145,6 +173,11 @@ public final class AcademyFleet {
 		on = false;
 		bank = false;
 		AcademyFleetBank.typing = false;
+		if (title) {
+			title = false;
+			WorldMap.clear(false); // the map the title screen loaded: the game's window loads its own
+			return;
+		}
 		Component[] map = InterfaceList.components[WORLD_MAP];
 		if (map != null) {
 			for (int i : HIDDEN) {
@@ -159,11 +192,11 @@ public final class AcademyFleet {
 
 	/** In place of the map in its area x, y, w, h while the view is on: the tiles. False: the map as it is. */
 	static boolean render(int x, int y, int w, int h) {
-		if (!on || InterfaceList.topLevelInterface != WORLD_MAP || WorldMap.currentMap == null) {
+		if (!on || !title && InterfaceList.topLevelInterface != WORLD_MAP || WorldMap.currentMap == null) {
 			return false;
 		}
 		renderedLoop = client.loop;
-		Component[] map = InterfaceList.components[WORLD_MAP];
+		Component[] map = title ? null : InterfaceList.components[WORLD_MAP];
 		for (int i : HIDDEN) {
 			if (map != null && i < map.length && map[i] != null) {
 				map[i].hidden = true;
@@ -250,7 +283,7 @@ public final class AcademyFleet {
 			Fonts.p12Full.renderLeft(JagString.of(AcademyCharacters.shownName(n.name)), nx, y + 15, hover ? ORANGE : WHITE, 0);
 			Fonts.p12Full.renderLeft(JagString.of(danger ? n.hp + "/" + n.maxHp + " hitpoints" : (String) said[0]), x + 4, y + h - 5, danger ? RED : (Integer) said[1], 0);
 		}
-		int oy = y + (x + w == areaX + areaW && y == areaY ? 22 : 2); // below the map's Close in the top right tile
+		int oy = y + (!title && x + w == areaX + areaW && y == areaY ? 22 : 2); // below the map's Close in the top right tile
 		orb(x + w - ORB_W - 2, oy, n.hp, n.maxHp, HP_FILL, HP_ICON);
 		orb(x + w - ORB_W - 2, oy + ORB_H + 1, n.prayer, n.maxPrayer, PRAYER_FILL, PRAYER_ICON);
 		if (hover || danger) {
@@ -347,18 +380,26 @@ public final class AcademyFleet {
 
 	// ---- after the interfaces: the bar; clicks ----
 
+	/** The surface's map, whichever map the window named (none, opened from the panel; a dungeon's, below ground). */
+	private static void surface() {
+		rt4.Map surface = MapList.getContainingSource(3222, 3218);
+		if (surface != null && WorldMap.currentMap != surface) {
+			WorldMap.switchMap(surface.group);
+		}
+	}
+
 	/** After the interfaces: the map's bar with the view's sizes and the count; the view ends when the map has closed. */
 	public static void draw() {
 		if (!on) {
 			return;
 		}
+		if (title) {
+			off(); // the game began (a tile's watch, the panel, the title screen's own login): the title's view ends
+			return;
+		}
 		if (InterfaceList.topLevelInterface == WORLD_MAP) {
 			seen = true;
-			// the surface's map, whichever map the window named (none, opened from the panel; a dungeon's, below ground)
-			rt4.Map surface = MapList.getContainingSource(3222, 3218);
-			if (surface != null && WorldMap.currentMap != surface) {
-				WorldMap.switchMap(surface.group);
-			}
+			surface();
 		} else if (seen || System.currentTimeMillis() - openedAt > 20000) {
 			off(); // the map closed (its Close, a watch's login), or never opened (in combat)
 			return;
@@ -366,11 +407,63 @@ public final class AcademyFleet {
 		if (client.loop - renderedLoop > 10) {
 			return; // the map still loading
 		}
+		bar();
+	}
+
+	/**
+	 * On the title screen while the view is on, in place of the title screen's own (client.mainRedraw): the tiles, or the
+	 * Bank, over the canvas, the surface map loading first as the world map's window shows it, the bar below. False:
+	 * the title screen as ever.
+	 */
+	public static boolean drawTitle() {
+		if (!on || !title || GlRenderer.enabled) {
+			return false;
+		}
+		GameShell.fullRedraw = true;
+		int cw = GameShell.canvasWidth, ch = GameShell.canvasHeight, h = ch - BAR_H - SEP.length;
+		SoftwareRaster.resetClip();
+		fill(0, 0, cw, ch, STONE);
+		for (int c = 0; c < SEP.length; c++) {
+			fill(0, h + c, cw, 1, SEP[c]);
+		}
+		areaX = 0;
+		areaY = 0;
+		areaW = cw;
+		areaH = h;
+		WorldMap.render(0, 0, h, cw);
+		SoftwareRaster.resetClip();
+		bar();
+		return true;
+	}
+
+	/** On the title screen while the view covers it (AcademyLogin.update, in place of the box's own): the Bank's search
+	 *  takes the keys, else Esc closes the view; then the clicks. */
+	public static void titleInput() {
+		if (AcademyFleetBank.typing()) {
+			AcademyFleetBank.keys();
+		} else {
+			for (int i = 0; i < InterfaceList.keyQueueSize; i++) {
+				if (InterfaceList.keyCodes[i] == 13) {
+					off();
+				}
+			}
+			InterfaceList.keyQueueSize = 0;
+		}
+		click();
+	}
+
+	/** Whether the view covers the title screen. */
+	public static boolean onTitle() {
+		return on && title;
+	}
+
+	/** The bar under the area: "Fleet view", the sizes and Bank (Close on the title screen), and the count. */
+	private static void bar() {
 		Font f = Fonts.p12Full, b = Fonts.b12Full;
 		if (f == null || b == null) {
 			return;
 		}
-		int by = areaY + areaH + 3;
+		int by = barY();
 		b.renderLeft(JagString.of("Fleet view"), areaX + 14, by + 21, ORANGE, 0);
 		int[][] buttons = buttons();
 		int over = button(Mouse.lastMouseX, Mouse.lastMouseY);
@@ -382,10 +475,11 @@ public final class AcademyFleet {
 			fill(r[0], r[1] + r[3] - 1, r[2], 1, 0x312a1b);
 			fill(r[0] + r[2] - 1, r[1], 1, r[3], 0x312a1b);
 			int n = i + 2;
-			boolean lit = i == BANK_BUTTON ? bank : !bank && n == size;
-			f.renderCenter(JagString.of(i == BANK_BUTTON ? "Bank" : n + "x" + n), r[0] + r[2] / 2, r[1] + 18, lit || i == over ? WHITE : YELLOW, 0);
+			boolean lit = i == BANK_BUTTON ? bank : i < BANK_BUTTON && !bank && n == size;
+			String label = i == CLOSE_BUTTON ? "Close" : i == BANK_BUTTON ? "Bank" : n + "x" + n;
+			f.renderCenter(JagString.of(label), r[0] + r[2] / 2, r[1] + 18, lit || i == over ? WHITE : YELLOW, 0);
 		}
-		int[] last = buttons[buttons.length - 1];
+		int[] last = buttons[BANK_BUTTON];
 		if (bank) {
 			f.renderLeft(JagString.of(AcademyFleetBank.bank == null ? "Reading your banks..." : "Every bank of your characters in this world, read now"), last[0] + last[2] + 14, by + 21, YELLOW, 0);
 			return;
@@ -400,15 +494,24 @@ public final class AcademyFleet {
 		f.renderLeft(JagString.of(all.isEmpty() ? "None of your characters is in this world." : summary(all.size(), danger)), last[0] + last[2] + 14, by + 21, YELLOW, 0);
 	}
 
-	/** In the frame's clicks: a size, or a tile's character watched. */
+	/** In the frame's clicks: a size, or a tile's character watched; on the title screen Close. */
 	public static void click() {
-		if (bank && on && client.loop - renderedLoop <= 10) {
+		boolean drawn = on && client.loop - renderedLoop <= 10;
+		if (bank && drawn) {
 			AcademyFleetBank.wheel(MouseWheel.wheelRotation);
 		}
-		if (!on || client.loop - renderedLoop > 10 || Mouse.clickButton != 1 || Mouse.clickTime == handledClick) {
+		if (!on || Mouse.clickButton != 1 || Mouse.clickTime == handledClick) {
 			return;
 		}
 		int b = button(Mouse.clickX, Mouse.clickY);
+		if (b == CLOSE_BUTTON) { // the title screen's: the map may still be loading
+			handledClick = Mouse.clickTime;
+			off();
+			return;
+		}
+		if (!drawn) {
+			return;
+		}
 		if (b >= 0) {
 			handledClick = Mouse.clickTime;
 			if (b == BANK_BUTTON) {
@@ -430,9 +533,12 @@ public final class AcademyFleet {
 			Near n = drawnFleet.get(i);
 			if (n != null && in(t, Mouse.clickX, Mouse.clickY)) {
 				handledClick = Mouse.clickTime;
+				boolean onTitle = title;
 				off();
 				String said = AcademyWatch.watch(n.name, AcademyHop.currentWorld());
-				if (said != null) {
+				if (said != null && onTitle) {
+					AcademyLogin.setStatus(said);
+				} else if (said != null) {
 					AcademyRuneLite.gameMessage(said);
 				}
 				return;
@@ -440,11 +546,19 @@ public final class AcademyFleet {
 		}
 	}
 
+	/** The bar's top: in the map's window, under its area; on the title screen, under the divider. */
+	private static int barY() {
+		return areaY + areaH + (title ? SEP.length : 3);
+	}
+
 	private static int[][] buttons() {
-		int by = areaY + areaH + 3, x = areaX + 104;
-		int[][] out = new int[BANK_BUTTON + 1][];
+		int by = barY(), x = areaX + 104;
+		int[][] out = new int[title ? CLOSE_BUTTON + 1 : BANK_BUTTON + 1][];
 		for (int i = 0; i <= BANK_BUTTON; i++) {
 			out[i] = new int[] {x + i * (BUTTON_W + 6), by + 3, BUTTON_W, BUTTON_H};
+		}
+		if (title) {
+			out[CLOSE_BUTTON] = new int[] {areaX + areaW - CLOSE_W - 14, by + 3, CLOSE_W, BUTTON_H};
 		}
 		return out;
 	}
@@ -472,7 +586,7 @@ public final class AcademyFleet {
 	/** Asks the world for the feed now and then, on a thread of its own. */
 	private static void poll() {
 		long now = System.currentTimeMillis();
-		if (asking || now - askedAt < POLL_MS || PlayerList.self == null || PlayerList.self.username == null) {
+		if (asking || now - askedAt < POLL_MS) {
 			return;
 		}
 		asking = true;
@@ -494,16 +608,27 @@ public final class AcademyFleet {
 	/** Asks the world for [path] of the account's own (/api/agents/mine/...) on a thread of its own; [then] gets the
 	 *  answer's text, null when refused or unanswered. */
 	static void ask(String path, java.util.function.Consumer<String> then) {
-		if (PlayerList.self == null || PlayerList.self.username == null) {
+		boolean inGame = client.gameState == 30 && PlayerList.self != null && PlayerList.self.username != null;
+		String[] who = auth(inGame, AcademyWatch.on(), inGame ? PlayerList.self.username.toString() : null, AcademyLogin.remembered());
+		if (who == null) {
 			then.accept(null);
 			return;
 		}
-		String base = GlobalJsonConfig.agentUrl(), player = AcademyAccounts.key(PlayerList.self.username.toString());
-		AcademyAccounts.Account a = AcademyLogin.remembered();
-		String token = AcademyWatch.on() && a != null ? a.token : null;
-		Thread t = new Thread(() -> then.accept(fetch(base, token != null ? AcademyAccounts.key(a.name) : player, token, path)), "academy-fleet");
+		String base = GlobalJsonConfig.agentUrl();
+		Thread t = new Thread(() -> then.accept(fetch(base, who[0], who[1], path)), "academy-fleet");
 		t.setDaemon(true);
 		t.start();
+	}
+
+	/**
+	 * Who asks for the feed, {player, token}: the character played, with this login's session key (token null), in the
+	 * game; else the [remembered] account with its Remember-me token (the title screen, a watch); null: neither.
+	 */
+	static String[] auth(boolean inGame, boolean watching, String self, AcademyAccounts.Account remembered) {
+		if (inGame && !watching && self != null) {
+			return new String[] {AcademyAccounts.key(self), null};
+		}
+		return remembered != null && remembered.token != null ? new String[] {AcademyAccounts.key(remembered.name), remembered.token} : null;
 	}
 
 	/** The world's [path] for [player]: with this login's session key, or the Remember-me [token]; null when refused. */

@@ -151,11 +151,12 @@ public class WorldMap {
 				targetZoom = 8.0F;
 			}
 
-			@Pc(144) int playerX = (PlayerList.self.xFine >> 7) + Camera.originX - originX;
+			// academy: no player on the title screen (the Fleet view loads the map there): the map's own start
+			@Pc(144) int playerX = PlayerList.self == null ? -1 : (PlayerList.self.xFine >> 7) + Camera.originX - originX;
 			@Pc(153) int viewXInit = playerX + (int) (Math.random() * 10.0D) - 5;
-			@Pc(168) int playerY = originY + length - Camera.originY - (PlayerList.self.yFine >> 7) - 1;
+			@Pc(168) int playerY = PlayerList.self == null ? -1 : originY + length - Camera.originY - (PlayerList.self.yFine >> 7) - 1;
 			@Pc(177) int viewYInit = playerY + (int) (Math.random() * 10.0D) - 5;
-			if (viewXInit >= 0 && width > viewXInit && viewYInit >= 0 && viewYInit < length) {
+			if (PlayerList.self != null && viewXInit >= 0 && width > viewXInit && viewYInit >= 0 && viewYInit < length) {
 				viewX = viewXInit;
 				viewY = viewYInit;
 			} else {
