@@ -85,12 +85,14 @@ public final class AcademyBankWorn {
 			&& (VarpDomain.varp[VARP_ACADEMY] & BANK_BIT) != 0 && VarpDomain.varp[VARP_BAR] == 1 && AcademyBank.barEnabled;
 	}
 
-	/** Puts a button's face, icon (inset by [inset]) and hit at x, y. */
-	static void button(Component face, Component icon, Component hit, int x, int y, int inset) {
+	/** Puts a button's face and hit, [size] square, at x, y, and its icon centred on the face. */
+	static void button(Component face, Component icon, Component hit, int x, int y, int size) {
 		face.x = face.baseX = hit.x = hit.baseX = x;
 		face.y = face.baseY = hit.y = hit.baseY = y;
-		icon.x = icon.baseX = x + inset;
-		icon.y = icon.baseY = y + 4;
+		face.width = face.baseWidth = hit.width = hit.baseWidth = size;
+		face.height = face.baseHeight = hit.height = hit.baseHeight = size;
+		icon.x = icon.baseX = x + (size - icon.width) / 2;
+		icon.y = icon.baseY = y + (size - icon.height) / 2;
 	}
 
 	/** Every frame the bank is up: the button, the count's place, and the panel over the grid while it is shown. */
@@ -116,12 +118,11 @@ public final class AcademyBankWorn {
 		boolean covered = AcademyBankPresets.covering(); // a preset's preview or the icon picker stands in place of the grid
 		toggle.hidden = toggleFace.hidden = toggleIcon.hidden = covered;
 		sort.hidden = sortFace.hidden = sortIcon.hidden = covered;
-		button(toggleFace, toggleIcon, toggle, l.worn, 43, 1);
-		toggleIcon.y = toggleIcon.baseY = 43;
-		button(sortFace, sortIcon, sort, l.sort, AcademyBank.BAR_Y + grow, 4); // in the bar, beside Search
+		button(toggleFace, toggleIcon, toggle, l.worn, 43, BUTTON);
+		button(sortFace, sortIcon, sort, l.sort + (BUTTON - AcademyBank.SMALL) / 2, AcademyBank.BAR_TOP + grow, AcademyBank.SMALL); // in the bar, beside Search
 		int tab = VarpDomain.getVarbit(VARBIT_TAB) - 1;
 		sort.ops[0] = JagString.of(tab >= 1 && tab <= 9 ? "Sort tab" : "Sort bank");
-		sortFace.spriteId = AcademyOsrsUi.osrs(ui.over(sort) ? AcademyOsrsUi.BUTTON_SELECTED : AcademyOsrsUi.BUTTON);
+		sortFace.spriteId = AcademyBank.smallFace(ui.over(sort));
 		boolean open = VarpDomain.varp[VARP_OPEN] == 1 && !covered;
 		boolean potions = AcademyPotionStore.update(all, covered); // the potion storage open over the grid
 		panel.hidden = back.hidden = !open;
