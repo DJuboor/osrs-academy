@@ -172,9 +172,13 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
      *  the camera and how far the wheel turned; it returns true when it took the wheel (an orbit's zoom). [drawn] runs
      *  once the frame is drawn (the names over heads). */
     academyLive?: { update(deltaTime: number, moved: boolean, wheelDelta: number): boolean; drawn(): void };
-    /** academy: no squares queued while set (a replay until its camera stands at the fight: the squares where the
-     *  camera waited would load first and the fight's own last). */
-    academyHoldMaps: boolean = false;
+    /** academy: no squares queued while set (a replay until its camera stands at the fight, the live map until it knows
+     *  where a followed player is: the squares where the camera waited would load first and those looked at last). The
+     *  page sets [academyHoldAtFirst] before the viewer is made, which queues the squares around its first camera. */
+    static academyHoldAtFirst = false;
+    academyHoldMaps: boolean = WebGLMapViewerRenderer.academyHoldAtFirst;
+    /** academy: each square's load waiting for a worker, so one out of reach is called off before it starts. */
+    private academyLoads = new Map<number, { cancel(): void }>();
 
     // State
     lastClientTick: number = 0;
@@ -192,6 +196,11 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
 
     constructor(public mapViewer: MapViewer) {
         super(mapViewer);
+        this.mapManager.academyCancel = (mapX, mapY) => {
+            const id = getMapSquareId(mapX, mapY);
+            this.academyLoads.get(id)?.cancel(); // nothing once a worker has it: it lands and is unloaded with the rest
+            this.academyLoads.delete(id);
+        };
         this.interactions = new Array(INTERACT_BUFFER_COUNT);
         for (let i = 0; i < INTERACT_BUFFER_COUNT; i++) {
             this.interactions[i] = new Interactions(INTERACTION_RADIUS);
@@ -669,8 +678,20 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         };
     }
 
+    /** academy: a square's ground first (its map files decoded: tiles, underlays and overlays), drawn while its locs'
+     *  models are fetched and built, then the whole square in its place. */
     override async queueLoadMap(mapX: number, mapY: number): Promise<void> {
-        const mapData = await this.mapViewer.workerPool.queueLoad<
+        const ground = await this.academyLoad(mapX, mapY, true);
+        if (!ground) return this.mapManager.addInvalidMap(mapX, mapY);
+        if (!this.isValidMapData(ground)) return;
+        this.mapsToLoad.push(ground);
+        const whole = await this.academyLoad(mapX, mapY, false);
+        if (whole && this.isValidMapData(whole)) this.mapsToLoad.push(whole);
+    }
+
+    private async academyLoad(mapX: number, mapY: number, ground: boolean): Promise<SdMapData | undefined> {
+        const id = getMapSquareId(mapX, mapY);
+        const task = this.mapViewer.workerPool.queueLoad<
             SdMapLoaderInput,
             SdMapData | undefined,
             SdMapDataLoader
@@ -685,14 +706,13 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             loadedTextureIds: this.loadedTextureIds,
             academyChunks: this.academyChunksAbout(mapX, mapY),
             academyScenery: this.academyChunksAbout(mapX, mapY) ? this.academyScenery : this.academyLocsAbout(mapX, mapY),
+            academyGround: ground,
         });
-
-        if (mapData) {
-            if (this.isValidMapData(mapData)) {
-                this.mapsToLoad.push(mapData);
-            }
-        } else {
-            this.mapManager.addInvalidMap(mapX, mapY);
+        this.academyLoads.set(id, task);
+        try {
+            return await task; // a load called off never settles
+        } finally {
+            if (this.academyLoads.get(id) === task) this.academyLoads.delete(id);
         }
     }
 
@@ -707,6 +727,8 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         time: number,
     ): void {
         const { mapX, mapY } = mapData;
+        // a whole square whose ground went meanwhile (out of reach) is not brought back
+        if (!mapData.academyGround && !this.mapManager.getMap(mapX, mapY)) return;
 
         this.mapViewer.setMapImageUrl(
             mapX,

@@ -68,6 +68,9 @@ async function load(say: (percent: number) => void): Promise<Loaded> {
         fetchNpcSpawns(getNpcSpawnsUrl(info)),
     ]);
     WebGLMapViewerRenderer.academyLoadNpcs = false; // the players are the feed's; the viewer's spawn list stays out
+    // a followed player's link loads no squares until the roster says where they are (LiveMap.releaseHold)
+    const q = new URLSearchParams(window.location.search);
+    WebGLMapViewerRenderer.academyHoldAtFirst = !!q.get("follow") && !q.get("replay");
     const mapViewer = new MapViewer(workerPool, cacheList, objSpawns, npcSpawns, NO_CACHE, WEBGL, cache);
     mapViewer.init();
     mapViewer.tooltips = false;
@@ -292,6 +295,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                 />
             </div>
             {replay && <SceneLoading key={replay.id} replay={replay} />}
+            {live && !replay && <GroundLoading live={live} />}
             {replay && <ReplayBar replay={replay} />}
             {replay && <ReplayNpcs replay={replay} />}
             {live && (
@@ -373,6 +377,16 @@ function SceneLoading({ replay }: { replay: Replay }): JSX.Element | null {
         return () => clearInterval(id);
     }, [replay]);
     return ready ? null : <LoadingBox percent={replay.loadPercent()} />;
+}
+
+/** [LoadingBox] while the ground the camera looks at is not drawn yet. */
+function GroundLoading({ live }: { live: LiveMap }): JSX.Element | null {
+    const [shown, setShown] = useState(true);
+    useEffect(() => {
+        const id = setInterval(() => setShown(live.groundShown()), 200);
+        return () => clearInterval(id);
+    }, [live]);
+    return shown ? null : <LoadingBox />;
 }
 
 /** rs-world's Live panel: the world (Express, Normal, Quest) and how far behind it is, who is online, find a player,

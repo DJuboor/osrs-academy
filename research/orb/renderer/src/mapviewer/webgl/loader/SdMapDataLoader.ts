@@ -32,7 +32,7 @@ import {
 } from "../buffer/SceneBuffer";
 import { LocAnimatedGroup } from "../loc/LocAnimatedGroup";
 import { SceneLocEntity } from "../loc/SceneLocEntity";
-import { getSceneLocs, isLowDetail } from "../loc/SceneLocs";
+import { SceneLocs, getSceneLocs, isLowDetail } from "../loc/SceneLocs";
 import { createNpcDatas } from "../npc/NpcData";
 import { NpcSpawnGroup } from "../npc/NpcSpawnGroup";
 import { SdMapData } from "./SdMapData";
@@ -572,6 +572,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
             loadedTextureIds,
             academyChunks,
             academyScenery,
+            academyGround,
         }: SdMapLoaderInput,
     ): Promise<RenderDataResult<SdMapData | undefined>> {
         console.time(`load map ${mapX},${mapY}`);
@@ -607,6 +608,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
         if (remote) {
             const dry = () => {
                 const s = state.sceneBuilder.buildScene(baseX, baseY, mapSize, mapSize, smoothTerrain, undefined, academyChunks, academyScenery);
+                if (academyGround) return; // the map files alone: the locs' models are the whole square's
                 const l = getSceneLocs(locTypeLoader, s, borderSize, maxLevel);
                 addLocEntities(state.sceneBuilder.centerLocHeightWithSize, locModelLoader, varManager, s, l.locs,
                     new SceneBuffer(textureLoader, textureIdIndexMap, 1000), l.locEntities);
@@ -629,7 +631,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
         const sceneBuf = new SceneBuffer(textureLoader, textureIdIndexMap, 100000);
         sceneBuf.addTerrain(scene, borderSize, maxLevel);
 
-        const sceneLocs = getSceneLocs(locTypeLoader, scene, borderSize, maxLevel);
+        const sceneLocs: SceneLocs = academyGround ? { locs: [], locEntities: [] } : getSceneLocs(locTypeLoader, scene, borderSize, maxLevel);
         const sceneModels = sceneLocs.locs;
 
         // Create loc animated groups and add transformed locs
@@ -643,7 +645,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
             sceneLocs.locEntities,
         );
 
-        if (loadObjs) {
+        if (loadObjs && !academyGround) {
             const objSpawns = getMapObjSpawns(state.objSpawns, maxLevel, mapX, mapY);
             createObjSceneModels(objModelLoader, sceneModels, scene, borderSize, objSpawns);
         }
@@ -657,7 +659,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
         // Npcs
 
         let npcSpawns: NpcSpawn[] = [];
-        if (loadNpcs) {
+        if (loadNpcs && !academyGround) {
             const cacheNpcSpawns = state.sceneBuilder.decodeNpcSpawns(
                 scene,
                 borderSize,
@@ -827,6 +829,7 @@ export class SdMapDataLoader implements RenderDataLoader<SdMapLoaderInput, SdMap
 
                 cacheName: state.cache.info.name,
                 academyLocs: sceneModels.length,
+                academyGround,
 
                 maxLevel,
                 loadObjs,
