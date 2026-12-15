@@ -199,14 +199,17 @@
     height: 18px;
 }
 
+/* the numbers take their own width (1200/1200 whole), the bar what is left */
 .rp-meter .live-value {
-    width: 48px;
+    min-width: 48px;
     text-align: right;
     flex: none;
+    white-space: nowrap;
 }
 
 .rp-track {
     flex: 1;
+    min-width: 24px;
     height: 7px;
     background: #9f1f1f;
     border: 1px solid #000;
@@ -392,8 +395,8 @@
 
 /* a boss's NPCs: a name and its hitpoints on one line */
 .rp-npc .rp-name {
-    width: 46%;
-    flex: none;
+    flex: 0 1 46%;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -403,6 +406,18 @@
     padding: 2px 4px 0;
     margin-top: 2px;
     border-top: 1px solid #3e3529;
+}
+
+/* a task's picks: its icon and name over them, each pick indented under it */
+.rp-task {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #ff981f;
+}
+
+.rp-pick {
+    padding-left: 12px;
 }
 
 .rp-row {

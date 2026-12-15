@@ -144,7 +144,7 @@ class LeagueReplaysTest {
         val picks = JSONValue.parse(get("/api/league/replays?view=picks").second) as Map<String, Any?>
         val item = (picks["items"] as List<Map<String, Any?>>).single()
         assertEquals(mapOf("id" to "f-league-1", "title" to "iron clad beat Scripted bots", "why" to "closest", "icon" to 4151L, "arena" to "duel-kits",
-            "a" to "iron clad", "b" to "Scripted bots", "winner" to "iron clad", "at" to at, "ticks" to 120L), item)
+            "a" to "iron clad", "b" to "Scripted bots", "winner" to "iron clad", "at" to at, "ticks" to 120L, "left" to 4L), item)
         assertEquals(emptyList<Any>(), picks["live"])
         val bot = JSONValue.parse(get("/api/league/replays?view=bot&name=Iron%20Clad").second) as Map<String, Any?>
         assertEquals(listOf("latest"), (bot["items"] as List<Map<String, Any?>>).map { it["why"] })

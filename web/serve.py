@@ -14,6 +14,8 @@ A ranking or page a world answered stays as it was while that world is down (res
                                                       live rating and season fit, its declared model, harness and spend, its replays on
                                                       the map; its rows as a board and the latest matches a pairing
     GET  /api/league                                  the Bench's board (league.json beside this file, `just bench` refits it)
+    GET  /api/league/releases                         the released RL checkpoints' versions ({"<run>/<update>": "1.0.0"}:
+                                                      research/rl/league/releases.json), which the map names them by
     GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
                                                       a bracket, the Bench's leaders or one bot's
     GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay)
@@ -81,6 +83,8 @@ from urllib.request import Request, urlopen
 
 log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
+# the released RL checkpoints by version: beside this file in the image, the tree's own here
+RELEASES = (HERE / "releases.json", HERE.parent / "research/rl/league/releases.json")
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
@@ -157,17 +161,17 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
           "corp": ("Corporeal Beast", "kill in a trip, a party of five"), "gear": ("Any gear", "the league's held-out-gear column"),
           "botgear": ("Any gear against bots", "the same against the scripted bots")}
 # the League's sixteen tasks in their four groups, as the board orders its columns and the task cards show them: a task's
-# key (league.json's), its name, its icon (an item sprite) and what its rating measures
+# key (league.json's, and its icon's name: /sprite/task/<key>.png), its name and what its rating measures
 TASK_GROUPS = (
-    ("Solo PvP", (("duel-kits", "Duel kits", 4151, "wins, both sides in one kit"), ("duel-byok", "Your own kit", 995, "wins, a sealed kit in a GE budget"),
-                  ("fight-pit", "Fight Pit", 6523, "placement, four in the pit"), ("bounty-hunter", "Bounty Hunter", 5698, "wins"),
-                  ("wilderness", "Wilderness", 4675, "wins"), ("fist-of-guthix", "Fist of Guthix", 12852, "points a game"))),
-    ("Solo PvE", (("jad", "Fight Caves", 6570, "waves to Jad, faster for a kill"), ("graardor", "Graardor", 11724, "kills an hour"),
-                  ("zilyana", "Zilyana", 11730, "kills an hour"), ("zuk", "Inferno", 6568, "waves to Zuk, faster for a kill"))),
-    ("Team PvP", (("clan-wars", "Clan Wars", 4315, "wins; team of 20"), ("castle-wars", "Castle Wars", 4037, "wins, then captures; team of 20"),
-                  ("stealing-creation", "Stealing Creation", 14107, "wins, then points; team of 20"))),
-    ("Team PvE", (("corp", "Corp", 13742, "kills, team of four"), ("kalphite-king", "Kalphite King", 16301, "kills, team of four"),
-                  ("rise-of-the-six", "Rise of the Six", 4718, "kills, team of four"))),
+    ("Solo PvP", (("duel-kits", "Duel kits", "wins, both sides in one kit"), ("duel-byok", "Your own kit", "wins, a sealed kit in a GE budget"),
+                  ("fight-pit", "Fight Pit", "placement, four in the pit"), ("bounty-hunter", "Bounty Hunter", "wins"),
+                  ("wilderness", "Wilderness", "wins"), ("fist-of-guthix", "Fist of Guthix", "points a game"))),
+    ("Solo PvE", (("jad", "Fight Caves", "waves to Jad, faster for a kill"), ("graardor", "Graardor", "kills an hour"),
+                  ("zilyana", "Zilyana", "kills an hour"), ("zuk", "Inferno", "waves to Zuk, faster for a kill"))),
+    ("Team PvP", (("clan-wars", "Clan Wars", "wins; team of 20"), ("castle-wars", "Castle Wars", "wins, then captures; team of 20"),
+                  ("stealing-creation", "Stealing Creation", "wins, then points; team of 20"))),
+    ("Team PvE", (("corp", "Corp", "kills, team of four"), ("kalphite-king", "Kalphite King", "kills, team of four"),
+                  ("rise-of-the-six", "Rise of the Six", "kills, team of four"))),
 )
 LOGOS = {"claude": "/static/logos/claude.svg"}  # a model family (in its id) -> its maker's logo, as the results show it
 OWN_KIT = "duel-byok"  # the board's column for the Ladder's own-kit ladders (duel-byok/<budget>/<build>)
@@ -1298,7 +1302,7 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
     order = task_order()
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or order
     meta = {t[0]: t for _, ts in TASK_GROUPS for t in ts}
-    head = "".join(f'<th scope="col" title="{e(meta[t][1])}"><img src="/sprite/item/{meta[t][2]}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
+    head = "".join(f'<th scope="col" title="{e(meta[t][1])}"><img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
                    if t in meta else f'<th scope="col">{e(t)}</th>' for t in tasks)
     cols = {t: [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
     means = [r["headline"] for r in rows]
@@ -1372,8 +1376,8 @@ def task_cards(board: dict) -> str:
             for t, x in (r.get("tasks") or {}).items():
                 if x and x.get("rating") is not None and x["rating"] > top.get(t, (None, float("-inf")))[1]:
                     top[t] = (r["name"], x["rating"])
-    card = lambda key, name, icon, what: (f'<li data-task="{e(key)}"{f' data-bot="{e(top[key][0])}"' if key in top else ""}>'
-                                          f'<img src="/sprite/item/{icon}.png" alt="" width="36" height="32"><b>{e(name)}</b><span class="dim">{e(what)}</span></li>')
+    card = lambda key, name, what: (f'<li data-task="{e(key)}"{f' data-bot="{e(top[key][0])}"' if key in top else ""}>'
+                                    f'<img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32"><b>{e(name)}</b><span class="dim">{e(what)}</span></li>')
     return '<div class="lg-groups">' + "".join(f'<div><h3 class="lg-group">{g}</h3><ul class="lg-cards">{"".join(card(*t) for t in tasks)}</ul></div>'
                                                for g, tasks in TASK_GROUPS) + "</div>"
 
@@ -1551,6 +1555,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(*self.site.ladder(q), "max-age=15")
             if path == "/api/league":
                 return self.json(200, league_board(HERE / "league.json"), "max-age=60")
+            if path == "/api/league/releases":
+                found = next((p for p in RELEASES if p.is_file()), None)
+                return self.json(200, json.loads(found.read_text()) if found else {}, "max-age=300")
             if path == "/api/downloads":
                 return self.json(200, self.site.downloads(), "max-age=60")
             if path == "/api/name":

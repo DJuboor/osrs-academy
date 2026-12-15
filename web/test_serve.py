@@ -216,6 +216,9 @@ def test_the_tasks_are_four_groups_with_no_minigames_and_each_card_names_its_bes
     cards = serve.task_cards(board)
     assert '<li data-task="jad" data-bot="a@max">' in cards and '<li data-task="corp" data-bot="b@max">' in cards and '<li data-task="zuk">' in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
+    # And each task's card shows the task's own icon, one for every task
+    assert '<img src="/sprite/task/zuk.png"' in cards
+    assert all((serve.HERE.parent / f"server/data/academy/sprites/task/{t}.png").is_file() for t in serve.task_order())
 
 
 def test_the_ladder_is_the_home_worlds_tables_with_replays_on_the_map():
@@ -770,6 +773,11 @@ def test_files_stay_inside_their_folders_and_an_unknown_path_is_a_404(base):
     assert ask(base + "/static/../serve.py")[0] == 404
     assert ask(base + "/static/%2e%2e/serve.py")[0] == 404
     assert ask(base + "/nothing")[0] == 404
+
+
+def test_the_rl_releases_are_named_by_version(base):
+    # The map names a released checkpoint by its version, as research/rl/league/releases.json has it
+    assert json.loads(ask(base + "/api/league/releases")[2])["r39-v4p-s2/u01114"] == "1.0.0"
 
 
 def test_the_signup_route_takes_small_json_only(base):

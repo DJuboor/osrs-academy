@@ -3,11 +3,6 @@
     color: #ff981f;
 }
 
-.info-popup p {
-    margin: 6px 0;
-    line-height: 1.15;
-}
-
 .info-title {
     display: flex;
     justify-content: space-between;
@@ -26,26 +21,24 @@
     color: #ffff00;
 }
 
-.info-popup a {
-    color: #ffffff;
-    text-decoration: none;
+
+/* the keys: each key in yellow, what it does beside it */
+.info-keys {
+    margin: 4px 0 0;
 }
 
-.info-popup a:hover {
-    color: #ffff00;
-    text-decoration: underline;
-}
-
-.info-links {
+.info-keys div {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    border-top: 1px solid #3e3529;
-    padding-top: 4px;
+    gap: 8px;
+    line-height: 1.25;
 }
 
-.info-label {
-    display: inline-block;
-    width: 80px;
-    color: #9f9f9f;
+.info-keys dt {
+    width: 84px;
+    flex: none;
+    color: #ffff00;
+}
+
+.info-keys dd {
+    margin: 0;
 }

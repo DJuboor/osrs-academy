@@ -21,9 +21,11 @@ residents.yaml
 /db
 client
 research
-# but the orb's renderer and the panels' layout, which the website's live map is built from
+# but the orb's renderer and the panels' layout, which the website's live map is built from, and the RL releases'
+# versions it names checkpoints by
 !research/orb/renderer
 !research/orb/web/ifaces.js
+!research/rl/league/releases.json
 research/orb/renderer/node_modules
 research/orb/renderer/build
 research/orb/renderer/build-map

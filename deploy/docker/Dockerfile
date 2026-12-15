@@ -138,6 +138,7 @@ WORKDIR /app
 COPY server/data/academy/sprites/ui /sprites/ui
 COPY server/data/academy/sprites/item /sprites/item
 COPY server/data/academy/sprites/map /sprites/map
+COPY server/data/academy/sprites/task /sprites/task
 COPY server/data/academy/fonts /fonts
 COPY server/data/cache /data/cache
 COPY server/data/configs/xteas.json /data/configs/xteas.json
@@ -147,6 +148,7 @@ COPY web/serve.py ./
 COPY web/pages ./pages
 COPY web/static ./static
 COPY web/credits.json web/league.json ./
+COPY research/rl/league/releases.json ./releases.json
 EXPOSE 7850
 USER nobody
 CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--status", "/status/status.json", "--cache", "/data/cache", "--orb", "/orb", "--hostagent", "/hostagent/hostagent.sock", "--port", "7850"]
