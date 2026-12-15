@@ -1,5 +1,7 @@
 package core.agent
 
+import MockPlayer
+import MockSession
 import TestUtils
 import org.json.simple.JSONValue
 import org.junit.jupiter.api.AfterEach
@@ -176,5 +178,55 @@ class MyAgentsTest {
             val quest = chars(http("POST", "/api/agents/mine", mapOf("player" to "zander", "token" to token)).second, "own").first { it["character"] == "zander@quest" }
             assertEquals(null, quest["hp"], "another world's live state is not this world's to say")
         }
+    }
+
+    private fun messages(p: MockPlayer): List<String> = core.net.packet.PacketWriteQueue.flush().let { (p.details.session as MockSession).getPacketsWithOpcode(70).map { String(it, Charsets.ISO_8859_1) } }
+
+    /** The account's other characters' level-ups and low hitpoints reach its own session as game messages; the character
+     *  itself is not told. */
+    @Test fun alertsReachTheOwnersSession() {
+        accounts()
+        TestUtils.getMockPlayer("zander").use { me -> TestUtils.getMockPlayer("woody_alt").use { alt ->
+            platform.live.FleetAlerts.tick() // the first look: nothing to compare
+            alt.skills.addExperience(core.game.node.entity.skill.Skills.WOODCUTTING, 2000.0)
+            alt.skills.lifepoints = 2
+            platform.live.FleetAlerts.tick()
+            val said = messages(me)
+            assertTrue(said.any { "Woody Alt advanced a Woodcutting level: ${alt.skills.getStaticLevel(core.game.node.entity.skill.Skills.WOODCUTTING)}." in it }, said.toString())
+            assertTrue(said.any { "Woody Alt's hitpoints are low: 2/${alt.skills.maximumLifepoints}." in it }, said.toString())
+            platform.live.FleetAlerts.tick()
+            assertEquals(said.size, messages(me).size, "each told once")
+            assertTrue(messages(alt).none { "Woody Alt" in it }, "the character itself is not told")
+        } }
+    }
+
+    /** The Fleet view's feed: each of the account's characters in this world, live, with the players and NPCs about it
+     *  and what it fights, as offsets from its tile; nobody else's characters. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun nearSaysWhereEachOwnCharacterIsAndWhatIsAbout() {
+        val token = accounts()
+        TestUtils.getMockPlayer("zander").use { me -> TestUtils.getMockPlayer("woody_alt").use { alt ->
+        TestUtils.getMockPlayer("stranger").use { other -> TestUtils.getMockPlayer("woox").use { _ ->
+            me.location = core.game.world.map.Location.create(3222, 3218, 0)
+            alt.location = core.game.world.map.Location.create(3100, 3300, 0)
+            other.location = core.game.world.map.Location.create(3103, 3298, 0)
+            val cow = core.game.node.entity.npc.NPC(81, core.game.world.map.Location.create(3101, 3301, 0)).also { it.isWalks = false; it.init() }
+            try {
+                alt.properties.combatPulse.setVictim(cow)
+                alt.skills.lifepoints = 3
+                val (code, m) = http("POST", "/api/agents/mine/near", mapOf("player" to "zander", "token" to token))
+                assertEquals(200, code, m.toString())
+                val chars = m["characters"] as List<Map<String, Any?>>
+                assertEquals(listOf("woody_alt@express", "zander@express"), chars.map { it["character"] as String }.sorted(), "the account's own here, nobody else's")
+                val a = chars.first { it["character"] == "woody_alt@express" }
+                assertEquals(listOf(3100L, 3300L, 0L), listOf(a["x"], a["y"], a["z"]))
+                assertEquals(3L, a["hp"]); assertEquals(alt.skills.maximumLifepoints.toLong(), a["maxHp"])
+                assertTrue("prayer" in a && "maxPrayer" in a, a.toString())
+                assertEquals(listOf(listOf(3L, -2L)), a["players"], "the stranger, three east and two south")
+                assertTrue(listOf(1L, 1L) in (a["npcs"] as List<*>), a.toString())
+                assertEquals(mapOf("dx" to 1L, "dy" to 1L, "name" to cow.name), a["target"])
+                assertEquals(401, http("POST", "/api/agents/mine/near", mapOf("player" to "zander", "token" to "wrong")).first)
+            } finally { cow.clear() }
+        } } } }
     }
 }

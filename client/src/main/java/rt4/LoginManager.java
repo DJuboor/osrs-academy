@@ -1503,6 +1503,9 @@ public class LoginManager {
 		AcademyXpSetup.draw(); // academy: Configure XP Drops over the game
 		AcademyTests.draw(); // academy: Beta's test box and Tests window over the game
 		AcademyQuestingOrb.draw(); // academy: the Questing world's Speedrun orb
+		AcademyWatchStrip.draw(); // academy: Watching X, Take over, Pause, Back to me on the chatbox
+		AcademySkillHover.draw(); // academy: the skill tooltip's Xp/hour and Level in, from the XP Tracker
+		AcademyFleet.draw(); // academy: the Fleet view's sizes and count on the world map's bar
 		if (GlRenderer.enabled) {
 			GlRaster.resetClipRegion();
 		} else {

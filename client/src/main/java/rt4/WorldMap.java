@@ -1671,6 +1671,9 @@ public class WorldMap {
 			Fonts.b12Full.renderCenter(LocalizedText.LOADINGDOTDOTDOT, centerX, centerY + 20, 16777215, -1);
 			return;
 		}
+		if (AcademyFleet.render(dstX, dstY, dstH, dstW)) {
+			return; // academy: the Fleet view's tiles in the map's place
+		}
 		viewportHeight = (int) ((float) (dstW * 2) / zoom);
 		Cs1ScriptRunner.worldMapViewportX = viewX - (int) ((float) dstH / zoom);
 		@Pc(211) int srcLeft = viewX - (int) ((float) dstH / zoom);

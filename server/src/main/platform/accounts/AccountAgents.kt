@@ -231,8 +231,11 @@ object AccountAgents {
             } catch (e: Exception) { emptyMap<String, Pair<String, String?>>() to emptyMap() }
             return Http.json(ex, overview(account, local, vitals = vitals))
         }
+        if (action == "near") return try {
+            Http.json(ex, mapOf("characters" to platform.agent.Agents.onGame { platform.live.Watch.near(Characters.names(account)) }.get(5, java.util.concurrent.TimeUnit.SECONDS)))
+        } catch (e: Exception) { Http.json(ex, mapOf("error" to "the world is busy; ask again"), 503) }
         val cmd = when (action) { "pause" -> AgentRuns.Cmd.PAUSE; "resume" -> AgentRuns.Cmd.NONE; "stop" -> AgentRuns.Cmd.STOP; else -> null }
-            ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop"), 404)
+            ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop; /api/agents/mine/near"), 404)
         if (!post) return Http.json(ex, mapOf("error" to "POST"), 405)
         if (token.isEmpty() && !platform.live.Access.hasLogin(ex, player)) return Http.json(ex, mapOf("error" to "this login's secret is needed (${platform.live.Access.LOGIN_HEADER})"), 401)
         val (n, w) = try { Characters.resolve(account, b["character"]?.toString()) } catch (e: Characters.Refused) { return Http.json(ex, mapOf("error" to e.message), 404) }

@@ -2734,6 +2734,8 @@ public class Protocol {
 		AcademyChat.click(); // academy: the "/" command list's rows
 		AcademyTests.click(); // academy: Beta's test box and Tests window
 		AcademyQuestingOrb.click(); // academy: the Questing world's Speedrun orb
+		AcademyWatchStrip.click(); // academy: the watch's strip on the chatbox
+		AcademyFleet.click(); // academy: the Fleet view's sizes, and a tile's character watched
 		InterfaceList.transmitTimer++;
 		while (true) {
 			@Pc(1569) Component priorityComponent;

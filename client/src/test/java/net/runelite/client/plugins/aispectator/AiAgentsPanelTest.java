@@ -52,6 +52,10 @@ public class AiAgentsPanelTest
 			public void takeBack(AcademyAgents.Char c)
 			{
 			}
+
+			public void fleet()
+			{
+			}
 		});
 		AcademyAgents.View v = view();
 		AcademyAgents.Char lit = v.own.get(3);

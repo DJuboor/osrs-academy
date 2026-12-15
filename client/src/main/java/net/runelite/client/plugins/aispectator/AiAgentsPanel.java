@@ -32,6 +32,7 @@ import java.util.function.Consumer;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.Icon;
+import javax.swing.JButton;
 import javax.swing.ImageIcon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -55,9 +56,9 @@ import rt4.AcademyAgents;
  * in red while in danger, else what it is doing in green, Paused or Waiting in yellow, Online, Logged out (yours) or
  * Offline (an agent's) in red, as the friends list colours them. Under the mouse its icon buttons take the status's
  * place, each with its word as the tooltip: Watch, Take over, Pause / Resume and Stop while an AI plays it, else Log in
- * (Hop in the game). The one on the game's stones is lit, its name orange, with its total level, its overall rank and
- * the places climbed since yesterday under it. A right-click picks another world of a character on several, hands one
- * of yours to an agent or takes an agent's back. Every width is measured with the panel's own fonts, so nothing is
+ * (Hop in the game); a click elsewhere on a row an AI plays watches it. The one on the game's stones is lit, its
+ * name orange, with its total level, its overall rank and the places climbed since yesterday under it. A right-click
+ * picks another world of a character on several, hands one of yours to an agent or takes an agent's back. Every width is measured with the panel's own fonts, so nothing is
  * clipped at RuneLite's panel width. RuneLite's dark side-panel look; the spectator's switches are the plugin's config.
  */
 class AiAgentsPanel extends PluginPanel
@@ -78,6 +79,9 @@ class AiAgentsPanel extends PluginPanel
 		void handOver(AcademyAgents.Char c, String agent);
 
 		void takeBack(AcademyAgents.Char c);
+
+		/** The Fleet view: every character in this world at once, on the world map. */
+		void fleet();
 	}
 
 	/** The friends list's green and red, the game's yellow; a danger red and a fall's red; the lit row's ground. */
@@ -121,8 +125,17 @@ class AiAgentsPanel extends PluginPanel
 		JLabel title = new JLabel("Your agents");
 		title.setFont(FontManager.getRunescapeBoldFont());
 		title.setForeground(Color.WHITE);
-		title.setBorder(new EmptyBorder(0, 0, 2, 0));
-		add(title);
+		JButton fleet = new JButton("Fleet view");
+		fleet.setFont(smallFont);
+		fleet.setFocusable(false);
+		fleet.setToolTipText("Every character in this world at once, on the world map");
+		fleet.addActionListener(e -> actions.fleet());
+		JPanel top = new JPanel(new BorderLayout());
+		top.setOpaque(false);
+		top.setBorder(new EmptyBorder(0, 0, 2, 0));
+		top.add(title, BorderLayout.WEST);
+		top.add(fleet, BorderLayout.EAST);
+		add(top);
 
 		message.setFont(smallFont);
 		message.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
@@ -313,6 +326,12 @@ class AiAgentsPanel extends PluginPanel
 				right.revalidate();
 			}
 		});
+		if (l.watch)
+		{
+			// a click anywhere but its buttons watches it
+			row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+			clicks(row, () -> actions.watch(c));
+		}
 		return row;
 	}
 
@@ -359,6 +378,7 @@ class AiAgentsPanel extends PluginPanel
 		JLabel b = new JLabel(ICONS.get(a));
 		b.setPreferredSize(new Dimension(ICON, ICON));
 		b.setToolTipText(a.word);
+		b.setName("button");
 		b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		b.addMouseListener(new MouseAdapter()
 		{
@@ -477,6 +497,33 @@ class AiAgentsPanel extends PluginPanel
 			{
 				((JComponent) k).setInheritsPopupMenu(true);
 				hover(row, (JComponent) k, lit);
+			}
+		}
+	}
+
+	/** [r] run by a left click on [c] or anything in it but a button. */
+	private static void clicks(JComponent c, Runnable r)
+	{
+		if ("button".equals(c.getName()))
+		{
+			return;
+		}
+		c.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mousePressed(MouseEvent ev)
+			{
+				if (SwingUtilities.isLeftMouseButton(ev))
+				{
+					r.run();
+				}
+			}
+		});
+		for (Component k : c.getComponents())
+		{
+			if (k instanceof JComponent)
+			{
+				clicks((JComponent) k, r);
 			}
 		}
 	}

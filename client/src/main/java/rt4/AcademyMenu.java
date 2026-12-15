@@ -69,6 +69,7 @@ public final class AcademyMenu {
 		AcademyChat.menu();
 		AcademyTests.menu();
 		AcademyQuestingOrb.menu();
+		AcademyWatchStrip.menu();
 		AcademySubmenu.overflow(GameShell.canvasHeight); // a menu taller than the screen: its lowest rows under More options
 		AcademyDriver.menuBuilt();
 	}

@@ -1,0 +1,580 @@
+package rt4;
+
+import com.google.gson.Gson;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+
+/**
+ * academy: the Fleet view, the account's characters in this world at once, in the world map's own window (755). The
+ * Agents panel's Fleet view button opens the world map as its orb does; while the view is on, the map area is cut into
+ * 2x2, 3x3 or 4x4 tiles divided by the frame's own border, each the world map's renderer (renderMapViewport, its icons)
+ * at the minimap's scale centred on one character, with the minimap's dots for the NPCs and players about it (the feed,
+ * /api/agents/mine/near), its own white square, a red ring on what it fights, the resizable layout's hitpoints and
+ * prayer orbs, its name and the skill it trains, and its action line as the Agents panel words it; a red frame while it
+ * is in danger. The map's bar holds the view's sizes and the count. A click on a tile watches that character, as its
+ * row in the panel does. The surface map only: a character off it (a dungeon, a cellar) shows "Underground" and its
+ * line in its tile, no map.
+ */
+public final class AcademyFleet {
+	private static final int WORLD_MAP = 755;
+	/** The map's "You are here" marker and the bar's key, zoom and overview buttons and search: hidden while the view is on. */
+	private static final int[] HIDDEN = {6, 17, 18, 19, 20};
+	/** The world map's buttons that open it: fixed (548:66) and resizable (746:110), as the world sends them. */
+	private static final int FIXED = 548, RESIZABLE = 746;
+	/** The minimap's scale: 4 px a tile (the world map's zoom 8). */
+	private static final float ZOOM = 8F;
+	/** The divider between tiles: the frame's border columns, dark, light edge, stone, stone, lit stone, dark. */
+	private static final int[] SEP = {0x312a1b, 0x756b59, 0x4e4836, 0x4e4836, 0x565040, 0x312a1b};
+	private static final int ORANGE = 0xff981f, YELLOW = 0xffff00, WHITE = 0xffffff, RED = 0xff0000, GREEN = 0x00ff00;
+	/** The orbs' sprites: the resizable layout's mirrored frame, the fills, the drained cover, the icons. */
+	private static final int ORB_FRAME = 1207, HP_FILL = 1208, PRAYER_FILL = 1209, ORB_EMPTY = 1245, HP_ICON = 1197, PRAYER_ICON = 1198;
+	private static final int ORB_W = 57, ORB_H = 34, CIRCLE = 31;
+	/** The Skills tab's icon of each skill, by name. */
+	private static final Map<String, Integer> SKILL_SPRITE = new HashMap<>();
+	private static final String[] SKILLS = {"Attack", "Strength", "Defence", "Ranged", "Prayer", "Magic", "Runecrafting", "Construction",
+		"Hitpoints", "Agility", "Herblore", "Thieving", "Crafting", "Fletching", "Slayer", "Hunter", "Mining", "Smithing", "Fishing",
+		"Cooking", "Firemaking", "Woodcutting", "Farming", "Summoning", "Dungeoneering"};
+	private static final int[] SKILL_IDS = {197, 198, 199, 200, 201, 202, 215, 221, 203, 204, 205, 206, 207, 208, 216, 220, 209, 210, 211,
+		212, 213, 214, 217, 222, 3028};
+	private static final long POLL_MS = 1000;
+
+	static {
+		for (int i = 0; i < SKILLS.length; i++) {
+			SKILL_SPRITE.put(SKILLS[i], SKILL_IDS[i]);
+		}
+	}
+
+	/** One character as the feed gives it. */
+	static final class Near {
+		String character, name, skill;
+		int x, y, z;
+		Integer hp, maxHp, prayer, maxPrayer, wilderness;
+		List<List<Integer>> players = Collections.emptyList(), npcs = Collections.emptyList();
+		Target target;
+	}
+
+	static final class Target {
+		int dx, dy;
+		String name;
+	}
+
+	private static final class Feed {
+		List<Near> characters;
+	}
+
+	/** The Agents panel's words and colour for a character ({text, rgb}), the plugin's; null while it is off. */
+	public static volatile Function<AcademyAgents.Char, Object[]> status;
+
+	private static volatile boolean on;
+	private static volatile List<Near> fleet = Collections.emptyList();
+	private static int size = 2;
+	private static long openedAt;
+	/** Whether the world map has opened since the view was asked for. */
+	private static boolean seen;
+	private static int renderedLoop = -100;
+	private static boolean asking;
+	private static long askedAt;
+	private static long handledClick = -1;
+	/** The map area and the tiles as drawn last; the bar's buttons. */
+	private static int areaX, areaY, areaW, areaH;
+	private static int[][] drawnTiles = new int[0][];
+	private static final List<Near> drawnFleet = new ArrayList<>();
+	private static final int BUTTON_W = 42, BUTTON_H = 26;
+	private static final Map<Integer, Sprite> sprites = new HashMap<>();
+	private static boolean spritesGl;
+
+	/** The Agents panel's Fleet view button: the world map opened as its orb opens it, with the view on. Client thread. */
+	public static void open() {
+		if (client.gameState != 30) {
+			return;
+		}
+		on = true;
+		seen = false;
+		openedAt = System.currentTimeMillis();
+		if (InterfaceList.topLevelInterface == WORLD_MAP) {
+			return;
+		}
+		int top = InterfaceList.topLevelInterface == RESIZABLE ? RESIZABLE << 16 | 110 : FIXED << 16 | 66;
+		Protocol.outboundBuffer.p1isaac(10); // the button, as MiniMenu sends it (530's IF_ACTION_CS)
+		Protocol.outboundBuffer.p4(top);
+	}
+
+	public static boolean on() {
+		return on;
+	}
+
+	private static void off() {
+		on = false;
+		Component[] map = InterfaceList.components[WORLD_MAP];
+		if (map != null) {
+			for (int i : HIDDEN) {
+				if (i < map.length && map[i] != null) {
+					map[i].hidden = false;
+				}
+			}
+		}
+	}
+
+	// ---- the world map's area (WorldMap.render, once the map is loaded) ----
+
+	/** In place of the map in its area x, y, w, h while the view is on: the tiles. False: the map as it is. */
+	static boolean render(int x, int y, int w, int h) {
+		if (!on || InterfaceList.topLevelInterface != WORLD_MAP || WorldMap.currentMap == null) {
+			return false;
+		}
+		renderedLoop = client.loop;
+		Component[] map = InterfaceList.components[WORLD_MAP];
+		for (int i : HIDDEN) {
+			if (map != null && i < map.length && map[i] != null) {
+				map[i].hidden = true;
+			}
+		}
+		poll();
+		areaX = x;
+		areaY = y;
+		areaW = w;
+		areaH = h;
+		List<Near> all = fleet;
+		int[][] tiles = tiles(size, x, y, w, h);
+		drawnTiles = tiles;
+		drawnFleet.clear();
+		fill(x, y, w, h, 0);
+		for (int i = 0; i < tiles.length; i++) {
+			int[] t = tiles[i];
+			Near n = i < all.size() ? all.get(i) : null;
+			drawnFleet.add(n);
+			clip(t[0], t[1], t[0] + t[2], t[1] + t[3]);
+			if (n != null) {
+				tile(n, t, over(t));
+			}
+			clip(x, y, x + w, y + h);
+			// the dividers right of and below the tile, as the frame's border
+			if (t[0] + t[2] < x + w) {
+				for (int c = 0; c < SEP.length; c++) {
+					fill(t[0] + t[2] + c, t[1], 1, t[3] + (t[1] + t[3] < y + h ? SEP.length : 0), SEP[c]);
+				}
+			}
+			if (t[1] + t[3] < y + h) {
+				for (int c = 0; c < SEP.length; c++) {
+					fill(t[0], t[1] + t[3] + c, t[2], 1, SEP[c]);
+				}
+			}
+		}
+		return true;
+	}
+
+	private static void tile(Near n, int[] t, boolean hover) {
+		int x = t[0], y = t[1], w = t[2], h = t[3];
+		boolean onMap = WorldMap.width > 0 && onMap(n.x, n.y, WorldMap.originX, WorldMap.originY, WorldMap.width, WorldMap.length);
+		if (onMap) {
+			map(t, n.x - WorldMap.originX, WorldMap.originY + WorldMap.length - n.y - 1);
+			for (List<Integer> d : n.npcs) {
+				dot(Sprites.mapdots == null ? null : Sprites.mapdots[1], t, d.get(0), d.get(1));
+			}
+			for (List<Integer> d : n.players) {
+				dot(Sprites.mapdots == null ? null : Sprites.mapdots[2], t, d.get(0), d.get(1));
+			}
+			if (n.target != null) {
+				int[] p = spot(t, n.target.dx, n.target.dy);
+				dot(Sprites.mapdots == null ? null : Sprites.mapdots[1], t, n.target.dx, n.target.dy);
+				rect(p[0] - 4, p[1] - 4, 8, 9, RED);
+			}
+			int[] me = spot(t, 0, 0);
+			fill(me[0] - 1, me[1] - 1, 3, 3, WHITE);
+		} else {
+			fill(x, y, w, h, 0);
+			if (Fonts.p12Full != null) {
+				Fonts.p12Full.renderCenter(JagString.of("Underground"), x + w / 2, y + h / 2, WHITE, 0);
+			}
+		}
+		AcademyAgents.Char c = known(n);
+		Object[] said = status(c);
+		boolean danger = danger(n.hp == null ? 0 : n.hp, n.maxHp == null ? 0 : n.maxHp, n.wilderness != null && n.wilderness > 0);
+		// the name and the line on half-dark bands, as OSRS's transparent chatbox sits on the scene
+		alpha(x, y, w - ORB_W - 5, 20, 0, 120);
+		alpha(x, y + h - 19, w, 19, 0, 120);
+		int nx = x + 4;
+		Integer icon = n.skill == null ? null : SKILL_SPRITE.get(n.skill);
+		Sprite s = icon == null ? null : sprite(icon);
+		if (s != null) {
+			int sh = Math.min(18, s.height), sw = s.width * sh / Math.max(1, s.height);
+			s.renderResized(nx, y + 1 + (19 - sh) / 2, sw, sh);
+			nx += sw + 3;
+		}
+		if (Fonts.p12Full != null) {
+			Fonts.p12Full.renderLeft(JagString.of(AcademyCharacters.shownName(n.name)), nx, y + 15, hover ? ORANGE : WHITE, 0);
+			Fonts.p12Full.renderLeft(JagString.of(danger ? n.hp + "/" + n.maxHp + " hitpoints" : (String) said[0]), x + 4, y + h - 5, danger ? RED : (Integer) said[1], 0);
+		}
+		int oy = y + (x + w == areaX + areaW && y == areaY ? 22 : 2); // below the map's Close in the top right tile
+		orb(x + w - ORB_W - 2, oy, n.hp, n.maxHp, HP_FILL, HP_ICON);
+		orb(x + w - ORB_W - 2, oy + ORB_H + 1, n.prayer, n.maxPrayer, PRAYER_FILL, PRAYER_ICON);
+		if (hover || danger) {
+			int c2 = hover ? YELLOW : RED;
+			rect(x, y, w, h, c2);
+			rect(x + 1, y + 1, w - 2, h - 2, c2);
+		}
+	}
+
+	/** The world map's renderer in tile t, centred on map tile mapX, mapY (the map's own units, y down). */
+	private static void map(int[] t, int mapX, int mapY) {
+		int x = t[0], y = t[1], w = t[2], h = t[3];
+		int hw = (int) (w / ZOOM), hh = (int) (h / ZOOM);
+		int left = mapX - hw, right = mapX + hw, top = mapY - hh, bottom = mapY + hh;
+		if (GlRenderer.enabled) {
+			SoftwareSprite buffer = new SoftwareSprite(w, h);
+			SoftwareRaster.setSize(buffer.pixels, w, h);
+			WorldMap.renderMapViewport(w, 0, right, top, 0, bottom, h, left);
+			WorldMap.renderMapIcons(w, 0, right, bottom, h, 0, left, top);
+			GlRaster.drawPixels(buffer.pixels, x, y, w, h);
+			SoftwareRaster.pixels = null;
+		} else {
+			WorldMap.renderMapViewport(x + w, y, right, top, x, bottom, y + h, left);
+			WorldMap.renderMapIcons(x + w, x, right, bottom, y + h, y, left, top);
+		}
+	}
+
+	/** The resizable layout's orb: mirrored frame, the fill drained from the top, icon, number in p11 as script805 colours it. */
+	private static void orb(int x, int y, Integer cur, Integer max, int fillId, int iconId) {
+		Sprite frame = sprite(ORB_FRAME), fill = sprite(fillId), empty = sprite(ORB_EMPTY), icon = sprite(iconId);
+		if (frame == null || cur == null || max == null || max <= 0) {
+			return;
+		}
+		int cx = x + ORB_W - 1 - CIRCLE;
+		frame.render(x, y);
+		if (fill != null) {
+			fill.render(cx, y + 1);
+		}
+		int percent = Math.max(0, Math.min(100, cur * 100 / max));
+		int drained = AcademySpecOrb.emptyHeight(percent * 10);
+		if (empty != null && drained > 0) {
+			int l = clipLeft(), tp = clipTop(), r = clipRight(), b = clipBottom();
+			clip(Math.max(l, cx), Math.max(tp, y + 1), Math.min(r, cx + CIRCLE), Math.min(b, y + 1 + drained));
+			empty.render(cx, y + 1);
+			clip(l, tp, r, b);
+		}
+		if (icon != null) {
+			icon.render(cx + 6, y + 7);
+		}
+		if (Fonts.p11Full != null) {
+			Fonts.p11Full.renderCenter(JagString.parseInt(cur), x + 14, y + 26, AcademySpecOrb.colour(percent), 0);
+		}
+	}
+
+	private static void dot(Sprite s, int[] t, int dx, int dy) {
+		if (s == null) {
+			return;
+		}
+		int[] p = spot(t, dx, dy);
+		s.render(p[0] - s.width / 2, p[1] - s.height / 2);
+	}
+
+	/** The panel's character for [n] in this world, with the feed's live numbers; else one the person plays. */
+	private static AcademyAgents.Char known(Near n) {
+		AcademyAgents.View v = AcademyAgents.pinned != null ? AcademyAgents.pinned : AcademyAgents.last;
+		AcademyAgents.Char c = new AcademyAgents.Char();
+		c.name = n.name;
+		c.status = "online";
+		if (v != null) {
+			List<AcademyAgents.Char> all = new ArrayList<>(v.own);
+			for (AcademyAgents.Agent a : v.agents) {
+				all.addAll(a.characters);
+			}
+			for (AcademyAgents.Char k : all) {
+				if (k.name != null && k.name.equals(n.name) && k.worldId == AcademyHop.currentWorld()) {
+					c.status = k.status;
+					c.line = k.line;
+					c.agent = k.agent;
+				}
+			}
+		}
+		c.hp = n.hp;
+		c.maxHp = n.maxHp;
+		c.wilderness = n.wilderness;
+		c.skill = n.skill;
+		return c;
+	}
+
+	private static Object[] status(AcademyAgents.Char c) {
+		Function<AcademyAgents.Char, Object[]> f = status;
+		Object[] said = f == null ? null : f.apply(c);
+		return said != null ? said : new Object[] {"Online", GREEN};
+	}
+
+	// ---- after the interfaces: the bar; clicks ----
+
+	/** After the interfaces: the map's bar with the view's sizes and the count; the view ends when the map has closed. */
+	public static void draw() {
+		if (!on) {
+			return;
+		}
+		if (InterfaceList.topLevelInterface == WORLD_MAP) {
+			seen = true;
+			// the surface's map, whichever map the window named (none, opened from the panel; a dungeon's, below ground)
+			rt4.Map surface = MapList.getContainingSource(3222, 3218);
+			if (surface != null && WorldMap.currentMap != surface) {
+				WorldMap.switchMap(surface.group);
+			}
+		} else if (seen || System.currentTimeMillis() - openedAt > 20000) {
+			off(); // the map closed (its Close, a watch's login), or never opened (in combat)
+			return;
+		}
+		if (client.loop - renderedLoop > 10) {
+			return; // the map still loading
+		}
+		Font f = Fonts.p12Full, b = Fonts.b12Full;
+		if (f == null || b == null) {
+			return;
+		}
+		int by = areaY + areaH + 3;
+		b.renderLeft(JagString.of("Fleet view"), areaX + 14, by + 21, ORANGE, 0);
+		int[][] buttons = buttons();
+		int over = button(Mouse.lastMouseX, Mouse.lastMouseY);
+		for (int i = 0; i < buttons.length; i++) {
+			int[] r = buttons[i];
+			fill(r[0], r[1], r[2], r[3], 0x4e4836);
+			fill(r[0], r[1], r[2], 1, 0x756b59);
+			fill(r[0], r[1], 1, r[3], 0x756b59);
+			fill(r[0], r[1] + r[3] - 1, r[2], 1, 0x312a1b);
+			fill(r[0] + r[2] - 1, r[1], 1, r[3], 0x312a1b);
+			int n = i + 2;
+			f.renderCenter(JagString.of(n + "x" + n), r[0] + r[2] / 2, r[1] + 18, n == size || i == over ? WHITE : YELLOW, 0);
+		}
+		List<Near> all = fleet;
+		int danger = 0;
+		for (Near n : all) {
+			if (danger(n.hp == null ? 0 : n.hp, n.maxHp == null ? 0 : n.maxHp, n.wilderness != null && n.wilderness > 0)) {
+				danger++;
+			}
+		}
+		int[] last = buttons[buttons.length - 1];
+		f.renderLeft(JagString.of(all.isEmpty() ? "None of your characters is in this world." : summary(all.size(), danger)), last[0] + last[2] + 14, by + 21, YELLOW, 0);
+	}
+
+	/** In the frame's clicks: a size, or a tile's character watched. */
+	public static void click() {
+		if (!on || client.loop - renderedLoop > 10 || Mouse.clickButton != 1 || Mouse.clickTime == handledClick) {
+			return;
+		}
+		int b = button(Mouse.clickX, Mouse.clickY);
+		if (b >= 0) {
+			handledClick = Mouse.clickTime;
+			size = b + 2;
+			return;
+		}
+		for (int i = 0; i < drawnTiles.length && i < drawnFleet.size(); i++) {
+			int[] t = drawnTiles[i];
+			Near n = drawnFleet.get(i);
+			if (n != null && in(t, Mouse.clickX, Mouse.clickY)) {
+				handledClick = Mouse.clickTime;
+				off();
+				String said = AcademyWatch.watch(n.name, AcademyHop.currentWorld());
+				if (said != null) {
+					AcademyRuneLite.gameMessage(said);
+				}
+				return;
+			}
+		}
+	}
+
+	private static int[][] buttons() {
+		int by = areaY + areaH + 3, x = areaX + 104;
+		int[][] out = new int[3][];
+		for (int i = 0; i < 3; i++) {
+			out[i] = new int[] {x + i * (BUTTON_W + 6), by + 3, BUTTON_W, BUTTON_H};
+		}
+		return out;
+	}
+
+	private static int button(int mx, int my) {
+		int[][] b = buttons();
+		for (int i = 0; i < b.length; i++) {
+			if (in(b[i], mx, my)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	private static boolean over(int[] t) {
+		return !Cs1ScriptRunner.isMenuOpen && in(t, Mouse.lastMouseX, Mouse.lastMouseY);
+	}
+
+	private static boolean in(int[] r, int mx, int my) {
+		return mx >= r[0] && my >= r[1] && mx < r[0] + r[2] && my < r[1] + r[3];
+	}
+
+	// ---- the feed ----
+
+	/** Asks the world for the feed now and then, on a thread of its own. */
+	private static void poll() {
+		long now = System.currentTimeMillis();
+		if (asking || now - askedAt < POLL_MS || PlayerList.self == null || PlayerList.self.username == null) {
+			return;
+		}
+		asking = true;
+		askedAt = now;
+		String base = GlobalJsonConfig.agentUrl(), player = AcademyAccounts.key(PlayerList.self.username.toString());
+		AcademyAccounts.Account a = AcademyLogin.remembered();
+		String token = AcademyWatch.on() && a != null ? a.token : null;
+		Thread t = new Thread(() -> {
+			try {
+				List<Near> got = feed(base, token != null ? AcademyAccounts.key(a.name) : player, token);
+				if (got != null) {
+					fleet = got;
+				}
+			} finally {
+				asking = false;
+			}
+		}, "academy-fleet");
+		t.setDaemon(true);
+		t.start();
+	}
+
+	/** The world's feed for [player]: with this login's session key, or the Remember-me [token]; null when refused. */
+	private static List<Near> feed(String base, String player, String token) {
+		try {
+			HttpURLConnection c;
+			if (token == null) {
+				c = (HttpURLConnection) new URL(base + "/api/agents/mine/near?player=" + URLEncoder.encode(player, "UTF-8")).openConnection();
+				AcademySession.sign(c);
+			} else {
+				c = (HttpURLConnection) new URL(base + "/api/agents/mine/near").openConnection();
+				c.setRequestMethod("POST");
+				c.setDoOutput(true);
+				c.setRequestProperty("Content-Type", "application/json");
+				Map<String, String> body = new LinkedHashMap<>();
+				body.put("player", player);
+				body.put("token", token);
+				try (OutputStream out = c.getOutputStream()) {
+					out.write(new Gson().toJson(body).getBytes(StandardCharsets.UTF_8));
+				}
+			}
+			c.setConnectTimeout(3000);
+			c.setReadTimeout(8000);
+			if (c.getResponseCode() != 200) {
+				return null;
+			}
+			try (InputStream in = c.getInputStream()) {
+				Feed f = new Gson().fromJson(AcademyHttp.text(in), Feed.class);
+				return f == null || f.characters == null ? null : f.characters;
+			}
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	// ---- the arithmetic ----
+
+	/** n x n tiles {x, y, w, h} over the area, divided by the frame's border; the last column and row take what is left. */
+	static int[][] tiles(int n, int x, int y, int w, int h) {
+		int d = SEP.length, tw = (w - (n - 1) * d) / n, th = (h - (n - 1) * d) / n;
+		int[][] out = new int[n * n][];
+		for (int i = 0; i < n * n; i++) {
+			int r = i / n, c = i % n;
+			int tx = x + c * (tw + d), ty = y + r * (th + d);
+			out[i] = new int[] {tx, ty, c < n - 1 ? tw : x + w - tx, r < n - 1 ? th : y + h - ty};
+		}
+		return out;
+	}
+
+	/** Where in tile t the middle of the tile dx east, dy north of its character is drawn. */
+	static int[] spot(int[] t, int dx, int dy) {
+		int hw = (int) (t[2] / ZOOM), hh = (int) (t[3] / ZOOM);
+		return new int[] {t[0] + (int) ((hw + dx + 0.5) * t[2] / (2 * hw)), t[1] + (int) ((hh - dy + 0.5) * t[3] / (2 * hh))};
+	}
+
+	/** The bar's count: "4 characters · 1 in danger". */
+	static String summary(int n, int danger) {
+		return n + (n == 1 ? " character" : " characters") + (danger > 0 ? " · " + danger + " in danger" : "");
+	}
+
+	/** Under a third of its most, or under a half in the Wilderness: as the Agents panel says danger. */
+	static boolean danger(int hp, int max, boolean wilderness) {
+		return max > 0 && (wilderness ? hp * 2 < max : hp * 3 < max);
+	}
+
+	/** Whether the tile x, y is on the loaded map (its origin and size as WorldMap keeps them, y north). */
+	static boolean onMap(int x, int y, int originX, int originY, int width, int length) {
+		return x >= originX && x < originX + width && y >= originY && y < originY + length;
+	}
+
+	// ---- drawing, in either renderer ----
+
+	private static Sprite sprite(int id) {
+		if (spritesGl != GlRenderer.enabled) {
+			sprites.clear();
+			spritesGl = GlRenderer.enabled;
+		}
+		Sprite s = sprites.get(id);
+		if (s == null && !sprites.containsKey(id)) {
+			SoftwareSprite soft = SpriteLoader.loadSoftwareSprite(0, InterfaceList.spriteProvider, id);
+			s = soft == null ? null : GlRenderer.enabled ? new GlSprite(soft) : soft;
+			if (s != null) {
+				sprites.put(id, s);
+			}
+		}
+		return s;
+	}
+
+	private static void fill(int x, int y, int w, int h, int colour) {
+		if (GlRenderer.enabled) {
+			GlRaster.fillRect(x, y, w, h, colour);
+		} else {
+			SoftwareRaster.fillRect(x, y, w, h, colour);
+		}
+	}
+
+	private static void alpha(int x, int y, int w, int h, int colour, int opacity) {
+		if (GlRenderer.enabled) {
+			GlRaster.fillRectAlpha(x, y, w, h, colour, opacity);
+		} else {
+			SoftwareRaster.fillRectAlpha(x, y, w, h, colour, opacity);
+		}
+	}
+
+	private static void rect(int x, int y, int w, int h, int colour) {
+		if (GlRenderer.enabled) {
+			GlRaster.drawRect(x, y, w, h, colour);
+		} else {
+			SoftwareRaster.drawRect(x, y, w, h, colour);
+		}
+	}
+
+	private static void clip(int l, int t, int r, int b) {
+		if (GlRenderer.enabled) {
+			GlRaster.setClip(l, t, r, b);
+		} else {
+			SoftwareRaster.setClip(l, t, r, b);
+		}
+	}
+
+	private static int clipLeft() {
+		return GlRenderer.enabled ? GlRaster.clipLeft : SoftwareRaster.clipLeft;
+	}
+
+	private static int clipTop() {
+		return GlRenderer.enabled ? GlRaster.clipTop : SoftwareRaster.clipTop;
+	}
+
+	private static int clipRight() {
+		return GlRenderer.enabled ? GlRaster.clipRight : SoftwareRaster.clipRight;
+	}
+
+	private static int clipBottom() {
+		return GlRenderer.enabled ? GlRaster.clipBottom : SoftwareRaster.clipBottom;
+	}
+
+	private AcademyFleet() {
+	}
+}

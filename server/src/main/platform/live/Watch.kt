@@ -253,6 +253,13 @@ object Watch {
         }
     }
 
+    /** A game message [text] to [w]'s client alone (the Fleet's alerts): sent as [w]'s character's, redirected to it. */
+    internal fun say(w: Watcher, text: String) {
+        redirect.set(w)
+        redirects++
+        try { w.target.packetDispatch.sendMessage(text) } finally { redirects--; redirect.remove() }
+    }
+
     /** The scene the character's client has: built about where it was last built ([p]'s anchor), as its updates place it. */
     private fun scene(p: Player) {
         val anchor = p.playerFlags.lastSceneGraph ?: p.location
@@ -376,11 +383,40 @@ object Watch {
                 "wilderness" to (if (p.skullManager.isWilderness) p.skullManager.level else 0),
                 "skill" to (if (s.lastTrainedSkill >= 0 && ticks - s.lastXpGain <= TRAINING_TICKS) Skills.SKILL_NAME[s.lastTrainedSkill] else null))
         }.toMap()
+
+    /** How far about a character the Fleet view's feed looks for players and NPCs, in tiles. */
+    const val NEAR = 24
+    /** The most of each the feed gives a character. */
+    const val NEAR_MOST = 40
+
+    /**
+     * The Fleet view's feed (GET or POST /api/agents/mine/near): each of [names] in this world, live: name@world, its tile,
+     * hitpoints and prayer, its Wilderness level and the skill it trains, the players and NPCs within [NEAR] tiles as
+     * [dx, dy] from its tile (y north), and what it fights ({dx, dy, name}; null: nothing). Game thread.
+     */
+    fun near(names: List<String>): List<Map<String, Any?>> {
+        val vitals = vitals(names)
+        val world = platform.accounts.Characters.worldName(platform.accounts.Characters.here())
+        return names.distinct().mapNotNull { name ->
+            val p = Repository.getPlayerByName(name)?.takeIf { it.isActive } ?: return@mapNotNull null
+            val at = p.location
+            fun off(l: core.game.world.map.Location) = listOf(l.x - at.x, l.y - at.y)
+            val players = core.game.world.map.RegionManager.getLocalPlayers(at, NEAR).filter { it !== p && it.isActive }.take(NEAR_MOST).map { off(it.location) }
+            val npcs = core.game.world.map.RegionManager.getLocalNPCs(at, NEAR).filter { it.isActive && !it.isInvisible }.take(NEAR_MOST).map { off(it.location) }
+            val foe = p.properties.combatPulse.getVictim()?.takeIf { it.isActive && it.location.z == at.z }
+            val s = p.skills
+            linkedMapOf<String, Any?>("character" to "$name@$world", "name" to name, "x" to at.x, "y" to at.y, "z" to at.z,
+                "prayer" to Math.ceil(s.prayerPoints).toInt(), "maxPrayer" to s.getStaticLevel(Skills.PRAYER),
+                "players" to players, "npcs" to npcs,
+                "target" to foe?.let { mapOf("dx" to it.location.x - at.x, "dy" to it.location.y - at.y, "name" to it.name) }
+            ).also { it.putAll(vitals[name] ?: emptyMap()) }
+        }
+    }
 }
 
-/** The board's XP/h starts at each login; a tick lets go of watchers whose character left. */
+/** The board's XP/h starts at each login; a tick lets go of watchers whose character left, and says the Fleet's alerts. */
 class WatchListeners : LoginListener, LogoutListener, TickListener {
     override fun login(player: Player) = Watch.loggedIn(player)
     override fun logout(player: Player) = Watch.loggedOut(player)
-    override fun tick() = Watch.tick()
+    override fun tick() { Watch.tick(); FleetAlerts.tick() }
 }
