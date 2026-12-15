@@ -229,4 +229,41 @@ class MyAgentsTest {
             } finally { cow.clear() }
         } } } }
     }
+    /** The swarm bank: every bank of the account's own characters in this world as one, each item's total with who holds
+     *  it, an offline character's from its save and an online one's live, a private bank too (it is the owner's own);
+     *  nobody else's. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun bankAddsUpTheAccountsOwnBanksLiveOrSaved() {
+        val token = accounts()
+        val saves = File(core.ServerConstants.PLAYER_SAVE_PATH ?: "data/players").also { it.mkdirs() }
+        // woody_alt is offline: its save's bank, kept private from the hiscores
+        val alt = File(saves, "woody_alt.json")
+        alt.writeText("""{"skills":[],"core_data":{"inventory":[],"bank":[{"id":"995","amount":"500"},{"id":"1333","amount":"2"},{"id":"1","amount":"3"}],"equipment":[]},
+            "attributes":[{"type":"bool","key":"academy:hiscores:bank-private","value":true}]}""")
+        try {
+            TestUtils.getMockPlayer("zander").use { me -> TestUtils.getMockPlayer("woox").use { other ->
+                me.bank.add(core.game.node.item.Item(995, 1000)); me.bank.add(core.game.node.item.Item(1333, 1))
+                other.bank.add(core.game.node.item.Item(4151, 1))
+                val (code, m) = http("POST", "/api/agents/mine/bank", mapOf("player" to "zander", "token" to token))
+                assertEquals(200, code, m.toString())
+                val items = (m["items"] as List<Map<String, Any?>>).associateBy { (it["id"] as Long).toInt() }
+                assertEquals(setOf(995, 1333, 1), items.keys, "the account's own banks, nobody else's")
+                assertEquals(1500L, items[995]!!["total"]); assertEquals(3L, items[1333]!!["total"])
+                assertEquals(listOf(mapOf("character" to "zander@express", "count" to 1L), mapOf("character" to "woody_alt@express", "count" to 2L)), items[1333]!!["holders"])
+                assertEquals(listOf(mapOf("character" to "woody_alt@express", "count" to 3L)), items[1]!!["holders"])
+                val chars = (m["characters"] as List<Map<String, Any?>>).associateBy { it["character"] }
+                assertEquals(true, chars["zander@express"]!!["live"]); assertEquals(false, chars["woody_alt@express"]!!["live"])
+                assertEquals(3L, m["kinds"]); assertEquals(3L, chars["woody_alt@express"]!!["kinds"])
+                // what everything is worth at the exchange's guide, and what the exchange does not price
+                val priced = AccountAgents.bank(listOf(AccountAgents.Bank("zander", true, listOf(995 to 1000, 1333 to 1)),
+                    AccountAgents.Bank("woody_alt", false, listOf(995 to 500, 1333 to 2, 1 to 3))), mapOf(1333 to 15_000))
+                val by = (priced["items"] as List<Map<String, Any?>>).associateBy { it["id"] }
+                assertEquals(45_000L, by[1333]!!["value"]); assertEquals(1500L, by[995]!!["value"]); assertEquals(0L, by[1]!!["value"])
+                assertEquals(46_500L, priced["value"]); assertEquals(1, priced["unpriced"])
+                assertEquals(listOf(1333, 995, 1), by.keys.toList(), "the most valuable first")
+                assertEquals(listOf(16_000L, 30_500L), (priced["characters"] as List<Map<String, Any?>>).map { it["value"] })
+                assertEquals(401, http("POST", "/api/agents/mine/bank", mapOf("player" to "zander", "token" to "wrong")).first)
+            } }
+        } finally { alt.delete() }
+    }
 }

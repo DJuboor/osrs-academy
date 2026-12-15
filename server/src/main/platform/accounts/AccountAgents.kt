@@ -200,6 +200,8 @@ object AccountAgents {
      * The player's own client (never a machine's token):
      * - GET /api/agents/mine?player= with the player's session key (X-Academy-Key: in the game), or POST /api/agents/mine
      *   {player, token} with the account's Remember-me token (the title screen, or while watching): [overview].
+     * - /api/agents/mine/near and /api/agents/mine/bank, as [overview]: the Fleet view's feed (platform.live.Watch.near) and
+     *   its swarm bank ([bank]), of the account's characters in this world.
      * - POST /api/agents/mine/pause|resume|stop {player, character} (the Agents panel's buttons): with the token, or the
      *   session key and this login's secret, as Hand over. The run of the character is told at its next beat, on any
      *   world (AgentRuns); a stop ends what an AI does with a character of this world now.
@@ -234,8 +236,13 @@ object AccountAgents {
         if (action == "near") return try {
             Http.json(ex, mapOf("characters" to platform.agent.Agents.onGame { platform.live.Watch.near(Characters.names(account)) }.get(5, java.util.concurrent.TimeUnit.SECONDS)))
         } catch (e: Exception) { Http.json(ex, mapOf("error" to "the world is busy; ask again"), 503) }
+        if (action == "bank") {
+            val banks = try { banks(Characters.names(account)) } catch (e: Exception) { return Http.json(ex, mapOf("error" to "the world is busy; ask again"), 503) }
+            // the guides as the hiscores read them: none where the exchange's database does not answer
+            return Http.json(ex, bank(banks, try { core.game.ge.PriceIndex.allValues() } catch (e: Exception) { emptyMap() }))
+        }
         val cmd = when (action) { "pause" -> AgentRuns.Cmd.PAUSE; "resume" -> AgentRuns.Cmd.NONE; "stop" -> AgentRuns.Cmd.STOP; else -> null }
-            ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop; /api/agents/mine/near"), 404)
+            ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop; /api/agents/mine/near, /bank"), 404)
         if (!post) return Http.json(ex, mapOf("error" to "POST"), 405)
         if (token.isEmpty() && !platform.live.Access.hasLogin(ex, player)) return Http.json(ex, mapOf("error" to "this login's secret is needed (${platform.live.Access.LOGIN_HEADER})"), 401)
         val (n, w) = try { Characters.resolve(account, b["character"]?.toString()) } catch (e: Characters.Refused) { return Http.json(ex, mapOf("error" to e.message), 404) }
@@ -246,6 +253,50 @@ object AccountAgents {
         if (!ran && !(cmd == AgentRuns.Cmd.STOP && here)) return Http.json(ex, mapOf("error" to "no agent of yours is running $shown now" +
             if (here) "" else ": an AI that is not an agent run is stopped from ${Characters.worldName(w)}"), 404)
         Http.json(ex, mapOf(when (cmd) { AgentRuns.Cmd.STOP -> "stopping"; AgentRuns.Cmd.PAUSE -> "paused"; AgentRuns.Cmd.NONE -> "resumed" } to shown))
+    }
+
+    /** One character's bank in this world: read [live] from the game, else from its save. */
+    class Bank(val name: String, val live: Boolean, val items: List<Pair<Int, Int>>)
+
+    /**
+     * The banks of [names] in this world: each online character's as the game holds it now, the others' from their saves
+     * in [saves] (a character's save is its bank as it logged out, so neither is ever stale); a name with neither has no
+     * bank here. A bank its player keeps off the hiscores (`/bankprivacy`) is still read: this view is the owner's own.
+     */
+    fun banks(names: List<String>, saves: java.io.File = java.io.File(core.ServerConstants.PLAYER_SAVE_PATH ?: "data/players")): List<Bank> {
+        val live = platform.agent.Agents.onGame {
+            names.distinct().mapNotNull { n -> core.game.world.repository.Repository.getPlayerByName(n)?.takeIf { it.isActive }
+                ?.let { p -> n to p.bank.toArray().filterNotNull().map { it.id to it.amount } } }.toMap()
+        }.get(5, java.util.concurrent.TimeUnit.SECONDS)
+        return names.distinct().mapNotNull { n ->
+            live[n]?.let { Bank(n, true, it) } ?: java.io.File(saves, "$n.json").takeIf { it.isFile }?.let(platform.live.Academy::saved)?.let { Bank(n, false, it.bank) }
+        }
+    }
+
+    /**
+     * The swarm bank (GET|POST /api/agents/mine/bank, the client's Fleet view): [banks] as one, valued at the exchange's
+     * guide prices [guides] as the hiscores value wealth (platform.market.Prices.worth). Every item with its total, worth
+     * and holders (each character with its count, in [banks]' order), the most valuable first; each character's kinds and
+     * worth; and in all the kinds, the worth and how many kinds the exchange does not price (`unpriced`: worth 0).
+     */
+    fun bank(banks: List<Bank>, guides: Map<Int, Int>): Map<String, Any?> {
+        val world = Characters.worldName(Characters.here())
+        val held = LinkedHashMap<Int, MutableList<Pair<String, Long>>>()
+        val per = banks.map { b ->
+            val stacks = b.items.filter { it.second > 0 }.groupBy({ it.first }, { it.second.toLong() }).mapValues { it.value.sum() }
+            stacks.forEach { (id, n) -> held.getOrPut(id) { ArrayList() }.add("${b.name}@$world" to n) }
+            Triple(b, stacks, stacks.entries.sumOf { (id, n) -> platform.market.Prices.worth(listOf(id to 1), guides) * n })
+        }
+        val items = held.map { (id, holders) ->
+            val total = holders.sumOf { it.second }
+            linkedMapOf("id" to id, "name" to platform.live.Academy.itemName(id), "total" to total,
+                "value" to platform.market.Prices.worth(listOf(id to 1), guides) * total,
+                "holders" to holders.map { mapOf("character" to it.first, "count" to it.second) })
+        }.sortedWith(compareByDescending<Map<String, Any?>> { it["value"] as Long }.thenBy { it["name"] as String })
+        return linkedMapOf("world" to world, "kinds" to items.size, "value" to items.sumOf { it["value"] as Long },
+            "unpriced" to items.count { it["value"] == 0L },
+            "characters" to per.map { (b, stacks, value) -> linkedMapOf("character" to "${b.name}@$world", "name" to b.name, "live" to b.live, "kinds" to stacks.size, "value" to value) },
+            "items" to items)
     }
 
     /** The person hands their own [character] (name@world, or a name on one world) to [agent]: null, else why not. */
