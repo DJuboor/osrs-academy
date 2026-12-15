@@ -28,11 +28,11 @@ import { getMapSquareId } from "../rs/map/MapFileIndex";
 import { isTouchDevice } from "../util/DeviceUtil";
 import { PHONE } from "./AcademyRenderer";
 import "./InfoPanel.css";
-import { LiveMap, MIN_CAMERA_HEIGHT } from "./LiveMap";
+import { LiveMap, MIN_CAMERA_HEIGHT, typing } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
 import { Replay, fetchEarly } from "./Replay";
-import { ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox } from "./ReplayPanels";
+import { ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox } from "./ReplayPanels";
 import { SidePanel, livePanel } from "./SidePanel";
 
 /** The farthest a phone draws, in tiles: the most that kept Safari's page under about 500 MB on an iPhone while
@@ -228,6 +228,22 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
         window.history.replaceState(null, "", u);
         live.start();
     };
+    /** Out of a replay to the Replays list it was played from (its view and place kept by the dock). */
+    const back = () => {
+        goLive();
+        setTab("replays");
+    };
+    // Esc while a replay plays: back to its list (not while the world map or a text field has the key)
+    useEffect(() => {
+        if (!replay || worldMapOpen) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== "Escape" || typing(e)) return;
+            e.preventDefault();
+            back();
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [replay, live, worldMapOpen]); // eslint-disable-line react-hooks/exhaustive-deps
     const scene = replay ?? live;
 
     const squareUrl = (mapX: number, mapY: number) =>
@@ -308,6 +324,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     queue={queue}
                     play={play}
                     goLive={goLive}
+                    back={back}
                     follow={(name) => {
                         goLive();
                         live.goTo(replay?.world || live.world, name);
@@ -401,6 +418,7 @@ type DockProps = {
     queue?: Queue;
     play: (row: ReplayRow, queue?: Queue) => void;
     goLive: () => void;
+    back: () => void;
     follow: (name: string) => void;
 };
 
@@ -416,11 +434,12 @@ function listAsked(): { view: ListView; bot: string } | undefined {
 /** The dock: its tabs (the link home; Live; Panels while following someone; Replays on a world that keeps replays or while
  *  one plays; Info) and the one open above them. A tab's second click folds it; following no one, the Panels tab goes.
  *  While a replay plays, Replays opens its Replay panel and a second click its lists (their Back returns), and Live goes
- *  back to the live map. */
-function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: DockProps): JSX.Element {
+ *  back to the live map; the Replay panel's Back (and Esc) stops it for the list it came from, where it was left. */
+function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, back, follow }: DockProps): JSX.Element {
     useVersion(live);
     const [listed, setListed] = useState(false);
     const [lists, setLists] = useState<{ view: ListView; bot: string }>(listAsked() ?? { view: "picks", bot: "" });
+    const spot = useRef<ListSpot>(); // where the lists were when a replay was picked, for the way back
     const world = replay?.world || live.world;
     // whether a world keeps replays, by its own answer: a world whose Picks list nothing (no League there, or none kept
     // yet) or that cannot answer has no Replays tab
@@ -461,7 +480,7 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: 
         <div className="live-hud">
             {open === "live" && <LivePanel live={live} fold={fold} mine={mine} />}
             {open === "panels" && <PanelsBox live={live} fold={fold} />}
-            {open === "replays" && replay && !listed && <ReplayBox replay={replay} queue={queue} fold={fold} play={pick} />}
+            {open === "replays" && replay && !listed && <ReplayBox replay={replay} queue={queue} fold={fold} play={pick} back={back} />}
             {open === "replays" && (!replay || listed) && (
                 <ReplaysBox
                     world={world}
@@ -474,6 +493,7 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: 
                     follow={follow}
                     watching={replay ? { id: replay.id, title: replay.title() } : undefined}
                     back={() => setListed(false)}
+                    spot={spot}
                 />
             )}
             {open === "info" && <InfoBox fold={fold} />}
@@ -688,6 +708,7 @@ const KEYS: [string, string][] = isTouchDevice
           ["Space", "back on them (hold: stay)"],
           ["Click a name", "follow"],
           ["K", "play or pause a replay"],
+          ["Esc", "a replay back to its list"],
           [", .", "a tick back, on"],
       ];
 

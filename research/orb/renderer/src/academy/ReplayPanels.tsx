@@ -3,7 +3,7 @@
 // controls: research/orb/web/fights.js), the dock's Replay panel (each fighter's hitpoints, special and kit, and what
 // is next in the list it came from), and the Replays tab's lists: Picks, a tournament's Brackets, the Bench's leaders
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { MutableRefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, releases, rowTitle, shortName, taskName, taskOf } from "./Replay";
 import { Bar, PanelData, SidePanel } from "./SidePanel";
@@ -28,6 +28,8 @@ export type ReplayRow = {
 /** The list a replay was played from, for Prev and Next. */
 export type Queue = { label: string; items: ReplayRow[] };
 export type ListView = "picks" | "brackets" | "bench" | "bot";
+/** Where the lists were when a replay was picked (its world, view and bot, the task chip and the scroll), to come back to. */
+export type ListSpot = { key: string; task?: string; top: number };
 
 type Near = { name: string; rating?: number; wl?: [number, number] | string };
 
@@ -405,11 +407,13 @@ export function ReplayBox({
     queue,
     fold,
     play,
+    back,
 }: {
     replay: Replay;
     queue?: Queue;
     fold: () => void;
     play: (row: ReplayRow, queue?: Queue) => void;
+    back: () => void;
 }): JSX.Element {
     useVersion(replay);
     const [chosen, setChosen] = useState<string>();
@@ -503,15 +507,22 @@ export function ReplayBox({
                                         <span className="live-dim">{why(r)}</span>
                                     </div>
                                 ))}
-                            <div className="live-step rp-pad">
-                                <button className="live-button" onClick={() => step(-1)}>
-                                    ‹ Prev
-                                </button>
-                                <button className="live-button" onClick={() => step(1)}>
-                                    Next ›
-                                </button>
-                            </div>
                         </>
+                    )}
+                </div>
+                <div className="live-step rp-pad rp-steps">
+                    {queue && playable.length > 1 && (
+                        <button className="live-button" onClick={() => step(-1)}>
+                            ‹ Prev
+                        </button>
+                    )}
+                    <button className="live-button" title="Stop it, back to the list (Esc)" onClick={back}>
+                        Back
+                    </button>
+                    {queue && playable.length > 1 && (
+                        <button className="live-button" onClick={() => step(1)}>
+                            Next ›
+                        </button>
                     )}
                 </div>
             </div>
@@ -574,15 +585,30 @@ export function ReplaysBox(props: {
     follow: (name: string) => void;
     watching?: { id: string; title: string };
     back: () => void;
+    spot: MutableRefObject<ListSpot | undefined>;
 }): JSX.Element {
-    const { world, worldName, view, bot, setList, fold, play, follow, watching, back } = props;
+    const { world, worldName, view, bot, setList, fold, follow, watching, back, spot } = props;
+    const key = `${world}/${view}/${bot}`;
     const [search, setSearch] = useState(bot);
     const [data, setData] = useState<any>();
-    // the page's ?task=<key> (the Bench's task cards) starts with that task's chip on
-    const [task, setTask] = useState<string | undefined>(
-        () => new URLSearchParams(window.location.search).get("task") || undefined,
+    // the chip kept when coming back to this list (Back, Esc), else the page's ?task=<key> (the Bench's task cards)
+    const [task, setTask] = useState<string | undefined>(() =>
+        spot.current?.key === key ? spot.current.task : new URLSearchParams(window.location.search).get("task") || undefined,
     );
     const [error, setError] = useState("");
+    const scroller = useRef<HTMLDivElement>(null);
+    // a replay picked: where the list was, so its way back opens it there
+    const play = (row: ReplayRow, queue?: Queue) => {
+        spot.current = { key, task, top: scroller.current?.scrollTop ?? 0 };
+        props.play(row, queue);
+    };
+    // the list back as it was left, once it has loaded
+    const restored = useRef(false);
+    useLayoutEffect(() => {
+        if (!data || restored.current) return;
+        restored.current = true;
+        if (spot.current?.key === key && scroller.current) scroller.current.scrollTop = spot.current.top;
+    }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
         setData(undefined);
         setError("");
@@ -818,7 +844,7 @@ export function ReplaysBox(props: {
                 </div>
             )}
             {error && <div className="live-error">{error}</div>}
-            <div className="live-players rp-scroll">
+            <div className="live-players rp-scroll" ref={scroller}>
                 {data || error || (view === "bot" && !bot) ? (
                     body
                 ) : (
