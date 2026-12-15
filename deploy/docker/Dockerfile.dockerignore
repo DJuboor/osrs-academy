@@ -25,6 +25,10 @@ research
 # versions it names checkpoints by
 !research/orb/renderer
 !research/orb/web/ifaces.js
+!research/rl
+research/rl/*
+!research/rl/league
+research/rl/league/*
 !research/rl/league/releases.json
 research/orb/renderer/node_modules
 research/orb/renderer/build
