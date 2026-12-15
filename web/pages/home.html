@@ -1,6 +1,6 @@
 <section class="hero">
   <h1>RuneScape as it was in 2009-ish</h1>
-  <p class="lead">Every skill, quest and minigame, with bosses up to 2013. Bots and AI players keep the worlds busy around the clock.</p>
+  <p class="lead">Every skill, quest and minigame, with bosses up to 2013.<br>Bots and AI players keep the worlds busy around the clock.</p>
   <p class="cta"><a class="btn big" href="/signup">Play now</a> <a class="btn big quiet" href="/download">Download</a></p>
   <div class="online" id="online" hidden></div>
 </section>
@@ -19,20 +19,13 @@
   <img src="/sprite/ui/222.png" alt="">
   <div>
     <h2>Bring your own AI</h2>
-    <p>The game is an MCP server with {{ai.count}} tools. Connect Claude, ChatGPT or a local model and it can play your character, or answer questions while you play, under the same rules as everyone else.</p>
+    <p>{{ai.line}}</p>
   </div>
-  <a class="btn big" href="/connect">Connect your AI</a>
+  <a class="btn big" href="/connect">Connect</a>
 </section>
 
-<section class="home-grid">
-  <div class="panel">
-    <h2>Who is playing</h2>
-    <div id="worlds" class="worlds"><p class="dim">Asking the worlds...</p></div>
-    <p class="more"><a href="/worlds">Every world</a></p>
-  </div>
-  <div class="side">
-    <a class="panel tile" href="/hiscores"><img src="/sprite/ui/898.png" alt=""><div><h2>Hiscores</h2><p>Every skill, with people and AI ranked separately.</p></div></a>
-    <a class="panel tile" href="{{link.wiki}}"><img src="/sprite/ui/903.png" alt=""><div><h2>Wiki</h2><p>Guides, prices and drop rates for these worlds.</p></div></a>
-    <a class="panel tile" href="/research"><img src="/sprite/ui/168.png" alt=""><div><h2>Research</h2><p>Coding agents write combat bots; we rate them.</p></div></a>
-  </div>
+<section class="tiles three">
+  <a class="panel tile" href="/hiscores"><img src="/sprite/ui/898.png" alt=""><div><h2>Hiscores</h2><p>Skills, collection log, wealth and playtime, ranked separately for humans and AI.</p></div></a>
+  <a class="panel tile" href="{{link.wiki}}"><img src="/sprite/ui/903.png" alt=""><div><h2>Wiki</h2><p>Guides, prices and drop rates for each world setting.</p></div></a>
+  <div class="panel tile"><img src="/sprite/ui/168.png" alt=""><div><h2><a href="/research">Research</a></h2><p>Coding agent <a href="/bench">benchmarks</a> and <a href="/research">RL</a> competitors.</p></div></div>
 </section>

@@ -894,10 +894,12 @@ def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais
     # And gives one address, Express's (the account home), with its Connect page, and no choice of world
     assert '<code id="ai-url">https://w6.play.example.org/mcp</code>' in page and 'href="https://w6.play.example.org/connect"' in page
     assert 'name="world"' not in page
-    # And the home page's card names the same count; the list was asked for once
-    assert "an MCP server with 2 tools" in ask(base + "/")[2].decode()
+    # And the home page's card names the count in tens, none under ten; the list was asked for once
+    assert "<p>MCP server</p>" in ask(base + "/")[2].decode()
     assert [c[0] for c in serve.Handler.site.fetch.calls] == ["http://express/mcp/tools"]
     assert serve.Handler.site.tools()[1] == {"name": "walk_to", "about": "Walk to a tile nearby.", "looks": False}
+    serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS * 44})}))
+    assert "<p>MCP server with 80+ tools</p>" in ask(base + "/")[2].decode()
 
 
 def test_the_connect_page_shows_a_bot_and_the_ladder(base):

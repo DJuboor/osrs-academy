@@ -22,7 +22,7 @@ page, with the small JSON APIs they read. One Python file on the standard librar
 
 | Page | Reads |
 |---|---|
-| `/` | `/api/worlds`: who is playing each world (humans, AI, RL agents, game bots) beside the hiscores, wiki and research; the player reel; the AI card's tool count |
+| `/` | `/api/worlds`: who is playing on all worlds (humans, AI, RL agents, game bots); the player reel; the AI card's tool count in tens; the hiscores, wiki and research cards side by side |
 | `/signup` | `/api/name`, `POST /api/signup` (an email is optional); without a signup token it gives the steps to create an account in the client |
 | `/account` | `POST /api/account/login`, `email`, `password`: log in with the game's name and password; the account's characters on every world (each with its delete), recovery email, password and account deletion |
 | `/forgot`, `/reset?token=`, `/confirm?token=` | `POST /api/account/forgot`, `link`, `reset`, `confirm`: a reset link by mail and the new password; an email's confirmation |

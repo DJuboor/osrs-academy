@@ -1401,7 +1401,9 @@ class Handler(BaseHTTPRequestHandler):
         if name in ("connect", "home"):
             tools = s.tools()
             mcp = (s.ai_home() or {}).get("mcp", "")
+            # the home page's line: the count in tens ("80+"), so it stays true as tools are added
             fill.update({"ai.count": str(len(tools)) if tools else "every", "ai.tools": tool_list(tools) if name == "connect" else "",
+                         "ai.line": f"MCP server with {len(tools) // 10 * 10}+ tools" if len(tools) >= 10 else "MCP server",
                          "ai.mcp": html.escape(mcp), "ai.connect": html.escape(mcp.removesuffix("/mcp") + "/connect" if mcp else "")})
         body = "\0doc\0" if doc else (HERE / "pages" / f"{name}.html").read_text()
         text = (HERE / "pages" / "shell.html").read_text().replace("{{body}}", body)
