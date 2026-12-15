@@ -240,6 +240,8 @@ table.who abbr { text-decoration: none; cursor: help; }
 .dl-card.mine { filter: brightness(1.12); }
 .dl-card .mine-tag { color: var(--green); font-size: 16px; font-weight: 400; margin-left: 8px; }
 .dl-card .get { margin: 12px 0; }
+/* the source's link in the top right corner of the own-world card, clear of the panel's rim */
+.dl-gh { position: absolute; top: 6px; right: 6px; }
 .dl-card .get .btn { display: inline-flex; gap: 14px; }
 .dl-card .get .btn span { color: var(--dim); font-weight: 400; }
 .soon { color: var(--orange); font-weight: 700; }
