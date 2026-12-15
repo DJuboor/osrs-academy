@@ -66,7 +66,7 @@ object Nav {
      *  runs to its caps takes seconds, and with no bound 400 players' AIs on a 4-core world queue thousands of them, each
      *  holding its player's view, until the heap is full; a route that far back is hours from starting. */
     val QUEUED = PLANNERS * 8
-    private val pool = java.util.concurrent.ThreadPoolExecutor(PLANNERS, PLANNERS, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
+    internal val pool = java.util.concurrent.ThreadPoolExecutor(PLANNERS, PLANNERS, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
         java.util.concurrent.ArrayBlockingQueue(QUEUED)) { r -> Thread(r, "nav-planner").apply { isDaemon = true } }
     /** A search refused because [QUEUED] wait already. */
     class Busy : IllegalStateException("the route planner is busy with other players' routes; try again in a few seconds")

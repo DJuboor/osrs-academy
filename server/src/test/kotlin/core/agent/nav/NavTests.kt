@@ -669,6 +669,48 @@ class NavTests {
         assertTrue(costs[2] == -1 || costs[2] == Planner.NOT_SEARCHED, "costs ${costs.toList()}")
     }
 
+    @Test @Order(11) fun aFullPlannerQueueRefusesASearchAndATripAsksAgain() {
+        // only while the world's tick loop runs do searches go to the planner's threads (Nav.stepped)
+        val loop = core.game.world.GameWorld.majorUpdateWorker
+        val gate = java.util.concurrent.CountDownLatch(1)
+        loop.started = true
+        try {
+            repeat(Nav.PLANNERS) { Nav.pool.execute { gate.await() } }
+            while (Nav.pool.activeCount < Nav.PLANNERS) Thread.sleep(1)
+            repeat(Nav.QUEUED) { Nav.pool.execute { gate.await() } }
+            val refused = Nav.plan(Location(3222, 3218, 0), Location(3230, 3218, 0))
+            assertTrue(refused.isCompletedExceptionally, "a search past the full queue was taken")
+            assertTrue(runCatching { refused.join() }.exceptionOrNull()?.cause is Nav.Busy)
+            TestUtils.getMockPlayer("navbusy").use { p ->
+                p.location = Location(3222, 3218, 0)
+                val done = Nav.travel(p, Location(3230, 3218, 0), 60)
+                for (i in 0 until 10) { TestUtils.advanceTicks(1, false); Nav.tick() }
+                assertFalse(done.isDone, "the trip ended while the planner was busy: ${if (done.isDone) done.get() else null}")
+                assertEquals(Nav.QUEUED, Nav.plannerQueue(), "the trip queued a search past the bound")
+                gate.countDown()
+                for (i in 0 until 150) { if (done.isDone) break; TestUtils.advanceTicks(1, false); Nav.tick(); Thread.sleep(10) }
+                val r = done.get(1, TimeUnit.SECONDS)
+                assertEquals("arrived", r.result, r.reason)
+            }
+        } finally { gate.countDown(); loop.started = false }
+    }
+
+    @Test @Order(11) fun aPlayersViewReusesTheSafeTilesKeys() {
+        TestUtils.getMockPlayer("navsafekeys").use { p ->
+            val view = PlayerView.of(p)
+            for (n in Collision.NEVER_WALKED) assertTrue(n.safeKeys(p) === n.safeKeys(p), "${n.name}'s keys made again")
+            val snow = Collision.NEVER_WALKED.filter { it.name.startsWith("Land of Snow") }
+            assertTrue(snow[0].safeKeys(p) === snow[1].safeKeys(p), "the Land of Snow's one set keyed twice")
+            // the tiles every place's content hands back, joined into one copy
+            val floor = Collision.NEVER_WALKED.flatMap { n -> n.safe?.invoke(p).orEmpty() }.map { it.key() }.toSet()
+            val slides = Collision.NEVER_WALKED.filter { it.slide }.flatMap { n -> n.safe?.invoke(p).orEmpty() }.map { it.key() }.toSet()
+            assertTrue(floor.isNotEmpty() && slides.isNotEmpty())
+            assertEquals(floor, view.floor); assertEquals(view.floor, floor)
+            assertEquals(slides, view.slides); assertEquals(view.slides, slides)
+            assertEquals(floor.hashCode(), view.floor.hashCode())
+        }
+    }
+
     @Test @Order(12) fun plansIntoAndOutOfTheWizardsTowerBasement() {
         // Rune Mysteries: Lumbridge to the Wizards' Tower basement through its doors (11993) and down its ladder (2147)
         val down = plan(Location(3221, 3218, 0), Location(3104, 9571, 0), reach = 2)
