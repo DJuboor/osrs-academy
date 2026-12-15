@@ -4,7 +4,7 @@
 Dungeoneering is the one skill that goes past 99: its levels go on to 120 on the same experience curve as the others' (104,273,167 experience on RuneScape's own). The skills tab shows it below Construction, and its skill guide lists the floors, bosses, item binding, rewards and milestones.
 
 == Going in ==
-Only the '''ring of kinship''' goes in with you; everything else stays in the bank at the camp, and no familiar or pet comes either ("You must bank everything but your ring of kinship before entering Daemonheim."). You must be in a party, even to go alone: form one from the ring (''Open party interface'', ''Form party''). Only the party's leader can start a floor, and if a member still carries something the leader is told who can't enter yet. If you lose your ring, the '''Dungeoneering tutor''' by the entrance gives you another. Everything from the dungeon is taken when you leave.
+Only the '''ring of kinship''' goes in with you; everything else stays in the bank at the camp, and no familiar or pet comes either ("You must bank everything but your ring of kinship before entering Daemonheim."). You must be in a party, even to go alone: form one from the ring (''Open party interface'', ''Form party''). Only the party's leader can start a floor, and if a member still carries something the leader is told who can't enter yet. If you lose your ring, the '''Dungeoneering tutor''' by the entrance gives you another. Everything from the dungeon is taken when you leave, and you come out with your hitpoints and prayer full.
 
 '''The starting kit''' lies in the start room, and depends on the floor's complexity:
 * '''Food''' at every complexity: 2 Heim crabs, and 2 more for each point of difficulty.

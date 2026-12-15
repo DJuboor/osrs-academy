@@ -239,7 +239,15 @@ class DungeonTest {
         assertTrue(getStatLevel(p, Skills.DUNGEONEERING) >= 1)
     }
 
-    @Test fun the_smuggler_sells_nothing_at_complexity_one() = withFloor("smuggler-c1") { _, d ->
+    @Test fun leaving_a_floor_restores_hitpoints_and_prayer() = withFloor("restore") { p, d ->
+        p.skills.lifepoints = 1
+        p.skills.decrementPrayerPoints(p.skills.prayerPoints)
+        d.leave(p, false)
+        assertEquals(p.skills.maximumLifepoints, p.skills.lifepoints)
+        assertEquals(p.skills.getStaticLevel(Skills.PRAYER).toDouble(), p.skills.prayerPoints)
+    }
+
+    @Test fun the_smuggler_sells_nothing_at_complexity_one()= withFloor("smuggler-c1") { _, d ->
         assertTrue(d.smuggler.isEmpty())
         assertTrue(RegionManager.getLocalNPCs(d.home, 3).any { it.id == Dg.npc(Smuggler.NPC_ID) })
     }

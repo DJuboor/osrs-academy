@@ -88,6 +88,9 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         DgFamiliars.leave(p)
         DungeonKeyBag.close(p)
         stripDungeonItems(p)
+        // out of Daemonheim's floor with hitpoints and prayer full, as the game sends a player out
+        p.skills.lifepoints = p.skills.maximumLifepoints
+        p.skills.rechargePrayerPoints()
         if (logout) p.location = OUTSIDE else p.properties.teleportLocation = OUTSIDE
         // the last one out: the floor's copies go, with its monsters and ground items, once no one stands in them
         if (players.isEmpty()) content.boss.release(map.regions.map { it.id })
