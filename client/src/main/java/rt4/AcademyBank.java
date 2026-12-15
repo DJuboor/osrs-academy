@@ -459,9 +459,8 @@ public final class AcademyBank {
 		// the title band stays on the canvas
 		offsetX = Math.max(-layoutX - 400, Math.min(GameShell.canvasWidth - layoutX - 120, offsetX));
 		offsetY = Math.max(-layoutY - 18, Math.min(GameShell.canvasHeight - layoutY - 60, offsetY));
-		int out = AcademyBankPresets.outside(); // the preset tabs outside the window, on its left: the window moves right as much
-		area.x = setX = layoutX + offsetX - out - wide / 2; // the wider window centred where 530's was: clear of the side panel
-		area.width = setW = layoutW + out + wide; // the wider window (option C)
+		area.x = setX = layoutX + offsetX - wide / 2; // the wider window centred where 530's was: clear of the side panel
+		area.width = setW = layoutW + wide; // the wider window (option C)
 		area.y = setY = layoutY + offsetY;
 		// down to the canvas's bottom, or to the chat box's top when the bank is over it (the chat draws on top)
 		int bottom = GameShell.canvasHeight - 4;
@@ -482,6 +481,9 @@ public final class AcademyBank {
 		grow = Math.max(0, Math.min(bottom - area.y - layoutH, expanded)); // a frame short of room doesn't shrink what was set
 		if (resizing) {
 			expanded = grow; // dragging past the edge adds nothing to undo
+		}
+		if (AcademyBankPresets.previewing()) {
+			grow = 0; // a preset's preview fills 530's window: no taller (expanded stays for the bank)
 		}
 		area.height = setH = layoutH + grow;
 	}
@@ -767,7 +769,8 @@ public final class AcademyBank {
 	public static void update() {
 		// a world without the bar's handlers (VARP_BAR unset) keeps 530's bank as it was
 		boolean bar = VarpDomain.varp[VARP_BAR] == 1 && barEnabled;
-		wide = bar && first >= 0 && InterfaceList.topLevelInterface == RESIZABLE ? WIDE : 0;
+		// a preset's preview fills 530's window: no wider (AcademyBankPresets)
+		wide = bar && first >= 0 && InterfaceList.topLevelInterface == RESIZABLE && !AcademyBankPresets.previewing() ? WIDE : 0;
 		move(); // also before a bank has loaded: it moves the seed vault too
 		Component[] all = InterfaceList.components[BANK];
 		if (first < 0 || all == null || all.length <= first) {
