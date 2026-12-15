@@ -143,41 +143,67 @@ def test_hiscores_default_to_the_home_world_and_say_when_it_is_down():
 
 def test_the_league_board_is_league_json_or_an_empty_board(tmp_path):
     # Given the board `just bench` wrote, and no board at all
-    (tmp_path / "league.json").write_text(json.dumps({"season": 1, "tasks": ["jad"], "rows": [{"name": "oracle", "headline": 1001.1}]}))
+    (tmp_path / "league.json").write_text(json.dumps({"tasks": ["jad"], "rows": [{"name": "oracle", "headline": 1001.1}]}))
     # Then the page reads the one, and an empty board for the other
     assert serve.league_board(tmp_path / "league.json")["rows"][0]["name"] == "oracle"
-    assert serve.league_board(tmp_path / "none.json") == {"season": 1, "tasks": [], "rows": []}
+    assert serve.league_board(tmp_path / "none.json") == {"tasks": [], "rows": []}
 
 
-def test_the_research_page_leads_with_the_benchs_ranked_rows_and_its_references():
-    # Given a board of two ranked models, a stale one, the baseline, two RL checkpoints and a panel bot
+def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name_a_task_a_column():
+    # Given a board of two ranked models, a stale one, the baseline, a released checkpoint, an unreleased one and a panel bot
     row = lambda name, kind, h, **k: {"name": name, "kind": kind, "headline": h, "headline_lo": h - 20, "headline_hi": h + 20, "cost_usd": None, **k}
-    board = {"rows": [row("a@max", "bench", 1400, model="anthropic/claude-a", effort="max", rank=1, cost_usd=2.5),
-                      row("b@max", "bench", 900, model="claude-b", effort="max", rank=2), row("c@high (stale)", "bench", 1500, model="claude-c"),
-                      row("baseline", "panel", 1000), row("r1", "reference", 950), row("r0", "reference", 700), row("lagged", "panel", 730)]}
-    html = serve.bench_board(board)
-    # Then the ranked rows and the baseline and our best RL show, by rating; the stale row, the weaker RL and the panel do not
-    assert [n.strip() for n in re.findall(r'<td class="rk">[^<]*</td><td>([^<]*)', html)] == ["claude-a", "Baseline", "our RL", "claude-b"]
-    assert "$2.50" in html and "±20" in html and "claude-c" not in html and "lagged" not in html
-    # And each says its chance against the baseline on the fit's scale: 1400 is about 91%, the baseline itself even
-    assert "91%" in html and "50%" in html and serve.beats_baseline(1400) == pytest.approx(0.909, abs=1e-3)
-    # And an empty board says it is empty
-    assert "No model" in serve.bench_board({"rows": []}) and serve.bench_finding({"rows": []}) == ""
+    cell = lambda v: {"rating": v, "lo": v - 30, "hi": v + 30, "games": 1536, "measure": {"said": "wins 76%"}}
+    board = {"tasks": ["jad", "corp"], "releases": {"r39-v8k-s1-u00150": "1.1.0"}, "rows": [
+        row("claude-opus-5-5@max", "bench", 1400, model="anthropic/claude-opus-5-5", effort="max", rank=1, tasks={"jad": cell(1500), "corp": cell(1300)}),
+        row("b@max", "bench", 900, model="claude-b", effort="max", rank=2, tasks={"jad": cell(800), "corp": {"rating": 0, "lo": 0, "hi": 0, "status": "crashed"}}),
+        row("c@high (stale)", "bench", 1500, model="claude-c"), row("baseline", "panel", 1000, tasks={"jad": cell(1000), "corp": cell(1000)}),
+        row("r39-v8k-s1-u00150", "reference", 950, version="1.1.0"), row("r39-v7-s1-u00500", "reference", 990), row("lagged", "panel", 730)]}
+    rows = serve.bench_rows(board)
+    # Then the ranked rows, the baseline and the release show, best first, named as the pages say them
+    assert [serve.row_name(r, board) for r in rows] == ["Claude Opus 5.5", "Baseline", "RL v1.1.0", "Claude B"]
+    assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 5
+    html = serve.results_table(board, rows, "none yet")
+    # And a column a task by its icon, the mean last; a cell its rating, its interval and games on hover, shaded in its column
+    assert '<th scope="col" title="Fight Caves"><img src="/sprite/item/' in html and ">Mean</th>" in html
+    assert 'class="g5" title="Fight Caves: 1500 [1470, 1530], 1,536 games. wins 76%" data-row="claude-opus-5-5@max" data-task="jad">1500<' in html
+    assert 'title="Corp: crashed">0<' in html and 'src="/static/logos/claude.svg"' in html and '<i class="logo rl"' in html
+    assert "<small>max</small>" in html and "lagged" not in html and "Claude C" not in html
+    # And an empty board keeps its sixteen columns and says it is empty
+    empty = serve.results_table({"tasks": [], "rows": []}, [], "No model yet.")
+    assert empty.count('<img src="/sprite/item/') == 16 and "No model yet." in empty
 
 
-def test_the_research_page_says_the_board_in_words_and_each_rows_tasks_as_a_strip():
-    # Given two models whose intervals overlap at the top, one whose interval holds the baseline, our RL below it
+def test_the_benchs_usage_and_charts_are_its_rows_means_with_the_baseline_and_our_newest_release_as_lines():
+    # Given two ranked models with their sessions' means, the baseline and two releases
+    board = {"tasks": ["jad"], "releases": {"a-u1": "1.0.0", "b-u2": "1.1.0"}, "rows": [
+        {"name": "m@max", "kind": "bench", "model": "anthropic/claude-opus-5-5", "effort": "max", "rank": 1, "headline": 1400, "cost_usd": 2.48,
+         "tokens_in": 4444972, "tokens_out": 56924, "tool_calls": 54.6, "released": "2026-09-22", "sessions": [{}, {}]},
+        {"name": "h@max", "kind": "bench", "model": "anthropic/claude-haiku-5-5", "effort": "max", "rank": 2, "headline": 950, "cost_usd": 0.43,
+         "tokens_in": 900, "tokens_out": None, "tool_calls": None, "sessions": [{}]},
+        {"name": "baseline", "kind": "panel", "headline": 1000}, {"name": "a-u1", "kind": "reference", "headline": 780, "version": "1.0.0"},
+        {"name": "b-u2", "kind": "reference", "headline": 880, "version": "1.1.0"}]}
+    usage = serve.usage_table(board)
+    # Then a model's mean, cost, tokens and calls; the cheaper greener
+    assert "$2.48" in usage and "4.4M / 57k" in usage and ">55<" in usage and "900 / -" in usage
+    assert 'class="g0">$2.48' in usage and 'class="g5">$0.43' in usage
+    data = json.loads(serve.chart_data(board))
+    assert [(p["name"], p["cost"], p["released"]) for p in data["points"]] == [("Claude Opus 5.5 max", 2.48, "2026-09-22"), ("Claude Haiku 5.5 max", 0.43, None)]
+    assert [(r["name"], r["headline"]) for r in data["refs"]] == [("Baseline", 1000), ("RL v1.1.0", 880)]
+    assert "No sessions yet." in serve.usage_table({"rows": []}) and json.loads(serve.chart_data({"rows": []})) == {"points": [], "refs": []}
+    assert serve.bench_version(board) == "Bench · 2 models · 3 sessions" and serve.latest_release(board) == "1.1.0"
+
+
+def test_the_bench_says_the_board_in_words():
+    # Given two models whose intervals overlap at the top, one whose interval holds the baseline, our release below it
     row = lambda name, kind, h, half, **k: {"name": name, "kind": kind, "headline": h, "headline_lo": h - half, "headline_hi": h + half, **k}
-    board = {"rows": [row("a@max", "bench", 1450, 60, model="a", rank=1, tasks={"corp": {"rating": 2200}, "bounty-hunter": {"rating": 900}}),
-                      row("b@max", "bench", 1420, 60, model="b", rank=2), row("c@max", "bench", 980, 50, model="c", rank=3),
-                      row("baseline", "panel", 1000, 0), row("r1", "reference", 800, 50)]}
+    board = {"rows": [row("a@max", "bench", 1450, 60, model="a", rank=1), row("b@max", "bench", 1420, 60, model="b", rank=2),
+                      row("c@max", "bench", 980, 50, model="c", rank=3), row("baseline", "panel", 1000, 0),
+                      row("r1", "reference", 800, 50, version="1.1.0")]}
     # Then the finding names the tie, the chance it beats the baseline, who sits near it and who falls below
     said = re.sub(r"</?b>", "", serve.bench_finding(board))
-    assert said == ("a and b are tied at the top: each beats the scripted baseline in about 92% of games on a typical task. "
-                    "c sits near the baseline. Our RL falls below it.")
-    # And a row's strip has a bar for each task it is rated on, up for a win over the baseline, down for a loss
-    strip = serve.task_strip(board["rows"][0])
-    assert strip.count('class="up"') == 1 and strip.count('class="dn"') == 1 and "best Corp 2200, worst Bounty Hunter 900" in strip
+    assert said == ("A and B are tied at the top: each beats the scripted baseline in about 92% of games on a typical task. "
+                    "C sits near the baseline. RL v1.1.0 falls below it.")
+    assert serve.bench_finding({"rows": []}) == ""
 
 
 def test_the_tasks_are_four_groups_with_no_minigames_and_each_card_names_its_best_model():
@@ -649,21 +675,21 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
     assert 'href="/connect"' in home and 'src="/static/reel/player.mp4"' in home
     assert 'href="https://wiki.example/w/Bring_your_own_AI"' in ask(base + "/connect")[2].decode()
     research = ask(base + "/research")[2].decode()
-    assert "<video" not in research and 'data-task="duel-kits"' in research and 'href="/league#ladder"' in research
-    assert 'data-task="duel-kits"' in ask(base + "/league")[2].decode()
+    assert "<video" not in research and 'id="releases"' in research and 'href="/bench"' in research
+    bench = ask(base + "/bench")[2].decode()
+    assert 'data-task="duel-kits"' in bench and 'id="ladder"' in bench and 'id="bench-data"' in bench and "https://osrs-academy.org/bench" in bench
     assert 'src="https://films.example/p.mp4"' in serve.reel("https://films.example/p.mp4", "player")
 
 
-def test_the_ladder_is_a_section_of_the_league_page(base):
-    # Given the one League page; When an old link asks for /ladder; Then it lands on the page's Ladder section
-    req = urllib.request.Request(base + "/ladder")
+def test_the_leagues_old_links_lead_to_the_bench(base):
+    # Given the one Bench page; When an old link asks for /league or /ladder; Then it lands on the page or its Open ladder
     opener = urllib.request.build_opener(type("NoFollow", (urllib.request.HTTPRedirectHandler,), {"redirect_request": lambda *a: None}))
-    try:
-        opener.open(req, timeout=5)
-        raise AssertionError("no redirect")
-    except urllib.error.HTTPError as e:
-        assert e.code == 301 and e.headers["Location"] == "/league#ladder"
-    assert 'id="ladder"' in ask(base + "/league")[2].decode()
+    for path, where in (("/league", "/bench"), ("/ladder", "/bench#ladder")):
+        try:
+            opener.open(urllib.request.Request(base + path), timeout=5)
+            raise AssertionError("no redirect")
+        except urllib.error.HTTPError as e:
+            assert e.code == 301 and e.headers["Location"] == where
 
 
 def test_a_large_file_is_sent_from_disk_in_pieces_never_read_whole(base, monkeypatch):
@@ -709,7 +735,7 @@ def test_a_release_is_offered_on_the_research_page_and_its_files_are_the_proxys_
     serve.Handler.research = root
     try:
         page = ask(base + "/research")[2].decode()
-        assert block not in page and 'rs-board' in page
+        assert block not in page and 'id="releases"' in page
         # When a release is placed there (research/rl/rs_rl/release.py's layout)
         name, weights = "r39-v4p-s2-u01114", bytes(range(256)) * 8
         entry = {"name": name, "file": f"models/{name}.pt", "bytes": len(weights), "sha256": "ab" * 32, "commit": "abc1234", "tasks": ["jad"],
@@ -911,7 +937,7 @@ def test_the_connect_page_shows_a_bot_and_the_ladder(base):
     bot = page[page.index('<section class="panel ai-bot">'):page.index("</section>", page.index("ai-bot"))]
     assert 'await call("login")' in bot and "MCP SDK" in bot and '<code>paused</code>' in bot and 'href="/static/bot.py"' in bot
     assert b"from mcp import ClientSession" in ask(base + "/static/bot.py")[2]
-    assert "ladder_enter" in bot and 'href="/league#ladder"' in bot
+    assert "ladder_enter" in bot and 'href="/bench#ladder"' in bot
 
 
 def test_a_staff_action_goes_to_its_world_with_the_session_and_only_its_plain_fields():
@@ -1244,16 +1270,23 @@ def test_the_latest_matches_are_one_row_a_pairing_whatever_the_versions():
 
 
 
-def test_the_released_model_line_names_the_boards_better_checkpoint_when_it_is_another(tmp_path):
-    # Given a release rated 780 and a later checkpoint rated 946 on the board
-    name = "r39-v4p-s2-u01114"
+def test_the_releases_are_our_versions_newest_first_with_the_served_ones_files(tmp_path):
+    # Given two releases on the board, the older rated 780, and the newer's files served
+    name = "r39-v8k-s1-u00150"
     (tmp_path / "models").mkdir()
     (tmp_path / "models" / f"{name}.pt").write_bytes(b"w")
     (tmp_path / "index.json").write_text(json.dumps({"models": [{"name": name, "file": f"models/{name}.pt", "bytes": 1, "licence": "CC-BY-4.0",
                                                                  "card": f"models/{name}.md", "benchmark": f"benchmark/{name}.json"}]}))
-    rows = [{"kind": "reference", "name": name, "headline": 780.2}, {"kind": "reference", "name": "r39-v7-s1-u00500", "headline": 946.4}]
-    # When the line is written, then it gives both, so the board's "our RL" does not read as a contradiction
-    line = serve.released(tmp_path, {"rows": rows})
-    assert "rated 780 on the board" in line and "r39-v7-s1-u00500, at 946" in line
-    # and with the release the board's best, it names only the release
-    assert "later checkpoint" not in serve.released(tmp_path, {"rows": rows[:1]})
+    board = {"releases": {"r39-v4p-s2-u01114": "1.0.0", name: "1.1.0"}, "rows": [{"kind": "reference", "name": "r39-v4p-s2-u01114", "headline": 780.2}]}
+    table = serve.released(tmp_path, board)
+    # Then each is its version, newest first, its mean where rated and the files where served
+    assert table.index("RL v1.1.0") < table.index("RL v1.0.0") and "<td>780</td>" in table and '<tr id="model">' in table
+    assert f'href="/research/files/models/{name}.pt"' in table and table.count(" download>") == 1
+    assert "No release yet." in serve.released(None, {"rows": []})
+
+
+def test_the_open_ladder_calls_the_house_baseline_and_our_release_and_a_bench_bot_its_model():
+    assert serve.ladder_name("anchor:scripted", "Scripted bots", "1.1.0") == "Baseline"
+    assert serve.ladder_name("anchor:model", "Released model", "1.1.0") == "RL v1.1.0"
+    assert serve.ladder_name("acct/claude-opus-5-5@max", "claude-opus-5-5@max", "") == "Claude Opus 5.5 max"
+    assert serve.ladder_name("acct/Tick Perfect", "Tick Perfect", "1.1.0") == "Tick Perfect"
