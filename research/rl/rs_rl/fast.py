@@ -277,6 +277,13 @@ class Bots:
         self.bots: dict[int, object] = {}
         self.ticks: dict[int, int] = {}
 
+    def entries(self, rows: np.ndarray) -> dict[str, np.ndarray]:
+        """Kernel rows as their entries by name (Source.from_source reads some: a seat's kit)."""
+        out, at = {}, 0
+        for name, _, w in self.schema.entries:
+            out[name], at = rows[:, at:at + w], at + w
+        return out
+
     def drop(self, rows: np.ndarray) -> None:
         """The bots of rows whose game ended: the next game's row makes new ones."""
         for r in rows:
@@ -1344,7 +1351,7 @@ class Fast(Trainer):
                 if a.bot_teach:
                     r["taught"][t] = self.up(teach)
                     if teach.any():
-                        r["teach"][t, self.up(np.flatnonzero(teach))] = torch.from_numpy(g.src.from_source(chose[teach[rows]], {})).to(dev, r["teach"].dtype)
+                        r["teach"][t, self.up(np.flatnonzero(teach))] = torch.from_numpy(g.src.from_source(chose[teach[rows]], self.bots.entries(g.env.rows[np.flatnonzero(teach)]))).to(dev, r["teach"].dtype)
             for k, f in enumerate(self.frozen):
                 if f is self.bots:
                     continue
@@ -1945,7 +1952,7 @@ class FastPvM(Fast):
             r["taught"][t] = self.up(teach)
             if teach.any():
                 rows = np.flatnonzero(teach)
-                r["teach"][t, self.up(rows)] = torch.from_numpy(g.src.from_source(self.bots.act(rows, g.env.rows, g.env.masks), {})).to(dev, r["teach"].dtype)
+                r["teach"][t, self.up(rows)] = torch.from_numpy(g.src.from_source(self.bots.act(rows, g.env.rows, g.env.masks), self.bots.entries(g.env.rows[rows]))).to(dev, r["teach"].dtype)
             c0 = self.timed("bot", c0)
         surv = self.survive(torch.arange(self.n, device=dev), raw, mask, union)
         sent = self.react.land(self.to_source(union), union, d)
