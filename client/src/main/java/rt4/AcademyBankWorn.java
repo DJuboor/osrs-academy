@@ -28,8 +28,9 @@ public final class AcademyBankWorn {
 	private static final int START = 179;
 	private static final int GRID = 73, SCROLLBAR = 95, COUNT_FRAME = 96, COUNT = 97, CAPACITY = 98;
 	private static final int ICON = 901; // OSRS's equipment tab icon
-	/** The figure on Show worn items: OSRS's bank draws 901 (33 x 36) at 33 x 30, inside its face's bevel. */
-	static final int FIGURE_W = 33, FIGURE_H = 30;
+	/** The figure on Show worn items: 901 (33 x 36, drawn in its columns 3-29 and rows 2-33) at 31 x 28, so the figure
+	 *  is 25 px a side with five clear inside the face all round, as OSRS's bank draws it. */
+	static final int FIGURE_W = 31, FIGURE_H = 28;
 	private static final int BACKING = 297; // OSRS's window backing, which the worn items show on in place of the grid
 
 	private static AcademyOsrsUi ui;
