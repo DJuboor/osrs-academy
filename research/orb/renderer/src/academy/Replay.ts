@@ -55,6 +55,9 @@ const STANDS: Record<string, { full: number; empty: number; dropped: number; at:
 };
 /** The tunnels' four mouths, where the rocks stand (CastleWars.rockSites), and the rocks whole and loosened. */
 const ROCKS = { at: [[2391, 9501], [2401, 9494], [2409, 9503], [2400, 9512]], whole: 4437, loose: 4438 };
+/** TzKal-Zuk's dormant glyph, the loc on its tile in the arena (Inferno.GLYPH_LOC at Zuk.GLYPH_TEMPLATE), which his fight
+ *  takes away as it starts (Zuk.begin) for the Ancestral Glyph, the NPC that slides in front of him. */
+const GLYPH = { npc: 9016, loc: 63411, at: [2270, 5363, 0] };
 /** A projectile: its spot animation, its source and target tiles, whom it flies from and at, its start and end heights
  *  (a quarter of fine units, as the packet carries them), the client cycles until it shows and until it lands, its
  *  climb ([angle]) and how far out from its source it starts ([distance], fine units). */
@@ -475,6 +478,8 @@ export class Replay {
     private simTick = -1;
     /** The standards' scenery shown (standards), as its key. */
     private locs?: string;
+    /** The first tick the Ancestral Glyph stands in, -1 for none (standards). */
+    private glyphFrom = -1;
     /** The first tick the client ran from (its entities face the way that tick has them). */
     private simFrom = 0;
     private loop = 0;
@@ -517,6 +522,7 @@ export class Replay {
                 throw new Error(d?.error || "That replay could not be read.");
             this.body = d;
             this.roofWas = undefined;
+            this.glyphFrom = (d.frames as Frame[]).findIndex((f) => f.n?.some((e) => e.id === GLYPH.npc));
             // a Bench run is its seats' fight alone (both sides' in a two-bot task): the world's other players about them
             // (residents at an arena, another set in the same chamber, LeagueReplays.inRoom) are not of it; its NPCs (the
             // task's, the seats' familiars) stay as the recorder kept them, and so does a shot but one to or from those players
@@ -642,13 +648,16 @@ export class Replay {
 
     /** The scenery the standards and the tunnels' rocks leave at the tick shown, as the server changes it: a stand
      *  emptied while its standard is away, a dropped standard on its tile (a carried one is the carrier's weapon), a
-     *  mouth's rocks loosened or cleared. A replay without the record keeps the map's. */
+     *  mouth's rocks loosened or cleared; and Zuk's dormant glyph gone once his fight has begun (the server takes it
+     *  away as the Ancestral Glyph comes, and a replay of an instance keeps no loc change). A replay without the record
+     *  keeps the map's. */
     private standards(): void {
         let at: Record<string, Standard> | undefined;
         for (let k = this.i; k >= 0 && !at; k--) at = this.frames[k]?.f ?? undefined;
         let rocks: number[] | undefined;
         for (let k = this.i; k >= 0 && !rocks; k--) rocks = this.frames[k]?.m ?? undefined;
-        if (!at && !rocks && !this.locs) return;
+        const glyph = this.glyphFrom >= 0 && this.i >= this.glyphFrom;
+        if (!at && !rocks && !glyph && !this.locs) return;
         const swap: number[][] = [],
             added: number[][] = [];
         for (const [team, f] of Object.entries(at ?? {})) {
@@ -660,6 +669,7 @@ export class Replay {
         (rocks ?? []).forEach((m, k) => {
             if (m > 0) swap.push([...ROCKS.at[k], 0, ROCKS.whole, m === 1 ? ROCKS.loose : -1]);
         });
+        if (glyph) swap.push([...GLYPH.at, GLYPH.loc, -1]);
         const key = JSON.stringify([swap, added]);
         if (key === (this.locs ?? JSON.stringify([[], []]))) return;
         this.locs = key;
