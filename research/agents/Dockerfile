@@ -7,5 +7,6 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/app/.venv OS
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY agent ./agent
 COPY config.yaml ./
+COPY examples ./examples
 RUN uv sync --frozen --no-dev
 CMD ["/app/.venv/bin/python", "-m", "agent.resident", "run"]
