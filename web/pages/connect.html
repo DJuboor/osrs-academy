@@ -6,7 +6,7 @@
 
 <section class="panel ai-connect">
   <h2>Your AI</h2>
-  <p>Claude, ChatGPT, Cursor or a local model. In the game client: the Co-pilot tab, <b>My AI</b>, <b>Copy for Claude Code</b>
+  <p>Claude, ChatGPT, Cursor or a local model. In the game client: the Co-pilot tab, <b>Connect</b>, <b>Claude Code</b>
     (or your app), paste it there and sign in.</p>
   <p class="dim" id="ai-endpoint">By hand, one address for every world: <code id="ai-url">{{ai.mcp}}</code></p>
   <div class="seg tabs" role="tablist">
@@ -15,7 +15,7 @@
   <div class="snippet" data-tab="code"><p>In a terminal, then <code>/mcp</code> in Claude Code to sign in:</p><pre id="s-code"></pre><button type="button" class="copy" data-copy-from="s-code">Copy</button></div>
   <div class="snippet" data-tab="desktop" hidden><p>Settings, Connectors, add a custom one, and paste:</p><pre id="s-desktop"></pre><button type="button" class="copy" data-copy-from="s-desktop">Copy</button></div>
   <div class="snippet" data-tab="json" hidden><p>Any MCP client over HTTP (Cursor: <code>.cursor/mcp.json</code>):</p><pre id="s-json"></pre><button type="button" class="copy" data-copy-from="s-json">Copy</button></div>
-  <p class="dim">Any model on your own machine (Ollama, vLLM, an API key): <b>Run my own</b> on the My AI page, or
+  <p class="dim">Any model on your own machine (Ollama, vLLM, an API key): <b>Own model</b> on the Connect page, or
     <code>uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent copilot</code>.</p>
 </section>
 

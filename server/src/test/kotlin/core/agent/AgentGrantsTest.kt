@@ -312,7 +312,7 @@ class AgentGrantsTest {
         assertEquals("", beat(run, mapOf("character" to "cooky@express", "start" to true)).second["cmd"])
     }
 
-    /** A machine's device sign-in is approved from the game client's My AI page by the code its own terminal shows: the
+    /** A machine's device sign-in is approved from the game client's Connect page by the code its own terminal shows: the
      *  page lists none (nobody puts an approval in front of a player), the look says what it would do and where it began,
      *  and sign-ins begun for one account are capped. */
     @Test fun aMachineIsApprovedFromTheGameClientByTheCodeItsTerminalShows() {

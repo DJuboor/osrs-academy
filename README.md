@@ -46,7 +46,7 @@ just agent watch flint                # a game-client window watching it, the co
 just copilot                          # this machine plays your /copilot requests in the game
 ```
 
-The first run signs the machine in once with a device code you approve in the game: the Co-pilot tab, My AI page. The
+The first run signs the machine in once with a device code you approve in the game: the Co-pilot tab, Connect. The
 model is found with no configuration: a URL you give, a local server (Ollama, vLLM, LM Studio), `ANTHROPIC_API_KEY`,
 `OPENAI_API_KEY`, or the `claude` CLI. Commands, crews and the residents: [research/agents/](research/agents/README.md).
 

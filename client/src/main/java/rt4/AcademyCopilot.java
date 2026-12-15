@@ -13,7 +13,7 @@ package rt4;
  * over the side panel and takes that area's clicks and keys. A dot under the buttons says whether a co-pilot can run
  * now (GET /api/copilot/health, every ten seconds while the tab shows).
  *
- * My AI is the player's own: any AI client that speaks MCP (Claude, ChatGPT, Cursor, a local model's runner) plays
+ * Connect is for the player's own AI: any AI client that speaks MCP (Claude, ChatGPT, Cursor, a local model's runner) plays
  * this character through the world's /mcp: the AI client opens the world's sign-in page in the browser the first time
  * (platform.accounts.OAuth on the server), so nothing secret is copied. The view is self-contained (nothing on it opens
  * a page): it copies each AI app's setup (Claude Code's line, the /mcp address, Cursor's JSON, the uvx line that runs
@@ -32,8 +32,14 @@ public final class AcademyCopilot {
 	private static final int BOX = 0x554c41, BOX_ON = 0x6e1f17, LIGHT = 0x726451, DARK = 0x2e2b23, FIELD = 0x2a251e, FIELD_EDGE = 0x1a1612, DISABLED = 0x6b5d45;
 	private static final int EX = 4, EY = 105, EW = 182, EH = 129; // the editor, in panel coordinates
 	private static final int HEALTH_MS = 10_000, RED = 0xff3030;
+	// Connect's two columns and its rows' height
+	private static final int COL1 = 6, COL2 = 96, COL_W = 88, ROW_H = 20;
+	// the faces made from OSRS's pieces (sprites FACE_FIELD, then up to FACES buttons by size and state): its text field
+	// (1123-1125) and its stone text button
+	private static final int FACE_FIELD = 31820, FACES = 19;
+	private static final java.util.Map<Integer, Integer> faces = new java.util.HashMap<>();
 	static final String ONLINE = "Co-pilot online", OFFLINE = "Co-pilot offline: its model isn't running";
-	static final String OWN = "Your AI is connected", NO_OWN = "No AI here: connect yours under My AI";
+	static final String OWN = "Your AI is connected", NO_OWN = "No AI here: add yours in Connect";
 
 	/** All Settings: the tab is there at all. */
 	public static boolean shown = true;
@@ -47,7 +53,7 @@ public final class AcademyCopilot {
 	/** The editor has the keyboard. */
 	public static boolean typing;
 	private static boolean savedView, aiView;
-	/** My AI: what the view last did. */
+	/** Connect: what the view last did. */
 	private static volatile String ownNote = "";
 	static Component tab, icon; // AcademySidePanel lays them out
 	private static Component hiddenSelected; // the tab button whose selected look we hid while ours shows
@@ -84,7 +90,7 @@ public final class AcademyCopilot {
 	private static String shownGoal;
 	private static StringBuilder input = new StringBuilder();
 	private static int cursor, editScroll;
-	/** My AI's code box: the keyboard is the code's (not the goal's) while [typing]; [looked] the sign-in it named. */
+	/** Connect's code box: the keyboard is the code's (not the goal's) while [typing]; [looked] the sign-in it named. */
 	private static boolean codeTyping;
 	private static final StringBuilder code = new StringBuilder();
 	private static volatile Device looked;
@@ -350,7 +356,7 @@ public final class AcademyCopilot {
 
 	static final String LINKED = "Your AI is set up: in its chat, say \"take my goal\"";
 
-	// ---- My AI ----
+	// ---- Connect ----
 
 	/** The Claude Code line that adds the world at [agentUrl] (in place of an earlier setup's: `add` refuses a name it has,
 	 *  and the paste then did nothing), then starts Claude Code waiting for this tab's goals: one paste and a goal set here
@@ -378,11 +384,11 @@ public final class AcademyCopilot {
 		return "uvx --from \"git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents\" osrs-agent copilot --world " + agentUrl;
 	}
 
-	/** A connected AI's line: the player's own "Your AI: Claude (connected)", a machine's "spark: Qwen3.6-35B (connected)". */
+	/** A signed-in AI's name: the player's own app's ("Claude"), a machine's with its model ("spark: Qwen3.6-35B"). Whether
+	 *  it is calling now is its dot's colour. */
 	static String aiLine(Ai a) {
-		String who = "player".equals(a.kind) ? "Your AI: " + (a.name == null ? "AI" : a.name)
+		return "player".equals(a.kind) ? (a.name == null ? "AI" : a.name)
 			: (a.name == null ? "A machine" : a.name) + (a.model == null || a.model.isEmpty() ? "" : ": " + a.model);
-		return who + (a.connected ? " (connected)" : " (signed in)");
 	}
 
 	/** A device code's request: "spark, from 203.0.113.9, asks to run your agents and be your co-pilot." */
@@ -419,7 +425,7 @@ public final class AcademyCopilot {
 					try (java.io.InputStream in = c.getInputStream()) {
 						LookAnswer a = new com.google.gson.Gson().fromJson(AcademyHttp.text(in), LookAnswer.class);
 						looked = a == null ? null : a.device;
-						ownNote = looked == null ? "The world didn't say: try again." : "Check it is yours, then Approve.";
+						ownNote = looked == null ? "The world didn't say: try again." : "";
 					}
 				} else {
 					ownNote = refusal(status, c.getErrorStream());
@@ -441,7 +447,7 @@ public final class AcademyCopilot {
 		ownNote = note;
 	}
 
-	/** A My AI action in flight (one at a time). */
+	/** A Connect action in flight (one at a time). */
 	private static volatile boolean acting;
 
 	/** POSTs [body] and the player to the world's [path], signed with the session key and this login's secret, off the game
@@ -616,7 +622,7 @@ public final class AcademyCopilot {
 		InterfaceList.keyQueueSize = 0;
 	}
 
-	/** Keys while My AI's code box has the keyboard: letters (the code's), Backspace, Enter looks it up, Esc leaves. */
+	/** Keys while Connect's code box has the keyboard: letters (the code's), Backspace, Enter looks it up, Esc leaves. */
 	private static void codeKeys() {
 		int n = InterfaceList.keyQueueSize;
 		for (int i = 0; i < n; i++) {
@@ -675,7 +681,7 @@ public final class AcademyCopilot {
 			savedView = true;
 			aiView = false;
 		}, Fonts.p12Full, true);
-		button(128, 4, 56, 18, "My AI", aiView, () -> {
+		button(128, 4, 56, 18, "Connect", aiView, () -> {
 			typing = false;
 			aiView = true;
 			savedView = false;
@@ -780,97 +786,92 @@ public final class AcademyCopilot {
 		button(128, 239, 56, 19, "Revert", false, AcademyCopilot::revert, p12, dirty || editingSaved >= 0);
 	}
 
-	/** My AI: the code box for a machine's sign-in (its approval, once looked up, first so it is seen), the copy buttons
-	 *  for each AI app, running your own model, the connected AIs with Disconnect, and the note line. */
+	/** Connect: the setup to copy for each AI app or the player's own model, a machine's code to look up (its approval,
+	 *  once looked up, in the code's place), and the AIs signed in to the account, a dot for whether each is calling now
+	 *  and Disconnect. The note line at the foot answers the last action. */
 	private static void drawAi() {
-		Font p11 = Fonts.p11Full, p12 = Fonts.p12Full;
+		Font p11 = Fonts.p11Full;
 		Panel d = data;
 		String agent = GlobalJsonConfig.agentUrl();
-		int y = 28;
+		text(p11, "Copy setup for", COL1, 37, ORANGE);
+		String[] apps = {"Claude Code", "Claude Desktop", "ChatGPT", "Cursor", "Own model"};
+		String[] copied = {claudeCommand(agent), mcpUrl(agent), mcpUrl(agent), cursorJson(agent), ownCommand(agent)};
+		String[] notes = {"Copied: paste it in a terminal, then sign in (/mcp).", "Copied: Settings > Connectors > Add custom connector.",
+			"Copied: Settings > Connectors > Create.", "Copied: Cursor Settings > MCP > Add new server.", "Copied: run it in a terminal, then check the code it shows."};
+		for (int i = 0; i < apps.length; i++) {
+			int n = i, x = i == apps.length - 1 && apps.length % 2 == 1 ? (W - COL_W) / 2 : i % 2 == 0 ? COL1 : COL2; // an odd last one centred
+			button(x, 41 + (i / 2) * (ROW_H + 2), COL_W, ROW_H, apps[i], false, () -> copy(copied[n], notes[n]), p11, true);
+		}
+		int y = 41 + ((apps.length + 1) / 2) * (ROW_H + 2) + 14;
 		Device v = looked;
 		if (v != null) {
-			java.util.List<String> l = wrap(p11, deviceAsk(v), 172);
+			text(p11, "Approve this machine?", COL1, y, YELLOW);
+			java.util.List<String> l = wrap(p11, deviceAsk(v), 176);
 			int asked = l.size();
-			l.addAll(wrap(p11, "Code " + v.code + ". Approve only a machine you started yourself.", 172));
-			int h = 43 + 11 * l.size(), ty = y + 27;
-			box(4, y, 182, h, BOX_ON);
-			text(p12, "Approve this machine?", 9, y + 14, YELLOW);
-			for (int i = 0; i < l.size(); i++, ty += 11) {
-				text(p11, l.get(i), 9, ty, i < asked ? WHITE : CYAN);
+			l.addAll(wrap(p11, "Code " + v.code + ": approve only your own.", 176));
+			for (int i = 0; i < l.size(); i++) {
+				text(p11, l.get(i), COL1, y + 13 + i * 11, i < asked ? WHITE : CYAN);
 			}
+			y += 4 + 11 * l.size() + 2;
 			String c = v.code, machine = v.machine == null ? "the machine" : v.machine;
-			button(9, ty - 6, 84, 18, "Approve", false, () -> {
+			button(COL1, y, COL_W, ROW_H, "Approve", false, () -> {
 				looked = null;
 				code.setLength(0);
 				act("/api/devices/approve", java.util.Map.of("code", c), "Approved " + machine + ".");
 			}, p11, !acting);
-			button(97, ty - 6, 84, 18, "Deny", false, () -> {
+			button(COL2, y, COL_W, ROW_H, "Deny", false, () -> {
 				looked = null;
 				code.setLength(0);
 				act("/api/devices/deny", java.util.Map.of("code", c), "Denied " + machine + ".");
 			}, p11, !acting);
-			y += h + 4;
 		} else {
-			text(p11, "Machine's code (from its terminal):", 6, y + 9, ORANGE);
-			y += 13;
+			text(p11, "Machine code", COL1, y, ORANGE);
+			y += 4;
 			boolean inBox = typing && codeTyping;
-			SoftwareRaster.fillRect(panelX + 6, panelY + y, 116, 18, FIELD);
-			SoftwareRaster.drawRect(panelX + 6, panelY + y, 116, 18, inBox ? ORANGE : FIELD_EDGE);
+			sprite(FACE_FIELD, COL1, y, COL_W, ROW_H, AcademyCopilot::field);
+			if (inBox) {
+				SoftwareRaster.drawRect(panelX + COL1, panelY + y, COL_W, ROW_H, ORANGE);
+			}
 			String shown = code.length() == 0 && !inBox ? "BCDF-GHJK" : code.toString();
-			text(p11, shown + (inBox && (System.currentTimeMillis() / 500) % 2 == 0 ? "|" : ""), 10, y + 13, code.length() == 0 && !inBox ? MUTED : WHITE);
-			hit(6, y, 116, 18, () -> {
+			text(p11, shown + (inBox && (System.currentTimeMillis() / 500) % 2 == 0 ? "|" : ""), COL1 + 5, y + 14, code.length() == 0 && !inBox ? MUTED : WHITE);
+			hit(COL1, y, COL_W, ROW_H, () -> {
 				typing = true;
 				codeTyping = true;
 			}, true);
-			button(126, y, 58, 18, "Check", false, () -> look(code.toString()), p11, code.length() > 0 && !acting);
-			y += 22;
+			button(COL2, y, COL_W, ROW_H, "Check", false, () -> look(code.toString()), p11, code.length() > 0 && !acting);
 		}
-		button(6, y, 178, 24, "Copy for Claude Code", false, () -> copy(claudeCommand(agent), "Copied. Paste it in a terminal; the first time, Claude Code asks you to sign in (run /mcp in it)."), p12, true);
-		y += 27;
-		String[] apps = {"Claude Desktop", "ChatGPT", "Cursor"};
-		String[] copied = {mcpUrl(agent), mcpUrl(agent), cursorJson(agent)};
-		String[] notes = {"Copied. Claude Desktop: Settings > Connectors > Add custom connector, and paste it.", "Copied. ChatGPT: Settings > Connectors > Create, and paste it.", "Copied. Cursor: Settings > MCP > Add new server, and paste it."};
-		int labels = 0;
-		for (String a : apps) {
-			labels += width(p11, a);
-		}
-		int x = 6, spare = Math.max(0, 178 - 6 - labels) / apps.length; // the room left, shared
-		for (int i = 0; i < apps.length; i++) {
-			int w = i == apps.length - 1 ? 184 - x : width(p11, apps[i]) + spare, n = i;
-			button(x, y, w, 17, apps[i], false, () -> copy(copied[n], notes[n]), p11, true);
-			x += w + 3;
-		}
-		y += 20;
-		for (String s : wrap(p11, "Paste it into your AI app, then sign in when it asks (in Claude Code: /mcp).", 176)) {
-			text(p11, s, 6, y + 9, WHITE);
-			y += 11;
-		}
+		y += ROW_H + 14;
+		text(p11, "Connected", COL1, y, ORANGE);
 		y += 4;
-		button(6, y, 178, 19, "Run my own (any model)", false, () -> copy(ownCommand(agent), "Copied. Paste it in a terminal: it serves your co-pilot requests with your own model (in a clone: just copilot)."), p11, true);
-		y += 23;
-		java.util.List<String> note = wrap(p11, ownNote.isEmpty() ? "Goals you run in this tab go to your AI while it is connected." : ownNote, 176);
-		note = note.subList(0, Math.min(4, note.size()));
+		java.util.List<String> note = wrap(p11, ownNote, 176);
+		note = note.subList(0, Math.min(3, note.size()));
 		int noteTop = H - 4 - 11 * note.size();
 		java.util.List<Ai> ais = d == null || d.ais == null ? java.util.Collections.emptyList() : d.ais;
 		if (d != null && ais.isEmpty()) {
-			text(p11, "No AI connected yet.", 6, y + 9, MUTED);
+			text(p11, "None", COL1, y + 14, MUTED);
 		}
 		for (Ai a : ais) {
-			if (y + 26 > noteTop) {
+			if (y + ROW_H > noteTop) {
 				break; // the note line keeps its room
 			}
-			box(4, y, 182, 26, BOX);
-			java.util.List<String> l = wrap(p11, aiLine(a), 116);
-			for (int i = 0; i < Math.min(2, l.size()); i++) {
-				text(p11, i == 1 && l.size() > 2 ? fit(p11, l.get(1) + " ...", 116) : l.get(i), 8, y + (l.size() == 1 ? 17 : 11 + i * 11), a.connected ? GREEN : CYAN);
-			}
+			int dot = a.connected ? GREEN : YELLOW; // calling now, or signed in and idle
+			SoftwareRaster.fillRect(panelX + 7, panelY + y + 7, 4, 6, dot);
+			SoftwareRaster.fillRect(panelX + 6, panelY + y + 8, 6, 4, dot);
+			text(p11, fit(p11, aiLine(a), COL2 - 4 - 16), 16, y + 14, WHITE);
 			String id = a.id, who = "player".equals(a.kind) || a.name == null ? "your AI" : a.name;
-			button(124, y + 4, 58, 18, "Disconnect", false, () -> act("/api/mcp-token/revoke", java.util.Map.of("id", id), "Disconnected " + who + "."), p11, !acting);
-			y += 28;
+			button(COL2, y, COL_W, ROW_H, "Disconnect", false, () -> act("/api/mcp-token/revoke", java.util.Map.of("id", id), "Disconnected " + who + "."), p11, !acting);
+			y += ROW_H + 2;
 		}
 		for (int i = 0; i < note.size(); i++) {
-			text(p11, note.get(i), 6, noteTop + 9 + i * 11, ownNote.isEmpty() ? MUTED : CYAN);
+			text(p11, note.get(i), COL1, noteTop + 9 + i * 11, CYAN);
 		}
+	}
+
+	/** OSRS's text field (its bank search box's pieces, 1123-1125), [s]'s width. */
+	private static void field(SoftwareSprite s) {
+		AcademyOsrsUi.tileX(s, AcademyOsrsUi.piece(1124), 4, s.width - 4, 0);
+		AcademyOsrsUi.blit(s, AcademyOsrsUi.piece(1123), 0, 0);
+		AcademyOsrsUi.blit(s, AcademyOsrsUi.piece(1125), s.width - 4, 0);
 	}
 
 	/** [text] word-wrapped to [w]. */
@@ -980,11 +981,42 @@ public final class AcademyCopilot {
 	}
 
 	private static void button(int x, int y, int w, int h, String label, boolean on, Runnable act, Font f, boolean enabled) {
-		box(x, y, w, h, on ? BOX_ON : BOX);
+		if (!sprite(face(w, h, on), x, y, w, h, s -> stone(s, on))) {
+			box(x, y, w, h, on ? BOX_ON : BOX); // until OSRS's pieces are loaded
+		}
 		f.renderCenter(JagString.of(label), panelX + x + w / 2, panelY + y + h - 5, enabled ? (on ? WHITE : ORANGE) : DISABLED, 0);
 		if (enabled) {
 			hit(x, y, w, h, act, false);
 		}
+	}
+
+	/** OSRS's stone text button (its Grand Exchange's, 1141-1149); [on], its stone in the red of its selected faces. */
+	private static void stone(SoftwareSprite s, boolean on) {
+		AcademyOsrsUi.smallButton(s);
+		for (int i = 0; on && i < s.pixels.length; i++) {
+			int p = s.pixels[i], lum = ((p >> 16 & 0xff) + (p >> 8 & 0xff) + (p & 0xff)) / 3;
+			if (p != 0) {
+				s.pixels[i] = Math.min(255, lum * 8 / 5) << 16 | lum * 3 / 8 << 8 | lum * 3 / 8;
+			}
+		}
+	}
+
+	/** The face sprite for a [w] x [h] button, [on] or not: made once from OSRS's pieces (FACE + 1 on). */
+	private static int face(int w, int h, boolean on) {
+		return faces.computeIfAbsent(w << 16 | h << 1 | (on ? 1 : 0), k -> faces.size() < FACES ? FACE_FIELD + 1 + faces.size() : -1);
+	}
+
+	/** Draws sprite [id] at x, y, made by [paint] at w x h first if it is not in the cache; false if it can't be yet. */
+	private static boolean sprite(int id, int x, int y, int w, int h, java.util.function.Consumer<SoftwareSprite> paint) {
+		if (id < 0) {
+			return false;
+		}
+		AcademyOsrsUi.face(id, w, h, paint);
+		Sprite sp = (Sprite) Component.sprites.get(id);
+		if (sp != null) {
+			sp.render(panelX + x, panelY + y);
+		}
+		return sp != null;
 	}
 
 	private static void hit(int x, int y, int w, int h, Runnable act, boolean editor) {

@@ -14,7 +14,7 @@
   osrs-agent copilot [stop]                  this machine serves your /copilot requests in the game with its model
   osrs-agent login [--world W] [--account A] sign this machine in only
 
-This machine signs in once (the device flow: approve it in the game client's Co-pilot tab, My AI, or on the page it
+This machine signs in once (the device flow: approve it in the game client's Co-pilot tab, Connect, or on the page it
 prints). Each agent plays with a token of its own, only its own characters: those it made and those you hand it (the
 AI Spectator's board: Hand over). The world is the hub: any of your machines lists, watches, tells and stops any agent.
 Everything of yours (the sign-in, the crew, characters' notes, skills, runs) is under ~/.config/osrs-academy/agents
@@ -577,7 +577,7 @@ def usage(signed: str | None = None) -> str:
     lines += [f"  {c:<{width}}{what}" for c, what in can]
     lines.append(
         signed
-        or "Sign-in: the first start signs this machine in (approve it in the game: Co-pilot tab, My AI), or"
+        or "Sign-in: the first start signs this machine in (approve it in the game: Co-pilot tab, Connect), or"
         f" `{CMD} login`."
     )
     return "\n".join(lines)
@@ -980,7 +980,7 @@ def main(argv: list[str] | None = None) -> None:
         a = argparse.ArgumentParser(prog=f"{CMD} login")
         a.add_argument("--world", default=os.environ.get("OSRS_WORLD", "express"))
         a.add_argument(
-            "--account", help="your account's name: the game's My AI page then offers this machine at once"
+            "--account", help="your account's name: the game's Connect page then offers this machine at once"
         )
         ns = a.parse_args(rest)
         if ns.account:

@@ -85,7 +85,7 @@ object OAuth {
     @Volatile var deviceStarts = Guesses(perAddress = 30, inAll = Int.MAX_VALUE, windowMs = 600_000L)
     /** Device sign-ins begun naming an account (login_hint), by that account: nobody floods one person with requests. */
     @Volatile var hinted = Guesses(perAddress = 5, inAll = Int.MAX_VALUE, windowMs = 600_000L)
-    /** Wrong user codes typed at /device (and in the game client's My AI), by address (an IPv6 /64 as one: Access.group).
+    /** Wrong user codes typed at /device (and in the game client's Connect), by address (an IPv6 /64 as one: Access.group).
      *  No cap for all addresses together: one would let a stranger close /device for everyone. */
     @Volatile var userCodes = Guesses(perAddress = 10, inAll = Int.MAX_VALUE, windowMs = 600_000L)
     /** Wrong codes, verifiers, device codes and refresh tokens at /token, by address. */
@@ -110,7 +110,7 @@ object OAuth {
     private class Code(val account: String, val client: String, val redirect: String, val challenge: String, val expires: Long, val kind: String)
     /** A device sign-in under way. [machine] names the machine (its token's label says it: "OSRS agent on spark"), [hint]
      *  the account it says it is for (login_hint), [address] where it began, which the approval shows. Nothing lists it
-     *  to anyone: the person types the code their own terminal shows (/device, or the game client's My AI page). */
+     *  to anyone: the person types the code their own terminal shows (/device, or the game client's Connect page). */
     class Device(val hash: String, val userCode: String, val client: Client, val expires: Long, val kind: String = McpTokens.Grant.PLAYER,
                  val machine: String? = null, val hint: String? = null, val address: String? = null, val begun: Long = 0L) {
         @Volatile var account: String? = null
@@ -539,7 +539,7 @@ object OAuth {
             "verification_uri_complete" to "$o/device?user_code=$shown", "expires_in" to DEVICE_MS / 1000, "interval" to INTERVAL_S))
     }
 
-    // ---- approving a device from the game client (its My AI page): the code typed there ----
+    // ---- approving a device from the game client (its Connect page): the code typed there ----
 
     /** A user code as the page shows it. */
     private fun shown(user: String) = user.take(4) + "-" + user.drop(4)

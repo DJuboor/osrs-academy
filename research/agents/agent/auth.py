@@ -1,6 +1,6 @@
 """Signing this machine in to a world: the OAuth device flow (RFC 8628) for a machine's grant (scope `agents`: it runs
 the account's agents, each with a token of its own, and serves its co-pilot requests). The player approves it in the game
-client (the Co-pilot tab's My AI: "Approve this machine?") or on the world's page the flow prints, with the code in it:
+client (the Co-pilot tab's Connect: "Approve this machine?") or on the world's page the flow prints, with the code in it:
 nothing to copy. The tokens (the refresh token among them) are kept per world in <home>/tokens.json, readable by its
 owner only, home being ~/.config/osrs-academy/agents (OSRS_AGENT_HOME): never in a repository."""
 
@@ -104,7 +104,7 @@ def device_flow(
     d = http.post(meta["device"], data=form).raise_for_status().json()
     page = d.get("verification_uri_complete") or d["verification_uri"]
     say(
-        f"Sign this machine ({form['machine']}) in: in the game client, Co-pilot tab, My AI: Approve this machine."
+        f"Sign this machine ({form['machine']}) in: in the game client, Co-pilot tab, Connect: Approve this machine."
     )
     say(f"  Or open {page}   (its code: {d['user_code']})")
     if open_browser:

@@ -173,7 +173,7 @@ def test_bare_with_nothing_running_says_what_you_can_do_and_how_to_sign_in(monke
     monkeypatch.setattr(supervisor, "request", lambda msg, start=False: None)
     cli.main([])
     out = capsys.readouterr().out
-    assert "Nothing is running yet" in out and "--as wren" in out and "copilot" in out and "My AI" in out
+    assert "Nothing is running yet" in out and "--as wren" in out and "copilot" in out and "Connect" in out
 
 
 def test_an_unknown_command_gets_did_you_mean():

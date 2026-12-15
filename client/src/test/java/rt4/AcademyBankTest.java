@@ -284,4 +284,18 @@ public class AcademyBankTest {
 		assertArrayEquals(new int[] {0, 2, 5, 18, 33, 35}, new int[] {AcademyBank.cut(0, 32, 36), AcademyBank.cut(2, 32, 36),
 			AcademyBank.cut(3, 32, 36), AcademyBank.cut(16, 32, 36), AcademyBank.cut(29, 32, 36), AcademyBank.cut(31, 32, 36)});
 	}
+
+	/** Show worn items draws its figure (901, 33 x 36: drawn in rows 2-33 and columns 3-29) as OSRS's bank does, at
+	 *  33 x 30 and centred, so all of it is inside its face's 3 px bevel with a row clear. */
+	@Test
+	public void wornItemsFigureFitsInsideItsFace() {
+		Component face = new Component(), icon = new Component(), hit = new Component();
+		icon.width = AcademyBankWorn.FIGURE_W;
+		icon.height = AcademyBankWorn.FIGURE_H;
+		AcademyBankWorn.button(face, icon, hit, 0, 0, AcademyBankWorn.BUTTON);
+		int[] drawn = {icon.x + 3 * icon.width / 33, icon.y + 2 * icon.height / 36, icon.x + 29 * icon.width / 33, icon.y + 33 * icon.height / 36};
+		for (int edge : drawn) {
+			assertTrue("the figure's edges " + java.util.Arrays.toString(drawn), edge >= 4 && edge < AcademyBankWorn.BUTTON - 4);
+		}
+	}
 }
