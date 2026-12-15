@@ -824,10 +824,11 @@ def published(c: dict, name: str) -> str:
 
 def stale(c: dict, name: str, ref: str = "main") -> str:
     """Why the image deploy/published.json pins for [name] is behind [ref]: research/<name>, its whole build context,
-    moved since the pinned commit, or the pin is no commit here; empty when it is current, unpinned, or config.yaml
-    names the image itself. `just ship` publishes a stale one from main first, so a ship never runs an older image."""
+    moved since the pinned commit, or the pin is no commit here; empty when it is current, unpinned, unused by this config,
+    or config.yaml names the image itself. `just ship` publishes a stale one from main first, so a ship never runs an older image."""
     pin = json.loads(PINS.read_text()).get(name, "") if PINS.is_file() else ""
-    if c["images"].get(name) or not pin:
+    # an image this config runs nothing from (agents: no residents, no co-pilot) waits for a config that does
+    if c["images"].get(name) or not pin or (name == "agents" and not (c["agents"].get("residents") or c["agents"].get("copilot"))):
         return ""
     commit = str(pin).split("@")[0]
     git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True)

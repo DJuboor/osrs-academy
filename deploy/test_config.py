@@ -705,6 +705,10 @@ def test_a_pinned_image_is_stale_once_its_folder_moves_past_the_pin(tmp_path, mo
     pins.write_text(json.dumps({"rl": "d96e2fcb0"}))
     assert config.stale(c, "rl", "main") == "its pin d96e2fcb0 is no commit here"
     assert config.stale(conf(tmp_path, "images: {rl: academy-rl:mine}\nworlds:\n  express: {id: 6}\n"), "rl", "main") == ""
+    # And the agents image waits while this config runs neither residents nor a co-pilot
+    pins.write_text(json.dumps({"agents": "d96e2fcb0"}))
+    assert config.stale(conf(tmp_path, "agents: {residents: false, copilot: false}\nworlds:\n  express: {id: 6}\n"), "agents", "main") == ""
+    assert config.stale(conf(tmp_path, "agents: {residents: true}\nworlds:\n  express: {id: 6}\n"), "agents", "main") == "its pin d96e2fcb0 is no commit here"
 
 
 def test_a_host_without_the_rl_pool_stands_the_champions_wall(tmp_path):
