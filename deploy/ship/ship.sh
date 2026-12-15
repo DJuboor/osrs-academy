@@ -14,7 +14,7 @@
 #   (deploy/stack.sh moved: the server, its data and cache, the deploy files of its image and host, its configuration),
 #   the dev world first and its boot read; the client is built, notarized, released and placed only when client/ moved
 #   since the last shipped client; the services rebuild only what moved (stack.sh up services). WORLDS=1 restarts every
-#   world and CLIENT=1 ships the client all the same.
+#   world and CLIENT=1 ships the client all the same; PARITY=0 skips the kernel and engine check.
 # A research image (rl, agents, orb) whose folder moved since deploy/published.json's pin is published from main first and
 #   its pin committed (config.py stale; deploy/publish.sh), so the services never run an older fight.json, model or page.
 # --client-required: the worlds refuse the clients shipped before this one at login (platform.live.ClientJar); a
@@ -151,7 +151,8 @@ else echo "ship: the last ship's commit (${last:-none}) is not here: authors not
 # the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh, about 15 minutes), before anything
 # restarts, when the commits shipped touch either side or the grader (all of them when the last ship's is not here)
 parity_paths="research/rl/kernel server/src/main/platform/rl research/rl/rs_rl/confirm.py research/rl/rs_rl/grade.py"
-if [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null || [ -n "$(git diff --name-only "$last" "$SHA" -- $parity_paths)" ]; then
+if [ "${PARITY:-}" = 0 ]; then echo "ship: PARITY=0: the kernel and engine check is skipped"
+elif [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null || [ -n "$(git diff --name-only "$last" "$SHA" -- $parity_paths)" ]; then
   deploy/ship/parity.sh || { echo "ship: the Bench's fights differ in the kernel and on the engine (deploy/ship/parity.sh): fix them first"; exit 1; }
 fi
 for w in $go_devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
