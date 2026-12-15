@@ -2334,14 +2334,27 @@ class FastZuk(FastPvM):
 
     def make_env(self, les: dict) -> KernelZukEnv:
         a = self.args
-        return KernelZukEnv(a.boss_agents, "zuk", self.full, self.reset_args() | {"cover": a.zuk_cover, "late": a.zuk_late, "set": a.zuk_set, "weak": a.zuk_weak}, threads=a.zuk_kernel)
+        waves = [int(w) for w in a.zuk_waves.split("-")]
+        run = {"wave": [waves[0], waves[-1]]} if a.zuk_run == "inferno" else {}
+        return KernelZukEnv(a.boss_agents, a.zuk_run, self.full, self.reset_args() | run | {"cover": a.zuk_cover, "late": a.zuk_late, "set": a.zuk_set, "weak": a.zuk_weak},
+                            threads=a.zuk_kernel)
+
+    def arrange(self, seed: int) -> None:
+        super().arrange(seed)
+        self.cleared = np.zeros(self.n, np.float32)
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
         """The task's pay, or under --zuk-pay bench a boss-only score (Zuk's share dealt, 1 for the kill, a death free) as
         it accrues, a death costing --zuk-death: the task's pay prices 99 hitpoints taken as all of
-        Zuk's dealt, so its policy hides in the cover and swings at him on 2% of its ticks where the baseline swings on 45%."""
+        Zuk's dealt, so its policy hides in the cover and swings at him on 2% of its ticks where the baseline swings on 45%.
+        The inferno run (--zuk-run inferno) under bench pay is the Bench's zuk score as it accrues: each wave cleared and
+        Zuk's share dealt over 69, the kill 1 more."""
         if self.args.zuk_pay == "task":
             return rew.astype(np.float32)
+        if self.args.zuk_run == "inferno":
+            waves = np.maximum(i[:, 7] - self.cleared, 0.0)
+            self.cleared = i[:, 7].astype(np.float32)
+            return ((waves + i[:, 0] / 1200.0) / 69.0 + i[:, 2] - self.args.zuk_death * i[:, 3]).astype(np.float32)
         return (i[:, 0] / 1200.0 + i[:, 2] - self.args.zuk_death * i[:, 3]).astype(np.float32)
 
     def result(self, row: int) -> dict:
@@ -2409,6 +2422,8 @@ def parser():
     ap.add_argument("--team-death", type=float, default=0.0, help="kk and rots under --team-pay bench: a death's cost in kills")
     ap.add_argument("--zuk-pay", choices=["task", "bench"], default="task", help="Zuk's reward: the task's pay (InfernoRl.settle) or the Bench's score (FastZuk.terms)")
     ap.add_argument("--zuk-death", type=float, default=0.25, help="Zuk under --zuk-pay bench: a death's cost")
+    ap.add_argument("--zuk-run", choices=["zuk", "inferno"], default="zuk", help="FastZuk's fight: Zuk's wave alone or the whole Inferno run (the Bench's zuk)")
+    ap.add_argument("--zuk-waves", default="1", help="--zuk-run inferno: the start wave, or lo-hi drawn evenly each episode")
     ap.add_argument("--jad-time", type=float, default=0.0, help="jadsolo: a tick's cost beside the kernel's own (FastJad.terms)")
     ap.add_argument("--zuk-anneal", type=float, default=0.5, help="Zuk: the share of his hitpoints dealt (episodes not begun in Jad's phase) at which the cover starts reach 0")
     ap.add_argument("--zuk-late", type=float, default=0.0, help="Zuk: the share of episodes begun in Jad's phase (Zuk at 241-479, the player in the glyph's cover)")

@@ -115,6 +115,9 @@ TASKS: dict[str, tuple[type, str, str]] = {
     # C7: TzKal-Zuk in the kernel (rs_rl.fast.FastZuk, pvm_inferno's zuk), the cave's long-fight terms (gamma,
     # a timeout a loss, the overhead's entropy floor); no specialist exists, so it trains on PPO alone
     "zuk": (FastZuk, "zuk_kernel", "--gamma 0.999 --boss-timeout-loss 1 --head-floor overhead=0.3 --steps 128"),
+    # the Bench's zuk: the whole Inferno from wave 1, each episode begun at a wave drawn from 1 to 69 so the late waves
+    # are met, paid the Bench's score as it accrues
+    "inferno": (FastZuk, "zuk_kernel", "--zuk-run inferno --zuk-waves 1-69 --zuk-pay bench --zuk-death 0.1 --gamma 0.999 --head-floor overhead=0.3 --steps 128"),
     # the Bench's jad: Jad alone in the ranged kit (rs_rl.fast.FastJad), the fight's pay and its time cost; the cave's
     # long-fight terms
     "jadsolo": (FastJad, "zuk_kernel", "--gamma 0.999 --boss-timeout-loss 1 --head-floor overhead=0.3 --steps 128"),
@@ -179,7 +182,7 @@ def unit(task: str, a) -> int:
         return len(sizes) * math.lcm(*sizes)
     if task == "stealingcreation":
         return 2 * a.sc_team
-    return 1 if task in ("caves", "jad", "zuk", "jadsolo") else 2
+    return 1 if task in ("caves", "jad", "zuk", "inferno", "jadsolo") else 2
 
 
 def agents(rows: float, steps: int, k: int) -> int:

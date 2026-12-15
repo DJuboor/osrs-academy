@@ -1303,6 +1303,24 @@ def test_zuks_bench_pay_is_the_benchs_score_as_it_accrues_with_a_death_cheap_and
     assert FastZuk.terms(SimpleNamespace(args=parser().parse_args([])), task, info).tolist() == task.tolist()
 
 
+def test_the_inferno_runs_bench_pay_is_each_wave_cleared_and_zuks_share_over_69_and_the_kill():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import FastZuk, parser
+    # Given two runs: one clears its third wave this step (zuk::INFO 7 the waves cleared), one deals 600 of Zuk's 1200 and kills him
+    args = parser().parse_args(["--zuk-pay", "bench", "--zuk-run", "inferno", "--zuk-death", "0.1"])
+    me = SimpleNamespace(args=args, cleared=np.array([2.0, 68.0], np.float32))
+    info = np.zeros((2, 13), np.float32)
+    info[0, 7] = 3
+    info[1, [0, 2, 7]] = 600, 1, 69
+    # Then the wave pays 1/69, Zuk's half and his wave 1.5/69 and the kill 1 more
+    assert np.allclose(FastZuk.terms(me, np.zeros(2), info), [1 / 69, 1.5 / 69 + 1.0])
+    # And a run started over (its cleared back to 0) pays nothing for it, a death costing --zuk-death
+    info = np.zeros((2, 13), np.float32)
+    info[1, 3] = 1
+    assert np.allclose(FastZuk.terms(me, np.zeros(2), info), [0.0, -0.1])
+
+
 def test_jads_tick_costs_the_jad_time_beside_the_fights_own_pay():
     from types import SimpleNamespace
 

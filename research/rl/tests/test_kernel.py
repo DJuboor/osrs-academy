@@ -463,6 +463,23 @@ def test_an_inferno_run_starts_at_its_wave_with_the_supports_up_and_its_monsters
         env.close()
 
 
+def test_an_inferno_runs_training_start_draws_its_wave_between_lo_and_hi_each_episode():
+    from rs_rl.kernel import KernelZukEnv
+    fc = next(e["columns"] for e in for_task(load_contract(), "inferno")["observation"] if e["name"] == "fight")
+    # Given 256 runs whose start wave is drawn from 20 to 40
+    env = KernelZukEnv(256, "inferno", threads=2, reset_args={"wave": [20, 40]})
+    obs, _ = env.reset(seed=5)
+    waves = np.rint(obs["fight"][:, fc.index("wave")] * 69).astype(int)
+    # Then every run starts in that range and the draw spreads over it
+    assert waves.min() >= 20 and waves.max() <= 40 and len(set(waves.tolist())) > 15
+    env.close()
+    # And a single wave draws nothing: every run starts there
+    env = KernelZukEnv(16, "inferno", threads=2, reset_args={"wave": 20})
+    obs, _ = env.reset(seed=5)
+    assert np.allclose(obs["fight"][:, fc.index("wave")], 20 / 69)
+    env.close()
+
+
 def test_zuk_training_starts_put_the_player_in_the_glyphs_cover_zuk_in_jads_phase_or_a_set_up():
     from rs_rl.kernel import KernelZukEnv
     c = for_task(load_contract(), "zuk")
