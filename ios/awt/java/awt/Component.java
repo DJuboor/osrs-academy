@@ -36,6 +36,10 @@ public abstract class Component implements ImageObserver {
 		focusListeners.remove(l);
 	}
 
+	/** The phone's one window is never moved or resized by hand: no component events. */
+	public void addComponentListener(java.awt.event.ComponentListener l) {
+	}
+
 	public void addKeyListener(KeyListener l) {
 		keyListeners.add(l);
 	}

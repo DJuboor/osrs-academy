@@ -52,6 +52,10 @@ public class Window extends Container {
 	public void setLocationRelativeTo(Component c) {
 	}
 
+	/** Never maximised or minimised by hand on the phone: no state events. */
+	public void addWindowStateListener(java.awt.event.WindowStateListener l) {
+	}
+
 	public void setFocusableWindowState(boolean focusable) {
 	}
 
