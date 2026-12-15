@@ -3,6 +3,7 @@ package platform.bots
 import core.ServerStore
 import core.cache.def.impl.ItemDefinition
 import core.game.container.Container
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.request.RequestType
 import core.game.node.entity.player.link.request.trade.TradeModule
@@ -44,6 +45,8 @@ object BotTrade {
     private const val ON = "trade:on"
     private const val REQ = "bot:trade-req"
     private const val REQ_AT = "bot:trade-at"
+    /** Who a bot faces for a trade: Entity.face holds until face(null), and a bot's walk never clears it. */
+    private const val FACING = "trade:facing"
 
     /** tests set this; null reads the world config (`bot_trade_account_cap`, 400k gp of guide value an hour) */
     var accountCapOverride: Long? = null
@@ -260,6 +263,7 @@ object BotTrade {
      * accept) has its attention: the caller leaves it alone.
      */
     fun think(bot: MinigameBot): Boolean {
+        letGoOfFace(bot)
         if (!trader(bot)) return false
         val p = bot.player
         val mod = TradeModule.getExtension(p)
@@ -270,7 +274,7 @@ object BotTrade {
         Route.stop(bot)
         p.pulseManager.clear()
         p.walkingQueue.reset()
-        p.face(who)
+        face(bot, who)
         if (bot.now < p.getAttribute(REQ_AT, 0)) return true
         p.removeAttribute(REQ)
         bot.task = "trading ${who.username}"
@@ -281,6 +285,23 @@ object BotTrade {
         p.requestManager.request(who, RequestType.TRADE)
         if (TradeModule.getExtension(p) != null) { bot.memory["trade:open"] = bot.now; bot.memory.remove("trade:sig"); bot.memory.remove("trade:answered") }
         return true
+    }
+
+    /** [bot] turns to [who] for a trade (a person's, or a crowd partner's), until [think] finds the trade over. */
+    @JvmStatic fun face(bot: MinigameBot, who: Entity) {
+        bot.memory[FACING] = who
+        bot.player.face(who)
+    }
+
+    /** Lets go of a trade's face once that one is no longer the bot's trade, waiting request or crowd partner, or has left. */
+    private fun letGoOfFace(bot: MinigameBot) {
+        val held = bot.memory[FACING] as? Entity ?: return
+        val p = bot.player
+        val still = TradeModule.getExtension(p)?.target === held || p.getAttribute(REQ, null as Player?) === held ||
+            (bot.memory["crowd:partner"] as? MinigameBot)?.player === held
+        if (held.isActive && still) return
+        bot.memory.remove(FACING)
+        p.face(null)
     }
 
     private fun sig(c: Container, bot: MinigameBot) = c.toArray().filterNotNull().joinToString(",") { "${it.id}x${it.amount}" } + "|" + (bot.memory["trade:topic"] ?: "")
