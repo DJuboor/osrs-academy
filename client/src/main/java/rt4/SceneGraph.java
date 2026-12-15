@@ -2456,6 +2456,21 @@ public class SceneGraph {
 		}
 	}
 
+	/** The locs left out of the scene since the client started (addLocOrLeaveOut). */
+	public static int locsLeftOut;
+
+	/** addLoc, but a loc that fails is left out and told on the console: one faulty loc cannot stop the map loading. */
+	public static void addLocOrLeaveOut(int currentPlane, boolean lowmem, int plane, boolean highmem, CollisionMap map, int locIndex, int locType, int x, int y, int orientation) {
+		try {
+			addLoc(currentPlane, lowmem, plane, highmem, map, locIndex, locType, x, y, orientation);
+		} catch (RuntimeException e) {
+			if (locsLeftOut++ < 20) {
+				StackTraceElement[] at = e.getStackTrace();
+				System.err.println("scenery " + locIndex + " (shape " + locType + ") at scene tile " + x + "," + y + " level " + plane + " left out: " + e + (at.length > 0 ? " at " + at[0] : ""));
+			}
+		}
+	}
+
 	@OriginalMember(owner = "client!p", name = "a", descriptor = "(IZIZLclient!mj;IIIBII)V")
 	public static void addLoc(@OriginalArg(0) int currentPlane, @OriginalArg(1) boolean lowmem, @OriginalArg(2) int plane, @OriginalArg(3) boolean highmem, @OriginalArg(4) CollisionMap map, @OriginalArg(5) int locIndex, @OriginalArg(6) int locType, @OriginalArg(7) int x, @OriginalArg(9) int y, @OriginalArg(10) int orientation) {
 		if (lowmem && !allLevelsAreVisible() && (renderFlags[0][x][y] & 0x2) == 0) {
@@ -2927,7 +2942,7 @@ public class SceneGraph {
 						}
 					}
 
-					addLoc(plane, !highmem, plane, highmem, map, locIndex, type, tileX, tileY, orientation);
+					addLocOrLeaveOut(plane, !highmem, plane, highmem, map, locIndex, type, tileX, tileY, orientation);
 				}
 			}
 		}
@@ -3896,7 +3911,7 @@ public class SceneGraph {
 		if (locIndex >= 0) {
 			@Pc(92) boolean savedShowGroundDecor = Preferences.showGroundDecorations;
 			Preferences.showGroundDecorations = true;
-			addLoc(transformedPlane, false, plane, false, PathFinder.collisionMaps[plane], locIndex, locType, x, y, orientation);
+			addLocOrLeaveOut(transformedPlane, false, plane, false, PathFinder.collisionMaps[plane], locIndex, locType, x, y, orientation);
 			Preferences.showGroundDecorations = savedShowGroundDecor;
 		}
 	}
