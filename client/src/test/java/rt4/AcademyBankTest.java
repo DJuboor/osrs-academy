@@ -274,13 +274,18 @@ public class AcademyBankTest {
 		assertTrue("nine tabs end before the potion storage", 21 + 9 * b.tabStep <= b.potionsX);
 	}
 
-	/** The bar's buttons sit inside their band (the rule over the bar to the window's bottom edge) with a margin, and
-	 *  their faces are OSRS's cut smaller: its 3 px edges kept, the middle from its middle. */
+	/** The bar's faces sit inside the lighter band behind the bar (its light edge rows at BAND_TOP and BAND_BOTTOM) with
+	 *  two of its rows clear above and below, each icon scaled inside its face's 3 px bevel; the faces are OSRS's cut
+	 *  smaller: its 3 px edges kept, the middle from its middle. */
 	@Test
 	public void barButtonsSitInsideTheirBandWithAMargin() {
-		int above = AcademyBank.BAR_TOP - (AcademyBank.BAR_Y - 4) - 1, below = AcademyBank.BOTTOM_EDGE - (AcademyBank.BAR_TOP + AcademyBank.SMALL);
-		assertTrue("rows over the face: " + above, above >= 3);
-		assertTrue("rows under the face: " + below, below >= 3);
+		int above = AcademyBank.BAR_TOP - AcademyBank.BAND_TOP - 1, below = AcademyBank.BAND_BOTTOM - (AcademyBank.BAR_TOP + AcademyBank.FACE_H);
+		assertTrue("band rows over the face: " + above, above >= 2);
+		assertTrue("band rows under the face: " + below, below >= 2);
+		for (int[] icon : new int[][] {AcademyBank.fit(29, 22), AcademyBank.fit(28, 28), AcademyBank.fit(35, 35)}) {
+			assertTrue("icon " + java.util.Arrays.toString(icon), icon[0] <= AcademyBank.FACE_W - 6 && icon[1] <= AcademyBank.FACE_H - 6);
+		}
+		assertArrayEquals("OSRS's 29 x 22 icons keep their shape", new int[] {24, 18}, AcademyBank.fit(29, 22));
 		assertArrayEquals(new int[] {0, 2, 5, 18, 33, 35}, new int[] {AcademyBank.cut(0, 32, 36), AcademyBank.cut(2, 32, 36),
 			AcademyBank.cut(3, 32, 36), AcademyBank.cut(16, 32, 36), AcademyBank.cut(29, 32, 36), AcademyBank.cut(31, 32, 36)});
 	}
@@ -292,7 +297,7 @@ public class AcademyBankTest {
 		Component face = new Component(), icon = new Component(), hit = new Component();
 		icon.width = AcademyBankWorn.FIGURE_W;
 		icon.height = AcademyBankWorn.FIGURE_H;
-		AcademyBankWorn.button(face, icon, hit, 0, 0, AcademyBankWorn.BUTTON);
+		AcademyBankWorn.button(face, icon, hit, 0, 0, AcademyBankWorn.BUTTON, AcademyBankWorn.BUTTON);
 		int[] drawn = {icon.x + 3 * icon.width / 33, icon.y + 2 * icon.height / 36, icon.x + 29 * icon.width / 33, icon.y + 33 * icon.height / 36};
 		for (int edge : drawn) {
 			assertTrue("the figure's edges " + java.util.Arrays.toString(drawn), edge >= 4 && edge < AcademyBankWorn.BUTTON - 4);
