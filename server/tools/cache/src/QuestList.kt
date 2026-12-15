@@ -178,5 +178,26 @@ fun editQuestList(root: Path, dryRun: Boolean) {
             for (i in cs.ops.indices) if (cs.ops[i] == 0 && cs.operands[i] == LAST_530) cs.operands[i] = last
             write("clientscript $script: members' rows to $last", SCRIPTS, script, 0, have, cs.encode())
         }
+        // 530 keeps hidden rows for its holiday events and a script each that paints its row green, called by the list's
+        // colouring (7) and the holiday rows' mouse-leave (396, 397), so a quest on such a row would read complete for
+        // everyone until the mouse left its name. Each becomes a bare return, the row keeping the colour script 5 gives it
+        for ((script, component) in HOLIDAY_GREEN) {
+            if (QUEST_ROWS.none { it.component == component }) continue
+            val have = read(SCRIPTS, script, 0)
+            val cs = Cs2(have)
+            if (cs.ops == listOf(RETURN)) { println("clientscript $script: a bare return (unchanged)"); continue }
+            check(cs.ops == listOf(0, 0, IF_SETCOLOUR, RETURN, RETURN) && cs.operands[0] == GREEN && cs.operands[1] == (QUEST_LIST shl 16 or component)) {
+                "clientscript $script isn't 530's green for 274:$component: ${cs.ops} ${cs.operands}"
+            }
+            cs.ops.clear(); cs.operands.clear()
+            cs.ops.add(RETURN); cs.operands.add(0)
+            write("clientscript $script: no green on 274:$component", SCRIPTS, script, 0, have, cs.encode())
+        }
     }
 }
+
+/** 530's holiday rows' green: script to the row of 274 it paints. */
+private val HOLIDAY_GREEN = mapOf(398 to 7, 399 to 10)
+private const val GREEN = 0x00ff00
+private const val IF_SETCOLOUR = 2101
+private const val RETURN = 21
