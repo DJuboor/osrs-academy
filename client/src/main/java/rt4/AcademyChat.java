@@ -839,7 +839,10 @@ public final class AcademyChat {
 		return false;
 	}
 
-	/** A quick chat button: no menu entries, and hidden. */
+	/**
+	 * A quick chat button: no menu entries, and hidden. A component with other options too (a friend's row: Message,
+	 * Quick Message, Delete) stays, and loses only its quick chat options.
+	 */
 	public static boolean isQuickChatButton(Component component) {
 		if (quickChat(component.option)) {
 			component.hidden = true;
@@ -848,10 +851,23 @@ public final class AcademyChat {
 		if (component.ops == null) {
 			return false;
 		}
+		boolean quick = false, other = false;
 		for (JagString op : component.ops) {
 			if (quickChat(op)) {
-				component.hidden = true;
-				return true;
+				quick = true;
+			} else if (op != null && op.trim().length() > 0) {
+				other = true;
+			}
+		}
+		if (quick && !other) {
+			component.hidden = true;
+			return true;
+		}
+		if (quick) {
+			for (int i = 0; i < component.ops.length; i++) {
+				if (quickChat(component.ops[i])) {
+					component.ops[i] = null; // the other options keep their numbers
+				}
 			}
 		}
 		return false;

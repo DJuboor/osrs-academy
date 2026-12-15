@@ -1,5 +1,6 @@
 package rt4;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -60,10 +61,23 @@ public class AcademyChatQuickChatTest {
 			assertFalse(AcademyChat.isQuickChatButton(c));
 			assertFalse(c.hidden);
 		}
-		// 530's own ways into quick chat still go: the chat box's buttons, a friend's row, a private message's line
-		for (Component c : new Component[] {button("Public Quick Chat", "Clan Quick Chat"), button("Message", "Quick Message"), button("Quick Response")}) {
+		// 530's own ways into quick chat still go: the chat box's buttons, a private message's line
+		for (Component c : new Component[] {button("Public Quick Chat", "Clan Quick Chat"), button("Quick Response")}) {
 			assertTrue(AcademyChat.isQuickChatButton(c));
 			assertTrue(c.hidden);
+		}
+	}
+
+	@Test
+	public void aFriendsRowKeepsItsNameAndLosesOnlyQuickMessage() {
+		// 550's friend's row: hidden at the first hover, the friend's name would be off the list until a relog
+		Component friend = button("Message", "Quick Message", "Delete");
+		for (int hover = 0; hover < 2; hover++) {
+			assertFalse(AcademyChat.isQuickChatButton(friend));
+			assertFalse(friend.hidden);
+			assertEquals("Message", friend.ops[0].toString());
+			assertNull("no quick message, the others keep their numbers", friend.ops[1]);
+			assertEquals("Delete", friend.ops[2].toString());
 		}
 	}
 }
