@@ -100,6 +100,7 @@ object Tools {
             val was = game { Agents.get(key)?.player?.takeIf { it.isActive } }
             val creds = Agents.credentials(args["username"].toString(), args["password"].toString())
             val a = game { Agents.login(args["username"].toString(), args["password"].toString(), args["skipTutorial"] != false, creds) }
+            a.byLogin = true; a.calledAt = System.currentTimeMillis()
             if (was != null) game { if (a.player === was && was.interfaceManager.isOpened) was.interfaceManager.close() }
             val p = waitFor(a, 100) { it.isPlaying && !it.interfaceManager.isOpened && (!a.skipTutorial || Tutorial.done(it)) }
                 ?: run {
@@ -870,6 +871,7 @@ object Tools {
             Fixtures.install(name, state)
             val creds = Agents.credentials(name, pw)
             val b = game { Agents.login(name, pw, false, creds) }
+            b.byLogin = a.byLogin
             val p = waitFor(b, 100) { it.isPlaying && !it.interfaceManager.isOpened } ?: throw ToolError("$name did not log back in")
             game { status(b, p, 0) } + mapOf("loaded" to state)
         },

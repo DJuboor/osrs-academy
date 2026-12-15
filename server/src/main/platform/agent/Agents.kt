@@ -137,12 +137,30 @@ object Agents {
         do { (playerTasks.poll() ?: break).run(); ran++ } while (System.nanoTime() < until)
         if (ran > 0) { tasksRun += ran; tasksNanos += System.nanoTime() - start }
         for (a in online.values) a.tick()
+        if (GameWorld.ticks % 100 == 0 && !platform.rl.Lockstep.on) sweepIdle()
         Copilot.tick()
         PlayerMcp.tick()
         wake()
     }
 
     fun get(name: String): Agent? = online[name.lowercase().replace(' ', '_')]
+
+    /** How long an agent that came in by `login` (a resident, the harness) stays with no call naming its character: past
+     *  it, nothing drives it, and it leaves rather than stand in the world as an AI through every restart. */
+    const val IDLE_MS = 30 * 60_000L
+
+    /** A tool call naming its character ([args]' `player`) as one its agent made at [now]. */
+    fun called(args: Map<String, Any?>, now: Long = System.currentTimeMillis()) {
+        args["player"]?.toString()?.let { get(it) }?.calledAt = now
+    }
+
+    /** Logs out each agent that came in by `login` and has had no call for [IDLE_MS]. On the game thread. */
+    fun sweepIdle(now: Long = System.currentTimeMillis()) {
+        for (a in online.values.filter { it.byLogin && !it.live && now - it.calledAt > IDLE_MS }) {
+            core.api.log(Agents::class.java, core.tools.Log.INFO, "${a.name}: no call for ${(now - a.calledAt) / 60_000} min, logged out")
+            logout(a)
+        }
+    }
 
     /** Every packet the layer sends for a player goes through here: marked as the agent's (a co-pilot's owner's are not). */
     fun inject(packet: Packet) { Copilot.mark(packet); PacketProcessor.enqueue(packet) }
@@ -236,8 +254,11 @@ object Agents {
 
     /** The characters an operator's agent plays with no client (a resident, the harness), as a restart keeps them
      *  (Restart): each with its key and its event log's last number. A player's own AI's are PlayerMcp's, a co-pilot's Copilot's. */
-    internal fun kept(): List<Map<String, Any?>> = online.values.filter { !it.live && it.name !in PlayerMcp.clientless && it.player?.isActive == true }
-        .map { mapOf("name" to it.name, "key" to AgentKeys.keyOf(it.name), "seq" to it.log.last, "skipTutorial" to it.skipTutorial) }
+    internal fun kept(): List<Map<String, Any?>> = online.values.filter { !it.live && it.name !in PlayerMcp.clientless && it.player?.isActive == true }.map(::keptOf)
+
+    /** One kept agent: with its last call's time where it came in by `login`, so a restart never starts its idle time over. */
+    fun keptOf(a: Agent): Map<String, Any?> = mapOf("name" to a.name, "key" to AgentKeys.keyOf(a.name), "seq" to a.log.last, "skipTutorial" to a.skipTutorial) +
+        (if (a.byLogin) mapOf("calledAt" to a.calledAt) else emptyMap())
 
     /** After a restart: [v]'s character logs back in with no client where it was saved, its key working again and its
      *  events numbered on from where they stopped, so its agent's next call carries on. Its password is checked again at
@@ -250,6 +271,7 @@ object Agents {
             val a = login(name, "", v["skipTutorial"] != false, core.auth.AuthResponse.Success to info)
             (v["seq"] as? Number)?.let { a.log.resume(it.toLong()) }
             (v["key"] as? String)?.let { AgentKeys.restore(name, it) }
+            (v["calledAt"] as? Number)?.let { a.byLogin = true; a.calledAt = it.toLong() }
         }
     }
 }
@@ -350,6 +372,11 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
     /** The quest quest_helper last answered for; its step changing is the quest_step event. */
     @Volatile var watchedQuest: Pair<content.data.Quests?, String>? = null
     private var questKey = ""
+
+    /** Came in by the `login` tool (a resident, the harness): logged out after [Agents.IDLE_MS] with no call. */
+    @Volatile var byLogin = false
+    /** When a tool call last named its character (Agents.called). */
+    @Volatile var calledAt = System.currentTimeMillis()
 
     /** Kept in memory so a fixture can log the player back in (state_load). */
     var password = ""

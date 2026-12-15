@@ -182,6 +182,7 @@ object Mcp {
                 // the character comes from the agent's key where one is sent (and must be, with keys required)
                 val args = try { AgentKeys.bind(given, platform.live.Access.header(ex, AgentKeys.HEADER), "player" in tool.properties) }
                     catch (e: ToolError) { return reply(ex, 200, rpc(id, mapOf("content" to listOf(mapOf("type" to "text", "text" to e.message)), "isError" to true))) }
+                Agents.called(args)
                 // the schema's required arguments: a missing one is an error, not a "null" (login would make a player "Null")
                 val missing = tool.required.filter { args[it] == null || args[it].toString().isBlank() }
                 if (missing.isNotEmpty()) return reply(ex, 200, rpc(id, mapOf("content" to listOf(mapOf("type" to "text", "text" to "missing required argument${if (missing.size > 1) "s" else ""}: ${missing.joinToString()}")), "isError" to true)))
