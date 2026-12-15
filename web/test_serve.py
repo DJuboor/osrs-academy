@@ -159,13 +159,13 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 5
     html = serve.results_table(board, rows, "none yet")
     # And a column a task by its icon, the mean last; a cell its rating, its interval and games on hover, shaded in its column
-    assert '<th scope="col" title="Fight Caves"><img src="/sprite/item/' in html and ">Mean</th>" in html
+    assert '<th scope="col" title="Fight Caves"><img src="/sprite/task/jad.png"' in html and ">Mean</th>" in html
     assert 'class="g5" title="Fight Caves: 1500 [1470, 1530], 1,536 games. wins 76%" data-row="claude-opus-5-5@max" data-task="jad">1500<' in html
     assert 'title="Corp: crashed">0<' in html and 'src="/static/logos/claude.svg"' in html and '<i class="logo rl"' in html
     assert "<small>max</small>" in html and "lagged" not in html and "Claude C" not in html
     # And an empty board keeps its sixteen columns and says it is empty
     empty = serve.results_table({"tasks": [], "rows": []}, [], "No model yet.")
-    assert empty.count('<img src="/sprite/item/') == 16 and "No model yet." in empty
+    assert empty.count('<img src="/sprite/task/') == 16 and "No model yet." in empty
 
 
 def test_the_benchs_usage_and_charts_are_its_rows_means_with_the_baseline_and_our_newest_release_as_lines():
