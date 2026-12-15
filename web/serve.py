@@ -157,17 +157,17 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
           "corp": ("Corporeal Beast", "kill in a trip, a party of five"), "gear": ("Any gear", "the league's held-out-gear column"),
           "botgear": ("Any gear against bots", "the same against the scripted bots")}
 # the League's sixteen tasks in their four groups, as the board orders its columns and the task cards show them: a task's
-# key (league.json's), its name, its icon (an item sprite) and what its rating measures
+# key (league.json's, and its icon's name: /sprite/task/<key>.png), its name and what its rating measures
 TASK_GROUPS = (
-    ("Solo PvP", (("duel-kits", "Duel kits", 4151, "wins, both sides in one kit"), ("duel-byok", "Your own kit", 995, "wins, a sealed kit in a GE budget"),
-                  ("fight-pit", "Fight Pit", 6523, "placement, four in the pit"), ("bounty-hunter", "Bounty Hunter", 5698, "wins"),
-                  ("wilderness", "Wilderness", 4675, "wins"), ("fist-of-guthix", "Fist of Guthix", 12852, "points a game"))),
-    ("Solo PvE", (("jad", "Fight Caves", 6570, "waves to Jad, faster for a kill"), ("graardor", "Graardor", 11724, "kills an hour"),
-                  ("zilyana", "Zilyana", 11730, "kills an hour"), ("zuk", "Inferno", 6568, "waves to Zuk, faster for a kill"))),
-    ("Team PvP", (("clan-wars", "Clan Wars", 4315, "wins; team of 20"), ("castle-wars", "Castle Wars", 4037, "wins, then captures; team of 20"),
-                  ("stealing-creation", "Stealing Creation", 14107, "wins, then points; team of 20"))),
-    ("Team PvE", (("corp", "Corp", 13742, "kills, team of four"), ("kalphite-king", "Kalphite King", 16301, "kills, team of four"),
-                  ("rise-of-the-six", "Rise of the Six", 4718, "kills, team of four"))),
+    ("Solo PvP", (("duel-kits", "Duel kits", "wins, both sides in one kit"), ("duel-byok", "Your own kit", "wins, a sealed kit in a GE budget"),
+                  ("fight-pit", "Fight Pit", "placement, four in the pit"), ("bounty-hunter", "Bounty Hunter", "wins"),
+                  ("wilderness", "Wilderness", "wins"), ("fist-of-guthix", "Fist of Guthix", "points a game"))),
+    ("Solo PvE", (("jad", "Fight Caves", "waves to Jad, faster for a kill"), ("graardor", "Graardor", "kills an hour"),
+                  ("zilyana", "Zilyana", "kills an hour"), ("zuk", "Inferno", "waves to Zuk, faster for a kill"))),
+    ("Team PvP", (("clan-wars", "Clan Wars", "wins; team of 20"), ("castle-wars", "Castle Wars", "wins, then captures; team of 20"),
+                  ("stealing-creation", "Stealing Creation", "wins, then points; team of 20"))),
+    ("Team PvE", (("corp", "Corp", "kills, team of four"), ("kalphite-king", "Kalphite King", "kills, team of four"),
+                  ("rise-of-the-six", "Rise of the Six", "kills, team of four"))),
 )
 OWN_KIT = "duel-byok"  # the board's column for the Ladder's own-kit ladders (duel-byok/<budget>/<build>)
 TIMEOUT = 4.0  # seconds a world gets to answer
@@ -1228,7 +1228,7 @@ def task_strip(r: dict) -> str:
     names = {t[0]: t[1] for _, tasks in TASK_GROUPS for t in tasks}
     bars, x, rated = [], 0, []
     for _, tasks in TASK_GROUPS:
-        for key, name, _, _ in tasks:
+        for key, name, _ in tasks:
             v = (r.get("tasks", {}).get(key) or {}).get("rating")
             if v is not None:
                 rated.append((v, name))
@@ -1278,8 +1278,8 @@ def task_cards(board: dict) -> str:
             for t, x in (r.get("tasks") or {}).items():
                 if x and x.get("rating") is not None and x["rating"] > top.get(t, (None, float("-inf")))[1]:
                     top[t] = (r["name"], x["rating"])
-    card = lambda key, name, icon, what: (f'<li data-task="{e(key)}"{f' data-bot="{e(top[key][0])}"' if key in top else ""}>'
-                                          f'<img src="/sprite/item/{icon}.png" alt="" width="36" height="32"><b>{e(name)}</b><span class="dim">{e(what)}</span></li>')
+    card = lambda key, name, what: (f'<li data-task="{e(key)}"{f' data-bot="{e(top[key][0])}"' if key in top else ""}>'
+                                    f'<img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32"><b>{e(name)}</b><span class="dim">{e(what)}</span></li>')
     return '<div class="lg-groups">' + "".join(f'<div><h3 class="lg-group">{g}</h3><ul class="lg-cards">{"".join(card(*t) for t in tasks)}</ul></div>'
                                                for g, tasks in TASK_GROUPS) + "</div>"
 

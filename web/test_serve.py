@@ -195,6 +195,9 @@ def test_the_tasks_are_four_groups_with_no_minigames_and_each_card_names_its_bes
     cards = serve.task_cards(board)
     assert '<li data-task="jad" data-bot="a@max">' in cards and '<li data-task="corp" data-bot="b@max">' in cards and '<li data-task="zuk">' in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
+    # And each task's card shows the task's own icon, one for every task
+    assert '<img src="/sprite/task/zuk.png"' in cards
+    assert all((serve.HERE.parent / f"server/data/academy/sprites/task/{t}.png").is_file() for t in serve.task_order())
 
 
 def test_the_ladder_is_the_home_worlds_tables_with_replays_on_the_map():

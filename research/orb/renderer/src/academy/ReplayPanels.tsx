@@ -15,7 +15,6 @@ export type ReplayRow = {
     id?: string | null;
     title: string;
     why?: string;
-    icon?: number;
     arena?: string;
     a?: string;
     b?: string;
@@ -78,6 +77,10 @@ function useTabsWidth(): number {
 const Icon = ({ src, title }: { src: string; title?: string }) => (
     <img className="rp-icon" src={`/sprite/${src}.png`} alt="" title={title} draggable={false} />
 );
+/** A task's icon (server/data/academy/sprites/task: a boss's or a game's as RuneLite's hiscore panel shows it, else the
+ *  game's item for it), by an arena of the task; a blank of its size where there is none. */
+const TaskIcon = ({ arena }: { arena?: string | null }) =>
+    arena ? <Icon src={`task/${taskOf(arena)}`} title={taskName(arena)} /> : <span className="rp-icon" />;
 /** An item's icon whose name shows at once beside the pointer, as the game's hover text does (ifaces.js's data-tip). */
 const ItemIcon = ({ x }: { x: Item }) => (
     <img className="rp-icon" src={`/sprite/item/${x.id}.png`} alt="" data-tip={x.name} draggable={false} />
@@ -475,7 +478,7 @@ export function ReplayBox({
                                 .map((r) => (
                                     <div key={r.id!} className="live-player rp-row" title={r.title} onClick={() => play(r, queue)}>
                                         <span className="rp-title">
-                                            {r.icon ? <Icon src={`item/${r.icon}`} /> : <span className="rp-icon" />}
+                                            <TaskIcon arena={r.arena} />
                                             <span className="live-name">{listTitle(r)}</span>
                                         </span>
                                         <span className="live-dim">{why(r)}</span>
@@ -585,7 +588,7 @@ export function ReplaysBox(props: {
     const all: ReplayRow[] = data
         ? [...(data.items ?? []), ...(data.bracket?.rounds ?? []).flatMap((r: any) => r.nodes ?? []), ...(data.bot?.picks ?? []), ...(data.bot?.bench ?? [])]
         : [];
-    const tasks = [...new Map(all.filter((r) => r.arena).map((r) => [taskOf(r.arena), r.icon] as [string, number | undefined])).entries()];
+    const tasks = [...new Set(all.filter((r) => r.arena).map((r) => taskOf(r.arena)))];
     const keep = (r: ReplayRow) => !task || taskOf(r.arena) === task;
     const rows = (items: ReplayRow[] | undefined, queue: Queue) =>
         (items ?? []).filter(keep).map((r, k) => (
@@ -600,7 +603,7 @@ export function ReplaysBox(props: {
                 onClick={() => r.id && play(r, { ...queue, items: queue.items.filter(keep) })}
             >
                 <span className="rp-title">
-                    {r.icon ? <Icon src={`item/${r.icon}`} /> : <span className="rp-icon" />}
+                    <TaskIcon arena={r.arena} />
                     <span className="live-name">{listTitle(r)}</span>
                 </span>
                 <span className="live-dim">{why(r)}</span>
@@ -749,7 +752,7 @@ export function ReplaysBox(props: {
                     <button type="button" className={"rp-chip" + (!task ? " on" : "")} title="Every task" onClick={() => setTask(undefined)}>
                         All
                     </button>
-                    {tasks.map(([t, icon]) => (
+                    {tasks.map((t) => (
                         <button
                             key={t}
                             type="button"
@@ -758,7 +761,7 @@ export function ReplaysBox(props: {
                             aria-label={taskName(t)}
                             onClick={() => setTask(task === t ? undefined : t)}
                         >
-                            {icon ? <Icon src={`item/${icon}`} /> : taskName(t).slice(0, 3)}
+                            <TaskIcon arena={t} />
                         </button>
                     ))}
                 </div>

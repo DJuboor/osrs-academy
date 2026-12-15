@@ -138,6 +138,7 @@ WORKDIR /app
 COPY server/data/academy/sprites/ui /sprites/ui
 COPY server/data/academy/sprites/item /sprites/item
 COPY server/data/academy/sprites/map /sprites/map
+COPY server/data/academy/sprites/task /sprites/task
 COPY server/data/academy/fonts /fonts
 COPY server/data/cache /data/cache
 COPY server/data/configs/xteas.json /data/configs/xteas.json
