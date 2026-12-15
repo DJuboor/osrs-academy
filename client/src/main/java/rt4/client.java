@@ -322,11 +322,12 @@ public final class client extends GameShell {
 			instance = c;
 			c.startApplication(modeWhat + 32, "runescape");
 			// academy: a client that restarted itself for an update opens where it stood, at the size it had
-			if (AcademyUpdate.handoff == null || !AcademyRelaunch.place(AcademyUpdate.handoff)) {
+			if ((AcademyUpdate.handoff == null || !AcademyRelaunch.place(AcademyUpdate.handoff)) && !AcademyWindow.restore()) { // academy: else where the last game left it
 			// a driven client stays where GameShell put it, off the display: centring it here put every test client on screen
 			if (!AcademyDriver.ENABLED) GameShell.frame.setLocationRelativeTo(null);
 			GameShell.frame.setSize(1024, 768); // set a reasonable size by default
 			}
+			AcademyWindow.watch(); // academy: the window's place and size are kept for the next start
 		} catch (@Pc(167) Exception ex) {
 			TracingException.report(null, ex);
 		}
