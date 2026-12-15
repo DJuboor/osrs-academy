@@ -45,7 +45,7 @@ class HiscoresTableTest {
         // Then Attack ranks those with Attack XP, most first, and the fighter only among the bots
         val attack = Hiscores.view(t, 0, Actor.PERSON, 1, 25, null)
         assertEquals(listOf("bob", "alice"), names(attack))
-        assertEquals(mapOf("rank" to 1, "name" to "bob", "level" to 8, "xp" to 7000L, "time" to 0L, "ai" to 0), (attack["rows"] as List<*>)[0])
+        assertEquals(mapOf("rank" to 1, "name" to "bob", "level" to 8, "xp" to 7000L, "time" to 0L, "ai" to 0, "bot" to 0), (attack["rows"] as List<*>)[0])
         assertEquals(listOf("rl_fighter"), names(Hiscores.view(t, 0, Actor.BOT, 1, 25, null)))
         // And overall ranks everyone by total level
         assertEquals(listOf("carol", "alice", "bob"), names(Hiscores.view(t, -1, Actor.PERSON, 1, 25, null)))
@@ -62,29 +62,34 @@ class HiscoresTableTest {
         val t = Hiscores.build(dir, emptyList(), emptyMap())
         // Then Dungeoneering has its ranking, and overall counts its level and XP
         val view = Hiscores.view(t, Hiscores.skill("dungeoneering")!!, Actor.PERSON, 1, 25, null)
-        assertEquals(mapOf("rank" to 1, "name" to "delver", "level" to 51, "xp" to 50000L, "time" to 0L, "ai" to 0), (view["rows"] as List<*>).single())
+        assertEquals(mapOf("rank" to 1, "name" to "delver", "level" to 51, "xp" to 50000L, "time" to 0L, "ai" to 0, "bot" to 0), (view["rows"] as List<*>).single())
         assertEquals(25, (view["skills"] as List<*>).size - 1)
         val overall = (Hiscores.view(t, -1, Actor.PERSON, 1, 25, null)["rows"] as List<*>).single() as Map<*, *>
         assertEquals(23 + 3 + 51, overall["level"]); assertEquals(52000L, overall["xp"])
     }
 
     @Test fun aRowSaysTheShareOfItsXpAnAiGained() {
-        // Given a person with 8,000 Attack and 2,000 Woodcutting XP of which an AI gained 2,000 and 2,000, and a resident
+        // Given a person with 8,000 Attack and 2,000 Woodcutting XP of which an AI gained 2,000 and 2,000 and their own
+        // script 1,000 Attack, and a resident
         val dir = Files.createTempDirectory("hs").toFile()
         save(dir, "pat", 0 to 8000, 8 to 2000)
         save(dir, "old", 0 to 500)
         val t = Hiscores.build(dir, emptyList(), emptyMap())
         val resident = Hiscores.Row("resi", Actor.RESIDENT, t.rows[0].levels, t.rows[0].xp, 0)
         val ai = { name: String -> if (name == "pat") DoubleArray(Skills.NUM_SKILLS).also { it[0] = 2000.0; it[8] = 2000.0 } else null }
-        fun share(skill: Int, name: String) = (Hiscores.view(t, skill, Actor.PERSON, 1, 25, name, ai)["rows"] as List<*>).map { it as Map<*, *> }.single { it["name"] == name }["ai"]
+        val script = { name: String -> if (name == "pat") DoubleArray(Skills.NUM_SKILLS).also { it[0] = 1000.0 } else null }
+        fun row(skill: Int, name: String) = (Hiscores.view(t, skill, Actor.PERSON, 1, 25, name, ai, script)["rows"] as List<*>).map { it as Map<*, *> }.single { it["name"] == name }
+        fun share(skill: Int, name: String) = row(skill, name)["ai"]
         // Then each skill and the whole say their own share, and XP nobody counted is the person's
         assertEquals(25, share(0, "pat")); assertEquals(100, share(8, "pat")); assertEquals(40, share(-1, "pat"))
         assertEquals(0, share(0, "old"))
-        // And a resident's is all of it by definition
-        assertEquals(100, Hiscores.share(resident, 0, null))
+        // And the share a script played (a bot's, not a model's) beside it
+        assertEquals(12, row(0, "pat")["bot"]); assertEquals(0, row(8, "pat")["bot"]); assertEquals(10, row(-1, "pat")["bot"])
+        // And a resident's is all of it by definition, a model's
+        assertEquals(100, Hiscores.share(resident, 0, null)); assertEquals(0, Hiscores.botShare(resident, 0, null))
         // And a scripted bot's is none at all, and its time is not counted: it is no AI and has no player
         val bot = Hiscores.Row("old_miner", Actor.BOT, t.rows[0].levels, t.rows[0].xp, 0)
-        assertNull(Hiscores.share(bot, 0, null)); assertNull(Hiscores.time(bot, -1))
+        assertNull(Hiscores.share(bot, 0, null)); assertNull(Hiscores.botShare(bot, 0, null)); assertNull(Hiscores.time(bot, -1))
     }
 
     /** The owner's character, once logged in by the agent layer for a test, stayed a resident and read 100% AI. */
@@ -198,8 +203,8 @@ class HiscoresTableTest {
         val t = Hiscores.build(dir, emptyList(), emptyMap(), guides = guides, held = mapOf(7 to 90_000L), uid = { if (it == "trader") 7 else 0 })
         // Then they rank by wealth at the guide price, and someone with none is not ranked
         val view = Hiscores.view(t, Hiscores.skill("Wealth")!!, Actor.PERSON, 1, 25, null)
-        assertEquals(listOf(mapOf("rank" to 1, "name" to "trader", "wealth" to 90_000L, "ai" to 0), mapOf("rank" to 2, "name" to "gear", "wealth" to 80_000L, "ai" to 0),
-            mapOf("rank" to 3, "name" to "coins", "wealth" to 5000L, "ai" to 0)), (view["rows"] as List<*>).map { (it as Map<*, *>) - "top" })
+        assertEquals(listOf(mapOf("rank" to 1, "name" to "trader", "wealth" to 90_000L, "ai" to 0, "bot" to 0), mapOf("rank" to 2, "name" to "gear", "wealth" to 80_000L, "ai" to 0, "bot" to 0),
+            mapOf("rank" to 3, "name" to "coins", "wealth" to 5000L, "ai" to 0, "bot" to 0)), (view["rows"] as List<*>).map { (it as Map<*, *>) - "top" })
         assertEquals("Wealth", view["skill"])
         // And a row shows its most valuable stacks, most first, with what each is worth
         val top = ((view["rows"] as List<*>)[1] as Map<*, *>)["top"] as List<*>

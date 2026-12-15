@@ -49,7 +49,8 @@ def sign_in() -> str:
 
 async def main() -> None:
     token = os.environ.get("ACADEMY_TOKEN") or sign_in()
-    http = create_mcp_http_client(headers={"Authorization": f"Bearer {token}"})
+    # X-Driver: the hiscores count what a script plays as a bot's, apart from a model's
+    http = create_mcp_http_client(headers={"Authorization": f"Bearer {token}", "X-Driver": "script"})
     async with http, streamable_http_client(WORLD + "/mcp", http_client=http) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
 

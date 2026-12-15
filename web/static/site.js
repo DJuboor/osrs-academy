@@ -14,8 +14,9 @@ document.addEventListener('click', e => {
 // a hiscores time in seconds as days, hours and minutes; null (a scripted bot's, never counted) is -
 const spent = s => s == null || s < 60 ? '-' : s < 3600 ? Math.floor(s / 60) + 'm'
     : s < 86400 ? `${Math.floor(s / 3600)}h ${Math.floor(s / 60) % 60}m` : `${Math.floor(s / 86400)}d ${Math.floor(s / 3600) % 24}h`;
-// an AI share in percent; null (a scripted bot's: it is no AI) is -
-const share = ai => ai == null ? '-' : ai + '%';
+// the shares a model (AI) and a player's own script (Bot) played, in percent; null (a scripted bot's: it is no AI) is -
+const share = (ai, bot) => ai == null ? '-' : `${ai}% / ${bot || 0}%`;
+const SHARE = '<abbr title="The share of this XP gained with a model at the controls / with the player\'s own script">% AI / Bot</abbr>';
 const shown = name => String(name).replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
 const get = async url => { const r = await fetch(url); return [r.status, await r.json().catch(() => ({}))]; };
 const page = document.body.dataset.page;
@@ -606,12 +607,12 @@ function hiscores() {
         if (st.board !== board) return;
         table.className = wealth ? 'wealth' : '';
         $('#hs-title').textContent = wealth ? 'Richest players' : st.skill;
-        head(wealth ? ['Rank', 'Name', 'Wealth', 'Most valuable', '<abbr title="The share of this character\'s XP gained with an AI at the controls">% AI</abbr>'] : ['Rank', 'Name', 'Level', 'XP', `<abbr title="${st.skill === 'Overall' ? 'Time played' : st.skill === 'Dungeoneering' ? 'Time spent training to 120: XP past it counts, its time does not' : 'Time spent training to 99: XP past it counts, its time does not'}">Time</abbr>`, '<abbr title="The share of this XP gained with an AI at the controls">% AI</abbr>']);
+        head(wealth ? ['Rank', 'Name', 'Wealth', 'Most valuable', SHARE] : ['Rank', 'Name', 'Level', 'XP', `<abbr title="${st.skill === 'Overall' ? 'Time played' : st.skill === 'Dungeoneering' ? 'Time spent training to 120: XP past it counts, its time does not' : 'Time spent training to 99: XP past it counts, its time does not'}">Time</abbr>`, SHARE]);
         if (status !== 200) return fail(d);
         st.world = d.world; st.page = d.page; mark();
         const hl = st.name.trim().toLowerCase().replace(/ /g, '_');
         tbody.innerHTML = d.rows.map(r => `<tr class="${r.name === hl ? 'hl' : ''}"><td>${fmt(r.rank)}</td><td>${profile(r.name, d.world)}</td>`
-            + (wealth ? `<td>${big(r.wealth, ' gp')}</td><td><div class="items">${(r.top || []).map(item).join('')}</div></td><td>${share(r.ai)}</td>` : `<td>${fmt(r.level)}</td><td>${big(r.xp)}</td><td class="t">${spent(r.time)}</td><td>${share(r.ai)}</td>`) + '</tr>').join('');
+            + (wealth ? `<td>${big(r.wealth, ' gp')}</td><td><div class="items">${(r.top || []).map(item).join('')}</div></td><td>${share(r.ai, r.bot)}</td>` : `<td>${fmt(r.level)}</td><td>${big(r.xp)}</td><td class="t">${spent(r.time)}</td><td>${share(r.ai, r.bot)}</td>`) + '</tr>').join('');
         msg.className = 'msg' + (st.name && !d.found ? ' bad' : '');
         msg.textContent = st.name && !d.found ? `${shown(st.name)} is not ranked ${wealth ? 'among the richest' : 'in ' + st.skill}.` : d.rows.length ? stale(d) : 'Nobody is ranked here yet.';
         pager.hidden = d.pages <= 1;
@@ -849,7 +850,7 @@ async function player() {
             : d.ai ? d.ai + '% of XP with an AI at the controls' : ''].filter(Boolean).join(' · ');
     if (d.timeSince) $('#pl-skills abbr').title = `Overall: time played. A skill: time spent training it, counted since ${day(d.timeSince)}`;
     $('tbody', $('#pl-skills')).innerHTML = d.skills.map(s => `<tr><td><a href="/hiscores?${new URLSearchParams({ world: d.world, skill: s.skill, name: d.name })}">`
-        + `<img src="/sprite/ui/${ICON[s.skill]}.png" alt=""> ${s.skill}</a></td><td>${fmt(s.level)}</td><td>${fmt(s.xp)}</td><td>${s.rank ? fmt(s.rank) : '-'}</td><td>${spent(s.time)}</td><td>${pct(s.ai, s.aiXp)}</td></tr>`).join('');
+        + `<img src="/sprite/ui/${ICON[s.skill]}.png" alt=""> ${s.skill}</a></td><td>${fmt(s.level)}</td><td>${fmt(s.xp)}</td><td>${s.rank ? fmt(s.rank) : '-'}</td><td>${spent(s.time)}</td><td>${s.ai == null ? '-' : `${pct(s.ai, s.aiXp)} / ${s.bot ?? 0}%`}</td></tr>`).join('');
     const w = d.wealth || {};
     $('#pl-worth').textContent = fmt(w.value || 0) + ' gp';
     $('#pl-worth-rank').textContent = [w.rank ? `rank ${fmt(w.rank)} among the richest` : '', w.exchange ? fmt(w.exchange) + ' gp of it on the Grand Exchange' : ''].filter(Boolean).join(', ');

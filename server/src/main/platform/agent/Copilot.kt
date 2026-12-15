@@ -591,17 +591,17 @@ object Copilot {
     @Synchronized fun forget(player: String) {
         val k = Live.key(player)
         goalsFile(k).delete()
-        if ((botted.remove(k) != null) or (gained.remove(k) != null) or (kills.counts.remove(k) != null) or (items.counts.remove(k) != null)) { unsaved = true; save() }
+        if ((botted.remove(k) != null) or (gained.remove(k) != null) or (scripts.remove(k) != null) or (kills.counts.remove(k) != null) or (items.counts.remove(k) != null)) { unsaved = true; save() }
     }
 
     /** A renamed character keeps its time and XP under an AI and its saved goals, under [new] (platform.accounts.Rename). */
     @Synchronized fun rename(old: String, new: String) {
         val (o, n) = Live.key(old) to Live.key(new)
         goalsFile(o).takeIf { it.isFile }?.renameTo(goalsFile(n))
-        val time = botted.remove(o); val xp = gained.remove(o)
-        time?.let { botted[n] = it }; xp?.let { gained[n] = it }
+        val time = botted.remove(o); val xp = gained.remove(o); val script = scripts.remove(o)
+        time?.let { botted[n] = it }; xp?.let { gained[n] = it }; script?.let { scripts[n] = it }
         val killed = kills.counts.remove(o)?.also { kills.counts[n] = it }; val logged = items.counts.remove(o)?.also { items.counts[n] = it }
-        if (time != null || xp != null || killed != null || logged != null) { unsaved = true; save() }
+        if (time != null || xp != null || script != null || killed != null || logged != null) { unsaved = true; save() }
     }
 
     /** Writes the time and the XP counted since the last save: at a pause, at an end, and about once a minute between. */
@@ -621,6 +621,9 @@ object Copilot {
 
     private val xpFile get() = File(ServerConstants.DATA_PATH, "academy/copilot-xp.json")
     private val gained = java.util.concurrent.ConcurrentHashMap<String, DoubleArray>()
+    /** The same of a player's own script ("scripts": PlayerMcp.scriptPlays), a bot's and not a model's; a script that does
+     *  not say so is counted in [gained]. */
+    private val scripts = java.util.concurrent.ConcurrentHashMap<String, DoubleArray>()
     /** When the counting began (ms): the hiscores say "since" it beside the share. */
     @Volatile var xpSince = 0L; private set
     private fun skills() = core.game.node.entity.skill.Skills.SKILL_NAME.size
@@ -660,16 +663,17 @@ object Copilot {
     /** [amount] of collection log item [item] obtained by [p] (CollectionLog.obtain): the AI's when one holds the controls. */
     @JvmStatic fun obtained(p: Player, item: Int, amount: Int) = tally(items, p, item.toString(), amount)
 
-    private fun writeXp() = xpFile.writeText(JSONObject.toJSONString(mapOf("since" to xpSince, "accounts" to gained.mapValues { it.value.toList() },
+    private fun writeXp() = xpFile.writeText(JSONObject.toJSONString(mapOf("since" to xpSince, "accounts" to gained.mapValues { it.value.toList() }, "scripts" to scripts.mapValues { it.value.toList() },
         "kills" to kills.json(), "log" to items.json())))
 
     /** Reads the file (at start, and in the test of a restart); a world without one starts counting now. */
     internal fun loadXp() {
-        gained.clear()
+        gained.clear(); scripts.clear()
         try {
             val d = JSONParser().parse(xpFile.readText()) as Map<*, *>
             xpSince = (d["since"] as Number).toLong()
             (d["accounts"] as Map<*, *>).forEach { (k, v) -> gained[k.toString()] = DoubleArray(skills()) { i -> ((v as List<*>).getOrNull(i) as? Number)?.toDouble() ?: 0.0 } }
+            (d["scripts"] as? Map<*, *>)?.forEach { (k, v) -> scripts[k.toString()] = DoubleArray(skills()) { i -> ((v as List<*>).getOrNull(i) as? Number)?.toDouble() ?: 0.0 } }
             kills.read(d["kills"], System.currentTimeMillis()); items.read(d["log"], System.currentTimeMillis())
             if (d["kills"] == null || d["log"] == null) writeXp()
         } catch (e: Exception) {
@@ -683,17 +687,20 @@ object Copilot {
     /**
      * Skills.addExperience, on the game thread: [amount] XP in [slot] just reached [p]. It is the AI's when one holds
      * the controls ([Driver.isAi]: a running co-pilot session, or a character the agent layer logged in); paused (the
-     * owner playing), requested or stopped, it is the player's own. A scripted bot has no account and is not counted.
+     * owner playing), requested or stopped, it is the player's own. A player's own script's is counted apart ([scripts]).
+     * A scripted bot has no account and is not counted.
      */
     @JvmStatic fun gained(p: Player, slot: Int, amount: Double) {
         if (amount <= 0 || p.isArtificial || !Driver.isAi(p)) return
-        gained.getOrPut(Live.key(p.username)) { DoubleArray(skills()) }[slot] += amount
+        (if (PlayerMcp.scriptPlays(p.username)) scripts else gained).getOrPut(Live.key(p.username)) { DoubleArray(skills()) }[slot] += amount
         unsaved = true
         Spectate.gained(p, slot, amount)
     }
 
     /** The same without a copy, for the website's rankings (read only); null when none was. */
     fun xpOf(player: String): DoubleArray? = gained[player]
+    /** A player's own script's, the same way. */
+    fun scriptXpOf(player: String): DoubleArray? = scripts[player]
 
     /** The XP per skill (by skill id) [player]'s character gained with a co-pilot at the controls. */
     fun xp(player: String): DoubleArray = gained[Live.key(player)]?.clone() ?: DoubleArray(skills())

@@ -275,13 +275,13 @@ def test_a_players_page_is_asked_of_its_world_by_a_name_the_game_takes():
 def test_a_players_page_has_the_ais_share_of_each_skill_boss_and_log(base):
     # Given a world's page saying what an AI did: XP per skill, kills per boss and log items, each counted since a day
     page = {"name": "bramble", "ai": 14, "aiXp": 10_200_000, "aiSince": 1_796_000_000_000, "aiKillsSince": 1_796_100_000_000,
-            "skills": [{"skill": "Attack", "xp": 100, "ai": 25, "aiXp": 25}], "kills": [{"boss": "Zulrah", "count": 4, "ai": 1}],
+            "skills": [{"skill": "Attack", "xp": 100, "ai": 25, "bot": 5, "aiXp": 25}], "kills": [{"boss": "Zulrah", "count": 4, "ai": 1}],
             "log": {"have": 1, "of": 9, "ai": 1, "aiSince": 1_796_100_000_000, "categories": []}, "speedruns": []}
     site = serve.Site(CONFIG, fetch=World({"http://express/api/hiscores/player": (200, page)}))
     # Then the website passes it on whole, and the page has a column for each share
     assert site.player({"name": "bramble"}) == (200, {**page, "world": 6})
     html = ask(base + "/player")[2].decode()
-    assert '<table id="pl-skills"><thead><tr><th>Skill</th><th>Level</th><th>XP</th><th>Rank</th><th><abbr title="Overall: time played; a skill: time spent training it">Time</abbr></th><th>% AI</th>' in html
+    assert '<table id="pl-skills"><thead><tr><th>Skill</th><th>Level</th><th>XP</th><th>Rank</th><th><abbr title="Overall: time played; a skill: time spent training it">Time</abbr></th><th><abbr title="The share of this XP gained with a model at the controls / with the player\'s own script">% AI / Bot</abbr></th>' in html
     assert '<th>Boss</th><th>Kills</th><th>With an AI</th>' in html
 
 

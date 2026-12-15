@@ -31,7 +31,7 @@
   <p>A script connects the same way, with the official
     <a href="https://github.com/modelcontextprotocol/python-sdk">MCP SDK</a> and one sign-in. Each answer is JSON, or one of these
     error codes: <code>paused</code>, <code>busy</code>, <code>ai_limit</code>, <code>not_logged_in</code>,
-    <code>refused</code>.</p>
+    <code>refused</code>. Send <code>X-Driver: script</code> with each call: the hiscores show a script's XP as Bot, a model's as AI.</p>
   <div class="snippet"><pre id="s-bot">await call("login")
 while len((await call("observe"))["inventory"]) &lt; 28:
     await call("interact", target="Tree", option="Chop down")</pre></div>
