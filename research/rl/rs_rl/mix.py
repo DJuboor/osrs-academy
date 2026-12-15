@@ -481,6 +481,7 @@ def serve(args, table: dict, tasks: list[str], weights: dict[str, float], index:
     faulthandler.register(signal.SIGUSR1, all_threads=True)  # as the learner's: every thread's stack in train.log
     torch.backends.mkldnn.enabled = False
     torch.distributions.Distribution.set_default_validate_args(False)
+    capped(args)
     player = None
     try:
         player = Player(args, tasks, weights, index, swap=True)
@@ -872,6 +873,7 @@ def parser():
     ap.add_argument("--mix-rows", type=int, default=524288, help="an update's rows over every task (the R16 duel line's 32,768 x 16)")
     ap.add_argument("--mix-threads", type=int, default=20, help="each task's kernel threads (the kernels step in turn)")
     ap.add_argument("--mix-enter", nargs="*", default=[], help="TASK=SAMPLES ...: a task plays from the run's own samples reaching that many (default: from the start)")
+    ap.add_argument("--cuda-fraction", type=float, default=0.0, help="each of the run's processes (the learner, every rollout worker) at most this share of the device's memory (0: no cap)")
     ap.add_argument("--mix-workers", type=int, default=0, help="rollout worker processes, the tasks split among them by rows, their rollouts in parallel "
                     "(0: the learner plays every task in turn, then learns)")
     ap.add_argument("--mix-overlap", action=argparse.BooleanOptionalAction, default=False, help="with --mix-workers: the next rollout runs beside the learn, "
@@ -888,12 +890,21 @@ def parser():
     return ap
 
 
+def capped(args) -> None:
+    """--cuda-fraction: this process's share of the device's memory at most (the learner's and each rollout worker's), so
+    an eval or a board refit beside the run finds room on the GB10's unified memory."""
+    if args.cuda_fraction and str(args.device).startswith("cuda"):
+        torch.cuda.set_per_process_memory_fraction(args.cuda_fraction)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     faulthandler.register(signal.SIGUSR1, all_threads=True)  # kill -USR1 <pid>: every thread's stack in train.log (pool.sh watch asks before it restarts a stalled run)
     torch.backends.mkldnn.enabled = False  # as rs_rl.unified's main
     torch.distributions.Distribution.set_default_validate_args(False)
-    Mix(parser().parse_args()).train()
+    args = parser().parse_args()
+    capped(args)
+    Mix(args).train()
 
 
 if __name__ == "__main__":
