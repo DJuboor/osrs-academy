@@ -5,7 +5,7 @@
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, releases, shortName, taskName, taskOf } from "./Replay";
+import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, releases, rowTitle, shortName, taskName, taskOf } from "./Replay";
 import { Bar, PanelData, SidePanel } from "./SidePanel";
 import { Entity, PHONE } from "./AcademyRenderer";
 import "./ReplayPanel.css";
@@ -21,6 +21,9 @@ export type ReplayRow = {
     winner?: string | null;
     at?: number;
     ticks?: number;
+    /** the winner's hitpoints at the end, and an upset's rating gap (the winner rated that much under) */
+    left?: number;
+    gap?: number;
 };
 /** The list a replay was played from, for Prev and Next. */
 export type Queue = { label: string; items: ReplayRow[] };
@@ -47,6 +50,25 @@ const MARK_PX = 26; // a mark's width on the strip: marks nearer than this fold 
 /** Why a row is listed, where it tells rows apart: a Bench run's median or best, never its practice seed (every
  *  run the lists keep is one). */
 const why = (r: ReplayRow) => (/^practice( seed \d+)?$/.test(r.why ?? "") ? "" : r.why);
+/** Picks said short: by task in the order they rank, the same result between the same two once (its newest, and how
+ *  many times it was picked). */
+function pickGroups(items: ReplayRow[]): { task: string; rows: { r: ReplayRow; n: number }[] }[] {
+    const out: { task: string; rows: { r: ReplayRow; n: number }[] }[] = [];
+    for (const r of items) {
+        const task = taskOf(r.arena);
+        let g = out.find((x) => x.task === task);
+        if (!g) out.push((g = { task, rows: [] }));
+        const same = g.rows.find((x) => rowTitle(x.r) === rowTitle(r));
+        if (!same) g.rows.push({ r, n: 1 });
+        else {
+            same.n++;
+            if ((r.at ?? 0) > (same.r.at ?? 0)) same.r = r;
+        }
+    }
+    return out;
+}
+/** How a pick was won: an upset's rating gap, a close win's hitpoints left, else why it was picked. */
+const margin = (r: ReplayRow) => (r.gap ? `upset +${r.gap}` : r.left != null && r.winner ? `${r.left} hp left` : why(r));
 const wl = (v?: [number, number] | string) => (Array.isArray(v) ? `${v[0]}-${v[1]}` : v || "");
 
 /** Redraws [of]'s panels as it changes (its version, asked every [ms]). */
@@ -610,11 +632,12 @@ export function ReplaysBox(props: {
     const live = (data?.live ?? []) as ReplayRow[];
     let body: JSX.Element | null = null;
     if (data && view === "picks") {
-        const queue = { label: "Next in Picks", items: data.items ?? [] };
+        const items = ((data.items ?? []) as ReplayRow[]).filter(keep);
+        const queue = { label: "Next in Picks", items };
         body = (
             <>
                 {live.length > 0 && section("Live now")}
-                {live.map((r, k) => (
+                {live.filter(keep).map((r, k) => (
                     <div
                         key={k}
                         className="live-player rp-row"
@@ -622,17 +645,47 @@ export function ReplaysBox(props: {
                         onClick={() => r.a && follow(r.a)}
                     >
                         <span className="rp-title">
-                            <span className="rp-icon">
-                                <span className="live-dot closed" />
-                            </span>
+                            <TaskIcon arena={r.arena} />
                             <span className="live-name">{r.title.split(" v ").map(shortName).join(" v ")}</span>
                         </span>
-                        <span className="live-dim">{why(r)}</span>
+                        <span className="live-dot closed" />
                     </div>
                 ))}
-                {section("Worth watching")}
-                {rows(data.items, queue)}
-                {!data.items?.length && <div className="live-dim rp-pad">Nothing picked yet.</div>}
+                {pickGroups(items).map((g) => (
+                    <div key={g.task}>
+                        <div className="rp-section rp-task">
+                            <TaskIcon arena={g.task} />
+                            <span>{taskName(g.task)}</span>
+                        </div>
+                        {g.rows.map(({ r, n }) => {
+                            const w = r.winner ? shortName(r.winner) : "";
+                            const won = w && !r.id?.startsWith("bench-") && r.a && r.b;
+                            return (
+                                <div
+                                    key={r.id ?? rowTitle(r)}
+                                    className={"live-player rp-row rp-pick" + (r.id === watching?.id ? " followed" : "")}
+                                    title={`Watch it: ${r.title}`}
+                                    onClick={() => r.id && play(r, queue)}
+                                >
+                                    <span className="rp-title">
+                                        {won ? (
+                                            <span className="live-name">
+                                                {w} <span className="live-dim">beat</span> {shortName(w === shortName(r.a) ? r.b : r.a)}
+                                            </span>
+                                        ) : (
+                                            <span className="live-name">{listTitle(r)}</span>
+                                        )}
+                                    </span>
+                                    <span>
+                                        {n > 1 && <span className="live-value">x{n} </span>}
+                                        <span className="live-dim">{margin(r)}</span>
+                                    </span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                ))}
+                {!items.length && <div className="live-dim rp-pad">Nothing picked yet.</div>}
             </>
         );
     } else if (data && view === "brackets") {

@@ -408,6 +408,18 @@
     border-top: 1px solid #3e3529;
 }
 
+/* a task's picks: its icon and name over them, each pick indented under it */
+.rp-task {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #ff981f;
+}
+
+.rp-pick {
+    padding-left: 12px;
+}
+
 .rp-row {
     align-items: center;
     gap: 4px;

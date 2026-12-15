@@ -549,7 +549,8 @@ object LeagueReplays {
         Http.json(ex, view(q["view"] ?: "picks", q["name"]?.take(40), q["tournament"]?.take(120)))
     }
 
-    /** One item of a list, as the map's panel shows it. */
+    /** One item of a list, as the map's panel shows it: with the winner's hitpoints [left] and an upset's rating [gap]
+     *  where the match has them (how close it was). */
     private fun item(r: Map<String, Any?>, why: String): Map<String, Any?> {
         val a = name(r["a"]); val b = name(r["b"]); val w = name(r["winner"])
         val arena = r["arena"]?.toString() ?: ""
@@ -560,7 +561,8 @@ object LeagueReplays {
         }
         return linkedMapOf("id" to r["id"], "title" to title, "why" to why, "icon" to icon(arena), "arena" to arena, "a" to a, "b" to b, "winner" to w,
             "at" to r["at"], "ticks" to r["ticks"]) + listOfNotNull(r["tournament"]?.let { "tournament" to it }, r["round"]?.let { "round" to it },
-            r["score"]?.let { "score" to it }, r["seed"]?.let { "seed" to it }).toMap()
+            r["score"]?.let { "score" to it }, r["seed"]?.let { "seed" to it }, r["left"]?.let { "left" to it },
+            gap(r)?.takeIf { it > 0 }?.let { "gap" to Math.round(it) }).toMap()
     }
 
     /** Why a Bench run is listed: which of its seeds it is (a practice seed's by its number). */
