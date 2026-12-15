@@ -1263,7 +1263,7 @@ public class LoginManager {
 								collisionMap = collisionMaps[collisionLevel];
 							}
 						}
-						SceneGraph.addLoc(destLevel, !underwater, destLevel, underwater, collisionMap, locId, locShape, destX, destY, locRotation + chunkRotation & 0x3);
+						SceneGraph.addLocOrLeaveOut(destLevel, !underwater, destLevel, underwater, collisionMap, locId, locShape, destX, destY, locRotation + chunkRotation & 0x3);
 					}
 				}
 			}

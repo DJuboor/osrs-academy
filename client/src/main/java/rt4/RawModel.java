@@ -449,7 +449,7 @@ public final class RawModel extends Entity {
 	public static int interpolateHeight(@OriginalArg(0) int[][] heightmap, @OriginalArg(1) int fineX, @OriginalArg(2) int fineZ) {
 		@Pc(3) int tileX = fineX >> 7;
 		@Pc(7) int tileZ = fineZ >> 7;
-		if (tileX < 0 || tileZ < 0 || tileX >= heightmap.length || tileZ >= heightmap[0].length) {
+		if (tileX < 0 || tileZ < 0 || tileX + 1 >= heightmap.length || tileZ + 1 >= heightmap[0].length) { // the tile and the corner after it on each axis
 			return 0;
 		}
 		@Pc(27) int fracX = fineX & 0x7F;

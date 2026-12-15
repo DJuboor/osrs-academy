@@ -18,7 +18,7 @@ public abstract class Model extends Entity {
 	public static int interpolateHeight(@OriginalArg(0) int[][] heightMap, @OriginalArg(1) int xFine, @OriginalArg(2) int yFine) {
 		@Pc(3) int tileX = xFine >> 7;
 		@Pc(7) int tileY = yFine >> 7;
-		if (tileX < 0 || tileY < 0 || tileX >= heightMap.length || tileY >= heightMap[0].length) {
+		if (tileX < 0 || tileY < 0 || tileX + 1 >= heightMap.length || tileY + 1 >= heightMap[0].length) { // the tile and the corner after it on each axis
 			return 0;
 		}
 		@Pc(27) int xFrac = xFine & 0x7F;

@@ -324,6 +324,15 @@ public final class Loc extends Entity {
 		@Pc(185) int sampleX1 = (effectiveWidth >> 1) + this.tileX;
 		@Pc(192) int sampleY1 = (effectiveLength >> 1) + this.tileY;
 		@Pc(201) int sampleY2 = (effectiveLength + 1 >> 1) + this.tileY;
+		// a loc reaching past the scene keeps to its first tile, as buildStaticShadow does: its middle lies past the height map
+		if (this.tileX + effectiveWidth > 104) {
+			sampleX1 = this.tileX;
+			sampleX2 = this.tileX + 1;
+		}
+		if (this.tileY + effectiveLength > 104) {
+			sampleY1 = this.tileY;
+			sampleY2 = this.tileY + 1;
+		}
 		this.advanceAnimation(sampleY1 * 128, sampleX1 * 128);
 		@Pc(256) boolean needsShadowUpdate = !isUnderwater && locType.castshadow && (locType.id != this.lastLocTypeId || (this.seqFrame != this.lastSeqFrame || this.seq != null && (this.seq.updateShadows || SeqType.applyTweening) && this.seqFrame != this.seqNextFrame) && Preferences.sceneryShadowsType >= 2);
 		if (updateShadow && !needsShadowUpdate) {
