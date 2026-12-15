@@ -189,13 +189,13 @@ object AgentRuns {
     /** The tests' clean start. */
     internal fun clear() { known.clear() }
 
-    // ---- the game client's My AI page (the co-pilot tab's panel) ----
+    // ---- the game client's Connect page (the co-pilot tab's panel) ----
 
     /** A sign-in that called within this long shows as connected. */
     const val CONNECTED_MS = 120_000L
 
     /**
-     * What the My AI page shows [player]'s account: `ais`, its signed-in AIs (a player grant by its app's name, a machine
+     * What the Connect page shows [player]'s account: `ais`, its signed-in AIs (a player grant by its app's name, a machine
      * by its own and the model its co-pilot runs), each connected when it called within [CONNECTED_MS]. No machine's
      * sign-in waits there to be clicked: the person types its code ([device]). Off the game thread.
      */

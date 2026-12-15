@@ -212,7 +212,7 @@ mod *args:
 
 # (research/agents/README.md) `just agent "<goal>" --as <character>` starts one; bare `just agent` lists your agents on
 # every machine, or says what you can do; `just agent watch|say|stop|pause|resume <character>`; `just agent crew`;
-# `just agent help`. The first start signs this machine in: approve it in the game, Co-pilot tab, My AI
+# `just agent help`. The first start signs this machine in: approve it in the game, Co-pilot tab, Connect
 # an AI plays a character of yours, any model
 [group('let an AI play')]
 agent *args:

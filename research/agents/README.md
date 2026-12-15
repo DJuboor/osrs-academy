@@ -32,7 +32,7 @@ just copilot                             # this machine plays your /copilot requ
 ```
 
 The first run signs this machine in once by a device code: it prints the code, and you type it into the game client's
-Co-pilot tab, My AI page. The sign-in is kept in
+Co-pilot tab, Connect. The sign-in is kept in
 `~/.config/osrs-academy/agents/tokens.json`, readable by you only. Without a clone: `uvx --from
 "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent "mine iron" --as flint`.
 

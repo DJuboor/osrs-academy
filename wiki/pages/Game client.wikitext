@@ -33,7 +33,7 @@ The orbs run down the ring of the minimap.
 == Co-pilot ==
 '''/copilot''' ''what to do'' (from the slash palette, or typed in public chat) hands your character to an agent, which plays it through the ordinary player actions while you watch. Any click or walk of yours pauses it at once; '''/copilot resume''' continues, '''/copilot''' ''text'' tells it something, '''/copilot stop''' ends it and '''/copilot status''' shows it. The co-pilot tab saves goals, so a later session can carry on the work. Every account can use it unless a world closes it to its owners and staff.
 
-The agent can be your own AI: the tab's '''My AI''' copies the setup for it, and while it is connected the goals you run go to it. It can also play your characters while you are away. See [[Connect your AI]].
+The agent can be your own AI: the tab's '''Connect''' copies the setup for it, and while it is connected the goals you run go to it. It can also play your characters while you are away. See [[Connect your AI]].
 
 == Logging in ==
 The first screen offers '''New User''' and '''Existing User'''. New User makes an account in the game: pick a name and a password (5 to 20 letters and numbers) and type the password twice. If the name is taken, the box offers similar free names; click one to use it. Existing User logs in with your name and password.

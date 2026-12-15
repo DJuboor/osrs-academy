@@ -276,7 +276,7 @@ object Copilot {
         if (s.own) tell(p, "queued \"$goal\"; your own AI takes it from here. Clicking pauses it.")
         else if (System.currentTimeMillis() - lastPoll > 60_000) {
             val ago = if (lastPoll > 0) "last seen ${(System.currentTimeMillis() - lastPoll) / 60_000} min ago" else "none since the world started"
-            tell(p, if (forAll) "queued \"$goal\", but your AI is not connected: connect it under My AI, then ask it to call copilot_wait." else "queued \"$goal\", but no agent dispatcher is running ($ago).")
+            tell(p, if (forAll) "queued \"$goal\", but your AI is not connected: add it in the Co-pilot tab's Connect, then ask it to call copilot_wait." else "queued \"$goal\", but no agent dispatcher is running ($ago).")
         } else tell(p, "queued \"$goal\"; an agent takes over shortly. Clicking pauses it.")
     }
 

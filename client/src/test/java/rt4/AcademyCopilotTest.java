@@ -71,13 +71,13 @@ public class AcademyCopilotTest {
 		assertEquals("Co-pilot offline: its model isn't running", AcademyCopilot.status(false));
 	}
 
-	/** My AI: the player's own AI shows as connected whatever the world's co-pilot does, a world with neither says where
+	/** Connect: the player's own AI shows as connected whatever the world's co-pilot does, a world with neither says where
 	 *  to connect one, and the copied line is Claude Code's, with the world's /mcp and no token (it signs in). */
 	@Test
-	public void myAiCopiesItsSetupAndShowsAsConnected() {
+	public void connectCopiesItsSetupAndShowsAsConnected() {
 		assertEquals("Your AI is connected", AcademyCopilot.status(false, true));
 		assertEquals("Co-pilot online", AcademyCopilot.status(true, false));
-		assertEquals("No AI here: connect yours under My AI", AcademyCopilot.status(false, false));
+		assertEquals("No AI here: add yours in Connect", AcademyCopilot.status(false, false));
 		assertTrue("one paste connects Claude Code and starts it waiting for goals", AcademyCopilot.claudeCommand("https://w6.example").endsWith(" && claude \"" + AcademyCopilot.START + "\""));
 		assertEquals("a token, no calls: what to ask it", "Your AI is set up: in its chat, say \"take my goal\"", AcademyCopilot.status(false, false, true));
 		assertEquals("Your AI is connected", AcademyCopilot.status(false, true, true));
@@ -85,17 +85,17 @@ public class AcademyCopilotTest {
 			"claude mcp remove runescape; claude mcp add --scope user --transport http runescape https://play.example/mcp && "));
 	}
 
-	/** My AI copies each app's setup for the world (no page to open), and names each connected AI: the player's own by
-	 *  its client, a machine by its name and model; signed in but not calling says so. */
+	/** Connect copies each app's setup for the world (no page to open), and names each signed-in AI: the player's own by
+	 *  its client, a machine by its name and model. */
 	@Test
-	public void myAiCopiesEachAppsSetupAndNamesTheConnectedAis() {
+	public void connectCopiesEachAppsSetupAndNamesTheSignedInAis() {
 		String w = "https://w6.example";
 		assertEquals("https://w6.example/mcp", AcademyCopilot.mcpUrl(w));
 		assertEquals("{\"mcpServers\":{\"runescape\":{\"url\":\"https://w6.example/mcp\"}}}", AcademyCopilot.cursorJson(w));
 		assertEquals("uvx --from \"git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents\" osrs-agent copilot --world https://w6.example", AcademyCopilot.ownCommand(w));
-		assertEquals("Your AI: Claude (connected)", AcademyCopilot.aiLine(ai("Claude", "player", null, true)));
-		assertEquals("spark: Qwen3.6-35B (connected)", AcademyCopilot.aiLine(ai("spark", "manager", "Qwen3.6-35B", true)));
-		assertEquals("spark (signed in)", AcademyCopilot.aiLine(ai("spark", "manager", null, false)));
+		assertEquals("Claude", AcademyCopilot.aiLine(ai("Claude", "player", null, true)));
+		assertEquals("spark: Qwen3.6-35B", AcademyCopilot.aiLine(ai("spark", "manager", "Qwen3.6-35B", true)));
+		assertEquals("spark", AcademyCopilot.aiLine(ai("spark", "manager", null, false)));
 		AcademyCopilot.Device v = new AcademyCopilot.Device();
 		v.machine = "spark";
 		v.what = "run your agents and be your co-pilot";

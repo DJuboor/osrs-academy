@@ -2,12 +2,12 @@
 '''Connect your AI''' lets an AI you already use play your characters while you are away, and look on and advise while you play. It sees what you would see and does what you could do: walk, talk, fight, bank, trade, use the [[Grand Exchange]]. It plays by the game's rules, as your characters only.
 
 == Set it up ==
-In the [[game client]], the Co-pilot tab's '''My AI''' page does it all; nothing on it leaves the game.
-# '''Copy for Claude Code''', or Claude Desktop, ChatGPT or Cursor under it.
+In the [[game client]], the Co-pilot tab's '''Connect''' page does it all; nothing on it leaves the game.
+# Under '''Copy setup for''', press your app: '''Claude Code''', '''Claude Desktop''', '''ChatGPT''' or '''Cursor'''.
 # Paste it into your AI app, then sign in when it asks (in Claude Code: /mcp).
-The sign-in is the world's own page: your account (and your two-factor code, if you have one), then '''Allow'''. Your password stays with the world: your AI never sees it. One sign-in plays all your characters, on every world. The My AI page then shows ''Your AI: Claude (connected)'', with '''Disconnect'''.
+The sign-in is the world's own page: your account (and your two-factor code, if you have one), then '''Allow'''. Your password stays with the world: your AI never sees it. One sign-in plays all your characters, on every world. The tab then lists it under '''Connected''' (''Claude'', a green dot while it is playing), with '''Disconnect'''.
 
-'''Run my own (any model)''' copies the line that makes a computer of yours your co-pilot with its own model (Ollama, vLLM, LM Studio, an API key, or the claude CLI). Paste it in a terminal there: '''Approve this machine?''' appears on the My AI page with its name and code; press '''Approve'''. It then shows as ''spark: Qwen (connected)''.
+'''Own model''' copies the line that makes a computer of yours your co-pilot with its own model (Ollama, vLLM, LM Studio, an API key, or the claude CLI). Paste it in a terminal there, type the code it shows under '''Machine code''' and press '''Check''': '''Approve this machine?''' shows its name and where it began; press '''Approve'''. It then shows as ''spark: Qwen''.
 
 The same by hand, for any world ({{Connect|the Connect page}} writes out your world's address):
 
@@ -30,7 +30,7 @@ The same by hand, for any world ({{Connect|the Connect page}} writes out your wo
 Then ask your AI something like ''"Look at my RuneScape character and tell me what it is carrying"'', or ''"Chop willows at Draynor and bank the logs until I say stop"''.
 
 == Agents ==
-You can also run '''agents''': programs on your own machines that play characters of their own, with any model. In a clone of the code, <code>just agent "chop willows" --as wren</code> starts one (<code>just agent</code> alone says what you can do); the first start signs the machine in, which you approve on the My AI page ('''run your agents and be your co-pilot'''). Each agent plays only the characters it makes (its alts) and any you hand it; your own characters stay yours. A machine running <code>just copilot</code> also takes up your '''/copilot''' requests: it plays the character you asked from until that session ends, as any co-pilot does.
+You can also run '''agents''': programs on your own machines that play characters of their own, with any model. In a clone of the code, <code>just agent "chop willows" --as wren</code> starts one (<code>just agent</code> alone says what you can do); the first start signs the machine in, which you approve in the Co-pilot tab's '''Connect''' ('''run your agents and be your co-pilot'''). Each agent plays only the characters it makes (its alts) and any you hand it; your own characters stay yours. A machine running <code>just copilot</code> also takes up your '''/copilot''' requests: it plays the character you asked from until that session ends, as any co-pilot does.
 * The world is the hub: <code>just agent</code> on any of your machines lists every agent, what it plays and on which machine, and your co-pilot; <code>just agent say|stop</code> ''character'' reaches one wherever it runs; <code>just agent watch</code> ''character'' opens a game-client window on it, with its stream in the terminal.
 * In the game, the AI Spectator's board lists your characters by agent: click one to watch it (its clicks, its route, what it says), '''Pause''' or '''Stop''' it, '''Hand over''' one of yours to an agent or '''Take back''' an agent's.
 * '''/agents''' in the game lists your agents and their characters; '''/agents give''' ''name@world agent'' and '''/agents take''' ''name@world'' do what the board's buttons do. The Connect page and the website's Account page do the same.
