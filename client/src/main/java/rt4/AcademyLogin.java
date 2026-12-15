@@ -618,8 +618,8 @@ public final class AcademyLogin {
 	/** The box's contents (and the phone's world button), at ox, oy. */
 	private static void drawScreen() {
 		int mx = Mouse.lastMouseX - ox, my = Mouse.lastMouseY - oy;
-		if (!AcademyPhone.on && AcademyWorldSelect.open) { // academy: OSRS's world select over the whole title screen
-			AcademyWorldSelect.draw(ox, oy, mx, my);
+		if (!AcademyPhone.on && AcademyWorldSelect.open) { // academy: OSRS's world select over the whole title screen, its bar at the top
+			AcademyWorldSelect.draw(ox, mx, Mouse.lastMouseY);
 			return;
 		}
 		drawWorldButton();
@@ -1089,7 +1089,7 @@ public final class AcademyLogin {
 		}
 		handledClick = Mouse.clickTime;
 		if (!AcademyPhone.on && AcademyWorldSelect.open) { // academy: the world select takes every click while it shows
-			int id = AcademyWorldSelect.click(Mouse.clickX - ox, Mouse.clickY - oy);
+			int id = AcademyWorldSelect.click(Mouse.clickX - ox, Mouse.clickY);
 			if (id > 0) {
 				pickWorld(id);
 			}
