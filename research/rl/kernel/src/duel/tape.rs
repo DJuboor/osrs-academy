@@ -13,15 +13,18 @@ pub fn on(f: &mut Fight, on: bool) {
     f.tape = on.then(Tape::new);
 }
 
-fn tile(f: &Fight, i: usize) -> (i32, i32, i32) {
+/// Actor [i]'s tile; on a record's [first] frame where a pending teleport lands it (a Stealing Creation seat is kitted
+/// at the camp and goes into the arena on the first tick: the fight starts there, where a world stages it).
+fn tile(f: &Fight, i: usize, first: bool) -> (i32, i32, i32) {
     let p = &f.p[i];
+    let (x, y) = if first { p.teleport.unwrap_or((p.x, p.y)) } else { (p.x, p.y) };
     if f.cw.is_some() {
-        return crate::castlewars::real(p.x, p.y);
+        return crate::castlewars::real(x, y);
     }
     if f.fog.is_some() {
-        return (p.x + 1663, p.y + 5694, 0);
+        return (x + 1663, y + 5694, 0);
     }
-    (p.x, p.y, 0)
+    (x, y, 0)
 }
 
 /// The minigame's state as drawn: Castle Wars' score and standards (each 0 on its stand, 1 carried, 2 dropped; its
@@ -65,7 +68,13 @@ pub fn frame(f: &mut Fight) {
     let actors: Vec<Actor> = (0..f.p.len())
         .map(|i| {
             let p = &f.p[i];
-            let (x, y, z) = tile(f, i);
+            // a Stealing Creation seat out of the game (its end sends it to the camp, a tile of the map, not the arena's
+            // own) stands where it last stood in the arena: the record's tiles stay the arena's to its last frame
+            let left = f.sc.as_deref().is_some_and(|g| i < g.n && !g.in_game[i]);
+            let (x, y, z) = match t.last.get(i) {
+                Some(&at) if left => at,
+                _ => tile(f, i, t.frames == 0),
+            };
             let fam = f.sc.as_deref().and_then(|g| (i >= g.n).then(|| &g.fams[i - g.n]));
             let id = fam.map_or(-1, |m| if m.class > 0 { crate::stealingcreation::fam_data()[m.class as usize - 1].0 } else { -2 });
             let shown = fam.map_or(true, |m| m.on && !m.invisible);
@@ -73,6 +82,7 @@ pub fn frame(f: &mut Fight) {
                 worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv, spec: p.spec_energy, venge: p.venge_at }
         })
         .collect();
+    t.last = actors.iter().map(|a| (a.x, a.y, a.z)).collect();
     t.frame(f.tick, &actors, &state(f));
     f.tape = Some(t);
 }

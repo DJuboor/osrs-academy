@@ -959,8 +959,11 @@ def released(root: Path | None, board: dict) -> str:
     if not models:
         return ""
     e, at, view, m = html.escape, "/research/files/", "/research/view/", models[-1]
-    rated = next((r for r in board.get("rows", []) if r.get("kind") == "reference" and r.get("name") == m["name"]), None)
-    return (f'<p class="model-line" id="model">Our released RL model, <b>{e(m["name"])}</b>{f", rated {round(rated['headline'])} on the board" if rated else ""}, '
+    refs = sorted((r for r in board.get("rows", []) if r.get("kind") == "reference"), key=lambda r: -r["headline"])
+    rated = next((r for r in refs if r.get("name") == m["name"]), None)
+    # the board's "our RL" row is its best checkpoint; when that is not the release, both are named so the two ratings agree
+    best = f" (the board's &ldquo;our RL&rdquo; is a later checkpoint, {e(refs[0]['name'])}, at {round(refs[0]['headline'])})" if rated and refs[0] is not rated else ""
+    return (f'<p class="model-line" id="model">Our released RL model, <b>{e(m["name"])}</b>{f", rated {round(rated['headline'])} on the board{best}" if rated else ""}, '
             f'plays every task on any CPU ({m["bytes"] / 1048576:.1f} MB, weights <a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a>): '
             f'<a href="{at}{e(m["file"])}" download>download</a> · <a href="{view}{e(m["card"])}">model card</a> · '
             f'<a href="{view}{e(m["benchmark"])}">scores</a> · <a href="{view}SHA256SUMS">checksums</a></p>')

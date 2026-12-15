@@ -392,6 +392,40 @@ class PlayerMcpTest {
         } finally { Fights.service = was.first; Fights.max = was.second }
     }
 
+    /** A rare drop the pack has no room for stops the fight session and says so: it lies on the floor where the player
+     *  stands, theirs to make room for and pick up, not fought past until it is gone. A common drop does not stop it. */
+    @Test fun aRareDropAFullPackCannotTakeStopsTheFight() {
+        val was = Fights.service
+        val gate = java.util.concurrent.CountDownLatch(1)
+        Fights.service = { _, _ -> CompletableFuture.supplyAsync {
+            gate.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            mapOf<String, Any?>("result" to "killed", "kills" to 1, "ticks" to 300)
+        } }
+        try {
+            TestUtils.getMockPlayer("pmvisage").use { p ->
+                val token = McpTokens.issue("pmvisage", "")!!
+                call(token, "fight", mapOf("target" to "King Black Dragon"))
+                p.inventory.clear()
+                repeat(28) { p.inventory.add(core.game.node.item.Item(379)) }
+                val at = p.location
+                val kbd = core.game.node.entity.npc.NPC(50, at)
+                val table = kbd.definition.dropTables
+                table.createDrop(core.game.node.item.Item(536), p, kbd, at)
+                assertFalse(Fights.sessions["pmvisage"]!!.stop, "dragon bones on a full pack: the fight goes on")
+                table.createDrop(core.game.node.item.Item(11286), p, kbd, at)
+                assertTrue(Fights.sessions["pmvisage"]!!.stop, "a visage the pack has no room for stops it")
+                gate.countDown()
+                until { Fights.sessions["pmvisage"]?.ended != null }
+                val ended = Fights.sessions["pmvisage"]!!.ended!!
+                assertTrue("Draconic visage" in ended && "pick it up" in ended, ended)
+                assertTrue(messages(p).any { "Draconic visage" in it }, "the game says so too")
+                val g = core.game.node.item.GroundItemManager.get(11286, at, p)
+                assertTrue(g != null && g.isActive, "it lies where the player stands")
+                p.inventory.clear()
+            }
+        } finally { Fights.service = was; Fights.sessions.remove("pmvisage") }
+    }
+
     /** A script reads every result as JSON (structuredContent) and branches on an error's code, whatever text rides below it. */
     @Test fun aResultCarriesItsJsonAndAnErrorItsCode() {
         TestUtils.getMockPlayer("pmscript").use { p ->

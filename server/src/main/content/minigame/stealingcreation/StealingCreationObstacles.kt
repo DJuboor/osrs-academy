@@ -56,7 +56,7 @@ object StealingCreationObstacles {
             sendMessage(player, "You need an Agility level of $level to ${if (rift) "jump this rift" else "climb over this wall"}.")
             return false
         }
-        forceMove(player, player.location, across(obj, player.location), 0, if (rift) 60 else 45, anim = if (rift) RIFT_ANIM else WALL_ANIM)
+        forceMove(player, player.location, across(obj, player.location), 0, StealingCreation.cycles(if (rift) 60 else 45), anim = if (rift) RIFT_ANIM else WALL_ANIM)
         return true
     }
 
@@ -69,7 +69,7 @@ object StealingCreationObstacles {
     fun enterFog(player: Player, game: StealingCreationGame, obj: Scenery): Boolean {
         val fog = game.fogs.firstOrNull { it.insideBorder(obj.location) } ?: return false
         if (fog.insideBorder(player.location)) return true
-        forceMove(player, player.location, entry(fog, player.location), 0, 30, anim = -1)
+        forceMove(player, player.location, entry(fog, player.location), 0, StealingCreation.cycles(30), anim = -1)
         return true
     }
 }

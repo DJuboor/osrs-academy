@@ -6,8 +6,8 @@
 
 <section class="panel lg-panel rs-board">
   {{research.board}}
-  <p class="dim rs-key">A rating is on the chess scale, the scripted baseline at 1000: 400 points above it is ten wins to one.
-    Each bar is a task, in the groups below: up where the model beats the baseline, down where it loses.
+  <p class="dim rs-key">Ratings use the chess (Elo) scale with the scripted baseline at 1000; 400 points above it wins ten games
+    to one. Each bar is one task, grouped as below: up where the model beats the baseline, down where it loses.
     <span class="lg-ref">Cyan</span> rows are references, unranked.</p>
   <p class="row"><a class="btn quiet" href="/league">Every task and model</a></p>
 </section>
@@ -21,10 +21,10 @@
   </div>
   <div class="panel lg-panel">
     <h2 class="lg-title">Run the Bench yourself</h2>
-    <p>From a clone of the repository, your bot against the Bench's practice opponents on fresh seeds, after
-      <code class="rs-nowrap">just research rl setup</code>:</p>
+    <p>Clone the repository, run <code class="rs-nowrap">just research rl setup</code>, then play your bot against the practice
+      opponents:</p>
     <pre>just league bot.py duel-kits</pre>
-    <p class="dim">A model's whole Bench, a session a task under Harbor: <code class="rs-nowrap">just bench &lt;model&gt;@&lt;effort&gt;</code>.</p>
+    <p class="dim">To run a model on every task, one Harbor session each: <code class="rs-nowrap">just bench &lt;model&gt;@&lt;effort&gt;</code>.</p>
   </div>
 </section>
 
@@ -40,14 +40,13 @@
 
 <section class="panel lg-panel" id="tasks">
   <h2 class="lg-title">Sixteen tasks</h2>
-  <p>Combat only, each with partial credit; in a team task the bot plays every seat. A card plays the best model's run on the map.</p>
+  <p>All combat, all with partial credit. In team tasks the bot controls every seat. Click a card to watch the best model's run.</p>
   {{league.tasks}}
   <p class="row"><a class="btn quiet" href="/map?replays=bench">Every Bench run on the map</a></p>
 </section>
 
 <section class="panel">
   {{research.download}}
-  <p>The whole stack is one open source repository: the server, the client, the wiki, the agents, the kernel, the Bench and
-    the training code.</p>
+  <p>Everything is in one open-source repository: server, client, wiki, agents, combat simulator, Bench and training code.</p>
   <p class="cta"><a class="btn big" href="{{link.repo}}" data-needs>The repository</a> <a class="btn big quiet" href="{{link.writeup}}" data-needs>The write-up</a></p>
 </section>

@@ -139,6 +139,51 @@ class HiscoresTableTest {
         try { assertEquals(Actor.PERSON, Hiscores.who("player_a", Actor.RESIDENT)) } finally { platform.agent.PlayerMcp.clientless.remove("player_a") }
     }
 
+    /** The owner's agents played their own characters through the player MCP with no client, so the roster never
+     *  learned them as agents: they and their alts were ranked as people. */
+    @Test fun theOwnersAgentsCharactersAndTheirAltsAreResidentsThoughPlayedWithNoClient() {
+        val db = File.createTempFile("hsagents", ".db").also { it.deleteOnExit() }
+        val wasHere = platform.accounts.Characters.here
+        val wasToml = core.game.system.config.ServerConfigParser.tomlData
+        platform.accounts.LoginTokens.connect = { java.sql.DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        platform.accounts.Characters.here = { 6 }
+        core.game.system.config.ServerConfigParser.tomlData = com.moandjiezana.toml.Toml().read("[world]\nowners = [\"hsowner\"]")
+        try {
+            // Given the owner's agent "wrenny" playing its own character, another account's agent its own, and a player's own AI
+            platform.accounts.AccountAgents.own("hsowner", "wrenny", "wrenny", 6)
+            platform.accounts.AccountAgents.own("hsplayer", "helper", "botpal", 6)
+            for (n in listOf("wrenny", "botpal", "player_b")) platform.agent.PlayerMcp.clientless.add(n)
+            val dir = Files.createTempDirectory("hs").toFile()
+            for (n in listOf("wrenny", "wrenny_fetch1", "botpal", "player_b")) save(dir, n, 0 to 5000)
+            // When the table is built
+            val t = Hiscores.build(dir, emptyList(), emptyMap())
+            // Then the owner's agent's character and its alt are residents
+            assertEquals(listOf("wrenny", "wrenny_fetch1"), names(Hiscores.view(t, 0, Actor.RESIDENT, 1, 25, null)))
+            // And a player's own AI, or their own agent, keeps their character a person
+            assertEquals(listOf("botpal", "player_b"), names(Hiscores.view(t, 0, Actor.PERSON, 1, 25, null)))
+        } finally {
+            for (n in listOf("wrenny", "botpal", "player_b")) platform.agent.PlayerMcp.clientless.remove(n)
+            platform.accounts.LoginTokens.connect = null; db.delete()
+            platform.accounts.Characters.here = wasHere
+            core.game.system.config.ServerConfigParser.tomlData = wasToml
+        }
+    }
+
+    /** The Ladder's anchors and the Bench bots' fighters were ranked among the residents. */
+    @Test fun theLaddersHouseCharactersAreOnNoBoard() {
+        // Given saves of an anchor's bodies, a Bench bot's fighter and a person
+        platform.live.Ladder.benched("hsbench_5_5")
+        val dir = Files.createTempDirectory("hs").toFile()
+        for (n in listOf("anchor_bot", "anchor_bot2", "anchor_model", "anchor_mdl2", "hsbench_5_5", "trained")) save(dir, n, 0 to 5000)
+        // When the table is built
+        val t = Hiscores.build(dir, emptyList(), emptyMap())
+        // Then no board lists the house's characters, and their page is not found
+        for (who in Hiscores.WHO) assertEquals(if (who == Actor.PERSON || who == Hiscores.EVERYONE) listOf("trained") else emptyList<String>(), names(Hiscores.view(t, -1, who, 1, 25, null)), who)
+        assertNull(Profiles.view(t, "anchor_bot", null))
+        // And a Bench bot's fighter is known after a restart: it is kept in a file
+        assertTrue(File("data/logs/live/ladder-bench.txt").readLines().contains("hsbench_5_5"))
+    }
+
     @Test fun theRichestAreRankedByWhatTheyHoldAndWhatStandsOnTheExchange() {
         // Given three saves: coins carried; an item banked and one worn; and nothing but an offer on the exchange
         val dir = Files.createTempDirectory("hs").toFile()

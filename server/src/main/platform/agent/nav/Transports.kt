@@ -834,12 +834,10 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                         KEYED[obj.id]?.let { reqs.add(it) }
                         // the Wilderness ditch's warning (interface 382) until the player turns it off: the trip presses "Enter Wilderness"
                         val press = if (obj.id == WILDERNESS_DITCH) Pair(382, 18) else null
-                        // the King Black Dragon's lever asks public room or a private instance (content.boss.instances): the trip goes public
-                        val pick = if (obj.id == KBD_LEVER) "Go into the public room." else null
                         // Brimhaven Dungeon's entrance lets in whoever paid Saniboch beside it (BrimhavenDungeonListeners): the
                         // trip pays his 875 coins as his Pay does, or the entrance only says "You can't go in there without paying!"
                         val before = if (obj.id == BRIMHAVEN_DUNGEON) BEFORE.getValue("saniboch") else null
-                        edges.add(Edge(rowKind, fromKey, land.key(), cost, click, form(obj)!!.name ?: obj.definition.name, reqs, null, scripted(obj.id, click.option.lowercase()), maxOf(ticks, 4) + 6, press = press, pick = pick, before = before))
+                        edges.add(Edge(rowKind, fromKey, land.key(), cost, click, form(obj)!!.name ?: obj.definition.name, reqs, null, scripted(obj.id, click.option.lowercase()), maxOf(ticks, 4) + 6, press = press, before = before))
                         note("runelite ${if (rowKind == kind) group else "${rowKind.name.lowercase()} rows the scan missed,"} rows kept")
                         continue
                     }

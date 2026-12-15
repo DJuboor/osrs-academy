@@ -821,9 +821,9 @@ def published(c: dict, name: str) -> str:
 
 
 # what a listed world is, in a few words (the website's world list): by its role where the role says it, else its preset
-WEB_ABOUT = {"authentic": "The 2009 game at its own rates.", "express": "Faster rates and a faster tick: less grind.",
-             "quest": "Quest speedruns: a set kit, a clock and a board for every quest.",
-             "beta": "The beta world: the next build, played here first."}
+WEB_ABOUT = {"authentic": "2009's rates: about 1,500 hours to max.", "express": "About 30 hours to max, with every quest done.",
+             "quest": "Timed quest speedruns with leaderboards.",
+             "beta": "For testing new content and reproducing bug reports."}
 # the public worlds in the hopper's order, and the boards the website's hiscores keep of each: Beta is a test world (its
 # characters are set up and reset for testing) and ranks nobody; Questing's characters are reset for every run, so its
 # boards are the speedruns

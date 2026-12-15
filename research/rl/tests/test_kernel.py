@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 from rs_rl.env import RsSharedVectorEnv, for_task, load_contract
-from rs_rl.kernel import CRATE, KernelDuelEnv
+from rs_rl.kernel import CRATE, KernelDuelEnv, stale
 from rs_rl.policies import bounty_policy, castlewars_policy, fog_policy, sc_policy, wild_policy
 
 TASK = "duel_macro_mixed"
@@ -2833,3 +2833,14 @@ def test_a_team_fights_go_alike_in_the_world_and_the_kernel(task, noise):
         if not (-margin < lo and hi < margin):
             failed.append(key)
     assert not failed, failed
+
+
+def test_a_build_older_than_its_sources_is_stale(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "lib.rs").write_text("")
+    lib = tmp_path / "lib.so"
+    lib.write_text("")
+    os.utime(tmp_path / "src" / "lib.rs", (1, 1))
+    assert not stale(lib, tmp_path)
+    os.utime(tmp_path / "src" / "lib.rs", (lib.stat().st_mtime + 1,) * 2)
+    assert stale(lib, tmp_path)

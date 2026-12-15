@@ -79,6 +79,11 @@ object AccountAgents {
         return o
     }
 
+    /** The account whose agent plays [name]@[world], or null for a player's own character. */
+    fun account(name: String, world: Int): String? = db { c ->
+        c.prepareStatement("SELECT account FROM $OWNED WHERE name = ? AND world = ?").use { s -> s.setString(1, key(name)); s.setInt(2, world); s.executeQuery().use { r -> if (r.next()) r.getString(1) else null } }
+    }
+
     private fun set(account: String, character: String, world: Int, agent: String?) {
         db { c ->
             c.prepareStatement("DELETE FROM $OWNED WHERE name = ? AND world = ?").use { it.setString(1, key(character)); it.setInt(2, world); it.executeUpdate() }
@@ -142,9 +147,12 @@ object AccountAgents {
      * shared tables (the characters, the AI-driven marks, the members' online world, the agent runs and their lines),
      * which every world of the group writes, so each world answers the same for all of them; [local] adds what only this
      * world knows of its own characters (a co-pilot session's pause and newest line: name -> (state, line), Watch.board's).
+     * Every character carries its total level; one in this world its overall rank now and when yesterday ended
+     * (Hiscores), and, while it is here, [vitals]' hitpoints, Wilderness level and the skill it trains (Watch.vitals).
      * Off the game thread.
      */
-    fun overview(account: String, local: Map<String, Pair<String, String?>> = emptyMap(), now: Long = System.currentTimeMillis()): Map<String, Any?> {
+    fun overview(account: String, local: Map<String, Pair<String, String?>> = emptyMap(), now: Long = System.currentTimeMillis(),
+                 vitals: Map<String, Map<String, Any?>> = emptyMap()): Map<String, Any?> {
         val here = Characters.here()
         val rows = Characters.rows()
         fun worldName(id: Int) = rows.firstOrNull { it.id == id }?.name ?: "World $id"
@@ -164,8 +172,15 @@ object AccountAgents {
                 else -> "offline"
             }
             val goal = run?.goal?.ifEmpty { null }
-            linkedMapOf("character" to c["character"], "name" to name, "world" to c["world"], "worldId" to w, "number" to c["number"],
-                "worldName" to worldName(w), "status" to status, "line" to (lines[id] ?: mine?.second ?: goal), "goal" to goal, "agent" to owner(name, w))
+            val row = linkedMapOf("character" to c["character"], "name" to name, "world" to c["world"], "worldId" to w, "number" to c["number"],
+                "worldName" to worldName(w), "status" to status, "line" to (lines[id] ?: mine?.second ?: goal), "goal" to goal, "agent" to owner(name, w),
+                "total" to c["total"])
+            if (w == here) {
+                row["rank"] = platform.live.Hiscores.rank(name)
+                row["rankYesterday"] = platform.live.Hiscores.rankYesterday(name)
+                vitals[name]?.let { row.putAll(it) }
+            }
+            row
         }
         fun best(of: List<Map<String, Any?>>) = of.minByOrNull { RANK.indexOf(it["status"]) }
         val agents = list(account).map { (agent, _) ->
@@ -207,12 +222,14 @@ object AccountAgents {
         if (token.isNotEmpty() && account != player) return Http.json(ex, mapOf("error" to "$player is a character of the account $account: log in with $account", "account" to account), 409)
         val action = ex.requestURI.path.removePrefix("/api/agents/mine").trim('/')
         if (action.isEmpty()) {
-            val local = try {
+            val names = Characters.names(account)
+            val (local, vitals) = try {
+                val (board, vitals) = platform.agent.Agents.onGame { platform.live.Watch.board(player, names) to platform.live.Watch.vitals(names) }.get(5, java.util.concurrent.TimeUnit.SECONDS)
                 @Suppress("UNCHECKED_CAST")
-                val rows = platform.agent.Agents.onGame { platform.live.Watch.board(player, Characters.names(account)) }.get(5, java.util.concurrent.TimeUnit.SECONDS)["agents"] as List<Map<String, Any?>>
-                rows.associate { it["name"] as String to ((it["state"] as? String ?: "running") to it["line"] as String?) }
-            } catch (e: Exception) { emptyMap() }
-            return Http.json(ex, overview(account, local))
+                val rows = board["agents"] as List<Map<String, Any?>>
+                rows.associate { it["name"] as String to ((it["state"] as? String ?: "running") to it["line"] as String?) } to vitals
+            } catch (e: Exception) { emptyMap<String, Pair<String, String?>>() to emptyMap() }
+            return Http.json(ex, overview(account, local, vitals = vitals))
         }
         val cmd = when (action) { "pause" -> AgentRuns.Cmd.PAUSE; "resume" -> AgentRuns.Cmd.NONE; "stop" -> AgentRuns.Cmd.STOP; else -> null }
             ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop"), 404)

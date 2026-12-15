@@ -18,6 +18,8 @@ import {
 
 import { OsrsMenuEntry } from "../../components/rs/menu/OsrsMenu";
 import { createTextureArray } from "../../picogl/PicoTexture";
+import { RemoteStore } from "../../rs/cache/store/RemoteStore";
+import { ProceduralTextureLoader } from "../../rs/texture/ProceduralTextureLoader";
 import { MenuTargetType } from "../../rs/MenuEntry";
 import { Scene } from "../../rs/scene/Scene";
 import { isTouchDevice, isWebGL2Supported, pixelRatio } from "../../util/DeviceUtil";
@@ -256,6 +258,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
 
         this.initFramebuffers();
 
+        await this.academyFetchTextures();
         this.initTextures();
 
         console.log("Renderer init");
@@ -353,6 +356,16 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             this.initTextures();
         }
         console.log("Renderer initCache", this.app);
+    }
+
+    /** academy: a cache read archive by archive (the website's map) fetches the sprites of the textures [initTextureArray]
+     *  makes here in one bundle first: read one at a time, a request each, they hold the page's first frame back by seconds. */
+    private async academyFetchTextures(): Promise<void> {
+        const remote = RemoteStore.active;
+        const loader = this.mapViewer.textureLoader;
+        if (!remote || !(loader instanceof ProceduralTextureLoader)) return;
+        const ids = loader.getTextureIds().filter((id) => loader.isSd(id)).slice(0, 64);
+        await remote.prefetch(loader.academySpriteArchives(ids)).catch(() => {});
     }
 
     initTextures(): void {

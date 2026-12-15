@@ -99,6 +99,8 @@ pub struct Tape {
     pub places: Vec<i32>,
     /// the places a new actor takes at the next frame (fresh)
     renewed: Vec<usize>,
+    /// a writer's own: each actor's tile in the last frame (crate::duel::tape)
+    pub last: Vec<(i32, i32, i32)>,
 }
 
 fn counts(inv: &[Slot]) -> Vec<(i32, i32)> {

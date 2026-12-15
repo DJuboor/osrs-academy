@@ -71,6 +71,9 @@ object Hiscores {
         /** What a character's account has on the Grand Exchange. */
         fun exchange(r: Row): Long = ge[r.name] ?: 0L
 
+        /** Each ranked character's place on everyone's overall board, from 1. */
+        val ranks: Map<String, Int> by lazy { order(EVERYONE, -1).withIndex().associate { (i, r) -> rows[r].name to i + 1 } }
+
         /** The ranking of [who]'s characters by [skill] (-1: overall; [BY_WEALTH]). A skill ranks those with XP in it,
          *  wealth those with any. */
         fun order(who: String, skill: Int): IntArray = orders.getOrPut("$who $skill") {
@@ -87,13 +90,24 @@ object Hiscores {
     @Volatile var table = Table(0, emptyList())
         private set
 
-    /** Who a character counts as here: the RL arena's and the scripted bots are bots, the world's agents residents, the rest
-     *  people; a person's own AI playing their character keeps it a person, its XP the share under an AI. */
+    /** Who a character counts as here: the RL arena's and the scripted bots are bots; the world's agents residents, and
+     *  with them the world owners' agents' own characters (platform.accounts.AccountAgents: made by or handed to one of
+     *  an owner's agents, which plays it with its own token and no client) and a resident's "<owner> <role><n>" alts; the
+     *  rest people. A character seen at a game client is a person's, and a person's own AI playing their character (any
+     *  other account's agent's too) keeps it a person, its XP the share under an AI. */
     fun who(name: String, actor: String): String = when {
         actor == Actor.BOT || platform.rl.Duel.arenaName(name) -> Actor.BOT
-        actor == Actor.RESIDENT && !platform.agent.PlayerMcp.plays(name) && !Academy.isPerson(name) -> Actor.RESIDENT
+        Academy.isPerson(name) -> Actor.PERSON
+        actor == Actor.RESIDENT && !platform.agent.PlayerMcp.plays(name) -> Actor.RESIDENT
+        agents(name) -> Actor.RESIDENT
+        Academy.owner(name)?.let { o -> o != name && !Academy.isPerson(o) && (Academy.kind(o) == "resident" || agents(o)) } == true -> Actor.RESIDENT
         else -> Actor.PERSON
     }
+
+    /** Whether [name] is one of the world owners' agents' own characters on this world. */
+    private fun agents(name: String) = try {
+        platform.accounts.AccountAgents.account(name, platform.accounts.Characters.here())?.let(WorldPreset::ownerName) == true
+    } catch (_: Exception) { false }
 
     private fun row(c: Academy.Char, stamp: Long, guides: Map<Int, Int>) =
         Row(c.name, who(c.name, c.actor), c.levels.copyOf(), IntArray(c.xp.size) { c.xp[it].toInt() }, stamp, Prices.worth(c.owned + c.wornCounts, guides),
@@ -150,10 +164,11 @@ object Hiscores {
     fun build(dir: File, online: List<Academy.Char>, previous: Map<String, Row>, now: Long = System.currentTimeMillis(),
               guides: Map<Int, Int> = emptyMap(), held: Map<Int, Long> = emptyMap(), uid: (String) -> Int = ::uid): Table {
         val rows = LinkedHashMap<String, Row>()
-        for (c in online) rows[c.name] = row(c, 0, guides)
+        // the Ladder's house characters fight for a Duel Tournament entrant: no player, on no board
+        for (c in online) if (!Ladder.house(c.name)) rows[c.name] = row(c, 0, guides)
         for (f in dir.listFiles { f -> f.name.endsWith(".json") }.orEmpty()) {
             val name = f.name.removeSuffix(".json")
-            if (name in rows) continue
+            if (name in rows || Ladder.house(name)) continue
             val stamp = f.lastModified()
             val old = previous[name]
             val r = if (old != null && old.stamp == stamp) old else Academy.saved(f)?.let { row(it, stamp, guides) } ?: old ?: continue
@@ -199,11 +214,11 @@ object Hiscores {
     @Volatile var levelsFilled = false
 
     /** One rebuild: the table from [dir] and the characters [online] gives (read on the game thread), and its file when a save moved. */
-    @Synchronized fun refresh(dir: File = File("data/players"), cache: File = file, online: () -> List<Academy.Char>) {
+    @Synchronized fun refresh(dir: File = File("data/players"), cache: File = file, now: Long = System.currentTimeMillis(), online: () -> List<Academy.Char>) {
         val previous = (if (keptIn == cache) kept else null) ?: read(cache)
         keptIn = cache
         val guides = try { PriceIndex.allValues() } catch (e: Exception) { emptyMap() }
-        val next = build(dir, try { online() } catch (e: Exception) { emptyList() }, previous, guides = guides, held = try { held(guides) } catch (e: Exception) { emptyMap() })
+        val next = build(dir, try { online() } catch (e: Exception) { emptyList() }, previous, now, guides, try { held(guides) } catch (e: Exception) { emptyMap() })
         val saved = next.rows.filter { it.stamp != 0L }.associateBy { it.name }
         // someone online has no row from a save this time: the last one stands for when they log out before their file moves
         val keep = previous.filterKeys { it !in saved } + saved
@@ -214,7 +229,37 @@ object Hiscores {
         val levels = if (levelsFilled) moved else saved
         try { platform.accounts.Characters.levels(levels.mapValues { (_, r) -> combat(r.levels) to r.total }); levelsFilled = true } catch (_: Exception) {}
         kept = keep
+        val day = Math.floorDiv(now, DAY_MS)
+        val dayFile = File(cache.absoluteFile.parentFile, "ranks-yesterday.tsv")
+        if (yesterdayIn != dayFile) { yesterday = readDay(dayFile); yesterdayIn = dayFile }
+        if (yesterday.first != day) {
+            // the first build of a day: the last build's ranks are how yesterday ended (the first build ever: today's own)
+            yesterday = day to (if (table.rows.isEmpty()) next else table).ranks
+            try { writeDay(dayFile, yesterday) } catch (_: Exception) {}
+        }
         table = next
+    }
+
+    private const val DAY_MS = 86_400_000L
+    /** Everyone's overall rank when yesterday ended (UTC), with the day it was taken on: the Fleet panel's change since.
+     *  Kept beside the table's cache, so a restart keeps it. */
+    @Volatile private var yesterday: Pair<Long, Map<String, Int>> = -1L to emptyMap()
+    private var yesterdayIn: File? = null
+
+    /** [name]'s place on everyone's overall board now, and when yesterday ended; null: not ranked. */
+    fun rank(name: String): Int? = table.ranks[name]
+    fun rankYesterday(name: String): Int? = yesterday.second[name]
+
+    private fun readDay(f: File): Pair<Long, Map<String, Int>> = try {
+        val lines = f.readLines()
+        lines.first().toLong() to lines.drop(1).associate { l -> l.split('\t').let { it[0] to it[1].toInt() } }
+    } catch (_: Exception) { -1L to emptyMap() }
+
+    private fun writeDay(f: File, d: Pair<Long, Map<String, Int>>) {
+        f.parentFile?.mkdirs()
+        val tmp = File(f.path + ".new")
+        tmp.writeText(buildString { append(d.first).append('\n'); for ((n, r) in d.second) append(n).append('\t').append(r).append('\n') })
+        tmp.renameTo(f)
     }
 
     private fun combat(levels: IntArray): Int = Academy.combat(Academy.Char("", false, levels, DoubleArray(levels.size), emptyList(), emptyList(), emptyList(), 0, 0, 0, 0, 0))

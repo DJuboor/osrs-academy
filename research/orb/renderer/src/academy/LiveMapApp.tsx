@@ -3,7 +3,7 @@
 // place. The panels share one dock, as the game's side tabs do: Live, the followed player's Panels, Replays, or Info,
 // one at a time. The page (web/pages/map.html) holds the root and loads this bundle; ifaces.js, loaded beside it, draws
 // the followed player's game panels.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
 import { registerSerializer } from "threads";
 import WebFont from "webfontloader";
@@ -31,7 +31,7 @@ import "./InfoPanel.css";
 import { LiveMap, MIN_CAMERA_HEIGHT } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
-import { Replay } from "./Replay";
+import { Replay, fetchEarly } from "./Replay";
 import { ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox } from "./ReplayPanels";
 import { SidePanel, livePanel } from "./SidePanel";
 
@@ -51,7 +51,7 @@ export function mount(root: HTMLElement): void {
     ReactDOM.createRoot(root).render(<LiveMapApp />);
 }
 
-async function load(say: (text: string) => void): Promise<Loaded> {
+async function load(say: (percent: number) => void): Promise<Loaded> {
     Bzip2.initWasm();
     Gzip.initWasm();
     registerSerializer(renderDataLoaderSerializer);
@@ -63,7 +63,7 @@ async function load(say: (text: string) => void): Promise<Loaded> {
     if (!cacheList) throw new Error("no cache list");
     const info = cacheList.latest;
     const [cache, objSpawns, npcSpawns] = await Promise.all([
-        loadCacheFiles(info, undefined, (p) => say(`Loading the world... ${((100 * p.current) / p.total) | 0}%`)),
+        loadCacheFiles(info, undefined, (p) => say(((100 * p.current) / p.total) | 0)),
         fetchObjSpawns(),
         fetchNpcSpawns(getNpcSpawnsUrl(info)),
     ]);
@@ -92,16 +92,21 @@ async function load(say: (text: string) => void): Promise<Loaded> {
 
 function LiveMapApp(): JSX.Element {
     const [loaded, setLoaded] = useState<Loaded>();
-    const [text, setText] = useState("Loading the world...");
+    const [percent, setPercent] = useState<number>();
+    const [error, setError] = useState("");
     useEffect(() => {
-        load(setText)
+        // a replay's link: its fight is asked for while the cache loads, not after
+        const q = new URLSearchParams(window.location.search);
+        const asked = q.get("replay");
+        if (asked) fetchEarly(Number(q.get("world")) || 0, asked);
+        load(setPercent)
             .then(setLoaded)
             .catch((e) => {
                 console.error(e);
-                setText("The map could not load here: " + (e?.message || e));
+                setError("The map could not load here: " + (e?.message || e));
             });
     }, []);
-    if (!loaded) return <div className="center-container max-height content-text">{text}</div>;
+    if (!loaded) return error ? <div className="center-container max-height content-text">{error}</div> : <LoadingBox percent={percent} />;
     return <LiveMapView {...loaded} />;
 }
 
@@ -286,6 +291,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
                     onMapClick={(x, z) => (replay ? undefined : live?.lookOver(x, z))}
                 />
             </div>
+            {replay && <SceneLoading key={replay.id} replay={replay} />}
             {replay && <ReplayBar replay={replay} />}
             {replay && <ReplayNpcs replay={replay} />}
             {live && (
@@ -325,6 +331,50 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
     );
 }
 
+/** The game's own box while a region loads (rt4 Fonts.drawTextOnScreen): "Loading - please wait." in white on black
+ *  inside a white rule, with how far it has come under it where that is known. */
+function LoadingBox({ percent }: { percent?: number }): JSX.Element {
+    const box = useRef<HTMLDivElement>(null);
+    // each line centred on a whole pixel, as the client's own centring rounds down (a half-pixel start blurs the font)
+    useLayoutEffect(() => {
+        const lines = [...(box.current?.children ?? [])] as HTMLElement[];
+        for (const l of lines) l.style.paddingLeft = "0";
+        const widths = lines.map((l) => l.firstElementChild!.getBoundingClientRect().width);
+        const most = Math.max(...widths);
+        lines.forEach((l, i) => (l.style.paddingLeft = `${Math.floor((most - widths[i]) / 2)}px`));
+    });
+    return (
+        <div className="lm-loading" role="status">
+            <div className="lm-loading-box" ref={box}>
+                <div>
+                    <span>Loading - please wait.</span>
+                </div>
+                {percent !== undefined && (
+                    <div>
+                        <span>({percent}%)</span>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/** [LoadingBox] over the world until a replay's fight is drawn. */
+function SceneLoading({ replay }: { replay: Replay }): JSX.Element | null {
+    const [ready, setReady] = useState(false);
+    const [, setTick] = useState(0);
+    useEffect(() => {
+        const id = setInterval(() => {
+            if (replay.sceneReady()) {
+                setReady(true);
+                clearInterval(id);
+            } else setTick((n) => n + 1);
+        }, 200);
+        return () => clearInterval(id);
+    }, [replay]);
+    return ready ? null : <LoadingBox percent={replay.loadPercent()} />;
+}
+
 /** rs-world's Live panel: the world (Express, Normal, Quest) and how far behind it is, who is online, find a player,
  *  and the list a click follows from. */
 type Tab = "live" | "panels" | "replays" | "info";
@@ -349,16 +399,34 @@ function listAsked(): { view: ListView; bot: string } | undefined {
     return view === "picks" || view === "brackets" || view === "bench" ? { view, bot: "" } : undefined;
 }
 
-/** The dock: its tabs (the link home; Live; Panels while following someone; Replays; Info) and the one open above them. A tab's second
- *  click folds it; following no one, the Panels tab goes. While a replay plays, Replays opens its Replay panel and a
- *  second click its lists (their Back returns), and Live goes back to the live map. */
+/** The dock: its tabs (the link home; Live; Panels while following someone; Replays on a world that keeps replays or while
+ *  one plays; Info) and the one open above them. A tab's second click folds it; following no one, the Panels tab goes.
+ *  While a replay plays, Replays opens its Replay panel and a second click its lists (their Back returns), and Live goes
+ *  back to the live map. */
 function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: DockProps): JSX.Element {
     useVersion(live);
     const [listed, setListed] = useState(false);
     const [lists, setLists] = useState<{ view: ListView; bot: string }>(listAsked() ?? { view: "picks", bot: "" });
+    const world = replay?.world || live.world;
+    // whether a world keeps replays, by its own answer: a world whose Picks list nothing (no League there, or none kept
+    // yet) or that cannot answer has no Replays tab
+    const [kept, setKept] = useState<Record<number, boolean>>({});
+    useEffect(() => {
+        if (!world || world in kept) return;
+        fetch(`/api/league/replays?view=picks&world=${world}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+            .then((d) => setKept((k) => ({ ...k, [world]: !!(d?.live?.length || d?.items?.length) })));
+    }, [world, kept]);
+    const replays = !!replay || !!kept[world];
     const followed = replay ? undefined : live.followName;
-    const open = tab === "panels" && !followed ? undefined : tab;
-    const tabs: [Tab, string][] = [["live", "Live"], ...(followed ? ([["panels", "Panels"]] as [Tab, string][]) : []), ["replays", "Replays"], ["info", "Info"]];
+    const open = (tab === "panels" && !followed) || (tab === "replays" && !replays) ? undefined : tab;
+    const tabs: [Tab, string][] = [
+        ["live", "Live"],
+        ...(followed ? ([["panels", "Panels"]] as [Tab, string][]) : []),
+        ...(replays ? ([["replays", "Replays"]] as [Tab, string][]) : []),
+        ["info", "Info"],
+    ];
     const fold = () => setTab(undefined);
     const choose = (t: Tab) => {
         if (t === "live" && replay) {
@@ -375,7 +443,6 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, follow }: 
         setListed(false);
         if (PHONE) setTab(undefined);
     };
-    const world = replay?.world || live.world;
     return (
         <div className="live-hud">
             {open === "live" && <LivePanel live={live} fold={fold} mine={mine} />}

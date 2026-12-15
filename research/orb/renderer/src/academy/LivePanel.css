@@ -512,3 +512,48 @@
     font-weight: normal;
     text-shadow: 1px 1px 0 #000;
 }
+
+/* the game's box while a region loads (rt4 Fonts.drawTextOnScreen): the plain 12 font in white on black, a white rule,
+   4 pixels inside it, its lines 13 apart and centred; here centred over the world, which the client draws it at the
+   top left of */
+.lm-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.lm-loading-box {
+    padding: 2px 4px 6px;
+    border: 1px solid #ffffff;
+    background: #000000;
+    color: #ffffff;
+    font-family: "OSRS Plain", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    white-space: nowrap;
+    text-shadow: none;
+}
+
+/* a line every 13 pixels, each on a whole pixel (a 13 pixel line box would set the glyphs half a pixel off) */
+.lm-loading-box > div {
+    height: 13px;
+    line-height: 16px;
+}
+
+/* the hover text of an item (ifaces.js's tip) as the client's own tooltip box (rt4 Cs1ScriptRunner): the plain 12 font
+   in black on pale yellow (#ffffa0) inside a black rule, 3 pixels in; over the map's root (the site's .lm-root, z 100),
+   which would otherwise cover it */
+.hstip {
+    z-index: 200;
+    padding: 2px 3px 3px;
+    border: 1px solid #000000;
+    border-radius: 0;
+    background: #ffffa0;
+    color: #000000;
+    box-shadow: none;
+    font: 16px/13px "OSRS Plain", Arial, sans-serif;
+    text-shadow: none;
+}

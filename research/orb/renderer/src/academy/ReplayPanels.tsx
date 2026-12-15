@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, shortName, taskName, taskOf } from "./Replay";
-import { PanelData, SidePanel } from "./SidePanel";
+import { Orb, PanelData, SidePanel } from "./SidePanel";
 import { Entity, PHONE } from "./AcademyRenderer";
 import "./ReplayPanel.css";
 
@@ -78,6 +78,10 @@ function useTabsWidth(): number {
 const Icon = ({ src, title }: { src: string; title?: string }) => (
     <img className="rp-icon" src={`/sprite/${src}.png`} alt="" title={title} draggable={false} />
 );
+/** An item's icon whose name shows at once beside the pointer, as the game's hover text does (ifaces.js's data-tip). */
+const ItemIcon = ({ x }: { x: Item }) => (
+    <img className="rp-icon" src={`/sprite/item/${x.id}.png`} alt="" data-tip={x.name} draggable={false} />
+);
 
 /** What of a pack matters in a fight, by the items' own options: the gear to switch to (Wield, Wear), and the food (Eat)
  *  and potions (Drink) as stacks: the food counted, a potion by the doses left of all its vials. */
@@ -112,8 +116,8 @@ function pack(
 
 /** An item with its count over it in the game's yellow, as the inventory draws a stack. */
 const Stack = ({ x }: { x: Item }) => (
-    <span className="rp-stack" title={`${x.name} x ${x.count}`}>
-        <Icon src={`item/${x.id}`} />
+    <span className="rp-stack" data-tip={`${x.name} x ${x.count}`}>
+        <img className="rp-icon" src={`/sprite/item/${x.id}.png`} alt="" draggable={false} />
         <b>{x.count}</b>
     </span>
 );
@@ -307,22 +311,13 @@ function Fighter(props: {
             {replay.nameOf(n)}
         </span>
     );
-    const hp = (
-        <div className="rp-meter" title="Hitpoints">
-            <div className="rp-track hp">
-                <i style={{ width: `${m ? (100 * c) / m : 0}%` }} />
-            </div>
-            <span className="live-value">
-                {c}/{m}
-            </span>
-        </div>
-    );
+    const hp = <Orb kind="hp" v={k?.hp ? [c, m] : undefined} />;
     if (!full) {
         const w = k?.equipment?.weapon;
         return (
             <div className={"rp-fighter rp-line-fighter" + (chosen ? " chosen" : "")}>
                 {name}
-                {w ? <Icon src={`item/${w.id}`} title={w.name} /> : <span className="rp-icon" />}
+                {w ? <ItemIcon x={w} /> : <span className="rp-icon" />}
                 {hp}
             </div>
         );
@@ -336,36 +331,28 @@ function Fighter(props: {
                 {name}
                 {body.ratings?.[n] != null && <span className="live-dim">{Math.round(body.ratings[n])}</span>}
             </div>
-            {hp}
-            <div className="rp-meters">
-                {prayer?.max != null && (
-                    <div className="rp-meter" title="Prayer points">
-                        <div className="rp-track prayer">
-                            <i style={{ width: `${prayer.max ? (100 * (prayer.points ?? 0)) / prayer.max : 0}%` }} />
-                        </div>
-                        <span className="live-value">{prayer.points ?? 0}</span>
-                    </div>
-                )}
-                <div className="rp-meter" title="Special attack">
-                    <div className="rp-track spec">
-                        <i style={{ width: `${spec}%` }} />
-                    </div>
-                    <span className="live-value">{spec}%</span>
-                </div>
+            {/* the client's orbs by the minimap: hitpoints and prayer; the special attack, which the 2009 client
+                gives no orb (it is the combat tab's), as its number */}
+            <div className="sp-orbs rp-orbs">
+                {hp}
+                {prayer?.max != null && <Orb kind="prayer" v={[prayer.points ?? 0, prayer.max]} />}
+                <span className="rp-spec" data-tip="Special attack energy">
+                    <span className="live-dim">Special</span> <span className="live-value">{spec}%</span>
+                </span>
             </div>
             {worn.length > 0 && (
-                <div className="rp-kit" title="Worn">
+                <div className="rp-kit">
                     <span className="rp-kit-label live-dim">Worn</span>
                     {worn.map((x, j) => (
-                        <Icon key={j} src={`item/${x.id}`} title={x.name} />
+                        <ItemIcon key={j} x={x} />
                     ))}
                 </div>
             )}
             {(gear.length > 0 || stacks.length > 0) && (
-                <div className="rp-kit" title="In the pack">
+                <div className="rp-kit">
                     <span className="rp-kit-label live-dim">Pack</span>
                     {gear.map((x, j) => (
-                        <Icon key={j} src={`item/${x.id}`} title={x.name} />
+                        <ItemIcon key={j} x={x} />
                     ))}
                     {stacks.map((x) => (
                         <Stack key={x.name} x={x} />
@@ -512,19 +499,17 @@ export function ReplayBox({
     );
 }
 
-/** A boss fight's creatures, left under the minimap: the boss and those that fight beside it (a general's bodyguards,
- *  the King's marauders, the Six), then the other creatures about; each with its hitpoints. Nameless ones (the game
- *  shows them no name) are left out. */
+/** A boss fight's own creatures, left under the minimap: the boss and those that fight beside it (a general's
+ *  bodyguards, the King's marauders, the Six), each with its hitpoints as the game's bar over an NPC; the creatures
+ *  about that are no part of the fight are not listed. */
 export function ReplayNpcs({ replay }: { replay: Replay }): JSX.Element | null {
     useVersion(replay);
     const boss = BOSSES[taskOf(replay.body?.task)];
     const npcs = (replay.frames[replay.i]?.n ?? []).filter((e) => e.maxHp && e.name);
-    if (!boss || !npcs.length) return null;
-    const groups: [string, Entity[]][] = [];
+    if (!boss) return null;
     const mine = npcs.filter((e) => boss.test(e.name!)).sort((a, b) => (b.maxHp ?? 0) - (a.maxHp ?? 0));
-    if (mine.length) groups.push([taskName(replay.body?.task), mine]);
-    const rest = npcs.filter((e) => !mine.includes(e));
-    if (rest.length) groups.push([mine.length ? "Others about" : "Creatures about", rest]);
+    if (!mine.length) return null;
+    const groups: [string, Entity[]][] = [[taskName(replay.body?.task), mine]];
     return (
         <div className="rp-npcs live-panel live-box rs-border rs-background">
             {groups.map(([label, g]) => (

@@ -42,7 +42,6 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import net.runelite.client.plugins.loottracker.LootTrackerPlugin;
-import net.runelite.client.plugins.worldhopper.WorldHopperPlugin;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
@@ -50,16 +49,16 @@ import net.runelite.client.util.ImageUtil;
 import rt4.AcademyAgents;
 
 /**
- * academy: the AI Spectator's side panel (its icon on the plugin bar while the plugin is on): the account's agents on
- * every world, in groups: "You" first, then each agent under its name as a quiet header, those with nobody in a world
- * last. A group is its main character's row (yours: the character you play, or the one the title screen logs in; an
- * agent's: the one it plays now, else its oldest); the header's arrow opens its other characters, the alts. A row is
- * one line: the status dot, the name, its world (with ▾ when it has several: a click picks another) and, at the right,
- * icon buttons, each with its word as the tooltip: Watch, Take over, Pause / Resume and Stop while an AI plays it, else
- * Log in (Hop in the game). The action line sits under the name in small grey text, two lines at most and ended "…",
- * the whole of it in the tooltip. A right-click hands one of yours to an agent or takes an agent's back. Every width is
- * measured with the panel's own fonts, so nothing is clipped at RuneLite's panel width. RuneLite's dark side-panel look,
- * as the Loot Tracker's and XP Tracker's boxes. The spectator's switches are the plugin's own config.
+ * academy: the AI Spectator's side panel (its icon on the plugin bar while the plugin is on): the account's characters
+ * on every world, one line each, in groups: "You" first, then each agent under its name, those with nobody in a world
+ * last. A row is the skill it trains now (the skills tab's icon), its name and, at the right, one status: its hitpoints
+ * in red while in danger, else what it is doing in green, Paused or Waiting in yellow, Online, Logged out (yours) or
+ * Offline (an agent's) in red, as the friends list colours them. Under the mouse its icon buttons take the status's
+ * place, each with its word as the tooltip: Watch, Take over, Pause / Resume and Stop while an AI plays it, else Log in
+ * (Hop in the game). The one on the game's stones is lit, its name orange, with its total level, its overall rank and
+ * the places climbed since yesterday under it. A right-click picks another world of a character on several, hands one
+ * of yours to an agent or takes an agent's back. Every width is measured with the panel's own fonts, so nothing is
+ * clipped at RuneLite's panel width. RuneLite's dark side-panel look; the spectator's switches are the plugin's config.
  */
 class AiAgentsPanel extends PluginPanel
 {
@@ -81,17 +80,17 @@ class AiAgentsPanel extends PluginPanel
 		void takeBack(AcademyAgents.Char c);
 	}
 
-	static final Color RUNNING = new Color(55, 240, 70), PAUSED = new Color(230, 150, 30), WAITING = new Color(235, 205, 50),
-		ONLINE = new Color(90, 170, 255), OFFLINE = new Color(110, 110, 110);
+	/** The friends list's green and red, the game's yellow; a danger red and a fall's red; the lit row's ground. */
+	static final Color DOING = new Color(0, 255, 0), WAITING = new Color(255, 255, 0), GONE = new Color(255, 0, 0),
+		DANGER = new Color(255, 48, 48), OFFLINE = new Color(120, 120, 120), RUNNING = new Color(55, 240, 70),
+		FELL = new Color(230, 30, 30), LIT = new Color(50, 50, 50);
 
 	/** The list's width: the panel's less its border. */
 	static final int WIDTH = PANEL_WIDTH - 2 * BORDER_OFFSET;
-	private static final int PAD_L = 6, PAD_R = 4, DOT = 7, DOT_GAP = 5, WORLD_GAP = 6, ICON = 16, ICON_GAP = 2, ICONS_GAP = 6;
-	/** Where a row's name and action line start: past its dot. */
-	private static final int TEXT_X = PAD_L + DOT + DOT_GAP;
+	private static final int PAD_L = 3, PAD_R = 4, ROW_PAD = 3, SKILL = 22, SKILL_H = 18, SKILL_GAP = 5, GAP = 6, ICON = 16, ICON_GAP = 1,
+		MIN_STATUS = 40, DOT = 7;
 
 	private static final Map<AiAgentsModel.Act, ImageIcon> ICONS = new EnumMap<>(AiAgentsModel.Act.class), HOVER = new EnumMap<>(AiAgentsModel.Act.class);
-	private static final ImageIcon WORLD_ARROW;
 
 	static
 	{
@@ -101,19 +100,19 @@ class AiAgentsPanel extends PluginPanel
 			ICONS.put(a, new ImageIcon(ImageUtil.recolorImage(img, ColorScheme.LIGHT_GRAY_COLOR)));
 			HOVER.put(a, new ImageIcon(img));
 		}
-		BufferedImage down = ImageUtil.loadImageResource(WorldHopperPlugin.class, "arrow_down.png").getSubimage(5, 8, 8, 4);
-		WORLD_ARROW = new ImageIcon(ImageUtil.recolorImage(down, ColorScheme.LIGHT_GRAY_COLOR));
 	}
 
 	private final Actions actions;
 	private final JLabel message = new JLabel();
 	private final JPanel list = new JPanel();
-	private final Set<String> open = new HashSet<>();
+	private final Font nameFont = FontManager.getRunescapeFont(), smallFont = FontManager.getRunescapeSmallFont();
 	/** The world picked in a row (its entry's key | the character's name), by world id. */
 	private final Map<String, Integer> picked = new HashMap<>();
-	private final Font nameFont = FontManager.getRunescapeFont(), smallFont = FontManager.getRunescapeSmallFont();
 	private List<AiAgentsModel.Entry> shown;
 	private String shownKey = "";
+	/** The character on the game's stones (the one watched, else the one this client plays) and its world; null: none. */
+	private String lit;
+	private int litWorld;
 
 	AiAgentsPanel(Actions actions)
 	{
@@ -143,10 +142,11 @@ class AiAgentsPanel extends PluginPanel
 	}
 
 	/**
-	 * The world's answer: the list redrawn when it changed (an open group stays open); none, the last list stays. [me] is
-	 * the character this client plays ([inGame]) or is about to log in, on world id [meWorld] (0: any). On the EDT.
+	 * The world's answer: the list redrawn when it changed; none, the last list stays. [me] is the character this client
+	 * plays ([inGame]) or is about to log in, on world id [meWorld] (0: any); [lit] the one on the game's stones (watched,
+	 * else played) on world [litWorld], null for none. On the EDT.
 	 */
-	void show(AcademyAgents.View v, String why, String me, int meWorld, boolean inGame)
+	void show(AcademyAgents.View v, String why, String me, int meWorld, boolean inGame, String lit, int litWorld)
 	{
 		if (v == null)
 		{
@@ -154,7 +154,7 @@ class AiAgentsPanel extends PluginPanel
 			return;
 		}
 		List<AiAgentsModel.Entry> entries = AiAgentsModel.entries(v, me, meWorld, inGame);
-		String key = signature(entries);
+		String key = signature(entries) + "#" + lit + "@" + litWorld;
 		say(entries.isEmpty() ? "No agents yet: a machine signed in to run agents (the agent CLI) registers them." : why);
 		if (key.equals(shownKey))
 		{
@@ -162,17 +162,8 @@ class AiAgentsPanel extends PluginPanel
 		}
 		shownKey = key;
 		shown = entries;
-		rebuild();
-	}
-
-	/** Opens (or shuts) the group of agent [agent] (null: yours). */
-	void toggle(String agent)
-	{
-		String key = agent == null ? "" : agent;
-		if (!open.remove(key))
-		{
-			open.add(key);
-		}
+		this.lit = lit;
+		this.litWorld = litWorld;
 		rebuild();
 	}
 
@@ -181,19 +172,10 @@ class AiAgentsPanel extends PluginPanel
 		list.removeAll();
 		for (AiAgentsModel.Entry e : shown)
 		{
-			boolean expanded = !e.alts.isEmpty() && open.contains(e.key());
-			list.add(header(e, list.getComponentCount() == 0, expanded));
-			if (e.main != null)
+			list.add(header(e, list.getComponentCount() == 0));
+			for (AiAgentsModel.Named n : e.rows())
 			{
-				list.add(row(e, e.main));
-			}
-			if (expanded)
-			{
-				for (AiAgentsModel.Named n : e.alts)
-				{
-					list.add(Box.createVerticalStrut(1)); // the row separator: the panel's own grey between boxes
-					list.add(row(e, n));
-				}
+				list.add(row(e, n));
 			}
 		}
 		for (Component c : list.getComponents())
@@ -210,53 +192,28 @@ class AiAgentsPanel extends PluginPanel
 		for (AiAgentsModel.Entry e : entries)
 		{
 			b.append(e.title).append('|').append(e.machine).append(';');
-			if (e.main != null)
+			for (AiAgentsModel.Named n : e.rows())
 			{
-				sign(b, e.main);
-			}
-			for (AiAgentsModel.Named n : e.alts)
-			{
-				sign(b, n);
+				AiAgentsModel.Line l = n.pick;
+				AcademyAgents.Char c = l.c;
+				b.append(c.character).append('|').append(c.status).append('|').append(l.line).append('|').append(l.logIn).append('|').append(l.watch)
+					.append('|').append(c.skill).append('|').append(c.hp).append('/').append(c.maxHp).append('|').append(c.wilderness)
+					.append('|').append(c.total).append('|').append(c.rank).append('|').append(c.rankYesterday).append(';');
 			}
 			b.append('/');
 		}
 		return b.toString();
 	}
 
-	private static void sign(StringBuilder b, AiAgentsModel.Named n)
-	{
-		for (AiAgentsModel.Line l : n.worlds)
-		{
-			b.append(l.c.character).append('|').append(l.c.status).append('|').append(l.line).append('|').append(l.logIn).append('|').append(l.watch).append(';');
-		}
-	}
+	// ---- a group's header: "You" or the agent ----
 
-	// ---- a group's header: "You" or the agent, and the arrow that opens its other characters ----
-
-	private JComponent header(AiAgentsModel.Entry e, boolean first, boolean expanded)
+	private JComponent header(AiAgentsModel.Entry e, boolean first)
 	{
-		JPanel h = new JPanel(new BorderLayout(6, 0));
+		JPanel h = new JPanel(new BorderLayout());
 		h.setOpaque(false);
 		h.setBorder(new EmptyBorder(first ? 2 : 10, 2, 3, PAD_R));
-		FontMetrics fm = getFontMetrics(smallFont);
-		int room = WIDTH - 2 - PAD_R;
-		if (!e.alts.isEmpty())
-		{
-			JLabel more = small(e.alts.size() + " more", ColorScheme.LIGHT_GRAY_COLOR);
-			more.setIcon(new Arrow(expanded));
-			more.setIconTextGap(3);
-			more.setToolTipText(expanded ? "Hide the other characters" : e.alts.size() == 1 ? "Show the other character" : "Show the other " + e.alts.size() + " characters");
-			more.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-			more.addMouseListener(click(() -> toggle(e.agent)));
-			h.add(more, BorderLayout.EAST);
-			room -= more.getPreferredSize().width + 6;
-		}
 		String text = e.main == null ? e.title + " · no characters yet" : e.title;
-		JLabel who = small(AiAgentsModel.fit(text, fm, room), e.agent == null ? ColorScheme.BRAND_ORANGE : ColorScheme.LIGHT_GRAY_COLOR);
-		if (e.main == null)
-		{
-			who.setForeground(OFFLINE.brighter());
-		}
+		JLabel who = small(AiAgentsModel.fit(text, getFontMetrics(smallFont), WIDTH - 2 - PAD_R), e.main == null ? OFFLINE.brighter() : ColorScheme.BRAND_ORANGE);
 		who.setToolTipText(e.machine == null ? (text.equals(who.getText()) ? null : text) : "Runs on " + e.machine);
 		h.add(who, BorderLayout.CENTER);
 		return h;
@@ -264,101 +221,136 @@ class AiAgentsPanel extends PluginPanel
 
 	// ---- a row: one character ----
 
-	/** [n] of [e] in one line (its dot, name, world and icon buttons), its action line under the name. */
+	/**
+	 * [n] in one line: what it trains (the skill's icon), its name, and one status at the right, which its buttons
+	 * replace under the mouse. The one on the stones is lit, its name orange, with its total level and rank under it.
+	 */
 	private JComponent row(AiAgentsModel.Entry e, AiAgentsModel.Named n)
 	{
 		String key = e.key() + "|" + n.name;
 		AiAgentsModel.Line l = n.at(picked.getOrDefault(key, -1));
+		AcademyAgents.Char c = l.c;
+		boolean on = lit != null && lit.equals(c.name) && (litWorld == 0 || litWorld == c.worldId);
+		Color ground = on ? LIT : ColorScheme.DARK_GRAY_COLOR;
 		JPanel row = new JPanel(new BorderLayout());
-		row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		row.setBorder(new EmptyBorder(4, PAD_L, 4, PAD_R));
+		row.setBackground(ground);
+		row.setBorder(new EmptyBorder(ROW_PAD, PAD_L, ROW_PAD, PAD_R));
 
-		JPanel top = new JPanel(new BorderLayout(ICONS_GAP, 0));
-		top.setOpaque(false);
+		JLabel skill = new JLabel(skillIcon(c.skill, l.one.kind == AiAgentsModel.Kind.PAUSED));
+		skill.setPreferredSize(new Dimension(SKILL, SKILL_H));
+		skill.setToolTipText(c.skill == null ? null : c.skill);
+		row.add(skill, BorderLayout.WEST);
+
+		JPanel line = new JPanel(new BorderLayout(GAP, 0));
+		line.setOpaque(false);
 		List<AiAgentsModel.Act> acts = l.acts();
-		int iconsWidth = 0;
-		if (!acts.isEmpty())
+		JPanel icons = new JPanel(new GridLayout(1, Math.max(1, acts.size()), ICON_GAP, 0));
+		icons.setOpaque(false);
+		for (AiAgentsModel.Act a : acts)
 		{
-			JPanel icons = new JPanel(new GridLayout(1, acts.size(), ICON_GAP, 0));
-			icons.setOpaque(false);
-			for (AiAgentsModel.Act a : acts)
-			{
-				icons.add(button(a, l));
-			}
-			top.add(icons, BorderLayout.EAST);
-			iconsWidth = icons.getPreferredSize().width + ICONS_GAP;
+			icons.add(button(a, l));
 		}
-
-		JPanel left = new JPanel();
-		left.setLayout(new BoxLayout(left, BoxLayout.X_AXIS));
-		left.setOpaque(false);
-		String where = AcademyAgents.worldLong(l.c.worldName, l.c.number);
-		JLabel dot = new JLabel(new Dot(color(l.c.status)));
-		dot.setBorder(new EmptyBorder(0, 0, 0, DOT_GAP));
-		dot.setToolTipText(l.status + " on " + where);
-		left.add(dot);
-		JLabel world = world(n, l, key);
-		int room = WIDTH - TEXT_X - PAD_R - iconsWidth - WORLD_GAP - world.getPreferredSize().width;
-		JLabel name = new JLabel(AiAgentsModel.fit(n.shown, getFontMetrics(nameFont), room));
+		icons.setVisible(false);
+		int iconsWidth = acts.isEmpty() ? 0 : icons.getPreferredSize().width;
+		FontMetrics nameFm = getFontMetrics(nameFont), smallFm = getFontMetrics(smallFont);
+		int room = WIDTH - PAD_L - SKILL - SKILL_GAP - PAD_R - GAP;
+		JLabel name = new JLabel(AiAgentsModel.fit(n.shown, nameFm, room - Math.max(iconsWidth, MIN_STATUS)));
 		name.setFont(nameFont);
-		name.setForeground(Color.WHITE);
-		name.setToolTipText(n.shown + ": " + l.status.toLowerCase() + " on " + where);
-		left.add(name);
-		left.add(Box.createHorizontalStrut(WORLD_GAP));
-		left.add(world);
-		top.add(left, BorderLayout.CENTER);
-		row.add(top, BorderLayout.NORTH);
+		name.setForeground(on ? ColorScheme.BRAND_ORANGE : Color.WHITE);
+		line.add(name, BorderLayout.CENTER);
+		JLabel status = small(AiAgentsModel.fit(l.one.text, smallFm, room - name.getPreferredSize().width), color(l.one.kind));
+		JPanel right = new JPanel();
+		right.setLayout(new BoxLayout(right, BoxLayout.X_AXIS));
+		right.setOpaque(false);
+		right.add(status);
+		right.add(icons);
+		line.add(right, BorderLayout.EAST);
+		// the name, its status and the lit row's second line start past the skill's icon
+		JPanel body = new JPanel();
+		body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+		body.setOpaque(false);
+		body.setBorder(new EmptyBorder(0, SKILL_GAP, 0, 0));
+		line.setAlignmentX(Component.LEFT_ALIGNMENT);
+		body.add(line);
+		row.add(body, BorderLayout.CENTER);
 
-		if (!l.line.isEmpty())
+		if (on)
 		{
-			JPanel lines = new JPanel();
-			lines.setLayout(new BoxLayout(lines, BoxLayout.Y_AXIS));
-			lines.setOpaque(false);
-			lines.setBorder(new EmptyBorder(0, TEXT_X - PAD_L, 0, 0));
-			for (String s : AiAgentsModel.wrap(l.line, getFontMetrics(smallFont), WIDTH - TEXT_X - PAD_R, 2))
+			String standing = AiAgentsModel.standing(c);
+			if (standing != null)
 			{
-				JLabel doing = small(s, ColorScheme.LIGHT_GRAY_COLOR);
-				doing.setToolTipText(l.line);
-				lines.add(doing);
+				JPanel second = new JPanel();
+				second.setLayout(new BoxLayout(second, BoxLayout.X_AXIS));
+				second.setOpaque(false);
+				second.add(small(standing, ColorScheme.LIGHT_GRAY_COLOR));
+				int climbed = AiAgentsModel.climbed(c);
+				if (climbed != 0)
+				{
+					JLabel change = small(String.valueOf(Math.abs(climbed)), climbed > 0 ? RUNNING : FELL);
+					change.setIcon(new Climb(climbed > 0));
+					change.setIconTextGap(3);
+					change.setToolTipText(climbed > 0 ? "Up " + climbed + " since yesterday" : "Down " + -climbed + " since yesterday");
+					second.add(Box.createHorizontalStrut(6));
+					second.add(change);
+				}
+				second.setAlignmentX(Component.LEFT_ALIGNMENT);
+				body.add(second);
 			}
-			row.add(lines, BorderLayout.CENTER);
 		}
 
-		row.setComponentPopupMenu(owner(l));
-		hover(row, row);
+		String where = AcademyAgents.worldLong(l.c.worldName, l.c.number);
+		row.setToolTipText(n.shown + " on " + where + (l.line.isEmpty() ? "" : ": " + l.line));
+		row.setComponentPopupMenu(menu(n, l, key));
+		row.setName("row");
+		boolean swap = !acts.isEmpty();
+		hover(row, row, on2 ->
+		{
+			row.setBackground(on2 ? ColorScheme.DARKER_GRAY_HOVER_COLOR : ground);
+			if (swap)
+			{
+				status.setVisible(!on2);
+				icons.setVisible(on2);
+				right.revalidate();
+			}
+		});
 		return row;
 	}
 
-	/** [n]'s world, short ("Express"); with several, ▾ beside it and a click picks another. */
-	private JLabel world(AiAgentsModel.Named n, AiAgentsModel.Line at, String key)
+	/** The skills tab's icon of [skill] (RuneLite's, as its XP Tracker shows it), faint for a paused one; none, null. */
+	private static Icon skillIcon(String skill, boolean faint)
 	{
-		JLabel w = small(at.world, ColorScheme.LIGHT_GRAY_COLOR);
-		if (n.worlds.size() < 2)
+		if (skill != null)
 		{
-			w.setToolTipText(AcademyAgents.worldLong(at.c.worldName, at.c.number));
-			return w;
-		}
-		w.setIcon(WORLD_ARROW);
-		w.setHorizontalTextPosition(SwingConstants.LEFT);
-		w.setIconTextGap(3);
-		w.setToolTipText("On " + n.worlds.size() + " worlds: pick one");
-		w.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-		w.addMouseListener(click(() ->
-		{
-			JPopupMenu menu = new JPopupMenu();
-			for (AiAgentsModel.Line l : n.worlds)
+			try
 			{
-				JMenuItem item = new JMenuItem(l.world + " · " + l.status, new Dot(color(l.c.status)));
-				item.addActionListener(a ->
-				{
-					picked.put(key, l.c.worldId);
-					rebuild();
-				});
-				menu.add(item);
+				BufferedImage img = ImageUtil.loadImageResource(AiAgentsPanel.class, "/skill_icons/" + skill.toLowerCase() + ".png");
+				return new ImageIcon(faint ? ImageUtil.alphaOffset(img, 0.45f) : img);
 			}
-			menu.show(w, 0, w.getHeight());
-		}));
-		return w;
+			catch (RuntimeException e)
+			{
+				// a skill with no icon: none shown
+			}
+		}
+		return null;
+	}
+
+	static Color color(AiAgentsModel.Kind k)
+	{
+		switch (k)
+		{
+			case DANGER:
+				return DANGER;
+			case DOING:
+			case ONLINE:
+				return DOING;
+			case PAUSED:
+			case WAITING:
+				return WAITING;
+			case LOGGED_OUT:
+				return OFFLINE;
+			default:
+				return GONE;
+		}
 	}
 
 	/** An icon button: its word the tooltip, white under the mouse. */
@@ -414,10 +406,29 @@ class AiAgentsPanel extends PluginPanel
 		}
 	}
 
-	/** A character's right-click: hand one of yours to an agent, or take an agent's back; null when neither applies. */
-	private JPopupMenu owner(AiAgentsModel.Line l)
+	/**
+	 * A character's right-click: its other worlds when it is on several, hand one of yours to an agent, or take an
+	 * agent's back; null when none applies.
+	 */
+	private JPopupMenu menu(AiAgentsModel.Named n, AiAgentsModel.Line l, String key)
 	{
 		JPopupMenu menu = new JPopupMenu();
+		if (n.worlds.size() > 1)
+		{
+			for (AiAgentsModel.Line w : n.worlds)
+			{
+				if (w != l)
+				{
+					JMenuItem item = new JMenuItem("On " + w.world + " · " + w.one.text, new Dot(color(w.one.kind)));
+					item.addActionListener(a ->
+					{
+						picked.put(key, w.c.worldId);
+						rebuild();
+					});
+					menu.add(item);
+				}
+			}
+		}
 		if (l.handOver)
 		{
 			for (AiAgentsModel.Entry e : shown)
@@ -439,15 +450,15 @@ class AiAgentsPanel extends PluginPanel
 		return menu.getComponentCount() == 0 ? null : menu;
 	}
 
-	/** [row] lit while the mouse is over it or anything in it ([c] and down), which take its right-click too. */
-	private static void hover(JComponent row, JComponent c)
+	/** [lit] told true while the mouse is over [row] or anything in it ([c] and down), which take its right-click too. */
+	private static void hover(JComponent row, JComponent c, Consumer<Boolean> lit)
 	{
 		c.addMouseListener(new MouseAdapter()
 		{
 			@Override
 			public void mouseEntered(MouseEvent ev)
 			{
-				row.setBackground(ColorScheme.DARKER_GRAY_HOVER_COLOR);
+				lit.accept(true);
 			}
 
 			@Override
@@ -456,7 +467,7 @@ class AiAgentsPanel extends PluginPanel
 				Point p = SwingUtilities.convertPoint(ev.getComponent(), ev.getPoint(), row);
 				if (!row.contains(p))
 				{
-					row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+					lit.accept(false);
 				}
 			}
 		});
@@ -465,41 +476,9 @@ class AiAgentsPanel extends PluginPanel
 			if (k instanceof JComponent)
 			{
 				((JComponent) k).setInheritsPopupMenu(true);
-				hover(row, (JComponent) k);
+				hover(row, (JComponent) k, lit);
 			}
 		}
-	}
-
-	private static MouseAdapter click(Runnable r)
-	{
-		return new MouseAdapter()
-		{
-			@Override
-			public void mousePressed(MouseEvent ev)
-			{
-				if (SwingUtilities.isLeftMouseButton(ev))
-				{
-					r.run();
-				}
-			}
-		};
-	}
-
-	static Color color(String raw)
-	{
-		if ("running".equals(raw))
-		{
-			return RUNNING;
-		}
-		if ("waiting".equals(raw))
-		{
-			return WAITING;
-		}
-		if ("paused".equals(raw) || "stopping".equals(raw))
-		{
-			return PAUSED;
-		}
-		return "online".equals(raw) ? ONLINE : OFFLINE;
 	}
 
 	private JLabel small(String text, Color color)
@@ -611,22 +590,23 @@ class AiAgentsPanel extends PluginPanel
 		return img;
 	}
 
-	/** A group's open / shut arrow, ▸ or ▾. */
-	private static final class Arrow implements Icon
+	/** A rank's change: a small triangle, up in green or down in red. */
+	private static final class Climb implements Icon
 	{
-		private final boolean down;
+		private final boolean up;
 
-		Arrow(boolean down)
+		Climb(boolean up)
 		{
-			this.down = down;
+			this.up = up;
 		}
 
 		@Override
 		public void paintIcon(Component c, Graphics g, int x, int y)
 		{
-			g.setColor(ColorScheme.LIGHT_GRAY_COLOR);
-			int[] xs = down ? new int[]{x, x + 7, x + 3} : new int[]{x + 1, x + 5, x + 1};
-			int[] ys = down ? new int[]{y + 3, y + 3, y + 7} : new int[]{y + 1, y + 5, y + 9};
+			g.setColor(up ? RUNNING : FELL);
+			int t = y + (getIconHeight() - 5) / 2;
+			int[] xs = {x, x + 6, x + 3};
+			int[] ys = up ? new int[]{t + 5, t + 5, t} : new int[]{t, t, t + 5};
 			g.fillPolygon(xs, ys, 3);
 		}
 
@@ -639,7 +619,7 @@ class AiAgentsPanel extends PluginPanel
 		@Override
 		public int getIconHeight()
 		{
-			return 10;
+			return 11;
 		}
 	}
 

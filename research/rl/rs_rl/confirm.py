@@ -283,11 +283,12 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
     try:
         out = world.call("env_playback", record=rec, players=players_at)
         while not out["done"]:
-            out = world.call("env_playback", ticks=chunk)
+            # its own run (another Bench run on the world plays its own), and a resent call plays nothing twice
+            out = world.call("env_playback", ticks=chunk, players=players_at, **{"from": out["at"]})
     finally:
         won = {"win": names[0], "loss": names[1]}.get(row.get("result")) if arena.kind != "score" else None
         result = world.call("league_bench", finish=rec_id, winner=won or "", score=row.get("score"), info=rec["info"])
-        world.call("env_playback", end=True)
+        world.call("env_playback", end=True, players=players_at)
         world.call("env_logout", players=players_at)
     return {**result, "graded": row, "played": {k: out[k] for k in ("hp", "deaths", "score")}, "last": rec["frames"][-1]["a"], "seats": arena.seats}
 

@@ -157,6 +157,9 @@ object StealingCreation {
     const val DAMAGE_POINTS = 5
 
     /** The skill-level a class asks for: 1, 20, 40, 60, 80. */
+    /** [cycles] of the client's at the source game's 600 ms tick, for forceMove: a crossing takes the game's ticks on a
+     *  world of any clock, as forceMove counts cycles in the world's own tick. */
+    fun cycles(cycles: Int) = kotlin.math.ceil(cycles * core.tools.tick / 600.0).toInt()
     fun levelFor(clazz: Int) = if (clazz <= 1) 1 else 20 * (clazz - 1)
 
     /** Reward points for a game's score: one per thousand to 19,999, then the article's bands up to 26. */

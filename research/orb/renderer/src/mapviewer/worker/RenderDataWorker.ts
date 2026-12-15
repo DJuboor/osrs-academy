@@ -3,6 +3,7 @@ import { TransferDescriptor } from "threads";
 import { registerSerializer } from "threads";
 import { Transfer, expose } from "threads/worker";
 
+import { ProceduralTextureLoader } from "../../rs/texture/ProceduralTextureLoader";
 import { RemoteStore } from "../../rs/cache/store/RemoteStore";
 import { CacheSystem } from "../../rs/cache/CacheSystem";
 import { ConfigType } from "../../rs/cache/ConfigType";
@@ -144,17 +145,22 @@ async function initWorker(
         cache.xteas,
     );
 
-    // academy: a cache read archive by archive (the website's map) fetches every texture's and map scene's sprites in one bundle first
+    // academy: a cache read archive by archive (the website's map) fetches every texture's and map scene's sprites in one
+    // bundle first; a procedural texture's are listed in its definition (drawing every texture to find them holds each
+    // worker's first square back by seconds)
     const remote = RemoteStore.active;
     if (remote) {
+        const procedural = textureLoader instanceof ProceduralTextureLoader;
         const missing = remote.deferring(() => {
-            for (const id of textureLoader.getTextureIds()) {
-                try {
-                    textureLoader.getPixelsArgb(id, 128, true, 1.0);
-                } catch (e) {}
-            }
+            if (!procedural)
+                for (const id of textureLoader.getTextureIds()) {
+                    try {
+                        textureLoader.getPixelsArgb(id, 128, true, 1.0);
+                    } catch (e) {}
+                }
             loaderFactory.getMapScenes();
         });
+        if (procedural) missing.push(...textureLoader.academySpriteArchives(textureLoader.getTextureIds()));
         await remote.prefetch(missing).catch(() => {});
     }
 

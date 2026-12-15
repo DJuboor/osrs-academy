@@ -164,6 +164,7 @@ public final class NPCDropTables {
 				return;
 			}
 			GroundItem groundItem = GroundItemManager.create(item, l, looter);
+			if (groundItem != null && looter != null) platform.agent.Fights.INSTANCE.dropped(looter, groundItem); // academy: a rare drop a full pack can't take stops a fight session
 			if(player instanceof AIPlayer) {
 				AIRepository.addItem(groundItem);
 			}

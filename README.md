@@ -5,6 +5,8 @@ game **server** (bots keep its economy and minigames alive for a single player),
 with RuneLite's plugins), a **wiki** and a **website** for that world, and a **research** half that plays it: an RL
 environment with a released model, LLM agents, and a spectator site.
 
+Built on 2009scape (https://gitlab.com/2009scape/2009scape, AGPL-3.0), with the client from 2009scape's rt4-client (a fork of Pazaz's RT4-Client) and plugins ported from RuneLite. NOTICE.md lists everything this is built from and what changed.
+
 [![The player reel](web/static/reel/player-poster.jpg)](web/static/reel/player.mp4)
 
 The public worlds run from this code at [osrs-academy.org](https://osrs-academy.org); the research side has
@@ -153,4 +155,5 @@ half runs what it uses of it only as published images. Every change passes the r
 - **Bundled as they are:** the RuneScape build-530 game cache, sprites, map images, entries imported from Old School
   RuneScape's cache and from later RuneScape caches (builds 575 to 699 and December 2013), and a February 2009
   snapshot of the RuneScape Wiki. The game data and art are Jagex's and no
-  licence to them is granted here; the wiki text is CC BY-NC-SA 3.0. Not affiliated with or endorsed by Jagex.
+  licence to them is granted here. The RuneScape Wiki's text (runescape.wiki) is CC BY-NC-SA 3.0; the 2009scape
+  community wiki's pages are CC BY-SA 4.0. Not affiliated with or endorsed by Jagex.

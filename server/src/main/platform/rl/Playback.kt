@@ -61,16 +61,17 @@ object Playback {
         var mouths: List<Int>? = null
     }
 
-    @Volatile private var run: Run? = null
+    /** The records being played, by their first seat: two Bench runs on one world each play their own. */
+    private val runs = java.util.concurrent.ConcurrentHashMap<String, Run>()
 
     /** A Castle Wars record's score by team (Saradomin's first) as its last played frame had it, for a scene of [seats]. */
-    fun score(seats: List<String>): Map<String, Int>? = run?.takeIf { it.castle && it.seats.any { s -> s in seats } }?.score
+    fun score(seats: List<String>): Map<String, Int>? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.score
 
     /** A Castle Wars record's standards (LeagueReplays.standards' form), for a scene of [seats]. */
-    fun standards(seats: List<String>): Map<String, Map<String, Any>>? = run?.takeIf { it.castle && it.seats.any { s -> s in seats } }?.standards
+    fun standards(seats: List<String>): Map<String, Map<String, Any>>? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.standards
 
     /** A Castle Wars record's tunnel mouths' rocks (LeagueReplays.mouths' form), for a scene of [seats]. */
-    fun mouths(seats: List<String>): List<Int>? = run?.takeIf { it.castle && it.seats.any { s -> s in seats } }?.mouths
+    fun mouths(seats: List<String>): List<Int>? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.mouths
 
     private fun num(x: Any?): Int = (x as Number).toInt()
     private fun ints(x: Any?): List<Int> = (x as List<*>).map(::num)
@@ -284,7 +285,7 @@ object Playback {
     /** The run's end: the NPCs made for it gone. Game thread. */
     private fun end(r: Run) {
         for (n in r.made) n.clear()
-        if (run === r) run = null
+        runs.remove(r.seats[0], r)
     }
 
     private fun <T> game(block: () -> T): T = Agents.onGame(block).get(30, TimeUnit.SECONDS)
@@ -299,33 +300,39 @@ object Playback {
             "on env_reset's characters, its NPCs the fight's own (or the world's, or made for it): each tick they walk to the record's tiles, swing as the engine " +
             "draws each swing (animations, graphics, projectiles, a spell's own), take its hits as hitsplats and have its hitpoints, wear, eat and pray as it says; " +
             "no roll is made. `record` (the record, or its JSON) with `players` (env_reset's characters, in its order) loads it and puts each at its first tile; " +
-            "`ticks` plays that many more of its frames, a tick each; the last frame's state stays (a Castle Wars score the replay keeps) until `end` " +
+            "`ticks` (with the same `players`) plays that many more of its frames, a tick each (with `from`, the `at` it was asked at: a call sent again once its frames " +
+            "are played plays none); the last frame's state stays (a Castle Wars score the replay keeps) until `end` " +
             "(true), which takes away the NPCs made for it. Returns at (the next frame), frames, done, hp and deaths (each actor's, the world's), and " +
             "score (a Castle Wars record's, by team); league_bench records it as a Bench run's replay.",
             mapOf("record" to mapOf("type" to "object"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")), "ticks" to mapOf("type" to "integer"),
-                "end" to mapOf("type" to "boolean")),
+                "from" to mapOf("type" to "integer"), "end" to mapOf("type" to "boolean")),
             emptyList()) { args ->
             platform.agent.Fixtures.check()
             args["record"]?.let { raw ->
                 val rec = (if (raw is String) JSONValue.parse(raw) else raw) as? Map<*, *> ?: throw ToolError("record: rs_rl.tape's record")
                 val seats = (args["players"] as? List<*>)?.map { it.toString() }?.takeIf { it.isNotEmpty() } ?: throw ToolError("players: env_reset's characters")
-                return@Tool held { game { run?.let(::end); load(rec, seats).also { run = it }.let { status(it, it.next >= it.frames.size) } } }
+                return@Tool held { game { runs[Live.key(seats[0])]?.let(::end); load(rec, seats).also { runs[it.seats[0]] = it }.let { status(it, it.next >= it.frames.size) } } }
             }
-            val r = run ?: throw ToolError("no record loaded: record and players first")
-            if (args["end"] == true) return@Tool game { status(r, true).also { end(r) } }
+            // the run of these players (another Bench run on the world plays its own); without players, the one loaded
+            val r = (args["players"] as? List<*>)?.firstOrNull()?.let { runs[Live.key(it.toString())] } ?: runs.values.singleOrNull().takeIf { args["players"] == null }
+            if (args["end"] == true) return@Tool r?.let { game { status(it, true).also { _ -> end(it) } } } ?: linkedMapOf("done" to true) // ended already: nothing to take away
+            if (r == null) throw ToolError("no record loaded for these players: record and players first")
             val n = (args["ticks"] as? Number)?.toInt() ?: throw ToolError("ticks: frames to play, or end")
-            held {
+            val from = (args["from"] as? Number)?.toInt()
+            // one call at a time, and a call sent again (a dropped connection's retry) after its frames are played plays none
+            synchronized(r) { held {
+                if (from != null && from != r.next) return@held game { status(r, r.next >= r.frames.size) }
                 val k = minOf(n, r.frames.size - r.next)
                 // a real-time world runs each call in its next tick: a frame a tick, the last tick's regen undone first
                 if (Lockstep.on) {
-                    repeat(k) { game { apply(r, r.next++) }; Lockstep.step(1); game { hold(r) } }
+                    repeat(k) { game { if (r.next < r.frames.size) apply(r, r.next++) }; Lockstep.step(1); game { hold(r) } }
                     return@held game { status(r, r.next >= r.frames.size) }
                 }
                 // the status read with the last frame, so a call's end costs no tick of its own
                 var out: Map<String, Any?>? = null
-                repeat(k) { out = game { hold(r); apply(r, r.next++); status(r, r.next >= r.frames.size) } }
+                repeat(k) { out = game { hold(r); if (r.next < r.frames.size) apply(r, r.next++); status(r, r.next >= r.frames.size) } }
                 out ?: game { status(r, r.next >= r.frames.size) }
-            }
+            } }
         },
     )
 }

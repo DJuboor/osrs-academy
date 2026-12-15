@@ -75,6 +75,26 @@ class BossInstancesTest {
         assertEquals(1, BossInstances.live.size, "one instance")
     }
 
+    /** The King Black Dragon's lever: a person's Pull starts the lair's teleport at once, with no question for a poison
+     *  spider's hit to close (2009's Pull, and OSRS's); its own Private option asks for an instance, without the public room. */
+    @Test fun theKbdLeversPullGoesInAtOnceAndItsPrivateOptionAsksForAnInstance() {
+        content.area.wilderness.WildernessPlugin.KBDPlugin().newInstance(null)
+        val def = core.cache.def.impl.SceneryDefinition.forId(1816)
+        assertEquals("Private", def.options[1], "the lever's Private beside Pull: ${def.options.toList()}")
+        val p = person("inst_lever", Location.create(3067, 10253, 0))
+        val lever = core.game.node.scenery.Scenery(1816, Location.create(3067, 10252, 0))
+        (def.handlers["option:pull"] as core.game.interaction.OptionHandler).handle(p, lever, "pull")
+        assertTrue(p.dialogueInterpreter.actions.isEmpty(), "no question on Pull")
+        assertNotNull(p.teleporter.currentTeleport, "the lair's teleport under way")
+        val q = person("inst_lever2", Location.create(3067, 10253, 0))
+        q.inventory.add(Item(BossInstances.COINS, 50_000))
+        (def.handlers["option:private"] as core.game.interaction.OptionHandler).handle(q, lever, "private")
+        answer(q, 0)
+        val inst = BossInstances.of(q)
+        assertNotNull(inst, "the first answer is a new instance")
+        assertEquals(inst!!.at(BossInstances.room("kbd").inside), q.location)
+    }
+
     @Test fun anEmptyInstanceKeepsItsBossThroughTheGrace() {
         // a dev-world walk: the buyer died, and a team-mate joining a few seconds later found the room empty: the
         // copy's regions unloaded with nobody viewing them and took the boss along

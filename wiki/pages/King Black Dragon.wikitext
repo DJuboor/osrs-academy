@@ -57,8 +57,7 @@ From [[Edgeville]] bank. The gate is in level 42 Wilderness, and revenants roam 
 '''Teleblock.''' Teleports are blocked in the dungeon between the ladder and the lever, because it counts as level 43 Wilderness. A revenant's Magic hit teleblocks you for 500 ticks (250 with Protect from Magic on), and while it lasts Lever 1816 does not move you. Climb back up and wait it out, or walk away from the spiders first.
 
 == Private instance ==
-When you pull Lever 1816 at 3067, 10252, the lever asks where you want to go:
-* '''Go into the public room''', which you share with everyone else here.
+Lever 1816 at 3067, 10252 has a second option, '''Private''', beside '''Pull''' (which always takes you into the public lair, shared with everyone else here). Private asks:
 * '''Start a private instance''' for 50,000 coins (the OSRS price). You pay once. The coins come from your pack, or from your bank if you are not carrying enough. You get your own copy of the room, with the boss and everything that fights beside it.
 * '''Join''' the instance of someone you fight with. That means someone in your clan chat channel (a [[Group Finder]] group is one), or someone on your friends list who also has you on theirs. Joining is free, and so is '''Rejoin your instance'''.
 The instance lasts while anyone is inside it, and for two minutes after the last player leaves. Drops fall the same as in the public room. If you die, your grave is outside the way in. If you log out inside, you log back in outside.

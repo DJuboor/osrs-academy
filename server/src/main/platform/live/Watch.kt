@@ -360,6 +360,22 @@ object Watch {
         }
         return linkedMapOf("player" to Characters.key(player), "agents" to rows, "max" to PER_ACCOUNT)
     }
+
+    /** How long after its last XP a character still trains that skill: a walk to the bank and back. */
+    const val TRAINING_TICKS = 300
+
+    /**
+     * The Fleet panel's live part of each of [names] in this world, whoever plays it: its hitpoints, its Wilderness level
+     * (0 outside) and the skill it trains now (its last XP within [TRAINING_TICKS]; null: none). Game thread.
+     */
+    fun vitals(names: List<String>, ticks: Int = core.game.world.GameWorld.ticks): Map<String, Map<String, Any?>> =
+        names.distinct().mapNotNull { name ->
+            val p = Repository.getPlayerByName(name)?.takeIf { it.isActive } ?: return@mapNotNull null
+            val s = p.skills
+            name to mapOf("hp" to s.lifepoints, "maxHp" to s.maximumLifepoints,
+                "wilderness" to (if (p.skullManager.isWilderness) p.skullManager.level else 0),
+                "skill" to (if (s.lastTrainedSkill >= 0 && ticks - s.lastXpGain <= TRAINING_TICKS) Skills.SKILL_NAME[s.lastTrainedSkill] else null))
+        }.toMap()
 }
 
 /** The board's XP/h starts at each login; a tick lets go of watchers whose character left. */

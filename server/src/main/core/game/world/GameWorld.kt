@@ -174,10 +174,10 @@ object GameWorld {
     fun prompt(run: Boolean, directory: String?){
         log(GameWorld::class.java, Log.FINE, "Prompting ${settings?.name} Game World...")
         // academy: the boot's steps and their milliseconds, logged in one line once it is done (what a restart waits for)
-        val began = System.currentTimeMillis()
+        val began = System.nanoTime() / 1_000_000
         var mark = began
         val took = LinkedHashMap<String, Long>()
-        fun step(name: String, over: Long = 0, rest: String = name) { val now = System.currentTimeMillis(); took.merge(if (now - mark >= over) name else rest, now - mark, Long::plus); mark = now }
+        fun step(name: String, over: Long = 0, rest: String = name) { val now = System.nanoTime() / 1_000_000; took.merge(if (now - mark >= over) name else rest, now - mark, Long::plus); mark = now }
         // academy: the classpath scan reads only the jar: it runs beside the cache's and configs' load (its step below is the wait for what is left of it)
         val scanned = ClassScanner.scanAhead()
         Cache.init(ServerConstants.CACHE_PATH)
@@ -225,7 +225,7 @@ object GameWorld {
 
         // academy: a standby collected before it held; what the live part made is little
         if (!platform.live.Standby.on) { System.gc(); step("gc") }
-        log(GameWorld::class.java, Log.INFO, "boot: ${System.currentTimeMillis() - began} ms: " + took.entries.joinToString { "${it.key} ${it.value}" })
+        log(GameWorld::class.java, Log.INFO, "boot: ${System.nanoTime() / 1_000_000 - began} ms: " + took.entries.joinToString { "${it.key} ${it.value}" })
         // academy: the tick loop starts here, after the examine preload and the full collection above; it started before
         // them, so the collection's pause landed in the world's first ticks (worst tick 800-1,800 ms after a restart)
         if (run) {

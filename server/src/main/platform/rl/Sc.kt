@@ -719,7 +719,7 @@ object Sc {
         val (lx, ly) = local(r, me)
         val w = weapon(p)
         val g = listOf(1.0, p.skills.lifepoints.toDouble() / max(1, p.skills.maximumLifepoints), p.skills.prayerPoints / 99.0, p.settings.runEnergy / 100.0,
-            lx / SPAN, ly / SPAN, b(game.teamAt(me) == team), b(game.inFog(me)), b(Duel.frozen(p) > 0), game.secondsLeft() / GAME_SECONDS,
+            lx / SPAN, ly / SPAN, b(game.teamAt(me) == team), b(game.inFog(me)), b(Duel.frozen(p) > 0), game.gameSeconds() / GAME_SECONDS,
             game.score(p) / 10000.0, p.inventory.freeSlots() / 28.0) + (1..5).map { clay(p, it) / 28.0 } +
             listOf(count(p, Kind.FOOD) / 28.0, count(p, Kind.POTION) / 28.0,
                 (count(p, Kind.ARROWS) + (p.equipment[EquipmentContainer.SLOT_ARROWS]?.takeIf { Kind.of(it.id)?.first == Kind.ARROWS }?.amount ?: 0)) / 300.0,

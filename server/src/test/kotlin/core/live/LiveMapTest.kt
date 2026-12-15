@@ -102,4 +102,19 @@ class LiveMapTest {
             assertEquals(379, ((open["inventory"] as List<*>)[0] as Map<*, *>)["id"])
         }
     }
+
+    @Test
+    fun aFamiliarsPackIsSentOnlyForABeastOfBurden() {
+        content.skill.summoning.PackYakNPC().newInstance(null)
+        content.skill.summoning.UnicornStallionNPC().newInstance(null)
+        for ((pouch, carries, t0) in listOf(Triple(12093, true, 30_000_000_000L), Triple(12039, false, 40_000_000_000L))) TestUtils.getMockPlayer("mapfamiliar$pouch").use { p ->
+            // Given a character with a pack yak (a beast of burden) or a unicorn stallion (none) out
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.SUMMONING, 99); p.skills.setLevel(core.game.node.entity.skill.Skills.SUMMONING, 99)
+            p.inventory.add(Item(pouch, 1)); p.familiarManager.summon(Item(pouch), false)
+            LiveMap.tick(listOf(p), t0, npcs = emptyList())
+            // Then its familiar comes with a pack, empty here, only when it is a beast of burden
+            val f = LiveMap.player("mapfamiliar$pouch", t0 + LiveMap.DELAY_MS)!!["familiar"] as Map<*, *>
+            if (carries) assertEquals(emptyList<Any>(), f["items"]) else assertNull(f["items"], "${f["name"]} has no pack")
+        }
+    }
 }

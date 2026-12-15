@@ -375,6 +375,38 @@ class TournamentTest {
         assertEquals(0L, Tournaments.owing(a.username) + Tournaments.owing(b.username))
     }
 
+    /** A landed payout's intent stays in the ledger until the character's own save holds its coins and mark: a stop
+     *  after the ledger's next save and before the character's owes them again, and once that save is written the
+     *  intent goes and a restart owes nothing. */
+    @Test fun aPayoutStaysInTheLedgerUntilTheCharactersSaveHoldsIt() = world {
+        val load = Tournaments::class.java.getDeclaredMethod("load").apply { isAccessible = true }
+        val fee = Tournaments.fee(1, 8)
+        val q = person("tnsaveq")
+        Tournaments.register(q, Ladder.person(q.username), 1)
+        val file = Tournaments.file
+        stepUntil(20) { file.isFile && q.username in file.readText() }
+        Tournaments.clear(); load.invoke(Tournaments) // a restart: the fee owed back
+        val saved = java.util.concurrent.CompletableFuture<Unit>()
+        val was = Tournaments.characterSave
+        Tournaments.characterSave = { saved }
+        try {
+            Tournaments.land(q, Tournaments.intend(q.username, fee), fee)
+            assertEquals(5000, coins(q), "the coins are in the backpack")
+            step(12)
+            assertTrue("paying" in file.readText() && platform.live.Live.key(q) in file.readText(), "the intent waits for the character's save: ${file.readText()}")
+            val cut = file.readText()
+            saved.complete(Unit)
+            stepUntil(20) { platform.live.Live.key(q) !in file.readText() }
+            assertFalse(platform.live.Live.key(q) in file.readText(), "gone once the save holds it")
+            // the stop before the character's save: its save has no mark, so the replay owes the coins again
+            file.writeText(cut)
+            Tournaments.clear(); load.invoke(Tournaments)
+            q.setAttribute(Tournaments.PAID, 0L); q.inventory.remove(Item(Items.COINS_995, fee.toInt()))
+            step(10)
+            assertEquals(5000, coins(q), "owed again and paid at the replay")
+        } finally { Tournaments.characterSave = was }
+    }
+
     @Test fun aRestartOwesBackEveryFeeItsBracketsHeld() = world {
         val q = person("tnrestart")
         Tournaments.register(q, Ladder.person(q.username), 1)
