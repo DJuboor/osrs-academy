@@ -125,7 +125,7 @@ tree_here() {
   on "set -o pipefail; [ -e $b/server/data/academy/build.txt ] || { rm -rf $b; mkdir -p $b/server/data; p=\$(ls -td $data/builds/*/ 2>/dev/null | grep -v '/$sha/\$' | head -1); \
       [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $b/server/data/; \
       git -C $repo archive $full -- . ':(exclude)client' ':(exclude)docs' ':(exclude)research' ':(exclude)server/src/test/kernel-golden' \
-        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/orb | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
+        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/orb research/rl/league/releases.json | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
   sync -a --delete server/data/cache/ "$b/server/data/cache/"
   on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
 }
