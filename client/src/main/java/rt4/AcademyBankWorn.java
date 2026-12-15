@@ -28,6 +28,8 @@ public final class AcademyBankWorn {
 	private static final int START = 179;
 	private static final int GRID = 73, SCROLLBAR = 95, COUNT_FRAME = 96, COUNT = 97, CAPACITY = 98;
 	private static final int ICON = 901; // OSRS's equipment tab icon
+	/** The figure on Show worn items: OSRS's bank draws 901 (33 x 36) at 33 x 30, inside its face's bevel. */
+	static final int FIGURE_W = 33, FIGURE_H = 30;
 	private static final int BACKING = 297; // OSRS's window backing, which the worn items show on in place of the grid
 
 	private static AcademyOsrsUi ui;
@@ -46,7 +48,7 @@ public final class AcademyBankWorn {
 		root = ui.layer(bank, 0, 0, 512, 334);
 		toggleFace = ui.sprite(root, AcademyOsrsUi.osrs(AcademyOsrsUi.BUTTON), 455, 43, 36, 36);
 		ui.anchor(toggleFace);
-		toggleIcon = ui.sprite(root, AcademyOsrsUi.osrs(ICON), 456, 43, 33, 36);
+		toggleIcon = ui.sprite(root, AcademyOsrsUi.osrs(ICON), 456, 46, FIGURE_W, FIGURE_H);
 		toggle = ui.hit(TOGGLE, root, 455, 43, 36, 36, "Show worn items");
 		sortFace = ui.sprite(root, AcademyOsrsUi.osrs(AcademyOsrsUi.BUTTON), 0, 0, BUTTON, BUTTON);
 		sortIcon = ui.sprite(root, SORT_ICON, 4, 0, 28, 28);
