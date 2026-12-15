@@ -412,7 +412,8 @@ export class LiveMap {
                 m.teleport(e.x, e.y, false);
                 m.level = e.z;
                 // a new observer's view: the way it faces, and the tile it was told to face
-                if (state.dir && DIRECTION[state.dir] !== undefined) m.currentAngle = m.targetAngle = DIRECTION[state.dir];
+                // (one that never turns, turn speed 0, faces south whatever the server says: Protocol)
+                if (state.dir && DIRECTION[state.dir] !== undefined && m.turnSpeed !== 0) m.currentAngle = m.targetAngle = DIRECTION[state.dir];
                 if (state.faceAt) m.faceTile(state.faceAt[0], state.faceAt[1]);
             } else {
                 const dx = e.x - m!.queueX[0],
