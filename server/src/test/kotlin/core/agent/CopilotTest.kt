@@ -211,6 +211,25 @@ class CopilotTest {
         }
     }
 
+    /** XP a player's own script gains (its calls say `X-Driver: script`: PlayerMcp.scripted) is a bot's, counted apart
+     *  from a model's. */
+    @Test fun xpOfACharacterAScriptPlaysIsTheBots() {
+        val fishing = core.game.node.entity.skill.Skills.FISHING
+        TestUtils.getMockPlayer("cpscript").use { p ->
+            p.details.session = platform.agent.AgentSession(p.username)
+            val ai = Copilot.xp("cpscript")[fishing]
+            val bot = Copilot.scriptXpOf("cpscript")?.get(fishing) ?: 0.0
+            platform.agent.PlayerMcp.scripted.add("cpscript")
+            try {
+                val was = p.skills.getExperience(fishing)
+                p.skills.addExperience(fishing, 100.0)
+                val earned = p.skills.getExperience(fishing) - was
+                assertEquals(ai, Copilot.xp("cpscript")[fishing], 0.001, "not a model's")
+                assertEquals(bot + earned, Copilot.scriptXpOf("cpscript")!![fishing], 0.001)
+            } finally { platform.agent.PlayerMcp.scripted.remove("cpscript") }
+        }
+    }
+
     /** A boss kill and a collection log item are the AI's while one holds the controls, per account and boss or item;
      *  counted from the day the count began, kept in data/academy/copilot-xp.json, and moved or dropped with the character. */
     @Test fun killsAndLogItemsUnderAnAiAreCountedAndKept() {

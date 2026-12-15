@@ -306,18 +306,27 @@ object Hiscores {
     fun share(r: Row, skill: Int, ai: DoubleArray?): Int? {
         if (scripted(r)) return null
         if (r.who != Actor.PERSON) return 100
-        val part = if (ai == null) 0.0 else if (skill < 0) ai.sum() else ai[skill]
+        return part(r, skill, ai)
+    }
+
+    /** The same of a player's own script ([script]: Copilot.scriptXpOf), a bot's play and not a model's: none of a
+     *  resident's (a model plays it). */
+    fun botShare(r: Row, skill: Int, script: DoubleArray?): Int? = if (scripted(r)) null else if (r.who != Actor.PERSON) 0 else part(r, skill, script)
+
+    private fun part(r: Row, skill: Int, xp: DoubleArray?): Int {
+        val part = if (xp == null) 0.0 else if (skill < 0) xp.sum() else xp[skill]
         val of = if (skill < 0) r.totalXp.toDouble() else r.xp[skill].toDouble()
         return if (part <= 0 || of <= 0) 0 else (100 * part / of).toInt().coerceIn(0, 100)
     }
 
     /**
-     * One page of a ranking: {at, skill, who, total, page, pages, size, rows: [{rank, name, level, xp, time, ai}], found}; the
-     * richest's rows are {rank, name, wealth, ai, top} (ai: of all its XP; top: its most valuable stacks, [item]'s at the table's prices). With [name], the page is the one that character is on and `found` is its
-     * {rank, page}, or null when it is not ranked. [ai] is an account's XP gained under an AI, per skill (a lookup in
-     * memory, asked for the page's rows only).
+     * One page of a ranking: {at, skill, who, total, page, pages, size, rows: [{rank, name, level, xp, time, ai, bot}], found}; the
+     * richest's rows are {rank, name, wealth, ai, bot, top} (ai, bot: of all its XP; top: its most valuable stacks, [item]'s at the table's prices). With [name], the page is the one that character is on and `found` is its
+     * {rank, page}, or null when it is not ranked. [ai] is an account's XP gained under an AI, per skill, and [script]
+     * under its player's own script (lookups in memory, asked for the page's rows only).
      */
-    fun view(t: Table, skill: Int, who: String, page: Int, size: Int, name: String?, ai: (String) -> DoubleArray? = Copilot::xpOf): Map<String, Any?> {
+    fun view(t: Table, skill: Int, who: String, page: Int, size: Int, name: String?, ai: (String) -> DoubleArray? = Copilot::xpOf,
+             script: (String) -> DoubleArray? = Copilot::scriptXpOf): Map<String, Any?> {
         val order = t.order(who, skill)
         val n = size.coerceIn(1, MAX_SIZE)
         val pages = maxOf(1, (order.size + n - 1) / n)
@@ -327,9 +336,9 @@ object Hiscores {
         val rows = (((p - 1) * n) until minOf(order.size, p * n)).map { i ->
             val r = t.rows[order[i]]
             if (skill == BY_WEALTH) mapOf("rank" to i + 1, "name" to r.name, "wealth" to t.wealth(r), "ai" to share(r, -1, ai(r.name)),
-                "top" to r.top.map { (id, n) -> item(id, n, t.guides) })
+                "bot" to botShare(r, -1, script(r.name)), "top" to r.top.map { (id, n) -> item(id, n, t.guides) })
             else mapOf("rank" to i + 1, "name" to r.name, "level" to (if (skill < 0) r.total else r.levels[skill]), "xp" to (if (skill < 0) r.totalXp else r.xp[skill].toLong()),
-                "time" to time(r, skill), "ai" to share(r, skill, ai(r.name)))
+                "time" to time(r, skill), "ai" to share(r, skill, ai(r.name)), "bot" to botShare(r, skill, script(r.name)))
         }
         return mapOf("at" to t.at, "skill" to (when { skill == BY_WEALTH -> WEALTH; skill < 0 -> OVERALL; else -> Academy.SKILLS[skill] }), "skills" to listOf(OVERALL) + Academy.SKILLS, "who" to who,
             "total" to order.size, "page" to p, "pages" to pages, "size" to n, "rows" to rows,

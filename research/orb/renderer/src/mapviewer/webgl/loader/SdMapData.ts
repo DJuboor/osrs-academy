@@ -59,4 +59,5 @@ export type SdMapData = {
     loadedTextures: Map<number, Int32Array>;
 
     academyLocs: number; // academy: the square's locs built (the map's loc check counts them)
+    academyGround?: boolean; // academy: the ground alone, the whole square to follow
 };

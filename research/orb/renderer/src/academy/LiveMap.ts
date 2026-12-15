@@ -10,6 +10,7 @@ import { vec4 } from "gl-matrix";
 import { Camera } from "../mapviewer/Camera";
 import { MapViewer } from "../mapviewer/MapViewer";
 import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
+import { getMapSquareId } from "../rs/map/MapFileIndex";
 import { Entity } from "./AcademyRenderer";
 import { MotionTypes, Mover, Projectile } from "./Motion";
 import { Look, PlayerDraw, Players } from "./Players";
@@ -27,6 +28,7 @@ type LiveFrame = Frame & { full?: number; gone?: string[] };
 
 const PLAY_BEHIND = 2500; // ms behind the newest frame the playback runs, so the next frame is in hand when it is due
 const POLL_MS = 2000;
+const HOLD_MS = 10000; // the longest a followed player's link holds the squares for the roster
 const ROOFS_KEY = "academy.roofs"; // the roofs switch, kept between visits
 const ROSTER_MS = 10000; // how often a poll asks where everyone is (the list, the world map's dots); while the map is open, every poll
 const WORLDS_MS = 30000;
@@ -97,6 +99,7 @@ export class LiveMap {
     private loop = 0; // client cycles run
     private spare = 0; // ms toward the next cycle
     private fovWas = 90;
+    private heldAt?: number;
     /** The frames in hand, by their time, to be played when it comes. */
     private frames = new Map<number, LiveFrame>();
     private fed = 0;
@@ -148,6 +151,8 @@ export class LiveMap {
     start(): void {
         this.fovWas = this.camera.fov;
         this.renderer.academyLive = this;
+        this.renderer.mapManager.academyFocus = () => this.lookAt();
+        if (WebGLMapViewerRenderer.academyHoldAtFirst) this.heldAt = performance.now();
         const canvas = this.renderer.canvas;
         canvas.addEventListener("pointerdown", this.onPointerDown);
         canvas.addEventListener("pointerup", this.onPointerUp);
@@ -173,6 +178,7 @@ export class LiveMap {
         window.removeEventListener("blur", this.onBlur);
         this.spaceHeld = false;
         this.renderer.academyLive = undefined;
+        this.renderer.mapManager.academyFocus = undefined;
         this.camera.fov = this.fovWas;
         this.camera.updated = true;
     }
@@ -826,7 +832,26 @@ export class LiveMap {
         snapOrbit(this.camera, w.x + 0.5, (ground - ORBIT_PIVOT_HEIGHT) / 128, w.z + 0.5);
     }
 
+    /** Whether the ground the camera looks at is drawn, or there is none to draw (the sea past the map). */
+    groundShown(): boolean {
+        const [x, z] = this.lookAt();
+        const m = this.renderer.mapManager;
+        const id = getMapSquareId(Math.floor(x / 64), Math.floor(z / 64));
+        return m.mapSquares.has(id) || m.invalidMapIds.has(id);
+    }
+
+    /** A followed player's link holds the squares (LiveMapApp: academyHoldAtFirst) until the roster says where they are,
+     *  the world does not answer, or [HOLD_MS] pass: the squares around the first camera would load before theirs. */
+    private releaseHold(): void {
+        if (this.heldAt === undefined) return;
+        if (!this.followName || this.rosterAt > 0 || this.status === "closed" || performance.now() - this.heldAt > HOLD_MS) {
+            this.heldAt = undefined;
+            this.renderer.academyHoldMaps = false;
+        }
+    }
+
     private updateFollow(): void {
+        this.releaseHold(); // after the roster's jump below, on the next frame
         if (!this.followName) return;
         const cam = this.camera;
         const w = this.where(this.followName);

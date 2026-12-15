@@ -427,6 +427,14 @@ object PlayerMcp {
      *  character does not turn its player's client away before the password is checked). */
     @JvmStatic fun headless(username: String): Boolean = Live.key(username) in clientless
 
+    /** The header a player's own script sends on its calls (`X-Driver: script`; any MCP client can add a header): a script
+     *  plays, not a model deciding, and the hiscores count the XP it gains apart (Copilot.gained). Every action says it
+     *  again, so a character a model takes over is the model's from its first action. */
+    const val DRIVER = "X-Driver"
+    /** The characters whose last action came from a script, by key. */
+    val scripted: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    @JvmStatic fun scriptPlays(username: String): Boolean = Live.key(username) in scripted
+
     /**
      * The player's client logged in (its password checked) while their AI plays the character with no client: the
      * clientless character logs out (saved), true says the client must try once more, and the character the client then
@@ -627,7 +635,7 @@ object PlayerMcp {
                 if (world != Characters.here()) {
                     @Suppress("UNCHECKED_CAST")
                     val body = JSONValue.toJSONString((req as Map<String, Any?>) + ("params" to ((params as Map<String, Any?>) + ("arguments" to (asked + ("character" to "$character@${Characters.worldName(world)}"))))))
-                    val r = try { Characters.forward(world, "/mcp", body, mapOf("Authorization" to "Bearer $bearer", "X-Forwarded-For" to address)) } catch (e: Exception) { null }
+                    val r = try { Characters.forward(world, "/mcp", body, mapOf("Authorization" to "Bearer $bearer", "X-Forwarded-For" to address) + listOfNotNull(ex.requestHeaders.getFirst(DRIVER)?.let { DRIVER to it })) } catch (e: Exception) { null }
                         ?: return Mcp.reply(ex, 200, toolError(id, "${Characters.worldName(world)} is not reachable from here; try again shortly", "unreachable"))
                     val bytes = r.second.toByteArray()
                     ex.responseHeaders.add("Content-Type", "application/json")
@@ -658,6 +666,7 @@ object PlayerMcp {
                 c.last = System.currentTimeMillis()
                 if (c.calls.incrementAndGet() > CONCURRENT) { c.calls.decrementAndGet(); return Mcp.reply(ex, 200, toolError(id, "too many calls at once: $CONCURRENT at a time for a character; wait for one to answer", "busy")) }
                 val name = params["name"]?.toString()
+                if (acts(name)) Live.key(character).let { k -> if (ex.requestHeaders.getFirst(DRIVER).equals("script", true)) scripted.add(k) else scripted.remove(k) }
                 fun answer(text: String?, isError: Boolean, code: String?) {
                     c.last = System.currentTimeMillis() // a long call's end is a sign of life too
                     // what their player typed since (/copilot <text>) rides on the result, so the AI hears it mid-turn,

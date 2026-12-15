@@ -45,6 +45,11 @@ export class MapManager<T extends MapSquare> {
 
     mapSquares: Map<number, T> = new Map();
 
+    /** academy: the ground the camera looks at (tiles), which is not under it when it looks ahead: squares load nearest it first */
+    academyFocus?: () => [number, number] | undefined;
+    /** academy: a square's load not yet started is called off: the camera left its reach before a worker took it */
+    academyCancel?: (mapX: number, mapY: number) => void;
+
     constructor(
         readonly maxQueuedTasks: number,
         readonly loadMapFunction: LoadMapFunction,
@@ -111,6 +116,7 @@ export class MapManager<T extends MapSquare> {
         const mapId = getMapSquareId(mapX, mapY);
         this.loadingMapIds.delete(mapId);
         this.invalidMapIds.delete(mapId);
+        this.mapSquares.get(mapId)?.delete(); // academy: a square loaded again (its ground, then the whole) replaces the last
         this.mapSquares.set(mapId, mapSquare);
     }
 
@@ -120,6 +126,7 @@ export class MapManager<T extends MapSquare> {
         if (map) {
             map.delete();
             this.mapSquares.delete(mapId);
+            this.academyCancel?.(mapX, mapY); // its whole, still waiting for a worker after its ground
         }
     }
 
@@ -192,6 +199,18 @@ export class MapManager<T extends MapSquare> {
                 }
             }
 
+            // academy: loads still waiting for a worker whose squares are out of reach now go, so the squares in view
+            // are not queued behind them
+            if (this.academyCancel) {
+                for (const mapId of this.loadingMapIds) {
+                    const x = mapId >> 8, y = mapId & 0xff;
+                    if (x < mapStartX || x >= mapEndX || y < mapStartY || y >= mapEndY) {
+                        this.loadingMapIds.delete(mapId);
+                        this.academyCancel(x, y);
+                    }
+                }
+            }
+
             // Calculate which map squares to unload based on the unload distance and remove them.
             // Unload distance is the distance in number of map squares.
 
@@ -220,6 +239,7 @@ export class MapManager<T extends MapSquare> {
         }
 
         this.visibleMapCount = 0;
+        const missing: number[] = [];
         for (let i = 0; i < this.renderDistMapCount; i++) {
             const mapId = this.renderDistMapIds[i];
             const mapX = mapId >> 8;
@@ -233,8 +253,15 @@ export class MapManager<T extends MapSquare> {
                     this.visibleMaps[this.visibleMapCount++] = mapSquare;
                 }
             } else {
-                this.loadMap(mapX, mapY);
+                missing.push(mapId);
             }
+        }
+        // academy: the squares in view load nearest where the camera looks first (drawn front to back from the camera
+        // still), so the square looked at is never queued behind those around it
+        if (missing.length) {
+            const [focusX, focusZ] = this.academyFocus?.() ?? [cameraX, cameraZ];
+            if (missing.length > 1) missing.sort((a, b) => getMapDistance(focusX, focusZ, a >> 8, a & 0xff) - getMapDistance(focusX, focusZ, b >> 8, b & 0xff));
+            for (const mapId of missing) this.loadMap(mapId >> 8, mapId & 0xff);
         }
 
         // Probably a better way to do this, maybe set null
