@@ -145,8 +145,9 @@ object Agents {
 
     fun get(name: String): Agent? = online[name.lowercase().replace(' ', '_')]
 
-    /** How long an agent that came in by `login` (a resident, the harness) stays with no call naming its character: past
-     *  it, nothing drives it, and it leaves rather than stand in the world as an AI through every restart. */
+    /** How long an operator's agent (a resident, the harness) stays with no call naming its character: past it, nothing
+     *  drives it, and it leaves rather than stand in the world as an AI through every restart. The world's own (byWorld)
+     *  and the players' own AIs stay. */
     const val IDLE_MS = 30 * 60_000L
 
     /** A tool call naming its character ([args]' `player`) as one its agent made at [now]. */
@@ -154,9 +155,9 @@ object Agents {
         args["player"]?.toString()?.let { get(it) }?.calledAt = now
     }
 
-    /** Logs out each agent that came in by `login` and has had no call for [IDLE_MS]. On the game thread. */
+    /** Logs out each operator's agent that has had no call for [IDLE_MS]. On the game thread. */
     fun sweepIdle(now: Long = System.currentTimeMillis()) {
-        for (a in online.values.filter { it.byLogin && !it.live && now - it.calledAt > IDLE_MS }) {
+        for (a in online.values.filter { !it.byWorld && !it.live && it.name !in PlayerMcp.clientless && now - it.calledAt > IDLE_MS }) {
             core.api.log(Agents::class.java, core.tools.Log.INFO, "${a.name}: no call for ${(now - a.calledAt) / 60_000} min, logged out")
             logout(a)
         }
@@ -231,6 +232,7 @@ object Agents {
         if (info.rights > 0 && !staff) throw IllegalStateException("login refused: $key is a staff account, which agents can't use")
         if (Repository.getPlayerByName(key) != null) throw IllegalStateException("$key is already online (a client or another agent has this player)")
         val agent = Agent(key, caller = caller) // a player's own AI's login is its caller's address's ([caller]); the operator's, "agent"
+        agent.byWorld = password == platform.rl.Env.PASSWORD // the RL environment's and the Ladder's characters
         agent.skipTutorial = skipTutorial
         agent.password = password
         val details = PlayerDetails(key)
@@ -256,9 +258,9 @@ object Agents {
      *  (Restart): each with its key and its event log's last number. A player's own AI's are PlayerMcp's, a co-pilot's Copilot's. */
     internal fun kept(): List<Map<String, Any?>> = online.values.filter { !it.live && it.name !in PlayerMcp.clientless && it.player?.isActive == true }.map(::keptOf)
 
-    /** One kept agent: with its last call's time where it came in by `login`, so a restart never starts its idle time over. */
-    fun keptOf(a: Agent): Map<String, Any?> = mapOf("name" to a.name, "key" to AgentKeys.keyOf(a.name), "seq" to a.log.last, "skipTutorial" to a.skipTutorial) +
-        (if (a.byLogin) mapOf("calledAt" to a.calledAt) else emptyMap())
+    /** One kept agent, with whose it is and its last call's time, so a restart never starts its idle time over. */
+    fun keptOf(a: Agent): Map<String, Any?> = mapOf("name" to a.name, "key" to AgentKeys.keyOf(a.name), "seq" to a.log.last, "skipTutorial" to a.skipTutorial,
+        "byWorld" to a.byWorld, "calledAt" to a.calledAt)
 
     /** After a restart: [v]'s character logs back in with no client where it was saved, its key working again and its
      *  events numbered on from where they stopped, so its agent's next call carries on. Its password is checked again at
@@ -266,12 +268,15 @@ object Agents {
     internal fun relogin(v: Map<String, Any?>): CompletableFuture<Unit> {
         val name = v["name"].toString()
         val info = GameWorld.authenticator.storageProvider.getAccountInfo(name)
+        // a file kept before it said whose each agent is: the world's own log in with its RL password
+        val world = info.password.isNotEmpty() && core.game.system.SystemManager.getEncryption().checkPassword(platform.rl.Env.PASSWORD, info.password)
         return onGame {
             if (online[name]?.player?.isActive == true || Repository.getPlayerByName(name) != null) return@onGame // in again by itself
             val a = login(name, "", v["skipTutorial"] != false, core.auth.AuthResponse.Success to info)
             (v["seq"] as? Number)?.let { a.log.resume(it.toLong()) }
             (v["key"] as? String)?.let { AgentKeys.restore(name, it) }
-            (v["calledAt"] as? Number)?.let { a.byLogin = true; a.calledAt = it.toLong() }
+            a.byWorld = v["byWorld"] as? Boolean ?: world
+            (v["calledAt"] as? Number)?.let { a.calledAt = it.toLong() }
         }
     }
 }
@@ -373,8 +378,9 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
     @Volatile var watchedQuest: Pair<content.data.Quests?, String>? = null
     private var questKey = ""
 
-    /** Came in by the `login` tool (a resident, the harness): logged out after [Agents.IDLE_MS] with no call. */
-    @Volatile var byLogin = false
+    /** The world's own character (the RL environment's, the wall's champions, the Ladder's anchors: logged in with its RL
+     *  password), never logged out for want of calls ([Agents.IDLE_MS]). */
+    @Volatile var byWorld = false
     /** When a tool call last named its character (Agents.called). */
     @Volatile var calledAt = System.currentTimeMillis()
 

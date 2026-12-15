@@ -11,18 +11,18 @@ import platform.agent.Agents
 class AgentIdleTest {
     companion object { init { TestUtils.preTestSetup() } }
 
-    private fun agent(name: String, byLogin: Boolean, calledAt: Long) = Agent(name).also {
-        it.byLogin = byLogin; it.calledAt = calledAt; Agents.online[name] = it
+    private fun agent(name: String, byWorld: Boolean, calledAt: Long) = Agent(name).also {
+        it.byWorld = byWorld; it.calledAt = calledAt; Agents.online[name] = it
     }
 
-    /** An operator's agent that came in by `login` (a resident, the harness) and has made no call for [Agents.IDLE_MS]
-     *  is logged out; one called since stays, and so does one the world itself logged in (the wall's champions, the
-     *  Ladder's anchors), however long its caller is quiet. */
+    /** An operator's agent (a resident, the harness) that has made no call for [Agents.IDLE_MS] is logged out; one
+     *  called since stays, and so does one of the world's own (the wall's champions, the Ladder's anchors: its RL
+     *  password), however long its caller is quiet. */
     @Test fun aLoggedInAgentNobodyCallsIsLoggedOut() {
         val now = System.currentTimeMillis()
-        agent("idlequiet", true, now - Agents.IDLE_MS - 1)
-        agent("idlebusy", true, now - Agents.IDLE_MS + 60_000)
-        agent("idlewall", false, now - 10 * Agents.IDLE_MS)
+        agent("idlequiet", false, now - Agents.IDLE_MS - 1)
+        agent("idlebusy", false, now - Agents.IDLE_MS + 60_000)
+        agent("idlewall", true, now - 10 * Agents.IDLE_MS)
         try {
             Agents.sweepIdle(now)
             assertNull(Agents.get("idlequiet"))
@@ -34,15 +34,15 @@ class AgentIdleTest {
         } finally { listOf("idlequiet", "idlebusy", "idlewall").forEach { Agents.online.remove(it) } }
     }
 
-    /** A restart keeps when a logged-in agent was last called, so a world that restarts more often than [Agents.IDLE_MS]
-     *  never gives an agent nobody calls a fresh start; the world's own agents keep no time. */
+    /** A restart keeps whose each agent is and when it was last called, so a world that restarts more often than
+     *  [Agents.IDLE_MS] never gives an agent nobody calls a fresh start. */
     @Test fun aRestartKeepsTheLastCall() {
         val at = System.currentTimeMillis() - 5 * 60_000
-        val a = agent("idlekept", true, at)
-        val b = agent("idlekeptw", false, at)
+        val a = agent("idlekept", false, at)
+        val b = agent("idlekeptw", true, at)
         try {
-            assertEquals(at, Agents.keptOf(a)["calledAt"])
-            assertNull(Agents.keptOf(b)["calledAt"])
+            assertEquals(at, Agents.keptOf(a)["calledAt"]); assertEquals(false, Agents.keptOf(a)["byWorld"])
+            assertEquals(true, Agents.keptOf(b)["byWorld"])
         } finally { listOf("idlekept", "idlekeptw").forEach { Agents.online.remove(it) } }
     }
 }
