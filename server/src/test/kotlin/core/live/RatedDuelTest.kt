@@ -106,7 +106,7 @@ class RatedDuelTest {
         val found = Ladder.search("rune")
         assertTrue(found.isNotEmpty() && found.all { it in Ladder.ALLOWED }, "found $found")
         assertTrue(Items.RUNE_PLATELEGS_1079 in found)
-        assertTrue(Items.RUNE_PICKAXE_1275 !in found, "a rune piece no kit has")
+        assertTrue(Items.RUNE_ESSENCE_1436 !in found, "a rune item that is neither worn nor a supply")
         assertTrue(Ladder.search(" ").isEmpty())
         assertTrue(Ladder.search("prayer potion").let { it.size == 1 && it[0] == Items.PRAYER_POTION4_2434 }, "a potion at its full dose only")
     }
@@ -120,7 +120,7 @@ class RatedDuelTest {
         val e = assertThrows(ToolError::class.java) { Ladder.add(k, Items.SHARK_385, 1, MILLION) }
         assertTrue("budget" in e.message!!, e.message)
         assertTrue(Ladder.worthOf(k) <= 1_000_000L)
-        assertThrows(ToolError::class.java) { Ladder.add(k, Items.RUNE_PICKAXE_1275, 1, MILLION) }
+        assertThrows(ToolError::class.java) { Ladder.add(k, Items.RUNE_ESSENCE_1436, 1, MILLION) }
     }
 
     @Test fun theFourKitSlotsKeepAKitEach() = world {
