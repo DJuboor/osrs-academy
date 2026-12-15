@@ -656,36 +656,45 @@ function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
     );
 }
 
-/** rs-world's Info: what the map is and how to move about it. */
+/** The map's keys, each with what it does (a touch screen's gestures there). */
+const KEYS: [string, string][] = isTouchDevice
+    ? [
+          ["One finger", "move"],
+          ["Pinch", "zoom"],
+          ["Twist", "turn"],
+          ["Two fingers up/down", "tilt"],
+          ["Tap a name", "follow"],
+      ]
+    : [
+          ["Drag", "turn and tilt"],
+          ["Right-drag", "move"],
+          ["Wheel", "zoom"],
+          ["Arrows", "turn and tilt"],
+          ["WASD", "fly"],
+          ["Space", "back on them (hold: stay)"],
+          ["Click a name", "follow"],
+          ["K", "play or pause a replay"],
+          [", .", "a tick back, on"],
+      ];
+
+/** rs-world's Info: the keys. */
 function InfoBox({ fold }: { fold: () => void }): JSX.Element {
     return (
-        <div className="info-popup live-box rs-border rs-background" role="dialog" aria-label="The live map">
+        <div className="info-popup live-box rs-border rs-background" role="dialog" aria-label="Keys">
             <div className="info-title">
-                The live map
+                Keys
                 <span className="info-close" onClick={fold}>
                     x
                 </span>
             </div>
-            <p>The world drawn from the game's own cache, with everyone in it where they were five minutes ago.</p>
-            <p>
-                {isTouchDevice
-                    ? "One finger moves over the ground. Two fingers pinch to zoom, twist to turn and slide up or down to tilt. "
-                    : "Drag to turn and tilt around what you look at, as the game's camera does; right-drag to move over the ground; the wheel to zoom; the arrow keys turn and tilt, and WASD flies (letting go of whoever you follow). "}
-                {isTouchDevice
-                    ? "A tap on the minimap goes there; the globe opens the world map. Tap a name or a list entry to follow them."
-                    : "A click on the minimap goes there; the globe opens the world map. Click a name or a list entry to follow them; once you fly off, Space puts the camera back on them, and held keeps it there."}
-            </p>
-            <p>
-                Replays plays the League's kept fights here, tick by tick
-                {isTouchDevice
-                    ? "."
-                    : ": K plays or pauses, the comma and the period step a tick back and on. Space puts the camera on a fighter as it looks now (the name last clicked in the panel, else the first), and held keeps it there. Dragging circles the fight; WASD lets it go."}
-            </p>
-            <div className="info-links">
-                <a href="/">
-                    <span className="info-label">Site</span> OSRS Academy
-                </a>
-            </div>
+            <dl className="info-keys">
+                {KEYS.map(([k, what]) => (
+                    <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{what}</dd>
+                    </div>
+                ))}
+            </dl>
         </div>
     );
 }
