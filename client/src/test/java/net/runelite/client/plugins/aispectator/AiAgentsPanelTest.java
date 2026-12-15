@@ -56,6 +56,10 @@ public class AiAgentsPanelTest
 			public void fleet()
 			{
 			}
+
+			public void bank()
+			{
+			}
 		});
 		AcademyAgents.View v = view();
 		AcademyAgents.Char lit = v.own.get(3);

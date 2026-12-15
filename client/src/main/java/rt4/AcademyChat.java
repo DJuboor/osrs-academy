@@ -96,6 +96,10 @@ public final class AcademyChat {
 			AcademyKitSearch.keys();
 			return;
 		}
+		if (AcademyFleetBank.typing()) { // the Fleet view's Bank search has the keyboard
+			AcademyFleetBank.keys();
+			return;
+		}
 		if (AcademyCopilot.typing) { // the co-pilot's goal box has the keyboard
 			AcademyCopilot.keys();
 			return;

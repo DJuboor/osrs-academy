@@ -393,6 +393,17 @@ public class AiSpectatorPlugin extends Plugin
 			}
 			clientThread.invokeLater(rt4.AcademyFleet::open);
 		}
+
+		@Override
+		public void bank()
+		{
+			if (client.getGameState() != GameState.LOGGED_IN)
+			{
+				agentsReport("Log in to see your characters' banks.");
+				return;
+			}
+			clientThread.invokeLater(rt4.AcademyFleet::openBank);
+		}
 	};
 
 	/**

@@ -24,7 +24,8 @@ import java.util.function.Function;
  * prayer orbs, its name and the skill it trains, and its action line as the Agents panel words it; a red frame while it
  * is in danger. The map's bar holds the view's sizes and the count. A click on a tile watches that character, as its
  * row in the panel does. The surface map only: a character off it (a dungeon, a cellar) shows "Underground" and its
- * line in its tile, no map.
+ * line in its tile, no map. The bar's Bank button (or the Agents panel's) shows the characters' banks as one in the
+ * map's place (AcademyFleetBank); a size goes back to the tiles.
  */
 public final class AcademyFleet {
 	private static final int WORLD_MAP = 755;
@@ -77,6 +78,8 @@ public final class AcademyFleet {
 	public static volatile Function<AcademyAgents.Char, Object[]> status;
 
 	private static volatile boolean on;
+	/** The Bank in the map's place, not the tiles. */
+	private static volatile boolean bank;
 	private static volatile List<Near> fleet = Collections.emptyList();
 	private static int size = 2;
 	private static long openedAt;
@@ -91,6 +94,8 @@ public final class AcademyFleet {
 	private static int[][] drawnTiles = new int[0][];
 	private static final List<Near> drawnFleet = new ArrayList<>();
 	private static final int BUTTON_W = 42, BUTTON_H = 26;
+	/** The bar's buttons: 2x2, 3x3, 4x4, then Bank. */
+	private static final int BANK_BUTTON = 3;
 	private static final Map<Integer, Sprite> sprites = new HashMap<>();
 	private static boolean spritesGl;
 
@@ -100,6 +105,7 @@ public final class AcademyFleet {
 			return;
 		}
 		on = true;
+		bank = false;
 		seen = false;
 		openedAt = System.currentTimeMillis();
 		if (InterfaceList.topLevelInterface == WORLD_MAP) {
@@ -114,8 +120,31 @@ public final class AcademyFleet {
 		return on;
 	}
 
+	/** The Agents panel's Bank button: the Fleet view opened on its Bank. Client thread. */
+	public static void openBank() {
+		open();
+		showBank();
+	}
+
+	private static void showBank() {
+		bank = true;
+		AcademyFleetBank.reset();
+	}
+
+	static boolean bankOn() {
+		return on && bank;
+	}
+
+	/** The Bank's close button: the tiles again. */
+	static void closeBank() {
+		bank = false;
+		AcademyFleetBank.typing = false;
+	}
+
 	private static void off() {
 		on = false;
+		bank = false;
+		AcademyFleetBank.typing = false;
 		Component[] map = InterfaceList.components[WORLD_MAP];
 		if (map != null) {
 			for (int i : HIDDEN) {
@@ -140,11 +169,16 @@ public final class AcademyFleet {
 				map[i].hidden = true;
 			}
 		}
-		poll();
 		areaX = x;
 		areaY = y;
 		areaW = w;
 		areaH = h;
+		if (bank) {
+			drawnTiles = new int[0][];
+			AcademyFleetBank.render(x, y, w, h);
+			return true;
+		}
+		poll();
 		List<Near> all = fleet;
 		int[][] tiles = tiles(size, x, y, w, h);
 		drawnTiles = tiles;
@@ -348,7 +382,13 @@ public final class AcademyFleet {
 			fill(r[0], r[1] + r[3] - 1, r[2], 1, 0x312a1b);
 			fill(r[0] + r[2] - 1, r[1], 1, r[3], 0x312a1b);
 			int n = i + 2;
-			f.renderCenter(JagString.of(n + "x" + n), r[0] + r[2] / 2, r[1] + 18, n == size || i == over ? WHITE : YELLOW, 0);
+			boolean lit = i == BANK_BUTTON ? bank : !bank && n == size;
+			f.renderCenter(JagString.of(i == BANK_BUTTON ? "Bank" : n + "x" + n), r[0] + r[2] / 2, r[1] + 18, lit || i == over ? WHITE : YELLOW, 0);
+		}
+		int[] last = buttons[buttons.length - 1];
+		if (bank) {
+			f.renderLeft(JagString.of(AcademyFleetBank.bank == null ? "Reading your banks..." : "Every bank of your characters in this world, read now"), last[0] + last[2] + 14, by + 21, YELLOW, 0);
+			return;
 		}
 		List<Near> all = fleet;
 		int danger = 0;
@@ -357,19 +397,32 @@ public final class AcademyFleet {
 				danger++;
 			}
 		}
-		int[] last = buttons[buttons.length - 1];
 		f.renderLeft(JagString.of(all.isEmpty() ? "None of your characters is in this world." : summary(all.size(), danger)), last[0] + last[2] + 14, by + 21, YELLOW, 0);
 	}
 
 	/** In the frame's clicks: a size, or a tile's character watched. */
 	public static void click() {
+		if (bank && on && client.loop - renderedLoop <= 10) {
+			AcademyFleetBank.wheel(MouseWheel.wheelRotation);
+		}
 		if (!on || client.loop - renderedLoop > 10 || Mouse.clickButton != 1 || Mouse.clickTime == handledClick) {
 			return;
 		}
 		int b = button(Mouse.clickX, Mouse.clickY);
 		if (b >= 0) {
 			handledClick = Mouse.clickTime;
-			size = b + 2;
+			if (b == BANK_BUTTON) {
+				showBank();
+			} else {
+				size = b + 2;
+				closeBank();
+			}
+			return;
+		}
+		if (bank) {
+			if (AcademyFleetBank.click(Mouse.clickX, Mouse.clickY)) {
+				handledClick = Mouse.clickTime;
+			}
 			return;
 		}
 		for (int i = 0; i < drawnTiles.length && i < drawnFleet.size(); i++) {
@@ -389,8 +442,8 @@ public final class AcademyFleet {
 
 	private static int[][] buttons() {
 		int by = areaY + areaH + 3, x = areaX + 104;
-		int[][] out = new int[3][];
-		for (int i = 0; i < 3; i++) {
+		int[][] out = new int[BANK_BUTTON + 1][];
+		for (int i = 0; i <= BANK_BUTTON; i++) {
 			out[i] = new int[] {x + i * (BUTTON_W + 6), by + 3, BUTTON_W, BUTTON_H};
 		}
 		return out;
@@ -424,32 +477,44 @@ public final class AcademyFleet {
 		}
 		asking = true;
 		askedAt = now;
-		String base = GlobalJsonConfig.agentUrl(), player = AcademyAccounts.key(PlayerList.self.username.toString());
-		AcademyAccounts.Account a = AcademyLogin.remembered();
-		String token = AcademyWatch.on() && a != null ? a.token : null;
-		Thread t = new Thread(() -> {
+		ask("/api/agents/mine/near", text -> {
 			try {
-				List<Near> got = feed(base, token != null ? AcademyAccounts.key(a.name) : player, token);
-				if (got != null) {
-					fleet = got;
+				Feed f = text == null ? null : new Gson().fromJson(text, Feed.class);
+				if (f != null && f.characters != null) {
+					fleet = f.characters;
 				}
+			} catch (RuntimeException e) {
+				// the last feed stays
 			} finally {
 				asking = false;
 			}
-		}, "academy-fleet");
+		});
+	}
+
+	/** Asks the world for [path] of the account's own (/api/agents/mine/...) on a thread of its own; [then] gets the
+	 *  answer's text, null when refused or unanswered. */
+	static void ask(String path, java.util.function.Consumer<String> then) {
+		if (PlayerList.self == null || PlayerList.self.username == null) {
+			then.accept(null);
+			return;
+		}
+		String base = GlobalJsonConfig.agentUrl(), player = AcademyAccounts.key(PlayerList.self.username.toString());
+		AcademyAccounts.Account a = AcademyLogin.remembered();
+		String token = AcademyWatch.on() && a != null ? a.token : null;
+		Thread t = new Thread(() -> then.accept(fetch(base, token != null ? AcademyAccounts.key(a.name) : player, token, path)), "academy-fleet");
 		t.setDaemon(true);
 		t.start();
 	}
 
-	/** The world's feed for [player]: with this login's session key, or the Remember-me [token]; null when refused. */
-	private static List<Near> feed(String base, String player, String token) {
+	/** The world's [path] for [player]: with this login's session key, or the Remember-me [token]; null when refused. */
+	private static String fetch(String base, String player, String token, String path) {
 		try {
 			HttpURLConnection c;
 			if (token == null) {
-				c = (HttpURLConnection) new URL(base + "/api/agents/mine/near?player=" + URLEncoder.encode(player, "UTF-8")).openConnection();
+				c = (HttpURLConnection) new URL(base + path + "?player=" + URLEncoder.encode(player, "UTF-8")).openConnection();
 				AcademySession.sign(c);
 			} else {
-				c = (HttpURLConnection) new URL(base + "/api/agents/mine/near").openConnection();
+				c = (HttpURLConnection) new URL(base + path).openConnection();
 				c.setRequestMethod("POST");
 				c.setDoOutput(true);
 				c.setRequestProperty("Content-Type", "application/json");
@@ -466,8 +531,7 @@ public final class AcademyFleet {
 				return null;
 			}
 			try (InputStream in = c.getInputStream()) {
-				Feed f = new Gson().fromJson(AcademyHttp.text(in), Feed.class);
-				return f == null || f.characters == null ? null : f.characters;
+				return AcademyHttp.text(in);
 			}
 		} catch (Exception e) {
 			return null;
@@ -527,7 +591,7 @@ public final class AcademyFleet {
 		return s;
 	}
 
-	private static void fill(int x, int y, int w, int h, int colour) {
+	static void fill(int x, int y, int w, int h, int colour) {
 		if (GlRenderer.enabled) {
 			GlRaster.fillRect(x, y, w, h, colour);
 		} else {
@@ -535,7 +599,7 @@ public final class AcademyFleet {
 		}
 	}
 
-	private static void alpha(int x, int y, int w, int h, int colour, int opacity) {
+	static void alpha(int x, int y, int w, int h, int colour, int opacity) {
 		if (GlRenderer.enabled) {
 			GlRaster.fillRectAlpha(x, y, w, h, colour, opacity);
 		} else {
@@ -543,7 +607,7 @@ public final class AcademyFleet {
 		}
 	}
 
-	private static void rect(int x, int y, int w, int h, int colour) {
+	static void rect(int x, int y, int w, int h, int colour) {
 		if (GlRenderer.enabled) {
 			GlRaster.drawRect(x, y, w, h, colour);
 		} else {
@@ -551,12 +615,20 @@ public final class AcademyFleet {
 		}
 	}
 
-	private static void clip(int l, int t, int r, int b) {
+	static void clip(int l, int t, int r, int b) {
 		if (GlRenderer.enabled) {
 			GlRaster.setClip(l, t, r, b);
 		} else {
 			SoftwareRaster.setClip(l, t, r, b);
 		}
+	}
+
+	static int[] saveClip() {
+		return new int[] {clipLeft(), clipTop(), clipRight(), clipBottom()};
+	}
+
+	static void restoreClip(int[] c) {
+		clip(c[0], c[1], c[2], c[3]);
 	}
 
 	private static int clipLeft() {

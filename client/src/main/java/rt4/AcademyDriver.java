@@ -559,6 +559,12 @@ public final class AcademyDriver {
 				AcademyAgents.pinned = json.equals("off") ? null : new com.google.gson.Gson().fromJson(json, AcademyAgents.View.class);
 				return "ok";
 			}
+			case "bank": { // the Fleet view's Bank answer as given (the world's JSON) until `bank off` (the Bank's shots)
+				String json = line.trim().substring("bank".length()).trim();
+				AcademyFleetBank.pinned = !json.equals("off");
+				AcademyFleetBank.bank = AcademyFleetBank.pinned ? new com.google.gson.Gson().fromJson(json, AcademyFleetBank.Bank.class) : null;
+				return "ok";
+			}
 			case "field": {
 				int dot = a[1].lastIndexOf('.');
 				Field f = Class.forName("rt4." + a[1].substring(0, dot)).getDeclaredField(a[1].substring(dot + 1));
