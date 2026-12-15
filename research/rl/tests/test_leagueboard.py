@@ -43,6 +43,9 @@ def test_a_models_task_cell_is_its_sessions_mean_its_interval_widened_by_their_s
     spread = lb.combined("jad", [cell(r) | {"job": j} for r, j in ((1100.0, "a"), (1200.0, "b"), (1300.0, "c"))])
     # Then one session's cell is its fit's, as it was, with its count
     assert {k: one[k] for k in ("rating", "lo", "hi", "games", "n_sessions")} == {"rating": 1200.0, "lo": 1160.0, "hi": 1260.0, "games": 100, "n_sessions": 1}
+    # And a fit's interval that leaves out its own rating (the bootstrap's, at a task's ceiling) stands as the fit gave it
+    edge = lb.combined("corp", [{"rating": 2166.4, "lo": 1784.5, "hi": 2117.2, "job": "a"}])
+    assert (edge["rating"], edge["lo"], edge["hi"]) == (2166.4, 1784.5, 2117.2)
     # And sessions alike keep the fit's interval, their games summed, each session listed
     assert (alike["rating"], alike["lo"], alike["hi"], alike["games"], alike["n_sessions"]) == (1200.0, 1160.0, 1260.0, 300, 3)
     assert [s["job"] for s in alike["sessions"]] == ["a", "b", "c"] and alike["measure"]["win_rate"] == [0.5, 0.4, 0.6]

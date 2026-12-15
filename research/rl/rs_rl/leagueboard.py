@@ -152,16 +152,17 @@ def combined(task: str, cells: list[dict]) -> dict:
     0): the rating their mean, with n_sessions and each session's rating. The interval adds the sessions' spread to the
     fit's: on each side the fit's half-width (the mean of the sessions' ends, as if their fit errors moved together, as
     they partly do: one fit, the same opponents) in quadrature with the spread's t interval, t at n-1 degrees of freedom
-    times the sessions' standard deviation over sqrt(n). The spread already holds some of the fit's own noise, so the
-    interval leans wide, never narrower than either part; one session's is its fit's. Games are summed, win and score
+    times the sessions' standard deviation over sqrt(n), each end moved out by what the spread adds (a fit's interval
+    may leave out its own rating at a task's ceiling; it stands as given). The spread already holds some of the fit's
+    own noise, so the interval leans wide, never narrower than either part; one session's is its fit's. Games are summed, win and score
     shares and the measurement (each figure and its interval's ends) the rated sessions' means."""
     n = len(cells)
     r = np.array([c["rating"] for c in cells], float)
     mean = float(r.mean())
     spread = (T975[n - 2] if n <= len(T975) + 1 else 1.96) * float(r.std(ddof=1)) / np.sqrt(n) if n > 1 else 0.0
     lo, hi = float(np.mean([c["lo"] for c in cells])), float(np.mean([c["hi"] for c in cells]))
-    out: dict[str, Any] = {"rating": round(mean, 1), "lo": round(mean - float(np.hypot(mean - lo, spread)), 1),
-                           "hi": round(mean + float(np.hypot(hi - mean, spread)), 1), "n_sessions": n,
+    out: dict[str, Any] = {"rating": round(mean, 1), "lo": round(lo - float(np.hypot(mean - lo, spread)) + abs(mean - lo), 1),
+                           "hi": round(hi + float(np.hypot(hi - mean, spread)) - abs(hi - mean), 1), "n_sessions": n,
                            "sessions": [{k: c[k] for k in ("job", "rating", "lo", "hi", "status") if k in c} for c in cells]}
     rated = [c for c in cells if "status" not in c]
     if not rated:
