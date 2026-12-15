@@ -147,7 +147,7 @@ class Crowd(
         }
         bot.task = "trading ${other.name}"
         if (!bot.near(other.player.location, 1)) { if (bot.memory["crowd:asked"] == false) bot.walkTo(other.player.location); return }
-        bot.player.face(other.player)
+        platform.bots.BotTrade.face(bot, other.player)
         if (bot.memory["crowd:spoke"] != until) {
             bot.memory["crowd:spoke"] = until
             say(bot, if (bot.memory["crowd:asked"] == false) TRADE_ASK else TRADE_OK, force = true)

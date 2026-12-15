@@ -619,7 +619,14 @@ public final class CommunicationInfo {
 					break;
 			}
 		}
-
+		// a rank not given (the server's channel stores "-1,-1,7,7": any join, any message) is its default, never null:
+		// ClanRepository.enter throws on a null join requirement for anyone not an administrator
+		ClanRank[] defaults = {ClanRank.NONE, ClanRank.NONE, ClanRank.OWNER, ClanRank.ADMINISTRATOR};
+		for (int i = 0; i < requirements.length; i++) {
+			if (requirements[i] == null) {
+				requirements[i] = defaults[i];
+			}
+		}
 		return requirements;
 	}
 

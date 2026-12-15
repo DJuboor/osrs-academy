@@ -97,4 +97,25 @@ class QuestListTest {
             }
         }
     }
+
+    /**
+     * No script paints a quest's row a colour of its own: 530 keeps hidden rows for its holiday events and scripts that
+     * paint them green (398 paints 274:7, 399 274:10, called by the list's colouring and the holiday rows' mouse-leave),
+     * and quests take some of those rows: such a quest would read complete for everyone until the mouse left its name.
+     */
+    @Test fun noScriptPaintsAQuestsRow() {
+        val rows = (DataMap.get(208).dataStore.values + DataMap.get(209).dataStore.values).map { it as Int }.toSet()
+        val index = Cache.getIndexes()[12]
+        val painted = ArrayList<String>()
+        for (id in 0 until index.containersSize) {
+            if (!index.validFile(id, 0) || index.getFileData(id, 0) == null) continue
+            val ops = script(id)
+            for (i in 2 until ops.size) {
+                // push_int colour, push_int component, if_setcolour
+                if (ops[i].first == 2101 && ops[i - 1].first == 0 && ops[i - 2].first == 0 && ops[i - 1].second in rows)
+                    painted += "clientscript $id paints 274:${ops[i - 1].second and 0xffff}"
+            }
+        }
+        assertEquals(emptyList<String>(), painted)
+    }
 }
