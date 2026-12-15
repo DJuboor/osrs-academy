@@ -422,7 +422,10 @@ class ScriptAPI(private val bot: Player) {
         val vec = Vector.betweenLocs(bot.location, loc)
         val norm = vec.normalized()
         val tiles = kotlin.math.min(kotlin.math.floor(vec.magnitude()).toInt(), ServerConstants.MAX_PATHFIND_DISTANCE - 1)
-        val loc = bot.location.transform(norm * tiles)
+        // a goal in the pathfinder's reach is aimed at as it is: whole tiles of the unit vector make one diagonal step
+        // floor(0.707) = 0, which would walk the bot to its own tile for good
+        val loc = if (vec.magnitude() < ServerConstants.MAX_PATHFIND_DISTANCE - 1) Location.create(loc.x, loc.y, bot.location.z)
+            else bot.location.transform(norm * tiles)
         bot.pulseManager.run(object : MovementPulse(bot, loc) { override fun pulse() : Boolean { return true } })
     }
 
