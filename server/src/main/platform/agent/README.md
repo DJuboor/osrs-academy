@@ -77,7 +77,8 @@ Two kinds of sign-in, by the scope asked for (`McpTokens.Grant`), and the agents
   it (`/agents give` in the game, `/connect`, the website's account page; `take` returns one).
 - The player's own game client (no token of these): `/api/agents/mine` lists the account's agents and characters on
   every world of its group, each with its world, status and action line, read from the group's shared tables (the AI
-  Spectator's Agents panel, the title screen); `/api/agents/mine/pause|resume|stop {character}` tells a run. It takes
+  Spectator's Agents panel, the title screen); `/api/agents/mine/pause|resume|stop {character}` tells a run;
+  `/api/agents/mine/bank` is every bank of the account's characters in this world as one (the Fleet view's Bank). It takes
   the session key in the game or the Remember-me token at the title screen, never nothing.
 - Every call is checked on the character's own world (`PlayerMcp.outOfScope`: `out_of_scope`), and one sign-in drives a
   character at a time (`Characters.hold`: `held`; an agent's runs are one holder) until it logs out, is revoked or goes
