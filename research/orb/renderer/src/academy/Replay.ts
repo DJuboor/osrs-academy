@@ -987,6 +987,8 @@ export class Replay {
                 ? all.find((x) => x !== e && (key(x.n) === t || key(x.name) === t))
                 : undefined;
             m.faceEntity = o ? this.movers.get(o.n) : undefined;
+            // one that never turns (turn speed 0: the Ancestral Glyph) faces south whatever the server says (Protocol)
+            if (m.turnSpeed === 0) continue;
             if (i === this.simFrom && e.dir && DIRECTION[e.dir] !== undefined) {
                 // the way the server had it face when the client starts
                 m.currentAngle = m.targetAngle = DIRECTION[e.dir];

@@ -85,8 +85,8 @@ val INFERNO_BAS = listOf(
 private val ATTACK = listOf(null, "Attack", null, null, null)
 private val NONE = listOf<String?>(null, null, null, null, null)
 
-private fun jal(id: Int, name: String, level: Int, model: Int, size: Int, bas: Int, options: List<String?> = ATTACK, scale: Int = 100) =
-    NewNpc(id, from = 2745, name = name, level = level, scale = scale, recolour = emptyMap(), options = options, look = NpcLook(listOf(model), size = size, bas = bas))
+private fun jal(id: Int, name: String, level: Int, model: Int, size: Int, bas: Int, options: List<String?> = ATTACK, scale: Int = 100, turn: Int? = null) =
+    NewNpc(id, from = 2745, name = name, level = level, scale = scale, recolour = emptyMap(), options = options, look = NpcLook(listOf(model), size = size, bas = bas, turn = turn))
 
 /** Mirrors content.minigame.inferno.Inferno's ids; the Zuk fight's own Xil, Zek, Jad and healers are OSRS's 7702-7705. */
 val INFERNO_NPCS = listOf(
@@ -107,7 +107,7 @@ val INFERNO_NPCS = listOf(
     jal(9013, "JalTok-Jad", 900, 72009, 5, 1616, scale = 86),
     NewNpc(9014, from = 2746, name = "Yt-HurKot", level = 141, scale = 100, recolour = mapOf(908 to 148), options = ATTACK),
     jal(9015, "TzKal-Zuk", 1400, 72010, 7, 1617),
-    jal(9016, "<col=00ffff>Ancestral Glyph</col>", 0, 72011, 3, 1618, NONE),
+    jal(9016, "<col=00ffff>Ancestral Glyph</col>", 0, 72011, 3, 1618, NONE, turn = 0), // OSRS's 7707 never turns: it faces the player's side as it slides
     jal(9017, "Jal-MejJak", 250, 72012, 1, 1619),
     jal(9018, "<col=00ffff>Rocky support</col>", 0, 72013, 3, 1618, NONE, scale = 1), // OSRS squashes it to 1/128 wide: the loc is what shows
     // Mor Ul Rek's people: 530's TzHaar (TzHaar-Ket 2610, TzHaar-Hur-Tel 2620, TzHaar-Mej 2591) by their OSRS names

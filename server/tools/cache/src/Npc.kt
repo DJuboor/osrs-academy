@@ -27,7 +27,8 @@ object Npc {
         val out = ByteArrayOutputStream()
         fun short(op: Int, value: Int) { out.write(op); out.write(value ushr 8); out.write(value) }
         // a look of its own (OSRS's models) drops [from]'s models, chat heads and size, and its render animation when it brings one
-        val dropped = if (look == null) emptySet() else setOf(1, 12, 60, 1 + WIDE, 60 + WIDE) + if (look.bas != null) setOf(127) else emptySet()
+        val dropped = if (look == null) emptySet() else setOf(1, 12, 60, 1 + WIDE, 60 + WIDE) + (if (look.bas != null) setOf(127) else emptySet()) +
+            if (look.turn != null) setOf(103) else emptySet()
         for ((op, payload) in ops) if (op !in setOf(2, 40, 95, 97, 98) && op !in dropped && (options == null || op !in 30..34)) {
             out.write(op)
             out.write(payload)
@@ -37,6 +38,7 @@ object Npc {
             if (look.heads.isNotEmpty()) modelOp(60, look.heads).let { op -> out.write(op); out.write(look.heads.size); look.heads.forEach { out.modelId(op, it) } }
             out.write(12); out.write(look.size)
             look.bas?.let { short(127, it) }
+            look.turn?.let { short(103, it) }
         }
         out.write(2)
         out.write(name.toByteArray(CP1252))
@@ -99,8 +101,9 @@ object Npc {
 }
 
 /**
- * An NPC's own look, in place of the NPC it copies: [models] (from [NEW_MODELS] or 530's), chat [heads], [size] in tiles
- * and its render animation [bas] ([NEW_BAS]; none keeps [from]'s, as a person's look on a person's stance does).
+ * An NPC's own look, in place of the NPC it copies: [models] (from [NEW_MODELS] or 530's), chat [heads], [size] in tiles,
+ * its render animation [bas] ([NEW_BAS]; none keeps [from]'s, as a person's look on a person's stance does) and its
+ * [turn] speed (opcode 103; none keeps [from]'s, 0 never turns: the client draws it facing south).
  */
-data class NpcLook(val models: List<Int>, val heads: List<Int> = emptyList(), val size: Int = 1, val bas: Int? = null)
+data class NpcLook(val models: List<Int>, val heads: List<Int> = emptyList(), val size: Int = 1, val bas: Int? = null, val turn: Int? = null)
 
