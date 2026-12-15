@@ -25,6 +25,7 @@ import java.net.Socket;
  *                          Alt held, as a hand's Alt-drag sends them; middle: the middle button's drag)
  *   press x y | hold x y | release x y   a drag in steps: the left button pressed, moved held, let go
  *   shot <path.png>        the game canvas's next finished frame
+ *   screen <path.png>      the next finished frame as the canvas on screen shows it (Stretched Mode enlarged; software)
  *   wclick x y             a click at window x y on the Swing component there (plugin panels)
  *   wmove x y              the mouse onto the Swing component at window x y: its hover, and its tooltip for the next wshot
  *   wtype x y <text>       type the rest of the line into the Swing component at window x y (a panel's text box)
@@ -50,6 +51,7 @@ public final class AcademyDriver {
 
 	private static volatile int[] wanted; // a shot waiting for the next finished frame
 	private static volatile int wantedW; // its width (HD: the canvas's)
+	private static volatile BufferedImage screenWanted; // a screen shot waiting for the next finished frame
 
 	// a logout the driver asked for, pressed on the client's own thread: 1 the top-right X (746:12, which has the world
 	// open the logout panel: it takes a button only on a panel it opened), 2 a second later the panel's Logout (182:6)
@@ -83,6 +85,13 @@ public final class AcademyDriver {
 				System.arraycopy(fb.pixels, 0, w, 0, Math.min(w.length, fb.pixels.length));
 			}
 			wanted = null;
+		}
+		BufferedImage s = screenWanted;
+		if (s != null && !GlRenderer.enabled) { // drawn as the canvas gets it (GameCanvas.getGraphics)
+			java.awt.Graphics g = AcademyStretch.graphics(s.createGraphics());
+			SoftwareRaster.frameBuffer.draw(g);
+			g.dispose();
+			screenWanted = null;
 		}
 	}
 
@@ -308,6 +317,22 @@ public final class AcademyDriver {
 				img.setRGB(0, 0, w, h, px, 0, fb.width);
 				javax.imageio.ImageIO.write(img, "png", new File(a[1]));
 				return "ok " + w + "x" + h;
+			}
+			case "screen": { // the next finished frame as the canvas on screen shows it (software)
+				if (GlRenderer.enabled) {
+					return "err software only";
+				}
+				BufferedImage img = new BufferedImage(c.getWidth(), c.getHeight(), BufferedImage.TYPE_INT_RGB);
+				screenWanted = img;
+				for (int i = 0; i < 100 && screenWanted != null; i++) {
+					Thread.sleep(10);
+				}
+				if (screenWanted != null) {
+					screenWanted = null;
+					return "err no frame";
+				}
+				javax.imageio.ImageIO.write(img, "png", new File(a[1]));
+				return "ok " + img.getWidth() + "x" + img.getHeight() + " (game " + GameShell.canvasWidth + "x" + GameShell.canvasHeight + ")";
 			}
 			case "wclick": { // a click at window x y on whatever is there (a plugin's Swing panel)
 				int x = Integer.parseInt(a[1]), y = Integer.parseInt(a[2]);

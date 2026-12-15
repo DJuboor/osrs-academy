@@ -814,20 +814,20 @@ public final class SoftwareModel extends Model {
 		}
 
 		@Pc(71) int e = sceneY * sinCameraYaw + sceneX * cosCameraYaw >> 16;
-		@Pc(78) int minScreenX = e + this.lengthXZ << 9;
+		@Pc(78) int minScreenX = (e + this.lengthXZ) * AcademyHiRes.focal; // academy: the projection's distance (focal) is the game's << 9 (512), wider for Stretched Mode's sharp 3D world
 		if (minScreenX / c <= Rasteriser.screenLowerX) {
 			return;
 		}
-		@Pc(91) int maxScreenX = e - this.lengthXZ << 9;
+		@Pc(91) int maxScreenX = (e - this.lengthXZ) * AcademyHiRes.focal;
 		if (maxScreenX / c >= Rasteriser.screenUpperX) {
 			return;
 		}
 		@Pc(107) int f = sceneZ * cosCameraPitch - a * sinCameraPitch >> 16;
-		@Pc(123) int minScreenY = f + (this.lengthXZ * sinCameraPitch + this.maxY * cosCameraPitch >> 16) << 9;
+		@Pc(123) int minScreenY = (f + (this.lengthXZ * sinCameraPitch + this.maxY * cosCameraPitch >> 16)) * AcademyHiRes.focal;
 		if (minScreenY / c <= Rasteriser.screenLowerY) {
 			return;
 		}
-		@Pc(146) int maxScreenY = f + (-this.lengthXZ * sinCameraPitch + this.minY * cosCameraPitch >> 16) << 9;
+		@Pc(146) int maxScreenY = (f + (-this.lengthXZ * sinCameraPitch + this.minY * cosCameraPitch >> 16)) * AcademyHiRes.focal;
 		if (maxScreenY / c >= Rasteriser.screenUpperY) {
 			return;
 		}
@@ -892,8 +892,8 @@ public final class SoftwareModel extends Model {
 					temp = by * cosCameraPitch - bz * sinCameraPitch >> 16;
 					bz = by * sinCameraPitch + bz * cosCameraPitch >> 16;
 					if (bz > 0) {
-						@Pc(490) int sx = (bx << 9) / bz;
-						@Pc(496) int sy = (temp << 9) / bz;
+						@Pc(490) int sx = bx * AcademyHiRes.focal / bz; // academy: the projection's distance (focal) is the game's << 9 (512), wider for Stretched Mode's sharp 3D world
+						@Pc(496) int sy = temp * AcademyHiRes.focal / bz;
 						if (sx < v) {
 							v = sx;
 						}
@@ -939,8 +939,8 @@ public final class SoftwareModel extends Model {
 			z = y * sinCameraPitch + z * cosCameraPitch >> 16;
 			vertexDepth[v] = z - b;
 			if (z >= 50) {
-				vertexScreenX[v] = cx + (x << 9) / z;
-				vertexScreenY[v] = cy + (w << 9) / z;
+				vertexScreenX[v] = cx + x * AcademyHiRes.focal / z; // academy: the projection's distance (focal) is the game's << 9 (512), wider for Stretched Mode's sharp 3D world
+				vertexScreenY[v] = cy + w * AcademyHiRes.focal / z;
 			} else {
 				vertexScreenX[v] = -5000;
 				project1 = true;
@@ -1207,15 +1207,15 @@ public final class SoftwareModel extends Model {
 			xC = this.faceColorA[index] & 0xFFFF;
 			if (depthC >= 50) {
 				yA = (50 - depthA) * MathUtils.reciprical16[depthC - depthA];
-				clippedScreenX[0] = cx + (xA + ((projectSceneX[vertC] - xA) * yA >> 16) << 9) / 50;
-				clippedScreenY[0] = cy + (xB + ((projectSceneY[vertC] - xB) * yA >> 16) << 9) / 50;
+				clippedScreenX[0] = cx + (xA + ((projectSceneX[vertC] - xA) * yA >> 16)) * AcademyHiRes.focal / 50; // academy: the projection's distance (focal) is the game's << 9 (512), wider for Stretched Mode's sharp 3D world
+				clippedScreenY[0] = cy + (xB + ((projectSceneY[vertC] - xB) * yA >> 16)) * AcademyHiRes.focal / 50;
 				clipCount++;
 				clippedLightness[0] = xC + (((this.triangleInfo[index] & 0xFFFF) - xC) * yA >> 16);
 			}
 			if (depthB >= 50) {
 				yA = (50 - depthA) * MathUtils.reciprical16[depthB - depthA];
-				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertB] - xA) * yA >> 16) << 9) / 50;
-				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertB] - xB) * yA >> 16) << 9) / 50;
+				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertB] - xA) * yA >> 16)) * AcademyHiRes.focal / 50;
+				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertB] - xB) * yA >> 16)) * AcademyHiRes.focal / 50;
 				clippedLightness[clipCount++] = xC + (((this.faceColorB[index] & 0xFFFF) - xC) * yA >> 16);
 			}
 		}
@@ -1229,14 +1229,14 @@ public final class SoftwareModel extends Model {
 			xC = this.faceColorB[index] & 0xFFFF;
 			if (depthA >= 50) {
 				yA = (50 - depthB) * MathUtils.reciprical16[depthA - depthB];
-				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertA] - xA) * yA >> 16) << 9) / 50;
-				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertA] - xB) * yA >> 16) << 9) / 50;
+				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertA] - xA) * yA >> 16)) * AcademyHiRes.focal / 50;
+				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertA] - xB) * yA >> 16)) * AcademyHiRes.focal / 50;
 				clippedLightness[clipCount++] = xC + (((this.faceColorA[index] & 0xFFFF) - xC) * yA >> 16);
 			}
 			if (depthC >= 50) {
 				yA = (50 - depthB) * MathUtils.reciprical16[depthC - depthB];
-				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertC] - xA) * yA >> 16) << 9) / 50;
-				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertC] - xB) * yA >> 16) << 9) / 50;
+				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertC] - xA) * yA >> 16)) * AcademyHiRes.focal / 50;
+				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertC] - xB) * yA >> 16)) * AcademyHiRes.focal / 50;
 				clippedLightness[clipCount++] = xC + (((this.triangleInfo[index] & 0xFFFF) - xC) * yA >> 16);
 			}
 		}
@@ -1250,14 +1250,14 @@ public final class SoftwareModel extends Model {
 			xC = this.triangleInfo[index] & 0xFFFF;
 			if (depthB >= 50) {
 				yA = (50 - depthC) * MathUtils.reciprical16[depthB - depthC];
-				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertB] - xA) * yA >> 16) << 9) / 50;
-				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertB] - xB) * yA >> 16) << 9) / 50;
+				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertB] - xA) * yA >> 16)) * AcademyHiRes.focal / 50;
+				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertB] - xB) * yA >> 16)) * AcademyHiRes.focal / 50;
 				clippedLightness[clipCount++] = xC + (((this.faceColorB[index] & 0xFFFF) - xC) * yA >> 16);
 			}
 			if (depthA >= 50) {
 				yA = (50 - depthC) * MathUtils.reciprical16[depthA - depthC];
-				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertA] - xA) * yA >> 16) << 9) / 50;
-				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertA] - xB) * yA >> 16) << 9) / 50;
+				clippedScreenX[clipCount] = cx + (xA + ((projectSceneX[vertA] - xA) * yA >> 16)) * AcademyHiRes.focal / 50;
+				clippedScreenY[clipCount] = cy + (xB + ((projectSceneY[vertA] - xB) * yA >> 16)) * AcademyHiRes.focal / 50;
 				clippedLightness[clipCount++] = xC + (((this.faceColorA[index] & 0xFFFF) - xC) * yA >> 16);
 			}
 		}

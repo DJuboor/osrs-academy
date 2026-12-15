@@ -19,6 +19,7 @@ public final class BufferedImageFrameBuffer extends FrameBuffer {
 	@OriginalMember(owner = "client!ti", name = "a", descriptor = "(IILjava/awt/Graphics;I)V")
 	@Override
 	public final void draw(@OriginalArg(2) Graphics graphics) {
+		if (AcademySharpStretch.draw(graphics, this.pixels, this.width, this.height, 0, 0, this.width, this.height)) return; // academy: Stretched Mode, sharp
 		graphics.drawImage(this.image, 0, 0, this.component);
 	}
 
@@ -39,6 +40,7 @@ public final class BufferedImageFrameBuffer extends FrameBuffer {
 	@OriginalMember(owner = "client!ti", name = "a", descriptor = "(IIIILjava/awt/Graphics;I)V")
 	@Override
 	public final void drawAt(@OriginalArg(0) int width, @OriginalArg(1) int x, @OriginalArg(3) int height, @OriginalArg(4) Graphics graphics, @OriginalArg(5) int y) {
+		if (AcademySharpStretch.draw(graphics, this.pixels, this.width, this.height, x, y, width, height)) return; // academy: Stretched Mode, sharp
 		@Pc(2) Shape clip = graphics.getClip();
 		graphics.clipRect(x, y, width, height);
 		graphics.drawImage(this.image, 0, 0, this.component);

@@ -143,8 +143,8 @@ public final class AcademyRuneLite {
 		int n = 0;
 		for (int v = 0; v < Math.min(vertexCount, screenX.length); v++) {
 			if (screenX[v] != -5000) {
-				hullX[n] = screenX[v] + rl.viewOffsetX();
-				hullY[n] = screenY[v] + rl.viewOffsetY();
+				hullX[n] = AcademyHiRes.down(screenX[v]) + rl.viewOffsetX(); // academy: the sharp 3D world's pixels as the game's (AcademyHiRes.down)
+				hullY[n] = AcademyHiRes.down(screenY[v]) + rl.viewOffsetY();
 				n++;
 			}
 		}

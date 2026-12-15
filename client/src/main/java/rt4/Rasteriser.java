@@ -125,6 +125,7 @@ public final class Rasteriser {
 		@Pc(237) int texVertC = edgeABy * edgeACx - edgeABx * edgeACy << 14;
 		@Pc(247) int texHorizC = edgeABz * edgeACy - edgeABy * edgeACz << 5;
 		@Pc(257) int texScanStepC = edgeABx * edgeACz - edgeABz * edgeACx << 5;
+		if (AcademyHiRes.focal != 512) { texHorizA = AcademyHiRes.step(texHorizA); texHorizB = AcademyHiRes.step(texHorizB); texHorizC = AcademyHiRes.step(texHorizC); texScanStepA = AcademyHiRes.step(texScanStepA); texScanStepB = AcademyHiRes.step(texScanStepB); texScanStepC = AcademyHiRes.step(texScanStepC); } // academy: Stretched Mode's sharp 3D world (the projection widened)
 		@Pc(336) int yOffset;
 
 		if (yA <= yB && yA <= yC) {
@@ -747,6 +748,7 @@ public final class Rasteriser {
 		@Pc(242) int texVertC = edgeABy * edgeACx - edgeABx * edgeACy << 14;
 		@Pc(252) int texHorizC = edgeABz * edgeACy - edgeABy * edgeACz << 8;
 		@Pc(262) int texScanStepC = edgeABx * edgeACz - edgeABz * edgeACx << 5;
+		if (AcademyHiRes.focal != 512) { texHorizA = AcademyHiRes.step(texHorizA); texHorizB = AcademyHiRes.step(texHorizB); texHorizC = AcademyHiRes.step(texHorizC); texScanStepA = AcademyHiRes.step(texScanStepA); texScanStepB = AcademyHiRes.step(texScanStepB); texScanStepC = AcademyHiRes.step(texScanStepC); } // academy: Stretched Mode's sharp 3D world (the projection widened)
 		@Pc(341) int yOffset;
 
 		if (yA <= yB && yA <= yC) {

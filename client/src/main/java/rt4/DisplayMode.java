@@ -129,6 +129,7 @@ public final class DisplayMode {
 			GameShell.canvasWidth = 765;
 			GameShell.canvasHeight = 503;
 		}
+		AcademyStretch.apply(); // academy: Stretched Mode lays the game out smaller than the window
 		/**
 		 * This code bock executes for Fullscreen mode and removes current canvas in main frame window
 		 * with a new canvas for the fullscreen frame window. Else if no canvas is replaced then just makes
