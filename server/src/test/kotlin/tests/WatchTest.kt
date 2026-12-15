@@ -206,6 +206,12 @@ class WatchTest {
         assertNull(Watch.of(over))
     }
 
+    @Test fun aMusicUnlockOrTheWelcomeIsNoCharactersLine() {
+        assertTrue(Watch.noise("You have unlocked a new music track: Harmony."))
+        assertTrue(Watch.noise("Welcome to RuneScape."))
+        assertFalse(Watch.noise("You get some willow logs."))
+    }
+
     @Test fun theBoardListsTheAccountsCharactersAnAiPlays() {
         val ai = ai("watch_ai4")
         val person = TestUtils.getMockPlayer("watch_person").also { made += it }

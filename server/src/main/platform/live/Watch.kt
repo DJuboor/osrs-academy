@@ -345,6 +345,9 @@ object Watch {
      * said, else the game's last message to it), its top skill's XP/h since its login, and hitpoints. [names] are the
      * account's characters (the database's; asked off the game thread), the rows read on the game thread.
      */
+    /** A game message that says nothing of what a character is doing (a music unlock, the login welcome): never its line. */
+    fun noise(text: String): Boolean = text.startsWith("You have unlocked a new music track") || text.startsWith("Welcome to ")
+
     fun board(player: String, names: List<String>, now: Long = System.currentTimeMillis()): Map<String, Any?> {
         val rows = names.distinct().mapNotNull { name ->
             val p = Repository.getPlayerByName(name)?.takeIf { it.isActive && aiPlays(it) } ?: return@mapNotNull null
@@ -352,7 +355,7 @@ object Watch {
             val state = if (p.session is AgentSession) "playing" else s?.state ?: "playing"
             val line = platform.agent.PlayerMcp.said(name)
                 ?: s?.let { synchronized(it.lines) { it.lines.lastOrNull()?.get("text") as? String } }
-                ?: platform.agent.Agents.get(name)?.log?.since(0, setOf("message"))?.lastOrNull()?.data?.get("text") as? String
+                ?: platform.agent.Agents.get(name)?.log?.since(0, setOf("message"))?.map { it.data["text"] as? String }?.lastOrNull { it != null && !noise(it) }
             val (t0, xp0) = start[name] ?: (now to DoubleArray(0))
             val hours = (now - t0) / 3_600_000.0
             var skill = -1; var gained = 0.0
