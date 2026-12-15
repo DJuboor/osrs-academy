@@ -544,23 +544,24 @@ class AiAgentsPanel extends PluginPanel
 	// ---- icons ----
 
 	/** The plugin bar's icon: an eye, the spectator's. */
+	/** The plugin bar's icon: the residents' "AI" chip (sprites/academy/name_icons/resident.png), centred at its own size. */
 	static BufferedImage icon()
 	{
 		BufferedImage img = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = img.createGraphics();
-		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-		g.setColor(new Color(220, 220, 220));
-		g.setStroke(new BasicStroke(1.6f));
-		Path2D eye = new Path2D.Double();
-		eye.moveTo(1, 8);
-		eye.quadTo(8, 0, 15, 8);
-		eye.quadTo(8, 16, 1, 8);
-		g.draw(eye);
-		g.setColor(ColorScheme.BRAND_ORANGE);
-		g.fillOval(5, 5, 6, 6);
-		g.setColor(new Color(30, 30, 30));
-		g.fillOval(7, 7, 2, 2);
-		g.dispose();
+		try
+		{
+			BufferedImage chip = rt4.AcademyBundled.image("sprites/academy/name_icons/resident.png");
+			if (chip != null)
+			{
+				Graphics2D g = img.createGraphics();
+				g.drawImage(chip, (16 - chip.getWidth()) / 2, (16 - chip.getHeight()) / 2, null);
+				g.dispose();
+			}
+		}
+		catch (java.io.IOException e)
+		{
+			// a blank icon: the panel still opens from its tooltip
+		}
 		return img;
 	}
 

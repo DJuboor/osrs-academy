@@ -24,6 +24,23 @@ import rt4.AcademyAgents;
 public class AiAgentsPanelTest
 {
 	/** Long names and action lines, a lit row in danger: all of it inside the panel, every label whole, no text under an icon. */
+	/** The plugin bar's icon is the residents' "AI" chip, centred at its own size in 16 px. */
+	@Test
+	public void theIconIsTheAiChip() throws Exception
+	{
+		java.awt.image.BufferedImage chip = rt4.AcademyBundled.image("sprites/academy/name_icons/resident.png");
+		java.awt.image.BufferedImage icon = AiAgentsPanel.icon();
+		assertEquals(16, icon.getWidth());
+		int dx = (16 - chip.getWidth()) / 2, dy = (16 - chip.getHeight()) / 2;
+		for (int y = 0; y < chip.getHeight(); y++)
+		{
+			for (int x = 0; x < chip.getWidth(); x++)
+			{
+				assertEquals(chip.getRGB(x, y), icon.getRGB(x + dx, y + dy));
+			}
+		}
+	}
+
 	@Test
 	public void nothingIsWiderThanThePanel()
 	{
