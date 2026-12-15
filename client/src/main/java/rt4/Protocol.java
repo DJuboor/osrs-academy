@@ -2728,6 +2728,7 @@ public class Protocol {
 		AcademyPortalNexus.click(); // academy: and the Portal Nexus's lists
 		AcademyHouseViewer.click(); // academy: the House Viewer's room drag
 		AcademyZoom.apply();
+		AcademyCamera.loop(); // academy: the Camera plugin: the mouse's camera turn and Ctrl's zoom
 		AcademyCopilot.click(); // academy: the co-pilot panel's clicks, before the click is spent
 		AcademySettings.click(); // academy: All Settings' clicks, drags and wheel
 		AcademyXpSetup.click(); // academy: Configure XP Drops' clicks

@@ -130,6 +130,7 @@ public final class Mouse implements MouseListener, MouseMotionListener, FocusLis
 		int x = event.getX();
 		int y = event.getY();
 		AcademyRuneLite.mouseMotion(event); // academy: RuneLite's mouse listeners (an overlay dragged with Alt)
+		if (AcademyCamera.dragged(event)) return; // academy: the Camera plugin: a drag that turns the camera
 
 		if (SwingUtilities.isMiddleMouseButton(event)) return;
 
@@ -143,6 +144,7 @@ public final class Mouse implements MouseListener, MouseMotionListener, FocusLis
 	@OriginalMember(owner = "client!ug", name = "mouseReleased", descriptor = "(Ljava/awt/event/MouseEvent;)V")
 	@Override
 	public final synchronized void mouseReleased(@OriginalArg(0) MouseEvent event) {
+		AcademyCamera.released(event); // academy: the Camera plugin: a camera drag ends
 		AcademyRuneLite.mouseMotion(event); // academy: RuneLite's mouse listeners (an overlay dropped)
 		if (instance != null) {
 			idleLoops = 0;
@@ -176,6 +178,7 @@ public final class Mouse implements MouseListener, MouseMotionListener, FocusLis
 	@OriginalMember(owner = "client!ug", name = "mousePressed", descriptor = "(Ljava/awt/event/MouseEvent;)V")
 	@Override
 	public final synchronized void mousePressed(@OriginalArg(0) MouseEvent event) {
+		if ((event = AcademyCamera.pressed(event)) == null) return; // academy: the Camera plugin took the press (middle, or right over the game)
 		if (SwingUtilities.isMiddleMouseButton(event)) {
 			return;
 		}

@@ -142,7 +142,7 @@ public class AcademyFpsTest {
 	@Test
 	public void theHooksAreInPlace() throws Exception {
 		String shell = src("rt4/GameShell.java");
-		assertEquals("the main loop's six hooks and the screen's rate", 7, count(shell, "AcademyFps."));
+		assertEquals("the main loop's seven hooks and the screen's rate", 8, count(shell, "AcademyFps."));
 		assertEquals(1, count(shell, "AcademyFps.drawNow(renderDelta)"));
 		assertEquals(1, count(shell, "AcademyFps.pause(nextUpdate)"));
 		assertEquals(1, count(shell, "AcademyFps.beforeStep();"));
@@ -150,6 +150,8 @@ public class AcademyFpsTest {
 		assertEquals(1, count(shell, "AcademyFps.stepped(logicCycles);"));
 		assertEquals("the loop waits through AcademyFps.pause, not in whole milliseconds", 0, count(shell, "ThreadUtils.sleep(nextUpdate)"));
 		assertEquals(1, count(src("rt4/ScriptRunner.java"), "AcademyFps.place();"));
+		assertEquals(1, count(shell, "AcademyFps.frame();"));
+		assertEquals(1, count(src("rt4/AcademyCamera.java"), "\t\tturn();"));
 		assertEquals("the plugin is on the list", 1, count(src("net/runelite/client/plugins/PluginManager.java"), "unlockfps.UnlockFpsPlugin.class"));
 		assertTrue("off by default", src("net/runelite/client/plugins/unlockfps/UnlockFpsPlugin.java").contains("enabledByDefault = false"));
 	}

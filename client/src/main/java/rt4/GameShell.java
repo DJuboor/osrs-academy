@@ -549,14 +549,14 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 
 	public void mainInputLoop() {
 		if (Keyboard.pressedKeys[Keyboard.KEY_UP] || Keyboard.pressedKeys[Keyboard.KEY_DOWN] || Keyboard.pressedKeys[Keyboard.KEY_LEFT] || Keyboard.pressedKeys[Keyboard.KEY_RIGHT]) {
-			double vertical = calcRenderDelta(18.0d);
+			double vertical = calcRenderDelta(18.0d) * AcademyCamera.speed(); // academy: the Camera plugin's camera speed
 			if (Keyboard.pressedKeys[Keyboard.KEY_UP]) {
 				Camera.pitchTarget += vertical;
 			} else if (Keyboard.pressedKeys[Keyboard.KEY_DOWN]) {
 				Camera.pitchTarget -= vertical;
 			}
 
-			double horizontal = calcRenderDelta(24.0d);
+			double horizontal = calcRenderDelta(24.0d) * AcademyCamera.speed(); // academy: the Camera plugin's camera speed
 			if (Keyboard.pressedKeys[Keyboard.KEY_LEFT]) {
 				Camera.yawTarget -= horizontal;
 			} else if (Keyboard.pressedKeys[Keyboard.KEY_RIGHT]) {
@@ -646,6 +646,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 
 				// Render update
 				if (AcademyFps.drawNow(renderDelta)) { // academy: frame rate (AcademyFps; inherited: renderDelta >= VARIABLE_RENDER_RATE_NS)
+					AcademyFps.frame(); // academy: frame rate (AcademyFps)
 					this.mainInputLoop();
 					this.mainRedrawWrapper();
 					AcademyFps.restore(); // academy: frame rate (AcademyFps)

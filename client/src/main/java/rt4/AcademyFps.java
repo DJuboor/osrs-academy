@@ -11,8 +11,8 @@ package rt4;
  * Unlock FPS on (the plugin): frames at the screen's refresh rate (or the plugin's limit), and every frame shows
  * players, NPCs and the camera's follow between where the last game step started and ended ([place], undone by
  * [restore] before the game moves again), so movement is smooth at 144 Hz; the picture is one step (20 ms) behind.
- * Animations, projectiles and everything else still change 50 times a second. Waits between frames are to the
- * microsecond ([pause]).
+ * A mouse drag turns the camera every frame ([frame]); the arrow keys always do. Animations, projectiles and
+ * everything else still change 50 times a second. Waits between frames are to the microsecond ([pause]).
  */
 public final class AcademyFps {
 	/** A game step, GameShell.FIXED_UPDATE_RATE. */
@@ -175,6 +175,16 @@ public final class AcademyFps {
 			return 0;
 		}
 		return (int) Math.round(d * (1.0 - alpha));
+	}
+
+	/**
+	 * Each frame (GameShell's main loop, before the game's input and draw): a mouse drag turns the camera now, not at
+	 * the next step. Only unlocked.
+	 */
+	static void frame() {
+		if (unlocked && client.gameState == 30) {
+			AcademyCamera.turn();
+		}
 	}
 
 	/**

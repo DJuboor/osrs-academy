@@ -3003,7 +3003,7 @@ public class SceneGraph {
 		if (GlRenderer.enabled) {
 			viewDistance = (short) GlobalConfig.VIEW_DISTANCE;
 		} else {
-			viewDistance = (short) (GlobalJsonConfig.drawDistance() * 140); // academy: 3500 at the original 25 tiles
+			viewDistance = (short) AcademyCamera.depth(GlobalJsonConfig.drawDistance() * 140); // academy: 3500 at the original 25 tiles; the Camera plugin's far zoom adds the camera's distance
 		}
 		@Pc(104) int vx;
 		@Pc(113) int vy;

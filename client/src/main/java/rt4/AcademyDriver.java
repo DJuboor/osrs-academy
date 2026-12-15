@@ -21,8 +21,8 @@ import java.net.Socket;
  *   key <keyCode> [char]   press, type and release one key (char as a number, default none)
  *   down|up <keyCode>      hold or release a key (Alt, Shift and Ctrl carry their own modifier, as a real press does)
  *   type <text>            type each character of the rest of the line
- *   move x y | click x y [right] | drag x1 y1 x2 y2 [alt] | wheel x y <rotation>   (drag alt: every event with Alt
- *                          held, as a hand's Alt-drag sends them)
+ *   move x y | click x y [right] | drag x1 y1 x2 y2 [alt|middle] | wheel x y <rotation>   (drag alt: every event with
+ *                          Alt held, as a hand's Alt-drag sends them; middle: the middle button's drag)
  *   press x y | hold x y | release x y   a drag in steps: the left button pressed, moved held, let go
  *   shot <path.png>        the game canvas's next finished frame
  *   wclick x y             a click at window x y on the Swing component there (plugin panels)
@@ -254,16 +254,18 @@ public final class AcademyDriver {
 			case "drag": {
 				int x1 = Integer.parseInt(a[1]), y1 = Integer.parseInt(a[2]), x2 = Integer.parseInt(a[3]), y2 = Integer.parseInt(a[4]);
 				int held = a.length > 5 && a[5].equals("alt") ? InputEvent.ALT_DOWN_MASK : 0;
-				int mods = InputEvent.BUTTON1_DOWN_MASK | held;
+				boolean middle = a.length > 5 && a[5].equals("middle"); // the middle button's drag (the Camera plugin's turn)
+				int button = middle ? MouseEvent.BUTTON2 : MouseEvent.BUTTON1;
+				int mods = (middle ? InputEvent.BUTTON2_DOWN_MASK : InputEvent.BUTTON1_DOWN_MASK) | held;
 				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_MOVED, now, held, x1, y1, 0, false));
 				Thread.sleep(60);
-				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_PRESSED, now, mods, x1, y1, 1, false, MouseEvent.BUTTON1));
+				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_PRESSED, now, mods, x1, y1, 1, false, button));
 				for (int i = 1; i <= 10; i++) {
 					Thread.sleep(40);
 					c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_DRAGGED, now, mods, x1 + (x2 - x1) * i / 10, y1 + (y2 - y1) * i / 10, 0, false));
 				}
 				Thread.sleep(100);
-				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_RELEASED, now, held, x2, y2, 1, false, MouseEvent.BUTTON1));
+				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_RELEASED, now, held, x2, y2, 1, false, button));
 				return "ok";
 			}
 			case "wheel": {
