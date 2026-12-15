@@ -131,7 +131,9 @@ public final class AcademyPotionStore {
 		boolean has = (state & HAS) != 0 && !covered, open = has && (state & OPEN) != 0;
 		toggle.hidden = face.hidden = icon.hidden = !has;
 		AcademyBank.Layout l = AcademyBank.layout(); // the bar's last button, or fixed mode's on the tab row
-		AcademyBankWorn.button(face, icon, toggle, l.potionsX, l.potionsY + (l.potionsY == AcademyBank.BAR_Y ? all[ROOT].baseHeight - 334 : 0), 4);
+		boolean bar = l.potionsY == AcademyBank.BAR_Y; // a bar's face, smaller; fixed mode's on the tab row is full size
+		int size = bar ? AcademyBank.SMALL : AcademyBankWorn.BUTTON;
+		AcademyBankWorn.button(face, icon, toggle, l.potionsX + (AcademyBankWorn.BUTTON - size) / 2, bar ? AcademyBank.BAR_TOP + all[ROOT].baseHeight - 334 : l.potionsY, size);
 		AcademyOsrsUi.face(STORE_FACE, STORE_W, STORE_H, s -> AcademyOsrsUi.nine(s, new int[] {1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149}, 0));
 		back.hidden = panel.hidden = !open;
 		if (open != wasOpen) {
@@ -150,7 +152,8 @@ public final class AcademyPotionStore {
 		}
 		toggle.ops[0] = JagString.of(open ? "Close potion storage" : NAME);
 		toggle.ops[2] = JagString.of("Deposit potions here: " + ((state & DEPOSIT) != 0 ? "on" : "off"));
-		face.spriteId = AcademyOsrsUi.osrs(open || ui.over(toggle) ? AcademyOsrsUi.BUTTON_SELECTED : AcademyOsrsUi.BUTTON);
+		face.spriteId = bar ? AcademyBank.smallFace(open || ui.over(toggle))
+			: AcademyOsrsUi.osrs(open || ui.over(toggle) ? AcademyOsrsUi.BUTTON_SELECTED : AcademyOsrsUi.BUTTON);
 		if (!open) {
 			return false;
 		}

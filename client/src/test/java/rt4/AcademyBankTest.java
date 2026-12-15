@@ -273,4 +273,15 @@ public class AcademyBankTest {
 		assertEquals(44, b.tabStep);
 		assertTrue("nine tabs end before the potion storage", 21 + 9 * b.tabStep <= b.potionsX);
 	}
+
+	/** The bar's buttons sit inside their band (the rule over the bar to the window's bottom edge) with a margin, and
+	 *  their faces are OSRS's cut smaller: its 3 px edges kept, the middle from its middle. */
+	@Test
+	public void barButtonsSitInsideTheirBandWithAMargin() {
+		int above = AcademyBank.BAR_TOP - (AcademyBank.BAR_Y - 4) - 1, below = AcademyBank.BOTTOM_EDGE - (AcademyBank.BAR_TOP + AcademyBank.SMALL);
+		assertTrue("rows over the face: " + above, above >= 3);
+		assertTrue("rows under the face: " + below, below >= 3);
+		assertArrayEquals(new int[] {0, 2, 5, 18, 33, 35}, new int[] {AcademyBank.cut(0, 32, 36), AcademyBank.cut(2, 32, 36),
+			AcademyBank.cut(3, 32, 36), AcademyBank.cut(16, 32, 36), AcademyBank.cut(29, 32, 36), AcademyBank.cut(31, 32, 36)});
+	}
 }

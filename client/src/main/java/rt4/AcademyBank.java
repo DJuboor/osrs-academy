@@ -42,14 +42,18 @@ public final class AcademyBank {
 	private static final int FACE = 170, FACE_SELECTED = 179, INSERT = 2820, NOTED = 2822;
 	private static final int SEARCH_ICON = 1043, DEPOSIT_INV = 1041, DEPOSIT_WORN = 1042, LOCK = 1342;
 	static final int BAR_Y = 287; // 530's button row
+	// the bar's faces: OSRS's 36 px face cut to SMALL (its 3 px edges and middle), so each sits inside the band between
+	// the rule over the bar (BAR_Y - 4) and the window's bottom edge (BOTTOM_EDGE) with a margin, centred in its 36 px place
+	static final int SMALL = 32, BAR_TOP = BAR_Y + 1, BOTTOM_EDGE = 323;
+	private static final int FACE_SMALL = 31812, FACE_SMALL_SELECTED = 31813;
 	// OSRS's x for each button (interface 12, +2 for 762's window being 2 px right of OSRS's)
 	private static final int X_ARRANGE = 21, X_NOTE = 58, X_QTY = 101, QTY_STEP = 37, X_SEARCH = 292, X_PLACEHOLDERS = 342;
 	private static final int X_BOB = 385, X_DEPOSIT_INV = 422, X_DEPOSIT_WORN = 459;
 	private static final int[] LINES = {97, 288, 381}; // the bar's separators
 	/** Resizable mode: the window this much wider than 530's 488 (a player's proposal, option C). */
 	static final int WIDE = 74;
-	// fixed mode's slimmer quantity buttons: OSRS's faces cut to 30 px from their 3 px edges and middle (made here)
-	private static final int FACE_NARROW = 31802, FACE_NARROW_SELECTED = 31803, NARROW = 30;
+	// fixed mode's slimmer quantity buttons: 30 px places, OSRS's faces cut to 28 x SMALL from their 3 px edges and middle (made here)
+	private static final int FACE_NARROW = 31802, FACE_NARROW_SELECTED = 31803, NARROW = 30, NARROW_FACE = 28;
 
 	/**
 	 * Where the bar's buttons, the potion storage and Show worn items go, and how far apart the top tabs are. Resizable
@@ -58,12 +62,13 @@ public final class AcademyBank {
 	 * quantity buttons 30 px, tabs 44 apart, the potion storage on the tab row left of Show worn items.
 	 */
 	static final class Layout {
-		final int wide, qtyW, search, sort, placeholders, bob, depositInv, depositWorn, potionsX, potionsY, worn, tabStep;
+		final int wide, qtyW, qtyFace, search, sort, placeholders, bob, depositInv, depositWorn, potionsX, potionsY, worn, tabStep;
 		final int[] qty = new int[5], lines; // QTY.length (initialised after this class's instances)
 
 		Layout(boolean wide) {
 			this.wide = wide ? WIDE : 0;
 			qtyW = wide ? 36 : NARROW;
+			qtyFace = wide ? SMALL : NARROW_FACE;
 			for (int i = 0; i < qty.length; i++) {
 				qty[i] = X_QTY + i * (wide ? QTY_STEP : NARROW + 1);
 			}
@@ -131,7 +136,7 @@ public final class AcademyBank {
 		add.add(button(X_DEPOSIT_INV, "Deposit inventory"));
 		add.add(button(X_DEPOSIT_WORN, "Deposit worn items"));
 		for (int i = 0; i < QTY.length; i++) {
-			Component t = component(4, X_QTY + i * QTY_STEP, BAR_Y, 36, 36);
+			Component t = component(4, X_QTY + i * QTY_STEP + 2, BAR_TOP, SMALL, SMALL);
 			t.text = JagString.of(QTY[i]);
 			t.font = font;
 			t.color = TEXT;
@@ -190,15 +195,15 @@ public final class AcademyBank {
 	}
 
 	private static Component button(int x, String op) {
-		Component c = component(5, x, BAR_Y, 36, 36);
-		c.spriteId = SpriteLoader.OSRS_BASE + FACE;
+		Component c = component(5, x + 2, BAR_TOP, SMALL, SMALL);
+		c.spriteId = FACE_SMALL;
 		c.ops = new JagString[] {JagString.of(op)};
 		c.properties = new ServerActiveProperties(1 << 1, -1); // op 1 enabled
 		return c;
 	}
 
 	private static Component icon(int x, int sprite) {
-		Component c = component(5, x + 4, BAR_Y + 7, 29, 22);
+		Component c = component(5, x + (36 - SMALL) / 2 + (SMALL - 29) / 2, BAR_TOP + (SMALL - 22) / 2, 29, 22); // centred on the face
 		c.spriteId = SpriteLoader.OSRS_BASE + sprite;
 		return c;
 	}
@@ -655,23 +660,25 @@ public final class AcademyBank {
 	private static void layout(Component[] all, Layout l) {
 		for (int i = 0; i < QTY.length; i++) {
 			for (Component c : new Component[] {all[first + i], all[first + 8 + i]}) {
-				c.x = c.baseX = l.qty[i];
-				c.width = c.baseWidth = l.qtyW;
+				c.x = c.baseX = l.qty[i] + (l.qtyW - l.qtyFace) / 2;
+				c.width = c.baseWidth = l.qtyFace;
 			}
 		}
 		int[] xs = {l.placeholders, l.depositInv, l.depositWorn};
 		for (int k = 0; k < xs.length; k++) {
-			all[first + 5 + k].x = all[first + 5 + k].baseX = xs[k];
-			all[first + 13 + k].x = all[first + 13 + k].baseX = xs[k] + 4;
+			all[first + 5 + k].x = all[first + 5 + k].baseX = xs[k] + (36 - SMALL) / 2;
+			all[first + 13 + k].x = all[first + 13 + k].baseX = xs[k] + (36 - SMALL) / 2 + (SMALL - 29) / 2;
 		}
 		Component rule = all[first + 16];
 		rule.width = rule.baseWidth = 474 + l.wide;
 		for (int k = 0; k < l.lines.length; k++) {
 			all[first + 17 + k].x = all[first + 17 + k].baseX = l.lines[k];
 		}
+		AcademyOsrsUi.face(FACE_SMALL, SMALL, SMALL, s -> cutFace(s, FACE));
+		AcademyOsrsUi.face(FACE_SMALL_SELECTED, SMALL, SMALL, s -> cutFace(s, FACE_SELECTED));
 		if (l.qtyW == NARROW) {
-			AcademyOsrsUi.face(FACE_NARROW, NARROW, 36, s -> narrowFace(s, FACE));
-			AcademyOsrsUi.face(FACE_NARROW_SELECTED, NARROW, 36, s -> narrowFace(s, FACE_SELECTED));
+			AcademyOsrsUi.face(FACE_NARROW, NARROW_FACE, SMALL, s -> cutFace(s, FACE));
+			AcademyOsrsUi.face(FACE_NARROW_SELECTED, NARROW_FACE, SMALL, s -> cutFace(s, FACE_SELECTED));
 		}
 		// the top tabs: each frame (TAB_ALL, TAB_ALL - 2, ...) and its icon after it, tabStep apart; a slimmer frame is
 		// its face cut 4 px narrower in the middle (narrowTab)
@@ -688,16 +695,25 @@ public final class AcademyBank {
 		}
 	}
 
-	/** OSRS's button face [sprite] cut to NARROW px: its 3 px edges and the middle between them. */
-	private static void narrowFace(SoftwareSprite s, int sprite) {
+	/** OSRS's button face [sprite] cut to [s]'s size: its 3 px edges and the middle between them, across and down. */
+	private static void cutFace(SoftwareSprite s, int sprite) {
 		SoftwareSprite face = AcademyOsrsUi.piece(sprite);
-		int cut = (face.width - s.width) / 2;
-		for (int y = 0; y < s.height && y < face.height; y++) {
+		for (int y = 0; y < s.height; y++) {
+			int fy = cut(y, s.height, face.height);
 			for (int x = 0; x < s.width; x++) {
-				int from = x < 3 ? x : x >= s.width - 3 ? face.width - (s.width - x) : x + cut;
-				s.pixels[y * s.width + x] = face.pixels[y * face.width + from];
+				s.pixels[y * s.width + x] = face.pixels[fy * face.width + cut(x, s.width, face.width)];
 			}
 		}
+	}
+
+	/** Where [at] of a face cut to [to] px is in the [from] px one: its 3 px edges kept, the middle from the middle. */
+	static int cut(int at, int to, int from) {
+		return at < 3 ? at : at >= to - 3 ? from - (to - at) : at + (from - to) / 2;
+	}
+
+	/** The bar's face, OSRS's cut to SMALL; [selected] its red one. */
+	static int smallFace(boolean selected) {
+		return selected ? FACE_SMALL_SELECTED : FACE_SMALL;
 	}
 
 	// the top tabs' faces cut narrower: the cache sprite a script set -> the face made from it (ids NARROW_TAB..)
@@ -787,9 +803,9 @@ public final class AcademyBank {
 		all[first + 3].ops[0] = JagString.of("Default quantity: X (" + VarpDomain.varp[VARP_LAST_X] + ")");
 		int qty = VarpDomain.varp[VARP_QTY];
 		for (int i = 0; i < QTY.length; i++) {
-			all[first + i].spriteId = l.qtyW == NARROW ? (qty == i ? FACE_NARROW_SELECTED : FACE_NARROW) : SpriteLoader.OSRS_BASE + (qty == i ? FACE_SELECTED : FACE);
+			all[first + i].spriteId = l.qtyW == NARROW ? (qty == i ? FACE_NARROW_SELECTED : FACE_NARROW) : smallFace(qty == i);
 		}
-		all[first + QTY.length].spriteId = SpriteLoader.OSRS_BASE + (VarpDomain.varp[VARP_PLACEHOLDERS] != 0 ? FACE_SELECTED : FACE);
+		all[first + QTY.length].spriteId = smallFace(VarpDomain.varp[VARP_PLACEHOLDERS] != 0);
 		// placeholders (amount 0) are drawn faded and without a count, as OSRS draws them
 		Component grid = all[GRID];
 		if (grid != null && grid.createdComponents != null) {
@@ -808,21 +824,18 @@ public final class AcademyBank {
 		if (face == null || icon == null) {
 			return;
 		}
-		face.x = face.baseX = x;
-		face.y = face.baseY = BAR_Y + grow;
-		face.width = face.baseWidth = 36;
-		face.height = face.baseHeight = 36;
-		face.spriteId = SpriteLoader.OSRS_BASE + (on ? FACE_SELECTED : FACE);
+		face.x = face.baseX = x + (36 - SMALL) / 2;
+		face.y = face.baseY = BAR_TOP + grow;
+		face.width = face.baseWidth = SMALL;
+		face.height = face.baseHeight = SMALL;
+		face.spriteId = smallFace(on);
 		if (iconSprite >= 0) {
 			icon.spriteId = SpriteLoader.OSRS_BASE + iconSprite;
 			icon.width = icon.baseWidth = 29;
 			icon.height = icon.baseHeight = 22;
-			icon.x = icon.baseX = x + 4;
-			icon.y = icon.baseY = BAR_Y + 7 + grow;
-		} else { // 530's own icon, centred on the face
-			icon.x = icon.baseX = x + (36 - icon.width) / 2;
-			icon.y = icon.baseY = BAR_Y + grow + (36 - icon.height) / 2;
-		}
+		} // else 530's own icon
+		icon.x = icon.baseX = face.x + (SMALL - icon.width) / 2; // centred on the face
+		icon.y = icon.baseY = face.y + (SMALL - icon.height) / 2;
 	}
 
 	/**
