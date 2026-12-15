@@ -15,7 +15,7 @@ import { MotionTypes, Mover, Projectile } from "./Motion";
 import { Look, PlayerDraw, Players } from "./Players";
 import { clientFov, Frame, Shot } from "./Replay";
 
-/** A player's row from the feed: its key, shown name, kind (people, ai, rl, bots), combat level and look. */
+/** A player's row from the feed: its key, shown name, kind (humans, ai, rl, bots), combat level and look. */
 export type Row = { n: string; name: string; kind?: string; combat?: number; look?: Look };
 /** A world the map shows, with who plays there now. */
 export type MapWorld = { id: number; name: string; online: boolean; players: number; kinds: Record<string, number>; hiscores: boolean; tickMs?: number };

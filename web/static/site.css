@@ -63,9 +63,8 @@ main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 12px 
 .hero h1 { font-size: 48px; }
 .lead { font-size: 16px; max-width: 520px; margin: 12px auto; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 8px; }
-/* who is in the world now: a total, then each kind on its own line, its number lined up on the right */
+/* who is playing: each kind on its own line, its number lined up on the right */
 .online { width: max-content; min-width: 200px; margin: 12px auto 0; padding: 6px 12px; background: rgba(0, 0, 0, 0.55); border: 1px solid #6b6453; }
-.online p { margin: 0 0 4px; color: var(--green); }
 .online dl { display: grid; grid-template-columns: auto auto; gap: 1px 24px; margin: 0; }
 .online dt { color: var(--orange); text-align: left; }
 .online dd { margin: 0; color: var(--yellow); text-align: right; font-variant-numeric: tabular-nums; }

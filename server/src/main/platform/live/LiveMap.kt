@@ -40,7 +40,7 @@ object LiveMap {
     /** How often a player's kind is looked up again (it changes when a co-pilot takes over, not tick by tick). */
     private const val KIND_MS = 1_000L
 
-    /** A player's row as the map lists it: its kind (people, ai, rl, bots), combat level and look, and when it changed. */
+    /** A player's row as the map lists it: its kind (Actor.kind), combat level and look, and when it changed. */
     class Row(val kind: String, val combat: Int, val look: Map<String, Any?>, val at: Long)
 
     /** An entity between ticks that change it: [npc] its type (-1 a player, whose [row] says the rest), where it stands
@@ -53,8 +53,8 @@ object LiveMap {
     /** One tick: the entities that changed and what each showed ([shown]: JSON members, or null), who left, the
      *  projectiles sent. */
     class Tick(val t: Long, val snaps: Array<Snap>, val shown: Array<String?>, val gone: Array<Snap>, val shots: List<Map<String, Any?>>)
-    /** Everyone as they stood at the end of the tick at [t]. */
-    class Key(val t: Long, val snaps: Array<Snap>)
+    /** Everyone as they stood at the end of the tick at [t], and who was playing then by kind (Actor.counts). */
+    class Key(val t: Long, val snaps: Array<Snap>, val counts: Map<String, Int>)
 
     /** [skills]: each skill's level and boosted level in turn; [xp] each skill's; [inventory], [worn] and the familiar's
      *  [pack]: each slot's item id and count in turn, -1 for an empty slot; [familiar] the familiar's NPC id, -1 for none. */
@@ -115,7 +115,7 @@ object LiveMap {
         for (p in visible) {
             val k = key(p)
             seen.add(k)
-            if (kindsDue || k !in kinds) kinds[k] = group(Actor.kind(p))
+            if (kindsDue || k !in kinds) kinds[k] = Actor.kind(p)
             val stamp = p.updateMasks.appearanceStamp
             val was = rows[k]
             val combat = p.properties.currentCombatLevel
@@ -135,7 +135,7 @@ object LiveMap {
         for (g in gone) { now.remove(g.n); if (g.npc < 0) { rows.remove(g.n); stamps.remove(g.n); kinds.remove(g.n) } }
         val sent = generateSequence { shots.poll() }.toList()
         val tick = Tick(at, changed.toTypedArray(), shown.toTypedArray(), gone.toTypedArray(), sent)
-        val key = if (at - keyAt !in 0 until KEY_MS) Key(at, now.values.toTypedArray()).also { keyAt = at } else null
+        val key = if (at - keyAt !in 0 until KEY_MS) Key(at, now.values.toTypedArray(), Actor.counts(online)).also { keyAt = at } else null
         val sampled = if (at - panelAt !in 0 until PANEL_MS) visible.map { key(it) to panel(it, at) }.also { panelAt = at } else null
         val privacy = sampled?.let { visible.associate { key(it) to Profiles.bankPrivate(it) } }
         synchronized(lock) {
@@ -201,9 +201,6 @@ object LiveMap {
         if (hits.isNotEmpty()) put("hits", hits)
         return out.takeIf { it.isNotEmpty() }?.toString()
     }
-
-    /** The map's kinds: people, AI (residents, players' own and co-pilots), RL and bots. */
-    private fun group(kind: String) = when (kind) { "copilots", "residents", "own" -> "ai"; else -> kind }
 
     private fun items(a: Array<Item?>) = IntArray(a.size * 2) { i -> a[i / 2]?.let { if (i % 2 == 0) it.id else it.amount } ?: -1 }
 
@@ -284,8 +281,7 @@ object LiveMap {
             out.append("],")
         } else for (t in window) { for (s in t.snaps) state[s.n] = s; for (g in t.gone) state.remove(g.n); last = t.t }
         val people = state.values.filter { it.npc < 0 }
-        val counts = linkedMapOf("people" to 0, "ai" to 0, "rl" to 0, "bots" to 0)
-        for (s in people) s.row?.kind?.let { counts[it] = (counts[it] ?: 0) + 1 }
+        val counts = key?.counts ?: Actor.counts(emptyList(), emptyList())
         out.append("\"now\":").append(at).append(",\"delay\":").append(DELAY_MS).append(",\"end\":").append(maxOf(last, after))
         out.append(",\"counts\":").append(JSONValue.toJSONString(counts))
         out.append(",\"players\":").append(JSONValue.toJSONString(listed.map { (k, r) -> mapOf("n" to k, "name" to Views.title(k), "kind" to r.kind, "combat" to r.combat, "look" to r.look) }))

@@ -6,7 +6,7 @@ Pages (pages/<name>.html inside pages/shell.html): / /signup /download /worlds /
 world's agent layer on the home network and kept for a few seconds, so a crowd of visitors is a handful of requests there.
 A ranking or page a world answered stays as it was while that world is down (restarting, or stopped for a ship), said so:
 
-    GET  /api/worlds                                  the listed worlds with who is playing now: people, AI, RL agents, bots
+    GET  /api/worlds                                  the listed worlds with who is playing now: humans, AI, RL agents, game bots
     GET  /api/hiscores?world=&skill=&who=&page=&name= one page of a ranking (the world's /api/hiscores/table; skill=Wealth: the richest)
     GET  /api/player?world=&name=                     a character's page (the world's /api/hiscores/player): skills, wealth, kills, log, runs
     GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
@@ -188,9 +188,9 @@ REPLAY_ID = re.compile(r"[A-Za-z0-9._-]{1,120}")
 REPLAY_NAME = re.compile(r"[\w .@/:+-]{1,64}")
 REPLAYS_KEPT = 50
 REPLAY_TIMEOUT = 30.0  # seconds a world gets to send a replay: a team game's is megabytes even gzipped
-# who plays a world, as its /api/world `actors` counts them: the site shows people, AI (the sum of these: the world's LLM
-# residents, players' own AIs and co-pilots), RL agents and scripted bots
-AI = ("residents", "own", "copilots")
+# who plays a world, as its /api/world `actors` counts them (platform/live/Actor.kt): humans (each person once), AI, RL
+# agents and game bots
+KINDS = ("humans", "ai", "rl", "bots")
 # where a proxy in front of this server may sit: this machine and the home network (never ipaddress.is_private, which
 # also takes the documentation and other reserved ranges)
 PROXY_NETS = [ipaddress.ip_network(n) for n in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7")]
@@ -456,7 +456,7 @@ class Site:
         """The worlds the live map shows (the config's `map`: the players' worlds; a test or dev world never), each with
         who plays there now by kind, its tick (the map walks its players at that pace) and whether it keeps the hiscores
         a followed character's name links to."""
-        rows = [{"id": w["id"], "name": w["name"], "online": w["online"], "players": sum(w["kinds"].values()), "kinds": w["kinds"],
+        rows = [{"id": w["id"], "name": w["name"], "online": w["online"], "players": w["players"], "kinds": w["kinds"],
                  "tickMs": w.get("tickMs"), "hiscores": "skills" in w["boards"]} for w in self.world_list() if self.worlds[w["id"]].get("map")]
         return sorted(rows, key=lambda w: not self.worlds[w["id"]].get("home"))  # the account home first (Express), then the config's order
 
@@ -604,18 +604,16 @@ class Site:
 
     def world_list(self) -> list[dict]:
         """Each listed world: its name, what it is, the boards it keeps, whether it answers, how many people play there
-        now (`players`) and who plays by kind (`kinds`: people, ai, rl, bots; `ai` the sum of `aiParts`: residents,
-        players' own AIs, co-pilots). A world too old to count kinds says its people and bots only. `status` is online,
+        now (`players`: its characters) and who plays by kind (`kinds`: humans, ai, rl, bots). `status` is online,
         updating (its update timer runs, or it is down while a ship restarts the worlds) or offline."""
         def one(w: dict) -> dict:
             row = {"id": w["id"], "number": w.get("number", w["id"]), "name": w["name"], "about": w.get("about", ""), "boards": w.get("boards", RANKED), "online": False, "players": 0,
-                   "kinds": {"people": 0, "ai": 0, "rl": 0, "bots": 0}, "aiParts": dict.fromkeys(AI, 0), "status": "offline"}
+                   "kinds": dict.fromkeys(KINDS, 0), "status": "offline"}
             try:
                 _, d = self.fetch(w["url"] + "/api/world")
-                a = d.get("actors") or {"people": d.get("people", 0), "bots": d.get("bots", 0)}
-                parts = {k: int(a.get(k, 0)) for k in AI}
-                row.update(online=True, players=int(d.get("people", 0)), aiParts=parts, status="updating" if d.get("updating") else "online",
-                           kinds={"people": int(a.get("people", 0)), "ai": sum(parts.values()), "rl": int(a.get("rl", 0)), "bots": int(a.get("bots", 0))})
+                a = d.get("actors") or {}
+                row.update(online=True, players=int(d.get("players", 0)), status="updating" if d.get("updating") else "online",
+                           kinds={k: int(a.get(k, 0)) for k in KINDS})
                 if d.get("tickMs"):
                     row["tickMs"] = int(d["tickMs"])  # the world's tick: the map walks its players at that pace
             except Exception as e:  # down or restarting: listed as offline, or as updating while a ship runs
@@ -1516,7 +1514,9 @@ class Handler(BaseHTTPRequestHandler):
         if name in ("connect", "home"):
             tools = s.tools()
             mcp = (s.ai_home() or {}).get("mcp", "")
+            # the home page's line: the count in tens ("80+"), so it stays true as tools are added
             fill.update({"ai.count": str(len(tools)) if tools else "every", "ai.tools": tool_list(tools) if name == "connect" else "",
+                         "ai.line": f"MCP server with {len(tools) // 10 * 10}+ tools" if len(tools) >= 10 else "MCP server",
                          "ai.mcp": html.escape(mcp), "ai.connect": html.escape(mcp.removesuffix("/mcp") + "/connect" if mcp else "")})
         body = "\0doc\0" if doc else (HERE / "pages" / f"{name}.html").read_text()
         text = (HERE / "pages" / "shell.html").read_text().replace("{{body}}", body)

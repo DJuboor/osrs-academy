@@ -40,7 +40,7 @@ import { SidePanel, livePanel } from "./SidePanel";
 const PHONE_MAX_DISTANCE = 96;
 const NO_CACHE = { match: async () => undefined, matchAll: async () => [], put: async () => undefined } as unknown as Cache;
 const fmt = (n: number) => Number(n).toLocaleString("en-US");
-const KINDS: [string, string][] = [["people", "People"], ["ai", "AI"], ["rl", "RL"], ["bots", "Bots"]];
+const KINDS: [string, string][] = [["humans", "Humans"], ["ai", "AI"], ["rl", "RL agents"], ["bots", "Game bots"]];
 
 type Loaded = { mapViewer: MapViewer; players: Players; squares: Set<number>; squaresV: number };
 /** One of the signed-in visitor's characters (the Account page's list): its key, world and whether it plays now. */
