@@ -7,7 +7,9 @@ task's higher score on a seed the winner), and one Bradley-Terry fit per task ra
 at 1000. A row is a model at an effort level
 (its latest session of each task); its headline is the mean of its task ratings over every task (a task it has no
 session of counts 0), the interval the mean of the task intervals' ends. Cost is a session's ATIF token counts at list
-prices (prices.json beside the tasks), the mean over the row's sessions. The panel's bots and reference.json's
+prices (prices.json beside the tasks), the mean over the row's sessions, as are its tokens in and out and its tool calls
+(the calls in its ATIF trajectory). A row names its model's release date (prices.json's `released`) and a released
+checkpoint its version (releases.json beside the Bench). The panel's bots and reference.json's
 are rows too, unranked: they show where the Bench bots stand. A reference is a bot.py a task ({task: bot.py}, played as
 a handed-in bot) or one of our RL checkpoints ({"policy": checkpoint}, rs_rl.grade.Policy: every task, on [device]
 with [cap] of its memory; a task it does not play shows why). A run of some tasks refits only those, the other tasks'
@@ -85,6 +87,14 @@ def versions(bench: pathlib.Path) -> dict[str, str]:
     return out
 
 
+def tool_calls(trial: pathlib.Path) -> int | None:
+    """The tool calls of a trial's session: every step's in its ATIF trajectory (agent/trajectory.json); None without one."""
+    path = trial / "agent" / "trajectory.json"
+    if not path.is_file():
+        return None
+    return sum(len(step.get("tool_calls") or []) for step in json.loads(path.read_text()).get("steps", []))
+
+
 def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[tuple[str, str], dict]:
     """Each (row, task)'s latest finished trial: its row's name, model, effort and agent, its bot.py and its tokens.
     With the tasks' [current] fingerprints, a session run on another (or before fingerprints were kept) is stale: a
@@ -112,6 +122,7 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[
             "bot": trial / "artifacts" / "app" / "bot.py",
             "tokens": {"input": ctx.get("n_input_tokens") or 0, "cached": ctx.get("n_cache_tokens") or 0, "output": ctx.get("n_output_tokens") or 0},
             "reward": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
+            "tool_calls": tool_calls(trial),
         }
     return found
 
@@ -237,7 +248,7 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
         if s:
             row |= {"model": s["model"], "effort": s["effort"], "agent": s["agent"]} | ({"stale": True} if s["stale"] else {})
             row.setdefault("sessions", []).append({"task": task, "job": s["job"], "fingerprint": s["fingerprint"], "tokens": s["tokens"],
-                                                   "cost_usd": cost(s["tokens"], s["model"], prices)})
+                                                   "cost_usd": cost(s["tokens"], s["model"], prices), "tool_calls": s["tool_calls"]})
         if p.name in keep:
             m = measured[p.name]
             row["tasks"][task] = {"rating": round(r[p.name], 1), "lo": round(ci[p.name][0], 1), "hi": round(ci[p.name][1], 1),
@@ -289,8 +300,7 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
         row["headline"] = round(float(np.mean([x["rating"] for x in got])), 1)
         row["headline_lo"] = round(float(np.mean([x["lo"] for x in got])), 1)
         row["headline_hi"] = round(float(np.mean([x["hi"] for x in got])), 1)
-        costs = [s["cost_usd"] for s in row.get("sessions", []) if s["cost_usd"] is not None]
-        row["cost_usd"] = round(float(np.mean(costs)), 2) if costs else None
+    named(list(rows.values()), tasks_dir)
     ordered = sorted(rows.values(), key=lambda x: (x.get("stale", False), -x["headline"]))
     rank = 0
     for row in ordered:
@@ -299,6 +309,30 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
             row["rank"] = rank
     return {"benchmark": "academy-league", "season": 1, **versions(tasks_dir), "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
             "tasks": names, "seeds_sha256": seeds_hash, "rows": ordered}
+
+
+def named(rows: list[dict], bench: pathlib.Path) -> None:
+    """Each row's usage and names as the site shows them, in place: its sessions' mean cost, tokens in and out and tool
+    calls (None where no session has one); a Bench row's model's release date (prices.json's `released`); a checkpoint's
+    release version (releases.json beside the Bench: "<run>/<update>" for the row "<run>-<update>")."""
+    prices = bench / "prices.json"
+    models = json.loads(prices.read_text())["models"] if prices.is_file() else {}
+    releases = bench.parent / "releases.json"
+    versions = {k.replace("/", "-"): v for k, v in json.loads(releases.read_text()).items()} if releases.is_file() else {}
+
+    def mean(values: list, digits: int) -> float | None:
+        got = [v for v in values if v is not None]
+        return (round(float(np.mean(got)), digits) if digits else round(float(np.mean(got)))) if got else None
+    for row in rows:
+        ss = row.get("sessions", [])
+        row["cost_usd"] = mean([s.get("cost_usd") for s in ss], 2)
+        row["tokens_in"] = mean([(s.get("tokens") or {}).get("input") for s in ss], 0)
+        row["tokens_out"] = mean([(s.get("tokens") or {}).get("output") for s in ss], 0)
+        row["tool_calls"] = mean([s.get("tool_calls") for s in ss], 1)
+        if row.get("model") and (released := models.get(row["model"].split("/")[-1], {}).get("released")):
+            row["released"] = released
+        if row["kind"] == "reference" and row["name"] in versions:
+            row["version"] = versions[row["name"]]
 
 
 # ---- the next season's panel ----

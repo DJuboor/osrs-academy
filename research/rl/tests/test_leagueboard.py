@@ -37,6 +37,30 @@ def test_a_sessions_cost_prices_cached_tokens_apart_and_an_unpriced_model_none()
     assert cost({"input": 1, "cached": 0, "output": 1}, "someone/else", prices) is None
 
 
+
+def test_a_row_says_its_usage_its_models_release_and_a_released_checkpoints_version(tmp_path):
+    # Given a session whose trajectory made three tool calls, the Bench's prices with release dates, and its releases
+    trial(tmp_path / "jobs", "a", "jad", "anthropic/claude-opus-5-5", "max", tokens=(1000, 400, 50))
+    steps = [{"tool_calls": [{}, {}]}, {"message": "thinking"}, {"tool_calls": [{}]}]
+    (tmp_path / "jobs" / "a" / "jad__x" / "agent").mkdir()
+    (tmp_path / "jobs" / "a" / "jad__x" / "agent" / "trajectory.json").write_text(json.dumps({"steps": steps}))
+    bench = tmp_path / "league" / "bench"
+    bench.mkdir(parents=True)
+    (bench / "prices.json").write_text(json.dumps({"models": {"claude-opus-5-5": {"input": 4.0, "output": 20.0, "released": "2026-09-22"}}}))
+    (bench.parent / "releases.json").write_text(json.dumps({"r39-v8k-s1/u00150": "1.1.0"}))
+    s = sessions(tmp_path / "jobs")[("anthropic/claude-opus-5-5@max", "jad")]
+    assert s["tool_calls"] == 3
+    rows = [{"name": "m", "kind": "bench", "model": "anthropic/claude-opus-5-5", "sessions": [
+                {"tokens": {"input": 1000, "output": 50}, "cost_usd": 1.0, "tool_calls": 3},
+                {"tokens": {"input": 3000, "output": 150}, "cost_usd": 2.0, "tool_calls": None}]},
+            {"name": "r39-v8k-s1-u00150", "kind": "reference"}, {"name": "r39-v8-s1-u00550", "kind": "reference"}]
+    # When the board names its rows
+    lb.named(rows, bench)
+    # Then a row's usage is its sessions' means, a model says its release and a released checkpoint its version
+    assert {k: rows[0][k] for k in ("cost_usd", "tokens_in", "tokens_out", "tool_calls", "released")} == {
+        "cost_usd": 1.5, "tokens_in": 2000, "tokens_out": 100, "tool_calls": 3, "released": "2026-09-22"}
+    assert rows[1]["version"] == "1.1.0" and "version" not in rows[2] and rows[1]["cost_usd"] is None
+
 def test_a_run_of_one_task_refits_it_alone_and_keeps_the_other_tasks_rows(tmp_path, monkeypatch):
     # Given a board of jad and graardor
     def cell(r):
