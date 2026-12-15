@@ -105,7 +105,7 @@ public class AcademyBankPresetsTest {
 			AcademyBankPresets.build(u, u.layer(null, 0, 0, 512, 334));
 			u.finish();
 			VarpDomain.varp[AcademyBankPresets.VARP_PICKER] = 1;
-			AcademyBankPresets.updatePicker(473, 277, false, 0);
+			AcademyBankPresets.updatePicker(473, 277, 0);
 			Component[] results = u.all[AcademyBankPresets.PICK].createdComponents;
 			assertNotNull("bank opened " + (open + 1) + " times: Attack listed", results[AcademyBankPresets.PICK_SKILL]);
 			assertNotNull(results[AcademyBankPresets.PICK_BOSS]);
@@ -114,5 +114,15 @@ public class AcademyBankPresetsTest {
 			VarpDomain.varp[AcademyBankPresets.VARP_PICKER] = 0;
 			InterfaceList.components = saved;
 		}
+	}
+
+	/** A preset's preview fills 530's window (473 x 277 inside its frame) beside the tabs, with a margin each side: the
+	 *  worn items as OSRS's worn-equipment screen with the buttons under them, the inventory, the pouch. */
+	@Test
+	public void thePreviewFitsTheWindowBesideTheTabs() {
+		int across = 473 - AcademyBankPresets.IN_DEPTH - AcademyBankPresets.CONTENT_W, down = 277 - AcademyBankPresets.CONTENT_H;
+		assertTrue("room across: " + across, across >= 8);
+		assertTrue("room down: " + down, down >= 4);
+		assertEquals(AcademyOsrsUi.GRID_W, AcademyBankPresets.WORN_W);
 	}
 }

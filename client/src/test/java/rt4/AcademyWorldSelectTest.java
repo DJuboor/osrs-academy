@@ -124,4 +124,20 @@ public class AcademyWorldSelectTest {
 		assertNull("no AI plays: nothing said", AcademyAgents.summary(none, "kestrel"));
 		assertNull("no remembered account: nothing", AcademyAgents.summary(null, "kestrel"));
 	}
+
+	/** On a canvas wider than the list's frame, Cancel stands at the bar's right end, where a click on it shuts the list. */
+	@Test
+	public void cancelStandsAtTheRightEndOfAWideCanvas() {
+		try {
+			AcademyWorldSelect.right = 300;
+			AcademyWorldSelect.open = true;
+			assertEquals(0, AcademyWorldSelect.click(AcademyWorldSelect.CANCEL_X + 5, AcademyWorldSelect.CANCEL_Y + 2));
+			assertTrue("the frame's own Cancel place is the bar now", AcademyWorldSelect.open);
+			AcademyWorldSelect.click(AcademyWorldSelect.CANCEL_X + 300 + 5, AcademyWorldSelect.CANCEL_Y + 2);
+			assertFalse(AcademyWorldSelect.open);
+		} finally {
+			AcademyWorldSelect.right = 0;
+			AcademyWorldSelect.open = false;
+		}
+	}
 }

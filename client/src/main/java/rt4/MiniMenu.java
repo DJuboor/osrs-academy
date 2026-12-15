@@ -933,7 +933,7 @@ public class MiniMenu {
 			if (component.clientCode > 0) {
 				shouldSend = handleSpecialButtonAction(component);
 			}
-			if (shouldSend) {
+			if (shouldSend && !AcademyFleet.closeLocally(menuArg2)) { // academy: the world map's Close while a watch opened it here
 				Protocol.outboundBuffer.p1isaac(10);
 				Protocol.outboundBuffer.p4(menuArg2);
 			}

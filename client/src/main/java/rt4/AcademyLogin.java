@@ -17,9 +17,10 @@ import javax.imageio.ImageIO;
  * - Welcome back: one click for the last account this computer remembers, its arrow opening 530's right-click menu
  *   with the others ("Play as <name> ×", "Add account"), and "Not you?" under it;
  * - the confirm the × opens, which says plainly that the account itself is not deleted;
- * - Your characters (Welcome back's link, for a remembered account): the account's characters on every world with
+ * - the account's characters (another remembered account picked from the menu): its characters on every world with
  *   their world, combat and total level (AcademyCharacters); a click hops to the character's world and logs it in with the
- *   account's token; New character makes one on a chosen world; deleting is the website's account page, linked.
+ *   account's token; New character makes one on a chosen world; deleting is the website's account page, linked. Welcome
+ *   back's own dropdown chooses among its account's characters.
  * "Remember me" keeps a per-device token from the world (AcademyLoginToken), never the password; the accounts are kept
  * per world address in title/accounts.json (AcademyAccounts). Worlds are the World Hopper's, graphics and audio the in-game
  * settings'. Login goes through LoginManager.startLogin.
@@ -51,9 +52,9 @@ public final class AcademyLogin {
 
 	/** The box's state (tc login sets it to WELCOME, then clicks Existing User). */
 	static final int WELCOME = 0, FORM = 1, CREATE = 2, BACK = 3, CONFIRM = 4, CHARS = 5, NEWCHAR = 6, ADDCHAR = 7;
-	// the account's characters (AcademyCharacters): Welcome back's link to them, their rows, a page of them at a time
-	private static final String CHARS_LINK = "Your characters", SITE_LINK_A = "Manage or delete characters ", SITE_LINK_B = "on the website.";
-	private static final int CHARS_LINK_Y = 174, PAGE_X = 160;
+	// the account's characters (AcademyCharacters): their rows, a page of them at a time
+	private static final String SITE_LINK_A = "Manage or delete characters ", SITE_LINK_B = "on the website.";
+	private static final int PAGE_X = 160;
 	// the character list: an inset panel of rows as the world switcher draws its
 	// list, a character a row with its combat and total by the game's icons and its worlds as chips, the main one first
 	static final int LIST_TOP = 54, LIST_W = 336, ROW_H = 18, CHAR_ROWS = 4;
@@ -618,8 +619,8 @@ public final class AcademyLogin {
 	/** The box's contents (and the phone's world button), at ox, oy. */
 	private static void drawScreen() {
 		int mx = Mouse.lastMouseX - ox, my = Mouse.lastMouseY - oy;
-		if (!AcademyPhone.on && AcademyWorldSelect.open) { // academy: OSRS's world select over the whole title screen
-			AcademyWorldSelect.draw(ox, oy, mx, my);
+		if (!AcademyPhone.on && AcademyWorldSelect.open) { // academy: OSRS's world select over the whole title screen, its bar at the top
+			AcademyWorldSelect.draw(ox, mx, Mouse.lastMouseY);
 			return;
 		}
 		drawWorldButton();
@@ -1032,11 +1033,6 @@ public final class AcademyLogin {
 		int nx = ox + CX - width(NOT_YOU, Fonts.p12Full) / 2;
 		Fonts.p12Full.renderLeft(text(NOT_YOU), nx, y(NOT_YOU_Y), WHITE, 0);
 		SoftwareRaster.drawHorizontalLine(nx, y(NOT_YOU_Y + 2), width(NOT_YOU, Fonts.p12Full) - 1, WHITE);
-		if (one.get(0).token != null) { // the account's characters on every world, the remembered token the proof
-			int lx = ox + CX - width(CHARS_LINK, Fonts.p12Full) / 2;
-			Fonts.p12Full.renderLeft(text(CHARS_LINK), lx, y(CHARS_LINK_Y), YELLOW, 0);
-			SoftwareRaster.drawHorizontalLine(lx, y(CHARS_LINK_Y + 2), width(CHARS_LINK, Fonts.p12Full) - 1, YELLOW);
-		}
 		if (menu != null) {
 			drawMenu(mx, my);
 		}
@@ -1089,7 +1085,7 @@ public final class AcademyLogin {
 		}
 		handledClick = Mouse.clickTime;
 		if (!AcademyPhone.on && AcademyWorldSelect.open) { // academy: the world select takes every click while it shows
-			int id = AcademyWorldSelect.click(Mouse.clickX - ox, Mouse.clickY - oy);
+			int id = AcademyWorldSelect.click(Mouse.clickX - ox, Mouse.clickY);
 			if (id > 0) {
 				pickWorld(id);
 			}
@@ -1232,9 +1228,6 @@ public final class AcademyLogin {
 		} else if (y >= BOX_Y + NOT_YOU_Y - 12 && y <= BOX_Y + NOT_YOU_Y + 4 && Math.abs(x - CX) <= width(NOT_YOU, Fonts.p12Full) / 2 + 2) {
 			status = "";
 			screen = WELCOME;
-		} else if (one.get(0).token != null && y >= BOX_Y + CHARS_LINK_Y - 12 && y <= BOX_Y + CHARS_LINK_Y + 4
-			&& Math.abs(x - CX) <= width(CHARS_LINK, Fonts.p12Full) / 2 + 2) {
-			openChars(one.get(0));
 		}
 	}
 

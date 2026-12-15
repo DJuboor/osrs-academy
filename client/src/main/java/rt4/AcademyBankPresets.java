@@ -3,15 +3,15 @@ package rt4;
 /**
  * academy: bank presets (the server's content.interfaces.BankPresets), as six tabs down the bank's left side, beside the grid: the bank's own top tabs
  * (sprites 1421, and 1419 for the selected one) turned on their side, one per preset, an empty one showing the top
- * row's "+" (1435). Resizable mode hangs them outside the window against its left frame, with the game showing in the
- * gaps between them, and the selected one opens through the frame into the window; fixed mode has no room outside, so
- * they stand just inside the frame, under the bank's top tabs, and the item grid moves right of them.
+ * row's "+" (1435). They stand just inside the window's frame, under the bank's top tabs, and the item grid moves right
+ * of them.
  *
  * A tab's left click shows its preset in place of the grid, tabs and button bar (the world sends the preset as the
- * inventories INV_WORN, INV_INVENTORY, INV_FAMILIAR and INV_POUCH): worn items in the worn-items layout drawn narrower,
- * one area showing the 28 inventory slots or the familiar's items (as many cells as the beast holds) under a switch, and
- * the pouch's runes (its fourth slot locked without the enhanced pouch, its fifth without the rune collector), on one darker backing, with Load, Save current
- * setup and Cancel. A slot whose item the bank, inventory, worn items and rune pouch hold none of is red, and one they hold some but too few of is orange. Change icon opens a picker on the same backing: a search box over every named item, the skills and OSRS's
+ * inventories INV_WORN, INV_INVENTORY, INV_FAMILIAR and INV_POUCH): worn items as OSRS's worn-equipment screen (its
+ * slots and the bars joining them) with Load, Cancel and Save current setup under them, one area showing the 28
+ * inventory slots or the familiar's items (as many cells as the beast holds) under a switch, and the pouch's runes (its
+ * fourth slot locked without the enhanced pouch, its fifth without the rune collector), on one darker backing. The
+ * window is 530's size while it shows, which the preview fills (AcademyBank: no added width or height). A slot whose item the bank, inventory, worn items and rune pouch hold none of is red, and one they hold some but too few of is orange. Change icon opens a picker on the same backing: a search box over every named item, the skills and OSRS's
  * bosses, in groups. A click on a result carries its choice as the click's slot (PICK_ITEM + item, PICK_SKILL + skill,
  * PICK_BOSS + boss): the results are the created components of PICK, each at its choice's index.
  *
@@ -48,18 +48,14 @@ public final class AcademyBankPresets {
 
 	// the bank's top tabs, from which the side tabs are made: 48 px canvases, the tab drawn in rows 10..47
 	private static final int TOP_TAB = 1421, TOP_TAB_SELECTED = 1419, PLUS = 1435;
-	// window geometry (762's root): the frame's outer line at x 13 and its inner edge at 20, the content under the title
-	// band from y 42, the bottom band at 319; the bar's buttons from y 287
-	private static final int FRAME_X = 13, INNER_X = 20, RIGHT_X = 493, TOP_Y = 42, BOTTOM_Y = 319, BAR_Y = 283, GRID_TOP = 82;
-	/** Resizable: the window moves right by this, the tabs hanging in it outside the frame (AcademyBank.move). */
-	static final int OUTSIDE = 24;
-	// outside: tabs 35 deep (the top tab less its bottom rule) and the selected one 7 more, through the frame; 32 long, 3 apart
-	private static final int OUT_DEPTH = 35, OUT_LEN = 32, OUT_GAP = 3;
-	// inside: the whole top tab, 38 deep, its bottom rule standing as the line between the tabs and the content; 28 long
-	private static final int IN_DEPTH = 38, IN_LEN = 31, IN_GAP = 2;
-	// faces made here (sprites 29700-29719): side tabs, the selected ones in each backing's colour, slots, field, buttons
-	private static final int FACE_OUT = 29700, FACE_OUT_SEL = 29701, FACE_IN = 29702, FACE_IN_SEL = 29703, FACE_SLOT = 29704,
-		FACE_FIELD = 29705, FACE_FIELD_FIXED = 29706, FACE_BUTTON = 29707, FACE_CANCEL = 29708, TINT_STEP = 10, FACE_SHORT = 31200, FACE_PARTIAL = 31201;
+	// window geometry (762's root): the frame's inner edge at x 20, the content under the title band from y 42, the
+	// bottom band at 319; the bar's buttons from y 287
+	private static final int INNER_X = 20, RIGHT_X = 493, TOP_Y = 42, BOTTOM_Y = 319, BAR_Y = 283, GRID_TOP = 82;
+	// the tabs: the whole top tab, 38 deep, its bottom rule standing as the line between the tabs and the content; 31 long
+	static final int IN_DEPTH = 38, IN_LEN = 31, IN_GAP = 2;
+	// faces made here (sprites 29702-29719): side tabs, the selected ones in each backing's colour, slots, field, buttons
+	private static final int FACE_IN = 29702, FACE_IN_SEL = 29703, FACE_SLOT = 29704, FACE_FIELD = 29705, FACE_FIELD_FIXED = 29706,
+		FACE_BUTTON = 29707, FACE_CANCEL = 29708, FACE_WORN_PARTIAL = 29709, TINT_STEP = 10, FACE_SHORT = 31200, FACE_PARTIAL = 31201;
 	private static final int SHORT_FILL = 0x6a1c14; // a slot's red when there's none of its item to load
 	private static final int PARTIAL_FILL = 0x6a4a14; // its orange when there's some, too few for the saved amount
 	private static final int BANK_INV = 95, INVENTORY = 93, WORN = 94;
@@ -69,16 +65,15 @@ public final class AcademyBankPresets {
 	private static final int[] BACKINGS = {0x24201a, 0x2c2114};
 	private static final int CONTENT = 0x3a342c, LINE_DARK = 0x1c180e;
 	private static final int[] RULE = {0x827865, 0x4f4835, 0x312a1c}; // the top tab's bottom rule, the line under the tabs
-	// the preview's layout: worn items (OSRS's layout, its outer columns drawn in under the cape and ammo), then one area
-	// for the inventory (4 x 7) or the familiar (up to 5 x 6, a pack yak's 30) under a switch, then the pouch and buttons
+	// the preview's layout: worn items (OSRS's worn-equipment screen) with the buttons under them, then one area for the
+	// inventory (4 x 7) or the familiar (up to 5 x 6, a pack yak's 30) under a switch, then the pouch (two a row)
 	private static final int SLOT_W = 36, SLOT_H = 32, PITCH_X = 37, PITCH_Y = 36, COL_GAP = 10, LABEL_H = 16;
-	private static final int INV_PITCH_Y = 33, WORN_PITCH_X = 41, WORN_PITCH_Y = 37, FAM_SLOTS = 30, GRID_Y = 40;
-	private static final int WORN_W = 2 * WORN_PITCH_X + SLOT_W, MID_W = 5 * PITCH_X - 1, RIGHT_W = 110;
-	private static final int CONTENT_W = WORN_W + COL_GAP + MID_W + COL_GAP + RIGHT_W;
-	private static final int BUTTON_W = RIGHT_W, BUTTON_H = 22, SEARCH_H = 20, CANCEL_W = 72;
+	private static final int INV_PITCH_Y = 33, FAM_SLOTS = 30, GRID_Y = 40;
+	static final int WORN_W = AcademyOsrsUi.GRID_W, MID_W = 5 * PITCH_X - 1, RIGHT_W = 2 * PITCH_X - 1;
+	static final int CONTENT_W = WORN_W + COL_GAP + MID_W + COL_GAP + RIGHT_W, CONTENT_H = GRID_Y + 7 * INV_PITCH_Y;
+	private static final int BUTTON_H = 22, SEARCH_H = 20, CANCEL_W = 72, BUTTON_GAP = WORN_W - 2 * CANCEL_W;
 	private static final int FACE = 170, FACE_SELECTED = 179, LOCK = 1342, INVENTORY_ICON = 29733, SUMMONING_ICON = 222;
 	static final int PREVIEW_INVENTORY = 380, PREVIEW_FAMILIAR = 381, PREVIEW_ENHANCED_BIT = 1 << 9, PREVIEW_FAMILIAR_BIT = 1 << 10, PREVIEW_CAPACITY_SHIFT = 11;
-	private static final int SILHOUETTE_ALPHA = 0xa0;
 
 	private static AcademyOsrsUi ui;
 	private static Component strip, preview, picker, backing, pickBacking, pickInner, field, fieldText, cancelFace, cancelText, results;
@@ -97,19 +92,19 @@ public final class AcademyBankPresets {
 	static void build(AcademyOsrsUi u, Component bank) {
 		ui = u;
 		u.padTo(PREVIEW_FAMILIAR + 1); // the ids the world knows are filled in below, over the padding
-		strip = u.layer(null, 0, 0, OUTSIDE + INNER_X + IN_DEPTH, 334); // top level, after the window's root: over its frame
+		strip = u.layer(null, 0, 0, INNER_X + IN_DEPTH, 334); // top level, after the window's root: over its frame
 		preview = u.layer(bank, INNER_X, TOP_Y, RIGHT_X - INNER_X, BOTTOM_Y - TOP_Y); // after AcademyBankWorn's panel: over it
 		picker = u.layer(bank, INNER_X, TOP_Y, RIGHT_X - INNER_X, BOTTOM_Y - TOP_Y);
-		// the strip: in fixed mode the line between the tabs and the content runs behind them
+		// the strip: the line between the tabs and the content runs behind them
 		for (int k = 0; k < 3; k++) {
 			rules[k] = u.rect(strip, 0, 0, 1, 1, RULE[k]);
 		}
 		for (int i = 0; i < COUNT; i++) {
-			faces[i] = u.sprite(strip, FACE_OUT, 0, 0, OUT_DEPTH, OUT_LEN);
+			faces[i] = u.sprite(strip, FACE_IN, 0, 0, IN_DEPTH, IN_LEN);
 			icons[i] = u.item(strip, 0, 0);
 			icons[i].outlineThickness = 0;
 			icons[i].shadowColor = 0x302020;
-			hits[i] = u.hit(TAB + i, strip, 0, 0, OUT_DEPTH, OUT_LEN, ops(false));
+			hits[i] = u.hit(TAB + i, strip, 0, 0, IN_DEPTH, IN_LEN, ops(false));
 		}
 		for (int i = 0; i < COUNT; i++) {
 			Component name = u.make(NAME + i, strip, 4, 0, 0, 0, 0);
@@ -130,16 +125,14 @@ public final class AcademyBankPresets {
 			labels[k] = u.text(preview0, at[k][0], at[k][1], 120, LABEL_H - 2, Sprites.b12FullId, AcademyOsrsUi.ORANGE, 0);
 			labels[k].text = JagString.of(heads[k]);
 		}
-		// worn: OSRS's rows, its three columns closer (the weapon, gloves, shield and ring under the cape and ammo)
-		int[] rows = {0, 39, 78, 118, 158};
+		// worn: OSRS's worn-equipment screen, its slots and the bars joining them (the bank's worn items' layout)
+		Component worn = u.layer(preview0, 0, top, AcademyOsrsUi.GRID_W, AcademyOsrsUi.GRID_H);
+		u.gridLines(worn);
 		for (int i = 0; i < AcademyOsrsUi.SLOTS.length; i++) {
 			int[] s = AcademyOsrsUi.SLOTS[i];
-			int col = s[1] < 30 ? 0 : s[1] < 80 ? 1 : 2, row = java.util.Arrays.binarySearch(rows, s[2]);
-			int x = col * WORN_PITCH_X, y = top + row * WORN_PITCH_Y;
-			wornFaces[i] = slot(u, preview0, x, y);
-			Component silhouette = u.sprite(preview0, AcademyOsrsUi.osrs(s[3]), x + 2, y, 32, 32);
-			silhouette.alpha = SILHOUETTE_ALPHA;
-			wornItems[i] = icon(u, preview0, x, y);
+			wornFaces[i] = u.sprite(worn, AcademyOsrsUi.osrs(FACE), s[1], s[2], 36, 36);
+			u.sprite(worn, AcademyOsrsUi.osrs(s[3]), s[1] + 2, s[2] + 2, 32, 32); // the silhouette, just before the item
+			wornItems[i] = icon(u, worn, s[1], s[2] + 2);
 		}
 		// the switch: OSRS's backpack and the Summoning icon, on the bank bar's faces (the shown one selected)
 		switchInv = u.sprite(preview0, AcademyOsrsUi.osrs(FACE), mx, 0, 36, 36);
@@ -173,16 +166,19 @@ public final class AcademyBankPresets {
 			}
 			pouchItems[i] = icon(u, preview0, x, y);
 		}
-		String[] names = {"Load", "Save current setup", "Cancel"};
-		int by = BOTTOM_Y - TOP_Y - 4 - 3 * BUTTON_H - 2 * 3;
+		// under the worn items, their bottom level with the inventory's: Load and Cancel, then Save current setup
+		int by = CONTENT_H - 2 * BUTTON_H - 3;
+		int[][] buttons = {{PREVIEW_LOAD, 0, by, CANCEL_W}, {PREVIEW_CANCEL, CANCEL_W + BUTTON_GAP, by, CANCEL_W}, {PREVIEW_SAVE, 0, by + BUTTON_H + 3, WORN_W}};
+		String[] names = {"Load", "Cancel", "Save current setup"};
 		for (int k = 0; k < 3; k++) {
-			int y = by + k * (BUTTON_H + 3);
-			u.sprite(preview0, FACE_BUTTON, rx, y, BUTTON_W, BUTTON_H);
-			u.text(preview0, rx, y, BUTTON_W, BUTTON_H, Sprites.p11FullId, AcademyOsrsUi.ORANGE, 1).text = JagString.of(names[k]);
+			int[] b = buttons[k];
+			u.sprite(preview0, b[3] == WORN_W ? FACE_BUTTON : FACE_CANCEL, b[1], b[2], b[3], BUTTON_H);
+			u.text(preview0, b[1], b[2], b[3], BUTTON_H, Sprites.p11FullId, AcademyOsrsUi.ORANGE, 1).text = JagString.of(names[k]);
 		}
-		u.hit(PREVIEW_LOAD, preview0, rx, by, BUTTON_W, BUTTON_H, "Load");
-		u.hit(PREVIEW_SAVE, preview0, rx, by + BUTTON_H + 3, BUTTON_W, BUTTON_H, "Save current setup");
-		u.hit(PREVIEW_CANCEL, preview0, rx, by + 2 * (BUTTON_H + 3), BUTTON_W, BUTTON_H, "Cancel");
+		for (int k = 0; k < 3; k++) {
+			int[] b = buttons[k];
+			u.hit(b[0], preview0, b[1], b[2], b[3], BUTTON_H, names[k]);
+		}
 	}
 
 	private static final java.util.List<Component> slots = new java.util.ArrayList<>();
@@ -241,14 +237,6 @@ public final class AcademyBankPresets {
 			&& VarpDomain.varp[AcademyBank.VARP_BAR] == 1 && AcademyBank.barEnabled;
 	}
 
-	static boolean resizable() {
-		return InterfaceList.topLevelInterface == 746;
-	}
-
-	/** How far the bank's area widens left for the strip: resizable mode only (AcademyBank.move). */
-	static int outside() {
-		return on() && resizable() ? OUTSIDE : 0;
-	}
 
 	static boolean picking() {
 		return on() && VarpDomain.varp[VARP_PICKER] > 0;
@@ -289,12 +277,11 @@ public final class AcademyBankPresets {
 			searchX = search.baseX;
 			searchW = search.baseWidth;
 		}
-		boolean on = on(), outside = on && resizable(), inside = on && !outside;
-		root.x = root.baseX = outside ? OUTSIDE : 0;
+		boolean on = on();
 		strip.hidden = !on;
-		// fixed mode: the grid starts right of the strip (the strip stands under the bank's top tabs, beside the grid);
-		// resizable mode's wider window (AcademyBank.wide) makes it wider
-		int shift = inside ? IN_DEPTH : 0, wide = AcademyBank.wide;
+		// the grid starts right of the strip (the strip stands under the bank's top tabs, beside the grid); resizable
+		// mode's wider window (AcademyBank.wide) makes it wider
+		int shift = on ? IN_DEPTH : 0, wide = AcademyBank.wide;
 		grid.x = grid.baseX = gridX + shift;
 		grid.width = grid.baseWidth = gridW - shift + wide;
 		search.x = search.baseX = searchX + shift;
@@ -307,9 +294,9 @@ public final class AcademyBankPresets {
 			return;
 		}
 		int grow = root.baseHeight - 334, bottom = BOTTOM_Y + grow;
-		strip(all, outside, grow);
+		strip(all, grow);
 		// the preview and the picker: the content right of the strip, from under the title band to the bottom band
-		// one backing over the whole content (in fixed mode under the strip too, which stands on it); its contents right of the strip
+		// one backing over the whole content, under the strip too, which stands on it; its contents right of the strip
 		int px = INNER_X, pw = RIGHT_X + AcademyBank.wide - px, ph = bottom - TOP_Y;
 		for (Component c : new Component[] {preview, picker}) {
 			c.x = c.baseX = px;
@@ -329,29 +316,25 @@ public final class AcademyBankPresets {
 			c.spriteId = FACE_SLOT + TINT_STEP * tint;
 		}
 		if (!preview.hidden) {
-			updatePreview(all, pw, shift);
+			updatePreview(all, pw, ph, shift);
 		}
 		if (!picker.hidden) {
-			updatePicker(pw, ph, inside, shift);
+			updatePicker(pw, ph, shift);
 		}
 	}
 
-	/** The tabs: their faces, icons and ops, outside the frame or inside it. */
-	private static void strip(Component[] all, boolean outside, int grow) {
-		int depth = outside ? OUT_DEPTH : IN_DEPTH, len = outside ? OUT_LEN : IN_LEN, gap = outside ? OUT_GAP : IN_GAP;
+	/** The tabs: their faces, icons and ops, inside the frame. */
+	private static void strip(Component[] all, int grow) {
+		int depth = IN_DEPTH, len = IN_LEN, gap = IN_GAP;
 		// the six tabs down the grid's band, between the line under the bank's top tabs and the bar
-		int x0 = outside ? OUTSIDE + FRAME_X - OUT_DEPTH : INNER_X, top = outside ? GRID_TOP - 1 : GRID_TOP + 2 + grow / 2;
-		if (outside) {
-			top += grow / 2;
-		}
+		int x0 = INNER_X, top = GRID_TOP + 2 + grow / 2;
 		strip.x = strip.baseX = 0;
 		strip.y = strip.baseY = 0;
-		strip.width = strip.baseWidth = OUTSIDE + INNER_X + IN_DEPTH;
+		strip.width = strip.baseWidth = INNER_X + IN_DEPTH;
 		strip.height = strip.baseHeight = 334 + grow;
-		// fixed mode: the rule between the tabs and the content, from the top tabs' line down to the bar
+		// the rule between the tabs and the content, from the top tabs' line down to the bar
 		for (int k = 0; k < 3; k++) {
 			Component r = rules[k];
-			r.hidden = outside;
 			r.x = r.baseX = INNER_X + IN_DEPTH - 3 + k;
 			r.y = r.baseY = GRID_TOP;
 			r.width = r.baseWidth = 1;
@@ -362,11 +345,10 @@ public final class AcademyBankPresets {
 			boolean saved = (flags & 1 << (i + 1)) != 0, sel = i == open;
 			int y = top + i * (len + gap);
 			Component face = faces[i], icon = icons[i], hit = hits[i];
-			face.spriteId = outside ? (sel ? FACE_OUT_SEL + TINT_STEP * tint : FACE_OUT) : (sel ? FACE_IN_SEL + TINT_STEP * tint : FACE_IN);
-			int w = outside && sel ? OUT_DEPTH + INNER_X - FRAME_X : depth;
+			face.spriteId = sel ? FACE_IN_SEL + TINT_STEP * tint : FACE_IN;
 			face.x = face.baseX = hit.x = hit.baseX = x0;
 			face.y = face.baseY = hit.y = hit.baseY = y;
-			face.width = face.baseWidth = w;
+			face.width = face.baseWidth = depth;
 			face.height = face.baseHeight = hit.height = hit.baseHeight = len;
 			hit.width = hit.baseWidth = depth;
 			int[] ic = saved ? icon(VarpDomain.varp[VARP_ICON + i]) : new int[] {-1, PLUS};
@@ -389,7 +371,7 @@ public final class AcademyBankPresets {
 			}
 			icon.width = icon.baseWidth = iw;
 			icon.height = icon.baseHeight = ih;
-			icon.x = icon.baseX = x0 + 4 + (depth - 4 - (outside ? 0 : 3) - iw) / 2;
+			icon.x = icon.baseX = x0 + 4 + (depth - 4 - 3 - iw) / 2;
 			icon.y = icon.baseY = y + (len - ih) / 2;
 			JagString name = all[NAME + i].text;
 			String n = name == null || name.length() == 0 ? "Preset " + (i + 1) : name.toString();
@@ -438,8 +420,9 @@ public final class AcademyBankPresets {
 		title.text = JagString.of(picking() ? "Choose an icon for " + n : n);
 	}
 
-	private static void updatePreview(Component[] all, int pw, int inset) {
+	private static void updatePreview(Component[] all, int pw, int ph, int inset) {
 		preview0.x = preview0.baseX = inset + (pw - inset - CONTENT_W) / 2;
+		preview0.y = preview0.baseY = Math.max(0, (ph - CONTENT_H) / 2);
 		int v = VarpDomain.varp[VARP_PREVIEW];
 		java.util.Map<String, Integer> need = new java.util.HashMap<>(), have = new java.util.HashMap<>();
 		for (int inv : new int[] {INV_WORN, INV_INVENTORY, INV_FAMILIAR, INV_POUCH}) {
@@ -452,7 +435,8 @@ public final class AcademyBankPresets {
 		java.util.Map<String, Boolean> lacking = lacking(need, have);
 		for (int i = 0; i < wornItems.length; i++) {
 			show(wornItems[i], INV_WORN, AcademyOsrsUi.SLOTS[i][0]);
-			mark(wornFaces[i], wornItems[i], lacking);
+			wornFaces[i].spriteId = AcademyOsrsUi.osrs(FACE);
+			mark(wornFaces[i], wornItems[i], lacking, AcademyOsrsUi.osrs(FACE_SELECTED), FACE_WORN_PARTIAL); // OSRS's red face, or its face in orange
 			all[(wornItems[i].id & 0xFFFF) - 1].hidden = wornItems[i].objId >= 0; // the silhouette, while something is worn
 		}
 		boolean fam = (v & PREVIEW_FAMILIAR_BIT) != 0;
@@ -467,7 +451,7 @@ public final class AcademyBankPresets {
 		labels[1].text = JagString.of(fam ? "Familiar" + (capacity > 0 ? "  <col=8f8573>" + held + " / " + capacity : "") : "Inventory");
 		for (int i = 0; i < 28; i++) {
 			show(invItems[i], INV_INVENTORY, i);
-			mark(invFaces[i], invItems[i], lacking);
+			mark(invFaces[i], invItems[i], lacking, FACE_SHORT, FACE_PARTIAL);
 			invItems[i].hidden |= fam;
 			invFaces[i].hidden = fam;
 		}
@@ -481,22 +465,22 @@ public final class AcademyBankPresets {
 			face.y = face.baseY = y;
 			item.y = item.baseY = y;
 			show(item, INV_FAMILIAR, i);
-			mark(face, item, lacking);
+			mark(face, item, lacking, FACE_SHORT, FACE_PARTIAL);
 			face.hidden = !fam || i >= capacity;
 			item.hidden |= !fam || i >= capacity;
 		}
 		famNone.hidden = !fam || capacity > 0;
 		boolean pouch = (v & PREVIEW_POUCH_BIT) != 0, enhanced = (v & PREVIEW_ENHANCED_BIT) != 0;
-		labels[2].text = JagString.of(pouch ? "Rune pouch" : "Rune pouch <col=8f8573>none");
-		for (int i = 0; i < 5; i++) {
+		for (int i = 0; i < 5; i++) { // faded when the preset has no pouch
 			show(pouchItems[i], INV_POUCH, i);
-			mark(pouchFaces[i], pouchItems[i], lacking);
+			mark(pouchFaces[i], pouchItems[i], lacking, FACE_SHORT, FACE_PARTIAL);
+			pouchFaces[i].alpha = pouch ? 0 : 0x80;
 		}
 		boolean five = enhanced && AcademyRunePouch.slots() >= 5;
 		pouchLock.hidden = enhanced;
-		pouchFace4.alpha = enhanced ? 0 : 0x80;
+		pouchFace4.alpha = enhanced && pouch ? 0 : 0x80;
 		pouchLock5.hidden = five;
-		pouchFace5.alpha = five ? 0 : 0x80;
+		pouchFace5.alpha = five && pouch ? 0 : 0x80;
 	}
 
 	/** Adds each item of the inventory to [counts], under its key. */
@@ -603,11 +587,11 @@ public final class AcademyBankPresets {
 		return out;
 	}
 
-	/** A slot's face red while there's none of its item, orange while there's too little. */
-	private static void mark(Component face, Component item, java.util.Map<String, Boolean> lacking) {
+	/** A slot's face [shortFace] (red) while there's none of its item, [partialFace] (orange) while there's too little. */
+	private static void mark(Component face, Component item, java.util.Map<String, Boolean> lacking, int shortFace, int partialFace) {
 		Boolean none = item.objId >= 0 ? lacking.get(key(item.objId)) : null;
 		if (none != null) {
-			face.spriteId = none ? FACE_SHORT : FACE_PARTIAL;
+			face.spriteId = none ? shortFace : partialFace;
 		}
 	}
 
@@ -651,7 +635,7 @@ public final class AcademyBankPresets {
 		InterfaceList.keyQueueSize = 0;
 	}
 
-	static void updatePicker(int pw0, int ph, boolean inside, int inset) {
+	static void updatePicker(int pw0, int ph, int inset) {
 		int pw = pw0 - inset;
 		Component holder = ui.all[results.overlayer & 0xFFFF];
 		pickInner.x = pickInner.baseX = inset;
@@ -666,7 +650,7 @@ public final class AcademyBankPresets {
 		}
 		int fw = pw - 16 - CANCEL_W - 8;
 		field.width = field.baseWidth = fw;
-		field.spriteId = inside ? FACE_FIELD_FIXED : FACE_FIELD;
+		field.spriteId = AcademyBank.wide > 0 ? FACE_FIELD : FACE_FIELD_FIXED;
 		fieldText.width = fieldText.baseWidth = fw - 12;
 		boolean blink = client.loop / 20 % 2 == 0;
 		fieldText.text = JagString.of(query.length() == 0 ? "<col=8f8573>" + (pickingTab() > 0 ? "Search this tab's items" : "Search items, skills and bosses") : query + (blink ? "*" : ""));
@@ -935,18 +919,30 @@ public final class AcademyBankPresets {
 	private static void faces() {
 		for (int t = 0; t < BACKINGS.length; t++) {
 			int fill = BACKINGS[t];
-			AcademyOsrsUi.face(FACE_OUT_SEL + TINT_STEP * t, OUT_DEPTH + INNER_X - FRAME_X, OUT_LEN, s -> blitSide(s, tab(TOP_TAB_SELECTED, OUT_LEN, OUT_DEPTH, INNER_X - FRAME_X, fill)));
 			AcademyOsrsUi.face(FACE_IN_SEL + TINT_STEP * t, IN_DEPTH, IN_LEN, s -> blitSide(s, tab(TOP_TAB_SELECTED, IN_LEN, IN_DEPTH, 0, fill)));
 			AcademyOsrsUi.face(FACE_SLOT + TINT_STEP * t, SLOT_W, SLOT_H, s -> slotFace(s, fill));
 		}
 		AcademyOsrsUi.face(FACE_SHORT, SLOT_W, SLOT_H, s -> slotFace(s, SHORT_FILL));
 		AcademyOsrsUi.face(FACE_PARTIAL, SLOT_W, SLOT_H, s -> slotFace(s, PARTIAL_FILL));
-		AcademyOsrsUi.face(FACE_OUT, OUT_DEPTH, OUT_LEN, s -> blitSide(s, tab(TOP_TAB, OUT_LEN, OUT_DEPTH, 0, -1)));
+		AcademyOsrsUi.face(FACE_WORN_PARTIAL, 36, 36, s -> orange(s, AcademyOsrsUi.piece(FACE)));
 		AcademyOsrsUi.face(FACE_IN, IN_DEPTH, IN_LEN, s -> blitSide(s, tab(TOP_TAB, IN_LEN, IN_DEPTH, 0, -1)));
-		AcademyOsrsUi.face(FACE_FIELD, RIGHT_X + AcademyBank.WIDE - INNER_X - 16 - CANCEL_W - 8, SEARCH_H, AcademyBankPresets::field); // resizable: the wider window
+		AcademyOsrsUi.face(FACE_FIELD, RIGHT_X + AcademyBank.WIDE - INNER_X - IN_DEPTH - 16 - CANCEL_W - 8, SEARCH_H, AcademyBankPresets::field); // resizable: the wider window
 		AcademyOsrsUi.face(FACE_FIELD_FIXED, RIGHT_X - INNER_X - IN_DEPTH - 16 - CANCEL_W - 8, SEARCH_H, AcademyBankPresets::field);
-		AcademyOsrsUi.face(FACE_BUTTON, BUTTON_W, BUTTON_H, s -> AcademyOsrsUi.nine(s, new int[] {1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149}, 0));
+		AcademyOsrsUi.face(FACE_BUTTON, WORN_W, BUTTON_H, s -> AcademyOsrsUi.nine(s, new int[] {1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149}, 0));
 		AcademyOsrsUi.face(FACE_CANCEL, CANCEL_W, BUTTON_H, s -> AcademyOsrsUi.nine(s, new int[] {1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149}, 0));
+	}
+
+	/** OSRS's stone face [face] turned orange, as a slot with too few of its item: each pixel's light on PARTIAL_FILL's hue. */
+	private static void orange(SoftwareSprite s, SoftwareSprite face) {
+		for (int i = 0; i < s.pixels.length && i < face.pixels.length; i++) {
+			int p = face.pixels[i];
+			if (p == 0) {
+				continue;
+			}
+			double light = ((p >> 16 & 0xFF) + (p >> 8 & 0xFF) + (p & 0xFF)) / 3.0 / 0x4a; // the face's stone is about 4a4a4a
+			int v = shade(PARTIAL_FILL, light);
+			s.pixels[i] = v == 0 ? 1 : v;
+		}
 	}
 
 	private static void field(SoftwareSprite s) {

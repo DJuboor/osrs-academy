@@ -28,7 +28,8 @@ import java.util.function.Function;
  * map's place (AcademyFleetBank); a size goes back to the tiles. On the title screen, with the account remembered (its
  * Remember-me token reads the feed, as the Agents panel's list there), the view covers the title screen with the surface
  * map loaded from the cache as the world map loads it, the bar below with a Close; a click on a tile logs in watching
- * that character, and any login ends the view.
+ * that character, and any login ends the view. While watching (AcademyWatch), whose clicks the world ignores, the client
+ * opens the world map's window itself, and its Close brings back the frame it stood in (closeLocally).
  */
 public final class AcademyFleet {
 	private static final int WORLD_MAP = 755;
@@ -92,6 +93,8 @@ public final class AcademyFleet {
 	private static long openedAt;
 	/** Whether the world map has opened since the view was asked for. */
 	private static boolean seen;
+	/** The game frame (548 or 746) the map's window stands in for, opened here while watching; -1: none. */
+	private static int localFrame = -1;
 	private static int renderedLoop = -100;
 	private static boolean asking;
 	private static long askedAt;
@@ -139,6 +142,10 @@ public final class AcademyFleet {
 		if (InterfaceList.topLevelInterface == WORLD_MAP) {
 			return;
 		}
+		if (AcademyWatch.on()) { // a watch's clicks move nothing on the world: the map's window is opened here
+			openLocally();
+			return;
+		}
 		int top = InterfaceList.topLevelInterface == RESIZABLE ? RESIZABLE << 16 | 110 : FIXED << 16 | 66;
 		Protocol.outboundBuffer.p1isaac(10); // the button, as MiniMenu sends it (530's IF_ACTION_CS)
 		Protocol.outboundBuffer.p4(top);
@@ -146,6 +153,45 @@ public final class AcademyFleet {
 
 	public static boolean on() {
 		return on;
+	}
+
+	/** The world map's window in place of the game frame, as the world's IF_OPENSUB opens it, on the watched tile. */
+	private static void openLocally() {
+		localFrame = InterfaceList.topLevelInterface;
+		int tile = Player.plane << 28 | (PlayerList.self.movementQueueX[0] + Camera.originX) << 14 | PlayerList.self.movementQueueY[0] + Camera.originY;
+		VarcDomain.varcs[622] = VarcDomain.varcs[674] = tile; // the map's load script opens the area holding it
+		top(WORLD_MAP);
+	}
+
+	private static void top(int id) {
+		InterfaceList.topLevelInterface = id;
+		InterfaceList.resetAnimations(id);
+		InterfaceList.layoutTopLevel(false);
+		InterfaceList.runOnLoadScripts(id);
+		for (int i = 0; i < 100; i++) {
+			InterfaceList.rectangleDirty[i] = true;
+		}
+	}
+
+	/**
+	 * A click on the map's Close ([componentId]) while its window was opened here: the frame it stood in comes back, as
+	 * the world would send it. True: handled, nothing goes to the world.
+	 */
+	public static boolean closeLocally(int componentId) {
+		if (localFrame < 0 || componentId != (WORLD_MAP << 16 | 3)) {
+			return false;
+		}
+		restoreFrame();
+		return true;
+	}
+
+	private static void restoreFrame() {
+		int frame = localFrame;
+		localFrame = -1;
+		if (frame >= 0 && InterfaceList.topLevelInterface == WORLD_MAP) {
+			top(frame);
+			WorldMap.reset(); // as the world's close sends it: the map's memory freed and the scene built again
+		}
 	}
 
 	/** The Agents panel's Bank button: the Fleet view opened on its Bank. Client thread. */
@@ -173,6 +219,7 @@ public final class AcademyFleet {
 		on = false;
 		bank = false;
 		AcademyFleetBank.typing = false;
+		restoreFrame(); // a window opened here while watching
 		if (title) {
 			title = false;
 			WorldMap.clear(false); // the map the title screen loaded: the game's window loads its own

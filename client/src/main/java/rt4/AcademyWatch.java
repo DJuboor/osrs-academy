@@ -175,7 +175,7 @@ public final class AcademyWatch {
 		nextTry = System.currentTimeMillis() + RETRY_MS;
 		switch (reply) {
 			case NOT_IN_WORLD:
-				return who + " is not in this world.\nWatching again when it is...";
+				return "Watching " + who + " once it is in this world";
 			case 9:
 				return "You are watching as many characters\nas you can at once (5).";
 			case 3:

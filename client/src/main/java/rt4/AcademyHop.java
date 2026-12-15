@@ -427,7 +427,8 @@ public final class AcademyHop {
 				state = LOGIN;
 				return;
 			}
-			fail("World " + target.number + ": " + AcademyLogin.status());
+			// a watch's refusal says its own line (AcademyWatch.onReply)
+			fail(AcademyWatch.on() ? AcademyLogin.status() : "World " + target.number + ": " + AcademyLogin.status());
 		}
 	}
 

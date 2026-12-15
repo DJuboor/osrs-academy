@@ -12,6 +12,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.Point;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
@@ -125,24 +126,27 @@ class AiAgentsPanel extends PluginPanel
 	{
 		this.actions = actions;
 
-		JLabel title = new JLabel("Your agents");
+		JLabel title = new JLabel("Agents");
 		title.setFont(FontManager.getRunescapeBoldFont());
 		title.setForeground(Color.WHITE);
 		JButton fleet = new JButton("Fleet view");
 		fleet.setFont(smallFont);
 		fleet.setFocusable(false);
+		fleet.setMargin(new Insets(2, 6, 2, 6));
 		fleet.setToolTipText("Every character in this world at once, on the world map");
 		fleet.addActionListener(e -> actions.fleet());
 		JButton bank = new JButton("Bank");
 		bank.setFont(smallFont);
 		bank.setFocusable(false);
+		bank.setMargin(new Insets(2, 6, 2, 6));
 		bank.setToolTipText("Every bank of your characters in this world as one");
 		bank.addActionListener(e -> actions.bank());
 		JPanel buttons = new JPanel(new GridLayout(1, 2, 2, 0));
 		buttons.setOpaque(false);
 		buttons.add(fleet);
 		buttons.add(bank);
-		JPanel top = new JPanel(new BorderLayout());
+		JPanel top = new JPanel(new BorderLayout(GAP, 0)); // the title and the buttons side by side, a gap between
+		top.setName("header");
 		top.setOpaque(false);
 		top.setBorder(new EmptyBorder(0, 0, 2, 0));
 		top.add(title, BorderLayout.WEST);
@@ -283,11 +287,16 @@ class AiAgentsPanel extends PluginPanel
 		name.setFont(nameFont);
 		name.setForeground(on ? ColorScheme.BRAND_ORANGE : Color.WHITE);
 		line.add(name, BorderLayout.CENTER);
-		JLabel status = small(AiAgentsModel.fit(l.one.text, smallFm, room - name.getPreferredSize().width), color(l.one.kind));
+		// the status beside the name when it fits; a longer one whole under the name, wrapped
+		boolean beside = smallFm.stringWidth(l.one.text) <= room - name.getPreferredSize().width;
+		JLabel status = small(l.one.text, color(l.one.kind));
 		JPanel right = new JPanel();
 		right.setLayout(new BoxLayout(right, BoxLayout.X_AXIS));
 		right.setOpaque(false);
-		right.add(status);
+		if (beside)
+		{
+			right.add(status);
+		}
 		right.add(icons);
 		line.add(right, BorderLayout.EAST);
 		// the name, its status and the lit row's second line start past the skill's icon
@@ -297,6 +306,12 @@ class AiAgentsPanel extends PluginPanel
 		body.setBorder(new EmptyBorder(0, SKILL_GAP, 0, 0));
 		line.setAlignmentX(Component.LEFT_ALIGNMENT);
 		body.add(line);
+		if (!beside)
+		{
+			JLabel under = small("<html>" + String.join("<br>", escaped(AiAgentsModel.wrap(l.one.text, smallFm, room, 4))) + "</html>", color(l.one.kind));
+			under.setAlignmentX(Component.LEFT_ALIGNMENT);
+			body.add(under);
+		}
 		row.add(body, BorderLayout.CENTER);
 
 		if (on)
@@ -551,6 +566,12 @@ class AiAgentsPanel extends PluginPanel
 	private static String escape(String s)
 	{
 		return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+	}
+
+	private static List<String> escaped(List<String> lines)
+	{
+		lines.replaceAll(AiAgentsPanel::escape);
+		return lines;
 	}
 
 	// ---- icons ----

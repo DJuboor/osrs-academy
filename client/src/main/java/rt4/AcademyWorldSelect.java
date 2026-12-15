@@ -11,7 +11,9 @@ import java.util.Map;
  * side by side) with OSRS's own sprites from its cache (resources/academy/worldselect: sl_back, sl_flags, sl_stars,
  * sl_arrows). OSRS's layout and arithmetic: the top bar's gradients, "Select a world" in black on the gold one, the stars'
  * legend, World / Players / Location / Type each with its two sort arrows, Cancel in its black box; under it the worlds
- * as pills, column after column, as many rows as the count needs and centred, as OSRS lays them out.
+ * as pills, column after column, as many rows as the count needs and centred, as OSRS lays them out. The bar is the
+ * canvas's top at any size: its gradients the canvas's width, the title at its left and Cancel at its right, the
+ * headers over the worlds, which are centred under it.
  *
  * Our pill is OSRS's longer: its gold or coloured end with the number in black, the flag, then the black well, longer
  * to hold the world's activity, its players and the star. The colours are OSRS's world types: members gold (free silver),
@@ -40,6 +42,9 @@ public final class AcademyWorldSelect {
 	private static final String[] BACKS = {"back-members", "back-free", "back-speedrun", "back-beta"};
 	private static final int WHITE = 0xffffff;
 
+	/** How far the canvas runs right of the list's 766 px frame, as drawn last: Cancel stands that much further right; and
+	 *  how far the worlds sit lower, centred in a canvas taller than the frame. */
+	static int right, down;
 	/** Whether the list shows (over the title screen). */
 	static volatile boolean open;
 	/** The column it is sorted by, and which way. */
@@ -272,21 +277,27 @@ public final class AcademyWorldSelect {
 		}
 	}
 
-	/** The list over the whole canvas, its 766x503 layout at (ox, oy); [mx], [my] the mouse in that frame. */
-	static void draw(int ox, int oy, int mx, int my) {
+	/**
+	 * The list over the whole canvas, its 766x503 layout at (ox, 0): the bar along the canvas's top whatever its size,
+	 * the title at its left edge and Cancel at its right; [mx], [my] the mouse in that frame.
+	 */
+	static void draw(int ox, int mx, int my) {
 		if (!reading && System.currentTimeMillis() - readAt > AGAIN_MS) {
 			read();
 		}
 		load();
 		SoftwareRaster.clear();
-		// the top bar, as OSRS's
-		gradient(ox, oy, TITLE_W, BAR_H, 0xbd9839, 0x8b6608);
-		gradient(ox + TITLE_W, oy, W - TITLE_W, BAR_H, 0x4f4f4f, 0x292929);
-		Fonts.b12Full.renderCenter(text("Select a world"), ox + 62, oy + 15, 0x000000, -1);
-		starOn.render(ox + 140, oy + 1);
-		Fonts.p11Full.renderLeft(text("Favourite world"), ox + 152, oy + 10, WHITE, -1);
-		starOff.render(ox + 140, oy + 12);
-		Fonts.p11Full.renderLeft(text("Click a star to favourite"), ox + 152, oy + 21, WHITE, -1);
+		int oy = 0;
+		right = Math.max(0, SoftwareRaster.width - ox - W);
+		down = Math.max(0, (SoftwareRaster.height - H) / 2);
+		// the top bar, as OSRS's, the canvas's width
+		gradient(0, oy, TITLE_W, BAR_H, 0xbd9839, 0x8b6608);
+		gradient(TITLE_W, oy, Math.max(W, SoftwareRaster.width) - TITLE_W, BAR_H, 0x4f4f4f, 0x292929);
+		Fonts.b12Full.renderCenter(text("Select a world"), 62, oy + 15, 0x000000, -1);
+		starOn.render(140, oy + 1);
+		Fonts.p11Full.renderLeft(text("Favourite world"), 152, oy + 10, WHITE, -1);
+		starOff.render(140, oy + 12);
+		Fonts.p11Full.renderLeft(text("Click a star to favourite"), 152, oy + 21, WHITE, -1);
 		for (int i = 0; i < HEADS.length; i++) {
 			int hx = ox + HEAD_X[i];
 			// OSRS lights the down arrow for a column sorted ascending (the numbers grow down the list), the up one descending
@@ -294,19 +305,20 @@ public final class AcademyWorldSelect {
 			arrows[sortBy == i && ascending ? 3 : 1].render(hx + 15, oy + 4);
 			Fonts.b12Full.renderLeft(text(HEADS[i]), hx + 32, oy + 17, WHITE, -1);
 		}
-		SoftwareRaster.fillRect(ox + CANCEL_X, oy + CANCEL_Y, CANCEL_W, CANCEL_H, 0x000000);
-		Fonts.p11Full.renderCenter(text("Cancel"), ox + CANCEL_X + CANCEL_W / 2, oy + 16, WHITE, -1);
+		int cx = ox + CANCEL_X + right;
+		SoftwareRaster.fillRect(cx, oy + CANCEL_Y, CANCEL_W, CANCEL_H, 0x000000);
+		Fonts.p11Full.renderCenter(text("Cancel"), cx + CANCEL_W / 2, oy + 16, WHITE, -1);
 		// the worlds
 		List<AcademyHop.HopWorld> list = listed(AcademyHop.worlds(), AcademyHop.currentWorld(), sortBy, ascending);
 		if (list.isEmpty()) {
-			Fonts.b12Full.renderCenter(text(reading ? "Reading the world list..." : "The world list didn't answer."), ox + W / 2, oy + H / 2, WHITE, -1);
+			Fonts.b12Full.renderCenter(text(reading ? "Reading the world list..." : "The world list didn't answer."), ox + W / 2, oy + down + H / 2, WHITE, -1);
 			return;
 		}
 		int[] g = grid(list.size());
-		int hover = pillAt(mx, my, list.size());
+		int hover = pillAt(mx, my - down, list.size());
 		for (int i = 0; i < list.size() && i < g[0] * g[1]; i++) {
 			AcademyHop.HopWorld w = list.get(i);
-			drawPill(w, ox + pillX(i, g), oy + pillY(i, g), i == hover && w.players >= 0);
+			drawPill(w, ox + pillX(i, g), oy + down + pillY(i, g), i == hover && w.players >= 0);
 		}
 	}
 
@@ -324,7 +336,7 @@ public final class AcademyWorldSelect {
 	 * (returned, by id; 0 for anything else). A world not answering is not picked.
 	 */
 	static int click(int x, int y) {
-		if (x >= CANCEL_X && x < CANCEL_X + CANCEL_W && y >= CANCEL_Y && y < CANCEL_Y + CANCEL_H) {
+		if (x >= CANCEL_X + right && x < CANCEL_X + right + CANCEL_W && y >= CANCEL_Y && y < CANCEL_Y + CANCEL_H) {
 			open = false;
 			return 0;
 		}
@@ -334,12 +346,12 @@ public final class AcademyWorldSelect {
 			return 0;
 		}
 		List<AcademyHop.HopWorld> list = listed(AcademyHop.worlds(), AcademyHop.currentWorld(), sortBy, ascending);
-		int i = pillAt(x, y, list.size());
+		int i = pillAt(x, y - down, list.size());
 		if (i < 0) {
 			return 0;
 		}
 		AcademyHop.HopWorld w = list.get(i);
-		if (onStar(i, x, y, list.size())) {
+		if (onStar(i, x, y - down, list.size())) {
 			AcademyLogout.setFavourite(w.id, !AcademyLogout.favourite(w.id));
 			return 0;
 		}

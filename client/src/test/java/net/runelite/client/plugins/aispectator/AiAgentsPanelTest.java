@@ -105,6 +105,49 @@ public class AiAgentsPanelTest
 		}
 		layout(panel);
 		assertTrue("an icon per button", check(panel).size() - skills.size() > 20);
+
+		// the header: "Agents", then Fleet view and Bank, side by side and clear of each other
+		Component title = find(panel, JLabel.class, "Agents");
+		Rectangle t = SwingUtilities.convertRectangle(title.getParent(), title.getBounds(), panel);
+		for (String b : new String[] {"Fleet view", "Bank"})
+		{
+			javax.swing.JButton button = find(panel, javax.swing.JButton.class, b);
+			Rectangle r = SwingUtilities.convertRectangle(button.getParent(), button.getBounds(), panel);
+			assertTrue(b + " " + r + " clear of the title " + t, !r.intersects(t));
+			assertTrue(b + " inside the panel", r.x + r.width <= PluginPanel.PANEL_WIDTH - PluginPanel.BORDER_OFFSET);
+			assertTrue(b + " whole", button.getPreferredSize().width <= r.width);
+		}
+
+		// an action line is whole: under its name, wrapped, never cut; the game's colour tags are not shown
+		for (JLabel l : labels(panel))
+		{
+			String text = l.getText() == null ? "" : l.getText();
+			assertTrue(text, !text.contains("col="));
+			if (text.contains("Graveyard"))
+			{
+				assertTrue("the whole line: " + text, text.contains("Shadows") && !text.contains(AiAgentsModel.ELLIPSIS));
+			}
+		}
+	}
+
+	private static <T extends Component> T find(Container c, Class<T> type, String text)
+	{
+		for (Component k : c.getComponents())
+		{
+			if (type.isInstance(k) && (k instanceof JLabel ? text.equals(((JLabel) k).getText()) : text.equals(((javax.swing.AbstractButton) k).getText())))
+			{
+				return type.cast(k);
+			}
+			if (k instanceof Container)
+			{
+				T found = find((Container) k, type, text);
+				if (found != null)
+				{
+					return found;
+				}
+			}
+		}
+		return null;
 	}
 
 	/** Every label inside the panel and whole, the long ones cut to fit, no text over an icon; the icons' places. */
@@ -156,7 +199,7 @@ public class AiAgentsPanelTest
 		v.account = "kestrel";
 		v.own = Arrays.asList(ch("kestrel", "Express", 6, "offline", null, null), ch("kestrel", "Normal", 5, "offline", null, null),
 			ch("kestrel", "Beta", 9, "running", null, "testing the bank presets on Beta after the last update to the deposit boxes"),
-			ch("bartholomew_the_brave", "Express", 6, "running", null, "killing green dragons in the Wilderness north of the Graveyard of Shadows"),
+			ch("bartholomew_the_brave", "Express", 6, "running", null, "<col=00ff00>killing green dragons</col> in the Wilderness north of the Graveyard of Shadows"),
 			ch("bartholomew_the_brave", "Normal", 5, "offline", null, null),
 			ch("mirela", "Normal", 5, "paused", null, "paused: waiting at the Grand Exchange for a buy offer of yew logs to fill"));
 		v.agents = Arrays.asList(
