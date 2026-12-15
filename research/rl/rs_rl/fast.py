@@ -2334,8 +2334,9 @@ class FastZuk(FastPvM):
 
     def make_env(self, les: dict) -> KernelZukEnv:
         a = self.args
+        from .grade import JAD_ARGS
         waves = [int(w) for w in a.zuk_waves.split("-")]
-        run = {"wave": [waves[0], waves[-1]]} if a.zuk_run == "inferno" else {}
+        run = JAD_ARGS | {"wave": [waves[0], waves[-1]]} if a.zuk_run == "inferno" else {}  # the run at the Bench's dials
         return KernelZukEnv(a.boss_agents, a.zuk_run, self.full, self.reset_args() | run | {"cover": a.zuk_cover, "late": a.zuk_late, "set": a.zuk_set, "weak": a.zuk_weak},
                             threads=a.zuk_kernel)
 
@@ -2378,6 +2379,8 @@ class FastZuk(FastPvM):
         cover = a.zuk_cover * min(1.0, max(0.0, 1.0 - float(np.mean(early)) / a.zuk_anneal)) if early else a.zuk_cover
         self.g.env.starts(cover, a.zuk_late, a.zuk_set, a.zuk_weak)
         by = {k: [r for r in rs if r["start"] == i] for i, k in enumerate(("arena", "cover", "late_open", "late", "set", "set_weak", "late_weak"))}
+        if a.zuk_run == "inferno":  # the run's waves cleared an episode, from its drawn start
+            return {"waves_cleared": round(float(np.mean([r["waves_cleared"] for r in rs])), 2) if rs else 0.0}
         return {"starts": {"cover_share": round(cover, 4), "late_share": a.zuk_late, "set_share": a.zuk_set, "weak_share": a.zuk_weak} | {k: {"episodes": len(v), "kills": round(float(np.mean([r["kills"] for r in v])), 3),
                 "died": round(float(np.mean([bool(r.get("died")) for r in v])), 3), "goal_dealt": round(float(np.mean([1.0 - r["goal_left"] for r in v])), 4)} for k, v in by.items() if v}}
 

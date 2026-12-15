@@ -409,6 +409,8 @@ class Player:
                 row["lesson_bosses"], passing = sub.next_lesson(update)
                 if passing:
                     row["lesson_passed"] = passing
+            if isinstance(sub, FastZuk) and a.zuk_run == "inferno":
+                row |= sub.curriculum()  # the run's waves cleared
             return row
         ticks = [s for _, _, s in g.results[-a.window:]]
         row = {"samples_total": sub.samples[g.name], g.name: g.stats(a.window), "fight_ticks": round(float(np.mean(ticks)), 1) if ticks else None,
