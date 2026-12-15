@@ -372,10 +372,21 @@ public class Projectile {
 	 * @param p The projectile.
 	 */
 	public static void send(Projectile p) {
-		RegionManager.getRegionChunk(p.getSourceLocation()).flag(new ProjectileUpdateFlag(p));
-		platform.live.LeagueReplays.projectile(p); // academy: a League replay keeps the projectiles its scene's clients see
-		platform.live.Fights.projectile(p); // academy: and a recorded fight's replay those its fighters send or take
-		platform.live.LiveMap.projectile(p); // academy: and the website's live map, every one
+		// a copy as it is aimed now: a spell keeps one projectile for every caster and its packet is written at the
+		// tick's end, so a later cast of it this tick would re-aim this one
+		Projectile own = p.aimed();
+		RegionManager.getRegionChunk(own.getSourceLocation()).flag(new ProjectileUpdateFlag(own));
+		platform.live.LeagueReplays.projectile(own); // academy: a League replay keeps the projectiles its scene's clients see
+		platform.live.Fights.projectile(own); // academy: and a recorded fight's replay those its fighters send or take
+		platform.live.LiveMap.projectile(own); // academy: and the website's live map, every one
+	}
+
+	/** A copy of this projectile as it is aimed now, which no later transform touches. */
+	private Projectile aimed() {
+		Projectile c = new Projectile(sourceLocation, endLocation, projectileId, startHeight, endHeight, startDelay, speed, angle, distance);
+		c.source = source;
+		c.victim = victim;
+		return c;
 	}
 
 	/**
