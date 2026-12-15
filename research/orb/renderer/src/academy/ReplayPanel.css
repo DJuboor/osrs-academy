@@ -507,3 +507,13 @@
 .rp-line-fighter .sp-bar {
     flex: 1;
 }
+
+/* Prev, Back and Next: one row of one height, however narrow the box */
+.rp-steps {
+    align-items: stretch;
+}
+
+.rp-steps .live-button {
+    min-width: 0;
+    white-space: nowrap;
+}

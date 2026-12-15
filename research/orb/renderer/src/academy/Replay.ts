@@ -5,7 +5,7 @@
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (the orb's two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
-import { vec4 } from "gl-matrix";
+import { vec3, vec4 } from "gl-matrix";
 
 import { MapViewer } from "../mapviewer/MapViewer";
 import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
@@ -487,6 +487,8 @@ export class Replay {
     /** The projectiles in flight, and whom each flies at. */
     private flying: { p: Projectile; at?: string; from?: string; level: number }[] = [];
     private fovWas = 90;
+    /** The camera as the replay found it (the live map's view), put back when it stops. */
+    private camWas?: { pos: vec3; pitch: number; yaw: number };
     private roofWas?: number;
     /** On a jump, the splats the ticks before it left (hitsBefore), for the ones the tick shown draws. */
     private carried?: Map<string, { hits: Hit[]; hitAt: number }>;
@@ -595,7 +597,9 @@ export class Replay {
     }
 
     start(): void {
-        this.fovWas = this.mapViewer.camera.fov;
+        const cam = this.mapViewer.camera;
+        this.fovWas = cam.fov;
+        this.camWas = { pos: vec3.clone(cam.pos), pitch: cam.pitch, yaw: cam.yaw };
         this.renderer.academyLive = this;
         this.renderer.academyHoldMaps = true; // until the camera stands at the fight: its squares load first
         window.addEventListener("keydown", this.onKey);
@@ -610,8 +614,15 @@ export class Replay {
         if (this.renderer.academyLive === this) this.renderer.academyLive = undefined;
         this.renderer.academyHoldMaps = false;
         this.renderer.academyTurnOnly = false;
-        this.mapViewer.camera.fov = this.fovWas;
-        this.mapViewer.camera.updated = true;
+        const cam = this.mapViewer.camera;
+        cam.fov = this.fovWas;
+        if (this.camWas) {
+            vec3.copy(cam.pos, this.camWas.pos);
+            cam.pitch = this.camWas.pitch;
+            cam.yaw = this.camWas.yaw;
+            cam.updatedPosition = true;
+        }
+        cam.updated = true;
         window.removeEventListener("keydown", this.onKey);
         window.removeEventListener("keyup", this.onKey);
         window.removeEventListener("blur", this.onBlur);
