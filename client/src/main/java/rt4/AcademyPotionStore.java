@@ -132,8 +132,12 @@ public final class AcademyPotionStore {
 		toggle.hidden = face.hidden = icon.hidden = !has;
 		AcademyBank.Layout l = AcademyBank.layout(); // the bar's last button, or fixed mode's on the tab row
 		boolean bar = l.potionsY == AcademyBank.BAR_Y; // a bar's face, smaller; fixed mode's on the tab row is full size
-		int size = bar ? AcademyBank.SMALL : AcademyBankWorn.BUTTON;
-		AcademyBankWorn.button(face, icon, toggle, l.potionsX + (AcademyBankWorn.BUTTON - size) / 2, bar ? AcademyBank.BAR_TOP + all[ROOT].baseHeight - 334 : l.potionsY, size);
+		if (bar) {
+			AcademyBankWorn.barButton(face, icon, toggle, l.potionsX, all[ROOT].baseHeight - 334);
+		} else {
+			icon.width = icon.baseWidth = icon.height = icon.baseHeight = 28;
+			AcademyBankWorn.button(face, icon, toggle, l.potionsX, l.potionsY, AcademyBankWorn.BUTTON, AcademyBankWorn.BUTTON);
+		}
 		AcademyOsrsUi.face(STORE_FACE, STORE_W, STORE_H, s -> AcademyOsrsUi.nine(s, new int[] {1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149}, 0));
 		back.hidden = panel.hidden = !open;
 		if (open != wasOpen) {
