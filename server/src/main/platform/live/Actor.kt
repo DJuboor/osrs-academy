@@ -4,6 +4,7 @@ import core.game.node.entity.player.Player
 import core.game.world.repository.Repository
 import platform.agent.AgentSession
 import platform.agent.Copilot
+import platform.accounts.Characters
 
 /**
  * Who is at a character's controls, the one classification the page filters and tags by. Every row the page gets
@@ -27,22 +28,46 @@ object Actor {
         else -> PERSON
     }
 
-    /** Who is playing now, by kind (/api/world's `actors`): people at a client, co-pilots (a person's character with an
-     *  LLM at the controls), residents (the world's LLM agents), players' own AIs playing with no client (PlayerMcp),
-     *  RL agents (the Duel Arena's and the Group Finder's trained fighters) and scripted bots. */
-    fun counts(players: Iterable<Player?> = Repository.players): Map<String, Int> {
-        val n = linkedMapOf("people" to 0, "copilots" to 0, "residents" to 0, "own" to 0, "rl" to 0, "bots" to 0)
-        for (p in players) if (p != null && p.isActive) kind(p).let { k -> n[k] = n.getValue(k) + 1 }
+    /** Who is playing now, by kind (/api/world's `actors`, the map's counts): `humans`, the people at a game client or
+     *  watching one of their characters in one (Watch), each once however many characters and AIs they have; and the
+     *  characters by [kind]: `ai`, `rl` and `bots` (a character at a client with its co-pilot playing is an AI's, its
+     *  person a human). */
+    fun counts(players: Iterable<Player?> = Repository.players, watchers: Iterable<Watch.Watcher> = Watch.watchers()): Map<String, Int> {
+        val n = linkedMapOf(HUMANS to 0, AI to 0, RL to 0, BOTS to 0)
+        val humans = HashSet<String>()
+        for (p in players) if (p != null && p.isActive) {
+            val k = kind(p)
+            if (k != HUMANS) n[k] = n.getValue(k) + 1
+            if (!p.isArtificial && p.session !is AgentSession) humans.add(Characters.accountOf(p))
+        }
+        for (w in watchers) if (w.session.isActive) humans.add(w.account)
+        n[HUMANS] = humans.size
         return n
     }
 
-    /** Which of [counts]' kinds plays [p]. */
+    const val HUMANS = "humans"
+    const val AI = "ai"
+    const val RL = "rl"
+    const val BOTS = "bots"
+
+    /**
+     * Which of [counts]' kinds plays the character [p]: `rl` our RL model (the arena's fighters, a seat the seat server
+     * plays this tick, a fight a player's AI handed to the policy, and the world's own characters logged in with the RL
+     * password: the wall's champions, the env's, the Group Finder's members, the Ladder's model anchor); `bots` the world's
+     * scripted bots and the Ladder's other house characters (its scripted anchor, the Bench bots); `ai` a character the
+     * agent layer plays (a resident, a player's own AI or script) or a co-pilot holds; else `humans`, a person at a client.
+     */
     fun kind(p: Player): String = when {
-        platform.rl.Duel.arenaCharacter(p) -> "rl"
-        p.isArtificial -> "bots"
-        p.session is AgentSession -> if (platform.agent.PlayerMcp.headless(p.username)) "own" else "residents"
-        Copilot.session(p.username)?.state == "running" -> "copilots"
-        else -> "people"
+        platform.rl.Duel.arenaCharacter(p) || platform.rl.Seats.driven(p) ||
+            platform.agent.Fights.sessions[Live.key(p.username)]?.let { it.ended == null && it.policy } == true -> RL
+        p.isArtificial -> BOTS
+        p.session is AgentSession -> when {
+            platform.agent.Agents.get(p.username)?.byWorld != true -> AI
+            Ladder.house(p.username) && Ladder.anchorOf(Live.key(p.username))?.id != Ladder.MODEL -> BOTS
+            else -> RL
+        }
+        Copilot.session(p.username)?.state == "running" -> AI
+        else -> HUMANS
     }
 
     /** By name: as it plays now when online; offline, a name that has been an agent is a resident and any other a

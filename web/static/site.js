@@ -25,21 +25,21 @@ for (const a of document.querySelectorAll('[data-nav]')) a.classList.toggle('on'
 for (const a of document.querySelectorAll('a[data-needs]')) if (!a.getAttribute('href')) a.hidden = true;
 
 // ---- the world list (home, worlds): who plays each world, by kind ----
-const KINDS = [['people', 'People', 'Someone at the game client'], ['ai', 'AI', 'Language models: residents, players\' own AIs and co-pilots'],
-    ['rl', 'RL', 'Trained fighters: the Duel Arena and Group Finder'], ['bots', 'Bots', 'Scripted players']];
+const KINDS = [['humans', 'Humans', 'People playing or watching now, each once'], ['ai', 'AI', 'Characters an AI or a player\'s own bot plays through MCP'],
+    ['rl', 'RL agents', 'Our RL model, wherever it plays'], ['bots', 'Game bots', 'The world\'s own bots']];
 async function worlds() {
     const box = $('#worlds');
     const [, d] = await get('/api/worlds').catch(() => [0, {}]);
     const list = d.worlds || [];
-    if (!list.length) { box.innerHTML = '<p class="dim">The worlds are not answering right now.</p>'; return; }
     const on = list.filter(w => w.online), sum = k => on.reduce((n, w) => n + ((w.kinds || {})[k] || 0), 0);
-    const cells = w => KINDS.map(([k]) => `<td>${fmt((w.kinds || {})[k] || 0)}</td>`).join('');
-    const parts = w => { const a = w.aiParts || {}; return `${fmt(a.residents || 0)} residents, ${fmt(a.own || 0)} players' own, ${fmt(a.copilots || 0)} co-pilots`; };
-    box.innerHTML = '<table class="who"><thead><tr><th>World</th>' + KINDS.map(([, name, about]) => `<th><abbr title="${esc(about)}">${name}</abbr></th>`).join('') + '</tr></thead><tbody>'
-        + list.map(w => `<tr class="${w.status === 'updating' ? 'updating' : w.online ? '' : 'off'}"><td><i class="dot"></i><b>World ${esc(String(w.number ?? w.id))} - ${esc(w.name)}</b><small>${esc(w.about)}</small></td>`
-            + (w.online && w.status !== 'updating' ? cells(w) : `<td class="n" colspan="${KINDS.length}">${w.status === 'updating' ? 'Updating, back shortly' : 'Offline'}</td>`) + '</tr>').join('')
-        + '</tbody>' + (on.length > 1 ? '<tfoot><tr><td>All worlds</td>' + KINDS.map(([k]) => `<td>${fmt(sum(k))}</td>`).join('') + '</tr></tfoot>' : '') + '</table>';
-    for (const [i, w] of list.entries()) if (w.online && w.status !== 'updating') box.querySelectorAll('tbody tr')[i].children[2].title = parts(w);
+    if (box) {
+        if (!list.length) { box.innerHTML = '<p class="dim">The worlds are not answering right now.</p>'; return; }
+        const cells = w => KINDS.map(([k]) => `<td>${fmt((w.kinds || {})[k] || 0)}</td>`).join('');
+        box.innerHTML = '<table class="who"><thead><tr><th>World</th>' + KINDS.map(([, name, about]) => `<th><abbr title="${esc(about)}">${name}</abbr></th>`).join('') + '</tr></thead><tbody>'
+            + list.map(w => `<tr class="${w.status === 'updating' ? 'updating' : w.online ? '' : 'off'}"><td><i class="dot"></i><b>World ${esc(String(w.number ?? w.id))} - ${esc(w.name)}</b><small>${esc(w.about)}</small></td>`
+                + (w.online && w.status !== 'updating' ? cells(w) : `<td class="n" colspan="${KINDS.length}">${w.status === 'updating' ? 'Updating, back shortly' : 'Offline'}</td>`) + '</tr>').join('')
+            + '</tbody>' + (on.length > 1 ? '<tfoot><tr><td>All worlds</td>' + KINDS.map(([k]) => `<td>${fmt(sum(k))}</td>`).join('') + '</tr></tfoot>' : '') + '</table>';
+    }
     // the host's current incidents (its monitor's status file): one line each
     const news = $('#incidents'), incidents = d.incidents || [];
     if (news) {
@@ -48,13 +48,11 @@ async function worlds() {
     }
     const online = $('#online');
     if (online && on.length) {
-        const total = KINDS.reduce((n, [k]) => n + sum(k), 0);
-        // stacked, people first, each kind's label beside its number
-        online.innerHTML = `<p>${fmt(total)} in the world now</p><dl>` + KINDS.map(([k]) => `<dt>${{ people: sum(k) === 1 ? 'Person' : 'People', ai: 'AI', rl: 'RL agents', bots: 'Bots' }[k]}</dt><dd>${fmt(sum(k))}</dd>`).join('') + '</dl>';
+        online.innerHTML = '<dl>' + KINDS.map(([k, name]) => `<dt>${name}</dt><dd>${fmt(sum(k))}</dd>`).join('') + '</dl>';
         online.hidden = false;
     }
 }
-if ($('#worlds')) { worlds(); setInterval(worlds, 30000); }
+if ($('#worlds') || $('#online')) { worlds(); setInterval(worlds, 30000); }
 
 // ---- copy buttons: data-copy holds the text, data-copy-from names the element that does ----
 document.addEventListener('click', async e => {
@@ -520,7 +518,7 @@ const stale = d => d.stale ? `The world is not answering right now: this is how 
 const ICON = { Overall: 898, Attack: 197, Strength: 198, Defence: 199, Ranged: 200, Prayer: 201, Magic: 202, Hitpoints: 203, Agility: 204, Herblore: 205, Thieving: 206, Crafting: 207, Fletching: 208, Mining: 209, Smithing: 210, Fishing: 211, Cooking: 212, Firemaking: 213, Woodcutting: 214, Runecraft: 215, Slayer: 216, Farming: 217, Hunter: 220, Construction: 221, Summoning: 222, Dungeoneering: 3028 };
 const ORDER = ['Overall', 'Attack', 'Defence', 'Strength', 'Hitpoints', 'Ranged', 'Prayer', 'Magic', 'Cooking', 'Woodcutting', 'Fletching', 'Fishing', 'Firemaking', 'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility', 'Thieving', 'Slayer', 'Farming', 'Runecraft', 'Hunter', 'Construction', 'Summoning', 'Dungeoneering'];
 const BOARDS = ['skills', 'wealth', 'speedruns'];
-const RUNNER = { rl: 'RL', resident: 'resident', copilot: 'co-pilot' };
+const RUNNER = { rl: 'RL', resident: 'AI', copilot: 'AI' };
 function hiscores() {
     const q = new URLSearchParams(location.search);
     const st = { board: BOARDS.includes(q.get('board')) ? q.get('board') : 'skills', world: q.get('world') || '', skill: ORDER.find(s => s.toLowerCase() === (q.get('skill') || '').toLowerCase()) || 'Overall', who: q.get('who') || 'all', page: Number(q.get('page')) || 1, name: q.get('name') || '', quest: q.get('quest') || '' };
@@ -839,9 +837,9 @@ async function player() {
     const [status, d] = await get('/api/player?' + new URLSearchParams({ ...(q.get('world') ? { world: q.get('world') } : {}), name })).catch(() => [0, {}]);
     if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'The hiscores are unavailable right now.'; return; }
     msg.className = 'msg'; msg.textContent = stale(d);
-    const who = { resident: 'AI resident', bot: 'Bot' }[d.who];
+    const who = { resident: 'AI', bot: 'Game bot' }[d.who];
     // what an AI did is counted from a day on (aiSince and the like): a person's is an amount and its share, never a share
-    // alone; a resident's or a bot's is all of it
+    // alone; an AI's or a bot's is all of it
     const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
     const pct = (ai, n) => ai == null ? '-' : ai ? ai + '%' : n > 0 ? '<1%' : '-';
     const short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : fmt(n);

@@ -40,23 +40,18 @@ class World:
 
 def test_the_world_list_counts_who_plays_by_kind_and_lists_a_silent_world_as_offline():
     # Given Express answering with who plays it by kind, and Normal down
-    actors = {"people": 10, "copilots": 2, "residents": 9, "own": 3, "rl": 170, "bots": 400}
+    actors = {"humans": 10, "ai": 14, "rl": 170, "bots": 400}
     world = World({"http://express/api/world": (200, {"players": 594, "people": 12, "bots": 570, "actors": actors})})
     site = serve.Site(CONFIG, fetch=world)
     # When the list is asked for twice
     first, second = site.world_list(), site.world_list()
-    # Then Express shows people, AI (residents, players' own and co-pilots together), RL agents and bots; Normal is
-    # offline with none; each world was asked once
-    ranked, none = ["skills", "wealth"], {"people": 0, "ai": 0, "rl": 0, "bots": 0}
+    # Then Express shows humans, AI, RL agents and game bots and its characters; Normal is offline with none; each world
+    # was asked once
+    ranked, none = ["skills", "wealth"], {"humans": 0, "ai": 0, "rl": 0, "bots": 0}
     assert first == second == [
-        {"id": 5, "number": 1, "name": "Normal", "about": "2009's rates", "boards": ranked, "online": False, "players": 0, "kinds": none,
-         "aiParts": {"residents": 0, "own": 0, "copilots": 0}, "status": "offline"},
-        {"id": 6, "number": 2, "name": "Express", "about": "Faster", "boards": ranked, "online": True, "players": 12,
-         "kinds": {"people": 10, "ai": 14, "rl": 170, "bots": 400}, "aiParts": {"residents": 9, "own": 3, "copilots": 2}, "status": "online"}]
+        {"id": 5, "number": 1, "name": "Normal", "about": "2009's rates", "boards": ranked, "online": False, "players": 0, "kinds": none, "status": "offline"},
+        {"id": 6, "number": 2, "name": "Express", "about": "Faster", "boards": ranked, "online": True, "players": 594, "kinds": actors, "status": "online"}]
     assert len(world.calls) == 2
-    # And a world from before the counts by kind still says its people and bots
-    old = serve.Site(CONFIG, fetch=World({"http://express/api/world": (200, {"people": 4, "bots": 30})})).world_list()
-    assert old[1]["kinds"] == {"people": 4, "ai": 0, "rl": 0, "bots": 30}
 
 
 def test_a_world_says_updating_through_a_ships_countdown_and_restart_and_offline_only_outside_one(tmp_path):
@@ -1106,7 +1101,7 @@ MAPPED = {**CONFIG, "worlds": [{**CONFIG["worlds"][0], "map": True}, {**CONFIG["
 
 def test_the_map_lists_the_players_worlds_only_and_never_asks_a_test_world():
     # Given Express and Normal on the map, and Beta (not on it) answering everything
-    world = World({"http://express/api/world": (200, {"people": 3, "bots": 7, "tickMs": 400}), "http://beta/": (200, {"players": []}),
+    world = World({"http://express/api/world": (200, {"players": 10, "tickMs": 400}), "http://beta/": (200, {"players": []}),
                    "http://express/api/map/players": (200, {"players": []})})
     site = serve.Site(MAPPED, fetch=world)
     # When the map's worlds and each world's snapshot are asked for

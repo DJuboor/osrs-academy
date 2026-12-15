@@ -8,6 +8,8 @@ import core.game.container.impl.EquipmentContainer
 import core.game.node.item.Item
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
+import platform.agent.Agent
+import platform.agent.Agents
 import platform.agent.Mcp
 import org.json.simple.JSONValue
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -36,15 +38,29 @@ class LiveTests {
         val served: Unit by lazy { Live.register(); Mcp.start(0); platform.agent.AgentLayer().startup() }
     }
 
-    /** /api/world's `actors`: who is playing, by kind (the website's breakdown). */
+    /** /api/world's `actors`: who is playing, by kind (the website's breakdown). Humans are people, each once however
+     *  many of their characters are at a client or played by their AI; AI, RL agents and game bots are characters. */
     @Test
     fun theWorldCountsWhoIsPlayingByKind() {
-        TestUtils.getMockPlayer("count person").use { person -> TestUtils.getMockPlayer("count bot", isBot = true).use { bot ->
-            TestUtils.getMockPlayer("count rl", isBot = true).use { rl ->
-                rl.setAttribute(platform.rl.Duel.ARENA, true)
-                assertEquals(mapOf("people" to 1, "copilots" to 0, "residents" to 0, "own" to 0, "rl" to 1, "bots" to 1), Actor.counts(listOf(person, bot, rl, null)))
-            }
-        } }
+        val mocks = listOf("count person", "count alt", "count own ai", "count resident", "count bot", "count rl", "anchor_bot", "anchor_model", "rl_gf1")
+            .map { TestUtils.getMockPlayer(it, isBot = it == "count bot") }
+        val (person, alt, ownAi) = mocks
+        val bot = mocks[4]; val rl = mocks[5]
+        val agents = listOf("anchor_bot", "anchor_model", "rl_gf1")
+        try {
+            for (p in listOf(person, alt, ownAi)) p.setAttribute("characters:account", "count_person")
+            for (p in mocks.drop(2)) if (p !== bot) p.details.session = platform.agent.AgentSession(p.username) // the agent layer's
+            for (a in agents) Agents.online[a] = Agent(a).also { it.byWorld = true }
+            rl.setAttribute(platform.rl.Duel.ARENA, true)
+            // a person with two clients and their own AI is one human; the AIs are their own AI and a resident; the RL
+            // agents are the arena's fighter, the Ladder's model anchor and a Group Finder member; the game bots are a
+            // scripted bot and the Ladder's scripted anchor
+            assertEquals(mapOf("humans" to 1, "ai" to 2, "rl" to 3, "bots" to 2), Actor.counts(mocks + null, watchers = emptyList()))
+            assertEquals(listOf("humans", "humans", "ai", "ai", "bots", "rl", "bots", "rl", "rl"), mocks.map(Actor::kind))
+        } finally {
+            agents.forEach { Agents.online.remove(it) }
+            mocks.forEach { it.close() }
+        }
     }
 
     @Test
