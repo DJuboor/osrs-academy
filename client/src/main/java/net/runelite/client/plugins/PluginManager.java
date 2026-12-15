@@ -90,6 +90,7 @@ public class PluginManager
 		net.runelite.client.plugins.bugreport.BugReportPlugin.class,
 		net.runelite.client.plugins.bettershiftdrop.BetterShiftDropPlugin.class,
 		net.runelite.client.plugins.escclose.EscClosePlugin.class,
+		net.runelite.client.plugins.unlockfps.UnlockFpsPlugin.class, // academy: Unlock FPS (rt4.AcademyFps)
 		net.runelite.client.plugins.interfacedebug.InterfaceDebugPlugin.class,
 		net.runelite.client.plugins.overheaddebug.OverheadDebugPlugin.class,
 		net.runelite.client.plugins.varplog.VarpLogPlugin.class

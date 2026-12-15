@@ -40,6 +40,8 @@ import java.net.Socket;
  *   worlds <spec>|off      the world list as given (id|number|name|activity|players|flags;...), held until off
  *   agents <json>|off      the Agents panel's answer as given (the world's JSON), held until off
  *   update                 ask now for a newer client (AcademyUpdate), not at the next ten minutes
+ *   plugin <name> [on|off] a plugin switched by its name, as its switch in the side panel; bare: whether it is on
+ *   config <group> <key> <value>   a plugin's setting (the rest of the line)
  *
  * Each command answers one line: "ok", a value, or "err <message>".
  */
@@ -633,6 +635,46 @@ public final class AcademyDriver {
 				String[] parts = line.trim().split(" ", 5);
 				String value = parts.length == 5 ? parts[4] : "";
 				net.runelite.client.RuneLite.configManager().setConfiguration(a[2], "rsprofile." + a[1].toLowerCase(), a[3], value);
+				return "ok";
+			}
+			case "plugin": { // plugin <name> [on|off]: switched as the side panel's switch does
+				String rest = line.trim().substring(7).trim();
+				Boolean want = rest.endsWith(" on") ? Boolean.TRUE : rest.endsWith(" off") ? Boolean.FALSE : null;
+				String name = want == null ? rest : rest.substring(0, rest.lastIndexOf(' '));
+				net.runelite.client.plugins.PluginManager pm = net.runelite.client.RuneLite.getInstance(net.runelite.client.plugins.PluginManager.class);
+				net.runelite.client.plugins.Plugin p = null;
+				for (net.runelite.client.plugins.Plugin q : pm.getPlugins()) {
+					if (q.getName().equalsIgnoreCase(name)) {
+						p = q;
+					}
+				}
+				if (p == null) {
+					return "err no plugin " + name;
+				}
+				if (want != null) {
+					net.runelite.client.plugins.Plugin plugin = p;
+					boolean on = want;
+					AcademyRuneLite.clientThreadLater(() -> {
+						try {
+							pm.setPluginEnabled(plugin, on);
+							if (on) {
+								pm.startPlugin(plugin);
+							} else {
+								pm.stopPlugin(plugin);
+							}
+						} catch (net.runelite.client.plugins.PluginInstantiationException e) {
+							e.printStackTrace();
+						}
+					});
+					for (int i = 0; i < 300 && pm.isPluginActive(p) != on; i++) {
+						Thread.sleep(10);
+					}
+				}
+				return pm.isPluginActive(p) ? "on" : "off";
+			}
+			case "config": { // config group key value: a plugin's setting (the rest of the line)
+				String[] parts = line.trim().split(" ", 4);
+				net.runelite.client.RuneLite.configManager().setConfiguration(parts[1], parts[2], parts.length == 4 ? parts[3] : "");
 				return "ok";
 			}
 			default:

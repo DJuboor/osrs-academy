@@ -205,6 +205,7 @@ public final class ScriptRunner {
 	@OriginalMember(owner = "client!ui", name = "a", descriptor = "(IIZIII)V")
 	public static void renderGameScene(@OriginalArg(1) int height, @OriginalArg(2) boolean minimapOnly, @OriginalArg(3) int left, @OriginalArg(4) int width, @OriginalArg(5) int top) {
 		renderCycle++;
+		AcademyFps.place(); // academy: frame rate (AcademyFps: smooth between game steps)
 		AcademyHintArrows.sceneStart(); // academy: the hint arrows wait for the overlays
 		clearTileEntityCounts();
 		if (!minimapOnly) {
