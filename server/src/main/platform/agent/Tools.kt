@@ -1390,9 +1390,10 @@ object Tools {
     private fun unreachable(a: Agent, tx: Int, ty: Int): Map<String, Any?>? {
         val (here, target) = game { val p = a.player!!; p.location to Location.create(tx, ty, p.location.z) }
         if (max(abs(here.x - tx), abs(here.y - ty)) == 0 || platform.agent.nav.Nav.map?.walkable(tx, ty, here.z) != true) return null
-        val pending = game { platform.agent.nav.Nav.plan(here, target, 0, a.player) }
+        var pending: java.util.concurrent.CompletableFuture<platform.agent.nav.Plan>? = null
         // a search not answered in time is called off, not left to run for nobody in the planner's queue
-        val plan = try { pending.get(10, TimeUnit.SECONDS) } catch (e: Exception) { pending.cancel(false); return null }
+        val plan = try { game { platform.agent.nav.Nav.plan(here, target, 0, a.player) }.also { pending = it }.get(10, TimeUnit.SECONDS) }
+            catch (e: Exception) { pending?.cancel(false); return null }
         if (!plan.found) return mapOf("result" to "unreachable", "reason" to plan.reason)
         val cross = plan.legs!!.filterIsInstance<platform.agent.nav.Leg.Cross>().firstOrNull()?.edge ?: return null // walkable: just far or slow
         val c = cross.click

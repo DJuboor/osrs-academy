@@ -188,8 +188,10 @@ class Collision internal constructor(internal val planes: Array<ShortArray?>) {
              *  last call's: a copy for every route search is about 1 MB of boxed keys, held while the search waits. */
             fun safeKeys(player: core.game.node.entity.player.Player): Set<Int> {
                 val tiles = safe?.invoke(player)?.takeIf { it.isNotEmpty() } ?: return emptySet()
-                last?.let { (from, keys) -> if (from === tiles) return keys }
-                return tiles.map { it.key() }.toSet().also { last = tiles to it }
+                // one set handed for two places (the Land of Snow's) gets one set of keys, read once by PlayerView's Tiles
+                val keys = NEVER_WALKED.firstNotNullOfOrNull { n -> n.last?.takeIf { it.first === tiles }?.second } ?: tiles.map { it.key() }.toSet()
+                last = tiles to keys
+                return keys
             }
         }
         /** Whether x,y,z is within [by] tiles of a [NEVER_WALKED] place: the engine's own path to a farther waypoint can cut over one. */
