@@ -267,9 +267,26 @@ export const taskName = (arena?: string | null): string =>
 const MODEL = /^(?:claude[-_ ])?(opus|sonnet|haiku|fable)[-_ ](\d+)[-_ ](\d+)(?:@[a-z]+)?(?: v(\d+))?(?: (\d+))?$/i;
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
-/** A bot's or a seat's name said short: "Sonnet 5.5", a later version's "v2", a side's seat "#13"; "Baseline". */
+/** The released RL checkpoints' versions by "<run>/<update>" (research/rl/league/releases.json, as the website serves
+ *  it at /api/league/releases), read once: [releases] resolves when they are known (none where the route is not). */
+let RELEASES: Record<string, string> = {};
+let asked: Promise<void> | undefined;
+export const releases = (): Promise<void> =>
+    (asked ??= fetch("/api/league/releases")
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((d) => void (RELEASES = d && typeof d === "object" ? (d as Record<string, string>) : {}))
+        .catch(() => undefined));
+
+/** A bot's or a seat's name said short: "Sonnet 5.5", a later version's "v2", a side's seat "#13"; the scripted
+ *  baseline "Baseline"; an RL checkpoint "RL v1.0.0" when released, else "RL (r39-v7-s1/u00150)". */
 export function shortName(raw?: string | null): string {
     const s = String(raw ?? "").trim();
+    if (/^(baseline|scripted bots?)$/i.test(s)) return "Baseline";
+    const rl = /^(r\d+-\S+?)[-/](u\d+)$/.exec(s);
+    if (rl) {
+        const v = RELEASES[`${rl[1]}/${rl[2]}`];
+        return v ? `RL v${v}` : `RL (${rl[1]}/${rl[2]})`;
+    }
     const m = MODEL.exec(s);
     if (m)
         return (
@@ -277,7 +294,6 @@ export function shortName(raw?: string | null): string {
             (m[4] && m[4] !== "1" ? ` v${m[4]}` : "") +
             (m[5] ? ` #${m[5]}` : "")
         );
-    if (/^r\d+-\S+$/.test(s)) return s; // an RL checkpoint's own name (r39-v4p-s2-u01114)
     const seat = /^(.*[a-z].*) (\d+)$/i.exec(s);
     if (seat && !/ v$/.test(seat[1])) return `${cap(seat[1])} #${seat[2]}`;
     return cap(s);
@@ -302,11 +318,10 @@ export function colName(raw?: string | null): { text: string; colour?: string } 
     return { text: s.replace(/<\/?col(=[0-9a-f]*)?>/gi, ""), colour: m ? `#${m[1]}` : undefined };
 }
 
-/** A list's row of a Bench run, whose task its list's chip already says: the bot and the seed, "Haiku 5.5 · seed 0"; any
- *  other row its rowTitle. */
-export function listTitle(r: { id?: string | null; title: string; arena?: string; a?: string; b?: string; winner?: string | null; seed?: number | null }): string {
+/** A list's row of a Bench run, whose task its icon already says: the bot, "Haiku 5.5"; any other row its rowTitle. */
+export function listTitle(r: { id?: string | null; title: string; arena?: string; a?: string; b?: string; winner?: string | null }): string {
     if (!r.a || !(r.id?.startsWith("bench-") || /^[^:]+: /.test(r.title))) return rowTitle(r);
-    return shortName(r.a) + (r.seed != null ? ` · seed ${r.seed}` : "");
+    return shortName(r.a);
 }
 
 /** The kit of each side at every tick (a frame carries a kit only when it changed). */
@@ -513,6 +528,7 @@ export class Replay {
     }
 
     async load(): Promise<void> {
+        releases(); // its sides' names, an RL checkpoint's by its version
         try {
             const u = replayUrl(this.world, this.id);
             const r = await (early.get(u) ?? fetch(u));

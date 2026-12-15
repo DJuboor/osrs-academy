@@ -5,7 +5,7 @@
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, shortName, taskName, taskOf } from "./Replay";
+import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, releases, shortName, taskName, taskOf } from "./Replay";
 import { Bar, PanelData, SidePanel } from "./SidePanel";
 import { Entity, PHONE } from "./AcademyRenderer";
 import "./ReplayPanel.css";
@@ -21,15 +21,11 @@ export type ReplayRow = {
     winner?: string | null;
     at?: number;
     ticks?: number;
-    /** A Bench run's seed, and the seeds it is of (practice, median or best) in [why] */
-    seed?: number | null;
 };
 /** The list a replay was played from, for Prev and Next. */
 export type Queue = { label: string; items: ReplayRow[] };
 export type ListView = "picks" | "brackets" | "bench" | "bot";
 
-/** What a Bench run is: the bot's play in the game itself, on a task's public practice seeds (the grading seeds stay private). */
-const PRACTICE = "Bench runs: each bot in the game itself, on its task's public practice seeds.";
 type Near = { name: string; rating?: number; wl?: [number, number] | string };
 
 const VIEWS: [ListView, string][] = [
@@ -48,8 +44,9 @@ const SPEEDS: [number, string][] = [
 const LOG_LINES = 5;
 const MARK_PX = 26; // a mark's width on the strip: marks nearer than this fold into one
 
-/** Why a row is listed; a Bench run's seed is in its title, so "practice seed 0" says "practice". */
-const why = (r: ReplayRow) => (r.seed != null ? r.why?.replace(/ seed \d+$/, "") : r.why);
+/** Why a row is listed, where it tells rows apart: a Bench run's median or best, never its practice seed (every
+ *  run the lists keep is one). */
+const why = (r: ReplayRow) => (/^practice( seed \d+)?$/.test(r.why ?? "") ? "" : r.why);
 const wl = (v?: [number, number] | string) => (Array.isArray(v) ? `${v[0]}-${v[1]}` : v || "");
 
 /** Redraws [of]'s panels as it changes (its version, asked every [ms]). */
@@ -401,7 +398,7 @@ export function ReplayBox({
     const at = playable.findIndex((r) => r.id === replay.id);
     const step = (d: number) =>
         playable.length && play(playable[(at + d + playable.length) % playable.length], queue);
-    const sub = [body?.kit_name, here >= 0 ? queue!.items[here].why : body?.title]
+    const sub = [body?.kit_name, here >= 0 ? why(queue!.items[here]) : body?.title]
         .filter(Boolean)
         .join(" · ");
     // a fighter chosen: its panel, the camera following it; chosen again, both go and the camera holds the fight
@@ -571,8 +568,8 @@ export function ReplaysBox(props: {
             view,
             ...(view === "bot" ? { name: bot } : {}),
         });
-        fetch(`/api/league/replays?${q}`)
-            .then(async (r) => {
+        Promise.all([fetch(`/api/league/replays?${q}`), releases()])
+            .then(async ([r]) => {
                 const d = await r.json().catch(() => ({}));
                 if (gone) return;
                 if (r.ok) setData(d);
@@ -660,7 +657,6 @@ export function ReplaysBox(props: {
     } else if (data && view === "bench") {
         body = (
             <>
-                <div className="live-dim rp-pad">{PRACTICE}</div>
                 {rows(data.items, { label: "Next on the Bench", items: data.items ?? [] })}
                 {!data.items?.length && <div className="live-dim rp-pad">No Bench runs yet.</div>}
             </>
@@ -683,7 +679,6 @@ export function ReplaysBox(props: {
                 {rows(b.picks, { label: `Next of ${name}'s`, items: b.picks ?? [] })}
                 {!b.picks?.length && <div className="live-dim rp-pad">None kept yet.</div>}
                 {b.bench?.length > 0 && section("Its Bench runs")}
-                {b.bench?.length > 0 && <div className="live-dim rp-pad">{PRACTICE}</div>}
                 {rows(b.bench, { label: `${name}'s Bench runs`, items: b.bench ?? [] })}
                 {b.near?.length > 0 && section("Others near it")}
                 {(b.near ?? []).map((o: Near) => (

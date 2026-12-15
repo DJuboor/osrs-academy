@@ -754,6 +754,11 @@ def test_files_stay_inside_their_folders_and_an_unknown_path_is_a_404(base):
     assert ask(base + "/nothing")[0] == 404
 
 
+def test_the_rl_releases_are_named_by_version(base):
+    # The map names a released checkpoint by its version, as research/rl/league/releases.json has it
+    assert json.loads(ask(base + "/api/league/releases")[2])["r39-v4p-s2/u01114"] == "1.0.0"
+
+
 def test_the_signup_route_takes_small_json_only(base):
     assert ask(base + "/api/signup", b'{"name":"Bramble","password":"hunter22"}')[0] == 201
     assert ask(base + "/api/signup", b"name=bramble&password=hunter22", "application/x-www-form-urlencoded")[0] == 400

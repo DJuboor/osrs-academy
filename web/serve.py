@@ -14,6 +14,8 @@ A ranking or page a world answered stays as it was while that world is down (res
                                                       live rating and season fit, its declared model, harness and spend, its replays on
                                                       the map; the League board's rows of it and the latest matches a pairing
     GET  /api/league                                  the Academy League's board (league.json beside this file, `just bench` refits it)
+    GET  /api/league/releases                         the released RL checkpoints' versions ({"<run>/<update>": "1.0.0"}:
+                                                      research/rl/league/releases.json), which the map names them by
     GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
                                                       a bracket, the Bench's leaders or one bot's
     GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay)
@@ -81,6 +83,8 @@ from urllib.request import Request, urlopen
 
 log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
+# the released RL checkpoints by version: beside this file in the image, the tree's own here
+RELEASES = (HERE / "releases.json", HERE.parent / "research/rl/league/releases.json")
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/research": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/league": "league"}
@@ -1438,6 +1442,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(*self.site.ladder(q), "max-age=15")
             if path == "/api/league":
                 return self.json(200, league_board(HERE / "league.json"), "max-age=60")
+            if path == "/api/league/releases":
+                found = next((p for p in RELEASES if p.is_file()), None)
+                return self.json(200, json.loads(found.read_text()) if found else {}, "max-age=300")
             if path == "/api/downloads":
                 return self.json(200, self.site.downloads(), "max-age=60")
             if path == "/api/name":
