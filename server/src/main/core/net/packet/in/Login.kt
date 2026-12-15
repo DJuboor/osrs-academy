@@ -7,6 +7,8 @@ import core.cache.misc.buffer.ByteBufferUtils
 import core.game.node.entity.player.Player
 import core.net.Constants
 import core.net.IoSession
+import core.net.producer.LoginEventProducer
+import core.game.system.task.Pulse
 import core.tools.StringUtils
 import platform.integrations.discord.Discord
 import proto.management.JoinClanRequest
@@ -277,7 +279,7 @@ object Login {
         session.lastPing = System.currentTimeMillis()
         try {
             LoginParser(player.details).initialize(player, opcode == RECONNECT_LOGIN_OP)
-            sendMSEvents(player.details)
+            afterAnswered(player) { sendMSEvents(player.details) }
         } catch (e: Exception) {
             e.printStackTrace()
             session.disconnect()
@@ -319,6 +321,31 @@ object Login {
         archive.addToList(ipAddress, username)
         return true
     }
+
+    /** Ticks a login's social events wait at most for its answer (a login can be held a few ticks). */
+    private const val ANSWER_WAIT_TICKS = 100
+
+    /**
+     * [send] once [player]'s login has been answered: at once if it has, else on the first tick after; never for a
+     * session that closed or a login not answered within [ANSWER_WAIT_TICKS]. LoginParser only hands the login to the
+     * tick, the management queue answers the friends list, its loaded state and the channel rejoin at once, and the
+     * session drops every packet but the login's answer until that has gone: sent then, the client never hears its list
+     * is loaded and draws every friend's name blank.
+     */
+    internal fun afterAnswered(player: Player, send: () -> Unit) {
+        if (answered(player.details.session)) return send()
+        GameWorld.Pulser.submit(object : Pulse(1) {
+            var waited = 0
+            override fun pulse(): Boolean {
+                val session = player.details.session
+                if (session == null || !session.isActive) return true
+                if (answered(session)) { send(); return true }
+                return ++waited >= ANSWER_WAIT_TICKS
+            }
+        })
+    }
+
+    private fun answered(session: IoSession?) = session != null && session.producer !is LoginEventProducer
 
     private fun sendMSEvents(details: PlayerDetails) {
         val statusEvent = PlayerStatusUpdate.newBuilder()
