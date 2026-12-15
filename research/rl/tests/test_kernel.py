@@ -2779,12 +2779,16 @@ def team_fights(env, task: str, steps: int, seed: int, noise: float) -> list[dic
 
 
 def team_reads(task: str, world: str | None, seeds: list[int], noise: float, n: int, steps: int) -> list[list[dict]]:
-    """team_fights a read a seed, one after another on `world` (the kernel's KernelSeatEnv when None)."""
+    """team_fights a read a seed, one after another on `world` (the kernel's KernelSeatEnv when None). The world's Six
+    rises on the kernel's day's sides (six.rs LOCKSTEP_DAY, as the Bench's confirmation sets it): its own day is its
+    preset's (a time_gates of 10 on the research preset), another three brothers west of the rift."""
+    from rs_rl.confirm import SIX_DAY
     from rs_rl.kernel import KernelSeatEnv
     out = []
     for seed in seeds:
         env = KernelSeatEnv(n, task, reset_args={"room": 4}) if world is None else \
-            RsSharedVectorEnv([world], n, task, ticks=1, contract=load_contract(), player="ktm", reset_args={"room": 4})
+            RsSharedVectorEnv([world], n, task, ticks=1, contract=load_contract(), player="ktm",
+                              reset_args={"room": 4, **({"six_day": SIX_DAY} if task == "boss_six" else {})})
         out.append(team_fights(env, task, steps, seed, noise))
         env.close()
     return out
