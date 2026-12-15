@@ -632,26 +632,66 @@ function hiscores() {
 if (page === 'hiscores') hiscores();
 
 
-// ---- the Bench (/bench): the results' cells and the task cards linked to their runs on the map, the charts drawn at
-// the panel's width (the game's font is crisp only at its own size, so nothing is scaled), and the Open ladder ----
+// ---- hover cards: an element marked data-tip shows its .tip (or the attribute's own text) as a small panel at once, on
+// hover, focus or a tap, kept open while the pointer is on the card so its links can be followed ----
+const tipCard = document.createElement('div');
+tipCard.className = 'tipcard';
+tipCard.setAttribute('role', 'tooltip');
+tipCard.hidden = true;
+document.body.append(tipCard);
+let tipFor = null, tipTimer = 0;
+function showTip(el) {
+    clearTimeout(tipTimer);
+    if (tipFor === el) return;
+    const inner = el.querySelector(':scope > .tip');
+    if (!inner && !el.dataset.tip) return;
+    tipFor = el;
+    if (inner) tipCard.innerHTML = inner.innerHTML; else tipCard.textContent = el.dataset.tip;
+    tipCard.hidden = false;
+    const r = el.getBoundingClientRect(), w = tipCard.offsetWidth, h = tipCard.offsetHeight;
+    const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    const y = r.bottom + 6 + h > innerHeight - 8 && r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6;
+    tipCard.style.left = `${x + scrollX}px`;
+    tipCard.style.top = `${y + scrollY}px`;
+}
+const hideTip = (now = false) => {
+    clearTimeout(tipTimer);
+    const shut = () => { tipCard.hidden = true; tipFor = null; };
+    if (now) shut(); else tipTimer = setTimeout(shut, 150);
+};
+document.addEventListener('pointerover', e => {
+    if (tipCard.contains(e.target)) return clearTimeout(tipTimer);
+    const el = e.target.closest('[data-tip]');
+    if (el) showTip(el); else if (tipFor) hideTip();
+});
+document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); else if (!tipCard.contains(e.target)) hideTip(true); });
+addEventListener('scroll', () => tipFor && hideTip(true), { capture: true, passive: true });
+
+// ---- sortable tables: a th[data-sort] sorts its table's rows by its column (each cell's data-v, one without last),
+// highest first, a second click reversed; aria-sort marks the column and its arrow ----
+function sortBy(th) {
+    const row = th.parentElement, col = [...row.children].indexOf(th), body = th.closest('table').tBodies[0];
+    const down = th.getAttribute('aria-sort') !== 'descending';
+    for (const o of row.children) o.removeAttribute('aria-sort');
+    th.setAttribute('aria-sort', down ? 'descending' : 'ascending');
+    const v = tr => { const x = tr.children[col]?.dataset.v; return x == null ? null : Number(x); };
+    const rows = [...body.rows].filter(tr => tr.children.length > col);
+    rows.sort((a, b) => { const x = v(a), y = v(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : down ? y - x : x - y; });
+    body.append(...rows);
+}
+for (const th of document.querySelectorAll('th[data-sort]')) th.tabIndex = 0;
+document.addEventListener('click', e => { const th = e.target.closest('th[data-sort]'); if (th) sortBy(th); });
+document.addEventListener('keydown', e => { const th = e.target.closest?.('th[data-sort]'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th); } });
+
+// ---- the Bench (/bench): a result's card links its run on the map, the charts drawn at the panel's width (the game's
+// font is crisp only at its own size, so nothing is scaled), and the Open ladder ----
 async function benchRuns() {
     const [rs, rd] = await get('/api/league/replays?view=bench').catch(() => [0, {}]);
     if (rs !== 200) return;
-    const run = (bot, task) => (rd.items || []).find(x => x.a === bot && x.arena === task);
-    const href = x => `/map?${new URLSearchParams({ replay: x.id, world: rd.world })}`;
+    const run = (bot, task) => (rd.items || []).find(x => x.id && x.a === bot && (x.arena === task || String(x.arena).startsWith(task + '/')));
     for (const td of document.querySelectorAll('td[data-row][data-task]')) {
         const x = run(td.dataset.row, td.dataset.task);
-        if (x) td.innerHTML = `<a href="${esc(href(x))}">${td.innerHTML}</a>`;
-    }
-    for (const li of document.querySelectorAll('.lg-cards li[data-bot]')) {
-        const x = run(li.dataset.bot, li.dataset.task);
-        if (!x) continue;
-        const a = document.createElement('a');
-        a.className = 'lg-watch';
-        a.href = href(x);
-        a.title = `Watch ${li.dataset.bot} play it on the map`;
-        a.setAttribute('aria-label', `${li.querySelector('b').textContent}: watch ${li.dataset.bot} play it`);
-        li.append(a);
+        if (x) td.querySelector('.tip').insertAdjacentHTML('beforeend', `<a href="${esc(`/map?${new URLSearchParams({ replay: x.id, world: rd.world })}`)}">Watch</a>`);
     }
 }
 
@@ -773,14 +813,25 @@ async function openLadder() {
     const msg = $('#ld-msg');
     const [status, d] = await get('/api/ladder').catch(() => [0, {}]);
     if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'The Open ladder is unavailable right now.'; return; }
-    const label = v => v === 'unlimited' ? 'Unlimited' : /^\d+[mk]$/.test(v) ? v.toUpperCase() : v[0].toUpperCase() + v.slice(1);
-    const ladderName = k => k === 'duel-kits' ? 'Duel kits' : 'Own kit ' + k.split('/').slice(1).map(label).join(' ');
+    // a ladder's chip and its one line: Fixed Gear, or an own kit's budget and build ("<1M Pure", "Max Cash Main")
+    const BUILD = { pure: 'pure build: 1 Defence, 52 Prayer', zerker: 'zerker build: 45 Defence', main: 'main build: 99 Defence and Prayer' };
+    const cap = v => v[0].toUpperCase() + v.slice(1);
+    const ladderName = k => {
+        if (k === 'duel-kits') return 'Fixed Gear';
+        const [, budget = '', build = ''] = k.split('/');
+        return `${budget === 'unlimited' ? 'Max Cash' : '<' + budget.toUpperCase()} ${cap(build)}`;
+    };
+    const ladderLine = k => {
+        if (k === 'duel-kits') return 'Both sides in one kit from the arena\'s kit table.';
+        const [, budget = '', build = ''] = k.split('/');
+        return `Your own kit ${budget === 'unlimited' ? 'at any cost' : 'under ' + budget.toUpperCase() + ' at GE prices'}; ${BUILD[build] || build + ' build'}.`;
+    };
     const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
     const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);
     const arenas = (d.arenas || []).filter(a => a.entrants.some(r => r.rating != null));
     if (arenas.length) {
         const seg = $('#ld-arena'), table = $('#ld-table');
-        seg.innerHTML = arenas.map((a, i) => `<button type="button" data-v="${esc(a.arena)}"${i ? '' : ' class="on"'}>${esc(ladderName(a.arena))}</button>`).join('');
+        seg.innerHTML = arenas.map((a, i) => `<button type="button" data-v="${esc(a.arena)}" data-tip="${esc(ladderLine(a.arena))}"${i ? '' : ' class="on"'}>${esc(ladderName(a.arena))}</button>`).join('');
         seg.hidden = arenas.length < 2;
         const draw = key => {
             const a = arenas.find(x => x.arena === key), rows = a.entrants.filter(r => r.rating != null);

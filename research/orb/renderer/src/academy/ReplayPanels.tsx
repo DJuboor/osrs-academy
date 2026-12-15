@@ -578,7 +578,10 @@ export function ReplaysBox(props: {
     const { world, worldName, view, bot, setList, fold, play, follow, watching, back } = props;
     const [search, setSearch] = useState(bot);
     const [data, setData] = useState<any>();
-    const [task, setTask] = useState<string>();
+    // the page's ?task=<key> (the Bench's task cards) starts with that task's chip on
+    const [task, setTask] = useState<string | undefined>(
+        () => new URLSearchParams(window.location.search).get("task") || undefined,
+    );
     const [error, setError] = useState("");
     useEffect(() => {
         setData(undefined);

@@ -161,17 +161,34 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
           "corp": ("Corporeal Beast", "kill in a trip, a party of five"), "gear": ("Any gear", "the league's held-out-gear column"),
           "botgear": ("Any gear against bots", "the same against the scripted bots")}
 # the League's sixteen tasks in their four groups, as the board orders its columns and the task cards show them: a task's
-# key (league.json's, and its icon's name: /sprite/task/<key>.png), its name and what its rating measures
+# key (league.json's, and its icon's name: /sprite/task/<key>.png), its name, the card's line, and its hover card's how
+# it is measured, whether it gives partial credit and who it plays against (research/rl/league/bench/guide.md)
+PVP, SEEDS = "every other bot and the hidden panel", "the same seeds as every other bot, score against score"
 TASK_GROUPS = (
-    ("Solo PvP", (("duel-kits", "Duel kits", "wins, both sides in one kit"), ("duel-byok", "Your own kit", "wins, a sealed kit in a GE budget"),
-                  ("fight-pit", "Fight Pit", "placement, four in the pit"), ("bounty-hunter", "Bounty Hunter", "wins"),
-                  ("wilderness", "Wilderness", "wins"), ("fist-of-guthix", "Fist of Guthix", "points a game"))),
-    ("Solo PvE", (("jad", "Fight Caves", "waves to Jad, faster for a kill"), ("graardor", "Graardor", "kills an hour"),
-                  ("zilyana", "Zilyana", "kills an hour"), ("zuk", "Inferno", "waves to Zuk, faster for a kill"))),
-    ("Team PvP", (("clan-wars", "Clan Wars", "wins; team of 20"), ("castle-wars", "Castle Wars", "wins, then captures; team of 20"),
-                  ("stealing-creation", "Stealing Creation", "wins, then points; team of 20"))),
-    ("Team PvE", (("corp", "Corp", "kills, team of four"), ("kalphite-king", "Kalphite King", "kills, team of four"),
-                  ("rise-of-the-six", "Rise of the Six", "kills, team of four"))),
+    ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "1v1, both sides in one kit", "win rate", "no: a draw is half a win", PVP),
+                  ("duel-byok", "Free-kit Duel Arena", "kit under 1M, 10M or unlimited; pure, zerker or main",
+                   "win rate", "no: a draw is half a win", PVP),
+                  ("fight-pit", "Fight Pit", "placement, four in the pit", "win rate: of each two, the one that lasted longer",
+                   "yes: placement among four", "three at a time of " + PVP),
+                  ("bounty-hunter", "Bounty Hunter", "wins", "win rate", "no: without a kill, the more damage wins", PVP),
+                  ("wilderness", "Wilderness", "wins", "win rate", "no: without a kill, the more damage wins", PVP),
+                  ("fist-of-guthix", "Fist of Guthix", "points a game", "win rate; charges for and against", "no: the more charges win", PVP))),
+    ("Solo PvE", (("jad", "Fight Caves", "waves to Jad, faster for a kill", "Jad kills, ticks to a kill, waves cleared",
+                   "yes: waves cleared and Jad's hitpoints taken", SEEDS),
+                  ("graardor", "Graardor", "kills an hour", "kills an hour, damage a tick", "yes: the share of the boss taken", SEEDS),
+                  ("zilyana", "Zilyana", "kills an hour", "kills an hour, damage a tick", "yes: the share of the boss taken", SEEDS),
+                  ("zuk", "Inferno", "waves to Zuk, faster for a kill", "Zuk kills, ticks to a kill, waves cleared",
+                   "yes: waves cleared and Zuk's hitpoints taken", SEEDS))),
+    ("Team PvP", (("clan-wars", "Clan Wars", "wins; team of 20", "win rate; fighters left standing",
+                   "no: the last clan standing, else more fighters left", "every other bot's clan of 20"),
+                  ("castle-wars", "Castle Wars", "wins, then captures; team of 20", "win rate; captures for and against",
+                   "no: more captures win, then standards taken", "every other bot's team of 20"),
+                  ("stealing-creation", "Stealing Creation", "wins, then points; team of 20", "win rate; points for and against",
+                   "no: more points win", "every other bot's team of 20"))),
+    ("Team PvE", (("corp", "Corp", "kills, team of four", "kills an hour, damage a tick", "yes: the share of the Beast taken", SEEDS),
+                  ("kalphite-king", "Kalphite King", "kills, team of four", "kills an hour, damage a tick", "yes: the share of the King taken", SEEDS),
+                  ("rise-of-the-six", "Rise of the Six", "kills, team of four", "kills an hour, damage a tick",
+                   "yes: the share of the brothers taken", SEEDS))),
 )
 LOGOS = {"claude": "/static/logos/claude.svg"}  # a model family (in its id) -> its maker's logo, as the results show it
 OWN_KIT = "duel-byok"  # the board's column for the Ladder's own-kit ladders (duel-byok/<budget>/<build>)
@@ -1295,38 +1312,56 @@ def name_cell(r: dict, board: dict) -> str:
     return f'<th scope="row">{logo(r)}{html.escape(row_name(r, board))}{effort}</th>'
 
 
+def tip(title: str, *lines: str) -> str:
+    """A hover card's content, kept in its element (site.js shows it at once on hover or a tap): a title, then plain lines."""
+    return f'<span class="tip"><b>{title}</b>' + "".join(f"<span>{x}</span>" for x in lines if x) + "</span>"
+
+
+def task_meta() -> dict[str, tuple]:
+    """Each task's entry of TASK_GROUPS by its key."""
+    return {t[0]: t for _, ts in TASK_GROUPS for t in ts}
+
+
+def task_tip(key: str) -> str:
+    """A task's hover card: its name, how it is measured, whether it gives partial credit and who it plays against."""
+    e, (_, name, _, measured, partial, against) = html.escape, task_meta()[key]
+    return tip(e(name), f"Measured: {e(measured)}", f"Partial credit: {e(partial)}", f"Against: {e(against)}")
+
+
 def results_table(board: dict, rows: list[dict], empty: str) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
-    green by where it stands in its column, the mean last; a cell's interval, games and measurement on hover."""
+    green by where it stands in its column, the mean last. A task's header and a cell each carry a hover card (the task;
+    the rating, its interval, games and win share); a header sorts the rows by its column (data-v, site.js)."""
     e = html.escape
     order = task_order()
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or order
-    meta = {t[0]: t for _, ts in TASK_GROUPS for t in ts}
-    head = "".join(f'<th scope="col" title="{e(meta[t][1])}"><img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
-                   if t in meta else f'<th scope="col">{e(t)}</th>' for t in tasks)
+    meta = task_meta()
+    head = "".join(f'<th scope="col" data-sort data-tip>{task_tip(t)}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
+                   if t in meta else f'<th scope="col" data-sort>{e(t)}</th>' for t in tasks)
     cols = {t: [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
     means = [r["headline"] for r in rows]
+    span = lambda x, lo, hi: f'{round(x)} [{round(lo)}, {round(hi)}]'
 
     def cell(r: dict, t: str) -> str:
         x = r.get("tasks", {}).get(t)
-        name = meta[t][1] if t in meta else t
+        name = e(meta[t][1] if t in meta else t)
         if not x:
             return '<td class="dim">-</td>'
         if "status" in x:
-            return f'<td class="dim" title="{e(name)}: {e(x["status"])}">0</td>'
-        tip = f'{name}: {round(x["rating"])} [{round(x.get("lo", x["rating"]))}, {round(x.get("hi", x["rating"]))}]'
-        tip += f', {x["games"]:,} games' if x.get("games") else ""
-        tip += f'. {x["measure"]["said"]}' if (x.get("measure") or {}).get("said") else ""
+            return f'<td class="dim" data-v="0" data-tip>{tip(name, e(x["status"]))}0</td>'
+        said = (x.get("measure") or {}).get("said", "")
+        games = ", ".join(([f'{x["games"]:,} games'] if x.get("games") else []) + ([f'{round(100 * x["win_share"])}% won'] if x.get("win_share") is not None else []))
+        card = tip(name, span(x["rating"], x.get("lo", x["rating"]), x.get("hi", x["rating"])), games, e(said) if said and "won" not in said else "")
         run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
-        return f'<td class="{shade(x["rating"], cols[t])}" title="{e(tip)}"{run}>{round(x["rating"])}</td>'
+        return f'<td class="{shade(x["rating"], cols[t])}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
 
     def row(r: dict) -> str:
-        tip = f'{row_name(r, board)}: {round(r["headline"])} [{round(r.get("headline_lo", r["headline"]))}, {round(r.get("headline_hi", r["headline"]))}]'
+        card = tip("Mean", span(r["headline"], r.get("headline_lo", r["headline"]), r.get("headline_hi", r["headline"])))
         return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}{"".join(cell(r, t) for t in tasks)}'
-                f'<td class="hl {shade(r["headline"], means)}" title="{e(tip)}">{round(r["headline"])}</td></tr>')
+                f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td></tr>')
     body = "".join(row(r) for r in rows) or f'<tr><td colspan="{len(tasks) + 2}" class="dim lg-empty">{e(empty)}</td></tr>'
     return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>{head}'
-            f'<th scope="col" title="The mean of the task ratings">Mean</th></tr></thead><tbody>{body}</tbody></table></div>')
+            f'<th scope="col" data-sort aria-sort="descending">Mean</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def tokens(n: float | None) -> str:
@@ -1367,17 +1402,13 @@ def chart_data(board: dict) -> str:
     return json.dumps({"points": points, "refs": refs}).replace("</", "<\\/")
 
 
-def task_cards(board: dict) -> str:
-    """The tasks as icon cards in their four groups, each naming the board's best ranked model on it (data-bot): the page
-    links a card to that bot's run on the map where the world kept one (site.js)."""
-    e, top = html.escape, {}
-    for r in board.get("rows", []):
-        if r.get("kind") == "bench" and r.get("rank"):
-            for t, x in (r.get("tasks") or {}).items():
-                if x and x.get("rating") is not None and x["rating"] > top.get(t, (None, float("-inf")))[1]:
-                    top[t] = (r["name"], x["rating"])
-    card = lambda key, name, what: (f'<li data-task="{e(key)}"{f' data-bot="{e(top[key][0])}"' if key in top else ""}>'
-                                    f'<img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32"><b>{e(name)}</b><span class="dim">{e(what)}</span></li>')
+def task_cards(world: int) -> str:
+    """The tasks as icon cards in their four groups, each with its hover card and a link to its replays on the map: the
+    Replays tab's Bench list on [world], the task's chip on."""
+    e = html.escape
+    card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32">'
+                                        f'<b>{e(name)}</b><span class="dim">{e(what)}</span>'
+                                        f'<a class="lg-play" href="/map?{e(urlencode({"world": world, "replays": "bench", "task": key}))}" aria-label="{e(name)}: replays on the map"></a></li>')
     return '<div class="lg-groups">' + "".join(f'<div><h3 class="lg-group">{g}</h3><ul class="lg-cards">{"".join(card(*t) for t in tasks)}</ul></div>'
                                                for g, tasks in TASK_GROUPS) + "</div>"
 
@@ -1502,7 +1533,7 @@ class Handler(BaseHTTPRequestHandler):
                 "bench.results": results_table(board, bench_rows(board), "No model has had a Bench session yet.") if name == "bench" else "",
                 "bench.usage": usage_table(board) if name == "bench" else "",
                 "bench.charts": chart_data(board) if name == "bench" else "",
-                "bench.tasks": task_cards(board) if name == "bench" else "",
+                "bench.tasks": task_cards(s.default_world()) if name == "bench" else "",
                 "repo.clone": html.escape(s.links.get("repo") or f"https://github.com/<owner>/{s.repo}"), "repo.name": html.escape(s.repo)}
         who = self.signed_in()
         fill["account.name"] = html.escape(who)

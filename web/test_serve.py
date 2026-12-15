@@ -147,7 +147,7 @@ def test_the_league_board_is_league_json_or_an_empty_board(tmp_path):
 def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name_a_task_a_column():
     # Given a board of two ranked models, a stale one, the baseline, a released checkpoint, an unreleased one and a panel bot
     row = lambda name, kind, h, **k: {"name": name, "kind": kind, "headline": h, "headline_lo": h - 20, "headline_hi": h + 20, "cost_usd": None, **k}
-    cell = lambda v: {"rating": v, "lo": v - 30, "hi": v + 30, "games": 1536, "measure": {"said": "wins 76%"}}
+    cell = lambda v: {"rating": v, "lo": v - 30, "hi": v + 30, "games": 1536, "win_share": 0.76, "measure": {"said": "88% completed, 4,863 ticks a run"}}
     board = {"tasks": ["jad", "corp"], "releases": {"r39-v8k-s1-u00150": "1.1.0"}, "rows": [
         row("claude-opus-5-5@max", "bench", 1400, model="anthropic/claude-opus-5-5", effort="max", rank=1, tasks={"jad": cell(1500), "corp": cell(1300)}),
         row("b@max", "bench", 900, model="claude-b", effort="max", rank=2, tasks={"jad": cell(800), "corp": {"rating": 0, "lo": 0, "hi": 0, "status": "crashed"}}),
@@ -158,10 +158,17 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     assert [serve.row_name(r, board) for r in rows] == ["Claude Opus 5.5", "Baseline", "RL v1.1.0", "Claude B"]
     assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 5
     html = serve.results_table(board, rows, "none yet")
-    # And a column a task by its icon, the mean last; a cell its rating, its interval and games on hover, shaded in its column
-    assert '<th scope="col" title="Fight Caves"><img src="/sprite/task/jad.png"' in html and ">Mean</th>" in html
-    assert 'class="g5" title="Fight Caves: 1500 [1470, 1530], 1,536 games. wins 76%" data-row="claude-opus-5-5@max" data-task="jad">1500<' in html
-    assert 'title="Corp: crashed">0<' in html and 'src="/static/logos/claude.svg"' in html and '<i class="logo rl"' in html
+    # And a column a task by its icon, sortable, its hover card the task: how it is measured, partial credit, who it plays
+    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Fight Caves</b><span>Measured: Jad kills, ticks to a kill, waves cleared</span>'
+            "<span>Partial credit: yes: waves cleared and Jad&#x27;s hitpoints taken</span><span>Against: the same seeds as every other bot, score against score</span>"
+            '</span><img src="/sprite/task/jad.png"') in html
+    assert '<th scope="col" data-sort aria-sort="descending">Mean</th>' in html
+    # And a cell its rating shaded in its column, its sort value, and a hover card: the task, rating and interval, games and
+    # win share, and the measurement where it is no win rate
+    assert ('class="g5" data-v="1500.0" data-tip data-row="claude-opus-5-5@max" data-task="jad"><span class="tip"><b>Fight Caves</b>'
+            "<span>1500 [1470, 1530]</span><span>1,536 games, 76% won</span><span>88% completed, 4,863 ticks a run</span></span>1500<") in html
+    assert '<b>Corp</b><span>crashed</span></span>0<' in html and 'src="/static/logos/claude.svg"' in html and '<i class="logo rl"' in html
+    assert ' title=' not in html
     assert "<small>max</small>" in html and "lagged" not in html and "Claude C" not in html
     # And an empty board keeps its sixteen columns and says it is empty
     empty = serve.results_table({"tasks": [], "rows": []}, [], "No model yet.")
@@ -201,7 +208,7 @@ def test_the_bench_says_the_board_in_words():
     assert serve.bench_finding({"rows": []}) == ""
 
 
-def test_the_tasks_are_four_groups_with_no_minigames_and_each_card_names_its_best_model():
+def test_the_tasks_are_four_groups_with_no_minigames_and_each_card_links_its_replays():
     # The sixteen tasks of the board, each in one of four groups
     groups = {g: [t[0] for t in tasks] for g, tasks in serve.TASK_GROUPS}
     assert list(groups) == ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE"]
@@ -209,12 +216,11 @@ def test_the_tasks_are_four_groups_with_no_minigames_and_each_card_names_its_bes
     assert groups["Solo PvE"] == ["jad", "graardor", "zilyana", "zuk"] and groups["Team PvP"] == ["clan-wars", "castle-wars", "stealing-creation"]
     assert groups["Team PvE"] == ["corp", "kalphite-king", "rise-of-the-six"]
     assert sorted(serve.task_order()) == sorted(serve.league_board(serve.HERE / "league.json")["tasks"])
-    # And a card names the best ranked model on its task, the one whose run it links to
-    board = {"rows": [{"name": "a@max", "kind": "bench", "rank": 1, "tasks": {"jad": {"rating": 1100}, "corp": {"rating": 900}}},
-                      {"name": "b@max", "kind": "bench", "rank": 2, "tasks": {"jad": {"rating": 1000}, "corp": {"rating": 1300}}},
-                      {"name": "r1", "kind": "reference", "tasks": {"jad": {"rating": 2000}}}]}
-    cards = serve.task_cards(board)
-    assert '<li data-task="jad" data-bot="a@max">' in cards and '<li data-task="corp" data-bot="b@max">' in cards and '<li data-task="zuk">' in cards
+    # And a card carries its task's hover card and links the task's replays on the map
+    cards = serve.task_cards(6)
+    assert '<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b>' in cards
+    assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena: replays on the map"></a>' in cards
+    assert "under 1M, 10M or unlimited; pure, zerker or main" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
     # And each task's card shows the task's own icon, one for every task
     assert '<img src="/sprite/task/zuk.png"' in cards

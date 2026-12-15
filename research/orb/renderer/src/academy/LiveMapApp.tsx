@@ -404,7 +404,7 @@ type DockProps = {
     follow: (name: string) => void;
 };
 
-/** The list the page's address asks for (the League page's links): ?bot=<name> a bot's replays and Bench runs, ?replays=picks|brackets|bench one of the lists. */
+/** The list the page's address asks for (the League page's links): ?bot=<name> a bot's replays and Bench runs, ?replays=picks|brackets|bench one of the lists (?task=<key> keeps one task's, ReplaysBox). */
 function listAsked(): { view: ListView; bot: string } | undefined {
     const q = new URLSearchParams(window.location.search);
     const bot = q.get("bot")?.trim();

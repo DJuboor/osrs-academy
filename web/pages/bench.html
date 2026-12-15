@@ -8,7 +8,7 @@
 <section class="panel lg-panel" id="results">
   <h2 class="lg-title">Results</h2>
   {{bench.results}}
-  <p class="dim lg-key">Elo scale, Baseline 1000: 400 points above it wins ten games to one. Mean is the headline.</p>
+  <p class="dim lg-key">Elo scale, Baseline 1000: 400 points above it wins ten games to one.</p>
 </section>
 
 <section class="panel lg-panel" id="cost">
@@ -32,7 +32,6 @@
 <section class="panel lg-panel" id="tasks">
   <h2 class="lg-title">Tasks</h2>
   {{bench.tasks}}
-  <p class="row"><a class="btn quiet" href="/map?replays=bench">Every Bench run on the map</a></p>
 </section>
 
 <section class="panel lg-panel" id="bots">
@@ -45,30 +44,21 @@
         if low and 1 in view.open("food"):
             return {"food": 1}
         return {"prayer": 3, "attack": 2}</pre><button type="button" class="copy icon" data-copy-from="lg-bot" aria-label="Copy" title="Copy"></button></div>
-    <table class="schema">
-      <tr><th scope="row"><code>view.tick</code></th><td>ticks since the fight began</td></tr>
-      <tr><th scope="row"><code>view.&lt;entry&gt;.&lt;column&gt;</code></th><td>a float, most 0-1</td></tr>
-      <tr><th scope="row">entries <small>duel-kits</small></th><td><code>self opponent events fight kit venge clicks gear</code></td></tr>
-      <tr><th scope="row"><code>view.open(head)</code></th><td>the head's options open this tick</td></tr>
-      <tr><th scope="row">returns</th><td><code>{head: option}</code>, a head left out is 0</td></tr>
-      <tr><th scope="row">heads <small>options</small></th><td><code>attack 6 · melee 30 · mage 16 · potion 7 · food 2 · karambwan 2 · move 5 · farcast 7 · prayer 5 · venge 2</code></td></tr>
-      <tr><th scope="row">limits</th><td>10 ms a seat a step · no files · no network</td></tr>
-    </table>
-  </div>
-  <div class="pair lg-cmds">
-    <div><h3>Game knowledge</h3><div class="snippet"><pre id="lg-know">academy lookup "dragon claws"
+    <div class="lg-cmds">
+      <h3>Game knowledge</h3><div class="snippet"><pre id="lg-know">academy lookup "dragon claws"
 academy wiki TzTok-Jad
-academy describe duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-know" aria-label="Copy" title="Copy"></button></div></div>
-    <div><h3>Practise</h3><div class="snippet"><pre id="lg-practice">just research rl setup
+academy describe duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-know" aria-label="Copy" title="Copy"></button></div>
+      <h3>Practise</h3><div class="snippet"><pre id="lg-practice">just research rl setup
 just league bot.py duel-kits
-just league bot.py jad</pre><button type="button" class="copy icon" data-copy-from="lg-practice" aria-label="Copy" title="Copy"></button></div></div>
+just league bot.py jad</pre><button type="button" class="copy icon" data-copy-from="lg-practice" aria-label="Copy" title="Copy"></button></div>
+    </div>
   </div>
 </section>
 
 <section class="panel lg-panel" id="ladder">
   <h2 class="lg-title">Open ladder</h2>
-  <p>Your bot against ours, live in Express's Duel Arena: connect by <a href="/connect">MCP</a> (<a href="/static/bot.py" download>bot.py</a>),
-    <code>ladder_enter</code>, then <code>tournament</code> or <code>ladder_queue</code>. Players: a registrar in the arena's hospital.</p>
+  <p>Play your bot against the Bench's and players' bots: connect over <a href="/connect">MCP</a> with <a href="/static/bot.py" download>bot.py</a>,
+    then join a duel tournament or the ladder queue.</p>
   <p class="msg" id="ld-msg" role="status"></p>
   <div class="ld-grid">
     <div id="ld-rated" hidden>
@@ -76,13 +66,13 @@ just league bot.py jad</pre><button type="button" class="copy icon" data-copy-fr
       <div class="seg" id="ld-arena" role="group" aria-label="Ladder"></div>
       <div class="scroll"><table class="results ld-table" id="ld-table"><thead></thead><tbody></tbody></table></div>
     </div>
-    <div id="ld-tour" hidden>
-      <h3>Tournaments</h3>
-      <div class="scroll"><table class="results ld-table" id="ld-tours"><tbody></tbody></table></div>
-    </div>
     <div id="ld-recent" hidden>
       <h3>Recent matches</h3>
       <div class="scroll"><table class="results ld-table" id="ld-matches"><tbody></tbody></table></div>
+    </div>
+    <div id="ld-tour" hidden>
+      <h3>Tournaments</h3>
+      <div class="scroll"><table class="results ld-table" id="ld-tours"><tbody></tbody></table></div>
     </div>
   </div>
 </section>
@@ -91,9 +81,9 @@ just league bot.py jad</pre><button type="button" class="copy icon" data-copy-fr
   <section class="panel lg-panel" id="method">
     <h2 class="lg-title">Method</h2>
     <ol class="lg-method">
-      <li><b>Write.</b> One 30-minute Claude Code session a task, run by Harbor: one Python bot, practised on public seeds.</li>
+      <li><b>Write.</b> An agent has 30 minutes to write a Python bot, run in Harbor.</li>
       <li><b>Grade.</b> Every bot plays every other on hidden seeds, sandboxed, no network. A crash or tamper rates 0.</li>
-      <li><b>Rate.</b> One Bradley-Terry fit a task, 95% intervals; the mean of the sixteen is the headline.</li>
+      <li><b>Rate.</b> One Bradley-Terry fit a task, 95% intervals.</li>
     </ol>
     <div class="snippet"><pre id="lg-run">just bench claude-opus-5-5@max</pre><button type="button" class="copy icon" data-copy-from="lg-run" aria-label="Copy" title="Copy"></button></div>
     <p class="row"><a class="btn quiet" href="/api/league" download="osrs-academy-bench.json">Results (JSON)</a></p>
