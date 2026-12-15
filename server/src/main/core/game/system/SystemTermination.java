@@ -53,6 +53,7 @@ public final class SystemTermination {
 			}
 			log(this.getClass(), Log.INFO, "Stopping all pulses...");
 			GameWorld.getMajorUpdateWorker().stop();
+			Thread.interrupted(); // a warned stop runs here on the tick thread stop() just interrupted, which fails the saves below
 			for (Iterator<Player> it = Repository.getPlayers().iterator(); it.hasNext();) {
 				try {
 					Player p = it.next();
@@ -66,23 +67,39 @@ public final class SystemTermination {
 			}
 			GameWorld.getShutdownListeners().forEach(ShutdownListener::shutdown);
 			PlayerMonitor.flushRemainingEventsImmediately();
-			ServerStore s = null;
-			for (PersistWorld wld : GameWorld.getWorldPersists()) {
-				if (wld instanceof ServerStore)
-					s = (ServerStore) wld;
-				else
-					wld.save();
-			}
-			//ServerStore should ***always*** save last. Fudging a race condition here :)
-			if (s != null)
-				s.save();
 			if(ServerConstants.DATA_PATH != null)
 				save(ServerConstants.DATA_PATH);
 		} catch (Throwable e) {
 			e.printStackTrace();
 		}
+		saveWorld();
 		log(this.getClass(), Log.INFO, "Server successfully terminated!");
 		platform.live.Update.setSaved(true); // academy: the ship's restart waits for this (GET /api/update)
+	}
+
+	/**
+	 * Saves the world's stores (the server store's daily limits, graves, NPC stocks) whatever failed before, each on
+	 * its own so one that fails stops none of the others; the server store last, as the others write into it.
+	 */
+	private void saveWorld() {
+		ServerStore s = null;
+		for (PersistWorld wld : GameWorld.getWorldPersists()) {
+			if (wld instanceof ServerStore)
+				s = (ServerStore) wld;
+			else
+				saveStore(wld);
+		}
+		if (s != null)
+			saveStore(s);
+	}
+
+	private void saveStore(PersistWorld store) {
+		try {
+			store.save();
+		} catch (Throwable e) {
+			log(this.getClass(), Log.ERR, "Saving " + store.getClass().getSimpleName() + " at shutdown failed: " + e);
+			e.printStackTrace();
+		}
 	}
 
 	/**
