@@ -1333,7 +1333,7 @@ def task_tip(key: str) -> str:
 def results_table(board: dict, rows: list[dict], empty: str) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
     green by where it stands in its column, the mean last. A task's header and a cell each carry a hover card (the task;
-    the rating, its interval, games and win share); a header sorts the rows by its column (data-v, site.js)."""
+    the rating, its interval, sessions where a model has several, games and win share); a header sorts the rows by its column (data-v, site.js)."""
     e = html.escape
     order = task_order()
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or order
@@ -1352,7 +1352,7 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
         if "status" in x:
             return f'<td class="dim" data-v="0" data-tip>{tip(name, e(x["status"]))}0</td>'
         said = (x.get("measure") or {}).get("said", "")
-        games = ", ".join(([f'{x["games"]:,} games'] if x.get("games") else []) + ([f'{round(100 * x["win_share"])}% won'] if x.get("win_share") is not None else []))
+        games = ", ".join(([f'{x["n_sessions"]} sessions'] if x.get("n_sessions", 1) > 1 else []) + ([f'{x["games"]:,} games'] if x.get("games") else []) + ([f'{round(100 * x["win_share"])}% won'] if x.get("win_share") is not None else []))
         card = tip(name, span(x["rating"], x.get("lo", x["rating"]), x.get("hi", x["rating"])), games, e(said) if said and "won" not in said else "")
         run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
         return f'<td class="{shade(x["rating"], cols[t])}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'

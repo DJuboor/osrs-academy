@@ -169,6 +169,9 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
             "<span>1500 [1470, 1530]</span><span>1,536 games, 76% won</span><span>88% completed, 4,863 ticks a run</span></span>1500<") in html
     assert '<b>Corp</b><span>crashed</span></span>0<' in html and 'src="/static/logos/claude.svg"' in html and '<i class="logo rl"' in html
     assert ' title=' not in html
+    # And a model of several sessions says how many on its card
+    board["rows"][0]["tasks"]["corp"] |= {"n_sessions": 3}
+    assert "<span>3 sessions, 1,536 games, 76% won</span>" in serve.results_table(board, rows, "none yet")
     assert "<small>max</small>" in html and "lagged" not in html and "Claude C" not in html
     # And an empty board keeps its sixteen columns and says it is empty
     empty = serve.results_table({"tasks": [], "rows": []}, [], "No model yet.")

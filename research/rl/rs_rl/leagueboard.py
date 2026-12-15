@@ -4,11 +4,11 @@
 Every session's handed-in bot (Harbor's jobs: a trial's artifacts/app/bot.py) meets every other bot and the task's
 panel on the season's private seeds (a match each seed from either side, a round each seed in every seating, a scored
 task's higher score on a seed the winner), and one Bradley-Terry fit per task rates them all with the task's baseline
-at 1000. A row is a model at an effort level
-(its latest session of each task); its headline is the mean of its task ratings over every task (a task it has no
-session of counts 0), the interval the mean of the task intervals' ends. Cost is a session's ATIF token counts at list
-prices (prices.json beside the tasks), the mean over the row's sessions, as are its tokens in and out and its tool calls
-(the calls in its ATIF trajectory). A row names its model's release date (prices.json's `released`) and a released
+at 1000. A row is a model at an effort level. Every session it finished of a task is its own bot in that task's fit, and
+its task rating is the mean of its sessions' (combined: the interval the fit's widened by the sessions' spread); its
+headline is the mean of its task ratings over every task (a task it has no session of counts 0), the interval the mean
+of the task intervals' ends. Cost is a session's ATIF token counts at list prices (prices.json beside the tasks), the
+mean over the row's sessions, as are its tokens in and out and its tool calls (the calls in its ATIF trajectory). A row names its model's release date (prices.json's `released`) and a released
 checkpoint its version (releases.json beside the Bench). The panel's bots and reference.json's
 are rows too, unranked: they show where the Bench bots stand. A reference is a bot.py a task ({task: bot.py}, played as
 a handed-in bot) or one of our RL checkpoints ({"policy": checkpoint}, rs_rl.grade.Policy: every task, on [device]
@@ -43,6 +43,7 @@ from .botview import TASKS
 log = logging.getLogger("rs_rl.leagueboard")
 
 
+T975 = (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228)  # Student's t, 97.5%, 1-10 degrees of freedom
 FINGERPRINT = "fingerprint.json"  # beside a job's trials: {"task", "fingerprint"} of the session it ran (bench.sh writes it)
 
 
@@ -95,14 +96,15 @@ def tool_calls(trial: pathlib.Path) -> int | None:
     return sum(len(step.get("tool_calls") or []) for step in json.loads(path.read_text()).get("steps", []))
 
 
-def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[tuple[str, str], dict]:
-    """Each (row, task)'s latest finished trial: its row's name, model, effort and agent, its bot.py and its tokens.
-    With the tasks' [current] fingerprints, a session run on another (or before fingerprints were kept) is stale: a
-    row of its own (its name marked stale), shown but never ranked."""
-    found: dict[tuple[str, str], dict] = {}
+def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[tuple[str, str], list[dict]]:
+    """Each (row, task)'s finished trials, oldest first: each its row's name, model, effort and agent, its bot.py and
+    its tokens. A trial whose agent never ran (its environment never came up: no agent result) is no session. With the
+    tasks' [current] fingerprints, a session run on another (or before fingerprints were kept) is stale: a row of its
+    own (its name marked stale), shown but never ranked."""
+    found: dict[tuple[str, str], list[dict]] = {}
     for result in sorted(jobs.glob("*/*/result.json"), key=lambda p: (p.stat().st_mtime, str(p))):
         r = json.loads(result.read_text())
-        if "task_name" not in r or r.get("task_name") not in TASKS:
+        if "task_name" not in r or r.get("task_name") not in TASKS or r.get("agent_result") is None:
             continue
         trial = result.parent
         cfg = r.get("config", {}).get("agent", {})
@@ -115,15 +117,15 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[
         stale = current is not None and r["task_name"] in current and fp != current[r["task_name"]]
         if stale:
             name += f" (stale {fp[:8]})" if fp else " (stale)"
-        ctx = (r.get("agent_result") or {})
-        found[(name, r["task_name"])] = {
+        ctx = r["agent_result"]
+        found.setdefault((name, r["task_name"]), []).append({
             "name": name, "model": model, "effort": effort, "agent": agent, "trial": str(trial), "job": trial.parent.name,
             "fingerprint": fp, "stale": stale,
             "bot": trial / "artifacts" / "app" / "bot.py",
             "tokens": {"input": ctx.get("n_input_tokens") or 0, "cached": ctx.get("n_cache_tokens") or 0, "output": ctx.get("n_output_tokens") or 0},
             "reward": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
             "tool_calls": tool_calls(trial),
-        }
+        })
     return found
 
 
@@ -143,6 +145,40 @@ def sha_of(*parts: str | bytes | pathlib.Path) -> str:
         b = p.read_bytes() if isinstance(p, pathlib.Path) else p.encode() if isinstance(p, str) else p
         h.update(len(b).to_bytes(8, "little") + b)
     return h.hexdigest()
+
+
+def combined(task: str, cells: list[dict]) -> dict:
+    """A model's [task] cell from its sessions' (each its own bot's in the fit, with its job; a session that failed counts
+    0): the rating their mean, with n_sessions and each session's rating. The interval adds the sessions' spread to the
+    fit's: on each side the fit's half-width (the mean of the sessions' ends, as if their fit errors moved together, as
+    they partly do: one fit, the same opponents) in quadrature with the spread's t interval, t at n-1 degrees of freedom
+    times the sessions' standard deviation over sqrt(n). The spread already holds some of the fit's own noise, so the
+    interval leans wide, never narrower than either part; one session's is its fit's. Games are summed, win and score
+    shares and the measurement (each figure and its interval's ends) the rated sessions' means."""
+    n = len(cells)
+    r = np.array([c["rating"] for c in cells], float)
+    mean = float(r.mean())
+    spread = (T975[n - 2] if n <= len(T975) + 1 else 1.96) * float(r.std(ddof=1)) / np.sqrt(n) if n > 1 else 0.0
+    lo, hi = float(np.mean([c["lo"] for c in cells])), float(np.mean([c["hi"] for c in cells]))
+    out: dict[str, Any] = {"rating": round(mean, 1), "lo": round(mean - float(np.hypot(mean - lo, spread)), 1),
+                           "hi": round(mean + float(np.hypot(hi - mean, spread)), 1), "n_sessions": n,
+                           "sessions": [{k: c[k] for k in ("job", "rating", "lo", "hi", "status") if k in c} for c in cells]}
+    rated = [c for c in cells if "status" not in c]
+    if not rated:
+        return out | {"status": cells[-1]["status"]}
+    out["games"] = sum(c.get("games", 0) for c in rated)
+    for k in ("win_share", "score_share"):
+        if got := [c[k] for c in rated if k in c]:
+            out[k] = round(float(np.mean(got)), 4)
+    ms = [c["measure"] for c in rated if c.get("measure")]
+    if ms:
+        m: dict[str, Any] = {}
+        for k in dict.fromkeys(k for x in ms for k in x if k != "said"):
+            got = [x[k] for x in ms if x.get(k) is not None]
+            m[k] = (None if not got else [round(float(v), 4) for v in np.mean(got, axis=0)] if isinstance(got[0], list)
+                    else sum(got) if isinstance(got[0], (int, float)) else got[0])
+        out["measure"] = m | {"said": g.said(task, m)}
+    return out
 
 
 def flipped(row: dict) -> dict:
@@ -223,7 +259,8 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
         else:
             continue
         kind[name] = "reference"
-    mine = {s["name"]: s for (_, t), s in found.items() if t == task}
+    entrants = {name: [name if i == 0 else f"{name} #{i + 1}" for i in range(len(ss))] for (name, t), ss in found.items() if t == task}
+    mine = {e: s for (name, t), ss in found.items() if t == task for e, s in zip(entrants[name], ss)}  # each session its own bot
     for name, s in mine.items():
         players.append(g.Sandboxed(name, s["bot"], task, user=user) if s["bot"].is_file() else g.Absent(name, "no bot handed in"))
         kind[name] = "check" if s["agent"] in ("oracle", "nop") else "bench"  # Harbor's self-checks: shown, never ranked
@@ -242,20 +279,24 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     keep = {p.name for p in rated}
     h2h = {a: {b: v for b, v in row.items() if b in keep} for a, row in h2h.items() if a in keep}
     r, ci = g.rate(h2h)
+    cells = {}
     for p in players:
-        row = rows.setdefault(p.name, {"name": p.name, "kind": kind[p.name], "tasks": {}})
-        s = mine.get(p.name)
-        if s:
+        if p.name in keep:
+            m = measured[p.name]
+            cells[p.name] = {"rating": round(r[p.name], 1), "lo": round(ci[p.name][0], 1), "hi": round(ci[p.name][1], 1),
+                             **{k: v for k, v in g.tally(h2h, p.name).items() if k in ("games", "win_share", "score_share")},
+                             "measure": m | {"said": g.said(task, m)}}
+        else:
+            cells[p.name] = {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": p.failed or "failed"}
+        if p.name not in mine:
+            rows.setdefault(p.name, {"name": p.name, "kind": kind[p.name], "tasks": {}})["tasks"][task] = cells[p.name]
+    for name, es in entrants.items():
+        row = rows.setdefault(name, {"name": name, "kind": kind[name], "tasks": {}})
+        for s in (mine[e] for e in es):
             row |= {"model": s["model"], "effort": s["effort"], "agent": s["agent"]} | ({"stale": True} if s["stale"] else {})
             row.setdefault("sessions", []).append({"task": task, "job": s["job"], "fingerprint": s["fingerprint"], "tokens": s["tokens"],
                                                    "cost_usd": cost(s["tokens"], s["model"], prices), "tool_calls": s["tool_calls"]})
-        if p.name in keep:
-            m = measured[p.name]
-            row["tasks"][task] = {"rating": round(r[p.name], 1), "lo": round(ci[p.name][0], 1), "hi": round(ci[p.name][1], 1),
-                                  **{k: v for k, v in g.tally(h2h, p.name).items() if k in ("games", "win_share", "score_share")},
-                                  "measure": m | {"said": g.said(task, m)}}
-        else:
-            row["tasks"][task] = {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": p.failed or "failed"}
+        row["tasks"][task] = combined(task, [cells[e] | {"job": mine[e]["job"]} for e in es])
     return sha
 
 
@@ -355,7 +396,9 @@ def season_panel(board_doc: dict, jobs: pathlib.Path, tasks_dir: pathlib.Path) -
         if not rows:
             continue
         best = max(rows, key=lambda r: r["tasks"][task]["rating"])
-        job = next(x["job"] for x in best["sessions"] if x["task"] == task)
+        cell = best["tasks"][task]  # of a model's sessions, its best's bot
+        job = (max(cell["sessions"], key=lambda x: x["rating"])["job"] if cell.get("sessions")
+               else next(x["job"] for x in best["sessions"] if x["task"] == task))
         bots = sorted((jobs / job).glob("*/artifacts/app/bot.py"))
         if not bots:
             log.warning("%s: %s's session %s has no bot.py", task, best["name"], job)
