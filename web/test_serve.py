@@ -717,6 +717,15 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
     assert 'src="https://films.example/p.mp4"' in serve.reel("https://films.example/p.mp4", "player")
 
 
+def test_the_nav_keeps_related_pages_together(base):
+    # Given any page; Then its bar reads playing, then the research pages, then the rest, and its footer the same way
+    page = ask(base + "/bench")[2].decode()
+    bar = re.findall(r'<a href="([^"]+)"', page.split('<nav aria-label="Site">')[1].split("</nav>")[0])
+    assert bar == ["/download", "/worlds", "/hiscores", "/bench", "/rl", "/map", "https://wiki.example", "/connect"]
+    foot = re.findall(r'<a href="([^"]+)"', page.split('<nav aria-label="More">')[1].split("</nav>")[0])
+    assert foot[:7] == ["/signup", "/account", "/download", "/worlds", "/hiscores", "/bench", "/rl"]
+
+
 def test_the_leagues_old_links_lead_to_the_bench(base):
     # Given the one Bench page; When an old link asks for /league or /ladder; Then it lands on the page or its Open ladder
     # (and the RL model's old /research on its page)
