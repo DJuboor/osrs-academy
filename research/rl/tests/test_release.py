@@ -63,3 +63,19 @@ def test_the_best_checkpoint_is_the_best_headline_across_runs_among_rows_with_ev
     # Then the ranking takes the complete rows by headline, the best first, whatever run or update it is
     ranked = release.headlines(tmp_path)
     assert [r["name"] for r in ranked] == ["r2-u00300", "r1-u00050"] and ranked[0] == {"name": "r2-u00300", "checkpoint": "/runs/r2-u00300.pt", "headline": 950.0, "lo": 900.0, "hi": 1000.0}
+
+
+def test_the_best_checkpoint_compares_only_rows_rated_against_the_live_releases_panel_games(tmp_path: Path):
+    from rs_rl.botview import TASKS
+    # Given the live release's row, a later row on the same panels, and an old row on a Bench whose Zuk has since changed
+    for name, rating, zuk in (("live", 900.0, "z2"), ("later", 920.0, "z2"), ("old", 990.0, "z1")):
+        (tmp_path / name).mkdir()
+        for t in TASKS:
+            panel = zuk if t == "zuk" else "k"
+            (tmp_path / name / f"{t}.json").write_text(json.dumps({"checkpoint": f"/runs/{name}.pt", "rating": rating, "lo": rating - 50, "hi": rating + 50, "panel": panel}))
+    # Then measured against the live row, the old row's higher headline does not count
+    assert [r["name"] for r in release.headlines(tmp_path, like="live")] == ["later", "live"]
+    # And a bar row scored before cells carried their panel key is refused, not compared
+    (tmp_path / "live" / "zuk.json").write_text(json.dumps({"checkpoint": "/runs/live.pt", "rating": 900.0, "lo": 850.0, "hi": 950.0}))
+    with pytest.raises(SystemExit):
+        release.headlines(tmp_path, like="live")
