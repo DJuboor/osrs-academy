@@ -11,7 +11,8 @@ import java.io.File
 
 /**
  * The remapped item values (server/tools/market/values.py -> data/academy/item-values.json): set on the item definitions at
- * startup, so shops, alchemy and everything else that reads an item's value uses them. The GE guide of a changed item
+ * startup, so the GE guide and everything else that reads an item's value uses them; a shop sells at the item's store price
+ * and alchemy pays from it (ItemDefinition.cost, the cache's own value). The GE guide of a changed item
  * is set to its new value once per values version (the version is remembered beside the GE database).
  */
 object Values {
@@ -39,7 +40,7 @@ object Values {
         }
         val evened = evenDoses()
         changed = changed + evened
-        Classes.valuesChanged() // a shop's price is its item's value
+        Classes.valuesChanged() // the bots' classes read the values
         log(Values::class.java, Log.INFO, "item values $version: ${changed.size} items remapped, ${evened.size} potion doses evened")
     }
 

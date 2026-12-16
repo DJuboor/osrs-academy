@@ -32,7 +32,7 @@ import kotlin.math.min
  * times that for the whole world, so new accounts aren't new money. The counts are kept in the exchange's database.
  * The bots' own trades leave the guide alone (at 80% they would drag it down); a guide price below a quarter of the
  * item's reference price (BotPrices: cowhide's guide was 1, its price 250) is reset to the reference at startup.
- * Item values themselves come from the remap ([Values]): shops, alchemy and the guide all start from them.
+ * Item values themselves come from the remap ([Values]): the guide starts from them; shops sell at the store price.
  * Everything runs on the GE worker thread (GrandExchange.boot), one offer at a time.
  */
 object BotMarket {
