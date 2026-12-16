@@ -125,7 +125,7 @@ tree_here() {
   on "set -o pipefail; [ -e $b/server/data/academy/build.txt ] || { rm -rf $b; mkdir -p $b/server/data; p=\$(ls -td $data/builds/*/ 2>/dev/null | grep -v '/$sha/\$' | head -1); \
       [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $b/server/data/; \
       git -C $repo archive $full -- . ':(exclude)client' ':(exclude)docs' ':(exclude)research' ':(exclude)server/src/test/kernel-golden' \
-        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/rl/league/releases.json | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
+        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/rl/league/releases.json research/rl/league/bench/models.json | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
   sync -a --delete server/data/cache/ "$b/server/data/cache/"
   on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
 }
@@ -430,7 +430,7 @@ up_services() {
   envsum=$({ cfg services-env; cfg wiki-worlds; cfg web-config; cfg caddyfile; } | shasum | cut -c1-16)
   lastw=$(on "cat $data/services.web.sha 2>/dev/null" || true)
   if [ -n "$lastw" ] && git cat-file -e "$lastw^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-web-1"; then
-    web=$(git diff --name-only "$lastw" "$sha" -- web research/rl/league/releases.json server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/sprites/task server/data/academy/fonts | sed -n 1p || true)
+    web=$(git diff --name-only "$lastw" "$sha" -- web research/rl/league/releases.json research/rl/league/bench/models.json server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/sprites/task server/data/academy/fonts | sed -n 1p || true)
   fi
   # each image's own mark: the commit it was last built from, or for a published one the image id it last ran
   last=$(on "cat $data/services.sha 2>/dev/null" || true); lastenv=$(on "cat $data/services.envsum 2>/dev/null" || true)
