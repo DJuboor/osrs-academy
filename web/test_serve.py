@@ -159,8 +159,10 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 5
     html = serve.results_table(board, rows, "none yet")
     # And a column a task by its icon, sortable, its hover card the task: how it is measured, partial credit, who it plays
-    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Fight Caves</b><span>Measured: Jad kills, ticks to a kill, waves cleared</span>'
-            "<span>Partial credit: yes: waves cleared and Jad&#x27;s hitpoints taken</span><span>Against: the same seeds as every other bot, score against score</span>"
+    # (each label in its own column, so a long line wraps under its text)
+    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Fight Caves</b><span class="kv"><i>Measured</i><span>Jad kills, ticks to a kill, waves cleared</span></span>'
+            '<span class="kv"><i>Partial credit</i><span>yes: waves cleared and Jad&#x27;s hitpoints taken</span></span>'
+            '<span class="kv"><i>Against</i><span>the same seeds as every other bot, score against score</span></span>'
             '</span><img src="/sprite/task/jad.png"') in html
     assert '<th scope="col" data-sort aria-sort="descending">Mean</th>' in html
     # And a cell its rating shaded in its column, its sort value, and a hover card: the task, rating and interval, games and
@@ -186,14 +188,15 @@ def test_the_economy_headline_is_a_column_beside_the_mean_where_a_row_has_one():
     html = serve.results_table(board, serve.bench_rows(board), "none yet")
     # Then an Economy column follows the mean: the rating where there is one, a dash where there is none
     assert '<th scope="col" data-sort aria-sort="descending">Mean</th><th scope="col" data-sort>Economy</th>' in html
-    # And the board's trading tasks follow Economy, each by its icon and its card
+    assert ('data-v="1105.4" data-tip><span class="tip"><b>Economy</b><span>Trading tasks, mean rating</span></span>1105</td>') in html
+    # And the trading tasks are one test: no column of their own, each task's rating a line of the Economy cell's card
     board["tasks"] = ["flip", "jad", "source"]
     board["rows"][0]["tasks"] = {"jad": {"rating": 1200}, "flip": {"rating": 1150}, "source": {"rating": 1060}}
-    head = re.findall(r'<th scope="col"[^>]*>(?:<span class="tip"><b>([^<]+)</b>.*?</span>)?(\w*)', serve.results_table(board, serve.bench_rows(board), "none yet"))
-    assert [a or b for a, b in head] == ["Model", "Fight Caves", "Mean", "Economy", "Flipping", "Sourcing"]
-    assert '<img src="/sprite/task/flip.png" alt="Flipping"' in serve.results_table(board, serve.bench_rows(board), "none yet")
-    assert ('data-v="1105.4" data-tip><span class="tip"><b>Economy</b><span>Trading tasks, mean rating</span></span>1105</td></tr>') in html
-    assert '1000</td><td class="dim">-</td></tr>' in html
+    table = serve.results_table(board, serve.bench_rows(board), "none yet")
+    head = re.findall(r'<th scope="col"[^>]*>(?:<span class="tip"><b>([^<]+)</b>.*?</span>)?(\w*)', table)
+    assert [a or b for a, b in head] == ["Model", "Mean", "Economy", "Fight Caves"]
+    assert '<span class="kv"><i>Flipping</i><span>1150</span></span><span class="kv"><i>Sourcing</i><span>1060</span></span>' in table and "/sprite/task/flip.png" not in table
+    assert '1000</td><td class="dim">-</td>' in html and html.index(">Economy</th>") < html.index("/sprite/task/jad.png")
     # And a board with no economy headline has no such column
     del board["rows"][0]["economy"]
     assert "Economy" not in serve.results_table(board, serve.bench_rows(board), "none yet")
@@ -233,23 +236,6 @@ def test_the_benchs_usage_and_charts_are_its_rows_means_with_the_baseline_and_ou
     assert serve.bench_version(board) == "Bench · 2 models · 3 sessions" and serve.latest_release(board) == "1.1.0"
 
 
-def test_the_bench_says_the_board_in_words():
-    # Given two models whose intervals overlap at the top, one whose interval holds the baseline, our release below it
-    row = lambda name, kind, h, half, **k: {"name": name, "kind": kind, "headline": h, "headline_lo": h - half, "headline_hi": h + half, **k}
-    board = {"rows": [row("a@max", "bench", 1450, 60, model="a", rank=1), row("b@max", "bench", 1420, 60, model="b", rank=2),
-                      row("c@max", "bench", 980, 50, model="c", rank=3), row("baseline", "panel", 1000, 0),
-                      row("r1", "reference", 800, 50, version="1.1.0")]}
-    # Then the finding names the tie, the chance it beats the baseline, who sits near it and who falls below
-    said = re.sub(r"</?b>", "", serve.bench_finding(board))
-    assert said == ("A and B are tied at the top: each beats the scripted baseline in about 92% of games on a typical task. "
-                    "C sits near the baseline. RL v1.1.0 falls below it.")
-    # And with trading headlines, who leads the trading tasks
-    board["rows"][1]["economy"], board["rows"][2]["economy"] = 1105.4, 1240.0
-    assert re.sub(r"</?b>", "", serve.bench_finding(board)).endswith(
-        "C leads the trading tasks: it beats the scripted baseline in about 80% of markets.")
-    assert serve.bench_finding({"rows": []}) == ""
-
-
 def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_links_its_replays():
     # The sixteen fights of the board, each in one of four groups, then the four trading tasks
     groups = {g: [t[0] for t in tasks] for g, tasks in serve.TASK_GROUPS}
@@ -266,7 +252,8 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
     assert "under 1M, 10M or unlimited; pure, zerker or main" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
-    # And a trading task's card says what it asks, with no replays to link (it plays in the market's port)
+    # And the trading tasks are one test, Economy: a group across the panel saying so, each task its card, no replays to link
+    assert '<div class="lg-wide"><h3 class="lg-group">Economy: 4 tasks in 1</h3>' in cards
     assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
     assert "task=flip" not in cards and cards.count('class="lg-play"') == 16
     # And each task's card shows the task's own icon, one for every task

@@ -1300,36 +1300,6 @@ def said(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
-def bench_finding(board: dict) -> str:
-    """The board in plain words, read off its rows: who leads (tied where their 95% intervals overlap the leader's), with
-    the chance it beats the baseline; who sits near the baseline (their interval holds 1000) and who falls below it."""
-    rows = bench_rows(board)
-    bench = [r for r in rows if r.get("kind") == "bench"]
-    if not bench:
-        return ""
-    e = html.escape
-    lead = bench[0]
-    tied = [r for r in bench if r.get("headline_hi", r["headline"]) >= lead.get("headline_lo", lead["headline"])]
-    named = lambda rs: said([f"<b>{e(row_name(r, board))}</b>" if r.get("kind") == "bench" else e(row_name(r, board)) for r in rs])
-    out = [f"{named(tied)} {'are tied at the top' if len(tied) > 1 else 'leads'}: "
-           f"{'each beats' if len(tied) > 1 else 'it beats'} the scripted baseline in about {round(100 * beats_baseline(min(r['headline'] for r in tied)))}% of games on a typical task."]
-    rest = [r for r in rows if r not in tied and row_name(r) != "Baseline"]
-    near = [r for r in rest if r.get("headline_lo", r["headline"]) <= 1000 <= r.get("headline_hi", r["headline"])]
-    below = [r for r in rest if r.get("headline_hi", r["headline"]) < 1000]
-    between = [r for r in rest if r not in near and r not in below]
-    if between:
-        out.append(f"{named(between)} {'follow' if len(between) > 1 else 'follows'}, above the baseline.")
-    if near:
-        out.append(f"{named(near)} {'sit' if len(near) > 1 else 'sits'} near the baseline.")
-    if below:
-        out.append(f"{named(below)} {'fall' if len(below) > 1 else 'falls'} below it.")
-    traders = [r for r in bench if r.get("economy") is not None]
-    if traders:
-        top = max(traders, key=lambda r: r["economy"])
-        out.append(f"{named([top])} leads the trading tasks: it beats the scripted baseline in about {round(100 * beats_baseline(top['economy']))}% of markets.")
-    return " ".join(out)
-
-
 def shade(v: float, values: list[float], low_best: bool = False) -> str:
     """A cell's green, g0 (least) to g5 (most), by where [v] stands among its column's [values]: the page's CSP allows no
     inline style, so six classes."""
@@ -1347,9 +1317,11 @@ def name_cell(r: dict, board: dict) -> str:
     return f'<th scope="row"{" data-tip" if card else ""}>{card}{logo(r)}{e(row_name(r, board))}{effort}</th>'
 
 
-def tip(title: str, *lines: str) -> str:
-    """A hover card's content, kept in its element (site.js shows it at once on hover or a tap): a title, then plain lines."""
-    return f'<span class="tip"><b>{title}</b>' + "".join(f"<span>{x}</span>" for x in lines if x) + "</span>"
+def tip(title: str, *lines: str | tuple[str, str]) -> str:
+    """A hover card's content, kept in its element (site.js shows it at once on hover or a tap): a title, then lines; a
+    (label, text) line sets its label in its own column, so a long text wraps under itself, not under the label."""
+    row = lambda x: f'<span class="kv"><i>{x[0]}</i><span>{x[1]}</span></span>' if isinstance(x, tuple) else f"<span>{x}</span>"  # noqa: E731
+    return f'<span class="tip"><b>{title}</b>' + "".join(row(x) for x in lines if x) + "</span>"
 
 
 def task_meta() -> dict[str, tuple]:
@@ -1360,15 +1332,15 @@ def task_meta() -> dict[str, tuple]:
 def task_tip(key: str) -> str:
     """A task's hover card: its name, how it is measured, whether it gives partial credit and who it plays against."""
     e, (_, name, _, measured, partial, against) = html.escape, task_meta()[key]
-    return tip(e(name), f"Measured: {e(measured)}", f"Partial credit: {e(partial)}", f"Against: {e(against)}")
+    return tip(e(name), ("Measured", e(measured)), ("Partial credit", e(partial)), ("Against", e(against)))
 
 
 def results_table(board: dict, rows: list[dict], empty: str) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
-    green by where it stands in its column, the mean after the fights. A task's header and a cell each carry a hover card (the task;
+    green by where it stands in its column, the mean and Economy first. A task's header and a cell each carry a hover card (the task;
     the rating, its interval, sessions where a model has several, games and win share); a header sorts the rows by its column (data-v, site.js).
-    Where a row has an economy headline (the trading tasks' mean), an Economy column follows the mean, and the trading
-    tasks the board has follow it."""
+    Where a row has an economy headline (the trading tasks' mean), one Economy column follows the mean: the four trading
+    tasks are one test on the page, each task's rating in the cell's card."""
     e = html.escape
     order, trading = task_order(), trading_tasks()
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or [t for t in order if t not in trading]
@@ -1399,17 +1371,22 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
             return ""
         if r.get("economy") is None:
             return '<td class="dim">-</td>'
-        return f'<td class="hl {shade(r["economy"], economies)}" data-v="{r["economy"]:.1f}" data-tip>{tip("Economy", "Trading tasks, mean rating")}{round(r["economy"])}</td>'
+        each = [(e(meta[t][1]), str(round(x["rating"]))) for t in trades if (x := r.get("tasks", {}).get(t)) and "status" not in x]
+        return f'<td class="hl {shade(r["economy"], economies)}" data-v="{r["economy"]:.1f}" data-tip>{tip("Economy", "Trading tasks, mean rating", *each)}{round(r["economy"])}</td>'
 
-    def row(r: dict) -> str:
+    def mean(r: dict) -> str:  # a row that played no fight (the trading tasks only) has no mean
+        if r.get("tasks") and not any(t in r["tasks"] for t in fights):
+            return '<td class="dim">-</td>'
         card = tip("Mean", span(r["headline"], r.get("headline_lo", r["headline"]), r.get("headline_hi", r["headline"])))
-        return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}{"".join(cell(r, t) for t in fights)}'
-                f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td>'
-                f'{economy(r)}{"".join(cell(r, t) for t in trades)}</tr>')
-    body = "".join(row(r) for r in rows) or f'<tr><td colspan="{len(tasks) + 2 + bool(economies)}" class="dim lg-empty">{e(empty)}</td></tr>'
+        return f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td>'
+
+    def row(r: dict) -> str:  # the mean and Economy first, beside the name: they stay in view when the fights scroll
+        return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}{mean(r)}{economy(r)}'
+                f'{"".join(cell(r, t) for t in fights)}</tr>')
+    body = "".join(row(r) for r in rows) or f'<tr><td colspan="{len(fights) + 2 + bool(economies)}" class="dim lg-empty">{e(empty)}</td></tr>'
     eco_head = '<th scope="col" data-sort>Economy</th>' if economies else ""
-    return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>{head(fights)}'
-            f'<th scope="col" data-sort aria-sort="descending">Mean</th>{eco_head}{head(trades)}</tr></thead><tbody>{body}</tbody></table></div>')
+    return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>'
+            f'<th scope="col" data-sort aria-sort="descending">Mean</th>{eco_head}{head(fights)}</tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def tokens(n: float | None) -> str:
@@ -1459,7 +1436,10 @@ def task_cards(world: int) -> str:
                                                          f' aria-label="{e(name)} replays"></a>')
     card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32">'
                                         f'<b>{e(name)}</b><span class="dim">{e(what)}</span>{play(key, name)}</li>')
-    return '<div class="lg-groups">' + "".join(f'<div><h3 class="lg-group">{g}</h3><ul class="lg-cards">{"".join(card(*t) for t in tasks)}</ul></div>'
+    # the trading tasks score as one test, Economy: their group spans the panel, four across, its heading says so
+    head = lambda g, n: f"{g}: {n} tasks in 1" if g == ECONOMY else g  # noqa: E731
+    return '<div class="lg-groups">' + "".join(f'<div{' class="lg-wide"' if g == ECONOMY else ""}><h3 class="lg-group">{head(g, len(tasks))}</h3><ul class="lg-cards">'
+                                               f'{"".join(card(*t) for t in tasks)}</ul></div>'
                                                for g, tasks in TASK_GROUPS) + "</div>"
 
 
@@ -1581,7 +1561,6 @@ class Handler(BaseHTTPRequestHandler):
                 "research.results": results_table(board, [r for r in bench_rows(board, every_rl=True) if r.get("kind") != "bench"],
                                                   "No checkpoint yet.") if name == "research" else "",
                 "bench.version": bench_version(board) if name == "bench" else "",
-                "bench.finding": bench_finding(board) if name == "bench" else "",
                 "bench.results": results_table(board, bench_rows(board), "No sessions yet.") if name == "bench" else "",
                 "bench.usage": usage_table(board) if name == "bench" else "",
                 "bench.charts": chart_data(board) if name == "bench" else "",

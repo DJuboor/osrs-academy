@@ -311,11 +311,13 @@ th[data-sort][aria-sort="descending"]::after { content: "\25BE"; }
 th[data-sort][aria-sort="ascending"]::after { content: "\25B4"; }
 /* a hover card: its content kept hidden in its element, shown at once as a small panel by site.js */
 .tip { display: none; }
-.tipcard { position: absolute; z-index: 30; max-width: 300px; padding: 6px 10px; color: var(--text); text-align: left; white-space: normal;
+.tipcard { position: absolute; z-index: 30; max-width: 360px; padding: 6px 10px; color: var(--text); text-align: left; white-space: normal;
     background: url(/sprite/ui/461.png) rgb(80, 84, 96); background-blend-mode: multiply; border: 2px solid #1b1813; border-radius: 6px;
     box-shadow: 0 0 0 1px #6b6453, 0 4px 12px rgba(0, 0, 0, 0.6); }
 .tipcard b { display: block; color: var(--yellow); font-weight: 400; }
 .tipcard span { display: block; }
+.tipcard .kv { display: grid; grid-template-columns: 7.2em 1fr; column-gap: 8px; margin-top: 3px; }
+.tipcard .kv i { font-style: normal; color: var(--dim, #a89f8a); }
 .tipcard a { display: inline-block; margin-top: 4px; font-weight: 700; }
 /* the gap between a card and its element is the card's own, so the pointer stays on it on the way to a link */
 .tipcard::before { content: ""; position: absolute; left: -2px; right: -2px; top: -10px; height: 10px; }
@@ -388,7 +390,9 @@ table.ld-table tr.ref td { color: var(--cyan); }
 /* the four groups of tasks, two a row: Solo PvP beside Solo PvE, Team PvP beside Team PvE */
 .lg-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: start; }
 .lg-groups .lg-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 760px) { .lg-groups { grid-template-columns: 1fr; } }
+.lg-groups .lg-wide { grid-column: 1 / -1; }
+.lg-groups .lg-wide .lg-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .lg-groups { grid-template-columns: 1fr; } .lg-groups .lg-wide .lg-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .lg-groups .lg-cards { grid-template-columns: 1fr; } }
 .lg-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
 .lg-cards li { position: relative; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; margin: 0;
