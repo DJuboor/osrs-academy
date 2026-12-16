@@ -168,6 +168,13 @@ class CourtCasesTest {
         }
     }
 
+    /** The jury screen's twelve figures idle on 634's seqs, ported to 13729-13740. */
+    @Test fun theJurorsIdle() {
+        val seqs = (0 until 120).mapNotNull { c -> runCatching { core.cache.def.impl.IfaceDefinition.forId(CourtInterfaces.JURY, c) }.getOrNull() }
+            .filter { it.modelId != -1 }.map { it.modelAnimId }
+        assertEquals(12, seqs.count { it in 13729..13740 }, "the jurors' seqs: $seqs")
+    }
+
     /** A print found at a crime scene opens the fingerprint match, a trial left by a teleport or not. */
     @Test fun aPrintFoundAtTheSceneOpensTheMatch() {
         TestUtils.getMockPlayer("court-scene").use { p ->

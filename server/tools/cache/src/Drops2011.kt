@@ -103,7 +103,8 @@ val C12_COURT_634: List<Rs575Port> get() = COURT_634_MODELS.map { (m, id) -> Rs5
         12229 to "H.A.M. member", 12230 to "Barbarian", 12231 to "Wizard", 12232 to "Ernest", 12233 to "Flora", 12234 to "Party Pete",
         12235 to "Ikis Krum", 12236 to "Frozen Ikis Krum", 12237 to "Ikis Krum", 12238 to "Will", 12239 to "Sawmill operator",
         12240 to "Simon Sez", 12241 to "Frog")
-        .map { (n, note) -> Rs575Npc(n, COURT_NPC2_IDS, note = note) }
+        .map { (n, note) -> Rs575Npc(n, COURT_NPC2_IDS, note = note) } +
+    COURT_634_SEQS.map { (s, id) -> Rs575Seq(s, COURT_IDS, id = id, note = "Court Cases juror's idle") }
 
 /*
  * The crime scenes' locs 634 adds (55302-55339: the graves, mausoleum and dirt, the laboratory's sack, feather and strange
@@ -116,18 +117,49 @@ private val COURT_SCENE_IDS = Rs575Ids(models = 161900..161999, locs = 45140..45
     bases = 4040..4049, keepFaceColour = true)
 val C12_COURT_SCENE_634: List<Rs575Port> get() = (55302..55339).map { Rs575Loc(it, COURT_SCENE_IDS, id = 45140 + it - 55302, note = "Court Cases crime scene") } +
     listOf(Rs575Loc(4409, COURT_SCENE_IDS, id = 45178, note = "Court Cases filing cabinet (634 named our nameless 4409)"),
-        Rs575Loc(4410, COURT_SCENE_IDS, id = 45179, note = "Court Cases filing cabinet, open"))
+        Rs575Loc(4410, COURT_SCENE_IDS, id = 45179, note = "Court Cases filing cabinet, open")) +
+    COURT_ROOM_634.map { (l, id) -> Rs575Loc(l, COURT_SCENE_IDS, id = id, note = "Court Cases courtroom") }
+
+/*
+ * The courtroom as 634 furnished it (its square 28_66, cache 283's key): the scales-of-justice banners (634's loc 4422, a
+ * wall decoration) two on each side wall and two on the north wall, and the blue rug (4435 its ends, 4436 its edges,
+ * 4440 its middle) before the judge and up the aisle, in place of 530's floor decoration on those tiles. 634 reused
+ * these ids (530's 4422 is a barricade, the rest blank), so they take ours. 634 moves the north wall a tile
+ * north; ours stays, its two banners a tile south on the same wall. The east wall's six decorations (530's 26030),
+ * which 634 has not, are taken out.
+ */
+val COURT_ROOM_634 = mapOf(4422 to 45180, 4435 to 45181, 4436 to 45182, 4440 to 45183)
+private fun courtroom(l: Int, x: Int, y: Int, type: Int, rot: Int) = LocAddition(COURT_ROOM_634.getValue(l), 0, x, y, type, rot)
+
+val COURT_LOC_REMOVALS = listOf(
+    LocRemoval(0, 1817..1822, 4269..4271, setOf(25830, 25831)),
+    LocRemoval(0, 1819..1820, 4262..4266, setOf(25830, 25831)),
+    LocRemoval(0, 1825..1825, 4259..4274, setOf(26030)),
+)
+
+val COURT_LOC_ADDITIONS = listOf(
+    courtroom(4422, 1814, 4263, 4, 0), courtroom(4422, 1814, 4265, 4, 0), courtroom(4422, 1825, 4263, 4, 2),
+    courtroom(4422, 1825, 4265, 4, 2), courtroom(4422, 1818, 4276, 4, 1), courtroom(4422, 1821, 4276, 4, 1),
+    courtroom(4435, 1817, 4269, 22, 3), courtroom(4435, 1817, 4271, 22, 0), courtroom(4435, 1822, 4269, 22, 2),
+    courtroom(4435, 1822, 4271, 22, 1), courtroom(4435, 1819, 4262, 22, 3), courtroom(4435, 1819, 4266, 22, 0),
+    courtroom(4435, 1820, 4262, 22, 2), courtroom(4435, 1820, 4266, 22, 1),
+    courtroom(4436, 1817, 4270, 22, 3), courtroom(4436, 1822, 4270, 22, 1),
+) + (1818..1821).flatMap { x -> listOf(courtroom(4436, x, 4269, 22, 2), courtroom(4436, x, 4271, 22, 0), courtroom(4440, x, 4270, 22, 1)) } +
+    (4263..4265).flatMap { y -> listOf(courtroom(4436, 1819, y, 22, 3), courtroom(4436, 1820, y, 22, 1)) }
 
 /*
  * The court's two 634 interfaces, each into one of ours whole: the fingerprint match (986 -> 1190) and the jury (987 ->
  * 1191), exported by `rs601_cache.py 634 iface` and kept apart in rs601/634court (Dungeoneering's 634 interfaces move
  * every sprite of rs601/634 they find into their own ids, in group order). The models they show (the prints, the jurors'
  * figures, the frames) are 634's at fixed ids, [COURT_634_MODELS]; a sprite 530 has not alike goes to 9800-9899. The
- * jurors' idle animations (634's seqs 14701-14711 and 12287) are not ported: the figures stand still.
+ * jurors' figures idle on 634's own seqs, [COURT_634_SEQS].
  */
 val COURT_634_IFACES = mapOf(986 to 1190, 987 to 1191)
 val COURT_634_MODELS: Map<Int, Int> = (listOf(25798) + (57722..57748)).withIndex().associate { (i, m) -> m to 161850 + i }
 val COURT_634_SPRITES = 9800..9899
+
+/** The jurors' idle animations: 634's seqs (`RS634=1 rs575_cache.py seq`, rs634/) at fixed ids, the rest of the court's seq range. */
+val COURT_634_SEQS: Map<Int, Int> = ((14701..14711) + 12287).withIndex().associate { (i, s) -> s to 13729 + i }
 
 fun portCourt634Interfaces(cache: Cache, dir: Path, dryRun: Boolean) {
     fun ours(a: Int, g: Int, f: Int): ByteArray? =
@@ -161,7 +193,7 @@ fun portCourt634Interfaces(cache: Cache, dir: Path, dryRun: Boolean) {
     for ((from, to) in COURT_634_IFACES) {
         val files = court.resolve("iface/$from").toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.sorted()
         check(files == files.indices.toList()) { "634 interface $from: components not 0 until ${files.size}" }
-        for (f in files) write(INTERFACES, to, f, if601To530(Files.readAllBytes(court.resolve("iface/$from/$f.dat")), moved = moved, models = COURT_634_MODELS, still = true))
+        for (f in files) write(INTERFACES, to, f, if601To530(Files.readAllBytes(court.resolve("iface/$from/$f.dat")), moved = moved, models = COURT_634_MODELS, seqs = COURT_634_SEQS))
         println("634 interface $from -> $to: ${files.size} components, sprites moved $moved")
     }
     println("Court Cases' 634 interfaces: ${if (changed == 0) "nothing to change" else if (dryRun) "$changed would change" else "$changed changed"}")

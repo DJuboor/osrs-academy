@@ -715,7 +715,7 @@ val LOC_REMOVALS = listOf(
     // the Grand Exchange counter's runs before the clerks (map plane 1, the bridge-flagged ground floor): GE_CLERKS_DESK in their place
     LocRemoval(1, 3163..3166, 3487..3487, setOf(GE_DESK)),
     LocRemoval(1, 3163..3166, 3492..3492, setOf(GE_DESK)),
-) + ZULRAH_LOC_REMOVALS + RS2013_LOC_REMOVALS // Zulrah (Zulrah.kt), 2013's pieces (Rs2013Map.kt)
+) + ZULRAH_LOC_REMOVALS + RS2013_LOC_REMOVALS + COURT_LOC_REMOVALS // Zulrah (Zulrah.kt), 2013's pieces (Rs2013Map.kt), 634's courtroom (Drops2011.kt)
 
 /** Locs put into the map (archive 5, Map.kt): [id] at world tile [x], [y] on [plane], [type] and [rotation] as a map packs them. */
 data class LocAddition(val id: Int, val plane: Int, val x: Int, val y: Int, val type: Int = 10, val rotation: Int = 0)
@@ -739,7 +739,7 @@ val LOC_ADDITIONS = listOf(
     LocAddition(GE_CLERKS_DESK, 1, 3164, 3492, type = 0, rotation = 3),
     LocAddition(GE_CLERKS_DESK, 1, 3165, 3492, type = 0, rotation = 3),
     LocAddition(GE_CLERKS_DESK, 1, 3166, 3492, type = 1, rotation = 3),
-) + (KING_LOC_ADDITIONS + SIX_LOC_ADDITIONS).filter { it.id !in RS2013_REPLACED } + RS2013_LOC_ADDITIONS // the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), less what 2013's pieces replace, and those (Rs2013Map.kt)
+) + (KING_LOC_ADDITIONS + SIX_LOC_ADDITIONS).filter { it.id !in RS2013_REPLACED } + RS2013_LOC_ADDITIONS + COURT_LOC_ADDITIONS // the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), less what 2013's pieces replace, and those (Rs2013Map.kt); 634's courtroom (Drops2011.kt)
 
 /** Mirrors content.skill.farming.TL_IDS: every Tool Leprechaun's Rewards opens its gear shop (content.skill.slayer.SlayerRewardsInterface.openShop). The leprechauns stay first (SlayerRewardsTest reads them). */
 val NPC_EDITS = listOf(
