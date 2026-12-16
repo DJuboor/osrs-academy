@@ -2827,7 +2827,9 @@ def test_a_team_fights_go_alike_in_the_world_and_the_kernel(task, noise):
     import multiprocessing
     from concurrent.futures import ProcessPoolExecutor
     n, steps = int(os.environ.get("RS_KERNEL_TEAM_PLAYERS", 64)), int(os.environ.get("RS_KERNEL_TEAM_STEPS", 3000))
-    reads = int(os.environ.get("RS_KERNEL_TEAM_READS", 8))
+    # sixteen reads a side: a read's dealt on the Six under noise spreads 1.2-1.7 (the few fights a read holds), so at
+    # eight the interval is wider than its margin with the means 0.04 apart; at sixteen it fits
+    reads = int(os.environ.get("RS_KERNEL_TEAM_READS", 16))
     worlds = TEAM_WORLD.split(",")
     assert reads >= 2, "a read's spread needs two reads a side"
     # When each plays its fights

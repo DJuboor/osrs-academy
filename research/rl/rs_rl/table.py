@@ -16,6 +16,7 @@ import argparse
 import json
 import pathlib
 
+from .arena import TIMEOUT
 from .ratings import migrate
 from .record import elo, elo_ci
 
@@ -71,8 +72,9 @@ def table(ladder: dict, run: str, live: dict | None = None, kit: str | None = No
         for b, (w, l, d) in row.items():
             games[a] = games.get(a, 0) + w + l + d; games[b] = games.get(b, 0) + w + l + d
             wins[a] = wins.get(a, 0) + w; wins[b] = wins.get(b, 0) + l
+    # the timeout both sides of an unfinished fight lose to (rs_rl.arena.TIMEOUT) is in the fit, no entrant of the table
     rows = [{"entrant": n, "kind": kind(n), "elo": rating[n], "lo": ci[n][0], "hi": ci[n][1], "games": g, "wins": wins.get(n, 0),
-             "venue": "+".join(sorted(venue.get(n, ())))} for n, g in games.items() if g]
+             "venue": "+".join(sorted(venue.get(n, ())))} for n, g in games.items() if g and n != TIMEOUT]
     return sorted(rows, key=lambda r: -r["elo"])
 
 

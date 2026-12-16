@@ -34,3 +34,12 @@ def test_a_run_of_one_kit_joins_only_that_kits_duels_an_old_files_by_their_rules
     assert rows["person:ann"]["games"] == 4 and rows["person:cat"]["games"] == 4 and "person:bob" not in rows
     # And with no kit given every kit's duels are joined, as for a mixed run's champions
     assert "person:bob" in {r["entrant"] for r in table(ladder, "duel-t", live)}
+
+
+def test_the_timeout_both_sides_lose_to_is_in_the_fit_and_no_row():
+    # Given a ladder under the timeout-loses rule: each side of a fight that ran out its ticks lost to "timeout"
+    ladder = {"h2h": {"u100": {"baseline": [20, 10, 0], "timeout": [0, 6, 0]}, "baseline": {"timeout": [0, 6, 0]}}}
+    # When the table is made
+    rows = {r["entrant"]: r for r in table(ladder, "duel-t")}
+    # Then the timeouts count against both sides, and "timeout" is no entrant of the table
+    assert "timeout" not in rows and rows["u100"]["games"] == 36
