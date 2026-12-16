@@ -63,7 +63,7 @@ from .boss import dense, eval_actor, timeout_as_loss
 from .duel import flat, food_on_death, layout, load_actor, save_whole, timed_out
 from .entity import ACTORS, CAP, HOLDS, NAMES, OPTIONS, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, Entity, _cols, pad, pending, staying
 from .env import RsSharedVectorEnv, for_task, load_contract
-from .kernel import KernelBountyEnv, KernelCastleWarsEnv, KernelDuelEnv, KernelFogEnv, KernelPitEnv, KernelStealingCreationEnv, KernelWildEnv
+from .kernel import KernelBountyEnv, KernelCastleWarsEnv, KernelClanWarsEnv, KernelDuelEnv, KernelFogEnv, KernelPitEnv, KernelStealingCreationEnv, KernelWildEnv
 from .latency import Latency, Reaction
 from .moe import EntityNet, Hold, build, current, flat_width, split_widths, widen
 from .ppo import OpponentPool, RewardNorm, gae, macro_terms
@@ -765,7 +765,7 @@ class Trainer:
         self.full = full = load_contract()
         # Fist of Guthix's space after the union's (R21): a fog run's net is the duels' widened by its columns
         # Bounty Hunter's (R21) and the Wilderness's (R32) likewise: the duels' widened by its columns
-        sp = spaces(full, DUEL_TASK, args.boss_task, args.surv_task, args.duel_task) if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation") else spaces(full, args.duel_task, args.boss_task, args.surv_task)
+        sp = spaces(full, DUEL_TASK, args.boss_task, args.surv_task, args.duel_task) if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars") else spaces(full, args.duel_task, args.boss_task, args.surv_task)
         if getattr(args, "union", None):  # rs_rl.mix: one union over every kernel task, whichever this trainer plays
             sp = spaces(full, DUEL_TASK, BOSS_TASK, *args.union)
         self.ent = Entity(sp)
@@ -791,6 +791,7 @@ class Trainer:
                    else KernelWildEnv(args.duel_agents, threads=args.duel_kernel, contract=full) if args.duel_kernel and args.duel_task == "wild"  # the open Wilderness (R32)
                    else KernelPitEnv(args.duel_agents, seats=args.pit_seats, threads=args.duel_kernel, contract=full) if args.duel_kernel and args.duel_task == "pit"  # the TzHaar Fight Pit's rounds (R21)
                    else KernelCastleWarsEnv(args.duel_agents, seats=",".join(str(2 * int(x)) for x in str(args.cw_seats).split(",")), threads=args.duel_kernel, contract=full, roles="drawn" if args.cw_roles else None) if args.duel_kernel and args.duel_task == "castlewars"  # Castle Wars' games (R21)
+                   else KernelClanWarsEnv(args.duel_agents, seats=args.cl_seats, threads=args.duel_kernel, contract=full) if args.duel_kernel and args.duel_task == "clanwars"  # Clan Wars' knock-out wars
                    else KernelStealingCreationEnv(args.duel_agents, seats=2 * args.sc_team, ticks=args.sc_ticks, threads=args.duel_kernel, contract=full, roles="drawn" if args.sc_roles else None) if args.duel_kernel and args.duel_task == "stealingcreation"  # Stealing Creation's games (R21)
                    else KernelDuelEnv(args.duel_agents, args.duel_task, full, {"engage": True}, threads=args.duel_kernel) if args.duel_kernel  # the fast kernel in the worlds' place
                    else self.make_env(args.duel_urls, args.duel_agents, args.duel_task, full, args.player + "d", {"engage": True}))
@@ -1187,6 +1188,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--pit-seats", type=int, default=4, help="--duel-task pit: a round's players (2 to 8), its seats taken a pair at a time as the duels' are")
     ap.add_argument("--cw-roles", action="store_true", help="--duel-task castlewars (R21): each game's rosters drawn from Castle.ROLES' team mixes, every seat in its role's kit with its role's token (the role lessons CW_LESSONS need it)")
     ap.add_argument("--cw-seats", default="2", help="--duel-task castlewars: each team's players (1 to 25), or a mix (5,10: the players split evenly over 5 v 5 and 10 v 10 games); a game's seats alternate Saradomin and Zamorak")
+    ap.add_argument("--cl-seats", type=int, default=40, help="--duel-task clanwars: a war's players (an even number, 2 to 40: the Bench's 20 a side), seats alternating the two clans")
     ap.add_argument("--sc-team", type=int, default=2, help="--duel-task stealingcreation: a team's players (1 to 20, the game's cap); a game is two teams, its seats taken a pair at a time as the duels' are")
     ap.add_argument("--sc-roles", action="store_true", help="--duel-task stealingcreation (R21): each game's rosters drawn from Sc.ROLES' team mixes, every seat in its role's levels with its role's token (the role lessons SC_LESSONS need it)")
     ap.add_argument("--sc-ticks", type=int, default=0, help="--duel-task stealingcreation: a game's clock in ticks (0: the game's own 20 minutes, 2,000)")

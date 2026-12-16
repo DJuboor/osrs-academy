@@ -71,7 +71,7 @@ from .unified import BOSS_TASK, DUEL_TASK, NAMES, grown, save_whole, schedule, s
 log = logging.getLogger("rs_rl.mix")
 
 # Every kernel task one model plays (the union's spaces: a one-model checkpoint maps into any of them)
-UNION = ("duel_macro_mixed", "boss_seat_hour", "caves", "wild", "bounty", "fog", "pit", "castlewars", "stealingcreation", "boss_kalphiteking", "zuk")
+UNION = ("duel_macro_mixed", "boss_seat_hour", "caves", "wild", "bounty", "fog", "pit", "castlewars", "stealingcreation", "boss_kalphiteking", "zuk", "clanwars")
 # Each mix task: its trainer, its kernel's flag and its single-task line's flags (the specialists' manifests: the duels
 # r33-long-s1's, the seat pvm-walk-2-s1's, the cave caves-fast-5-s3's, the wilderness r35-wild-drills', Bounty Hunter
 # r21-bounty-s1's, Fist of Guthix r21-fog-bandage-s1's, the Fight Pit r21-pit-s1's, Castle Wars r21-cw-roles-arm's,
@@ -94,6 +94,8 @@ TASKS: dict[str, tuple[type, str, str]] = {
     "pit": (Fast, "duel_kernel", "--duel-task pit --pit-seats 4"),
     "castlewars": (Fast, "duel_kernel", "--duel-task castlewars --cw-seats 5,10 --cw-roles --lessons --lesson-budget 60000000"),
     "stealingcreation": (Fast, "duel_kernel", "--duel-task stealingcreation --sc-team 10"),
+    # Clan Wars' knock-out wars as the Bench plays them (20 a side, the winners +1, the losers -1)
+    "clanwars": (Fast, "duel_kernel", "--duel-task clanwars --cl-seats 40"),
     # R39 v3 (the specialist experiments folded in as tasks): R41's kite lesson (Graardor's and Zilyana's
     # hours, the seat's tile head open, each hitpoint taken priced), R41's party (Corp, five rows one room, the hour's one
     # trip), the wide gear draw (gear-wide) and duels without forced engagement (r34-free), each its line's flags
@@ -201,6 +203,8 @@ def unit(task: str, a) -> int:
         return len(sizes) * math.lcm(*sizes)
     if task == "stealingcreation":
         return 2 * a.sc_team
+    if task == "clanwars":
+        return a.cl_seats
     return 1 if task in ("caves", "jad", "zuk", "inferno", "jadsolo") else 2
 
 

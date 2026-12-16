@@ -350,6 +350,7 @@ BEHAVIOUR = {
     "castlewars": {"in_their_castle": ("castlewars", "in_their_castle"), "carrying_theirs": ("castlewars", "carrying_theirs"),
                    "attacking": ("self", "attacking_opponent")},
     "pit": {"in_round": ("pit", "in_round"), "attacking": ("self", "attacking_opponent")},
+    "clanwars": {"fighting": ("clanwars", "fighting"), "attacking": ("self", "attacking_opponent")},
     "fog": {"stone_carried": ("self", "stone_carried"), "stone_worn": ("self", "stone_worn")},
 }
 DUEL_BEHAVIOUR = {"attacking": ("self", "attacking_opponent")}
@@ -375,13 +376,13 @@ class Wire:
         self.when, self.when_col = [], []
         nt = len(tokens_of(src.actors))  # its rows' tokens (entity.layout: its own actor count)
         has_all = zero[-nt:] > 0.5
-        slotted = src.kind in ("pvp_pit", "pvp_xcastle")
-        if src.kind in ("boss", "pvm", "zuk", "pvp_pit", "pvp_xcastle", "pvp_xsteal"):  # pvm_survival's (and the Inferno's) slot is there while its `present` column is (the caves), the pit's, Castle Wars' and Stealing Creation's other players likewise
-            entry = {"pvp_pit": "pit", "pvp_xcastle": "castlewars", "pvp_xsteal": "players"}.get(src.kind, "npcs")
+        slotted = src.kind in ("pvp_pit", "pvp_xcastle", "pvp_xwar")
+        if src.kind in ("boss", "pvm", "zuk", "pvp_pit", "pvp_xcastle", "pvp_xsteal", "pvp_xwar"):  # pvm_survival's (and the Inferno's) slot is there while its `present` column is (the caves), the pit's, Castle Wars', Stealing Creation's and Clan Wars' other players likewise
+            entry = {"pvp_pit": "pit", "pvp_xcastle": "castlewars", "pvp_xsteal": "players", "pvp_xwar": "clanwars"}.get(src.kind, "npcs")
             at = dict(zip([e for e, _ in entries], np.cumsum([0] + [n for _, n in entries])))[entry]
-            alive = next(e for e in src.space["observation"] if e["name"] == entry)["columns"].index({"boss": "boss_alive", "pvm": "npc1_present", "zuk": "npc1_present", "pvp_pit": "foe0_present", "pvp_xcastle": "p0_present", "pvp_xsteal": "p0_present"}[src.kind])
+            alive = next(e for e in src.space["observation"] if e["name"] == entry)["columns"].index({"boss": "boss_alive", "pvm": "npc1_present", "zuk": "npc1_present", "pvp_pit": "foe0_present", "pvp_xcastle": "p0_present", "pvp_xsteal": "p0_present", "pvp_xwar": "foe0_present"}[src.kind])
             cols = next(e for e in src.space["observation"] if e["name"] == entry)["columns"]
-            pre = {"pvp_pit": "foe0_", "pvp_xcastle": "p0_", "pvp_xsteal": "p0_"}.get(src.kind)
+            pre = {"pvp_pit": "foe0_", "pvp_xcastle": "p0_", "pvp_xsteal": "p0_", "pvp_xwar": "foe0_"}.get(src.kind)
             width = sum(c.startswith(pre) for c in cols) if pre else src.npc_width  # a slot's own columns (the entry holds more slots than actors)
             for k in range(len(src.actor_map) - slotted):
                 row = np.zeros((1, self.obs), np.float32)
@@ -882,9 +883,9 @@ class Fast(Trainer):
             raise ValueError("the fast loop has no teachers, micro-batches or LM trunk: rs_rl.unified has")
         if args.duel_task == "fog" and (args.scripted_frac or args.survival_lessons):
             raise ValueError("fog (R21) trains on self-play, own versions and entity checkpoints (--duel-pool), its lessons FOG_LESSONS: the duel lessons' bots play the duel's space")
-        if args.venge and args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation"):
+        if args.venge and args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars"):
             raise ValueError("--venge opens duel_macro's venge head (R31): the minigames' spaces have none")
-        if args.duel_task in ("bounty", "wild", "pit", "castlewars", "stealingcreation") and (args.scripted_frac or args.survival_lessons or (args.lessons and args.duel_task not in ("wild", "castlewars", "stealingcreation")) or args.duel_drill):
+        if args.duel_task in ("bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars") and (args.scripted_frac or args.survival_lessons or (args.lessons and args.duel_task not in ("wild", "castlewars", "stealingcreation")) or args.duel_drill):
             raise ValueError(f"{args.duel_task} (R21, R32) trains on self-play, own versions and entity checkpoints (--duel-pool), wild's lessons WILD_LESSONS and Castle Wars' and Stealing Creation's role lessons CW_LESSONS and SC_LESSONS: the duel's bots and drills play the duel's space")
         if args.duel_task == "castlewars" and args.lessons and not args.cw_roles:
             raise ValueError("Castle Wars' lessons (CW_LESSONS) are role drills: they need --cw-roles")
@@ -899,7 +900,7 @@ class Fast(Trainer):
         if args.duel_drill:  # R22: every fight from the drill's start (the kernel's own option); fog's a FOG_DRILLS name
             env.reset_args["drill"] = args.duel_drill if args.duel_task == "fog" else parse_drill(args.duel_drill)
         if args.tank or args.stack:  # R30 (d): duel_macro's tank, and the stack options (the dark bow's special, the maul twice), open
-            if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation"):
+            if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars"):
                 raise ValueError("--tank and --stack open duel_macro's options: fog, bounty and wild have their own spaces")
             env.reset_args |= {"tank": args.tank, "stack": args.stack}
         if args.venge:  # R31: the venge head open (Vengeance on the Lunar kits)
@@ -907,22 +908,22 @@ class Fast(Trainer):
         # R34: --free-share of the fights without forced engagement, as at the Duel Arena: the kernel's engagement is the
         # attack head's none shut on a due tick (duel/space.rs), so an unengaged fight's two rows keep it open; drawn a
         # fight at a time (assign)
-        if args.free_share and args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation"):
+        if args.free_share and args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars"):
             raise ValueError("--free-share lifts duel_macro's forced engagement (R34): the minigames' spaces have none")
         self.free = np.zeros(self.n // 2, bool)
         self.none_at = sum(k for _, k in env.heads[:[h for h, _ in env.heads].index("attack")]) if args.free_share else 0
         if args.clicks:  # R33: a human click budget a tick, drawn per fight and side (or one number for every side)
-            if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation"):
+            if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars"):
                 raise ValueError("--clicks is duel_macro's click budget (R33): the minigames' spaces have none")
             lo, _, hi = args.clicks.partition(",")
             env.reset_args["clicks"] = [int(lo), int(hi)] if hi else int(lo)
         self.vng = np.zeros(4)  # R31: the own rows' Vengeance (info 16-19: casts, hidden on its own special, specials at it, while on)
         if args.gear:  # every side with no kit drawn from the wide gear draw (rs_kernel::duel::gear)
-            if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation"):
+            if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars"):
                 raise ValueError("--gear draws duel_macro's sides: the minigames draw their own")
             env.reset_args["gear"] = args.gear
         if args.arms or args.gear:  # the arms' options open (a gear draw's loadouts are drawn for them)
-            if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation"):
+            if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars"):
                 raise ValueError("--arms opens duel_macro's options: the minigames have their own spaces")
             env.reset_args["arms"] = True
         if args.duel_kit:  # a lesson's fixed kit on every side the kernel does not play (several: by pair, in turn)
@@ -1387,10 +1388,10 @@ class Fast(Trainer):
         g.env.tick(self.acts.numpy())
         c0 = self.timed("env", c0)
         env, i = g.env, g.env.info
-        fog = a.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation")  # a minigame's info columns 4 and 5 are its own (fog's charges, bounty's and wild's exit and loss, the pit's place, Castle Wars' score, Stealing Creation's team scores): no duel terms on them
+        fog = a.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars")  # a minigame's info columns 4 and 5 are its own (fog's charges, bounty's and wild's exit and loss, the pit's place, Castle Wars' score, Stealing Creation's team scores): no duel terms on them
         # bounty and wild take the duel's timeout rule (R21: an exit or escape priced a loss, the budget must not be the next free way out);
         # the pit's budget is bootstrapped (its seats out of the round wait to it: no loss for them, and a round's places are its pay); Castle Wars' and Stealing Creation's games end on their own clocks first
-        rew, term, trunc = timed_out(env.rew.astype(np.float32), env.term.astype(bool), env.trunc.astype(bool), i[:, 4], 0.0, 0.0 if a.duel_task in ("fog", "pit", "castlewars", "stealingcreation") else a.timeout_loss)
+        rew, term, trunc = timed_out(env.rew.astype(np.float32), env.term.astype(bool), env.trunc.astype(bool), i[:, 4], 0.0, 0.0 if a.duel_task in ("fog", "pit", "castlewars", "stealingcreation", "clanwars") else a.timeout_loss)
         rew = rew if fog else food_on_death(rew, term, i[:, 2] > 0, i[:, 5], a.food_term)
         rew = rew + a.shaping * (i[:, 0] - i[:, 1]).astype(np.float64) / 90.0
         if a.duel_task not in ("castlewars", "stealingcreation"):  # their info 6-10 are no duel's (Castle Wars' 8 and 9 its score in the carrying drills, 10 a carrier's walk home: a lead and the walk were charged as freezes and no prayer)
