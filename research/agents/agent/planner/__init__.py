@@ -479,8 +479,8 @@ class _Planner:
         return best
 
     def recipe(self, name: str, count: int) -> list[tuple[int, Node, dict[str, int], int]]:
-        """Making it from its first recipe, its inputs each their own milestone (a batched product needs a batch's
-        share of them)."""
+        """Making it from its first recipe, its inputs each their own milestone (a batched action makes a batch from
+        as many sets of them)."""
         made = (self.data.items.get(name) or {}).get("made")
         if not made:
             return []
@@ -490,7 +490,7 @@ class _Planner:
         node = Node(f"item:{name}", set(), work, None, None, {"do": "get", "item": name, "count": count})
         node.out["via"] = f"make ({skill} {lv})"
         for inp, amount in inputs:
-            if k := self.need_item(inp, math.ceil(count * amount / batch)):
+            if k := self.need_item(inp, count * amount):
                 node.deps.add(k)
         return [(work, node, {skill: lv} if self.level(skill) < lv else {}, 0)]
 

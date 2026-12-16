@@ -18,13 +18,13 @@ Smith the item with the most bars your level allows: a platebody (5 bars) takes 
 |-
 | 88–99 || [[Adamant platebody|Adamant platebodies]] || 312.5 || 23 (9 s) || 27,676 (18.5 h)
 |}
-* '''Express: 57 items, about 270 bars, from 1 to 99.''' Smithing earns three times other skills' rate here and every bar comes 5 to a smelt, so bars are cheap: an [[adamantite bar]] is {{Price|bot sells|Adamantite bar}} from the bots, a [[mithril bar]] {{Price|bot sells|Mithril bar}}.
+* '''Express: 57 actions, about 1,350 bars, from 1 to 99.''' Smithing earns three times other skills' rate here, and each action smiths 5 items from 5 sets of bars, noted ones too, so a backpack of noted bars needs no bank trips: an [[adamantite bar]] is {{Price|bot sells|Adamantite bar}} from the bots, a [[mithril bar]] {{Price|bot sells|Mithril bar}}.
 * '''Normal: platebodies beat gold.''' Smelting gold with [[goldsmith gauntlets]] pays 56.2 a bar every 5 ticks; an adamant platebody pays 312.5 every 4 ticks, more than five times as much an hour, if you have the bars.
 * '''Quest shortcut (Normal)''': [[The Knight's Sword]] (Mining 10) pays 12,725 Smithing, level 29 from 1 on Normal's curve.
 
 == How smithing works here ==
 * '''Speed''': 2009 smelts a bar every 5 game ticks and smiths an item every 4. This world's smithing speed dial sets both: ticks per smelt {{World|smithing_ticks|5}}, per item {{World|smithing_ticks|4}} (where the dial is off, 2009's 5 and 4).
-* '''A batch of bars''': each smelt makes {{World|batch}} bars from one set of ore: one in your backpack, the rest noted. The experience is the one smelt's, so it is the listed xp per smelt, not per bar. Shops, the bots and alchemy pay a batched bar's value divided by the batch, so bars are cheap to buy and smithing from bought bars costs a fraction of 2009's.
+* '''A batch a smelt or smith''': each smelt takes up to {{World|batch}} sets of ore (noted ones and a mining bag's coal too) and makes as many bars, and each smith takes up to {{World|batch}} sets of bars and makes as many items: one in your backpack, the rest noted. The experience is one smelt's or one item's, so it is the listed xp per action, not per bar. Bars and what is smithed from them sell at their full price.
 * '''Bars''' (level, xp per bar as the game lists it): bronze (1, 6.2; a copper and a tin), iron (15, 12.5), silver (20, 13.7), steel (30, 17.5; iron and 2 coal), gold (40, 22.5), mithril (50, 30; 4 coal), adamant (70, 37.5; 6 coal), rune (85, 50; 8 coal).
 * '''Iron fails half the time''' at a furnace (the ore is lost) unless you wear a [[ring of forging]] (140 bars a ring) or cast superheat.
 * [[Goldsmith gauntlets]] make a gold bar pay 56.2 instead of 22.5 ({{XP here|56.2|Smithing}} xp here).

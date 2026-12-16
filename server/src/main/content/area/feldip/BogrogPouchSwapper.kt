@@ -66,10 +66,7 @@ object BogrogPouchSwapper {
             return false
         }
 
-        // academy: a batched pouch is worth a fraction of a shard set, so the offer is quoted for a batch of them
-        val batch = platform.scaling.Batching.per(SummoningPouch.get(itemID)?.pouchId ?: SummoningPouch.get(Item(itemID).noteChange)?.pouchId ?: SummoningScroll.forItemId(itemID)?.pouch ?: -1)
-        if (batch > 1) player.sendMessage("Bogrog will give you ${floor(value * batch).toInt()} shards for $batch of those.")
-        else player.sendMessage("Bogrog will give you ${floor(value).toInt()} shards for that.")
+        player.sendMessage("Bogrog will give you ${floor(value).toInt()} shards for that.")
         return true
     }
 
@@ -80,10 +77,7 @@ object BogrogPouchSwapper {
         if(item == null) item = SummoningPouch.get(Item(itemID).noteChange)
         if(item == null) item = SummoningPouch.get(SummoningScroll.forItemId(itemID)?.pouch ?: -1).also { isScroll = true }
         item ?: return 0.0
-        var shardQuantity = item.items[item.items.size - 1].amount * 0.7
-        // academy: one set of shards makes a batch of pouches, so each returns its share of the 70% (178 in gave 625 back)
-        val batch = platform.scaling.Batching.per(item.pouchId)
-        if (batch > 1) shardQuantity /= batch
-        return if(isScroll) shardQuantity / 20.0 else if (batch > 1) shardQuantity else ceil(shardQuantity)
+        val shardQuantity = item.items[item.items.size - 1].amount * 0.7
+        return if(isScroll) shardQuantity / 20.0 else ceil(shardQuantity)
     }
 }

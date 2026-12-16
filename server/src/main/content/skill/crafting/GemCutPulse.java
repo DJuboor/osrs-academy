@@ -51,7 +51,7 @@ public final class GemCutPulse extends SkillPulse<Item> {
 		if (!player.getInventory().containsItem(CHISEL)) {
 			return false;
 		}
-		if (!player.getInventory().containsItem(gem.getUncut())) {
+		if (!platform.scaling.Batching.ready(player, gem.getUncut())) { // academy: a gem from noted ones
 			return false;
 		}
 		if (player.getSkills().getLevel(Skills.CRAFTING) < gem.getLevel()) {
@@ -74,8 +74,9 @@ public final class GemCutPulse extends SkillPulse<Item> {
 		if (player.getInventory().remove(gem.getUncut())) {
 			final Item item = gem.getGem();
 		    player.getInventory().add(item);
+			int sets = 1 + platform.scaling.Batching.process(player, java.util.Collections.singletonList(gem.getUncut()), item.getId(), item.getAmount()); // academy: a batch an action from a batch of gems
 			player.getSkills().addExperience(Skills.CRAFTING, gem.getExp(), true);
-			if (content.skill.skillcapes.SkillcapeFunctions.chance(player, Skills.CRAFTING, 10)) { // academy: the Crafting cape keeps the uncut gem 10% of the time
+			for (int i = 0; i < sets; i++) if (content.skill.skillcapes.SkillcapeFunctions.chance(player, Skills.CRAFTING, 10)) { // academy: the Crafting cape keeps the uncut gem 10% of the time, each gem
 				core.api.ContentAPIKt.addItemOrDrop(player, gem.getUncut().getId(), 1); // academy: at his feet when the backpack is full
 				player.sendMessage("Your cape lets you keep the uncut gem.");
 			}

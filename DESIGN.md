@@ -28,8 +28,9 @@ Each rule is a test a change must pass. "Preset" means `server/data/academy/pres
 
 ### Economy
 - **E1 No free value.** Nothing creates coins or items without play time behind it. A new source names its sink in
-  the same change. Any buy -> make -> sell chain is added to `LoopCheckTest`, and the chain's best exit (alchemy, a
-  shop, the bots' bid) is never above its cost from bots.
+  the same change. Every repeatable buy -> make -> sell chain is in `EconomyLoopsTest` (the skills' recipes) or
+  `LoopCheckTest`, and none earns more an hour, at its best exit (alchemy, a shop, the bots' bid), than the OSRS Wiki's
+  money-making guide gives the same skill's processing at that level, scaled to the world's batch and tick.
 - **E2 Bots are a market with a backstop, in three classes.**
   - *Market makers*: for each item they buy, the bots hold a finite stock and purse and quote a bid and an ask that
     lean against their stock, narrow with the item's flow and stay inside the backstop's band and caps; the world's own
@@ -54,8 +55,8 @@ Each rule is a test a change must pass. "Preset" means `server/data/academy/pres
 - **E5 Shops behave like shops.** A general store pays less as it holds more and never more than low alchemy; no
   shop pays above `payout_cap`, on every preset including Authentic. "Shop item" means stock of a shop a player can
   open.
-- **E6 Dials divide value at every step.** What is made from batched goods, and what bots sell batched goods for,
-  passes E1. A sink that a dial turns into a source (Bogrog's shards) is rescaled by the same dial.
+- **E6 Dials make nothing from nothing.** The batch dial multiplies a making action's inputs as it multiplies its
+  products, so every product keeps its full price. A sink that a dial turns into a source is rescaled by the same dial.
 - **E7 Points buy convenience, not coins.** Slayer, skilling and minigame point shops sell untradeables and unlocks.
   Anything they sell that turns into coins or XP is priced, per preset, so its rate is below ordinary play.
 - **E8 Dials mean what they say.** A dial's real multiplier equals its number (coin drops 10x is 10x in total; a

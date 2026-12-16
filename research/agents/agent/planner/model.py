@@ -191,7 +191,7 @@ class Method:
         0  # a making action's ticks at 2009's pace (0: gathering, where success() and attempt_ticks() decide)
     )
     coins: float = 0.0  # what a making action's inputs cost
-    batched: bool = False  # a making action makes the world's batch dial of them
+    batched: bool = False  # a making action takes and makes the world's batch dial of them
 
     def action(self, level: int, d: Dials) -> tuple[float, float]:
         """(ticks an action takes on average at this level, items it makes); (0, 0) where it cannot be done."""
@@ -216,8 +216,9 @@ class Method:
         return d.xp_each(self.skill, self.xp) * made / (per + trip / INVENTORY)
 
     def coins_per_xp(self, d: Dials) -> float:
-        """Coins the inputs cost for each XP point this method pays."""
-        return self.coins / d.xp_each(self.skill, self.xp) if self.coins and self.xp > 0 else 0.0
+        """Coins the inputs cost for each XP point this method pays: a batched action takes a batch of sets."""
+        each = self.coins * (d.batch if self.batched else 1)
+        return each / d.xp_each(self.skill, self.xp) if self.coins and self.xp > 0 else 0.0
 
 
 # The fallback for a skill without a modelled method: 2009's pace ("authentic", 1,500 hours to max at 600 ms ticks,

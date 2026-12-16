@@ -50,7 +50,7 @@ public class StandardCookingPulse extends Pulse {
         this.initial = initial;
         this.product = product;
         this.amount = amount;
-        this.initialAmount = amountInInventory(player, initial);
+        this.initialAmount = platform.scaling.Batching.held(player, initial); // academy: noted ones too, as a batch cooks them
         this.processedAmount = 0;
     }
 
@@ -174,10 +174,13 @@ public class StandardCookingPulse extends Pulse {
                 }
                 break;
         }
+        // academy: a batch an action from a batch of raw food (noted too), burnt or cooked as the action fares
+        boolean batched = CookableItems.batched(initial);
+        if (batched) platform.scaling.Batching.ready(player, initialItem);
         if (player.getInventory().remove(initialItem)) {
+            if (batched) platform.scaling.Batching.process(player, java.util.Collections.singletonList(initialItem), burned ? CookableItems.getBurnt(initial).getId() : product, 1);
             if (!burned) {
                 player.getInventory().add(productItem);
-                if (!CookableItems.inBowl(initial)) platform.scaling.Batching.gathered(player, productItem.getId(), 1); // academy: a batch of food per cook, the extras noted
                 player.dispatch(new ResourceProducedEvent(productItem.getId(), 1, object, initialItem.getId()));
                 player.getSkills().addExperience(Skills.COOKING, experience, true);
                 content.skill.SkillingTasks.gathered(player, content.skill.Kind.COOK, product, 1); // academy: the Skilling master's task, food cooked

@@ -114,9 +114,11 @@ class TutorialIslandTest {
         onStage("tut-batch", 8).use { p ->
             val notedLogs = Item(Items.LOGS_1511).noteChange
             Batching.gathered(p, Items.LOGS_1511, 1)
-            Batching.extra(p, Items.BRONZE_BAR_2349, 1)
+            p.inventory.add(Item(Items.COPPER_ORE_436, 4), Item(Items.TIN_ORE_438, 4))
+            Batching.process(p, listOf(Item(Items.COPPER_ORE_436), Item(Items.TIN_ORE_438)), Items.BRONZE_BAR_2349, 1)
             assertEquals(0, p.inventory.getAmount(notedLogs), "no noted logs on the island")
             assertEquals(0, p.inventory.getAmount(Item(Items.BRONZE_BAR_2349).noteChange), "no noted bars on the island")
+            assertEquals(4, p.inventory.getAmount(Items.COPPER_ORE_436), "nor ore taken for them")
             p.flagTutComplete(true)
             Batching.gathered(p, Items.LOGS_1511, 1)
             assertEquals(Batching.batch - 1, p.inventory.getAmount(notedLogs), "off the island the batch comes")

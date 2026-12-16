@@ -139,6 +139,7 @@ public final class SummoningCreator {
 				player.getPacketDispatch().sendMessage("You don't have the required item(s) to make this.");
 				return false;
 			}
+			platform.scaling.Batching.ready(player, type.getRequired()); // academy: a set from noted ones
 			for (Item i : type.getRequired()) {
 				if (!player.getInventory().containsItem(i)) {
 					player.getPacketDispatch().sendMessage("You don't have the required item(s) to make this.");
@@ -170,6 +171,7 @@ public final class SummoningCreator {
 			}
 			player.getPacketDispatch().sendSceneryAnimation(object, Animation.create(8510));
 			for (int i = 0; i < amount; i++) {
+				platform.scaling.Batching.ready(player, type.getRequired()); // academy: a set from noted ones
 				for (Item item : type.getRequired()) {
 					if (player.getInventory().getAmount(item) < item.getAmount()) { // academy: real ones, so a belted tinderbox or harpoon can't fail the take after the charm and shards
 						return true;
@@ -178,7 +180,7 @@ public final class SummoningCreator {
 				if (player.getInventory().remove(type.getRequired())) {
 					final Item item = type.getProduct();
 				    player.getInventory().add(item);
-					if (type.isPouch()) platform.scaling.Batching.extra(player, item.getId(), item.getAmount()); // academy: a batch of pouches per charm, XP per action as before
+					platform.scaling.Batching.process(player, type.getRequired(), item.getId(), item.getAmount()); // academy: a batch of pouches or scrolls an action from a batch of sets, XP per action as before
 					player.getSkills().addExperience(Skills.SUMMONING, type.getExperience(), true);
 				}
 			}

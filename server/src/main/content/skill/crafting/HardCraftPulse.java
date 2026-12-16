@@ -47,7 +47,7 @@ public final class HardCraftPulse extends SkillPulse<Item> {
 		if (!LeatherCrafting.hasNeedle(player)) {
 			return false;
 		}
-		if (!player.getInventory().contains(LeatherCrafting.HARD_LEATHER, 1)) {
+		if (!platform.scaling.Batching.ready(player, new Item(LeatherCrafting.HARD_LEATHER))) { // academy: leather from noted ones
 			return false;
 		}
 		if (!player.getInventory().containsItem(LeatherCrafting.THREAD)) {
@@ -73,8 +73,9 @@ public final class HardCraftPulse extends SkillPulse<Item> {
 		if (player.getInventory().remove(new Item(LeatherCrafting.HARD_LEATHER))) {
 			Item item = new Item(1131);
 		    player.getInventory().add(item);
+			int sets = 1 + platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(LeatherCrafting.HARD_LEATHER)), item.getId(), item.getAmount()); // academy: a batch an action from a batch of leather
 			player.getSkills().addExperience(Skills.CRAFTING, 35, true);
-			LeatherCrafting.decayThread(player);
+			for (int i = 0; i < sets; i++) LeatherCrafting.decayThread(player); // academy: thread for each
 		}
 		amount--;
 		return amount < 1;

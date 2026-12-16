@@ -173,6 +173,12 @@ public enum CookableItems {
 		return (intentionalBurnMap.get(id) != null);
 	}
 	
+	/** Food a cook makes a batch of (platform.scaling.Batching.process): not what is cooked in a bowl, a cake tin or on a spit, which come back one a cook. */
+	public static boolean batched(int raw) {
+		return !inBowl(raw) && raw != Items.UNCOOKED_CAKE_1889 && raw != Items.IRON_SPIT_7225 && raw != Items.SKEWERED_CHOMPY_7230
+			&& raw != Items.SKEWERED_RABBIT_7224 && raw != Items.SKEWERED_BIRD_MEAT_9984 && raw != Items.SKEWERED_BEAST_9992;
+	}
+
 	/** Food cooked in a bowl: a batch of it would empty into bowls that never went in, so it cooks one a bowl. */
 	public static boolean inBowl(int raw) {
 		CookableItems item = cookingMap.get(raw);

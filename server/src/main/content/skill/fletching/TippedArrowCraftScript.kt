@@ -65,9 +65,9 @@ class TippedArrowCraftScript(
 
                 rewardXP(player, Skills.FLETCHING, arrowCraftInfo.experience * amountToCraft)
                 addItem(player, arrowCraftInfo.arrowItemId, amountToCraft)
-                platform.scaling.Batching.gathered(player, arrowCraftInfo.arrowItemId, amountToCraft) // academy: a batch per action, the extras noted
-                content.diary.DiaryPerks.seersArrows(player, arrowCraftInfo.arrowItemId, amountToCraft) // academy: the Seers' headband's extra arrows (2009)
-                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, arrowCraftInfo.tipItemId, amountToCraft) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
+                val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(headlessArrow, amountToCraft), Item(arrowCraftInfo.tipItemId, amountToCraft)), arrowCraftInfo.arrowItemId, amountToCraft) // academy: a batch of sets an action
+                content.diary.DiaryPerks.seersArrows(player, arrowCraftInfo.arrowItemId, amountToCraft * sets) // academy: the Seers' headband's extra arrows (2009)
+                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, arrowCraftInfo.tipItemId, amountToCraft * sets) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
             } else {
                 return@queueScript stopExecuting(player)
             }

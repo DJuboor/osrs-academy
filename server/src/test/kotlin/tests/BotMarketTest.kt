@@ -393,26 +393,19 @@ import java.io.File
         assertEquals(false, BotMarket.alwaysSells(Items.RED_PARTYHAT_1038))
     }
 
-    @Test fun aBatchedProductsBotPricesSitAroundItsGuide() {
-        // a war tortoise pouch at batch 5: its value 7,051 divided to 1,410, its guide left at 7,051, had the bots
-        // paying 1,128 and selling at 1,762 under a guide of 7,051
+    @Test fun aGuideFarUnderItsValueComesBackAndItsBookOpensThere() {
+        // a war tortoise pouch's guide and its market maker's mid at a fifth of its value: the bots paid a fifth of it
         val pouch = Items.WAR_TORTOISE_POUCH_12031
-        val def = core.cache.def.impl.ItemDefinition.forId(pouch)
-        val value = def.value
-        try {
-            platform.scaling.Preset.apply(com.moandjiezana.toml.Toml().read("[world]\npreset = \"express\""))
-            def.value = 1_410
-            PriceIndex.allowItem(pouch)
-            GEDB.run { it.createStatement().executeUpdate("UPDATE price_index SET value = 7051, unique_trades = 1000 WHERE item_id = $pouch") }
-            BotMarket.correctOutliers()
-            val guide = PriceIndex.getValue(pouch)
-            assertEquals(1_410, guide)
-            assertEquals((guide * 0.8).toInt(), BotMarket.bid(pouch, guide, true))
-            assertEquals((guide * 1.25).toInt(), BotMarket.ask(pouch, guide, true))
-            assertEquals(true, BotMarket.buys(pouch, guide, true)!! <= guide && BotMarket.sells(pouch, guide, true, 0)!! <= (guide * 1.25).toInt(), "the book trades about the capped guide")
-        } finally {
-            def.value = value
-            platform.scaling.Preset.apply(core.game.system.config.ServerConfigParser.tomlData!!)
+        val value = core.cache.def.impl.ItemDefinition.forId(pouch).value
+        PriceIndex.allowItem(pouch)
+        GEDB.run {
+            it.createStatement().executeUpdate("UPDATE price_index SET value = ${value / 5}, unique_trades = 1000 WHERE item_id = $pouch")
+            it.createStatement().executeUpdate("INSERT OR REPLACE INTO bot_books VALUES ($pouch, $value, 10, ${value / 5}, ${value / 5}, 0, 0, 1, 1, 0)")
         }
+        BotMarket.correctOutliers()
+        assertEquals(value, PriceIndex.getValue(pouch))
+        var books = -1
+        GEDB.run { it.createStatement().executeQuery("SELECT COUNT(*) FROM bot_books WHERE item_id = $pouch").use { r -> r.next(); books = r.getInt(1) } }
+        assertEquals(0, books, "the book opens again at the guide")
     }
 }

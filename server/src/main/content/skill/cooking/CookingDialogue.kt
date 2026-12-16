@@ -47,7 +47,7 @@ class CookingDialogue(vararg val args: Any) : DialogueFile(){
                                 "Dry the meat into sinew",
                                 "Cook the meat"
                             )
-                            stage = if (amountInInventory(player!!, initial) > 1) 100 else 101
+                            stage = if (platform.scaling.Batching.held(player!!, initial) > 1) 100 else 101
                             return
                         }
                     }
@@ -107,7 +107,7 @@ class CookingDialogue(vararg val args: Any) : DialogueFile(){
             5 -> return 1
             4 -> return 5
             3 -> return -1
-            2 -> return player!!.inventory.getAmount(initial)
+            2 -> return platform.scaling.Batching.held(player!!, initial) // noted ones too: a batch cooks them
         }
         return -1
     }
@@ -117,6 +117,6 @@ class CookingDialogue(vararg val args: Any) : DialogueFile(){
         end()
         val p = player!!
         content.skill.MakeX.open(p, content.skill.MakeX.Menu(listOf(core.game.node.item.Item(initial)), title = "What would you like to cook?", verb = "Cook",
-            all = { amountInInventory(p, initial) }, make = { _, n -> cook(p, `object`, initial, product, n) }))
+            all = { platform.scaling.Batching.held(p, initial) }, make = { _, n -> cook(p, `object`, initial, product, n) }))
     }
 }

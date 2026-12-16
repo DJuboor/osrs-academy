@@ -130,6 +130,9 @@ public class SmeltingPulse extends SkillPulse<Item> {
         if (!content.system.MiningBag.removeOres(player, bar.getOres())) { // academy: the inventory's ores, then a carried mining bag's coal
             return true;
         }
+        // academy: an action smelts a batch from a batch of ores (noted ones too, and a carried bag's coal), as it fares: XP per action as before
+        int more = 0;
+        while (more < platform.scaling.Batching.room(player) && content.system.MiningBag.removeOres(player, bar.getOres())) more++;
         if (success(player)) {
             // Varrock Armour secondary reward
             int amt = (player.getInventory().freeSlots() != 0 && !superHeat
@@ -146,7 +149,7 @@ public class SmeltingPulse extends SkillPulse<Item> {
                 }
             }
             player.getInventory().add(new Item(bar.getProduct().getId(), amt));
-            platform.scaling.Batching.extra(player, bar.getProduct().getId(), amt); // academy: a batch of bars per ore, XP per action as before
+            platform.scaling.Batching.give(player, bar.getProduct().getId(), more); // academy: the rest of the batch, noted
             player.dispatch(new ResourceProducedEvent(bar.getProduct().getId(), 1, player, -1));
             double xp = bar.getExperience() * amt;
             // Goldsmith gauntlets

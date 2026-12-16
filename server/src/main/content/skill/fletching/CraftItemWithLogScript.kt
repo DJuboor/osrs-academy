@@ -43,6 +43,8 @@ class CraftItemWithLogScript(
                 return@queueScript stopExecuting(player) // Check each iteration since dynLevel can change (status effects ending, skill assist session end...)
             }
 
+            val inputs = listOf(Item(logCraftInfo.logItemId)) + (if (logCraftInfo == LogCraftInfo.OGRE_COMP_BOW) listOf(Item(Items.WOLF_BONES_2859)) else emptyList())
+            platform.scaling.Batching.ready(player, inputs) // academy: a set from noted ones
             if (removeItem(player, logCraftInfo.logItemId.asItem())) {
                 player.animate(carveLogAnimation)
 
@@ -63,7 +65,7 @@ class CraftItemWithLogScript(
                 sendCraftMessageToPlayer(amountToCraft, finishedItemName)
 
                 addItem(player, logCraftInfo.finishedItemId, amountToCraft)
-                platform.scaling.Batching.gathered(player, logCraftInfo.finishedItemId, amountToCraft) // academy: a batch per action, the extras noted
+                platform.scaling.Batching.process(player, inputs, logCraftInfo.finishedItemId, amountToCraft) // academy: a batch an action from a batch of logs, the extras noted
                 rewardXP(player, Skills.FLETCHING, logCraftInfo.experience)
 
                 if (logCraftInfo == LogCraftInfo.MAGIC_SHORTBOW) {

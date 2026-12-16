@@ -42,7 +42,9 @@ public final class AmuletStringingPlugin extends UseWithHandler {
 			return true;
 		}
 		if (player.getInventory().remove(event.getUsedItem(), event.getBaseItem())) {
-			player.getInventory().add(new Item(data == JewelleryCrafting.JewelleryItem.ONYX_AMULET ? 6581 : data.getSendItem() + 19));
+			final int strung = data == JewelleryCrafting.JewelleryItem.ONYX_AMULET ? 6581 : data.getSendItem() + 19;
+			player.getInventory().add(new Item(strung));
+			platform.scaling.Batching.process(player, java.util.Arrays.asList(new Item(data.getSendItem()), new Item(1759)), strung, 1); // academy: a batch an action from a batch of sets
 		}
 		return true;
 	}

@@ -35,7 +35,7 @@ import java.io.File
             File(DB).delete(); GEDB.init(DB)
             // GrandExchange.startup's steps, on a new world (no values version yet)
             File(GE).deleteRecursively(); ServerConstants.GRAND_EXCHANGE_DATA_PATH = GE
-            Values.apply(); content.skill.herblore.Overload.price(); platform.scaling.Batching.apply(); Values.ensureGuides(); Values.resetGuides()
+            Values.apply(); content.skill.herblore.Overload.price(); Values.ensureGuides(); Values.resetGuides()
         }
         @AfterAll @JvmStatic fun cleanup() { File(DB).delete(); File(GE).deleteRecursively() }
         private val file = (File(ServerConstants.DATA_PATH, "academy/item-values.json").reader().use { JSONParser().parse(it) } as JSONObject)

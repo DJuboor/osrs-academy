@@ -59,7 +59,7 @@ public final class SpinningPulse extends SkillPulse<Item> {
             player.getPacketDispatch().sendMessage("You need a crafting level of " + type.getLevel() + " to make this.");
             return false;
         }
-        if (!player.getInventory().contains(type.getNeed(), 1)) {
+        if (!platform.scaling.Batching.ready(player, new Item(type.getNeed(), 1))) { // academy: from noted ones
             player.getPacketDispatch().sendMessage("You need " + ItemDefinition.forId(type.getNeed()).getName() + " to do this.");
             return false;
         }
@@ -89,6 +89,7 @@ public final class SpinningPulse extends SkillPulse<Item> {
         if (player.getInventory().remove(new Item(type.getNeed(), 1))) {
             final Item item = new Item(type.getProduct(), 1);
             player.getInventory().add(item);
+            platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(type.getNeed(), 1)), item.getId(), 1); // academy: a batch an action from a batch of wool or flax
             player.getSkills().addExperience(Skills.CRAFTING, type.getExp(), true);
 
             // Seers achievement diary

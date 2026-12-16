@@ -5,6 +5,7 @@ import core.game.event.ResourceProducedEvent
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
+import core.game.node.item.Item
 import org.rs09.consts.Items
 import org.rs09.consts.Sounds
 
@@ -17,7 +18,7 @@ class GlassCraftingPulse(
     override fun pulse(): Boolean {
         if (amount < 1) return true
 
-        if (!inInventory(player, Items.GLASSBLOWING_PIPE_1785) || !inInventory(player, Items.MOLTEN_GLASS_1775)) {
+        if (!inInventory(player, Items.GLASSBLOWING_PIPE_1785) || !platform.scaling.Batching.ready(player, Item(Items.MOLTEN_GLASS_1775))) { // academy: glass from noted
             return true
         }
 
@@ -31,6 +32,7 @@ class GlassCraftingPulse(
 
         if (removeItem(player, Items.MOLTEN_GLASS_1775)) {
             addItem(player, product.producedItemId, product.amount)
+            platform.scaling.Batching.process(player, listOf(Item(Items.MOLTEN_GLASS_1775)), product.producedItemId, product.amount) // academy: a batch an action from a batch of glass
             rewardXP(player, Skills.CRAFTING, product.experience)
             player.dispatch(ResourceProducedEvent(product.producedItemId, product.amount, player))
 

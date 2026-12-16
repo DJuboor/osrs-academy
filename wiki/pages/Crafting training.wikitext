@@ -24,7 +24,7 @@ Gems cut one a tick, so they are the quickest experience; dragonhide pays more a
 |-
 | 84–99 || [[Black d'hide body|Black d'hide bodies]] || 258 || 101 (3 min) || 39,082 (32.6 h)
 |}
-* '''Express: 198 items from 1 to 99.''' Buy the inputs: [[leather]] ({{Price|bot sells|Leather}}), uncut gems ([[uncut diamond]] {{Price|bot sells|Uncut diamond}}) and dragonhide, 3 to a body ([[black dragonhide]] {{Price|bot sells|Black dragonhide}}). Per experience, dragonhide costs about half what diamonds do, and onyx is not for sale from the bots at all.
+* '''Express: 198 actions from 1 to 99''', each making 5 items from 5 sets of inputs, noted ones too. Buy the inputs: [[leather]] ({{Price|bot sells|Leather}}), uncut gems ([[uncut diamond]] {{Price|bot sells|Uncut diamond}}) and dragonhide, 3 to a body ([[black dragonhide]] {{Price|bot sells|Black dragonhide}}). Per experience, dragonhide costs about half what diamonds do, and onyx is not for sale from the bots at all.
 * '''Normal''': cutting gems is the fastest experience an hour in the game's crafting (a diamond every tick), but each gem must come from gem rocks, drops or players; dragonhide bodies are the steady route.
 * '''Quest shortcuts (Normal)''': the twelve Crafting quests' 27,568 experience; [[The Hand in the Sand]] (9,000) and [[Elemental Workshop I]] (5,000) are the big ones. See the table below.
 

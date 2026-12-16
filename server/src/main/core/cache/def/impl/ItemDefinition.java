@@ -1423,11 +1423,9 @@ public class ItemDefinition extends Definition<Item> {
 		// academy: alchemy pays 2009's: 60% (high) or 40% (low) of the cache's own value, as the ground items plugin shows it,
 		// up to platform.market.BotMarket.PAYOUT_CAP (a market- and batch-lowered base made it too low and disagreed with
 		// the plugin). A market price is never the base: 60% of one made a whip 888k (2009: 72k).
-		// On a world that batches, a batched product and what is made from one pay at most a little under their inputs'
-		// cost (platform.scaling.Batching.alchemy: no coin loop, and alchemy still worth casting).
 		int base = getCost(); // the field is unset (-1) until a remap first changes the value: read bare, an item never remapped alched for -1
 		int cache = highAlchemy ? getConfiguration(ItemConfigParser.HIGH_ALCHEMY, (int)Math.rint(base * 0.6)) : getConfiguration(ItemConfigParser.LOW_ALCHEMY, (int)Math.rint(base * 0.4));
-		return Math.min(platform.market.BotMarket.getPAYOUT_CAP(), platform.scaling.Batching.alchemy(this, cache, highAlchemy));
+		return Math.min(platform.market.BotMarket.getPAYOUT_CAP(), cache);
 	}
 
 	/**

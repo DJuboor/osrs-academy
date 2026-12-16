@@ -1,17 +1,13 @@
 package tests
 
 import TestUtils
-import content.skill.summoning.SummoningScroll
 import content.area.feldip.BogrogPouchSwapper
 import com.moandjiezana.toml.Toml
-import content.skill.herblore.FinishedPotion
-import content.skill.smithing.Bar
 import content.skill.summoning.SummoningPouch
 import core.cache.def.impl.ItemDefinition
 import core.game.node.item.Item
 import core.game.shops.Shops
 import core.game.system.config.ServerConfigParser
-import platform.scaling.Batching
 import platform.scaling.Preset
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -21,67 +17,12 @@ import java.io.File
 import kotlin.math.max
 
 /**
- * The loop check (server/data/academy/presets.json, phase 2): batching adds no coin loop, a recipe whose inputs bought at fixed
- * prices sell for more once made. Inputs cost a coin shop's price when one stocks them, else the bots' 1.25x of the
- * value; a product pays the best of high alchemy (the most a shop pays) and the bots' 0.8x bid, times its batch. Loops the
- * unbatched world already has (the bots' 1.25x/0.8x spread against item values) are the market's, not batching's.
- * Every chain is walked one step past the batched product too (rule E6): bars to everything smithed, cast or
- * crafted from them and on to arrows, darts, bolts and crossbows, pouches to scrolls, and pouches back to Bogrog's shards.
+ * The loop check (rule E1): what the bots and the shops sell can't be turned back into more coins than it cost, by
+ * alchemy, by selling it back or by the bots' bid, and Bogrog's shards and dragon bolts add no loop. The making
+ * recipes' loops, at their rates an hour, are EconomyLoopsTest's.
  */
 class LoopCheckTest {
     companion object { init { TestUtils.preTestSetup(); if (Shops.shopsById.isEmpty()) Shops().startup() } }
-
-    private fun gains(conf: String): Map<String, Double> {
-        val defs = ItemDefinition.getDefinitions().values.map { Triple(it, it.value, HashMap(it.handlers)) }
-        try {
-            Preset.apply(Toml().read(conf))
-            platform.market.Values.apply()
-            Batching.apply()
-            val stocked = platform.market.Classes.shopPrice.keys // coin shops a player can open
-            fun cost(i: Item) = i.amount * ItemDefinition.forId(i.id).value * (if (i.id in stocked) 1.0 else 1.25)
-            fun pays(id: Int) = ItemDefinition.forId(id).let { max(it.getAlchemyValue(true).toDouble(), 0.8 * it.value) }
-            val recipes = Bar.values().map { it.name to (it.ores.toList() to it.product.id) } +
-                SummoningPouch.values().map { it.name to (it.items.toList() to it.pouchId) } +
-                FinishedPotion.values().map { it.name to (listOf(it.unfinished, it.ingredient) to Batching.dose(it.potion.id)) }
-            // a recipe's coin gain per action; above 0 it is a loop
-            return recipes.associate { (name, r) -> name to Batching.per(r.second) * pays(r.second) - r.first.sumOf { cost(it) } } +
-                Batching.chain.associate { s -> "made ${s.name}" to s.made * pays(s.product) - s.inputs.sumOf { cost(it) } }
-        } finally {
-            for ((d, v, h) in defs) { d.value = v; d.handlers.clear(); d.handlers.putAll(h) }
-            platform.market.Classes.valuesChanged() // the shop prices worked out from this preset's values go with them
-            Preset.apply(ServerConfigParser.tomlData!!)
-        }
-    }
-
-    @Test fun batchingAddsNoCoinLoop() {
-        val unbatched = gains("[world]\npreset = \"express\"\nbatch = 1")
-        val batched = gains("[world]\npreset = \"express\"")
-        // a step's products are worth at least 1 coin each and prices are whole coins: that much slack per unit handled
-        val slack = Batching.chain.associate { s -> "made ${s.name}" to 2.0 * (s.made + s.inputs.sumOf { it.amount }) }
-        val worse = batched.filter { (name, gain) -> gain > max(0.0, unbatched[name]!!) + (slack[name] ?: 1.0) }.map { (n, g) -> "$n +${g.toInt()}" }
-        assertEquals(emptyList<String>(), worse)
-    }
-
-    @Test fun whatIsMadeFromBatchedGoodsIsPricedWithThem() {
-        fun values(conf: String): List<Int> {
-            val defs = ItemDefinition.getDefinitions().values.map { Triple(it, it.value, HashMap(it.handlers)) }
-            try {
-                Preset.apply(Toml().read(conf))
-                platform.market.Values.apply()
-                Batching.apply()
-                return listOf(org.rs09.consts.Items.RUNITE_BAR_2363, org.rs09.consts.Items.RUNE_2H_SWORD_1319, org.rs09.consts.Items.STEEL_OF_LEGENDS_SCROLL_12825)
-                    .map { ItemDefinition.forId(it).value }
-            } finally {
-                for ((d, v, h) in defs) { d.value = v; d.handlers.clear(); d.handlers.putAll(h) }
-            platform.market.Classes.valuesChanged() // the shop prices worked out from this preset's values go with them
-                Preset.apply(ServerConfigParser.tomlData!!)
-            }
-        }
-        val (bar, sword, scroll) = values("[world]\npreset = \"express\"\nbatch = 1")
-        // a rune 2h is three bars and worth less than they cost from the bots, so it goes with them; so do a pouch's scrolls
-        assertEquals(listOf(bar / 5, sword / 5, scroll / 5), values("[world]\npreset = \"express\""))
-        assertTrue(org.rs09.consts.Items.RUNE_2H_SWORD_1319 in Batching.priced) // the bots' guide is capped at it (BotMarket.capped)
-    }
 
     /**
      * The bots sell without limit, so nothing they sell high-alchs for more than it costs with a nature rune, at the
@@ -95,7 +36,6 @@ class LoopCheckTest {
         try {
             Preset.apply(Toml().read("[world]\npreset = \"express\""))
             platform.market.Values.apply()
-            Batching.apply()
             val bots = platform.market.BotMarket
             val nature = minOf(bots.ask(Items.NATURE_RUNE_561), platform.market.Classes.shopPrice[Items.NATURE_RUNE_561] ?: Int.MAX_VALUE).toLong()
             val loops = ArrayList<String>()
@@ -141,8 +81,7 @@ class LoopCheckTest {
             try {
                 Preset.apply(Toml().read("[world]\npreset = \"$preset\""))
                 platform.market.Values.apply()
-                Batching.apply()
-                platform.market.Classes.valuesChanged()
+                    platform.market.Classes.valuesChanged()
                 val open = Shops.shopsById.filter { (id, s) -> s.currency == Items.COINS_995 && id !in platform.market.Classes.UNOPENED_SHOPS }.values
                 val fixed = core.game.shops.Shop.fixedPriceItems
                 val cheapest = HashMap<Int, Int>()
@@ -183,8 +122,7 @@ class LoopCheckTest {
                 try {
                     Preset.apply(Toml().read("[world]\npreset = \"$preset\""))
                     platform.market.Values.apply()
-                    Batching.apply()
-                    platform.market.Classes.valuesChanged()
+                            platform.market.Classes.valuesChanged()
                     val kept = 1 - Preset.double("ge_tax")
                     val loops = platform.market.Classes.shopPrice.mapNotNull { (id, price) ->
                         val buy = content.diary.DiaryPerks.shopPrice(price, true)
@@ -213,8 +151,7 @@ class LoopCheckTest {
             try {
                 Preset.apply(Toml().read("[world]\npreset = \"$preset\""))
                 platform.market.Values.apply()
-                Batching.apply()
-                platform.market.Classes.valuesChanged()
+                    platform.market.Classes.valuesChanged()
                 val nature = minOf(platform.market.BotMarket.ask(Items.NATURE_RUNE_561), platform.market.Classes.shopPrice[Items.NATURE_RUNE_561] ?: Int.MAX_VALUE)
                 val open = Shops.shopsById.filter { (id, s) -> s.currency == Items.COINS_995 && id !in platform.market.Classes.UNOPENED_SHOPS }.values
                 val loops = ArrayList<String>()
@@ -247,7 +184,6 @@ class LoopCheckTest {
         try {
             Preset.apply(Toml().read("[world]\npreset = \"express\""))
             platform.market.Values.apply()
-            Batching.apply()
             platform.market.Classes.valuesChanged()
             val horvik = Shops.shopsById.values.first { it.title == "Horvik's Armour Shop" && it.stock.any { s -> s.itemId == Items.MITHRIL_PLATEBODY_1121 } }
             val p = TestUtils.getMockPlayer("horvik-loop")
@@ -284,20 +220,12 @@ class LoopCheckTest {
         assertTrue(p.inventory.getAmount(Items.COINS_995) <= 100_000, "coins ${p.inventory.getAmount(Items.COINS_995)}")
     }
 
-    @Test fun bogrogReturnsNoMoreShardsThanTheBatchCost() {
-        fun back(preset: String): List<Triple<SummoningPouch, Double, Double>> = try {
+    /** Bogrog pays 2009's 70% of a pouch's shards, rounded up, and a twentieth of that a scroll, on every preset: a pouch takes its own set of shards. */
+    @Test fun bogrogPaysSeventyPercentOfAPouchsShards() {
+        for (preset in listOf("express", "authentic")) try {
             Preset.apply(Toml().read("[world]\npreset = \"$preset\""))
-            SummoningPouch.values().map { p ->
-                val scroll = SummoningScroll.values().firstOrNull { it.pouch == p.pouchId }?.let { 10 * BogrogPouchSwapper.getValue(it.itemId) } ?: 0.0
-                Triple(p, Batching.per(p.pouchId) * BogrogPouchSwapper.getValue(p.pouchId), Batching.per(p.pouchId) * scroll)
-            }
+            for (p in SummoningPouch.values()) assertEquals(Math.ceil(p.items.last().amount * 0.7), BogrogPouchSwapper.getValue(p.pouchId), "${p.name} on $preset")
         } finally { Preset.apply(ServerConfigParser.tomlData!!) }
-        // one set of shards makes a batch of pouches: all of them swapped back, as pouches or as scrolls, return 70% at most
-        for ((p, pouches, scrolls) in back("express")) {
-            val shards = p.items.last().amount
-            assertTrue(pouches <= shards * 0.7 + 1e-9 && scrolls <= shards * 0.7 + 1e-9, "${p.name}: $shards shards in, $pouches or $scrolls back")
-        }
-        for ((p, pouches, _) in back("authentic")) assertEquals(Math.ceil(p.items.last().amount * 0.7), pouches, p.name) // 2009's
     }
 
     /**
@@ -324,57 +252,6 @@ class LoopCheckTest {
             for ((d, v) in defs) d.value = v
             platform.market.Classes.valuesChanged()
             Preset.apply(ServerConfigParser.tomlData!!)
-        }
-    }
-
-    /**
-     * What a step of fletching, cooking or bolt enchanting makes a batch of at full price (Batching.gathered), and the
-     * blessed spirit shield, pay out (the bots' bid less the tax, or high alchemy) no more than their inputs cost a
-     * player (a coin shop's price, else the bots' ask) on Express: ten onyx bolts enchanted make fifty, and at their
-     * value the bots paid many times what went in (runes left out, which only add to the cost).
-     */
-    @Test fun batchedProcessingAndBlessingPayNoMoreThanTheirInputs() {
-        val db = File("loop_check_processed.db").also { it.delete() }
-        core.game.ge.GEDB.init(db.path)
-        val ge = File("loop_check_processed_ge/").also { it.deleteRecursively() }
-        val was = core.ServerConstants.GRAND_EXCHANGE_DATA_PATH
-        core.ServerConstants.GRAND_EXCHANGE_DATA_PATH = ge.path + "/"
-        val defs = ItemDefinition.getDefinitions().values.map { Triple(it, it.value, HashMap(it.handlers)) }
-        try {
-            Preset.apply(Toml().read("[world]\npreset = \"express\""))
-            // GrandExchange.startup's steps: every guide at its value
-            platform.market.Values.apply()
-            Batching.apply()
-            platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
-            platform.market.Classes.valuesChanged()
-            val bots = platform.market.BotMarket
-            val batch = Batching.batch
-            fun cost(id: Int) = minOf(platform.market.Classes.shopPrice[id] ?: Int.MAX_VALUE, if (bots.alwaysSells(id)) bots.ask(id) else Int.MAX_VALUE).toDouble()
-            fun pays(id: Int) = maxOf(bots.bid(id).let { it - platform.market.CoinFlow.geTax(it, 1) }, ItemDefinition.forId(id).getAlchemyValue(true)).toDouble()
-            val steps = ArrayList<Triple<String, List<Int>, Pair<Int, Int>>>() // inputs, one each, make (product, count)
-            content.interfaces.BoltEnchantingInterface.Bolts.values().forEach { b ->
-                steps.add(Triple("enchant ${b.name}", listOf(b.bolt), b.enchanted to batch))
-                steps.add(Triple("enchant dragon ${b.name}", listOf(b.dragon), b.dragonEnchanted to batch))
-            }
-            content.skill.fletching.BoltCraftInfo.values().forEach { steps.add(Triple(it.name, listOf(it.unfinishedBoltItemId, Items.FEATHER_314), it.finishedItemId to batch)) }
-            content.skill.fletching.GemBoltsCraftInfo.values().forEach { steps.add(Triple(it.name, listOf(it.untippedBoltItemId, it.tipItemId), it.tippedBoltItemId to batch)) }
-            content.skill.fletching.ArrowCraftInfo.values().forEach { steps.add(Triple(it.name, listOf(it.tipItemId, Items.HEADLESS_ARROW_53), it.arrowItemId to batch)) }
-            content.skill.cooking.CookableItems.values().filter { it.raw > 0 && it.cooked > 0 && !content.skill.cooking.CookableItems.inBowl(it.raw) && it != content.skill.cooking.CookableItems.SINEW }
-                .forEach { steps.add(Triple("cook ${it.name}", listOf(it.raw), it.cooked to batch)) }
-            steps.add(Triple("bless a spirit shield", listOf(Items.HOLY_ELIXIR_13754, Items.SPIRIT_SHIELD_13734), Items.BLESSED_SPIRIT_SHIELD_13736 to 1))
-            val loops = steps.mapNotNull { (name, inputs, made) ->
-                val spent = inputs.sumOf { cost(it) }
-                val paid = made.second * pays(made.first)
-                // alchemy pays at least 1 coin a unit: that much slack for a batch of things worth less
-                if (spent < Int.MAX_VALUE && paid > spent + made.second) "$name: ${inputs.joinToString { "${ItemDefinition.forId(it).name} at ${cost(it).toInt()}" }} make ${made.second} ${ItemDefinition.forId(made.first).name}, paid ${paid.toInt()}" else null
-            }
-            assertEquals(emptyList<String>(), loops.take(40), "${loops.size} steps pay out more than their inputs cost")
-        } finally {
-            for ((d, v, h) in defs) { d.value = v; d.handlers.clear(); d.handlers.putAll(h) }
-            platform.market.Classes.valuesChanged()
-            Preset.apply(ServerConfigParser.tomlData!!)
-            core.ServerConstants.GRAND_EXCHANGE_DATA_PATH = was
-            db.delete(); ge.deleteRecursively()
         }
     }
 }

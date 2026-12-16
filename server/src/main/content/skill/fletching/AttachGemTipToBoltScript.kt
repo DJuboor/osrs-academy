@@ -63,8 +63,8 @@ class AttachGemTipToBoltScript(
 
                 rewardXP(player, Skills.FLETCHING, gemBoltCraftInfo.experience * amountToCraft)
                 addItem(player, gemBoltCraftInfo.tippedBoltItemId, amountToCraft)
-                platform.scaling.Batching.gathered(player, gemBoltCraftInfo.tippedBoltItemId, amountToCraft) // academy: a batch per action, as the arrows' scripts
-                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, gemBoltCraftInfo.tipItemId, amountToCraft) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
+                val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(gemBoltCraftInfo.untippedBoltItemId, amountToCraft), Item(gemBoltCraftInfo.tipItemId, amountToCraft)), gemBoltCraftInfo.tippedBoltItemId, amountToCraft) // academy: a batch of sets an action
+                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, gemBoltCraftInfo.tipItemId, amountToCraft * sets) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
             } else {
                 return@queueScript stopExecuting(player)
             }

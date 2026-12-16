@@ -91,7 +91,7 @@ public final class BoltEnchantingInterface extends ComponentPlugin {
 					if (core.tools.RandomFunction.RANDOM.nextDouble() < ((Number) platform.scaling.Preset.INSTANCE.getDials().get("rune_saving")).doubleValue()) runes.clear();
 					player.getInventory().remove(new Item(bolt, enchant));
 					player.getInventory().add(add);
-					platform.scaling.Batching.gathered(player, add.getId(), enchant); // academy: a batch per cast, as fletching's
+					platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(bolt, enchant)), add.getId(), enchant); // academy: a batch of tens a cast, from a batch of bolts
 					content.skill.slayer.RunePouchSpells.remove(player, runes);
 					player.getSkills().addExperience(Skills.MAGIC, bolts.getExp(), true);
 					player.getPacketDispatch().sendMessage("The magic of the runes coaxes out the true nature of the gem tips.");

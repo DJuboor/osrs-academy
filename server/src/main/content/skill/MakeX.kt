@@ -1,6 +1,5 @@
 package content.skill
 
-import core.api.amountInInventory
 import core.api.getVarp
 import core.api.sendInputDialogue
 import core.api.setVarp
@@ -54,7 +53,7 @@ object MakeX {
         fun met(player: Player): Boolean =
             // Summoning's current level is its points: a pouch needs the level itself
             (if (skill == core.game.node.entity.skill.Skills.SUMMONING) player.skills.getStaticLevel(skill) else player.skills.getLevel(skill)) >= level &&
-                materials.all { amountInInventory(player, it.id) >= it.amount || Toolbelt.holds(player, it.id) }
+                materials.all { platform.scaling.Batching.held(player, it.id) >= it.amount || Toolbelt.holds(player, it.id) } // noted inputs count: a batched action takes them
 
         /** As the client reads it: "skill:level;item:amount,item:amount", ":1" after a material the belts hold (thread, a chisel). */
         fun encode(player: Player): String = "$skill:$level;" +

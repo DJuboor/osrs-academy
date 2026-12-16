@@ -1559,9 +1559,10 @@ object Tools {
         }
         if (i !in bars.indices) throw ToolError("no product \"$want\"; this anvil makes from ${type.name.lowercase()} bars: ${names.joinToString()}")
         val bar = bars[i]
-        val have = p.inventory.getAmount(type.barType) / max(1, bar.smithingType.required)
+        val carried = platform.scaling.Batching.held(p, type.barType) // noted bars too: a batched action takes them
+        val have = carried / max(1, bar.smithingType.required)
         val n = when (amount) { null, "" -> 1; "all" -> have; else -> amount.toIntOrNull() ?: throw ToolError("amount: 1, 5, 10, a number or all") }
-        if (n < 1) throw ToolError("${names[i]} takes ${bar.smithingType.required} ${core.cache.def.impl.ItemDefinition.forId(type.barType).name}; you carry ${p.inventory.getAmount(type.barType)} (a noted bar does not count)")
+        if (n < 1) throw ToolError("${names[i]} takes ${bar.smithingType.required} ${core.cache.def.impl.ItemDefinition.forId(type.barType).name}; you carry $carried")
         p.gameAttributes.setAttribute("smith-bar", bar)
         p.gameAttributes.setAttribute("smith-item", bar.product)
         p.pulseManager.run(content.skill.smithing.SmithingPulse(p, Item(bar.product, n), bar, n))

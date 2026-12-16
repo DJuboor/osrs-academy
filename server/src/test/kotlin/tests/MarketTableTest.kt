@@ -16,14 +16,13 @@ import org.junit.jupiter.api.TestInstance
 import platform.market.BotMarket
 import platform.market.BuyLimit
 import platform.market.Classes
-import platform.scaling.Batching
 import platform.scaling.Preset
 import java.io.File
 
 /**
  * The economy Bench's item table (research/rl/rs_rl/market_items.json), read from the server's own rules on a new
  * Express world: for each item of the Bench's market ([ITEMS]) its value, guide, buy limit, the bots' classes, a coin
- * shop's price, the batch's cap on what the bots pay (Batching.faucet), alchemy, and the backstop's bid, ask and hourly
+ * shop's price, alchemy, and the backstop's bid, ask and hourly
  * cap at the starting guide; Express's market dials; and every recipe (platform.market.Recipes, at Express's batch, doses
  * and rune saving) whose inputs and outputs are all in the market. Written to target/market-items.json; the simulator
  * (rs_rl.market) reads the copy beside it and checks its backstop prices against the ones here.
@@ -53,7 +52,7 @@ import java.io.File
             File(GE).deleteRecursively(); core.ServerConstants.GRAND_EXCHANGE_DATA_PATH = GE
             Preset.apply(Toml().read("[world]\npreset = \"express\""))
             // GrandExchange.startup's steps on a new Express world
-            platform.market.Values.apply(); content.skill.herblore.Overload.price(); Batching.apply(); platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
+            platform.market.Values.apply(); content.skill.herblore.Overload.price(); platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
             BotMarket.correctOutliers()
             Classes.valuesChanged()
         }
@@ -65,7 +64,7 @@ import java.io.File
         return linkedMapOf(
             "id" to id, "name" to def.name, "value" to def.value, "guide" to PriceIndex.getValue(id), "limit" to BuyLimit.limit(id),
             "kind" to BotMarket.cls(id).name.lowercase(), "kind_buying" to BotMarket.cls(id, buying = true).name.lowercase(),
-            "shop" to Classes.shopPrice[id], "faucet" to Batching.faucet(id), "batched" to (id in Batching.priced && Batching.batch > 1),
+            "shop" to Classes.shopPrice[id],
             "high_alch" to def.getAlchemyValue(true), "low_alch" to def.getAlchemyValue(false),
             "bid" to BotMarket.bid(id), "ask" to BotMarket.ask(id), "cap_per_hour" to BotMarket.capPerHour(id),
         )

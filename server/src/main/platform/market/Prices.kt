@@ -15,7 +15,7 @@ import core.game.world.GameWorld
  *   ([BotMarket.cls]). The hourly caps on their buying aren't in the number;
  * - highAlch / lowAlch: what the spells pay here, under the payout_cap dial (ItemDefinition.getAlchemyValue);
  * - ask / bid: the lowest open player sell offer and the highest open player buy offer, null when there is none;
- * - batch: priced per unit of a batch (the batch dial, platform.scaling.Batching); tradeable: on the exchange's index.
+ * - tradeable: on the exchange's index.
  * A noted id is priced as its item.
  */
 object Prices {
@@ -87,7 +87,7 @@ object Prices {
             if (text.isNotEmpty() && !name.lowercase().contains(text)) return@mapNotNull null
             if (wanted.any { w -> cs.none { it.lowercase() == w } }) return@mapNotNull null
             val row = linkedMapOf("id" to id, "name" to name, "guide" to r["guide"], "botBuy" to r["botBuy"], "botSell" to r["botSell"],
-                "highAlch" to r["highAlch"], "categories" to cs, "batch" to (id in platform.scaling.Batching.priced && platform.scaling.Batching.batch > 1))
+                "highAlch" to r["highAlch"], "categories" to cs)
             when (sort) {
                 "alchProfit" -> row["alchProfit"] = cost(r)?.let { item -> nature?.let { (r["highAlch"] as Int).toLong() - it - item } }
                 "margin" -> row["margin"] = (r["botBuy"] as Int?)?.let { b -> (r["botSell"] as Int?)?.let { b.toLong() - it } }
@@ -151,8 +151,7 @@ object Prices {
         return linkedMapOf("id" to asked, "name" to def.name, "guide" to guide,
             "botBuy" to guide?.let { BotMarket.buys(id, it, true, stock[id] ?: 0) }, "botSell" to guide?.let { BotMarket.sells(id, it, true, stock[id] ?: 0) },
             "highAlch" to def.getAlchemyValue(true), "lowAlch" to def.getAlchemyValue(false),
-            "ask" to offers[id to true], "bid" to offers[id to false],
-            "batch" to (id in platform.scaling.Batching.priced && platform.scaling.Batching.batch > 1), "tradeable" to tradeable)
+            "ask" to offers[id to true], "bid" to offers[id to false], "tradeable" to tradeable)
     }
 
     private fun botStock(): Map<Int, Int> {

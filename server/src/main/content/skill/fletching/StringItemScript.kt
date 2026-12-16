@@ -35,6 +35,7 @@ class StringItemScript(
             }
 
             if (
+                platform.scaling.Batching.ready(player, Item(stringableCraftInfo.unstrungItemId), Item(stringableCraftInfo.applicableStringId)) && // academy: a set from noted ones
                 removeItemsIfPlayerHasEnough(
                     player,
                     Item(stringableCraftInfo.unstrungItemId),
@@ -44,8 +45,8 @@ class StringItemScript(
                 player.animate(stringableCraftInfo.animation)
 
                 addItem(player, stringableCraftInfo.strungItemId, 1)
-                platform.scaling.Batching.gathered(player, stringableCraftInfo.strungItemId, 1) // academy: a batch per action, the extras noted
-                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, stringableCraftInfo.applicableStringId, 1) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
+                val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(stringableCraftInfo.unstrungItemId), Item(stringableCraftInfo.applicableStringId)), stringableCraftInfo.strungItemId, 1) // academy: a batch an action from a batch of sets, the extras noted
+                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, stringableCraftInfo.applicableStringId, sets) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
                 rewardXP(player, Skills.FLETCHING, stringableCraftInfo.experience)
                 sendMessage(player, "You add a string to the bow.")
                 if (stringableCraftInfo == StringableCraftInfo.MAGIC_SHORTBOW) {

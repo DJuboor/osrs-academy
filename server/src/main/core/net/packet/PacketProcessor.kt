@@ -640,9 +640,9 @@ object PacketProcessor {
     }
 
     private fun processUseWith(pkt: Packet) {
-        val node: Node
+        var node: Node
         var childNode: Node? = null
-        val item: Item
+        var item: Item
         val itemId: Int
         val nodeId: Int
         val type: IntType
@@ -704,6 +704,14 @@ object PacketProcessor {
             return sendClearMinimap(player)
 
         player.scripts.reset()
+        // academy: a noted input of a batched making action, used where only the item itself does anything (a range, an
+        // anvil, a knife), is used as that item (platform.scaling.Batching.forUse)
+        if (type == IntType.SCENERY || type == IntType.ITEM) {
+            val target = childNode ?: node
+            if (unnotedUse(item.id, target, type)) item = platform.scaling.Batching.forUse(player, item) ?: item
+            val with = node
+            if (with is Item && unnotedUse(with.id, item, type)) node = platform.scaling.Batching.forUse(player, with) ?: with
+        }
         if (player.zoneMonitor.useWith(item, node))
             return
         if (InteractionListeners.run(item, node, type, player))
@@ -720,6 +728,15 @@ object PacketProcessor {
         if (PluginInteractionManager.handle(player, event))
             return
         UseWithHandler.run(event)
+    }
+
+    /** Whether noted [id] on [with] does nothing, and its unnoted item would: the case Batching.forUse fills. */
+    private fun unnotedUse(id: Int, with: Node, type: IntType): Boolean {
+        val def = core.cache.def.impl.ItemDefinition.forId(id) ?: return false
+        if (def.isUnnoted || def.noteId < 0) return false
+        fun handled(i: Int) = InteractionListeners.get(i, with.id, type.ordinal) != null ||
+            (type == IntType.ITEM && InteractionListeners.get(with.id, i, type.ordinal) != null) || UseWithHandler.handles(i, with)
+        return !handled(id) && handled(def.noteId)
     }
 
     private fun processGroundItemAction(pkt: Packet.GroundItemAction) {

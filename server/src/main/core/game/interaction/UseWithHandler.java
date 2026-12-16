@@ -106,6 +106,18 @@ public abstract class UseWithHandler implements Plugin<Object> {
      *
      * @param event The event.
      */
+    /** Whether a handler here takes item [used] on [with] (an item or scenery): what {@link #run} would find. */
+    public static boolean handles(int used, Node with) {
+        List<UseWithHandler> handler = null;
+        if (with instanceof Item) {
+            handler = HANDLERS.get(used);
+            if (handler == null) handler = HANDLERS.get(with.getId());
+            return handler != null && handler.stream().anyMatch(h -> h.nodeAllowed(with.getId()) || h.nodeAllowed(used));
+        }
+        if (with instanceof Scenery) handler = HANDLERS.get(with.getId() | OBJECT_TYPE << 16);
+        return handler != null && handler.stream().anyMatch(h -> h.nodeAllowed(used));
+    }
+
     public static void run(final NodeUsageEvent event) {
         try {
             if (event.getPlayer() != null) {

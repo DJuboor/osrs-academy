@@ -53,6 +53,8 @@ class EnchantSpell : MagicSpell {
         if (target !is Item || entity !is Player) {
             return false
         }
+        // academy: cast on a noted stack, the spell takes the item itself and enchants a batch from the stack (platform.scaling.Batching)
+        if (!target.definition.isUnnoted) platform.scaling.Batching.forUse(entity, target)?.let { return cast(entity, it) }
         entity.interfaceManager.setViewedTab(6)
         var enchanted = jewellery?.getOrDefault(target.id,null)
 
@@ -71,6 +73,8 @@ class EnchantSpell : MagicSpell {
         if (ret != target) {
             PlayerMonitor.log(entity, LogType.DUPE_ALERT, "Unknown slot-replacement problem when enchanting jewellery (adding $enchanted replaced $ret rather than $target)")
         }
+        // academy: a cast enchants a batch from a batch of the item (the Mage Training Arena's shapes one a cast)
+        if (!entity.zoneMonitor.isInZone("Enchantment Chamber")) platform.scaling.Batching.process(entity, listOf(Item(target.id)), enchanted.id, enchanted.amount)
 
         if (target.id == 7637) content.quest.inaidofthemyreque.InAidListeners.rodEnchanted(entity) // academy: the rod's stage and message
         //MTA-Specific Code

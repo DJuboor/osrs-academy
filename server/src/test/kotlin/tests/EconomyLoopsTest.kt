@@ -5,6 +5,7 @@ import com.moandjiezana.toml.Toml
 import core.cache.def.impl.ItemDefinition
 import core.game.ge.GEDB
 import core.game.ge.PriceIndex
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.shops.Shop
 import core.game.shops.Shops
@@ -36,7 +37,8 @@ import kotlin.math.min
  * an hour's restocking, else the bots' ask within the item's buy limit, else made by another recipe where that is
  * cheaper), at the most actions an hour the recipe's rate and its inputs' supply allow.
  *
- * Rule: no repeatable recipe a player can do from inputs they can buy beats [CAP] gp an hour. Exempt are a recipe at
+ * Rule: no repeatable recipe a player can do from inputs they can buy beats what the OSRS Wiki's Money making guide says
+ * that skill's processing earns an hour at the recipe's level ([cap], [GUIDE]), scaled to the world's rates. Exempt are a recipe at
  * level 90 or more, and one that needs an input no shop or bot sells (a boss's drop, such as the holy elixir): that one
  * may earn what its rare input is worth, but its outputs never pay out (to the bots, alchemy or a shop) more than its
  * inputs' Grand Exchange guide. One with an input nobody can trade (charms) is the drop's own value and not checked.
@@ -44,10 +46,29 @@ import kotlin.math.min
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) class EconomyLoopsTest {
     companion object {
-        const val CAP = 15_000.0
+        /**
+         * The OSRS Wiki's Money making guide (https://oldschool.runescape.wiki/w/Money_making_guide, captured 2026-12-16):
+         * for each skill, its Processing and Skilling methods that need that skill and no other, as (level, gp an hour,
+         * method), each one a step up in profit from those below it. OSRS's numbers: its 600 ms tick, one product an action.
+         */
+        val GUIDE = mapOf(
+            Skills.SMITHING to listOf(Method(1, 22_000, "Smelting bronze bars"), Method(4, 338_000, "Smithing bronze dart tips"),
+                Method(19, 372_000, "Smithing iron dart tips"), Method(30, 1_693_000, "Smelting steel bars at Blast Furnace"),
+                Method(70, 1_906_000, "Smelting adamantite bars at Blast Furnace"), Method(85, 2_480_000, "Smelting runite bars at Blast Furnace (Player-to-player trading)")),
+            Skills.CRAFTING to listOf(Method(1, 275_000, "Stringing amulets"), Method(12, 350_000, "Crafting limestone bricks"), Method(16, 647_000, "Crafting opal jewellery")),
+            Skills.FLETCHING to listOf(Method(55, 166_000, "Stringing maple longbows"), Method(62, 576_000, "Fletching sunlight antler bolts"),
+                Method(63, 823_000, "Cutting ruby bolt tips"), Method(65, 1_176_000, "Cutting diamond bolt tips"), Method(84, 2_295_000, "Fletching gem-tipped dragon bolts")),
+            Skills.COOKING to listOf(Method(1, 39_000, "Cooking raw chicken"), Method(30, 44_000, "Making uncooked apple pies"),
+                Method(32, 55_000, "Making dough at Cooks' Guild"), Method(35, 119_000, "Cooking plain pizzas"), Method(65, 705_000, "Making pineapple pizzas"),
+                Method(70, 706_000, "Making raw admiral pies"), Method(85, 1_154_000, "Making raw wild pies"), Method(95, 1_526_000, "Making raw summer pies")),
+            Skills.HERBLORE to listOf(Method(3, 460_000, "Making guam potions"), Method(11, 630_000, "Cleaning grimy tarromin"),
+                Method(18, 1_027_000, "Making Guthix rests"), Method(45, 1_484_000, "Making irit potions")),
+            Skills.MAGIC to listOf(Method(7, 517_000, "Enchanting sapphire rings"), Method(27, 587_000, "Enchanting jade amulets"),
+                Method(55, 946_000, "Charging and alchemising bracelets of ethereum"), Method(77, 1_402_000, "Casting Superglass Make"), Method(78, 2_221_000, "Casting Tan Leather")),
+        )
         private const val DB = "economy_loops_test.db"
         private const val GE = "economy_loops_ge/"
-        /** The level from which a recipe may beat [CAP]. */
+        /** The level from which a recipe may beat its [cap]. */
         const val HIGH_LEVEL = 90
         init {
             TestUtils.preTestSetup()
@@ -57,7 +78,7 @@ import kotlin.math.min
             File(GE).deleteRecursively(); core.ServerConstants.GRAND_EXCHANGE_DATA_PATH = GE
             Preset.apply(Toml().read("[world]\npreset = \"express\""))
             // GrandExchange.startup's steps on a new Express world
-            platform.market.Values.apply(); content.skill.herblore.Overload.price(); Batching.apply(); platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
+            platform.market.Values.apply(); content.skill.herblore.Overload.price(); platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
             Classes.valuesChanged()
         }
         @AfterAll @JvmStatic fun cleanup() { File(DB).delete(); File(GE).deleteRecursively() }
@@ -65,7 +86,20 @@ import kotlin.math.min
 
     /** [amount] of item [id]: a spell's runes count at the share a cast uses up, a fraction. */
     data class Stack(val id: Int, val amount: Double)
-    class Recipe(val name: String, val inputs: List<Stack>, val outputs: List<Stack>, val ticks: Double, val level: Int = 1)
+    class Recipe(val name: String, val inputs: List<Stack>, val outputs: List<Stack>, val ticks: Double, val level: Int, val skill: Int)
+    data class Method(val level: Int, val gpPerHour: Int, val name: String)
+
+    /**
+     * The most a recipe of [skill] at [level] may earn an hour: the guide's best method of that skill at that level or
+     * under (its lowest, under them all), times the world's batch and its ticks' speed over OSRS's 600 ms (an action
+     * makes a batch, and the world takes that many more actions an hour). A skill the guide has no method of
+     * (Summoning, Prayer) is held to the best of the others at that level.
+     */
+    private fun cap(skill: Int, level: Int): Double {
+        fun guide(methods: List<Method>) = (methods.lastOrNull { it.level <= level } ?: methods.first()).gpPerHour.toDouble()
+        val gp = GUIDE[skill]?.let { guide(it) } ?: GUIDE.values.maxOf { guide(it) }
+        return gp * maxOf(1, Batching.batch) * 600.0 / Preset.long("tick_ms")
+    }
 
     private val ticksPerHour = 3_600_000.0 / Preset.long("tick_ms")
 
@@ -112,7 +146,7 @@ import kotlin.math.min
 
     /** Every repeatable recipe (platform.market.Recipes, read from the skills' tables) at Express's batch, doses and rune saving. */
     private val recipes: List<Recipe> by lazy {
-        platform.market.Recipes.all.map { r -> Recipe(r.name, r.used().map { Stack(it.first, it.second) }, r.made().map { Stack(it.first, it.second) }, r.ticks(), r.level) }
+        platform.market.Recipes.all.map { r -> Recipe(r.name, r.used().map { Stack(it.first, it.second) }, r.made().map { Stack(it.first, it.second) }, r.ticks(), r.level, r.skill) }
     }
     private val byOutput by lazy { recipes.groupBy { it.outputs.first().id } }
 
@@ -185,12 +219,12 @@ import kotlin.math.min
         for (r in recipes) {
             val v = judge(r)
             if (v is Verdict.Faucet) over.add(v.over * 1e6 to "${r.name}: its outputs pay out ${"%,.0f".format(v.over)} gp more than its rare inputs' guide, each time")
-            if (v is Verdict.Profit && v.gp > CAP && r.level < HIGH_LEVEL)
-                over.add(v.gp to "${r.name}: ${"%,.0f".format(v.gp)} gp/hr at ${"%,.0f".format(v.actions)} actions/hr from ${v.how} -> " +
+            if (v is Verdict.Profit && v.gp > cap(r.skill, r.level) && r.level < HIGH_LEVEL)
+                over.add(v.gp to "${r.name}: ${"%,.0f".format(v.gp)} gp/hr (cap ${"%,.0f".format(cap(r.skill, r.level))}) at ${"%,.0f".format(v.actions)} actions/hr from ${v.how} -> " +
                     r.outputs.joinToString { "${it.amount} ${name(it.id)} (the bots pay ${"%.0f".format(bidNet(it.id))}, ${BotMarket.capPerHour(it.id)} an hour; past that ${"%.0f".format(unlimited(it.id))})" })
         }
         val lines = over.sortedByDescending { it.first }.map { it.second }
-        println("economy loops: ${recipes.size} recipes, ${lines.size} over ${CAP.toInt()} gp/hr\n" + lines.joinToString("\n"))
-        assertEquals(emptyList<String>(), lines.take(60), "${lines.size} recipes beat ${CAP.toInt()} gp/hr")
+        println("economy loops: ${recipes.size} recipes, ${lines.size} over their cap\n" + lines.joinToString("\n"))
+        assertEquals(emptyList<String>(), lines.take(60), "${lines.size} recipes beat their skill's money-making rate")
     }
 }

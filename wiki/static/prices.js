@@ -42,7 +42,6 @@
           a.textContent = i.name;
           name.append(a);
         } else name.textContent = i.name;
-        if (i.batch) name.append(" ", Object.assign(document.createElement("span"), {className: "pill quiet", textContent: "batched"}));
         cell(tr, coins(i.guide));
         cell(tr, coins(i.botSell));
         cell(tr, i.botBuy ? coins(i.botBuy) : "—");

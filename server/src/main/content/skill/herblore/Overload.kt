@@ -44,8 +44,8 @@ import org.rs09.consts.Sounds
  * near-black purple). 530 has no extreme potions, so it's mixed from the supers: a torstol potion (unf) with a super
  * attack, super strength, super defence, ranging potion and magic potion all of one dose, any of them used on the unf,
  * at 96 Herblore for 450 XP, into an overload of that dose (Herblore makes the supers at the preset's potion_doses, so
- * an Express world mixes (4)s). It's a potion made from a herb's unfinished potion, so the batch dial yields a batch of
- * them (Batching.products) and divides their price, which is the ingredients' summed ([price]). Craftable only.
+ * an Express world mixes (4)s). It's a potion made from a herb's unfinished potion, so an action mixes a batch from a batch
+ * of sets (Batching.process); its price is the ingredients' summed ([price]). Craftable only.
  *
  * Drinking is OSRS's Nightmare Zone overload: 5 hits of 10 (never below 1 hitpoint), then Attack, Strength, Defence,
  * Ranged and Magic at 5 + 15% over their levels, put back every 15 seconds for 5 minutes, after which the 50 hitpoints
@@ -88,11 +88,12 @@ object Overload {
             return false
         }
         val inputs = inputs(dose)
+        Batching.ready(player, inputs)
         if (makeable(player, dose) < 1 || !player.inventory.remove(*inputs.toTypedArray())) return false
         val product = id(dose)
         player.inventory.add(Item(product))
-        SkillcapeFunctions.keep(player, Skills.HERBLORE, inputs.drop(1).random().id, 1) // the Herblore cape: one of the five potions back 10% of the time
-        Batching.extra(player, product, 1)
+        val sets = 1 + Batching.process(player, inputs, product, 1)
+        SkillcapeFunctions.keep(player, Skills.HERBLORE, inputs.drop(1).random().id, sets) // the Herblore cape: one of the five potions back 10% of the time, each set
         player.skills.addExperience(Skills.HERBLORE, XP, true)
         sendMessage(player, "You mix the potions into the torstol potion and make an overload.")
         playAudio(player, Sounds.GRIND_2608)

@@ -65,8 +65,8 @@ class BoltCraftScript(
 
                 rewardXP(player, Skills.FLETCHING, boltCraftInfo.experience * amountToCraft)
                 addItem(player, boltCraftInfo.finishedItemId, amountToCraft)
-                platform.scaling.Batching.gathered(player, boltCraftInfo.finishedItemId, amountToCraft) // academy: a batch per action, as the arrows' scripts
-                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, feather.id, amountToCraft) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
+                val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(feather.id, amountToCraft), Item(boltCraftInfo.unfinishedBoltItemId, amountToCraft)), boltCraftInfo.finishedItemId, amountToCraft) // academy: a batch of sets an action
+                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, feather.id, amountToCraft * sets) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
             } else {
                 return@queueScript stopExecuting(player)
             }

@@ -5,6 +5,7 @@ import core.game.event.ResourceProducedEvent
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
+import core.game.node.item.Item
 import org.rs09.consts.Items
 
 class GlassMakePulse(
@@ -16,7 +17,7 @@ class GlassMakePulse(
     override fun pulse(): Boolean {
         if (amount < 1) return true
 
-        if (!inInventory(player, Items.SODA_ASH_1781) || !inInventory(player, Items.BUCKET_OF_SAND_1783)) {
+        if (!platform.scaling.Batching.ready(player, Item(Items.SODA_ASH_1781), Item(Items.BUCKET_OF_SAND_1783))) { // academy: a set from noted ones
             return true
         }
 
@@ -27,6 +28,8 @@ class GlassMakePulse(
         if (removeItem(player, Items.SODA_ASH_1781) && removeItem(player, Items.BUCKET_OF_SAND_1783)) {
             addItem(player, Items.BUCKET_1925)
             addItem(player, Items.MOLTEN_GLASS_1775)
+            // academy: a batch an action from a batch of sets, a bucket back for each
+            platform.scaling.Batching.give(player, Items.BUCKET_1925, platform.scaling.Batching.process(player, listOf(Item(Items.SODA_ASH_1781), Item(Items.BUCKET_OF_SAND_1783)), Items.MOLTEN_GLASS_1775, 1))
             rewardXP(player, Skills.CRAFTING, 20.0)
             player.dispatch(ResourceProducedEvent(product, amount, player))
 

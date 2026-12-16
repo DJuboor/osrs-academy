@@ -28,7 +28,7 @@ For every item they buy (not a set, which they hold as its parts) the bots keep 
 * '''Liquid and thin.''' An item that trades in bulk (logs, ores, runes, food) has prices a couple of percent apart; one that barely trades, up to about a quarter apart.
 * '''Their stock moves the price.''' They aim to hold half a day of the world's trade. Holding more, both prices drop and the gap widens; holding less, both rise. Over the hours the middle price itself follows, toward where the world buys as much as it sells.
 * '''Selling to them''' takes their bid a lot at a time, each lot from what is left of their purse, so a big sale walks the bid down; '''buying''' walks the ask up as their stock runs down. Out of stock or purse, the fixed prices below take over.
-* '''Inside the fixed prices.''' Their market never pays more than the bots' fixed bid would for a shop's goods or a batched product, never sells under what alchemy or a shop pays for the item, and never asks more than the fixed price. What they buy counts toward the same hourly cap.
+* '''Inside the fixed prices.''' Their market never pays more than the bots' fixed bid would for a shop's goods, never sells under what alchemy or a shop pays for the item, and never asks more than the fixed price. What they buy counts toward the same hourly cap.
 Where a shop you can open sells a commodity, the bots never sell it under 1.25 times the shop's price or pay over {{World|ge_bot_bid}} of it, so the shop is always the better buy and nothing bought there sells on at a profit. An exchange set (armour sets and the like) is its parts: the bots sell it at the sum of its parts' prices and pay the sum of what they pay for the parts, and don't trade it at all if they don't trade one of its parts.
 
 == Buying ==
