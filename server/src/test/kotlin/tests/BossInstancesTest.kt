@@ -155,6 +155,22 @@ class BossInstancesTest {
         assertFalse(BossInstances.join(p, inst), "and nobody joins it again")
     }
 
+    /** A death in a private instance leaves its grave outside the room's way in, where its player can come back to it:
+     *  the instance's floor is gone once it ends. */
+    @Test fun aDeathInAPrivateInstanceLeavesItsGraveOutsideTheDoor() {
+        val room = BossInstances.room("kq")
+        val p = person("inst_dies", room.outside)
+        p.inventory.add(Item(BossInstances.COINS, 50_000))
+        val inst = BossInstances.open(p, room)!!.also { landed(p) }
+        assertTrue(inst.inRoom(p.location), "in the instance: ${p.location}")
+        repeat(4) { p.inventory.add(Item(org.rs09.consts.Items.ABYSSAL_WHIP_4151)) }
+        p.finalizeDeath(core.game.node.entity.npc.NPC(1, p.location))
+        val grave = core.game.node.entity.combat.graves.GraveController.activeGraves[p.details.uid]
+        assertNotNull(grave, "a grave stands")
+        assertEquals(room.outside, grave!!.location, "outside the Kalphite Queen's way in, not on the instance's floor")
+        assertTrue(core.game.node.item.GroundItemManager.getItems().any { it.id == org.rs09.consts.Items.ABYSSAL_WHIP_4151 && it.location == room.outside && it.droppedBy(p) }, "with what was lost in it")
+    }
+
     @Test fun agentsAndBotsGoWhereTheirTeamIsWithoutTheQuestion() {
         val room = BossInstances.room("corp")
         val owner = person("inst_corp_owner")

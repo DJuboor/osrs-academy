@@ -60,8 +60,9 @@ public final class GodwarsMapzone extends MapZone implements Plugin<Object> {
 		new ZoneBorders(2889, 5258, 2907, 5276, 0, true), // Commander Zilyana
 		new ZoneBorders(2918, 5318, 2936, 5331, 2, true), // K'ril Tsutsaroth
 	};
+	/** The tiles each chamber's altar teleports a player out to: floor a player stands on, so a grave there can be reached. */
 	private static final Location[] OUTSIDE = {
-		Location.create(2839, 5294, 2), Location.create(2862, 5357, 2), Location.create(2909, 5265, 0), Location.create(2925, 5334, 2),
+		Location.create(2839, 5295, 2), Location.create(2863, 5354, 2), Location.create(2908, 5265, 0), Location.create(2925, 5332, 2),
 	};
 
 	/** academy: outside the door of the boss chamber [l] is in, or null outside the chambers (a death's grave goes there: Grave). */

@@ -46,9 +46,8 @@ class BossRoutesTest {
         }
     }
 
-    /** By the tile outside a God Wars chamber's door, where a Group Finder member waits (RlMembers.waitAt; Graardor's is
-     *  no floor, the door's own tile). */
-    private fun gwd(name: String, g: Boss.General) = reaches(name, content.area.trollheim.GodwarsMapzone.outsideChamber(g.centre)!!, reach = 2)
+    /** On the tile outside a God Wars chamber's door, where a death's grave lies and a Group Finder member waits (RlMembers.waitAt). */
+    private fun gwd(name: String, g: Boss.General) = reaches(name, content.area.trollheim.GodwarsMapzone.outsideChamber(g.centre)!!)
 
     @Test fun corporealBeastsLairWithSummersEnd() = reaches("Corporeal Beast", Boss.CORP.start)
 
