@@ -80,6 +80,9 @@ import java.io.File
             assertEquals(0L, (coins["hour"] as Map<*, *>)["in"])
             assertEquals(mapOf("alchemy" to 700L, "kill_coins" to 3_000L), (coins["lastHour"] as Map<*, *>)["inBy"])
             assertEquals(3_700L, (coins["day"] as Map<*, *>)["in"])
+            // the closed hour is in the file that outlives the world's container
+            val line = File("data/logs/live/coins.jsonl").readLines().last()
+            assertTrue(line.contains("\"start\":${10 * 3_600_000L}") && line.contains("\"inBy\":{\"alchemy\":700,\"kill_coins\":3000}"), line)
         } finally { CoinFlow.now = real; CoinFlow.reset(); p.close() }
     }
 
