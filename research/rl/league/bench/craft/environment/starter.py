@@ -21,7 +21,8 @@ class Bot:
         r = self.recipe
         if r is None:
             return acts
-        acts.append({"craft": r["name"], "times": 1000})  # as many as the inventory and craft_minutes allow
+        if all(i == 995 and view.coins >= n or view["items"].get(i, 0) >= n for i, n in r["inputs"]):
+            acts.append({"craft": r["name"], "times": 1000})  # a set in hand: as many as the inventory and craft_minutes allow
         busy = {(s["item"], s["sell"]) for s in view.slots if s and s["state"] == "active"}
         for i, n in r["inputs"]:
             q = view.market.get(i)
