@@ -23,7 +23,7 @@ import java.io.File
  * The economy Bench's item table (research/rl/rs_rl/market_items.json), read from the server's own rules on a new
  * Express world: for each item of the Bench's market ([ITEMS]) its value, guide, buy limit, the bots' classes, a coin
  * shop's price, alchemy, and the backstop's bid, ask and hourly
- * cap at the starting guide; Express's market dials; and every recipe (platform.market.Recipes, at Express's batch, doses
+ * cap at the starting guide, what the world uses of it over what it makes (platform.market.Flows); Express's market dials; and every recipe (platform.market.Recipes, at Express's batch, doses
  * and rune saving) whose inputs and outputs are all in the market. Written to target/market-items.json; the simulator
  * (rs_rl.market) reads the copy beside it and checks its backstop prices against the ones here.
  */
@@ -67,6 +67,7 @@ import java.io.File
             "shop" to Classes.shopPrice[id],
             "high_alch" to def.getAlchemyValue(true), "low_alch" to def.getAlchemyValue(false),
             "bid" to BotMarket.bid(id), "ask" to BotMarket.ask(id), "cap_per_hour" to BotMarket.capPerHour(id),
+            "balance" to platform.market.Flows.balance(id),
         )
     }
 
@@ -85,5 +86,10 @@ import java.io.File
             assertEquals("commodity", i["kind"], "${i["name"]} (${i["id"]}) is a commodity to the bots")
         }
         assertTrue(recipes.size >= 10, "recipes within the market: ${recipes.size}")
+        // the world's makers and users split each item's flow its own way: a raw material many recipes take leans to its users, a finished good to its makers
+        val balance = items.associate { it["id"] as Int to it["balance"] as Double }
+        println("balance: " + items.joinToString { "${it["name"]} ${"%.2f".format(it["balance"])}" })
+        assertTrue(balance.values.all { it in platform.market.Flows.LOW..platform.market.Flows.HIGH } && balance.values.toSet().size > 5, "balances $balance")
+        assertTrue(balance[453]!! > 1 && balance[1127]!! < 1, "coal ${balance[453]}, rune platebody ${balance[1127]}")
     }
 }
