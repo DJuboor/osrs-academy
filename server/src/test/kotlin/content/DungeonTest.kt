@@ -117,6 +117,28 @@ class DungeonTest {
         assertNotEquals(153, p.interfaceManager.opened?.id, "no death tips window")
     }
 
+    /** 2013: what a party member drops on a floor the rest of the party sees and picks up at once, and it stays. */
+    @Test fun a_party_members_drop_is_the_partys_at_once() {
+        val a = TestUtils.getMockPlayer("dg-dropa"); val b = TestUtils.getMockPlayer("dg-dropb")
+        try {
+            for (p in listOf(a, b)) { p.inventory.clear(); p.equipment.clear(); p.inventory.add(Item(ring)) }
+            val d = Dungeoneering.start(listOf(a, b), DungeonSettings(1, 1, DungeonSize.SMALL, 2))!!
+            TestUtils.advanceTicks(2, false)
+            val coins = Item(Smuggler.COINS, 83).also { a.inventory.add(it) }
+            val at = a.location
+            core.api.setAttribute(a, "interact:option", "drop")
+            core.game.global.action.DropListener.drop(a, a.inventory[a.inventory.getSlot(coins)])
+            TestUtils.advanceTicks(2, false)
+            val g = core.game.node.item.GroundItemManager.get(coins.id, at, b)
+            assertNotNull(g, "the other member sees the drop")
+            TestUtils.advanceTicks(300, false)
+            assertTrue(g!!.isActive, "it lies there as the floor's own items do")
+            core.game.global.action.PickupHandler.take(b, g)
+            assertEquals(83, b.inventory.getAmount(coins.id), "and picks it up")
+            assertSame(d, Dungeon.of(b))
+        } finally { listOf(a, b).forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+
     @Test fun a_door_shows_the_room_then_lets_you_through()= withFloor("door") { p, d ->
         // the first room with a plain door to a room of its own, shown and its child not
         val (room, side) = d.layout.rooms.firstNotNullOfOrNull { plainDoorFrom(d, it) } ?: return@withFloor fail("no plain door on the floor")

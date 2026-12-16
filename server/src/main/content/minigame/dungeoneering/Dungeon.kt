@@ -430,6 +430,16 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         }
         const val RING_OF_KINSHIP = 15707
 
+        /**
+         * [g], which [p] is dropping, before it lands: on a floor it is the party's at once and lies there as the floor's
+         * own items do (DungeonDrops.place), as a party shares its supplies by dropping them (2013).
+         */
+        @JvmStatic fun dropping(p: Player, g: core.game.node.item.GroundItem) {
+            if (of(p) == null) return
+            g.forceVisible = true
+            g.setDecayTime(1_000_000)
+        }
+
         /** One of the objs only a floor holds (601's 15708-18329): never carried outside Daemonheim. */
         fun isFloorItem(id: Int): Boolean = id in Dg.obj(RING_OF_KINSHIP + 1)..Dg.obj(18329)
     }
