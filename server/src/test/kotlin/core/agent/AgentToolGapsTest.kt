@@ -1259,6 +1259,15 @@ class AgentToolGapsTest {
         assertEquals("Mage Training Arena", Knowledge.place(inside)["name"])
     }
 
+    /** The hive, the King's lair and the Six's arena, all 2013's squares, were named Isafdar. */
+    @Test fun twoThousandThirteensRoomsAreNamedForThemselves() {
+        assertEquals("Exiled Kalphite Hive", Knowledge.place(1936, 2233)["name"])
+        val lair = core.game.world.map.build.DynamicRegion.create(7715)
+        assertEquals("Exiled Kalphite Hive", Knowledge.place(core.game.world.map.Location(lair.borders.southWestX + 30, lair.borders.southWestY + 19, 0))["name"])
+        val arena = core.game.world.map.build.DynamicRegion.create(7716)
+        assertEquals("Rise of the Six", Knowledge.place(core.game.world.map.Location(arena.borders.southWestX + 33, arena.borders.southWestY + 30, 0))["name"])
+    }
+
     /** The Enchantment Chamber's piles: a second Take-from, from across the room, did nothing. */
     @Test fun theEnchantmentChambersPileGivesAShapeEachTake() {
         content.minigame.mta.MageTrainingArenaPlugin().newInstance(null)

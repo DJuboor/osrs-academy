@@ -83,9 +83,9 @@ class EffigiesTest {
         }
     }
 
-    /** The 2012 wiki's droppers: the Polypore Dungeon's creatures (each with its neem-oiled twin) and the three strykewyrms. */
-    @Test fun thePolyporeCreaturesAndStrykewyrmsDropStarvedEffigies() {
-        val droppers = intArrayOf(12988, 12989, 13000, 13001, 12990, 12991, 12994, 12995, 12996, 12997, 12998, 12999, 8971, 8973, 8975)
+    /** The 2012 wiki's droppers: the Polypore Dungeon's creatures (each with its neem-oiled twin) and the three strykewyrms; and the 2014 wiki's Kalphite King, in each stance. */
+    @Test fun thePolyporeCreaturesStrykewyrmsAndTheKingDropStarvedEffigies() {
+        val droppers = intArrayOf(12988, 12989, 13000, 13001, 12990, 12991, 12994, 12995, 12996, 12997, 12998, 12999, 8971, 8973, 8975, 8800, 8801, 8802)
         val missing = droppers.filter { id -> NPCDefinition.forId(id).dropTables?.table?.none { it.id == Effigies.STARVED } != false }
         assertEquals(emptyList<Int>(), missing)
     }

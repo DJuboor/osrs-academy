@@ -12,7 +12,7 @@ The '''Malevolent''', '''Merciless''' and '''Vengeful kiteshields''' are tier-90
 |}
 
 == Getting one ==
-Each of the four rolls in a [[Rise of the Six]] chest has about a 1 in 40 chance of one of the three shields. They are tradeable.
+Each of the four rolls in a [[Rise of the Six]] chest has about a 1 in 45 chance of one of the three shields. They are tradeable.
 
 == Wear and mending ==
 A shield wears as you are hit and breaks after about 15,000 hits. Bob in [[Lumbridge]] mends a broken one for 200,000 coins. With 90 Smithing you can mend one yourself with a reinforcing plate (sold by Saro in [[Keldagrim]]).

@@ -40,9 +40,12 @@ object Knowledge {
 
     /**
      * Places the map's labels misname: the Mage Training Arena's rooms lie 6,400 tiles north of the Duel Arena, not
-     * under it, and are reached only through the Arena's portals.
+     * under it, and are reached only through the Arena's portals. The Exiled Kalphite Hive with the King's lair, and Rise of
+     * the Six's arena, tunnel and graveyard, are 2013's squares laid where the map has no label of its own (its nearest
+     * was Isafdar's).
      */
-    private val AREAS = listOf(Triple(3328..3391, 9600..9727, "Mage Training Arena"))
+    private val AREAS = listOf(Triple(3328..3391, 9600..9727, "Mage Training Arena"),
+        Triple(1920..1983, 2176..2303, "Exiled Kalphite Hive"), Triple(1920..2047, 2304..2495, "Rise of the Six"))
 
     /** Where [l] is: an instance's tile (a copied region) is named by the tile it copies; a house's, which copies no tile, by
      *  its town, as [viewer]'s own or another's (by its coordinates it was the nearest label to them, Isafdar). */
