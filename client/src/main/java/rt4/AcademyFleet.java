@@ -23,8 +23,8 @@ import java.util.function.Function;
  * /api/agents/mine/near), its own white square, a red ring on what it fights, the resizable layout's hitpoints and
  * prayer orbs, its name and the skill it trains, and its action line as the Agents panel words it; a red frame while it
  * is in danger. The map's bar holds the view's sizes and the count. One click on a tile watches that character, as its
- * row in the panel does. The surface map only: a character off it (a dungeon, a cellar) shows "Underground" and its
- * line in its tile, no map. The bar's Bank button (or the Agents panel's) shows the characters' banks as one in the
+ * row in the panel does. A character off the surface map (a dungeon, a floor upstairs, an instance) is drawn from the
+ * cache's map squares as the world map draws its own (AcademyFleetMap). The bar's Bank button (or the Agents panel's) shows the characters' banks as one in the
  * map's place (AcademyFleetBank), its Quests button their quest journal across them (AcademyFleetQuests); a size goes back
  * to the tiles. Each tile of a character an AI drives has an idle bar (/api/agents/mine/idle), as the game's hitpoints bar
  * drawn: green for the share of the last hour's ticks it acted, red for idle, with that share, or how long it has stood
@@ -72,6 +72,17 @@ public final class AcademyFleet {
 		Integer hp, maxHp, prayer, maxPrayer, wilderness;
 		List<List<Integer>> players = Collections.emptyList(), npcs = Collections.emptyList();
 		Target target;
+		/** Its instance's chunk table; null off an instance. */
+		Instance instance;
+		/** The keys of the squares its tile reads (region id -> four), off the surface. */
+		Map<String, int[]> keys;
+	}
+
+	/** An instance's build area about its character, as its client gets it: chunks[cx * 13 + cy] from chunk x, y. */
+	static final class Instance {
+		int x, y;
+		int[] chunks;
+		transient String key;
 	}
 
 	static final class Target {
@@ -348,28 +359,27 @@ public final class AcademyFleet {
 
 	private static void tile(Near n, int[] t, boolean hover) {
 		int x = t[0], y = t[1], w = t[2], h = t[3];
-		boolean onMap = WorldMap.width > 0 && onMap(n.x, n.y, WorldMap.originX, WorldMap.originY, WorldMap.width, WorldMap.length);
-		if (onMap) {
+		if (surface(n)) {
 			map(t, n.x - WorldMap.originX, WorldMap.originY + WorldMap.length - n.y - 1);
-			for (List<Integer> d : n.npcs) {
-				dot(Sprites.mapdots == null ? null : Sprites.mapdots[1], t, d.get(0), d.get(1));
-			}
-			for (List<Integer> d : n.players) {
-				dot(Sprites.mapdots == null ? null : Sprites.mapdots[2], t, d.get(0), d.get(1));
-			}
-			if (n.target != null) {
-				int[] p = spot(t, n.target.dx, n.target.dy);
-				dot(Sprites.mapdots == null ? null : Sprites.mapdots[1], t, n.target.dx, n.target.dy);
-				rect(p[0] - 4, p[1] - 4, 8, 9, RED);
-			}
-			int[] me = spot(t, 0, 0);
-			fill(me[0] - 1, me[1] - 1, 3, 3, WHITE);
 		} else {
-			fill(x, y, w, h, 0);
-			if (Fonts.p12Full != null) {
-				Fonts.p12Full.renderCenter(JagString.of("Underground"), x + w / 2, y + h / 2, WHITE, 0);
+			AcademyFleetMap.Area a = AcademyFleetMap.area(n);
+			if (a != null) {
+				AcademyFleetMap.drawWith(a, () -> map(t, a.mapX(n.x), a.mapY(n.y)));
 			}
 		}
+		for (List<Integer> d : n.npcs) {
+			dot(Sprites.mapdots == null ? null : Sprites.mapdots[1], t, d.get(0), d.get(1));
+		}
+		for (List<Integer> d : n.players) {
+			dot(Sprites.mapdots == null ? null : Sprites.mapdots[2], t, d.get(0), d.get(1));
+		}
+		if (n.target != null) {
+			int[] p = spot(t, n.target.dx, n.target.dy);
+			dot(Sprites.mapdots == null ? null : Sprites.mapdots[1], t, n.target.dx, n.target.dy);
+			rect(p[0] - 4, p[1] - 4, 8, 9, RED);
+		}
+		int[] me = spot(t, 0, 0);
+		fill(me[0] - 1, me[1] - 1, 3, 3, WHITE);
 		AcademyAgents.Char c = known(n);
 		Object[] said = status(c);
 		boolean danger = danger(n.hp == null ? 0 : n.hp, n.maxHp == null ? 0 : n.maxHp, n.wilderness != null && n.wilderness > 0);
@@ -404,6 +414,12 @@ public final class AcademyFleet {
 			rect(x, y, w, h, c2);
 			rect(x + 1, y + 1, w - 2, h - 2, c2);
 		}
+	}
+
+	/** Whether the surface's world map draws [n]'s tile: plane 0, off an instance, on a square of the loaded map. */
+	private static boolean surface(Near n) {
+		return n.instance == null && n.z == 0 && WorldMap.width > 0 && onMap(n.x, n.y, WorldMap.originX, WorldMap.originY, WorldMap.width, WorldMap.length)
+			&& WorldMap.currentMap.containsDisplayCoordinate(n.y, n.x);
 	}
 
 	/** The world map's renderer in tile t, centred on map tile mapX, mapY (the map's own units, y down). */
@@ -801,6 +817,11 @@ public final class AcademyFleet {
 			try {
 				Feed f = text == null ? null : new Gson().fromJson(text, Feed.class);
 				if (f != null && f.characters != null) {
+					for (Near n : f.characters) {
+						if (n.keys != null) {
+							n.keys.forEach((region, k) -> AcademyFleetMap.keys.put(Integer.parseInt(region), k));
+						}
+					}
 					fleet = f.characters;
 				}
 			} catch (RuntimeException e) {

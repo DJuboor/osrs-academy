@@ -395,7 +395,8 @@ object Watch {
     /**
      * The Fleet view's feed (GET or POST /api/agents/mine/near): each of [names] in this world, live: name@world, its tile,
      * hitpoints and prayer, its Wilderness level and the skill it trains, the players and NPCs within [NEAR] tiles as
-     * [dx, dy] from its tile (y north), and what it fights ({dx, dy, name}; null: nothing). Game thread.
+     * [dx, dy] from its tile (y north), what it fights ({dx, dy, name}; null: nothing), and what its tile draws its
+     * surroundings from off the surface map: its [instance]'s chunk table and the [squareKeys] of its squares. Game thread.
      */
     fun near(names: List<String>): List<Map<String, Any?>> {
         val vitals = vitals(names)
@@ -408,13 +409,55 @@ object Watch {
             val npcs = core.game.world.map.RegionManager.getLocalNPCs(at, NEAR).filter { it.isActive && !it.isInvisible }.take(NEAR_MOST).map { off(it.location) }
             val foe = p.properties.combatPulse.getVictim()?.takeIf { it.isActive && it.location.z == at.z }
             val s = p.skills
+            val instance = instance(at)
             linkedMapOf<String, Any?>("character" to "$name@$world", "name" to name, "x" to at.x, "y" to at.y, "z" to at.z,
                 "prayer" to Math.ceil(s.prayerPoints).toInt(), "maxPrayer" to s.getStaticLevel(Skills.PRAYER),
                 "players" to players, "npcs" to npcs,
                 "target" to foe?.let { mapOf("dx" to it.location.x - at.x, "dy" to it.location.y - at.y, "name" to it.name) }
-            ).also { it.putAll(vitals[name] ?: emptyMap()) }
+            ).also { row ->
+                row.putAll(vitals[name] ?: emptyMap())
+                if (instance != null) row["instance"] = instance
+                squareKeys(at, instance?.get("chunks") as List<*>?).takeIf { it.isNotEmpty() }?.let { row["keys"] = it }
+            }
         }
     }
+
+    /** Builds 13 chunks a side about a character, as its client's scene ([BuildDynamicScene.chunks]). */
+    private const val AREA = 13
+
+    /**
+     * A character's instance (a dynamic region) as the Fleet view draws it: its plane's chunks of the build area about it,
+     * as BuildDynamicScene sends them to its own client: {x, y}: the area's south-west chunk; chunks[cx * 13 + cy]:
+     * rotation << 1 | source plane << 24 | source chunk x << 14 | source chunk y << 3, -1 for none. Null off an instance.
+     */
+    fun instance(at: core.game.world.map.Location): Map<String, Any>? {
+        if (core.game.world.map.RegionManager.forId(at.regionId) !is DynamicRegion) return null
+        val chunks = BuildDynamicScene.chunks(at)
+        val table = List(AREA * AREA) { i ->
+            val c = chunks[i / AREA][i % AREA][at.z]
+            if (c == null || c.base.x < 0 || c.base.y < 0) -1
+            else c.rotation shl 1 or (c.base.z shl 24) or (c.base.regionX shl 14) or (c.base.regionY shl 3)
+        }
+        return mapOf("x" to at.regionX - AREA / 2, "y" to at.regionY - AREA / 2, "chunks" to table)
+    }
+
+    /**
+     * The keys of the map squares a character's Fleet view tile reads its locs from ({region id: its four keys}, all 0
+     * for an unencrypted square, as BuildDynamicScene sends them): an instance's source squares ([chunks], as [instance] gives them); else, off the surface the world
+     * map draws (another plane, a dungeon), the 5 x 5 squares about its own.
+     */
+    fun squareKeys(at: core.game.world.map.Location, chunks: List<*>?): Map<String, List<Int>> {
+        val regions = when {
+            chunks != null -> chunks.map { it as Int }.filter { it != -1 }.map { (it shr 14 and 0x3ff) shr 3 shl 8 or ((it shr 3 and 0x7ff) shr 3) }.distinct()
+            at.z == 0 && at.x in SURFACE_X && at.y in SURFACE_Y -> emptyList()
+            else -> (-2..2).flatMap { dx -> (-2..2).map { dy -> (at.x shr 6) + dx shl 8 or (at.y shr 6) + dy } }
+        }
+        return regions.associate { r -> "$r" to core.game.system.config.XteaParser.getRegionXTEA(r).toList() }
+    }
+
+    /** The surface the client's world map holds (its main map's bounds, 2048..3903 by 2496..4159). */
+    private val SURFACE_X = 2048 until 3904
+    private val SURFACE_Y = 2496 until 4160
 }
 
 /** The board's XP/h starts at each login; a tick lets go of watchers whose character left, and says the Fleet's alerts. */
