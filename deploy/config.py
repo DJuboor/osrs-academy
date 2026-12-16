@@ -23,6 +23,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py url <world>               the world's agent layer: http://<address>:<7790+id>
     config.py host <world>                the machine the world runs on (ssh name, or local)
     config.py services-env                the wiki, model and agents' compose environment
+    config.py services-containers         the containers the services' profiles run, by name (stack.sh up services starts a missing one)
     config.py image <server|wiki|viewer|web> <sha>   that commit's image: the name its host builds, or the registry's
     config.py published <rl|agents>       the research half's published image the deploy runs (`just research publish`):
                                           config.yaml's images.<name>, else academy-<name>:<the commit deploy/published.json
@@ -751,6 +752,15 @@ PUBLISHED = ("rl", "agents")  # the research half's images (deploy/publish.sh), 
 PINS = ROOT / "deploy/published.json"
 
 
+def services_containers(c: dict) -> list[str]:
+    """The containers deploy/docker/services.yml runs under this config's profiles (services-env's COMPOSE_PROFILES), by
+    name (its container_name, else compose's academy-services-<service>-1): what `stack.sh up services` keeps running."""
+    import yaml
+    on = set(filter(None, services_env(c)["COMPOSE_PROFILES"].split(",")))
+    svc = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]
+    return [v.get("container_name") or f"academy-services-{k}-1" for k, v in svc.items() if not v.get("profiles") or on & set(v["profiles"])]
+
+
 def fight_ports(c: dict) -> list[int]:
     """The fight server's worlds, by agent port: this machine's worlds whose Group Finder fills with RL members through it.
     It is the published academy-rl image's on every host (services.yml rlfight), a dev world's as the public host's, so
@@ -1182,6 +1192,8 @@ def main(argv: list[str]) -> None:
         print(json.dumps(web_config(c), indent=2))
     elif cmd == "services-env":
         print(lines(services_env(c)), end="")
+    elif cmd == "services-containers":
+        print("\n".join(services_containers(c)))
     elif cmd == "wiki-args":  # the build host's `docker build` of the wiki (deploy/stack.sh)
         print(" ".join("--build-arg " + shlex.quote(f"{k}={v}") for k, v in wiki_args(c).items()))
     elif cmd == "rl-files":
