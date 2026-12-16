@@ -60,14 +60,17 @@ object Nav {
     // budget left its plan in the queue, so with many agents travelling the queue outran the budget and nobody moved.
     // A search only reads the map and the graph. Half the cores at most: four searching on a world's four cores (100
     // players' AIs travelling) took them all, and the tick, which waits on its own work spread over every core, ran
-    // two to four times its length
-    val PLANNERS = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+    // two to four times its length. They step aside while the tick's work is on every core (RenderPass.waitOut), so a
+    // larger host's cores take up to eight
+    val PLANNERS = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 8)
+    /** The planner threads' name: a search on one waits out the tick's work on every core (Planner). */
+    const val THREAD = "nav-planner"
     /** Searches waiting for a planner thread at most: one more is refused at once ([Busy]), never queued. A search that
      *  runs to its caps takes seconds, and with no bound 400 players' AIs on a 4-core world queue thousands of them, each
      *  holding its player's view, until the heap is full; a route that far back is hours from starting. */
     val QUEUED = PLANNERS * 8
     internal val pool = java.util.concurrent.ThreadPoolExecutor(PLANNERS, PLANNERS, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
-        java.util.concurrent.ArrayBlockingQueue(QUEUED)) { r -> Thread(r, "nav-planner").apply { isDaemon = true } }
+        java.util.concurrent.ArrayBlockingQueue(QUEUED)) { r -> Thread(r, THREAD).apply { isDaemon = true } }
     /** A search refused because [QUEUED] wait already. */
     class Busy : IllegalStateException("the route planner is busy with other players' routes; try again in a few seconds")
     /** [search] on a planner thread (where the world is [stepped], here and now), or failed with [Busy] at once. */

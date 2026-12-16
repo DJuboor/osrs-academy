@@ -103,8 +103,32 @@ object RenderPass {
                 for (i in start until minOf(n, start + chunk)) body(i)
             }
         }
-        val helpers = (1 until workers).map { pool.submit(work) }
-        work.run()
-        helpers.forEach { it.get() }
+        allCores = true
+        try {
+            val helpers = (1 until workers).map { pool.submit(work) }
+            work.run()
+            helpers.forEach { it.get() }
+        } finally {
+            allCores = false
+            synchronized(cores) { cores.notifyAll() }
+        }
+    }
+
+    /** Whether the tick's work is on every core now ([forEach]), the tick thread waiting on it. */
+    @Volatile @JvmStatic var allCores = false
+        private set
+    private val cores = Object()
+
+    /**
+     * academy: on a thread of the tick's side work (the travel planner's searches): returns once the tick's work is off
+     * the cores ([allCores]), with the ms it waited. A tick waits for its slowest share, so a planner thread holding a core
+     * while the render, the paths and the autosaves run made the whole tick later; between those bursts the tick is one
+     * thread and the cores are the planners'.
+     */
+    @JvmStatic fun waitOut(): Long {
+        if (!allCores) return 0
+        val start = System.nanoTime()
+        synchronized(cores) { while (allCores) cores.wait(20) }
+        return (System.nanoTime() - start) / 1_000_000
     }
 }

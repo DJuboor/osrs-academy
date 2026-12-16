@@ -43,7 +43,9 @@ class Planner(val map: Collision, val graph: TransportGraph) {
         val closed = HashSet<Int>()
         val open = LongHeap()
         // in a stepped world (Nav.stepped) only the tile cap bounds a search: the clock would make a route depend on the machine
-        val deadline = if (Nav.stepped) Long.MAX_VALUE else System.currentTimeMillis() + caps.millis
+        var deadline = if (Nav.stepped) Long.MAX_VALUE else System.currentTimeMillis() + caps.millis
+        // a planner thread steps aside while the tick's work is on every core (RenderPass.waitOut), its clock stopped meanwhile
+        val yields = !Nav.stepped && Thread.currentThread().name == Nav.THREAD
         g[from] = 0
         open.push(h(from), from)
         var expansions = 0
@@ -58,6 +60,7 @@ class Planner(val map: Collision, val graph: TransportGraph) {
             open.push(t + h(next), next)
         }
         while (open.size > 0) {
+            if ((expansions and 1023) == 0 && yields) deadline += core.game.world.update.RenderPass.waitOut()
             if (expansions >= caps.expansions || (expansions and 1023) == 0 && System.currentTimeMillis() > deadline) return Search(-1, g, parent, via, expansions, true)
             val cur = open.pop()
             if (!closed.add(cur)) continue
