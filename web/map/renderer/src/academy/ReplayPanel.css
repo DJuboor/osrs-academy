@@ -339,6 +339,13 @@
     gap: 2px;
 }
 
+/* its title bar moves it */
+.rp-side-head {
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+}
+
 /* on a phone, across the middle under the minimap: the dock's column fills the screen's right */
 .mobile .rp-side {
     right: auto;
