@@ -1115,7 +1115,9 @@ impl Fight {
         self.n = 0;
         self.slots = [None; TEAM_SLOTS];
         // what outlives the lair's reset, as in the world: a manual hit on its way to the player (its pulse checks only the
-        // player) and a lair's pulse that checks none of the lair's NPCs ([Lair::keeps]: a splash in flight)
+        // player), a lair's pulse that checks none of the lair's NPCs ([Lair::keeps]: a splash in flight), and a player's
+        // combat pulse still in the pulse list (Boss.clear stops it, it is dropped only at its next turn: an attack before
+        // then runs it beside a new one, twice a tick, its time-out counting double)
         let lair = self.lair;
         let (old_q, old_hits) = (self.q, self.hits);
         self.q = Line::new(Pulse::Hit(0));
@@ -1128,6 +1130,7 @@ impl Fight {
                     self.q.push(Pulse::Hit(h));
                 }
                 e @ Pulse::Tagged(_, _, tag) if lair.keeps(tag) => self.q.push(e),
+                e @ Pulse::Combat(w) if w >= PL => self.q.push(e),
                 _ => {}
             }
         }

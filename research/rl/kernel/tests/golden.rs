@@ -1461,14 +1461,10 @@ fn the_seat_hours_at_the_king_black_dragon_are_the_engines() {
 
 #[test]
 fn the_seat_hours_in_the_owners_own_kit_are_the_engines() {
-    // R10: the owner's league account in its own gear and pack (Boss.own) at the King Black Dragon, then the Chaos Elemental.
-    // KBD's hour is held to step 91: after a death frozen by his ice breath, the restart's player stands
-    // frozen at the door until tick 100, when the engine's dragon takes one step toward it and the kernel's none (lead: the
-    // chase's checkAllowMovement against the thawing player's path, or a movement lock on the dragon after the reset).
-    // The Chaos Elemental's hour is held whole. Then KBD's in owner-kbd.json, that kit with the anti-dragon shield (the
-    // league's KBD cell), held to step 292: at 293, the tick after another player's death, the engine's
-    // dragon lands a 6 on player 2 and the kernel's nothing (lead: whom the dragon turns to once its target falls).
-    replay_seat("seat_own.txt", &[91, usize::MAX, 292]);
+    // R10: the owner's league account in its own gear and pack (Boss.own) at the King Black Dragon, then the Chaos Elemental,
+    // each hour held whole. Then KBD's in owner-kbd.json, that kit with the anti-dragon shield (the league's KBD cell),
+    // held to step 1476: at 1477 player 2 takes 3 in the engine and nothing in the kernel (unread).
+    replay_seat("seat_own.txt", &[usize::MAX, usize::MAX, 1476]);
 }
 
 /// R43 (the seat eats what a player eats there): the Chaos Elemental's hour on a pack of the bosses' floor
