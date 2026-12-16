@@ -410,9 +410,21 @@ impl Fight {
         // the overlay's numbers (varcs 261-264): each clan's fighters left, each clan's kills
         let mine = (0..n).filter(|&j| side(j) == s && g.fighting[j]).count();
         let theirs = (0..n).filter(|&j| side(j) != s && g.fighting[j]).count();
+        // the seats as bits (a view holds at most 64, super::sight): each victim's fighters attacking it, the seats in
+        // i's view, its clan's
+        let mut on = [0u64; 64];
+        let (mut view, mut clan) = (0u64, 0u64);
+        for j in 0..n {
+            if g.fighting[j] && self.p[j].attacking() && self.target(j) < 64 {
+                on[self.target(j)] |= 1 << j;
+            }
+            view |= (self.cl_sees(i, j) as u64) << j;
+            clan |= ((side(j) == s) as u64) << j;
+        }
+        let count = |bits: u64| bits.count_ones() as usize;
         // what its view shows: the enemies attacking it, its focus, its clanmates on its focus
-        let attackers = (0..n).filter(|&j| side(j) != s && g.fighting[j] && self.cl_sees(i, j) && self.cl_attacking_on(j, i)).count();
-        let on_focus = if seen { (0..n).filter(|&j| j != i && side(j) == s && g.fighting[j] && self.cl_sees(i, j) && self.cl_attacking_on(j, f)).count() } else { 0 };
+        let attackers = count(on[i] & view & !clan);
+        let on_focus = if seen { count(on[f] & view & clan & !(1 << i)) } else { 0 };
         let v = [1.0, b(self.cl_dying(i)), mine as f64 / SIDE as f64, theirs as f64 / SIDE as f64, g.kills[s] as f64 / SIDE as f64, g.kills[1 - s] as f64 / SIDE as f64,
             (BUDGET - self.p[i].ticks).max(0) as f64 / BUDGET as f64, (me.0 - MIDDLE.0) as f64 / SPAN, (me.1 - MIDDLE.1) as f64 / SPAN, attackers as f64 / ATTACKERS,
             b(g.fighting[f] && seen), on_focus as f64 / SIDE as f64];
@@ -430,7 +442,7 @@ impl Fight {
             let o = &self.p[j];
             let them = self.cl_tile(j);
             let style = o.wstyle as usize;
-            let attacked = (0..n).filter(|&q| q != j && self.wr().fighting[q] && (q == i || self.cl_sees(i, q)) && self.cl_attacking_on(q, j)).count();
+            let attacked = count(on[j] & (view | 1 << i) & !(1 << j));
             let cols = [1.0, b(j == f), (them.0 - me.0) as f64 / SPAN, (them.1 - me.1) as f64 / SPAN, cheb(them, me) as f64 / SPAN,
                 o.hp as f64 / o.fixed[HP].max(1) as f64, b(o.praying(PROTECT[0])), b(o.praying(PROTECT[1])), b(o.praying(PROTECT[2])),
                 b(style == 0), b(style == 1), b(style == 2), b(self.cl_attacking_on(j, i)), b(self.cl_attacking_on(j, f)), b(self.cl_dying(j)),
