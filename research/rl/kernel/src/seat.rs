@@ -1625,7 +1625,34 @@ impl Episode {
 
     /// What a death now would lose, in kills of the boss's mean drop: the risk entry's log10(1 + kills) / 2.
     fn risk(&self) -> f64 {
-        (1.0 + self.lost().0 as f64 / self.drop_value()).log10() / 2.0
+        (1.0 + self.lost_gp() as f64 / self.drop_value()).log10() / 2.0
+    }
+
+    /// lost()'s coins without its list, for every tick's risk entry: each item looked up once, not each unit of a
+    /// stack, and the three kept found as its stable sort ranks them (the higher alchemy first, the earlier on a tie).
+    fn lost_gp(&self) -> i64 {
+        let t = tables();
+        let (alch, guide) = if self.cfg.league { (&t.league_alch, &t.league_guide) } else { (&t.alch, &t.guide) };
+        let (mut all, mut floor) = (0i64, 0i64);
+        let (mut top, mut kept) = ([(0i64, 0i64); 3], 0usize); // the three kept units' (alchemy, guide), best first
+        self.f().items(&mut |id, n| {
+            if self.cfg.floor && !alch.contains_key(&id) && crate::floor::known(id) {
+                floor += crate::floor::worth(id) * n as i64;
+            } else if !t.kept.contains(&id) && n > 0 {
+                let (a, g) = (alch.get(&id).copied().unwrap_or(0), guide.get(&id).copied().unwrap_or(0));
+                all += g * n as i64;
+                for _ in 0..n.min(3) {
+                    let k = top[..kept].iter().position(|u| u.0 < a).unwrap_or(kept);
+                    if k < 3 {
+                        top.copy_within(k..2, k + 1);
+                        top[k] = (a, g);
+                        kept = (kept + 1).min(3);
+                    }
+                }
+            }
+        });
+        let bob: i64 = if self.fam.out { self.fam.bob.iter().filter(|x| x.n > 0).map(|x| guide.get(&x.id).copied().unwrap_or(0) * x.n as i64).sum() } else { 0 };
+        all - top[..kept].iter().map(|u| u.1).sum::<i64>() + bob + floor
     }
 
     /// Boss.observe and privileged for the seat's layouts: the room's own row laid out in the seat's columns, with what
