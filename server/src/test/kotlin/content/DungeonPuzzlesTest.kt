@@ -278,6 +278,26 @@ class DungeonPuzzlesTest {
         assertTrue(beyond in d.map.opened)
     }
 
+    /** Investigate tells a trapped set from a safe one, or fails and can be tried again (2011's puzzle page), unhurt. */
+    @Test fun suspicious_grooves_investigate_tells_safe_from_trapped_or_fails() = withPuzzle(Puzzle.SUSPICIOUS_GROOVES) { p, d, room ->
+        val puzzle = d.puzzles.getValue(room) as SuspiciousGrooves
+        val wrong = (puzzle.safe[0] + 1) % 4
+        p.location = d.map.tile(room, 6 + wrong, 2)
+        val lp = p.skills.lifepoints
+        val trapped = loc(d, room, 6 + wrong, 3, SuspiciousGrooves.GROOVES[wrong])
+        val safe = loc(d, room, 6 + puzzle.safe[0], 3, SuspiciousGrooves.GROOVES[puzzle.safe[0]])
+        assertTrue("trap" in puzzle.investigate(p, SuspiciousGrooves.GROOVES[wrong], safe = false, roll = 0))
+        assertTrue("safe" in puzzle.investigate(p, SuspiciousGrooves.GROOVES[puzzle.safe[0]], safe = true, roll = 0))
+        assertTrue("can't tell" in puzzle.investigate(p, SuspiciousGrooves.GROOVES[wrong], safe = false, roll = 99))
+        // the option itself reaches the puzzle (it said "Nothing interesting happens." before) and moves no one
+        val at = p.location
+        puzzle.use(p, trapped, "investigate"); puzzle.use(p, safe, "investigate")
+        assertTrue("investigate" in Puzzle.OPTIONS)
+        assertEquals(lp, p.skills.lifepoints, "investigating hurts nobody")
+        assertEquals(at, p.location)
+        assertEquals(listOf(25, 74, 95), listOf(0, 99, 200).map { SuspiciousGrooves.chance(it) })
+    }
+
     @Test fun suspicious_grooves_spike_a_wrong_step_and_the_safe_line_solves_it() = withPuzzle(Puzzle.SUSPICIOUS_GROOVES) { p, d, room ->
         val puzzle = d.puzzles.getValue(room) as SuspiciousGrooves
         val (side, beyond) = onward(d, room)
