@@ -35,7 +35,7 @@ An hour pays the coins a kill times the kills an hour. For scale: one kill every
 
 === Methods that don't pay on Express, and why ===
 * '''Selling a skill's produce to the bots''': they buy at most {{World|ge_bot_hourly_cap}} coins' worth of each item from you an hour, and from the whole world a budget an hour. [[Master Farmer|Master farmer]] seeds are the best of these ({{Price|bot buys|Ranarr seed}} for a ranarr seed) and still stop at {{Price|bot cap|Ranarr seed}} ranarr seeds an hour.
-* '''Buying to resell''': the bots sell at 1.25 times the guide and buy at {{World|ge_bot_bid}} of it.
+* '''Buying to resell''': the bots' market sells over its middle price and buys under it, so buying from it and selling back pays only when the price has moved; past its stock and purse the bots sell at 1.25 times the guide and buy at {{World|ge_bot_bid}} of it.
 * '''Buying and alching''': High Level Alchemy pays 60% of the lower of an item's 2009 shop value and its value here, and a batched product's alchemy is capped below what its inputs cost.
 * '''Making things from bought inputs''': bars, potions, bows and the like come five to an action here and each is valued at a fifth, so every chain from the bots loses (the [[#Processing|processing]] tables show by how much). Make them for the experience.
 * '''Jobs''' pay 5,000 to 7,000 coins each, three a day: two duck kills' worth.

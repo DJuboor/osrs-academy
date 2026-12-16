@@ -99,9 +99,9 @@ object BotTrade {
 
     /**
      * The bots' prices for [item] (a note is priced as its item), kept a few minutes (each is several reads of the
-     * exchange's database). Buying: [BUY] of the lower of the guide and a shop's price, always under the guide (what the
-     * exchange's stock sells at) and under the exchange bots' ask. Selling: [SELL] of the higher of the two, always over
-     * the exchange bots' bid, the high alchemy and the buying price. Not a commodity: neither.
+     * exchange's database). Buying: [BUY] of the lower of the guide and a shop's price, always under the guide and under
+     * the exchange bots' best ask. Selling: [SELL] of the higher of the two, always over the exchange bots' best bid, the
+     * high alchemy and the buying price. Not a commodity: neither.
      */
     fun quote(item: Int): Quote {
         val id = unnoted(item)
@@ -112,8 +112,9 @@ object BotTrade {
         else {
             val guide = BotMarket.guide(id).coerceAtLeast(1)
             val shop = Classes.shopPrice[id]
-            val buy = min((min(guide, shop ?: Int.MAX_VALUE) * BUY).toInt(), min(guide, BotMarket.ask(id, guide)) - 1).coerceAtLeast(0)
-            val sell = max(max(ceil(max(guide, shop ?: 0) * SELL).toInt(), BotMarket.bid(id, guide) + 1), max(def.getAlchemyValue(true), buy) + 1)
+            // against the exchange bots' best prices now (their market makers' quotes, else the backstop's)
+            val buy = min((min(guide, shop ?: Int.MAX_VALUE) * BUY).toInt(), min(guide, BotMarket.marketPrice(id, false)) - 1).coerceAtLeast(0)
+            val sell = max(max(ceil(max(guide, shop ?: 0) * SELL).toInt(), BotMarket.marketPrice(id, true) + 1), max(def.getAlchemyValue(true), buy) + 1)
             Quote(buy, sell, guide, now)
         }
         quotes[id] = q

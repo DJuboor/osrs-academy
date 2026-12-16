@@ -52,8 +52,8 @@ import java.util.concurrent.CompletableFuture
         offer(Items.LOBSTER_379, 300, true); offer(Items.LOBSTER_379, 320, true); offer(Items.LOBSTER_379, 150, false)
         val (lobster, noted, shark) = items(Prices.of(listOf(Items.LOBSTER_379, Items.LOBSTER_380, Items.SHARK_385)))
         val def = ItemDefinition.forId(Items.LOBSTER_379)
-        assertEquals(mapOf("id" to Items.LOBSTER_379, "name" to "Lobster", "guide" to 200, "botBuy" to BotMarket.bid(Items.LOBSTER_379, 200),
-            "botSell" to BotMarket.ask(Items.LOBSTER_379, 200, true), "highAlch" to def.getAlchemyValue(true), "lowAlch" to def.getAlchemyValue(false),
+        assertEquals(mapOf("id" to Items.LOBSTER_379, "name" to "Lobster", "guide" to 200, "botBuy" to BotMarket.buys(Items.LOBSTER_379, 200, true),
+            "botSell" to BotMarket.sells(Items.LOBSTER_379, 200, true, 0), "highAlch" to def.getAlchemyValue(true), "lowAlch" to def.getAlchemyValue(false),
             "ask" to 300, "bid" to 150, "batch" to false, "tradeable" to true), lobster)
         assertEquals(Items.LOBSTER_380, noted["id"]); assertEquals(200, noted["guide"], "a note is priced as its item")
         assertEquals(null, shark["ask"]); assertEquals(null, shark["bid"])

@@ -72,7 +72,7 @@ class BotLifeTest {
     fun a_trade_completes_at_the_bots_prices_and_the_budget_moves() {
         val q = BotTrade.quote(LOBSTER)
         assertTrue(q.buy in 1 until q.guide && q.sell > q.guide, "buys under the guide, sells over it: ${q.buy} ${q.guide} ${q.sell}")
-        assertTrue(q.sell > BotMarket.bid(LOBSTER) && q.buy < BotMarket.ask(LOBSTER), "no gain against the exchange's bots either way")
+        assertTrue(q.sell > BotMarket.marketPrice(LOBSTER, true) && q.buy < BotMarket.marketPrice(LOBSTER, false), "no gain against the exchange's bots either way")
         TestUtils.getMockPlayer("lobbuyer").use { person ->
             person.location = GE.transform(1, 0, 0)
             val bot = resident(10_000, 50)

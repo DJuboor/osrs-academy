@@ -36,16 +36,21 @@ object GuideGuard {
 
     /** [next], held within a day's step of the guide [item] began today with ([current] when this is its first trade today). */
     fun bounded(item: Int, current: Int, next: Int, now: Long = platform.clock.GameClock.millis()): Int {
+        var out = next
+        GEDB.run { conn -> out = bounded(item, current, next, now, conn) }
+        return out
+    }
+
+    /** [bounded] on [conn], for a caller moving many guides in one transaction (BotMarket.hourly). */
+    fun bounded(item: Int, current: Int, next: Int, now: Long, conn: java.sql.Connection): Int {
         val day = now / DAY_MS
         var anchor = current
-        GEDB.run { conn ->
-            val q = conn.prepareStatement("SELECT day, anchor FROM guide_day WHERE item_id = ?")
-            q.setInt(1, item)
-            val r = q.executeQuery()
-            if (r.next() && r.getLong(1) == day) anchor = r.getInt(2)
-            else conn.prepareStatement("INSERT OR REPLACE INTO guide_day (item_id, day, anchor) VALUES (?,?,?)").apply {
-                setInt(1, item); setLong(2, day); setInt(3, current); executeUpdate()
-            }
+        val q = conn.prepareStatement("SELECT day, anchor FROM guide_day WHERE item_id = ?")
+        q.setInt(1, item)
+        val r = q.executeQuery()
+        if (r.next() && r.getLong(1) == day) anchor = r.getInt(2)
+        else conn.prepareStatement("INSERT OR REPLACE INTO guide_day (item_id, day, anchor) VALUES (?,?,?)").apply {
+            setInt(1, item); setLong(2, day); setInt(3, current); executeUpdate()
         }
         val step = max(1, (anchor * DAY_STEP).toInt())
         return next.coerceIn(max(1, anchor - step), anchor + step).coerceAtMost(ceiling(item))
