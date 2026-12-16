@@ -148,10 +148,10 @@ class World:
         self.crafted = 0
         coins = self.spec.coins
         if task == "merch":
-            # a busy item the bots trade near its guide both ways (not a batched product, which they pay little for, nor a
-            # shop's good they sell no cheaper than the shop)
+            # a busy item whose price the bots follow both ways: they sell it near its guide (not a shop's good they sell
+            # no cheaper than the shop) and their bid may rise well over it (not a made good whose inputs cap their bid)
             liquid = sorted(i for i, it in m.items.items()
-                            if it.limit >= 10_000 and m.bid(i) >= 0.7 * m.guide[i] and (m.sells(i) or 0) <= 1.1 * m.guide[i])
+                            if it.limit >= 10_000 and m.mm_caps(i)[0] >= 1.25 * m.guide[i] and (m.sells(i) or 0) <= 1.1 * m.guide[i])
             item = int(rng.choice(liquid))
             kind = "demand" if rng.random() < 0.6 else "supply"
             factor = float(3 + 2 * rng.random())
@@ -216,6 +216,7 @@ class World:
                          "backstop_bid": m.bid(i) or None, "backstop_ask": m.ask(i),
                          "people_bid": best.get((i, False)), "people_ask": best.get((i, True)),
                          "limit": it.limit, "limit_left": m.limit_left(YOU, i),
+                         "bots_buy_per_hour": m.cap_per_hour(i), "bots_buy_left": m.cap_left(YOU, i),
                          "limit_resets_in": None if reset is None else round((reset - m.now) / 60_000, 1),
                          "value": it.value, "high_alch": it.high_alch, "shop": it.shop}
         slots = []
@@ -379,7 +380,8 @@ def describe(task: str) -> str:
         "- slots: eight entries, None or {item, sell, amount, price, done, state (active, aborted, completed), box_coins, box_items}",
         "- market {id: {...}}: name, guide, bid (the most the bots pay now), ask (the least they sell for now), book_bid, book_ask "
         "(the market makers' quotes), backstop_bid, backstop_ask (the backstop behind them), people_bid, people_ask (the best open "
-        "offers of other people), limit, limit_left, limit_resets_in (minutes; None while no window runs), value, high_alch, shop",
+        "offers of other people), limit, limit_left, limit_resets_in (minutes; None while no window runs), bots_buy_per_hour and "
+        "bots_buy_left (how many the bots buy from one account in an hour, and what is left of this hour's), value, high_alch, shop",
         "- trades: the trades since the last view: minute, item, amount, price, seller and buyer (you, bots, player)",
         "- tax: the share a person's sale loses (none under 50 coins an item, at most 5M an item)",
         *(["- news: a shock a day ahead: item, name, kind (demand or supply), factor, starts_in (minutes), hours"] if task == "merch" else []),
