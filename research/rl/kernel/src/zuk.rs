@@ -454,6 +454,9 @@ pub struct Fight {
     pub late: f64,
     pub set: f64,
     pub weak: f64,
+    /// the inferno run's training start: above cfg.wave, each episode starts at a wave drawn evenly from cfg.wave to
+    /// this one, from `c` alone (0: cfg.wave, no draw)
+    pub wave_hi: i32,
     pub c: JavaRandom,
     pub start: i32,
     pub start_hp: i32,
@@ -679,7 +682,7 @@ impl Fight {
             packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); 24], cfg, wave: 69, wave_started: 0, next_wave: 0, supports: [0; 3], nsupports: 0, standing: 0,
             fallen: [(0, (0, 0)); 16], nfallen: 0, prayed: [0; 8], nprayed: 0, begun: false, next_attack: 0, glyph_dir: 1, glyph_pause: 0, set_at: 0, set_paused: false,
             paused_at: 0, jad_called: false, enraged: false, steps: 0, ticks: 0, done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0, goal_hp: 1200, reached: 69, cleared: 0, doses: 0, dealt_total: 0, kills: 0, taken: 0,
-            step_kills: 0, dying: [0; 16], ndying: 0, won: false, ev: [0.0; 5], last_hp: -1, cover: 0.0, late: 0.0, set: 0.0, weak: 0.0, c: JavaRandom::new(mix(seed + 2)), start: 0, start_hp: 1200 }
+            step_kills: 0, dying: [0; 16], ndying: 0, won: false, ev: [0.0; 5], last_hp: -1, cover: 0.0, late: 0.0, set: 0.0, weak: 0.0, wave_hi: 0, c: JavaRandom::new(mix(seed + 2)), start: 0, start_hp: 1200 }
     }
 
     fn mob(&self, key: i32) -> Option<usize> {
@@ -747,7 +750,8 @@ impl Fight {
         self.hits = [Hit::default(); 24];
         self.q.push(Pulse::Run);
         // InfernoRun.begin: the supports before Zuk's wave (made outside the player's rolls: no draw), the first wave 12 ticks on
-        (self.wave, self.wave_started, self.reached, self.cleared, self.nfallen, self.nprayed, self.nsupports, self.standing) = (self.cfg.wave, 0, self.cfg.wave, 0, 0, 0, 0, 0);
+        let wave = if self.wave_hi > self.cfg.wave { self.cfg.wave + self.c.random(self.wave_hi.min(69) - self.cfg.wave + 1) } else { self.cfg.wave };
+        (self.wave, self.wave_started, self.reached, self.cleared, self.nfallen, self.nprayed, self.nsupports, self.standing) = (wave, 0, wave, 0, 0, 0, 0, 0);
         if self.wave < 69 {
             for (i, &sw) in supports().iter().enumerate() {
                 let k = self.add_mob(SUPPORT, sw, false);

@@ -675,6 +675,15 @@ pub unsafe extern "C" fn rsz_task(k: *mut zuk::Kernel, wave: i32, budget: i32) {
     }
 }
 
+/// The inferno run's training start from each arena's next episode: a wave drawn evenly from the task's wave to `hi`
+/// (zuk::Fight::wave_hi; at or under the task's wave, no draw).
+#[no_mangle]
+pub unsafe extern "C" fn rsz_wave_hi(k: *mut zuk::Kernel, hi: i32) {
+    for f in (*k).fights.iter_mut() {
+        f.wave_hi = hi;
+    }
+}
+
 /// The training starts (zuk::Fight::start_in) from each arena's next episode: the shares begun in the glyph's cover, in
 /// Jad's phase and with a set up, and of those last two the share whose monsters start weakened.
 #[no_mangle]

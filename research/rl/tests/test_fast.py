@@ -1303,6 +1303,88 @@ def test_zuks_bench_pay_is_the_benchs_score_as_it_accrues_with_a_death_cheap_and
     assert FastZuk.terms(SimpleNamespace(args=parser().parse_args([])), task, info).tolist() == task.tolist()
 
 
+def test_the_inferno_runs_bench_pay_is_each_wave_cleared_and_zuks_share_over_69_and_the_kill():
+    from types import SimpleNamespace
+
+    from rs_rl.fast import FastZuk, parser
+    # Given two runs: one clears its third wave this step (zuk::INFO 7 the waves cleared), one deals 600 of Zuk's 1200 and kills him
+    args = parser().parse_args(["--zuk-pay", "bench", "--zuk-run", "inferno", "--zuk-death", "0.1"])
+    me = SimpleNamespace(args=args, cleared=np.array([2.0, 68.0], np.float32))
+    info = np.zeros((2, 13), np.float32)
+    info[0, 7] = 3
+    info[1, [0, 2, 7]] = 600, 1, 69
+    # Then the wave pays 1/69, Zuk's half and his wave 1.5/69 and the kill 1 more
+    assert np.allclose(FastZuk.terms(me, np.zeros(2), info), [1 / 69, 1.5 / 69 + 1.0])
+    # And a run started over (its cleared back to 0) pays nothing for it, a death costing --zuk-death
+    info = np.zeros((2, 13), np.float32)
+    info[1, 3] = 1
+    assert np.allclose(FastZuk.terms(me, np.zeros(2), info), [0.0, -0.1])
+
+
+@kernel
+def test_the_panel_bot_plays_a_castle_wars_side_and_labels_the_learners_seats_of_its_taught_games(tmp_path):
+    from rs_rl.fast import Bots
+    # Given Castle Wars at twenty a side, the baseline playing every game's other side and teaching the first game's learner
+    bot = "league/bench/castle-wars/tests/panel/baseline.py"
+    tr = trainer(tmp_path, *EGO, "--duel-task", "castlewars", "--cw-seats", "20", "--duel-agents", "80", "--shaping", "0", "--bot", bot,
+                 "--bot-play", "1", "--bot-teach", "0.5")
+    tr.arrange(1)
+    # Then each game is the learner's team against the bot's, and the first game alone is taught
+    code = -2 - tr.frozen_at[tr.bots.name]
+    games = tr.seat.reshape(2, 40)
+    assert all(sorted(set(g[0::2]) | set(g[1::2])) == [code, 0] and len(set(g[0::2])) == len(set(g[1::2])) == 1 for g in games)
+    assert tr.taught[:40].all() and not tr.taught[40:].any()
+    # When a few ticks are played
+    for t in range(4):
+        tr.tick(t)
+    # Then the learner's seats of the taught game carry the bot's choices, the bot's own seats none, and its teams are made
+    # twenty at a time as the grader makes them
+    own = torch.from_numpy(tr.seat == 0)
+    assert tr.roll["taught"][1:4, :40][:, own[:40]].all() and not tr.roll["taught"][:, 40:].any()
+    assert not tr.roll["taught"][:, :40][:, ~own[:40]].any()
+    assert len(tr.bots.bots) == 60 and isinstance(tr.bots, Bots)
+
+
+@kernel
+def test_the_panel_bot_labels_the_taught_rows_of_an_inferno_run_on_their_own_states(tmp_path):
+    from rs_rl.fast import FastZuk, parser
+    from rs_rl.mix import UNION
+    # Given the whole Inferno on 16 arenas, the zuk baseline teaching the first half
+    args = ["--zuk-kernel", "1", "--boss-agents", "16", "--pve-delay", "1", "--steps", "8", "--minibatch", "64", "--zuk-run", "inferno",
+            "--bot", "league/bench/zuk/tests/panel/baseline.py", "--bot-teach", "0.5", "--out", str(tmp_path), *EGO]
+    a = parser().parse_args(args)
+    a.union = UNION
+    tr = FastZuk(a)
+    tr.arrange(1)
+    # When a rollout's ticks are played
+    for t in range(8):
+        tr.tick(t)
+    # Then the first eight arenas' rows carry the bot's choices every tick, the rest none: Rigour turned on first
+    r = tr.roll
+    assert r["taught"][:, :8].all() and not r["taught"][:, 8:].any()
+    from rs_rl.entity import NAMES
+    assert (r["teach"][0, :8, NAMES.index("boost")] == 1).all()
+
+
+def test_a_panel_bots_labels_keep_its_choices_where_the_masks_and_the_heads_rules_let_them():
+    from rs_rl.entity import SIZES
+    from rs_rl.mix import bot_labels
+    from rs_rl.moe import Heads
+    heads = Heads.__new__(Heads)
+    heads.by_head = {i: [] for i in range(len(SIZES))}
+    # Given two rows' masks, every option open but the first head's option 2 on the second row, and the bot choosing 2 there
+    m = torch.ones((2, sum(SIZES)), dtype=torch.int8)
+    m[1, 2] = 0
+    d = torch.zeros((2, len(SIZES)), dtype=torch.long)
+    d[:, 0] = 2
+    got, km = bot_labels(heads, m, d)
+    # Then the open choice stays, the shut one becomes an open option and its head's mask that option alone
+    first = km[:, :SIZES[0]]
+    assert got[0, 0] == 2 and first[0].all()
+    assert got[1, 0] != 2 and first[1].sum() == 1 and first[1, got[1, 0]] == 1
+    assert (km[:, SIZES[0]:] == 1).all()
+
+
 def test_jads_tick_costs_the_jad_time_beside_the_fights_own_pay():
     from types import SimpleNamespace
 

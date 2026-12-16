@@ -55,6 +55,7 @@ import traceback
 import numpy as np
 import torch
 import torch.multiprocessing as mp
+from torch.nn import functional as F
 
 from .ego import EgoNet
 from .entity import SIZES, WALKS, Entity, actors_of, pad, staying
@@ -115,6 +116,9 @@ TASKS: dict[str, tuple[type, str, str]] = {
     # C7: TzKal-Zuk in the kernel (rs_rl.fast.FastZuk, pvm_inferno's zuk), the cave's long-fight terms (gamma,
     # a timeout a loss, the overhead's entropy floor); no specialist exists, so it trains on PPO alone
     "zuk": (FastZuk, "zuk_kernel", "--gamma 0.999 --boss-timeout-loss 1 --head-floor overhead=0.3 --steps 128"),
+    # the Bench's zuk: the whole Inferno from wave 1, each episode begun at a wave drawn from 1 to 69 so the late waves
+    # are met, paid the Bench's score as it accrues
+    "inferno": (FastZuk, "zuk_kernel", "--zuk-run inferno --zuk-waves 1-69 --zuk-pay bench --zuk-death 0.1 --gamma 0.999 --head-floor overhead=0.3 --steps 128"),
     # the Bench's jad: Jad alone in the ranged kit (rs_rl.fast.FastJad), the fight's pay and its time cost; the cave's
     # long-fight terms
     "jadsolo": (FastJad, "zuk_kernel", "--gamma 0.999 --boss-timeout-loss 1 --head-floor overhead=0.3 --steps 128"),
@@ -122,6 +126,7 @@ TASKS: dict[str, tuple[type, str, str]] = {
 
 
 PLAN = "plan"  # --kick castlewars=plan: the scripted go-and-take plan on the runner seats (cw_plan)
+BOT = "bot"  # --kick TASK=bot: the panel bot's choices on the learner's own seats (the task's --bot and --bot-teach: rs_rl.fast.Bots)
 CW_AT = sum(n for _, n in CW_OBS[:-1])  # the castlewars entry's place in its rows
 
 
@@ -157,6 +162,22 @@ def cw_plan(raw: torch.Tensor, m: torch.Tensor) -> tuple[torch.Tensor, torch.Ten
     return rows, drawn, torch.cat(km, -1)
 
 
+def bot_labels(heads, m: torch.Tensor, d: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """A panel bot's choices [d] (union actions) as a kick's draws under the rows' union masks [m]: head by head, a choice
+    the masks or the heads' rules on the earlier choices (moe.Heads.allowed) shut is replaced by the first option open,
+    and that head's mask is the option alone, so it teaches nothing; the rest are the bot's under the row's masks."""
+    d, out, n = d.clone(), [], len(d)
+    for h, o in enumerate(m.split(SIZES, -1)):
+        ok = o != 0
+        if heads.by_head[h]:
+            ok = ok & heads.allowed(h, [d[:, k] for k in range(h)], n, d.device)
+        ok[:, 0] |= ~ok.any(-1)
+        bad = ~ok.gather(1, d[:, [h]]).squeeze(1)
+        d[:, h] = torch.where(bad, ok.float().argmax(-1), d[:, h])
+        out.append(torch.where(bad[:, None], F.one_hot(d[:, h], o.shape[1]).to(o.dtype), o))
+    return d, torch.cat(out, -1)
+
+
 def pairs(items: list[str], what: str) -> dict[str, str]:
     """KEY=VALUE items by key, each key a mix task."""
     out = dict(kv.split("=", 1) for kv in items)
@@ -179,7 +200,7 @@ def unit(task: str, a) -> int:
         return len(sizes) * math.lcm(*sizes)
     if task == "stealingcreation":
         return 2 * a.sc_team
-    return 1 if task in ("caves", "jad", "zuk", "jadsolo") else 2
+    return 1 if task in ("caves", "jad", "zuk", "inferno", "jadsolo") else 2
 
 
 def agents(rows: float, steps: int, k: int) -> int:
@@ -406,6 +427,8 @@ class Player:
                 row["lesson_bosses"], passing = sub.next_lesson(update)
                 if passing:
                     row["lesson_passed"] = passing
+            if isinstance(sub, FastZuk) and a.zuk_run == "inferno":
+                row |= sub.curriculum()  # the run's waves cleared
             return row
         ticks = [s for _, _, s in g.results[-a.window:]]
         row = {"samples_total": sub.samples[g.name], g.name: g.stats(a.window), "fight_ticks": round(float(np.mean(ticks)), 1) if ticks else None,
@@ -458,6 +481,7 @@ def serve(args, table: dict, tasks: list[str], weights: dict[str, float], index:
     faulthandler.register(signal.SIGUSR1, all_threads=True)  # as the learner's: every thread's stack in train.log
     torch.backends.mkldnn.enabled = False
     torch.distributions.Distribution.set_default_validate_args(False)
+    capped(args)
     player = None
     try:
         player = Player(args, tasks, weights, index, swap=True)
@@ -626,12 +650,14 @@ class Mix:
             if task in weights:
                 if path == PLAN and task != "castlewars":
                     raise ValueError("--kick: the scripted plan is Castle Wars' runners' (castlewars=plan)")
-                self.kick[task] = PLAN if path == PLAN else self.teacher(path)
+                if path == BOT and not self.targs[task].bot_teach:
+                    raise ValueError(f"--kick {task}=bot: the task's flags name the bot and the games it teaches (--bot, --bot-teach)")
+                self.kick[task] = path if path in (PLAN, BOT) else self.teacher(path)
         self.floor = {t: float(v) for t, v in pairs(args.kick_floor, "--kick-floor").items()}
         self.hold = {t: int(v) for t, v in pairs(args.kick_hold, "--kick-hold").items()}
         self.fade = {t: int(v) for t, v in pairs(args.kick_updates, "--kick-updates").items()}
         # the kickstart's draws and every task's loss, compiled as the tasks' acting forwards are
-        self.policy = torch.compile(policy, dynamic=True) if args.compile and any(v != PLAN for v in self.kick.values()) else policy
+        self.policy = torch.compile(policy, dynamic=True) if args.compile and any(v not in (PLAN, BOT) for v in self.kick.values()) else policy
         self.losses = torch.compile(fused, dynamic=True) if args.compile else fused
         state = self.out / "mix.json"
         self.entered: dict[str, int] = json.loads(state.read_text())["entered"] if args.resume and state.exists() else {}
@@ -711,6 +737,15 @@ class Mix:
                         here[i] = 1.0
                         if w[t] > 0 and self.kick[t] == PLAN:  # the plan's draws on the runner rows it teaches
                             rows, d, km = cw_plan(p.roll["raw"][p.tt[idx], p.rr[idx]], m)
+                            drawn.append(d)
+                            kmask.append(km)
+                            krow.append(at + rows)
+                            kseg.append(torch.full((len(rows),), i, device=dev))
+                            there[i] = 1.0
+                        elif w[t] > 0 and self.kick[t] == BOT:  # the panel bot's choices on the rows it chose on; a head whose choice
+                            # the row's masks shut (a walk held, the learner's own gates) teaches nothing: its mask that choice alone
+                            rows = torch.nonzero(p.roll["taught"][p.tt[idx], p.rr[idx]]).squeeze(-1)
+                            d, km = bot_labels(self.net.heads, m[rows], p.roll["teach"][p.tt[idx[rows]], p.rr[idx[rows]]].long())
                             drawn.append(d)
                             kmask.append(km)
                             krow.append(at + rows)
@@ -838,6 +873,7 @@ def parser():
     ap.add_argument("--mix-rows", type=int, default=524288, help="an update's rows over every task (the R16 duel line's 32,768 x 16)")
     ap.add_argument("--mix-threads", type=int, default=20, help="each task's kernel threads (the kernels step in turn)")
     ap.add_argument("--mix-enter", nargs="*", default=[], help="TASK=SAMPLES ...: a task plays from the run's own samples reaching that many (default: from the start)")
+    ap.add_argument("--cuda-fraction", type=float, default=0.0, help="each of the run's processes (the learner, every rollout worker) at most this share of the device's memory (0: no cap)")
     ap.add_argument("--mix-workers", type=int, default=0, help="rollout worker processes, the tasks split among them by rows, their rollouts in parallel "
                     "(0: the learner plays every task in turn, then learns)")
     ap.add_argument("--mix-overlap", action=argparse.BooleanOptionalAction, default=False, help="with --mix-workers: the next rollout runs beside the learn, "
@@ -854,12 +890,21 @@ def parser():
     return ap
 
 
+def capped(args) -> None:
+    """--cuda-fraction: this process's share of the device's memory at most (the learner's and each rollout worker's), so
+    an eval or a board refit beside the run finds room on the GB10's unified memory."""
+    if args.cuda_fraction and str(args.device).startswith("cuda"):
+        torch.cuda.set_per_process_memory_fraction(args.cuda_fraction)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     faulthandler.register(signal.SIGUSR1, all_threads=True)  # kill -USR1 <pid>: every thread's stack in train.log (pool.sh watch asks before it restarts a stalled run)
     torch.backends.mkldnn.enabled = False  # as rs_rl.unified's main
     torch.distributions.Distribution.set_default_validate_args(False)
-    Mix(parser().parse_args()).train()
+    args = parser().parse_args()
+    capped(args)
+    Mix(args).train()
 
 
 if __name__ == "__main__":

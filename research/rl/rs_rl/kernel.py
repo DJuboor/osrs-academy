@@ -972,8 +972,8 @@ class KernelJadEnv(gym.vector.VectorEnv):
 
 class KernelZukEnv(KernelJadEnv):
     """`agents` players, each in an Inferno arena of its own (pvm_inferno, C7) in the kernel, as KernelJadEnv plays jad:
-    task "zuk" TzKal-Zuk alone (wave 69), "inferno" the whole run from wave 1 (reset_args' `wave`: any of 1-69) through
-    him, each wave cleared paying a tenth of a kill; the engine's space and pay, an ended episode starting over at its next
+    task "zuk" TzKal-Zuk alone (wave 69), "inferno" the whole run from wave 1 (reset_args' `wave`: any of 1-69, or [lo, hi]
+    for a training start drawn evenly between them each episode) through him, each wave cleared paying a tenth of a kill; the engine's space and pay, an ended episode starting over at its next
     step. reset_args: attack_speed and bolt_effects (the world's dials); the zuk task's cover, late and set, the training
     starts' shares (starts())."""
 
@@ -985,6 +985,7 @@ class KernelZukEnv(KernelJadEnv):
         lib.rsz_free.argtypes = [p]
         lib.rsz_starts.argtypes = [p, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double]
         lib.rsz_task.argtypes = [p, ctypes.c_int32, ctypes.c_int32]
+        lib.rsz_wave_hi.argtypes = [p, ctypes.c_int32]
         lib.rsz_sizes.argtypes = [p]
         lib.rsz_reset.argtypes = [p] * 7
         lib.rsz_step.argtypes = [p, p, ctypes.c_size_t] + [p] * 6
@@ -1019,8 +1020,10 @@ class KernelZukEnv(KernelJadEnv):
             self.lib.rsz_free(self.k)
         self.k = self.lib.rsz_new(self.agents, seed, float(self.reset_args.get("attack_speed", 1.0)), float(self.reset_args.get("bolt_effects", 1.0)), self.threads)
         self.starts(self.reset_args.get("cover", 0.0), self.reset_args.get("late", 0.0), self.reset_args.get("set", 0.0), self.reset_args.get("weak", 0.0))
-        wave = 69 if self.task == "zuk" else int(self.reset_args.get("wave", 1))
-        self.lib.rsz_task(self.k, wave, int(self.contract["task"]["budget"]))
+        wave = self.reset_args.get("wave", 1)
+        lo, hi = (69, 0) if self.task == "zuk" else (int(wave[0]), int(wave[1])) if isinstance(wave, (list, tuple)) else (int(wave), 0)
+        self.lib.rsz_task(self.k, lo, int(self.contract["task"]["budget"]))
+        self.lib.rsz_wave_hi(self.k, hi)
         self.lib.rsz_reset(self.k, *self._out())
         self.done[:], self.total[:], self.ticks = False, 0, 0
         obs, mask, priv = self._arrays()
