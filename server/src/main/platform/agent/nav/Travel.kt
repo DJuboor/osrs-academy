@@ -497,11 +497,12 @@ object Nav {
             }
             // a destination picked in the option menu the click opened (a spirit tree's list): the trip picks it, as it
             // presses the glider map's button. The menu can be a tick or two behind the click; a menu that never shows
-            // the option is handed back below, as before (residents closed the tree's menu and looped: 157 trips)
+            // the option is handed back below, as before (residents closed the tree's menu and looped: 157 trips). Lines
+            // before the menu (Jarvald's question) and after it are clicked on, as a person reads them
             e.pick?.let { want ->
                 if (sent && player.dialogueInterpreter.dialogue != null) {
                     val agent = platform.agent.Agents.get(player.name)
-                    if (agent != null && platform.agent.Tools.chooseOption(agent, player, want)) return
+                    if (agent != null && (platform.agent.Tools.chooseOption(agent, player, want) || platform.agent.Tools.continueLine(agent, player))) return
                     if (legTicks <= PICK_WAIT) return
                 }
             }
@@ -679,8 +680,9 @@ object Nav {
             } else {
                 shownObject(player, at.x, at.y, at.z, c.id) ?: return false
             }
-            // the options the player sees: an object's quest-state form (its varbit child) has its own
-            val options = ((node as? core.game.node.scenery.Scenery)?.getChild(player) ?: node).interaction.options
+            // the options the player sees: an object's or NPC's quest-state form (its varbit child) has its own, as the
+            // server reads a click (PacketProcessor: Rellekka's Jarvald travels as his child)
+            val options = ((node as? core.game.node.scenery.Scenery)?.getChild(player) ?: (node as? NPC)?.getShownNPC(player) ?: node).interaction.options
             val index = options.indexOfFirst { it != null && it.name.equals(c.option, true) }
             if (index < 0) return false
             platform.agent.Agents.inject(if (node is NPC) Packet.NpcAction(player, index, node.clientIndex) else Packet.SceneryAction(player, index, node.id, at.x, at.y))

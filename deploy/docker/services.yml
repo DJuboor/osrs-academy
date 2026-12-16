@@ -126,12 +126,14 @@ services:
       - ${RESEARCH_DIR:-${DATA_DIR}/web/research}:/srv/research/files:ro   # /research/files/
 
   # The RL services: the seat server (the RL-driven minigame bots' steps, config.yaml seats), the fight server (the Group
-  # Finder's RL members and the residents' fight tool, a world's rl_members) and the champions' wall (rl_wall). Two forms:
-  # on a GPU host that trains (`seats`, `fight`), from that host's copy of research/rl (`just research rl push`, at
-  # compile/<tree>/rl there) in the RL pool's image and environment (research/rl/pool.sh); with config.yaml's rl_image
-  # (`rlseats`, `rlfight`, `rlarena`), from the published academy-rl image (`just research publish rl`) on the CPU with the checkpoints deploy/stack.sh fetched into <data_dir>/rl-runs. Each is on each world's network
+  # Finder's RL members and the residents' fight tool, a world's rl_members) and the champions' wall (rl_wall). The fight
+  # server is `rlfight` on every host, so a dev world's members play the pinned commit's policy as the public host's do.
+  # The seat server has two forms: on a GPU host that trains (`seats`), from that host's copy of research/rl (`just
+  # research rl push`, at compile/<tree>/rl there) in the RL pool's image and environment (research/rl/pool.sh); with
+  # config.yaml's rl_image (`rlseats`, with `rlarena`), from the published academy-rl image. The image's services run on
+  # the CPU (`just research publish rl`) with the checkpoints deploy/stack.sh fetched into <data_dir>/rl-runs. Each is on each world's network
   # by name (stack.sh connects it), where config.py points the worlds.
-  seats: &tree
+  seats:
     profiles: [seats]
     image: rlpool-train
     restart: unless-stopped
@@ -149,24 +151,7 @@ services:
     ports: ["${SEATS_BIND}:${SEATS_PORT:-7840}:7840"]   # config.yaml seats.bind
     command: ["sh", "-c", "exec uv run -q --no-sync --group train python -m rs_rl.seats --port 7840 --mem-cap-gb ${SEATS_MEM_GB:-4} --log-dir /live ${SEATS_POLICIES:-}"]
 
-  fight:   # on the CPU; worlds on another machine reach it at this host's address (config.py FIGHT_PORT), each world's
-    # research token this host's (every machine that runs worlds holds one secrets.env), as the file /tmp/token only
-    <<: *tree
-    profiles: [fight]
-    container_name: rlfight
-    cpu_shares: 1024
-    cpuset: ""
-    deploy: {}
-    secrets: [{source: research_token, target: /tmp/token, mode: 0400}]
-    volumes:   # the seat server's, with the tree read-only: the fight server writes only its live play
-      - ${DATA_DIR}/compile/${RL_TREE:-osrs-academy}/rl:/rl:ro
-      - rlpool-uv:/root/.cache/uv
-      - ${DATA_DIR}/rl-runs:/runs:ro
-      - ${DATA_DIR}/rl-runs/live:/live
-    ports: ["${SEATS_BIND}:7830:7830"]
-    command: ["sh", "-c", "exec uv run -q --no-sync --group train python -m rs_rl.fight --port 7830 --runs /runs --log-dir /live ${FIGHT_TOKENS:-}"]
-
-  rlseats: &rl   # rl_image: each a little of the CPU (the worlds win it) and at most 1 GB
+  rlseats: &rl   # each a little of the CPU (the worlds win it) and at most 1 GB
     profiles: [rl-seats]
     image: academy-rl   # research/rl, published (deploy/stack.sh pulls it: config.py published rl)
     container_name: rlseats

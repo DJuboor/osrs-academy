@@ -27,14 +27,7 @@ public final class KalphiteEntranceHandler extends OptionHandler {
 		UseWithHandler handler = new UseWithHandler(954) {
 			@Override
 			public boolean handle(NodeUsageEvent event) {
-				Scenery object = (Scenery) event.getUsedWith();
-				if (object.getId() == 3827 || object.getId() == 23609) {
-					if (event.getPlayer().getInventory().remove(event.getUsedItem())) {
-						SceneryBuilder.replace(object, object.transform(object.getId() + 1), platform.scaling.Scaling.waits(500)); // academy: shuts again after a wait for a person (wait_scale)
-						return true;
-					}
-				}
-				return false;
+				return tie(event.getPlayer(), (Scenery) event.getUsedWith());
 			}
 
 			@Override
@@ -78,6 +71,15 @@ public final class KalphiteEntranceHandler extends OptionHandler {
 			return true;
 		}
 		climb(player, dest);
+		return true;
+	}
+
+	/** The tunnel (3827) or the crack down to the Queen (23609) with [player]'s rope tied to it, as using a rope on it does; false
+	 *  when it is neither or no rope is carried. */
+	public static boolean tie(Player player, Scenery object) {
+		if (object.getId() != 3827 && object.getId() != 23609) return false;
+		if (!player.getInventory().remove(new core.game.node.item.Item(954))) return false;
+		SceneryBuilder.replace(object, object.transform(object.getId() + 1), platform.scaling.Scaling.waits(500)); // academy: shuts again after a wait for a person (wait_scale)
 		return true;
 	}
 

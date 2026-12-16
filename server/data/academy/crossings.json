@@ -14596,5 +14596,215 @@
   },
   "both": false,
   "ticks": 3
+ },
+ {
+  "name": "Jarvald to Waterbirth Island",
+  "kind": "other",
+  "from": [
+   2621,
+   3682,
+   0
+  ],
+  "to": [
+   2544,
+   3759,
+   0
+  ],
+  "click": {
+   "id": 2435,
+   "x": 2621,
+   "y": 3682,
+   "z": 0,
+   "option": "Travel",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 14,
+  "reqs": [
+   {
+    "quest": "The Fremennik Trials"
+   }
+  ],
+  "pick": "YES"
+ },
+ {
+  "name": "Jarvald to Waterbirth Island",
+  "kind": "other",
+  "from": [
+   2621,
+   3682,
+   0
+  ],
+  "to": [
+   2544,
+   3759,
+   0
+  ],
+  "click": {
+   "id": 2435,
+   "x": 2621,
+   "y": 3682,
+   "z": 0,
+   "option": "Travel",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 14,
+  "reqs": [
+   {
+    "coins": 1000
+   }
+  ],
+  "pick": "YES"
+ },
+ {
+  "name": "Jarvald to Rellekka",
+  "kind": "other",
+  "from": [
+   2544,
+   3759,
+   0
+  ],
+  "to": [
+   2620,
+   3685,
+   0
+  ],
+  "click": {
+   "id": 2438,
+   "x": 2544,
+   "y": 3761,
+   "z": 0,
+   "option": "Travel",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 14,
+  "pick": "I wish to return to Rellekka."
+ },
+ {
+  "name": "Waterbirth Island dungeon ladder (down)",
+  "kind": "other",
+  "from": [
+   2545,
+   10143,
+   0
+  ],
+  "to": [
+   1799,
+   4406,
+   3
+  ],
+  "click": {
+   "id": 10177,
+   "x": 2546,
+   "y": 10143,
+   "z": 0,
+   "option": "Climb-down"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "Waterbirth Island dungeon ladder (up)",
+  "kind": "other",
+  "from": [
+   2545,
+   10143,
+   0
+  ],
+  "to": [
+   2544,
+   3741,
+   0
+  ],
+  "click": {
+   "id": 10177,
+   "x": 2546,
+   "y": 10143,
+   "z": 0,
+   "option": "Climb-up"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "God Wars Armadyl pillar",
+  "kind": "other",
+  "from": [
+   2872,
+   5269,
+   2
+  ],
+  "to": [
+   2872,
+   5279,
+   2
+  ],
+  "click": {
+   "id": 26303,
+   "x": 2871,
+   "y": 5270,
+   "z": 2,
+   "option": "Grapple"
+  },
+  "both": true,
+  "ticks": 10,
+  "reqs": [
+   {
+    "skill": "Ranged",
+    "level": 70
+   },
+   {
+    "item": [
+     9419
+    ],
+    "label": "a mithril grapple, worn as ammunition"
+   },
+   {
+    "item": [
+     837,
+     767,
+     4734,
+     8880,
+     9174,
+     9176,
+     9177,
+     9179,
+     9181,
+     9183,
+     9185,
+     10156
+    ],
+    "label": "a crossbow, wielded"
+   }
+  ]
+ },
+ {
+  "name": "Waterbirth Island cave",
+  "kind": "other",
+  "from": [
+   2523,
+   3740,
+   0
+  ],
+  "to": [
+   2443,
+   10146,
+   0
+  ],
+  "click": {
+   "id": 8929,
+   "x": 2519,
+   "y": 3738,
+   "z": 0,
+   "option": "Enter"
+  },
+  "both": false,
+  "ticks": 4,
+  "press": [
+   574,
+   17
+  ]
  }
 ]

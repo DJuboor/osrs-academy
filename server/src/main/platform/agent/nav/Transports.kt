@@ -185,6 +185,9 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
         const val WILDERNESS_DITCH = 23271
         const val KBD_LEVER = 1816
         const val BRIMHAVEN_DUNGEON = 5083
+        /** The Kalphite Lair's tunnel from the desert and the crack in it down to the Queen, untied (a rope tied: id + 1). */
+        const val KALPHITE_TUNNEL = 3827
+        const val KALPHITE_CRACK = 23609
 
         fun defaultRunelite() = File(ServerConstants.DATA_PATH ?: "data", "academy/transports.json")
 
@@ -196,6 +199,14 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                     p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.SHANTAY_PASS_1854))
                     core.api.sendMessage(p, "You buy a Shantay pass from Shantay for 5 coins.")
                 }
+            },
+            // the Kalphite tunnel and the crack down to the Queen are climbed down a rope tied to them (KalphiteEntranceHandler),
+            // which unties itself after a while: the carried rope tied first when the one beside the player is untied
+            "kalphite rope" to { p ->
+                val l = p.location
+                (-4..4).flatMap { dx -> (-4..4).map { dy -> dx to dy } }.firstNotNullOfOrNull { (dx, dy) ->
+                    RegionManager.getObject(l.x + dx, l.y + dy, l.z, KALPHITE_TUNNEL) ?: RegionManager.getObject(l.x + dx, l.y + dy, l.z, KALPHITE_CRACK)
+                }?.let { content.area.desert.KalphiteEntranceHandler.tie(p, it) }
             },
             // Brimhaven Dungeon's entrance lets in whoever paid Saniboch (BrimhavenDungeonListeners): paid as his Pay does
             "saniboch" to { p ->
@@ -258,7 +269,8 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                 for (ox in 0 until 8) for (oy in 0 until 8) {
                     for (s in chunk.getObjects(ox, oy)) {
                         if (s == null || !s.isRenderable) continue
-                        if (s.definition.options?.any { it != null } == true || s.definition.childrenIds?.isNotEmpty() == true)
+                        // and the Kalphite Lair's untied tunnel and crack, which a rope is used on (they have no option of their own)
+                        if (s.definition.options?.any { it != null } == true || s.definition.childrenIds?.isNotEmpty() == true || s.id == KALPHITE_TUNNEL || s.id == KALPHITE_CRACK)
                             objects.getOrPut(tileKey(((id shr 8) shl 6) + (cx shl 3) + ox, ((id and 0xff) shl 6) + (cy shl 3) + oy, z)) { ArrayList() }.add(s)
                         val opts = options(s)
                         if (opts.isEmpty()) continue
@@ -397,7 +409,9 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
         val NORTHWARD_ONLY = setOf(134, 135)
         /** Stairs whose own handler lands elsewhere than the engine's ladder rule guesses: Draynor Manor's big staircase
          *  climbs to the landing north of it (DraynorManorPlugin), and a trip waiting at the guess never saw it get across. */
-        val LANDS = mapOf(11498 to Location(3108, 3366, 1))
+        val LANDS = mapOf(11498 to Location(3108, 3366, 1),
+            // the Waterbirth Island dungeon's ladder down to the Dagannoth Kings and the lair's up (WaterBirthDungeonZone)
+            10230 to Location(2899, 4450, 0), 10229 to Location(1912, 4367, 0))
         val KEYED_NORTHWARD: Map<Int, Req> = Req.Item(setOf(org.rs09.consts.Items.BATTERED_KEY_2887), "a battered key").let { key -> mapOf(26114 to key, 26115 to key) }
 
         val KEYED = mapOf(org.rs09.consts.Scenery.GATE_2623 to Req.Item(setOf(org.rs09.consts.Items.DUSTY_KEY_1590), "a dusty key"),
@@ -531,8 +545,10 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
          * The academy's own crossings, data/academy/crossings.json: content whose way across the scan can't read (a quest's rope
          * swing, pipe, lever or gate), one click from a tile to a tile. Each row: name, kind (shortcut|other), from and
          * to as [x, y, z], click {id, x, y, z, option, npc?}, both (adds the way back), ticks, then (a second option on
-         * the spot once the first worked), answer (a dialogue the agent answers itself), and reqs of the forms
-         * {quest, stage}, {skill, level}, {item: [ids], label} or {varbit, op, value}. Every row is scripted (its option
+         * the spot once the first worked), answer (a dialogue the agent answers itself), pick (the option the trip
+         * chooses in the dialogue the click opens, clicking on through its lines: Jarvald's YES), press ([interface,
+         * button] the trip presses on the window the click opens: Waterbirth Island's cave warning), and reqs of the forms
+         * {quest, stage}, {skill, level}, {item: [ids], label}, {coins} or {varbit, op, value}. Every row is scripted (its option
          * has its own handler); a row whose tiles have no floor is dropped with a note. A row with manual (how the
          * agent gets across by itself) needs no click: the traveller never takes it, and a trip that would cross there
          * comes back blocked with that text (the Underground Pass grid, whose inner stones [Collision.NEVER_WALKED]
@@ -567,6 +583,7 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                             reqs.add(Req.Skill(skill, (q["level"] as Number).toInt()))
                         }
                         q["item"] != null -> reqs.add(Req.Item((q["item"] as JSONArray).map { (it as Number).toInt() }.toSet(), q["label"]?.toString() ?: "an item"))
+                        q["coins"] != null -> reqs.add(Req.Coins((q["coins"] as Number).toInt()))
                         q["varbit"] != null -> reqs.add(Req.Varbit((q["varbit"] as Number).toInt(), (q["op"]?.toString() ?: "=")[0], (q["value"] as Number).toInt()))
                     }
                 }
@@ -578,8 +595,10 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                 val name = o["name"].toString()
                 val answer = o["answer"]?.toString()
                 val then = o["then"]?.toString()
-                edges.add(Edge(kind, from.key(), to.key(), 10, click, name, reqs, answer, true, ticks, then))
-                if (o["both"] == true) edges.add(Edge(kind, to.key(), from.key(), 10, click, name, reqs, answer, true, ticks, then))
+                val pick = o["pick"]?.toString()
+                val press = (o["press"] as? JSONArray)?.let { (it[0] as Number).toInt() to (it[1] as Number).toInt() }
+                edges.add(Edge(kind, from.key(), to.key(), 10, click, name, reqs, answer, true, ticks, then, press, pick))
+                if (o["both"] == true) edges.add(Edge(kind, to.key(), from.key(), 10, click, name, reqs, answer, true, ticks, then, press, pick))
             }
         }
 
@@ -695,6 +714,17 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
                 val l = s.location
                 val click = Click(false, if (mouth) content.quest.summersend.BeastRealm.ENTRANCE_OPEN else s.id, l.x, l.y, l.z, "Go-through")
                 for (f in useTiles(s)) edges.add(Edge(EdgeKind.OTHER, f, to.key(), 10, click, if (mouth) "Cave entrance" else "Cave exit", if (mouth) listOf(mouthOpen) else emptyList(), null, true, 8))
+            }
+            // the Kalphite Lair's tunnel and the Queen's crack (KalphiteEntranceHandler): a rope used on one ties it, and Climb-down
+            // on the tied one goes down; the trip ties the carried rope first
+            val rope = listOf(Req.Item(setOf(org.rs09.consts.Items.ROPE_954), "a rope"))
+            for (s in objects.values.flatten().filter { it.id == KALPHITE_TUNNEL || it.id == KALPHITE_CRACK }.distinctBy { it.location }) {
+                val to = if (s.id == KALPHITE_TUNNEL) Location(3483, 9509, 2) else Location(3508, 9493, 0)
+                if (!map.walkable(to.x, to.y, to.z)) { note("Kalphite Lair ropes landing on no floor"); continue }
+                val l = s.location
+                val click = Click(false, s.id + 1, l.x, l.y, l.z, "Climb-down")
+                for (f in useTiles(s)) edges.add(Edge(EdgeKind.OTHER, f, to.key(), 8, click, if (s.id == KALPHITE_TUNNEL) "Tunnel" else "Crack", rope, null, true, 8,
+                    before = BEFORE.getValue("kalphite rope")))
             }
             // spirit trees (GnomeSpiritTreeListener): Teleport opens a destination list; Tree Gnome Village first
             val trees = listOf(Location(2542, 3170, 0), Location(2461, 3444, 0), Location(2556, 3259, 0), Location(3184, 3508, 0))

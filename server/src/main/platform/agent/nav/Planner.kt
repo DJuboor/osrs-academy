@@ -126,7 +126,11 @@ class Planner(val map: Collision, val graph: TransportGraph) {
             // next to it means reaching it: not across a wall (a counter, a fence, the wall of the room it is in)
             (reach != 1 || map.reaches(keyX(k), keyY(k), tx, keyY(to), tz)) }
         val spread = targets?.maxOfOrNull { maxOf(Math.abs(keyX(it) - tx), Math.abs(fold(keyY(it)) - ty)) } ?: reach
-        val h: (Int) -> Int = { k -> maxOf(0, maxOf(Math.abs(keyX(k) - tx), Math.abs(fold(keyY(k)) - ty)) - spread) }
+        val line: (Int) -> Int = { k -> maxOf(0, maxOf(Math.abs(keyX(k) - tx), Math.abs(fold(keyY(k)) - ty)) - spread) }
+        val aim = aims(to)
+        val h: (Int) -> Int = if (aim == null) line else { k ->
+            aim.within[k]?.let { maxOf(0, it - spread) } ?: if (offMap(keyY(k))) line(k)
+                else aim.doors.minOf { (a, c) -> maxOf(Math.abs(keyX(k) - keyX(a)), Math.abs(fold(keyY(k)) - keyY(a))) + maxOf(0, c - spread) } }
         val free = Danger.zone(keyX(from), keyY(from)) or Danger.zone(tx, keyY(to))
         val s = search(from, goal, h, view, avoid, caps, free, teleports = teleports(from, view, avoid))
         if (s.found >= 0) return Plan(legs(s), s.g[s.found]!!, s.expansions, System.currentTimeMillis() - start)
@@ -163,6 +167,46 @@ class Planner(val map: Collision, val graph: TransportGraph) {
             if (locked.isNotEmpty()) add("its handler is the content's own (often a quest or key lock), so retrying will not open it")
         }.joinToString("; ")
         return Plan(null, 0, s.expansions + open.expansions, System.currentTimeMillis() - start, why, blockers, avoided, locked)
+    }
+
+    /** Crossings by the tile they land on: the ways into a place, for [aims]. */
+    private val into: Map<Int, List<Edge>> by lazy { graph.edges.groupBy { it.to } }
+
+    private fun offMap(y: Int) = y in OFF_MAP until UNDERGROUND
+
+    /** A target's [aims]: the walk and crossings back from it over its own place ([within], tile to cost), and the tiles
+     *  on the map (x and folded y) its ways in start from, each with what is left from there ([doors]). */
+    private class Aim(val within: Map<Int, Int>, val doors: List<Pair<Int, Int>>)
+
+    /**
+     * The search's estimate for a target off the map (y [OFF_MAP] up to the dungeons: the God Wars Dungeon, the
+     * Corporeal Beast's cave, the King Black Dragon's and the Dagannoth Kings' lairs), walked back from [to] over its
+     * floor and the crossings between its parts. Such a place lies nowhere near its way in, nor its parts near each other
+     * (the Waterbirth dungeon's levels and the Kings' lair), and a straight line to it drew the search across the map, away
+     * from the way in, until it ran out of tiles (Lumbridge to the Corporeal Beast's lair, to the God Wars Dungeon). Null
+     * for a target on the map, or one whose way in is not found.
+     */
+    private fun aims(to: Int): Aim? {
+        if (!offMap(keyY(to))) return null
+        val within = HashMap<Int, Int>()
+        val doors = HashMap<Int, Int>()
+        val open = java.util.PriorityQueue<Long>()
+        fun push(k: Int, d: Int) { if (d < (within[k] ?: Int.MAX_VALUE)) { within[k] = d; open.add((d.toLong() shl 32) or k.toLong()) } }
+        push(to, 0)
+        while (open.isNotEmpty() && within.size < AIM_MAX) {
+            val top = open.poll()
+            val d = (top ushr 32).toInt()
+            val k = top.toInt()
+            if (d > within[k]!!) continue
+            val x = keyX(k); val y = keyY(k); val z = keyZ(k)
+            // the tiles a step leads here from
+            for (dx in -1..1) for (dy in -1..1) if ((dx != 0 || dy != 0) && map.canStep(x + dx, y + dy, z, -dx, -dy)) push(tileKey(x + dx, y + dy, z), d + 1)
+            for (e in into[k].orEmpty()) {
+                if (offMap(keyY(e.from))) push(e.from, d + e.cost)
+                else tileKey(keyX(e.from), fold(keyY(e.from)), 0).let { f -> if (d + e.cost < (doors[f] ?: Int.MAX_VALUE)) doors[f] = d + e.cost }
+            }
+        }
+        return if (doors.isEmpty()) null else Aim(within, doors.toList())
     }
 
     /** The player's teleports as crossings from [from]: a teleport starts anywhere, so only a trip's first leg needs one. */
@@ -247,6 +291,10 @@ class Planner(val map: Collision, val graph: TransportGraph) {
         const val UNDERGROUND = 6400
         const val ENCLOSED_MAX = 8000
         const val COUNTER_MAX = 40
+        /** Where the map's surface ends: from here to [UNDERGROUND], places reached only by a crossing ([aims]). */
+        const val OFF_MAP = 4000
+        /** The most tiles [aims] walks back over looking for a place's ways in. */
+        const val AIM_MAX = 60_000
         /** walkCosts: the search ran out of budget before getting here (-1 means it looked everywhere and there is no way). */
         const val NOT_SEARCHED = -2
     }
