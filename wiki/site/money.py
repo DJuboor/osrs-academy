@@ -50,7 +50,7 @@ BOUGHT_ONLY = 3  # earned gear whose guide is over MAX_GUIDE: bought (one an hou
 DISCONTINUED = {962, 1038, 1040, 1042, 1044, 1046, 1048, 1050, 1053, 1055, 1057, 1959, 1961, 981, 1989}  # BotMarket.DISCONTINUED
 
 # platform.market.Classes, as written there
-UNOPENED_SHOPS = {182, 183, 184, 185}  # stock lists no NPC opens
+UNOPENED_SHOPS = {182, 183, 184, 185, 198, 200, 201}  # stock lists no NPC opens (platform.market.Classes.UNOPENED_SHOPS)
 AMMO_SLOT = 13
 STEALING_CREATION = range(14122, 14432)
 _POISON = r"( ?\((p|p\+|p\+\+|kp)\))?"

@@ -181,7 +181,7 @@ def test_constants_match_the_engine():
     const = {m[1]: float(m[2].replace("_", "")) for m in re.finditer(r"const val (\w+) = ([\d_.]+)", src)}
     assert (const["ASK"], const["MAX_GUIDE"], const["MAX_PER_HOUR"]) == (money.ASK, money.MAX_GUIDE, 5_000)  # world.bot_cap's 5,000
     classes = (root / "server/src/main/platform/market/Classes.kt").read_text()
-    assert "setOf(182, 183, 184, 185)" in classes and "14122..14431" in classes and "AMMO_SLOT = 13" in classes
+    assert f"setOf({', '.join(map(str, sorted(money.UNOPENED_SHOPS)))})" in classes and "14122..14431" in classes and "AMMO_SLOT = 13" in classes
     # the bots' bid, premium and hourly cap and the payout cap are dials of the Express world's preset (server/data/academy/presets.json)
     import json
     import importlib.util
