@@ -1346,6 +1346,28 @@ def test_the_panel_bot_plays_a_castle_wars_side_and_labels_the_learners_seats_of
 
 
 @kernel
+def test_the_loops_opponent_bots_play_castle_wars_sides_beside_the_teacher_which_alone_labels(tmp_path):
+    from rs_rl.fast import bot_class
+    # Given Castle Wars at twenty a side, the loop's teacher on the first game and its exploiter, at a knob, on every
+    # game's other side
+    tr = trainer(tmp_path, *EGO, "--duel-task", "castlewars", "--cw-seats", "20", "--duel-agents", "80", "--shaping", "0",
+                 "--bot", "rs_rl/cwbots.py:Teach", "--bot-teach", "0.5", "--bot-opp", "rs_rl/cwbots.py:Raid?defend=6", "--bot-opp-play", "1")
+    tr.arrange(1)
+    # Then each game's other side is the exploiter, its knob set and its name saying it
+    raid = tr.opps[0]
+    assert raid.name == "bot-cwbots-Raid-defend6" and raid.bot.KNOBS["defend"] == 6
+    assert all(set(g[1::2]) == {-2 - tr.frozen_at[raid.name]} or set(g[0::2]) == {-2 - tr.frozen_at[raid.name]} for g in tr.seat.reshape(2, 40))
+    # When a few ticks are played, the teacher labels the taught game's learner seats and the exploiter plays its seats
+    for t in range(4):
+        tr.tick(t)
+    own = torch.from_numpy(tr.seat == 0)
+    assert tr.roll["taught"][1:4, :40][:, own[:40]].all() and not tr.roll["taught"][:, 40:].any()
+    assert len(raid.bots) == 40 and len(tr.bots.bots) == 20
+    # And a spec's words joined by + are a tuple
+    assert bot_class("rs_rl/cwbots.py:Teach?defend_builds=main+nh")[0].KNOBS["defend_builds"] == ("main", "nh")
+
+
+@kernel
 def test_the_panel_bot_labels_the_taught_rows_of_an_inferno_run_on_their_own_states(tmp_path):
     from rs_rl.fast import FastZuk, parser
     from rs_rl.mix import UNION
