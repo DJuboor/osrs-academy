@@ -1,0 +1,169 @@
+package platform.market
+
+import content.item.tier90.Tier90
+import content.skill.cooking.CookableItems
+import content.skill.crafting.BattlestaffListener
+import content.skill.crafting.GlassProduct
+import content.skill.crafting.Gems
+import content.skill.crafting.JewelleryCrafting
+import content.skill.crafting.LeatherCrafting
+import content.skill.crafting.SilverProduct
+import content.skill.crafting.SnakeSkin
+import content.skill.crafting.SpinningItem
+import content.skill.crafting.TanningProduct
+import content.skill.fletching.ArrowCraftInfo
+import content.skill.fletching.BoltCraftInfo
+import content.skill.fletching.DartCraftInfo
+import content.skill.fletching.GemBoltsCraftInfo
+import content.skill.fletching.LogCraftInfo
+import content.skill.fletching.StringableCraftInfo
+import content.skill.fletching.UnfinishedCrossbowCraftInfo
+import content.skill.herblore.FinishedPotion
+import content.skill.herblore.GrindingItem
+import content.skill.herblore.Herbs
+import content.skill.herblore.Tars
+import content.skill.herblore.UnfinishedPotion
+import content.skill.smithing.Bar
+import content.skill.smithing.Bars
+import content.skill.summoning.SummoningPouch
+import content.skill.summoning.SummoningScroll
+import core.cache.def.impl.ItemDefinition
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import core.game.node.item.Item
+import org.rs09.consts.Items
+import platform.scaling.Batching
+import platform.scaling.Preset
+
+/**
+ * Every way the game turns items into other items that a player can repeat, read from the skills' own tables: Fletching
+ * (bolts, tips and enchanting them too), Crafting, Smithing and smelting, superheating, Herblore, Cooking, Summoning's
+ * pouches and scrolls, enchanting jewellery, blessing a spirit shield and the tier-90 smithing. Each with the ticks one
+ * action takes on its script (the loop check's rates, EconomyLoopsTest) and the level it needs. Batching holds what the
+ * bots and alchemy pay for a product to what its inputs cost (rule E1).
+ */
+object Recipes {
+    /** How a recipe's outputs grow with the batch dial: not at all, by the batch (Batching.gathered), by Batching.per, or a potion's at the preset's doses. */
+    enum class Batch { NONE, GATHERED, PRODUCT, POTION }
+    /** [amount] of item [id] a time; a spell's [rune] is used up only at the rune_saving dial's share. */
+    class Stack(val id: Int, val amount: Int, val rune: Boolean = false)
+    class Recipe(val name: String, val inputs: List<Stack>, val outputs: List<Stack>, private val ticks: () -> Double, val level: Int, val batch: Batch) {
+        /** The ticks one action takes at the preset. */
+        fun ticks() = ticks.invoke()
+        /** What one action uses up, at the preset: a rune at the share a cast keeps. */
+        fun used(): List<Pair<Int, Double>> = inputs.map { it.id to it.amount * (if (it.rune) 1 - Preset.double("rune_saving") else 1.0) }
+        /** What one action makes, at the preset's batch and doses. */
+        fun made(): List<Pair<Int, Double>> = outputs.map { o ->
+            when (batch) {
+                Batch.NONE -> o.id to o.amount.toDouble()
+                Batch.GATHERED -> o.id to o.amount * maxOf(1, Batching.batch).toDouble()
+                Batch.PRODUCT -> o.id to o.amount * Batching.per(o.id).toDouble()
+                Batch.POTION -> Batching.dose(o.id).let { it to o.amount * Batching.per(it).toDouble() }
+            }
+        }
+    }
+
+    private var cached: List<Recipe>? = null
+    /** Counts the tables' changes: the enchant spells register with the plugins, after the first ask (Batching rebuilds on a new one). */
+    var version = 0; private set
+
+    /** Every recipe. */
+    val all: List<Recipe> get() = cached ?: build().also { cached = it }
+
+    /** A table changed (the enchant spells registered): built again when next asked. */
+    fun changed() { cached = null; version++ }
+
+    private fun build(): List<Recipe> {
+        val out = ArrayList<Recipe>()
+        fun add(name: String, inputs: List<Item>, outputs: List<Item>, ticks: Number, level: Int = 1, batch: Batch = Batch.NONE, runes: Array<Item>? = null) =
+            addAt(out, name, inputs, outputs, { ticks.toDouble() }, level, batch, runes)
+        // Fletching: the scripts make a set per action, and Batching.gathered adds a batch of each (as fish and logs)
+        for (l in LogCraftInfo.values()) {
+            val n = when (l) { LogCraftInfo.ARROW_SHAFT -> 15; LogCraftInfo.OGRE_ARROW_SHAFT -> 4; else -> 1 }
+            add("fletch ${l.name}", listOf(Item(l.logItemId)) + (if (l == LogCraftInfo.OGRE_COMP_BOW) listOf(Item(Items.WOLF_BONES_2859)) else emptyList()),
+                listOf(Item(l.finishedItemId, n)), 3, l.level, Batch.GATHERED)
+        }
+        for (s in StringableCraftInfo.values())
+            add("string ${s.name}", listOf(Item(s.unstrungItemId), Item(if (s.isCrossbow) Items.CROSSBOW_STRING_9438 else Items.BOW_STRING_1777)), listOf(Item(s.strungItemId)), 2, s.level, Batch.GATHERED)
+        add("HEADLESS_ARROW", listOf(Item(Items.ARROW_SHAFT_52, 15), Item(Items.FEATHER_314, 15)), listOf(Item(Items.HEADLESS_ARROW_53, 15)), 3, 1, Batch.GATHERED)
+        for (a in ArrowCraftInfo.values())
+            add(a.name, listOf(Item(a.tipItemId, 15), Item(Items.HEADLESS_ARROW_53, 15)), listOf(Item(a.arrowItemId, 15)), 3, a.level, Batch.GATHERED)
+        for (d in DartCraftInfo.values()) add(d.name, listOf(Item(d.tipItemId, 10), Item(Items.FEATHER_314, 10)), listOf(Item(d.dartItemId, 10)), 3, d.level)
+        for (b in BoltCraftInfo.values())
+            add(b.name, listOf(Item(b.unfinishedBoltItemId, 10), Item(Items.FEATHER_314, 10)), listOf(Item(b.finishedItemId, 10)), 3, b.level, Batch.GATHERED)
+        for (g in GemBoltsCraftInfo.values()) {
+            // a gem is cut by its own entry, not its dragon bolts' (CutGemsIntoBoltTipsScript)
+            if (GemBoltsCraftInfo.forGemId(g.gemItemId) == g) add("${g.name} tips", listOf(Item(g.gemItemId)), listOf(Item(g.tipItemId, g.tipsPerGem)), 5, g.level, Batch.GATHERED)
+            add("${g.name} bolts", listOf(Item(g.untippedBoltItemId, 10), Item(g.tipItemId, 10)), listOf(Item(g.tippedBoltItemId, 10)), 3, g.level, Batch.GATHERED)
+        }
+        for (c in UnfinishedCrossbowCraftInfo.values()) add("${c.name} crossbow", listOf(Item(c.stockItemId), Item(c.limbItemId)), listOf(Item(c.unstrungCrossbowItemId)), 6, c.level)
+        // Enchanting bolts: ten a cast, a batch of each (BoltEnchantingInterface)
+        for (b in content.interfaces.BoltEnchantingInterface.Bolts.values())
+            for ((bolt, made) in listOf(b.bolt to b.enchanted, b.dragon to b.dragonEnchanted))
+                add("enchant ${name(bolt)}", listOf(Item(bolt, 10)), listOf(Item(made, 10)), 3, b.level, Batch.GATHERED, b.runes)
+        // Crafting
+        for (g in Gems.values()) add("cut ${g.name}", listOf(g.uncut), listOf(g.gem), 1, g.level)
+        for (j in JewelleryCrafting.JewelleryItem.values()) add("craft ${j.name}", j.items.map { Item(it) }, listOf(Item(j.sendItem)), 5, j.level)
+        for (j in JewelleryCrafting.JewelleryItem.values().filter { it.name.endsWith("AMULET") })
+            add("string ${j.name}", listOf(Item(j.sendItem), Item(Items.BALL_OF_WOOL_1759)), listOf(Item(if (j == JewelleryCrafting.JewelleryItem.ONYX_AMULET) 6581 else j.sendItem + 19)), 2) // AmuletStringingPlugin
+        for (s in SilverProduct.values()) add("silver ${s.name}", listOf(Item(Items.SILVER_BAR_2355)), listOf(Item(s.producedItemId, s.amountProduced)), 5, s.minimumLevel)
+        for (h in LeatherCrafting.DragonHide.values()) add("craft ${h.name}", listOf(Item(h.leather, h.amount)), listOf(Item(h.product)), 5, h.level)
+        for (s in LeatherCrafting.SoftLeather.values()) add("craft ${s.name}", listOf(Item(LeatherCrafting.LEATHER)), listOf(s.product), 5, s.level)
+        add("craft HARDLEATHER_BODY", listOf(Item(LeatherCrafting.HARD_LEATHER)), listOf(Item(Items.HARDLEATHER_BODY_1131)), 5, 28)
+        for (s in SnakeSkin.values()) add("craft ${s.name}", listOf(Item(Items.SNAKESKIN_6289, s.requiredAmount)), listOf(s.product), 5, s.level)
+        for (s in SpinningItem.values()) add("spin ${s.name}", listOf(Item(s.need)), listOf(Item(s.product)), 4, s.level)
+        for (g in GlassProduct.values()) add("blow ${g.name}", listOf(Item(Items.MOLTEN_GLASS_1775)), listOf(Item(g.producedItemId, g.amount)), 3, g.minimumLevel)
+        add("MOLTEN_GLASS", listOf(Item(Items.BUCKET_OF_SAND_1783), Item(Items.SODA_ASH_1781)), listOf(Item(Items.MOLTEN_GLASS_1775)), 2)
+        for (t in TanningProduct.values()) {
+            val coins = when (t) { TanningProduct.SOFT_LEATHER -> 1; TanningProduct.HARD_LEATHER -> 3; TanningProduct.SNAKESKIN -> 15; else -> 20 } // TanningProduct.tan
+            add("tan ${t.name}", listOf(Item(t.item), Item(Items.COINS_995, coins)), listOf(Item(t.product)), 1)
+        }
+        for (b in BattlestaffListener.BattlestaffProduct.values())
+            add("craft ${b.name}", listOf(Item(b.requiredOrbItemId), Item(Items.BATTLESTAFF_1391)), listOf(Item(b.producedItemId, b.amountProduced)), 2, b.minimumLevel)
+        // Smelting and smithing: a batch of bars per ore (Batching.extra), smithing_ticks a step
+        val smith = { (Preset.long("smithing_ticks").toInt().takeIf { it > 0 } ?: 4).toDouble() }
+        for (b in Bar.values()) {
+            addAt(out, "smelt ${b.name}", b.ores.toList(), listOf(b.product), smith, b.level, Batch.PRODUCT, null)
+            add("superheat ${b.name}", b.ores.toList(), listOf(b.product), 3, b.level, Batch.PRODUCT, arrayOf(Item(Items.NATURE_RUNE_561, 1), Item(Items.FIRE_RUNE_554, 4)))
+        }
+        for (b in Bars.values()) addAt(out, "smith ${b.name}", listOf(Item(b.barType.barType, b.smithingType.required)), listOf(Item(b.product, b.smithingType.productAmount)), smith, b.level, Batch.NONE, null)
+        add("CANNONBALL", listOf(Item(Items.STEEL_BAR_2353)), listOf(Item(Items.CANNONBALL_2, 4)), 6, 35)
+        // Herblore: a batch of potions per herb (Batching.extra), at the preset's doses; the clean_all dial cleans a whole pack at once
+        for (h in Herbs.values()) addAt(out, "clean ${h.name}", listOf(h.herb), listOf(h.product), { if (Preset.dials["clean_all"] == true) 0.1 else 1.0 }, h.level, Batch.NONE, null)
+        for (u in UnfinishedPotion.values()) add("unf ${u.name}", listOf(u.base, u.ingredient), listOf(u.potion), 1, u.level)
+        for (f in FinishedPotion.values()) add("mix ${f.name}", listOf(f.unfinished, f.ingredient), listOf(f.potion), 3, f.level, Batch.POTION)
+        for (t in Tars.values()) add("tar ${t.name}", listOf(t.ingredient, Item(Items.SWAMP_TAR_1939, 15)), listOf(Item(t.tar.id, 15)), 4, t.level)
+        for (g in GrindingItem.values()) add("grind ${g.name}", g.items.take(1), listOf(g.product), 2)
+        // Cooking: a batch of food per cook (Batching.gathered), not what is cooked in a bowl
+        for (c in CookableItems.values()) {
+            if (c.raw <= 0 || c.cooked <= 0 || c == CookableItems.SINEW) continue
+            add("cook ${c.name}", listOf(Item(c.raw)), listOf(Item(c.cooked)), 4, c.level, if (CookableItems.inBowl(c.raw)) Batch.NONE else Batch.GATHERED)
+        }
+        // Summoning: a batch of pouches per charm (Batching.extra), ten scrolls a pouch
+        for (p in SummoningPouch.values()) add("infuse ${p.name}", p.items.toList(), listOf(Item(p.pouchId)), 4, p.levelRequired, Batch.PRODUCT)
+        for (s in SummoningScroll.values()) add("scrolls ${s.name}", listOf(Item(s.pouch)), listOf(Item(s.itemId, 10)), 4, s.level)
+        // Enchanting jewellery: the Modern spellbook's enchant spells (content.minigame.mta.EnchantSpell), not the Mage
+        // Training Arena's shapes, which become orbs only there
+        for (button in 0..250) {
+            val spell = SpellBook.MODERN.getSpell(button) as? content.minigame.mta.EnchantSpell ?: continue
+            for ((from, to) in spell.jewellery.orEmpty()) if (to.id != Items.ORB_6902)
+                add("enchant jewellery ${name(from)}", listOf(Item(from)), listOf(to), 3, spell.level, Batch.NONE, spell.spellRunes)
+        }
+        // Blessing a spirit shield and attaching a sigil (content.item.SpiritShieldBlessListener)
+        add("bless SPIRIT_SHIELD", listOf(Item(Items.HOLY_ELIXIR_13754), Item(Items.SPIRIT_SHIELD_13734)), listOf(Item(Items.BLESSED_SPIRIT_SHIELD_13736)), 3, 85)
+        for ((sigil, shield) in listOf(Items.ARCANE_SIGIL_13746 to Items.ARCANE_SPIRIT_SHIELD_13738, Items.DIVINE_SIGIL_13748 to Items.DIVINE_SPIRIT_SHIELD_13740,
+                Items.ELYSIAN_SIGIL_13750 to Items.ELYSIAN_SPIRIT_SHIELD_13742, Items.SPECTRAL_SIGIL_13752 to Items.SPECTRAL_SPIRIT_SHIELD_13744))
+            add("attach ${name(sigil)}", listOf(Item(sigil), Item(Items.BLESSED_SPIRIT_SHIELD_13736)), listOf(Item(shield)), 3, 90)
+        // The tier-90 smithing: energy and plates into armour, and unstable energy settled against the totem
+        for (t in Tier90.RECIPES) add("tier-90 ${name(t.id)}", listOf(Item(Tier90.ENERGY, t.energy), Item(Tier90.REINFORCING_PLATE, t.plates)), listOf(Item(t.id)), 5, t.level)
+        add("settle unstable energy", listOf(Item(Tier90.UNSTABLE_ENERGY)), listOf(Item(Tier90.ENERGY)), 3)
+        return out
+    }
+
+    private fun addAt(out: MutableList<Recipe>, name: String, inputs: List<Item>, outputs: List<Item>, ticks: () -> Double, level: Int, batch: Batch, runes: Array<Item>?) {
+        if (inputs.any { it.id <= 0 } || outputs.any { it.id <= 0 }) return
+        out.add(Recipe(name, inputs.map { Stack(it.id, it.amount) } + runes.orEmpty().map { Stack(it.id, it.amount, rune = true) },
+            outputs.map { Stack(it.id, it.amount) }, ticks, level, batch))
+    }
+
+    private fun name(id: Int) = "${ItemDefinition.forId(id)?.name} ($id)"
+}
