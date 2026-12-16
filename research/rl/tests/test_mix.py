@@ -202,7 +202,8 @@ def test_a_mixed_run_plays_every_task_kickstarts_the_given_ones_and_its_checkpoi
     assert [r["tasks"]["pvm"]["lesson"] for r in rows] == ["hour"] * 2 and [r["tasks"]["caves"]["lesson"] for r in rows] == ["whole"] * 2
     assert all("distill_nll" not in r["tasks"]["duel"] for r in rows) and "boss" in rows[0]["tasks"]["pvm"] and "duel" in rows[0]["tasks"]["pit"]
     # And each kernel minigame logs what its learner did on every update, the bosses their kills an hour
-    assert all(r["tasks"][t]["behaviour"]["ticks"] > 0 for r in rows for t in ("duel", "pit", "castlewars", "stealingcreation"))
+    assert all(r["tasks"][t]["behaviour"]["ticks"] > 0 for r in rows for t in ("duel", "pit", "castlewars", "stealingcreation", "clanwars"))
+    assert {"fighting", "attacking"} <= set(rows[0]["tasks"]["clanwars"]["behaviour"])
     assert {"at_deposit", "gathering", "clay", "walk_held", "walk_switch"} <= set(rows[0]["tasks"]["stealingcreation"]["behaviour"])
     assert {"in_their_castle", "carrying_theirs", "walk_held", "walk_switch"} <= set(rows[0]["tasks"]["castlewars"]["behaviour"]) and "kills_h" in rows[0]["tasks"]["pvm"]["boss"]["all"]
     # And its checkpoint, loaded as the leagues load the combat network, plays the cave's and the pit's rows within their masks
