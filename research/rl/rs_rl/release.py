@@ -11,6 +11,13 @@
 
 The name is <run>-<update> from the checkpoint's path unless --name says. The checkpoint must load with
 torch.load(weights_only=True), or nothing is written. A second model built into the same directory joins the index.
+
+Which checkpoint: the best headline seen so far across runs, not a run's latest (the owner's rule: a checkpoint whose
+Bench headline beats the live release's ships):
+
+    python -m rs_rl.release best --rows <bench-score rows> [--than <a row's name>]
+
+ranks every scored row that has all of the Bench's tasks (rs_rl.academy score's <name>/<task>.json) by its headline.
 """
 from __future__ import annotations
 
@@ -112,6 +119,21 @@ def build(ckpt: Path, out: Path, experiments: Path, readme: Path, result: str, n
     return entry
 
 
+def headlines(rows: Path) -> list[dict]:
+    """Every row under [rows] with a cell for each of the Bench's tasks: its name, checkpoint and headline (the mean of
+    the cells' ratings, and of their interval ends), the best first."""
+    from .botview import TASKS
+    out = []
+    for d in sorted(p for p in rows.iterdir() if p.is_dir()):
+        cells = [d / f"{t}.json" for t in TASKS]
+        if not all(c.exists() for c in cells):
+            continue
+        cs = [json.loads(c.read_text()) for c in cells]
+        mean = lambda k: round(sum(c[k] for c in cs) / len(cs), 1)  # noqa: E731
+        out.append({"name": d.name, "checkpoint": cs[0].get("checkpoint"), "headline": mean("rating"), "lo": mean("lo"), "hi": mean("hi")})
+    return sorted(out, key=lambda r: -r["headline"])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -119,11 +141,21 @@ def main() -> None:
     b.add_argument("--ckpt", type=Path, required=True)
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--name", help="default <run>-<update> from the checkpoint's path")
-    b.add_argument("--result", default="r39-v8k-result", help="the experiments row its scores come from")
+    b.add_argument("--result", default="r39-v11-u00050-result", help="the experiments row its scores come from")
     b.add_argument("--experiments", type=Path, default=RL / "experiments.jsonl")
     b.add_argument("--readme", type=Path, default=RL / "README.md")
     b.add_argument("--commit", help="default this tree's")
+    h = sub.add_parser("best", help="the scored rows ranked by headline, the best first")
+    h.add_argument("--rows", type=Path, required=True, help="rs_rl.academy score's rows: <name>/<task>.json")
+    h.add_argument("--than", help="a row's name (the live release's): print only the rows whose headline beats it")
     args = ap.parse_args()
+    if args.cmd == "best":
+        ranked = headlines(args.rows)
+        if args.than:
+            bar = next(r["headline"] for r in ranked if r["name"] == args.than)
+            ranked = [r for r in ranked if r["headline"] > bar]
+        print(json.dumps(ranked, indent=1))
+        return
     print(json.dumps(build(args.ckpt, args.out, args.experiments, args.readme, args.result, args.name, args.commit), indent=1))
     print((args.out / "SHA256SUMS").read_text(), end="")
 

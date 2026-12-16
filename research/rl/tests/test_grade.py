@@ -205,7 +205,7 @@ def test_a_reference_checkpoint_that_does_not_load_is_failed_with_the_reason(tmp
     assert not p.act([0], [0], np.zeros((1, Schema("jad").width), np.float32), np.ones((1, Schema("jad").mask_width), np.int8), 0).any()
 
 
-CHECKPOINT = pathlib.Path("/runs/r39-v8k-s1/checkpoints/u00150.pt")  # the served model, where the host mounts its runs
+CHECKPOINT = pathlib.Path("/runs/r39-v11-s1/checkpoints/u00050.pt")  # the served model, where the host mounts its runs
 
 
 @kernel

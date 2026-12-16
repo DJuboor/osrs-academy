@@ -9,21 +9,21 @@ import torch
 
 from rs_rl import release
 
-NAME = "r39-v8k-s1-u00150"
-ROW = {"id": "r39-v8k-result", "date": "2026-12-15", "method": "the Bench", "tasks": {
-    "duel-kits": {"v8-s1": [1.0, 0.0, 2.0], "v8k-s1": [1106.6, 1068.5, 1133.0]}, "zilyana": {"v8k-s1": 890.8, "v8-s2": 789.0}, "zuk": {"v8-s3": [0.0, 0.0, 0.0]}}}
+NAME = "r39-v11-s1-u00050"
+ROW = {"id": "r39-v11-u00050-result", "date": "2026-12-15", "method": "the Bench", "tasks": {
+    "duel-kits": {"v10-s1": [1.0, 0.0, 2.0], "v11-s1": [1051.4, 1022.0, 1076.1]}, "zilyana": {"v11-s1": 837.5, "v8-s2": 789.0}, "zuk": {"v8-s3": [0.0, 0.0, 0.0]}}}
 
 
 def test_a_release_holds_the_checkpoint_its_card_its_own_scores_and_every_files_sum(tmp_path: Path):
     # Given a tiny checkpoint at <run>/checkpoints/<update>.pt and an experiments file with the result row among others
-    ckpt = tmp_path / "r39-v8k-s1" / "checkpoints" / "u00150.pt"
+    ckpt = tmp_path / "r39-v11-s1" / "checkpoints" / "u00050.pt"
     ckpt.parent.mkdir(parents=True)
     torch.save({"model": {"w": torch.zeros(3)}, "union": ["jad"]}, ckpt)
     experiments = tmp_path / "experiments.jsonl"
-    experiments.write_text(json.dumps({"id": "other", "note": "cites r39-v8k-result"}) + "\n" + json.dumps(ROW) + "\n")
+    experiments.write_text(json.dumps({"id": "other", "note": "cites r39-v11-u00050-result"}) + "\n" + json.dumps(ROW) + "\n")
     # When it is built from the repository's README
     out = tmp_path / "out"
-    entry = release.build(ckpt, out, experiments, release.RL / "README.md", "r39-v8k-result", at="abc1234")
+    entry = release.build(ckpt, out, experiments, release.RL / "README.md", "r39-v11-u00050-result", at="abc1234")
     # Then the index names the file with its size and sum, the commit, the card's tasks and the weights' licence
     digest = hashlib.sha256(ckpt.read_bytes()).hexdigest()
     assert json.loads((out / "index.json").read_text()) == {"models": [entry]}
@@ -33,7 +33,7 @@ def test_a_release_holds_the_checkpoint_its_card_its_own_scores_and_every_files_
     # the card is the README's section, the scores this model's column only, as the row has them
     card = (out / entry["card"]).read_text()
     assert card.startswith(f"# {NAME}\n") and "Known failures" in card and "CC BY 4.0" in card and "<details>" not in card and "For researchers" not in card
-    assert json.loads((out / entry["benchmark"]).read_text())["scores"] == {"duel-kits": {"value": 1106.6, "low": 1068.5, "high": 1133.0}, "zilyana": {"value": 890.8}}
+    assert json.loads((out / entry["benchmark"]).read_text())["scores"] == {"duel-kits": {"value": 1051.4, "low": 1022.0, "high": 1076.1}, "zilyana": {"value": 837.5}}
     assert NAME + ".pt" in (out / "LICENSE-weights.txt").read_text()
     # and SHA256SUMS covers every other file
     sums = dict(reversed(line.split("  ")) for line in (out / "SHA256SUMS").read_text().splitlines())
@@ -48,5 +48,18 @@ def test_a_checkpoint_that_needs_more_than_weights_to_load_is_not_released(tmp_p
     torch.save({"model": Path("x")}, ckpt)
     # When it is built, Then the load refuses it and nothing is written
     with pytest.raises(pickle.UnpicklingError):
-        release.build(ckpt, tmp_path / "out", tmp_path / "none.jsonl", release.RL / "README.md", "r39-v8k-result", name=NAME, at="abc1234")
+        release.build(ckpt, tmp_path / "out", tmp_path / "none.jsonl", release.RL / "README.md", "r39-v11-u00050-result", name=NAME, at="abc1234")
     assert not (tmp_path / "out").exists()
+
+
+def test_the_best_checkpoint_is_the_best_headline_across_runs_among_rows_with_every_task(tmp_path: Path):
+    from rs_rl.botview import TASKS
+    # Given three scored rows: an older run's, a later one's with a higher headline, and a better one missing a task
+    for name, rating, missing in (("r1-u00050", 900.0, None), ("r2-u00300", 950.0, None), ("r2-u00350", 990.0, "zuk")):
+        (tmp_path / name).mkdir()
+        for t in TASKS:
+            if t != missing:
+                (tmp_path / name / f"{t}.json").write_text(json.dumps({"checkpoint": f"/runs/{name}.pt", "rating": rating, "lo": rating - 50, "hi": rating + 50}))
+    # Then the ranking takes the complete rows by headline, the best first, whatever run or update it is
+    ranked = release.headlines(tmp_path)
+    assert [r["name"] for r in ranked] == ["r2-u00300", "r1-u00050"] and ranked[0] == {"name": "r2-u00300", "checkpoint": "/runs/r2-u00300.pt", "headline": 950.0, "lo": 900.0, "hi": 1000.0}
