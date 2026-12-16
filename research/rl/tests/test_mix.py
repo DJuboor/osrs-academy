@@ -140,6 +140,35 @@ def test_one_pass_over_every_tasks_rows_learns_what_each_tasks_own_loss_and_kick
     assert float(nll[1]) == 0.0 and torch.isclose(nll[0], -policy(net, rows[0][0], rows[0][1].repeat(k, 1), rows[0][2].repeat(k, 1), rows[0][10])[1].mean())
 
 
+
+def test_distillation_alone_learns_the_teachers_labels_and_the_critic_and_no_policy_gradient():
+    from rs_rl.entity import CAP, SIZES, Entity
+    from rs_rl.fast import Wire, policy
+    from rs_rl.mix import UNION, fused, parser
+    from rs_rl.moe import build
+    from rs_rl.unified import BOSS_TASK, DUEL_TASK, net_config, spaces
+    torch.manual_seed(0)
+    a = parser().parse_args(["--net", "ego", "--ego-width", "32", "--distill-only"])
+    ent = Entity(spaces(load_contract(), DUEL_TASK, BOSS_TASK, *UNION))
+    net = build(net_config(a, ent))
+    src = ent.sources[for_task(load_contract(), "duel_macro_mixed")["task"]["space"]]
+    wire = Wire(src, torch.device("cpu"))
+    n, k, w = 24, 2, 0.7
+    raw = torch.rand(n, wire.obs + src.space["privileged"][0]["shape"][0])
+    x = wire.flat(raw, torch.randint(0, CAP + 1, (n,)), torch.zeros(n, dtype=torch.long), torch.zeros((n, CAP, len(SIZES)), dtype=torch.long))
+    m = wire.mask(torch.ones((n, sum(int(np.prod(e["shape"])) for e in src.space["masks"])), dtype=torch.int8), raw)
+    with torch.no_grad():
+        acts, drawn = policy(net, wire, x, m)[0], policy(net, wire, x.repeat(k, 1), m.repeat(k, 1))[0]
+    ret, seg, zero = torch.randn(n), torch.zeros(n, dtype=torch.long), torch.zeros(1)
+    # Given a task's rows with its teacher's draws, the advantages, entropy weight and floor weight distillation zeroes
+    loss = fused(net, x, m, wire.privileged(raw), acts, -torch.rand(n), torch.zeros(n), ret, seg, zero, torch.tensor([a.clip]), torch.tensor([a.vf]),
+                 torch.zeros(1, len(SIZES)), zero, torch.arange(n).repeat(k), drawn, torch.zeros(n * k, dtype=torch.long), torch.tensor([w]))[0]
+    # When the critic's and the teacher's losses are taken alone
+    v = 0.5 * (net.value(x, wire.privileged(raw), wire.actors).float() - ret).pow(2).mean()
+    alone = a.vf * v + w * -policy(net, wire, x.repeat(k, 1), m.repeat(k, 1), drawn)[1].mean()
+    # Then they are the whole loss
+    assert torch.allclose(loss, alone, rtol=1e-4, atol=1e-6)
+
 @kernel
 def test_a_mixed_run_plays_every_task_kickstarts_the_given_ones_and_its_checkpoint_plays_any_space(tmp_path, monkeypatch):
     from rs_rl import mix

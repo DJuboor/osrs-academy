@@ -26,7 +26,8 @@ the specialist (an entity checkpoint, widened by name into the union) draws --te
 falling to --distill-floor by --distill-updates (0: pure PPO after), each task's own where --kick-hold and
 --kick-updates name it, or to its own --kick-floor: R39 v2 holds the
 specialist under a task the student drifted from once it faded (the cave's supplies, the duel's scores). A
-task with no specialist trains on PPO alone. `--kick castlewars=plan` (a scripted heuristic as a teacher, annealed
+task with no specialist trains on PPO alone. --distill-only drops PPO's policy terms: the student's own states labelled by
+each task's teacher, a distillation (student-run states, as DAgger's) with the critic learning beside it. `--kick castlewars=plan` (a scripted heuristic as a teacher, annealed
 to 0, disclosed) holds the go-and-take plan under Castle Wars' runner seats instead (cw_plan): their walk for the enemy
 standard and the standard taken, no attack with no enemy beside them; the plan's heads alone carry its loss. --mix-stage starts a fresh run's task at a lesson of its course (a run from
 --init whose weights are past the early ones; a drill a mix cannot pass, as fog's and Castle Wars' first, skipped).
@@ -714,6 +715,8 @@ class Mix:
                          self.floor.get(t, a.distill_floor)) if t in self.kick else 0.0 for t in live}
         per = lambda f: torch.tensor([f(parts[t]) for t in live], device=dev, dtype=torch.float32)  # noqa: E731
         coef, clip, vf, fcoef = per(lambda p: p.coef), per(lambda p: p.args.clip), per(lambda p: p.args.vf), per(lambda p: p.args.head_floor_coef)
+        if a.distill_only:  # the teachers' labels alone: no policy gradient, entropy bonus or head floors; the critic still learns
+            coef, fcoef = torch.zeros_like(coef), torch.zeros_like(fcoef)
         floors = torch.tensor([p.floors or [0.0] * len(NAMES) for p in parts.values()], device=dev)
         kw = torch.tensor([w[t] for t in live], device=dev)
         T, k = len(live), a.teacher_samples
@@ -732,7 +735,8 @@ class Mix:
                         if not len(idx):
                             continue
                         x, m, priv, acts = p.batch(p.tt[idx], p.rr[idx])
-                        ins.append([x, m, priv, acts, p.logp[idx], p.adv[idx], p.ret[idx], torch.full((len(idx),), i, device=dev),
+                        adv = torch.zeros_like(p.adv[idx]) if a.distill_only else p.adv[idx]
+                        ins.append([x, m, priv, acts, p.logp[idx], adv, p.ret[idx], torch.full((len(idx),), i, device=dev),
                                     torch.full((len(idx),), p.wire.stay_kind, device=dev)])
                         here[i] = 1.0
                         if w[t] > 0 and self.kick[t] == PLAN:  # the plan's draws on the runner rows it teaches
@@ -886,6 +890,9 @@ def parser():
                     "in place of --distill-hold (R39 v4: the plan held until Castle Wars' match, which the mix reaches 330-470 updates in)")
     ap.add_argument("--kick-updates", nargs="*", default=[], help="TASK=UPDATES ...: the update from its entry by which that task's kickstart has fallen to its floor, "
                     "in place of --distill-updates")
+    ap.add_argument("--distill-only", action="store_true", help="distillation: the student plays (its own states), each task's --kick labels "
+                    "them and the loss is that kick and the critic's alone (no policy gradient, entropy bonus or head floors); a task without a kick "
+                    "learns only its critic")
     ap.add_argument("--mix-stage", nargs="*", default=[], help="TASK=LESSON ...: a fresh run's task starts at that lesson of its course (with --init: where the weights already are)")
     return ap
 
