@@ -1337,7 +1337,7 @@ def task_tip(key: str) -> str:
 
 def results_table(board: dict, rows: list[dict], empty: str) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
-    green by where it stands in its column, the mean and Economy first. A task's header and a cell each carry a hover card (the task;
+    green by where it stands in its column, Economy then the mean last. A task's header and a cell each carry a hover card (the task;
     the rating, its interval, sessions where a model has several, games and win share); a header sorts the rows by its column (data-v, site.js).
     Where a row has an economy headline (the trading tasks' mean), one Economy column follows the mean: the four trading
     tasks are one test on the page, each task's rating in the cell's card."""
@@ -1380,13 +1380,13 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
         card = tip("Mean", span(r["headline"], r.get("headline_lo", r["headline"]), r.get("headline_hi", r["headline"])))
         return f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td>'
 
-    def row(r: dict) -> str:  # the mean and Economy first, beside the name: they stay in view when the fights scroll
-        return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}{mean(r)}{economy(r)}'
-                f'{"".join(cell(r, t) for t in fights)}</tr>')
+    def row(r: dict) -> str:
+        return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}'
+                f'{"".join(cell(r, t) for t in fights)}{economy(r)}{mean(r)}</tr>')
     body = "".join(row(r) for r in rows) or f'<tr><td colspan="{len(fights) + 2 + bool(economies)}" class="dim lg-empty">{e(empty)}</td></tr>'
     eco_head = '<th scope="col" data-sort>Economy</th>' if economies else ""
-    return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>'
-            f'<th scope="col" data-sort aria-sort="descending">Mean</th>{eco_head}{head(fights)}</tr></thead><tbody>{body}</tbody></table></div>')
+    return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>{head(fights)}'
+            f'{eco_head}<th scope="col" data-sort aria-sort="descending">Mean</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def tokens(n: float | None) -> str:

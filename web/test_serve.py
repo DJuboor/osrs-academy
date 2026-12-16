@@ -186,17 +186,17 @@ def test_the_economy_headline_is_a_column_beside_the_mean_where_a_row_has_one():
         {"name": "a@max", "kind": "bench", "model": "a", "rank": 1, "headline": 1200, "economy": 1105.4, "tasks": {}},
         {"name": "baseline", "kind": "panel", "headline": 1000, "tasks": {}}]}
     html = serve.results_table(board, serve.bench_rows(board), "none yet")
-    # Then an Economy column follows the mean: the rating where there is one, a dash where there is none
-    assert '<th scope="col" data-sort aria-sort="descending">Mean</th><th scope="col" data-sort>Economy</th>' in html
+    # Then an Economy column comes before the mean, last: the rating where there is one, a dash where there is none
+    assert '<th scope="col" data-sort>Economy</th><th scope="col" data-sort aria-sort="descending">Mean</th>' in html
     assert ('data-v="1105.4" data-tip><span class="tip"><b>Economy</b><span>Trading tasks, mean rating</span></span>1105</td>') in html
     # And the trading tasks are one test: no column of their own, each task's rating a line of the Economy cell's card
     board["tasks"] = ["flip", "jad", "source"]
     board["rows"][0]["tasks"] = {"jad": {"rating": 1200}, "flip": {"rating": 1150}, "source": {"rating": 1060}}
     table = serve.results_table(board, serve.bench_rows(board), "none yet")
     head = re.findall(r'<th scope="col"[^>]*>(?:<span class="tip"><b>([^<]+)</b>.*?</span>)?(\w*)', table)
-    assert [a or b for a, b in head] == ["Model", "Mean", "Economy", "Fight Caves"]
+    assert [a or b for a, b in head] == ["Model", "Fight Caves", "Economy", "Mean"]
     assert '<span class="kv"><i>Flipping</i><span>1150</span></span><span class="kv"><i>Sourcing</i><span>1060</span></span>' in table and "/sprite/task/flip.png" not in table
-    assert '1000</td><td class="dim">-</td>' in html and html.index(">Economy</th>") < html.index("/sprite/task/jad.png")
+    assert '<td class="dim">-</td><td class="hl' in html
     # And a board with no economy headline has no such column
     del board["rows"][0]["economy"]
     assert "Economy" not in serve.results_table(board, serve.bench_rows(board), "none yet")
