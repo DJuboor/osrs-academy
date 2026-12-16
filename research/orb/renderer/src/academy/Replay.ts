@@ -184,6 +184,7 @@ const MAX_DISTANCE = 40;
 const MIN_PITCH = -500;
 const MAX_PITCH = -16;
 const PIVOT = 96; // fine units above the feet
+const TOGETHER = 15; // tiles: seats this near one of a group fight together (together)
 // a followed player's camera, the client's own (rt4 Camera, ScriptRunner's calculateRenderPosition): its zoom (Camera.ZOOM,
 // the wheel's 50 a notch between 250 and 1200 as AcademyZoom has it), its pitches (128 to 383), the point 50 fine units over
 // the player's tile it circles at ZOOM + 3 x pitch, and the 16th of the way a cycle (20 ms) it eases after the player,
@@ -1182,17 +1183,47 @@ export class Replay {
 
     // ---- the camera ----
 
-    /** A game of many seats (a team game, a team at a boss): the held camera keeps one seat, not the middle of all. */
+    /** A game of many seats (a team game, a team at a boss): a seat clicked is kept alone, and no side-on turn. */
     private wide(): boolean {
         return this.teams.length > 0 || this.sides.length > 4;
     }
 
-    /** Whom the held camera keeps: the one followed (a row clicked, the flag's carrier), a wide game's focus, else every
-     *  side. */
+    /** Whom the held camera keeps: the one followed (a row clicked, the flag's carrier), else the seats fighting together
+     *  (together). */
     private subjects(): Track[] {
-        const one = this.follow ?? (this.wide() ? this.focus ?? this.sides[0] : undefined);
-        const names = one ? [one] : this.sides;
-        return names.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t);
+        const one = this.follow ?? (this.wide() ? this.focus : undefined);
+        if (one) return [this.tracks.get(one)].filter((t): t is Track => !!t);
+        return this.together(this.sides.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t));
+    }
+
+    /** Of [ts], the group standing together where the fight is: the seats on one plane within [TOGETHER] tiles of one of
+     *  them, the most such, so a seat respawned or sent out (a Castle Wars respawn room, Lumbridge after a Wilderness
+     *  death, out of a Clan Wars arena) or a team still at its start does not take the camera from the fight. The group the
+     *  camera holds stays while no other is half as big again; first, the first seat's. */
+    private together(ts: Track[]): Track[] {
+        if (ts.length < 2) return ts;
+        const at = ts.map((t) => this.at(t));
+        const near = (i: number, j: number) =>
+            ts[i].level === ts[j].level &&
+            Math.max(Math.abs(at[i][0] - at[j][0]), Math.abs(at[i][1] - at[j][1])) <= TOGETHER;
+        const size = ts.map((_, i) => ts.filter((_, j) => near(i, j)).length);
+        let best = 0;
+        for (let i = 1; i < ts.length; i++) if (size[i] > size[best]) best = i;
+        const a = this.aim;
+        if (a) {
+            // the seat nearest the point held, if it is still in a group there
+            let held = -1,
+                d = TOGETHER;
+            for (let i = 0; i < ts.length; i++) {
+                const k = ts[i].level === a[2] ? Math.max(Math.abs(at[i][0] - a[0]), Math.abs(at[i][1] - a[1])) : Infinity;
+                if (k <= d) {
+                    held = i;
+                    d = k;
+                }
+            }
+            if (held >= 0 && size[best] * 2 < size[held] * 3) best = held;
+        }
+        return ts.filter((_, j) => near(best, j));
     }
 
     /** The middle of the fight (the subjects, and with a duel's two or a boss's seat the NPCs within a few tiles of
