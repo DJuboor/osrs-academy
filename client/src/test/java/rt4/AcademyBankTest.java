@@ -274,20 +274,20 @@ public class AcademyBankTest {
 		assertTrue("nine tabs end before the potion storage", 21 + 9 * b.tabStep <= b.potionsX);
 	}
 
-	/** The bar's faces sit inside the lighter band behind the bar (its light edge rows at BAND_TOP and BAND_BOTTOM) with
-	 *  two of its rows clear above and below, each icon scaled inside its face's 3 px bevel; the faces are OSRS's cut
-	 *  smaller: its 3 px edges kept, the middle from its middle. */
+	/** The bar is OSRS's bottom row: its whole 36 px faces, icons at their own size, inside the lighter band behind the bar
+	 *  (its light edge rows at BAND_TOP and BAND_BOTTOM) with two of its rows clear above and below, the rule over it; fixed
+	 *  mode's narrower faces are OSRS's cut: its 3 px edges kept, the middle from its middle. */
 	@Test
-	public void barButtonsSitInsideTheirBandWithAMargin() {
+	public void barButtonsAreOsrsWholeFacesInsideTheirBand() {
+		assertArrayEquals(new int[] {36, 36}, new int[] {AcademyBank.FACE_W, AcademyBank.FACE_H});
 		int above = AcademyBank.BAR_TOP - AcademyBank.BAND_TOP - 1, below = AcademyBank.BAND_BOTTOM - (AcademyBank.BAR_TOP + AcademyBank.FACE_H);
 		assertTrue("band rows over the face: " + above, above >= 2);
 		assertTrue("band rows under the face: " + below, below >= 2);
-		for (int[] icon : new int[][] {AcademyBank.fit(29, 22), AcademyBank.fit(28, 28), AcademyBank.fit(35, 35)}) {
-			assertTrue("icon " + java.util.Arrays.toString(icon), icon[0] <= AcademyBank.FACE_W - 6 && icon[1] <= AcademyBank.FACE_H - 6);
-		}
-		assertArrayEquals("OSRS's 29 x 22 icons keep their shape", new int[] {24, 18}, AcademyBank.fit(29, 22));
-		assertArrayEquals(new int[] {0, 2, 5, 18, 33, 35}, new int[] {AcademyBank.cut(0, 32, 36), AcademyBank.cut(2, 32, 36),
-			AcademyBank.cut(3, 32, 36), AcademyBank.cut(16, 32, 36), AcademyBank.cut(29, 32, 36), AcademyBank.cut(31, 32, 36)});
+		assertTrue("the rule over the band", AcademyBank.RULE_Y < AcademyBank.BAND_TOP);
+		assertArrayEquals("OSRS's 29 x 22 icons at their own size", new int[] {29, 22}, AcademyBank.fit(29, 22));
+		assertArrayEquals(new int[] {28, 28}, AcademyBank.fit(28, 28));
+		assertArrayEquals(new int[] {0, 2, 6, 18, 33, 35}, new int[] {AcademyBank.cut(0, 30, 36), AcademyBank.cut(2, 30, 36),
+			AcademyBank.cut(3, 30, 36), AcademyBank.cut(15, 30, 36), AcademyBank.cut(27, 30, 36), AcademyBank.cut(29, 30, 36)});
 	}
 
 	/** Show worn items draws its figure (901, 33 x 36: drawn in rows 2-33 and columns 3-29) as OSRS's bank does: about
