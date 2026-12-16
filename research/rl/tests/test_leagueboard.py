@@ -229,8 +229,8 @@ def test_a_session_on_another_fingerprint_is_shown_stale_and_never_ranked(tmp_pa
     assert [s["job"] for s in found[("m/now@high (stale 00000000)", "graardor")]] == ["e"]
 
 
-def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel_or_seeds(tmp_path):
-    # Given a copy of research/rl's Bench, kernel and bot view
+def bench_copy(tmp_path: pathlib.Path) -> pathlib.Path:
+    """A copy of research/rl's Bench (graardor), kernel and bot view under [tmp_path]: its Bench folder."""
     rl = tmp_path / "rl"
     src = pathlib.Path(__file__).resolve().parents[1]
     for f in ("contract.json", "rs_rl/kernel.py", "rs_rl/botview.py", "kernel/Cargo.toml", "kernel/Cargo.lock", "league/bench/guide.md"):
@@ -238,7 +238,12 @@ def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel
         shutil.copy(src / f, rl / f)
     shutil.copytree(src / "kernel" / "src", rl / "kernel" / "src")
     shutil.copytree(src / "league" / "bench" / "graardor", rl / "league" / "bench" / "graardor")
-    bench = rl / "league" / "bench"
+    return rl / "league" / "bench"
+
+
+def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel_or_seeds(tmp_path):
+    # Given a copy of research/rl's Bench, kernel and bot view
+    bench = bench_copy(tmp_path)
     first = lb.fingerprint("graardor", bench)
     # When the hidden panel, the private seeds' hash, the recorded yardstick and the offline snapshot change, it holds
     (bench / "graardor" / "tests" / "panel" / "baseline.py").write_text("class Bot: pass\n")
@@ -254,6 +259,17 @@ def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel
         assert moved != first, f
         first = moved
 
+
+
+def test_the_panels_cached_games_are_keyed_by_the_kernels_rules(tmp_path):
+    # Given a task's panel games on some seeds, cached under their key
+    bench = bench_copy(tmp_path)
+    first = lb.panel_key("graardor", bench, "0" * 64)
+    # When a rule of the kernel's moves (a source file under kernel/src)
+    rule = bench.parent.parent / "kernel" / "src" / "gwd.rs"
+    rule.write_text(rule.read_text() + "\n")
+    # Then the key moves, so games played under the old rules are never read for the new ones
+    assert lb.panel_key("graardor", bench, "0" * 64) != first
 
 def test_the_board_says_the_benchs_version_and_the_kernels_fingerprint(tmp_path):
     # Given a copy of the Bench's wheel project and the kernel
