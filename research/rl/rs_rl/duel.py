@@ -38,6 +38,7 @@ import copy
 import faulthandler
 import json
 import logging
+import os
 import pathlib
 import re
 import signal
@@ -286,10 +287,19 @@ def kick_kl(teacher: torch.Tensor, student: torch.Tensor, heads: list[int]) -> t
 def save_whole(obj, path: pathlib.Path, keep: str | None = None) -> None:
     """torch.save, whole or not at all: beside the file, then renamed onto it. A trainer that stopped inside a save
     (one hung copying weights off the GPU and was restarted) left a 200 KB latest.pt and could not resume.
-    With [keep], the file it replaces stays beside it under that name (the mix's tasks: mix.align_saves)."""
+    With [keep], the file it replaces stays beside it under that name (the mix's tasks: mix.align_saves). The file
+    leaves the page cache once written: on unified memory (spark's GB10) cached pages count against the GPU, and a
+    save's copy off the device hangs when free memory runs low."""
     path = pathlib.Path(path)
     tmp = path.with_name(path.name + ".tmp")
     torch.save(obj, tmp)
+    if hasattr(os, "posix_fadvise"):
+        fd = os.open(tmp, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+        finally:
+            os.close(fd)
     if keep and path.exists():
         path.replace(path.with_name(keep))
     tmp.replace(path)

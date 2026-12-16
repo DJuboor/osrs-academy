@@ -255,6 +255,19 @@ def test_a_save_that_stops_midway_leaves_the_last_whole_file(tmp_path, monkeypat
     assert torch.load(f)["update"] == 470
 
 
+def test_a_whole_save_is_dropped_from_the_page_cache_once_written(tmp_path, monkeypatch):
+    import os
+    from rs_rl import duel
+    # Given a save on a system with posix_fadvise
+    told = []
+    monkeypatch.setattr(os, "posix_fadvise", lambda fd, off, n, advice: told.append(advice), raising=False)
+    monkeypatch.setattr(os, "POSIX_FADV_DONTNEED", 4, raising=False)
+    # When a file is saved whole
+    duel.save_whole({"update": 470}, tmp_path / "latest.pt")
+    # Then the kernel was told to drop its pages
+    assert told == [4]
+
+
 def test_the_written_opponents_are_the_best_rated_bots_with_enough_fights(tmp_path):
     import json
     from rs_rl.duel import best_written
