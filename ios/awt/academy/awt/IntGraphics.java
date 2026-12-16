@@ -632,7 +632,8 @@ public final class IntGraphics extends Graphics2D {
 		return run;
 	}
 
-	private static float[] round(double x, double y, double w, double h, double aw, double ah) {
+	/** A rounded rectangle's outline as one closed run (fillRoundRect's, and java.awt.geom.RoundRectangle2D's). */
+	public static float[] round(double x, double y, double w, double h, double aw, double ah) {
 		aw = Math.min(aw, w);
 		ah = Math.min(ah, h);
 		float[] run = new float[1 + 4 * 7 * 2];

@@ -263,6 +263,7 @@ public abstract class Component implements ImageObserver {
 	private Color background, foreground;
 	private Cursor cursor;
 	private boolean enabled = true;
+	private String name;
 
 	public boolean contains(int px, int py) {
 		return px >= 0 && py >= 0 && px < getWidth() && py < getHeight();
@@ -302,6 +303,14 @@ public abstract class Component implements ImageObserver {
 
 	public final Object getTreeLock() {
 		return Component.class;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
 	}
 
 	public boolean isEnabled() {
