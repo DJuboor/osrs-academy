@@ -48,11 +48,13 @@ public final class AcademyBankPresets {
 
 	// the bank's top tabs, from which the side tabs are made: 48 px canvases, the tab drawn in rows 10..47
 	private static final int TOP_TAB = 1421, TOP_TAB_SELECTED = 1419, PLUS = 1435;
-	// window geometry (762's root): the frame's inner edge at x 20, the content under the title band from y 42, the
-	// bottom band at 319; the bar's buttons from y 287
-	private static final int INNER_X = 20, RIGHT_X = 493, TOP_Y = 42, BOTTOM_Y = 319, BAR_Y = 283, GRID_TOP = 82;
-	// the tabs: the whole top tab, 38 deep, its bottom rule standing as the line between the tabs and the content; 31 long
-	static final int IN_DEPTH = 38, IN_LEN = 31, IN_GAP = 2;
+	// window geometry (762's root): the frame's inner edge at x 20, the content under the title band from y 42, the top
+	// tabs' line at 82 (the grid under it), the bottom band at 319; the rule over the bar at AcademyBank.RULE_Y
+	static final int INNER_X = 20, GRID_TOP = 82;
+	private static final int RIGHT_X = 493, TOP_Y = 42, BOTTOM_Y = 319;
+	// the tabs, OSRS's side tabs' size (40 x 40, a whole item icon inside, 1 px apart): the top tab turned on its side, its
+	// bottom rule standing as the line between the tabs and the content; shorter where the column has no room for six
+	static final int IN_DEPTH = 40, TAB_LEN = 40, IN_GAP = 1;
 	// faces made here (sprites 29702-29719): side tabs, the selected ones in each backing's colour, slots, field, buttons
 	private static final int FACE_IN = 29702, FACE_IN_SEL = 29703, FACE_SLOT = 29704, FACE_FIELD = 29705, FACE_FIELD_FIXED = 29706,
 		FACE_BUTTON = 29707, FACE_CANCEL = 29708, FACE_WORN_PARTIAL = 29709, TINT_STEP = 10, FACE_SHORT = 31200, FACE_PARTIAL = 31201;
@@ -92,19 +94,20 @@ public final class AcademyBankPresets {
 	static void build(AcademyOsrsUi u, Component bank) {
 		ui = u;
 		u.padTo(PREVIEW_FAMILIAR + 1); // the ids the world knows are filled in below, over the padding
-		strip = u.layer(null, 0, 0, INNER_X + IN_DEPTH, 334); // top level, after the window's root: over its frame
 		preview = u.layer(bank, INNER_X, TOP_Y, RIGHT_X - INNER_X, BOTTOM_Y - TOP_Y); // after AcademyBankWorn's panel: over it
 		picker = u.layer(bank, INNER_X, TOP_Y, RIGHT_X - INNER_X, BOTTOM_Y - TOP_Y);
+		// the window's root's own, so placed, widened and dragged with it; after the preview and picker: over their backing
+		strip = u.layer(bank, 0, 0, INNER_X + IN_DEPTH, 334);
 		// the strip: the line between the tabs and the content runs behind them
 		for (int k = 0; k < 3; k++) {
 			rules[k] = u.rect(strip, 0, 0, 1, 1, RULE[k]);
 		}
 		for (int i = 0; i < COUNT; i++) {
-			faces[i] = u.sprite(strip, FACE_IN, 0, 0, IN_DEPTH, IN_LEN);
+			faces[i] = u.sprite(strip, FACE_IN, 0, 0, IN_DEPTH, TAB_LEN);
 			icons[i] = u.item(strip, 0, 0);
 			icons[i].outlineThickness = 0;
 			icons[i].shadowColor = 0x302020;
-			hits[i] = u.hit(TAB + i, strip, 0, 0, IN_DEPTH, IN_LEN, ops(false));
+			hits[i] = u.hit(TAB + i, strip, 0, 0, IN_DEPTH, TAB_LEN, ops(false));
 		}
 		for (int i = 0; i < COUNT; i++) {
 			Component name = u.make(NAME + i, strip, 4, 0, 0, 0, 0);
@@ -268,9 +271,9 @@ public final class AcademyBankPresets {
 		if (ui == null || InterfaceList.components[BANK] != ui.all) {
 			return;
 		}
-		faces();
 		Component[] all = ui.all;
 		Component root = all[ROOT], grid = all[GRID], search = all[SEARCH_GRID];
+		faces(tabs(root.baseHeight - 334)[0][3]);
 		if (gridX < 0) {
 			gridX = grid.baseX;
 			gridW = grid.baseWidth;
@@ -323,11 +326,23 @@ public final class AcademyBankPresets {
 		}
 	}
 
+	/**
+	 * Each tab's {x, y, depth, length} in the window's root: down the frame's left column from just under the top tabs'
+	 * line, TAB_LEN long, or as long as six fit above the rule over the bar (a bank [grow] px taller has more room).
+	 */
+	static int[][] tabs(int grow) {
+		int top = GRID_TOP + 1, len = Math.min(TAB_LEN, (AcademyBank.RULE_Y + grow - top - (COUNT - 1) * IN_GAP) / COUNT);
+		int[][] out = new int[COUNT][];
+		for (int i = 0; i < COUNT; i++) {
+			out[i] = new int[] {INNER_X, top + i * (len + IN_GAP), IN_DEPTH, len};
+		}
+		return out;
+	}
+
 	/** The tabs: their faces, icons and ops, inside the frame. */
 	private static void strip(Component[] all, int grow) {
-		int depth = IN_DEPTH, len = IN_LEN, gap = IN_GAP;
-		// the six tabs down the grid's band, between the line under the bank's top tabs and the bar
-		int x0 = INNER_X, top = GRID_TOP + 2 + grow / 2;
+		int[][] at = tabs(grow);
+		int depth = IN_DEPTH, len = at[0][3], x0 = INNER_X;
 		strip.x = strip.baseX = 0;
 		strip.y = strip.baseY = 0;
 		strip.width = strip.baseWidth = INNER_X + IN_DEPTH;
@@ -338,12 +353,12 @@ public final class AcademyBankPresets {
 			r.x = r.baseX = INNER_X + IN_DEPTH - 3 + k;
 			r.y = r.baseY = GRID_TOP;
 			r.width = r.baseWidth = 1;
-			r.height = r.baseHeight = BAR_Y + grow - GRID_TOP;
+			r.height = r.baseHeight = AcademyBank.RULE_Y + grow - GRID_TOP;
 		}
 		int flags = VarpDomain.varp[VARP_FLAGS], open = selected();
 		for (int i = 0; i < COUNT; i++) {
 			boolean saved = (flags & 1 << (i + 1)) != 0, sel = i == open;
-			int y = top + i * (len + gap);
+			int y = at[i][1];
 			Component face = faces[i], icon = icons[i], hit = hits[i];
 			face.spriteId = sel ? FACE_IN_SEL + TINT_STEP * tint : FACE_IN;
 			face.x = face.baseX = hit.x = hit.baseX = x0;
@@ -357,21 +372,18 @@ public final class AcademyBankPresets {
 			icon.objDrawText = false;
 			icon.spriteId = ic[1];
 			icon.hidden = ic[0] < 0 && ic[1] < 0;
-			// inside the tab's borders (4 px at its top, now its left), centred; items at 36:32, sprites square
-			int room = len - 6, across = depth - 7;
+			// right of the tab's 4 px top edge (now its left), centred; an item whole (36 x 32) as OSRS's side tabs draw
+			// it, smaller in a shorter tab; a skill or boss sprite square, the "+" on its own 36 x 32 canvas
 			int iw, ih;
-			if (ic[1] == PLUS) { // the top row's "+" on its own 36 x 32 canvas
-				iw = 36;
-				ih = 32;
-			} else if (ic[1] >= 0) {
-				iw = ih = Math.min(26, Math.min(room, across));
+			if (ic[1] >= 0 && ic[1] != PLUS) {
+				iw = ih = Math.min(26, len - 6);
 			} else {
-				ih = Math.min(32, room);
-				iw = Math.min(across, ih * 36 / 32);
+				ih = Math.min(32, len - 4);
+				iw = ih * 36 / 32;
 			}
 			icon.width = icon.baseWidth = iw;
 			icon.height = icon.baseHeight = ih;
-			icon.x = icon.baseX = x0 + 4 + (depth - 4 - 3 - iw) / 2;
+			icon.x = icon.baseX = x0 + 4 + (depth - 4 - iw) / 2;
 			icon.y = icon.baseY = y + (len - ih) / 2;
 			JagString name = all[NAME + i].text;
 			String n = name == null || name.length() == 0 ? "Preset " + (i + 1) : name.toString();
@@ -916,16 +928,26 @@ public final class AcademyBankPresets {
 
 	// ---- faces made from the bank's own sprites and OSRS's pieces ----
 
-	private static void faces() {
+	private static int facesLen;
+
+	/** The faces, the side tabs' [len] long: painted again when a taller or shorter window changes it. */
+	private static void faces(int len) {
+		if (len != facesLen) {
+			facesLen = len;
+			Component.sprites.remove(FACE_IN);
+			for (int t = 0; t < BACKINGS.length; t++) {
+				Component.sprites.remove(FACE_IN_SEL + TINT_STEP * t);
+			}
+		}
 		for (int t = 0; t < BACKINGS.length; t++) {
 			int fill = BACKINGS[t];
-			AcademyOsrsUi.face(FACE_IN_SEL + TINT_STEP * t, IN_DEPTH, IN_LEN, s -> blitSide(s, tab(TOP_TAB_SELECTED, IN_LEN, IN_DEPTH, 0, fill)));
+			AcademyOsrsUi.face(FACE_IN_SEL + TINT_STEP * t, IN_DEPTH, len, s -> blitSide(s, tab(TOP_TAB_SELECTED, len, IN_DEPTH, fill)));
 			AcademyOsrsUi.face(FACE_SLOT + TINT_STEP * t, SLOT_W, SLOT_H, s -> slotFace(s, fill));
 		}
 		AcademyOsrsUi.face(FACE_SHORT, SLOT_W, SLOT_H, s -> slotFace(s, SHORT_FILL));
 		AcademyOsrsUi.face(FACE_PARTIAL, SLOT_W, SLOT_H, s -> slotFace(s, PARTIAL_FILL));
 		AcademyOsrsUi.face(FACE_WORN_PARTIAL, 36, 36, s -> orange(s, AcademyOsrsUi.piece(FACE)));
-		AcademyOsrsUi.face(FACE_IN, IN_DEPTH, IN_LEN, s -> blitSide(s, tab(TOP_TAB, IN_LEN, IN_DEPTH, 0, -1)));
+		AcademyOsrsUi.face(FACE_IN, IN_DEPTH, len, s -> blitSide(s, tab(TOP_TAB, len, IN_DEPTH, -1)));
 		AcademyOsrsUi.face(FACE_FIELD, RIGHT_X + AcademyBank.WIDE - INNER_X - IN_DEPTH - 16 - CANCEL_W - 8, SEARCH_H, AcademyBankPresets::field); // resizable: the wider window
 		AcademyOsrsUi.face(FACE_FIELD_FIXED, RIGHT_X - INNER_X - IN_DEPTH - 16 - CANCEL_W - 8, SEARCH_H, AcademyBankPresets::field);
 		AcademyOsrsUi.face(FACE_BUTTON, WORN_W, BUTTON_H, s -> AcademyOsrsUi.nine(s, new int[] {1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149}, 0));
@@ -980,19 +1002,20 @@ public final class AcademyBankPresets {
 	}
 
 	/**
-	 * A top tab (cache sprite id) made a side tab: its 38 drawn rows, cut to len along the row (the left 10 and right
-	 * 12 columns kept whole, the middle's columns between them) and depth deep from its top, then extend rows more of
-	 * its last row (through the frame); turned a quarter left, so its top faces left and its bottom faces the window.
-	 * Its fill (the bank's 3a342c) becomes fill, unless fill is -1. Returns depth + extend wide by len tall pixels.
+	 * A top tab (cache sprite id) made a side tab: its 38 drawn rows (10 to 47), cut to len along the row (the left 10
+	 * and right 12 columns kept whole, the middle's columns between them) and set to depth across (its top 10 rows and
+	 * bottom 10 kept whole, the plain middle rows between them); turned a quarter left, so its top faces left and its
+	 * bottom faces the window. Its fill (the bank's 3a342c) becomes fill, unless fill is -1. Returns depth wide by len
+	 * tall pixels.
 	 */
-	static int[] tab(int sprite, int len, int depth, int extend, int fill) {
+	static int[] tab(int sprite, int len, int depth, int fill) {
 		int[] canvas = canvas(sprite);
-		int w = depth + extend;
+		int w = depth;
 		int[] out = new int[w * len];
 		for (int a = 0; a < len; a++) { // along the tab: the source column
 			int sx = a < 10 ? a : a >= len - 12 ? 48 - (len - a) : 10 + (a - 10) % Math.max(1, 48 - 22);
 			for (int d = 0; d < w; d++) { // across: the source row
-				int sy = 10 + Math.min(d, depth - 1);
+				int sy = d < 10 ? 10 + d : d >= depth - 10 ? 47 - (depth - 1 - d) : 20 + (d - 10) % 18;
 				int v = canvas[sy * 48 + sx];
 				if (fill >= 0 && v == CONTENT) {
 					v = fill;

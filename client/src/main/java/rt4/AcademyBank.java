@@ -21,7 +21,7 @@ public final class AcademyBank {
 	public static final int BANK = 762, SIDE = 763;
 	private static final int ROOT = 61; // the bank's root layer
 	private static final int GRID = 73, BANK_INV = 95, BACKPACK_INV = 93;
-	private static final int SEARCH_GRID = 102, GRID_SCROLLBAR = 95, GRID_HEIGHT = 197; // 530's grid was 205 tall, against the bar
+	private static final int SEARCH_GRID = 102, GRID_SCROLLBAR = 95, GRID_HEIGHT = 197 - AcademyBank.LIFT; // 530's grid was 205 tall, against the bar
 	private static final int VARP_LAST_X = 1249; // the item grid (its items are created components), the bank's inventory
 	private static final int ARRANGE = 14, NOTE = 16, BOB = 18, SEARCH = 20; // 530's buttons, each face then icon
 	// components the client adds; the world knows these ids (BankInterface)
@@ -42,12 +42,14 @@ public final class AcademyBank {
 	private static final int FACE = 170, FACE_SELECTED = 179, INSERT = 2820, NOTED = 2822;
 	private static final int SEARCH_ICON = 1043, DEPOSIT_INV = 1041, DEPOSIT_WORN = 1042, LOCK = 1342;
 	static final int BAR_Y = 287; // 530's button row
-	// the bar's faces: OSRS's 36 px face cut to FACE_W x FACE_H (its 3 px edges and middle), each inside the lighter band
-	// 530 draws behind the bar (BAND_TOP to BAND_BOTTOM, its light edge rows included) with two of the band's rows clear
-	// above and below, centred in its 36 px place; the window and the band keep 530's size. Icons are scaled to the face (fit).
-	static final int BAND_TOP = BAR_Y + 2, BAND_BOTTOM = BAR_Y + 32, FACE_W = 30, FACE_H = 25, BAR_TOP = BAND_TOP + 3;
-	// 530's own beast of burden icon: 35 x 35, drawn in about its middle 23 x 20, so at this size its drawing is inside the bevel
-	private static final int OWN_ICON = 27;
+	// the bar as OSRS's bottom row: its whole 36 px faces with their icons at their own size, in the band of the window's
+	// background under 530's shading behind the grid, made LIFT rows taller (the shading's bottom, the line over the band,
+	// the rule and the grid's bottom LIFT higher; the window keeps 530's size), so each face has two rows clear above and below
+	static final int LIFT = 11, BAND_TOP = BAR_Y + 2 - LIFT, BAND_BOTTOM = BAR_Y + 32, FACE_W = 36, FACE_H = 36, BAR_TOP = BAND_TOP + 3;
+	static final int RULE_Y = BAR_Y - 4 - LIFT; // the rule between the items and the bar
+	private static final int LINE = 12; // 530's line over the band (sprite 1074): LIFT higher
+	private static final int[] SHADES = {2, 3}; // 530's shading behind the grid, whose bottom is the band's top: LIFT shorter
+	private static final int OWN_ICON = 35; // 530's own beast of burden icon, at its own size
 	private static final int FACE_SMALL = 31812, FACE_SMALL_SELECTED = 31813;
 	// OSRS's x for each button (interface 12, +2 for 762's window being 2 px right of OSRS's)
 	private static final int X_ARRANGE = 21, X_NOTE = 58, X_QTY = 101, QTY_STEP = 37, X_SEARCH = 292, X_PLACEHOLDERS = 342;
@@ -56,7 +58,7 @@ public final class AcademyBank {
 	/** Resizable mode: the window this much wider than 530's 488 (a player's proposal, option C). */
 	static final int WIDE = 74;
 	// fixed mode's slimmer quantity buttons: 30 px places, OSRS's faces cut to NARROW_FACE x FACE_H (made here)
-	private static final int FACE_NARROW = 31802, FACE_NARROW_SELECTED = 31803, NARROW = 30, NARROW_FACE = 26;
+	private static final int FACE_NARROW = 31802, FACE_NARROW_SELECTED = 31803, NARROW = 30, NARROW_FACE = 30;
 
 	/**
 	 * Where the bar's buttons, the potion storage and Show worn items go, and how far apart the top tabs are. Resizable
@@ -151,12 +153,12 @@ public final class AcademyBank {
 		add.add(icon(X_PLACEHOLDERS, LOCK));
 		add.add(icon(X_DEPOSIT_INV, DEPOSIT_INV));
 		add.add(icon(X_DEPOSIT_WORN, DEPOSIT_WORN));
-		Component rule = component(3, 19, BAR_Y - 4, 474, 1); // between the items and the bar
+		Component rule = component(3, 19, RULE_Y, 474, 1); // between the items and the bar
 		rule.color = 0x2e2b23;
 		rule.filled = true;
 		add.add(rule);
 		for (int x : LINES) {
-			Component line = component(3, x, BAR_Y + 4, 1, 28);
+			Component line = component(3, x, BAR_TOP + 2, 1, FACE_H - 4);
 			line.color = 0x2e2b23; // OSRS's separator
 			line.filled = true;
 			add.add(line);
@@ -212,9 +214,12 @@ public final class AcademyBank {
 		return c;
 	}
 
-	/** An icon [w] x [h] scaled, its shape kept, to fit inside a bar face's 3 px bevel: {width, height}. */
+	/** An icon [w] x [h] at its own size, or scaled, its shape kept, to fit inside a bar face's 3 px bevel: {width, height}. */
 	static int[] fit(int w, int h) {
 		int boxW = FACE_W - 6, boxH = FACE_H - 6;
+		if (w <= boxW && h <= boxH) {
+			return new int[] {w, h};
+		}
 		return w * boxH > h * boxW ? new int[] {boxW, Math.max(1, h * boxW / w)} : new int[] {Math.max(1, w * boxH / h), boxH};
 	}
 
@@ -630,8 +635,9 @@ public final class AcademyBank {
 		return false;
 	}
 
-	/** The extra height on the bank's own components: what grows taller, what moves down with the bottom. */
-	private static void stretch(Component[] all) {
+	/** The extra height on the bank's own components: what grows taller, what moves down with the bottom; with the bar, its band LIFT taller. */
+	private static void stretch(Component[] all, boolean bar) {
+		int lift = bar ? LIFT : 0;
 		if (origY == null || origY.length > all.length) { // longer: AcademyBankWorn's components follow these
 			return; // recorded when 762 loads (its decoded layout)
 		}
@@ -643,6 +649,14 @@ public final class AcademyBank {
 		for (int i : SHIFTS) {
 			if (all[i] != null) {
 				all[i].y = all[i].baseY = origY[i] + grow;
+			}
+		}
+		if (all[LINE] != null) {
+			all[LINE].y = all[LINE].baseY = origY[LINE] - lift + grow;
+		}
+		for (int i : SHADES) {
+			if (all[i] != null) {
+				all[i].height = all[i].baseHeight = origH[i] - lift + grow;
 			}
 		}
 		for (int i = first; i < origY.length; i++) { // the bar's own components
@@ -787,7 +801,7 @@ public final class AcademyBank {
 		if (!bar) {
 			grow = 0; // 530's own bank keeps its size
 		}
-		stretch(all);
+		stretch(all, bar);
 		if (!bar) {
 			layout(all, WIDE_LAYOUT); // the top tabs as 530 drew them (the bar's own are hidden)
 			return;

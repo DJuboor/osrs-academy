@@ -116,6 +116,45 @@ public class AcademyBankPresetsTest {
 		}
 	}
 
+	/** The tabs belong to the bank's root, so they go wherever the window is placed, widened or dragged. */
+	@Test
+	public void theTabsAreTheBankRootsOwn() {
+		Component[][] saved = InterfaceList.components;
+		InterfaceList.components = new Component[1000][];
+		try {
+			AcademyOsrsUi u = new AcademyOsrsUi(AcademyBankWorn.BANK, new Component[0], 0, 2000);
+			Component bank = u.layer(null, 0, 0, 512, 334);
+			AcademyBankPresets.build(u, bank);
+			u.finish();
+			for (int i = 0; i < AcademyBankPresets.COUNT; i++) {
+				Component c = u.all[AcademyBankPresets.TAB + i];
+				while (c.overlayer != -1 && c != bank) {
+					c = u.all[c.overlayer & 0xFFFF];
+				}
+				assertTrue("tab " + i + " under the bank's root", c == bank);
+			}
+		} finally {
+			InterfaceList.components = saved;
+		}
+	}
+
+	/** Like OSRS's side tabs: inside the frame's left column, from just under the top tabs down, each at most 40 long. */
+	@Test
+	public void theTabsRunDownTheFramesLeftColumnFromUnderTheTopTabs() {
+		for (int grow : new int[] {0, 60, 300}) {
+			int[][] tabs = AcademyBankPresets.tabs(grow);
+			assertEquals(AcademyBankPresets.GRID_TOP + 1, tabs[0][1]);
+			for (int[] t : tabs) {
+				assertEquals(AcademyBankPresets.INNER_X, t[0]);
+				assertEquals(AcademyBankPresets.IN_DEPTH, t[2]);
+				assertTrue("grow " + grow + ": " + t[3] + " long", t[3] >= 30 && t[3] <= AcademyBankPresets.TAB_LEN);
+			}
+			int[] last = tabs[AcademyBankPresets.COUNT - 1];
+			assertTrue("grow " + grow + ": above the bar", last[1] + last[3] <= AcademyBank.RULE_Y + grow);
+		}
+		assertEquals("room for their whole length", AcademyBankPresets.TAB_LEN, AcademyBankPresets.tabs(60)[0][3]);
+	}
+
 	/** A preset's preview fills 530's window (473 x 277 inside its frame) beside the tabs, with a margin each side: the
 	 *  worn items as OSRS's worn-equipment screen with the buttons under them, the inventory, the pouch. */
 	@Test
