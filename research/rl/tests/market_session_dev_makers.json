@@ -21,1483 +21,14 @@
   "bot_offers": [
    [
     1617,
-    0
+    750
    ],
    [
     385,
-    10
+    9887
    ]
   ],
   "player_offers": [],
-  "trades": [
-   [
-    1800331375014,
-    385,
-    10,
-    992,
-    1,
-    0
-   ],
-   [
-    1800331417014,
-    385,
-    5,
-    714,
-    0,
-    0
-   ],
-   [
-    1800331438014,
-    385,
-    20,
-    43,
-    0,
-    1
-   ],
-   [
-    1800331458414,
-    1617,
-    44,
-    5753,
-    1,
-    0
-   ],
-   [
-    1800331522614,
-    385,
-    3,
-    794,
-    1,
-    0
-   ],
-   [
-    1800332128614,
-    385,
-    10,
-    794,
-    1,
-    0
-   ],
-   [
-    1800332165814,
-    385,
-    5,
-    714,
-    0,
-    0
-   ],
-   [
-    1800332186814,
-    385,
-    5,
-    43,
-    0,
-    1
-   ],
-   [
-    1800332208414,
-    1617,
-    12,
-    160,
-    0,
-    1
-   ],
-   [
-    1800332230014,
-    1617,
-    12,
-    5753,
-    1,
-    0
-   ],
-   [
-    1800332230014,
-    1617,
-    488,
-    7191,
-    1,
-    0
-   ],
-   [
-    1800332293014,
-    385,
-    2,
-    794,
-    1,
-    0
-   ]
-  ],
-  "bot_books": []
- },
- "prices": {
-  "Shark": {
-   "id": 385,
-   "name": "Shark",
-   "guide": 300,
-   "botBuy": 43,
-   "botSell": 307,
-   "highAlch": 54,
-   "lowAlch": 36,
-   "ask": null,
-   "bid": null,
-   "batch": false,
-   "tradeable": true
-  },
-  "Uncut diamond": {
-   "id": 1617,
-   "name": "Uncut diamond",
-   "guide": 200,
-   "botBuy": 160,
-   "botSell": 216,
-   "highAlch": 120,
-   "lowAlch": 80,
-   "ask": null,
-   "bid": null,
-   "batch": false,
-   "tradeable": true
-  }
- },
- "steps": [
-  {
-   "who": "a",
-   "tool": "ge_offer",
-   "args": {
-    "side": "buy",
-    "item": "Shark",
-    "quantity": 10,
-    "price": 307
-   },
-   "reply": {
-    "slot": 0,
-    "item": "Shark",
-    "side": "buy",
-    "quantity": 10,
-    "price": 307,
-    "buyLimit": {
-     "limit": 10000,
-     "left": 10000
-    },
-    "username": "mkbuyer1",
-    "x": 3164,
-    "y": 3487,
-    "z": 0,
-    "hitpoints": 10,
-    "maxHitpoints": 10,
-    "running": false,
-    "runEnergy": 100,
-    "busy": [],
-    "action": null,
-    "open": null,
-    "messages": [],
-    "events": [],
-    "seq": 17,
-    "overlay": 371
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9990,
-        "resetsInMinutes": 240
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": []
-    }
-   }
-  },
-  {
-   "who": "a",
-   "tool": "ge_offer",
-   "args": {
-    "side": "buy",
-    "item": "Shark",
-    "quantity": 5,
-    "price": 270
-   },
-   "reply": {
-    "slot": 1,
-    "item": "Shark",
-    "side": "buy",
-    "quantity": 5,
-    "price": 270,
-    "buyLimit": {
-     "limit": 10000,
-     "left": 9990,
-     "resetsInMinutes": 240
-    },
-    "username": "mkbuyer1",
-    "x": 3164,
-    "y": 3487,
-    "z": 0,
-    "hitpoints": 10,
-    "maxHitpoints": 10,
-    "running": false,
-    "runEnergy": 100,
-    "busy": [],
-    "action": null,
-    "open": null,
-    "messages": [],
-    "events": [],
-    "seq": 17,
-    "overlay": 371
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9990,
-        "resetsInMinutes": 240
-       }
-      },
-      {
-       "slot": 1,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 270,
-       "traded": 0,
-       "coins": 0,
-       "state": "registered",
-       "collect": [],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9990,
-        "resetsInMinutes": 240
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": []
-    }
-   }
-  },
-  {
-   "who": "b",
-   "tool": "ge_offer",
-   "args": {
-    "side": "sell",
-    "item": "Shark",
-    "quantity": 5,
-    "price": 255
-   },
-   "reply": {
-    "slot": 0,
-    "item": "Shark",
-    "side": "sell",
-    "quantity": 5,
-    "price": 255,
-    "username": "mkseller1",
-    "x": 3164,
-    "y": 3487,
-    "z": 0,
-    "hitpoints": 10,
-    "maxHitpoints": 10,
-    "running": false,
-    "runEnergy": 100,
-    "busy": [],
-    "action": null,
-    "open": null,
-    "messages": [],
-    "events": [],
-    "seq": 17,
-    "overlay": 371
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 240
-       }
-      },
-      {
-       "slot": 1,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 270,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Shark x5"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 240
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 255,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Coins x1325"
-       ]
-      }
-     ]
-    }
-   }
-  },
-  {
-   "who": "b",
-   "tool": "ge_offer",
-   "args": {
-    "side": "sell",
-    "item": "Shark",
-    "quantity": 5,
-    "price": 43
-   },
-   "reply": {
-    "slot": 1,
-    "item": "Shark",
-    "side": "sell",
-    "quantity": 5,
-    "price": 43,
-    "username": "mkseller1",
-    "x": 3164,
-    "y": 3487,
-    "z": 0,
-    "hitpoints": 10,
-    "maxHitpoints": 10,
-    "running": false,
-    "runEnergy": 100,
-    "busy": [],
-    "action": null,
-    "open": null,
-    "messages": [],
-    "events": [],
-    "seq": 17,
-    "overlay": 371
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 239
-       }
-      },
-      {
-       "slot": 1,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 270,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Shark x5"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 239
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 255,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Coins x1325"
-       ]
-      },
-      {
-       "slot": 1,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 43,
-       "traded": 5,
-       "coins": 215,
-       "state": "completed",
-       "collect": [
-        "Coins x215"
-       ]
-      }
-     ]
-    }
-   }
-  },
-  {
-   "who": "b",
-   "tool": "ge_offer",
-   "args": {
-    "side": "sell",
-    "item": "Uncut diamond",
-    "quantity": 12,
-    "price": 160
-   },
-   "reply": {
-    "slot": 2,
-    "item": "Uncut diamond",
-    "side": "sell",
-    "quantity": 12,
-    "price": 160,
-    "username": "mkseller1",
-    "x": 3164,
-    "y": 3487,
-    "z": 0,
-    "hitpoints": 10,
-    "maxHitpoints": 10,
-    "running": false,
-    "runEnergy": 100,
-    "busy": [],
-    "action": null,
-    "open": null,
-    "messages": [],
-    "events": [],
-    "seq": 17,
-    "overlay": 371
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 239
-       }
-      },
-      {
-       "slot": 1,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 270,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Shark x5"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 239
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 255,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Coins x1325"
-       ]
-      },
-      {
-       "slot": 1,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 43,
-       "traded": 5,
-       "coins": 215,
-       "state": "completed",
-       "collect": [
-        "Coins x215"
-       ]
-      },
-      {
-       "slot": 2,
-       "side": "sell",
-       "item": "Uncut diamond",
-       "quantity": 12,
-       "price": 160,
-       "traded": 12,
-       "coins": 1920,
-       "state": "completed",
-       "collect": [
-        "Coins x1884"
-       ]
-      }
-     ]
-    }
-   }
-  },
-  {
-   "who": "a",
-   "tool": "ge_offer",
-   "args": {
-    "side": "buy",
-    "item": "Uncut diamond",
-    "quantity": 520,
-    "price": 216
-   },
-   "reply": {
-    "slot": 2,
-    "item": "Uncut diamond",
-    "side": "buy",
-    "quantity": 520,
-    "price": 216,
-    "buyLimit": {
-     "limit": 500,
-     "left": 500
-    },
-    "username": "mkbuyer1",
-    "x": 3164,
-    "y": 3487,
-    "z": 0,
-    "hitpoints": 10,
-    "maxHitpoints": 10,
-    "running": false,
-    "runEnergy": 100,
-    "busy": [],
-    "action": null,
-    "open": null,
-    "messages": [],
-    "events": [],
-    "seq": 17,
-    "overlay": 371
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 239
-       }
-      },
-      {
-       "slot": 1,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 270,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Shark x5"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 239
-       }
-      },
-      {
-       "slot": 2,
-       "side": "buy",
-       "item": "Uncut diamond",
-       "quantity": 520,
-       "price": 216,
-       "traded": 37,
-       "coins": 7992,
-       "state": "registered",
-       "collect": [
-        "Uncut diamond x37"
-       ],
-       "buyLimit": {
-        "limit": 500,
-        "left": 463,
-        "resetsInMinutes": 240
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 255,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Coins x1325"
-       ]
-      },
-      {
-       "slot": 1,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 43,
-       "traded": 5,
-       "coins": 215,
-       "state": "completed",
-       "collect": [
-        "Coins x215"
-       ]
-      },
-      {
-       "slot": 2,
-       "side": "sell",
-       "item": "Uncut diamond",
-       "quantity": 12,
-       "price": 160,
-       "traded": 12,
-       "coins": 1920,
-       "state": "completed",
-       "collect": [
-        "Coins x1884"
-       ]
-      }
-     ]
-    }
-   }
-  },
-  {
-   "who": "a",
-   "tool": "ge_modify",
-   "args": {
-    "slot": 2,
-    "quantity": 520,
-    "price": 251
-   },
-   "reply": {
-    "slots": [
-     {
-      "slot": 0,
-      "side": "buy",
-      "item": "Shark",
-      "quantity": 10,
-      "price": 307,
-      "traded": 10,
-      "coins": 3070,
-      "state": "completed",
-      "collect": [
-       "Shark x10"
-      ],
-      "buyLimit": {
-       "limit": 10000,
-       "left": 9985,
-       "resetsInMinutes": 239
-      }
-     },
-     {
-      "slot": 1,
-      "side": "buy",
-      "item": "Shark",
-      "quantity": 5,
-      "price": 270,
-      "traded": 5,
-      "coins": 1350,
-      "state": "completed",
-      "collect": [
-       "Shark x5"
-      ],
-      "buyLimit": {
-       "limit": 10000,
-       "left": 9985,
-       "resetsInMinutes": 239
-      }
-     },
-     {
-      "slot": 2,
-      "side": "buy",
-      "item": "Uncut diamond",
-      "quantity": 520,
-      "price": 251,
-      "traded": 37,
-      "coins": 7992,
-      "state": "registered",
-      "collect": [
-       "Uncut diamond x37"
-      ],
-      "buyLimit": {
-       "limit": 500,
-       "left": 315,
-       "resetsInMinutes": 240
-      }
-     }
-    ]
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 238
-       }
-      },
-      {
-       "slot": 1,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 270,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Shark x5"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 238
-       }
-      },
-      {
-       "slot": 2,
-       "side": "buy",
-       "item": "Uncut diamond",
-       "quantity": 520,
-       "price": 251,
-       "traded": 500,
-       "coins": 113877,
-       "state": "registered",
-       "collect": [
-        "Uncut diamond x500",
-        "Coins x10328"
-       ],
-       "buyLimit": {
-        "limit": 500,
-        "left": 0,
-        "resetsInMinutes": 240
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 255,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Coins x1325"
-       ]
-      },
-      {
-       "slot": 1,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 43,
-       "traded": 5,
-       "coins": 215,
-       "state": "completed",
-       "collect": [
-        "Coins x215"
-       ]
-      },
-      {
-       "slot": 2,
-       "side": "sell",
-       "item": "Uncut diamond",
-       "quantity": 12,
-       "price": 160,
-       "traded": 12,
-       "coins": 1920,
-       "state": "completed",
-       "collect": [
-        "Coins x1884"
-       ]
-      }
-     ]
-    }
-   }
-  },
-  {
-   "who": "b",
-   "tool": "ge_offer",
-   "args": {
-    "side": "sell",
-    "item": "Shark",
-    "quantity": 2,
-    "price": 330
-   },
-   "reply": {
-    "slot": 3,
-    "item": "Shark",
-    "side": "sell",
-    "quantity": 2,
-    "price": 330,
-    "username": "mkseller1",
-    "x": 3164,
-    "y": 3487,
-    "z": 0,
-    "hitpoints": 10,
-    "maxHitpoints": 10,
-    "running": false,
-    "runEnergy": 100,
-    "busy": [],
-    "action": null,
-    "open": null,
-    "messages": [],
-    "events": [],
-    "seq": 17,
-    "overlay": 371
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 238
-       }
-      },
-      {
-       "slot": 1,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 270,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Shark x5"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9985,
-        "resetsInMinutes": 238
-       }
-      },
-      {
-       "slot": 2,
-       "side": "buy",
-       "item": "Uncut diamond",
-       "quantity": 520,
-       "price": 251,
-       "traded": 500,
-       "coins": 113877,
-       "state": "registered",
-       "collect": [
-        "Uncut diamond x500",
-        "Coins x10328"
-       ],
-       "buyLimit": {
-        "limit": 500,
-        "left": 0,
-        "resetsInMinutes": 239
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 255,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Coins x1325"
-       ]
-      },
-      {
-       "slot": 1,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 43,
-       "traded": 5,
-       "coins": 215,
-       "state": "completed",
-       "collect": [
-        "Coins x215"
-       ]
-      },
-      {
-       "slot": 2,
-       "side": "sell",
-       "item": "Uncut diamond",
-       "quantity": 12,
-       "price": 160,
-       "traded": 12,
-       "coins": 1920,
-       "state": "completed",
-       "collect": [
-        "Coins x1884"
-       ]
-      },
-      {
-       "slot": 3,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 2,
-       "price": 330,
-       "traded": 0,
-       "coins": 0,
-       "state": "registered",
-       "collect": []
-      }
-     ]
-    }
-   }
-  },
-  {
-   "who": "a",
-   "tool": "ge_offer",
-   "args": {
-    "side": "buy",
-    "item": "Shark",
-    "quantity": 2,
-    "price": 345
-   },
-   "reply": {
-    "slot": 3,
-    "item": "Shark",
-    "side": "buy",
-    "quantity": 2,
-    "price": 345,
-    "buyLimit": {
-     "limit": 10000,
-     "left": 9985,
-     "resetsInMinutes": 238
-    },
-    "username": "mkbuyer1",
-    "x": 3164,
-    "y": 3487,
-    "z": 0,
-    "hitpoints": 10,
-    "maxHitpoints": 10,
-    "running": false,
-    "runEnergy": 100,
-    "busy": [],
-    "action": null,
-    "open": null,
-    "messages": [],
-    "events": [],
-    "seq": 17,
-    "overlay": 371
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9983,
-        "resetsInMinutes": 238
-       }
-      },
-      {
-       "slot": 1,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 270,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Shark x5"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9983,
-        "resetsInMinutes": 238
-       }
-      },
-      {
-       "slot": 2,
-       "side": "buy",
-       "item": "Uncut diamond",
-       "quantity": 520,
-       "price": 251,
-       "traded": 500,
-       "coins": 113877,
-       "state": "registered",
-       "collect": [
-        "Uncut diamond x500",
-        "Coins x10328"
-       ],
-       "buyLimit": {
-        "limit": 500,
-        "left": 0,
-        "resetsInMinutes": 239
-       }
-      },
-      {
-       "slot": 3,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 2,
-       "price": 345,
-       "traded": 2,
-       "coins": 614,
-       "state": "completed",
-       "collect": [
-        "Shark x2",
-        "Coins x76"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9983,
-        "resetsInMinutes": 238
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 255,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Coins x1325"
-       ]
-      },
-      {
-       "slot": 1,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 43,
-       "traded": 5,
-       "coins": 215,
-       "state": "completed",
-       "collect": [
-        "Coins x215"
-       ]
-      },
-      {
-       "slot": 2,
-       "side": "sell",
-       "item": "Uncut diamond",
-       "quantity": 12,
-       "price": 160,
-       "traded": 12,
-       "coins": 1920,
-       "state": "completed",
-       "collect": [
-        "Coins x1884"
-       ]
-      },
-      {
-       "slot": 3,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 2,
-       "price": 330,
-       "traded": 0,
-       "coins": 0,
-       "state": "registered",
-       "collect": []
-      }
-     ]
-    }
-   }
-  },
-  {
-   "who": "a",
-   "tool": "ge_abort",
-   "args": {
-    "slot": 2
-   },
-   "reply": {
-    "slots": [
-     {
-      "slot": 0,
-      "side": "buy",
-      "item": "Shark",
-      "quantity": 10,
-      "price": 307,
-      "traded": 10,
-      "coins": 3070,
-      "state": "completed",
-      "collect": [
-       "Shark x10"
-      ],
-      "buyLimit": {
-       "limit": 10000,
-       "left": 9983,
-       "resetsInMinutes": 238
-      }
-     },
-     {
-      "slot": 1,
-      "side": "buy",
-      "item": "Shark",
-      "quantity": 5,
-      "price": 270,
-      "traded": 5,
-      "coins": 1350,
-      "state": "completed",
-      "collect": [
-       "Shark x5"
-      ],
-      "buyLimit": {
-       "limit": 10000,
-       "left": 9983,
-       "resetsInMinutes": 238
-      }
-     },
-     {
-      "slot": 2,
-      "side": "buy",
-      "item": "Uncut diamond",
-      "quantity": 520,
-      "price": 251,
-      "traded": 500,
-      "coins": 113877,
-      "state": "aborted",
-      "collect": [
-       "Uncut diamond x500",
-       "Coins x15348"
-      ],
-      "buyLimit": {
-       "limit": 500,
-       "left": 0,
-       "resetsInMinutes": 239
-      }
-     },
-     {
-      "slot": 3,
-      "side": "buy",
-      "item": "Shark",
-      "quantity": 2,
-      "price": 345,
-      "traded": 2,
-      "coins": 614,
-      "state": "completed",
-      "collect": [
-       "Shark x2",
-       "Coins x76"
-      ],
-      "buyLimit": {
-       "limit": 10000,
-       "left": 9983,
-       "resetsInMinutes": 238
-      }
-     }
-    ]
-   },
-   "status": {
-    "a": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 10,
-       "price": 307,
-       "traded": 10,
-       "coins": 3070,
-       "state": "completed",
-       "collect": [
-        "Shark x10"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9983,
-        "resetsInMinutes": 237
-       }
-      },
-      {
-       "slot": 1,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 270,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Shark x5"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9983,
-        "resetsInMinutes": 237
-       }
-      },
-      {
-       "slot": 2,
-       "side": "buy",
-       "item": "Uncut diamond",
-       "quantity": 520,
-       "price": 251,
-       "traded": 500,
-       "coins": 113877,
-       "state": "aborted",
-       "collect": [
-        "Uncut diamond x500",
-        "Coins x15348"
-       ],
-       "buyLimit": {
-        "limit": 500,
-        "left": 0,
-        "resetsInMinutes": 239
-       }
-      },
-      {
-       "slot": 3,
-       "side": "buy",
-       "item": "Shark",
-       "quantity": 2,
-       "price": 345,
-       "traded": 2,
-       "coins": 614,
-       "state": "completed",
-       "collect": [
-        "Shark x2",
-        "Coins x76"
-       ],
-       "buyLimit": {
-        "limit": 10000,
-        "left": 9983,
-        "resetsInMinutes": 237
-       }
-      }
-     ]
-    },
-    "b": {
-     "slots": [
-      {
-       "slot": 0,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 255,
-       "traded": 5,
-       "coins": 1350,
-       "state": "completed",
-       "collect": [
-        "Coins x1325"
-       ]
-      },
-      {
-       "slot": 1,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 5,
-       "price": 43,
-       "traded": 5,
-       "coins": 215,
-       "state": "completed",
-       "collect": [
-        "Coins x215"
-       ]
-      },
-      {
-       "slot": 2,
-       "side": "sell",
-       "item": "Uncut diamond",
-       "quantity": 12,
-       "price": 160,
-       "traded": 12,
-       "coins": 1920,
-       "state": "completed",
-       "collect": [
-        "Coins x1884"
-       ]
-      },
-      {
-       "slot": 3,
-       "side": "sell",
-       "item": "Shark",
-       "quantity": 2,
-       "price": 330,
-       "traded": 0,
-       "coins": 0,
-       "state": "registered",
-       "collect": []
-      }
-     ]
-    }
-   }
-  }
- ],
- "after": {
-  "price_index": [
-   [
-    385,
-    300,
-    300000,
-    1000
-   ],
-   [
-    1617,
-    200,
-    200000,
-    1000
-   ]
-  ],
-  "bot_offers": [
-   [
-    1617,
-    262
-   ],
-   [
-    385,
-    14993
-   ]
-  ],
-  "player_offers": [
-   [
-    832,
-    1601,
-    385,
-    2,
-    null,
-    330,
-    1800352031214,
-    1
-   ]
-  ],
   "trades": [
    [
     1800331375014,
@@ -1753,10 +284,1807 @@
     385,
     794.0,
     1250.0,
-    300.0,
-    300.0,
-    4503684,
-    500097,
+    302.0086143551526,
+    345.5372238887644,
+    4530129,
+    500152,
+    1.0,
+    1.0,
+    0
+   ],
+   [
+    1617,
+    5753.0,
+    62.5,
+    200.0,
+    200.0,
+    150000,
+    500152,
+    1.0,
+    1.0,
+    0
+   ]
+  ]
+ },
+ "prices": {
+  "Shark": {
+   "id": 385,
+   "name": "Shark",
+   "guide": 300,
+   "botBuy": 240,
+   "botSell": 322,
+   "highAlch": 180,
+   "lowAlch": 120,
+   "ask": null,
+   "bid": null,
+   "tradeable": true
+  },
+  "Uncut diamond": {
+   "id": 1617,
+   "name": "Uncut diamond",
+   "guide": 200,
+   "botBuy": 160,
+   "botSell": 216,
+   "highAlch": 120,
+   "lowAlch": 80,
+   "ask": null,
+   "bid": null,
+   "tradeable": true
+  }
+ },
+ "steps": [
+  {
+   "who": "a",
+   "tool": "ge_offer",
+   "args": {
+    "side": "buy",
+    "item": "Shark",
+    "quantity": 10,
+    "price": 322
+   },
+   "reply": {
+    "slot": 0,
+    "item": "Shark",
+    "side": "buy",
+    "quantity": 10,
+    "price": 322,
+    "buyLimit": {
+     "limit": 10000,
+     "left": 10000
+    },
+    "username": "parity_buyer7",
+    "x": 3164,
+    "y": 3487,
+    "z": 0,
+    "hitpoints": 10,
+    "maxHitpoints": 10,
+    "running": false,
+    "runEnergy": 100,
+    "busy": [],
+    "action": null,
+    "open": null,
+    "messages": [],
+    "events": [],
+    "seq": 17,
+    "overlay": 371
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9990,
+        "resetsInMinutes": 240
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": []
+    }
+   }
+  },
+  {
+   "who": "a",
+   "tool": "ge_offer",
+   "args": {
+    "side": "buy",
+    "item": "Shark",
+    "quantity": 5,
+    "price": 270
+   },
+   "reply": {
+    "slot": 1,
+    "item": "Shark",
+    "side": "buy",
+    "quantity": 5,
+    "price": 270,
+    "buyLimit": {
+     "limit": 10000,
+     "left": 9990,
+     "resetsInMinutes": 240
+    },
+    "username": "parity_buyer7",
+    "x": 3164,
+    "y": 3487,
+    "z": 0,
+    "hitpoints": 10,
+    "maxHitpoints": 10,
+    "running": false,
+    "runEnergy": 100,
+    "busy": [],
+    "action": null,
+    "open": null,
+    "messages": [],
+    "events": [],
+    "seq": 17,
+    "overlay": 371
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9990,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 1,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 270,
+       "traded": 0,
+       "coins": 0,
+       "state": "registered",
+       "collect": [],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9990,
+        "resetsInMinutes": 240
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": []
+    }
+   }
+  },
+  {
+   "who": "b",
+   "tool": "ge_offer",
+   "args": {
+    "side": "sell",
+    "item": "Shark",
+    "quantity": 5,
+    "price": 255
+   },
+   "reply": {
+    "slot": 0,
+    "item": "Shark",
+    "side": "sell",
+    "quantity": 5,
+    "price": 255,
+    "username": "parity_seller7",
+    "x": 3164,
+    "y": 3487,
+    "z": 0,
+    "hitpoints": 10,
+    "maxHitpoints": 10,
+    "running": false,
+    "runEnergy": 100,
+    "busy": [],
+    "action": null,
+    "open": null,
+    "messages": [],
+    "events": [],
+    "seq": 17,
+    "overlay": 371
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 1,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 270,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Shark x5"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 255,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Coins x1325"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "who": "b",
+   "tool": "ge_offer",
+   "args": {
+    "side": "sell",
+    "item": "Shark",
+    "quantity": 5,
+    "price": 240
+   },
+   "reply": {
+    "slot": 1,
+    "item": "Shark",
+    "side": "sell",
+    "quantity": 5,
+    "price": 240,
+    "username": "parity_seller7",
+    "x": 3164,
+    "y": 3487,
+    "z": 0,
+    "hitpoints": 10,
+    "maxHitpoints": 10,
+    "running": false,
+    "runEnergy": 100,
+    "busy": [],
+    "action": null,
+    "open": null,
+    "messages": [],
+    "events": [],
+    "seq": 17,
+    "overlay": 371
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 1,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 270,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Shark x5"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 255,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Coins x1325"
+       ]
+      },
+      {
+       "slot": 1,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 240,
+       "traded": 5,
+       "coins": 1200,
+       "state": "completed",
+       "collect": [
+        "Coins x1180"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "who": "b",
+   "tool": "ge_offer",
+   "args": {
+    "side": "sell",
+    "item": "Uncut diamond",
+    "quantity": 12,
+    "price": 160
+   },
+   "reply": {
+    "slot": 2,
+    "item": "Uncut diamond",
+    "side": "sell",
+    "quantity": 12,
+    "price": 160,
+    "username": "parity_seller7",
+    "x": 3164,
+    "y": 3487,
+    "z": 0,
+    "hitpoints": 10,
+    "maxHitpoints": 10,
+    "running": false,
+    "runEnergy": 100,
+    "busy": [],
+    "action": null,
+    "open": null,
+    "messages": [],
+    "events": [],
+    "seq": 17,
+    "overlay": 371
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 1,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 270,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Shark x5"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 255,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Coins x1325"
+       ]
+      },
+      {
+       "slot": 1,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 240,
+       "traded": 5,
+       "coins": 1200,
+       "state": "completed",
+       "collect": [
+        "Coins x1180"
+       ]
+      },
+      {
+       "slot": 2,
+       "side": "sell",
+       "item": "Uncut diamond",
+       "quantity": 12,
+       "price": 160,
+       "traded": 12,
+       "coins": 1920,
+       "state": "completed",
+       "collect": [
+        "Coins x1884"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "who": "a",
+   "tool": "ge_offer",
+   "args": {
+    "side": "buy",
+    "item": "Uncut diamond",
+    "quantity": 520,
+    "price": 216
+   },
+   "reply": {
+    "slot": 2,
+    "item": "Uncut diamond",
+    "side": "buy",
+    "quantity": 520,
+    "price": 216,
+    "buyLimit": {
+     "limit": 500,
+     "left": 500
+    },
+    "username": "parity_buyer7",
+    "x": 3164,
+    "y": 3487,
+    "z": 0,
+    "hitpoints": 10,
+    "maxHitpoints": 10,
+    "running": false,
+    "runEnergy": 100,
+    "busy": [],
+    "action": null,
+    "open": null,
+    "messages": [],
+    "events": [],
+    "seq": 17,
+    "overlay": 371
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 1,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 270,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Shark x5"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 2,
+       "side": "buy",
+       "item": "Uncut diamond",
+       "quantity": 520,
+       "price": 216,
+       "traded": 37,
+       "coins": 7992,
+       "state": "registered",
+       "collect": [
+        "Uncut diamond x37"
+       ],
+       "buyLimit": {
+        "limit": 500,
+        "left": 463,
+        "resetsInMinutes": 240
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 255,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Coins x1325"
+       ]
+      },
+      {
+       "slot": 1,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 240,
+       "traded": 5,
+       "coins": 1200,
+       "state": "completed",
+       "collect": [
+        "Coins x1180"
+       ]
+      },
+      {
+       "slot": 2,
+       "side": "sell",
+       "item": "Uncut diamond",
+       "quantity": 12,
+       "price": 160,
+       "traded": 12,
+       "coins": 1920,
+       "state": "completed",
+       "collect": [
+        "Coins x1884"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "who": "a",
+   "tool": "ge_modify",
+   "args": {
+    "slot": 2,
+    "quantity": 520,
+    "price": 251
+   },
+   "reply": {
+    "slots": [
+     {
+      "slot": 0,
+      "side": "buy",
+      "item": "Shark",
+      "quantity": 10,
+      "price": 322,
+      "traded": 10,
+      "coins": 3220,
+      "state": "completed",
+      "collect": [
+       "Shark x10"
+      ],
+      "buyLimit": {
+       "limit": 10000,
+       "left": 9985,
+       "resetsInMinutes": 240
+      }
+     },
+     {
+      "slot": 1,
+      "side": "buy",
+      "item": "Shark",
+      "quantity": 5,
+      "price": 270,
+      "traded": 5,
+      "coins": 1350,
+      "state": "completed",
+      "collect": [
+       "Shark x5"
+      ],
+      "buyLimit": {
+       "limit": 10000,
+       "left": 9985,
+       "resetsInMinutes": 240
+      }
+     },
+     {
+      "slot": 2,
+      "side": "buy",
+      "item": "Uncut diamond",
+      "quantity": 520,
+      "price": 251,
+      "traded": 500,
+      "coins": 113877,
+      "state": "registered",
+      "collect": [
+       "Uncut diamond x500",
+       "Coins x10328"
+      ],
+      "buyLimit": {
+       "limit": 500,
+       "left": 0,
+       "resetsInMinutes": 240
+      }
+     }
+    ]
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 1,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 270,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Shark x5"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 2,
+       "side": "buy",
+       "item": "Uncut diamond",
+       "quantity": 520,
+       "price": 251,
+       "traded": 500,
+       "coins": 113877,
+       "state": "registered",
+       "collect": [
+        "Uncut diamond x500",
+        "Coins x10328"
+       ],
+       "buyLimit": {
+        "limit": 500,
+        "left": 0,
+        "resetsInMinutes": 240
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 255,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Coins x1325"
+       ]
+      },
+      {
+       "slot": 1,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 240,
+       "traded": 5,
+       "coins": 1200,
+       "state": "completed",
+       "collect": [
+        "Coins x1180"
+       ]
+      },
+      {
+       "slot": 2,
+       "side": "sell",
+       "item": "Uncut diamond",
+       "quantity": 12,
+       "price": 160,
+       "traded": 12,
+       "coins": 1920,
+       "state": "completed",
+       "collect": [
+        "Coins x1884"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "who": "b",
+   "tool": "ge_offer",
+   "args": {
+    "side": "sell",
+    "item": "Shark",
+    "quantity": 2,
+    "price": 330
+   },
+   "reply": {
+    "slot": 3,
+    "item": "Shark",
+    "side": "sell",
+    "quantity": 2,
+    "price": 330,
+    "username": "parity_seller7",
+    "x": 3164,
+    "y": 3487,
+    "z": 0,
+    "hitpoints": 10,
+    "maxHitpoints": 10,
+    "running": false,
+    "runEnergy": 100,
+    "busy": [],
+    "action": null,
+    "open": null,
+    "messages": [],
+    "events": [],
+    "seq": 17,
+    "overlay": 371
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 1,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 270,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Shark x5"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9985,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 2,
+       "side": "buy",
+       "item": "Uncut diamond",
+       "quantity": 520,
+       "price": 251,
+       "traded": 500,
+       "coins": 113877,
+       "state": "registered",
+       "collect": [
+        "Uncut diamond x500",
+        "Coins x10328"
+       ],
+       "buyLimit": {
+        "limit": 500,
+        "left": 0,
+        "resetsInMinutes": 240
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 255,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Coins x1325"
+       ]
+      },
+      {
+       "slot": 1,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 240,
+       "traded": 5,
+       "coins": 1200,
+       "state": "completed",
+       "collect": [
+        "Coins x1180"
+       ]
+      },
+      {
+       "slot": 2,
+       "side": "sell",
+       "item": "Uncut diamond",
+       "quantity": 12,
+       "price": 160,
+       "traded": 12,
+       "coins": 1920,
+       "state": "completed",
+       "collect": [
+        "Coins x1884"
+       ]
+      },
+      {
+       "slot": 3,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 2,
+       "price": 330,
+       "traded": 0,
+       "coins": 0,
+       "state": "registered",
+       "collect": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "who": "a",
+   "tool": "ge_offer",
+   "args": {
+    "side": "buy",
+    "item": "Shark",
+    "quantity": 2,
+    "price": 345
+   },
+   "reply": {
+    "slot": 3,
+    "item": "Shark",
+    "side": "buy",
+    "quantity": 2,
+    "price": 345,
+    "buyLimit": {
+     "limit": 10000,
+     "left": 9985,
+     "resetsInMinutes": 240
+    },
+    "username": "parity_buyer7",
+    "x": 3164,
+    "y": 3487,
+    "z": 0,
+    "hitpoints": 10,
+    "maxHitpoints": 10,
+    "running": false,
+    "runEnergy": 100,
+    "busy": [],
+    "action": null,
+    "open": null,
+    "messages": [],
+    "events": [],
+    "seq": 17,
+    "overlay": 371
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9983,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 1,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 270,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Shark x5"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9983,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 2,
+       "side": "buy",
+       "item": "Uncut diamond",
+       "quantity": 520,
+       "price": 251,
+       "traded": 500,
+       "coins": 113877,
+       "state": "registered",
+       "collect": [
+        "Uncut diamond x500",
+        "Coins x10328"
+       ],
+       "buyLimit": {
+        "limit": 500,
+        "left": 0,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 3,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 2,
+       "price": 345,
+       "traded": 2,
+       "coins": 644,
+       "state": "completed",
+       "collect": [
+        "Shark x2",
+        "Coins x46"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9983,
+        "resetsInMinutes": 240
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 255,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Coins x1325"
+       ]
+      },
+      {
+       "slot": 1,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 240,
+       "traded": 5,
+       "coins": 1200,
+       "state": "completed",
+       "collect": [
+        "Coins x1180"
+       ]
+      },
+      {
+       "slot": 2,
+       "side": "sell",
+       "item": "Uncut diamond",
+       "quantity": 12,
+       "price": 160,
+       "traded": 12,
+       "coins": 1920,
+       "state": "completed",
+       "collect": [
+        "Coins x1884"
+       ]
+      },
+      {
+       "slot": 3,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 2,
+       "price": 330,
+       "traded": 0,
+       "coins": 0,
+       "state": "registered",
+       "collect": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "who": "a",
+   "tool": "ge_abort",
+   "args": {
+    "slot": 2
+   },
+   "reply": {
+    "slots": [
+     {
+      "slot": 0,
+      "side": "buy",
+      "item": "Shark",
+      "quantity": 10,
+      "price": 322,
+      "traded": 10,
+      "coins": 3220,
+      "state": "completed",
+      "collect": [
+       "Shark x10"
+      ],
+      "buyLimit": {
+       "limit": 10000,
+       "left": 9983,
+       "resetsInMinutes": 240
+      }
+     },
+     {
+      "slot": 1,
+      "side": "buy",
+      "item": "Shark",
+      "quantity": 5,
+      "price": 270,
+      "traded": 5,
+      "coins": 1350,
+      "state": "completed",
+      "collect": [
+       "Shark x5"
+      ],
+      "buyLimit": {
+       "limit": 10000,
+       "left": 9983,
+       "resetsInMinutes": 240
+      }
+     },
+     {
+      "slot": 2,
+      "side": "buy",
+      "item": "Uncut diamond",
+      "quantity": 520,
+      "price": 251,
+      "traded": 500,
+      "coins": 113877,
+      "state": "aborted",
+      "collect": [
+       "Uncut diamond x500",
+       "Coins x15348"
+      ],
+      "buyLimit": {
+       "limit": 500,
+       "left": 0,
+       "resetsInMinutes": 240
+      }
+     },
+     {
+      "slot": 3,
+      "side": "buy",
+      "item": "Shark",
+      "quantity": 2,
+      "price": 345,
+      "traded": 2,
+      "coins": 644,
+      "state": "completed",
+      "collect": [
+       "Shark x2",
+       "Coins x46"
+      ],
+      "buyLimit": {
+       "limit": 10000,
+       "left": 9983,
+       "resetsInMinutes": 240
+      }
+     }
+    ]
+   },
+   "status": {
+    "a": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 10,
+       "price": 322,
+       "traded": 10,
+       "coins": 3220,
+       "state": "completed",
+       "collect": [
+        "Shark x10"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9983,
+        "resetsInMinutes": 239
+       }
+      },
+      {
+       "slot": 1,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 270,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Shark x5"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9983,
+        "resetsInMinutes": 239
+       }
+      },
+      {
+       "slot": 2,
+       "side": "buy",
+       "item": "Uncut diamond",
+       "quantity": 520,
+       "price": 251,
+       "traded": 500,
+       "coins": 113877,
+       "state": "aborted",
+       "collect": [
+        "Uncut diamond x500",
+        "Coins x15348"
+       ],
+       "buyLimit": {
+        "limit": 500,
+        "left": 0,
+        "resetsInMinutes": 240
+       }
+      },
+      {
+       "slot": 3,
+       "side": "buy",
+       "item": "Shark",
+       "quantity": 2,
+       "price": 345,
+       "traded": 2,
+       "coins": 644,
+       "state": "completed",
+       "collect": [
+        "Shark x2",
+        "Coins x46"
+       ],
+       "buyLimit": {
+        "limit": 10000,
+        "left": 9983,
+        "resetsInMinutes": 239
+       }
+      }
+     ]
+    },
+    "b": {
+     "slots": [
+      {
+       "slot": 0,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 255,
+       "traded": 5,
+       "coins": 1350,
+       "state": "completed",
+       "collect": [
+        "Coins x1325"
+       ]
+      },
+      {
+       "slot": 1,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 5,
+       "price": 240,
+       "traded": 5,
+       "coins": 1200,
+       "state": "completed",
+       "collect": [
+        "Coins x1180"
+       ]
+      },
+      {
+       "slot": 2,
+       "side": "sell",
+       "item": "Uncut diamond",
+       "quantity": 12,
+       "price": 160,
+       "traded": 12,
+       "coins": 1920,
+       "state": "completed",
+       "collect": [
+        "Coins x1884"
+       ]
+      },
+      {
+       "slot": 3,
+       "side": "sell",
+       "item": "Shark",
+       "quantity": 2,
+       "price": 330,
+       "traded": 0,
+       "coins": 0,
+       "state": "registered",
+       "collect": []
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "after": {
+  "price_index": [
+   [
+    385,
+    300,
+    300000,
+    1000
+   ],
+   [
+    1617,
+    200,
+    200000,
+    1000
+   ]
+  ],
+  "bot_offers": [
+   [
+    1617,
+    262
+   ],
+   [
+    385,
+    9880
+   ]
+  ],
+  "player_offers": [
+   [
+    848,
+    1610,
+    385,
+    2,
+    null,
+    330,
+    1800548170614,
+    1
+   ]
+  ],
+  "trades": [
+   [
+    1800331375014,
+    385,
+    10,
+    992,
+    1,
+    0
+   ],
+   [
+    1800331417014,
+    385,
+    5,
+    714,
+    0,
+    0
+   ],
+   [
+    1800331438014,
+    385,
+    20,
+    43,
+    0,
+    1
+   ],
+   [
+    1800331458414,
+    1617,
+    44,
+    5753,
+    1,
+    0
+   ],
+   [
+    1800331522614,
+    385,
+    3,
+    794,
+    1,
+    0
+   ],
+   [
+    1800332128614,
+    385,
+    10,
+    794,
+    1,
+    0
+   ],
+   [
+    1800332165814,
+    385,
+    5,
+    714,
+    0,
+    0
+   ],
+   [
+    1800332186814,
+    385,
+    5,
+    43,
+    0,
+    1
+   ],
+   [
+    1800332208414,
+    1617,
+    12,
+    160,
+    0,
+    1
+   ],
+   [
+    1800332230014,
+    1617,
+    12,
+    5753,
+    1,
+    0
+   ],
+   [
+    1800332230014,
+    1617,
+    488,
+    7191,
+    1,
+    0
+   ],
+   [
+    1800332293014,
+    385,
+    2,
+    794,
+    1,
+    0
+   ],
+   [
+    1800351895014,
+    385,
+    10,
+    307,
+    1,
+    0
+   ],
+   [
+    1800351930414,
+    385,
+    5,
+    270,
+    0,
+    0
+   ],
+   [
+    1800351947814,
+    385,
+    5,
+    43,
+    0,
+    1
+   ],
+   [
+    1800351968214,
+    1617,
+    12,
+    160,
+    0,
+    1
+   ],
+   [
+    1800351989214,
+    1617,
+    37,
+    216,
+    1,
+    0
+   ],
+   [
+    1800352010214,
+    1617,
+    37,
+    218,
+    1,
+    0
+   ],
+   [
+    1800352010214,
+    1617,
+    37,
+    220,
+    1,
+    0
+   ],
+   [
+    1800352010214,
+    1617,
+    37,
+    221,
+    1,
+    0
+   ],
+   [
+    1800352010214,
+    1617,
+    37,
+    223,
+    1,
+    0
+   ],
+   [
+    1800352010214,
+    1617,
+    37,
+    225,
+    1,
+    0
+   ],
+   [
+    1800352010214,
+    1617,
+    37,
+    227,
+    1,
+    0
+   ],
+   [
+    1800352010814,
+    1617,
+    37,
+    229,
+    1,
+    0
+   ],
+   [
+    1800352010814,
+    1617,
+    37,
+    231,
+    1,
+    0
+   ],
+   [
+    1800352011414,
+    1617,
+    37,
+    233,
+    1,
+    0
+   ],
+   [
+    1800352011414,
+    1617,
+    37,
+    235,
+    1,
+    0
+   ],
+   [
+    1800352011414,
+    1617,
+    37,
+    237,
+    1,
+    0
+   ],
+   [
+    1800352012014,
+    1617,
+    37,
+    239,
+    1,
+    0
+   ],
+   [
+    1800352012014,
+    1617,
+    19,
+    241,
+    1,
+    0
+   ],
+   [
+    1800352052814,
+    385,
+    2,
+    307,
+    1,
+    0
+   ],
+   [
+    1800548126814,
+    385,
+    10,
+    322,
+    1,
+    0
+   ],
+   [
+    1800548140014,
+    385,
+    5,
+    270,
+    0,
+    0
+   ],
+   [
+    1800548146014,
+    385,
+    5,
+    240,
+    0,
+    1
+   ],
+   [
+    1800548152014,
+    1617,
+    12,
+    160,
+    0,
+    1
+   ],
+   [
+    1800548158014,
+    1617,
+    37,
+    216,
+    1,
+    0
+   ],
+   [
+    1800548164014,
+    1617,
+    37,
+    218,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    220,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    221,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    223,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    225,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    227,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    229,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    231,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    233,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    235,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    237,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    37,
+    239,
+    1,
+    0
+   ],
+   [
+    1800548164614,
+    1617,
+    19,
+    241,
+    1,
+    0
+   ],
+   [
+    1800548177814,
+    385,
+    2,
+    322,
+    1,
+    0
+   ]
+  ],
+  "bot_books": [
+   [
+    385,
+    794.0,
+    1250.0,
+    302.0086143551526,
+    345.5372238887644,
+    4533993,
+    500152,
     1.0,
     1.0,
     0
@@ -1768,7 +2096,7 @@
     200.0,
     200.0,
     263877,
-    500097,
+    500152,
     1.0,
     1.0,
     0

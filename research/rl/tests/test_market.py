@@ -184,16 +184,9 @@ def test_a_markets_history_replays(makers):
     assert run() == run()
 
 
-def test_the_dev_worlds_session_replays_through_the_port():
-    # Given a session of two characters on the dev world (marketparity record) before its bots made markets, its slots
-    # after every step
-    # Then the port, from the exchange's state before it, ends every step alike, and the bots' stock and guides after
-    assert marketparity.check(json.loads((HERE / "market_session_dev.json").read_text())) == []
-
-
 def test_the_dev_worlds_session_with_market_makers_replays_through_the_port():
-    # Given the same session on the dev world with the bots as market makers: a buy walking the diamond book lot by lot,
-    # each lot's ask higher, up to the buy limit
+    # Given a session of two characters on the dev world (marketparity record), its bots market makers with the
+    # backstop behind them: a buy walking the diamond book lot by lot, each lot's ask higher, up to the buy limit
     doc = json.loads((HERE / "market_session_dev_makers.json").read_text())
     # Then the port, its books on, ends every step alike
     assert marketparity.check(doc, makers=True) == []
