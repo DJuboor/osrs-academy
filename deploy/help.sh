@@ -22,7 +22,7 @@ The rest
   Folders            just <folder> lists its recipes: server, client, ios, wiki, web, viewer, research
 
 EOF
-missing=""; for c in uv docker git-lfs; do command -v "$c" >/dev/null || missing="$missing $c"; done
+missing=""; for c in uv docker; do command -v "$c" >/dev/null || missing="$missing $c"; done
 cfg() { uv run -q --script deploy/config.py "$@" 2>/dev/null; }
 if [ -n "${RA_CONFIG:-}" ] || [ -f config.yaml ]; then
   echo "Here: ${RA_CONFIG:-config.yaml}, host $(cfg get host), worlds $(cfg get worlds | sed 's/ /, /g')."
