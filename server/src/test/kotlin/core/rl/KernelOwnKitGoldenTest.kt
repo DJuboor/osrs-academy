@@ -17,7 +17,7 @@ import java.io.File
  * owner.json, then KBD in owner-kbd.json, on forced rolls (KernelEpisodeGoldenTest's files, an `own` token naming the
  * account); seat_floor_food.txt: the Chaos Elemental's hour on [FLOOR]'s pack of the bosses' floor food;
  * seat_variants.txt: KBD's hour on [VARIANTS]' weaker potions and manta rays; seat_own_gwd.txt: hours at Commander Zilyana
- * and K'ril Tsutsaroth in owner.json (gwd.rs's generals in an own kit). Its own JVM.
+ * and K'ril Tsutsaroth, then General Graardor, in owner.json (the God Wars generals in an own kit). Its own JVM.
  */
 @Suppress("UNCHECKED_CAST")
 class KernelOwnKitGoldenTest {
@@ -64,7 +64,7 @@ class KernelOwnKitGoldenTest {
             KernelEpisodeGoldenTest.Run("kbd", hour.copy(second = hour.second + ("account" to OWNER_KBD)), "seat_own.txt", own = "owner-kbd") +
             KernelEpisodeGoldenTest.Run("chaos", hour.copy(second = hour.second + ("account" to FLOOR)), "seat_floor_food.txt", own = "floor") +
             KernelEpisodeGoldenTest.Run("kbd", hour.copy(second = hour.second + ("account" to VARIANTS)), "seat_variants.txt", own = "variants") +
-            listOf("zilyana", "kril").map { KernelEpisodeGoldenTest.Run(it, hour, "seat_own_gwd.txt", own = "owner") }
+            listOf("zilyana", "kril", "graardor").map { KernelEpisodeGoldenTest.Run(it, hour, "seat_own_gwd.txt", own = "owner") }
         try { LockstepTest.lockstep {
             e.play(runs, STEPS, ROLLS, out, full, dbg)
             if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "seat_own_full.txt").writeText(full.toString()); File(KernelGoldenTest.dir, "seat_own_dbg.txt").writeText(dbg.toString()) } // every row whole (not committed)
