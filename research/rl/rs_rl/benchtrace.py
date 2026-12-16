@@ -1,0 +1,248 @@
+# SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
+"""A Bench session to read (the site's /bench Traces): its transcript, short, from Harbor's ATIF trajectory.
+
+Each row is one moment of the session in time order: the agent's own words (its reasoning where a step carries it), a
+run of tool calls, each a one-line summary, a measurement it took (`academy yardstick` or `academy practice`, read
+from the calls' outputs) with the words it said on reading it, and the hand-in. Tool outputs are never kept, only the
+measurements and, where the agent says nothing after a call, the output's last line.
+
+The bot itself is published at season end, so its code never shows here: a write to a .py file shows as its name only,
+and to bot.py with its version ("wrote bot.py (v3), published at season end"). Code blocks in the agent's words are
+left out the same way. Every string is scrubbed of secrets (keys, tokens, long base64 runs) before it is written.
+
+    python -m rs_rl.benchtrace --jobs J --board web/league.json --out DIR   each board session's trace, DIR/<job>.json
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import logging
+import pathlib
+import re
+from typing import Any
+
+log = logging.getLogger("rs_rl.benchtrace")
+CMD = 200  # characters a command's summary keeps
+SAY = 1500  # characters of the agent's words a row keeps
+WHY = 800  # characters of a step's reasoning
+OUT = 160  # characters of an output's last line
+REDACTED = "[redacted]"
+SECRETS = [re.compile(p) for p in (
+    r"sk-ant-[\w-]+", r"sk-or-[\w-]+", r"sk-(?:proj-)?[\w-]{20,}", r"AIza[\w-]{30,}", r"gh[pousr]_\w{20,}", r"github_pat_\w+",
+    r"xox[abprs]-[\w-]+", r"AKIA[0-9A-Z]{16}", r"eyJ[\w-]+\.[\w-]+\.[\w-]+", r"(?i)bearer\s+[\w.~+/=-]+")]
+# NAME=value where the name says it holds a secret: the name stays, the value goes
+NAMED = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*(?:TOKEN|KEY|SECRET|PASSWORD|PASSWD|AUTH|CREDENTIALS?)[A-Za-z0-9_]*)(\s*[=:]\s*)(['\"]?)[^\s'\"]+",
+                   re.IGNORECASE)
+RUN = re.compile(r"[A-Za-z0-9+/=_-]{40,}")  # a long base64 (or hex) run: kept only without both cases and a digit
+PY = r"[\w./~-]*\.py\b"
+WRITES = [re.compile(p) for p in (
+    rf"(?<![0-9&])>>?\s*({PY})", rf"\btee\s+(?:-a\s+)?({PY})", rf"\b(?:cp|mv|install)\s+(?:-\w+\s+)*\S+\s+({PY})\s*(?:$|[;&|)\n])",
+    rf"\bsed\s+-i\S*\s+[^\n]*?({PY})\s*(?:$|[;&|\n])", rf"open\(\s*['\"]({PY})['\"]\s*,\s*['\"][wa]", rf"Path\(\s*['\"]({PY})['\"]\s*\)\.write_text")]
+ENV = re.compile(r"\b(env|printenv|export|declare|set)\b|environ|secret|\.env\b|auth\.json|credential", re.IGNORECASE)
+CODE = re.compile(r"```.*?(?:```|$)", re.DOTALL)
+
+
+def scrub(s: str) -> str:
+    """[s] with every secret it may hold replaced: a known key or token shape, a NAME=value whose name says secret, and
+    any long base64 run (mixed case and digits)."""
+    for p in SECRETS:
+        s = p.sub(REDACTED, s)
+    s = NAMED.sub(lambda m: f"{m[1]}{m[2]}{m[3]}{REDACTED}", s)
+    return RUN.sub(lambda m: REDACTED if re.search(r"\d", m[0]) and re.search(r"[a-z]", m[0]) and re.search(r"[A-Z]", m[0]) else m[0], s)
+
+
+def scrubbed(x: Any) -> Any:
+    """[x] with every string in it scrubbed."""
+    if isinstance(x, str):
+        return scrub(x)
+    if isinstance(x, list):
+        return [scrubbed(v) for v in x]
+    if isinstance(x, dict):
+        return {k: scrubbed(v) for k, v in x.items()}
+    return x
+
+
+def words(s: str | None, limit: int) -> str:
+    """The agent's words for the page: code blocks left out (the bot is published at season end), trimmed."""
+    s = CODE.sub("(code)", (s or "").strip()).strip()
+    return s if len(s) <= limit else s[:limit - 1].rstrip() + "…"
+
+
+def one_line(s: str, limit: int = CMD) -> str:
+    """A command's first line, trimmed; " …" where more followed (a script's body is never kept)."""
+    lines = s.strip().splitlines() or [""]
+    first, more = lines[0], len(lines) > 1
+    if "<<" in first:
+        first, more = first.split("<<")[0].rstrip() + " <<…", False
+    if len(first) > limit:
+        first = first[:limit - 1].rstrip() + "…"
+    return first + (" …" if more else "")
+
+
+def in_bot(path: str, cwd: str = "/app") -> bool:
+    """Whether a .py file is the bot's or one it can import: in the session's /app (a relative one from [cwd], the
+    agent's own /app unless its command moved)."""
+    return (path if path.startswith("/") else f"{cwd.rstrip('/')}/{path}").startswith("/app/")
+
+
+def written(cmd: str) -> list[str]:
+    """The .py files a shell command writes, as far as its text says; a script that writes through a variable
+    (open(p, "w")) counts every .py it names."""
+    found = [m[1] for p in WRITES for m in p.finditer(cmd)]
+    if not found and re.search(r"""write_text\(|\.write\(|['"]w['"]\s*\)""", cmd):
+        read = set(re.findall(rf"""(?:open|Path)\(\s*['"]({PY})['"]\s*\)\.read""", cmd))
+        found = [p for p in re.findall(PY, cmd) if p not in read]
+    return list(dict.fromkeys(found))
+
+
+class Versions:
+    """bot.py's writes so far: each a new version."""
+
+    def __init__(self) -> None:
+        self.bot = 0
+
+    def wrote(self, paths: list[str], cwd: str = "/app") -> str:
+        """The line for a write to [paths] (relative ones from [cwd]): never their content."""
+        said = []
+        for p in paths:
+            name = p.rsplit("/", 1)[-1]
+            if name == "bot.py" and in_bot(p, cwd):
+                self.bot += 1
+                said.append(f"bot.py (v{self.bot})")
+            else:
+                said.append(name)
+        bot = any(in_bot(p, cwd) for p in paths)
+        return "wrote " + ", ".join(said) + (", published at season end" if bot else "")
+
+
+def call_line(call: dict, v: Versions) -> dict:
+    """A tool call as one line: its tool and what it did ("c"), the agent's own description where it gave one ("d")."""
+    name, a = call.get("function_name") or "tool", call.get("arguments") or {}
+    a = a if isinstance(a, dict) else {"command": str(a)}
+    d = one_line(str(a.get("description") or ""), 120)
+    if name in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
+        p = str(a.get("file_path") or a.get("path") or a.get("notebook_path") or "")
+        c = v.wrote([p]) if p.endswith(".py") else f"wrote {p.rsplit('/', 1)[-1] or 'a file'}"
+    elif name.lower().startswith("bash"):
+        cmd = str(a.get("command") or "")
+        py, cd = written(cmd), re.findall(r"\bcd\s+([^\s;&|]+)", cmd)
+        c = v.wrote(py, cd[-1] if cd else "/app") if py else one_line(cmd)
+    elif name == "Read":
+        c = f"read {a.get('file_path', '')}"
+    else:
+        c = name
+    return {"n": name, "c": c} | ({"d": d} if d else {})
+
+
+def measures(cmd: str, out: str) -> list[dict]:
+    """The measurements in one call's output: each yardstick rating (its headline's "measured ..." where it printed one)
+    and each practice run's wins; none unless the call ran the yardstick or practice, or its output is theirs."""
+    out = out.split("\n[stdout]\n")[0]
+    if not (re.search(r"\b(yardstick|practice)\b", cmd) or re.search(r'"against_baseline"|"measurement"|"overall"|\brated\s*-?\d', out)):
+        return []
+    got = [{"rating": float(m[1]), "said": re.sub(r"\s+", " ", m[2]).strip()[:CMD]}
+           for m in re.finditer(r"\brated\s*(-?\d+(?:\.\d+)?)\s*\([^)]*\)[^;\n]*;\s*(measured[^\n(]*)", out)]
+    if not got:
+        seen = []
+        for m in re.finditer(r'"rating":\s*(-?\d+(?:\.\d+)?)|(?<![\w"])rating\s*[:=]?\s*(-?\d+\.\d+|-?\d{2,4}\b)', out, re.IGNORECASE):
+            x = float(m[1] or m[2])
+            if x not in seen:
+                seen.append(x)
+        got = [{"rating": x} for x in seen]
+    for m in re.finditer(r'"overall":\s*\{[^}]*?"wins":\s*(\d+),\s*"losses":\s*(\d+)[^}]*?"win_share":\s*(-?[\d.]+)', out):
+        got.append({"win": float(m[3]), "said": f"practice: {m[1]} won, {m[2]} lost"})
+    return got
+
+
+def excerpt(cmd: str, out: str) -> str:
+    """An output's last line, short, for a call the agent says nothing after: only an `academy` command's (the clock,
+    the wiki, a lookup), whose output is the game's public knowledge, never a file's (it may be the bot's code)."""
+    if not re.fullmatch(r"(?:cd \S+ && )?academy (?!yardstick|practice)[^|;&<>]*", cmd.strip()) or ENV.search(cmd):
+        return ""
+    lines = [x.strip() for x in out.split("\n[stdout]\n")[0].splitlines()
+             if x.strip() and not x.startswith(("[metadata]", "Shell cwd", "[exited", "[stderr]"))]
+    return one_line(lines[-1], OUT).removesuffix(" …") if lines else ""
+
+
+def clock(stamp: str) -> float:
+    return datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+
+
+def transcript(traj: dict) -> dict:
+    """A trajectory as the page reads it: its rows ({"t": seconds from the start, "k": "say" | "run" | "measured" |
+    "handin", ...}), its steps, cost and minutes, and the measured metric ("rating" where any was, else "win")."""
+    steps = [s for s in traj.get("steps", []) if s.get("timestamp")]
+    t0 = clock(steps[0]["timestamp"]) if steps else 0.0
+    agent = [s for s in steps if s.get("source") == "agent"]
+    last = agent[-1] if agent else None
+    v, rows, pending = Versions(), [], []
+    for i, s in enumerate(agent):
+        t = round(clock(s["timestamp"]) - t0)
+        say, why = words(s.get("message"), SAY), words(s.get("reasoning_content"), WHY)
+        if s is last:
+            first, _, rest = say.partition("\n\n")
+            if pending:
+                rows.append({"t": t, "k": "measured", "m": pending})
+            rows.append({"t": t, "k": "handin", "text": first} | ({"more": rest} if rest else {}) | ({"why": why} if why else {}))
+            pending = []
+        elif pending:
+            rows.append({"t": t, "k": "measured", "m": pending} | ({"text": say} if say else {}) | ({"why": why} if why else {}))
+            pending = []
+        elif say or why:
+            rows.append({"t": t, "k": "say", "text": say} | ({"why": why} if why else {}))
+        calls = s.get("tool_calls") or []
+        outs = {r.get("source_call_id"): str(r.get("content") or "") for r in (s.get("observation") or {}).get("results") or []}
+        quiet = i + 1 < len(agent) and not (agent[i + 1].get("message") or "").strip()
+        lines = []
+        for c in calls:
+            cmd = str((c.get("arguments") or {}).get("command") or "") if isinstance(c.get("arguments"), dict) else ""
+            out = outs.get(c.get("tool_call_id"), "")
+            line = call_line(c, v)
+            got = measures(cmd, out)
+            pending += got
+            if quiet and not got and cmd and (o := excerpt(cmd, out)):
+                line["o"] = o
+            lines.append(line)
+        if lines:
+            if rows and rows[-1]["k"] == "run" and not (say or why):
+                rows[-1]["calls"] += lines
+            else:
+                rows.append({"t": t, "k": "run", "calls": lines})
+        if s is last:
+            break
+    if pending:
+        rows.append({"t": rows[-1]["t"] if rows else 0, "k": "measured", "m": pending})
+    total = traj.get("final_metrics") or {}
+    ended = round(clock(last["timestamp"]) - t0) if last else 0
+    rated = any("rating" in m for r in rows if r["k"] == "measured" for m in r["m"])
+    return {"steps": total.get("total_steps") or len(steps), "cost_usd": round(total["total_cost_usd"], 4) if total.get("total_cost_usd") is not None else None,
+            "seconds": ended, "metric": "rating" if rated else "win", "version": v.bot, "rows": rows}
+
+
+def board_jobs(board: dict) -> dict[str, dict]:
+    """The board's sessions by job: each its row's model and effort and its task."""
+    return {s["job"]: {"model": r.get("model") or r["name"], "effort": r.get("effort") or "", "task": t}
+            for r in board.get("rows", []) if r.get("kind") == "bench" for t, x in r.get("tasks", {}).items() for s in x.get("sessions", []) if s.get("job")}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--jobs", type=pathlib.Path, required=True, help="the Bench's Harbor jobs")
+    ap.add_argument("--board", type=pathlib.Path, required=True, help="the board (web/league.json): its sessions are the ones traced")
+    ap.add_argument("--out", type=pathlib.Path, required=True, help="the folder of traces, one <job>.json a session")
+    a = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    a.out.mkdir(parents=True, exist_ok=True)
+    for job, meta in sorted(board_jobs(json.loads(a.board.read_text())).items()):
+        found = sorted((a.jobs / job).glob("*/agent/trajectory.json"))
+        if not found:
+            log.info("%s: no trajectory", job)
+            continue
+        got = scrubbed({"job": job, **meta, **transcript(json.loads(found[-1].read_text()))})
+        (a.out / f"{job}.json").write_text(json.dumps(got, separators=(",", ":"), ensure_ascii=False) + "\n")
+        log.info("%s: %d rows, %d measured", job, len(got["rows"]), sum(r["k"] == "measured" for r in got["rows"]))
+
+
+if __name__ == "__main__":
+    main()

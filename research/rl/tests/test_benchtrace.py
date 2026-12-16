@@ -1,0 +1,68 @@
+"""A Bench session to read (rs_rl.benchtrace): its transcript short, the bot's code never in it, no secret either."""
+import json
+
+from rs_rl.benchtrace import scrubbed, transcript
+
+YARDSTICK = ('rated 813 (780-850) on 128 public seeds, the baseline at 1000; measured 21% completed (the baseline 59% completed)\n'
+             '{\n "rating": 812.7,\n "against_baseline": {"won": 29}\n}\n\n[stdout]\nrated 813 ...')
+BOT = "class Bot:\n    def step(self, view):\n        return {'prayer': 3}  # SECRET_STRATEGY\n"
+TOKEN = "sk-ant-oat01-" + "Zq7" * 30
+
+
+def step(n: int, t: str, message: str = "", calls: tuple = (), outs: tuple = (), why: str = "") -> dict:
+    return {"step_id": n, "source": "agent", "timestamp": f"2026-12-15T21:{t}.000Z", "message": message, "reasoning_content": why,
+            "tool_calls": [{"tool_call_id": f"c{n}{i}", "function_name": f, "arguments": a} for i, (f, a) in enumerate(calls)],
+            "observation": {"results": [{"source_call_id": f"c{n}{i}", "content": o} for i, o in enumerate(outs)]}}
+
+
+def trajectory() -> dict:
+    return {"final_metrics": {"total_cost_usd": 0.3449, "total_steps": 6}, "steps": [
+        {"step_id": 1, "source": "user", "timestamp": "2026-12-15T21:00:00.000Z", "message": "Write a bot."},
+        step(2, "00:01", "Reading the guide first.", [("Bash", {"command": "academy clock", "description": "Show the clock"})],
+             ["29.9 minutes left of the session's 30 (0.1 gone)"], why=f"The key might be {TOKEN}."),
+        step(3, "00:30", "", [("Write", {"file_path": "/app/bot.py", "content": BOT}),
+                              ("Bash", {"command": f"cat > /app/helper.py <<'EOF'\n{BOT}EOF"}),
+                              ("Bash", {"command": f"cd /tmp/h && cat > trace.py <<'EOF'\n{BOT}EOF"}),
+                              ("Bash", {"command": f"env | grep KEY; echo ANTHROPIC_API_KEY={TOKEN}"})],
+             ["ok", "", "", f"CLAUDE_CODE_OAUTH_TOKEN={TOKEN}\nOPENROUTER_API_KEY=sk-or-v1-abcdef0123456789abcdef"]),
+        step(4, "01:00", "", [("Bash", {"command": "timeout 300 academy yardstick /app/bot.py jad"})], [YARDSTICK]),
+        step(5, "02:24", f"The bot rates 813 against the baseline.\n```python\n{BOT}```", [("Write", {"path": "/app/bot.py", "file_text": BOT})]),
+        step(6, "13:42", "bot.py is in place.\n\nIt rates 813 on the public seeds."),
+    ]}
+
+
+def test_a_session_reads_as_words_calls_measurements_and_the_hand_in_in_time_order():
+    # Given a session that reads, writes, measures and hands in
+    got = transcript(trajectory())
+    rows = got["rows"]
+    # Then each row is a moment, seconds from the start, of its kind, calls the agent made without a word between one run
+    assert [r["k"] for r in rows] == ["say", "run", "measured", "run", "handin"]
+    assert [r["t"] for r in rows] == [1, 1, 144, 144, 822] and len(rows[1]["calls"]) == 6
+    # the yardstick's rating, read where the agent first speaks after it, with its words
+    assert rows[2]["m"] == [{"rating": 813.0, "said": "measured 21% completed"}] and rows[2]["text"].startswith("The bot rates 813")
+    # the hand-in its first paragraph, the rest kept apart; the run's steps, cost and minutes
+    assert rows[-1]["text"] == "bot.py is in place." and rows[-1]["more"] == "It rates 813 on the public seeds."
+    assert (got["steps"], got["cost_usd"], got["seconds"], got["metric"], got["version"]) == (6, 0.3449, 822, "rating", 2)
+    # and a quiet call to the game's own commands keeps its output's last line
+    assert rows[1]["calls"][0] == {"n": "Bash", "c": "academy clock", "d": "Show the clock", "o": "29.9 minutes left of the session's 30 (0.1 gone)"}
+
+
+def test_the_bot_and_what_it_imports_show_only_as_written_published_at_season_end():
+    # Given a session that writes the bot, a helper beside it and a harness outside /app, and quotes the bot in its words
+    got = transcript(trajectory())
+    text = json.dumps(got)
+    # Then no line of the bot's code is anywhere in the trace
+    assert "SECRET_STRATEGY" not in text and "def step" not in text
+    # and each write is its file's name: the bot by version, what it can import marked as published at season end
+    lines = [c["c"] for r in got["rows"] if r["k"] == "run" for c in r["calls"]]
+    assert lines[1:4] == ["wrote bot.py (v1), published at season end", "wrote helper.py, published at season end", "wrote trace.py"]
+    assert lines[-1] == "wrote bot.py (v2), published at season end"
+    assert "(code)" in got["rows"][2]["text"]
+
+
+def test_no_token_or_key_reaches_the_trace():
+    # Given a session whose reasoning, commands and outputs carry a token and keys
+    text = json.dumps(scrubbed(transcript(trajectory())))
+    # Then none of them is written
+    assert TOKEN not in text and "sk-ant-" not in text and "sk-or-v1" not in text and "Zq7Zq7" not in text
+    assert "ANTHROPIC_API_KEY=[redacted]" in text

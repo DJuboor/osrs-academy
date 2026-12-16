@@ -158,9 +158,9 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     assert [serve.row_name(r, board) for r in rows] == ["Claude Opus 5.5", "Baseline", "RL v1.1.0", "Claude B"]
     assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 5
     html = serve.results_table(board, rows, "none yet")
-    # And a column a task by its icon, sortable, its hover card the task: how it is measured, partial credit, who it plays
-    # (each label in its own column, so a long line wraps under its text)
-    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Fight Caves</b><span class="kv"><i>Measured</i><span>Jad kills, kill time, waves cleared</span></span>'
+    # And a column a task by its icon, sortable, its hover card the task: what it asks, how it is measured, partial credit,
+    # who it plays (each label in its own column, so a long line wraps under its text)
+    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Fight Caves</b><span>Waves to Jad, faster for a kill</span><span class="kv"><i>Measured</i><span>Jad kills, kill time, waves cleared</span></span>'
             '<span class="kv"><i>Partial credit</i><span>✓ waves cleared, Jad&#x27;s hitpoints taken</span></span>'
             '<span class="kv"><i>Against</i><span>same seeds as every bot</span></span>'
             '</span><img src="/sprite/task/jad.png"') in html
@@ -318,10 +318,14 @@ def test_a_models_effort_levels_are_one_line_its_best_mean_with_what_it_lacks_fr
 
 
 def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base):
-    # The Bench's two charts each have Best (the default) and All; the RL model page's two tables Latest (the default) and All
+    # The Bench's two charts are one card: Cost (the default) or Release date, the other hidden, and Best (the default) or All
     bench, rl = ask(base + "/bench")[2].decode(), ask(base + "/rl")[2].decode()
-    for chart in ("ch-cost", "ch-dates"):
-        assert (f'data-for="{chart}"><button type="button" class="on" data-v="best">Best</button><button type="button" data-v="all">All</button></div>') in bench
+    card = bench[bench.index('id="charts"'):bench.index('id="bench-data"')]
+    assert ('<div class="seg" id="ch-view" role="group" aria-label="Chart"><button type="button" class="on" data-v="cost">Cost</button>'
+            '<button type="button" data-v="dates">Release date</button></div>') in card
+    assert 'data-for="charts"><button type="button" class="on" data-v="best">Best</button><button type="button" data-v="all">All</button></div>' in card
+    assert '<div class="chart" id="ch-cost"' in card and 'id="ch-dates" role="img" aria-label="Mean rating against release date" hidden>' in card
+    assert bench.count('class="chart"') == 2 and "Cost vs. performance</h2>" not in bench
     for table in ("rl-releases", "rl-results"):
         assert (f'data-for="{table}"><button type="button" class="on" data-v="latest">Latest</button><button type="button" data-v="all">All</button></div>'
                 f'\n  <div id="{table}">') in rl
@@ -334,6 +338,105 @@ def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base):
     assert '<tr class="ref" data-age="0">' in table and '<tr class="ref" data-age="1">' in table
 
 
+def test_the_benchs_sections_run_video_tasks_results_charts_traces_usage_then_the_rest(base):
+    # The page top to bottom: the reel's panel (its width the film's), the tasks, the results, the one chart card, the
+    # traces, cost and token usage, how bots see the game, the Open ladder, the method and the citation
+    bench = ask(base + "/bench")[2].decode()
+    order = ["lg-film", 'id="tasks"', 'id="results"', 'id="charts"', 'id="traces"', 'id="usage"', 'id="bots"', 'id="ladder"', 'id="method"', 'id="cite"']
+    at = [bench.index(x) for x in order]
+    assert at == sorted(at) and all(bench.count(x) == 1 for x in order[1:])
+    assert ".lg-film { justify-self: center; width: 100%; max-width: 748px; }" in (serve.HERE / "static" / "site.css").read_text()
+
+
+TRACE = {"job": "h-jad-1", "model": "claude-haiku-5-5", "effort": "max", "task": "jad", "steps": 38, "cost_usd": 0.3449, "seconds": 822,
+         "metric": "rating", "version": 2, "rows": [
+             {"t": 1, "k": "say", "text": "I have 30 minutes. First I'll read the guide.", "why": "The guide first."},
+             {"t": 1, "k": "run", "calls": [{"n": "Bash", "c": "academy clock", "d": "Show the clock", "o": "29.9 minutes left"},
+                                            {"n": "Write", "c": "wrote bot.py (v1), published at season end"}]},
+             {"t": 144, "k": "measured", "m": [{"rating": 477.7, "said": "measured 0% completed"}], "text": "v1 reaches wave 39."},
+             {"t": 150, "k": "run", "calls": [{"n": "Bash", "c": f"step {i}"} for i in range(5)]},
+             {"t": 731, "k": "measured", "m": [{"rating": 812.7}, {"win": 0.9167, "said": "practice: 22 won, 2 lost"}]},
+             {"t": 822, "k": "handin", "text": "`/app/bot.py` is in place.", "more": "It rates 813."}]}
+
+
+def traced_board(path: Path) -> dict:
+    """Two models on the Fight Caves with sessions, one traced (TRACE), the baseline and a release; models.json naming a third."""
+    (path / "traces").mkdir()
+    (path / "traces" / "h-jad-1.json").write_text(json.dumps(TRACE))
+    (path / "models.json").write_text(json.dumps({"models": {"claude-haiku-5-5": {"title": "Claude Haiku 5.5"}, "claude-opus-5-5": {"title": "Claude Opus 5.5"},
+                                                             "gpt-6.3-astra": {"title": "GPT-6.3 Astra"}}}))
+    return {"tasks": ["jad", "corp"], "releases": {"r-u1": "1.1.0"}, "rows": [
+        {"name": "o@max", "kind": "bench", "model": "claude-opus-5-5", "effort": "max", "rank": 1, "headline": 1300,
+         "tasks": {"jad": {"rating": 1239, "sessions": [{"job": "o-jad-1", "rating": 1239}]}}},
+        {"name": "h@max", "kind": "bench", "model": "claude-haiku-5-5", "effort": "max", "rank": 2, "headline": 880,
+         "tasks": {"jad": {"rating": 494, "sessions": [{"job": "h-jad-1", "rating": 494}]}}},
+        {"name": "baseline", "kind": "panel", "headline": 1000, "tasks": {"jad": {"rating": 1000}}},
+        {"name": "r-u1", "kind": "reference", "headline": 847, "version": "1.1.0", "tasks": {"jad": {"rating": 845}}}]}
+
+
+def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_and_its_measurements(tmp_path, monkeypatch):
+    # Given the Fight Caves with Opus (no trace), Haiku (traced), the baseline and a release, and a model not run there
+    monkeypatch.setattr(serve, "TRACES", tmp_path / "traces")
+    monkeypatch.setattr(serve, "MODELS", (tmp_path / "models.json",))
+    board = traced_board(tmp_path)
+    panel = serve.trace_panel(board, "", "", 6)
+    # Then with nothing chosen it shows the top-rated traced model on the first task with a trace: Haiku on the Fight Caves
+    assert '<span class="dim">Fight Caves · Claude Haiku 5.5 max · dashed: not run</span>' in panel
+    # And its chips are the task's models best first with their ratings: the traced one a link, outlined; the rest not;
+    # a model of the Bench not run on the task dashed
+    chips = re.findall(r'<(a|span) class="tr-chip ([\w ]+)"[^>]*>([^<]+) <b>([-\d]+)</b>', panel)
+    assert chips == [("span", "up", "Claude Opus 5.5", "1239"), ("span", "base", "Baseline", "1000"), ("span", "rl", "RL v1.1.0", "845"),
+                     ("a", "down on", "Claude Haiku 5.5", "494")]
+    assert '<a class="tr-chip down on" href="/bench?trace=claude-haiku-5-5&amp;task=jad#traces" data-tr aria-current="true">' in panel
+    assert '<span class="tr-chip none">GPT-6.3 Astra</span>' in panel and panel.count("tr-chip none") == 1
+    # And the rail is every task's icon in its group, the chosen one outlined, one without a trace not a link
+    assert panel.count('<img src="/sprite/task/') == 20 and [g for g, _ in serve.TASK_GROUPS] == re.findall(r'<span class="tr-group">([^<]+)</span>', panel)
+    assert '<a class="tr-task on" aria-current="true" href="/bench?trace=claude-haiku-5-5&amp;task=jad#traces" data-tr aria-label="Fight Caves"' in panel
+    assert '<span class="tr-task off" title="Inferno: no trace">' in panel
+    # And beside them its measurements for the chart, its steps, cost and minutes, and its transcript in time order: the
+    # agent's words (its reasoning above them), its calls as chips (five or more one disclosure), each measurement with
+    # its fights, the hand-in
+    chart = json.loads(serve.html.unescape(re.search(r'data-trace="([^"]+)"', panel)[1]))
+    assert chart == {"metric": "rating", "points": [[144, 477.7], [731, 812.7]], "handin": 822, "base": 1000}
+    assert "38 steps · $0.34 · 13:42 of 30 minutes used" in panel
+    assert '<span class="tr-t">0:01</span><div><p class="tr-why">The guide first.</p>I have 30 minutes. First I&#x27;ll read the guide.</div>' in panel
+    assert '<span class="tr-cmd" title="Show the clock\nacademy clock">academy clock <span class="dim">→ 29.9 minutes left</span></span>' in panel
+    assert '<details class="tr-cmds"><summary>5 commands: step 0</summary><ul><li>step 0</li>' in panel
+    assert ('<div class="tr-row tr-measured"><span class="tr-t">2:24</span><div><b>Measured</b> · rating 478 (0% completed)'
+            ' <a class="tr-fights" href="/map?world=6&amp;replays=bench&amp;task=jad">▶ fights</a><br>v1 reaches wave 39.</div></div>') in panel
+    assert "<b>Measured</b> · rating 813 · practice: 22 won, 2 lost" in panel
+    assert ('<div class="tr-row tr-handin"><span class="tr-t">13:42</span><div><b>Handed in</b> · <code>/app/bot.py</code> is in place.'
+            ' <span class="dim">bot.py v2</span><details class="tr-more"><summary>Report</summary>It rates 813.</details>') in panel
+    # And a model without a trace on the task gives way to the top-rated one with
+    assert "Claude Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6)
+
+
+def test_the_traces_panel_swaps_by_the_url_and_alone_for_a_click(base):
+    # The page's panel is the URL's model and task; /bench/traces is the panel alone for the script to swap in
+    page = ask(base + "/bench?trace=claude-haiku-5-5&task=jad")[2].decode()
+    assert page.count('<section class="panel lg-panel" id="traces">') == 1 and "Fight Caves · Claude Haiku 5.5" in page
+    status, _, alone = ask(base + "/bench/traces?trace=claude-haiku-5-5&task=jad")
+    assert status == 200 and alone.decode().startswith('<section class="panel lg-panel" id="traces">') and b"<html" not in alone
+
+
+def test_a_trace_shows_a_bots_writes_without_their_code_and_carries_no_secret():
+    # The traces the site serves (rs_rl.benchtrace): the bot's code and what it imports are published at season end, so a
+    # write to them is its name only; and no key, token or long base64 run is in any of them
+    secret = re.compile(r"sk-ant-|sk-or-|sk-proj-|AIza[\w-]{30}|gh[pousr]_\w{20}|AKIA[0-9A-Z]{16}|eyJ[\w-]+\.[\w-]+\.|"
+                        r"(TOKEN|_KEY|SECRET)=(?!\[redacted\])\S")
+    mixed = lambda run: all(re.search(c, run) for c in (r"\d", "[a-z]", "[A-Z]"))  # noqa: E731 (a long run of both cases and digits: base64)
+    files = sorted((serve.HERE / "traces").glob("*.json"))
+    assert files
+    for f in files:
+        text = f.read_text()
+        assert not re.search(r"class Bot\s*[:(]|def step\(self", text), f.name
+        assert not secret.search(text) and not any(mixed(m) for m in re.findall(r"[A-Za-z0-9+/=_-]{40,}", text)), f.name
+        calls = [c["c"] for r in json.loads(text)["rows"] if r["k"] == "run" for c in r["calls"]]
+        assert all(re.fullmatch(r"wrote [\w ().,-]+", c) for c in calls if c.startswith("wrote ")), f.name
+    # and the page shows such a write as the exporter wrote it
+    assert '<span class="tr-cmd" title="wrote bot.py (v1), published at season end">wrote bot.py (v1), published at season end</span>' in serve.trace_rows(TRACE, "")
+
+
 def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_links_its_replays():
     # The sixteen fights of the board, each in one of four groups, then the four trading tasks
     groups = {g: [t[0] for t in tasks] for g, tasks in serve.TASK_GROUPS}
@@ -344,14 +447,21 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     assert groups["Team PvE"] == ["corp", "kalphite-king", "rise-of-the-six"]
     fights = lambda ts: sorted(t for t in ts if t not in groups["Economy"])  # noqa: E731 (the board carries the trading tasks once a model has played them)
     assert fights(serve.task_order()) == fights(serve.league_board(serve.HERE / "league.json")["tasks"])
-    # And a card carries its task's hover card and links the task's replays on the map
+    # And a card is the task's icon and name, small, its group's cards one row of the panel's ten columns (n<count>); what the
+    # task asks, how it is measured, partial credit and who it plays in its hover card; and it links the task's replays
     cards = serve.task_cards(6)
-    assert '<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b>' in cards
+    assert re.findall(r'<div class="lg-g n(\d)"><h3 class="lg-group">([^<]+)</h3>', cards) == [
+        ("6", "Solo PvP"), ("4", "Solo PvE"), ("3", "Team PvP"), ("3", "Team PvE"), ("4", "Economy: 4 tasks in 1")]
+    assert ('<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b><span>Waves to Jad, faster for a kill</span>'
+            '<span class="kv"><i>Measured</i><span>Jad kills, kill time, waves cleared</span></span>') in cards
+    assert '</span><img src="/sprite/task/jad.png" alt="" width="36" height="32"><b>Fight Caves</b><span class="dim">waves to Jad, faster for a kill</span>' in cards
+    css = (serve.HERE / "static" / "site.css").read_text()
+    assert ".lg-groups { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));" in css and ".lg-cards span.dim { display: none;" in css
     assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
     assert "under 1M, 10M or unlimited; pure, zerker or main" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
     # And the trading tasks are one test, Economy: a group across the panel saying so, each task its card, no replays to link
-    assert '<div class="lg-wide"><h3 class="lg-group">Economy: 4 tasks in 1</h3>' in cards
+    assert '<div class="lg-g n4"><h3 class="lg-group">Economy: 4 tasks in 1</h3>' in cards
     assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
     assert "task=flip" not in cards and cards.count('class="lg-play"') == 16
     # And each task's card shows the task's own icon, one for every task
