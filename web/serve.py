@@ -1527,6 +1527,7 @@ class Handler(BaseHTTPRequestHandler):
         fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found"), "page": name, "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "", "turnstile": html.escape(s.turnstile[0]),
                 "v": str(int(max(f.stat().st_mtime for f in (HERE / "static").iterdir()))),
                 "reel.player": reel(s.reels.get("player", ""), "player"),
+                "reel.research": reel(s.reels.get("research", ""), "research") if name == "research" else "",
                 "research.releases": released(self.research, board) if name == "research" else "",
                 "research.results": results_table(board, [r for r in bench_rows(board, every_rl=True) if r.get("kind") != "bench"],
                                                   "No checkpoint on the Bench's board yet.") if name == "research" else "",

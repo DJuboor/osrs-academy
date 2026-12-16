@@ -465,7 +465,7 @@ def test_the_website_lists_the_public_worlds_and_signs_up_on_their_account_home(
     ai = conf(tmp_path, "address: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6, copilot_for_all: true}\n  quest: {id: 8}\n")
     assert [x["mcp"] for x in config.web_config(ai)["worlds"]] == ["https://w6.play.example.org/mcp", ""]
     assert w["links"]["wiki"] == "https://wiki.example" and w["links"]["mcp"] == "https://wiki.example/w/Connect_your_AI"
-    assert w["links"]["testflight"].endswith("/join/x") and w["reels"] == {"player": ""}
+    assert w["links"]["testflight"].endswith("/join/x") and w["reels"] == {"player": "", "research": ""}
     assert config.services_env(c)["WEB_PORT"] == 7850
 
 
