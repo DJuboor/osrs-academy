@@ -32,10 +32,38 @@ pub struct Ground {
     nover: usize,
     /// each tile's open steps as the flags above give them: bit d set when DIR8[d] may be taken from it ([smart]'s)
     moves: std::sync::Arc<[u8]>,
-    /// each tile's part of the ground (the tiles joined by any open step, either way), worked out when first asked
-    parts: std::sync::OnceLock<std::sync::Arc<[u32]>>,
+    /// what steps reach from where (worked out when first asked)
+    reach: std::sync::OnceLock<std::sync::Arc<Reach>>,
     /// these flags' own number, new with each change to them ([smart]'s routes are kept by it)
     id: u64,
+}
+
+/// The tiles each tile reaches by steps ([Ground::reach]): each enterable tile's strongly connected set, and each set's
+/// reached sets as bits, `words` u64 a set.
+#[derive(Debug)]
+struct Reach {
+    set: Vec<u32>,
+    reached: Vec<u64>,
+    words: usize,
+}
+
+impl Reach {
+    /// The sets reached from tile k (a tile no step enters reaches those its steps enter).
+    fn from(&self, g: &Ground, k: usize) -> Vec<u64> {
+        if self.set[k] != u32::MAX {
+            let c = self.set[k] as usize;
+            return self.reached[c * self.words..(c + 1) * self.words].to_vec();
+        }
+        let h = g.y1 - g.y0;
+        let mut out = vec![0u64; self.words];
+        for d in (0..8).filter(|&d| g.moves[k] >> d & 1 != 0) {
+            let to = self.set[((k as i32 / h + DIR8[d].0) * h + k as i32 % h + DIR8[d].1) as usize] as usize;
+            for w in 0..self.words {
+                out[w] |= self.reached[to * self.words + w];
+            }
+        }
+        out
+    }
 }
 
 /// The next ground's id ([Ground::id]).
@@ -61,7 +89,7 @@ impl Ground {
     }
     /// A box of tiles' flags laid out column by column (x major), as `read` keeps them.
     pub fn new(x0: i32, x1: i32, y0: i32, y1: i32, clip: Vec<i32>, pclip: Vec<i32>) -> Ground {
-        let mut g = Ground { align: (0, 0), x0, x1, y0, y1, clip: clip.into(), pclip: pclip.into(), over: [(usize::MAX, 0, 0); 4], nover: 0, moves: Vec::new().into(), parts: Default::default(), id: fresh() };
+        let mut g = Ground { align: (0, 0), x0, x1, y0, y1, clip: clip.into(), pclip: pclip.into(), over: [(usize::MAX, 0, 0); 4], nover: 0, moves: Vec::new().into(), reach: Default::default(), id: fresh() };
         g.moves = (x0..x1).flat_map(|x| (y0..y1).map(move |y| (x, y))).map(|(x, y)| g.steps(x, y)).collect();
         g
     }
@@ -99,32 +127,77 @@ impl Ground {
                 std::sync::Arc::get_mut(&mut self.moves).unwrap()[k] = m;
             }
         }
-        self.parts = Default::default();
+        self.reach = Default::default();
         self.id = fresh();
     }
-    /// Each tile's part: a union of every tile with each it may step to, so a tile of another part is out of reach.
-    fn parts(&self) -> &[u32] {
-        self.parts.get_or_init(|| {
-            let h = self.y1 - self.y0;
-            let mut up: Vec<u32> = (0..self.moves.len() as u32).collect();
-            fn root(up: &mut [u32], mut k: u32) -> u32 {
-                while up[k as usize] != k {
-                    up[k as usize] = up[up[k as usize] as usize];
-                    k = up[k as usize];
+    /// What steps reach on this ground: the enterable tiles' strongly connected sets (Tarjan's, numbered as they
+    /// complete, so a set reaches only itself and sets numbered before it) and the sets each reaches.
+    fn reach(&self) -> &Reach {
+        self.reach.get_or_init(|| {
+            let (h, n) = (self.y1 - self.y0, self.moves.len());
+            let next = |k: usize, d: usize| ((k as i32 / h + DIR8[d].0) * h + k as i32 % h + DIR8[d].1) as usize;
+            // a step only ever enters an enterable tile, so the sets are of those alone
+            let enterable: Vec<bool> = (0..n).map(|k| self.clip(self.x0 + k as i32 / h, self.y0 + k as i32 % h) & 0x12c0100 == 0).collect();
+            let (mut index, mut low, mut set) = (vec![u32::MAX; n], vec![0u32; n], vec![u32::MAX; n]);
+            let (mut on, mut stack, mut calls, mut count, mut sets) = (vec![false; n], Vec::new(), Vec::new(), 0u32, 0u32);
+            for root in (0..n).filter(|&k| enterable[k]) {
+                if index[root] != u32::MAX {
+                    continue;
                 }
-                k
-            }
-            for k in 0..self.moves.len() {
-                let (x, y) = ((k as i32) / h, (k as i32) % h);
-                for (d, dir) in DIR8.iter().enumerate() {
-                    if self.moves[k] >> d & 1 != 0 {
-                        let to = ((x + dir.0) * h + y + dir.1) as u32;
-                        let (a, b) = (root(&mut up, k as u32), root(&mut up, to));
-                        up[a.max(b) as usize] = a.min(b);
+                calls.push((root, 0usize));
+                (index[root], low[root], on[root]) = (count, count, true);
+                count += 1;
+                stack.push(root);
+                while let Some(&mut (v, ref mut d)) = calls.last_mut() {
+                    if *d < 8 {
+                        let dd = *d;
+                        *d += 1;
+                        if self.moves[v] >> dd & 1 == 0 {
+                            continue;
+                        }
+                        let w = next(v, dd);
+                        if index[w] == u32::MAX {
+                            (index[w], low[w], on[w]) = (count, count, true);
+                            count += 1;
+                            stack.push(w);
+                            calls.push((w, 0));
+                        } else if on[w] {
+                            low[v] = low[v].min(index[w]);
+                        }
+                        continue;
+                    }
+                    calls.pop();
+                    if let Some(&(u, _)) = calls.last() {
+                        low[u] = low[u].min(low[v]);
+                    }
+                    if low[v] == index[v] {
+                        while let Some(w) = stack.pop() {
+                            (on[w], set[w]) = (false, sets);
+                            if w == v {
+                                break;
+                            }
+                        }
+                        sets += 1;
                     }
                 }
             }
-            (0..up.len() as u32).map(|k| root(&mut up, k)).collect()
+            let words = (sets as usize).div_ceil(64);
+            let mut reached = vec![0u64; sets as usize * words];
+            let mut tiles: Vec<usize> = (0..n).filter(|&k| set[k] != u32::MAX).collect();
+            tiles.sort_by_key(|&k| set[k]);
+            for &k in &tiles {
+                let c = set[k] as usize;
+                reached[c * words + c / 64] |= 1 << (c % 64);
+                for d in (0..8).filter(|&d| self.moves[k] >> d & 1 != 0) {
+                    let to = set[next(k, d)] as usize;
+                    if to != c {
+                        for w in 0..words {
+                            reached[c * words + w] |= reached[to * words + w];
+                        }
+                    }
+                }
+            }
+            std::sync::Arc::new(Reach { set, reached, words })
         })
     }
     /// A scenery's flags taken off tile (x, y) or put on it (ChunkFlags.removeFlag, addFlag; Stealing Creation's barriers):
@@ -471,18 +544,32 @@ fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Fou
         let (mut cx, mut cy) = (sx, sy);
         let mut found = false;
         // A destination the search can never pop (outside its scene, a tile no step may enter: every step's flags hold
-        // 0x12c0100 for the tile stepped to, or a tile of another part of the ground) and no entity to reach: the
-        // search cannot succeed and ends in the fallback below, which reads only the tiles within ten of the
-        // destination that it reached at a cost under 100. Those are settled once every tile there that it could reach
-        // is reached (`want`: enterable, of the start's part), or once the queue's least priority is 100 over the
-        // heuristic's largest in that box (the heuristic is consistent, so a tile reached later costs at least that
-        // priority less its heuristic): the path and its flags are the whole search's.
+        // 0x12c0100 for the tile stepped to, or a tile steps from the start never reach) and no entity to reach: the
+        // search cannot succeed and ends in the fallback below, which picks of the tiles within ten of the destination
+        // that it reached at a cost under 100 the nearest (`off`), then the cheapest, then the first in its scan. A tile
+        // reached later costs at least the queue's least priority less its heuristic (the heuristic is consistent), and
+        // only a tile that steps from the start reach can be reached (`cands`). So the pick is settled, and the
+        // search ends, once: every such tile is reached; or that least priority is 100 over the heuristic's largest in
+        // the box; or no tile nearer than the best so far is left and none as near can come in at its cost or under. The
+        // path and its flags are the whole search's.
         let in_scene = |x: i32, y: i32| x >= 0 && y >= 0 && x < 104 && y < 104;
-        let parts = g.at(start.0, start.1).map(|k| (g.parts(), g.parts()[k]));
-        let reachable = |x: i32, y: i32| g.clip(x, y) & 0x12c0100 == 0 && parts.map_or(true, |(p, mine)| g.at(x, y).map_or(true, |k| p[k] == mine));
+        let reach = if ds == 0 { g.at(start.0, start.1).map(|k| (g.reach(), g.reach().from(g, k))) } else { None };
+        let reachable = |x: i32, y: i32| {
+            g.clip(x, y) & 0x12c0100 == 0
+                && reach.as_ref().map_or(true, |(r, from)| g.at(x, y).map_or(true, |k| r.set[k] != u32::MAX && from[r.set[k] as usize / 64] >> (r.set[k] % 64) & 1 != 0))
+        };
         let never = ds == 0 && (dx, dy) != (sx, sy) && (!in_scene(dx, dy) || !reachable(end.0, end.1));
         let in_box = |x: i32, y: i32| (x - dx).abs() <= 10 && (y - dy).abs() <= 10;
+        // the fallback's distance from the destination's box (a tile's: size 0)
+        let off = |x: i32, y: i32| {
+            let ox = if x < dx { dx - x } else { x - dx + 1 };
+            let oy = if y < dy { dy - y } else { y - dy + 1 };
+            (ox * ox + oy * oy) as usize
+        };
         let (mut want, mut settled) = (0, i32::MAX);
+        let mut cands: Vec<(i32, i32)> = Vec::new();
+        let mut left = [0u16; 2 * 11 * 11 + 1]; // tiles left to reach, by off
+        let (mut best, mut below, mut near_h) = ((usize::MAX, 0), 0, None); // (off, cost) of the best so far; tiles left nearer; the heuristic's largest of those left as near
         if never {
             let mut hmax = 0;
             for x in (dx - 10).max(0)..=(dx + 10).min(103) {
@@ -490,14 +577,28 @@ fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Fou
                     hmax = hmax.max((ex - x).abs().max((ey - y).abs()));
                     if (x, y) != (sx, sy) && reachable(base.0 + x, base.1 + y) {
                         want += 1;
+                        cands.push((x, y));
+                        left[off(x, y)] += 1;
                     }
                 }
             }
             settled = 100 + hmax;
+            if in_box(sx, sy) {
+                best = (off(sx, sy), 0);
+                below = left[..best.0].iter().map(|&k| k as i32).sum();
+            }
         }
         while n > 0 {
             if never && (want == 0 || heap[0].1 >= settled) {
                 break;
+            }
+            if never && below == 0 && best.0 != usize::MAX {
+                let h = *near_h.get_or_insert_with(|| {
+                    cands.iter().filter(|&&(x, y)| off(x, y) == best.0 && stamp[at(x, y)] != gen).map(|&(x, y)| (ex - x).abs().max((ey - y).abs())).max().unwrap_or(-1)
+                });
+                if h < 0 || heap[0].1 - h > best.1 {
+                    break;
+                }
             }
             let point = heap[0].0;
             n -= 1;
@@ -554,6 +655,16 @@ fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Fou
                 }
                 if never && in_box(nx, ny) {
                     want -= 1;
+                    let o = off(nx, ny);
+                    left[o] -= 1;
+                    if o < best.0 {
+                        below -= 1;
+                    }
+                    if cost < 100 && (o, cost) < best {
+                        best = (o, cost);
+                        below = left[..o].iter().map(|&k| k as i32).sum();
+                        near_h = None;
+                    }
                 }
                 push!((cost << 16) | (nx << 8) | ny);
             }
