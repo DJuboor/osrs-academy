@@ -30,7 +30,7 @@
 use crate::data::{data, Item, ATT, DEF, HP, MAG, PRAY, RNG, STR};
 use crate::duel::{Line, Pool, Slot, P_MAGIC, P_MELEE, P_MISSILES, VIAL};
 use crate::formulas::{chance, Rolls, LONG_RANGE};
-use crate::path::{border, cheb, clipped, dumb, euclid, smart, smart_sized, standing_in, Combat, Ground, Walker, E, N, NE, NW, S, SE, SW, W};
+use crate::path::{border, cheb, clipped, dumb, euclid, smart, smart_sized, standing_in, Combat, Ground, Walker, E, N, NE, NW, S, SE, SW, W, WALLS};
 use crate::rng::{mix, JavaRandom};
 use crate::titan::{Titan, WHO};
 use std::sync::Mutex;
@@ -1313,13 +1313,15 @@ impl Fight {
         for _ in 0..euclid(next, ct) as i32 {
             next = (next.0 + dir.0, next.1 + dir.1);
             let f = |x: i32, y: i32| g.clip(x, y);
+            // the last step is onto the victim's own tile: only a wall there stops the reach, not what the victim stands on
+            let at = f(next.0, next.1) & if next == ct { WALLS } else { -1 };
             ok = match dir {
-                (0, 1) => f(next.0, next.1) & N == 0,
-                (1, 0) => f(next.0, next.1) & E == 0,
-                (0, -1) => f(next.0, next.1) & S == 0,
-                (-1, 0) => f(next.0, next.1) & W == 0,
+                (0, 1) => at & N == 0,
+                (1, 0) => at & E == 0,
+                (0, -1) => at & S == 0,
+                (-1, 0) => at & W == 0,
                 (sx, sy) => f(next.0 - sx, next.1) & (if sx > 0 { E } else { W }) == 0 && f(next.0, next.1 - sy) & (if sy > 0 { N } else { S }) == 0
-                    && f(next.0, next.1) & match (sx, sy) { (1, 1) => NE, (-1, 1) => NW, (1, -1) => SE, _ => SW } == 0,
+                    && at & match (sx, sy) { (1, 1) => NE, (-1, 1) => NW, (1, -1) => SE, _ => SW } == 0,
             };
             if !ok {
                 break;
