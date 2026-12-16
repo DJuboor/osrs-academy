@@ -395,7 +395,6 @@ table.releases td:nth-child(2) { text-align: left; }
 .chart-legend span { display: inline-flex; align-items: center; gap: 8px; }
 .chart-legend line.ref { stroke: var(--dim); stroke-width: 1.5; stroke-dasharray: 2 4; }
 .chart-legend line.ref.rl { stroke: var(--cyan); }
-.chart .front { fill: none; stroke: var(--orange); stroke-width: 2; stroke-dasharray: 6 4; }
 .chart .ring { fill: none; stroke: var(--yellow); stroke-width: 2; }
 .chart .hit { fill: transparent; }
 .chart .dot { fill: var(--orange); stroke: #000; stroke-width: 2; }
@@ -424,40 +423,39 @@ table.schema small { display: block; color: var(--dim); font-size: inherit; }
 .ld-grid h3 { margin-top: 4px; }
 table.ld-table td, table.ld-table th { padding: 3px 6px; }
 table.ld-table td:first-child, table.ld-table th:first-child { text-align: left; width: auto; }
-table.ld-table td:nth-child(2) { text-align: left; }
+table.ld-table td:nth-child(2), table.ld-table td:nth-child(3) { text-align: left; }
+table.ld-table thead th { text-align: right; }
+table.ld-table thead th:nth-child(-n+3) { text-align: left; }
 table.ld-table tr.ref td { color: var(--cyan); }
 .seg + .scroll { margin-top: 6px; }
-/* the tasks: on a desktop a row of ten small square cards, every group's cards on one row with its name over them, the
-   groups side by side (Solo PvP's six beside Solo PvE's four; the Team groups and the Economy under them), each card one
-   column of the panel's grid so every card is the same size and every icon and name lines up; a card's one-line ask
-   and the rest of its task in its hover card. A narrower screen takes six a row; a phone stacks the groups, two cards
-   a row with the ask under the name. */
-.lg-groups { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0 6px; align-items: start; }
-.lg-g { display: grid; grid-template-columns: subgrid; }
-.lg-g.n6 { grid-column: span 6; } .lg-g.n4 { grid-column: span 4; } .lg-g.n3 { grid-column: span 3; }
-.lg-group { grid-column: 1 / -1; margin: 4px 0 3px; color: var(--yellow); font-size: 16px; white-space: nowrap; }
-.lg-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
-.lg-cards li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; padding: 6px 4px 4px;
-    text-align: center; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(0, 0, 0, 0.45); border-radius: 4px; }
-.lg-cards img { width: 36px; height: 32px; flex: none; object-fit: scale-down; image-rendering: pixelated; }
-.lg-cards b { font-weight: normal; color: var(--text); line-height: 1.1; }
+/* the tasks: one flat grid, six to a row, each card one 40px row (icon, name on one line, a small play mark at its right
+   end for the task's replays) and each group's name a plain cell before its cards, so every row is full and every icon and
+   name lines up; a card's one-line ask and the rest of its task in its hover card. The Economy's four (one test) have an
+   orange edge. A phone takes two a row with the ask under the name. */
+.lg-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
+.lg-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px; }
+.lg-cards li { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; margin: 0; padding: 0 8px;
+    background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(0, 0, 0, 0.45); border-radius: 4px; }
+.lg-cards li.eco { border-color: #a35f1c; }
+.lg-cards li.lg-group { background: none; border: 0; padding: 0 2px; color: var(--yellow); white-space: nowrap; }
+.lg-cards img { width: 24px; height: 22px; flex: none; object-fit: scale-down; image-rendering: pixelated; }
+.lg-cards b { font-weight: normal; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .lg-cards span.dim { display: none; font-family: RuneScapeSmall, RuneScape, sans-serif; font-size: 16px; }
-/* a card's play mark in its top right corner: the task's replays on the map */
-.lg-play { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 24px; height: 24px; }
-.lg-play::after { content: "\25B6"; color: var(--orange); font-size: 16px; }
+/* a card's play mark at its right end: the task's replays on the map */
+.lg-play { margin-left: auto; flex: none; display: grid; place-items: center; width: 20px; height: 28px; }
+.lg-play::after { content: "\25B6"; color: var(--orange); font-size: 11px; }
 .lg-play:hover::after { color: var(--yellow); }
 @media (max-width: 1100px) {
-    .lg-groups { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .lg-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-    .lg-groups, .lg-g, .lg-cards { display: block; }
-    .lg-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .lg-group { margin: 12px 0 6px; }
-    .lg-cards li { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; justify-items: start;
-        text-align: left; padding: 6px 32px 6px 8px; min-height: 0; }
-    .lg-cards img { grid-row: 1 / 3; justify-self: center; }
-    .lg-cards span.dim { display: block; }
-    .lg-play { top: 50%; transform: translateY(-50%); height: 32px; }
+    .lg-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lg-cards li.lg-group { grid-column: 1 / -1; margin-top: 8px; }
+    .lg-cards li { display: grid; grid-template-columns: 24px 1fr 20px; align-items: center; column-gap: 8px; height: auto; min-height: 40px; padding: 4px 4px 4px 8px; }
+    .lg-cards b { grid-column: 2; }
+    .lg-cards span.dim { display: block; grid-column: 2; }
+    .lg-cards img { grid-row: 1 / 3; }
+    .lg-play { grid-column: 3; grid-row: 1 / 3; }
 }
 @media (max-width: 420px) { .lg-cards { grid-template-columns: 1fr; } }
 /* one chart card: which chart, and Best or All */
@@ -483,10 +481,11 @@ a.tr-chip:hover { color: var(--yellow); }
 .tr-task img { width: 26px; height: 23px; object-fit: scale-down; image-rendering: pixelated; }
 .tr-task.on { border: 2px solid var(--yellow); background: rgba(255, 255, 0, 0.12); }
 .tr-task.off { opacity: 0.35; }
-.tr-main { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
-.tr-side { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.tr-sum { color: var(--dim); }
-.tr-log { flex: 2 1 480px; min-width: 0; max-height: 420px; overflow-y: auto; background: rgba(0, 0, 0, 0.35); border: 1px solid #6b6453; border-radius: 4px; }
+.tr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.tr-side { min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; }
+.tr-side .tr-chart { grid-column: 1 / -1; grid-row: 2; }
+.tr-sum { color: var(--dim); grid-row: 1; grid-column: 2; }
+.tr-log { min-width: 0; max-height: 420px; overflow-y: auto; background: rgba(0, 0, 0, 0.35); border: 1px solid #6b6453; border-radius: 4px; }
 .tr-row { display: flex; gap: 12px; padding: 6px 12px; }
 .tr-t { flex: 0 0 40px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .tr-row > div { flex: 1; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }

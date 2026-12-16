@@ -448,22 +448,20 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     assert groups["Team PvE"] == ["corp", "kalphite-king", "rise-of-the-six"]
     fights = lambda ts: sorted(t for t in ts if t not in groups["Economy"])  # noqa: E731 (the board carries the trading tasks once a model has played them)
     assert fights(serve.task_order()) == fights(serve.league_board(serve.HERE / "league.json")["tasks"])
-    # And a card is the task's icon and name, small, its group's cards one row of the panel's ten columns (n<count>); what the
+    # And a card is the task's icon and name, one small row, the groups' names cells in the one grid of six columns; what the
     # task asks, how it is measured, partial credit and who it plays in its hover card; and it links the task's replays
     cards = serve.task_cards(6)
-    assert re.findall(r'<div class="lg-g n(\d)"><h3 class="lg-group">([^<]+)</h3>', cards) == [
-        ("6", "Solo PvP"), ("4", "Solo PvE"), ("3", "Team PvP"), ("3", "Team PvE"), ("4", "Economy: 4 tasks in 1")]
+    assert re.findall(r'<li class="lg-group">([^<]+)</li>', cards) == ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE"]
     assert ('<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b><span>Waves to Jad, faster for a kill</span>'
             '<span class="kv"><i>Measured</i><span>Jad kills, kill time, waves cleared</span></span>') in cards
-    assert '</span><img src="/sprite/task/jad.png" alt="" width="36" height="32"><b>Fight Caves</b><span class="dim">waves to Jad, faster for a kill</span>' in cards
+    assert '</span><img src="/sprite/task/jad.png" alt="" width="24" height="22"><b>Fight Caves</b><span class="dim">waves to Jad, faster for a kill</span>' in cards
     css = (serve.HERE / "static" / "site.css").read_text()
-    assert ".lg-groups { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));" in css and ".lg-cards span.dim { display: none;" in css
+    assert "grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px; }" in css and ".lg-cards span.dim { display: none;" in css
     assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
     assert "under 1M, 10M or unlimited; pure, zerker or main" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
-    # And the trading tasks are one test, Economy: a group across the panel saying so, each task its card, no replays to link
-    assert '<div class="lg-g n4"><h3 class="lg-group">Economy: 4 tasks in 1</h3>' in cards
-    assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
+    # And the trading tasks are one test, Economy: their cards edged, each its card, no replays to link
+    assert '<li class="eco" data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
     assert "task=flip" not in cards and cards.count('class="lg-play"') == 16
     # And each task's card shows the task's own icon, one for every task
     assert '<img src="/sprite/task/zuk.png"' in cards

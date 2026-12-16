@@ -578,7 +578,8 @@ class Site:
             return 502, {"error": "Ladder unavailable"}
         watch = lambda r: f"/map?{urlencode({'replay': r['replay'], 'world': wid})}" if r.get("replay") else None
         rl = latest_release(league_board(HERE / "league.json"))
-        named = lambda r: {**r, "name": ladder_name(str(r.get("entrant", "")), str(r.get("name") or ""), rl)}
+        versions = release_versions()
+        named = lambda r: {**r, "name": ladder_name(str(r.get("entrant", "")), str(r.get("name") or ""), versions.get(str((r.get("declared") or {}).get("model") or "")) or rl)}
         arenas = [{**a, "entrants": [{**named(r), "replay": watch(r)} for r in a.get("entrants", [])]} for a in d.get("arenas", [])]
         anchors = [named(x) for x in d.get("anchors", [])]
         matches = [{**m, "replay": watch(m)} for m in d.get("matches", [])]
@@ -1163,7 +1164,7 @@ def entrant_of(id_: str) -> str:
 
 def ladder_name(entrant: str, name: str, rl: str) -> str:
     """What the pages call an Open ladder entrant: the scripted anchor the Baseline, the model anchor our latest release
-    (RL v<version>), a Bench bot ("<model>@<effort>") its model's name and effort; anyone else by their own name."""
+    (RL v<version>, [rl]: the version of the checkpoint it plays, else the latest), a Bench bot ("<model>@<effort>") its model's name and effort; anyone else by their own name."""
     if entrant == "anchor:scripted":
         return "Baseline"
     if entrant == "anchor:model":
@@ -1598,17 +1599,19 @@ def replays_link(world: int, key: str) -> str:
 
 def task_cards(world: int) -> str:
     """The tasks as icon cards in their groups, each with its hover card, a fight's with a link to its replays on the map
-    (a trading task plays in the market's port: no replay). On a desktop every group's cards share a row of ten, the
-    groups side by side (each its count of columns, n<count>); on a phone they stack."""
+    (a trading task plays in the market's port: no replay), six a row on a desktop, two on a phone."""
     e, trading = html.escape, trading_tasks()
     play = lambda key, name: "" if key in trading else f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays"></a>'  # noqa: E731
-    card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32">'
+    card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="24" height="22">'
                                         f'<b>{e(name)}</b><span class="dim">{e(what)}</span>{play(key, name)}</li>')
-    # the trading tasks score as one test, Economy: their group spans the panel, four across, its heading says so
-    head = lambda g, n: f"{g}: {n} tasks in 1" if g == ECONOMY else g  # noqa: E731
-    return '<div class="lg-groups">' + "".join(f'<div class="lg-g n{len(tasks)}"><h3 class="lg-group">{head(g, len(tasks))}</h3><ul class="lg-cards">'
-                                               f'{"".join(card(*t) for t in tasks)}</ul></div>'
-                                               for g, tasks in TASK_GROUPS) + "</div>"
+    # one flat grid, six cards a row: a group's name is a cell before its cards (the Economy's, four tasks in one test, is
+    # the card edges' orange and the panel's note, so the twenty cards and four names fill four rows)
+    cells = []
+    for g, tasks in TASK_GROUPS:
+        if g != ECONOMY:
+            cells.append(f'<li class="lg-group">{e(g)}</li>')
+        cells += [card(*t).replace("<li ", '<li class="eco" ', 1) if g == ECONOMY else card(*t) for t in tasks]
+    return f'<ul class="lg-cards">{"".join(cells)}</ul>'
 
 
 def bench_models() -> dict[str, str]:

@@ -26,6 +26,7 @@ log = logging.getLogger("rs_rl.benchtrace")
 CMD = 200  # characters a command's summary keeps
 SAY = 1500  # characters of the agent's words a row keeps
 WHY = 800  # characters of a step's reasoning
+REPORT = 8000  # characters of the hand-in's report
 OUT = 160  # characters of an output's last line
 REDACTED = "[redacted]"
 SECRETS = [re.compile(p) for p in (
@@ -179,7 +180,7 @@ def transcript(traj: dict) -> dict:
     v, rows, pending = Versions(), [], []
     for i, s in enumerate(agent):
         t = round(clock(s["timestamp"]) - t0)
-        say, why = words(s.get("message"), SAY), words(s.get("reasoning_content"), WHY)
+        say, why = words(s.get("message"), REPORT if s is last else SAY), words(s.get("reasoning_content"), WHY)
         if s is last:
             first, _, rest = say.partition("\n\n")
             if pending:

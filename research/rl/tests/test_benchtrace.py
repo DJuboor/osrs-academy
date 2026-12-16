@@ -47,6 +47,14 @@ def test_a_session_reads_as_words_calls_measurements_and_the_hand_in_in_time_ord
     assert rows[1]["calls"][0] == {"n": "Bash", "c": "academy clock", "d": "Show the clock", "o": "29.9 minutes left of the session's 30 (0.1 gone)"}
 
 
+def test_the_hand_in_keeps_a_long_report_whole_up_to_the_cap():
+    # Given a final report of 5,000 characters, longer than a step's usual words
+    traj = trajectory()
+    traj["steps"][-1]["message"] = "bot.py is in place.\n\n" + "x" * 5000
+    # Then the fold holds all of it
+    assert len(transcript(traj)["rows"][-1]["more"]) == 5000
+
+
 def test_the_bot_and_what_it_imports_show_only_as_written_published_at_season_end():
     # Given a session that writes the bot, a helper beside it and a harness outside /app, and quotes the bot in its words
     got = transcript(trajectory())

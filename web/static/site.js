@@ -811,7 +811,7 @@ function marks(f, list) {
     for (const [p, x, y, ringed] of [...list].sort((a, b) => b[0].headline - a[0].headline)) mark(f, p, x, y, ringed);
 }
 
-// cost against the mean: log dollars, the Pareto frontier (no cheaper model scores higher) dashed
+// cost against the mean: log dollars
 function costChart(box, d) {
     const pts = d.points.filter(p => p.cost != null && p.cost > 0);
     const costs = pts.map(p => p.cost);
@@ -820,13 +820,10 @@ function costChart(box, d) {
     for (let e = -3; e <= 3; e++) for (const k of [1, 2, 5]) { const v = k * 10 ** e; ticks.push({ v, label: '$' + (v < 1 ? +v.toFixed(3) : v) }); }
     if (!pts.length) { box.innerHTML = '<p class="dim">No Bench sessions yet.</p>'; return; }
     const f = frame(box, { x0, x1, xScale: Math.log10, xTicks: ticks, xTitle: 'Avg API cost a session (USD, log scale)', yValues: [...pts.flatMap(p => [p.headline]), ...d.refs.map(r => r.headline)], refs: d.refs });
-    let best = -Infinity;
-    const front = [...pts].sort((a, b) => a.cost - b.cost || b.headline - a.headline).filter(p => p.headline > best && (best = p.headline, true));
-    if (front.length > 1) node(f.svg, 'polyline', { class: 'front', points: front.map(p => `${f.X(p.cost)},${f.Y(p.headline)}`).join(' ') });
     marks(f, pts.map(p => [p, f.X(p.cost), f.Y(p.headline), false]));
 }
 
-// the mean against the release date: the best to date as a step line, the models that set it ringed
+// the mean against the release date: the models that set the best to date ringed
 function dateChart(box, d) {
     const day = 864e5, at = s => Date.parse(s + 'T00:00:00Z');
     const pts = d.points.filter(p => p.released).map(p => ({ ...p, t: at(p.released) }));
@@ -841,9 +838,6 @@ function dateChart(box, d) {
     const byDate = [...pts].sort((a, b) => a.t - b.t || b.headline - a.headline);
     let best = -Infinity;
     const records = byDate.filter(p => p.headline > best && (best = p.headline, true));
-    let path = `M${f.X(records[0].t)},${f.Y(records[0].headline)}`;
-    for (const p of records.slice(1)) path += `H${f.X(p.t)}V${f.Y(p.headline)}`;
-    node(f.svg, 'path', { class: 'front', d: path + `H${f.w - f.m.r}` });
     marks(f, pts.map(p => [p, f.X(p.t), f.Y(p.headline), records.includes(p)]));
 }
 
@@ -878,7 +872,7 @@ function traceChart() {
     if (!box) return;
     const d = JSON.parse(box.dataset.trace), rating = d.metric === 'rating';
     box.textContent = '';
-    const w = Math.max(240, box.clientWidth), h = 190, m = { l: 44, r: 12, t: 10, b: 26 }, end = 1800;
+    const w = Math.max(240, box.clientWidth), h = 160, m = { l: 44, r: 12, t: 8, b: 24 }, end = 1800;
     const vals = [...d.points.map(p => p[1]), ...(d.base ? [d.base] : [])];
     const ya = rating ? ratingAxis(vals.length ? vals : [1000]) : { lo: 0, hi: 100, step: 25 };
     const X = t => m.l + Math.min(t, end) / end * (w - m.l - m.r), Y = v => m.t + (ya.hi - v) / (ya.hi - ya.lo) * (h - m.t - m.b);
@@ -926,6 +920,7 @@ async function openLadder() {
     // a ladder's chip and its one line: Fixed Gear, or an own kit's budget and build ("<1M Pure", "Max Cash Main")
     const BUILD = { pure: 'pure build: 1 Defence, 52 Prayer', zerker: 'zerker build: 45 Defence', main: 'main build: 99 Defence and Prayer' };
     const cap = v => v[0].toUpperCase() + v.slice(1);
+    const bare = n => n.replace(/^Claude /, '');
     const ladderName = k => {
         if (k === 'duel-kits') return 'Fixed Gear';
         const [, budget = '', build = ''] = k.split('/');
@@ -947,8 +942,8 @@ async function openLadder() {
             const a = arenas.find(x => x.arena === key), rows = a.entrants.filter(r => r.rating != null);
             const replays = rows.some(r => r.replay);
             table.tHead.innerHTML = '<tr><th>#</th><th>Bot</th><th>Model</th><th>Rating</th><th>Matches</th>' + (replays ? '<th></th>' : '') + '</tr>';
-            table.tBodies[0].innerHTML = rows.map(r => `<tr class="${r.anchor ? 'ref' : ''}"><td>${r.anchor ? '' : r.rank || ''}</td><td>${esc(r.name)}</td>`
-                + `<td>${esc((r.declared || {}).model || '')}</td><td data-tip><span class="tip"><b>${esc(r.name)}</b><span>${Math.round(r.rating)} [${Math.round(r.rating - 1.96 * (r.rd || 0))}, ${Math.round(r.rating + 1.96 * (r.rd || 0))}]</span></span>${Math.round(r.rating)}</td><td>${fmt(r.matches || 0)}</td>`
+            table.tBodies[0].innerHTML = rows.map(r => `<tr class="${r.anchor ? 'ref' : ''}"><td>${r.anchor ? '' : r.rank || ''}</td><td>${esc(bare(r.name))}</td>`
+                + `<td>${esc(bare((r.declared || {}).model || ''))}</td><td data-tip><span class="tip"><b>${esc(bare(r.name))}</b><span>${Math.round(r.rating)} [${Math.round(r.rating - 1.96 * (r.rd || 0))}, ${Math.round(r.rating + 1.96 * (r.rd || 0))}]</span></span>${Math.round(r.rating)}</td><td>${fmt(r.matches || 0)}</td>`
                 + (replays ? `<td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : ''}</td>` : '') + '</tr>').join('');
         };
         seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of seg.children) x.classList.toggle('on', x === b); draw(b.dataset.v); });

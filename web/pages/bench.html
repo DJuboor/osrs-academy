@@ -9,7 +9,7 @@
 </section>
 
 <section class="panel lg-panel" id="tasks">
-  <h2 class="lg-title">Tasks</h2>
+  <div class="lg-head"><h2 class="lg-title">Tasks</h2><span class="dim">Orange edge: Economy, four tasks in 1</span></div>
   {{bench.tasks}}
 </section>
 
@@ -27,7 +27,7 @@
   </div>
   <div class="chart" id="ch-cost" role="img" aria-label="Mean rating against average API cost a session, log scale"></div>
   <div class="chart" id="ch-dates" role="img" aria-label="Mean rating against release date" hidden></div>
-  <p class="dim lg-key" id="ch-dates-key" hidden>Dashed: best mean to date. Ringed: models that set it. Release dates from <a href="https://models.dev">models.dev</a>.</p>
+  <p class="dim lg-key" id="ch-dates-key" hidden>Ringed: models that set the best mean to date. Release dates from <a href="https://models.dev">models.dev</a>.</p>
 </section>
 <script type="application/json" id="bench-data">{{bench.charts}}</script>
 
