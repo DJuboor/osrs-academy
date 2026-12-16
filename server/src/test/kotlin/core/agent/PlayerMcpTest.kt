@@ -443,6 +443,26 @@ class PlayerMcpTest {
         } finally { Fights.service = was; Fights.sessions.remove("pmstopwalk") }
     }
 
+    /** The fight service failing mid-trip leaves no one fighting on alone: a character still in combat takes its own
+     *  teleport out (here a tab it carries), and the session ends with the service's error. */
+    @Test fun aFightServiceErrorMidFightTeleportsTheCharacterOut() {
+        val was = Fights.service
+        Fights.service = { _, _ -> CompletableFuture.completedFuture(mapOf("result" to "error: Connection reset")) }
+        try {
+            content.item.TeleTabsListener().defineListeners()
+            TestUtils.getMockPlayer("pmcrash").use { p ->
+                p.inventory.add(core.game.node.item.Item(org.rs09.consts.Items.VARROCK_TELEPORT_8007, 1))
+                p.setAttribute("combat-time", platform.clock.GameClock.millis() + 60_000L)
+                val token = McpTokens.issue("pmcrash", "")!!
+                call(token, "fight", mapOf("target" to "Corporeal Beast"))
+                until { Fights.sessions["pmcrash"]?.ended != null }
+                assertTrue(Fights.sessions["pmcrash"]!!.ended.toString().contains("fight service"), "${Fights.sessions["pmcrash"]!!.ended}")
+                until { p.inventory.getAmount(org.rs09.consts.Items.VARROCK_TELEPORT_8007) == 0 }
+                assertEquals(0, p.inventory.getAmount(org.rs09.consts.Items.VARROCK_TELEPORT_8007), "the tab broken: on its way out")
+            }
+        } finally { Fights.service = was; Fights.sessions.remove("pmcrash") }
+    }
+
     /** A rare drop the pack has no room for stops the fight session and says so: it lies on the floor where the player
      *  stands, theirs to make room for and pick up, not fought past until it is gone. A common drop does not stop it. */
     @Test fun aRareDropAFullPackCannotTakeStopsTheFight() {

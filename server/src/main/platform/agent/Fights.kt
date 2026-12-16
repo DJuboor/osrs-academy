@@ -263,6 +263,19 @@ object Fights {
     private fun food(p: Player, skip: Set<Int> = emptySet()): Int? = (0 until p.inventory.capacity()).firstOrNull { i ->
         p.inventory[i]?.takeIf { it.id !in skip }?.interaction?.options?.any { it != null && it.name.equals("Eat", true) } == true }
 
+    /** A trip that ended in the fight service's error leaves no one fighting on alone: a character still in combat or in a
+     *  boss's room takes its first way out (its own teleport: a spell, jewellery, a cape, a tab), as the policy's leave would. */
+    private fun escape(s: Session) {
+        Waits.game {
+            val p = Repository.getPlayerByName(s.account) ?: return@game Unit
+            if (!p.inCombat() && content.boss.instances.BossInstances.of(p) == null) return@game Unit
+            val way = platform.rl.WayOut.of(p, HashSet())
+            if (way != null && platform.rl.WayOut.take(p, way)) core.api.sendMessage(p, "The fight service stopped answering: you take your ${way.what} out.")
+            else core.api.sendMessage(p, "The fight service stopped answering, and you have no teleport out: get clear yourself.")
+            Unit
+        }
+    }
+
     /** One trip of the fight service's /fight, then the next, until the session ends. */
     private fun trip(s: Session) {
         if (s.stop) { halted.remove(s.account, s); return end(s, "stopped") }
@@ -272,7 +285,7 @@ object Fights {
             if (s.ending) return@whenComplete // stopped while it ran: ended then
             val r = got ?: mapOf("result" to "error: ${(e?.cause ?: e)?.message}")
             val res = r["result"]?.toString() ?: "error: no answer"
-            if (res.startsWith("error")) return@whenComplete end(s, "the fight service: ${res.removePrefix("error: ")}")
+            if (res.startsWith("error")) { escape(s); return@whenComplete end(s, "the fight service: ${res.removePrefix("error: ")}") }
             s.trips++; s.kills += n(r["kills"]); s.ticks += n(r["ticks"]); s.dealt += n(r["damage_dealt"]); s.taken += n(r["damage_taken"])
             s.food += n(r["food_used"]); s.doses += n(r["doses_used"])
             s.tripFrom = null // the trip's own counts are in now
