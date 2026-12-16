@@ -1365,13 +1365,15 @@ fn sized_step_towards(gr: &Ground, a: (i32, i32), sa: i32, v: (i32, i32), sv: i3
     let c = |x: i32, y: i32| gr.clip(x, y);
     for _ in 0..euclid(next, ct) as i32 {
         next = (next.0 + dir.0, next.1 + dir.1);
+        // the last step is onto the victim's own tile: only a wall there stops the reach, not what the victim stands on
+        let here = c(next.0, next.1) & if next == ct { crate::path::WALLS } else { -1 };
         let ok = match dir {
-            (0, 1) => c(next.0, next.1) & N == 0,
-            (1, 0) => c(next.0, next.1) & E == 0,
-            (0, -1) => c(next.0, next.1) & S == 0,
-            (-1, 0) => c(next.0, next.1) & W == 0,
+            (0, 1) => here & N == 0,
+            (1, 0) => here & E == 0,
+            (0, -1) => here & S == 0,
+            (-1, 0) => here & W == 0,
             (sx, sy) => c(next.0 - sx, next.1) & (if sx > 0 { E } else { W }) == 0 && c(next.0, next.1 - sy) & (if sy > 0 { N } else { S }) == 0
-                && c(next.0, next.1) & match (sx, sy) { (1, 1) => NE, (-1, 1) => NW, (1, -1) => SE, _ => SW } == 0,
+                && here & match (sx, sy) { (1, 1) => NE, (-1, 1) => NW, (1, -1) => SE, _ => SW } == 0,
         };
         if !ok {
             return false;

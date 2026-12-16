@@ -197,6 +197,29 @@ pub fn owns() -> &'static [Own] {
 }
 
 /// The own kit of the account that wears `worn` and carries `inv` ((id, count)s, in its order), if the kernel has it.
+/// R10: an own kit's heads' kit as gwd.rs and boss.rs read one (worn by its items' own slots, the ammunition's count with
+/// it; the pack itself is the Own's): one a kit, made once.
+pub fn own_gwd(i: usize) -> &'static crate::gwd::Kit {
+    static T: OnceLock<Vec<&'static crate::gwd::Kit>> = OnceLock::new();
+    T.get_or_init(|| {
+        owns().iter().map(|o| {
+            let k = o.kit;
+            let mut by_slot = [(0, 0); 14];
+            for &id in k.worn.iter().filter(|&&id| id > 0) {
+                by_slot[data().item(id).slot as usize] = (id, 1);
+            }
+            if k.ammo.0 > 0 {
+                by_slot[13] = k.ammo;
+            }
+            let leak = |v: Vec<i32>| -> &'static [i32] { Box::leak(v.into_boxed_slice()) };
+            let packed: Vec<(i32, i32)> = k.packed.iter().copied().filter(|p| p.0 > 0).collect();
+            &*Box::leak(Box::new(crate::gwd::Kit { ranged: k.ranged, main: leak(k.main.iter().copied().filter(|&x| x > 0).collect()),
+                special: leak(k.special.iter().copied().filter(|&x| x > 0).collect()), spec_cost: k.spec_cost, boost: k.boost, potions: k.potions,
+                foods: k.foods, combos: k.combos, worn: by_slot, packed: Box::leak(packed.into_boxed_slice()), levels: k.levels }))
+        }).collect()
+    })[i]
+}
+
 pub fn own_of(worn: &[i32], inv: &[(i32, i32)]) -> Option<usize> {
     owns().iter().position(|o| o.worn_in == worn && o.inv_in == inv)
 }

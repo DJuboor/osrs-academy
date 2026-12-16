@@ -767,7 +767,7 @@ fn scaled(ticks: i32, dial: f64) -> i32 {
 pub fn room(b: usize, seed: i64, index: i64, cfg: &Cfg) -> Option<Box<dyn Room>> {
     let c = &cfg.fight;
     let respawn = if cfg.mode == FIGHT { 0 } else { scaled(tables().respawn.get(boss_name(b)).copied().unwrap_or(150), cfg.respawn) };
-    assert!(cfg.own.is_none() || b > 3, "an own kit plays the boss_pvm lairs only, not {}", boss_name(b));
+    assert!(cfg.own.is_none() || b > 0, "an own kit plays the God Wars generals and the boss_pvm lairs, not {}", boss_name(b));
     let own = cfg.own.map(|i| &crate::kits::owns()[i]);
     match b {
         10 | 11 => {
@@ -779,8 +779,10 @@ pub fn room(b: usize, seed: i64, index: i64, cfg: &Cfg) -> Option<Box<dyn Room>>
         0 => Some(Box::new(boss::Fight::new(seed, index, boss::Cfg { boss_respawn: respawn, kit: crate::kits::gwd(BOSSES[b], cfg.kit), ..*c }))),
         1..=3 => {
             let g = crate::gwd::general(BOSSES[b])?;
-            let cfg = crate::gwd::Cfg { attack_speed: c.attack_speed, boss_hp: c.boss_hp, guards: c.sergeants, hit_scale: c.hit_scale, hp: c.hp, prayer: c.prayer, boss_respawn: respawn, kit: crate::kits::gwd(BOSSES[b], cfg.kit),
-                ..crate::gwd::Cfg::default() };
+            // R10: an account's own kit (Boss.own) in place of the tier's
+            let kit = cfg.own.map(crate::kits::own_gwd).or(crate::kits::gwd(BOSSES[b], cfg.kit));
+            let cfg = crate::gwd::Cfg { attack_speed: c.attack_speed, boss_hp: c.boss_hp, guards: c.sergeants, hit_scale: c.hit_scale, hp: c.hp, prayer: c.prayer, boss_respawn: respawn, kit,
+                own, ..crate::gwd::Cfg::default() };
             Some(Box::new(crate::gwd::Fight::new(g, seed, index, cfg)))
         }
         _ => {

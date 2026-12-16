@@ -244,6 +244,8 @@ pub const N: i32 = 0x12c0120;
 pub const E: i32 = 0x12c0180;
 pub const S: i32 = 0x12c0102;
 pub const W: i32 = 0x12c0108;
+/// a tile's wall flags alone (Pathfinder's PREVENT_* masks less the whole-tile blocks): CombatSwingHandler.canStepTowards' last step
+pub const WALLS: i32 = 0xff;
 pub const NE: i32 = 0x12c01e0;
 pub const SE: i32 = 0x12c0183;
 pub const SW: i32 = 0x12c010e;

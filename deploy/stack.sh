@@ -452,6 +452,10 @@ up_services() {
   fi
   # a change to the services' configuration (a profile turned on, a world's address) restarts them and builds nothing
   [ "$envsum" = "$lastenv" ] || conf="the configuration"
+  # a service its profiles run that is not running (stopped, or removed as an orphan by a compose run of another
+  # profile set, as a hand-started fight server once removed the seat server): the services go up again
+  local gone; gone=$(comm -23 <(cfg services-containers | sort) <(on "docker ps --format '{{.Names}}'" < /dev/null | sort) | tr '\n' ' ')
+  [ -z "${gone// }" ] || conf="${conf:+$conf, }${gone% } not running"
   # a dev config (config.py dev) runs no wiki, website or viewer: nothing of theirs is built
   local dev; dev=$(cfg get dev)
   [ -z "$dev" ] || { wiki=""; viewer=""; web=""; }

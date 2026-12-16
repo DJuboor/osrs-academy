@@ -395,6 +395,10 @@ def test_a_host_without_the_rl_pool_serves_the_policy_from_the_image(tmp_path):
     assert "${DATA_DIR}/rl-runs/live:/live" in svc["rlfight"]["volumes"]
     assert config.rl_files(c) == [f"{run}/manifest.json", f"{run}/checkpoints/{unit}.pt"] and config.get(c, "rl_image") == ""
     assert "fight" not in svc
+    # and `stack.sh up services` keeps exactly the profiles' containers running: the pool's seat server under compose's
+    # name and the image's fight server under its own, not the image's seat server
+    running = config.services_containers(c)
+    assert {"academy-services-seats-1", "rlfight"} <= set(running) and "rlseats" not in running
     # and no world asking: no fight server, nothing copied
     c = conf(tmp_path, "seats: {serve: true}\nworlds:\n  express: {id: 6}\n")
     assert "rl-fight" not in config.services_env(c)["COMPOSE_PROFILES"].split(",") and "FIGHT_TOKENS" not in config.services_env(c)
