@@ -321,6 +321,7 @@ object LeagueReplays {
     }
 
     private val scenes = ConcurrentHashMap<String, Scene>()
+    private val started = java.util.concurrent.atomic.AtomicLong()
 
     /** Whether [character] is a seat of a confirmation run of a model's bot (not scripted) now: what it plays is never
      *  learned from (Ladder.benchPlays). */
@@ -328,7 +329,7 @@ object LeagueReplays {
 
     fun record(seats: List<String>, meta: Map<String, Any?>): Scene {
         ready()
-        val s = Scene("bench-${System.currentTimeMillis()}-${scenes.size}", seats.map { Live.key(it) }, meta, GameWorld.ticks)
+        val s = Scene("bench-${System.currentTimeMillis()}-${started.incrementAndGet()}", seats.map { Live.key(it) }, meta, GameWorld.ticks)
         s.file = File(scenesDir, "${s.id}.jsonl.gz")
         scenes[s.id] = s
         return s

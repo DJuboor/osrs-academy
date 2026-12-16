@@ -359,6 +359,19 @@ class LeagueReplaysTest {
     }
 
     @Test
+    fun runsStartedInOneMillisecondEachKeepTheirOwnReplay() {
+        root()
+        // Given runs started and finished back to back, as parallel Bench shards start them
+        val ids = (1..200).map {
+            val s = LeagueReplays.record(listOf("idseat$it"), mapOf("task" to "jad", "bot" to "tick"))
+            LeagueReplays.finish(s.id, null, 0.0, null)
+            s.id
+        }
+        // Then no two share an id
+        assertEquals(ids.size, ids.toSet().size)
+    }
+
+    @Test
     fun aLongRunWithoutAKillIsKeptToItsEnd() {
         root()
         val seat = TestUtils.getMockPlayer("longseat")
