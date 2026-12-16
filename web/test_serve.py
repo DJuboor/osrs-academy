@@ -242,22 +242,54 @@ def test_the_benchs_usage_and_charts_are_its_rows_means_with_the_baseline_and_ou
     assert serve.bench_version(board) == "Bench · 2 models · 3 sessions" and serve.latest_release(board) == "1.1.0"
 
 
-def test_a_trading_session_with_a_trace_is_watched_from_its_economy_card(tmp_path, monkeypatch):
-    # Given a model's flipping session traced (research/rl/rs_rl/tradetrace.py) and its sourcing session not
+def trading_traces(path: Path) -> dict:
+    """A model's four trading sessions traced (research/rl/rs_rl/tradetrace.py) and its board row rating them."""
+    worth = lambda days, end: {"days": days, "worth": [[0, 10_000_000], [days * 24, end]], "fact": {"worth": end, "start": 10_000_000}}  # noqa: E731
+    traces = {"flip": worth(7, 12_590_000) | {"trades": [[95.0, "buy", "Yew logs", 13000, 410, "bots"], [400.0, "sell", "Yew logs", 13000, 450, "bots"]]},
+              "merch": worth(3, 10_200_000) | {"trades": [[20.0, "buy", "Steel bar", 750, 636, "bots"]]},
+              "source": {"days": 2, "worth": [[0, 290_000_000], [48, 270_000_000]], "fact": {"filled": 1.0, "cost": 168_000_000, "reference": 195_000_000},
+                         "trades": [[0.0, "buy", "Dragon bones", 750, 2195, "bots"]]},
+              "craft": worth(3, 58_500_000) | {"trades": [[0.0, "buy", "Uncut sapphire", 800, 31, "bots"]]}}
+    for t, d in traces.items():
+        (path / f"m-{t}-1.json").write_text(json.dumps({"job": f"m-{t}-1", "model": "claude-opus-5-5", "effort": "", "task": t, "seed": 0, **d}))
+    return {"tasks": list(traces), "rows": [{"name": "m", "kind": "bench", "model": "claude-opus-5-5", "rank": 1, "headline": 0.0, "economy": 1375,
+            "tasks": {t: {"rating": r, "sessions": [{"job": f"m-{t}-1"}]} for t, r in zip(traces, (1568, 1058, 1175, 1700))}}]}
+
+
+def test_a_models_trading_sessions_are_watched_from_one_link_on_its_economy_card(tmp_path, monkeypatch):
+    # Given a model's four trading sessions traced
     monkeypatch.setattr(serve, "TRADES", tmp_path)
-    (tmp_path / "m-flip-1.json").write_text(json.dumps({"job": "m-flip-1", "model": "claude-opus-5-5", "effort": "", "task": "flip", "seed": 0, "days": 7,
-        "worth": [[0, 10_000_000], [168, 11_400_000]], "trades": [[95.0, "buy", "Yew logs", 13000, 410, "bots"]], "said": "+14.00% a run"}))
-    board = {"tasks": ["flip", "source"], "rows": [{"name": "m", "kind": "bench", "model": "claude-opus-5-5", "rank": 1, "headline": 0.0, "economy": 1300,
-        "tasks": {"flip": {"rating": 1568, "sessions": [{"job": "m-flip-1"}]}, "source": {"rating": 1032, "sessions": [{"job": "m-source-1"}]}}}]}
+    board = trading_traces(tmp_path)
     table = serve.results_table(board, serve.bench_rows(board), "none")
-    # Then the Economy card links the traced session's page and only that one
-    assert '<i>Flipping</i><span>1568 <a href="/bench/trades?job=m-flip-1">Watch</a></span>' in table and "<i>Sourcing</i><span>1032</span>" in table
-    # And the page names the task and model, says its result on the practice seed, draws its worth and lists each trade
-    title, body = serve.trades_page("m-flip-1")
-    assert title == "Flipping: Claude Opus 5.5" and "+14.00% a run · 1 trade · practice seed 1" in body
-    assert '<td>Day 1 01:35</td><td class="buy">buy</td><td class="wrap">Yew logs</td><td>13,000</td><td>410</td><td>bots</td>' in body
-    assert '<script type="application/json" id="worth-data">{"worth": [[0, 10000000], [168, 11400000]], "days": 7}</script>' in body
-    assert serve.trades_page("m-source-1") is None and serve.trades_page("../league") is None
+    # Then its Economy card rates each task and links one page for all four
+    assert "<i>Flipping</i><span>1568</span>" in table and "<i>Sourcing</i><span>1175</span>" in table
+    assert table.count(">Watch</a>") == 1 and '<span><a href="/bench/economy?model=claude-opus-5-5">Watch</a></span>' in table
+    # And a model with no trace has none
+    for f in tmp_path.iterdir():
+        f.unlink()
+    assert "Watch" not in serve.results_table(board, serve.bench_rows(board), "none")
+
+
+def test_a_models_economy_page_shows_its_four_trading_tasks(tmp_path, monkeypatch):
+    # Given a model's four trading sessions traced
+    monkeypatch.setattr(serve, "TRADES", tmp_path)
+    title, body = serve.economy_page(trading_traces(tmp_path), "claude-opus-5-5")
+    # Then the page names the model and its Economy rating, and says where its runs and ratings come from
+    assert title == "Economy: Claude Opus 5.5" and "Economy 1375" in body and "public practice seed 1. Ratings: private seeds." in body
+    # And it has a panel a task, in the board's order, each with its rating and its result in plain terms
+    assert [m for m in re.findall(r'class="panel lg-panel eco-task" id="(\w+)"', body)] == ["flip", "merch", "source", "craft"]
+    assert "Rating 1568" in body and "Rating 1700" in body
+    assert "+25.9% in 7 game days · 10M to 12.59M" in body and "+2.0% in 3 game days" in body and "+485.0% in 3 game days" in body
+    assert "Filled 100% at 86% of the ask" in body
+    # And its chart's data: net worth from the start; sourcing's spend against the ask
+    assert serve.html.escape(json.dumps({"worth": [[0, 10_000_000], [168, 12_590_000]], "days": 7})) in body
+    assert serve.html.escape(json.dumps({"worth": [[0, 0], [0.0, 1_646_250], [48, 1_646_250]], "days": 2, "ref": 195_000_000, "ref_label": "Ask"})) in body
+    # And its top items (bought, sold, their average prices, net) and its trade log folded with its count
+    assert '<td class="wrap">Yew logs</td><td>13,000</td><td>410</td><td>13,000</td><td>450</td><td class="up">+520k</td>' in body
+    assert "<summary>Trade log (2)</summary>" in body and '<td>Day 1 01:35</td><td class="buy">buy</td><td class="wrap">Yew logs</td>' in body
+    # And a model without an Economy rating has no page, and a session's old page leads to its task on its model's
+    assert serve.economy_page(trading_traces(tmp_path), "claude-haiku-5-5") is None
+    assert serve.economy_link("m-flip-1") == "/bench/economy?model=claude-opus-5-5#flip" and serve.economy_link("../league") is None
 
 
 def test_a_models_effort_levels_are_one_line_its_best_mean_with_what_it_lacks_from_the_next_and_the_rest_under_it():

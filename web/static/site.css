@@ -315,7 +315,23 @@ table.results tr.sub th, table.results tr.sub td { border-top: 0; }
 /* chips over a chart or a table: which of its rows it shows; a table showing more than ten scrolls, its header kept */
 .chips { margin-bottom: 6px; }
 .scroll.capped { overflow-y: auto; }
-/* a trading session's page: its net worth line and its trade log, a long one scrolling under its header */
+/* a model's trading tasks (/bench/economy): a panel a task, two by two on a desktop and one under another on a phone;
+   each its coins line, its top items and its trade log folded, a long one scrolling under its header */
+main:has(.eco-grid) { max-width: 1320px; }
+.eco-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .eco-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { table.eco-items th, table.eco-items td { padding: 3px 2px; } }
+.eco-task .lg-title { display: flex; align-items: center; gap: 8px; }
+.eco-task .lg-title img { width: 36px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.eco-rating { margin-left: auto; color: var(--text); font-weight: 400; }
+.eco-asks { margin: 0; }
+.eco-result { margin: 6px 0 0; color: var(--yellow); }
+.eco-task h3 small { font-size: inherit; }
+table.eco-items td.wrap, table.eco-items th:first-child { text-align: left; white-space: normal; }
+table.eco-items td.up { color: var(--green); }
+table.eco-items td.down { color: var(--red); }
+details.eco-log { margin-top: 10px; }
+details.eco-log summary { cursor: pointer; color: var(--orange); min-height: 32px; }
 .chart polyline.worth { fill: none; stroke: var(--yellow); stroke-width: 2; }
 .trade-log { max-height: 480px; overflow-y: auto; }
 .trade-log thead th { position: sticky; top: 0; z-index: 2; background: #1b1813; }

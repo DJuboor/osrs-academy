@@ -909,17 +909,17 @@ async function openLadder() {
 if (page === 'bench') { benchRuns(); benchCharts(); openLadder(); }
 if (page === 'bench' || page === 'research') chips();
 
-// a trading session's net worth (/bench/trades): coins at each game hour, the start's as a dashed line, a day a tick
-function worthChart() {
-    const box = $('#ch-worth'), data = $('#worth-data');
-    if (!box || !data) return;
-    const d = JSON.parse(data.textContent);
-    const draw = () => {
+// a model's trading tasks (/bench/economy): each task's coins at each game hour (net worth, or sourcing's spend) with its
+// reference dashed (the start, or the order's ask), a game day a tick
+function worthCharts() {
+    const boxes = [...document.querySelectorAll('.chart[data-chart]')];
+    const draw = box => {
+        const d = JSON.parse(box.dataset.chart);
         box.textContent = '';
-        const w = Math.max(300, box.clientWidth), h = w < 560 ? 260 : 320, m = { l: 64, r: 16, t: 12, b: 44 };
+        const w = Math.max(280, box.clientWidth), h = 220, m = { l: 64, r: 16, t: 12, b: 44 };
         const svg = node(box, 'svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}` });
-        const ys = d.worth.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.1 || hi * 0.01 || 1;
-        const y0 = lo - pad, y1 = hi + pad, x1 = d.days * 24;
+        const ys = d.worth.map(p => p[1]), ref = d.ref ?? ys[0], lo = Math.min(ref, ...ys), hi = Math.max(ref, ...ys), pad = (hi - lo) * 0.1 || hi * 0.01 || 1;
+        const y0 = Math.max(0, lo - pad), y1 = hi + pad, x1 = d.days * 24;
         const X = v => m.l + v / x1 * (w - m.l - m.r), Y = v => m.t + (y1 - v) / (y1 - y0) * (h - m.t - m.b);
         const short = v => Math.abs(v) >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : Math.abs(v) >= 1e3 ? `${Math.round(v / 1e3)}k` : String(Math.round(v));
         const grid = node(svg, 'g', { class: 'grid' });
@@ -930,19 +930,20 @@ function worthChart() {
         }
         for (let day = 0; day <= d.days; day++) {
             node(grid, 'line', { x1: X(day * 24), x2: X(day * 24), y1: m.t, y2: h - m.b });
-            if (day < d.days) node(svg, 'text', { class: 'tick', x: X(day * 24 + 12), y: h - m.b + 18, 'text-anchor': 'middle' }, `Day ${day + 1}`);
+            if (day < d.days) node(svg, 'text', { class: 'tick', x: X(day * 24 + 12), y: h - m.b + 18, 'text-anchor': 'middle' }, String(day + 1));
         }
-        node(svg, 'text', { class: 'tick', x: (m.l + w - m.r) / 2, y: h - 6, 'text-anchor': 'middle' }, 'Game time');
-        node(svg, 'line', { class: 'ref', x1: m.l, x2: w - m.r, y1: Y(ys[0]), y2: Y(ys[0]) });
+        node(svg, 'text', { class: 'tick', x: (m.l + w - m.r) / 2, y: h - 6, 'text-anchor': 'middle' }, 'Game day');
+        node(svg, 'line', { class: 'ref', x1: m.l, x2: w - m.r, y1: Y(ref), y2: Y(ref) });
+        if (d.ref_label) node(svg, 'text', { class: 'ref', x: m.l + 6, y: Y(ref) - 6 }, d.ref_label);
         node(svg, 'polyline', { class: 'worth', points: d.worth.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ') });
         const end = d.worth[d.worth.length - 1];
         node(svg, 'text', { class: 'lbl', x: X(end[0]) - 4, y: Y(end[1]) - 8, 'text-anchor': 'end' }, short(end[1]));
     };
-    draw();
+    boxes.forEach(draw);
     let wide = innerWidth;
-    addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; draw(); } });
+    addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; boxes.forEach(draw); } });
 }
-if (page === 'trades') worthChart();
+if (page === 'economy') worthCharts();
 
 // ---- a player's page: every skill with its rank, account value and its top slots, kill counts, collection log, speedruns ----
 async function player() {

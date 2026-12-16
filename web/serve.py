@@ -87,7 +87,7 @@ log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 # the released RL checkpoints by version: beside this file in the image, the tree's own here
 RELEASES = (HERE / "releases.json", HERE.parent / "research/rl/league/releases.json")
-TRADES = HERE / "trades"  # a trading session's trace by its job (research/rl/rs_rl/tradetrace.py): /bench/trades?job=
+TRADES = HERE / "trades"  # a trading session's trace by its job (research/rl/rs_rl/tradetrace.py): /bench/economy
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/rl": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
@@ -1406,17 +1406,15 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
         run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
         return f'<td class="{shade(x["rating"], cols[t])}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
 
-    def watch(x: dict) -> str:  # a trading task's session with a trace: its link
-        job = next((j for v in x.get("sessions", []) if (j := v.get("job", "")) and REPLAY_ID.fullmatch(j) and (TRADES / f"{j}.json").is_file()), "")
-        return f' <a href="/bench/trades?{e(urlencode({"job": job}))}">Watch</a>' if job else ""
-
-    def economy(r: dict) -> str:
+    def economy(r: dict, of: str = "") -> str:  # its card: each trading task's rating, then one Watch where a session has a trace
         if not economies:
             return ""
         if r.get("economy") is None:
             return '<td class="dim">-</td>'
-        each = [(e(meta[t][1]), str(round(x["rating"])) + watch(x)) for t in trades if (x := r.get("tasks", {}).get(t)) and "status" not in x]
-        return f'<td class="hl {shade(r["economy"], economies)}" data-v="{r["economy"]:.1f}" data-tip>{tip("Economy", "Trading tasks, mean rating", *each)}{round(r["economy"])}</td>'
+        each = [(e(meta[t][1]), str(round(x["rating"]))) for t in trades if (x := r.get("tasks", {}).get(t)) and "status" not in x]
+        q = {"model": r.get("model", "")} | ({"effort": r.get("effort") or "default"} if of else {})
+        watch = f'<a href="/bench/economy?{e(urlencode(q))}">Watch</a>' if r.get("kind") == "bench" and any(traced(r.get("tasks", {}).get(t)) for t in trades) else ""
+        return f'<td class="hl {shade(r["economy"], economies)}" data-v="{r["economy"]:.1f}" data-tip>{tip("Economy", "Trading tasks, mean rating", *each, watch)}{round(r["economy"])}</td>'
 
     def mean(r: dict) -> str:  # a row that played no fight (the trading tasks only) has no mean
         if r.get("tasks") and not any(t in r["tasks"] for t in fights):
@@ -1427,7 +1425,7 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
     def row(r: dict, group: str = "", of: str = "") -> str:
         cls = " ".join(c for c in ("" if r.get("kind") == "bench" else "ref", "sub" if of else "") if c)
         return (f'<tr{f' class="{cls}"' if cls else ""}{age(r)}{f' data-grp="{e(group)}"' if group else ""}{f' data-of="{e(of)}" hidden' if of else ""}>'
-                f'{name_cell(r, board, group, bool(of))}{"".join(cell(r, t) for t in fights)}{economy(r)}{mean(r)}</tr>')
+                f'{name_cell(r, board, group, bool(of))}{"".join(cell(r, t) for t in fights)}{economy(r, of)}{mean(r)}</tr>')
     body = "".join(row(shown, shown["model"] if levels else "") + "".join(row(r, of=shown["model"]) for r in levels)
                    for shown, levels in by_model(rows)) or f'<tr><td colspan="{len(fights) + 2 + bool(economies)}" class="dim lg-empty">{e(empty)}</td></tr>'
     eco_head = (f'<th scope="col" data-sort data-tip>{tip("Economy", "Trading tasks, mean rating")}'
@@ -1436,31 +1434,92 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
             f'{eco_head}<th scope="col" data-sort aria-sort="descending">Mean</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
-def trades_page(job: str) -> tuple[str, str] | None:
-    """A trading session's page (/bench/trades?job=): its model and task, its net worth each game hour (site.js draws
-    it) and its trade log, from its trace (TRADES/<job>.json: its bot replayed on a public practice seed); None
-    without one."""
+def traced(x: dict | None) -> str:
+    """A trading task's first session with a trace (TRADES/<job>.json: its bot replayed on a public practice seed,
+    rs_rl.tradetrace): its job, "" without one."""
+    return next((j for v in (x or {}).get("sessions", []) if (j := v.get("job", "")) and REPLAY_ID.fullmatch(j) and (TRADES / f"{j}.json").is_file()), "")
+
+
+def gp(v: float, sign: bool = False) -> str:
+    """Coins short, as the charts write them: 12.59M, 350k, 900; [sign]: + before a gain."""
+    a = abs(v)
+    n = f"{a / 1e6:.2f}".rstrip("0").rstrip(".") + "M" if a >= 1e6 else f"{round(a / 1e3)}k" if a >= 1e3 else str(round(a))
+    return ("-" if v < 0 else "+" if sign and v > 0 else "") + n
+
+
+def economy_task(key: str, x: dict | None, d: dict | None) -> str:
+    """One trading task's panel on a model's economy page: what it asks and its rating, then from its trace [d] its
+    result in plain terms, its coins by game hour for site.js to draw (net worth from the start, dashed; sourcing: spent
+    against the order's ask, dashed), its five items most traded by value and its trade log folded."""
+    e, (_, name, asks, *_) = html.escape, task_meta()[key]
+    rating = f'Rating {round(x["rating"])}' if x and "status" not in x else "Not rated"
+    head = (f'<h2 class="lg-title"><img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32">{e(name)}<span class="eco-rating">{rating}</span></h2>'
+            f'<p class="dim eco-asks">{e(asks[:1].upper() + asks[1:])}</p>')
+    if not d:
+        return f'<section class="panel lg-panel eco-task" id="{e(key)}">{head}<p class="dim">No run to watch.</p></section>'
+    f, days, trades = d["fact"], d["days"], d["trades"]
+    if key == "source":
+        result = f'Filled {round(100 * f["filled"])}% at {round(100 * f["cost"] / f["reference"])}% of the ask'
+        spent, points = 0, [[0, 0]]
+        for m, side, _, n, price, _ in trades:
+            spent += n * price if side == "buy" else -n * price
+            points.append([round(m / 60, 2), spent])
+        chart, what = {"worth": points + [[days * 24, spent]], "days": days, "ref": f["reference"], "ref_label": "Ask"}, "Spent, the ask dashed"
+    else:
+        result = f'{100 * (f["worth"] - f["start"]) / f["start"]:+.1f}% in {days} game days · {gp(f["start"])} to {gp(f["worth"])}'
+        chart, what = {"worth": d["worth"], "days": days}, "Net worth, the start dashed"
+    items: dict[str, list[int]] = {}
+    for _, side, item, n, price, _ in trades:
+        row = items.setdefault(item, [0, 0, 0, 0])  # bought, paid, sold, received
+        row[0 if side == "buy" else 2] += n
+        row[1 if side == "buy" else 3] += n * price
+    avg = lambda paid, n: f"{round(paid / n):,}" if n else "-"  # noqa: E731
+    top = "".join(f'<tr><td class="wrap">{e(item)}</td><td>{b:,}</td><td>{avg(paid, b)}</td><td>{sold:,}</td><td>{avg(got, sold)}</td>'
+                  f'<td class="{"up" if got >= paid else "down"}">{gp(got - paid, True)}</td></tr>'
+                  for item, (b, paid, sold, got) in sorted(items.items(), key=lambda kv: -(kv[1][1] + kv[1][3]))[:5])
+    when = lambda m: f"Day {int(m // 1440) + 1} {int(m % 1440 // 60):02d}:{int(m % 60):02d}"  # noqa: E731
+    log = "".join(f'<tr><td>{when(m)}</td><td class="{side}">{side}</td><td class="wrap">{e(item)}</td><td>{n:,}</td><td>{price:,}</td><td>{e(other)}</td></tr>'
+                  for m, side, item, n, price, other in trades)
+    return (f'<section class="panel lg-panel eco-task" id="{e(key)}">{head}<p class="eco-result">{e(result)}</p>'
+            f'<h3>{what}</h3><div class="chart" data-chart="{e(json.dumps(chart))}" role="img" aria-label="{e(what)}, by game day"></div>'
+            + (f'<h3>Top items <small class="dim">of {len(items)}</small></h3><div class="scroll"><table class="results eco-items"><thead><tr><th scope="col">Item</th>'
+               '<th scope="col">Bought</th><th scope="col">Avg</th><th scope="col">Sold</th><th scope="col">Avg</th><th scope="col">Net</th></tr></thead>'
+               f'<tbody>{top}</tbody></table></div>'
+               f'<details class="eco-log"><summary>Trade log ({len(trades):,})</summary><div class="scroll trade-log"><table class="results trades"><thead><tr>'
+               '<th scope="col">Game time</th><th scope="col">Side</th><th scope="col">Item</th><th scope="col">Amount</th><th scope="col">Price</th>'
+               f'<th scope="col">With</th></tr></thead><tbody>{log}</tbody></table></div></details>' if trades else '<p class="dim">No trades.</p>')
+            + '</section>')
+
+
+def economy_page(board: dict, model: str, effort: str = "") -> tuple[str, str] | None:
+    """A Bench model's four trading tasks on one page (/bench/economy?model=[&effort=]): its Economy rating, then a panel
+    a task (economy_task), each from its first session with a trace. The line read is the results table's: the model's
+    shown line (by_model), or with [effort] that level's own ("default" the agent's own level); None without an Economy
+    rating."""
+    found = next(((r, levels) for r, levels in by_model(bench_rows(board)) if r.get("kind") == "bench" and r.get("model") == model), None)
+    r = found and (next((x for x in found[1] or [found[0]] if (x.get("effort") or "default") == effort), None) if effort else found[0])
+    if not r or r.get("economy") is None:
+        return None
+    e, tasks = html.escape, r.get("tasks", {})
+    level = effort or ("" if found[1] else r.get("effort", ""))
+    name = model_title(model) + (f" {level}" if level else "")
+    traces = {t: json.loads((TRADES / f"{job}.json").read_text()) for t in trading_tasks() if (job := traced(tasks.get(t)))}
+    seed = next(iter(traces.values()))["seed"] + 1 if traces else 1
+    body = (f'<section class="hero small lg-hero"><h1>{e(name)}</h1><p class="lead">Economy {round(r["economy"])}: the four trading tasks\' mean rating</p>'
+            f'<p class="dim lg-ver">Each task: the handed-in bot on public practice seed {seed}. Ratings: private seeds.</p>'
+            '<p class="row"><a class="btn quiet" href="/bench#results">Back to Bench</a></p></section>'
+            '<div class="eco-grid">' + "".join(economy_task(t, tasks.get(t), traces.get(t)) for t in trading_tasks()) + "</div>")
+    return f"Economy: {name}", body
+
+
+def economy_link(job: str) -> str | None:
+    """Where a trading session's old page (/bench/trades?job=) now is: its model's economy page at its task; None
+    without its trace."""
     f = TRADES / f"{job}.json"
     if not REPLAY_ID.fullmatch(job) or not f.is_file():
         return None
-    e, d = html.escape, json.loads(f.read_text())
-    name = task_meta()[d["task"]][1]
-    model = model_title(d["model"]) + (f' {d["effort"]}' if d.get("effort") else "")
-    when = lambda m: f"Day {int(m // 1440) + 1} {int(m % 1440 // 60):02d}:{int(m % 60):02d}"  # noqa: E731
-    rows = "".join(f'<tr><td>{when(m)}</td><td class="{side}">{side}</td><td class="wrap">{e(item)}</td><td>{n:,}</td><td>{price:,}</td><td>{e(other)}</td></tr>'
-                   for m, side, item, n, price, other in d["trades"]) or '<tr><td colspan="6" class="dim lg-empty">No trades.</td></tr>'
-    data = json.dumps({"worth": d["worth"], "days": d["days"]}).replace("</", "<\\/")
-    body = (f'<section class="hero small lg-hero"><h1>{e(name)}</h1><p class="lead">{e(model)}</p>'
-            f'<p class="dim lg-ver">{e(d["said"])} · {len(d["trades"]):,} trade{"" if len(d["trades"]) == 1 else "s"} · practice seed {d["seed"] + 1}</p></section>'
-            '<section class="panel lg-panel"><h2 class="lg-title">Net worth</h2>'
-            '<div class="chart" id="ch-worth" role="img" aria-label="Net worth by game day"></div>'
-            '<p class="dim lg-key">The handed-in bot on a public practice seed. Ratings: private seeds.</p></section>'
-            '<section class="panel lg-panel"><h2 class="lg-title">Trades</h2><div class="scroll trade-log"><table class="results trades"><thead><tr>'
-            '<th scope="col">Game time</th><th scope="col">Side</th><th scope="col">Item</th><th scope="col">Amount</th><th scope="col">Price</th>'
-            f'<th scope="col">With</th></tr></thead><tbody>{rows}</tbody></table></div>'
-            '<p class="row"><a class="btn quiet" href="/bench#results">Back to Bench</a></p></section>'
-            f'<script type="application/json" id="worth-data">{data}</script>')
-    return f"{name}: {model}", body
+    d = json.loads(f.read_text())
+    return f'/bench/economy?{urlencode({"model": d["model"]})}#{d["task"]}'
 
 
 def tokens(n: float | None) -> str:
@@ -1719,9 +1778,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.renderer(path[5:])
             if path.startswith("/download/"):
                 return self.download(path[10:])
+            if path == "/bench/economy":
+                doc = economy_page(league_board(HERE / "league.json"), q.get("model", ""), q.get("effort", ""))
+                return self.page("economy", doc=doc) if doc else self.page("missing", 404)
             if path == "/bench/trades":
-                doc = trades_page(q.get("job", ""))
-                return self.page("trades", doc=doc) if doc else self.page("missing", 404)
+                where = economy_link(q.get("job", ""))
+                return self.send(301, b"", "text/plain", {"Location": where}) if where else self.page("missing", 404)
             if path.startswith("/research/view/"):
                 doc = research_view(self.research, path[15:])
                 return self.page("research", doc=doc) if doc else self.page("missing", 404)

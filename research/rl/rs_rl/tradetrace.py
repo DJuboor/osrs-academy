@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """A Bench trading session to watch: its bot replayed on one public practice seed, its net worth each game hour and
-every trade it made (the site's /bench/trades page).
+every trade it made (the site's /bench/economy page).
 
 A scored session keeps only each private seed's end (its score, net worth and trade count); its bot is kept (the trial's
 bot.py) and a seed's market is the seed's own, so the bot on a seed again is what it did there. The practice seeds are
