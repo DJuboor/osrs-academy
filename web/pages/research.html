@@ -5,12 +5,14 @@
 
 <section class="panel lg-panel" id="releases">
   <h2 class="lg-title">Releases</h2>
-  {{research.releases}}
+  <div class="seg chips" role="group" aria-label="Releases" data-for="rl-releases"><button type="button" class="on" data-v="latest">Latest</button><button type="button" data-v="all">All</button></div>
+  <div id="rl-releases">{{research.releases}}</div>
 </section>
 
 <section class="panel lg-panel" id="results">
   <h2 class="lg-title">Bench</h2>
-  {{research.results}}
+  <div class="seg chips" role="group" aria-label="Releases" data-for="rl-results"><button type="button" class="on" data-v="latest">Latest</button><button type="button" data-v="all">All</button></div>
+  <div id="rl-results">{{research.results}}</div>
   <p class="dim lg-key">The latest release is the one on the <a href="/bench">Bench</a>.</p>
 </section>
 

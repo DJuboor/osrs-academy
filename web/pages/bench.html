@@ -4,7 +4,7 @@
   <p class="dim lg-ver">{{bench.version}}</p>
 </section>
 
-<section class="panel film">
+<section class="panel film lg-film">
   {{reel.research}}
 </section>
 
@@ -16,6 +16,7 @@
 
 <section class="panel lg-panel" id="cost">
   <h2 class="lg-title">Cost vs. performance</h2>
+  <div class="seg chips" role="group" aria-label="Effort levels" data-for="ch-cost"><button type="button" class="on" data-v="best">Best</button><button type="button" data-v="all">All</button></div>
   <div class="chart" id="ch-cost" role="img" aria-label="Mean rating against average API cost a session, log scale"></div>
 </section>
 
@@ -27,6 +28,7 @@
 
 <section class="panel lg-panel" id="dates">
   <h2 class="lg-title">Performance vs. release date</h2>
+  <div class="seg chips" role="group" aria-label="Effort levels" data-for="ch-dates"><button type="button" class="on" data-v="best">Best</button><button type="button" data-v="all">All</button></div>
   <div class="chart" id="ch-dates" role="img" aria-label="Mean rating against release date"></div>
   <p class="dim lg-key">Dashed: best mean to date. Ringed: models that set it. Release dates from <a href="https://models.dev">models.dev</a>.</p>
 </section>
