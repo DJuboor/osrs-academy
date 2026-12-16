@@ -69,8 +69,15 @@ class UpdateSequence
      */
     fun end() {
         if (!platform.rl.PlayArea.on) platform.live.Feed.capture() // academy: the live page's feed reads this tick's masks before they are reset; nothing watches a play-area world
-        playersList!!.forEach(Player::reset)
-        npcList!!.forEach(NPC::reset)
+        // academy: each entity's own flags cleared on all cores (each reset reads and writes only its own entity); what a
+        // player's reset sends or saves after, here, in the players' order
+        val players = playersList!!
+        val npcs = npcList!!
+        platform.live.TickTimes.part("resets") {
+            RenderPass.forEach(players.size, RESET_CHUNK) { players[it].resetOwn() }
+            players.forEach(Player::resetShared)
+            RenderPass.forEach(npcs.size, RESET_CHUNK) { npcs[it].reset() }
+        }
         renderablePlayers.sync()
         ChunkUpdateTracker.resetAll()
         GroundItemManager.pulse()
@@ -92,6 +99,9 @@ class UpdateSequence
          */
         @JvmStatic
         val renderablePlayers = InitializingNodeList<Player>()
+
+        /** The entities a thread resets at a time: a reset is a few fields. */
+        private const val RESET_CHUNK = 64
 
     }
 }

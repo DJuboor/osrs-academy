@@ -695,6 +695,23 @@ class NavTests {
         } finally { gate.countDown(); loop.started = false }
     }
 
+    @Test @Order(11) fun aSearchWaitsWhileTheTicksWorkIsOnEveryCore() {
+        val loop = core.game.world.GameWorld.majorUpdateWorker
+        val busy = java.util.concurrent.CountDownLatch(1)
+        val tick = Thread { core.game.world.update.RenderPass.forEach(64, 1) { busy.await() } }
+        loop.started = true
+        try {
+            tick.start()
+            while (!core.game.world.update.RenderPass.allCores) Thread.sleep(1)
+            val plan = Nav.plan(Location(3222, 3218, 0), Location(3230, 3218, 0))
+            Thread.sleep(300)
+            assertFalse(plan.isDone, "a planner thread searched while the tick's work held every core")
+            busy.countDown()
+            tick.join()
+            assertTrue(plan.get(5, TimeUnit.SECONDS).found, "and searched once it was off them")
+        } finally { busy.countDown(); loop.started = false }
+    }
+
     @Test @Order(11) fun aPlayersViewReusesTheSafeTilesKeys() {
         TestUtils.getMockPlayer("navsafekeys").use { p ->
             val view = PlayerView.of(p)

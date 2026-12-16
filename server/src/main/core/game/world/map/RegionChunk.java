@@ -446,6 +446,7 @@ public class RegionChunk {
 			flaggedIn.flaggedChunks++;
 		}
 		updateFlags.add(flag);
+		flagChanges++;
 		dirtyListener.onFlagged(this);
 	}
 
@@ -456,7 +457,7 @@ public class RegionChunk {
 	private Region flaggedIn;
 
 	private void unflag() {
-		if (!updateFlags.isEmpty()) flaggedIn.flaggedChunks--;
+		if (!updateFlags.isEmpty()) { flaggedIn.flaggedChunks--; flagChanges++; }
 		updateFlags.clear();
 	}
 
@@ -604,17 +605,35 @@ public class RegionChunk {
 	 * Sends all the update flags.
 	 */
 	public void update(Player player) {
-		if (isUpdated()) {
-			IoBuffer buffer = UpdateAreaPosition.getChunkUpdateBuffer(player, currentBase);
-			Object[] flagsArray = updateFlags.toArray();
-			int size = flagsArray.length;
-			for (int i = 0; i < size; i++) {
-				UpdateFlag<?> flag = (UpdateFlag<?>) flagsArray[i];
-				flag.writeDynamic(buffer, player);
-			}
-			player.getSession().write(UpdateAreaPosition.packet(buffer));
+		IoBuffer packet = updatePacket(player);
+		if (packet != null) {
+			player.getSession().write(packet);
 		}
 	}
+
+	/**
+	 * academy: the packet {@link #update} sends [player], or null where it sends none. Reads only: a render's threads build
+	 * it ahead (MapChunkRenderer.built).
+	 */
+	public IoBuffer updatePacket(Player player) {
+		if (!isUpdated()) {
+			return null;
+		}
+		IoBuffer buffer = UpdateAreaPosition.getChunkUpdateBuffer(player, currentBase);
+		Object[] flagsArray = updateFlags.toArray();
+		int size = flagsArray.length;
+		for (int i = 0; i < size; i++) {
+			UpdateFlag<?> flag = (UpdateFlag<?>) flagsArray[i];
+			flag.writeDynamic(buffer, player);
+		}
+		return UpdateAreaPosition.packet(buffer);
+	}
+
+	/**
+	 * academy: update flags set or cleared on any chunk so far (game thread): chunk updates built ahead of a render's sends
+	 * are sent only while this has not moved since they were built (RenderPass).
+	 */
+	public static long flagChanges;
 
 	/**
 	 * Gets the items.
