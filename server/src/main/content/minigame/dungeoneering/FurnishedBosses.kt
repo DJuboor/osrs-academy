@@ -189,7 +189,7 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
         animate(npc, Bosses.anim(13449)); npc.graphics(Bosses.gfx(2401))
         for (p in party()) {
             Projectile.create(npc, p, Dg.spot(2402), 16, 16, 41, 71).send()
-            runTask(p, 1) { p.graphics(Bosses.gfx(2403)) }
+            runWorldTask(1) { p.graphics(Bosses.gfx(2403)) }
             AbandonedBosses.strike(this, p, CombatStyle.RANGE, max(CombatStyle.RANGE, p))
         }
     }
@@ -197,7 +197,7 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
     fun ball(t: Player) {
         animate(npc, Bosses.anim(13450)); npc.graphics(Bosses.gfx(2404))
         Projectile.create(npc, t, Dg.spot(2405), 30, 16, 41, 65).send()
-        runTask(t, 2) { t.graphics(Bosses.gfx(2406)) }
+        runWorldTask(2) { t.graphics(Bosses.gfx(2406)) }
         AbandonedBosses.strike(this, t, CombatStyle.MAGIC, max(CombatStyle.MAGIC, t), 2)
     }
 
@@ -326,7 +326,7 @@ class HarLakk(npc: DungeonMonster) : BossFight(npc) {
     fun magic(t: Player) {
         animate(npc, Bosses.anim(13604))
         Projectile.create(npc, t, Dg.spot(2579), 50, 30, 41, 81).send()
-        runTask(t, 1) { t.graphics(Bosses.gfx(2580)) }
+        runWorldTask(1) { t.graphics(Bosses.gfx(2580)) }
         val dmg = max(CombatStyle.MAGIC, t)
         if (t.hasProtectionPrayer(CombatStyle.MAGIC) && t.skills.prayerPoints > 0) {
             t.skills.decrementPrayerPoints(maxOf(1, dmg / 2).toDouble())
@@ -491,7 +491,7 @@ class Sagittare(npc: DungeonMonster) : BossFight(npc) {
     private fun hold(t: Player) {
         registerTimer(t, spawnTimer<Frozen>(8, true))
         t.settings.setRunToggled(false)
-        runTask(t, 1) { t.graphics(Bosses.gfx(2541)) }
+        runWorldTask(1) { t.graphics(Bosses.gfx(2541)) }
     }
 
     fun arrowRain() {

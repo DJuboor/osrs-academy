@@ -8,6 +8,7 @@ import core.game.node.Node
 import core.game.node.entity.combat.graves.GraveController
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.login.PlayerParser
+import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.system.config.ItemConfigParser
@@ -66,7 +67,9 @@ class DropListener : InteractionListener {
                     }
                     val droppedItem = item.dropItem
                     if (droppedItem.id == Items.COINS_995) playAudio(player, DROP_COINS_SOUND) else playAudio(player, DROP_ITEM_SOUND)
-                    GroundItemManager.create(droppedItem, player.location, player)
+                    val ground = GroundItem(droppedItem, player.location, player)
+                    content.minigame.dungeoneering.Dungeon.dropping(player, ground) // academy: a Daemonheim floor's drop is the party's at once
+                    GroundItemManager.create(ground)
                     content.skill.slayer.GearTiers.dropped(player, droppedItem.id) // academy: a dropped container: what it holds falls out in a PvP zone, and a death within a minute drops it
                     setAttribute(player, "droppedItem:${droppedItem.id}", getWorldTicks() + 2)
                     PlayerParser.save(player)

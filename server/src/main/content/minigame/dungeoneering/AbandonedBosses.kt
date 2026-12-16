@@ -90,7 +90,7 @@ class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
         animate(npc, Bosses.anim(13006)); npc.graphics(Bosses.gfx(2394))
         for (p in party()) {
             Projectile.create(npc, p, Dg.spot(2395), 35, 30, 41, 81).send()
-            runTask(p, 1) { p.graphics(Bosses.gfx(2396)) }
+            runWorldTask(1) { p.graphics(Bosses.gfx(2396)) }
             AbandonedBosses.strike(this, p, CombatStyle.RANGE, max(CombatStyle.RANGE, p))
         }
     }

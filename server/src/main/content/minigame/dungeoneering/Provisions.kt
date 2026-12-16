@@ -72,13 +72,19 @@ object Provisions {
         return when (l) { in FIRE..FIRE + 9 -> false to l - FIRE; in RANGE_LIT..RANGE_LIT + 9 -> true to l - RANGE_LIT; else -> null }
     }
 
+    /**
+     * Whether a fire can stand on [l]: no object stands there (a fire, a table, a statue). Every theme's floor has its
+     * decoration on the tiles (rugs, cracks, bones), which a fire goes over.
+     */
+    fun fireFits(l: Location): Boolean = listOf(10, 11).none { RegionManager.getObject(l.x, l.y, l.z, -1, it) != null }
+
     /** Lights the branches of tier [t] where [p] stands; true if a fire was lit. */
     fun light(p: Player, t: Int): Boolean {
         val l = p.location
         when {
             !Dg.hasTool(p, TINDERBOX) -> sendMessage(p, "You need a tinderbox to light a fire.")
             getDynLevel(p, Skills.FIREMAKING) < fireLevel(t) -> sendMessage(p, "You need a firemaking level of ${fireLevel(t)} to light these branches.")
-            RegionManager.getObject(l) != null -> sendMessage(p, "You can't light a fire here.")
+            !fireFits(l) -> sendMessage(p, "You can't light a fire here.")
             !removeItem(p, Dg.obj(BRANCHES + 2 * t)) -> {}
             else -> {
                 animate(p, LIGHT_ANIM)
@@ -88,7 +94,7 @@ object Provisions {
                 sendMessage(p, "The fire catches and the branches begin to burn.")
                 // it burns out after a minute or two (ours, the overworld's)
                 submitWorldPulse(object : Pulse(Random.nextInt(100, 200)) {
-                    override fun pulse(): Boolean { if (RegionManager.getObject(l)?.id == fire.id) SceneryBuilder.remove(fire); return true }
+                    override fun pulse(): Boolean { RegionManager.getObject(l.x, l.y, l.z, fire.id)?.let { SceneryBuilder.remove(it) }; return true }
                 })
                 for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
                     val to = l.transform(dx, dy, 0)
@@ -108,7 +114,7 @@ object Provisions {
         val level = if (fishTier == null) 1 else fishLevel(fishTier)
         if (getDynLevel(p, Skills.COOKING) < level) { sendMessage(p, "You need a cooking level of $level to cook this."); return }
         val one = {
-            if (RegionManager.getObject(s.location)?.id != s.id) { sendMessage(p, "The fire has gone out."); false }
+            if (RegionManager.getObject(s.location.x, s.location.y, s.location.z, s.id) == null) { sendMessage(p, "The fire has gone out."); false }
             else if (!removeItem(p, Dg.obj(raw601))) false
             else {
                 animate(p, if (range) RANGE_ANIM else COOK_ANIM)

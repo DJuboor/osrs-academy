@@ -22,7 +22,7 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 |}
 
 == The fight ==
-He stands where he is and never walks, and he casts magic at the player he fights. Every 10 to 16 ticks he fights he adds one of three things, each as likely:
+He stands behind a barrier of dead hands and never walks, so melee can't reach him: fight him with Magic or Ranged. He casts magic at the player he fights. Every 10 to 16 ticks he fights he adds one of three things, each as likely:
 * '''The bind''': a spell at the tile where his target stands. Two ticks later it lands, and everyone within one tile of that tile is held for 8 ticks. It does no damage, and it doesn't hold someone who is already held.
 * '''The weary blast''': aimed the same way, landing two ticks later on the same three by three. Everyone there loses half the run energy they have ("You feel weary.") and takes from 1 up to his usual magic hit, through prayer.
 * '''Skeletal minions''': he raises one '''skeletal minion''' for each player of the party, to one side of the room or the other. They rise two ticks later, at the level of the floor's monsters, and go for the player he fights.

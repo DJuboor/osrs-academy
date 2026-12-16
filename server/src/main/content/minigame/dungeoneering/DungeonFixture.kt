@@ -41,6 +41,15 @@ class DungeonFixture : Commands {
             return out
         }
 
+        /** [p] (packs cleared to the ring) into the floor [leader] is on, as a second member of its party. */
+        fun join(p: Player, leader: Player?): String {
+            val d = leader?.let { Dungeon.of(it) } ?: throw IllegalArgumentException("${leader?.username ?: "that player"} is on no floor")
+            Dungeon.of(p)?.leave(p, false)
+            p.inventory.clear(); p.equipment.clear(); p.inventory.add(Item(Dg.obj(Dungeon.RING_OF_KINSHIP)))
+            d.join(p)
+            return "joined ${leader.username}'s floor ${d.settings.floor}"
+        }
+
         /** Stages the floor for [p] (any floor of theirs left first, their packs cleared to the ring); returns what it made. */
         fun stage(p: Player, floor: Int, boss: String?, size: String?, complexity: Int?, open: Boolean, solve: Boolean = open): String {
             require(floor in 1..Floors.LAST) { "floor 1-${Floors.LAST}" }

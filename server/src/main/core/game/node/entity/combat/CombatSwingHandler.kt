@@ -247,6 +247,9 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
         return InteractionType.STILL_INTERACT
     }
 
+    /** The wall flags of a tile (Pathfinder's PREVENT_* masks less the whole-tile blocks). */
+    private val WALLS = 0xff
+
     fun canStepTowards(entity: Entity, victim: Entity): InteractionType {
         val closestVictimTile = victim.getClosestOccupiedTile(entity.location)
         val closestEntityTile = entity.getClosestOccupiedTile(closestVictimTile)
@@ -268,7 +271,9 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
         val maxIterations = next.getDistance(closestVictimTile).toInt()
         for (i in 0 until maxIterations) { //step towards the target tile, checking if anything would obstruct us on the way, and immediately breaking + returning if it does.
             next = next.transform(dir)
-            result = checkStepInterval(dir, next)
+            // academy: the last step is onto the victim's own tile, where only a wall between stops a reach, not what the
+            // victim stands on (601's blocked floor under Stomp and the Shadow-Forger)
+            result = checkStepInterval(dir, next, if (next == closestVictimTile) WALLS else -1)
             if (result == InteractionType.NO_INTERACT) break
         }
 
@@ -278,41 +283,43 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
 
     private fun checkStepInterval(
         dir: Direction,
-        next: Location
+        next: Location,
+        only: Int = -1
     ): InteractionType {
         val components = next.getStepComponents(dir)
+        val at = getClippingFlag(next) and only
 
         when (dir) {
-            Direction.NORTH -> if (getClippingFlag(next) and PREVENT_NORTH != 0) return InteractionType.NO_INTERACT
-            Direction.EAST  -> if (getClippingFlag(next) and PREVENT_EAST  != 0) return InteractionType.NO_INTERACT
-            Direction.SOUTH -> if (getClippingFlag(next) and PREVENT_SOUTH != 0) return InteractionType.NO_INTERACT
-            Direction.WEST  -> if (getClippingFlag(next) and PREVENT_WEST  != 0) return InteractionType.NO_INTERACT
+            Direction.NORTH -> if (at and PREVENT_NORTH != 0) return InteractionType.NO_INTERACT
+            Direction.EAST  -> if (at and PREVENT_EAST  != 0) return InteractionType.NO_INTERACT
+            Direction.SOUTH -> if (at and PREVENT_SOUTH != 0) return InteractionType.NO_INTERACT
+            Direction.WEST  -> if (at and PREVENT_WEST  != 0) return InteractionType.NO_INTERACT
 
             Direction.NORTH_EAST -> {
                 if (getClippingFlag(components[0]) and PREVENT_EAST != 0
                     || getClippingFlag(components[1]) and PREVENT_NORTH != 0
-                    || getClippingFlag(next) and PREVENT_NORTHEAST != 0
+                    || at and PREVENT_NORTHEAST != 0
                 ) return InteractionType.NO_INTERACT
             }
 
             Direction.NORTH_WEST -> {
                 if (getClippingFlag(components[0]) and PREVENT_WEST != 0
                     || getClippingFlag(components[1]) and PREVENT_NORTH != 0
-                    || getClippingFlag(next) and PREVENT_NORTHWEST != 0
+                    || at and PREVENT_NORTHWEST != 0
                 ) return InteractionType.NO_INTERACT
             }
 
             Direction.SOUTH_EAST -> {
                 if (getClippingFlag(components[0]) and PREVENT_EAST != 0
                     || getClippingFlag(components[1]) and PREVENT_SOUTH != 0
-                    || getClippingFlag(next) and PREVENT_SOUTHEAST != 0
+                    || at and PREVENT_SOUTHEAST != 0
                 ) return InteractionType.NO_INTERACT
             }
 
             Direction.SOUTH_WEST -> {
                 if (getClippingFlag(components[0]) and PREVENT_WEST != 0
                     || getClippingFlag(components[1]) and PREVENT_SOUTH != 0
-                    || getClippingFlag(next) and PREVENT_SOUTHWEST != 0
+                    || at and PREVENT_SOUTHWEST != 0
                 ) return InteractionType.NO_INTERACT
             }
 

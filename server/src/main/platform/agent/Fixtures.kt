@@ -216,12 +216,18 @@ object Fixtures {
         (s["kalphiteQueen"] as? Map<*, *>)?.let { done.addAll(BossStage.lair(p, BossStage.KQ, it)) }
         (s["chaosElemental"] as? Map<*, *>)?.let { done.addAll(BossStage.lair(p, BossStage.CHAOS, it)) }
         // a fresh Dungeoneering floor of a chosen floor, boss, size and complexity, every room open unless open is false
+        // or, with join, the floor another player is on, as a second member of its party
         (s["dungeon"] as? Map<*, *>)?.let { m ->
-            val floor = (m["floor"] as? Number)?.toInt() ?: throw ToolError("dungeon needs floor (1-60)")
-            done.add(try {
-                content.minigame.dungeoneering.DungeonFixture.stage(p, floor, m["boss"]?.toString(), m["size"]?.toString(),
-                    (m["complexity"] as? Number)?.toInt(), m["open"] != false, m["open"] != false && m["solve"] != false)
-            } catch (e: IllegalArgumentException) { throw ToolError(e.message ?: "bad dungeon") })
+            val join = m["join"]?.toString()
+            if (join != null) done.add(try { content.minigame.dungeoneering.DungeonFixture.join(p, core.game.world.repository.Repository.getPlayerByName(join)) }
+                catch (e: IllegalArgumentException) { throw ToolError(e.message ?: "bad dungeon") })
+            else {
+                val floor = (m["floor"] as? Number)?.toInt() ?: throw ToolError("dungeon needs floor (1-60)")
+                done.add(try {
+                    content.minigame.dungeoneering.DungeonFixture.stage(p, floor, m["boss"]?.toString(), m["size"]?.toString(),
+                        (m["complexity"] as? Number)?.toInt(), m["open"] != false, m["open"] != false && m["solve"] != false)
+                } catch (e: IllegalArgumentException) { throw ToolError(e.message ?: "bad dungeon") })
+            }
         }
         p.settings.updateWeight() // the containers above were filled without the client's clicks
         p.questRepository.syncPoints() // quest stages set out of order leave the points as they were
