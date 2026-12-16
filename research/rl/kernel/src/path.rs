@@ -467,7 +467,7 @@ type RouteKey = (u64, (i32, i32), (i32, i32), (i32, i32), i32);
 thread_local! {
     /// a thread's last searches, one a slot by a hash of what was asked: a player standing where it stood, after the
     /// same tile on the same flags, asks again each tick (most of Castle Wars' and the Fist of Guthix's searches)
-    static ROUTES: RefCell<Vec<(RouteKey, Found)>> = RefCell::new(vec![((0, (0, 0), (0, 0), (0, 0), 0), (Vec::new(), false, false)); 1 << 12]);
+    static ROUTES: RefCell<Vec<(RouteKey, Found)>> = RefCell::new(vec![((0, (0, 0), (0, 0), (0, 0), 0), (Vec::new(), false, false)); 1 << 16]);
 }
 
 /// SmartPathfinder.find for a player (size 1): to the tile `dest`, or with `ds` > 0 to where an entity of that size
@@ -477,7 +477,7 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Found 
     let key = (g.id, g.align, start, dest, ds);
     let h = [g.id as i64, g.align.0 as i64, g.align.1 as i64, start.0 as i64, start.1 as i64, dest.0 as i64, dest.1 as i64, ds as i64]
         .iter().fold(0u64, |h, &v| (h ^ v as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
-    let slot = (h >> 52) as usize;
+    let slot = (h >> 48) as usize;
     if let Some(got) = ROUTES.with(|r| { let r = r.borrow(); (r[slot].0 == key).then(|| r[slot].1.clone()) }) {
         return got;
     }

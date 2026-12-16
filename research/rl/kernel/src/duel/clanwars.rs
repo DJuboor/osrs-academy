@@ -309,14 +309,22 @@ impl Fight {
     }
     /// ClanWarsRl.nearest: the fighters of clan c in seat i's view other than itself, nearest first (then the lower seat), at most k.
     fn cl_nearest(&self, i: usize, c: usize, k: usize) -> Vec<usize> {
-        let me = self.cl_tile(i);
-        let mut v: Vec<(i32, usize)> = (0..self.p.len()).filter(|&j| j != i && side(j) == c && self.wr().fighting[j] && self.cl_sees(i, j)).map(|j| (cheb(self.cl_tile(j), me), j)).collect();
-        v.sort_unstable();
-        v.into_iter().take(k).map(|x| x.1).collect()
+        let (me, fighting) = (self.cl_tile(i), &self.wr().fighting);
+        let (mut v, mut n) = ([(0i32, 0usize); 64], 0); // a view holds at most 64 (super::sight)
+        for j in (0..self.p.len()).filter(|&j| j != i && side(j) == c && fighting[j] && self.cl_sees(i, j)) {
+            v[n] = (cheb(self.cl_tile(j), me), j);
+            n += 1;
+        }
+        v[..n].sort_unstable();
+        v[..n.min(k)].iter().map(|x| x.1).collect()
     }
 
     /// ClanWarsRl.masks for side i (after its row).
     pub fn cl_masks(&self, i: usize, out: &mut [i8]) {
+        self.cl_masks_with(i, &self.cl_nearest(i, 1 - side(i), FOES), out)
+    }
+    /// cl_masks with its nearest enemies (cl_nearest's) given.
+    fn cl_masks_with(&self, i: usize, foes: &[usize], out: &mut [i8]) {
         if !self.wr().fighting[i] || self.wr().over {
             let mut k = 0;
             for &n in HEADS.iter() {
@@ -331,7 +339,6 @@ impl Fight {
         let seen = self.cl_sees(i, self.foe(i)); // an attack and a leg at the focus need it in view
         let mut m = [0i8; super::MASKS];
         self.masks(i, &mut m);
-        let foes = self.cl_nearest(i, 1 - side(i), FOES);
         let mut k = 0;
         let mut put = |v: bool| {
             out[k] = v as i8;
@@ -431,8 +438,9 @@ impl Fight {
         for (k, x) in v.iter().enumerate() {
             row[MACRO + k] = *x as f32;
         }
+        let foes = self.cl_nearest(i, 1 - s, FOES);
         let slots: Vec<Option<usize>> = {
-            let (foes, allies) = (self.cl_nearest(i, 1 - s, FOES), self.cl_nearest(i, s, ALLIES));
+            let allies = self.cl_nearest(i, s, ALLIES);
             (0..FOES).map(|k| foes.get(k).copied()).chain((0..ALLIES).map(|k| allies.get(k).copied())).collect()
         };
         for (k, j) in slots.into_iter().enumerate() {
@@ -451,7 +459,7 @@ impl Fight {
                 row[at + c] = *x as f32;
             }
         }
-        self.cl_masks(i, mask);
+        self.cl_masks_with(i, &foes, mask);
     }
 
     /// The war's start (ClanWarsRl.start): every seat a fighter of its clan, run on, each to its clan's start box
