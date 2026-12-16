@@ -16,7 +16,8 @@ import java.io.File
  * head drinks, its items' item lines and prices; seat_own.txt: hours at the King Black Dragon and the Chaos Elemental in
  * owner.json, then KBD in owner-kbd.json, on forced rolls (KernelEpisodeGoldenTest's files, an `own` token naming the
  * account); seat_floor_food.txt: the Chaos Elemental's hour on [FLOOR]'s pack of the bosses' floor food;
- * seat_variants.txt: KBD's hour on [VARIANTS]' weaker potions and manta rays. Its own JVM.
+ * seat_variants.txt: KBD's hour on [VARIANTS]' weaker potions and manta rays; seat_own_gwd.txt: hours at Commander Zilyana
+ * and K'ril Tsutsaroth in owner.json (gwd.rs's generals in an own kit). Its own JVM.
  */
 @Suppress("UNCHECKED_CAST")
 class KernelOwnKitGoldenTest {
@@ -62,13 +63,15 @@ class KernelOwnKitGoldenTest {
         val runs = listOf("kbd", "chaos").map { KernelEpisodeGoldenTest.Run(it, hour, "seat_own.txt", own = "owner") } +
             KernelEpisodeGoldenTest.Run("kbd", hour.copy(second = hour.second + ("account" to OWNER_KBD)), "seat_own.txt", own = "owner-kbd") +
             KernelEpisodeGoldenTest.Run("chaos", hour.copy(second = hour.second + ("account" to FLOOR)), "seat_floor_food.txt", own = "floor") +
-            KernelEpisodeGoldenTest.Run("kbd", hour.copy(second = hour.second + ("account" to VARIANTS)), "seat_variants.txt", own = "variants")
+            KernelEpisodeGoldenTest.Run("kbd", hour.copy(second = hour.second + ("account" to VARIANTS)), "seat_variants.txt", own = "variants") +
+            listOf("zilyana", "kril").map { KernelEpisodeGoldenTest.Run(it, hour, "seat_own_gwd.txt", own = "owner") }
         try { LockstepTest.lockstep {
             e.play(runs, STEPS, ROLLS, out, full, dbg)
             if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "seat_own_full.txt").writeText(full.toString()); File(KernelGoldenTest.dir, "seat_own_dbg.txt").writeText(dbg.toString()) } // every row whole (not committed)
             g.hold("seat_own.txt", out.getValue("seat_own.txt").toString())
             g.hold("seat_floor_food.txt", out.getValue("seat_floor_food.txt").toString())
             g.hold("seat_variants.txt", out.getValue("seat_variants.txt").toString())
+            g.hold("seat_own_gwd.txt", out.getValue("seat_own_gwd.txt").toString())
             g.hold("own_kits.txt", table())
         } } finally { platform.rl.Lean.forced = null; platform.rl.PlayArea.forced = null }
     }

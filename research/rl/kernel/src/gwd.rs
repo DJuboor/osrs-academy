@@ -277,6 +277,15 @@ pub struct Player {
     pub immune_next: i32,
     /// a knock-back's tile, taken at the next walking update
     pub teleport: Option<(i32, i32)>,
+    /// R10: the account's own kit its heads read (its food, its potions' variants), none for a kit's fixture
+    pub own: Option<&'static crate::kits::Own>,
+    /// R10: an overload's run (Overload.Active): 1 registered this tick, 2 running from `ov_next`; its runs, hits and the
+    /// hitpoints they took
+    pub ov: u8,
+    pub ov_next: i32,
+    pub ov_elapsed: i32,
+    pub ov_hits: i32,
+    pub ov_dealt: i32,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -334,11 +343,14 @@ pub struct Cfg {
     pub boss_respawn: i32,
     /// env_reset's boss_kit (R29): one of the general's other kits ([KITS]) in place of its own
     pub kit: Option<&'static Kit>,
+    /// R10: an account's own kit (crate::kits::Own, Boss.own): `kit` its heads' kit ([own_kit]), the pack as its fixture
+    /// lays it out, the food and potion variants its heads take
+    pub own: Option<&'static crate::kits::Own>,
 }
 
 impl Default for Cfg {
     fn default() -> Self {
-        Cfg { attack_speed: 1.0, boss_hp: 1.0, guards: [true; 3], hit_scale: 1.0, hp: 0.0, prayer: 0.0, bolt_effects: 1.0, boss_respawn: 0, kit: None }
+        Cfg { attack_speed: 1.0, boss_hp: 1.0, guards: [true; 3], hit_scale: 1.0, hp: 0.0, prayer: 0.0, bolt_effects: 1.0, boss_respawn: 0, kit: None, own: None }
     }
 }
 
@@ -461,12 +473,35 @@ impl Mob {
     }
 }
 
+/// Overload's boost: each combat level to 5 + 15% over its own where it is under that.
+fn overload_boost(p: &mut Player) {
+    for s in [ATT, STR, DEF, RNG, MAG] {
+        let boosted = p.fixed[s] + 5 + (p.fixed[s] as f64 * 0.15) as i32;
+        if p.dynamic[s] < boosted {
+            p.dynamic[s] = boosted;
+        }
+    }
+}
+
 impl Player {
+    /// The kit's fixture, or an own kit's: its pack as the account's fixture lays it out (R10).
+    fn fixture(kit: &Kit, start: (i32, i32), own: Option<&'static crate::kits::Own>) -> Player {
+        let mut p = Player::new(kit, start);
+        if let Some(o) = own {
+            p.inv = o.pack.map(|(id, n)| Slot { id, n });
+            p.own = Some(o);
+        }
+        p
+    }
+    /// MaxCape: a Max cape worn (the Hitpoints cape's effects, R10).
+    fn max_cape(&self) -> bool {
+        self.equip[1].n > 0 && crate::pvm::MAX_CAPES.contains(&self.equip[1].id)
+    }
     fn new(kit: &Kit, start: (i32, i32)) -> Player {
         let mut p = Player { fixed: kit.levels, dynamic: kit.levels, hp: kit.levels[HP], prayer_points: kit.levels[PRAY] as f64, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15], style: 0, bonus_type: 1, speed: 4,
             prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, spec_energy: 100, spec_on: false, w: Walker::new(start.0, start.1), c: Combat::default(),
             current: 0, walk_on: false, walk_gen: 0, walk_to: (0, 0), walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, lock_until: 0, dead: false, summoning: 1, summoning_max: 1,
-            poison: 0, poison_next: -1, immune: 0, immune_next: -1, teleport: None };
+            poison: 0, poison_next: -1, immune: 0, immune_next: -1, teleport: None, own: None, ov: 0, ov_next: 0, ov_elapsed: 0, ov_hits: 0, ov_dealt: 0 };
         for (k, &(id, n)) in kit.worn.iter().enumerate() {
             if id > 0 {
                 p.equip[k] = Slot { id, n };
@@ -568,6 +603,10 @@ impl Player {
         self.inv.iter().filter(|s| s.n == 0).count()
     }
     fn doses(&self, k: usize) -> i32 {
+        // Boss.kindDoses: an own kit's variants (R10)
+        if let Some(o) = self.own {
+            return o.drinks[k].iter().map(|g| g.iter().enumerate().map(|(d, &id)| self.count(id) * (4 - d as i32)).sum::<i32>()).sum();
+        }
         let d: i32 = POTIONS[k].iter().enumerate().map(|(d, &id)| self.count(id) * (4 - d as i32)).sum();
         // Boss.drinks: a combat potion on the super attack's head (R43's floor)
         if k == 0 { d + crate::floor::combat_doses(|id| self.count(id)) } else { d }
@@ -635,7 +674,7 @@ impl Fight {
     pub fn new(g: &'static Gen, rolls: i64, index: i64, cfg: Cfg) -> Fight {
         let seed = rolls.wrapping_mul(1_000_003).wrapping_add(index * 16);
         let n = g.ids.len();
-        Fight { drawn: None, g, p: Player::new(cfg.kit.unwrap_or(g.kit), g.start), mobs: std::array::from_fn(|k| Mob::new(g, k.min(n - 1), &cfg)), n, gone: [false; NPCS], tick: 1000, r: JavaRandom::new(mix(seed)),
+        Fight { drawn: None, g, p: Player::fixture(cfg.kit.unwrap_or(g.kit), g.start, cfg.own), mobs: std::array::from_fn(|k| Mob::new(g, k.min(n - 1), &cfg)), n, gone: [false; NPCS], tick: 1000, r: JavaRandom::new(mix(seed)),
             m: JavaRandom::new(mix(seed + 1)), q: crate::duel::Line::new(Pulse::Hit(0)), packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); 32], cfg, steps: 0, ticks: 0,
             done: false, returned: 0.0, hp: [0; 4], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0,
             prayed: [0.0; 3], taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 6], prayed_by: [0.0; 3], inc: [(0, 0, 0); 16], ninc: 0, inc_src: [(0, 0, false); 16], door: None, titan: None, titan_died: false, p_attacker: -1, p_combat_until: -1 }
@@ -684,8 +723,10 @@ impl Fight {
 
     /// A chamber's reset and the fixture (a restart in place), its first observation after the step's tick.
     fn begin(&mut self) {
-        let mut p = Player::new(self.kit(), self.g.start);
+        let mut p = Player::fixture(self.kit(), self.g.start, self.cfg.own);
         (p.restore, p.spec_restore) = (self.p.restore, self.p.spec_restore);
+        // R10: an overload's timer runs on into the next fight (the chamber's fall at 0 is no DeathTask: its ClearOnDeath)
+        (p.ov, p.ov_next, p.ov_elapsed, p.ov_hits, p.ov_dealt) = (self.p.ov, self.p.ov_next, self.p.ov_elapsed, self.p.ov_hits, self.p.ov_dealt);
         (p.c.prev, p.c.interact, p.c.truncated) = (self.p.c.prev, self.p.c.interact, self.p.c.truncated);
         p.hp = (99.0 * (1.0 - self.cfg.hp)).round().max(1.0) as i32;
         p.prayer_points = (99.0 * (1.0 - self.cfg.prayer)).round();
@@ -2147,7 +2188,14 @@ impl Fight {
                     if p.inv[slot].id == id {
                         p.inv[slot] = Slot::default();
                     }
-                    heal(p, if id == SHARK { 20 } else { 22 });
+                    let n = if id == SHARK { 20 } else { 22 };
+                    heal(p, n);
+                    // R10: a Max cape is the Hitpoints cape (SkillcapeFunctions.extra): food heals a tenth more, its
+                    // fraction a chance of one more drawn on the player's r
+                    if p.max_cape() {
+                        let b = n as f64 * 0.1;
+                        heal(p, b as i32 + i32::from(self.r.next_double() < b % 1.0));
+                    }
                     p.next_eat = tick + 2;
                     p.c.next_attack = p.c.next_attack.max(tick) + 3;
                 }
@@ -2160,9 +2208,29 @@ impl Fight {
                         p.inv[slot] = if left > 0 { Slot { id: left, n: 1 } } else { Slot::default() };
                     }
                     heal(p, n);
+                    // the Max cape's tenth as above
+                    if p.max_cape() {
+                        let b = n as f64 * 0.1;
+                        heal(p, b as i32 + i32::from(self.r.next_double() < b % 1.0));
+                    }
                     p.next_eat = tick + 2;
                     p.c.next_attack = p.c.next_attack.max(tick) + 3;
                 }
+            }
+            id if crate::pvm::OVERLOAD.contains(&id) => {
+                if !(p.next_consume < tick && p.next_drink < tick) {
+                    return;
+                }
+                // Overload.Drink: refused while one runs or at 50 hitpoints or under, the drink's clock set either way
+                if p.ov == 0 && p.hp > 50 {
+                    let dose = crate::pvm::OVERLOAD.iter().position(|&x| x == id).unwrap();
+                    if p.inv[slot].id == id {
+                        p.inv[slot] = Slot { id: if dose < 3 { crate::pvm::OVERLOAD[dose + 1] } else { VIAL }, n: 1 };
+                    }
+                    overload_boost(p);
+                    (p.ov, p.ov_elapsed, p.ov_hits, p.ov_dealt) = (1, 0, 0, 0);
+                }
+                p.next_drink = tick + 1;
             }
             id if crate::floor::COMBAT.contains(&id) => {
                 if !(p.next_consume < tick && p.next_drink < tick) {
@@ -2540,7 +2608,8 @@ impl Fight {
                 p.dynamic[s] += (p.fixed[s] - p.dynamic[s]).signum();
             }
             if p.hp < p.fixed[HP] { // SkillRestore heals a fallen player too (the seat sees its 1 hitpoint)
-                p.hp += 1;
+                // R10: twice under a Max cape (the Hitpoints cape's: SkillRestore.getHealAmount)
+                p.hp = (p.hp + if p.max_cape() { 2 } else { 1 }).min(p.fixed[HP]);
             }
             p.restore = 0;
         }
@@ -2565,7 +2634,36 @@ impl Fight {
                 }
             }
         }
+        // R10: an overload's run (Overload.Active): a hit of 10 every 2 ticks until 5 have landed (never below 1 hitpoint),
+        // the boost every 25, and after 500 the boosted levels back and its hitpoints given back
         let p = &mut self.p;
+        if p.ov == 2 && p.ov_next <= tick {
+            p.ov_elapsed += 1;
+            if p.ov_hits < 5 && p.ov_elapsed % 2 == 0 {
+                p.ov_hits += 1;
+                let hit = 10.min(p.hp - 1);
+                if hit > 0 {
+                    p.ov_dealt += hit;
+                    p.hp -= hit;
+                }
+            }
+            if p.ov_elapsed % 25 == 0 {
+                overload_boost(p);
+            }
+            if p.ov_elapsed < 500 {
+                p.ov_next = tick + 1;
+            } else {
+                for s in [ATT, STR, DEF, RNG, MAG] {
+                    p.dynamic[s] = p.dynamic[s].min(p.fixed[s]);
+                }
+                p.hp = (p.hp + p.ov_dealt).min(p.fixed[HP]).max(p.hp);
+                p.ov = 0;
+            }
+        }
+        if p.ov == 1 {
+            p.ov = 2;
+            p.ov_next = tick + 1;
+        }
         if p.immune > 0 {
             if p.immune_next < 0 {
                 p.immune_next = tick + 1;
@@ -2716,13 +2814,16 @@ impl Fight {
             }
         }
         let food = a[5];
-        if (food == 1 || food == 3) && !self.click(&[SHARK, MANTA], 1) {
+        // Boss.eats: an own kit's food (R10), else the kit's sharks and the floor's manta rays; then the floor's food
+        let eats: &[i32] = match self.cfg.own { Some(o) => &o.eats, None => &[SHARK, MANTA] };
+        if (food == 1 || food == 3) && !self.click(eats, 1) {
             self.click(&crate::floor::EAT_IDS, 1);
         }
         if (1..=8).contains(&a[4]) && kit.potions[a[4] as usize - 1] > 0 {
             let k = a[4] as usize - 1;
-            let ids = [POTIONS[k][3], POTIONS[k][2], POTIONS[k][1], POTIONS[k][0]];
-            if !self.click(&ids, 1) && k == 0 {
+            // Boss.act: an own kit's variants, the strongest first, each from its last dose (R10)
+            let ids: Vec<i32> = match self.cfg.own { Some(o) => o.drinks[k].iter().flat_map(|g| g.iter().rev().copied()).collect(), None => vec![POTIONS[k][3], POTIONS[k][2], POTIONS[k][1], POTIONS[k][0]] };
+            if !self.click(&ids, 1) && k == 0 && self.cfg.own.is_none() {
                 let c = crate::floor::COMBAT;
                 self.click(&[c[3], c[2], c[1], c[0]], 1);
             }
@@ -2926,7 +3027,9 @@ impl Fight {
         put(row, at.0 as f64 / 16.0);
         put(row, at.1 as f64 / 16.0);
         put(row, b(p.w.moving));
-        put(row, per(p.count(SHARK), kit.foods));
+        // Boss.observe: an own kit's food is every food it carried at the start (Boss.fish), a trained kit's its sharks
+        let food = match self.cfg.own { Some(o) => o.eats.iter().map(|&id| p.count(id)).sum(), None => p.count(SHARK) };
+        put(row, per(food, kit.foods));
         put(row, per(p.count(KARAMBWAN), kit.combos));
         for k in 0..8 {
             put(row, if kit.potions[k] > 0 { p.doses(k) as f64 / (4.0 * kit.potions[k] as f64) } else { 0.0 });

@@ -1467,6 +1467,13 @@ fn the_seat_hours_in_the_owners_own_kit_are_the_engines() {
     replay_seat("seat_own.txt", &[usize::MAX, usize::MAX, 1476]);
 }
 
+/// R10: the owner's league account in its own gear and pack at Commander Zilyana, then K'ril Tsutsaroth (gwd.rs's generals:
+/// its overload, its Max cape's food and restore, its food and potion heads).
+#[test]
+fn the_generals_hours_in_the_owners_own_kit_are_the_engines() {
+    replay_seat("seat_own_gwd.txt", &[usize::MAX, usize::MAX]);
+}
+
 /// R43 (the seat eats what a player eats there): the Chaos Elemental's hour on a pack of the bosses' floor
 /// food and a combat potion (KernelOwnKitGoldenTest's FLOOR): the food head eats each (a pie in two bites, its dish
 /// left), the super attack's head drinks the combat potion. Held to step 1072: at 1073 player 2's risk column parts by
