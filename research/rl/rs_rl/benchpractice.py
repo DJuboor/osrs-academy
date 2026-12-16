@@ -241,6 +241,8 @@ class Service:
             return
         seeds = g.seeds_of(self.practice / "seeds.json")[0]
         with slot(self.slots, self.n_slots):
+            if self.games.is_file():  # another session's service played them while this one waited
+                return
             members = g.panel_of(self.task, self.panel, user=self.user) + self.extra
             try:
                 g.panel_games(self.task, members, seeds, self.threads, g.kits_for(self.task, seeds), self.games)

@@ -63,6 +63,11 @@ practice_up() {  # a session's practice service: the container practice-<job>, i
     -v "$PWD/$B/reference.json:/root/reference.json:ro" -v "$R/rl-runs:/root/runs:ro" -v "$P/slots:/root/slots" -v "$P/cache:/root/cache" \
     academy-league:practice academy serve "$t" --socket /run/practice/practice.sock --panel /root/panel --practice /root/practice \
     --slots /root/slots --slot-count "$slots" --cache /root/cache --reference /root/reference.json --runs /root/runs >/dev/null
+  # the panel's own games are played before the session's clock starts (once a task: the cache keeps them)
+  until [[ "$(docker logs "practice-$job" 2>&1)" == *"serving on"* ]]; do
+    [ -n "$(docker ps -q -f "name=^practice-$job$")" ] || { echo "no practice service:" >&2; docker logs "practice-$job" >&2; return 1; }
+    sleep 2
+  done
   printf '[{"type": "bind", "source": "%s", "target": "/run/practice", "read_only": true}]' "$P/$job"
 }
 practice_down() {  # its log beside the job (where the job is), then the container and the socket's folder
@@ -90,7 +95,7 @@ if [ "$row" = check ]; then
       esac
     done > "$envs/$tag"
     job=check-$tag-$stamp
-    (mounts=$(practice_up "$t" "$job")
+    (mounts=$(practice_up "$t" "$job") || { practice_down "$job" "$J"; exit 1; }
      harbor run -p "$B/$t" -a "$agent" -m "$model" --env-file "$envs/$tag" -o "$J" --job-name "$job" -y -q --mounts "$mounts" \
        --disable-verification --agent-timeout-multiplier 0.1 || true
      practice_down "$job" "$J") > "$J/.$job.log" 2>&1 &
@@ -98,7 +103,7 @@ if [ "$row" = check ]; then
   done < <(python3 -m rs_rl.benchmodels routes --bench $B)
   for agent in nop oracle; do
     job=check-$agent-$stamp
-    (mounts=$(practice_up "$t" "$job")
+    (mounts=$(practice_up "$t" "$job") || { practice_down "$job" "$J"; exit 1; }
      harbor run -p "$B/$t" -a "$agent" -o "$J" --job-name "$job" -y -q --mounts "$mounts" || true
      practice_down "$job" "$J") > "$J/.$job.log" 2>&1 &
     pids+=($!)
@@ -120,7 +125,7 @@ for t in "$@"; do
   # the session's practice service, and the fingerprint of what the session sees (beside the job: the board ranks on it)
   (job="${row//[^A-Za-z0-9._-]/_}-$t-$stamp"
    fp=$(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/rl" academy-league:bench academy fingerprint "$t" --bench /rl/league/bench)
-   mounts=$(practice_up "$t" "$job")
+   mounts=$(practice_up "$t" "$job") || { practice_down "$job" "$L/jobs"; exit 1; }
    rc=0; harbor run -p "$B/$t" "${run[@]}" -o "$L/jobs" --job-name "$job" -y -q --mounts "$mounts" || rc=$?
    practice_down "$job" "$L/jobs"
    [ ! -d "$L/jobs/$job" ] || printf '{"task": "%s", "fingerprint": "%s"}\n' "$t" "$fp" > "$L/jobs/$job/fingerprint.json"
