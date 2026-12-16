@@ -109,6 +109,21 @@ class CourtCasesTest {
         assertEquals('L' to "Judge", judge.kind to judge.a)
     }
 
+    @Test fun noSpokenLineSaysPlayerForTheirName() {
+        TestUtils.getMockPlayer("court-names").use { p ->
+            ready(p)
+            val literal = ArrayList<String>()
+            for ((key, items) in CourtTalk.book) {
+                val hooks = CourtHooks(p, CourtCases.CLERK, CourtCases.CASES.firstOrNull { key.startsWith("${it.slug}:") })
+                for (item in items) if (item.kind == 'L' || item.kind == 'B') {
+                    val text = hooks.text(p, content.quest.whileguthixsleeps.WgsTranscript.name(p, item.b))
+                    if (Regex("\\bplayer\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) literal += "$key: $text"
+                }
+            }
+            assertEquals(emptyList<String>(), literal)
+        }
+    }
+
     @Test fun eachFingerprintCaseMatchesItsCulpritOnly() {
         for (case in CourtCases.CASES.filter { it.prints != null }) {
             val r = CourtInterfaces.report(case)!!

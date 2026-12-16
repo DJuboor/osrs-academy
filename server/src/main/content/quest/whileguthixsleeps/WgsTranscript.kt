@@ -101,6 +101,8 @@ object WgsTranscript {
                     "qact" -> WgsItem(depth, 'Q', "", last)
                     else -> WgsItem(depth, 'M', "", "")
                 })
+            } else if (body.startsWith("''Note:")) {
+                current.add(WgsItem(depth, 'M', "", "")) // the wiki editors' note to the reader, never said in the game
             } else if (body.isNotEmpty()) {
                 current.add(WgsItem(depth, 'B', "", clean(body), anchor))
             }
