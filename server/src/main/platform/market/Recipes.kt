@@ -120,10 +120,11 @@ object Recipes {
         for (b in BattlestaffListener.BattlestaffProduct.values())
             add("craft ${b.name}", listOf(Item(b.requiredOrbItemId), Item(Items.BATTLESTAFF_1391)), listOf(Item(b.producedItemId, b.amountProduced)), 2, b.minimumLevel, Batch.PROCESS)
         skill = Skills.SMITHING
-        // Smelting and smithing: a batch of sets an action, smithing_ticks a step
-        val smith = { (Preset.long("smithing_ticks").toInt().takeIf { it > 0 } ?: 4).toDouble() }
+        // Smelting and smithing: a batch of sets an action, smithing_ticks a step, else 2009's 5 at a furnace (SmeltingPulse) and 4 at an anvil (SmithingPulse)
+        val furnace = { platform.scaling.Scaling.smithingTicks(5).toDouble() }
+        val smith = { platform.scaling.Scaling.smithingTicks(4).toDouble() }
         for (b in Bar.values()) {
-            addAt(out, "smelt ${b.name}", b.ores.toList(), listOf(b.product), smith, b.level, Batch.PROCESS, null, skill)
+            addAt(out, "smelt ${b.name}", b.ores.toList(), listOf(b.product), furnace, b.level, Batch.PROCESS, null, skill)
             add("superheat ${b.name}", b.ores.toList(), listOf(b.product), 3, b.level, Batch.PROCESS, arrayOf(Item(Items.NATURE_RUNE_561, 1), Item(Items.FIRE_RUNE_554, 4)))
         }
         for (b in Bars.values()) addAt(out, "smith ${b.name}", listOf(Item(b.barType.barType, b.smithingType.required)), listOf(Item(b.product, b.smithingType.productAmount)), smith, b.level, Batch.PROCESS, null, skill)

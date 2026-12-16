@@ -105,12 +105,12 @@ object BotMarket {
     /** The bots always sell this item, stock or not: everything but the never class. */
     fun alwaysSells(item: Int, guide: Int? = null, tradeable: Boolean? = null): Boolean = cls(item, guide, tradeable) != Classes.Kind.NEVER
 
-    /** What the bots always sell an item for: [ASK] x the guide for a commodity (the shop's price where that is more), [PREMIUM] x for earned gear; the guide itself for what they don't sell. */
+    /** What the bots always sell an item for: [ASK] x the guide for a commodity (the shop's price or its value chain's floor, ValueChain, where that is more), [PREMIUM] x for earned gear; the guide itself for what they don't sell. */
     fun ask(item: Int, guide: Int? = null, tradeable: Boolean? = null): Int {
         val g = guide ?: PriceIndex.getValue(item)
         parts(item)?.let { if (cls(item, g, tradeable) != Classes.Kind.NEVER) return max(summed(it) { part -> ask(part) }, alchFloor(item)) }
         return when (cls(item, g, tradeable)) {
-            Classes.Kind.COMMODITY -> max(alchFloor(item), max(1, (max(g, Classes.shopPrice[item] ?: 0) * ASK).toInt()))
+            Classes.Kind.COMMODITY -> max(alchFloor(item), max(1, (maxOf(g, Classes.shopPrice[item] ?: 0, ValueChain.floor(item)) * ASK).toInt()))
             Classes.Kind.EARNED -> max(alchFloor(item), max(1.0, min(g * PREMIUM, Int.MAX_VALUE.toDouble())).toInt())
             Classes.Kind.NEVER -> g
         }
@@ -209,12 +209,13 @@ object BotMarket {
     /**
      * The bounds the book quotes within: it pays at most the backstop's cap that isn't the guide (the bid's share of a
      * shop's price: E5 holds at its prices too); it sells at
-     * least what alchemy or a general store pays for one and a shop's price for a shop's good, and at most the backstop's ask.
+     * least what alchemy or a general store pays for one, a shop's price for a shop's good and an input's value chain
+     * floor (ValueChain: no recipe bought from the book sells back at a gain), and at most the backstop's ask.
      */
     private fun caps(item: Int, g: Int, tradeable: Boolean?): MarketMaker.Caps {
         val shop = Classes.shopPrice[item]
         val bidCap = shop?.let { (it * BID).toInt() } ?: Int.MAX_VALUE
-        val floor = maxOf(1, alchFloor(item), core.cache.def.impl.ItemDefinition.forId(item).getAlchemyValue(false), shop ?: 0)
+        val floor = maxOf(1, alchFloor(item), core.cache.def.impl.ItemDefinition.forId(item).getAlchemyValue(false), shop ?: 0, ValueChain.floor(item))
         val cap = if (cls(item, g, tradeable) == Classes.Kind.NEVER) Int.MAX_VALUE else ask(item, g, tradeable)
         return MarketMaker.Caps(bidCap, floor, max(floor, cap))
     }
@@ -567,7 +568,8 @@ object BotMarket {
 
     /**
      * At startup: guide prices far below the item's reference price or its own value are reset to it, and a shop's good's
-     * guide over its store price comes down to that ([GuideGuard.ceiling]: a needle's 144 beside a shop's 1). A reset
+     * guide over its store price comes down to that ([GuideGuard.ceiling]: a needle's 144 beside a shop's 1), and a guide
+     * under its value chain's floor comes up to it (ValueChain: an uncut gem to its cut gem's). A reset
      * item's market maker opens again at its new guide: a book left at the old mid would pull the guide back each day.
      */
     fun correctOutliers() {
@@ -580,7 +582,7 @@ object BotMarket {
                 // the item's own value (the remap's) is a reference too: a guide held at a wrong store price comes back up
                 val worth = core.cache.def.impl.ItemDefinition.forId(id)?.value ?: 0
                 val fixed = if (ref > 0 && value * 4 < ref) ref else if (worth > 0 && value * 4 < worth) worth else value
-                val held = min(fixed, GuideGuard.ceiling(id))
+                val held = min(fixed, GuideGuard.ceiling(id)).coerceAtLeast(ValueChain.floor(id))
                 if (held != value) fixes.add(id to held)
             }
             val u = conn.prepareStatement("UPDATE price_index SET value = ?, total_value = ?, unique_trades = ${Values.GUIDE_WEIGHT} WHERE item_id = ?")

@@ -13,7 +13,8 @@ import kotlin.math.max
  * - not between two accounts that traded that item with each other in the last hour ([PAIR_MS]);
  * - not when either account has under an hour of play ([SEASONED_S], platform.scaling.Telemetry's count);
  * - and a guide ends a day at most [DAY_STEP] from where it began it (at least 1 gp, so a cheap item's can move);
- * - a shop's good never has a guide over its store price ([ceiling]): a needle sold for 1 coin had a guide of 144.
+ * - a shop's good never has a guide over its store price ([ceiling]): a needle sold for 1 coin had a guide of 144;
+ * - and none under its value chain's floor (ValueChain), nor over it where that is above the store price.
  * Before this any completed trade between two accounts was averaged in: an item passed back and forth at 1 gp took its
  * guide to 1 gp, and the bots' prices with it. State is in the exchange's own database, so it survives a restart.
  */
@@ -53,11 +54,14 @@ object GuideGuard {
             setInt(1, item); setLong(2, day); setInt(3, current); executeUpdate()
         }
         val step = max(1, (anchor * DAY_STEP).toInt())
-        return next.coerceIn(max(1, anchor - step), anchor + step).coerceAtMost(ceiling(item))
+        return next.coerceIn(max(1, anchor - step), anchor + step).coerceAtMost(ceiling(item)).coerceAtLeast(ValueChain.floor(item))
     }
 
-    /** The most [item]'s guide may be: the store price where a coin shop a player can open sells it (Classes.shopPrice), else no limit. */
-    fun ceiling(item: Int): Int = Classes.shopPrice[item] ?: Int.MAX_VALUE
+    /**
+     * The most [item]'s guide may be: the store price where a coin shop a player can open sells it (Classes.shopPrice),
+     * raised to its value chain's floor where that is more, else no limit; an uncut gem's, its price (ValueChain.fixed).
+     */
+    fun ceiling(item: Int): Int = ValueChain.fixed(item) ?: Classes.shopPrice[item]?.let { max(it, ValueChain.floor(item)) } ?: Int.MAX_VALUE
 
     /** A player placing an offer: remembered once they have an hour of play, so their offers count while they're away. */
     fun seen(player: Player) {

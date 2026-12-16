@@ -70,12 +70,13 @@ import kotlin.math.min
 
     /**
      * A shop's good has no guide over its store price once the exchange has started (BotMarket.correctOutliers), and no
-     * trade lifts it there (GuideGuard.bounded): a needle a shop sells for 1 coin had a guide of 144.
+     * trade lifts it there (GuideGuard.bounded): a needle a shop sells for 1 coin had a guide of 144. Only a value chain's
+     * floor (ValueChain) holds one higher, at the floor (GuideGuard.ceiling).
      */
     @Test fun noShopsGoodHasAGuideOverItsStorePrice() {
         BotMarket.correctOutliers()
-        val over = Classes.shopPrice.filter { (id, store) -> core.game.ge.PriceIndex.canTrade(id) && core.game.ge.PriceIndex.getValue(id) > store }
-            .map { (id, store) -> "${name(id)}: guide ${core.game.ge.PriceIndex.getValue(id)}, store price $store" }
+        val over = Classes.shopPrice.filter { (id, _) -> core.game.ge.PriceIndex.canTrade(id) && core.game.ge.PriceIndex.getValue(id) > platform.market.GuideGuard.ceiling(id) }
+            .map { (id, store) -> "${name(id)}: guide ${core.game.ge.PriceIndex.getValue(id)}, store price $store, value chain floor ${platform.market.ValueChain.floor(id)}" }
         assertEquals(emptyList<String>(), over.take(40), "${over.size} shop goods have a guide over their store price")
         assertEquals(1, core.game.ge.PriceIndex.getValue(Items.NEEDLE_1733))
         // the Teleporter's Tabs (no NPC, nothing opens it) is no shop: a tablet keeps its exchange price
