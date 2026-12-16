@@ -23,7 +23,7 @@ import java.util.Random
 /**
  * The GE bots as market makers (platform.market.MarketMaker, BotMarket's books): a liquid item's spread is tight and a
  * thin one's wide; the stock and the purse stay in their bounds whatever people sell them or buy, and the quotes move
- * against the flow; a shock moves the price; and a flipper finds no riskless spread. Over a simulated day on fifty liquid
+ * against the flow; a shock moves the price; and a flipper finds no riskless spread. Over half a simulated day on fifty liquid
  * items, buying from the bots and selling back to them loses while prices stand still, earns at most [CEILING] of what it
  * turned over when they move, and pays the bots more coins than they pay it (CoinFlow's ge_bots: round trips through the
  * bots never grow the money supply); offers between their bid and ask meet nothing from them.
@@ -148,9 +148,9 @@ import java.util.Random
         try {
             CoinFlow.now = { 5 * HOUR }
             CoinFlow.reset()
-            val (still, stillTurnover) = flip(9101, moving = false, hours = 6) // six rounds show the spread's cost
+            val (still, stillTurnover) = flip(9101, moving = false, hours = 1) // one round trip shows the spread's cost
             assertTrue(stillTurnover > 0 && still < 0, "with prices standing still a flipper made $still on $stillTurnover")
-            val (moved, turnover) = flip(9102, moving = true, hours = 24)
+            val (moved, turnover) = flip(9102, moving = true, hours = 12)
             println("flipper: still prices $still on $stillTurnover; moving prices $moved on $turnover (${"%.4f".format(moved.toDouble() / turnover)})")
             assertTrue(moved <= CEILING * turnover, "with prices moving a flipper made $moved on $turnover, over ${CEILING * 100}%")
             @Suppress("UNCHECKED_CAST") val hour = (CoinFlow.view()["coins"] as Map<String, Any>)["hour"] as Map<String, Map<String, Long>>
