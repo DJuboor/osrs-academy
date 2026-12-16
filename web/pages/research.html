@@ -18,22 +18,20 @@
   <section class="panel lg-panel" id="training">
     <h2 class="lg-title">Training</h2>
     <table class="schema">
-      <tr><th scope="row">Network</th><td>entity tokens: self, up to 50 actors, the area, items · width 512 · 3.8M weights · 15 MB</td></tr>
-      <tr><th scope="row">Algorithm</th><td>PPO, rollouts on the GPU</td></tr>
+      <tr><th scope="row">Network</th><td>entity-token transformer · 3.8M weights · 15 MB</td></tr>
+      <tr><th scope="row">Algorithm</th><td>PPO</td></tr>
+      <tr><th scope="row">Hardware</th><td>one NVIDIA DGX Spark</td></tr>
       <tr><th scope="row">Opponents</th><td>past versions, scripted bots, frozen checkpoints</td></tr>
-      <tr><th scope="row">Teachers</th><td>imitates a teacher's actions (weight floor 0.3) on tasks a teacher beats it</td></tr>
+      <tr><th scope="row">Teachers</th><td>scripted bots that beat it</td></tr>
       <tr><th scope="row">Reaction</th><td>800 ms ±35%</td></tr>
-      <tr><th scope="row">Tasks</th><td>14: duels, solo and team bosses, Fight Cave, Inferno, Wilderness, Bounty Hunter, Fist of Guthix, Fight Pit, Castle Wars, Stealing Creation</td></tr>
+      <tr><th scope="row">Tasks</th><td>everything in <a href="/bench">Bench</a></td></tr>
     </table>
   </section>
   <section class="panel lg-panel" id="transfer">
     <h2 class="lg-title">Simulator to live game</h2>
     <table class="schema">
-      <tr><th scope="row">Kernel</th><td>Rust engine: 10K–500K steps/sec on one core</td></tr>
-      <tr><th scope="row">Held to the engine</th><td>100 replays from the engine's own tests, matched tick for tick</td></tr>
-      <tr><th scope="row">One contract</th><td>kernel-trained checkpoints play the live game unchanged</td></tr>
-      <tr><th scope="row">Live</th><td>the latest release: Duel Arena, bosses, Fight Cave, Group Finder, Stealing Creation</td></tr>
-      <tr><th scope="row">Arena wall</th><td>pure, tribrid, NH and main champions at four tiers, each in the same Elo band on the engine as in the kernel</td></tr>
+      <tr><th scope="row">Matches engine</th><td>100 engine test fights, tick for tick · same Elo in both</td></tr>
+      <tr><th scope="row">One contract</th><td>simulator checkpoint = live checkpoint</td></tr>
     </table>
   </section>
 </div>
