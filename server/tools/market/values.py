@@ -3,8 +3,8 @@
 Each tradeable item's value becomes, in order: its price set by hand ([SET], for items no exchange priced), its 2009
 Grand Exchange price (the RuneScape Wiki as of 2009-02-01, wiki/data/ge-prices-2009.json), else today's OSRS GE price
 (prices.runescape.wiki, matched by id and name), else the engine's own value. The server loads the result
-(server/data/academy/item-values.json) at startup and it is the item's value everywhere: shops price from it, alchemy is
-60% / 40% of it, the GE guide starts from it.
+(server/data/academy/item-values.json) at startup and it is the item's value: the GE guide starts from it. Shops sell at the
+item's 2009 store price and alchemy pays 60% / 40% of that (the cache's own value, ItemDefinition.cost), whatever the value.
 
 Writes the value file and a report (server/tools/market/remap-report.md): counts by source, the largest moves, and what shops
 and the GE bots pay and charge.
@@ -174,12 +174,13 @@ def main() -> None:
         if new != prev["items"].get(str(i), old):
             moved.append(i)
         shop = i in stocked
-        shop_buy = min(PAYOUT_CAP, round(new * (0.6 if (stocked.get(i) or general_high) else 0.4)))
+        # a shop sells at the store price (the engine's value) and pays alchemy's rate of it, as alchemy pays
+        shop_buy = min(PAYOUT_CAP, round(old * (0.6 if (stocked.get(i) or general_high) else 0.4)))
         rows.append({
             "id": i, "name": name, "old": old, "new": new, "src": src,
-            "shop_sell": new if shop else None, "shop_buy": shop_buy,
+            "shop_sell": max(1, old) if shop else None, "shop_buy": shop_buy,
             # as the engine computes them: truncated (BotMarket.ask/bid)
-            "ge_ask": int(ASK * new) if shop else new, "ge_bid": int(BID * shop_buy) if shop else (int(BID * new) if BID * new <= MAX_BOT_BID else 0),
+            "ge_ask": int(ASK * max(new, old)) if shop else new, "ge_bid": int(BID * min(new, max(1, old))) if shop else (int(BID * new) if BID * new <= MAX_BOT_BID else 0),
             "move": abs(math.log(max(new, 1) / max(old, 1))),
         })
 
@@ -201,8 +202,8 @@ def main() -> None:
         f"# Item value remap {VERSION}", "",
         f"Sources, in order: set by hand (SET), 2009 GE price (`{a.wiki}`), today's OSRS GE price (`{a.osrs}`, id and name both match), the engine's value.", "",
         f"Items: {sum(counts.values()):,}. Set: {counts['set']:,}. From 2009: {counts['2009']:,}. From OSRS: {counts['OSRS']:,}. Kept: {counts['kept']:,}. Changed: {len(values):,}.", "",
-        f"Shops sell at the value (up to 130% when their stock is low) and buy at high alchemy (60%) or low alchemy (40%), at most {PAYOUT_CAP:,} gp an item, as alchemy pays."
-        f" GE bots: an item some shop stocks sells at {ASK}x the shop's price and is bought at {BID}x the shop's buy price, without limit;"
+        f"Shops sell at the store price, the old value (up to 130% when their stock is low), and buy at high alchemy (60%) or low alchemy (40%) of it, at most {PAYOUT_CAP:,} gp an item, as alchemy pays."
+        f" GE bots: an item some shop stocks sells at {ASK}x the greater of the value and the shop's price and is bought at {BID}x the lesser;"
         f" any other item sells from the bots' stock at the guide (the value) and is bought at {BID}x the guide, up to ~200,000 gp of it an hour (at least 1 an hour);"
         f" a bid over {MAX_BOT_BID:,} gp is no bid (0 in the table): rares trade between players. OSRS prices count only with {OSRS_MIN_VOLUME}+ trades a day and within {OSRS_MAX_RATIO}x the engine's value.", "",
         "## Common items", "", head,

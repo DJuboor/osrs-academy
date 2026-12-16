@@ -115,7 +115,7 @@ class LoopCheckTest {
                 for (si in shop.stock) {
                     val d = ItemDefinition.forId(si.itemId) ?: continue
                     if (si.itemId in core.game.shops.Shop.fixedPriceItems) continue // the same price both ways
-                    val price = maxOf(1, d.value) // the least it sells one for: its value, at full stock
+                    val price = maxOf(1, d.cost) // the least it sells one for: its store price, at full stock
                     // what this shop pays for the one just bought from it, and what a general store pays
                     val pays = maxOf(shop.getGPSell(Item(si.itemId, 1), si.amount, si.amount - 1), general.getGPSell(Item(si.itemId, 1), 0, 0))
                     if (pays > price) resold.add("${d.name} (${d.id}) at ${shop.title}: sells $price, a shop pays $pays")
@@ -133,7 +133,7 @@ class LoopCheckTest {
     /**
      * The diary shop perk (13.33% off buys, 13.33% onto sales) never loops: for every tradeable item, the most any coin
      * shop pays for one with the perk is no more than the least any coin shop anywhere sells one for with it, at full stock
-     * (a general store resells what it is sold at the item's value). Buying on Karamja and selling in Varrock included.
+     * (a general store resells what it is sold at the item's store price). Buying on Karamja and selling in Varrock included.
      */
     @Test fun noCoinShopPaysMoreThanTheCheapestDiscountedBuy() {
         for (preset in listOf("express", "authentic")) {
@@ -148,14 +148,14 @@ class LoopCheckTest {
                 val cheapest = HashMap<Int, Int>()
                 val stockedBy = HashMap<Int, MutableList<Pair<core.game.shops.Shop, Int>>>()
                 for (shop in open) for (si in shop.stock) {
-                    cheapest[si.itemId] = minOf(cheapest[si.itemId] ?: Int.MAX_VALUE, fixed[si.itemId] ?: maxOf(1, ItemDefinition.forId(si.itemId).value))
+                    cheapest[si.itemId] = minOf(cheapest[si.itemId] ?: Int.MAX_VALUE, fixed[si.itemId] ?: maxOf(1, ItemDefinition.forId(si.itemId).cost))
                     stockedBy.getOrPut(si.itemId) { ArrayList() }.add(shop to si.amount)
                 }
                 val generals = open.filter { it.general }.map { it to 0 } // they buy anything, at their rate for no stock
                 val loops = ArrayList<String>()
                 for (d in ItemDefinition.getDefinitions().values) {
                     if (!d.isUnnoted || !d.isTradeable || d.id == Items.COINS_995) continue
-                    val buy = content.diary.DiaryPerks.shopPrice(cheapest[d.id] ?: fixed[d.id] ?: maxOf(1, d.value), true)
+                    val buy = content.diary.DiaryPerks.shopPrice(cheapest[d.id] ?: fixed[d.id] ?: maxOf(1, d.cost), true)
                     for ((shop, stock) in stockedBy[d.id].orEmpty() + generals) {
                         val pays = shop.pays(d.id, fixed[d.id] ?: shop.getGPSell(Item(d.id, 1), stock, 0), true)
                         if (pays > buy) { loops.add("${d.name} (${d.id}) at ${shop.title}: pays $pays, bought for $buy"); break }

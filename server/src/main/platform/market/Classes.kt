@@ -50,7 +50,7 @@ object Classes {
     private val BARROWS = Regex("""(Ahrim|Dharok|Guthan|Karil|Torag|Verac)'s .+""")
     private val CHARGES = Regex("""\s?\(\d+\)$""")
 
-    /** Items a coin shop a player can open stocks, each at the cheapest such shop's price (at full stock). */
+    /** Items a coin shop a player can open stocks, each at the cheapest such shop's price (at full stock): its store price. */
     private var shopsFor = -1
     private var shopsCache: Map<Int, Int> = emptyMap()
     val shopPrice: Map<Int, Int> get() {
@@ -61,7 +61,7 @@ object Classes {
             if (shop.currency != Items.COINS_995 || id in UNOPENED_SHOPS) continue
             for (si in shop.stock) {
                 val def = ItemDefinition.forId(si.itemId) ?: continue
-                val sells = Shop.fixedPriceItems[si.itemId] ?: max(1, def.value)
+                val sells = Shop.fixedPriceItems[si.itemId] ?: max(1, def.cost) // the item's store price (Shop.getGPCost)
                 out[si.itemId] = min(out[si.itemId] ?: sells, sells)
             }
         }
