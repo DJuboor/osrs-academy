@@ -72,6 +72,58 @@ public class AcademyFleetTest {
 		assertNull("off the game with nothing remembered", AcademyFleet.auth(false, false, null, null));
 	}
 
+	/** One click on a tile watches its character, as the Agents panel's Watch does, and the view gives way to the watch. */
+	@Test
+	public void oneClickOnATileWatchesItsCharacter() throws Exception {
+		int[][] tiles = AcademyFleet.tiles(2, 0, 0, 800, 600);
+		AcademyFleet.Near a = new AcademyFleet.Near(), b = new AcademyFleet.Near();
+		a.name = "greg";
+		b.name = "zezima";
+		set("on", true);
+		set("title", true); // opened on the title screen: the click logs in watching
+		set("renderedLoop", client.loop);
+		set("drawnTiles", tiles);
+		set("areaW", 800);
+		set("areaH", 600);
+		java.util.List<AcademyFleet.Near> drawn = get("drawnFleet");
+		drawn.clear();
+		drawn.addAll(java.util.Arrays.asList(a, b, null, null));
+		String[] watched = new String[1];
+		java.util.function.BiFunction<String, Integer, String> before = AcademyFleet.watcher;
+		AcademyFleet.watcher = (name, world) -> {
+			watched[0] = name;
+			return null;
+		};
+		try {
+			Mouse.clickButton = 1;
+			Mouse.clickX = tiles[1][0] + 40;
+			Mouse.clickY = tiles[1][1] + 40;
+			Mouse.clickTime = 4242L;
+			AcademyFleet.click();
+			assertEquals("the second tile's character, watched", "zezima", watched[0]);
+			assertFalse("the view gives way to the watch", AcademyFleet.on());
+			assertTrue("Back returns to the tiles", (Boolean) get("watchedFromTile"));
+		} finally {
+			AcademyFleet.watcher = before;
+			Mouse.clickButton = 0;
+			drawn.clear();
+			set("watchedFromTile", false);
+		}
+	}
+
+	private static void set(String field, Object value) throws Exception {
+		java.lang.reflect.Field f = AcademyFleet.class.getDeclaredField(field);
+		f.setAccessible(true);
+		f.set(null, value);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T> T get(String field) throws Exception {
+		java.lang.reflect.Field f = AcademyFleet.class.getDeclaredField(field);
+		f.setAccessible(true);
+		return (T) f.get(null);
+	}
+
 	/** A tile's idle bar: the share of the last hour idle, or how long it has been idle now once that is a minute. */
 	@Test
 	public void theIdleBarSaysTheHoursShareOrHowLongItHasStood() {

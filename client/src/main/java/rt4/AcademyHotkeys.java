@@ -29,6 +29,9 @@ public final class AcademyHotkeys {
 		int kept = 0;
 		for (int i = 0; i < InterfaceList.keyQueueSize; i++) {
 			int code = InterfaceList.keyCodes[i], c = InterfaceList.keyChars[i];
+			if (code == 13 && AcademyFleet.back()) {
+				continue; // Esc in a watch begun at a Fleet view tile: the tiles again
+			}
 			if (!fire(code, c)) {
 				InterfaceList.keyCodes[kept] = code;
 				InterfaceList.keyChars[kept] = c;

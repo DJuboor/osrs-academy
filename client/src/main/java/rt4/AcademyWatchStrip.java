@@ -5,12 +5,14 @@ import java.awt.image.BufferedImage;
 /**
  * academy: while this client watches one of the account's characters (AcademyWatch), one line on a stone strip standing
  * on the chatbox: the Watch eye and "Watching Kestrel", then the game's yellow text links Take over, Pause (Resume
- * while paused) and Back to me, white under the mouse. Take over logs in as the watched character (its AI goes on as
+ * while paused), Back (to the Fleet view's tiles, for a watch begun at one) and Back to me, white under the mouse. Take over logs in as the watched character (its AI goes on as
  * the co-pilot); Pause and Resume tell its AI (pause); Back to me logs
  * in again as the character played before the watch, else the one the title screen logs in.
  */
 public final class AcademyWatchStrip {
 	static final String[] LINKS = {"Take over", "Pause", "Back to me"};
+	/** A watch begun at a Fleet view tile: Back returns to the tiles. */
+	static final String[] FROM_FLEET = {"Take over", "Pause", "Back", "Back to me"};
 	static final int H = 22, PAD = 6, EYE_W = 16, GAP = 8;
 	/** The game's text colours: the links' yellow, the name's orange. */
 	static final int YELLOW = 0xffff00, ORANGE = 0xff981f, WHITE = 0xffffff, GROOVE = 0x3c342a;
@@ -21,7 +23,8 @@ public final class AcademyWatchStrip {
 	private static String stripFor;
 	private static int sx = -1, sy, sw;
 	/** Each link's x and width as last drawn. */
-	private static final int[] lx = new int[LINKS.length], lw = new int[LINKS.length];
+	private static final int[] lx = new int[FROM_FLEET.length], lw = new int[FROM_FLEET.length];
+	private static String[] links = LINKS;
 	private static long handledClick = -1;
 	/** Whether the watched character's AI is paused, as last told or done here; and whom that is of. */
 	private static volatile boolean paused;
@@ -34,7 +37,8 @@ public final class AcademyWatchStrip {
 	}
 
 	static boolean shown() {
-		return AcademyWatch.target() != null && client.gameState == 30 && Fonts.p12Full != null && AcademyChat.lineX() >= 0;
+		// not over the Fleet view's tiles, which a watch's Back opens in the game frame's place
+		return AcademyWatch.target() != null && client.gameState == 30 && !AcademyFleet.on() && Fonts.p12Full != null && AcademyChat.lineX() >= 0;
 	}
 
 	private static boolean at(int x, int y) {
@@ -46,7 +50,7 @@ public final class AcademyWatchStrip {
 		if (!at(x, y)) {
 			return -1;
 		}
-		for (int i = 0; i < LINKS.length; i++) {
+		for (int i = 0; i < links.length; i++) {
 			if (x >= lx[i] - GAP / 2 && x < lx[i] + lw[i] + GAP / 2) {
 				return i;
 			}
@@ -69,17 +73,21 @@ public final class AcademyWatchStrip {
 			return;
 		}
 		handledClick = Mouse.clickTime;
-		switch (link(Mouse.clickX, Mouse.clickY)) {
-			case 0:
+		int i = link(Mouse.clickX, Mouse.clickY);
+		switch (i < 0 ? "" : links[i]) {
+			case "Take over":
 				say(AcademyWatch.takeOver());
 				break;
-			case 1:
-				pause(!paused);
+			case "Back":
+				AcademyFleet.back();
 				break;
-			case 2:
+			case "Back to me":
 				say(AcademyWatch.backToMe());
 				break;
+			case "":
+				break;
 			default:
+				pause(!paused);
 		}
 	}
 
@@ -163,17 +171,18 @@ public final class AcademyWatchStrip {
 		}
 		String who = AcademyWatch.target();
 		String name = AcademyCharacters.shownName(who);
-		LINKS[1] = paused(who) ? "Resume" : "Pause";
+		links = AcademyFleet.watchedFromTile() ? FROM_FLEET : LINKS;
+		links[1] = paused(who) ? "Resume" : "Pause";
 		Font f = Fonts.p12Full;
 		int head = PAD + EYE_W + 4 + width(f, "Watching " + name) + 2 * GAP;
 		int w = head;
-		for (String s : LINKS) {
+		for (String s : links) {
 			w += width(f, s) + 2 * GAP;
 		}
 		w += 2;
-		if (strip == null || !(name + "|" + LINKS[1]).equals(stripFor)) {
+		if (strip == null || !(name + "|" + String.join("|", links)).equals(stripFor)) {
 			strip = stone(w);
-			stripFor = name + "|" + LINKS[1];
+			stripFor = name + "|" + String.join("|", links);
 		}
 		sx = AcademyChat.lineX() - 3;
 		sy = AcademyChat.lineY() - CHAT_ABOVE_LINE - H - 2;
@@ -190,11 +199,11 @@ public final class AcademyWatchStrip {
 		f.renderLeft(JagString.of(name), x + width(f, "Watching "), base, ORANGE, 0);
 		x = sx + head;
 		int over = link(Mouse.lastMouseX, Mouse.lastMouseY);
-		for (int i = 0; i < LINKS.length; i++) {
+		for (int i = 0; i < links.length; i++) {
 			line(x - GAP, sy + 6, sy + 16);
 			lx[i] = x;
-			lw[i] = width(f, LINKS[i]);
-			f.renderLeft(JagString.of(LINKS[i]), x, base, i == over ? WHITE : YELLOW, 0);
+			lw[i] = width(f, links[i]);
+			f.renderLeft(JagString.of(links[i]), x, base, i == over ? WHITE : YELLOW, 0);
 			x += lw[i] + 2 * GAP;
 		}
 	}

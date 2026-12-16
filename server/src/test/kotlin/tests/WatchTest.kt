@@ -220,6 +220,32 @@ class WatchTest {
         assertTrue(person.isActive && ai.isActive)
     }
 
+    /** The Fleet view's feed gives what a tile needs to draw a character's surroundings from the cache: in an instance, its
+     *  plane's chunk table as BuildDynamicScene sends it; below the surface, the keys of the squares about it; on the
+     *  surface, which the world map draws, neither. */
+    @Test fun theFleetFeedCarriesAnInstancesChunkTableAndADungeonsKeys() {
+        val surface = ai("watch_near1").also { it.location = core.game.world.map.Location.create(3222, 3218, 0) }
+        val dungeon = ai("watch_near2").also { it.location = core.game.world.map.Location.create(2805, 10001, 0) }
+        val copy = core.game.world.map.build.DynamicRegion.create(12850)
+        val instanced = ai("watch_near3").also { it.location = copy.baseLocation.transform(10, 10, 0) }
+        val rows = Watch.near(listOf("watch_near1", "watch_near2", "watch_near3")).associateBy { it["name"] }
+        assertNull(rows["watch_near1"]!!["instance"])
+        assertNull(rows["watch_near1"]!!["keys"], "the surface is the world map's")
+        assertNull(rows["watch_near2"]!!["instance"])
+        val keys = rows["watch_near2"]!!["keys"] as Map<*, *>
+        assertEquals(listOf(1046978961, -977367474, 1204218608, 554630994), keys["11164"], "the Fremennik Slayer Dungeon's own square")
+        assertEquals(25, keys.size, "the 5 x 5 squares about it: ${keys.keys}")
+        val inst = rows["watch_near3"]!!["instance"] as Map<*, *>
+        assertEquals(instanced.location.regionX - 6, inst["x"])
+        assertEquals(instanced.location.regionY - 6, inst["y"])
+        val chunks = inst["chunks"] as List<*>
+        assertEquals(169, chunks.size)
+        assertEquals((50 * 8 + 1) shl 14 or ((50 * 8 + 1) shl 3), chunks[6 * 13 + 6], "its chunk copies Lumbridge's (401, 401), plane 0, unrotated")
+        assertEquals(-1, chunks[0], "past the copy: none")
+        assertEquals(mapOf("12850" to listOf(0, 0, 0, 0)), rows["watch_near3"]!!["keys"], "its source square's, unencrypted")
+        assertTrue(surface.isActive && dungeon.isActive)
+    }
+
     /** A watched headless agent gets the AI Spectator's overlays as a co-pilot session does (its clicks, route, said lines,
      *  goal and state), and the Spectator's Pause reaches its run through the hub (platform.accounts.AgentRuns). */
     @Test fun aWatchedHeadlessAgentGetsTheSpectatorsOverlaysAndItsPause() {
