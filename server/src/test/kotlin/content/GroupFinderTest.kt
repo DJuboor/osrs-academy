@@ -330,6 +330,25 @@ class GroupFinderTest {
         assertFalse(q.has(Kind.RL))
     }
 
+    /** Residents and co-pilots online who never take their invite (most residents) do not keep RL agents from a group's
+     *  places: while an agent's invite waits, the next fill is an RL agent, which takes the waiting place when no other is free. */
+    @Test fun agentsWhoNeverAnswerDoNotKeepRlAgentsFromTheEmptyPlaces() {
+        table("corp" to "not checked")
+        val residents = (1..6).map { person("gf_idle_res$it") }
+        val copilot = person("gf_idle_cop")
+        GroupFinder.agents = { k -> when (k) { Kind.RESIDENT -> residents; Kind.COPILOT -> listOf(copilot); else -> emptyList() } }
+        val spawned = ArrayList<String>()
+        RlMembers.spawn = { g -> val n = "rl_gf_idle${spawned.size + 1}"; spawned.add(n); RlMembers.runs[n] = RlMembers.Run(g, n); g.invited[n] = clock + GroupFinder.INVITE_MS; true }
+        val all = Kind.values().fold(0) { m, k -> m or k.bit }
+        val g = GroupFinder.create(person("gf_idle_lead"), Activities.get("corp")!!, size = 5, kinds = all, first = 30)!!
+        clock += 30_000; GroupFinder.tick()
+        assertEquals(1, GroupFinder.waiting(g).size, "an agent is asked first")
+        repeat(4) { clock += GroupFinder.FILL_EVERY_MS; GroupFinder.tick() }
+        assertEquals(4, spawned.size, "every empty place an RL agent's within a minute of people first: $spawned, invited ${g.invited.keys}")
+        assertEquals(0, g.room)
+        assertTrue(GroupFinder.waiting(g).isEmpty(), "the waiting invite's place went to the last RL agent")
+    }
+
     @Test fun rlFillsTheKalphiteKingAndRiseOfTheSixAndItsMemberGoesDownAfterItsPeople() {
         table("kk" to "not checked", "rots" to "not checked")
         for (k in listOf("kk", "rots")) {

@@ -7,6 +7,7 @@ import org.json.simple.JSONValue
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -390,6 +391,32 @@ class PlayerMcpTest {
                 Copilot.command(p, "stop")
             } }
         } finally { Fights.service = was.first; Fights.max = was.second }
+    }
+
+    /** fight stop ends a boss session at once, its trip still under way (the fight service walking the character in): the
+     *  answer says ended, the walk stops where the character stands, and the service's next call for it is refused until
+     *  that trip answers; the player's own AI's calls never are. */
+    @Test fun aStoppedBossFightEndsAtOnceAndItsWalkGoesNoFurther() {
+        val was = Fights.service
+        val trip = CompletableFuture<Map<String, Any?>>()
+        Fights.service = { _, _ -> trip }
+        try {
+            TestUtils.getMockPlayer("pmstopwalk").use { p ->
+                val token = McpTokens.issue("pmstopwalk", "")!!
+                call(token, "fight", mapOf("target" to "Corporeal Beast"))
+                p.walkingQueue.reset(); p.walkingQueue.addPath(p.location.x + 30, p.location.y)
+                assertTrue(p.walkingQueue.queue.size > 1, "on its way")
+                val stopped = (JSONValue.parse(call(token, "fight", mapOf("stop" to true))) as Map<*, *>)["fight"] as Map<*, *>
+                assertEquals(listOf("ended", "stopped"), listOf(stopped["state"], stopped["ended"]), "$stopped")
+                assertTrue(p.walkingQueue.queue.size <= 1, "the walk to the boss stops where it stands")
+                assertNotNull(Fights.refused("pmstopwalk"), "the fight service's walk in is refused")
+                assertNull(platform.agent.Agents.asPlayer { Fights.refused("pmstopwalk") }, "the player's own AI is not")
+                trip.complete(mapOf("result" to "error: not seated: the fight was stopped"))
+                until { Fights.refused("pmstopwalk") == null }
+                assertNull(Fights.refused("pmstopwalk"), "once the trip answers, nothing is refused")
+                assertEquals("stopped", Fights.sessions["pmstopwalk"]!!.ended)
+            }
+        } finally { Fights.service = was; Fights.sessions.remove("pmstopwalk") }
     }
 
     /** A rare drop the pack has no room for stops the fight session and says so: it lies on the floor where the player

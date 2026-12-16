@@ -151,6 +151,10 @@ object Fights {
         val game = if (boss == null) game(target) else null
         if (game != null && game != "duel" && !platform.rl.Seats.serves(game)) throw ToolError("this world's seat server does not play ${GAMES.getValue(game)}: play it by hand", "not_here")
         sessions[account]?.takeIf { it.ended == null }?.let { stop(account); it.join(15_000); if (it.ended == null) throw ToolError("your last fight is still ending; try again in a few seconds", "busy") }
+        // a stopped boss session's trip still answering: the fight service takes one fight a player
+        val deadline = System.currentTimeMillis() + 15_000
+        while (halted.containsKey(account) && System.currentTimeMillis() < deadline) Thread.sleep(100)
+        if (halted.containsKey(account)) throw ToolError("your last fight is still ending; try again in a few seconds", "busy")
         if ((boss != null || game != null) && policies.incrementAndGet() > max()) { policies.decrementAndGet(); throw ToolError("the fight service is busy with ${max()} policy fights on this world; try again in a minute, or fight by hand", "busy") }
         val s = Session(account, boss ?: game?.let { GAMES.getValue(it) } ?: target.trim(), boss, until, game)
         sessions[account] = s
@@ -180,11 +184,28 @@ object Fights {
         Waits.game { Repository.getPlayerByName(s.account)?.let { record(it, s) }; Unit }.whenComplete { _, _ -> s.done.complete(Unit) }
     }
 
-    /** Stops [account]'s session: the loop ends at its next step, a policy's seat at once. */
+    /** The characters whose boss session was stopped while its trip was under way: until the fight service answers that
+     *  trip, its calls for them (the walk in, the door, the seat) are refused ([refused]), so a stop ends the walk too. */
+    val halted = ConcurrentHashMap<String, Session>()
+
+    /** Why a call of the agent layer's for [account] is refused (its stopped fight's walk in), or null; a player's own AI's
+     *  calls (PlayerMcp) never are. */
+    fun refused(account: String): String? =
+        if (halted.containsKey(account) && !Agents.byPlayer()) "the fight was stopped: its walk in goes no further" else null
+
+    /**
+     * Stops [account]'s session: the loop ends at its next step; a boss session ends at once, its seat with it, and its
+     * walk to the boss where the character stands (the fight service's trip under way answers once its next call is refused).
+     */
     fun stop(account: String): Session? {
         val s = sessions[account]?.takeIf { it.ended == null } ?: return null
+        if (s.boss != null) halted[account] = s // before the stop: a trip starting now sees it and lets it go
         s.stop = true
-        if (s.boss != null) try { Tools.all.first { it.name == "env_seat" }.run(mapOf("player" to account, "end" to true)) } catch (_: Exception) {}
+        if (s.boss != null) {
+            try { Tools.all.first { it.name == "env_seat" }.run(mapOf("player" to account, "end" to true)) } catch (_: Exception) {}
+            Waits.game { Repository.getPlayerByName(account)?.let { platform.agent.nav.Nav.halt(it, "your fight was stopped") }; Unit }
+            end(s, "stopped")
+        }
         return s
     }
 
@@ -219,8 +240,10 @@ object Fights {
 
     /** One trip of the fight service's /fight, then the next, until the session ends. */
     private fun trip(s: Session) {
-        if (s.stop) return end(s, "stopped")
+        if (s.stop) { halted.remove(s.account, s); return end(s, "stopped") }
         service(s.account, s.boss!!).whenComplete { got, e ->
+            halted.remove(s.account, s)
+            if (s.ending) return@whenComplete // stopped while it ran: ended then
             val r = got ?: mapOf("result" to "error: ${(e?.cause ?: e)?.message}")
             val res = r["result"]?.toString() ?: "error: no answer"
             if (res.startsWith("error")) return@whenComplete end(s, "the fight service: ${res.removePrefix("error: ")}")
@@ -468,6 +491,7 @@ object Fights {
     internal fun resume(v: Map<String, Any?>, a: Agent?, p: Player?) {
         val account = v["account"].toString()
         if (running(account)) return // its AI started another already
+        halted.remove(account) // a stopped trip went with the old world
         val target = v["target"].toString()
         val until = Until((v["kills"] as? Number)?.toInt(), (v["skill"] as? Number)?.toInt(), (v["level"] as? Number)?.toInt(), v["food"] == true)
         val game = if (boss(target) != null) null else game(target)

@@ -1100,6 +1100,28 @@ class AgentToolGapsTest {
         } }
     }
 
+    /** The group tool's join by activity sets who may fill a new group's places, as the window's ticks do; unset, the
+     *  player's own ticks (at first People, Residents, RL agents and Scripted bots). */
+    @Test fun aGroupMadeByTheToolTakesTheFillTicks() {
+        val was = GroupFinder.agents to GroupFinder.idleBots
+        GroupFinder.agents = { emptyList() }; GroupFinder.idleBots = { emptyList() }
+        content.system.groupfinder.RlMembers.targetsOverride = mapOf("corp" to content.system.groupfinder.RlMembers.Target("corp", "walk-2/u01912", "not checked"))
+        agent("gapgffill").use { lead ->
+            try {
+                val made = call("group", "gapgffill", "action" to "join", "activity" to "Corporeal Beast", "size" to 5, "fill" to "RL agents")["group"] as Map<*, *>
+                assertEquals(listOf("People", "RL agents"), made["fill"], "$made")
+                val g = GroupFinder.groupOf(lead)!!
+                assertEquals(5, g.size)
+                assertTrue(g.has(GroupFinder.Kind.RL) && !g.has(GroupFinder.Kind.RESIDENT) && !g.has(GroupFinder.Kind.COPILOT))
+                call("group", "gapgffill", "action" to "leave")
+                // the ticks are kept as the window keeps them; a word that names no kind is refused
+                assertEquals(listOf("People", "RL agents"), (call("group", "gapgffill", "action" to "join", "activity" to "Corporeal Beast")["group"] as Map<*, *>)["fill"])
+                call("group", "gapgffill", "action" to "leave")
+                assertThrows(ToolError::class.java) { call("group", "gapgffill", "action" to "join", "activity" to "Corporeal Beast", "fill" to "wizards") }
+            } finally { GroupFinder.clear(); content.system.groupfinder.RlMembers.clear(); GroupFinder.agents = was.first; GroupFinder.idleBots = was.second }
+        }
+    }
+
     /** collection_log reads the log as its window does: the total, each category's count, and a category's items. */
     @Test fun theCollectionLogIsRead() {
         agent("gapclog").use { p ->
