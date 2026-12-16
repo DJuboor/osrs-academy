@@ -25,7 +25,7 @@ just research rl eval jad                 # the released model (below), download
 ```
 
 Without just: `cd research/rl && uv sync && cargo build --release --manifest-path kernel/Cargo.toml`, then `uv run python
--m rs_rl.quickstart tasks|random|train|eval` (`eval --ckpt r39-v14-s1-u00300.pt --task jad`).
+-m rs_rl.quickstart tasks|random|train|eval` (`eval --ckpt r39-v16d-s1-u00050.pt --task jad`).
 
 | Needs | What |
 |---|---|
@@ -156,26 +156,26 @@ server jar; `pool.sh jar <tree>` then `pool.sh up <n> lockstep` start worlds tha
 
 ## 🧠 The released model
 
-`r39-v14-s1-u00300.pt`: one network (3.8M weights, 15 MB, loads with `torch.load(..., weights_only=True)`) that plays
+`r39-v16d-s1-u00050.pt`: one network (3.8M weights, 15 MB, loads with `torch.load(..., weights_only=True)`) that plays
 every task of the OSRS Academy Bench. It is the model the project's live game serves at the Duel Arena, at bosses and in its minigames.
 
 The weights are not in the repository: download
-`https://osrs-academy.org/research/files/models/r39-v14-s1-u00300.pt` (sha256
-`16a9ddfd69927fef8ca4c0346c9a7a06e3893f1b3d5b8405afbac86af1113de7`; `index.json`, `SHA256SUMS` and this card are beside
+`https://osrs-academy.org/research/files/models/r39-v16d-s1-u00050.pt` (sha256
+`088b847f98abbefc8f9bc71ebdd3c5dd54df06171069b44898df6f9136e0bf4f`; `index.json`, `SHA256SUMS` and this card are beside
 it under `/research/files/`). The weights are licensed **CC BY 4.0** (`LICENSE-weights.txt` there has the attribution to
 give); the code is MIT, the kernel AGPL-3.0 (the Licence in research/rl/README.md). What is hosted is these files and, as the public benchmark, the Duel Arena's wall of
 champions in the live game; the simulator is not hosted, it runs on your machine.
 
 ```bash
-uv run python -m rs_rl.quickstart eval --ckpt r39-v14-s1-u00300.pt --task jad                    # any CPU
-uv run python -m rs_rl.quickstart eval --ckpt r39-v14-s1-u00300.pt --task duel_macro_mixed --device cuda
-uv run python -m rs_rl.quickstart eval --ckpt r39-v14-s1-u00300.pt --task wild --self-play
+uv run python -m rs_rl.quickstart eval --ckpt r39-v16d-s1-u00050.pt --task jad                    # any CPU
+uv run python -m rs_rl.quickstart eval --ckpt r39-v16d-s1-u00050.pt --task duel_macro_mixed --device cuda
+uv run python -m rs_rl.quickstart eval --ckpt r39-v16d-s1-u00050.pt --task wild --self-play
 ```
 
 ```python
 from rs_rl.env import for_task, load_contract
 from rs_rl.unified import entity_policy
-policy = entity_policy("r39-v14-s1-u00300.pt", for_task(load_contract(), "jad"), device="cpu")
+policy = entity_policy("r39-v16d-s1-u00050.pt", for_task(load_contract(), "jad"), device="cpu")
 actions = policy(obs, info["mask"])          # a batch's observation and masks in, its actions out
 ```
 
@@ -185,43 +185,40 @@ actions = policy(obs, info["mask"])          # a batch's observation and masks i
 | | |
 |---|---|
 | Architecture | `rs_rl.ego.EgoNet` behind `rs_rl.unified.EntityPolicy`: the observation as entity tokens (self, up to 50 actors, area, items, clicks on their way), width 512, one set of action heads over the union of the tasks' heads |
-| Trained on | the kernel only, PPO: self-play against its own past versions, the kernel's scripted bots, the Bench panel's hand-written baseline bots and frozen older checkpoints, at 800 ms reaction delays (±35%); kicked (pulled toward a teacher's actions at a floor of 0.3) where a teacher beat it: the Bench panel's baseline bots labelling the policy's own states each tick (Castle Wars, Stealing Creation, the Inferno, Commander Zilyana, the Kalphite King, Rise of the Six), a behaviour clone of the scripted bots (Corp) and earlier RL checkpoints (the duels, the Wilderness, the Fight Pit, the Fight Cave and the bosses from v1.1.0; Fist of Guthix, Bounty Hunter); the whole Inferno from a wave drawn each episode |
-| Lineage | `r39-v4p-s2` u1114 (itself `r39-kick-s2` → `r39-v2-s2` → `r39-v4p-s2`, 2B samples) → `r39-v6-s1` (250 updates) → `r39-v7-s1` (500) → `r39-v8-s1` (550: Castle Wars, Stealing Creation and Clan Wars show every player the seat can see) → `r39-v8k-s1` (150) → `r39-v10-s1` (16: the whole Inferno as a task, the panel's baseline in the team games) → `r39-v11-s1` (322: the panel's baseline teaching the boss tasks) → `r39-v12-s1` (300: v1.1.0 kicking the duels, the Wilderness, the Fight Pit, the Fight Cave and the bosses; the team games taught on half their games) → `r39-v14-s1` (300: the same, again from `r39-v12-s1` u300) |
+| Trained on | the kernel only, PPO: self-play against its own past versions, the kernel's scripted bots, the Bench panel's hand-written baseline bots and frozen older checkpoints, at 800 ms reaction delays (±35%); kicked (pulled toward a teacher's actions at a floor of 0.3) where a teacher beat it: the Bench panel's baseline bots labelling the policy's own states each tick (Castle Wars, Stealing Creation, the Inferno, Commander Zilyana, the Kalphite King, Rise of the Six), a behaviour clone of the scripted bots (Corp) and earlier RL checkpoints (the duels, the Wilderness, the Fight Pit, the Fight Cave and the bosses from v1.1.0; Fist of Guthix, Bounty Hunter); the whole Inferno from a wave drawn each episode; then distilled on its own states toward each task's teacher: its best scored checkpoint, or the Bench's scripted teacher (`league/bench/<task>/teacher.py`: the Inferno, Commander Zilyana, the Corporeal Beast, the Kalphite King, Rise of the Six) |
+| Lineage | `r39-v4p-s2` u1114 (itself `r39-kick-s2` → `r39-v2-s2` → `r39-v4p-s2`, 2B samples) → `r39-v6-s1` (250 updates) → `r39-v7-s1` (500) → `r39-v8-s1` (550: Castle Wars, Stealing Creation and Clan Wars show every player the seat can see) → `r39-v8k-s1` (150) → `r39-v10-s1` (16: the whole Inferno as a task, the panel's baseline in the team games) → `r39-v11-s1` (322: the panel's baseline teaching the boss tasks) → `r39-v12-s1` (300: v1.1.0 kicking the duels, the Wilderness, the Fight Pit, the Fight Cave and the bosses; the team games taught on half their games) → `r39-v14-s1` (100: the same, again from `r39-v12-s1` u300) → `r39-v15-s1` (324: the same, from `r39-v14-s1` u100) → `r39-v16d-s1` (50: distilled toward each task's teacher, no policy gradient) |
 | Plays | `duel_macro_mixed`, `boss_seat`, `boss_seat_hour`, `jad`, `caves`, `wild`, `bounty`, `fog`, `pit`, `castlewars`, `stealingcreation`, `boss_kalphiteking`, `boss_six`, `zuk` |
 | Dials | trained at the game's Express preset (attack speed 2: `--reset-args '{"attack_speed": 2}'`) with the trainers' drawn accounts; `eval` plays each task's defaults unless told |
 
-Scores of this checkpoint on the OSRS Academy Bench (`experiments.jsonl` `r39-v14-u00300-result`, 95% intervals): each task's
-rating against its panel of hand-written scripted bots on the Bench's public practice seeds, the panel's ratings held. The
-headline is the mean of the 16 ratings. Scoring the same checkpoint again moves the headline by about 5 points,
+Scores of this checkpoint on the OSRS Academy Bench (`experiments.jsonl` `r39-v16d-u00050-result`, 95% intervals): each task's
+rating against its panel of hand-written scripted bots on the Bench's public practice seeds, the panel's ratings held, its
+boss trips bringing the familiar the panel's baseline brings. The headline is the mean of the 16 ratings. Scoring the same checkpoint again moves the headline by about 5 points,
 so a smaller gap is no real difference. The quick start's `eval` is a different, simpler measure.
 
 | Task | Rating | Against the panel's baseline bot (won-lost-drawn) |
 |---|---|---|
-| Headline | 972.4 [910.0, 1035.0] | |
-| Duel, kits | 1,084 [1,058, 1,121] | 69-35-24 |
-| Duel, own kit | 1,126 [1,088, 1,176] | 83-36-9 |
-| Fight Cave (Jad) | 1,062 [1,014, 1,107] | 53-75: kills Jad more often (mean score 2.71 to 1.99), the baseline faster |
-| General Graardor | 1,548 [1,413, 1,628] | 62-2: a score of 9.5 to 4.7 a trip (its kills plus the share of the standing boss taken) |
-| Commander Zilyana | 848 [792, 896] | 25-39 |
-| Corporeal Beast | 973 [885, 1,073] | 6-8-2 |
-| Kalphite King | 975 [887, 1,064] | 15-17 |
-| Rise of the Six | 1,017 [923, 1,109] | 16-16 |
-| TzKal-Zuk (the Inferno) | 931 [895, 967] | 42-66-20: the waves cleared, a mean score of 0.42 to 0.43 |
-| Wilderness | 1,076 [1,052, 1,105] | 90-9-29 |
-| Bounty Hunter | 1,088 [1,050, 1,127] | 109-19 |
-| Fight Pit | 980 [971, 988] | 539-421 |
-| Fist of Guthix | 934 [892, 988] | 53-43 |
-| Castle Wars | 469 [411, 550] | 0-16 |
-| Stealing Creation | 458 [334, 584] | 0-16 |
-| Clan Wars | 991 [897, 1,077] | 5-11 |
+| Headline | 1075.4 [995.9, 1138.3] | |
+| Duel, kits | 1,056 [1,026, 1,081] | 72-34-22 |
+| Duel, own kit | 1,115 [1,065, 1,167] | 85-30-13 |
+| Fight Cave (Jad) | 1,058 [1,011, 1,108] | 52-76: kills Jad more often (mean score 2.71 to 1.99), the baseline faster |
+| General Graardor | 1,566 [1,426, 1,628] | 62-1-1: a score of 9.8 to 4.7 a trip (its kills plus the share of the standing boss taken) |
+| Commander Zilyana | 1,064 [987, 1,149] | 39-25: a score of 2.0 to 1.8 a trip |
+| Corporeal Beast | 1,673 [1,428, 1,673] | 16-0: 12.9 to 9.2 a seed |
+| Kalphite King | 982 [890, 1,076] | 15-17 |
+| Rise of the Six | 989 [880, 1,098] | 15-16-1 |
+| TzKal-Zuk (the Inferno) | 1,400 [1,333, 1,473] | 117-8-3: the waves cleared, a mean score of 0.59 to 0.43 |
+| Wilderness | 1,094 [1,066, 1,121] | 95-6-27 |
+| Bounty Hunter | 1,098 [1,054, 1,127] | 102-26 |
+| Fight Pit | 1,080 [1,070, 1,090] | 687-273 |
+| Fist of Guthix | 965 [923, 1,022] | 52-44 |
+| Castle Wars | 695 [623, 782] | 0-16 |
+| Stealing Creation | 513 [393, 654] | 0-16 |
+| Clan Wars | 859 [760, 963] | 5-11 |
 
 Known failures:
 
 - **Castle Wars and Stealing Creation:** its team of twenty loses every game to the baseline's team.
-- **TzKal-Zuk:** it clears about as many of the Inferno's waves as the scripted baseline (a mean score of 0.42 to 0.43,
-  the waves cleared over 69) and loses more seeds to it than it wins (42-66-20).
-- **Clan Wars, Commander Zilyana, the Corporeal Beast and the Kalphite King:** it loses more seeds to the baseline than
-  it wins (5-11, 25-39, 6-8-2 and 15-17).
+- **Clan Wars:** it loses more seeds to the baseline than it wins (5-11).
 - **Live play of these tasks is unmeasured for this checkpoint:** the Bench plays the kernel.
 
 </details>

@@ -215,7 +215,7 @@ def test_a_checkpoints_boss_trips_bring_the_familiar_its_panels_baseline_brings(
     # Then it is the baseline's (none where the baseline brings none)
     assert got == g.familiar_of(task, g.Local("baseline", bot, Schema(task)))
 
-CHECKPOINT = pathlib.Path("/runs/r39-v14-s1/checkpoints/u00300.pt")  # the served model, where the host mounts its runs
+CHECKPOINT = pathlib.Path("/runs/r39-v16d-s1/checkpoints/u00050.pt")  # the served model, where the host mounts its runs
 
 
 @kernel

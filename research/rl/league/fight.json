@@ -1,15 +1,15 @@
 {
- "model": "r39-v14-s1/u00300",
- "model_sha256": "16a9ddfd69927fef8ca4c0346c9a7a06e3893f1b3d5b8405afbac86af1113de7",
+ "model": "r39-v16d-s1/u00050",
+ "model_sha256": "088b847f98abbefc8f9bc71ebdd3c5dd54df06171069b44898df6f9136e0bf4f",
  "model_sha256_about": "The model's checkpoint as released (the site's SHA256SUMS): the fight server loads no other file under its name and a host fetching it from a release checks it against this, not the SHA256SUMS beside it. A new model here comes with its own sum.",
  "model_about": "R39's one model (rs_rl.mix's one network over every kernel task): while set, every place in this file plays it (fight()'s default, the Fight Cave, every target of the Group Finder) and so does the seat server's `model` (config.yaml seats: the duels' default and Stealing Creation's game), not after a bar; the hill-climb puts each better checkpoint here, then rlfight and the seats service restart. Rollback in one line: \"model\": \"\" puts every place back on its own entry's policy, the old specialist. Its verdicts are its own (model_checks; a target without one is not checked).",
  "model_checks": {
-  "graardor": {"verdict": "not checked", "check": "No live check of this model. On the Academy League Bench (rl/experiments.jsonl r39-v14-u00300-result) its Graardor trip rates 1,548 [1,413, 1,628], 62-2 against the panel's baseline bot (a score of 9.5 a trip to 4.7: kills plus the share of the standing boss taken). The Group Finder's end to end and the trip checks were an earlier model's (r39-serve-result)."},
-  "sc": {"verdict": "not checked", "check": "No live check of this model: the minigame bar (a team with model members against the places empty) was an earlier model's (r39-serve-result). On the Bench (rl/experiments.jsonl r39-v14-u00300-result) its team of twenty rates 458 [334, 584] and loses 16 of 16 games to the baseline bot's team."},
+  "graardor": {"verdict": "not checked", "check": "No live check of this model. On the Academy League Bench (rl/experiments.jsonl r39-v16d-u00050-result) its Graardor trip rates 1,566 [1,426, 1,628], 62-1-1 against the panel's baseline bot (a score of 9.8 a trip to 4.7: kills plus the share of the standing boss taken). The Group Finder's end to end and the trip checks were an earlier model's (r39-serve-result)."},
+  "sc": {"verdict": "not checked", "check": "No live check of this model: the minigame bar (a team with model members against the places empty) was an earlier model's (r39-serve-result). On the Bench (rl/experiments.jsonl r39-v16d-u00050-result) its team of twenty rates 513 [393, 654] and loses 16 of 16 games to the baseline bot's team."},
   "kk": {"verdict": "not checked", "note": "trained on this fight; level with the scripted bots' team",
-   "check": "No live check of this model. Trained on this fight; on the Bench (rl/experiments.jsonl r39-v14-u00300-result) its team of four rates 975 [887, 1,064], 15-17 against the baseline bot's team (25.6 to 25.7 a seed). On untested (every boss with a policy fills)."},
+   "check": "No live check of this model. Trained on this fight; on the Bench (rl/experiments.jsonl r39-v16d-u00050-result) its team of four rates 982 [890, 1,076], 15-17 against the baseline bot's team (25.7 to 25.7 a seed). On untested (every boss with a policy fills)."},
   "rots": {"verdict": "not checked", "note": "trained on this fight; level with the scripted bots' team",
-   "check": "No live check of this model. Trained on this fight; on the Bench (rl/experiments.jsonl r39-v14-u00300-result) its team of four rates 1,017 [923, 1,109], 16-16 against the baseline bot's team (10.5 to 10.5 a seed). On untested."}
+   "check": "No live check of this model. Trained on this fight; on the Bench (rl/experiments.jsonl r39-v16d-u00050-result) its team of four rates 989 [880, 1,098], 15-16-1 against the baseline bot's team (10.6 to 10.5 a seed). On untested."}
  },
  "policy": "pvm-walk-2-s1/u01912",
  "about": "fight()'s default policy (rs_rl.fight.default_policy) when no one model is set: the PvM policy that passed the live check, 60 trips through fight() on the dev world at the seat's one-tick delay with kills and deaths a trip within the simulation's interval.",
