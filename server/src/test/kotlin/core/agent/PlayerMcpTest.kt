@@ -153,6 +153,30 @@ class PlayerMcpTest {
         }
     }
 
+    /** A policy fight's kills and damage show while its trip runs: the fight service tells a trip's counts only at its
+     *  end, and a Kalphite Queen trip can take many kills. */
+    @Test fun aPolicyTripsKillsShowWhileItRuns() {
+        val token = McpTokens.issue("pmpolicy", "")!!
+        TestUtils.getMockPlayer("pmpolicy").use { p -> try {
+            driven(p, token, "at the Kalphite Queen")
+            val log = Agents.get("pmpolicy")!!.log
+            val s = Fights.Session("pmpolicy", "Kalphite Queen", "kq", Fights.Until(null, null, null, false))
+            s.tripFrom = log.last
+            log.add("kill", mapOf("npc" to "Kalphite Queen", "id" to 1160, "index" to 7))
+            log.add("kill", mapOf("npc" to "Kalphite Guardian", "id" to 1157, "index" to 8))
+            log.add("damage_dealt", mapOf("target" to "Kalphite Queen", "damage" to 255, "targetHp" to 0))
+            assertEquals(1, s.view()["kills"], "the Queen's kill, not her guardian's")
+            assertEquals(255, s.view()["damage_dealt"])
+            // a drop of theirs the policy left lying is named with its tile; a cheap one is not
+            val sword = core.game.node.item.GroundItemManager.create(core.game.node.item.Item(org.rs09.consts.Items.DRAGON_2H_SWORD_7158), p.location.transform(2, 0, 0), p)
+            val bones = core.game.node.item.GroundItemManager.create(core.game.node.item.Item(org.rs09.consts.Items.BONES_526), p.location.transform(1, 0, 0), p)
+            try {
+                assertTrue(sword in core.game.node.item.GroundItemManager.getItems() && sword.isActive && sword.droppedBy(p), "the sword lies, active, as theirs: ${sword.isActive} ${sword.droppedBy(p)} ${sword in core.game.node.item.GroundItemManager.getItems()}")
+                assertEquals(listOf("Dragon 2h sword x1 at ${p.location.x + 2},${p.location.y}"), s.view()["loot_on_floor"])
+            } finally { core.game.node.item.GroundItemManager.destroy(sword); core.game.node.item.GroundItemManager.destroy(bones) }
+        } finally { Copilot.command(p, "stop") } }
+    }
+
     /** An account's AIs are listed with its password, by their client's name, and a token is kept as a hash. */
     @Test fun anAccountsAisAreListedWithItsPassword() {
         val token = McpTokens.issue("pm_maker", "laptop")!!

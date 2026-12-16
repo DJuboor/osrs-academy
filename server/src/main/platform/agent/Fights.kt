@@ -106,6 +106,8 @@ object Fights {
     class Session(val account: String, val target: String, val boss: String?, val until: Until, val game: String? = null) {
         @Volatile var kills = 0; @Volatile var trips = 0; @Volatile var deaths = 0; @Volatile var ticks = 0
         @Volatile var dealt = 0; @Volatile var taken = 0; @Volatile var food = 0; @Volatile var doses = 0
+        /** the event log's last number when the running policy trip began: its kills and damage so far are read from there ([live]) */
+        @Volatile var tripFrom: Long? = null
         /** a game's: won or lost, the foe or the teams' scores, the ticks the policy's act was played */
         @Volatile var result: String? = null; @Volatile var foe: String? = null; @Volatile var score: Map<String, Int>? = null; @Volatile var stepped = 0
         val policy: Boolean get() = boss != null || game != null
@@ -124,12 +126,35 @@ object Fights {
             "state" to (if (ended == null) (if (ticks > 0) "playing" else "waiting for the game to start") else "ended"), "ended" to ended, "result" to result,
             "foe" to foe, "score" to score, "seconds" to (System.currentTimeMillis() - started) / 1000, "ticks" to ticks, "policy_ticks" to stepped)
         else linkedMapOf("target" to target, "by" to (if (boss != null) "the policy $MODEL" else "the session's attack loop (not the policy)"),
-            "state" to (if (ended == null) "running" else "ended"), "ended" to ended, "until" to until.view(), "kills" to kills, "deaths" to deaths,
-            "seconds" to (System.currentTimeMillis() - started) / 1000, "damage_dealt" to dealt, "damage_taken" to taken,
+            "state" to (if (ended == null) "running" else "ended"), "ended" to ended, "until" to until.view(), "kills" to kills + live().first, "deaths" to deaths,
+            "seconds" to (System.currentTimeMillis() - started) / 1000, "damage_dealt" to dealt + live().second, "damage_taken" to taken,
             "supplies_used" to mapOf("food" to food, "potion_doses" to doses)) + (if (boss != null) mapOf("trips" to trips, "ticks" to ticks) else emptyMap()) +
             (if (resumed) mapOf("note" to "carried on after the world's restart for an update") else emptyMap()) +
+            // what the boss dropped for this character and the policy left lying (it fights, it does not loot): where it is
+            (if (boss != null && ended == null) floor().takeIf { it.isNotEmpty() }?.let { mapOf("loot_on_floor" to it) } ?: emptyMap() else emptyMap()) +
             // while seated: the teleport the policy's leave would take, or none (it fights on)
             (if (boss != null && ended == null) platform.rl.Env.episode(account)?.takeIf { it.seat }?.let { platform.rl.Boss.wayOut(it) }?.let { mapOf("way_out" to it) } ?: emptyMap() else emptyMap())
+        /** The running policy trip's kills of [target] and damage dealt so far, from the character's event log: the fight
+         *  service tells a trip's own counts only once it ends, and one trip can last many kills. */
+        fun live(): Pair<Int, Int> {
+            val from = tripFrom ?: return 0 to 0
+            val events = Agents.get(account)?.log?.since(from, setOf("kill", "damage_dealt")) ?: return 0 to 0
+            return events.count { it.kind == "kill" && it.data["npc"].toString().equals(target, true) } to
+                events.filter { it.kind == "damage_dealt" }.sumOf { (it.data["damage"] as? Number)?.toInt() ?: 0 }
+        }
+        private fun guide(id: Int): Int = try { core.game.ge.PriceIndex.getValue(id) } catch (_: RuntimeException) { 0 } // a world without its exchange
+
+        /** Drops of this character's worth 10,000 coins or more lying within 20 tiles: "name xN at x,y". */
+        fun floor(): List<String> {
+            val p = Agents.get(account)?.player ?: Repository.getPlayerByName(account) ?: return emptyList()
+            // read off the game thread, which changes the list as items fall and go: a read caught mid-change says nothing this time
+            return try {
+                core.game.node.item.GroundItemManager.getItems().toTypedArray().filter { g ->
+                    g != null && g.isActive && g.droppedBy(p) && g.location.z == p.location.z && g.location.withinDistance(p.location, 20) &&
+                        maxOf(guide(g.id), g.definition.value).toLong() * g.amount >= 10_000
+                }.take(10).map { "${it.name} x${it.amount} at ${it.location.x},${it.location.y}" }
+            } catch (_: RuntimeException) { emptyList() }
+        }
         /** Waits up to [ms] for it to be [done]. */
         fun join(ms: Long) { try { done.get(ms, TimeUnit.MILLISECONDS) } catch (_: Exception) {} }
     }
@@ -241,6 +266,7 @@ object Fights {
     /** One trip of the fight service's /fight, then the next, until the session ends. */
     private fun trip(s: Session) {
         if (s.stop) { halted.remove(s.account, s); return end(s, "stopped") }
+        s.tripFrom = Agents.get(s.account)?.log?.last
         service(s.account, s.boss!!).whenComplete { got, e ->
             halted.remove(s.account, s)
             if (s.ending) return@whenComplete // stopped while it ran: ended then
@@ -249,6 +275,7 @@ object Fights {
             if (res.startsWith("error")) return@whenComplete end(s, "the fight service: ${res.removePrefix("error: ")}")
             s.trips++; s.kills += n(r["kills"]); s.ticks += n(r["ticks"]); s.dealt += n(r["damage_dealt"]); s.taken += n(r["damage_taken"])
             s.food += n(r["food_used"]); s.doses += n(r["doses_used"])
+            s.tripFrom = null // the trip's own counts are in now
             if (res == "died") { s.deaths++; return@whenComplete end(s, "you died") }
             // the policy's leave: its own teleport took the character out (to restock), so the session ends there
             r["ended"]?.toString()?.takeIf { it.startsWith("left") }?.let { return@whenComplete end(s, "the policy $it") }
