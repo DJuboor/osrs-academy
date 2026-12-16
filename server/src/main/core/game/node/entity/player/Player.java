@@ -558,9 +558,23 @@ public class Player extends Entity {
 
 	@Override
 	public void reset() {
+		resetOwn();
+		resetShared();
+	}
+
+	/**
+	 * academy: the part of {@link #reset} that touches only this player's own state: a tick's end runs it for every player
+	 * on all cores (UpdateSequence.end), then {@link #resetShared} for each in order.
+	 */
+	public void resetOwn() {
 		super.reset();
 		playerFlags.setUpdateSceneGraph(false);
 		renderInfo.updateInformation();
+		Arrays.fill(opCounts, (byte) 0);
+	}
+
+	/** academy: the part of {@link #reset} that sends or saves: on the game thread, in the players' order. */
+	public void resetShared() {
 		if (getSkills().isLifepointsUpdate()) {
 			PacketRepository.send(SkillLevel.class, new SkillContext(this, Skills.HITPOINTS));
 			getSkills().setLifepointsUpdate(false);
@@ -569,7 +583,6 @@ public class Player extends Entity {
 			PlayerParser.saveImmediately(this);
 			removeAttribute("flagged-for-save");
 		}
-		Arrays.fill(opCounts, (byte) 0);
 	}
 
 	@Override

@@ -512,11 +512,11 @@ public class AIPlayer extends Player {
     }
 
     @Override
-    public void reset() {
+    public void resetOwn() {
         if (getPlayerFlags().isUpdateSceneGraph()) {
             getPlayerFlags().setLastSceneGraph(getLocation());
         }
-        super.reset();
+        super.resetOwn();
     }
 
     /** academy: what the bot wore and carried as it died, put back on after a death outside a minigame ([afterDeath]) */

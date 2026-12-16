@@ -182,6 +182,35 @@ class RenderBytesTest {
         }
     }
 
+    /** A tick's end, its resets on all cores (UpdateSequence.end), clears every player's and NPC's flags and sends each
+     *  player whose hitpoints changed one hitpoints update. */
+    @Test fun aTicksEndResetsEveryoneOnAllCores() {
+        val ps = (0 until 64).map { i -> TestUtils.getMockPlayer("rbreset$i").also { it.location = west.transform(i % 8, i / 8, 0) } }
+        val ns = (0 until 40).map { NPC(1, west.transform(it % 8, 10 + it / 8, 0)).also { n -> n.init() } }
+        try {
+            core.net.packet.PacketWriteQueue.flush() // their logins' packets out of the way
+            ps.forEachIndexed { i, p ->
+                (p.session as MockSession).clear()
+                p.updateMasks.register(EntityFlag.Animate, Animation(808))
+                p.playerFlags.isUpdateSceneGraph = true
+                p.skills.isLifepointsUpdate = i % 2 == 0
+            }
+            ns.forEach { it.updateMasks.register(EntityFlag.Animate, Animation(808)) }
+            core.game.world.update.UpdateSequence().apply { playersList = ps; npcList = ns }.end()
+            core.net.packet.PacketWriteQueue.flush()
+            ps.forEachIndexed { i, p ->
+                assertEquals(false, p.updateMasks.isUpdateRequired, "${p.name}'s flags")
+                assertEquals(false, p.playerFlags.isUpdateSceneGraph, "${p.name}'s scene flag")
+                assertEquals(p.location, p.renderInfo.lastLocation, "${p.name}'s last tile")
+                assertEquals(if (i % 2 == 0) 1 else 0, (p.session as MockSession).getPacketsWithOpcode(38).size, "${p.name}'s hitpoints update")
+            }
+            ns.forEach { assertEquals(false, it.updateMasks.isUpdateRequired, "NPC ${it.index}'s flags") }
+        } finally {
+            ns.forEach { it.clear() }
+            ps.forEach { it.close() }
+        }
+    }
+
     /** A still view is kept while regions load elsewhere in the world (a boss room made: each rebuilt every player's
      *  view that tick) and while the clipping under it changes (a tree felled), and rebuilt when a region under it
      *  loads, unloads or has a chunk replaced. */
