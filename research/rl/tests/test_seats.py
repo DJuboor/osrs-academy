@@ -68,6 +68,26 @@ def test_a_seats_last_choice_is_on_its_way_at_the_next_step_and_a_new_fight_clea
     assert pol.calls[2][1] == [[]]
 
 
+def test_two_worlds_seat_of_one_id_keep_their_own_queues_and_episodes(tmp_path):
+    from rs_rl.livelog import LiveLog
+    c = contract()
+    pol = Fake(1)
+    seats = Seats({"elite": pol}, c, LiveLog(tmp_path, 1 << 30))
+    # Given seat 1 of world 6 a step into its logged fight
+    seats.step(*seats.unpack(body(c, [{"seat": 1, "world": 6, "policy": "elite", "new": True, "log": True, "game": "duel"}])))
+    # When world 7's seat 1 starts a fight beside it
+    seats.step(*seats.unpack(body(c, [{"seat": 1, "world": 6, "policy": "elite", "log": True},
+                                      {"seat": 1, "world": 7, "policy": "elite", "new": True, "log": True, "game": "duel"}])))
+    # Then world 6's seat still has its last choice on its way and world 7's starts with none
+    assert [len(q) for q in pol.calls[1][1]] == [1, 0]
+    # And each world's end writes its own seat's episode
+    seats.end({"seat": 1, "world": 7, "won": False})
+    seats.end({"seat": 1, "world": 6, "won": True})
+    seats.writer.shutdown(wait=True)
+    steps = sorted((json.loads(str(np.load(f)["meta"]))["world"], json.loads(str(np.load(f)["meta"]))["steps"]) for f in tmp_path.glob("duel/*/*.npz"))
+    assert steps == [(6, 2), (7, 1)]
+
+
 def test_a_batch_of_another_spaces_widths_is_refused():
     c = contract()
     seats = Seats({}, c)
