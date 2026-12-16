@@ -1323,3 +1323,12 @@ def test_the_open_ladder_calls_the_house_baseline_and_our_release_and_a_bench_bo
     assert serve.ladder_name("anchor:model", "Released model", "1.1.0") == "RL v1.1.0"
     assert serve.ladder_name("acct/claude-opus-5-5@max", "claude-opus-5-5@max", "") == "Claude Opus 5.5 max"
     assert serve.ladder_name("acct/Tick Perfect", "Tick Perfect", "1.1.0") == "Tick Perfect"
+
+
+@pytest.mark.skipif(not __import__("shutil").which("node"), reason="no node here to parse the scripts with")
+def test_every_page_script_parses():
+    # one bad quote in site.js stops every page's script: no downloads, sign-in or hiscores anywhere on the site
+    import subprocess
+    for js in sorted((Path(__file__).parent / "static").glob("*.js")):
+        r = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
+        assert r.returncode == 0, f"{js.name}: {r.stderr.strip()}"
