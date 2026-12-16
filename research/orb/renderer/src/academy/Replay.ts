@@ -220,7 +220,6 @@ const DIRECTION: Record<string, number> = {
     east: 1536,
     south_east: 1792,
 };
-const HEAD = 2.05; // tiles above the ground the health bar sits (an NPC's lower)
 
 type Hit = { damage: number; type: number; at: number; slot: number };
 type Track = {
@@ -1819,7 +1818,7 @@ export class Replay {
             const ground = this.renderer.getGroundHeight(x + 0.5, z + 0.5, level);
             if (ground === undefined) continue;
             const project = (up: number): [number, number] | null => {
-                vec4.set(p, x + 0.5, ground / 128 - up, z + 0.5, 1);
+                vec4.set(p, x + 0.5, (ground - up) / 128, z + 0.5, 1);
                 vec4.transformMat4(p, p, cam.viewProjMatrix);
                 if (p[3] <= 0) return null;
                 const sx = ((p[0] / p[3]) * 0.5 + 0.5) * w,
@@ -1827,20 +1826,23 @@ export class Replay {
                 return sx < -60 || sy < -60 || sx > w + 60 || sy > h + 60 ? null : [sx, sy];
             };
             const npc = t.e.id != null;
-            const top = project(npc ? 0.9 + 0.6 * size : HEAD); // a big NPC's bar over its head, not its chest
+            // the health bar's and head icons' point: the bar's 5 px and 10 more over the head
+            const { head, base } = this.players.heights(t.e.n, t.e.id);
+            const top = project(base + 15);
             if (!top) continue;
-            // the health bar over the head for a few seconds after the last hit, 30 x 5 as the client draws it
+            // the health bar over the head for a few seconds after the last hit, 30 x 5 as the client draws it, 3 px over
+            // its point
             const max = t.e.maxHp || 0;
             const barred = max > 0 && this.cycleNow() < t.hitAt + BAR_CYCLES;
             if (barred) {
                 const bx = Math.round(top[0] - 15),
-                    by = Math.round(top[1] - 18);
+                    by = Math.round(top[1] - 3);
                 ctx.fillStyle = "#ff0000";
                 ctx.fillRect(bx, by, 30, 5);
                 ctx.fillStyle = "#00ff00";
                 ctx.fillRect(bx, by, Math.round((30 * Math.max(0, t.e.hp ?? 0)) / max), 5);
             }
-            // the overhead icons stacked over it: the skull (439), then the prayer (440)
+            // the overhead icons stacked 30 px over it, 25 apart: the skull (439), then the prayer (440)
             const icons = [
                 (t.e as any).skull != null && `439_${(t.e as any).skull}`,
                 (t.e as any).head != null && `440_${(t.e as any).head}`,
@@ -1850,21 +1852,23 @@ export class Replay {
                 if (im.complete && im.naturalWidth)
                     ctx.drawImage(
                         im,
-                        Math.round(top[0] - im.naturalWidth / 2),
-                        Math.round(top[1] - 45 - k * 25),
+                        Math.round(top[0] - 12),
+                        Math.round(top[1] - 30 - k * 25),
                     );
             });
             ctx.textAlign = "center";
             ctx.textBaseline = "alphabetic";
-            // the name over it all, white (the map's own), and what is said above the name in the client's yellow
-            let y = Math.round(top[1] - (icons.length ? 24 + icons.length * 25 : barred ? 24 : 8));
-            if (!npc) {
+            // the name 40 over the head, or 2 px over the top icon (the client's Player Indicators), white (the map's own)
+            const named = icons.length ? top : project(head + 40);
+            if (!npc && named) {
+                const nx = named[0];
+                let y = Math.round(icons.length ? named[1] - 30 - 25 * (icons.length - 1) - 2 : named[1]);
                 ctx.font = "16px 'OSRS Small', sans-serif";
                 const tw = ctx.measureText(this.nameOf(t.e.n)).width;
                 const covers = (at: number) =>
                     taken.some(
                         ([bx, by, bw]) =>
-                            Math.abs(bx - top[0]) < (bw + tw) / 2 + 4 && Math.abs(by - at) < 15,
+                            Math.abs(bx - nx) < (bw + tw) / 2 + 4 && Math.abs(by - at) < 15,
                     );
                 // a crowd (a team's respawn room) would stack its names into a tower: past two lifts a name is left out
                 let lifts = 0;
@@ -1873,24 +1877,25 @@ export class Replay {
                     lifts++;
                 }
                 if (lifts <= 2) {
-                    taken.push([top[0], y, tw]);
+                    taken.push([nx, y, tw]);
                     ctx.fillStyle = "#000";
-                    ctx.fillText(this.nameOf(t.e.n), top[0] + 1, y + 1);
+                    ctx.fillText(this.nameOf(t.e.n), nx + 1, y + 1);
                     ctx.fillStyle = this.colourOf(t.e.n);
-                    ctx.fillText(this.nameOf(t.e.n), top[0], y);
+                    ctx.fillText(this.nameOf(t.e.n), nx, y);
                 }
-                y -= 16;
             }
-            if (t.said && now - t.said.at < 3000) {
+            // what it said, at the top of its head, in the client's yellow
+            const said = t.said && now - t.said.at < 3000 ? project(head) : null;
+            if (t.said && said) {
                 ctx.font = "16px 'OSRS Bold', sans-serif";
                 ctx.fillStyle = "#000";
-                ctx.fillText(t.said.text, top[0] + 1, y + 1);
+                ctx.fillText(t.said.text, said[0] + 1, Math.round(said[1]) + 1);
                 ctx.fillStyle = "#ffff00";
-                ctx.fillText(t.said.text, top[0], y);
+                ctx.fillText(t.said.text, said[0], Math.round(said[1]));
             }
             // hitsplats: the hitmark sprite (298: miss, hit, poison, ...) with the damage on it, in the client's four slots
             // round the chest (rt4 ScriptRunner: slot 1 20 px up, 2 and 3 10 px up and 15 px to each side)
-            const chest = project(npc ? 0.6 * size : 1.0);
+            const chest = project(Math.floor(base / 2)); // half the head's height
             // slot by slot, a later slot over an earlier (rt4 ScriptRunner.drawOverheads)
             const hits = t.hits
                 .filter((h) => this.showing(h, this.cycleNow()))

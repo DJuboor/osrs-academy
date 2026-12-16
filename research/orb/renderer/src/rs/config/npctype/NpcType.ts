@@ -72,6 +72,9 @@ export class NpcType extends Type {
 
     basTypeId: number;
 
+    // academy: where its overheads sit (fine units over the ground), -1 for its model's height (rt4 NpcType.iconHeight)
+    iconHeight: number;
+
     params!: ParamsMap;
 
     constructor(id: number, cacheInfo: CacheInfo) {
@@ -113,6 +116,7 @@ export class NpcType extends Type {
         // this.spawnDirection = 7;
         this.spawnDirection = 6;
         this.basTypeId = -1;
+        this.iconHeight = -1; // academy
     }
 
     isLargeModelId(): boolean {
@@ -353,7 +357,7 @@ export class NpcType extends Type {
             if (this.cacheInfo.game === "oldschool") {
                 // lowPriorityFollowerOps = true;
             } else {
-                const iconHeight = buffer.readUnsignedShort();
+                this.iconHeight = buffer.readUnsignedShort(); // academy: kept for the overheads
             }
         } else if (opcode === 125) {
             this.spawnDirection = buffer.readByte();

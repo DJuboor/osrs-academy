@@ -63,10 +63,13 @@ const RETRY_MS = 3000; // a look whose build failed is tried again after this
 const PLACEHOLDER: Look = {};
 const PLACEHOLDER_KEY = JSON.stringify(PLACEHOLDER);
 
-type Baked = { vao: VertexArray; free: () => void; idle?: AnimationFrames; walk?: AnimationFrames; idleSeq?: SeqType; walkSeq?: SeqType; runSeqId?: number; size: number; bytes: number; used: number };
+/** Baked frames, and each frame's height: how far its highest vertex is over its feet (fine units; rt4
+ *  PathingEntity.getModelHeight, -minY of the posed body), which the client places the overheads by. */
+type Frames = AnimationFrames & { tops: number[] };
+type Baked = { vao: VertexArray; free: () => void; idle?: Frames; walk?: Frames; idleSeq?: SeqType; walkSeq?: SeqType; runSeqId?: number; size: number; bytes: number; used: number };
 /** [starts]: where each frame's tweens begin in [frames] (rt4 tweening: one drawn frame per cycle of the frame's delay,
  *  blended toward the next), [lens] how many it has. */
-type BakedSeq = { vao: VertexArray; frames: AnimationFrames; seq: SeqType; ms: number; free: () => void; bytes: number; used: number; starts?: number[]; lens?: number[] };
+type BakedSeq = { vao: VertexArray; frames: Frames; seq: SeqType; ms: number; free: () => void; bytes: number; used: number; starts?: number[]; lens?: number[] };
 
 /** Who to draw this frame: the renderer's tracks, with each one's interpolated place, facing and gait. */
 /** [run]: moving at a run (the look's run sequence, baked when first wanted, the walk until then). [pose]: the frames to
@@ -95,6 +98,8 @@ export class Players {
     private near: PlayerDraw[] = [];
     /** The sequence each one drew last (by its name): the page's checks read it. */
     readonly drawnSeq = new Map<string, number>();
+    /** The height of the frame each one drew last (by its name), as the client keeps its body model's minY when drawn. */
+    readonly drawnTop = new Map<string, number>();
     private bakes = 0;
     private lastEvict = 0;
     /** The GPU bytes of every baked look and sequence. */
@@ -120,6 +125,15 @@ export class Players {
         const lf = (mv as any).loaderFactory;
         this.npcs = new NpcModelLoader(mv.npcTypeLoader, this.models, mv.textureLoader, mv.seqTypeLoader, mv.seqFrameLoader, lf?.getSkeletalSeqLoader?.(), mv.varManager);
         this.prepare([PLACEHOLDER]);
+    }
+
+    /** Where the client places one's overheads (rt4 ScriptRunner.drawOverheads), fine units over the ground: [head] its
+     *  model's height as last drawn (PathingEntity.getModelHeight: 200 before it is), [base] an NPC type's iconHeight in
+     *  its place where it has one, which the health bar, head icon and hitsplats go by. */
+    heights(name: string, npc?: number): { head: number; base: number } {
+        const head = this.drawnTop.get(name) ?? 200;
+        const icon = npc != null ? this.mv.npcTypeLoader.load(npc).iconHeight : -1;
+        return { head, base: icon !== -1 ? icon : head };
     }
 
     /** The players to draw this frame (set by AcademyRenderer before each render). */
@@ -248,18 +262,26 @@ export class Players {
         return m;
     }
 
-    private frames(buf: SceneBuffer, model: Model, seq: SeqType | undefined): AnimationFrames | undefined {
+    /** A posed model's height: -minY over every vertex (rt4 Model.getMinY). */
+    private static top(m: Model): number {
+        let min = 32767;
+        for (let i = 0; i < m.verticesCount; i++) if (m.verticesY[i] < min) min = m.verticesY[i];
+        return -min;
+    }
+
+    private frames(buf: SceneBuffer, model: Model, seq: SeqType | undefined): Frames | undefined {
         if (!seq || !seq.frameIds || !seq.frameIds.length) return undefined;
-        const frames: DrawRange[] = [], alpha: DrawRange[] = [];
+        const frames: DrawRange[] = [], alpha: DrawRange[] = [], tops: number[] = [];
         let anyAlpha = false;
         for (let i = 0; i < seq.frameIds.length; i++) {
             const m = this.animate(model, seq, i);
+            tops.push(Players.top(m));
             frames.push(buf.addModelAnimFrame(m, false));
             const a = buf.addModelAnimFrame(m, true);
             alpha.push(a);
             if (a[1] > 0) anyAlpha = true;
         }
-        return { frames, framesAlpha: anyAlpha ? alpha : undefined };
+        return { frames, framesAlpha: anyAlpha ? alpha : undefined, tops };
     }
 
     /** Whether what the look (and its sequence) reads is in a cache read archive by archive (the website's map): a
@@ -366,7 +388,7 @@ export class Players {
             const walk = this.frames(buf, model, walkSeq);
             if (!idle) {
                 const shown = look.spot != null ? this.placeSpot(Model.copyAnimated(model, true, true), look) : model;
-                const still = { frames: [buf.addModelAnimFrame(shown, false)], framesAlpha: undefined };
+                const still = { frames: [buf.addModelAnimFrame(shown, false)], framesAlpha: undefined, tops: [Players.top(shown)] };
                 idle = still;
             }
             const b: Baked = { ...this.upload(buf), idle, walk, idleSeq, walkSeq, runSeqId: bas?.runSeqId, size: 1, used: 0 };
@@ -389,27 +411,28 @@ export class Players {
         const walkSeq = walkId >= 0 ? this.mv.seqTypeLoader.load(walkId) : undefined;
         const runSeqId = type.basTypeId !== -1 ? this.mv.basTypeLoader.load(type.basTypeId).runSeqId : undefined;
         const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
-        const frames = (seq: SeqType | undefined): AnimationFrames | undefined => {
+        const frames = (seq: SeqType | undefined): Frames | undefined => {
             const n = seq ? (seq.isSkeletalSeq() ? seq.getSkeletalDuration() : seq.frameIds?.length ?? 0) : 0;
             if (!seq || !n) return undefined;
-            const fs: DrawRange[] = [], alpha: DrawRange[] = [];
+            const fs: DrawRange[] = [], alpha: DrawRange[] = [], tops: number[] = [];
             let anyAlpha = false;
             for (let i = 0; i < n; i++) {
                 const m = this.npcs.getModel(type, seq.id, i);
                 if (!m) return undefined;
+                tops.push(Players.top(m));
                 fs.push(buf.addModelAnimFrame(m, false));
                 const a = buf.addModelAnimFrame(m, true);
                 alpha.push(a);
                 if (a[1] > 0) anyAlpha = true;
             }
-            return { frames: fs, framesAlpha: anyAlpha ? alpha : undefined };
+            return { frames: fs, framesAlpha: anyAlpha ? alpha : undefined, tops };
         };
         let idle = frames(idleSeq);
         const walk = frames(walkSeq);
         if (!idle) {
             const m = this.npcs.getModel(type, -1, -1);
             if (!m) throw new Error(`no model for npc ${id}`);
-            idle = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: undefined };
+            idle = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: undefined, tops: [Players.top(m)] };
         }
         return { ...this.upload(buf), idle, walk, idleSeq, walkSeq, runSeqId, size: type.size || 1, used: 0 };
     }
@@ -462,7 +485,7 @@ export class Players {
             if (seq && seq.frameIds?.length && base) {
                 const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
                 const n = seq.frameIds.length;
-                const fs: DrawRange[] = [], alpha: DrawRange[] = [], starts: number[] = [], lens: number[] = [];
+                const fs: DrawRange[] = [], alpha: DrawRange[] = [], tops: number[] = [], starts: number[] = [], lens: number[] = [];
                 let anyAlpha = false;
                 for (let i = 0; i < n; i++) {
                     let next = i + 1;
@@ -473,6 +496,7 @@ export class Players {
                     for (let t = 0; t < (next === -1 ? 1 : len); t++) {
                         let m = this.tween(base, type, seq, i, next, t);
                         if (look.spot != null) m = this.placeSpot(m, look);
+                        tops.push(Players.top(m));
                         fs.push(buf.addModelAnimFrame(m, false));
                         const a = buf.addModelAnimFrame(m, true);
                         alpha.push(a);
@@ -481,7 +505,7 @@ export class Players {
                 }
                 let ms = 0;
                 for (let i = 0; i < n; i++) ms += Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i)) * CLIENT_TICK_MS;
-                out = { ...this.upload(buf), frames: { frames: fs, framesAlpha: anyAlpha ? alpha : undefined }, seq, ms, used: 0, starts, lens };
+                out = { ...this.upload(buf), frames: { frames: fs, framesAlpha: anyAlpha ? alpha : undefined, tops }, seq, ms, used: 0, starts, lens };
             }
         } catch (e) {
             out = null;
@@ -524,7 +548,7 @@ export class Players {
                 if (type && (type.widthScale !== 128 || type.heightScale !== 128)) m.scale(type.widthScale, type.heightScale, type.widthScale);
                 const buf = new SceneBuffer(this.mv.textureLoader, this.textureIdIndexMap, 20000);
                 const a = buf.addModelAnimFrame(m, true);
-                const frames = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: a[1] > 0 ? [a] : undefined };
+                const frames = { frames: [buf.addModelAnimFrame(m, false)], framesAlpha: a[1] > 0 ? [a] : undefined, tops: [Players.top(m)] };
                 out = { ...this.upload(buf), frames, seq, ms: 0, used: 0 };
             }
         } catch (e) {
@@ -540,7 +564,7 @@ export class Players {
     }
 
     /** What a posed draw shows: the frames the client picked (Motion), or null while they build. */
-    private posed(d: PlayerDraw): { vao: VertexArray; anim: AnimationFrames; f: number; seq: SeqType } | null {
+    private posed(d: PlayerDraw): { vao: VertexArray; anim: Frames; f: number; seq: SeqType } | null {
         const p = d.pose!;
         const seq = p.seq != null && p.seq >= 0 ? this.mv.seqTypeLoader.load(p.seq) : undefined;
         const move = p.move != null && p.move >= 0 ? this.mv.seqTypeLoader.load(p.move) : undefined;
@@ -636,7 +660,10 @@ export class Players {
             if (d.pose && !posed && d.look.spot != null) continue; // a spot effect's frames still build: nothing yet
             // a posed one whose frames still build stands or walks meanwhile, as below
             if (posed) {
-                if (d.n && d.look.spot == null) this.drawnSeq.set(d.n, posed.seq.id);
+                if (d.n && d.look.spot == null) {
+                    this.drawnSeq.set(d.n, posed.seq.id);
+                    this.drawnTop.set(d.n, posed.anim.tops[posed.f]);
+                }
                 const range = transparent ? (posed.anim.framesAlpha ? posed.anim.framesAlpha[posed.f] : NULL_DRAW_RANGE) : posed.anim.frames[posed.f];
                 if (!range || range[1] === 0) continue;
                 this.drawCall(app, r, posed.vao, mapX, mapY, i, square, range, d);
@@ -659,6 +686,7 @@ export class Players {
             const vao = playing ? played!.vao : ran ? ran.vao : b.vao;
             const starts = playing ? played!.starts : ran ? ran.starts : undefined; // a baked sequence's frame: its first tween
             if (starts) f = starts[f];
+            if (d.n && d.look.spot == null) this.drawnTop.set(d.n, anim.tops[f]);
             const range = transparent ? (anim.framesAlpha ? anim.framesAlpha[f] : NULL_DRAW_RANGE) : anim.frames[f];
             if (!range || range[1] === 0) continue;
             this.drawCall(app, r, vao, mapX, mapY, i, square, range, d);
