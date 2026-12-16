@@ -29,7 +29,7 @@ from urllib.request import urlopen
 
 import progress
 import world
-from render import ORB_URL, norm, url
+from render import AGENT_URL, norm, url
 
 log = logging.getLogger("serve")
 HERE = Path(__file__).resolve().parent
@@ -242,17 +242,17 @@ class Worlds:
         return f"world {self.config[wid].get('number', wid)} ({self.config[wid]['name']}{preset})"
 
 
-# where Tailscale Serve puts the agent layer (the orb) on the wiki's own tailnet name (wiki 443, agent layer 8443)
-TAILNET_ORB_PORT = int(os.environ.get("TAILNET_ORB_PORT") or 8443)
+# where Tailscale Serve puts the agent layer on the wiki's own tailnet name (wiki 443, agent layer 8443)
+TAILNET_AGENT_PORT = int(os.environ.get("TAILNET_AGENT_PORT") or 8443)
 
 
 def for_tailnet(page: str, host: str) -> str:
-    """A page asked for over Tailscale Serve (a *.ts.net Host): its tile links go to the orb on that name's port 8443, not
-    to ORB_URL, a home-only name a friend's machine cannot reach."""
+    """A page asked for over Tailscale Serve (a *.ts.net Host): its agent layer links go to that name's port 8443, not
+    to AGENT_URL, a home-only name a friend's machine cannot reach."""
     name = host.rsplit(":", 1)[0]
     if not name.endswith(".ts.net"):
         return page
-    return page.replace(f'href="{ORB_URL}/', f'href="https://{name}:{TAILNET_ORB_PORT}/')
+    return page.replace(f'href="{AGENT_URL}/', f'href="https://{name}:{TAILNET_AGENT_PORT}/')
 
 
 def has_formula(path: str) -> bool:

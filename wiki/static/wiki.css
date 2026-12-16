@@ -111,7 +111,7 @@ table.questdetails td { padding: 8px 12px; vertical-align: top; }
 /* site additions beyond the mockup */
 .tile { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .tile .pin { width: 9px; height: 12px; flex: none; fill: #2a6fb0; }
-.tile code { color: var(--link); font-size: 11.5px; }
+.tile code { font-size: 11.5px; }
 /* no page by that title: the link searches the wiki for it, dotted so a reader knows it is a search */
 a.searchlink { text-decoration: underline dotted; text-underline-offset: 2px; }
 a.external { color: #36b; }

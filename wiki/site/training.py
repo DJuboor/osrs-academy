@@ -19,7 +19,7 @@ def _icon(item_id) -> str:
 
 
 def _walk(st: dict | None) -> str:
-    """A station as one cell: its place, map link and the walk to it."""
+    """A station as one cell: its place, tile and the walk to it."""
     if not st:
         return "<i>none in reach</i>"
     d = f"{st['walk']} tiles" if "walk" in st else f"~{st['tiles']} tiles <small>(straight line)</small>"

@@ -232,9 +232,9 @@ def test_a_static_file_is_sent_from_disk_never_read_whole_and_a_path_is_never_wr
         server.shutdown()
 
 
-def test_a_page_asked_for_over_tailscale_links_its_tiles_to_the_orb_on_that_name():
-    # Given a tile link written at build time to the home-only ORB_URL
-    page = f'<a class="tile" href="{serve.ORB_URL}/#map/tile/3209,3215,0">'
-    # When a friend asks through Tailscale Serve, Then it is the orb on that name's 8443; asked at home it stays
-    assert 'href="https://box.tail1234.ts.net:8443/#map/tile/3209,3215,0"' in serve.for_tailnet(page, "box.tail1234.ts.net")
+def test_a_page_asked_for_over_tailscale_links_the_agent_layer_on_that_name():
+    # Given a Connect link written at build time to the home-only AGENT_URL
+    page = f'<a href="{serve.AGENT_URL}/connect">'
+    # When a friend asks through Tailscale Serve, Then it is the agent layer on that name's 8443; asked at home it stays
+    assert 'href="https://box.tail1234.ts.net:8443/connect"' in serve.for_tailnet(page, "box.tail1234.ts.net")
     assert serve.for_tailnet(page, "wiki.lab") == page and serve.for_tailnet(page, "192.0.2.11:7810") == page

@@ -11,7 +11,7 @@ import { Camera } from "../mapviewer/Camera";
 import { MapViewer } from "../mapviewer/MapViewer";
 import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
 import { getMapSquareId } from "../rs/map/MapFileIndex";
-import { Entity } from "./AcademyRenderer";
+import { Entity } from "./Entity";
 import { MotionTypes, Mover, Projectile } from "./Motion";
 import { Look, PlayerDraw, Players } from "./Players";
 import { clientFov, Frame, Shot } from "./Replay";

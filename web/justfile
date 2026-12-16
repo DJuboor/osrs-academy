@@ -16,9 +16,16 @@ test:
 serve port="7850":
     uv run -q --script ../deploy/config.py web-config > "${TMPDIR:-/tmp}/web-config.json"
     uv run -q serve.py --config "${TMPDIR:-/tmp}/web-config.json" --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts \
-        --cache ../server/data/cache --orb ../research/orb --host 127.0.0.1 --port {{port}}
+        --cache ../server/data/cache --map map --host 127.0.0.1 --port {{port}}
 
-# the live map's renderer (the orb's), built for /map/renderer/ into research/orb/renderer/build-map
+# the live map's renderer (map/renderer), built for /map/renderer/ into map/renderer/build-map
 map:
-    [ -d ../research/orb/renderer/node_modules ] || just --justfile ../research/orb/justfile --working-directory ../research/orb setup
-    cd ../research/orb/renderer && CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/map/renderer BUILD_PATH=build-map npm run build
+    [ -d map/renderer/node_modules ] || (cd map/renderer && HUSKY=0 npm ci --legacy-peer-deps --no-audit --no-fund)
+    cd map/renderer && CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/map/renderer BUILD_PATH=build-map npm run build
+
+# the sprite export: item icons, the sprite archive and the map's squares drawn from this tree's cache, written into
+# server/data/academy/sprites by the page at http://localhost:<port>/map/export (`?what=items,ui,map`); needs `just web map`
+export port="7850":
+    uv run -q --script ../deploy/config.py web-config > "${TMPDIR:-/tmp}/web-config.json"
+    uv run -q serve.py --config "${TMPDIR:-/tmp}/web-config.json" --sprites ../server/data/academy/sprites --fonts ../server/data/academy/fonts \
+        --cache ../server/data/cache --map map --export-to ../server/data/academy/sprites --host 127.0.0.1 --port {{port}}

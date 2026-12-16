@@ -3,7 +3,7 @@
 **RuneScape as it was in 2009 (build 530), as a world you run yourself, with AI players.** One repository holds the
 game **server** (bots keep its economy and minigames alive for a single player), its **client** (desktop and iPhone,
 with RuneLite's plugins), a **wiki** and a **website** for that world, and a **research** half that plays it: an RL
-environment with a released model, LLM agents, and a spectator site.
+environment with a released model and LLM agents.
 
 Built on 2009scape (https://gitlab.com/2009scape/2009scape, AGPL-3.0), with the client from 2009scape's rt4-client (a fork of Pazaz's RT4-Client) and plugins ported from RuneLite. NOTICE.md lists everything this is built from and what changed.
 
@@ -105,8 +105,7 @@ git lfs install
 
 `just play` and `just client place` also want `openjdk-17-jdk-headless maven zip unzip`; nothing else needs Java. With
 no screen, check a login with the test client: `just client testclient-up`, `testclient-login <user> <pass>`,
-`testclient-shot /tmp/shot.png`. `up: no academy-orb on local` is not an error: the spectator page is the research
-half's image (`just research publish orb`).
+`testclient-shot /tmp/shot.png`.
 
 </details>
 
@@ -139,7 +138,7 @@ half runs what it uses of it only as published images. Every change passes the r
 | Client, iPhone, website, wiki | [client](client/README.md), [ios](ios/README.md), [web](web/README.md), [wiki](wiki/README.md) |
 | Hosts, AWS, backups, monitoring, moderation, bug reports | [deploy](deploy/README.md) |
 | The RL environment and the released model | [research/rl](research/rl/README.md) |
-| Agents, the guide verifier, the spectator site | [agents](research/agents/README.md), [harness](research/harness/README.md), [orb](research/orb/README.md) |
+| Agents, the guide verifier | [agents](research/agents/README.md), [harness](research/harness/README.md) |
 
 `academy` names every container, image and compose project and marks this world's additions to inherited code
 (`Academy*.java`, `// academy:`, `server/data/academy/`); `osrs-academy` is the data directory and the AWS tag.

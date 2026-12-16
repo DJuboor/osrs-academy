@@ -88,7 +88,7 @@ def category_pages(text: dict[str, str]) -> dict[str, str]:
 
 
 # a path or source file of this repository: server/src/..., deploy/config.py, Edits.kt (a page is for players, not developers)
-CODE_PATH = re.compile(r"(?<![\w./])(?:server|deploy|wiki|orb|agents|harness|rl|client)/[\w./-]+|\b[\w-]+\.(?:kt|java|py|jsonl?)\b")
+CODE_PATH = re.compile(r"(?<![\w./])(?:server|deploy|wiki|agents|harness|rl|client)/[\w./-]+|\b[\w-]+\.(?:kt|java|py|jsonl?)\b")
 
 
 def code_paths(text: str) -> list[str]:

@@ -255,6 +255,6 @@ def test_the_account_keeps_a_validated_trail_runs_guardduty_and_scans_each_image
     topic = made("set-topic-attributes")[0]
     allowed = {s["Sid"]: s for s in json.loads(topic[topic.index("--attribute-value") + 1])["Statement"]}
     assert allowed["GuardDuty"]["Condition"]["ArnEquals"]["aws:SourceArn"] == "arn:aws:events:us-east-1:123456789012:rule/rs-academy-guardduty"
-    # and every one of the seven repositories scans what is pushed to it
+    # and every one of the six repositories scans what is pushed to it
     scanned = [c[c.index("--repository-name") + 1] for c in made("put-image-scanning-configuration") if "scanOnPush=true" in c]
-    assert len(scanned) == 7 and "academy" in scanned
+    assert len(scanned) == 6 and "academy" in scanned

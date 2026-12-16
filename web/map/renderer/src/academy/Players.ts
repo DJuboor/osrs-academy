@@ -136,7 +136,7 @@ export class Players {
         return { head, base: icon !== -1 ? icon : head };
     }
 
-    /** The players to draw this frame (set by AcademyRenderer before each render). */
+    /** The players to draw this frame (set before each render). */
     set(draws: PlayerDraw[]): void {
         this.draws = draws;
     }

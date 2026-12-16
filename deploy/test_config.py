@@ -540,7 +540,7 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
     assert sites.index("respond @operator 403") < sites.index("reverse_proxy @public") and "header X-Academy-Token *" in sites
     # and under its old name, which the worlds still take
     assert sites.index("respond @operator_old 403") < sites.index("reverse_proxy @public") and "@operator_old header X-Lab-Token *" in sites
-    # an operator's orb cookie is dropped before the world, never passed (nor a blank 403 page for its browser)
+    # an operator's cookie is dropped before the world, never passed (nor a blank 403 page for its browser)
     assert sites.index("request_header -Cookie") < sites.index("reverse_proxy @public") and "path /api/world/preset\n\t\tmethod GET" in sites
     # a path with a . or .. element or an empty one, as sent (/metrics/../api/world matched /api/world), is refused first
     assert "@unplain expression `{http.request.orig_uri.path}.matches(" in sites and sites.index("respond @unplain 400") < sites.index("reverse_proxy @public")
@@ -641,7 +641,7 @@ def test_a_registry_names_each_image_and_without_one_a_host_builds_under_the_loc
     wiki = config.image(c, "wiki", "abc1234")
     assert wiki.startswith(f"{r}/academy-wiki:abc1234-") and len(wiki.rsplit("-", 1)[1]) == 8 and wiki == config.image(conf(tmp_path, ecr), "wiki", "abc1234")
     public = conf(tmp_path, "domain: example.org\n" + ecr)
-    assert config.wiki_args(public) == {"ORB_URL": "https://w6.play.example.org", "DOWNLOADS_URL": "https://example.org/download/"}
+    assert config.wiki_args(public) == {"AGENT_URL": "https://w6.play.example.org", "DOWNLOADS_URL": "https://example.org/download/"}
     assert config.image(public, "wiki", "abc1234") != wiki and config.image(public, "web", "abc1234") == f"{r}/academy-web:abc1234"
     # And a registry with nobody to build for it, or one that is not ECR's name, is refused
     for bad in (f"registry: {r}", f"registry: {r}\nbuild_host: local", "registry: docker.io/someone\nbuild_host: box2"):
@@ -650,18 +650,18 @@ def test_a_registry_names_each_image_and_without_one_a_host_builds_under_the_loc
 
 
 def test_the_research_half_is_published_images_and_its_tests_run_only_with_a_test_host(tmp_path, monkeypatch):
-    # Given the example's form (everything on this machine) and the commits `just research publish` pinned (none for orb)
+    # Given the example's form (everything on this machine) and the commits `just research publish` pinned (none for agents)
     pins = tmp_path / "published.json"
-    pins.write_text('{"rl": "abc1234", "agents": "def5678", "orb": ""}')
+    pins.write_text('{"rl": "abc1234", "agents": ""}')
     monkeypatch.setattr(config, "PINS", pins)
     c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
     # Then the gate leaves the research half out, and each image is the host's own build of its pinned commit, or none
-    assert config.get(c, "research") == "" and [config.published(c, n) for n in config.PUBLISHED] == ["academy-rl:abc1234", "academy-agents:def5678", ""]
+    assert config.get(c, "research") == "" and [config.published(c, n) for n in config.PUBLISHED] == ["academy-rl:abc1234", ""]
     # Given a test host and a registry, Then the gate runs it, and the images are the registry's tag of that commit (its
     # tags are immutable: never one that moves), unless config.yaml names another
     r = "123456789012.dkr.ecr.us-east-1.amazonaws.com"
-    c = conf(tmp_path, f"test_host: hp\nregistry: {r}\nbuild_host: hp\nimages: {{orb: {r}/academy-orb:0ff1ce0}}\nworlds:\n  express: {{id: 6}}\n")
-    assert config.get(c, "research") == "true" and config.published(c, "rl") == f"{r}/academy-rl:abc1234" and config.published(c, "orb") == f"{r}/academy-orb:0ff1ce0"
+    c = conf(tmp_path, f"test_host: hp\nregistry: {r}\nbuild_host: hp\nimages: {{agents: {r}/academy-agents:0ff1ce0}}\nworlds:\n  express: {{id: 6}}\n")
+    assert config.get(c, "research") == "true" and config.published(c, "rl") == f"{r}/academy-rl:abc1234" and config.published(c, "agents") == f"{r}/academy-agents:0ff1ce0"
     assert config.get(conf(tmp_path, "test_host: hp\nresearch: false\nworlds:\n  express: {id: 6}\n"), "research") == ""
 
 
@@ -692,11 +692,11 @@ def test_a_pinned_image_is_stale_once_its_folder_moves_past_the_pin(tmp_path, mo
     (tmp_path / "research/rl").mkdir(parents=True); (tmp_path / "research/rl/fight.json").write_text("{}")
     git("add", "."); git("commit", "-qm", "rl"); pin = git("rev-parse", "--short", "HEAD")
     pins = tmp_path / "published.json"
-    pins.write_text(json.dumps({"rl": f"{pin}@sha256:" + "ab" * 32, "orb": ""}))
+    pins.write_text(json.dumps({"rl": f"{pin}@sha256:" + "ab" * 32, "agents": ""}))
     monkeypatch.setattr(config, "ROOT", tmp_path); monkeypatch.setattr(config, "PINS", pins)
     c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
     # Then it is current, and so it stays when only another folder moves; an image pinned nowhere is never stale
-    assert config.stale(c, "rl", "main") == "" and config.stale(c, "orb", "main") == ""
+    assert config.stale(c, "rl", "main") == "" and config.stale(c, "agents", "main") == ""
     (tmp_path / "server.txt").write_text("x"); git("add", "."); git("commit", "-qm", "server")
     assert config.stale(c, "rl", "main") == ""
     # When research/rl moves, Then the pin is behind main and says since when

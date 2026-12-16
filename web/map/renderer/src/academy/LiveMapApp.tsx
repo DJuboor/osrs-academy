@@ -26,7 +26,7 @@ import { Bzip2 } from "../rs/compression/Bzip2";
 import { Gzip } from "../rs/compression/Gzip";
 import { getMapSquareId } from "../rs/map/MapFileIndex";
 import { isTouchDevice } from "../util/DeviceUtil";
-import { PHONE } from "./AcademyRenderer";
+import { PHONE } from "./Entity";
 import "./InfoPanel.css";
 import { LiveMap, MIN_CAMERA_HEIGHT, typing } from "./LiveMap";
 import "./LivePanel.css";

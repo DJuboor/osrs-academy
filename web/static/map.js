@@ -1,4 +1,4 @@
-// The live map (/map): the orb's renderer (research/orb/renderer, built for this page at /map/renderer/) draws the world
+// The live map (/map): the map renderer (web/map/renderer, built for this page at /map/renderer/) draws the world
 // from the game's own cache with its players on it, five minutes behind, as its own app (src/academy/LiveMapApp.tsx):
 // the minimap and the world map, the Live panel (the world, who is online, find and follow a player), names over heads,
 // and the followed player's game panels. This loads it into the page's root.

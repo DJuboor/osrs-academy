@@ -43,7 +43,7 @@ export class WebGLMapSquare {
 
     npcDataTextureOffsets: number[];
     academyLocs = 0; // academy: the square's locs built
-    academyHeights?: Int16Array; // academy: the heightmap on the CPU, for the academy's ground heights (AcademyRenderer.groundY)
+    academyHeights?: Int16Array; // academy: the heightmap on the CPU, for the academy's ground heights (WebGLMapViewerRenderer)
 
     static load(
         seqTypeLoader: SeqTypeLoader,

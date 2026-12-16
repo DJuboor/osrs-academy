@@ -80,10 +80,10 @@ sha=${SHA:-$(git rev-parse --short HEAD)}
 
 # What a world runs from: the server (not its tests or the viewer's tool) with its data and cache, and the deploy files its
 # image, its compose project and its host's cron lines are made from; and its configuration as a start renders it (its
-# config file and environment, the wiki's address, the orb its image carries), whose sum each start leaves in
+# config file and environment, the wiki's address), whose sum each start leaves in
 # <world>/world.sum. A world started before the sum was kept has none: its configuration is taken as unchanged.
 world_paths=(server ':!server/src/test' ':!server/tools/viewer' deploy/docker ':!deploy/docker/services.yml' deploy/host)
-world_sum() { { cfg conf "$1"; cfg env "$1"; cfg get wiki_url; cfg published orb 2>/dev/null || true; } | shasum | cut -c1-16; }
+world_sum() { { cfg conf "$1"; cfg env "$1"; cfg get wiki_url; } | shasum | cut -c1-16; }
 moved_world() {
   local w=$1 host img s r f
   host=$(cfg host "$w")
@@ -105,7 +105,7 @@ git diff --quiet HEAD -- server deploy wiki web ||{ echo "up: commit first (a bu
 b=$data/builds/$sha
 
 # this commit's tree on one host, under builds/<sha>: what its images are built from, and what a world's data and the
-# services' compose files are taken from; of research/ only the orb, whose renderer the website's image builds (the map).
+# services' compose files are taken from; of research/ only the released models' list, which the website's image carries.
 # Its files are the commit's alone, from git: the host keeps a bare copy of the repository (<data_dir>/repo.git) that
 # fetches origin over its own link, and this checkout pushes it only what origin lacks (a dev ship's unpushed branch,
 # under refs/builds/), so a ship's tree crosses the network from here only as its new objects. The game cache is no
@@ -125,24 +125,21 @@ tree_here() {
   on "set -o pipefail; [ -e $b/server/data/academy/build.txt ] || { rm -rf $b; mkdir -p $b/server/data; p=\$(ls -td $data/builds/*/ 2>/dev/null | grep -v '/$sha/\$' | head -1); \
       [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $b/server/data/; \
       git -C $repo archive $full -- . ':(exclude)client' ':(exclude)docs' ':(exclude)research' ':(exclude)server/src/test/kernel-golden' \
-        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/orb research/rl/league/releases.json | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
+        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/rl/league/releases.json | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
   sync -a --delete server/data/cache/ "$b/server/data/cache/"
   on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
 }
 # whether the host has this commit's tree whole (tree_here writes the build's commit last)
 tree_there() { on "grep -qsx $sha $b/server/data/academy/build.txt"; }
-# that tree and its server image, built there for that host's own architecture, with the orb (/live) where the host
-# has the research half's published one
+# that tree and its server image, built there for that host's own architecture
 make_here() {
-  local orb; orb=$(orb_arg)
-  [ -n "$orb" ] || echo "up: no academy-orb on $host (just research publish orb): the world runs without /live, the spectator page"
   echo "up: building academy:$sha on $host (the first build compiles the whole server; its log there: $b/build.log)"
   tree_here
   # a host without BuildKit (Ubuntu's docker.io lacks the docker-buildx package) builds with the legacy
   # builder from the Dockerfile without its cache mounts: correct, but every build fetches Maven's repository again
   on "docker buildx version >/dev/null 2>&1 || { echo 'up: no docker buildx on $host: the legacy builder, without build caches (apt install docker-buildx)'; \
       sed -E 's/--mount=type=cache,target=[^ ]+ //; s/--platform=\\\$BUILDPLATFORM //' $b/deploy/docker/Dockerfile > $b/deploy/docker/Dockerfile.legacy; }"
-  on "set -o pipefail; cd $b && f=deploy/docker/Dockerfile; [ ! -f \$f.legacy ] || f=\$f.legacy; docker build -f \$f --target server $orb--build-arg UID=\$(id -u) --build-arg GID=\$(id -g) -t academy:$sha . >build.log 2>&1 && touch .built" \
+  on "set -o pipefail; cd $b && f=deploy/docker/Dockerfile; [ ! -f \$f.legacy ] || f=\$f.legacy; docker build -f \$f --target server --build-arg UID=\$(id -u) --build-arg GID=\$(id -g) -t academy:$sha . >build.log 2>&1 && touch .built" \
     || { on "grep -E 'ERROR|error:' $b/build.log | head -20"; echo "up: the build failed (the whole log: $b/build.log on $host)"; exit 1; }
 }
 
@@ -158,7 +155,7 @@ pulls() { [ -n "$registry" ] && [ "$host" != "$bhost" ]; }   # this host takes i
 signin="export PATH=\$PATH:/snap/bin; k() { grep \"^ECR_\$1=\" $data/secrets.env 2>/dev/null | cut -d= -f2-; }; \
   AWS_ACCESS_KEY_ID=\$(k AWS_ACCESS_KEY_ID) AWS_SECRET_ACCESS_KEY=\$(k AWS_SECRET_ACCESS_KEY) aws ecr get-login-password --region $(echo "$registry" | cut -d. -f4) \
   | docker login --username AWS --password-stdin $registry >/dev/null 2>&1"
-# published <rl|agents|orb>: the research half's image at the commit deploy/published.json pins (config.py published) on
+# published <rl|agents>: the research half's image at the commit deploy/published.json pins (config.py published) on
 # $host as academy-<name>: the host's own build of it, else pulled from the registry; false, saying why, when neither
 published() {
   local ref; ref=$(cfg published "$1")
@@ -167,9 +164,8 @@ published() {
     on "docker tag $ref academy-$1"; return 0
   fi
   # no registry and not the pinned commit's (a clone of the public repository, whose pins name commits it never had):
-  # this tree's research/<name>, built on $host once for each content it has (the rl and agents images; the orb only
-  # when asked, by publishing it, so a first build waits on no node build)
-  if [ -z "$registry" ] && [ "$1" != orb ]; then research_here "$1"; return; fi
+  # this tree's research/<name>, built on $host once for each content it has
+  if [ -z "$registry" ]; then research_here "$1"; return; fi
   echo "up: $host has no $ref and cannot pull it (just research publish $1)" >&2; return 1
 }
 research_here() {
@@ -187,8 +183,6 @@ research_here() {
   fi
   on "docker tag $tag academy-$name"
 }
-# the server build's argument for the orb on $host, or nothing where it has none
-orb_arg() { if published orb 2>/dev/null; then echo "--build-arg ORB_IMAGE=academy-orb "; fi; }
 # the image id academy-<name> has on $host, or nothing
 image_id() { on "docker image inspect -f '{{.Id}}' academy-$1 2>/dev/null" || true; }
 # fetch <the Dockerfile's target> <name>: this commit's image of it on $host, under the name it runs by
@@ -208,7 +202,7 @@ fetch() {
     [ "${mine%% *}" = "${theirs%% *}" ] || plat=linux/$(echo "${mine%% *}" | sed 's/x86_64/amd64/; s/aarch64/arm64/')
     if [ "$target" = server ] && [ -z "$plat" ]; then at "$bhost" on "test -f $b/.built" || at "$bhost" make_here
     else at "$bhost" on "test -f $b/.built" || at "$bhost" tree_there || at "$bhost" tree_here; fi
-    local args=""; case "$target" in server) args="$(at "$bhost" orb_arg)"'--build-arg UID=$(id -u) --build-arg GID=$(id -g)' ;; wiki) args=$(cfg wiki-args) ;; viewer) args="--build-arg BUILD=$sha" ;; esac
+    local args=""; case "$target" in server) args='--build-arg UID=$(id -u) --build-arg GID=$(id -g)' ;; wiki) args=$(cfg wiki-args) ;; viewer) args="--build-arg BUILD=$sha" ;; esac
     if [ "$target" = server ] && [ -z "$plat" ]; then make="docker tag academy:$sha $ref"
     else make="docker build ${plat:+--platform $plat }-f \$(ls deploy/docker/Dockerfile.legacy 2>/dev/null || echo deploy/docker/Dockerfile) --target $target $args -t $ref . >build-$target.log 2>&1"; fi
     at "$bhost" on "cd $b && $make" \
@@ -436,7 +430,7 @@ up_services() {
   envsum=$({ cfg services-env; cfg wiki-worlds; cfg web-config; cfg caddyfile; } | shasum | cut -c1-16)
   lastw=$(on "cat $data/services.web.sha 2>/dev/null" || true)
   if [ -n "$lastw" ] && git cat-file -e "$lastw^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-web-1"; then
-    web=$(git diff --name-only "$lastw" "$sha" -- web research/orb/renderer research/rl/league/releases.json server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/sprites/task server/data/academy/fonts | sed -n 1p || true)
+    web=$(git diff --name-only "$lastw" "$sha" -- web research/rl/league/releases.json server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/sprites/task server/data/academy/fonts | sed -n 1p || true)
   fi
   # each image's own mark: the commit it was last built from, or for a published one the image id it last ran
   last=$(on "cat $data/services.sha 2>/dev/null" || true); lastenv=$(on "cat $data/services.envsum 2>/dev/null" || true)
