@@ -169,7 +169,7 @@ object BotMarket {
     /** The items the bots make a market in: what they buy and resell (not a set, which is stocked as its parts), while their bid dial is on. */
     fun makesMarket(item: Int, guide: Int? = null, tradeable: Boolean? = null) = BID > 0 && resells(item, guide, tradeable)
 
-    /** The world's flow of [item] an hour (MarketMaker.rate): a commodity's, from its buy limit; none for earned gear, whose stock is only what people sold. */
+    /** The world's flow of [item] an hour (MarketMaker.rate): a commodity's, from its buy limit, split between its makers and users by Flows.balance; none for earned gear, whose stock is only what people sold. */
     private fun flow(item: Int, guide: Int?, tradeable: Boolean?): Double =
         if (cls(item, guide, tradeable) == Classes.Kind.COMMODITY) MarketMaker.rate(BuyLimit.limit(item)) else 0.0
 
@@ -205,6 +205,7 @@ object BotMarket {
             if (have >= fresh.stock) fresh.stock = have else if (open) setHeld(item, fresh.stock)
             if (open) GEDB.run { saveBook(fresh, it) }
         }
+        b.balance = Flows.balance(item) // the world's makers and users of it: data, not saved
         // with no world flow there is no price to find: what people sold them is priced about the guide
         b.mid = if (b.rate <= 0) g.toDouble() else b.mid.coerceIn(max(1.0, g * BID), max(1.0, g * ASK))
         return b
@@ -525,6 +526,7 @@ object BotMarket {
             val have = stock[id] ?: 0
             val b = saved[id]?.also { it.stock = have }
                 ?: MarketMaker.open(id, core.cache.def.impl.ItemDefinition.forId(id).value.toDouble(), flow(id, g, true), g.toDouble(), hour).also { it.stock = max(it.stock, have) }
+            b.balance = Flows.balance(id)
             MarketMaker.advance(b, hour)
             b.mid = b.mid.coerceIn(max(1.0, g * BID), max(1.0, g * ASK))
             books.add(b)

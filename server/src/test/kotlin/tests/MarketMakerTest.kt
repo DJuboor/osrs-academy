@@ -91,6 +91,16 @@ import java.util.Random
         assertTrue(b.mid in b.value * 0.8..b.value * 1.25, "a month on the mid is ${b.mid.toInt()}, the item's value ${b.value.toInt()}")
     }
 
+    @Test fun theMidDriftsWhereTheWorldsFlowsClear() {
+        // the world making four times what it uses, or using four times what it makes: the flows clear at the
+        // fundamental times balance^(1/4), about 0.71 and 1.41 of it
+        fun settled(balance: Double) = MarketMaker.open(1, 1_000.0, 300.0, 1_000.0, 0, balance).also { b ->
+            for (h in 1..24 * 90) MarketMaker.hour(b, Random(h.toLong()))
+        }.let { it.mid / it.fundamental }
+        val (glut, even, dearth) = listOf(0.25, 1.0, 4.0).map { settled(it) }
+        assertTrue(glut in 0.6..0.85 && even in 0.9..1.1 && dearth in 1.2..1.6, "mid over fundamental: made more ${"%.2f".format(glut)}, even ${"%.2f".format(even)}, used more ${"%.2f".format(dearth)}")
+    }
+
     private fun offer(item: Int, amount: Int, price: Int, sell: Boolean, uid: Int) = GrandExchangeOffer().also {
         it.offerState = OfferState.REGISTERED; it.itemID = item; it.offeredValue = price; it.amount = amount
         it.timeStamp = GameClock.millis(); it.index = 0; it.isBot = false; it.playerUID = uid; it.sell = sell
