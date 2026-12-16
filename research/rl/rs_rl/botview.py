@@ -162,6 +162,35 @@ class Schema:
         return "\n".join(lines)
 
 
+class MarketSchema:
+    """A trading task's schema (rs_rl.trading): no heads, its view and actions in words."""
+
+    heads: list = []
+    mask_width = 0
+
+    def __init__(self, task: str):
+        from .trading import TASKS as MARKET
+        if task not in MARKET:
+            raise ValueError(f"no trading task {task!r}: {', '.join(MARKET)}")
+        self.task = task
+
+    def describe(self) -> str:
+        from .trading import describe
+        return describe(self.task)
+
+
+def schema_of(task: str) -> "Schema | MarketSchema":
+    """A task's schema: a combat task's space (Schema), or a trading task's (MarketSchema)."""
+    from .trading import TASKS as MARKET
+    return MarketSchema(task) if task in MARKET else Schema(task)
+
+
+def bench_tasks() -> list[str]:
+    """Every Bench task: the combat tasks, then the trading tasks (rs_rl.trading)."""
+    from .trading import TASKS as MARKET
+    return [*TASKS, *MARKET]
+
+
 def load_bot(path: str | pathlib.Path) -> type:
     """The Bot class of a bot.py, imported as a module of its own."""
     path = pathlib.Path(path)

@@ -56,7 +56,8 @@ from typing import Any, NamedTuple
 
 import numpy as np
 
-from .botview import TASKS, Schema, load_bot
+from . import trading
+from .botview import TASKS, Schema, load_bot, schema_of
 from .record import elo, elo_ci
 
 log = logging.getLogger("rs_rl.grade")
@@ -126,6 +127,10 @@ class Player:
     def act(self, rows: list[int], new: list[int], obs: np.ndarray, masks: np.ndarray, tick: int) -> np.ndarray:
         raise NotImplementedError
 
+    def decide(self, rows: list[int], new: list[int], views: list[dict]) -> list:
+        """A trading task's step (rs_rl.trading): each row's actions for its view; nothing for a player that cannot."""
+        return [[] for _ in rows]
+
     def kit(self, build: str, budget: int | None) -> str | None:
         """The bot's kit for a bring-your-own-kit duel (Bot.kit), None for none."""
         return None
@@ -154,6 +159,19 @@ class Local(Player):
             except Exception as e:  # noqa: BLE001 (counted; a panel bot's error is a bug to see in the grade)
                 self.errors += 1
                 self.error = self.error or f"{type(e).__name__}: {e}"
+        return out
+
+    def decide(self, rows, new, views):
+        for r in new:
+            self.bots[r] = self.bot()
+        out = []
+        for r, v in zip(rows, views):
+            try:
+                out.append(self.bots[r].step(trading.wrap(v)))
+            except Exception as e:  # noqa: BLE001 (counted, as act's)
+                self.errors += 1
+                self.error = self.error or f"{type(e).__name__}: {e}"
+                out.append([])
         return out
 
     def kit(self, build, budget):
@@ -237,7 +255,7 @@ class Sandboxed(Player):
                  isolate: bool = False):
         self.args = (name, bot_py, task, user, log_path)
         self.isolate = isolate
-        self.name, self.task, self.heads = name, task, len(Schema(task).heads)
+        self.name, self.task, self.heads = name, task, len(schema_of(task).heads)
         self.home = pathlib.Path(tempfile.mkdtemp(prefix="bot-"))
         shutil.copy(bot_py, self.home / "bot.py")
         uid = gid = None
@@ -329,6 +347,31 @@ class Sandboxed(Player):
         self.error = self.error or ans.get("error")
         return np.frombuffer(body, np.int32).reshape(len(rows), self.heads).copy()
 
+    def decide(self, rows, new, views):
+        """A trading step: the views as one JSON frame ({market: [[row, new, view], ...]}), the actions in the answer's."""
+        out: list = [[] for _ in rows]
+        if self.failed:
+            return out
+        fresh = set(new)
+        head = json.dumps({"market": [[int(r), r in fresh, v] for r, v in zip(rows, views)]}).encode()
+        try:
+            self.proc.stdin.write(struct.pack("<I", len(head)) + head)
+            self.proc.stdin.flush()
+        except (BrokenPipeError, OSError):
+            self._answer(1.0)
+            self._fail("its process ended")
+            return out
+        ans = self._answer(SLOW_S + len(rows) * SLOW_FIGHT_S)
+        if ans is None:
+            return out
+        acts = ans.get("actions")
+        if not isinstance(acts, list) or len(acts) != len(rows):
+            self._fail("an answer that was not the protocol's")
+            return out
+        self.errors += int(ans.get("errors", 0))
+        self.error = self.error or ans.get("error")
+        return acts
+
     def forked(self, k):
         if self.failed:  # its process is this one's parent's: never to be killed from here
             self.proc = None
@@ -389,7 +432,7 @@ def panel_of(task: str, panel_dir: str | pathlib.Path, user: str | None = "nobod
     path plays a model-written bot."""
     panel_dir = pathlib.Path(panel_dir)
     spec = json.loads((panel_dir / "panel.json").read_text())
-    players = local_bots(panel_dir, Schema(task), spec["panel"])
+    players = local_bots(panel_dir, schema_of(task), spec["panel"])
     if not graded:
         return players
     season: list[Player] = [Sandboxed(n, panel_dir / "season" / f"{n}.py", task, user=user) for n in spec.get("season", [])]
@@ -442,6 +485,7 @@ def _solo(cls: str, task: str, args: dict) -> Callable[[int, list | None, int], 
 
 
 ARENAS: dict[str, Arena] = {
+    **{t: Arena("score", 1, 0, None) for t in trading.TASKS},  # the trading tasks: a market a seed (rs_rl.trading)
     "duel-kits": Arena("match", 2, DUEL_TICKS, _duel),
     "duel-byok": Arena("match", 2, DUEL_TICKS, _duel),
     "bounty-hunter": Arena("match", 2, 1000, _kernel("KernelBountyEnv", reset_args={"attack_speed": ATTACK_SPEED})),
@@ -662,7 +706,7 @@ SCORES = {"jad": "a kill of TzTok-Jad 2 plus the share of the 20,000-tick budget
           "zilyana": "the trip's kills, plus the share dealt of the boss standing at its end",
           "corp": "the team's kills in the trip, plus the share dealt of the Corporeal Beast standing at its end",
           "kalphite-king": "the team's kills of the Kalphite King, plus the share dealt of the King standing at the end",
-          "rise-of-the-six": "the team's clears of the six, plus the share dealt of the brothers standing at the end"}
+          "rise-of-the-six": "the team's clears of the six, plus the share dealt of the brothers standing at the end", **trading.SCORES}
 
 
 def score_of(task: str, info: np.ndarray, kills: float = 0.0) -> float:
@@ -716,7 +760,9 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, fact
     """Each player alone on every seed (its whole team of `seats` rows where the task is a team's), scored (score_of);
     each seed's measurement (fact_of) into [facts] by player where given. A one-player fight ends at its end; a team's
     runs the whole budget, a member that falls coming back in (a new Bot). [tape] (rs_rl.tape.Tape) records its
-    player's fight on its seed as it is played."""
+    player's fight on its seed as it is played. A trading task's markets are rs_rl.trading's."""
+    if task in trading.TASKS:
+        return trading.scored(task, players, seeds, threads, facts)
     arena = ARENAS[task]
     n, seats = n_seeds(seeds), arena.seats
     rows_n = n * seats
@@ -812,7 +858,9 @@ def measure(task: str, got: list[dict]) -> dict[str, Any]:
     a dungeon's completion rate, its time (the mean ticks of the completed runs) and the waves the failed runs cleared, a
     boss's kills an hour (its kills in the budget, at an hour's pace) and damage a tick; a match's or round's games
     (games_of) give the win rate and score share (a draw half), and a task with MARGINS its count, the other side's and
-    the margin."""
+    the margin. A trading task's is rs_rl.trading's."""
+    if task in trading.TASKS:
+        return trading.measure(task, got)
     if ARENAS[task].kind == "score":
         got = [f for f in got if f]
         if task in DUNGEONS:
@@ -831,6 +879,9 @@ def measure(task: str, got: list[dict]) -> dict[str, Any]:
 
 def said(task: str, m: dict[str, Any]) -> str:
     """A measurement in a few words (the board's cell, the yardstick's line)."""
+    if task in trading.TASKS:
+        return trading.said(task, m)
+
     def pct(v: list[float] | None) -> str:
         return "-" if v is None else f"{100 * v[0]:.0f}%"
     if "kill_rate" in m:
@@ -1014,6 +1065,10 @@ def play(task: str, players: list[Player], seeds: dict, threads: int, against: P
     head-to-head record and the raw games (match, round) or scores and their seeds' facts (score); the pairings, groups
     or players sharded over [procs] processes (sharded)."""
     arena = ARENAS[task]
+    if task in trading.TASKS:  # sharded by player and seeds itself
+        facts: dict[str, list[dict]] = {}
+        scores = scored(task, players if against is None else [against], seeds, threads, facts)
+        return scores, {"scores": scores, "facts": facts}
     if arena.kind == "score":
         def run(ps: list[Player], th: int) -> tuple[dict, dict]:
             facts: dict[str, list[dict]] = {}

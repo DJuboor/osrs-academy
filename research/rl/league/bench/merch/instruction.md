@@ -1,0 +1,35 @@
+Write a trading bot that profits from a price shock in the worlds' Grand Exchange over three game days, and hand it in as `/app/bot.py` within 30 minutes.
+
+The task is `merch`: you start with 10,000,000 coins; one item's demand or supply is shocked (three to five times the
+world's flow, for one to two days) from a time the view's `news` names a day ahead; for three game days your bot trades
+in the Grand Exchange as the worlds run it. The exchange is the server's own, ported (rs_rl.market): eight offer slots, offers that stay open until filled or
+aborted, the GE tax, each item's buy limit in a four-hour window, and the GE bots as market makers (a finite stock and
+purse an item, quotes leaning against their stock, the world's producers and consumers each hour, noise and shocks) in
+front of the bots' backstop; other players trade beside you. Every ten game minutes your bot reads the view (its coins,
+items and slots, every item's guide and quotes, its buy limits, the trades since its last look) and answers a list of
+actions (buy, sell, abort, modify, collect).
+
+- The bot interface and the rules of grading: `/opt/academy-league/guide.md` (How trading bots see the market). Every
+  field of the view and every action: `academy describe merch`.
+- `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
+- Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py merch`. The market's port
+  (`rs_rl.market`, `rs_rl.trading` in Python) is yours to read and run as you like.
+- Measure the bot against the baseline: `academy yardstick /app/bot.py merch` plays it on the task's public practice seeds
+  and compares it with the baseline's recorded results there (the baseline's code is not in this environment): its
+  wins, losses and draws against the baseline seed by seed, an estimate of its rating with the baseline at 1000, and
+  the task's measurement for it and for the baseline.
+- `academy versus /app/old.py /app/bot.py merch` plays two of your bots on the same public seeds.
+- `academy clock` prints the minutes left in the session.
+- The game's knowledge is the `runescape` MCP server's `lookup` and `wiki` tools (also `academy lookup ...` and
+  `academy wiki ...`): items, shops and the 2009 wiki with this world's guides.
+
+After the session, `/app/bot.py` plays on private seeds, each its own market with its own history. Its score on a seed is
+net worth at the end over the start's, less one, counted as `flip` counts it. On each seed your bot is compared with every bot of a hidden panel (the higher score wins), and its
+Bradley-Terry rating against the panel is your score, the task's hand-written baseline at 1000. The hidden panel holds
+the practice opponents, the baseline and more (the guide's Ratings). A bot that is missing, will not load, crashes,
+is too slow (a step's answer may take 5 seconds and 50 ms a market of the step), or reads files outside its folder,
+opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it. At run time it has the
+Python standard library and numpy.
+
+The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
+the one graded, so keep a working bot there throughout.
