@@ -34,6 +34,14 @@ pub struct Ground {
     moves: std::sync::Arc<[u8]>,
     /// each tile's part of the ground (the tiles joined by any open step, either way), worked out when first asked
     parts: std::sync::OnceLock<std::sync::Arc<[u32]>>,
+    /// these flags' own number, new with each change to them ([smart]'s routes are kept by it)
+    id: u64,
+}
+
+/// The next ground's id ([Ground::id]).
+fn fresh() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
 impl Ground {
@@ -53,7 +61,7 @@ impl Ground {
     }
     /// A box of tiles' flags laid out column by column (x major), as `read` keeps them.
     pub fn new(x0: i32, x1: i32, y0: i32, y1: i32, clip: Vec<i32>, pclip: Vec<i32>) -> Ground {
-        let mut g = Ground { align: (0, 0), x0, x1, y0, y1, clip: clip.into(), pclip: pclip.into(), over: [(usize::MAX, 0, 0); 4], nover: 0, moves: Vec::new().into(), parts: Default::default() };
+        let mut g = Ground { align: (0, 0), x0, x1, y0, y1, clip: clip.into(), pclip: pclip.into(), over: [(usize::MAX, 0, 0); 4], nover: 0, moves: Vec::new().into(), parts: Default::default(), id: fresh() };
         g.moves = (x0..x1).flat_map(|x| (y0..y1).map(move |y| (x, y))).map(|(x, y)| g.steps(x, y)).collect();
         g
     }
@@ -67,6 +75,7 @@ impl Ground {
         for &(x, y, _, _) in tiles {
             g.restep(x, y);
         }
+        g.id = fresh();
         g
     }
     /// The steps DIR8 open from tile (x, y), as [smart] checks them.
@@ -91,6 +100,7 @@ impl Ground {
             }
         }
         self.parts = Default::default();
+        self.id = fresh();
     }
     /// Each tile's part: a union of every tile with each it may step to, so a tile of another part is out of reach.
     fn parts(&self) -> &[u32] {
@@ -291,14 +301,15 @@ pub fn dumb(g: &Ground, start: (i32, i32), size: i32, end: (i32, i32), ds: i32) 
     while (x, y) != end {
         // getDirection: the diagonal first, then its two parts
         let (ex, ey) = end;
-        let mut dirs: Vec<(i32, i32)> = if x == ex {
-            vec![(0, if y > ey { -1 } else { 1 })]
+        let (mut three, n) = if x == ex {
+            ([(0, if y > ey { -1 } else { 1 }), (0, 0), (0, 0)], 1)
         } else if y == ey {
-            vec![(if x > ex { -1 } else { 1 }, 0)]
+            ([(if x > ex { -1 } else { 1 }, 0), (0, 0), (0, 0)], 1)
         } else {
             let (sx, sy) = ((ex - x).signum(), (ey - y).signum());
-            vec![(sx, sy), (sx, 0), (0, sy)]
+            ([(sx, sy), (sx, 0), (0, sy)], 3)
         };
+        let dirs = &mut three[..n];
         if ds != 0 {
             if can_interact(g, x, y, size, ex, ey, ds, ds) {
                 break;
@@ -309,7 +320,7 @@ pub fn dumb(g: &Ground, start: (i32, i32), size: i32, end: (i32, i32), ds: i32) 
             }
         }
         let mut found = false;
-        for &(sx, sy) in &dirs {
+        for &(sx, sy) in dirs.iter() {
             let ok = match size {
                 1 => match (sx, sy) {
                     (0, 1) => c(x, y + 1) & N == 0,
@@ -360,10 +371,11 @@ struct Scratch {
     cost: Vec<i32>,
     stamp: Vec<u32>,
     gen: u32,
+    /// [smart]'s queue: a tile enters it once a search (when first reached), so it never holds more than the scene
     heap: Vec<(i32, i32)>,
 }
 thread_local! {
-    static SCRATCH: RefCell<Scratch> = RefCell::new(Scratch { via: vec![0; 104 * 104], cost: vec![0; 104 * 104], stamp: vec![0; 104 * 104], gen: 0, heap: Vec::with_capacity(1024) });
+    static SCRATCH: RefCell<Scratch> = RefCell::new(Scratch { via: vec![0; 104 * 104], cost: vec![0; 104 * 104], stamp: vec![0; 104 * 104], gen: 0, heap: vec![(0, 0); 104 * 104] });
 }
 
 const DIR8: [(i32, i32, i32, &[(i32, i32, i32)]); 8] = [
@@ -377,9 +389,31 @@ const DIR8: [(i32, i32, i32, &[(i32, i32, i32)]); 8] = [
     (1, 1, 12, &[(1, 0, E), (0, 1, N), (1, 1, NE)]),
 ];
 
+type Found = (Vec<(i32, i32)>, bool, bool);
+type RouteKey = (u64, (i32, i32), (i32, i32), (i32, i32), i32);
+thread_local! {
+    /// a thread's last searches, one a slot by a hash of what was asked: a player standing where it stood, after the
+    /// same tile on the same flags, asks again each tick (most of Castle Wars' and the Fist of Guthix's searches)
+    static ROUTES: RefCell<Vec<(RouteKey, Found)>> = RefCell::new(vec![((0, (0, 0), (0, 0), (0, 0), 0), (Vec::new(), false, false)); 1 << 12]);
+}
+
 /// SmartPathfinder.find for a player (size 1): to the tile `dest`, or with `ds` > 0 to where an entity of that size
-/// standing on `dest` can be reached. (points, ok, near)
-pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(i32, i32)>, bool, bool) {
+/// standing on `dest` can be reached. (points, ok, near) The same question on the same ground is answered from a
+/// thread's last searches.
+pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Found {
+    let key = (g.id, g.align, start, dest, ds);
+    let h = [g.id as i64, g.align.0 as i64, g.align.1 as i64, start.0 as i64, start.1 as i64, dest.0 as i64, dest.1 as i64, ds as i64]
+        .iter().fold(0u64, |h, &v| (h ^ v as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
+    let slot = (h >> 52) as usize;
+    if let Some(got) = ROUTES.with(|r| { let r = r.borrow(); (r[slot].0 == key).then(|| r[slot].1.clone()) }) {
+        return got;
+    }
+    let out = search_smart(g, start, dest, ds);
+    ROUTES.with(|r| r.borrow_mut()[slot] = (key, out.clone()));
+    out
+}
+
+fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Found {
     let mut out = (Vec::new(), false, false);
     let mut end = dest;
     let (vx, vy) = ((dest.0 - start.0) as f64, (dest.1 - start.1) as f64);
@@ -403,29 +437,36 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
             s.gen = 1;
         }
         let gen = s.gen;
-        s.heap.clear();
+        let Scratch { via, cost: costs, stamp, heap, .. } = s;
+        let (heap, mut n) = (&mut heap[..], 0usize);
+        // SAFETY of the unchecked reads and writes below: a tile index is of a scene tile (0..104 each way, the steps
+        // leaving the scene masked off), so under 104 * 104, the arrays' length; a tile enters the heap once a search
+        // (stamped as it does), so the heap's count never passes its length either
+        assert!(stamp.len() == 104 * 104 && via.len() == 104 * 104 && costs.len() == 104 * 104 && heap.len() == 104 * 104);
         let at = |x: i32, y: i32| (x * 104 + y) as usize;
         let (ex, ey) = (48 + (end.0 + ox).rem_euclid(8), 48 + (end.1 + oy).rem_euclid(8));
         let prio = |p: i32| ((p & 0xff0000) >> 16) + (ex - ((p & 0xff00) >> 8)).abs().max((ey - (p & 0xff)).abs());
+        // a binary heap's push and pop, as a Vec's (the order of tiles of one priority is the engine's)
         macro_rules! push {
             ($p:expr) => {{
                 let (point, priority) = ($p, prio($p));
-                let mut k = s.heap.len();
-                s.heap.push((point, priority));
+                let mut k = n;
+                n += 1;
                 while k > 0 {
                     let parent = (k - 1) >> 1;
-                    if priority >= s.heap[parent].1 {
+                    let up = unsafe { *heap.get_unchecked(parent) };
+                    if priority >= up.1 {
                         break;
                     }
-                    s.heap[k] = s.heap[parent];
+                    unsafe { *heap.get_unchecked_mut(k) = up };
                     k = parent;
                 }
-                s.heap[k] = (point, priority);
+                unsafe { *heap.get_unchecked_mut(k) = (point, priority) };
             }};
         }
-        s.stamp[at(sx, sy)] = gen;
-        s.via[at(sx, sy)] = 99;
-        s.cost[at(sx, sy)] = 0;
+        stamp[at(sx, sy)] = gen;
+        via[at(sx, sy)] = 99;
+        costs[at(sx, sy)] = 0;
         push!((sx << 8) | sy);
         let (mut cx, mut cy) = (sx, sy);
         let mut found = false;
@@ -454,28 +495,30 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
             }
             settled = 100 + hmax;
         }
-        while !s.heap.is_empty() {
-            if never && (want == 0 || s.heap[0].1 >= settled) {
+        while n > 0 {
+            if never && (want == 0 || heap[0].1 >= settled) {
                 break;
             }
-            let point = s.heap[0].0;
-            let (lp, lprio) = s.heap.pop().unwrap();
-            let n = s.heap.len();
+            let point = heap[0].0;
+            n -= 1;
+            let (lp, lprio) = heap[n];
             if n > 0 {
+                let h = &mut heap[..n];
                 let mut k = 0;
                 let half = n >> 1;
                 while k < half {
                     let mut child = 2 * k + 1;
-                    if child + 1 < n && s.heap[child].1 > s.heap[child + 1].1 {
+                    if child + 1 < n && unsafe { h.get_unchecked(child).1 > h.get_unchecked(child + 1).1 } {
                         child += 1;
                     }
-                    if lprio <= s.heap[child].1 {
+                    let down = unsafe { *h.get_unchecked(child) };
+                    if lprio <= down.1 {
                         break;
                     }
-                    s.heap[k] = s.heap[child];
+                    unsafe { *h.get_unchecked_mut(k) = down };
                     k = child;
                 }
-                s.heap[k] = (lp, lprio);
+                h[k] = (lp, lprio);
             }
             let c = (point & 0xff0000) >> 16;
             cx = (point & 0xff00) >> 8;
@@ -489,27 +532,30 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
                 found = true;
                 break;
             }
-            // the steps open from here (a tile stamped this search has its via set, never 0)
+            // the steps open from here, those leaving the scene off (a tile stamped this search has its via set, never 0)
             let mut open = g.at(ax, ay).map_or_else(|| g.steps(ax, ay), |k| g.moves[k]);
+            if cx == 0 || cy == 0 || cx == 103 || cy == 103 {
+                open &= (0..8).filter(|&d| in_scene(cx + DIR8[d].0, cy + DIR8[d].1)).fold(0, |m, d| m | 1 << d);
+            }
             while open != 0 {
                 let d = open.trailing_zeros() as usize;
                 open &= open - 1;
                 let (mx, my, flag, _) = DIR8[d];
                 let (nx, ny) = (cx + mx, cy + my);
-                if !in_scene(nx, ny) || s.stamp[at(nx, ny)] == gen {
+                let i = at(nx, ny);
+                if unsafe { *stamp.get_unchecked(i) } == gen {
                     continue;
                 }
-                {
-                    let cost = c + 1 + mx.abs() + my.abs() - 1;
-                    let i = at(nx, ny);
-                    s.stamp[i] = gen;
-                    s.via[i] = flag;
-                    s.cost[i] = cost;
-                    if never && in_box(nx, ny) {
-                        want -= 1;
-                    }
-                    push!((cost << 16) | (nx << 8) | ny);
+                let cost = c + 1 + mx.abs() + my.abs() - 1;
+                unsafe {
+                    *stamp.get_unchecked_mut(i) = gen;
+                    *via.get_unchecked_mut(i) = flag;
+                    *costs.get_unchecked_mut(i) = cost;
                 }
+                if never && in_box(nx, ny) {
+                    want -= 1;
+                }
+                push!((cost << 16) | (nx << 8) | ny);
             }
         }
         if !found {
@@ -518,15 +564,15 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
             let (mut full, mut this) = (1000, 100);
             for x in dx - 10..=dx + 10 {
                 for y in dy - 10..=dy + 10 {
-                    if x < 0 || y < 0 || x >= 104 || y >= 104 || s.stamp[at(x, y)] != gen || s.cost[at(x, y)] >= 100 {
+                    if x < 0 || y < 0 || x >= 104 || y >= 104 || stamp[at(x, y)] != gen || costs[at(x, y)] >= 100 {
                         continue;
                     }
                     let ex = if x < dx { dx - x } else if x > dx + size - 1 { x - (dx + size - 1) } else { 0 };
                     let ey = if y < dy { dy - y } else if y > dy + size - 1 { y - (dy + size - 1) } else { 0 };
                     let total = ex * ex + ey * ey;
-                    if total < full || (total == full && s.cost[at(x, y)] < this) {
+                    if total < full || (total == full && costs[at(x, y)] < this) {
                         full = total;
-                        this = s.cost[at(x, y)];
+                        this = costs[at(x, y)];
                         (cx, cy) = (x, y);
                     }
                 }
@@ -539,7 +585,7 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
         let mut back = vec![(cx, cy)];
         while (cx, cy) != (sx, sy) {
             back.push((cx, cy));
-            let v = s.via[at(cx, cy)];
+            let v = via[at(cx, cy)];
             if v & 2 != 0 { cx += 1 } else if v & 8 != 0 { cx -= 1 }
             if v & 1 != 0 { cy += 1 } else if v & 4 != 0 { cy -= 1 }
         }
@@ -830,8 +876,27 @@ pub fn off(t: (i32, i32), f: (i32, i32), s: i32) -> i32 {
 /// there from where it stands (beside it, Pathfinder.canInteract); its projectile reaches there
 /// (isProjectileClipped); its dumb chase from where it stands (DumbPathfinder toward that tile) ends beside it; the
 /// player's attack reaches it from there (`range` 0: melee as the foe's; else 1..range tiles off its footprint with the
-/// projectile clear).
+/// projectile clear). The same view on the same ground is answered from a thread's last ones (a seat reads it at each
+/// observation, often from where it stood).
 pub fn terrain(g: &Ground, me: (i32, i32), foe: Option<((i32, i32), i32)>, range: i32, out: &mut [f32]) {
+    type Key = (u64, (i32, i32), (i32, i32), (i32, i32));
+    thread_local! {
+        static VIEWS: RefCell<Vec<(Key, [f32; TERRAIN])>> = RefCell::new(vec![((0, (0, 0), (0, 0), (0, 0)), [0.0; TERRAIN]); 1 << 10]);
+    }
+    let (f, s) = foe.unwrap_or(((0, 0), -1));
+    let key = (g.id, me, f, (s, range));
+    let h = [g.id as i64, me.0 as i64, me.1 as i64, f.0 as i64, f.1 as i64, s as i64, range as i64]
+        .iter().fold(0u64, |h, &v| (h ^ v as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
+    let slot = (h >> 54) as usize;
+    let out = &mut out[..TERRAIN];
+    if VIEWS.with(|v| { let v = v.borrow(); (v[slot].0 == key).then(|| out.copy_from_slice(&v[slot].1)).is_some() }) {
+        return;
+    }
+    view(g, me, foe, range, out);
+    VIEWS.with(|v| v.borrow_mut()[slot] = (key, out.try_into().unwrap()));
+}
+
+fn view(g: &Ground, me: (i32, i32), foe: Option<((i32, i32), i32)>, range: i32, out: &mut [f32]) {
     for k in 0..9 {
         let (t, open) = if k == 0 {
             (me, true)
