@@ -74,6 +74,7 @@ main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 12px 
 /* ---- a reel's slot ---- */
 .film { padding: 10px 3px; }
 .reel { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.lg-film .reel { max-width: 720px; margin: 0 auto; } /* the Bench's reel: a film's size on a desktop, the full width on a phone */
 
 .steps, .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -305,6 +306,23 @@ table.results tbody tr:nth-child(odd) th { background: #262427; }
 table.results tbody th small { color: var(--dim); font-size: inherit; }
 table.results tr.ref th { color: var(--cyan); }
 table.results td.hl { color: var(--yellow); border-left: 1px solid #6b6453; }
+/* a model of several effort levels: a toggle on its line, its levels under it, set in */
+button.disc { width: 16px; padding: 0; margin: 0 4px 0 -2px; font: inherit; color: var(--yellow); background: none; border: 0; cursor: pointer; }
+button.disc::before { content: "\25B8"; }
+button.disc[aria-expanded="true"]::before { content: "\25BE"; }
+table.results tr.sub th { padding-left: 24px; }
+table.results tr.sub th, table.results tr.sub td { border-top: 0; }
+/* chips over a chart or a table: which of its rows it shows; a table showing more than ten scrolls, its header kept */
+.chips { margin-bottom: 6px; }
+.scroll.capped { overflow-y: auto; }
+/* a trading session's page: its net worth line and its trade log, a long one scrolling under its header */
+.chart polyline.worth { fill: none; stroke: var(--yellow); stroke-width: 2; }
+.trade-log { max-height: 480px; overflow-y: auto; }
+.trade-log thead th { position: sticky; top: 0; z-index: 2; background: #1b1813; }
+table.trades td.buy { color: var(--green); }
+table.trades td.sell { color: var(--orange); }
+table.trades td.wrap, table.trades th:nth-child(3) { text-align: left; }
+.scroll.capped thead th { position: sticky; top: 0; z-index: 2; background: #1b1813; }
 /* a sortable column's header: the sorted one carries its arrow */
 th[data-sort] { position: relative; cursor: pointer; }
 th[data-sort][aria-sort]::after { position: absolute; right: 1px; bottom: 1px; color: var(--yellow); font-size: 16px; line-height: 1; }

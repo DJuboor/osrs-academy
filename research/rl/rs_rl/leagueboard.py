@@ -113,6 +113,16 @@ def tool_calls(trial: pathlib.Path) -> int | None:
     return None if t is None else sum(len(step.get("tool_calls") or []) for step in t.get("steps", []))
 
 
+def runtime(result: dict) -> float | None:
+    """The wall seconds a trial's agent ran (Harbor's agent_execution), None without both ends: an agent that hands
+    back early shows here."""
+    run = result.get("agent_execution") or {}
+    try:
+        return round((datetime.datetime.fromisoformat(run["finished_at"]) - datetime.datetime.fromisoformat(run["started_at"])).total_seconds(), 1)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def tokens(trial: pathlib.Path, agent: str, ran: dict) -> dict:
     """A session's tokens: input (every prompt token, cached and cache writes in it), cached (cache reads), cache_write
     and output, from Harbor's agent result ([ran]), its trajectory's totals where the result has none; the cache writes
@@ -162,6 +172,7 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[
             "tokens": tokens(trial, agent, ctx),
             "reward": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
             "tool_calls": tool_calls(trial),
+            "runtime_s": runtime(r),
         })
     return found
 
@@ -338,7 +349,8 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
         for s in (mine[e] for e in es):
             row |= {"model": s["model"], "effort": s["effort"], "agent": s["agent"]} | ({"stale": True} if s["stale"] else {})
             row.setdefault("sessions", []).append({"task": task, "job": s["job"], "fingerprint": s["fingerprint"], "tokens": s["tokens"],
-                                                   "cost_usd": cost(s["tokens"], s["model"], prices), "tool_calls": s["tool_calls"]})
+                                                   "cost_usd": cost(s["tokens"], s["model"], prices), "tool_calls": s["tool_calls"],
+                                                   "runtime_s": s["runtime_s"]})
         row["tasks"][task] = combined(task, [cells[e] | {"job": mine[e]["job"]} for e in es])
     return sha
 
@@ -408,8 +420,8 @@ def released(bench: pathlib.Path) -> dict[str, str]:
 
 
 def named(rows: list[dict], bench: pathlib.Path) -> None:
-    """Each row's usage and names as the site shows them, in place: its sessions' mean cost, tokens in and out and tool
-    calls (None where no session has one); a Bench row's model's lab, title and release date (models.json); a
+    """Each row's usage and names as the site shows them, in place: its sessions' mean cost, tokens in and out, tool
+    calls and runtime (None where no session has one); a Bench row's model's lab, title and release date (models.json); a
     checkpoint's release version (releases.json beside the Bench: "<run>/<update>" for the row "<run>-<update>")."""
     path = bench / "models.json"
     doc = json.loads(path.read_text()) if path.is_file() else {"models": {}, "labs": {}}
@@ -425,6 +437,7 @@ def named(rows: list[dict], bench: pathlib.Path) -> None:
         row["tokens_in"] = mean([(s.get("tokens") or {}).get("input") for s in ss], 0)
         row["tokens_out"] = mean([(s.get("tokens") or {}).get("output") for s in ss], 0)
         row["tool_calls"] = mean([s.get("tool_calls") for s in ss], 1)
+        row["runtime_s"] = mean([s.get("runtime_s") for s in ss], 0)
         entry = models.get(str(row.get("model") or "").split("/")[-1]) if row.get("kind") == "bench" else None
         if entry:
             row |= {"lab": entry["lab"], "lab_name": doc["labs"][entry["lab"]]["name"]} | {k: entry[k] for k in ("title", "released") if k in entry}

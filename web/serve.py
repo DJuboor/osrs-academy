@@ -87,6 +87,7 @@ log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 # the released RL checkpoints by version: beside this file in the image, the tree's own here
 RELEASES = (HERE / "releases.json", HERE.parent / "research/rl/league/releases.json")
+TRADES = HERE / "trades"  # a trading session's trace by its job (research/rl/rs_rl/tradetrace.py): /bench/trades?job=
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/rl": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
@@ -165,41 +166,41 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
 # the Bench's tasks in their groups, as the board orders its columns and the task cards show them: the sixteen fights in
 # four, then the four trading tasks (ECONOMY: rated apart, their mean the board's `economy`, never in the mean). A task's
 # key (league.json's, and its icon's name: /sprite/task/<key>.png), its name, the card's line, and its hover card's how
-# it is measured, whether it gives partial credit and who it plays against (research/rl/league/bench/guide.md)
-PVP, SEEDS = "every other bot and the hidden panel", "the same seeds as every other bot, score against score"
+# it is measured, whether it gives partial credit (yes or no, and how) and who it plays against
+# (research/rl/league/bench/<task>/instruction.md and guide.md)
+PVP, SEEDS = "every bot and a hidden panel", "same seeds as every bot"
 TASK_GROUPS = (
-    ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "1v1, both sides in one kit", "win rate", "no: a draw is half a win", PVP),
+    ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "1v1, both sides in one kit", "win rate", (False, "a draw counts half"), PVP),
                   ("duel-byok", "Free-kit Duel Arena", "kit under 1M, 10M or unlimited; pure, zerker or main",
-                   "win rate", "no: a draw is half a win", PVP),
-                  ("fight-pit", "Fight Pit", "placement, four in the pit", "win rate: of each two, the one that lasted longer",
-                   "yes: placement among four", "three at a time of " + PVP),
-                  ("bounty-hunter", "Bounty Hunter", "wins", "win rate", "no: without a kill, the more damage wins", PVP),
-                  ("wilderness", "Wilderness", "wins", "win rate", "no: without a kill, the more damage wins", PVP),
-                  ("fist-of-guthix", "Fist of Guthix", "points a game", "win rate; charges for and against", "no: the more charges win", PVP))),
-    ("Solo PvE", (("jad", "Fight Caves", "waves to Jad, faster for a kill", "Jad kills, ticks to a kill, waves cleared",
-                   "yes: waves cleared and Jad's hitpoints taken", SEEDS),
-                  ("graardor", "Graardor", "kills an hour", "kills an hour, damage a tick", "yes: the share of the boss taken", SEEDS),
-                  ("zilyana", "Zilyana", "kills an hour", "kills an hour, damage a tick", "yes: the share of the boss taken", SEEDS),
-                  ("zuk", "Inferno", "waves to Zuk, faster for a kill", "Zuk kills, ticks to a kill, waves cleared",
-                   "yes: waves cleared and Zuk's hitpoints taken", SEEDS))),
-    ("Team PvP", (("clan-wars", "Clan Wars", "wins; team of 20", "win rate; fighters left standing",
-                   "no: the last clan standing, else more fighters left", "every other bot's clan of 20"),
-                  ("castle-wars", "Castle Wars", "wins, then captures; team of 20", "win rate; captures for and against",
-                   "no: more captures win, then standards taken", "every other bot's team of 20"),
-                  ("stealing-creation", "Stealing Creation", "wins, then points; team of 20", "win rate; points for and against",
-                   "no: more points win", "every other bot's team of 20"))),
-    ("Team PvE", (("corp", "Corp", "kills, team of four", "kills an hour, damage a tick", "yes: the share of the Beast taken", SEEDS),
-                  ("kalphite-king", "Kalphite King", "kills, team of four", "kills an hour, damage a tick", "yes: the share of the King taken", SEEDS),
-                  ("rise-of-the-six", "Rise of the Six", "kills, team of four", "kills an hour, damage a tick",
-                   "yes: the share of the brothers taken", SEEDS))),
-    ("Economy", (("flip", "Flipping", "net worth after seven days, from 10M", "return: net worth at the end over the start's",
-                  "yes: the return itself", SEEDS),
-                 ("merch", "Merching", "net worth after a price shock, news a day ahead", "return over three days, one item shocked",
-                  "yes: the return itself", SEEDS),
+                   "win rate", (False, "a draw counts half"), PVP),
+                  ("fight-pit", "Fight Pit", "placement, four in the pit", "win rate: the longer-lasting of each two",
+                   (True, "placement among four"), "three at a time from " + PVP),
+                  ("bounty-hunter", "Bounty Hunter", "wins", "win rate", (False, "no kill: more damage wins"), PVP),
+                  ("wilderness", "Wilderness", "wins", "win rate", (False, "no kill: more damage wins"), PVP),
+                  ("fist-of-guthix", "Fist of Guthix", "points a game", "win rate, charge margin", (False, "more charges win"), PVP))),
+    ("Solo PvE", (("jad", "Fight Caves", "waves to Jad, faster for a kill", "Jad kills, kill time, waves cleared",
+                   (True, "waves cleared, Jad's hitpoints taken"), SEEDS),
+                  ("graardor", "Graardor", "kills an hour", "kills an hour, damage a tick", (True, "share of the boss's hitpoints taken"), SEEDS),
+                  ("zilyana", "Zilyana", "kills an hour", "kills an hour, damage a tick", (True, "share of the boss's hitpoints taken"), SEEDS),
+                  ("zuk", "Inferno", "waves to Zuk, faster for a kill", "Zuk kills, kill time, waves cleared",
+                   (True, "waves cleared, Zuk's hitpoints taken"), SEEDS))),
+    ("Team PvP", (("clan-wars", "Clan Wars", "wins; team of 20", "win rate, fighters left",
+                   (False, "last clan standing, else most left"), "every bot's clan of 20"),
+                  ("castle-wars", "Castle Wars", "wins, then captures; team of 20", "win rate, capture margin",
+                   (False, "more captures win, then standards taken"), "every bot's team of 20"),
+                  ("stealing-creation", "Stealing Creation", "wins, then points; team of 20", "win rate, points margin",
+                   (False, "more points win"), "every bot's team of 20"))),
+    ("Team PvE", (("corp", "Corp", "kills, team of four", "kills an hour, damage a tick", (True, "share of the Beast's hitpoints taken"), SEEDS),
+                  ("kalphite-king", "Kalphite King", "kills, team of four", "kills an hour, damage a tick", (True, "share of the King's hitpoints taken"), SEEDS),
+                  ("rise-of-the-six", "Rise of the Six", "kills, team of four", "kills an hour, damage a tick", (True, "share of the brothers' hitpoints taken"), SEEDS))),
+    ("Economy", (("flip", "Flipping", "net worth after seven days, from 10M", "net worth gained in 7 days",
+                  (True, "every coin gained counts"), SEEDS),
+                 ("merch", "Merching", "net worth after a price shock, news a day ahead", "net worth gained in 3 days through a shock",
+                  (True, "every coin gained counts"), SEEDS),
                  ("source", "Sourcing", "an order of 4 to 6 items in two days, under the ask",
-                  "the order's cost at the backstop ask over what was spent", "yes: each missing unit at twice the ask", SEEDS),
+                  "what it paid against the ask", (True, "a missing unit costs twice the ask"), SEEDS),
                  ("craft", "Crafting", "net worth after three days of buying, making and selling, from 20M",
-                  "return: net worth at the end over the start's", "yes: the return itself", SEEDS))),
+                  "net worth gained in 3 days", (True, "every coin gained counts"), SEEDS))),
 )
 ECONOMY = "Economy"
 LOGOS = {"claude": "/static/logos/claude.svg"}  # a model family (in its id) -> its maker's logo, as the results show it
@@ -990,7 +991,8 @@ def reel(url: str, name: str) -> str:
 
 
 def released(root: Path | None, board: dict) -> str:
-    """The RL model page's releases, newest first: each of our released checkpoints (the board's `releases`) by version,
+    """The RL model page's releases, newest first (each row its age, data-age: the page's Latest shows the five
+    newest): each of our released checkpoints (the board's `releases`) by version,
     its run, its Bench mean where the board rated it (only the latest is; the column sorts) and, for one whose files the site serves (the release directory's
     index.json, research/rl/rs_rl/release.py), its download with size and licence, card, scores and sums; the card,
     scores and sums are /research/view pages, the file the proxy's."""
@@ -1013,9 +1015,9 @@ def released(root: Path | None, board: dict) -> str:
     mean = lambda n: (f'<td data-v="{rated[n]["headline"]:.1f}">{round(rated[n]["headline"])}</td>' if n in rated
                       else f'<td class="dim" data-tip>{tip("Not on this Bench", "Only the latest release is rated.")}-</td>')
     rows = "".join(
-        f'<tr{' id="model"' if n == newest else ""}><th scope="row">{logo({"kind": "reference"})}{f"RL v{e(versions[n])}" if versions[n] else "RL"}</th>'
+        f'<tr{' id="model"' if n == newest else ""} data-age="{i}"><th scope="row">{logo({"kind": "reference"})}{f"RL v{e(versions[n])}" if versions[n] else "RL"}</th>'
         f'<td><code>{e(n)}</code></td>{mean(n)}<td class="wrap">{files(models[n]) if n in models else "-"}</td></tr>'
-        for n in order)
+        for i, n in enumerate(order))
     return ('<div class="scroll"><table class="results releases"><thead><tr><th scope="col">Release</th><th scope="col">Checkpoint</th>'
             f'<th scope="col" data-sort>Bench mean</th><th scope="col">Files</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
@@ -1308,13 +1310,45 @@ def shade(v: float, values: list[float], low_best: bool = False) -> str:
     return f"g{round(5 * (1 - x if low_best else x))}"
 
 
-def name_cell(r: dict, board: dict) -> str:
+def name_cell(r: dict, board: dict, group: str = "", sub: bool = False) -> str:
     """A row's model cell: its logo, its name and, for a Bench model, its effort level, its hover card the model's lab
-    and the agent its sessions ran in."""
+    and the agent its sessions ran in. A model's shown line of several effort levels ([group], by_model) has a toggle
+    that opens them and names no level; a level under it ([sub]) names its own, the agent's default where none was set."""
     e = html.escape
-    effort = f' <small>{e(r["effort"])}</small>' if r.get("kind") == "bench" and r.get("effort") else ""
+    level = r.get("effort") or ("default" if sub else "")
+    effort = f' <small>{e(level)}</small>' if r.get("kind") == "bench" and level and not group else ""
     card = tip(e(r["lab_name"]), e(f'in {r["agent"]}') if r.get("agent") else "") if r.get("kind") == "bench" and r.get("lab_name") else ""
-    return f'<th scope="row"{" data-tip" if card else ""}>{card}{logo(r)}{e(row_name(r, board))}{effort}</th>'
+    toggle = f'<button type="button" class="disc" aria-expanded="false" aria-label="Effort levels" data-group="{e(group)}"></button>' if group else ""
+    return f'<th scope="row"{" data-tip" if card else ""}>{card}{toggle}{logo(r)}{e(row_name(r, board))}{effort}</th>'
+
+
+def fought(r: dict) -> bool:
+    """Whether a row played a fight: one of the trading tasks alone has no mean."""
+    trading = trading_tasks()
+    return not r.get("tasks") or any(t not in trading for t in r["tasks"])
+
+
+def by_model(rows: list[dict]) -> list[tuple[dict, list[dict]]]:
+    """The rows with each Bench model's effort levels as one, in the rows' order: (the line shown, its levels best first;
+    none for a model of one level, or a row of ours or the panel). The merge rule: the line shown is the level with the
+    highest mean (a level that played no fight has none, so it ranks after any that did); each figure it lacks (a
+    task's rating, Economy, cost, runtime) is the next level's that has it. So a model whose fights and trading tasks
+    were run at different levels shows both on one line, each from the level that played it."""
+    groups: dict = {}
+    for r in rows:
+        groups.setdefault(r["model"] if r.get("kind") == "bench" and r.get("model") else id(r), []).append(r)
+    out = []
+    for levels in groups.values():
+        if len(levels) == 1:
+            out.append((levels[0], []))
+            continue
+        levels = sorted(levels, key=lambda r: (fought(r), r["headline"]), reverse=True)
+        shown = dict(levels[0])
+        for r in levels[1:]:
+            shown |= {k: v for k, v in r.items() if shown.get(k) is None}
+        shown["tasks"] = {k: v for r in reversed(levels) for k, v in r.get("tasks", {}).items()}
+        out.append((shown, levels))
+    return out
 
 
 def tip(title: str, *lines: str | tuple[str, str]) -> str:
@@ -1331,18 +1365,24 @@ def task_meta() -> dict[str, tuple]:
 
 def task_tip(key: str) -> str:
     """A task's hover card: its name, how it is measured, whether it gives partial credit and who it plays against."""
-    e, (_, name, _, measured, partial, against) = html.escape, task_meta()[key]
-    return tip(e(name), ("Measured", e(measured)), ("Partial credit", e(partial)), ("Against", e(against)))
+    e, (_, name, _, measured, (partial, how), against) = html.escape, task_meta()[key]
+    return tip(e(name), ("Measured", e(measured)), ("Partial credit", f'{"✓" if partial else "✗"} {e(how)}'), ("Against", e(against)))
 
 
 def results_table(board: dict, rows: list[dict], empty: str) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
     green by where it stands in its column, Economy then the mean last. A task's header and a cell each carry a hover card (the task;
     the rating, its interval, sessions where a model has several, games and win share); a header sorts the rows by its column (data-v, site.js).
-    Where a row has an economy headline (the trading tasks' mean), one Economy column follows the mean: the four trading
-    tasks are one test on the page, each task's rating in the cell's card."""
+    Where a row has an economy headline (the trading tasks' mean), one Economy column (headed by the coins) follows the
+    mean: the four trading tasks are one test on the page, each task's rating in the cell's card. A model of several
+    effort levels is one line (by_model), its levels under it, hidden until its toggle opens them. A release's row
+    carries its age among the table's releases (0 the newest, data-age; an unreleased checkpoint's past any), which
+    the RL model page's Latest reads."""
     e = html.escape
     order, trading = task_order(), trading_tasks()
+    version = lambda r: r.get("version") or board.get("releases", {}).get(r["name"], "")  # noqa: E731
+    newest = sorted({v for r in rows if r.get("kind") == "reference" and (v := version(r))}, key=lambda v: [int(x) for x in v.split(".") if x.isdigit()], reverse=True)
+    age = lambda r: "" if r.get("kind") != "reference" else f' data-age="{newest.index(v) if (v := version(r)) in newest else len(newest)}"'  # noqa: E731
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or [t for t in order if t not in trading]
     fights, trades = [t for t in tasks if t not in trading], [t for t in tasks if t in trading]
     meta = task_meta()
@@ -1366,12 +1406,16 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
         run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
         return f'<td class="{shade(x["rating"], cols[t])}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
 
+    def watch(x: dict) -> str:  # a trading task's session with a trace: its link
+        job = next((j for v in x.get("sessions", []) if (j := v.get("job", "")) and REPLAY_ID.fullmatch(j) and (TRADES / f"{j}.json").is_file()), "")
+        return f' <a href="/bench/trades?{e(urlencode({"job": job}))}">Watch</a>' if job else ""
+
     def economy(r: dict) -> str:
         if not economies:
             return ""
         if r.get("economy") is None:
             return '<td class="dim">-</td>'
-        each = [(e(meta[t][1]), str(round(x["rating"]))) for t in trades if (x := r.get("tasks", {}).get(t)) and "status" not in x]
+        each = [(e(meta[t][1]), str(round(x["rating"])) + watch(x)) for t in trades if (x := r.get("tasks", {}).get(t)) and "status" not in x]
         return f'<td class="hl {shade(r["economy"], economies)}" data-v="{r["economy"]:.1f}" data-tip>{tip("Economy", "Trading tasks, mean rating", *each)}{round(r["economy"])}</td>'
 
     def mean(r: dict) -> str:  # a row that played no fight (the trading tasks only) has no mean
@@ -1380,13 +1424,43 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
         card = tip("Mean", span(r["headline"], r.get("headline_lo", r["headline"]), r.get("headline_hi", r["headline"])))
         return f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td>'
 
-    def row(r: dict) -> str:
-        return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}'
-                f'{"".join(cell(r, t) for t in fights)}{economy(r)}{mean(r)}</tr>')
-    body = "".join(row(r) for r in rows) or f'<tr><td colspan="{len(fights) + 2 + bool(economies)}" class="dim lg-empty">{e(empty)}</td></tr>'
-    eco_head = '<th scope="col" data-sort>Economy</th>' if economies else ""
+    def row(r: dict, group: str = "", of: str = "") -> str:
+        cls = " ".join(c for c in ("" if r.get("kind") == "bench" else "ref", "sub" if of else "") if c)
+        return (f'<tr{f' class="{cls}"' if cls else ""}{age(r)}{f' data-grp="{e(group)}"' if group else ""}{f' data-of="{e(of)}" hidden' if of else ""}>'
+                f'{name_cell(r, board, group, bool(of))}{"".join(cell(r, t) for t in fights)}{economy(r)}{mean(r)}</tr>')
+    body = "".join(row(shown, shown["model"] if levels else "") + "".join(row(r, of=shown["model"]) for r in levels)
+                   for shown, levels in by_model(rows)) or f'<tr><td colspan="{len(fights) + 2 + bool(economies)}" class="dim lg-empty">{e(empty)}</td></tr>'
+    eco_head = (f'<th scope="col" data-sort data-tip>{tip("Economy", "Trading tasks, mean rating")}'
+                '<img src="/sprite/task/flip.png" alt="Economy" width="36" height="32"></th>') if economies else ""
     return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>{head(fights)}'
             f'{eco_head}<th scope="col" data-sort aria-sort="descending">Mean</th></tr></thead><tbody>{body}</tbody></table></div>')
+
+
+def trades_page(job: str) -> tuple[str, str] | None:
+    """A trading session's page (/bench/trades?job=): its model and task, its net worth each game hour (site.js draws
+    it) and its trade log, from its trace (TRADES/<job>.json: its bot replayed on a public practice seed); None
+    without one."""
+    f = TRADES / f"{job}.json"
+    if not REPLAY_ID.fullmatch(job) or not f.is_file():
+        return None
+    e, d = html.escape, json.loads(f.read_text())
+    name = task_meta()[d["task"]][1]
+    model = model_title(d["model"]) + (f' {d["effort"]}' if d.get("effort") else "")
+    when = lambda m: f"Day {int(m // 1440) + 1} {int(m % 1440 // 60):02d}:{int(m % 60):02d}"  # noqa: E731
+    rows = "".join(f'<tr><td>{when(m)}</td><td class="{side}">{side}</td><td class="wrap">{e(item)}</td><td>{n:,}</td><td>{price:,}</td><td>{e(other)}</td></tr>'
+                   for m, side, item, n, price, other in d["trades"]) or '<tr><td colspan="6" class="dim lg-empty">No trades.</td></tr>'
+    data = json.dumps({"worth": d["worth"], "days": d["days"]}).replace("</", "<\\/")
+    body = (f'<section class="hero small lg-hero"><h1>{e(name)}</h1><p class="lead">{e(model)}</p>'
+            f'<p class="dim lg-ver">{e(d["said"])} · {len(d["trades"]):,} trade{"" if len(d["trades"]) == 1 else "s"} · practice seed {d["seed"] + 1}</p></section>'
+            '<section class="panel lg-panel"><h2 class="lg-title">Net worth</h2>'
+            '<div class="chart" id="ch-worth" role="img" aria-label="Net worth by game day"></div>'
+            '<p class="dim lg-key">The handed-in bot on a public practice seed. Ratings: private seeds.</p></section>'
+            '<section class="panel lg-panel"><h2 class="lg-title">Trades</h2><div class="scroll trade-log"><table class="results trades"><thead><tr>'
+            '<th scope="col">Game time</th><th scope="col">Side</th><th scope="col">Item</th><th scope="col">Amount</th><th scope="col">Price</th>'
+            f'<th scope="col">With</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            '<p class="row"><a class="btn quiet" href="/bench#results">Back to Bench</a></p></section>'
+            f'<script type="application/json" id="worth-data">{data}</script>')
+    return f"{name}: {model}", body
 
 
 def tokens(n: float | None) -> str:
@@ -1395,33 +1469,41 @@ def tokens(n: float | None) -> str:
 
 
 def usage_table(board: dict) -> str:
-    """The Bench's models by their headline with what a session cost them: dollars at list prices, tokens in and out and
-    tool calls, each a mean over its sessions; the headline greener higher, the cost greener cheaper."""
+    """The Bench's models by their headline with what a session cost them: dollars at list prices, tokens in and out,
+    tool calls and the wall time the agent ran, each a mean over its sessions; the headline greener higher, the cost
+    greener cheaper. A model of several effort levels is one line, its levels under it (by_model)."""
     e = html.escape
     rows = [r for r in bench_rows(board) if r.get("kind") == "bench"]
-    means, costs = [r["headline"] for r in rows], [r["cost_usd"] for r in rows if r.get("cost_usd") is not None]
+    means, costs = [r["headline"] for r in rows if fought(r)], [r["cost_usd"] for r in rows if r.get("cost_usd") is not None]
 
-    def row(r: dict) -> str:
-        c = r.get("cost_usd")
-        return (f'<tr>{name_cell(r, board)}<td class="{shade(r["headline"], means)}">{round(r["headline"])}</td>'
+    def row(r: dict, group: str = "", of: str = "") -> str:
+        c, t = r.get("cost_usd"), r.get("runtime_s")
+        mean = f'<td class="{shade(r["headline"], means)}">{round(r["headline"])}</td>' if fought(r) else '<td class="dim">-</td>'
+        return (f'<tr{' class="sub"' if of else ""}{f' data-grp="{e(group)}"' if group else ""}{f' data-of="{e(of)}" hidden' if of else ""}>'
+                f'{name_cell(r, board, group, bool(of))}{mean}'
                 f'<td class="{shade(c, costs, low_best=True) if c is not None else "dim"}">{"-" if c is None else f"${c:.2f}"}</td>'
                 f'<td>{tokens(r.get("tokens_in"))} / {tokens(r.get("tokens_out"))}</td>'
-                f'<td>{"-" if r.get("tool_calls") is None else round(r["tool_calls"])}</td></tr>')
-    body = "".join(row(r) for r in rows) or '<tr><td colspan="5" class="dim lg-empty">No sessions yet.</td></tr>'
+                f'<td>{"-" if r.get("tool_calls") is None else round(r["tool_calls"])}</td>'
+                f'<td{"" if t is not None else ' class="dim"'}>{"-" if t is None else f"{t / 60:.0f} min"}</td></tr>')
+    body = "".join(row(shown, shown["model"] if levels else "") + "".join(row(r, of=shown["model"]) for r in levels)
+                   for shown, levels in by_model(rows)) or '<tr><td colspan="6" class="dim lg-empty">No sessions yet.</td></tr>'
     return ('<div class="scroll"><table class="results usage"><thead><tr><th scope="col">Model</th><th scope="col">Mean</th>'
-            '<th scope="col">Avg cost / session</th><th scope="col">Avg tokens in / out</th><th scope="col">Avg tool calls</th></tr></thead>'
-            f'<tbody>{body}</tbody></table></div>')
+            '<th scope="col">Avg cost / session</th><th scope="col">Avg tokens in / out</th><th scope="col">Avg tool calls</th>'
+            f'<th scope="col">Avg runtime</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def chart_data(board: dict) -> str:
-    """The charts' points as JSON for the page (site.js draws them at the panel's width): each Bench model's name, logo
-    (without one, its lab: the disc's colour), headline with its interval, mean cost a session and release date, and the baseline's and our newest release's on
+    """The charts' points as JSON for the page (site.js draws them at the panel's width): each Bench model's effort level
+    that played the fights (a mean to plot), its name, logo (without one, its lab: the disc's colour), headline with its
+    interval, mean cost a session, release date and whether it is its model's best level (the charts' Best: by_model's
+    line shown), and the baseline's and our newest release's on
     the board as reference lines. Safe inside a script element."""
     rows = bench_rows(board)
+    best = {id(levels[0] if levels else shown) for shown, levels in by_model(rows)}
     points = [{"name": row_name(r, board) + (f' {r["effort"]}' if r.get("effort") else ""), "logo": next((LOGOS[f] for f in LOGOS if f in str(r.get("model", "")).lower()), ""),
                "lab": r.get("lab") if r.get("lab") in LABS else "",
                "headline": r["headline"], "lo": r.get("headline_lo", r["headline"]), "hi": r.get("headline_hi", r["headline"]),
-               "cost": r.get("cost_usd"), "released": r.get("released")} for r in rows if r.get("kind") == "bench"]
+               "cost": r.get("cost_usd"), "released": r.get("released"), "best": id(r) in best} for r in rows if r.get("kind") == "bench" and fought(r)]
     ours = [r for r in rows if r.get("kind") == "reference"]
     newest = max(ours, key=lambda r: [int(x) for x in row_name(r, board)[4:].split(".") if x.isdigit()], default=None)
     refs = [{"name": row_name(r, board), "headline": r["headline"], "kind": r["kind"]} for r in rows if r.get("kind") == "panel" or r is newest]
@@ -1637,6 +1719,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.renderer(path[5:])
             if path.startswith("/download/"):
                 return self.download(path[10:])
+            if path == "/bench/trades":
+                doc = trades_page(q.get("job", ""))
+                return self.page("trades", doc=doc) if doc else self.page("missing", 404)
             if path.startswith("/research/view/"):
                 doc = research_view(self.research, path[15:])
                 return self.page("research", doc=doc) if doc else self.page("missing", 404)

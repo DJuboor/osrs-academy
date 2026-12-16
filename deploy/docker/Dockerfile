@@ -137,6 +137,7 @@ COPY web/serve.py ./
 COPY web/pages ./pages
 COPY web/static ./static
 COPY web/credits.json web/league.json ./
+COPY web/trades ./trades
 COPY research/rl/league/releases.json ./releases.json
 EXPOSE 7850
 USER nobody

@@ -17,7 +17,8 @@ def trial(jobs, job, task, model, effort, tokens=(0, 0, 0), bot=True, ran=True):
     (t / "result.json").write_text(json.dumps({
         "task_name": task, "config": {"agent": {"name": "claude-code", "model_name": model, "kwargs": {"reasoning_effort": effort}}},
         "agent_result": {"n_input_tokens": tokens[0], "n_cache_tokens": tokens[1], "n_output_tokens": tokens[2]} if ran else None,
-        "verifier_result": {"rewards": {"reward": 900.0}}}))
+        "verifier_result": {"rewards": {"reward": 900.0}},
+        "agent_execution": {"started_at": "2026-12-16T16:06:26.763638Z", "finished_at": "2026-12-16T16:17:59.971459Z"}}))
 
 
 def test_a_row_is_a_model_at_an_effort_level_with_every_session_it_finished_a_task(tmp_path):
@@ -149,16 +150,16 @@ def test_a_row_says_its_usage_its_models_release_and_a_released_checkpoints_vers
         "claude-opus-5-5": {"lab": "anthropic", "title": "Claude Opus 5.5", "input": 4.0, "output": 20.0, "released": "2026-09-22"}}}))
     (bench.parent / "releases.json").write_text(json.dumps({"r39-v8k-s1/u00150": "1.1.0"}))
     s = sessions(tmp_path / "jobs")[("anthropic/claude-opus-5-5@max", "jad")][0]
-    assert s["tool_calls"] == 3
+    assert s["tool_calls"] == 3 and s["runtime_s"] == 693.2  # the agent's wall time, Harbor's agent_execution
     rows = [{"name": "m", "kind": "bench", "model": "anthropic/claude-opus-5-5", "sessions": [
-                {"tokens": {"input": 1000, "output": 50}, "cost_usd": 1.0, "tool_calls": 3},
-                {"tokens": {"input": 3000, "output": 150}, "cost_usd": 2.0, "tool_calls": None}]},
+                {"tokens": {"input": 1000, "output": 50}, "cost_usd": 1.0, "tool_calls": 3, "runtime_s": 600.0},
+                {"tokens": {"input": 3000, "output": 150}, "cost_usd": 2.0, "tool_calls": None, "runtime_s": 900.0}]},
             {"name": "r39-v8k-s1-u00150", "kind": "reference"}, {"name": "r39-v8-s1-u00550", "kind": "reference"}]
     # When the board names its rows
     lb.named(rows, bench)
     # Then a row's usage is its sessions' means, a model says its lab, title and release, and a released checkpoint its version
-    assert {k: rows[0][k] for k in ("cost_usd", "tokens_in", "tokens_out", "tool_calls", "released", "lab", "lab_name", "title")} == {
-        "cost_usd": 1.5, "tokens_in": 2000, "tokens_out": 100, "tool_calls": 3, "released": "2026-09-22", "lab": "anthropic",
+    assert {k: rows[0][k] for k in ("cost_usd", "tokens_in", "tokens_out", "tool_calls", "runtime_s", "released", "lab", "lab_name", "title")} == {
+        "cost_usd": 1.5, "tokens_in": 2000, "tokens_out": 100, "tool_calls": 3, "runtime_s": 750, "released": "2026-09-22", "lab": "anthropic",
         "lab_name": "Anthropic", "title": "Claude Opus 5.5"}
     assert rows[1]["version"] == "1.1.0" and "version" not in rows[2] and rows[1]["cost_usd"] is None
     assert lb.released(bench) == {"r39-v8k-s1-u00150": "1.1.0"}

@@ -839,7 +839,8 @@
       "output": 133811
      },
      "cost_usd": 3.5329,
-     "tool_calls": 95
+     "tool_calls": 95,
+     "runtime_s": 1379.7
     },
     {
      "task": "duel-kits",
@@ -851,7 +852,8 @@
       "output": 123219
      },
      "cost_usd": 2.8835,
-     "tool_calls": 83
+     "tool_calls": 83,
+     "runtime_s": 1179.1
     },
     {
      "task": "duel-kits",
@@ -863,7 +865,8 @@
       "output": 83562
      },
      "cost_usd": 1.7583,
-     "tool_calls": 62
+     "tool_calls": 62,
+     "runtime_s": 1291.0
     },
     {
      "task": "jad",
@@ -875,7 +878,8 @@
       "output": 92142
      },
      "cost_usd": 1.9891,
-     "tool_calls": 72
+     "tool_calls": 72,
+     "runtime_s": 1501.3
     },
     {
      "task": "jad",
@@ -887,7 +891,8 @@
       "output": 100060
      },
      "cost_usd": 2.3901,
-     "tool_calls": 75
+     "tool_calls": 75,
+     "runtime_s": 1491.0
     },
     {
      "task": "jad",
@@ -899,7 +904,8 @@
       "output": 102181
      },
      "cost_usd": 2.3608,
-     "tool_calls": 67
+     "tool_calls": 67,
+     "runtime_s": 1381.9
     },
     {
      "task": "duel-byok",
@@ -911,7 +917,8 @@
       "output": 104682
      },
      "cost_usd": 2.561,
-     "tool_calls": 86
+     "tool_calls": 86,
+     "runtime_s": 1221.3
     },
     {
      "task": "duel-byok",
@@ -923,7 +930,8 @@
       "output": 121211
      },
      "cost_usd": 2.4296,
-     "tool_calls": 73
+     "tool_calls": 73,
+     "runtime_s": 1399.8
     },
     {
      "task": "duel-byok",
@@ -935,7 +943,8 @@
       "output": 123485
      },
      "cost_usd": 2.812,
-     "tool_calls": 78
+     "tool_calls": 78,
+     "runtime_s": 1355.3
     },
     {
      "task": "fight-pit",
@@ -947,7 +956,8 @@
       "output": 109684
      },
      "cost_usd": 2.3209,
-     "tool_calls": 65
+     "tool_calls": 65,
+     "runtime_s": 1307.7
     },
     {
      "task": "fight-pit",
@@ -959,7 +969,8 @@
       "output": 103643
      },
      "cost_usd": 2.1278,
-     "tool_calls": 62
+     "tool_calls": 62,
+     "runtime_s": 1382.0
     },
     {
      "task": "fight-pit",
@@ -971,7 +982,8 @@
       "output": 100627
      },
      "cost_usd": 2.1065,
-     "tool_calls": 65
+     "tool_calls": 65,
+     "runtime_s": 1256.6
     },
     {
      "task": "bounty-hunter",
@@ -983,7 +995,8 @@
       "output": 113284
      },
      "cost_usd": 2.8136,
-     "tool_calls": 86
+     "tool_calls": 86,
+     "runtime_s": 1428.1
     },
     {
      "task": "bounty-hunter",
@@ -995,7 +1008,8 @@
       "output": 102863
      },
      "cost_usd": 2.2994,
-     "tool_calls": 68
+     "tool_calls": 68,
+     "runtime_s": 1444.5
     },
     {
      "task": "bounty-hunter",
@@ -1007,7 +1021,8 @@
       "output": 108757
      },
      "cost_usd": 2.4617,
-     "tool_calls": 68
+     "tool_calls": 68,
+     "runtime_s": 1295.3
     },
     {
      "task": "wilderness",
@@ -1019,7 +1034,8 @@
       "output": 99600
      },
      "cost_usd": 2.3086,
-     "tool_calls": 74
+     "tool_calls": 74,
+     "runtime_s": 1516.6
     },
     {
      "task": "wilderness",
@@ -1031,7 +1047,8 @@
       "output": 73573
      },
      "cost_usd": 1.62,
-     "tool_calls": 64
+     "tool_calls": 64,
+     "runtime_s": 1526.8
     },
     {
      "task": "wilderness",
@@ -1043,7 +1060,8 @@
       "output": 91766
      },
      "cost_usd": 2.1419,
-     "tool_calls": 71
+     "tool_calls": 71,
+     "runtime_s": 1447.3
     },
     {
      "task": "castle-wars",
@@ -1055,7 +1073,8 @@
       "output": 108103
      },
      "cost_usd": 2.8856,
-     "tool_calls": 114
+     "tool_calls": 114,
+     "runtime_s": 1435.6
     },
     {
      "task": "castle-wars",
@@ -1067,7 +1086,8 @@
       "output": 69830
      },
      "cost_usd": 1.454,
-     "tool_calls": 59
+     "tool_calls": 59,
+     "runtime_s": 1578.2
     },
     {
      "task": "castle-wars",
@@ -1079,7 +1099,8 @@
       "output": 69863
      },
      "cost_usd": 1.5576,
-     "tool_calls": 62
+     "tool_calls": 62,
+     "runtime_s": 1649.7
     },
     {
      "task": "fist-of-guthix",
@@ -1091,7 +1112,8 @@
       "output": 106232
      },
      "cost_usd": 2.332,
-     "tool_calls": 66
+     "tool_calls": 66,
+     "runtime_s": 1427.7
     },
     {
      "task": "fist-of-guthix",
@@ -1103,7 +1125,8 @@
       "output": 107520
      },
      "cost_usd": 2.0788,
-     "tool_calls": 59
+     "tool_calls": 59,
+     "runtime_s": 1381.7
     },
     {
      "task": "fist-of-guthix",
@@ -1115,7 +1138,8 @@
       "output": 128127
      },
      "cost_usd": 2.3004,
-     "tool_calls": 56
+     "tool_calls": 56,
+     "runtime_s": 1168.7
     },
     {
      "task": "stealing-creation",
@@ -1127,7 +1151,8 @@
       "output": 91585
      },
      "cost_usd": 2.2442,
-     "tool_calls": 74
+     "tool_calls": 74,
+     "runtime_s": 1419.7
     },
     {
      "task": "stealing-creation",
@@ -1139,7 +1164,8 @@
       "output": 91548
      },
      "cost_usd": 2.056,
-     "tool_calls": 68
+     "tool_calls": 68,
+     "runtime_s": 1429.3
     },
     {
      "task": "stealing-creation",
@@ -1151,7 +1177,8 @@
       "output": 68735
      },
      "cost_usd": 1.5322,
-     "tool_calls": 59
+     "tool_calls": 59,
+     "runtime_s": 1557.3
     },
     {
      "task": "graardor",
@@ -1163,7 +1190,8 @@
       "output": 128625
      },
      "cost_usd": 2.719,
-     "tool_calls": 71
+     "tool_calls": 71,
+     "runtime_s": 1110.7
     },
     {
      "task": "graardor",
@@ -1175,7 +1203,8 @@
       "output": 106906
      },
      "cost_usd": 2.4254,
-     "tool_calls": 72
+     "tool_calls": 72,
+     "runtime_s": 1459.0
     },
     {
      "task": "graardor",
@@ -1187,7 +1216,8 @@
       "output": 113886
      },
      "cost_usd": 2.7222,
-     "tool_calls": 85
+     "tool_calls": 85,
+     "runtime_s": 1086.4
     },
     {
      "task": "zilyana",
@@ -1199,7 +1229,8 @@
       "output": 119794
      },
      "cost_usd": 2.8638,
-     "tool_calls": 86
+     "tool_calls": 86,
+     "runtime_s": 1316.5
     },
     {
      "task": "zilyana",
@@ -1211,7 +1242,8 @@
       "output": 131342
      },
      "cost_usd": 2.7856,
-     "tool_calls": 73
+     "tool_calls": 73,
+     "runtime_s": 1241.9
     },
     {
      "task": "zilyana",
@@ -1223,7 +1255,8 @@
       "output": 129650
      },
      "cost_usd": 3.0498,
-     "tool_calls": 82
+     "tool_calls": 82,
+     "runtime_s": 1262.8
     },
     {
      "task": "corp",
@@ -1235,7 +1268,8 @@
       "output": 110825
      },
      "cost_usd": 2.5211,
-     "tool_calls": 84
+     "tool_calls": 84,
+     "runtime_s": 1534.9
     },
     {
      "task": "corp",
@@ -1247,7 +1281,8 @@
       "output": 99088
      },
      "cost_usd": 2.1932,
-     "tool_calls": 72
+     "tool_calls": 72,
+     "runtime_s": 1362.1
     },
     {
      "task": "corp",
@@ -1259,7 +1294,8 @@
       "output": 105399
      },
      "cost_usd": 2.1481,
-     "tool_calls": 64
+     "tool_calls": 64,
+     "runtime_s": 1334.9
     },
     {
      "task": "zuk",
@@ -1271,7 +1307,8 @@
       "output": 128566
      },
      "cost_usd": 3.2808,
-     "tool_calls": 80
+     "tool_calls": 80,
+     "runtime_s": 1608.8
     },
     {
      "task": "zuk",
@@ -1283,7 +1320,8 @@
       "output": 118170
      },
      "cost_usd": 2.7734,
-     "tool_calls": 83
+     "tool_calls": 83,
+     "runtime_s": 1365.6
     },
     {
      "task": "zuk",
@@ -1295,7 +1333,8 @@
       "output": 107767
      },
      "cost_usd": 2.4819,
-     "tool_calls": 69
+     "tool_calls": 69,
+     "runtime_s": 1467.9
     },
     {
      "task": "kalphite-king",
@@ -1307,7 +1346,8 @@
       "output": 126358
      },
      "cost_usd": 2.6661,
-     "tool_calls": 72
+     "tool_calls": 72,
+     "runtime_s": 1235.2
     },
     {
      "task": "kalphite-king",
@@ -1319,7 +1359,8 @@
       "output": 102133
      },
      "cost_usd": 2.3042,
-     "tool_calls": 66
+     "tool_calls": 66,
+     "runtime_s": 1503.2
     },
     {
      "task": "kalphite-king",
@@ -1331,7 +1372,8 @@
       "output": 80270
      },
      "cost_usd": 1.8303,
-     "tool_calls": 57
+     "tool_calls": 57,
+     "runtime_s": 1463.0
     },
     {
      "task": "rise-of-the-six",
@@ -1343,7 +1385,8 @@
       "output": 98971
      },
      "cost_usd": 2.1382,
-     "tool_calls": 61
+     "tool_calls": 61,
+     "runtime_s": 1360.5
     },
     {
      "task": "rise-of-the-six",
@@ -1355,7 +1398,8 @@
       "output": 77790
      },
      "cost_usd": 1.6983,
-     "tool_calls": 59
+     "tool_calls": 59,
+     "runtime_s": 1477.6
     },
     {
      "task": "rise-of-the-six",
@@ -1367,7 +1411,8 @@
       "output": 92975
      },
      "cost_usd": 2.0107,
-     "tool_calls": 58
+     "tool_calls": 58,
+     "runtime_s": 1626.1
     },
     {
      "task": "clan-wars",
@@ -1379,7 +1424,8 @@
       "output": 79694
      },
      "cost_usd": 1.6266,
-     "tool_calls": 61
+     "tool_calls": 61,
+     "runtime_s": 1418.6
     },
     {
      "task": "clan-wars",
@@ -1391,7 +1437,8 @@
       "output": 69101
      },
      "cost_usd": 1.5385,
-     "tool_calls": 56
+     "tool_calls": 56,
+     "runtime_s": 1397.7
     },
     {
      "task": "clan-wars",
@@ -1403,7 +1450,8 @@
       "output": 46338
      },
      "cost_usd": 0.9648,
-     "tool_calls": 37
+     "tool_calls": 37,
+     "runtime_s": 1392.4
     }
    ],
    "headline": 1365.5,
@@ -1413,6 +1461,7 @@
    "tokens_in": 8889329,
    "tokens_out": 102153,
    "tool_calls": 70.4,
+   "runtime_s": 1393,
    "lab": "anthropic",
    "lab_name": "Anthropic",
    "title": "Claude Sonnet 5.5",
@@ -2196,7 +2245,8 @@
       "output": 41491
      },
      "cost_usd": 1.6162,
-     "tool_calls": 37
+     "tool_calls": 37,
+     "runtime_s": 1079.5
     },
     {
      "task": "duel-kits",
@@ -2208,7 +2258,8 @@
       "output": 63552
      },
      "cost_usd": 2.7968,
-     "tool_calls": 69
+     "tool_calls": 69,
+     "runtime_s": 1220.1
     },
     {
      "task": "duel-kits",
@@ -2220,7 +2271,8 @@
       "output": 77121
      },
      "cost_usd": 3.5893,
-     "tool_calls": 82
+     "tool_calls": 82,
+     "runtime_s": 1100.7
     },
     {
      "task": "jad",
@@ -2232,7 +2284,8 @@
       "output": 64424
      },
      "cost_usd": 3.0677,
-     "tool_calls": 70
+     "tool_calls": 70,
+     "runtime_s": 1183.5
     },
     {
      "task": "jad",
@@ -2244,7 +2297,8 @@
       "output": 63753
      },
      "cost_usd": 2.9608,
-     "tool_calls": 61
+     "tool_calls": 61,
+     "runtime_s": 1199.9
     },
     {
      "task": "jad",
@@ -2256,7 +2310,8 @@
       "output": 68119
      },
      "cost_usd": 3.2141,
-     "tool_calls": 76
+     "tool_calls": 76,
+     "runtime_s": 1363.6
     },
     {
      "task": "duel-byok",
@@ -2268,7 +2323,8 @@
       "output": 81787
      },
      "cost_usd": 3.5812,
-     "tool_calls": 70
+     "tool_calls": 70,
+     "runtime_s": 1050.6
     },
     {
      "task": "duel-byok",
@@ -2280,7 +2336,8 @@
       "output": 92253
      },
      "cost_usd": 4.0642,
-     "tool_calls": 75
+     "tool_calls": 75,
+     "runtime_s": 1056.3
     },
     {
      "task": "duel-byok",
@@ -2292,7 +2349,8 @@
       "output": 110660
      },
      "cost_usd": 4.7152,
-     "tool_calls": 79
+     "tool_calls": 79,
+     "runtime_s": 1294.9
     },
     {
      "task": "fight-pit",
@@ -2304,7 +2362,8 @@
       "output": 58081
      },
      "cost_usd": 2.4794,
-     "tool_calls": 63
+     "tool_calls": 63,
+     "runtime_s": 1255.3
     },
     {
      "task": "fight-pit",
@@ -2316,7 +2375,8 @@
       "output": 44726
      },
      "cost_usd": 2.0205,
-     "tool_calls": 51
+     "tool_calls": 51,
+     "runtime_s": 1062.7
     },
     {
      "task": "fight-pit",
@@ -2328,7 +2388,8 @@
       "output": 50989
      },
      "cost_usd": 2.1452,
-     "tool_calls": 51
+     "tool_calls": 51,
+     "runtime_s": 1012.6
     },
     {
      "task": "bounty-hunter",
@@ -2340,7 +2401,8 @@
       "output": 60073
      },
      "cost_usd": 2.5875,
-     "tool_calls": 58
+     "tool_calls": 58,
+     "runtime_s": 780.3
     },
     {
      "task": "bounty-hunter",
@@ -2352,7 +2414,8 @@
       "output": 71847
      },
      "cost_usd": 3.4931,
-     "tool_calls": 79
+     "tool_calls": 79,
+     "runtime_s": 1116.8
     },
     {
      "task": "bounty-hunter",
@@ -2364,7 +2427,8 @@
       "output": 73218
      },
      "cost_usd": 3.77,
-     "tool_calls": 77
+     "tool_calls": 77,
+     "runtime_s": 1068.5
     },
     {
      "task": "wilderness",
@@ -2376,7 +2440,8 @@
       "output": 63349
      },
      "cost_usd": 2.9237,
-     "tool_calls": 60
+     "tool_calls": 60,
+     "runtime_s": 1223.2
     },
     {
      "task": "wilderness",
@@ -2388,7 +2453,8 @@
       "output": 61973
      },
      "cost_usd": 2.5414,
-     "tool_calls": 52
+     "tool_calls": 52,
+     "runtime_s": 1352.9
     },
     {
      "task": "wilderness",
@@ -2400,7 +2466,8 @@
       "output": 62190
      },
      "cost_usd": 2.702,
-     "tool_calls": 60
+     "tool_calls": 60,
+     "runtime_s": 1233.5
     },
     {
      "task": "castle-wars",
@@ -2412,7 +2479,8 @@
       "output": 30276
      },
      "cost_usd": 1.2402,
-     "tool_calls": 30
+     "tool_calls": 30,
+     "runtime_s": 1510.8
     },
     {
      "task": "castle-wars",
@@ -2424,7 +2492,8 @@
       "output": 49161
      },
      "cost_usd": 2.1878,
-     "tool_calls": 53
+     "tool_calls": 53,
+     "runtime_s": 1407.4
     },
     {
      "task": "castle-wars",
@@ -2436,7 +2505,8 @@
       "output": 46927
      },
      "cost_usd": 2.1428,
-     "tool_calls": 58
+     "tool_calls": 58,
+     "runtime_s": 1254.7
     },
     {
      "task": "fist-of-guthix",
@@ -2448,7 +2518,8 @@
       "output": 78475
      },
      "cost_usd": 3.1438,
-     "tool_calls": 60
+     "tool_calls": 60,
+     "runtime_s": 1087.9
     },
     {
      "task": "fist-of-guthix",
@@ -2460,7 +2531,8 @@
       "output": 72252
      },
      "cost_usd": 2.6148,
-     "tool_calls": 43
+     "tool_calls": 43,
+     "runtime_s": 1224.3
     },
     {
      "task": "fist-of-guthix",
@@ -2472,7 +2544,8 @@
       "output": 89688
      },
      "cost_usd": 4.0401,
-     "tool_calls": 59
+     "tool_calls": 59,
+     "runtime_s": 1119.8
     },
     {
      "task": "stealing-creation",
@@ -2484,7 +2557,8 @@
       "output": 55385
      },
      "cost_usd": 2.2856,
-     "tool_calls": 49
+     "tool_calls": 49,
+     "runtime_s": 1144.3
     },
     {
      "task": "stealing-creation",
@@ -2496,7 +2570,8 @@
       "output": 40272
      },
      "cost_usd": 1.7491,
-     "tool_calls": 44
+     "tool_calls": 44,
+     "runtime_s": 1334.2
     },
     {
      "task": "stealing-creation",
@@ -2508,7 +2583,8 @@
       "output": 62004
      },
      "cost_usd": 3.3581,
-     "tool_calls": 81
+     "tool_calls": 81,
+     "runtime_s": 1242.0
     },
     {
      "task": "graardor",
@@ -2520,7 +2596,8 @@
       "output": 45123
      },
      "cost_usd": 1.8874,
-     "tool_calls": 51
+     "tool_calls": 51,
+     "runtime_s": 1292.9
     },
     {
      "task": "graardor",
@@ -2532,7 +2609,8 @@
       "output": 67248
      },
      "cost_usd": 3.3481,
-     "tool_calls": 81
+     "tool_calls": 81,
+     "runtime_s": 825.1
     },
     {
      "task": "graardor",
@@ -2544,7 +2622,8 @@
       "output": 61356
      },
      "cost_usd": 2.5691,
-     "tool_calls": 65
+     "tool_calls": 65,
+     "runtime_s": 968.6
     },
     {
      "task": "zilyana",
@@ -2556,7 +2635,8 @@
       "output": 71071
      },
      "cost_usd": 3.1388,
-     "tool_calls": 70
+     "tool_calls": 70,
+     "runtime_s": 1082.0
     },
     {
      "task": "zilyana",
@@ -2568,7 +2648,8 @@
       "output": 71479
      },
      "cost_usd": 3.1605,
-     "tool_calls": 66
+     "tool_calls": 66,
+     "runtime_s": 920.7
     },
     {
      "task": "zilyana",
@@ -2580,7 +2661,8 @@
       "output": 58249
      },
      "cost_usd": 2.5964,
-     "tool_calls": 51
+     "tool_calls": 51,
+     "runtime_s": 1172.1
     },
     {
      "task": "corp",
@@ -2592,7 +2674,8 @@
       "output": 33492
      },
      "cost_usd": 1.4289,
-     "tool_calls": 40
+     "tool_calls": 40,
+     "runtime_s": 1095.0
     },
     {
      "task": "corp",
@@ -2604,7 +2687,8 @@
       "output": 50907
      },
      "cost_usd": 2.0042,
-     "tool_calls": 44
+     "tool_calls": 44,
+     "runtime_s": 955.6
     },
     {
      "task": "corp",
@@ -2616,7 +2700,8 @@
       "output": 42874
      },
      "cost_usd": 1.7725,
-     "tool_calls": 47
+     "tool_calls": 47,
+     "runtime_s": 1182.9
     },
     {
      "task": "zuk",
@@ -2628,7 +2713,8 @@
       "output": 73566
      },
      "cost_usd": 3.2059,
-     "tool_calls": 66
+     "tool_calls": 66,
+     "runtime_s": 1315.6
     },
     {
      "task": "zuk",
@@ -2640,7 +2726,8 @@
       "output": 58210
      },
      "cost_usd": 2.4183,
-     "tool_calls": 47
+     "tool_calls": 47,
+     "runtime_s": 1300.6
     },
     {
      "task": "zuk",
@@ -2652,7 +2739,8 @@
       "output": 46062
      },
      "cost_usd": 1.898,
-     "tool_calls": 47
+     "tool_calls": 47,
+     "runtime_s": 1162.6
     },
     {
      "task": "kalphite-king",
@@ -2664,7 +2752,8 @@
       "output": 56542
      },
      "cost_usd": 2.7128,
-     "tool_calls": 64
+     "tool_calls": 64,
+     "runtime_s": 1132.7
     },
     {
      "task": "kalphite-king",
@@ -2676,7 +2765,8 @@
       "output": 48358
      },
      "cost_usd": 1.7443,
-     "tool_calls": 34
+     "tool_calls": 34,
+     "runtime_s": 1041.7
     },
     {
      "task": "kalphite-king",
@@ -2688,7 +2778,8 @@
       "output": 36948
      },
      "cost_usd": 1.5148,
-     "tool_calls": 38
+     "tool_calls": 38,
+     "runtime_s": 1316.5
     },
     {
      "task": "rise-of-the-six",
@@ -2700,7 +2791,8 @@
       "output": 61935
      },
      "cost_usd": 2.8355,
-     "tool_calls": 53
+     "tool_calls": 53,
+     "runtime_s": 1340.6
     },
     {
      "task": "rise-of-the-six",
@@ -2712,7 +2804,8 @@
       "output": 56426
      },
      "cost_usd": 2.3587,
-     "tool_calls": 52
+     "tool_calls": 52,
+     "runtime_s": 1048.0
     },
     {
      "task": "rise-of-the-six",
@@ -2724,7 +2817,8 @@
       "output": 61860
      },
      "cost_usd": 2.4955,
-     "tool_calls": 49
+     "tool_calls": 49,
+     "runtime_s": 1184.1
     },
     {
      "task": "clan-wars",
@@ -2736,7 +2830,8 @@
       "output": 55168
      },
      "cost_usd": 2.204,
-     "tool_calls": 48
+     "tool_calls": 48,
+     "runtime_s": 1186.9
     },
     {
      "task": "clan-wars",
@@ -2748,7 +2843,8 @@
       "output": 45745
      },
      "cost_usd": 2.0357,
-     "tool_calls": 56
+     "tool_calls": 56,
+     "runtime_s": 1213.0
     },
     {
      "task": "clan-wars",
@@ -2760,7 +2856,8 @@
       "output": 50625
      },
      "cost_usd": 2.2312,
-     "tool_calls": 53
+     "tool_calls": 53,
+     "runtime_s": 1219.6
     }
    ],
    "headline": 1352.8,
@@ -2770,6 +2867,7 @@
    "tokens_in": 4898003,
    "tokens_out": 60152,
    "tool_calls": 57.7,
+   "runtime_s": 1165,
    "lab": "anthropic",
    "lab_name": "Anthropic",
    "title": "Claude Opus 5.5",
@@ -3303,7 +3401,8 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "tool_calls": null
+   "tool_calls": null,
+   "runtime_s": null
   },
   {
    "name": "claude-haiku-5-5@max",
@@ -3890,7 +3989,8 @@
       "output": 75624
      },
      "cost_usd": 0.3504,
-     "tool_calls": 36
+     "tool_calls": 36,
+     "runtime_s": 407.7
     },
     {
      "task": "jad",
@@ -3902,7 +4002,8 @@
       "output": 86355
      },
      "cost_usd": 0.4218,
-     "tool_calls": 39
+     "tool_calls": 39,
+     "runtime_s": 831.3
     },
     {
      "task": "duel-byok",
@@ -3914,7 +4015,8 @@
       "output": 81576
      },
      "cost_usd": 0.3217,
-     "tool_calls": 30
+     "tool_calls": 30,
+     "runtime_s": 904.4
     },
     {
      "task": "fight-pit",
@@ -3926,7 +4028,8 @@
       "output": 79913
      },
      "cost_usd": 0.3576,
-     "tool_calls": 34
+     "tool_calls": 34,
+     "runtime_s": 877.0
     },
     {
      "task": "bounty-hunter",
@@ -3938,7 +4041,8 @@
       "output": 84081
      },
      "cost_usd": 0.4659,
-     "tool_calls": 44
+     "tool_calls": 44,
+     "runtime_s": 541.7
     },
     {
      "task": "wilderness",
@@ -3950,7 +4054,8 @@
       "output": 80945
      },
      "cost_usd": 0.386,
-     "tool_calls": 44
+     "tool_calls": 44,
+     "runtime_s": 753.1
     },
     {
      "task": "castle-wars",
@@ -3962,7 +4067,8 @@
       "output": 47326
      },
      "cost_usd": 0.1354,
-     "tool_calls": 19
+     "tool_calls": 19,
+     "runtime_s": 867.3
     },
     {
      "task": "fist-of-guthix",
@@ -3974,7 +4080,8 @@
       "output": 87592
      },
      "cost_usd": 0.2951,
-     "tool_calls": 30
+     "tool_calls": 30,
+     "runtime_s": 491.3
     },
     {
      "task": "stealing-creation",
@@ -3986,7 +4093,8 @@
       "output": 84240
      },
      "cost_usd": 0.3501,
-     "tool_calls": 38
+     "tool_calls": 38,
+     "runtime_s": 1265.4
     },
     {
      "task": "graardor",
@@ -3998,7 +4106,8 @@
       "output": 80778
      },
      "cost_usd": 0.3672,
-     "tool_calls": 40
+     "tool_calls": 40,
+     "runtime_s": 776.1
     },
     {
      "task": "zilyana",
@@ -4010,7 +4119,8 @@
       "output": 79883
      },
      "cost_usd": 0.3485,
-     "tool_calls": 36
+     "tool_calls": 36,
+     "runtime_s": 398.6
     },
     {
      "task": "corp",
@@ -4022,7 +4132,8 @@
       "output": 74410
      },
      "cost_usd": 0.2656,
-     "tool_calls": 31
+     "tool_calls": 31,
+     "runtime_s": 739.3
     },
     {
      "task": "zuk",
@@ -4034,7 +4145,8 @@
       "output": 48941
      },
      "cost_usd": 0.1056,
-     "tool_calls": 13
+     "tool_calls": 13,
+     "runtime_s": 310.4
     },
     {
      "task": "kalphite-king",
@@ -4046,7 +4158,8 @@
       "output": 81627
      },
      "cost_usd": 0.3186,
-     "tool_calls": 32
+     "tool_calls": 32,
+     "runtime_s": 665.7
     },
     {
      "task": "rise-of-the-six",
@@ -4058,7 +4171,8 @@
       "output": 63733
      },
      "cost_usd": 0.2391,
-     "tool_calls": 28
+     "tool_calls": 28,
+     "runtime_s": 573.8
     },
     {
      "task": "clan-wars",
@@ -4070,7 +4184,8 @@
       "output": 67993
      },
      "cost_usd": 0.3754,
-     "tool_calls": 35
+     "tool_calls": 35,
+     "runtime_s": 836.1
     }
    ],
    "headline": 878.5,
@@ -4080,6 +4195,7 @@
    "tokens_in": 2813374,
    "tokens_out": 75314,
    "tool_calls": 33.1,
+   "runtime_s": 702,
    "lab": "anthropic",
    "lab_name": "Anthropic",
    "title": "Claude Haiku 5.5",
@@ -4520,6 +4636,7 @@
    "tokens_in": null,
    "tokens_out": null,
    "tool_calls": null,
+   "runtime_s": null,
    "version": "1.1.0"
   },
   {
@@ -4951,7 +5068,8 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "tool_calls": null
+   "tool_calls": null,
+   "runtime_s": null
   },
   {
    "name": "lagged",
@@ -5476,7 +5594,8 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "tool_calls": null
+   "tool_calls": null,
+   "runtime_s": null
   },
   {
    "name": "sparring",
@@ -5907,7 +6026,8 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "tool_calls": null
+   "tool_calls": null,
+   "runtime_s": null
   },
   {
    "name": "starter",
@@ -6432,7 +6552,8 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "tool_calls": null
+   "tool_calls": null,
+   "runtime_s": null
   },
   {
    "name": "harvester",
@@ -6539,7 +6660,8 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "tool_calls": null
+   "tool_calls": null,
+   "runtime_s": null
   },
   {
    "name": "claude-opus-5-5",
@@ -6690,7 +6812,8 @@
       "cache_write": 47464
      },
      "cost_usd": 0.7774,
-     "tool_calls": 26
+     "tool_calls": 26,
+     "runtime_s": 693.2
     },
     {
      "task": "merch",
@@ -6703,7 +6826,8 @@
       "cache_write": 59363
      },
      "cost_usd": 1.1027,
-     "tool_calls": 37
+     "tool_calls": 37,
+     "runtime_s": 913.7
     },
     {
      "task": "source",
@@ -6716,7 +6840,8 @@
       "cache_write": 48014
      },
      "cost_usd": 0.7622,
-     "tool_calls": 24
+     "tool_calls": 24,
+     "runtime_s": 575.5
     },
     {
      "task": "craft",
@@ -6729,7 +6854,8 @@
       "cache_write": 75000
      },
      "cost_usd": 1.8065,
-     "tool_calls": 65
+     "tool_calls": 65,
+     "runtime_s": 637.8
     }
    ],
    "headline": 0.0,
@@ -6740,6 +6866,7 @@
    "tokens_in": 2023807,
    "tokens_out": 21567,
    "tool_calls": 38.0,
+   "runtime_s": 705,
    "lab": "anthropic",
    "lab_name": "Anthropic",
    "title": "Claude Opus 5.5",
@@ -6895,7 +7022,8 @@
       "cache_write": 12731
      },
      "cost_usd": 0.0882,
-     "tool_calls": 8
+     "tool_calls": 8,
+     "runtime_s": 102.9
     },
     {
      "task": "merch",
@@ -6908,7 +7036,8 @@
       "cache_write": 7886
      },
      "cost_usd": 0.0489,
-     "tool_calls": 6
+     "tool_calls": 6,
+     "runtime_s": 35.4
     },
     {
      "task": "source",
@@ -6921,7 +7050,8 @@
       "cache_write": 26777
      },
      "cost_usd": 0.1517,
-     "tool_calls": 12
+     "tool_calls": 12,
+     "runtime_s": 107.3
     },
     {
      "task": "craft",
@@ -6934,7 +7064,8 @@
       "cache_write": 15636
      },
      "cost_usd": 0.098,
-     "tool_calls": 9
+     "tool_calls": 9,
+     "runtime_s": 72.3
     }
    ],
    "headline": 0.0,
@@ -6945,6 +7076,7 @@
    "tokens_in": 244230,
    "tokens_out": 3442,
    "tool_calls": 8.8,
+   "runtime_s": 79,
    "lab": "anthropic",
    "lab_name": "Anthropic",
    "title": "Claude Sonnet 5.5",
@@ -7100,7 +7232,8 @@
       "cache_write": 49322
      },
      "cost_usd": 1.1744,
-     "tool_calls": 13
+     "tool_calls": 13,
+     "runtime_s": 1196.4
     },
     {
      "task": "merch",
@@ -7113,7 +7246,8 @@
       "cache_write": 72439
      },
      "cost_usd": 2.2749,
-     "tool_calls": 23
+     "tool_calls": 23,
+     "runtime_s": 1025.8
     },
     {
      "task": "source",
@@ -7126,7 +7260,8 @@
       "cache_write": 72206
      },
      "cost_usd": 2.1787,
-     "tool_calls": 24
+     "tool_calls": 24,
+     "runtime_s": 1078.7
     },
     {
      "task": "craft",
@@ -7139,7 +7274,8 @@
       "cache_write": 92058
      },
      "cost_usd": 2.7943,
-     "tool_calls": 30
+     "tool_calls": 30,
+     "runtime_s": 1109.5
     }
    ],
    "headline": 0.0,
@@ -7150,6 +7286,7 @@
    "tokens_in": 1514626,
    "tokens_out": 27538,
    "tool_calls": 22.5,
+   "runtime_s": 1103,
    "lab": "anthropic",
    "lab_name": "Anthropic",
    "title": "Claude Fable 5.2",
@@ -7679,7 +7816,8 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "tool_calls": null
+   "tool_calls": null,
+   "runtime_s": null
   },
   {
    "name": "donut",
@@ -8204,7 +8342,8 @@
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
-   "tool_calls": null
+   "tool_calls": null,
+   "runtime_s": null
   }
  ]
 }

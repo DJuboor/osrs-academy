@@ -675,18 +675,53 @@ document.addEventListener('focusin', e => { const el = e.target.closest('[data-t
 addEventListener('scroll', () => tipFor && hideTip(true), { capture: true, passive: true });
 
 // ---- sortable tables: a th[data-sort] sorts its table's rows by its column (each cell's data-v, one without last),
-// highest first, a second click reversed; aria-sort marks the column and its arrow ----
+// highest first, a second click reversed; aria-sort marks the column and its arrow. A model's effort levels (tr.sub)
+// stay under its line (data-grp), in their order ----
 function sortBy(th) {
     const row = th.parentElement, col = [...row.children].indexOf(th), body = th.closest('table').tBodies[0];
     const down = th.getAttribute('aria-sort') !== 'descending';
     for (const o of row.children) o.removeAttribute('aria-sort');
     th.setAttribute('aria-sort', down ? 'descending' : 'ascending');
     const v = tr => { const x = tr.children[col]?.dataset.v; return x == null ? null : Number(x); };
-    const rows = [...body.rows].filter(tr => tr.children.length > col);
+    const rows = [...body.rows].filter(tr => tr.children.length > col && !tr.dataset.of);
     rows.sort((a, b) => { const x = v(a), y = v(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : down ? y - x : x - y; });
-    body.append(...rows);
+    body.append(...rows.flatMap(tr => [tr, ...[...body.rows].filter(s => tr.dataset.grp && s.dataset.of === tr.dataset.grp)]));
 }
 for (const th of document.querySelectorAll('th[data-sort]')) th.tabIndex = 0;
+// a model's toggle opens and shuts its effort levels' rows
+document.addEventListener('click', e => {
+    const b = e.target.closest('button.disc');
+    if (!b) return;
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open);
+    for (const tr of b.closest('tbody').rows) if (tr.dataset.of === b.dataset.group) tr.hidden = !open;
+});
+// chips over a table (Latest: a release's row of the five newest, data-age, and every row without an age; All: every
+// row, ten in view and a scrollbar for the rest) or a chart (Best: each model's best effort level; All: every level)
+const CHIP_ROWS = 10, LATEST = 5;
+const chipRedraw = {};
+function chips() {
+    for (const seg of document.querySelectorAll('.chips[data-for]')) {
+        const target = document.getElementById(seg.dataset.for);
+        const apply = mode => {
+            if (chipRedraw[seg.dataset.for]) return chipRedraw[seg.dataset.for](mode);
+            const wrap = target.querySelector('.scroll') || target, table = target.querySelector('table');
+            if (!table) return;
+            const rows = [...table.tBodies[0].rows];
+            for (const tr of rows) tr.hidden = mode !== 'all' && tr.dataset.age != null && Number(tr.dataset.age) >= LATEST;
+            const shown = rows.filter(tr => !tr.hidden);
+            wrap.classList.toggle('capped', shown.length > CHIP_ROWS);
+            wrap.style.maxHeight = shown.length > CHIP_ROWS ? `${shown[CHIP_ROWS - 1].offsetTop + shown[CHIP_ROWS - 1].offsetHeight + 1}px` : '';
+        };
+        seg.addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            for (const x of seg.children) x.classList.toggle('on', x === b);
+            apply(b.dataset.v);
+        });
+        if (!chipRedraw[seg.dataset.for]) apply($('button.on', seg).dataset.v);
+    }
+}
 document.addEventListener('click', e => { const th = e.target.closest('th[data-sort]'); if (th) sortBy(th); });
 document.addEventListener('keydown', e => { const th = e.target.closest?.('th[data-sort]'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th); } });
 
@@ -808,7 +843,10 @@ function benchCharts() {
     const data = $('#bench-data');
     if (!data) return;
     const d = JSON.parse(data.textContent || '{"points":[],"refs":[]}');
-    const draw = () => { costChart($('#ch-cost'), d); dateChart($('#ch-dates'), d); };
+    const mode = { 'ch-cost': 'best', 'ch-dates': 'best' };
+    const only = id => ({ ...d, points: d.points.filter(p => mode[id] === 'all' || p.best) });
+    const draw = () => { costChart($('#ch-cost'), only('ch-cost')); dateChart($('#ch-dates'), only('ch-dates')); };
+    for (const id of Object.keys(mode)) chipRedraw[id] = m => { mode[id] = m; draw(); };
     draw();
     let wide = innerWidth, timer;
     addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(timer); timer = setTimeout(draw, 150); });
@@ -869,6 +907,42 @@ async function openLadder() {
     msg.textContent = stale(d) || (arenas.length || open.length || done.length || recent.length ? '' : 'No rated matches yet.');
 }
 if (page === 'bench') { benchRuns(); benchCharts(); openLadder(); }
+if (page === 'bench' || page === 'research') chips();
+
+// a trading session's net worth (/bench/trades): coins at each game hour, the start's as a dashed line, a day a tick
+function worthChart() {
+    const box = $('#ch-worth'), data = $('#worth-data');
+    if (!box || !data) return;
+    const d = JSON.parse(data.textContent);
+    const draw = () => {
+        box.textContent = '';
+        const w = Math.max(300, box.clientWidth), h = w < 560 ? 260 : 320, m = { l: 64, r: 16, t: 12, b: 44 };
+        const svg = node(box, 'svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}` });
+        const ys = d.worth.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.1 || hi * 0.01 || 1;
+        const y0 = lo - pad, y1 = hi + pad, x1 = d.days * 24;
+        const X = v => m.l + v / x1 * (w - m.l - m.r), Y = v => m.t + (y1 - v) / (y1 - y0) * (h - m.t - m.b);
+        const short = v => Math.abs(v) >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : Math.abs(v) >= 1e3 ? `${Math.round(v / 1e3)}k` : String(Math.round(v));
+        const grid = node(svg, 'g', { class: 'grid' });
+        for (let i = 0; i <= 4; i++) {
+            const v = y0 + (y1 - y0) * i / 4;
+            node(grid, 'line', { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v) });
+            node(svg, 'text', { class: 'tick', x: m.l - 6, y: Y(v) + 5, 'text-anchor': 'end' }, short(v));
+        }
+        for (let day = 0; day <= d.days; day++) {
+            node(grid, 'line', { x1: X(day * 24), x2: X(day * 24), y1: m.t, y2: h - m.b });
+            if (day < d.days) node(svg, 'text', { class: 'tick', x: X(day * 24 + 12), y: h - m.b + 18, 'text-anchor': 'middle' }, `Day ${day + 1}`);
+        }
+        node(svg, 'text', { class: 'tick', x: (m.l + w - m.r) / 2, y: h - 6, 'text-anchor': 'middle' }, 'Game time');
+        node(svg, 'line', { class: 'ref', x1: m.l, x2: w - m.r, y1: Y(ys[0]), y2: Y(ys[0]) });
+        node(svg, 'polyline', { class: 'worth', points: d.worth.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ') });
+        const end = d.worth[d.worth.length - 1];
+        node(svg, 'text', { class: 'lbl', x: X(end[0]) - 4, y: Y(end[1]) - 8, 'text-anchor': 'end' }, short(end[1]));
+    };
+    draw();
+    let wide = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; draw(); } });
+}
+if (page === 'trades') worthChart();
 
 // ---- a player's page: every skill with its rank, account value and its top slots, kill counts, collection log, speedruns ----
 async function player() {

@@ -160,10 +160,12 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     html = serve.results_table(board, rows, "none yet")
     # And a column a task by its icon, sortable, its hover card the task: how it is measured, partial credit, who it plays
     # (each label in its own column, so a long line wraps under its text)
-    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Fight Caves</b><span class="kv"><i>Measured</i><span>Jad kills, ticks to a kill, waves cleared</span></span>'
-            '<span class="kv"><i>Partial credit</i><span>yes: waves cleared and Jad&#x27;s hitpoints taken</span></span>'
-            '<span class="kv"><i>Against</i><span>the same seeds as every other bot, score against score</span></span>'
+    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Fight Caves</b><span class="kv"><i>Measured</i><span>Jad kills, kill time, waves cleared</span></span>'
+            '<span class="kv"><i>Partial credit</i><span>✓ waves cleared, Jad&#x27;s hitpoints taken</span></span>'
+            '<span class="kv"><i>Against</i><span>same seeds as every bot</span></span>'
             '</span><img src="/sprite/task/jad.png"') in html
+    # (a task without partial credit says so with a cross, then how it is settled)
+    assert '<i>Partial credit</i><span>✗ a draw counts half</span>' in serve.task_tip("duel-kits")
     assert '<th scope="col" data-sort aria-sort="descending">Mean</th>' in html
     # And a cell its rating shaded in its column, its sort value, and a hover card: the task, rating and interval, games and
     # win share, and the measurement where it is no win rate
@@ -186,8 +188,10 @@ def test_the_economy_headline_is_a_column_beside_the_mean_where_a_row_has_one():
         {"name": "a@max", "kind": "bench", "model": "a", "rank": 1, "headline": 1200, "economy": 1105.4, "tasks": {}},
         {"name": "baseline", "kind": "panel", "headline": 1000, "tasks": {}}]}
     html = serve.results_table(board, serve.bench_rows(board), "none yet")
-    # Then an Economy column comes before the mean, last: the rating where there is one, a dash where there is none
-    assert '<th scope="col" data-sort>Economy</th><th scope="col" data-sort aria-sort="descending">Mean</th>' in html
+    # Then an Economy column, headed by the game's coins and named on hover, comes before the mean, last: the rating where
+    # there is one, a dash where there is none
+    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Economy</b><span>Trading tasks, mean rating</span></span>'
+            '<img src="/sprite/task/flip.png" alt="Economy" width="36" height="32"></th><th scope="col" data-sort aria-sort="descending">Mean</th>') in html
     assert ('data-v="1105.4" data-tip><span class="tip"><b>Economy</b><span>Trading tasks, mean rating</span></span>1105</td>') in html
     # And the trading tasks are one test: no column of their own, each task's rating a line of the Economy cell's card
     board["tasks"] = ["flip", "jad", "source"]
@@ -195,7 +199,8 @@ def test_the_economy_headline_is_a_column_beside_the_mean_where_a_row_has_one():
     table = serve.results_table(board, serve.bench_rows(board), "none yet")
     head = re.findall(r'<th scope="col"[^>]*>(?:<span class="tip"><b>([^<]+)</b>.*?</span>)?(\w*)', table)
     assert [a or b for a, b in head] == ["Model", "Fight Caves", "Economy", "Mean"]
-    assert '<span class="kv"><i>Flipping</i><span>1150</span></span><span class="kv"><i>Sourcing</i><span>1060</span></span>' in table and "/sprite/task/flip.png" not in table
+    assert '<span class="kv"><i>Flipping</i><span>1150</span></span><span class="kv"><i>Sourcing</i><span>1060</span></span>' in table
+    assert "/sprite/task/source.png" not in table and table.count("/sprite/task/flip.png") == 1
     assert '<td class="dim">-</td><td class="hl' in html
     # And a board with no economy headline has no such column
     del board["rows"][0]["economy"]
@@ -220,20 +225,81 @@ def test_the_benchs_usage_and_charts_are_its_rows_means_with_the_baseline_and_ou
     # Given two ranked models with their sessions' means, the baseline and two releases
     board = {"tasks": ["jad"], "releases": {"a-u1": "1.0.0", "b-u2": "1.1.0"}, "rows": [
         {"name": "m@max", "kind": "bench", "model": "anthropic/claude-opus-5-5", "effort": "max", "rank": 1, "headline": 1400, "cost_usd": 2.48,
-         "tokens_in": 4444972, "tokens_out": 56924, "tool_calls": 54.6, "released": "2026-09-22", "sessions": [{}, {}]},
+         "tokens_in": 4444972, "tokens_out": 56924, "tool_calls": 54.6, "runtime_s": 1165, "released": "2026-09-22", "sessions": [{}, {}]},
         {"name": "h@max", "kind": "bench", "model": "anthropic/claude-haiku-5-5", "effort": "max", "rank": 2, "headline": 950, "cost_usd": 0.43,
          "tokens_in": 900, "tokens_out": None, "tool_calls": None, "sessions": [{}]},
         {"name": "baseline", "kind": "panel", "headline": 1000}, {"name": "a-u1", "kind": "reference", "headline": 780, "version": "1.0.0"},
         {"name": "b-u2", "kind": "reference", "headline": 880, "version": "1.1.0"}]}
     usage = serve.usage_table(board)
-    # Then a model's mean, cost, tokens and calls; the cheaper greener
+    # Then a model's mean, cost, tokens, calls and the wall time its agent ran (a dash where unknown); the cheaper greener
     assert "$2.48" in usage and "4.4M / 57k" in usage and ">55<" in usage and "900 / -" in usage
+    assert "<th scope=\"col\">Avg runtime</th>" in usage and "<td>19 min</td>" in usage and '<td class="dim">-</td></tr>' in usage
     assert 'class="g0">$2.48' in usage and 'class="g5">$0.43' in usage
     data = json.loads(serve.chart_data(board))
-    assert [(p["name"], p["cost"], p["released"]) for p in data["points"]] == [("Claude Opus 5.5 max", 2.48, "2026-09-22"), ("Claude Haiku 5.5 max", 0.43, None)]
+    assert [(p["name"], p["cost"], p["released"], p["best"]) for p in data["points"]] == [("Claude Opus 5.5 max", 2.48, "2026-09-22", True), ("Claude Haiku 5.5 max", 0.43, None, True)]
     assert [(r["name"], r["headline"]) for r in data["refs"]] == [("Baseline", 1000), ("RL v1.1.0", 880)]
     assert "No sessions yet." in serve.usage_table({"rows": []}) and json.loads(serve.chart_data({"rows": []})) == {"points": [], "refs": []}
     assert serve.bench_version(board) == "Bench · 2 models · 3 sessions" and serve.latest_release(board) == "1.1.0"
+
+
+def test_a_trading_session_with_a_trace_is_watched_from_its_economy_card(tmp_path, monkeypatch):
+    # Given a model's flipping session traced (research/rl/rs_rl/tradetrace.py) and its sourcing session not
+    monkeypatch.setattr(serve, "TRADES", tmp_path)
+    (tmp_path / "m-flip-1.json").write_text(json.dumps({"job": "m-flip-1", "model": "claude-opus-5-5", "effort": "", "task": "flip", "seed": 0, "days": 7,
+        "worth": [[0, 10_000_000], [168, 11_400_000]], "trades": [[95.0, "buy", "Yew logs", 13000, 410, "bots"]], "said": "+14.00% a run"}))
+    board = {"tasks": ["flip", "source"], "rows": [{"name": "m", "kind": "bench", "model": "claude-opus-5-5", "rank": 1, "headline": 0.0, "economy": 1300,
+        "tasks": {"flip": {"rating": 1568, "sessions": [{"job": "m-flip-1"}]}, "source": {"rating": 1032, "sessions": [{"job": "m-source-1"}]}}}]}
+    table = serve.results_table(board, serve.bench_rows(board), "none")
+    # Then the Economy card links the traced session's page and only that one
+    assert '<i>Flipping</i><span>1568 <a href="/bench/trades?job=m-flip-1">Watch</a></span>' in table and "<i>Sourcing</i><span>1032</span>" in table
+    # And the page names the task and model, says its result on the practice seed, draws its worth and lists each trade
+    title, body = serve.trades_page("m-flip-1")
+    assert title == "Flipping: Claude Opus 5.5" and "+14.00% a run · 1 trade · practice seed 1" in body
+    assert '<td>Day 1 01:35</td><td class="buy">buy</td><td class="wrap">Yew logs</td><td>13,000</td><td>410</td><td>bots</td>' in body
+    assert '<script type="application/json" id="worth-data">{"worth": [[0, 10000000], [168, 11400000]], "days": 7}</script>' in body
+    assert serve.trades_page("m-source-1") is None and serve.trades_page("../league") is None
+
+
+def test_a_models_effort_levels_are_one_line_its_best_mean_with_what_it_lacks_from_the_next_and_the_rest_under_it():
+    # Given one model at max, which fought, and at its default, which only traded, and another model of one level
+    board = {"tasks": ["jad", "flip"], "rows": [
+        {"name": "opus@max", "kind": "bench", "model": "claude-opus-5-5", "effort": "max", "rank": 1, "headline": 1350, "cost_usd": 2.64,
+         "runtime_s": 1165, "tasks": {"jad": {"rating": 1350}}},
+        {"name": "haiku@max", "kind": "bench", "model": "claude-haiku-5-5", "effort": "max", "rank": 2, "headline": 880, "tasks": {"jad": {"rating": 880}}},
+        {"name": "opus", "kind": "bench", "model": "claude-opus-5-5", "effort": "", "rank": 3, "headline": 0.0, "economy": 1375.3, "cost_usd": 1.11,
+         "runtime_s": 705, "tasks": {"flip": {"rating": 1375.3}}}]}
+    rows = serve.bench_rows(board)
+    (shown, levels), (alone, none) = serve.by_model(rows)
+    # Then the line shown is the level with the highest mean, its Economy and trading tasks the default's, its cost its own
+    assert [r["name"] for r in levels] == ["opus@max", "opus"] and alone["name"] == "haiku@max" and none == []
+    assert shown["headline"] == 1350 and shown["economy"] == 1375.3 and shown["cost_usd"] == 2.64 and set(shown["tasks"]) == {"jad", "flip"}
+    # And each table shows it once with a toggle, its levels under it hidden, each naming its own level
+    for html in (serve.results_table(board, rows, "none"), serve.usage_table(board)):
+        assert html.count('<button type="button" class="disc" aria-expanded="false" aria-label="Effort levels" data-group="claude-opus-5-5"></button>') == 1
+        assert html.count('data-of="claude-opus-5-5" hidden>') == 2 and "Claude Opus 5.5 <small>default</small>" in html
+        assert html.index('data-grp="claude-opus-5-5"') < html.index('data-of="claude-opus-5-5"') < html.index("Claude Haiku 5.5")
+    assert '<td class="hl g5" data-v="1375.3" data-tip>' in serve.results_table(board, rows, "none").split('data-of=')[0]
+    # And the charts plot only levels that fought, Best each model's best
+    assert [(p["name"], p["best"]) for p in json.loads(serve.chart_data(board))["points"]] == [("Claude Opus 5.5 max", True), ("Claude Haiku 5.5 max", True)]
+    board["rows"].append({"name": "opus@low", "kind": "bench", "model": "claude-opus-5-5", "effort": "low", "rank": 4, "headline": 900, "tasks": {"jad": {"rating": 900}}})
+    assert [p["best"] for p in json.loads(serve.chart_data(board))["points"]] == [True, False, True]
+
+
+def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base):
+    # The Bench's two charts each have Best (the default) and All; the RL model page's two tables Latest (the default) and All
+    bench, rl = ask(base + "/bench")[2].decode(), ask(base + "/rl")[2].decode()
+    for chart in ("ch-cost", "ch-dates"):
+        assert (f'data-for="{chart}"><button type="button" class="on" data-v="best">Best</button><button type="button" data-v="all">All</button></div>') in bench
+    for table in ("rl-releases", "rl-results"):
+        assert (f'data-for="{table}"><button type="button" class="on" data-v="latest">Latest</button><button type="button" data-v="all">All</button></div>'
+                f'\n  <div id="{table}">') in rl
+    # And each release's row says its age, newest 0, for Latest's five
+    board = {"releases": {"a-u1": "1.0.0", "b-u2": "1.10.0", "c-u3": "1.2.0"}, "rows": [{"name": "b-u2", "kind": "reference", "headline": 900}]}
+    assert re.findall(r'data-age="(\d+)"><th scope="row">.{0,60}RL v([\d.]+)', serve.released(None, board)) == [("0", "1.10.0"), ("1", "1.2.0"), ("2", "1.0.0")]
+    # (in a results table, its age among the table's releases: the newest on the board is 0, an unreleased checkpoint last)
+    board["rows"].append({"name": "d-u4", "kind": "reference", "headline": 800})
+    table = serve.results_table(board, serve.bench_rows(board, every_rl=True), "none")
+    assert '<tr class="ref" data-age="0">' in table and '<tr class="ref" data-age="1">' in table
 
 
 def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_links_its_replays():
@@ -1354,7 +1420,7 @@ def test_the_releases_are_our_versions_newest_first_with_the_served_ones_files(t
     board = {"releases": {"r39-v4p-s2-u01114": "1.0.0", name: "1.1.0"}, "rows": [{"kind": "reference", "name": "r39-v4p-s2-u01114", "headline": 780.2}]}
     table = serve.released(tmp_path, board)
     # Then each is its version, newest first, its mean where rated and the files where served
-    assert table.index("RL v1.1.0") < table.index("RL v1.0.0") and '<td data-v="780.2">780</td>' in table and '<tr id="model">' in table
+    assert table.index("RL v1.1.0") < table.index("RL v1.0.0") and '<td data-v="780.2">780</td>' in table and '<tr id="model" data-age="0">' in table
     # And a release off the board says so on hover; the mean's column sorts
     assert '<td class="dim" data-tip><span class="tip"><b>Not on this Bench</b>' in table and '<th scope="col" data-sort>Bench mean</th>' in table
     assert f'href="/research/files/models/{name}.pt"' in table and table.count(" download>") == 1
