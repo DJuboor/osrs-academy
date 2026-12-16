@@ -992,7 +992,7 @@ class Fast(Trainer):
         if len({o.name for o in self.opps} | ({self.bots.name} if args.bot_play else set())) < len(self.opps) + bool(args.bot_play):
             raise ValueError("--bot-opp: each opponent bot once (and not --bot's)")
         self.frozen += self.opps
-        self.taught = np.arange(self.n) < round(self.n // env.seats * args.bot_teach) * env.seats if args.bot_teach else np.zeros(self.n, bool)
+        self.taught = np.arange(self.n) < round(self.n // (seats := getattr(env, "seats", 2)) * args.bot_teach) * seats if args.bot_teach else np.zeros(self.n, bool)
         self.frozen_at = {f.name: k for k, f in enumerate(self.frozen)}
         if args.lessons and (missing := {o for les in self.course() for o in les["opponents"]} - {BOT, MAXED, BURST, VERSIONS} - set(self.frozen_at)):
             raise ValueError(f"the lessons' opponents need --duel-pool entries named {sorted(missing)}")
@@ -1065,6 +1065,20 @@ class Fast(Trainer):
         self.d = np.array([self.delay(r) for r in range(self.n)], np.int64)
         self.react = Reactions(self.n, len(self.g.heads), self.dev)
         self.prev_done = np.zeros(self.n, bool)
+
+    def stagger(self) -> None:
+        """--stagger: the team games' first games brought to ages spread evenly over their clock, the task's bot playing
+        every seat meanwhile: games that all start together end together, so each update would learn from one moment of
+        the game, and the first 125 updates of 16 steps would never meet its end."""
+        env, clock, bot = self.g.env, self.args.stagger, Bots(self.args.bot or self.args.bot_opp[0], self.args.duel_task, self.g.env.seats)
+        games = self.n // env.seats
+        wait = self.draws.permutation(games) * clock // games  # the ticks each game starts over before it plays on
+        for t in range(int(wait.max())):
+            rows = np.flatnonzero(np.repeat(wait <= t, env.seats))
+            acts = np.zeros((self.n, len(self.g.heads)), np.int32)
+            acts[rows] = bot.act(rows, env.rows, env.masks)
+            acts[::env.seats, 0][wait > t] = -1
+            env.tick(acts)
 
     def delay(self, row: int) -> int:
         """A new fight's delay on [row]: at most the cap its seat's player trained with."""
@@ -2645,6 +2659,8 @@ def parser():
                     "rs_rl.fast.bot_class), the loop's exploiters (rs_rl.cwbots, scbots, clbots, fogbots), each a Frozen side")
     ap.add_argument("--bot-opp-play", type=float, default=0.0, help="the share of games whose other side --bot-opp plays, split evenly among them")
     ap.add_argument("--bot-teach", type=float, default=0.0, help="the share of games (the first ones) whose learner seats --bot labels each tick, for rs_rl.mix's kick TASK=bot")
+    ap.add_argument("--stagger", type=int, default=0, help="Castle Wars, Stealing Creation: the first games begun at ages spread over this many ticks (their clock: 2,000), "
+                    "played there by --bot (else the first --bot-opp), so an update's rows span the whole game (0: every game starts at once)")
     ap.add_argument("--sc-scripted", type=float, default=0.0, help="the share of Stealing Creation games whose red team the kernel plays itself as the live world's bots "
                     "(ScBrains: roles, styles and levels drawn each game; the learner's team blue); 0 none")
     ap.add_argument("--scripted-role", default="", choices=["", "main", "pure", "tank", "ranger", "mage"], help="R24: the kernel's scripted sides in this role (competence drawn)")

@@ -334,6 +334,8 @@ class Player:
         else:
             sub.g.reset(seed)
             sub.begin()
+        if sub.args.stagger:
+            sub.stagger()
 
     def samples(self) -> dict[str, dict]:
         return {t: dict(sub.samples) for t, sub in self.subs.items()}

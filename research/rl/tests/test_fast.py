@@ -1368,6 +1368,21 @@ def test_the_loops_opponent_bots_play_castle_wars_sides_beside_the_teacher_which
 
 
 @kernel
+@pytest.mark.parametrize("task, flags, bot", [("castlewars", ("--cw-seats", "20"), "rs_rl/cwbots.py:Teach"),
+                                              ("stealingcreation", ("--sc-team", "20"), "rs_rl/scbots.py:Teach")])
+def test_staggered_team_games_begin_at_ages_spread_over_the_clock(tmp_path, task, flags, bot):
+    # Given four games of forty, their starts spread over 40 ticks, and a pair's first rows as a reset leaves them
+    tr = trainer(tmp_path, *EGO, "--duel-task", task, *flags, "--duel-agents", "160", "--shaping", "0", "--bot", bot, "--bot-teach", "1", "--stagger", "40")
+    tr.arrange(1)
+    # When the bot has brought them to their ages and the learner takes over for a tick
+    tr.stagger()
+    tr.tick(0)
+    # Then the games are 1, 11, 21 and 31 ticks old, none ended, and the learner's seats are labelled as ever
+    assert sorted(tr.g.info["steps"].reshape(4, 40)[:, 0]) == [1, 11, 21, 31]
+    assert not (tr.term[0] | tr.trunc[0]).any() and tr.roll["taught"][0].any()
+
+
+@kernel
 def test_the_panel_bot_labels_the_taught_rows_of_an_inferno_run_on_their_own_states(tmp_path):
     from rs_rl.fast import FastZuk, parser
     from rs_rl.mix import UNION
