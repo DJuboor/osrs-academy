@@ -197,7 +197,7 @@ class Policy(Player):
     status."""
 
     def __init__(self, name: str, checkpoint: str | pathlib.Path, task: str, device: str = "cuda", cap: float = 0.1):
-        self.name, self.heads = name, len(Schema(task).heads)
+        self.name, self.task, self.heads = name, task, len(Schema(task).heads)
         try:
             import torch
 
@@ -211,6 +211,11 @@ class Policy(Player):
         self.obs = [(e["name"], tuple(e["shape"])) for e in contract["observation"]]
         self.masks = [(h["name"], int(h["n"])) for h in contract["actions"]["heads"]]
         self.device, self.cap, self.gpu = device, cap, device.startswith("cuda")
+
+    def familiar(self) -> str | None:
+        """The familiar the panel's baseline brings to the task (BASELINE_FAMILIARS), so a checkpoint's trips are rated
+        under the same condition as the bots it is rated against."""
+        return BASELINE_FAMILIARS.get(self.task)
 
     @property
     def forkable(self) -> bool:
@@ -511,6 +516,8 @@ GAME_ENVS = ("castle-wars", "stealing-creation", "clan-wars", "fight-pit")
 PARTY_FAMILIARS = ("yak", "unicorn", "tortoise", "bunyip")
 FAMILIARS = {"graardor": ("yak", "unicorn", "titan", "tortoise", "bunyip"), "zilyana": ("yak", "unicorn", "titan", "tortoise", "bunyip"),
              "corp": PARTY_FAMILIARS, "kalphite-king": PARTY_FAMILIARS, "rise-of-the-six": PARTY_FAMILIARS}
+# the familiar each task's panel baseline brings (its familiar()), which a checkpoint (Policy) brings too
+BASELINE_FAMILIARS = {"graardor": "titan", "zilyana": "titan", "corp": "unicorn"}
 
 
 def familiar_of(task: str, player: Player) -> str:
