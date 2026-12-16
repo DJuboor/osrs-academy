@@ -980,7 +980,7 @@ def main(argv: list[str] | None = None) -> None:
         a = argparse.ArgumentParser(prog=f"{CMD} login")
         a.add_argument("--world", default=os.environ.get("OSRS_WORLD", "express"))
         a.add_argument(
-            "--account", help="your account's name: the game's Connect page then offers this machine at once"
+            "--account", help="your account's name; then type the code it prints on the game's Connect page"
         )
         ns = a.parse_args(rest)
         if ns.account:
