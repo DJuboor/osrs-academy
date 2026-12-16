@@ -150,7 +150,7 @@ object Agents {
 
     /** How long an operator's agent (a resident, the harness) stays with no call naming its character: past it, nothing
      *  drives it, and it leaves rather than stand in the world as an AI through every restart. The world's own (byWorld)
-     *  and the players' own AIs stay. */
+     *  stay until a restart, and the players' own AIs through it. */
     const val IDLE_MS = 30 * 60_000L
 
     /** A tool call naming its character ([args]' `player`) as one its agent made at [now]. */
@@ -273,16 +273,16 @@ object Agents {
      *  events numbered on from where they stopped, so its agent's next call carries on. Its password is checked again at
      *  the agent's next `login` (Agents.login). Off the game thread; the login runs in the next tick. */
     internal fun relogin(v: Map<String, Any?>): CompletableFuture<Unit> {
+        // the world's own (the wall's champions, the Group Finder's members, the Ladder's characters) are logged in by what
+        // drives them, which the stop ended: back with no driver, each would stand in the world for good
+        if (v["byWorld"] == true) return CompletableFuture.completedFuture(Unit)
         val name = v["name"].toString()
         val info = GameWorld.authenticator.storageProvider.getAccountInfo(name)
-        // a file kept before it said whose each agent is: the world's own log in with its RL password
-        val world = info.password.isNotEmpty() && core.game.system.SystemManager.getEncryption().checkPassword(platform.rl.Env.PASSWORD, info.password)
         return onGame {
             if (online[name]?.player?.isActive == true || Repository.getPlayerByName(name) != null) return@onGame // in again by itself
             val a = login(name, "", v["skipTutorial"] != false, core.auth.AuthResponse.Success to info)
             (v["seq"] as? Number)?.let { a.log.resume(it.toLong()) }
             (v["key"] as? String)?.let { AgentKeys.restore(name, it) }
-            a.byWorld = v["byWorld"] as? Boolean ?: world
             (v["calledAt"] as? Number)?.let { a.calledAt = it.toLong() }
         }
     }
