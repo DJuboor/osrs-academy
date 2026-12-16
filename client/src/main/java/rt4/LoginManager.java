@@ -1438,6 +1438,7 @@ public class LoginManager {
 		AcademyOsrsUi.tick(); // academy: the academy windows' drawn-frame count, for their hovers
 		AcademyBank.update(); // academy: the bank's buttons at OSRS's places, their selected states
 		AcademyUi.update(); // academy: resizable mode's panels opaque
+		AcademyChatWrap.update(); // academy: long chat lines wrap onto the next line
 		AcademyChat.highlightDialogue(); // academy: the quest helper's dialogue options
 		AcademyWiki.update();
 		AcademyXpOrb.update(); // academy: the XP button lit while drops show
