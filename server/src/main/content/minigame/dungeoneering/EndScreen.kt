@@ -9,8 +9,7 @@ import kotlin.math.roundToInt
  * The end-of-floor screen ("WINterface"): 601's 933, ported to our 761 (Rs601.kt's DG_IFACES), 601's component numbers
  * kept. The world fills it from [FloorXp]: base XP (floor, prestige, their average), the modifier lines in the wiki's
  * order (size, bonus rooms, difficulty, level mod, complexity, guide mode, deaths), the total modifier, total XP and
- * tokens, and the party's names down the side. The titles 601 shows under each name are left out: no source gives how
- * they were awarded. Ready and Leave are asked in the chatbox beside it ([FloorEnd]).
+ * tokens, and the party's names down the side, each with its titles ([Titles]). Ready and Leave are asked in the chatbox beside it ([FloorEnd]).
  */
 object EndScreen {
     const val IFACE = 761
@@ -54,10 +53,16 @@ object EndScreen {
         setInterfaceText(p, "%,d".format(x.prestige), IFACE, PRESTIGE_XP)
         setInterfaceText(p, "%,d".format(x.base), IFACE, BASE_XP)
         val names = d.players.map { it.username }
+        val titles = Titles.of(d)
         for ((i, box) in MEMBERS.withIndex()) {
             setComponentVisibility(p, IFACE, box.first, i >= names.size)
             if (i < names.size) setInterfaceText(p, names[i], IFACE, box.second)
-            for (t in 1..6) setComponentVisibility(p, IFACE, box.second + t, true) // titles: no source
+            val mine = d.players.getOrNull(i)?.let { titles[it.name] }.orEmpty()
+            for (t in 1..6) {
+                val title = mine.getOrNull(t - 1)
+                setComponentVisibility(p, IFACE, box.second + t, title == null)
+                if (title != null) setInterfaceText(p, title.second.tag + title.first, IFACE, box.second + t)
+            }
         }
         ask(p, d)
     }
