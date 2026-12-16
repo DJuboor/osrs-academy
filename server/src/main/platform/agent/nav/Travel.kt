@@ -545,6 +545,8 @@ object Nav {
                 }
                 e.before?.invoke(player)
                 if (!click(e)) {
+                    // an open-then-climb crossing someone left open (a trapdoor): its open form offers the second click now
+                    if (e.then != null && thenForm(e) != null) { sent = true; return }
                     fail(player, e.crossing)
                     return replan(LegReport(e.toString(), "failed", "its ${if (e.click.npc) "NPC" else "object"} (${e.click.id}) is not at ${e.click.x},${e.click.y} now"))
                 }
@@ -557,10 +559,8 @@ object Nav {
             if (e.click.npc && legTicks % 8 == 0 && !moving() && !player.locks.isMovementLocked && player.interfaceManager.opened == null && player.dialogueInterpreter.dialogue == null) click(e)
             // the second click of an open-then-climb crossing: once the object on that spot offers it, use it
             if (e.then != null && !thenSent && !moving()) {
-                val c = e.click
-                val at = inCopy(c.x, c.y, c.z)
-                val obj = RegionManager.getRegionChunk(at).getObjects(at.x and 7, at.y and 7)
-                    .firstOrNull { it != null && it.isRenderable && it.location.x == at.x && it.location.y == at.y && (it.getChild(player) ?: it).interaction.options.any { o -> o != null && o.name.equals(e.then, true) } } // the form this player is shown (a varbit child: an opened trapdoor)
+                val at = inCopy(e.click.x, e.click.y, e.click.z)
+                val obj = thenForm(e)
                 if (obj != null) {
                     val index = (obj.getChild(player) ?: obj).interaction.options.indexOfFirst { it != null && it.name.equals(e.then, true) }
                     platform.agent.Agents.inject(Packet.SceneryAction(player, index, obj.id, at.x, at.y))
@@ -579,6 +579,14 @@ object Nav {
                 if (door != null && e.click.option == "Slash") { if (legTicks % 4 == 0 && !player.locks.isMovementLocked) click(e); return }
                 if (door == null || legTicks % 4 == 0) walkTo(to)
             }
+        }
+
+        /** The object on [e]'s tile that offers its second click ([Edge.then]), in the form this player is shown (a varbit
+         *  child: an opened trapdoor), or null. */
+        fun thenForm(e: Edge): core.game.node.scenery.Scenery? {
+            val at = inCopy(e.click.x, e.click.y, e.click.z)
+            return RegionManager.getRegionChunk(at).getObjects(at.x and 7, at.y and 7)
+                .firstOrNull { it != null && it.isRenderable && it.location.x == at.x && it.location.y == at.y && (it.getChild(player) ?: it).interaction.options.any { o -> o != null && o.name.equals(e.then, true) } }
         }
 
         /** The current leg is a teleport through the house and the player is in their own house, on its way. */
