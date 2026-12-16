@@ -72,7 +72,8 @@ object WaitingRooms {
     /** Once a tick: drops those gone from a room, and teams up each room's waiting players when it is time. */
     fun tick(now: Int = getWorldTicks()) {
         for (room in ROOMS) {
-            room.waiting.keys.removeAll { !it.isActive || !room.area.insideBorder(it.location) || Dungeon.of(it) != null }
+            // one just let through still stands at the barrier till the tick's movement: where they are going counts
+            room.waiting.keys.removeAll { !it.isActive || !room.area.insideBorder(it.properties.teleportLocation ?: it.location) || Dungeon.of(it) != null }
             if (now % TEAM_TICKS != 0) continue
             team(room, now)
         }

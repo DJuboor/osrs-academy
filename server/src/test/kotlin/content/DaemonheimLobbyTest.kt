@@ -66,8 +66,12 @@ class DaemonheimLobbyTest {
     @Test fun a_person_alone_goes_in_solo_after_waiting() {
         val p = delver("dg-wr-solo", 40)
         try {
-            assertTrue(WaitingRooms.pass(p, "free-for-all")); settle(p)
+            assertTrue(WaitingRooms.pass(p, "free-for-all"))
             val room = WaitingRooms.of("free-for-all")!!
+            WaitingRooms.tick(1) // before the move lands
+            settle(p)
+            WaitingRooms.tick(0)
+            assertEquals(listOf(p), WaitingRooms.waiting(room), "still waiting once the room's tick has run")
             assertTrue(WaitingRooms.team(room).isEmpty(), "not yet")
             room.waiting[p] = room.waiting.getValue(p) - WaitingRooms.SOLO_TICKS
             assertEquals(20, WaitingRooms.team(room).single().settings.floor)
