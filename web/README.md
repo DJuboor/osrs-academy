@@ -134,7 +134,7 @@ just web export   # the sprite export: open http://localhost:7850/map/export (?w
 replay played there (`Replay.ts`, `ReplayPanels.tsx`), the players as the game draws them (`Players.ts`, `Motion.ts`),
 the 530 interface reader (`Interfaces.ts`) and the sprite export (`Export.ts`); changes to upstream files carry
 `// academy:`. `src/index.tsx` loads the live map at `/map`, the export at `/map/export` and the upstream viewer anywhere
-else. It is built with `PUBLIC_URL=/map/renderer` into `map/renderer/build-map` (`just web map`, and the web image's own
+else; its tests (`just web test-map`) play recorded replays' data (`src/academy/testdata`). It is built with `PUBLIC_URL=/map/renderer` into `map/renderer/build-map` (`just web map`, and the web image's own
 build stage). The cache is read archive by archive (`caches.json`'s `academy: "archives"`, `rs/cache/store/RemoteStore.ts`):
 a boot bundle of the reference tables and definitions, then before each square is built a dry run lists the archives it
 would read (map files, then its locs' and objects' models and animations) and fetches them in a few bundles; a look's

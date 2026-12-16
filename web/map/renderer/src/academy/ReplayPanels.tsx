@@ -399,6 +399,52 @@ export function kitPanel(k: Kit | null | undefined): PanelData | null {
     };
 }
 
+/** Where a fighter's side panel was dragged to (its top left, px), kept while the page is open: every fighter's opens
+ *  there. */
+let sideAt: { x: number; y: number } | undefined;
+
+/** A panel moved by its title bar, held inside the window: the panel's ref, the head's pointer handlers and its place. */
+function useDrag(): {
+    ref: MutableRefObject<HTMLDivElement | null>;
+    head: Pick<React.HTMLAttributes<HTMLElement>, "onPointerDown" | "onPointerMove" | "onPointerUp">;
+    style?: React.CSSProperties;
+} {
+    const ref = useRef<HTMLDivElement | null>(null);
+    const grab = useRef<{ dx: number; dy: number }>();
+    const [at, setAt] = useState(sideAt);
+    const put = (x: number, y: number) => {
+        const el = ref.current;
+        if (!el) return;
+        const p = {
+            x: Math.round(Math.max(0, Math.min(x, window.innerWidth - el.offsetWidth))),
+            y: Math.round(Math.max(0, Math.min(y, window.innerHeight - el.offsetHeight))),
+        };
+        sideAt = p;
+        setAt(p);
+    };
+    // a window made smaller keeps it inside
+    useEffect(() => {
+        const fit = () => sideAt && put(sideAt.x, sideAt.y);
+        window.addEventListener("resize", fit);
+        return () => window.removeEventListener("resize", fit);
+    }, []);
+    return {
+        ref,
+        head: {
+            onPointerDown: (e) => {
+                if (e.button !== 0 || (e.target as HTMLElement).closest(".info-close") || !ref.current) return;
+                const r = ref.current.getBoundingClientRect();
+                grab.current = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+                e.currentTarget.setPointerCapture(e.pointerId);
+                e.preventDefault();
+            },
+            onPointerMove: (e) => grab.current && put(e.clientX - grab.current.dx, e.clientY - grab.current.dy),
+            onPointerUp: () => (grab.current = undefined),
+        },
+        style: at && { left: at.x, top: at.y, right: "auto", bottom: "auto", transform: "none" },
+    };
+}
+
 /** The dock's Replay panel: who is drawn, each fighter's hitpoints, special and kit at this tick (a team game's by team,
  *  each team's score over it), and what is next in the list it was played from. A fighter's name chooses it: the camera
  *  on it, and its side panel beside the dock. */
@@ -417,6 +463,7 @@ export function ReplayBox({
 }): JSX.Element {
     useVersion(replay);
     const [chosen, setChosen] = useState<string>();
+    const drag = useDrag();
     const body = replay.body;
     const kits = replay.kitAt[replay.i] || [];
     const here = queue?.items.findIndex((r) => r.id === replay.id) ?? -1;
@@ -455,8 +502,8 @@ export function ReplayBox({
     return (
         <>
             {chosen && (
-                <div className="rp-side" role="dialog" aria-label={`${replay.nameOf(chosen)}: panels`}>
-                    <div className="lm-side-head">
+                <div className="rp-side" role="dialog" aria-label={`${replay.nameOf(chosen)}: panels`} ref={drag.ref} style={drag.style}>
+                    <div className="lm-side-head rp-side-head" title="Drag to move" {...drag.head}>
                         <span className="live-name" style={{ color: replay.colourOf(chosen) }} title={replay.fullName(chosen)}>
                             {replay.nameOf(chosen)}
                         </span>

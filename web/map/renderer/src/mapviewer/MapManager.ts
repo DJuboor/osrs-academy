@@ -139,6 +139,25 @@ export class MapManager<T extends MapSquare> {
         this.renderBounds[0] = -1; // the squares in range are listed again
     }
 
+    /** academy: squares whose scenery changed (a replay's loc change), built again while the old stays drawn until the
+     *  new lands in its place, as the client changes a loc without clearing its scene; each change's number, so a build
+     *  begun before a later change is dropped (academyBuild). */
+    academyStale: Set<number> = new Set();
+    academyBuilds: Map<number, number> = new Map();
+
+    academyRebuild(mapIds: Iterable<number>): void {
+        for (const id of mapIds) {
+            this.academyBuilds.set(id, (this.academyBuilds.get(id) ?? 0) + 1);
+            // a build under way is of the scenery before (its ground may land first): this one goes after it
+            if (this.mapSquares.has(id) || this.loadingMapIds.has(id)) this.academyStale.add(id);
+            this.loadingMapIds.delete(id);
+        }
+    }
+
+    academyBuild(mapX: number, mapY: number): number {
+        return this.academyBuilds.get(getMapSquareId(mapX, mapY)) ?? 0;
+    }
+
     addInvalidMap(mapX: number, mapY: number): void {
         const mapId = getMapSquareId(mapX, mapY);
         this.invalidMapIds.add(mapId);
@@ -148,7 +167,7 @@ export class MapManager<T extends MapSquare> {
     loadMap(mapX: number, mapY: number): void {
         const mapId = getMapSquareId(mapX, mapY);
         if (
-            this.mapSquares.has(mapId) ||
+            (this.mapSquares.has(mapId) && !this.academyStale.has(mapId)) ||
             this.invalidMapIds.has(mapId) ||
             this.loadingMapIds.has(mapId) ||
             this.loadingMapIds.size > this.maxQueuedTasks
@@ -156,6 +175,7 @@ export class MapManager<T extends MapSquare> {
             return;
         }
         console.log("Loading map", mapX, mapY);
+        this.academyStale.delete(mapId);
         this.loadingMapIds.add(mapId);
         this.loadMapFunction(mapX, mapY);
     }
@@ -252,6 +272,7 @@ export class MapManager<T extends MapSquare> {
                 if (mapSquare.canRender(frameCount)) {
                     this.visibleMaps[this.visibleMapCount++] = mapSquare;
                 }
+                if (this.academyStale.has(mapId)) missing.push(mapId);
             } else {
                 missing.push(mapId);
             }

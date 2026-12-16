@@ -14,6 +14,7 @@ import { SceneBuilder } from "../rs/scene/SceneBuilder";
 import { Entity } from "./Entity";
 import { placeOrbit, snapOrbit, typing } from "./LiveMap";
 import { MotionTypes, Mover, Projectile } from "./Motion";
+import { key, sideOnPartner } from "./Partner";
 import { Look, PlayerDraw, Players } from "./Players";
 
 export type Item = { slot?: number; id: number; name: string; count?: number };
@@ -190,6 +191,7 @@ const MIN_PITCH = -500;
 const MAX_PITCH = -16;
 const PIVOT = 96; // fine units above the feet
 const TOGETHER = 15; // tiles: seats this near one of a group fight together (together)
+const SWING_MS = 480; // ms: the held camera turns to a new side-on and stands back at this time constant
 // a followed player's camera, the client's own (rt4 Camera, ScriptRunner's calculateRenderPosition): its zoom (Camera.ZOOM,
 // the wheel's 50 a notch between 250 and 1200 as AcademyZoom has it), its pitches (128 to 383), the point 50 fine units over
 // the player's tile it circles at ZOOM + 3 x pitch, and the 16th of the way a cycle (20 ms) it eases after the player,
@@ -232,10 +234,6 @@ type Track = {
     said?: { text: string; at: number };
 };
 
-const key = (s: string | null | undefined) =>
-    String(s ?? "")
-        .toLowerCase()
-        .replace(/ /g, "_");
 const title = (k: string) =>
     k
         .split("_")
@@ -512,6 +510,9 @@ export class Replay {
     private zoom = FOLLOW_ZOOM;
     private lastYaw?: number;
     private shownYaw = 0;
+    /** The held camera's side-on partner (an NPC's key) and the spread its distance stands back for, as eased. */
+    private partner?: string;
+    private spread?: number;
     private count?: number; // when the countdown started (performance.now())
     private images = new Map<string, HTMLImageElement>();
     private placed = false;
@@ -1255,17 +1256,23 @@ export class Replay {
         const level = people[0].level;
         const pts = people.filter((t) => t.level === level).map((t) => this.at(t, now));
         let q: [number, number] | undefined = pts[1];
-        if (people.length <= 2 && !this.follow)
+        if (people.length <= 2 && !this.follow) {
+            const near: { n: string; name?: string; p: [number, number] }[] = [];
             for (const t of this.tracks.values()) {
                 if (t.e.id == null || t.level !== level) continue;
                 const half = (this.size(t) - 1) / 2; // an NPC of n tiles stands centred on its n x n
                 const p = this.at(t, now).map((v) => v + half) as [number, number];
                 if (pts.some(([x, z]) => Math.max(Math.abs(x - p[0]), Math.abs(z - p[1])) <= 8)) {
                     pts.push(p);
-                    // a lone seat's side-on partner: the NPC it fights, else the first near it
-                    if (people.length === 1 && (!q || key(people[0].e.target) === key(t.e.name))) q = p;
+                    near.push({ n: t.e.n, name: t.e.name, p });
                 }
             }
+            // a lone seat's side-on partner: the NPC it fights, kept while its target drops a tick (sideOnPartner)
+            if (people.length === 1) {
+                this.partner = sideOnPartner(people[0].e.target, near, this.partner);
+                q = near.find((c) => c.n === this.partner)?.p;
+            }
+        }
         const xs = pts.map((p) => p[0]),
             zs = pts.map((p) => p[1]);
         const x = (Math.min(...xs) + Math.max(...xs)) / 2,
@@ -1296,28 +1303,32 @@ export class Replay {
             );
             took = true;
         }
+        // the point held eases after the fight (a seat changing hands, a group spreading), the turn and the distance
+        // slower (a new partner, an NPC coming near), and all cut on a teleport
+        const a = this.aim;
+        const cut = !a || a[2] !== f.level || Math.hypot(a[0] - f.x, a[1] - f.z) > 12;
+        const k = cut ? 1 : 1 - Math.exp(-dt / 160),
+            slow = cut ? 1 : 1 - Math.exp(-dt / SWING_MS);
         // side-on to the two (one left, one right, nobody behind the other's bars and splats), the short way round
         if (!this.turned && f.p && f.q && (f.p[0] !== f.q[0] || f.p[1] !== f.q[1])) {
             const yaw =
                 ((Math.atan2(-(f.q[1] - f.p[1]), f.q[0] - f.p[0]) * 1024) / Math.PI + 1024 + 2048) %
                 2048;
+            if (cam.yaw !== Math.round(this.shownYaw)) this.shownYaw = cam.yaw; // from where it is (held again)
             const flip = (yaw + 1024) % 2048,
                 d = (y: number) =>
                     Math.min(Math.abs(y - this.shownYaw), 2048 - Math.abs(y - this.shownYaw));
-            this.shownYaw = d(yaw) <= d(flip) ? yaw : flip;
+            const to = d(yaw) <= d(flip) ? yaw : flip;
+            this.shownYaw = (this.shownYaw + ((((to - this.shownYaw + 3072) % 2048) - 1024) * slow) + 2048) % 2048;
             cam.yaw = Math.round(this.shownYaw);
         }
         cam.pitch = Math.min(Math.max(cam.pitch, MIN_PITCH), MAX_PITCH);
-        // the point held eases after the subject (a seat changing hands, a group spreading) and cuts on a teleport
-        const a = this.aim;
-        if (!a || a[2] !== f.level || Math.hypot(a[0] - f.x, a[1] - f.z) > 12) this.aim = [f.x, f.z, f.level];
-        else {
-            const k = 1 - Math.exp(-dt / 160);
-            this.aim = [a[0] + (f.x - a[0]) * k, a[1] + (f.z - a[1]) * k, f.level];
-        }
+        if (cut) this.aim = [f.x, f.z, f.level];
+        else this.aim = [a![0] + (f.x - a![0]) * k, a![1] + (f.z - a![1]) * k, f.level];
+        this.spread = cut || this.spread === undefined ? f.spread : this.spread + (f.spread - this.spread) * slow;
         const [x, z] = this.aim;
         const ground = this.ground(x, z, this.drawLevel(Math.floor(x), Math.floor(z), f.level));
-        const distance = this.orbit * Math.max(1, f.spread / 8);
+        const distance = this.orbit * Math.max(1, this.spread / 8);
         // no higher than the camera may go (where the world stops drawing): a shorter orbit at a steep pitch
         const down = Math.max(Math.sin((-cam.pitch * Math.PI) / 1024), 0.05);
         placeOrbit(

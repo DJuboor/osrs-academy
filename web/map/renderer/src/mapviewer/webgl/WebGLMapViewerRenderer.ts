@@ -679,14 +679,20 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
     }
 
     /** academy: a square's ground first (its map files decoded: tiles, underlays and overlays), drawn while its locs'
-     *  models are fetched and built, then the whole square in its place. */
+     *  models are fetched and built, then the whole square in its place. A square drawn already (its scenery changed) is
+     *  built whole, and a build its scenery changed under again is dropped for the later one. */
     override async queueLoadMap(mapX: number, mapY: number): Promise<void> {
-        const ground = await this.academyLoad(mapX, mapY, true);
-        if (!ground) return this.mapManager.addInvalidMap(mapX, mapY);
-        if (!this.isValidMapData(ground)) return;
-        this.mapsToLoad.push(ground);
+        const build = this.mapManager.academyBuild(mapX, mapY);
+        const current = () => this.mapManager.academyBuild(mapX, mapY) === build;
+        if (!this.mapManager.getMap(mapX, mapY)) {
+            const ground = await this.academyLoad(mapX, mapY, true);
+            if (!current()) return;
+            if (!ground) return this.mapManager.addInvalidMap(mapX, mapY);
+            if (!this.isValidMapData(ground)) return;
+            this.mapsToLoad.push(ground);
+        }
         const whole = await this.academyLoad(mapX, mapY, false);
-        if (whole && this.isValidMapData(whole)) this.mapsToLoad.push(whole);
+        if (current() && whole && this.isValidMapData(whole)) this.mapsToLoad.push(whole);
     }
 
     private async academyLoad(mapX: number, mapY: number, ground: boolean): Promise<SdMapData | undefined> {
@@ -814,8 +820,9 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         const at = (l?: AcademyScenery) => [...(l?.swap ?? []).map((w) => [w[0], w[1]]), ...(l?.added ?? []).map((a) => [a[1], a[2]])];
         const squares = new Set([...at(this.academyLocs), ...at(locs)].map(([x, y]) => getMapSquareId(x >> 6, y >> 6)));
         this.academyLocs = locs;
-        // the squares they touch are built again: the client's loc change, here a square's scene at a time
-        if (squares.size) this.mapManager.academyAllow(squares);
+        // the squares they touch are built again, each drawn as it was until its new build lands: the client's loc
+        // change, here a square's scene at a time
+        if (squares.size) this.mapManager.academyRebuild(squares);
     }
 
     /** academy: the scenery changes within a square, none where it has none. */
