@@ -14,7 +14,8 @@ import java.io.File
  * each an operator's agent played (a resident, the harness) logs back in with its key working again (Agents), so the
  * AI's next call finds it in the world and its `since` reads on; and each co-pilot session not stopped comes back as
  * its person's client rejoins (Copilot). A fight session or a travel_to trip under way at the stop starts again once its
- * character is back (Fights, nav.Nav): the same target and stop condition, the same goal. A file older than [KEEP_MS]
+ * character is back (Fights, nav.Nav): the same target and stop condition, the same goal; each AI-driven character's
+ * idle counts (Idle) go on as it is back. A file older than [KEEP_MS]
  * is a world that stayed down: nothing in it comes back.
  */
 object Restart {
@@ -37,15 +38,15 @@ object Restart {
         stopped = true
         try {
             val copilot = Copilot.kept(); val clientless = PlayerMcp.kept(); val agents = Agents.kept()
-            val fights = Fights.kept(); val trips = platform.agent.nav.Nav.stopping()
-            if (copilot.isEmpty() && clientless.isEmpty() && agents.isEmpty() && fights.isEmpty() && trips.isEmpty()) file.delete()
+            val fights = Fights.kept(); val trips = platform.agent.nav.Nav.stopping(); val idle = Agents.idleKept()
+            if (copilot.isEmpty() && clientless.isEmpty() && agents.isEmpty() && fights.isEmpty() && trips.isEmpty() && idle.isEmpty()) file.delete()
             else {
                 file.parentFile.mkdirs()
                 // the agents' keys are in it: the world's own user's alone, as the operator token beside it
                 val tmp = File(file.path + ".new").also { it.delete() }
                 java.nio.file.Files.createFile(tmp.toPath(), java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")))
                 tmp.writeText(JSONObject.toJSONString(mapOf("savedAt" to System.currentTimeMillis(), "copilot" to copilot, "clientless" to clientless, "agents" to agents,
-                    "fights" to fights, "trips" to trips)))
+                    "fights" to fights, "trips" to trips, "idle" to idle)))
                 tmp.renameTo(file)
             }
             core.api.log(Restart::class.java, core.tools.Log.INFO, "kept over the restart: ${copilot.size} co-pilot sessions, ${clientless.size} clientless characters, ${agents.size} agents, ${fights.size} fights, ${trips.size} trips")
@@ -67,12 +68,15 @@ object Restart {
         val agents = (kept["agents"] as? List<Map<String, Any?>>).orEmpty()
         val fights = (kept["fights"] as? List<Map<String, Any?>>).orEmpty()
         val trips = (kept["trips"] as? List<Map<String, Any?>>).orEmpty()
+        val idle = (kept["idle"] as? List<Map<String, Any?>>).orEmpty()
         core.api.log(Restart::class.java, core.tools.Log.INFO, "back from the restart: ${copilot.size} co-pilot sessions, ${clientless.size} clientless characters, ${agents.size} agents, ${fights.size} fights, ${trips.size} trips")
         Copilot.keep(copilot)
         for (c in clientless) PlayerMcp.relogin(c["account"].toString(), c["said"]?.toString(), (c["seq"] as? Number)?.toLong())
         // all in the next tick, not a tick each
         for (a in agents) try { Agents.relogin(a).whenComplete { _, e -> if (e != null) core.api.log(Restart::class.java, core.tools.Log.WARN, "${a["name"]} not back after the restart: ${e.cause?.message ?: e.message}") } }
             catch (e: Exception) { core.api.log(Restart::class.java, core.tools.Log.WARN, "${a["name"]} not back after the restart: ${e.message}") }
+        // each character's idle counts go on once it is back with its agent
+        for (i in idle) whenBack(i["name"].toString()) { a, _ -> a?.idle?.restore(i) }
         for (f in fights) whenBack(f["account"].toString()) { a, p -> Fights.resume(f, a, p) }
         // a trip goes on only where its AI has not called again first (its call replaced it)
         for (t in trips) whenBack(t["player"].toString(), planner = true) { _, p -> if (p != null && !platform.agent.nav.Nav.travelling(p))

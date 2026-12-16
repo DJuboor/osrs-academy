@@ -588,6 +588,14 @@ public final class AcademyDriver {
 				AcademyAgents.pinned = json.equals("off") ? null : new com.google.gson.Gson().fromJson(json, AcademyAgents.View.class);
 				return "ok";
 			}
+			case "fleet": { // fleet [tiles|bank|quests]: the Fleet view opened as the Agents panel's buttons open it, on that page
+				String page = a.length < 2 ? "tiles" : a[1];
+				AcademyRuneLite.clientThreadLater(() -> {
+					AcademyFleet.open();
+					AcademyFleet.page(page);
+				});
+				return "ok";
+			}
 			case "bank": { // the Fleet view's Bank answer as given (the world's JSON) until `bank off` (the Bank's shots)
 				String json = line.trim().substring("bank".length()).trim();
 				AcademyFleetBank.pinned = !json.equals("off");

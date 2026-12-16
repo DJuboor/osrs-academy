@@ -71,4 +71,29 @@ public class AcademyFleetTest {
 		assertArrayEquals("watching: the token", new String[] {"mod_main", "tok"}, AcademyFleet.auth(true, true, "Walk Alt", a));
 		assertNull("off the game with nothing remembered", AcademyFleet.auth(false, false, null, null));
 	}
+
+	/** A tile's idle bar: the share of the last hour idle, or how long it has been idle now once that is a minute. */
+	@Test
+	public void theIdleBarSaysTheHoursShareOrHowLongItHasStood() {
+		AcademyFleet.Idle i = new AcademyFleet.Idle();
+		i.hourTicks = 6000;
+		i.hourIdle = 42;
+		i.idleNow = 12;
+		assertEquals("42% idle", AcademyFleet.idleLabel(i));
+		i.idleNow = 200;
+		assertEquals("Idle 3m", AcademyFleet.idleLabel(i));
+		assertEquals("45s", AcademyFleet.duration(45));
+		assertEquals("1h 5m", AcademyFleet.duration(3900));
+		assertTrue("a minute standing still stands out", AcademyFleet.stuck(i));
+		i.idleNow = 0;
+		assertFalse(AcademyFleet.stuck(i));
+		assertEquals("Idle 42% this hour, 30% since login · longest 7m", AcademyFleet.idleLine(withLogin(i)));
+	}
+
+	private static AcademyFleet.Idle withLogin(AcademyFleet.Idle i) {
+		i.loginTicks = 9000;
+		i.loginIdle = 30;
+		i.longest = 420;
+		return i;
+	}
 }

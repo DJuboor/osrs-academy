@@ -297,4 +297,65 @@ class MyAgentsTest {
             }
         } finally { alt.delete() }
     }
+
+    /** The quest journal across characters: every quest the world has, each with how many of the account's characters
+     *  in this world finished it and each one's stage (an online character's live, an offline one's from its save), the
+     *  most finished first; nobody else's. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun questsSayWhichCharactersFinishedEachLiveOrSaved() {
+        val token = accounts()
+        val quests = core.game.node.entity.player.link.quest.QuestRepository.getQuests()
+        val cook = quests[content.data.Quests.COOKS_ASSISTANT]!!
+        val demon = quests[content.data.Quests.DEMON_SLAYER]!!
+        val saves = File(core.ServerConstants.PLAYER_SAVE_PATH ?: "data/players").also { it.mkdirs() }
+        // woody_alt is offline: its save's stages, Cook's Assistant done and Demon Slayer under way
+        val alt = File(saves, "woody_alt.json")
+        alt.writeText("""{"skills":[],"core_data":{"inventory":[],"bank":[],"equipment":[]},
+            "quests":{"points":"1","questStages":[{"questId":"${cook.index}","questStage":"100"},{"questId":"${demon.index}","questStage":"2"}]}}""")
+        try {
+            TestUtils.getMockPlayer("zander").use { me -> TestUtils.getMockPlayer("woox").use { other ->
+                me.questRepository.setStageNonmonotonic(cook, 100)
+                other.questRepository.setStageNonmonotonic(demon, 100)
+                val (code, m) = http("POST", "/api/agents/mine/quests", mapOf("player" to "zander", "token" to token))
+                assertEquals(200, code, m.toString())
+                val chars = (m["characters"] as List<Map<String, Any?>>).map { it["character"] }
+                assertEquals(setOf("zander@express", "woody_alt@express"), chars.toSet(), "the account's own, nobody else's")
+                assertEquals(listOf(true, false), listOf("zander@express", "woody_alt@express").map { c -> (m["characters"] as List<Map<String, Any?>>).first { it["character"] == c }["live"] })
+                val list = m["quests"] as List<Map<String, Any?>>
+                assertEquals(quests.size, list.size, "every quest the world has")
+                val by = list.associateBy { it["quest"] }
+                fun stage(q: String, c: String) = (by[q]!!["stages"] as List<*>)[chars.indexOf(c)]
+                assertEquals(2L, by["Cook's Assistant"]!!["done"]); assertEquals(100L, stage("Cook's Assistant", "woody_alt@express"))
+                assertEquals(0L, by["Demon Slayer"]!!["done"], "woox's is not the account's"); assertEquals(1L, by["Demon Slayer"]!!["started"])
+                assertEquals(2L, stage("Demon Slayer", "woody_alt@express")); assertEquals(0L, stage("Demon Slayer", "zander@express"))
+                assertEquals("Cook's Assistant", list[0]["quest"], "the most finished first")
+                assertEquals(401, http("POST", "/api/agents/mine/quests", mapOf("player" to "zander", "token" to "wrong")).first)
+            } }
+        } finally { alt.delete() }
+    }
+
+    /** Idle ticks: each of the account's AI-driven characters in this world with the share of its ticks spent idle in
+     *  the last hour and since login, its longest idle stretch and how long it has been idle now (seconds); a character
+     *  no AI drives is not listed, nor anybody else's. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun idleSaysHowEachAiDrivenCharacterSpendsItsTicks() {
+        val token = accounts()
+        val now = System.currentTimeMillis()
+        val alt = platform.agent.Agent("woody_alt", live = true).also { Agents.online["woody_alt"] = it }
+        val other = platform.agent.Agent("woox", live = true).also { Agents.online["woox"] = it }
+        try {
+            repeat(20) { alt.idle.tick(true, now) }; repeat(30) { alt.idle.tick(false, now) }; repeat(10) { alt.idle.tick(true, now) }
+            repeat(5) { other.idle.tick(true, now) }
+            val (code, m) = http("POST", "/api/agents/mine/idle", mapOf("player" to "zander", "token" to token))
+            assertEquals(200, code, m.toString())
+            val chars = m["characters"] as List<Map<String, Any?>>
+            assertEquals(listOf("woody_alt@express"), chars.map { it["character"] }, "zander has no AI here; woox is not the account's")
+            val a = chars[0]
+            assertEquals(60L, a["hourTicks"]); assertEquals(50L, a["hourIdle"], "percent idle in the last hour")
+            assertEquals(60L, a["loginTicks"]); assertEquals(50L, a["loginIdle"])
+            val tick = core.ServerConstants.TICK_MS
+            assertEquals(20 * tick / 1000, a["longest"]); assertEquals(10 * tick / 1000, a["idleNow"])
+            assertEquals(401, http("POST", "/api/agents/mine/idle", mapOf("player" to "zander", "token" to "wrong")).first)
+        } finally { Agents.online.remove("woody_alt"); Agents.online.remove("woox") }
+    }
 }
