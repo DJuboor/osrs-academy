@@ -205,6 +205,16 @@ def test_a_reference_checkpoint_that_does_not_load_is_failed_with_the_reason(tmp
     assert not p.act([0], [0], np.zeros((1, Schema("jad").width), np.float32), np.ones((1, Schema("jad").mask_width), np.int8), 0).any()
 
 
+
+@pytest.mark.parametrize("task", sorted(g.FAMILIARS))
+def test_a_checkpoints_boss_trips_bring_the_familiar_its_panels_baseline_brings(task):
+    # Given the task's panel baseline (the hand-written bot every boss task's rating is held to)
+    bot = g.load_bot(pathlib.Path(__file__).resolve().parents[1] / "league" / "bench" / task / "tests" / "panel" / "baseline.py")
+    # When a checkpoint plays the task, its familiar the one the trip brings
+    got = g.familiar_of(task, g.Policy("rl", "missing.pt", task, device="cpu"))
+    # Then it is the baseline's (none where the baseline brings none)
+    assert got == g.familiar_of(task, g.Local("baseline", bot, Schema(task)))
+
 CHECKPOINT = pathlib.Path("/runs/r39-v14-s1/checkpoints/u00300.pt")  # the served model, where the host mounts its runs
 
 
