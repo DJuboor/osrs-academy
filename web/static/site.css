@@ -474,7 +474,7 @@ a.tr-chip:hover { color: var(--yellow); }
 .tr-chip.rl { color: var(--cyan); }
 .tr-chip.on { border: 2px solid var(--yellow); padding: 1px 7px; }
 .tr-chip.none { color: var(--dim); background: none; border-style: dashed; }
-.tr-body { display: flex; gap: 16px; align-items: flex-start; margin-top: 12px; }
+.tr-body { display: flex; gap: 16px; align-items: stretch; margin-top: 12px; }
 .tr-rail { flex: 0 0 36px; display: flex; flex-direction: column; gap: 10px; }
 .tr-group { color: var(--dim); font-family: RuneScapeSmall, RuneScape, sans-serif; font-size: 16px; white-space: nowrap; }
 .tr-icons { display: grid; grid-template-columns: 36px; gap: 4px; }
@@ -486,7 +486,7 @@ a.tr-chip:hover { color: var(--yellow); }
 .tr-side { min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; }
 .tr-side .tr-chart { grid-column: 1 / -1; grid-row: 2; }
 .tr-sum { color: var(--dim); grid-row: 1; grid-column: 2; }
-.tr-log { min-width: 0; max-height: 420px; overflow-y: auto; background: rgba(0, 0, 0, 0.35); border: 1px solid #6b6453; border-radius: 4px; }
+.tr-log { min-width: 0; flex: 1 1 0; min-height: 0; overflow-y: auto; background: rgba(0, 0, 0, 0.35); border: 1px solid #6b6453; border-radius: 4px; }
 .tr-row { display: flex; gap: 12px; padding: 6px 12px; }
 .tr-t { flex: 0 0 40px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .tr-row > div { flex: 1; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
@@ -512,6 +512,7 @@ a.tr-chip:hover { color: var(--yellow); }
 .chart text.tr-in { fill: #2ee82e; }
 @media (max-width: 760px) {
     .tr-body { flex-direction: column; }
+    .tr-log { flex: none; max-height: 420px; }
     .tr-rail { flex: none; flex-direction: row; flex-wrap: wrap; gap: 4px 10px; }
     .tr-rail .tr-group { display: none; }
     .tr-icons { grid-template-columns: repeat(6, 36px); margin: 0; }
