@@ -113,7 +113,7 @@ COMMON = {
 # each role's defaults: a world named so starts from these
 ROLES = {
     "express": {
-        "name": "rs09", "list_name": "Express", "activity": "Express", "preset": "express",
+        "name": "OSRS Academy", "list_name": "Express", "activity": "Express", "preset": "express",
         "enable_castle_wars": True, "enable_stealing_creation": True, "enable_fist_of_guthix": True,
         "minigames_solo": False,  # off: the minigame bots fill both sides, so one person still gets a game
         "minigame_bots": True, "minigame_bots_cw": 32, "minigame_bots_sw": 50,  # Castle Wars bots: 13 a side when a person waits, Soul Wars' 20 a side; the rest the lobby's crowd
