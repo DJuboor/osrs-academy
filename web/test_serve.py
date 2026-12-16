@@ -258,7 +258,8 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     assert groups["Solo PvP"] == ["duel-kits", "duel-byok", "fight-pit", "bounty-hunter", "wilderness", "fist-of-guthix"]
     assert groups["Solo PvE"] == ["jad", "graardor", "zilyana", "zuk"] and groups["Team PvP"] == ["clan-wars", "castle-wars", "stealing-creation"]
     assert groups["Team PvE"] == ["corp", "kalphite-king", "rise-of-the-six"]
-    assert sorted(t for t in serve.task_order() if t not in groups["Economy"]) == sorted(serve.league_board(serve.HERE / "league.json")["tasks"])
+    fights = lambda ts: sorted(t for t in ts if t not in groups["Economy"])  # noqa: E731 (the board carries the trading tasks once a model has played them)
+    assert fights(serve.task_order()) == fights(serve.league_board(serve.HERE / "league.json")["tasks"])
     # And a card carries its task's hover card and links the task's replays on the map
     cards = serve.task_cards(6)
     assert '<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b>' in cards
