@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""The zuk teacher: the baseline's run with the overhead planned a few ticks ahead.
+"""The zuk teacher: the baseline's run with the overhead planned a few ticks ahead, the blowpipe and Zuk fought from the
+glyph's cover.
 
 Each monster's swing reads the overhead on the tick it goes out (a JalTok-Jad's as it lands), so the bot looks at every
 monster fighting it, the ticks to its next swing and the style that swing will take (Jal-Xil and Jal-Zek melee from
 beside, else their own; a Jal-Ak the style the overhead of three ticks before it leaves open), and picks the overhead of
-the next few ticks that blocks the most of the damage due, its first tick played. Everything else is the baseline's."""
+the next few ticks that blocks the most of the damage due, its first tick played. Through the waves it shoots the
+blowpipe (no ruby bolt's cost in its own hitpoints) at the most hurt monster. On Zuk's wave it steps into the glyph's
+cover as the baseline does and shoots only what the crossbow reaches from there on longrange (an attack out of reach
+walks it out of the cover): a MejJak still healing him, the set, then Zuk. Everything else is the baseline's."""
 
 KINDS = ("zuk", "mejjak", "hurkot", "jad", "zek", "xil", "imkot", "ak", "akrek_mej", "akrek_xil", "akrek_ket", "mejrah", "nib")
 SIZE = {"zuk": 7, "mejjak": 1, "hurkot": 1, "jad": 5, "zek": 4, "xil": 3, "imkot": 4, "ak": 3, "akrek_mej": 1, "akrek_xil": 1, "akrek_ket": 1,
@@ -17,6 +21,8 @@ SWING = {"mejrah": (MISSILES, MISSILES, 19), "ak": (0, 0, 29), "akrek_mej": (MAG
 WAYS = {(0, 1): 1, (1, 1): 2, (1, 0): 3, (1, -1): 4, (0, -1): 5, (-1, -1): 6, (-1, 0): 7, (-1, 1): 8}
 ON = {1: "protect_melee", 2: "protect_missiles", 3: "protect_magic"}
 HORIZON = 4
+REACH = 10  # the zaryte crossbow's reach on longrange, from a monster's centre past its half-size (RangeSwingHandler)
+ZUK_ORDER = ("mejjak_healing", "zek", "xil", "zuk")  # Jad left on the glyph: tagged, he costs more than he saves
 SMALL = ("nib", "akrek_mej", "akrek_xil", "akrek_ket", "mejrah")
 
 
@@ -32,11 +38,13 @@ def beside(dx, dy, size):
 
 
 class Bot:
-    def __init__(self, ready=1.0, order=(), weapon="pipe", near=False):
+    def __init__(self, ready=1.0, order=(), weapon="pipe", near=False, cover=True, zuk_order=ZUK_ORDER):
         self.ready = ready  # weight of a swing due now from a monster that may not reach this tick
         self.order = order  # kinds shot first, in that order ("nib_on_me": a Jal-Nib at the player); the rest after
         self.weapon = weapon  # zcb, pipe, or small (the blowpipe against the small kinds)
         self.near = near  # within a rank the nearest first (else the most hurt)
+        self.cover = cover  # on Zuk's wave, only targets reached from the cover (else the baseline's targets)
+        self.zuk_order = zuk_order
         self.prayed = [0, 0, 0]  # the overheads of the last three ticks, the oldest first
 
     def swings(self, view):
@@ -110,10 +118,10 @@ class Bot:
                     a[head], moving = way, True
         jad = next((k for k in up if kind(k) == "jad"), None)
         waves = z.present < 0.5
-        if jad:
+        if jad and (n[f"npc{jad}_attacking_you"] > 0.5 or not self.cover):
             swing = max(("swing_melee", 1), ("swing_ranged", 2), ("swing_magic", 3), key=lambda c: n[f"npc{jad}_{c[0]}"])
             overhead = swing[1] if n[f"npc{jad}_{swing[0]}"] > 0.5 else 2
-        elif waves:
+        elif waves or self.cover:
             sw = self.swings(view)
             overhead = self.plan(sw, self.prayed) if sw else (now or MAGIC)
         else:
@@ -141,8 +149,35 @@ class Bot:
                     a["weapon"] = 2
                 elif not pipe and s.blowpipe > 0.5 and mask["weapon"][1]:
                     a["weapon"] = 1
+        elif self.cover and not moving and not hold:
+            target = self.zuk_target(view, up, kind)
+            if target and mask["attack"][target]:
+                a["attack"] = target
+            if s.blowpipe > 0.5 and mask["weapon"][1]:
+                a["weapon"] = 1
+            if s.longrange < 0.5 and mask["style"][2]:
+                a["style"] = 2
         elif not moving and not hold:
             target = next((k for k in up if kind(k) == "mejjak"), None) or jad or next((k for k in up if kind(k) == "zuk"), 0)
             if target and mask["attack"][target]:
                 a["attack"] = target
         return a
+
+    def zuk_target(self, view, up, kind):
+        """On Zuk's wave, the first of zuk_order the crossbow reaches from where the player stands (an attack out of reach
+        walks the player out of the glyph's cover): a MejJak still healing him, the set, Zuk; the most hurt first."""
+        n = view.npcs
+
+        def reach(k):
+            size = SIZE[kind(k)]
+            cx, cy = n[f"npc{k}_dx"] * 16 + size // 2, n[f"npc{k}_dy"] * 16 + size // 2
+            return (cx * cx + cy * cy) ** 0.5 <= size // 2 + REACH - 0.5
+
+        def named(k):
+            c = kind(k)
+            return f"{c}_healing" if c in ("mejjak", "hurkot") and n[f"npc{k}_healing"] > 0.5 else c
+        for want in self.zuk_order:
+            got = [k for k in up if named(k) == want and reach(k)]
+            if got:
+                return min(got, key=lambda k: n[f"npc{k}_hitpoints"])
+        return 0
