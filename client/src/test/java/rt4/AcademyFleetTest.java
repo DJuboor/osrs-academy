@@ -78,7 +78,7 @@ public class AcademyFleetTest {
 		int[][] tiles = AcademyFleet.tiles(2, 0, 0, 800, 600);
 		AcademyFleet.Near a = new AcademyFleet.Near(), b = new AcademyFleet.Near();
 		a.name = "greg";
-		b.name = "zezima";
+		b.name = "aldric";
 		set("on", true);
 		set("title", true); // opened on the title screen: the click logs in watching
 		set("renderedLoop", client.loop);
@@ -100,7 +100,7 @@ public class AcademyFleetTest {
 			Mouse.clickY = tiles[1][1] + 40;
 			Mouse.clickTime = 4242L;
 			AcademyFleet.click();
-			assertEquals("the second tile's character, watched", "zezima", watched[0]);
+			assertEquals("the second tile's character, watched", "aldric", watched[0]);
 			assertFalse("the view gives way to the watch", AcademyFleet.on());
 			assertTrue("Back returns to the tiles", (Boolean) get("watchedFromTile"));
 		} finally {
