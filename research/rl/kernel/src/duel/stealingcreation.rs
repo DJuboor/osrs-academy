@@ -2052,6 +2052,21 @@ impl Fight {
         }
         best.map(|b| b.1)
     }
+    /// near_deposit of each class 1-5 in one pass (index 0 unused).
+    fn near_deposits(&self, i: usize) -> [Option<usize>; 6] {
+        let me = self.sc_at(i);
+        let mut best: [Option<(i32, usize)>; 6] = [None; 6];
+        for (k, d) in self.sg().deps.iter().enumerate() {
+            if (1..=5).contains(&d.class) && self.workable(i, d) {
+                let dist = cheb((d.x, d.y), me);
+                let b = &mut best[d.class as usize];
+                if b.map_or(true, |b| dist < b.0) {
+                    *b = Some((dist, k));
+                }
+            }
+        }
+        best.map(|b| b.map(|b| b.1))
+    }
     fn beside_deposit(&self, i: usize) -> Option<usize> {
         let me = self.sc_at(i);
         self.sg().deps.iter().position(|d| self.workable(i, d) && reach(d.x, d.y, d.w, d.h, me) == 1)
@@ -2422,17 +2437,24 @@ impl Fight {
             put(walk);
         }
         put(walk && focus);
+        // what is open needs only whether there is one, not the nearest (near_deposit, near_obstacle, near_ring)
+        let mut class = [false; 6];
+        for d in &self.sg().deps {
+            if (1..=5).contains(&d.class) && !class[d.class as usize] && self.workable(i, d) {
+                class[d.class as usize] = true;
+            }
+        }
         for c in 1..=5 {
-            put(walk && self.near_deposit(i, c).is_some());
+            put(walk && class[c]);
         }
         put(walk && !self.sg().kilns.is_empty());
         put(walk);
         put(walk);
         put(walk && !ground.is_empty());
         put(walk && !self.sg().fogs.is_empty());
-        put(walk && self.near_obstacle(i).is_some());
+        put(walk && self.sg().obstacles.iter().any(|o| self.crossable(i, o)));
         put(walk && !self.sg().altars.is_empty());
-        put(walk && self.near_ring(i).is_some());
+        put(walk && self.sg().rings.iter().enumerate().any(|(k, r)| r.bar.is_none() && !r.bases.is_empty() && self.site_class(k) > 0));
         put(walk && self.sg().rings.iter().any(|r| r.bar.is_some()));
         let p = &self.p[i];
         let free = p.free_slots();
@@ -3058,8 +3080,9 @@ impl Fight {
         let mut tok = [0.0; ROLE_COLS];
         roles().token(gm.roster.roles[i], &mut tok);
         v.extend(tok);
+        let near = self.near_deposits(i);
         for c in 1..=5 {
-            match self.near_deposit(i, c) {
+            match near[c] {
                 Some(d) => { let d = &gm.deps[d]; v.extend([1.0, (d.x - me.0) as f64 / SPAN, (d.y - me.1) as f64 / SPAN, cheb((d.x, d.y), me) as f64 / SPAN, d.stock as f64 / 50.0]) }
                 None => v.extend([0.0; PLACE]),
             }
