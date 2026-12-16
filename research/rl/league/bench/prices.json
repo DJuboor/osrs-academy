@@ -1,9 +1,0 @@
-{
- "about": "List prices in dollars per million tokens (input, cached input read, output), first-party API, as of 2026-11-03; a model without a cached price pays input for cached tokens. Keyed by the model name without its provider. `released` is the model's release date (models.dev, 2026-12-15).",
- "models": {
-  "claude-opus-5-5": {"input": 4.0, "cached": 0.2, "output": 20.0, "released": "2026-09-22"},
-  "claude-sonnet-5-5": {"input": 2.0, "cached": 0.1, "output": 10.0, "released": "2026-09-28"},
-  "claude-fable-5-2": {"input": 8.0, "cached": 0.2, "output": 40.0, "released": "2026-11-09"},
-  "claude-haiku-5-5": {"input": 0.1, "output": 0.5, "released": "2026-10-07"}
- }
-}

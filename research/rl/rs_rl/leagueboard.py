@@ -7,9 +7,10 @@ task's higher score on a seed the winner), and one Bradley-Terry fit per task ra
 at 1000. A row is a model at an effort level. Every session it finished of a task is its own bot in that task's fit, and
 its task rating is the mean of its sessions' (combined: the interval the fit's widened by the sessions' spread); its
 headline is the mean of its task ratings over every task (a task it has no session of counts 0), the interval the mean
-of the task intervals' ends. Cost is a session's ATIF token counts at list prices (prices.json beside the tasks), the
-mean over the row's sessions, as are its tokens in and out and its tool calls (the calls in its ATIF trajectory). A row names its model's release date (prices.json's `released`) and a released
-checkpoint its version (releases.json beside the Bench). The panel's bots and reference.json's
+of the task intervals' ends. Cost is a session's token counts at list prices (models.json beside the tasks), the
+mean over the row's sessions, as are its tokens in and out and its tool calls (the calls in its ATIF trajectory). A row
+names its model's lab, title and release date (models.json) and a released checkpoint its version (releases.json
+beside the Bench). The panel's bots and reference.json's
 are rows too, unranked: they show where the Bench bots stand. A reference is a bot.py a task ({task: bot.py}, played as
 a handed-in bot) or one of our RL checkpoints ({"policy": checkpoint}, rs_rl.grade.Policy: every task, on [device]
 with [cap] of its memory; a task it does not play shows why). A run of some tasks refits only those, the other tasks'
@@ -88,12 +89,42 @@ def versions(bench: pathlib.Path) -> dict[str, str]:
     return out
 
 
-def tool_calls(trial: pathlib.Path) -> int | None:
-    """The tool calls of a trial's session: every step's in its ATIF trajectory (agent/trajectory.json); None without one."""
+# cache writes in an ATIF trajectory, which each agent keeps its own way: the totals' extra (claude-code, grok-build,
+# kimi-code; codex), else each step's metrics' extra (codex; opencode; kimi-cli)
+TOTAL_WRITES = ("total_cache_creation_input_tokens", "total_cache_write_input_tokens")
+STEP_WRITES = ("cache_creation_input_tokens", "cache_write_input_tokens", "cache_write_tokens", "input_cache_creation")
+WRITES_APART = {"opencode"}  # an agent whose prompt tokens leave its cache writes out (the rest count them in)
+
+
+def trajectory(trial: pathlib.Path) -> dict | None:
+    """A trial's ATIF trajectory (agent/trajectory.json), None without one."""
     path = trial / "agent" / "trajectory.json"
-    if not path.is_file():
-        return None
-    return sum(len(step.get("tool_calls") or []) for step in json.loads(path.read_text()).get("steps", []))
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+def tool_calls(trial: pathlib.Path) -> int | None:
+    """The tool calls of a trial's session: every step's in its ATIF trajectory; None without one."""
+    t = trajectory(trial)
+    return None if t is None else sum(len(step.get("tool_calls") or []) for step in t.get("steps", []))
+
+
+def tokens(trial: pathlib.Path, agent: str, ran: dict) -> dict:
+    """A session's tokens: input (every prompt token, cached and cache writes in it), cached (cache reads), cache_write
+    and output, from Harbor's agent result ([ran]), its trajectory's totals where the result has none; the cache writes
+    from the trajectory (0 where the agent keeps none)."""
+    t = trajectory(trial) or {}
+    total = t.get("final_metrics") or {}
+    extra = total.get("extra") or {}
+    writes = next((extra[k] for k in TOTAL_WRITES if extra.get(k)), None)
+    if writes is None:
+        steps = [(step.get("metrics") or {}).get("extra") or {} for step in t.get("steps", [])]
+        writes = sum(next((x[k] for k in STEP_WRITES if x.get(k)), 0) for x in steps)
+    got = {"input": ran.get("n_input_tokens") or total.get("total_prompt_tokens") or 0,
+           "cached": ran.get("n_cache_tokens") or total.get("total_cached_tokens") or 0,
+           "output": ran.get("n_output_tokens") or total.get("total_completion_tokens") or 0}
+    if writes:
+        got |= {"cache_write": writes, "input": got["input"] + (writes if agent in WRITES_APART else 0)}
+    return got
 
 
 def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[tuple[str, str], list[dict]]:
@@ -110,7 +141,8 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[
         cfg = r.get("config", {}).get("agent", {})
         agent = cfg.get("name") or (r.get("agent_info") or {}).get("name") or "agent"
         model = cfg.get("model_name") or ""
-        effort = (cfg.get("kwargs") or {}).get("reasoning_effort") or ""
+        kw = cfg.get("kwargs") or {}
+        effort = kw.get("reasoning_effort") or kw.get("variant") or ""  # opencode's effort is its variant
         name = (model or agent) + (f"@{effort}" if effort else "")
         mark = trial.parent / FINGERPRINT
         fp = json.loads(mark.read_text())["fingerprint"] if mark.is_file() else None
@@ -122,7 +154,7 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[
             "name": name, "model": model, "effort": effort, "agent": agent, "trial": str(trial), "job": trial.parent.name,
             "fingerprint": fp, "stale": stale,
             "bot": trial / "artifacts" / "app" / "bot.py",
-            "tokens": {"input": ctx.get("n_input_tokens") or 0, "cached": ctx.get("n_cache_tokens") or 0, "output": ctx.get("n_output_tokens") or 0},
+            "tokens": tokens(trial, agent, ctx),
             "reward": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
             "tool_calls": tool_calls(trial),
         })
@@ -130,12 +162,15 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[
 
 
 def cost(tokens: dict, model: str, prices: dict) -> float | None:
-    """A session's dollars at list prices ($ per million tokens: input, cached input read, output), None unpriced."""
+    """A session's dollars at list prices ($ per million tokens: input, cached input read, cache write, output; a
+    cached read or a write without its own price pays input), None unpriced."""
     p = prices.get(model.split("/")[-1])
-    if p is None:
+    if p is None or "input" not in p:
         return None
-    fresh = max(0, tokens["input"] - tokens["cached"])
-    return round((fresh * p["input"] + tokens["cached"] * p.get("cached", p["input"]) + tokens["output"] * p["output"]) / 1e6, 4)
+    writes = tokens.get("cache_write", 0)
+    fresh = max(0, tokens["input"] - tokens["cached"] - writes)
+    return round((fresh * p["input"] + tokens["cached"] * p.get("cached", p["input"]) + writes * p.get("cache_write", p["input"])
+                  + tokens["output"] * p["output"]) / 1e6, 4)
 
 
 def sha_of(*parts: str | bytes | pathlib.Path) -> str:
@@ -326,8 +361,8 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
     refit = [t for t in TASKS if (only is None or t in only) and (seeds_dir / f"{t}.json").exists()]
     current = current if current is not None else {t: fingerprint(t, tasks_dir) for t in refit}
     found = sessions(jobs, current)
-    prices_path = tasks_dir / "prices.json"
-    prices = json.loads(prices_path.read_text())["models"] if prices_path.exists() else {}
+    models_path = tasks_dir / "models.json"
+    prices = json.loads(models_path.read_text())["models"] if models_path.exists() else {}
     refs = json.loads(reference.read_text()) if reference and reference.exists() else {}
     rows: dict[str, dict[str, Any]] = {}
     seeds_hash = {}
@@ -361,10 +396,11 @@ def released(bench: pathlib.Path) -> dict[str, str]:
 
 def named(rows: list[dict], bench: pathlib.Path) -> None:
     """Each row's usage and names as the site shows them, in place: its sessions' mean cost, tokens in and out and tool
-    calls (None where no session has one); a Bench row's model's release date (prices.json's `released`); a checkpoint's
-    release version (releases.json beside the Bench: "<run>/<update>" for the row "<run>-<update>")."""
-    prices = bench / "prices.json"
-    models = json.loads(prices.read_text())["models"] if prices.is_file() else {}
+    calls (None where no session has one); a Bench row's model's lab, title and release date (models.json); a
+    checkpoint's release version (releases.json beside the Bench: "<run>/<update>" for the row "<run>-<update>")."""
+    path = bench / "models.json"
+    doc = json.loads(path.read_text()) if path.is_file() else {"models": {}, "labs": {}}
+    models = doc["models"]
     versions = released(bench)
 
     def mean(values: list, digits: int) -> float | None:
@@ -376,8 +412,9 @@ def named(rows: list[dict], bench: pathlib.Path) -> None:
         row["tokens_in"] = mean([(s.get("tokens") or {}).get("input") for s in ss], 0)
         row["tokens_out"] = mean([(s.get("tokens") or {}).get("output") for s in ss], 0)
         row["tool_calls"] = mean([s.get("tool_calls") for s in ss], 1)
-        if row.get("model") and (date := models.get(row["model"].split("/")[-1], {}).get("released")):
-            row["released"] = date
+        entry = models.get(str(row.get("model") or "").split("/")[-1]) if row.get("kind") == "bench" else None
+        if entry:
+            row |= {"lab": entry["lab"], "lab_name": doc["labs"][entry["lab"]]["name"]} | {k: entry[k] for k in ("title", "released") if k in entry}
         if row["kind"] == "reference" and row["name"] in versions:
             row["version"] = versions[row["name"]]
 

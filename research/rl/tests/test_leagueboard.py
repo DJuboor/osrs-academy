@@ -103,22 +103,50 @@ def test_every_session_plays_as_its_own_bot_on_the_task_and_its_model_rows_their
     assert "m@max #2" not in rows and rows["baseline"]["kind"] == "panel"
 
 
-def test_a_sessions_cost_prices_cached_tokens_apart_and_an_unpriced_model_none():
-    prices = {"claude-opus-5-5": {"input": 4.0, "cached": 0.2, "output": 20.0}}
+def test_a_sessions_cost_prices_cached_tokens_and_cache_writes_apart_and_an_unpriced_model_none():
+    prices = {"claude-opus-5-5": {"input": 4.0, "cached": 0.2, "cache_write": 5.0, "output": 20.0}, "glm-5.4": {"input": 1.0, "output": 2.0}}
     assert cost({"input": 1_000_000, "cached": 500_000, "output": 100_000}, "anthropic/claude-opus-5-5", prices) == 2.0 + 0.1 + 2.0
+    assert cost({"input": 1_000_000, "cached": 500_000, "cache_write": 100_000, "output": 0}, "claude-opus-5-5", prices) == 1.6 + 0.1 + 0.5
+    assert cost({"input": 1_000_000, "cached": 500_000, "cache_write": 100_000, "output": 0}, "openrouter/z-ai/glm-5.4", prices) == 1.0
     assert cost({"input": 1, "cached": 0, "output": 1}, "someone/else", prices) is None
+
+
+def test_a_sessions_cache_writes_are_read_as_its_agent_keeps_them(tmp_path):
+    # Given Claude Code's writes in its trajectory's totals, opencode's and kimi-cli's in each step, and Gemini's none
+    def ran(job, agent, model, ctx, final=None, steps=()):
+        trial(tmp_path, job, "jad", model, "")
+        t = tmp_path / job / "jad__x"
+        r = json.loads((t / "result.json").read_text())
+        r["config"]["agent"]["name"], r["agent_result"] = agent, ctx
+        (t / "result.json").write_text(json.dumps(r))
+        (t / "agent").mkdir()
+        (t / "agent" / "trajectory.json").write_text(json.dumps({"final_metrics": final or {}, "steps": list(steps)}))
+    ran("a", "claude-code", "claude-opus-5-5", {"n_input_tokens": 1000, "n_cache_tokens": 700, "n_output_tokens": 9},
+        final={"extra": {"total_cache_creation_input_tokens": 200}}, steps=[{"metrics": {"extra": {"cache_creation_input_tokens": 200}}}])
+    ran("b", "opencode", "openrouter/z-ai/glm-5.4", {"n_input_tokens": 1000, "n_cache_tokens": 700, "n_output_tokens": 9},
+        steps=[{"metrics": {"extra": {"cache_write_tokens": 30}}}, {"metrics": {"extra": {"reasoning_tokens": 5}}}, {"metrics": {"extra": {"cache_write_tokens": 20}}}])
+    ran("c", "kimi-cli", "moonshot/kimi-k3.1-pro", {"n_input_tokens": 0}, final={"total_prompt_tokens": 500, "total_cached_tokens": 100,
+        "total_completion_tokens": 7}, steps=[{"metrics": {"extra": {"input_cache_creation": 40}}}])
+    ran("d", "gemini-cli", "google/gemini-4-carbon", {"n_input_tokens": 1000, "n_cache_tokens": 700, "n_output_tokens": 9})
+    got = {s[0]["agent"]: s[0]["tokens"] for s in sessions(tmp_path).values()}
+    # Then each counts its writes once, inside its input; a result without tokens falls back on the trajectory's totals
+    assert got["claude-code"] == {"input": 1000, "cached": 700, "cache_write": 200, "output": 9}
+    assert got["opencode"] == {"input": 1050, "cached": 700, "cache_write": 50, "output": 9}  # its prompt leaves writes out
+    assert got["kimi-cli"] == {"input": 500, "cached": 100, "cache_write": 40, "output": 7}
+    assert got["gemini-cli"] == {"input": 1000, "cached": 700, "output": 9}
 
 
 
 def test_a_row_says_its_usage_its_models_release_and_a_released_checkpoints_version(tmp_path):
-    # Given a session whose trajectory made three tool calls, the Bench's prices with release dates, and its releases
+    # Given a session whose trajectory made three tool calls, the Bench's models with their labs and release dates, and its releases
     trial(tmp_path / "jobs", "a", "jad", "anthropic/claude-opus-5-5", "max", tokens=(1000, 400, 50))
     steps = [{"tool_calls": [{}, {}]}, {"message": "thinking"}, {"tool_calls": [{}]}]
     (tmp_path / "jobs" / "a" / "jad__x" / "agent").mkdir()
     (tmp_path / "jobs" / "a" / "jad__x" / "agent" / "trajectory.json").write_text(json.dumps({"steps": steps}))
     bench = tmp_path / "league" / "bench"
     bench.mkdir(parents=True)
-    (bench / "prices.json").write_text(json.dumps({"models": {"claude-opus-5-5": {"input": 4.0, "output": 20.0, "released": "2026-09-22"}}}))
+    (bench / "models.json").write_text(json.dumps({"labs": {"anthropic": {"name": "Anthropic"}}, "models": {
+        "claude-opus-5-5": {"lab": "anthropic", "title": "Claude Opus 5.5", "input": 4.0, "output": 20.0, "released": "2026-09-22"}}}))
     (bench.parent / "releases.json").write_text(json.dumps({"r39-v8k-s1/u00150": "1.1.0"}))
     s = sessions(tmp_path / "jobs")[("anthropic/claude-opus-5-5@max", "jad")][0]
     assert s["tool_calls"] == 3
@@ -128,9 +156,10 @@ def test_a_row_says_its_usage_its_models_release_and_a_released_checkpoints_vers
             {"name": "r39-v8k-s1-u00150", "kind": "reference"}, {"name": "r39-v8-s1-u00550", "kind": "reference"}]
     # When the board names its rows
     lb.named(rows, bench)
-    # Then a row's usage is its sessions' means, a model says its release and a released checkpoint its version
-    assert {k: rows[0][k] for k in ("cost_usd", "tokens_in", "tokens_out", "tool_calls", "released")} == {
-        "cost_usd": 1.5, "tokens_in": 2000, "tokens_out": 100, "tool_calls": 3, "released": "2026-09-22"}
+    # Then a row's usage is its sessions' means, a model says its lab, title and release, and a released checkpoint its version
+    assert {k: rows[0][k] for k in ("cost_usd", "tokens_in", "tokens_out", "tool_calls", "released", "lab", "lab_name", "title")} == {
+        "cost_usd": 1.5, "tokens_in": 2000, "tokens_out": 100, "tool_calls": 3, "released": "2026-09-22", "lab": "anthropic",
+        "lab_name": "Anthropic", "title": "Claude Opus 5.5"}
     assert rows[1]["version"] == "1.1.0" and "version" not in rows[2] and rows[1]["cost_usd"] is None
     assert lb.released(bench) == {"r39-v8k-s1-u00150": "1.1.0"}
 
