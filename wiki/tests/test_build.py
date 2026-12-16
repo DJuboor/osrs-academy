@@ -127,13 +127,12 @@ def test_the_game_facts_lead_the_agents_text():
     assert "32 quest points" in build.facts_line(quest)
 
 
-def test_a_batched_products_value_line_fills_per_world():
-    # Given a steel bar, priced per unit of a batch (Batching.priced), with its 629 value
-    bar = {"name": "Steel bar", "kind": "item", "facts": {"value": 629, "batchPriced": True, "batched": True}}
-    # When its facts line is served to a world at batch 5 and one at batch 1, Then each gets its own value
+def test_a_bars_value_line_is_its_full_value_at_any_batch():
+    # Given a steel bar with its 629 value
+    bar = {"name": "Steel bar", "kind": "item", "facts": {"value": 629}}
+    # When its facts line is served to a world at batch 5 and one at batch 1, Then both get 629
     line = build.facts_line(bar)
-    assert world.fill(line, world.DEFAULTS) == "In this world (Steel bar, item): value 125."
-    assert world.fill(line, {**world.DEFAULTS, "batch": 1}) == "In this world (Steel bar, item): value 629."
+    assert [world.fill(line, {**world.DEFAULTS, "batch": b}) for b in (5, 1)] == ["In this world (Steel bar, item): value 629."] * 2
 
 
 def test_a_tradeable_items_facts_line_carries_its_exchange_prices():

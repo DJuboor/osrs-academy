@@ -46,12 +46,12 @@ log = logging.getLogger("build")
 HERE = Path(__file__).resolve().parent
 WIKI = HERE.parent  # pages, static, data, out
 KIND = {"item": "Item", "npc": "NPC", "loc": "Scenery", "shop": "Shop", "quest": "Quest"}
-FACT_SKIP = {"options", "examine", "stock", "made", "usedToMake", "batchPriced", "batched"}
+FACT_SKIP = {"options", "examine", "stock", "made", "usedToMake"}
 
 
 def value(f: dict) -> str:
-    """An item's value as served: a batched product's is divided by the asking world's batch (world.value_here)."""
-    return formula("priced", f["value"]) if f.get("batchPriced") and f.get("value") is not None else str(f.get("value", "—"))
+    """An item's value as served."""
+    return str(f.get("value", "—"))
 
 
 def load_snapshot(path: Path) -> tuple[dict, dict[str, dict]]:

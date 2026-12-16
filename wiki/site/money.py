@@ -13,11 +13,7 @@ for more than it does until the store carries the cache value. A shop pays its a
 stock and 3% less of the value that payout came from for each one more it holds, down to ten less; a general store pays
 low alchemy (Bandit Duty Free too), keeps what it is sold, and an item it doesn't stock starts from none held, so every
 one after the first pays less, down to a quarter of low alchemy. Those figures depend on the cap, so they are stored as
-world.py formulas (⟦alch(1,58000,236,1)⟧) and filled in for the asking world; the rest are plain numbers. A batched
-product (summoning pouches, bars, herb potions and their mixes; the knowledge store's batchPriced) is worth its value
-divided by the world's batch (platform.scaling.Batching), so its figures are formulas too, a making action's batched inputs
-are charged at the bots' ask for that divided value, and the inputs one making action buys are spread over the batch it
-makes.
+world.py formulas (⟦alch(1,58000,236,1)⟧) and filled in for the asking world; the rest are plain numbers.
 
 The bots price an item by its class (Classes.kind; BotMarket.cls):
 - a commodity they always sell at 1.25x the guide and buy at the world's share of it (ge_bot_bid; 0.8 at prod); a coin
@@ -79,32 +75,28 @@ class Item(NamedTuple):
     value: int
     shop_stocks: bool = False  # a coin shop a player can open lists it, even at no stock: a commodity
     shop_pays_high: bool = False  # one of those is a specialist shop paying high alchemy
-    priced: int = 0  # world.value_here: 1 priced per unit of a batch, 2 also made a batch at a time
     slug: str = ""  # its knowledge store page
     id: int = 0  # its lowest item id, the one the live prices are keyed by
     kind: int = COMMODITY  # its class to the bots (kind())
 
     def pays(self, fn: str, *head: float, less: float = 0, per: int = 1, inputs: float = 0, bought: tuple = ()) -> str:
-        """A world formula for coins from it, less coins and the inputs of making it (plain coins, and batched inputs as
+        """A world formula for coins from it, less coins and the inputs of making it (plain coins, and earned gear as
         cost's triples), times per."""
-        if self.priced:
-            return formula(fn, *head, less, per, self.priced, inputs, *bought)
-        return formula(fn, *head, less + inputs, per, *((0, 0, *bought) if bought else ()))
+        return formula(fn, *head, less + inputs, per, *bought)
 
     @property
     def ask(self) -> int | str | None:
         """What the bots always sell it for, in any amount (BotMarket.ask): 1.25x the guide for a commodity, a plain
-        number; a batched product's (1.25x its divided value) and earned gear's (the world's premium) are world formulas;
-        None where they don't sell it."""
+        number; earned gear's (the world's premium) a world formula; None where they don't sell it."""
         if self.kind in (NEVER, BOUGHT_ONLY):
             return None
-        if self.priced or self.kind == EARNED:
-            return formula("bot_ask", self.value, self.priced, self.kind)
+        if self.kind == EARNED:
+            return formula("bot_ask", self.value, self.kind)
         return max(1, int(self.value * ASK))
 
     def bid(self, inputs: float = 0, per: int = 1, bought: tuple = ()) -> str:
         """What the bots pay for it (BotMarket.bid), less the inputs of making it, times per: the world's share of the
-        guide (of a batched product's divided value), a world formula; nothing where they don't buy it."""
+        guide, a world formula; nothing where they don't buy it."""
         if self.kind == BOUGHT_ONLY:
             return self.pays("rare_bid", self.value, inputs=inputs, per=per, bought=bought)
         return self.pays("bot_bid", self.value if self.kind != NEVER else 0, inputs=inputs, per=per, bought=bought)
@@ -115,17 +107,16 @@ class Item(NamedTuple):
         they don't buy it."""
         if self.kind == BOUGHT_ONLY:
             return formula("rare_cap")
-        return "—" if self.kind == NEVER else formula("bot_cap", self.value, self.priced)
+        return "—" if self.kind == NEVER else formula("bot_cap", self.value)
 
 
 def cost(inputs: list[tuple[Item, float]]) -> tuple[float, tuple[float, ...]]:
-    """Inputs bought from the bots, as count per item: the coins for plain commodities, and the batched ones and earned
-    gear as count, value, priced, kind quads for world.coins, whose ask depends on the world. An input the bots don't
-    sell stops the build."""
+    """Inputs bought from the bots, as count per item: the coins for plain commodities, and earned gear as count, value,
+    kind triples for world.coins, whose ask depends on the world. An input the bots don't sell stops the build."""
     if never := [it.name for it, _ in inputs if it.kind in (NEVER, BOUGHT_ONLY)]:
         raise ValueError(f"Profit: the bots don't sell {', '.join(never)}")
-    plain = sum(n * it.ask for it, n in inputs if not it.priced and it.kind != EARNED)
-    return plain, tuple(x for it, n in inputs if it.priced or it.kind == EARNED for x in (n, it.value, it.priced, it.kind))
+    plain = sum(n * it.ask for it, n in inputs if it.kind != EARNED)
+    return plain, tuple(x for it, n in inputs if it.kind == EARNED for x in (n, it.value, it.kind))
 
 
 def _shops(pages: list[dict]) -> dict[str, dict]:
@@ -168,8 +159,7 @@ def kind(p: dict, shop_stocks: bool) -> int:
 def _item(p: dict, shops: dict[str, dict]) -> Item:
     sold = [shops[l["to"]] for l in p.get("links", []) if l.get("rel") == "sold_at" and l["to"] in shops]
     f = p.get("facts", {})
-    return Item(p["name"], f.get("value") or 0, bool(sold), any(s["facts"].get("highAlch") and not s["facts"].get("general") for s in sold),
-                2 if f.get("batched") else 1 if f.get("batchPriced") else 0, p["slug"],
+    return Item(p["name"], f.get("value") or 0, bool(sold), any(s["facts"].get("highAlch") and not s["facts"].get("general") for s in sold), p["slug"],
                 min((int(i) for i in p.get("ids", []) if str(i).isdigit()), default=0), kind(p, bool(sold)))
 
 
@@ -200,12 +190,12 @@ def prices(pages: list[dict]) -> dict[str, Item]:
 def exchange(it: Item, style: int = 0) -> list[tuple[str, str]]:
     """An item's Grand Exchange prices as served: the guide, what the bots always sell it for, and what they pay; each
     the world's live figure where it serves prices, else the engine's starting one. style as world.ge_bid's."""
-    return [("guide", formula("ge_guide", it.id, it.value)), ("bots sell", formula("ge_ask", it.id, it.value, it.priced, it.kind, style)),
-            ("bots pay", formula("ge_bid", it.id, 5 if it.kind == BOUGHT_ONLY else int(it.kind != NEVER), it.value, it.priced, style))]
+    return [("guide", formula("ge_guide", it.id, it.value)), ("bots sell", formula("ge_ask", it.id, it.value, it.kind, style)),
+            ("bots pay", formula("ge_bid", it.id, 5 if it.kind == BOUGHT_ONLY else int(it.kind != NEVER), it.value, style))]
 
 
 MEASURES = {  # item, a nature rune's cost -> the figure as served
-    "value": lambda it, nat: formula("priced", it.value) if it.priced else fmt(it.value),
+    "value": lambda it, nat: fmt(it.value),
     "shop": lambda it, nat: it.pays("alch", 0, it.value),
     "high alch": lambda it, nat: it.pays("alch", 1, it.value),
     "alch profit": lambda it, nat: it.pays("alch", 1, it.value, less=nat),
@@ -214,8 +204,8 @@ MEASURES = {  # item, a nature rune's cost -> the figure as served
     "bot trip": lambda it, nat: it.bid(0, TRIP),
     "bot cap": lambda it, nat: it.cap,
     # a shop pays less for each one it holds over its stock, and a general store keeps what it's sold: 28 in a row
-    "general 28": lambda it, nat: formula("shop_run", 0, it.value, TRIP, it.priced),
-    "high shop 28": lambda it, nat: formula("shop_run", 1, it.value, TRIP, it.priced),
+    "general 28": lambda it, nat: formula("shop_run", 0, it.value, TRIP),
+    "high shop 28": lambda it, nat: formula("shop_run", 1, it.value, TRIP),
 }
 SINKS = {  # product, a nature rune's cost, inputs bought (money.cost), times -> the profit as served
     "bots": lambda it, nat, inputs, per: it.bid(inputs[0], per, inputs[1]),
