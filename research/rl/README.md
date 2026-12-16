@@ -35,7 +35,7 @@ Without just: `cd research/rl && uv sync && cargo build --release --manifest-pat
 
 On a fresh Ubuntu 24.04 container `uv sync` took 28 s and the kernel's build 20 s; the three-minute PPO learns to pray
 against Jad and outlast the 1,500-tick budget (a random policy dies at tick 100) but not to kill him, which the released
-model does (127 of 128 on the CPU). One core steps about 750,000 agent-steps a second, and the kernel is deterministic
+model does (128 of 128 on the CPU). One core steps about 750,000 agent-steps a second, and the kernel is deterministic
 under a seed across Linux and macOS.
 
 ---
