@@ -1123,6 +1123,264 @@
    ],
    "recol": {},
    "anims": []
+  },
+  {
+   "name": "loc_45180",
+   "label": "Courtroom banner (45180)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161934
+   ],
+   "recol": {},
+   "anims": [],
+   "view": {
+    "dist": 450,
+    "pitch": 5,
+    "yaw": 90,
+    "y": 155
+   }
+  },
+  {
+   "name": "loc_45181",
+   "label": "Courtroom rug, end (45181)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161935
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45182",
+   "label": "Courtroom rug, edge (45182)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161936
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "loc_45183",
+   "label": "Courtroom rug, middle (45183)",
+   "kind": "loc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161937
+   ],
+   "recol": {},
+   "anims": []
+  },
+  {
+   "name": "juror_161853",
+   "label": "Juror 1, the jury screen (161853)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161853
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13729
+    }
+   ]
+  },
+  {
+   "name": "juror_161860",
+   "label": "Juror 2, the jury screen (161860)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161860
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13730
+    }
+   ]
+  },
+  {
+   "name": "juror_161861",
+   "label": "Juror 3, the jury screen (161861)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161861
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13730
+    }
+   ]
+  },
+  {
+   "name": "juror_161859",
+   "label": "Juror 4, the jury screen (161859)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161859
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13732
+    }
+   ]
+  },
+  {
+   "name": "juror_161857",
+   "label": "Juror 5, the jury screen (161857)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161857
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13733
+    }
+   ]
+  },
+  {
+   "name": "juror_161852",
+   "label": "Juror 6, the jury screen (161852)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161852
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13734
+    }
+   ]
+  },
+  {
+   "name": "juror_161863",
+   "label": "Juror 7, the jury screen (161863)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161863
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13735
+    }
+   ]
+  },
+  {
+   "name": "juror_161854",
+   "label": "Juror 8, the jury screen (161854)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161854
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13736
+    }
+   ]
+  },
+  {
+   "name": "juror_161862",
+   "label": "Juror 9, the jury screen (161862)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161862
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13737
+    }
+   ]
+  },
+  {
+   "name": "juror_161858",
+   "label": "Juror 10, the jury screen (161858)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161858
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13738
+    }
+   ]
+  },
+  {
+   "name": "juror_161856",
+   "label": "Juror 11, the jury screen (161856)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161856
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13739
+    }
+   ]
+  },
+  {
+   "name": "juror_161855",
+   "label": "Juror 12, the jury screen (161855)",
+   "kind": "npc",
+   "kits": [],
+   "items": [],
+   "models": [
+    161855
+   ],
+   "recol": {},
+   "anims": [
+    {
+     "name": "idle",
+     "seq": 13740
+    }
+   ]
   }
  ],
  "items": [
@@ -1151,7 +1409,7 @@
   21652
  ],
  "extra": {
-  "title": "Court Cases (634, December 2010): the court's people, the crime scenes' locs and the court items",
+  "title": "Court Cases (634, December 2010): the court's people, the jurors on the jury screen, the courtroom's banners and rug, the crime scenes' locs and the court items",
   "sources": {},
   "outfitSources": {}
  }
