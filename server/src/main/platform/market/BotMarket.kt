@@ -366,7 +366,7 @@ object BotMarket {
     }
 
     /**
-     * At startup: guide prices far below the item's reference price are reset to it, a batched product's guide over
+     * At startup: guide prices far below the item's reference price or its own value are reset to it, a batched product's guide over
      * its per-unit value comes down to it ([capped]: the bots trade it there, so a guide of the whole batch's worth left
      * them buying and selling at a fifth of it), and a shop's good's guide over its store price comes down to that
      * ([GuideGuard.ceiling]: a needle's 144 beside a shop's 1).
@@ -378,13 +378,15 @@ object BotMarket {
             while (r.next()) {
                 val id = r.getInt(1); val value = r.getInt(2)
                 val ref = BotPrices.getPrice(id)
-                val fixed = if (ref > 0 && value * 4 < ref) ref else capped(id, value)
+                // the item's own value (the remap's) is a reference too: a guide held at a wrong store price comes back up
+                val worth = core.cache.def.impl.ItemDefinition.forId(id)?.value ?: 0
+                val fixed = capped(id, if (ref > 0 && value * 4 < ref) ref else if (worth > 0 && value * 4 < worth) worth else value)
                 val held = min(fixed, GuideGuard.ceiling(id))
                 if (held != value) fixes.add(id to held)
             }
             val u = conn.prepareStatement("UPDATE price_index SET value = ?, total_value = ?, unique_trades = ${Values.GUIDE_WEIGHT} WHERE item_id = ?")
             for ((id, ref) in fixes) { u.setInt(1, ref); u.setLong(2, ref.toLong() * Values.GUIDE_WEIGHT); u.setInt(3, id); u.executeUpdate() }
         }
-        if (fixes.isNotEmpty()) log(BotMarket::class.java, Log.INFO, "bot market: ${fixes.size} guide prices reset (below a quarter of their reference, a batched product's over its value, a shop's good's over its store price): ${fixes.take(20).joinToString { "${it.first}->${it.second}" }}")
+        if (fixes.isNotEmpty()) log(BotMarket::class.java, Log.INFO, "bot market: ${fixes.size} guide prices reset (below a quarter of their reference or value, a batched product's over its value, a shop's good's over its store price): ${fixes.take(20).joinToString { "${it.first}->${it.second}" }}")
     }
 }
