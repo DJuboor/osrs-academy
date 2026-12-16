@@ -310,10 +310,10 @@ def test_the_rl_services_hold_the_research_token_never_the_operators(stack, tmp_
     # Then the host's secrets have a research token, and the world gets it beside its operator token, kept out of the sync
     assert "OPERATOR_TOKEN RESEARCH_TOKEN" in box and "--exclude academy/research.token" in box
     assert "grep '^RESEARCH_TOKEN=' ~/rs/secrets.env | cut -d= -f2- > ~/rs/express/data/academy/research.token" in box
-    # And the fight servers and the wall mount that one at /tmp/token, the operator token nowhere
+    # And the fight server and the wall mount that one at /tmp/token, the operator token nowhere
     import yaml
     s = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())
-    for name in ("fight", "rlfight", "rlarena"):
+    for name in ("rlfight", "rlarena"):
         assert [x["source"] for x in s["services"][name]["secrets"]] == ["research_token"], name
     assert s["secrets"] == {"research_token": {"environment": "RESEARCH_TOKEN"}}
 

@@ -380,21 +380,20 @@ def test_a_host_without_the_rl_pool_serves_the_policy_from_the_image(tmp_path):
     # run as root (the Bench bots', whose bots run as nobody) keeps it root's, out of its bots' reach
     for s in (s for s in svc.values() if s.get("image") == "academy-rl"):
         assert all(t.get("uid", "0") == ("0" if s.get("user") == "0" else "65534") for t in s.get("secrets", [])), s["container_name"]
-    # while a GPU host without rl_image runs the pool's seats and fight server and copies nothing, the fight server holding
-    # every world that asks it, on this machine by name or on another at this host's address
-    c = conf(tmp_path, "address: 10.0.0.2\nseats: {serve: true}\nworlds:\n  express: {id: 6, rl_members: true}\n"
-                       "  trial: {id: 10, host: box2, address: 10.0.0.3, rl_members: true, preset: express}\n")
+    # while a GPU host without rl_image runs the pool's seats, and the image's fight server for its own worlds (a dev world
+    # plays the pinned commit's policy, as the public host's do), copying the fight server's checkpoints only
+    c = conf(tmp_path, "address: 10.0.0.2\nseats: {serve: true, games: {stealingcreation: /runs/r21-sc-s1/pool/u650.pt}}\n"
+                       "worlds:\n  express: {id: 6, rl_members: true}\n  trial: {id: 10, host: box2, address: 10.0.0.3, rl_members: true, preset: express}\n")
     env = config.services_env(c)
-    assert {"seats", "fight"} <= set(env["COMPOSE_PROFILES"].split(",")) and "rl-fight" not in env["COMPOSE_PROFILES"]
-    assert env["FIGHT_TOKENS"] == "--token 7796=/tmp/token --token 7800=/tmp/token"
-    assert keys(config.render(c, "trial"))["rl_fight_url"] == '"http://10.0.0.2:7830"'
-    assert config.rl_files(c) == [] and config.get(c, "rl_image") == ""
-    fight = svc["fight"]
-    assert fight["container_name"] == "rlfight" and fight["ports"] == ["${SEATS_BIND}:7830:7830"] and fight["deploy"] == {}
-    assert "rs_rl.fight" in fight["command"][-1] and "${FIGHT_TOKENS:-}" in fight["command"][-1]
-    # and no world asking: no fight server
+    profiles = env["COMPOSE_PROFILES"].split(",")
+    assert {"seats", "rl-fight"} <= set(profiles) and "fight" not in profiles and "rl-seats" not in profiles
+    assert env["FIGHT_TOKENS"] == "--token 7796=/tmp/token"
+    assert config.rl_files(c) == [f"{run}/manifest.json", f"{run}/checkpoints/{unit}.pt"] and config.get(c, "rl_image") == ""
+    assert "fight" not in svc
+    # and no world asking: no fight server, nothing copied
     c = conf(tmp_path, "seats: {serve: true}\nworlds:\n  express: {id: 6}\n")
-    assert "fight" not in config.services_env(c)["COMPOSE_PROFILES"].split(",") and "FIGHT_TOKENS" not in config.services_env(c)
+    assert "rl-fight" not in config.services_env(c)["COMPOSE_PROFILES"].split(",") and "FIGHT_TOKENS" not in config.services_env(c)
+    assert config.rl_files(c) == []
 
 
 def test_every_world_runs_on_the_one_host_unless_it_names_its_own(tmp_path):

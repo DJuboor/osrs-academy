@@ -376,7 +376,7 @@ go_world() {
   on "mv -f $d/world.sum.next $d/world.sum 2>/dev/null || true"
 }
 
-# rl_image's checkpoints (config.py rl-files) into <data_dir>/rl-runs, each one this host lacks fetched from rl_runs_from:
+# the academy-rl image's checkpoints (config.py rl-files) into <data_dir>/rl-runs, each one this host lacks fetched from rl_runs_from:
 # a release's URL (the default, the released model: models/<run>-<update>.pt checked against its SHA256SUMS, a manifest
 # saying it is the one model, no wall.json) or <ssh host>:<its rl-runs> (the RL host's), a file at a time through here
 rl_runs() {
@@ -445,8 +445,8 @@ up_services() {
     viewer=$(git diff --name-only "$lastv" "$sha" -- server/tools/viewer server/tools/cache server/data/configs/item_configs.json \
       deploy/docker/services.yml | sed -n 1p || true)
   fi
-  if [ -n "$(cfg get rl_image)" ]; then
-    published rl || { echo "up: rl_image needs academy-rl on $host: just research publish rl"; exit 1; }
+  if [ -n "$(cfg rl-files)" ]; then   # rl_image's servers, or the fight server of a host whose worlds have RL members
+    published rl || { echo "up: the RL servers need academy-rl on $host: just research publish rl"; exit 1; }
     id=$(image_id rl); lastr=$(on "cat $data/services.rl.id 2>/dev/null" || true)
     [ "$id" = "$lastr" ] || rl="academy-rl ${id:7:12}"
     rl_runs   # the checkpoints those servers load, wherever this host lacks one

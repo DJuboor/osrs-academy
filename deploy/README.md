@@ -188,7 +188,7 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
 | Service | Serves | A world asks it with |
 |---|---|---|
 | The seat server (`seats`) | the RL-driven minigame bots, and a player's AI handing a minigame to the policy | `rl_bots_<game>: true` (duel first); `seats.games` lists the minigames it plays |
-| The fight server (`fight`) | the Group Finder's RL members, the residents' fight tool | `rl_members: true` |
+| The fight server (`rlfight`) | the Group Finder's RL members, the residents' fight tool | `rl_members: true` |
 | The champions' wall (`rl_wall: <world>`) | the one model at every place of the Duel Arena lobby's wall | (the world named) |
 
 - **`rl: true`** turns all three on from the published `academy-rl` image on the CPU (1 GB each, no GPU), with
@@ -196,8 +196,10 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
   runs `just up`.
 - Their checkpoint is `research/rl/league/fight.json`'s one model, fetched once into `<data_dir>/rl-runs` from
   `rl_runs_from` (the release, checked against its `SHA256SUMS`, or `<ssh host>:<its rl-runs>`). A new model is a ship.
-- **A GPU host that trains** (no `rl_image`): `seats: {serve: true}` runs both servers on the GPU from the host's copy
-  of `research/rl/` (`just research rl push`); worlds on other machines reach them at 7840 and 7830.
+- The fight server is the published `academy-rl` image's on every host, with the checkpoints fetched the same way, so
+  a dev world's RL members play the policy the public host's do.
+- **A GPU host that trains** (no `rl_image`): `seats: {serve: true}` runs the seat server on the GPU from the host's copy
+  of `research/rl/` (`just research rl push`); worlds on other machines reach it at 7840.
 
 ---
 

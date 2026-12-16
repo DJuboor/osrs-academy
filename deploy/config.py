@@ -175,8 +175,8 @@ META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "a
 PUBLIC = {"daily_accounts_per_ip": 5, "trusted_proxies": "172.16.0.0/12"}
 LEAN = {"enable_bots": False, "minigame_bots": False, "random_events": False}  # `lean: true` (RL), unless the world sets them
 ACADEMY_KEY_SECTION = {"auto_register": "server"}  # academy keys not in upstream's conf go under [world] unless named here
-FIGHT_URL = "http://rlfight:7830"  # the fight server (services.yml rlfight or fight), on each world's network (stack.sh connects it)
-FIGHT_PORT = 7830  # its port on the services' host, for a world on another machine (services.yml fight publishes it)
+FIGHT_URL = "http://rlfight:7830"  # the fight server (services.yml rlfight), on each world's network on its machine (stack.sh connects it)
+FIGHT_PORT = 7830  # its port on the services' host, which a world on another machine is pointed at
 SEATS_PORT = 7840  # the seat server's (research/rl/rs_rl/seats.py, the services' `seats` profile)
 SEATS_URL = "http://rlseats:7840"  # rl_image's seat server, on each world's network on its machine (stack.sh connects it)
 # the minigames' spaces the one model plays for a person's character or a Group Finder member (platform.rl's Live seats)
@@ -691,10 +691,7 @@ def services_env(c: dict) -> dict:
     first = next(iter(c["worlds"]))
     away = [w for w in c["worlds"] if host(c, w) != c["host"]]
     image = c["rl_image"]
-    # the fight server's worlds, by agent port: those whose Group Finder fills with RL members through this host's server,
-    # by name on this machine or at its address from another (rl_image's serves the ones on this machine only)
-    mine = (FIGHT_URL,) if image else (FIGHT_URL, f"http://{c['address']}:{FIGHT_PORT}")
-    fights = [7790 + c["worlds"][w]["id"] for w in c["worlds"] if (w not in away or not image) and table(c, w).get("rl_fight_url") in mine]
+    fights = fight_ports(c)
     return {
         # a public host's wiki carries the site's name and a way back to it (wiki/site/serve.py); none without a domain
         "SITE_URL": f"https://{c['domain']}" if c["domain"] else "", "SITE_NAME": table(c, "express")["name"] if c["domain"] and "express" in c["worlds"] else "",
@@ -715,11 +712,11 @@ def services_env(c: dict) -> dict:
         # site: the wiki, the website and the viewer, which a dev config runs nowhere (the public host has them)
         "COMPOSE_PROFILES": ",".join(p for p, on in (("site", not dev(c)), ("residents", a.get("residents")), ("copilot", a.get("copilot") and not dev(c)),
                                                      ("selfhost", selfhost), ("seats", s.get("serve") and not image),
-                                                     ("rl-seats", s.get("serve") and image), ("rl-fight", fights and image),
-                                                     ("fight", fights and not image), ("rl-arena", c["rl_wall"] and image),
+                                                     ("rl-seats", s.get("serve") and image), ("rl-fight", fights),
+                                                     ("rl-arena", c["rl_wall"] and image),
                                                      ("ladder-bots", c["ladder_bots"] and image),
                                                      ("bridge", away), ("tls", c["domain"])) if on),
-        # the fight server's worlds, each by its agent port, with the host's research token (services.yml rlfight, fight)
+        # the fight server's worlds, each by its agent port, with the host's research token (services.yml rlfight)
         **({"FIGHT_TOKENS": " ".join(f"--token {p}=/tmp/token" for p in fights)} if fights else {}),
         # the champions' wall (services.yml rlarena): the world it stands in, by name on its network, and its run's folder
         **({"WALL_URL": inside_url(c, c["rl_wall"]), "WALL_RUN": c["rl_wall_run"]} if c["rl_wall"] and image else {}),
@@ -752,11 +749,19 @@ PUBLISHED = ("rl", "agents", "orb")  # the research half's images (deploy/publis
 PINS = ROOT / "deploy/published.json"
 
 
+def fight_ports(c: dict) -> list[int]:
+    """The fight server's worlds, by agent port: this machine's worlds whose Group Finder fills with RL members through it.
+    It is the published academy-rl image's on every host (services.yml rlfight), a dev world's as the public host's, so
+    its members play the policy and observations the pinned commit has."""
+    return [7790 + w["id"] for n, w in c["worlds"].items() if host(c, n) == c["host"] and table(c, n).get("rl_fight_url") == FIGHT_URL]
+
+
 def rl_files(c: dict) -> list[str]:
-    """rl_image's checkpoints, as paths under rl-runs: each policy the seat and fight servers load from research/rl/league/fight.json
-    (its one model while set, else fight()'s default, the Fight Cave's and every target's) and config's seats checkpoints
-    under /runs, each with its run's manifest.json (rs_rl.fight.task_of reads a policy's task there)."""
-    if not c["rl_image"]:
+    """The academy-rl image's checkpoints, as paths under rl-runs: each policy the fight server (and with rl_image the seat
+    server) loads from research/rl/league/fight.json (its one model while set, else fight()'s default, the Fight Cave's and
+    every target's) and, with rl_image, config's seats checkpoints under /runs, each with its run's manifest.json
+    (rs_rl.fight.task_of reads a policy's task there). A GPU host's own seats load its own runs: nothing of theirs copied."""
+    if not c["rl_image"] and not fight_ports(c):
         return []
     t = json.loads((ROOT / "research/rl/league/fight.json").read_text())
     names = [t["model"]] if t.get("model") else [t.get("policy"), (t.get("caves") or {}).get("policy"),
@@ -767,6 +772,8 @@ def rl_files(c: dict) -> list[str]:
         if not unit:
             raise SystemExit(f"research/rl/league/fight.json: {n!r} names no checkpoint (<run>/u<update>), which rl_image needs to copy")
         out +=[f"{run}/manifest.json", f"{run}/checkpoints/{unit}.pt"]
+    if not c["rl_image"]:
+        return out
     s = c["seats"]
     out += [v.removeprefix("/runs/") for v in [*(s.get("policies") or {}).values(), *(s.get("games") or {}).values()] if str(v).startswith("/runs/")]
     if c["rl_wall"]:  # the wall's stretches by run (rs_rl.arena.stretches); it stands fight.json's one model in them
