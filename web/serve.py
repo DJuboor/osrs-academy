@@ -162,7 +162,8 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
           "kite": ("Kiting", "kills at a kiting seat"), "kite_taken": ("Kiting: damage taken", "a trip"),
           "corp": ("Corporeal Beast", "kill in a trip, a party of five"), "gear": ("Any gear", "the league's held-out-gear column"),
           "botgear": ("Any gear against bots", "the same against the scripted bots")}
-# the League's sixteen tasks in their four groups, as the board orders its columns and the task cards show them: a task's
+# the Bench's tasks in their groups, as the board orders its columns and the task cards show them: the sixteen fights in
+# four, then the four trading tasks (ECONOMY: rated apart, their mean the board's `economy`, never in the mean). A task's
 # key (league.json's, and its icon's name: /sprite/task/<key>.png), its name, the card's line, and its hover card's how
 # it is measured, whether it gives partial credit and who it plays against (research/rl/league/bench/guide.md)
 PVP, SEEDS = "every other bot and the hidden panel", "the same seeds as every other bot, score against score"
@@ -191,7 +192,16 @@ TASK_GROUPS = (
                   ("kalphite-king", "Kalphite King", "kills, team of four", "kills an hour, damage a tick", "yes: the share of the King taken", SEEDS),
                   ("rise-of-the-six", "Rise of the Six", "kills, team of four", "kills an hour, damage a tick",
                    "yes: the share of the brothers taken", SEEDS))),
+    ("Economy", (("flip", "Flipping", "net worth after seven days, from 10M", "return: net worth at the end over the start's",
+                  "yes: the return itself", SEEDS),
+                 ("merch", "Merching", "net worth after a price shock, news a day ahead", "return over three days, one item shocked",
+                  "yes: the return itself", SEEDS),
+                 ("source", "Sourcing", "an order of 4 to 6 items in two days, under the ask",
+                  "the order's cost at the backstop ask over what was spent", "yes: each missing unit at twice the ask", SEEDS),
+                 ("craft", "Crafting", "net worth after three days of buying, making and selling, from 20M",
+                  "return: net worth at the end over the start's", "yes: the return itself", SEEDS))),
 )
+ECONOMY = "Economy"
 LOGOS = {"claude": "/static/logos/claude.svg"}  # a model family (in its id) -> its maker's logo, as the results show it
 # the labs a Bench row may name (its `lab`: research/rl/league/bench/models.json), each a disc of its own colour where its
 # family has no logo (site.css's .lab-<key>)
@@ -1225,8 +1235,13 @@ def beats_baseline(rating: float) -> float:
 
 
 def task_order() -> list[str]:
-    """The sixteen tasks' keys in their groups' order."""
+    """Every task's key in its group's order, the fights first."""
     return [t[0] for _, tasks in TASK_GROUPS for t in tasks]
+
+
+def trading_tasks() -> list[str]:
+    """The Economy group's keys."""
+    return [t[0] for g, tasks in TASK_GROUPS if g == ECONOMY for t in tasks]
 
 
 def model_title(model: str) -> str:
@@ -1308,6 +1323,10 @@ def bench_finding(board: dict) -> str:
         out.append(f"{named(near)} {'sit' if len(near) > 1 else 'sits'} near the baseline.")
     if below:
         out.append(f"{named(below)} {'fall' if len(below) > 1 else 'falls'} below it.")
+    traders = [r for r in bench if r.get("economy") is not None]
+    if traders:
+        top = max(traders, key=lambda r: r["economy"])
+        out.append(f"{named([top])} leads the trading tasks: it beats the scripted baseline in about {round(100 * beats_baseline(top['economy']))}% of markets.")
     return " ".join(out)
 
 
@@ -1346,15 +1365,17 @@ def task_tip(key: str) -> str:
 
 def results_table(board: dict, rows: list[dict], empty: str) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
-    green by where it stands in its column, the mean last. A task's header and a cell each carry a hover card (the task;
+    green by where it stands in its column, the mean after the fights. A task's header and a cell each carry a hover card (the task;
     the rating, its interval, sessions where a model has several, games and win share); a header sorts the rows by its column (data-v, site.js).
-    Where a row has an economy headline (the trading tasks' mean), an Economy column follows the mean."""
+    Where a row has an economy headline (the trading tasks' mean), an Economy column follows the mean, and the trading
+    tasks the board has follow it."""
     e = html.escape
-    order = task_order()
-    tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or order
+    order, trading = task_order(), trading_tasks()
+    tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or [t for t in order if t not in trading]
+    fights, trades = [t for t in tasks if t not in trading], [t for t in tasks if t in trading]
     meta = task_meta()
-    head = "".join(f'<th scope="col" data-sort data-tip>{task_tip(t)}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
-                   if t in meta else f'<th scope="col" data-sort>{e(t)}</th>' for t in tasks)
+    head = lambda ts: "".join(f'<th scope="col" data-sort data-tip>{task_tip(t)}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
+                              if t in meta else f'<th scope="col" data-sort>{e(t)}</th>' for t in ts)
     cols = {t: [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
     means = [r["headline"] for r in rows]
     economies = [r["economy"] for r in rows if r.get("economy") is not None]
@@ -1382,12 +1403,13 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
 
     def row(r: dict) -> str:
         card = tip("Mean", span(r["headline"], r.get("headline_lo", r["headline"]), r.get("headline_hi", r["headline"])))
-        return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}{"".join(cell(r, t) for t in tasks)}'
-                f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td>{economy(r)}</tr>')
-    body = "".join(row(r) for r in rows) or f'<tr><td colspan="{len(tasks) + 2}" class="dim lg-empty">{e(empty)}</td></tr>'
+        return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}{"".join(cell(r, t) for t in fights)}'
+                f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td>'
+                f'{economy(r)}{"".join(cell(r, t) for t in trades)}</tr>')
+    body = "".join(row(r) for r in rows) or f'<tr><td colspan="{len(tasks) + 2 + bool(economies)}" class="dim lg-empty">{e(empty)}</td></tr>'
     eco_head = '<th scope="col" data-sort>Economy</th>' if economies else ""
-    return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>{head}'
-            f'<th scope="col" data-sort aria-sort="descending">Mean</th>{eco_head}</tr></thead><tbody>{body}</tbody></table></div>')
+    return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>{head(fights)}'
+            f'<th scope="col" data-sort aria-sort="descending">Mean</th>{eco_head}{head(trades)}</tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def tokens(n: float | None) -> str:
@@ -1430,12 +1452,13 @@ def chart_data(board: dict) -> str:
 
 
 def task_cards(world: int) -> str:
-    """The tasks as icon cards in their four groups, each with its hover card and a link to its replays on the map: the
-    Replays tab's Bench list on [world], the task's chip on."""
-    e = html.escape
+    """The tasks as icon cards in their groups, each with its hover card, a fight's with a link to its replays on the map:
+    the Replays tab's Bench list on [world], the task's chip on (a trading task plays in the market's port: no replay)."""
+    e, trading = html.escape, trading_tasks()
+    play = lambda key, name: "" if key in trading else (f'<a class="lg-play" href="/map?{e(urlencode({"world": world, "replays": "bench", "task": key}))}"'
+                                                         f' aria-label="{e(name)} replays"></a>')
     card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32">'
-                                        f'<b>{e(name)}</b><span class="dim">{e(what)}</span>'
-                                        f'<a class="lg-play" href="/map?{e(urlencode({"world": world, "replays": "bench", "task": key}))}" aria-label="{e(name)} replays"></a></li>')
+                                        f'<b>{e(name)}</b><span class="dim">{e(what)}</span>{play(key, name)}</li>')
     return '<div class="lg-groups">' + "".join(f'<div><h3 class="lg-group">{g}</h3><ul class="lg-cards">{"".join(card(*t) for t in tasks)}</ul></div>'
                                                for g, tasks in TASK_GROUPS) + "</div>"
 

@@ -186,6 +186,12 @@ def test_the_economy_headline_is_a_column_beside_the_mean_where_a_row_has_one():
     html = serve.results_table(board, serve.bench_rows(board), "none yet")
     # Then an Economy column follows the mean: the rating where there is one, a dash where there is none
     assert '<th scope="col" data-sort aria-sort="descending">Mean</th><th scope="col" data-sort>Economy</th>' in html
+    # And the board's trading tasks follow Economy, each by its icon and its card
+    board["tasks"] = ["flip", "jad", "source"]
+    board["rows"][0]["tasks"] = {"jad": {"rating": 1200}, "flip": {"rating": 1150}, "source": {"rating": 1060}}
+    head = re.findall(r'<th scope="col"[^>]*>(?:<span class="tip"><b>([^<]+)</b>.*?</span>)?(\w*)', serve.results_table(board, serve.bench_rows(board), "none yet"))
+    assert [a or b for a, b in head] == ["Model", "Fight Caves", "Mean", "Economy", "Flipping", "Sourcing"]
+    assert '<img src="/sprite/task/flip.png" alt="Flipping"' in serve.results_table(board, serve.bench_rows(board), "none yet")
     assert ('data-v="1105.4" data-tip><span class="tip"><b>Economy</b><span>Trading tasks, mean rating</span></span>1105</td></tr>') in html
     assert '1000</td><td class="dim">-</td></tr>' in html
     # And a board with no economy headline has no such column
@@ -237,23 +243,31 @@ def test_the_bench_says_the_board_in_words():
     said = re.sub(r"</?b>", "", serve.bench_finding(board))
     assert said == ("A and B are tied at the top: each beats the scripted baseline in about 92% of games on a typical task. "
                     "C sits near the baseline. RL v1.1.0 falls below it.")
+    # And with trading headlines, who leads the trading tasks
+    board["rows"][1]["economy"], board["rows"][2]["economy"] = 1105.4, 1240.0
+    assert re.sub(r"</?b>", "", serve.bench_finding(board)).endswith(
+        "C leads the trading tasks: it beats the scripted baseline in about 80% of markets.")
     assert serve.bench_finding({"rows": []}) == ""
 
 
-def test_the_tasks_are_four_groups_with_no_minigames_and_each_card_links_its_replays():
-    # The sixteen tasks of the board, each in one of four groups
+def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_links_its_replays():
+    # The sixteen fights of the board, each in one of four groups, then the four trading tasks
     groups = {g: [t[0] for t in tasks] for g, tasks in serve.TASK_GROUPS}
-    assert list(groups) == ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE"]
+    assert list(groups) == ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE", "Economy"]
+    assert groups["Economy"] == serve.trading_tasks() == ["flip", "merch", "source", "craft"]
     assert groups["Solo PvP"] == ["duel-kits", "duel-byok", "fight-pit", "bounty-hunter", "wilderness", "fist-of-guthix"]
     assert groups["Solo PvE"] == ["jad", "graardor", "zilyana", "zuk"] and groups["Team PvP"] == ["clan-wars", "castle-wars", "stealing-creation"]
     assert groups["Team PvE"] == ["corp", "kalphite-king", "rise-of-the-six"]
-    assert sorted(serve.task_order()) == sorted(serve.league_board(serve.HERE / "league.json")["tasks"])
+    assert sorted(t for t in serve.task_order() if t not in groups["Economy"]) == sorted(serve.league_board(serve.HERE / "league.json")["tasks"])
     # And a card carries its task's hover card and links the task's replays on the map
     cards = serve.task_cards(6)
     assert '<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b>' in cards
     assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
     assert "under 1M, 10M or unlimited; pure, zerker or main" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
+    # And a trading task's card says what it asks, with no replays to link (it plays in the market's port)
+    assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
+    assert "task=flip" not in cards and cards.count('class="lg-play"') == 16
     # And each task's card shows the task's own icon, one for every task
     assert '<img src="/sprite/task/zuk.png"' in cards
     assert all((serve.HERE.parent / f"server/data/academy/sprites/task/{t}.png").is_file() for t in serve.task_order())
