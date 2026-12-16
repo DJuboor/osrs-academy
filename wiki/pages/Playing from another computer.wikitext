@@ -1,9 +1,9 @@
 {{Academy note|How to play this world from your own computer: the download, your account, and how the game keeps itself up to date.}}
-You can play this world from any '''Windows''' PC or '''Apple silicon Mac''' (M1 or newer). The download has the game, its plugins and its own Java, so there is nothing else to install.
+You can play this world from any '''Windows''' PC or '''Mac''' (macOS 11 or newer, Apple silicon or Intel). The download has the game, its plugins and its own Java, so there is nothing else to install.
 
 == 1. Download the game ==
 * '''Windows:''' [https://downloads.invalid/windows osrs-academy-windows-x64.zip]
-* '''Mac:''' [https://downloads.invalid/mac osrs-academy-mac-arm64.zip]
+* '''Mac:''' [https://downloads.invalid/mac osrs-academy-mac.zip]
 
 A friend who already plays can send you both links: the '''Share''' button at the top of the in-game Friends list copies them.
 

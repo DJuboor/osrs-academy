@@ -102,7 +102,7 @@ class ClientJarTest {
             assertEquals(404, get("/api/client/download/windows").responseCode, "nothing shipped yet")
             ClientJar.dir().mkdirs()
             zips.forEachIndexed { i, f -> f.writeBytes(byteArrayOf(0x50, 0x4b, 3, 4, i.toByte())) }
-            for ((os, name) in mapOf("windows" to "osrs-academy-windows-x64.zip", "mac" to "osrs-academy-mac-arm64.zip")) {
+            for ((os, name) in mapOf("windows" to "osrs-academy-windows-x64.zip", "mac" to "osrs-academy-mac.zip")) {
                 val c = get("/api/client/download/$os")
                 assertEquals(200, c.responseCode, "$os without the operator's token")
                 assertEquals("attachment; filename=\"$name\"", c.getHeaderField("Content-Disposition"))
