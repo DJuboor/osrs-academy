@@ -1,5 +1,5 @@
 // academy: the 530 interface definitions (cache index 3), decoded the way 2009scape's IfaceDefinition.java does, kept to
-// what the /live page draws: each component's type, place, size, sprite, text, colours and inventory layout. The
+// what the map's panels draw: each component's type, place, size, sprite, text, colours and inventory layout. The
 // page lays out the side panel tabs and the bank from these, with the sprites the export dumped.
 import { CacheIndex } from "../rs/cache/CacheIndex";
 import { ByteBuffer } from "../rs/io/ByteBuffer";

@@ -1,6 +1,6 @@
 # The research half (README.md), from the repository root: `just research <recipe>`, and each folder's own recipes:
-# `just research rl eval jad`, `just research agents play woodcutting-10`, `just research orb build`. It needs uv, Rust
-# (the kernel), torch (rl's tests) and node (the orb); the server half needs none of it, and takes what it runs from
+# `just research rl eval jad`, `just research agents play woodcutting-10`. It needs uv, Rust
+# (the kernel) and torch (rl's tests); the server half needs none of it, and takes what it runs from
 # here as published images (`just research publish`).
 set positional-arguments
 set no-exit-message
@@ -9,8 +9,8 @@ cfg := "uv run -q --script ../deploy/config.py"
 [private]
 default:
     @echo "The research half (research/README.md): the RL environment and its released model (rl), the playing agents"
-    @echo "(agents), the guide harness and the spectator site (orb). From the repository root: just research <recipe>;"
-    @echo "a folder's own: just research rl, just research agents, just research orb"
+    @echo "(agents) and the guide harness. From the repository root: just research <recipe>;"
+    @echo "a folder's own: just research rl, just research agents"
     @just --justfile {{justfile()}} --list --unsorted --list-heading ''
 
 # (the gate, `just test`, runs this where config.yaml's research is on; the kernel's own tests run on its test_host)
@@ -34,7 +34,7 @@ test:
     step kernel ssh "$h" "cd $R/compile/$name/research/rl/kernel && ${cs:+taskset -c $cs} cargo test --release -q 2>&1 | grep -E '^test result|^error|FAILED|panicked'; exit \${PIPESTATUS[0]}"
 
 # (deploy/publish.sh: built on the host, or on build_host and pushed to config.yaml's registry; `--help rl`: the plan only)
-# one of the images the server half runs: `just research publish rl` (the RL servers), `agents` (the residents), `orb` (/live)
+# one of the images the server half runs: `just research publish rl` (the RL servers), `agents` (the residents)
 publish *args:
     @../deploy/publish.sh "$@"
 
@@ -55,7 +55,3 @@ rl *args:
 # the playing agents: `just research agents play woodcutting-10`
 agents *args:
     @../deploy/folder.sh "research agents" agents "$@"
-
-# the spectator site's renderer: `just research orb build`
-orb *args:
-    @../deploy/folder.sh "research orb" orb "$@"

@@ -1,9 +1,9 @@
 // academy: a League replay on the website's map (/map?replay=<id>&world=<w>), in place of the live feed. The world kept
 // every tick of it (its fighters as the feed draws them, any NPCs in it, each fighter's kit when it changed); here it
-// plays tick by tick, a tick every 100 ms to 1 s (the game's 600 ms first), as the orb's Fights page plays one (research/orb/web/fights.js): the fighters walk,
+// plays tick by tick, a tick every 100 ms to 1 s (the game's 600 ms first): the fighters walk,
 // animate, take hitsplats (the hitmark sprite 298), show their health bars and overhead prayers and play their spot
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
-// cycles between walk, turn and animate them), and the camera holds the fight from the side (the orb's two-fighter camera,
+// cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
 import { vec3, vec4 } from "gl-matrix";
 
@@ -11,7 +11,7 @@ import { MapViewer } from "../mapviewer/MapViewer";
 import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
 import { Scene } from "../rs/scene/Scene";
 import { SceneBuilder } from "../rs/scene/SceneBuilder";
-import { Entity } from "./AcademyRenderer";
+import { Entity } from "./Entity";
 import { placeOrbit, snapOrbit, typing } from "./LiveMap";
 import { MotionTypes, Mover, Projectile } from "./Motion";
 import { Look, PlayerDraw, Players } from "./Players";
@@ -125,7 +125,7 @@ export type ReplayEvent = {
 /** A line of the fight's log: who (a side, or an NPC's name) and what. */
 export type LogLine = { i: number; s: number; who: string; text: string };
 
-/** Each side's colour (a red, b blue, as the orb's Fights page), and an NPC's in the log. */
+/** Each side's colour (a red, b blue), and an NPC's in the log. */
 export const SIDE_COLOURS = ["#f2555a", "#5aa8f2", "#5ad27a", "#f2c84b", "#c27af2", "#f28f4b"];
 export const NPC_COLOUR = "#ffff00";
 /** A team game's two teams as the game colours them: Saradomin's blue and Zamorak's red (Castle Wars), Stealing Creation's
@@ -340,7 +340,7 @@ export function kitsAt(frames: Frame[], names: string[]): (Kit | null)[][] {
     return out;
 }
 
-/** What each side did, tick by tick, read from its kit (fights.js events()). */
+/** What each side did, tick by tick, read from its kit. */
 export function events(frames: Frame[], kitAt: (Kit | null)[][], names: string[]): ReplayEvent[] {
     const out: ReplayEvent[] = [];
     const potion = (n: string) => /\(\d\)$/.test(n || "");
@@ -849,7 +849,7 @@ export class Replay {
         return out.sort((x, y) => x.i - y.i);
     }
 
-    // ---- the entities (AcademyRenderer's tracks) ----
+    // ---- the entities ----
 
     private step(e: Entity, now: number): void {
         let t = this.tracks.get(e.n);

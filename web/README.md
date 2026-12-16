@@ -14,7 +14,7 @@ the RL model's page, with the small JSON APIs they read. One Python file on the 
 | `static/reel/` | the reels and their posters (`player` on the home page, `research` on `/rl`), served in ranges so they seek |
 | `pages/map.html`, `static/map.js` | the live map: the page, the camera, the follow, the panels and the inset |
 | `test_serve.py` | `just web test` |
-| `research/orb/renderer`, `research/orb/web/ifaces.js` | the map's 3D renderer (the orb's, built here with `just web map` and in the image) and the game panels' layout |
+| `map/renderer`, `map/ifaces.js` | the map's 3D renderer (below; built with `just web map` and in the image) and the game panels' layout |
 | `server/src/main/platform/live/LiveMap.kt` | the world's side of the map: every tick of the area in view, five minutes old, and the panels |
 | `server/src/main/platform/live/Hiscores.kt`, `Signup.kt`, `Account.kt`, `Staff.kt` | the world's side: the hiscores table, the signup route, the account routes (email, password, reset links: `platform/accounts/AccountEmail.kt`) and the staff portal's |
 
@@ -31,7 +31,7 @@ the RL model's page, with the small JSON APIs they read. One Python file on the 
 | `/credits` | `credits.json` here: the players whose reports were fixed, a name and one line each, an exploit without its details (`just bugs credit <n> "<line>"`, or `--exploit`) |
 | `/hiscores` | three boards, the URL holding the view. Skills: `/api/hiscores?world=&skill=&who=&page=&name=`, overall and each of the 25 skills, 25 a page, everyone together by default (`who=all`; humans, AI or game bots alone as options), each row with the shares of its XP gained with a model at the controls and with the player's own script (% AI / Bot). Richest (`?board=wealth`): the same table by wealth (`skill=Wealth`), with each row's % AI / Bot of all its XP. Speedruns (`?board=speedruns&quest=`): `/api/speedruns?quest=`, Quest's Standard boards, every quest's record or one quest's fastest runs |
 | `/player?world=&name=` | `/api/player` (the world's `/api/hiscores/player`, `platform/live/Profiles.kt`): every skill with its rank, account value with its most valuable stacks, what it wears and its bank's best, boss kill counts, the collection log's obtained items and the quest speedruns |
-| `/map` | the live map, five minutes behind: the world drawn in 3D from the game's cache by the orb's renderer (`/map/renderer/`, the cache at `/caches/`), every player and NPC as the client showed them (walking, animating, facing, fighting with hitsplats and health bars, overhead icons and chat, projectiles in flight), every player with its name, a followed one's skills, worn items and pack in the game's own panels (skills only when its bank is private; never the bank), the world map inset and the counts. `/api/map/worlds` (the config's `map` worlds: Express, Normal, Quest; never Beta or the dev world), `/api/map/players?world=&box=&after=&since=&follow=&roster=` (the frames of the area in view after the last one played) and `/api/map/player?world=&name=` (the world's `/api/map/*`, `platform/live/LiveMap.kt`). The squares load nearest where the camera looks first (a `follow=` link waits for the roster), each its ground before its locs' models, with the game's loading box while the ground in view is not drawn. Roofs are never drawn: the planes stop at the followed character's own, or in free camera at the plane it looks at. `/map?replay=<id>&world=` plays a kept League replay in the feed's place, tick by tick (its log as the chatbox, a timeline, the fighters' hitpoints, special and kit in the dock), and the Replays tab lists a world's Picks, a tournament's bracket, the Bench's leaders and one bot's replays: `/api/league/replays?world=&view=picks\|brackets\|bench\|bot&name=&tournament=` and `/api/league/replay?world=&id=` (the world's own, a replay kept here once read); the League page's Replay links open them |
+| `/map` | the live map, five minutes behind: the world drawn in 3D from the game's cache by the map renderer (`/map/renderer/`, the cache at `/caches/`), every player and NPC as the client showed them (walking, animating, facing, fighting with hitsplats and health bars, overhead icons and chat, projectiles in flight), every player with its name, a followed one's skills, worn items and pack in the game's own panels (skills only when its bank is private; never the bank), the world map inset and the counts. `/api/map/worlds` (the config's `map` worlds: Express, Normal, Quest; never Beta or the dev world), `/api/map/players?world=&box=&after=&since=&follow=&roster=` (the frames of the area in view after the last one played) and `/api/map/player?world=&name=` (the world's `/api/map/*`, `platform/live/LiveMap.kt`). The squares load nearest where the camera looks first (a `follow=` link waits for the roster), each its ground before its locs' models, with the game's loading box while the ground in view is not drawn. Roofs are never drawn: the planes stop at the followed character's own, or in free camera at the plane it looks at. `/map?replay=<id>&world=` plays a kept League replay in the feed's place, tick by tick (its log as the chatbox, a timeline, the fighters' hitpoints, special and kit in the dock), and the Replays tab lists a world's Picks, a tournament's bracket, the Bench's leaders and one bot's replays: `/api/league/replays?world=&view=picks\|brackets\|bench\|bot&name=&tournament=` and `/api/league/replay?world=&id=` (the world's own, a replay kept here once read); the League page's Replay links open them |
 | `/bench` | the OSRS Academy Bench, from `league.json`: the board in words, the results (a row a model, ours and the Baseline, a column a task by its icon, each rating shaded in its column, the mean last; a column's header sorts by it; a hover card on a task (how it is measured, partial credit, who it plays) and on a rating (its interval, games, win share and its run on the map: `/api/league/replays?view=bench`)), cost against the mean (log dollars, the Pareto frontier), cost and token usage, the mean against each model's release date (the best to date, its record-setters ringed), the sixteen tasks (each with its hover card and a link to its replays on the map: `/map?replays=bench&task=<key>`), how bots see the game, the Open ladder (`/api/ladder`: its ratings, recent matches with a player's bot in them and tournaments, each shown only with something in it), the method and the citation; `/league` and `/ladder` lead here |
 | `/rl` | the RL model (`/research` leads here): the research reel; the releases by version (`league.json`'s `releases`; the served one's download, card, scores and sums from `--research`), their rows on the Bench (the mean's column sorts), training, the simulator's hold on the live game; `/research/view/<file>` shows the card (markdown), the scores (a table), the checksums and the licence as pages, each with its raw file |
 | `/admin` | the staff portal, for an account signed in on `/account` whose role is owner, administrator or moderator: `POST /api/admin/<action>` (the world's `/api/staff`, `platform/live/Staff.kt`; the world reads the account and its role itself). Moderation and the Report Abuse queue, roles (owners set them), world settings (owners), capacity (owners: worlds added, stopped, started and removed through the host agent's socket, [deploy/README.md](../deploy/README.md), Capacity), the audit log, account lookup, reset links and deletion on request, every command and action by rank, and two-factor (TOTP) for the signed-in account |
@@ -39,7 +39,7 @@ the RL model's page, with the small JSON APIs they read. One Python file on the 
 
 The look is the game's own: the cache's UI sprites (`/sprite/ui/<id>.png`: the button 818, the title art 1407, the skill icons) and a
 panel as its stone tablet, 499's rim with its rounded corners drawn whole at their own size on a card of any size and its
-marble (461) tiled inside, darkened so every text colour on it passes WCAG AA, and its fonts (`server/data/academy/fonts`, the orb's own), as the orb uses them.
+marble (461) tiled inside, darkened so every text colour on it passes WCAG AA, and its fonts (`server/data/academy/fonts`, the renderer's own), as the game's interfaces use them.
 
 ## How it stays cheap and safe
 
@@ -123,4 +123,26 @@ web:
 ```bash
 just web serve    # here, on config.yaml's worlds: http://localhost:7850
 just web test
+just web map      # the map renderer's build (map/renderer/build-map), which serve and the image serve at /map/renderer/
+just web export   # the sprite export: open http://localhost:7850/map/export (?what=items,ui,map); it writes server/data/academy/sprites
 ```
+
+## The map renderer
+
+`map/renderer/` is dennisdev's [rs-map-viewer](https://github.com/dennisdev/rs-map-viewer) (BSD-2, `map/renderer/LICENSE`).
+`src/academy/` is this project's: the live map (`LiveMapApp.tsx`, `LiveMap.ts`: the delayed feed), a League or Bench
+replay played there (`Replay.ts`, `ReplayPanels.tsx`), the players as the game draws them (`Players.ts`, `Motion.ts`),
+the 530 interface reader (`Interfaces.ts`) and the sprite export (`Export.ts`); changes to upstream files carry
+`// academy:`. `src/index.tsx` loads the live map at `/map`, the export at `/map/export` and the upstream viewer anywhere
+else. It is built with `PUBLIC_URL=/map/renderer` into `map/renderer/build-map` (`just web map`, and the web image's own
+build stage). The cache is read archive by archive (`caches.json`'s `academy: "archives"`, `rs/cache/store/RemoteStore.ts`):
+a boot bundle of the reference tables and definitions, then before each square is built a dry run lists the archives it
+would read (map files, then its locs' and objects' models and animations) and fetches them in a few bundles; a look's
+models the same way before it is drawn. A view made with `roofs: false` draws no plane above its character's own, indoors
+or out.
+
+The sprites the site, the wiki and the map draw with (`server/data/academy/sprites/{item,ui,map}`) are the export's:
+`just web export` serves this tree's cache with `--export-to` the sprites folder, and `/map/export` draws every item icon
+the way the client does, the sprite archive and the map's squares, posting each file back. Upstream's credits: Jagex,
+RuneLite, the OpenRS2 Archive, the RuneScape Archive, the OSRS Wiki, 2004scape, 2009scape, RuneStar (fonts), Blurite
+(pathfinding), RuneApps Model Viewer (procedural textures).

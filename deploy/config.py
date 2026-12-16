@@ -24,10 +24,10 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py host <world>                the machine the world runs on (ssh name, or local)
     config.py services-env                the wiki, model and agents' compose environment
     config.py image <server|wiki|viewer|web> <sha>   that commit's image: the name its host builds, or the registry's
-    config.py published <rl|agents|orb>   the research half's published image the deploy runs (`just research publish`):
+    config.py published <rl|agents>       the research half's published image the deploy runs (`just research publish`):
                                           config.yaml's images.<name>, else academy-<name>:<the commit deploy/published.json
                                           pins> (the registry's, with one); nothing when none is pinned
-    config.py stale <rl|agents|orb> <ref>  why the pinned image is behind <ref>'s research/<name> (moved since, or no commit here); nothing when current
+    config.py stale <rl|agents> <ref>     why the pinned image is behind <ref>'s research/<name> (moved since, or no commit here); nothing when current
     config.py rl-files                    with rl_image: the files the seat and fight servers and the wall (rl_wall) read, under rl-runs
     config.py rl-sha256 <file>            the sha256 research/rl/league/fight.json pins for that file under rl-runs (its one model's checkpoint), or nothing
     config.py wiki-args                   the wiki image's build arguments, as `docker build` takes them
@@ -245,7 +245,7 @@ def load() -> dict:
     # installs them
     c.setdefault("research", c["test_host"] != "local")
     # the research half's published images the deploy runs (`just research publish <name>`): rl (the seat, fight and wall
-    # servers of rl_image), agents (the residents and the co-pilot), orb (/live in the server image, when present)
+    # servers of rl_image), agents (the residents and the co-pilot)
     c["images"] = dict(c.get("images") or {})
     c.setdefault("defaults", {})
     c.setdefault("worlds", {"express": {"id": 6}})
@@ -387,11 +387,10 @@ def hosts(c: dict) -> list:
 # What of a world's agent layer the TLS proxy passes from the internet: what a player's client, their own AI and the
 # website ask of it, each either public by the agent layer's own list (platform/agent/README.md, What is public) or
 # guarded by the player's session key (/api/world/staff: an owner's, with its login secret, for the client's owner
-# panel). Everything else on that port (the orb's feed, /api/signup, /api/update, /metrics, the operator's routes)
+# panel). Everything else on that port (/api/signup, /api/update, /metrics, the operator's routes)
 # stays on the machine, and a request that carries the operator token (X-Academy-Token, or X-Lab-Token, its old name,
-# which the worlds still take) is refused before it reaches a world, and no cookie is passed at all: the
-# orb's academy_token cookie an operator's browser still holds for the name is dropped, not refused (a 403 there was a
-# blank /connect page). The MCP sign-in (platform/accounts/OAuth.kt) is its exact paths, and needs no cookie either: its
+# which the worlds still take) is refused before it reaches a world, and no cookie is passed at all: one an operator's
+# browser holds for the name is dropped, not refused (a 403 there was a blank /connect page). The MCP sign-in (platform/accounts/OAuth.kt) is its exact paths, and needs no cookie either: its
 # pages carry their state in the form. /api/agents* is a machine's, its manager token the proof (AccountAgents.kt; a run's beat its agent's token: AgentRuns.kt).
 OAUTH_PATHS = ("/.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/mcp /.well-known/oauth-authorization-server "
                "/register /authorize /token /revoke /device_authorization /device /api/agents /api/agents/token "
@@ -631,7 +630,7 @@ def env(c: dict, world: str) -> dict:
             "LOGIN_KEY_REQUIRED": "1" if exposed(c, world) else "",
             "ACCOUNT_HOME": home(c, world), "SAVES": saves(c, world),
             "HOME_SAVES": "./data/players" if home(c, world) == world else f"../{home(c, world)}/data/players",
-            "WALL_RUN": c["rl_wall_run"],  # world.yml: the one run under rl-runs whose match requests the world writes
+            "WALL_RUN": c["rl_wall_run"],  # world.yml: the one run under rl-runs whose match folders it mounts writable
             **({"CPUSET": str(c["worlds"][world]["cpuset"])} if c["worlds"][world].get("cpuset") else {})}
 
 
@@ -699,7 +698,7 @@ def services_env(c: dict) -> dict:
         # the 3D viewer (a review tool: its marks and its Report button ask nobody who they are) and the seat server
         # (no check of its callers) publish where their own `bind` says, else config's
         "VIEWER_BIND": c["viewer"].get("bind", c["bind"]), "SEATS_BIND": s.get("bind", c["bind"]),
-        "ORB_URL": c["orb_url"] or public_url(c, first),  # the wiki's map and Connect your AI links: the public name with a domain
+        "AGENT_URL": public_url(c, first),  # the wiki's Connect your AI links: the public name with a domain
         "DOWNLOADS_URL": downloads_url(c),  # the wiki's "Playing from another computer" links (wiki/site/render.py)
         "OSRS_WORLD_HOST": c["address"], "OSRS_OWNERS": ",".join(c["owners"]),
         "OSRS_LLM_URL": "http://model:8000/v1" if selfhost else m.get("url", ""),
@@ -743,7 +742,7 @@ def services_env(c: dict) -> dict:
 
 
 IMAGES = {"server": "academy", "wiki": "academy-wiki", "viewer": "academy-viewer", "web": "academy-web"}  # deploy/docker/Dockerfile's target: its image
-PUBLISHED = ("rl", "agents", "orb")  # the research half's images (deploy/publish.sh), each run as academy-<name>
+PUBLISHED = ("rl", "agents")  # the research half's images (deploy/publish.sh), each run as academy-<name>
 # the commit each was last published from (deploy/publish.sh writes it, the publish's commit carries it): the registry's
 # tags are immutable, so an image is named by its commit, never by a tag that moves
 PINS = ROOT / "deploy/published.json"
@@ -793,7 +792,7 @@ def wiki_args(c: dict) -> dict:
     """The wiki image's build arguments (deploy/docker/Dockerfile): the public addresses its pages' links are written with as
     its database is built, so a wiki image is one config's."""
     e = services_env(c)
-    return {"ORB_URL": e["ORB_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"]}
+    return {"AGENT_URL": e["AGENT_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"]}
 
 
 def image(c: dict, target: str, sha: str) -> str:
@@ -883,7 +882,7 @@ def web_config(c: dict) -> dict:
     """The website's config (web/serve.py): the worlds it lists (web.worlds; by default every public world the config
     names: Normal, Express, Questing and Beta) with their agent layers, the boards each keeps and its public /mcp where
     players' own AIs may play there, the world signups go to (the listed worlds' account home), and config.yaml's `web:` links and reels
-    (wiki_url, repo, writeup, testflight, contact, orb, reel_player, reel_research: each a URL, empty until there is one; repo_name,
+    (wiki_url, repo, writeup, testflight, contact, reel_player, reel_research: each a URL, empty until there is one; repo_name,
     the repository's name, default osrs-academy).
     `web.research_dir` (the released models' files, default <data_dir>/web/research) goes by the services' environment."""
     w = c["web"]
@@ -905,7 +904,7 @@ def web_config(c: dict) -> dict:
         "site": f"https://{c['domain']}" if c["domain"] else f"http://{c['address']}:{w['port']}",  # where a mailed link leads
         "mail": mail_config(c),
         "links": {"wiki": wiki, "mcp": f"{wiki}/w/{MCP_PAGE}", "repo": w.get("repo", ""), "writeup": w.get("writeup", ""),
-                  "testflight": w.get("testflight", ""), "contact": w.get("contact", ""), "orb": w.get("orb", "")},
+                  "testflight": w.get("testflight", ""), "contact": w.get("contact", "")},
         "reels": {"player": w.get("reel_player", ""), "research": w.get("reel_research", "")},
         "repo_name": w.get("repo_name", "osrs-academy"),  # the public repository's name: the folder a clone makes
         # where a client zip is, never through the website: the TLS proxy's file of the world's build, else the world's own

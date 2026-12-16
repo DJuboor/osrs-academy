@@ -52,9 +52,9 @@
 #     seconds, and an alarm on it: the one check that sees what players see (us-east-1 only: Route 53's metrics live there)
 #   - with --registry <the build host's ssh name>: the images' registry (config.yaml's registry and build_host: the build
 #     host builds a commit's images once and pushes them, the instance pulls them and builds nothing; deploy/stack.sh).
-#     Seven private ECR repositories, academy, academy-wiki, academy-viewer, academy-web and the research half's academy-rl, academy-agents and academy-orb, each keeping its last 10 images
+#     Six private ECR repositories, academy, academy-wiki, academy-viewer, academy-web and the research half's academy-rl and academy-agents, each keeping its last 10 images
 #     (each scanned on push, ECR's basic scan of their OS packages: free), and a user, <name>-ecr-push, that may
-#     only push to those seven. Its access key is made once and written straight into the build host's
+#     only push to those six. Its access key is made once and written straight into the build host's
 #     <data_dir>/secrets.env (ECR_AWS_ACCESS_KEY_ID, ECR_AWS_SECRET_ACCESS_KEY; the directory is ACADEMY_REMOTE, else
 #     ~/osrs-academy): never shown, never on this machine's disk
 #   - the account's own record and watch: a CloudTrail trail, <name>-trail, of every region's management events with log
@@ -128,7 +128,7 @@ aws sns set-topic-attributes --topic-arn "$topic" --attribute-name Policy --attr
    \"Condition\":{\"ArnEquals\":{\"aws:SourceArn\":\"arn:aws:events:$region:$account:rule/$name-guardduty\"}}}]}"
 
 # the host's role: the backups' prefix, the topic and the images' repositories to pull from, nothing else
-repos="academy academy-wiki academy-viewer academy-web academy-rl academy-agents academy-orb"   # deploy/config.py IMAGES and PUBLISHED
+repos="academy academy-wiki academy-viewer academy-web academy-rl academy-agents"   # deploy/config.py IMAGES and PUBLISHED
 arns=$(for r in $repos; do printf '"arn:aws:ecr:%s:%s:repository/%s",' "$region" "$account" "$r"; done); arns="[${arns%,}]"
 if ! aws iam get-role --role-name "$name-host" >/dev/null 2>&1; then
   aws iam create-role --role-name "$name-host" --description "The worlds' host: its backups' prefix and its alerts' topic" \
@@ -186,7 +186,7 @@ if [ -n "$bhost" ]; then
     # pinned tag, which the key could then push again (the deploy also pulls it by digest)
     aws ecr put-image-tag-mutability --repository-name "$r" --image-tag-mutability IMMUTABLE >/dev/null
     aws ecr put-image-scanning-configuration --repository-name "$r" --image-scanning-configuration scanOnPush=true >/dev/null
-    case "$r" in academy-rl|academy-agents|academy-orb) keep='{"tagStatus":"untagged","countType":"sinceImagePushed","countUnit":"days","countNumber":1}' ;;
+    case "$r" in academy-rl|academy-agents) keep='{"tagStatus":"untagged","countType":"sinceImagePushed","countUnit":"days","countNumber":1}' ;;
       *) keep='{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":10}' ;; esac
     aws ecr put-lifecycle-policy --repository-name "$r" --lifecycle-policy-text "{\"rules\":[{\"rulePriority\":1,\"description\":\"expiry\",\"selection\":$keep,\"action\":{\"type\":\"expire\"}}]}" >/dev/null
   done

@@ -48,17 +48,17 @@ def url(title: str) -> str:
     return "/w/" + quote(norm(title).replace(" ", "_"), safe="/:()!,_-")
 
 
-# where the orb (the agent layer's live page and map) answers: tile links are written into the pages at build time
-ORB_URL = (os.environ.get("ORB_URL") or "http://localhost:7796").rstrip("/")
-DOWNLOADS_URL = (os.environ.get("DOWNLOADS_URL") or ORB_URL + "/api/client/download").rstrip("/") + "/"
+# where the first world's agent layer answers: the Connect your AI links are written into the pages at build time
+AGENT_URL = (os.environ.get("AGENT_URL") or "http://localhost:7796").rstrip("/")
+DOWNLOADS_URL = (os.environ.get("DOWNLOADS_URL") or AGENT_URL + "/api/client/download").rstrip("/") + "/"
 
 
 def tile_link(x: int, y: int, z: int = 0, label: str | None = None) -> str:
-    """A coordinate for both readers: the numbers as text, linked to the orb's map at that tile."""
+    """A coordinate for both readers: the numbers as text behind a map pin."""
     text = label or f"{x}, {y}, {z}"
-    return (f'<a class="tile" href="{ORB_URL}/#map/tile/{x},{y},{z}" title="Show on map">'
+    return (f'<span class="tile">'
             f'<svg class="pin" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0a6 6 0 0 0-6 6c0 4.5 6 10 6 10s6-5.5 '
-            f'6-10a6 6 0 0 0-6-6z"/><circle cx="6" cy="6" r="2.3" fill="#fff"/></svg><code>{html.escape(text)}</code></a>')
+            f'6-10a6 6 0 0 0-6-6z"/><circle cx="6" cy="6" r="2.3" fill="#fff"/></svg><code>{html.escape(text)}</code></span>')
 
 
 @dataclass
@@ -240,7 +240,7 @@ class Renderer:
             return f'<div class="messagebox academy"><div><b>In this world:</b> {self.block(pos[0], inline_ok=True) if pos else ""}</div></div>'
         if low == "connect":  # the world's own page where a player makes a token for their AI: {{Connect|the Connect page}}
             pos = [p.value for p in t.params if not p.showkey]
-            return f'<a href="{ORB_URL}/connect">{self.inline(pos[0]) if pos else "Connect your AI"}</a>'
+            return f'<a href="{AGENT_URL}/connect">{self.inline(pos[0]) if pos else "Connect your AI"}</a>'
         if low == "video":  # a file under wiki/static only: {{Video|reel/reel.mp4|poster=reel/poster.jpg}}
             pos = [str(p.value).strip() for p in t.params if not p.showkey]
             files = [pos[0] if pos else "", a.get("poster", "")]

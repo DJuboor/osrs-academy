@@ -1257,6 +1257,23 @@ def test_the_cache_is_served_archive_by_archive_from_its_sectors_with_every_url_
         serve.Handler.archives = None
 
 
+def test_the_sprite_export_is_a_local_runs_and_writes_only_export_paths(base, tmp_path):
+    # Given the site without --export-to, Then there is no export page and no write
+    assert ask(base + "/map/export")[0] == 404 and ask(base + "/map/sprites?path=ui/x.png", b"png", "image/png")[0] == 404
+    # Given a local run with the renderer's build and an export folder
+    (tmp_path / "map/renderer/build-map").mkdir(parents=True)
+    (tmp_path / "map/renderer/build-map/index.html").write_text("<html>renderer</html>")
+    serve.Handler.map, serve.Handler.export_to = tmp_path / "map", tmp_path / "out"
+    try:
+        # When the export page is opened and posts its files, Then each lands under the folder, and nothing outside it
+        assert ask(base + "/map/export")[2] == b"<html>renderer</html>"
+        assert ask(base + "/map/sprites?path=item/995.png", b"png", "image/png")[0] == 200 and (tmp_path / "out/item/995.png").read_bytes() == b"png"
+        assert ask(base + "/map/sprites?path=ui/../../x.png", b"png", "image/png")[0] == 400
+        assert ask(base + "/map/sprites?path=other/x.png", b"png", "image/png")[0] == 400 and not (tmp_path / "x.png").exists()
+    finally:
+        serve.Handler.map = serve.Handler.export_to = None
+
+
 def test_a_tool_shows_its_opening_clause_whole():
     long = "Where the player is and what it has: position and place, hitpoints (" + "x" * 300 + "), skills."
     assert serve.short(long) == "Where the player is and what it has."

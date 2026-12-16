@@ -1,6 +1,6 @@
-// academy: exports the sprites the /live page draws with, from the server's own cache, by posting PNGs to the serving
-// origin (`POST /academy/sprites?path=...`: the world's layer writes it under its data/academy/sprites/, the operator's on a
-// fixtures world only (platform/live/Live.kt); the repo's server/data/academy/sprites is copied from there):
+// academy: exports the sprites the website, the wiki and the map draw with, from the server's own cache, by posting PNGs
+// to the serving origin (`POST /map/sprites?path=...`: a local website started by `just web export` writes each under
+// server/data/academy/sprites/; web/serve.py's --export-to):
 //   item/{id}.png   every item's icon, drawn the way the client draws it (the model at its 2D angles and zoom into a
 //                   32x32 cell, its textures, the black outline, the shadow; a bank note is the sheet of paper with its
 //                   item, smaller, over it)
@@ -8,7 +8,7 @@
 //   ui/index.json   what was exported, for the contact sheet
 //   map/...         the surface (level 0) as the minimap draws it, for the map view zoomed out past what the 3D
 //                   scene holds: a WebP per square, an overview of them all, an index (`?what=map`)
-// Opened at /live/export on the serving origin. Software rendering only; no WebGL.
+// Opened at /map/export on the serving origin. Software rendering only; no WebGL.
 import { fetchCacheList, loadCacheFiles } from "../mapviewer/Caches";
 import { COSINE, SINE } from "../rs/MathConstants";
 import { CacheSystem } from "../rs/cache/CacheSystem";
@@ -292,7 +292,7 @@ async function toPng(img: ImageData): Promise<Blob> {
 }
 
 async function post(path: string, blob: Blob): Promise<void> {
-    const r = await fetch(`/academy/sprites?path=${encodeURIComponent(path)}`, { method: "POST", body: blob });
+    const r = await fetch(`/map/sprites?path=${encodeURIComponent(path)}`, { method: "POST", body: blob });
     if (!r.ok) throw new Error(`${path}: ${r.status}`);
 }
 

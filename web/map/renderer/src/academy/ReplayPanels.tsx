@@ -1,13 +1,13 @@
 // academy: the map's replay panels, in rs-world's panel style (rs-border rs-background, live-*): the fight's log as the
-// game's chatbox and the timeline strip under the scene while a replay plays (the orb's Fights page's events, marks and
-// controls: research/orb/web/fights.js), the dock's Replay panel (each fighter's hitpoints, special and kit, and what
+// game's chatbox and the timeline strip under the scene while a replay plays (its events, marks and
+// controls), the dock's Replay panel (each fighter's hitpoints, special and kit, and what
 // is next in the list it came from), and the Replays tab's lists: Picks, a tournament's Brackets, the Bench's leaders
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { MutableRefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, releases, rowTitle, shortName, taskName, taskOf } from "./Replay";
 import { Bar, PanelData, SidePanel } from "./SidePanel";
-import { Entity, PHONE } from "./AcademyRenderer";
+import { Entity, PHONE } from "./Entity";
 import "./ReplayPanel.css";
 
 /** A replay as the lists give it (the world's /api/league/replays). */

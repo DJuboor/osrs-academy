@@ -15,8 +15,8 @@
 #   the dev world first and its boot read; the client is built, notarized, released and placed only when client/ moved
 #   since the last shipped client; the services rebuild only what moved (stack.sh up services). WORLDS=1 restarts every
 #   world and CLIENT=1 ships the client all the same; PARITY=0 skips the kernel and engine check.
-# A research image (rl, agents, orb) whose folder moved since deploy/published.json's pin is published from main first and
-#   its pin committed (config.py stale; deploy/publish.sh), so the services never run an older fight.json, model or page.
+# A research image (rl, agents) whose folder moved since deploy/published.json's pin is published from main first and
+#   its pin committed (config.py stale; deploy/publish.sh), so the services never run an older fight.json or model.
 # --client-required: the worlds refuse the clients shipped before this one at login (platform.live.ClientJar); a
 # refused client fetches this one, starts it and logs back in by itself (the client's AcademyUpdate). --force: ship even with commits since the last ship that this checkout's git
 # identity neither wrote nor committed.
@@ -84,7 +84,7 @@ plan() {
     else echo "  worlds: unchanged since $since, not restarted"; fi
     if [ -n "$why_client" ]; then echo "  client: built from $SHA (moved: $why_client), signed, notarized, released and placed for the worlds$([ "$required" = true ] && echo ', older clients refused at login')"
     else echo "  client: unchanged since $lastclient, not rebuilt; the worlds keep serving it$([ "$required" = true ] && echo ', the clients shipped before it refused at login')"; fi
-    for n in rl agents orb; do why=$(cfg stale "$n" main); [ -z "$why" ] || echo "  images: $n published from main first and its pin committed ($why)"; done
+    for n in rl agents; do why=$(cfg stale "$n" main); [ -z "$why" ] || echo "  images: $n published from main first and its pin committed ($why)"; done
     echo "  services: those whose images moved rebuilt and restarted (stack.sh up services says which); pushes main"; fi
 }
 if [ "$help" = true ]; then sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; echo; [ "$dev" = true ] || [ -z "$players" ] || decide; plan; exit 0; fi
@@ -117,7 +117,7 @@ fi
 # the public ship runs from its own tree at main's commit: this script re-run there
 if [ "$(pwd -P)" != "$(cd "$tree" 2>/dev/null && pwd -P)" ]; then
   # a research image behind main's folder is published from main and pinned first: the ship then runs main with that pin
-  for n in rl agents orb; do
+  for n in rl agents; do
     why=$(cfg stale "$n" main); [ -n "$why" ] || continue
     [ "$(git rev-parse HEAD)" = "$(git rev-parse main)" ] || { echo "ship: the $n image is behind main ($why): ship from main's checkout, which publishes it"; exit 1; }
     echo "ship: the $n image is behind main ($why): publishing it"

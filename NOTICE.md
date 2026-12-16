@@ -12,21 +12,21 @@ original work is MIT (`LICENSE-MIT`, which lists it).
 | Server (`server/`) | 2009scape, https://gitlab.com/2009scape/2009scape | AGPL-3.0 (`LICENSE`, unchanged) | `4082f9d19`, 2026-11-05 |
 | Client (`client/`, with `client/lib/`) | 2009scape's rt4-client, https://gitlab.com/2009scape/rt4-client, itself a fork of Pazaz's RT4-Client, https://github.com/Pazaz/RT4-Client | AGPL-3.0 (`LICENSE`, unchanged) | `61b952d2`, 2026-09-17 |
 | Client plugin layer and plugins (`client/src/main/java/net/runelite/`, `client/src/main/resources/net/runelite/`) | RuneLite, https://github.com/runelite/runelite | BSD 2-Clause (text below; each ported file keeps its own header) | |
-| Map renderer (`research/orb/renderer/`) | rs-map-viewer by dennisdev, https://github.com/dennisdev/rs-map-viewer | BSD 2-Clause (`research/orb/renderer/LICENSE`) | |
+| Map renderer (`web/map/renderer/`) | rs-map-viewer by dennisdev, https://github.com/dennisdev/rs-map-viewer | BSD 2-Clause (`web/map/renderer/LICENSE`) | |
 | RL kernel (`research/rl/kernel/`) | a port of the server's combat and monster code | AGPL-3.0 (`LICENSE`) | |
-| Agents, harness, RL (`research/rl/` but the kernel), the orb's web, deploy, the website, the wiki's site and tools | original work | MIT (`LICENSE-MIT`) | |
+| Agents, harness, RL (`research/rl/` but the kernel), deploy, the website (`web/` but the map renderer), the wiki's site and tools | original work | MIT (`LICENSE-MIT`) | |
 
 ## What was changed
 
-- **Server.** Everything under `server/src/main/platform/`, `wiki/` and `research/orb/web/` is new: the agent layer (an MCP
+- **Server.** Everything under `server/src/main/platform/` and `wiki/` is new: the agent layer (an MCP
   server inside the world), world presets and dials, scripted bots for minigames and the market, the route planner,
-  quest helper, account groups, the live page's API, the deploy scripts and the wiki. Changes to inherited 2009scape
+  quest helper, account groups, the live map's and hiscores' API, the deploy scripts and the wiki. Changes to inherited 2009scape
   files are marked in place with a `// academy:` comment. Quests, minigames and other game content were added under
   `server/src/main/content/`. The game cache (`server/data/cache`) is built by `server/tools/cache` from the first commit's (`server/tools/cache/base`).
 - **Client.** Files named `Academy*.java` under `client/src/main/java/rt4/` are new; changes to inherited files are marked
   `// academy:`. RuneLite's plugin API was re-implemented on this client (the files under `net/runelite/` that begin
   `academy:` and carry no RuneLite header), and RuneLite plugins were ported onto it with their headers kept.
-- **Map renderer.** `research/orb/renderer/src/academy/` and the build configuration were added to rs-map-viewer; the rest is as
+- **Map renderer.** `web/map/renderer/src/academy/` and the build configuration were added to rs-map-viewer; the rest is as
   upstream.
 
 How much is new, measured: each `.kt`/`.java` file under `server/src/main/` matched by name against 2009scape at the
@@ -37,8 +37,8 @@ fork commit `4082f9d19`; a line counts as new when the upstream file lacks it, `
 | `server/src/main/platform/` | new | 97% of 17.7k code lines |
 | `server/src/main/content/` | 2009scape, extended | 38%: 665 new files (181k lines), 596 edited, 2,117 as upstream |
 | `server/src/main/core/` (engine) | 2009scape | 1%: 153 files edited in place, marked `// academy:` |
-| `research/agents/`, `research/harness/`, `research/rl/`, `deploy/`, `research/orb/web/`, `wiki/site/`, `web/` | new | all |
-| `research/orb/renderer/` | rs-map-viewer | `src/academy/` (1.4k lines) |
+| `research/agents/`, `research/harness/`, `research/rl/`, `deploy/`, `wiki/site/`, `web/` (but `web/map/renderer/`) | new | all |
+| `web/map/renderer/` | rs-map-viewer | `src/academy/` (7.0k lines) |
 | `client/` | rt4-client + RuneLite API | `Academy*.java` and `// academy:` edits |
 
 ## Content that is not under the AGPL
@@ -92,7 +92,7 @@ third-party notices inside the jars), Gson (`client/lib/gson.jar`; Google, Apach
 (`server/libs/repo/`; 2009scape's own). Fetched at build time and packed into the client jar: FlatLaf (Apache-2.0), Guava
 (Apache-2.0), javax.inject (Apache-2.0), SLF4J (MIT), Apache Commons Text and Lang (Apache-2.0). The server's
 dependencies are fetched by Maven (`server/pom.xml`), the wiki's and the agents' by uv (`pyproject.toml`), the map
-renderer's by npm (`research/orb/renderer/package.json`).
+renderer's by npm (`web/map/renderer/package.json`).
 
 ## Assets
 
@@ -101,7 +101,7 @@ A record of provenance for review, taken from the trees and from the commit that
 removed. "unknown" means neither the tree nor its history states it. In the client's table a path without `client/`
 is under it.
 
-## Server, wiki and orb
+## Server, wiki and map renderer
 
 | Path | What it is | Origin as recorded | Licence |
 |---|---|---|---|
@@ -124,10 +124,10 @@ is under it.
 | `wiki/data/2009scape-wiki.jsonl.gz` | 164 pages of the 2009scape community wiki | 216 pages fetched by hand, 164 kept (`wiki/data/import-audit.md`) | CC BY-SA 4.0 |
 | `wiki/pages/` (585) | The wiki's own pages and quest guides | Written here; `server/src/main/content/README.md` names LostCity's 2004 scripts and the Quest Helper plugin's sources as references for quests. Whether any text was carried over: to be confirmed | Own text: with the repository. Any carried-over text: unknown |
 | `wiki/static/` | The wiki's stylesheet and scripts, "in the OSRS wiki's skin" | Written here after the OSRS wiki's class names; whether any CSS was copied: unknown | unknown |
-| `research/orb/renderer/` (319) | rs-map-viewer, a WebGL map renderer, with `src/academy/` added | https://github.com/dennisdev/rs-map-viewer (`research/orb/README.md`) | BSD 2-Clause, `research/orb/renderer/LICENSE`, Copyright (c) 2022-2023 dennisdev |
-| `research/orb/renderer/src/media/RuneScape-*.ttf` (3), copied to `server/data/academy/fonts/` for the website | RuneScape fonts as TrueType | Came with rs-map-viewer | unknown (Jagex's typeface; the conversion's author is not stated) |
-| `research/orb/renderer/src/media/*.png`, `src/components/rs/**/*.png` (12), `public/favicon.*` | Interface art for the renderer's minimap and world map | Came with rs-map-viewer | unknown (game art) |
-| `research/orb/renderer/src/mapviewer/data/npc/npc-spawns-2009.json` | The 2009 world's NPC spawn list | Origin not recorded here; its licence file sits beside it | AGPL-3.0 (`npc-spawns-2009.json.LICENSE.txt`) |
+| `web/map/renderer/` (312) | rs-map-viewer, a WebGL map renderer, with `src/academy/` added | https://github.com/dennisdev/rs-map-viewer (`web/README.md`) | BSD 2-Clause, `web/map/renderer/LICENSE`, Copyright (c) 2022-2023 dennisdev |
+| `web/map/renderer/src/media/RuneScape-*.ttf` (3), copied to `server/data/academy/fonts/` for the website | RuneScape fonts as TrueType | Came with rs-map-viewer | unknown (Jagex's typeface; the conversion's author is not stated) |
+| `web/map/renderer/src/media/*.png`, `src/components/rs/**/*.png` (12), `public/favicon.*` | Interface art for the renderer's minimap and world map | Came with rs-map-viewer | unknown (game art) |
+| `web/map/renderer/src/mapviewer/data/npc/npc-spawns-2009.json` | The 2009 world's NPC spawn list | Origin not recorded here; its licence file sits beside it | AGPL-3.0 (`npc-spawns-2009.json.LICENSE.txt`) |
 | `server/libs/repo/` (ConstLib 1.4.34) | A small constants library of 2009scape's | Upstream: `efaf44fee` 2021-12-19 Woahscam | not stated; 2009scape's own |
 | `server/mvnw`, `server/.mvn/wrapper/` | The Maven wrapper 3.3.4 | Maven Central (`org.apache.maven.wrapper:maven-wrapper-distribution:3.3.4`, sha1-checked); the jar and Maven 3.6.3 pinned by SHA-256 in `maven-wrapper.properties` | Apache-2.0 |
 | `server/src/main/core/game/system/security/` (BCrypt) | Password hashing | Upstream; the file names its authors (jBCrypt) | ISC-style, in the file header |

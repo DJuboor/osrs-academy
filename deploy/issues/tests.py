@@ -21,9 +21,9 @@
                                   in-game report or a Check is reopened as `verify` (`failed` taken off), its Covers set to
                                   the fix, with a comment
 
-A draft (first-issues.jsonl's rows): {title, area, check, covers, where: beta | live | orb, place, steps: [...],
+A draft (first-issues.jsonl's rows): {title, area, check, covers, where: beta | live, place, steps: [...],
 setup: {agent layer's setup form} | null}. A Check on the live world names it (**On:** World 6) and is shown without Set
-up; one on the orb (**On:** the orb) stays off Beta. From the environment (the justfile sets them): ACADEMY_HOST, ACADEMY_REMOTE,
+up. From the environment (the justfile sets them): ACADEMY_HOST, ACADEMY_REMOTE,
 DEV_PORT; `gh` reads this checkout's repository, or GH_REPO.
 """
 
@@ -46,7 +46,7 @@ LABELS = {MANUAL: "a Check: new work that needs eyes on Beta", VERIFY: "a fix fo
           CANT_REPRO: "three players tried and could not reproduce it", "reproduced": "made to happen again; its repro script is attached",
           SETUP_ERROR: "its setup was refused on the dev world",
           "ai-check": "a player's AI ran it on Beta: information, not a person's pass"}
-PLACELESS = {"anywhere", "title screen", "the orb"}
+PLACELESS = {"anywhere", "title screen"}
 SETUP_KEYS_THAT_PLACE = {"x", "fightCaves", "corp", "inferno", "kbd", "dagannothKings", "kalphiteQueen", "chaosElemental", "randomEvent"}
 CHECKED = os.path.expanduser("~/.cache/rs-tests-checked.json")
 
@@ -72,7 +72,7 @@ def bugs():
 def body(d: dict) -> str:
     """A Check's issue body, as Beta parses it (platform.beta.TestIssues)."""
     lines = [f"**Check:** {d['check']}", f"**Covers:** {d['covers']}", f"**Area:** {d['area']}", f"**Where:** {d.get('place') or 'anywhere'}"]
-    on = {"live": "World 6", "orb": "the orb"}.get(d.get("where", "beta"))
+    on = {"live": "World 6"}.get(d.get("where", "beta"))
     if on:
         lines.append(f"**On:** {on}")
     out = "\n".join(lines) + "\n\n### Steps\n" + "".join(f"{i + 1}. {s}\n" for i, s in enumerate(d["steps"]))

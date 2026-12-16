@@ -15,7 +15,7 @@ def test_walked_and_straight_distances_say_which_they_are():
     h = training.training_sites(SK, "Mining")
     assert "<small>124 tiles</small>" in h
     assert "~40 tiles <small>(straight line)</small>" in h
-    assert "#map/tile/3229,3145,0" in h and "/sprite/item/436.png" in h
+    assert "<code>3229, 3145, 0</code>" in h and "/sprite/item/436.png" in h
     assert '<h3 id="Copper_ore">Copper ore</h3>' in h  # a section per method, for agents reading in parts
     assert "<th>Nearest bank</th>" in h  # a table row per place
 

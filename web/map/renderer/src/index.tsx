@@ -18,20 +18,14 @@ window.wallpaperPropertyListener = {
     },
 };
 
-// academy: under /live and at / (the page is served at both) the bundle is the page's renderer (src/academy/AcademyRenderer.ts),
-// not the viewer app; the page finds it on window.academyRenderer. Anything else is the upstream viewer, kept for
-// comparing against the real world.
-if (window.location.pathname === "/live/export") {
-    // academy: the sprite export (src/academy/Export.ts): item icons and the sprite archive, posted to the serving origin
+// academy: at /map the bundle is the website's live map (src/academy/LiveMapApp.tsx), at /map/export the sprite export
+// (src/academy/Export.ts); anywhere else it is the upstream viewer, kept for comparing against the real world.
+if (window.location.pathname === "/map/export") {
+    // academy: the sprite export: item icons, the sprite archive and the map's squares, posted to the serving origin
     import("./academy/Export").then((m) => m.runExport(document.getElementById("root") as HTMLElement));
 } else if (window.location.pathname === "/map") {
     // academy: the website's live map, the viewer's own app with the live panels (src/academy/LiveMapApp.tsx)
     import("./academy/LiveMapApp").then((m) => m.mount(document.getElementById("root") as HTMLElement));
-} else if (window.location.pathname === "/" || window.location.pathname.startsWith("/live")) {
-    import("./academy/AcademyRenderer").then((m) => {
-        (window as any).academyRenderer = new m.AcademyRenderer();
-        window.dispatchEvent(new Event("labrenderer"));
-    });
 } else {
 const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 root.render(

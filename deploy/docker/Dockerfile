@@ -4,30 +4,21 @@
 # then build and test as for any change.
 # The server half's images, built with the repository root as the context (`docker build -f deploy/docker/Dockerfile .`).
 # `just build` makes the server (`--target server`, on the worlds' host); `docker compose build` (just up) makes the
-# server and the wiki. From research/ only the orb's renderer is built here, for the website's live map (mapbuild); the
-# RL servers, the residents and the orb itself are images that `just research publish <rl|agents|orb>` makes
-# (research/README.md), which the deploy pulls by name.
+# server and the wiki. Of research/ only the released models' list goes in (the website's): the RL servers and the
+# residents are images that `just research publish <rl|agents>` makes (research/README.md), which the deploy pulls by name.
 #   build      the 2009scape server compiled with Maven (a JDK)
-#   server     the world: that jar on a JRE as the host's user, with the orb (the spectator page and its renderer's build)
-#              beside it when ORB_IMAGE names a published one (deploy/stack.sh passes it where the host has it)
+#   server     the world: that jar on a JRE as the host's user
 #   dump       the engine's facts, dumped by one of the server's tests
 #   knowledge  the knowledge store: those facts with prose from the 2009 wiki snapshot
 #   wiki       the wiki, its database built from the snapshot, the academy's pages and the knowledge store
 #   viewer     the 3D viewer's committed sets, exported from the cache (server/tools/viewer)
-#   mapbuild   the orb's renderer (research/orb/renderer) built for the website's live map, at /map/renderer
+#   mapbuild   the map renderer (web/map/renderer) built for the website's live map, at /map/renderer
 #   web        the public website (web/): its pages and server, with the UI, item and map sprites and the fonts they are
 #              drawn with, and the live map: its renderer, the panels' layout and the game's cache it reads archive by archive
-# Built for another platform (`--platform linux/amd64` on an arm64 build host, deploy/stack.sh), the orb's files, build,
+# Built for another platform (`--platform linux/amd64` on an arm64 build host, deploy/stack.sh), the build, mapbuild,
 # dump, knowledge, wikidb and viewersite still run on the build machine's own ($BUILDPLATFORM: what they make is the same
 # on every architecture); only the images' own stages run the target's binaries, under QEMU (the build host's binfmt,
 # deploy/README.md): the viewer's export took over 12 minutes there.
-
-# the orb's files at /app/orb (research/orb/Dockerfile: web/ and renderer/build/), or none: /live is then a 404. Its
-# image is published for the hosts' platform (deploy/publish.sh), so it is taken as the target's, not the builder's
-ARG ORB_IMAGE=no-orb
-FROM --platform=$BUILDPLATFORM eclipse-temurin:11-jre-jammy@sha256:48414c3b3b3476fd38078ebb2e4b21a1e62d6ff6ccf8981d4d9e226e7cca3c34 AS no-orb
-RUN mkdir -p /app/orb
-FROM ${ORB_IMAGE} AS orb
 
 FROM --platform=$BUILDPLATFORM maven:3-openjdk-11-slim@sha256:2cb7c73ba2fd0f7ae64cfabd99180030ec85841a1197b4ae821d21836cb0aa3b AS build
 # the Kotlin compile runs inside Maven's JVM and needs more than a JVM's default heap (a quarter of the machine's
@@ -43,7 +34,7 @@ RUN --mount=type=cache,target=/root/.m2 unset MAVEN_CONFIG && mvn -q -B -DskipTe
     && mkdir -p builddir && cp target/server-1.0.0-jar-with-dependencies.jar builddir/server.jar
 
 # the world: a JRE, the jar and what the server reads beside its mounted data (the bot scripts' sources, for the
-# residents' script search; the orb page and renderer, when published). It runs as UID:GID, the host's user (deploy/stack.sh passes
+# residents' script search). It runs as UID:GID, the host's user (deploy/stack.sh passes
 # its `id -u` and `id -g`), so the world's bind-mounted data stays the host user's and writable by the world.
 FROM eclipse-temurin:11-jre-jammy@sha256:48414c3b3b3476fd38078ebb2e4b21a1e62d6ff6ccf8981d4d9e226e7cca3c34 AS server
 ARG UID=1000
@@ -53,7 +44,6 @@ RUN (getent group $GID || groupadd -g $GID rs) && (getent passwd $UID || useradd
 WORKDIR /app/server
 COPY --from=build /app/server/builddir/server.jar builddir/server.jar
 COPY server/src/main/content/bots src/main/content/bots
-COPY --from=orb /app/orb /app/orb
 RUN chown $UID:$GID /app/server
 USER $UID:$GID
 CMD ["java", "-Dnashorn.args=--no-deprecation-warning", "-jar", "builddir/server.jar"]
@@ -86,10 +76,10 @@ COPY wiki/pages ./pages
 COPY server/data/academy/sprites/item /sprites/item
 COPY server/data/academy/presets.json wiki/progress.jsonl /data/
 COPY --from=knowledge /app/wiki/knowledge/out/knowledge.json /data/knowledge.json
-# map links are written into the pages when the database is built
-ARG ORB_URL=http://localhost:7796
+# the Connect your AI and download links are written into the pages when the database is built
+ARG AGENT_URL=http://localhost:7796
 ARG DOWNLOADS_URL=
-RUN ORB_URL=$ORB_URL DOWNLOADS_URL=$DOWNLOADS_URL python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
+RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
 
 # the wiki: that database and the files it serves, on the target's Python (mwparserfromhell has a C extension)
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS wiki
@@ -121,13 +111,12 @@ COPY --from=viewersite /site /site
 EXPOSE 7820
 CMD ["python", "server/tools/viewer/serve.py", "/site", "/data", "7820"]
 
-# the live map's renderer: the orb's, built here from the tree so the website never waits on a published orb image
-# (files only, so the build machine's own)
+# the live map's renderer, built here from the tree (files only, so the build machine's own)
 FROM --platform=$BUILDPLATFORM node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 AS mapbuild
-WORKDIR /orb/renderer
-COPY research/orb/renderer/package.json research/orb/renderer/package-lock.json ./
+WORKDIR /map/renderer
+COPY web/map/renderer/package.json web/map/renderer/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm HUSKY=0 npm ci --legacy-peer-deps --no-audit --no-fund
-COPY research/orb/renderer ./
+COPY web/map/renderer ./
 RUN CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/map/renderer BUILD_PATH=build-map npm run build
 
 # the public website (web/): Python's standard library only, so a change to a page never rebuilds the wiki; the worlds,
@@ -142,8 +131,8 @@ COPY server/data/academy/sprites/task /sprites/task
 COPY server/data/academy/fonts /fonts
 COPY server/data/cache /data/cache
 COPY server/data/configs/xteas.json /data/configs/xteas.json
-COPY research/orb/web/ifaces.js /orb/web/ifaces.js
-COPY --from=mapbuild /orb/renderer/build-map /orb/renderer/build-map
+COPY web/map/ifaces.js /map/ifaces.js
+COPY --from=mapbuild /map/renderer/build-map /map/renderer/build-map
 COPY web/serve.py ./
 COPY web/pages ./pages
 COPY web/static ./static
@@ -151,4 +140,4 @@ COPY web/credits.json web/league.json ./
 COPY research/rl/league/releases.json ./releases.json
 EXPOSE 7850
 USER nobody
-CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--status", "/status/status.json", "--cache", "/data/cache", "--orb", "/orb", "--hostagent", "/hostagent/hostagent.sock", "--port", "7850"]
+CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--status", "/status/status.json", "--cache", "/data/cache", "--map", "/map", "--hostagent", "/hostagent/hostagent.sock", "--port", "7850"]

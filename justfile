@@ -3,7 +3,7 @@
 # runs beside them; RA_CONFIG=<file> names another (config.aws.yaml, the public host's: `just aws up`, and what `just
 # ship` targets when it exists; `just dev <recipe>` takes config.yaml from any tree). Each folder has its own justfile
 # for its inner loops: `just <folder> <recipe>` for wiki, server, client, ios, viewer and web. The research half
-# (research/README.md: the RL environment, the harness, the playing agents, the orb) is `just research ...`; nothing
+# (research/README.md: the RL environment, the harness, the playing agents) is `just research ...`; nothing
 # above needs it.
 set positional-arguments
 set no-exit-message   # a recipe that fails says why itself; just's own "recipe failed" line only repeated it
@@ -251,7 +251,7 @@ tests *args:
     @DEV_PORT=$({{cfg}} env dev 2>/dev/null | sed -n 's/^AGENT_PORT=//p') python3 deploy/issues/tests.py {{ if args == "" { "list" } else { args } }}
 
 # (research/README.md)
-# the RL environment and its model, the harness, the playing agents, the orb: `just research rl eval jad`
+# the RL environment and its model, the harness, the playing agents: `just research rl eval jad`
 [group('research')]
 research *args:
     @deploy/folder.sh research research "$@"
