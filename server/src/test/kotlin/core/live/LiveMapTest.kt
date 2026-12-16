@@ -117,4 +117,41 @@ class LiveMapTest {
             if (carries) assertEquals(emptyList<Any>(), f["items"]) else assertNull(f["items"], "${f["name"]} has no pack")
         }
     }
+    /** Snaps built on all cores (the render's threads) are the frames built one by one: a crowd and its NPCs walking,
+     *  fighting each other, swinging and chatting for 30 ticks, the whole world's frames the same both ways. */
+    @Test
+    fun framesBuiltOnAllCoresAreTheOnesBuiltOneByOne() {
+        val ps = (0 until 40).map { i -> TestUtils.getMockPlayer("mapcrowd$i").also { it.location = Location.create(3200 + i % 20, 3200 + i / 20, 0) } }
+        val ns = (0 until 60).map { core.game.node.entity.npc.NPC(listOf(1, 2, 3, 41)[it % 4], Location.create(3200 + it % 30, 3220 + it / 30, 0)).also { n -> n.init() } }
+        val t0 = 50_000_000_000L
+        val start = (ps + ns).map { it.location }
+        fun run(threads: Int): String {
+            LiveMap.clear()
+            core.game.world.update.RenderPass.threads = threads
+            val rnd = kotlin.random.Random(4)
+            (ps + ns).forEachIndexed { i, e -> e.location = start[i] }
+            try {
+                for (t in 0 until 30) {
+                    for (e in ps + ns) {
+                        e.location = e.location.transform(rnd.nextInt(-1, 2), rnd.nextInt(-1, 2), 0)
+                        if (rnd.nextInt(4) == 0) e.animate(Animation(rnd.nextInt(800, 900)))
+                        if (rnd.nextInt(6) == 0) e.updateMasks.register(EntityFlag.PrimaryHit, HitMark(rnd.nextInt(20), 1, e))
+                        if (rnd.nextInt(8) == 0) e.updateMasks.register(EntityFlag.FaceEntity, if (rnd.nextBoolean()) ps.random(rnd) else ns.random(rnd))
+                        if (rnd.nextInt(10) == 0) e.sendChat("hi ${rnd.nextInt(100)}")
+                    }
+                    LiveMap.tick(ps, t0 + t * 600L, npcs = ns)
+                    (ps + ns).forEach { it.updateMasks.reset() }
+                }
+            } finally { core.game.world.update.RenderPass.threads = Runtime.getRuntime().availableProcessors() }
+            return LiveMap.players(LiveMap.Area(3100, 3100, 3300, 3300, null), at = t0 + 30 * 600L + LiveMap.DELAY_MS)
+        }
+        try {
+            val one = run(1)
+            assertTrue(one.contains("mapcrowd7") && one.contains("\"#${ns[3].index}\""), "the crowd and its NPCs were captured")
+            assertEquals(one, run(8))
+        } finally {
+            ns.forEach { it.clear() }
+            ps.forEach { it.close() }
+        }
+    }
 }
