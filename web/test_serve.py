@@ -178,6 +178,21 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     assert empty.count('<img src="/sprite/task/') == 16 and "No model yet." in empty
 
 
+def test_the_economy_headline_is_a_column_beside_the_mean_where_a_row_has_one():
+    # Given a board where one model has played the trading tasks and the baseline has not
+    board = {"tasks": ["jad"], "rows": [
+        {"name": "a@max", "kind": "bench", "model": "a", "rank": 1, "headline": 1200, "economy": 1105.4, "tasks": {}},
+        {"name": "baseline", "kind": "panel", "headline": 1000, "tasks": {}}]}
+    html = serve.results_table(board, serve.bench_rows(board), "none yet")
+    # Then an Economy column follows the mean: the rating where there is one, a dash where there is none
+    assert '<th scope="col" data-sort aria-sort="descending">Mean</th><th scope="col" data-sort>Economy</th>' in html
+    assert ('data-v="1105.4" data-tip><span class="tip"><b>Economy</b><span>Trading tasks, mean rating</span></span>1105</td></tr>') in html
+    assert '1000</td><td class="dim">-</td></tr>' in html
+    # And a board with no economy headline has no such column
+    del board["rows"][0]["economy"]
+    assert "Economy" not in serve.results_table(board, serve.bench_rows(board), "none yet")
+
+
 def test_a_bench_model_shows_its_title_and_its_labs_colour_with_its_lab_and_agent_on_hover():
     # Given a ranked model of a lab without a logo, and one of a lab the site has no colour for
     board = {"tasks": ["jad"], "rows": [

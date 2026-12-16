@@ -1347,7 +1347,8 @@ def task_tip(key: str) -> str:
 def results_table(board: dict, rows: list[dict], empty: str) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
     green by where it stands in its column, the mean last. A task's header and a cell each carry a hover card (the task;
-    the rating, its interval, sessions where a model has several, games and win share); a header sorts the rows by its column (data-v, site.js)."""
+    the rating, its interval, sessions where a model has several, games and win share); a header sorts the rows by its column (data-v, site.js).
+    Where a row has an economy headline (the trading tasks' mean), an Economy column follows the mean."""
     e = html.escape
     order = task_order()
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or order
@@ -1356,6 +1357,7 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
                    if t in meta else f'<th scope="col" data-sort>{e(t)}</th>' for t in tasks)
     cols = {t: [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
     means = [r["headline"] for r in rows]
+    economies = [r["economy"] for r in rows if r.get("economy") is not None]
     span = lambda x, lo, hi: f'{round(x)} [{round(lo)}, {round(hi)}]'
 
     def cell(r: dict, t: str) -> str:
@@ -1371,13 +1373,21 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
         run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
         return f'<td class="{shade(x["rating"], cols[t])}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
 
+    def economy(r: dict) -> str:
+        if not economies:
+            return ""
+        if r.get("economy") is None:
+            return '<td class="dim">-</td>'
+        return f'<td class="hl {shade(r["economy"], economies)}" data-v="{r["economy"]:.1f}" data-tip>{tip("Economy", "Trading tasks, mean rating")}{round(r["economy"])}</td>'
+
     def row(r: dict) -> str:
         card = tip("Mean", span(r["headline"], r.get("headline_lo", r["headline"]), r.get("headline_hi", r["headline"])))
         return (f'<tr{"" if r.get("kind") == "bench" else ' class="ref"'}>{name_cell(r, board)}{"".join(cell(r, t) for t in tasks)}'
-                f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td></tr>')
+                f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td>{economy(r)}</tr>')
     body = "".join(row(r) for r in rows) or f'<tr><td colspan="{len(tasks) + 2}" class="dim lg-empty">{e(empty)}</td></tr>'
+    eco_head = '<th scope="col" data-sort>Economy</th>' if economies else ""
     return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>{head}'
-            f'<th scope="col" data-sort aria-sort="descending">Mean</th></tr></thead><tbody>{body}</tbody></table></div>')
+            f'<th scope="col" data-sort aria-sort="descending">Mean</th>{eco_head}</tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def tokens(n: float | None) -> str:
