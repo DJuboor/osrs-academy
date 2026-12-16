@@ -283,6 +283,32 @@ class TournamentTest {
         } finally { Ladder.maxTicks = max }
     }
 
+    /** The anchor's bodies log in for each match and out after it: one that won its round is called back for the next and
+     *  fights it, not cut off by the logout of its last one (a duel its own logout ends has no winner: the higher seed).
+     *  Seeds: the person, then the anchor's three; round 2 is the person against one and a house pair, so with the
+     *  person out the final is the two anchors that won. */
+    @Test fun anAnchorThatWonItsRoundFightsTheNext() = world {
+        Ladder.anchoring = true
+        Ladder.duel = real
+        val max = Ladder.maxTicks
+        Ladder.maxTicks = 2000
+        try {
+            val q = person("tnagain")
+            Tournaments.register(q, Ladder.person(q.username), 1)
+            now = 3 * P
+            step(2)
+            val b = Tournaments.of(q.username)!!
+            stepUntil(80) { q.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
+            q.skills.lifepoints = 1
+            stepUntil(5000) { b.state == "done" }
+            assertEquals("done", b.state, Tournaments.view(b).toString())
+            assertEquals(listOf(3, "won"), b.log.last().let { listOf(it["round"], it["how"]) }, b.log.toString())
+        } finally {
+            Ladder.maxTicks = max
+            stepUntil(60) { Repository.players.none { it != null && it.isActive && it.username.startsWith("anchor_") } }
+        }
+    }
+
     /** A round's winner plays on: it is set back in the lobby, not in the arena's hospital (a plain Ladder duel's winner
      *  is, LadderMatchTest). */
     @Test fun aRoundsWinnerWaitsInTheLobby() = world {
