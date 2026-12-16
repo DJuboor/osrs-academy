@@ -603,6 +603,17 @@ public class NPC extends Entity {
 			p.incrementAttribute("/save:" + STATS_BASE + ":" + STATS_ENEMIES_KILLED);
 			PlayerStatsCounter.incrementKills(p, originalId);
 		}
+		// academy: every player who hit it counts the kill, as OSRS's group bosses do (not the drop's owner alone); and a
+		// drop owed to a filler (a scripted bot or an RL agent) goes to the person who hit hardest, where one did
+		Player person = null;
+		int most = 0;
+		for (java.util.Map.Entry<Integer, Integer> hit : getImpactHandler().getPlayerImpactLog().entrySet()) {
+			Player o = core.game.world.repository.Repository.getPlayerByUid(hit.getKey());
+			if (o == null || hit.getValue() <= 0) continue;
+			if (o != p) PlayerStatsCounter.incrementKills(o, originalId);
+			if (!platform.bots.NameIcon.filler(o) && hit.getValue() > most) { most = hit.getValue(); person = o; }
+		}
+		if (p != null && person != null && platform.bots.NameIcon.filler(p)) p = person;
 		content.system.groupfinder.GroupFinder.killed(this, p); // academy: a group's kills and each member's share, before the drops
 		handleDrops(p, killer);
 		if (!isRespawn())

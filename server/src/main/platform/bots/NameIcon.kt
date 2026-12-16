@@ -47,6 +47,9 @@ object NameIcon {
     fun attributes(p: Player): Int =
         p.ironmanManager.mode.ordinal or (if (copilot(p)) ATTR_COPILOT else 0) or (if (mobile(p)) ATTR_MOBILE else 0)
 
+    /** Whether [p] is a filler the world runs (a scripted bot or an RL agent), not a person or a person's own AI. */
+    @JvmStatic fun filler(p: Player): Boolean = machine(p).let { it == BOT || it == RL_AGENT }
+
     /** The machine at [p]'s controls: an AIPlayer, an RL agent (an env episode's or the arena's character), a resident, or 0 for a person. */
     private fun machine(p: Player): Int = when {
         p.isArtificial -> BOT

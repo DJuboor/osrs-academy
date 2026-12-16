@@ -19,6 +19,17 @@ import java.io.File
         }
     }
 
+    @Test fun aKillCountsForEveryPlayerWhoHitTheNpcNotTheDropsOwnerAlone() {
+        val owner = TestUtils.getMockPlayer("kc_owner")
+        val helper = TestUtils.getMockPlayer("kc_helper")
+        val npc = core.game.node.entity.npc.NPC(81, owner.location).also { it.init() }
+        npc.impactHandler.playerImpactLog[owner.details.uid] = 60
+        npc.impactHandler.playerImpactLog[helper.details.uid] = 40
+        npc.finalizeDeath(owner)
+        Assertions.assertEquals(1, PlayerStatsCounter.getKills(owner, intArrayOf(81)))
+        Assertions.assertEquals(1, PlayerStatsCounter.getKills(helper, intArrayOf(81)), "the helper who dealt damage counts it too")
+    }
+
     @Test fun testKillIncrementShouldAddOneKillForNewPlayer() {
         val testPlayer = TestUtils.getMockPlayer("test_kill_inc")
         val testNPCId = 10
