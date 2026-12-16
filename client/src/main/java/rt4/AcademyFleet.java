@@ -25,7 +25,8 @@ import java.util.function.Function;
  * is in danger. The map's bar holds the view's sizes and the count. A click on a tile watches that character, as its
  * row in the panel does. The surface map only: a character off it (a dungeon, a cellar) shows "Underground" and its
  * line in its tile, no map. The bar's Bank button (or the Agents panel's) shows the characters' banks as one in the
- * map's place (AcademyFleetBank); a size goes back to the tiles. On the title screen, with the account remembered (its
+ * map's place (AcademyFleetBank), its Quests button their quest journal across them (AcademyFleetQuests); a size goes back
+ * to the tiles. On the title screen, with the account remembered (its
  * Remember-me token reads the feed, as the Agents panel's list there), the view covers the title screen with the surface
  * map loaded from the cache as the world map loads it, the bar below with a Close; a click on a tile logs in watching
  * that character, and any login ends the view. While watching (AcademyWatch), whose clicks the world ignores, the client
@@ -88,6 +89,8 @@ public final class AcademyFleet {
 	private static volatile boolean title;
 	/** The Bank in the map's place, not the tiles. */
 	private static volatile boolean bank;
+	/** The Quests in the map's place, not the tiles. */
+	private static volatile boolean quests;
 	private static volatile List<Near> fleet = Collections.emptyList();
 	private static int size = 2;
 	private static long openedAt;
@@ -104,8 +107,8 @@ public final class AcademyFleet {
 	private static int[][] drawnTiles = new int[0][];
 	private static final List<Near> drawnFleet = new ArrayList<>();
 	private static final int BUTTON_W = 42, BUTTON_H = 26;
-	/** The bar's buttons: 2x2, 3x3, 4x4, then Bank; on the title screen Close at its right end. */
-	private static final int BANK_BUTTON = 3, CLOSE_BUTTON = 4, CLOSE_W = 52;
+	/** The bar's buttons: 2x2, 3x3, 4x4, then Bank and Quests; on the title screen Close at its right end. */
+	private static final int BANK_BUTTON = 3, QUESTS_BUTTON = 4, CLOSE_BUTTON = 5, CLOSE_W = 52, QUESTS_W = 52;
 	private static final Map<Integer, Sprite> sprites = new HashMap<>();
 	private static boolean spritesGl;
 
@@ -131,6 +134,7 @@ public final class AcademyFleet {
 		}
 		on = true;
 		bank = false;
+		quests = false;
 		seen = false;
 		openedAt = System.currentTimeMillis();
 		drawnTiles = new int[0][];
@@ -202,7 +206,31 @@ public final class AcademyFleet {
 
 	private static void showBank() {
 		bank = true;
+		quests = false;
 		AcademyFleetBank.reset();
+	}
+
+	private static void showQuests() {
+		quests = true;
+		closeBank();
+		AcademyFleetQuests.reset();
+	}
+
+	/** The view's page by name: "bank", "quests", else the tiles (the driver's `fleet`). */
+	static void page(String name) {
+		if (name.equals("bank")) {
+			showBank();
+		} else if (name.equals("quests")) {
+			showQuests();
+		} else {
+			closeBank();
+			closeQuests();
+		}
+	}
+
+	/** The Quests' close button: the tiles again. */
+	static void closeQuests() {
+		quests = false;
 	}
 
 	static boolean bankOn() {
@@ -218,6 +246,7 @@ public final class AcademyFleet {
 	private static void off() {
 		on = false;
 		bank = false;
+		quests = false;
 		AcademyFleetBank.typing = false;
 		restoreFrame(); // a window opened here while watching
 		if (title) {
@@ -256,6 +285,11 @@ public final class AcademyFleet {
 		if (bank) {
 			drawnTiles = new int[0][];
 			AcademyFleetBank.render(x, y, w, h);
+			return true;
+		}
+		if (quests) {
+			drawnTiles = new int[0][];
+			AcademyFleetQuests.render(x, y, w, h);
 			return true;
 		}
 		poll();
@@ -522,11 +556,16 @@ public final class AcademyFleet {
 			fill(r[0], r[1] + r[3] - 1, r[2], 1, 0x312a1b);
 			fill(r[0] + r[2] - 1, r[1], 1, r[3], 0x312a1b);
 			int n = i + 2;
-			boolean lit = i == BANK_BUTTON ? bank : i < BANK_BUTTON && !bank && n == size;
-			String label = i == CLOSE_BUTTON ? "Close" : i == BANK_BUTTON ? "Bank" : n + "x" + n;
+			boolean lit = i == BANK_BUTTON ? bank : i == QUESTS_BUTTON ? quests : i < BANK_BUTTON && !bank && !quests && n == size;
+			String label = i == CLOSE_BUTTON ? "Close" : i == BANK_BUTTON ? "Bank" : i == QUESTS_BUTTON ? "Quests" : n + "x" + n;
 			f.renderCenter(JagString.of(label), r[0] + r[2] / 2, r[1] + 18, lit || i == over ? WHITE : YELLOW, 0);
 		}
-		int[] last = buttons[BANK_BUTTON];
+		int[] last = buttons[QUESTS_BUTTON];
+		if (quests) {
+			AcademyFleetQuests.Journal j = AcademyFleetQuests.journal;
+			f.renderLeft(JagString.of(j == null ? "Reading your quests..." : summary(j.characters.size(), 0)), last[0] + last[2] + 14, by + 21, YELLOW, 0);
+			return;
+		}
 		if (bank) {
 			f.renderLeft(JagString.of(AcademyFleetBank.bank == null ? "Reading your banks..." : "Every bank of your characters in this world, read now"), last[0] + last[2] + 14, by + 21, YELLOW, 0);
 			return;
@@ -547,6 +586,9 @@ public final class AcademyFleet {
 		if (bank && drawn) {
 			AcademyFleetBank.wheel(MouseWheel.wheelRotation);
 		}
+		if (quests && drawn) {
+			AcademyFleetQuests.wheel(MouseWheel.wheelRotation);
+		}
 		if (!on || Mouse.clickButton != 1 || Mouse.clickTime == handledClick) {
 			return;
 		}
@@ -563,9 +605,18 @@ public final class AcademyFleet {
 			handledClick = Mouse.clickTime;
 			if (b == BANK_BUTTON) {
 				showBank();
+			} else if (b == QUESTS_BUTTON) {
+				showQuests();
 			} else {
 				size = b + 2;
 				closeBank();
+				closeQuests();
+			}
+			return;
+		}
+		if (quests) {
+			if (AcademyFleetQuests.click(Mouse.clickX, Mouse.clickY)) {
+				handledClick = Mouse.clickTime;
 			}
 			return;
 		}
@@ -600,10 +651,11 @@ public final class AcademyFleet {
 
 	private static int[][] buttons() {
 		int by = barY(), x = areaX + 104;
-		int[][] out = new int[title ? CLOSE_BUTTON + 1 : BANK_BUTTON + 1][];
+		int[][] out = new int[title ? CLOSE_BUTTON + 1 : QUESTS_BUTTON + 1][];
 		for (int i = 0; i <= BANK_BUTTON; i++) {
 			out[i] = new int[] {x + i * (BUTTON_W + 6), by + 3, BUTTON_W, BUTTON_H};
 		}
+		out[QUESTS_BUTTON] = new int[] {x + QUESTS_BUTTON * (BUTTON_W + 6), by + 3, QUESTS_W, BUTTON_H};
 		if (title) {
 			out[CLOSE_BUTTON] = new int[] {areaX + areaW - CLOSE_W - 14, by + 3, CLOSE_W, BUTTON_H};
 		}

@@ -200,8 +200,8 @@ object AccountAgents {
      * The player's own client (never a machine's token):
      * - GET /api/agents/mine?player= with the player's session key (X-Academy-Key: in the game), or POST /api/agents/mine
      *   {player, token} with the account's Remember-me token (the title screen, or while watching): [overview].
-     * - /api/agents/mine/near and /api/agents/mine/bank, as [overview]: the Fleet view's feed (platform.live.Watch.near) and
-     *   its swarm bank ([bank]), of the account's characters in this world.
+     * - /api/agents/mine/near, /bank and /quests, as [overview]: the Fleet view's feed (platform.live.Watch.near), its
+     *   swarm bank ([bank]) and its quest journal across characters ([quests]), of the account's characters in this world.
      * - POST /api/agents/mine/pause|resume|stop {player, character} (the Agents panel's buttons): with the token, or the
      *   session key and this login's secret, as Hand over. The run of the character is told at its next beat, on any
      *   world (AgentRuns); a stop ends what an AI does with a character of this world now.
@@ -241,8 +241,12 @@ object AccountAgents {
             // the guides as the hiscores read them: none where the exchange's database does not answer
             return Http.json(ex, bank(banks, try { core.game.ge.PriceIndex.allValues() } catch (e: Exception) { emptyMap() }))
         }
+        if (action == "quests") {
+            val journals = try { journals(Characters.names(account)) } catch (e: Exception) { return Http.json(ex, mapOf("error" to "the world is busy; ask again"), 503) }
+            return Http.json(ex, quests(journals))
+        }
         val cmd = when (action) { "pause" -> AgentRuns.Cmd.PAUSE; "resume" -> AgentRuns.Cmd.NONE; "stop" -> AgentRuns.Cmd.STOP; else -> null }
-            ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop; /api/agents/mine/near, /bank"), 404)
+            ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop; /api/agents/mine/near, /bank, /quests"), 404)
         if (!post) return Http.json(ex, mapOf("error" to "POST"), 405)
         if (token.isEmpty() && !platform.live.Access.hasLogin(ex, player)) return Http.json(ex, mapOf("error" to "this login's secret is needed (${platform.live.Access.LOGIN_HEADER})"), 401)
         val (n, w) = try { Characters.resolve(account, b["character"]?.toString()) } catch (e: Characters.Refused) { return Http.json(ex, mapOf("error" to e.message), 404) }
@@ -321,6 +325,50 @@ object AccountAgents {
             "unpriced" to items.count { it["value"] == 0L },
             "characters" to per.map { (b, stacks, value) -> linkedMapOf("character" to "${b.name}@$world", "name" to b.name, "live" to b.live, "kinds" to stacks.size, "value" to value) },
             "items" to items)
+    }
+
+    /** One character's quest stages in this world, by quest: read [live] from the game, else from its save; [points]
+     *  its quest points. */
+    class Journal(val name: String, val live: Boolean, val points: Int, val stages: Map<content.data.Quests, Int>)
+
+    /**
+     * The quest journals of [names] in this world, as [banks] reads banks: each online character's stages as the game
+     * holds them now, the others' from their saves (a save keys a quest by its index); a name with neither has none here.
+     */
+    fun journals(names: List<String>, saves: java.io.File = java.io.File(core.ServerConstants.PLAYER_SAVE_PATH ?: "data/players")): List<Journal> {
+        val all = core.game.node.entity.player.link.quest.QuestRepository.getQuests()
+        val live = platform.agent.Agents.onGame {
+            names.distinct().mapNotNull { n -> core.game.world.repository.Repository.getPlayerByName(n)?.takeIf { it.isActive }?.let { p ->
+                n to Journal(n, true, p.questRepository.points, all.keys.associateWith { p.questRepository.getStage(it) })
+            } }.toMap()
+        }.get(5, java.util.concurrent.TimeUnit.SECONDS)
+        val byIndex = all.values.associateBy { it.index }
+        return names.distinct().mapNotNull { n ->
+            live[n] ?: java.io.File(saves, "$n.json").takeIf { it.isFile }?.let { f -> try {
+                val q = (org.json.simple.JSONValue.parse(f.readText()) as Map<*, *>)["quests"] as? Map<*, *>
+                val stages = (q?.get("questStages") as? List<*>).orEmpty().mapNotNull { it as? Map<*, *> }.mapNotNull { s ->
+                    byIndex[s["questId"]?.toString()?.toIntOrNull()]?.let { it.quest to (s["questStage"]?.toString()?.toIntOrNull() ?: 0) }
+                }.toMap()
+                Journal(n, false, q?.get("points")?.toString()?.toIntOrNull() ?: 0, stages)
+            } catch (e: Exception) { null } }
+        }
+    }
+
+    /**
+     * The quest journal across characters (GET|POST /api/agents/mine/quests, the client's Fleet view): the characters of
+     * [journals] (each with its quest points, live or from its save), and every quest the world has with how many of
+     * them finished it (stage 100 and up), how many are on it, and each one's stage in the characters' order; the most
+     * finished first, then by name.
+     */
+    fun quests(journals: List<Journal>): Map<String, Any?> {
+        val world = Characters.worldName(Characters.here())
+        val list = core.game.node.entity.player.link.quest.QuestRepository.getQuests().keys.map { q ->
+            val stages = journals.map { it.stages[q] ?: 0 }
+            linkedMapOf("quest" to q.questName, "done" to stages.count { it >= 100 }, "started" to stages.count { it in 1..99 }, "stages" to stages)
+        }.sortedWith(compareByDescending<Map<String, Any?>> { it["done"] as Int }.thenBy { it["quest"] as String })
+        return linkedMapOf("world" to world,
+            "characters" to journals.map { linkedMapOf("character" to "${it.name}@$world", "name" to it.name, "live" to it.live, "points" to it.points) },
+            "quests" to list)
     }
 
     /** The person hands their own [character] (name@world, or a name on one world) to [agent]: null, else why not. */

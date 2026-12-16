@@ -58,17 +58,18 @@ public final class AcademyFleetBank {
 	/** The bank's grid: a slot every 52 px across and 44 down, the icon 36 x 32; from eight columns to the wide bank's ten. */
 	private static final int COL = 52, ROW = 44, MIN_COLS = 8, MAX_COLS = 10;
 	/** 762's frame around its grid: the grid's width plus this, the grid from GRID_X, GRID_Y. */
-	private static final int FRAME_W = 66, GRID_X = 26, GRID_Y = 83, MIN_H = 334;
+	static final int FRAME_W = 66, GRID_X = 26, GRID_Y = 83, MIN_H = 334;
 	/** The bank's colours: the title, the item count's, the button text, the bar's lines. */
-	private static final int TITLE = 0xf2aa3e, COUNT = 0xb4965a, ORANGE = 0xff981f, WHITE = 0xffffff, YELLOW = 0xffff00, LINE = 0x2e2b23;
+	static final int TITLE = 0xf2aa3e, COUNT = 0xb4965a, ORANGE = 0xff981f, WHITE = 0xffffff, YELLOW = 0xffff00, LINE = 0x2e2b23;
 	/** The game's right-click menu: its ground, and its title row's text. */
-	private static final int MENU = 0x5d5447;
+	static final int MENU = 0x5d5447;
 	// the cache's sprites of 762: the backing, the frame's sides and corners, the tab row's and the bar's rules, Close
 	private static final int BACKING = 297, LEFT_SIDE = 821, RIGHT_SIDE = 823, TOP = 1124, BOTTOM = 822;
-	private static final int TOP_LEFT = 1123, TOP_RIGHT = 1125, BOTTOM_LEFT = 826, BOTTOM_RIGHT = 827, TAB_RULE = 851, BAR_RULE = 1074, CLOSE = 831;
+	private static final int TOP_LEFT = 1123, TOP_RIGHT = 1125, BOTTOM_LEFT = 826, BOTTOM_RIGHT = 827, TAB_RULE = 851, BAR_RULE = 1074;
+	static final int CLOSE = 831;
 	// OSRS's (sprites/osrs): the square face and lit, the search icon, the arrows, the dropdown's arrow
 	private static final int FACE = 170, FACE_ON = 179, SEARCH_ICON = 1043, LEFT = 2852, RIGHT = 2857, DOWN = 788;
-	private static final int BUTTON = 36, SORT_W = 40, FIELD_W = 140, CHOOSER_W = 210;
+	static final int BUTTON = 36, SORT_W = 40, FIELD_W = 140, CHOOSER_W = 210;
 	private static final long POLL_MS = 3000;
 
 	static volatile Bank bank;
@@ -567,7 +568,7 @@ public final class AcademyFleetBank {
 	 * grid's darker ground and its shaded left edge (rectangles with 530's alpha), the stone sides and corners, the tab
 	 * row's rule, the bar's rule and line.
 	 */
-	private static void window(int x, int y, int w, int h) {
+	static void window(int x, int y, int w, int h) {
 		AcademyFleet.alpha(x + 17, y + 25, w - 24, h - 29, 0, 55);
 		tile(BACKING, x + 14, y + 25, w - 27, h - 34);
 		AcademyFleet.alpha(x + 19, y + 79, w - 37, h - 124, 0x1f1b20, 95);
@@ -624,11 +625,11 @@ public final class AcademyFleetBank {
 	}
 
 	/** OSRS's square face (170; 179 lit) stretched to w x h from its 6 px edges, as the bank's bar has it. */
-	private static Sprite face(int w, int h, boolean lit) {
+	static Sprite face(int w, int h, boolean lit) {
 		return cached((lit ? "F" : "f") + w + "x" + h, w, h, s -> AcademyQuesting.nine(s, piece(lit ? FACE_ON : FACE, true), 6));
 	}
 
-	private static void sprite(int id, boolean osrs, int x, int y) {
+	static void sprite(int id, boolean osrs, int x, int y) {
 		Sprite s = load(id, osrs);
 		if (s != null) {
 			s.render(x, y);
