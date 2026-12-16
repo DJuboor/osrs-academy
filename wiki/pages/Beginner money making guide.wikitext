@@ -40,7 +40,7 @@ Normal has no starting coins and no kill coins, and the bots buy nothing, so ear
 
 == Things to avoid ==
 * '''Refining downhill.''' A ball of wool ({{Price|bot buys|Ball of wool}}) is worth less than its wool, and a gold bar ({{Price|bot buys|Gold bar}}) less than its ore, at the bots: check both prices first.
-* '''Buying to resell.''' Shops charge the item's value and the bots 1.25 times its guide; neither pays that back.
+* '''Buying to resell.''' Shops and the bots both charge more than they pay; neither pays that back unless the price moves.
 * '''Selling a stack to a general store''': each one pays less than the last.
 * '''Carrying your money.''' Coins in your backpack are lost on death like anything else; keep them in the [[Bank]].
 

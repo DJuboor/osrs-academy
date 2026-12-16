@@ -183,7 +183,7 @@ class GrandExchange : StartupListener, Commands {
                     sb.append("-".repeat(50))
                     // academy: an item the bots always sell (platform.market.BotMarket) shows that price, not an empty stock
                     val always = platform.market.BotMarket.alwaysSells(itemID)
-                    // academy: what a buy fills at (their stock at the guide for a commodity, else their ask); none where they don't sell it
+                    // academy: what a buy fills at (the market makers' ask while they hold some, else the backstop's); none where they don't sell it
                     val sells = platform.market.BotMarket.sells(itemID, PriceIndex.getValue(itemID), PriceIndex.canTrade(itemID), botAmt)
                     sb.append("</col><br>Bot Stock: <col=FFFFFF>${if (always) "always" else if (sells != null) botAmt.toString() else "none"}  ")
                     sb.append("</col>  Bot Price: <col=FFFFFF>${sells ?: "-"}")
@@ -200,8 +200,8 @@ class GrandExchange : StartupListener, Commands {
 
                     sb.append("Buy Offers: <col=FFFFFF>$totalAmount    ")
                     sb.append("</col>Highest Offer: <col=FFFFFF>$bestPrice</col>")
-                    // academy: the bots' standing bid (platform.market.BotMarket.bid), the buy side's backstop as Bot Price is the sell side's
-                    sb.append("<br>Bot Bid: <col=FFFFFF>${platform.market.BotMarket.bid(itemID).takeIf { it >= 1 } ?: "-"}</col>")
+                    // academy: the bots' best bid (platform.market.BotMarket.buys: the market makers' or the backstop's), as Bot Price is the sell side's
+                    sb.append("<br>Bot Bid: <col=FFFFFF>${platform.market.BotMarket.buys(itemID, PriceIndex.getValue(itemID), PriceIndex.canTrade(itemID)) ?: "-"}</col>")
                 }
 
                 stmt.close()

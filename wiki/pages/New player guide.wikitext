@@ -18,7 +18,7 @@ Your account logs in to every world; [[Worlds|Express]] is where your main chara
 |-
 | Every kill || also drops coins by the monster's combat level: about 3,400 for a level 1 chicken, 20,000 at level 40, 55,000 from level 150<ref>From the engine's kill coins: an average of 3,000 + 425 a level up to level 40, then 20,000 rising to 30,000 at 149, and 55,000 from 150; each kill 50% to 150% of that, never under 2,000.</ref> || nothing extra
 |-
-| Grand Exchange bots || buy almost anything at {{World|ge_bot_bid}} of the guide, up to {{World|ge_bot_hourly_cap}} coins of each item an hour; sell at 1.25 times it || sell at 1.25 times the guide, '''never buy''': you sell to players, shops or High Level Alchemy
+| Grand Exchange bots || run a market in almost anything: buy a little under its price and sell a little over, up to {{World|ge_bot_hourly_cap}} coins of each item an hour; past their stock, sell at 1.25 times the guide || sell at 1.25 times the guide, '''never buy''': you sell to players, shops or High Level Alchemy
 |-
 | Gathering || rocks never run out for you, trees, stalls and fishing spots come back the next tick, a swing at a rock every tick, success three times as likely || 2009's
 |-
