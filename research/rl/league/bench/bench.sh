@@ -5,54 +5,89 @@
 # stay as they stand). Before a task's session its baseline and practice opponents play its public seeds (academy
 # record: the numbers `academy yardstick` sets a bot beside, the baseline's code staying out of the session), and the job
 # keeps the fingerprint of what its session saw (fingerprint.json: a session on an older one is shown stale). `oracle`
-# and `nop` are Harbor's agents (the baseline handed in; nothing handed in); any other model is a claude-code session
-# (BENCH_AGENT names another Harbor agent), its keys from <data_dir>/league/agent.env on the host. The host keeps the
-# season's private seeds (<data_dir>/league/seeds/<task>.json) and the offline lookup and wiki
-# (<data_dir>/league/snapshot); the jobs land in <data_dir>/league/jobs.
+# and `nop` are Harbor's agents (the baseline handed in; nothing handed in); any other model runs in the agent
+# models.json maps it to (rs_rl.benchmodels: its lab's own coding-agent CLI with the lab's key, else OpenRouter's
+# through one neutral agent; BENCH_AGENT names another Harbor agent), its session given only the variables of
+# <data_dir>/league/agent.env on the host that its route names. `just bench check [task]` is the dry run: one session of
+# each agent on the map with an invalid key, reporting where each stopped (it should be the model's auth), and nop and
+# oracle; it spends nothing and leaves the board alone. The host keeps the season's private seeds
+# (<data_dir>/league/seeds/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
+# <data_dir>/league/jobs (the dry run's in jobs-check).
 set -euo pipefail
 cd "$(dirname "$0")"
 tasks=$(for t in */task.toml; do dirname "$t"; done | tr '\n' ' ')
 if [ $# -eq 0 ]; then
   echo "usage: just bench <model>[@effort] [task...]   a model's Bench sessions, then the board (web/league.json)"
   echo "       just bench oracle                        the self-check: the baseline handed in, rated about 1000"
+  echo "       just bench check [task]                  the dry run: each agent on the map with an invalid key (jad by default)"
+  echo "models (league/bench/models.json, or openrouter/<lab>/<model>): $(python3 -c "import json; print(' '.join(json.load(open('models.json'))['models']))")"
   echo "tasks: $tasks"
   exit 2
 fi
 model=$1; shift
 want=${*:-$tasks}
+[ "$model" != check ] || want=${1:-jad}
 for t in $want; do [ -f "$t/task.toml" ] || { echo "just bench: no task $t ($tasks)"; exit 2; }; done
 root=$(git rev-parse --show-toplevel)
 host=${ACADEMY_HOST:?} R=${ACADEMY_REMOTE:?} name=$(basename "$root")
 [ "$host" != local ] || { echo "just bench: config.yaml's host is local (the Bench runs Harbor on an ssh host with Docker)"; exit 2; }
 (cd "$root" && just research rl push)
-ssh "$host" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:-claude-code}" $want <<'EOF'
+ssh "$host" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $want <<'EOF'
 set -euo pipefail
-R=$1 name=$2 model=$3 agent=$4; shift 4
+R=$1 name=$2 row=$3 override=$4; shift 4
 R=${R/#\~/$HOME}
-L=$R/league
+L=$R/league B=league/bench
 export PATH=$HOME/.local/bin:$PATH
 cd "$R/compile/$name/rl"
-docker build -q -f league/bench/Dockerfile -t academy-league:bench . >/dev/null
+docker build -q -f $B/Dockerfile -t academy-league:bench . >/dev/null
 [ -d "$L/snapshot" ] || { echo "no $L/snapshot: python -m rs_rl.knowledge snapshot (a world's knowledge.json and the wiki's wiki.db)"; exit 1; }
-case $model in
-  oracle|nop) run=(-a "$model") row=$model ;;
-  *@*) run=(-a "$agent" -m "${model%@*}" --effort "${model#*@}") row=$model ;;
-  *) run=(-a "$agent" -m "$model") row=$model ;;
-esac
-[ ! -f "$L/agent.env" ] || run+=(--env-file "$L/agent.env")
+prep() {  # a task's private seeds and the offline knowledge into its folders
+  local t=$1
+  [ -f "$L/seeds/$t.json" ] || { echo "no $L/seeds/$t.json: academy seeds $t --out it (its sha256 goes in $B/$t/tests/seeds.sha256)"; exit 1; }
+  [ "$(sha256sum < "$L/seeds/$t.json" | cut -d' ' -f1)" = "$(cat "$B/$t/tests/seeds.sha256")" ] || { echo "$t: the host's seeds are not the published ones"; exit 1; }
+  mkdir -p "$B/$t/tests/private" "$B/$t/environment/snapshot"
+  cp "$L/seeds/$t.json" "$B/$t/tests/private/seeds.json"
+  cp "$L/snapshot/knowledge.json" "$L/snapshot/wiki.db" "$B/$t/environment/snapshot/"
+  find "$B/$t" -type f -not -path "*/__pycache__/*" -exec touch {} +  # Docker skips a context file of the same size and second as the last build's
+}
+envs=$(mktemp -d "$L/.env-XXXXXX")  # each session's own variables, gone when this run ends
+trap 'rm -rf "$envs"' EXIT
 stamp=$(date +%Y%m%d-%H%M%S) pids=()
+if [ "$row" = check ]; then
+  # the dry run: each agent's session on one task with an invalid key (no verifier, a tenth of the agent's time), then
+  # nop and oracle as they run for real; where each stopped is read off its job
+  t=$1 J=$L/jobs-check
+  prep "$t"
+  mkdir -p "$J"
+  while read -r agent model vars; do
+    for v in $vars; do [ "$v" = CLAUDE_FORCE_OAUTH ] && echo "$v=1" || echo "$v=invalid-bench-dry-run"; done > "$envs/$agent"
+    harbor run -p "$B/$t" -a "$agent" -m "$model" --env-file "$envs/$agent" -o "$J" --job-name "check-$agent-$stamp" -y -q \
+      --disable-verification --agent-timeout-multiplier 0.1 > "$J/.check-$agent-$stamp.log" 2>&1 &
+    pids+=($!)
+  done < <(python3 -m rs_rl.benchmodels routes --bench $B)
+  for agent in nop oracle; do
+    harbor run -p "$B/$t" -a "$agent" -o "$J" --job-name "check-$agent-$stamp" -y -q > "$J/.check-$agent-$stamp.log" 2>&1 &
+    pids+=($!)
+  done
+  for p in "${pids[@]}"; do wait "$p" || true; done
+  python3 -m rs_rl.benchmodels checked "$J"/check-*-"$stamp"
+  exit 0
+fi
+case $row in
+  oracle|nop) run=(-a "$row") ;;
+  *) to=$(python3 -m rs_rl.benchmodels route "$row" --bench $B --env-file "$L/agent.env" $([ "$override" = - ] || echo "--agent $override")) || exit 2
+     eval "$to"  # agent, model, lab, env and args
+     python3 -m rs_rl.benchmodels env "${env[@]}" --env-file "$L/agent.env" > "$envs/session"
+     run=(-a "$agent" -m "$model" "${args[@]}" --env-file "$envs/session")
+     echo "$row: $agent on $model${lab:+ ($lab)}, given ${env[*]:-no variables}" ;;
+esac
 for t in "$@"; do
-  [ -f "$L/seeds/$t.json" ] || { echo "no $L/seeds/$t.json: academy seeds $t --out it (its sha256 goes in league/bench/$t/tests/seeds.sha256)"; exit 1; }
-  [ "$(sha256sum < "$L/seeds/$t.json" | cut -d' ' -f1)" = "$(cat "league/bench/$t/tests/seeds.sha256")" ] || { echo "$t: the host's seeds are not the published ones"; exit 1; }
-  mkdir -p "league/bench/$t/tests/private" "league/bench/$t/environment/snapshot"
-  cp "$L/seeds/$t.json" "league/bench/$t/tests/private/seeds.json"
-  cp "$L/snapshot/knowledge.json" "$L/snapshot/wiki.db" "league/bench/$t/environment/snapshot/"
-  find "league/bench/$t" -type f -not -path "*/__pycache__/*" -exec touch {} +  # Docker skips a context file of the same size and second as the last build's
+  prep "$t"
   # the yardstick's numbers, and the fingerprint of what the session sees (beside the job: the board ranks on it)
   (job="${row//[^A-Za-z0-9._-]/_}-$t-$stamp"
    fp=$(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/rl" academy-league:bench sh -c \
      'academy record "$0" --bench /rl/league/bench >&2 && academy fingerprint "$0" --bench /rl/league/bench' "$t")
-   rc=0; harbor run -p "league/bench/$t" "${run[@]}" -o "$L/jobs" --job-name "$job" -y -q || rc=$?
+   rc=0; harbor run -p "$B/$t" "${run[@]}" -o "$L/jobs" --job-name "$job" -y -q || rc=$?
    [ ! -d "$L/jobs/$job" ] || printf '{"task": "%s", "fingerprint": "%s"}\n' "$t" "$fp" > "$L/jobs/$job/fingerprint.json"
    exit $rc) > "$L/jobs/.$t-$stamp.log" 2>&1 &
   pids+=($!)
@@ -69,5 +104,6 @@ docker run --rm --network none --gpus all --cpu-shares 128 --memory 32g -v "$PWD
   python -m rs_rl.academy board --jobs /jobs --tasks league/bench --seeds /seeds --reference league/bench/reference.json --out /out/board.json --only "$@"
 exit $failed
 EOF
+[ "$model" != check ] || exit 0
 scp -q "$host:${R#\~/}/league/board.json" "$root/web/league.json"
 echo "web/league.json: the board ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['rows']), 'rows,', ', '.join(d['tasks']))" "$root/web/league.json"))"

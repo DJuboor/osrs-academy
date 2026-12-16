@@ -746,7 +746,7 @@ function mark(f, p, x, y, ringed) {
     if (ringed) node(g, 'circle', { class: 'ring', cx: x, cy: y, r: 15 });
     node(g, 'circle', { class: 'hit', cx: x, cy: y, r: 16 });
     if (p.logo) node(g, 'image', { href: p.logo, x: x - 10, y: y - 10, width: 20, height: 20 });
-    else node(g, 'circle', { class: 'dot', cx: x, cy: y, r: 6 });
+    else node(g, 'circle', { class: p.lab ? `dot lab-${p.lab}` : 'dot', cx: x, cy: y, r: 6 });
     const t = node(g, 'text', { class: 'lbl', x: x + 18, y: y + 5 }, p.name);
     const fits = () => { const b = t.getBBox(); return b.x >= f.m.l && b.x + b.width <= f.w - f.m.r && b.y >= 0 && !f.labels.some(o => b.x < o.x + o.width && o.x < b.x + b.width && b.y < o.y + o.height && o.y < b.y + b.height); };
     for (const [dx, dy, anchor] of [[18, 5, 'start'], [-18, 5, 'end'], [0, 32, 'middle'], [0, -20, 'middle']]) {

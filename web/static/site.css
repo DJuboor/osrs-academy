@@ -321,6 +321,12 @@ th[data-sort][aria-sort="ascending"]::after { content: "\25B4"; }
 img.logo { border-radius: 0; background: none; }
 .logo.rl { background: var(--cyan); }
 .logo.base { background: var(--dim); }
+/* a Bench model's lab, where its family has no logo: its disc in the table and its dot on the charts */
+.lab-anthropic { --lab: #d97757; } .lab-openai { --lab: #10a37f; } .lab-google { --lab: #4285f4; } .lab-xai { --lab: #f0f0f0; }
+.lab-moonshot { --lab: #ff5fa2; } .lab-deepseek { --lab: #7c6cff; } .lab-zhipu { --lab: #e0b400; } .lab-alibaba { --lab: #ff8a00; }
+.lab-mistral { --lab: #ff4d2e; } .lab-nvidia { --lab: #76b900; }
+.logo[class*="lab-"] { background: var(--lab); }
+.chart .dot[class*="lab-"] { fill: var(--lab); }
 td.g0 { background: rgba(13, 193, 13, 0.04); }
 td.g1 { background: rgba(13, 193, 13, 0.12); }
 td.g2 { background: rgba(13, 193, 13, 0.22); }

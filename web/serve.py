@@ -191,6 +191,9 @@ TASK_GROUPS = (
                    "yes: the share of the brothers taken", SEEDS))),
 )
 LOGOS = {"claude": "/static/logos/claude.svg"}  # a model family (in its id) -> its maker's logo, as the results show it
+# the labs a Bench row may name (its `lab`: research/rl/league/bench/models.json), each a disc of its own colour where its
+# family has no logo (site.css's .lab-<key>)
+LABS = ("anthropic", "openai", "google", "xai", "moonshot", "deepseek", "zhipu", "alibaba", "mistral", "nvidia")
 OWN_KIT = "duel-byok"  # the board's column for the Ladder's own-kit ladders (duel-byok/<budget>/<build>)
 TIMEOUT = 4.0  # seconds a world gets to answer
 # the live map (/map): the archives one bundle request may name (the renderer asks for at most 400 at once), and how long
@@ -1245,18 +1248,22 @@ def row_name(r: dict, board: dict | None = None) -> str:
         run, _, update = r["name"].rpartition("-")
         return f"RL v{v}" if v else f"RL ({run}/{update})" if run else f"RL ({r['name']})"
     if r.get("kind") == "bench" and r.get("model"):
-        return model_title(r["model"])
+        return r.get("title") or model_title(r["model"])
     return str(r.get("name", ""))
 
 
 def logo(r: dict) -> str:
-    """A row's mark: its model's maker's logo where the site has one; ours and the baseline a disc of their colour."""
+    """A row's mark: its model's maker's logo where the site has one, else a disc of its lab's colour; ours and the
+    baseline a disc of their colour."""
     if r.get("kind") == "reference":
         return '<i class="logo rl" aria-hidden="true"></i>'
     if r.get("kind") == "panel":
         return '<i class="logo base" aria-hidden="true"></i>'
     family = next((f for f in LOGOS if f in str(r.get("model") or r.get("name", "")).lower()), None)
-    return f'<img class="logo" src="{LOGOS[family]}" alt="" width="16" height="16">' if family else '<i class="logo" aria-hidden="true"></i>'
+    if family:
+        return f'<img class="logo" src="{LOGOS[family]}" alt="" width="16" height="16">'
+    lab = f' lab-{r["lab"]}' if r.get("lab") in LABS else ""
+    return f'<i class="logo{lab}" aria-hidden="true"></i>'
 
 
 def bench_rows(board: dict, every_rl: bool = False) -> list[dict]:
@@ -1309,9 +1316,12 @@ def shade(v: float, values: list[float], low_best: bool = False) -> str:
 
 
 def name_cell(r: dict, board: dict) -> str:
-    """A row's model cell: its logo, its name and, for a Bench model, its effort level."""
-    effort = f' <small>{html.escape(r["effort"])}</small>' if r.get("kind") == "bench" and r.get("effort") else ""
-    return f'<th scope="row">{logo(r)}{html.escape(row_name(r, board))}{effort}</th>'
+    """A row's model cell: its logo, its name and, for a Bench model, its effort level, its hover card the model's lab
+    and the agent its sessions ran in."""
+    e = html.escape
+    effort = f' <small>{e(r["effort"])}</small>' if r.get("kind") == "bench" and r.get("effort") else ""
+    card = tip(e(r["lab_name"]), e(f'in {r["agent"]}') if r.get("agent") else "") if r.get("kind") == "bench" and r.get("lab_name") else ""
+    return f'<th scope="row"{" data-tip" if card else ""}>{card}{logo(r)}{e(row_name(r, board))}{effort}</th>'
 
 
 def tip(title: str, *lines: str) -> str:
@@ -1391,11 +1401,12 @@ def usage_table(board: dict) -> str:
 
 
 def chart_data(board: dict) -> str:
-    """The charts' points as JSON for the page (site.js draws them at the panel's width): each Bench model's name, logo,
-    headline with its interval, mean cost a session and release date, and the baseline's and our newest release's on
+    """The charts' points as JSON for the page (site.js draws them at the panel's width): each Bench model's name, logo
+    (without one, its lab: the disc's colour), headline with its interval, mean cost a session and release date, and the baseline's and our newest release's on
     the board as reference lines. Safe inside a script element."""
     rows = bench_rows(board)
     points = [{"name": row_name(r, board) + (f' {r["effort"]}' if r.get("effort") else ""), "logo": next((LOGOS[f] for f in LOGOS if f in str(r.get("model", "")).lower()), ""),
+               "lab": r.get("lab") if r.get("lab") in LABS else "",
                "headline": r["headline"], "lo": r.get("headline_lo", r["headline"]), "hi": r.get("headline_hi", r["headline"]),
                "cost": r.get("cost_usd"), "released": r.get("released")} for r in rows if r.get("kind") == "bench"]
     ours = [r for r in rows if r.get("kind") == "reference"]
