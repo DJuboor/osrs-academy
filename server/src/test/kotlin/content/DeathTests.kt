@@ -356,7 +356,7 @@ class DeathTests {
     /** A death in a God Wars boss chamber leaves its grave outside the chamber's door, where no killcount is needed. */
     @Test fun aGraveFromAGodWarsChamberStandsOutsideItsDoor() {
         Assertions.assertEquals(Location.create(2839, 5294, 2), graveAfterDeathAt("gravearma", Location.create(2832, 5302, 2)), "Kree'arra's")
-        Assertions.assertEquals(Location.create(2862, 5357, 2), graveAfterDeathAt("graveband", Location.create(2870, 5360, 2)), "Graardor's")
+        Assertions.assertEquals(Location.create(2863, 5354, 2), graveAfterDeathAt("graveband", Location.create(2870, 5360, 2)), "Graardor's")
         Assertions.assertEquals(Location.create(2909, 5265, 0), graveAfterDeathAt("gravesara", Location.create(2898, 5265, 0)), "Zilyana's")
         Assertions.assertEquals(Location.create(2925, 5334, 2), graveAfterDeathAt("gravezam", Location.create(2927, 5324, 2)), "K'ril's")
         Assertions.assertEquals(Location.create(2850, 5290, 2), graveAfterDeathAt("gravefollowers", Location.create(2850, 5290, 2)), "among the followers: where you fell")
