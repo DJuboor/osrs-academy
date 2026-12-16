@@ -62172,7 +62172,8 @@
       {"minAmount": "200", "weight": "8.0", "id": "9245", "maxAmount": "200"},
       {"minAmount": "100", "weight": "8.0", "id": "1748", "maxAmount": "100"},
       {"minAmount": "40", "weight": "8.0", "id": "3025", "maxAmount": "40"},
-      {"minAmount": "50", "weight": "2.0", "id": "1441", "maxAmount": "50"}
+      {"minAmount": "50", "weight": "2.0", "id": "1441", "maxAmount": "50"},
+      {"minAmount": "1", "weight": "0.5", "id": "21621", "maxAmount": "1"}
     ]
   },
   {
