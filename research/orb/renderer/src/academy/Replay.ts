@@ -44,6 +44,11 @@ export type Frame = {
     f?: Record<string, Standard> | null;
     /** Castle Wars' tunnel mouths' rocks (ROCKS' order: 0 whole, 1 loosened, 2 cleared), when they changed. */
     m?: number[] | null;
+    /** A dungeon run's wave (the Fight Caves', the Inferno's), when it changed. */
+    w?: number | null;
+    /** The Inferno's rocky supports standing, each [loc, x, y, level] (its loc as worn down), when they changed: scenery
+     *  a run puts in its arena, which no map holds. */
+    r?: number[][] | null;
 };
 /** A Castle Wars standard: on its stand, carried (by the entity named), or dropped on a tile. */
 export type Standard = { state: "stand" | "carried" | "dropped"; by?: string; x?: number; y?: number; z?: number };
@@ -184,6 +189,7 @@ const MAX_DISTANCE = 40;
 const MIN_PITCH = -500;
 const MAX_PITCH = -16;
 const PIVOT = 96; // fine units above the feet
+const TOGETHER = 15; // tiles: seats this near one of a group fight together (together)
 // a followed player's camera, the client's own (rt4 Camera, ScriptRunner's calculateRenderPosition): its zoom (Camera.ZOOM,
 // the wheel's 50 a notch between 250 and 1200 as AcademyZoom has it), its pitches (128 to 383), the point 50 fine units over
 // the player's tile it circles at ZOOM + 3 x pitch, and the 16th of the way a cycle (20 ms) it eases after the player,
@@ -676,15 +682,17 @@ export class Replay {
     /** The scenery the standards and the tunnels' rocks leave at the tick shown, as the server changes it: a stand
      *  emptied while its standard is away, a dropped standard on its tile (a carried one is the carrier's weapon), a
      *  mouth's rocks loosened or cleared; and Zuk's dormant glyph gone once his fight has begun (the server takes it
-     *  away as the Ancestral Glyph comes, and a replay of an instance keeps no loc change). A replay without the record
-     *  keeps the map's. */
+     *  away as the Ancestral Glyph comes, and a replay of an instance keeps no loc change); and the Inferno's rocky
+     *  supports as they stand, worn down. A replay without the record keeps the map's. */
     private standards(): void {
         let at: Record<string, Standard> | undefined;
         for (let k = this.i; k >= 0 && !at; k--) at = this.frames[k]?.f ?? undefined;
         let rocks: number[] | undefined;
         for (let k = this.i; k >= 0 && !rocks; k--) rocks = this.frames[k]?.m ?? undefined;
         const glyph = this.glyphFrom >= 0 && this.i >= this.glyphFrom;
-        if (!at && !rocks && !glyph && !this.locs) return;
+        let supports: number[][] | undefined;
+        for (let k = this.i; k >= 0 && !supports; k--) supports = this.frames[k]?.r ?? undefined;
+        if (!at && !rocks && !glyph && !supports && !this.locs) return;
         const swap: number[][] = [],
             added: number[][] = [];
         for (const [team, f] of Object.entries(at ?? {})) {
@@ -697,6 +705,7 @@ export class Replay {
             if (m > 0) swap.push([...ROCKS.at[k], 0, ROCKS.whole, m === 1 ? ROCKS.loose : -1]);
         });
         if (glyph) swap.push([...GLYPH.at, GLYPH.loc, -1]);
+        for (const [loc, x, y, z] of supports ?? []) added.push([loc, x, y, z, 10, 0]);
         const key = JSON.stringify([swap, added]);
         if (key === (this.locs ?? JSON.stringify([[], []]))) return;
         this.locs = key;
@@ -802,6 +811,7 @@ export class Replay {
             text: e.text,
         }));
         this.frames.forEach((fr, i) => {
+            if (fr.w) out.push({ i, s: -1, who: "Wave", text: String(fr.w) });
             const all = [...fr.e.filter((e): e is Entity => !!e), ...(fr.n ?? [])];
             const dealt = new Map<string, number[]>();
             for (const e of all) {
@@ -1182,17 +1192,47 @@ export class Replay {
 
     // ---- the camera ----
 
-    /** A game of many seats (a team game, a team at a boss): the held camera keeps one seat, not the middle of all. */
+    /** A game of many seats (a team game, a team at a boss): a seat clicked is kept alone, and no side-on turn. */
     private wide(): boolean {
         return this.teams.length > 0 || this.sides.length > 4;
     }
 
-    /** Whom the held camera keeps: the one followed (a row clicked, the flag's carrier), a wide game's focus, else every
-     *  side. */
+    /** Whom the held camera keeps: the one followed (a row clicked, the flag's carrier), else the seats fighting together
+     *  (together). */
     private subjects(): Track[] {
-        const one = this.follow ?? (this.wide() ? this.focus ?? this.sides[0] : undefined);
-        const names = one ? [one] : this.sides;
-        return names.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t);
+        const one = this.follow ?? (this.wide() ? this.focus : undefined);
+        if (one) return [this.tracks.get(one)].filter((t): t is Track => !!t);
+        return this.together(this.sides.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t));
+    }
+
+    /** Of [ts], the group standing together where the fight is: the seats on one plane within [TOGETHER] tiles of one of
+     *  them, the most such, so a seat respawned or sent out (a Castle Wars respawn room, Lumbridge after a Wilderness
+     *  death, out of a Clan Wars arena) or a team still at its start does not take the camera from the fight. The group the
+     *  camera holds stays while no other is half as big again; first, the first seat's. */
+    private together(ts: Track[]): Track[] {
+        if (ts.length < 2) return ts;
+        const at = ts.map((t) => this.at(t));
+        const near = (i: number, j: number) =>
+            ts[i].level === ts[j].level &&
+            Math.max(Math.abs(at[i][0] - at[j][0]), Math.abs(at[i][1] - at[j][1])) <= TOGETHER;
+        const size = ts.map((_, i) => ts.filter((_, j) => near(i, j)).length);
+        let best = 0;
+        for (let i = 1; i < ts.length; i++) if (size[i] > size[best]) best = i;
+        const a = this.aim;
+        if (a) {
+            // the seat nearest the point held, if it is still in a group there
+            let held = -1,
+                d = TOGETHER;
+            for (let i = 0; i < ts.length; i++) {
+                const k = ts[i].level === a[2] ? Math.max(Math.abs(at[i][0] - a[0]), Math.abs(at[i][1] - a[1])) : Infinity;
+                if (k <= d) {
+                    held = i;
+                    d = k;
+                }
+            }
+            if (held >= 0 && size[best] * 2 < size[held] * 3) best = held;
+        }
+        return ts.filter((_, j) => near(best, j));
     }
 
     /** The middle of the fight (the subjects, and with a duel's two or a boss's seat the NPCs within a few tiles of

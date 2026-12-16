@@ -359,6 +359,51 @@ class LeagueReplaysTest {
     }
 
     @Test
+    fun aLongRunWithoutAKillIsKeptToItsEnd() {
+        root()
+        val seat = TestUtils.getMockPlayer("longseat")
+        try {
+            // Given an Inferno run that neither dies nor kills for longer than a cave's run
+            seat.location = Location.create(2270, 5340, 0)
+            val s = LeagueReplays.record(listOf("longseat"), mapOf("task" to "zuk", "bot" to "tick"))
+            repeat(9000) { LeagueReplays.tick(listOf(seat)) }
+            LeagueReplays.finish(s.id, null, 0.4, null)
+            LeagueReplays.flush()
+            // Then its replay is listed and holds every tick of it
+            assertTrue((LeagueReplays.view("bench", null, null)["items"] as List<Map<String, Any?>>).any { it["id"] == s.id })
+            val body = JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>
+            assertEquals(9000, (body["frames"] as List<*>).size)
+        } finally {
+            seat.close()
+        }
+    }
+
+    @Test
+    fun aRunsNextCopyAndTheMapBetweenAreEachPlacedOnTheirOwn() {
+        root()
+        val seat = TestUtils.getMockPlayer("nextcopyseat")
+        try {
+            // Given a run whose seat fights in one copy, steps out onto the map, then fights in a new copy built elsewhere
+            val first = core.game.world.map.build.DynamicRegion.create(12850)
+            val next = core.game.world.map.build.DynamicRegion.create(12850)
+            val s = LeagueReplays.record(listOf("nextcopyseat"), mapOf("task" to "kalphite-king", "bot" to "tick"))
+            for (at in listOf(first.baseLocation.transform(10, 20, 0), Location.create(3222, 3218, 0), next.baseLocation.transform(11, 21, 0))) {
+                seat.location = at
+                LeagueReplays.tick(listOf(seat))
+            }
+            LeagueReplays.finish(s.id, null, 0.0, null)
+            LeagueReplays.flush()
+            // Then each tick stands where a map draws it: both copies in the region they copy, the map's tile as it is
+            val body = JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>
+            val at = (body["frames"] as List<Map<String, Any?>>).map { f -> ((f["e"] as List<Map<String, Any?>>).single()).let { listOf(it["x"], it["y"]) } }
+            val x = (12850 shr 8 shl 6).toLong(); val y = ((12850 and 0xFF) shl 6).toLong()
+            assertEquals(listOf(listOf(x + 10, y + 20), listOf(3222L, 3218L), listOf(x + 11, y + 21)), at)
+        } finally {
+            seat.close()
+        }
+    }
+
+    @Test
     fun aSceneEndsAFallAfterItsSeatDies() {
         root()
         val seat = TestUtils.getMockPlayer("fallseat")

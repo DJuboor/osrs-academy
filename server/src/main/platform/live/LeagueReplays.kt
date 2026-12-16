@@ -37,13 +37,17 @@ import java.util.zip.GZIPOutputStream
  *   GET /api/league/replay?id=<id>: the replay's body (the match, `league` (source, arena, sides) and `frames`:
  *     {t, e: [players], n: [NPCs], k: {name: kit}}), 404 for anything not a kept League replay. A scene's frames keep only
  *     what changed: a player's look on the tick it first stands there or changes, a seat's kit whole on its first tick
- *     and after that only its parts that changed (the viewer carries each forward).
+ *     and after that only its parts that changed, a dungeon's wave (w) and the Inferno's rocky supports (r) when they
+ *     changed (the viewer carries each forward).
  */
 object LeagueReplays {
     @Volatile internal var root = File("data/logs/live/league")
     private val resultsFile get() = File(root, "results.jsonl")
     private val dir get() = File(root, "replays")
     private val openedFile get() = File(root, "opened.txt")
+    /** The scenes being recorded: each one's frames so far, a line each (gzipped), off the heap: an Inferno run's are
+     *  tens of thousands. */
+    private val scenesDir get() = File(root, "scenes")
     const val WEEK = 7 * 86_400_000L
     /** What the kept replays may take on disk, all together. */
     @Volatile internal var CAP_BYTES = 1L shl 30
@@ -55,8 +59,9 @@ object LeagueReplays {
     const val UPSET = 100.0
     /** The hitpoints left that make a win close. */
     const val CLOSE = 15
-    /** A scene's longest: Zuk's budget, the Bench's longest task. */
-    const val MAX_SCENE_FRAMES = 4000
+    /** A scene's longest: the Bench's longest task's whole budget (the Inferno's, rs_rl.grade.INFERNO_TICKS) and its
+     *  fall, so a run that ends short of a kill (a death, the budget) plays to its end. */
+    const val MAX_SCENE_FRAMES = 80_000 + 10
     /** How far from a seat a scene keeps a player or an NPC: a client's view. */
     const val RADIUS = 16
     /** The ticks a scene keeps after its fight ends (its seats dead, or the foe it names killed): the fall. */
@@ -97,6 +102,7 @@ object LeagueReplays {
             if (loaded == root) return
             results.clear(); opened.clear(); have.clear()
             try {
+                scenesDir.listFiles()?.forEach { it.delete() } // a recording a restart cut short: its scene is gone
                 @Suppress("UNCHECKED_CAST")
                 results.addAll(Fights.tail(resultsFile, MEMORY).mapNotNull { JSONValue.parse(it) as? Map<String, Any?> })
                 if (openedFile.isFile) openedFile.readLines().filter { ID.matches(it) }.toCollection(opened) // rewritten at each sweep to the kept ones
@@ -285,11 +291,14 @@ object LeagueReplays {
  *  the parts of a seat's kit that changed,
      *  until [FALL] ticks after its fight ends: every seat dead, or the NPC its opponent names killed. */
     class Scene(val id: String, val seats: List<String>, val meta: Map<String, Any?>, val startTick: Int) {
-        val frames = ArrayList<Map<String, Any?>>()
+        /** the frames kept so far, written to [file] off the game thread */
+        var count = 0
+        internal var file: File? = null
+        internal var out: java.io.Writer? = null
         val kits = HashMap<String, Map<String, Any?>>()
         /** each player's look as last kept */
         val looks = HashMap<String, Any?>()
-        /** an instance's place: where its copy stands and which region it copies; its frames are kept in the region it copies, where a map draws it */
+        /** the first instance a seat stood in: where its copy stands and which region it copies (every frame's places are kept in the region their own copy is of, where a map draws them: [homeShift]) */
         var copy: Map<String, Any?>? = null
         /** an arena built chunk by chunk from a template (Stealing Creation's), which no map holds as it stands: each
          *  chunk's place and the template chunk it is, [x, y, z, fromX, fromY, fromZ, rotation] in tiles and quarter turns */
@@ -302,6 +311,10 @@ object LeagueReplays {
         var standards: Map<String, Map<String, Any>>? = null
         /** a Castle Wars run's tunnel mouths' rocks kept last ([mouths]) */
         var mouths: List<Int>? = null
+        /** a dungeon run's wave kept last ([wave]) */
+        var wave: Int? = null
+        /** an Inferno run's rocky supports kept last ([supports]) */
+        var supports: List<List<Int>>? = null
         var start = System.currentTimeMillis()
         /** the frame count it stops at once the fight is over ([FALL] past it) */
         var stopAt = Int.MAX_VALUE
@@ -314,7 +327,9 @@ object LeagueReplays {
     fun modelSeat(character: String): Boolean = scenes.isNotEmpty() && scenes.values.any { it.meta["scripted"] != true && character in it.seats }
 
     fun record(seats: List<String>, meta: Map<String, Any?>): Scene {
+        ready()
         val s = Scene("bench-${System.currentTimeMillis()}-${scenes.size}", seats.map { Live.key(it) }, meta, GameWorld.ticks)
+        s.file = File(scenesDir, "${s.id}.jsonl.gz")
         scenes[s.id] = s
         return s
     }
@@ -370,6 +385,26 @@ object LeagueReplays {
         return now.takeIf { it != s.mouths }?.also { s.mouths = it }
     }
 
+    /** A dungeon run's wave (the Fight Caves', the Inferno's) on the tick it changed, else null. */
+    private fun wave(s: Scene, seated: List<Player>): Int? {
+        val p = seated[0]
+        val now = when (s.meta["task"]) {
+            "jad" -> p.getAttribute("fc_wave", 0)
+            "zuk" -> content.minigame.inferno.Inferno.run(p)?.wave ?: 0
+            else -> return null
+        }
+        return now.takeIf { it > 0 && it != s.wave }?.also { s.wave = it }
+    }
+
+    /** An Inferno run's rocky supports standing on the tick they changed, else null: each [loc, x, y, z], its loc as worn
+     *  down so far on its south-west tile, the scenery a run puts in its arena and takes away, which no map holds. */
+    private fun supports(s: Scene, seated: List<Player>): List<List<Int>>? {
+        if (s.meta["task"] != "zuk") return null
+        val r = content.minigame.inferno.Inferno.run(seated[0]) ?: return null
+        val now = r.supports.map { val (dx, dy) = homeShift(it.sw.x, it.sw.y); listOf(it.loc.id, it.sw.x + dx, it.sw.y + dy, it.sw.z) }
+        return now.takeIf { it != s.supports }?.also { s.supports = it }
+    }
+
     /** [r] and the built regions in its borders. */
     private fun built(r: DynamicRegion): List<DynamicRegion> {
         val b = r.borders ?: return emptyList()
@@ -421,7 +456,7 @@ object LeagueReplays {
         val shot = generateSequence { flying.poll() }.toList()
         if (scenes.isEmpty()) return
         val byName = online.associateBy { Live.key(it) }
-        for (s in scenes.values) if (s.frames.size < minOf(MAX_SCENE_FRAMES, s.stopAt)) s.seats.mapNotNull { byName[it] }.takeIf { it.isNotEmpty() }?.let { frame(s, it, online, shot) }
+        for (s in scenes.values) if (s.count < minOf(MAX_SCENE_FRAMES, s.stopAt)) s.seats.mapNotNull { byName[it] }.takeIf { it.isNotEmpty() }?.let { frame(s, it, online, shot) }
     }
 
     private fun near(a: core.game.world.map.Location, b: core.game.world.map.Location) = a.z == b.z && Math.abs(a.x - b.x) <= RADIUS && Math.abs(a.y - b.y) <= RADIUS
@@ -442,19 +477,44 @@ object LeagueReplays {
             s.copy = mapOf("x" to (r.x shl 6), "y" to (r.y shl 6), "of_x" to ((r.regionId shr 8) shl 6), "of_y" to ((r.regionId and 0xFF) shl 6))
         }
         if (s.copy == null && s.chunks == null) (RegionManager.forId(seated[0].location.regionId) as? DynamicRegion)?.takeIf { it.regionId < 0 }?.let { s.chunks = chunks(it); s.scenery = scenery(it, s.chunks!!) }
-        // an instance's tiles are a copy's, which no map holds: each place moved back to the region it copies
-        val dx = s.copy?.let { (it["of_x"] as Int) - (it["x"] as Int) } ?: 0; val dy = s.copy?.let { (it["of_y"] as Int) - (it["y"] as Int) } ?: 0
-        fun home(m: Map<String, Any?>): Map<String, Any?> = if (dx == 0 && dy == 0) m else m + listOfNotNull("x" to (m["x"] as Int) + dx, "y" to (m["y"] as Int) + dy,
-            (m["toX"] as? Int)?.let { "toX" to it + dx }, (m["toY"] as? Int)?.let { "toY" to it + dy })
+        // an instance's tiles are a copy's, which no map holds: each place moved back to the region its own copy is of (a
+        // run's every reset builds a new copy elsewhere, and a seat steps outside between them)
+        fun home(m: Map<String, Any?>): Map<String, Any?> {
+            val (dx, dy) = homeShift(m["x"] as Int, m["y"] as Int)
+            val to = (m["toX"] as? Int)?.let { tx -> (m["toY"] as? Int)?.let { ty -> homeShift(tx, ty) } } ?: (0 to 0)
+            if (dx == 0 && dy == 0 && to.first == 0 && to.second == 0) return m
+            return m + listOfNotNull("x" to (m["x"] as Int) + dx, "y" to (m["y"] as Int) + dy,
+                (m["toX"] as? Int)?.let { "toX" to it + to.first }, (m["toY"] as? Int)?.let { "toY" to it + to.second })
+        }
         fun look(m: Map<String, Any?>): Map<String, Any?> = if ("look" in m && s.looks.put(m["n"].toString(), m["look"]) == m["look"]) m - "look" else m
-        s.frames.add(mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { look(home(Feed.frame(it))) }, "n" to npcs.map { home(npc(it)) },
+        keep(s, mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { look(home(Feed.frame(it))) }, "n" to npcs.map { home(npc(it)) },
             // a shot that starts or lands near a seat: a big boss's leave its middle, past the scene's edge (Zuk's)
             "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) ||
                 p["toX"] != null && near(it.location, core.game.world.map.Location.create(p["toX"] as Int, p["toY"] as Int, p["z"] as Int)) } }.map(::home).ifEmpty { null },
-            "k" to kits.ifEmpty { null }, "s" to score(s), "f" to standards(s), "m" to mouths(s)))
+            "k" to kits.ifEmpty { null }, "s" to score(s), "f" to standards(s), "m" to mouths(s), "w" to wave(s, seated), "r" to supports(s, seated)))
         val foe = s.meta["opponent"]?.toString()
         if (s.stopAt == Int.MAX_VALUE && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))
-            s.stopAt = s.frames.size + FALL
+            s.stopAt = s.count + FALL
+    }
+
+    /** [frame] put at the end of [s]'s frames on disk (the writer's thread: one after another, in order). */
+    private fun keep(s: Scene, frame: Map<String, Any?>) {
+        s.count++
+        writer.execute {
+            try {
+                val w = s.out ?: s.file!!.let { it.parentFile.mkdirs(); GZIPOutputStream(it.outputStream()).bufferedWriter().also { o -> s.out = o } }
+                JSONValue.writeJSONString(frame, w) // a string's line breaks escaped: a frame a line
+                w.write("\n")
+            } catch (e: Exception) { e.printStackTrace() }
+        }
+    }
+
+    /** How far tile ([x], [y]) moves to stand where a map draws it: from a copy of a region to the region it copies; none
+     *  for a tile of the map itself or of an arena built of template chunks ([chunks]). */
+    internal fun homeShift(x: Int, y: Int): Pair<Int, Int> {
+        val r = RegionManager.regionCache[((x shr 6) shl 8) or (y shr 6)] as? DynamicRegion ?: return 0 to 0
+        if (r.regionId < 0) return 0 to 0
+        return (((r.regionId shr 8) shl 6) - (r.x shl 6)) to (((r.regionId and 0xFF) shl 6) - (r.y shl 6))
     }
 
     /** A boss task's room: its own team, their familiars, and an NPC while it is one of a seat's fight (its boss and the
@@ -483,8 +543,8 @@ object LeagueReplays {
      *  plays), then [finish]. The ticks it still has to keep, or null for no such recording. On the game thread. */
     internal fun closing(id: String): Int? {
         val s = scenes[id] ?: return null
-        if (s.stopAt == Int.MAX_VALUE) s.stopAt = s.frames.size + FALL
-        return (minOf(s.stopAt, MAX_SCENE_FRAMES) - s.frames.size).coerceAtLeast(0)
+        if (s.stopAt == Int.MAX_VALUE) s.stopAt = s.count + FALL
+        return (minOf(s.stopAt, MAX_SCENE_FRAMES) - s.count).coerceAtLeast(0)
     }
 
     /** [id]'s scene over: its replay kept and its result put on the record, a Bench run's ([winner] of its sides, a
@@ -494,24 +554,33 @@ object LeagueReplays {
         val now = System.currentTimeMillis()
         val m = s.meta
         val r = linkedMapOf<String, Any?>("id" to s.id, "source" to "bench", "arena" to m["task"], "a" to m["bot"], "b" to m["opponent"],
-            "winner" to winner, "at" to now, "ticks" to s.frames.size, "replay" to s.frames.isNotEmpty(), "seed" to m["seed"], "which" to m["which"],
+            "winner" to winner, "at" to now, "ticks" to s.count, "replay" to (s.count > 0), "seed" to m["seed"], "which" to m["which"],
             "score" to score, "scripted" to m["scripted"], "driver" to m["driver"], "model" to m["model"])
         add(r)
-        if (s.frames.isNotEmpty()) {
-            val body = linkedMapOf<String, Any?>("id" to s.id, "kind" to "bench", "task" to m["task"], "seats" to s.seats, "start" to s.start, "end" to now,
-                "ticks" to s.frames.size, "copy" to s.copy, "chunks" to s.chunks, "scenery" to s.scenery, "info" to info, "frames" to s.frames.toList()) +
-                ((m["names"] as? List<*>)?.let { n -> listOf("labels" to s.seats.zip(n.map { it.toString() }).toMap()) } ?: emptyList())
-            writer.execute {
-                try {
+        val body = linkedMapOf<String, Any?>("id" to s.id, "kind" to "bench", "task" to m["task"], "seats" to s.seats, "start" to s.start, "end" to now,
+            "ticks" to s.count, "copy" to s.copy, "chunks" to s.chunks, "scenery" to s.scenery, "info" to info) +
+            ((m["names"] as? List<*>)?.let { n -> listOf("labels" to s.seats.zip(n.map { it.toString() }).toMap()) } ?: emptyList())
+        writer.execute {
+            try {
+                s.out?.close()
+                val frames = s.file!!
+                if (s.count > 0) {
                     dir.mkdirs()
                     val f = File(dir, "${s.id}.json.gz"); val tmp = File(dir, "${s.id}.json.gz.tmp")
-                    GZIPOutputStream(tmp.outputStream()).bufferedWriter().use { JSONValue.writeJSONString(publicBody(body, r), it) }
+                    // the body, its frames copied in a line at a time: never all of them in memory
+                    GZIPOutputStream(tmp.outputStream()).bufferedWriter().use { w ->
+                        w.write(JSONValue.toJSONString(publicBody(body, r)).removeSuffix("}"))
+                        w.write(",\"frames\":[")
+                        GZIPInputStream(frames.inputStream()).bufferedReader().useLines { ls -> ls.forEachIndexed { i, l -> if (i > 0) w.write(","); w.write(l) } }
+                        w.write("]}")
+                    }
                     java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
                     kept(s.id, now, f.length())
-                } catch (e: Exception) { e.printStackTrace() }
-            }
+                }
+                frames.delete()
+            } catch (e: Exception) { e.printStackTrace() }
         }
-        return mapOf("id" to s.id, "ticks" to s.frames.size, "result" to r)
+        return mapOf("id" to s.id, "ticks" to s.count, "result" to r)
     }
 
     /** Waits until everything handed to the writer is on disk (tests, and the bench tool's answer). */
