@@ -711,9 +711,9 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
     assert 'href="/connect"' in home and 'src="/static/reel/player.mp4"' in home
     assert 'href="https://wiki.example/w/Bring_your_own_AI"' in ask(base + "/connect")[2].decode()
     research = ask(base + "/rl")[2].decode()
-    assert 'src="/static/reel/research.mp4"' in research and 'id="releases"' in research and 'href="/bench"' in research
+    assert 'id="releases"' in research and 'href="/bench"' in research and "/static/reel/" not in research
     bench = ask(base + "/bench")[2].decode()
-    assert 'data-task="duel-kits"' in bench and 'id="ladder"' in bench and 'id="bench-data"' in bench and "https://osrs-academy.org/bench" in bench
+    assert 'src="/static/reel/research.mp4"' in bench and 'data-task="duel-kits"' in bench and 'id="ladder"' in bench and 'id="bench-data"' in bench and "https://osrs-academy.org/bench" in bench
     assert 'src="https://films.example/p.mp4"' in serve.reel("https://films.example/p.mp4", "player")
 
 
