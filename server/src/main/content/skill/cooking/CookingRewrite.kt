@@ -88,7 +88,7 @@ class CookingRewrite : InteractionListener {
             }
 
             //cook a standard item
-            if (amountInInventory(player, item.id) > 1) {
+            if (platform.scaling.Batching.held(player, item.id) > 1) { // academy: noted ones too
                 player.dialogueInterpreter.open(CookingDialogue(item.id,obj))
             } else {
             // Don't display dialogue if player only has *1* of the item

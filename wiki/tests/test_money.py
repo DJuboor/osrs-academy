@@ -142,24 +142,21 @@ def test_profit_takes_the_sink_less_inputs_bought_from_the_bots_times_per():
     assert price("other", []) is None
 
 
-def test_a_batched_product_pays_per_unit_of_its_batch():
-    """Given a steel bar no shop stocks (629 value, made 5 at a time at prod's batch), Then the bots bid 80% of 629 // 5,
-    the coal one smelt buys is spread over the 5 bars, and at batch 1 both are as before."""
-    bar = item("Steel bar", 629, "2353", batchPriced=True, batched=True)
+def test_a_bar_pays_its_full_value_at_any_batch():
+    """Given a steel bar no shop stocks (629 value), Then the bots bid 80% of 629 and a bar less the coal smelting it
+    buys pays the same at prod's batch 5 as at batch 1."""
+    bar = item("Steel bar", 629, "2353")
     price = money.template(PAGES + [bar])
     profit = price("profit", ["bots", "Steel bar", "2 Coal"])
-    assert world.fill(price("price", ["bot buys", "Steel bar"]), world.DEFAULTS) == "100"
-    assert world.fill(profit, world.DEFAULTS) == "12"  # 100 - 2 x 220 / 5
-    assert world.fill(profit, {**world.DEFAULTS, "batch": 1}) == "63"  # 503 - 2 x 220
+    assert world.fill(price("price", ["bot buys", "Steel bar"]), world.DEFAULTS) == "503"
+    assert [world.fill(profit, {**world.DEFAULTS, "batch": b}) for b in (5, 1)] == ["63", "63"]  # 503 - 2 x 220
 
 
-def test_the_bots_sell_a_batched_bar_at_1_25x_its_divided_value():
-    """Given a silver bar priced per unit of a batch (176 value), Then the bots sell it at 1.25x 176 // 5 at batch 5 (dev's
-    live 43), and at 1.25x 176 at batch 1."""
-    bar = item("Silver bar", 176, "2355", batchPriced=True)
+def test_the_bots_sell_a_bar_at_1_25x_its_value():
+    """Given a silver bar (176 value), Then the bots sell it at 1.25x 176 at batch 5 and at batch 1."""
+    bar = item("Silver bar", 176, "2355")
     sells = money.template(PAGES + [bar])("price", ["bot sells", "Silver bar"])
-    assert world.fill(sells, world.DEFAULTS) == "43"
-    assert world.fill(sells, {**world.DEFAULTS, "batch": 1}) == "220"
+    assert [world.fill(sells, {**world.DEFAULTS, "batch": b}) for b in (5, 1)] == ["220", "220"]
 
 
 def test_the_exchange_line_says_what_the_bots_dont_trade():
@@ -184,7 +181,7 @@ def test_constants_match_the_engine():
     const = {m[1]: float(m[2].replace("_", "")) for m in re.finditer(r"const val (\w+) = ([\d_.]+)", src)}
     assert (const["ASK"], const["MAX_GUIDE"], const["MAX_PER_HOUR"]) == (money.ASK, money.MAX_GUIDE, 5_000)  # world.bot_cap's 5,000
     classes = (root / "server/src/main/platform/market/Classes.kt").read_text()
-    assert "setOf(182, 183, 184, 185)" in classes and "14122..14431" in classes and "AMMO_SLOT = 13" in classes
+    assert f"setOf({', '.join(map(str, sorted(money.UNOPENED_SHOPS)))})" in classes and "14122..14431" in classes and "AMMO_SLOT = 13" in classes
     # the bots' bid, premium and hourly cap and the payout cap are dials of the Express world's preset (server/data/academy/presets.json)
     import json
     import importlib.util

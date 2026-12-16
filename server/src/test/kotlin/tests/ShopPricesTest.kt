@@ -14,7 +14,6 @@ import org.junit.jupiter.api.TestInstance
 import org.rs09.consts.Items
 import platform.market.BotMarket
 import platform.market.Classes
-import platform.scaling.Batching
 import platform.scaling.Preset
 import java.io.File
 import kotlin.math.max
@@ -36,7 +35,7 @@ import kotlin.math.min
             File(DB).delete(); GEDB.init(DB)
             File(GE).deleteRecursively(); core.ServerConstants.GRAND_EXCHANGE_DATA_PATH = GE
             Preset.apply(Toml().read("[world]\npreset = \"express\""))
-            platform.market.Values.apply(); content.skill.herblore.Overload.price(); Batching.apply(); platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
+            platform.market.Values.apply(); content.skill.herblore.Overload.price(); platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
             Classes.valuesChanged()
         }
         @AfterAll @JvmStatic fun cleanup() { File(DB).delete(); File(GE).deleteRecursively() }

@@ -179,13 +179,12 @@ class Item:
     kind: str  # commodity, earned or never (BotMarket.cls)
     kind_buying: str
     shop: int | None  # the cheapest coin shop's price a player can open
-    faucet: int | None  # what the batch lets the bots pay at most for a batched product (Batching.faucet)
-    batched: bool  # priced per unit of a batch: the bots trade it at most at its value
     high_alch: int
     low_alch: int
     bid: int  # the backstop's bid, ask and hourly cap at [guide] (the server's, for the port's check)
     ask: int
     cap_per_hour: int
+    balance: float = 1.0  # what the world uses of it over what it makes (Flows.balance): its book's producers and consumers
 
 
 @dataclass(frozen=True)
@@ -244,6 +243,7 @@ class Book:
     supply: float = 1.0
     demand: float = 1.0
     shock_until: int = 0
+    balance: float = 1.0  # Flows.balance: data, not saved with the book
 
     @property
     def target(self) -> float:
@@ -272,8 +272,8 @@ def mm_rate(limit: int) -> float:
     return limit * MM.FLOW_OF_LIMIT
 
 
-def mm_open(item: int, value: float, rate: float, mid: float, hour: int) -> Book:
-    b = Book(item, max(1.0, value), rate, max(1.0, mid), max(1.0, mid), 0, 0, hour)
+def mm_open(item: int, value: float, rate: float, mid: float, hour: int, balance: float = 1.0) -> Book:
+    b = Book(item, max(1.0, value), rate, max(1.0, mid), max(1.0, mid), 0, 0, hour, balance=balance)
     b.stock = to_int(b.target) if rate > 0 else 0
     b.cash = b.endowment if rate > 0 else 0
     return b
@@ -334,8 +334,9 @@ def mm_hour(b: Book, rng: JavaRandom) -> None:
         b.shock_until = b.hour + MM.SHOCK_HOURS_MIN + rng.next_int(MM.SHOCK_HOURS_MAX - MM.SHOCK_HOURS_MIN + 1)
     b.fundamental = math.exp(math.log(b.fundamental) + MM.REVERT * (math.log(b.value) - math.log(b.fundamental)) + MM.DRIFT * rng.next_gaussian_())
     ratio = b.mid * (1 - MM.SKEW * b.lean) / b.fundamental
-    sold = _units(b.rate * ratio ** MM.ELASTICITY * b.supply * max(0.0, 1 + MM.NOISE * rng.next_gaussian_()), rng)
-    wanted = _units(b.rate * (1 / ratio) ** MM.ELASTICITY * b.demand * max(0.0, 1 + MM.NOISE * rng.next_gaussian_()), rng)
+    tilt = math.sqrt(b.balance)
+    sold = _units(b.rate / tilt * ratio ** MM.ELASTICITY * b.supply * max(0.0, 1 + MM.NOISE * rng.next_gaussian_()), rng)
+    wanted = _units(b.rate * tilt * (1 / ratio) ** MM.ELASTICITY * b.demand * max(0.0, 1 + MM.NOISE * rng.next_gaussian_()), rng)
     b.stock = min(b.capacity, b.stock + sold)
     b.stock = max(0, b.stock - wanted)
     b.mid *= math.exp(-MM.ADAPT * b.lean)
@@ -467,10 +468,6 @@ class Market:
 
     # ---- the backstop (BotMarket) ----
 
-    def capped(self, item: int, guide: int) -> int:
-        it = self.items[item]
-        return min(guide, it.value) if it.batched else guide
-
     def cls(self, item: int, guide: int | None = None, buying: bool = False) -> str:
         it = self.items[item]
         g = self.guide[item] if guide is None else guide
@@ -500,9 +497,9 @@ class Market:
         it = self.items[item]
         k = self.cls(item, g)
         if k == "commodity":
-            return max(self.alch_floor(item), max(1, to_int(max(self.capped(item, g), it.shop or 0) * BOTS.ASK)))
+            return max(self.alch_floor(item), max(1, to_int(max(g, it.shop or 0) * BOTS.ASK)))
         if k == "earned":
-            return max(self.alch_floor(item), max(1, to_int(min(self.capped(item, g) * self.premium, float(INT_MAX)))))
+            return max(self.alch_floor(item), max(1, to_int(min(g * self.premium, float(INT_MAX)))))
         return g
 
     def bid(self, item: int, guide: int | None = None) -> int:
@@ -518,7 +515,7 @@ class Market:
         if self.cls(item, g, buying=True) == "never":
             return 0
         it = self.items[item]
-        return to_int(min(self.capped(item, g), it.shop or INT_MAX, it.faucet or INT_MAX) * self.bid_share)
+        return to_int(min(g, it.shop or INT_MAX) * self.bid_share)
 
     def cap_per_hour(self, item: int) -> int:
         g = self.guide[item]
@@ -561,7 +558,7 @@ class Market:
     def book(self, item: int) -> Book:
         """BotMarket.book: a copy of the saved book (else a new one at the guide), its stock the bots', its mid held in
         the backstop's band around the guide. [save] keeps a copy that changed."""
-        g = self.capped(item, self.guide[item])
+        g = self.guide[item]
         have = self.held.get(item, 0)
         saved = self.books.get(item)
         if saved is not None:
@@ -571,6 +568,7 @@ class Market:
             b = mm_open(item, float(self.items[item].value), self.flow(item), float(g), self.now // GE.HOUR)
             if have >= b.stock:
                 b.stock = have
+        b.balance = self.items[item].balance
         b.mid = float(g) if b.rate <= 0 else min(max(b.mid, max(1.0, g * self.bid_share)), max(1.0, g * BOTS.ASK))
         return b
 
@@ -585,8 +583,8 @@ class Market:
         if k in self.cache:
             return self.cache[k]
         it = self.items[item]
-        g = self.capped(item, self.guide[item])
-        least = min(it.shop or INT_MAX, it.faucet or INT_MAX)
+        g = self.guide[item]
+        least = it.shop or INT_MAX
         bid_cap = INT_MAX if least == INT_MAX else to_int(least * self.bid_share)
         floor = max(1, self.alch_floor(item), it.low_alch, it.shop or 0)
         cap = INT_MAX if self.cls(item, g) == "never" else self.ask(item, g)
@@ -925,7 +923,7 @@ class Market:
         for i in self.items:
             if not self.makes_market(i):
                 continue
-            g = self.capped(i, self.guide[i])
+            g = self.guide[i]
             have = self.held.get(i, 0)
             saved = self.books.get(i)
             if saved is not None:
@@ -934,6 +932,7 @@ class Market:
             else:
                 b = mm_open(i, float(self.items[i].value), self.flow(i), float(g), hour)
                 b.stock = max(b.stock, have)
+            b.balance = self.items[i].balance
             mm_advance(b, hour)
             b.mid = min(max(b.mid, max(1.0, g * self.bid_share)), max(1.0, g * BOTS.ASK))
             books.append(b)

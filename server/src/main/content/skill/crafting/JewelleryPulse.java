@@ -51,6 +51,7 @@ public final class JewelleryPulse extends SkillPulse<Item> {
 		if (player.getSkills().getLevel(Skills.CRAFTING) < type.getLevel()) {
 			return false;
 		}
+		platform.scaling.Batching.ready(player, getItems()); // academy: a set from noted ones
 		return true;
 	}
 
@@ -70,6 +71,7 @@ public final class JewelleryPulse extends SkillPulse<Item> {
 		if (player.getInventory().remove(getItems())) {
 			final Item item = new Item(type.getSendItem());
 		    player.getInventory().add(item);
+			platform.scaling.Batching.process(player, getItems(), item.getId(), item.getAmount()); // academy: a batch an action from a batch of sets
 			player.getSkills().addExperience(Skills.CRAFTING, type.getExperience(), true);
 		}
 		amount--;

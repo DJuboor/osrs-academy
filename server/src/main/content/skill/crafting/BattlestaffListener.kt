@@ -5,6 +5,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import org.rs09.consts.Items
 import kotlin.math.min
 
@@ -18,7 +19,7 @@ class BattlestaffListener : InteractionListener {
             val product = BattlestaffProduct.productMap[used.id] ?: return@onUseWith true
 
             fun getMaxAmount(_unused: Int = 0): Int {
-                return min(amountInInventory(player, with.id), amountInInventory(player, used.id))
+                return min(platform.scaling.Batching.held(player, product.requiredOrbItemId), platform.scaling.Batching.held(player, Items.BATTLESTAFF_1391)) // academy: noted ones too
             }
 
             if (!hasLevelDyn(player, Skills.CRAFTING, product.minimumLevel)) {
@@ -27,7 +28,7 @@ class BattlestaffListener : InteractionListener {
             }
 
             // Avoids sending dialogue if only one can be created
-            if (amountInInventory(player, used.id) == 1 || amountInInventory(player, with.id) == 1) {
+            if (getMaxAmount() == 1) {
 
                 if (removeItem(player, product.requiredOrbItemId) && removeItem(player, Items.BATTLESTAFF_1391)) {
                     addItem(player, product.producedItemId, product.amountProduced)
@@ -48,8 +49,11 @@ class BattlestaffListener : InteractionListener {
                     runTask(player, 2, min(amount, getMaxAmount())) {
                         if (amount < 1) return@runTask
 
+                        val inputs = listOf(Item(product.requiredOrbItemId), Item(Items.BATTLESTAFF_1391))
+                        platform.scaling.Batching.ready(player, inputs) // academy: a set from noted ones
                         if (removeItem(player, product.requiredOrbItemId) && removeItem(player, Items.BATTLESTAFF_1391)) {
                             addItem(player, product.producedItemId, product.amountProduced)
+                            platform.scaling.Batching.process(player, inputs, product.producedItemId, product.amountProduced) // academy: a batch an action from a batch of sets
                             rewardXP(player, Skills.CRAFTING, product.experience)
                         }
 

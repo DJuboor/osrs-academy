@@ -8,7 +8,6 @@ literals, so a page can never run anything else.
     ⟦actions_to_level(1,15,17.5)⟧      2                      actions of 17.5 base xp that take level 1 to 15
     ⟦quest_level(13750)⟧               38                     the level a quest reward of 13,750 reaches from level 1
     ⟦alch(1,8000,200,1)⟧               4,600                  high alchemy (1; 0 is low) on value 8,000, less 200 coins
-    ⟦priced(629)⟧                      125                    a batched product's value: 629 over the world's batch of 5
     ⟦drop_rate(1,128,1,1,1)⟧            4.7/128                a rare of weight 1 in a table of 128, boosted x4.7
     ⟦drop_value(0,1,295,...)⟧           240                    coins a kill's drops fetch from the bots (combat_money.py)
 
@@ -97,40 +96,30 @@ def actions(d: dict, lo: int, hi: int, base: float, slot: float = -1) -> int:
     return math.ceil((xp_for_level(d, hi) - xp_for_level(d, lo)) / (base * rate(d, slot))) if base > 0 else 0
 
 
-def value_here(d: dict, value: float, priced: float = 0) -> float:
-    """An item's value here. priced 0: as it is; 1 (Batching.priced) or 2 (Batching.products, made a batch at a time):
-    divided by the world's batch at startup, at least 1 (Batching.apply), so alchemy, shops and the bots pay that much less."""
-    b = int(d["batch"])
-    return max(1, int(value) // b) if priced and b > 1 else value
+def ask_here(d: dict, value: float, kind: float = 1) -> int:
+    """What the bots always sell one for (BotMarket.ask) at its starting guide, its value: kind 1, a commodity, 1.25x;
+    kind 2, earned gear, the world's ge_bot_premium times. At least 1."""
+    return max(1, int(min(value * d["ge_bot_premium"], 2**31 - 1) if kind == 2 else value * 1.25))
 
 
-def ask_here(d: dict, value: float, priced: float = 0, kind: float = 1) -> int:
-    """What the bots always sell one for (BotMarket.ask) at its starting guide, its value here (a batched product's
-    divided by the batch, BotMarket.capped): kind 1, a commodity, 1.25x; kind 2, earned gear, the world's ge_bot_premium
-    times. At least 1."""
-    v = value_here(d, value, priced)
-    return max(1, int(min(v * d["ge_bot_premium"], 2**31 - 1) if kind == 2 else v * 1.25))
+def coins(d: dict, pays: float, less: float, per: float, *bought: float) -> str:
+    """A payout less coins spent, times per. bought: inputs whose ask depends on the world (earned gear) as count,
+    value, kind triples, each bought at the bots' ask here."""
+    less += sum(n * ask_here(d, v, k) for n, v, k in zip(bought[::3], bought[1::3], bought[2::3]))
+    return num((pays - less) * per)
 
 
-def coins(d: dict, pays: float, less: float, per: float, priced: float, inputs: float, *bought: float) -> str:
-    """A payout less coins spent, times per; the inputs of one making action are spread over a batched product's batch.
-    bought: inputs whose ask depends on the world (batched, or earned gear) as count, value, priced, kind quads, each
-    bought at the bots' ask here."""
-    inputs += sum(n * ask_here(d, v, p, k) for n, v, p, k in zip(bought[::4], bought[1::4], bought[2::4], bought[3::4]))
-    return num((pays - less - (inputs / int(d["batch"]) if priced == 2 and d["batch"] > 1 else inputs)) * per)
-
-
-def alch_value(d: dict, high: float, value: float, priced: float = 0) -> int:
+def alch_value(d: dict, high: float, value: float) -> int:
     """What alchemy or a shop pays for one (ItemDefinition.getAlchemyValue): rint(60% or 40% of value), at most the cap."""
-    return min(int(d["alch_payout_cap"]), round(value_here(d, value, priced) * (0.6 if high else 0.4)))  # round and Math.rint: half to even
+    return min(int(d["alch_payout_cap"]), round(value * (0.6 if high else 0.4)))  # round and Math.rint: half to even
 
 
-def shop_run(d: dict, high: float, value: float, n: float, priced: float = 0) -> int:
+def shop_run(d: dict, high: float, value: float, n: float) -> int:
     """Coins for n sold one after another to a shop holding its own stock of the item, or none of an item it doesn't
     stock (Shop.getGPSell): the alchemy value, then 3% less of the value that payout came from (the payout over 60% or
     40%, so a capped payout falls in the same shape) for each one it holds over its stock, at most ten: a general store
     pays a quarter of low alchemy (10% of value) from the eleventh on; never under 1 coin (roundToInt: half up)."""
-    base = alch_value(d, high, value, priced)
+    base = alch_value(d, high, value)
     v = base / (0.6 if high else 0.4)
     return sum(max(1, math.floor(base - v * 0.03 * min(k, 10) + 0.5)) for k in range(int(n)))
 
@@ -177,32 +166,32 @@ def drop_weight(d: dict, w: float, total: float, kind: float, boosted: tuple | l
     return w
 
 
-def bid_here(d: dict, value: float, mode: float, priced: float) -> int:
+def bid_here(d: dict, value: float, mode: float) -> int:
     """What the bots pay for one (BotMarket.bid; money.Item.bid): mode 0 nothing (a class they never trade), 1 the
     world's share of the guide, 4 coins themselves."""
     if mode == 4:
         return int(value)
     if mode == 5:  # earned gear over the guide limit: bought at the world's share, one an hour
         return int(value * d["ge_bot_bid"])
-    return guide_bid(d, value, priced) if mode == 1 else 0
+    return guide_bid(d, value) if mode == 1 else 0
 
 
-def guide_bid(d: dict, value: float, priced: float = 0) -> int:
-    """What the bots pay for a commodity or earned gear (BotMarket.bid): the world's share of its guide (at most its
-    divided value when batched; a shop's price is the value too, so a shop item's is the same); nothing for a guide over
-    1,000,000, or on a world whose bots don't buy."""
-    return int(value_here(d, value, priced) * d["ge_bot_bid"]) if value <= 1_000_000 else 0
+def guide_bid(d: dict, value: float) -> int:
+    """What the bots pay for a commodity or earned gear (BotMarket.bid): the world's share of its guide (a shop's price
+    is the value too, so a shop item's is the same); nothing for a guide over 1,000,000, or on a world whose bots don't
+    buy."""
+    return int(value * d["ge_bot_bid"]) if value <= 1_000_000 else 0
 
 
-def bot_cap(d: dict, value: float, priced: float = 0) -> str:
+def bot_cap(d: dict, value: float) -> str:
     """How many of an item the bots buy from one account an hour (BotMarket.capPerHour), a shop's stock included: the
-    world's coin cap over its guide (a batched product's guide is its divided value), at most 5,000; one of a dearer
+    world's coin cap over its guide, at most 5,000; one of a dearer
     item while their bid for one is within the cap, else none; a dash where the bots don't buy it."""
     if not d["ge_bot_bid"] or not d["ge_bot_hourly_cap"] or value > 1_000_000:
         return "—"
-    n = min(5_000, int(d["ge_bot_hourly_cap"] // max(1, value_here(d, value, priced))))
+    n = min(5_000, int(d["ge_bot_hourly_cap"] // max(1, value)))
     if n < 1:
-        n = 1 if 1 <= guide_bid(d, value, priced) <= d["ge_bot_hourly_cap"] else 0
+        n = 1 if 1 <= guide_bid(d, value) <= d["ge_bot_hourly_cap"] else 0
     return num(n) if n else "none"
 
 
@@ -213,21 +202,21 @@ def live(d: dict, item: float, field: int) -> int | None:
     return None if row is None or row[field] is None else int(row[field])
 
 
-def ge_ask(d: dict, item: float, value: float, priced: float = 0, kind: float = 1, style: float = 0) -> str:
+def ge_ask(d: dict, item: float, value: float, kind: float = 1, style: float = 0) -> str:
     """What the bots always sell one for: live where the world serves prices, else ask_here; kind 0 they don't sell it.
     style as ge_bid's ("bots sell at 581", "bots don't sell it")."""
     v = live(d, item, 2)
-    v = (ask_here(d, value, priced, kind) if kind else 0) if v is None else v
+    v = (ask_here(d, value, kind) if kind else 0) if v is None else v
     if style == 2:
         return f"bots sell at {num(v)}" if v else "bots don't sell it"
     return "—" if style == 1 and not v else num(v)
 
 
-def ge_bid(d: dict, item: float, mode: float, value: float, priced: float, style: float = 0) -> str:
+def ge_bid(d: dict, item: float, mode: float, value: float, style: float = 0) -> str:
     """What the bots pay for one: live where the world serves prices, else bid_here. style 0 a number, 1 "—" for
     nothing (a table cell), 2 a clause ("bots pay 104", "bots don't buy it")."""
     v = live(d, item, 1)
-    v = bid_here(d, value, mode, priced) if v is None else v
+    v = bid_here(d, value, mode) if v is None else v
     if style == 2:
         return f"bots pay {num(v)}" if v else "bots don't buy it"
     return "—" if style == 1 and not v else num(v)
@@ -248,7 +237,7 @@ def drop_value(d: dict, alch: float, scale: float, nat: float, *tables: float) -
     count times what the bots pay (coins times the world's coin_drops), or with alch 1 high alchemy less a nature rune
     where that pays more. tables is flat:
     per table its total weight (0: always dropped), its boosted entries as a count then weight, kind pairs, then its
-    valued entries as a count then (weight, kind, count, value, mode, priced) each; mode as in bid_here."""
+    valued entries as a count then (weight, kind, count, value, mode) each; mode as in bid_here."""
     out, i = 0.0, 0
     while i < len(tables):
         total, nb = tables[i], int(tables[i + 1])
@@ -256,13 +245,13 @@ def drop_value(d: dict, alch: float, scale: float, nat: float, *tables: float) -
         i += 2 + 2 * nb
         ne = int(tables[i])
         for k in range(ne):
-            w, kind, count, value, mode, priced = tables[i + 1 + 6 * k:i + 7 + 6 * k]
-            each = bid_here(d, value, mode, priced) * (d["coin_drops"] if mode == 4 else 1)  # Drops.coins
+            w, kind, count, value, mode = tables[i + 1 + 5 * k:i + 6 + 5 * k]
+            each = bid_here(d, value, mode) * (d["coin_drops"] if mode == 4 else 1)  # Drops.coins
             if alch and mode != 4:
-                each = max(each, alch_value(d, 1, value, priced) - nat)
+                each = max(each, alch_value(d, 1, value) - nat)
             p = drop_weight(d, w, total, kind, boosted) / total if total else 1.0
             out += p * count * each
-        i += 1 + 6 * ne
+        i += 1 + 5 * ne
     return out * scale
 
 
@@ -343,27 +332,23 @@ FUNCS: dict[str, Callable[..., str]] = {
     "xp_at_level": lambda d, level: num(xp_for_level(d, level)),
     "level_at_xp": lambda d, xp: str(level_for_xp(d, xp)),
     "actions_to_level": lambda d, lo, hi, base, slot=-1: num(actions(d, lo, hi, base, slot)),
-    # coins: (payout, less, times, priced, inputs, *bought) so a profit is one formula; priced as in value_here, inputs the
-    # coins one making action spends on plain items, bought its batched inputs (coins)
-    "priced": lambda d, value: num(value_here(d, value, 1)),
     # an item's Grand Exchange figures: live where the world serves them, else what the engine starts them at
     "ge_guide": lambda d, item, value: num(v if (v := live(d, item, 0)) is not None else value),
-    # a batched product's starting ask is a formula: its value and priced in place of the ask
     "ge_ask": ge_ask,
     "ge_bid": ge_bid,
-    "batched": lambda d: f"value ÷{num(d['batch'])}" if d["batch"] > 1 else "",  # a batched product's mark where it is divided
     "batch": lambda d: num(d["batch"]),  # products one making action yields (Batching): bars a smelt, potions a herb, pouches a charm
-    "alch": lambda d, high, value, less=0, per=1, priced=0, inputs=0, *bought: coins(d, alch_value(d, high, value, priced), less, per, priced, inputs, *bought),
-    "bot_bid": lambda d, value, less=0, per=1, priced=0, inputs=0, *bought:  # BotMarket.bid: a batched product's, at most its divided value
-        coins(d, guide_bid(d, value, priced), less, per, priced, inputs, *bought),
-    "bot_ask": lambda d, value, priced=1, kind=1: num(ask_here(d, value, priced, kind)),  # BotMarket.ask: a batched product's or earned gear's
+    # coins: (payout, less, times, *bought) so a profit is one formula; less the coins spent, plain inputs included,
+    # bought the inputs whose ask depends on the world (coins)
+    "alch": lambda d, high, value, less=0, per=1, *bought: coins(d, alch_value(d, high, value), less, per, *bought),
+    "bot_bid": lambda d, value, less=0, per=1, *bought: coins(d, guide_bid(d, value), less, per, *bought),  # BotMarket.bid
+    "bot_ask": lambda d, value, kind=1: num(ask_here(d, value, kind)),  # BotMarket.ask: earned gear's
     "bot_cap": bot_cap,
-    "rare_bid": lambda d, value, less=0, per=1, priced=0, inputs=0, *bought: coins(d, int(value * d["ge_bot_bid"]), less, per, priced, inputs, *bought),  # earned gear over 1,000,000
+    "rare_bid": lambda d, value, less=0, per=1, *bought: coins(d, int(value * d["ge_bot_bid"]), less, per, *bought),  # earned gear over 1,000,000
     "rare_cap": lambda d: "1" if d["ge_bot_bid"] and d["ge_bot_hourly_cap"] else "—",
     "ge_bot_bid": lambda d: f"{num(round(d['ge_bot_bid'] * 100))}%",
     "ge_bot_hourly_cap": lambda d: num(d["ge_bot_hourly_cap"]),
     "ge_bot_premium": lambda d: num(d["ge_bot_premium"]),
-    "shop_run": lambda d, high, value, n, priced=0: num(shop_run(d, high, value, n, priced)),
+    "shop_run": lambda d, high, value, n: num(shop_run(d, high, value, n)),
     "drop_rate": drop_rate,
     "drop_value": lambda d, *args: num(round(drop_value(d, *args))),
     "farming_growth": lambda d: num(d["farming_growth"]),

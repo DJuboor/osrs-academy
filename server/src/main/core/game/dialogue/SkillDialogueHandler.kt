@@ -56,7 +56,7 @@ open class SkillDialogueHandler(
      * @return the amount.
      */
     open fun getAll(index: Int): Int {
-        return player.inventory.getAmount(items[0])
+        return platform.scaling.Batching.held(player, items[0].id) // academy: noted ones too, as a batched action takes them
     }
 
     /**

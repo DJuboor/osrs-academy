@@ -78,7 +78,7 @@ public final class HerblorePulse extends SkillPulse<Item> {
 			player.getPacketDispatch().sendMessage("You need a Herblore level of at least " + potion.getLevel() + " in order to do this.");
 			return false;
 		}
-		if (!player.getInventory().containsItem(potion.getBase()) || !player.getInventory().containsItem(potion.getIngredient())) {
+		if (!platform.scaling.Batching.ready(player, potion.getBase(), potion.getIngredient())) { // academy: a set from noted ones
 			return false;
 		}
 		return true;
@@ -122,9 +122,11 @@ public final class HerblorePulse extends SkillPulse<Item> {
 		if (cycles == 0) {
 			player.animate(ANIMATION);
 		}
+		platform.scaling.Batching.ready(player, potion.getBase(), potion.getIngredient()); // academy: a set from noted ones
 		if ((player.getInventory().containsItem(potion.getBase()) && player.getInventory().containsItem(potion.getIngredient())) && player.getInventory().remove(potion.getBase(), potion.getIngredient())) {
 			final Item item = potion.getProduct();
 		    player.getInventory().add(item);
+			platform.scaling.Batching.process(player, java.util.Arrays.asList(potion.getBase(), potion.getIngredient()), item.getId(), item.getAmount()); // academy: a batch an action from a batch of sets
 			player.getPacketDispatch().sendMessage("You put the" + StringUtils.formatDisplayName(potion.getIngredient().getName().toLowerCase().replace("clean", "")) + " leaf into the vial of water.");
             playAudio(player, Sounds.GRIND_2608);
 			if (cycles++ == 3) {
@@ -138,6 +140,7 @@ public final class HerblorePulse extends SkillPulse<Item> {
 	 * Method used to handle the finished potion making.
 	 */
 	public void handleFinished() {
+		platform.scaling.Batching.ready(player, potion.getBase(), potion.getIngredient()); // academy: a set from noted ones
 		if ((player.getInventory().containsItem(potion.getBase()) && player.getInventory().containsItem(potion.getIngredient())) && player.getInventory().remove(potion.getBase(), potion.getIngredient())) {
 			Item item = new Item(platform.scaling.Batching.dose(potion.getProduct().getId()), potion.getProduct().getAmount()); // academy: 4 doses at the preset's potion_doses
                         if (SkillcapePerks.isActive (SkillcapePerks.BREWMASTER, player)) {
@@ -149,10 +152,10 @@ public final class HerblorePulse extends SkillPulse<Item> {
                             }
                         }
 		    player.getInventory().add(item);
+			int sets = 1 + platform.scaling.Batching.process(player, java.util.Arrays.asList(potion.getBase(), potion.getIngredient()), platform.scaling.Batching.dose(potion.getProduct().getId()), 1); // academy: a batch an action from a batch of sets, XP per action as before
 			content.quest.shadesofmortton.ShadesOfMortton.madePotion(player, item); // academy: the first Serum 207 moves Shades of Mort'ton on
-			content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.HERBLORE, potion.getIngredient().getId(), 1); // academy: the Herblore cape, worn or carried, saves the secondary 10% of the time
-			content.minigame.dungeoneering.RewardScrolls.keepSecondary(player, potion.getIngredient().getId()); // academy: the scroll of cleansing
-			platform.scaling.Batching.extra(player, platform.scaling.Batching.dose(potion.getProduct().getId()), 1); // academy: a batch of potions per herb, XP per action as before
+			content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.HERBLORE, potion.getIngredient().getId(), sets); // academy: the Herblore cape, worn or carried, saves the secondary 10% of the time, each set
+			for (int i = 0; i < sets; i++) content.minigame.dungeoneering.RewardScrolls.keepSecondary(player, potion.getIngredient().getId()); // academy: the scroll of cleansing, each set
 			player.getSkills().addExperience(Skills.HERBLORE, potion.getExperience(), true);
 			player.getPacketDispatch().sendMessage("You mix the " + potion.getIngredient().getName().toLowerCase() + " into your potion.");
             playAudio(player, Sounds.GRIND_2608);

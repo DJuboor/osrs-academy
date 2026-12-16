@@ -56,7 +56,7 @@ public final class SoftCraftPulse extends SkillPulse<Item> {
 		if (!LeatherCrafting.hasNeedle(player)) {
 			return false;
 		}
-		if (!player.getInventory().contains(LeatherCrafting.LEATHER, 1)) {
+		if (!platform.scaling.Batching.ready(player, new Item(LeatherCrafting.LEATHER))) { // academy: leather from noted ones
 			return false;
 		}
 		if (!player.getInventory().containsItem(LeatherCrafting.THREAD)) {
@@ -88,8 +88,9 @@ public final class SoftCraftPulse extends SkillPulse<Item> {
 			}
 			Item item = soft.getProduct();
 		    player.getInventory().add(item);
+			int sets = 1 + platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(LeatherCrafting.LEATHER)), item.getId(), item.getAmount()); // academy: a batch an action from a batch of leather
 			player.getSkills().addExperience(Skills.CRAFTING, soft.getExperience(), true);
-			LeatherCrafting.decayThread(player);
+			for (int i = 0; i < sets; i++) LeatherCrafting.decayThread(player); // academy: thread for each
 			if (soft == LeatherCrafting.SoftLeather.GLOVES) {
 				player.getAchievementDiaryManager().finishTask(player, DiaryType.LUMBRIDGE, 1, 3);
 			}

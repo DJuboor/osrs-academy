@@ -8,6 +8,7 @@ import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.sqrt
 
 /**
  * The GE bots as market makers (rule E2): for each commodity they hold a finite stock and a purse, and quote a bid and
@@ -15,9 +16,12 @@ import kotlin.math.pow
  * per item, [quote] for its prices now, [bought] and [sold] for a fill, [hour] for an hour of the world.
  *
  * - The world outside the people trades with them every hour ([hour]): its producers sell (drops, skilling output) and
- *   its consumers buy (food, potions, runes, ammunition), each about [Book.rate] units an hour (an item's buy limit
- *   says how much of it trades: [rate]). Each side answers the price ([ELASTICITY]): over the item's fundamental worth
- *   more is sold to them and less bought; under it the other way. The hour's flows vary ([NOISE], the noise traders).
+ *   its consumers buy (food, potions, runes, ammunition), about [Book.rate] units an hour between them (an item's buy
+ *   limit says how much of it trades: [rate]), split by the item's [Book.balance] (what the world uses over what it
+ *   makes, platform.market.Flows): producers [Book.rate] / sqrt(balance), consumers [Book.rate] x sqrt(balance). Each
+ *   side answers the price ([ELASTICITY]): over the item's fundamental worth more is sold to them and less bought; under
+ *   it the other way, so the flows clear at the fundamental x balance^(1 / (2 x [ELASTICITY])) and the mid drifts
+ *   there. The hour's flows vary ([NOISE], the noise traders).
  * - The fundamental drifts ([DRIFT]) and is pulled back to the item's value ([REVERT]); now and then a shock (an update,
  *   a boss's drops rising) multiplies the supply or the demand for a while ([SHOCK_CHANCE]).
  * - They aim to hold [TARGET_HOURS] of the world's flow, hold at most [STOCK_CAP] times that, and lean their quotes
@@ -64,9 +68,12 @@ object MarketMaker {
     /** A fill is made in lots of this share of the target, so a large order walks the quotes. */
     const val LOTS = 20
 
-    /** One item's market maker. [value] is the item's own worth (the remap's), the fundamental's anchor. */
+    /**
+     * One item's market maker. [value] is the item's own worth (the remap's), the fundamental's anchor; [balance] what
+     * the world uses of it over what it makes (platform.market.Flows: data, not saved with the book).
+     */
     class Book(val item: Int, val value: Double, val rate: Double, var mid: Double, var fundamental: Double, var stock: Int, var cash: Long, var hour: Long,
-               var supply: Double = 1.0, var demand: Double = 1.0, var shockUntil: Long = 0) {
+               var supply: Double = 1.0, var demand: Double = 1.0, var shockUntil: Long = 0, var balance: Double = 1.0) {
         val target get() = max(1.0, rate * TARGET_HOURS)
         /** How far the stock is from the target, -1 (empty) to 1 (full and over); 0 for an item the world doesn't trade (what people sold is all its stock). */
         val lean get() = if (rate <= 0) 0.0 else ((stock - target) / target).coerceIn(-1.0, 1.0)
@@ -86,8 +93,8 @@ object MarketMaker {
     fun rate(limit: Int): Double = limit * FLOW_OF_LIMIT
 
     /** A new book at [mid], its fundamental there too, holding its target and its purse full. */
-    fun open(item: Int, value: Double, rate: Double, mid: Double, hour: Long): Book {
-        val b = Book(item, max(1.0, value), rate, max(1.0, mid), max(1.0, mid), 0, 0, hour)
+    fun open(item: Int, value: Double, rate: Double, mid: Double, hour: Long, balance: Double = 1.0): Book {
+        val b = Book(item, max(1.0, value), rate, max(1.0, mid), max(1.0, mid), 0, 0, hour, balance = balance)
         b.stock = if (rate > 0) b.target.toInt() else 0
         b.cash = if (rate > 0) b.endowment else 0
         return b
@@ -131,8 +138,9 @@ object MarketMaker {
         b.fundamental = exp(ln(b.fundamental) + REVERT * (ln(b.value) - ln(b.fundamental)) + DRIFT * rng.nextGaussian())
         // the world trades at their quotes: the mid leant against their stock, which damps the hunt for the price
         val ratio = b.mid * (1 - SKEW * b.lean) / b.fundamental
-        val sold = units(b.rate * ratio.pow(ELASTICITY) * b.supply * max(0.0, 1 + NOISE * rng.nextGaussian()), rng)
-        val wanted = units(b.rate * (1 / ratio).pow(ELASTICITY) * b.demand * max(0.0, 1 + NOISE * rng.nextGaussian()), rng)
+        val tilt = sqrt(b.balance)
+        val sold = units(b.rate / tilt * ratio.pow(ELASTICITY) * b.supply * max(0.0, 1 + NOISE * rng.nextGaussian()), rng)
+        val wanted = units(b.rate * tilt * (1 / ratio).pow(ELASTICITY) * b.demand * max(0.0, 1 + NOISE * rng.nextGaussian()), rng)
         b.stock = min(b.capacity, b.stock + sold)
         b.stock = max(0, b.stock - wanted)
         b.mid *= exp(-ADAPT * b.lean)

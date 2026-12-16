@@ -118,9 +118,7 @@ object Values {
 
     /**
      * Once per values version: the guide becomes the value for a changed item, and for any item no one has traded (those
-     * rows began at high alchemy, 60% of the value, so a bot's ask would sit at what alchemy pays). The value as set,
-     * so a batched product's is per unit of the batch (Batching.apply ran first): the remap's own put a war tortoise
-     * pouch's guide at 7,051 while the bots traded it at its 1,410. A world on the version before (the file's previous)
+     * rows began at high alchemy, 60% of the value, so a bot's ask would sit at what alchemy pays). A world on the version before (the file's previous)
      * resets only the items this version moved, so a remap that corrects a few values leaves every other traded guide be.
      */
     fun resetGuides() {

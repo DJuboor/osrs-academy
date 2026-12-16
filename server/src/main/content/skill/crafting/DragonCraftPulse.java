@@ -64,7 +64,7 @@ public final class DragonCraftPulse extends SkillPulse<Item> {
 			amount = 0;
 			return false;
 		}
-		if (!player.getInventory().contains(hide.getLeather(), hide.getAmount())) {
+		if (!platform.scaling.Batching.ready(player, new Item(hide.getLeather(), hide.getAmount()))) { // academy: leather from noted ones
 			player.getDialogueInterpreter().sendDialogue("You need " + hide.getAmount() + " " + ItemDefinition.forId(hide.getLeather()).getName().toLowerCase() + " to make this.");
 			amount = 0;
 			return false;
@@ -93,8 +93,9 @@ public final class DragonCraftPulse extends SkillPulse<Item> {
 			}
 			Item item = new Item(hide.getProduct());
 			player.getInventory().add(item);
+			int sets = 1 + platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(hide.getLeather(), hide.getAmount())), item.getId(), item.getAmount()); // academy: a batch an action from a batch of leather
 			player.getSkills().addExperience(Skills.CRAFTING, hide.getExperience(), true);
-			LeatherCrafting.decayThread(player);
+			for (int i = 0; i < sets; i++) LeatherCrafting.decayThread(player); // academy: thread for each
 			amount--;
 		}
 		return amount < 1;

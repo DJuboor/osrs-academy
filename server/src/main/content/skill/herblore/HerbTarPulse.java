@@ -83,9 +83,11 @@ public final class HerbTarPulse extends SkillPulse<Item> {
 			setDelay(4);
 			return false;
 		}
+		platform.scaling.Batching.ready(player, tar.getIngredient()); // academy: a herb from noted ones
 		if (player.getInventory().containsItem(SWAMP_TAR) && player.getInventory().containsItem(tar.getIngredient()) && player.getInventory().remove(SWAMP_TAR) && player.getInventory().remove(tar.getIngredient())) {
 			final Item item = new Item(tar.getTar().getId(), 15);
 		    player.getInventory().add(item);
+			platform.scaling.Batching.process(player, java.util.Arrays.asList(SWAMP_TAR, tar.getIngredient()), item.getId(), item.getAmount()); // academy: a batch an action from a batch of sets
 			player.getSkills().addExperience(Skills.HERBLORE, tar.getExperience(), true);
 			player.getPacketDispatch().sendMessage("You add the " + tar.getIngredient().getName().toLowerCase().replace("clean", "").trim() + " to the swamp tar.");
 		} else {

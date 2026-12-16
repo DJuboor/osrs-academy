@@ -47,9 +47,10 @@ class CutGemsIntoBoltTipsScript(
 
             val amountOfTipsToCraft = gemBoltCraftInfo.tipsPerGem
 
+            platform.scaling.Batching.ready(player, Item(gemBoltCraftInfo.gemItemId)) // academy: a gem from noted ones
             if (removeItem(player, Item(gemBoltCraftInfo.gemItemId))) {
                 addItem(player, gemBoltCraftInfo.tipItemId, amountOfTipsToCraft)
-                platform.scaling.Batching.gathered(player, gemBoltCraftInfo.tipItemId, amountOfTipsToCraft) // academy: a batch per action, as the arrows' scripts
+                platform.scaling.Batching.process(player, listOf(Item(gemBoltCraftInfo.gemItemId)), gemBoltCraftInfo.tipItemId, amountOfTipsToCraft) // academy: a batch an action from a batch of gems
                 rewardXP(player, Skills.FLETCHING, gemBoltCraftInfo.experience)
             } else {
                 craftingFinished = true

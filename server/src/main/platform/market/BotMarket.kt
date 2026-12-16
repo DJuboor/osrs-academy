@@ -110,8 +110,8 @@ object BotMarket {
         val g = guide ?: PriceIndex.getValue(item)
         parts(item)?.let { if (cls(item, g, tradeable) != Classes.Kind.NEVER) return max(summed(it) { part -> ask(part) }, alchFloor(item)) }
         return when (cls(item, g, tradeable)) {
-            Classes.Kind.COMMODITY -> max(alchFloor(item), max(1, (max(capped(item, g), Classes.shopPrice[item] ?: 0) * ASK).toInt()))
-            Classes.Kind.EARNED -> max(alchFloor(item), max(1.0, min(capped(item, g) * PREMIUM, Int.MAX_VALUE.toDouble())).toInt())
+            Classes.Kind.COMMODITY -> max(alchFloor(item), max(1, (max(g, Classes.shopPrice[item] ?: 0) * ASK).toInt()))
+            Classes.Kind.EARNED -> max(alchFloor(item), max(1.0, min(g * PREMIUM, Int.MAX_VALUE.toDouble())).toInt())
             Classes.Kind.NEVER -> g
         }
     }
@@ -128,12 +128,8 @@ object BotMarket {
     }
     private const val NATURE_RUNE = 561
 
-    /** The guide the bots trade around: for a batched product (Batching.priced), at most its value, which is per unit of the batch. */
-    fun guide(item: Int): Int = capped(item, PriceIndex.getValue(item))
-
-    /** [guide], capped at a batched product's per-unit value (Batching.priced) as the bots trade it. */
-    fun capped(item: Int, guide: Int): Int = if (item in platform.scaling.Batching.priced && platform.scaling.Batching.batch > 1)
-        min(guide, core.cache.def.impl.ItemDefinition.forId(item).value) else guide
+    /** The guide the bots trade around. */
+    fun guide(item: Int): Int = PriceIndex.getValue(item)
 
     /** What fills at once on the GE: buying, the bots' best ask; selling, their best bid (else the guide, for what they don't trade). */
     @JvmStatic fun marketPrice(item: Int, sell: Boolean): Int {
@@ -144,15 +140,14 @@ object BotMarket {
 
     /**
      * What the bots pay for an item: [BID] of the guide, of the shop's price where a shop a player can open sells it for
-     * less, and of what alchemy pays at most for a product the batch dial multiplies from bought goods
-     * (platform.scaling.Batching.faucet); 0 when they don't buy it.
+     * less; 0 when they don't buy it.
      */
     fun bid(item: Int, guide: Int? = null, tradeable: Boolean? = null): Int {
         if (BID <= 0 || item == 995) return 0
         val g = guide ?: PriceIndex.getValue(item)
         if (cls(item, g, tradeable, buying = true) == Classes.Kind.NEVER) return 0
         parts(item)?.let { return summed(it) { part -> bid(part) } }
-        return (minOf(capped(item, g), Classes.shopPrice[item] ?: Int.MAX_VALUE, platform.scaling.Batching.faucet(item) ?: Int.MAX_VALUE) * BID).toInt()
+        return (minOf(g, Classes.shopPrice[item] ?: Int.MAX_VALUE) * BID).toInt()
     }
 
     /** The most the bots pay for one now, as [buyFrom] would (its hourly caps aside): the book's bid or the backstop's [bid]; null when they don't buy it. */
@@ -169,7 +164,7 @@ object BotMarket {
     /** The items the bots make a market in: what they buy and resell (not a set, which is stocked as its parts), while their bid dial is on. */
     fun makesMarket(item: Int, guide: Int? = null, tradeable: Boolean? = null) = BID > 0 && resells(item, guide, tradeable)
 
-    /** The world's flow of [item] an hour (MarketMaker.rate): a commodity's, from its buy limit; none for earned gear, whose stock is only what people sold. */
+    /** The world's flow of [item] an hour (MarketMaker.rate): a commodity's, from its buy limit, split between its makers and users by Flows.balance; none for earned gear, whose stock is only what people sold. */
     private fun flow(item: Int, guide: Int?, tradeable: Boolean?): Double =
         if (cls(item, guide, tradeable) == Classes.Kind.COMMODITY) MarketMaker.rate(BuyLimit.limit(item)) else 0.0
 
@@ -205,19 +200,20 @@ object BotMarket {
             if (have >= fresh.stock) fresh.stock = have else if (open) setHeld(item, fresh.stock)
             if (open) GEDB.run { saveBook(fresh, it) }
         }
+        b.balance = Flows.balance(item) // the world's makers and users of it: data, not saved
         // with no world flow there is no price to find: what people sold them is priced about the guide
         b.mid = if (b.rate <= 0) g.toDouble() else b.mid.coerceIn(max(1.0, g * BID), max(1.0, g * ASK))
         return b
     }
 
     /**
-     * The bounds the book quotes within: it pays at most the backstop's caps that aren't the guide (the bid's share of a
-     * shop's price and of a batched product's inputs, Batching.faucet: E1 and E5 hold at its prices too); it sells at
+     * The bounds the book quotes within: it pays at most the backstop's cap that isn't the guide (the bid's share of a
+     * shop's price: E5 holds at its prices too); it sells at
      * least what alchemy or a general store pays for one and a shop's price for a shop's good, and at most the backstop's ask.
      */
     private fun caps(item: Int, g: Int, tradeable: Boolean?): MarketMaker.Caps {
         val shop = Classes.shopPrice[item]
-        val bidCap = minOf(shop ?: Int.MAX_VALUE, platform.scaling.Batching.faucet(item) ?: Int.MAX_VALUE).let { if (it == Int.MAX_VALUE) it else (it * BID).toInt() }
+        val bidCap = shop?.let { (it * BID).toInt() } ?: Int.MAX_VALUE
         val floor = maxOf(1, alchFloor(item), core.cache.def.impl.ItemDefinition.forId(item).getAlchemyValue(false), shop ?: 0)
         val cap = if (cls(item, g, tradeable) == Classes.Kind.NEVER) Int.MAX_VALUE else ask(item, g, tradeable)
         return MarketMaker.Caps(bidCap, floor, max(floor, cap))
@@ -226,7 +222,7 @@ object BotMarket {
     /** The book's quote for [item] now ([MarketMaker.quote]), at [stock] (else what the bots hold); null where they make no market in it. */
     fun quote(item: Int, guide: Int? = null, tradeable: Boolean? = null, stock: Int? = null): MarketMaker.Quote? {
         if (!makesMarket(item, guide, tradeable)) return null
-        val g = capped(item, guide ?: PriceIndex.getValue(item))
+        val g = guide ?: PriceIndex.getValue(item)
         return MarketMaker.quote(book(item, g, tradeable, stock), caps(item, g, tradeable))
     }
 
@@ -331,7 +327,7 @@ object BotMarket {
         val now = platform.clock.GameClock.millis()
         var left = min(offer.amountLeft, capLeft(offer.playerUID, item, now))
         if (left < 1) return 0
-        val g = capped(item, PriceIndex.getValue(item))
+        val g = PriceIndex.getValue(item)
         val b = book(item, g, null, open = true)
         val caps = caps(item, g, null)
         val backstop = bid(item)
@@ -358,7 +354,7 @@ object BotMarket {
     fun sellBook(offer: GrandExchangeOffer): Int {
         val item = offer.itemID
         if (offer.sell || offer.isBot || offer.amountLeft < 1 || !makesMarket(item)) return 0
-        val g = capped(item, PriceIndex.getValue(item))
+        val g = PriceIndex.getValue(item)
         val b = book(item, g, null, open = true)
         val caps = caps(item, g, null)
         var n = 0
@@ -521,10 +517,11 @@ object BotMarket {
         val books = ArrayList<MarketMaker.Book>()
         for ((id, guide) in guides) {
             if (!makesMarket(id, guide, true)) continue
-            val g = capped(id, guide)
+            val g = guide
             val have = stock[id] ?: 0
             val b = saved[id]?.also { it.stock = have }
                 ?: MarketMaker.open(id, core.cache.def.impl.ItemDefinition.forId(id).value.toDouble(), flow(id, g, true), g.toDouble(), hour).also { it.stock = max(it.stock, have) }
+            b.balance = Flows.balance(id)
             MarketMaker.advance(b, hour)
             b.mid = b.mid.coerceIn(max(1.0, g * BID), max(1.0, g * ASK))
             books.add(b)
@@ -569,10 +566,9 @@ object BotMarket {
     }
 
     /**
-     * At startup: guide prices far below the item's reference price or its own value are reset to it, a batched product's guide over
-     * its per-unit value comes down to it ([capped]: the bots trade it there, so a guide of the whole batch's worth left
-     * them buying and selling at a fifth of it), and a shop's good's guide over its store price comes down to that
-     * ([GuideGuard.ceiling]: a needle's 144 beside a shop's 1).
+     * At startup: guide prices far below the item's reference price or its own value are reset to it, and a shop's good's
+     * guide over its store price comes down to that ([GuideGuard.ceiling]: a needle's 144 beside a shop's 1). A reset
+     * item's market maker opens again at its new guide: a book left at the old mid would pull the guide back each day.
      */
     fun correctOutliers() {
         val fixes = ArrayList<Pair<Int, Int>>()
@@ -583,13 +579,14 @@ object BotMarket {
                 val ref = BotPrices.getPrice(id)
                 // the item's own value (the remap's) is a reference too: a guide held at a wrong store price comes back up
                 val worth = core.cache.def.impl.ItemDefinition.forId(id)?.value ?: 0
-                val fixed = capped(id, if (ref > 0 && value * 4 < ref) ref else if (worth > 0 && value * 4 < worth) worth else value)
+                val fixed = if (ref > 0 && value * 4 < ref) ref else if (worth > 0 && value * 4 < worth) worth else value
                 val held = min(fixed, GuideGuard.ceiling(id))
                 if (held != value) fixes.add(id to held)
             }
             val u = conn.prepareStatement("UPDATE price_index SET value = ?, total_value = ?, unique_trades = ${Values.GUIDE_WEIGHT} WHERE item_id = ?")
-            for ((id, ref) in fixes) { u.setInt(1, ref); u.setLong(2, ref.toLong() * Values.GUIDE_WEIGHT); u.setInt(3, id); u.executeUpdate() }
+            val book = conn.prepareStatement("DELETE FROM bot_books WHERE item_id = ?")
+            for ((id, ref) in fixes) { u.setInt(1, ref); u.setLong(2, ref.toLong() * Values.GUIDE_WEIGHT); u.setInt(3, id); u.executeUpdate(); book.setInt(1, id); book.executeUpdate() }
         }
-        if (fixes.isNotEmpty()) log(BotMarket::class.java, Log.INFO, "bot market: ${fixes.size} guide prices reset (below a quarter of their reference or value, a batched product's over its value, a shop's good's over its store price): ${fixes.take(20).joinToString { "${it.first}->${it.second}" }}")
+        if (fixes.isNotEmpty()) log(BotMarket::class.java, Log.INFO, "bot market: ${fixes.size} guide prices reset (below a quarter of their reference or value, a shop's good's over its store price): ${fixes.take(20).joinToString { "${it.first}->${it.second}" }}")
     }
 }

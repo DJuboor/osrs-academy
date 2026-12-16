@@ -219,18 +219,18 @@ object MiningBag {
         return n - c.coal.add(id, n) - c.gems.add(id, n)
     }
 
-    /** [id] in the inventory, and in a carried bag for coal: OSRS's bag coal counts when smelting. */
+    /** [id] in the inventory (noted too, as a batch smelts: platform.scaling.Batching.held), and in a carried bag for coal: OSRS's bag coal counts when smelting. */
     @JvmStatic fun available(player: Player, id: Int): Int =
-        player.inventory.getAmount(id) + if (carried(player)) Collectors.of(player).coal.amount(id) else 0
+        platform.scaling.Batching.held(player, id) + if (carried(player)) Collectors.of(player).coal.amount(id) else 0
 
     @JvmStatic fun hasOres(player: Player, ores: Array<Item>): Boolean = ores.all { available(player, it.id) >= it.amount }
 
-    /** Removes a bar's [ores], each from the inventory first and the rest from a carried bag; false (and nothing removed) when any is short. */
+    /** Removes a bar's [ores], each from the inventory first (its noted stack, then unnoted ones) and the rest from a carried bag; false (and nothing removed) when any is short. */
     @JvmStatic fun removeOres(player: Player, ores: Array<Item>): Boolean {
         if (!hasOres(player, ores)) return false
         for (ore in ores) {
-            val fromInventory = minOf(ore.amount, player.inventory.getAmount(ore.id))
-            if (fromInventory > 0) player.inventory.remove(Item(ore.id, fromInventory))
+            val fromInventory = minOf(ore.amount, platform.scaling.Batching.held(player, ore.id))
+            if (fromInventory > 0) platform.scaling.Batching.take(player, Item(ore.id, fromInventory))
             if (ore.amount > fromInventory) Collectors.of(player).coal.take(ore.id, ore.amount - fromInventory)
         }
         return true

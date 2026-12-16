@@ -62,8 +62,8 @@ class HeadlessArrowCraftScript(
 
                 rewardXP(player, Skills.FLETCHING, amountToCraft.toDouble())
                 addItem(player, headlessArrow, amountToCraft)
-                platform.scaling.Batching.gathered(player, headlessArrow, amountToCraft) // academy: a batch per action, the extras noted
-                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, idOfFeatherUsed, amountToCraft) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
+                val sets = 1 + platform.scaling.Batching.process(player, listOf(Item(arrowShaft, amountToCraft), Item(idOfFeatherUsed, amountToCraft)), headlessArrow, amountToCraft) // academy: a batch of sets an action
+                content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.FLETCHING, idOfFeatherUsed, amountToCraft * sets) // academy: the Fletching cape, worn or carried, keeps each 10% of the time
             } else {
                 return@queueScript stopExecuting(player)
             }

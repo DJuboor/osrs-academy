@@ -18,7 +18,7 @@ Herblore is limited by herbs, not time: a potion is mixed every 3 ticks whicheve
 |-
 | 81–99 || [[Saradomin brew]] (toadflax, crushed nest) || 180 || 159 (3 min) || 60,232 (30.1 h)
 |}
-* '''Express: 272 potions from 5 to 99''', and each mix makes 5 potions of 4 doses. Buy the herbs grimy and clean them all in one click: 159 brews need 159 [[grimy toadflax]] ({{Price|bot sells|Grimy toadflax}} each from the bots), 159 [[crushed nest]]s ({{Price|bot sells|Crushed nest}}) and vials of water.
+* '''Express: 272 potions from 5 to 99''', and each mix makes 5 potions of 4 doses. Buy the herbs grimy and clean them all in one click: 159 mixes need 795 [[grimy toadflax]] ({{Price|bot sells|Grimy toadflax}} each from the bots), 795 [[crushed nest]]s ({{Price|bot sells|Crushed nest}}) and vials of water.
 * '''Cheapest''': attack potions to 46 on guam ({{Price|bot sells|Grimy guam}}) and eye of newt (sold by [[Jatix]] in Taverley); from there the potion whose herb you have.
 * '''Normal''': herbs come from drops and Farming (no shop sells them); the [[herb sack]] holds what you pick up.
 
@@ -27,8 +27,8 @@ Herblore is limited by herbs, not time: a potion is mixed every 3 ticks whicheve
 * '''Unfinished potion''': use a clean herb on a [[vial of water]]. It pays '''no experience'''. Making several, you get one each game tick.
 * '''Finished potion''': use the secondary ingredient on the unfinished potion. You get a {{World|potion_doses}}-dose potion (2009 made 3) and the experience, one every 3 game ticks ({{World|duration|3}} on this world). Nothing fails: every potion pays.
 * A [[Herblore cape]] or Max cape, worn or carried, gives the secondary back 10% of the time ([[Skillcape]]).
-* '''A batch of potions''': each finished potion comes as {{World|batch}}: one in your backpack, the rest noted beside it, from one unfinished potion and one secondary. The experience is for the one mix.
-* So each mix costs one herb, one vial of water and one secondary, and makes {{World|batch}} potions. Herbs are the bottleneck: no shop in this world sells them.
+* '''A batch of potions''': each mix takes up to {{World|batch}} unfinished potions and as many secondaries, noted ones too, and makes as many potions: one in your backpack, the rest noted beside it. The experience is for one mix.
+* So each mix costs {{World|batch}} herbs, vials of water and secondaries, and makes {{World|batch}} potions. Herbs are the bottleneck: no shop in this world sells them.
 * A [[herb sack]] (Slayer or skilling points) holds your grimy herbs in one backpack slot, and the herbs you pick up go straight into it.
 * A [[pestle and mortar]] (carried or on your [[toolbelt]]) grinds secondaries: unicorn horn to [[unicorn horn dust]], chocolate bar to [[chocolate dust]], blue dragon scale to [[dragon scale dust]], bird's nest to [[crushed nest]], desert goat horn to [[goat horn dust]].
 

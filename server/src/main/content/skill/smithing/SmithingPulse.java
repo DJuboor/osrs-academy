@@ -53,8 +53,9 @@ public class SmithingPulse extends SkillPulse<Item> {
 
     @Override
     public boolean checkRequirements() {
-        if (!player.getInventory().contains(bar.getBarType().getBarType(), bar.getSmithingType().getRequired() * amount)) {
-            amount = player.getInventory().getAmount(new Item(bar.getBarType().getBarType()));
+        platform.scaling.Batching.ready(player, new Item(bar.getBarType().getBarType(), bar.getSmithingType().getRequired())); // academy: a set from noted bars
+        if (platform.scaling.Batching.held(player, bar.getBarType().getBarType()) < bar.getSmithingType().getRequired() * amount) { // academy: noted bars count
+            amount = platform.scaling.Batching.held(player, bar.getBarType().getBarType());
         }
         player.getInterfaceManager().close();
         if (content.area.tutisland.TutorialStage.smithingLocked(player, bar.getProduct())) { // academy: the island's anvil makes its dagger
@@ -111,6 +112,10 @@ public class SmithingPulse extends SkillPulse<Item> {
         player.getInventory().remove(new Item(bar.getBarType().getBarType(), content.minigame.dungeoneering.RewardScrolls.barsUsed(player, bar.getBarType().getBarType(), bar.getSmithingType().getRequired()))); // academy: the scroll of efficiency
         final Item item = new Item(node.getId(), bar.getSmithingType().getProductAmount());
         player.getInventory().add(item);
+        int sets = platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(bar.getBarType().getBarType(), bar.getSmithingType().getRequired())), item.getId(), item.getAmount()); // academy: a batch an action from a batch of bars, XP per action as before
+        int saved = 0;
+        for (int i = 0; i < sets; i++) saved += bar.getSmithingType().getRequired() - content.minigame.dungeoneering.RewardScrolls.barsUsed(player, bar.getBarType().getBarType(), bar.getSmithingType().getRequired()); // academy: the scroll of efficiency, each set
+        platform.scaling.Batching.give(player, bar.getBarType().getBarType(), saved);
         player.dispatch(new ResourceProducedEvent(item.getId(), 1, player, bar.getBarType().getBarType()));
         player.getSkills().addExperience(Skills.SMITHING, bar.getBarType().getExperience() * bar.getSmithingType().getRequired(), true);
         content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, bar.getBarType().getBarType(), 1); // academy: the Skilling master's task, an item smithed

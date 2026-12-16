@@ -135,9 +135,7 @@ class KnowledgeDumpTest {
                 this["members"] = d.isMembersOnly
                 this["value"] = d.value
                 engineValues[id]?.let { if (it != d.value) this["engineValue"] = it }
-                // value and alchemy divided by the world's batch at startup (platform.scaling.Batching.apply); batched: made a batch at a time
-                if (id in platform.scaling.Batching.priced) this["batchPriced"] = true
-                if (id in platform.scaling.Batching.products) this["batched"] = true
+                if (id in platform.scaling.Batching.made) this["batched"] = true // a making action makes the world's batch of it from as many sets
                 this["stackable"] = d.isStackable
                 if (d.isTradeable) this["tradeable"] = true // the server's own, with items its code makes tradeable (content.item.DragonPickaxe)
                 if (d.isUnnoted) this["botKind"] = platform.market.Classes.kind(id).name // the bots' own class (shops, rare flags, exchange sets), for the wiki's money pages

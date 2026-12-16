@@ -3,6 +3,7 @@ package content.item
 import content.data.Quests
 import core.api.*
 import core.game.node.Node
+import core.game.node.item.Item
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
@@ -43,7 +44,7 @@ class AmmoMouldOnFurnace : InteractionListener {
             }
 
             override fun getAll(index: Int): Int {
-                return amountInInventory(player, itemUsed.id)
+                return platform.scaling.Batching.held(player, itemUsed.id) // noted ones too
             }
         }
         openDialogue(player, dialogue)
@@ -69,14 +70,16 @@ class AmmoMouldOnFurnace : InteractionListener {
                     sendMessage(player,"The molten metal cools slowly to form 4 cannonballs.")
                 }
                 7 -> {
+                    platform.scaling.Batching.ready(player, Item(Items.STEEL_BAR_2353)) // a bar from noted ones
                     if (removeItem(player, Items.STEEL_BAR_2353)) {
                         addItem(player, Items.CANNONBALL_2, 4)
+                        platform.scaling.Batching.process(player, listOf(Item(Items.STEEL_BAR_2353)), Items.CANNONBALL_2, 4) // a batch an action from a batch of bars
                         rewardXP(player, Skills.SMITHING, 25.6)
                     }
                     animate(player, 827)
                 }
                 10 -> {
-                    if (--amount == 0 || !inInventory(player, Items.STEEL_BAR_2353)) {
+                    if (--amount == 0 || platform.scaling.Batching.held(player, Items.STEEL_BAR_2353) < 1) {
                         return true
                     }
                     tick = 0

@@ -5,7 +5,6 @@ import content.skill.smithing.Bars
 import content.skill.smithing.SmithingBuilder
 import content.skill.smithing.SmithingPulse
 import content.skill.smithing.SmithingType
-import core.api.amountInInventory
 import core.api.getVarp
 import core.api.sendInputDialogue
 import core.api.setVarp
@@ -81,7 +80,7 @@ object Anvil {
         MakeX.Quantity.FIVE -> 5
         MakeX.Quantity.TEN -> 10
         MakeX.Quantity.OTHER -> getVarp(player, MakeX.VARP_X).coerceAtLeast(1)
-        MakeX.Quantity.ALL -> amountInInventory(player, bar.barType.barType) / bar.smithingType.required
+        MakeX.Quantity.ALL -> platform.scaling.Batching.held(player, bar.barType.barType) / bar.smithingType.required // noted bars too
     }
 
     /** A click on one of the client's components on 300; false if it isn't one (530's own buttons go on as before). */

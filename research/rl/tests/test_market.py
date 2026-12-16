@@ -25,12 +25,13 @@ def test_java_random_draws_as_the_jvm():
 
 
 def test_market_makers_live_their_hours_as_the_kotlin_does():
-    # Given MarketMaker.kt's golden run: six books, 600 game hours each, lots bought and sold along the way
+    # Given MarketMaker.kt's golden run: six books, 600 game hours each, lots bought and sold along the way, the world
+    # making more than it uses of some and less of others
     doc = json.loads((HERE / "marketmaker_golden.json").read_text())
     worst, rows = 0.0, 0
     for c in doc["cases"] if isinstance(doc, dict) else doc:
-        item, value, limit, mid, off, h0 = c["case"]
-        b = mk.mm_open(int(item), value, mk.mm_rate(int(limit)), mid, int(h0))
+        item, value, limit, mid, off, h0, balance = c["case"]
+        b = mk.mm_open(int(item), value, mk.mm_rate(int(limit)), mid, int(h0), balance)
         b.stock = max(0, b.stock + int(off))
         caps = (7000 if int(item) == 1615 else mk.INT_MAX, mk.to_int(value * 0.3), mk.to_int(mid * 1.25))
         for h, want in enumerate(c["hours"], 1):
@@ -63,7 +64,7 @@ def test_the_backstop_prices_each_item_as_the_server_did():
 
 def tiny(limit: int = 100, guide: int = 1000, tax: float = 0.02) -> Table:
     """A one-item market (a commodity no shop sells) with the backstop's dials."""
-    item = Item(1, "Widget", guide, guide, limit, "commodity", "commodity", None, None, False, 600, 400, 800, 1250, 200)
+    item = Item(1, "Widget", guide, guide, limit, "commodity", "commodity", None, 600, 400, 800, 1250, 200)
     return Table({"ge_tax": tax, "ge_bot_bid": 0.8, "ge_bot_premium": 3, "ge_bot_hourly_cap": 200_000}, {1: item}, ())
 
 
@@ -183,16 +184,9 @@ def test_a_markets_history_replays(makers):
     assert run() == run()
 
 
-def test_the_dev_worlds_session_replays_through_the_port():
-    # Given a session of two characters on the dev world (marketparity record) before its bots made markets, its slots
-    # after every step
-    # Then the port, from the exchange's state before it, ends every step alike, and the bots' stock and guides after
-    assert marketparity.check(json.loads((HERE / "market_session_dev.json").read_text())) == []
-
-
 def test_the_dev_worlds_session_with_market_makers_replays_through_the_port():
-    # Given the same session on the dev world with the bots as market makers: a buy walking the diamond book lot by lot,
-    # each lot's ask higher, up to the buy limit
+    # Given a session of two characters on the dev world (marketparity record), its bots market makers with the
+    # backstop behind them: a buy walking the diamond book lot by lot, each lot's ask higher, up to the buy limit
     doc = json.loads((HERE / "market_session_dev_makers.json").read_text())
     # Then the port, its books on, ends every step alike
     assert marketparity.check(doc, makers=True) == []

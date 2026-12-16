@@ -9,8 +9,7 @@ Rules, each a kind counted in the build's log:
   npc level, hitpoints, aggressive, poison   the article's monster infobox against every variant on the page (its
                                   own numbers: review.json's reading of "3,5,12" is one number)
   drops                           items the article lists as drops that the engine's table for it lacks (review.json)
-  alch                            the item infobox's alchemy values against Math.rint(value * 0.6 or 0.4), a batched
-                                  product's value divided by the world's batch
+  alch                            the item infobox's alchemy values against Math.rint(value * 0.6 or 0.4)
   bonuses                         equipment bonuses (review.json)
   stock                           items the article says a shop sells that it does not (review.json)
   source                          a discontinued holiday item: where this world gives it instead ([SOURCE])
@@ -194,10 +193,7 @@ def item_lines(items: list[dict], infobox: dict, review: dict[str, list[dict]]) 
     for field, mult in (("high", 0.6), ("low", 0.4)):  # ItemDefinition.getAlchemyValue: Math.rint(value * 0.6), as round()
         wiki = coins(infobox.get(field, ""))
         if value is not None and wiki is not None and abs(round(value * mult) - wiki) > 1:
-            if items[0]["facts"].get("batchPriced"):  # divided by the asking world's batch (world.value_here)
-                out.append(("alch", f"{field} alchemy gives {formula('alch', int(field == 'high'), value, 0, 1, 1)} coins, not {wiki:,}"))
-            else:
-                out.append(("alch", f"{field} alchemy gives {round(value * mult):,} coin{'s' if round(value * mult) != 1 else ''}, not {wiki:,}"))
+            out.append(("alch", f"{field} alchemy gives {round(value * mult):,} coin{'s' if round(value * mult) != 1 else ''}, not {wiki:,}"))
             break
     worn = bool(items) and items[0]["facts"].get("equipSlot") is not None
     bon = []

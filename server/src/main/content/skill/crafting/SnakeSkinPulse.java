@@ -57,7 +57,7 @@ public final class SnakeSkinPulse extends SkillPulse<Item> {
 			player.getDialogueInterpreter().sendDialogue("You need thread to make this.");
 			return false;
 		}
-		if (!player.getInventory().contains(6289, skin.getRequiredAmount())) {
+		if (!platform.scaling.Batching.ready(player, new Item(6289, skin.getRequiredAmount()))) { // academy: skins from noted ones
 			player.getDialogueInterpreter().sendDialogue("You need " + skin.getRequiredAmount() + " snakeskins in order to do this.");
 			return false;
 		}
@@ -80,8 +80,9 @@ public final class SnakeSkinPulse extends SkillPulse<Item> {
 		if (player.getInventory().remove(new Item(6289, skin.getRequiredAmount()))) {
 			Item item = skin.getProduct();
 		    player.getInventory().add(item);
+			int sets = 1 + platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(6289, skin.getRequiredAmount())), item.getId(), item.getAmount()); // academy: a batch an action from a batch of skins
 			player.getSkills().addExperience(Skills.CRAFTING, skin.getExperience(), true);
-			LeatherCrafting.decayThread(player);
+			for (int i = 0; i < sets; i++) LeatherCrafting.decayThread(player); // academy: thread for each
 		}
 		amount--;
 		return amount < 1;

@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-VERSION = "2026-12-15.1"
+VERSION = "2026-12-16.1"
 ASK, BID = 1.25, 0.8  # GE bots on shop items: over the shop's sell price, under its buy price
 OSRS_MIN_VOLUME = 100  # trades a day: a thin OSRS market's price is noise (Cider(m4): 425,000 gp, 0 traded)
 OSRS_NAMED_VOLUME = 10  # for the name fallback: the rares the cache edits add trade thinly (Ancient hilt: 15 a day at 22.6M)
@@ -66,6 +66,37 @@ SET |= {
 SET |= {21721: 241, 21727: 451}  # accursed urn (nr), infernal urn (nr)
 # Fellstalk, morchella and prayer renewal (content.skill.farming, content.skill.herblore, from 699): the Grand Exchange guide of 2012-01-14
 SET |= {21700: 770, 21701: 1_779, 21702: 11_766, 21704: 956, 21706: 1_056, 21708: 1_512, 21710: 12_256, 21712: 9_185, 21714: 6_176, 21716: 3_816}  # morchella spore, fellstalk seed, morchella mushroom, clean fellstalk, grimy, unf, prayer renewal (4), (3), (2), (1)
+
+
+# A charged form, "X(n)" or the trimmed "X(tn)": its family, X and whether it is trimmed, and its count
+FORM = re.compile(r"^(.+?) ?\((t?)(\d+)\)$")
+
+
+def ordered(items: list[dict], source: dict[int, tuple[int, str]], listed: set[int]) -> dict[int, int]:
+    """Variants a cheap conversion links, priced in order (MarketAuditTest.variantsArePricedInOrder): a charge used turns
+    an (n) into its (n-1) and the Fountain of Heroes charges an amulet for nothing, so of a family's [listed] forms none
+    trades under one with fewer charges and the uncharged X over none. Walking down from the most charges (the form most
+    traded), each form is held at most at the one above it, and the uncharged form at most at the fewest charges; only
+    values come down, so no loop opens. A potion's or a drink's doses are evened at startup instead (platform.market.Values.evenDoses).
+    Returns the new values, by item."""
+    names = {norm(it.get("name")): it["id"] for it in items if it["id"] in listed and "noteOf" not in it}
+    families: dict[tuple[str, str], list[tuple[int, dict]]] = {}
+    for it in items:
+        if it["id"] in listed and "noteOf" not in it and (m := FORM.match(it.get("name") or "")):
+            families.setdefault((m.group(1), m.group(2)), []).append((int(m.group(3)), it))
+    out: dict[int, int] = {}
+    value = lambda i: out.get(i, source[i][0])
+    for (base, t), forms in families.items():
+        if all({"Drink", "Eat"} & set(it.get("options") or []) for _, it in forms):
+            continue
+        forms.sort(key=lambda f: f[0])
+        for (_, lower), (_, upper) in reversed(list(zip(forms, forms[1:]))):
+            if value(lower["id"]) > value(upper["id"]):
+                out[lower["id"]] = value(upper["id"])
+        u = names.get(norm(f"{base}(t)" if t else base))
+        if u is not None and u not in (it["id"] for _, it in forms) and value(u) > value(forms[0][1]["id"]):
+            out[u] = value(forms[0][1]["id"])
+    return out
 
 
 def norm(name: str | None) -> str:
@@ -138,6 +169,7 @@ def main() -> None:
     ap.add_argument("--wiki")
     ap.add_argument("--osrs", required=True)
     ap.add_argument("--shops", required=True)
+    ap.add_argument("--configs", default="server/data/configs/item_configs.json")
     ap.add_argument("--out", default="server/data/academy/item-values.json")
     ap.add_argument("--report", default="server/tools/market/remap-report.md")
     a = ap.parse_args()
@@ -172,8 +204,13 @@ def main() -> None:
         whole = sum(source[q][0] for q in parts)
         if source[product][0] > whole:
             source[product] = (whole, "tied")
+    # what the exchange takes (platform.market.OsrsExchange.listed): tradeable, a buy limit, a guide
+    limits = {int(c["id"]): int(c.get("ge_buy_limit") or 0) for c in json.load(open(a.configs))}
+    listed = {it["id"] for it in items if it.get("tradeable") and limits.get(it["id"], 0) > 0 and source[it["id"]][0] > 0 and it["id"] not in OFF_EXCHANGE}
+    for i, v in ordered(items, source, listed).items():
+        source[i] = (v, "ordered")
 
-    rows, values, moved, counts = [], {}, [], {"set": 0, "2009": 0, "OSRS": 0, "tied": 0, "kept": 0}
+    rows, values, moved, counts = [], {}, [], {"set": 0, "2009": 0, "OSRS": 0, "tied": 0, "ordered": 0, "kept": 0}
     for it in items:
         # engineValue: the engine's own value when the dump already carries a remap
         i, name, old = it["id"], it.get("name") or "", int(it.get("engineValue", it.get("value")) or 0)
@@ -213,7 +250,7 @@ def main() -> None:
     report = [
         f"# Item value remap {VERSION}", "",
         f"Sources, in order: set by hand (SET), 2009 GE price (`{a.wiki}`), today's OSRS GE price (`{a.osrs}`, id and name both match), the engine's value.", "",
-        f"Items: {sum(counts.values()):,}. Set: {counts['set']:,}. From 2009: {counts['2009']:,}. From OSRS: {counts['OSRS']:,}. Tied to their parts: {counts['tied']:,}. Kept: {counts['kept']:,}. Changed: {len(values):,}.", "",
+        f"Items: {sum(counts.values()):,}. Set: {counts['set']:,}. From 2009: {counts['2009']:,}. From OSRS: {counts['OSRS']:,}. Tied to their parts: {counts['tied']:,}. Ordered among their variants: {counts['ordered']:,}. Kept: {counts['kept']:,}. Changed: {len(values):,}.", "",
         f"Shops sell at the store price, the old value (up to 130% when their stock is low), and buy at high alchemy (60%) or low alchemy (40%) of it, at most {PAYOUT_CAP:,} gp an item, as alchemy pays."
         f" GE bots: an item some shop stocks sells at {ASK}x the greater of the value and the shop's price and is bought at {BID}x the lesser;"
         f" any other item sells from the bots' stock at the guide (the value) and is bought at {BID}x the guide, up to ~200,000 gp of it an hour (at least 1 an hour);"

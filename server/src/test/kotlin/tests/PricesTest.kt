@@ -54,7 +54,7 @@ import java.util.concurrent.CompletableFuture
         val def = ItemDefinition.forId(Items.LOBSTER_379)
         assertEquals(mapOf("id" to Items.LOBSTER_379, "name" to "Lobster", "guide" to 200, "botBuy" to BotMarket.buys(Items.LOBSTER_379, 200, true),
             "botSell" to BotMarket.sells(Items.LOBSTER_379, 200, true, 0), "highAlch" to def.getAlchemyValue(true), "lowAlch" to def.getAlchemyValue(false),
-            "ask" to 300, "bid" to 150, "batch" to false, "tradeable" to true), lobster)
+            "ask" to 300, "bid" to 150, "tradeable" to true), lobster)
         assertEquals(Items.LOBSTER_380, noted["id"]); assertEquals(200, noted["guide"], "a note is priced as its item")
         assertEquals(null, shark["ask"]); assertEquals(null, shark["bid"])
 
@@ -142,7 +142,7 @@ import java.util.concurrent.CompletableFuture
         val bare = JSONValue.parse(URL("http://127.0.0.1:${Mcp.port}/api/prices").readText()) as Map<*, *>
         assertEquals(900L, bare["385"], "bare /api/prices stays {\"<id>\": guide}")
         val q = JSONValue.parse(URL("http://127.0.0.1:${Mcp.port}/api/prices?category=Fish&category=Members&sort=margin").readText()) as Map<*, *>
-        assertEquals(1L, q["total"]); assertEquals(setOf("id", "name", "guide", "botBuy", "botSell", "highAlch", "categories", "batch", "margin"),
+        assertEquals(1L, q["total"]); assertEquals(setOf("id", "name", "guide", "botBuy", "botSell", "highAlch", "categories", "margin"),
             ((q["items"] as List<*>).single() as Map<*, *>).keys)
         val cats = JSONValue.parse(URL("http://127.0.0.1:${Mcp.port}/api/prices/categories").readText()) as Map<*, *>
         assertEquals("Fish", ((cats["categories"] as List<*>).first() as Map<*, *>)["name"])
