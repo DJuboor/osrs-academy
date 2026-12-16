@@ -5,6 +5,7 @@ import core.game.world.map.Location
 import core.game.world.map.Region
 import core.game.world.map.RegionChunk
 import core.game.world.map.RegionManager
+import core.net.packet.IoBuffer
 import core.net.packet.PacketRepository
 import core.net.packet.context.ClearChunkContext
 import core.net.packet.out.ClearRegionChunk
@@ -26,7 +27,7 @@ object MapChunkRenderer {
      */
     @JvmStatic
     @JvmOverloads
-    fun render(player: Player, send: Boolean = true) {
+    fun render(player: Player, send: Boolean = true, built: List<IoBuffer>? = null) {
         val last = player.playerFlags.lastViewport
         val anchor = player.playerFlags.lastSceneGraph ?: player.location
         val center = Location.create(anchor.x, anchor.y, player.location.z) // z is correct, the client does not tear down the build area on z scene transitions (and WalkingQueue.java similarly does not invalidate the scene graph on z transitions, only on x/y transitions)
@@ -40,7 +41,10 @@ object MapChunkRenderer {
         val kept = flags.viewRegions
         val epoch = RegionManager.regionEpoch(center.x - VIEW_TILES, center.y - VIEW_TILES, center.x + VIEW_TILES + 7, center.y + VIEW_TILES + 7)
         if (kept != null && center == flags.viewCenter && epoch == flags.viewEpoch) {
-            if (send && kept.any { it.flaggedChunks > 0 }) for (row in last) for (chunk in row) chunk?.update(player) // academy: nothing to send from regions with no flagged chunk
+            if (send && kept.any { it.flaggedChunks > 0 }) { // academy: nothing to send from regions with no flagged chunk
+                if (built != null) for (packet in built) player.session.write(packet)
+                else for (row in last) for (chunk in row) chunk?.update(player)
+            }
             for (region in kept) if (!region.isActive) region.flagActive()
             return
         }
@@ -104,5 +108,29 @@ object MapChunkRenderer {
         flags.viewRegions = currentRegions
         flags.viewCenter = center
         flags.viewEpoch = epoch
+    }
+
+    /** Tests: the still views' chunk updates built ahead ([built]), or each sent as [render] comes to it. */
+    @JvmStatic var ahead = true
+
+    /**
+     * academy: what [render] sends [player] from a still view, built ahead on the render's threads (RenderPass.end): its
+     * chunks' update packets in the order [render] writes them; null where the view is not still (a rebuild, with its
+     * clears and full chunks, is [render]'s on the game thread). Reads only. [render] takes them only while no chunk's
+     * flags changed since (RegionChunk.flagChanges) and the view is still still, so they are the packets it would build.
+     */
+    @JvmStatic
+    fun built(player: Player): List<IoBuffer>? {
+        if (!ahead) return null
+        val flags = player.playerFlags
+        val kept = flags.viewRegions ?: return null
+        val anchor = flags.lastSceneGraph ?: player.location
+        if (Location.create(anchor.x, anchor.y, player.location.z) != flags.viewCenter) return null
+        val epoch = RegionManager.regionEpoch(anchor.x - VIEW_TILES, anchor.y - VIEW_TILES, anchor.x + VIEW_TILES + 7, anchor.y + VIEW_TILES + 7)
+        if (epoch != flags.viewEpoch) return null
+        if (kept.none { it.flaggedChunks > 0 }) return emptyList()
+        val out = ArrayList<IoBuffer>()
+        for (row in flags.lastViewport) for (chunk in row) chunk?.updatePacket(player)?.let { out += it }
+        return out
     }
 }

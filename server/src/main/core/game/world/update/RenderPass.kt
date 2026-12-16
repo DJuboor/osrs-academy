@@ -12,7 +12,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * queued player's player and NPC update packets on a fixed pool (each packet reads the tick's state, writes only its
  * own player's RenderInfo, and shares the other entities' blocks through UpdateMasks.writeShared), then, on the game
  * thread and in the players' order, sends them and renders each player's map chunks, as Player.update did one player
- * at a time (185 ms of a 296 ms tick at 1,250 people on a 4-core host, all on the game thread).
+ * at a time (185 ms of a 296 ms tick at 1,250 people on a 4-core host, all on the game thread). A still view's chunk
+ * updates are built with them (MapChunkRenderer.built) and sent in its turn.
  */
 object RenderPass {
     /** The threads that build a render's packets, the game thread one of them: the host's cores (a bench sets fewer). */
@@ -58,10 +59,15 @@ object RenderPass {
         val n = players.size
         val playerUpdates = arrayOfNulls<IoBuffer>(n)
         val npcUpdates = arrayOfNulls<IoBuffer>(n)
+        val chunkUpdates = arrayOfNulls<List<IoBuffer>>(n)
         val failed = arrayOfNulls<Throwable>(n)
+        val flagChanges = core.game.world.map.RegionChunk.flagChanges
         platform.live.TickTimes.part("render_build") { forEach(n) { i ->
             try {
-                if (!headless[i]) playerUpdates[i] = PlayerRenderer.build(players[i])
+                if (!headless[i]) {
+                    playerUpdates[i] = PlayerRenderer.build(players[i])
+                    chunkUpdates[i] = MapChunkRenderer.built(players[i]) // a still view's chunk updates, sent below in its turn
+                }
                 npcUpdates[i] = NPCRenderer.build(players[i])
             } catch (t: Throwable) {
                 failed[i] = t
@@ -74,16 +80,17 @@ object RenderPass {
                 error.printStackTrace()
                 continue
             }
-            send(players[i], headless[i], playerUpdates[i], npcUpdates[i]!!)
+            // the chunk updates built above, while no chunk's flags changed since (a send before this one may wake a region)
+            send(players[i], headless[i], playerUpdates[i], npcUpdates[i]!!, chunkUpdates[i]?.takeIf { core.game.world.map.RegionChunk.flagChanges == flagChanges })
         } } // academy: render_build on all cores, render_send on the game thread (TickTimes' parts, on /metrics)
         players.clear()
         headless.clear()
     }
 
-    private fun send(player: Player, undrawn: Boolean, playerUpdate: IoBuffer?, npcUpdate: IoBuffer) {
+    private fun send(player: Player, undrawn: Boolean, playerUpdate: IoBuffer?, npcUpdate: IoBuffer, chunkUpdates: List<IoBuffer>? = null) {
         if (playerUpdate != null) player.session.write(playerUpdate)
         player.session.write(npcUpdate)
-        MapChunkRenderer.render(player, !undrawn)
+        MapChunkRenderer.render(player, !undrawn, chunkUpdates)
         platform.live.Watch.render(player) // academy: the clients watching it, after its chunks (a new one's snapshot holds this tick's)
     }
 

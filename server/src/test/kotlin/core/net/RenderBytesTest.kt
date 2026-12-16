@@ -182,6 +182,50 @@ class RenderBytesTest {
         }
     }
 
+    /**
+     * Still views' chunk updates built on the render's threads (MapChunkRenderer.built) are the packets each player is
+     * sent when its render comes to them one at a time: a crowd mostly standing, some stepping (their views rebuilt), with
+     * ground items put down and taken up about them every tick, some dropped by one of them (whose own drop it is not
+     * sent). Each tick, what is built ahead for each still view is the chunk updates it is then sent, renders one by one
+     * and renders that take what was built alike.
+     */
+    @Test fun stillViewsChunkUpdatesBuiltAheadAreTheOnesSentOneByOne() {
+        core.game.world.map.RegionChunk.dirtyListener = core.game.world.update.ChunkUpdateTracker
+        val rnd = Random(3)
+        val ps = (0 until 40).map { i -> TestUtils.getMockPlayer("rbchunk$i").also { it.location = west.transform(rnd.nextInt(24), rnd.nextInt(24), 0) } }
+        var compared = 0
+        try {
+            repeat(60) { tick ->
+                for (p in ps) if (rnd.nextInt(10) == 0) { p.walkingQueue.reset(); p.walkingQueue.addPath(p.location.x + rnd.nextInt(-9, 10), p.location.y + rnd.nextInt(-9, 10)); p.walkingQueue.update() }
+                repeat(rnd.nextInt(1, 6)) {
+                    val spot = west.transform(rnd.nextInt(-20, 44), rnd.nextInt(-20, 44), 0)
+                    val dropper = if (rnd.nextBoolean()) ps.random(rnd) else null
+                    val item = if (dropper != null) core.game.node.item.GroundItem(core.game.node.item.Item(995, rnd.nextInt(1, 100)), spot, dropper) else core.game.node.item.GroundItem(core.game.node.item.Item(1511), spot)
+                    val type = if (rnd.nextBoolean()) core.game.world.update.flag.chunk.ItemUpdateFlag.CONSTRUCT_TYPE else core.game.world.update.flag.chunk.ItemUpdateFlag.REMOVE_TYPE
+                    spot.chunk.flag(core.game.world.update.flag.chunk.ItemUpdateFlag(item, type))
+                }
+                ps.forEach { (it.session as MockSession).clear() }
+                val built = ps.map { core.game.world.update.MapChunkRenderer.built(it)?.map { b -> b.array().copyOf(b.readableBytes()).toList() } }
+                core.game.world.update.MapChunkRenderer.ahead = tick % 2 == 0 // the render takes them on even ticks, builds its own on odd
+                RenderPass.begin()
+                ps.forEach { RenderPass.add(it, false) }
+                RenderPass.end()
+                core.game.world.update.MapChunkRenderer.ahead = true
+                if (tick >= 5) for ((i, p) in ps.withIndex()) { // the first ticks load the regions about them, which rebuilds views
+                    val want = built[i]?.takeIf { it.isNotEmpty() } ?: continue
+                    assertEquals(want, (p.session as MockSession).getPacketsWithOpcode(230).map { it.toList() }, "tick $tick: ${p.name}'s chunk updates")
+                    compared++
+                }
+                ps.forEach { it.reset() }
+                core.game.world.update.ChunkUpdateTracker.resetAll()
+            }
+        } finally {
+            ps.forEach { it.close() }
+            core.game.world.update.MapChunkRenderer.ahead = true
+        }
+        assert(compared > 300) { "still views with chunk updates built ahead ($compared)" }
+    }
+
     /** A tick's end, its resets on all cores (UpdateSequence.end), clears every player's and NPC's flags and sends each
      *  player whose hitpoints changed one hitpoints update. */
     @Test fun aTicksEndResetsEveryoneOnAllCores() {
