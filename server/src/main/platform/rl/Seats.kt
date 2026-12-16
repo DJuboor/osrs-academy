@@ -125,7 +125,7 @@ object Seats {
             "competence" to competence(bot.profile.competence), "rl" to rl(bot, game), "policy" to policy(bot), "role" to bot.profile.role,
             "foe" to foe.username, "person" to !foe.isArtificial, "foe_competence" to them?.let { competence(it.profile.competence) },
             "foe_rl" to them?.let { rl(it, game) }, "won" to won, "tick_ms" to core.ServerConstants.TICK_MS))
-        ids.remove(bot.player)?.let { id -> if (logging) post("/end", linkedMapOf("seat" to id, "won" to won, "game" to game,
+        ids.remove(bot.player)?.let { id -> if (logging) post("/end", linkedMapOf("seat" to id, "world" to WORLD, "won" to won, "game" to game,
             "opp" to opp(foe, game), "foe_competence" to them?.let { competence(it.profile.competence) }, "tick" to GameWorld.ticks)) }
         write(line)
     }
@@ -135,7 +135,7 @@ object Seats {
     fun result(game: String, bot: MinigameBot, space: String, outcome: Map<String, Any?>) {
         val line = linkedMapOf<String, Any?>("tick" to GameWorld.ticks, "game" to game, "bot" to bot.name, "competence" to competence(bot.profile.competence),
             "rl" to true, "policy" to space, "tick_ms" to core.ServerConstants.TICK_MS) + outcome
-        ids.remove(bot.player)?.let { id -> if (logging) post("/end", linkedMapOf<String, Any?>("seat" to id, "game" to game) + outcome) }
+        ids.remove(bot.player)?.let { id -> if (logging) post("/end", linkedMapOf<String, Any?>("seat" to id, "world" to WORLD, "game" to game) + outcome) }
         write(org.json.simple.JSONValue.toJSONString(line))
     }
 
@@ -155,6 +155,9 @@ object Seats {
     const val SHADOW_HOLD = 8
 
     private val TASK by lazy { Episodes.task("duel_macro_mixed") }
+    /** This world's id, sent with every row and end: seat ids count from 1 in each world, so a server that several worlds
+     *  share keys its seats' queues and episodes by both. */
+    private val WORLD by lazy { GameWorld.settings?.worldId ?: 0 }
 
     /** A seated bot, or a person's character its own AI handed over ([bot] null: [seatPerson]): a duel's (its foe, side,
      *  episode and rules) or a minigame's whole play ([play]; no foe or side). */
@@ -433,7 +436,7 @@ object Seats {
                 scripted++; s.did = if (s.fresh) "new" else "scripted"; if (!s.shadow) s.fallback()
             }
             if (!up) continue
-            val row = linkedMapOf<String, Any?>("seat" to s.id, "policy" to (play?.space ?: s.bot?.let { policy(it) } ?: PERSON), "new" to s.fresh, "did" to s.did,
+            val row = linkedMapOf<String, Any?>("seat" to s.id, "world" to WORLD, "policy" to (play?.space ?: s.bot?.let { policy(it) } ?: PERSON), "new" to s.fresh, "did" to s.did,
                 "obs" to obs, "mask" to mask, "privileged" to priv)
             if (play != null) row["space"] = play.space
             // a seat whose foe plays a Bench bot is evaluation only: its rows never reach the live log a training arm reads

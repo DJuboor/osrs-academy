@@ -358,6 +358,7 @@ def test_a_host_without_the_rl_pool_serves_the_policy_from_the_image(tmp_path):
     profiles = env["COMPOSE_PROFILES"].split(",")
     assert "rl-seats" in profiles and "rl-fight" in profiles and "seats" not in profiles
     assert env["FIGHT_TOKENS"] == "--token 7796=/tmp/token --token 7795=/tmp/token" and env["SEATS_BIND"] == "127.0.0.1"
+    assert "FIGHT_LOG" not in env  # none of its worlds keeps its play (rl_log_live)
     assert env["SEATS_POLICIES"] == "--policy default=model --game stealingcreation=model"
     # and the host's worlds ask both by name on their networks, the other machine's at the address
     express, trial = keys(config.render(c, "express")), keys(config.render(c, "trial"))
@@ -388,6 +389,10 @@ def test_a_host_without_the_rl_pool_serves_the_policy_from_the_image(tmp_path):
     profiles = env["COMPOSE_PROFILES"].split(",")
     assert {"seats", "rl-fight"} <= set(profiles) and "fight" not in profiles and "rl-seats" not in profiles
     assert env["FIGHT_TOKENS"] == "--token 7796=/tmp/token"
+    # and a dev world among them has its fights kept for training, in the live folder the fight server may write
+    c2 = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  dev: {id: 7, rl_members: true}\n")
+    assert config.services_env(c2)["FIGHT_LOG"] == "--log-dir /live" and "${FIGHT_LOG:-}" in svc["rlfight"]["command"][-1]
+    assert "${DATA_DIR}/rl-runs/live:/live" in svc["rlfight"]["volumes"]
     assert config.rl_files(c) == [f"{run}/manifest.json", f"{run}/checkpoints/{unit}.pt"] and config.get(c, "rl_image") == ""
     assert "fight" not in svc
     # and no world asking: no fight server, nothing copied

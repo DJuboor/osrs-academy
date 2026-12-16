@@ -717,6 +717,9 @@ def services_env(c: dict) -> dict:
                                                      ("bridge", away), ("tls", c["domain"])) if on),
         # the fight server's worlds, each by its agent port, with the host's research token (services.yml rlfight)
         **({"FIGHT_TOKENS": " ".join(f"--token {p}=/tmp/token" for p in fights)} if fights else {}),
+        # its fights kept for training (rs_rl.livelog, <data_dir>/rl-runs/live) where one of its worlds asks (rl_log_live)
+        **({"FIGHT_LOG": "--log-dir /live"} if any(str(table(c, w).get("rl_log_live")).lower() == "true" for w in c["worlds"]
+                                                    if 7790 + c["worlds"][w]["id"] in fights) else {}),
         # the champions' wall (services.yml rlarena): the world it stands in, by name on its network, and its run's folder
         **({"WALL_URL": inside_url(c, c["rl_wall"]), "WALL_RUN": c["rl_wall_run"]} if c["rl_wall"] and image else {}),
         # the house's Bench bots (services.yml ladderbots): the world whose Ladder they play, by name on its network

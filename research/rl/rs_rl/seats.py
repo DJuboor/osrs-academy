@@ -1,8 +1,8 @@
 """The seat server (R40): every RL-driven bot's step of a tick, a call a checkpoint, on the CPU.
 
 A world with `rl_seats_url` set (platform.rl.Seats) sends, once a tick, every seated bot's row in duel_macro's space
-(POST /act, Env.packAll's binary layout: a u32 count N, a u32 length and that much JSON, a list of N {seat, policy,
-new}; then N rows of float32, the observation's entries in the contract's order and the privileged block; then N rows
+(POST /act, Env.packAll's binary layout: a u32 count N, a u32 length and that much JSON, a list of N {seat, world, policy,
+new}, a seat keyed by its world's id and its own; then N rows of float32, the observation's entries in the contract's order and the privileged block; then N rows
 of int8 masks) and gets each row's act back as JSON ({"acts": [[...] or null, ...], "ms": ...}) before the tick ends.
 A row's `policy` is a key "<kit>:<tier>" (main:novice ... main:champion, and the pure's, tribrid's and NH's): with --wall,
 the tiers the live wall stands in each kit, picked as the wall picks them (arena.wall_tiers over its own arena arguments:
@@ -18,7 +18,7 @@ way. A seat's `new` starts that queue over (a new fight).
 Live play as training data (--log-dir, rs_rl.livelog): a row whose meta says `log` (its world's rl_log_live, on for the dev world) is
 kept with its seat's episode (the observation flat, the privileged block, the mask, the act, the fate of the act before
 as the world tells it: policy, start, late, null or scripted), its first row's meta (game, opponent kind, both sides' gear,
-tick and clicks) and the checkpoint; POST /end {seat, ...outcome} writes it, as does a new fight on the seat (outcome
+tick and clicks) and the checkpoint; POST /end {seat, world, ...outcome} writes it, as does a new fight on the seat (outcome
 null), FORGET batches without it, or MAX_STEPS. Written off the request's thread, so a tick's answer never waits on a disk.
 
 A minigame's whole play (R40/R41: a Group Finder place filled by RL, platform.rl.Seats.Play; L9: a person's character its
@@ -77,6 +77,12 @@ MODEL = "model"  # a checkpoint named so: fight.json's one model
 GAMES = {"stealingcreation": "sc"}  # a minigame's space: its entry in fight.json's targets
 
 
+def seat_of(m: dict) -> tuple[int, int]:
+    """A row's (or an end's) seat as the server keys it: its world's id and the seat's. Seat ids count from 1 in each
+    world, so two worlds on one server share none of their queues or episodes; a row without a world is world 0's."""
+    return int(m.get("world") or 0), int(m["seat"])
+
+
 class Policy:
     """One checkpoint as (obs, mask, the rows' clicks on their way) -> acts: a macro net, or the combat network (an
     entity checkpoint, through rs_rl.unified's mapping), on [device]."""
@@ -122,14 +128,14 @@ class Seats:
 
     def __init__(self, policies: dict[str, Policy], contract: dict, live: LiveLog | None = None):
         self.policies, self.contract, self.live = policies, contract, live
-        self.episodes: dict[int, Episode] = {}  # a logged seat's fight so far
+        self.episodes: dict[tuple[int, int], Episode] = {}  # a logged seat's fight so far, by (world, seat)
         self.writer = ThreadPoolExecutor(1)  # episodes to disk off the request's thread
         self.lay = Layout(contract)
         self.task = contract.get("task", {}).get("name", TASK)
         self.width = sum(s for _, _, s in self.lay.masks)  # a row's int8 masks
         self.heads = [h["n"] for h in contract["actions"]["heads"]]
-        self.queues: dict[int, list[np.ndarray]] = {}
-        self.seen: dict[int, int] = {}
+        self.queues: dict[tuple[int, int], list[np.ndarray]] = {}
+        self.seen: dict[tuple[int, int], int] = {}
         self.batches = self.rows = 0
         self.ms: deque[float] = deque(maxlen=2000)
         self.lock = threading.Lock()
@@ -166,7 +172,7 @@ class Seats:
         with self.lock:
             self.batches += 1
             for r, m in enumerate(meta):
-                seat = int(m["seat"])
+                seat = seat_of(m)
                 if m.get("new") or seat not in self.queues:
                     self.queues[seat] = []
                     if m.get("new") and seat in self.episodes:
@@ -177,7 +183,7 @@ class Seats:
                 if (pol := self.policies.get(str(m.get("policy")), self.policies.get(DEFAULT))) is not None:
                     by.setdefault(id(pol), (pol, []))[1].append(r)
             for pol, rows in by.values():
-                seats = [int(meta[r]["seat"]) for r in rows]
+                seats = [seat_of(meta[r]) for r in rows]
                 react = Reaction(len(rows), self.heads, max(3, DELAY), np.random.default_rng(), fixed=DELAY)
                 react.queue = [self.queues[s] for s in seats]
                 acts = pol({k: v[rows] for k, v in obs.items()}, {k: v[rows] for k, v in mask.items()}, react)
@@ -202,7 +208,7 @@ class Seats:
             return
         x, mk = flat(self.contract, {k: v[rows] for k, v in obs.items()}, {k: v[rows] for k, v in mask.items()})
         for i, r in enumerate(rows):
-            m, seat = meta[r], int(meta[r]["seat"])
+            m, seat = meta[r], seat_of(meta[r])
             ep = self.episodes.get(seat)
             if ep is None:
                 pol = self.policies.get(str(m.get("policy")))
@@ -214,7 +220,7 @@ class Seats:
             if len(ep) >= MAX_STEPS:
                 self.finish(seat, None)
 
-    def finish(self, seat: int, outcome: dict | None) -> None:
+    def finish(self, seat: tuple[int, int], outcome: dict | None) -> None:
         """[seat]'s episode written with its [outcome], off this thread (under the lock)."""
         ep = self.episodes.pop(seat, None)
         if ep is not None and self.live is not None:
@@ -223,7 +229,7 @@ class Seats:
     def end(self, body: dict) -> None:
         """A world's word that [body]'s seat's fight is over (POST /end): its episode written with that outcome."""
         with self.lock:
-            self.finish(int(body["seat"]), {k: v for k, v in body.items() if k != "seat"})
+            self.finish(seat_of(body), {k: v for k, v in body.items() if k not in ("seat", "world")})
 
     def status(self) -> dict:
         ms = np.asarray(self.ms) if self.ms else np.zeros(1)
@@ -282,7 +288,7 @@ class Router:
     def end(self, body: dict) -> None:
         """A seat's end (POST /end) to the space whose episode it is."""
         for seats in self.spaces.values():
-            if int(body["seat"]) in seats.episodes:
+            if seat_of(body) in seats.episodes:
                 seats.end(body)
 
     def status(self) -> dict:
