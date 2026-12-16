@@ -633,13 +633,15 @@ if (page === 'hiscores') hiscores();
 
 
 // ---- hover cards: an element marked data-tip shows its .tip (or the attribute's own text) as a small panel at once, on
-// hover, focus or a tap, kept open while the pointer is on the card so its links can be followed ----
+// hover, focus or a tap, kept open while the pointer is on the card so its links can be followed; a card with a link (a
+// rating's Watch) stays a moment while the pointer crosses other cells on its way there ----
 const tipCard = document.createElement('div');
 tipCard.className = 'tipcard';
 tipCard.setAttribute('role', 'tooltip');
 tipCard.hidden = true;
 document.body.append(tipCard);
 let tipFor = null, tipTimer = 0;
+const TIP_GRACE = 400;  // ms a card with a link waits before another element's card takes its place
 function showTip(el) {
     clearTimeout(tipTimer);
     if (tipFor === el) return;
@@ -653,6 +655,7 @@ function showTip(el) {
     const y = r.bottom + 6 + h > innerHeight - 8 && r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6;
     tipCard.style.left = `${x + scrollX}px`;
     tipCard.style.top = `${y + scrollY}px`;
+    tipCard.classList.toggle('up', y < r.top);
 }
 const hideTip = (now = false) => {
     clearTimeout(tipTimer);
@@ -662,7 +665,11 @@ const hideTip = (now = false) => {
 document.addEventListener('pointerover', e => {
     if (tipCard.contains(e.target)) return clearTimeout(tipTimer);
     const el = e.target.closest('[data-tip]');
-    if (el) showTip(el); else if (tipFor) hideTip();
+    if (el && el === tipFor) return clearTimeout(tipTimer);
+    if (tipFor && tipCard.querySelector('a')) {
+        clearTimeout(tipTimer);
+        tipTimer = setTimeout(() => el ? showTip(el) : hideTip(true), TIP_GRACE);
+    } else if (el) showTip(el); else if (tipFor) hideTip();
 });
 document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); else if (!tipCard.contains(e.target)) hideTip(true); });
 addEventListener('scroll', () => tipFor && hideTip(true), { capture: true, passive: true });

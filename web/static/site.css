@@ -317,6 +317,9 @@ th[data-sort][aria-sort="ascending"]::after { content: "\25B4"; }
 .tipcard b { display: block; color: var(--yellow); font-weight: 400; }
 .tipcard span { display: block; }
 .tipcard a { display: inline-block; margin-top: 4px; font-weight: 700; }
+/* the gap between a card and its element is the card's own, so the pointer stays on it on the way to a link */
+.tipcard::before { content: ""; position: absolute; left: -2px; right: -2px; top: -10px; height: 10px; }
+.tipcard.up::before { top: auto; bottom: -10px; }
 .logo { display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -2px; border-radius: 50%; background: #6b6453; }
 img.logo { border-radius: 0; background: none; }
 .logo.rl { background: var(--cyan); }
