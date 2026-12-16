@@ -1,6 +1,8 @@
 package content
 
+import MockSession
 import TestUtils
+import content.diary.DiaryJournal
 import content.minigame.dungeoneering.DaemonheimTasks
 import content.minigame.dungeoneering.DaemonheimTasks.Task
 import content.minigame.dungeoneering.Dg
@@ -11,8 +13,12 @@ import content.minigame.dungeoneering.DungeonSettings
 import content.minigame.dungeoneering.DungeonSize
 import content.minigame.dungeoneering.Dungeoneering
 import content.minigame.dungeoneering.HardMode
+import content.minigame.dungeoneering.KinshipListeners
 import content.minigame.dungeoneering.Monsters
 import content.minigame.dungeoneering.Provisions
+import content.minigame.dungeoneering.ThokDialogue
+import core.api.openDialogue
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
 import core.game.node.entity.skill.Skills
@@ -123,5 +129,42 @@ class DaemonheimTasksTest {
         assertFalse(DaemonheimTasks.canCollectRunes(p)) // once a dungeon
         assertTrue(DaemonheimTasks.freeDeath(p))
         assertFalse(DaemonheimTasks.freeDeath(p)) // once a day
+    }
+
+    /** What the world sent [p]'s client (its interface texts) while [act] ran. */
+    private fun sent(p: Player, act: () -> Unit): List<String> {
+        val session = p.details.session as MockSession
+        core.net.packet.PacketWriteQueue.flush(); session.clear()
+        act()
+        core.net.packet.PacketWriteQueue.flush()
+        return session.getPacketsWithOpcode(171).map { String(it, Charsets.ISO_8859_1) }
+    }
+
+    @Test fun the_achievement_diary_tab_lists_daemonheim_and_opens_its_journal() {
+        val p = dungeoneer("tab")
+        DaemonheimTasks.complete(p, Task.LONE)
+        val tab = sent(p) { DiaryJournal.openTab(p) }
+        assertTrue(tab.any { it.contains("Daemonheim|1|1|28|1/11|0/7|0/6|0/4") }, "its row, started, a count per set")
+        val journal = sent(p) { assertTrue(DiaryJournal.click(p, DiaryJournal.TAB, DiaryJournal.TAB_DAEMONHEIM)) }
+        assertEquals(DiaryJournal.JOURNAL, p.interfaceManager.opened?.id)
+        assertTrue(journal.any { it.contains("Achievement Diary - Daemonheim") })
+        assertTrue(journal.any { it.contains("t|<str>The Lone Dungeoneer: Complete a dungeon solo.") })
+        assertTrue(journal.any { it.contains("Reward: Daemonheim aura tier 1, an experience lamp (2,000 XP in a skill at level 24 or more)") })
+        val summary = DiaryJournal.summary(p).split("|")
+        assertEquals(DiaryJournal.AREAS.sumOf { t -> t.achievements.indices.sumOf { t.getAchievements(it).size } } + 28, summary[7].toInt(), "the summary counts its tasks")
+    }
+
+    @Test fun thok_grants_the_tier_of_a_finished_set() {
+        val p = dungeoneer("thok")
+        Task.values().filter { it.set == 0 }.forEach { DaemonheimTasks.complete(p, it) }
+        assertTrue(DaemonheimTasks.lines(p).contains("l|<col=8A0808>Claim it from Thok."))
+        openDialogue(p, ThokDialogue(), NPC(KinshipListeners.THOK))
+        p.dialogueInterpreter.handle(0, 1) // past his greeting
+        p.dialogueInterpreter.handle(0, 5) // "Daemonheim Tasks."
+        p.dialogueInterpreter.handle(0, 1) // past his line
+        p.dialogueInterpreter.handle(0, 3) // "I've finished a set."
+        assertEquals(1, DaemonheimTasks.aura(p))
+        assertTrue(DaemonheimTasks.lines(p).contains("l|<col=006000>Claimed."))
+        assertTrue(DaemonheimTasks.tabRow(p).startsWith("Daemonheim|1|11|28|11/11|"))
     }
 }

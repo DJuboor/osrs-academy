@@ -10,6 +10,7 @@ import core.game.node.entity.player.link.diary.AchievementDiary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.entity.skill.Skills
+import content.minigame.dungeoneering.DaemonheimTasks
 import content.system.CollectionLog
 import content.system.CollectionLogInterface
 import platform.scaling.Telemetry
@@ -19,8 +20,9 @@ import org.rs09.consts.Components
  * OSRS's Achievement Diary windows, drawn by the client (the client's AcademyDiary) from texts the world sends:
  *  - the quest tab's other two pages (530's 259), under OSRS's three tabs (Character Summary, Quest List, Achievement
  *    Diaries): the Character Summary (levels, experience, quests, diary tasks, collection log slots and time played;
- *    its Collections Logged box opens the collection log) and the diary list, one row per area, its name coloured by
- *    progress (red not started, yellow started, green done), its done/total count and a bar per tier;
+ *    its Collections Logged box opens the collection log) and the diary list, one row per area and one for the
+ *    Daemonheim Tasks, its name coloured by progress (red not started, yellow started, green done), its done/total
+ *    count and a bar per tier;
  *  - the journal, on the journal scroll (275) as 2009's and OSRS's is: the area's name, then each tier's heading with
  *    its count, its tasks, a paragraph each (done ones struck through, open ones followed by what they need in
  *    brackets, met parts struck through and unmet ones red, as RuneLite's Diary Requirements shows them), and the
@@ -43,6 +45,8 @@ object DiaryJournal {
     const val PAGE = 57 // which page shows: "summary" or "diaries"
     const val BOX_QUESTS = 58 // the summary's Quests Completed box: to the quest list
     const val BOX_DIARIES = 59 // the summary's Achievements Completed box: to the diary list
+    const val TAB_DAEMONHEIM = 60 // the Daemonheim Tasks' row, "Open", last in the list
+    const val TAB_DAEMONHEIM_DATA = 61 // its row text
 
     /** 274: the Character Summary tab the client adds to the quest list (its Achievement Diaries tab is 530's own button 3). */
     const val QUEST_SUMMARY = 167
@@ -59,12 +63,14 @@ object DiaryJournal {
      */
     const val WRAP = 311
 
-    /** The areas in the list's order: OSRS lists its diaries alphabetically. */
+    /** The areas in the list's order: OSRS lists its diaries alphabetically. The Daemonheim Tasks ([DaemonheimTasks]) follow them, as
+     *  2013's Tasks listed them beside the area diaries. */
     val AREAS = listOf(DiaryType.FALADOR, DiaryType.FREMENNIK, DiaryType.KARAMJA, DiaryType.LUMBRIDGE, DiaryType.SEERS_VILLAGE, DiaryType.VARROCK)
 
     private const val OPEN = "academy:diary-journal"
     // on the scroll: 2009's diary colours for not started, started and done, and RuneLite's for a requirement
     private val STATUS = arrayOf("<col=8A0808>", "<col=F7FE2E>", "<col=3ADF00>")
+    fun status(done: Int, total: Int) = STATUS[if (done == total) 2 else if (done > 0) 1 else 0]
     private const val BLUE = "<col=000080>"
     private const val UNMET = "<col=800000>"
     private const val BRACKET = "<col=ffffff>"
@@ -83,6 +89,7 @@ object DiaryJournal {
         val summary = player.getAttribute(SUMMARY, false)
         sendString(player, if (summary) "summary" else "diaries", TAB, PAGE)
         AREAS.forEachIndexed { i, type -> sendString(player, tabRow(player, type), TAB, TAB_DATA + i) }
+        sendString(player, DaemonheimTasks.tabRow(player), TAB, TAB_DAEMONHEIM_DATA)
         if (summary) sendString(player, summary(player), TAB, SUMMARY_DATA)
     }
 
@@ -92,8 +99,9 @@ object DiaryJournal {
      */
     fun summary(player: Player): String {
         val quests = QuestRepository.getQuests().values
-        val tasks = AREAS.sumOf { type -> type.achievements.indices.sumOf { type.getAchievements(it).size } }
-        val tasksDone = AREAS.sumOf { type -> val diary = player.achievementDiaryManager.getDiary(type); type.achievements.indices.sumOf { done(diary, it) } }
+        val tasks = AREAS.sumOf { type -> type.achievements.indices.sumOf { type.getAchievements(it).size } } + DaemonheimTasks.Task.values().size
+        val tasksDone = AREAS.sumOf { type -> val diary = player.achievementDiaryManager.getDiary(type); type.achievements.indices.sumOf { done(diary, it) } } +
+            DaemonheimTasks.done(player).size
         val (logged, slots) = CollectionLog.total(player)
         return listOf(player.username, player.properties.currentCombatLevel, player.skills.totalLevel, player.skills.totalXp,
             quests.count { it.getStage(player) >= 100 }, quests.size, tasksDone, tasks, logged, slots, Telemetry.played(player)).joinToString("|")
@@ -142,7 +150,6 @@ object DiaryJournal {
     /** The journal's paragraphs, top to bottom, one to each line of the scroll (see [WRAP] for their kinds). */
     fun lines(player: Player, type: DiaryType): List<String> {
         val diary = player.achievementDiaryManager.getDiary(type)
-        fun status(done: Int, total: Int) = STATUS[if (done == total) 2 else if (done > 0) 1 else 0]
         val out = ArrayList<String>()
         val all = type.achievements.indices.sumOf { type.getAchievements(it).size }
         out += "h|" + status(type.achievements.indices.sumOf { done(diary, it) }, all) + heading(type)
@@ -213,6 +220,7 @@ object DiaryJournal {
             iface == TAB && (button == TAB_DIARIES || button == BOX_DIARIES) -> openTab(player)
             iface == TAB && button == TAB_COLLECTIONS -> CollectionLogInterface.open(player)
             iface == TAB && button in TAB_AREA until TAB_AREA + AREAS.size -> open(player, AREAS[button - TAB_AREA])
+            iface == TAB && button == TAB_DAEMONHEIM -> DaemonheimTasks.journal(player)
             else -> return false
         }
         return true

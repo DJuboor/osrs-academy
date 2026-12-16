@@ -1245,7 +1245,7 @@ object Tools {
                     "inventory" to Character.slots(p.inventory)) + said(a, since)
             }
         },
-        Tool("diary", "Achievement diary progress: every diary with its tiers (tasks done of how many, whether the reward was claimed or can be). With `diary` (e.g. Lumbridge, Varrock) that diary's tasks, each done or not, with what an open one needs and who hands out the reward.",
+        Tool("diary", "Achievement diary progress: every diary with its tiers (tasks done of how many, whether the reward was claimed or can be). With `diary` (e.g. Lumbridge, Varrock, Daemonheim) that diary's tasks, each done or not, with what an open one needs and who hands out the reward.",
             player + mapOf("diary" to str("a diary's name (optional)")), listOf("player")) { args ->
             val a = need(args); game { Character.diary(a.player!!, args["diary"]?.toString()?.takeIf { it.isNotBlank() }) }
         },

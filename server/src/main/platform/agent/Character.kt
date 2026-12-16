@@ -149,9 +149,18 @@ object Character {
             linkedMapOf<String, Any?>("tier" to type.levelNames[level], "done" to tasks.indices.count { d.isComplete(level, it) }, "of" to tasks.size,
                 "rewarded" to d.isLevelRewarded(level), "claimable" to content.diary.DiaryClaimDialogue.due(p, type, level))
         }
-        if (which == null) return mapOf("diaries" to DiaryType.values().map { type -> mapOf("diary" to type.getName(), "tiers" to tiers(type, p.achievementDiaryManager.getDiary(type))) })
+        val dg = content.minigame.dungeoneering.DaemonheimTasks
+        fun daemonheim(tasks: Boolean) = mapOf("diary" to dg.NAME, "tiers" to dg.SETS.mapIndexed { set, name ->
+            val of = content.minigame.dungeoneering.DaemonheimTasks.Task.values().filter { it.set == set }
+            linkedMapOf<String, Any?>("tier" to name, "done" to of.count { dg.isDone(p, it) }, "of" to of.size, "rewarded" to (dg.aura(p) > set),
+                "claimable" to (dg.claimable(p) == set)).also { row ->
+                if (tasks) { row["claimFrom"] = "Thok"; row["reward"] = dg.rewards(set); row["tasks"] = of.map { mapOf("task" to "${it.title}: ${it.text}", "done" to dg.isDone(p, it)) } }
+            }
+        })
+        if (which == null) return mapOf("diaries" to DiaryType.values().map { type -> mapOf("diary" to type.getName(), "tiers" to tiers(type, p.achievementDiaryManager.getDiary(type))) } + daemonheim(false))
+        if (dg.NAME.startsWith(which.trim(), true)) return daemonheim(true)
         val type = DiaryType.values().firstOrNull { it.getName().equals(which.trim(), true) } ?: DiaryType.values().firstOrNull { it.getName().contains(which.trim(), true) }
-            ?: throw ToolError("no diary \"$which\"; diaries: ${DiaryType.values().joinToString { it.getName() }}")
+            ?: throw ToolError("no diary \"$which\"; diaries: ${DiaryType.values().joinToString { it.getName() }}, ${dg.NAME}")
         val d = p.achievementDiaryManager.getDiary(type)
         return mapOf("diary" to type.getName(), "tiers" to tiers(type, d).mapIndexed { level, t ->
             t + mapOf("claimFrom" to content.diary.DiaryTasks.claimFrom(type, level), "tasks" to type.getAchievements(level).mapIndexed { i, text ->
