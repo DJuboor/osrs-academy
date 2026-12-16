@@ -655,10 +655,10 @@ object RiseOfTheSix {
             }
         }
 
-        /** The chest: four rolls each, then down into the collapsing tunnel to carry them out. */
+        /** The chest: four rolls each and four charms, then down into the collapsing tunnel to carry them out. */
         fun open(p: Player) {
             if (loot.containsKey(p) || tunnel?.escaped?.contains(p) == true) { sendMessage(p, "The chest is empty for you."); return }
-            loot[p] = (1..ROLLS).map { roll() } + Item(content.item.tier90.Tier90.UNSTABLE_ENERGY, RandomFunction.random(1, 3))
+            loot[p] = (1..ROLLS).map { roll() } + charms() + Item(content.item.tier90.Tier90.UNSTABLE_ENERGY, RandomFunction.random(1, 3))
             val t = tunnel ?: Tunnel(this).also { tunnel = it }
             t.join(p)
         }
@@ -749,18 +749,22 @@ object RiseOfTheSix {
         }
     }
 
-    /** One roll of the chest: a common table, a Barrows piece now and then, and the fight's own rewards rarely. */
+    /**
+     * One roll of the chest, 2013's table (the wiki of 2013-11-21; rarities as weights, common 24 and rare 2): a noted
+     * stack of one of [COMMON], or one of the three kiteshields. Its Barrows amulets are Missing, Presumed Death's
+     * (October 2013), used at the Barrows to skip a brother, which this world lacks: they are left out.
+     */
     fun roll(): Item {
-        val reward = REWARDS.filter { it > 0 }
-        if (reward.isNotEmpty() && RandomFunction.random(40) == 0) return Item(reward.random())
-        if (RandomFunction.random(20) == 0) return Item(BARROWS.random())
+        val shields = REWARDS.filter { it > 0 }
+        if (RandomFunction.random(COMMON.size * 24 + shields.size * 2) < shields.size * 2) return Item(shields.random())
         val (id, lo, hi) = COMMON.random()
-        return Item(id, RandomFunction.random(lo, hi + 1))
+        return note(Item(id, RandomFunction.random(lo, hi + 1)))
     }
-
-    private val COMMON = listOf(Triple(995, 20000, 60000), Triple(560, 100, 300), Triple(565, 80, 200), Triple(562, 150, 400), Triple(4740, 50, 150),
-        Triple(1632, 2, 5), Triple(1514, 50, 120), Triple(452, 10, 25), Triple(208, 10, 25), Triple(5316, 1, 2))
-    private val BARROWS = intArrayOf(4708, 4710, 4712, 4714, 4716, 4718, 4720, 4722, 4724, 4726, 4728, 4730, 4732, 4734, 4736, 4738, 4745, 4747, 4749, 4751, 4753, 4755, 4757, 4759)
+    /** Four charms, 2013's (the same wiki's charm log of 27 kills: none without, 6 green, 9 crimson, 12 blue). */
+    fun charms(): Item = Item(RandomFunction.random(27).let { if (it < 6) 12159 else if (it < 15) 12160 else 12163 }, 4)
+    /** Rune platebodies, magic logs, raw rocktails, black dragonhide, onyx bolts, battlestaves, runite ore, grimy dwarf weed and lantadyme, magic and dwarf weed seeds. */
+    private val COMMON = listOf(Triple(1127, 6, 10), Triple(1513, 190, 210), Triple(16528, 120, 150), Triple(1747, 60, 80), Triple(9342, 50, 60),
+        Triple(1391, 35, 45), Triple(451, 30, 34), Triple(217, 6, 10), Triple(2485, 6, 10), Triple(5316, 2, 4), Triple(5303, 9, 9))
 
     private var zoneConfigured = false
 

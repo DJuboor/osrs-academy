@@ -64,7 +64,8 @@ Every 12 ticks one brother does a special, each of those still standing in turn:
 
 == The chest ==
 When the sixth brother falls, a chest appears. Each player opens it once and gets:
-* '''Four rolls''': coins, death, blood or chaos runes, bolt racks, uncut dragonstones, magic logs, runite ore, grimy ranarr or magic seeds. About 1 in 20 rolls is a piece of [[Barrows equipment]], and about 1 in 40 is a [[Tier-90 kiteshields|Malevolent, Merciless or Vengeful kiteshield]].
+* '''Four rolls''', each one of: 6-10 rune platebodies, 190-210 magic logs, 120-150 raw rocktails, 60-80 black dragonhide, 35-45 battlestaves, 30-34 runite ore, 6-10 grimy dwarf weed or 6-10 grimy lantadyme (all noted), 50-60 onyx bolts, 2-4 magic seeds or 9 dwarf weed seeds. About 1 roll in 45 is instead a [[Tier-90 kiteshields|Malevolent, Merciless or Vengeful kiteshield]].
+* '''Four charms''': green, crimson or blue.
 * '''1-2 unstable malevolent energy''', which a Barrows totem settles into [[Malevolent armour|malevolent energy]].
 Opening the chest drops you into a '''collapsing tunnel''' with the loot. Purple gas follows you and hurts anyone within 3 tiles of it every tick: 1 or 2 at first, rising to between 6 and 12 by the end. Reach the rope at the far end within 50 ticks to haul the loot out. Dying, logging out or teleporting in the tunnel loses the loot, though a death there is otherwise safe.
 
