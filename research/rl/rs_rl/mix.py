@@ -104,6 +104,10 @@ TASKS: dict[str, tuple[type, str, str]] = {
     "zilyana": (FastPvM, "boss_kernel", "--boss-task boss_seat_hour --no-trip --pvm-bosses zilyana --boss-attack-speed 2 --steps 32"),
     "gear": (Fast, "duel_kernel", "--gear wide --low-uneaten 0.03 --food-waste 0.1 --brew-idle 0.01 --clicks 3,8"),
     "free": (Fast, "duel_kernel", "--free-share 0.5 --low-uneaten 0.03 --food-waste 0.1 --brew-idle 0.01 --clicks 3,8"),
+    # the table's kits outside the four mixed builds, where the champion loses nearly every duel to the Bench's fighter
+    # (rs_rl.duelbots.KITS); a run gives it its opponent (--task-flags 'kits=--bot-opp rs_rl/duelbots.py:Raid --bot-opp-play 0.3')
+    "kits": (Fast, "duel_kernel", "--duel-kit void,zerker_bis,zerker_mid,zerker_budget,med_budget,runepure_bis --low-uneaten 0.03 --food-waste 0.1 "
+             "--brew-idle 0.01 --clicks 3,8"),
     # R42: the team fights, boss_team on engine worlds (rs_rl.fast.FastTeam; no kernel copy), r42-team's line: teams
     # of four, no trip, attack speed 2; their worlds and seats (--boss-urls, --boss-agents) are the run's --task-flags, and
     # a task's agents are its worlds' seats, not its share of --mix-rows (the share weighs nothing but the worker split)
