@@ -41,8 +41,9 @@ object DungeonMapView {
     /**
      * The map as text, for an agent (platform.agent.Character.state's "dungeon"): the floor, each room the map draws with
      * its middle tile and what each of its doorways leads to (a room open beyond, "?" unopened, or the door standing in it
-     * and what opens it), the start and the boss where the map marks them, the room [p] stands in, the party's places and
-     * the keys held. A player sees as much on the map and in the rooms they have opened.
+     * and what opens it), the start and the boss where the map marks them, each puzzle room's puzzle, whether it is solved
+     * and what it shows only as an animation or a graphic ([PuzzleRoom.seen]), the room [p] stands in, the party's places
+     * and the keys held. A player sees as much on the map and in the rooms they have opened.
      */
     fun read(d: Dungeon, p: Player): Map<String, Any?> {
         val l = d.layout
@@ -64,6 +65,7 @@ object DungeonMapView {
                 if (room == l.start) put("start", true)
                 if (room == l.boss) put("boss", true)
                 if (room !in d.entered) put("entered", false)
+                d.puzzles[room]?.let { pz -> put("puzzle", linkedMapOf<String, Any?>("name" to (Puzzle.of(d.plan.getValue(room).template)?.name?.lowercase()?.replace('_', ' ')), "solved" to pz.solved).apply { pz.seen()?.let { putAll(it) } }) }
                 put("doors", l.sides(room).associate { side -> side.name.lowercase() to door(room, l.neighbour(room, side)) })
             }
         }
