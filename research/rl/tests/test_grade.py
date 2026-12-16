@@ -263,6 +263,25 @@ def test_play_sharded_over_processes_is_play_in_one():
     assert one == three
 
 
+@kernel
+@pytest.mark.parametrize("task", ["duel-kits", "fight-pit"])
+def test_practice_beside_checkpoints_plays_the_graders_games_and_trimmed_still_meets_every_member(task):
+    # Given the starter, the task's panel, and two players standing in for the board's checkpoints
+    seeds = g.draw_seeds(task, 4, np.random.default_rng(5))
+    panel = g.panel_of(task, BENCH / task / "tests" / "panel")
+    bot = g.local_bots(BENCH / task / "environment", Schema(task), ["starter"])[0]
+    bot.name = "bot"
+    # When the whole schedule is played with each of them in a process of its own, and as the grader plays it
+    got, _ = g.beside(task, bot, panel[:-2], panel[-2:], seeds, 2)
+    graded, _ = g.play_against(task, bot, panel, seeds, 2, {})
+    # Then the records are the same
+    assert {p.name: g.record(got, "bot", p.name) for p in panel} == {p.name: g.record(graded, "bot", p.name) for p in panel}
+    # And a trimmed one plays fewer games, some against every member
+    few, _ = g.beside(task, bot, panel[:-2], panel[-2:], seeds, 2, trim=(2, 1))
+    played = {p.name: sum(g.record(few, "bot", p.name)) for p in panel}
+    assert all(0 < played[p.name] < sum(g.record(graded, "bot", p.name)) for p in panel), played
+
+
 @pytest.mark.skipif(sys.platform != "linux", reason="sharded forks on Linux alone")
 def test_a_gpu_players_items_play_in_shards_of_their_own_and_every_item_once():
     # Given a GPU checkpoint paired with each of ten bots, and the bots' own pairings

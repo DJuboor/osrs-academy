@@ -1128,14 +1128,40 @@ def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threa
     return got, raw
 
 
+def first(seeds: dict, k: int) -> dict:
+    """A match's or round's first [k] seeds."""
+    return {key: v[:k] if isinstance(v, list) else v for key, v in seeds.items()}
+
+
+def beside(task: str, bot: Player, panel: list[Player], extra: list[Player], seeds: dict, threads: int, kits: Callable | None = None,
+           trim: tuple[int, int] | None = None, procs: int = 4) -> tuple[dict, dict]:
+    """play_against in a match or round with the board's checkpoints [extra] beside the panel, on [procs] processes: a
+    checkpoint on the CPU costs many times a hand-written bot, so each one's games are a process of their own. With
+    [trim] (the seeds a panel member plays, those a checkpoint plays) only those first seeds, and a round seats the
+    checkpoints together (every member still plays); without it every game of the grader's schedule."""
+    a, b = trim or (n_seeds(seeds),) * 2
+    if ARENAS[task].kind == "round":
+        others = ARENAS[task].seats - 1
+        tables = [(c, sum(p in extra for p in c)) for c in combinations([*panel, *extra], others)]
+        gs = [([bot, *c], list(range(b if n else a))) for c, n in tables if not trim or n in (0, min(len(extra), others))]
+        parts = sharded(lambda part, th: rounds(task, part, seeds, th), gs, lambda gr: gr[0], threads, procs)
+    else:
+        rest = max(1, procs - len(extra))
+        hands = [[(p, b)] for p in extra] + [[(p, a) for p in panel[k::rest]] for k in range(rest)]
+        parts = sharded(lambda part, th: [r for hand in part for p, k in hand for r in match(task, [(bot, p)], first(seeds, k), th, kits)],
+                        hands, lambda hand: [bot, *(p for p, _ in hand)], threads, len(hands))
+    rows = [r for part in parts for r in part]
+    return h2h_duel(rows), {"fights": rows}
+
+
 def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_path: str | pathlib.Path, out: str | pathlib.Path,
           published: str | None = None, threads: int = 2, user: str | None = "nobody", panel_cache: pathlib.Path | None = None,
-          extra: list[Player] | None = None) -> dict:
+          extra: list[Player] | None = None, trim: tuple[int, int] | None = None) -> dict:
     """Grade [bot_py] (None: no bot handed in) on [task]; writes out/grade.json and out/reward.json and returns the
     reward. The panel is panel_of's (panel_dir/panel.json, the baseline first) and [extra] after it; grade.json also
     holds the bot's measurement on the seeds (measure: against the panel, for a match or round). The practice service
-    (rs_rl.benchpractice) passes [extra], the board's RL checkpoints, and [panel_cache], panel_games' file of the
-    panel's own games on its seeds."""
+    (rs_rl.benchpractice) passes [extra], the board's RL checkpoints, [panel_cache], panel_games' file of the panel's own
+    games on its seeds, and for a quick rating of a match or round [trim] (beside's)."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     seeds, sha = seeds_of(seeds_path)
@@ -1152,7 +1178,10 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
         kits = kits_for(task, seeds)
         panel_h2h, panel_raw = panel_games(task, panel, seeds, threads, kits, panel_cache)
         ratings, _ = rate(panel_h2h)
-        mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
+        if (extra or trim) and ARENAS[task].kind != "score":
+            mine, raw = beside(task, bot, panel[:len(panel) - len(extra or [])], list(extra or []), seeds, threads, kits, trim)
+        else:
+            mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
         bot.close()
         for p in panel:
             p.close()

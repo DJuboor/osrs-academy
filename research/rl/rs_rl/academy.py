@@ -75,18 +75,22 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
 
 # ---- the yardstick and versus baseline: the hidden panel in the practice service ----
 
-def yardstick(bot_py: str, task: str) -> dict:
+def yardstick(bot_py: str, task: str, full: bool = False) -> dict:
     """[bot_py] against the task's hidden panel on its public seeds, in the practice service (rs_rl.benchpractice):
     grade's rating there with its interval, the panel's ratings held and the baseline at 1000, each member's record
-    against the bot and the task's measurement (uncapped)."""
+    against the bot and the task's measurement (uncapped). Quick by default (fewer seeds where a game is dear, a wider
+    interval); [full] is the grader's whole schedule."""
     from . import grade as g
     from .benchpractice import ask
-    out = ask("yardstick", bot_py, task)
+    out = ask("yardstick", bot_py, task, full=full)
     if out["status"] != "ok":
         log.info("not rated: %s", out["status"])
         return out
     log.info("rated %.0f (%.0f-%.0f) against the hidden panel on %d public seeds, the baseline at 1000; measured %s",
              out["rating"], *out["interval"], out["seeds"], g.said(task, out["measurement"]))
+    plus = (out["interval"][1] - out["interval"][0]) / 2
+    log.info("quick: %d games, ±%.0f; --full for the grading schedule" if out["schedule"] == "quick" else "the grading schedule: %d games, ±%.0f",
+             out["games"], plus)
     if "ceiling" in out:
         log.info("%s", out["ceiling"])
     return out
@@ -194,6 +198,7 @@ def main(argv: list[str] | None = None) -> None:
     s = sub.add_parser("yardstick", help="a bot against the hidden panel on the public seeds (the practice service), rated")
     s.add_argument("bot")
     s.add_argument("task", choices=list(TASKS))
+    s.add_argument("--full", action="store_true", help="the grader's whole schedule (the default plays fewer games where one is dear)")
     s = sub.add_parser("versus", help="two of your bots (or `baseline` and yours) on the public seeds: head to head and measured")
     s.add_argument("a")
     s.add_argument("b")
@@ -273,7 +278,7 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "practice":
         print(json.dumps(practice(a.bot, a.task, a.seeds, a.seed, a.threads), indent=1))
     elif a.cmd == "yardstick":
-        print(json.dumps(yardstick(a.bot, a.task), indent=1))
+        print(json.dumps(yardstick(a.bot, a.task, a.full), indent=1))
     elif a.cmd == "versus":
         print(json.dumps(versus(a.a, a.b, a.task, a.threads), indent=1))
     elif a.cmd == "clock":

@@ -67,7 +67,7 @@ def raw(path: str, head: dict, body: bytes) -> bytes:
         got = b""
         while chunk := s.recv(1 << 16):
             got += chunk
-            if got.endswith(b"\n") and b'"wait"' not in got.splitlines()[-1]:
+            if got.endswith(b"\n") and b'"say"' not in got.splitlines()[-1]:
                 return got
     return got
 
@@ -152,7 +152,7 @@ def test_runs_wait_for_a_slot_play_one_at_a_time_and_stop_when_the_caller_hangs_
     hog.close()
     th.join(60)
     lines = [json.loads(x) for x in done["answer"].splitlines()]
-    waits = [x["wait"] for x in lines if "wait" in x]
+    waits = [x["say"] for x in lines if "say" in x]
     assert waits and "at most 1 practice runs" in waits[0], lines
     assert lines[-1]["result"]["status"] == "ok" and lines[-1]["result"]["waited"] >= 3.0
     # And a bot over the size a call may hand over is refused before anything plays

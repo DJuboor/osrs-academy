@@ -14,8 +14,9 @@ checkpoints reference.json names (rs_rl.grade.Policy) on the CPU, every game the
 port, which no checkpoint plays). Its image (league/bench/Dockerfile.practice) is the verifier's with torch's CPU build
 on root's path alone, so a bot there has what it has in grading and the checkpoints play.
 
-What a run costs is bounded: each session's service plays one run at a time (one connection at a time); a run is the
-public seeds against each panel member once, the panel's own games on them played once and kept (grade.panel_games,
+What a run costs is bounded: each session's service plays one run at a time (one connection at a time); a run is at most
+the public seeds against each panel member once (the default, quick, plays a checkpoint and a 20-a-side game on a few of
+them: QUICK), the panel's own games on them played once and kept (grade.panel_games,
 under everything that decides them); at most [slots] runs play at once over every session's service (a lock file a
 slot, in a folder they share); and a run whose caller hangs up (a command's timeout) is stopped there.
 
@@ -46,6 +47,10 @@ log = logging.getLogger("rs_rl.benchpractice")
 SOCKET = "/run/practice/practice.sock"  # where a session finds it (ACADEMY_PRACTICE names another)
 MAX_BOT = 256 << 20  # the most bytes of bot.py a call hands over
 SLOTS = 4  # runs at once over every session's service (academy serve --slot-count)
+# a quick yardstick's seeds in the match and round tasks (a panel member's, a checkpoint's), and the seconds the whole
+# schedule takes on the service's 4 CPUs before the bot's own; the other tasks play the bot alone, quick already
+QUICK = {"duel-kits": (64, 16, 10), "duel-byok": (64, 16, 10), "bounty-hunter": (64, 12, 15), "wilderness": (32, 12, 20), "fist-of-guthix": (48, 12, 15),
+         "clan-wars": (8, 2, 15), "castle-wars": (2, 1, 180), "stealing-creation": (1, 1, 400), "fight-pit": (4, 2, 160)}
 CEILING = ("won every game against every member of the panel on every public seed: the rating is at the panel's ceiling, "
            "and the measurement is what still moves")
 
@@ -56,9 +61,9 @@ class Gone(Exception):
 
 # ---- the session's side ----
 
-def ask(op: str, bot_py: str, task: str, first: str = "bot") -> dict:
-    """[op] (yardstick, versus) for [bot_py] on [task] by the session's practice service: its answer, waits told on the
-    log as they come."""
+def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False) -> dict:
+    """[op] (yardstick, versus) for [bot_py] on [task] by the session's practice service: its answer, what it says
+    meanwhile (a wait, how long the [full] schedule takes) told on the log as it comes."""
     path = os.environ.get("ACADEMY_PRACTICE", SOCKET)
     body = pathlib.Path(bot_py).read_bytes()
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -67,11 +72,11 @@ def ask(op: str, bot_py: str, task: str, first: str = "bot") -> dict:
     except OSError as e:
         raise SystemExit(f"academy {op}: no practice service at {path} ({e.strerror}): it serves a Bench session") from None
     with s:
-        s.sendall(json.dumps({"op": op, "task": task, "first": first, "bytes": len(body)}).encode() + b"\n" + body)
+        s.sendall(json.dumps({"op": op, "task": task, "first": first, "full": full, "bytes": len(body)}).encode() + b"\n" + body)
         for line in s.makefile("rb"):  # the write half stays open: the service reads its closing as a hang-up
             msg = json.loads(line)
-            if "wait" in msg:
-                log.info("%s", msg["wait"])
+            if "say" in msg:
+                log.info("%s", msg["say"])
             elif "error" in msg:
                 raise SystemExit(f"academy {op}: {msg['error']}")
             else:
@@ -201,18 +206,22 @@ class Service:
     threads: int = 2
     user: str | None = "nobody"
 
-    def yardstick(self, bot_py: pathlib.Path) -> dict:
-        """grade's run of [bot_py] against the panel on the public seeds, its numbers alone."""
+    def yardstick(self, bot_py: pathlib.Path, full: bool = False) -> dict:
+        """grade's run of [bot_py] against the panel on the public seeds, its numbers alone: every member on QUICK's seeds,
+        or [full], the grader's whole schedule."""
+        trim = None if full or self.task not in QUICK else QUICK[self.task][:2]
         seeds_path = self.practice / "seeds.json"
         with tempfile.TemporaryDirectory() as out:
             g.grade(self.task, str(bot_py), self.panel, seeds_path, out, threads=self.threads, user=self.user, panel_cache=self.games,
-                    extra=self.extra)
+                    extra=self.extra, trim=trim)
             doc = json.loads((pathlib.Path(out) / "grade.json").read_text())
         got: dict[str, Any] = {"task": self.task, "seeds": g.n_seeds(g.seeds_of(seeds_path)[0]), "status": doc["status"],
-                               "rating": doc["rating"], "interval": doc["interval"]}
+                               "schedule": "quick" if trim else "full", "rating": doc["rating"], "interval": doc["interval"]}
         if doc["status"] == "ok":
             against = {m: dict(zip(("won", "lost", "drawn"), g.record(doc["h2h"], "bot", m))) for m in doc["panel"]}
-            got |= {"against": against, "panel": doc["panel"], "win_share": doc["win_share"], "score_share": doc["score_share"],
+            arena = g.ARENAS[self.task]
+            games = sum(map(sum, (x.values() for x in against.values()))) // (arena.seats - 1 if arena.kind == "round" else 1)
+            got |= {"games": got["seeds"] if arena.kind == "score" else games, "against": against, "panel": doc["panel"], "win_share": doc["win_share"], "score_share": doc["score_share"],
                     "measurement": doc["measurement"], "step_errors": doc["bot_errors"], "last_error": doc["bot_error"]}
             if all(x["lost"] == x["drawn"] == 0 for x in against.values()):
                 got["ceiling"] = CEILING
@@ -266,11 +275,14 @@ class Service:
         body = f.read(n)
         if len(body) != n:
             return None
+        full = bool(head.get("full"))
+        if op == "yardstick" and full and self.task in QUICK:
+            say({"say": f"the grading schedule: about {QUICK[self.task][2]} s, and the bot's own steps on top"})
         told = []
 
         def waiting() -> bool:
             if not told:
-                say({"wait": f"waiting for a free slot: at most {self.n_slots} practice runs play at once over the sessions"})
+                say({"say": f"waiting for a free slot: at most {self.n_slots} practice runs play at once over the sessions"})
                 told.append(1)
             return not hung_up(conn)
         t0 = time.monotonic()
@@ -279,7 +291,7 @@ class Service:
             bot_py.write_bytes(body)
             with slot(self.slots, self.n_slots, waiting):
                 waited = round(time.monotonic() - t0, 1)
-                got = in_child(conn, (lambda: self.yardstick(bot_py)) if op == "yardstick" else (lambda: self.versus(bot_py, first)))
+                got = in_child(conn, (lambda: self.yardstick(bot_py, full)) if op == "yardstick" else (lambda: self.versus(bot_py, first)))
         if "result" in got:
             got["result"]["waited"] = waited
         log.info("%s: %s after %.1f s waiting", op, got.get("error") or {k: got["result"].get(k) for k in ("status", "rating", "seconds")}, waited)
