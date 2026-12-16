@@ -150,7 +150,7 @@ def build_facts(dump):
             facts = {"examine": c.get("examine"), "value": i["value"], "members": i["members"],
                      "tradeable": c.get("tradeable") == "true" or bool(i.get("tradeable")), "stackable": i["stackable"] or None,
                      "options": i["options"] or None, "weight": float(c["weight"]) if c.get("weight") else None,
-                     "batchPriced": i.get("batchPriced"), "batched": i.get("batched"), "botKind": i.get("botKind")}
+                     "botKind": i.get("botKind")}
             if c.get("equipment_slot"):
                 facts["equipSlot"] = num(c["equipment_slot"])
                 b = [num(x, 0) for x in str(c.get("bonuses", "")).split(",") if x.strip()]

@@ -9,7 +9,7 @@ A kill is worth, on average, the sum over its drops of the drop's chance at this
 times its count (the middle of a range) times what the bots pay for it (money.Item.bid), coins at their count times the
 world's coin_drops (only the amount is multiplied, not the rate: Drops.coins); the alchemy column takes high
 alchemy less a nature rune bought from the bots where that pays more. Both are world.py drop_value formulas, so drop
-dials, batches and the payout cap move them; the order is worked out at the default world's dials. Shared tables (gems,
+dials and the payout cap move them; the order is worked out at the default world's dials. Shared tables (gems,
 herbs, the rare drop table, clue scrolls) roll their own loot and are not counted. Only monsters a player can attack
 where the map reaches (knowledge store skilling.Combat) count, less those of quests the world doesn't implement.
 """
@@ -43,13 +43,13 @@ def mean_count(s: str) -> float:
     return sum(nums) / len(nums)
 
 
-def price_args(it: money.Item | None, tradeable: bool, coins: bool) -> tuple[float, float, float]:
-    """(value, mode, priced) for world.bid_here."""
+def price_args(it: money.Item | None, tradeable: bool, coins: bool) -> tuple[float, float]:
+    """(value, mode) for world.bid_here."""
     if coins:
-        return 1, 4, 0
+        return 1, 4
     if it is None:
-        return 0, 0, 0
-    return it.value, int(tradeable and it.kind != money.NEVER), it.priced
+        return 0, 0
+    return it.value, int(tradeable and it.kind != money.NEVER)
 
 
 def tables(npc: dict, price: dict[str, tuple]) -> tuple[list[float], list[tuple]]:

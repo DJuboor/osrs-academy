@@ -9,12 +9,10 @@ import earning  # noqa: E402
 import world  # noqa: E402
 
 
-def item(name, value, *, members=False, tradeable=True, made=None, batched=False, kind=None):
+def item(name, value, *, members=False, tradeable=True, made=None, kind=None):
     facts = {"value": value, "members": members, "tradeable": tradeable} | ({"botKind": kind} if kind else {})
     if made:
         facts["made"] = made
-    if batched:
-        facts |= {"batchPriced": True, "batched": True}
     return {"slug": f"item/{name.lower().replace(' ', '-')}", "kind": "item", "name": name, "ids": [str(abs(hash(name)) % 9999 + 1)],
             "facts": facts, "links": []}
 
@@ -30,7 +28,7 @@ PAGES = [
     item("Locked bow", 900, made=recipe("Fletching", 1, (1, "Quest key"))),
     item("Rare energy", 2_000_000, members=True, kind="EARNED"),
     item("Energised bow", 3_000_000, members=True, kind="EARNED", made=recipe("Fletching", 80, (1, "Rare energy"))),
-    item("Steel bar", 629, batched=True, made=recipe("Smithing", 30, (1, "Iron ore"), (2, "Coal"), station="furnace")),
+    item("Steel bar", 629, made=recipe("Smithing", 30, (1, "Iron ore"), (2, "Coal"), station="furnace")),
     item("Iron arrowtips", 30, members=True, made=recipe("Smithing", 20, (1, "Iron ore"), amount=15, station="anvil")),
 ]
 SKILLING = {"Woodcutting": [{"item": "Yew logs", "itemId": 1515, "level": 60, "xp": 175.0, "sites": []}]}
@@ -68,10 +66,9 @@ def test_making_profit_is_per_item_less_inputs_bought_from_the_bots():
     assert tips[0][0].startswith("Iron arrowtips") and tips[0][5] == world.num(24 - 106 / 15)
 
 
-def test_a_batched_product_spreads_its_inputs_over_the_worlds_batch():
-    """Given a steel bar smelted from bought ore and coal, When filled at batch 5 and batch 1, Then the profit differs as
-    each world's batch divides the bar's value and its inputs."""
+def test_a_bar_pays_its_full_value_less_its_full_inputs_at_any_batch():
+    """Given a steel bar smelted from bought ore and coal, When filled at batch 5 and batch 1, Then the profit is the
+    bots' bid on 629 less one ore and two coal on both."""
     data = earning.template(PAGES, SKILLING)
     cell = lambda d: cells(world.fill(data("making money", ["Smelting"]), d))[0][5]
-    assert cell(world.DEFAULTS) == world.num(100 - (106 + 2 * 220) / 5)
-    assert cell({**world.DEFAULTS, "batch": 1}) == world.num(503 - (106 + 2 * 220))
+    assert [cell({**world.DEFAULTS, "batch": b}) for b in (5, 1)] == [world.num(503 - (106 + 2 * 220))] * 2

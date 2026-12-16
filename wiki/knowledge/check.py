@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""academy: the gate's check on the knowledge store: it was built, every page kind is there, slugs are unique, every
-link resolves to a page and the engine's batched prices (platform.scaling.Batching) reached the items.
+"""academy: the gate's check on the knowledge store: it was built, every page kind is there, slugs are unique and every
+link resolves to a page.
 Usage: check.py knowledge.json"""
 
 import json
@@ -29,9 +29,6 @@ def main(path):
         for w in p.get("where", []):
             if not (isinstance(w.get("x"), int) and isinstance(w.get("y"), int) and w.get("near")):
                 errors.append(f"{p['slug']}: bad place {w}")
-    bar = next((p["facts"] for p in pages if p["slug"] == "item/steel-bar"), {})
-    if not (bar.get("batchPriced") and bar.get("batched")):
-        errors.append("item/steel-bar is not marked batchPriced and batched (Batching.priced, Batching.products)")
     for e in errors[:20]:
         print(f"knowledge check: {e}", file=sys.stderr)
     if errors:

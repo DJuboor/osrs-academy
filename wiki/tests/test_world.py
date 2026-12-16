@@ -73,13 +73,11 @@ def test_a_formula_round_trips_and_follows_the_dials():
     assert world.fill("⟦alch(1,1000,236,2)⟧", world.DEFAULTS) == "728"
 
 
-def test_a_batched_products_value_is_divided_by_the_worlds_batch():
-    # Given a steel bar's value of 629, stored as a formula
-    f = world.formula("priced", 629)
-    # When filled at batch 1 (Authentic) and at prod's 5, Then 629 and 629 // 5
-    assert world.fill(f, {**world.DEFAULTS, "batch": 1}) == "629" and world.fill(f, world.DEFAULTS) == "125"
-    # And alchemy pays 60% of the divided value (Batching.apply divides the alchemy prices too)
-    assert world.fill("⟦alch(1,629,0,1,1)⟧", world.DEFAULTS) == "75"
+def test_a_bar_alchs_and_sells_to_the_bots_at_its_full_value_at_any_batch():
+    # Given a steel bar's value of 629, When filled at batch 1 (Authentic) and at prod's 5, Then alchemy pays 60% of 629
+    # and the bots 80% of it on both
+    assert [world.fill(world.formula("alch", 1, 629) + " " + world.formula("bot_bid", 629), {**world.DEFAULTS, "batch": b})
+            for b in (1, 5)] == ["377 503"] * 2
     # And a page can say how many one making action yields: a bar a smelt on Authentic, prod's batch on prod
     assert world.fill("⟦batch()⟧", {**world.DEFAULTS, "batch": 1}) == "1" and world.fill("⟦batch()⟧", world.DEFAULTS) == "5"
 
@@ -170,6 +168,6 @@ def test_slayer_masters_pay_and_points_buy_by_the_worlds_dials():
 
 def test_a_coin_drop_comes_coin_drops_times_as_many():
     """Given a kill that always drops 30 coins, Then it is worth 300 at prod's x10 and 30 where coins aren't scaled."""
-    table = (0, 0, 1, 0, 0, 30, 1, 4, 0)
+    table = (0, 0, 1, 0, 0, 30, 1, 4)
     assert world.drop_value(world.DEFAULTS, 0, 1, 0, *table) == 300
     assert world.drop_value({**world.DEFAULTS, "coin_drops": 1}, 0, 1, 0, *table) == 30

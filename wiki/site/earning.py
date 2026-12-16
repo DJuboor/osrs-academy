@@ -7,8 +7,8 @@ engine's own number.
 
 Making covers Smelting (Smithing at a furnace), Smithing (at an anvil), Fletching, Cooking, Herblore and Crafting: each
 recipe of the store's facts.made whose product and inputs all trade. Profit is per item made: what the sink pays, less
-the inputs one action buys (money.Item.bid and pays) over the items it makes; a batched product's inputs are spread over
-the world's batch by world.coins. Rows are ordered by the bots' profit at prod's dials; the figures are the asking world's.
+the inputs one action buys (money.Item.bid and pays) over the items it makes. Rows are ordered by the bots' profit at
+prod's dials; the figures are the asking world's.
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ def template(pages: list[dict], skilling: dict, title_of: dict | None = None):
                 spent, bought = money.cost([(items[q["name"].casefold()], k / n) for q, k in ins])  # per item made
                 bots = it.bid(spent, bought=bought)
                 alch = it.pays("alch", 1, it.value, less=nat, inputs=spent, bought=bought)
-                made = f" <small>×{n} an action</small>" if n > 1 else " <small>a batch an action</small>" if it.priced == 2 else ""
+                made = f" <small>×{n} an action</small>" if n > 1 else ""
                 rows.append((_at_prod(bots), [
                     _link(p["name"], title(p)) + made, str(m["level"]), members(p),
                     ", ".join(f"{k} × {_link(q['name'], title(q))}" if k > 1 else _link(q["name"], title(q)) for q, k in ins),
