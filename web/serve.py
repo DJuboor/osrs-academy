@@ -1170,7 +1170,7 @@ def ladder_name(entrant: str, name: str, rl: str) -> str:
         return f"RL v{rl}" if rl else "RL"
     if re.fullmatch(r"[^@\s/]+@\w+", name):
         model, effort = name.split("@")
-        return f"{model_title(model)} {effort}"
+        return f"{short_title(model_title(model))} {effort}"
     return name
 
 
@@ -1284,8 +1284,13 @@ def row_name(r: dict, board: dict | None = None) -> str:
         run, _, update = r["name"].rpartition("-")
         return f"RL v{v}" if v else f"RL ({run}/{update})" if run else f"RL ({r['name']})"
     if r.get("kind") == "bench" and r.get("model"):
-        return r.get("title") or model_title(r["model"])
+        return short_title(r.get("title") or model_title(r["model"]))
     return str(r.get("name", ""))
+
+
+def short_title(name: str) -> str:
+    """A model's name as the Bench shows it beside its lab's logo: "Claude Opus 5.5" is Opus 5.5."""
+    return name.removeprefix("Claude ")
 
 
 def logo(r: dict) -> str:
@@ -1519,7 +1524,7 @@ def economy_page(board: dict, model: str, effort: str = "") -> tuple[str, str] |
         return None
     e, tasks = html.escape, r.get("tasks", {})
     level = effort or ("" if found[1] else r.get("effort", ""))
-    name = model_title(model) + (f" {level}" if level else "")
+    name = short_title(model_title(model)) + (f" {level}" if level else "")
     traces = {t: json.loads((TRADES / f"{job}.json").read_text()) for t in trading_tasks() if (job := traced(tasks.get(t)))}
     seed = next(iter(traces.values()))["seed"] + 1 if traces else 1
     body = (f'<section class="hero small lg-hero"><h1>{e(name)}</h1><p class="lead">Economy {round(r["economy"])}: the four trading tasks\' mean rating</p>'
@@ -1613,7 +1618,7 @@ def bench_models() -> dict[str, str]:
         models = json.loads(found.read_text())["models"] if found else {}
     except (OSError, ValueError, KeyError):
         models = {}
-    return {k: m.get("title") or model_title(k) for k, m in models.items()}
+    return {k: short_title(m.get("title") or model_title(k)) for k, m in models.items()}
 
 
 def trace_job(x: dict | None) -> str:

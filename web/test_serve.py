@@ -155,7 +155,7 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
         row("r39-v8k-s1-u00150", "reference", 950, version="1.1.0"), row("r39-v7-s1-u00500", "reference", 990), row("lagged", "panel", 730)]}
     rows = serve.bench_rows(board)
     # Then the ranked rows, the baseline and the release show, best first, named as the pages say them
-    assert [serve.row_name(r, board) for r in rows] == ["Claude Opus 5.5", "Baseline", "RL v1.1.0", "Claude B"]
+    assert [serve.row_name(r, board) for r in rows] == ["Opus 5.5", "Baseline", "RL v1.1.0", "B"]
     assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 5
     html = serve.results_table(board, rows, "none yet")
     # And a column a task by its icon, sortable, its hover card the task: what it asks, how it is measured, partial credit,
@@ -236,7 +236,7 @@ def test_the_benchs_usage_and_charts_are_its_rows_means_with_the_baseline_and_ou
     assert "<th scope=\"col\">Avg runtime</th>" in usage and "<td>19 min</td>" in usage and '<td class="dim">-</td></tr>' in usage
     assert 'class="g0">$2.48' in usage and 'class="g5">$0.43' in usage
     data = json.loads(serve.chart_data(board))
-    assert [(p["name"], p["cost"], p["released"], p["best"]) for p in data["points"]] == [("Claude Opus 5.5 max", 2.48, "2026-09-22", True), ("Claude Haiku 5.5 max", 0.43, None, True)]
+    assert [(p["name"], p["cost"], p["released"], p["best"]) for p in data["points"]] == [("Opus 5.5 max", 2.48, "2026-09-22", True), ("Haiku 5.5 max", 0.43, None, True)]
     assert [(r["name"], r["headline"]) for r in data["refs"]] == [("Baseline", 1000), ("RL v1.1.0", 880)]
     assert "No sessions yet." in serve.usage_table({"rows": []}) and json.loads(serve.chart_data({"rows": []})) == {"points": [], "refs": []}
     assert serve.bench_version(board) == "Bench · 2 models · 3 sessions" and serve.latest_release(board) == "1.1.0"
@@ -275,7 +275,7 @@ def test_a_models_economy_page_shows_its_four_trading_tasks(tmp_path, monkeypatc
     monkeypatch.setattr(serve, "TRADES", tmp_path)
     title, body = serve.economy_page(trading_traces(tmp_path), "claude-opus-5-5")
     # Then the page names the model and its Economy rating, and says where its runs and ratings come from
-    assert title == "Economy: Claude Opus 5.5" and "Economy 1375" in body and "public practice seed 1. Ratings: private seeds." in body
+    assert title == "Economy: Opus 5.5" and "Economy 1375" in body and "public practice seed 1. Ratings: private seeds." in body
     # And it has a panel a task, in the board's order, each with its rating and its result in plain terms
     assert [m for m in re.findall(r'class="panel lg-panel eco-task" id="(\w+)"', body)] == ["flip", "merch", "source", "craft"]
     assert "Rating 1568" in body and "Rating 1700" in body
@@ -308,11 +308,11 @@ def test_a_models_effort_levels_are_one_line_its_best_mean_with_what_it_lacks_fr
     # And each table shows it once with a toggle, its levels under it hidden, each naming its own level
     for html in (serve.results_table(board, rows, "none"), serve.usage_table(board)):
         assert html.count('<button type="button" class="disc" aria-expanded="false" aria-label="Effort levels" data-group="claude-opus-5-5"></button>') == 1
-        assert html.count('data-of="claude-opus-5-5" hidden>') == 2 and "Claude Opus 5.5 <small>default</small>" in html
-        assert html.index('data-grp="claude-opus-5-5"') < html.index('data-of="claude-opus-5-5"') < html.index("Claude Haiku 5.5")
+        assert html.count('data-of="claude-opus-5-5" hidden>') == 2 and "Opus 5.5 <small>default</small>" in html
+        assert html.index('data-grp="claude-opus-5-5"') < html.index('data-of="claude-opus-5-5"') < html.index("Haiku 5.5")
     assert '<td class="hl g5" data-v="1375.3" data-tip>' in serve.results_table(board, rows, "none").split('data-of=')[0]
     # And the charts plot only levels that fought, Best each model's best
-    assert [(p["name"], p["best"]) for p in json.loads(serve.chart_data(board))["points"]] == [("Claude Opus 5.5 max", True), ("Claude Haiku 5.5 max", True)]
+    assert [(p["name"], p["best"]) for p in json.loads(serve.chart_data(board))["points"]] == [("Opus 5.5 max", True), ("Haiku 5.5 max", True)]
     board["rows"].append({"name": "opus@low", "kind": "bench", "model": "claude-opus-5-5", "effort": "low", "rank": 4, "headline": 900, "tasks": {"jad": {"rating": 900}}})
     assert [p["best"] for p in json.loads(serve.chart_data(board))["points"]] == [True, False, True]
 
@@ -364,7 +364,7 @@ def traced_board(path: Path) -> dict:
     """Two models on the Fight Caves with sessions, one traced (TRACE), the baseline and a release; models.json naming a third."""
     (path / "traces").mkdir()
     (path / "traces" / "h-jad-1.json").write_text(json.dumps(TRACE))
-    (path / "models.json").write_text(json.dumps({"models": {"claude-haiku-5-5": {"title": "Claude Haiku 5.5"}, "claude-opus-5-5": {"title": "Claude Opus 5.5"},
+    (path / "models.json").write_text(json.dumps({"models": {"claude-haiku-5-5": {"title": "Haiku 5.5"}, "claude-opus-5-5": {"title": "Opus 5.5"},
                                                              "gpt-6.3-astra": {"title": "GPT-6.3 Astra"}}}))
     return {"tasks": ["jad", "corp"], "releases": {"r-u1": "1.1.0"}, "rows": [
         {"name": "o@max", "kind": "bench", "model": "claude-opus-5-5", "effort": "max", "rank": 1, "headline": 1300,
@@ -382,12 +382,12 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     board = traced_board(tmp_path)
     panel = serve.trace_panel(board, "", "", 6)
     # Then with nothing chosen it shows the top-rated traced model on the first task with a trace: Haiku on the Fight Caves
-    assert '<span class="dim">Fight Caves · Claude Haiku 5.5 max · dashed: not run</span>' in panel
+    assert '<span class="dim">Fight Caves · Haiku 5.5 max · dashed: not run</span>' in panel
     # And its chips are the task's models best first with their ratings: the traced one a link, outlined; the rest not;
     # a model of the Bench not run on the task dashed
     chips = re.findall(r'<(a|span) class="tr-chip ([\w ]+)"[^>]*>([^<]+) <b>([-\d]+)</b>', panel)
-    assert chips == [("span", "up", "Claude Opus 5.5", "1239"), ("span", "base", "Baseline", "1000"), ("span", "rl", "RL v1.1.0", "845"),
-                     ("a", "down on", "Claude Haiku 5.5", "494")]
+    assert chips == [("span", "up", "Opus 5.5", "1239"), ("span", "base", "Baseline", "1000"), ("span", "rl", "RL v1.1.0", "845"),
+                     ("a", "down on", "Haiku 5.5", "494")]
     assert '<a class="tr-chip down on" href="/bench?trace=claude-haiku-5-5&amp;task=jad#traces" data-tr aria-current="true">' in panel
     assert '<span class="tr-chip none">GPT-6.3 Astra</span>' in panel and panel.count("tr-chip none") == 1
     # And the rail is every task's icon in its group, the chosen one outlined, one without a trace not a link
@@ -409,13 +409,13 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     assert ('<div class="tr-row tr-handin"><span class="tr-t">13:42</span><div><b>Handed in</b> · <code>/app/bot.py</code> is in place.'
             ' <span class="dim">bot.py v2</span><details class="tr-more"><summary>Report</summary>It rates 813.</details>') in panel
     # And a model without a trace on the task gives way to the top-rated one with
-    assert "Claude Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6)
+    assert "Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6)
 
 
 def test_the_traces_panel_swaps_by_the_url_and_alone_for_a_click(base):
     # The page's panel is the URL's model and task; /bench/traces is the panel alone for the script to swap in
     page = ask(base + "/bench?trace=claude-haiku-5-5&task=jad")[2].decode()
-    assert page.count('<section class="panel lg-panel" id="traces">') == 1 and "Fight Caves · Claude Haiku 5.5" in page
+    assert page.count('<section class="panel lg-panel" id="traces">') == 1 and "Fight Caves · Haiku 5.5" in page
     status, _, alone = ask(base + "/bench/traces?trace=claude-haiku-5-5&task=jad")
     assert status == 200 and alone.decode().startswith('<section class="panel lg-panel" id="traces">') and b"<html" not in alone
 
@@ -1574,7 +1574,7 @@ def test_the_releases_are_our_versions_newest_first_with_the_served_ones_files(t
 def test_the_open_ladder_calls_the_house_baseline_and_our_release_and_a_bench_bot_its_model():
     assert serve.ladder_name("anchor:scripted", "Scripted bots", "1.1.0") == "Baseline"
     assert serve.ladder_name("anchor:model", "Released model", "1.1.0") == "RL v1.1.0"
-    assert serve.ladder_name("acct/claude-opus-5-5@max", "claude-opus-5-5@max", "") == "Claude Opus 5.5 max"
+    assert serve.ladder_name("acct/claude-opus-5-5@max", "claude-opus-5-5@max", "") == "Opus 5.5 max"
     assert serve.ladder_name("acct/Tick Perfect", "Tick Perfect", "1.1.0") == "Tick Perfect"
 
 

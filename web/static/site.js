@@ -772,11 +772,19 @@ function frame(box, { x0, x1, xScale, xTicks, xTitle, yValues, refs }) {
         if (!small || i % 2 === 0 || ticks.length <= 4) node(svg, 'text', { class: 'tick', x: X(t.v), y: h - m.b + 18, 'text-anchor': 'middle' }, t.label);
     }
     node(svg, 'text', { class: 'tick', x: (m.l + w - m.r) / 2, y: h - 6, 'text-anchor': 'middle' }, xTitle);
+    // the reference lines on the plot, named in a legend under it (a name on its line sat over the models' marks)
+    const legend = document.createElement('div');
+    legend.className = 'chart-legend';
     for (const r of refs) {
         const cls = r.kind === 'reference' ? 'ref rl' : 'ref';
         node(svg, 'line', { class: cls, x1: m.l, x2: w - m.r, y1: Y(r.headline), y2: Y(r.headline) });
-        node(svg, 'text', { class: cls, x: m.l + 6, y: Y(r.headline) - 5 }, `${r.name} ${Math.round(r.headline)}`);
+        const item = document.createElement('span');
+        const key = node(item, 'svg', { width: 28, height: 8, 'aria-hidden': 'true' });
+        node(key, 'line', { class: cls, x1: 0, x2: 28, y1: 4, y2: 4 });
+        item.append(`${r.name} ${Math.round(r.headline)}`);
+        legend.append(item);
     }
+    if (refs.length) box.append(legend);
     return { svg, X, Y, w, h, m, labels: [] };
 }
 // a model's mark: its logo (or a disc), a wider hit target with the tooltip, and its name beside it where it collides

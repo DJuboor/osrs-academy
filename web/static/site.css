@@ -391,6 +391,10 @@ table.releases td:nth-child(2) { text-align: left; }
 .chart line.ref.rl { stroke: var(--cyan); }
 .chart text.ref { fill: var(--dim); }
 .chart text.ref.rl { fill: var(--cyan); }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin-top: 6px; color: var(--dim); font-size: 14px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.chart-legend line.ref { stroke: var(--dim); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.chart-legend line.ref.rl { stroke: var(--cyan); }
 .chart .front { fill: none; stroke: var(--orange); stroke-width: 2; stroke-dasharray: 6 4; }
 .chart .ring { fill: none; stroke: var(--yellow); stroke-width: 2; }
 .chart .hit { fill: transparent; }
