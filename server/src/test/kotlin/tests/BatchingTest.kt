@@ -68,7 +68,8 @@ class BatchingTest {
             assertEquals(value / 5, def.value)
             // alchemy: the cache's 60% and 40%, held a little under what one bar's ore costs (a fifth of an
             // ore from the bots or a shop), low alchemy two thirds of high when held; never the cache figure cut by the batch
-            val ore = ItemDefinition.forId(Items.IRON_ORE_440).value * (if (Items.IRON_ORE_440 in platform.market.Classes.shopPrice) 1.0 else 1.25) / 5
+            val oreValue = ItemDefinition.forId(Items.IRON_ORE_440).value.toDouble()
+            val ore = (platform.market.Classes.shopPrice[Items.IRON_ORE_440]?.let { minOf(it.toDouble(), oreValue) } ?: oreValue * 1.25) / 5
             assertEquals(ore, Batching.unitCost(Items.IRON_BAR_2351)!!, 1e-9)
             val cap = maxOf(1, (0.9 * ore).toInt())
             assertEquals(minOf(high, cap), def.getAlchemyValue(true))

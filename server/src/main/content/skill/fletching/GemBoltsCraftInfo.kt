@@ -94,6 +94,13 @@ enum class GemBoltsCraftInfo(
     DRAGONSTONE_DRAGON(DragonBolts.BOLTS, Items.DRAGONSTONE_1615, 885, Items.DRAGON_BOLT_TIPS_9193, DragonBolts.TIPPED[8], DragonBolts.LEVEL, 8.2),
     ONYX_DRAGON(DragonBolts.BOLTS, Items.ONYX_6573, 2717, Items.ONYX_BOLT_TIPS_9194, DragonBolts.TIPPED[9], DragonBolts.LEVEL, 9.4);
 
+    /** How many bolt tips one gem cuts into (CutGemsIntoBoltTipsScript), before the batch dial's extras. */
+    val tipsPerGem: Int get() = when (this) {
+        PEARLS, ONYX -> 24
+        PEARL -> 6
+        else -> 12
+    }
+
     companion object {
         // a gem is cut into its tips by its own entry, not its dragon bolts' (which share the gem)
         private val gemBoltCraftInfoByGemId = values().filter { it.untippedBoltItemId != DragonBolts.BOLTS }.associateBy { it.gemItemId }

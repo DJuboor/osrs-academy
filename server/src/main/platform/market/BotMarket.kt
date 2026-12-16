@@ -134,13 +134,17 @@ object BotMarket {
     @JvmStatic fun marketPrice(item: Int, sell: Boolean): Int =
         if (sell) bid(item).takeIf { it >= 1 } ?: PriceIndex.getValue(item) else ask(item)
 
-    /** What the bots pay for an item: [BID] of the guide, and of the shop's price where a shop a player can open sells it for less; 0 when they don't buy it. */
+    /**
+     * What the bots pay for an item: [BID] of the guide, of the shop's price where a shop a player can open sells it for
+     * less, and of what alchemy pays at most for a product the batch dial multiplies from bought goods
+     * (platform.scaling.Batching.faucet); 0 when they don't buy it.
+     */
     fun bid(item: Int, guide: Int? = null, tradeable: Boolean? = null): Int {
         if (BID <= 0 || item == 995) return 0
         val g = guide ?: PriceIndex.getValue(item)
         if (cls(item, g, tradeable, buying = true) == Classes.Kind.NEVER) return 0
         parts(item)?.let { return summed(it) { part -> bid(part) } }
-        return (min(capped(item, g), Classes.shopPrice[item] ?: Int.MAX_VALUE) * BID).toInt()
+        return (minOf(capped(item, g), Classes.shopPrice[item] ?: Int.MAX_VALUE, platform.scaling.Batching.faucet(item) ?: Int.MAX_VALUE) * BID).toInt()
     }
 
     /** What the bots pay for one now, as [buyFrom] would (its hourly caps aside), or null when they don't buy it. */

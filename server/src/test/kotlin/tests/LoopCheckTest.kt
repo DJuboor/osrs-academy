@@ -326,4 +326,55 @@ class LoopCheckTest {
             Preset.apply(ServerConfigParser.tomlData!!)
         }
     }
+
+    /**
+     * What a step of fletching, cooking or bolt enchanting makes a batch of at full price (Batching.gathered), and the
+     * blessed spirit shield, pay out (the bots' bid less the tax, or high alchemy) no more than their inputs cost a
+     * player (a coin shop's price, else the bots' ask) on Express: ten onyx bolts enchanted make fifty, and at their
+     * value the bots paid many times what went in (runes left out, which only add to the cost).
+     */
+    @Test fun batchedProcessingAndBlessingPayNoMoreThanTheirInputs() {
+        val db = File("loop_check_processed.db").also { it.delete() }
+        core.game.ge.GEDB.init(db.path)
+        val ge = File("loop_check_processed_ge/").also { it.deleteRecursively() }
+        val was = core.ServerConstants.GRAND_EXCHANGE_DATA_PATH
+        core.ServerConstants.GRAND_EXCHANGE_DATA_PATH = ge.path + "/"
+        val defs = ItemDefinition.getDefinitions().values.map { Triple(it, it.value, HashMap(it.handlers)) }
+        try {
+            Preset.apply(Toml().read("[world]\npreset = \"express\""))
+            // GrandExchange.startup's steps: every guide at its value
+            platform.market.Values.apply()
+            Batching.apply()
+            platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
+            platform.market.Classes.valuesChanged()
+            val bots = platform.market.BotMarket
+            val batch = Batching.batch
+            fun cost(id: Int) = minOf(platform.market.Classes.shopPrice[id] ?: Int.MAX_VALUE, if (bots.alwaysSells(id)) bots.ask(id) else Int.MAX_VALUE).toDouble()
+            fun pays(id: Int) = maxOf(bots.bid(id).let { it - platform.market.CoinFlow.geTax(it, 1) }, ItemDefinition.forId(id).getAlchemyValue(true)).toDouble()
+            val steps = ArrayList<Triple<String, List<Int>, Pair<Int, Int>>>() // inputs, one each, make (product, count)
+            content.interfaces.BoltEnchantingInterface.Bolts.values().forEach { b ->
+                steps.add(Triple("enchant ${b.name}", listOf(b.bolt), b.enchanted to batch))
+                steps.add(Triple("enchant dragon ${b.name}", listOf(b.dragon), b.dragonEnchanted to batch))
+            }
+            content.skill.fletching.BoltCraftInfo.values().forEach { steps.add(Triple(it.name, listOf(it.unfinishedBoltItemId, Items.FEATHER_314), it.finishedItemId to batch)) }
+            content.skill.fletching.GemBoltsCraftInfo.values().forEach { steps.add(Triple(it.name, listOf(it.untippedBoltItemId, it.tipItemId), it.tippedBoltItemId to batch)) }
+            content.skill.fletching.ArrowCraftInfo.values().forEach { steps.add(Triple(it.name, listOf(it.tipItemId, Items.HEADLESS_ARROW_53), it.arrowItemId to batch)) }
+            content.skill.cooking.CookableItems.values().filter { it.raw > 0 && it.cooked > 0 && !content.skill.cooking.CookableItems.inBowl(it.raw) && it != content.skill.cooking.CookableItems.SINEW }
+                .forEach { steps.add(Triple("cook ${it.name}", listOf(it.raw), it.cooked to batch)) }
+            steps.add(Triple("bless a spirit shield", listOf(Items.HOLY_ELIXIR_13754, Items.SPIRIT_SHIELD_13734), Items.BLESSED_SPIRIT_SHIELD_13736 to 1))
+            val loops = steps.mapNotNull { (name, inputs, made) ->
+                val spent = inputs.sumOf { cost(it) }
+                val paid = made.second * pays(made.first)
+                // alchemy pays at least 1 coin a unit: that much slack for a batch of things worth less
+                if (spent < Int.MAX_VALUE && paid > spent + made.second) "$name: ${inputs.joinToString { "${ItemDefinition.forId(it).name} at ${cost(it).toInt()}" }} make ${made.second} ${ItemDefinition.forId(made.first).name}, paid ${paid.toInt()}" else null
+            }
+            assertEquals(emptyList<String>(), loops.take(40), "${loops.size} steps pay out more than their inputs cost")
+        } finally {
+            for ((d, v, h) in defs) { d.value = v; d.handlers.clear(); d.handlers.putAll(h) }
+            platform.market.Classes.valuesChanged()
+            Preset.apply(ServerConfigParser.tomlData!!)
+            core.ServerConstants.GRAND_EXCHANGE_DATA_PATH = was
+            db.delete(); ge.deleteRecursively()
+        }
+    }
 }
