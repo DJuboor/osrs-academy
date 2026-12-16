@@ -309,6 +309,7 @@ class FogMatch(val first: Player, val second: Player, roundLength: Int? = null, 
             if (t > 0) addItemOrBank(p, Fog.TOKEN, t)
         }
         result = Result(winner, tokens, rating, forfeiter)
+        platform.bots.minigames.fistofguthix.FistOfGuthixBots.ended(this) // academy: the RL bots' live check (rl_bots_fog)
         // academy: the game's result on the spectator page's rail: the charges each stored over the two rounds, the winner
         platform.live.Games.result("fist_of_guthix", id, when {
             forfeiter != null -> "${winner!!.username} won: ${forfeiter.username} forfeited in round $round"

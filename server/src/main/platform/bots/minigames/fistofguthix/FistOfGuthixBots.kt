@@ -268,13 +268,38 @@ object FistOfGuthixBots : PopulationController("fog") {
             bot.idleAround(Location(1706, 5600, 0), 6); bot.acted()
             return
         }
-        if (m.phase != FogMatch.Phase.PLAYING || !bot.ready()) return
+        if (m.phase != FogMatch.Phase.PLAYING) return
+        // one of the game's RL bots (rl_bots_fog, its share of them) plays every act of its match by the policy through the
+        // seat server (platform.rl.Seats.play over the game's space: Fog.Live), where that server serves the space; this
+        // brain's turn is its fallback for a tick with no act
+        if (platform.rl.Seats.serves(platform.rl.Fog.SPACE) && platform.rl.Seats.rl(bot, key) &&
+            platform.rl.Seats.play(bot, key, { platform.rl.Fog.Live(bot.player, m) }) { turn(bot, m) }) return
+        turn(bot, m)
+    }
+
+    /** One tick of [bot]'s own play in its match [m]. */
+    private fun turn(bot: MinigameBot, m: FogMatch) {
+        if (!bot.ready()) return
         bot.acted()
         val p = bot.player
         if (p.skills.lifepoints < p.skills.maximumLifepoints * bot.profile.competence.eatAt) bandage(bot)
         // held fast (a bind): a hunter can still swing and cast from where it stands; the hunted can only hit back
         if (p.locks.isMovementLocked) { if (p !== m.hunted) hunter(bot, m) else if (m.holdsStone(p) && !m.inHouse(p)) cornered(bot, m); return }
         if (p === m.hunted) hunted(bot, m) else hunter(bot, m)
+    }
+
+    /** A match's end ([FogMatch.finish], both players still in it): each RL bot's result for the game's live check, against
+     *  whom (a person, an RL or a scripted bot and its competence), its charges and the other's (Seats.result:
+     *  data/logs/rl-seats.jsonl, the live log's end). */
+    fun ended(m: FogMatch) {
+        val r = m.result ?: return
+        for (b in bots.filter { it.player in m.players && platform.rl.Seats.rl(it, key) }) {
+            val o = m.opponent(b.player); val them = bots.firstOrNull { it.player === o }
+            platform.rl.Seats.result(key, b, platform.rl.Fog.SPACE, linkedMapOf("fog_match" to m.id, "role" to b.profile.role,
+                "charges" to m.charges(b.player), "foe_charges" to m.charges(o), "won" to (r.winner === b.player), "tie" to (r.winner == null),
+                "forfeit" to (r.forfeit != null), "foe" to o.username, "person" to !o.isArtificial, "foe_rl" to them?.let { platform.rl.Seats.rl(it, key) },
+                "foe_competence" to them?.let { platform.rl.Seats.competence(it.profile.competence) }))
+        }
     }
 
     private fun bandage(bot: MinigameBot): Boolean {

@@ -38,6 +38,8 @@ import platform.agent.Agent
 import platform.agent.Agents
 import platform.agent.Fights
 import platform.agent.ToolError
+import platform.bots.minigames.MinigameBots
+import platform.bots.minigames.fistofguthix.FistOfGuthixBots
 import platform.rl.Bounty
 import platform.rl.Castle
 import platform.rl.Fog
@@ -160,6 +162,40 @@ class LiveSeatsTest {
                 assertEquals(1L, Fights.record(p)["Fist of Guthix"]?.get("won"))
             } }
         } finally { server.stop(0) }
+    }
+
+    @Test
+    fun a_fist_of_guthix_bot_plays_its_match_by_the_policy_and_its_result_goes_to_the_live_check() {
+        val (port, server) = stub(Fog.sizes.first, Fog.HEADS) { open, _ -> mapOf("fog" to (listOf(1, 2).firstOrNull { open.getValue("fog")[it] } ?: 0), "move" to 11, "attack" to 3, "melee" to 1, "prayer" to 1) }
+        val log = java.io.File("data/logs/rl-seats.jsonl"); val before = if (log.exists()) log.length() else 0L
+        try {
+            ClassScanner.loadContentInterface(platform.bots.minigames.MinigameBotsTicker())
+            MinigameBots.enabledOverride = true
+            for (k in MinigameBots.DEFAULTS.keys) MinigameBots.countOverride[k] = 0
+            for (k in listOf("bh_crowd", "clanwars_crowd", "tb")) MinigameBots.countOverride[k] = 0
+            MinigameBots.countOverride["fog"] = 2
+            for (i in 0 until 100) { if (FistOfGuthixBots.bots.size == 2) break; TestUtils.advanceTicks(1, false) }
+            val (a, b) = FistOfGuthixBots.bots.map { it.player }
+            // Given the game's RL bots on (rl_bots_fog, every bot of it) and a seat server that serves its space
+            Seats.urlOverride = "http://127.0.0.1:$port"; Seats.gamesOverride = setOf("fog"); Seats.dialOverride["fog"] = true
+            for (q in listOf(a, b)) q.location = FistOfGuthix.WAITING_ARRIVAL
+            val m = FogMatch(a, b, 40, 300)
+            m.start()
+            // When the two bots play the match out
+            var driven = false
+            for (i in 0 until 700) { tick(a, b); driven = driven || (Seats.driven(a) && Seats.driven(b)); if (m.phase == FogMatch.Phase.OVER) break }
+            // Then both played it by the policy, their rows in the game's space, and each one's result went to the game's
+            // live check: its charges, the other's, and that it met another RL bot
+            assertTrue(driven && rows("fog") > 0, "never seated: ${Seats.metrics()}")
+            assertEquals(FogMatch.Phase.OVER, m.phase, "the match never ended: ${Seats.metrics()}")
+            val lines = log.readText().substring(before.toInt()).lines().filter { it.contains("\"fog_match\"") }
+            assertEquals(2, lines.size, lines.toString())
+            assertTrue(lines.all { it.contains("\"game\":\"fog\"") && it.contains("\"foe_rl\":true") && it.contains("\"charges\"") }, lines.toString())
+        } finally {
+            server.stop(0)
+            Seats.dialOverride.clear()
+            MinigameBots.enabledOverride = false; MinigameBots.countOverride.clear(); MinigameBots.controllers.forEach { it.clear() }
+        }
     }
 
     @Test
