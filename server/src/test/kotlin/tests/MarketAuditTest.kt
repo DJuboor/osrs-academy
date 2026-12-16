@@ -138,6 +138,39 @@ import java.io.File
         assertEquals(listOf(Items.COINS_995 to 1000), bought.withdraw.filterNotNull().map { it.id to it.amount })
     }
 
+    /**
+     * Variants a cheap conversion links trade in order (server/tools/market/values.py's ordered()): a charge used turns
+     * an (n) into its (n-1) and the Fountain of Heroes charges an amulet for nothing, so among the listed forms of an
+     * "X(n)" (or "X(tn)") family more charges never trade under fewer and the uncharged "X" never over a charged one;
+     * a potion's or a drink's doses trade at one price a dose (Values.evenDoses), to the coin.
+     */
+    @Test fun variantsArePricedInOrder() {
+        val listed = OsrsExchange.listed()
+        val form = Regex("""^(.+?) ?\((t?)(\d+)\)$""")
+        val defs = ItemDefinition.getDefinitions().values.filter { it.isUnnoted && it.id in listed && it.name != null }
+        val byName = defs.associateBy { it.name!!.lowercase() }
+        // by family (its name before the count, and whether it is the trimmed "(tn)" kind): each form's count
+        val families = defs.mapNotNull { d -> form.find(d.name!!)?.let { m -> (m.groupValues[1].lowercase() to m.groupValues[2]) to (m.groupValues[3].toInt() to d) } }
+            .groupBy({ it.first }, { it.second })
+        val faults = ArrayList<String>()
+        for ((key, forms) in families) {
+            val sorted = forms.sortedBy { it.first }
+            fun g(d: ItemDefinition) = PriceIndex.getValue(d.id)
+            fun n(d: ItemDefinition) = "${d.name} (${d.id}) at ${g(d)}"
+            if (forms.all { content.data.consumables.Consumables.getConsumableById(it.second.id) != null }) {
+                val (top, d) = sorted.last()
+                for ((k, e) in sorted) if (Math.abs(g(e) - k.toDouble() * g(d) / top) > k) faults.add("${n(e)}: not its doses' share of ${n(d)}")
+                continue
+            }
+            sorted.zipWithNext().forEach { (a, b) -> if (g(b.second) < g(a.second)) faults.add("${n(b.second)} under ${n(a.second)}") }
+            val uncharged = byName[if (key.second == "t") "${key.first}(t)" else key.first]
+            if (uncharged != null && forms.none { it.second.id == uncharged.id } && g(uncharged) > g(sorted.first().second))
+                faults.add("${n(uncharged)} uncharged over ${n(sorted.first().second)}")
+        }
+        println("variants: ${families.size} families, ${faults.size} out of order\n" + faults.joinToString("\n"))
+        assertEquals(emptyList<String>(), faults)
+    }
+
     @Test fun aWorldOnThePreviousVersionResetsOnlyTheGuidesItMoved() {
         val dir = File("market_audit_ge2/").apply { deleteRecursively(); mkdirs() }
         val was = ServerConstants.GRAND_EXCHANGE_DATA_PATH

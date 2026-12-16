@@ -111,9 +111,13 @@ object Overload {
         })
     }
 
-    /** At startup, after the remapped values and before batching divides them: an overload's price is its ingredients' summed. */
+    /**
+     * At startup, after the remapped values and before batching divides them: a full overload's price is its ingredients'
+     * summed, and a smaller dose its share of that, as every potion's doses are priced (platform.market.Values.evenDoses).
+     */
     @JvmStatic fun price() {
-        for (dose in 1..4) ItemDefinition.forId(id(dose))?.value = inputs(dose).sumOf { ItemDefinition.forId(it.id).value }
+        val full = inputs(4).sumOf { ItemDefinition.forId(it.id).value }
+        for (dose in 1..4) ItemDefinition.forId(id(dose))?.value = maxOf(1, Math.round(full * dose / 4.0).toInt())
     }
 
     /** Why [player] can't drink one now, or null. */
