@@ -22,7 +22,7 @@ import java.util.function.Function;
  * at the minimap's scale centred on one character, with the minimap's dots for the NPCs and players about it (the feed,
  * /api/agents/mine/near), its own white square, a red ring on what it fights, the resizable layout's hitpoints and
  * prayer orbs, its name and the skill it trains, and its action line as the Agents panel words it; a red frame while it
- * is in danger. The map's bar holds the view's sizes and the count. A click on a tile watches that character, as its
+ * is in danger. The map's bar holds the view's sizes and the count. One click on a tile watches that character, as its
  * row in the panel does. The surface map only: a character off it (a dungeon, a cellar) shows "Underground" and its
  * line in its tile, no map. The bar's Bank button (or the Agents panel's) shows the characters' banks as one in the
  * map's place (AcademyFleetBank), its Quests button their quest journal across them (AcademyFleetQuests); a size goes back
@@ -121,6 +121,10 @@ public final class AcademyFleet {
 	private static boolean asking;
 	private static long askedAt;
 	private static long handledClick = -1;
+	/** How a tile's click watches its character (AcademyWatch.watch: null, or why it can't). */
+	static java.util.function.BiFunction<String, Integer, String> watcher = AcademyWatch::watch;
+	/** Whether the watch going on began at a tile: Back (Esc, or the watch strip's Back) returns to the tiles. */
+	private static boolean watchedFromTile;
 	/** The map area and the tiles as drawn last; the bar's buttons. */
 	private static int areaX, areaY, areaW, areaH;
 	private static int[][] drawnTiles = new int[0][];
@@ -694,22 +698,57 @@ public final class AcademyFleet {
 			}
 			return;
 		}
-		for (int i = 0; i < drawnTiles.length && i < drawnFleet.size(); i++) {
-			int[] t = drawnTiles[i];
-			Near n = drawnFleet.get(i);
-			if (n != null && in(t, Mouse.clickX, Mouse.clickY)) {
-				handledClick = Mouse.clickTime;
-				boolean onTitle = title;
-				off();
-				String said = AcademyWatch.watch(n.name, AcademyHop.currentWorld());
-				if (said != null && onTitle) {
-					AcademyLogin.setStatus(said);
-				} else if (said != null) {
-					AcademyRuneLite.gameMessage(said);
-				}
+		Near n = tileAt(Mouse.clickX, Mouse.clickY);
+		if (n != null) {
+			handledClick = Mouse.clickTime;
+			boolean onTitle = title;
+			off();
+			if (!onTitle && !AcademyWatch.on() && n.name.equals(self())) {
+				// the character this client plays: the game itself, the map's window closed by its Close as MiniMenu sends it
+				Protocol.outboundBuffer.p1isaac(10);
+				Protocol.outboundBuffer.p4(WORLD_MAP << 16 | 3);
 				return;
 			}
+			String said = watcher.apply(n.name, AcademyHop.currentWorld());
+			watchedFromTile = said == null;
+			if (said != null && onTitle) {
+				AcademyLogin.setStatus(said);
+			} else if (said != null) {
+				AcademyRuneLite.gameMessage(said);
+			}
 		}
+	}
+
+	/** The character this client plays, as the feed names it; null on the title screen. */
+	private static String self() {
+		return PlayerList.self == null || PlayerList.self.username == null ? null : AcademyAccounts.key(PlayerList.self.username.toString());
+	}
+
+	/** The character whose tile is at x, y as last drawn; null: none. */
+	static Near tileAt(int x, int y) {
+		for (int i = 0; i < drawnTiles.length && i < drawnFleet.size(); i++) {
+			if (drawnFleet.get(i) != null && in(drawnTiles[i], x, y)) {
+				return drawnFleet.get(i);
+			}
+		}
+		return null;
+	}
+
+	/** Whether the watch going on began at a tile, so Back returns to the tiles. */
+	static boolean watchedFromTile() {
+		if (watchedFromTile && AcademyWatch.target() == null) {
+			watchedFromTile = false; // the watch ended (Back to me, Take over, a logout)
+		}
+		return watchedFromTile;
+	}
+
+	/** Back from a watch begun at a tile (Esc, the watch strip's Back): the tiles again. True: done. Client thread. */
+	public static boolean back() {
+		if (on || !watchedFromTile() || unavailable() != null) {
+			return false;
+		}
+		open();
+		return true;
 	}
 
 	/** The bar's top: in the map's window, under its area; on the title screen, under the divider. */
