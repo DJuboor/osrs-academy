@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""flip's baseline: quotes one coin inside the best prices on the busiest items, a buy and a sell slot an item, and
-reprices what has gone stale."""
+"""flip's baseline: quotes one coin inside the best prices on the busiest items the bots pay near their guide for, a
+buy and a sell slot an item, holds under a tenth of its coins' worth of any one item, and reprices what has gone
+stale."""
 
 TAX = 0.02
 
@@ -13,7 +14,7 @@ class Bot:
     def pick(self, m):
         # the items with the most coins traded an hour (the buy limit stands for the flow), dear enough to clear the tax
         # (and the bots pay near their guide: a batched product's bid is a fraction of it, so one left over is worth little)
-        ok = [i for i in m if m[i]["guide"] >= 100 and m[i]["book_bid"] and m[i]["book_ask"] and m[i]["bid"] >= 0.7 * m[i]["guide"]]
+        ok = [i for i in m if m[i]["guide"] >= 100 and m[i]["book_bid"] and m[i]["book_ask"] and m[i]["bid"] >= 0.9 * m[i]["guide"]]
         return sorted(ok, key=lambda i: -m[i]["limit"] * m[i]["guide"])[:4]
 
     def prices(self, q):
@@ -57,8 +58,9 @@ class Bot:
                     continue
                 if sell:
                     n = held.get(i, 0)
-                else:
-                    n = 0 if ending else min(q["limit_left"], coins // (2 * len(self.items)) // max(1, want))
+                else:  # what it holds of an item stays under a tenth of its coins' worth
+                    room = (view.coins + sum(s["box_coins"] for s in view.slots if s)) // 10 - held.get(i, 0) * want
+                    n = 0 if ending else min(q["limit_left"], max(0, room) // max(1, want))
                 if n > 0:
                     k = free.pop(0)
                     acts.append({"buy" if not sell else "sell": i, "amount": int(n), "price": int(want), "slot": k})

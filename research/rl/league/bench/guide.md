@@ -170,7 +170,8 @@ class Bot:
 
 - The view is a dict whose keys read as attributes too: the clock (`minute`, `minutes_left`), `coins`, `items`, the eight
   `slots`, `market` (each item's guide, the bots' best bid and ask, the market makers' and the backstop's quotes, the
-  best open prices of other players, its buy limit and what is left of it), the `trades` since the last view, and each
+  best open prices of other players, its buy limit and what is left of it, how many the bots buy from one account
+  in an hour), the `trades` since the last view, and each
   task's own (`news` in merch, `order` in source, `recipes` and `craft_minutes` in craft). `academy describe <task>`
   lists every field and action.
 - The actions are a list of dicts done in order: buy, sell, abort, modify (OSRS's: the offer goes to the back of the

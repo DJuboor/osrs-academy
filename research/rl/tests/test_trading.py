@@ -1,5 +1,5 @@
 """The economy Bench's tasks (rs_rl.trading): a seed's market replays, a band harvester makes about nothing against the
-market makers, every task's starter trades and its baseline beats doing nothing, the bot protocol through a sandboxed
+market makers, every task's starter plays and its baseline beats doing nothing, the bot protocol through a sandboxed
 process."""
 import json
 import pathlib
@@ -44,18 +44,20 @@ def test_a_band_harvester_makes_about_nothing_against_the_market_makers():
 
 
 @pytest.mark.parametrize("task", list(trading.TASKS))
-def test_the_baseline_beats_doing_nothing_and_the_starter_trades(task):
+def test_the_baseline_beats_doing_nothing_and_the_starter_plays(task):
     if task == "flip":
         pytest.skip("flip's week is the slow one: its baseline is held by the panel test on the host")
     base = [run(task, "baseline", j)["score"] for j in range(2)]
     donut = [run(task, "donut", j)["score"] for j in range(2)]
     assert sum(base) > sum(donut), (base, donut)
+    # and the starter's first two hours are actions the exchange takes (craft's may find no recipe that pays, and wait)
     w = trading.World(task, 20261216, 0)
     b = bot(task, "starter")
+    refused = 0
     for _ in range(12):
-        w.apply(b.step(trading.wrap(w.view())))
+        refused += w.apply(b.step(trading.wrap(w.view())))
         w.advance()
-    assert any(o is not None for o in w.m.accounts[trading.YOU].slots) or w.m.accounts[trading.YOU].items, task
+    assert refused == 0, task
 
 
 def test_a_handed_in_bot_trades_from_its_own_process(tmp_path):

@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""craft's baseline: every three hours it prices each recipe a minute of the character's time, its inputs at the bots'
-ask, its outputs either sold to the bots at once (their bid, less the tax) or listed a coin under the best ask; it works
-the recipe that pays most, preferring the sure sale, buys an hour's inputs at a time, crafts what its time allows and
-sells as it priced. A product a batch multiplies is one the bots pay little for: it pays only listed, to players."""
+"""craft's baseline: every three hours it prices each recipe by the hour, its inputs at the bots' ask and its outputs
+sold to the bots at once (their bid, less the tax), as many actions an hour as the character's time, the bots' hourly
+buying of the outputs and the inputs' buy limits allow; it works the recipe that pays most, if any does, buying an
+hour's inputs at a time, crafting what its time allows and selling the outputs to the bots. A product the batch
+multiplies is one the bots pay little for, so it never pays here."""
 
 TAX = 0.02
 
@@ -10,37 +11,44 @@ TAX = 0.02
 class Bot:
     def __init__(self):
         self.recipe = None
-        self.listing = False
         self.priced = -1e9
 
-    def margin(self, view, r, listed):
+    def per_hour(self, view, r) -> float:
+        """The actions an hour the recipe can run: the character's time, the bots' buying of its outputs, the inputs' limits."""
+        m = view.market
+        n = 60 / max(1e-6, r["minutes"])
+        for i, k in r["outputs"]:
+            n = min(n, m[i]["bots_buy_per_hour"] / k)
+        for i, k in r["inputs"]:
+            if i != 995:
+                n = min(n, m[i]["limit"] / 4 / k)
+        return n
+
+    def margin(self, view, r) -> float | None:
+        """Coins an action: its outputs at the bots' bid less the tax, less its inputs at the bots' ask."""
         m = view.market
         out = 0.0
         for i, n in r["outputs"]:
-            q = m.get(i)
-            price = q and ((q["ask"] or 0) - 1 if listed else q["bid"])
-            if not price or price < 1:
+            if not m[i]["bid"]:
                 return None
-            out += n * price * (1 - TAX)
+            out += n * m[i]["bid"] * (1 - TAX)
         cost = 0.0
         for i, n in r["inputs"]:
             if i == 995:
                 cost += n
-                continue
-            q = m.get(i)
-            if not q or not q["ask"]:
+            elif not m[i]["ask"]:
                 return None
-            cost += n * q["ask"]
-        return (out - cost) / max(1e-6, r["minutes"])
+            else:
+                cost += n * m[i]["ask"]
+        return out - cost
 
     def choose(self, view):
-        best = (0.0, None, False)
+        best = (0.0, None)
         for r in view.recipes:
-            for listed in (False, True):
-                v = self.margin(view, r, listed)
-                if v is not None and v * (0.5 if listed else 1.0) > best[0]:  # a listing may not sell: counted at half
-                    best = (v * (0.5 if listed else 1.0), r, listed)
-        self.recipe, self.listing = best[1], best[2]
+            v = self.margin(view, r)
+            if v is not None and v > 0 and v * self.per_hour(view, r) > best[0]:
+                best = (v * self.per_hour(view, r), r)
+        self.recipe = best[1]
 
     def step(self, view):
         m = view.market
@@ -48,22 +56,19 @@ class Bot:
         if view.minute - self.priced >= 180:
             self.priced = view.minute
             self.choose(view)
-        live = {(s["item"], s["sell"]): k for k, s in enumerate(view.slots) if s and s["state"] == "active"}
+        live = {(s["item"], s["sell"]) for s in view.slots if s and s["state"] == "active"}
         free = [k for k, s in enumerate(view.slots) if s is None or s["state"] != "active"]
-        late = view.minutes_left < 240
         outputs = {i for r in view.recipes for i, _ in r["outputs"]}
         for i, n in view["items"].items():
-            if i not in outputs or (i, True) in live or not free:
-                continue
             q = m[i]
-            price = q["bid"] if (late or not self.listing) else (q["ask"] or q["guide"]) - 1
-            if price and price >= 1:
-                acts.append({"sell": i, "amount": n, "price": int(price), "slot": free.pop(0)})
+            if i in outputs and (i, True) not in live and free and q["bid"]:
+                k = min(n, q["bots_buy_left"]) if q["bots_buy_left"] else n
+                acts.append({"sell": i, "amount": int(k), "price": int(q["bid"]), "slot": free.pop(0)})
         r = self.recipe
-        if r is None or late:
+        if r is None or view.minutes_left < 120:
             return acts
         acts.append({"craft": r["name"], "times": 10 ** 6})
-        actions = int(60 / max(1e-6, r["minutes"]))  # an hour's work
+        actions = self.per_hour(view, r)
         for i, n in r["inputs"]:
             if i == 995 or (i, False) in live or not free:
                 continue
