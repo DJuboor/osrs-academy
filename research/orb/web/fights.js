@@ -486,7 +486,7 @@ function marks(evs, gap) {
 }
 const MARK = { eat: '●', drink: '◆', spec: '★', switch: '▮', pray: '✚', dead: '✕' };
 async function replay(f) {
-    root.innerHTML = `<div class="none">Loading the replay…</div>`;
+    root.innerHTML = `<div class="none">Loading…</div>`;
     let body;
     try { body = await (await fetch(`/api/fights/replay?id=${encodeURIComponent(f.id)}`)).json(); } catch { body = null; }
     if (st.watch !== f.id) return;
