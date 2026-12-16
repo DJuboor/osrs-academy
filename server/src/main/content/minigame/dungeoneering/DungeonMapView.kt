@@ -38,6 +38,46 @@ object DungeonMapView {
     private val SHAPES = listOf("S", "W", "N", "E", "SW", "NW", "NE", "ES", "NSW", "NEW", "NES", "ESW", "NESW", "NS", "EW")
         .map { s -> s.map { c -> Side.values().first { it.name[0] == c } }.toSet() }
 
+    /**
+     * The map as text, for an agent (platform.agent.Character.state's "dungeon"): the floor, each room the map draws with
+     * its middle tile and what each of its doorways leads to (a room open beyond, "?" unopened, or the door standing in it
+     * and what opens it), the start and the boss where the map marks them, the room [p] stands in, the party's places and
+     * the keys held. A player sees as much on the map and in the rooms they have opened.
+     */
+    fun read(d: Dungeon, p: Player): Map<String, Any?> {
+        val l = d.layout
+        fun mid(room: Int) = d.map.tile(room, 7, 7).let { listOf(it.x, it.y) }
+        fun door(room: Int, beyond: Int): String {
+            val inward = l.parent[beyond] == room
+            val kind = if (inward && beyond !in d.unlocked) l.doors.getValue(beyond) else Door.Open
+            val shut = if (inward) d.puzzles[room]?.takeIf { !it.solved }?.let { "locked until this room's puzzle is solved" } else null
+            return shut ?: when (kind) {
+                is Door.Key -> "locked: needs the ${kind.name.lowercase()}${if (kind.obj in d.keys) " (the party has it)" else ""}"
+                Door.Guardian -> "guardian door: opens once this room's monsters are dead"
+                is Door.Skill -> "skill door: ${core.game.node.entity.skill.Skills.SKILL_NAME[kind.skill]} ${kind.level}"
+                Door.Boss -> "the boss's door"
+                Door.Open -> if (beyond in d.map.opened) "open" else "unopened room (?)"
+            }
+        }
+        val rooms = l.rooms.filter { drawn(d, it) != null && it in d.map.opened }.map { room ->
+            linkedMapOf<String, Any?>("at" to mid(room)).apply {
+                if (room == l.start) put("start", true)
+                if (room == l.boss) put("boss", true)
+                if (room !in d.entered) put("entered", false)
+                put("doors", l.sides(room).associate { side -> side.name.lowercase() to door(room, l.neighbour(room, side)) })
+            }
+        }
+        val here = d.map.roomAt(p.location)
+        return linkedMapOf(
+            "floor" to d.settings.floor, "complexity" to d.settings.complexity, "size" to d.settings.size.name.lowercase(),
+            "room" to here?.let { mid(it) }, "rooms" to rooms, "roomsOpened" to "${d.map.opened.size} of ${l.rooms.size}",
+            "keys" to d.keys.map { core.api.getItemName(it) },
+            "party" to d.players.map { m -> mapOf("name" to m.username, "x" to m.location.x, "y" to m.location.y) },
+            "bossDead" to d.cleared,
+            "howTo" to "each room is 16 tiles square; a door is clicked from inside its room (interact), the first click opens the room beyond and the next walks through; the start room's Dungeon exit leaves the floor with its progress lost",
+        )
+    }
+
     /** The cell of [d]'s [room] on the 8 by 8 sheet: the floor centred, north up. */
     fun cell(d: Dungeon, room: Int): Int {
         val l = d.layout
