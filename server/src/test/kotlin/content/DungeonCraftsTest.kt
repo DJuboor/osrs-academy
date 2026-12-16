@@ -205,6 +205,22 @@ class DungeonCraftsTest {
         }
     }
 
+    /** A fire lit over the floor's decoration cooks, and burns out. */
+    @Test fun a_fire_on_a_decorated_tile_cooks() = withFloor("fire-deco", 2, 38) { p, d ->
+        val b = d.map.roomBase(d.layout.start)
+        val at = (1..14).flatMap { x -> (1..14).map { y -> b.transform(x, y, 0) } }
+            .first { RegionManager.getClippingFlag(it) == 0 && Provisions.fireFits(it) && RegionManager.getObject(it) != null }
+        p.location = at
+        give(p, Provisions.TINDERBOX); give(p, Provisions.BRANCHES); give(p, Provisions.RAW_FISH, 2)
+        assertTrue(Provisions.light(p, 0))
+        val fire = RegionManager.getObject(at.x, at.y, 0, Dg.loc(Provisions.FIRE))!!
+        InteractionListeners.run(Item(Dg.obj(Provisions.RAW_FISH)), fire, IntType.SCENERY, p)
+        TestUtils.advanceTicks(10, false)
+        assertEquals(2, has(p, Provisions.COOKED_FISH))
+        TestUtils.advanceTicks(200, false)
+        assertNull(RegionManager.getObject(at.x, at.y, 0, Dg.loc(Provisions.FIRE)), "burnt out")
+    }
+
     @Test fun a_range_takes_branches_and_a_tinderbox() = withFloor("range", 2) { p, d ->
         val at = spot(d)
         SceneryBuilder.add(Scenery(Dg.loc(Provisions.RANGE), at, 10, 0))

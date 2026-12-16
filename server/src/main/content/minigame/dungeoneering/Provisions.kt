@@ -94,7 +94,7 @@ object Provisions {
                 sendMessage(p, "The fire catches and the branches begin to burn.")
                 // it burns out after a minute or two (ours, the overworld's)
                 submitWorldPulse(object : Pulse(Random.nextInt(100, 200)) {
-                    override fun pulse(): Boolean { if (RegionManager.getObject(l)?.id == fire.id) SceneryBuilder.remove(fire); return true }
+                    override fun pulse(): Boolean { RegionManager.getObject(l.x, l.y, l.z, fire.id)?.let { SceneryBuilder.remove(it) }; return true }
                 })
                 for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
                     val to = l.transform(dx, dy, 0)
@@ -114,7 +114,7 @@ object Provisions {
         val level = if (fishTier == null) 1 else fishLevel(fishTier)
         if (getDynLevel(p, Skills.COOKING) < level) { sendMessage(p, "You need a cooking level of $level to cook this."); return }
         val one = {
-            if (RegionManager.getObject(s.location)?.id != s.id) { sendMessage(p, "The fire has gone out."); false }
+            if (RegionManager.getObject(s.location.x, s.location.y, s.location.z, s.id) == null) { sendMessage(p, "The fire has gone out."); false }
             else if (!removeItem(p, Dg.obj(raw601))) false
             else {
                 animate(p, if (range) RANGE_ANIM else COOK_ANIM)
