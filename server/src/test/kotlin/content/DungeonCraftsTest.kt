@@ -39,11 +39,11 @@ class DungeonCraftsTest {
         TimerRegistry.registerTimer(PoisonImmunity()); TimerRegistry.registerTimer(DragonFireImmunity())
         CraftListeners().defineListeners(); ProvisionListeners().defineListeners(); SummoningListeners().defineListeners() } }
 
-    private fun withFloor(tag: String, complexity: Int = 5, body: (Player, Dungeon) -> Unit) {
+    private fun withFloor(tag: String, complexity: Int = 5, floor: Int = 1, body: (Player, Dungeon) -> Unit) {
         val p = TestUtils.getMockPlayer("dg-craft-$tag")
         try {
             p.inventory.clear(); p.equipment.clear(); p.inventory.add(Item(Dg.obj(Dungeon.RING_OF_KINSHIP)))
-            val d = Dungeon(DungeonSettings(1, complexity, DungeonSize.SMALL, 1), listOf(p), 1).also { it.start() }
+            val d = Dungeon(DungeonSettings(floor, complexity, DungeonSize.SMALL, 1), listOf(p), 1).also { it.start() }
             TestUtils.advanceTicks(2, false)
             p.inventory.clear(); p.equipment.clear() // the kit wields its tools
             for (s in 0 until Skills.NUM_SKILLS) { p.skills.setStaticLevel(s, 99); p.skills.setLevel(s, 99) }
@@ -183,6 +183,26 @@ class DungeonCraftsTest {
         InteractionListeners.run(Item(Dg.obj(Provisions.RAW_FISH)), fire, IntType.SCENERY, p)
         TestUtils.advanceTicks(12, false)
         assertEquals(3, has(p, Provisions.COOKED_FISH)) // 99 Cooking never burns a heim crab
+    }
+
+    /** 2013: branches light on any floor tile a fire can stand on, every theme's floor decoration and all. */
+    @Test fun branches_light_on_every_open_floor_tile_of_every_theme() {
+        for (floor in listOf(1, 12, 18, 38, 48)) withFloor("fire-any-$floor", 2, floor) { p, d ->
+            val b = d.map.roomBase(d.layout.start)
+            val open = (1..14).flatMap { x -> (1..14).map { y -> b.transform(x, y, 0) } }.filter { l ->
+                RegionManager.getClippingFlag(l) == 0 && listOf(10, 11).none { RegionManager.getObject(l.x, l.y, 0, -1, it) != null }
+            }
+            assertTrue(open.size > 20, "floor $floor: open tiles in the start room")
+            val refused = open.filter { l ->
+                p.location = l; p.walkingQueue.reset()
+                give(p, Provisions.TINDERBOX); give(p, Provisions.BRANCHES)
+                val lit = Provisions.light(p, 0)
+                RegionManager.getObject(l.x, l.y, 0, Dg.loc(Provisions.FIRE))?.let { SceneryBuilder.remove(it) }
+                p.inventory.clear()
+                !lit
+            }
+            assertEquals(emptyList<Pair<Int, Int>>(), refused.map { (it.x - b.x) to (it.y - b.y) }, "floor $floor: tiles refused")
+        }
     }
 
     @Test fun a_range_takes_branches_and_a_tinderbox() = withFloor("range", 2) { p, d ->

@@ -72,13 +72,19 @@ object Provisions {
         return when (l) { in FIRE..FIRE + 9 -> false to l - FIRE; in RANGE_LIT..RANGE_LIT + 9 -> true to l - RANGE_LIT; else -> null }
     }
 
+    /**
+     * Whether a fire can stand on [l]: no object stands there (a fire, a table, a statue). Every theme's floor has its
+     * decoration on the tiles (rugs, cracks, bones), which a fire goes over.
+     */
+    fun fireFits(l: Location): Boolean = listOf(10, 11).none { RegionManager.getObject(l.x, l.y, l.z, -1, it) != null }
+
     /** Lights the branches of tier [t] where [p] stands; true if a fire was lit. */
     fun light(p: Player, t: Int): Boolean {
         val l = p.location
         when {
             !Dg.hasTool(p, TINDERBOX) -> sendMessage(p, "You need a tinderbox to light a fire.")
             getDynLevel(p, Skills.FIREMAKING) < fireLevel(t) -> sendMessage(p, "You need a firemaking level of ${fireLevel(t)} to light these branches.")
-            RegionManager.getObject(l) != null -> sendMessage(p, "You can't light a fire here.")
+            !fireFits(l) -> sendMessage(p, "You can't light a fire here.")
             !removeItem(p, Dg.obj(BRANCHES + 2 * t)) -> {}
             else -> {
                 animate(p, LIGHT_ANIM)
