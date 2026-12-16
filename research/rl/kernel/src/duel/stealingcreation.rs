@@ -2300,7 +2300,9 @@ impl Fight {
         let me = self.sc_at(i);
         let mut best: Option<(i32, (usize, usize))> = None;
         for (k, r) in self.sg().rings.iter().enumerate() {
-            if r.bar.is_some() || self.site_class(k) <= 0 {
+            // a ring no nearer than the best so far changes nothing: its class is asked only of a nearer one
+            let near = r.bases.iter().map(|b| cheb((b.x, b.y), me)).min();
+            if r.bar.is_some() || best.is_some_and(|x| near.map_or(true, |d| d >= x.0)) || self.site_class(k) <= 0 {
                 continue;
             }
             for (b, base) in r.bases.iter().enumerate() {
