@@ -105,7 +105,7 @@ is under it.
 
 | Path | What it is | Origin as recorded | Licence |
 |---|---|---|---|
-| `server/tools/cache/base/` (31 files, Git LFS) | The game cache, RuneScape build 530, as this tree's first commit had it; `server/data/cache` is built from it | Upstream 2009scape: first `ab4b0c12e` 2021-12-20 ceikry "Re-add cache via git LFS". Edited since by `server/tools/cache` (`just server cache-edit`) | Jagex game data; no licence stated |
+| `server/tools/cache/base/` (31 files) | The game cache, RuneScape build 530, as this tree's first commit had it; `server/data/cache` is built from it | Upstream 2009scape: first `ab4b0c12e` 2021-12-20 ceikry "Re-add cache via git LFS". Edited since by `server/tools/cache` (`just server cache-edit`) | Jagex game data; no licence stated |
 | `server/data/academy/sprites/item/` (9,479), `ui/` (6,515) | Every item icon and interface sprite as PNG | Exported from the cache: every item icon drawn the way the client does, and the sprite archive | Jagex game art; no licence stated |
 | `server/data/academy/sprites/task/` (16) | The League's task icons | Eight are Old School RuneScape's hiscore icons (sprites 4267, 4282, 4284, 4287, 5629, 5630, 5854, 5859), read from an OSRS cache, chosen as RuneLite's hiscore panel names them (`HiscoreSkill`, BSD 2-Clause); the rest are copies of the item and interface sprites above (items 4037, 4315, 4675, 6523, 12852, 14107, 16301; interface 901) | Jagex game art; no licence stated |
 | `server/data/academy/sprites/map/` (1,231) | The world map as images per map square | Drawn from the cache, as the minimap draws it | Jagex game art; no licence stated |

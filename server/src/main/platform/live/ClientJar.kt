@@ -69,7 +69,7 @@ object ClientJar {
     }
 
     /** The friends' zips by the system a download names (client/justfile friends-bundle). */
-    val DOWNLOADS = mapOf("windows" to "osrs-academy-windows-x64.zip", "mac" to "osrs-academy-mac-arm64.zip")
+    val DOWNLOADS = mapOf("windows" to "osrs-academy-windows-x64.zip", "mac" to "osrs-academy-mac.zip")
 
     /** The zips the last ship placed in [dir], by system: {file, size, sha256 (the ship's <zip>.sha256; null without one)}. The website's download buttons are these. */
     fun downloads(dir: File = dir()): Map<String, Map<String, Any?>> =

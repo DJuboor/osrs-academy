@@ -34,7 +34,7 @@ def test_a_ship_lays_out_the_build_and_the_version_a_world_would_give(tmp_path):
     j = jar(tmp_path / "client-1.0.0.jar")
     (tmp_path / "client.jar.sig").write_text("c2ln\n")
     (tmp_path / "client.jar.stamp.sig").write_text("c3RhbXA=")
-    zips = [tmp_path / "osrs-academy-windows-x64.zip", tmp_path / "osrs-academy-mac-arm64.zip"]
+    zips = [tmp_path / "osrs-academy-windows-x64.zip", tmp_path / "osrs-academy-mac.zip"]
     for z in zips:
         z.write_bytes(z.name.encode())
     # When they are laid out
@@ -42,7 +42,7 @@ def test_a_ship_lays_out_the_build_and_the_version_a_world_would_give(tmp_path):
     v = client_files.place(j, tmp_path / "client.jar.sig", tmp_path / "client.jar.stamp.sig", "bank tabs", out, zips)
     # Then the build's folder holds the jar and the zips, and version.json says of the jar what a world's answer does
     assert sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()) == [
-        "abc1234/client.jar", "abc1234/osrs-academy-mac-arm64.zip", "abc1234/osrs-academy-windows-x64.zip", "version.json"]
+        "abc1234/client.jar", "abc1234/osrs-academy-mac.zip", "abc1234/osrs-academy-windows-x64.zip", "version.json"]
     assert (out / "abc1234/client.jar").read_bytes() == j.read_bytes()
     assert v == json.loads((out / "version.json").read_text()) == {
         "build": "abc1234", "sha256": hashlib.sha256(j.read_bytes()).hexdigest(), "size": j.stat().st_size, "stamp": 1796000000,

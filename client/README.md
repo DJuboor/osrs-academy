@@ -16,7 +16,7 @@ just client build            # target/client-1.0.0.jar (Maven)
 just client test             # the client's gate: the build and its unit tests
 just client run [config]     # build, then run on a config file (default config.json: a world on this machine)
 just client install          # build, then copy the jar and sprites into the installed client (RS_INSTALL_DIR)
-just client friends-bundle   # the players' zips in target/friends/ (Windows x64, Mac arm64) with a pinned JRE 11
+just client friends-bundle   # the players' zips in target/friends/ (Windows x64, Mac) with a pinned JRE 11
 just client notarize         # the Mac zip again, signed with MAC_SIGN_ID (a Developer ID) and notarized by Apple
 ```
 
@@ -50,15 +50,15 @@ build); else the app's own jar.
 
 ## What a player downloads
 
-| | Windows x64 | Mac arm64 |
+| | Windows x64 | Mac (Apple silicon and Intel) |
 |---|---|---|
-| In the zip | a folder: `OSRS Academy.bat`, `client.jar`, `config.json`, `runtime/` (Temurin JRE 11), `README.txt` | `OSRS Academy.app` (the same files inside it, the JRE at `Contents/runtime`) and `README.txt` |
+| In the zip | a folder: `OSRS Academy.bat`, `client.jar`, `config.json`, `runtime/` (Temurin JRE 11), `README.txt` | `OSRS Academy.app` (the same files inside it, a JRE for each chip at `Contents/runtime-arm64` and `Contents/runtime-x86_64`, the launcher starting the Mac's own) and `README.txt` |
 | Its files live | in the folder | in `~/Library/Application Support/OSRS Academy` (jar, settings, `client.log`): the app is never written to, so its signature holds and it runs from wherever macOS put it |
 | Signed | no | ad hoc; with `MAC_SIGN_ID` set, a Developer ID and Apple's notarization (`friends/mac/notarize.sh`) |
 | First run | SmartScreen's *Windows protected your PC*: More info, Run anyway. Smart App Control, where on, blocks it with no way past (players are told to leave it on: off is permanent) | *Apple could not verify...*: Done, then System Settings, Privacy & Security, Open Anyway. Notarized: one *downloaded from the internet* question |
 
 The address the zips dial is `deploy/config.py friends`: Express's, a public host's names when config.yaml has a
-`domain`, config.yaml's `friends:` keys over them; the phone's `just ios phone` builds on the same. No Intel Mac zip and no Windows `.exe`: an unsigned `.exe` meets the
+`domain`, config.yaml's `friends:` keys over them; the phone's `just ios phone` builds on the same. No Windows `.exe`: an unsigned `.exe` meets the
 same SmartScreen screen as the `.bat` and more antivirus suspicion.
 
 ## Where things are

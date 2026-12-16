@@ -38,7 +38,7 @@ public class AiAgentsModelTest
 		assertEquals("one row for a name on several worlds", "kestrel", you.main.name);
 		assertEquals(Arrays.asList("Express", "Quest"), worlds(you.main));
 		assertEquals("the remembered character's world is picked", "kestrel@express", you.main.pick.c.character);
-		assertEquals(Arrays.asList("greg"), names(you.alts));
+		assertEquals(Arrays.asList("flint"), names(you.alts));
 
 		AiAgentsModel.Entry woody = entries.get(1);
 		assertEquals("the agent's row is the character it plays now, not its oldest", "woody_alt", woody.main.name);
@@ -74,8 +74,8 @@ public class AiAgentsModelTest
 	@Test
 	public void youIsTheCharacterYouPlay()
 	{
-		AiAgentsModel.Entry you = AiAgentsModel.entries(view(), "greg", 6, true).get(0);
-		assertEquals("greg", you.main.name);
+		AiAgentsModel.Entry you = AiAgentsModel.entries(view(), "flint", 6, true).get(0);
+		assertEquals("flint", you.main.name);
 		assertNull("the one you're on has nothing to log in to", you.main.pick.logIn);
 		assertEquals(Arrays.asList("kestrel"), names(you.alts));
 	}
@@ -100,7 +100,7 @@ public class AiAgentsModelTest
 		assertFalse(copilot.resume);
 		assertEquals("chopping willows", copilot.line);
 
-		AiAgentsModel.Line hop = AiAgentsModel.entries(view(), "greg", 6, true).get(0).alts.get(0).at(6);
+		AiAgentsModel.Line hop = AiAgentsModel.entries(view(), "flint", 6, true).get(0).alts.get(0).at(6);
 		assertEquals("in the game it is a hop", "Hop", hop.logIn);
 
 		AiAgentsModel.Line paused = title.get(1).alts.get(0).pick;
@@ -116,7 +116,7 @@ public class AiAgentsModelTest
 		assertEquals(Arrays.asList(WATCH, TAKE_OVER, PAUSE, STOP), title.get(0).main.at(8).acts());
 		assertEquals(Arrays.asList(WATCH, TAKE_OVER, RESUME, STOP), title.get(1).alts.get(0).pick.acts());
 		assertEquals(Arrays.asList(LOG_IN), title.get(0).main.at(6).acts());
-		assertEquals(Arrays.asList(HOP), AiAgentsModel.entries(view(), "greg", 6, true).get(0).alts.get(0).at(6).acts());
+		assertEquals(Arrays.asList(HOP), AiAgentsModel.entries(view(), "flint", 6, true).get(0).alts.get(0).at(6).acts());
 		assertEquals("your co-pilot on the character you play", Arrays.asList(PAUSE, STOP),
 			AiAgentsModel.entries(view(), "kestrel", 8, true).get(0).main.at(8).acts());
 		assertEquals("stopping: nothing more to stop", Arrays.asList(WATCH, TAKE_OVER),
@@ -250,7 +250,7 @@ public class AiAgentsModelTest
 		AcademyAgents.View v = new AcademyAgents.View();
 		v.account = "kestrel";
 		v.own = Arrays.asList(ch("kestrel", "Express", 6, "offline", null, null), ch("kestrel", "Quest", 8, "running", null, "chopping willows"),
-			ch("greg", "Express", 6, "online", null, null));
+			ch("flint", "Express", 6, "online", null, null));
 		v.agents = Arrays.asList(agent("woody", "spark", ch("woody", "Quest", 8, "paused", "woody", "mining"),
 			ch("woody_alt", "Express", 6, "running", "woody", "fishing")), agent("elm", null));
 		return v;

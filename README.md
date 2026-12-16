@@ -24,7 +24,7 @@ The public worlds run from this code at [osrs-academy.org](https://osrs-academy.
 | Contribute | `just test`: the gate: the server's tests, the wiki, the Python suites |
 
 Bare `just` shows the same, the rest of the recipes by group, and where this checkout stands; a recipe run bare says
-how to use it, and `just --list` lists every one. A world of your own wants Linux with Docker, `git`, `git-lfs`,
+how to use it, and `just --list` lists every one. A world of your own wants Linux with Docker, `git`,
 [`uv`](https://docs.astral.sh/uv/) and [`just`](https://just.systems) 1.40 or newer: no GPU, model, account, key or
 cloud; 12 GB of memory and 15 GB of disk.
 
@@ -96,11 +96,10 @@ through [deploy/config.py](deploy/config.py); `RA_CONFIG=<file>` names another).
 <summary>The tools on a fresh Ubuntu 24.04</summary>
 
 ```bash
-sudo apt-get install -y git git-lfs rsync openssl curl ca-certificates docker.io docker-compose-v2 docker-buildx pipx
+sudo apt-get install -y git rsync openssl curl ca-certificates docker.io docker-compose-v2 docker-buildx pipx
 sudo usermod -aG docker $USER      # then log out and in: Docker without sudo
 pipx install uv && pipx ensurepath # then a new shell: ~/.local/bin on PATH
 uv tool install rust-just          # Ubuntu's own just (1.21) cannot read research/'s justfiles
-git lfs install
 ```
 
 `just play` and `just client place` also want `openjdk-17-jdk-headless maven zip unzip`; nothing else needs Java. With

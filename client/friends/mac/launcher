@@ -26,5 +26,6 @@ current() {
 if ! cmp -s client.jar "$res/client.jar" && ! { signed && current; }; then cp "$res/client.jar" client.jar; rm -f client.jar.sig; fi
 cp "$res/config.json" config.json
 for d in sprites title; do [ -d "$res/$d" ] && cp -R "$res/$d" .; done
-exec "$res/../runtime/Contents/Home/bin/java" -Xdock:name="OSRS Academy" -Xdock:icon="$res/AppIcon.icns" \
+# the runtime built for this Mac's chip (arm64 or x86_64): one app for both
+exec "$res/../runtime-$(uname -m)/Contents/Home/bin/java" -Xdock:name="OSRS Academy" -Xdock:icon="$res/AppIcon.icns" \
   -jar client.jar --config config.json > client.log 2>&1

@@ -47,8 +47,8 @@ What it takes, and what it does not:
 Once, on the Mac: install [Homebrew](https://brew.sh), then the tools, then get the code:
 
 ```bash
-brew install just uv maven git-lfs && brew install --cask temurin@21
-git lfs install && git clone <this repository> osrs-academy && cd osrs-academy
+brew install just uv maven && brew install --cask temurin@21
+git clone <this repository> osrs-academy && cd osrs-academy
 ```
 
 Then, with the iPhone plugged in:

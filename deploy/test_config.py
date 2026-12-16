@@ -497,7 +497,7 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
     assert sites.count("file_server") == 1 and web.index("handle @files") < web.index("reverse_proxy")
     served = re.compile(re.search(r"@files path_regexp (\S+)\n", web).group(1))
     assert all(served.search(p) for p in ("/client/version.json", "/client/abc1234/client.jar", "/client/abc1234-dirty/client.jar",
-                                          "/client/abc1234/osrs-academy-windows-x64.zip", "/client/abc1234/osrs-academy-mac-arm64.zip",
+                                          "/client/abc1234/osrs-academy-windows-x64.zip", "/client/abc1234/osrs-academy-mac.zip",
                                           "/research/files/index.json", "/research/files/models/r39.pt", "/research/files/SHA256SUMS"))
     for path in ("/client", "/client/", "/client/abc1234", "/client/abc1234/", "/client/abc1234/client.jar.sig", "/client/.version.json.Xy12ab",
                  "/client/abc1234/.client.jar.Xy12ab", "/client/ships.jsonl", "/client/abc1234/sub/client.jar", "/client/abc1234/secrets.env",
@@ -951,3 +951,15 @@ def test_the_hosts_json_copy_reads_as_the_yaml_does_and_a_password_can_come_on_s
                          env=host, input="pw1\n", capture_output=True, text=True, check=True).stdout
     # Then it renders as the YAML does
     assert out == config.render(conf(tmp_path, (tmp_path / "config.yaml").read_text()), "express", "pw1", "game")
+
+
+def test_a_clone_at_the_default_path_keeps_its_worlds_beside_it(tmp_path, monkeypatch):
+    # Given the README's clone, ~/osrs-academy, and the config.yaml just setup copies from the example
+    (tmp_path / "config.yaml").write_text((ROOT / "config.example.yaml").read_text())
+    monkeypatch.setattr(config, "CONFIG", tmp_path / "config.yaml")
+    monkeypatch.setattr(config, "ROOT", Path("~/osrs-academy").expanduser().resolve())
+    # then the worlds' data goes beside the clone, never into it (stack.sh refuses that)
+    assert config.load()["data_dir"] == "~/osrs-academy-data"
+    # and a clone anywhere else keeps the default
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    assert config.load()["data_dir"] == "~/osrs-academy"

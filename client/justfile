@@ -99,15 +99,18 @@ install: build
 jre_release := "jdk-11.0.33.1+1"
 jre_windows := "OpenJDK11U-jre_x64_windows_hotspot_11.0.33.1_1.zip"
 jre_windows_sha256 := "030d00896d3f2c1078e9f7e958b8e5c98c3334d3f4c50276fced97f43e65db19"
-jre_mac := "OpenJDK11U-jre_aarch64_mac_hotspot_11.0.33.1_1.tar.gz"
-jre_mac_sha256 := "207b126d486e57135b8e82cd7679cfa1c87e9f9c5378f7c5c5aa214ee4b3fea5"
+jre_mac_arm64 := "OpenJDK11U-jre_aarch64_mac_hotspot_11.0.33.1_1.tar.gz"
+jre_mac_arm64_sha256 := "207b126d486e57135b8e82cd7679cfa1c87e9f9c5378f7c5c5aa214ee4b3fea5"
+jre_mac_x86_64 := "OpenJDK11U-jre_x64_mac_hotspot_11.0.33.1_1.tar.gz"
+jre_mac_x86_64_sha256 := "e1ca13a72997986ae348ad38aa661807184295c41ec689b2b28f135a6b9cbb5b"
 
-# build, then the players' zips in target/friends/ (Windows x64, Mac arm64): the client and sprites as `install`
+# build, then the players' zips in target/friends/ (Windows x64, Mac on Apple silicon or Intel): the client and sprites as `install`
 # puts them, the downloadable client's config (deploy/config.py friends: the Express world's, a `domain`'s public names,
 # config.yaml's `friends:` keys over it), a Java 11 runtime and what a player double-clicks: `OSRS Academy.bat` in the
-# Windows folder, `OSRS Academy.app` on a Mac. The JREs are cached in target/jre.
+# Windows folder, `OSRS Academy.app` on a Mac (a runtime for each chip inside: its launcher starts the Mac's own, so
+# there is one Mac download and nobody has to know their chip). The JREs are cached in target/jre.
 [group("players' zips")]
-[doc("build, then the players' zips in target/friends/ (Windows x64, Mac arm64) with a Java runtime inside")]
+[doc("build, then the players' zips in target/friends/ (Windows x64, Mac) with a Java runtime inside")]
 friends-bundle: build friends-zips
 
 # `just ship` places the jar in target/ and these zips together: a zip's jar is the shipped one byte for byte, so a
@@ -137,7 +140,8 @@ friends-zips:
         mkdir -p "$1/title" && cp title/*.png title/sprites.json "$1/title/"
     }
     fetch "{{jre_windows}}" "{{jre_windows_sha256}}"
-    fetch "{{jre_mac}}" "{{jre_mac_sha256}}"
+    fetch "{{jre_mac_arm64}}" "{{jre_mac_arm64_sha256}}"
+    fetch "{{jre_mac_x86_64}}" "{{jre_mac_x86_64_sha256}}"
 
     w="$out/osrs-academy-windows-x64"
     stage "$w"
@@ -145,11 +149,12 @@ friends-zips:
     sed 's/$/\r/' "friends/OSRS Academy.bat" > "$w/OSRS Academy.bat"
     sed 's/$/\r/' friends/README.txt > "$w/README.txt"
 
-    # the Mac's is an app: the launcher, the client as its resources, the runtime where jpackage puts one
-    m="$out/osrs-academy-mac-arm64" app="$out/osrs-academy-mac-arm64/OSRS Academy.app"
+    # the Mac's is an app: the launcher, the client as its resources, a runtime for each chip (`uname -m`'s name)
+    m="$out/osrs-academy-mac" app="$out/osrs-academy-mac/OSRS Academy.app"
     stage "$app/Contents/Resources"
-    mkdir -p "$app/Contents/MacOS" "$app/Contents/runtime"
-    tar -xzf "$jre/{{jre_mac}}" -C "$app/Contents/runtime" --strip-components 1
+    mkdir -p "$app/Contents/MacOS" "$app/Contents/runtime-arm64" "$app/Contents/runtime-x86_64"
+    tar -xzf "$jre/{{jre_mac_arm64}}" -C "$app/Contents/runtime-arm64" --strip-components 1
+    tar -xzf "$jre/{{jre_mac_x86_64}}" -C "$app/Contents/runtime-x86_64" --strip-components 1
     cp friends/mac/Info.plist "$app/Contents/" && cp friends/mac/launcher "$app/Contents/MacOS/" && chmod 755 "$app/Contents/MacOS/launcher"
     cp friends/README.txt "$m/"
     if [ "$(uname)" = Darwin ]; then # the icon and the signature are made with macOS's own tools

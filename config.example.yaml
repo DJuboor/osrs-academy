@@ -1,6 +1,6 @@
 # Copy to config.yaml (git-ignored; `just setup` does it) and edit. Every key is optional.
 host: local                    # where the worlds run: local, or an ssh host name
-data_dir: ~/osrs-academy  # on that host: builds, each world's state, secrets.env
+# data_dir: ~/osrs-academy      # on that host: builds, each world's state, secrets.env (default ~/osrs-academy; ~/osrs-academy-data for a clone that is ~/osrs-academy itself)
 # test_host: box2               # where the server tests and the kernel's run (an ssh host name, the same data_dir); default: host
 # test_cpuset: "0-3,6-9"  # (quoted: in a {...} world the comma ends the value, so quote worlds.<w>.cpuset too) the cores the server and kernel tests may use on test_host, when worlds run there on their own (worlds.<w>.cpuset)
 address: 127.0.0.1             # how clients, the wiki and agents reach the host: its IP address or DNS name
