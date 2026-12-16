@@ -77,6 +77,7 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         state.attacker?.let { provoked += it }
         fight?.hit(state)
         DgFamiliars.hit(this, state)
+        Titles.hit(this, state)
     }
 
     // a Daemonheim Slayer creature is hurt only by one with its Slayer level
@@ -108,6 +109,7 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         super.finalizeDeath(killer)
         val d = dungeon ?: return
         d.killed++
+        Titles.killed(this, killer)
         if (ends) d.bossKilled() else if (!boss) Journals.killed(d, at)
         val spot = DungeonDrops.spot(at, killer)
         for ((id, n) in drops) DungeonDrops.place(id, n, spot)

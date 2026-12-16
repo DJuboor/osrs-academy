@@ -66,6 +66,9 @@ class GhostsPuzzle(dungeon: Dungeon, room: Int) : FightRoom(dungeon, room) {
         g.graphics(Graphics(Dg.spot(SPIRIT)))
     }
 
+    /** The spirit's glow as it moves into a ghost: the one that can be hurt. */
+    override fun seen(): Map<String, Any?>? = spirit?.takeIf { alive(it) }?.let { mapOf("possessed" to listOf(it.location.x, it.location.y)) }
+
     inner class GhostFight(npc: DungeonMonster) : BossFight(npc) {
         override fun hit(state: BattleState) { if (npc != spirit) state.neutralizeHits() }
         override fun died() {

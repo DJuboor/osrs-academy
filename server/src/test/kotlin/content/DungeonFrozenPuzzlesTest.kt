@@ -107,6 +107,8 @@ class DungeonFrozenPuzzlesTest {
     @Test fun ghosts_only_the_possessed_one_dies_and_all_three_solve_it() = withPuzzle(Puzzle.GHOSTS) { p, _, _, pz ->
         val g = pz as GhostsPuzzle
         assertEquals(3, g.monsters.size)
+        // an agent reads which ghost the spirit is in, as a player sees its glow
+        assertEquals(listOf(g.spirit!!.location.x, g.spirit!!.location.y), g.seen()!!["possessed"])
         while (!g.solved) {
             val s = g.spirit!!
             s.finalizeDeath(p)

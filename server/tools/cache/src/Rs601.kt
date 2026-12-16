@@ -164,7 +164,21 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     PUZZLE_LOCS2.map { Rs575Loc(it, PUZZLE_IDS, note = "Frozen puzzle") } + PUZZLE_SEQS2.map { Rs575Seq(it, PUZZLE_IDS) } +
     PUZZLE_SPOTS2.map { Rs575Spot(it, PUZZLE_IDS) } + PUZZLE_NPCS2.map { Rs575Npc(it, PUZZLE_IDS) } + puzzles3() + lateSquares() +
     abandoned(dir) + furnished(dir) + occult(dir) + warped(dir) +
-    KINSHIP_TELEPORT_SEQS.map { Rs575Seq(it, DG_IDS) } + KINSHIP_TELEPORT_SPOTS.map { Rs575Spot(it, DG_IDS) }
+    KINSHIP_TELEPORT_SEQS.map { Rs575Seq(it, DG_IDS) } + KINSHIP_TELEPORT_SPOTS.map { Rs575Spot(it, DG_IDS) } +
+    CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } + CAPE_NPCS.map { Rs575Npc(it, CAPE_IDS, note = "Dungeoneering cape emote form") }
+
+/**
+ * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read
+ * for ids only): the 99 cape's opening (601's 13190, with spot 2442) and the three forms its wearer takes (601's npcs
+ * 11227-11229, "Dungeoneering skillcape (melee)", "(mage)" and "(ranger)"), each with its own seq (13192-13194); the
+ * master cape's three forms' seqs and spots are 634's ([MASTER_CAPE_SEQS], [MASTER_CAPE_SPOTS]).
+ */
+val CAPE_SEQS = listOf(13190, 13192, 13193, 13194)
+val CAPE_SPOTS = listOf(2442)
+val CAPE_NPCS = (11227..11229).toList()
+val MASTER_CAPE_SEQS = listOf(14608, 14609, 14610)
+val MASTER_CAPE_SPOTS = (2777..2782).toList()
+val CAPE_IDS = DUNGEONEERING_IDS.copy(models = 162200..162999, seqs = 14000..14039, spots = 3400..3419, framesets = 4660..4679, bases = 4260..4269, bass = 2380..2389)
 
 /**
  * The ring of kinship's Teleport to Daemonheim (601's, content.minigame.dungeoneering.KinshipListeners): the player's cast
@@ -190,7 +204,8 @@ val LOCS_634: Set<Int> get() = setOf(7528, 35243, 39912, 39917, 39977, 39990, 40
 fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { Rs575Npc(it, PUZZLE_634_IDS) } +
     (19869..19876).map { Rs575Obj(it, PUZZLE_634_IDS) } + puzzles3634() + lateSquares634() +
     listOf(13089, 13090).map { Rs575Npc(it, SNEAK_IDS, note = "Sneakerpeeper pet") } + abandoned634(dir) + furnished634(dir) +
-    occult634(dir) + warped634(dir) + FAMILIARS_634 + C12_COURT_SCENE_634
+    occult634(dir) + warped634(dir) + FAMILIARS_634 + C12_COURT_SCENE_634 +
+    MASTER_CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + MASTER_CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six

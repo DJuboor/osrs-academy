@@ -306,6 +306,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             Side.WEST -> to.transform(14, dy.coerceIn(7, 8), 0)
         }
         p.properties.teleportLocation = l
+        Titles.entered(this, p, beyond)
         if (entered.add(beyond)) DungeonMapView.refresh(this)
     }
 

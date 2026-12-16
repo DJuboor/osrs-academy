@@ -68,6 +68,18 @@ class DungeonMapTest {
         assertTrue(IfaceDefinition.forId(DungeonMapView.IFACE, DungeonMapView.drawn(d, child)!!).spriteId in 2791..2805, "drawn once opened, darker till entered")
     }
 
+    /** An agent reads the map as text: the start room with its key door, the key's name, and it once the party holds it. */
+    @Test fun an_agent_reads_the_map_as_text() = withKeyDoor("read") { a, _, d, child ->
+        val side = Side.values().first { d.layout.neighbour(d.layout.start, it) == child }.name.lowercase()
+        val key = d.layout.doors[child] as Door.Key
+        fun start(): Map<*, *> = (DungeonMapView.read(d, a)["rooms"] as List<*>).map { it as Map<*, *> }.single { it["start"] == true }
+        assertEquals("locked: needs the ${key.name.lowercase()}", (start()["doors"] as Map<*, *>)[side])
+        assertEquals(d.map.tile(d.layout.start, 7, 7).let { listOf(it.x, it.y) }, DungeonMapView.read(d, a)["room"])
+        d.keys += key.obj
+        assertEquals("locked: needs the ${key.name.lowercase()} (the party has it)", (start()["doors"] as Map<*, *>)[side])
+        assertEquals(listOf(key.name), DungeonMapView.read(d, a)["keys"])
+    }
+
     /** 601's room shapes in its sprite order, from 2791 (the cache tool's MAP_SHAPES). */
     private val SHAPES = listOf("S", "W", "N", "E", "SW", "NW", "NE", "ES", "NSW", "NEW", "NES", "ESW", "NESW", "NS", "EW")
 }

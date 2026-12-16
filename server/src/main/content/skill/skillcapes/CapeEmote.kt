@@ -7,6 +7,7 @@ import core.game.world.GameWorld
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import content.skill.SkillingItems
+import content.minigame.dungeoneering.Dg
 
 /**
  * The Skillcape emote for the academy's capes (Emotes.SKILLCAPE): 530 has none for them. Every Max cape plays [MONTAGE],
@@ -29,6 +30,8 @@ object CapeEmote {
             MaxCape.isCape(capeId) -> montage(player)
             capeId == SkillingItems.CAPE || capeId == SkillingItems.CAPE_TRIMMED -> emote(player, WOODCUTTING, Animation.create(WOODCUTTING.second).duration)
             capeId == content.minigame.questing.QuestingItems.CAPE -> emote(player, QUEST_POINT, Animation.create(QUEST_POINT.second).duration)
+            capeId == DgCapes.CAPE || capeId == DgCapes.CAPE_T -> DgCapes.cape(player)
+            capeId == DgCapes.MASTER -> DgCapes.master(player)
             else -> return false
         }
         return true
@@ -50,6 +53,64 @@ object CapeEmote {
                     return true
                 }
                 player.animator.animate(Animation(MONTAGE[next].second), Graphics(MONTAGE[next++].first))
+                return false
+            }
+        })
+    }
+}
+
+/**
+ * The Dungeoneering capes' Skillcape emotes (601's and 634's seqs, spots and the three forms' npcs, Rs601.kt's CAPE_SEQS;
+ * their order and timing from a fan server's emote table, read for ids only). The 99 cape: its opening, then the wearer
+ * becomes one of the three forms (melee, mage, ranger) at random for five ticks. The master cape: the wearer becomes
+ * the ranger, the mage, then the warrior, each with its own move and the spots it throws before him, and the cape's
+ * flourish to end. The master cape's smoke is particles, which 530's client has none of.
+ */
+object DgCapes {
+    val CAPE get() = content.minigame.dungeoneering.KinshipListeners.CAPE
+    val CAPE_T get() = content.minigame.dungeoneering.KinshipListeners.CAPE_T
+    const val MASTER = content.minigame.dungeoneering.KinshipListeners.MASTER_CAPE
+    /** 601's forms: "Dungeoneering skillcape (melee)", "(mage)", "(ranger)", and each one's seq in the 99 cape's emote. */
+    private val FORMS = listOf(11227 to 13192, 11228 to 13193, 11229 to 13194)
+
+    private fun form(p: Player, id601: Int) { p.appearance.transformNPC(if (id601 < 0) -1 else Dg.npc(id601)); p.appearance.sync() }
+
+    fun cape(p: Player) {
+        val (npc, seq) = FORMS.random()
+        p.lock(9); p.locks.lock("emote", 9)
+        p.animator.animate(Animation(Dg.seq(13190)), Graphics(Dg.spot(2442)))
+        GameWorld.Pulser.submit(object : Pulse(1, p) {
+            var step = 0
+            override fun pulse(): Boolean {
+                when (++step) {
+                    1 -> { form(p, npc); p.animator.animate(Animation(Dg.seq(seq))) }
+                    6 -> form(p, -1)
+                    8 -> { p.unlock(); return true }
+                }
+                return false
+            }
+        })
+    }
+
+    fun master(p: Player) {
+        val front = p.location.transform(0, -1, 0)
+        p.faceLocation(front)
+        p.lock(11); p.locks.lock("emote", 11)
+        GameWorld.Pulser.submit(object : Pulse(1, p) {
+            var step = 0
+            override fun pulse(): Boolean {
+                val at = p.location
+                when (++step) {
+                    1 -> { form(p, 11229); p.animator.animate(Animation(Dg.seq(14608)))
+                        core.api.spawnProjectile(at, at.transform(0, -1, 0), Dg.spot(2781), 30, 30, 6, 20, 1)
+                        Graphics.send(Graphics(Dg.spot(2777)), at.transform(0, -1, 0)) }
+                    3 -> { form(p, 11228); p.animator.animate(Animation(Dg.seq(14609)), Graphics(Dg.spot(2782)))
+                        Graphics.send(Graphics(Dg.spot(2778)), at.transform(1, -1, 0)) }
+                    5 -> { form(p, 11227); p.animator.animate(Animation(Dg.seq(14610), 15))
+                        Graphics.send(Graphics(Dg.spot(2779)), at.transform(0, -1, 0)); Graphics.send(Graphics(Dg.spot(2780)), at.transform(0, 1, 0)) }
+                    9 -> p.graphics(Graphics(Dg.spot(2442)))
+                    10 -> { form(p, -1); p.unlock(); return true }
+                }
                 return false
             }
         })

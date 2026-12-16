@@ -93,8 +93,8 @@ object Activities {
 
         // last, so the others keep their index (varp 3466): a Daemonheim party (content.minigame.dungeoneering.Parties),
         // its leader climbs down; the row's icon Slayer's, as 530 has no Dungeoneering icon
-        Activity("dg", "Dungeoneering", MINIGAMES, 1, 5, icon("Slayer"), at = content.area.daemonheim.Daemonheim.ENTRANCE_RETURN,
-            off = { content.minigame.dungeoneering.Dg.locs.isEmpty() }),
+        Activity("dg", "Dungeoneering", MINIGAMES, 1, 5, icon("Slayer"), bots = { platform.bots.minigames.daemonheim.DaemonheimBots },
+            at = content.area.daemonheim.Daemonheim.ENTRANCE_RETURN, off = { content.minigame.dungeoneering.Dg.locs.isEmpty() }),
     )
 
     /** The least combat level an activity's own door asks (the Novice lander's 40), checked on Join like a skill need. */

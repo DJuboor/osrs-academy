@@ -89,6 +89,8 @@ object Character {
         }
         // the house's town and the pieces that make it a teleport hub; travel_to starts trips with their teleports
         if (p.houseManager.hasHouse()) out["house"] = mapOf("town" to p.houseManager.location.getName(), "utility" to platform.agent.nav.Teleports.utility(p))
+        // a Dungeoneering floor: what its map shows a player (the map is drawn in sprites, so an agent reads it here)
+        content.minigame.dungeoneering.Dungeon.of(p)?.let { out["dungeon"] = content.minigame.dungeoneering.DungeonMapView.read(it, p) }
         // Castle Wars: what its overlay shows a player (the client's scripts draw it from varps, so its text reads "%1")
         val cw = content.minigame.castlewars.CastleWarsGame
         (cw.teamOf(p) ?: cw.waitingTeamOf(p))?.let { side ->

@@ -100090,6 +100090,7 @@
   {
     "id": "10446",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "2",
     "strength_level": "2",
@@ -100109,6 +100110,7 @@
   {
     "id": "10447",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "3",
     "strength_level": "3",
@@ -100128,6 +100130,7 @@
   {
     "id": "10448",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "6",
     "strength_level": "6",
@@ -100147,6 +100150,7 @@
   {
     "id": "10449",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "10",
     "strength_level": "10",
@@ -100166,6 +100170,7 @@
   {
     "id": "10450",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "15",
     "strength_level": "15",
@@ -100185,6 +100190,7 @@
   {
     "id": "10451",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "19",
     "strength_level": "19",
@@ -100204,6 +100210,7 @@
   {
     "id": "10452",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -100223,6 +100230,7 @@
   {
     "id": "10453",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "32",
     "strength_level": "32",
@@ -100242,6 +100250,7 @@
   {
     "id": "10454",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "43",
     "strength_level": "43",
@@ -100261,6 +100270,7 @@
   {
     "id": "10455",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "55",
     "strength_level": "55",
@@ -100280,6 +100290,7 @@
   {
     "id": "10456",
     "name": "Ice spider",
+    "examine": "This spider must have been modified magically.",
     "aggressive": "true",
     "attack_level": "69",
     "strength_level": "69",
@@ -101752,6 +101763,7 @@
   {
     "id": "10535",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "33",
     "strength_level": "33",
@@ -101771,6 +101783,7 @@
   {
     "id": "10536",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "35",
     "strength_level": "35",
@@ -101790,6 +101803,7 @@
   {
     "id": "10537",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "36",
     "strength_level": "36",
@@ -101809,6 +101823,7 @@
   {
     "id": "10538",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "37",
     "strength_level": "37",
@@ -101828,6 +101843,7 @@
   {
     "id": "10539",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "35",
     "strength_level": "35",
@@ -101847,6 +101863,7 @@
   {
     "id": "10540",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "37",
     "strength_level": "37",
@@ -101866,6 +101883,7 @@
   {
     "id": "10541",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "37",
     "strength_level": "37",
@@ -101885,6 +101903,7 @@
   {
     "id": "10542",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "35",
     "strength_level": "35",
@@ -101904,6 +101923,7 @@
   {
     "id": "10543",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "35",
     "strength_level": "35",
@@ -101923,6 +101943,7 @@
   {
     "id": "10544",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "35",
     "strength_level": "35",
@@ -101942,6 +101963,7 @@
   {
     "id": "10545",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "36",
     "strength_level": "36",
@@ -101961,6 +101983,7 @@
   {
     "id": "10546",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "36",
     "strength_level": "36",
@@ -101980,6 +102003,7 @@
   {
     "id": "10547",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "35",
     "strength_level": "35",
@@ -101999,6 +102023,7 @@
   {
     "id": "10548",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "35",
     "strength_level": "35",
@@ -102018,6 +102043,7 @@
   {
     "id": "10549",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "36",
     "strength_level": "36",
@@ -102037,6 +102063,7 @@
   {
     "id": "10550",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "34",
     "strength_level": "34",
@@ -102056,6 +102083,7 @@
   {
     "id": "10551",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "36",
     "strength_level": "36",
@@ -102075,6 +102103,7 @@
   {
     "id": "10552",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "36",
     "strength_level": "36",
@@ -102094,6 +102123,7 @@
   {
     "id": "10553",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "37",
     "strength_level": "37",
@@ -102113,6 +102143,7 @@
   {
     "id": "10554",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "35",
     "strength_level": "35",
@@ -102132,6 +102163,7 @@
   {
     "id": "10555",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "34",
     "strength_level": "34",
@@ -102151,6 +102183,7 @@
   {
     "id": "10556",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "43",
     "strength_level": "43",
@@ -102170,6 +102203,7 @@
   {
     "id": "10557",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "43",
     "strength_level": "43",
@@ -102189,6 +102223,7 @@
   {
     "id": "10558",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "45",
     "strength_level": "45",
@@ -102208,6 +102243,7 @@
   {
     "id": "10559",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "44",
     "strength_level": "44",
@@ -102227,6 +102263,7 @@
   {
     "id": "10560",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "45",
     "strength_level": "45",
@@ -102246,6 +102283,7 @@
   {
     "id": "10561",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "43",
     "strength_level": "43",
@@ -102265,6 +102303,7 @@
   {
     "id": "10562",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "44",
     "strength_level": "44",
@@ -102284,6 +102323,7 @@
   {
     "id": "10563",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "44",
     "strength_level": "44",
@@ -102303,6 +102343,7 @@
   {
     "id": "10564",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "46",
     "strength_level": "46",
@@ -102322,6 +102363,7 @@
   {
     "id": "10565",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "44",
     "strength_level": "44",
@@ -102341,6 +102383,7 @@
   {
     "id": "10566",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "47",
     "strength_level": "47",
@@ -102360,6 +102403,7 @@
   {
     "id": "10567",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "45",
     "strength_level": "45",
@@ -102379,6 +102423,7 @@
   {
     "id": "10568",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "47",
     "strength_level": "47",
@@ -102398,6 +102443,7 @@
   {
     "id": "10569",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "44",
     "strength_level": "44",
@@ -102417,6 +102463,7 @@
   {
     "id": "10570",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "47",
     "strength_level": "47",
@@ -102436,6 +102483,7 @@
   {
     "id": "10571",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "44",
     "strength_level": "44",
@@ -102455,6 +102503,7 @@
   {
     "id": "10572",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "47",
     "strength_level": "47",
@@ -102474,6 +102523,7 @@
   {
     "id": "10573",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "45",
     "strength_level": "45",
@@ -102493,6 +102543,7 @@
   {
     "id": "10574",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "43",
     "strength_level": "43",
@@ -102512,6 +102563,7 @@
   {
     "id": "10575",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "45",
     "strength_level": "45",
@@ -102531,6 +102583,7 @@
   {
     "id": "10576",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "43",
     "strength_level": "43",
@@ -102550,6 +102603,7 @@
   {
     "id": "10577",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "56",
     "strength_level": "56",
@@ -102569,6 +102623,7 @@
   {
     "id": "10578",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "57",
     "strength_level": "57",
@@ -102588,6 +102643,7 @@
   {
     "id": "10579",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "56",
     "strength_level": "56",
@@ -102607,6 +102663,7 @@
   {
     "id": "10580",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "56",
     "strength_level": "56",
@@ -102626,6 +102683,7 @@
   {
     "id": "10581",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "53",
     "strength_level": "53",
@@ -102645,6 +102703,7 @@
   {
     "id": "10582",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "56",
     "strength_level": "56",
@@ -102664,6 +102723,7 @@
   {
     "id": "10583",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "53",
     "strength_level": "53",
@@ -102683,6 +102743,7 @@
   {
     "id": "10584",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "54",
     "strength_level": "54",
@@ -102702,6 +102763,7 @@
   {
     "id": "10585",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "54",
     "strength_level": "54",
@@ -102721,6 +102783,7 @@
   {
     "id": "10586",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "54",
     "strength_level": "54",
@@ -102740,6 +102803,7 @@
   {
     "id": "10587",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "56",
     "strength_level": "56",
@@ -102759,6 +102823,7 @@
   {
     "id": "10588",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "57",
     "strength_level": "57",
@@ -102778,6 +102843,7 @@
   {
     "id": "10589",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "55",
     "strength_level": "55",
@@ -102797,6 +102863,7 @@
   {
     "id": "10590",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "56",
     "strength_level": "56",
@@ -102816,6 +102883,7 @@
   {
     "id": "10591",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "56",
     "strength_level": "56",
@@ -102835,6 +102903,7 @@
   {
     "id": "10592",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "57",
     "strength_level": "57",
@@ -102854,6 +102923,7 @@
   {
     "id": "10593",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "55",
     "strength_level": "55",
@@ -102873,6 +102943,7 @@
   {
     "id": "10594",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "56",
     "strength_level": "56",
@@ -102892,6 +102963,7 @@
   {
     "id": "10595",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "56",
     "strength_level": "56",
@@ -102911,6 +102983,7 @@
   {
     "id": "10596",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "55",
     "strength_level": "55",
@@ -102930,6 +103003,7 @@
   {
     "id": "10597",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "54",
     "strength_level": "54",
@@ -104324,6 +104398,7 @@
   {
     "id": "10686",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "5",
     "strength_level": "5",
@@ -104343,6 +104418,7 @@
   {
     "id": "10687",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "4",
     "strength_level": "4",
@@ -104362,6 +104438,7 @@
   {
     "id": "10688",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "5",
     "strength_level": "5",
@@ -104381,6 +104458,7 @@
   {
     "id": "10689",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "5",
     "strength_level": "5",
@@ -104400,6 +104478,7 @@
   {
     "id": "10690",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "4",
     "strength_level": "4",
@@ -104419,6 +104498,7 @@
   {
     "id": "10691",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "4",
     "strength_level": "4",
@@ -104438,6 +104518,7 @@
   {
     "id": "10692",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "6",
     "strength_level": "6",
@@ -104457,6 +104538,7 @@
   {
     "id": "10693",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "5",
     "strength_level": "5",
@@ -104476,6 +104558,7 @@
   {
     "id": "10694",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "6",
     "strength_level": "6",
@@ -104495,6 +104578,7 @@
   {
     "id": "10695",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "5",
     "strength_level": "5",
@@ -104514,6 +104598,7 @@
   {
     "id": "10696",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "5",
     "strength_level": "5",
@@ -104533,6 +104618,7 @@
   {
     "id": "10697",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "8",
     "strength_level": "8",
@@ -104552,6 +104638,7 @@
   {
     "id": "10698",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "6",
     "strength_level": "6",
@@ -104571,6 +104658,7 @@
   {
     "id": "10699",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "4",
     "strength_level": "4",
@@ -104590,6 +104678,7 @@
   {
     "id": "10700",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "4",
     "strength_level": "4",
@@ -104609,6 +104698,7 @@
   {
     "id": "10701",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "6",
     "strength_level": "6",
@@ -104628,6 +104718,7 @@
   {
     "id": "10702",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "4",
     "strength_level": "4",
@@ -104647,6 +104738,7 @@
   {
     "id": "10703",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "4",
     "strength_level": "4",
@@ -104666,6 +104758,7 @@
   {
     "id": "10704",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "5",
     "strength_level": "5",
@@ -104685,6 +104778,7 @@
   {
     "id": "10705",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "4",
     "strength_level": "4",
@@ -104704,6 +104798,7 @@
   {
     "id": "10706",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "4",
     "strength_level": "4",
@@ -104723,6 +104818,7 @@
   {
     "id": "10707",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "16",
     "strength_level": "16",
@@ -104742,6 +104838,7 @@
   {
     "id": "10708",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "17",
     "strength_level": "17",
@@ -104761,6 +104858,7 @@
   {
     "id": "10709",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "14",
     "strength_level": "14",
@@ -104780,6 +104878,7 @@
   {
     "id": "10710",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "16",
     "strength_level": "16",
@@ -104799,6 +104898,7 @@
   {
     "id": "10711",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "16",
     "strength_level": "16",
@@ -104818,6 +104918,7 @@
   {
     "id": "10712",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "14",
     "strength_level": "14",
@@ -104837,6 +104938,7 @@
   {
     "id": "10713",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "15",
     "strength_level": "15",
@@ -104856,6 +104958,7 @@
   {
     "id": "10714",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "14",
     "strength_level": "14",
@@ -104875,6 +104978,7 @@
   {
     "id": "10715",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "14",
     "strength_level": "14",
@@ -104894,6 +104998,7 @@
   {
     "id": "10716",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "16",
     "strength_level": "16",
@@ -104913,6 +105018,7 @@
   {
     "id": "10717",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "15",
     "strength_level": "15",
@@ -104932,6 +105038,7 @@
   {
     "id": "10718",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "14",
     "strength_level": "14",
@@ -104951,6 +105058,7 @@
   {
     "id": "10719",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "17",
     "strength_level": "17",
@@ -104970,6 +105078,7 @@
   {
     "id": "10720",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "16",
     "strength_level": "16",
@@ -104989,6 +105098,7 @@
   {
     "id": "10721",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "15",
     "strength_level": "15",
@@ -105008,6 +105118,7 @@
   {
     "id": "10722",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "15",
     "strength_level": "15",
@@ -105027,6 +105138,7 @@
   {
     "id": "10723",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "16",
     "strength_level": "16",
@@ -105046,6 +105158,7 @@
   {
     "id": "10724",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "17",
     "strength_level": "17",
@@ -105065,6 +105178,7 @@
   {
     "id": "10725",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "15",
     "strength_level": "15",
@@ -105084,6 +105198,7 @@
   {
     "id": "10726",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "16",
     "strength_level": "16",
@@ -105103,6 +105218,7 @@
   {
     "id": "10727",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "16",
     "strength_level": "16",
@@ -105122,6 +105238,7 @@
   {
     "id": "10728",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -105141,6 +105258,7 @@
   {
     "id": "10729",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -105160,6 +105278,7 @@
   {
     "id": "10730",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -105179,6 +105298,7 @@
   {
     "id": "10731",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -105198,6 +105318,7 @@
   {
     "id": "10732",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "24",
     "strength_level": "24",
@@ -105217,6 +105338,7 @@
   {
     "id": "10733",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -105236,6 +105358,7 @@
   {
     "id": "10734",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "26",
     "strength_level": "26",
@@ -105255,6 +105378,7 @@
   {
     "id": "10735",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "24",
     "strength_level": "24",
@@ -105274,6 +105398,7 @@
   {
     "id": "10736",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "27",
     "strength_level": "27",
@@ -105293,6 +105418,7 @@
   {
     "id": "10737",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "26",
     "strength_level": "26",
@@ -105312,6 +105438,7 @@
   {
     "id": "10738",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "26",
     "strength_level": "26",
@@ -105331,6 +105458,7 @@
   {
     "id": "10739",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "24",
     "strength_level": "24",
@@ -105350,6 +105478,7 @@
   {
     "id": "10740",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "26",
     "strength_level": "26",
@@ -105369,6 +105498,7 @@
   {
     "id": "10741",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -105388,6 +105518,7 @@
   {
     "id": "10742",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -105407,6 +105538,7 @@
   {
     "id": "10743",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "24",
     "strength_level": "24",
@@ -105426,6 +105558,7 @@
   {
     "id": "10744",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "26",
     "strength_level": "26",
@@ -105445,6 +105578,7 @@
   {
     "id": "10745",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -105464,6 +105598,7 @@
   {
     "id": "10746",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "24",
     "strength_level": "24",
@@ -105483,6 +105618,7 @@
   {
     "id": "10747",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "25",
     "strength_level": "25",
@@ -105502,6 +105638,7 @@
   {
     "id": "10748",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "26",
     "strength_level": "26",
@@ -105521,6 +105658,7 @@
   {
     "id": "10749",
     "name": "Ice elemental",
+    "examine": "It's made out of blocks of ice.",
     "aggressive": "true",
     "attack_level": "17",
     "strength_level": "17",
@@ -105540,6 +105678,7 @@
   {
     "id": "10750",
     "name": "Ice elemental",
+    "examine": "It's made out of blocks of ice.",
     "aggressive": "true",
     "attack_level": "31",
     "strength_level": "31",
@@ -105559,6 +105698,7 @@
   {
     "id": "10751",
     "name": "Ice elemental",
+    "examine": "It's made out of blocks of ice.",
     "aggressive": "true",
     "attack_level": "53",
     "strength_level": "53",
@@ -105578,6 +105718,7 @@
   {
     "id": "10752",
     "name": "Ice elemental",
+    "examine": "It's made out of blocks of ice.",
     "aggressive": "true",
     "attack_level": "78",
     "strength_level": "78",
@@ -105597,6 +105738,7 @@
   {
     "id": "10753",
     "name": "Ice elemental",
+    "examine": "It's made out of blocks of ice.",
     "aggressive": "true",
     "attack_level": "103",
     "strength_level": "103",
@@ -105616,6 +105758,7 @@
   {
     "id": "10754",
     "name": "Ice elemental",
+    "examine": "It's made out of blocks of ice.",
     "aggressive": "true",
     "attack_level": "122",
     "strength_level": "122",
@@ -105635,6 +105778,7 @@
   {
     "id": "10755",
     "name": "Ice elemental",
+    "examine": "It's made out of blocks of ice.",
     "aggressive": "true",
     "attack_level": "140",
     "strength_level": "140",
@@ -105654,6 +105798,7 @@
   {
     "id": "10756",
     "name": "Ice elemental",
+    "examine": "It's made out of blocks of ice.",
     "aggressive": "true",
     "attack_level": "162",
     "strength_level": "162",
@@ -105673,6 +105818,7 @@
   {
     "id": "10757",
     "name": "Ice elemental",
+    "examine": "It's made out of blocks of ice.",
     "aggressive": "true",
     "attack_level": "187",
     "strength_level": "187",
@@ -106348,6 +106494,7 @@
   {
     "id": "10796",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "96",
     "strength_level": "96",
@@ -106367,6 +106514,7 @@
   {
     "id": "10797",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "94",
     "strength_level": "94",
@@ -106386,6 +106534,7 @@
   {
     "id": "10798",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "95",
     "strength_level": "95",
@@ -106405,6 +106554,7 @@
   {
     "id": "10799",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "94",
     "strength_level": "94",
@@ -106424,6 +106574,7 @@
   {
     "id": "10800",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "95",
     "strength_level": "95",
@@ -106443,6 +106594,7 @@
   {
     "id": "10801",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "96",
     "strength_level": "96",
@@ -106462,6 +106614,7 @@
   {
     "id": "10802",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "94",
     "strength_level": "94",
@@ -106481,6 +106634,7 @@
   {
     "id": "10803",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "96",
     "strength_level": "96",
@@ -106500,6 +106654,7 @@
   {
     "id": "10804",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "96",
     "strength_level": "96",
@@ -106519,6 +106674,7 @@
   {
     "id": "10805",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "97",
     "strength_level": "97",
@@ -106538,6 +106694,7 @@
   {
     "id": "10806",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "94",
     "strength_level": "94",
@@ -106557,6 +106714,7 @@
   {
     "id": "10807",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "96",
     "strength_level": "96",
@@ -106576,6 +106734,7 @@
   {
     "id": "10808",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "97",
     "strength_level": "97",
@@ -106595,6 +106754,7 @@
   {
     "id": "10809",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "94",
     "strength_level": "94",
@@ -106614,6 +106774,7 @@
   {
     "id": "10810",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "95",
     "strength_level": "95",
@@ -106633,6 +106794,7 @@
   {
     "id": "10811",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "93",
     "strength_level": "93",
@@ -106652,6 +106814,7 @@
   {
     "id": "10812",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "96",
     "strength_level": "96",
@@ -106671,6 +106834,7 @@
   {
     "id": "10813",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "96",
     "strength_level": "96",
@@ -106690,6 +106854,7 @@
   {
     "id": "10814",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "96",
     "strength_level": "96",
@@ -106709,6 +106874,7 @@
   {
     "id": "10815",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "97",
     "strength_level": "97",
@@ -106728,6 +106894,7 @@
   {
     "id": "10816",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "97",
     "strength_level": "97",
@@ -106747,6 +106914,7 @@
   {
     "id": "10817",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "116",
     "strength_level": "116",
@@ -106766,6 +106934,7 @@
   {
     "id": "10818",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "115",
     "strength_level": "115",
@@ -106785,6 +106954,7 @@
   {
     "id": "10819",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "113",
     "strength_level": "113",
@@ -106804,6 +106974,7 @@
   {
     "id": "10820",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "116",
     "strength_level": "116",
@@ -106823,6 +106994,7 @@
   {
     "id": "10821",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "116",
     "strength_level": "116",
@@ -106842,6 +107014,7 @@
   {
     "id": "10822",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "115",
     "strength_level": "115",
@@ -106861,6 +107034,7 @@
   {
     "id": "10823",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "114",
     "strength_level": "114",
@@ -106880,6 +107054,7 @@
   {
     "id": "10824",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "114",
     "strength_level": "114",
@@ -106899,6 +107074,7 @@
   {
     "id": "10825",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "114",
     "strength_level": "114",
@@ -106918,6 +107094,7 @@
   {
     "id": "10826",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "115",
     "strength_level": "115",
@@ -106937,6 +107114,7 @@
   {
     "id": "10827",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "117",
     "strength_level": "117",
@@ -106956,6 +107134,7 @@
   {
     "id": "10828",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "114",
     "strength_level": "114",
@@ -106975,6 +107154,7 @@
   {
     "id": "10829",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "116",
     "strength_level": "116",
@@ -106994,6 +107174,7 @@
   {
     "id": "10830",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "117",
     "strength_level": "117",
@@ -107013,6 +107194,7 @@
   {
     "id": "10831",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "114",
     "strength_level": "114",
@@ -107032,6 +107214,7 @@
   {
     "id": "10832",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "115",
     "strength_level": "115",
@@ -107051,6 +107234,7 @@
   {
     "id": "10833",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "117",
     "strength_level": "117",
@@ -107070,6 +107254,7 @@
   {
     "id": "10834",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "114",
     "strength_level": "114",
@@ -107089,6 +107274,7 @@
   {
     "id": "10835",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "113",
     "strength_level": "113",
@@ -107108,6 +107294,7 @@
   {
     "id": "10836",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "114",
     "strength_level": "114",
@@ -107127,6 +107314,7 @@
   {
     "id": "10837",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "115",
     "strength_level": "115",
@@ -108190,6 +108378,7 @@
   {
     "id": "10899",
     "name": "Hydra",
+    "examine": "A split personality.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -108210,6 +108399,7 @@
   {
     "id": "10900",
     "name": "Hydra",
+    "examine": "A split personality.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -108230,6 +108420,7 @@
   {
     "id": "10901",
     "name": "Hydra",
+    "examine": "A split personality.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -108250,6 +108441,7 @@
   {
     "id": "10902",
     "name": "Hydra",
+    "examine": "A split personality.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -108270,6 +108462,7 @@
   {
     "id": "10903",
     "name": "Hydra",
+    "examine": "A split personality.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -108290,6 +108483,7 @@
   {
     "id": "10904",
     "name": "Hydra",
+    "examine": "A split personality.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -108310,6 +108504,7 @@
   {
     "id": "10905",
     "name": "Hydra",
+    "examine": "A split personality.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -108330,6 +108525,7 @@
   {
     "id": "10906",
     "name": "Hydra",
+    "examine": "A split personality.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -108350,6 +108546,7 @@
   {
     "id": "10907",
     "name": "Hydra",
+    "examine": "A split personality.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -111618,6 +111815,7 @@
   {
     "id": "11080",
     "name": "Thrower troll",
+    "examine": "Small for a troll, but mean, ugly and throws rocks.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -111638,6 +111836,7 @@
   {
     "id": "11081",
     "name": "Thrower troll",
+    "examine": "Small for a troll, but mean, ugly and throws rocks.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -111658,6 +111857,7 @@
   {
     "id": "11082",
     "name": "Thrower troll",
+    "examine": "Small for a troll, but mean, ugly and throws rocks.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -111678,6 +111878,7 @@
   {
     "id": "11083",
     "name": "Thrower troll",
+    "examine": "Small for a troll, but mean, ugly and throws rocks.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -111698,6 +111899,7 @@
   {
     "id": "11084",
     "name": "Thrower troll",
+    "examine": "Small for a troll, but mean, ugly and throws rocks.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -111718,6 +111920,7 @@
   {
     "id": "11085",
     "name": "Thrower troll",
+    "examine": "Small for a troll, but mean, ugly and throws rocks.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112384,6 +112587,7 @@
   {
     "id": "11120",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112404,6 +112608,7 @@
   {
     "id": "11121",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112424,6 +112629,7 @@
   {
     "id": "11122",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112444,6 +112650,7 @@
   {
     "id": "11123",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112464,6 +112671,7 @@
   {
     "id": "11124",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112484,6 +112692,7 @@
   {
     "id": "11125",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112504,6 +112713,7 @@
   {
     "id": "11126",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112524,6 +112734,7 @@
   {
     "id": "11127",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112544,6 +112755,7 @@
   {
     "id": "11128",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112564,6 +112776,7 @@
   {
     "id": "11129",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112584,6 +112797,7 @@
   {
     "id": "11130",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112604,6 +112818,7 @@
   {
     "id": "11131",
     "name": "Mysterious shade",
+    "examine": "The vengeful spirit of one who died within Daemonheim.",
     "aggressive": "true",
     "attack_level": "1",
     "strength_level": "1",
@@ -112624,6 +112839,7 @@
   {
     "id": "11132",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "63",
     "strength_level": "63",
@@ -112643,6 +112859,7 @@
   {
     "id": "11133",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "64",
     "strength_level": "64",
@@ -112662,6 +112879,7 @@
   {
     "id": "11134",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "63",
     "strength_level": "63",
@@ -112681,6 +112899,7 @@
   {
     "id": "11135",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "66",
     "strength_level": "66",
@@ -112700,6 +112919,7 @@
   {
     "id": "11136",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "64",
     "strength_level": "64",
@@ -112719,6 +112939,7 @@
   {
     "id": "11137",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "65",
     "strength_level": "65",
@@ -112738,6 +112959,7 @@
   {
     "id": "11138",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "65",
     "strength_level": "65",
@@ -112757,6 +112979,7 @@
   {
     "id": "11139",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "63",
     "strength_level": "63",
@@ -112776,6 +112999,7 @@
   {
     "id": "11140",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "64",
     "strength_level": "64",
@@ -112795,6 +113019,7 @@
   {
     "id": "11141",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "65",
     "strength_level": "65",
@@ -112814,6 +113039,7 @@
   {
     "id": "11142",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "66",
     "strength_level": "66",
@@ -112833,6 +113059,7 @@
   {
     "id": "11143",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "65",
     "strength_level": "65",
@@ -112852,6 +113079,7 @@
   {
     "id": "11144",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "64",
     "strength_level": "64",
@@ -112871,6 +113099,7 @@
   {
     "id": "11145",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "65",
     "strength_level": "65",
@@ -112890,6 +113119,7 @@
   {
     "id": "11146",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "66",
     "strength_level": "66",
@@ -112909,6 +113139,7 @@
   {
     "id": "11147",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "64",
     "strength_level": "64",
@@ -112928,6 +113159,7 @@
   {
     "id": "11148",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "63",
     "strength_level": "63",
@@ -112947,6 +113179,7 @@
   {
     "id": "11149",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "64",
     "strength_level": "64",
@@ -112966,6 +113199,7 @@
   {
     "id": "11150",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "67",
     "strength_level": "67",
@@ -112985,6 +113219,7 @@
   {
     "id": "11151",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "66",
     "strength_level": "66",
@@ -113004,6 +113239,7 @@
   {
     "id": "11152",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "64",
     "strength_level": "64",
@@ -113023,6 +113259,7 @@
   {
     "id": "11153",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "76",
     "strength_level": "76",
@@ -113042,6 +113279,7 @@
   {
     "id": "11154",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "77",
     "strength_level": "77",
@@ -113061,6 +113299,7 @@
   {
     "id": "11155",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "75",
     "strength_level": "75",
@@ -113080,6 +113319,7 @@
   {
     "id": "11156",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "76",
     "strength_level": "76",
@@ -113099,6 +113339,7 @@
   {
     "id": "11157",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "76",
     "strength_level": "76",
@@ -113118,6 +113359,7 @@
   {
     "id": "11158",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "77",
     "strength_level": "77",
@@ -113137,6 +113379,7 @@
   {
     "id": "11159",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "77",
     "strength_level": "77",
@@ -113156,6 +113399,7 @@
   {
     "id": "11160",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "73",
     "strength_level": "73",
@@ -113175,6 +113419,7 @@
   {
     "id": "11161",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "74",
     "strength_level": "74",
@@ -113194,6 +113439,7 @@
   {
     "id": "11162",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "75",
     "strength_level": "75",
@@ -113213,6 +113459,7 @@
   {
     "id": "11163",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "74",
     "strength_level": "74",
@@ -113232,6 +113479,7 @@
   {
     "id": "11164",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "77",
     "strength_level": "77",
@@ -113251,6 +113499,7 @@
   {
     "id": "11165",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "76",
     "strength_level": "76",
@@ -113270,6 +113519,7 @@
   {
     "id": "11166",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "75",
     "strength_level": "75",
@@ -113289,6 +113539,7 @@
   {
     "id": "11167",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "75",
     "strength_level": "75",
@@ -113308,6 +113559,7 @@
   {
     "id": "11168",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "77",
     "strength_level": "77",
@@ -113327,6 +113579,7 @@
   {
     "id": "11169",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "76",
     "strength_level": "76",
@@ -113346,6 +113599,7 @@
   {
     "id": "11170",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "74",
     "strength_level": "74",
@@ -113365,6 +113619,7 @@
   {
     "id": "11171",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "76",
     "strength_level": "76",
@@ -113384,6 +113639,7 @@
   {
     "id": "11172",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "75",
     "strength_level": "75",
@@ -113403,6 +113659,7 @@
   {
     "id": "11173",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "77",
     "strength_level": "77",
@@ -113422,6 +113679,7 @@
   {
     "id": "11174",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "87",
     "strength_level": "87",
@@ -113441,6 +113699,7 @@
   {
     "id": "11175",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "85",
     "strength_level": "85",
@@ -113460,6 +113719,7 @@
   {
     "id": "11176",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "84",
     "strength_level": "84",
@@ -113479,6 +113739,7 @@
   {
     "id": "11177",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "86",
     "strength_level": "86",
@@ -113498,6 +113759,7 @@
   {
     "id": "11178",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "84",
     "strength_level": "84",
@@ -113517,6 +113779,7 @@
   {
     "id": "11179",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "86",
     "strength_level": "86",
@@ -113536,6 +113799,7 @@
   {
     "id": "11180",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "85",
     "strength_level": "85",
@@ -113555,6 +113819,7 @@
   {
     "id": "11181",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "83",
     "strength_level": "83",
@@ -113574,6 +113839,7 @@
   {
     "id": "11182",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "85",
     "strength_level": "85",
@@ -113593,6 +113859,7 @@
   {
     "id": "11183",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "86",
     "strength_level": "86",
@@ -113612,6 +113879,7 @@
   {
     "id": "11184",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "86",
     "strength_level": "86",
@@ -113631,6 +113899,7 @@
   {
     "id": "11185",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "84",
     "strength_level": "84",
@@ -113650,6 +113919,7 @@
   {
     "id": "11186",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "84",
     "strength_level": "84",
@@ -113669,6 +113939,7 @@
   {
     "id": "11187",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "86",
     "strength_level": "86",
@@ -113688,6 +113959,7 @@
   {
     "id": "11188",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "85",
     "strength_level": "85",
@@ -113707,6 +113979,7 @@
   {
     "id": "11189",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "84",
     "strength_level": "84",
@@ -113726,6 +113999,7 @@
   {
     "id": "11190",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "86",
     "strength_level": "86",
@@ -113745,6 +114019,7 @@
   {
     "id": "11191",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "84",
     "strength_level": "84",
@@ -113764,6 +114039,7 @@
   {
     "id": "11192",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "84",
     "strength_level": "84",
@@ -113783,6 +114059,7 @@
   {
     "id": "11193",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "85",
     "strength_level": "85",
@@ -113802,6 +114079,7 @@
   {
     "id": "11194",
     "name": "Forgotten warrior",
+    "examine": "A warrior who has been long forgotten.",
     "aggressive": "true",
     "attack_level": "86",
     "strength_level": "86",

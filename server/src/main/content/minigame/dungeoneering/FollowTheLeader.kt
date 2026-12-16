@@ -38,6 +38,9 @@ class FollowTheLeader(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         })
     }
 
+    /** The statues' emote this round, which those on the pads copy. */
+    override fun seen(): Map<String, Any?>? = asked?.let { mapOf("statuesEmote" to it.name.lowercase().replace('_', ' ')) }
+
     /** Those standing on the pads in use. */
     fun onPads(): List<Player> = party().filter { p -> PADS.take(active).any { tile(it.first, it.second) == p.location } }
 
