@@ -70,7 +70,7 @@ enum class Puzzle(val chunkX: Int, val door: Int, val locs: List<Int>, val make:
         val OPTIONS = arrayOf("pull", "imbue", "force", "go-through", "open", "power-up", "step-onto", "cook-fish", "smith-battleaxes", "fletch-bows", "fish", "take-bottle",
             "repair", "destroy", "mine", "jump-over", "unlock", "chop", "take", "retrieve", "plunder", "smith", "grapple", "walk-the", "operate",
             "take-from", "bless-remains", "fill", "fix", "raid", "jump", "pick-up", "dismantle", "search", "harvest", "read", "inspect",
-            "light", "uproot", "rotate", "enter")
+            "light", "uproot", "rotate", "enter", "investigate")
 
         /** The puzzle a template room is built for, or null if it is none we have. */
         fun of(t: RoomTemplate): Puzzle? = if (t.kind != RoomKind.PUZZLE) null else values().firstOrNull { it.chunkX == t.x / 8 && (it.theme == null || it.theme == t.theme) }
