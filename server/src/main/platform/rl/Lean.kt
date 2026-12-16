@@ -4,7 +4,7 @@ import core.game.system.config.ServerConfigParser
 
 /**
  * The lean profile: a world whose config says `lean = true` under [world] is one learning agent's world, and leaves
- * out what only a watched, populated world needs: the spectator page with its feed, roster and chat log, the examine
+ * out what only a watched, populated world needs: the live routes with their feed, roster and chat log, the examine
  * preload, the exchange bots' once-a-minute pass, the shooting star's three miner bots, the bot controllers' tick and
  * calls out to the wiki. deploy/config.py's LEAN table turns
  * the bot populations and random events off beside it, each by its own key, so a world can turn one back on.

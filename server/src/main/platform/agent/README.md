@@ -3,8 +3,8 @@
 The residents' hands in the world: an MCP server inside the game server, JSON-RPC over HTTP POST at `/mcp` on port
 7790 + world id. Agents are ordinary Players on a headless `AgentSession`; every input goes through the client's own
 packets (`PacketProcessor.enqueue`), so the game's rules apply. Calls run on HTTP threads and touch the engine only
-through `Agents.onGame` (the next tick). The same port serves the orb's page and data (`platform/live`,
-`research/orb/README.md`) and what the client's plugins read.
+through `Agents.onGame` (the next tick). The same port serves the world's data (`platform/live`: the website's
+map and hiscores, the operator's feed) and what the client's plugins read.
 
 | File | What |
 |---|---|
@@ -36,7 +36,7 @@ use it.
 
 | Credential | Held by | Where it comes from | Sent as | Opens |
 |---|---|---|---|---|
-| Operator token | the host: agents, the harness, the orb's page, scripts | `OPERATOR_TOKEN` in the host's `secrets.env`, written to each world's `data/academy/operator.token` by `just up` | header `X-Academy-Token`, or the `academy_token` cookie the orb sets | `/mcp`, every write, the live feed, positions, chat, anyone's data |
+| Operator token | the host: agents, the harness, scripts | `OPERATOR_TOKEN` in the host's `secrets.env`, written to each world's `data/academy/operator.token` by `just up` | header `X-Academy-Token` | `/mcp`, every write, the live feed, positions, chat, anyone's data |
 | Research token | the RL fight server and the champions' arena | `RESEARCH_TOKEN` in the host's `secrets.env`, written to each world's `data/academy/research.token` by `just up` | header `X-Academy-Token` | `/env/step` and `/mcp`'s `Mcp.RESEARCH` tools (env_reset for the arena's own duellists only, env_step by act only), and with a character's own agent key `Mcp.RESEARCH_KEYED` (the walk in and the way out of a fight); every other tool and route answers 403 or 401 |
 | Session key | one player's client | made at each login, sent to that client as varps 3996 and 3997 (`AcademySession`); gone at logout | header `X-Academy-Key` | that player's quest helper, co-pilot tab, panel, bank, client settings and bug reports |
 | Agent key | one agent session | the `key` in `login`'s answer, or `copilot_attach`'s | the `key` argument, or header `X-Academy-Agent-Key` | player tools, as that one character |
@@ -146,8 +146,8 @@ Set per world in `config.yaml` (`deploy/config.py` renders them under `[world]`)
 Public means it answers without a credential on an enforcing world; `LiveTests.everyRouteClassRefusesWithoutItsCredentialAndAnswersWithIt`
 holds every route to its class.
 
-- The page's files (`/`, `/live/*`), `/caches/*` and `/sprite/*`: game data every client has.
-- `/api/access`, `/api/world`, `GET /api/world/preset`, `/health` (without the agent list).
+- `/sprite/*`: game data every client has.
+- `/api/world`, `GET /api/world/preset`, `/health` (without the agent list).
 - `/api/prices*`, `/api/item-stats`, `/api/places`: for the client's plugins, no player data.
 - `/api/client/*`: the shipped jar, its version and notes, the friends' zips.
 - `/api/copilot/health`; `/api/hiscores/grid|history` without banks or positions; `/api/hiscores/table` (levels and XP only).

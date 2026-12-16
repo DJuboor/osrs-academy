@@ -36,8 +36,8 @@ object Mcp {
         ThreadPoolExecutor(threads, threads, 60, TimeUnit.SECONDS, LinkedBlockingQueue(threads * 4)).apply { allowCoreThreadTimeOut(true) }
 
     /**
-     * Another part of the academy layer serving on this origin (the live page: /live, /caches, /sprite, /api): register its
-     * paths here, before or after startup, so the page and its data share one port.
+     * Another part of the academy layer serving on this origin (platform.live: /sprite, /api): register its paths here,
+     * before or after startup, so everything shares one port.
      */
     @Synchronized
     fun context(path: String, handler: com.sun.net.httpserver.HttpHandler) {
@@ -90,7 +90,7 @@ object Mcp {
 
     /**
      * Whether [ex] is another site's browser asking to change something on the strength of what the browser holds or
-     * where it is (the operator's cookie; an open world on this machine): a write whose Origin is not this origin, nor the
+     * where it is (an open world on this machine): a write whose Origin is not this origin, nor the
      * website beside a public world. The MCP transport asks this of a local server. A bearer token carries its own
      * authority, and OAuth's own endpoints take any page.
      */

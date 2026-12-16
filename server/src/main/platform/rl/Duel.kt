@@ -668,7 +668,7 @@ object Duel {
      *  an account is refused there (and the champion takes the next name), never kitted. */
     fun arenaName(name: String): Boolean = ARENA_NAME.matches(name) || Gallery.listed(name)
 
-    /** Whether [p] is one of the RL arena's characters (marked at its env_reset): it plays as a bot (the orb's filters, the
+    /** Whether [p] is one of the RL arena's characters (marked at its env_reset): it plays as a bot (the actor filters, the
      *  fights' tags) and is quiet on the rail. */
     fun arenaCharacter(p: Player) = p.getAttribute(ARENA, false)
     const val ARENA = "rl:arena"
