@@ -21,12 +21,12 @@ public class CharactersPanelTest {
 		CharactersPanel panel = new CharactersPanel(chosen::add, n -> { }, (n, p) -> { });
 		AcademyCharacters.Char main = new AcademyCharacters.Char("greenthumb", "express", 6, 2, 138, 2443, false, "nobody");
 		AcademyCharacters.Char stub = new AcademyCharacters.Char("greenthumb", "normal", 5, 1, 3, 0, false, "nobody");
-		AcademyCharacters.Char greg = new AcademyCharacters.Char("greg", "express", 6, 2, 3, 34, true, "you");
-		panel.show(Arrays.asList(stub, greg, main), "", "greg");
+		AcademyCharacters.Char flint = new AcademyCharacters.Char("flint", "express", 6, 2, 3, 34, true, "you");
+		panel.show(Arrays.asList(stub, flint, main), "", "flint");
 
 		assertEquals("a row a character, no world in it", 2, panel.rows().size());
 		assertEquals(Arrays.asList("Greenthumb", "138", "2443"), texts(panel.rows().get(0)));
-		assertEquals(Arrays.asList("Greg", "3", "34"), texts(panel.rows().get(1)));
+		assertEquals(Arrays.asList("Flint", "3", "34"), texts(panel.rows().get(1)));
 		assertEquals("the chosen one green", new java.awt.Color(66, 227, 17), labels(panel.rows().get(1)).get(0).getForeground());
 
 		JLabel row = labels(panel.rows().get(0)).get(0);

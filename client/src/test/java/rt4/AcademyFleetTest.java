@@ -77,7 +77,7 @@ public class AcademyFleetTest {
 	public void oneClickOnATileWatchesItsCharacter() throws Exception {
 		int[][] tiles = AcademyFleet.tiles(2, 0, 0, 800, 600);
 		AcademyFleet.Near a = new AcademyFleet.Near(), b = new AcademyFleet.Near();
-		a.name = "greg";
+		a.name = "flint";
 		b.name = "aldric";
 		set("on", true);
 		set("title", true); // opened on the title screen: the click logs in watching
