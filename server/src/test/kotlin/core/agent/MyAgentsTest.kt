@@ -333,4 +333,29 @@ class MyAgentsTest {
             } }
         } finally { alt.delete() }
     }
+
+    /** Idle ticks: each of the account's AI-driven characters in this world with the share of its ticks spent idle in
+     *  the last hour and since login, its longest idle stretch and how long it has been idle now (seconds); a character
+     *  no AI drives is not listed, nor anybody else's. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun idleSaysHowEachAiDrivenCharacterSpendsItsTicks() {
+        val token = accounts()
+        val now = System.currentTimeMillis()
+        val alt = platform.agent.Agent("woody_alt", live = true).also { Agents.online["woody_alt"] = it }
+        val other = platform.agent.Agent("woox", live = true).also { Agents.online["woox"] = it }
+        try {
+            repeat(20) { alt.idle.tick(true, now) }; repeat(30) { alt.idle.tick(false, now) }; repeat(10) { alt.idle.tick(true, now) }
+            repeat(5) { other.idle.tick(true, now) }
+            val (code, m) = http("POST", "/api/agents/mine/idle", mapOf("player" to "zander", "token" to token))
+            assertEquals(200, code, m.toString())
+            val chars = m["characters"] as List<Map<String, Any?>>
+            assertEquals(listOf("woody_alt@express"), chars.map { it["character"] }, "zander has no AI here; woox is not the account's")
+            val a = chars[0]
+            assertEquals(60L, a["hourTicks"]); assertEquals(50L, a["hourIdle"], "percent idle in the last hour")
+            assertEquals(60L, a["loginTicks"]); assertEquals(50L, a["loginIdle"])
+            val tick = core.ServerConstants.TICK_MS
+            assertEquals(20 * tick / 1000, a["longest"]); assertEquals(10 * tick / 1000, a["idleNow"])
+            assertEquals(401, http("POST", "/api/agents/mine/idle", mapOf("player" to "zander", "token" to "wrong")).first)
+        } finally { Agents.online.remove("woody_alt"); Agents.online.remove("woox") }
+    }
 }

@@ -26,7 +26,9 @@ import java.util.function.Function;
  * row in the panel does. The surface map only: a character off it (a dungeon, a cellar) shows "Underground" and its
  * line in its tile, no map. The bar's Bank button (or the Agents panel's) shows the characters' banks as one in the
  * map's place (AcademyFleetBank), its Quests button their quest journal across them (AcademyFleetQuests); a size goes back
- * to the tiles. On the title screen, with the account remembered (its
+ * to the tiles. Each tile of a character an AI drives has an idle bar (/api/agents/mine/idle), as the game's hitpoints bar
+ * drawn: green for the share of the last hour's ticks it acted, red for idle, with that share, or how long it has stood
+ * idle in red once that is a minute; over the tile, its line says the hour's and the login's shares and its longest stretch. On the title screen, with the account remembered (its
  * Remember-me token reads the feed, as the Agents panel's list there), the view covers the title screen with the surface
  * map loaded from the cache as the world map loads it, the bar below with a Close; a click on a tile logs in watching
  * that character, and any login ends the view. While watching (AcademyWatch), whose clicks the world ignores, the client
@@ -81,6 +83,16 @@ public final class AcademyFleet {
 		List<Near> characters;
 	}
 
+	/** One AI-driven character's ticks as /api/agents/mine/idle gives them: idle shares in percent, stretches in seconds. */
+	static final class Idle {
+		String character, name;
+		long hourTicks, hourIdle, loginTicks, loginIdle, longest, idleNow;
+	}
+
+	private static final class IdleFeed {
+		List<Idle> characters;
+	}
+
 	/** The Agents panel's words and colour for a character ({text, rgb}), the plugin's; null while it is off. */
 	public static volatile Function<AcademyAgents.Char, Object[]> status;
 
@@ -91,6 +103,13 @@ public final class AcademyFleet {
 	private static volatile boolean bank;
 	/** The Quests in the map's place, not the tiles. */
 	private static volatile boolean quests;
+	/** The idle feed by character name. */
+	private static volatile Map<String, Idle> idles = Collections.emptyMap();
+	private static boolean askingIdle;
+	private static long askedIdleAt;
+	private static final long IDLE_POLL_MS = 5000;
+	/** Idle this long now (seconds) and a character stands out; the idle bar's width. */
+	private static final int STUCK_S = 60, IDLE_W = 32;
 	private static volatile List<Near> fleet = Collections.emptyList();
 	private static int size = 2;
 	private static long openedAt;
@@ -293,6 +312,7 @@ public final class AcademyFleet {
 			return true;
 		}
 		poll();
+		pollIdle();
 		List<Near> all = fleet;
 		int[][] tiles = tiles(size, x, y, w, h);
 		drawnTiles = tiles;
@@ -360,9 +380,17 @@ public final class AcademyFleet {
 			s.renderResized(nx, y + 1 + (19 - sh) / 2, sw, sh);
 			nx += sw + 3;
 		}
+		Idle idle = idles.get(n.name);
+		if (idle != null && idle.hourTicks <= 0) {
+			idle = null;
+		}
 		if (Fonts.p12Full != null) {
 			Fonts.p12Full.renderLeft(JagString.of(AcademyCharacters.shownName(n.name)), nx, y + 15, hover ? ORANGE : WHITE, 0);
-			Fonts.p12Full.renderLeft(JagString.of(danger ? n.hp + "/" + n.maxHp + " hitpoints" : (String) said[0]), x + 4, y + h - 5, danger ? RED : (Integer) said[1], 0);
+			String line = danger ? n.hp + "/" + n.maxHp + " hitpoints" : hover && idle != null ? idleLine(idle) : (String) said[0];
+			Fonts.p12Full.renderLeft(JagString.of(line), x + 4, y + h - 5, danger ? RED : hover && idle != null ? WHITE : (Integer) said[1], 0);
+		}
+		if (idle != null) {
+			idleBar(idle, x + 4, y + h - 19 - 13);
 		}
 		int oy = y + (!title && x + w == areaX + areaW && y == areaY ? 22 : 2); // below the map's Close in the top right tile
 		orb(x + w - ORB_W - 2, oy, n.hp, n.maxHp, HP_FILL, HP_ICON);
@@ -390,6 +418,46 @@ public final class AcademyFleet {
 			WorldMap.renderMapViewport(x + w, y, right, top, x, bottom, y + h, left);
 			WorldMap.renderMapIcons(x + w, x, right, bottom, y + h, y, left, top);
 		}
+	}
+
+	/** A tile's idle bar at x, y: the game's hitpoints bar (green acting, red idle, over the last hour) and its words on a
+	 *  half-dark band. */
+	private static void idleBar(Idle i, int x, int y) {
+		Font f = Fonts.p11Full;
+		String label = idleLabel(i);
+		int lw = f == null ? 0 : f.getStringWidth(JagString.of(label));
+		alpha(x - 4, y - 2, IDLE_W + lw + 12, 13, 0, 120);
+		fill(x, y + 2, IDLE_W, 5, 0);
+		int green = (int) ((IDLE_W - 2) * Math.max(0, 100 - i.hourIdle) / 100);
+		fill(x + 1, y + 3, green, 3, GREEN);
+		fill(x + 1 + green, y + 3, IDLE_W - 2 - green, 3, RED);
+		if (f != null) {
+			f.renderLeft(JagString.of(label), x + IDLE_W + 4, y + 9, stuck(i) ? RED : WHITE, 0);
+		}
+	}
+
+	/** The bar's words: the last hour's idle share, or "Idle 3m" once it has stood idle a minute. */
+	static String idleLabel(Idle i) {
+		return stuck(i) ? "Idle " + duration(i.idleNow) : i.hourIdle + "% idle";
+	}
+
+	/** Over the tile: "Idle 42% this hour, 30% since login · longest 7m". */
+	static String idleLine(Idle i) {
+		return "Idle " + i.hourIdle + "% this hour, " + i.loginIdle + "% since login · longest " + duration(i.longest);
+	}
+
+	/** Idle a minute or more now. */
+	static boolean stuck(Idle i) {
+		return i.idleNow >= STUCK_S;
+	}
+
+	/** Seconds as "45s", "3m", "1h 5m". */
+	static String duration(long s) {
+		if (s < 60) {
+			return s + "s";
+		}
+		long m = s / 60;
+		return m < 60 ? m + "m" : m / 60 + "h " + m % 60 + "m";
 	}
 
 	/** The resizable layout's orb: mirrored frame, the fill drained from the top, icon, number in p11 as script805 colours it. */
@@ -700,6 +768,32 @@ public final class AcademyFleet {
 				// the last feed stays
 			} finally {
 				asking = false;
+			}
+		});
+	}
+
+	/** Asks the world for the idle feed now and then. */
+	private static void pollIdle() {
+		long now = System.currentTimeMillis();
+		if (askingIdle || now - askedIdleAt < IDLE_POLL_MS) {
+			return;
+		}
+		askingIdle = true;
+		askedIdleAt = now;
+		ask("/api/agents/mine/idle", text -> {
+			try {
+				IdleFeed f = text == null ? null : new Gson().fromJson(text, IdleFeed.class);
+				if (f != null && f.characters != null) {
+					Map<String, Idle> by = new HashMap<>();
+					for (Idle i : f.characters) {
+						by.put(i.name, i);
+					}
+					idles = by;
+				}
+			} catch (RuntimeException e) {
+				// the last feed stays
+			} finally {
+				askingIdle = false;
 			}
 		});
 	}

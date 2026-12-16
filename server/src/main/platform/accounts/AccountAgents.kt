@@ -200,8 +200,9 @@ object AccountAgents {
      * The player's own client (never a machine's token):
      * - GET /api/agents/mine?player= with the player's session key (X-Academy-Key: in the game), or POST /api/agents/mine
      *   {player, token} with the account's Remember-me token (the title screen, or while watching): [overview].
-     * - /api/agents/mine/near, /bank and /quests, as [overview]: the Fleet view's feed (platform.live.Watch.near), its
-     *   swarm bank ([bank]) and its quest journal across characters ([quests]), of the account's characters in this world.
+     * - /api/agents/mine/near, /bank, /quests and /idle, as [overview]: the Fleet view's feed (platform.live.Watch.near),
+     *   its swarm bank ([bank]), its quest journal across characters ([quests]) and its idle bars ([idle]), of the
+     *   account's characters in this world.
      * - POST /api/agents/mine/pause|resume|stop {player, character} (the Agents panel's buttons): with the token, or the
      *   session key and this login's secret, as Hand over. The run of the character is told at its next beat, on any
      *   world (AgentRuns); a stop ends what an AI does with a character of this world now.
@@ -245,8 +246,11 @@ object AccountAgents {
             val journals = try { journals(Characters.names(account)) } catch (e: Exception) { return Http.json(ex, mapOf("error" to "the world is busy; ask again"), 503) }
             return Http.json(ex, quests(journals))
         }
+        if (action == "idle") return try {
+            Http.json(ex, mapOf("characters" to platform.agent.Agents.onGame { idle(Characters.names(account)) }.get(5, java.util.concurrent.TimeUnit.SECONDS)))
+        } catch (e: Exception) { Http.json(ex, mapOf("error" to "the world is busy; ask again"), 503) }
         val cmd = when (action) { "pause" -> AgentRuns.Cmd.PAUSE; "resume" -> AgentRuns.Cmd.NONE; "stop" -> AgentRuns.Cmd.STOP; else -> null }
-            ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop; /api/agents/mine/near, /bank, /quests"), 404)
+            ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop; /api/agents/mine/near, /bank, /quests, /idle"), 404)
         if (!post) return Http.json(ex, mapOf("error" to "POST"), 405)
         if (token.isEmpty() && !platform.live.Access.hasLogin(ex, player)) return Http.json(ex, mapOf("error" to "this login's secret is needed (${platform.live.Access.LOGIN_HEADER})"), 401)
         val (n, w) = try { Characters.resolve(account, b["character"]?.toString()) } catch (e: Characters.Refused) { return Http.json(ex, mapOf("error" to e.message), 404) }
@@ -369,6 +373,18 @@ object AccountAgents {
         return linkedMapOf("world" to world,
             "characters" to journals.map { linkedMapOf("character" to "${it.name}@$world", "name" to it.name, "live" to it.live, "points" to it.points) },
             "quests" to list)
+    }
+
+    /**
+     * The Fleet view's idle bars (GET|POST /api/agents/mine/idle): each of [names] an AI drives in this world (an agent
+     * of the layer plays it: an operator's, a player's own AI, a co-pilot), with how it spent its ticks (platform.agent.Idle).
+     * Game thread.
+     */
+    fun idle(names: List<String>, now: Long = System.currentTimeMillis()): List<Map<String, Any?>> {
+        val world = Characters.worldName(Characters.here())
+        return names.distinct().mapNotNull { n -> platform.agent.Agents.get(n)?.let { a ->
+            linkedMapOf<String, Any?>("character" to "$n@$world", "name" to n) + a.idle.view(now, core.ServerConstants.TICK_MS)
+        } }
     }
 
     /** The person hands their own [character] (name@world, or a name on one world) to [agent]: null, else why not. */

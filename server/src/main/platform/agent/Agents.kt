@@ -262,6 +262,10 @@ object Agents {
     fun keptOf(a: Agent): Map<String, Any?> = mapOf("name" to a.name, "key" to AgentKeys.keyOf(a.name), "seq" to a.log.last, "skipTutorial" to a.skipTutorial,
         "byWorld" to a.byWorld, "calledAt" to a.calledAt)
 
+    /** Each online agent's idle counts that has any, by name, as a restart keeps them (Restart): every kind of agent's,
+     *  a co-pilot's and a player's own AI's too. */
+    fun idleKept(): List<Map<String, Any?>> = online.values.filter { it.idle.ticks > 0 }.map { mapOf("name" to it.name) + it.idle.kept() }
+
     /** After a restart: [v]'s character logs back in with no client where it was saved, its key working again and its
      *  events numbered on from where they stopped, so its agent's next call carries on. Its password is checked again at
      *  the agent's next `login` (Agents.login). Off the game thread; the login runs in the next tick. */
@@ -383,6 +387,8 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
     @Volatile var byWorld = false
     /** When a tool call last named its character (Agents.called). */
     @Volatile var calledAt = System.currentTimeMillis()
+    /** Its ticks idle and acting (the Fleet view's idle bars). */
+    val idle = Idle()
 
     /** Kept in memory so a fixture can log the player back in (state_load). */
     var password = ""
@@ -501,6 +507,7 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
         val busy = moving || p.pulseManager.hasPulseRunning() || p.properties.combatPulse.isAttacking
         if (wasBusy && !busy) log.add("idle")
         wasBusy = busy
+        idle.tick(!busy && !p.walkingQueue.hasPath(), System.currentTimeMillis())
         watchedQuest?.let { q ->
             try {
                 val (key, event) = QuestHelper.step(p, q)
