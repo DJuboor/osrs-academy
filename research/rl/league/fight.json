@@ -1,15 +1,15 @@
 {
- "model": "r39-v8k-s1/u00150",
- "model_sha256": "cc0f7b291103427ec7a504ad76c01e4672b6254f3ca431aaef21f1f26fcd3d15",
+ "model": "r39-v11-s1/u00050",
+ "model_sha256": "51e8a239008092d7146d1473253c7842d6925dfbc94698e20bcda0af04eccb77",
  "model_sha256_about": "The model's checkpoint as released (the site's SHA256SUMS): the fight server loads no other file under its name and a host fetching it from a release checks it against this, not the SHA256SUMS beside it. A new model here comes with its own sum.",
  "model_about": "R39's one model (rs_rl.mix's one network over every kernel task): while set, every place in this file plays it (fight()'s default, the Fight Cave, every target of the Group Finder) and so does the seat server's `model` (config.yaml seats: the duels' default and Stealing Creation's game), not after a bar; the hill-climb puts each better checkpoint here, then rlfight and the seats service restart. Rollback in one line: \"model\": \"\" puts every place back on its own entry's policy, the old specialist. Its verdicts are its own (model_checks; a target without one is not checked).",
  "model_checks": {
-  "graardor": {"verdict": "not checked", "check": "No live check of this model. On the Academy League Bench (rl/experiments.jsonl r39-v8k-result) its Graardor trip rates 1,548 [1,413, 1,628], 62-2 against the panel's baseline bot (a score of 8.2 a trip to 4.7: kills plus the share of the standing boss taken). The Group Finder's end to end and the trip checks were an earlier model's (r39-serve-result)."},
-  "sc": {"verdict": "not checked", "check": "No live check of this model: the minigame bar (a team with model members against the places empty) was an earlier model's (r39-serve-result). On the Bench (rl/experiments.jsonl r39-v8k-result) its team of twenty rates 82 [-60, 229] and loses 16 of 16 games to the baseline bot's team."},
+  "graardor": {"verdict": "not checked", "check": "No live check of this model. On the Academy League Bench (rl/experiments.jsonl r39-v11-u00050-result) its Graardor trip rates 1,308 [1,240, 1,414], 54-10 against the panel's baseline bot (a score of 6.9 a trip to 4.7: kills plus the share of the standing boss taken). The Group Finder's end to end and the trip checks were an earlier model's (r39-serve-result)."},
+  "sc": {"verdict": "not checked", "check": "No live check of this model: the minigame bar (a team with model members against the places empty) was an earlier model's (r39-serve-result). On the Bench (rl/experiments.jsonl r39-v11-u00050-result) its team of twenty rates 93 [0, 201] and loses 16 of 16 games to the baseline bot's team."},
   "kk": {"verdict": "not checked", "note": "trained on this fight; behind the scripted bots' team",
-   "check": "No live check of this model. Trained on this fight; on the Bench (rl/experiments.jsonl r39-v8k-result) its team of four rates 764 [676, 857], 4-28 against the baseline bot's team (22.7 to 25.7 a seed). On untested (every boss with a policy fills)."},
+   "check": "No live check of this model. Trained on this fight; on the Bench (rl/experiments.jsonl r39-v11-u00050-result) its team of four rates 884 [796, 967], 10-22 against the baseline bot's team (24.9 to 25.7 a seed). On untested (every boss with a policy fills)."},
   "rots": {"verdict": "not checked", "note": "trained on this fight; behind the scripted bots' team",
-   "check": "No live check of this model. Trained on this fight; on the Bench (rl/experiments.jsonl r39-v8k-result) its team of four rates 660 [579, 767], 7-25 against the baseline bot's team (4.1 to 10.5 a seed). On untested."}
+   "check": "No live check of this model. Trained on this fight; on the Bench (rl/experiments.jsonl r39-v11-u00050-result) its team of four rates 787 [708, 904], 6-26 against the baseline bot's team (4.8 to 10.5 a seed). On untested."}
  },
  "policy": "pvm-walk-2-s1/u01912",
  "about": "fight()'s default policy (rs_rl.fight.default_policy) when no one model is set: the PvM policy that passed the live check, 60 trips through fight() on the dev world at the seat's one-tick delay with kills and deaths a trip within the simulation's interval.",
