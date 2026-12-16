@@ -317,7 +317,8 @@ def test_a_models_effort_levels_are_one_line_its_best_mean_with_what_it_lacks_fr
     assert [p["best"] for p in json.loads(serve.chart_data(board))["points"]] == [True, False, True]
 
 
-def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base):
+def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base, monkeypatch):
+    monkeypatch.setattr(serve, "RELEASES", ())  # the fixture board alone, not the repo's release list
     # The Bench's two charts are one card: Cost (the default) or Release date, the other hidden, and Best (the default) or All
     bench, rl = ask(base + "/bench")[2].decode(), ask(base + "/rl")[2].decode()
     card = bench[bench.index('id="charts"'):bench.index('id="bench-data"')]
@@ -1552,7 +1553,8 @@ def test_the_latest_matches_are_one_row_a_pairing_whatever_the_versions():
 
 
 
-def test_the_releases_are_our_versions_newest_first_with_the_served_ones_files(tmp_path):
+def test_the_releases_are_our_versions_newest_first_with_the_served_ones_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(serve, "RELEASES", ())  # the fixture board alone, not the repo's release list
     # Given two releases on the board, the older rated 780, and the newer's files served
     name = "r39-v8k-s1-u00150"
     (tmp_path / "models").mkdir()
@@ -1583,3 +1585,12 @@ def test_every_page_script_parses():
     for js in sorted((Path(__file__).parent / "static").glob("*.js")):
         r = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
         assert r.returncode == 0, f"{js.name}: {r.stderr.strip()}"
+
+
+def test_a_release_shows_on_the_rl_page_before_the_boards_next_refit(tmp_path, monkeypatch):
+    # Given a release the releases' own list names and the board does not yet
+    (tmp_path / "releases.json").write_text(json.dumps({"r39-v16d-s1/u00050": "1.11.0"}))
+    monkeypatch.setattr(serve, "RELEASES", (tmp_path / "releases.json",))
+    html = serve.released(None, {"releases": {"r39-v14-s1-u00300": "1.10.0"}, "rows": []})
+    # Then the page lists it beside the board's
+    assert "1.11.0" in html and "1.10.0" in html

@@ -995,6 +995,16 @@ def reel(url: str, name: str) -> str:
     return f'<video class="reel" controls preload="none" playsinline poster="/static/reel/{name}-poster.jpg" src="/static/reel/{name}.mp4"></video>'
 
 
+def release_versions() -> dict[str, str]:
+    """research/rl/league/releases.json, the releases' own list ({"<run>/<update>": "1.11.0"}), by checkpoint name
+    ("<run>-<update>", as the board and index.json name them): a release shows before the board's next refit."""
+    found = next((p for p in RELEASES if p.is_file()), None)
+    try:
+        return {k.replace("/", "-"): v for k, v in json.loads(found.read_text()).items()} if found else {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
 def released(root: Path | None, board: dict) -> str:
     """The RL model page's releases, newest first (each row its age, data-age: the page's Latest shows the five
     newest): each of our released checkpoints (the board's `releases`) by version,
@@ -1005,7 +1015,7 @@ def released(root: Path | None, board: dict) -> str:
         models = {m["name"]: m for m in json.loads((root / "index.json").read_text())["models"] if (root / m["file"]).is_file()}
     except (OSError, ValueError, KeyError, TypeError):
         models = {}
-    versions = {**{n: "" for n in models}, **board.get("releases", {})}
+    versions = {**{n: "" for n in models}, **board.get("releases", {}), **release_versions()}
     if not versions:
         return '<p class="dim">No release yet.</p>'
     e, at, view = html.escape, "/research/files/", "/research/view/"
