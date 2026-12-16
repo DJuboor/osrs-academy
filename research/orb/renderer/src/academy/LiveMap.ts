@@ -291,7 +291,7 @@ export class LiveMap {
             if (world !== this.world) return;
             if (!res.ok) {
                 this.status = "closed";
-                this.error = d.error || "This world is not answering";
+                this.error = d.error || "World not answering";
                 return;
             }
             this.status = "open";
@@ -322,10 +322,10 @@ export class LiveMap {
             this.players.prepare(looks);
             this.after = Math.max(d.end ?? 0, jumped ? 0 : this.after);
             this.now = lacking ? 0 : d.now; // a player whose row this viewer lacks: every row again next time
-            if (!this.after) this.error = "The map fills in five minutes after the world starts";
+            if (!this.after) this.error = "Map fills in five minutes after world start";
         } catch {
             this.status = "closed";
-            this.error = "This world is not answering";
+            this.error = "World not answering";
         } finally {
             this.polling = false;
             this.version++;

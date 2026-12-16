@@ -16,7 +16,7 @@ const spent = s => s == null || s < 60 ? '-' : s < 3600 ? Math.floor(s / 60) + '
     : s < 86400 ? `${Math.floor(s / 3600)}h ${Math.floor(s / 60) % 60}m` : `${Math.floor(s / 86400)}d ${Math.floor(s / 3600) % 24}h`;
 // the shares a model (AI) and a player's own script (Bot) played, in percent; null (a scripted bot's: it is no AI) is -
 const share = (ai, bot) => ai == null ? '-' : `${ai}% / ${bot || 0}%`;
-const SHARE = '<abbr title="The share of this XP gained with a model at the controls / with the player\'s own script">% AI / Bot</abbr>';
+const SHARE = '<abbr title="Share of XP gained with a model at the controls / with the player\'s own script">% AI / Bot</abbr>';
 const shown = name => String(name).replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
 const get = async url => { const r = await fetch(url); return [r.status, await r.json().catch(() => ({}))]; };
 const page = document.body.dataset.page;
@@ -27,14 +27,14 @@ for (const a of document.querySelectorAll('a[data-needs]')) if (!a.getAttribute(
 
 // ---- the world list (home, worlds): who plays each world, by kind ----
 const KINDS = [['humans', 'Humans', 'People playing or watching now, each once'], ['ai', 'AI', 'Characters an AI or a player\'s own bot plays through MCP'],
-    ['rl', 'RL agents', 'Our RL model, wherever it plays'], ['bots', 'Game bots', 'The world\'s own bots']];
+    ['rl', 'RL agents', 'Our RL model, wherever it plays'], ['bots', 'Game bots', 'World\'s own bots']];
 async function worlds() {
     const box = $('#worlds');
     const [, d] = await get('/api/worlds').catch(() => [0, {}]);
     const list = d.worlds || [];
     const on = list.filter(w => w.online), sum = k => on.reduce((n, w) => n + ((w.kinds || {})[k] || 0), 0);
     if (box) {
-        if (!list.length) { box.innerHTML = '<p class="dim">The worlds are not answering right now.</p>'; return; }
+        if (!list.length) { box.innerHTML = '<p class="dim">Worlds not answering.</p>'; return; }
         const cells = w => KINDS.map(([k]) => `<td>${fmt((w.kinds || {})[k] || 0)}</td>`).join('');
         box.innerHTML = '<table class="who"><thead><tr><th>World</th>' + KINDS.map(([, name, about]) => `<th><abbr title="${esc(about)}">${name}</abbr></th>`).join('') + '</tr></thead><tbody>'
             + list.map(w => `<tr class="${w.status === 'updating' ? 'updating' : w.online ? '' : 'off'}"><td><i class="dot"></i><b>World ${esc(String(w.number ?? w.id))} - ${esc(w.name)}</b><small>${esc(w.about)}</small></td>`
@@ -79,7 +79,7 @@ const platformLinks = (list, cls = 'btn big') => list.map(p => `<a class="${cls}
 const mineFirst = d => (d.platforms || []).slice().sort((a, b) => (b.key === MY_OS) - (a.key === MY_OS));
 async function downloads() {
     const [, d] = await get('/api/downloads').catch(() => [0, {}]);
-    $('#build').textContent = d.build ? `Build ${d.build}` + (d.shipped ? `, ${new Date(d.shipped).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : '') : 'No build to download yet.';
+    $('#build').textContent = d.build ? `Build ${d.build}` + (d.shipped ? `, ${new Date(d.shipped).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : '') : 'No build yet.';
     // each offered system's button and first-run steps go in its card; the visitor's own system is marked and opened
     for (const p of d.platforms || []) {
         const card = $(`.dl-card[data-os="${p.key}"]`);
@@ -112,16 +112,16 @@ if (page === 'connect') connect();
 // (core.net.registry.AccountRegister: invalidUsername, passwordProblem; rt4.AcademyLogin says the same words)
 const PASSWORD_MAX = Number(document.body.dataset.passwordMax) || 50;
 const RULE = {
-    name: 'A name is 1 to 12 letters, numbers and spaces.', taken: 'That name is taken.',
+    name: 'A name is 1 to 12 letters, numbers and spaces.', taken: 'Name taken.',
     password_length: `Passwords must be 5 to ${PASSWORD_MAX} characters.`,
     password: 'Passwords may use letters, numbers, symbols and spaces, but not start or end with a space.',
     keyboard: 'The game cannot type accented letters or emoji: use letters, numbers and symbols from a plain keyboard.',
-    password_name: "Your password can't be your username.", again: 'The passwords are not the same.',
-    email: 'That does not look like an email address.',
-    login: 'That username and password do not match.', link: 'This link has expired or was already used.',
-    limit: 'Too many tries from this connection. Try again later.', unavailable: 'The world is not answering. Try again in a minute.',
-    closed: 'This is not available right now.', failed: 'That did not work. Try again in a minute.',
-    challenge: 'The check that you are a person did not pass. Try again.',
+    password_name: "Your password can't be your username.", again: 'Passwords don't match.',
+    email: 'Not an email address.',
+    login: 'Username and password don\'t match.', link: 'Link expired or already used.',
+    limit: 'Too many tries from this connection. Try again later.', unavailable: 'World not answering. Try again in a minute.',
+    closed: 'Unavailable.', failed: 'Failed. Try again in a minute.',
+    challenge: 'Human check failed. Try again.',
 };
 const plain = s => s.toLowerCase().replace(/[_ ]/g, '');
 const NAME = /^[A-Za-z0-9_ ]{1,12}$/, LOOKS_LIKE_EMAIL = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}$/;
@@ -160,7 +160,7 @@ function newPassword(pw, again, name = () => '') {
         const same = again.value === pw.value;
         if (again.value && !same && (final || left.has(again) || again.value.length >= pw.value.length)) note(again, RULE.again, 'bad');
         else if (!again.value && final) note(again, RULE.again, 'bad');
-        else if (again.value && same) note(again, 'The passwords match.', 'ok');
+        else if (again.value && same) note(again, 'Passwords match.', 'ok');
         else note(again);
         return !p && same;
     }
@@ -289,7 +289,7 @@ function account() {
         email.email.value = d.email;
         $('#email-sum').textContent = !d.email ? 'None' : d.email + (d.verified ? ' · confirmed' : document.body.dataset.mail ? ' · not confirmed' : '');
         $('#email-delete').hidden = !d.email;
-        $('#email-state').textContent = !d.email ? 'No email: a forgotten password cannot be recovered.' : d.verified ? 'Confirmed.' : document.body.dataset.mail ? 'Not confirmed yet: open the link we mailed you.' : '';
+        $('#email-state').textContent = !d.email ? 'No email: a forgotten password cannot be recovered.' : d.verified ? 'Confirmed.' : document.body.dataset.mail ? 'Not confirmed yet: open the mailed link.' : '';
         // a ban: the game's login only says there is one and sends its player here for the reason and the end
         if (d.ban) {
             const until = d.ban.until ? 'until ' + new Date(d.ban.until).toUTCString().slice(5, 22) + ' UTC' : 'permanently';
@@ -300,8 +300,8 @@ function account() {
     login.addEventListener('submit', async e => {
         e.preventDefault();
         say('#login-msg', '');
-        note(login.name, login.name.value.trim() ? '' : 'Enter your username.', login.name.value.trim() ? '' : 'bad');
-        note(login.password, login.password.value ? '' : 'Enter your password.', login.password.value ? '' : 'bad');
+        note(login.name, login.name.value.trim() ? '' : 'Enter username.', login.name.value.trim() ? '' : 'bad');
+        note(login.password, login.password.value ? '' : 'Enter password.', login.password.value ? '' : 'bad');
         if (firstBad(login)) return firstBad(login).focus();
         const d = await busy($('button[type=submit]', login), 'Logging in...', () => act('login', { name: login.name.value.trim(), password: login.password.value }));
         if (!d.ok) { fail('#login-msg', d); if (d.error === 'login') login.password.select(); return; }
@@ -321,7 +321,7 @@ function account() {
     // the email takes the password, not the sign-in alone: it is where a reset link goes
     async function setEmail(button, value) {
         say('#email-msg', '');
-        if (!email.password.value) { note(email.password, 'Enter your password.', 'bad'); return email.password.focus(); }
+        if (!email.password.value) { note(email.password, 'Enter password.', 'bad'); return email.password.focus(); }
         note(email.password);
         const d = await busy(button, 'Saving...', () => act('email', { name, password: email.password.value, email: value }));
         if (d.error === 'email') return note(email.email, RULE.email, 'bad');
@@ -329,7 +329,7 @@ function account() {
         if (!d.ok) return fail('#email-msg', d);
         email.password.value = '';
         show(d);
-        say('#email-msg', value ? 'Saved.' : 'Your email is deleted.', 'good');
+        say('#email-msg', value ? 'Saved.' : 'Email deleted.', 'good');
     }
     email.addEventListener('submit', e => { e.preventDefault(); if (checkEmail()) setEmail($('button[type=submit]', email), email.email.value.trim()); else email.email.focus(); });
     $('#email-delete').addEventListener('click', e => setEmail(e.currentTarget, ''));
@@ -342,7 +342,7 @@ function account() {
         if ((d.error || '').startsWith('password')) { pw.say(d.error); return pass.new.focus(); }
         if (!d.ok) return fail('#password-msg', d);
         pass.reset(); note(pass.new); note(pass.again);
-        say('#password-msg', 'Your password is changed. Every remembered device, connected AI and website sign-in was signed out.', 'good');
+        say('#password-msg', 'Password changed. Every remembered device, connected AI and website sign-in was signed out.', 'good');
         setTimeout(() => location.reload(), 2500);
     });
     // the account's characters on every world: listed, made, joined by their password, deleted one at a time
@@ -452,7 +452,7 @@ function account() {
     attach.addEventListener('submit', async e => {
         e.preventDefault();
         const d = await busy($('button[type=submit]', attach), 'Adding...', () => act('attach', { name, password: attach.mine.value, character: attach.character.value.trim(), character_password: attach.character_password.value }));
-        if (!d.ok) return say('#attach-msg', d.error === 'login' ? 'That name and password do not match.' : why(d), 'bad');
+        if (!d.ok) return say('#attach-msg', d.error === 'login' ? 'Name and password don\'t match.' : why(d), 'bad');
         attach.reset(); chars(d);
         say('#attach-msg', 'Added.', 'good');
     });
@@ -474,7 +474,7 @@ function forgot() {
     form.addEventListener('submit', async e => {
         e.preventDefault();
         say('#forgot-msg', '');
-        if (!form.account.value.trim()) { note(form.account, 'Enter your username or the account\'s email.', 'bad'); return form.account.focus(); }
+        if (!form.account.value.trim()) { note(form.account, 'Enter username or email.', 'bad'); return form.account.focus(); }
         note(form.account);
         const d = await busy($('button[type=submit]', form), 'Sending...', () => act('forgot', { account: form.account.value.trim() }));
         if (!d.ok) return fail('#forgot-msg', d);
@@ -507,8 +507,8 @@ if (page === 'reset') reset();
 async function confirmEmail() {
     const token = linkToken();
     const d = token ? await act('confirm', { token }) : { error: 'link' };
-    if (d.ok) return say('#confirm-msg', `The email of ${shown(d.name)} is confirmed.`, 'good');
-    say('#confirm-msg', d.error === 'link' ? 'This link has expired or was already used. Save your email again on the Account page for a new one.' : RULE[d.error] || RULE.failed, 'bad');
+    if (d.ok) return say('#confirm-msg', `Email confirmed for ${shown(d.name)}.`, 'good');
+    say('#confirm-msg', d.error === 'link' ? 'Link expired or already used. Save your email again on the Account page for a new one.' : RULE[d.error] || RULE.failed, 'bad');
 }
 if (page === 'confirm') confirmEmail();
 
@@ -518,7 +518,7 @@ const count = n => n >= 1e7 ? `<i class="m">${Math.floor(n / 1e6)}M</i>` : n >= 
 const item = s => `<span class="item" title="${esc(s.name)}${s.count > 1 ? ' x ' + fmt(s.count) : ''}${s.value ? ': ' + fmt(s.value) + ' gp' : ''}">`
     + `<img src="/sprite/item/${Number(s.id)}.png" alt="${esc(s.name)}" loading="lazy">${s.count > 1 ? count(Number(s.count)) : ''}</span>`;
 // a board the world could not answer just now is its last answer, said so
-const stale = d => d.stale ? `The world is not answering right now: this is how it stood${d.at ? ' at ' + new Date(d.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''}.` : '';
+const stale = d => d.stale ? `World not answering: as it stood${d.at ? ' at ' + new Date(d.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''}.` : '';
 
 // ---- hiscores: the page's state is its query, so a ranking can be linked. Three boards: the skills, the richest
 //      (both a world's table, paged and searched alike) and the Questing world's speedruns ----
@@ -544,7 +544,7 @@ function hiscores() {
     const runner = r => profile(r.account) + [RUNNER[r.source], r.multi ? 'multi' : ''].filter(Boolean).map(t => ` <small>${t}</small>`).join('');
     // a name opens its page on the world it is ranked on
     const profile = (name, world) => `<a href="/player?${new URLSearchParams({ ...(world ? { world } : {}), name })}">${esc(shown(name))}</a>`;
-    const fail = d => { tbody.innerHTML = ''; pager.hidden = true; msg.className = 'msg bad'; msg.textContent = d.error || 'The hiscores are unavailable right now.'; };
+    const fail = d => { tbody.innerHTML = ''; pager.hidden = true; msg.className = 'msg bad'; msg.textContent = d.error || 'Hiscores unavailable.'; };
     nav.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(st.board === 'speedruns' ? { quest: a.dataset.quest } : { skill: a.dataset.skill, page: 1, name: '' }); } });
     tbody.addEventListener('click', e => { const a = e.target.closest('a[data-quest]'); if (a) { e.preventDefault(); go({ quest: a.dataset.quest }); } });
     $('#hs-board').addEventListener('click', e => { if (e.target.dataset.board) go({ board: e.target.dataset.board, page: 1, name: '' }); });
@@ -600,7 +600,7 @@ function hiscores() {
             ? `<tr><td>${r.rank || '-'}</td><td>${runner(r)}</td><td>${time(r.ticks, d.tickMs)}</td><td>${day(r.finished)}</td></tr>`
             : `<tr><td><a href="${href({ quest: r.quest })}" data-quest="${esc(r.quest)}">${esc(r.quest)}</a></td><td>${time(r.ticks, d.tickMs)}</td><td>${runner(r)}</td><td>${day(r.finished)}</td></tr>`).join('');
         msg.className = 'msg';
-        msg.textContent = d.rows.length ? stale(d) : 'Nobody has finished a run yet.';
+        msg.textContent = d.rows.length ? stale(d) : 'No finished runs yet.';
     }
     async function load() {
         frame(); mark();
@@ -620,7 +620,7 @@ function hiscores() {
         tbody.innerHTML = d.rows.map(r => `<tr class="${r.name === hl ? 'hl' : ''}"><td>${fmt(r.rank)}</td><td>${profile(r.name, d.world)}</td>`
             + (wealth ? `<td>${big(r.wealth, ' gp')}</td><td><div class="items">${(r.top || []).map(item).join('')}</div></td><td>${share(r.ai, r.bot)}</td>` : `<td>${fmt(r.level)}</td><td>${big(r.xp)}</td><td class="t">${spent(r.time)}</td><td>${share(r.ai, r.bot)}</td>`) + '</tr>').join('');
         msg.className = 'msg' + (st.name && !d.found ? ' bad' : '');
-        msg.textContent = st.name && !d.found ? `${shown(st.name)} is not ranked ${wealth ? 'among the richest' : 'in ' + st.skill}.` : d.rows.length ? stale(d) : 'Nobody is ranked here yet.';
+        msg.textContent = st.name && !d.found ? `${shown(st.name)} not ranked ${wealth ? 'among the richest' : 'in ' + st.skill}.` : d.rows.length ? stale(d) : 'Nobody ranked yet.';
         pager.hidden = d.pages <= 1;
         $('span', pager).textContent = `Page ${fmt(d.page)} of ${fmt(d.pages)}`;
         pager.querySelector('[data-step="-1"]').disabled = d.page <= 1;
@@ -787,7 +787,7 @@ function dateChart(box, d) {
     for (let dt = new Date(Date.UTC(new Date(x0).getUTCFullYear(), 0, 1)); +dt <= x1; dt.setUTCMonth(dt.getUTCMonth() + every))
         ticks.push({ v: +dt, label: dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) });
     if (!pts.length) { box.innerHTML = '<p class="dim">No Bench sessions yet.</p>'; return; }
-    const f = frame(box, { x0, x1, xScale: v => v, xTicks: ticks, xTitle: 'Model release date', yValues: [...pts.map(p => p.headline), ...d.refs.map(r => r.headline)], refs: d.refs });
+    const f = frame(box, { x0, x1, xScale: v => v, xTicks: ticks, xTitle: 'Release date', yValues: [...pts.map(p => p.headline), ...d.refs.map(r => r.headline)], refs: d.refs });
     const byDate = [...pts].sort((a, b) => a.t - b.t || b.headline - a.headline);
     let best = -Infinity;
     const records = byDate.filter(p => p.headline > best && (best = p.headline, true));
@@ -812,7 +812,7 @@ function benchCharts() {
 async function openLadder() {
     const msg = $('#ld-msg');
     const [status, d] = await get('/api/ladder').catch(() => [0, {}]);
-    if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'The Open ladder is unavailable right now.'; return; }
+    if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'Open ladder unavailable.'; return; }
     // a ladder's chip and its one line: Fixed Gear, or an own kit's budget and build ("<1M Pure", "Max Cash Main")
     const BUILD = { pure: 'pure build: 1 Defence, 52 Prayer', zerker: 'zerker build: 45 Defence', main: 'main build: 99 Defence and Prayer' };
     const cap = v => v[0].toUpperCase() + v.slice(1);
@@ -871,7 +871,7 @@ async function player() {
     document.title = `${shown(name)} - Hiscores - OSRS Academy`;
     $('#pl-back').href = '/hiscores' + (q.get('world') ? '?world=' + encodeURIComponent(q.get('world')) : '');
     const [status, d] = await get('/api/player?' + new URLSearchParams({ ...(q.get('world') ? { world: q.get('world') } : {}), name })).catch(() => [0, {}]);
-    if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'The hiscores are unavailable right now.'; return; }
+    if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'Hiscores unavailable.'; return; }
     msg.className = 'msg'; msg.textContent = stale(d);
     const who = { resident: 'AI', bot: 'Game bot' }[d.who];
     // what an AI did is counted from a day on (aiSince and the like): a person's is an amount and its share, never a share
@@ -890,7 +890,7 @@ async function player() {
     $('#pl-worth').textContent = fmt(w.value || 0) + ' gp';
     $('#pl-worth-rank').textContent = [w.rank ? `rank ${fmt(w.rank)} among the richest` : '', w.exchange ? fmt(w.exchange) + ' gp of it on the Grand Exchange' : ''].filter(Boolean).join(', ');
     const items = (id, list, none) => { $(id).innerHTML = list && list.length ? list.map(item).join('') : `<span class="dim">${none}</span>`; };
-    items('#pl-top', w.top, 'Nothing of value.'); items('#pl-worn', w.worn, 'Nothing worn.'); if (w.bankPrivate) $('#pl-bank').innerHTML = '<span class="dim">This player keeps their bank private.</span>'; else items('#pl-bank', w.bank, 'An empty bank.');
+    items('#pl-top', w.top, 'Nothing of value.'); items('#pl-worn', w.worn, 'Nothing worn.'); if (w.bankPrivate) $('#pl-bank').innerHTML = '<span class="dim">Bank private.</span>'; else items('#pl-bank', w.bank, 'Empty bank.');
     $('#pl-kills-since').textContent = d.aiKillsSince ? `with an AI counted since ${day(d.aiKillsSince)}` : '';
     $('tbody', $('#pl-kills')).innerHTML = d.kills.length ? d.kills.map(k => `<tr><td>${esc(k.boss)}</td><td>${fmt(k.count)}</td><td>${k.ai ? fmt(k.ai) : '-'}</td></tr>`).join('') : '<tr><td class="dim">No boss kills yet.</td><td></td><td></td></tr>';
     const time = t => { const s = Math.floor(t * (d.tickMs || 600) / 100); return `${Math.floor(s / 600)}:${String(Math.floor(s / 10) % 60).padStart(2, '0')}.${s % 10}`; };
@@ -915,10 +915,10 @@ function admin() {
         const r = await fetch('/api/admin/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ world, ...body }) }).catch(() => null);
         return r ? await r.json().catch(() => ({ error: 'failed' })) : { error: 'unavailable' };
     };
-    const refusal = d => d.why || ({ session: 'Your sign-in has ended: sign in again on the Account page.', role: 'Your role does not allow that.',
-        staff: 'This account is not staff.', limit: 'Too many requests: wait a minute.', closed: 'The portal is closed on this site.',
-        code: 'This sign-in needs its two-factor code: reload the page.', twofactor: 'Turn two-factor on first (Security).',
-        unavailable: 'The world is not answering.' })[d.error] || 'That did not work.';
+    const refusal = d => d.why || ({ session: 'Sign-in ended: sign in again on the Account page.', role: 'Role does not allow that.',
+        staff: 'Not staff.', limit: 'Too many requests: wait a minute.', closed: 'Portal closed.',
+        code: 'Two-factor code needed: reload the page.', twofactor: 'Turn two-factor on first (Security).',
+        unavailable: 'World not answering.' })[d.error] || 'Failed.';
     const when = s => s ? String(s).slice(5, 16).replace('T', ' ') : '';
     const may = a => me.may.includes(a);
     const rows = (id, list, cells, none) => { $(id).innerHTML = list.length ? list.map(r => '<tr>' + cells(r).map(c => `<td>${c}</td>`).join('') + '</tr>').join('') : `<tr><td colspan="9" class="dim">${none}</td></tr>`; };
@@ -935,7 +935,7 @@ function admin() {
         rows('#reports', d.reports, r => [esc(when(r.time)), `<b>${esc(shown(r.target))}</b>`, esc(shown(r.reporter)), esc(r.rule),
             r.chat && r.chat.length ? `<details><summary>${r.chat.length} lines</summary><pre>${esc(r.chat.join('\n'))}</pre></details>` : '<span class="dim">none</span>',
             r.open ? `<button class="btn" data-mute="${esc(r.target)}">Mute 2d</button><button class="btn quiet" data-dismiss="${esc(r.target)}">Dismiss</button>` : `<span class="dim">${esc(r.handledBy || 'handled')}</span>`],
-            'No reports on this world.');
+            'No reports.');
     }
     $('#reports').addEventListener('click', async e => {
         const b = e.target.closest('button');
@@ -976,7 +976,7 @@ function admin() {
         const facts = [['Role', d.role], ['Created', stamp(d.created)], ['Last login', stamp(d.lastLogin)], ['Muted', held(d.muted)], ['Banned', held(d.banned)],
             ['Email', { none: 'none', confirmed: 'confirmed', unconfirmed: 'set, not confirmed' }[d.email]], ['Two-factor', d.twofactor ? 'on' : 'off']];
         if (d.login !== d.account) facts.unshift(['A character of', shown(d.login)]);
-        if (d.names.length > 1) facts.push(['Its names', d.names.map(shown).join(', ')]);
+        if (d.names.length > 1) facts.push(['Names', d.names.map(shown).join(', ')]);
         if (d.address != null) facts.push(['Last address', d.address || 'none yet']);
         $('#acct-facts').innerHTML = facts.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('');
         rows('#acct-chars', d.characters, c => [`<b>${esc(shown(c.character.split('@')[0]))}</b>`, esc(`World ${c.number} - ${shown(c.character.split('@')[1])}`), fmt(c.combat), fmt(c.total), c.online ? 'online' : ''], 'No characters yet.');
@@ -1062,7 +1062,7 @@ function admin() {
         if (confirm(`Restart ${worldName()} now? Everyone there gets a 60-second warning, and it starts on these settings.`))
             save(e.currentTarget, { ...choice(), restart: true }, d => `Saved: ${worldName()} restarts in ${d.restartIn} s.`);
     });
-    $('#settings-reset').addEventListener('click', e => save(e.currentTarget, { reset: true }, () => `The owner's choice is gone: ${worldName()} takes its config from its next start.`));
+    $('#settings-reset').addEventListener('click', e => save(e.currentTarget, { reset: true }, () => `Owner's choice cleared: ${worldName()} takes its config from its next start.`));
 
     // capacity (owners): the host's worlds; one added from a role and a preset, and stopped, started or removed (after its
     // backup) here, by the host agent once the account home says the owner may
@@ -1109,14 +1109,14 @@ function admin() {
         const q = $('#ctl-find').value.trim().toLowerCase();
         const list = ctl.commands.filter(c => (!rank || c.who === rank) && (!q || `${c.name} ${c.usage} ${c.what}`.toLowerCase().includes(q)));
         rows('#ctl-commands', list, c => [`<code>::${esc(c.name)}</code>` + (c.usage && c.usage !== '::' + c.name ? `<small>${esc(c.usage)}</small>` : ''),
-            esc(shown(c.who)) + (c.staff ? ' <span class="dim">(staff)</span>' : ''), c.what ? esc(c.what) : '<span class="dim">Not described in the code.</span>'], 'No command matches.');
+            esc(shown(c.who)) + (c.staff ? ' <span class="dim">(staff)</span>' : ''), c.what ? esc(c.what) : '<span class="dim">Not described.</span>'], 'No command matches.');
     }
     async function controls() {
         const d = await post('controls');
         if (!d.ok) return rows('#ctl-portal', [], () => [], esc(refusal(d)));
         ctl = d;
         rows('#ctl-portal', d.portal, a => [`<code>${esc(a.action)}</code>`, WHO[a.who], esc(a.what)], '');
-        rows('#ctl-operator', d.operator, a => [`<code>just mod ${esc(a.action)}</code>` + (a.usage ? `<small>${esc(a.usage)}</small>` : ''), 'The host\'s operator', esc(a.what)], '');
+        rows('#ctl-operator', d.operator, a => [`<code>just mod ${esc(a.action)}</code>` + (a.usage ? `<small>${esc(a.usage)}</small>` : ''), 'Host operator', esc(a.what)], '');
         $('#ctl-world').textContent = `on ${worldName()}: ${d.commands.length}`;
         $('#ctl-about').textContent = d.open ? 'This world runs in developer mode: every command answers to everyone on it.'
             : d.playerCommands ? 'An administrator has every command; a moderator and a player have those of their rank.'

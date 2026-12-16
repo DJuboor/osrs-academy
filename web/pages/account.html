@@ -1,6 +1,6 @@
 <section class="panel narrow acct-page">
   <div class="acct-head">
-    <h1>Your account</h1>
+    <h1>Account</h1>
     <p id="who-line" hidden>Signed in as <b id="who"></b> <button class="btn quiet" type="button" data-signout>Sign out</button></p>
   </div>
   <form id="account-login" class="account-form" novalidate>
@@ -15,7 +15,7 @@
     <p class="hint" id="password-hint" aria-live="polite"></p>
     <button class="btn big primary" type="submit">Log in</button>
     <p class="msg" id="login-msg" role="status" aria-live="polite"></p>
-    <p class="forgot-link"><a href="/forgot">Forgot your password?</a></p>
+    <p class="forgot-link"><a href="/forgot">Forgot password?</a></p>
   </form>
   <div id="account-in" hidden>
     {{account.staff}}
@@ -23,14 +23,14 @@
     <details class="sec" id="sec-characters" name="account" open>
       <summary><h2>Characters</h2><span class="state" id="chars-state"></span></summary>
       <p class="hint" id="account-explainer">Log in with this account's name and password to play any of these characters.</p>
-      <table class="who chars"><thead><tr><th>Character</th><th>Combat</th><th>Total</th><th><abbr title="Who plays it now: you at the game client, your AI, or nobody">Driving</abbr></th></tr></thead><tbody id="chars"></tbody></table>
+      <table class="who chars"><thead><tr><th>Character</th><th>Combat</th><th>Total</th><th><abbr title="Who plays it now: you at the game client, your AI or nobody">Driving</abbr></th></tr></thead><tbody id="chars"></tbody></table>
       <p class="msg" id="chars-msg" role="status" aria-live="polite"></p>
       <form id="account-delchar" class="account-form confirm" novalidate hidden>
         <h2>Delete <span id="delchar-name"></span></h2>
         <p class="hint">Its save on that world, its hiscores entry and its record are deleted now; backups that hold it are gone within 14 days. It must be logged out.</p>
-        <label for="delchar-confirm">Type its name to confirm</label>
+        <label for="delchar-confirm">Type name to confirm</label>
         <input id="delchar-confirm" name="confirm" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-        <label for="delchar-password">Your password</label>
+        <label for="delchar-password">Password</label>
         <input id="delchar-password" name="password" type="password" maxlength="{{password.max}}" autocomplete="current-password" required>
         <p class="row"><button class="btn primary" type="submit">Delete character</button><button class="btn quiet" type="button" id="delchar-cancel">Cancel</button></p>
         <p class="msg" id="delchar-msg" role="status" aria-live="polite"></p>
@@ -49,14 +49,14 @@
         </form>
       </details>
       <details class="act" name="character">
-        <summary>Add a character you already have</summary>
+        <summary>Add existing character</summary>
         <form id="account-attach" class="account-form" novalidate>
           <p class="hint">A character made before accounts held several, with its own name and password: enter them once and it joins this account.</p>
-          <label for="attach-name">Its name</label>
+          <label for="attach-name">Character name</label>
           <input id="attach-name" name="character" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-          <label for="attach-password">Its password</label>
+          <label for="attach-password">Character password</label>
           <input id="attach-password" name="character_password" type="password" maxlength="{{password.max}}" autocomplete="off" required>
-          <label for="attach-mine">Your account's password</label>
+          <label for="attach-mine">Account password</label>
           <input id="attach-mine" name="mine" type="password" maxlength="{{password.max}}" autocomplete="current-password" required>
           <p class="row"><button class="btn primary" type="submit">Add character</button></p>
           <p class="msg" id="attach-msg" role="status" aria-live="polite"></p>
@@ -68,11 +68,11 @@
       <p class="hint">Agents are programs you run on your own machines. Each plays the characters it made and those you hand it here; Take back returns one to you.</p>
       <ul class="agents" id="agents"></ul>
       <form id="account-give" class="account-form" novalidate>
-        <label for="give-character">Let an agent play one of your characters</label>
+        <label for="give-character">Character for an agent</label>
         <select id="give-character" name="character"></select>
-        <label for="give-agent">The agent</label>
+        <label for="give-agent">Agent</label>
         <select id="give-agent" name="agent"></select>
-        <p class="row"><button class="btn primary" type="submit">Hand it over</button></p>
+        <p class="row"><button class="btn primary" type="submit">Hand over</button></p>
         <p class="msg" id="agents-msg" role="status" aria-live="polite"></p>
       </form>
     </details>
@@ -83,7 +83,7 @@
         <input id="email" name="email" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="email-hint email-state">
         <p class="hint" id="email-hint" aria-live="polite">Only for recovering a forgotten password.</p>
         <p class="hint" id="email-state"></p>
-        <label for="email-password">Your password</label>
+        <label for="email-password">Password</label>
         <input id="email-password" name="password" type="password" maxlength="{{password.max}}" autocomplete="current-password" required aria-describedby="email-password-hint">
         <p class="hint" id="email-password-hint">Needed to save or delete the email: it is where a reset link goes.</p>
         <p class="row"><button class="btn primary" type="submit">Save email</button><button class="btn quiet" type="button" id="email-delete" hidden>Delete email</button></p>
@@ -112,9 +112,9 @@
       <summary><h2>Delete account</h2></summary>
       <form id="account-delete" class="account-form" novalidate>
         <p class="hint">Every character on every world is deleted, then this login, its email and every device and AI it signed in. It is gone from the worlds and the hiscores now; backups that hold it are gone within 14 days. Every character must be logged out.</p>
-        <label for="delete-confirm">Type your username to confirm</label>
+        <label for="delete-confirm">Type username to confirm</label>
         <input id="delete-confirm" name="confirm" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-        <label for="delete-password">Your password</label>
+        <label for="delete-password">Password</label>
         <input id="delete-password" name="password" type="password" maxlength="{{password.max}}" autocomplete="current-password" required>
         <p class="row"><button class="btn primary" type="submit">Delete account</button></p>
         <p class="msg" id="delete-msg" role="status" aria-live="polite"></p>

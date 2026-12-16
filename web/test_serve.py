@@ -222,7 +222,7 @@ def test_the_tasks_are_four_groups_with_no_minigames_and_each_card_links_its_rep
     # And a card carries its task's hover card and links the task's replays on the map
     cards = serve.task_cards(6)
     assert '<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b>' in cards
-    assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena: replays on the map"></a>' in cards
+    assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
     assert "under 1M, 10M or unlimited; pure, zerker or main" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
     # And each task's card shows the task's own icon, one for every task
@@ -319,8 +319,8 @@ def test_a_players_page_has_the_ais_share_of_each_skill_boss_and_log(base):
     # Then the website passes it on whole, and the page has a column for each share
     assert site.player({"name": "bramble"}) == (200, {**page, "world": 6})
     html = ask(base + "/player")[2].decode()
-    assert '<table id="pl-skills"><thead><tr><th>Skill</th><th>Level</th><th>XP</th><th>Rank</th><th><abbr title="Overall: time played; a skill: time spent training it">Time</abbr></th><th><abbr title="The share of this XP gained with a model at the controls / with the player\'s own script">% AI / Bot</abbr></th>' in html
-    assert '<th>Boss</th><th>Kills</th><th>With an AI</th>' in html
+    assert '<table id="pl-skills"><thead><tr><th>Skill</th><th>Level</th><th>XP</th><th>Rank</th><th><abbr title="Overall: time played; a skill: time spent training it">Time</abbr></th><th><abbr title="Share of XP gained with a model at the controls / with the player\'s own script">% AI / Bot</abbr></th>' in html
+    assert '<th>Boss</th><th>Kills</th><th>With AI</th>' in html
 
 
 SHIPPED = {"http://express/api/client/version": (200, {"build": "abc1234", "shipped": "2026-12-07T10:00:00+00:00",
@@ -805,7 +805,7 @@ def test_the_account_page_names_the_account_and_how_its_characters_log_in(base):
     assert 'Signed in as <b id="who">' in page and "data-signout" in page
     assert "Log in with this account's name and password to play any of these characters." in page
     assert "Uses this account's password; no new password needed." in page
-    assert "Add a character you already have" in page
+    assert "Add existing character" in page
 
 
 def test_the_account_page_folds_its_sections_and_opens_only_the_characters(base):
@@ -815,7 +815,7 @@ def test_the_account_page_folds_its_sections_and_opens_only_the_characters(base)
     sections = re.findall(r'<details class="sec" id="sec-(\w+)" name="account"( open)?>', page)
     assert sections == [("characters", " open"), ("agents", ""), ("email", ""), ("password", ""), ("delete", "")]
     # And every form waits in a fold of its own that is shut, under a summary that names it
-    for form, summary in (("create", "New character"), ("attach", "Add a character you already have"), ("email", "Recovery email"),
+    for form, summary in (("create", "New character"), ("attach", "Add existing character"), ("email", "Recovery email"),
                           ("password", "Change password"), ("delete", "Delete account")):
         fold = page[:page.index(f'id="account-{form}"')].rsplit("<details", 1)[1]
         assert " open" not in fold.split(">", 1)[0] and summary in fold and "</details>" not in fold, form
@@ -873,7 +873,7 @@ def test_signing_in_sets_an_httponly_session_cookie_and_the_header_names_the_acc
     out = ask(base + "/hiscores")[2].decode()
     assert 'class="signin" href="/account">Sign in</a>' in out and "data-signout" not in out
     signed = ask(base + "/hiscores", headers={"Cookie": f"ra_session={'a' * 64}; ra_name=greenthumb"})[2].decode()
-    assert "Greenthumb ▾" in signed and 'href="/account">Your characters</a>' in signed and 'href="/connect">Connect</a>' in signed and "data-signout" in signed
+    assert "Greenthumb ▾" in signed and 'href="/account">Characters</a>' in signed and 'href="/connect">Connect</a>' in signed and "data-signout" in signed
     # And an action without the password carries the cookie's session to the world, and signing out clears both cookies
     cookies_of(base + "/api/account/characters", b'{"name":"greenthumb"}', {"Cookie": f"ra_session={'a' * 64}"})
     assert world.calls[-1][2]["session"] == "a" * 64 and world.calls[-1][2]["password"] == ""

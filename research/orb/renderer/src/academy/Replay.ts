@@ -543,7 +543,7 @@ export class Replay {
             early.delete(u);
             const d = await r.json();
             if (!r.ok || !d?.frames?.length)
-                throw new Error(d?.error || "That replay could not be read.");
+                throw new Error(d?.error || "Unreadable.");
             this.body = d;
             this.roofWas = undefined;
             this.glyphFrom = (d.frames as Frame[]).findIndex((f) => f.n?.some((e) => e.id === GLYPH.npc));
@@ -810,6 +810,10 @@ export class Replay {
             who: this.sides[e.s],
             text: e.text,
         }));
+        // each tick's special attacks by side, for the hits they landed: looked up, as a whole Inferno run's log is a
+        // hundred thousand lines, too many to search through for each tick's hits
+        const specs = new Map<string, LogLine>();
+        for (const l of out) if (l.text.startsWith("special attack")) specs.set(`${l.i}:${l.s}`, l);
         this.frames.forEach((fr, i) => {
             if (fr.w) out.push({ i, s: -1, who: "Wave", text: String(fr.w) });
             const all = [...fr.e.filter((e): e is Entity => !!e), ...(fr.n ?? [])];
@@ -837,9 +841,7 @@ export class Replay {
             }
             for (const [k, hits] of dealt) {
                 const s = k.startsWith("#") ? -1 : this.sides.indexOf(k);
-                const spec = out.find(
-                    (l) => l.i === i && l.s === s && s >= 0 && l.text.startsWith("special attack"),
-                );
+                const spec = s >= 0 ? specs.get(`${i}:${s}`) : undefined;
                 const said = hits.every((h) => h === 0) ? "missed" : `hit ${hits.join(", ")}`;
                 if (spec) spec.text += `: ${hits.join(", ")}`;
                 else out.push({ i, s, who: k.startsWith("#") ? k.slice(1) : k, text: said });
@@ -891,10 +893,11 @@ export class Replay {
         return out;
     }
 
-    /** Each one's splats and last hit as the ticks before [to] left them. */
+    /** Each one's splats and last hit as the ticks before [to] left them: those within a health bar's time of it, as no
+     *  splat or bar older shows. */
     private hitsBefore(to: number): Map<string, { hits: Hit[]; hitAt: number }> {
         const out = new Map<string, { hits: Hit[]; hitAt: number }>();
-        for (let k = 0; k < to; k++) {
+        for (let k = Math.max(0, to - Math.ceil(BAR_CYCLES / this.perTick()) - 1); k < to; k++) {
             const f = this.frames[k];
             for (const e of [...f.e, ...(f.n ?? [])]) {
                 if (!e?.hits?.length) continue;
@@ -1371,49 +1374,49 @@ export class Replay {
         if (task === "castle-wars") {
             // two rows that stay: the castles' floors, both castles drawn at that floor; then everyone, the tunnels, each
             // team's standard wherever it is, and the teams
-            add("Ground", "Both castles' ground floors and the field", 2400, 3104, 0, 70, -420);
-            add("Floor 1", "Both castles' first floors", 2400, 3104, 1, 70, -420);
-            add("Floor 2", "Both castles' second floors", 2400, 3104, 2, 70, -420);
+            add("Ground", "Ground floors and field", 2400, 3104, 0, 70, -420);
+            add("Floor 1", "First floors", 2400, 3104, 1, 70, -420);
+            add("Floor 2", "Second floors", 2400, 3104, 2, 70, -420);
             const all = this.spot("all") ?? { x: 2400, z: 3104, level: 0, spread: 60 };
-            out.push({ label: "All", title: "Everyone in the game where they stand now", to: { x: all.x, z: all.z, level: all.level, dist: Math.max(14, all.spread * 0.9), pitch: -420 }, row: 1 });
-            add("Under", "The tunnels under the field", 2400, 9505, 0, 40, -420);
+            out.push({ label: "All", title: "Everyone", to: { x: all.x, z: all.z, level: all.level, dist: Math.max(14, all.spread * 0.9), pitch: -420 }, row: 1 });
+            add("Under", "Tunnels under field", 2400, 9505, 0, 40, -420);
             out[out.length - 1].row = 1;
-            out.push({ label: "Flag (red)", title: "Zamorak's standard, wherever it is: its stand, its carrier, the tile it was dropped on", flag: "Zamorak", row: 1 });
-            out.push({ label: "Flag (blue)", title: "Saradomin's standard, wherever it is: its stand, its carrier, the tile it was dropped on", flag: "Saradomin", row: 1 });
+            out.push({ label: "Flag (red)", title: "Zamorak standard: stand, carrier or drop tile", flag: "Zamorak", row: 1 });
+            out.push({ label: "Flag (blue)", title: "Saradomin standard: stand, carrier or drop tile", flag: "Saradomin", row: 1 });
             for (const t of this.teams) {
                 const s = this.spot(t.name);
-                if (s) out.push({ label: shortName(t.name), title: `${shortName(t.name)}'s team where it stands now`, to: { x: s.x, z: s.z, level: s.level, dist: Math.max(12, s.spread * 0.9), pitch: -400 }, row: 1 });
+                if (s) out.push({ label: shortName(t.name), title: `${shortName(t.name)} team`, to: { x: s.x, z: s.z, level: s.level, dist: Math.max(12, s.spread * 0.9), pitch: -400 }, row: 1 });
             }
             return out;
         } else if (task === "duel" || task === "duel-kits" || task === "duel-byok") {
             const t = this.tracks.get(this.sides[0]);
             const ring = ARENAS.find(([x0, y0, x1, y1]) => t && t.x1 >= x0 && t.x1 <= x1 && t.z1 >= y0 && t.z1 <= y1);
-            if (ring) add("Ring", "The whole ring", (ring[0] + ring[2]) / 2, (ring[1] + ring[3]) / 2, 0, 22, -380);
+            if (ring) add("Ring", "Whole ring", (ring[0] + ring[2]) / 2, (ring[1] + ring[3]) / 2, 0, 22, -380);
         } else if (task === "stealing-creation" && this.spot("all")) {
             const all = this.spot("all")!;
-            add("Field", "The whole arena", all.x, all.z, 0, 50, -420);
+            add("Field", "Whole arena", all.x, all.z, 0, 50, -420);
         }
         // a boss fight: its room, where the boss stands; the Six's crypts, where the brothers stand
         const boss = BOSSES[task];
         if (boss) {
             const npcs = [...this.tracks.values()].filter((t) => t.e.id != null && boss.test(t.e.name ?? ""));
             const first = this.firstNpc(boss);
-            if (first) add(task === "rise-of-the-six" ? "Crypts" : "Room", task === "rise-of-the-six" ? "The brothers' crypts" : "The boss's room", first[0], first[1], first[2], task === "rise-of-the-six" ? 30 : 18, -400);
-            if (npcs.length && !first) add("Boss", "The boss", npcs[0].x1, npcs[0].z1, npcs[0].level, 14);
+            if (first) add(task === "rise-of-the-six" ? "Crypts" : "Room", task === "rise-of-the-six" ? "Brothers' crypts" : "Boss room", first[0], first[1], first[2], task === "rise-of-the-six" ? 30 : 18, -400);
+            if (npcs.length && !first) add("Boss", "Boss", npcs[0].x1, npcs[0].z1, npcs[0].level, 14);
         }
         // the arena where everyone fights, named as the game names it
         const arena: Record<string, [string, string]> = {
-            "clan-wars": ["Arena", "The Clan Wars arena, where everyone stands now"],
-            "fist-of-guthix": ["Cave", "The cave, where everyone stands now"],
-            "fight-pit": ["Pit", "The pit, where everyone stands now"],
+            "clan-wars": ["Arena", "Everyone in arena"],
+            "fist-of-guthix": ["Cave", "Everyone in cave"],
+            "fight-pit": ["Pit", "Everyone in pit"],
         };
         if (this.teams.length || this.sides.length > 2 || arena[task]) {
-            const [label, tip] = arena[task] ?? ["All", "Everyone in the game where they stand now"];
+            const [label, tip] = arena[task] ?? ["All", "Everyone"];
             const all = this.spot("all");
             if (all) add(label, tip, all.x, all.z, all.level, Math.max(14, all.spread * 0.9), -420);
             for (const t of this.teams) {
                 const s = this.spot(t.name);
-                if (s) add(shortName(t.name), `${shortName(t.name)}'s team where it stands now`, s.x, s.z, s.level, Math.max(12, s.spread * 0.9), -400);
+                if (s) add(shortName(t.name), `${shortName(t.name)} team`, s.x, s.z, s.level, Math.max(12, s.spread * 0.9), -400);
             }
         }
         return out;
@@ -1742,7 +1745,7 @@ export class Replay {
     title(): string {
         const l = this.body?.league;
         if (l?.a) return rowTitle({ id: this.id, title: "", arena: l.arena, a: l.a, b: l.b ?? undefined, winner: l.winner });
-        return this.body?.title || this.sides.map((n) => this.nameOf(n)).join(" v ") || "a replay";
+        return this.body?.title || this.sides.map((n) => this.nameOf(n)).join(" v ") || "Replay";
     }
 
     /** A side's full name, as the world recorded it ("claude-sonnet-5-5@max 13"). */
@@ -1973,5 +1976,5 @@ function teamsOf(d: ReplayBody, seats: string[]): Team[] {
 function unread(message?: string): string {
     return message && !/JSON|fetch/i.test(message)
         ? message
-        : "That replay is not kept, or its world is not answering.";
+        : "Not kept, or world not answering.";
 }
