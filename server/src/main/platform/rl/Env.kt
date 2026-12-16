@@ -742,6 +742,7 @@ object Env {
         val name = args["player"]?.toString()?.lowercase()?.replace(' ', '_') ?: throw ToolError("env_seat needs a player")
         val a = Agents.get(name)?.takeIf { it.player != null } ?: throw ToolError("$name is not online")
         val now = episodes[name]
+        if (args["end"] != true) platform.agent.Fights.refused(name)?.let { throw ToolError(it) }
         args["where"]?.toString()?.trim()?.lowercase()?.let { w ->
             if (Caves.named(w)) return game { Caves.where(a.player) } // the Fight Cave: its entrance in the TzHaar city
             val all = Boss.generals(Episodes.task(args["task"]?.toString() ?: Boss.PVM1_TASK))

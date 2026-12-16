@@ -1,5 +1,6 @@
 package platform.agent
 
+import content.system.groupfinder.GroupFinder.Kind
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -76,6 +77,7 @@ object Tools {
         val name = args["player"]?.toString() ?: throw ToolError("player is required")
         val a = Agents.get(name) ?: throw ToolError("$name is not online; call login first")
         if (a.player == null) throw ToolError("$name is not online; call login first")
+        Fights.refused(a.name)?.let { throw ToolError(it, "stopped") }
         // (a player's own AI may still look while its player has the controls: PlayerMcp's reading tools)
         Copilot.session(a.name)?.takeIf { a.live && it.state == "paused" && !PlayerMcp.looking() }?.let { throw ToolError(if (it.own) "paused by your player; call copilot_wait to wait for them" else "paused: the owner took the controls; call copilot_wait", "paused") }
         return a
@@ -1104,11 +1106,12 @@ object Tools {
             }
             game { mapOf("clan" to Character.social(a.player!!)["clan"]) } + said(a, since)
         },
-        Tool("group", "The Group Finder: groups for bosses, minigames and team skilling, each a clan channel of its own (content.system.groupfinder), and its Duels tab's match against a person or an arena champion. Without action: your group (activity, leader, members with their places and Ready, the loot rule, its state), the invites waiting for you and your duel match search. Actions: join (name: the leader whose invite you take; or activity: the first open group of it that takes you, else a new one you lead), leave (your group, or your match search), ready (toggle your Ready), teleport (to the activity, once in 20 minutes), list (activity: its open groups), invite (name: a player within 16 tiles, while you lead with room), loot (rule: FFA, LootShare or CoinShare; the leader's, before the group is in), role (take the next free kind of place), match (kit: pure, tribrid, nh or main: look for a duel in that kit, a person in your rating range first, then a champion), fight (once a match is found).",
+        Tool("group", "The Group Finder: groups for bosses, minigames and team skilling, each a clan channel of its own (content.system.groupfinder), and its Duels tab's match against a person or an arena champion. Without action: your group (activity, leader, members with their places and Ready, the loot rule, its state), the invites waiting for you and your duel match search. Actions: join (name: the leader whose invite you take; or activity: the first open group of it that takes you, else a new one you lead, whose empty places fill from `fill`'s kinds after 30 seconds for people: the window's \"who may fill\" ticks, yours as last ticked when not given), leave (your group, or your match search), ready (toggle your Ready), teleport (to the activity, once in 20 minutes), list (activity: its open groups), invite (name: a player within 16 tiles, while you lead with room), loot (rule: FFA, LootShare or CoinShare; the leader's, before the group is in), role (take the next free kind of place), match (kit: pure, tribrid, nh or main: look for a duel in that kit, a person in your rating range first, then a champion), fight (once a match is found).",
             player + mapOf("action" to str("join, leave, ready, teleport, list, invite, loot, role, match or fight (optional)"), "name" to str("for join: the leader who invited you; for invite: the player to invite"),
                 "rule" to str("for loot: FFA, LootShare or CoinShare"), "kit" to str("for match: pure, tribrid, nh or main"),
                 "activity" to str("for join or list: an activity's name, e.g. General Graardor, Barbarian Assault, Blast Furnace"),
-                "size" to int("for join by activity: the places of a new group you lead (the window's Create; the activity's least by default)")), listOf("player")) { args ->
+                "size" to int("for join by activity: the places of a new group you lead (the window's Create; the activity's least by default)"),
+                "fill" to str("for join by activity: who may fill a new group's empty places, the window's ticks, comma-separated: People, Co-pilots, Residents, RL agents, Scripted bots (People always; default: your ticks as last set, at first People, Residents, RL agents and Scripted bots)")), listOf("player")) { args ->
             val a = need(args)
             val action = args["action"]?.toString()?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
             game {
@@ -1117,6 +1120,9 @@ object Tools {
                 fun activity() = args["activity"]?.toString()?.trim()?.lowercase()?.let { w -> content.system.groupfinder.Activities.ALL.firstOrNull { it.key == w || it.name.lowercase() == w } }
                     ?: throw ToolError("activity: one of ${content.system.groupfinder.Activities.ALL.joinToString { it.name }}")
                 fun refused(why: String?) { if (why != null) throw ToolError(why) }
+                fun norm(w: String) = w.lowercase().replace("-", "").replace(" ", "").removeSuffix("s")
+                fun kinds(list: String): Int = list.replace(Regex("[\\[\\]\"]"), "").split(',').map(::norm).filter { it.isNotEmpty() }.fold(Kind.PEOPLE.bit) { m, w ->
+                    m or (Kind.values().firstOrNull { k -> norm(k.label) == w || norm(k.name) == w } ?: throw ToolError("fill: ${Kind.values().joinToString { it.label }}")).bit }
                 when (action) {
                     null -> {}
                     "join" -> {
@@ -1125,8 +1131,11 @@ object Tools {
                             val g = gf.groups.values.firstOrNull { it.leader == from && (it.invited.containsKey(p.name) || it.asked.contains(p.name)) }
                                 ?: throw ToolError("no invite from $from is waiting for you")
                             refused(gf.join(p, g))
-                        } else activity().let { act -> refused(gf.find(p, act, content.system.groupfinder.GroupFinder.Kind.values().fold(0) { m, k -> m or k.bit },
-                            (args["size"] as? Number)?.toInt() ?: act.min)) }
+                        } else activity().let { act ->
+                            // the ticks as the window's list page keeps them: a `fill` given is ticked there too
+                            args["fill"]?.toString()?.takeIf { it.isNotBlank() }?.let { gf.setFilter(p, kinds(it)) }
+                            refused(gf.find(p, act, gf.filter(p), (args["size"] as? Number)?.toInt() ?: act.min))
+                        }
                     }
                     "leave" -> { val g = gf.groupOf(p); if (g != null) gf.leave(g, g.member(p)!!) else if (content.system.groupfinder.Match.searching(p)) content.system.groupfinder.Match.cancel(p) else throw ToolError("you are not in a group") }
                     "ready" -> { val g = gf.groupOf(p) ?: throw ToolError("you are not in a group"); gf.ready(g, g.member(p)!!) }
@@ -1154,6 +1163,7 @@ object Tools {
                 }
                 val g = gf.groupOf(p)
                 mapOf("group" to g?.let { mapOf("name" to it.name, "activity" to it.activity.name, "leader" to it.leader, "loot" to gf.LOOTS[it.loot],
+                    "fill" to Kind.values().filter { k -> it.has(k) }.map { k -> k.label }, "fill_in" to it.firstLeft().let { s -> if (s < 0) "never" else if (s == 0L) "now" else "${s}s" },
                     "state" to gf.STATES[it.state], "kills" to it.kills, "places" to it.size, "members" to it.members.map { m -> mapOf("name" to m.name, "kind" to m.kind.label, "role" to m.role, "ready" to m.ready) },
                     "teleport" to (it.activity.at != null && gf.teleportLeft(p) == 0L)) },
                     "invites" to gf.groups.values.filter { it.invited.containsKey(p.name) || it.asked.contains(p.name) }.map { mapOf("group" to it.name, "activity" to it.activity.name, "leader" to it.leader) },

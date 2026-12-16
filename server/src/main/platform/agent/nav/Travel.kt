@@ -198,6 +198,13 @@ object Nav {
         return trip.done
     }
 
+    /** Ends [player]'s trip under way, or starting, where they stand, its call answered "stopped" with [why]. On the game thread. */
+    fun halt(player: Player, why: String) {
+        starting.removeIf { it.player === player }
+        trips.remove(player.username)?.finish("stopped", why)
+        player.walkingQueue.reset()
+    }
+
     /** Whether [player] has a trip under way, or one starting at the next tick. */
     fun travelling(player: Player): Boolean = trips[player.username]?.done?.isDone == false || starting.any { it.player === player }
 

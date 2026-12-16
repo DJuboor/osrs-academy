@@ -39,6 +39,9 @@ object Agents {
         try { return block() } finally { fromPlayer.remove() }
     }
 
+    /** Whether this call was made with a player's own MCP token (PlayerMcp): on its HTTP thread. */
+    fun byPlayer(): Boolean = fromPlayer.get() == true
+
     /** Who hit [p]: the last damage's dealer (a boss's own hits never set the combat pulse's attacker), else whoever is
      *  attacking him now. Damage of no one's (a trap, a fall: the content hits the player as its own source) names nobody,
      *  not the last monster fought long before. */

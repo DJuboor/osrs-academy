@@ -25,7 +25,10 @@ import platform.bots.NameIcon
  * Places: a person joins from Open groups (People ticked), by Find group, or by the leader's invite (whatever the
  * ticks). After the group's people-first time an empty place is filled every [FILL_EVERY_MS] from the ticked kinds
  * ([fill]): an idle scripted bot of the activity's minigame, or an invite to a resident or co-pilot online, which its
- * agent takes with the `group` tool (the place is held for it [INVITE_MS]). A group with no person left ends (M3).
+ * agent takes with the `group` tool (the place is held for it [INVITE_MS]). An agent's invite holds its place from people
+ * and from more invites only: while one waits, the next fill is a kind that joins at once (an RL agent, a scripted bot),
+ * which takes the waiting invite's place when no other is free, so agents that never answer (most residents) never
+ * keep a group from filling. A group with no person left ends (M3).
  *
  * State, shown on the member panel's strip: forming, all ready (every place taken and ready), in (the first kill by a
  * member), done. The leader may change the loot rule until the group is in. Teleport goes to the activity, once every
@@ -433,7 +436,7 @@ object GroupFinder {
             }
             if (!groups.containsKey(g.id)) continue
             if (g.invited.values.removeIf { it < now() }) changed(g)
-            if (g.state == FORMING && g.room > 0 && g.firstLeft() == 0L && now() >= g.nextFill) {
+            if (g.state == FORMING && unheld(g) > 0 && g.firstLeft() == 0L && now() >= g.nextFill) {
                 g.nextFill = now() + FILL_EVERY_MS
                 fill(g)
             }
@@ -445,12 +448,17 @@ object GroupFinder {
      *  RL agent (RlMembers) is a boss's character of the world's own, its place held while it logs in, or a minigame's
      *  bot whose fighting is RL. */
     fun fill(g: Group): Kind? {
-        for (kind in listOf(Kind.RESIDENT, Kind.COPILOT, Kind.RL, Kind.BOT)) {
+        val asked = waiting(g)
+        // an agent's invite out: the kinds that join at once go first, and take its place when no other is free
+        val order = if (asked.isEmpty()) listOf(Kind.RESIDENT, Kind.COPILOT, Kind.RL, Kind.BOT) else listOf(Kind.RL, Kind.BOT, Kind.RESIDENT, Kind.COPILOT)
+        fun taken() { if (g.room < 0) asked.firstOrNull()?.let { g.invited.remove(it) } }
+        for (kind in order) {
             if (!g.has(kind) || why(g.activity, kind).isNotEmpty()) continue
             if (kind == Kind.RL) {
-                if (g.activity.tab == Activities.BOSSES) { if (RlMembers.spawn(g)) { changed(g); return kind }; continue }
+                if (g.activity.tab == Activities.BOSSES) { if (RlMembers.spawn(g)) { taken(); changed(g); return kind }; continue }
                 val (bot, tier) = RlMembers.minigameBot(g.activity, idleBots(g.activity).filter { b -> groupOf(b) == null }) ?: continue
                 add(g, bot, Kind.RL, scripted = true).tier = tier
+                taken()
                 g.members.forEach { it.player?.sendMessage("${bot.username} (RL agent, $tier) takes a place in ${g.name}.") }
                 changed(g)
                 return kind
@@ -458,10 +466,12 @@ object GroupFinder {
             if (kind == Kind.BOT) {
                 val bot = idleBots(g.activity).firstOrNull { b -> groupOf(b) == null } ?: continue
                 add(g, bot, Kind.BOT)
+                taken()
                 g.members.forEach { it.player?.sendMessage("${bot.username} (scripted bot) takes a place in ${g.name}.") }
                 changed(g)
                 return kind
             }
+            if (g.room <= 0) continue // an invite only into a place nobody holds
             val agent = agents(kind).firstOrNull { a -> groupOf(a) == null && a.name !in g.invited && lacks(a, g).isEmpty() } ?: continue
             g.invited[agent.name] = now() + INVITE_MS
             ask(agent, g.members.firstOrNull { it.name == g.leader }?.player?.username ?: g.leader, g) // the leader as they are named
@@ -470,6 +480,13 @@ object GroupFinder {
         }
         return null
     }
+
+    /** The agents (residents, co-pilots) whose invite from a fill still holds a place in [g], oldest first; an RL member
+     *  logging in holds its own ([RlMembers.runs]). */
+    fun waiting(g: Group): List<String> = g.invited.keys.filter { !RlMembers.runs.containsKey(it) }
+
+    /** [g]'s places no member holds, nor an RL member logging in: an agent's waiting invite holds its place from people only. */
+    fun unheld(g: Group): Int = g.room + waiting(g).size
 
     /** The agents of [kind] online (residents, or people's characters under co-pilot); tests set it. */
     var agents: (Kind) -> List<Player> = { kind -> Repository.players.filter { it.isActive && !it.isArtificial && it.session is AgentSession && kindOf(it) == kind } }
