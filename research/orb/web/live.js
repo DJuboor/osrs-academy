@@ -50,8 +50,8 @@ const itemImg = (id, name) => `<img src="/sprite/item/${id}.png" alt="" data-nm=
 
 // ---- who plays a character: the four kinds and the filter over them ----
 const KINDS = ['person', 'copilot', 'resident', 'bot'];
-const KIND_LABEL = { person: 'People', copilot: 'Co-pilots', resident: 'Residents', bot: 'Bots' };
-const KIND_TITLE = { person: 'a person at the client', copilot: 'a person\'s character while a co-pilot agent holds the controls', resident: 'a resident: an LLM agent', bot: 'a scripted bot' };
+const KIND_LABEL = { person: 'People', copilot: 'Co-pilots', resident: 'AI', bot: 'Bots' };
+const KIND_TITLE = { person: 'a person at the client', copilot: 'a person\'s character while a co-pilot agent holds the controls', resident: 'an AI agent playing its own account', bot: 'a scripted bot' };
 const whoBox = document.getElementById('who');
 // two choices: the hiscores' (bots hidden until asked for) and everything else's (all shown)
 const whoDefault = scope => scope === 'hiscores' ? ['person', 'copilot', 'resident'] : KINDS;
@@ -66,7 +66,7 @@ const who = {
     of: row => row.actors ? (Array.isArray(row.actors) ? row.actors : Object.values(row.actors)) : [row.actor],
     shows: row => who.of(row).some(who.on),
     mark: kind => KINDS.includes(kind) ? `<i class="wm" data-w="${kind}" title="${esc(KIND_TITLE[kind])}"></i>` : '',
-    tag: kind => KINDS.includes(kind) ? `<span class="wt" data-w="${kind}" title="${esc(KIND_TITLE[kind])}">${kind === 'copilot' ? 'co-pilot' : kind}</span>` : '',
+    tag: kind => KINDS.includes(kind) ? `<span class="wt" data-w="${kind}" title="${esc(KIND_TITLE[kind])}">${kind === 'copilot' ? 'co-pilot' : kind === 'resident' ? 'AI' : kind}</span>` : '',
     // the numbers on the toggles: the characters online by kind, or on the hiscores its rows
     counts(scope, counts) { whoCounts[scope] = counts; if (scope === whoScope) whoDraw(); },
     // what a link or a replaceState adds to keep the choice in the address

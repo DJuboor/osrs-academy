@@ -28,8 +28,8 @@ const SLOT = i => i ? `var(--s${i})` : 'var(--text-3)';
 const GROUPS = ['duel', 'boss', 'surv'];
 // a stage's parts by the game's own names and drops (the trainer names them by id)
 const PART = { graardor: ['General Graardor', 'item/11704'], zilyana: ['Commander Zilyana', 'item/11706'], kreearra: ["Kree'arra", 'item/11702'], kril: ["K'ril Tsutsaroth", 'item/11708'], kq: ['Kalphite Queen', 'item/7981'] };
-const KINDS = [['all', 'All'], ['rl', 'RL'], ['person', 'People'], ['resident', 'Residents'], ['copilot', 'Co-pilots'], ['bot', 'Bots']];
-const KIND_LABEL = { rl: 'RL', person: 'person', resident: 'resident', copilot: 'co-pilot', bot: 'bots' };
+const KINDS = [['all', 'All'], ['rl', 'RL'], ['person', 'People'], ['resident', 'AI'], ['copilot', 'Co-pilots'], ['bot', 'Bots']];
+const KIND_LABEL = { rl: 'RL', person: 'person', resident: 'AI', copilot: 'co-pilot', bot: 'bots' };
 const GAME = { castle_wars: 'Castle Wars', clan_wars: 'Clan Wars', clan_wars_ffa: 'Clan Wars free-for-all', fist_of_guthix: 'Fist of Guthix', bounty_hunter: 'Bounty Hunter', stealing_creation: 'Stealing Creation', soul_wars: 'Soul Wars' };
 const MIN_GAMES = 5, TOP = 8;
 const st = { b: null, got: 0, timer: 0, redraw: null, log: L.load('academy.runs.log', '1') === '1', track: L.load('academy.runs.track', ''), slots: null, all: false, part: null, group: null,
