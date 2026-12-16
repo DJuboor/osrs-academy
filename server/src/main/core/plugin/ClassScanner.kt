@@ -195,6 +195,7 @@ object ClassScanner {
             }
             // academy: mapped before its borders register: registering enters whoever already stands there, and an areaEnter that reads its zone (Trouble Brewing's) threw
             MapArea.zoneMaps[clazz.javaClass.simpleName + "MapArea"] = zone
+            MapArea.areas[zone] = clazz
             for(border in clazz.defineAreaBorders()) zone.register(border)
             ZoneBuilder.configure(zone)
             log(this::class.java, Log.FINE,  "Configured zone: ${clazz.javaClass.simpleName + "MapArea"}")
