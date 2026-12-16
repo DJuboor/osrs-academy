@@ -10,7 +10,6 @@ import core.game.node.entity.player.Player
 import core.game.system.config.ServerConfigParser
 import core.tools.Log
 import java.io.File
-import java.net.URLDecoder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
@@ -44,11 +43,11 @@ class Guesses(private val perAddress: Int = 5, private val inAll: Int = Int.MAX_
 
 /**
  * Who is asking, and with what: the checks every route of the layer's HTTP makes (rule M1). A route is one of
- * - public: no per-player data (prices, item stats, the world's settings, the hiscores without banks, the page's files);
+ * - public: no per-player data (prices, item stats, the world's settings, the hiscores without banks, the sprites);
  * - a player's own (the quest helper, the co-pilot panel, /api/player/...): the session key the world made at that
  *   player's login and sent to their client over the game connection (two varps), in the X-Academy-Key header;
  * - the operator's (/mcp, every write, the live feed, positions, chat, anyone's data): the operator token, in the
- *   X-Academy-Token header (the agents, scripts) or the academy_token cookie (the orb page, which asks for it once).
+ *   X-Academy-Token header (the agents, scripts).
  *
  * The research token ([research]), in the same header, is the RL fight server's and the champions' arena's: /env/step
  * and the few /mcp tools they drive characters with (platform.agent.Mcp.RESEARCH), nothing else. A leak from those
@@ -64,7 +63,6 @@ class Guesses(private val perAddress: Int = 5, private val inAll: Int = Int.MAX_
  */
 object Access {
     const val TOKEN_HEADER = "X-Academy-Token"
-    const val TOKEN_COOKIE = "academy_token"
     const val KEY_HEADER = "X-Academy-Key"
     /**
      * The session key's two halves, as the client reads them (the client's AcademySession). Not 3441 and 3442, the rune pouch's
@@ -141,14 +139,9 @@ object Access {
 
     private fun same(a: String, b: String) = MessageDigest.isEqual(a.toByteArray(), b.toByteArray())
 
-    private fun cookie(ex: HttpExchange, name: String): String? =
-        ex.requestHeaders["Cookie"].orEmpty().flatMap { it.split(';') }.map { it.trim() }.firstOrNull { it.startsWith("$name=") }
-            ?.substring(name.length + 1)?.let { try { URLDecoder.decode(it, "UTF-8") } catch (e: Exception) { it } }
-
     /**
-     * A request header by its name, else by its old name (X-Lab-Key for X-Academy-Key; the
-     * academy_token cookie's was lab_token): clients not yet updated, published agent images and an operator's browser
-     * still send those. Its value, trimmed; null when neither is there or it is empty.
+     * A request header by its name, else by its old name (X-Lab-Key for X-Academy-Key): clients not yet updated and
+     * published agent images still send those. Its value, trimmed; null when neither is there or it is empty.
      */
     fun header(ex: HttpExchange, name: String): String? =
         (ex.requestHeaders.getFirst(name) ?: ex.requestHeaders.getFirst(name.replace("X-Academy-", "X-Lab-")))?.trim()?.takeIf { it.isNotEmpty() }
@@ -156,7 +149,7 @@ object Access {
     /** Whether the request is the operator's: it carries the token, or the world runs open. */
     fun operator(ex: HttpExchange): Boolean {
         val want = token() ?: return true
-        val got = header(ex, TOKEN_HEADER) ?: cookie(ex, TOKEN_COOKIE) ?: cookie(ex, "lab_token") ?: return false
+        val got = header(ex, TOKEN_HEADER) ?: return false
         return same(got, want)
     }
 

@@ -324,7 +324,7 @@ object Copilot {
 
     // ---- the dispatcher's side (the MCP tools) ----
 
-    /** Every session, without counting as a dispatcher's poll (for the orb's roster). */
+    /** Every session, without counting as a dispatcher's poll (for the roster, platform.live.Live). */
     fun active(): List<Map<String, Any?>> = sessions.values.map { it.view() }
 
     /** A dispatcher's poll; [model] is its last look at its model (whether the model answered), when it sends one. */

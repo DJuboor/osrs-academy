@@ -892,7 +892,7 @@ object Tools {
             player + mapOf("maxSeconds" to int("default and at most 40")), listOf("player")) { args ->
             Copilot.waitFor(args["player"].toString(), (n(args, "maxSeconds") ?: 40).coerceIn(1, (CALL_MS / 1000).toInt()) * 1000L)
         },
-        Tool("copilot_status", "Say what you are doing or thinking, one short line per turn. In a co-pilot session it shows in full in the owner's chat box, their co-pilot tab and on the orb; say=false keeps it off the chat.",
+        Tool("copilot_status", "Say what you are doing or thinking, one short line per turn. In a co-pilot session it shows in full in the owner's chat box, and their co-pilot tab; say=false keeps it off the chat.",
             player + mapOf("text" to str("one line"), "say" to bool("also print it in their game chat, default true")), listOf("player", "text")) { args ->
             mapOf("ok" to Copilot.setStatus(args["player"].toString(), args["text"].toString(), args["say"] != false))
         },
@@ -928,7 +928,7 @@ object Tools {
             pause(1)
             game { status(a, a.player!!, a.log.last) }
         },
-        Tool("chat", "Say something in public chat (over your head, heard by players near you), or with channel \"bots\" in the Bots channel: every resident hears it wherever they are (a chat event with channel bots), and so do the spectators on the orb.",
+        Tool("chat", "Say something in public chat (over your head, heard by players near you), or with channel \"bots\" in the Bots channel: every resident hears it wherever they are (a chat event with channel bots).",
             player + mapOf("text" to str("what to say"), "channel" to str("public (default) or bots")), listOf("player", "text")) { args ->
             val a = need(args)
             val text = ascii(args["text"].toString()).take(80)
