@@ -1592,3 +1592,11 @@ def test_a_release_shows_on_the_rl_page_before_the_boards_next_refit(tmp_path, m
     html = serve.released(None, {"releases": {"r39-v14-s1-u00300": "1.10.0"}, "rows": []})
     # Then the page lists it beside the board's
     assert "1.11.0" in html and "1.10.0" in html
+
+
+def test_the_rl_pages_bench_table_has_no_economy_column():
+    # Given a board whose baseline row carries an economy rating
+    board = {"tasks": ["jad"], "rows": [{"name": "baseline", "kind": "panel", "headline": 1000, "economy": 1000, "tasks": {"jad": {"rating": 1000}}}]}
+    # Then the Bench page shows the column and the RL page, whose policy trades nothing, does not
+    assert ">Economy" in serve.results_table(board, serve.bench_rows(board), "none")
+    assert ">Economy" not in serve.results_table(board, serve.bench_rows(board), "none", economy=False)

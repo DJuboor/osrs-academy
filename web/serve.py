@@ -1392,7 +1392,7 @@ def task_tip(key: str) -> str:
                ("Against", e(against)))
 
 
-def results_table(board: dict, rows: list[dict], empty: str) -> str:
+def results_table(board: dict, rows: list[dict], empty: str, economy: bool = True) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
     green by where it stands in its column, Economy then the mean last. A task's header and a cell each carry a hover card (the task;
     the rating, its interval, sessions where a model has several, games and win share); a header sorts the rows by its column (data-v, site.js).
@@ -1413,7 +1413,7 @@ def results_table(board: dict, rows: list[dict], empty: str) -> str:
                               if t in meta else f'<th scope="col" data-sort>{e(t)}</th>' for t in ts)
     cols = {t: [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
     means = [r["headline"] for r in rows]
-    economies = [r["economy"] for r in rows if r.get("economy") is not None]
+    economies = [r["economy"] for r in rows if r.get("economy") is not None] if economy else []  # the RL page: the policy plays no trading task
     span = lambda x, lo, hi: f'{round(x)} [{round(lo)}, {round(hi)}]'
 
     def cell(r: dict, t: str) -> str:
@@ -1862,7 +1862,7 @@ class Handler(BaseHTTPRequestHandler):
                 "reel.research": reel(s.reels.get("research", ""), "research") if name == "bench" else "",
                 "research.releases": released(self.research, board) if name == "research" else "",
                 "research.results": results_table(board, [r for r in bench_rows(board, every_rl=True) if r.get("kind") != "bench"],
-                                                  "No checkpoint yet.") if name == "research" else "",
+                                                  "No checkpoint yet.", economy=False) if name == "research" else "",
                 "bench.version": bench_version(board) if name == "bench" else "",
                 "bench.results": results_table(board, bench_rows(board), "No sessions yet.") if name == "bench" else "",
                 "bench.usage": usage_table(board) if name == "bench" else "",
