@@ -677,7 +677,7 @@ def residents(action: str) -> None:
     host = os.environ.get("ACADEMY_HOST", "")
     if not host:
         return
-    subprocess.run(["ssh", host, f"docker {action} rs-resident-rs09"], check=False, capture_output=True)
+    subprocess.run(["ssh", host, f"docker {action} academy-services-residents-1"], check=False, capture_output=True)
     log.info("prod residents: %s", action)
 
 
