@@ -47,6 +47,22 @@ class SaveTest {
         assertEquals(150, coins(PlayerSaveParser(p).also { it.parse() }.saveFile!!))
     }
 
+    /** Saved attributes are written once each, in the order they were first saved, however often they are set (a counter
+     *  set every tick); one removed is not written. */
+    @Test fun savedAttributesAreWrittenOnceInTheOrderFirstSaved() {
+        val p = player("saveattrs")
+        p.setAttribute("/save:b", 1)
+        p.setAttribute("/save:a", true)
+        repeat(3) { p.setAttribute("/save:b", it + 2) }
+        p.setAttribute("/save:gone", 5)
+        p.removeAttribute("gone")
+        p.setAttribute("unsaved", 7)
+        assertEquals(4, p.getAttribute("/save:b", 0))
+        PlayerSaver(p).save()
+        val attrs = (parse(file("saveattrs"))["attributes"] as List<*>).map { (it as Map<*, *>)["key"] to it["value"].toString() }
+        assertEquals(listOf("b" to "4", "a" to "true"), attrs.filter { it.first in setOf("a", "b", "gone", "unsaved") }) // a mock player's own saved keys aside
+    }
+
     /** A save written under the old names (attributes lab:..., tables such as labPotionStore) loads under the new names,
      *  and the next save writes those. */
     @Test fun aSaveFromBeforeTheRenameLoadsUnderTheNewNames() {
