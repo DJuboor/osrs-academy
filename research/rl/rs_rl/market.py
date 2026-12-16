@@ -186,6 +186,7 @@ class Item:
     bid: int  # the backstop's bid, ask and hourly cap at [guide] (the server's, for the port's check)
     ask: int
     cap_per_hour: int
+    balance: float = 1.0  # what the world uses of it over what it makes (Flows.balance): its book's producers and consumers
 
 
 @dataclass(frozen=True)
@@ -244,6 +245,7 @@ class Book:
     supply: float = 1.0
     demand: float = 1.0
     shock_until: int = 0
+    balance: float = 1.0  # Flows.balance: data, not saved with the book
 
     @property
     def target(self) -> float:
@@ -272,8 +274,8 @@ def mm_rate(limit: int) -> float:
     return limit * MM.FLOW_OF_LIMIT
 
 
-def mm_open(item: int, value: float, rate: float, mid: float, hour: int) -> Book:
-    b = Book(item, max(1.0, value), rate, max(1.0, mid), max(1.0, mid), 0, 0, hour)
+def mm_open(item: int, value: float, rate: float, mid: float, hour: int, balance: float = 1.0) -> Book:
+    b = Book(item, max(1.0, value), rate, max(1.0, mid), max(1.0, mid), 0, 0, hour, balance=balance)
     b.stock = to_int(b.target) if rate > 0 else 0
     b.cash = b.endowment if rate > 0 else 0
     return b
@@ -334,8 +336,9 @@ def mm_hour(b: Book, rng: JavaRandom) -> None:
         b.shock_until = b.hour + MM.SHOCK_HOURS_MIN + rng.next_int(MM.SHOCK_HOURS_MAX - MM.SHOCK_HOURS_MIN + 1)
     b.fundamental = math.exp(math.log(b.fundamental) + MM.REVERT * (math.log(b.value) - math.log(b.fundamental)) + MM.DRIFT * rng.next_gaussian_())
     ratio = b.mid * (1 - MM.SKEW * b.lean) / b.fundamental
-    sold = _units(b.rate * ratio ** MM.ELASTICITY * b.supply * max(0.0, 1 + MM.NOISE * rng.next_gaussian_()), rng)
-    wanted = _units(b.rate * (1 / ratio) ** MM.ELASTICITY * b.demand * max(0.0, 1 + MM.NOISE * rng.next_gaussian_()), rng)
+    tilt = math.sqrt(b.balance)
+    sold = _units(b.rate / tilt * ratio ** MM.ELASTICITY * b.supply * max(0.0, 1 + MM.NOISE * rng.next_gaussian_()), rng)
+    wanted = _units(b.rate * tilt * (1 / ratio) ** MM.ELASTICITY * b.demand * max(0.0, 1 + MM.NOISE * rng.next_gaussian_()), rng)
     b.stock = min(b.capacity, b.stock + sold)
     b.stock = max(0, b.stock - wanted)
     b.mid *= math.exp(-MM.ADAPT * b.lean)
@@ -571,6 +574,7 @@ class Market:
             b = mm_open(item, float(self.items[item].value), self.flow(item), float(g), self.now // GE.HOUR)
             if have >= b.stock:
                 b.stock = have
+        b.balance = self.items[item].balance
         b.mid = float(g) if b.rate <= 0 else min(max(b.mid, max(1.0, g * self.bid_share)), max(1.0, g * BOTS.ASK))
         return b
 
@@ -934,6 +938,7 @@ class Market:
             else:
                 b = mm_open(i, float(self.items[i].value), self.flow(i), float(g), hour)
                 b.stock = max(b.stock, have)
+            b.balance = self.items[i].balance
             mm_advance(b, hour)
             b.mid = min(max(b.mid, max(1.0, g * self.bid_share)), max(1.0, g * BOTS.ASK))
             books.append(b)
