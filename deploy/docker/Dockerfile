@@ -138,7 +138,9 @@ COPY web/pages ./pages
 COPY web/static ./static
 COPY web/credits.json web/league.json ./
 COPY web/trades ./trades
+COPY web/traces ./traces
 COPY research/rl/league/releases.json ./releases.json
+COPY research/rl/league/bench/models.json ./models.json
 EXPOSE 7850
 USER nobody
 CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--status", "/status/status.json", "--cache", "/data/cache", "--map", "/map", "--hostagent", "/hostagent/hostagent.sock", "--port", "7850"]

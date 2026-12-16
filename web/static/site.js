@@ -839,18 +839,75 @@ function dateChart(box, d) {
     marks(f, pts.map(p => [p, f.X(p.t), f.Y(p.headline), records.includes(p)]));
 }
 
+// one chart card: Cost or Release date (the other hidden, and drawn when shown: a hidden box has no width), each with
+// Best and All
 function benchCharts() {
     const data = $('#bench-data');
     if (!data) return;
     const d = JSON.parse(data.textContent || '{"points":[],"refs":[]}');
-    const mode = { 'ch-cost': 'best', 'ch-dates': 'best' };
-    const only = id => ({ ...d, points: d.points.filter(p => mode[id] === 'all' || p.best) });
-    const draw = () => { costChart($('#ch-cost'), only('ch-cost')); dateChart($('#ch-dates'), only('ch-dates')); };
-    for (const id of Object.keys(mode)) chipRedraw[id] = m => { mode[id] = m; draw(); };
+    let mode = 'best', view = 'cost';
+    const only = () => ({ ...d, points: d.points.filter(p => mode === 'all' || p.best) });
+    const draw = () => view === 'cost' ? costChart($('#ch-cost'), only()) : dateChart($('#ch-dates'), only());
+    chipRedraw.charts = m => { mode = m; draw(); };
+    $('#ch-view').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        for (const x of b.parentElement.children) x.classList.toggle('on', x === b);
+        view = b.dataset.v;
+        $('#ch-cost').hidden = view !== 'cost';
+        $('#ch-dates').hidden = $('#ch-dates-key').hidden = view !== 'dates';
+        draw();
+    });
     draw();
     let wide = innerWidth, timer;
-    addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(timer); timer = setTimeout(draw, 150); });
+    addEventListener('resize', () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(timer); timer = setTimeout(() => { draw(); traceChart(); }, 150); });
 }
+
+// Traces: a session's measurements over its 30 minutes (each a dot, each moment's best joined), the baseline dashed
+// where it measured a rating, the hand-in marked; a chip's or an icon's click swaps the panel for its session's in place
+function traceChart() {
+    const box = $('#traces .tr-chart');
+    if (!box) return;
+    const d = JSON.parse(box.dataset.trace), rating = d.metric === 'rating';
+    box.textContent = '';
+    const w = Math.max(240, box.clientWidth), h = 190, m = { l: 44, r: 12, t: 10, b: 26 }, end = 1800;
+    const vals = [...d.points.map(p => p[1]), ...(d.base ? [d.base] : [])];
+    const ya = rating ? ratingAxis(vals.length ? vals : [1000]) : { lo: 0, hi: 100, step: 25 };
+    const X = t => m.l + Math.min(t, end) / end * (w - m.l - m.r), Y = v => m.t + (ya.hi - v) / (ya.hi - ya.lo) * (h - m.t - m.b);
+    const svg = node(box, 'svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}` });
+    const grid = node(svg, 'g', { class: 'grid' });
+    for (let v = ya.lo; v <= ya.hi; v += ya.step) {
+        node(grid, 'line', { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v) });
+        node(svg, 'text', { class: 'tick', x: m.l - 6, y: Y(v) + 5, 'text-anchor': 'end' }, rating ? fmt(v) : `${v}%`);
+    }
+    for (const t of [0, 600, 1200, 1800]) node(svg, 'text', { class: 'tick', x: X(t), y: h - 6, 'text-anchor': t ? (t === end ? 'end' : 'middle') : 'start' }, t ? `${t / 60}m` : '0');
+    if (d.base) {
+        node(svg, 'line', { class: 'ref', x1: m.l, x2: w - m.r, y1: Y(d.base), y2: Y(d.base) });
+        node(svg, 'text', { class: 'ref', x: w - m.r, y: Y(d.base) - 5, 'text-anchor': 'end' }, `Baseline ${d.base}`);
+    }
+    const best = new Map();
+    for (const [t, v] of d.points) best.set(t, Math.max(best.get(t) ?? -Infinity, v));
+    const line = [...best].sort((a, b) => a[0] - b[0]);
+    if (line.length > 1) node(svg, 'polyline', { class: 'tr-best', points: line.map(([t, v]) => `${X(t)},${Y(v)}`).join(' ') });
+    for (const [t, v] of d.points) { const c = node(svg, 'circle', { class: 'tr-pt', cx: X(t), cy: Y(v), r: 3.5 }); node(c, 'title', {}, `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}: ${rating ? Math.round(v) : v + '%'}`); }
+    if (d.handin != null) {
+        const x = X(d.handin);
+        node(svg, 'line', { class: 'tr-in', x1: x, x2: x, y1: m.t, y2: h - m.b });
+        if (line.length) node(svg, 'circle', { class: 'tr-in', cx: x, cy: Y(line[line.length - 1][1]), r: 4.5 });
+        node(svg, 'text', { class: 'tr-in', x: x > w / 2 ? x - 6 : x + 6, y: m.t + 14, 'text-anchor': x > w / 2 ? 'end' : 'start' }, 'handed in');
+    }
+}
+document.addEventListener('click', async e => {
+    const a = e.target.closest && e.target.closest('#traces a[data-tr]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const url = new URL(a.href);
+    const r = await fetch('/bench/traces' + url.search).catch(() => null);
+    if (!r || !r.ok) { location.href = a.href; return; }
+    $('#traces').outerHTML = await r.text();
+    history.replaceState(null, '', url.pathname + url.search + '#traces');
+    traceChart();
+});
 
 // the Open ladder: its ratings a ladder, the tournaments with seats taken or a winner, and the latest matches with a
 // person's or a player's bot in them (the house's own pairs fill brackets, not this list); a part with nothing is hidden
@@ -906,7 +963,7 @@ async function openLadder() {
     msg.className = 'msg';
     msg.textContent = stale(d) || (arenas.length || open.length || done.length || recent.length ? '' : 'No rated matches yet.');
 }
-if (page === 'bench') { benchRuns(); benchCharts(); openLadder(); }
+if (page === 'bench') { benchRuns(); benchCharts(); traceChart(); openLadder(); }
 if (page === 'bench' || page === 'research') chips();
 
 // a model's trading tasks (/bench/economy): each task's coins at each game hour (net worth, or sourcing's spend) with its

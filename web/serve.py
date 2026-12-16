@@ -19,6 +19,8 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/league/replays?world=&view=&name=&tournament=  the map's Replays tab (the world's /api/league/replays): picks,
                                                       a bracket, the Bench's leaders or one bot's
     GET  /api/league/replay?world=&id=                one kept League replay, tick by tick (the world's /api/league/replay)
+    GET  /bench/traces?trace=&task=                   the Bench's Traces panel alone for a model and a task (traces/<job>.json beside
+                                                      this file, research/rl/rs_rl/benchtrace.py)
     GET  /api/downloads                               the client's build and the files the last ship placed, each with where it is
     GET  /download/<windows|mac>                      sends the visitor to that file (the config's `downloads`)
     GET  /research/view/<path>                        a released model's file as a page: the card's markdown, the scores as a table, the sums
@@ -88,6 +90,9 @@ HERE = Path(__file__).resolve().parent
 # the released RL checkpoints by version: beside this file in the image, the tree's own here
 RELEASES = (HERE / "releases.json", HERE.parent / "research/rl/league/releases.json")
 TRADES = HERE / "trades"  # a trading session's trace by its job (research/rl/rs_rl/tradetrace.py): /bench/economy
+TRACES = HERE / "traces"  # a Bench session's transcript by its job (research/rl/rs_rl/benchtrace.py): /bench's Traces
+# the Bench's models (each one's title): beside this file in the image, the tree's own here
+MODELS = (HERE / "models.json", HERE.parent / "research/rl/league/bench/models.json")
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/rl": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
@@ -1364,9 +1369,11 @@ def task_meta() -> dict[str, tuple]:
 
 
 def task_tip(key: str) -> str:
-    """A task's hover card: its name, how it is measured, whether it gives partial credit and who it plays against."""
-    e, (_, name, _, measured, (partial, how), against) = html.escape, task_meta()[key]
-    return tip(e(name), ("Measured", e(measured)), ("Partial credit", f'{"✓" if partial else "✗"} {e(how)}'), ("Against", e(against)))
+    """A task's hover card: its name, what it asks, how it is measured, whether it gives partial credit and who it plays
+    against."""
+    e, (_, name, what, measured, (partial, how), against) = html.escape, task_meta()[key]
+    return tip(e(name), e(what[:1].upper() + what[1:]), ("Measured", e(measured)), ("Partial credit", f'{"✓" if partial else "✗"} {e(how)}'),
+               ("Against", e(against)))
 
 
 def results_table(board: dict, rows: list[dict], empty: str) -> str:
@@ -1569,19 +1576,156 @@ def chart_data(board: dict) -> str:
     return json.dumps({"points": points, "refs": refs}).replace("</", "<\\/")
 
 
+def replays_link(world: int, key: str) -> str:
+    """A fight's replays on the map: the Replays tab's Bench list on [world], the task's chip on."""
+    return f'/map?{urlencode({"world": world, "replays": "bench", "task": key})}'
+
+
 def task_cards(world: int) -> str:
-    """The tasks as icon cards in their groups, each with its hover card, a fight's with a link to its replays on the map:
-    the Replays tab's Bench list on [world], the task's chip on (a trading task plays in the market's port: no replay)."""
+    """The tasks as icon cards in their groups, each with its hover card, a fight's with a link to its replays on the map
+    (a trading task plays in the market's port: no replay). On a desktop every group's cards share a row of ten, the
+    groups side by side (each its count of columns, n<count>); on a phone they stack."""
     e, trading = html.escape, trading_tasks()
-    play = lambda key, name: "" if key in trading else (f'<a class="lg-play" href="/map?{e(urlencode({"world": world, "replays": "bench", "task": key}))}"'
-                                                         f' aria-label="{e(name)} replays"></a>')
+    play = lambda key, name: "" if key in trading else f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays"></a>'  # noqa: E731
     card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32">'
                                         f'<b>{e(name)}</b><span class="dim">{e(what)}</span>{play(key, name)}</li>')
     # the trading tasks score as one test, Economy: their group spans the panel, four across, its heading says so
     head = lambda g, n: f"{g}: {n} tasks in 1" if g == ECONOMY else g  # noqa: E731
-    return '<div class="lg-groups">' + "".join(f'<div{' class="lg-wide"' if g == ECONOMY else ""}><h3 class="lg-group">{head(g, len(tasks))}</h3><ul class="lg-cards">'
+    return '<div class="lg-groups">' + "".join(f'<div class="lg-g n{len(tasks)}"><h3 class="lg-group">{head(g, len(tasks))}</h3><ul class="lg-cards">'
                                                f'{"".join(card(*t) for t in tasks)}</ul></div>'
                                                for g, tasks in TASK_GROUPS) + "</div>"
+
+
+def bench_models() -> dict[str, str]:
+    """The Bench's models (models.json) by id, each its title: the Traces' chips of models not run on a task yet."""
+    found = next((p for p in MODELS if p.is_file()), None)
+    try:
+        models = json.loads(found.read_text())["models"] if found else {}
+    except (OSError, ValueError, KeyError):
+        models = {}
+    return {k: m.get("title") or model_title(k) for k, m in models.items()}
+
+
+def trace_job(x: dict | None) -> str:
+    """The session a cell's trace reads (TRACES/<job>.json, rs_rl.benchtrace): of its sessions with a trace, the median
+    by rating, so the transcript is a typical run of the rating shown; "" without one."""
+    found = sorted((v for v in (x or {}).get("sessions", []) if REPLAY_ID.fullmatch(v.get("job", "")) and (TRACES / f'{v["job"]}.json').is_file()),
+                   key=lambda v: v.get("rating", 0))
+    return found[len(found) // 2]["job"] if found else ""
+
+
+def clock(seconds: float) -> str:
+    """Seconds as m:ss."""
+    s = round(seconds)
+    return f"{s // 60}:{s % 60:02d}"
+
+
+def trace_text(s: str) -> str:
+    """The agent's words for the page: escaped, its `code` as code, its markdown's bold marks dropped."""
+    return re.sub(r"`([^`\n]+)`", r"<code>\1</code>", html.escape(s.replace("**", "")))
+
+
+def trace_rows(d: dict, fights: str) -> str:
+    """A trace's transcript, a row a moment in time order (rs_rl.benchtrace): the agent's words (its reasoning dimmed
+    above them), its tool calls as chips (a run of more than three one disclosure that opens to them), each measurement
+    highlighted with the words said on reading it and a link to the task's fights ([fights], none for a trading task),
+    and the hand-in with its first line (the rest of its report folded)."""
+    e = html.escape
+    why = lambda r: f'<p class="tr-why">{trace_text(r["why"])}</p>' if r.get("why") else ""  # noqa: E731
+    out = []
+    for r in d.get("rows", []):
+        t, k = clock(r["t"]), r["k"]
+        if k == "say":
+            out.append(f'<div class="tr-row"><span class="tr-t">{t}</span><div>{why(r)}{trace_text(r.get("text", ""))}</div></div>')
+        elif k == "run":
+            calls = r["calls"]
+            line = lambda c: f'{e(c["c"])}' + (f' <span class="dim">→ {e(c["o"])}</span>' if c.get("o") else "")  # noqa: E731
+            if len(calls) <= 3:  # a chip says the command short, the agent's description and the whole line on hover
+                short = lambda c: c["c"] if len(c["c"]) <= 90 else c["c"][:89].rstrip() + "…"  # noqa: E731
+                body = "".join(f'<span class="tr-cmd" title="{e(chr(10).join(x for x in (c.get("d"), c["c"]) if x))}">{e(short(c))}'
+                               + (f' <span class="dim">→ {e(c["o"])}</span>' if c.get("o") else "") + "</span>" for c in calls)
+            else:
+                first = calls[0].get("d") or calls[0]["c"]
+                body = (f'<details class="tr-cmds"><summary>{len(calls)} commands: {e(first)}</summary><ul>'
+                        + "".join(f"<li>{line(c)}</li>" for c in calls) + "</ul></details>")
+            out.append(f'<div class="tr-row"><span class="tr-t"></span><div>{body}</div></div>')
+        elif k == "measured":
+            said = [(f'rating {round(m["rating"])}' + (f' ({e(m["said"].removeprefix("measured "))})' if m.get("said") else "")) if "rating" in m
+                    else e(m.get("said") or f'{round(100 * m["win"])}% won') for m in r["m"]]
+            link = f' <a class="tr-fights" href="{e(fights)}">▶ fights</a>' if fights else ""
+            text = f'<br>{trace_text(r["text"])}' if r.get("text") else ""
+            out.append(f'<div class="tr-row tr-measured"><span class="tr-t">{t}</span><div>{why(r)}<b>Measured</b> · {" · ".join(said)}{link}{text}</div></div>')
+        elif k == "handin":
+            v = f' <span class="dim">bot.py v{d["version"]}</span>' if d.get("version") else ""
+            more = f'<details class="tr-more"><summary>Report</summary>{trace_text(r["more"])}</details>' if r.get("more") else ""
+            out.append(f'<div class="tr-row tr-handin"><span class="tr-t">{t}</span><div>{why(r)}<b>Handed in</b> · {trace_text(r.get("text", ""))}{v}{more}</div></div>')
+    return "".join(out)
+
+
+def trace_chart(d: dict) -> dict:
+    """A trace's chart for site.js: each measurement at its time (the rating, or the practice share won where the
+    session rated nothing), the best of each moment joined, and the hand-in."""
+    rating = d.get("metric") == "rating"
+    pts = [[r["t"], m["rating"] if rating else round(100 * m["win"], 1)] for r in d.get("rows", []) if r["k"] == "measured"
+           for m in r["m"] if ("rating" if rating else "win") in m]
+    return {"metric": d.get("metric"), "points": pts, "handin": d.get("seconds"), "base": 1000 if rating else None}
+
+
+def trace_panel(board: dict, model: str, task: str, world: int) -> str:
+    """The Traces panel (/bench#traces): one session's transcript, chosen by [model] and [task] (the URL's trace= and
+    task=). Above, every model on the board for the task as a chip with its rating there, best first (ours and the
+    baseline too, never a link), the selected one outlined, and the Bench's other models (models.json) dashed: not run
+    on it. At the left, every task's icon in its group, the selected one outlined. Then the session's measurements over
+    its 30 minutes (site.js draws them), its steps, cost and minutes, and its transcript (trace_rows). The default is
+    the top-rated model's trace on the first task that has one; a model with no trace on the task chosen gives way to
+    the top-rated one that has."""
+    e, meta, order = html.escape, task_meta(), task_order()
+    lines = [shown for shown, _ in by_model(bench_rows(board))]
+    rated = lambda r, t: (x["rating"] if "status" not in x else 0.0) if (x := r.get("tasks", {}).get(t)) else None  # noqa: E731
+    job = lambda r, t: trace_job(r.get("tasks", {}).get(t)) if r.get("kind") == "bench" else ""  # noqa: E731
+    traced = {t: sorted((r for r in lines if job(r, t)), key=lambda r: -rated(r, t)) for t in order}
+    if not traced.get(task):
+        task = next((t for t in order if any(r.get("model") == model for r in traced[t])), None) or next((t for t in order if traced[t]), task if task in meta else order[0])
+    r = next((x for x in traced.get(task, []) if x.get("model") == model), None) or next(iter(traced.get(task, [])), None)
+    model = r["model"] if r else model
+    link = lambda m, t: f'/bench?{urlencode({"trace": m, "task": t})}#traces'  # noqa: E731
+    on_task = sorted((x for x in lines if rated(x, task) is not None or x.get("kind") != "bench"), key=lambda x: -(rated(x, task) or -1e9))
+
+    def chip(x: dict) -> str:
+        v = rated(x, task)
+        cls = "rl" if x.get("kind") == "reference" else "base" if x.get("kind") == "panel" else "up" if (v or 0) >= 1000 else "down"
+        cls += " on" if x is r else ""
+        inner = f'{e(row_name(x, board))} <b>{"-" if v is None else round(v)}</b>'
+        if job(x, task):
+            return f'<a class="tr-chip {cls}" href="{e(link(x["model"], task))}" data-tr{' aria-current="true"' if x is r else ""}>{inner}</a>'
+        return f'<span class="tr-chip {cls}">{inner}</span>'
+    ran = {x.get("model") for x in on_task}
+    chips = "".join(chip(x) for x in on_task) + "".join(f'<span class="tr-chip none">{e(title)}</span>' for m, title in bench_models().items() if m not in ran)
+
+    def icon(t: str) -> str:
+        name = meta[t][1]
+        img = f'<img src="/sprite/task/{e(t)}.png" alt="" width="26" height="23">'
+        if not traced[t]:
+            return f'<span class="tr-task off" title="{e(name)}: no trace">{img}</span>'
+        on = ' on" aria-current="true' if t == task else ""
+        return f'<a class="tr-task{on}" href="{e(link(model, t))}" data-tr aria-label="{e(name)}" title="{e(name)}">{img}</a>'
+    rail = "".join(f'<span class="tr-group">{e(g)}</span><div class="tr-icons">{"".join(icon(t[0]) for t in ts)}</div>' for g, ts in TASK_GROUPS)
+    d = json.loads((TRACES / f"{job(r, task)}.json").read_text()) if r else None
+    name = meta[task][1] if task in meta else task
+    who = f' · {e(row_name(r, board))}{f" {e(d["effort"])}" if d and d.get("effort") else ""}' if r else ""
+    if d:
+        cost = f' · ${d["cost_usd"]:.2f}' if d.get("cost_usd") is not None else ""
+        what = "Yardstick rating, public seeds" if d.get("metric") == "rating" else "Practice games won, public seeds"
+        main = (f'<div class="tr-side"><span class="dim">{what}</span>'
+                f'<div class="chart tr-chart" data-trace="{e(json.dumps(trace_chart(d)))}" role="img" aria-label="{what} over the session\'s 30 minutes"></div>'
+                f'<span class="tr-sum">{d.get("steps", 0)} steps{cost} · {clock(d.get("seconds", 0))} of 30 minutes used</span></div>'
+                f'<div class="tr-log">{trace_rows(d, "" if task in trading_tasks() else replays_link(world, task))}</div>')
+    else:
+        main = '<p class="dim">No trace yet.</p>'
+    return (f'<section class="panel lg-panel" id="traces"><div class="tr-head"><h2 class="lg-title">Traces</h2>'
+            f'<span class="dim">{e(name)}{who} · dashed: not run</span></div>'
+            f'<nav class="tr-chips" aria-label="Models on this task">{chips}</nav>'
+            f'<div class="tr-body"><nav class="tr-rail" aria-label="Tasks">{rail}</nav><div class="tr-main">{main}</div></div></section>')
 
 
 def bench_version(board: dict) -> str:
@@ -1694,6 +1838,7 @@ class Handler(BaseHTTPRequestHandler):
         text is never read as a {{key}}."""
         s = self.site
         board = league_board(HERE / "league.json") if name in ("research", "bench") else {}
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found"), "page": name, "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "", "turnstile": html.escape(s.turnstile[0]),
                 "v": str(int(max(f.stat().st_mtime for f in (HERE / "static").iterdir()))),
                 "reel.player": reel(s.reels.get("player", ""), "player"),
@@ -1706,6 +1851,7 @@ class Handler(BaseHTTPRequestHandler):
                 "bench.usage": usage_table(board) if name == "bench" else "",
                 "bench.charts": chart_data(board) if name == "bench" else "",
                 "bench.tasks": task_cards(s.default_world()) if name == "bench" else "",
+                "bench.traces": trace_panel(board, q.get("trace", ""), q.get("task", ""), s.default_world()) if name == "bench" else "",
                 "repo.clone": html.escape(s.links.get("repo") or f"https://github.com/<owner>/{s.repo}"), "repo.name": html.escape(s.repo)}
         who = self.signed_in()
         fill["account.name"] = html.escape(who)
@@ -1781,6 +1927,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/bench/economy":
                 doc = economy_page(league_board(HERE / "league.json"), q.get("model", ""), q.get("effort", ""))
                 return self.page("economy", doc=doc) if doc else self.page("missing", 404)
+            if path == "/bench/traces":  # the Traces panel alone, for site.js to swap in on a chip's or an icon's click
+                body = trace_panel(league_board(HERE / "league.json"), q.get("trace", ""), q.get("task", ""), self.site.default_world())
+                return self.send(200, body.encode(), "text/html; charset=utf-8", {"Cache-Control": "max-age=60"})
             if path == "/bench/trades":
                 where = economy_link(q.get("job", ""))
                 return self.send(301, b"", "text/plain", {"Location": where}) if where else self.page("missing", 404)
