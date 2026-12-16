@@ -725,7 +725,7 @@ class KalGer(npc: DungeonMonster) : BossFight(npc) {
         npc.sendChat("Impossible!")
         npc.graphics(Bosses.gfx(2754))
         val c = npc.centerLocation
-        for (p in party()) runTask(p, 2) {
+        for (p in party()) runWorldTask(2) {
             if (p.isActive && AbandonedBosses.near(p.location, c, 8)) p.impactHandler.manualHit(npc, WarpedBosses.share(p.skills.lifepoints, 70, 95), HitsplatType.NORMAL)
         }
     }

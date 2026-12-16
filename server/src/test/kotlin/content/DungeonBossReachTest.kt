@@ -1,0 +1,100 @@
+package content
+
+import TestUtils
+import content.minigame.dungeoneering.*
+import core.game.node.entity.combat.CombatSwingHandler
+import core.game.node.entity.combat.InteractionType
+import core.game.node.entity.combat.MeleeSwingHandler
+import core.game.node.entity.skill.Skills
+import core.game.world.map.Location
+import core.game.world.map.path.Pathfinder
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
+
+/**
+ * Every Dungeoneering boss, in its room turned each of the four ways, can be fought in melee: a tile beside it the party
+ * walks to from the boss door, and a swing from there that lands. The Necrolord is the one a melee fighter can't reach
+ * (2013's page: "behind a barrier of dead hands and cannot be attacked with melee"); Kal'Ger's party reaches his side by
+ * the warped sphere, not on foot. The divine skinweaver is talked to, not fought: the skeletons of her horde are the fight.
+ */
+class DungeonBossReachTest {
+    companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners() } }
+
+    /** The seed of a floor with [boss] in its room turned [turns] times, if one of the first few thousand has it. */
+    private fun seed(boss: Boss, turns: Int): Long? = (0L..4000L).firstOrNull { seed ->
+        if (Dungeon.pickBoss(boss.firstFloor, seed) != boss) return@firstOrNull false
+        val s = DungeonSettings(boss.firstFloor, 1, DungeonSize.SMALL, 1)
+        val layout = DungeonGenerator.generate(Floors.rules(s) { 99 }, seed)
+        val plan = DungeonPlan.plan(layout, Floors.theme(boss.firstFloor), Rooms.all.filter { it.kind != RoomKind.PUZZLE || Puzzle.of(it) != null }
+            .filter { it.kind != RoomKind.START || it.x == Floors.startColumn(s.complexity) }, kotlin.random.Random(seed), Bosses.ROOMS[boss])
+        plan.getValue(layout.boss).turns == turns
+    }
+
+    /** What went wrong fighting [boss] in melee in its room turned [turns] times, or null. */
+    private fun melee(boss: Boss, turns: Int): String? {
+        val seed = seed(boss, turns) ?: return null
+        val p = TestUtils.getMockPlayer("dg-reach-${boss.ordinal}-$turns")
+        try {
+            p.properties.isRetaliating = false
+            for (s in listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.HITPOINTS)) p.skills.setStaticLevel(s, 99)
+            p.skills.lifepoints = 990
+            val d = Dungeon(DungeonSettings(boss.firstFloor, 1, DungeonSize.SMALL, 1), listOf(p), seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            val room = d.layout.boss
+            d.open(room)
+            val npc = d.bossMonster!!
+            npc.isAggressive = false
+            npc.skills.setLevel(Skills.DEFENCE, 1)
+            val door = d.front(room, Side.values().first { d.layout.neighbour(room, it) == d.layout.parent[room] })
+            val s = npc.size(); val at = npc.location
+            val beside = (0 until s).flatMap { i -> listOf(at.transform(-1, i, 0), at.transform(s, i, 0), at.transform(i, -1, 0), at.transform(i, s, 0)) }
+            val reach = beside.filter { l ->
+                if (Bosses.blocked(l) || d.map.roomAt(l) != room) return@filter false
+                if (boss != Boss.KALGER_THE_WARMONGER && !Pathfinder.find(door, l).let { it.isSuccessful && !it.isMoveNear }) return@filter false
+                p.location = l
+                CombatSwingHandler.isProjectileClipped(p, npc, true) && MeleeSwingHandler.canMelee(p, npc, 1) &&
+                    MeleeSwingHandler().canSwing(p, npc) != InteractionType.NO_INTERACT
+            }
+            val where = "$boss turned $turns (seed $seed, at ${at.x - d.map.roomBase(room).x},${at.y - d.map.roomBase(room).y})"
+            if (boss == Boss.NECROLORD) return if (reach.isEmpty()) null else "$where: melee reaches him past his barrier from $reach"
+            val l = reach.firstOrNull() ?: return "$where: no tile beside it to fight from in melee"
+            p.properties.teleportLocation = l
+            TestUtils.advanceTicks(1, false)
+            val before = npc.skills.lifepoints
+            p.attack(npc)
+            for (t in 0 until 40) { TestUtils.advanceTicks(1, false); if (npc.skills.lifepoints < before) break }
+            return if (npc.getAttribute<Any?>("combat-attacker", null) !== p) "$where: no swing landed from ${l.x},${l.y}"
+            else if (npc.skills.lifepoints >= before && boss in WHOLE) "$where: swings landed but took no damage" else null
+        } finally { p.pulseManager.clear(); Dungeon.of(p)?.leave(p, false); p.close() }
+    }
+
+    /** The bosses a melee swing hurts whatever their own state: the rest have a phase that shrugs it off first. */
+    private val WHOLE = setOf(Boss.STOMP, Boss.RAMMERNAUT, Boss.HARLAKK_THE_RIFTSPLITTER, Boss.GLUTTONOUS_BEHEMOTH, Boss.ICY_BONES, Boss.TOKASH_THE_BLOODCHILLER,
+        Boss.SHADOW_FORGER_IHLAKHIZAN, Boss.DREADNAUT)
+
+    /** Stomp's rocks and magic ball land on the party without stopping the swings of whoever fights it. */
+    @Test fun stomps_specials_leave_its_attacker_fighting() {
+        val boss = Boss.STOMP
+        val p = TestUtils.getMockPlayer("dg-reach-stomp")
+        try {
+            p.properties.isRetaliating = false; p.skills.setStaticLevel(Skills.HITPOINTS, 99); p.skills.lifepoints = 990
+            val d = Dungeon(DungeonSettings(boss.firstFloor, 1, DungeonSize.SMALL, 1), listOf(p), seed(boss, 1)!!).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val s = d.bossMonster!!.fight as Stomp
+            s.npc.isAggressive = false
+            p.properties.teleportLocation = s.npc.location.transform(-1, 0, 0)
+            TestUtils.advanceTicks(1, false)
+            p.attack(s.npc)
+            TestUtils.advanceTicks(1, false)
+            s.rocks(); s.ball(p)
+            TestUtils.advanceTicks(3, false)
+            assertTrue(p.properties.combatPulse.isAttacking, "still fighting Stomp")
+        } finally { p.pulseManager.clear(); Dungeon.of(p)?.leave(p, false); p.close() }
+    }
+
+    @Test fun every_boss_can_be_fought_in_melee_in_every_turn_of_its_room() {
+        val wrong = (Bosses.ROOMS.keys - Boss.DIVINE_SKINWEAVER).flatMap { boss -> (0..3).mapNotNull { melee(boss, it) } }
+        assertEquals(emptyList<String>(), wrong)
+    }
+}

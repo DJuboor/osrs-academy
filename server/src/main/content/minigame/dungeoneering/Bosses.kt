@@ -354,7 +354,7 @@ class IcyBones(npc: DungeonMonster) : BossFight(npc) {
             Projectile.create(npc, p, Dg.spot(2595), 41, 16, 41, 81).send()
             val hit = if (p.hasProtectionPrayer(CombatStyle.MAGIC)) 0 else RandomFunction.random(max(CombatStyle.MAGIC, p) + 1)
             p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL, 2)
-            runTask(p, 2) { p.graphics(Bosses.gfx(2597)); registerTimer(p, spawnTimer<Frozen>(8, true)) }
+            runWorldTask(2) { p.graphics(Bosses.gfx(2597)); registerTimer(p, spawnTimer<Frozen>(8, true)) }
         }
     }
 
@@ -439,7 +439,7 @@ class Lakhrahnaz(npc: DungeonMonster) : BossFight(npc) {
             Projectile.create(npc, p, Dg.spot(2577), 16, 16, 41, 71).send()
             val hit = if (p.hasProtectionPrayer(CombatStyle.RANGE)) 0 else RandomFunction.random(max(CombatStyle.RANGE, p) + 1)
             p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL, 1)
-            runTask(p, 1) { p.graphics(Bosses.gfx(2578)) }
+            runWorldTask(1) { p.graphics(Bosses.gfx(2578)) }
         }
     }
 
