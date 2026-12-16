@@ -129,9 +129,21 @@ From the bench at 10,000.
 | Bytes out | 3 MB/s (24 Mbit/s) for 6,000 people | 199 B a person a tick in the bench's mix (the public test's walkers: 265 B/s) |
 
 **Still serial** (the tick thread): the pulses (content code: fights, skilling, bots' scripts), the NPCs' ticks (a
-boss's target search is now most of them), the players' ticks, incoming packets, the end-of-tick resets, each
-player's chunk updates and packet encoding, the AIs' game work. Beside it: the network pool is one thread (socket
-writes and reads), saves are written by one thread, and a login's load runs one at a time.
+boss's target search is now most of them), the players' ticks, incoming packets, a view's rebuild and packet
+encoding, the AIs' game work. Beside it: the network pool is one thread (socket writes and reads), saves are written
+by one thread, and a login's load runs one at a time. On all cores beside the render: each entity's end-of-tick
+reset, the live map's snaps, a still view's chunk updates.
+
+The pulses and the NPCs' ticks stay on one thread because content shares state no lock guards: the duel and boss
+rooms' rolls (`platform.rl.Rolls`, one scope for the whole world), the world's generator, the one pulse queue, the
+chunks' entity and item lists, other entities' attributes and combat state. Their split needs each region's entities
+to own their state and their effects on others queued and applied in order; what is done instead is their read-only
+work found ahead on all cores (`PathPrefetch`) and the end of the tick moved off the tick thread.
+
+With 72 characters beside the world's 2,900 NPCs (`-Dbench.n=72`, spark at load 38-44 on 20 cores, four runs each)
+the end of the tick on all cores took the tick thread's CPU from 13.9 to 11.7 ms a tick and put 1.2 ms more on the
+render's threads; the tick's wall time, 22.5 and 20.3 ms mean, moved within the busy host's noise. Thousands of
+characters on a quiet 16-core host measure what it is worth.
 
 **Not in the bench**: real sockets and the client's packets, RL seat inference (another process), a minigame being
 played, the Grand Exchange.
