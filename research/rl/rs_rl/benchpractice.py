@@ -47,10 +47,11 @@ log = logging.getLogger("rs_rl.benchpractice")
 SOCKET = "/run/practice/practice.sock"  # where a session finds it (ACADEMY_PRACTICE names another)
 MAX_BOT = 256 << 20  # the most bytes of bot.py a call hands over
 SLOTS = 4  # runs at once over every session's service (academy serve --slot-count)
-# a quick yardstick's seeds in the match and round tasks (a panel member's, a checkpoint's), and the seconds the whole
-# schedule takes on the service's 4 CPUs before the bot's own; the other tasks play the bot alone, quick already
-QUICK = {"duel-kits": (64, 16, 10), "duel-byok": (64, 16, 10), "bounty-hunter": (64, 12, 15), "wilderness": (32, 12, 20), "fist-of-guthix": (48, 12, 15),
-         "clan-wars": (8, 2, 15), "castle-wars": (2, 1, 180), "stealing-creation": (1, 1, 400), "fight-pit": (4, 2, 160)}
+# a quick yardstick's games in the match and round tasks (against a panel member, against a checkpoint: grade.beside's
+# trim), and the seconds the whole schedule takes on the service's 4 CPUs; the other tasks play the bot alone, quick already
+QUICK = {"duel-kits": (128, 32, 10), "duel-byok": (128, 32, 10), "bounty-hunter": (128, 16, 20), "wilderness": (64, 16, 20),
+         "fist-of-guthix": (96, 16, 20), "clan-wars": (16, 4, 20), "castle-wars": (2, 1, 330), "stealing-creation": (2, 1, 240),
+         "fight-pit": (16, 4, 160)}
 CEILING = ("won every game against every member of the panel on every public seed: the rating is at the panel's ceiling, "
            "and the measurement is what still moves")
 

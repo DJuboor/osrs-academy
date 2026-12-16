@@ -13,9 +13,10 @@ pray, eat, drink, move, special).
 - Rate the bot as grading rates it: `academy yardstick /app/bot.py duel-kits` hands it to a practice service outside
   this environment (the panel's code never enters it), which plays it against the hidden panel on the task's public
   practice seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel member's
-  record against it and the task's measurement. `academy versus baseline /app/bot.py duel-kits` plays it against the
-  baseline alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that
-  there.
+  record against it and the task's measurement. It is quick by default, with fewer games and a wider interval, for
+  iterating; `--full` plays the whole grading schedule, for a decision that is close.
+  `academy versus baseline /app/bot.py duel-kits` plays it against the baseline alone, head to head. Grading plays
+  private seeds: a bot fitted to the public seeds' particulars loses that there.
 - `academy versus /app/old.py /app/bot.py duel-kits` plays two of your bots on the same public seeds: one's record
   against the other, and each one's measurement.
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 700

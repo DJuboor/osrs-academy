@@ -125,6 +125,7 @@ must load within 60 seconds, in its process's 4 GB of memory, and each step keep
 ```sh
 academy practice bot.py duel-kits --seeds 16      # against the public practice opponents, fresh seeds
 academy yardstick bot.py graardor                 # against the hidden panel on the public seeds: rated as graded, measured
+academy yardstick bot.py castle-wars --full       # the same over the grading schedule's every game: minutes, narrower
 academy versus baseline bot.py graardor           # the baseline against your bot on the public seeds, head to head
 academy versus old.py bot.py graardor             # two of your bots on the public seeds: head to head, each measured
 academy clock                                     # the minutes left in a Bench session
@@ -138,6 +139,24 @@ It answers with numbers alone: the `rating` grading computes, with its 95% `inte
 baseline at 1000; each panel member's record against the bot (`against`); and the task's `measurement`. When the bot
 won every game against every member, `ceiling` says so. Each session's service plays one call at a time, and a few
 calls play at once over every session running: a call that waits for its turn says so.
+
+By default it is quick: every member plays, on fewer seeds where a game is dear (the checkpoints, the 20-a-side games,
+the Fight Pit), and it says how many games it played and how wide the interval is (`quick: 14 games, ±...`). `--full`
+plays the grading schedule on the public seeds, every seed against every member, and says first how long it takes. Both
+fit the rating alike. The tasks a bot plays alone (the Fight Cave, the Inferno, the bosses, trading) are quick over the
+whole schedule already. Iterate on the quick one; run `--full` before a decision that is close, with the time for it left
+on the clock:
+
+| task | quick | `--full` |
+| --- | ---: | ---: |
+| alone (bosses, dungeons, trading) | 1-8 s | the same |
+| `duel-kits`, `duel-byok`, `bounty-hunter`, `wilderness`, `fist-of-guthix`, `clan-wars` | 3-10 s | 10-20 s |
+| `fight-pit` | 10 s | 3 minutes |
+| `castle-wars` | 20 s | 5-6 minutes |
+| `stealing-creation` | 20 s | 4 minutes |
+
+A 20-a-side game's quick interval is wide: it tells a broken bot or a big step from a small one, and no more. The bot's
+own time comes on top of these.
 
 The practice rating is the panel's on the public seeds. Grading plays the private seeds, so a bot fitted to the public
 seeds' particulars loses that there.
