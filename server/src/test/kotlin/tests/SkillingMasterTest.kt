@@ -117,6 +117,20 @@ class SkillingMasterTest {
         Assertions.assertEquals(0, SlayerManager.getInstance(player).slayerPoints, "Slayer's points untouched")
     }
 
+    /** The Buy tab sells the outfit for skilling points: Buy-1 on the item, or on its picture (where an AI reading the
+     *  window's components finds it). */
+    @Test fun theBuyTabSellsTheGatherersOutfit() {
+        state.points = 670
+        W.openSkilling(player)
+        W.click(player, W.OP1, W.TAB + W.BUY_TAB)
+        W.click(player, W.OP2, W.BUY + 1) // Gatherer's hat, 150
+        Assertions.assertEquals(1, player.inventory.getAmount(content.skill.SkillingItems.HAT))
+        Assertions.assertEquals(520, state.points)
+        W.click(player, W.OP2, W.BUY_ICON + 4) // Gatherer's boots, 100, by its picture
+        Assertions.assertEquals(1, player.inventory.getAmount(content.skill.SkillingItems.BOOTS))
+        Assertions.assertEquals(420, state.points)
+    }
+
     @Test fun taskStorageIsRefundedOnceAtLogin() {
         state.points = 100
         val json = org.json.simple.JSONObject()

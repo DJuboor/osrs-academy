@@ -401,8 +401,10 @@ object SlayerRewardsInterface {
                 val g = shown(player).getOrNull(button - RECLAIM)?.gear ?: return true
                 sendMessage(player, GearTiers.reclaim(player, g))
             }
-            in BUY until BUY + BUYS -> {
-                val b = buyList(player).getOrNull(button - BUY) ?: return true
+            // a Buy item, or its picture: an AI reading the window's components finds the picture (the item's options are
+            // the client script's), so a press there buys as the item's own does
+            in BUY until BUY + BUYS, in BUY_ICON until BUY_ICON + BUYS -> {
+                val b = buyList(player).getOrNull((button - BUY) % BUYS) ?: return true
                 if (opcode == OP1) {
                     sendMessage(player, "${b.name}: ${b.cost.fmt()} points. ${b.description}")
                     return true
