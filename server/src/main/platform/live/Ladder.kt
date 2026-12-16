@@ -482,7 +482,10 @@ object Ladder {
     /** Whether [p] can start a match now: in the world, off Tutorial Island (its players are held still), in no duel, not
      *  seated in a kit, alive, no familiar out. */
     internal fun free(p: Player?): Boolean = p != null && p.isActive && platform.agent.Tutorial.done(p) && p.getExtension<DuelSession>(DuelSession::class.java) == null &&
-        !Seat.seated(p) && p.skills.lifepoints > 0 && !p.familiarManager.hasFamiliar()
+        !Seat.seated(p) && p.skills.lifepoints > 0 && !p.familiarManager.hasFamiliar() &&
+        // one on its way out (an anchor's body dismissed after its last match) is still active for a few ticks: a duel it
+        // started then would end at its logout with no winner
+        p.name !in Repository.disconnectionQueue
 
     /** Pairs the queue (each tick): an anchor for a version due one, else another entrant of the ladder, else an anchor
      *  once it has waited [WAIT_TICKS]. A version due an anchor whose body is on its way ([anchorFor]: a login, a few
