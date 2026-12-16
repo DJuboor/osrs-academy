@@ -671,10 +671,9 @@ public final class AcademyCopilot {
 		pollHealth();
 		hitBoxes.clear();
 		hitActs.clear();
-		int[] clip = new int[4];
-		SoftwareRaster.saveClip(clip);
-		SoftwareRaster.setClip(panelX, panelY, panelX + W, panelY + H);
-		SoftwareRaster.fillRect(panelX, panelY, W, H, 0x3e3529); // the side panel's stone, flat
+		int[] clip = AcademyFleet.saveClip(); // AcademyFleet's fills and clip: HD (GL) draws none of SoftwareRaster's
+		AcademyFleet.clip(panelX, panelY, panelX + W, panelY + H);
+		AcademyFleet.fill(panelX, panelY, W, H, 0x3e3529); // the side panel's stone, flat
 		button(6, 4, 58, 18, "Goal", !savedView && !aiView, () -> savedView = aiView = false, Fonts.p12Full, true);
 		button(67, 4, 58, 18, "Saved", savedView, () -> {
 			typing = false;
@@ -693,7 +692,7 @@ public final class AcademyCopilot {
 		} else {
 			drawNow();
 		}
-		SoftwareRaster.restoreClip(clip);
+		AcademyFleet.restoreClip(clip);
 	}
 
 	private static void drawNow() {
@@ -718,8 +717,8 @@ public final class AcademyCopilot {
 		if (on != null || own) { // a dot and a line: can a co-pilot run now (the player's own AI, or the world's)
 			boolean up = on != null && on, can = own || up;
 			int dot = can ? GREEN : d != null && d.linked ? YELLOW : RED;
-			SoftwareRaster.fillRect(panelX + 7, panelY + 68, 4, 6, dot);
-			SoftwareRaster.fillRect(panelX + 6, panelY + 69, 6, 4, dot);
+			AcademyFleet.fill(panelX + 7, panelY + 68, 4, 6, dot);
+			AcademyFleet.fill(panelX + 6, panelY + 69, 6, 4, dot);
 			java.util.List<String> lines = new java.util.ArrayList<>(); // two lines: the offline one is wider than the panel
 			wrapWithOffsets(p11, status(up, own, d != null && d.linked), 170, lines, new java.util.ArrayList<>());
 			for (int i = 0; i < Math.min(2, lines.size()); i++) {
@@ -739,8 +738,8 @@ public final class AcademyCopilot {
 		text(p11, label, 6, 101, changed ? YELLOW : ORANGE);
 		String count = input.length() + "/" + GOAL_MAX;
 		text(p11, count, 184 - width(p11, count), 101, MUTED);
-		SoftwareRaster.fillRect(panelX + EX, panelY + EY, EW, EH, FIELD);
-		SoftwareRaster.drawRect(panelX + EX, panelY + EY, EW, EH, typing ? ORANGE : FIELD_EDGE);
+		AcademyFleet.fill(panelX + EX, panelY + EY, EW, EH, FIELD);
+		AcademyFleet.rect(panelX + EX, panelY + EY, EW, EH, typing ? ORANGE : FIELD_EDGE);
 		hit(EX, EY, EW, EH, () -> {
 			typing = true;
 			codeTyping = false;
@@ -773,7 +772,7 @@ public final class AcademyCopilot {
 			int line = Math.min(cursorLine, Math.max(0, lines.size() - 1));
 			String before = lines.isEmpty() ? "" : lines.get(line).substring(0, Math.max(0, Math.min(lines.get(line).length(), cursor - starts.get(line))));
 			int cx = panelX + EX + 4 + width(p11, before), cy = panelY + EY + 3 + (line - editScroll) * 11;
-			SoftwareRaster.fillRect(cx, cy, 1, 11, WHITE);
+			AcademyFleet.fill(cx, cy, 1, 11, WHITE);
 		}
 		boolean has = !text().trim().isEmpty();
 		String main = live && editingSaved < 0 ? "Update" : "Run";
@@ -830,7 +829,7 @@ public final class AcademyCopilot {
 			boolean inBox = typing && codeTyping;
 			sprite(FACE_FIELD, COL1, y, COL_W, ROW_H, AcademyCopilot::field);
 			if (inBox) {
-				SoftwareRaster.drawRect(panelX + COL1, panelY + y, COL_W, ROW_H, ORANGE);
+				AcademyFleet.rect(panelX + COL1, panelY + y, COL_W, ROW_H, ORANGE);
 			}
 			String shown = code.length() == 0 && !inBox ? "BCDF-GHJK" : code.toString();
 			text(p11, shown + (inBox && (System.currentTimeMillis() / 500) % 2 == 0 ? "|" : ""), COL1 + 5, y + 14, code.length() == 0 && !inBox ? MUTED : WHITE);
@@ -855,8 +854,8 @@ public final class AcademyCopilot {
 				break; // the note line keeps its room
 			}
 			int dot = a.connected ? GREEN : YELLOW; // calling now, or signed in and idle
-			SoftwareRaster.fillRect(panelX + 7, panelY + y + 7, 4, 6, dot);
-			SoftwareRaster.fillRect(panelX + 6, panelY + y + 8, 6, 4, dot);
+			AcademyFleet.fill(panelX + 7, panelY + y + 7, 4, 6, dot);
+			AcademyFleet.fill(panelX + 6, panelY + y + 8, 6, 4, dot);
 			text(p11, fit(p11, aiLine(a), COL2 - 4 - 16), 16, y + 14, WHITE);
 			String id = a.id, who = "player".equals(a.kind) || a.name == null ? "your AI" : a.name;
 			button(COL2, y, COL_W, ROW_H, "Disconnect", false, () -> act("/api/mcp-token/revoke", java.util.Map.of("id", id), "Disconnected " + who + "."), p11, !acting);
@@ -973,11 +972,11 @@ public final class AcademyCopilot {
 	private static void box(int x, int y, int w, int h, int fill) {
 		x += panelX;
 		y += panelY;
-		SoftwareRaster.fillRect(x, y, w, h, fill);
-		SoftwareRaster.drawHorizontalLine(x, y, w, LIGHT);
-		SoftwareRaster.drawVerticalLine(x, y, h, LIGHT);
-		SoftwareRaster.drawHorizontalLine(x, y + h - 1, w, DARK);
-		SoftwareRaster.drawVerticalLine(x + w - 1, y, h, DARK);
+		AcademyFleet.fill(x, y, w, h, fill);
+		AcademyFleet.fill(x, y, w, 1, LIGHT);
+		AcademyFleet.fill(x, y, 1, h, LIGHT);
+		AcademyFleet.fill(x, y + h - 1, w, 1, DARK);
+		AcademyFleet.fill(x + w - 1, y, 1, h, DARK);
 	}
 
 	private static void button(int x, int y, int w, int h, String label, boolean on, Runnable act, Font f, boolean enabled) {
