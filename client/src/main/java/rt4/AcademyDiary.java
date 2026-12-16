@@ -15,9 +15,10 @@ package rt4;
  *    achievements (diary tasks) completed, collections logged and time played. The quests and achievements boxes go to
  *    their tabs, and the collections box opens the collection log, as OSRS's do. OSRS's Combat Tasks box has nothing to
  *    show here, so Collections Logged takes the row.
- *  - the diary list: a 28 px row per area, its name (red not started, yellow started, green done) with its done/total
- *    count on the right and under them a bar of one box per tier, filled red through orange as the tier's tasks are
- *    done and green once it is complete. The row under the mouse lights white; a click opens the area's journal, which
+ *  - the diary list: a 28 px row per area and one for the Daemonheim Tasks, its name (red not started, yellow started,
+ *    green done) with its done/total count on the right and under them a bar of one box per tier (as many as the world
+ *    sends: three for an area, four for Daemonheim's sets), filled red through orange as the tier's tasks are done and
+ *    green once it is complete. The row under the mouse lights white; a click opens the area's journal, which
  *    the world shows on 530's journal scroll (275).
  *
  * The journal scroll (275) loses its dim backing, a see-through rectangle the size of the fixed game view that stood
@@ -28,9 +29,9 @@ package rt4;
 public final class AcademyDiary {
 	public static final int TAB = 259, QUESTS = 274;
 	// 259, the world's ids (the server's DiaryJournal): the tabs, an area's row and its text, the summary's boxes and its
-	// figures, the page that shows
+	// figures, the page that shows; the seventh row (the Daemonheim Tasks) takes its ids after the rest
 	static final int TAB_BACK = 40, TAB_AREA = 41, TAB_SUMMARY = 47, TAB_DIARIES = 48, TAB_COLLECTIONS = 49, TAB_DATA = 50, AREAS = 6,
-		SUMMARY_DATA = 56, PAGE = 57, BOX_QUESTS = 58, BOX_DIARIES = 59, TAB_START = 60;
+		SUMMARY_DATA = 56, PAGE = 57, BOX_QUESTS = 58, BOX_DIARIES = 59, TAB_DAEMONHEIM = 60, TAB_DAEMONHEIM_DATA = 61, ROWS = 7, TAB_START = 62;
 	// 274: 530's own backing, list, "Quest Points" line, diary swap, scrollbar and two rules; the Character Summary tab
 	// added after its 166 components (166 was an older client's collection log button, which the world still answers)
 	static final int Q_BACK = 0, Q_LIST = 1, Q_POINTS = 2, Q_DIARIES = 3, Q_BAR = 4, Q_RULE = 164, Q_OLD = 166, Q_SUMMARY = 167;
@@ -56,7 +57,7 @@ public final class AcademyDiary {
 
 	// 530's side panel area, laid out as OSRS's
 	static final int TW = 190, TH = 261, TAB_X = 4, TAB_STEP = 62, TAB_W = 58, TAB_H = 21, LIST_X = 3, LIST_Y = 44,
-		ROW_STEP = 28, ROW_W = 152, ROW_H = 27, BAR_W = 145, TIERS = 3, FIGURE_GAP = 4;
+		ROW_STEP = 28, ROW_W = 152, ROW_H = 27, BAR_W = 145, TIERS = 4, FIGURE_GAP = 4;
 	/** The summary's figures (combat, total level, experience, quests, diary tasks, collections): box x, icon y, box width, icon, text y. */
 	private static final int[][] FIGURES = {{3, 64, 91, ICON_COMBAT, 67}, {96, 64, 91, ICON_TOTAL, 67}, {3, 93, 184, ICON_XP, 97},
 		{3, 150, 91, ICON_QUESTS, 153}, {96, 150, 91, ICON_DIARIES, 153}, {3, 206, 184, ICON_COLLECTIONS, 209}};
@@ -67,8 +68,8 @@ public final class AcademyDiary {
 	private static AcademyOsrsUi tabUi, questUi;
 	private static Component tabTitle, diaries, summary, played, completed, testsFace, testsLabel, testsHit;
 	private static Component[] tabFaces, questFaces;
-	private static final Component[] rowLight = new Component[AREAS], rowName = new Component[AREAS], rowCount = new Component[AREAS];
-	private static final Component[][] barFill = new Component[AREAS][TIERS];
+	private static final Component[] rowLight = new Component[ROWS], rowName = new Component[ROWS], rowCount = new Component[ROWS];
+	private static final Component[][] barFill = new Component[ROWS][TIERS], barEdge = new Component[ROWS][TIERS];
 	private static final Component[] figure = new Component[FIGURES.length], figureIcon = new Component[FIGURES.length];
 
 	/** Called when an interface's components are decoded. */
@@ -78,7 +79,7 @@ public final class AcademyDiary {
 			return;
 		}
 		if (id == TAB) {
-			tabUi = new AcademyOsrsUi(TAB, new Component[0], TAB_START, 120);
+			tabUi = new AcademyOsrsUi(TAB, new Component[0], TAB_START, 180);
 			buildTab();
 			tabUi.finish();
 		} else if (id == QUESTS && old.length == Q_OLD) { // the 274 this is laid out against
@@ -437,7 +438,7 @@ public final class AcademyDiary {
 			data.text = JagString.of("");
 		}
 
-		// the diary list: OSRS's framed list and its scrollbar (six areas fit, so its thumb fills the track)
+		// the diary list: OSRS's framed list and its scrollbar (the seven rows fit, so its thumb fills the track)
 		diaries = ui.layer(root, 0, 0, TW, TH);
 		ui.sprite(diaries, FRAME_DIARIES, LIST_X, LIST_Y, 168, 213);
 		int bx = LIST_X + 168;
@@ -447,7 +448,7 @@ public final class AcademyDiary {
 		ui.sprite(diaries, AcademyOsrsUi.osrs(THUMB_BOTTOM), bx, LIST_Y + 213 - 21, 16, 5);
 		ui.sprite(diaries, AcademyOsrsUi.osrs(UP), bx, LIST_Y, 16, 16);
 		ui.sprite(diaries, AcademyOsrsUi.osrs(DOWN), bx, LIST_Y + 213 - 16, 16, 16);
-		for (int i = 0; i < AREAS; i++) {
+		for (int i = 0; i < ROWS; i++) {
 			Component row = ui.layer(diaries, LIST_X + 8, LIST_Y + 8 + i * ROW_STEP, ROW_W, ROW_H);
 			rowLight[i] = ui.rect(row, 1, 1, ROW_W - 2, ROW_H - 2, 0xffffff);
 			rowLight[i].alpha = 255;
@@ -455,12 +456,13 @@ public final class AcademyDiary {
 			rowName[i] = small(ui, row, 4, 3, 104, 12, RED, 0);
 			rowCount[i] = small(ui, row, 108, 3, 40, 12, RED, 2);
 			ui.rect(row, 4, 17, BAR_W, 7, BAR_EMPTY);
-			for (int t = 0; t < TIERS; t++) {
-				ui.rect(row, 4 + t * 48, 17, 49, 7, 0).filled = false;
-				barFill[i][t] = ui.rect(row, 5 + t * 48, 18, 0, 5, BAR_LOW);
+			for (int t = 0; t < TIERS; t++) { // laid out by the row's tier count as it updates
+				barEdge[i][t] = ui.rect(row, 4, 17, 0, 7, 0);
+				barEdge[i][t].filled = false;
+				barFill[i][t] = ui.rect(row, 5, 18, 0, 5, BAR_LOW);
 			}
-			ui.hit(TAB_AREA + i, row, 0, 0, ROW_W, ROW_H, "Open");
-			Component data = ui.make(TAB_DATA + i, row, 4, 0, 0, 0, 0);
+			ui.hit(rowHit(i), row, 0, 0, ROW_W, ROW_H, "Open");
+			Component data = ui.make(rowData(i), row, 4, 0, 0, 0, 0);
 			data.hidden = true;
 			data.text = JagString.of("");
 			row.hidden = true;
@@ -520,31 +522,48 @@ public final class AcademyDiary {
 			}
 			played.text = JagString.of("Time Played: <col=0dc10d>" + played(Long.parseLong(sum[10])));
 		}
-		for (int i = 0; i < AREAS; i++) {
-			Component data = ui.all[TAB_DATA + i];
+		for (int i = 0; i < ROWS; i++) {
+			Component data = ui.all[rowData(i)];
 			String[] f = data.text == null ? new String[0] : data.text.toString().split("\\|");
 			Component row = ui.all[rowName[i].overlayer & 0xFFFF];
-			row.hidden = f.length < 4 + TIERS;
+			row.hidden = f.length < 5;
 			if (row.hidden) {
 				continue;
 			}
 			int state = Integer.parseInt(f[1]);
-			boolean hover = !onSummary && ui.over(ui.all[TAB_AREA + i]);
+			boolean hover = !onSummary && ui.over(ui.all[rowHit(i)]);
 			int color = hover ? 0xffffff : state == 2 ? GREEN : state == 1 ? YELLOW : RED;
 			rowLight[i].alpha = hover ? 225 : 255;
 			rowName[i].text = JagString.of(f[0]);
 			rowName[i].color = color;
 			rowCount[i].text = JagString.of(f[2] + "/" + f[3]);
 			rowCount[i].color = color;
-			ui.all[TAB_AREA + i].optionBase = JagString.of("<col=ff9040>" + f[0] + " Journal</col>");
+			ui.all[rowHit(i)].optionBase = JagString.of("<col=ff9040>" + f[0] + " Journal</col>");
+			int tiers = Math.min(TIERS, f.length - 4), step = (BAR_W - 1) / tiers; // 48 a box for three tiers, 36 for four
 			for (int t = 0; t < TIERS; t++) {
+				Component edge = barEdge[i][t], fill = barFill[i][t];
+				edge.hidden = fill.hidden = t >= tiers;
+				if (t >= tiers) {
+					continue;
+				}
+				edge.x = edge.baseX = 4 + t * step;
+				edge.width = edge.baseWidth = step + 1;
+				fill.x = fill.baseX = 5 + t * step;
 				String[] dt = f[4 + t].split("/");
 				int done = Integer.parseInt(dt[0]), total = Math.max(1, Integer.parseInt(dt[1]));
-				Component fill = barFill[i][t];
-				fill.width = fill.baseWidth = 47 * done / total;
+				fill.width = fill.baseWidth = (step - 1) * done / total;
 				fill.color = done == total ? BAR_DONE : blend(BAR_LOW, BAR_HIGH, done * 256 / total);
 			}
 		}
+	}
+
+	/** Row i's "Open" and its text: the areas' ids, then the Daemonheim Tasks'. */
+	static int rowHit(int i) {
+		return i < AREAS ? TAB_AREA + i : TAB_DAEMONHEIM;
+	}
+
+	static int rowData(int i) {
+		return i < AREAS ? TAB_DATA + i : TAB_DAEMONHEIM_DATA;
 	}
 
 	/** 1234567 as 1,234,567. */

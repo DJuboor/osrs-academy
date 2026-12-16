@@ -19,6 +19,9 @@ import core.game.world.GameWorld
 object DaemonheimTasks {
     val SETS = listOf("Easy", "Medium", "Hard", "Elite")
 
+    /** Its name on the Achievement Diary list, in its journal and in the chat. */
+    const val NAME = "Daemonheim"
+
     /** A task: its set (0-3), its key in the save, the page's name and description. */
     enum class Task(val set: Int, val title: String, val text: String) {
         SETTING_UP(0, "Setting Up", "Make a full suit of tier 1 armour (helm, body, legs, boots, gloves)."),
@@ -87,8 +90,10 @@ object DaemonheimTasks {
         if (t in have) return
         setAttribute(p, DONE, (have + t).joinToString(",") { it.name })
         val set = SETS[t.set].lowercase()
-        sendMessage(p, "Well done! You have completed ${if (set.startsWith("e")) "an" else "a"} $set Daemonheim task: ${t.title}.")
-        if (setDone(p, t.set)) sendMessage(p, "Congratulations! You have completed all of the $set Daemonheim tasks. Speak to Thok to claim your reward.")
+        // the diaries' lines (AchievementDiary.updateTask), naming the list's row: these tasks are its Daemonheim diary
+        sendMessage(p, "Well done! You have completed ${if (set.startsWith("e")) "an" else "a"} $set task in the $NAME area: ${t.title}. Your Achievement Diary has been updated.")
+        if (setDone(p, t.set)) sendMessage(p, "Congratulations! You have completed all of the $set tasks in the $NAME area. Speak to Thok to claim your reward.")
+        refresh(p)
     }
 
     // ---- the hooks: the making, gathering, cooking and floor code calls these ----
@@ -234,7 +239,9 @@ object DaemonheimTasks {
 
     // ---- Thok: the journal and the claims ----
 
-    /** Each tier's tokens and its lamps (XP, the level the skill must be over or at), the page's. */
+    /** Each tier's tokens and its lamps (XP, the level the skill must be over or at), the page's Rewards (the 2013-11-10
+     *  Daemonheim Tasks capture: "Experience lamp - 2,000 experience in the skill of your choice above level 23", 8,000
+     *  above 41 and 2,000 tokens, 20,000 above 74 and 38,000 tokens, 60,000 at or above 98 and three of 50,000 above 90). */
     private val TOKENS = listOf(0, 2_000, 38_000, 0)
     private val TIER_LAMPS = listOf(listOf(2_000 to 24), listOf(8_000 to 42), listOf(20_000 to 75),
         listOf(60_000 to 98, 50_000 to 91, 50_000 to 91, 50_000 to 91))
@@ -253,7 +260,9 @@ object DaemonheimTasks {
         setAttribute(p, AURA, t + 1)
         Dungeoneering.addTokens(p, TOKENS[t])
         setAttribute(p, LAMPS, (lamps(p) + TIER_LAMPS[t]).joinToString(",") { "${it.first}:${it.second}" })
-        sendMessage(p, "Your Daemonheim aura is now tier ${t + 1}." + if (TOKENS[t] > 0) " Thok gives you ${"%,d".format(TOKENS[t])} Dungeoneering tokens." else "")
+        sendMessage(p, "Your Daemonheim aura is now tier ${t + 1}." + (if (TOKENS[t] > 0) " Thok gives you ${"%,d".format(TOKENS[t])} Dungeoneering tokens." else "") +
+            " Ask him for the experience he owes you.")
+        refresh(p)
         return true
     }
 
@@ -275,25 +284,66 @@ object DaemonheimTasks {
         p.interfaceManager.removeTabs(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13)
     }
 
-    /** The task list, on the journal scroll the achievement diaries use (DiaryJournal's paragraph lines). */
+    /** The rewards of claiming [set]'s tier, as the journal lists them. */
+    fun rewards(set: Int): String = (listOf("Daemonheim aura tier ${set + 1}") + listOfNotNull(TOKENS[set].takeIf { it > 0 }?.let { "${"%,d".format(it)} Dungeoneering tokens" }) +
+        TIER_LAMPS[set].groupBy { it }.map { (lamp, n) -> "${if (n.size == 1) "an experience lamp" else "${n.size} experience lamps"} (${"%,d".format(lamp.first)} XP in a skill at level ${lamp.second} or more)" })
+        .joinToString(", ")
+
+    /** The Achievement Diary list's row, as [DiaryJournal.tabRow] sends an area's: "name|state|done|total|done/total per set". */
+    fun tabRow(p: Player): String {
+        val have = done(p)
+        val sets = SETS.indices.map { set -> Task.values().filter { it.set == set }.let { tasks -> tasks.count { it in have } to tasks.size } }
+        val done = sets.sumOf { it.first }
+        val total = sets.sumOf { it.second }
+        return "$NAME|${if (done == total) 2 else if (done > 0) 1 else 0}|$done|$total|" + sets.joinToString("|") { "${it.first}/${it.second}" }
+    }
+
+    private const val OPEN = "academy:dg-tasks-journal"
+
+    /** The task list, on the journal scroll the achievement diaries use and laid out as theirs ([DiaryJournal.lines]). */
     fun journal(p: Player) {
-        p.interfaceManager.open(Component(DiaryJournal.JOURNAL)) ?: return
+        val scroll = p.interfaceManager.open(Component(DiaryJournal.JOURNAL)) ?: return
+        scroll.setCloseEvent { pl, _ -> pl.removeAttribute(OPEN); true }
+        p.setAttribute(OPEN, true)
+        sendJournal(p)
+    }
+
+    fun lines(p: Player): List<String> {
         val have = done(p)
         val out = ArrayList<String>()
-        out += "h|Daemonheim Tasks"
-        out += "c|Aura tier ${aura(p)} of 4"
+        out += "h|" + DiaryJournal.status(have.size, Task.values().size) + "$NAME Tasks"
+        out += "c|Daemonheim aura: tier ${aura(p)} of 4"
+        lamps(p).size.takeIf { it > 0 }?.let { out += "c|Thok owes you ${if (it == 1) "an experience lamp" else "$it experience lamps"}." }
         for ((set, name) in SETS.withIndex()) {
             val tasks = Task.values().filter { it.set == set }
+            val n = tasks.count { it in have }
             out += ""
-            out += "h|$name (${tasks.count { it in have }}/${tasks.size})"
+            out += "h|" + DiaryJournal.status(n, tasks.size) + "$name (${n}/${tasks.size})"
             tasks.forEach { t -> out += "t|" + (if (t in have) "<str>" else "") + "${t.title}: ${t.text}" }
-            out += "t|<col=000080>Aura tier ${set + 1}: ${EFFECTS[set]}"
-            out += "l|" + when { aura(p) > set -> "<col=006000>Claimed."; setDone(p, set) && aura(p) == set -> "<col=8A0808>Claim it from Thok."; else -> "<col=000080>Claim it from Thok once the set is done." }
+            out += "t|<col=000080>Reward: ${rewards(set)}"
+            out += "l|<col=000080>Aura tier ${set + 1}: ${EFFECTS[set]}"
+            out += "l|" + when {
+                aura(p) > set -> "<col=006000>Claimed."
+                setDone(p, set) && aura(p) == set -> "<col=8A0808>Claim it from Thok."
+                setDone(p, set) -> "<col=000080>Claim it from Thok once the ${SETS[aura(p)].lowercase()} set is claimed."
+                else -> "<col=000080>Claim it from Thok once every task above is done."
+            }
         }
-        sendString(p, "<col=8A0808>Daemonheim Tasks", DiaryJournal.JOURNAL, DiaryJournal.TITLE)
-        val lines = out.take(DiaryJournal.LINES)
+        return out
+    }
+
+    private fun sendJournal(p: Player) {
+        sendString(p, "<col=8A0808>Achievement Diary - $NAME", DiaryJournal.JOURNAL, DiaryJournal.TITLE)
+        val lines = lines(p).take(DiaryJournal.LINES)
         sendString(p, "", DiaryJournal.JOURNAL, DiaryJournal.LINE - 1)
         for (i in 0 until DiaryJournal.LINES) sendString(p, lines.getOrElse(i) { "" }, DiaryJournal.JOURNAL, DiaryJournal.LINE + i)
         sendString(p, lines.size.toString(), DiaryJournal.JOURNAL, DiaryJournal.WRAP)
+    }
+
+    /** After a task or a claim: the diary list and, if it is up, the journal. */
+    fun refresh(p: Player) {
+        if (p.isArtificial) return
+        if (p.interfaceManager.tabs.getOrNull(2)?.id == DiaryJournal.TAB) DiaryJournal.refreshTab(p)
+        if (p.getAttribute(OPEN, false) && p.interfaceManager.opened?.id == DiaryJournal.JOURNAL) sendJournal(p)
     }
 }
