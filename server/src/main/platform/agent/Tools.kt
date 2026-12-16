@@ -1578,6 +1578,13 @@ object Tools {
         a.send(Packet.ContinueOption(p, chat.id, i + 2, -1, 132))
         return true
     }
+    /** One click on the open chat line when it asks nothing (an NPC's line before or after a question); false otherwise. */
+    fun continueLine(a: Agent, p: Player): Boolean {
+        val chat = dialogueBox(p) ?: return false
+        if (chat.id in OPTION_MENUS || chat.id in PICTURE_MENUS) return false
+        a.send(Packet.ContinueOption(p, chat.id, -1, -1, 132))
+        return true
+    }
     /** The summoning tab's special-move (Cast) button. */
     private const val SPECIAL_BUTTON = 69
 

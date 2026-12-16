@@ -73,6 +73,8 @@ object RlMembers {
     const val LANDS_MS = 4_000L
     private const val HAMMER = 2347
     private const val VARROCK_TAB = 8007
+    /** The quests the way into a boss's lair asks of a member (the Corporeal Beast's passage), beside a team fight's own. */
+    private val WAY_IN = mapOf("corp" to mapOf(content.data.Quests.SUMMERS_END.questName to 100))
     /** A God Wars boss's faction, as its killcount attribute names it (`gwd:<faction>kc`). */
     val FACTIONS = mapOf("graardor" to "bandos", "zilyana" to "saradomin", "kril" to "zamorak", "kreearra" to "armadyl")
     /** A minigame's game name in Seats' dial (`rl_bots_<game>`), where it is not its activity's key. */
@@ -556,8 +558,10 @@ object RlMembers {
      */
     fun prepare(p: Player, a: Activity, t: Target) {
         val k = Boss.kits(a.key)?.get(t.kit) ?: Boss.general(a.key)!!.kit
-        // what a player there has done (Rise of the Six: Priest in Peril, or Morytania sends the member back)
-        val f = k.fixture + (Boss.general(a.key)?.stage?.quests?.takeIf { it.isNotEmpty() }?.let { mapOf("quests" to it) } ?: emptyMap())
+        // what a player there has done (Rise of the Six: Priest in Peril, or Morytania sends the member back; the Corporeal
+        // Beast's passage: Summer's End, or the member is put in the lair rather than walking there)
+        val quests = (k.fixture["quests"] as? Map<*, *> ?: emptyMap<Any, Any>()) + (Boss.general(a.key)?.stage?.quests ?: emptyMap()) + (WAY_IN[a.key] ?: emptyMap())
+        val f = k.fixture + (quests.takeIf { it.isNotEmpty() }?.let { mapOf("quests" to it) } ?: emptyMap())
         @Suppress("UNCHECKED_CAST")
         val pack = (f["inventory"] as List<Map<String, Any?>>).map { it.toMutableMap() }.toMutableList()
         val extra = listOfNotNull(VARROCK_TAB, if (a.key in FACTIONS) HAMMER else null)

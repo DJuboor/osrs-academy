@@ -27,10 +27,13 @@ object Danger {
     /**
      * Places no trip passes through on its way elsewhere, as a bit each (0: none): the Wilderness (the Edgeville and
      * Ardougne levers meet in the Deserted Keep, level 53), and the Underground Pass (its traps drop a walker into
-     * the spike pits, and its halves are meant to be crossed one way).
+     * the spike pits, and its halves are meant to be crossed one way). The Wilderness takes in what is reached only
+     * through it: the dungeons under it (the King Black Dragon's lever room), the King Black Dragon's lair and the
+     * Corporeal Beast's cave, so a trip to one of them goes in for what the walk costs (counted as a trip past the
+     * Wilderness, its toll ran the search out of tiles before the cave's mouth).
      */
     fun zone(x: Int, y: Int): Int = when {
-        wilderness(x, y) -> WILDERNESS
+        wilderness(x, y) || y >= 6400 && wilderness(x, y - 6400) || x in 2240..2303 && y in 4672..4735 || x in 2880..3007 && y in 4352..4415 -> WILDERNESS
         x in 2304..2495 && y in 9600..9727 || x in 2112..2239 && y in 4544..4799 -> UNDERGROUND_PASS
         else -> 0
     }
