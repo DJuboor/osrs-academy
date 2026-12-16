@@ -68,6 +68,7 @@ import java.io.File
             "high_alch" to def.getAlchemyValue(true), "low_alch" to def.getAlchemyValue(false),
             "bid" to BotMarket.bid(id), "ask" to BotMarket.ask(id), "cap_per_hour" to BotMarket.capPerHour(id),
             "balance" to platform.market.Flows.balance(id),
+            "floor" to platform.market.ValueChain.floor(id), "ceiling" to platform.market.GuideGuard.ceiling(id).takeIf { it < Int.MAX_VALUE },
         )
     }
 

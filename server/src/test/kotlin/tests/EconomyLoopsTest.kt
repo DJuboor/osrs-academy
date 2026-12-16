@@ -19,6 +19,7 @@ import org.rs09.consts.Items
 import platform.market.BotMarket
 import platform.market.Classes
 import platform.market.CoinFlow
+import platform.market.ValueChain
 import platform.scaling.Batching
 import platform.scaling.Preset
 import java.io.File
@@ -38,7 +39,7 @@ import kotlin.math.min
  * cheaper), at the most actions an hour the recipe's rate and its inputs' supply allow.
  *
  * Rule: no repeatable recipe a player can do from inputs they can buy beats what the OSRS Wiki's Money making guide says
- * that skill's processing earns an hour at the recipe's level ([cap], [GUIDE]), scaled to the world's rates. Exempt are a recipe at
+ * that skill's processing earns an hour at the recipe's level ([cap], ValueChain.GUIDE), scaled to the world's rates. Exempt are a recipe at
  * level 90 or more, and one that needs an input no shop or bot sells (a boss's drop, such as the holy elixir): that one
  * may earn what its rare input is worth, but its outputs never pay out (to the bots, alchemy or a shop) more than its
  * inputs' Grand Exchange guide. One with an input nobody can trade (charms) is the drop's own value and not checked.
@@ -46,30 +47,10 @@ import kotlin.math.min
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) class EconomyLoopsTest {
     companion object {
-        /**
-         * The OSRS Wiki's Money making guide (https://oldschool.runescape.wiki/w/Money_making_guide, captured 2026-12-16):
-         * for each skill, its Processing and Skilling methods that need that skill and no other, as (level, gp an hour,
-         * method), each one a step up in profit from those below it. OSRS's numbers: its 600 ms tick, one product an action.
-         */
-        val GUIDE = mapOf(
-            Skills.SMITHING to listOf(Method(1, 22_000, "Smelting bronze bars"), Method(4, 338_000, "Smithing bronze dart tips"),
-                Method(19, 372_000, "Smithing iron dart tips"), Method(30, 1_693_000, "Smelting steel bars at Blast Furnace"),
-                Method(70, 1_906_000, "Smelting adamantite bars at Blast Furnace"), Method(85, 2_480_000, "Smelting runite bars at Blast Furnace (Player-to-player trading)")),
-            Skills.CRAFTING to listOf(Method(1, 275_000, "Stringing amulets"), Method(12, 350_000, "Crafting limestone bricks"), Method(16, 647_000, "Crafting opal jewellery")),
-            Skills.FLETCHING to listOf(Method(55, 166_000, "Stringing maple longbows"), Method(62, 576_000, "Fletching sunlight antler bolts"),
-                Method(63, 823_000, "Cutting ruby bolt tips"), Method(65, 1_176_000, "Cutting diamond bolt tips"), Method(84, 2_295_000, "Fletching gem-tipped dragon bolts")),
-            Skills.COOKING to listOf(Method(1, 39_000, "Cooking raw chicken"), Method(30, 44_000, "Making uncooked apple pies"),
-                Method(32, 55_000, "Making dough at Cooks' Guild"), Method(35, 119_000, "Cooking plain pizzas"), Method(65, 705_000, "Making pineapple pizzas"),
-                Method(70, 706_000, "Making raw admiral pies"), Method(85, 1_154_000, "Making raw wild pies"), Method(95, 1_526_000, "Making raw summer pies")),
-            Skills.HERBLORE to listOf(Method(3, 460_000, "Making guam potions"), Method(11, 630_000, "Cleaning grimy tarromin"),
-                Method(18, 1_027_000, "Making Guthix rests"), Method(45, 1_484_000, "Making irit potions")),
-            Skills.MAGIC to listOf(Method(7, 517_000, "Enchanting sapphire rings"), Method(27, 587_000, "Enchanting jade amulets"),
-                Method(55, 946_000, "Charging and alchemising bracelets of ethereum"), Method(77, 1_402_000, "Casting Superglass Make"), Method(78, 2_221_000, "Casting Tan Leather")),
-        )
         private const val DB = "economy_loops_test.db"
         private const val GE = "economy_loops_ge/"
         /** The level from which a recipe may beat its [cap]. */
-        const val HIGH_LEVEL = 90
+        const val HIGH_LEVEL = ValueChain.HIGH_LEVEL
         init {
             TestUtils.preTestSetup()
             ClassScanner.scanClasspath(); ClassScanner.loadPureInterfaces(); ClassScanner.loadSideEffectfulPlugins()
@@ -79,6 +60,7 @@ import kotlin.math.min
             Preset.apply(Toml().read("[world]\npreset = \"express\""))
             // GrandExchange.startup's steps on a new Express world
             platform.market.Values.apply(); content.skill.herblore.Overload.price(); platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
+            BotMarket.correctOutliers()
             Classes.valuesChanged()
         }
         @AfterAll @JvmStatic fun cleanup() { File(DB).delete(); File(GE).deleteRecursively() }
@@ -87,7 +69,6 @@ import kotlin.math.min
     /** [amount] of item [id]: a spell's runes count at the share a cast uses up, a fraction. */
     data class Stack(val id: Int, val amount: Double)
     class Recipe(val name: String, val inputs: List<Stack>, val outputs: List<Stack>, val ticks: Double, val level: Int, val skill: Int)
-    data class Method(val level: Int, val gpPerHour: Int, val name: String)
 
     /**
      * The most a recipe of [skill] at [level] may earn an hour: the guide's best method of that skill at that level or
@@ -95,11 +76,8 @@ import kotlin.math.min
      * makes a batch, and the world takes that many more actions an hour). A skill the guide has no method of
      * (Summoning, Prayer) is held to the best of the others at that level.
      */
-    private fun cap(skill: Int, level: Int): Double {
-        fun guide(methods: List<Method>) = (methods.lastOrNull { it.level <= level } ?: methods.first()).gpPerHour.toDouble()
-        val gp = GUIDE[skill]?.let { guide(it) } ?: GUIDE.values.maxOf { guide(it) }
-        return gp * maxOf(1, Batching.batch) * 600.0 / Preset.long("tick_ms")
-    }
+    private fun cap(skill: Int, level: Int): Double = rate(skill, level) * maxOf(1, Batching.batch) * 600.0 / Preset.long("tick_ms")
+    private fun rate(skill: Int, level: Int): Double = ValueChain.rate(skill, level)
 
     private val ticksPerHour = 3_600_000.0 / Preset.long("tick_ms")
 
@@ -226,5 +204,52 @@ import kotlin.math.min
         val lines = over.sortedByDescending { it.first }.map { it.second }
         println("economy loops: ${recipes.size} recipes, ${lines.size} over their cap\n" + lines.joinToString("\n"))
         assertEquals(emptyList<String>(), lines.take(60), "${lines.size} recipes beat their skill's money-making rate")
+    }
+
+    /** What the bots pay for one [id] now, after the tax: their book's bid or the backstop's; 0 where they don't buy it. */
+    private fun botsPay(id: Int): Double {
+        val g = PriceIndex.getValue(id)
+        val bid = BotMarket.buys(id, g, PriceIndex.canTrade(id)) ?: return 0.0
+        return (bid - CoinFlow.geTax(bid, 1)).toDouble()
+    }
+    /** What the bots charge for one [id] now: their book's ask or the backstop's; null where they don't sell it. */
+    private fun botsCharge(id: Int): Double? {
+        if (id == Items.COINS_995) return 1.0
+        if (def(id).getConfiguration(ItemConfigParser.GE_LIMIT, 0) < 1) return null
+        val g = PriceIndex.getValue(id)
+        return BotMarket.sells(id, g, PriceIndex.canTrade(id), 0)?.toDouble()
+    }
+
+    /**
+     * The bots never fund a chain (rule E1): a recipe whose inputs are all bought at the bots' ask and whose outputs all
+     * go to their bid earns, at the recipe's ticks and Express's batch and tick, no more an hour than the OSRS Wiki's
+     * guide says that skill's processing earns at OSRS's own speed (ValueChain.GUIDE, no batch or tick scaling), caps and buy limits aside.
+     */
+    @Test fun theBotsNeverFundAChain() {
+        val over = ArrayList<Pair<Double, String>>()
+        for (r in recipes) {
+            if (r.level >= HIGH_LEVEL) continue
+            val costs = r.inputs.map { botsCharge(it.id) ?: return@map null }
+            if (costs.any { it == null } || r.outputs.any { botsPay(it.id) <= 0 }) continue
+            val margin = r.outputs.sumOf { it.amount * botsPay(it.id) } - r.inputs.zip(costs).sumOf { (i, c) -> i.amount * c!! }
+            val gp = margin * ticksPerHour / r.ticks
+            val most = rate(r.skill, r.level)
+            if (gp > most) over.add(gp to "${r.name}: ${"%,.0f".format(gp)} gp/hr (cap ${"%,.0f".format(most)}), ${"%,.0f".format(margin)} an action: " +
+                r.inputs.zip(costs).joinToString { (i, c) -> "${i.amount} ${name(i.id)} at ${"%.0f".format(c)}" } + " -> " +
+                r.outputs.joinToString { "${it.amount} ${name(it.id)} at ${"%.0f".format(botsPay(it.id))}" })
+        }
+        val lines = over.sortedByDescending { it.first }.map { it.second }
+        println("value chain floors: " + recipes.flatMap { r -> r.inputs.map { it.id } }.distinct().filter { ValueChain.floor(it) > 0 }
+            .joinToString { "${name(it)} ${ValueChain.floor(it)}" })
+        println("bot-funded chains: ${lines.size} over their skill's rate\n" + lines.joinToString("\n"))
+        assertEquals(emptyList<String>(), lines.take(80), "${lines.size} recipes earn more from the bots' own prices than their skill's money-making rate")
+    }
+
+    /** An uncut gem's guide is its cut gem's at the OSRS exchange's ratio (ValueChain.UNCUT), not the cache's store price. */
+    @Test fun uncutGemsFollowTheirCutGem() {
+        for ((uncut, cut) in ValueChain.UNCUT) {
+            val want = cut.second * PriceIndex.getValue(cut.first)
+            assertEquals(want, PriceIndex.getValue(uncut).toDouble(), want * 0.01 + 1, "${name(uncut)} beside ${name(cut.first)} at ${PriceIndex.getValue(cut.first)}")
+        }
     }
 }

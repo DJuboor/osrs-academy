@@ -13,10 +13,10 @@ What it reproduces, each from its source:
   exempt);
 - the guide (PriceIndex.addTrade, GuideGuard): a trade between people moves it, inside the bots' band of 0.8 to 1.25 of
   the guide, not between two accounts that traded the item with each other in the last hour, at most 5% a day from where
-  the day began and never over a coin shop's price for its goods (GuideGuard.ceiling), a running mean reset past a
-  volume;
+  the day began, never over a coin shop's price for its goods (GuideGuard.ceiling) and never under the item's value chain
+  floor (ValueChain), a running mean reset past a volume;
 - the GE bots, two ways (`makers`): main's BotMarket (`backstop`: they sell their stock at the guide and endlessly at 1.25x
-  the guide or a shop's price, buy at 0.8x within an account's and the world's hourly caps) or the market makers in front
+  the guide, a shop's price or the value chain's floor, buy at 0.8x within an account's and the world's hourly caps) or the market makers in front
   of that backstop (MarketMaker.kt, BotMarket's books: a stock and a purse an item, quotes leaning against the stock, the
   world's producers and consumers each game hour, noise and shocks, the guide stepping toward the book's mid each day);
 - the worker's pass: every open offer meets the bots again, each 1.5 game minutes (a real minute at Express's 400 ms).
@@ -185,6 +185,8 @@ class Item:
     ask: int
     cap_per_hour: int
     balance: float = 1.0  # what the world uses of it over what it makes (Flows.balance): its book's producers and consumers
+    floor: int = 0  # its value chain's floor (ValueChain.floor): the least its guide and the bots' asks are
+    ceiling: int | None = None  # the most its guide is (GuideGuard.ceiling): a shop's price or its floor, an uncut gem's price
 
 
 @dataclass(frozen=True)
@@ -497,7 +499,7 @@ class Market:
         it = self.items[item]
         k = self.cls(item, g)
         if k == "commodity":
-            return max(self.alch_floor(item), max(1, to_int(max(g, it.shop or 0) * BOTS.ASK)))
+            return max(self.alch_floor(item), max(1, to_int(max(g, it.shop or 0, it.floor) * BOTS.ASK)))
         if k == "earned":
             return max(self.alch_floor(item), max(1, to_int(min(g * self.premium, float(INT_MAX)))))
         return g
@@ -586,7 +588,7 @@ class Market:
         g = self.guide[item]
         least = it.shop or INT_MAX
         bid_cap = INT_MAX if least == INT_MAX else to_int(least * self.bid_share)
-        floor = max(1, self.alch_floor(item), it.low_alch, it.shop or 0)
+        floor = max(1, self.alch_floor(item), it.low_alch, it.shop or 0, it.floor)
         cap = INT_MAX if self.cls(item, g) == "never" else self.ask(item, g)
         self.cache[k] = out = (bid_cap, floor, max(floor, cap))
         return out
@@ -628,7 +630,8 @@ class Market:
         else:
             self.guide_day[item] = (day, current)
         step = max(1, to_int(anchor * GE.DAY_STEP))
-        return min(min(max(nxt, max(1, anchor - step)), anchor + step), self.items[item].shop or INT_MAX)  # GuideGuard.ceiling
+        it = self.items[item]
+        return max(min(min(max(nxt, max(1, anchor - step)), anchor + step), it.ceiling or INT_MAX), it.floor)  # GuideGuard.ceiling, ValueChain.floor
 
     def _traded_lately(self, item: int, x: int, y: int) -> bool:
         a, b = min(x, y), max(x, y)
