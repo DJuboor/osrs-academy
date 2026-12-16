@@ -13,7 +13,7 @@
 * The '''Rewards trader''', by Thok in the camp, sells the Dungeoneering rewards for tokens (see [[Dungeoneering#Rewards]]). The [[Smuggler]] trades only inside the dungeons.
 
 == The castle ==
-The dungeon entrances are in the castle's hall, with barriers to the rooms for each group of floors. Form a party first, even to go alone: use the ring of kinship's ''Open party interface'' and choose ''Form party''. The barriers also open the [[Group Finder]], to find a party. Everything but the ring must be banked first, and no familiar or pet goes in.
+The dungeon entrances are in the castle's hall, with barriers to the waiting rooms for each group of floors, where those waiting are teamed up into parties (see [[Dungeoneering#Parties]]). To go down from an entrance, form a party first, even to go alone: use the ring of kinship's ''Open party interface'' and choose ''Form party''; or find one in the [[Group Finder]], where the hall's regulars list theirs. Everything but the ring must be banked first, and no familiar or pet goes in.
 
 == Below ==
 * [[Dungeoneering]] tells the floors, parties, doors, binding and rewards.

@@ -30,7 +30,8 @@ class KinshipListeners : InteractionListener, InterfaceListener {
         if (Dg.locs.isEmpty()) return
         DaemonheimEntrance.enter = { p -> Dungeoneering.climbDown(p) }
         // the hall's barriers to the floor groups' rooms, where parties were found: the Group Finder's minigames
-        DaemonheimEntrance.barrier = { p, _ -> GroupFinderWindow.open(p, Activities.MINIGAMES) }
+        // the hall's barriers to the waiting rooms (WaitingRooms); one that refuses its player opens the Group Finder instead
+        DaemonheimEntrance.barrier = { p, group -> if (!WaitingRooms.pass(p, group)) GroupFinderWindow.open(p, Activities.MINIGAMES) }
 
         // the plain ring and its twelve class rings (KinshipClasses); 634's Customise for 601's Open journal
         val ring = intArrayOf(Dg.obj(Dungeon.RING_OF_KINSHIP)) + KinshipClasses.Kin.values().map { it.ring }

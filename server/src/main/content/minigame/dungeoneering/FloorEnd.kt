@@ -82,6 +82,12 @@ object FloorEnd {
     /** Whether [d]'s floor has ended and its end screen is up. */
     fun ended(d: Dungeon): Boolean = states[d]?.ended == true
 
+    /** Whether [name] has climbed [d]'s boss ladder to end the floor. */
+    fun ready(d: Dungeon, name: String): Boolean = states[d]?.yes?.contains(name) == true
+
+    /** [name]'s choice on [d]'s end screen ([READY] or [LEAVE]), or null before they pick. */
+    fun choice(d: Dungeon, name: String): Int? = states[d]?.takeIf { it.ended }?.choice?.get(name)
+
     /** [p] picks Ready or Leave on the end screen; the others see it. */
     fun choose(p: Player, choice: Int) {
         val d = Dungeon.of(p) ?: return
