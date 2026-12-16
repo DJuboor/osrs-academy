@@ -267,7 +267,7 @@ bench *args:
     exec research/rl/league/bench/bench.sh "$@"
 
 # (the kernel runs here: `just research rl setup` builds it; outside this repository, `uvx academy-league practice`)
-# your bot against the League's public practice opponents: `just league bot.py jad`
+# your bot against the League's public practice opponents: `just league bot.py jad`, `just league bot.py flip`
 [group('league')]
 league *args:
     #!/usr/bin/env bash
@@ -279,7 +279,9 @@ league *args:
       exit 2
     fi
     bot=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); shift
-    ls research/rl/kernel/target/release/librs_kernel.* >/dev/null 2>&1 || { echo "just league: the kernel is not built here: just research rl setup (uv and Rust)"; exit 1; }
+    case "${1:-}" in flip|merch|source|craft) ;;  # the trading tasks play in the market's port: no kernel
+      *) ls research/rl/kernel/target/release/librs_kernel.* >/dev/null 2>&1 || { echo "just league: the kernel is not built here: just research rl setup (uv and Rust)"; exit 1; } ;;
+    esac
     cd research/rl && exec uv run -q python -m rs_rl.academy practice "$bot" "$@"
 
 # (bare, each folder lists its recipes; deploy/folder.sh)

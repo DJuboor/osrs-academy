@@ -6,8 +6,9 @@ panel on the season's private seeds (a match each seed from either side, a round
 task's higher score on a seed the winner), and one Bradley-Terry fit per task rates them all with the task's baseline
 at 1000. A row is a model at an effort level. Every session it finished of a task is its own bot in that task's fit, and
 its task rating is the mean of its sessions' (combined: the interval the fit's widened by the sessions' spread); its
-headline is the mean of its task ratings over every task (a task it has no session of counts 0), the interval the mean
-of the task intervals' ends. Cost is a session's token counts at list prices (models.json beside the tasks), the
+headline is the mean of its task ratings over every combat task (a task it has no session of counts 0), the interval
+the mean of the task intervals' ends; the economy branch's trading tasks (rs_rl.trading) have their own, `economy`, the
+mean of its ratings there. Cost is a session's token counts at list prices (models.json beside the tasks), the
 mean over the row's sessions, as are its tokens in and out and its tool calls (the calls in its ATIF trajectory). A row
 names its model's lab, title and release date (models.json) and a released checkpoint its version (releases.json
 beside the Bench). The panel's bots and reference.json's
@@ -39,7 +40,8 @@ from typing import Any
 import numpy as np
 
 from . import grade as g
-from .botview import TASKS
+from .botview import TASKS, bench_tasks
+from .trading import TASKS as MARKET
 
 log = logging.getLogger("rs_rl.leagueboard")
 
@@ -59,14 +61,17 @@ def fingerprint(task: str, bench: pathlib.Path) -> str:
     env = bench / task / "environment"
     files = [bench / task / "instruction.md", bench / "guide.md", rl / "contract.json", rl / "rs_rl" / "kernel.py",
              rl / "rs_rl" / "botview.py", rl / "kernel" / "Cargo.toml", rl / "kernel" / "Cargo.lock"]
+    if task in MARKET:  # a trading task plays in the market's port, not the kernel
+        files = [bench / task / "instruction.md", bench / "guide.md", *(rl / "rs_rl" / f for f in ("market.py", "market_items.json", "trading.py", "botview.py"))]
     files += sorted(p for p in env.rglob("*") if p.is_file() and "__pycache__" not in p.parts
                     and p.relative_to(env).parts[0] != "snapshot" and p.relative_to(env) != pathlib.Path("practice", "yardstick.json"))
-    files += sorted(p for p in (rl / "kernel" / "src").rglob("*") if p.is_file())
+    if task not in MARKET:
+        files += sorted(p for p in (rl / "kernel" / "src").rglob("*") if p.is_file())
     h = hashlib.sha256()
     for f in files:
         for part in (str(f.relative_to(rl)).encode(), f.read_bytes()):
             h.update(len(part).to_bytes(8, "little") + part)
-    described = botview.Schema(task).describe().encode()
+    described = botview.schema_of(task).describe().encode()
     h.update(len(described).to_bytes(8, "little") + described)
     return h.hexdigest()
 
@@ -135,7 +140,7 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[
     found: dict[tuple[str, str], list[dict]] = {}
     for result in sorted(jobs.glob("*/*/result.json"), key=lambda p: (p.stat().st_mtime, str(p))):
         r = json.loads(result.read_text())
-        if "task_name" not in r or r.get("task_name") not in TASKS or r.get("agent_result") is None:
+        if "task_name" not in r or r.get("task_name") not in bench_tasks() or r.get("agent_result") is None:
             continue
         trial = result.parent
         cfg = r.get("config", {}).get("agent", {})
@@ -286,6 +291,8 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     season = set(json.loads((panel_dir / "panel.json").read_text()).get("season", []))
     plays = {p.name: panel_dir / ("season" if p.name in season else "") / f"{p.name}.py" for p in players}  # what each bot plays: its file, a checkpoint for ours
     for name, ref in refs.items():
+        if "policy" in ref and task in MARKET:  # a combat checkpoint trades nothing
+            continue
         if "policy" in ref:  # one of our checkpoints, on every task (a task it does not play: its status says why)
             players.append(g.Policy(name, ref["policy"], task, device, cap))
             plays[name] = pathlib.Path(ref["policy"])
@@ -358,7 +365,8 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
     [previous] board as they stand. The headlines and ranks cover every task on the board. A session is ranked only
     on its task's [current] fingerprint (by default the tasks' as they are under [tasks_dir]); a stale one sits below
     the ranked rows. The games played are kept in [cache] (fit_task)."""
-    refit = [t for t in TASKS if (only is None or t in only) and (seeds_dir / f"{t}.json").exists()]
+    every = bench_tasks()
+    refit = [t for t in every if (only is None or t in only) and (seeds_dir / f"{t}.json").exists()]
     current = current if current is not None else {t: fingerprint(t, tasks_dir) for t in refit}
     found = sessions(jobs, current)
     models_path = tasks_dir / "models.json"
@@ -366,17 +374,22 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
     refs = json.loads(reference.read_text()) if reference and reference.exists() else {}
     rows: dict[str, dict[str, Any]] = {}
     seeds_hash = {}
-    for task in TASKS:
+    for task in every:
         if task in refit:
             seeds_hash[task] = fit_task(task, rows, found, tasks_dir, seeds_dir, refs, prices, threads, user, device, cap, cache)
         elif previous and task in previous.get("seeds_sha256", {}):
             seeds_hash[task] = kept(task, rows, previous)
     names = list(seeds_hash)
+    combat = [t for t in names if t not in MARKET]
+    economy = [t for t in names if t in MARKET]
     for row in rows.values():
-        got = [row["tasks"].get(t, {"rating": 0.0, "lo": 0.0, "hi": 0.0}) for t in names]
-        row["headline"] = round(float(np.mean([x["rating"] for x in got])), 1)
-        row["headline_lo"] = round(float(np.mean([x["lo"] for x in got])), 1)
-        row["headline_hi"] = round(float(np.mean([x["hi"] for x in got])), 1)
+        got = [row["tasks"].get(t, {"rating": 0.0, "lo": 0.0, "hi": 0.0}) for t in combat]
+        row["headline"] = round(float(np.mean([x["rating"] for x in got])), 1) if got else 0.0
+        row["headline_lo"] = round(float(np.mean([x["lo"] for x in got])), 1) if got else 0.0
+        row["headline_hi"] = round(float(np.mean([x["hi"] for x in got])), 1) if got else 0.0
+        if economy and any(t in row["tasks"] for t in economy):  # the economy branch: its own headline, the trading tasks' mean
+            eco = [row["tasks"].get(t, {"rating": 0.0}) for t in economy]
+            row["economy"] = round(float(np.mean([x["rating"] for x in eco])), 1)
     named(list(rows.values()), tasks_dir)
     ordered = sorted(rows.values(), key=lambda x: (x.get("stale", False), -x["headline"]))
     rank = 0

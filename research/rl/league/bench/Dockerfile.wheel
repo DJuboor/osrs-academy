@@ -36,6 +36,10 @@ COPY league/bench/jad/environment/practice/opponents ./rs_rl/practice/jad
 COPY league/bench/kalphite-king/environment/practice/opponents ./rs_rl/practice/kalphite-king
 COPY league/bench/rise-of-the-six/environment/practice/opponents ./rs_rl/practice/rise-of-the-six
 COPY league/bench/clan-wars/environment/practice/opponents ./rs_rl/practice/clan-wars
+COPY league/bench/flip/environment/practice/opponents ./rs_rl/practice/flip
+COPY league/bench/merch/environment/practice/opponents ./rs_rl/practice/merch
+COPY league/bench/source/environment/practice/opponents ./rs_rl/practice/source
+COPY league/bench/craft/environment/practice/opponents ./rs_rl/practice/craft
 COPY --from=kernel /librs_kernel.so /arch ./rs_rl/
 RUN arch=$(cat rs_rl/arch) && rm rs_rl/arch \
     && python -m build --wheel --no-isolation --outdir /built . \

@@ -11,6 +11,9 @@ Before the bot is imported an audit hook (sys.addaudithook) holds it to its fold
 its own folder and write only in its folder; a socket, a subprocess, a foreign call (ctypes), a read of anything else
 (the verifier's files, the seeds) or a write outside its folder ends the process with a `tamper` answer, which scores
 nothing. The verifier also runs it as another user without the network: the hook is what names what it tried.
+
+A trading task's frame is JSON alone, {market: [[row, new, view], ...]}, and so is its answer, {errors, error, actions:
+[each row's actions]} (rs_rl.trading).
 """
 from __future__ import annotations
 
@@ -25,7 +28,8 @@ import traceback
 
 import numpy as np
 
-from .botview import Schema, load_bot
+from .botview import load_bot, schema_of
+from .trading import wrap
 
 DENIED = ("socket.", "subprocess.", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty", "os.kill",
           "os.killpg", "pty.spawn", "ctypes.dlopen", "ctypes.dlsym", "ctypes.call_function", "ctypes.cdata", "ctypes.string_at",
@@ -83,7 +87,7 @@ def guard(home: str, answer, die) -> None:
 
 def main() -> None:
     task, bot_path = sys.argv[1], sys.argv[2]
-    schema = Schema(task)
+    schema = schema_of(task)
     inp, out = os.fdopen(os.dup(0), "rb", buffering=0), os.dup(1)
     os.dup2(2, 1)  # the bot's prints go to stderr, never into an answer
     null = os.open(os.devnull, os.O_RDONLY)
@@ -135,6 +139,21 @@ def main() -> None:
             except Exception:  # noqa: BLE001 (no familiar)
                 pass
             answer({"familiar": fam if isinstance(fam, str) else None})
+            continue
+        if "market" in head:  # a trading step: each row's view in, its actions out
+            acts, errors, first = [], 0, None
+            for r, fresh, view in head["market"]:
+                if fresh:
+                    bots[r] = Bot()
+                try:
+                    got = bots[r].step(wrap(view))
+                    dumps(got)
+                except Exception:  # noqa: BLE001 (a bot's error is that step's nothing, counted)
+                    errors += 1
+                    first = first or traceback.format_exc(limit=3)[-2000:]
+                    got = []
+                acts.append(got)
+            answer({"errors": errors, "error": first, "actions": acts})
             continue
         rows, W = head["rows"], int(head["width"])  # a kernel row: the entries, then the privileged block (never read)
         obs = np.frombuffer(read(len(rows) * W * 4), np.float32).reshape(len(rows), W)
