@@ -336,7 +336,7 @@ class CourtHooks(val player: Player, val npc: Int, val case: CourtCase?) : WgsHo
             .replace("[prosecute/defend]", if (s == Side.PROSECUTE) "prosecute" else "defend")
             .replace("[defendant]", c?.defendant ?: "the defendant").replace("[crime]", c?.crime ?: "the crime")
             .replace("Mr/Miss Player", (if (player.isMale) "Mr " else "Miss ") + name)
-            .replace(", Player.", ", $name.") // "Well done, Player." ("Player," is the transcript's own)
+            .replace(Regex("\\bPlayer\\b"), name) // "Well done, Player.", "Oh, hello Player."
             .replace("[profession]", getAttribute(player, CrimeScenes.PROFESSION, "woodcutting"))
     }
 
