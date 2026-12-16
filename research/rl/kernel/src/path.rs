@@ -30,6 +30,10 @@ pub struct Ground {
     /// tiles whose flags are set over the shared ones (Castle Wars' emptied stands and dropped standards): index, clip, projectile
     over: [(usize, i32, i32); 4],
     nover: usize,
+    /// each tile's open steps as the flags above give them: bit d set when DIR8[d] may be taken from it ([smart]'s)
+    moves: std::sync::Arc<[u8]>,
+    /// each tile's part of the ground (the tiles joined by any open step, either way), worked out when first asked
+    parts: std::sync::OnceLock<std::sync::Arc<[u32]>>,
 }
 
 impl Ground {
@@ -49,7 +53,9 @@ impl Ground {
     }
     /// A box of tiles' flags laid out column by column (x major), as `read` keeps them.
     pub fn new(x0: i32, x1: i32, y0: i32, y1: i32, clip: Vec<i32>, pclip: Vec<i32>) -> Ground {
-        Ground { align: (0, 0), x0, x1, y0, y1, clip: clip.into(), pclip: pclip.into(), over: [(usize::MAX, 0, 0); 4], nover: 0 }
+        let mut g = Ground { align: (0, 0), x0, x1, y0, y1, clip: clip.into(), pclip: pclip.into(), over: [(usize::MAX, 0, 0); 4], nover: 0, moves: Vec::new().into(), parts: Default::default() };
+        g.moves = (x0..x1).flat_map(|x| (y0..y1).map(move |y| (x, y))).map(|(x, y)| g.steps(x, y)).collect();
+        g
     }
     /// This ground with up to four tiles' flags set to (x, y, clip, projectile), its other flags shared.
     pub fn with(&self, tiles: &[(i32, i32, i32, i32)]) -> Ground {
@@ -58,7 +64,58 @@ impl Ground {
         for (k, &(x, y, c, p)) in tiles.iter().enumerate() {
             g.over[k] = ((x - self.x0) as usize * (self.y1 - self.y0) as usize + (y - self.y0) as usize, c, p);
         }
+        for &(x, y, _, _) in tiles {
+            g.restep(x, y);
+        }
         g
+    }
+    /// The steps DIR8 open from tile (x, y), as [smart] checks them.
+    fn steps(&self, x: i32, y: i32) -> u8 {
+        let mut m = 0;
+        for (d, dir) in DIR8.iter().enumerate() {
+            if dir.3.iter().all(|&(dx, dy, f)| self.clip(x + dx, y + dy) & f == 0) {
+                m |= 1 << d;
+            }
+        }
+        m
+    }
+    /// The open steps of the tiles beside (x, y) and its own worked out again after its flags changed.
+    fn restep(&mut self, x: i32, y: i32) {
+        if std::sync::Arc::get_mut(&mut self.moves).is_none() {
+            self.moves = self.moves.to_vec().into();
+        }
+        for (tx, ty) in (x - 1..=x + 1).flat_map(|tx| (y - 1..=y + 1).map(move |ty| (tx, ty))) {
+            if let Some(k) = self.at(tx, ty) {
+                let m = self.steps(tx, ty);
+                std::sync::Arc::get_mut(&mut self.moves).unwrap()[k] = m;
+            }
+        }
+        self.parts = Default::default();
+    }
+    /// Each tile's part: a union of every tile with each it may step to, so a tile of another part is out of reach.
+    fn parts(&self) -> &[u32] {
+        self.parts.get_or_init(|| {
+            let h = self.y1 - self.y0;
+            let mut up: Vec<u32> = (0..self.moves.len() as u32).collect();
+            fn root(up: &mut [u32], mut k: u32) -> u32 {
+                while up[k as usize] != k {
+                    up[k as usize] = up[up[k as usize] as usize];
+                    k = up[k as usize];
+                }
+                k
+            }
+            for k in 0..self.moves.len() {
+                let (x, y) = ((k as i32) / h, (k as i32) % h);
+                for (d, dir) in DIR8.iter().enumerate() {
+                    if self.moves[k] >> d & 1 != 0 {
+                        let to = ((x + dir.0) * h + y + dir.1) as u32;
+                        let (a, b) = (root(&mut up, k as u32), root(&mut up, to));
+                        up[a.max(b) as usize] = a.min(b);
+                    }
+                }
+            }
+            (0..up.len() as u32).map(|k| root(&mut up, k)).collect()
+        })
     }
     /// A scenery's flags taken off tile (x, y) or put on it (ChunkFlags.removeFlag, addFlag; Stealing Creation's barriers):
     /// the clip and projectile bits `del` cleared, then `add` set. The ground's own copy is changed (copied first if shared).
@@ -74,6 +131,7 @@ impl Ground {
         c[k] = (c[k] & !del.0) | add.0;
         let p = own(&mut self.pclip);
         p[k] = (p[k] & !del.1) | add.1;
+        self.restep(x, y);
     }
     #[inline]
     fn at(&self, x: i32, y: i32) -> Option<usize> {
@@ -371,7 +429,35 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
         push!((sx << 8) | sy);
         let (mut cx, mut cy) = (sx, sy);
         let mut found = false;
+        // A destination the search can never pop (outside its scene, a tile no step may enter: every step's flags hold
+        // 0x12c0100 for the tile stepped to, or a tile of another part of the ground) and no entity to reach: the
+        // search cannot succeed and ends in the fallback below, which reads only the tiles within ten of the
+        // destination that it reached at a cost under 100. Those are settled once every tile there that it could reach
+        // is reached (`want`: enterable, of the start's part), or once the queue's least priority is 100 over the
+        // heuristic's largest in that box (the heuristic is consistent, so a tile reached later costs at least that
+        // priority less its heuristic): the path and its flags are the whole search's.
+        let in_scene = |x: i32, y: i32| x >= 0 && y >= 0 && x < 104 && y < 104;
+        let parts = g.at(start.0, start.1).map(|k| (g.parts(), g.parts()[k]));
+        let reachable = |x: i32, y: i32| g.clip(x, y) & 0x12c0100 == 0 && parts.map_or(true, |(p, mine)| g.at(x, y).map_or(true, |k| p[k] == mine));
+        let never = ds == 0 && (dx, dy) != (sx, sy) && (!in_scene(dx, dy) || !reachable(end.0, end.1));
+        let in_box = |x: i32, y: i32| (x - dx).abs() <= 10 && (y - dy).abs() <= 10;
+        let (mut want, mut settled) = (0, i32::MAX);
+        if never {
+            let mut hmax = 0;
+            for x in (dx - 10).max(0)..=(dx + 10).min(103) {
+                for y in (dy - 10).max(0)..=(dy + 10).min(103) {
+                    hmax = hmax.max((ex - x).abs().max((ey - y).abs()));
+                    if (x, y) != (sx, sy) && reachable(base.0 + x, base.1 + y) {
+                        want += 1;
+                    }
+                }
+            }
+            settled = 100 + hmax;
+        }
         while !s.heap.is_empty() {
+            if never && (want == 0 || s.heap[0].1 >= settled) {
+                break;
+            }
             let point = s.heap[0].0;
             let (lp, lprio) = s.heap.pop().unwrap();
             let n = s.heap.len();
@@ -403,17 +489,25 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
                 found = true;
                 break;
             }
-            for (d, &(mx, my, flag, _)) in DIR8.iter().enumerate() {
+            // the steps open from here (a tile stamped this search has its via set, never 0)
+            let mut open = g.at(ax, ay).map_or_else(|| g.steps(ax, ay), |k| g.moves[k]);
+            while open != 0 {
+                let d = open.trailing_zeros() as usize;
+                open &= open - 1;
+                let (mx, my, flag, _) = DIR8[d];
                 let (nx, ny) = (cx + mx, cy + my);
-                if nx < 0 || ny < 0 || nx >= 104 || ny >= 104 || (s.stamp[at(nx, ny)] == gen && s.via[at(nx, ny)] != 0) {
+                if !in_scene(nx, ny) || s.stamp[at(nx, ny)] == gen {
                     continue;
                 }
-                if DIR8[d].3.iter().all(|&(ddx, ddy, f)| g.clip(ax + ddx, ay + ddy) & f == 0) {
+                {
                     let cost = c + 1 + mx.abs() + my.abs() - 1;
                     let i = at(nx, ny);
                     s.stamp[i] = gen;
                     s.via[i] = flag;
                     s.cost[i] = cost;
+                    if never && in_box(nx, ny) {
+                        want -= 1;
+                    }
                     push!((cost << 16) | (nx << 8) | ny);
                 }
             }
