@@ -1,5 +1,5 @@
 # The build context is the whole tree (this is deploy/docker/Dockerfile's own ignore file); the images need server/, wiki/ and web/,
-# and from research/ only the released models' list (research/ builds its own images: research/README.md).
+# and from research/ only the released models' list and the Bench's models list (research/ builds its own images: research/README.md).
 # server/data goes into the image (the knowledge stage's dump reads the cache); a running world mounts its own copy
 # over it (deploy/docker/world.yml).
 .git
@@ -21,12 +21,15 @@ residents.yaml
 /db
 client
 research
-# but the RL releases' versions the website names checkpoints by
+# but the RL releases' versions the website names checkpoints by, and the Bench's models list (the Traces panel's chips)
 !research/rl
 research/rl/*
 !research/rl/league
 research/rl/league/*
 !research/rl/league/releases.json
+!research/rl/league/bench
+research/rl/league/bench/*
+!research/rl/league/bench/models.json
 web/map/renderer/node_modules
 web/map/renderer/build
 web/map/renderer/build-map
