@@ -208,6 +208,20 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 	}
 
 	/**
+	 * A free tile beside a tunnel door for a brother who rises there: never the door's own tile, where a brother stood
+	 * out of every attack's reach.
+	 * @param door The door's tile.
+	 * @return The tile.
+	 */
+	public static Location besideDoor(Location door) {
+		for (int i = 0; i < 16; i++) {
+			Location at = RegionManager.getTeleportLocation(door, i < 8 ? 1 : 2);
+			if (!at.equals(door)) return at;
+		}
+		return door.transform(1, 0, 0);
+	}
+
+	/**
 	 * "Shuffles" the catacomb gates.
 	 * @param player The player.
 	 */
@@ -270,7 +284,7 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 						if (alive.length > 1) {
 							index = RandomFunction.random(0, alive.length);
 						}
-						BarrowsCrypt.getCrypt(alive[index]).spawnBrother(player, RegionManager.getTeleportLocation(target.getLocation(), 1));
+						BarrowsCrypt.getCrypt(alive[index]).spawnBrother(player, besideDoor(target.getLocation()));
 					}
 				}
 				return true;

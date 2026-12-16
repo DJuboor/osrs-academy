@@ -167,6 +167,11 @@ class CombatPulse(
         return victim != null && victim!!.skills.lifepoints < 1 || entity.skills.lifepoints < 1
     }
 
+    /** Whether a swing leaves [p]'s windows open: a dialogue kept alive, or the Barrows puzzle, which the source game let a
+     *  player answer while the tunnels' monsters attacked (closed at each swing, it never stayed open a tick there). */
+    private fun keepsOpen(p: Player): Boolean =
+        p.attributes.containsKey("keepDialogueAlive") || p.interfaceManager.opened?.id == content.minigame.barrows.BarrowsPuzzle.INTERFACE
+
     /**
      * Sets the "in combat" flag for the victim and handles closing.
      * @param victim The victim.
@@ -177,7 +182,7 @@ class CombatPulse(
         }
         if (entity is Player) {
             val p = entity
-            if (!p.attributes.containsKey("keepDialogueAlive")) {
+            if (!keepsOpen(p)) {
                 p.interfaceManager.close()
                 p.interfaceManager.closeChatbox()
             }
@@ -187,7 +192,7 @@ class CombatPulse(
                 entity.skullManager.checkSkull(victim)
             }
             if (entity is Player) content.item.PvpRules.fought(entity, victim) // academy: the rejuvenation pool waits a minute after a fight with a player
-            if (!victim.getAttributes().containsKey("keepDialogueAlive")) {
+            if (!keepsOpen(victim)) {
                 victim.interfaceManager.closeChatbox()
                 victim.interfaceManager.close()
             }

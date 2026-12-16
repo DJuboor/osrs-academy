@@ -46,7 +46,10 @@ public final class BarrowsPuzzle extends ComponentPlugin {
 	/**
 	 * The puzzle component.
 	 */
-	private static final Component COMPONENT = new Component(25);
+	/** The puzzle's interface. */
+	public static final int INTERFACE = 25;
+
+	private static final Component COMPONENT = new Component(INTERFACE);
 
 	/**
 	 * The question models.
