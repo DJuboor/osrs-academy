@@ -45,7 +45,7 @@ Every item's '''guide price''' was set to its value when the world's values were
 * a trade counts only at a price within 0.8 to 1.25 times the current guide;
 * both accounts need an hour of play, and two accounts that traded that item with each other in the last hour don't count again;
 * a guide ends a day at most 5% (at least 1 coin) from where it began it.
-The bots' own trades don't count, and their stock sells at the guide, so they don't move it. The bots always pay under the guide and charge at or over it, so buying from them to sell back loses. Every item's starting guide and the bots' prices are listed on the [[Grand Exchange Database]].
+The bots' own trades don't count, and their stock sells at the guide, so they don't move it. A shop's goods never have a guide over the shop's price. The bots always pay under the guide and charge at or over it, so buying from them to sell back loses. Every item's starting guide and the bots' prices are listed on the [[Grand Exchange Database]].
 
 == Where the bots' stock comes from ==
 What they buy from players. Scripted bots also gather and sell: coal, raw lobsters and sharks, magic logs, bow strings, cannonballs, pure essence, cowhides and the drops of their slayer and dragon trips. So common skilling goods are usually there, at the guide.

@@ -8,11 +8,15 @@ import core.game.node.entity.player.Player
  * trade or a stake won from a bot, a bot's loot, pickpocketing, a clue casket, the starting coins), [outOf] at a sink (a
  * shop or the bots selling, a trade or stake lost to a bot, the GE tax, repairs, servants, the Tool Leprechaun's gear).
  * Coins passing between people (trades, the GE between two people, stakes) are neither. A scripted bot's (an artificial account's) coins are not counted. `/api/world` shows the hour so far, the last full hour and the last day ([view]); each hour's totals
- * also go to the log as one line, so a week can be read back after restarts.
+ * also go to the log as one line and to data/logs/live/coins.jsonl ([FILE]), which outlives the world's container, so a
+ * week can be read back after restarts and ships.
  */
 object CoinFlow {
     private const val HOUR_MS = 3_600_000L
     private const val KEEP = 24
+    /** Each closed hour as one JSON line: {"start", "in", "out", "inBy", "outBy"}, kept to [MAX_BYTES] (then one older file). */
+    private val FILE = java.io.File("data/logs/live/coins.jsonl")
+    private const val MAX_BYTES = 8L shl 20
 
     class Hour(val start: Long) {
         val inBy = HashMap<String, Long>()
@@ -80,8 +84,14 @@ object CoinFlow {
         val hour = hourOf(now())
         if (hour == current.start) return
         val done = current
-        if (done.inBy.isNotEmpty() || done.outBy.isNotEmpty())
+        if (done.inBy.isNotEmpty() || done.outBy.isNotEmpty()) {
             core.api.log(this::class.java, core.tools.Log.INFO, "coins hour ${done.start}: in ${done.coinsIn} out ${done.coinsOut} in-by ${done.inBy.toSortedMap()} out-by ${done.outBy.toSortedMap()}")
+            try {
+                FILE.parentFile.mkdirs()
+                if (FILE.length() > MAX_BYTES) FILE.renameTo(java.io.File(FILE.parentFile, "coins.1.jsonl"))
+                FILE.appendText(org.json.simple.JSONValue.toJSONString(done.view() - "net") + "\n")
+            } catch (e: Exception) { core.api.log(this::class.java, core.tools.Log.ERR, "coins hour: ${e.message}") }
+        }
         past.addLast(done)
         while (past.size > KEEP) past.removeFirst()
         current = Hour(hour)

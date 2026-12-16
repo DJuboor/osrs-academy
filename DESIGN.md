@@ -43,7 +43,8 @@ Each rule is a test a change must pass. "Preset" means `server/data/academy/pres
     guide: nothing a person sold leaves the market. A new offer meets the book best price first; at one price a
     person's offer is met before a resident's, and a resident's before the bots'.
 - **E3 Guides can't be steered.** A trade moves a guide only if its price is inside the bots' band around the current
-  guide, and by a bounded step. Two accounts passing an item back and forth change nothing.
+  guide, and by a bounded step. Two accounts passing an item back and forth change nothing. A shop's good never has a
+  guide over its store price.
 - **E4 One world budget.** Every bot payout draws from a world-wide hourly budget per item as well as the per-account
   cap. Caps survive a restart. New accounts are not new money.
 - **E5 Shops behave like shops.** A general store pays less as it holds more and never more than low alchemy; no
