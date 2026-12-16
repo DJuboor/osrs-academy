@@ -260,6 +260,9 @@ public final class InterfaceManager {
 	 * Closes the chatbox interface.
 	 */
 	public void closeChatbox() {
+		// A menu closed unanswered (a hit, a step, another window) takes its answer with it: a queued option action left
+		// behind would answer the next menu, the way a boss door's "public room" once sent a player into another boss's lair.
+		if (player.getDialogueInterpreter().getDialogue() == null) player.getDialogueInterpreter().getActions().clear();
 		if (chatbox != null && chatbox.getId() != DEFAULT_CHATBOX) {
 			if (close(chatbox)) {
 				openChatbox(DEFAULT_CHATBOX);

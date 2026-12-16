@@ -337,8 +337,9 @@ object PacketProcessor {
                 player.debug("Slot: ${pkt.slot}")
                 player.debug("------------------------")
                 if (player.dialogueInterpreter.dialogue == null) {
+                    val action = player.dialogueInterpreter.actions.removeFirstOrNull() // taken before the close, which drops what is left
                     player.interfaceManager.closeChatbox()
-                    player.dialogueInterpreter.actions.removeFirstOrNull()?.handle(player, pkt.child)
+                    action?.handle(player, pkt.child)
                     val component = player.interfaceManager.getComponent(pkt.iface) ?: return
                     if (!InterfaceListeners.run(player, component, pkt.opcode, pkt.child, pkt.slot, -1))
                         component.plugin?.handle(player, component, pkt.opcode, pkt.child, pkt.slot, -1)

@@ -50,6 +50,19 @@ class BossInstancesTest {
         for (p in ps) { c.enter(p); p.communication.clan = c }
     }
 
+    @Test fun aDoorsQuestionClosedByAHitLeavesNoAnswerForTheNextDoor() {
+        val p = person("door_hit", BossInstances.room("kq").outside)
+        var kq = false; var corp = false
+        BossInstances.door(p, BossInstances.room("kq")) { kq = true }
+        p.interfaceManager.closeChatbox() // a Kalphite's hit closes the question, as CombatPulse does
+        p.location = BossInstances.room("corp").outside
+        BossInstances.door(p, BossInstances.room("corp")) { corp = true }
+        answer(p, 0)
+        assertTrue(corp, "the public room of the door asked last")
+        assertFalse(kq, "not the Kalphite Queen's, whose question the hit closed")
+        assertTrue(p.dialogueInterpreter.actions.isEmpty())
+    }
+
     @Test fun anInstanceIsBoughtAtTheDoorWithItsBossInsideAndChargedOnce() {
         val room = BossInstances.room("kbd")
         val owner = person("inst_owner")
