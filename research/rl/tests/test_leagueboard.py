@@ -305,6 +305,27 @@ def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_
     assert json.loads((tmp_path / "row" / "headline.json").read_text()) == doc
 
 
+def test_a_teacher_bot_is_scored_on_the_checkpoints_scale_as_a_trusted_bot(tmp_path, monkeypatch):
+    # Given a teacher's bot.py in a checkpoint's place
+    from rs_rl import grade as g
+    bench = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
+    seen = []
+
+    def play_panel(task, panel, seeds, threads, kits=None):
+        return {"baseline": {p.name: [1, 1, 0] for p in panel[1:]}}, {"scores": {p.name: [0.5] for p in panel}}
+
+    def play_against(task, bot, panel, seeds, threads, panel_raw, kits=None):
+        seen.append((type(bot), bot.name, bot.bot.__name__))
+        return {"policy": {"baseline": [2, 0, 0]}}, {"scores": {"policy": [1.0]}}
+    monkeypatch.setattr(g, "play_panel", play_panel)
+    monkeypatch.setattr(g, "play_against", play_against)
+    # When it is scored
+    doc = lb.score(str(bench / "zuk" / "teacher.py"), bench, tmp_path / "row", ["zuk"], cache=tmp_path / "panel")
+    # Then it plays as a trusted bot in this process (no checkpoint load) and rates above the baseline it beat
+    assert seen == [(g.Local, "policy", "Bot")]
+    assert doc["tasks"]["zuk"]["rating"] > 1000
+
+
 def test_a_row_added_to_the_board_plays_its_own_games_alone_the_rest_kept(tmp_path, monkeypatch):
     # Given a match task and a score task, each game's result decided by the players' names
     from rs_rl import grade as g

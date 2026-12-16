@@ -40,7 +40,7 @@ from typing import Any
 import numpy as np
 
 from . import grade as g
-from .botview import TASKS, bench_tasks
+from .botview import TASKS, bench_tasks, load_bot, schema_of
 from .trading import TASKS as MARKET
 
 log = logging.getLogger("rs_rl.leagueboard")
@@ -496,12 +496,13 @@ def panel_games(task: str, tasks_dir: pathlib.Path, seeds: dict, sha: str, threa
 def score_task(task: str, checkpoint: str, tasks_dir: pathlib.Path, seeds_path: pathlib.Path, threads: int = 4, device: str = "cuda",
                cap: float = 0.1, cache: pathlib.Path | None = None) -> dict:
     """[checkpoint] against [task]'s panel on the seeds at [seeds_path]: its rating with a 95% interval, the panel's
-    ratings held (grade's fit), 0 where it does not play the task."""
+    ratings held (grade's fit), 0 where it does not play the task. A bot.py in its place (one of our scripted teachers)
+    is played as a trusted bot and rated on the same scale."""
     t0 = time.monotonic()
     seeds, sha = g.seeds_of(seeds_path)
     cell: dict[str, Any] = {"checkpoint": str(checkpoint), "seeds": g.n_seeds(seeds), "seeds_sha256": sha,
                             "panel": panel_key(task, tasks_dir.resolve(), sha)}
-    policy = g.Policy("policy", checkpoint, task, device, cap)
+    policy = g.Local("policy", load_bot(checkpoint), schema_of(task)) if str(checkpoint).endswith(".py") else g.Policy("policy", checkpoint, task, device, cap)
     if policy.failed:
         return cell | {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": policy.failed, "seconds": round(time.monotonic() - t0, 1)}
     panel, games = panel_games(task, tasks_dir.resolve(), seeds, sha, threads, cache)
