@@ -3,8 +3,9 @@ package rt4;
 /**
  * academy: bank presets (the server's content.interfaces.BankPresets), as six tabs down the bank's left side, beside the grid: the bank's own top tabs
  * (sprites 1421, and 1419 for the selected one) turned on their side, one per preset, an empty one showing the top
- * row's "+" (1435). They stand just inside the window's frame, under the bank's top tabs, and the item grid moves right
- * of them.
+ * row's "+" (1435). Resizable mode hangs them outside the window against its left frame, with the game showing in the
+ * gaps between them, and the selected one opens through the frame into the window; fixed mode has no room outside, so
+ * they stand just inside the frame, under the bank's top tabs, and the item grid moves right of them.
  *
  * A tab's left click shows its preset in place of the grid, tabs and button bar (the world sends the preset as the
  * inventories INV_WORN, INV_INVENTORY, INV_FAMILIAR and INV_POUCH): worn items as OSRS's worn-equipment screen (its
@@ -50,13 +51,17 @@ public final class AcademyBankPresets {
 	private static final int TOP_TAB = 1421, TOP_TAB_SELECTED = 1419, PLUS = 1435;
 	// window geometry (762's root): the frame's inner edge at x 20, the content under the title band from y 42, the top
 	// tabs' line at 82 (the grid under it), the bottom band at 319; the rule over the bar at AcademyBank.RULE_Y
-	static final int INNER_X = 20, GRID_TOP = 82;
+	static final int INNER_X = 20, GRID_TOP = 82, FRAME_X = 13; // the frame's outer line at FRAME_X
 	private static final int RIGHT_X = 493, TOP_Y = 42, BOTTOM_Y = 319;
 	// the tabs, OSRS's side tabs' size (40 x 40, a whole item icon inside, 1 px apart): the top tab turned on its side, its
 	// bottom rule standing as the line between the tabs and the content; shorter where the column has no room for six
 	static final int IN_DEPTH = 40, TAB_LEN = 40, IN_GAP = 1;
+	/** Resizable: the root stands this far right in its area, the tabs hanging in it outside the frame (AcademyBank.move). */
+	static final int OUTSIDE = 24;
+	// outside: tabs 35 deep (the top tab less its bottom rule) and the selected one 7 more, through the frame; 32 long, 3 apart
+	static final int OUT_DEPTH = 35, OUT_LEN = 32, OUT_GAP = 3;
 	// faces made here (sprites 29702-29719): side tabs, the selected ones in each backing's colour, slots, field, buttons
-	private static final int FACE_IN = 29702, FACE_IN_SEL = 29703, FACE_SLOT = 29704, FACE_FIELD = 29705, FACE_FIELD_FIXED = 29706,
+	private static final int FACE_OUT = 29700, FACE_OUT_SEL = 29701, FACE_IN = 29702, FACE_IN_SEL = 29703, FACE_SLOT = 29704, FACE_FIELD = 29705, FACE_FIELD_FIXED = 29706,
 		FACE_BUTTON = 29707, FACE_CANCEL = 29708, FACE_WORN_PARTIAL = 29709, TINT_STEP = 10, FACE_SHORT = 31200, FACE_PARTIAL = 31201;
 	private static final int SHORT_FILL = 0x6a1c14; // a slot's red when there's none of its item to load
 	private static final int PARTIAL_FILL = 0x6a4a14; // its orange when there's some, too few for the saved amount
@@ -273,18 +278,20 @@ public final class AcademyBankPresets {
 		}
 		Component[] all = ui.all;
 		Component root = all[ROOT], grid = all[GRID], search = all[SEARCH_GRID];
-		faces(tabs(root.baseHeight - 334)[0][3]);
+		faces(tabs(false, root.baseHeight - 334)[0][3]);
 		if (gridX < 0) {
 			gridX = grid.baseX;
 			gridW = grid.baseWidth;
 			searchX = search.baseX;
 			searchW = search.baseWidth;
 		}
-		boolean on = on();
+		boolean on = on(), outside = on && resizable(), inside = on && !outside;
+		root.x = root.baseX = outside ? OUTSIDE : 0;
+		reach = outside ? OUTSIDE : 0;
 		strip.hidden = !on;
-		// the grid starts right of the strip (the strip stands under the bank's top tabs, beside the grid); resizable
-		// mode's wider window (AcademyBank.wide) makes it wider
-		int shift = on ? IN_DEPTH : 0, wide = AcademyBank.wide;
+		// fixed mode: the grid starts right of the strip (the strip stands under the bank's top tabs, beside the grid);
+		// resizable mode's wider window (AcademyBank.wide) makes it wider
+		int shift = inside ? IN_DEPTH : 0, wide = AcademyBank.wide;
 		grid.x = grid.baseX = gridX + shift;
 		grid.width = grid.baseWidth = gridW - shift + wide;
 		search.x = search.baseX = searchX + shift;
@@ -297,7 +304,7 @@ public final class AcademyBankPresets {
 			return;
 		}
 		int grow = root.baseHeight - 334, bottom = BOTTOM_Y + grow;
-		strip(all, grow);
+		strip(all, outside, grow);
 		// the preview and the picker: the content right of the strip, from under the title band to the bottom band
 		// one backing over the whole content, under the strip too, which stands on it; its contents right of the strip
 		int px = INNER_X, pw = RIGHT_X + AcademyBank.wide - px, ph = bottom - TOP_Y;
@@ -326,30 +333,55 @@ public final class AcademyBankPresets {
 		}
 	}
 
+	static boolean resizable() {
+		return InterfaceList.topLevelInterface == 746;
+	}
+
+	/** How far the bank's area widens left for the strip: resizable mode only (AcademyBank.move). */
+	static int outside() {
+		return on() && resizable() ? OUTSIDE : 0;
+	}
+
+	/** How far left of the bank's root its children draw and take clicks (Cs1ScriptRunner, InterfaceList): the strip. */
+	static int reach;
+
+	/** How far left of [c] its children draw: [reach] for the bank's root, else 0. */
+	static int reach(Component c) {
+		return c.id == (BANK << 16 | ROOT) ? reach : 0;
+	}
+
 	/**
-	 * Each tab's {x, y, depth, length} in the window's root: down the frame's left column from just under the top tabs'
-	 * line, TAB_LEN long, or as long as six fit above the rule over the bar (a bank [grow] px taller has more room).
+	 * Each tab's {x, y, depth, length} in the strip, outside the frame or inside it. Outside: down from the bank's top
+	 * tabs' line, against the frame's outer line. Inside: down the frame's left column from just under the top tabs' line,
+	 * TAB_LEN long, or as long as six fit above the rule over the bar (a bank [grow] px taller has more room).
 	 */
-	static int[][] tabs(int grow) {
-		int top = GRID_TOP + 1, len = Math.min(TAB_LEN, (AcademyBank.RULE_Y + grow - top - (COUNT - 1) * IN_GAP) / COUNT);
+	static int[][] tabs(boolean outside, int grow) {
 		int[][] out = new int[COUNT][];
+		if (outside) {
+			for (int i = 0; i < COUNT; i++) {
+				out[i] = new int[] {OUTSIDE + FRAME_X - OUT_DEPTH, GRID_TOP - 1 + i * (OUT_LEN + OUT_GAP), OUT_DEPTH, OUT_LEN};
+			}
+			return out;
+		}
+		int top = GRID_TOP + 1, len = Math.min(TAB_LEN, (AcademyBank.RULE_Y + grow - top - (COUNT - 1) * IN_GAP) / COUNT);
 		for (int i = 0; i < COUNT; i++) {
 			out[i] = new int[] {INNER_X, top + i * (len + IN_GAP), IN_DEPTH, len};
 		}
 		return out;
 	}
 
-	/** The tabs: their faces, icons and ops, inside the frame. */
-	private static void strip(Component[] all, int grow) {
-		int[][] at = tabs(grow);
-		int depth = IN_DEPTH, len = at[0][3], x0 = INNER_X;
-		strip.x = strip.baseX = 0;
+	/** The tabs: their faces, icons and ops, outside the frame or inside it. */
+	private static void strip(Component[] all, boolean outside, int grow) {
+		int[][] at = tabs(outside, grow);
+		int depth = at[0][2], len = at[0][3], x0 = at[0][0];
+		strip.x = strip.baseX = outside ? -OUTSIDE : 0; // the root's own: outside, it reaches left of the root
 		strip.y = strip.baseY = 0;
-		strip.width = strip.baseWidth = INNER_X + IN_DEPTH;
+		strip.width = strip.baseWidth = OUTSIDE + INNER_X + IN_DEPTH;
 		strip.height = strip.baseHeight = 334 + grow;
-		// the rule between the tabs and the content, from the top tabs' line down to the bar
+		// fixed mode: the rule between the tabs and the content, from the top tabs' line down to the bar
 		for (int k = 0; k < 3; k++) {
 			Component r = rules[k];
+			r.hidden = outside;
 			r.x = r.baseX = INNER_X + IN_DEPTH - 3 + k;
 			r.y = r.baseY = GRID_TOP;
 			r.width = r.baseWidth = 1;
@@ -360,10 +392,10 @@ public final class AcademyBankPresets {
 			boolean saved = (flags & 1 << (i + 1)) != 0, sel = i == open;
 			int y = at[i][1];
 			Component face = faces[i], icon = icons[i], hit = hits[i];
-			face.spriteId = sel ? FACE_IN_SEL + TINT_STEP * tint : FACE_IN;
+			face.spriteId = outside ? (sel ? FACE_OUT_SEL + TINT_STEP * tint : FACE_OUT) : (sel ? FACE_IN_SEL + TINT_STEP * tint : FACE_IN);
 			face.x = face.baseX = hit.x = hit.baseX = x0;
 			face.y = face.baseY = hit.y = hit.baseY = y;
-			face.width = face.baseWidth = depth;
+			face.width = face.baseWidth = outside && sel ? OUT_DEPTH + INNER_X - FRAME_X : depth;
 			face.height = face.baseHeight = hit.height = hit.baseHeight = len;
 			hit.width = hit.baseWidth = depth;
 			int[] ic = saved ? icon(VarpDomain.varp[VARP_ICON + i]) : new int[] {-1, PLUS};
@@ -374,9 +406,13 @@ public final class AcademyBankPresets {
 			icon.hidden = ic[0] < 0 && ic[1] < 0;
 			// right of the tab's 4 px top edge (now its left), centred; an item whole (36 x 32) as OSRS's side tabs draw
 			// it, smaller in a shorter tab; a skill or boss sprite square, the "+" on its own 36 x 32 canvas
+			// outside: items at 36:32 as wide as the tab holds, the "+" on its own 36 x 32 canvas
 			int iw, ih;
 			if (ic[1] >= 0 && ic[1] != PLUS) {
 				iw = ih = Math.min(26, len - 6);
+			} else if (outside && ic[1] != PLUS) {
+				ih = Math.min(32, len - 6);
+				iw = Math.min(depth - 7, ih * 36 / 32);
 			} else {
 				ih = Math.min(32, len - 4);
 				iw = ih * 36 / 32;
@@ -662,7 +698,7 @@ public final class AcademyBankPresets {
 		}
 		int fw = pw - 16 - CANCEL_W - 8;
 		field.width = field.baseWidth = fw;
-		field.spriteId = AcademyBank.wide > 0 ? FACE_FIELD : FACE_FIELD_FIXED;
+		field.spriteId = inset > 0 ? FACE_FIELD_FIXED : FACE_FIELD; // fixed mode: right of the tabs
 		fieldText.width = fieldText.baseWidth = fw - 12;
 		boolean blink = client.loop / 20 % 2 == 0;
 		fieldText.text = JagString.of(query.length() == 0 ? "<col=8f8573>" + (pickingTab() > 0 ? "Search this tab's items" : "Search items, skills and bosses") : query + (blink ? "*" : ""));
@@ -941,14 +977,16 @@ public final class AcademyBankPresets {
 		}
 		for (int t = 0; t < BACKINGS.length; t++) {
 			int fill = BACKINGS[t];
-			AcademyOsrsUi.face(FACE_IN_SEL + TINT_STEP * t, IN_DEPTH, len, s -> blitSide(s, tab(TOP_TAB_SELECTED, len, IN_DEPTH, fill)));
+			AcademyOsrsUi.face(FACE_OUT_SEL + TINT_STEP * t, OUT_DEPTH + INNER_X - FRAME_X, OUT_LEN, s -> blitSide(s, tab(TOP_TAB_SELECTED, OUT_LEN, OUT_DEPTH, INNER_X - FRAME_X, fill)));
+			AcademyOsrsUi.face(FACE_IN_SEL + TINT_STEP * t, IN_DEPTH, len, s -> blitSide(s, tab(TOP_TAB_SELECTED, len, IN_DEPTH, 0, fill)));
 			AcademyOsrsUi.face(FACE_SLOT + TINT_STEP * t, SLOT_W, SLOT_H, s -> slotFace(s, fill));
 		}
 		AcademyOsrsUi.face(FACE_SHORT, SLOT_W, SLOT_H, s -> slotFace(s, SHORT_FILL));
 		AcademyOsrsUi.face(FACE_PARTIAL, SLOT_W, SLOT_H, s -> slotFace(s, PARTIAL_FILL));
 		AcademyOsrsUi.face(FACE_WORN_PARTIAL, 36, 36, s -> orange(s, AcademyOsrsUi.piece(FACE)));
-		AcademyOsrsUi.face(FACE_IN, IN_DEPTH, len, s -> blitSide(s, tab(TOP_TAB, len, IN_DEPTH, -1)));
-		AcademyOsrsUi.face(FACE_FIELD, RIGHT_X + AcademyBank.WIDE - INNER_X - IN_DEPTH - 16 - CANCEL_W - 8, SEARCH_H, AcademyBankPresets::field); // resizable: the wider window
+		AcademyOsrsUi.face(FACE_OUT, OUT_DEPTH, OUT_LEN, s -> blitSide(s, tab(TOP_TAB, OUT_LEN, OUT_DEPTH, 0, -1)));
+		AcademyOsrsUi.face(FACE_IN, IN_DEPTH, len, s -> blitSide(s, tab(TOP_TAB, len, IN_DEPTH, 0, -1)));
+		AcademyOsrsUi.face(FACE_FIELD, RIGHT_X + AcademyBank.WIDE - INNER_X - 16 - CANCEL_W - 8, SEARCH_H, AcademyBankPresets::field); // resizable: the wider window
 		AcademyOsrsUi.face(FACE_FIELD_FIXED, RIGHT_X - INNER_X - IN_DEPTH - 16 - CANCEL_W - 8, SEARCH_H, AcademyBankPresets::field);
 		AcademyOsrsUi.face(FACE_BUTTON, WORN_W, BUTTON_H, s -> AcademyOsrsUi.nine(s, new int[] {1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149}, 0));
 		AcademyOsrsUi.face(FACE_CANCEL, CANCEL_W, BUTTON_H, s -> AcademyOsrsUi.nine(s, new int[] {1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149}, 0));
@@ -1004,18 +1042,19 @@ public final class AcademyBankPresets {
 	/**
 	 * A top tab (cache sprite id) made a side tab: its 38 drawn rows (10 to 47), cut to len along the row (the left 10
 	 * and right 12 columns kept whole, the middle's columns between them) and set to depth across (its top 10 rows and
-	 * bottom 10 kept whole, the plain middle rows between them); turned a quarter left, so its top faces left and its
-	 * bottom faces the window. Its fill (the bank's 3a342c) becomes fill, unless fill is -1. Returns depth wide by len
-	 * tall pixels.
+	 * bottom 10 kept whole, the plain middle rows between them), or, shallower than its 38 rows, its top depth rows;
+	 * then extend rows more of its last row (through the frame); turned a quarter left, so its top faces left and its
+	 * bottom faces the window. Its fill (the bank's 3a342c) becomes fill, unless fill is -1. Returns depth + extend wide
+	 * by len tall pixels.
 	 */
-	static int[] tab(int sprite, int len, int depth, int fill) {
+	static int[] tab(int sprite, int len, int depth, int extend, int fill) {
 		int[] canvas = canvas(sprite);
-		int w = depth;
+		int w = depth + extend;
 		int[] out = new int[w * len];
 		for (int a = 0; a < len; a++) { // along the tab: the source column
 			int sx = a < 10 ? a : a >= len - 12 ? 48 - (len - a) : 10 + (a - 10) % Math.max(1, 48 - 22);
 			for (int d = 0; d < w; d++) { // across: the source row
-				int sy = d < 10 ? 10 + d : d >= depth - 10 ? 47 - (depth - 1 - d) : 20 + (d - 10) % 18;
+				int sy = depth < 38 ? 10 + Math.min(d, depth - 1) : d < 10 ? 10 + d : d >= depth - 10 ? 47 - (depth - 1 - d) : 20 + (d - 10) % 18;
 				int v = canvas[sy * 48 + sx];
 				if (fill >= 0 && v == CONTENT) {
 					v = fill;

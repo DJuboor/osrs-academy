@@ -365,6 +365,7 @@ public class Cs1ScriptRunner {
 					} else {
 						drawTop = componentY > clipTop ? componentY : clipTop;
 						drawLeft = clipLeft < componentX ? componentX : clipLeft;
+						drawLeft = Math.max(clipLeft, drawLeft - AcademyBankPresets.reach(component)); // academy: the bank's preset tabs left of its root
 						temp1 = component.width + componentX;
 						temp2 = componentY + component.height;
 						if (component.type == 9) {

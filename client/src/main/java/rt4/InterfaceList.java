@@ -699,6 +699,7 @@ public class InterfaceList {
 						compBottom++;
 					}
 					left = absX > clipLeft ? absX : clipLeft;
+					left = Math.max(clipLeft, left - AcademyBankPresets.reach(component)); // academy: the bank's preset tabs left of its root
 					top = absY > clipTop ? absY : clipTop;
 					right = compRight < clipRight ? compRight : clipRight;
 					bottom = compBottom < clipBottom ? compBottom : clipBottom;

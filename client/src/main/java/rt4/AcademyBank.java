@@ -464,8 +464,10 @@ public final class AcademyBank {
 		// the title band stays on the canvas
 		offsetX = Math.max(-layoutX - 400, Math.min(GameShell.canvasWidth - layoutX - 120, offsetX));
 		offsetY = Math.max(-layoutY - 18, Math.min(GameShell.canvasHeight - layoutY - 60, offsetY));
-		area.x = setX = layoutX + offsetX - wide / 2; // the wider window centred where 530's was: clear of the side panel
-		area.width = setW = layoutW + wide; // the wider window (option C)
+		int out = AcademyBankPresets.outside(); // the preset tabs outside the window, on its left: the window moves right as much
+		offsetX = Math.max(offsetX, out + wide / 2 - layoutX); // the window placed so they stay on the canvas
+		area.x = setX = layoutX + offsetX - out - wide / 2; // the wider window centred where 530's was: clear of the side panel
+		area.width = setW = layoutW + out + wide; // the wider window (option C)
 		area.y = setY = layoutY + offsetY;
 		// down to the canvas's bottom, or to the chat box's top when the bank is over it (the chat draws on top)
 		int bottom = GameShell.canvasHeight - 4;

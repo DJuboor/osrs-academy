@@ -138,11 +138,27 @@ public class AcademyBankPresetsTest {
 		}
 	}
 
-	/** Like OSRS's side tabs: inside the frame's left column, from just under the top tabs down, each at most 40 long. */
+	/** Resizable: the tabs hang left of the root's frame, against its outer line, inside the strip's reach left of the
+	 *  root, from the top tabs' line down; the grid keeps its place. */
+	@Test
+	public void resizableTabsHangOffTheFramesLeftEdge() {
+		int[][] tabs = AcademyBankPresets.tabs(true, 0);
+		int strip = -AcademyBankPresets.OUTSIDE; // the strip's x in the root
+		assertEquals(AcademyBankPresets.GRID_TOP - 1, tabs[0][1]);
+		for (int[] t : tabs) {
+			assertEquals("against the frame's outer line", AcademyBankPresets.FRAME_X, strip + t[0] + t[2]);
+			assertTrue("on the canvas when the root is", strip + t[0] >= -AcademyBankPresets.OUTSIDE);
+		}
+		for (int i = 1; i < tabs.length; i++) {
+			assertTrue("apart", tabs[i][1] >= tabs[i - 1][1] + tabs[i - 1][3]);
+		}
+	}
+
+	/** Fixed mode: inside the frame's left column, from just under the top tabs down, each at most 40 long. */
 	@Test
 	public void theTabsRunDownTheFramesLeftColumnFromUnderTheTopTabs() {
 		for (int grow : new int[] {0, 60, 300}) {
-			int[][] tabs = AcademyBankPresets.tabs(grow);
+			int[][] tabs = AcademyBankPresets.tabs(false, grow);
 			assertEquals(AcademyBankPresets.GRID_TOP + 1, tabs[0][1]);
 			for (int[] t : tabs) {
 				assertEquals(AcademyBankPresets.INNER_X, t[0]);
@@ -152,7 +168,7 @@ public class AcademyBankPresetsTest {
 			int[] last = tabs[AcademyBankPresets.COUNT - 1];
 			assertTrue("grow " + grow + ": above the bar", last[1] + last[3] <= AcademyBank.RULE_Y + grow);
 		}
-		assertEquals("room for their whole length", AcademyBankPresets.TAB_LEN, AcademyBankPresets.tabs(60)[0][3]);
+		assertEquals("room for their whole length", AcademyBankPresets.TAB_LEN, AcademyBankPresets.tabs(false, 60)[0][3]);
 	}
 
 	/** A preset's preview fills 530's window (473 x 277 inside its frame) beside the tabs, with a margin each side: the
