@@ -433,11 +433,11 @@ table.ld-table tr.ref td { color: var(--cyan); }
    name lines up; a card's one-line ask and the rest of its task in its hover card. The Economy's four (one test) have an
    orange edge. A phone takes two a row with the ask under the name. */
 .lg-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
-.lg-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px; }
+.lg-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 104px repeat(6, minmax(0, 1fr)); gap: 4px 6px; }
 .lg-cards li { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; margin: 0; padding: 0 8px;
     background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(0, 0, 0, 0.45); border-radius: 4px; }
-.lg-cards li.eco { border-color: #a35f1c; }
-.lg-cards li.lg-group { background: none; border: 0; padding: 0 2px; color: var(--yellow); white-space: nowrap; }
+.lg-cards li.lg-group { grid-column: 1; background: none; border: 0; padding: 0 2px; color: var(--orange); white-space: nowrap; }
+.lg-cards li.lg-group small { color: var(--dim); font-size: inherit; }
 .lg-cards img { width: 24px; height: 22px; flex: none; object-fit: scale-down; image-rendering: pixelated; }
 .lg-cards b { font-weight: normal; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .lg-cards span.dim { display: none; font-family: RuneScapeSmall, RuneScape, sans-serif; font-size: 16px; }
@@ -447,6 +447,7 @@ table.ld-table tr.ref td { color: var(--cyan); }
 .lg-play:hover::after { color: var(--yellow); }
 @media (max-width: 1100px) {
     .lg-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lg-cards li.lg-group { grid-column: 1 / -1; height: 24px; margin-top: 4px; }
 }
 @media (max-width: 760px) {
     .lg-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -474,9 +475,9 @@ a.tr-chip:hover { color: var(--yellow); }
 .tr-chip.on { border: 2px solid var(--yellow); padding: 1px 7px; }
 .tr-chip.none { color: var(--dim); background: none; border-style: dashed; }
 .tr-body { display: flex; gap: 16px; align-items: flex-start; margin-top: 12px; }
-.tr-rail { flex: 0 0 76px; display: flex; flex-direction: column; gap: 3px; }
+.tr-rail { flex: 0 0 36px; display: flex; flex-direction: column; gap: 10px; }
 .tr-group { color: var(--dim); font-family: RuneScapeSmall, RuneScape, sans-serif; font-size: 16px; white-space: nowrap; }
-.tr-icons { display: grid; grid-template-columns: repeat(2, 36px); gap: 4px; margin-bottom: 4px; }
+.tr-icons { display: grid; grid-template-columns: 36px; gap: 4px; }
 .tr-task { display: grid; place-items: center; height: 31px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(0, 0, 0, 0.5); border-radius: 4px; }
 .tr-task img { width: 26px; height: 23px; object-fit: scale-down; image-rendering: pixelated; }
 .tr-task.on { border: 2px solid var(--yellow); background: rgba(255, 255, 0, 0.12); }

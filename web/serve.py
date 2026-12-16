@@ -1602,15 +1602,14 @@ def task_cards(world: int) -> str:
     (a trading task plays in the market's port: no replay), six a row on a desktop, two on a phone."""
     e, trading = html.escape, trading_tasks()
     play = lambda key, name: "" if key in trading else f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays"></a>'  # noqa: E731
+    short = {"duel-kits": "Fixed-kit Duel", "duel-byok": "Free-kit Duel"}  # a card's one line; the hover card has the full name
     card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="24" height="22">'
-                                        f'<b>{e(name)}</b><span class="dim">{e(what)}</span>{play(key, name)}</li>')
-    # one flat grid, six cards a row: a group's name is a cell before its cards (the Economy's, four tasks in one test, is
-    # the card edges' orange and the panel's note, so the twenty cards and four names fill four rows)
+                                        f'<b>{e(short.get(key, name))}</b><span class="dim">{e(what)}</span>{play(key, name)}</li>')
+    # a row a group: its name in the left column, its cards in the six columns beside it, so every row lines up
     cells = []
     for g, tasks in TASK_GROUPS:
-        if g != ECONOMY:
-            cells.append(f'<li class="lg-group">{e(g)}</li>')
-        cells += [card(*t).replace("<li ", '<li class="eco" ', 1) if g == ECONOMY else card(*t) for t in tasks]
+        cells.append(f'<li class="lg-group">{e(g)}{"<small> · 1 test</small>" if g == ECONOMY else ""}</li>')
+        cells += [card(*t) for t in tasks]
     return f'<ul class="lg-cards">{"".join(cells)}</ul>'
 
 
@@ -1727,7 +1726,7 @@ def trace_panel(board: dict, model: str, task: str, world: int) -> str:
             return f'<span class="tr-task off" title="{e(name)}: no trace">{img}</span>'
         on = ' on" aria-current="true' if t == task else ""
         return f'<a class="tr-task{on}" href="{e(link(model, t))}" data-tr aria-label="{e(name)}" title="{e(name)}">{img}</a>'
-    rail = "".join(f'<span class="tr-group">{e(g)}</span><div class="tr-icons">{"".join(icon(t[0]) for t in ts)}</div>' for g, ts in TASK_GROUPS)
+    rail = "".join(f'<div class="tr-icons">{"".join(icon(t[0]) for t in ts)}</div>' for g, ts in TASK_GROUPS)  # one column, a group a block
     d = json.loads((TRACES / f"{job(r, task)}.json").read_text()) if r else None
     name = meta[task][1] if task in meta else task
     who = f' · {e(row_name(r, board))}{f" {e(d["effort"])}" if d and d.get("effort") else ""}' if r else ""

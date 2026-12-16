@@ -391,7 +391,7 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     assert '<a class="tr-chip down on" href="/bench?trace=claude-haiku-5-5&amp;task=jad#traces" data-tr aria-current="true">' in panel
     assert '<span class="tr-chip none">GPT-6.3 Astra</span>' in panel and panel.count("tr-chip none") == 1
     # And the rail is every task's icon in its group, the chosen one outlined, one without a trace not a link
-    assert panel.count('<img src="/sprite/task/') == 20 and [g for g, _ in serve.TASK_GROUPS] == re.findall(r'<span class="tr-group">([^<]+)</span>', panel)
+    assert panel.count('<img src="/sprite/task/') == 20 and panel.count('<div class="tr-icons">') == len(serve.TASK_GROUPS) and "tr-group" not in panel
     assert '<a class="tr-task on" aria-current="true" href="/bench?trace=claude-haiku-5-5&amp;task=jad#traces" data-tr aria-label="Fight Caves"' in panel
     assert '<span class="tr-task off" title="Inferno: no trace">' in panel
     # And beside them its measurements for the chart, its steps, cost and minutes, and its transcript in time order: the
@@ -451,17 +451,17 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     # And a card is the task's icon and name, one small row, the groups' names cells in the one grid of six columns; what the
     # task asks, how it is measured, partial credit and who it plays in its hover card; and it links the task's replays
     cards = serve.task_cards(6)
-    assert re.findall(r'<li class="lg-group">([^<]+)</li>', cards) == ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE"]
+    assert re.findall(r'<li class="lg-group">([^<]+)', cards) == ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE", "Economy"]
     assert ('<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b><span>Waves to Jad, faster for a kill</span>'
             '<span class="kv"><i>Measured</i><span>Jad kills, kill time, waves cleared</span></span>') in cards
     assert '</span><img src="/sprite/task/jad.png" alt="" width="24" height="22"><b>Fight Caves</b><span class="dim">waves to Jad, faster for a kill</span>' in cards
     css = (serve.HERE / "static" / "site.css").read_text()
-    assert "grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 6px; }" in css and ".lg-cards span.dim { display: none;" in css
+    assert "grid-template-columns: 104px repeat(6, minmax(0, 1fr)); gap: 4px 6px; }" in css and ".lg-cards span.dim { display: none;" in css
     assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
     assert "under 1M, 10M or unlimited; pure, zerker or main" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
     # And the trading tasks are one test, Economy: their cards edged, each its card, no replays to link
-    assert '<li class="eco" data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
+    assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
     assert "task=flip" not in cards and cards.count('class="lg-play"') == 16
     # And each task's card shows the task's own icon, one for every task
     assert '<img src="/sprite/task/zuk.png"' in cards
