@@ -12,6 +12,11 @@ default:
 test:
     uv run -q pytest -q
 
+# the map renderer's own tests (map/renderer/src/**/*.test.ts: a recorded replay's room and camera)
+test-map:
+    [ -d map/renderer/node_modules ] || (cd map/renderer && HUSKY=0 npm ci --legacy-peer-deps --no-audit --no-fund)
+    cd map/renderer && CI=true npx craco test --watchAll=false --silent
+
 # serve it here on config.yaml's worlds (http://localhost:7850); without SIGNUP_TOKEN the signup page gives the client's steps
 serve port="7850":
     uv run -q --script ../deploy/config.py web-config > "${TMPDIR:-/tmp}/web-config.json"
