@@ -167,14 +167,16 @@ The website mails password-reset links; until `mail:` names a sender the Forgot 
 `mail: {backend: smtp, host: ..., port: 587, from: ...}` for any SMTP server, `backend: log` for development, or with
 Amazon SES, once:
 
-1. `aws sesv2 create-email-identity --region us-east-1 --email-identity example.org` (and
-   `put-email-identity-mail-from-attributes ... --mail-from-domain mail.example.org`); `get-email-identity` gives three
-   DKIM tokens. DNS: a CNAME `<token>._domainkey` to `<token>.dkim.amazonses.com` each; MX `mail` to
-   `feedback-smtp.us-east-1.amazonses.com` (10); TXT `mail` `v=spf1 include:amazonses.com ~all`; TXT `_dmarc`
-   `v=DMARC1; p=quarantine; rua=mailto:<you>`.
-2. Out of SES's sandbox: `aws sesv2 put-account-details --production-access-enabled --mail-type TRANSACTIONAL ...`.
-3. SES's SMTP credentials into the host's `secrets.env` (`MAIL_USER`, `MAIL_PASSWORD`), then `mail: {backend: ses}`
-   and `just up`.
+1. `deploy/aws/aws-setup.sh ... --mail example.org --mail-host <the site's host>`: the domain's SES identity (DKIM, MAIL
+   FROM `mail.example.org`), a user that may only send as it, and its SMTP credentials straight into that host's
+   `secrets.env` (`MAIL_USER`, `MAIL_PASSWORD`). It prints the DNS records to add at the domain's DNS host (three DKIM
+   CNAMEs, `mail`'s MX and SPF, `_dmarc`) and whether SES is still in its sandbox.
+2. Out of SES's sandbox: `aws sesv2 put-account-details --production-access-enabled --mail-type TRANSACTIONAL ...`
+   (AWS answers within a day or so; in the sandbox SES mails only addresses verified in it).
+3. `mail: {backend: ses}` in config.yaml, and `just up`.
+
+The whole path (sign-up's confirmation, a reset by its link, the notices, deletion) runs the same against any SMTP
+server that wants STARTTLS and a login, as SES's endpoint does: `mail: {backend: smtp, host: ..., port: ...}`.
 
 A reset goes only to an address its owner confirmed; at most 5 mails a day to one address and 400 a day in all, confirmations apart at 3 and 100
 (`web/serve.py`); `aws-setup.sh` alarms on SES's bounce and complaint rates before AWS would pause sending.
