@@ -1010,24 +1010,20 @@ impl Fight {
         self.bench = if n > 1 { vec![b; n] } else { Vec::new() };
     }
 
-    /// Player `i` of the party into focus: `p` and its own state are its.
+    /// Player `i` of the party into focus: `p` and its own state are its. The one in focus goes to its bench slot and
+    /// i's comes out of its own, copied (the slot of the player in focus is never read: [Self::player] and the tape
+    /// read `p` for it).
     pub fn focus(&mut self, i: usize) {
         if i == self.me {
             return;
         }
         let me = self.me;
-        self.swap_bench(me);
-        self.swap_bench(i);
-        self.me = i;
-    }
-
-    fn swap_bench(&mut self, i: usize) {
-        let b = &mut self.bench[i];
-        macro_rules! sw {
-            ($($f:ident),*) => { $(std::mem::swap(&mut self.$f, &mut b.$f);)* };
+        macro_rules! out_in {
+            ($($f:ident),*) => { $(self.bench[me].$f = self.$f; self.$f = self.bench[i].$f;)* };
         }
-        sw!(p, packets, steps, ticks, done, returned, hp, form, downed, dealt_boss, taken_all, minion_kills, food, doses, ate_all, drank_all, respec, reattack, since, prayed, taken,
-            last_hp, ev, taken_by, prayed_by, casts, inc, ninc, door, second);
+        out_in!(p, packets, steps, ticks, done, returned, hp, form, downed, dealt_boss, taken_all, minion_kills, food, doses, ate_all, drank_all, respec, reattack, since, prayed,
+            taken, last_hp, ev, taken_by, prayed_by, casts, inc, ninc, door, second);
+        self.me = i;
     }
 
     /// Player `i` of the party, in focus or not.

@@ -30,6 +30,46 @@ pub struct Ground {
     /// tiles whose flags are set over the shared ones (Castle Wars' emptied stands and dropped standards): index, clip, projectile
     over: [(usize, i32, i32); 4],
     nover: usize,
+    /// each tile's open steps as the flags above give them: bit d set when DIR8[d] may be taken from it ([smart]'s)
+    moves: std::sync::Arc<[u8]>,
+    /// what steps reach from where (worked out when first asked)
+    reach: std::sync::OnceLock<std::sync::Arc<Reach>>,
+    /// these flags' own number, new with each change to them ([smart]'s routes are kept by it)
+    id: u64,
+}
+
+/// The tiles each tile reaches by steps ([Ground::reach]): each enterable tile's strongly connected set, and each set's
+/// reached sets as bits, `words` u64 a set.
+#[derive(Debug)]
+struct Reach {
+    set: Vec<u32>,
+    reached: Vec<u64>,
+    words: usize,
+}
+
+impl Reach {
+    /// The sets reached from tile k (a tile no step enters reaches those its steps enter).
+    fn from(&self, g: &Ground, k: usize) -> Vec<u64> {
+        if self.set[k] != u32::MAX {
+            let c = self.set[k] as usize;
+            return self.reached[c * self.words..(c + 1) * self.words].to_vec();
+        }
+        let h = g.y1 - g.y0;
+        let mut out = vec![0u64; self.words];
+        for d in (0..8).filter(|&d| g.moves[k] >> d & 1 != 0) {
+            let to = self.set[((k as i32 / h + DIR8[d].0) * h + k as i32 % h + DIR8[d].1) as usize] as usize;
+            for w in 0..self.words {
+                out[w] |= self.reached[to * self.words + w];
+            }
+        }
+        out
+    }
+}
+
+/// The next ground's id ([Ground::id]).
+fn fresh() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
 }
 
 impl Ground {
@@ -49,7 +89,9 @@ impl Ground {
     }
     /// A box of tiles' flags laid out column by column (x major), as `read` keeps them.
     pub fn new(x0: i32, x1: i32, y0: i32, y1: i32, clip: Vec<i32>, pclip: Vec<i32>) -> Ground {
-        Ground { align: (0, 0), x0, x1, y0, y1, clip: clip.into(), pclip: pclip.into(), over: [(usize::MAX, 0, 0); 4], nover: 0 }
+        let mut g = Ground { align: (0, 0), x0, x1, y0, y1, clip: clip.into(), pclip: pclip.into(), over: [(usize::MAX, 0, 0); 4], nover: 0, moves: Vec::new().into(), reach: Default::default(), id: fresh() };
+        g.moves = (x0..x1).flat_map(|x| (y0..y1).map(move |y| (x, y))).map(|(x, y)| g.steps(x, y)).collect();
+        g
     }
     /// This ground with up to four tiles' flags set to (x, y, clip, projectile), its other flags shared.
     pub fn with(&self, tiles: &[(i32, i32, i32, i32)]) -> Ground {
@@ -58,7 +100,105 @@ impl Ground {
         for (k, &(x, y, c, p)) in tiles.iter().enumerate() {
             g.over[k] = ((x - self.x0) as usize * (self.y1 - self.y0) as usize + (y - self.y0) as usize, c, p);
         }
+        for &(x, y, _, _) in tiles {
+            g.restep(x, y);
+        }
+        g.id = fresh();
         g
+    }
+    /// The steps DIR8 open from tile (x, y), as [smart] checks them.
+    fn steps(&self, x: i32, y: i32) -> u8 {
+        let mut m = 0;
+        for (d, dir) in DIR8.iter().enumerate() {
+            if dir.3.iter().all(|&(dx, dy, f)| self.clip(x + dx, y + dy) & f == 0) {
+                m |= 1 << d;
+            }
+        }
+        m
+    }
+    /// The open steps of the tiles beside (x, y) and its own worked out again after its flags changed.
+    fn restep(&mut self, x: i32, y: i32) {
+        if std::sync::Arc::get_mut(&mut self.moves).is_none() {
+            self.moves = self.moves.to_vec().into();
+        }
+        for (tx, ty) in (x - 1..=x + 1).flat_map(|tx| (y - 1..=y + 1).map(move |ty| (tx, ty))) {
+            if let Some(k) = self.at(tx, ty) {
+                let m = self.steps(tx, ty);
+                std::sync::Arc::get_mut(&mut self.moves).unwrap()[k] = m;
+            }
+        }
+        self.reach = Default::default();
+        self.id = fresh();
+    }
+    /// What steps reach on this ground: the enterable tiles' strongly connected sets (Tarjan's, numbered as they
+    /// complete, so a set reaches only itself and sets numbered before it) and the sets each reaches.
+    fn reach(&self) -> &Reach {
+        self.reach.get_or_init(|| {
+            let (h, n) = (self.y1 - self.y0, self.moves.len());
+            let next = |k: usize, d: usize| ((k as i32 / h + DIR8[d].0) * h + k as i32 % h + DIR8[d].1) as usize;
+            // a step only ever enters an enterable tile, so the sets are of those alone
+            let enterable: Vec<bool> = (0..n).map(|k| self.clip(self.x0 + k as i32 / h, self.y0 + k as i32 % h) & 0x12c0100 == 0).collect();
+            let (mut index, mut low, mut set) = (vec![u32::MAX; n], vec![0u32; n], vec![u32::MAX; n]);
+            let (mut on, mut stack, mut calls, mut count, mut sets) = (vec![false; n], Vec::new(), Vec::new(), 0u32, 0u32);
+            for root in (0..n).filter(|&k| enterable[k]) {
+                if index[root] != u32::MAX {
+                    continue;
+                }
+                calls.push((root, 0usize));
+                (index[root], low[root], on[root]) = (count, count, true);
+                count += 1;
+                stack.push(root);
+                while let Some(&mut (v, ref mut d)) = calls.last_mut() {
+                    if *d < 8 {
+                        let dd = *d;
+                        *d += 1;
+                        if self.moves[v] >> dd & 1 == 0 {
+                            continue;
+                        }
+                        let w = next(v, dd);
+                        if index[w] == u32::MAX {
+                            (index[w], low[w], on[w]) = (count, count, true);
+                            count += 1;
+                            stack.push(w);
+                            calls.push((w, 0));
+                        } else if on[w] {
+                            low[v] = low[v].min(index[w]);
+                        }
+                        continue;
+                    }
+                    calls.pop();
+                    if let Some(&(u, _)) = calls.last() {
+                        low[u] = low[u].min(low[v]);
+                    }
+                    if low[v] == index[v] {
+                        while let Some(w) = stack.pop() {
+                            (on[w], set[w]) = (false, sets);
+                            if w == v {
+                                break;
+                            }
+                        }
+                        sets += 1;
+                    }
+                }
+            }
+            let words = (sets as usize).div_ceil(64);
+            let mut reached = vec![0u64; sets as usize * words];
+            let mut tiles: Vec<usize> = (0..n).filter(|&k| set[k] != u32::MAX).collect();
+            tiles.sort_by_key(|&k| set[k]);
+            for &k in &tiles {
+                let c = set[k] as usize;
+                reached[c * words + c / 64] |= 1 << (c % 64);
+                for d in (0..8).filter(|&d| self.moves[k] >> d & 1 != 0) {
+                    let to = set[next(k, d)] as usize;
+                    if to != c {
+                        for w in 0..words {
+                            reached[c * words + w] |= reached[to * words + w];
+                        }
+                    }
+                }
+            }
+            std::sync::Arc::new(Reach { set, reached, words })
+        })
     }
     /// A scenery's flags taken off tile (x, y) or put on it (ChunkFlags.removeFlag, addFlag; Stealing Creation's barriers):
     /// the clip and projectile bits `del` cleared, then `add` set. The ground's own copy is changed (copied first if shared).
@@ -74,6 +214,7 @@ impl Ground {
         c[k] = (c[k] & !del.0) | add.0;
         let p = own(&mut self.pclip);
         p[k] = (p[k] & !del.1) | add.1;
+        self.restep(x, y);
     }
     #[inline]
     fn at(&self, x: i32, y: i32) -> Option<usize> {
@@ -233,14 +374,15 @@ pub fn dumb(g: &Ground, start: (i32, i32), size: i32, end: (i32, i32), ds: i32) 
     while (x, y) != end {
         // getDirection: the diagonal first, then its two parts
         let (ex, ey) = end;
-        let mut dirs: Vec<(i32, i32)> = if x == ex {
-            vec![(0, if y > ey { -1 } else { 1 })]
+        let (mut three, n) = if x == ex {
+            ([(0, if y > ey { -1 } else { 1 }), (0, 0), (0, 0)], 1)
         } else if y == ey {
-            vec![(if x > ex { -1 } else { 1 }, 0)]
+            ([(if x > ex { -1 } else { 1 }, 0), (0, 0), (0, 0)], 1)
         } else {
             let (sx, sy) = ((ex - x).signum(), (ey - y).signum());
-            vec![(sx, sy), (sx, 0), (0, sy)]
+            ([(sx, sy), (sx, 0), (0, sy)], 3)
         };
+        let dirs = &mut three[..n];
         if ds != 0 {
             if can_interact(g, x, y, size, ex, ey, ds, ds) {
                 break;
@@ -251,7 +393,7 @@ pub fn dumb(g: &Ground, start: (i32, i32), size: i32, end: (i32, i32), ds: i32) 
             }
         }
         let mut found = false;
-        for &(sx, sy) in &dirs {
+        for &(sx, sy) in dirs.iter() {
             let ok = match size {
                 1 => match (sx, sy) {
                     (0, 1) => c(x, y + 1) & N == 0,
@@ -302,10 +444,11 @@ struct Scratch {
     cost: Vec<i32>,
     stamp: Vec<u32>,
     gen: u32,
+    /// [smart]'s queue: a tile enters it once a search (when first reached), so it never holds more than the scene
     heap: Vec<(i32, i32)>,
 }
 thread_local! {
-    static SCRATCH: RefCell<Scratch> = RefCell::new(Scratch { via: vec![0; 104 * 104], cost: vec![0; 104 * 104], stamp: vec![0; 104 * 104], gen: 0, heap: Vec::with_capacity(1024) });
+    static SCRATCH: RefCell<Scratch> = RefCell::new(Scratch { via: vec![0; 104 * 104], cost: vec![0; 104 * 104], stamp: vec![0; 104 * 104], gen: 0, heap: vec![(0, 0); 104 * 104] });
 }
 
 const DIR8: [(i32, i32, i32, &[(i32, i32, i32)]); 8] = [
@@ -319,9 +462,31 @@ const DIR8: [(i32, i32, i32, &[(i32, i32, i32)]); 8] = [
     (1, 1, 12, &[(1, 0, E), (0, 1, N), (1, 1, NE)]),
 ];
 
+type Found = (Vec<(i32, i32)>, bool, bool);
+type RouteKey = (u64, (i32, i32), (i32, i32), (i32, i32), i32);
+thread_local! {
+    /// a thread's last searches, one a slot by a hash of what was asked: a player standing where it stood, after the
+    /// same tile on the same flags, asks again each tick (most of Castle Wars' and the Fist of Guthix's searches)
+    static ROUTES: RefCell<Vec<(RouteKey, Found)>> = RefCell::new(vec![((0, (0, 0), (0, 0), (0, 0), 0), (Vec::new(), false, false)); 1 << 12]);
+}
+
 /// SmartPathfinder.find for a player (size 1): to the tile `dest`, or with `ds` > 0 to where an entity of that size
-/// standing on `dest` can be reached. (points, ok, near)
-pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(i32, i32)>, bool, bool) {
+/// standing on `dest` can be reached. (points, ok, near) The same question on the same ground is answered from a
+/// thread's last searches.
+pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Found {
+    let key = (g.id, g.align, start, dest, ds);
+    let h = [g.id as i64, g.align.0 as i64, g.align.1 as i64, start.0 as i64, start.1 as i64, dest.0 as i64, dest.1 as i64, ds as i64]
+        .iter().fold(0u64, |h, &v| (h ^ v as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
+    let slot = (h >> 52) as usize;
+    if let Some(got) = ROUTES.with(|r| { let r = r.borrow(); (r[slot].0 == key).then(|| r[slot].1.clone()) }) {
+        return got;
+    }
+    let out = search_smart(g, start, dest, ds);
+    ROUTES.with(|r| r.borrow_mut()[slot] = (key, out.clone()));
+    out
+}
+
+fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Found {
     let mut out = (Vec::new(), false, false);
     let mut end = dest;
     let (vx, vy) = ((dest.0 - start.0) as f64, (dest.1 - start.1) as f64);
@@ -345,51 +510,116 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
             s.gen = 1;
         }
         let gen = s.gen;
-        s.heap.clear();
+        let Scratch { via, cost: costs, stamp, heap, .. } = s;
+        let (heap, mut n) = (&mut heap[..], 0usize);
+        // SAFETY of the unchecked reads and writes below: a tile index is of a scene tile (0..104 each way, the steps
+        // leaving the scene masked off), so under 104 * 104, the arrays' length; a tile enters the heap once a search
+        // (stamped as it does), so the heap's count never passes its length either
+        assert!(stamp.len() == 104 * 104 && via.len() == 104 * 104 && costs.len() == 104 * 104 && heap.len() == 104 * 104);
         let at = |x: i32, y: i32| (x * 104 + y) as usize;
         let (ex, ey) = (48 + (end.0 + ox).rem_euclid(8), 48 + (end.1 + oy).rem_euclid(8));
         let prio = |p: i32| ((p & 0xff0000) >> 16) + (ex - ((p & 0xff00) >> 8)).abs().max((ey - (p & 0xff)).abs());
+        // a binary heap's push and pop, as a Vec's (the order of tiles of one priority is the engine's)
         macro_rules! push {
             ($p:expr) => {{
                 let (point, priority) = ($p, prio($p));
-                let mut k = s.heap.len();
-                s.heap.push((point, priority));
+                let mut k = n;
+                n += 1;
                 while k > 0 {
                     let parent = (k - 1) >> 1;
-                    if priority >= s.heap[parent].1 {
+                    let up = unsafe { *heap.get_unchecked(parent) };
+                    if priority >= up.1 {
                         break;
                     }
-                    s.heap[k] = s.heap[parent];
+                    unsafe { *heap.get_unchecked_mut(k) = up };
                     k = parent;
                 }
-                s.heap[k] = (point, priority);
+                unsafe { *heap.get_unchecked_mut(k) = (point, priority) };
             }};
         }
-        s.stamp[at(sx, sy)] = gen;
-        s.via[at(sx, sy)] = 99;
-        s.cost[at(sx, sy)] = 0;
+        stamp[at(sx, sy)] = gen;
+        via[at(sx, sy)] = 99;
+        costs[at(sx, sy)] = 0;
         push!((sx << 8) | sy);
         let (mut cx, mut cy) = (sx, sy);
         let mut found = false;
-        while !s.heap.is_empty() {
-            let point = s.heap[0].0;
-            let (lp, lprio) = s.heap.pop().unwrap();
-            let n = s.heap.len();
+        // A destination the search can never pop (outside its scene, a tile no step may enter: every step's flags hold
+        // 0x12c0100 for the tile stepped to, or a tile steps from the start never reach) and no entity to reach: the
+        // search cannot succeed and ends in the fallback below, which picks of the tiles within ten of the destination
+        // that it reached at a cost under 100 the nearest (`off`), then the cheapest, then the first in its scan. A tile
+        // reached later costs at least the queue's least priority less its heuristic (the heuristic is consistent), and
+        // only a tile that steps from the start reach can be reached (`cands`). So the pick is settled, and the
+        // search ends, once: every such tile is reached; or that least priority is 100 over the heuristic's largest in
+        // the box; or no tile nearer than the best so far is left and none as near can come in at its cost or under. The
+        // path and its flags are the whole search's.
+        let in_scene = |x: i32, y: i32| x >= 0 && y >= 0 && x < 104 && y < 104;
+        let reach = if ds == 0 { g.at(start.0, start.1).map(|k| (g.reach(), g.reach().from(g, k))) } else { None };
+        let reachable = |x: i32, y: i32| {
+            g.clip(x, y) & 0x12c0100 == 0
+                && reach.as_ref().map_or(true, |(r, from)| g.at(x, y).map_or(true, |k| r.set[k] != u32::MAX && from[r.set[k] as usize / 64] >> (r.set[k] % 64) & 1 != 0))
+        };
+        let never = ds == 0 && (dx, dy) != (sx, sy) && (!in_scene(dx, dy) || !reachable(end.0, end.1));
+        let in_box = |x: i32, y: i32| (x - dx).abs() <= 10 && (y - dy).abs() <= 10;
+        // the fallback's distance from the destination's box (a tile's: size 0)
+        let off = |x: i32, y: i32| {
+            let ox = if x < dx { dx - x } else { x - dx + 1 };
+            let oy = if y < dy { dy - y } else { y - dy + 1 };
+            (ox * ox + oy * oy) as usize
+        };
+        let (mut want, mut settled) = (0, i32::MAX);
+        let mut cands: Vec<(i32, i32)> = Vec::new();
+        let mut left = [0u16; 2 * 11 * 11 + 1]; // tiles left to reach, by off
+        let (mut best, mut below, mut near_h) = ((usize::MAX, 0), 0, None); // (off, cost) of the best so far; tiles left nearer; the heuristic's largest of those left as near
+        if never {
+            let mut hmax = 0;
+            for x in (dx - 10).max(0)..=(dx + 10).min(103) {
+                for y in (dy - 10).max(0)..=(dy + 10).min(103) {
+                    hmax = hmax.max((ex - x).abs().max((ey - y).abs()));
+                    if (x, y) != (sx, sy) && reachable(base.0 + x, base.1 + y) {
+                        want += 1;
+                        cands.push((x, y));
+                        left[off(x, y)] += 1;
+                    }
+                }
+            }
+            settled = 100 + hmax;
+            if in_box(sx, sy) {
+                best = (off(sx, sy), 0);
+                below = left[..best.0].iter().map(|&k| k as i32).sum();
+            }
+        }
+        while n > 0 {
+            if never && (want == 0 || heap[0].1 >= settled) {
+                break;
+            }
+            if never && below == 0 && best.0 != usize::MAX {
+                let h = *near_h.get_or_insert_with(|| {
+                    cands.iter().filter(|&&(x, y)| off(x, y) == best.0 && stamp[at(x, y)] != gen).map(|&(x, y)| (ex - x).abs().max((ey - y).abs())).max().unwrap_or(-1)
+                });
+                if h < 0 || heap[0].1 - h > best.1 {
+                    break;
+                }
+            }
+            let point = heap[0].0;
+            n -= 1;
+            let (lp, lprio) = heap[n];
             if n > 0 {
+                let h = &mut heap[..n];
                 let mut k = 0;
                 let half = n >> 1;
                 while k < half {
                     let mut child = 2 * k + 1;
-                    if child + 1 < n && s.heap[child].1 > s.heap[child + 1].1 {
+                    if child + 1 < n && unsafe { h.get_unchecked(child).1 > h.get_unchecked(child + 1).1 } {
                         child += 1;
                     }
-                    if lprio <= s.heap[child].1 {
+                    let down = unsafe { *h.get_unchecked(child) };
+                    if lprio <= down.1 {
                         break;
                     }
-                    s.heap[k] = s.heap[child];
+                    unsafe { *h.get_unchecked_mut(k) = down };
                     k = child;
                 }
-                s.heap[k] = (lp, lprio);
+                h[k] = (lp, lprio);
             }
             let c = (point & 0xff0000) >> 16;
             cx = (point & 0xff00) >> 8;
@@ -403,19 +633,40 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
                 found = true;
                 break;
             }
-            for (d, &(mx, my, flag, _)) in DIR8.iter().enumerate() {
+            // the steps open from here, those leaving the scene off (a tile stamped this search has its via set, never 0)
+            let mut open = g.at(ax, ay).map_or_else(|| g.steps(ax, ay), |k| g.moves[k]);
+            if cx == 0 || cy == 0 || cx == 103 || cy == 103 {
+                open &= (0..8).filter(|&d| in_scene(cx + DIR8[d].0, cy + DIR8[d].1)).fold(0, |m, d| m | 1 << d);
+            }
+            while open != 0 {
+                let d = open.trailing_zeros() as usize;
+                open &= open - 1;
+                let (mx, my, flag, _) = DIR8[d];
                 let (nx, ny) = (cx + mx, cy + my);
-                if nx < 0 || ny < 0 || nx >= 104 || ny >= 104 || (s.stamp[at(nx, ny)] == gen && s.via[at(nx, ny)] != 0) {
+                let i = at(nx, ny);
+                if unsafe { *stamp.get_unchecked(i) } == gen {
                     continue;
                 }
-                if DIR8[d].3.iter().all(|&(ddx, ddy, f)| g.clip(ax + ddx, ay + ddy) & f == 0) {
-                    let cost = c + 1 + mx.abs() + my.abs() - 1;
-                    let i = at(nx, ny);
-                    s.stamp[i] = gen;
-                    s.via[i] = flag;
-                    s.cost[i] = cost;
-                    push!((cost << 16) | (nx << 8) | ny);
+                let cost = c + 1 + mx.abs() + my.abs() - 1;
+                unsafe {
+                    *stamp.get_unchecked_mut(i) = gen;
+                    *via.get_unchecked_mut(i) = flag;
+                    *costs.get_unchecked_mut(i) = cost;
                 }
+                if never && in_box(nx, ny) {
+                    want -= 1;
+                    let o = off(nx, ny);
+                    left[o] -= 1;
+                    if o < best.0 {
+                        below -= 1;
+                    }
+                    if cost < 100 && (o, cost) < best {
+                        best = (o, cost);
+                        below = left[..o].iter().map(|&k| k as i32).sum();
+                        near_h = None;
+                    }
+                }
+                push!((cost << 16) | (nx << 8) | ny);
             }
         }
         if !found {
@@ -424,15 +675,15 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
             let (mut full, mut this) = (1000, 100);
             for x in dx - 10..=dx + 10 {
                 for y in dy - 10..=dy + 10 {
-                    if x < 0 || y < 0 || x >= 104 || y >= 104 || s.stamp[at(x, y)] != gen || s.cost[at(x, y)] >= 100 {
+                    if x < 0 || y < 0 || x >= 104 || y >= 104 || stamp[at(x, y)] != gen || costs[at(x, y)] >= 100 {
                         continue;
                     }
                     let ex = if x < dx { dx - x } else if x > dx + size - 1 { x - (dx + size - 1) } else { 0 };
                     let ey = if y < dy { dy - y } else if y > dy + size - 1 { y - (dy + size - 1) } else { 0 };
                     let total = ex * ex + ey * ey;
-                    if total < full || (total == full && s.cost[at(x, y)] < this) {
+                    if total < full || (total == full && costs[at(x, y)] < this) {
                         full = total;
-                        this = s.cost[at(x, y)];
+                        this = costs[at(x, y)];
                         (cx, cy) = (x, y);
                     }
                 }
@@ -445,7 +696,7 @@ pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
         let mut back = vec![(cx, cy)];
         while (cx, cy) != (sx, sy) {
             back.push((cx, cy));
-            let v = s.via[at(cx, cy)];
+            let v = via[at(cx, cy)];
             if v & 2 != 0 { cx += 1 } else if v & 8 != 0 { cx -= 1 }
             if v & 1 != 0 { cy += 1 } else if v & 4 != 0 { cy -= 1 }
         }
@@ -736,8 +987,27 @@ pub fn off(t: (i32, i32), f: (i32, i32), s: i32) -> i32 {
 /// there from where it stands (beside it, Pathfinder.canInteract); its projectile reaches there
 /// (isProjectileClipped); its dumb chase from where it stands (DumbPathfinder toward that tile) ends beside it; the
 /// player's attack reaches it from there (`range` 0: melee as the foe's; else 1..range tiles off its footprint with the
-/// projectile clear).
+/// projectile clear). The same view on the same ground is answered from a thread's last ones (a seat reads it at each
+/// observation, often from where it stood).
 pub fn terrain(g: &Ground, me: (i32, i32), foe: Option<((i32, i32), i32)>, range: i32, out: &mut [f32]) {
+    type Key = (u64, (i32, i32), (i32, i32), (i32, i32));
+    thread_local! {
+        static VIEWS: RefCell<Vec<(Key, [f32; TERRAIN])>> = RefCell::new(vec![((0, (0, 0), (0, 0), (0, 0)), [0.0; TERRAIN]); 1 << 10]);
+    }
+    let (f, s) = foe.unwrap_or(((0, 0), -1));
+    let key = (g.id, me, f, (s, range));
+    let h = [g.id as i64, me.0 as i64, me.1 as i64, f.0 as i64, f.1 as i64, s as i64, range as i64]
+        .iter().fold(0u64, |h, &v| (h ^ v as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
+    let slot = (h >> 54) as usize;
+    let out = &mut out[..TERRAIN];
+    if VIEWS.with(|v| { let v = v.borrow(); (v[slot].0 == key).then(|| out.copy_from_slice(&v[slot].1)).is_some() }) {
+        return;
+    }
+    view(g, me, foe, range, out);
+    VIEWS.with(|v| v.borrow_mut()[slot] = (key, out.try_into().unwrap()));
+}
+
+fn view(g: &Ground, me: (i32, i32), foe: Option<((i32, i32), i32)>, range: i32, out: &mut [f32]) {
     for k in 0..9 {
         let (t, open) = if k == 0 {
             (me, true)
