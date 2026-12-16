@@ -22,9 +22,10 @@ import kotlin.math.min
  * else over all of them; coins and a spell's runes are left as they are. A raw that feeds several recipes takes the highest any of them needs. An uncut gem's
  * price is its cut gem's at the OSRS Grand Exchange's ratio ([UNCUT]), whatever the cache's store price or 2009's said.
  *
- * Prices are a guide's, from the item values and the shops' store prices (a shop's good's guide is held at its store
- * price, GuideGuard.ceiling): the bots pay at most the guide (their book's mid opens there), a shop's good at most
- * [BotMarket.BID] of its store price, less the tax; they charge at least the guide. The floors hold every guide from
+ * What the bots pay for an output is read from its guide now (their book's bid sits under it), a shop's good's at most
+ * [BotMarket.BID] of its store price, less the tax; so a product whose guide climbs raises its inputs with it, each
+ * game hour. An input's price is its value (a shop's good's held at its store price, GuideGuard.ceiling) or its floor:
+ * never its own guide, which the floor holds. The floors hold every guide from
  * below (BotMarket.correctOutliers, GuideGuard.bounded) and the bots' asks (BotMarket.ask, the books' caps).
  */
 object ValueChain {
@@ -83,9 +84,9 @@ object ValueChain {
 
     @Volatile private var cached: Pair<Any, Map<Int, Int>>? = null
 
-    /** The floors, worked out again when the shops, the recipes, the preset or the values change. */
+    /** The floors, worked out again each game hour and when the shops, the recipes, the preset or the values change. */
     private fun prices(): Map<Int, Int> {
-        val key = listOf(Classes.shopPrice.size, Recipes.version, Preset.dials.hashCode(), Values.version)
+        val key = listOf(Classes.shopPrice.size, Recipes.version, Preset.dials.hashCode(), Values.version, platform.clock.GameClock.millis() / 3_600_000L)
         cached?.takeIf { it.first == key }?.let { return it.second }
         return build().also { cached = key to it }
     }
@@ -101,7 +102,10 @@ object ValueChain {
             min(v, shop[id]?.toDouble() ?: v)
         }
         val floor = HashMap<Int, Double>()
-        fun guide(id: Int): Double = UNCUT[id]?.let { (cut, ratio) -> max(ratio * guide(cut), floor[id] ?: 0.0) } ?: max(base(id), floor[id] ?: 0.0)
+        val live = core.game.ge.PriceIndex.allValues()
+        // an output's guide now (a shop's good's no higher than its store price or floor, as GuideGuard.ceiling holds it); an input's start or floor
+        fun now(id: Int): Double = max(min(live[id]?.toDouble() ?: base(id), shop[id]?.toDouble() ?: Double.MAX_VALUE), floor[id] ?: 0.0)
+        fun guide(id: Int): Double = UNCUT[id]?.let { (cut, ratio) -> max(ratio * now(cut), floor[id] ?: 0.0) } ?: max(base(id), floor[id] ?: 0.0)
         fun traded(id: Int): Boolean {
             val def = ItemDefinition.forId(id) ?: return false
             return Values.onExchange(def) && Classes.kind(id) != Classes.Kind.NEVER && guide(id) in 1.0..BotMarket.MAX_GUIDE.toDouble()
@@ -110,7 +114,7 @@ object ValueChain {
         val stocked = core.game.shops.Shops.shopsById.filter { (id, s) -> s.currency == Items.COINS_995 && id !in Classes.UNOPENED_SHOPS }
             .values.flatMap { s -> s.stock.filter { it.amount > 0 }.map { it.itemId } }.toSet()
         // the most they pay: their book's bid, at most the guide and a shop's good at most the bid's share of the store price
-        fun pays(id: Int): Double = (shop[id]?.let { min(guide(id), bid * it) } ?: guide(id)).let { it - CoinFlow.geTax(it.toInt(), 1) }
+        fun pays(id: Int): Double = (if (id in UNCUT) guide(id) else now(id)).let { g -> shop[id]?.let { min(g, bid * it) } ?: g }.let { it - CoinFlow.geTax(it.toInt(), 1) }
         val chains = Recipes.all.filter { r ->
             r.level < HIGH_LEVEL && r.inputs.all { it.id == Items.COINS_995 || traded(it.id) } && r.outputs.all { traded(it.id) }
         }
