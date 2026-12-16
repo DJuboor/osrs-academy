@@ -79,6 +79,9 @@ import kotlin.math.min
             .map { (id, store) -> "${name(id)}: guide ${core.game.ge.PriceIndex.getValue(id)}, store price $store" }
         assertEquals(emptyList<String>(), over.take(40), "${over.size} shop goods have a guide over their store price")
         assertEquals(1, core.game.ge.PriceIndex.getValue(Items.NEEDLE_1733))
+        // the Teleporter's Tabs (no NPC, nothing opens it) is no shop: a tablet keeps its exchange price
+        assertEquals(false, Classes.isShopItem(Items.VARROCK_TELEPORT_8007))
+        assertEquals(true, core.game.ge.PriceIndex.getValue(Items.VARROCK_TELEPORT_8007) >= 100, "a Varrock teleport's guide fell to ${core.game.ge.PriceIndex.getValue(Items.VARROCK_TELEPORT_8007)}")
         assertEquals(1, platform.market.GuideGuard.bounded(Items.NEEDLE_1733, 1, 5), "a trade lifted a needle's guide over its store price")
     }
 
