@@ -6,11 +6,12 @@
 # record: the numbers `academy yardstick` sets a bot beside, the baseline's code staying out of the session), and the job
 # keeps the fingerprint of what its session saw (fingerprint.json: a session on an older one is shown stale). `oracle`
 # and `nop` are Harbor's agents (the baseline handed in; nothing handed in); any other model runs in the agent
-# models.json maps it to (rs_rl.benchmodels: its lab's own coding-agent CLI with the lab's key, else OpenRouter's
-# through one neutral agent; BENCH_AGENT names another Harbor agent), its session given only the variables of
-# <data_dir>/league/agent.env on the host that its route names. `just bench check [task]` is the dry run: one session of
-# each agent on the map with an invalid key, reporting where each stopped (it should be the model's auth), and nop and
-# oracle; it spends nothing and leaves the board alone. The host keeps the season's private seeds
+# models.json maps it to (rs_rl.benchmodels: its lab's own coding-agent CLI with the lab's key, OpenAI's Codex on a
+# ChatGPT sign-in, CODEX_AUTH_JSON_B64, before its API key; else OpenRouter's through one neutral agent; BENCH_AGENT
+# names another Harbor agent), its session given only the variables of <data_dir>/league/agent.env on the host that
+# its route names. `just bench check [task]` is the dry run: one session of each agent on the map with an invalid key
+# (a sign-in file with no login), reporting where each stopped (it should be the model's auth), and nop and oracle; it
+# spends nothing and leaves the board alone. The host keeps the season's private seeds
 # (<data_dir>/league/seeds/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
 # <data_dir>/league/jobs (the dry run's in jobs-check).
 set -euo pipefail
@@ -39,6 +40,7 @@ R=${R/#\~/$HOME}
 L=$R/league B=league/bench
 export PATH=$HOME/.local/bin:$PATH
 cd "$R/compile/$name/rl"
+export PYTHONPATH=$PWD  # Harbor imports the Bench's own agents by path (rs_rl.benchcodex:CodexOAuth)
 docker build -q -f $B/Dockerfile -t academy-league:bench . >/dev/null
 [ -d "$L/snapshot" ] || { echo "no $L/snapshot: python -m rs_rl.knowledge snapshot (a world's knowledge.json and the wiki's wiki.db)"; exit 1; }
 prep() {  # a task's private seeds and the offline knowledge into its folders
@@ -60,9 +62,16 @@ if [ "$row" = check ]; then
   prep "$t"
   mkdir -p "$J"
   while read -r agent model vars; do
-    for v in $vars; do [ "$v" = CLAUDE_FORCE_OAUTH ] && echo "$v=1" || echo "$v=invalid-bench-dry-run"; done > "$envs/$agent"
-    harbor run -p "$B/$t" -a "$agent" -m "$model" --env-file "$envs/$agent" -o "$J" --job-name "check-$agent-$stamp" -y -q \
-      --disable-verification --agent-timeout-multiplier 0.1 > "$J/.check-$agent-$stamp.log" 2>&1 &
+    tag=${agent//[^A-Za-z0-9._-]/_}
+    for v in $vars; do
+      case $v in
+        CLAUDE_FORCE_OAUTH) echo "$v=1" ;;
+        CODEX_AUTH_JSON_B64) echo "$v=$(printf '{}' | base64)" ;;  # a sign-in file with no login in it
+        *) echo "$v=invalid-bench-dry-run" ;;
+      esac
+    done > "$envs/$tag"
+    harbor run -p "$B/$t" -a "$agent" -m "$model" --env-file "$envs/$tag" -o "$J" --job-name "check-$tag-$stamp" -y -q \
+      --disable-verification --agent-timeout-multiplier 0.1 > "$J/.check-$tag-$stamp.log" 2>&1 &
     pids+=($!)
   done < <(python3 -m rs_rl.benchmodels routes --bench $B)
   for agent in nop oracle; do

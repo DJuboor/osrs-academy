@@ -2,6 +2,7 @@
 session given only the variables its route names; and where a dry-run session stopped."""
 import json
 import pathlib
+import re
 
 import pytest
 
@@ -43,7 +44,24 @@ def test_every_model_on_the_map_has_a_lab_a_price_a_source_and_a_way_in():
     for name, m in doc["models"].items():
         assert m["lab"] in doc["labs"] and {"input", "output", "source", "released", "title"} <= set(m), name
         assert bm.route(name, every, doc)
-    assert [r["agent"] for r in bm.routes(doc)] == ["claude-code", "codex", "gemini-cli", "grok-build", "kimi-code", "opencode"]
+    assert [r["agent"] for r in bm.routes(doc)] == [
+        "claude-code", "rs_rl.benchcodex:CodexOAuth", "codex", "gemini-cli", "grok-build", "kimi-code", "opencode"]
+
+
+def test_openai_runs_codex_on_the_chatgpt_sign_in_before_the_api_key():
+    doc = bm.load(BENCH)
+    # Given the sign-in, Codex through the adapter, given only the sign-in, its effort Codex's reasoning effort
+    r = bm.route("gpt-6.2-sol@xhigh", {"CODEX_AUTH_JSON_B64", "OPENAI_API_KEY", "OPENROUTER_API_KEY"}, doc)
+    assert (r["agent"], r["model"], r["env"]) == ("rs_rl.benchcodex:CodexOAuth", "openai/gpt-6.2-sol", ["CODEX_AUTH_JSON_B64"])
+    assert r["args"] == ["--ak", "run_timeout_sec=1680", "--effort", "xhigh"]
+    # And the CLI's own run ends before every task's agent timeout
+    timeouts = {float(re.search(r"\[agent\][^\[]*timeout_sec = ([\d.]+)", t.read_text()).group(1)) for t in BENCH.glob("*/task.toml")}
+    assert int(r["args"][1].split("=")[1]) < min(timeouts)
+    # And without it, Harbor's codex on the API key
+    r = bm.route("gpt-6.2-sol@high", {"OPENAI_API_KEY"}, doc)
+    assert (r["agent"], r["env"], r["args"]) == ("codex", ["OPENAI_API_KEY"], ["--effort", "high"])
+    with pytest.raises(ValueError, match="CODEX_AUTH_JSON_B64, OPENAI_API_KEY, OPENROUTER_API_KEY"):
+        bm.route("gpt-6.2-sol", set(), doc)
 
 
 def test_a_session_gets_only_its_routes_variables_from_agent_env(tmp_path):

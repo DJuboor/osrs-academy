@@ -2,7 +2,8 @@
 """The Bench's models (league/bench/models.json): how `just bench <model>` reaches a model, and each model's lab.
 
 A lab with its own coding-agent CLI on Harbor (OpenAI's Codex, Google's Gemini CLI, xAI's Grok Build, Moonshot's Kimi
-Code, Anthropic's Claude Code) is reached through it with the lab's own key; every other model, a model the lab's API
+Code, Anthropic's Claude Code) is reached through it with the lab's own sign-in or key (OpenAI's Codex on a ChatGPT
+sign-in before its API key: rs_rl.benchcodex); every other model, a model the lab's API
 does not serve, or a lab whose key agent.env lacks, through OpenRouter's OpenAI-compatible API in one neutral agent.
 A session's environment holds only the agent.env variables its route names. Standard library only: bench.sh runs it
 with the host's python3.
@@ -48,10 +49,15 @@ def names_in(env_text: str) -> set[str]:
     return out
 
 
+def ways(lab: dict) -> list[dict]:
+    """A lab's own agent routes in order of preference: its `routes`, else the lab itself when it names an agent."""
+    return lab.get("routes") or ([lab] if "agent" in lab else [])
+
+
 def route(model: str, have: set[str], doc: dict, agent: str | None = None) -> dict:
     """How a session of [model] ("<id>[@effort]") runs, given the variables agent.env sets ([have]): its Harbor agent,
-    the model id that agent takes, its extra Harbor flags and the agent.env names its session gets. Its lab's own agent
-    when the lab has one, serves the model and its key is set; else OpenRouter's (the model's `openrouter` id, or an id
+    the model id that agent takes, its extra Harbor flags and the agent.env names its session gets. Its lab's first own
+    agent (ways) whose key is set, when the lab serves the model; else OpenRouter's (the model's `openrouter` id, or an id
     given as openrouter/<lab>/<model>) when OPENROUTER_API_KEY is set. [agent] (BENCH_AGENT) overrides the agent: the
     model id as given, and the names of the routes that agent serves (every name agent.env sets for one it serves
     none of). Raises ValueError naming what is missing."""
@@ -62,13 +68,13 @@ def route(model: str, have: set[str], doc: dict, agent: str | None = None) -> di
     routes = []
     if entry and not name.startswith(router["prefix"]):
         lab = doc["labs"][entry["lab"]]
-        if "agent" in lab and entry.get("via") != "openrouter":
-            routes.append({"agent": lab["agent"], "model": lab["prefix"] + bare, "env": lab["env"], "args": list(lab.get("args", []))})
+        if entry.get("via") != "openrouter":
+            routes += [{"agent": w["agent"], "model": lab["prefix"] + bare, "env": w["env"], "args": list(w.get("args", []))} for w in ways(lab)]
     or_id = name.removeprefix(router["prefix"]) if name.startswith(router["prefix"]) else (entry or {}).get("openrouter")
     if or_id:
         routes.append({"agent": router["agent"], "model": router["prefix"] + or_id, "env": router["env"], "args": []})
     if agent:
-        served = [r for r in [*({"agent": lab["agent"], "env": lab["env"]} for lab in doc["labs"].values() if "agent" in lab),
+        served = [r for r in [*(w for lab in doc["labs"].values() for w in ways(lab)),
                               {"agent": router["agent"], "env": router["env"]}] if r["agent"] == agent]
         env = list(dict.fromkeys(n for r in served for n in r["env"])) if served else sorted(have)
         chosen = {"agent": agent, "model": name, "env": env, "args": []}
@@ -85,15 +91,16 @@ def route(model: str, have: set[str], doc: dict, agent: str | None = None) -> di
 
 
 def routes(doc: dict) -> list[dict]:
-    """One session of each agent on the map, every variable its route names set: each lab's agent on its first model,
-    and OpenRouter's on the first model of a lab without one (the dry run's sessions)."""
+    """One session of each agent on the map, every variable its route names set: each of a lab's agents on its first
+    model, and OpenRouter's on the first model of a lab without one (the dry run's sessions)."""
     labs, router = doc["labs"], doc["openrouter"]
     out = {}
     for bare, entry in doc["models"].items():
         lab = labs[entry["lab"]]
-        if "agent" in lab and entry.get("via") != "openrouter":
-            out.setdefault(lab["agent"], route(bare, set(lab["env"]), doc))
-        elif "agent" not in lab:
+        if ways(lab) and entry.get("via") != "openrouter":
+            for w in ways(lab):
+                out.setdefault(w["agent"], route(bare, set(w["env"]), doc))
+        elif not ways(lab):
             out.setdefault(router["agent"], route(bare, set(router["env"]), doc))
     return list(out.values())
 
