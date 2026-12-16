@@ -7,6 +7,9 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.image.BufferedImage;
 import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -33,6 +36,17 @@ class HiscoresPanel extends PluginPanel
 {
 	private static final Color GOLD = new Color(0xFF, 0xB8, 0x3F);
 	private static final NumberFormat NUMBER = NumberFormat.getIntegerInstance(Locale.US);
+	/** The game's Skills tab read row by row, three to a row; the world sends skills by id. */
+	private static final List<String> TAB = Arrays.asList(
+		"Attack", "Hitpoints", "Mining",
+		"Strength", "Agility", "Smithing",
+		"Defence", "Herblore", "Fishing",
+		"Ranged", "Thieving", "Cooking",
+		"Prayer", "Crafting", "Firemaking",
+		"Magic", "Fletching", "Woodcutting",
+		"Runecrafting", "Slayer", "Farming",
+		"Construction", "Hunter", "Summoning",
+		"Dungeoneering");
 
 	/** A stack's picture, drawn by the game (filled in on the client thread). */
 	interface Images
@@ -111,7 +125,7 @@ class HiscoresPanel extends PluginPanel
 		JPanel skills = new JPanel(new GridLayout(0, 3, 2, 2));
 		skills.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		HiscoresProfile.Skill overall = null;
-		for (HiscoresProfile.Skill s : p.skills)
+		for (HiscoresProfile.Skill s : inTabOrder(p.skills))
 		{
 			if ("Overall".equals(s.skill))
 			{
@@ -179,6 +193,14 @@ class HiscoresPanel extends PluginPanel
 		}
 		revalidate();
 		repaint();
+	}
+
+	/** [skills] in the Skills tab's order; one the tab does not name keeps the world's order after the others. */
+	private static List<HiscoresProfile.Skill> inTabOrder(List<HiscoresProfile.Skill> skills)
+	{
+		List<HiscoresProfile.Skill> out = new ArrayList<>(skills);
+		out.sort(Comparator.comparingInt(s -> TAB.contains(s.skill) ? TAB.indexOf(s.skill) : TAB.size()));
+		return out;
 	}
 
 	/** A skill's cell as RuneLite's hiscore panel has it: its icon and level, rank and XP on hover. */

@@ -2554,6 +2554,7 @@ public final class ScriptRunner {
 									isp -= 2;
 									component.scrollMaxH = intStack[isp];
 									component.scrollMaxV = intStack[isp + 1];
+									AcademyChatWrap.scrollSizeSet(component); // academy: the chat's size as script 84 sets it
 									InterfaceList.redraw(component);
 									if (component.type == 0) {
 										InterfaceList.layoutComponent(component, false);

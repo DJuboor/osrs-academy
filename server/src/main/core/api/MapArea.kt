@@ -42,5 +42,7 @@ interface MapArea : ContentInterface {
 
     companion object {
         val zoneMaps = HashMap<String, MapZone>()
+        /** The area each of [zoneMaps]' zones is for, to ask whose zone it is (by identity: a zone's hash changes as it is configured). */
+        val areas = java.util.IdentityHashMap<MapZone, MapArea>()
     }
 }

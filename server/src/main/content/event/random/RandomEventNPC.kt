@@ -84,6 +84,7 @@ abstract class RandomEventNPC(id: Int) : NPC(id) {
         if (!player.isActive || !player.location.withinDistance(location, 10)) {
             terminate()
         }
+        if (!finalized && RandomEventPlaces.walkedInto(player)) { terminate(); return } // into a quest place or up to a bank, the event leaves
         if (ticksLeft <= 0 && initialized) {
             onTimeUp()
             initialized = false

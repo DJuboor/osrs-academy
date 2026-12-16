@@ -1,6 +1,7 @@
 package core.game.system.timer.impl
 
 import content.event.random.RandomEventNPC
+import content.event.random.RandomEventPlaces
 import content.event.random.RandomEvents
 import core.api.*
 import core.game.node.entity.Entity
@@ -62,6 +63,7 @@ class AntiMacro : PersistTimer(0, "antimacro", isAuto = true), Commands {
     private fun canSpawn(entity: Entity) : Boolean {
         if (entity.zoneMonitor.isRestricted(ZoneRestriction.RANDOM_EVENTS))
             return false
+        if (entity is Player && RandomEventPlaces.blocked(entity)) return false // quest places, near banks
 
         val current = getAttribute<RandomEventNPC?>(entity, EVENT_NPC, null)
         if (current != null)

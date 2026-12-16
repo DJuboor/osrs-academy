@@ -960,14 +960,14 @@ fun emote(entity: Entity, emote: Emotes) {
 /**
  * Sends a message to the given player.
  *
- * The message will be split on word boundaries into multiple lines so
- * that none of the lines will overflow the player's message box.
+ * The message goes whole: the client wraps it at the chat box's edge. Only a message too long for one packet is
+ * split, on word boundaries ([ChatLines]).
  *
  * @param player the player to send the message to.
  * @param message the message to send.
  */
 fun sendMessage(player: Player, message: String) {
-    player.sendMessages(*splitLines(message, 86))
+    player.sendMessages(*ChatLines.of(message))
 }
 
 /**
