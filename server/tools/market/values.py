@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-VERSION = "2026-12-07.2"
+VERSION = "2026-12-15.1"
 ASK, BID = 1.25, 0.8  # GE bots on shop items: over the shop's sell price, under its buy price
 OSRS_MIN_VOLUME = 100  # trades a day: a thin OSRS market's price is noise (Cider(m4): 425,000 gp, 0 traded)
 OSRS_NAMED_VOLUME = 10  # for the name fallback: the rares the cache edits add trade thinly (Ancient hilt: 15 a day at 22.6M)
@@ -40,6 +40,10 @@ SET = {
     16316: 120_000,  # reinforcing plate: one mends a shield or armour piece, under Bob's cheapest such mend (150,000)
     15718: 35_000,  # jar of swamp: OSRS's 35,634 (18 a day), past OSRS_MAX_RATIO of its value 1, so the bots would not buy it
 }
+# A product made from its parts at no cost but a level: worth at most its parts, where the sources priced it far over them.
+# The blessed spirit shield (content.item.SpiritShieldBlessListener: a holy elixir on a spirit shield at an altar): OSRS's
+# 6.8M against parts of 818k, so the bots' bid for it paid 2.4M over what the parts cost from them
+TIED = {13736: [13754, 13734]}
 # Kept off this world's exchange though 2009's priced them (no buy limit in item_configs.json)
 OFF_EXCHANGE = {1464, 6306}  # archery tickets and trading sticks, though 2009's exchange listed both
 # A broken piece (its whole one's id + 17): the whole one less Bob's mend (content.data.RepairItem), as an exchange
@@ -154,20 +158,28 @@ def main() -> None:
     named = unique_names(osrs_prices(a.osrs, OSRS_NAMED_VOLUME)) | unique_names(osrs)
     prev = json.load(open(a.out)) if Path(a.out).exists() else {"version": None, "items": {}}
 
-    rows, values, moved, counts = [], {}, [], {"set": 0, "2009": 0, "OSRS": 0, "kept": 0}
+    def priced(it: dict) -> tuple[int, str]:
+        i, old = it["id"], int(it.get("engineValue", it.get("value")) or 0)
+        if i in SET:
+            return SET[i], "set"
+        if i in wiki:
+            return wiki[i], "2009"
+        if 0 < (p := osrs_price(osrs, named, i, it.get("name") or "", bool(it.get("tradeable"))) or 0) <= max(old, 1) * OSRS_MAX_RATIO:
+            return p, "OSRS"
+        return old, "kept"
+    source = {it["id"]: priced(it) for it in items}
+    for product, parts in TIED.items():
+        whole = sum(source[q][0] for q in parts)
+        if source[product][0] > whole:
+            source[product] = (whole, "tied")
+
+    rows, values, moved, counts = [], {}, [], {"set": 0, "2009": 0, "OSRS": 0, "tied": 0, "kept": 0}
     for it in items:
         # engineValue: the engine's own value when the dump already carries a remap
         i, name, old = it["id"], it.get("name") or "", int(it.get("engineValue", it.get("value")) or 0)
         if "noteOf" in it or "lentOf" in it or not name or name == "null" or i == 995:
             continue
-        if i in SET:
-            new, src = SET[i], "set"
-        elif i in wiki:
-            new, src = wiki[i], "2009"
-        elif 0 < (p := osrs_price(osrs, named, i, name, bool(it.get("tradeable"))) or 0) <= max(old, 1) * OSRS_MAX_RATIO:
-            new, src = p, "OSRS"
-        else:
-            new, src = old, "kept"
+        new, src = source[i]
         counts[src] += 1
         if new != old:
             values[str(i)] = new
@@ -201,7 +213,7 @@ def main() -> None:
     report = [
         f"# Item value remap {VERSION}", "",
         f"Sources, in order: set by hand (SET), 2009 GE price (`{a.wiki}`), today's OSRS GE price (`{a.osrs}`, id and name both match), the engine's value.", "",
-        f"Items: {sum(counts.values()):,}. Set: {counts['set']:,}. From 2009: {counts['2009']:,}. From OSRS: {counts['OSRS']:,}. Kept: {counts['kept']:,}. Changed: {len(values):,}.", "",
+        f"Items: {sum(counts.values()):,}. Set: {counts['set']:,}. From 2009: {counts['2009']:,}. From OSRS: {counts['OSRS']:,}. Tied to their parts: {counts['tied']:,}. Kept: {counts['kept']:,}. Changed: {len(values):,}.", "",
         f"Shops sell at the store price, the old value (up to 130% when their stock is low), and buy at high alchemy (60%) or low alchemy (40%) of it, at most {PAYOUT_CAP:,} gp an item, as alchemy pays."
         f" GE bots: an item some shop stocks sells at {ASK}x the greater of the value and the shop's price and is bought at {BID}x the lesser;"
         f" any other item sells from the bots' stock at the guide (the value) and is bought at {BID}x the guide, up to ~200,000 gp of it an hour (at least 1 an hour);"

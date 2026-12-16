@@ -45,12 +45,7 @@ class CutGemsIntoBoltTipsScript(
                 return@queueScript stopExecuting(player) // Check each iteration since dynLevel can change (status effects ending, skill assist session end...)
             }
 
-            val amountOfTipsToCraft = when (gemBoltCraftInfo) {
-                GemBoltsCraftInfo.PEARLS -> 24
-                GemBoltsCraftInfo.PEARL -> 6
-                GemBoltsCraftInfo.ONYX -> 24
-                else -> 12
-            }
+            val amountOfTipsToCraft = gemBoltCraftInfo.tipsPerGem
 
             if (removeItem(player, Item(gemBoltCraftInfo.gemItemId))) {
                 addItem(player, gemBoltCraftInfo.tipItemId, amountOfTipsToCraft)

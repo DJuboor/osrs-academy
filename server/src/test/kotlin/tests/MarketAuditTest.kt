@@ -57,8 +57,10 @@ import java.io.File
         val listed = OsrsExchange.listed()
         for (id in listOf(13736, 13738, 13740, 13742, 13744, content.boss.nex.NexIds.TORVA_BODY, content.boss.nex.NexIds.ZARYTE_CROSSBOW, content.boss.nex.NexIds.ANCIENT_HILT)) {
             assertTrue(id in listed, "${ItemDefinition.forId(id).name} listed")
-            assertTrue(PriceIndex.getValue(id) > 1_000_000, "${ItemDefinition.forId(id).name}: ${PriceIndex.getValue(id)}")
+            if (id != Items.BLESSED_SPIRIT_SHIELD_13736) assertTrue(PriceIndex.getValue(id) > 1_000_000, "${ItemDefinition.forId(id).name}: ${PriceIndex.getValue(id)}")
         }
+        // the blessed shield is worth its parts, the holy elixir and spirit shield blessed together (values.py's TIED)
+        assertEquals(PriceIndex.getValue(Items.HOLY_ELIXIR_13754) + PriceIndex.getValue(Items.SPIRIT_SHIELD_13734), PriceIndex.getValue(Items.BLESSED_SPIRIT_SHIELD_13736))
     }
 
     /** Every item a Grand Exchange priced that a player can trade here is on this one: a guide, a buy limit, the cache's flag for the search. */
