@@ -82,6 +82,10 @@ import kotlin.math.min
         // the Teleporter's Tabs (no NPC, nothing opens it) is no shop: a tablet keeps its exchange price
         assertEquals(false, Classes.isShopItem(Items.VARROCK_TELEPORT_8007))
         assertEquals(true, core.game.ge.PriceIndex.getValue(Items.VARROCK_TELEPORT_8007) >= 100, "a Varrock teleport's guide fell to ${core.game.ge.PriceIndex.getValue(Items.VARROCK_TELEPORT_8007)}")
+        // a guide left far under the item's value (a tablet's held at a wrong store price of 1) comes back to the value
+        GEDB.run { it.createStatement().executeUpdate("UPDATE price_index SET value = 1, total_value = 1000 WHERE item_id = ${Items.VARROCK_TELEPORT_8007}") }
+        BotMarket.correctOutliers()
+        assertEquals(ItemDefinition.forId(Items.VARROCK_TELEPORT_8007).value, core.game.ge.PriceIndex.getValue(Items.VARROCK_TELEPORT_8007))
         assertEquals(1, platform.market.GuideGuard.bounded(Items.NEEDLE_1733, 1, 5), "a trade lifted a needle's guide over its store price")
     }
 
