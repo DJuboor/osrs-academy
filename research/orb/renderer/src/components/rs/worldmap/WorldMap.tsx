@@ -363,7 +363,7 @@ export const WorldMap = memo(function WorldMap(props: WorldMapProps) {
                     onTouchEnd={stopDragging}
                     onWheel={onMouseWheel}
                     onMouseLeave={stopDragging}
-                    title="Click to look there"
+                    title="Look here"
                     ref={dragRef}
                 ></div>
                 {markers}

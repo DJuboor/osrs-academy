@@ -24,7 +24,7 @@
 
   <div data-pane="moderation">
     <form id="mod-act" class="admin-form" novalidate>
-      <h2>Act on a player</h2>
+      <h2>Act on player</h2>
       <div class="admin-row">
         <label>Player<input name="target" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
         <label>Action<select name="action"><option value="mute">Mute</option><option value="ban">Ban</option><option value="kick">Kick</option><option value="unmute">Unmute</option><option value="unban">Unban</option></select></label>
@@ -52,7 +52,7 @@
 
   <div data-pane="accounts" hidden>
     <form id="acct-find" class="admin-form" novalidate>
-      <h2>Look an account up</h2>
+      <h2>Account lookup</h2>
       <div class="admin-row">
         <label class="grow">Account or character<input name="target" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
         <button class="btn primary" type="submit">Look up</button>
@@ -66,7 +66,7 @@
       <h2>Characters</h2>
       <table class="admin-table"><thead><tr><th>Character</th><th>World</th><th>Combat</th><th>Total</th><th>Now</th></tr></thead><tbody id="acct-chars"></tbody></table>
       <form id="acct-reset" class="admin-form" novalidate hidden>
-        <h2>Send a reset link</h2>
+        <h2>Reset link</h2>
         <div class="admin-row">
           <label class="grow">Why<input name="reason" maxlength="255" autocomplete="off"></label>
           <button class="btn" type="submit">Send reset link</button>
@@ -75,16 +75,16 @@
         <p class="msg" id="reset-msg" role="status" aria-live="polite"></p>
       </form>
       <form id="acct-delete" class="admin-form" novalidate hidden>
-        <h2>Delete on the player's request</h2>
+        <h2>Delete on request</h2>
         <div class="admin-row">
-          <label>Type the account's name<input name="confirm" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
-          <label class="grow">The request: where and when they asked<input name="reason" maxlength="255" autocomplete="off" required></label>
+          <label>Type account name<input name="confirm" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+          <label class="grow">Request: where and when asked<input name="reason" maxlength="255" autocomplete="off" required></label>
           <button class="btn" type="submit">Delete account</button>
         </div>
         <p class="hint">Every character on every world is deleted, then its login, its email and every device and AI it signed in. It cannot be undone. Every character must be logged out.</p>
         <p class="msg" id="delete-msg" role="status" aria-live="polite"></p>
       </form>
-      <h2>The log about it</h2>
+      <h2>Log</h2>
       <table class="admin-table"><thead><tr><th>When (UTC)</th><th>World</th><th>Who</th><th>Did</th><th>Until</th><th>Why</th></tr></thead><tbody id="acct-log"></tbody></table>
     </div>
   </div>
@@ -95,7 +95,7 @@
     <h2>Administrators and moderators</h2>
     <table class="admin-table"><thead><tr><th>Account</th><th>Role</th></tr></thead><tbody id="staff-list"></tbody></table>
     <form id="role-set" class="admin-form" novalidate hidden>
-      <h2>Set a role</h2>
+      <h2>Set role</h2>
       <div class="admin-row">
         <label>Account<input name="account" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
         <label>Role<select name="role"><option value="moderator">Moderator</option><option value="administrator">Administrator</option><option value="owner">Owner</option><option value="player">Player (none)</option></select></label>
@@ -121,7 +121,7 @@
       <h2>Dials</h2>
       <p class="hint">A dial left at its preset's value follows the preset. Changes take effect when the world next starts.</p>
       <table class="admin-table dials"><thead><tr><th>Dial</th><th>Now</th><th>Next start</th></tr></thead><tbody id="dials"></tbody></table>
-      <p class="row" id="settings-buttons" hidden><button class="btn primary" type="submit" data-restart="false">Save for the next start</button><button class="btn" type="button" id="settings-restart">Save and restart (60 s warning)</button><button class="btn quiet" type="button" id="settings-reset">Back to the config</button></p>
+      <p class="row" id="settings-buttons" hidden><button class="btn primary" type="submit" data-restart="false">Save for next start</button><button class="btn" type="button" id="settings-restart">Save and restart (60 s warning)</button><button class="btn quiet" type="button" id="settings-reset">Back to config</button></p>
       <p class="msg" id="settings-msg" role="status" aria-live="polite"></p>
     </form>
   </div>
@@ -131,7 +131,7 @@
     <table class="admin-table"><thead><tr><th>World</th><th>Id</th><th>Role</th><th>Preset</th><th>State</th><th></th></tr></thead><tbody id="cap-worlds"></tbody></table>
     <p class="msg" id="cap-msg" role="status" aria-live="polite"></p>
     <form id="cap-add" class="admin-form" novalidate>
-      <h2>Add a world</h2>
+      <h2>Add world</h2>
       <div class="admin-row">
         <label>Role<select name="role" id="cap-role"></select></label>
         <label>Preset<select name="preset" id="cap-preset"></select></label>
@@ -154,12 +154,12 @@
 
   <div data-pane="controls" hidden>
     <p class="hint">Every staff and developer control, read from the world's own lists. Each use goes in the audit log with who did it.</p>
-    <h2>This portal</h2>
+    <h2>Portal</h2>
     <table class="admin-table controls"><thead><tr><th>Action</th><th>Who</th><th>What it does</th></tr></thead><tbody id="ctl-portal"></tbody></table>
-    <h2>On the host: just mod</h2>
+    <h2>Host: just mod</h2>
     <p class="hint">Run on the worlds' host by its operator, who stands above every role; logged as "operator".</p>
     <table class="admin-table controls"><thead><tr><th>Command</th><th>Who</th><th>What it does</th></tr></thead><tbody id="ctl-operator"></tbody></table>
-    <h2>In the game: :: commands <span class="dim" id="ctl-world"></span></h2>
+    <h2>Game: :: commands <span class="dim" id="ctl-world"></span></h2>
     <p class="hint" id="ctl-about"></p>
     <div class="admin-row">
       <label class="grow">Find<input id="ctl-find" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
@@ -174,20 +174,20 @@
     <p class="hint">A code from an authenticator app at each sign-in here. An owner or an administrator must have it on while anyone else is staff; an owner turns it on before making a second person staff.</p>
     <p class="row" id="tf-start" hidden><button class="btn primary" type="button" id="tf-begin">Turn two-factor on</button></p>
     <div id="tf-setup" hidden>
-      <h2>1. Add the key to your app</h2>
+      <h2>1. Add key to app</h2>
       <p>On this device, <a id="tf-uri">open it in your authenticator app</a>. On another, type this key into the app (time-based, 6 digits, SHA-1, 30 seconds):</p>
       <p class="sum"><code id="tf-secret"></code> <button type="button" class="copy" data-copy-from="tf-secret">Copy</button></p>
       <p class="hint">The key is shown this once and is never shown again.</p>
       <form id="tf-confirm" class="admin-form" novalidate>
-        <h2>2. Type the code it shows</h2>
+        <h2>2. Type code shown</h2>
         <div class="admin-row">
           <label>Six digits<input name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required></label>
-          <button class="btn primary" type="submit">Turn it on</button>
+          <button class="btn primary" type="submit">Turn on</button>
         </div>
       </form>
     </div>
     <div id="tf-recovery" hidden>
-      <h2>Your recovery codes</h2>
+      <h2>Recovery codes</h2>
       <p class="hint">Each signs you in once without the app. They are shown this once: keep them somewhere safe. Without the app and these, the host's operator resets your two-factor (just mod twofactor).</p>
       <pre id="tf-codes"></pre>
       <p class="row"><button type="button" class="copy" data-copy-from="tf-codes">Copy</button></p>

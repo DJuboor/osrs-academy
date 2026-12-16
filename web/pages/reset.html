@@ -1,7 +1,7 @@
 <section class="panel narrow">
   <h1>New password</h1>
   <form id="reset" class="account-form" novalidate hidden>
-    <p>For the account <b id="reset-who"></b>.</p>
+    <p>Account: <b id="reset-who"></b></p>
     <label for="password">New password</label>
     <div class="pw">
       <input id="password" name="password" type="password" minlength="5" maxlength="{{password.max}}" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="password-hint">
@@ -15,11 +15,11 @@
   </form>
   <p class="msg" id="reset-msg" role="status" aria-live="polite"></p>
   <div id="reset-done" hidden>
-    <h2 class="good" tabindex="-1">Your password is changed.</h2>
+    <h2 class="good" tabindex="-1">Password changed.</h2>
     <p>Log in with it in the game. Every remembered device and connected AI was signed out.</p>
   </div>
   <div id="reset-dead" hidden>
-    <p>This link has expired or was already used.</p>
-    <p class="cta"><a class="btn big" href="/forgot">Send a new link</a></p>
+    <p>Link expired or already used.</p>
+    <p class="cta"><a class="btn big" href="/forgot">Send new link</a></p>
   </div>
 </section>

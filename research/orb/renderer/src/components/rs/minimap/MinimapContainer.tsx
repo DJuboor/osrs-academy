@@ -192,10 +192,10 @@ export const MinimapContainer = memo(function MinimapContainer({
 
             <div className="worldmap-icon" onClick={onWorldMapClick} />
 
-            <button className="minimap-zoom in" aria-label="Zoom the minimap in" disabled={zoom >= MAX_ZOOM} onClick={() => setZoom(zoom * 1.5)}>
+            <button className="minimap-zoom in" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => setZoom(zoom * 1.5)}>
                 +
             </button>
-            <button className="minimap-zoom out" aria-label="Zoom the minimap out" disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(zoom / 1.5)}>
+            <button className="minimap-zoom out" aria-label="Zoom out" disabled={zoom <= MIN_ZOOM} onClick={() => setZoom(zoom / 1.5)}>
                 -
             </button>
         </div>

@@ -31,7 +31,7 @@ import "./InfoPanel.css";
 import { LiveMap, MIN_CAMERA_HEIGHT, typing } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
-import { Replay, fetchEarly } from "./Replay";
+import { Replay, fetchEarly, taskOf } from "./Replay";
 import { ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox } from "./ReplayPanels";
 import { SidePanel, livePanel } from "./SidePanel";
 
@@ -42,7 +42,9 @@ const NO_CACHE = { match: async () => undefined, matchAll: async () => [], put: 
 const fmt = (n: number) => Number(n).toLocaleString("en-US");
 const KINDS: [string, string][] = [["humans", "Humans"], ["ai", "AI"], ["rl", "RL agents"], ["bots", "Game bots"]];
 
-type Loaded = { mapViewer: MapViewer; players: Players; squares: Set<number>; squaresV: number };
+type Loaded = { mapViewer: MapViewer; players: Players; squares: Set<number>; squaresV: number; first?: First };
+/** The replay a task's link opens in the live map's place (the Bench's play icons), and the list it was picked from. */
+type First = { id: string; world: number; queue: Queue };
 /** One of the signed-in visitor's characters (the Account page's list): its key, world and whether it plays now. */
 type Mine = { key: string; world: number; online: boolean; ai: boolean };
 const MINE_MS = 120000; // how often the list is asked again (the site counts account requests an address makes)
@@ -102,15 +104,34 @@ function LiveMapApp(): JSX.Element {
         const q = new URLSearchParams(window.location.search);
         const asked = q.get("replay");
         if (asked) fetchEarly(Number(q.get("world")) || 0, asked);
-        load(setPercent)
-            .then(setLoaded)
+        Promise.all([load(setPercent), asked ? undefined : taskFirst(q)])
+            .then(([l, first]) => setLoaded({ ...l, first }))
             .catch((e) => {
                 console.error(e);
-                setError("The map could not load here: " + (e?.message || e));
+                setError("Map failed to load: " + (e?.message || e));
             });
     }, []);
     if (!loaded) return error ? <div className="center-container max-height content-text">{error}</div> : <LoadingBox percent={percent} />;
     return <LiveMapView {...loaded} />;
+}
+
+/** A task's link (?replays=bench&task=<key>, the Bench's play icons): its first run on the Bench's list, asked for while
+ *  the cache loads, so the map opens on it (its squares the first loaded); none where the task has no run kept. */
+async function taskFirst(q: URLSearchParams): Promise<First | undefined> {
+    const task = q.get("task");
+    if (q.get("replays") !== "bench" || !task) return undefined;
+    const asked = Number(q.get("world")) || 0;
+    try {
+        const r = await fetch(`/api/league/replays?view=bench${asked ? `&world=${asked}` : ""}`);
+        const d = r.ok ? await r.json() : null;
+        const items: ReplayRow[] = (d?.items ?? []).filter((x: ReplayRow) => x.id && taskOf(x.arena) === task);
+        if (!items.length) return undefined;
+        const world = asked || Number(d.world) || 0;
+        fetchEarly(world, items[0].id!);
+        return { id: items[0].id!, world, queue: { items } };
+    } catch {
+        return undefined;
+    }
 }
 
 function useVersion(live: LiveMap | undefined): void {
@@ -121,7 +142,7 @@ function useVersion(live: LiveMap | undefined): void {
     }, [live]);
 }
 
-function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Element {
+function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): JSX.Element {
     const renderer = mapViewer.renderer as WebGLMapViewerRenderer;
     const holder = useRef<HTMLDivElement>(null);
     const names = useRef<HTMLCanvasElement>(null);
@@ -169,6 +190,10 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
         if (asked) {
             l.loadWorlds();
             r = watch(l, asked, l.world);
+        } else if (first) {
+            l.loadWorlds();
+            r = watch(l, first.id, first.world);
+            setQueue(first.queue);
         } else l.start();
         setLive(l);
         (window as any).academyLiveMap = l; // the page's checks read it
@@ -190,7 +215,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
         if (!replay || queue) return;
         fetch(`/api/league/replays?view=picks${replay.world ? `&world=${replay.world}` : ""}`)
             .then((r) => (r.ok ? r.json() : null))
-            .then((d) => d?.items?.length && setQueue({ label: "Next in Picks", items: d.items }))
+            .then((d) => d?.items?.length && setQueue({ items: d.items }))
             .catch(() => undefined);
     }, [replay]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -253,6 +278,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
     // its edge passed out of the view's reach, and hold the view's own squares back). Above the ground (a dungeon's
     // upper rooms, an upper floor) it is that plane's own, where the loaded square has one.
     const minimapUrl = (mapX: number, mapY: number) => {
+        if (replay && !replay.frames.length) return undefined; // blank until the replay says where it is
         const id = getMapSquareId(mapX, mapY);
         const level = scene?.minimapLevel() ?? 0;
         if (level > 0) return mapViewer.academyMinimapUpper.get(id * 4 + level);
@@ -290,7 +316,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV }: Loaded): JSX.Ele
             }
         }
         const [x, y] = scene ? scene.lookAt() : [mapViewer.camera.getPosX(), mapViewer.camera.getPosZ()];
-        markers.push({ key: "camera", x, y, label: "The camera", color: "#00ffff" });
+        markers.push({ key: "camera", x, y, label: "Camera", color: "#00ffff" });
         return markers;
     };
 
@@ -498,7 +524,7 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, back, foll
             )}
             {open === "info" && <InfoBox fold={fold} />}
             <div className="live-tabs" role="tablist">
-                <a className="live-tab live-home rs-border rs-background" href="/" title="The OSRS Academy website">
+                <a className="live-tab live-home rs-border rs-background" href="/" title="Website">
                     {PHONE ? "Academy" : "OSRS Academy"}
                 </a>
                 {tabs.map(([t, label]) => (
@@ -532,7 +558,7 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
             <div className="live-header" onClick={fold}>
                 <span className={"live-dot " + live.status} />
                 <span className="live-title">Live</span>
-                <span className="live-host" title="Everything here is as it was five minutes ago">
+                <span className="live-host" title="Five minutes behind">
                     5 min behind
                 </span>
                 <span className="live-toggle">-</span>
@@ -615,7 +641,7 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
                                 </div>
                             );
                         })}
-                        {!players.length && <div className="live-dim live-more">{live.rosterAt < 0 ? "Waiting for the world..." : "No players"}</div>}
+                        {!players.length && <div className="live-dim live-more">{live.rosterAt < 0 ? "Waiting for world..." : "No players"}</div>}
                     </div>
             </>
         </div>
@@ -633,7 +659,7 @@ function Yours({ live, mine }: { live: LiveMap; mine: Mine[] }): JSX.Element | n
                 <div
                     key={`${c.key}@${c.world}`}
                     className={"live-player" + (c.online ? "" : " off") + (c.key === live.followName && c.world === live.world ? " followed" : "")}
-                    title={c.online ? `Follow ${live.nameOf(c.key)}` : `${live.nameOf(c.key)} is offline`}
+                    title={c.online ? `Follow ${live.nameOf(c.key)}` : `${live.nameOf(c.key)} offline`}
                     onClick={() => c.online && live.goTo(c.world, c.key)}
                 >
                     <span>
@@ -675,7 +701,7 @@ function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
 
     const name = live.nameOf(followed);
     return (
-        <div className="lm-side live-box" role="dialog" aria-label={`${name}'s panels`}>
+        <div className="lm-side live-box" role="dialog" aria-label={`${name}: panels`}>
             <div className="lm-side-head">
                 <span className="live-name">{name}</span>
                 {panel && <span className="live-dim">{` cb ${panel.combat} · total ${fmt(panel.total)}`}</span>}
@@ -684,8 +710,8 @@ function PanelsBox({ live, fold }: { live: LiveMap; fold: () => void }): JSX.Ele
                     x
                 </span>
             </div>
-            {panel?.private && <div className="lm-side-head live-dim">Their bank is private: no worn items or backpack.</div>}
-            <SidePanel d={livePanel(panel)} note="Their panels show once they have been on the map five minutes." />
+            {panel?.private && <div className="lm-side-head live-dim">Bank private: no worn items or backpack.</div>}
+            <SidePanel d={livePanel(panel)} note="Panels show after five minutes on the map." />
         </div>
     );
 }
@@ -697,7 +723,7 @@ const KEYS: [string, string][] = isTouchDevice
           ["Pinch", "zoom"],
           ["Twist", "turn"],
           ["Two fingers up/down", "tilt"],
-          ["Tap a name", "follow"],
+          ["Tap name", "follow"],
       ]
     : [
           ["Drag", "turn and tilt"],
@@ -706,10 +732,10 @@ const KEYS: [string, string][] = isTouchDevice
           ["Arrows", "turn and tilt"],
           ["WASD", "fly"],
           ["Space", "back on them (hold: stay)"],
-          ["Click a name", "follow"],
-          ["K", "play or pause a replay"],
-          ["Esc", "a replay back to its list"],
-          [", .", "a tick back, on"],
+          ["Click name", "follow"],
+          ["K", "play or pause"],
+          ["Esc", "back to list"],
+          [", .", "tick back, on"],
       ];
 
 /** rs-world's Info: the keys. */

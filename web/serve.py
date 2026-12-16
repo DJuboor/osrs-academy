@@ -88,9 +88,9 @@ RELEASES = (HERE / "releases.json", HERE.parent / "research/rl/league/releases.j
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/rl": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
-TITLES = {"home": "OSRS Academy", "signup": "Create an account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
-          "hiscores": "Hiscores", "player": "Player", "research": "The RL model", "connect": "Connect your AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Your account",
-          "forgot": "Forgot your password", "reset": "New password", "confirm": "Confirm your email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
+TITLES = {"home": "OSRS Academy", "signup": "Create account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
+          "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "Connect AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Account",
+          "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
 STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
@@ -512,7 +512,7 @@ class Site:
                 status, d = self.fetch(url)
             except Exception as e:  # down or restarting
                 log.warning("world %s: map failed (%s)", wid, e)
-                return 502, json.dumps({"error": f"{w['name']} is not answering"}).encode()
+                return 502, json.dumps({"error": f"{w['name']} not answering"}).encode()
             return (status if status in (200, 400, 404) else 502), json.dumps(d).encode()
         hit = cache.peek(url)
         if hit is None:
@@ -532,9 +532,9 @@ class Site:
             status, d = self.ask(url)
         except Exception as e:
             log.warning("world %s: speedruns failed (%s)", w["id"], e)
-            return 502, {"error": "The speedrun boards are unavailable right now"}
+            return 502, {"error": "Speedrun boards unavailable"}
         if status != 200:
-            return (404, {"error": "No such quest"}) if status == 400 else (502, {"error": "The speedrun boards are unavailable right now"})
+            return (404, {"error": "No such quest"}) if status == 400 else (502, {"error": "Speedrun boards unavailable"})
         rows = [{k: r[k] for k in RUN if k in r} for r in d.get("runs" if quest else "records", [])]
         return 200, {"world": w["id"], "quest": d.get("quest"), "tickMs": d.get("tickMs", 600), "rows": rows, **({"stale": True} if d.get("stale") else {})}
 
@@ -550,9 +550,9 @@ class Site:
             status, d = self.ask(self.worlds[wid]["url"] + "/api/ladder")
         except Exception as e:
             log.warning("world %s: ladder failed (%s)", wid, e)
-            return 502, {"error": f"{self.worlds[wid]['name']} is not answering: the Ladder is unavailable until it is back"}
+            return 502, {"error": f"{self.worlds[wid]['name']} not answering: Ladder unavailable until it is back"}
         if status != 200:
-            return 502, {"error": "The Ladder is unavailable right now"}
+            return 502, {"error": "Ladder unavailable"}
         watch = lambda r: f"/map?{urlencode({'replay': r['replay'], 'world': wid})}" if r.get("replay") else None
         rl = latest_release(league_board(HERE / "league.json"))
         named = lambda r: {**r, "name": ladder_name(str(r.get("entrant", "")), str(r.get("name") or ""), rl)}
@@ -578,11 +578,11 @@ class Site:
             status, d = self.ask(self.worlds[wid]["url"] + "/api/league/replays?" + urlencode(ask))
         except Exception as e:
             log.warning("world %s: replays failed (%s)", wid, e)
-            return 502, {"error": f"{self.worlds[wid]['name']} is not answering: its replays are back when it is"}
+            return 502, {"error": f"{self.worlds[wid]['name']} not answering: replays back when it is"}
         if status == 404:
             return 404, {"error": "No such bot" if view == "bot" else "Nothing to show yet"}
         if status != 200:
-            return 502, {"error": "The replays are unavailable right now"}
+            return 502, {"error": "Replays unavailable"}
         return 200, {**d, "world": wid}
 
     def league_replay(self, q: dict[str, str]) -> tuple[int, bytes]:
@@ -601,9 +601,9 @@ class Site:
             status, body = self.fetch_gz(url)
         except Exception as e:
             log.warning("world %s: replay failed (%s)", wid, e)
-            return 502, json.dumps({"error": f"{self.worlds[wid]['name']} is not answering: the replay is back when it is"}).encode()
+            return 502, json.dumps({"error": f"{self.worlds[wid]['name']} not answering: replay back when it is"}).encode()
         if status != 200:
-            return (404, b'{"error": "no such replay"}') if status == 404 else (502, b'{"error": "The replay is unavailable right now"}')
+            return (404, b'{"error": "no such replay"}') if status == 404 else (502, b'{"error": "Replay unavailable"}')
         self.replays.put(url, body)
         return 200, body
 
@@ -695,7 +695,7 @@ class Site:
             status, d = self.ask(url)
         except Exception as e:
             log.warning("world %s: hiscores failed (%s)", wid, e)
-            return 502, {"error": f"{self.worlds[wid]['name']} is not answering: its hiscores are unavailable until it is back"}
+            return 502, {"error": f"{self.worlds[wid]['name']} not answering: hiscores unavailable until it is back"}
         return status, {**d, "world": wid}
 
     def player(self, q: dict[str, str]) -> tuple[int, dict]:
@@ -712,9 +712,9 @@ class Site:
             status, d = self.ask(url)
         except Exception as e:
             log.warning("world %s: player failed (%s)", wid, e)
-            return 502, {"error": f"{self.worlds[wid]['name']} is not answering: its hiscores are unavailable until it is back"}
+            return 502, {"error": f"{self.worlds[wid]['name']} not answering: hiscores unavailable until it is back"}
         if status != 200:
-            return (404, {"error": "No such player", "world": wid}) if status in (400, 404) else (502, {"error": "The hiscores are unavailable right now"})
+            return (404, {"error": "No such player", "world": wid}) if status in (400, 404) else (502, {"error": "Hiscores unavailable"})
         return 200, {**d, "world": wid}
 
     def downloads(self) -> dict:
@@ -825,9 +825,9 @@ class Site:
         if not self.staffing.allow(address):
             return 429, {"error": "limit"}
         if action == "reset" and not self.mail.on:
-            return 400, {"error": "refused", "why": "This site has no mail sender: a reset link cannot be mailed."}
+            return 400, {"error": "refused", "why": "No mail sender: reset link cannot be mailed."}
         if action == "capacity" and not self.hostagent:
-            return 503, {"error": "refused", "why": "This site has no host agent: worlds are added with just world add and just up."}
+            return 503, {"error": "refused", "why": "No host agent: worlds are added with just world add and just up."}
         if action == "capacity" and (why := capacity_refusal(b)):
             return 400, {"error": "refused", "why": why}
 
@@ -866,11 +866,11 @@ class Site:
             d = self.hostagent(request)
         except Exception as e:
             log.warning("capacity %s failed (%s)", op, e)
-            return 502, {"error": "refused", "why": "The host agent is not answering."}
+            return 502, {"error": "refused", "why": "Host agent not answering."}
         if d.get("error") == "token":
             log.error("capacity: the host agent refused this server's token")
             return 503, {"error": "closed"}
-        return (200, d) if d.get("ok") else (400, {"error": "refused", "why": str(d.get("why") or "The host agent refused it.")})
+        return (200, d) if d.get("ok") else (400, {"error": "refused", "why": str(d.get("why") or "Host agent refused.")})
 
     def is_staff(self, session: str, address: str) -> bool:
         """Whether the sign-in is a staff account's, as the account home says it (asked once in STAFF_SEEN a sign-in).
@@ -1088,10 +1088,10 @@ def research_view(root: Path | None, rel: str) -> tuple[str, str] | None:
         body = (f"<h1>{title}</h1><p>Check a download with <code>sha256sum -c SHA256SUMS</code> in the folder that holds it.</p>"
                 f'<div class="wide"><table class="doc"><thead><tr><th>File</th><th>sha256</th></tr></thead><tbody>{rows}</tbody></table></div>')
     elif f.suffix == ".txt":
-        title, body = "Licence of the weights", f"<h1>Licence of the weights</h1><pre>{e(text)}</pre>"
+        title, body = "Weights licence", f"<h1>Weights licence</h1><pre>{e(text)}</pre>"
     else:
         return None
-    raw = f'<p class="dim"><a href="/rl#model">Back to the model</a> · <a href="/research/files/{e(rel)}" download>raw</a></p>'
+    raw = f'<p class="dim"><a href="/rl#model">Back to model</a> · <a href="/research/files/{e(rel)}" download>raw</a></p>'
     return title, f'<section class="panel prose doc">{raw}{body}</section>'
 
 
@@ -1113,7 +1113,7 @@ def tool_list(tools: list[dict]) -> str:
     """The AI page's list of what a player's AI may call: the tools that only look, then those that act."""
     e = html.escape
     if not tools:
-        return '<p class="dim">The worlds are not answering right now, so the list is not here: it is every action a player has.</p>'
+        return '<p class="dim">Worlds not answering, so no list: it is every action a player has.</p>'
 
     def group(title: str, note: str, part: list[dict]) -> str:
         items = "".join(f'<li><code>{e(t["name"])}</code><span>{e(short(t.get("about", "")))}</span></li>' for t in part)
@@ -1410,7 +1410,7 @@ def task_cards(world: int) -> str:
     e = html.escape
     card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32">'
                                         f'<b>{e(name)}</b><span class="dim">{e(what)}</span>'
-                                        f'<a class="lg-play" href="/map?{e(urlencode({"world": world, "replays": "bench", "task": key}))}" aria-label="{e(name)}: replays on the map"></a></li>')
+                                        f'<a class="lg-play" href="/map?{e(urlencode({"world": world, "replays": "bench", "task": key}))}" aria-label="{e(name)} replays"></a></li>')
     return '<div class="lg-groups">' + "".join(f'<div><h3 class="lg-group">{g}</h3><ul class="lg-cards">{"".join(card(*t) for t in tasks)}</ul></div>'
                                                for g, tasks in TASK_GROUPS) + "</div>"
 
@@ -1529,10 +1529,10 @@ class Handler(BaseHTTPRequestHandler):
                 "reel.player": reel(s.reels.get("player", ""), "player"),
                 "research.releases": released(self.research, board) if name == "research" else "",
                 "research.results": results_table(board, [r for r in bench_rows(board, every_rl=True) if r.get("kind") != "bench"],
-                                                  "No checkpoint on the Bench's board yet.") if name == "research" else "",
+                                                  "No checkpoint yet.") if name == "research" else "",
                 "bench.version": bench_version(board) if name == "bench" else "",
                 "bench.finding": bench_finding(board) if name == "bench" else "",
-                "bench.results": results_table(board, bench_rows(board), "No model has had a Bench session yet.") if name == "bench" else "",
+                "bench.results": results_table(board, bench_rows(board), "No sessions yet.") if name == "bench" else "",
                 "bench.usage": usage_table(board) if name == "bench" else "",
                 "bench.charts": chart_data(board) if name == "bench" else "",
                 "bench.tasks": task_cards(s.default_world()) if name == "bench" else "",
@@ -1540,12 +1540,12 @@ class Handler(BaseHTTPRequestHandler):
         who = self.signed_in()
         fill["account.name"] = html.escape(who)
         fill["account.menu"] = (f'<details class="acct"><summary>{html.escape(who.replace("_", " ").title())} ▾</summary><div class="acct-menu">'
-                                '<a href="/account">Your characters</a><a href="/connect">Connect</a><button type="button" data-signout>Sign out</button></div></details>'
+                                '<a href="/account">Characters</a><a href="/connect">Connect</a><button type="button" data-signout>Sign out</button></div></details>'
                                 if who else '<a class="signin" href="/account">Sign in</a>')
         # the way to the staff portal, for a staff account's sign-in only (the header on every page, a line on the Account page)
         staff = bool(who) and s.is_staff(self.cookies().get(SESSION_COOKIE, ""), self.address())
         fill["nav.admin"] = '<a href="/admin" data-nav="admin">Admin</a>' if staff else ""
-        fill["account.staff"] = '<p class="staff-link">This account is staff. <a href="/admin">Open the staff portal</a></p>' if staff else ""
+        fill["account.staff"] = '<p class="staff-link">This account is staff. <a href="/admin">Staff portal</a></p>' if staff else ""
         if name == "credits":
             fill["credits.list"] = credit_list(HERE / "credits.json")
         if name in ("connect", "home"):

@@ -16,9 +16,9 @@ document.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, 
         if (files['main.css']) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = files['main.css']; document.head.appendChild(l); }
         const s = document.createElement('script');
         s.src = files['main.js'];
-        s.onerror = () => { root.textContent = 'The map could not load here.'; };
+        s.onerror = () => { root.textContent = 'Map failed to load.'; };
         document.body.appendChild(s);
     } catch (e) {
-        root.textContent = 'The map could not load here: ' + (e?.message || e);
+        root.textContent = 'Map failed to load: ' + (e?.message || e);
     }
 })();
