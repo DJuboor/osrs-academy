@@ -64,7 +64,6 @@ const MIN_ORBIT_PITCH = -500;
 const MAX_ORBIT_PITCH = -16;
 const ORBIT_PIVOT_HEIGHT = 96; // fine units above the feet
 const RS_TO_RADIANS = Math.PI / 1024;
-const HEAD = 2.1; // tiles above the ground a name is drawn
 const MAX_NAMES = 150;
 
 type Hit = { damage: number; type: number; at: number; slot: number };
@@ -599,62 +598,67 @@ export class LiveMap {
             const ground = this.renderer.getGroundHeight(x + 0.5, z + 0.5, this.drawLevel(Math.floor(x), Math.floor(z), t.e.z));
             if (ground === undefined) continue;
             const project = (up: number): [number, number] | null => {
-                vec4.set(p, x + 0.5, ground / 128 - up, z + 0.5, 1);
+                vec4.set(p, x + 0.5, (ground - up) / 128, z + 0.5, 1);
                 vec4.transformMat4(p, p, cam.viewProjMatrix);
                 if (p[3] <= 0) return null;
                 const sx = ((p[0] / p[3]) * 0.5 + 0.5) * w,
                     sy = (1 - ((p[1] / p[3]) * 0.5 + 0.5)) * h;
                 return sx < -60 || sy < -60 || sx > w + 60 || sy > h + 60 ? null : [sx, sy];
             };
-            const top = project(npc ? 0.9 + 0.6 * size : HEAD); // a big NPC's bar over its head, not its chest
+            // the health bar's and head icons' point: the bar's 5 px and 10 more over the head
+            const { head, base } = this.players.heights(t.e.n, t.e.id);
+            const top = project(base + 15);
             if (!top) continue;
             if (!npc && top[0] >= 0 && top[1] >= 0 && top[0] <= w && top[1] <= h) this.shown.push([t.e.n, top[0], top[1] + 24]);
-            // the health bar over the head for a while after the last hit, 30 x 5 as the client draws it
+            // the health bar over the head for a while after the last hit, 30 x 5 as the client draws it, 3 px over its point
             const max = t.e.maxHp || 0;
             const barred = max > 0 && this.loop < t.hitAt + BAR_CYCLES;
             if (barred) {
                 const bx = Math.round(top[0] - 15),
-                    by = Math.round(top[1] - 18);
+                    by = Math.round(top[1] - 3);
                 ctx.fillStyle = "#ff0000";
                 ctx.fillRect(bx, by, 30, 5);
                 ctx.fillStyle = "#00ff00";
                 ctx.fillRect(bx, by, Math.round((30 * Math.max(0, t.e.hp ?? 0)) / max), 5);
             }
-            // the overhead icons stacked over it: the skull (439), then the prayer (440)
+            // the overhead icons stacked 30 px over it, 25 apart: the skull (439), then the prayer (440)
             const icons = [t.e.skull != null && `439_${t.e.skull}`, t.e.head != null && `440_${t.e.head}`].filter(Boolean) as string[];
             icons.forEach((id, k) => {
                 const im = this.image(id);
-                if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(top[0] - im.naturalWidth / 2), Math.round(top[1] - 45 - k * 25));
+                if (im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(top[0] - 12), Math.round(top[1] - 30 - k * 25));
             });
             ctx.textBaseline = "alphabetic";
-            let y = Math.round(top[1] - (icons.length ? 24 + icons.length * 25 : barred ? 24 : 8));
+            // the name 40 over the head, or 2 px over the top icon (the client's Player Indicators)
+            const named = icons.length ? top : project(head + 40);
+            const y = named && Math.round(icons.length ? named[1] - 30 - 25 * (icons.length - 1) - 2 : named[1]);
             // the name: players only (an NPC's is in its menu, never over it), within the cap, never over another's
-            if (!npc && taken.length < MAX_NAMES) {
+            if (!npc && named && y != null && taken.length < MAX_NAMES) {
                 ctx.font = "16px 'OSRS Small', sans-serif";
                 const me = t.e.n === this.followName;
                 const label = this.nameOf(t.e.n);
                 const tw = ctx.measureText(label).width;
-                if (me || !taken.some((b) => Math.abs(b[0] - top[0]) < (b[2] + tw) / 2 && Math.abs(b[1] - y) < 14)) {
-                    taken.push([top[0], y, tw]);
+                const nx = named[0];
+                if (me || !taken.some((b) => Math.abs(b[0] - nx) < (b[2] + tw) / 2 && Math.abs(b[1] - y) < 14)) {
+                    taken.push([nx, y, tw]);
                     ctx.fillStyle = "#000";
-                    ctx.fillText(label, top[0] + 1, y + 1);
+                    ctx.fillText(label, nx + 1, y + 1);
                     ctx.fillStyle = me ? "#ffff00" : "#ffffff";
-                    ctx.fillText(label, top[0], y);
-                    y -= 16;
+                    ctx.fillText(label, nx, y);
                 }
             }
-            // what it said, above, in the client's yellow
-            if (t.said && now - t.said.at < SAID_MS) {
+            // what it said, at the top of its head, in the client's yellow
+            const said = t.said && now - t.said.at < SAID_MS ? project(head) : null;
+            if (t.said && said) {
                 ctx.font = "16px 'OSRS Bold', sans-serif";
                 ctx.fillStyle = "#000";
-                ctx.fillText(t.said.text, top[0] + 1, y + 1);
+                ctx.fillText(t.said.text, said[0] + 1, Math.round(said[1]) + 1);
                 ctx.fillStyle = "#ffff00";
-                ctx.fillText(t.said.text, top[0], y);
+                ctx.fillText(t.said.text, said[0], Math.round(said[1]));
             }
             // hitsplats: the hitmark sprite (298: miss, hit, poison, ...) with the damage on it, in the client's four slots
             // round the chest (slot 1 20 px up, 2 and 3 10 px up and 15 px to each side), a later slot over an earlier
             const hits = t.hits.filter((hit) => this.loop < hit.at + HIT_CYCLES).sort((a, b) => a.slot - b.slot);
-            const chest = hits.length ? project(npc ? 0.6 * size : 1.0) : null;
+            const chest = hits.length ? project(Math.floor(base / 2)) : null; // half the head's height
             if (!chest) continue;
             ctx.font = "16px 'OSRS Small', sans-serif";
             ctx.textBaseline = "middle";
