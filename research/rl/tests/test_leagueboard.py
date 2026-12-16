@@ -246,10 +246,9 @@ def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel
     # Given a copy of research/rl's Bench, kernel and bot view
     bench = bench_copy(tmp_path)
     first = lb.fingerprint("graardor", bench)
-    # When the hidden panel, the private seeds' hash, the recorded yardstick and the offline snapshot change, it holds
+    # When the hidden panel, the private seeds' hash and the offline snapshot change, it holds
     (bench / "graardor" / "tests" / "panel" / "baseline.py").write_text("class Bot: pass\n")
     (bench / "graardor" / "tests" / "seeds.sha256").write_text("0" * 64)
-    (bench / "graardor" / "environment" / "practice" / "yardstick.json").write_text("{}")
     (bench / "graardor" / "environment" / "snapshot").mkdir()
     (bench / "graardor" / "environment" / "snapshot" / "wiki.db").write_text("x")
     assert lb.fingerprint("graardor", bench) == first
@@ -282,10 +281,10 @@ def test_the_board_says_the_benchs_version_and_the_kernels_fingerprint(tmp_path)
     shutil.copytree(src / "kernel" / "src", rl / "kernel" / "src")
     bench = rl / "league" / "bench"
     first = lb.versions(bench)
-    assert first["bench"] == "0.1.0" and len(first["kernel"]) == 64
+    assert first["bench"] == "0.2.0" and len(first["kernel"]) == 64
     # When the kernel's source changes, its fingerprint moves and the Bench's version holds
     (rl / "kernel" / "src" / "lib.rs").write_text((rl / "kernel" / "src" / "lib.rs").read_text() + "\n")
-    assert lb.versions(bench)["kernel"] != first["kernel"] and lb.versions(bench)["bench"] == "0.1.0"
+    assert lb.versions(bench)["kernel"] != first["kernel"] and lb.versions(bench)["bench"] == "0.2.0"
 
 
 def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_play_0(tmp_path, monkeypatch):

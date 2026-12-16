@@ -1103,6 +1103,22 @@ def play_panel(task: str, panel: list[Player], seeds: dict, threads: int, kits: 
     return got, raw
 
 
+def panel_games(task: str, panel: list[Player], seeds: dict, threads: int, kits: Callable | None = None,
+                cache: pathlib.Path | None = None) -> tuple[dict, dict]:
+    """play_panel's head-to-head and a scored task's scores, kept in the file [cache] names when given: the panel's bots
+    draw the same each fight, so a second grade on the same seeds replays none of them."""
+    if cache and cache.is_file():
+        got = json.loads(cache.read_text())
+        return got["h2h"], {"scores": got["scores"]}
+    h2h, raw = play_panel(task, panel, seeds, threads, kits)
+    if cache:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        part = cache.with_name(f".{cache.name}.{os.getpid()}")
+        part.write_text(json.dumps({"h2h": h2h, "scores": raw.get("scores")}) + "\n")
+        part.replace(cache)
+    return h2h, raw
+
+
 def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threads: int, panel_raw: dict, kits: Callable | None = None) -> tuple[dict, dict]:
     """[bot] against every panel member on the seeds: its head-to-head record and its raw games or scores."""
     got, raw = play(task, panel, seeds, threads, against=bot, kits=kits)
@@ -1113,10 +1129,13 @@ def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threa
 
 
 def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_path: str | pathlib.Path, out: str | pathlib.Path,
-          published: str | None = None, threads: int = 2, user: str | None = "nobody") -> dict:
+          published: str | None = None, threads: int = 2, user: str | None = "nobody", panel_cache: pathlib.Path | None = None,
+          extra: list[Player] | None = None) -> dict:
     """Grade [bot_py] (None: no bot handed in) on [task]; writes out/grade.json and out/reward.json and returns the
-    reward. The panel is panel_of's (panel_dir/panel.json, the baseline first); grade.json also holds the bot's
-    measurement on the seeds (measure: against the panel, for a match or round)."""
+    reward. The panel is panel_of's (panel_dir/panel.json, the baseline first) and [extra] after it; grade.json also
+    holds the bot's measurement on the seeds (measure: against the panel, for a match or round). The practice service
+    (rs_rl.benchpractice) passes [extra], the board's RL checkpoints, and [panel_cache], panel_games' file of the
+    panel's own games on its seeds."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     seeds, sha = seeds_of(seeds_path)
@@ -1128,10 +1147,10 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
         bot = Sandboxed("bot", bot_py, task, user=user, log_path=out / "bot.log")
     t0 = time.monotonic()
     if not bot.failed:
-        panel = panel_of(task, panel_dir, user=user)
+        panel = panel_of(task, panel_dir, user=user) + list(extra or [])
         names = [p.name for p in panel]
         kits = kits_for(task, seeds)
-        panel_h2h, panel_raw = play_panel(task, panel, seeds, threads, kits)
+        panel_h2h, panel_raw = panel_games(task, panel, seeds, threads, kits, panel_cache)
         ratings, _ = rate(panel_h2h)
         mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
         bot.close()

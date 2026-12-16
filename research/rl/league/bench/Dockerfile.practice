@@ -1,0 +1,7 @@
+# The practice service's image (rs_rl.benchpractice): the Bench's image with torch's CPU build on root's path alone, so
+# the board's RL checkpoints play beside the panel while a bot, run as nobody, has what the verifier gives it.
+#   docker build -f league/bench/Dockerfile.practice -t academy-league:practice - < league/bench/Dockerfile.practice
+FROM academy-league:bench
+RUN --mount=type=cache,target=/root/.cache/pip pip install -q --target /root/torch torch --index-url https://download.pytorch.org/whl/cpu \
+    && chmod 700 /root
+ENV PYTHONPATH=/root/torch OMP_NUM_THREADS=1

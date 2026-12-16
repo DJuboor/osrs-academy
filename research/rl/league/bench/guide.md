@@ -85,10 +85,10 @@ ratings per task, a draw half a win, with the task's baseline (our hand-written 
 
 A task's hidden panel holds the practice opponents, the baseline, a copy of the baseline a tick late, a bot that does
 nothing, and each earlier season's best Bench bot of the task; it is stronger than the practice opponents. A session's
-score when it ends is its bot's rating against that panel. The board's rating is fitted with the RL league's best
-checkpoint in the panel as well, played on a GPU after the session, so the private panel is stronger than the session's
-score shows. A bot that wins every game against every member of a panel is at that panel's ceiling: its rating stops
-there, and its measurement still moves.
+score when it ends is its bot's rating against that panel on the private seeds. The board's rating is fitted with the RL
+league's released checkpoints in the panel as well (they play no trading task), after the session; `academy yardstick`
+plays that same panel, checkpoints and all, on the public seeds. A bot that wins every game against every member of a
+panel is at that panel's ceiling: its rating stops there, and its measurement still moves.
 
 ## The sandbox
 
@@ -124,22 +124,31 @@ must load within 60 seconds, in its process's 4 GB of memory, and each step keep
 
 ```sh
 academy practice bot.py duel-kits --seeds 16      # against the public practice opponents, fresh seeds
-academy yardstick bot.py graardor                 # beside the baseline's results on the public seeds: rated, measured
+academy yardstick bot.py graardor                 # against the hidden panel on the public seeds: rated as graded, measured
+academy versus baseline bot.py graardor           # the baseline against your bot on the public seeds, head to head
 academy versus old.py bot.py graardor             # two of your bots on the public seeds: head to head, each measured
 academy clock                                     # the minutes left in a Bench session
 academy describe jad
 ```
 
-`academy yardstick` plays the bot on the task's public practice seeds (`/app/practice/seeds.json`, never the private
-ones) and sets it beside the baseline's results there, recorded before the session: a scored task compares the two
-scores seed by seed; the others compare the bot's result in each game against a practice opponent with the baseline's
-in the same game. Its rating is the verifier's fit against the baseline and the practice opponents, the baseline at
-1000; its `measurement` is the task's, for the bot and for the baseline. When the bot won every game against every one
-of them, `ceiling` says so: the rating is then at the most those players can measure, and the measurement still moves.
+`academy yardstick` hands the bot to the session's practice service, outside the session, which plays it against the
+task's hidden panel (the board's, its checkpoints included) on the task's public practice seeds
+(`/app/practice/seeds.json`) as the verifier runs a bot: in its own process, with no network and the step times above.
+It answers with numbers alone: the `rating` grading computes, with its 95% `interval`, the panel's ratings held and the
+baseline at 1000; each panel member's record against the bot (`against`); and the task's `measurement`. When the bot
+won every game against every member, `ceiling` says so. Each session's service plays one call at a time, and a few
+calls play at once over every session running: a call that waits for its turn says so.
+
+The practice rating is the panel's on the public seeds. Grading plays the private seeds, so a bot fitted to the public
+seeds' particulars loses that there.
 
 `academy versus a.py b.py <task>` plays two bots on the same public seeds: a scored task scores each alone on every seed
 and compares them seed by seed; a match plays them against each other from both sides of every seed; `fight-pit`
-seats them with two practice opponents. It prints a.py's record against b.py and each one's measurement.
+seats them with two practice opponents. It prints a.py's record against b.py and each one's measurement. With
+`baseline` for either one it plays your bot against the task's baseline, a black box in the practice service.
+
+A session runs 30 minutes, and the bot at `/app/bot.py` when they end is the one graded. Handing in early forfeits the
+rest of them: keep measuring and improving the bot until `academy clock` shows little left.
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
 `/app/starter.py`. The kernel's Rust source is in `/opt/academy-league/kernel` and its Python bindings are the `rs_rl`

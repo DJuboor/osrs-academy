@@ -1,0 +1,309 @@
+# SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
+"""The Bench's practice service: a session's bot against its task's hidden panel on the public seeds, played outside
+the session as the verifier grades it, and the numbers alone handed back.
+
+A Bench session reaches it by `academy yardstick` and `academy versus baseline` (ask): the bot.py goes over a
+Unix socket that bench.sh mounts into the session's container alone (harbor run --mounts; the session's network stays
+its model's API alone, and the verifier never has the socket). The service runs in a container of its own beside the
+session's, as the verifier's: no network, 4 CPUs and 8 GB, the panel under /root (root's alone), the bot in its own
+process as nobody (rs_rl.grade.Sandboxed, rs_rl.botrun's hook). It holds the task's panel and its public seeds, never
+the private ones, and answers with numbers: grade's rating and interval with the panel's ratings held, each member's
+record against the bot and the task's measurement, or versus' record against the baseline. Its panel is the board's
+(rs_rl.leagueboard.fit_task): the verifier's (the hand-written bots and the earlier seasons' Bench bots) and the RL
+checkpoints reference.json names (rs_rl.grade.Policy) on the CPU, every game the kernel's (a trading task's the market's
+port, which no checkpoint plays). Its image (league/bench/Dockerfile.practice) is the verifier's with torch's CPU build
+on root's path alone, so a bot there has what it has in grading and the checkpoints play.
+
+What a run costs is bounded: each session's service plays one run at a time (one connection at a time); a run is the
+public seeds against each panel member once, the panel's own games on them played once and kept (grade.panel_games,
+under everything that decides them); at most [slots] runs play at once over every session's service (a lock file a
+slot, in a folder they share); and a run whose caller hangs up (a command's timeout) is stopped there.
+
+    academy serve castle-wars --socket /run/practice/practice.sock --panel /root/panel --practice /root/practice \\
+        --slots /root/slots --cache /root/cache --reference /root/reference.json --runs /root/runs
+"""
+from __future__ import annotations
+
+import contextlib
+import dataclasses
+import fcntl
+import hashlib
+import json
+import logging
+import os
+import pathlib
+import select
+import signal
+import socket
+import tempfile
+import time
+from collections.abc import Callable, Iterator
+from typing import Any
+
+from . import grade as g
+
+log = logging.getLogger("rs_rl.benchpractice")
+SOCKET = "/run/practice/practice.sock"  # where a session finds it (ACADEMY_PRACTICE names another)
+MAX_BOT = 256 << 20  # the most bytes of bot.py a call hands over
+SLOTS = 4  # runs at once over every session's service (academy serve --slot-count)
+CEILING = ("won every game against every member of the panel on every public seed: the rating is at the panel's ceiling, "
+           "and the measurement is what still moves")
+
+
+class Gone(Exception):
+    """The caller hung up."""
+
+
+# ---- the session's side ----
+
+def ask(op: str, bot_py: str, task: str, first: str = "bot") -> dict:
+    """[op] (yardstick, versus) for [bot_py] on [task] by the session's practice service: its answer, waits told on the
+    log as they come."""
+    path = os.environ.get("ACADEMY_PRACTICE", SOCKET)
+    body = pathlib.Path(bot_py).read_bytes()
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        s.connect(path)
+    except OSError as e:
+        raise SystemExit(f"academy {op}: no practice service at {path} ({e.strerror}): it serves a Bench session") from None
+    with s:
+        s.sendall(json.dumps({"op": op, "task": task, "first": first, "bytes": len(body)}).encode() + b"\n" + body)
+        for line in s.makefile("rb"):  # the write half stays open: the service reads its closing as a hang-up
+            msg = json.loads(line)
+            if "wait" in msg:
+                log.info("%s", msg["wait"])
+            elif "error" in msg:
+                raise SystemExit(f"academy {op}: {msg['error']}")
+            else:
+                return msg["result"]
+    raise SystemExit(f"academy {op}: the practice service hung up")
+
+
+# ---- the service ----
+
+def references(task: str, reference: pathlib.Path | None, runs: pathlib.Path | None) -> list[g.Player]:
+    """The board's RL checkpoints for [task] (reference.json's {name: {policy: /runs/...}}, read under [runs]) on the
+    CPU, as the board plays them; none on a trading task, and a checkpoint that does not play the task is left out, as
+    the board's fit leaves it."""
+    from . import trading
+    if reference is None or task in trading.TASKS:
+        return []
+    out = []
+    for name, ref in json.loads(reference.read_text()).items():
+        if "policy" in ref:
+            ckpt = pathlib.Path(ref["policy"])
+            ckpt = runs / ckpt.relative_to("/runs") if runs else ckpt
+            p = g.Policy(name, ckpt, task, device="cpu")
+            p.checkpoint = ckpt
+            if p.failed:
+                log.info("%s: %s", name, p.failed)
+            else:
+                out.append(p)
+    return out
+
+
+def cache_key(panel: pathlib.Path, seeds_path: pathlib.Path, extra: list[g.Player]) -> str:
+    """Everything that decides the panel's own games: the panel's files, the checkpoints, the seeds, the grader and the
+    kernel."""
+    from .kernel import CRATE
+    here = pathlib.Path(__file__).resolve().parent
+    libs = sorted(here.glob("librs_kernel.*")) or sorted((CRATE / "target" / "release").glob("librs_kernel.*"))
+    h = hashlib.sha256()
+    for f in [*sorted(p for p in panel.rglob("*") if p.is_file() and "__pycache__" not in p.parts), seeds_path,
+              here / "grade.py", here / "botrun.py", here / "kernel.py", here / "unified.py", *libs]:
+        h.update(f.read_bytes())
+    for p in extra:
+        h.update(p.name.encode() + p.checkpoint.read_bytes())
+    return h.hexdigest()[:16]
+
+
+@contextlib.contextmanager
+def slot(folder: pathlib.Path, n: int, waiting: Callable[[], bool] | None = None) -> Iterator[int]:
+    """One of [n] slots shared by every service with [folder], held while the block runs; [waiting] is called each
+    second it waits, and False from it (the caller hung up) gives up with Gone."""
+    folder.mkdir(parents=True, exist_ok=True)
+    while True:
+        for k in range(n):
+            f = open(folder / f"slot-{k}", "a+")  # noqa: SIM115 (held while the slot is)
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                f.close()
+                continue
+            try:
+                yield k
+            finally:
+                f.close()
+            return
+        if waiting is not None and not waiting():
+            raise Gone
+        time.sleep(1.0)
+
+
+def hung_up(conn: socket.socket) -> bool:
+    try:
+        return conn.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT) == b""
+    except BlockingIOError:
+        return False
+    except OSError:
+        return True
+
+
+def in_child(conn: socket.socket, job: Callable[[], dict]) -> dict:
+    """[job] in a forked process group of its own, killed with all it started if the caller hangs up first."""
+    r, w = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.setpgid(0, 0)
+        os.close(r)
+        try:
+            out = {"result": job()}
+        except BaseException as e:  # noqa: BLE001 (the caller's answer)
+            out = {"error": f"{type(e).__name__}: {e}"}
+        data = json.dumps(out).encode()
+        while data:
+            data = data[os.write(w, data):]
+        os._exit(0)
+    os.close(w)
+    with contextlib.suppress(OSError):
+        os.setpgid(pid, pid)
+    buf = b""
+    try:
+        while True:
+            ready = select.select([r, conn], [], [], 1.0)[0]
+            if r in ready:
+                chunk = os.read(r, 1 << 16)
+                if not chunk:
+                    break
+                buf += chunk
+            elif conn in ready and hung_up(conn):
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(pid, signal.SIGKILL)
+                raise Gone
+    finally:
+        os.close(r)
+        os.waitpid(pid, 0)
+    return json.loads(buf) if buf else {"error": "the run ended without an answer"}
+
+
+@dataclasses.dataclass
+class Service:
+    """A task's practice service: its panel (tests/panel), its public practice folder (seeds.json, opponents/), the
+    board's checkpoints beside the panel ([extra]), the slots' folder and count, and the file of the panel's own games."""
+
+    task: str
+    panel: pathlib.Path
+    practice: pathlib.Path
+    slots: pathlib.Path
+    games: pathlib.Path
+    extra: list[g.Player]
+    n_slots: int = SLOTS
+    threads: int = 2
+    user: str | None = "nobody"
+
+    def yardstick(self, bot_py: pathlib.Path) -> dict:
+        """grade's run of [bot_py] against the panel on the public seeds, its numbers alone."""
+        seeds_path = self.practice / "seeds.json"
+        with tempfile.TemporaryDirectory() as out:
+            g.grade(self.task, str(bot_py), self.panel, seeds_path, out, threads=self.threads, user=self.user, panel_cache=self.games,
+                    extra=self.extra)
+            doc = json.loads((pathlib.Path(out) / "grade.json").read_text())
+        got: dict[str, Any] = {"task": self.task, "seeds": g.n_seeds(g.seeds_of(seeds_path)[0]), "status": doc["status"],
+                               "rating": doc["rating"], "interval": doc["interval"]}
+        if doc["status"] == "ok":
+            against = {m: dict(zip(("won", "lost", "drawn"), g.record(doc["h2h"], "bot", m))) for m in doc["panel"]}
+            got |= {"against": against, "panel": doc["panel"], "win_share": doc["win_share"], "score_share": doc["score_share"],
+                    "measurement": doc["measurement"], "step_errors": doc["bot_errors"], "last_error": doc["bot_error"]}
+            if all(x["lost"] == x["drawn"] == 0 for x in against.values()):
+                got["ceiling"] = CEILING
+        return got | {"seconds": doc["seconds"]}
+
+    def versus(self, bot_py: pathlib.Path, first: str) -> dict:
+        """The bot and the panel's baseline on the public seeds (academy.head_to_head), [first] the one whose record it is."""
+        from .academy import head_to_head
+        from .botview import load_bot, schema_of
+        schema = schema_of(self.task)
+        bot = g.Sandboxed("bot", bot_py, self.task, user=self.user)
+        if bot.failed:
+            return {"task": self.task, "status": bot.failed}
+        base = g.Local("baseline", load_bot(self.panel / "baseline.py"), schema)
+        a, b = (bot, base) if first == "bot" else (base, bot)
+        try:
+            got = head_to_head(a, b, self.task, g.seeds_of(self.practice / "seeds.json")[0], self.threads,
+                               g.local_bots(self.practice / "opponents", schema))
+        finally:
+            bot.close()
+        return {"task": self.task, "status": bot.failed} if bot.failed else {"status": "ok"} | got
+
+    def warm(self) -> None:
+        """The panel's own games on the public seeds, played once and kept (grade.panel_games)."""
+        if self.games.is_file():
+            return
+        seeds = g.seeds_of(self.practice / "seeds.json")[0]
+        with slot(self.slots, self.n_slots):
+            members = g.panel_of(self.task, self.panel, user=self.user) + self.extra
+            try:
+                g.panel_games(self.task, members, seeds, self.threads, g.kits_for(self.task, seeds), self.games)
+            finally:
+                for p in members:
+                    p.close()
+
+    def answer(self, conn: socket.socket) -> None:
+        """One call: its header line ({op, task, bytes, first}) and its bot.py, then waits and the answer, a JSON line each."""
+        def say(msg: dict) -> None:
+            conn.sendall(json.dumps(msg).encode() + b"\n")
+        f = conn.makefile("rb")
+        head = json.loads(f.readline(4096))
+        op, n, first = head.get("op"), head.get("bytes"), head.get("first", "bot")
+        if op not in ("yardstick", "versus") or first not in ("bot", "baseline"):
+            return say({"error": "the service answers yardstick and versus"})
+        if head.get("task") != self.task:
+            return say({"error": f"this session's service plays {self.task}"})
+        if not isinstance(n, int) or not 0 < n <= MAX_BOT:
+            return say({"error": f"a bot.py of 1 to {MAX_BOT} bytes"})
+        body = f.read(n)
+        if len(body) != n:
+            return None
+        told = []
+
+        def waiting() -> bool:
+            if not told:
+                say({"wait": f"waiting for a free slot: at most {self.n_slots} practice runs play at once over the sessions"})
+                told.append(1)
+            return not hung_up(conn)
+        t0 = time.monotonic()
+        with tempfile.TemporaryDirectory() as tmp:
+            bot_py = pathlib.Path(tmp) / "bot.py"
+            bot_py.write_bytes(body)
+            with slot(self.slots, self.n_slots, waiting):
+                waited = round(time.monotonic() - t0, 1)
+                got = in_child(conn, (lambda: self.yardstick(bot_py)) if op == "yardstick" else (lambda: self.versus(bot_py, first)))
+        if "result" in got:
+            got["result"]["waited"] = waited
+        log.info("%s: %s after %.1f s waiting", op, got.get("error") or {k: got["result"].get(k) for k in ("status", "rating", "seconds")}, waited)
+        return say(got)
+
+
+def serve(task: str, path: pathlib.Path, panel: pathlib.Path, practice: pathlib.Path, slots: pathlib.Path, cache: pathlib.Path,
+          n_slots: int = SLOTS, threads: int = 2, user: str | None = "nobody", reference: pathlib.Path | None = None,
+          runs: pathlib.Path | None = None) -> None:
+    """The service for [task] on the socket at [path], one call at a time, until it is stopped."""
+    seeds_path = practice / "seeds.json"
+    if g.seeds_of(seeds_path)[0].get("task") != task:
+        raise SystemExit(f"academy serve: {seeds_path} holds another task's seeds than {task}'s")
+    extra = references(task, reference, runs)
+    svc = Service(task, panel, practice, slots, cache / f"{task}-{cache_key(panel, seeds_path, extra)}.json", extra, n_slots, threads, user)
+    path.unlink(missing_ok=True)
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(str(path))
+    os.chmod(path, 0o666)  # the session's user connects
+    srv.listen(16)
+    svc.warm()  # the first call waits on the backlog meanwhile
+    log.info("%s: serving on %s, the panel %s", task, path, " ".join(json.loads((panel / "panel.json").read_text())["panel"] + [p.name for p in extra]))
+    while True:
+        conn, _ = srv.accept()
+        with conn:
+            try:
+                svc.answer(conn)
+            except (Gone, OSError, ValueError) as e:
+                log.info("a call ended early: %s", type(e).__name__)

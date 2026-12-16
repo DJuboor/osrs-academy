@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 # `just bench <model>[@effort] [task...]`: a model's Bench sessions (Harbor, on config.yaml's host), every task by default
 # and each in its own containers at once, then those tasks refitted on the board (web/league.json; the other tasks' rows
-# stay as they stand). Before a task's session its baseline and practice opponents play its public seeds (academy
-# record: the numbers `academy yardstick` sets a bot beside, the baseline's code staying out of the session), and the job
-# keeps the fingerprint of what its session saw (fingerprint.json: a session on an older one is shown stale). `oracle`
+# stay as they stand). Each session has a practice service of its own beside it (academy serve, rs_rl.benchpractice: the
+# hidden panel and the board's RL checkpoints on the public seeds, in a container with no network, reached by a Unix
+# socket mounted into the session alone; at most PRACTICE_SLOTS runs at once over every session), and the job keeps the
+# fingerprint of what its session saw (fingerprint.json: a session on an older one is shown stale). `oracle`
 # and `nop` are Harbor's agents (the baseline handed in; nothing handed in); any other model runs in the agent
 # models.json maps it to (rs_rl.benchmodels: its lab's own coding-agent CLI with the lab's key, OpenAI's Codex on a
 # ChatGPT sign-in, CODEX_AUTH_JSON_B64, before its API key; else OpenRouter's through one neutral agent; BENCH_AGENT
@@ -42,6 +43,7 @@ export PATH=$HOME/.local/bin:$PATH
 cd "$R/compile/$name/rl"
 export PYTHONPATH=$PWD  # Harbor imports the Bench's own agents by path (rs_rl.benchcodex:CodexOAuth)
 docker build -q -f $B/Dockerfile -t academy-league:bench . >/dev/null
+docker build -q -t academy-league:practice - < $B/Dockerfile.practice >/dev/null
 [ -d "$L/snapshot" ] || { echo "no $L/snapshot: python -m rs_rl.knowledge snapshot (a world's knowledge.json and the wiki's wiki.db)"; exit 1; }
 prep() {  # a task's private seeds and the offline knowledge into its folders
   local t=$1
@@ -51,6 +53,23 @@ prep() {  # a task's private seeds and the offline knowledge into its folders
   cp "$L/seeds/$t.json" "$B/$t/tests/private/seeds.json"
   cp "$L/snapshot/knowledge.json" "$L/snapshot/wiki.db" "$B/$t/environment/snapshot/"
   find "$B/$t" -type f -not -path "*/__pycache__/*" -exec touch {} +  # Docker skips a context file of the same size and second as the last build's
+}
+P=$L/practice slots=${PRACTICE_SLOTS:-4}
+practice_up() {  # a session's practice service: the container practice-<job>, its socket in $P/<job>; prints harbor's --mounts
+  local t=$1 job=$2
+  mkdir -p "$P/$job" "$P/slots" "$P/cache"
+  docker run -d --init --name "practice-$job" --network none --cpus 4 --memory 8g \
+    -v "$P/$job:/run/practice" -v "$PWD/$B/$t/tests/panel:/root/panel:ro" -v "$PWD/$B/$t/environment/practice:/root/practice:ro" \
+    -v "$PWD/$B/reference.json:/root/reference.json:ro" -v "$R/rl-runs:/root/runs:ro" -v "$P/slots:/root/slots" -v "$P/cache:/root/cache" \
+    academy-league:practice academy serve "$t" --socket /run/practice/practice.sock --panel /root/panel --practice /root/practice \
+    --slots /root/slots --slot-count "$slots" --cache /root/cache --reference /root/reference.json --runs /root/runs >/dev/null
+  printf '[{"type": "bind", "source": "%s", "target": "/run/practice", "read_only": true}]' "$P/$job"
+}
+practice_down() {  # its log beside the job (where the job is), then the container and the socket's folder
+  local job=$1 jobs=$2
+  [ ! -d "$jobs/$job" ] || docker logs "practice-$job" > "$jobs/$job/practice.log" 2>&1 || true
+  docker rm -f "practice-$job" >/dev/null 2>&1 || true
+  rm -rf "${P:?}/$job"
 }
 envs=$(mktemp -d "$L/.env-XXXXXX")  # each session's own variables, gone when this run ends
 trap 'rm -rf "$envs"' EXIT
@@ -70,12 +89,18 @@ if [ "$row" = check ]; then
         *) echo "$v=invalid-bench-dry-run" ;;
       esac
     done > "$envs/$tag"
-    harbor run -p "$B/$t" -a "$agent" -m "$model" --env-file "$envs/$tag" -o "$J" --job-name "check-$tag-$stamp" -y -q \
-      --disable-verification --agent-timeout-multiplier 0.1 > "$J/.check-$tag-$stamp.log" 2>&1 &
+    job=check-$tag-$stamp
+    (mounts=$(practice_up "$t" "$job")
+     harbor run -p "$B/$t" -a "$agent" -m "$model" --env-file "$envs/$tag" -o "$J" --job-name "$job" -y -q --mounts "$mounts" \
+       --disable-verification --agent-timeout-multiplier 0.1 || true
+     practice_down "$job" "$J") > "$J/.$job.log" 2>&1 &
     pids+=($!)
   done < <(python3 -m rs_rl.benchmodels routes --bench $B)
   for agent in nop oracle; do
-    harbor run -p "$B/$t" -a "$agent" -o "$J" --job-name "check-$agent-$stamp" -y -q > "$J/.check-$agent-$stamp.log" 2>&1 &
+    job=check-$agent-$stamp
+    (mounts=$(practice_up "$t" "$job")
+     harbor run -p "$B/$t" -a "$agent" -o "$J" --job-name "$job" -y -q --mounts "$mounts" || true
+     practice_down "$job" "$J") > "$J/.$job.log" 2>&1 &
     pids+=($!)
   done
   for p in "${pids[@]}"; do wait "$p" || true; done
@@ -92,11 +117,12 @@ case $row in
 esac
 for t in "$@"; do
   prep "$t"
-  # the yardstick's numbers, and the fingerprint of what the session sees (beside the job: the board ranks on it)
+  # the session's practice service, and the fingerprint of what the session sees (beside the job: the board ranks on it)
   (job="${row//[^A-Za-z0-9._-]/_}-$t-$stamp"
-   fp=$(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/rl" academy-league:bench sh -c \
-     'academy record "$0" --bench /rl/league/bench >&2 && academy fingerprint "$0" --bench /rl/league/bench' "$t")
-   rc=0; harbor run -p "$B/$t" "${run[@]}" -o "$L/jobs" --job-name "$job" -y -q || rc=$?
+   fp=$(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/rl" academy-league:bench academy fingerprint "$t" --bench /rl/league/bench)
+   mounts=$(practice_up "$t" "$job")
+   rc=0; harbor run -p "$B/$t" "${run[@]}" -o "$L/jobs" --job-name "$job" -y -q --mounts "$mounts" || rc=$?
+   practice_down "$job" "$L/jobs"
    [ ! -d "$L/jobs/$job" ] || printf '{"task": "%s", "fingerprint": "%s"}\n' "$t" "$fp" > "$L/jobs/$job/fingerprint.json"
    exit $rc) > "$L/jobs/.$t-$stamp.log" 2>&1 &
   pids+=($!)

@@ -53,8 +53,8 @@ FINGERPRINT = "fingerprint.json"  # beside a job's trials: {"task", "fingerprint
 def fingerprint(task: str, bench: pathlib.Path) -> str:
     """The sha256 of everything a [task] session sees and plays in: its instruction, its environment (the starter, the
     practice opponents, the public seeds), the bot writer's guide, `academy describe`'s schema and the kernel with its
-    bot view (rs_rl's kernel.py and botview.py, contract.json). The hidden panel, the private seeds, the grader and
-    the recorded yardstick (the baseline's play) are left out: a refit replays those."""
+    bot view (rs_rl's kernel.py and botview.py, contract.json). The hidden panel, the private seeds and the grader are
+    left out: a refit replays those."""
     from . import botview
     bench = bench.resolve()
     rl = bench.parent.parent
@@ -64,7 +64,7 @@ def fingerprint(task: str, bench: pathlib.Path) -> str:
     if task in MARKET:  # a trading task plays in the market's port, not the kernel
         files = [bench / task / "instruction.md", bench / "guide.md", *(rl / "rs_rl" / f for f in ("market.py", "market_items.json", "trading.py", "botview.py"))]
     files += sorted(p for p in env.rglob("*") if p.is_file() and "__pycache__" not in p.parts
-                    and p.relative_to(env).parts[0] != "snapshot" and p.relative_to(env) != pathlib.Path("practice", "yardstick.json"))
+                    and p.relative_to(env).parts[0] != "snapshot")
     if task not in MARKET:
         files += sorted(p for p in (rl / "kernel" / "src").rglob("*") if p.is_file())
     h = hashlib.sha256()
