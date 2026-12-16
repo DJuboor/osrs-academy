@@ -255,8 +255,9 @@ impl Fighter {
             }
             let mut bo = [0i32; 15];
             for &id in on.iter().filter(|&&id| id != 0) {
+                let bonus = &it(id).bonus;
                 for k in 0..15 {
-                    bo[k] += it(id).bonus[k];
+                    bo[k] += bonus[k];
                 }
             }
             self.sb[n] = match load {
