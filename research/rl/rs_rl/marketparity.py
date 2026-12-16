@@ -16,6 +16,7 @@ The characters are new accounts (under an hour of play: their trades leave the g
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import pathlib
@@ -138,6 +139,11 @@ def check(doc: dict, makers: bool = False) -> list[str]:
     for i, g, total, trades in doc["before"]["price_index"]:
         if i in m.items:
             m.guide[i], m.index[i] = g, [total, trades]
+            it = m.items[i]
+            # the world's own value chain (its preset's tick, its products' guides) held the guide over Express's ceiling:
+            # that is its ceiling there, and its floor too where the two are one (an uncut gem's price)
+            if it.ceiling is not None and g > it.ceiling:
+                m.items[i] = dataclasses.replace(it, ceiling=g, floor=g if it.floor == it.ceiling else it.floor)
     for i, n in doc["before"]["bot_offers"]:
         if i in m.items:
             m.held[i] = n
