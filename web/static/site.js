@@ -838,7 +838,7 @@ async function openLadder() {
             const replays = rows.some(r => r.replay);
             table.tHead.innerHTML = '<tr><th>#</th><th>Bot</th><th>Model</th><th>Rating</th><th>Matches</th>' + (replays ? '<th></th>' : '') + '</tr>';
             table.tBodies[0].innerHTML = rows.map(r => `<tr class="${r.anchor ? 'ref' : ''}"><td>${r.anchor ? '' : r.rank || ''}</td><td>${esc(r.name)}</td>`
-                + `<td>${esc((r.declared || {}).model || '')}</td><td title="±${Math.round(1.96 * (r.rd || 0))}">${Math.round(r.rating)}</td><td>${fmt(r.matches || 0)}</td>`
+                + `<td>${esc((r.declared || {}).model || '')}</td><td data-tip><span class="tip"><b>${esc(r.name)}</b><span>${Math.round(r.rating)} [${Math.round(r.rating - 1.96 * (r.rd || 0))}, ${Math.round(r.rating + 1.96 * (r.rd || 0))}]</span></span>${Math.round(r.rating)}</td><td>${fmt(r.matches || 0)}</td>`
                 + (replays ? `<td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : ''}</td>` : '') + '</tr>').join('');
         };
         seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of seg.children) x.classList.toggle('on', x === b); draw(b.dataset.v); });
