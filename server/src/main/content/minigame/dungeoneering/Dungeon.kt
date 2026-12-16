@@ -65,6 +65,9 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
     /** The start room's middle, where the party comes in and wakes after a death. */
     val home: Location get() = map.tile(layout.start, 7, 7)
 
+    /** [p] into this floor as it runs, at its start room with a kit: the dev fixture's second member ([DungeonFixture.join]). */
+    fun join(p: Player) { if (p !in players) { players += p; enter(p) } }
+
     private fun enter(p: Player) {
         setAttribute(p, ATTR, this)
         setAttribute(p, INSIDE, true)
