@@ -11,11 +11,6 @@ import content.skill.fletching.ArrowCraftInfo
 import content.skill.fletching.BoltCraftInfo
 import content.skill.fletching.UnfinishedCrossbowCraftInfo
 import content.skill.fletching.DartCraftInfo
-import content.skill.fletching.GemBoltsCraftInfo
-import content.skill.fletching.LogCraftInfo
-import content.skill.fletching.StringableCraftInfo
-import content.skill.cooking.CookableItems
-import content.interfaces.BoltEnchantingInterface
 import content.skill.smithing.Bars
 import content.skill.summoning.SummoningScroll
 import core.api.addItemOrDrop
@@ -98,49 +93,47 @@ object Batching {
      * from the fullest down and [potion] is the one 2009 made: the recipe's cost is shared by the dose.
      */
     private class Recipe(val inputs: List<Item>, val made: Int, val doses: IntArray? = null, val potion: Int = -1, val gathered: Boolean = false) {
-        /** How many one action makes: the batch for a batched product, [made] times the batch for a [processed] one. */
+        /** How many one action makes: the batch for a batched product, [made] times the batch for one the quick-making skills batch at full price. */
         fun yields() = if (made <= 0) max(1, batch) else if (gathered) made * max(1, batch) else made
     }
 
     /**
-     * What the quick-making skills make a batch of at full price from goods a player can buy ([gathered]'s callers that
-     * process rather than gather), by product: cooked food, fletching (shafts and bows from logs, strung bows, headless
-     * arrows, arrows, bolts, gem bolt tips and tipped bolts) and enchanted bolts. Ten onyx bolts enchanted make fifty,
-     * and three such steps turn one set of inputs into 125: at their value the bots and alchemy would pay many times
-     * what went in, so what they pay for one is held to [faucet]. A spell's runes are left out, which only add to the cost.
+     * Every other product a player makes, by product (platform.market.Recipes; at level 90 and over, only what a batch
+     * multiplies): crafting, fletching, smithing, cooking, enchanting, Herblore's unfinished potions and more,
+     * and above all what the quick-making skills make a batch of at full price ([gathered]'s callers that process rather
+     * than gather: cooked food, fletching, enchanted bolts). Ten onyx bolts enchanted make fifty, and three such steps
+     * turn one set of inputs into 125; a battlestaff from Zaff's alched for more than it and its orb cost. What the bots
+     * and alchemy pay for one is held to what its inputs cost ([faucet], [alchemy]: rule E1). A spell's runes are left
+     * out, which only add to the cost. Built again when the recipes change (the enchant spells register with the plugins).
      */
-    private val processed: Map<Int, List<Recipe>> by lazy {
+    private var madeCache: Map<Int, List<Recipe>>? = null
+    private var madeAt = -1
+    private val made: Map<Int, List<Recipe>> get() = madeCache?.takeIf { madeAt == platform.market.Recipes.version } ?: run {
         val out = HashMap<Int, MutableList<Recipe>>()
-        fun add(product: Int, inputs: List<Item>, made: Int = 1) {
-            if (product > 0 && inputs.all { it.id > 0 }) out.getOrPut(product) { ArrayList() }.add(Recipe(inputs, made, gathered = true))
+        for (r in platform.market.Recipes.all) {
+            // a batched product (bars, pouches, potions) is priced below, by the batch
+            if (r.batch == platform.market.Recipes.Batch.PRODUCT || r.batch == platform.market.Recipes.Batch.POTION) continue
+            // level 90 may earn more, but no batch multiplies what anyone is paid
+            if (r.level >= 90 && r.batch != platform.market.Recipes.Batch.GATHERED) continue
+            val inputs = r.inputs.filter { !it.rune }.map { Item(it.id, it.amount) }
+            val product = r.outputs.first()
+            out.getOrPut(product.id) { ArrayList() }.add(Recipe(inputs, product.amount, gathered = r.batch == platform.market.Recipes.Batch.GATHERED))
         }
-        for (c in CookableItems.values())
-            if (c.raw > 0 && c.cooked > 0 && c != CookableItems.SINEW && !CookableItems.inBowl(c.raw)) add(c.cooked, listOf(Item(c.raw)))
-        for (l in LogCraftInfo.values()) add(l.finishedItemId, listOf(Item(l.logItemId)), when (l) { LogCraftInfo.ARROW_SHAFT -> 15; LogCraftInfo.OGRE_ARROW_SHAFT -> 2; else -> 1 })
-        for (s in StringableCraftInfo.values()) add(s.strungItemId, listOf(Item(s.unstrungItemId), Item(if (s.isCrossbow) Items.CROSSBOW_STRING_9438 else Items.BOW_STRING_1777)))
-        add(Items.HEADLESS_ARROW_53, listOf(Item(Items.ARROW_SHAFT_52), Item(Items.FEATHER_314)))
-        ArrowCraftInfo.values().forEach { add(it.arrowItemId, listOf(Item(it.tipItemId), Item(Items.HEADLESS_ARROW_53))) }
-        BoltCraftInfo.values().forEach { add(it.finishedItemId, listOf(Item(it.unfinishedBoltItemId), Item(Items.FEATHER_314))) }
-        for (g in GemBoltsCraftInfo.values()) {
-            if (GemBoltsCraftInfo.forGemId(g.gemItemId) == g) add(g.tipItemId, listOf(Item(g.gemItemId)), g.tipsPerGem)
-            add(g.tippedBoltItemId, listOf(Item(g.untippedBoltItemId), Item(g.tipItemId)))
-        }
-        for (b in BoltEnchantingInterface.Bolts.values()) {
-            add(b.enchanted, listOf(Item(b.bolt)))
-            add(b.dragonEnchanted, listOf(Item(b.dragon)))
-        }
-        out
+        madeAt = platform.market.Recipes.version; madeIdsCache = null; recipesCache = null
+        out.also { madeCache = it }
     }
 
-    /** The [processed] products and their noted forms. */
-    private val processedIds: Set<Int> by lazy { notes(HashSet(processed.keys)) }
+    /** The [made] products and their noted forms. */
+    private var madeIdsCache: Set<Int>? = null
+    private val madeIds: Set<Int> get() = made.let { m -> madeIdsCache ?: notes(HashSet(m.keys)).also { madeIdsCache = it } }
 
     /**
      * Every recipe of a priced product, by product: the batched recipes (a bar's ores, a pouch's charm, shards and
      * tertiary, a potion's unfinished potion and ingredient) and the [chain]. The loop check (LoopCheckTest) walks the
      * same recipes.
      */
-    private val recipes: Map<Int, List<Recipe>> by lazy {
+    private var recipesCache: Map<Int, List<Recipe>>? = null
+    private val recipes: Map<Int, List<Recipe>> get() = made.let { m -> recipesCache ?: run {
         val out = HashMap<Int, MutableList<Recipe>>()
         fun add(product: Int, r: Recipe) = out.getOrPut(product) { ArrayList() }.add(r)
         Bar.values().forEach { add(it.product.id, Recipe(it.ores.toList(), 0)) }
@@ -151,9 +144,9 @@ object Batching {
             ids.forEach { add(it, r) }
         }
         chain.forEach { add(it.product, Recipe(it.inputs, it.made)) }
-        processed.forEach { (product, rs) -> rs.forEach { add(product, it) } }
-        out
-    }
+        m.forEach { (product, rs) -> rs.forEach { add(product, it) } }
+        out.also { recipesCache = it }
+    } }
 
     /**
      * What the loop check charges for [i]: its value when a coin shop a player can open stocks it (or that shop's store
@@ -166,11 +159,14 @@ object Batching {
     }
 
     /** The inputs of one unit of [id] by its cheapest recipe, in coins; null for an item with no recipe here. */
-    @JvmStatic @JvmOverloads fun unitCost(id: Int, depth: Int = 0): Double? = if (depth > 3) null else recipes[id]?.minOf { r ->
+    @JvmStatic @JvmOverloads fun unitCost(id: Int, depth: Int = 0): Double? = if (depth > 3) null else recipes[id]?.minOf { unit(it, id, depth) }
+
+    /** What one [id] made by [r] costs. */
+    private fun unit(r: Recipe, id: Int, depth: Int): Double {
         val unit = r.inputs.sumOf { cost(it, depth) } / r.yields()
-        val ids = r.doses ?: return@minOf unit
+        val ids = r.doses ?: return unit
         val made = dose(r.potion).takeIf { it in ids } ?: r.potion
-        unit * (ids.size - ids.indexOf(id)) / (ids.size - ids.indexOf(made))
+        return unit * (ids.size - ids.indexOf(id)) / (ids.size - ids.indexOf(made))
     }
 
     /**
@@ -182,7 +178,7 @@ object Batching {
      * and every item on a world with batch 1, pays [cache].
      */
     @JvmStatic fun alchemy(def: ItemDefinition, cache: Int, high: Boolean): Int {
-        if (batch <= 1 || (def.id !in priced && def.id !in processedIds)) return cache
+        if (batch <= 1 || (def.id !in priced && def.id !in madeIds)) return cache
         val unit = unitCost(def.id) ?: return max(1, cache / batch)
         val cap = max(1, (ALCH_SHARE * unit).toInt())
         val top = if (high) cache else Math.rint(def.cost * 0.6).toInt().let { def.getConfiguration(ItemConfigParser.HIGH_ALCHEMY, it) }
@@ -190,14 +186,17 @@ object Batching {
     }
 
     /**
-     * The most the bots pay for one [processed] product, before their share ([platform.market.BotMarket.bid]): what alchemy
-     * pays at most, [ALCH_SHARE] of a unit's inputs; null for anything else, or on a world with batch 1.
+     * The most the bots pay for one [made] or [priced] product, before their share ([platform.market.BotMarket.bid]): what alchemy
+     * pays at most, [ALCH_SHARE] of a unit's inputs a player can buy; null for anything else, or on a world with batch 1.
      */
     @JvmStatic fun faucet(id: Int): Int? {
-        if (batch <= 1 || id !in processedIds) return null
+        if (batch <= 1 || (id !in madeIds && id !in priced)) return null
         val def = ItemDefinition.forId(id) ?: return null
         val of = if (!def.isUnnoted && def.noteId > -1) def.noteId else id
-        return unitCost(of)?.let { max(1, (ALCH_SHARE * it).toInt()) }
+        // only a recipe whose inputs a player can trade or buy from a shop (the Slayer masters' unfinished broad bolts): a
+        // pouch from a charm is the drop's own worth
+        val bought = recipes[of].orEmpty().filter { r -> r.inputs.all { it.id == Items.COINS_995 || ItemDefinition.forId(it.id)?.isTradeable == true || it.id in platform.market.Classes.shopPrice } }
+        return bought.minOfOrNull { unit(it, of, 0) }?.let { max(1, (ALCH_SHARE * it).toInt()) }
     }
 
     private fun doses(potion: Int, out: MutableSet<Int>) {

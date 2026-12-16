@@ -25,9 +25,12 @@ import org.rs09.consts.Items
  */
 class EnchantSpell : MagicSpell {
     /**
-     * The enchantable jewellery array.
+     * The enchantable jewellery array (read by platform.market.Recipes).
      */
-    private val jewellery: Map<Int,Item>?
+    val jewellery: Map<Int,Item>?
+
+    /** The runes one cast uses (platform.market.Recipes). */
+    val spellRunes: Array<Item>? get() = runes
 
     /**
      * Constructs a new `EnchantSpell` `Object`.
@@ -223,6 +226,7 @@ class EnchantSpell : MagicSpell {
                         Items.DRAGONSTONE_6903 to Item(Items.ORB_6902)
                 ),
                 arrayOf(Item(Runes.COSMIC_RUNE.id, 1), Item(Runes.FIRE_RUNE.id, 20), Item(Runes.EARTH_RUNE.id, 20))))
+        platform.market.Recipes.changed() // the jewellery enchants are recipes
         return this
     }
 

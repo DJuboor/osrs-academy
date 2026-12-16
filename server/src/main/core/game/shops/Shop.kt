@@ -297,10 +297,9 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         // academy: 2009's curve, 3% of the item's value less for each one held over the shop's stock, down to a quarter of low
         // alchemy after ten; the value is the one the payout came from, so a capped payout falls by the same shape
         val price = (base - (base / (if (highAlch) 0.6 else 0.4) * 0.03 * overstock)).roundToInt()
-        if (price < 1) {
-            return 1
-        }
-        return price
+        // academy: a coin at least for the first one, but held over its stock what is worth under a coin fetches nothing:
+        // a coin each for any number of them paid out for the arrows and bolts a batch makes for less than a coin apiece
+        return if (overstock == 0) max(1, price) else max(0, price)
     }
 
     fun buy(player: Player, slot: Int, amount: Int) : TransactionStatus
