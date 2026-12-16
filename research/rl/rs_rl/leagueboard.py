@@ -454,16 +454,22 @@ def season_panel(board_doc: dict, jobs: pathlib.Path, tasks_dir: pathlib.Path) -
 
 # ---- a checkpoint's row on the public seeds (the climb's scalar) ----
 
+def panel_key(task: str, tasks_dir: pathlib.Path, sha: str) -> str:
+    """What decides [task]'s panel games on the seeds of [sha]: the task's fingerprint, the seeds, the panel's files and
+    the grader. Two checkpoints' cells rate on one scale only where their keys agree."""
+    panel_dir = tasks_dir / task / "tests" / "panel"
+    h = hashlib.sha256((fingerprint(task, tasks_dir) + sha).encode())
+    for f in [*sorted(p for p in panel_dir.iterdir() if p.is_file()), pathlib.Path(g.__file__)]:
+        h.update(f.read_bytes())
+    return h.hexdigest()[:16]
+
+
 def panel_games(task: str, tasks_dir: pathlib.Path, seeds: dict, sha: str, threads: int, cache: pathlib.Path | None) -> tuple[list[g.Player], dict]:
     """[task]'s panel and its games among itself on [seeds]: the head-to-head and a scored task's scores a seed, kept in
     [cache] under everything that decides them (the task's fingerprint, the seeds, the panel's files, the grader): the
     panel's bots draw the same each fight, so a second checkpoint replays none of them."""
-    panel_dir = tasks_dir / task / "tests" / "panel"
-    panel = g.panel_of(task, panel_dir, graded=False)
-    h = hashlib.sha256((fingerprint(task, tasks_dir) + sha).encode())
-    for f in [*sorted(p for p in panel_dir.iterdir() if p.is_file()), pathlib.Path(g.__file__)]:
-        h.update(f.read_bytes())
-    path = cache / f"{task}-{h.hexdigest()[:16]}.json" if cache else None
+    panel = g.panel_of(task, tasks_dir / task / "tests" / "panel", graded=False)
+    path = cache / f"{task}-{panel_key(task, tasks_dir, sha)}.json" if cache else None
     if path and path.is_file():
         return panel, json.loads(path.read_text())
     h2h, raw = g.play_panel(task, panel, seeds, threads, g.kits_for(task, seeds))
@@ -480,7 +486,8 @@ def score_task(task: str, checkpoint: str, tasks_dir: pathlib.Path, seeds_path: 
     ratings held (grade's fit), 0 where it does not play the task."""
     t0 = time.monotonic()
     seeds, sha = g.seeds_of(seeds_path)
-    cell: dict[str, Any] = {"checkpoint": str(checkpoint), "seeds": g.n_seeds(seeds), "seeds_sha256": sha}
+    cell: dict[str, Any] = {"checkpoint": str(checkpoint), "seeds": g.n_seeds(seeds), "seeds_sha256": sha,
+                            "panel": panel_key(task, tasks_dir.resolve(), sha)}
     policy = g.Policy("policy", checkpoint, task, device, cap)
     if policy.failed:
         return cell | {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": policy.failed, "seconds": round(time.monotonic() - t0, 1)}
