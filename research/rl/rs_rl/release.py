@@ -153,7 +153,7 @@ def main() -> None:
     b.add_argument("--ckpt", type=Path, required=True)
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--name", help="default <run>-<update> from the checkpoint's path")
-    b.add_argument("--result", default="r39-v12-u00327-result", help="the experiments row its scores come from")
+    b.add_argument("--result", default="r39-v12-u00200-result", help="the experiments row its scores come from")
     b.add_argument("--experiments", type=Path, default=RL / "experiments.jsonl")
     b.add_argument("--readme", type=Path, default=RL / "README.md")
     b.add_argument("--commit", help="default this tree's")
