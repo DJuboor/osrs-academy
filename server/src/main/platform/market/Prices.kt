@@ -9,9 +9,10 @@ import core.game.world.GameWorld
  * This world's prices, read live from the Grand Exchange's index and [BotMarket]'s rules under the preset's dials, for
  * /api/prices?ids=|name=|full=1 and the query (?q=, category=, sort=, ...: [query]) (platform.live.Live), the `price` and `value` tools and the client. One item:
  * - guide: the index's guide price; null for an item the exchange doesn't list;
- * - botBuy / botSell: what the bots pay for one / the least they sell one for ([BotMarket.buys], [BotMarket.sells]);
- *   null where they don't trade it (a guide over [BotMarket.MAX_GUIDE], coins, the bots' bid dial off); earned gear's
- *   botSell is the premium ([BotMarket.cls]). The hourly caps on their buying aren't in the number;
+ * - botBuy / botSell: what the bots pay for one / the least they sell one for now ([BotMarket.buys], [BotMarket.sells]: the
+ *   market makers' quotes, which move, else the backstop's); null where they don't trade it (a guide over
+ *   [BotMarket.MAX_GUIDE], coins, the bots' bid dial off); earned gear's botSell is the premium while the bots hold none
+ *   ([BotMarket.cls]). The hourly caps on their buying aren't in the number;
  * - highAlch / lowAlch: what the spells pay here, under the payout_cap dial (ItemDefinition.getAlchemyValue);
  * - ask / bid: the lowest open player sell offer and the highest open player buy offer, null when there is none;
  * - batch: priced per unit of a batch (the batch dial, platform.scaling.Batching); tradeable: on the exchange's index.
@@ -33,7 +34,7 @@ object Prices {
         val stock = botStock()
         val items = guides.keys.sorted().map { id ->
             val guide = guides[id]!!
-            linkedMapOf("id" to id, "guide" to guide, "botBuy" to BotMarket.buys(id, guide, true),
+            linkedMapOf("id" to id, "guide" to guide, "botBuy" to BotMarket.buys(id, guide, true, stock[id] ?: 0),
                 "botSell" to BotMarket.sells(id, guide, true, stock[id] ?: 0), "highAlch" to ItemDefinition.forId(id).getAlchemyValue(true))
         }
         val out = mapOf("world" to world, "items" to items)
@@ -148,7 +149,7 @@ object Prices {
         val tradeable = PriceIndex.canTrade(id)
         val guide = if (tradeable) PriceIndex.getValue(id) else null
         return linkedMapOf("id" to asked, "name" to def.name, "guide" to guide,
-            "botBuy" to guide?.let { BotMarket.buys(id, it, true) }, "botSell" to guide?.let { BotMarket.sells(id, it, true, stock[id] ?: 0) },
+            "botBuy" to guide?.let { BotMarket.buys(id, it, true, stock[id] ?: 0) }, "botSell" to guide?.let { BotMarket.sells(id, it, true, stock[id] ?: 0) },
             "highAlch" to def.getAlchemyValue(true), "lowAlch" to def.getAlchemyValue(false),
             "ask" to offers[id to true], "bid" to offers[id to false],
             "batch" to (id in platform.scaling.Batching.priced && platform.scaling.Batching.batch > 1), "tradeable" to tradeable)

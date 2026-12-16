@@ -9,7 +9,6 @@ what it uses of this half as images published from it.
 | [rl/](rl/README.md) | The RL environment: `rs_rl` (envs, trainers, the seat, fight and wall servers), `kernel/` (the Rust combat simulator held tick for tick to the engine), `league/` (eval sets), `experiments.jsonl` (every result), the released model | uv, torch, Rust |
 | [harness/](harness/README.md) | The model-free guide verifier: every quest guide and capability row through the MCP tools (`just verify` at the root) | uv |
 | [agents/](agents/README.md) | The playing agents: yours on your characters (`just agent "<goal>"` at the root), the LLM residents, the co-pilot, their skill libraries | uv, a model |
-| [orb/](orb/README.md) | The spectator site: the `/live` page and its WebGL map renderer | node |
 
 `just` 1.40 or newer reads these justfiles (`uv tool install rust-just`; Ubuntu 24.04's own package, 1.21, does
 not), and the kernel wants rustup's current Rust (Ubuntu 24.04's `cargo` package, 1.75, stops at the lock file's version).
@@ -23,7 +22,6 @@ just research test                  # rl's, the harness's and the agents' tests;
 just research rl setup              # the RL environment and the kernel (rl/README.md: eval, train, push)
 just research rl eval jad           # the released model at TzTok-Jad
 just research agents play woodcutting-10
-just research orb build             # the renderer's static build
 just research publish rl            # an image the server half runs (below); --help rl: the plan only
 ```
 
@@ -36,7 +34,6 @@ test host of their own), so a clone with the example config never installs torch
 |---|---|---|---|
 | `academy-rl` | `rl/Dockerfile` (the package, the league's tables, the contract; torch's CPU build) | the seat server, the fight server (the Group Finder's RL members), the champions' wall | `rl: true` or `rl_image` |
 | `academy-agents` | `agents/Dockerfile` | the residents and the co-pilot | `agents: {residents, copilot}` |
-| `academy-orb` | `orb/Dockerfile` (`web/` and the renderer's build) | `/live` on every world, in the server image built where the host has it | publishing it |
 
 `just research publish <name>` (`deploy/publish.sh`) builds one at this commit (its folder committed) on config.yaml's host,
 or with a `registry` on its `build_host` and pushes it as `:<commit>`, and pins that commit in `deploy/published.json`.

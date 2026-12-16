@@ -33,6 +33,8 @@ A ranking or page a world answered stays as it was while that world is down (res
     POST /api/admin/<action> {world?, ...}            the staff portal (/admin): the world's /api/staff with the sign-in's session
     POST /api/admin/capacity {op, target?, role?, preset?}   the Capacity page: the account home says the owner may (and logs
                                                       it), then the host agent's socket does it (deploy/host/hostagent.py)
+    GET  /map/export, POST /map/sprites?path=         a local run with --export-to only (`just web export`): the sprite export,
+                                                      which writes each file it draws from the cache under that folder
 
 The worlds never face the internet: this server is the only thing that does, and it holds one secret, the signup token
 (SIGNUP_TOKEN in its environment; the world refuses a signup without it). The config (deploy/config.py web-config) names
@@ -144,7 +146,7 @@ NAME = re.compile(r"[A-Za-z0-9_ ]{1,12}")  # an account name as the world takes 
 # a plain address (the world's AccountEmail.valid): no comma, bracket or quote, so the mail server reads the one
 # recipient the limits count; at most 254 characters ([email_ok])
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}")
-DOWNLOADS = {"windows": "Windows", "mac": "Mac (Apple silicon)"}
+DOWNLOADS = {"windows": "Windows", "mac": "Mac"}
 WHOLE_MOST = 1 << 20  # a file larger is sent from disk in pieces, never read whole into memory
 REPO = "osrs-academy"  # the public repository's name (the config's repo_name): the folder a clone makes
 # the scores page's rows: a task's name and what its number measures (the model card's table, research/rl/README.md)
@@ -202,6 +204,8 @@ TIMEOUT = 4.0  # seconds a world gets to answer
 MAP_ARCHIVES = 400
 MAP_TTL, MAP_PLAYER_TTL = 1.0, 3.0
 IMMUTABLE = "public, max-age=31536000, immutable"
+# what the sprite export (/map/export, a local run's) may write: the item/, ui/ and map/ files the sprites are served from
+EXPORT_PATH = re.compile(r"^(item|ui|map)/[A-Za-z0-9_./-]+\.(png|webp|json)$")
 KEPT = 24 * 3600  # seconds a world's last answer stands in for it while it is down
 RANKED = ["skills", "wealth"]  # the boards a listed world keeps unless the config says (a world's "boards")
 RUN = ("rank", "quest", "account", "source", "ticks", "finished", "multi")  # what the site says of a speedrun: never its kit
@@ -226,7 +230,7 @@ SHIP_KEPT = 3600  # seconds a ship's "updating" stands at most (the monitor's si
 # the live map's page and the renderer's files (its workers take theirs): the renderer's WebAssembly (the cache's
 # decompressors), its libraries' generated functions and its workers, and the game panels' laid-out components (each
 # placed by its own style attribute). No inline script but the panels' two image fallbacks, allowed by their hashes
-# (research/orb/web/ifaces.js: onerror="academyImgFail(this)" and "this.remove()")
+# (web/map/ifaces.js: onerror="academyImgFail(this)" and "this.remove()")
 MAP_CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'unsafe-hashes' "
            "'sha256-z9jM8DVfuzLM7QDjSVGa8aPHxv/czIWg0bxXhNSVCvE=' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c='; "
            "worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
@@ -1462,7 +1466,8 @@ class Handler(BaseHTTPRequestHandler):
     fonts: Path
     research: Path | None = None
     archives: Archives | None = None  # the game's cache, for the map's renderer
-    orb: Path | None = None  # research/orb: the renderer's map build (renderer/build-map) and the panels' layout (web/ifaces.js)
+    map: Path | None = None  # web/map: the renderer's build (renderer/build-map) and the panels' layout (ifaces.js)
+    export_to: Path | None = None  # where the sprite export's files are written (a local run's --export-to), else no export
     packed: dict[str, bytes] = {}  # the renderer's files gzipped, each once
     protocol_version = "HTTP/1.1"
 
@@ -1614,7 +1619,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.map_api(path, q)
             if path.startswith("/caches/"):
                 return self.caches(path, q)
-            if path.startswith("/map/") and self.orb:
+            if path == "/map/export" and self.export_to and self.map:
+                return self.send(200, (self.map / "renderer" / "build-map" / "index.html").read_bytes(), "text/html; charset=utf-8", {"Cache-Control": "no-cache", "Content-Security-Policy": MAP_CSP})
+            if path.startswith("/map/") and self.map:
                 return self.renderer(path[5:])
             if path.startswith("/download/"):
                 return self.download(path[10:])
@@ -1636,6 +1643,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         try:
             path = urlparse(self.path).path
+            if path == "/map/sprites" and self.export_to:
+                return self.sprite(parse_qs(urlparse(self.path).query).get("path", [""])[0])
             action = path.removeprefix("/api/account/") if path.startswith("/api/account/") else ""
             staff = path.removeprefix("/api/admin/") if path.startswith("/api/admin/") else ""
             if path != "/api/signup" and action not in ACTIONS and staff not in STAFF:
@@ -1659,6 +1668,16 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             log.exception("POST %s", self.path)
             self.send(500, b"error", "text/plain")
+
+    def sprite(self, rel: str) -> None:
+        """POST /map/sprites?path=item/995.png: one file of the sprite export (/map/export), written under --export-to."""
+        target = (self.export_to / rel).resolve()
+        if not EXPORT_PATH.match(rel) or ".." in rel or self.export_to.resolve() not in target.parents:
+            return self.json(400, {"error": f"not an export path: {rel}"})
+        body = self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 64 << 20))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(body)
+        self.json(200, {"path": rel, "bytes": len(body)})
 
     def file(self, root: Path, rel: str, age: int) -> None:
         f = (root / rel).resolve()
@@ -1742,10 +1761,10 @@ class Handler(BaseHTTPRequestHandler):
         """The map's renderer: its build (the hashed files under static/ immutable, gzipped once and kept) and the
         panels' layout (ifaces.js)."""
         if rel == "ifaces.js":
-            return self.file(self.orb / "web", "ifaces.js", 3600)
+            return self.file(self.map, "ifaces.js", 3600)
         if not rel.startswith("renderer/"):
             return self.page("missing", 404)
-        root = (self.orb / "renderer" / "build-map").resolve()
+        root = (self.map / "renderer" / "build-map").resolve()
         f = (root / rel[9:]).resolve()
         if root not in f.parents or not f.is_file():
             return self.send(404, b"not found", "text/plain")
@@ -1787,7 +1806,8 @@ def main() -> None:
     ap.add_argument("--sprites", type=Path, required=True, help="the exported sprites (server/data/academy/sprites)")
     ap.add_argument("--fonts", type=Path, required=True, help="the game's fonts (server/data/academy/fonts: RuneScape-Plain-11.ttf, RuneScape-Plain-12.ttf, RuneScape-Bold-12.ttf)")
     ap.add_argument("--cache", type=Path, help="the game's cache (server/data/cache, with ../configs/xteas.json): the map's renderer reads it here")
-    ap.add_argument("--orb", type=Path, help="research/orb: the renderer's map build (renderer/build-map) and web/ifaces.js, for the map")
+    ap.add_argument("--map", type=Path, help="web/map: the renderer's build (renderer/build-map) and ifaces.js, for the map")
+    ap.add_argument("--export-to", type=Path, help="server/data/academy/sprites: opens the sprite export at /map/export, which writes there (a local run only)")
     ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the RL model page's block and /research/view")
     ap.add_argument("--status", type=Path, help="the host's status file (deploy/host/monitor.py): a ship's restart window and the incidents")
     ap.add_argument("--hostagent", type=Path, help="the host agent's socket (deploy/host/hostagent.py), with HOSTAGENT_TOKEN: the staff portal's Capacity page")
@@ -1800,10 +1820,10 @@ def main() -> None:
     Handler.site = Site(config, os.environ.get("SIGNUP_TOKEN", ""), mail=Mail(config.get("mail"), os.environ.get("MAIL_USER", ""), os.environ.get("MAIL_PASSWORD", "")),
                         turnstile=turnstile, status=args.status,
                         hostagent=hostagent(args.hostagent, os.environ["HOSTAGENT_TOKEN"]) if args.hostagent and os.environ.get("HOSTAGENT_TOKEN") else None)
-    Handler.sprites, Handler.fonts, Handler.research, Handler.orb = args.sprites, args.fonts, args.research, args.orb
+    Handler.sprites, Handler.fonts, Handler.research, Handler.map, Handler.export_to = args.sprites, args.fonts, args.research, args.map, args.export_to
     Handler.archives = Archives(args.cache) if args.cache and (args.cache / "main_file_cache.dat2").is_file() else None
-    if not Handler.archives or not args.orb:
-        log.warning("no cache or renderer (--cache, --orb): the map page cannot draw the world")
+    if not Handler.archives or not args.map:
+        log.warning("no cache or renderer (--cache, --map): the map page cannot draw the world")
     if not Handler.site.token:
         log.warning("no SIGNUP_TOKEN: the signup page sends visitors to the client's own create window")
     if any(turnstile) and not all(turnstile):

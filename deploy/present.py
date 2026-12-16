@@ -24,7 +24,7 @@ CODE = {".kt", ".java", ".py", ".sh", ".rs", ".js", ".ts", ".swift", ".yml", ".y
 SKIP = re.compile(r"^(server/data/|wiki/data/|wiki/pages/|wiki/knowledge/|.*/knowledge/|research/rl/experiments\.jsonl"
                   r"|research/rl/provenance\.jsonl|research/rl/league/.*\.json$|.*/src/test/resources/|.*LICENSE"
                   r"|NOTICE\.md$|deploy/issues/test_tests\.py$|PLAN\.md$|CLAUDE\.md$|deploy/present\.py$|deploy/test_present\.py$|client/lib/"
-                  r"|research/orb/renderer/src/mapviewer/)")
+                  r"|web/map/renderer/src/mapviewer/)")
 # a date of a change ("2026-12-09"), a plan or review id, a private issue number
 REFUSED = [
     (re.compile(r"\b20(2[4-9])-(0\d|1[0-2])-[0-3]\d\b"), "a date"),

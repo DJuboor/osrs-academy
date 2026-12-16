@@ -36,9 +36,9 @@ def test_check_catches_a_required_item_the_engine_does_not_name():
     assert guides.check({"requirements": {"items": [{"item": "Antipoison(4)", "id": 2446}]}}, set(), {}, items) == []
 
 
-def test_render_shows_the_action_the_map_link_and_the_chat():
+def test_render_shows_the_action_the_tile_and_the_chat():
     h = guides.render_html(GUIDE, {"npc/cook": "Cook"}, lambda n: None)
-    assert "<b>Talk-to</b>" in h and "#map/tile/1,2,0" in h and "<q>What&#x27;s wrong?</q>" in h
+    assert "<b>Talk-to</b>" in h and "<code>1, 2, 0</code>" in h and "<q>What&#x27;s wrong?</q>" in h
 
 
 def test_validate_passes_one_action_with_a_target_and_fails_prose():

@@ -52,6 +52,7 @@ class Bot:
   taken.
 - `corp`: a team of four (one `Bot()` a seat) at the Corporeal Beast for 3,000 ticks; its kills plus the share of the
   standing Beast taken.
+- `flip`, `merch`, `source`, `craft`: trading in the worlds' Grand Exchange (The economy branch, below).
 
 A boss trip (graardor, zilyana, corp, kalphite-king, rise-of-the-six) brings a familiar as part of its kit: `Bot.familiar(self)` returns its name (a
 pack yak, a unicorn stallion, a steel titan, a war tortoise, a bunyip: the task's instruction lists those it offers), or
@@ -143,6 +144,57 @@ seats them with two practice opponents. It prints a.py's record against b.py and
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
 `/app/starter.py`. The kernel's Rust source is in `/opt/academy-league/kernel` and its Python bindings are the `rs_rl`
 package (`rs_rl.kernel.KernelDuelEnv`, `KernelCavesEnv`), for anything practice does not cover.
+
+## The economy branch: how trading bots see the market
+
+Four tasks put a bot alone in the worlds' Grand Exchange instead of a fight: `flip`, `merch`, `source` and `craft`.
+The exchange is the server's own, ported to Python (`rs_rl.market`; `rs_rl.trading` holds the tasks): eight offer
+slots; an offer holds its coins or items from the moment it is placed and stays open until it is filled or aborted;
+a trade is priced at the offer that stood first; what an offer gets waits in its slot's box until collected; the GE
+tax (2% of a sale, none under 50 coins an item, at most 5M an item); each item's buy limit over a four-hour window from
+the first buy; the guide, moved by trades between people inside 0.8 to 1.25 of itself and at most 5% a day. The GE
+bots are market makers: for each item a finite stock and purse, quotes that lean against their stock and are tighter
+for a busy item, the world's producers and consumers trading with them each game hour, noise, and now and then a shock;
+behind them the backstop, which always buys at 0.8 of the guide (within hourly caps) and always sells at 1.25. Other
+players trade beside the bot. A seed is a market with its own week of history before the run.
+
+```python
+class Bot:
+    def step(self, view):                               # every ten game minutes
+        q = view.market[385]                            # shark: guide, bid, ask, book_bid, book_ask, limit_left, ...
+        acts = [{"collect": "all"}]                     # finished offers back to the inventory, their slots free
+        if q["book_ask"] - q["book_bid"] > 2 + 0.02 * q["book_ask"]:
+            acts.append({"buy": 385, "amount": 500, "price": q["book_bid"] + 1})
+        return acts
+```
+
+- The view is a dict whose keys read as attributes too: the clock (`minute`, `minutes_left`), `coins`, `items`, the eight
+  `slots`, `market` (each item's guide, the bots' best bid and ask, the market makers' and the backstop's quotes, the
+  best open prices of other players, its buy limit and what is left of it), the `trades` since the last view, and each
+  task's own (`news` in merch, `order` in source, `recipes` and `craft_minutes` in craft). `academy describe <task>`
+  lists every field and action.
+- The actions are a list of dicts done in order: buy, sell, abort, modify (OSRS's: the offer goes to the back of the
+  queue), collect, and craft in `craft`. One the exchange refuses (no free slot, too few coins) does nothing.
+- One `Bot()` a market. A step's answer may take 5 seconds and 50 ms a market of the step.
+
+The tasks' scores, each a seed's (the higher wins):
+
+- `flip`: 10M coins, seven days: net worth at the end over the start's, less one. Every item counts at the lower of
+  its guide and what the bots pay for it then: the guide follows the market makers' mid at most 5% a day, so buying
+  under a lagging guide gains nothing.
+- `merch`: 10M coins, three days, one item's demand or supply shocked from a time the `news` names a day ahead; scored
+  as flip.
+- `source`: an order of four to six items, each one and a half to three times its buy limit, two days, and coins for
+  the order at the bots' ask and half again: the order's cost at the start's backstop ask over what the bot spent (its
+  leftovers counted as flip counts them, each missing unit at twice the backstop ask).
+- `craft`: 20M coins, three days, the market's recipes at Express's batch (a product the batch multiplies is one the
+  bots pay little for: at most 90% of one unit's inputs, less their share); each action takes its ticks of the
+  character's time: scored as flip.
+
+Their measurement is the score itself, its mean and 95% interval: the return of flip, merch and craft, and source's
+share of the order filled and its cost against the ask. The panels are the same kind as the fights': the baseline, the
+starter, Rando, a band harvester (bids at the band's floor, asks at its ceiling: the exploit of bots fixed to the
+guide), the baseline a step behind and Donut, which never trades.
 
 ## The game's knowledge
 

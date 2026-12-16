@@ -9,7 +9,7 @@ Windows
    turned off, Windows only lets you turn it back on by reinstalling Windows. Play on a Mac or an iPhone
    instead (the website's download page), or wait for a signed Windows build.
 
-Mac (Apple silicon: M1 or newer)
+Mac (macOS 11 or newer, Apple silicon or Intel)
 1. Drag "OSRS Academy" into your Applications folder and double-click it.
 2. macOS says it could not verify the app: click "Done".
 3. Open System Settings > Privacy & Security, scroll down to Security, click "Open Anyway" beside OSRS Academy

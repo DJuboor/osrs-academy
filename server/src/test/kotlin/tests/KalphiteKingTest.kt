@@ -241,7 +241,7 @@ class KalphiteKingTest {
                 val kills = 6000
                 repeat(kills) { lair.loot(k, a, ArrayList()) }
                 fun got(p: Player) = GroundItemManager.getItems().filter { it.dropper === p }
-                val table = setOf(386, 220, 218, 2486, 3052, 214, 5304, 5302, 5303, 5300, 5316, 5289, 5315, 2364, 9245, 1748, 3025, 1441)
+                val table = setOf(386, 220, 218, 2486, 3052, 214, 5304, 5302, 5303, 5300, 5316, 5289, 5315, 2364, 9245, 1748, 3025, 1441, 21621)
                 for (p in listOf(a, b)) Assertions.assertEquals(kills, got(p).count { it.id in table }, "one roll of his table a kill for each who hit him")
                 Assertions.assertTrue(got(c).isEmpty(), "and none for who never did")
                 fun drygores(p: Player) = got(p).count { it.id in KalphiteKing.DRYGORES }.toDouble()

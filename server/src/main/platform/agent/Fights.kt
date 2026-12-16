@@ -34,8 +34,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * The account's own record per boss, by policy and by hand, is `fight_stats`.
  */
 object Fights {
-    const val MODEL = "r39-v11-s1-u00050"
-    const val SOURCE = "research/rl/experiments.jsonl r39-v11-u00050-result: the Academy League Bench (research/rl/league/bench), each task's rating against its panel of scripted bots (95% intervals) and its games against the panel's baseline bot (won-lost-drawn)"
+    const val MODEL = "r39-v12-s1-u00250"
+    const val SOURCE = "research/rl/experiments.jsonl r39-v12-u00250-result: the Academy League Bench (research/rl/league/bench), each task's rating against its panel of scripted bots (95% intervals) and its games against the panel's baseline bot (won-lost-drawn)"
 
     /** A task the model plays: what it is, its score and measure, the sample, how a player's AI hands it off here. */
     class Task(val id: String, val what: String, val score: String, val measure: String, val sample: String, val handOff: String, val weak: Boolean = false) {
@@ -50,32 +50,32 @@ object Fights {
     private const val DUEL = "fight {target: \"duel\"} before or during a Duel Arena duel you set up (player_option Challenge, then the rules and stake screens): the seat server's policy fights it"
     private const val BENCH = "the Academy League Bench, in the kernel; live: unmeasured"
     val TASKS = listOf(
-        Task("boss_seat", "bosses in your own kit: General Graardor, Kree'arra, K'ril Tsutsaroth, the Kalphite Queen", "rated 1,308 [1,240, 1,414] at General Graardor; a score of 6.9 a trip (its kills plus the share of the standing boss taken) to the baseline bot's 4.7 (54-10)",
+        Task("boss_seat", "bosses in your own kit: General Graardor, Kree'arra, K'ril Tsutsaroth, the Kalphite Queen", "rated 1,481 [1,350, 1,586] at General Graardor; a score of 8.9 a trip (its kills plus the share of the standing boss taken) to the baseline bot's 4.7 (60-4)",
             "the Bench's Graardor trip, in the kernel; live: unmeasured", "the Bench's public practice seeds", "$HERE: in the boss's chamber (or at its door)"),
-        Task("zilyana", "Commander Zilyana", "rated 838 [777, 888]; a score of 1.4 a trip (its kills plus the share of the standing boss taken) to the baseline bot's 1.8 (22-42)", BENCH, "the Bench's public practice seeds", "$HERE: in her chamber", weak = true),
+        Task("zilyana", "Commander Zilyana", "rated 777 [729, 822]; a score of 1.3 a trip (its kills plus the share of the standing boss taken) to the baseline bot's 1.8 (18-46)", BENCH, "the Bench's public practice seeds", "$HERE: in her chamber", weak = true),
         Task("boss_seat_hour", "the hour bosses: Dagannoth Kings, King Black Dragon, Giant Mole, Chaos Elemental", "no score of their own in the release", "-", "-", "$HERE: in the boss's lair"),
-        Task("corp", "Corporeal Beast", "rated 973 [875, 1,082] in a team of four; even with the baseline bot's team (8-8, 9.0 to 9.2 a seed)", BENCH, "the Bench's public practice seeds", "$HERE: best in a full Group Finder party"),
-        Task("caves", "the Fight Cave from wave 1", "rated 1,065 [1,024, 1,109]; kills Jad more often than the baseline bot (a mean score of 2.72 to 1.99, a kill 2 or more), the baseline faster (53-75)",
+        Task("corp", "Corporeal Beast", "rated 955 [849, 1,063] in a team of four; behind the baseline bot's team (6-10, 8.9 to 9.2 a seed)", BENCH, "the Bench's public practice seeds", "$HERE: best in a full Group Finder party"),
+        Task("caves", "the Fight Cave from wave 1", "rated 1,058 [1,011, 1,108]; kills Jad more often than the baseline bot (a mean score of 2.70 to 1.99, a kill 2 or more), the baseline faster (52-76)",
             "the Bench's jad: wave 1 to TzTok-Jad in the 2009 ranged kit, in the kernel; live: unmeasured", "the Bench's public practice seeds", "fight {target: \"Fight Cave\"} at its entrance"),
         Task("jad", "TzTok-Jad from wave 55 on short supplies", "no score of its own: the Fight Cave's", "-", "-", "part of a Fight Cave session"),
-        Task("kalphite_king", "the Kalphite King, a team fight", "rated 884 [796, 967] in a team of four; 10-22 against the baseline bot's team (24.9 to 25.7 a seed)", BENCH, "the Bench's public practice seeds", "$HERE: inside your group's lair", weak = true),
-        Task("rise_of_the_six", "Rise of the Six, a team fight", "rated 787 [708, 904] in a team of four; 6-26 against the baseline bot's team (4.8 to 10.5 a seed)", BENCH, "the Bench's public practice seeds", "$HERE: inside your group's arena", weak = true),
-        Task("zuk", "TzKal-Zuk", "rated 799 [771, 838]; 17-92-19 against the baseline bot (the waves cleared, a mean score of 0.40 to 0.43)", "the Bench's zuk: the whole Inferno, in the kernel", "the Bench's public practice seeds", NOT_HERE, weak = true),
-        Task("duel_macro_mixed", "duels in mixed kits (pure, tribrid, NH, main)", "rated 1,051 [1,022, 1,076]; 68-37-23 against the baseline bot",
+        Task("kalphite_king", "the Kalphite King, a team fight", "rated 1,027 [932, 1,111] in a team of four; even with the baseline bot's team (16-16, 25.9 to 25.7 a seed)", BENCH, "the Bench's public practice seeds", "$HERE: inside your group's lair"),
+        Task("rise_of_the_six", "Rise of the Six, a team fight", "rated 932 [812, 1,047] in a team of four; 12-20 against the baseline bot's team (8.3 to 10.5 a seed)", BENCH, "the Bench's public practice seeds", "$HERE: inside your group's arena", weak = true),
+        Task("zuk", "TzKal-Zuk", "rated 981 [940, 1,021]; 41-53-34 against the baseline bot (the waves cleared, a mean score of 0.42 to 0.43)", "the Bench's zuk: the whole Inferno, in the kernel", "the Bench's public practice seeds", NOT_HERE, weak = true),
+        Task("duel_macro_mixed", "duels in mixed kits (pure, tribrid, NH, main)", "rated 1,084 [1,058, 1,117]; 75-28-25 against the baseline bot",
             "the Bench's duel-kits, both sides in one kit of the Duel Arena's kit table, in the kernel; live: unmeasured", "the Bench's public practice seeds", DUEL),
         Task("free", "duels with no forced engagement", "no score of its own in the release", "-", "-", "$DUEL (a Duel Arena duel is unengaged)"),
         Task("gear", "any gear (held-out kits)", "no score of its own in the release", "-", "-", "what every boss session plays in: your own kit"),
-        Task("wild", "Wilderness fights", "rated 1,048 [1,022, 1,072]; 91-11-26 against the baseline bot", BENCH, "the Bench's public practice seeds",
+        Task("wild", "Wilderness fights", "rated 1,098 [1,067, 1,128]; 95-6-27 against the baseline bot", BENCH, "the Bench's public practice seeds",
             "fight {target: \"Wilderness\"} in the Wilderness, against whoever attacks you or you attacked: $SEATED. It never logs out, and what you carry is at risk as in any Wilderness fight"),
-        Task("bounty", "Bounty Hunter", "rated 1,063 [1,019, 1,100]; 105-23 against the baseline bot", BENCH, "the Bench's public practice seeds",
+        Task("bounty", "Bounty Hunter", "rated 1,050 [1,015, 1,087]; 106-22 against the baseline bot", BENCH, "the Bench's public practice seeds",
             "fight {target: \"Bounty Hunter\"} inside a crater, against whoever attacks you, else your target: $SEATED. What you carry is at risk as in any crater"),
-        Task("fog", "Fist of Guthix", "rated 909 [865, 957]; even with the baseline bot (48-47-1)", BENCH, "the Bench's public practice seeds",
+        Task("fog", "Fist of Guthix", "rated 929 [880, 961]; even with the baseline bot (52-44)", BENCH, "the Bench's public practice seeds",
             "fight {target: \"Fist of Guthix\"} in its waiting room or match: $SEATED"),
-        Task("pit", "the Fight Pit", "rated 1,026 [1,017, 1,036]; 618-342 against the baseline bot", BENCH, "the Bench's public practice seeds",
+        Task("pit", "the Fight Pit", "rated 960 [949, 968]; 520-440 against the baseline bot", BENCH, "the Bench's public practice seeds",
             "fight {target: \"Fight Pit\"} in the pit's lobby or round: $SEATED"),
-        Task("castlewars", "Castle Wars", "rated 502 [429, 592] as a team of twenty; 0-16 against the baseline bot's team", BENCH, "the Bench's public practice seeds",
+        Task("castlewars", "Castle Wars", "rated 423 [366, 513] as a team of twenty; 0-16 against the baseline bot's team", BENCH, "the Bench's public practice seeds",
             "fight {target: \"Castle Wars\"} in a waiting room or the game, in the role nearest your kit: $SEATED", weak = true),
-        Task("stealingcreation", "Stealing Creation", "rated 93 [0, 201] as a team of twenty; 0-16 against the baseline bot's team", BENCH, "the Bench's public practice seeds",
+        Task("stealingcreation", "Stealing Creation", "rated 223 [126, 335] as a team of twenty; 0-16 against the baseline bot's team", BENCH, "the Bench's public practice seeds",
             "fight {target: \"Stealing Creation\"} in its lobby or game: the seat server's policy plays every act of the game, in the role of your best gathering skill", weak = true),
         Task("npc", "any other monster (cows, goblins, guards)", "not trained: the session attacks, waits for the kill and eats; no prayer, no kiting", "-", "-", "fight {target: the NPC's name} near them"),
     )

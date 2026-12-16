@@ -28,7 +28,6 @@ import platform.live.Http
 import platform.live.Academy
 import platform.live.Lines
 import platform.live.Live
-import platform.live.Moments
 import platform.live.TickTimes
 import platform.live.Views
 class LiveTests {
@@ -190,13 +189,7 @@ class LiveTests {
     }
 
     @Test
-    fun servesThePageCacheAndApi() {
-        // the orb's files as the image has them where one was published (its own page is research/orb's): here two stand-ins
-        val orb = java.nio.file.Files.createTempDirectory("orb").toFile()
-        java.io.File(orb, "web").mkdirs()
-        java.io.File(orb, "web/index.html").writeText("<html><body>the orb</body></html>")
-        java.io.File(orb, "web/live.js").writeText("// the page's script\n".repeat(80))
-        Live.orb = orb
+    fun servesTheSpritesAndApi() {
         Live.register()
         Mcp.start(0) // a free port: other sessions' gates and worlds run on this machine too
         val port = Mcp.port!!
@@ -206,12 +199,6 @@ class LiveTests {
             assertEquals("same-origin", c.getHeaderField("Cross-Origin-Opener-Policy"), path)
             return code to (if (code < 400) c.inputStream.bufferedReader().readText() else "")
         }
-        val (pageCode, page) = get("/live")
-        assertEquals(200, pageCode)
-        assertTrue(page.contains("<html"), "the page's index")
-        val caches = JSONValue.parse(get("/caches/caches.json").second) as List<*>
-        assertEquals("rs2-530_2009scape", (caches[0] as Map<*, *>)["name"])
-        assertTrue((JSONValue.parse(get("/caches/rs2-530_2009scape/keys.json").second) as Map<*, *>).isNotEmpty(), "the map keys from xteas.json")
         assertEquals(200, get("/sprite/item/995.png").first)
         assertTrue((JSONValue.parse(get("/api/chat").second) as Map<*, *>).containsKey("lines"))
         assertEquals(400, code("/sprite/../../pom.xml"), "a path that climbs is refused before any route")
@@ -221,17 +208,16 @@ class LiveTests {
         assertEquals(20.0, (world["tickMeanMs"] as Number).toDouble())
         assertEquals(30L, (world["tickWorstMs"] as Number).toLong())
         assertTrue(world.containsKey("bots") && world.containsKey("players") && world["actors"] is Map<*, *>)
-        // a browser that takes gzip gets it, for the page's files and its JSON alike, with the same content
-        for (path in listOf("/live/live.js", "/api/chat")) {
+        // a browser that takes gzip gets it, with the same content
+        for (path in listOf("/api/chat")) {
             val c = URL("http://127.0.0.1:$port$path").openConnection() as HttpURLConnection
             c.setRequestProperty("Accept-Encoding", "gzip")
             assertEquals("gzip", c.getHeaderField("Content-Encoding"), path)
             assertEquals(get(path).second, java.util.zip.GZIPInputStream(c.inputStream).bufferedReader().readText(), path)
         }
-        // a server image built without the orb has no /live, and the rest still answers
-        Live.orb = java.io.File(orb, "none")
+        // no page and no cache on this port: the website draws the map
         assertEquals(404, code("/live"))
-        assertEquals(200, code("/api/chat"))
+        assertEquals(404, code("/caches/caches.json"))
     }
 
     private fun code(path: String, vararg headers: Pair<String, String>, post: String? = null): Int {
@@ -296,8 +282,8 @@ class LiveTests {
         val key = Access.issue(TestUtils.getMockPlayer("keyholder"))
         val token = Access.TOKEN_HEADER to "s3cret"
         withAccess(file, open = false) {
-            // public: the cache list, the world's settings, the place search, and the one MCP call the wiki makes
-            for (path in listOf("/caches/caches.json", "/api/world", "/api/access", "/api/places?q=bank", "/api/world/preset", "/health", "/api/hiscores/table?skill=attack", "/mcp/tools"))
+            // public: the world's settings, the place search, and the one MCP call the wiki makes
+            for (path in listOf("/api/world", "/api/places?q=bank", "/api/world/preset", "/health", "/api/hiscores/table?skill=attack", "/mcp/tools"))
                 assertEquals(200, code(path), path)
             assertEquals(400, code("/api/hiscores/table?skill=nonsense"))
             // the website's live map, five minutes behind: everyone's place, and one character's panels (none here)
@@ -307,15 +293,15 @@ class LiveTests {
             assertEquals(403, code("/api/signup", token, post = """{"name":"x","password":"hunter22"}"""))
             assertEquals(200, code("/mcp", post = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"world_info"}}"""))
 
-            // the operator's: the token, in the header or the page's cookie
-            for (path in listOf("/api/live", "/api/chat", "/api/playerpositions", "/api/positions", "/api/characters", "/api/fights", "/api/moments", "/api/milestones", "/mcp")) {
+            // the operator's: the token, in its header
+            for (path in listOf("/api/live", "/api/chat", "/api/characters", "/api/fights", "/api/milestones", "/mcp")) {
                 assertEquals(401, code(path), path)
                 assertEquals(401, code(path, Access.TOKEN_HEADER to "guess"), path)
                 assertEquals(401, code(path, Access.KEY_HEADER to key), "$path with a player's key")
                 assertTrue(code(path, token) != 401, "$path with the token")
             }
-            assertEquals(200, code("/api/chat", "Cookie" to "theme=dark; ${Access.TOKEN_COOKIE}=s3cret"))
-            for (write in listOf("/api/chat", "/api/moments/hide", "/api/live/agent"))
+            assertEquals(401, code("/api/chat", "Cookie" to "theme=dark; academy_token=s3cret"), "the token in a cookie")
+            for (write in listOf("/api/chat", "/api/live/agent"))
                 assertEquals(401, code(write, post = """{"id":"x","name":"x","text":"hello"}"""), "POST $write")
             // a daemon's next steps reach the tile as posted, the first three
             val steps = """["a (Construction level 38/40)","b","c","d"]"""
@@ -378,49 +364,21 @@ class LiveTests {
                 assertEquals(400, code(path), path)
             assertEquals(400, code("/api/world/staff/../../world", post = """{"username":"x","password":"y"}"""))
             assertEquals(200, code("/api/world"))
-            assertTrue(Mcp.plain("/live/renderer/static/main.js") && Mcp.plain("/sprite/map/0_50_50.png") && Mcp.plain("/caches/a..b"))
+            assertTrue(Mcp.plain("/sprite/map/0_50_50.png") && Mcp.plain("/sprite/a..b.png"))
         }
     }
 
-    /** The renderer's sprite export posts each file to /academy/sprites: the operator's, on a fixtures world, under its sprites. */
-    @Test
-    fun theSpriteExportWritesUnderTheSpritesOnAFixturesWorldForTheOperatorOnly() {
-        val file = java.io.File.createTempFile("operator", ".token").apply { writeText("s3cret\n") }
-        val token = Access.TOKEN_HEADER to "s3cret"
-        val written = java.io.File("data/academy/sprites/ui/export-test.png")
-        val conf = core.game.system.config.ServerConfigParser.tomlData
-        withAccess(file, open = false) {
-            try {
-                assertEquals(401, code("/academy/sprites?path=ui/export-test.png", post = "png"))
-                assertEquals(403, code("/academy/sprites?path=ui/export-test.png", token, post = "png"), "a world without fixtures")
-                core.game.system.config.ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
-                assertEquals(200, code("/academy/sprites?path=ui/export-test.png", token, post = "png"))
-                assertEquals("png", written.readText())
-                assertEquals(400, code("/academy/sprites?path=ui/../../export-test.png", token, post = "png"))
-                assertEquals(400, code("/academy/sprites?path=other/x.png", token, post = "png"))
-            } finally { core.game.system.config.ServerConfigParser.tomlData = conf; written.delete() }
-        }
-    }
-
-    /** What a client, agent or browser that uses the old names sends is still taken: the X-Lab-* headers, the lab_token
-     *  cookie and the sprite export's /lab/sprites; a wrong value under the old name is refused as under the new. */
+    /** What a client or agent that uses the old names sends is still taken: the X-Lab-* headers; a wrong value under the
+     *  old name is refused as under the new. */
     @Test
     fun theNamesFromBeforeTheRenameAreStillTaken() {
         val file = java.io.File.createTempFile("operator", ".token").apply { writeText("s3cret\n") }
         val key = Access.issue(TestUtils.getMockPlayer("oldclient"))
-        val written = java.io.File("data/academy/sprites/ui/export-old.png")
-        val conf = core.game.system.config.ServerConfigParser.tomlData
         withAccess(file, open = false) {
-            try {
-                assertEquals(200, code("/api/chat", "X-Lab-Token" to "s3cret"))
-                assertEquals(401, code("/api/chat", "X-Lab-Token" to "guess"))
-                assertEquals(200, code("/api/chat", "Cookie" to "lab_token=s3cret"))
-                assertEquals(200, code("/api/player/panel?name=oldclient", "X-Lab-Key" to key))
-                assertEquals(401, code("/api/player/panel?name=oldclient", "X-Lab-Key" to "0000000000000000"))
-                core.game.system.config.ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(conf).read("[world]\nfixtures = true")
-                assertEquals(200, code("/lab/sprites?path=ui/export-old.png", "X-Lab-Token" to "s3cret", post = "png"))
-                assertEquals("png", written.readText())
-            } finally { core.game.system.config.ServerConfigParser.tomlData = conf; written.delete() }
+            assertEquals(200, code("/api/chat", "X-Lab-Token" to "s3cret"))
+            assertEquals(401, code("/api/chat", "X-Lab-Token" to "guess"))
+            assertEquals(200, code("/api/player/panel?name=oldclient", "X-Lab-Key" to key))
+            assertEquals(401, code("/api/player/panel?name=oldclient", "X-Lab-Key" to "0000000000000000"))
         }
     }
 
@@ -517,15 +475,6 @@ class LiveTests {
             assertTrue(first !== Academy.gridOf(chars, full = true), "the operator's view is its own")
             assertTrue(first !== Academy.gridOf(listOf(Academy.live(p)), full = false), "a new snapshot: built again")
         }
-    }
-
-    @Test
-    fun aJudgeRatingNeverReplacesAHandOne() {
-        Moments.rate("t-1", 5.0, "mine", "Alice")
-        Moments.rate("t-1", 1.0, "judge says no", "judge")
-        val f = java.io.File("data/logs/live/moments.json")
-        val r = (JSONValue.parse(f.readText()) as Map<*, *>)["t-1"] as Map<*, *>
-        assertEquals(5.0, (r["score"] as Number).toDouble())
     }
 
     @Test

@@ -88,16 +88,16 @@ def stack(tmp_path):
 HOME = "host: box\ndata_dir: ~/rs\nworlds:\n  express: {id: 6}\n"
 PUBLIC = HOME + f"registry: {REGISTRY}\nbuild_host: builder\n"
 BUILD = (f"set -o pipefail; cd ~/rs/builds/{SHA} && f=deploy/docker/Dockerfile; [ ! -f $f.legacy ] || f=$f.legacy; docker build -f $f --target server "
-         f"{{orb}}--build-arg UID=$(id -u) --build-arg GID=$(id -g) -t academy:{SHA} . >build.log 2>&1 && touch .built")
+         f"--build-arg UID=$(id -u) --build-arg GID=$(id -g) -t academy:{SHA} . >build.log 2>&1 && touch .built")
 COMPOSE = f"cd ~/rs/builds/{SHA} && docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"
 
 
 def test_without_a_registry_a_host_builds_its_own_images_as_before(stack):
-    # Given a config that names no registry, and a host without this commit's build that has the pinned orb's image
-    told = stack(HOME + "images: {orb: 'academy-orb:o1'}\n", "up", "all", images=("academy-orb:o1",))
-    # Then the tree goes to the host and the server image, with that orb, and every service's are built there
+    # Given a config that names no registry, and a host without this commit's build
+    told = stack(HOME, "up", "all")
+    # Then the tree goes to the host and the server image and every service's are built there
     assert told["rsync"] == [f"box:rs/builds/{SHA}/"] and set(told) == {"rsync", "box", "out"}
-    assert "docker tag academy-orb:o1 academy-orb" in told["box"] and BUILD.format(orb="--build-arg ORB_IMAGE=academy-orb ") in told["box"]
+    assert BUILD in told["box"]
     assert [c for c in told["box"] if " build -q " in c] == [f"{COMPOSE} build -q {s} >/dev/null" for s in ("wiki", "viewer", "web")]
     assert f"{COMPOSE} up -d --remove-orphans >/dev/null" in told["box"]
     assert not any(w in c for c in told["box"] for w in ("docker pull", "docker login", "docker push", "aws ecr"))
@@ -110,10 +110,8 @@ def test_with_a_registry_the_build_host_builds_and_pushes_and_the_host_only_pull
     assert told["rsync"] == [f"box:rs/builds/{SHA}/", f"builder:rs/builds/{SHA}/"]
     bh, box = " | ".join(told["builder"]), " | ".join(told["box"])
     wiki = next(c.split("docker push -q ")[1].split()[0] for c in told["builder"] if "docker push" in c and "academy-wiki" in c)
-    # (no orb is pinned: the server image has no /live, and says so)
-    assert BUILD.format(orb="") in told["builder"] and f"docker tag academy:{SHA} {REGISTRY}/academy:{SHA}" in bh
-    assert "up: no academy-orb on builder (just research publish orb)" in told["out"]
-    assert f"--target wiki --build-arg ORB_URL=http://127.0.0.1:7796 --build-arg DOWNLOADS_URL=http://127.0.0.1:7796/api/client/download/ -t {wiki} ." in bh
+    assert BUILD in told["builder"] and f"docker tag academy:{SHA} {REGISTRY}/academy:{SHA}" in bh
+    assert f"--target wiki --build-arg AGENT_URL=http://127.0.0.1:7796 --build-arg DOWNLOADS_URL=http://127.0.0.1:7796/api/client/download/ -t {wiki} ." in bh
     assert f"--target viewer --build-arg BUILD={SHA} -t {REGISTRY}/academy-viewer:{SHA} ." in bh  # the commit as an argument, not a file
     assert f"--target web  -t {REGISTRY}/academy-web:{SHA} ." in bh
     assert bh.count("docker push -q ") == 4 and "ECR_" in bh and "docker login --username AWS --password-stdin " + REGISTRY in bh
@@ -130,7 +128,7 @@ def test_the_services_alone_take_the_tree_and_their_own_images_never_the_servers
     told = stack(PUBLIC, "up", "services")
     # Then the host and the build host get the tree once each, and only the services' images are built and pulled
     assert told["rsync"] == [f"box:rs/builds/{SHA}/", f"builder:rs/builds/{SHA}/"]
-    assert not any("--target server" in c or BUILD.format(orb="") in c or f"academy:{SHA}" in c for c in told["builder"] + told["box"])
+    assert not any("--target server" in c or BUILD in c or f"academy:{SHA}" in c for c in told["builder"] + told["box"])
     assert f"docker pull -q {REGISTRY}/academy-web:{SHA} >/dev/null" in told["box"] and f"touch ~/rs/builds/{SHA}/.built" not in told["box"]
 
 
@@ -164,7 +162,7 @@ def test_a_build_host_of_another_architecture_builds_for_the_hosts_platform(stac
     told = stack(HOME + f"registry: {REGISTRY}\nbuild_host: box2\n", "build")
     built = " | ".join(told["box2"])
     # Then it takes only the tree, no build of its own, and builds the server image for linux/amd64 as the host's user
-    assert f"box2:rs/builds/{SHA}/" in told["rsync"] and BUILD.format(orb="") not in told["box2"]
+    assert f"box2:rs/builds/{SHA}/" in told["rsync"] and BUILD not in told["box2"]
     assert (f"docker build --platform linux/amd64 -f $(ls deploy/docker/Dockerfile.legacy 2>/dev/null || echo deploy/docker/Dockerfile) --target server "
             f"--build-arg UID=$(id -u) --build-arg GID=$(id -g) -t {REGISTRY}/academy:{SHA} .") in built
     assert f"docker push -q {REGISTRY}/academy:{SHA}" in built and "docker tag academy:" not in built
@@ -259,7 +257,7 @@ def test_every_base_image_is_pinned_by_digest() -> None:
 
 
 def assert_from_pinned(text: str) -> None:
-    # a FROM naming an ARG (the orb's) is its default: a stage of the file, or a published image the deploy passes
+    # a FROM naming an ARG is its default: a stage of the file, or a published image the deploy passes
     for arg, default in (line.split()[1].split("=", 1) for line in text.splitlines() if line.startswith("ARG ") and "=" in line):
         text = text.replace("${" + arg + "}", default)
     lines = [[w for w in line.split() if not w.startswith("--platform=")] for line in text.splitlines() if line.startswith("FROM ")]

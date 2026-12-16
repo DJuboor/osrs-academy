@@ -16,7 +16,10 @@ import org.junit.jupiter.api.TestInstance
 import org.rs09.consts.Items
 import java.io.File
 
-/** The bots price an item by its class, buy up to the account's and the world's hourly caps, and guides hold against steering; low guides are fixed. */
+/**
+ * The bots price an item by its class, their market makers (MarketMaker's books) in front of the backstop, buy up to the
+ * account's and the world's hourly caps, and guides hold against steering; low guides are fixed.
+ */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) class BotMarketTest {
     companion object {
         private const val DB = "bot_market_test.db"
@@ -31,16 +34,18 @@ import java.io.File
     }
 
     @Test fun botsBuyAtTheirBidUpToTheCap() {
-        // yew logs: a commodity no shop stocks (a shop's stock, coal with the shops loaded, is bought but not put in the bots' stock)
+        // yew logs: a commodity no shop stocks; their book pays more than the backstop
         PriceIndex.allowItem(Items.YEW_LOGS_1515)
-        val bid = BotMarket.bid(Items.YEW_LOGS_1515)
+        val g = PriceIndex.getValue(Items.YEW_LOGS_1515)
+        val bid = BotMarket.buys(Items.YEW_LOGS_1515, g, true)!!
+        assertEquals(true, bid > BotMarket.bid(Items.YEW_LOGS_1515), "the book's bid $bid is no better than the backstop's")
         assertEquals(0, BotMarket.buyFrom(offer(Items.YEW_LOGS_1515, 10, bid + 1, true)), "bought above the bid")
+        val stock = GrandExchange.getBotstockForId(Items.YEW_LOGS_1515)
         val o = offer(Items.YEW_LOGS_1515, 10, 1, true) // asks less: paid the bid
-        GrandExchange.pendingOffers.clear()
         assertEquals(10, BotMarket.buyFrom(o))
         assertEquals(10 * bid, o.totalCoinExchange)
         assertEquals(OfferState.COMPLETED, o.offerState)
-        assertEquals(1, GrandExchange.pendingOffers.count { it.isBot && it.itemID == Items.YEW_LOGS_1515 && it.amount == 10 }, "not put in the bots' stock")
+        assertEquals(stock + 10, GrandExchange.getBotstockForId(Items.YEW_LOGS_1515), "not put in the bots' stock")
 
         // a valuable: a handful an hour
         PriceIndex.allowItem(Items.DRAGON_LONGSWORD_1305)
@@ -57,18 +62,20 @@ import java.io.File
         assertEquals(0, BotMarket.buyFrom(offer(Items.BLUE_PARTYHAT_1042, 1, 1, true)))
     }
 
-    @Test fun botStockFillsABidAtTheGuide() {
+    @Test fun botStockFillsABidAtTheBooksAsk() {
         PriceIndex.allowItem(Items.STEEL_BAR_2353)
-        GrandExchange.addBotOffer(Items.STEEL_BAR_2353, 50)
-        GrandExchange.pendingOffers.pollLast()!!.writeNew() // what the GE worker does with it
-        val guide = PriceIndex.getValue(Items.STEEL_BAR_2353)
-        val low = offer(Items.STEEL_BAR_2353, 5, guide - 1, false)
+        val ask = BotMarket.marketPrice(Items.STEEL_BAR_2353, false)
+        assertEquals(true, ask < BotMarket.ask(Items.STEEL_BAR_2353), "the book's ask $ask is no better than the backstop's")
+        val low = offer(Items.STEEL_BAR_2353, 5, ask - 1, false)
         BotMarket.sellTo(low)
-        assertEquals(0, low.completedAmount, "sold below the guide")
-        val fair = offer(Items.STEEL_BAR_2353, 5, guide, false)
+        assertEquals(0, low.completedAmount, "sold below the ask")
+        val fair = offer(Items.STEEL_BAR_2353, 5, ask, false)
         BotMarket.sellTo(fair)
-        assertEquals(5, fair.completedAmount)
-        assertEquals(45, GrandExchange.getBotstockForId(Items.STEEL_BAR_2353))
+        val stock = GrandExchange.getBotstockForId(Items.STEEL_BAR_2353)
+        assertEquals(5, fair.completedAmount); assertEquals(5 * ask, fair.totalCoinExchange)
+        val more = offer(Items.STEEL_BAR_2353, 5, ask, false)
+        BotMarket.sellTo(more)
+        assertEquals(stock - more.completedAmount, GrandExchange.getBotstockForId(Items.STEEL_BAR_2353), "a sale from the book left its stock")
     }
 
     @Test fun lowGuidePricesAreReset() {
@@ -114,15 +121,18 @@ import java.io.File
         assertEquals(Kind.NEVER, Classes.kind(12934), "Fist of Guthix's rune berserker shield 0")
         assertEquals(Kind.EARNED, Classes.kind(4860), "Ahrim's hood 0 is a Barrows piece")
         assertEquals(Kind.EARNED, Classes.kind(10362), "a treasure trail reward: the trimmed amulet of glory")
-        // a shark: 1.25x and 0.8x of the guide
+        // a shark: the backstop at 1.25x and 0.8x of the guide, the book between them
         val shark = core.cache.def.impl.ItemDefinition.forId(Items.SHARK_385).value
         guide(Items.SHARK_385, shark)
-        assertEquals((shark * 1.25).toInt(), BotMarket.sells(Items.SHARK_385, shark, true, 0)); assertEquals((shark * 0.8).toInt(), BotMarket.buys(Items.SHARK_385, shark, true))
+        assertEquals((shark * 1.25).toInt(), BotMarket.ask(Items.SHARK_385, shark, true)); assertEquals((shark * 0.8).toInt(), BotMarket.bid(Items.SHARK_385, shark, true))
+        val book = BotMarket.quote(Items.SHARK_385, shark, true)!!
+        assertEquals(true, book.bid in (shark * 0.8).toInt() + 1 until shark && book.ask in shark + 1 until (shark * 1.25).toInt(), "the book's $book about a guide of $shark")
+        assertEquals(book.bid, BotMarket.buys(Items.SHARK_385, shark, true))
         // a whip under the limit: three whips' worth to buy, with or without stock, and 0.8x to sell
         guide(Items.ABYSSAL_WHIP_4151, 900_000)
         assertEquals(Kind.EARNED, BotMarket.cls(Items.ABYSSAL_WHIP_4151))
         assertEquals(2_700_000, BotMarket.marketPrice(Items.ABYSSAL_WHIP_4151, false))
-        assertEquals(900_000, BotMarket.sells(Items.ABYSSAL_WHIP_4151, 900_000, true, 5), "a whip a person sold them isn't sold on at the guide")
+        assertEquals(true, BotMarket.sells(Items.ABYSSAL_WHIP_4151, 900_000, true, 5)!! in 900_001 until 2_700_000, "a whip a person sold them is sold on at the book's ask, under the premium")
         assertEquals(720_000, BotMarket.marketPrice(Items.ABYSSAL_WHIP_4151, true))
         val atGuide = offer(Items.ABYSSAL_WHIP_4151, 1, 1_125_000, false)
         BotMarket.sellTo(atGuide)
@@ -133,7 +143,7 @@ import java.io.File
         // over the limit the bots sell none of their own, but still buy a duplicate drop at 0.8x, one an hour, and sell that one on; a party hat they never touch
         guide(Items.ABYSSAL_WHIP_4151, 1_480_000)
         assertEquals(Kind.NEVER, BotMarket.cls(Items.ABYSSAL_WHIP_4151))
-        assertEquals(null, BotMarket.sells(Items.ABYSSAL_WHIP_4151, 1_480_000, true, 0)); assertEquals(1_480_000, BotMarket.sells(Items.ABYSSAL_WHIP_4151, 1_480_000, true, 5)); assertEquals(1_184_000, BotMarket.buys(Items.ABYSSAL_WHIP_4151, 1_480_000, true))
+        assertEquals(null, BotMarket.sells(Items.ABYSSAL_WHIP_4151, 1_480_000, true, 0)); assertEquals(true, BotMarket.sells(Items.ABYSSAL_WHIP_4151, 1_480_000, true, 5)!! > 1_480_000); assertEquals(1_184_000, BotMarket.buys(Items.ABYSSAL_WHIP_4151, 1_480_000, true))
         assertEquals(1, BotMarket.capPerHour(Items.ABYSSAL_WHIP_4151))
         guide(Items.YELLOW_PARTYHAT_1040, 100_000_000)
         assertEquals(Kind.NEVER, BotMarket.cls(Items.YELLOW_PARTYHAT_1040))
@@ -249,16 +259,16 @@ import java.io.File
         PriceIndex.allowItem(Items.IRON_ORE_440)
         val lowball = offer(Items.IRON_ORE_440, 5, 1, false)
         val sale = offer(Items.IRON_ORE_440, 5, 1, true)
-        val bid = BotMarket.bid(Items.IRON_ORE_440)
+        val bid = BotMarket.marketPrice(Items.IRON_ORE_440, true)
         BotMarket.fill(sale, listOf(lowball))
         assertEquals(5 * bid, sale.totalCoinExchange, "not sold to the bots first")
         assertEquals(0, lowball.completedAmount)
     }
 
-    /** Rule Q1: a player's sale at or under the bots' ask fills a bid before the bots' endless supply does. */
+    /** Rule Q1: a player's sale at the bots' ask fills a bid before the bots do. */
     @Test fun aBidTakesAPlayersSaleBeforeTheBotsSupply() {
         PriceIndex.allowItem(Items.IRON_ORE_440)
-        val ask = BotMarket.ask(Items.IRON_ORE_440)
+        val ask = BotMarket.marketPrice(Items.IRON_ORE_440, false)
         val sale = offer(Items.IRON_ORE_440, 5, ask, true, uid = 4343)
         val bid = offer(Items.IRON_ORE_440, 8, ask, false)
         BotMarket.fill(bid, listOf(sale))
@@ -281,9 +291,14 @@ import java.io.File
         assertEquals(1, BotMarket.buyFrom(offer(bow, 1, 1, true, uid = 4402)))
         stockTheQueue()
         assertEquals(1, GrandExchange.getBotstockForId(bow), "the bow a person sold was destroyed")
-        BotMarket.sellTo(bid) // the minute's pass
-        assertEquals(1, bid.completedAmount); assertEquals(1_200_000, bid.totalCoinExchange)
-        val second = offer(bow, 1, 1_200_000, false, uid = 4403)
+        val resale = BotMarket.marketPrice(bow, false)
+        assertEquals(true, resale in 1_200_001 until 3_600_000, "the bow sold on at $resale, not between the guide and the premium")
+        BotMarket.sellTo(bid) // the minute's pass: a bid at the guide is under the book's ask
+        assertEquals(0, bid.completedAmount)
+        val dearer = offer(bow, 1, resale, false, uid = 4401)
+        BotMarket.sellTo(dearer)
+        assertEquals(1, dearer.completedAmount); assertEquals(resale.toLong(), dearer.totalCoinExchange.toLong())
+        val second = offer(bow, 1, resale, false, uid = 4403)
         BotMarket.sellTo(second)
         assertEquals(0, second.completedAmount, "one bow sold twice")
         // a set goes into the stock as its parts
@@ -301,7 +316,7 @@ import java.io.File
     /** At one price a person's bid is met before a resident's, whichever came first. */
     @Test fun aPersonsBidIsMetBeforeAResidentsAtOnePrice() {
         PriceIndex.allowItem(Items.WILLOW_LOGS_1519)
-        val price = BotMarket.bid(Items.WILLOW_LOGS_1519) + 1
+        val price = BotMarket.marketPrice(Items.WILLOW_LOGS_1519, true) + 1
         val resident = offer(Items.WILLOW_LOGS_1519, 5, price, false, uid = platform.bots.minigames.PopulationController.BOT_UID_BASE + 7)
         val person = offer(Items.WILLOW_LOGS_1519, 5, price, false, uid = 4405)
         BotMarket.fill(offer(Items.WILLOW_LOGS_1519, 5, price, true, uid = 4406), listOf(resident, person))
@@ -309,20 +324,22 @@ import java.io.File
         assertEquals(0, resident.completedAmount)
     }
 
-    /** A bid meets the book best price first: a person's sale at the guide, the bots' stock at the guide, then a dearer sale; and a stock over the offer limit keeps what is left. */
+    /** A bid meets the book best price first: a person's sale at the bots' ask, the bots' book at it, not a dearer sale; and a stock over the offer limit keeps what is left. */
     @Test fun aBidTakesTheCheapestFirstAndAPersonAtOnePrice() {
         val item = Items.OAK_LOGS_1521
         guide(item, 100)
         unstock(item)
-        GEDB.run { it.createStatement().executeUpdate("INSERT INTO bot_offers(item_id, amount) VALUES ($item, 8000)") }
-        val dear = offer(item, 5, 110, true, uid = 4407)
-        val atGuide = offer(item, 5, 100, true, uid = 4408)
-        val bid = offer(item, 20, 110, false, uid = 4409)
-        BotMarket.fill(bid, listOf(dear, atGuide))
-        assertEquals(5, atGuide.completedAmount, "the bots' stock went before a person's sale at the same price")
-        assertEquals(8000 - 15, GrandExchange.getBotstockForId(item), "the stock left after a sale")
+        // more than the book's target, so opening the book adds none
+        GEDB.run { it.createStatement().executeUpdate("INSERT INTO bot_offers(item_id, amount) VALUES ($item, 100000)") }
+        val ask = BotMarket.marketPrice(item, false)
+        val dear = offer(item, 5, ask + 5, true, uid = 4407)
+        val atAsk = offer(item, 5, ask, true, uid = 4408)
+        val bid = offer(item, 20, ask + 5, false, uid = 4409)
+        BotMarket.fill(bid, listOf(dear, atAsk))
+        assertEquals(5, atAsk.completedAmount, "the bots' book went before a person's sale at the same price")
+        assertEquals(100000 - 15, GrandExchange.getBotstockForId(item), "the stock left after a sale")
         assertEquals(0, dear.completedAmount)
-        assertEquals(20 * 100, bid.totalCoinExchange)
+        assertEquals(20 * ask, bid.totalCoinExchange)
         unstock(item)
     }
 
@@ -362,8 +379,8 @@ import java.io.File
         val guide = PriceIndex.getValue(Items.MAPLE_LOGS_1517)
         assertEquals(true, BotMarket.alwaysSells(Items.MAPLE_LOGS_1517))
         assertEquals((guide * 1.25).toInt(), BotMarket.ask(Items.MAPLE_LOGS_1517))
-        assertEquals(BotMarket.ask(Items.MAPLE_LOGS_1517), BotMarket.marketPrice(Items.MAPLE_LOGS_1517, false))
-        assertEquals(BotMarket.bid(Items.MAPLE_LOGS_1517), BotMarket.marketPrice(Items.MAPLE_LOGS_1517, true))
+        assertEquals(true, BotMarket.marketPrice(Items.MAPLE_LOGS_1517, false) in guide + 1 until BotMarket.ask(Items.MAPLE_LOGS_1517), "the book sells between the guide and the backstop")
+        assertEquals(true, BotMarket.marketPrice(Items.MAPLE_LOGS_1517, true) in BotMarket.bid(Items.MAPLE_LOGS_1517) + 1 until guide, "the book buys between the backstop and the guide")
         val atGuide = offer(Items.MAPLE_LOGS_1517, 3, guide, false)
         BotMarket.sellTo(atGuide)
         assertEquals(0, atGuide.completedAmount)
@@ -390,8 +407,9 @@ import java.io.File
             BotMarket.correctOutliers()
             val guide = PriceIndex.getValue(pouch)
             assertEquals(1_410, guide)
-            assertEquals((guide * 0.8).toInt(), BotMarket.buys(pouch, guide, true))
-            assertEquals((guide * 1.25).toInt(), BotMarket.sells(pouch, guide, true, 0))
+            assertEquals((guide * 0.8).toInt(), BotMarket.bid(pouch, guide, true))
+            assertEquals((guide * 1.25).toInt(), BotMarket.ask(pouch, guide, true))
+            assertEquals(true, BotMarket.buys(pouch, guide, true)!! <= guide && BotMarket.sells(pouch, guide, true, 0)!! <= (guide * 1.25).toInt(), "the book trades about the capped guide")
         } finally {
             def.value = value
             platform.scaling.Preset.apply(core.game.system.config.ServerConfigParser.tomlData!!)

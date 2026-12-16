@@ -1,6 +1,6 @@
-/* The website's look is the game's: its fonts (RuneScape-Plain-12 and Bold-12, the orb renderer's), its stone tablet panels (499) and buttons
+/* The website's look is the game's: its fonts (RuneScape-Plain-12 and Bold-12, the map renderer's), its stone tablet panels (499) and buttons
    (818), its title art (1407), its skill icons and its interface colours (yellow titles, orange headings, white text
-   with a black shadow). Sprites come from the cache export at /sprite/ui/<id>.png, as the orb's do. */
+   with a black shadow). Sprites come from the cache export at /sprite/ui/<id>.png. */
 @font-face { font-family: RuneScape; src: url(/font/RuneScape-Plain-12.ttf) format('truetype'); font-display: swap; }
 @font-face { font-family: RuneScape; font-weight: 700; src: url(/font/RuneScape-Bold-12.ttf) format('truetype'); font-display: swap; }
 @font-face { font-family: RuneScapeSmall; src: url(/font/RuneScape-Plain-11.ttf) format('truetype'); font-display: swap; }
@@ -545,7 +545,7 @@ table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-w
 .dials input[type="checkbox"] { width: auto; min-height: 0; accent-color: #ff981f; }
 
 /* ---- the live map (/map): the world in 3D, the world switch and the follow chip over it, the followed character's
-   game panels beside it (the orb's: interface 548's frame with a tab inside, 249 x 335, at the game's own size) ---- */
+   game panels beside it (interface 548's frame with a tab inside, 249 x 335, at the game's own size) ---- */
 body[data-page="map"] main { max-width: none; padding: 0; }
 /* the live map: the renderer's app over the whole window (its own panels and styles); the followed player's game panels below */
 .lm-root { position: fixed; inset: 0; z-index: 100; background: #000; touch-action: none; }

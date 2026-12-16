@@ -30,9 +30,13 @@ Each rule is a test a change must pass. "Preset" means `server/data/academy/pres
 - **E1 No free value.** Nothing creates coins or items without play time behind it. A new source names its sink in
   the same change. Any buy -> make -> sell chain is added to `LoopCheckTest`, and the chain's best exit (alchemy, a
   shop, the bots' bid) is never above its cost from bots.
-- **E2 Bots are a backstop, in three classes.**
+- **E2 Bots are a market with a backstop, in three classes.**
+  - *Market makers*: for each item they buy, the bots hold a finite stock and purse and quote a bid and an ask that
+    lean against their stock, narrow with the item's flow and stay inside the backstop's band and caps; the world's own
+    producers and consumers trade with them every game hour (their stock only: no coins), with shocks now and then.
+    What they buy from people counts against the same hourly caps (E4), from a purse that is finite and refills slowly.
   - *Commodities* (what real NPC shops stock, raw and processed skilling goods, food, potions, runes, metal gear up
-    to rune): bots sell at 1.25x guide and buy at 0.8x.
+    to rune): behind the market makers, the backstop sells at 1.25x guide and buys at 0.8x.
   - *Earned gear* (anything on the rare/unique drop allow-list, boss, Barrows, God Wars, dragon and slayer drops,
     minigame and quest-reward tradeables): bots sell only at `ge_bot_premium` x guide (default 3) and buy at 0.8x.
     Killing the boss must beat buying from a bot.
@@ -43,7 +47,8 @@ Each rule is a test a change must pass. "Preset" means `server/data/academy/pres
     guide: nothing a person sold leaves the market. A new offer meets the book best price first; at one price a
     person's offer is met before a resident's, and a resident's before the bots'.
 - **E3 Guides can't be steered.** A trade moves a guide only if its price is inside the bots' band around the current
-  guide, and by a bounded step. Two accounts passing an item back and forth change nothing.
+  guide, and by a bounded step. Two accounts passing an item back and forth change nothing. Once a game day a guide
+  moves toward its market maker's mid by at most the same step; a shop's good never has a guide over its store price.
 - **E4 One world budget.** Every bot payout draws from a world-wide hourly budget per item as well as the per-account
   cap. Caps survive a restart. New accounts are not new money.
 - **E5 Shops behave like shops.** A general store pays less as it holds more and never more than low alchemy; no

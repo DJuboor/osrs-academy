@@ -1,7 +1,7 @@
 {{Academy note|June 2010's Distraction and Diversion, as January 2012's RuneScape Wiki gave it: the effigies and lamps come from the game's own December 2010 cache.}}
 '''Ancient effigies''' are relics that crave knowledge. Each one is fed four times, with the experience of one of two skills, and then crumbles into a [[dragonkin lamp]].
 
-'''Getting one''': a '''starved ancient effigy''' is a rare drop from the [[Polypore Dungeon]]'s [[grifolapine]]s, [[grifolaroo]]s, [[infested axe]]s and [[ganodermic beast]]s and from all three [[strykewyrms]], and a very rare one from [[fungal mage]]s and [[ganodermic runt]]s. Effigies can't be traded and don't stack in the bank.
+'''Getting one''': a '''starved ancient effigy''' is a rare drop from the [[Polypore Dungeon]]'s [[grifolapine]]s, [[grifolaroo]]s, [[infested axe]]s and [[ganodermic beast]]s and from all three [[strykewyrms]], and a very rare one from [[fungal mage]]s, [[ganodermic runt]]s and the [[Kalphite King]]. Effigies can't be traded and don't stack in the bank.
 
 == Investigating ==
 '''Investigate''' an effigy and choose one of the two skills it craves. With that skill's level at the stage's need (boosts count), the effigy takes the memories, pays its experience and moves on a stage; the skills it craves next are drawn afresh. Below the level the images fade and nothing changes.

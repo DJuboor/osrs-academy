@@ -17,12 +17,12 @@ The rest
   Run a world        just up, down, status, logs, play, world, owner
   Operate a host     just ship, aws, dev, prune, mod, residents
   Content and wiki   just verify, bugs, tests; just wiki, just viewer
-  Research           just research: rl, agents, orb, publish, enable
+  Research           just research: rl, agents, publish, enable
   League             just bench <model>, just league <bot.py>: the Academy League's Bench and practice
   Folders            just <folder> lists its recipes: server, client, ios, wiki, web, viewer, research
 
 EOF
-missing=""; for c in uv docker git-lfs; do command -v "$c" >/dev/null || missing="$missing $c"; done
+missing=""; for c in uv docker; do command -v "$c" >/dev/null || missing="$missing $c"; done
 cfg() { uv run -q --script deploy/config.py "$@" 2>/dev/null; }
 if [ -n "${RA_CONFIG:-}" ] || [ -f config.yaml ]; then
   echo "Here: ${RA_CONFIG:-config.yaml}, host $(cfg get host), worlds $(cfg get worlds | sed 's/ /, /g')."

@@ -12,6 +12,8 @@ import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigDescriptor;
 import net.runelite.client.config.ConfigItemDescriptor;
 import net.runelite.client.config.ConfigSectionDescriptor;
+import net.runelite.client.config.Keybind;
+import net.runelite.client.config.ModifierlessKeybind;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.PluginInstantiationException;
@@ -333,6 +335,15 @@ public final class AcademyPhonePlugins {
 			AcademyPhoneSheet.type(item.name(), v == null ? "" : v.toString(), text -> set(item, text));
 			return;
 		}
+		if (type == Keybind.class || type == ModifierlessKeybind.class) { // a key by its name, typed: "F5", "Space", "Ctrl+W"; nothing clears it
+			AcademyPhoneSheet.type(item.name(), Keybind.NOT_SET.equals(v) || v == null ? "" : v.toString(), text -> {
+				Keybind k = keybind(text, type == ModifierlessKeybind.class);
+				if (k != null) {
+					set(item, k);
+				}
+			});
+			return;
+		}
 		if (x < sw - 200) { // the control's column, with room for a thumb left of its first button
 			return;
 		}
@@ -376,6 +387,49 @@ public final class AcademyPhonePlugins {
 			Color next = PALETTE[(at + (up ? 1 : PALETTE.length - 1) + PALETTE.length) % PALETTE.length];
 			set(item, new Color(next.getRed(), next.getGreen(), next.getBlue(), now.getAlpha())); // the colour's own alpha kept
 		}
+	}
+
+	/**
+	 * The key [text] names, as the desktop's key field shows one ("F5", "Space", "Ctrl+Shift+W", "Esc"), with its
+	 * modifiers dropped for a modifierless setting; nothing typed is no key; null when no key has that name.
+	 */
+	static Keybind keybind(String text, boolean modifierless) {
+		String[] parts = text.trim().split("\\s*\\+\\s*");
+		if (parts.length == 1 && parts[0].isEmpty()) {
+			return modifierless ? new ModifierlessKeybind(java.awt.event.KeyEvent.VK_UNDEFINED, 0) : Keybind.NOT_SET;
+		}
+		int mods = 0, code = java.awt.event.KeyEvent.VK_UNDEFINED;
+		for (int i = 0; i < parts.length; i++) {
+			String part = parts[i].toLowerCase();
+			int mod = part.equals("ctrl") || part.equals("control") ? java.awt.event.InputEvent.CTRL_DOWN_MASK
+				: part.equals("alt") || part.equals("option") ? java.awt.event.InputEvent.ALT_DOWN_MASK
+				: part.equals("shift") ? java.awt.event.InputEvent.SHIFT_DOWN_MASK
+				: part.equals("meta") || part.equals("cmd") || part.equals("command") ? java.awt.event.InputEvent.META_DOWN_MASK : 0;
+			if (mod != 0) {
+				mods |= mod;
+			} else if (i == parts.length - 1) {
+				code = keyCode(part);
+				if (code == java.awt.event.KeyEvent.VK_UNDEFINED) {
+					return null;
+				}
+			} else {
+				return null;
+			}
+		}
+		return modifierless ? new ModifierlessKeybind(code, mods) : new Keybind(code, mods);
+	}
+
+	/** The key code whose name (KeyEvent.getKeyText, either case) is [name]; "esc" is Escape; VK_UNDEFINED when none. */
+	private static int keyCode(String name) {
+		if (name.equals("esc")) {
+			name = "escape";
+		}
+		for (int c = 1; c < 0x10000; c++) {
+			if (java.awt.event.KeyEvent.getKeyText(c).equalsIgnoreCase(name)) {
+				return c;
+			}
+		}
+		return java.awt.event.KeyEvent.VK_UNDEFINED;
 	}
 
 	private static final int LINE = 16;
@@ -536,7 +590,7 @@ public final class AcademyPhonePlugins {
 		}
 		if (!stepped) {
 			g.setFont(small);
-			boolean typed = type == String.class;
+			boolean typed = type == String.class || type == Keybind.class || type == ModifierlessKeybind.class;
 			text = AcademyPhoneSheet.fitted(g.getFontMetrics(), text.isEmpty() ? typed ? "Tap to type" : "(not set)" : text, 2 * STEP + VALUE);
 			AcademyPhoneSheet.shadowed(g, text, right - g.getFontMetrics().stringWidth(text), base, typed ? AcademyPhoneSheet.TITLE : AcademyPhoneSheet.DIM);
 			return;

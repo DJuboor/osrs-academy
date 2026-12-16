@@ -4,7 +4,7 @@
 #   deploy/aws/aws-setup.sh --instance i-0123456789abcdef0 --bucket <a new bucket's name> [--email <who is told>] \
 #     [--prefix backups] [--region us-east-1] [--name rs-academy] [--probe play.example.org:43600] [--registry <build host>]
 #     [--budget-usd 300] [--egress-gb-hour 20] [--operator <the IAM user or role ARN that may assume <name>-operator>]
-#     [--reports-host <a home host's ssh name>]
+#     [--reports-host <a home host's ssh name>] [--mail <the site's domain> --mail-host <the website's host's ssh name>]
 # Run again after a change: every step looks first and makes only what is missing; the bucket's settings, the role's
 # policy and the alarms are written over. It makes, all named <name>-...:
 #   - the bucket: private (public access blocked, the owner's objects only, TLS only), versioned, encrypted at rest
@@ -40,6 +40,11 @@
 #     of the bucket (its worlds' bug reports, deploy/host/reports.sh: no world files them on GitHub), its
 #     key made once and written straight into that host's <data_dir>/secrets.env (REPORTS_AWS_ACCESS_KEY_ID,
 #     REPORTS_AWS_SECRET_ACCESS_KEY; the directory is ACADEMY_REMOTE, else ~/osrs-academy): never shown, never here
+#   - with --mail <domain> --mail-host <ssh name>: the website's mail through Amazon SES: the domain's identity (DKIM, and
+#     mail.<domain> as its MAIL FROM), a user, <name>-ses-send, that may only send as that domain, and its SMTP
+#     credentials (its key turned into SES's SMTP password) written straight into that host's <data_dir>/secrets.env
+#     (MAIL_USER, MAIL_PASSWORD): never shown, never here. It prints the DNS records the domain needs and whether the
+#     account is still in SES's sandbox (there SES mails only addresses verified in it, until AWS grants production access)
 #   - two CloudWatch alarms on the instance's own free metrics, told to the topic: <name>-status-check (either status
 #     check failing for two minutes, or no data: the machine is stopped or gone) and <name>-system-recover (the host under
 #     the instance failed: EC2 moves it to healthy hardware, same address and disk)
@@ -47,9 +52,9 @@
 #     seconds, and an alarm on it: the one check that sees what players see (us-east-1 only: Route 53's metrics live there)
 #   - with --registry <the build host's ssh name>: the images' registry (config.yaml's registry and build_host: the build
 #     host builds a commit's images once and pushes them, the instance pulls them and builds nothing; deploy/stack.sh).
-#     Seven private ECR repositories, academy, academy-wiki, academy-viewer, academy-web and the research half's academy-rl, academy-agents and academy-orb, each keeping its last 10 images
+#     Six private ECR repositories, academy, academy-wiki, academy-viewer, academy-web and the research half's academy-rl and academy-agents, each keeping its last 10 images
 #     (each scanned on push, ECR's basic scan of their OS packages: free), and a user, <name>-ecr-push, that may
-#     only push to those seven. Its access key is made once and written straight into the build host's
+#     only push to those six. Its access key is made once and written straight into the build host's
 #     <data_dir>/secrets.env (ECR_AWS_ACCESS_KEY_ID, ECR_AWS_SECRET_ACCESS_KEY; the directory is ACADEMY_REMOTE, else
 #     ~/osrs-academy): never shown, never on this machine's disk
 #   - the account's own record and watch: a CloudTrail trail, <name>-trail, of every region's management events with log
@@ -58,17 +63,19 @@
 #     GuardDuty in the region, its findings of severity 7 and up (high) told to the topic
 # It prints the lines for config.yaml at the end. The host uses its role: the build host's is the only key made.
 set -euo pipefail
-prefix=backups; region=us-east-1; name=rs-academy; instance=""; bucket=""; email=""; probe=""; bhost=""; budget=300; egress=20; operator=""; rhost=""
+prefix=backups; region=us-east-1; name=rs-academy; instance=""; bucket=""; email=""; probe=""; bhost=""; budget=300; egress=20; operator=""; rhost=""; mail=""; mhost=""
 while [ $# -gt 0 ]; do
   case $1 in
     --instance) instance=$2 ;; --bucket) bucket=$2 ;; --email) email=$2 ;; --prefix) prefix=${2%/} ;; --region) region=$2 ;;
     --name) name=$2 ;; --probe) probe=$2 ;; --registry) bhost=$2 ;;
     --budget-usd) budget=$2 ;; --egress-gb-hour) egress=$2 ;; --operator) operator=$2 ;; --reports-host) rhost=$2 ;;
+    --mail) mail=$2 ;; --mail-host) mhost=$2 ;;
     *) sed -n '2,7p' "$0"; exit 2 ;;
   esac
   shift 2
 done
 [ -n "$instance" ] && [ -n "$bucket" ] || { sed -n '2,7p' "$0"; exit 2; }
+[ -z "$mail" ] || [ -n "$mhost" ] || { echo "aws-setup: --mail needs --mail-host, the host whose website sends the mail"; exit 2; }
 export AWS_DEFAULT_REGION=$region AWS_PAGER=""
 account=$(aws sts get-caller-identity --query Account --output text)
 echo "aws-setup: account $account, region $region, instance $instance"
@@ -121,7 +128,7 @@ aws sns set-topic-attributes --topic-arn "$topic" --attribute-name Policy --attr
    \"Condition\":{\"ArnEquals\":{\"aws:SourceArn\":\"arn:aws:events:$region:$account:rule/$name-guardduty\"}}}]}"
 
 # the host's role: the backups' prefix, the topic and the images' repositories to pull from, nothing else
-repos="academy academy-wiki academy-viewer academy-web academy-rl academy-agents academy-orb"   # deploy/config.py IMAGES and PUBLISHED
+repos="academy academy-wiki academy-viewer academy-web academy-rl academy-agents"   # deploy/config.py IMAGES and PUBLISHED
 arns=$(for r in $repos; do printf '"arn:aws:ecr:%s:%s:repository/%s",' "$region" "$account" "$r"; done); arns="[${arns%,}]"
 if ! aws iam get-role --role-name "$name-host" >/dev/null 2>&1; then
   aws iam create-role --role-name "$name-host" --description "The worlds' host: its backups' prefix and its alerts' topic" \
@@ -179,7 +186,7 @@ if [ -n "$bhost" ]; then
     # pinned tag, which the key could then push again (the deploy also pulls it by digest)
     aws ecr put-image-tag-mutability --repository-name "$r" --image-tag-mutability IMMUTABLE >/dev/null
     aws ecr put-image-scanning-configuration --repository-name "$r" --image-scanning-configuration scanOnPush=true >/dev/null
-    case "$r" in academy-rl|academy-agents|academy-orb) keep='{"tagStatus":"untagged","countType":"sinceImagePushed","countUnit":"days","countNumber":1}' ;;
+    case "$r" in academy-rl|academy-agents) keep='{"tagStatus":"untagged","countType":"sinceImagePushed","countUnit":"days","countNumber":1}' ;;
       *) keep='{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":10}' ;; esac
     aws ecr put-lifecycle-policy --repository-name "$r" --lifecycle-policy-text "{\"rules\":[{\"rulePriority\":1,\"description\":\"expiry\",\"selection\":$keep,\"action\":{\"type\":\"expire\"}}]}" >/dev/null
   done
@@ -226,6 +233,45 @@ if [ -n "$rhost" ]; then
     echo "aws-setup: $user's key is in $rhost:$remote/secrets.env and nowhere else"
   fi
   echo "aws-setup: $rhost's worlds put their reports under s3://$bucket/reports/ (config.yaml there: reports_s3: s3://$bucket/reports/home)"
+fi
+
+# the website's mail: the domain's SES identity, and a user that may only send as it, its SMTP credentials on the site's host only
+if [ -n "$mail" ]; then
+  aws sesv2 get-email-identity --email-identity "$mail" >/dev/null 2>&1 \
+    || { aws sesv2 create-email-identity --email-identity "$mail" >/dev/null; echo "aws-setup: made the SES identity $mail"; }
+  aws sesv2 put-email-identity-mail-from-attributes --email-identity "$mail" --mail-from-domain "mail.$mail" --behavior-on-mx-failure USE_DEFAULT_VALUE
+  user=$name-ses-send
+  aws iam get-user --user-name "$user" >/dev/null 2>&1 || aws iam create-user --user-name "$user" >/dev/null
+  aws iam put-user-policy --user-name "$user" --policy-name send-mail --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[
+    {\"Effect\":\"Allow\",\"Action\":\"ses:SendRawEmail\",\"Resource\":\"arn:aws:ses:$region:$account:identity/$mail\"}]}"
+  remote=${ACADEMY_REMOTE:-}; [ -n "$remote" ] || remote='~/osrs-academy'
+  if [ "$(aws iam list-access-keys --user-name "$user" --query 'length(AccessKeyMetadata)' --output text)" != 0 ]; then
+    echo "aws-setup: $user has its key already, in $mhost:$remote/secrets.env (a new one: aws iam delete-access-key, its MAIL_ lines out of that file, then this again)"
+  elif ! ssh "$mhost" "! grep -q '^MAIL_' $remote/secrets.env 2>/dev/null"; then
+    echo "aws-setup: $mhost does not answer, or its secrets.env has MAIL_ lines already: take them out and run again"; exit 1
+  else   # the key goes from AWS's answer into the host's file through pipes only, its secret as SES's SMTP password (AWS's derivation)
+    aws iam create-access-key --user-name "$user" --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text \
+      | python3 -c 'import base64, hashlib, hmac, sys
+key, secret = sys.stdin.read().split()
+sig = ("AWS4" + secret).encode()
+for m in ("11111111", sys.argv[1], "ses", "aws4_request", "SendRawEmail"):
+    sig = hmac.new(sig, m.encode(), hashlib.sha256).digest()
+print("MAIL_USER=" + key)
+print("MAIL_PASSWORD=" + base64.b64encode(bytes([4]) + sig).decode())' "$region" \
+      | ssh "$mhost" "umask 077; mkdir -p $remote; f=$remote/secrets.env; touch \$f; [ -z \"\$(tail -c1 \$f)\" ] || echo >> \$f; cat >> \$f" \
+      || { for k in $(aws iam list-access-keys --user-name "$user" --query 'AccessKeyMetadata[].AccessKeyId' --output text); do
+             aws iam delete-access-key --user-name "$user" --access-key-id "$k"; done
+           echo "aws-setup: $user's key did not reach $mhost and was deleted again"; exit 1; }
+    echo "aws-setup: $user's SMTP credentials are in $mhost:$remote/secrets.env and nowhere else"
+  fi
+  echo "aws-setup: $mail's records for SES, at the domain's DNS host:"
+  for t in $(aws sesv2 get-email-identity --email-identity "$mail" --query 'DkimAttributes.Tokens' --output text); do
+    echo "  CNAME $t._domainkey.$mail  $t.dkim.amazonses.com"; done
+  echo "  MX    mail.$mail  10 feedback-smtp.$region.amazonses.com"
+  echo "  TXT   mail.$mail  \"v=spf1 include:amazonses.com ~all\""
+  echo "  TXT   _dmarc.$mail  \"v=DMARC1; p=quarantine\""
+  if [ "$(aws sesv2 get-account --query ProductionAccessEnabled --output text)" = True ]; then echo "aws-setup: SES mails anyone from $region"
+  else echo "aws-setup: SES is in its sandbox in $region: it mails only addresses verified there until AWS grants production access"; fi
 fi
 
 # the account's record: every region's management events, signed digests (log file validation), in a bucket the host
@@ -321,6 +367,9 @@ Into config.yaml, then: just up
   backup_s3: s3://$bucket/$prefix
   reports_s3: s3://$bucket/reports   # a public host: players' bug reports go there, a developer's to GitHub
   alerts: {sns_topic: "$topic"}      # beside discord_webhook, if there is one
+EOF
+[ -z "$mail" ] || cat <<EOF
+  mail: {backend: ses, region: $region}   # from no-reply@<domain>
 EOF
 [ -z "$bhost" ] || cat <<EOF
   registry: $account.dkr.ecr.$region.amazonaws.com

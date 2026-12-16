@@ -475,11 +475,11 @@ fun enumWith(d: ByteArray, key: Int, value: String): ByteArray {
  * flips, one to a text after its colour, and a 21st event handler (its first). Its scripts are 601's, not ours, so every
  * handler and trigger goes and the world fills the interface, unless [keepHooks] (the scripts are ours or ported); an
  * option stays where 601's flags enable it, it reads something and is not in [DG_DROPPED_OPS]; keys, drag targets and
- * target masks go. A sprite in [alpha] is drawn with its own transparency (530's flag for it); a model, if [still], is not
- * animated.
+ * target masks go. A sprite in [alpha] is drawn with its own transparency (530's flag for it); a model, where [seqs] is
+ * given, plays its seq's id there and is still if it is not in it.
  */
 fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = DG_MOVED, models: Map<Int, Int> = emptyMap(),
-               alpha: Set<Int> = emptySet(), onLoad: List<Int>? = null, still: Boolean = false): ByteArray {
+               alpha: Set<Int> = emptySet(), onLoad: List<Int>? = null, seqs: Map<Int, Int>? = null): ByteArray {
     val b = java.nio.ByteBuffer.wrap(d)
     fun u8() = b.get().toInt() and 0xff
     fun skip(n: Int) { b.position(b.position() + n) }
@@ -512,7 +512,10 @@ fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = 
         val flags = d[at + 2].toInt()
         check(flags and 1 == 1) { "634 model component without its origin to zoom" }
         val params = d.copyOfRange(at + 3, at + 17)
-        if (still) { params[12] = -1; params[13] = -1 } // the client crashes on an animation the cache has no frames for
+        if (seqs != null) { // the client crashes on an animation the cache has no frames for
+            val seq = seqs[((params[12].toInt() and 0xff) shl 8) or (params[13].toInt() and 0xff)] ?: 0xffff
+            params[12] = (seq shr 8).toByte(); params[13] = seq.toByte()
+        }
         head = d.copyOf(at).also { it[1] = (it[1].toInt() or 0x40).toByte() } + // the client's wide model flag: a u32 id
             java.nio.ByteBuffer.allocate(4).putInt(id).array() + params + byteArrayOf((flags shr 1 and 1).toByte()) + ByteArray(5)
     }

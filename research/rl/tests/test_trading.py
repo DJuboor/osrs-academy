@@ -1,0 +1,73 @@
+"""The economy Bench's tasks (rs_rl.trading): a seed's market replays, a band harvester makes about nothing against the
+market makers, every task's starter trades and its baseline beats doing nothing, the bot protocol through a sandboxed
+process."""
+import json
+import pathlib
+
+import pytest
+
+from rs_rl import grade as g
+from rs_rl import trading
+from rs_rl.botview import load_bot
+
+HERE = pathlib.Path(__file__).resolve().parent
+BENCH = HERE.parent / "league" / "bench"
+
+
+def bot(task: str, name: str):
+    folder = BENCH / task / "tests" / "panel"
+    return load_bot(folder / f"{name}.py")()
+
+
+def run(task: str, name: str, j: int, master: int = 20261216) -> dict:
+    b = bot(task, name)
+    fact, _ = trading.run(task, master, j, lambda v: b.step(trading.wrap(v)))
+    return fact
+
+
+def test_a_seeds_market_replays():
+    # Given the baseline on one seed of merch, twice
+    # Then both runs end alike to the coin
+    assert run("merch", "baseline", 0) == run("merch", "baseline", 0)
+
+
+def test_seeds_differ():
+    a, b = trading.World("flip", 1, 0), trading.World("flip", 1, 1)
+    assert a.m.guide != b.m.guide or a.start != b.start
+
+
+def test_a_band_harvester_makes_about_nothing_against_the_market_makers():
+    # Given the harvester's bids at the band's floor and asks at its ceiling for a week of flip
+    scores = [run("flip", "harvester", j)["score"] for j in range(2)]
+    # Then it ends within a fraction of a percent of where it began
+    assert all(abs(s) < 0.005 for s in scores), scores
+
+
+@pytest.mark.parametrize("task", list(trading.TASKS))
+def test_the_baseline_beats_doing_nothing_and_the_starter_trades(task):
+    if task == "flip":
+        pytest.skip("flip's week is the slow one: its baseline is held by the panel test on the host")
+    base = [run(task, "baseline", j)["score"] for j in range(2)]
+    donut = [run(task, "donut", j)["score"] for j in range(2)]
+    assert sum(base) > sum(donut), (base, donut)
+    w = trading.World(task, 20261216, 0)
+    b = bot(task, "starter")
+    for _ in range(12):
+        w.apply(b.step(trading.wrap(w.view())))
+        w.advance()
+    assert any(o is not None for o in w.m.accounts[trading.YOU].slots) or w.m.accounts[trading.YOU].items, task
+
+
+def test_a_handed_in_bot_trades_from_its_own_process(tmp_path):
+    # Given the source starter handed in, graded against a panel of Donut alone on two seeds
+    (tmp_path / "panel").mkdir()
+    (tmp_path / "panel" / "panel.json").write_text(json.dumps({"panel": ["baseline", "donut"]}))
+    for n in ("baseline", "donut"):
+        (tmp_path / "panel" / f"{n}.py").write_text((BENCH / "source" / "tests" / "panel" / f"{n}.py").read_text())
+    (tmp_path / "seeds.json").write_text(json.dumps({"task": "source", "master": 77, "n": 2}))
+    out = g.grade("source", str(BENCH / "source" / "environment" / "starter.py"), tmp_path / "panel", tmp_path / "seeds.json",
+                  tmp_path / "out", user=None)
+    doc = json.loads((tmp_path / "out" / "grade.json").read_text())
+    # Then it played (no failure), and filled some of the order
+    assert doc["status"] == "ok" and out["rating"] > 0, doc.get("status")
+    assert doc["measurement"]["filled"][0] > 0

@@ -71,8 +71,8 @@ import kotlin.math.min
  * 2014-04-03: sharks, herbs and seeds, rune bars, onyx bolts, dragonhide, super restores, 20 charms), and a drygore
  * weapon at 1 in [DRYGORE_ONE_IN] over their share of the damage (Nex's rule), boosted by the drop dials as any rare
  * rolled outside a table (platform.scaling.Drops.roll). His always-drop, damaged chitin, comes as the 21-46 chitin
- * scraps it smashed into on an anvil (the table's always-drop: the scraps stack in ours); the elite clue and the starved
- * ancient effigy are not in 530's cache and are left out.
+ * scraps it smashed into on an anvil (the table's always-drop: the scraps stack in ours); the starved ancient effigy is
+ * very rare on it (content.activity.effigies); the elite clue is not in 530's cache and is left out.
  */
 object KalphiteKing {
     const val MELEE = 8800

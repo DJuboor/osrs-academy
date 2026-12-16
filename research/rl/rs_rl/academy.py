@@ -48,8 +48,8 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
     """[bot_py] against each practice opponent on [seeds] fresh seeds: its record and share against each. Runs the bot in
     this process (no sandbox: it is your own)."""
     from . import grade as g
-    from .botview import Schema, load_bot
-    schema = Schema(task)
+    from .botview import load_bot, schema_of
+    schema = schema_of(task)
     folder = practice_folder(task)
     bot = g.Local("bot", load_bot(bot_py), schema)
     opponents = g.local_bots(folder, schema)
@@ -85,8 +85,8 @@ def record(task: str, bench: pathlib.Path, threads: int = 4) -> dict:
     others keep the baseline's result in each of its games against the opponents. With them, the four's ratings among
     themselves, the baseline at 1000."""
     from . import grade as g
-    from .botview import Schema
-    schema = Schema(task)
+    from .botview import schema_of
+    schema = schema_of(task)
     root = bench / task
     seeds, sha = g.seeds_of(root / "environment" / "practice" / "seeds.json")
     players = g.local_bots(root / "tests" / "panel", schema, [g.BASELINE]) + g.local_bots(root / "environment" / "practice" / "opponents", schema)
@@ -112,7 +112,7 @@ def yardstick(bot_py: str, task: str, threads: int = 2, folder: pathlib.Path | N
     baseline. A bot that won every game against every recorded player is at the rating's ceiling (`ceiling` says so):
     its measurement still moves. Runs the bot in this process."""
     from . import grade as g
-    from .botview import Schema, load_bot
+    from .botview import load_bot, schema_of
     folder = folder or practice_folder(task).parent
     if not (folder / "yardstick.json").is_file():
         raise SystemExit(f"academy yardstick: no recorded baseline in {folder} (academy record {task} --bench <league/bench>)")
@@ -120,7 +120,7 @@ def yardstick(bot_py: str, task: str, threads: int = 2, folder: pathlib.Path | N
     seeds, sha = g.seeds_of(folder / "seeds.json")
     if sha != ref["seeds_sha256"]:
         raise SystemExit(f"academy yardstick: {folder / 'yardstick.json'} was recorded on other seeds")
-    schema = Schema(task)
+    schema = schema_of(task)
     bot = g.Local("bot", load_bot(bot_py), schema)
     names = ref["players"]
     t0 = time.monotonic()
@@ -167,10 +167,10 @@ def versus(a_py: str, b_py: str, task: str, threads: int = 2, folder: pathlib.Pa
     them with the first two practice opponents (by name) in every seating. [a_py]'s record against [b_py] and each one's
     measurement. Runs both in this process."""
     from . import grade as g
-    from .botview import Schema, load_bot
+    from .botview import load_bot, schema_of
     folder = folder or practice_folder(task).parent
     seeds, _ = g.seeds_of(folder / "seeds.json")
-    schema = Schema(task)
+    schema = schema_of(task)
     na, nb = a_py, b_py if b_py != a_py else f"{b_py} (again)"
     a, b = g.Local(na, load_bot(a_py), schema), g.Local(nb, load_bot(b_py), schema)
     arena = g.ARENAS[task]
@@ -224,7 +224,8 @@ def clock(start: float, now: float) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     from . import knowledge as kn
-    from .botview import TASKS, Schema
+    from .botview import bench_tasks, schema_of
+    TASKS = bench_tasks()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ap = argparse.ArgumentParser(prog="academy", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -307,7 +308,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--out", type=pathlib.Path, required=True)
     a = ap.parse_args(argv)
     if a.cmd == "describe":
-        print(Schema(a.task).describe())
+        print(schema_of(a.task).describe())
     elif a.cmd == "practice":
         print(json.dumps(practice(a.bot, a.task, a.seeds, a.seed, a.threads), indent=1))
     elif a.cmd == "yardstick":

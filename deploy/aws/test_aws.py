@@ -1,6 +1,9 @@
 """deploy/aws/aws.py (`just aws`) and aws-setup.sh: run against a stand-in for the aws CLI that keeps its own account, so
 nothing is made."""
 
+import base64
+import hashlib
+import hmac
 import importlib.util
 import json
 import os
@@ -196,18 +199,26 @@ import json, os, sys
 a = sys.argv[1:]
 with open(os.environ["STUB"] + "/aws.log", "a") as f:
     f.write(json.dumps(a) + "\\n")
-if a[:2] == ["s3api", "head-bucket"]:
+if a[:2] == ["s3api", "head-bucket"] or (a[:2] == ["sesv2", "get-email-identity"] and "--query" not in a):
     sys.exit(1)
 print({"get-caller-identity": "123456789012", "create-topic": "arn:aws:sns:us-east-1:123456789012:rs-academy-alerts",
        "describe-iam-instance-profile-associations": "arn:aws:iam::123456789012:instance-profile/rs-academy-host",
-       "describe-trails": "0", "create-detector": "d1"}.get(a[1], ""))
+       "describe-trails": "0", "create-detector": "d1", "list-access-keys": "0",
+       "create-access-key": "AKIDEXAMPLE\\tsecretEXAMPLE"}.get(a[1], ""))
+"""
+# ssh for aws-setup.sh: what a host's secrets.env is given lands in $STUB/<host>.env; every other command passes
+SETUP_SSH = """#!{python}
+import os, sys
+if "cat >>" in sys.argv[-1]:
+    open(os.environ["STUB"] + "/" + sys.argv[1] + ".env", "a").write(sys.stdin.read())
 """
 
 
 def setup_calls(tmp_path, *args: str) -> list:
     """aws-setup.sh run on a new account with `args`: every aws call it made, as its arguments."""
-    (tmp_path / "aws").write_text(SETUP_AWS.replace("{python}", sys.executable))
-    (tmp_path / "aws").chmod(0o755)
+    for name, stub in (("aws", SETUP_AWS), ("ssh", SETUP_SSH)):
+        (tmp_path / name).write_text(stub.replace("{python}", sys.executable))
+        (tmp_path / name).chmod(0o755)
     r = subprocess.run(["bash", str(ROOT / "deploy/aws/aws-setup.sh"), "--instance", "i-1", "--bucket", "b", *args], capture_output=True,
                        text=True, env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}", "STUB": str(tmp_path)})
     assert r.returncode == 0, r.stdout + r.stderr
@@ -255,6 +266,23 @@ def test_the_account_keeps_a_validated_trail_runs_guardduty_and_scans_each_image
     topic = made("set-topic-attributes")[0]
     allowed = {s["Sid"]: s for s in json.loads(topic[topic.index("--attribute-value") + 1])["Statement"]}
     assert allowed["GuardDuty"]["Condition"]["ArnEquals"]["aws:SourceArn"] == "arn:aws:events:us-east-1:123456789012:rule/rs-academy-guardduty"
-    # and every one of the seven repositories scans what is pushed to it
+    # and every one of the six repositories scans what is pushed to it
     scanned = [c[c.index("--repository-name") + 1] for c in made("put-image-scanning-configuration") if "scanOnPush=true" in c]
-    assert len(scanned) == 7 and "academy" in scanned
+    assert len(scanned) == 6 and "academy" in scanned
+
+
+def test_the_sites_mail_sends_only_as_its_domain_and_its_smtp_password_goes_to_the_site_host_alone(tmp_path):
+    # Given a new account, when aws-setup.sh sets up the website's mail for example.org on the host `site`
+    calls = setup_calls(tmp_path, "--mail", "example.org", "--mail-host", "site")
+    call = lambda op: next(c for c in calls if c[1] == op)
+    # Then the domain is an SES identity whose MAIL FROM is mail.example.org
+    assert call("create-email-identity")[-1] == "example.org"
+    assert "mail.example.org" in call("put-email-identity-mail-from-attributes")
+    # and its sender may send raw mail as that identity and do nothing else
+    policy = json.loads(call("put-user-policy")[call("put-user-policy").index("--policy-document") + 1])["Statement"]
+    assert policy == [{"Effect": "Allow", "Action": "ses:SendRawEmail", "Resource": "arn:aws:ses:us-east-1:123456789012:identity/example.org"}]
+    # and its SMTP credentials are SES's derivation of the new key's secret (AWS's documented one), written to that host only
+    sig = b"AWS4secretEXAMPLE"
+    for m in ("11111111", "us-east-1", "ses", "aws4_request", "SendRawEmail"):
+        sig = hmac.new(sig, m.encode(), hashlib.sha256).digest()
+    assert (tmp_path / "site.env").read_text() == f"MAIL_USER=AKIDEXAMPLE\nMAIL_PASSWORD={base64.b64encode(bytes([4]) + sig).decode()}\n"

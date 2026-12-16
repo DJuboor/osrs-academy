@@ -16,9 +16,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * The /live page on the agent layer's HTTP server (same origin as the MCP, port 7790 + world id): the page
- * (the orb's web/), the renderer's build (renderer/build), the server's own cache in the layout the
- * renderer reads (/caches/), the exported sprites (/sprite/), and the data contract: /api/live (the roster),
+ * The world's data on the agent layer's HTTP server (same origin as the MCP, port 7790 + world id): the exported
+ * sprites (/sprite/), /api/live (the roster),
  * /api/live/stream (the roster every 2 s and every rail line), /api/live/feed (a tick of positions and what each
  * tick showed), /api/hiscores/table (the website's rankings: [Hiscores]), /api/signup (the website's, with its own
  * token: [Signup]), /api/map/players|player (the website's live map, five minutes behind: [LiveMap]), /api/player/panel|bank, /api/chat (the rail's history), /api/playerpositions, /api/world (and /metrics:
@@ -29,15 +28,7 @@ import java.util.concurrent.TimeUnit
  * with [route] is the operator's, one with [open] is public or checks for itself.
  */
 object Live {
-    private const val CACHE = "rs2-530_2009scape"
     private val QUERY = listOf("q", "category", "sort", "order", "min", "max", "limit", "offset")
-    /** The orb (the research half's: research/orb, published as academy-orb): the server runs in server/, and the image has
-     *  the orb at ../orb when it was built with one (deploy/docker/Dockerfile's ORB_IMAGE), the repo at ../research/orb. With
-     *  none, /live and its files are 404s. */
-    internal var orb = listOf(File("../orb"), File("../research/orb")).firstOrNull { File(it, "web/index.html").isFile } ?: File("../orb")
-    private val web get() = File(orb, "web")
-    private val renderer get() = File(orb, "renderer/build")
-    private val cacheDir = File("data/cache")
     private val sprites = File("data/academy/sprites")
 
     /** A player's name as the agents and the page key it: lower case, underscores for spaces. */
@@ -73,16 +64,6 @@ object Live {
 
     fun agentLines(name: String): List<Map<String, Any?>> = lines[name]?.let { synchronized(it) { it.toList() } } ?: emptyList()
 
-    private val keys: String by lazy {
-        try {
-            val x = JSONValue.parse(File("data/configs/xteas.json").readText()) as Map<*, *>
-            val out = (x["xteas"] as List<*>).associate { e -> e as Map<*, *>
-                (e["regionId"].toString().toInt().toString()) to e["keys"].toString().split(",").map { it.trim().toLong() }
-            }
-            JSONValue.toJSONString(out)
-        } catch (e: Exception) { "{}" }
-    }
-
     /**
      * A route on the layer's server, the operator's unless [public] (platform.live.Access: only a world its config
      * runs open answers anyone on every route); a failure answers 500 with its message (the JDK server would drop it silently).
@@ -95,10 +76,8 @@ object Live {
         }
     }
 
-    /** A public route: the page's own files and data that says nothing of one player (or checks who asks itself). */
+    /** A public route: data that says nothing of one player (or checks who asks itself). */
     private fun open(path: String, handler: (HttpExchange) -> Unit) = route(path, true, handler)
-
-    private val clientLog = java.io.File("data/logs/live/client.jsonl")
 
     private val searches = java.util.concurrent.Semaphore(2)
 
@@ -107,15 +86,6 @@ object Live {
     fun placeQuery(q: String): String = q.take(64).trim().split(Regex("\\s+")).take(8).joinToString(" ")
 
     fun register() {
-        open("/live") { ex -> page(ex) }
-        // the orb opens on the page; any other unknown path is still a 404
-        open("/") { ex -> if (ex.requestURI.path == "/") Http.file(ex, web, "index.html") else Http.notFound(ex) }
-        open("/caches/") { ex -> caches(ex) }
-        // the renderer's sprite export (research/orb/renderer/src/academy/Export.ts, opened at /live/export) posts each file here
-        route("/academy/sprites") { ex -> spriteExport(ex) }
-        route("/lab/sprites") { ex -> spriteExport(ex) } // its old path
-        // whether this world asks for the operator token and whether the asker has it: the page asks for the token once
-        open("/api/access") { ex -> Http.json(ex, mapOf("enforced" to Access.enforced, "operator" to Access.operator(ex))) }
         // the map's images are versioned by their index (?v=), so they keep for a year; the index itself is always asked again
         open("/sprite/") { ex ->
             val path = ex.requestURI.path.removePrefix("/sprite/")
@@ -137,11 +107,6 @@ object Live {
         open("/api/player/") { ex -> player(ex) } // the player's own, or the operator's (checked there)
         open("/api/bugreport") { ex -> Access.upload(ex) { BugReports.handle(ex) } } // the player's own client files one (checked there)
         route("/api/chat") { ex -> chat(ex) }
-        route("/api/playerpositions") { ex -> Http.json(ex, game { Repository.players.filterNotNull().filter { it.isActive }.map { mapOf("name" to key(it), "actor" to Actor.of(it), "x" to it.location.x, "z" to it.location.y, "level" to it.location.z) } }) }
-        route("/api/positions") { ex ->
-            val from = Http.query(ex)["since"]?.toLongOrNull() ?: (System.currentTimeMillis() - 60 * 60 * 1000L)
-            Http.json(ex, mapOf("now" to System.currentTimeMillis(), "tracks" to Positions.since(from), "events" to Lines.since(0).filter { it["x"] != null && (it["at"] as Long) > from }))
-        }
         // the map's place search: knowledge-store pages with a place, best match first, each with its first places
         open("/api/places") { ex ->
             val q = placeQuery(Http.query(ex)["q"] ?: "")
@@ -201,32 +166,6 @@ object Live {
         route("/api/fights/ratings") { ex -> Http.query(ex).let { q -> Http.json(ex, Ratings.view(q["task"], q["anchor"])) } }
         route("/api/fights/replay") { ex -> Replays.serve(ex, Http.query(ex)["id"]) }
         route("/api/fights") { ex -> Http.query(ex).let { q -> Http.json(ex, Fights.view(q["days"]?.toIntOrNull() ?: 7, q["lite"] != null)) } }
-        route("/api/arena/") { ex -> Arena.handle(ex) } // the RL duel runs (platform.live.Arena)
-        // how the page runs in a browser that has it open (web/telemetry.js), a line every 10 s, for finding what is slow
-        // there: data/logs/live/client.jsonl, at most 20 MB (then the last 20 MB as client.1.jsonl)
-        route("/api/client-log") { ex ->
-            if (ex.requestMethod != "POST") return@route Http.notFound(ex)
-            val line = String(ex.requestBody.readNBytes(64 shl 10)).replace('\n', ' ')
-            synchronized(clientLog) {
-                clientLog.parentFile.mkdirs()
-                if (clientLog.length() > (20L shl 20)) clientLog.renameTo(java.io.File(clientLog.parentFile, "client.1.jsonl"))
-                clientLog.appendText(line + "\n")
-            }
-            ex.sendResponseHeaders(204, -1); ex.close()
-        }
-        route("/api/moments") { ex ->
-            if (ex.requestMethod == "POST") {
-                val b = Http.body(ex)
-                val id = b["id"]?.toString() ?: return@route Http.json(ex, mapOf("error" to "id?"), 400)
-                when (ex.requestURI.path) {
-                    "/api/moments/rate" -> Moments.rate(id, (b["score"] as? Number)?.toDouble() ?: 0.0, b["why"]?.toString(), b["by"]?.toString() ?: "owner")
-                    "/api/moments/heart" -> Moments.heart(id)
-                    "/api/moments/hide" -> Moments.hide(id)
-                    else -> return@route Http.notFound(ex)
-                }
-                Http.json(ex, mapOf("ok" to true))
-            } else Http.json(ex, Moments.view(Http.query(ex)["days"]?.toIntOrNull() ?: 7))
-        }
         open("/api/world/preset") { ex -> WorldPreset.handle(ex) }
         open("/api/world/staff") { ex -> WorldPreset.staff(ex) }
         route("/api/moderation") { ex -> Moderation.handle(ex) } // the operator's: mutes, bans, rights, the log (`just mod`)
@@ -249,55 +188,6 @@ object Live {
     }
 
     private fun <T> game(block: () -> T): T = Agents.onGame(block).get(5, TimeUnit.SECONDS)
-
-    private fun page(ex: HttpExchange) {
-        val p = ex.requestURI.path
-        when {
-            p == "/live" || p == "/live/" || p == "/live/index.html" -> Http.file(ex, web, "index.html")
-            p.startsWith("/live/renderer/") -> Http.file(ex, renderer, p.removePrefix("/live/renderer/"), if (p.contains("/static/")) "max-age=86400" else "no-cache")
-            // the export page is the renderer's own bundle, which picks Export.ts by this path
-            p == "/live/export" -> Http.file(ex, renderer, "index.html")
-            else -> Http.file(ex, web, p.removePrefix("/live/"))
-        }
-    }
-
-    /** What the sprite export may write: item/, ui/ and map/ files the /sprite/ route serves. */
-    private val EXPORT_PATH = Regex("""^(item|ui|map)/[A-Za-z0-9_./-]+\.(png|webp|json)$""")
-
-    /**
-     * POST /academy/sprites?path=item/995.png: one file of the renderer's export, written under data/academy/sprites (the operator's,
-     * on a fixtures world only: a test world regenerates the sprites, and the repo's copy is taken from there).
-     */
-    private fun spriteExport(ex: HttpExchange) {
-        if (ex.requestMethod != "POST") return Http.json(ex, mapOf("error" to "POST a file"), 405)
-        if (!platform.agent.Fixtures.enabled) return Http.json(ex, mapOf("error" to "the sprite export runs on a fixtures world"), 403)
-        val rel = Http.query(ex)["path"] ?: ""
-        val target = File(sprites, rel).canonicalFile
-        if (!EXPORT_PATH.matches(rel) || ".." in rel || !target.toPath().startsWith(sprites.canonicalFile.toPath()))
-            return Http.json(ex, mapOf("error" to "not an export path: $rel"), 400)
-        val bytes = ex.requestBody.readNBytes(64 shl 20)
-        target.parentFile.mkdirs()
-        target.writeBytes(bytes)
-        Http.json(ex, mapOf("path" to rel, "bytes" to bytes.size))
-    }
-
-    private fun caches(ex: HttpExchange) {
-        val p = ex.requestURI.path
-        when {
-            p == "/caches/caches.json" -> Http.json(ex, listOf(mapOf("name" to CACHE, "game" to "runescape", "environment" to "live", "revision" to 530,
-                "timestamp" to "2009-02-01T00:00:00.000Z", "size" to File(cacheDir, "main_file_cache.dat2").length())))
-            p == "/caches/$CACHE/keys.json" -> {
-                val bytes = keys.toByteArray()
-                Http.isolate(ex)
-                ex.responseHeaders.set("Content-Type", "application/json")
-                ex.responseHeaders.set("Cache-Control", "max-age=86400")
-                ex.sendResponseHeaders(200, bytes.size.toLong())
-                ex.responseBody.use { it.write(bytes) }
-            }
-            p.startsWith("/caches/$CACHE/") -> Http.file(ex, cacheDir, File(p).name, "max-age=86400")
-            else -> Http.notFound(ex)
-        }
-    }
 
     private fun api(ex: HttpExchange) {
         when (ex.requestURI.path) {
@@ -400,7 +290,6 @@ object Live {
                     if (busy.isNotEmpty()) idleSince.remove(name) else idleSince.putIfAbsent(name, now)
                     since.putIfAbsent(name, now)
                     if (resident && !platform.agent.PlayerMcp.plays(name)) Academy.sawAgent(name) // a person's own AI is not a resident
-                    Positions.record(name, p.location.x, p.location.y, p.location.z, now)
                     mapOf(
                         "username" to name, "actor" to Actor.of(p), "owner" to Academy.owner(name), "x" to p.location.x, "y" to p.location.y, "z" to p.location.z, "place" to try { platform.agent.Knowledge.place(p.location)["name"] } catch (e: Exception) { null },
                         "hitpoints" to p.skills.lifepoints, "maxHitpoints" to p.skills.maximumLifepoints, "busy" to busy, "combat" to victim,
@@ -426,7 +315,7 @@ object Live {
 /** Registers the page with the engine: its routes at startup, the rail's agent events each tick. */
 @core.api.LiveStartup // academy: the live endpoints and the watchdog
 class LiveLayer : StartupListener, TickListener {
-    // a lean world (platform.rl.Lean) has no spectator page: no routes, roster, feed or rail
+    // a lean world (platform.rl.Lean) has no routes, roster, feed or rail
     override fun startup() {
         if (!platform.rl.Lean.on) { Live.register(); Update.register() }; Health.watch(); Retention.start()
         // the fight history and the ratings read their files when first touched, which was the first fight's tick: live's

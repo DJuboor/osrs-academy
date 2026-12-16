@@ -25,8 +25,11 @@ import kotlin.math.min
 object Classes {
     enum class Kind { COMMODITY, EARNED, NEVER }
 
-    /** Shops in shops.json with no NPC and nothing else that opens them: their stock (whips, dragon weapons, every rune) is no shop's. */
-    val UNOPENED_SHOPS = setOf(182, 183, 184, 185)
+    /**
+     * Shops in shops.json with no NPC and nothing else that opens them: their stock (whips, dragon weapons, every rune,
+     * teleport tablets at 1 coin, the fairy's food) is no shop's.
+     */
+    val UNOPENED_SHOPS = setOf(182, 183, 184, 185, 198, 200, 201)
 
     private const val AMMO_SLOT = 13
     private const val POISON = """( ?\((p|p\+|p\+\+|kp)\))?"""

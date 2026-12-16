@@ -116,7 +116,7 @@ const RULE = {
     password_length: `Passwords must be 5 to ${PASSWORD_MAX} characters.`,
     password: 'Passwords may use letters, numbers, symbols and spaces, but not start or end with a space.',
     keyboard: 'The game cannot type accented letters or emoji: use letters, numbers and symbols from a plain keyboard.',
-    password_name: "Your password can't be your username.", again: 'Passwords don't match.',
+    password_name: "Your password can't be your username.", again: "Passwords don't match.",
     email: 'Not an email address.',
     login: 'Username and password don\'t match.', link: 'Link expired or already used.',
     limit: 'Too many tries from this connection. Try again later.', unavailable: 'World not answering. Try again in a minute.',

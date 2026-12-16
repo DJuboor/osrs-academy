@@ -272,7 +272,7 @@ object Env {
         val room = (params["room"] as? Int) ?: 1 // a boss set's players a chamber
         // world false: only the characters start over (a world others play in, such as a duel shown on the dev world)
         val resetWorld = args["world"] != false
-        // duel_arena: each pair fights a real friendly duel at the Duel Arena (the orb's Fights view watches it), not in Duel.Arena
+        // duel_arena: each pair fights a real friendly duel at the Duel Arena (spectators there watch it), not in Duel.Arena
         val duelArena = args["duel_arena"] == true
         // champion: one duellist that waits in the Duel Tournament lobby and takes any player's challenge (Env.challenged)
         val champion = args["champion"] == true
@@ -359,7 +359,7 @@ object Env {
                 p.getExtension<content.minigame.duel.DuelSession>(content.minigame.duel.DuelSession::class.java)?.getOpposite(p)) } }.flatten() }
             until(30) { fought.none { core.game.node.entity.combat.DeathTask.isDead(it) } }
             // rearm: duellists already standing (a duel task's, online, in an episode) are kitted again where they are,
-            // with no logout and no new character, so the orb's views of them stay put between fights
+            // with no logout and no new character, so whoever watches them keeps them in view between fights
             val rearm = args["rearm"] == true && tasks.all { it.build != null } &&
                 names.all { n -> episodes.containsKey(n) && Agents.get(n)?.player?.isActive == true }
             // a Duel Arena match whose pair is still in its ring (the last one ended there: Duel.ringOut) starts again there
@@ -477,7 +477,7 @@ object Env {
                 else pair(agents, eps)
                 if (duelArena) for (i in agents.indices step 2)
                     content.minigame.duel.DuelSession.academyStart(agents[i].player!!, agents[i + 1].player!!, !inRing, *(kit ?: tasks[i].build!!).arenaRules)
-                // labels: who plays each duellist this fight, said aloud (a checkpoint's name), as the orb shows chat over them
+                // labels: who plays each duellist this fight, said aloud (a checkpoint's name), over their heads
                 (args["labels"] as? List<*>)?.forEachIndexed { i, l -> agents.getOrNull(i)?.player?.let { it.setAttribute(platform.live.Fights.PLAYS, "$l"); it.sendChat("$l".substringAfter('/')) } }
                 agents.mapIndexed { i, a -> begin(eps[i], a) }
             }

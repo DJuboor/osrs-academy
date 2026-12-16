@@ -6,10 +6,10 @@ import org.w3c.dom.*;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.File;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Handles an entity's game attributes.
@@ -25,7 +25,7 @@ public final class GameAttributes {
 	/**
 	 * The list of attributes to save.
 	 */
-	private final List<String> savedAttributes = new ArrayList<>(); // academy: its array when it has a key (250 slots for each entity, 1 KB, were most of an idle one)
+	private final Set<String> savedAttributes = new LinkedHashSet<>(); // academy: a set in the order keys were first saved: a list's scan for the key on each saved write was every person's tick (the played-time counter's two a tick, past a few hundred saved keys)
 
 	/**
 	 * The list of key expirations
@@ -75,49 +75,37 @@ public final class GameAttributes {
 						case "bool": {
 							boolean value = Boolean.parseBoolean(attr.getAttribute("value"));
 							attributes.put(key, value);
-							if (!savedAttributes.contains(key)) {
-								savedAttributes.add(key);
-							}
+							savedAttributes.add(key);
 							break;
 						}
 						case "long": {
 							long value = Long.parseLong(attr.getAttribute("value"));
 							attributes.put(key, value);
-							if (!savedAttributes.contains(key)) {
-								savedAttributes.add(key);
-							}
+							savedAttributes.add(key);
 							break;
 						}
 						case "short":{
 							short value = Short.parseShort(attr.getAttribute("value"));
 							attributes.put(key, value);
-							if (!savedAttributes.contains(key)) {
-								savedAttributes.add(key);
-							}
+							savedAttributes.add(key);
 							break;
 						}
 						case "int":{
 							int value = Integer.parseInt(attr.getAttribute("value"));
 							attributes.put(key, value);
-							if (!savedAttributes.contains(key)) {
-								savedAttributes.add(key);
-							}
+							savedAttributes.add(key);
 							break;
 						}
 						case "byte":{
 							byte value = Byte.parseByte(attr.getAttribute("value"));
 							attributes.put(key, value);
-							if (!savedAttributes.contains(key)) {
-								savedAttributes.add(key);
-							}
+							savedAttributes.add(key);
 							break;
 						}
 						case "string":{
 							String value = attr.getAttribute("value");
 							attributes.put(key, value);
-							if (!savedAttributes.contains(key)) {
-								savedAttributes.add(key);
-							}
+							savedAttributes.add(key);
 							break;
 						}
 					}
@@ -136,9 +124,7 @@ public final class GameAttributes {
 	public void setAttribute(String key, Object value) {
 		if (key.startsWith("/save:")) {
 			key = key.substring(6);
-			if (!savedAttributes.contains(key)) {
-				savedAttributes.add(key);
-			}
+			savedAttributes.add(key);
 		}
 		attributes.put(key, value);
 	}
@@ -150,7 +136,7 @@ public final class GameAttributes {
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> T getAttribute(String key) {
-		if (key.indexOf('/') >= 0) key = key.replace("/save:",""); // academy: most keys have no prefix to strip, and an entity's tick reads a dozen
+		if (key.startsWith("/save:")) key = key.substring(6); // academy: most keys have no prefix to strip, and an entity's tick reads a dozen
 		return (T) attributes.get(key);
 	}
 
@@ -162,7 +148,7 @@ public final class GameAttributes {
 	 */
 	@SuppressWarnings("unchecked")
 	public <T> T getAttribute(String string, T fail) {
-		if (string.indexOf('/') >= 0) string = string.replace("/save:","");
+		if (string.startsWith("/save:")) string = string.substring(6);
 		Object object = attributes.get(string);
 		if (object != null) {
 			return (T) object;
@@ -191,7 +177,7 @@ public final class GameAttributes {
 	 * Gets the savedAttributes.
 	 * @return The savedAttributes.
 	 */
-	public List<String> getSavedAttributes() {
+	public Set<String> getSavedAttributes() {
 		return savedAttributes;
 	}
 }

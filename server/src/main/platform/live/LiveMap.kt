@@ -100,7 +100,8 @@ object LiveMap {
         if (n.index >= npcKeys.size) npcKeys = npcKeys.copyOf(maxOf(n.index + 1, npcKeys.size * 2))
         return npcKeys[n.index] ?: "#${n.index}".also { npcKeys[n.index] = it }
     }
-    private fun keyOf(e: Any?): String? = when (e) { is Player -> key(e); is NPC -> key(e); else -> null }
+    /** [e]'s key, read only (the render's threads ask it of whom an entity fights or faces): as [key] makes it. */
+    private fun keyOf(e: Any?): String? = when (e) { is Player -> names[e.username] ?: Live.key(e); is NPC -> npcKeys.getOrNull(e.index) ?: "#${e.index}"; else -> null }
 
     /** The game thread, every tick: everyone's state and what they showed, and the panels once a [PANEL_MS]. A staff
      *  member hidden in the world is never on the map. */
@@ -112,25 +113,35 @@ object LiveMap {
         val shown = ArrayList<String?>()
         val seen = HashSet<String>(online.size + npcs.size)
         val visible = online.filter { !it.isInvisible }
-        for (p in visible) {
+        val awake = npcs.filter { it.isActive && !it.isInvisible }
+        // the keys and players' rows here (they keep this thread's maps); each entity's snap and what it showed, which only
+        // read it, on the render's threads (most of a world's are its thousands of NPCs: a quarter of a quiet world's
+        // tick thread one by one); then each captured here in the order they were listed
+        val ids = arrayOfNulls<String>(visible.size + awake.size)
+        val playerRows = arrayOfNulls<Row>(visible.size)
+        for ((i, p) in visible.withIndex()) {
             val k = key(p)
+            ids[i] = k
             seen.add(k)
             if (kindsDue || k !in kinds) kinds[k] = Actor.kind(p)
             val stamp = p.updateMasks.appearanceStamp
             val was = rows[k]
             val combat = p.properties.currentCombatLevel
-            val row = if (was == null || stamps[k] != stamp || was.combat != combat || was.kind != kinds[k]) {
+            playerRows[i] = if (was == null || stamps[k] != stamp || was.combat != combat || was.kind != kinds[k]) {
                 val look = Feed.look(p)
                 stamps[k] = stamp
                 (if (was != null && was.look == look && was.combat == combat && was.kind == kinds[k]) was else Row(kinds.getValue(k), combat, look, at)).also { rows[k] = it }
             } else was
-            capture(snap(p, k, row), shown(p), changed, shown)
         }
-        for (n in npcs) if (n.isActive && !n.isInvisible) {
-            val k = key(n)
-            seen.add(k)
-            capture(snap(n, k), shown(n), changed, shown)
+        for ((i, n) in awake.withIndex()) key(n).also { ids[visible.size + i] = it; seen.add(it) }
+        val snaps = arrayOfNulls<Snap>(ids.size)
+        val shows = arrayOfNulls<String>(ids.size)
+        core.game.world.update.RenderPass.forEach(ids.size, 64) { i ->
+            val e: Entity = if (i < visible.size) visible[i] else awake[i - visible.size]
+            snaps[i] = snap(e, ids[i]!!, playerRows.getOrNull(i))
+            shows[i] = shown(e)
         }
+        for (i in ids.indices) capture(snaps[i]!!, shows[i], changed, shown)
         val gone = now.values.filter { it.n !in seen }
         for (g in gone) { now.remove(g.n); if (g.npc < 0) { rows.remove(g.n); stamps.remove(g.n); kinds.remove(g.n) } }
         val sent = generateSequence { shots.poll() }.toList()

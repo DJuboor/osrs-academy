@@ -2,7 +2,7 @@
 
 
 
-from render import DOWNLOADS_URL, ORB_URL, Context, norm, render, sections, tile_link  # noqa: E402
+from render import AGENT_URL, DOWNLOADS_URL, Context, norm, render, sections, tile_link  # noqa: E402
 
 CTX = Context(exists=lambda t: t in {"Lumbridge", "Quests", "Bucket"})
 
@@ -65,13 +65,13 @@ def test_headings_make_the_toc_and_categories_are_collected():
 
 def test_the_connect_template_links_the_worlds_own_token_page():
     # Given the page that tells a player how to connect their AI, Then its link goes to the world's /connect, where a token is made
-    assert f'<a href="{ORB_URL}/connect">the Connect page</a>' in render("X", "Open {{Connect|the Connect page}}.", CTX).html
+    assert f'<a href="{AGENT_URL}/connect">the Connect page</a>' in render("X", "Open {{Connect|the Connect page}}.", CTX).html
 
 
 def test_tile_link_keeps_the_numbers_as_text():
-    # Given a coordinate, Then people get a map link and agents still read the numbers
+    # Given a coordinate, Then people see a map pin and agents still read the numbers
     h = tile_link(3209, 3215, 0)
-    assert f'href="{ORB_URL}/#map/tile/3209,3215,0"' in h and "<code>3209, 3215, 0</code>" in h
+    assert h.startswith('<span class="tile">') and "<code>3209, 3215, 0</code>" in h
 
 
 def test_plain_text_for_agents_drops_markup():

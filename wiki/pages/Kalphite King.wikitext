@@ -89,6 +89,7 @@ Everyone in the lair who hit him gets a drop on his tile, and everyone in the la
 ** 10 torstol, lantadyme, dwarf weed, snapdragon or yew seeds, or 5 magic or palm tree seeds
 ** 40 noted rune bars, 200 onyx bolts (e), 100 noted black dragonhide or 40 noted super restores
 ** 50 noted earth talismans, about one roll in 77
+** very rarely, a [[Ancient effigies|starved ancient effigy]], about one roll in 300
 * '''A charm''', two kills in three: crimson 33%, blue 18%, gold 8%, green 5%.
 * '''Chitin scraps''': 21 to 45 for each player who hit him, every kill (the damaged chitin of 2013, already smashed). Twenty mend a broken drygore weapon.
 * '''Charms''': 20 at a time (crimson, blue, gold or green), or none.

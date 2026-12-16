@@ -17,7 +17,9 @@ Bench headline beats the live release's ships):
 
     python -m rs_rl.release best --rows <bench-score rows> [--than <a row's name>]
 
-ranks every scored row that has all of the Bench's tasks (rs_rl.academy score's <name>/<task>.json) by its headline.
+ranks every scored row that has all of the Bench's tasks (rs_rl.academy score's <name>/<task>.json) by its headline;
+with --than, only the rows rated against the same panel games as that row (each cell's `panel` key), so a row from
+before a task, panel or grader changed never outranks the live release on another scale.
 """
 from __future__ import annotations
 
@@ -119,18 +121,28 @@ def build(ckpt: Path, out: Path, experiments: Path, readme: Path, result: str, n
     return entry
 
 
-def headlines(rows: Path) -> list[dict]:
+def headlines(rows: Path, like: str | None = None) -> list[dict]:
     """Every row under [rows] with a cell for each of the Bench's tasks: its name, checkpoint and headline (the mean of
-    the cells' ratings, and of their interval ends), the best first."""
+    the cells' ratings, and of their interval ends), the best first. With [like] (a row's name), only the rows rated
+    against the same panel games as it, task by task: a Bench whose task, panel or grader changed rates on another
+    scale, and its rows do not compare."""
     from .botview import TASKS
-    out = []
+    cells_of = {}
     for d in sorted(p for p in rows.iterdir() if p.is_dir()):
         cells = [d / f"{t}.json" for t in TASKS]
-        if not all(c.exists() for c in cells):
+        if all(c.exists() for c in cells):
+            cells_of[d.name] = [json.loads(c.read_text()) for c in cells]
+    keys = None
+    if like:
+        keys = [c.get("panel") for c in cells_of[like]]
+        if None in keys:
+            raise SystemExit(f"release best: {like}'s cells carry no panel key: score it again on this tree")
+    out = []
+    for name, cs in cells_of.items():
+        if keys and [c.get("panel") for c in cs] != keys:
             continue
-        cs = [json.loads(c.read_text()) for c in cells]
         mean = lambda k: round(sum(c[k] for c in cs) / len(cs), 1)  # noqa: E731
-        out.append({"name": d.name, "checkpoint": cs[0].get("checkpoint"), "headline": mean("rating"), "lo": mean("lo"), "hi": mean("hi")})
+        out.append({"name": name, "checkpoint": cs[0].get("checkpoint"), "headline": mean("rating"), "lo": mean("lo"), "hi": mean("hi")})
     return sorted(out, key=lambda r: -r["headline"])
 
 
@@ -141,16 +153,16 @@ def main() -> None:
     b.add_argument("--ckpt", type=Path, required=True)
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--name", help="default <run>-<update> from the checkpoint's path")
-    b.add_argument("--result", default="r39-v11-u00050-result", help="the experiments row its scores come from")
+    b.add_argument("--result", default="r39-v12-u00250-result", help="the experiments row its scores come from")
     b.add_argument("--experiments", type=Path, default=RL / "experiments.jsonl")
     b.add_argument("--readme", type=Path, default=RL / "README.md")
     b.add_argument("--commit", help="default this tree's")
     h = sub.add_parser("best", help="the scored rows ranked by headline, the best first")
     h.add_argument("--rows", type=Path, required=True, help="rs_rl.academy score's rows: <name>/<task>.json")
-    h.add_argument("--than", help="a row's name (the live release's): print only the rows whose headline beats it")
+    h.add_argument("--than", help="a row's name (the live release's): print only the rows on its panels whose headline beats it")
     args = ap.parse_args()
     if args.cmd == "best":
-        ranked = headlines(args.rows)
+        ranked = headlines(args.rows, args.than)
         if args.than:
             bar = next(r["headline"] for r in ranked if r["name"] == args.than)
             ranked = [r for r in ranked if r["headline"] > bar]

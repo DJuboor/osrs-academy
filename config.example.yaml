@@ -1,6 +1,6 @@
 # Copy to config.yaml (git-ignored; `just setup` does it) and edit. Every key is optional.
 host: local                    # where the worlds run: local, or an ssh host name
-data_dir: ~/osrs-academy  # on that host: builds, each world's state, secrets.env
+# data_dir: ~/osrs-academy      # on that host: builds, each world's state, secrets.env (default ~/osrs-academy; ~/osrs-academy-data for a clone that is ~/osrs-academy itself)
 # test_host: box2               # where the server tests and the kernel's run (an ssh host name, the same data_dir); default: host
 # test_cpuset: "0-3,6-9"  # (quoted: in a {...} world the comma ends the value, so quote worlds.<w>.cpuset too) the cores the server and kernel tests may use on test_host, when worlds run there on their own (worlds.<w>.cpuset)
 address: 127.0.0.1             # how clients, the wiki and agents reach the host: its IP address or DNS name
@@ -41,7 +41,7 @@ worlds:                       # name: {id, preset, heap, group, saves, open, hos
   # beta: {id: 9}                               # Beta, the manual-test world: Express's build and accounts, its own characters, recorded
   # quest: {id: 8}                              # quest speedruns: Express's accounts, its own characters (group: express, saves: own); name: is its switcher name
 
-# web: {wiki_url: "", repo: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", orb: "", reel_player: "", reel_research: "", research_dir: ""}  # the public website (port 7850; web/README.md)
+# web: {wiki_url: "", repo: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}  # the public website (port 7850; web/README.md)
 defaults: {copilot_for_all: true}  # any server setting for every world, e.g. {world_bots: 20, enable_bots: false}; copilot_for_all:
                                # every account's own AI may play its characters (the website's My AI, the client's co-pilot), as on
                                # osrs-academy.org; without it, only the owners' and staff's
@@ -65,10 +65,9 @@ rl: false                      # the RL services on this host's CPU from the rel
                                # <ssh host>:<its rl-runs> (a training host)
 # rl_wall: express             # with rl_image: the champions' wall on that world (services.yml rlarena)
 # rl_wall_run: wall            # the wall's run folder under rl-runs (its matches; a wall.json there hands stretches to other runs)
-# The research half's images (research/README.md), which `just research publish rl|agents|orb` builds on the host (or
-# the build host, pushed to the registry): academy-rl (rl_image), academy-agents (agents), academy-orb (/live, the spectator page,
-# in a server image built where the host has it). Unset: academy-<name>:<the commit deploy/published.json pins>, the
+# The research half's images (research/README.md), which `just research publish rl|agents` builds on the host (or
+# the build host, pushed to the registry): academy-rl (rl_image), academy-agents (agents). Unset: academy-<name>:<the commit deploy/published.json pins>, the
 # registry's with one (its tags are immutable: an image is named by its commit only).
-# images: {rl: "", agents: "", orb: ""}
+# images: {rl: "", agents: ""}
 # research: false              # `just test` runs `just research test` too (torch, the kernel's Rust on test_host); default:
                                # when test_host is another machine

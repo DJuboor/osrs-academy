@@ -79,5 +79,11 @@
   "set": "court-cases",
   "why": "Court Cases from 634: its 33 people (the judge and jury are 634's own near-empty models, as the court draws them), the crime scenes' locs and the court items; 634's frames now in 530's units, so the people stand and walk instead of splaying",
   "commit": "91ff8a5b3"
+ },
+ {
+  "id": "court-cases-set-e7f3ec552",
+  "set": "court-cases",
+  "why": "Court Cases: 634's courtroom banner and blue rug, and the jury screen's twelve figures idling on 634's seqs",
+  "commit": "e7f3ec552"
  }
 ]

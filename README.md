@@ -3,7 +3,7 @@
 **RuneScape as it was in 2009 (build 530), as a world you run yourself, with AI players.** One repository holds the
 game **server** (bots keep its economy and minigames alive for a single player), its **client** (desktop and iPhone,
 with RuneLite's plugins), a **wiki** and a **website** for that world, and a **research** half that plays it: an RL
-environment with a released model, LLM agents, and a spectator site.
+environment with a released model and LLM agents.
 
 Built on 2009scape (https://gitlab.com/2009scape/2009scape, AGPL-3.0), with the client from 2009scape's rt4-client (a fork of Pazaz's RT4-Client) and plugins ported from RuneLite. NOTICE.md lists everything this is built from and what changed.
 
@@ -24,7 +24,7 @@ The public worlds run from this code at [osrs-academy.org](https://osrs-academy.
 | Contribute | `just test`: the gate: the server's tests, the wiki, the Python suites |
 
 Bare `just` shows the same, the rest of the recipes by group, and where this checkout stands; a recipe run bare says
-how to use it, and `just --list` lists every one. A world of your own wants Linux with Docker, `git`, `git-lfs`,
+how to use it, and `just --list` lists every one. A world of your own wants Linux with Docker, `git`,
 [`uv`](https://docs.astral.sh/uv/) and [`just`](https://just.systems) 1.40 or newer: no GPU, model, account, key or
 cloud; 12 GB of memory and 15 GB of disk.
 
@@ -96,17 +96,15 @@ through [deploy/config.py](deploy/config.py); `RA_CONFIG=<file>` names another).
 <summary>The tools on a fresh Ubuntu 24.04</summary>
 
 ```bash
-sudo apt-get install -y git git-lfs rsync openssl curl ca-certificates docker.io docker-compose-v2 docker-buildx pipx
+sudo apt-get install -y git rsync openssl curl ca-certificates docker.io docker-compose-v2 docker-buildx pipx
 sudo usermod -aG docker $USER      # then log out and in: Docker without sudo
 pipx install uv && pipx ensurepath # then a new shell: ~/.local/bin on PATH
 uv tool install rust-just          # Ubuntu's own just (1.21) cannot read research/'s justfiles
-git lfs install
 ```
 
 `just play` and `just client place` also want `openjdk-17-jdk-headless maven zip unzip`; nothing else needs Java. With
 no screen, check a login with the test client: `just client testclient-up`, `testclient-login <user> <pass>`,
-`testclient-shot /tmp/shot.png`. `up: no academy-orb on local` is not an error: the spectator page is the research
-half's image (`just research publish orb`).
+`testclient-shot /tmp/shot.png`.
 
 </details>
 
@@ -139,7 +137,7 @@ half runs what it uses of it only as published images. Every change passes the r
 | Client, iPhone, website, wiki | [client](client/README.md), [ios](ios/README.md), [web](web/README.md), [wiki](wiki/README.md) |
 | Hosts, AWS, backups, monitoring, moderation, bug reports | [deploy](deploy/README.md) |
 | The RL environment and the released model | [research/rl](research/rl/README.md) |
-| Agents, the guide verifier, the spectator site | [agents](research/agents/README.md), [harness](research/harness/README.md), [orb](research/orb/README.md) |
+| Agents, the guide verifier | [agents](research/agents/README.md), [harness](research/harness/README.md) |
 
 `academy` names every container, image and compose project and marks this world's additions to inherited code
 (`Academy*.java`, `// academy:`, `server/data/academy/`); `osrs-academy` is the data directory and the AWS tag.

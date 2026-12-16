@@ -14,10 +14,12 @@ app=${1:?the app}
 : "${MAC_SIGN_ID:?set MAC_SIGN_ID (the Developer ID Application identity)}"
 ent="$(cd "$(dirname "$0")" && pwd)/entitlements.plist"
 sign() { codesign --force --options runtime --timestamp --entitlements "$ent" -s "$MAC_SIGN_ID" "$@"; }
-find "$app/Contents/runtime" -type f | while IFS= read -r f; do
-    if file -b "$f" | grep -q '^Mach-O'; then sign "$f"; fi
+for rt in "$app"/Contents/runtime-*; do   # one runtime for each chip
+    find "$rt" -type f | while IFS= read -r f; do
+        if file -b "$f" | grep -q '^Mach-O'; then sign "$f"; fi
+    done
+    sign "$rt"
 done
-sign "$app/Contents/runtime"
 sign "$app"
 [ "${SUBMIT:-yes}" = yes ] || exit 0
 : "${ASC_KEY_ID:?set ASC_KEY_ID (the App Store Connect API key id)}" "${ASC_ISSUER_ID:?set ASC_ISSUER_ID}"

@@ -354,9 +354,21 @@ class RiseOfTheSixTest {
         Assertions.assertNotNull(f.chest)
         f.open(p)
         val loot = f.loot.getValue(p)
-        Assertions.assertEquals(RiseOfTheSix.ROLLS + 1, loot.size)
+        Assertions.assertEquals(RiseOfTheSix.ROLLS + 2, loot.size)
+        Assertions.assertTrue(loot[RiseOfTheSix.ROLLS].id in setOf(12159, 12160, 12163) && loot[RiseOfTheSix.ROLLS].amount == 4, "four charms")
         Assertions.assertTrue(loot.last().id == content.item.tier90.Tier90.UNSTABLE_ENERGY && loot.last().amount in 1..2, "and 1-2 unstable malevolent energy")
         Assertions.assertTrue(f.tunnel!!.players.contains(p))
+    }
+
+    /** The chest's rolls are 2013's table: noted stacks of its commons and now and then a kiteshield; no coins, runes or Barrows armour. */
+    @Test fun theChestRollsTwoThousandThirteensTable() {
+        val commons = setOf(1128, 1514, 1748, 9342, 1392, 452, 218, 2486, 5316, 5303, core.cache.def.impl.ItemDefinition.forId(16528).noteId)
+        val rolls = (1..2000).map { RiseOfTheSix.roll() }
+        val off = rolls.filter { it.id !in commons && it.id !in RiseOfTheSix.REWARDS }.map { it.id }.distinct()
+        Assertions.assertEquals(emptyList<Int>(), off, "every roll is on 2013's table")
+        val shields = rolls.count { it.id in RiseOfTheSix.REWARDS }
+        Assertions.assertTrue(shields in 15..80, "a kiteshield about one roll in 45 ($shields in 2000)")
+        Assertions.assertTrue(rolls.filter { it.id == 1514 }.all { it.amount in 190..210 }, "magic logs 190-210, noted")
     }
 
     /**

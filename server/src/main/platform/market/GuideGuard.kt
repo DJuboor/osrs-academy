@@ -12,7 +12,8 @@ import kotlin.math.max
  * - a trade counts toward it only at a price inside the bots' band around the current guide, [BAND_LOW]..[BAND_HIGH];
  * - not between two accounts that traded that item with each other in the last hour ([PAIR_MS]);
  * - not when either account has under an hour of play ([SEASONED_S], platform.scaling.Telemetry's count);
- * - and a guide ends a day at most [DAY_STEP] from where it began it (at least 1 gp, so a cheap item's can move).
+ * - and a guide ends a day at most [DAY_STEP] from where it began it (at least 1 gp, so a cheap item's can move);
+ * - a shop's good never has a guide over its store price ([ceiling]): a needle sold for 1 coin had a guide of 144.
  * Before this any completed trade between two accounts was averaged in: an item passed back and forth at 1 gp took its
  * guide to 1 gp, and the bots' prices with it. State is in the exchange's own database, so it survives a restart.
  */
@@ -35,20 +36,28 @@ object GuideGuard {
 
     /** [next], held within a day's step of the guide [item] began today with ([current] when this is its first trade today). */
     fun bounded(item: Int, current: Int, next: Int, now: Long = platform.clock.GameClock.millis()): Int {
+        var out = next
+        GEDB.run { conn -> out = bounded(item, current, next, now, conn) }
+        return out
+    }
+
+    /** [bounded] on [conn], for a caller moving many guides in one transaction (BotMarket.hourly). */
+    fun bounded(item: Int, current: Int, next: Int, now: Long, conn: java.sql.Connection): Int {
         val day = now / DAY_MS
         var anchor = current
-        GEDB.run { conn ->
-            val q = conn.prepareStatement("SELECT day, anchor FROM guide_day WHERE item_id = ?")
-            q.setInt(1, item)
-            val r = q.executeQuery()
-            if (r.next() && r.getLong(1) == day) anchor = r.getInt(2)
-            else conn.prepareStatement("INSERT OR REPLACE INTO guide_day (item_id, day, anchor) VALUES (?,?,?)").apply {
-                setInt(1, item); setLong(2, day); setInt(3, current); executeUpdate()
-            }
+        val q = conn.prepareStatement("SELECT day, anchor FROM guide_day WHERE item_id = ?")
+        q.setInt(1, item)
+        val r = q.executeQuery()
+        if (r.next() && r.getLong(1) == day) anchor = r.getInt(2)
+        else conn.prepareStatement("INSERT OR REPLACE INTO guide_day (item_id, day, anchor) VALUES (?,?,?)").apply {
+            setInt(1, item); setLong(2, day); setInt(3, current); executeUpdate()
         }
         val step = max(1, (anchor * DAY_STEP).toInt())
-        return next.coerceIn(max(1, anchor - step), anchor + step)
+        return next.coerceIn(max(1, anchor - step), anchor + step).coerceAtMost(ceiling(item))
     }
+
+    /** The most [item]'s guide may be: the store price where a coin shop a player can open sells it (Classes.shopPrice), else no limit. */
+    fun ceiling(item: Int): Int = Classes.shopPrice[item] ?: Int.MAX_VALUE
 
     /** A player placing an offer: remembered once they have an hour of play, so their offers count while they're away. */
     fun seen(player: Player) {

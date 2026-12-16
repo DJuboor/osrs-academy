@@ -62,11 +62,10 @@ checkout never goes in; `just ship --help` prints the plan and ships nothing); a
 dev worlds (the harness, test clients, the RL services; no wiki, website, viewer or co-pilot), driven from any tree by
 `just dev <recipe>`. A clone's own `config.yaml` with players' worlds and no `config.aws.yaml` is what `just ship` targets.
 
-**The research half's images.** `academy-rl` (the RL services), `academy-agents` (the residents and the co-pilot) and
-`academy-orb` (`/live`, carried in the server image) are published from `research/` by `just research publish <name>`,
-pinned by commit in `deploy/published.json`; `just up` runs the pinned image and restarts a service whose image changed.
-Without the pinned image or a registry (a clone of the public repository) `academy-rl` and `academy-agents` are built on
-the host from this tree; the orb only by `just research publish orb`, and a server built without it has no `/live`.
+**The research half's images.** `academy-rl` (the RL services) and `academy-agents` (the residents and the co-pilot)
+are published from `research/` by `just research publish <name>`, pinned by commit in `deploy/published.json`; `just up`
+runs the pinned image and restarts a service whose image changed. Without the pinned image or a registry (a clone of the
+public repository) both are built on the host from this tree.
 
 Each script's header says what it does and who runs it; its `test_*.py` sits beside it (`uv run --with pyyaml --with
 pytest pytest deploy -q`). `deploy/issues/` (`just bugs`, `just tests`) is the only side that talks to GitHub, with the
@@ -128,7 +127,7 @@ Any Ubuntu machine (22.04 or later, x86 or arm) with ssh by key; `just aws up` d
 
 | What must not show | Held by |
 |---|---|
-| Each world's agent port (the orb's feed, `/api/signup`, `/metrics`, the operator's routes) | the firewall; the proxy passes only `config.py`'s `PUBLIC_PATHS`: the player's MCP and its sign-in (`OAUTH_PATHS`), the client's update check, Remember me, the player's own panels under their session key, and the public reads (`/api/prices*`, `/api/world`, `/api/hiscores/*`) |
+| Each world's agent port (the live feed, `/api/signup`, `/metrics`, the operator's routes) | the firewall; the proxy passes only `config.py`'s `PUBLIC_PATHS`: the player's MCP and its sign-in (`OAUTH_PATHS`), the client's update check, Remember me, the player's own panels under their session key, and the public reads (`/api/prices*`, `/api/world`, `/api/hiscores/*`) |
 | The operator token | a request with `X-Academy-Token` gets 403 from the proxy, no cookie reaches a world, and the proxy sets `X-Forwarded-For` itself |
 | The databases, `secrets.env`, the login key, backups | never published; mode 600, the host user's only. The worlds log in as `game` (`host/db-user.sh`: no DROP or GRANT); root's password stays for backups |
 | The viewer (7820), the seat server (7840), vLLM (8001) | loopback binds (`config.py` refuses a `domain` with either on every interface) and the firewall |
@@ -153,7 +152,7 @@ Without one, every host builds its own images at each ship (947 s of compile on 
 `registry: <account>.dkr.ecr.us-east-1.amazonaws.com` and `build_host: <ssh name>` (cores to spare, the host's user id
 and `data_dir`; another architecture works once it has `qemu-user-static`) the build host builds a commit's images once
 and pushes them, and the host pulls them. `aws-setup.sh ... --registry <build host>` makes the private repositories
-(`academy`, `academy-wiki`, `academy-viewer`, `academy-web`, `academy-rl`, `academy-agents`, `academy-orb`), a push-only
+(`academy`, `academy-wiki`, `academy-viewer`, `academy-web`, `academy-rl`, `academy-agents`), a push-only
 user whose one key goes straight into the build host's `secrets.env` (`ECR_AWS_*`), and the host role's right to pull,
 and prints both config lines. To move the build host: delete that key, take the `ECR_AWS_` lines out of the old host's
 `secrets.env`, and run it again with the new one.
@@ -167,14 +166,16 @@ The website mails password-reset links; until `mail:` names a sender the Forgot 
 `mail: {backend: smtp, host: ..., port: 587, from: ...}` for any SMTP server, `backend: log` for development, or with
 Amazon SES, once:
 
-1. `aws sesv2 create-email-identity --region us-east-1 --email-identity example.org` (and
-   `put-email-identity-mail-from-attributes ... --mail-from-domain mail.example.org`); `get-email-identity` gives three
-   DKIM tokens. DNS: a CNAME `<token>._domainkey` to `<token>.dkim.amazonses.com` each; MX `mail` to
-   `feedback-smtp.us-east-1.amazonses.com` (10); TXT `mail` `v=spf1 include:amazonses.com ~all`; TXT `_dmarc`
-   `v=DMARC1; p=quarantine; rua=mailto:<you>`.
-2. Out of SES's sandbox: `aws sesv2 put-account-details --production-access-enabled --mail-type TRANSACTIONAL ...`.
-3. SES's SMTP credentials into the host's `secrets.env` (`MAIL_USER`, `MAIL_PASSWORD`), then `mail: {backend: ses}`
-   and `just up`.
+1. `deploy/aws/aws-setup.sh ... --mail example.org --mail-host <the site's host>`: the domain's SES identity (DKIM, MAIL
+   FROM `mail.example.org`), a user that may only send as it, and its SMTP credentials straight into that host's
+   `secrets.env` (`MAIL_USER`, `MAIL_PASSWORD`). It prints the DNS records to add at the domain's DNS host (three DKIM
+   CNAMEs, `mail`'s MX and SPF, `_dmarc`) and whether SES is still in its sandbox.
+2. Out of SES's sandbox: `aws sesv2 put-account-details --production-access-enabled --mail-type TRANSACTIONAL ...`
+   (AWS answers within a day or so; in the sandbox SES mails only addresses verified in it).
+3. `mail: {backend: ses}` in config.yaml, and `just up`.
+
+The whole path (sign-up's confirmation, a reset by its link, the notices, deletion) runs the same against any SMTP
+server that wants STARTTLS and a login, as SES's endpoint does: `mail: {backend: smtp, host: ..., port: ...}`.
 
 A reset goes only to an address its owner confirmed; at most 5 mails a day to one address and 400 a day in all, confirmations apart at 3 and 100
 (`web/serve.py`); `aws-setup.sh` alarms on SES's bounce and complaint rates before AWS would pause sending.

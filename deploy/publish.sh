@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# `just research publish <rl|agents|orb>`: one of the research half's images, built from its folder at this commit and
+# `just research publish <rl|agents>`: one of the research half's images, built from its folder at this commit and
 # put where the server half's deploy (deploy/stack.sh) takes it: with config.yaml's registry, built on build_host and
 # pushed as <registry>/academy-<name>:<commit>; without one, built on each host of the config as academy-<name>:<commit>. The
 # registry's tags are immutable (deploy/aws/aws-setup.sh), so an image is named by its commit only, never a moving tag; the
@@ -7,12 +7,11 @@
 # resolve (config.py published, by the digest): commit it, and the next up or ship runs it. `--help`: the plan, nothing built.
 #   rl      the seat, fight and wall servers on the CPU (research/rl/Dockerfile; config.yaml rl_image)
 #   agents  the LLM residents and the co-pilot (research/agents/Dockerfile; config.yaml agents)
-#   orb     the spectator page and its renderer, served at /live by the server image built with it (research/orb/Dockerfile)
 set -euo pipefail
 cd "$(dirname "$0")/.."   # the repository: deploy/config.py
 plan=""; [ "${1:-}" != --help ] || { plan=1; shift; }
-name=${1:-}; case "$name" in rl|agents|orb) ;; *)
-  echo "usage: just research publish rl|agents|orb   (just research publish orb; --help orb: the plan, nothing built)"; exit 2 ;; esac
+name=${1:-}; case "$name" in rl|agents) ;; *)
+  echo "usage: just research publish rl|agents   (just research publish rl; --help rl: the plan, nothing built)"; exit 2 ;; esac
 [ -n "$plan" ] || [ -n "${RA_CONFIG:-}" ] || [ -f config.yaml ] || { echo "no config.yaml in this checkout: just setup makes one (from a worktree: just dev research publish $name)"; exit 1; }
 cfg() { uv run -q --script deploy/config.py "$@"; }
 data=$(cfg get data_dir); registry=$(cfg get registry)
@@ -45,7 +44,7 @@ for host in $hosts; do
     src=$data/research/$name
     on "mkdir -p $src"
     rsync -a --delete --exclude .venv --exclude __pycache__ --exclude /kernel/target --exclude /models --exclude /runs \
-      --exclude /renderer/node_modules --exclude /renderer/build --exclude /renderer/caches "research/$name/" "$host:${src#\~/}/"
+      "research/$name/" "$host:${src#\~/}/"
   fi
   # a host without BuildKit builds without the Dockerfile's cache mounts (as deploy/stack.sh does)
   on "set -o pipefail; cd $src && if docker buildx version >/dev/null 2>&1; then f=Dockerfile; else f=-; fi; \
