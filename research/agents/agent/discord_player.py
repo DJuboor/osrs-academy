@@ -22,6 +22,7 @@ import re
 import sys
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -498,16 +499,16 @@ TOOLS: dict[str, tuple[str, ...]] = {
     "travel_to": ("x", "y", "z"),
     "walk_to": ("x", "y"),
     "run": ("on",),
-    "interact": ("target", "option", "x", "y"),
+    "interact": ("target", "option", "x", "y", "times"),
     "fight": ("target", "until_kills", "until_skill", "until_level", "until_out_of_food", "stop"),
     "inventory_option": ("item", "option"),
-    "use_item": ("item", "target", "x", "y"),
+    "use_item": ("item", "target", "x", "y", "times"),
     "make": ("item", "amount"),
     "combat_style": ("style",),
     "cast_spell": ("spell", "target"),
     "prayer": ("name", "on"),
     "special": ("on",),
-    "dialogue_continue": (),
+    "dialogue_continue": ("times",),
     "dialogue_choose": ("option",),
     "close_interface": (),
     "bank": (),
@@ -529,6 +530,7 @@ TOOLS: dict[str, tuple[str, ...]] = {
     "quest_helper": ("quest",),
 }
 NUMBERS = {
+    "times",
     "x",
     "y",
     "z",
@@ -580,6 +582,18 @@ EVENTS = set(
 )
 UNTIL = set(words("item count inventory_full skill level hitpoints_at_most idle x y radius interface"))
 LONGEST = 90  # ticks one call may take, so a pause, a skip or the position check is never far off
+TIMES = 60  # how often code repeats one action on the model's word
+# what the model copies out of a list for_model wrote ("Logs x52", "Crate at 3215,3419: Search") beside the thing's name
+LISTED = re.compile(r"( \(level \d+\))?( at (\d+),(\d+))?( in combat)?(: [A-Za-z, -]*)?$")
+COUNTED = re.compile(r"( x\d[\d,]*)?( \(noted\))?$", re.IGNORECASE)
+
+
+def named(text: str) -> tuple[str, tuple[int, int] | None]:
+    """The game's own name in what the model wrote, and the tile if it copied one along."""
+    at = LISTED.search(text)
+    name = text[: at.start()] if at else text
+    name = ", ".join(COUNTED.sub("", part) for part in name.split(", "))
+    return name, (int(at[3]), int(at[4])) if at and at[3] else None
 
 
 class Refused(Exception):
@@ -615,7 +629,11 @@ class Guard:
             elif k in SWITCHES:
                 args[k] = v is True or str(v).lower() == "true"
             elif k not in ("kinds", "until"):
-                args[k] = " ".join(str(v).split())[:80]
+                args[k] = " ".join(str(v).split())[:120]
+                if k in ("item", "target"):
+                    args[k], tile = named(args[k])
+                    if tile and "x" in TOOLS[name] and "x" not in given:
+                        args["x"], args["y"] = tile
                 if name not in ("lookup", "wiki", "find", "price") and NEVER.search(letters(v)):
                     raise Refused(
                         f'"{args[k]}" is off limits: a PvP or risk place, a giveaway or the account'
@@ -643,20 +661,32 @@ class Guard:
 
     # what the rules ask the world
 
-    def _near(self, kind: str) -> list[dict[str, Any]]:
-        near = self.ask("observe", {"radius": 30, "kinds": [kind], "all": True})["nearby"]
-        return near.get(kind) or []
+    def _around(self) -> dict[str, Any]:
+        """Who stands near, and the pack, in one look."""
+        return self.ask("observe", {"radius": 30, "kinds": ["players", "npcs"], "all": True})
 
-    def _not_a_player(self, target: Any) -> None:
-        if any(letters(p["name"]) == letters(target) for p in self._near("players")):
+    @staticmethod
+    def _one_of(rows: list[dict[str, Any]] | None, name: Any) -> bool:
+        return any(letters(r["name"]) == letters(name) for r in rows or [])
+
+    def _not_a_player(self, seen: dict[str, Any], target: Any) -> None:
+        if self._one_of(seen["nearby"].get("players"), target):
             raise Refused("that is a player: this character plays alone")
 
-    def _carried(self, item: str) -> int:
-        have = self.ask("observe", {"radius": 1})["inventory"]
-        counts = [int(i["count"]) for i in have if letters(i["name"]) == letters(item)]
+    def _carried(self, seen: dict[str, Any], item: str) -> int:
+        counts = [int(i["count"]) for i in seen["inventory"] if letters(i["name"]) == letters(item)]
         if not counts:
             raise Refused(f"you carry no {item}")
         return max(counts)
+
+    @staticmethod
+    def _not_notes(seen: dict[str, Any], item: str) -> str:
+        """[item] as the thing itself: the world takes the first of a name, and a banknote can be used for nothing."""
+        rows = [i for i in seen["inventory"] if letters(i["name"]) == letters(item)]
+        real = [i for i in rows if not i.get("noted")]
+        if rows and not real:
+            raise Refused(f"you carry {item} as banknotes only: bank them and withdraw the things themselves")
+        return f"{real[0]['name']} ({real[0]['id']})" if len(real) < len(rows) else item
 
     def _guide(self, item: str) -> tuple[int, int, int]:
         """The lowest and highest guide price, and high alchemy, of what is called [item]; Refused when none is known."""
@@ -698,12 +728,21 @@ class Guard:
 
     def _interact(self, args: dict[str, Any], _: Any) -> None:
         args["maxTicks"] = LONGEST
+        self._times(args)
+
+    def _dialogue_continue(self, args: dict[str, Any], _: Any) -> None:
+        args.pop("times", None)  # code pages to the next choice by itself
+
+    @staticmethod
+    def _times(args: dict[str, Any]) -> None:
+        if "times" in args:
+            args["times"] = max(1, min(args["times"], TIMES))
 
     def _fight(self, args: dict[str, Any], _: Any) -> None:
         if args.get("stop"):
             return
         # an ordinary monster or boss in sight by its own name: never one of the player games fight also takes
-        if not any(letters(n["name"]) == letters(args.get("target")) for n in self._near("npcs")):
+        if not self._one_of(self._around()["nearby"].get("npcs"), args.get("target")):
             raise Refused("fight takes a monster you can see, by its name: go to it first")
 
     def _inventory_option(self, args: dict[str, Any], _: Any) -> None:
@@ -714,23 +753,29 @@ class Guard:
             raise Refused("only jewellery that teleports to safe towns is used")
         if option == "break" and item not in TABLETS:
             raise Refused("only tablets to safe towns are broken")
+        seen = self.ask("observe", {"radius": 1})
         if option == "drop":
-            self._give(args["item"], self._carried(args["item"]))
+            self._give(args["item"], self._carried(seen, args["item"]))
+        elif option != "remove":
+            args["item"] = self._not_notes(seen, args["item"])
 
     def _use_item(self, args: dict[str, Any], _: Any) -> None:
-        self._not_a_player(args.get("target"))
-        if any(letters(n["name"]) == letters(args.get("target")) for n in self._near("npcs")):
-            self._give_npc(args["item"])
+        seen = self._around()
+        self._not_a_player(seen, args.get("target"))
+        item = args["item"]
+        args["item"] = self._not_notes(seen, item)
+        if self._one_of(seen["nearby"].get("npcs"), args.get("target")):
+            try:
+                self._give(item, self._carried(seen, item))
+            except Refused as e:
+                if "no guide price" not in str(
+                    e
+                ):  # a quest's own item, worth nothing to others, goes to its NPC
+                    raise
+        elif "x" not in args:
+            args["target"] = self._not_notes(seen, str(args.get("target")))
         args["maxTicks"] = LONGEST
-
-    def _give_npc(self, item: str) -> None:
-        try:
-            self._give(item, self._carried(item))
-        except Refused as e:
-            if "no guide price" not in str(
-                e
-            ):  # a quest's own item, worth nothing to anyone else, goes to its NPC
-                raise
+        self._times(args)
 
     def _cast_spell(self, args: dict[str, Any], _: Any) -> None:
         spell = args["spell"] = str(args.get("spell") or "").lower()
@@ -739,7 +784,7 @@ class Guard:
                 f"the spell {spell} is not allowed (none that moves others or goes to a risk place)"
             )
         if args.get("target"):
-            self._not_a_player(args["target"])
+            self._not_a_player(self._around(), args["target"])
             if "alchemy" in spell:
                 _, guide, alch = self._guide(args["target"])
                 if guide > self.limits["give_each"] and guide > alch * 1.3:
@@ -989,9 +1034,19 @@ def for_model(text: str, most: int) -> str:
             for s, v in value["skills"].items()
         }
     if isinstance(value.get("inventory"), list):
-        value["inventory"] = [_item(i) for i in value["inventory"]]
+        pack: Counter[tuple[Any, bool]] = Counter()
+        for i in value["inventory"]:  # twenty logs in twenty slots are one entry
+            pack[i.get("name"), bool(i.get("noted"))] += int(i.get("count") or 1)
+        value["inventory"] = [
+            _item({"name": n, "noted": noted, "count": c}) for (n, noted), c in pack.items()
+        ]
     if isinstance(value.get("equipment"), list):
         value["equipment"] = [i.get("name") for i in value["equipment"]]
+    if isinstance(value.get("quests"), list):  # by how far each is, so all of them fit
+        by: dict[str, list[str]] = {}
+        for q in value["quests"]:
+            by.setdefault(str(q.get("state")), []).append(str(q.get("quest")))
+        value["quests"] = {s: len(names) if s == "done" else names for s, names in by.items()}
     if isinstance(value.get("nearby"), dict):
         near = value["nearby"]
         near.pop("hiddenNpcs", None)
@@ -1008,12 +1063,15 @@ def _quiet(value: Any) -> None:
         return
     if isinstance(value.get("messages"), list):
         plain = [re.sub(r"<[^>]*>", "", str(m)) for m in value["messages"]]
-        value["messages"] = [m for m in plain if ":" not in m][-8:]
+        said = Counter(m for m in plain if ":" not in m)  # the same line twenty times is one line
+        value["messages"] = [f"{m} ({n} times)" if n > 1 else m for m, n in said.items()][-8:]
     if isinstance(value.get("events"), list):
         kept = [
             e
             for e in value["events"]
-            if isinstance(e, dict) and e.get("kind") in EVENTS and not e.get("untrusted")
+            if isinstance(e, dict)
+            and e.get("kind") in EVENTS - {"arrived", "idle"}
+            and not e.get("untrusted")
         ]
         value["events"] = [{k: v for k, v in e.items() if k not in ("seq", "id", "index")} for e in kept][-8:]
 
@@ -1049,8 +1107,11 @@ How to play:
 happened: read its messages, they say why something failed.
 - travel_to plans the whole way to a tile, however far; find, places, lookup and wiki say where things are. Never guess a \
 tile from memory.
-- Save steps. For long work start it and use wait_event with `until` (pack full, a level, idle) instead of looking again \
-and again. fight keeps attacking a kind of monster by itself and eats below half health; wait while it runs.
+- Save steps. To do one thing again and again (chop, mine, fish, light logs, cook, bury) give interact or use_item \
+`times`: it goes on by itself until the pack is full, nothing is left, or it stops working, and says why it ended. You need \
+not wait after an action. travel_to goes the whole way in one call.
+- fight keeps attacking a kind of monster by itself and eats below half health; wait_event then waits while it runs.
+- Names are the game's own: "Logs", never "Logs x5" or "Logs (noted)".
 - In a quest do the shown QUEST STEP and only that; quest_helper names the quest you are on.
 - An action that failed twice the same way will fail again: change the place, the tool or the plan.
 - Eat or leave when your health is under half. Bank what is worth keeping.
@@ -1149,11 +1210,167 @@ class Play(Episode):
         except Refused as e:
             self.record("refused", name=name, args=args, why=str(e))
             return f"refused: {e}"
-        raw = self.guarded_tool(name, allowed)
-        if raw.startswith("error") and "Exception" not in raw:  # (a timeout may have gone through)
-            self.guard.give_back()
+        if name in ("interact", "use_item"):
+            raw = self.again(name, args, allowed)
+        elif name == "wait_event":
+            raw = self.wait(allowed)
+        elif name == "travel_to":
+            raw = self.trip(allowed)
+        else:
+            raw = self.act(name, allowed)
         result = for_model(raw, self.result_max_chars)
         return "error: withheld" if self.voice.leaks(result) else result
+
+    # What needs no decision is done by code: an action again until something changes that ends it, a wait for as long as
+    # something happens, a trip to its end. Between any two calls it looks, so danger, a pause or a request is seen at once.
+
+    SLICE, SETTLE, STILL = (
+        12,
+        5,
+        2,
+    )  # ticks of a wait between looks, of one after a success, and looks with no change
+    AT_ONCE_S = 300  # how long code goes on before the model is asked again
+    LEGS = 12
+
+    def act(self, name: str, args: dict[str, Any]) -> str:
+        raw = self.guarded_tool(name, args)
+        if raw.startswith("error") and "Exception" not in raw:  # (a timeout may have gone through)
+            self.guard.give_back()
+        return raw
+
+    def watch(self, heard: dict[str, list[Any]]) -> tuple[dict[str, Any], str]:
+        """A look between two calls of code's own: what it heard is kept for the model; and why to stop, if there is one."""
+        obs = self.body.look()
+        for k, kept in heard.items():
+            kept += obs.get(k) or []
+        if self.body.unsafe(obs) or self.halt():
+            return obs, "stopped"
+        if obs.get("hitpoints", 1) * 2 < obs.get("maxHitpoints", 1):
+            return obs, "your health is under half"
+        return obs, "the goal's check is met" if self.met(obs) else ""
+
+    @staticmethod
+    def gains(obs: dict[str, Any]) -> tuple[Any, ...]:
+        """What work changes: experience and the pack."""
+        xp = sum(int(s.get("xp") or 0) for s in (obs.get("skills") or {}).values())
+        return xp, tuple(sorted((i["name"], i["count"]) for i in obs.get("inventory") or []))
+
+    @classmethod
+    def life(cls, obs: dict[str, Any]) -> tuple[Any, ...]:
+        """What changes while anything goes on at all. The world's own `busy` misses skilling, so it is not asked."""
+        fight = (obs.get("your_fight") or {}).get("kills")
+        return (
+            *cls.gains(obs),
+            obs["x"],
+            obs["y"],
+            obs.get("hitpoints"),
+            fight,
+            len(obs.get("messages") or []),
+        )
+
+    @staticmethod
+    def fighting(obs: dict[str, Any]) -> bool:
+        return (obs.get("your_fight") or {}).get("state") == "running"
+
+    def told(self, raw: str, heard: dict[str, list[Any]], **more: Any) -> str:
+        """The last call's result with all that was heard on the way, and what code did."""
+        split = parts(raw)
+        value = split[0] if split and isinstance(split[0], dict) else {"last": raw[:300]}
+        return json.dumps({**value, **heard, **{k: v for k, v in more.items() if v}})
+
+    def slice(self, ticks: int, kinds: list[str], until: Any = None) -> dict[str, Any]:
+        args = {"maxTicks": ticks, "kinds": kinds} | ({"until": until} if until else {})
+        split = parts(self.run_tool("wait_event", args))
+        return split[0] if split and isinstance(split[0], dict) else {}
+
+    def wait(self, args: dict[str, Any]) -> str:
+        """Waits for what the model named for as long as anything happens, and no longer: a wait for an event that could not
+        come cost half a minute each. A level is no reason to wake when something else was named too."""
+        kinds = [k for k in args.get("kinds") or [] if k != "level_up"] or args.get("kinds") or []
+        heard: dict[str, list[Any]] = {"messages": [], "events": []}
+        before, still, end = self.life(self.body.last), 0, time.monotonic() + self.AT_ONCE_S
+        got: dict[str, Any] = {}
+        why = ""
+        while not why and time.monotonic() < end:
+            wake = [
+                k for k in kinds if k != "idle" or not self.fighting(self.body.last)
+            ]  # (it is idle between kills)
+            got = self.slice(self.SLICE, sorted({*wake, "died", "dialogue"}), args.get("until"))
+            obs, why = self.watch(heard)
+            if got.get("reason") in ("event", "condition"):
+                break
+            now = self.life(obs)
+            still = 0 if now != before or self.fighting(obs) else still + 1
+            before = now
+            if still >= self.STILL:
+                why = "nothing is going on: start something, or wait for a thing by name with until"
+        return self.told(json.dumps(got), heard, ended=why)
+
+    def trip(self, args: dict[str, Any]) -> str:
+        """The whole way to a tile, leg after leg while each one gets nearer somewhere."""
+        heard: dict[str, list[Any]] = {"messages": [], "events": []}
+        raw, why = "", ""
+        for _ in range(self.LEGS):
+            at = self.body.last.get("x"), self.body.last.get("y"), self.body.last.get("z")
+            raw = self.act("travel_to", args)
+            obs, why = self.watch(heard)
+            split = parts(raw)
+            leg = split[0] if split and isinstance(split[0], dict) else {}
+            if why or leg.get("result") != "in_progress" or (obs["x"], obs["y"], obs.get("z")) == at:
+                break
+        return raw if raw.startswith("error") else self.told(raw, heard, ended=why)
+
+    def again(self, name: str, given: dict[str, Any], args: dict[str, Any]) -> str:
+        """One action, or with `times` the same again: each goes through the guard, and it ends when the pack is full, the
+        supply is gone, a screen opens, or it changes nothing twice."""
+        times = args.pop("times", 1)
+        if times == 1:
+            return self.act(name, args)
+        heard: dict[str, list[Any]] = {"messages": [], "events": []}
+        end, empty, done, why, raw, at_once = time.monotonic() + self.AT_ONCE_S, 0, 0, "", "", False
+        while not why and done < times and time.monotonic() < end:
+            if done:
+                try:
+                    args = self.guard.check(name, given)
+                    args.pop("times", None)
+                except Refused as e:
+                    why = f"refused: {e}"
+                    break
+            before = self.gains(self.body.last)
+            raw = self.act(name, args)
+            obs, why = self.watch(heard)
+            if raw.startswith("error"):
+                if not done:
+                    return raw
+                why = why or raw[:200]
+                break
+            done += 1
+            gained, still, first = self.gains(obs) != before, 0, True
+            # what it started may go on (a tree gives its logs over half a minute): wait until it gives no more. An action
+            # that gave all it had at once is not waited for the next time
+            while (
+                not why
+                and not obs.get("open")
+                and still < (1 if gained else self.STILL)
+                and not (gained and at_once)
+            ):
+                last = self.gains(obs)
+                self.slice(self.SETTLE if gained else self.SLICE, ["died", "dialogue", "inventory_full"])
+                obs, why = self.watch(heard)
+                still = 0 if self.gains(obs) != last else still + 1
+                if first and gained:
+                    at_once = still > 0
+                first, gained = False, gained or still == 0
+                if time.monotonic() > end:
+                    break
+            empty = 0 if gained else empty + 1
+            if not why and obs.get("open"):
+                why = "a screen is open"
+            elif not why and name == "interact" and obs.get("freeSlots") == 0:
+                why = "the pack is full"
+            elif not why and empty >= 2:
+                why = "it changed nothing twice"
+        return self.told(raw, heard, did=f"{done} times", ended=why)
 
     def opening(self, obs: dict[str, Any]) -> dict[str, Any]:
         """A conversation's first message, made by code: the goal as quoted data, what was done, what is seen."""
@@ -1285,7 +1502,12 @@ def spec(tool: Any) -> dict[str, Any]:
     about = tool.description
     if len(about) > 420:
         about = about[:420].rsplit(". ", 1)[0] + "."
-    had = tool.input_schema.get("properties", {})
+    had = {k: v for k, v in tool.input_schema.get("properties", {}).items() if k != "times"}
+    if tool.name in ("interact", "use_item"):
+        had["times"] = {
+            "type": "integer",
+            "description": f"do it again by itself, up to this often (at most {TIMES})",
+        }
     return {
         "name": tool.name,
         "description": about,

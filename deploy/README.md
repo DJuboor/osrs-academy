@@ -215,6 +215,9 @@ goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A p
   step of a big one.
 - **Big goals** ("max this account") are kept on disk and worked for days in steps of an hour at most, each with a check the
   game settles, planned again after every failure. Three at most, the newest first; its own never ends and has no posts.
+- Between two model calls code does what needs no decision: an action again until the pack, the supply or the place ends it, a
+  wait for as long as something happens, a trip to its end. It looks between any two, so danger, a pause or a request is
+  seen within seconds.
 - Code posts what the game says happened: quests, rare drops, bosses, deaths, every tenth level.
 
 | To turn it on | |
