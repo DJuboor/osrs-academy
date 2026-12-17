@@ -8,6 +8,7 @@ import content.quest.deathtothedorgeshuun.DttdStoreroom
 import content.quest.deathtothedorgeshuun.DttdZanik
 import core.api.getVarbit
 import core.api.setVarbit
+import core.game.event.SelfDeathEvent
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.impl.WalkingQueue
@@ -212,6 +213,21 @@ class DeathToTheDorgeshuunTest {
             handler.handle(p, door, "open") // from outside the cell, the door simply opens
             TestUtils.advanceTicks(4, false)
             assertTrue(p.location.x >= 3183, "the cell door would not open from outside: ${p.location}")
+        }
+    }
+
+    /** The body went with everything else on a death in the swamp caves, and Juna then knew nothing of Zanik. */
+    @Test
+    fun zanik_s_body_lost_on_a_death_lies_outside_the_hideout_again() {
+        TestUtils.getMockPlayer("dttd-body").use { p ->
+            DttdListeners().login(p)
+            stage(p, DeathToTheDorgeshuun.ZANIK_DEAD)
+            p.inventory.add(Item(DeathToTheDorgeshuun.ZANIK_BODY))
+            p.dispatch(SelfDeathEvent(p))
+            assertEquals(0, DeathToTheDorgeshuun.vb(p, DeathToTheDorgeshuun.VB_CORPSE), "still carried")
+            p.inventory.clear()
+            p.dispatch(SelfDeathEvent(p))
+            assertEquals(1, DeathToTheDorgeshuun.vb(p, DeathToTheDorgeshuun.VB_CORPSE))
         }
     }
 }
