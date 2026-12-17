@@ -1220,6 +1220,62 @@ class AgentToolGapsTest {
         }
     }
 
+    /** A rare drop is picked up before the fight goes on, as a player would: on a full pack a worthless thing is dropped for
+     *  it, else a piece of food eaten, and nothing dearer is touched. */
+    @Test fun aFightSessionMakesRoomForARareDropAndPicksItUp() {
+        content.item.ConsumableListener().defineListeners()
+        core.game.global.action.DropListener().defineListeners()
+        content.item.PickupPlugin().newInstance(null)
+        val was = platform.agent.Fights.service
+        platform.agent.Fights.service = { _, _ -> java.util.concurrent.CompletableFuture() } // a trip under way
+        try {
+            agent("gaprare").use { p ->
+                val s = platform.agent.Fights.start("gaprare", "King Black Dragon", platform.agent.Fights.Until(null, null, null, false))
+                fun visage(): Int {
+                    val had = p.inventory.getAmount(11286)
+                    val at = p.location.transform(2, 0, 0)
+                    val kbd = NPC(50, at)
+                    kbd.definition.dropTables.createDrop(Item(11286), p, kbd, at)
+                    assertTrue(platform.agent.Fights.fetching("gaprare"), "the policy's clicks wait")
+                    var n = 0
+                    while (platform.agent.Fights.fetching("gaprare") && n++ < 100) { Agents.tick(); TestUtils.advanceTicks(1, false) }
+                    return p.inventory.getAmount(11286) - had
+                }
+                p.inventory.clear()
+                p.inventory.add(Item(Items.VIAL_229)); p.inventory.add(Item(Items.VARROCK_TELEPORT_8007, 3)); p.inventory.add(Item(Items.DEATH_RUNE_560, 2))
+                repeat(3) { p.inventory.add(Item(Items.SHARK_385)) }
+                while (p.inventory.freeSlots() > 0) p.inventory.add(Item(Items.RUNE_PLATEBODY_1127))
+                assertEquals(1, visage(), "picked up: ${p.inventory}")
+                assertEquals(0, p.inventory.getAmount(Items.VIAL_229), "the empty vial made room")
+                assertEquals(3, p.inventory.getAmount(Items.SHARK_385))
+                assertEquals(1, visage(), "a second one")
+                assertEquals(2, p.inventory.getAmount(Items.SHARK_385), "a shark eaten for it")
+                assertEquals(3, p.inventory.getAmount(Items.VARROCK_TELEPORT_8007)); assertEquals(2, p.inventory.getAmount(Items.DEATH_RUNE_560))
+                assertEquals(22, p.inventory.getAmount(Items.RUNE_PLATEBODY_1127))
+                assertTrue(s.ended == null && !s.stop, "the fight goes on: ${s.ended}")
+            }
+        } finally { platform.agent.Fights.stop("gaprare"); platform.agent.Fights.service = was; platform.agent.Fights.sessions.remove("gaprare"); platform.agent.Fights.halted.clear() }
+    }
+
+    /** A session that ends with a drop of worth on the floor says what lies where: after a death nobody stands beside it. */
+    @Test fun aFightSessionsEndSaysWhatIsLeftOnTheFloor() {
+        val was = platform.agent.Fights.service
+        val trip = java.util.concurrent.CompletableFuture<Map<String, Any?>>()
+        platform.agent.Fights.service = { _, _ -> trip }
+        try {
+            agent("gapleft").use { p ->
+                val s = platform.agent.Fights.start("gapleft", "King Black Dragon", platform.agent.Fights.Until(null, null, null, false))
+                val at = p.location
+                core.game.node.item.GroundItemManager.create(Item(Items.RUNE_PLATEBODY_1127), at, p)
+                core.game.node.item.GroundItemManager.create(Item(Items.BONES_526), at, p)
+                p.location = at.transform(0, 60, 0)
+                trip.complete(mapOf("result" to "died"))
+                assertTrue(s.ended!!.startsWith("you died; your Rune platebody x1 lies at ${at.x}, ${at.y} for about"), s.ended)
+                assertFalse("Bones" in s.ended!!)
+            }
+        } finally { platform.agent.Fights.service = was; platform.agent.Fights.sessions.remove("gapleft") }
+    }
+
     /** Where one fight at a time is allowed, the cow already on the character is fought, not the nearer one the game
      *  refuses; one that is no target is fought off and counts as no kill. */
     @Test fun aFightSessionFightsWhatIsAlreadyOnIt() {

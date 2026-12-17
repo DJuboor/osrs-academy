@@ -50,6 +50,8 @@ object BossInstances {
     const val COINS = 995
     /** Ticks an empty instance waits for its players before it ends: two minutes at 600 ms. */
     const val GRACE = 200
+    /** [GRACE] in this world's seconds. */
+    fun closes(): Int = core.tools.ticksToSeconds(GRACE)
     private const val LOGOUT = "boss-instance"
 
     /** A shared boss room: its key (the Group Finder's and platform.rl.Boss's), the fee and where the fee comes from, the
@@ -291,7 +293,12 @@ object BossInstances {
             return true
         }
         override fun leave(e: Entity, logout: Boolean): Boolean {
-            if (e is Player && !logout && of(e.properties.teleportLocation ?: e.location) == null) clearLogoutListener(e, LOGOUT)
+            if (e is Player && !logout && of(e.properties.teleportLocation ?: e.location) == null) {
+                clearLogoutListener(e, LOGOUT)
+                // a death or a teleport out: what lies in the copy goes with it
+                for (g in platform.agent.Fights.lying(e)) if (of(g.location) != null)
+                    sendMessage(e, "<col=ff0000>Your ${g.name} lies on the floor of your instance, which closes ${closes()} seconds after the last player leaves. Rejoining is free.</col>")
+            }
             return true
         }
     }
