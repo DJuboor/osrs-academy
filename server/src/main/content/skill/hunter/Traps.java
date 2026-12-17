@@ -74,7 +74,8 @@ public enum Traps {
 					return new Item[] { new Item(Items.GRENWALL_SPIKES_12539, core.tools.RandomFunction.random(18, 22)) }; // academy: 18-21 spikes a catch (the RuneScape wiki)
 				}
 			}),
-	RABBIT_SNARE(new TrapSetting(10031, new int[] { 19333 }, new int[] {}, "lay", -1, Animation.create(5208), Animation.create(9726), 27)), 
+	RABBIT_SNARE(new TrapSetting(10031, new int[] { 19333 }, new int[] {}, "lay", -1, Animation.create(5208), Animation.create(9726), 27),
+			new TrapNode(new int[] {}, 27, 144, new int[] { 19335, 19336 }, new Item[] { new Item(526), new Item(3226), new Item(10134) })), // White rabbit (WhiteRabbits)
 	IMP_BOX(new MagicBoxSetting(),
 			new TrapNode(new int[] { 708, 709, 1531 }, 71, 450, new int[] { -1, 19226 }, new Item[] { new Item(10027) })),
 	DEAD_FALL(new DeadfallSetting(),

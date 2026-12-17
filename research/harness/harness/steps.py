@@ -168,6 +168,7 @@ def click_call(entry: dict[str, Any], name_at: Any = None, item_name: Any = None
 
 
 SHOP = 620  # the shop screen
+GAMES = {"fremisles-jester", "balloon-flight"}  # puzzles on a panel of controls, whose next press quest_helper serves as it comes
 
 
 def waiting_for(step: dict[str, Any]) -> dict[str, int]:
@@ -340,6 +341,11 @@ def repeat_of(step: dict[str, Any], guide: dict[str, Any]) -> int:
     if step.get("repeat"):
         return int(step["repeat"])
     return next((int(s.get("repeat") or 0) for s in guide.get("steps") or [] if s.get("id") == step.get("id")), 0)
+
+
+def is_game(step: dict[str, Any], guide: dict[str, Any]) -> bool:
+    """Whether a step is a game on a panel of controls, as the written guide has it (quest_helper serves no puzzle's name)."""
+    return any(s.get("puzzle") in GAMES for s in guide.get("steps") or [] if s.get("id") == step.get("id"))
 
 
 def leg_dropped(attempts: int) -> bool:

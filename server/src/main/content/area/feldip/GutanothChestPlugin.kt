@@ -53,7 +53,7 @@ class GutanothChestInteractionHandler : InteractionListener {
             val reward = Rewards.values().random()
             player.sendChat(reward.message)
             when(reward.type){
-                Type.ITEM -> if(!player.inventory.add(Item(reward.id))) GroundItemManager.create(Item(reward.id),player.location)
+                Type.ITEM -> if(!player.inventory.add(Item(reward.id))) GroundItemManager.create(Item(reward.id), player)
                 Type.NPC -> {
                     val npc = NPC(reward.id)
                     npc.location = player.location

@@ -16,7 +16,6 @@ class WgsWorld : StartupListener {
     override fun startup() {
         place(W.PIT, W.PIT_SPOT, 0, 10)
         place(W.CARVED_TILE, W.BKF_BASEMENT_TILE, 0, 22)
-        place(W.HERB_PATCH, W.HERB_PATCH_SPOT, 0, 10)                       // guessed
         place(W.TABLE_SEARCHED, W.TABLE_SPOT, 0, 10, replace = W.TABLE)
         place(W.WEIGHT_STATUES[0], Location.create(2066, 4383, 1), 0, 10)    // guessed: the study, north of the stairs
         place(W.TILING, Location.create(2061, 4380, 1), 0, 22)

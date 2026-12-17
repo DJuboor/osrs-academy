@@ -90,8 +90,8 @@ public class SnakeCharmerBasket extends UseWithHandler {
                             player.getInventory().add(new Item(4605));
                             player.getInventory().add(new Item(4606));
                         } else {
-                            GroundItemManager.create(new Item(4605), player.getLocation());
-                            GroundItemManager.create(new Item(4606), player.getLocation());
+                            GroundItemManager.create(new Item(4605), player);
+                            GroundItemManager.create(new Item(4606), player);
                         }
                         npc(FacialExpression.ANNOYED, "If it means that you'll leave me alone, I would give you"," my snake charming super starter kit complete","with flute and basket.");
                     } else {

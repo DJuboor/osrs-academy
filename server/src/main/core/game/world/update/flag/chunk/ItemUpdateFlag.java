@@ -31,6 +31,11 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
 	public static final int UPDATE_AMOUNT_TYPE = 2;
 
 	/**
+	 * academy: the publish update type: its owner's alone till now, constructed for the others.
+	 */
+	public static final int PUBLISH_TYPE = 3;
+
+	/**
 	 * The ground item to update.
 	 */
 	private final GroundItem item;
@@ -68,7 +73,8 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
 
 	@Override
 	public void writeDynamic(IoBuffer buffer, Entity e) {
-		if (!isRemove() && item.droppedBy((Player) e)) {
+		// academy: told to whoever the item is there for, its owner with the rest
+		if (type == PUBLISH_TYPE ? item.droppedBy((Player) e) : !item.isShownTo((Player) e)) {
 			return;
 		}
 		write(buffer);
@@ -78,7 +84,7 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
 	public void write(IoBuffer buffer) {
 		if (isRemove()) {
 			ClearGroundItem.write(buffer, item);
-		} else if (isConstruct()) {
+		} else if (isConstruct() || type == PUBLISH_TYPE) {
 			ConstructGroundItem.write(buffer, item);
 		} else {
 			UpdateGroundItemAmount.write(buffer, item, oldAmount);

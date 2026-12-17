@@ -92,6 +92,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Extractor gun",
+        "x": 1962,
+        "y": 5148,
+        "z": 0,
         "spawned": true
       },
       "action": {
@@ -120,6 +123,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Extractor hat",
+        "x": 1962,
+        "y": 5150,
+        "z": 0,
         "spawned": true
       },
       "action": {
@@ -139,6 +145,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Extractor gun",
+        "x": 1962,
+        "y": 5148,
+        "z": 0,
         "spawned": true
       },
       "action": {
@@ -223,6 +232,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1959,
+        "y": 5154,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -278,6 +290,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Lever",
+        "x": 1953,
+        "y": 5151,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -304,6 +319,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1959,
+        "y": 5154,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -330,6 +348,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Corkscrew lever",
+        "x": 1955,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -355,6 +376,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Corkscrew lever",
+        "x": 1955,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -381,6 +405,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1953,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -408,6 +435,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Water valve",
+        "x": 1949,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -429,6 +459,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Water valve",
+        "x": 1957,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -456,6 +489,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Water valve",
+        "x": 1957,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -477,6 +513,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Water valve",
+        "x": 1949,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -504,6 +543,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1953,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -535,6 +577,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Corkscrew lever",
+        "x": 1955,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -560,6 +605,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Corkscrew lever",
+        "x": 1955,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -587,6 +635,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1953,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -616,6 +667,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Lever",
+        "x": 1953,
+        "y": 5151,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -644,6 +698,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Water valve",
+        "x": 1949,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -667,6 +724,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1953,
+        "y": 5161,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -697,6 +757,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Lever",
+        "x": 1953,
+        "y": 5151,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -754,6 +817,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1950,
+        "y": 5153,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -782,6 +848,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Lever",
+        "x": 1953,
+        "y": 5151,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -826,6 +895,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1953,
+        "y": 5148,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -856,6 +928,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1953,
+        "y": 5148,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -883,6 +958,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1955,
+        "y": 5148,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -912,6 +990,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1953,
+        "y": 5148,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -939,6 +1020,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1955,
+        "y": 5148,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -968,6 +1052,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1953,
+        "y": 5148,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -991,6 +1078,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "An old lever",
+        "x": 1955,
+        "y": 5148,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -1258,6 +1348,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Cog",
+        "x": 1959,
+        "y": 5157,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -1295,10 +1388,10 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Pin",
+        "x": 1959,
+        "y": 5157,
+        "z": 2,
         "spawned": true
-      },
-      "action": {
-        "use": "Small cog"
       },
       "expect": {
         "has": [
@@ -1310,7 +1403,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "2656": 0
         }
-      }
+      },
+      "clicks": [
+        {
+          "object": 18665,
+          "use": "Small cog"
+        }
+      ]
     },
     {
       "id": "cog-medium",
@@ -1332,10 +1431,10 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Pin",
+        "x": 1959,
+        "y": 5157,
+        "z": 2,
         "spawned": true
-      },
-      "action": {
-        "use": "Medium cog"
       },
       "expect": {
         "has": [
@@ -1347,7 +1446,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "2657": 0
         }
-      }
+      },
+      "clicks": [
+        {
+          "object": 18664,
+          "use": "Medium cog"
+        }
+      ]
     },
     {
       "id": "cog-large",
@@ -1369,10 +1474,10 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Pin",
+        "x": 1959,
+        "y": 5156,
+        "z": 2,
         "spawned": true
-      },
-      "action": {
-        "use": "Large cog"
       },
       "expect": {
         "has": [
@@ -1385,7 +1490,13 @@ The steps follow the player's actual state: each applies when its condition hold
           "2643": 0,
           "2642": 0
         }
-      }
+      },
+      "clicks": [
+        {
+          "object": 18666,
+          "use": "Large cog"
+        }
+      ]
     },
     {
       "id": "crate-small",
@@ -1407,6 +1518,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Crate",
+        "x": 1957,
+        "y": 5141,
+        "z": 3,
         "spawned": true
       },
       "action": {
@@ -1439,6 +1553,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Crates",
+        "x": 1941,
+        "y": 5158,
+        "z": 3,
         "spawned": true
       },
       "action": {
@@ -1471,6 +1588,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Crate",
+        "x": 1960,
+        "y": 5151,
+        "z": 2,
         "spawned": true
       },
       "action": {
@@ -1531,6 +1651,9 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Lever",
+        "x": 1953,
+        "y": 5151,
+        "z": 2,
         "spawned": true
       },
       "action": {

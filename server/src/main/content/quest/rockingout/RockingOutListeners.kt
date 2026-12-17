@@ -100,6 +100,7 @@ class RockingOutListeners : InteractionListener, InterfaceListener {
 
     override fun defineListeners() {
         // ===================== Rimmington Customs Office =====================
+        on(31459, IntType.SCENERY, "talk-to") { player, _ -> DialogueLabeller.open(player, CustomsSergeantDialogue(), NPC(SERGEANT)); true } // at his desk
         on(SERGEANT, IntType.NPC, "chat") { player, node -> DialogueLabeller.open(player, CustomsSergeantDialogue(), node as NPC); true }
 
         on(NOTICES, IntType.SCENERY, "read") { player, _ ->

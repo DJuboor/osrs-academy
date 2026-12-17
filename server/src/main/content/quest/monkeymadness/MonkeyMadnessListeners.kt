@@ -343,6 +343,7 @@ class MonkeyMadnessListeners : InteractionListener, LoginListener {
             runTask(player, 2) { teleport(player, BRIDGE_LANDING); sendMessage(player, "You jump off the end of the bridge and land in the shallows outside the walls.") }
             return@on true
         }
+        on(4800, IntType.SCENERY, "pick-lock") { player, _ -> sendMessage(player, "You can't pick this lock."); return@on true } // the gnomes' cell
         on(JAIL_DOOR, IntType.SCENERY, "pick-lock") { player, door ->
             if (MonkeyMadness.stage(player) < BOAT) { sendMessage(player, "The door is locked."); return@on true }
             sendMessage(player, "You pick the lock on the cell door.")

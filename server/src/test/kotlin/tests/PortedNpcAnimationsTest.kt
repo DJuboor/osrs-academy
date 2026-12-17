@@ -33,18 +33,18 @@ class PortedNpcAnimationsTest {
             "Iron dragon" to "601's dragon swings on its 634 skeleton (80f334c9c)",
         ) + listOf("Adept", "Brah", "Brave", "Cub", "Keen", "Little", "Naabe", "Naïve", "Ramokee", "Sachem", "Wise")
             .associate { "$it skinweaver" to "its attack 12537 is on a four-bone base of its own (deb23823d)" }
-    }
 
-    /** [seq]'s skeleton: the layout of its first frame's base (named by the frame file's first two bytes). */
-    private fun base(seq: Int, memo: HashMap<Int, String?>): String? = memo.getOrPut(seq) {
-        val first = AnimationDefinition.forId(seq)?.anIntArray2139?.firstOrNull() ?: return@getOrPut null
-        val f = Cache.getIndexes()[0].getFileData(first ushr 16, first and 0xffff) ?: return@getOrPut null
-        val b = Cache.getIndexes()[1].getFileData(((f[0].toInt() and 0xff) shl 8) or (f[1].toInt() and 0xff), 0) ?: return@getOrPut null
-        // its layout: each transform's type and the bones it moves (not its shadow flags or parts, which copies vary)
-        val m = b[0].toInt() and 0xff
-        var at = 1 + 5 * m // past the types, shadow flags, parts (two bytes each) and the bone counts
-        val bones = (0 until m).map { i -> val c = b[1 + 4 * m + i].toInt() and 0xff; b.copyOfRange(at, at + c).also { at += c }.joinToString(",") }
-        b.copyOfRange(1, 1 + m).joinToString(",") + "|" + bones.joinToString(";")
+        /** [seq]'s skeleton: the layout of its first frame's base (named by the frame file's first two bytes). */
+        fun base(seq: Int, memo: HashMap<Int, String?>): String? = memo.getOrPut(seq) {
+            val first = AnimationDefinition.forId(seq)?.anIntArray2139?.firstOrNull() ?: return@getOrPut null
+            val f = Cache.getIndexes()[0].getFileData(first ushr 16, first and 0xffff) ?: return@getOrPut null
+            val b = Cache.getIndexes()[1].getFileData(((f[0].toInt() and 0xff) shl 8) or (f[1].toInt() and 0xff), 0) ?: return@getOrPut null
+            // its layout: each transform's type and the bones it moves (not its shadow flags or parts, which copies vary)
+            val m = b[0].toInt() and 0xff
+            var at = 1 + 5 * m // past the types, shadow flags, parts (two bytes each) and the bone counts
+            val bones = (0 until m).map { i -> val c = b[1 + 4 * m + i].toInt() and 0xff; b.copyOfRange(at, at + c).also { at += c }.joinToString(",") }
+            b.copyOfRange(1, 1 + m).joinToString(",") + "|" + bones.joinToString(";")
+        }
     }
 
     @Test fun every_ported_npc_s_config_animations_are_made_for_its_skeleton() {

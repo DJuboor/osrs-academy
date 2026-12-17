@@ -471,7 +471,86 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 4
-      }
+      },
+      "route": [
+        {
+          "text": "Take off your weapon.",
+          "action": {
+            "item": "Rune scimitar",
+            "option": "Remove"
+          },
+          "done": {
+            "not": {
+              "worn": [
+                {
+                  "item": "Rune scimitar"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Take off your shield.",
+          "action": {
+            "item": "Rune kiteshield",
+            "option": "Remove"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "worn": [
+                    {
+                      "item": "Rune scimitar"
+                    }
+                  ]
+                },
+                {
+                  "worn": [
+                    {
+                      "item": "Rune kiteshield"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Take off your amulet.",
+          "action": {
+            "item": "Amulet of power",
+            "option": "Remove"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "worn": [
+                    {
+                      "item": "Rune scimitar"
+                    }
+                  ]
+                },
+                {
+                  "worn": [
+                    {
+                      "item": "Rune kiteshield"
+                    }
+                  ]
+                },
+                {
+                  "worn": [
+                    {
+                      "item": "Amulet of power"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "head-mourner",

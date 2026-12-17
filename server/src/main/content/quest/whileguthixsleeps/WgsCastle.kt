@@ -46,16 +46,32 @@ object WgsCastle {
     }
 
     /** The druid's juice breaks; the cutscene is the transcript's group conversation. */
+    private const val VB_COUNTER = 1537 // Betty's counter: 2 the seed on it, 3 enriched (1 is The Hand in the Sand's vial)
+    private const val VB_PATCH = 5533   // the herb patch on the castle's top floor: 1 growing, 2 ready
+
+    /** Betty's counter and the castle's herb patch, as this player has left them. */
+    fun show(p: Player) {
+        val s = Q.stage(p)
+        if (s == Q.ENRICHED_SEED) setVarbit(p, VB_COUNTER, when {
+            Q.flag(p, "seed-enriched") != 0 -> if (inInventory(p, W.ENRICHED_SEED)) 0 else 3
+            Q.flag(p, "seed-on-counter") != 0 -> 2
+            else -> 0
+        }, true)
+        setVarbit(p, VB_PATCH, when (s) { Q.RECRUIT_ONE -> 1; Q.HARVEST -> 2; else -> 0 }, true)
+    }
+
     fun lensOnCounter(p: Player) {
         if (Q.flag(p, "seed-on-counter") == 0) { sendMessage(p, "There's nothing on the counter to focus the light on."); return }
-        if (p.location != Location.create(3016, 3259, 0)) { sendMessage(p, "You need to stand in the doorway so the sunlight passes through the lens."); return }
+        if (p.location != W.BETTY_DOORWAY) { sendMessage(p, "You need to stand in the doorway so the sunlight passes through the lens."); return }
         Q.setFlag(p, "seed-enriched")
+        show(p)
         sendDialogue(p, WgsTranscript.box("$SER/Creating the enriched seed").ifEmpty { "You focus the light through the lens onto the seed." })
     }
 
     fun takeSeed(p: Player) {
         if (Q.flag(p, "seed-enriched") == 0) { sendMessage(p, "You find nothing of interest."); return }
         if (!inInventory(p, W.ENRICHED_SEED)) addItemOrDrop(p, W.ENRICHED_SEED)
+        show(p)
         sendDialogue(p, WgsTranscript.box("$SER/Taking the enriched seed").ifEmpty { "You take the enriched seed." })
     }
 

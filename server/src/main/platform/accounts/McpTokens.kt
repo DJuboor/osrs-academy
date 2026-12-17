@@ -76,7 +76,7 @@ object McpTokens {
                 c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (hash CHAR(64) NOT NULL PRIMARY KEY, account VARCHAR(12) NOT NULL, label VARCHAR(64) NOT NULL, created BIGINT NOT NULL, last_used BIGINT NOT NULL)") }
                 c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $LINKS (account VARCHAR(12) NOT NULL PRIMARY KEY, owner VARCHAR(12) NOT NULL, created BIGINT NOT NULL)") }
                 c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $GRANTS (hash CHAR(64) NOT NULL PRIMARY KEY, kind VARCHAR(8) NOT NULL, agent VARCHAR(24), parent CHAR(64))") }
-                made = connect
+                made = connect; links.clear(); cache.clear()
             }
             block(c)
         }
@@ -187,7 +187,8 @@ object McpTokens {
 
     /** The accounts linked to [owner], which its tokens also play (looked up at most once a minute). */
     fun linked(owner: String, now: Long = System.currentTimeMillis()): List<String> {
-        links[key(owner)]?.let { (list, at) -> if (now - at < CACHE_MS) return list }
+        // what is kept is this database's: one opened since is asked
+        if (made === LoginTokens.connect) links[key(owner)]?.let { (list, at) -> if (now - at < CACHE_MS) return list }
         val list = db { c ->
             c.prepareStatement("SELECT account FROM $LINKS WHERE owner = ? ORDER BY created").use { s ->
                 s.setString(1, key(owner))

@@ -257,7 +257,7 @@ class MonkeyMadnessTest {
             assertEquals(stood, p.location, "a monkey was arrested")
             val dead = comrades.first()
             assertFalse(dead.isActive)
-            assertTrue(core.game.node.item.GroundItemManager.getItems().any { it.id == Storeroom.BONES && it.location == dead.location }, "no bones where Karam struck")
+            assertTrue(core.game.node.item.GroundItemManager.get(Storeroom.BONES, dead.location, p) != null, "no bones for the player to take where Karam struck")
         }
     }
 

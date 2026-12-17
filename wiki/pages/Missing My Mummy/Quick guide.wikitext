@@ -157,7 +157,7 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Enter the pyramid's passage on the coast south of Uzer.",
           "target": {
-            "name": "Pyramid door",
+            "name": "Pyramid",
             "x": 3492,
             "y": 3023,
             "z": 0,

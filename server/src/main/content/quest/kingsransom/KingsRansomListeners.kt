@@ -328,7 +328,8 @@ class KingsRansomListeners : InteractionListener {
                 setVarbit(player, KR.VB_WINDOW, 1, true)
                 sendMessage(player, "You smash the window.")
             }
-            teleport(player, if (player.location.x >= 2749) Location.create(2747, 3577, 0) else Location.create(2749, 3577, 0))
+            // 2748 is outside: a click from there walks onto the window's own tile
+            teleport(player, if (player.location.x >= 2748) Location.create(2747, 3577, 0) else Location.create(2749, 3577, 0))
             return true
         }
 

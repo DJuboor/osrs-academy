@@ -59,4 +59,27 @@ class CutsceneTest {
             assertEquals(before + 1, closes(), "one in the same place is covered, with nothing to clear")
         }
     }
+
+    /** In the fixed frame some overlays share the main window's place: one closed or opened behind a window leaves it up, and the open one comes back as the window closes. */
+    @Test
+    fun an_overlay_behind_the_main_window_leaves_it_on_the_screen() {
+        TestUtils.getMockPlayer("overlay-behind").use { p ->
+            fun sent(opcode: Int) = core.net.packet.PacketWriteQueue.flush().let { (p.session as MockSession).getPacketsWithOpcode(opcode) }
+            val m = p.interfaceManager
+            val bank = Components.BANK_V2_MAIN_762
+            fun place(id: Int) = core.game.component.ComponentDefinition.forId(id).let { it.getWindowPaneId(false) to it.getChildId(false) }
+            val shared = core.game.component.ComponentDefinition.getDefinitions().entries
+                .first { it.value.type == core.game.component.InterfaceType.OVERLAY_B && it.value.isWalkable && it.key != Components.FADE_FROM_BLACK_170 }.key
+            assertEquals(place(bank), place(shared))
+            fun opens() = sent(155).count { it.takeLast(2) == listOf((shared shr 8).toByte(), shared.toByte()) } // the interface's id last
+            m.openOverlay(core.game.component.Component(shared))
+            m.openComponent(bank)
+            val (closes, shown) = sent(149).size to opens()
+            m.closeOverlay()
+            m.openOverlay(core.game.component.Component(shared))
+            assertEquals(closes to shown, sent(149).size to opens(), "the window stays up")
+            m.close()
+            assertEquals(shown + 1, opens(), "the overlay is back as it closes")
+        }
+    }
 }

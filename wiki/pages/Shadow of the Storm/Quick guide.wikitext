@@ -431,7 +431,13 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "action": {
         "use": "Silver bar"
-      }
+      },
+      "clicks": [
+        {
+          "interface": 438,
+          "component": 59
+        }
+      ]
     },
     {
       "id": "golem",

@@ -652,6 +652,48 @@ def test_a_container_left_open_is_searched_by_its_open_name():
     assert steps.opened_instead({"target": "Cat", "option": "Pet"}, 'Nothing named "Cat" within 15 tiles; nearby: Kitten') is None
 
 
+def test_a_door_shut_before_an_npc_is_walked_through():
+    from harness.quest import QuestRun
+
+    shut, talk = {"result": "idle", "messages": ["I can't reach that."]}, {"result": "dialogue"}
+    s = FakeSession({"interact": [shut, talk], "observe": [{"nearby": {"npcs": [{"name": "Gauss", "x": 5, "y": 6, "distance": 2}]}}],
+                     "travel_to": [{"result": "arrived"}]})
+    s.pos = (1, 6, 0)
+    assert QuestRun(s, Guide("Forgettable Tale...", "quest/forgettable-tale"), None, {}).do("interact", target="Gauss", option="Talk-to") == talk
+    assert s.made == ["interact", "observe", "travel_to", "interact"]
+    s = FakeSession({"interact": [shut], "observe": [{"nearby": {"npcs": []}}]})  # a thing, not an NPC: the next try's own walk
+    assert QuestRun(s, Guide("Forgettable Tale...", "quest/forgettable-tale"), None, {}).do("interact", target="Crate", option="Search") == shut
+
+
+def test_a_game_on_a_panel_is_played_without_leaving_it():
+    from harness.quest import QuestRun
+
+    show = {"id": "jester", "target": NPC, "action": {"option": "Talk-to"}}
+    raw = {"steps": [{"id": "jester", "puzzle": "fremisles-jester"}]}  # the written guide's: quest_helper serves no puzzle's name
+    dance = {**show, "clicks": [{"interface": 506, "component": 9, "option": "Dance"}]}
+    s = FakeSession({"quest_helper": [{"step": dance}, {"step": show}, {"step": {"id": "report"}}]})
+    QuestRun(s, Guide("The Fremennik Isles", "quest/the-fremennik-isles", raw=raw), None, {}).attempt({}, dance, steps.plan(dance), again=True)
+    assert s.made == ["quest_helper", "press_button", "quest_helper", "wait_event", "quest_helper"]
+
+
+def test_a_stone_is_pushed_from_the_side_the_server_names():
+    from harness.quest import QuestRun
+
+    step = {"id": "monoliths", "clicks": [{"action": "push", "npc": 6300, "tile": [39, 33, 0], "direction": "south", "from": [39, 34, 0]}]}
+    pushed = []
+
+    class Pusher(FakeSession):
+        def call(self, tool, /, **args):
+            pushed.extend([args] if tool == "interact" else [])
+            return super().call(tool, **args)
+
+    s = Pusher({"travel_to": [{"result": "arrived"}], "observe": [{"nearby": {"npcs": [{"name": "Small monolith", "id": 6300, "x": 39, "y": 33}]}}]})
+    s.pos = (38, 33, 0)
+    QuestRun(s, Guide("The Path of Glouphrie", "quest/the-path-of-glouphrie"), None, {}).attempt({}, step, steps.plan(step))
+    assert s.made.index("travel_to") < s.made.index("interact")
+    assert pushed == [{"target": "Small monolith (6300)", "option": "Push", "x": 39, "y": 33}]  # the stone named, not the nearest
+
+
 def test_login_is_asked_again_while_the_world_is_busy(monkeypatch):
     from harness import session as sess
 

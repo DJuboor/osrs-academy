@@ -415,13 +415,21 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "give",
-      "text": "Take the Queen's secateurs to Fairy Nuff in the hideout. They are not enough: she asks for magic essence.",
+      "id": "give-hideout",
+      "text": "Back to the hideout: at the Zanaris fairy ring dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
       "when": {
         "stage": [
           60,
           65
-        ]
+        ],
+        "not": {
+          "area": [
+            2324,
+            4420,
+            2367,
+            4468
+          ]
+        }
       },
       "route": [
         {
@@ -443,28 +451,48 @@ The steps follow the player's actual state: each applies when its condition hold
               4479
             ]
           }
-        },
-        {
-          "text": "At the fairy ring by the fountains dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
-          "target": {
-            "name": "Fairy ring",
-            "x": 2412,
-            "y": 4434,
-            "z": 0
-          },
-          "action": {
-            "option": "Use"
-          },
-          "done": {
-            "area": [
-              2324,
-              4420,
-              2367,
-              4468
-            ]
-          }
         }
       ],
+      "target": {
+        "name": "Fairy ring",
+        "x": 2412,
+        "y": 4434,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "items": [
+        {
+          "item": "Nuff's certificate",
+          "id": 9025
+        },
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "area": [
+          2324,
+          4420,
+          2367,
+          4468
+        ]
+      },
+      "puzzle": "fairytale2-rings",
+      "repeat": 60
+    },
+    {
+      "id": "give",
+      "text": "Take the Queen's secateurs to Fairy Nuff in the hideout. They are not enough: she asks for magic essence.",
+      "when": {
+        "stage": [
+          60,
+          65
+        ]
+      },
       "target": {
         "name": "Fairy Nuff",
         "x": 2355,
@@ -495,6 +523,93 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "cure-hideout",
+      "text": "Back to the hideout: at the Zanaris fairy ring dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
+      "when": {
+        "stage": 70,
+        "has": [
+          {
+            "item": "Magic essence(3)",
+            "id": 9022,
+            "alt": [
+              {
+                "item": "Magic essence(4)",
+                "id": 9021
+              },
+              {
+                "item": "Magic essence(2)",
+                "id": 9023
+              },
+              {
+                "item": "Magic essence(1)",
+                "id": 9024
+              }
+            ]
+          }
+        ],
+        "not": {
+          "area": [
+            2324,
+            4420,
+            2367,
+            4468
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
+          "target": {
+            "name": "Door",
+            "x": 3202,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2368,
+              4353,
+              2495,
+              4479
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Fairy ring",
+        "x": 2412,
+        "y": 4434,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "items": [
+        {
+          "item": "Nuff's certificate",
+          "id": 9025
+        },
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "area": [
+          2324,
+          4420,
+          2367,
+          4468
+        ]
+      },
+      "puzzle": "fairytale2-rings",
+      "repeat": 60
+    },
+    {
       "id": "cure",
       "text": "Use the magic essence (any dose) on the sleeping Fairy Queen in the hideout.",
       "when": {
@@ -520,48 +635,6 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         ]
       },
-      "route": [
-        {
-          "text": "Enter Zanaris: wield a Dramen (or Lunar) staff and open the door of the shed in Lumbridge Swamp.",
-          "target": {
-            "name": "Door",
-            "x": 3202,
-            "y": 3169,
-            "z": 0
-          },
-          "action": {
-            "option": "Open"
-          },
-          "done": {
-            "area": [
-              2368,
-              4353,
-              2495,
-              4479
-            ]
-          }
-        },
-        {
-          "text": "At the fairy ring by the fountains dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
-          "target": {
-            "name": "Fairy ring",
-            "x": 2412,
-            "y": 4434,
-            "z": 0
-          },
-          "action": {
-            "option": "Use"
-          },
-          "done": {
-            "area": [
-              2324,
-              4420,
-              2367,
-              4468
-            ]
-          }
-        }
-      ],
       "target": {
         "name": "Fairy Queen",
         "x": 2351,
@@ -753,10 +826,18 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "queen",
-      "text": "Talk to the Fairy Queen in the hideout, with a free inventory space for her lamp.",
+      "id": "queen-hideout",
+      "text": "Back to the hideout: at the Zanaris fairy ring dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
       "when": {
-        "stage": 80
+        "stage": 80,
+        "not": {
+          "area": [
+            2324,
+            4420,
+            2367,
+            4468
+          ]
+        }
       },
       "route": [
         {
@@ -778,28 +859,45 @@ The steps follow the player's actual state: each applies when its condition hold
               4479
             ]
           }
-        },
-        {
-          "text": "At the fairy ring by the fountains dial AIR, DLR, DJQ and then AJS, returning to Zanaris between each, with Nuff's certificate in your inventory.",
-          "target": {
-            "name": "Fairy ring",
-            "x": 2412,
-            "y": 4434,
-            "z": 0
-          },
-          "action": {
-            "option": "Use"
-          },
-          "done": {
-            "area": [
-              2324,
-              4420,
-              2367,
-              4468
-            ]
-          }
         }
       ],
+      "target": {
+        "name": "Fairy ring",
+        "x": 2412,
+        "y": 4434,
+        "z": 0
+      },
+      "action": {
+        "option": "Use"
+      },
+      "items": [
+        {
+          "item": "Nuff's certificate",
+          "id": 9025
+        },
+        {
+          "item": "Dramen staff",
+          "id": 772,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "area": [
+          2324,
+          4420,
+          2367,
+          4468
+        ]
+      },
+      "puzzle": "fairytale2-rings",
+      "repeat": 60
+    },
+    {
+      "id": "queen",
+      "text": "Talk to the Fairy Queen in the hideout, with a free inventory space for her lamp.",
+      "when": {
+        "stage": 80
+      },
       "target": {
         "name": "Fairy Queen",
         "x": 2353,
@@ -834,13 +932,16 @@ The steps follow the player's actual state: each applies when its condition hold
     "hideout",
     "nuff",
     "pickpocket",
+    "give-hideout",
     "give",
+    "cure-hideout",
     "cure",
     "mix",
     "mix-grind",
     "mix-powder",
     "gorak",
     "flower",
+    "queen-hideout",
     "queen"
   ],
   "differences": "Stage numbers are the quest's own varbit values (varbit 2326), with complete at 100 (the varbit reads 90); 72, 73 and 75 are not used: any magic essence wakes the Queen. Dialogue is written from the OSRS transcript's outline, not word for word. The quest starts at 20 when Martin's second answer is accepted. Goraks here do not hit through prayer or drain stats. The grotto cutscene, the Godfather's contract scroll and the certificate-on-NPC lines are not shown. The lamp is item 6543 (2,500 XP, level 30)."

@@ -1,14 +1,10 @@
 package core.game.node.item;
 
 import core.game.node.entity.player.Player;
-import core.game.world.GameWorld;
 import core.game.world.map.Location;
 import core.game.world.map.RegionChunk;
 import core.game.world.map.RegionManager;
 import core.game.world.update.flag.chunk.ItemUpdateFlag;
-import core.net.packet.PacketRepository;
-import core.net.packet.context.BuildItemContext;
-import core.net.packet.out.UpdateGroundItemAmount;
 import core.game.bots.AIRepository;
 
 import java.util.ArrayList;
@@ -75,7 +71,7 @@ public final class GroundItemManager {
 	 * @return The ground item.
 	 */
 	public static GroundItem create(GroundItem item) {
-		if (!item.getDefinition().isTradeable()) {
+		if (!item.getDefinition().isTradeable() && item.getDropperUid() != -1) { // academy: nobody's is everyone's
 			item.setRemainPrivate(true);
 		}
 		if (item.getDropper() != null && item.hasItemPlugin()) {
@@ -147,7 +143,7 @@ public final class GroundItemManager {
 		}
 		int oldAmount = g.getAmount();
 		g.setAmount(oldAmount + item.getAmount());
-		PacketRepository.send(UpdateGroundItemAmount.class, new BuildItemContext(p, g, oldAmount));
+		RegionManager.getRegionChunk(location).flag(new ItemUpdateFlag(g, ItemUpdateFlag.UPDATE_AMOUNT_TYPE, oldAmount));
 		return g;
 	}
 
@@ -174,8 +170,8 @@ public final class GroundItemManager {
 				if (!item.isRemoved()) {
 					RegionManager.getRegionChunk(item.getLocation()).remove(item);
 				}
-			} else if (!item.isRemainPrivate() && item.getDecayTime() - GameWorld.getTicks() == 100) {
-				RegionManager.getRegionChunk(item.getLocation()).flag(new ItemUpdateFlag(item, ItemUpdateFlag.CONSTRUCT_TYPE));
+			} else if (item.opens()) { // academy: whatever made it everyone's: its time (stretched by wait_scale), or one set on it as it lay
+				RegionManager.getRegionChunk(item.getLocation()).flag(new ItemUpdateFlag(item, ItemUpdateFlag.PUBLISH_TYPE));
 			}
 		}
 	}

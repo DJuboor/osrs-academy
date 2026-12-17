@@ -34,7 +34,8 @@ The steps follow the player's actual state: each applies when its condition hold
    {"item": "Insulated boots", "id": 7159},
    {"item": "Macaw pouch", "id": 12071, "alt": ["Ravenous locust pouch"], "note": "a familiar with remote view"},
    {"item": "Mith grapple", "id": 9419},
-   {"item": "Rune crossbow", "id": 9185, "note": "any crossbow"}
+   {"item": "Rune crossbow", "id": 9185, "note": "any crossbow"},
+   {"item": "Climbing boots", "id": 3105, "note": "for the way to Trollweiss Mountain"}
   ],
   "recommended": [{"item": "Shark", "id": 385, "note": "or any good food"}]
  },
@@ -51,10 +52,12 @@ The steps follow the player's actual state: each applies when its condition hold
   },
   {
    "id": "arrav",
-   "text": "Enter the cave on Trollweiss Mountain, mine through the rubble of Lamistard's tunnels (Mining 64) and climb the stairs at the far end into Zemouregal's fort. Talk to Arrav in the hall; he attacks, and speaks once three quarters of his life is gone.",
+   "text": "In climbing boots, cross the ice trolls' cave north-west of Trollheim to its crevasse and come out on Trollweiss Mountain. Enter the cave there, mine through the rubble of Lamistard's tunnels (Mining 64) and climb the stairs at the far end into Zemouregal's fort. Talk to Arrav in the hall; he attacks, and speaks once three quarters of his life is gone.",
    "when": {"stage": 10},
    "items": [{"item": "Rune pickaxe", "id": 1275, "alt": ["Bronze pickaxe", "Iron pickaxe", "Steel pickaxe", "Mithril pickaxe", "Adamant pickaxe"]}],
    "route": [
+    {"text": "Enter the cave entrance north-west of Trollheim.", "items": [{"item": "Climbing boots", "id": 3105, "worn": true}], "target": {"loc": "loc/cave-entrance-2804", "name": "Cave entrance", "x": 2820, "y": 3743, "z": 0}, "action": {"option": "Enter"}, "done": {"area": [2764, 10184, 2808, 10237, 0]}},
+    {"text": "Leave by the crevasse in the cave's north-west corner.", "target": {"loc": "loc/crevasse", "name": "Crevasse", "x": 2772, "y": 10233, "z": 0}, "action": {"option": "Enter"}, "done": {"area": [2753, 3801, 2812, 3877, 0]}},
     {"text": "Enter the cave on Trollweiss Mountain.", "target": {"name": "Cave entrance", "x": 2808, "y": 3860, "z": 0, "spawned": true}, "action": {"option": "Enter"}, "done": {"area": [2740, 10240, 2820, 10290, 0]}},
     {"text": "Mine the rubble across the tunnel.", "target": {"name": "Rubble", "x": 2776, "y": 10258, "z": 0, "spawned": true}, "action": {"option": "Mine"}},
     {"text": "Mine the rubble by the eastern bookcases.", "target": {"name": "Rubble", "x": 2803, "y": 10264, "z": 0, "spawned": true}, "action": {"option": "Mine"}},

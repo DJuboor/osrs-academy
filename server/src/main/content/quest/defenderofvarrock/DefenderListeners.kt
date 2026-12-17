@@ -266,6 +266,11 @@ class DefenderListeners : InteractionListener, LoginListener, StartupListener {
         }
 
         // --- The trail ---
+        // the bushes, trees, stumps, rocks and bones off it
+        on((26200..26206).toList().toIntArray() + (38859..38899).toList().toIntArray(), IntType.SCENERY, "inspect") { player, _ ->
+            sendMessage(player, "Nothing seems out of place here.")
+            return@on true
+        }
         on(TRAIL_OBJECTS, IntType.SCENERY, "inspect") { player, node ->
             inspect(player, node as Scenery)
             return@on true

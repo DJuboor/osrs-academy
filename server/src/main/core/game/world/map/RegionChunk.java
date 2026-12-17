@@ -10,8 +10,6 @@ import core.game.node.scenery.SceneryBuilder;
 import core.game.world.map.build.ChunkFlags;
 import core.game.world.update.ChunkDirtyListener;
 import core.game.world.update.flag.chunk.ItemUpdateFlag;
-import core.net.packet.PacketRepository;
-import core.net.packet.context.BuildItemContext;
 import core.net.packet.out.*;
 import core.game.world.map.build.DynamicRegion;
 import core.game.world.map.build.LandscapeParser;
@@ -270,31 +268,12 @@ public class RegionChunk {
 	}
 
 	/**
-	 * academy: whether [player]'s client holds the tile [l]: in the 104 by 104 scene it last built, on the plane he is on.
-	 */
-	private static boolean inScene(Player player, Location l) {
-		Location anchor = player.getPlayerFlags().getLastSceneGraph();
-		if (anchor == null) {
-			anchor = player.getLocation();
-		}
-		int x = l.getSceneX(anchor);
-		int y = l.getSceneY(anchor);
-		return l.getZ() == player.getLocation().getZ() && x >= 0 && x < 104 && y >= 0 && y < 104;
-	}
-
-	/**
-	 * Adds an item to this region.
+	 * Adds an item to this region. academy: whoever may see it is told by the chunk's update, its owner too: told by a packet
+	 * of his own, he missed one that was everyone's at once, saw one twice, or far off, as the scene moved with it on its way.
 	 * @param item The item.
 	 */
 	public void add(GroundItem item) {
 		getItems().add(item);
-		// academy: the dropper is told here even of a drop public from the start (a Daemonheim floor's): the chunk's update leaves him out
-		if (item.getDropper() != null && inScene(item.getDropper(), item.getLocation())) {
-			PacketRepository.send(ConstructGroundItem.class, new BuildItemContext(item.getDropper(), item));
-		}
-		if (item.isPrivate()) {
-			return;
-		}
 		flag(new ItemUpdateFlag(item, ItemUpdateFlag.CONSTRUCT_TYPE));
 	}
 
@@ -320,14 +299,7 @@ public class RegionChunk {
 	 * @param item The ground item.
 	 */
 	public void remove(GroundItem item) {
-		Location l = item.getLocation();
 		if (!getItems().remove(item)) { // has null guard
-			return;
-		}
-		if (item.isPrivate()) {
-			if (item.getDropper() != null && item.getDropper().isPlaying() && inScene(item.getDropper(), l)) { // academy: the whole scene his client draws, not 15 tiles of it: past them it stayed drawn
-				PacketRepository.send(ClearGroundItem.class, new BuildItemContext(item.getDropper(), item));
-			}
 			return;
 		}
 		flag(new ItemUpdateFlag(item, ItemUpdateFlag.REMOVE_TYPE));
@@ -549,7 +521,7 @@ public class RegionChunk {
 		ArrayList<GroundItem> totalItems = drawItems(items, player);
 		for (GroundItem item : totalItems) {
 			if (item != null && item.isActive() && item.getLocation() != null) {
-				if (!item.isPrivate() || item.droppedBy(player)) {
+				if (item.isShownTo(player)) {
 					ConstructGroundItem.write(buffer, item);
 					updated = true;
 				}
@@ -639,6 +611,9 @@ public class RegionChunk {
 		for (int i = 0; i < size; i++) {
 			UpdateFlag<?> flag = (UpdateFlag<?>) flagsArray[i];
 			flag.writeDynamic(buffer, player);
+		}
+		if (buffer.readableBytes() == 2) { // the chunk's place alone: another's drop
+			return null;
 		}
 		return UpdateAreaPosition.packet(buffer);
 	}

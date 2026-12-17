@@ -77,7 +77,7 @@ public class AliTheCarter extends DialoguePlugin {
                     if(player.getInventory().freeSlots() > 0) {
                         player.getInventory().add(new Item(1823));
                     } else {
-                        GroundItemManager.create(new Item(1823),player.getLocation());
+                        GroundItemManager.create(new Item(1823), player);
                     }
                     end();
                 } else {

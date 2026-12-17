@@ -31,8 +31,8 @@ class CatherbyGrappleShortcut : AbstractOneWayGrapple(){
     override fun defineListeners() {
         flagInstant()
 
-        on(Scenery.ROCKS_17042, IntType.SCENERY, "grapple"){ player, _ ->
-            if (!canGrapple(player, grappleStartLocation, 1)) {
+        on(Scenery.ROCKS_17042, IntType.SCENERY, "grapple"){ player, target ->
+            if (!canGrapple(player, grappleStartLocation, 1, target)) {
                 return@on true
             }
             grapple(player, message)

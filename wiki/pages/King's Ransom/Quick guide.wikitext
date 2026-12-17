@@ -114,37 +114,198 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "paper",
+      "text": "Break the mansion's east window, climb in and take the scrap paper by the fireplace downstairs.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3891": 0
+        },
+        "lacks": [
+          {
+            "item": "Scrap paper",
+            "id": 11681
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Break the mansion's east window and climb in.",
+          "target": {
+            "name": "Window",
+            "x": 2748,
+            "y": 3577,
+            "z": 0
+          },
+          "action": {
+            "option": "Break"
+          },
+          "done": {
+            "area": [
+              2733,
+              3573,
+              2747,
+              3583
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Scrap paper",
+        "x": 2746,
+        "y": 3580,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Scrap paper",
+            "id": 11681
+          }
+        ]
+      },
+      "note": "The window reads Window or Smashed window by what Murder Mystery left; Break is on both."
+    },
+    {
+      "id": "form",
+      "text": "Take the address form upstairs.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3890": 0
+        },
+        "lacks": [
+          {
+            "item": "Address form",
+            "id": 11680
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Break the mansion's east window and climb in.",
+          "target": {
+            "name": "Window",
+            "x": 2748,
+            "y": 3577,
+            "z": 0
+          },
+          "action": {
+            "option": "Break"
+          },
+          "done": {
+            "area": [
+              2733,
+              3573,
+              2747,
+              3583
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Address form",
+        "x": 2739,
+        "y": 3581,
+        "z": 1
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Address form",
+            "id": 11680
+          }
+        ]
+      }
+    },
+    {
+      "id": "helm",
+      "text": "Search the west bookcase upstairs for a black knight helm.",
+      "when": {
+        "stage": 10,
+        "varbit": {
+          "3892": 0
+        },
+        "lacks": [
+          {
+            "item": "Black knight helm",
+            "id": 11678
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Break the mansion's east window and climb in.",
+          "target": {
+            "name": "Window",
+            "x": 2748,
+            "y": 3577,
+            "z": 0
+          },
+          "action": {
+            "option": "Break"
+          },
+          "done": {
+            "area": [
+              2733,
+              3573,
+              2747,
+              3583
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Bookcase",
+        "x": 2738,
+        "y": 3580,
+        "z": 1
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Black knight helm",
+            "id": 11678
+          }
+        ]
+      }
+    },
+    {
       "id": "evidence",
-      "text": "Break the mansion's east window and climb in. Take the scrap paper by the fireplace downstairs (2746,3580); upstairs take the address form (2739,3581) and search the west bookcase (2738,3580) for a black knight helm. Leave by the window and show all three to the guard.",
+      "text": "Leave by the window and show the guard in the garden all three.",
       "when": {
         "stage": 10
       },
       "target": {
-        "name": "Window",
-        "x": 2748,
-        "y": 3577,
+        "name": "Guard",
+        "x": 2741,
+        "y": 3562,
         "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
       },
       "dialogue": [
         "I have proof that the Sinclairs have left.",
         "I have proof that links the Sinclairs to Camelot.",
         "I have proof of foul play."
       ],
-      "note": "The guard is at 2741,3562. Each option shows only while you hold that item. The window reads Window or Smashed window by what Murder Mystery left; Break is on both.",
+      "note": "Each option shows only while you hold that item.",
       "expect": {
         "stage": [
           15,
           100
         ]
-      },
-      "clicks": [
-        {
-          "x": 2748,
-          "y": 3577,
-          "z": 0,
-          "option": "Break"
-        }
-      ]
+      }
     },
     {
       "id": "gossip",
@@ -498,6 +659,9 @@ The steps follow the player's actual state: each applies when its condition hold
   "order": [
     "start",
     "guard",
+    "paper",
+    "form",
+    "helm",
     "evidence",
     "gossip",
     "anna",

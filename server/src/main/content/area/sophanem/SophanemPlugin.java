@@ -30,6 +30,8 @@ public class SophanemPlugin extends OptionHandler {
 		SceneryDefinition.forId(20275).getHandlers().put("option:climb-down", this);
 		SceneryDefinition.forId(20391).getHandlers().put("option:open", this);
 		SceneryDefinition.forId(28514).getHandlers().put("option:open", this);
+		SceneryDefinition.forId(20391).getHandlers().put("option:use-quickly", this);
+		SceneryDefinition.forId(28514).getHandlers().put("option:use-quickly", this);
 		SceneryDefinition.forId(20341).getHandlers().put("option:open", this);
 		return this;
 	}
@@ -47,6 +49,10 @@ public class SophanemPlugin extends OptionHandler {
 		case 20391:
 		case 28514:
 			if (!hasRequirement(player, Quests.ICTHLARINS_LITTLE_HELPER)) {
+				break;
+			}
+			if (option.equals("use-quickly")) {
+				ContentAPIKt.handleAutowalkDoor(player, (Scenery) node);
 				break;
 			}
 			ContentAPIKt.handleDoor(player, (Scenery) node);
