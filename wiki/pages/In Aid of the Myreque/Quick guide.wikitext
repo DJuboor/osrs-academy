@@ -75,7 +75,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Raw mackerel",
         "id": 353,
         "count": 10,
-        "note": "or 10 snails: Aurel says which"
+        "note": "Aurel asks for these or for 10 snails: he says which"
+      },
+      {
+        "item": "Thin snail",
+        "id": 3363,
+        "count": 10,
+        "note": "only if Aurel asks for snails; lean and fat ones do too"
       },
       {
         "item": "Steel bar",
@@ -451,27 +457,75 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "roof",
-      "text": "Climb the ladder on the store's south wall and Search the broken roof with a hammer, 3 planks and 12 nails.",
+      "text": "Climb the ladder on the store's south wall and search the broken roof, with a hammer, 3 planks and 12 nails.",
       "when": {
         "stage": 24
       },
       "target": {
-        "loc": "loc/ladder",
-        "name": "Ladder",
-        "x": 3513,
-        "y": 3238,
-        "z": 0
+        "name": "Broken Roof",
+        "x": 3515,
+        "y": 3240,
+        "z": 2,
+        "spawned": true
       },
       "action": {
-        "option": "Climb-up"
+        "option": "Search"
       },
       "dialogue": [
         "Yes."
       ],
-      "note": "The Broken Roof is at 3515,3240 on the roof.",
       "expect": {
         "stage": 30
-      }
+      },
+      "route": [
+        {
+          "text": "Climb the ladder on the store's south wall.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 3513,
+            "y": 3238,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3505,
+              3230,
+              3525,
+              3250,
+              2
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 3
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 12,
+          "alt": [
+            "Bronze nails",
+            "Iron nails",
+            "Black nails",
+            "Mithril nails",
+            "Adamantite nails",
+            "Rune nails"
+          ],
+          "note": "any nails"
+        }
+      ]
     },
     {
       "id": "store-wall",
@@ -495,7 +549,32 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 32
-      }
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 3
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 12,
+          "alt": [
+            "Bronze nails",
+            "Iron nails",
+            "Black nails",
+            "Mithril nails",
+            "Adamantite nails",
+            "Rune nails"
+          ],
+          "note": "any nails"
+        }
+      ]
     },
     {
       "id": "stock",
@@ -521,8 +600,150 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "crate-axes",
+      "text": "Use 10 bronze axes on the crate.",
+      "when": {
+        "stage": 33,
+        "attribute": {
+          "/save:inaid:crate-axes": [
+            0,
+            9
+          ]
+        }
+      },
+      "action": {
+        "use": "Bronze axe",
+        "on": "Crate"
+      },
+      "items": [
+        {
+          "item": "Crate",
+          "id": 7630
+        },
+        {
+          "item": "Bronze axe",
+          "id": 1351
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:inaid:crate-axes": 10
+        }
+      },
+      "dialogue": [
+        "Yes, I'll fill the crate."
+      ]
+    },
+    {
+      "id": "crate-boxes",
+      "text": "Use 3 tinderboxes on the crate.",
+      "when": {
+        "stage": 33,
+        "attribute": {
+          "/save:inaid:crate-boxes": [
+            0,
+            2
+          ]
+        }
+      },
+      "action": {
+        "use": "Tinderbox",
+        "on": "Crate"
+      },
+      "items": [
+        {
+          "item": "Crate",
+          "id": 7630
+        },
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:inaid:crate-boxes": 3
+        }
+      },
+      "dialogue": [
+        "Yes, I'll fill the crate."
+      ]
+    },
+    {
+      "id": "crate-mackerel",
+      "text": "Aurel wants mackerel: use 10 raw mackerel on the crate.",
+      "when": {
+        "stage": 33,
+        "attribute": {
+          "/save:inaid:crate-fish": [
+            0,
+            9
+          ],
+          "/save:inaid:crate-food": 1
+        }
+      },
+      "action": {
+        "use": "Raw mackerel",
+        "on": "Crate"
+      },
+      "items": [
+        {
+          "item": "Crate",
+          "id": 7630
+        },
+        {
+          "item": "Raw mackerel",
+          "id": 353
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:inaid:crate-fish": 10
+        }
+      },
+      "dialogue": [
+        "Yes, I'll fill the crate."
+      ]
+    },
+    {
+      "id": "crate-snails",
+      "text": "Aurel wants snails: use 10 snails on the crate (thin, lean or fat).",
+      "when": {
+        "stage": 33,
+        "attribute": {
+          "/save:inaid:crate-fish": [
+            0,
+            9
+          ],
+          "/save:inaid:crate-food": 2
+        }
+      },
+      "action": {
+        "use": "Thin snail",
+        "on": "Crate"
+      },
+      "items": [
+        {
+          "item": "Crate",
+          "id": 7630
+        },
+        {
+          "item": "Thin snail",
+          "id": 3363
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:inaid:crate-fish": 10
+        }
+      },
+      "dialogue": [
+        "Yes, I'll fill the crate."
+      ]
+    },
+    {
       "id": "fill-crate",
-      "text": "Use 10 bronze axes, 3 tinderboxes and the 10 mackerel or snails on the crate, then talk to Aurel with it.",
+      "text": "Take the full crate to Aurel.",
       "when": {
         "stage": 33
       },
@@ -539,7 +760,13 @@ The steps follow the player's actual state: each applies when its condition hold
       "note": "Use each item on the crate and choose 'Yes, I'll fill the crate.' Unnoted items only.",
       "expect": {
         "stage": 34
-      }
+      },
+      "items": [
+        {
+          "item": "Crate",
+          "id": 7630
+        }
+      ]
     },
     {
       "id": "booth",
@@ -563,7 +790,36 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 36
-      }
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Swamp paste",
+          "id": 1941
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 2
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 8,
+          "alt": [
+            "Bronze nails",
+            "Iron nails",
+            "Black nails",
+            "Mithril nails",
+            "Adamantite nails",
+            "Rune nails"
+          ],
+          "note": "any nails"
+        }
+      ]
     },
     {
       "id": "bank-wall",
@@ -587,7 +843,32 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 38
-      }
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 3
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 12,
+          "alt": [
+            "Bronze nails",
+            "Iron nails",
+            "Black nails",
+            "Mithril nails",
+            "Adamantite nails",
+            "Rune nails"
+          ],
+          "note": "any nails"
+        }
+      ]
     },
     {
       "id": "cornelius",
@@ -658,7 +939,18 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 42
-      }
+      },
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Steel bar",
+          "id": 2353,
+          "count": 2
+        }
+      ]
     },
     {
       "id": "coal",
@@ -682,7 +974,13 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 44
-      }
+      },
+      "items": [
+        {
+          "item": "Coal",
+          "id": 453
+        }
+      ]
     },
     {
       "id": "light",
@@ -709,7 +1007,13 @@ The steps follow the player's actual state: each applies when its condition hold
           46,
           100
         ]
-      }
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590
+        }
+      ]
     },
     {
       "id": "tithe",
