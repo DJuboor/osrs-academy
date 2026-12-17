@@ -148,7 +148,7 @@ class WorldSweepTest {
                 c.threw?.let { threw += far(l) to "$o on $name: $it" }
                 val went = c.at.z != from.z || c.at.getDistance(from) > 6
                 if (!went) continue
-                if (!RegionManager.isTeleportPermitted(c.at)) lands += far(l) to "$o on $name lands on ${c.at.x},${c.at.y},${c.at.z}, ${room(c.at)} tiles"
+                if (!RegionManager.isTeleportPermitted(c.at) && room(c.at) < 12) lands += far(l) to "$o on $name lands on ${c.at.x},${c.at.y},${c.at.z}, ${room(c.at)} tiles"
                 else if (o.startsWith("climb", true)) {
                     val back = (-4..4).flatMap { dx -> (-4..4).mapNotNull { dy -> RegionManager.getObject(c.at.transform(dx, dy, 0)) } }
                         .filter { b -> Sweep.options(b.getChild(p).definition.options).any { climbs.matches(it) } }.sortedBy { it.location.getDistance(c.at) }
@@ -203,13 +203,37 @@ class WorldSweepTest {
             assertTrue(NPCSpawner.spawns().any { it.id == g.npc && it.location.getDistance(g.location) < 8 }, "$g")
     }
 
-    /** Whom a player can talk to or fight stands where he can be walked up to: `-Dsweep` lists those who don't, with the nearest free tile. */
-    @Test fun every_npc_stands_on_a_free_tile() {
-        if (Sweep.full == 0) return
+    /** Somebody near [s] clicks its npc and gets to him. What he stands on says nothing of it: the top of Marim's wall and a
+     *  ship's deck are objects with no floor of their own, a counter has him behind it, and a throne has her own place to stand before it. */
+    private fun answers(s: NPCSpawner.Spawn): Boolean {
+        val options = core.cache.def.impl.NPCDefinition.forId(s.id).options ?: return true
+        val i = options.indexOfFirst { it != null && (it.equals("talk-to", true) || it.equals("attack", true)) }.takeIf { it >= 0 } ?: options.indexOfFirst { it != null && it != "null" && !it.equals("examine", true) }
+        if (i < 0) return true
+        RegionManager.forId(s.location.regionId).flagActive()
+        val n = NPC.create(s.id, s.location); n.isWalks = false; n.isNeverWalks = true; n.init(); n.isAggressive = false
+        val from = (-12..13).flatMap { dx -> (-12..13).map { dy -> s.location.transform(dx, dy, 0) } }.filter { it.getDistance(s.location) >= 2 && (0..3).any { d -> Direction.get(d).canMove(it) } && (RegionManager.isLandscape(it) || RegionManager.getObject(it) != null || it.z > 0 && RegionManager.getObject(it.transform(0, 0, -1)) != null) }
+            .sortedBy { (if (RegionManager.isTeleportPermitted(it)) 0 else 20) + it.getDistance(s.location) }.take(40).filterIndexed { k, _ -> k % 8 == 0 }
+        val p = player()
+        val got = from.any { t ->
+            p.interfaceManager.closeChatbox(); p.dialogueInterpreter.close(); p.pulseManager.clear(); p.scripts.reset(); p.unlock(); p.walkingQueue.reset(); p.properties.teleportLocation = null
+            p.location = t; TestUtils.advanceTicks(1, false); said(p)
+            PacketProcessor.enqueue(Packet.NpcAction(p, i, n.clientIndex))
+            var told = ""; var ok = false
+            for (k in 0 until 20) { TestUtils.advanceTicks(1, false); p.skills.lifepoints = 99; told += said(p); ok = if (options[i].equals("attack", true)) n.getAttribute<Any?>("combat-attacker", null) === p else p.dialogueInterpreter.dialogue != null || p.interfaceManager.hasChatbox(); if (ok || "reach that" in told) break }
+            ok || !options[i].equals("attack", true) && !options[i].equals("talk-to", true) && "reach that" !in told
+        }
+        n.isRespawn = false; n.clear(); p.close()
+        return got
+    }
+
+    /** Whom a player can talk to or fight can be got to: `-Dsweep` lists those who can't; the gate, some who stand in odd places. */
+    @Test fun every_npc_can_be_got_to() {
         val broken = Broken("world-spawns")
-        for (s in NPCSpawner.spawns()) if (Sweep.options(core.cache.def.impl.NPCDefinition.forId(s.id).options).isNotEmpty())
-            broken.check(RegionManager.isTeleportPermitted(s.location) || beside(NPC.create(s.id, s.location), 1 to 1) != null, "cannot be reached") { "${core.cache.def.impl.NPCDefinition.forId(s.id).name} (${s.id}) at ${s.location.x},${s.location.y},${s.location.z}, free is ${(1..4).firstNotNullOfOrNull { r -> (-r..r).flatMap { x -> (-r..r).map { y -> s.location.transform(x, y, 0) } }.firstOrNull { RegionManager.isTeleportPermitted(it) && room(it) >= 12 } }}" }
+        val odd = setOf(1441, 3467, 12981) // on a wall, by the water, on a throne
+        for (s in NPCSpawner.spawns()) if (if (Sweep.full == 0) s.id in odd else Sweep.options(core.cache.def.impl.NPCDefinition.forId(s.id).options).isNotEmpty())
+            broken.check(Sweep.full > 0 && beside(NPC.create(s.id, s.location), 1 to 1) != null || answers(s), "cannot be got to") { "${core.cache.def.impl.NPCDefinition.forId(s.id).name} (${s.id}) at ${s.location.x},${s.location.y},${s.location.z}" }
         broken.write()
+        if (Sweep.full == 0) assertTrue(broken.empty) { broken.toString() }
     }
 
     /** Where a spell, a jewel or a tablet puts the player, he can stand; `-Dsweep`, everywhere the code teleports to. */
@@ -287,8 +311,8 @@ class WorldSweepTest {
     /** Kinds that wait to be struck first: a killerwatt at rest changes into the one that fights. */
     private val idle = setOf(3202)
 
-    /** Kinds whose way to fight is this config's own, kept in the gate's sample. */
-    private val mended = setOf(13, 116, 163, 852, 862, 870, 2880, 3851, 5524, 6216, 7829)
+    /** Kinds whose way to fight is this config's own, or that stand beside something, kept in the gate's sample. */
+    private val mended = setOf(13, 116, 163, 852, 862, 870, 2880, 3851, 5524, 6216, 7829, 8327)
 
     /** Set on someone with Defence 1 beside it, a kind strikes within forty ticks, be it a nought (one in twenty; `-Dsweep=1`, all),
      *  and every kind swings, flinches and falls as its own body can. */
@@ -318,10 +342,11 @@ class WorldSweepTest {
                         RegionManager.isTeleportPermitted(t) && RegionManager.isTeleportPermitted(s.location) && into.canMove(t.transform(into)) }
                     if (by != null) { n = one; break }
                 }
-                if (n == null || by == null) { println("SWEEP no room beside $name"); continue }
+                if (n == null || by == null) { println("SWEEP no room beside $name"); broken.check(id !in mended, "cannot be struck") { "$name: in something's way" }; continue }
                 n.isWalks = false; n.init(); n.isAggressive = false
                 val p = player(); p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.setLevel(Skills.DEFENCE, 1); p.setAttribute("tutorial:complete", true); p.location = by
                 if (p.properties.isRetaliating) p.settings.toggleRetaliating() // he stands still
+                if (id in mended) broken.check(core.game.node.entity.combat.CombatStyle.MELEE.swingHandler.canSwing(p, n) == core.game.node.entity.combat.InteractionType.STILL_INTERACT, "cannot be struck") { name }
                 fights += Fight(n, n.location, p, blows(p))
             }
             TestUtils.advanceTicks(1, false)

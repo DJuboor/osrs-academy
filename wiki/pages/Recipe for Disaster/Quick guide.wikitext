@@ -6614,7 +6614,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "skrach-coast",
-      "text": "Talk to Rantz down by the watery place south-east of his cave (2659,2962) and choose \"Ok, here I am...I guess this is the watery place? What now?\": he kicks the old dead tree over for a boat.",
+      "text": "Talk to Rantz down by the watery place south-east of his cave (2651,2962) and choose \"Ok, here I am...I guess this is the watery place? What now?\": he kicks the old dead tree over for a boat.",
       "when": {
         "stage": 30,
         "attribute": {
@@ -6624,7 +6624,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/rantz",
         "name": "Rantz",
-        "x": 2659,
+        "x": 2651,
         "y": 2962,
         "z": 0
       },

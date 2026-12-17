@@ -62,6 +62,9 @@ class TokTzKetDillListeners : InteractionListener {
         val GUIDE_SHELF: Location = Location.create(3207, 3492, 0)
 
         val MINE_DOOR: Location = Location.create(2526, 5181, 0)
+        /** The TzHaar mine, the closed ring of caves to the north-east with the obsidian walls: its own mouth, and the tile before it. */
+        val MINE_EXIT: Location = Location.create(2542, 5190, 0)
+        val MINE_IN: Location = Location.create(2543, 5192, 0)
         val CORRIDOR_SOUTH: Location = Location.create(2509, 5181, 0)
         val CORRIDOR_NORTH: Location = Location.create(2508, 5191, 0)
         val LAIR_DOOR: Location = Location.create(2508, 5215, 0)
@@ -81,10 +84,11 @@ class TokTzKetDillListeners : InteractionListener {
                         sendNPCDialogue(player, KET_ROK, "No. Ket-Grol has not said JalYt may enter.", FacialExpression.ANGRY) // not in the transcript
                         return true
                     }
-                    teleport(player, if (player.location.y < at.y) Location.create(2527, 5184, 0) else Location.create(2527, 5180, 0))
+                    teleport(player, MINE_IN)
                 }
-                at == CORRIDOR_SOUTH -> teleport(player, if (player.location.y < at.y) Location.create(2510, 5183, 0) else Location.create(2510, 5180, 0))
-                at == CORRIDOR_NORTH -> teleport(player, if (player.location.y < at.y) Location.create(2509, 5193, 0) else Location.create(2509, 5190, 0))
+                at == MINE_EXIT -> teleport(player, Location.create(2527, 5180, 0))
+                at == CORRIDOR_SOUTH -> teleport(player, Location.create(2509, 5193, 0))
+                at == CORRIDOR_NORTH -> teleport(player, Location.create(2510, 5180, 0))
                 at == LAIR_DOOR -> {
                     val stage = stage(player)
                     when {

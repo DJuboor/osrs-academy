@@ -154,9 +154,12 @@ class WhileGuthixSleepsTest {
             WgsBase.weightOnStatue(p, W.WEIGHT_1)
             WgsBase.weightOnStatue(p, W.WEIGHT_2)
             assertEquals(0, WgsBase.statueNeeds(p))
-            p.location = Location.create(2075, 4378, 1)
-            WgsBase.officeDoor(p)
+            p.location = W.OFFICE_IN
+            WgsBase.officeDoor(p); TestUtils.advanceTicks(2, false)
             assertEquals(0, Q.flag(p, "fails"))
+            assertEquals(W.OFFICE_OUT, p.location)
+            WgsBase.officeDoor(p); TestUtils.advanceTicks(2, false)
+            assertEquals(W.OFFICE_OUT, p.location, "shut from that side until the quest is done")
         }
     }
 
