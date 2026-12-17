@@ -867,6 +867,36 @@ def test_hands_the_game_wants_free_are_freed():
     assert s.made == ["observe", "inventory_option", "inventory_option"] and run.sheathed == ["Rune scimitar", "Rune kiteshield"]
 
 
+def test_a_fight_wakes_to_eat_whatever_food_is_carried():
+    from harness.quest import FIGHT_ROUNDS, QuestRun
+
+    # Given a long fight with sharks and no lobsters (Bork), Then each wait ends at half hitpoints, a shark is eaten, and
+    # the bites spend none of the fight's rounds
+    class Fight(FakeSession):
+        sharks, waits = 20, []
+
+        def call(self, tool, /, **args):
+            self.made.append(tool)
+            if tool == "wait_event":
+                self.waits.append(args)
+                if self.sharks == 0:
+                    self.status = {**self.status, "busy": []}
+                    return {"reason": "event", "events": [{"kind": "kill"}]}
+                self.status = {**self.status, "hitpoints": 45}
+                return {"reason": "condition"}
+            if tool == "inventory_option" and args["item"] == "Shark" and self.sharks:
+                self.sharks -= 1
+                self.status = {**self.status, "hitpoints": self.status["hitpoints"] + 20}
+                return {"result": "idle"}
+            return {"error": "no such item"} if tool == "inventory_option" else {}
+
+    s = Fight({})
+    s.status = {"hitpoints": 99, "maxHitpoints": 99, "busy": ["combat"]}
+    run = QuestRun(s, Guide("The Hunt for Surok", "miniquest/the-hunt-for-surok"), None, {})
+    run.fight(steps.plan({"action": {"option": "Attack"}, "target": {"name": "Bork", "x": 1, "y": 2}}), {})
+    assert s.sharks == 0 and len(s.waits) == 21 > FIGHT_ROUNDS and s.waits[0]["until"] == {"hitpoints_at_most": 49}
+
+
 def test_a_full_pack_drops_a_lobster_of_the_harness_food():
     from harness.quest import QuestRun
 
