@@ -94,6 +94,16 @@ class DungeonPlayTest {
         for ((id, _) in hydras) assertEquals(0, NPCDefinition.forId(id).getConfiguration<Int>(core.game.system.config.NPCConfigParser.PROJECTILE_HEIGHT, 42), "hydra $id")
     }
 
+    @Test fun a_floors_monsters_sound_as_their_surface_kinds_do() = with("sounds", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
+        val room = d.layout.start
+        for ((name, attack) in listOf("Giant rat" to org.rs09.consts.Sounds.ANGER_RAT_ATTACK_703, "Hydra" to org.rs09.consts.Sounds.BIG_SEASNAKE_ATTACK_791)) {
+            val m = DungeonMonster(Monsters.byName.getValue(name).first().first, d.map.tile(room, 8, 8), d, room).also { it.init() }
+            assertEquals(attack, m.getAudio(0)?.id, name)
+            for (i in 1..2) assertNotNull(m.getAudio(i), "$name $i")
+            m.clear()
+        }
+    }
+
     @Test fun the_floors_tools_go_in_the_pack() = with("tools", DungeonSettings(1, 3, DungeonSize.SMALL, 1)) { (p), _ ->
         val pick = Supplies.byName.getValue("Novite pickaxe")
         assertFalse(inEquipment(p, pick), "a pickaxe in hand for a weapon")

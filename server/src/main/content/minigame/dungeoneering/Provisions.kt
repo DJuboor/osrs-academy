@@ -321,6 +321,7 @@ class ProvisionListeners : InteractionListener {
             if (!removeItem(p, Item(item.id, 1))) return@on true
             delayClock(p, Clocks.NEXT_EAT, 3); delayAttack(p, 3)
             animate(p, Provisions.EAT_ANIM)
+            playAudio(p, org.rs09.consts.Sounds.EAT_2393) // the surface's eating sound (core.game.consumable.Food)
             heal(p, Provisions.HEALS[item.id]!! + DgFamiliars.foodBonus(p))
             sendMessage(p, "You eat the ${item.name.lowercase()}.")
             DaemonheimTasks.ate(p, item.id)
@@ -336,6 +337,7 @@ class ProvisionListeners : InteractionListener {
             if (!removeItem(p, Item(item.id, 1))) return@on true
             delayClock(p, Clocks.NEXT_DRINK, 3)
             animate(p, Provisions.DRINK_ANIM)
+            playAudio(p, org.rs09.consts.Sounds.LIQUID_2401) // the surface's drinking sound (core.game.consumable.Potion)
             Brews.drink(p, item.id)
             addItem(p, Dg.obj(Provisions.VIAL))
             sendMessage(p, "You drink the ${item.name.lowercase()}.")

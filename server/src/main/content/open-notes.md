@@ -176,6 +176,13 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - Graardor and K'ril walk in for their melee while out of reach, the slam or magic still going out on the way
   (not standing still to cast); a frozen general stands and still rolls it.
 
+## minigame/dungeoneering: monster sounds (MonsterSounds.kt)
+
+- 601's floor npcs have no combat sounds in this cache. Surface kinds (rats, spiders, dragons, demons, skeletons) take
+  their surface npc configs' sounds; Daemonheim's own creatures and every boss take a chosen stand-in, the nearest
+  surface creature's (hydra: big sea snake; brute: zogre; seeker and Hope devourer: abyssal; golem-like bosses: golem).
+  No 2010 source for their own sounds was read.
+
 ## minigame/dungeoneering: the blood necklace and the Sagittarian gear
 
 - Dungeon drops (DungeonDrops.kt) give out the longbow (Sagittare), the blood necklace (Edimmu) and the seeker's
