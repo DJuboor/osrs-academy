@@ -250,6 +250,15 @@ def test_dismiss_records_why_on_the_public_host(tmp_path, monkeypatch, capsys):
             bugs.main(args)
 
 
+def test_dismissing_a_report_from_discord_answers_in_its_thread(monkeypatch):
+    sent = []
+    monkeypatch.setattr(bugs, "public_host", lambda *cmd, stdin=None: sent.append((cmd[0], stdin)) or "")
+    monkeypatch.setattr(bugs, "outbox_report", lambda id: ("", {"id": id, "world": "discord"}))
+    for why, outcome in (("already fixed: the door opens", "fixed"), ("the source game does this too", "no"), ("duplicate of the door report", "none")):
+        bugs.dismiss("20261208-120500-bob", why)
+        assert sent[-1][0].endswith(f"discord.py answer 20261208-120500-bob {outcome}") and sent[-1][1] == why
+
+
 def test_nothing_of_a_report_goes_to_a_repository_that_is_public(tmp_path, monkeypatch):
     # Given a checkout whose repository is public (the open-source one): its issues and branches are anyone's to read
     import pytest
