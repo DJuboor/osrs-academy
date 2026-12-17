@@ -12,11 +12,18 @@ import core.game.interaction.IntType
 
 class DoughMakingListener : InteractionListener {
     companion object {
-        private val FULL_WATER_CONTAINERS_TO_EMPTY_CONTAINERS = hashMapOf(
+        internal val FULL_WATER_CONTAINERS_TO_EMPTY_CONTAINERS = hashMapOf(
             Items.BUCKET_OF_WATER_1929 to Items.BUCKET_1925,
             Items.BOWL_OF_WATER_1921 to Items.BOWL_1923,
             Items.JUG_OF_WATER_1937 to Items.JUG_1935
         )
+    }
+
+    internal enum class DoughProduct(val itemId: Int, val itemName: String, val requiredCookingLevel: Int) {
+        BREAD_DOUGH(Items.BREAD_DOUGH_2307, getItemName(Items.BREAD_DOUGH_2307), 1),
+        PASTRY_DOUGH(Items.PASTRY_DOUGH_1953, getItemName(Items.PASTRY_DOUGH_1953), 1),
+        PIZZA_DOUGH(Items.PIZZA_BASE_2283, getItemName(Items.PIZZA_BASE_2283), 35),
+        PITTA_DOUGH(Items.PITTA_DOUGH_1863, getItemName(Items.PITTA_DOUGH_1863), 58),
     }
 
     override fun defineListeners() {
@@ -43,13 +50,6 @@ class DoughMakingListener : InteractionListener {
         companion object {
             private const val STAGE_PRESENT_OPTIONS = 0
             private const val STAGE_PROCESS_OPTION = 1
-
-            private enum class DoughProduct(val itemId: Int, val itemName: String, val requiredCookingLevel: Int) {
-                BREAD_DOUGH(Items.BREAD_DOUGH_2307, getItemName(Items.BREAD_DOUGH_2307), 1),
-                PASTRY_DOUGH(Items.PASTRY_DOUGH_1953, getItemName(Items.PASTRY_DOUGH_1953), 1),
-                PIZZA_DOUGH(Items.PIZZA_BASE_2283, getItemName(Items.PIZZA_BASE_2283), 35),
-                PITTA_DOUGH(Items.PITTA_DOUGH_1863, getItemName(Items.PITTA_DOUGH_1863), 58),
-            }
         }
 
         override fun handle(componentID: Int, buttonID: Int) {

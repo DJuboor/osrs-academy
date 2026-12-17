@@ -47,7 +47,6 @@ import kotlin.math.min
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) class EconomyLoopsTest {
     companion object {
-        private const val DB = "economy_loops_test.db"
         private const val GE = "economy_loops_ge/"
         /** The level from which a recipe may beat its [cap]. */
         const val HIGH_LEVEL = ValueChain.HIGH_LEVEL
@@ -55,144 +54,269 @@ import kotlin.math.min
             TestUtils.preTestSetup()
             ClassScanner.scanClasspath(); ClassScanner.loadPureInterfaces(); ClassScanner.loadSideEffectfulPlugins()
             if (Shops.shopsById.isEmpty()) Shops().startup()
-            File(DB).delete(); GEDB.init(DB)
-            File(GE).deleteRecursively(); core.ServerConstants.GRAND_EXCHANGE_DATA_PATH = GE
-            Preset.apply(Toml().read("[world]\npreset = \"express\""))
-            // GrandExchange.startup's steps on a new Express world
-            platform.market.Values.apply(); content.skill.herblore.Overload.price(); platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
-            BotMarket.correctOutliers()
-            Classes.valuesChanged()
         }
-        @AfterAll @JvmStatic fun cleanup() { File(DB).delete(); File(GE).deleteRecursively() }
+        private val worlds = HashMap<String, World>()
+        private fun db(preset: String) = File("economy_loops_test_$preset.db")
+        /** A new world of [preset], its exchange's database its own, put in place of the last one asked for: GrandExchange.startup's steps. */
+        private fun world(preset: String): World {
+            val new = preset !in worlds
+            if (new) { db(preset).delete(); File(GE).deleteRecursively(); core.ServerConstants.GRAND_EXCHANGE_DATA_PATH = GE }
+            GEDB.init(db(preset).path)
+            Preset.apply(Toml().read("[world]\npreset = \"$preset\""))
+            if (new) {
+                platform.market.Values.apply(); content.skill.herblore.Overload.price(); platform.market.Values.ensureGuides(); platform.market.Values.resetGuides()
+                BotMarket.correctOutliers()
+            }
+            Classes.valuesChanged()
+            return worlds.getOrPut(preset) { World(preset) }
+        }
+        @AfterAll @JvmStatic fun cleanup() { worlds.keys.forEach { db(it).delete() }; File(GE).deleteRecursively() }
     }
 
     /** [amount] of item [id]: a spell's runes count at the share a cast uses up, a fraction. */
     data class Stack(val id: Int, val amount: Double)
     class Recipe(val name: String, val inputs: List<Stack>, val outputs: List<Stack>, val ticks: Double, val level: Int, val skill: Int)
 
-    /**
-     * The most a recipe of [skill] at [level] may earn an hour: the guide's best method of that skill at that level or
-     * under (its lowest, under them all), times the world's batch and its ticks' speed over OSRS's 600 ms (an action
-     * makes a batch, and the world takes that many more actions an hour). A skill the guide has no method of
-     * (Summoning, Prayer) is held to the best of the others at that level.
-     */
-    private fun cap(skill: Int, level: Int): Double = rate(skill, level) * maxOf(1, Batching.batch) * 600.0 / Preset.long("tick_ms")
-    private fun rate(skill: Int, level: Int): Double = ValueChain.rate(skill, level)
-
-    private val ticksPerHour = 3_600_000.0 / Preset.long("tick_ms")
-
-    private fun def(id: Int) = ItemDefinition.forId(id)
-    private fun name(id: Int) = "${def(id)?.name} ($id)"
-
-    /** Every coin shop a player can open, and what each sells and pays: the prices a player meets at full stock, no diary worn. */
-    private val open by lazy { Shops.shopsById.filter { (id, s) -> s.currency == Items.COINS_995 && id !in Classes.UNOPENED_SHOPS }.values.toList() }
-    private val buyer by lazy { TestUtils.getMockPlayer("economy-loops") }
-    private fun sells(shop: Shop, slot: Int): Int {
-        buyer.setAttribute("shop-cont", shop.getContainer(buyer))
-        return shop.getBuyPrice(buyer, slot).amount
-    }
-    /** The least any coin shop sells one for, by item. */
-    private val shopSells: Map<Int, Int> by lazy {
-        val out = HashMap<Int, Int>()
-        for (shop in open) for ((slot, si) in shop.stock.withIndex()) {
-            if (si.amount < 1) continue
-            val p = sells(shop, slot).takeIf { it > 0 } ?: continue
-            out[si.itemId] = min(out[si.itemId] ?: p, p)
-        }
-        out
-    }
-    /** How many an hour the coin shops sell of an item: each one's stock, and what it restocks in an hour (one every restock rate's ticks). */
-    private val shopSupply: Map<Int, Double> by lazy {
-        val out = HashMap<Int, Double>()
-        for (shop in open) for (si in shop.stock) if (si.amount > 0)
-            out[si.itemId] = (out[si.itemId] ?: 0.0) + si.amount + (if (si.restockRate > 0) ticksPerHour / si.restockRate else 0.0)
-        out
-    }
-    private val nature by lazy { min(shopSells[Items.NATURE_RUNE_561] ?: Int.MAX_VALUE, BotMarket.ask(Items.NATURE_RUNE_561)).toDouble() }
-
-    /** Where an input comes from: [cost] a unit, at most [perHour] units an hour, [ticks] of making a unit. */
-    class Src(val cost: Double, val perHour: Double, val ticks: Double, val how: String)
-    private val boughtMemo = HashMap<Int, Src?>()
-    private fun bought(id: Int): Src? = boughtMemo.getOrPut(id) { buy(id) }
-    private fun buy(id: Int): Src? {
-        if (id == Items.COINS_995) return Src(1.0, Double.MAX_VALUE, 0.0, "coins")
-        val shop = shopSells[id]?.let { Src(it.toDouble(), shopSupply[id] ?: 0.0, 0.0, "shop") }
-        val limit = def(id).getConfiguration(ItemConfigParser.GE_LIMIT, 0)
-        val bots = if (limit > 0 && BotMarket.alwaysSells(id)) Src(BotMarket.ask(id).toDouble(), limit / 4.0, 0.0, "bots") else null
-        return listOfNotNull(shop, bots).minByOrNull { it.cost }
-    }
-
-    /** Every repeatable recipe (platform.market.Recipes, read from the skills' tables) at Express's batch, doses and rune saving. */
-    private val recipes: List<Recipe> by lazy {
-        platform.market.Recipes.all.map { r -> Recipe(r.name, r.used().map { Stack(it.first, it.second) }, r.made().map { Stack(it.first, it.second) }, r.ticks(), r.level, r.skill) }
-    }
-    private val byOutput by lazy { recipes.groupBy { it.outputs.first().id } }
-
-    /** The cheapest way to have one [id]: bought, or made from what is cheapest in turn (a few steps deep). */
-    private fun best(id: Int, depth: Int = 0, seen: Set<Int> = emptySet()): Src? {
-        val buy = bought(id)
-        if (depth >= 3 || id in seen) return buy
-        val made = byOutput[id].orEmpty().filter { it.level < HIGH_LEVEL }.mapNotNull { r ->
-            val made = r.outputs.first().amount.toDouble()
-            val srcs = r.inputs.map { best(it.id, depth + 1, seen + id) ?: return@mapNotNull null }
-            val perHour = r.inputs.zip(srcs).minOfOrNull { (i, s) -> s.perHour / i.amount } ?: Double.MAX_VALUE
-            Src(r.inputs.zip(srcs).sumOf { (i, s) -> i.amount * s.cost } / made, perHour * made,
-                (r.ticks + r.inputs.zip(srcs).sumOf { (i, s) -> i.amount * s.ticks }) / made, "made by ${r.name}")
-        }.minByOrNull { it.cost }
-        return listOfNotNull(buy, made).minByOrNull { it.cost }
-    }
-
-    /** What one [id] fetches past the bots' cap, with no limit: high alchemy less a nature rune, or a shop holding ten over its stock. */
-    private fun unlimited(id: Int): Double {
-        val d = def(id)
-        if (!d.isTradeable && !d.isAlchemizable) return 0.0
-        val alch = d.getAlchemyValue(true) - nature
-        val shop = if (!d.isTradeable) 0 else open.maxOf { s ->
-            val slot = s.getStockSlot(id)
-            if (slot < 0 && !s.general) 0 else { val stock = if (slot < 0) 0 else s.stock[slot].amount; s.getGPSell(Item(id, 1), stock, stock + 10) }
-        }
-        return max(0.0, max(alch, shop.toDouble()))
-    }
-    private fun bidNet(id: Int): Double = BotMarket.bid(id).let { it - CoinFlow.geTax(it, 1) }.toDouble().coerceAtLeast(0.0)
-
-    /** [r]'s profit an hour at [actions] an hour. */
-    private fun profit(r: Recipe, srcs: List<Src>, actions: Double): Double {
-        val cost = actions * r.inputs.zip(srcs).sumOf { (i, s) -> i.amount * s.cost }
-        val revenue = r.outputs.sumOf { o ->
-            val n = actions * o.amount
-            val cap = if (BotMarket.bid(o.id) >= 1) BotMarket.capPerHour(o.id).toDouble() else 0.0
-            val unl = unlimited(o.id)
-            min(n, cap) * max(bidNet(o.id), unl) + max(0.0, n - cap) * unl
-        }
-        return revenue - cost
-    }
-
-    /** Made only from something nobody can trade (a pouch from its charm): its worth is the drop's. */
-    private fun fromDrop(id: Int) = byOutput[id].orEmpty().any { r -> r.inputs.any { untradeable(it.id) && bought(it.id) == null } }
-    /** Nobody can trade it, or it is a minigame's own (Classes.Kind.NEVER): no player sells it. */
-    private fun untradeable(id: Int) = !def(id).isTradeable || Classes.kind(id) == Classes.Kind.NEVER
-
     sealed class Verdict { class Profit(val gp: Double, val actions: Double, val how: String) : Verdict(); class Faucet(val over: Double) : Verdict(); object Skip : Verdict() }
 
-    private fun judge(r: Recipe): Verdict {
-        val srcs = r.inputs.map { i -> best(i.id) }
-        if (srcs.any { it == null }) {
-            // an input no one sells: nobody can trade it (a drop's own value), or only another player (a boss's drop)
-            if (r.inputs.zip(srcs).any { (i, s) -> s == null && (untradeable(i.id) || fromDrop(i.id)) }) return Verdict.Skip
-            val paid = r.outputs.sumOf { o -> o.amount * max(bidNet(o.id), unlimited(o.id)) }
-            val worth = r.inputs.zip(srcs).sumOf { (i, s) -> i.amount * (s?.cost ?: PriceIndex.getValue(i.id).toDouble()) }
-            return if (paid > worth) Verdict.Faucet(paid - worth) else Verdict.Skip
+    /** The prices of a new world of [preset]. */
+    private class World(val preset: String) {
+        /**
+         * The most a recipe of [skill] at [level] may earn an hour: the guide's best method of that skill at that level or
+         * under (its lowest, under them all), times the world's batch and its ticks' speed over OSRS's 600 ms (an action
+         * makes a batch, and the world takes that many more actions an hour). A skill the guide has no method of
+         * (Summoning, Prayer) is held to the best of the others at that level.
+         */
+        fun cap(skill: Int, level: Int): Double = rate(skill, level) * maxOf(1, Batching.batch) * 600.0 / Preset.long("tick_ms")
+        fun rate(skill: Int, level: Int): Double = ValueChain.rate(skill, level)
+
+        val ticksPerHour = 3_600_000.0 / Preset.long("tick_ms")
+
+        fun def(id: Int) = ItemDefinition.forId(id)
+        fun name(id: Int) = "${def(id)?.name} ($id)"
+
+        /** Every coin shop a player can open, and what each sells and pays: the prices a player meets at full stock, no diary worn. */
+        val open by lazy { Shops.shopsById.filter { (id, s) -> s.currency == Items.COINS_995 && id !in Classes.UNOPENED_SHOPS }.values.toList() }
+        val buyer by lazy { TestUtils.getMockPlayer("economy-loops") }
+        fun sells(shop: Shop, slot: Int): Int {
+            buyer.setAttribute("shop-cont", shop.getContainer(buyer))
+            return shop.getBuyPrice(buyer, slot).amount
         }
-        val s = srcs.filterNotNull()
-        val rate = ticksPerHour / (r.ticks + r.inputs.zip(s).sumOf { (i, src) -> i.amount * src.ticks })
-        val most = min(rate, r.inputs.zip(s).minOfOrNull { (i, src) -> src.perHour / i.amount } ?: rate)
-        // selling only up to the bots' cap can pay better than making all one can
-        val candidates = listOf(most) + r.outputs.filter { BotMarket.bid(it.id) >= 1 }.map { BotMarket.capPerHour(it.id).toDouble() / it.amount }.filter { it < most }
-        val (gp, actions) = candidates.map { profit(r, s, it) to it }.maxByOrNull { it.first }!!
-        return Verdict.Profit(gp, actions, r.inputs.zip(s).joinToString { (i, src) -> "${i.amount} ${name(i.id)} at ${"%.0f".format(src.cost)} (${src.how})" })
+        /** The least any coin shop sells one for, by item. */
+        val shopSells: Map<Int, Int> by lazy {
+            val out = HashMap<Int, Int>()
+            for (shop in open) for ((slot, si) in shop.stock.withIndex()) {
+                if (si.amount < 1) continue
+                val p = sells(shop, slot).takeIf { it > 0 } ?: continue
+                out[si.itemId] = min(out[si.itemId] ?: p, p)
+            }
+            out
+        }
+        /** How many an hour the coin shops sell of an item: each one's stock, and what it restocks in an hour (one every restock rate's ticks). */
+        val shopSupply: Map<Int, Double> by lazy {
+            val out = HashMap<Int, Double>()
+            for (shop in open) for (si in shop.stock) if (si.amount > 0)
+                out[si.itemId] = (out[si.itemId] ?: 0.0) + si.amount + (if (si.restockRate > 0) ticksPerHour / si.restockRate else 0.0)
+            out
+        }
+        val nature by lazy { min(shopSells[Items.NATURE_RUNE_561] ?: Int.MAX_VALUE, BotMarket.ask(Items.NATURE_RUNE_561)).toDouble() }
+
+        /** Where an input comes from: [cost] a unit, at most [perHour] units an hour, [ticks] of making a unit. */
+        class Src(val cost: Double, val perHour: Double, val ticks: Double, val how: String)
+        val boughtMemo = HashMap<Int, Src?>()
+        fun bought(id: Int): Src? = boughtMemo.getOrPut(id) { buy(id) }
+        fun buy(id: Int): Src? {
+            if (id == Items.COINS_995) return Src(1.0, Double.MAX_VALUE, 0.0, "coins")
+            val shop = shopSells[id]?.let { Src(it.toDouble(), shopSupply[id] ?: 0.0, 0.0, "shop") }
+            val limit = def(id).getConfiguration(ItemConfigParser.GE_LIMIT, 0)
+            val bots = if (limit > 0 && BotMarket.alwaysSells(id)) Src(BotMarket.ask(id).toDouble(), limit / 4.0, 0.0, "bots") else null
+            return listOfNotNull(shop, bots).minByOrNull { it.cost }
+        }
+
+        fun of(r: platform.market.Recipes.Recipe) = Recipe(r.name, r.used().map { Stack(it.first, it.second) }, r.made().map { Stack(it.first, it.second) }, r.ticks(), r.level, r.skill)
+        /** What the exchange's clerk and Bob turn into other items for nothing but a fee: a set packed or opened, a worn-out Barrows piece mended at an armour stand. */
+        val trades: List<Recipe> by lazy {
+            fun one(id: Int) = Stack(id, 1.0)
+            core.game.ge.GEItemSet.values().filter { it.itemId > 0 }.flatMap { s ->
+                val parts = s.components.map { one(it) }
+                listOf(Recipe("open ${s.name}", listOf(one(s.itemId)), parts, 1.0, 1, ValueChain.NO_SKILL), Recipe("pack ${s.name}", parts, listOf(one(s.itemId)), 1.0, 1, ValueChain.NO_SKILL))
+            } + content.item.BarrowsEquipment.getAllEquipmentSets().map { s ->
+                Recipe("mend ${name(s.first())}", listOf(one(s.last()), Stack(Items.COINS_995, content.item.BarrowsEquipment.getRepairCost(Item(s.last())) / 2.0)), listOf(one(s.first())), 1.0, 1, ValueChain.NO_SKILL)
+            }
+        }
+
+        /** Every repeatable recipe (platform.market.Recipes, read from the skills' tables) at the preset's batch, doses and rune saving. */
+        val recipes: List<Recipe> by lazy {
+            platform.market.Recipes.all.map { of(it) }
+        }
+        /** The conversions made one set at a time (platform.market.Conversions). */
+        val conversions: List<Recipe> by lazy { platform.market.Recipes.conversions.map { of(it) } }
+        val byOutput by lazy { recipes.groupBy { it.outputs.first().id } }
+
+        /** The cheapest way to have one [id]: bought, or made from what is cheapest in turn (a few steps deep). */
+        fun best(id: Int, depth: Int = 0, seen: Set<Int> = emptySet()): Src? {
+            val buy = bought(id)
+            if (depth >= 3 || id in seen) return buy
+            val made = byOutput[id].orEmpty().filter { it.level < HIGH_LEVEL }.mapNotNull { r ->
+                val made = r.outputs.first().amount.toDouble()
+                val srcs = r.inputs.map { best(it.id, depth + 1, seen + id) ?: return@mapNotNull null }
+                val perHour = r.inputs.zip(srcs).minOfOrNull { (i, s) -> s.perHour / i.amount } ?: Double.MAX_VALUE
+                Src(r.inputs.zip(srcs).sumOf { (i, s) -> i.amount * s.cost } / made, perHour * made,
+                    (r.ticks + r.inputs.zip(srcs).sumOf { (i, s) -> i.amount * s.ticks }) / made, "made by ${r.name}")
+            }.minByOrNull { it.cost }
+            return listOfNotNull(buy, made).minByOrNull { it.cost }
+        }
+
+        /** What one [id] fetches past the bots' cap, with no limit: high alchemy less a nature rune, or a shop holding ten over its stock. */
+        fun unlimited(id: Int): Double {
+            val d = def(id)
+            if (!d.isTradeable && !d.isAlchemizable) return 0.0
+            val alch = d.getAlchemyValue(true) - nature
+            val shop = if (!d.isTradeable) 0 else open.maxOf { s ->
+                val slot = s.getStockSlot(id)
+                if (slot < 0 && !s.general) 0 else { val stock = if (slot < 0) 0 else s.stock[slot].amount; s.getGPSell(Item(id, 1), stock, stock + 10) }
+            }
+            return max(0.0, max(alch, shop.toDouble()))
+        }
+        fun bidNet(id: Int): Double = BotMarket.bid(id).let { it - CoinFlow.geTax(it, 1) }.toDouble().coerceAtLeast(0.0)
+
+        /** [r]'s profit an hour at [actions] an hour. */
+        fun profit(r: Recipe, srcs: List<Src>, actions: Double): Double {
+            val cost = actions * r.inputs.zip(srcs).sumOf { (i, s) -> i.amount * s.cost }
+            val revenue = r.outputs.sumOf { o ->
+                val n = actions * o.amount
+                val cap = if (BotMarket.bid(o.id) >= 1) BotMarket.capPerHour(o.id).toDouble() else 0.0
+                val unl = unlimited(o.id)
+                min(n, cap) * max(bidNet(o.id), unl) + max(0.0, n - cap) * unl
+            }
+            return revenue - cost
+        }
+
+        /** Made only from something nobody can trade (a pouch from its charm): its worth is the drop's. */
+        fun fromDrop(id: Int) = byOutput[id].orEmpty().any { r -> r.inputs.any { untradeable(it.id) && bought(it.id) == null } }
+        /** Nobody can trade it, or it is a minigame's own (Classes.Kind.NEVER): no player sells it. */
+        fun untradeable(id: Int) = !def(id).isTradeable || Classes.kind(id) == Classes.Kind.NEVER
+
+        fun judge(r: Recipe): Verdict {
+            val srcs = r.inputs.map { i -> best(i.id) }
+            if (srcs.any { it == null }) {
+                // an input no one sells: nobody can trade it (a drop's own value), or only another player (a boss's drop)
+                if (r.inputs.zip(srcs).any { (i, s) -> s == null && (untradeable(i.id) || fromDrop(i.id)) }) return Verdict.Skip
+                val paid = r.outputs.sumOf { o -> o.amount * max(bidNet(o.id), unlimited(o.id)) }
+                val worth = r.inputs.zip(srcs).sumOf { (i, s) -> i.amount * (s?.cost ?: PriceIndex.getValue(i.id).toDouble()) }
+                return if (paid > worth) Verdict.Faucet(paid - worth) else Verdict.Skip
+            }
+            val s = srcs.filterNotNull()
+            val rate = ticksPerHour / (r.ticks + r.inputs.zip(s).sumOf { (i, src) -> i.amount * src.ticks })
+            val most = min(rate, r.inputs.zip(s).minOfOrNull { (i, src) -> src.perHour / i.amount } ?: rate)
+            // selling only up to the bots' cap can pay better than making all one can
+            val candidates = listOf(most) + r.outputs.filter { BotMarket.bid(it.id) >= 1 }.map { BotMarket.capPerHour(it.id).toDouble() / it.amount }.filter { it < most }
+            val (gp, actions) = candidates.map { profit(r, s, it) to it }.maxByOrNull { it.first }!!
+            return Verdict.Profit(gp, actions, r.inputs.zip(s).joinToString { (i, src) -> "${i.amount} ${name(i.id)} at ${"%.0f".format(src.cost)} (${src.how})" })
+        }
+
+        /** What the bots pay for one [id] now, after the tax: their book's bid or the backstop's; 0 where they don't buy it. */
+        fun botsPay(id: Int): Double = payMemo.getOrPut(id) { pay(id) }
+        val payMemo = HashMap<Int, Double>()
+        fun pay(id: Int): Double {
+            val g = PriceIndex.getValue(id)
+            val bid = BotMarket.buys(id, g, PriceIndex.canTrade(id)) ?: return 0.0
+            return (bid - CoinFlow.geTax(bid, 1)).toDouble()
+        }
+        /** What the bots charge for one [id] now: their book's ask or the backstop's; null where they don't sell it. */
+        fun botsCharge(id: Int): Double? = askMemo.getOrPut(id) { charge(id) }
+        val askMemo = HashMap<Int, Double?>()
+        fun charge(id: Int): Double? {
+            if (id == Items.COINS_995) return 1.0
+            if (def(id).getConfiguration(ItemConfigParser.GE_LIMIT, 0) < 1) return null
+            val g = PriceIndex.getValue(id)
+            return BotMarket.sells(id, g, PriceIndex.canTrade(id), 0)?.toDouble()
+        }
+
+        /**
+         * One unit of an item had with every input bought: its [cost], the [ticks] its making took and what the guide lets
+         * those ticks earn ([allowed], each step at its skill's rate); [perHour], the most an hour of it the coin shops'
+         * stock and the exchange's buy limits give; [shop], whether a shop sold any of it.
+         */
+        class Way(val cost: Double, val ticks: Double, val allowed: Double, val perHour: Double, val shop: Boolean, val how: String)
+        /** The cheapest way to each item: bought from the bots or a shop, or made of what is, as many steps deep as it takes. */
+        val ways: Map<Int, Way> by lazy {
+            val out = HashMap<Int, Way>()
+            for (id in (recipes + conversions + trades).flatMap { r -> r.inputs.map { it.id } }.toSet()) {
+                if (def(id) == null) continue
+                val limit = if (id == Items.COINS_995) 1e18 else def(id).getConfiguration(ItemConfigParser.GE_LIMIT, 0) / 4.0
+                val bots = botsCharge(id)?.let { Way(it, 0.0, 0.0, limit, false, "bots") }
+                val shop = shopSells[id]?.let { Way(it.toDouble(), 0.0, 0.0, shopSupply[id] ?: 0.0, true, "shop") }
+                listOfNotNull(shop, bots).minByOrNull { it.cost }?.let { out[id] = it }
+            }
+            for (round in 0 until 12) {
+                var moved = false
+                for (r in recipes + conversions + trades) {
+                    val (main, n) = r.outputs.first().let { it.id to it.amount }
+                    val w = make(r, out) ?: continue
+                    val cost = (w.cost - r.outputs.drop(1).sumOf { it.amount * botsPay(it.id) }) / n
+                    if (cost <= 0 || cost >= (out[main]?.cost ?: Double.MAX_VALUE) - 0.01) continue
+                    out[main] = Way(cost, w.ticks / n, w.allowed / n, w.perHour * n, w.shop, r.name); moved = true
+                }
+                if (!moved) break
+            }
+            out
+        }
+        /** One action of [r] from the cheapest of [from]: null where an input can't be bought, or the level is the exempt one's. */
+        fun make(r: Recipe, from: Map<Int, Way>): Way? {
+            if (r.level >= HIGH_LEVEL) return null
+            val ins = r.inputs.map { i -> i.amount to (from[i.id] ?: return null) }
+            return Way(ins.sumOf { (n, w) -> n * w.cost }, r.ticks + ins.sumOf { (n, w) -> n * w.ticks },
+                r.ticks * rate(r.skill, r.level) / ticksPerHour + ins.sumOf { (n, w) -> n * w.allowed }, ins.minOf { (n, w) -> w.perHour / n }, ins.any { it.second.shop }, "")
+        }
+        val held by lazy { ValueChain.held() }
+        /** A chain that earns more than the guide lets it, with what an hour of it does. */
+        class Over(val gp: Double, val left: Boolean, val line: String)
+        /**
+         * [r] where it earns more than the guide lets it; null where it doesn't. A shop's stock is finite, so a chain fed
+         * from one is held to an hour of it. One [left] is made of nothing but what no conversion prices up (ValueChain.held).
+         */
+        fun over(r: Recipe): Over? {
+            val w = make(r, ways) ?: return null
+            // each output to the bots, or alchemised (three ticks a cast, Magic's rate at 55)
+            var ticks = w.ticks; var allowed = w.allowed; var paid = 0.0; var sold = Double.MAX_VALUE
+            for (o in r.outputs) {
+                val bots = botsPay(o.id); val alch = unlimited(o.id)
+                if (alch > bots) { ticks += 3 * o.amount; allowed += 3 * o.amount * rate(Skills.MAGIC, 55) / ticksPerHour }
+                else if (o === r.outputs.first()) sold = BotMarket.capPerHour(o.id) / o.amount
+                paid += o.amount * max(bots, alch)
+            }
+            val gain = paid - w.cost
+            if (gain <= allowed + 1) return null
+            val hour = minOf(ticksPerHour / ticks, w.perHour, sold)
+            if (w.shop && gain * hour <= allowed * ticksPerHour / ticks) return null
+            return Over(gain * hour, r.inputs.all { it.id in held }, "${r.name}: ${"%,.0f".format(gain)} an action (the guide ${"%,.0f".format(allowed)}), ${"%,.0f".format(gain * hour)} gp/hr at ${"%,.0f".format(hour)} an hour${if (w.shop) ", shop-fed" else ""}: " +
+                r.inputs.joinToString { i -> "${i.amount} ${name(i.id)} at ${"%.1f".format(ways[i.id]!!.cost)} (${ways[i.id]!!.how})" } + " -> " + r.outputs.joinToString { "${it.amount} ${name(it.id)} at ${"%.0f".format(max(botsPay(it.id), unlimited(it.id)))}" })
+        }
     }
 
-    @Test fun noRepeatableRecipeBeatsTheCapFromBoughtInputs() {
+    /**
+     * No chain whose every input is bought, from the bots or a shop, earns more than the guide's processing does, on
+     * Express and Classic: every recipe, every conversion and the exchange's and Bob's own, each input had the cheapest
+     * way there is, made in turn where that is cheaper, its output sold to the bots or alchemised. One made of nothing
+     * but staples and a shop's stock (ValueChain.held) may, since a floor there would price out new players; the bots'
+     * hourly cap and the shop's stock hold what it earns, under one item's cap an hour.
+     */
+    @Test fun noBoughtChainBeatsTheGuide() {
+        val faults = ArrayList<String>()
+        for (preset in listOf("express", "classic")) with(world(preset)) {
+            val t = System.currentTimeMillis()
+            val all = recipes + conversions + trades
+            val over = all.mapNotNull { over(it) }.sortedByDescending { it.gp }
+            val (left, open) = over.partition { it.left && it.gp <= Preset.double("ge_bot_hourly_cap") }
+            println("bought chains on $preset: ${all.size}, ${open.size} over the guide, ${left.size} left to the caps, ${System.currentTimeMillis() - t} ms\n" +
+                open.joinToString("") { "OPEN ${it.line}\n" } + left.joinToString("") { "LEFT ${it.line}\n" })
+            faults.addAll(open.map { "$preset: ${it.line}" })
+        }
+        assertEquals(emptyList<String>(), faults.take(60), "${faults.size} chains of bought inputs earn more than their skill's money-making rate")
+    }
+
+    @Test fun noRepeatableRecipeBeatsTheCapFromBoughtInputs() = with(world("express")) {
         val over = ArrayList<Pair<Double, String>>()
         for (r in recipes) {
             val v = judge(r)
@@ -206,26 +330,12 @@ import kotlin.math.min
         assertEquals(emptyList<String>(), lines.take(60), "${lines.size} recipes beat their skill's money-making rate")
     }
 
-    /** What the bots pay for one [id] now, after the tax: their book's bid or the backstop's; 0 where they don't buy it. */
-    private fun botsPay(id: Int): Double {
-        val g = PriceIndex.getValue(id)
-        val bid = BotMarket.buys(id, g, PriceIndex.canTrade(id)) ?: return 0.0
-        return (bid - CoinFlow.geTax(bid, 1)).toDouble()
-    }
-    /** What the bots charge for one [id] now: their book's ask or the backstop's; null where they don't sell it. */
-    private fun botsCharge(id: Int): Double? {
-        if (id == Items.COINS_995) return 1.0
-        if (def(id).getConfiguration(ItemConfigParser.GE_LIMIT, 0) < 1) return null
-        val g = PriceIndex.getValue(id)
-        return BotMarket.sells(id, g, PriceIndex.canTrade(id), 0)?.toDouble()
-    }
-
     /**
      * The bots never fund a chain (rule E1): a recipe whose inputs are all bought at the bots' ask and whose outputs all
      * go to their bid earns, at the recipe's ticks and Express's batch and tick, no more an hour than the OSRS Wiki's
      * guide says that skill's processing earns at OSRS's own speed (ValueChain.GUIDE, no batch or tick scaling), caps and buy limits aside.
      */
-    @Test fun theBotsNeverFundAChain() {
+    @Test fun theBotsNeverFundAChain() = with(world("express")) {
         val over = ArrayList<Pair<Double, String>>()
         for (r in recipes) {
             if (r.level >= HIGH_LEVEL) continue
@@ -246,7 +356,7 @@ import kotlin.math.min
     }
 
     /** An uncut gem's guide is its cut gem's at the OSRS exchange's ratio (ValueChain.UNCUT), not the cache's store price. */
-    @Test fun uncutGemsFollowTheirCutGem() {
+    @Test fun uncutGemsFollowTheirCutGem() = with(world("express")) {
         for ((uncut, cut) in ValueChain.UNCUT) {
             val want = cut.second * PriceIndex.getValue(cut.first)
             assertEquals(want, PriceIndex.getValue(uncut).toDouble(), want * 0.01 + 1, "${name(uncut)} beside ${name(cut.first)} at ${PriceIndex.getValue(cut.first)}")

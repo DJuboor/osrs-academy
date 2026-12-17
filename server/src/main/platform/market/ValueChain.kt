@@ -25,7 +25,8 @@ import kotlin.math.min
  * What the bots pay for an output is read from its guide now (their book's bid sits under it), a shop's good's at most
  * [BotMarket.BID] of its store price, less the tax; so a product whose guide climbs raises its inputs with it, each
  * game hour. An input's price is its value (a shop's good's held at its store price, GuideGuard.ceiling) or its floor:
- * never its own guide, which the floor holds. The floors hold every guide from
+ * never its own guide, which the floor holds. The hand-made steps between the skills' recipes ([Conversions]) are held the
+ * same way, but for what new players live on ([held]). The floors hold every guide from
  * below (BotMarket.correctOutliers, GuideGuard.bounded) and the bots' asks (BotMarket.ask, the books' caps).
  */
 object ValueChain {
@@ -52,6 +53,15 @@ object ValueChain {
             Method(55, 946_000, "Charging and alchemising bracelets of ethereum"), Method(77, 1_402_000, "Casting Superglass Make"), Method(78, 2_221_000, "Casting Tan Leather")),
     )
 
+    /** The skill of a conversion that needs none (Conversions). */
+    const val NO_SKILL = -1
+
+    /** The least of the guide's processing that needs no skill, Filling water containers: what any click that turns one thing into another earns. */
+    const val UNSKILLED = 56_000
+
+    /** The guide's best Runecraft method that needs no other skill below level 90: Crafting cosmic runes, level 27. */
+    const val RUNECRAFT = 981_000
+
     /** From this level a recipe is exempt (EconomyLoopsTest): the tier-90 smithing and the best of each skill earn what their level is worth. */
     const val HIGH_LEVEL = 90
 
@@ -70,7 +80,11 @@ object ValueChain {
     /** OSRS's processing rate of [skill] at [level]: the guide's best method at that level or under (its lowest, under them all); a skill it has none of (Summoning, Prayer), the best of the others'. */
     fun rate(skill: Int, level: Int): Double {
         fun best(methods: List<Method>) = (methods.lastOrNull { it.level <= level } ?: methods.first()).gpPerHour.toDouble()
-        return GUIDE[skill]?.let { best(it) } ?: GUIDE.values.maxOf { best(it) }
+        return when (skill) {
+            NO_SKILL -> UNSKILLED.toDouble()
+            Skills.RUNECRAFTING -> RUNECRAFT.toDouble()
+            else -> GUIDE[skill]?.let { best(it) } ?: GUIDE.values.maxOf { best(it) }
+        }
     }
 
     /** The most one action of [r] may earn from the bots' prices: its skill's [rate] over this world's actions an hour. */
@@ -83,6 +97,34 @@ object ValueChain {
     fun fixed(item: Int): Int? = if (item in UNCUT) prices()[item] else null
 
     @Volatile private var cached: Pair<Any, Map<Int, Int>>? = null
+
+    /**
+     * What a player starting out buys to train on, which a conversion (Recipes.conversions) never prices up: at what a toy
+     * or a flatpack pays for it, a plank would cost seven times its price. Every rune, swamp tar, the logs, planks, ores and
+     * bars of the first levels, mithril bolts, and the low potions the barbarians mix with roe.
+     */
+    private val STAPLES = (Items.FIRE_RUNE_554..Items.SOUL_RUNE_566).toSet() + Items.ASTRAL_RUNE_9075 + setOf(Items.SWAMP_TAR_1939,
+        Items.LOGS_1511, Items.OAK_LOGS_1521, Items.WILLOW_LOGS_1519, Items.TEAK_LOGS_6333, Items.MAPLE_LOGS_1517, Items.MAHOGANY_LOGS_6332,
+        Items.PLANK_960, Items.OAK_PLANK_8778, Items.TEAK_PLANK_8780, Items.MAHOGANY_PLANK_8782, Items.CLAY_434, Items.COPPER_ORE_436, Items.TIN_ORE_438,
+        Items.IRON_ORE_440, Items.SILVER_ORE_442, Items.COAL_453, Items.BRONZE_BAR_2349, Items.IRON_BAR_2351, Items.STEEL_BAR_2353, Items.MITHRIL_BAR_2359,
+        Items.MITHRIL_BOLTS_9142) + content.skill.herblore.BarbarianPotion.values().map { it.getItem() }
+
+    /**
+     * What no conversion prices up: the [STAPLES], what a coin shop has in stock (a floor over a shop's price closes nothing
+     * the shop sells), and whatever is made of those alone, which a floor would only make worth more to the maker. A conversion
+     * of nothing else is left, held by the exchange's buy limits and the bots' hourly cap (EconomyLoopsTest).
+     */
+    fun held(): Set<Int> {
+        val out = HashSet(STAPLES + stocked() + Items.COINS_995)
+        do { val n = out.size
+            for (r in Recipes.all + Recipes.conversions) if (r.inputs.all { it.id in out }) out.add(r.outputs.first().id)
+        } while (out.size > n)
+        return out
+    }
+
+    /** What a coin shop a player can open has in stock. */
+    private fun stocked(): Set<Int> = core.game.shops.Shops.shopsById.filter { (id, s) -> s.currency == Items.COINS_995 && id !in Classes.UNOPENED_SHOPS }
+        .values.flatMap { s -> s.stock.filter { it.amount > 0 }.map { it.itemId } }.toSet()
 
     /** The floors, worked out again each game hour and when the shops, the recipes, the preset or the values change. */
     private fun prices(): Map<Int, Int> {
@@ -110,13 +152,13 @@ object ValueChain {
             val def = ItemDefinition.forId(id) ?: return false
             return Values.onExchange(def) && Classes.kind(id) != Classes.Kind.NEVER && guide(id) in 1.0..BotMarket.MAX_GUIDE.toDouble()
         }
-        // what a coin shop a player can open has in stock
-        val stocked = core.game.shops.Shops.shopsById.filter { (id, s) -> s.currency == Items.COINS_995 && id !in Classes.UNOPENED_SHOPS }
-            .values.flatMap { s -> s.stock.filter { it.amount > 0 }.map { it.itemId } }.toSet()
+        val stocked = stocked()
+        val held = held()
         // the most they pay: their book's bid, at most the guide and a shop's good at most the bid's share of the store price
-        fun pays(id: Int): Double = (if (id in UNCUT) guide(id) else now(id)).let { g -> shop[id]?.let { min(g, bid * it) } ?: g }.let { it - CoinFlow.geTax(it.toInt(), 1) }
-        val chains = Recipes.all.filter { r ->
-            r.level < HIGH_LEVEL && r.inputs.all { it.id == Items.COINS_995 || traded(it.id) } && r.outputs.all { traded(it.id) }
+        fun pays(id: Int): Double = if (!traded(id)) 0.0 else (if (id in UNCUT) guide(id) else now(id)).let { g -> shop[id]?.let { min(g, bid * it) } ?: g }.let { it - CoinFlow.geTax(it.toInt(), 1) }
+        val conversions = Recipes.conversions.toSet()
+        val chains = (Recipes.all + conversions).filter { r ->
+            r.level < HIGH_LEVEL && r.inputs.all { it.id == Items.COINS_995 || traded(it.id) } && r.outputs.any { traded(it.id) }
         }
         for (pass in 0 until 50) {
             var moved = false
@@ -124,7 +166,10 @@ object ValueChain {
                 val used = r.inputs.zip(r.used())
                 val priced = used.filter { (s, _) -> s.id != Items.COINS_995 && !s.rune }
                 if (priced.isEmpty()) continue
-                val raised = priced.filter { (s, _) -> s.id !in stocked }.ifEmpty { priced }
+                // a conversion's: of those it may raise, the ones no exchange priced (their value is the engine's guess), where there are any
+                val raised = if (r in conversions) priced.filter { (s, _) -> s.id !in held }.let { free -> free.filter { (s, _) -> s.id !in Values.priced }.ifEmpty { free } }
+                    else priced.filter { (s, _) -> s.id !in stocked }.ifEmpty { priced }
+                if (raised.isEmpty()) continue
                 val fixedCost = (used - raised.toSet()).sumOf { (s, u) -> u.second * (if (s.id == Items.COINS_995) 1.0 else guide(s.id)) }
                 val need = r.made().sumOf { (id, n) -> n * pays(id) } - margin(r) - fixedCost
                 val have = raised.sumOf { (s, u) -> u.second * max(1.0, guide(s.id)) }

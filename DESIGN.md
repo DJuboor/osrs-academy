@@ -32,7 +32,9 @@ Each rule is a test a change must pass. "Preset" means `server/data/academy/pres
   `LoopCheckTest`, and none earns more an hour, at its best exit (alchemy, a shop, the bots' bid), than the OSRS Wiki's
   money-making guide gives the same skill's processing at that level, scaled to the world's batch and tick. The bots
   never fund a chain: bought at their ask and sold to their bid, a recipe earns no more than that guide's rate unscaled,
-  which `ValueChain` holds by pricing the inputs up (never the products down); the batch and tick pay gathering.
+  which `ValueChain` holds by pricing the inputs up (never the products down); the batch and tick pay gathering. The
+  hand-made conversions (`Conversions`) are held alike, save where only a staple or a shop's stock goes in: those keep
+  their price for new players, and the bots' hourly cap holds the gain.
 - **E2 Bots are a market with a backstop, in three classes.**
   - *Market makers*: for each item they buy, the bots hold a finite stock and purse and quote a bid and an ask that
     lean against their stock, narrow with the item's flow and stay inside the backstop's band and caps; the world's own
