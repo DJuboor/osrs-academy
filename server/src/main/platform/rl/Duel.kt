@@ -1074,8 +1074,8 @@ object Duel {
     internal fun canEat(p: Player) = p.clocks[Clocks.NEXT_CONSUME] < GameWorld.ticks && p.clocks[Clocks.NEXT_EAT] < GameWorld.ticks
     internal fun canCombo(p: Player) = p.clocks[Clocks.NEXT_CONSUME] < GameWorld.ticks
     internal fun canDrink(p: Player) = p.clocks[Clocks.NEXT_CONSUME] < GameWorld.ticks && p.clocks[Clocks.NEXT_DRINK] < GameWorld.ticks
-    private fun hasSet(p: Player, set: List<Int>) = set.all { p.equipment.containsItem(Item(it)) || p.inventory.containsItem(Item(it)) }
-    private fun wearing(p: Player, set: List<Int>) = set.all { p.equipment.containsItem(Item(it)) }
+    /** Whether [p] wears every piece of [set] it still has ([DuelMacro.holds]: a ring of recoil may have shattered). */
+    private fun wearing(p: Player, set: List<Int>) = set.all { p.equipment.containsItem(Item(it)) || it == Items.RING_OF_RECOIL_2550 && !p.inventory.containsItem(Item(it)) }
 
     /** What the special attacks of the builds' weapons cost (the engine keeps each inside its handler). */
     internal val SPECIALS = mapOf(Items.DRAGON_DAGGERP_PLUS_PLUS_5698 to 25, Items.ABYSSAL_WHIP_4151 to 50, Items.GRANITE_MAUL_4153 to 50,
@@ -1126,7 +1126,7 @@ object Duel {
         return linkedMapOf(
             "attack" to listOf(1, i(alive && !(pc.isAttacking && pc.getVictim() === o))),
             "spec" to listOf(1, i(alive && !p.settings.isSpecialToggled && p.settings.specialEnergy >= specCost(p, bd))),
-            "gear" to listOf(1) + (0 until 4).map { k -> bd.sets.getOrNull(k)?.let { i(alive && hasSet(p, it) && !wearing(p, it)) } ?: 0 },
+            "gear" to listOf(1) + (0 until 4).map { k -> bd.sets.getOrNull(k)?.let { i(alive && DuelMacro.holds(p, it) && !wearing(p, it)) } ?: 0 },
             "eat" to listOf(1, i(alive && count(p, bd.food) > 0 && canEat(p)), i(alive && count(p, bd.combo) > 0 && canCombo(p)),
                 i(alive && count(p, bd.food) > 0 && count(p, bd.combo) > 0 && canEat(p))),
             "drink" to listOf(1) + (0 until 6).map { k -> bd.potions.getOrNull(k)?.let { i(alive && doses(p, it.first) > 0 && canDrink(p)) } ?: 0 },

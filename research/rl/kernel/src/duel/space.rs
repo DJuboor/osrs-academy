@@ -160,13 +160,13 @@ impl Fighter {
     fn kind(&self, bd: &Build, k: usize) -> i32 {
         if k < bd.npots { self.dose(k) } else { 0 }
     }
-    /// Which loadouts it holds every piece of, which of SPECS it holds: made again once its inventory or what it
-    /// wears has changed.
+    /// Which loadouts it holds every piece of (DuelMacro.holds: a ring of recoil aside, which shatters on its last
+    /// charge), which of SPECS it holds: made again once its inventory or what it wears has changed.
     pub(super) fn derive(&mut self) {
         let mut loads = 0u32;
         for (k, l) in self.lay.loads.iter().enumerate() {
             let Some(l) = l else { continue };
-            let held = |j: usize| (l.slot[j] >= 0 && self.equip[l.slot[j] as usize].id == l.ids[j] && self.equip[l.slot[j] as usize].n > 0) || if l.cls[j] != 0 { self.cnt[l.cls[j] as usize] > 0 } else { self.slot_of(l.ids[j]).is_some() };
+            let held = |j: usize| l.ids[j] == RECOIL || (l.slot[j] >= 0 && self.equip[l.slot[j] as usize].id == l.ids[j] && self.equip[l.slot[j] as usize].n > 0) || if l.cls[j] != 0 { self.cnt[l.cls[j] as usize] > 0 } else { self.slot_of(l.ids[j]).is_some() };
             if (0..l.n).all(held) {
                 loads |= 1 << k;
             }
@@ -1271,6 +1271,24 @@ impl Fight {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A ring of recoil that shatters leaves its set whole: the attack and the specials in that set stay open
+    /// (DuelMacro.holds), in the duel's masks and the Fist of Guthix's (they read the same loads).
+    #[test]
+    fn a_shattered_ring_of_recoil_closes_no_set() {
+        let (mut rows, mut masks, mut outs) = (vec![0.0; 2 * ROW], vec![0; 2 * MASKS], [Out::default(); 2]);
+        let mut f = Fight::new(1, 0, [ZERKER_BUDGET as i8, 0], Cfg::default());
+        f.reset(&mut rows, &mut masks, &mut outs);
+        let melee = HEAD_AT[H_MELEE];
+        let open = masks[melee..melee + 6].to_vec();
+        assert!(masks[3] == 1 && open[1] == 1 && open[5] == 1, "the melee set and the dagger's special open with the ring on");
+        f.p[0].recoil = 1;
+        f.struck(0, 1, 20, -1);
+        assert!(!f.p[0].has(RECOIL), "its last charge shattered it");
+        f.observe(0, 1, &mut rows[..ROW]);
+        f.masks(0, &mut masks[..MASKS]);
+        assert!(masks[3] == 1 && masks[melee..melee + 6] == open[..], "the same melee options without it");
+    }
 
     /// The move head's tiles (DuelMacro.destination: next to the opponent, each farcast ring, diagonal to it) and
     /// their masks from KernelDrawnGoldenTest's drawn places, a side's fight zone fixed or roaming (a duel seat's: about

@@ -118,6 +118,20 @@ class DuelMacroTest {
         assertTrue(worn(a, Items.ABYSSAL_WHIP_4151) && !a.settings.isSpecialToggled, "back to the whip, the bar off")
     }
 
+    /** A ring of recoil that shatters closes no set: the melee attack and the dagger's special stay open in the set that wore it. */
+    @Test fun aShatteredRingOfRecoilClosesNoSet() = duel {
+        val r = tool("env_reset", "players" to listOf(A, B), "task" to "duel_macro_mixed", "seed" to 4L, "kits" to listOf("zerker_budget", "pure"))["agents"] as List<Map<String, Any?>>
+        val a = p(A)
+        val open = mask(r[0])["melee"]!!
+        assertTrue(worn(a, Items.RING_OF_RECOIL_2550) && open[1] == 1 && open[5] == 1, "the set and the dagger's special open with the ring on")
+        a.savedData.globalData.recoilDamage = 1
+        val hit = core.game.node.entity.combat.BattleState(p(B), a); hit.estimatedHit = 20
+        a.onImpact(p(B), hit)
+        assertTrue(!worn(a, Items.RING_OF_RECOIL_2550) && !a.inventory.containsItem(Item(Items.RING_OF_RECOIL_2550)), "its last charge shattered it")
+        val side = Duel.begin(a, p(B), Duel.kit("zerker_budget")!!, Duel.kit("pure")!!)
+        assertEquals(open, DuelMacro.masks(a, side)["melee"], "the same melee options without it")
+    }
+
     /** Food, a brew and a karambwan in one step (the triple eat's order), and the overhead: what each head names, at once. */
     @Test fun eatingDrinkingAndTheOverheadDoWhatTheySay() = duel {
         val r = reset(5L)

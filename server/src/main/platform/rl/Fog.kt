@@ -170,7 +170,6 @@ object Fog {
 
     private fun cheb(a: Location, b: Location) = max(abs(a.x - b.x), abs(a.y - b.y))
     private fun b(v: Boolean) = if (v) 1.0 else 0.0
-    private fun has(p: Player, id: Int) = p.equipment.containsItem(Item(id)) || p.inventory.containsItem(Item(id))
     private fun twoHanded(id: Int) = Duel.def(id).getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false) == true
     fun stoneWorn(p: Player) = p.equipment[3]?.id?.let { it in FoG.STONES } == true
     fun stoneCarried(p: Player) = FoG.STONES.any { p.inventory.containsItem(Item(it)) }
@@ -204,7 +203,7 @@ object Fog {
 
     private fun meleeOk(p: Player, b: Duel.Build, k: Int): Boolean {
         val set = DuelMacro.loadout(b, 3, k) ?: return false
-        if (!set.all { has(p, it) }) return false
+        if (!DuelMacro.holds(p, set)) return false
         if (k == 1) return true
         val w = DuelMacro.SPECS[k - 2]
         if (p.settings.specialEnergy < (Duel.SPECIALS[w] ?: Int.MAX_VALUE)) return false
@@ -224,7 +223,7 @@ object Fog {
         val free = Duel.frozen(p) == 0
         val melee = listOf(1) + (1..5).map { i(fight && meleeOk(p, b, it)) }
         val mage = listOf(1) + (0..1).map { i(fight && DuelMacro.styleSet(b, 1) != null && castable(p, o!!, it)) }
-        val ranged = fight && DuelMacro.loadout(b, 2)?.all { has(p, it) } == true
+        val ranged = fight && DuelMacro.loadout(b, 2)?.let { DuelMacro.holds(p, it) } == true
         val attack = listOf(1, i(mage.drop(1).any { it == 1 }), i(ranged), i(melee.drop(1).any { it == 1 }))
         val pts = p.skills.prayerPoints > 0; val level = p.skills.getStaticLevel(Skills.PRAYER)
         val prayer = listOf(1) + OVERHEADS.map { i(live && pts && level >= it.level) } + i(live)
