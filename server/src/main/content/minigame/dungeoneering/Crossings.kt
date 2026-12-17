@@ -85,7 +85,8 @@ class LodestonePower(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
 
 /**
  * Agility maze: a run of traps (suspicious grooves, a wall of wires, a pendulum, spinning blades) between the way in and
- * a door that opens from behind (wiki: "make your way through the obstacles"). Ours: each trap stepped into asks an
+ * a door that opens from behind (wiki: "make your way through the obstacles"). The template fences the wires' and the
+ * pendulum's tiles off, so one who gets past is carried over them. Ours: each trap stepped into asks an
  * Agility roll, a failure hurting (a tenth of life points) and stopping you; once one party member has passed all four
  * the room is solved and its door opens.
  */
@@ -100,7 +101,24 @@ class AgilityMaze(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
 
     override fun step(p: Player, from: Location, to: Location): Boolean {
         val trap = locs(*TRAPS.toIntArray()).firstOrNull { inside(it, to) && !inside(it, from) } ?: return true
-        return pass(p, Dg.loc601(trap.id)!!)
+        val id = Dg.loc601(trap.id)!!
+        if (!pass(p, id)) return false
+        if (id == BLADES) return true
+        p.pulseManager.clear(); p.walkingQueue.reset() // the walk that brought them would go on, back into it
+        forceMove(p, from, over(trap, from), 0, 60)
+        return false
+    }
+
+    /** The open tile past trap [s], straight across from [from] or the nearest to that. */
+    private fun over(s: Scenery, from: Location): Location {
+        val l = s.location; val w = s.sizeX; val h = s.sizeY
+        val (far, side) = when {
+            from.x < l.x -> from.transform(w + l.x - from.x, 0, 0) to (0 until h).map { Location.create(l.x + w, l.y + it, l.z) }
+            from.x >= l.x + w -> from.transform(l.x - 1 - from.x, 0, 0) to (0 until h).map { Location.create(l.x - 1, l.y + it, l.z) }
+            from.y < l.y -> from.transform(0, h + l.y - from.y, 0) to (0 until w).map { Location.create(l.x + it, l.y + h, l.z) }
+            else -> from.transform(0, l.y - 1 - from.y, 0) to (0 until w).map { Location.create(l.x + it, l.y - 1, l.z) }
+        }
+        return side.filter { RegionManager.getClippingFlag(it) and 0x100 == 0 }.minByOrNull { it.getDistance(far) } ?: far
     }
 
     /** [p] tries trap [id]: false if they fail it. */
@@ -131,6 +149,8 @@ class AgilityMaze(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     companion object {
         /** 601's wall of wires, pendulum and spinning blades (walked into), the grooves (634's, stepped onto), the door. */
         val TRAPS = listOf(49656, 49659, 49662)
+        /** The one walked through: the template fences off the others' tiles. */
+        private const val BLADES = 49662
         const val GROOVES = 49665
         const val DOOR = 49693
     }

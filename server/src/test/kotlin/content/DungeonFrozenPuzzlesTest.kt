@@ -179,10 +179,15 @@ class DungeonFrozenPuzzlesTest {
 
     @Test fun agility_maze_every_trap_passed_solves_it_and_opens_its_door() = withPuzzle(Puzzle.AGILITY_MAZE) { p, _, _, pz ->
         val r = pz as AgilityMaze
-        // into a trap's tiles from outside them: a roll, passed at this level
-        val wall = one(r, AgilityMaze.TRAPS[0])
-        assertTrue(r.step(p, wall.location.transform(-1, 0, 0), wall.location))
-        for (t in AgilityMaze.TRAPS.drop(1)) assertTrue(r.pass(p, t))
+        // into the wires and the pendulum from outside them: a roll, passed at this level, and over to their far side and back
+        for (t in AgilityMaze.TRAPS.take(2)) { val s = one(r, t); val l = s.location
+            for ((a, b, c) in listOf(Triple(l.transform(0, -1, 0), l, l.transform(0, s.sizeY, 0)), Triple(l.transform(-1, 0, 0), l, l.transform(s.sizeX, 0, 0)))) {
+                p.location = a; TestUtils.advanceTicks(1, false)
+                assertFalse(r.step(p, a, b), "its tiles are fenced off: one is carried over")
+                TestUtils.advanceTicks(5, false)
+                assertTrue(p.location.getDistance(c) <= s.sizeX, "over ${s.name} from $a to $c, not ${p.location}")
+            } }
+        assertTrue(r.pass(p, AgilityMaze.TRAPS[2]))
         assertFalse(r.solved)
         r.use(p, one(r, AgilityMaze.GROOVES), "step-onto")
         assertTrue(r.solved)
