@@ -33,7 +33,8 @@ class MiningListener : InteractionListener {
             handler = ::handleMining
         )
         val ores = MiningNode.values().map { it.id }.toSet()
-        on(((MiningNode.values().map { it.emptyId } + BARE_ROCKS).distinct() - ores).filter { it > 0 }.toIntArray(), IntType.SCENERY, "mine") { player, _ ->
+        // the rock pile a mined limestone turns to gives a rock (Recipe for Disaster's): its own handler's
+        on(((MiningNode.values().map { it.emptyId } + BARE_ROCKS).distinct() - ores - content.quest.recipefordisaster.RfdSkrachListeners.ROCK_PILE).filter { it > 0 }.toIntArray(), IntType.SCENERY, "mine") { player, _ ->
             sendMessage(player, "There is no ore currently available in this rock.")
             return@on true
         }
