@@ -58,8 +58,9 @@ class CollapsingRoom(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         sendMessage(p, "You mend the strut.")
     }
 
-    /** A mined small rock drops back, unless its passage's struts hold it. */
+    /** A mined small rock drops back, unless its passage's struts hold it or the room is done. */
     fun fall(pile: Scenery) {
+        if (solved) return
         val side = sideOf(pile.location)
         if (locs(STRUT).none { sideOf(it.location) == side }) return
         if (getScenery(pile.location) != null) return

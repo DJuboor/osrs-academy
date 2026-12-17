@@ -256,6 +256,8 @@ class DungeonPlayTest {
             if (d.options.orEmpty().none { it.equals(option, true) }) wrong += "$theme ${Dg.loc(id, theme)} (601's $id): ${d.name} ${d.options?.toList()} lacks $option"
         }
         assertEquals(emptyList<String>(), wrong)
+        // some of Warped's rooms hold a second door and a second last groove in place of their theme's own
+        for ((id, other) in listOf(MagicalConstruct.DOOR to 35281, SuspiciousGrooves.GROOVES.last() to 33921)) { assertEquals(id, Dg.loc601(Dg.loc(other))); assertTrue(Dg.loc(other) in Dg.locs(id)) }
     }
 
     @Test fun no_creature_or_puzzles_guard_is_far_over_its_floor() {

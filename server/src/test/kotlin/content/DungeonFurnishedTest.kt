@@ -164,9 +164,8 @@ class DungeonFurnishedTest {
         assertTrue(s.awake)
         assertTrue(s.guards.all { it.npc.name == "Brute" }, "they wake as brutes")
         val g = s.guards[0].npc
-        val at = g.location
         g.finalizeDeath(p)
         TestUtils.advanceTicks(2, false)
-        assertNotNull(GroundItemManager.get(Dg.obj(SleepingGuards.KEY), at, null), "its key where it fell")
+        assertTrue(GroundItemManager.getItems().any { it.id == Dg.obj(SleepingGuards.KEY) && s.dungeon.map.roomAt(it.location) == s.room }, "its key where it fell, or at the feet of one who can't get there")
     }
 }

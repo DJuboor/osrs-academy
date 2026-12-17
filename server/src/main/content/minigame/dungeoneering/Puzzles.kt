@@ -80,8 +80,11 @@ enum class Puzzle(val chunkX: Int, val door: Int, val locs: List<Int>, val make:
             "take-from", "bless-remains", "fill", "fix", "raid", "jump", "pick-up", "dismantle", "search", "harvest", "read", "inspect",
             "light", "uproot", "rotate", "enter", "investigate")
 
+        /** Two of Frozen's grapple rooms that cannot be done as 634 has them: one's hook heads lie across the chasm, the other's wheel faces the wall. */
+        private val BROKEN = setOf(448 to 4288, 448 to 4256)
+
         /** The puzzle a template room is built for, or null if it is none we have. */
-        fun of(t: RoomTemplate): Puzzle? = if (t.kind != RoomKind.PUZZLE) null else values().firstOrNull { it.chunkX == t.x / 8 && (it.theme == null || it.theme == t.theme) }
+        fun of(t: RoomTemplate): Puzzle? = if (t.kind != RoomKind.PUZZLE || (t.x to t.y) in BROKEN) null else values().firstOrNull { it.chunkX == t.x / 8 && (it.theme == null || it.theme == t.theme) }
     }
 }
 
