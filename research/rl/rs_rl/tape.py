@@ -54,6 +54,7 @@ class Tape:
         self.frames: list | None = None
         self.result: dict | None = None
         self.info: list | None = None
+        self.deeds: list[dict] | None = None  # each seat's tally, where the game keeps one
         self.seats = 0
         self._fns: tuple | None = None
 
@@ -99,6 +100,9 @@ class Tape:
         self._fns[0](0)
         self.result = dict(result)
         self.info = np.asarray(env.info[self.q * self.seats:(self.q + 1) * self.seats]).round(6).tolist()
+        if type(env).__name__ == "KernelCastleWarsEnv":
+            from .kernel import CW_TALLY
+            self.deeds = [dict(zip(CW_TALLY, map(int, row))) for row in env.tally()[0][self.q * self.seats:(self.q + 1) * self.seats]]
 
 
 def record(task: str, tape: Tape, seed: int, names: list[str], sides: list[int]) -> dict[str, Any]:

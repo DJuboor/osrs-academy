@@ -38,6 +38,14 @@ TASKS = {"duel-kits": "duel_macro_mixed", "jad": "caves", "duel-byok": "duel_mac
          "wilderness": "wild", "castle-wars": "castlewars", "fist-of-guthix": "fog", "stealing-creation": "stealingcreation",
          "graardor": "boss_seat_hour", "zilyana": "boss_seat_hour", "corp": "boss_seat_hour", "zuk": "inferno",
          "kalphite-king": "boss_kalphiteking", "rise-of-the-six": "boss_six", "clan-wars": "clanwars"}
+# Clan Wars by the size of a side (2009's challenge menu: ClanWarSettings.SIZES), a task each: clan-wars' rules and view, one
+# bracket with the same coins and total level a seat at every size (byok.BRACKETS). They are no tasks of the board's.
+SIZES = {f"clan-wars-{n}": n for n in (1, 5, 10, 20)}
+
+
+def played_in(task: str) -> str:
+    """The contract's task that [task] is played in."""
+    return TASKS["clan-wars" if task in SIZES else task]
 
 
 def contract_path() -> pathlib.Path:
@@ -103,10 +111,10 @@ class Schema:
     """A task's space from the contract: its entries and their columns, its heads and their options."""
 
     def __init__(self, task: str, contract: dict | None = None):
-        if task not in TASKS:
-            raise ValueError(f"no task {task!r}: {', '.join(TASKS)}")
+        if task not in TASKS and task not in SIZES:
+            raise ValueError(f"no task {task!r}: {', '.join([*TASKS, *SIZES])}")
         contract = contract or json.loads(contract_path().read_text())
-        entry = next(t for t in contract["tasks"] if t["name"] == TASKS[task])
+        entry = next(t for t in contract["tasks"] if t["name"] == played_in(task))
         space = contract["spaces"][entry["space"]]
         self.task, self.space, self.doc = task, entry["space"], entry["doc"]
         self.entries = [(e["name"], {c: i for i, c in enumerate(e["columns"])}, int(np.prod(e["shape"]))) for e in space["observation"]]
@@ -154,7 +162,7 @@ class Schema:
 
     def describe(self) -> str:
         """The space in words: each entry with its doc and columns, each head with its options' count, the actions' doc."""
-        lines = [f"# {self.task} ({TASKS[self.task]}, the {self.space} space)", "", self.doc, "", "## The view's entries"]
+        lines = [f"# {self.task} ({played_in(self.task)}, the {self.space} space)", "", self.doc, "", "## The view's entries"]
         for n, ix, _ in self.entries:
             lines += ["", f"### view.{n}", self.entry_docs[n], "", "columns: " + ", ".join(ix)]
         lines += ["", "## The action's heads", ", ".join(f"{h} (0-{n - 1})" for h, n in self.heads), "", self.actions_doc]

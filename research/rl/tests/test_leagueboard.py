@@ -298,7 +298,7 @@ def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_
     played = []
 
     class Policy(g.Player):
-        def __init__(self, name, checkpoint, task, device, cap):
+        def __init__(self, name, checkpoint, task, device, cap, rosters=None):
             self.name, self.failed = name, "does not play zuk" if task == "zuk" else None
 
     def play_panel(task, panel, seeds, threads, kits=None):

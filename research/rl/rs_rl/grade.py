@@ -59,7 +59,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from . import trading
-from .botview import TASKS, Schema, asked, load_bot, schema_of, seated
+from .botview import SIZES, TASKS, Schema, asked, load_bot, played_in, schema_of, seated
 from .record import elo, elo_ci
 
 log = logging.getLogger("rs_rl.grade")
@@ -256,7 +256,7 @@ class Policy(Player):
 
             from .env import for_task, load_contract
             from .unified import entity_policy
-            contract = for_task(load_contract(), TASKS[task])
+            contract = for_task(load_contract(), played_in(task))
             self.policy = entity_policy(str(checkpoint), contract, device="cpu")
         except Exception as e:  # noqa: BLE001 (a space the checkpoint has no mapping for, a missing file: its status)
             self.failed = f"does not play {task}: {type(e).__name__}: {e}"
@@ -565,6 +565,7 @@ ARENAS: dict[str, Arena] = {
     "castle-wars": Arena("match", CW_SEATS, CW_TICKS, _kernel("KernelCastleWarsEnv", seats=CW_SEATS, reset_args={**GAME_ARGS, "game_ticks": CW_TICKS})),
     "stealing-creation": Arena("match", SC_SEATS, SC_TICKS, _kernel("KernelStealingCreationEnv", seats=SC_SEATS, ticks=SC_TICKS, reset_args=GAME_ARGS)),
     "clan-wars": Arena("match", CL_SEATS, CL_TICKS, _kernel("KernelClanWarsEnv", seats=CL_SEATS, reset_args=GAME_ARGS)),
+    **{t: Arena("match", 2 * n, CL_TICKS, _kernel("KernelClanWarsEnv", seats=2 * n, reset_args=GAME_ARGS)) for t, n in SIZES.items()},
     "fight-pit": Arena("round", PIT_SEATS, 400, _kernel("KernelPitEnv", seats=PIT_SEATS, reset_args=GAME_ARGS)),
     "jad": Arena("score", 1, CAVE_TICKS, _solo("KernelCavesEnv", "caves", {**JAD_ARGS, "wave": 1})),
     "zuk": Arena("score", 1, INFERNO_TICKS, _solo("KernelZukEnv", "inferno", {**JAD_ARGS, "wave": 1})),
@@ -574,7 +575,7 @@ ARENAS: dict[str, Arena] = {
     "kalphite-king": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_kalphiteking", TEAM_ARGS)),
     "rise-of-the-six": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_six", TEAM_ARGS)),
 }
-GAME_ENVS = ("castle-wars", "stealing-creation", "clan-wars", "fight-pit")
+GAME_ENVS = ("castle-wars", "stealing-creation", "clan-wars", "fight-pit", *SIZES)
 # the familiars a boss task's trip may bring (Bot.familiar; Boss.SUMMONS, rs_rl.kernel.SUMMONS), every seat of a team the
 # bot's one: the Fight Caves and the Inferno take none (their zones refuse followers); the steel titan, a combat
 # familiar, fights in the kernel's one-player rooms only, so the team rooms (the Corporeal Beast's party, the King, the
@@ -634,7 +635,7 @@ def outcome(task: str, info: np.ndarray, a: list[int], b: list[int], acc: dict[s
         return cmp(info[ra, 4], info[ra, 5]) or cmp(acc["took"][a].sum(), acc["took"][b].sum()) or dealt or "draw"
     if task == "stealing-creation":  # the team's points (the game's winner has more); then the hitpoints dealt
         return cmp(info[ra, 4], info[ra, 5]) or dealt or "draw"
-    if task == "clan-wars":  # the last clan standing; at the budget the more fighters standing; then the hitpoints dealt
+    if task == "clan-wars" or task in SIZES:  # the last clan standing; at the budget the more fighters standing; then the hitpoints dealt
         if info[ra, 2] > 0 or info[rb, 2] > 0:
             return "win" if info[ra, 2] > 0 else "loss"
         return cmp(info[ra, 4], info[ra, 5]) or dealt or "draw"
@@ -643,7 +644,8 @@ def outcome(task: str, info: np.ndarray, a: list[int], b: list[int], acc: dict[s
 
 # a match task's count beside its result, side a's and side b's (info 4 and 5 of a side's row): what the game itself
 # scores, uncapped by its win
-MARGINS = {"castle-wars": "captures", "stealing-creation": "points", "clan-wars": "fighters standing", "fist-of-guthix": "charges"}
+MARGINS = {"castle-wars": "captures", "stealing-creation": "points", "clan-wars": "fighters standing", "fist-of-guthix": "charges",
+           **dict.fromkeys(SIZES, "fighters standing")}
 
 
 def margin(task: str, info: np.ndarray, a: list[int]) -> dict[str, float]:
@@ -655,8 +657,10 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
           side: int | None = None) -> list[dict]:
     """Each pairing's games on every seed, from either side (game q is seed q // 2 with the first player on side q % 2,
     its seats s with s % 2 == q % 2), or from [side] alone: a row a game with the first player's result. [kits] the
-    players' own teams (Teams); else the seed's kits. [tape] (rs_rl.tape.Tape) records its pairing's game as it is played."""
+    players' own teams (Teams); else the seed's kits. [tape] (rs_rl.tape.Tape, or a list of them) records its pairing's
+    game as it is played."""
     arena = ARENAS[task]
+    tapes = [] if tape is None else tape if isinstance(tape, list) else [tape]
     kits = kits or kits_for(task, seeds)
     k, seats = n_seeds(seeds), arena.seats
     at = [(j, i) for j in range(k) for i in ((0, 1) if side is None else (side,))]  # each game's seed and the first player's side
@@ -674,8 +678,9 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
                     who.sit(len(envs) * games * seats + q * seats + s, s // 2, row_kits[-1], seeds["brackets"][j] if kits else None)
         env = arena.make(games * seats, row_kits, threads)
         env.reset(seed=int(seeds["master"]))
-        if tape is not None and tape.g == len(envs):
-            tape.start(env)
+        for x in tapes:
+            if x.g == len(envs):
+                x.start(env)
         envs.append(env)
     heads = envs[0].single_action_space.shape[0] if envs else 0
     side_rows = [[[q * seats + s for s in range(seats) if s % 2 == at[q][1] ^ team] for q in range(games)] for team in (0, 1)]
@@ -695,8 +700,9 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
                     acts[rows] = player.act(ids, ids if t == 0 else [], env.rows[rows], env.masks[rows], t)
             _restart(task, acts, prev[g], seats)
             env.tick(acts)
-            if tape is not None and tape.g == g and live[g][tape.q]:
-                tape.frame(env)
+            for x in tapes:
+                if x.g == g and live[g][x.q]:
+                    x.frame(env)
             acc[g]["dealt"] += env.info[:, 0]
             if task == "castle-wars":
                 acc[g]["took"] += env.info[:, 7]
@@ -706,8 +712,9 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
                 out.append({"a": a.name, "b": b.name, "seed": at[q][0], "side": at[q][1], "ticks": t + 1,
                             "result": outcome(task, env.info, ra, rb, acc[g])} | margin(task, env.info, ra))
                 live[g][q] = False
-                if tape is not None and tape.g == g and tape.q == q:
-                    tape.finish(env, out[-1])
+                for x in tapes:
+                    if x.g == g and x.q == q:
+                        x.finish(env, out[-1])
             prev[g] = ended & ~live[g]
     for g, (a, b) in enumerate(pairings):
         out += [{"a": a.name, "b": b.name, "seed": at[q][0], "side": at[q][1], "ticks": -1, "result": "draw"} for q in np.flatnonzero(live[g])]

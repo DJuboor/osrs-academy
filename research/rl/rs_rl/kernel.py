@@ -45,6 +45,7 @@ import sys
 import gymnasium as gym
 import numpy as np
 
+from . import meter
 from .env import _next_step, for_task, load_contract, spaces
 
 CRATE = pathlib.Path(__file__).resolve().parents[1] / "kernel"
@@ -88,6 +89,39 @@ def stale(lib: pathlib.Path, crate: pathlib.Path = CRATE) -> bool:
     """Whether [crate]'s sources changed after [lib] was built from them."""
     built = lib.stat().st_mtime
     return any(f.stat().st_mtime > built for f in [crate / "Cargo.toml", crate / "Cargo.lock", *(crate / "src").rglob("*.rs")] if f.exists())
+
+
+class Counted(gym.vector.VectorEnv):
+    """A kernel env whose games the session's meter counts (rs_rl.meter), where there is one."""
+
+    def _room(self) -> int:
+        """The agents that share a game."""
+        args = getattr(self, "reset_args", None) or {}
+        return max(1, int(getattr(self, "seats", 0) or args.get("room") or (2 if isinstance(self, KernelDuelEnv | KernelFogEnv | KernelBountyEnv) else 1)))
+
+    def __init_subclass__(cls, **kw):
+        super().__init_subclass__(**kw)
+        if not meter.on():
+            return
+        own = cls.__dict__
+        if "reset" in own:
+            def reset(self, *, seed=None, options=None, _plain=own["reset"]):
+                meter.begin(self.agents // self._room())
+                return _plain(self, seed=seed, options=options)
+            cls.reset = reset
+        if "tick" in own:
+            def tick(self, acts, _plain=own["tick"]):
+                room = self._room()
+                if again := int((acts.reshape(self.agents // room, -1) < 0).any(1).sum()):  # ended games start over in place
+                    meter.begin(again)
+                _plain(self, acts)
+                meter.count(float((self.term | self.trunc).astype(bool).sum()) / room, self.agents // room)
+            cls.tick = tick
+        if "close_extras" in own:
+            def close_extras(self, _plain=own["close_extras"], **kwargs):
+                _plain(self, **kwargs)
+                meter.count(0, 0, True)
+            cls.close_extras = close_extras
 
 
 def load() -> ctypes.CDLL:
@@ -238,7 +272,7 @@ def pool_drawn(env) -> np.ndarray:
     return out
 
 
-class KernelDuelEnv(gym.vector.VectorEnv):
+class KernelDuelEnv(Counted):
     """`agents` duellists in pairs (0-1, 2-3, ...) in the kernel: RsSharedVectorEnv over one world's set, without the
     world. reset(seed) starts every pair from the seed (each pair its own generators, as env_reset's rolls gives a
     world's pairs); a pair whose fight ended starts over at its next step, its row there the new fight's first."""
@@ -384,7 +418,7 @@ FOG_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("prayer", 5), ("move", 1
 FOG_DRILLS = ("match", "worn", "hand", "dispenser")
 
 
-class KernelFogEnv(gym.vector.VectorEnv):
+class KernelFogEnv(Counted):
     """`agents` Fist of Guthix players in pairs (0-1, 2-3, ...) in the kernel: the fog task's matches (two rounds,
     hunter and hunted) without the world. reset(seed) starts every match from the seed (each pair its own generators,
     as env_reset's rolls); a pair whose match ended starts its next at its next step. Kits drawn as duel_macro_mixed's
@@ -482,7 +516,7 @@ BOUNTY_PRIV = 21
 BOUNTY_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("bounty", 4))  # Bounty.HEADS
 
 
-class KernelBountyEnv(gym.vector.VectorEnv):
+class KernelBountyEnv(Counted):
     """`agents` Bounty Hunter players in pairs (0-1, 2-3, ...) in the kernel: the bounty task's episodes (a 1v1 in the
     crater the pair's levels pick, targets set by the task, a death's loss priced, the exit portals) without the world.
     reset(seed) starts every pair from the seed (each pair its own generators, as env_reset's rolls); a pair whose episode
@@ -932,7 +966,7 @@ class KernelStealingCreationEnv(KernelBountyEnv):
 # ---- TzTok-Jad (pvm_survival's jad: rl/kernel/src/jad.rs) ----
 
 
-class KernelJadEnv(gym.vector.VectorEnv):
+class KernelJadEnv(Counted):
     """`agents` players, each in a Fight Cave of its own at TzTok-Jad (pvm_survival's jad) in the kernel: RsSharedVectorEnv's
     interface over one world's set of jad players, without the world. An ended episode starts over at its next step.
 
@@ -1148,7 +1182,7 @@ class KernelZukEnv(KernelJadEnv):
 # ---- the whole Fight Cave (pvm_survival's caves: rl/kernel/src/caves.rs) ----
 
 
-class KernelCavesEnv(gym.vector.VectorEnv):
+class KernelCavesEnv(Counted):
     """`agents` players, each in a Fight Cave of its own from its start wave through TzTok-Jad (pvm_survival's caves;
     R20) in the kernel, as KernelJadEnv plays jad: the space's observation, masks and act, the task's pay (a tenth of a kill
     a wave cleared, Jad's kill, damage to him, damage taken, death, supplies, time). An ended episode starts over at its next
@@ -1283,7 +1317,7 @@ class KernelCavesEnv(gym.vector.VectorEnv):
 TAKEN_BY = ("graardor_melee", "graardor_ranged", "strongstack", "steelwill", "grimspike")
 
 
-class KernelBossEnv(gym.vector.VectorEnv):
+class KernelBossEnv(Counted):
     """`agents` players, each in a copy of General Graardor's chamber of its own with the boss and his three sergeants
     (boss_graardor) in the kernel: RsSharedVectorEnv's interface over one world's set of boss_graardor players, without
     the world, its observation, masks and act the `boss` space's, so a network moves between them unchanged. An ended
@@ -1534,7 +1568,7 @@ def familiar_weights(k: str | dict | None) -> list[float]:
     return [w[x] / sum(w.values()) for x in keys]
 
 
-class KernelSeatEnv(gym.vector.VectorEnv):
+class KernelSeatEnv(Counted):
     """`agents` players, each in a boss's room of its own, the seat's episodes in the kernel: boss_seat's single fights
     (or with reset_args' trip, its trips) and boss_seat_hour's hours from a bank, RsSharedVectorEnv's interface over a
     world's set of those players without the world: the observation, masks and act are the task's space, so a network

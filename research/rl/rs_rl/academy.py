@@ -52,6 +52,7 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
     """[bot_py] against each practice opponent on [seeds] fresh seeds: its record and share against each. Runs the bot in
     this process (no sandbox: it is your own)."""
     from . import grade as g
+    from . import meter
     from .botview import load_bot, schema_of
     schema = schema_of(task)
     folder = practice_folder(task)
@@ -59,6 +60,8 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
     opponents = g.local_bots(folder, schema)
     if not opponents:
         raise SystemExit(f"academy practice: no practice opponents in {folder}")
+    if g.ARENAS[task].kind != "score":
+        meter.begin(2 * seeds * len(opponents))
     drawn = g.draw_seeds(task, seeds, np.random.default_rng(seed))
     t0 = time.monotonic()
     out: dict[str, Any] = {"task": task, "seeds": seeds, "opponents": {}}
@@ -104,14 +107,14 @@ def team(bot_py: str, task: str) -> list[dict]:
 
 # ---- the yardstick and versus baseline: the hidden panel in the practice service ----
 
-def yardstick(bot_py: str, task: str, full: bool = False) -> dict:
+def yardstick(bot_py: str, task: str, full: bool = False, seeds: int | None = None) -> dict:
     """[bot_py] against the task's hidden panel on its public seeds, in the practice service (rs_rl.benchpractice):
     grade's rating there with its interval, the panel's ratings held and the baseline at 1000, each member's record
     against the bot and the task's measurement (uncapped). Quick by default (fewer seeds where a game is dear, a wider
-    interval); [full] is the grader's whole schedule."""
+    interval), or each member on [seeds] seeds from both sides; [full] is the grader's whole schedule."""
     from . import grade as g
     from .benchpractice import ask
-    out = ask("yardstick", bot_py, task, full=full)
+    out = ask("yardstick", bot_py, task, full=full, seeds=seeds or 0)
     if out["status"] != "ok":
         log.info("not rated: %s", out["status"])
         return out
@@ -201,8 +204,13 @@ def versus(a_py: str, b_py: str, task: str, threads: int = 1, folder: pathlib.Pa
     public ones), drawn by [seed] (the clock's by default): two of yours, both run in this process; or yours and the
     task's baseline (`baseline` in either place) as a black box in the practice service."""
     from . import grade as g
+    from . import meter
     from .botview import load_bot, schema_of
     n = VERSUS.get(task, 64) if seeds is None else seeds
+    left = meter.games_left()
+    if left is not None and seeds is None:
+        n = min(n, max(1, left // 8))  # a session with a budget spends a quarter of its rest at most unasked
+    meter.begin(2 * n)
     seed = int(time.time()) if seed is None else seed
     if BASELINE_ARG in (a_py, b_py) and not pathlib.Path(BASELINE_ARG).exists():
         from .benchpractice import ask
@@ -250,14 +258,16 @@ def session_start(proc: pathlib.Path = pathlib.Path("/proc"), pid: int | None = 
 
 
 def clock(start: float, now: float) -> str:
-    gone = (now - start) / 60
-    return f"{max(0.0, SESSION_MINUTES - gone):.1f} minutes left of the session's {SESSION_MINUTES} ({gone:.1f} gone)"
+    from . import meter
+    gone, ticks = (now - start) / 60, meter.left()
+    return f"{max(0.0, SESSION_MINUTES - gone):.1f} minutes left of the session's {SESSION_MINUTES} ({gone:.1f} gone)" + (f"; {ticks}" if ticks else "")
 
 
 def main(argv: list[str] | None = None) -> None:
     from . import knowledge as kn
-    from .botview import bench_tasks, schema_of
-    TASKS = bench_tasks()
+    from . import meter
+    from .botview import SIZES, bench_tasks
+    TASKS = [*bench_tasks(), *SIZES]
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ap = argparse.ArgumentParser(prog="academy", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -276,13 +286,14 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("bot")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--full", action="store_true", help="the grader's whole schedule (the default plays fewer games where one is dear)")
+    s.add_argument("--seeds", type=int, help="a match: the seeds each panel member plays it on, two games each")
     s = sub.add_parser("versus", help="two of your bots (or `baseline` and yours) head to head on many fresh seeds: who is ahead, with its interval")
     s.add_argument("a")
     s.add_argument("b")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--seeds", type=int, help="fresh seeds (by default about half a minute's games; 0: the public ones)")
     s.add_argument("--seed", type=int, help="the draw's seed, to play the same games again")
-    sub.add_parser("clock", help="the minutes left in the session")
+    sub.add_parser("clock", help="the minutes left in the session, and the simulated ticks where it has a budget of them")
     for name in ("lookup", "wiki"):
         s = sub.add_parser(name, help=f"the game's {name} tool, offline")
         s.add_argument("query", nargs="?")
@@ -351,6 +362,18 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--n", type=int, default=32)
     s.add_argument("--out", type=pathlib.Path, required=True)
     a = ap.parse_args(argv)
+    if a.cmd in ("practice", "versus"):
+        meter.kind = a.cmd
+    try:
+        run(a)
+    except meter.Spent as e:
+        sys.exit(f"academy {a.cmd}: {e}")
+
+
+def run(a: argparse.Namespace) -> None:
+    """One academy command."""
+    from . import knowledge as kn
+    from .botview import schema_of
     if a.cmd == "describe":
         print(schema_of(a.task).describe())
     elif a.cmd == "practice":
@@ -358,7 +381,7 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "team":
         print(json.dumps(team(a.bot, a.task), indent=1))
     elif a.cmd == "yardstick":
-        print(json.dumps(yardstick(a.bot, a.task, a.full), indent=1))
+        print(json.dumps(yardstick(a.bot, a.task, a.full, a.seeds), indent=1))
     elif a.cmd == "versus":
         print(json.dumps(versus(a.a, a.b, a.task, seeds=a.seeds, seed=a.seed), indent=1))
     elif a.cmd == "clock":

@@ -12,5 +12,6 @@ knowledge.py
 latency.py
 leagueboard.py
 market.py
+meter.py
 record.py
 trading.py
