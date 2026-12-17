@@ -54,13 +54,14 @@ class World:
             {"name": "Games necklace(8)", "id": 3853, "count": 1},
             {"name": "Dragon bones", "id": 536, "count": 1},
         ]
+        self.slayer = "not started"
         self.players, self.npcs, self.open = (
             [{"name": "Furnace"}],
             [{"name": "Goblin"}, {"name": "Bob"}],
             None,
         )
         self.guides = {"Rune platebody": 38_000, "Shrimps": 10, "Dragon bones": 2_000, "Coal": 200}
-        self.moves = {}
+        self.moves, self.bank, self.xp, self.level = {}, [{"name": "Logs", "count": 60}], 0, 5
 
     def list_tools(self):
         names = [
@@ -109,7 +110,10 @@ class World:
         if name == "places":
             return json.dumps({"places": [{"x": 3160, "y": 3700}, {"x": 3208, "y": 3220}]})
         if name == "quests":
-            return json.dumps({"quests": [{"quest": "Cook's Assistant", "state": "done"}]})
+            rows = {"Cook's Assistant": "done", "Dragon Slayer": self.slayer}
+            return json.dumps({"quests": [{"quest": q, "state": s} for q, s in rows.items()]})
+        if name == "bank":
+            return json.dumps({"open": False, "items": self.bank})
         if name == "quest_helper":
             return "error: none"
         if name in ("travel_to", "walk_to"):
@@ -126,7 +130,9 @@ class World:
             "messages": self.messages,
             "inventory": self.pack,
             "effects": self.effects,
-            "skills": {"Fishing": {"level": 5, "max": 5, "xp": self.seq}},
+            "skills": {"Fishing": {"level": self.level, "max": self.level, "xp": self.seq}},
+            "combatLevel": 3,
+            "place": {"name": "Lumbridge"},
             "nearby": {"players": self.players, "npcs": self.npcs, "objects": [], "items": []},
         }
         self.events, self.messages = [], []
@@ -232,9 +238,7 @@ def test_secrets_stay_out_of_logs_prompts_and_results(tmp_path, voice):
     assert record.getMessage() == "[withheld]"
     world = World()
     world.messages = [f"a sign reads {KEY}"]
-    play, _, client = play_of(
-        tmp_path, voice, world, [use("observe"), use("finish", reached=True, line=KEY, next="x")]
-    )
+    play, _, client = play_of(tmp_path, voice, world, [use("observe"), use("finish", reached=True, line=KEY)])
     out = play.run()
     sent = json.dumps(client.sent, default=str)
     kept = (play.run_dir / "trajectory.jsonl").read_text()
@@ -407,10 +411,11 @@ def test_other_players_words_never_reach_the_model():
 
 
 class Model:
-    """The API's client: a script of answers, and what each request held."""
+    """The API's client: a script of plays, and what each request held. A call that asks for a form (a plan, an answer) is
+    kept in `wrote` and filled in by `says`."""
 
-    def __init__(self, script, usage=None):
-        self.script, self.sent, self.messages = list(script), [], self
+    def __init__(self, script, usage=None, says=lambda request: {}):
+        self.script, self.sent, self.messages, self.wrote, self.says = list(script), [], self, [], says
         self.usage = usage or {
             "input_tokens": 300,
             "cache_read_input_tokens": 9000,
@@ -418,6 +423,15 @@ class Model:
         }
 
     def create(self, **request):
+        if "format" in request["output_config"]:
+            self.wrote.append(request)
+            said = self.says(request)
+            if isinstance(said, Exception):
+                raise said
+            text = said if isinstance(said, str) else json.dumps(said)
+            block = anthropic.types.TextBlock(type="text", text=text)
+            usage = anthropic.types.Usage(output_tokens=150, input_tokens=2500)
+            return NS(content=[block], stop_reason="end_turn", usage=usage)
         self.sent.append({**request, "messages": list(request["messages"])})
         answer = self.script.pop(0) if self.script else use("observe")
         if isinstance(answer, Exception):
@@ -463,7 +477,7 @@ def test_the_model_is_offered_the_allow_list_only_and_the_rest_is_refused(tmp_pa
     ]
     script = [
         *(use(b, target="Evil") for b in bad),
-        use("finish", reached=False, line="I could not.", next="fish"),
+        use("finish", reached=False, line="I could not."),
     ]
     play, _, client = play_of(tmp_path, voice, world, script)
     assert play.run().kind == "gave up"
@@ -639,17 +653,6 @@ def test_mentions_and_markdown_are_neutral_and_nobody_is_pinged(tmp_path, voice)
     assert post["allowed_mentions"] == {"parse": []} and post["flags"] == 4
 
 
-def test_the_bot_is_asked_by_its_mention(tmp_path, voice):
-    crowd, api, _ = crowd_of(tmp_path, voice)
-    for who, text in enumerate(
-        ("<@777> max this account", "<@888> hello", "nice one", "<@777>", "<@777> status"), 1
-    ):
-        api.write("pub", text, who=who)
-    crowd.poll()
-    assert [s["text"] for s in crowd.state.d["queue"]] == ["max this account"]
-    assert api.said() == ["status"]  # a bare mention and "status" ask the same, answered once in a while
-
-
 def test_bots_webhooks_new_accounts_and_old_messages_are_ignored(tmp_path, voice):
     api = Api()
     api.write("pub", "!goal from before it started", who=9)
@@ -753,8 +756,8 @@ def test_the_whole_loop(tmp_path, voice):
     }
     script = [
         use("travel_to", x=3100, y=3700),
-        use("finish", reached=True, line="Fished at Lumbridge.", next="cook them"),
-        use("finish", reached=True, line="Cooked a bit.", next="mine copper"),
+        use("finish", reached=True, line="Fished at Lumbridge."),
+        use("finish", reached=True, line="Cooked a bit."),
     ]
     client = Model(script)
     p = dp.Player(cfg, tmp_path, world, client, dp.Discord("t", voice, api), voice)
@@ -773,15 +776,13 @@ def test_the_whole_loop(tmp_path, voice):
     p.crowd.poll()
     assert not client.sent  # no message calls the model
     p.round()
-    assert p.state.d["plan"] == ""  # a stranger's goal leaves no plan behind
     p.round()
-    assert p.state.d["plan"] == "mine copper"
     p.crowd._posted = 0
     p.crowd.poll()
     text = "\n".join(api.said())
     assert "Budget left today: $2.00 of $2.00" in text and "Done after 1 min. Fished at Lumbridge." in text
     assert api.marks == [(str(10**19), "👍"), (str(10**19), "▶️")]
-    assert "Cooked a bit." not in text and "cook them" not in text  # its own plans pass without a word
+    assert "Cooked a bit." not in text  # its own plans pass without a word
     assert not any(a["y"] > 3520 for a in world.did("travel_to"))
     (tmp_path / "stop").touch()
     p.round()
