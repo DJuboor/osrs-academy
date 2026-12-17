@@ -58,7 +58,7 @@ import net.runelite.client.ui.overlay.OverlayManager;
  * world's "You swing your pickaxe at the rock." and counts its "You manage to mine some ..." and gem rock lines
  * (RuneLite reads the XP tracker's actions, a service this client doesn't bind); rune essence has no line, so it isn't
  * counted. 530 has no script that gives a mined rock's timer, so a rock's timer starts when the client sees its loc
- * turn into its empty rock, runs the world's least respawn time sped up by its respawn dial (academy varp 3457), and ends when
+ * turn into its empty rock, runs the world's respawn time for those online over its respawn dial (varps 3459, 3457), and ends when
  * the rock is seen back on its tile. Cut: Motherlode, gold and calcified veins,
  * amethyst, barronite and Daeyalt (none of them in 530), Arceuus dense essence and the wall animations.
  */
@@ -98,6 +98,9 @@ public class MiningPlugin extends Plugin
 
 	/** academy: the server's respawn dial in hundredths (RespawnDial), 0 from a world that doesn't send it. */
 	static final int RESPAWN_DIAL_VARP = 3457;
+
+	/** academy: how many the server counts online for a respawn, its bots too (RespawnDial), 0 from a world that doesn't send it. */
+	static final int ONLINE_VARP = 3459;
 
 	@Getter(AccessLevel.PACKAGE)
 	private final List<RockRespawn> respawns = new ArrayList<>();
@@ -193,6 +196,7 @@ public class MiningPlugin extends Plugin
 	{
 		int plane = client.getPlane();
 		int dial = client.getVarpValue(RESPAWN_DIAL_VARP);
+		int online = client.getVarpValue(ONLINE_VARP);
 		for (int x = 0; x < Constants.SCENE_SIZE; x++)
 		{
 			for (int y = 0; y < Constants.SCENE_SIZE; y++)
@@ -205,7 +209,7 @@ public class MiningPlugin extends Plugin
 						continue;
 					}
 
-					rockSeen(WorldPoint.fromScene(client, x, y, plane), id, dial);
+					rockSeen(WorldPoint.fromScene(client, x, y, plane), id, dial, online);
 				}
 			}
 		}
@@ -213,10 +217,10 @@ public class MiningPlugin extends Plugin
 
 	/**
 	 * academy: a rock or empty rock seen on a tile this tick. A rock that has become its empty rock starts a timer of
-	 * its least respawn time over the world's respawn dial (in hundredths, 0 for none); a rock with ore on a tile ends
+	 * its respawn time with [online] on the world over the respawn dial (in hundredths, 0 for none); a rock with ore on a tile ends
 	 * the tile's timer at once, whatever the estimate said.
 	 */
-	void rockSeen(WorldPoint point, int id, int dial)
+	void rockSeen(WorldPoint point, int id, int dial, int online)
 	{
 		Integer before = rocks.put(point, id);
 		if (Rock.isRock(id))
@@ -225,7 +229,7 @@ public class MiningPlugin extends Plugin
 			return;
 		}
 
-		int ticks = before == null ? -1 : Rock.respawnTicks(before, id);
+		int ticks = before == null ? -1 : Rock.respawnTicks(before, id, online);
 		if (ticks > 0)
 		{
 			addRockRespawn(Rock.ROCK, point, dial > 0 ? Math.max(1, Math.round(ticks * 100f / dial)) : ticks);
