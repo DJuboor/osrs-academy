@@ -68,33 +68,26 @@ class TokTzKetDillTest {
             TestUtils.advanceTicks(4, false)
             p.inventory.add(Item(1275)) // a rune pickaxe
             p.skills.setStaticLevel(Skills.MINING, 99); p.skills.setLevel(Skills.MINING, 99)
-            fun walk(): Set<Location> {
-                val out = hashSetOf(p.location); val next = ArrayDeque(listOf(p.location))
-                while (next.isNotEmpty()) { val at = next.removeFirst()
-                    for ((dx, dy, side) in listOf(Triple(1, 0, 0x80), Triple(-1, 0, 0x8), Triple(0, 1, 0x20), Triple(0, -1, 0x2))) {
-                        val to = at.transform(dx, dy, 0)
-                        if (to !in out && core.game.world.map.RegionManager.getClippingFlag(to.z, to.x, to.y) and (0x1280100 or side) == 0) { out.add(to); next.add(to) }
-                    }
-                }
-                return out
-            }
-            /** From a tile beside it that the player can walk to. */
+            var jumps = 0
+            /** From where the game's own path to it ends. */
             fun click(l: Location, act: (Scenery) -> Unit) {
                 val there = getScenery(l)!!
-                val near = (-1..there.sizeX).flatMap { dx -> (-1..there.sizeY).map { dy -> there.location.transform(dx, dy, 0) } }
-                val mine = (0 until there.sizeX).flatMap { dx -> (0 until there.sizeY).map { dy -> there.location.transform(dx, dy, 0) } }
-                val from = walk().firstOrNull { it in near && it !in mine } ?: throw AssertionError("${there.name} at ${DillTunnels.current(p)!!.source(l)} can't be walked to from ${DillTunnels.current(p)!!.source(p.location)}")
-                p.location = from
-                act(there)
-                TestUtils.advanceTicks(8, false)
+                repeat(6) { // a long way is walked in parts
+                    val path = core.game.world.map.path.Pathfinder.find(p, there)
+                    path.points.lastOrNull()?.let { p.location = Location.create(it.x, it.y, p.location.z) }
+                    if (path.isSuccessful && !path.isMoveNear) { act(there); TestUtils.advanceTicks(8, false); return }
+                }
+                throw AssertionError("${there.name} at ${DillTunnels.current(p)!!.source(l)} can't be reached: the way ends at ${DillTunnels.current(p)!!.source(p.location)}")
             }
             for (z in 0..2) {
                 val run = DillTunnels.current(p)!!
                 if (z == 0) click(run.local(Location.create(2078, 5662, 0))) { DillTunnels.pushRock(p, it) }
                 fun repairs() {
-                    while (DillTunnels.here(p, run).isNotEmpty()) {
-                        val spot = DillTunnels.here(p, run).first()
-                        val tile = spot.tiles.first { DillTunnels.key(it) !in DillTunnels.repaired(p) }
+                    while (DillTunnels.here(p, run).isNotEmpty()) { // what the quest helper says next, as a player goes by it
+                        val next = TokTzKetDillListeners.puzzleRepairs(p)!!.first()
+                        val tile = run.source(Location.create(next["x"] as Int, next["y"] as Int, next["z"] as Int))
+                        if (next["option"] == "Jump-over") { click(run.local(tile)) { DillTunnels.jumpCaveIn(p, it) }; jumps++; continue }
+                        val spot = DillTunnels.here(p, run).first { tile in it.tiles }
                         p.inventory.add(if (spot.pillar) Item(TokTzKetDill.PILLAR) else Item(TokTzKetDill.TREATED_PLANK, 1), Item(TokTzKetDill.TREATED_PLANK))
                         click(run.local(tile)) { DillTunnels.repair(p, Item(if (spot.pillar) TokTzKetDill.PILLAR else TokTzKetDill.TREATED_PLANK), it) }
                         assertTrue(spot !in DillTunnels.here(p, run) || spot.tiles.any { DillTunnels.key(it) in DillTunnels.repaired(p) }, "repaired ${spot.key}")
@@ -115,6 +108,7 @@ class TokTzKetDillTest {
                 assertEquals(listOf(TokTzKetDill.TUNNEL_2, TokTzKetDill.TUNNEL_3, TokTzKetDill.CHAMBER)[z], TokTzKetDill.stage(p), "mined through tunnel $z")
             }
             assertEquals(TokTzKetDill.CHAMBER, TokTzKetDill.stage(p))
+            assertEquals(2, jumps, "over the third tunnel's cave-in and back, before its pillar")
         }
     }
 
