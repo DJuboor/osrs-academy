@@ -39,6 +39,20 @@ class HuntForSurokTest {
     }
 
     @Test
+    fun while_guthix_sleeps_has_its_player_wear_the_robes_without_the_hunt() {
+        TestUtils.getMockPlayer("hfs-robes").use { p ->
+            content.quest.huntforsurok.HuntForSurokListeners().defineListeners()
+            core.game.node.entity.player.link.quest.QuestRepository.register(content.quest.whileguthixsleeps.WhileGuthixSleeps())
+            val quest = p.questRepository.getQuest(content.data.Quests.WHILE_GUTHIX_SLEEPS)
+            fun puton(robe: Int) = core.game.interaction.InteractionListeners.run(robe, p, core.game.node.item.Item(robe), true)
+            assertEquals(HuntForSurok.NOT_STARTED, HuntForSurok.stage(p))
+            for (robe in HuntForSurok.DAGONHAI) assertFalse(puton(robe), "$robe is refused to a player on neither quest")
+            p.questRepository.setStageNonmonotonic(quest, content.quest.whileguthixsleeps.WhileGuthixSleeps.SQUALL_DISGUISE)
+            for (robe in HuntForSurok.DAGONHAI) assertTrue(puton(robe), "$robe goes on for the quest that needs it")
+        }
+    }
+
+    @Test
     fun bork_is_the_miniquests_fight_until_he_falls_once() {
         TestUtils.getMockPlayer("hfs-bork").use { p ->
             HuntForSurok.setStage(p, HuntForSurok.FOOTSTEPS)
