@@ -168,7 +168,7 @@ def click_call(entry: dict[str, Any], name_at: Any = None, item_name: Any = None
 
 
 SHOP = 620  # the shop screen
-GAMES = {"fremisles-jester", "balloon-flight"}  # puzzles on a panel of controls, whose next press quest_helper serves as it comes
+GAMES = {"fremisles-jester", "balloon-flight", "kings-ransom-lock"}  # puzzles on a panel of controls, whose next press quest_helper serves as it comes
 
 
 def waiting_for(step: dict[str, Any]) -> dict[str, int]:
