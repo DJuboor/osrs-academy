@@ -322,7 +322,8 @@ fi
 deploy/stack.sh up services
 if git remote get-url origin >/dev/null 2>&1; then
   before=$(git rev-parse -q --verify refs/remotes/origin/main || true)
-  git push -q origin "$SHA:refs/heads/main" && echo "pushed main"
+  unpushed=""
+  git push -q origin "$SHA:refs/heads/main" && echo "pushed main" || unpushed=" (NOT PUSHED: origin refused main, its reason is above; the worlds run it all the same)"
   # the push closed each issue a commit names with "fixes #n": a report or a Check among them comes back as `verify`, for Beta
   if [ -n "$before" ]; then python3 deploy/issues/tests.py shipped "$before" "$SHA" || echo "the shipped fixes were not relabelled: python3 deploy/issues/tests.py shipped $before $SHA"; fi
 else echo "no remote: nothing pushed"; fi
@@ -335,7 +336,7 @@ if [[ " $players " == *" beta "* ]]; then
 fi
 # merged workers' worktrees, branches and host copies go with the ship (76 once piled up)
 deploy/worktrees.sh || true
-echo "shipped $SHA: $line"
+echo "shipped $SHA: $line${unpushed:-}"
 # the players' notes, posted by the host (the bot's token is there only); a failure never fails the ship
 if [ -n "${NOTES:-}" ]; then
   printf '%s\n' "$NOTES" | on "ACADEMY_REMOTE=$data timeout 120 python3 $data/builds/$SHA/deploy/host/discord.py update${NOTES_PING:+ --ping}" \
