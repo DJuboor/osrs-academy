@@ -194,7 +194,15 @@ val KINSHIP_TELEPORT_SPOTS = listOf(2602, 2603)
  * and leaves; Warped's, [WARPED_LOCS_634]; 601's Keldagrim fermenting vat 7528 is 634's Occult group gatestone
  * portal, which the Occult start rooms showed as the vat): ported from 634.
  */
-val LOCS_634: Set<Int> get() = setOf(7528, 35243, 39912, 39917, 39977, 39990, 40106, 40155, 40160, 49665) + FLOWER_ROOTS_LOCS + WARPED_LOCS_634
+val LOCS_634: Set<Int> get() = setOf(7528, 35243, 39912, 39916, 39917, 39977, 39990, 40024, 40106, 40155, 40160, 49665) + THEMED_LOCS_634 + FLOWER_ROOTS_LOCS + WARPED_LOCS_634
+
+/**
+ * Abandoned's, Furnished's and Occult's twins of those (601 has doors, a desk, a shelf and contortion bars there, or
+ * nothing): the vials' shelves, grapple bridges, winches, mining rocks, bridges, pressure plates, statues and grooves, the
+ * unhappy ghost's coffin (Furnished), and what stands about the rooms.
+ */
+val THEMED_LOCS_634: Set<Int> = setOf(35241, 35242, 35245, 39920, 39925, 39928, 39929, 39931, 39946, 39947, 39980, 39988, 39991, 40002, 40003,
+    40048, 40073, 40107, 40145, 40157, 40158, 40161, 40162, 40170, 40181, 49666, 49667) + (52213..52218)
 
 /**
  * What is ported from build 634 (cache 283, exported under rs601/634 by `rs601_cache.py 634 ...`): what only 634 has.
@@ -1124,7 +1132,7 @@ val BLINK_RAISED_634 = listOf(32184, 32196, 32202)
 /**
  * The locs Warped's squares place under ids 601 has as something else (most nameless in 601: 634 gave its new rooms'
  * locs 601's unused ids), so ported from 634: its boss rooms' (Blink's pillars, sunken and raised, World-gorger's walls,
- * the chests), and its twins of the puzzles' locs. The four of them the other themes' squares place too (50569, 51928, 52216, 52217)
+ * the chests), and its twins of the puzzles' locs. The two of them the other themes' squares place too (50569, 51928)
  * stay 601's, as those rooms have them.
  */
 val WARPED_LOCS_634: Set<Int> = (listOf(32160, 32161, 32162, 32164, 32165, 32166, 32167, 32168, 32173, 32175, 32195, 32201, 32231,

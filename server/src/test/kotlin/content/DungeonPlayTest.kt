@@ -244,4 +244,16 @@ class DungeonPlayTest {
     /** RuneHQ's guide, 15 February 2012: two in a dungeon made for one "will suffer an experience penalty of 7%". */
     @Test fun a_dungeon_made_for_fewer_costs_seven_percent() =
         assertEquals(-0.07, Floors.breakdown(FloorResult(5, 0, false, DungeonSize.SMALL, 6, 1, 2, 1.0, 1.0, 1.0, 0, true)).difficulty, 1e-9)
+
+    /** The puzzles' locs are what their rooms need in every theme's look: the vial shelves, the mining rock, the bridges, the anvils. */
+    @Test fun every_themes_puzzle_locs_have_their_options() {
+        val wrong = ArrayList<String>()
+        for (theme in Theme.values()) for ((id, option) in listOf(ColouredRecess.SHELVES to "take-bottle", StatueBridge.ROCK to "mine", StatueBridge.BROKEN to "repair",
+            WinchBridge.BRIDGE to "grapple", WinchBridge.WINCH to "operate", HookRoom.ANVIL to "smith", AgilityMaze.GROOVES to "step-onto", UnhappyGhost.COFFIN to "unlock",
+            KeystoneBridge.ROCK to "mine", GrappleTightrope.CHASM to "grapple", LodestonePower.GAP to "jump-over")) {
+            val d = core.cache.def.impl.SceneryDefinition.forId(Dg.loc(id, theme))
+            if (d.options.orEmpty().none { it.equals(option, true) }) wrong += "$theme ${Dg.loc(id, theme)} (601's $id): ${d.name} ${d.options?.toList()} lacks $option"
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
 }
