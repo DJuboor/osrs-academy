@@ -28,10 +28,13 @@ object Supplies {
             .sortedByDescending { it.first.length }
     }
 
+    /** The cache writes the eighth cloth's pieces as one word (Ectoshoes). */
+    private val ONE_WORD = Regex("^Ecto(?=[a-z])")
+
     /** A Daemonheim item's tier, 1 to 11, by the fish it is or the metal, hide, cloth or wood its name begins with. */
     fun tier(id: Int): Int? {
         if (id !in Dg.DUNGEON_OBJS) return null
-        val name = ItemDefinition.forId(id)?.name ?: return null
+        val name = ItemDefinition.forId(id)?.name?.replace(ONE_WORD, "Ecto ") ?: return null
         return TIER_WORDS.firstOrNull { (w, _) -> name == w || name.startsWith("$w ") }?.let { it.second + 1 }
     }
 

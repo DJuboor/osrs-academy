@@ -216,6 +216,7 @@ class DungeonTest {
         assertTrue(x == 0 || x == 15 || y == 0 || y == 15, "the ladder stands in the room's wall row, not a tile before it: $x, $y")
         assertEquals(5, Supplies.tier(Supplies.byName.getValue("Fractite platebody")))
         assertEquals(8, Supplies.tier(Supplies.byName.getValue("Salve eel")), "the fish, not Salve cloth's tier")
+        assertEquals(8, Supplies.tier(Supplies.byName.getValue("Ectoshoes")), "the eighth cloth, one word")
         assertTrue(Supplies.examine(Supplies.byName.getValue("Novite pickaxe"))!!.endsWith(" (Tier 1)"))
         assertNull(Supplies.examine(Supplies.byName.getValue("Tinderbox")))
         assertNull(Supplies.examine(4151))
