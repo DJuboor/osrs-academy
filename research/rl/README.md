@@ -126,11 +126,9 @@ kernel-trained checkpoint plays unchanged in the live game.
   `RS_KERNEL_WORLD` set).
 - **Transfer.** A kernel-trained policy scored on the engine: the released model's sixteen Duel Arena tiers land in the
   same Elo bands on the engine as in the kernel (`experiments.jsonl` `r39-wall-tiers`).
-- **Known gaps** (the engine is right where they differ): two rules of players' worlds that a stepped world leaves as
-  the kernel has them (`Lockstep.on`): in Stealing Creation a score falls below zero when a player takes more out of
-  the base than it has earned, where the kernel stops it at zero and pays a stack put back its whole worth, and a
-  player walks to a monster that is fighting it but cannot get nearer (three ticks on one tile), where the kernel
-  waits; the boss seat's long trip replays to step 1,123 of 1,500 and the Wilderness file to 1,094 of 1,100; the Fight
+- **Known gaps** (the engine is right where they differ): one rule of players' worlds that a stepped world leaves as
+  the kernel has it (`Lockstep.on`): a player walks to a monster that is fighting it but cannot get nearer (three ticks
+  on one tile), where the kernel waits; the boss seat's long trip replays to step 1,123 of 1,500 and the Wilderness file to 1,094 of 1,100; the Fight
   Pit's first-out split differs by a few points; the Kalphite King's and the Six's team fights hold in distribution
   only (their content rolls outside a pair's Rolls, so no tick-for-tick replay), and against a world, over eight reads
   a side, the Bench baseline's seats still differ: under noise the King's take about 5% less damage, the Six's land
