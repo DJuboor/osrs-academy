@@ -77,6 +77,17 @@ object MapChunkRenderer {
                 }
             }
         }
+        // academy: the regions come awake before their chunks are sent: one that slept loads its map as it wakes, and what its
+        // load puts up or takes down (object_overrides.json) was never told to the first to see it, sent its chunks empty
+        for (row in current) for (chunk in row) if (chunk != null) currentRegions.add(chunk.currentBase.region)
+        for (region in currentRegions) {
+            if (!previousRegions.contains(region)) {
+                region.incrementViewAmount(player.name)
+            }
+            if (!region.isActive) {
+                region.flagActive()
+            }
+        }
         sizeX = current.size
         for (x in 0 until sizeX) {
             val sizeY: Int = current[x].size
@@ -84,7 +95,6 @@ object MapChunkRenderer {
                 val chunk = current[x][y]
                 last[x][y] = chunk
                 if (chunk == null) continue
-                currentRegions.add(chunk.currentBase.region)
                 if (send) {
                     if (updated.contains(chunk)) {
                         chunk.update(player)
@@ -100,14 +110,6 @@ object MapChunkRenderer {
                 if (region.isActive) {
                     region.checkInactive()
                 }
-            }
-        }
-        for (region in currentRegions) {
-            if (!previousRegions.contains(region)) {
-                region.incrementViewAmount(player.name)
-            }
-            if (!region.isActive) {
-                region.flagActive()
             }
         }
         flags.viewRegions = currentRegions

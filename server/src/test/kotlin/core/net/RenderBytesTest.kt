@@ -205,6 +205,24 @@ class RenderBytesTest {
         }
     }
 
+    /** The first to come in sight of a sleeping region is told what its load puts up over the cache's map
+     *  (object_overrides.json): the bank chest in Stealing Creation's camp, which the map has as a deposit box. */
+    @Test fun theFirstToSeeASleepingRegionIsToldOfItsOverrides() {
+        core.game.world.map.RegionChunk.dirtyListener = core.game.world.update.ChunkUpdateTracker
+        val chest = Location.create(3138, 3628, 0)
+        val a = TestUtils.getMockPlayer("rbasleep")
+        try {
+            assert(!chest.region.isLoaded) { "nobody has seen it yet" }
+            a.location = chest.transform(-40, 0, 0) // in sight of it from the next region
+            render(listOf(a))
+            // LOC_ADD (179) of the chest, as ConstructScenery writes it
+            val put = listOf(179, (10 shl 2 or 1) + 128, (chest.chunkOffsetX shl 4) or chest.chunkOffsetY, 4483 shr 8, (4483 and 0xff) + 128).map { it.toByte() }
+            assert((a.session as MockSession).getPacketsWithOpcode(230).any { p -> p.toList().windowed(put.size).any { it == put } }) { "told of the chest as it comes in sight" }
+        } finally {
+            a.close()
+        }
+    }
+
     /**
      * Still views' chunk updates built on the render's threads (MapChunkRenderer.built) are the packets each player is
      * sent when its render comes to them one at a time: a crowd mostly standing, some stepping (their views rebuilt), with
