@@ -65,6 +65,14 @@ enum class Puzzle(val chunkX: Int, val door: Int, val locs: List<Int>, val make:
     POLTERGEIST(52, 54070, listOf(Poltergeist.SARCOPHAGUS, Poltergeist.PATCH, Poltergeist.CENSER, Poltergeist.CENSER_FULL), ::Poltergeist),
     KEYSTONE_BRIDGE(54, Dungeon.PLAIN_DOOR, listOf(KeystoneBridge.ROCK, KeystoneBridge.BRIDGE), ::KeystoneBridge);
 
+    /** Whether a floor whose monsters are of [level] can have it: the ramokee familiars (51 at their weakest) and the mercenary leader
+     *  come no further over their floor than a room's monsters do ([Monsters.room]). */
+    fun fits(level: Int): Boolean = when (this) {
+        RAMOKEE_FAMILIARS -> RamokeeFamiliars.KINDS
+        MERCENARY_LEADER -> listOf(MercenaryLeader.LEADERS)
+        else -> emptyList()
+    }.all { ids -> ids.minOf { core.cache.def.impl.NPCDefinition.forId(Dg.npc634(it)).combatLevel } <= level * 9 / 4 }
+
     companion object {
         /** Every option a puzzle's locs have. */
         val OPTIONS = arrayOf("pull", "imbue", "force", "go-through", "open", "power-up", "step-onto", "cook-fish", "smith-battleaxes", "fletch-bows", "fish", "take-bottle",

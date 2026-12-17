@@ -30,6 +30,8 @@ class DungeonFrozenPuzzlesTest {
             var dungeon: Dungeon? = null
             try {
                 p.inventory.clear(); p.equipment.clear(); p.inventory.add(Item(Dg.obj(Dungeon.RING_OF_KINSHIP)))
+                // their guards keep to a strong party's floors
+                if (puzzle == Puzzle.RAMOKEE_FAMILIARS || puzzle == Puzzle.MERCENARY_LEADER) { for (s in 0 until 7) p.skills.setStaticLevel(s, 99); p.skills.updateCombatLevel() }
                 val d = Dungeon(DungeonSettings(1, 6, DungeonSize.LARGE, 1), listOf(p), seed).also { it.start() }
                 dungeon = d
                 TestUtils.advanceTicks(2, false)

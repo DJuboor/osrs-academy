@@ -258,6 +258,19 @@ class DungeonPlayTest {
         assertEquals(emptyList<String>(), wrong)
     }
 
+    @Test fun no_creature_or_puzzles_guard_is_far_over_its_floor() {
+        val rnd = Random(5)
+        for (theme in Theme.values()) for (level in listOf(5, 20, 40, 80)) for (id in (0 until 2000).flatMap { Monsters.room(theme, level, true, rnd, slayer = 99) }) {
+            val n = NPCDefinition.forId(id)
+            assertTrue(n.combatLevel <= level * 9 / 4 + 3, "$theme, level $level: ${n.name} ${n.combatLevel}")
+        }
+        // the ramokee familiars are 51 at their weakest, the mercenary leader 9
+        for (seed in 0L until 150L) with("weak-$seed", DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), 10, seed) { _, d ->
+            val puzzles = d.layout.rooms.mapNotNull { Puzzle.of(d.plan.getValue(it).template) }
+            assertFalse(Puzzle.RAMOKEE_FAMILIARS in puzzles, "seed $seed: the ramokee familiars on a level ${d.monsterLevel} floor")
+        }
+    }
+
     private fun nearby(d: Dungeon, room: Int) = d.layout.rooms.first { it == d.layout.parent[room] }.let { parent -> Side.values().first { d.layout.neighbour(room, it) == parent } }
 
     /** Some rooms have closets shut by an inner door: it opens, and no monster a guardian door waits on starts behind one. */
@@ -283,5 +296,18 @@ class DungeonPlayTest {
             }
         }
         assertTrue(doors > 0, "no inner door tried")
+    }
+
+    /** A floor deeper, bigger, more complex or better done is worth more, and a death or a floor left less; tokens follow. */
+    @Test fun a_floors_worth_rises_with_what_was_done() {
+        val base = FloorResult(20, 10, false, DungeonSize.MEDIUM, 4, 2, 2, 1.0, 0.5, 0.5, 1, true)
+        val xp = Floors.xp(base)
+        for (f in 1 until Floors.LAST) assertTrue(Floors.xp(base.copy(floor = f + 1)) > Floors.xp(base.copy(floor = f)), "floor ${f + 1}")
+        for (c in 1..5) assertTrue(Floors.xp(base.copy(complexity = c + 1)) > Floors.xp(base.copy(complexity = c)), "complexity ${c + 1}")
+        for (better in listOf(base.copy(size = DungeonSize.LARGE), base.copy(prestige = 11), base.copy(bonusOpened = 1.0), base.copy(killed = 0.75), base.copy(deaths = 0)))
+            assertTrue(Floors.xp(better) > xp, "$better")
+        for (worse in listOf(base.copy(finished = false), base.copy(deaths = 2), base.copy(guide = true), base.copy(difficulty = 1), base.copy(repeat = true), base.copy(size = DungeonSize.SMALL)))
+            assertTrue(Floors.xp(worse) < xp, "$worse")
+        for (n in 0..200 step 10) assertEquals(n, Floors.tokens(10 * n))
     }
 }

@@ -33,8 +33,10 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
     val theme = Floors.theme(settings.floor)
     val players = party.toMutableList()
     val layout = DungeonGenerator.generate(Floors.rules(settings) { s -> party.maxOf { getStatLevel(it, s) } }, seed)
-    // a puzzle room is one of the puzzles we have (Puzzle)
-    val plan = DungeonPlan.plan(layout, theme, Rooms.all.filter { it.kind != RoomKind.PUZZLE || Puzzle.of(it) != null }.filter { it.kind != RoomKind.START || it.x == Floors.startColumn(settings.complexity) }, Random(seed), boss?.let { Bosses.ROOMS[it] })
+    /** The level a floor's monsters are made to: [Monsters.level] of the party's best combat level. */
+    val monsterLevel = Monsters.level(party.maxOf { it.properties.currentCombatLevel }, settings)
+    // a puzzle room is one of the puzzles we have (Puzzle), its guards no stronger than the floor's
+    val plan = DungeonPlan.plan(layout, theme, Rooms.all.filter { it.kind != RoomKind.PUZZLE || Puzzle.of(it)?.fits(monsterLevel) == true }.filter { it.kind != RoomKind.START || it.x == Floors.startColumn(settings.complexity) }, Random(seed), boss?.let { Bosses.ROOMS[it] })
     val map = DungeonMap.build(layout, plan)
     /** Rooms whose door from their parent is open: every plain door's, and each locked one once opened. */
     val unlocked = HashSet<Int>().apply { if (!settings.hard) addAll(layout.rooms.filter { layout.doors[it] == Door.Open }) }
@@ -277,8 +279,6 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         return true
     }
 
-    /** The level a floor's monsters are made to: [Monsters.level] of the party's best combat level. */
-    val monsterLevel = Monsters.level(party.maxOf { it.properties.currentCombatLevel }, settings)
     private val rnd = Random(seed xor 0x5eed)
 
     /** [room]'s monsters, as it is first opened: a normal room's, guardians where a guardian door leads on. */
