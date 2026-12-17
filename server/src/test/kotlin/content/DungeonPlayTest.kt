@@ -176,4 +176,15 @@ class DungeonPlayTest {
             assertEquals(at, s.location, "pushed where nothing brings it back")
         }
     }
+
+    @Test fun a_floor_grows_only_what_its_party_can_work() {
+        for (level in listOf(1, 35, 99)) for (seed in 1L..4L) with("grow-$level-$seed", DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), level, seed) { _, d ->
+            d.layout.rooms.forEach { d.open(it) }
+            for (room in d.layout.rooms) if (d.layout.role[room] == RoomRole.NORMAL) for (l in tiles(d, room)) for (o in RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY)) {
+                val (kind, tier) = o?.let { Resource.of(it.id) } ?: continue
+                assertTrue(kind.level(tier) <= level, "level $level meets $kind of level ${kind.level(tier)}")
+            }
+            assertTrue(d.resources.tiers.values.all { Resource.CHEST.level(it) <= level }, "chests ${d.resources.tiers.values}")
+        }
+    }
 }
