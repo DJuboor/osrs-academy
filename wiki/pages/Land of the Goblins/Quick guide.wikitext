@@ -804,7 +804,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "npc": "npc/priest",
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
         "name": "Priest",
         "x": 2795,
         "y": 4276,
@@ -914,7 +914,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "npc": "npc/priest",
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
         "name": "Priest",
         "x": 2765,
         "y": 4268,
@@ -1024,7 +1024,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "npc": "npc/priest",
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
         "name": "Priest",
         "x": 2774,
         "y": 4236,
@@ -1134,7 +1134,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "npc": "npc/priest",
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
         "name": "Priest",
         "x": 2804,
         "y": 4246,
@@ -1244,7 +1244,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "npc": "npc/priest",
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
         "name": "Priest",
         "x": 2801,
         "y": 4260,
@@ -1377,7 +1377,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "npc": "npc/fishing-spot",
+        "npc": "npc/fishing-spot-lure-bait",
         "name": "Fishing spot",
         "x": 2637,
         "y": 3444,
@@ -1688,7 +1688,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "npc": "npc/priest",
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
         "name": "Priest",
         "x": 2766,
         "y": 4250,
