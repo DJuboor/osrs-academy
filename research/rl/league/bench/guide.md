@@ -33,6 +33,8 @@ class Bot:
   Jal-ImKot and Jal-Zek 4, JalTok-Jad 5, TzKal-Zuk 7; the others 1. A 4x4 monster beside you to the west reads 4 tiles
   away.
 - In `stealing-creation` the first view (tick 0) comes before the seats land in the arena: its tiles are the world's.
+- At a boss nothing drops to the floor: the `floor_*`, `supply_*` and `loot_*` columns stay 0 and `inventory` 2 and 3
+  never open; nor does `set`, nor `tile` in `graardor`, `zilyana` and `corp`.
 - At a boss `hour_left` and `fight_progress` are the seat's own trip's and start over when it comes back in; `view.tick`
   is the game's clock.
 - At run time a bot sees only the view, as a player sees the screen: no files, no network, no other process. A bot that
