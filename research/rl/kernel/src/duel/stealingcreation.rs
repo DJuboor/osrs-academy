@@ -1220,6 +1220,7 @@ pub(crate) fn death_pulse(f: &mut Fight, v: usize) -> bool {
     p.hp = p.fixed[HP];
     p.prayer_points = p.fixed[PRAY] as f64;
     (p.frozen, p.immune, p.poison) = (0, 0, 0);
+    p.screen = true;
     p.teleport = Some(spawn);
     false
 }

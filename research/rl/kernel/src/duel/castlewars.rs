@@ -793,6 +793,7 @@ pub(crate) fn death_pulse(f: &mut Fight, v: usize) -> bool {
     p.hp = p.fixed[HP];
     p.prayer_points = p.fixed[PRAY] as f64;
     (p.frozen, p.immune, p.poison) = (0, 0, 0);
+    p.screen = true;
     p.update_style(); // openDefaultTabs: WeaponInterface.open's updateStyle (a cast cut short by the death leaves no magic style)
     land(p, to);
     false
@@ -824,6 +825,8 @@ pub(crate) fn door_pulse(f: &mut Fight, k: usize, gen: u16) -> bool {
 /// CastleWarsClock's tick (the world's tick listeners, after its pulses and before its players): the game's clock, its
 /// end, the hats the arena takes off, the standards that lay two minutes; and a barrier's landing (forceMove's script).
 pub(crate) fn clock(f: &mut Fight) {
+    game_clock(f);
+    // the players' own ticks come after it: a barrier's pass that lands on the game's last tick stands over the way out
     let tick = f.tick;
     for i in 0..f.p.len() {
         let (to, at) = r(f).pass[i];
@@ -840,6 +843,9 @@ pub(crate) fn clock(f: &mut Fight) {
             rm(f).forced[i] = left;
         }
     }
+}
+
+fn game_clock(f: &mut Fight) {
     if !r(f).running {
         return;
     }

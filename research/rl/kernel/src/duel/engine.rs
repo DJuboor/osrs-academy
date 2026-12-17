@@ -49,7 +49,7 @@ impl Fighter {
             attack_speed: 4, style: 0, bonus_type: 2, prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, magic_delay: 0, running: false, victim: false, target: 0, foe: 0, watch_v: 0, chunk_seq: 0, index: 0,
             last_victim: false, combat_stop: -1, next_attack: -1, timeout: 0, cstyle: 0, spell: -1, current: 0, weak: 0, walk_gen: 0, walk_on: false, walk_to: (0, 0), walk_interact: None, walk_near: false,
             walk_truncated: false, stall_at: None, stall: 0, chase_interact: None, chase_prev: None, chase_truncated: false, x: 0, y: 0, teleport: None, teleported: false, queue: [Pt::default(); QUEUE], qhead: 0, qlen: 0,
-            moving: false, frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, restore: 0, spec_restore: 0, dead: false, last_hp: -1, last_max: -1, last_victim_hp: -1, ev_dealt: 0,
+            moving: false, frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, screen: false, restore: 0, spec_restore: 0, dead: false, last_hp: -1, last_max: -1, last_victim_hp: -1, ev_dealt: 0,
             ev_taken: 0, food_start: 0, prayer_start: 0.0, doses_start: 0, dealt: 0, taken: 0, dealt_total: 0, taken_total: 0, opp_ate: 0, opp_drank: 0, opp_switched: 0, last_opp: (0, 0, 0),
             opp_food: 0, opp_combo: 0, opp_doses: 0, opp_swing: None, since: 0, last: 0, reattack: false, respec: false, respec2: false, froze_me: 0, froze_opp: 0, budget: 0, carried: None, swing: None, by_style: [None; 3], log: [Swing::default(); 16],
             nlog: 0, tally: [0; 8], incoming: [Swing::default(); INCOMING], nincoming: 0, hits: [0; 8], nhits: 0, seen: [0; 8], nseen: 0, steps: 0, ticks: 0, done: false, kit, loadout: None, skills: None, cols_at: 0, cols_for: 0,
@@ -1142,6 +1142,7 @@ impl Fight {
             }
             let speed = if magic { 5 } else { self.p[i].attack_speed };
             self.p[i].next_attack = self.tick + self.attack_delay(speed);
+            (self.p[i].screen, self.p[o].screen) = (false, false); // CombatPulse.setCombatFlags closes both players' windows
             if self.wild.is_some() {
                 crate::wild::flags(self, i); // CombatPulse.setCombatFlags: the skull, the victim's combat-time
             }
@@ -2291,6 +2292,7 @@ impl Fight {
                     if mag > 25.0 {
                         (x, y) = (p.x + ((x - p.x) as f64 / mag * 24.0).floor() as i32, p.y + ((y - p.y) as f64 / mag * 24.0).floor() as i32);
                     }
+                    p.screen = false;
                     // a new MovementPulse: the walk before it stops and the queue is cleared, then what it was doing
                     p.q_reset();
                     p.clear_pulse(tick);
@@ -2615,15 +2617,16 @@ impl Fight {
             p.spec_energy = (p.spec_energy + 10).min(100);
             p.spec_restore = 0;
         }
-        if p.frozen == 2 && p.frozen_at <= tick {
+        let due = !p.screen;
+        if due && p.frozen == 2 && p.frozen_at <= tick {
             p.frozen = 0;
             p.immune = 1;
             p.immune_at = 7;
-        } else if p.immune == 2 && p.immune_at <= tick {
+        } else if due && p.immune == 2 && p.immune_at <= tick {
             p.immune = 0;
         }
         let mut poisoned = 0;
-        if p.poison == 2 && p.poison_at <= tick {
+        if due && p.poison == 2 && p.poison_at <= tick {
             poisoned = (p.severity + 4) / 5;
             p.severity -= 1;
             if p.severity > 0 { p.poison_at = tick + 30 } else { p.poison = 0 }

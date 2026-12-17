@@ -604,6 +604,9 @@ pub struct Fighter {
     pub poison: u8,
     pub poison_at: i32,
     pub severity: i32,
+    /// the death screen is open on it (Player.finalizeDeath, a respawn's): its timers wait (TimerManager.processTimers) until a
+    /// walk click, its own swing or one at it closes the screen
+    pub screen: bool,
     pub restore: i32,
     pub spec_restore: i32,
     pub dead: bool,
