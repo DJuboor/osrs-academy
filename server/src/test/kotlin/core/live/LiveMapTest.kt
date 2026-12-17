@@ -64,6 +64,31 @@ class LiveMapTest {
         }
     }
 
+    /** Nobody finds a player in the Wilderness from the website, not even five minutes late. */
+    @Test
+    fun nobodyInTheWildernessIsOnTheMap() {
+        LiveMap.clear()
+        TestUtils.getMockPlayer("mapditch").use { p ->
+            val t0 = 60_000_000_000L
+            val world = LiveMap.Area(0, 0, 16383, 16383, "mapditch")
+            val skeleton = core.game.node.entity.npc.NPC.create(90, Location.create(3093, 3526, 0)).also { it.isActive = true }
+            // Given a character south of the ditch, then north of it beside a skeleton, then in the Wilderness's dungeon
+            for ((at, l) in listOf(0L to Location.create(3093, 3520, 0), 600L to Location.create(3093, 3525, 0), LiveMap.KEY_MS to Location.create(3040, 10270, 0))) {
+                p.location = l
+                LiveMap.tick(listOf(p), t0 + at, npcs = listOf(skeleton))
+            }
+            // When the whole world is asked for, whoever is followed: it is shown up to the ditch and then gone
+            val d = at(t0 + LiveMap.KEY_MS + LiveMap.DELAY_MS, world, after = t0 - 1)
+            assertEquals(listOf(3520L), frames(d).flatMap { entities(it) }.map { it["y"] })
+            assertEquals(listOf("mapditch"), frames(d)[1]["gone"])
+            assertTrue(frames(d).all { (it["n"] as List<*>).isEmpty() }, "what it fights there would tell where it is")
+            assertEquals(emptyList<Any>(), d["roster"])
+            // nor are its worn items and backpack told from then on
+            assertEquals("mapditch", LiveMap.player("mapditch", t0 + LiveMap.DELAY_MS)!!["n"])
+            assertNull(LiveMap.player("mapditch", t0 + LiveMap.KEY_MS + LiveMap.DELAY_MS))
+        }
+    }
+
     @Test
     fun aFollowedCharacterIsSentWhereverItIs() {
         LiveMap.clear()
