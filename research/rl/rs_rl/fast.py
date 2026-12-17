@@ -299,8 +299,8 @@ class Bots:
     def __init__(self, path: str, task: str, seats: int):
         from .botview import TASKS, Schema
         bench = next(b for b, t in TASKS.items() if t == task)  # the bench tasks of one contract task share its space
-        if seats and seats not in (2, 40):
-            raise ValueError(f"--bot: the Bench's bots play {bench} twenty a side or one, not {seats // 2}")
+        if seats and seats not in ((4,) if bench == "fight-pit" else (2, 40)):
+            raise ValueError(f"--bot: the Bench's bots play {bench} with its own seats (twenty a side, one, or the pit's four), not {seats}")
         self.bot, self.name = bot_class(path)
         self.schema, self.seats = Schema(bench), seats or 1
         self.teams = getattr(sys.modules[self.bot.__module__], "TEAMS", None)  # a team's shared memory: the old ones dropped

@@ -1389,6 +1389,16 @@ def test_the_loops_opponent_bots_play_castle_wars_sides_beside_the_teacher_which
 
 
 @kernel
+def test_the_pits_panel_bot_plays_seats_of_its_rounds(tmp_path):
+    tr = trainer(tmp_path, *EGO, "--duel-task", "pit", "--pit-seats", "4", "--duel-agents", "16", "--shaping", "0",
+                 "--bot-opp", "league/bench/fight-pit/tests/panel/baseline.py", "--bot-opp-play", "1")
+    tr.arrange(1)
+    for t in range(3):
+        tr.tick(t)
+    assert (tr.seat == -2).sum() == 8 and set(tr.opps[0].bots) == set(np.flatnonzero(tr.seat == -2))
+
+
+@kernel
 @pytest.mark.parametrize("task, flags, bot", [("castlewars", ("--cw-seats", "20"), "rs_rl/cwbots.py:Teach"),
                                               ("stealingcreation", ("--sc-team", "20"), "rs_rl/scbots.py:Teach")])
 def test_staggered_team_games_begin_at_ages_spread_over_the_clock(tmp_path, task, flags, bot):
