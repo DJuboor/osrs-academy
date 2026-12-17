@@ -59,6 +59,8 @@ public enum WoodcuttingNode {
     DEAD_TREE_17(37482,1351,  (byte) 2),
     DEAD_TREE_18(37483,1358,  (byte) 2),
     DEAD_TREE_19(24168,24169, (byte) 2),
+    DEAD_TREE_20(60321,1347,  (byte) 2),
+    DEAD_TREE_21(60322,1347,  (byte) 2),
     
     //Evergreen
     EVERGREEN_1(1315,1342,(byte) 3),
@@ -72,6 +74,8 @@ public enum WoodcuttingNode {
     JUNGLE_TREE_3(2890,0, (byte) 4),
     JUNGLE_TREE_4(4818,0, (byte) 4),
     JUNGLE_TREE_5(4820,0, (byte) 4),
+    JUNGLE_TREE_6(63635,0, (byte) 4),
+    JUNGLE_TREE_7(63636,0, (byte) 4),
 
     JUNGLE_BUSH_1(2892,2894, (byte) 5),
     JUNGLE_BUSH_2(2893,2895, (byte) 5),

@@ -41,6 +41,24 @@ public class VineInteraction extends PluginInteraction {
                 }, PulseType.STANDARD);
                 return true;
             }
+            player.getPulseManager().run(new MovementPulse(player, node.asScenery().getLocation()) { // the 2004 script's words
+                @Override
+                public boolean pulse() {
+                    if(!player.getInventory().containsItem(FishingContest.SPADE)) {
+                        player.sendMessage("You need a spade to dig up this vine.");
+                        return true;
+                    }
+                    if(player.getInventory().freeSlots() == 0 && !player.getInventory().containsItem(FishingContest.RED_VINE_WORM)) {
+                        player.sendMessage("You do not have enough space to carry this.");
+                        return true;
+                    }
+                    player.getAnimator().animate(new Animation(830));
+                    player.getInventory().add(FishingContest.RED_VINE_WORM);
+                    player.sendMessage("You find a red vine worm.");
+                    return true;
+                }
+            }, PulseType.STANDARD);
+            return true;
         }
         return false;
     }

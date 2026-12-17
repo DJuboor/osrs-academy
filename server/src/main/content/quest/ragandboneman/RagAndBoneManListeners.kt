@@ -12,10 +12,22 @@ import org.rs09.consts.Scenery
 class RagAndBoneManListeners : InteractionListener {
 
     companion object {
+        val WANTED = listOf(RagAndBoneMan.attributeGoblinBone to "goblin", RagAndBoneMan.attributeBearBone to "bear", RagAndBoneMan.attributeBigFrogBone to "big frog", RagAndBoneMan.attributeRamBone to "ram",
+            RagAndBoneMan.attributeUnicornBone to "unicorn", RagAndBoneMan.attributeMonkeyBone to "monkey", RagAndBoneMan.attributeGiantRatBone to "giant rat", RagAndBoneMan.attributeGiantBatBone to "giant bat")
+
         const val ATTRIBUTE_ACTIVE_POT_OF_VINEGAR = "ragandboneman:potofvinegar"
     }
 
     override fun defineListeners() {
+        on(14010, IntType.SCENERY, "read") { player, _ -> // the list pinned to the Odd Old Man's shack
+            val wanted = WANTED.filter { (attribute, _) -> !getAttribute(player, attribute, false) }.map { it.second }
+            when {
+                isQuestComplete(player, content.data.Quests.RAG_AND_BONE_MAN) || wanted.isEmpty() -> sendDialogue(player, "Every bone on the Odd Old Man's wish list has been crossed off.")
+                else -> sendDialogue(player, "The Odd Old Man's wish list. Bones still wanted: ${wanted.joinToString(", ")}.")
+            }
+            return@on true
+        }
+
         // Pouring vinegar from jug to pot.
         onUseWith(IntType.ITEM, Items.JUG_OF_VINEGAR_7810, Items.EMPTY_POT_1931) { player, _, _ ->
             if (removeItem(player, Items.JUG_OF_VINEGAR_7810) && (removeItem(player, Items.EMPTY_POT_1931))) {

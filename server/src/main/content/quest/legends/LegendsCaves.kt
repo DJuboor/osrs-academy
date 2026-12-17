@@ -65,7 +65,7 @@ class LegendsCaves : InteractionListener {
         const val CAVE_EXIT = 32494
         val FIRE_WALLS = intArrayOf(2908, 2909)
         val MAGIC_GATE = intArrayOf(31833, 31834, 2930)
-        val TOTEMS = intArrayOf(2144, 2936, 2937)
+        val TOTEMS = intArrayOf(2144, 2936, 2937, 2938)
         val YOMMI = intArrayOf(2945, 2946, 2947, 2948, 2949, 2950, 2951, 2952, 2953, 2954, 2955)
         const val SOIL = 2956
         val ANVILS = intArrayOf(2782, 2783, 4306, 6150, 22725, 26817, 37622)

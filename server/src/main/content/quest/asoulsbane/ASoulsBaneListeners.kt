@@ -27,7 +27,7 @@ import org.rs09.consts.Items
 class ASoulsBaneListener : InteractionListener {
 
     companion object {
-        val RIFT_IDS = (13967..13980).toList().toIntArray()
+        val RIFT_IDS = (13967..13980).toList().toIntArray() + 35159
         const val ROPE_RIFT = 13968
         val ROPE_RIFT_TILE: Location = Location.create(3310, 3452, 0)
         val RACK = intArrayOf(13993, 13994, 13995, 13996, 13997, 13998)
