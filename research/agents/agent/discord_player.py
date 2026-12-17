@@ -1190,6 +1190,7 @@ class Play(Episode):
         self.seen: set[Any] = set()
         self.stale = 0
         self.record("driver", driver=Driver("anthropic", anthropic_url(), MODEL).record())
+        self.record("goal", text=goal["text"], source=goal["source"], check=goal.get("check"), steps=goal["steps"])
 
     def record(self, kind: str, **data: Any) -> None:
         """The run's log: short, and never a secret."""
