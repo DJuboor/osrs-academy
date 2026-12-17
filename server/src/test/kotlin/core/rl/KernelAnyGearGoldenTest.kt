@@ -25,6 +25,9 @@ class KernelAnyGearGoldenTest {
         /** The kit table's quests (rs_rl.byok.QUESTS, Ladder's): a bracket's kit has them done. */
         private const val QUESTS = "LOST_CITY,DEATH_PLATEAU,MONKEY_MADNESS,DESERT_TREASURE,THE_FREMENNIK_ISLES,RECIPE_FOR_DISASTER,THE_FREMENNIK_TRIALS,SUMMERS_END,DRAGON_SLAYER,ANIMAL_MAGNETISM"
 
+        /** What a kit may carry beside its gear that no kit of the tables holds (rs_rl.byok): trout, swordfish, lobster, earth and astral runes. */
+        private val SUPPLIES = listOf(333, 373, 379, 557, 9075)
+
         /** Every item a kit may wear: an equipment slot of 0-13. */
         fun equippable(): List<Int> = ItemDefinition.getDefinitions().keys.filter { Duel.slot(it) in 0..13 }.sorted()
     }
@@ -41,7 +44,7 @@ class KernelAnyGearGoldenTest {
                 "${core.game.node.entity.combat.equipment.WeaponInterface.getWeaponInterface(core.game.node.item.Item(id)).interfaceId} " +
                 "${if (ItemDefinition.forId(id).getConfiguration(core.game.system.config.ItemConfigParser.HAS_SPECIAL, false)) 1 else 0} ${ItemDefinition.forId(id).maleWornModelId1}\n") }
         if (platform.market.Values.version == null) platform.market.Values.apply() // the guides statPrice reads
-        for (id in ids) out.append("alch $id ${ItemDefinition.forId(id).getAlchemyValue(true)} ${platform.live.Ladder.store(id)} ${platform.live.Ladder.statPrice(id)}\n")
+        for (id in ids + SUPPLIES) out.append("alch $id ${ItemDefinition.forId(id).getAlchemyValue(true)} ${platform.live.Ladder.store(id)} ${platform.live.Ladder.statPrice(id)}\n")
         k.hold("gear_data.txt", out.toString())
     }
 
