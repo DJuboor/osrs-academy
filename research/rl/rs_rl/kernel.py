@@ -186,6 +186,26 @@ def _acts(env, acts: np.ndarray, rows: int | None = None) -> tuple:
     return acts.ctypes.data_as(ctypes.c_void_p), acts.size
 
 
+# the duel engine's kernels by their functions' prefix: rtd_*'s kind (rl/kernel/src/lib.rs duel_fights)
+DUEL_KINDS = {"rsk": 0, "rsf": 1, "rsh": 2, "rsw": 3, "rpt": 4, "rcw": 5, "rstc": 6, "rcl": 7}
+
+
+def kit_ids(kits: list | None, agents: int) -> np.ndarray:
+    """An env's kits as its kernel takes them, one an agent: a named kit's id, -1 for none and for a loadout's text
+    (seat_loadouts sets those)."""
+    return np.array([KITS[k] if k and "=" not in k else -1 for k in (kits or [None] * agents)], np.int8)
+
+
+def seat_loadouts(lib: ctypes.CDLL, prefix: str, k, kits: list | None, seats: int) -> None:
+    """Each agent whose kit is a loadout's text (rs_rl.byok) fixed to it, its levels with it, in a duel-engine kernel of
+    games of [seats], before its reset."""
+    for a, kit in enumerate(kits or []):
+        if kit and "=" in kit:
+            lib.rtd_loadout.argtypes = [ctypes.c_int32, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_char_p]
+            if not lib.rtd_loadout(DUEL_KINDS[prefix], k, a // seats, a % seats, kit.encode()):
+                raise ValueError(f"kits[{a}] is no loadout: {kit}")
+
+
 class KernelDuelEnv(gym.vector.VectorEnv):
     """`agents` duellists in pairs (0-1, 2-3, ...) in the kernel: RsSharedVectorEnv over one world's set, without the
     world. reset(seed) starts every pair from the seed (each pair its own generators, as env_reset's rolls gives a
@@ -383,12 +403,13 @@ class KernelFogEnv(gym.vector.VectorEnv):
     def reset(self, *, seed=None, options=None):
         seed = int(seed if seed is not None else np.random.default_rng().integers(1 << 40))
         seed = int(self.reset_args.get("rolls", seed))
-        kits = np.array([KITS[k] if k else -1 for k in (self.kits or [None] * self.agents)], np.int8)
+        kits = kit_ids(self.kits, self.agents)
         if self.k is not None:
             self.lib.rsf_free(self.k)
         self.k = self.lib.rsf_new(self.agents // 2, seed, kits.ctypes.data_as(ctypes.c_void_p), float(self.reset_args.get("attack_speed", 1.0)), self.threads)
         drill = self.reset_args.get("drill", 0)
         self.lib.rsf_drill(self.k, FOG_DRILLS.index(drill) if isinstance(drill, str) else int(drill))
+        seat_loadouts(self.lib, "rsf", self.k, self.kits, 2)
         self.lib.rsf_reset(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -488,7 +509,7 @@ class KernelBountyEnv(gym.vector.VectorEnv):
     def reset(self, *, seed=None, options=None):
         seed = int(seed if seed is not None else np.random.default_rng().integers(1 << 40))
         seed = int(self.reset_args.get("rolls", seed))
-        kits = np.array([KITS[k] if k else -1 for k in (self.kits or [None] * self.agents)], np.int8)
+        kits = kit_ids(self.kits, self.agents)
         if self.k is not None:
             self._fn("free")(self.k)
         self.k = self._fn("new")(self.agents // 2, seed, kits.ctypes.data_as(ctypes.c_void_p), float(self.reset_args.get("attack_speed", 1.0)), self.threads)
@@ -496,6 +517,7 @@ class KernelBountyEnv(gym.vector.VectorEnv):
         self._fn("pay")(self.k, int(bool(self.reset_args.get("run_pay", True))))  # the run's pay unless told the engine's (a world's)
         if self.TASK == "wild" and (drill := self.reset_args.get("drill")):  # R35: every episode from a drill's start
             self._fn("drill")(self.k, WILD_DRILLS.index(drill))
+        seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, 2)
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -577,10 +599,11 @@ class KernelPitEnv(KernelBountyEnv):
     def reset(self, *, seed=None, options=None):
         seed = int(seed if seed is not None else np.random.default_rng().integers(1 << 40))
         seed = int(self.reset_args.get("rolls", seed))
-        kits = np.array([KITS[k] if k else -1 for k in (self.kits or [None] * self.agents)], np.int8)
+        kits = kit_ids(self.kits, self.agents)
         if self.k is not None:
             self._fn("free")(self.k)
         self.k = self._fn("new")(self.agents // self.seats, self.seats, seed, kits.ctypes.data_as(ctypes.c_void_p), float(self.reset_args.get("attack_speed", 1.0)), self.threads)
+        seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, self.seats)
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -683,7 +706,7 @@ class KernelCastleWarsEnv(KernelPitEnv):
     def reset(self, *, seed=None, options=None):
         seed = int(seed if seed is not None else np.random.default_rng().integers(1 << 40))
         seed = int(self.reset_args.get("rolls", seed))
-        kits = np.array([KITS[k] if k else -1 for k in (self.kits or [None] * self.agents)], np.int8)
+        kits = kit_ids(self.kits, self.agents)
         roles = role_ids(self.roles, CW_ROLES, self.agents)
         self.close_extras()
         for k, (a0, m, n) in enumerate(self.groups):
@@ -692,6 +715,7 @@ class KernelCastleWarsEnv(KernelPitEnv):
             self.handles.append(h)
             if drill := self.reset_args.get("drill"):  # R21: every game from a role drill's start (CW_DRILLS)
                 self._fn("drill")(h, CW_DRILLS.index(drill))
+            seat_loadouts(self.lib, self.PREFIX, h, self.kits and self.kits[a0:a0 + m], n)
             self._fn("reset")(h, *self._out_at(a0, m))
         self.k = self.handles[0]
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
@@ -819,7 +843,7 @@ class KernelStealingCreationEnv(KernelBountyEnv):
     def reset(self, *, seed=None, options=None):
         seed = int(seed if seed is not None else np.random.default_rng().integers(1 << 40))
         seed = int(self.reset_args.get("rolls", seed))
-        kits = np.array([KITS[k] if k else -1 for k in (self.kits or [None] * self.agents)], np.int8)
+        kits = kit_ids(self.kits, self.agents)
         roles = role_ids(self.roles, SC_ROLES, self.agents)
         if self.k is not None:
             self._fn("free")(self.k)
@@ -830,6 +854,7 @@ class KernelStealingCreationEnv(KernelBountyEnv):
         if self.scripted is not None and any(self.scripted):  # the seats the kernel plays as the live world's bots
             flags = np.array([bool(x) for x in self.scripted], np.int8)
             self._fn("scripted")(self.k, flags.ctypes.data_as(ctypes.c_void_p))
+        seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, self.seats)
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()

@@ -99,7 +99,7 @@ def references(task: str, reference: pathlib.Path | None, runs: pathlib.Path | N
         if "policy" in ref:
             ckpt = pathlib.Path(ref["policy"])
             ckpt = runs / ckpt.relative_to("/runs") if runs else ckpt
-            p = g.Policy(name, ckpt, task, device="cpu")
+            p = g.Policy(name, ckpt, task, device="cpu", rosters=g.rosters_of(reference.parent))
             p.checkpoint = ckpt
             if p.failed:
                 log.info("%s: %s", name, p.failed)
@@ -110,7 +110,8 @@ def references(task: str, reference: pathlib.Path | None, runs: pathlib.Path | N
 
 def cache_key(task: str, panel: pathlib.Path, seeds_path: pathlib.Path, extra: list[g.Player]) -> str:
     """Everything that decides the panel's own games: the panel's files, the checkpoints, the seeds, the grader, the view
-    and the kernel, and with them an own-kit duel's kit rules and prices or a trading task's market."""
+    and the kernel, and with them the teams' rules, prices and anchors or a trading task's market."""
+    from .byok import BRACKETS
     from . import trading
     from .kernel import CRATE
     here = pathlib.Path(__file__).resolve().parent
@@ -118,11 +119,11 @@ def cache_key(task: str, panel: pathlib.Path, seeds_path: pathlib.Path, extra: l
     h = hashlib.sha256()
     for f in [*sorted(p for p in panel.rglob("*") if p.is_file() and "__pycache__" not in p.parts), seeds_path,
               *(here / f for f in ("grade.py", "botrun.py", "botview.py", "kernel.py", "unified.py")), *libs,
-              *(here / f for f in ("byok.py", "byok_items.json") if task == "duel-byok"),
+              *(here / f for f in ("byok.py", "byok_items.json", "teams.json") if task in BRACKETS),
               *(here / f for f in ("market.py", "market_items.json", "trading.py") if task in trading.TASKS)]:
         h.update(f.read_bytes())
     for p in extra:
-        h.update(p.name.encode() + p.checkpoint.read_bytes())
+        h.update(p.name.encode() + p.checkpoint.read_bytes() + json.dumps(p.roster, sort_keys=True).encode())
     return h.hexdigest()[:16]
 
 
@@ -227,6 +228,8 @@ class Service:
             games = sum(map(sum, (x.values() for x in against.values()))) // (arena.seats - 1 if arena.kind == "round" else 1)
             got |= {"games": got["seeds"] if arena.kind == "score" else games, "against": against, "panel": doc["panel"], "win_share": doc["win_share"], "score_share": doc["score_share"],
                     "measurement": doc["measurement"], "step_errors": doc["bot_errors"], "last_error": doc["bot_error"]}
+            if "teams" in doc:  # each bracket's team as it fought, and why one was refused
+                got["teams"] = [{k: v for k, v in t.items() if k != "team"} for t in doc["teams"]]
             if all(x["lost"] == x["drawn"] == 0 for x in against.values()):
                 got["ceiling"] = CEILING
         return got | {"seconds": doc["seconds"]}

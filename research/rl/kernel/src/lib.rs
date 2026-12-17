@@ -1247,6 +1247,20 @@ unsafe fn duel_fights<'a>(kind: i32, k: *mut std::ffi::c_void) -> &'a mut Vec<du
     }
 }
 
+/// Agent `seat` of fight `fight` (counted as the caller's rows are: Stealing Creation's sides alternating) fixed to a loadout (duel::gear's text, NUL-terminated: its levels and, in `skills=`, its
+/// Stealing Creation skills), before the reset; 0 when the text is no loadout (nothing set), else 1.
+#[no_mangle]
+pub unsafe extern "C" fn rtd_loadout(kind: i32, k: *mut std::ffi::c_void, fight: usize, seat: usize, text: *const std::ffi::c_char) -> i32 {
+    let Ok(text) = std::ffi::CStr::from_ptr(text).to_str() else { return 0 };
+    let Some(b) = duel::gear::parse(text) else { return 0 };
+    let f = &mut duel_fights(kind, k)[fight];
+    let n = f.p.len();
+    let seat = if kind == 6 { (0..n).find(|&i| stealingcreation::place(i, n) == seat).unwrap() } else { seat };
+    let p = &mut f.p[seat];
+    (p.loadout, p.skills) = (Some(b), duel::gear::skills(text));
+    1
+}
+
 /// Fight `fight`'s record on (a fresh one) or off.
 #[no_mangle]
 pub unsafe extern "C" fn rtd_tape(kind: i32, k: *mut std::ffi::c_void, fight: usize, on: i32) {

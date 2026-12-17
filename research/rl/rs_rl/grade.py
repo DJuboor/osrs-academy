@@ -24,7 +24,8 @@ rate against its opponents, a team game's captures, points or fighters standing 
 
 Every opponent meets on the same seeds: each pairing, group or bot is its own kernel batch reset from the seeds' master
 seed, so a seed's game starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo), a draw half a win:
-the panel among itself with its baseline at 1000, then the handed-in bot against the panel's ratings held fixed, with a
+the panel among itself with its baseline at 1000, then the handed-in bot against the panel's ratings held fixed (a round's
+fitted together: rate_beside), with a
 95% interval (elo_ci). A bot that is missing, will not load, crashes, runs too slowly or tampers (botrun's hook: a read
 of the verifier's files or the seeds, the network, a write outside its folder) scores nothing: rating 0.
 
@@ -57,7 +58,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from . import trading
-from .botview import TASKS, Schema, load_bot, schema_of
+from .botview import TASKS, Schema, load_bot, schema_of, seated
 from .record import elo, elo_ci
 
 log = logging.getLogger("rs_rl.grade")
@@ -95,16 +96,18 @@ def seeds_of(path: str | pathlib.Path) -> tuple[dict, str]:
 
 def draw_seeds(task: str, n: int, rng: np.random.Generator) -> dict:
     """A task's seeds: the master seed of every batch and what each seed fixes: duel-kits' kit of the kit table (both
-    sides'), duel-byok's budget and build brackets, a kit a seat of the wall's four (pure, tribrid, nh, main) for the
-    other PvP tasks; a PvE task's are its count."""
+    sides'); the bracket of a task whose players bring their teams (rs_rl.byok.BRACKETS: a side's cash stack and total
+    level), each as often as the others; a kit a seat of the wall's four (pure, tribrid, nh, main) for the other PvP tasks;
+    a PvE task's are its count."""
     from .kernel import KITS, MIXED
     master = int(rng.integers(1, 1 << 62))
     if task == "duel-kits":
         table = [k for k, v in KITS.items() if 0 <= v < 17 and v != 4]
         return {"task": task, "master": master, "kits": [str(rng.choice(table)) for _ in range(n)]}
-    if task == "duel-byok":
-        from .byok import BUDGETS, BUILDS
-        return {"task": task, "master": master, "brackets": [[str(rng.choice(list(BUDGETS))), str(rng.choice(list(BUILDS)))] for _ in range(n)]}
+    from .byok import BRACKETS
+    if task in BRACKETS:
+        by = BRACKETS[task]
+        return {"task": task, "master": master, "brackets": [list(by[i]) for i in rng.permutation(np.arange(n) % len(by))]}
     if ARENAS[task].kind != "score":
         return {"task": task, "master": master, "kits": [[str(rng.choice(MIXED)) for _ in range(ARENAS[task].seats)] for _ in range(n)]}
     return {"task": task, "master": master, "n": n}
@@ -121,6 +124,17 @@ class Player:
     error: str | None = None
     forkable = True  # may play in a forked shard
     gpu = False  # plays on the GPU: its own CUDA context in each process it plays in (sharded keeps those few)
+    seats: dict[int, dict] | None = None  # what the Bot of each row it plays is told of its place (sit)
+
+    def sit(self, row: int, seat: int, loadout: str | None, bracket: list | None) -> None:
+        """Before its fight: the Bot of [row] plays [seat] of its side in [loadout], the side's bracket [bracket] (its
+        cash stack and total level; None in a task that gives the kit)."""
+        gold, levels = bracket or (None, None)
+        self.seats = self.seats if self.seats is not None else {}
+        self.seats[row] = {"seat": seat, "loadout": loadout, "gold": gold, "levels": levels}
+
+    def place(self, row: int) -> dict:
+        return (self.seats or {}).get(row, {})
 
     def forked(self, k: int) -> None:
         """In shard k's forked process, before it plays: take up anew what it may not share with this one."""
@@ -132,8 +146,12 @@ class Player:
         """A trading task's step (rs_rl.trading): each row's actions for its view; nothing for a player that cannot."""
         return [[] for _ in rows]
 
+    def team(self, gold: int, levels: int, seats: int) -> list[str] | None:
+        """The bot's side for a bracket (Bot.team: a loadout text a seat), None for none."""
+        return None
+
     def kit(self, build: str, budget: int | None) -> str | None:
-        """The bot's kit for a bring-your-own-kit duel (Bot.kit), None for none."""
+        """The bot's kit for one of the live Ladder's own-kit duels (Bot.kit), None for none."""
         return None
 
     def familiar(self) -> str | None:
@@ -152,7 +170,7 @@ class Local(Player):
 
     def act(self, rows, new, obs, masks, tick):
         for r in new:
-            self.bots[r] = self.bot()
+            self.bots[r] = seated(self.bot(), self.place(r))
         out = np.zeros((len(rows), len(self.schema.heads)), np.int32)
         for i, r in enumerate(rows):
             try:
@@ -174,6 +192,13 @@ class Local(Player):
                 self.error = self.error or f"{type(e).__name__}: {e}"
                 out.append([])
         return out
+
+    def team(self, gold, levels, seats):
+        try:
+            got = self.bot().team(gold, levels, seats) if hasattr(self.bot, "team") else None
+        except Exception:  # noqa: BLE001 (no team: the bracket's anchor)
+            return None
+        return list(got) if isinstance(got, (list, tuple)) else None
 
     def kit(self, build, budget):
         try:
@@ -209,8 +234,9 @@ class Policy(Player):
     the share of the GPU's memory it may take. A task the checkpoint does not load on marks it failed, the reason its
     status."""
 
-    def __init__(self, name: str, checkpoint: str | pathlib.Path, task: str, device: str = "cuda", cap: float = 0.1):
+    def __init__(self, name: str, checkpoint: str | pathlib.Path, task: str, device: str = "cuda", cap: float = 0.1, rosters: dict | None = None):
         self.name, self.task, self.heads = name, task, len(Schema(task).heads)
+        self.roster = ((rosters or {}).get(name) or (rosters or {}).get("*") or {}).get(task, {})  # its team by bracket
         self.alone = False  # on the CPU: this process has no thread pool, so its shards may fork
         try:
             self.alone = not device.startswith("cuda") and one_thread()
@@ -226,6 +252,11 @@ class Policy(Player):
         self.obs = [(e["name"], tuple(e["shape"])) for e in contract["observation"]]
         self.masks = [(h["name"], int(h["n"])) for h in contract["actions"]["heads"]]
         self.device, self.cap, self.gpu = device, cap, device.startswith("cuda")
+
+    def team(self, gold, levels, seats):
+        """The roster's side for the bracket (rosters_of), the bracket's anchor team where it names none."""
+        runs = self.roster.get(f"{gold}/{levels}")
+        return [t for n, t in runs for _ in range(n)] if runs else None
 
     def familiar(self) -> str | None:
         """The familiar the panel's baseline brings to the task (BASELINE_FAMILIARS), so a checkpoint's trips are rated
@@ -258,6 +289,13 @@ class Policy(Player):
         for name, k in self.masks:
             m[name], at = masks[:, at:at + k].astype(np.int8), at + k
         return np.asarray(self.policy(o, m, rows=rows, new=new), np.int32).reshape(n, self.heads)
+
+
+def rosters_of(folder: pathlib.Path | None) -> dict:
+    """The teams our checkpoints bring: rosters.json beside reference.json, {checkpoint, or "*" for any other: {task:
+    {"<gold>/<levels>": [[seats, loadout], ...]}}}; nothing where there is no file."""
+    f = folder and pathlib.Path(folder) / "rosters.json"
+    return json.loads(f.read_text()) if f and f.is_file() else {}
 
 
 class Absent(Player):
@@ -351,7 +389,8 @@ class Sandboxed(Player):
         out = np.zeros((len(rows), self.heads), np.int32)
         if self.failed:
             return out
-        head = json.dumps({"tick": tick, "rows": [int(r) for r in rows], "new": [int(r) for r in new], "width": int(obs.shape[1])}).encode()
+        head = json.dumps({"tick": tick, "rows": [int(r) for r in rows], "new": [int(r) for r in new], "width": int(obs.shape[1]),
+                           "places": [self.place(r) for r in new]}).encode()
         try:
             self.proc.stdin.write(struct.pack("<I", len(head)) + head + np.ascontiguousarray(obs, np.float32).tobytes() + np.ascontiguousarray(masks, np.int8).tobytes())
             self.proc.stdin.flush()
@@ -402,10 +441,11 @@ class Sandboxed(Player):
         name, bot_py, task, user, log_path = self.args
         self.__init__(name, bot_py, task, user, log_path and pathlib.Path(f"{log_path}.{k}"), self.isolate)  # a process of its own
 
-    def kit(self, build, budget):
+    def _ask(self, question: dict) -> Any:
+        """A new Bot's answer to one question (botrun.ASKED), None where it has none."""
         if self.failed:
             return None
-        head = json.dumps({"kit": [build, budget]}).encode()
+        head = json.dumps(question).encode()
         try:
             self.proc.stdin.write(struct.pack("<I", len(head)) + head)
             self.proc.stdin.flush()
@@ -414,22 +454,18 @@ class Sandboxed(Player):
             self._fail("its process ended")
             return None
         ans = self._answer(KIT_S)
-        got = ans and ans.get("kit")
+        return ans and ans.get("got")
+
+    def team(self, gold, levels, seats):
+        got = self._ask({"team": [gold, levels, seats]})
+        return got if isinstance(got, list) else None
+
+    def kit(self, build, budget):
+        got = self._ask({"kit": [build, budget]})
         return got if isinstance(got, str) else None
 
     def familiar(self):
-        if self.failed:
-            return None
-        head = json.dumps({"familiar": True}).encode()
-        try:
-            self.proc.stdin.write(struct.pack("<I", len(head)) + head)
-            self.proc.stdin.flush()
-        except (BrokenPipeError, OSError):
-            self._answer(1.0)
-            self._fail("its process ended")
-            return None
-        ans = self._answer(KIT_S)
-        got = ans and ans.get("familiar")
+        got = self._ask({"familiar": []})
         return got if isinstance(got, str) else None
 
     def close(self) -> None:
@@ -601,13 +637,13 @@ def margin(task: str, info: np.ndarray, a: list[int]) -> dict[str, float]:
     return {"for": float(info[a[0], 4]), "against": float(info[a[0], 5])} if task in MARGINS else {}
 
 
-def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2, kits: Callable | None = None, tape: Any = None,
+def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2, kits: Teams | None = None, tape: Any = None,
           side: int | None = None) -> list[dict]:
     """Each pairing's games on every seed, from either side (game q is seed q // 2 with the first player on side q % 2,
-    its seats s with s % 2 == q % 2), or from [side] alone: a row a game with the first player's result. [kits]
-    (pairing, seed, the seat's side's player) -> the seat's kit, where the players bring their own (duel-byok:
-    byok_kits); else the seed's. [tape] (rs_rl.tape.Tape) records its pairing's game as it is played."""
+    its seats s with s % 2 == q % 2), or from [side] alone: a row a game with the first player's result. [kits] the
+    players' own teams (Teams); else the seed's kits. [tape] (rs_rl.tape.Tape) records its pairing's game as it is played."""
     arena = ARENAS[task]
+    kits = kits or kits_for(task, seeds)
     k, seats = n_seeds(seeds), arena.seats
     at = [(j, i) for j in range(k) for i in ((0, 1) if side is None else (side,))]  # each game's seed and the first player's side
     games = len(at)
@@ -617,9 +653,11 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
         if kits is not None or "kits" in seeds:
             row_kits = []
             for q in range(games):
+                j = at[q][0]
                 for s in range(seats):
-                    side_a = s % 2 == at[q][1]
-                    row_kits.append(kits((a, b), at[q][0], a if side_a else b) if kits else kits_of(task, seeds, at[q][0])[s])
+                    who = a if s % 2 == at[q][1] else b
+                    row_kits.append(kits.of(who, j)[s // 2] if kits else kits_of(task, seeds, j)[s])
+                    who.sit(len(envs) * games * seats + q * seats + s, s // 2, row_kits[-1], seeds["brackets"][j] if kits else None)
         env = arena.make(games * seats, row_kits, threads)
         env.reset(seed=int(seeds["master"]))
         if tape is not None and tape.g == len(envs):
@@ -668,18 +706,24 @@ def duel(pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2) -
     return match("duel-kits", pairings, seeds, threads)
 
 
-def rounds(task: str, groups: list[tuple[list[Player], list[int]]], seeds: dict, threads: int = 2) -> list[dict]:
+def rounds(task: str, groups: list[tuple[list[Player], list[int]]], seeds: dict, threads: int = 2, kits: Teams | None = None) -> list[dict]:
     """Each group of `seats` distinct players on its seeds, in every seating (round r is seed js[r % len(js)] with
     seat s played by group[(s + r // len(js)) % seats]): its places as head-to-head rows, each pair of the round
     ranked by who lasted longer (the last one standing first), two alike (standing at the budget) by the hitpoints each
-    dealt."""
+    dealt. [kits] as match's."""
     arena = ARENAS[task]
+    kits = kits or kits_for(task, seeds)
     seats = arena.seats
     envs, plans = [], []
     for gi, (group, js) in enumerate(groups):
         n = len(js) * seats
         order = [[group[(s + r // len(js)) % seats] for s in range(seats)] for r in range(n)]
-        row_kits = [k for r in range(n) for k in kits_of(task, seeds, js[r % len(js)])] if "kits" in seeds else None
+        if kits:
+            row_kits = [kits.of(order[r][s], js[r % len(js)])[0] for r in range(n) for s in range(seats)]
+            for x, t in enumerate(row_kits):
+                order[x // seats][x % seats].sit(gi * 100_000 + x, 0, t, seeds["brackets"][js[x // seats % len(js)]])
+        else:
+            row_kits = [k for r in range(n) for k in kits_of(task, seeds, js[r % len(js)])] if "kits" in seeds else None
         env = arena.make(n * seats, row_kits, threads)
         env.reset(seed=int(seeds["master"]) + (0 if len(js) > 1 else 7919 * js[0]))
         envs.append(env)
@@ -965,6 +1009,15 @@ def rate(h2h: dict, fixed: dict[str, float] | None = None, anchor: str = BASELIN
     return r, ci
 
 
+def rate_beside(task: str, mine: dict, panel_h2h: dict) -> tuple[dict[str, float], dict[str, tuple[float, float]]]:
+    """A bot's rating from its games against a panel ([mine]) and the panel's own: the panel's ratings held at what its own
+    games give. A round's are fitted together instead, the baseline alone held: who shares a pit moves everyone's record
+    (two strong players meet and the weak outlast both), so the baseline's games beside the bot count as the bot's beside
+    the baseline do, and the baseline handed in is rated as itself."""
+    fixed = None if ARENAS[task].kind == "round" else rate(panel_h2h)[0]
+    return rate(merge(mine, panel_h2h), fixed=fixed)
+
+
 def record(h2h: dict, a: str, b: str) -> list[int]:
     """[a]'s [wins, losses, draws] against [b], both directions of the record counted."""
     x, y = h2h.get(a, {}).get(b, [0, 0, 0]), h2h.get(b, {}).get(a, [0, 0, 0])
@@ -1006,26 +1059,51 @@ def groups(players: list[Player], seats: int, k: int, rng: np.random.Generator, 
     return out
 
 
-def byok_kits(seeds: dict) -> Callable:
-    """duel-byok's kits: (pairing, seed, player) -> the kit the player brings for the seed's brackets (asked once a
-    bracket pair, before any fight: it never sees the opponent's), sealed (rs_rl.byok.seal), or the brackets' anchor kit
-    where it brings none that passes."""
-    from . import byok
-    sealed: dict[tuple[str, str, str], str] = {}
+class Teams:
+    """The sides the players bring to a task's seeds (rs_rl.byok): each player asked once a bracket before any fight, its
+    team sealed; the bracket's anchor team where it brings none or one that breaks a rule ([refused]: why)."""
 
-    def kit(pairing: tuple, j: int, player: Player) -> str:
-        budget, build = seeds["brackets"][j]
-        key = (player.name, budget, build)
-        if key not in sealed:
-            got = byok.seal(player.kit(build, byok.BUDGETS[budget]), budget, build)
-            sealed[key] = (got or byok.anchor(budget, build))[0]
-        return sealed[key]
-    return kit
+    def __init__(self, task: str, seeds: dict):
+        self.task, self.seeds, self.seats = task, seeds, ARENAS[task].team
+        self.sealed: dict[tuple[str, int, int], list[str]] = {}
+        self.refused: dict[tuple[str, int, int], str] = {}
+
+    def ask(self, players: list[Player]) -> None:
+        """Every one of [players]' teams for every bracket of the seeds."""
+        for p in players:
+            for j in range(n_seeds(self.seeds)):
+                self.of(p, j)
+
+    def of(self, player: Player, j: int) -> list[str]:
+        """[player]'s side on seed [j]: a loadout a seat."""
+        from . import byok
+        gold, levels = self.seeds["brackets"][j]
+        key = (player.name, gold, levels)
+        if key not in self.sealed:
+            got = player.team(gold, levels, self.seats)
+            try:
+                self.sealed[key] = byok.sealed(self.task, got, gold, levels, self.seats)
+            except byok.KitError as e:
+                if got is not None:
+                    self.refused[key] = str(e)
+                self.sealed[key] = byok.anchor(self.task, gold, levels)
+        return self.sealed[key]
+
+    def said(self, name: str) -> list[dict]:
+        """What [name] fought in, a bracket each: its worth and total level, and why its own team was refused."""
+        from . import byok
+        out = []
+        for (who, gold, levels), team in sorted(self.sealed.items()):
+            if who == name:
+                kits = [byok.parse(t) for t in team]
+                out.append({"gold": gold, "levels": levels, "worth": sum(map(byok.worth, kits)), "total_level": sum(map(byok.total_level, kits)), "team": team}
+                           | ({"refused": self.refused[(who, gold, levels)]} if (who, gold, levels) in self.refused else {}))
+        return out
 
 
-def kits_for(task: str, seeds: dict) -> Callable | None:
-    """The task's kits callable where the players bring their own (duel-byok), else None."""
-    return byok_kits(seeds) if task == "duel-byok" else None
+def kits_for(task: str, seeds: dict) -> Teams | None:
+    """The players' own teams where the task's seeds give brackets, else None."""
+    return Teams(task, seeds) if "brackets" in seeds else None
 
 
 def sharded(run: Callable[[list, int], Any], work: list, players_of: Callable[[Any], list[Player]], threads: int,
@@ -1105,12 +1183,15 @@ def _shard(k: int, run: Callable[[list, int], Any], items: list, players: list[P
         put.close()
 
 
-def play(task: str, players: list[Player], seeds: dict, threads: int, against: Player | None = None, kits: Callable | None = None,
+def play(task: str, players: list[Player], seeds: dict, threads: int, against: Player | None = None, kits: Teams | None = None,
          procs: int | None = None) -> tuple[dict, dict]:
     """[players] among themselves, or [against] each of them (each group of the rest with it, in a round): the
     head-to-head record and the raw games (match, round) or scores and their seeds' facts (score); the pairings, groups
     or players sharded over [procs] processes (sharded)."""
     arena = ARENAS[task]
+    kits = kits or kits_for(task, seeds)
+    if kits:  # before any fight, and before a shard asks for itself
+        kits.ask([*players, *([against] if against else [])])
     if task in trading.TASKS:  # sharded by player and seeds itself
         facts: dict[str, list[dict]] = {}
         scores = scored(task, players if against is None else [against], seeds, threads, facts)
@@ -1126,7 +1207,7 @@ def play(task: str, players: list[Player], seeds: dict, threads: int, against: P
         k = n_seeds(seeds)
         gs = groups(players, arena.seats, k, np.random.default_rng(int(seeds["master"]) % (1 << 32))) if against is None else \
             [([against, *c], list(range(k))) for c in combinations(players, arena.seats - 1)]
-        parts = sharded(lambda part, th: rounds(task, part, seeds, th), gs, lambda gr: gr[0], threads, procs, what=task)
+        parts = sharded(lambda part, th: rounds(task, part, seeds, th, kits), gs, lambda gr: gr[0], threads, procs, what=task)
     else:
         pairings = pairs(players) if against is None else [(against, p) for p in players]
         parts = sharded(lambda part, th: match(task, part, seeds, th, kits), pairings, list, threads, procs, what=task)
@@ -1134,7 +1215,7 @@ def play(task: str, players: list[Player], seeds: dict, threads: int, against: P
     return h2h_duel(rows), {"fights": rows}
 
 
-def play_panel(task: str, panel: list[Player], seeds: dict, threads: int, kits: Callable | None = None) -> tuple[dict, dict]:
+def play_panel(task: str, panel: list[Player], seeds: dict, threads: int, kits: Teams | None = None) -> tuple[dict, dict]:
     """The panel among itself: its head-to-head record and the raw games or scores."""
     got, raw = play(task, panel, seeds, threads, kits=kits)
     if ARENAS[task].kind == "score":
@@ -1142,7 +1223,7 @@ def play_panel(task: str, panel: list[Player], seeds: dict, threads: int, kits: 
     return got, raw
 
 
-def panel_games(task: str, panel: list[Player], seeds: dict, threads: int, kits: Callable | None = None,
+def panel_games(task: str, panel: list[Player], seeds: dict, threads: int, kits: Teams | None = None,
                 cache: pathlib.Path | None = None) -> tuple[dict, dict]:
     """play_panel's head-to-head and a scored task's scores, kept in the file [cache] names when given: the panel's bots
     draw the same each fight, so a second grade on the same seeds replays none of them."""
@@ -1158,7 +1239,7 @@ def panel_games(task: str, panel: list[Player], seeds: dict, threads: int, kits:
     return h2h, raw
 
 
-def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threads: int, panel_raw: dict, kits: Callable | None = None) -> tuple[dict, dict]:
+def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threads: int, panel_raw: dict, kits: Teams | None = None) -> tuple[dict, dict]:
     """[bot] against every panel member on the seeds: its head-to-head record and its raw games or scores."""
     got, raw = play(task, panel, seeds, threads, against=bot, kits=kits)
     if ARENAS[task].kind == "score":
@@ -1172,7 +1253,7 @@ def first(seeds: dict, k: int) -> dict:
     return {key: v[:k] if isinstance(v, list) else v for key, v in seeds.items()}
 
 
-def beside(task: str, bot: Player, panel: list[Player], extra: list[Player], seeds: dict, threads: int, kits: Callable | None = None,
+def beside(task: str, bot: Player, panel: list[Player], extra: list[Player], seeds: dict, threads: int, kits: Teams | None = None,
            trim: tuple[int, int] | None = None, procs: int = 4) -> tuple[dict, dict]:
     """play_against in a match or round with the board's checkpoints [extra] beside the panel, on [procs] processes: a
     checkpoint on the CPU costs many times a hand-written bot, so each one's games are a process of their own. With
@@ -1182,11 +1263,14 @@ def beside(task: str, bot: Player, panel: list[Player], extra: list[Player], see
     arena = ARENAS[task]
     per = arena.seats if arena.kind == "round" else 2
     a, b = trim or (per * n_seeds(seeds),) * 2
+    kits = kits or kits_for(task, seeds)
+    if kits:
+        kits.ask([bot, *panel, *extra])
     if arena.kind == "round":
         others = arena.seats - 1
         tables = [(c, sum(p in extra for p in c)) for c in combinations([*panel, *extra], others)]
         gs = [([bot, *c], list(range((b if n else a) // per))) for c, n in tables if not trim or n in (0, min(len(extra), others))]
-        parts = sharded(lambda part, th: rounds(task, part, seeds, th), gs, lambda gr: gr[0], threads, procs, what=task)
+        parts = sharded(lambda part, th: rounds(task, part, seeds, th, kits), gs, lambda gr: gr[0], threads, procs, what=task)
     else:
         rest = max(1, procs - len(extra))
         hands = [[(p, b, i % 2)] for i, p in enumerate(extra)] + [[(p, a, i % 2) for i, p in enumerate(panel)][k::rest] for k in range(rest)]
@@ -1232,12 +1316,11 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
             p.close()
         got = raw["facts"]["bot"] if ARENAS[task].kind == "score" else games_of(raw["fights"], "bot")
         doc |= {"panel": {n: ratings[n] for n in names}, "panel_errors": {p.name: p.errors for p in panel if p.errors}, "h2h": mine, "results": raw,
-                "measurement": measure(task, got)}
+                "measurement": measure(task, got)} | ({"teams": kits.said("bot")} if kits else {})
     if bot.failed:
         doc |= {"status": bot.failed, "rating": 0.0, "interval": [0.0, 0.0], "win_share": 0.0, "score_share": 0.0}
     else:
-        fixed = doc["panel"]
-        r, ci = rate(merge(mine, panel_h2h), fixed=fixed)
+        r, ci = rate_beside(task, mine, panel_h2h)
         doc |= {"status": "ok", "rating": r["bot"], "interval": list(ci["bot"]), **tally(mine, "bot"), "bot_errors": bot.errors, "bot_error": bot.error}
     doc["seconds"] = round(time.monotonic() - t0, 1)
     (out / "grade.json").write_text(json.dumps(doc, indent=1) + "\n")

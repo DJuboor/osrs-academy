@@ -6,10 +6,12 @@ A bot is a Python class:
     class Bot:
         def step(self, view):            # each tick of its fight: the view in, an action out
             return {"attack": 3, "prayer": 1}
-        def kit(self, build, budget):    # duel-byok only: its kit's text (rs_rl.byok) for the brackets, or None
+        def team(self, gold, levels, seats):  # its side for a bracket: a loadout text a seat (rs_rl.byok), or None
             return None
 
-One Bot is made for each fight, so whatever it keeps on itself is that fight's. The view is the task's space in the
+One Bot is made for each seat of each fight, so whatever it keeps on itself is that fight's. Before its first step it is
+given its place: `self.seat` (0 up, its side's), `self.loadout` (the text it fights in), `self.gold` and `self.levels`
+(its side's bracket; None in a task that gives the kit). The view is the task's space in the
 contract (research/rl/contract.json) by name: `view.self["hitpoints"]` (or `view.self.hitpoints`), `view.opponent`,
 `view.npcs`, ... one entry each, every column named; `view.open("attack")` the options open on a head this tick, and
 `view.mask` all of them. An action is a dict of head name to option (a head left out is 0, which does nothing) or one
@@ -159,7 +161,8 @@ class Schema:
         for n, ix, _ in self.entries:
             lines += ["", f"### view.{n}", self.entry_docs[n], "", "columns: " + ", ".join(ix)]
         lines += ["", "## The action's heads", ", ".join(f"{h} (0-{n - 1})" for h, n in self.heads), "", self.actions_doc]
-        return "\n".join(lines)
+        from .byok import describe
+        return "\n".join(lines + describe(self.task))
 
 
 class MarketSchema:
@@ -203,6 +206,13 @@ def load_bot(path: str | pathlib.Path) -> type:
     bot = getattr(mod, "Bot", None)
     if not isinstance(bot, type) or not callable(getattr(bot, "step", None)):
         raise ImportError(f"{path}: no class Bot with a step(self, view) method")
+    return bot
+
+
+def seated(bot: Any, place: Mapping[str, Any]) -> Any:
+    """[bot] told its place: its seat, loadout and side's bracket as attributes."""
+    for k in ("seat", "loadout", "gold", "levels"):
+        setattr(bot, k, place.get(k, 0 if k == "seat" else None))
     return bot
 
 

@@ -3182,6 +3182,9 @@ impl Fight {
             if k >= 0 && self.p[i].kit == roles().roles[k as usize].kit {
                 levels[i] = role_skills()[k as usize];
             }
+            if let Some(own) = self.p[i].skills {
+                levels[i] = own;
+            }
             let p = &mut self.p[i];
             p.agility = levels[i][S_AGILITY];
             p.ancient = false;
@@ -3703,7 +3706,7 @@ impl Fight {
 
 /// Game seat i's place among its game's agents: blue and red alternate (blue's seat j at 2j, red's at 2j + 1), so an
 /// agent pair (2p, 2p + 1) is one of each team, as the trainers' pairs are; within the fight the first half is blue.
-pub fn place(i: usize, seats: usize) -> usize {
+pub(crate) fn place(i: usize, seats: usize) -> usize {
     if i < seats / 2 { 2 * i } else { 2 * (i - seats / 2) + 1 }
 }
 

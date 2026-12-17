@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """A starter bot for fight-pit: copy it to /app/bot.py and make it better.
 
+Its team: one modest fighter (TEAM: scimitar, crossbow and dagger, total level 350, under 1M) in every bracket, so it spends
+little of a larger one. The text's fields are rs_rl.byok's; `academy team bot.py fight-pit` says what yours is worth and
+why one is refused.
+
 It holds back, then engages: while more than one other player is left in the round and none attacks it, it keeps away
 from the nearest one (its focus), letting the others wear each other down. Once it is attacked, or only one other is
 left, it fights: a player attacking it (else the first left) as its focus, walking at the focus while it is over 7 tiles
@@ -10,7 +14,15 @@ never drinks, specials or switches its own style. `academy describe fight-pit` l
 option of the action."""
 
 
+TEAM = ("stats=60,45,70,70,61,43,1;sets=4587,8850,3751,10551,1079,7462,4131,1725,6568/9185,2501/5698;items=;"
+        "food=385x15;combo=3144x4;pots=1,1,1,0,2,1;boosts=14,15;eagle=0;"
+        "mystic=0;smite=0;ammo=9243x60;runes=0;book=modern;quests=")
+
+
 class Bot:
+    def team(self, gold, levels, seats):
+        return [TEAM]
+
     def step(self, view):
         s, mask, p = view.self, view.mask, view.pit
         foes = [k for k in range(7)

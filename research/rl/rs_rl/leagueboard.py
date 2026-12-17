@@ -305,7 +305,7 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
         if "policy" in ref and task in MARKET:  # a combat checkpoint trades nothing
             continue
         if "policy" in ref:  # one of our checkpoints, on every task (a task it does not play: its status says why)
-            players.append(g.Policy(name, ref["policy"], task, device, cap))
+            players.append(g.Policy(name, ref["policy"], task, device, cap, g.rosters_of(tasks_dir)))
             plays[name] = pathlib.Path(ref["policy"])
         elif task in ref:
             players.append(g.Sandboxed(name, ref[task], task, user=user))
@@ -515,12 +515,12 @@ def score_task(task: str, checkpoint: str, tasks_dir: pathlib.Path, seeds_path: 
     seeds, sha = g.seeds_of(seeds_path)
     cell: dict[str, Any] = {"checkpoint": str(checkpoint), "seeds": g.n_seeds(seeds), "seeds_sha256": sha,
                             "panel": panel_key(task, tasks_dir.resolve(), sha)}
-    policy = g.Local("policy", load_bot(checkpoint), schema_of(task)) if str(checkpoint).endswith(".py") else g.Policy("policy", checkpoint, task, device, cap)
+    policy = g.Local("policy", load_bot(checkpoint), schema_of(task)) if str(checkpoint).endswith(".py") else g.Policy("policy", checkpoint, task, device, cap, g.rosters_of(tasks_dir))
     if policy.failed:
         return cell | {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": policy.failed, "seconds": round(time.monotonic() - t0, 1)}
     panel, games = panel_games(task, tasks_dir.resolve(), seeds, sha, threads, cache)
     mine, raw = g.play_against(task, policy, panel, seeds, threads, {"scores": games["scores"]}, g.kits_for(task, seeds))
-    r, ci = g.rate(g.merge(mine, games["h2h"]), fixed=g.rate(games["h2h"])[0])
+    r, ci = g.rate_beside(task, mine, games["h2h"])
     cell |= {"rating": round(r["policy"], 1), "lo": round(ci["policy"][0], 1), "hi": round(ci["policy"][1], 1),
              **{k: v for k, v in g.tally(mine, "policy").items() if k in ("games", "wins", "losses", "draws", "score_share")},
              "h2h": mine}  # its games by opponent: with the panel's cache, the fit again without a replay

@@ -358,6 +358,12 @@ pub fn parse(text: &str) -> Option<Build> {
     Some(b)
 }
 
+/// A loadout text's Stealing Creation skills (`skills=`, stealingcreation::SKILLS' order); None where it names none.
+pub fn skills(text: &str) -> Option<[i32; super::stealingcreation::NSKILLS]> {
+    let v = text.split(';').find_map(|f| f.strip_prefix("skills="))?;
+    v.split(',').map(|x| x.parse().ok()).collect::<Option<Vec<i32>>>()?.try_into().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -5,7 +5,6 @@
 //! an episode's start, step and end as Env runs them. Tiles count from the Fist (1663, 5694).
 
 use super::engine::it;
-use super::space::layout;
 use super::*;
 use crate::path::Ground;
 use std::sync::OnceLock;
@@ -848,7 +847,7 @@ impl Fight {
     /// Env.restart's part for side i in the fog task: the character new, its build drawn, its fixture (Fog.fixture) on.
     fn fog_setup(&mut self, i: usize) {
         let tick = self.tick;
-        let build = if self.p[i].kit >= 0 { kit(self.p[i].kit as u8) } else { let n = self.r.next_int(4); kit(n as u8).vary(&mut self.r) };
+        let build = self.brought(i);
         let p = &mut self.p[i];
         if p.running {
             p.stop_combat(tick);
@@ -856,9 +855,12 @@ impl Fight {
         p.clear_pulse(tick);
         p.q_reset();
         p.build = build;
-        p.lay = layout(build.name.min(3) * 2 + build.tier_down as u8).clone();
+        p.lay = super::space::layout_of(&build);
         p.bot = None;
         p.quests |= (build.name < 2) as u8 | ((build.tier_down as u8) << 1);
+        if build.name == super::gear::DRAWN {
+            p.quests |= super::gear::quest_bits(&build);
+        }
         (p.run, p.run_energy, p.ancient, p.armour_set, p.energy_on) = (false, 100.0, build.ancient, -1, false);
         p.origin = Some((1663, 5694));
         p.fixed = build.stats;
@@ -870,6 +872,7 @@ impl Fight {
         p.dead = false;
         p.spec_on = false;
         p.nprayers = 0;
+        super::curses::clear(p);
         p.prayed();
         (p.next_eat, p.next_consume, p.next_drink, p.magic_delay) = (0, 0, 0, 0);
         p.next_attack = tick;
@@ -893,8 +896,8 @@ impl Fight {
         for &id in build.set(0) {
             p.equip[it(id).slot as usize] = Slot { id, n: 1 };
         }
-        if build.ammo {
-            p.equip[13] = Slot { id: BOLTS, n: 100 };
+        if let Some((id, n)) = build.quiver() {
+            p.equip[it(id).slot as usize] = Slot { id, n };
         }
         p.worn_changed(true);
         p.teleport = Some((37 + i as i32, -94)); // Fog.LOBBY, side by side

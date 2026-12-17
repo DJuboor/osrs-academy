@@ -5,13 +5,14 @@ import shutil
 import pytest
 
 from rs_rl import byok
+from rs_rl import grade as g
 from rs_rl.botview import load_bot
 from rs_rl.kernel import CRATE
 
 built = (CRATE / "target" / "release").exists() or shutil.which("cargo") is not None
 kernel = pytest.mark.skipif(not built, reason="rl/kernel is not built and cargo is not on the path")
 
-BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench" / "duel-byok" / "tests" / "panel"
+BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
 TEXT = ("stats=75,1,99,90,1,52,1;sets=4151,1725,6568/1215;items=;food=385x19;combo=3144x4;pots=1,1,2,0,0,0;boosts=14,15;"
         "eagle=0;mystic=0;smite=1;ammo=0x0;runes=0;book=modern;quests=")
 
@@ -32,17 +33,62 @@ def test_a_bracket_has_done_every_quest_the_kit_table_names():
 def test_text_that_is_no_loadout_is_no_kit():
     with pytest.raises(byok.KitError):
         byok.parse("sets=4151")
-    assert byok.seal(None, "1m", "pure") is None
-    assert byok.seal("not a kit", "1m", "pure") is None
+    assert byok.seal_kit(None, "1m", "pure") is None
+    assert byok.seal_kit("not a kit", "1m", "pure") is None
 
 
-@kernel
-@pytest.mark.parametrize("budget", list(byok.BUDGETS))
-@pytest.mark.parametrize("build", list(byok.BUILDS))
-def test_every_bracket_has_an_anchor_kit_within_it(budget, build):
-    text, worth = byok.anchor(budget, build)
-    assert byok.seal(text, budget, build) == (text, worth)
-    assert byok.BUDGETS[budget] is None or worth <= byok.BUDGETS[budget]
+FIGHTER = ("stats=60,45,70,70,61,43,1;sets=4587,8850,10551,1079;items=;food=385x10;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;"
+           "mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=")  # total level 350
+
+
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
+def test_every_bracket_has_an_anchor_team_within_it(task):
+    seats = g.ARENAS[task].team
+    assert list(byok.BRACKETS[task]) == sorted(byok.BRACKETS[task]), "scarce to generous"
+    for gold, levels in byok.BRACKETS[task]:
+        team = byok.anchor(task, gold, levels)
+        assert len(team) == seats and byok.refused(task, team, gold, levels, seats) is None
+
+
+def test_a_teams_budget_is_the_sides_whole():
+    # Given two fighters whose pieces and levels each cost what one's do
+    k = byok.parse(FIGHTER)
+    coins = byok.worth(k)
+    assert byok.total_level(k) == 350 and coins == sum(byok.price(i) for i in (4587, 8850, 10551, 1079)) + 10 * byok.price(385)
+    team = [FIGHTER, FIGHTER]
+    # Then both budgets take the two together to the last coin and level, and one less of either is refused
+    assert byok.refused("wilderness", team, 2 * coins, 700, 2) is None
+    assert "cash stack" in byok.refused("wilderness", team, 2 * coins - 1, 700, 2)
+    assert "total level is 700; its budget is 699" in byok.refused("wilderness", team, 2 * coins, 699, 2)
+
+
+@pytest.mark.parametrize("task, change, why", [
+    ("wilderness", {"stats": [59, 45, 70, 70, 61, 43, 1]}, "Dragon scimitar asks 60 attack"),
+    ("wilderness", {"stats": [60, 45, 70, 9, 61, 43, 1]}, "Hitpoints at least 10"),
+    ("wilderness", {"stats": [60, 45, 100, 70, 61, 43, 1]}, "levels are 1 to 99"),
+    ("wilderness", {"pots": [0, 0, -20, 0, 0, 0]}, "a count is 0 or more"),
+    ("wilderness", {"ammo": (4151, 1)}, "ammunition slot"),
+    ("wilderness", {"familiar": "yak"}, "takes no familiar"),
+    ("wilderness", {"skills": [1] * 14}, "Stealing Creation's alone"),
+    ("bounty-hunter", {"items": [4151, 5698, 4153, 9185]}, "at most four weapons"),
+    ("fist-of-guthix", {}, "no food, potions or runes"),
+    ("castle-wars", {"items": [6568], "food": (385, 0)}, "no hat or cape"),
+])
+def test_a_team_that_breaks_a_rule_is_told_which_and_by_whom(task, change, why):
+    team = [byok.text({**byok.parse(FIGHTER), **change})]
+    said = byok.refused(task, team, 10**9, 10**6, 1)
+    assert said and said.startswith("seat 0: ") and why in said, said
+
+
+def test_a_team_is_a_text_a_seat():
+    for team in (None, FIGHTER, [FIGHTER], [FIGHTER, 7], [FIGHTER] * 3):
+        assert "a list of 2 loadout texts" in byok.refused("wilderness", team, 10**9, 10**6, 2)
+
+
+def test_a_familiar_costs_its_summoning_level_and_what_it_carries():
+    k = {**byok.parse(FIGHTER), "familiar": "yak"}
+    assert byok.total_level(k) == 350 + 96
+    assert byok.worth(k) - byok.worth(byok.parse(FIGHTER)) == 2 * 3262 + 12 * byok.price(385) + 6 * sum(byok.price(i) for i in (2434, 6685, 3024))
 
 
 def test_a_budget_in_coins_buys_what_the_exchange_prices_and_the_kit_table_wears():
@@ -56,7 +102,7 @@ def test_a_budget_in_coins_buys_what_the_exchange_prices_and_the_kit_table_wears
         with pytest.raises(byok.KitError, match=r"Dagger \(class 5\) \(14305\) has no price on the Grand Exchange"):
             byok.check(byok.in_bracket(dagger, "main"), byok.BUDGETS[budget])
     # And unlimited takes any equippable item
-    assert byok.seal(byok.text(dagger), "unlimited", "main") is not None
+    assert byok.seal_kit(byok.text(dagger), "unlimited", "main") is not None
 
 
 @kernel
@@ -66,28 +112,31 @@ def test_a_budget_takes_the_pieces_the_kit_table_wears_but_the_corrupt_longsword
     assert {i for i in worn if not byok.budgeted(i)} == {13923}
 
 
-@kernel
-@pytest.mark.parametrize("bot", ["baseline", "starter", "sparring", "lagged", "rando", "donut"])
-def test_each_panel_member_fights_in_a_kit_its_bracket_takes(bot):
-    cls = load_bot(BENCH / f"{bot}.py")
-    for budget, coins in byok.BUDGETS.items():
-        for build in byok.BUILDS:
-            kit = cls().kit(build, coins) if hasattr(cls, "kit") else None
-            assert kit is None or byok.seal(kit, budget, build) is not None, (bot, budget, build)
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
+def test_each_panel_members_team_is_one_its_brackets_take(task):
+    # Given the task's panel bots and its starter, those that bring a team
+    panel = BENCH / task / "tests" / "panel"
+    for path in [*sorted(panel.glob("*.py")), BENCH / task / "environment" / "starter.py"]:
+        bot = load_bot(path)
+        for gold, levels in byok.BRACKETS[task]:
+            seats = g.ARENAS[task].team
+            team = bot().team(gold, levels, seats) if hasattr(bot, "team") else None
+            # Then the rules take it
+            assert team is None or byok.refused(task, team, gold, levels, seats) is None, (path.name, byok.refused(task, team, gold, levels, seats))
 
 
 @kernel
 def test_a_kit_over_its_budget_or_its_rules_is_refused():
-    text, worth = byok.anchor("unlimited", "main")
-    assert worth > byok.BUDGETS["1m"]
-    assert byok.seal(text, "1m", "main") is None  # over the budget
+    main = byok.kit_text("main")
+    assert byok.seal_kit(main, "unlimited", "main")[1] > byok.BUDGETS["10m"]
+    assert byok.seal_kit(main, "10m", "main") is None  # over the budget
     k = byok.parse(byok.kit_text("pure"))
-    assert byok.seal(byok.text(k), "unlimited", "pure") is not None
+    assert byok.seal_kit(byok.text(k), "unlimited", "pure") is not None
     two = byok.text({**k, "sets": [[4153, 1201]]})  # a granite maul and a rune kiteshield in one set
     with pytest.raises(byok.KitError, match="two-handed"):
         byok.check(byok.in_bracket(byok.parse(two), "main"), None)
     off = byok.text({**k, "items": [995]})  # coins: not worn
-    assert byok.seal(off, "unlimited", "pure") is None
+    assert byok.seal_kit(off, "unlimited", "pure") is None
 
 
 CONFIGS = pathlib.Path(__file__).resolve().parents[1].parent.parent / "server" / "data" / "configs" / "item_configs.json"  # the tree's, none in a copy of research/rl alone
@@ -104,11 +153,11 @@ def test_a_curses_kit_is_taken_where_its_bracket_reaches_its_curses():
     k = {**byok.parse(TEXT), "sets": [[4151, 1725, 6568], [5698]]}  # the whip and a dragon dagger(p++), on the list
     turmoil = byok.text({**k, "boosts": [48], "eagle": True, "mystic": True, "smite": True, "curses": True})
     assert turmoil.endswith(";curses=1") and byok.parse(turmoil)["curses"] and byok.text(byok.parse(turmoil)) == turmoil
-    assert byok.seal(turmoil, "unlimited", "main") is not None  # 99 Prayer: Turmoil, the leeches, Soul Split
+    assert byok.seal_kit(turmoil, "unlimited", "main") is not None  # 99 Prayer: Turmoil, the leeches, Soul Split
     with pytest.raises(byok.KitError, match="Turmoil|95"):
         byok.check(byok.in_bracket(byok.parse(turmoil), "pure"), None)  # 52 Prayer
     sap = byok.text({**k, "boosts": [30], "smite": False, "curses": True})  # Sap Warrior asks 50
-    assert byok.seal(sap, "unlimited", "pure") is not None
+    assert byok.seal_kit(sap, "unlimited", "pure") is not None
     split = byok.text({**k, "boosts": [30], "smite": True, "curses": True})  # Soul Split asks 92
     with pytest.raises(byok.KitError, match="Soul Split"):
         byok.check(byok.in_bracket(byok.parse(split), "pure"), None)

@@ -657,6 +657,8 @@ pub struct Fighter {
     pub kit: i8,
     /// a side fixed to one loadout (gear's text: env_reset's kits entry that names no kit), before `kit`
     pub loadout: Option<Build>,
+    /// that loadout's Stealing Creation skills (gear::skills); None: the game's own draw
+    pub skills: Option<[i32; stealingcreation::NSKILLS]>,
     /// its row's columns that only its build and ammo move (64-314) stay in the caller's row between steps: where
     /// they were last written, and the ammo they were made for (+1; 0: none made)
     pub cols_at: usize,

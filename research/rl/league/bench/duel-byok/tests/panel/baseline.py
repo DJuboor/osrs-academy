@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The duel-byok baseline, held at 1000: the scripted fighter of rs_rl.policies.MacroBaseline on the bot view, in the
-brackets' anchor kit (it brings none: the anchor is the kit table's kit, or one a tier down, worth most within them).
+bracket's anchor kit (it brings no team of its own: teams.json holds the anchors).
 
 It prays against the swing it expects (guard); attacks with a style the opponent is not protecting (ice barrage on one
 not frozen, then range, melee with the set's weapon, blood barrage; with every open style prayed against, the first open
@@ -31,9 +31,6 @@ class Bot:
         elif on is not None:
             style = on
         return (3, 2, 1)[style]
-
-    def kit(self, build, budget):
-        return None
 
     def step(self, view):
         s, o, mask = view.self, view.opponent, view.mask

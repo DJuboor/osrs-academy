@@ -138,7 +138,7 @@ academy describe jad
 task's hidden panel (the board's, its checkpoints included) on the task's public practice seeds
 (`/app/practice/seeds.json`) as the verifier runs a bot: in its own process, with no network and the step times above.
 It answers with numbers alone: the `rating` grading computes, with its 95% `interval`, the panel's ratings held and the
-baseline at 1000; each panel member's record against the bot (`against`); and the task's `measurement`. When the bot
+baseline at 1000 (in `fight-pit`, where who shares a pit moves everyone's record, the panel's fitted with the bot's); each panel member's record against the bot (`against`); and the task's `measurement`. When the bot
 won every game against every member, `ceiling` says so. Each session's service plays one call at a time, and a few
 calls play at once over every session running: a call that waits for its turn says so.
 
