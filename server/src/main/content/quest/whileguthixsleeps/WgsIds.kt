@@ -46,6 +46,7 @@ object W {
     const val SILIF_ARMOUR = 8431
     const val SILIF_CASTLE = 8433
     val ELITE_KNIGHTS = intArrayOf(8324, 8325, 8326, 8327)
+    val ELITE_DARK = intArrayOf(8312, 8316, 8320) // the warriors, rangers and mages with them
     const val ELITE_KNIGHT_LADDER = 8329
     const val DARK_SQUALL = 8441
     const val SUROK_FIGHT = 7136

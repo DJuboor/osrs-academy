@@ -429,6 +429,7 @@ class WhileGuthixSleepsTest {
             assertTrue(p.inventory.containsAtLeastOneItem(W.TELEORB), "by the maps Silif hands over his teleorb")
             fun mine(id: Int) = RegionManager.getLocalNPCs(W.SQUALL_SPOT, 12).firstOrNull { it.id == id && WgsFights.ownedBy(it, p) }
             click(p, W.HQ_LADDER_UP, "climb-up", Location.create(3054, 10103, 1))
+            TestUtils.advanceTicks(6, false)
             mine(W.SUROK_FIGHT)!!.clear()
             TestUtils.advanceTicks(4, false)
             mine(W.SUROK_CAUGHT)!!.clear()

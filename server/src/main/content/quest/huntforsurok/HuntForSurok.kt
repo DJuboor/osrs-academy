@@ -205,6 +205,8 @@ class HuntForSurokListeners : InteractionListener, core.api.LoginListener {
         for (robe in HuntForSurok.DAGONHAI) {
             onEquip(robe) { player, _ ->
                 if (isQuestComplete(player, Quests.WHAT_LIES_BELOW) && HuntForSurok.stage(player) == HuntForSurok.COMPLETE) return@onEquip true
+                // While Guthix Sleeps has its player go about as the Dark Squall in them
+                if (getQuestStage(player, Quests.WHILE_GUTHIX_SLEEPS) >= content.quest.whileguthixsleeps.WhileGuthixSleeps.CATACOMBS) return@onEquip true
                 sendMessage(player, "You need to have completed What Lies Below and The Hunt for Surok to wear this.")
                 return@onEquip false
             }

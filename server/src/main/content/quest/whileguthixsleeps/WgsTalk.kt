@@ -429,7 +429,6 @@ object WgsTalk : WgsHooks {
             }
             key == "$SQ/Talking to Silif after unlocking his cell" -> Q.setFlag(player, "silif-first")
             key == "$SQ/Talking to Silif after he has been restored and fed" -> if (hasElite(player)) armour(player)
-            key == "$SQ/Climbing up the ladder in the inner base" -> WgsFights.surok(player)
             key == "$SQ/Talking to Silif after he returns to his cell" -> WgsSilif.lead(player)
             key == "$SQ/Talking to Silif by the map board" -> if (!inInventory(player, W.TELEORB)) {
                 addItemOrDrop(player, W.TELEORB); sendItemDialogue(player, W.TELEORB, "Silif gives you another teleorb.")

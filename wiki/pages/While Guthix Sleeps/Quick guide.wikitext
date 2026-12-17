@@ -54,12 +54,12 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Fire rune",
         "id": 554,
-        "note": "the base's door asks for one of the five elemental and mind runes"
+        "count": 200
       },
       {
         "item": "Air rune",
         "id": 556,
-        "note": "the base's door asks for one of the five elemental and mind runes"
+        "count": 205
       },
       {
         "item": "Earth rune",
@@ -69,7 +69,7 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Water rune",
         "id": 555,
-        "note": "the base's door asks for one of the five elemental and mind runes"
+        "count": 31
       },
       {
         "item": "Mind rune",
@@ -84,6 +84,50 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Pink dye",
         "id": 6955,
         "note": "Betty in Port Sarim sells it"
+      },
+      {
+        "item": "Astral rune",
+        "id": 9075,
+        "count": 1
+      },
+      {
+        "item": "Cosmic rune",
+        "id": 564,
+        "count": 4
+      },
+      {
+        "item": "Death rune",
+        "id": 560,
+        "count": 40
+      },
+      {
+        "item": "Law rune",
+        "id": 563,
+        "count": 1
+      },
+      {
+        "item": "Unpowered orb",
+        "id": 567
+      },
+      {
+        "item": "Bronze med helm",
+        "id": 1139
+      },
+      {
+        "item": "Iron chainbody",
+        "id": 1101
+      },
+      {
+        "item": "Black full helm",
+        "id": 1165
+      },
+      {
+        "item": "Black platebody",
+        "id": 1125
+      },
+      {
+        "item": "Black platelegs",
+        "id": 1077
       }
     ]
   },
@@ -3151,172 +3195,29 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "knight1",
-      "text": "Kill elite black knights in the Dark Squall's rooms: the first three each leave a piece of their armour.",
+      "text": "Go east from where you climbed down: an elite black knight stands there alone. The first three you kill each leave a piece of their armour.",
       "when": {
         "stage": 29,
         "attribute": {
           "/save:wgs:knight-14494": 0
         }
       },
-      "route": [
-        {
-          "text": "Jump over the broken rope bridge in the west.",
-          "target": {
-            "name": "Rope bridge",
-            "x": 3024,
-            "y": 9945,
-            "z": 1,
-            "spawned": true
-          },
-          "action": {
-            "option": "Jump-to"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  3009,
-                  9949,
-                  3031,
-                  9985,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3009,
-                  9961,
-                  3071,
-                  9985,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  2985,
-                  9974,
-                  3071,
-                  10064,
-                  2
-                ]
-              },
-              {
-                "area": [
-                  3018,
-                  10088,
-                  3062,
-                  10108,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3044,
-                  10088,
-                  3066,
-                  10108,
-                  2
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "text": "Climb the wall in the north-east to the upper floor.",
-          "target": {
-            "name": "Wall",
-            "x": 3045,
-            "y": 9973,
-            "z": 1,
-            "spawned": true
-          },
-          "action": {
-            "option": "Climb-up"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  2985,
-                  9974,
-                  3071,
-                  10064,
-                  2
-                ]
-              },
-              {
-                "area": [
-                  3018,
-                  10088,
-                  3062,
-                  10108,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3044,
-                  10088,
-                  3066,
-                  10108,
-                  2
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "text": "Go through the northern solid black door in the north-west.",
-          "target": {
-            "name": "Solid black door",
-            "x": 3016,
-            "y": 10047,
-            "z": 2,
-            "spawned": true
-          },
-          "action": {
-            "option": "Open"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  3018,
-                  10088,
-                  3062,
-                  10108,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3044,
-                  10088,
-                  3066,
-                  10108,
-                  2
-                ]
-              }
-            ]
-          }
-        }
-      ],
       "target": {
         "name": "Elite Black Knight",
-        "x": 3033,
-        "y": 10094,
+        "x": 3057,
+        "y": 9936,
         "z": 1,
         "spawned": true
       },
       "action": {
         "option": "Attack"
       },
-      "combat": "Four elite black knights (level 138 and up) wander the rooms and attack on sight until you wear their armour.",
+      "combat": "Elite black knights (level 138 and up) and the dark mages, rangers and warriors with them attack on sight until you wear their armour.",
       "fight": {
         "npc": "Elite Black Knight",
         "id": 8324,
         "ends": "death",
-        "appears": "in the rooms, wandering between the desks"
+        "appears": "in the clear ground to the east"
       },
       "expect": {
         "attribute": {
@@ -3333,172 +3234,29 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "knight2",
-      "text": "Kill elite black knights in the Dark Squall's rooms: the first three each leave a piece of their armour.",
+      "text": "Go east from where you climbed down: an elite black knight stands there alone. The first three you kill each leave a piece of their armour.",
       "when": {
         "stage": 29,
         "attribute": {
           "/save:wgs:knight-14492": 0
         }
       },
-      "route": [
-        {
-          "text": "Jump over the broken rope bridge in the west.",
-          "target": {
-            "name": "Rope bridge",
-            "x": 3024,
-            "y": 9945,
-            "z": 1,
-            "spawned": true
-          },
-          "action": {
-            "option": "Jump-to"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  3009,
-                  9949,
-                  3031,
-                  9985,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3009,
-                  9961,
-                  3071,
-                  9985,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  2985,
-                  9974,
-                  3071,
-                  10064,
-                  2
-                ]
-              },
-              {
-                "area": [
-                  3018,
-                  10088,
-                  3062,
-                  10108,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3044,
-                  10088,
-                  3066,
-                  10108,
-                  2
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "text": "Climb the wall in the north-east to the upper floor.",
-          "target": {
-            "name": "Wall",
-            "x": 3045,
-            "y": 9973,
-            "z": 1,
-            "spawned": true
-          },
-          "action": {
-            "option": "Climb-up"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  2985,
-                  9974,
-                  3071,
-                  10064,
-                  2
-                ]
-              },
-              {
-                "area": [
-                  3018,
-                  10088,
-                  3062,
-                  10108,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3044,
-                  10088,
-                  3066,
-                  10108,
-                  2
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "text": "Go through the northern solid black door in the north-west.",
-          "target": {
-            "name": "Solid black door",
-            "x": 3016,
-            "y": 10047,
-            "z": 2,
-            "spawned": true
-          },
-          "action": {
-            "option": "Open"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  3018,
-                  10088,
-                  3062,
-                  10108,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3044,
-                  10088,
-                  3066,
-                  10108,
-                  2
-                ]
-              }
-            ]
-          }
-        }
-      ],
       "target": {
         "name": "Elite Black Knight",
-        "x": 3033,
-        "y": 10094,
+        "x": 3057,
+        "y": 9936,
         "z": 1,
         "spawned": true
       },
       "action": {
         "option": "Attack"
       },
-      "combat": "Four elite black knights (level 138 and up) wander the rooms and attack on sight until you wear their armour.",
+      "combat": "Elite black knights (level 138 and up) and the dark mages, rangers and warriors with them attack on sight until you wear their armour.",
       "fight": {
         "npc": "Elite Black Knight",
         "id": 8324,
         "ends": "death",
-        "appears": "in the rooms, wandering between the desks"
+        "appears": "in the clear ground to the east"
       },
       "expect": {
         "attribute": {
@@ -3515,172 +3273,29 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "knight3",
-      "text": "Kill elite black knights in the Dark Squall's rooms: the first three each leave a piece of their armour.",
+      "text": "Go east from where you climbed down: an elite black knight stands there alone. The first three you kill each leave a piece of their armour.",
       "when": {
         "stage": 29,
         "attribute": {
           "/save:wgs:knight-14490": 0
         }
       },
-      "route": [
-        {
-          "text": "Jump over the broken rope bridge in the west.",
-          "target": {
-            "name": "Rope bridge",
-            "x": 3024,
-            "y": 9945,
-            "z": 1,
-            "spawned": true
-          },
-          "action": {
-            "option": "Jump-to"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  3009,
-                  9949,
-                  3031,
-                  9985,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3009,
-                  9961,
-                  3071,
-                  9985,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  2985,
-                  9974,
-                  3071,
-                  10064,
-                  2
-                ]
-              },
-              {
-                "area": [
-                  3018,
-                  10088,
-                  3062,
-                  10108,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3044,
-                  10088,
-                  3066,
-                  10108,
-                  2
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "text": "Climb the wall in the north-east to the upper floor.",
-          "target": {
-            "name": "Wall",
-            "x": 3045,
-            "y": 9973,
-            "z": 1,
-            "spawned": true
-          },
-          "action": {
-            "option": "Climb-up"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  2985,
-                  9974,
-                  3071,
-                  10064,
-                  2
-                ]
-              },
-              {
-                "area": [
-                  3018,
-                  10088,
-                  3062,
-                  10108,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3044,
-                  10088,
-                  3066,
-                  10108,
-                  2
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "text": "Go through the northern solid black door in the north-west.",
-          "target": {
-            "name": "Solid black door",
-            "x": 3016,
-            "y": 10047,
-            "z": 2,
-            "spawned": true
-          },
-          "action": {
-            "option": "Open"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  3018,
-                  10088,
-                  3062,
-                  10108,
-                  1
-                ]
-              },
-              {
-                "area": [
-                  3044,
-                  10088,
-                  3066,
-                  10108,
-                  2
-                ]
-              }
-            ]
-          }
-        }
-      ],
       "target": {
         "name": "Elite Black Knight",
-        "x": 3033,
-        "y": 10094,
+        "x": 3057,
+        "y": 9936,
         "z": 1,
         "spawned": true
       },
       "action": {
         "option": "Attack"
       },
-      "combat": "Four elite black knights (level 138 and up) wander the rooms and attack on sight until you wear their armour.",
+      "combat": "Elite black knights (level 138 and up) and the dark mages, rangers and warriors with them attack on sight until you wear their armour.",
       "fight": {
         "npc": "Elite Black Knight",
         "id": 8324,
         "ends": "death",
-        "appears": "in the rooms, wandering between the desks"
+        "appears": "in the clear ground to the east"
       },
       "expect": {
         "attribute": {
@@ -3742,6 +3357,58 @@ The steps follow the player's actual state: each applies when its condition hold
                   9961,
                   3071,
                   9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
                   1
                 ]
               },
@@ -3933,6 +3600,58 @@ The steps follow the player's actual state: each applies when its condition hold
                   9961,
                   3071,
                   9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
                   1
                 ]
               },
@@ -4166,6 +3885,58 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
           "text": "Climb the wall in the north-east to the upper floor.",
           "target": {
             "name": "Wall",
@@ -4326,6 +4097,58 @@ The steps follow the player's actual state: each applies when its condition hold
                   9961,
                   3071,
                   9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
                   1
                 ]
               },
@@ -4555,6 +4378,58 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
           "text": "Climb the wall in the north-east to the upper floor.",
           "target": {
             "name": "Wall",
@@ -4715,6 +4590,58 @@ The steps follow the player's actual state: each applies when its condition hold
                   9961,
                   3071,
                   9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
                   1
                 ]
               },
@@ -4940,6 +4867,58 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
           "text": "Climb the wall in the north-east to the upper floor.",
           "target": {
             "name": "Wall",
@@ -5087,6 +5066,58 @@ The steps follow the player's actual state: each applies when its condition hold
                   9961,
                   3071,
                   9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
                   1
                 ]
               },
@@ -5329,6 +5360,58 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
           "text": "Climb the wall in the north-east to the upper floor.",
           "target": {
             "name": "Wall",
@@ -5472,6 +5555,58 @@ The steps follow the player's actual state: each applies when its condition hold
                   9961,
                   3071,
                   9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
                   1
                 ]
               },
@@ -5690,6 +5825,58 @@ The steps follow the player's actual state: each applies when its condition hold
                   9961,
                   3071,
                   9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
                   1
                 ]
               },
@@ -5967,6 +6154,58 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
           "text": "Climb the wall in the north-east to the upper floor.",
           "target": {
             "name": "Wall",
@@ -6086,6 +6325,75 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 30
+      }
+    },
+    {
+      "id": "leave-catacombs",
+      "text": "Teleport out of the catacombs.",
+      "when": {
+        "stage": 30,
+        "any": [
+          {
+            "area": [
+              2985,
+              9915,
+              3071,
+              10112,
+              1
+            ]
+          },
+          {
+            "area": [
+              2985,
+              9915,
+              3071,
+              10112,
+              2
+            ]
+          }
+        ]
+      },
+      "action": {
+        "spell": "Falador Teleport"
+      },
+      "items": [
+        {
+          "item": "Law rune",
+          "id": 563
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 3
+        },
+        {
+          "item": "Water rune",
+          "id": 555
+        }
+      ],
+      "expect": {
+        "not": {
+          "any": [
+            {
+              "area": [
+                2985,
+                9915,
+                3071,
+                10112,
+                1
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9915,
+                3071,
+                10112,
+                2
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -8047,6 +8355,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "squall-ladder",
     "surok",
     "tag",
+    "leave-catacombs",
     "report",
     "squall",
     "ice-wall",
