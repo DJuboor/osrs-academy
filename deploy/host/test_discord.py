@@ -236,8 +236,10 @@ def test_the_watched_repositories_new_commits_go_to_the_staff_once_a_day():
     rows = [{"sha": s * 8, "commit": {"message": m}} for s, m in (("c", "Third @everyone [x](http://e.vil)\n\nbody"), ("b", "Second"), ("a", "First"))]
     # Given the first run: nothing is told, where it stands is kept
     posts, state = discord.upstream(lambda r: rows[1:], ["o/r"], None, NOW)
-    assert posts == [] and state["seen"] == {"o/r": "b" * 8}
-    # When a commit comes, within the day nothing is asked; after it, the new one alone is told, its words made plain
+    assert posts == [] and state["seen"] == {"o/r": ["Second", "First"]}
+    # When a commit comes and the rest are rebased (new ids), within the day nothing is asked; after it, the new one
+    # alone is told, its words made plain
+    rows = [rows[0]] + [c | {"sha": "f" * 8} for c in rows[1:]]
     assert discord.upstream(lambda r: 1 / 0, ["o/r"], state, NOW + 3600) == ([], state)
     (channel, body), = discord.upstream(lambda r: rows, ["o/r"], state, NOW + 90000)[0]
     assert channel == "staff" and body["embeds"][0]["title"] == "o/r: 1 new commits" and body["allowed_mentions"] == {"parse": []}

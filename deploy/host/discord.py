@@ -285,8 +285,8 @@ def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict |
 
 def upstream(commits, repos: list[str], old: dict | None, now: float) -> tuple[list, dict]:
     """Once a day, the new commits of the other public repositories discord.env names (WATCH_REPOS, "<owner>/<name>"),
-    for the staff alone. [commits] gives a repository's newest hundred, newest first. A subject is its author's words:
-    shown as text, never a link or a mention."""
+    for the staff alone. [commits] gives a repository's newest hundred, newest first. A commit is known by its subject:
+    a fork rebased on us gives every one a new id. A subject is its author's words, shown as text, never a link or a mention."""
     old, posts = old or {"at": 0, "seen": {}}, []
     if not repos or now - old["at"] < 86400:
         return [], old
@@ -295,13 +295,12 @@ def upstream(commits, repos: list[str], old: dict | None, now: float) -> tuple[l
         rows = [(c["sha"], str(c["commit"]["message"]).splitlines()[0] if c["commit"]["message"] else "") for c in commits(repo)]
         if not rows:
             continue
-        shas = [s for s, _ in rows]
-        new = rows[:shas.index(seen[repo])] if seen.get(repo) in shas else rows if repo in seen else []
+        new = [r for r in rows if r[1] not in seen[repo]] if repo in seen else []
         if new:
             lines = [f"• `{s[:7]}` " + re.sub(r"[^\w .,;:()'/+%-]", " ", m)[:110] for s, m in new]
             posts.append(["staff", embed(f"{repo}: {len(new)}{'+' if len(new) == len(rows) else ''} new commits", lines[:30] + ([f"and {len(lines) - 30} more"] if len(lines) > 30 else []),
                                          f"https://github.com/{repo}/commits")])
-        seen[repo] = shas[0]
+        seen[repo] = ([m for _, m in rows] + [m for m in seen.get(repo, []) if m not in {x for _, x in rows}])[:KEPT]
     return posts, {"at": now, "seen": seen}
 
 
