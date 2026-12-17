@@ -68,8 +68,8 @@
       {
         "item": "Ecto-token",
         "id": 4278,
-        "count": 10,
-        "note": "two for each time through Port Phasmatys' energy barrier; the prison takes what you carry, so keep the rest in the bank"
+        "count": 40,
+        "note": "25 for the rowing boat to Dragontooth Island and back, and two for each time through Port Phasmatys' energy barrier; the prison takes what you carry, so keep the rest in the bank"
       }
     ]
   },
@@ -749,7 +749,30 @@
       },
       "action": {
         "option": "Dive"
-      }
+      },
+      "items": [
+        {
+          "item": "Fishbowl helmet",
+          "id": 7534,
+          "worn": true
+        },
+        {
+          "item": "Diving apparatus",
+          "id": 7535,
+          "worn": true
+        },
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        },
+        {
+          "item": "Ecto-token",
+          "id": 4278,
+          "count": 27,
+          "note": "the energy barrier and the rowing boat"
+        }
+      ]
     },
     {
       "id": "wreck",
