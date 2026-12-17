@@ -916,7 +916,7 @@ def web_config(c: dict) -> dict:
         "signup": url(home(c, first)),
         "site": f"https://{c['domain']}" if c["domain"] else f"http://{c['address']}:{w['port']}",  # where a mailed link leads
         "mail": mail_config(c),
-        "links": {"wiki": wiki, "mcp": f"{wiki}/w/{MCP_PAGE}", "repo": w.get("repo", ""), "writeup": w.get("writeup", ""),
+        "links": {"wiki": wiki, "mcp": f"{wiki}/w/{MCP_PAGE}", "repo": w.get("repo", ""), "discord": w.get("discord", ""), "writeup": w.get("writeup", ""),
                   "testflight": w.get("testflight", ""), "contact": w.get("contact", "")},
         "reels": {"player": w.get("reel_player", ""), "research": w.get("reel_research", "")},
         "repo_name": w.get("repo_name", "osrs-academy"),  # the public repository's name: the folder a clone makes

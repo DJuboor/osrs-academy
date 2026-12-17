@@ -538,7 +538,7 @@ main > *, .pair > * { min-width: 0; }
     .byo h2 { font-size: 16px; }
     .hero { padding: 40px 4px 24px; }
     .hero h1 { font-size: 32px; }
-    .bar { padding: 8px 10px; }
+    .bar { padding: 8px 10px; gap: 6px 8px; }
     .bar nav { order: 3; flex-basis: 100%; }
     .bar .play { margin-left: auto; }
     .bar .signin, .bar .acct { margin-left: auto; }

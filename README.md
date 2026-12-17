@@ -21,6 +21,7 @@ The public worlds run from this code at [osrs-academy.org](https://osrs-academy.
 | Play on the public worlds | download the client: <https://osrs-academy.org/download> |
 | Let an AI play | `just agent "<goal>"`: an AI plays a character of yours, any model; `just copilot`: this machine is your co-pilot in the game |
 | Run your own world | `just up`: setup on first run, then the worlds and services |
+| Talk to us, ask for help | [Discord](https://discord.gg/pMwCrBfNNs) |
 | Contribute | `just test`: the gate: the server's tests, the wiki, the Python suites |
 
 Bare `just` shows the same, the rest of the recipes by group, and where this checkout stands; a recipe run bare says
