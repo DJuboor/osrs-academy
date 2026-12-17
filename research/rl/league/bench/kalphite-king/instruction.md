@@ -1,21 +1,44 @@
 Write a bot for a team that kills the Kalphite King, and hand it in as `/app/bot.py` within 30 minutes.
 
 The task is `kalphite-king`: a team of four in their own copy of the Kalphite King's lair as Express plays it (attacks
-at twice 2009's speed), each in the team fights' best kit (the abyssal whip and rune defender, Torva, a Bandos godsword
-for the special, prayer potions, brews and sharks). Your bot plays every seat (one `Bot()` a seat's life; a seat that
-dies or teleports out walks back in, 400 ticks later, as a new one in a new kit, and so does a team whose King fell).
-Each tick a seat reads the view (its own state, the King's and his marauders', the team's, the marks on the floor
-round it) and answers one action (attack or special, target, pray, boost, drink, eat, move, a step).
+at twice 2009's speed), each seat in the levels and gear your bot brings for it. Your bot plays every seat (one `Bot()`
+a seat's life; a seat that dies or teleports out walks back in, 400 ticks later, as a new one in its loadout made new; a
+team whose King fell goes on to the next on what each seat has left). Each tick a seat reads the view (its own state,
+the King's and his marauders', the team's, the marks on the floor round it) and answers one action (attack or special,
+target, pray, boost, drink, eat, move, a step).
 
-- The familiar is part of every seat's kit: `Bot.familiar(self)` returns the one each seat brings, or None for none (a
-  name the task does not offer is none). It is summoned outside at 99 Summoning, its summon's points spent, with a spare
-  pouch packed in a shark's place and, for one whose scroll special helps, 50 scrolls in another: `"yak"` (a pack yak
-  carrying 12 sharks, 6 prayer potions, 6 Saradomin brews and 6 super restores), `"unicorn"` (a unicorn stallion:
-  Healing Aura heals 15% of the hitpoints), `"tortoise"` (a war tortoise carrying 6 sharks and 4 of each potion: Testudo
-  raises Defence by 9) or `"bunyip"` (heals 2 hitpoints every 26 ticks on its own). Its upkeep is the game's: Summoning
-  points drained over its time, special points (60) coming back 15 every 30 seconds, and its time running out. The
-  view's `familiar` entry shows it and the `familiar` head uses it. The steel titan is not offered here: in the kernel
-  it fights only beside one player in a room.
+## Your team
+
+Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
+of 4 loadout texts, one a seat. The seed draws the bracket, the same for every bot on it: 4,000,000 coins and a total
+level of 1,600; 40,000,000 coins and a total level of 1,920; 400,000,000 coins and a total level of 2,160. Total level
+is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic), Hitpoints
+from 10 and the others from 1, each at most 99, and of its familiar's Summoning level; the levels stay as bought. The
+coins pay for every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few
+untradeables the kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). Both are the whole
+team's, to spread over its seats as you like: alike, or each for a part (who stands in front, who shoots). A Bot knows
+its `self.seat`, its `self.loadout` and the bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none,
+fights as the bracket's anchor team, the baseline's: `academy team /app/bot.py kalphite-king` says what yours is worth
+and why one is refused, and `academy describe kalphite-king` how a loadout is written.
+
+At a boss a loadout is one set worn and at most one special's weapon as the second set (the attack head's two options:
+the Armadyl, Bandos and Saradomin godswords, the Zamorak one's freeze, dragon claws, the dragon dagger, longsword and
+mace, the dark bow), no `items`, sharks, swordfish or lobsters, one boosting prayer, one stack of ammunition. Crossbows
+and bows shoot; Blood Barrage is cast from an Ahrim's or ancient staff at 92 Magic (`book=ancient;runes=1`). What a
+piece does in the game it does here (Guthan's healing, Verac's reach through armour, enchanted bolts); the few whose
+effect the room does not play are refused by name.
+
+`;familiar=NAME` at the text's end brings a familiar, summoned at the door with its summon's points spent, a spare pouch
+and, for one whose scroll special helps, 50 scrolls in the pack: `yak` (96 Summoning; a pack yak carrying 12 sharks, 6
+prayer potions, 6 Saradomin brews and 6 super restores); `unicorn` (88 Summoning; a unicorn stallion: Healing Aura heals
+its owner 15% of the hitpoints); `tortoise` (67 Summoning; a war tortoise carrying 6 sharks and 4 of each potion:
+Testudo raises Defence by 9); `bunyip` (68 Summoning; heals 2 hitpoints every 26 ticks on its own). Its upkeep is the
+game's: Summoning points drained over its time, special points (60) coming back 15 every 30 seconds, and its time
+running out. The view's `familiar` entry shows it and the `familiar` head uses it (its special, the spare pouch, a
+withdrawal from a beast of burden). The view's `mates` entry holds a row for each teammate (how it fights, its levels,
+whether it can freeze or heal others). The view's `build` entry holds your own levels, hit chances and highest hits
+against the one you attack.
+
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe kalphite-king`.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.

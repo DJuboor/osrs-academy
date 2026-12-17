@@ -153,7 +153,7 @@ class KernelEpisodeGoldenTest {
         // one without the switch its masks without the set head
         val whole = tiles || switch
         // and one without the players' own loadouts the row as it was before the teammates and the build
-        val row = obs.filterKeys { (whole || it != "terrain") && (loadouts || it != "mates" && it != BuildView.ENTRY) }.flatMap { (e, v) -> if (e == "familiar") v.mapIndexedNotNull { i, x -> if (i in late) null else if (i in floor) 0.0 else x } else v } + priv
+        val row = obs.filterKeys { (whole || it != "terrain") && (loadouts || it != "mates" && it != platform.rl.BuildView.ENTRY) }.flatMap { (e, v) -> if (e == "familiar") v.mapIndexedNotNull { i, x -> if (i in late) null else if (i in floor) 0.0 else x } else v } + priv
         return row to mask.filterKeys { (whole || it != "tile") && (switch || it != "set") }.flatMap { (h, v) -> if (h == "inventory") v.mapIndexed { i, x -> if (i >= 2) 0 else x } else v }.joinToString("")
     }
 

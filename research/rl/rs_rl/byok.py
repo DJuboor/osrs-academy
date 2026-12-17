@@ -51,11 +51,11 @@ BRACKETS: dict[str, tuple[tuple[int, int], ...]] = {
     "wilderness": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
     "fight-pit": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
     "fist-of-guthix": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
-    "graardor": ((1_000_000, 400), (10_000_000, 480), (100_000_000, 540)),
-    "zilyana": ((1_000_000, 400), (10_000_000, 480), (100_000_000, 540)),
-    "corp": ((4_000_000, 1600), (40_000_000, 1920), (400_000_000, 2160)),
-    "kalphite-king": ((4_000_000, 1600), (40_000_000, 1920), (400_000_000, 2160)),
-    "rise-of-the-six": ((4_000_000, 1600), (40_000_000, 1920), (400_000_000, 2160)),
+    "graardor": ((3_000_000, 380), (30_000_000, 440), (100_000_000, 500)),
+    "zilyana": ((3_000_000, 380), (30_000_000, 440), (100_000_000, 500)),
+    "corp": ((2_000_000, 1360), (30_000_000, 1800), (120_000_000, 2200)),
+    "kalphite-king": ((2_000_000, 1360), (30_000_000, 1800), (120_000_000, 2200)),
+    "rise-of-the-six": ((2_000_000, 1360), (30_000_000, 1800), (120_000_000, 2200)),
     "clan-wars": ((5_000_000, 3_000), (40_000_000, 6_000), (200_000_000, 10_000)),
     "castle-wars": ((5_000_000, 3_500), (40_000_000, 6_500), (200_000_000, 10_000)),
     "stealing-creation": ((0, 6_000), (0, 10_000), (0, 16_000)),  # nothing is brought into its arena
@@ -475,6 +475,10 @@ def describe(task: str) -> list[str]:
            "A loadout: stats=attack,defence,strength,hitpoints,ranged,prayer,magic;sets=<worn>/<another set>/...;items=<carried>;food=IDxN;combo=3144xN;"
            "pots=<super attack, super strength, prayer, ranging, Saradomin brew, super restore, each in 4-dose potions>;boosts=<PrayerType ordinals>;"
            "eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests= (rs_rl.byok says the rest; its price, check and refused are yours to call)."]
+    if task in GENERALS + PARTIES:
+        out.append("At a boss sets= is the set worn and, at most, the special's weapon (" + ", ".join(items()[i]["name"] for i in BOSS_SPECIALS if task in PARTIES or i != ZAMORAK_GODSWORD)
+                   + "), items= is empty, boosts= names one prayer or none for the best its levels reach, and food= is " + ", ".join(items()[i]["name"].lower() for i in BOSS_FOODS)
+                   + (f"; book=ancient;runes=1 casts Blood Barrage from {' or '.join(items()[i]['name'] for i in BOSS_STAVES)} at {BARRAGE} Magic." if task in PARTIES else "."))
     if task in TAKES:
         out.append("It may end in ;familiar=NAME: " + ", ".join(f"{f} ({FAMILIARS[f][0]} Summoning levels, {familiar_price(f):,} coins)" for f in TAKES[task]) + ".")
     if task == "stealing-creation":

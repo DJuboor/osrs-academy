@@ -66,9 +66,9 @@ class Bot:
   standing Beast taken.
 - `flip`, `merch`, `source`, `craft`: trading in the worlds' Grand Exchange (The economy branch, below).
 
-A boss trip (graardor, zilyana, corp, kalphite-king, rise-of-the-six) brings a familiar as part of its kit: `Bot.familiar(self)` returns its name (a
-pack yak, a unicorn stallion, a steel titan, a war tortoise, a bunyip: the task's instruction lists those it offers), or
-None for none. The Fight Caves and the Inferno take none, as the game refuses a follower there.
+A boss trip (graardor, zilyana, corp, kalphite-king, rise-of-the-six) may bring a familiar, `;familiar=NAME` in its
+loadout (Your team, below): a pack yak, a unicorn stallion, a steel titan, a war tortoise or a bunyip, the task's
+instruction lists those it offers. The Fight Caves and the Inferno take none, as the game refuses a follower there.
 
 A scored task (jad, zuk, the bosses) compares two bots on a seed by their scores, the higher winning.
 
