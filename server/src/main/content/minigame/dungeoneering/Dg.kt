@@ -58,9 +58,9 @@ object Dg {
 
     /**
      * Frozen's locs that some template rooms hold as another of 634's in place of their theme's twin (Occult's second
-     * row of puzzle rooms: the statue places, the keystone bridge's mining rock), answering as Frozen's as twins do.
+     * row of puzzle rooms: the statue places, the keystone bridge's mining rock, the winch room's anvil), answering as Frozen's as twins do.
      */
-    private val VARIANTS = mapOf(49628 to 54007, 49631 to 54008, 54182 to 54185)
+    private val VARIANTS = mapOf(49628 to 54007, 49631 to 54008, 54182 to 54185, 54257 to 54260)
     private val back: Map<Int, Int> by lazy { locs.entries.associate { it.value to it.key } }
 
     /**

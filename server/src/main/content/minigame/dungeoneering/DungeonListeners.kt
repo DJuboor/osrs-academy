@@ -25,6 +25,8 @@ class DungeonListeners : InteractionListener {
         setDest(IntType.NPC, SLIDING_BLOCKS, "move") { mover, _ -> mover.location }
         // a monster is marked from where one stands
         setDest(IntType.NPC, "mark") { mover, _ -> mover.location }
+        // a fish is thrown over the water from where one stands
+        setDest(IntType.SCENERY, Dg.locs(FishingFerret.TILE, FishingFerret.PLATE), "use") { mover, _ -> mover.location }
     }
 
     override fun defineListeners() {
@@ -212,6 +214,6 @@ class DungeonListeners : InteractionListener {
 
         /** What a floor's doors, their locks and their obstacles offer: each opens the doorway as its kind asks (Dungeon.use). */
         val DOOR_OPTIONS = arrayOf("enter", "open", "unlock", "force-bar", "imbue-energy", "destroy", "burn", "dispel", "exorcise",
-            "chop-down", "repair-key", "fix-pulley", "disarm", "pick-lock", "dismiss", "add-compound", "prune-vines", "repair")
+            "chop-down", "repair-key", "fix-pulley", "disarm", "pick-lock", "dismiss", "add-compound", "prune-vines", "repair", "mine")
     }
 }
