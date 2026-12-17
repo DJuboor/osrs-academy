@@ -82,6 +82,7 @@ class DiamondOfIceListeners : InteractionListener {
         }
 
         on(Scenery.ICE_LEDGE_6455, SCENERY, "use") { player, node ->
+            if (player.location.z == 1) { teleport(player, Location(2838, 3805, 0)); return@on true } // back down the slope
 
             if ((getQuestStage(player, DesertTreasure.questName) == 9 &&
                     DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) >= 3) ||
@@ -102,6 +103,8 @@ class DiamondOfIceListeners : InteractionListener {
             teleport(player, Location(2852, 3810, 2))
             return@on true
         }
+        // back down before the gate: the way out for whoever leaves the trolls frozen (where it lands is ours)
+        on(6456, SCENERY, "step-off") { player, _ -> teleport(player, Location(2855, 3809, 1)); return@on true }
 
         // This is 1943 as base
         on(NPCs.ICE_BLOCK_1944, NPC, "talk-to") { player, node ->
