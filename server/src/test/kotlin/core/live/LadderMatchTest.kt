@@ -433,7 +433,7 @@ class LadderMatchTest {
         assertEquals(ba, own(a)); assertEquals(bb, own(b))
     }
 
-    @Test fun aBudgetBuysWhatTheExchangeListsAndTheKitTableWears() = world {
+    @Test fun aBudgetBuysWhatTheExchangePricesAndTheKitTableWears() = world {
         Ladder.price = { 1L }
         fun with(id: Int) = text(Duel.PURE).replace("sets=4151", "sets=$id")
         // Given a class 5 dagger: flagged tradeable, on no exchange, its high alchemy value 90 coins
@@ -441,11 +441,11 @@ class LadderMatchTest {
         assertTrue(Duel.slot(dagger) == 3 && !platform.market.Values.onExchange(Duel.def(dagger)))
         // Then a budget refuses it by name, however cheap, and unlimited takes it
         for (b in listOf("1m", "10m")) assertThrows(ToolError::class.java) { Ladder.seal(with(dagger), "duel-byok/$b/main") }.message!!
-            .let { assertTrue(Duel.def(dagger).name in it && "($dagger)" in it && "Grand Exchange's list" in it, it) }
+            .let { assertTrue(Duel.def(dagger).name in it && "($dagger)" in it && "no price on the Grand Exchange" in it, it) }
         Ladder.seal(with(dagger), "duel-byok/unlimited/main")
-        // And the pieces it takes off the exchange's list are the kit table's untradeables (rs_rl.byok's UNTRADEABLES)
+        // And the pieces it takes that the exchange does not sell are the kit table's own
         val own = Ladder.LISTED.filter { Duel.slot(it) in 0..13 && Ladder.budgeted(it) && !platform.market.Values.onExchange(Duel.def(it)) }
-        assertEquals(setOf(2414, 6570, 7460, 7462, 8839, 8840, 8842, 8850, 10499, 10551, 11283, 11664), own.toSet())
+        assertEquals(setOf(2414, 6570, 7460, 7462, 8839, 8840, 8842, 8850, 10499, 10551, 11283, 11664, Items.CORRUPT_VESTAS_LONGSWORD_13923), own.toSet())
         Ladder.seal(text(Duel.PURE).replace(",6568", ",6570"), "duel-byok/1m/pure") // a fire cape on the pure
     }
 

@@ -32,8 +32,8 @@ class Bot:
   taken if it reached him, over 63. Of two bots on one seed the higher score wins.
 - `duel-byok`: duel-kits with your own kit: `Bot.kit(build, budget)` returns a loadout's text (as the kernel's
   Build::text writes it) for the seed's build bracket (pure, zerker, main) and budget (1m, 10m, unlimited coins at the
-  Grand Exchange's prices), sealed before the fight; under 1m and 10m each piece is one the exchange lists or one the
-  kit table itself wears (the fire cape, the Barrows gloves and a few more: `rs_rl.byok.UNTRADEABLES`), and only
+  Grand Exchange's prices), sealed before the fight; under 1m and 10m each piece is one the exchange sells or one the
+  kit table itself wears (the fire cape, the Barrows gloves and a few more: `rs_rl.byok.budgeted`), and only
   unlimited takes any other untradeable. One that breaks the rules (`rs_rl.byok`) or none fights in the brackets'
   anchor kit.
 - `bounty-hunter`, `wilderness`: a 1v1 in the Bounty Hunter crater or the open Wilderness, each side in a kit the seed

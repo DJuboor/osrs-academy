@@ -45,24 +45,24 @@ def test_every_bracket_has_an_anchor_kit_within_it(budget, build):
     assert byok.BUDGETS[budget] is None or worth <= byok.BUDGETS[budget]
 
 
-def test_a_budget_in_coins_buys_what_the_exchange_lists_and_the_kit_table_wears():
+def test_a_budget_in_coins_buys_what_the_exchange_prices_and_the_kit_table_wears():
     # Given the whip kit with a fire cape, and with a class 5 dagger (flagged tradeable, on no exchange, 90 coins by alchemy)
     k = {**byok.parse(TEXT), "sets": [[4151, 1725, 6570], [5698]]}
     dagger = {**k, "sets": [[14305, 1725, 6570]]}
-    assert not byok.items()[14305]["listed"] and byok.price(14305) < 100
+    assert not byok.budgeted(14305) and byok.price(14305) < 100
     for budget in ("1m", "10m"):
         # Then a budget takes the cape, the kit table's own, and refuses the dagger by name, however cheap
         assert byok.budgeted(6570) and byok.check(byok.in_bracket({**k, "sets": [[4587, 1725, 6570]]}, "main"), byok.BUDGETS[budget])
-        with pytest.raises(byok.KitError, match=r"Dagger \(class 5\) \(14305\) is not on the Grand Exchange's list"):
+        with pytest.raises(byok.KitError, match=r"Dagger \(class 5\) \(14305\) has no price on the Grand Exchange"):
             byok.check(byok.in_bracket(dagger, "main"), byok.BUDGETS[budget])
     # And unlimited takes any equippable item
     assert byok.seal(byok.text(dagger), "unlimited", "main") is not None
 
 
 @kernel
-def test_the_untradeables_a_budget_takes_are_the_kit_tables_own():
+def test_a_budget_takes_every_piece_the_kit_table_wears():
     worn = {i for n in byok.TABLE for d in (False, True) for i in byok.gear(byok.parse(byok.kit_text(n, d)))}
-    assert byok.UNTRADEABLES == {i for i in worn if not byok.items()[i]["listed"]}
+    assert all(byok.budgeted(i) for i in worn), [i for i in worn if not byok.budgeted(i)]
 
 
 @kernel

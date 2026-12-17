@@ -45,6 +45,11 @@ class KernelAnyGearGoldenTest {
         k.hold("gear_data.txt", out.toString())
     }
 
+    /** The pieces a bring-your-own kit of a budget in coins may hold (Ladder.budgeted), an id a line: rs_rl.byok's table
+     *  takes them from here, so the Bench and the Ladder refuse alike. */
+    @Test fun theBudgetsListIsTheGoldenFile() =
+        k.hold("byok_list.txt", equippable().filter { platform.live.Ladder.budgeted(it) }.joinToString("\n", postfix = "\n"))
+
     /** gear_kits.txt: [LOADOUTS] loadouts at 99s, a piece drawn for each slot from every item it takes (no shield beside a
      *  two-handed weapon), a ranged weapon's ammunition from its own list. */
     private fun kits(): List<String> {

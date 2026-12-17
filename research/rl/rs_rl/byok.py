@@ -11,14 +11,13 @@ equipment slot) and its supplies the kit table's (food, potions, runes), each pi
 bracket's levels, no two pieces in one
 slot of a set or a two-handed weapon with a shield, at most 28 slots carried, a book and prayers the bracket reaches,
 and worth at most the budget bracket's coins at the Grand Exchange's guide prices (price). A budget in coins buys what
-the exchange sells: in the 1m and 10m brackets each piece is one the exchange lists or one of the few untradeables the
-kit table's own kits wear (UNTRADEABLES: the anchors need them), since a price no one trades at (high alchemy's, a
-store's) would make the best untradeable gear nearly free; unlimited takes any equippable item. A kit that fails, or a bot that brings none, fights in the bracket's anchor kit: of the kit table's kits and each a tier down,
+the exchange sells: in the 1m and 10m brackets each piece is one the exchange lists at a market's price or one the kit
+table's own kits wear (budgeted; the anchors need its few untradeables), since a price no one trades at (high alchemy's,
+a store's) would make the best untradeable gear nearly free; unlimited takes any equippable item. A kit that fails, or a bot that brings none, fights in the bracket's anchor kit: of the kit table's kits and each a tier down,
 the one worth most that passes.
 
-ITEMS (byok_items.json, `python -m rs_rl.byok table <item_configs.json> <item-values.json> <gear_data.txt>` from
-server/data and the kernel's golden tables) holds each allowed item's name, slot, requirements, whether it is
-two-handed, whether the exchange lists it (item-values.json's `exchange`), and its price: the guide the world's exchange starts it at (item-values.json), or for an item the exchange
+ITEMS (byok_items.json, `python -m rs_rl.byok table <item_configs.json> <item-values.json> <golden>` from server/data and the kernel's golden tables) holds each allowed item's name, slot, requirements, whether it is
+two-handed, whether a budget in coins buys it (Ladder.budgeted: byok_list.txt), and its price: the guide the world's exchange starts it at (item-values.json), or for an item the exchange
 does not list its high alchemy value, else its store value, else its stat-equivalent price (Ladder.unlisted;
 gear_data.txt's alch lines), fixed so that a grade does not move with the market.
 """
@@ -40,10 +39,6 @@ TABLE = ("pure", "tribrid", "nh", "main", "zerker_budget", "zerker_mid", "zerker
          "runepure_bis", "med_budget", "med_mid", "med_bis", "void", "f2p", "nh_dbow")  # the kit table (Duel.KITS)
 TIER_DOWN = {4151: 4587, 11724: 3140, 11726: 4087, 6916: 4091, 6924: 4093, 2503: 2501, 2497: 2495, 11283: 8850, 6585: 1712,
              1712: 1731, 6570: 6568, 10828: 1163, 11732: 4131}  # Duel.TIER_DOWN
-# The pieces of the kit table's kits and their tiers down that the exchange does not list (Ladder.budgeted): the Zamorak
-# and fire capes, the Recipe for Disaster's gloves, the rune defender, the fighter torso, the dragonfire shield, Ava's
-# accumulator and the void ranger's set
-UNTRADEABLES = frozenset({2414, 6570, 7460, 7462, 8839, 8840, 8842, 8850, 10499, 10551, 11283, 11664})
 HEALS = (385, 373, 379, 333, 3144)  # Duel.HEALS: shark, swordfish, lobster, trout, cooked karambwan
 KARAMBWAN = 3144
 POTIONS = ((2436, 145, 147, 149), (2440, 157, 159, 161), (2434, 139, 141, 143), (2444, 169, 171, 173), (6685, 6687, 6689, 6691),
@@ -128,7 +123,7 @@ def price(item: int) -> int:
 @functools.cache
 def items() -> dict[int, dict]:
     """ITEMS: each allowed item's name, slot (0-13, -1 for a supply), requirements ({stat index: level}),
-    two-handedness, whether the exchange lists it, and price."""
+    two-handedness, whether a budget in coins buys it, and price."""
     raw = json.loads(ITEMS_PATH.read_text())
     return {int(i): {**v, "reqs": {int(s): lv for s, lv in v["reqs"].items()}} for i, v in raw.items()}
 
@@ -174,8 +169,9 @@ def allowed(configs: pathlib.Path) -> frozenset[int]:
 
 
 def budgeted(item: int) -> bool:
-    """Whether a budget bracket's kit may hold [item]: the exchange lists it, or the kit table wears it."""
-    return items()[item]["listed"] or item in UNTRADEABLES
+    """Whether a kit of a budget in coins may hold [item]: the exchange sells it at a market's price, or the kit table
+    wears it (the Ladder's own list)."""
+    return items()[item]["budgeted"]
 
 
 def check(k: dict, budget: int | None) -> int:
@@ -202,7 +198,7 @@ def check(k: dict, budget: int | None) -> int:
             if need > lv[s]:
                 raise KitError(f"{it['name']} asks {need} {SKILLS[s]}; the bracket has {lv[s]}")
         if budget is not None and not budgeted(i):
-            raise KitError(f"{it['name']} ({i}) is not on the Grand Exchange's list, so no budget in coins buys it: only the unlimited bracket takes it")
+            raise KitError(f"{it['name']} ({i}) has no price on the Grand Exchange, so no budget in coins buys it: only the unlimited bracket takes it")
     for n, s in enumerate(sets):
         slots = [table[i]["slot"] for i in s if i]
         if len(slots) != len(set(slots)):
@@ -269,13 +265,13 @@ def anchor(budget: str, build: str) -> tuple[str, int]:
     return best
 
 
-def table(configs: pathlib.Path, values: pathlib.Path, gear_data: pathlib.Path) -> dict:
-    """ITEMS from item_configs.json, item-values.json and gear_data.txt: every allowed item's name, slot, requirements,
-    two-handedness, whether the exchange lists it, and price (the exchange's guide, else the item's high alchemy value)."""
+def table(configs: pathlib.Path, values: pathlib.Path, golden: pathlib.Path) -> dict:
+    """ITEMS from item_configs.json, item-values.json and the kernel's golden tables (gear_data.txt, byok_list.txt): every
+    allowed item's name, slot, requirements, two-handedness, whether a budget in coins buys it, and price (the exchange's guide, else the item's high alchemy value)."""
     by_id = {int(e["id"]): e for e in json.loads(configs.read_text())}
-    root = json.loads(values.read_text())
-    guide, exchange = {int(i): int(v) for i, v in root["items"].items()}, set(root["exchange"])
-    value = unlisted(gear_data)
+    guide = {int(i): int(v) for i, v in json.loads(values.read_text())["items"].items()}
+    bought = supplies() | {int(i) for i in (golden / "byok_list.txt").read_text().split()}
+    value = unlisted(golden / "gear_data.txt")
     out = {}
     for i in sorted(allowed(configs)):
         e = by_id[i]
@@ -286,7 +282,7 @@ def table(configs: pathlib.Path, values: pathlib.Path, gear_data: pathlib.Path) 
                 if s < 7:  # Skills' ids 0-6 are the text's stats in its order
                     reqs[s] = need
         out[str(i)] = {"name": e["name"], "slot": int(e.get("equipment_slot") or -1), "reqs": reqs,
-                       "two_handed": e.get("two_handed") == "true", "listed": i in exchange, "price": guide[i] if i in guide else value[i]}
+                       "two_handed": e.get("two_handed") == "true", "budgeted": i in bought, "price": guide[i] if i in guide else value[i]}
     return out
 
 
@@ -294,14 +290,14 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m rs_rl.byok", description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("table", help="write byok_items.json from server/data's configs/item_configs.json and academy/item-values.json "
-                       "and the kernel's tests/golden/gear_data.txt")
+                       "and the kernel's tests/golden")
     s.add_argument("configs", type=pathlib.Path)
     s.add_argument("values", type=pathlib.Path)
-    s.add_argument("gear_data", type=pathlib.Path)
+    s.add_argument("golden", type=pathlib.Path)
     sub.add_parser("anchors", help="each bracket's anchor kit and worth")
     a = ap.parse_args(argv)
     if a.cmd == "table":
-        ITEMS_PATH.write_text(json.dumps(table(a.configs, a.values, a.gear_data), indent=1, sort_keys=True) + "\n")
+        ITEMS_PATH.write_text(json.dumps(table(a.configs, a.values, a.golden), indent=1, sort_keys=True) + "\n")
     else:
         for b in BUDGETS:
             for d in BUILDS:
