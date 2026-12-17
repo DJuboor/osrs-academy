@@ -277,6 +277,8 @@ def test_a_stack_is_carried_in_one_slot_and_the_largest_is_dropped_when_there_is
 def test_what_a_step_is_waiting_to_hold_is_its_expect_and_its_items_not_carried():
     step = {"expect": {"has": [{"item": "Asgarnian ale", "id": 1905}, "Rope"]}, "items": [{"item": "Nails", "need": 10, "have": 4, "ok": False}, {"item": "Hammer", "ok": True}]}
     assert steps.waiting_for(step) == {"Asgarnian ale": 1, "Rope": 1, "Nails": 6}
+    assert steps.waiting_for({"fight": {"npc": "Rat", "ends": {"has": [{"item": "Rat's tail"}]}}}) == {"Rat's tail": 1}
+    assert steps.waiting_for({"fight": "ambient"}) == steps.waiting_for({"fight": {"npc": "Rat", "ends": "death"}}) == {}
 
 
 def test_a_draft_is_the_trees_own_guide_under_its_name():
