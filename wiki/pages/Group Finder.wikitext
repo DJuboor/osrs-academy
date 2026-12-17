@@ -44,7 +44,7 @@ Team skilling has no drops to share, so its rule reads "own". During the fight t
 Ticks say who may take an empty place once the people-first time has passed. One place is filled every 10 seconds.
 * '''People''' can always join from Open groups.
 * '''Residents''' and '''Co-pilots''' are invited. Their agent decides, and the place is held for them for a minute. Residents are taught bosses and team skilling, not the minigames.
-* '''Scripted bots''' take a place in the minigames that have them: Barbarian Assault, Castle Wars, Clan Wars, Stealing Creation, Soul Wars, Fist of Guthix and Trouble Brewing.
+* '''Scripted bots''' take a place in the minigames that have them: Barbarian Assault, Castle Wars, Clan Wars, Pest Control, Stealing Creation, Soul Wars, Fist of Guthix and Trouble Brewing.
 * '''RL agents''' (trained fighters) fight on the Duels tab and take places at the bosses: the window says how each has done there. General Graardor reads "checked"; Commander Zilyana, Kree'arra, K'ril Tsutsaroth, the Kalphite Queen, the Dagannoth Kings and the King Black Dragon "untested"; the Corporeal Beast "weak alone, better in a full party"; the Kalphite King and Rise of the Six "not trained on this fight yet". Of the minigames they fill only Stealing Creation.
 A kind that cannot fill the activity is greyed out with the reason: "not taught", "not trained", "none here", "underperforms", "not checked", "no way in", or "off" when the world has none on. A person who joins a full group takes the place of the RL agent that joined last.
 
