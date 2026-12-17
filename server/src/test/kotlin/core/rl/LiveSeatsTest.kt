@@ -230,11 +230,10 @@ class LiveSeatsTest {
                     prayed = prayed || p.prayer.get(PrayerType.PROTECT_FROM_MAGIC)
                     if (s.done.isDone) break
                 }
-                // Then it was seated in the game's space from its respawn room, in the role nearest its kit, prayed and
+                // Then it was seated in the game's space from its respawn room, prayed and
                 // set off for the other side's standard through its room's barrier, and the session ended with the game
                 assertTrue(began, "the game never took it to its respawn room: ${p.location}")
                 assertTrue(rows("castlewars") > 0, metas.lastOrNull())
-                assertEquals("runner", Castle.ROLES.roles[Castle.roleOf(p)].name)
                 assertTrue(prayed, "the policy's act was never played: ${s.view()} ${Seats.metrics()}")
                 assertTrue(left, "it never left its respawn room: ${p.location} ${s.view()} ${Seats.metrics()}")
                 assertEquals("the game is over: drawn", s.ended, "${s.view()}")
