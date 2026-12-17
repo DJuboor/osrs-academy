@@ -705,6 +705,9 @@ def gae(rew: torch.Tensor, val: torch.Tensor, last: torch.Tensor, term: torch.Te
     return adv
 
 
+BOSS_HITPOINTS = {"graardor": 255, "zilyana": 255, "corp": 2000}  # the seat's Bench bosses (--pvm-pay bench)
+
+
 def pvm_extras(a: argparse.Namespace) -> dict:
     """The seat's reset knobs: --pvm-familiar (one familiar, or a draw's weights), --pvm-prayer-pay (each style's
     blocked damage paid), --pvm-kit-draw (the tank kit's share of the draws), --pvm-floor (the bosses' drops on the floor),
@@ -1842,6 +1845,8 @@ class FastPvM(Fast):
         args.act_device = args.device
         Trainer.__init__(self, args)
         self.bosses = tuple(args.pvm_bosses.split(",")) if args.pvm_bosses else PORTED
+        if args.pvm_pay == "bench" and (len(self.bosses) != 1 or self.bosses[0] not in BOSS_HITPOINTS):
+            raise ValueError(f"--pvm-pay bench: one of the Bench's bosses (--pvm-bosses {', '.join(BOSS_HITPOINTS)})")
         if args.pvm_room > 1 and (args.lessons or len(self.bosses) != 1 or args.boss_agents % args.pvm_room):
             raise ValueError("--pvm-room: one boss (--pvm-bosses), no --lessons, --boss-agents a multiple of the room")
         self.lessons = pvm_lessons(self.bosses) if args.lessons else [
@@ -1901,7 +1906,7 @@ class FastPvM(Fast):
             | ({"drill": {k: float(v) for k, v in drill.items()}} if drill else {}) | ({"price_fights": True} if a.pvm_price_fights else {}) \
             | ({"short": dict(zip(("share", "scale"), map(float, a.pvm_short.split(","))))} if a.pvm_short and les.get("leave", True) else {}) \
             | ({"boss_kit": a.boss_kit} if a.boss_kit else {}) | ({"tiles": True} if a.tiles else {}) | ({"switch": True} if a.switch else {}) \
-            | ({"room": les["room"], "one_trip": True} if les.get("room") else {}) | pvm_extras(a)
+            | ({"room": les["room"], "one_trip": True} if les.get("room") else {}) | ({"one_trip": True} if a.pvm_one_trip else {}) | pvm_extras(a)
 
     def arrange(self, seed: int) -> None:
         """The lesson's env (a new one: its task's rows are their own width), the wire to the net, the rollout's buffers,
@@ -1951,7 +1956,10 @@ class FastPvM(Fast):
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
         """A step's reward: the seat's pay and unified's dense boss terms (the overhead met, damage to the boss), less
-        --pvm-taken's price of the step's damage taken (R41's kite lesson: a tile not facetanked pays)."""
+        --pvm-taken's price of the step's damage taken (R41's kite lesson: a tile not facetanked pays); under --pvm-pay
+        bench the Bench's score as it accrues instead (rs_rl.grade.score_of: the kill and the share dealt of the boss standing)."""
+        if self.args.pvm_pay == "bench":
+            return (i[:, 2] + i[:, 0] / BOSS_HITPOINTS[self.bosses[0]]).astype(np.float32)
         return rew.astype(np.float32) + self.args.boss_prayer * i[:, 17] + self.args.boss_damage * i[:, 0] / 255.0 \
             - self.args.pvm_taken * i[:, 1] / 99.0
 
@@ -2600,6 +2608,8 @@ def parser():
     ap.add_argument("--pvm-floor", action="store_true", help="PvM: the bosses' drops on the seat's floor (rs_kernel::floor), the inventory head's takes open")
     ap.add_argument("--pvm-taken", type=float, default=0.0, help="PvM (R41's kite lesson, #113): each step's damage taken costs this per 99 hitpoints "
                     "(0: none), so a kill without facetanking pays more")
+    ap.add_argument("--pvm-one-trip", action="store_true", help="PvM: the hour's first trip alone, ended by its leave or death, as the Bench plays Graardor and Zilyana (env_reset's one_trip)")
+    ap.add_argument("--pvm-pay", choices=["task", "bench"], default="task", help="PvM: the seat's pay (a death and a leave priced) or the Bench's score, a kill 1 and the share dealt of the boss (FastPvM.terms)")
     ap.add_argument("--pvm-room", type=int, default=0, help="PvM (R41's party lesson): boss_seat_hour at --pvm-bosses' one boss, each this many rows a party "
                     "in one room, every episode one trip (0: none)")
     ap.add_argument("--release", nargs="*", default=[], help="PvM --lessons: head=p ...: when a lesson opens a head the one before shut (the leave), it starts again held at p")

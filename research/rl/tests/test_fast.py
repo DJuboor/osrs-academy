@@ -741,6 +741,27 @@ def test_a_party_run_trains_rooms_of_its_seats_a_trip_each(tmp_path):
         FastPvM(parser().parse_args([*args[:3], "32", *args[4:]]))
 
 
+@kernel
+def test_a_bench_trip_is_the_hours_first_alone_paid_its_kills_and_the_share_dealt(tmp_path):
+    # Given Zilyana's hour as the Bench plays it: one trip, its score for pay
+    from rs_rl.fast import FastPvM, parser
+    args = ["--boss-kernel", "1", "--boss-agents", "32", "--boss-task", "boss_seat_hour", "--no-trip", "--pvm-bosses", "zilyana", "--pvm-one-trip", "--pvm-pay", "bench",
+            "--pve-delay", "1", "--boss-attack-speed", "2", "--steps", "32", "--minibatch", "256", "--updates", "2", "--out", str(tmp_path), *EGO]
+    torch.backends.mkldnn.enabled = False
+    tr = FastPvM(parser().parse_args(args))
+    # When it trains, then the kernel plays one trip an episode and the losses are finite
+    tr.train()
+    rows = [json.loads(line) for line in open(tmp_path / "metrics.jsonl")]
+    assert tr.g.env.reset_args["one_trip"] and all(np.isfinite(r["pi"]) for r in rows)
+    # And a kill pays 1, half her hitpoints dealt a half, a death and a leave nothing
+    info = np.zeros((4, 40), np.float32)
+    info[0, 2], info[1, 0], info[2, 3], info[3, 26] = 1, 127.5, 1, 1
+    assert tr.terms(np.full(4, -30.0), info).tolist() == [1.0, 0.5, 0.0, 0.0]
+    # And a boss the Bench has no trip of is refused
+    with pytest.raises(ValueError):
+        FastPvM(parser().parse_args([*args, "--pvm-bosses", "rex"]))
+
+
 def pvm_trainer(tmp_path, *more):
     from rs_rl.fast import FastPvM, parser
     args = ["--boss-kernel", "1", "--boss-agents", "32", "--lessons", "--lesson-window", "4", "--pve-delay", "1", "--boss-attack-speed", "2",
