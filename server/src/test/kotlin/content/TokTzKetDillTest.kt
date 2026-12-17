@@ -39,6 +39,28 @@ class TokTzKetDillTest {
         }
     }
 
+    /** A blast cast by hand finishes the fire monster; the crossbow the player wields is then good for the lava monster. */
+    @Test
+    fun the_lava_monster_takes_a_shot_after_a_hand_cast_spell() {
+        TestUtils.getMockPlayer("toktz-shot").use { p ->
+            core.game.node.entity.npc.NPCBehavior.register(intArrayOf(TokTzKetDill.FIRE_MONSTER, TokTzKetDill.LAVA_MONSTER), TunnelMonsterBehavior())
+            val lava = core.game.node.entity.npc.NPC.create(TokTzKetDill.LAVA_MONSTER, p.location.transform(0, 3, 0))
+            lava.init()
+            try {
+                p.equipment.replace(Item(org.rs09.consts.Items.RUNE_CROSSBOW_9185), 3)
+                p.equipment.replace(Item(9144, 100), 13)
+                p.properties.attackStyle = core.game.node.entity.combat.equipment.WeaponInterface.AttackStyle(
+                    core.game.node.entity.combat.equipment.WeaponInterface.STYLE_RAPID, core.game.node.entity.combat.equipment.WeaponInterface.BONUS_RANGE)
+                val pulse = p.properties.combatPulse
+                pulse.style = core.game.node.entity.combat.CombatStyle.MAGIC // as the spent spell leaves it
+                pulse.attack(lava)
+                TestUtils.advanceTicks(3, false)
+                assertEquals(core.game.node.entity.combat.CombatStyle.RANGE, pulse.style)
+                assertTrue(pulse.isAttacking, "the shot is refused")
+            } finally { lava.clear() }
+        }
+    }
+
     @Test
     fun the_play_is_agreed_only_with_every_addition_and_the_sometimes_foiled_ending() {
         TestUtils.getMockPlayer("toktz-plot").use { p ->

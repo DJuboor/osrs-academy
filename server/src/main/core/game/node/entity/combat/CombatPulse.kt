@@ -139,6 +139,13 @@ class CombatPulse(
             if (handler == null) {
                 handler = entity.getSwingHandler(true)
             }
+            // academy: a spell cast by hand is spent but leaves its style behind, and this swing only puts the weapon's back;
+            // an opponent one style can hurt is asked about the weapon, not the spent spell
+            if (entity is Player && handler === CombatStyle.MAGIC.swingHandler && entity.properties.spell == null && entity.properties.autocastSpell == null) {
+                temporaryHandler = null
+                updateStyle()
+                return false
+            }
             if (!v.isAttackable(entity, handler!!.type, true) && entity != getAttribute<RandomEventNPC?>(v, AntiMacro.EVENT_NPC, null)) {
                 return true
             }
