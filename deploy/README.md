@@ -206,17 +206,18 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
 
 ## 💬 The Discord player
 
-One character that the Discord server steers (`research/agents/agent/discord_player.py`): `!goal <text>` suggests, 👍 votes
-pick, Claude Haiku plays through the player's MCP, and code posts what the game says happened. A public host only.
+One character that the Discord server steers (`research/agents/agent/discord_player.py`): a message that mentions the bot (or `!goal <text>`)
+suggests, 👍 votes on it pick, Claude Haiku plays through the player's MCP, and the bot replies when it is done. Code posts
+what the game says happened: quests, rare drops, bosses, deaths, every tenth level. A public host only.
 
 | To turn it on | |
 |---|---|
 | The Anthropic key | in a workspace of its own with a monthly spend limit, so the Console stops it too |
-| The bot | Message Content intent on; View, Send and Read History in the two channels. The staff channel is hidden from @everyone, or it does not start |
+| The bot | Message Content intent on; View, Send, Read History and Add Reactions in the two channels. The staff channel is hidden from @everyone, or it does not start |
 | The account | made on the website with a random password, one character, no email and no link to another account |
 | Config | `discord_player: {character: <name>@express, channel: play-together, staff_channel: staff, daily: 2, hourly: 0.25, ceiling: 5}` |
 | Keys, on the host | `<data_dir>/discordplayer-keys/anthropic_key` and `discord_token`, each 0600, the folder 0700 |
-| The character's token | `docker exec -it discordplayer /app/.venv/bin/python -m agent.discord_player sign-in`, its code entered on the world's `/device` page; then `docker restart discordplayer` |
+| The character's token | `docker exec -it discordplayer /app/.venv/bin/python -m agent.discord_player sign-in`, its code entered on the world's `/device` page. Make the character (the player's MCP, `create_character`) and take it off Tutorial Island by hand: it has no tool for the design screen. Then `docker restart discordplayer` |
 | Start | `!resume` in the staff channel: it starts paused |
 
 Staff channel: `!pause`, `!resume`, `!skip`, `!budget <dollars>` (never above `ceiling`). `touch <data_dir>/discordplayer/stop`

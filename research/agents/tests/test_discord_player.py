@@ -6,6 +6,7 @@ import logging
 import time
 from pathlib import Path
 from types import SimpleNamespace as NS
+from urllib.parse import unquote
 
 import anthropic
 import httpx2
@@ -140,6 +141,7 @@ class Api:
 
     def __init__(self, hidden=True):
         self.posts, self.messages, self.votes, self.n, self.gone = [], {"pub": [], "staff": []}, {}, 0, set()
+        self.marks = []
         self.hidden = hidden
 
     def request(self, method, url, json=None, headers=None):
@@ -153,6 +155,15 @@ class Api:
                 {"id": "pub", "type": 0, "name": "🎮│play-together", "permission_overwrites": []},
                 {"id": "staff", "type": 0, "name": "🔒│staff", "permission_overwrites": over},
             ]
+        elif path == "/users/@me":
+            out = {"id": "777"}
+        elif method == "PUT":
+            self.marks.append(
+                (
+                    path.split("/messages/")[1].split("/")[0],
+                    unquote(path.split("/reactions/")[1].split("/")[0]),
+                )
+            )
         elif "/reactions/" in path:
             line = path.split("/messages/")[1].split("/")[0]
             code, out = (404, []) if line in self.gone else (200, self.votes.get(line, []))
@@ -597,11 +608,14 @@ def test_a_flood_of_suggestions(tmp_path, voice):
     crowd.poll()
     queue = crowd.state.d["queue"]
     assert len(queue) == LIMITS["queue"] and len({s["by"] for s in queue}) == LIMITS["queue"]
-    assert len(api.posts) == LIMITS["queue"] + 1  # the lines to vote on, and one answer to all the rest
+    assert api.marks == [(s["line"], "👍") for s in queue]  # a thumb to vote with on each one's own message
+    assert len(api.posts) == 1  # and one answer to all the rest
     crowd.state.d["queue"] = []
-    assert "later" in crowd.suggest({"id": snowflake(1)}, "chop yews")  # the cooldown outlives its suggestion
+    assert "later" in crowd.suggest(
+        {"id": snowflake(1)}, "chop yews", "1"
+    )  # the cooldown outlives its suggestion
     clock.now += LIMITS["cooldown_minutes"] * 60
-    assert crowd.suggest({"id": snowflake(1)}, "chop yews") is None
+    assert crowd.suggest({"id": snowflake(1)}, "chop yews", "1") is None
 
 
 @pytest.mark.parametrize(
@@ -611,16 +625,29 @@ def test_a_flood_of_suggestions(tmp_path, voice):
 )  # fmt: skip
 def test_a_suggestion_that_is_refused(tmp_path, voice, text):
     crowd, _, _ = crowd_of(tmp_path, voice)
-    assert crowd.suggest({"id": OLD}, text) and not crowd.state.d["queue"]
+    assert crowd.suggest({"id": OLD}, text, "1") and not crowd.state.d["queue"]
 
 
 def test_mentions_and_markdown_are_neutral_and_nobody_is_pinged(tmp_path, voice):
     crowd, api, _ = crowd_of(tmp_path, voice)
     api.write("pub", "!goal @everyone **fish** <@123> `code` ||spoiler|| " + HIDDEN + "\n# big <:a:1>")
     crowd.poll()
-    (_, post), text = api.posts[0], crowd.state.d["queue"][0]["text"]
+    text = crowd.state.d["queue"][0]["text"]
+    assert not set("@<>*`|#_\n:" + HIDDEN) & set(text)
+    crowd.discord.post("pub", text, "5")
+    post = api.posts[-1][1]
     assert post["allowed_mentions"] == {"parse": []} and post["flags"] == 4
-    assert text in post["content"] and not set("@<>*`|#_\n:" + HIDDEN) & set(text)
+
+
+def test_the_bot_is_asked_by_its_mention(tmp_path, voice):
+    crowd, api, _ = crowd_of(tmp_path, voice)
+    for who, text in enumerate(
+        ("<@777> max this account", "<@888> hello", "nice one", "<@777>", "<@777> status"), 1
+    ):
+        api.write("pub", text, who=who)
+    crowd.poll()
+    assert [s["text"] for s in crowd.state.d["queue"]] == ["max this account"]
+    assert api.said() == ["status"]  # a bare mention and "status" ask the same, answered once in a while
 
 
 def test_bots_webhooks_new_accounts_and_old_messages_are_ignored(tmp_path, voice):
@@ -637,7 +664,7 @@ def test_bots_webhooks_new_accounts_and_old_messages_are_ignored(tmp_path, voice
 def test_a_vote_counts_once_a_person_and_ties_go_to_the_oldest(tmp_path, voice):
     crowd, api, _ = crowd_of(tmp_path, voice)
     for i, text in enumerate(("cook shrimps", "mine copper", "chop logs", "catch herring"), 1):
-        assert crowd.suggest({"id": snowflake(i)}, text) is None
+        assert crowd.suggest({"id": snowflake(i)}, text, f"line{i}") is None
     lines = [s["line"] for s in crowd.state.d["queue"]]
     one, two, young = {"id": snowflake(11)}, {"id": snowflake(12)}, {"id": snowflake(13, age_days=1)}
     api.votes = {
@@ -752,14 +779,10 @@ def test_the_whole_loop(tmp_path, voice):
     p.crowd._posted = 0
     p.crowd.poll()
     text = "\n".join(api.said())
-    for part in (
-        "**1.** catch 20 shrimps",
-        "Budget left today: $2.00 of $2.00",
-        "**Goal 1:** catch 20 shrimps",
-        "Done after 1 min",
-    ):
-        assert part in text
-    assert "Fished at Lumbridge." in text and not any(a["y"] > 3520 for a in world.did("travel_to"))
+    assert "Budget left today: $2.00 of $2.00" in text and "Done after 1 min. Fished at Lumbridge." in text
+    assert api.marks == [(str(10**19), "👍"), (str(10**19), "▶️")]
+    assert "Cooked a bit." not in text and "cook them" not in text  # its own plans pass without a word
+    assert not any(a["y"] > 3520 for a in world.did("travel_to"))
     (tmp_path / "stop").touch()
     p.round()
     assert not world.online and len(client.sent) == 3
@@ -782,17 +805,17 @@ def test_a_skip_ends_the_goal_and_the_budget_keeps_it(tmp_path, voice):
     assert goal["steps"] == asked and p.round() == 5 and len(client.sent) == asked
     p.crowd.skip = True
     p.round()
-    assert p.state.d["goal"] is None and not p.crowd.skip and "Skipped" in p.news.drain()
+    assert p.state.d["goal"] is None and not p.crowd.skip and p.news.drain() == ""
 
 
 def test_the_games_own_events_are_the_news(voice):
     news = dp.News(voice, "pip@express")
-    levels = [{"kind": "level_up", "stat": "Fishing", "level": n} for n in (5, 6, 7)]
+    levels = [{"kind": "level_up", "stat": "Fishing", "level": n} for n in (5, 9, 17, 18)]
     kills = [{"kind": "kill", "npc": n} for n in ("Goblin", "Giant Mole", "Giant Mole")]
     rare = ["<img=12><col=CC6600>News: pip has just received: 1 x Dragon pickaxe.", "News: bob has just received: 1 x Whip.",
             "[G] eve: News: pip has just received: 1 x Lie."]  # fmt: skip
     news.take({"events": [*levels, *kills, {"kind": "died"}], "messages": rare})
     assert news.drain().splitlines() == [
-        "Died, and is back on its feet.", "Rare drop: Dragon pickaxe!", "Killed Giant Mole x2.", "Level up: Fishing 7.",
+        "Died, and is back on its feet.", "Rare drop: Dragon pickaxe!", "Killed Giant Mole x2.", "Level up: Fishing 17.",
     ]  # fmt: skip
     assert news.drain() == ""

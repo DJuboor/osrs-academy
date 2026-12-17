@@ -725,6 +725,7 @@ class News:
         self.voice, self.me, self.lock = voice, character.split("@")[0], threading.Lock()
         self.lines: list[str] = []
         self.levels: dict[str, int] = {}
+        self.had: dict[str, int] = {}
         self.bosses: dict[str, int] = {}
 
     def say(self, line: str) -> None:
@@ -735,8 +736,11 @@ class News:
         for e in obs.get("events") or []:
             kind = e.get("kind")
             with self.lock:
-                if kind == "level_up":
-                    self.levels[self.voice.plain(str(e.get("stat")))] = int(e.get("level") or 0)
+                if kind == "level_up":  # every tenth level and the last
+                    stat, level = self.voice.plain(str(e.get("stat"))), int(e.get("level") or 0)
+                    if level // 10 > self.had.get(stat, level - 1) // 10 or level == 99:
+                        self.levels[stat] = level
+                    self.had[stat] = level
                 elif kind == "kill" and letters(e.get("npc")) in BOSSES:
                     name = self.voice.plain(str(e["npc"]))
                     self.bosses[name] = self.bosses.get(name, 0) + 1
@@ -1237,12 +1241,24 @@ class Discord:
             raise DiscordError(f"{method} {path.split('?')[0]}: {r.status_code}")
         return r.json() if r.content else None
 
-    def post(self, channel: str, text: str) -> str | None:
-        """The message's id, or None when the text may not leave."""
+    def me(self) -> str:
+        return str(self.api("GET", "/users/@me")["id"])
+
+    def react(self, channel: str, message: str, emoji: str) -> None:
+        self.api("PUT", f"/channels/{channel}/messages/{message}/reactions/{quote(emoji)}/@me")
+
+    def post(self, channel: str, text: str, reply: str | None = None) -> str | None:
+        """The message's id, or None when the text may not leave. [reply] is the message it answers, if that still stands."""
         if not text or self.voice.leaks(text) or self.voice.LONG_RUN.search(text):
             log.warning("a post was withheld")
             return None
-        body = {"content": text[:1900], "allowed_mentions": {"parse": []}, "flags": self.NO_EMBEDS}
+        body: dict[str, Any] = {
+            "content": text[:1900],
+            "allowed_mentions": {"parse": []},
+            "flags": self.NO_EMBEDS,
+        }
+        if reply:
+            body["message_reference"] = {"message_id": reply, "fail_if_not_exists": False}
         return self.api("POST", f"/channels/{channel}/messages", body)["id"]
 
     def after(self, channel: str, seen: str) -> list[dict[str, Any]]:
@@ -1301,6 +1317,7 @@ class Crowd:
         self.discord, self.channels, self.state, self.purse = discord, channels, state, purse
         self.voice, self.news, self.limits, self.status, self.now = voice, news, limits, status, now
         self.skip = False
+        self._me = ""
         self._replied = self._posted = self._status = 0.0
 
     def poll(self) -> None:
@@ -1330,23 +1347,33 @@ class Crowd:
         made = (int(user["id"]) >> 22) / 1000 + 1420070400
         return self.now() - made < self.limits["account_days"] * 86400
 
-    def _reply(self, text: str) -> None:
+    def _reply(self, text: str, to: str) -> None:
         """An answer to a refused or unneeded message: one in a while, so a flood gets silence, not a flood back."""
         if self.now() - self._replied >= self.limits["reply_every_s"]:
             self._replied = self.now()
-            self.discord.post(self.channels["public"], text)
+            self.discord.post(self.channels["public"], text, to)
+
+    def _asked(self, text: str) -> str | None:
+        """What a message asks of the bot: after its mention or !goal; None when it is not for the bot."""
+        if got := re.match(r"<@!?(\d+)>", text):
+            self._me = self._me or self.discord.me()
+            return text[got.end() :].strip() if got[1] == self._me else None
+        return text[5:].strip() if re.match(r"!goal\b", text, re.IGNORECASE) else None
 
     def _public(self, m: dict[str, Any]) -> None:
         text = str(m.get("content") or "").strip()
-        if re.match(r"!status\b", text, re.IGNORECASE):
+        asked = self._asked(text)
+        if re.match(r"!status\b", text, re.IGNORECASE) or (
+            asked is not None and asked.lower() in ("", "status")
+        ):
             if self.now() - self._status >= self.limits["reply_every_s"]:
                 self._status = self.now()
                 self.discord.post(self.channels["public"], self.status())
-        elif re.match(r"!goal\b", text, re.IGNORECASE) and (why := self.suggest(m["author"], text[5:])):
-            self._reply(why)
+        elif asked and (why := self.suggest(m["author"], asked, m["id"])):
+            self._reply(why, m["id"])
 
-    def suggest(self, author: dict[str, Any], raw: str) -> str | None:
-        """Takes a suggestion into the queue and posts its line; or says why not."""
+    def suggest(self, author: dict[str, Any], raw: str, line: str) -> str | None:
+        """Takes the suggestion in message [line] into the queue, with the bot's 👍 on it for votes; or says why not."""
         most = int(self.limits["goal_chars"])
         text = self.voice.plain(raw)
         with self.state.lock:
@@ -1369,10 +1396,10 @@ class Crowd:
                 r"\b(pvp|pk|pking|stak\w+|duel\w*)\b", text, re.IGNORECASE
             ):
                 return "It plays alone and stays out of the Wilderness, PvP, stakes and giveaways."
-            n = self.state.d["next"]
-            line = self.discord.post(self.channels["public"], f"**{n}.** {text}\n👍 this to vote for it.")
-            if line is None:
+            if self.voice.leaks(text) or self.voice.LONG_RUN.search(text):
                 return "That can't be a goal."
+            self.discord.react(self.channels["public"], line, "👍")
+            n = self.state.d["next"]
             self.state.d["next"] = n + 1
             queue.append({"n": n, "by": author["id"], "text": text, "line": line, "at": self.now()})
             day_ago = self.now() - 86400
@@ -1485,7 +1512,7 @@ class Player:
             lines.append(f"Asleep until <t:{int(until)}:t>.")
         lines.append(f"Goal: {goal['text']}" if goal else "Goal: none yet.")
         with self.state.lock:
-            queue = [f"{s['n']}. {s['text']}" for s in self.state.d["queue"]]
+            queue = [s["text"] for s in self.state.d["queue"]]
         lines.append(
             "Queue: "
             + (
@@ -1502,7 +1529,14 @@ class Player:
         """The voted suggestion, else the next step of its own plan. No model call: the plan's step is what it named when
         it last finished one of its own goals."""
         if picked := self.crowd.pick():
-            return {"n": picked["n"], "text": picked["text"], "source": "discord", "spent_s": 0.0, "steps": 0}
+            return {
+                "n": picked["n"],
+                "text": picked["text"],
+                "line": picked["line"],
+                "source": "discord",
+                "spent_s": 0.0,
+                "steps": 0,
+            }
         text = self.state.d["plan"] or self.cfg["plan"]
         return {"n": 0, "text": text, "source": "plan", "spent_s": 0.0, "steps": 0}
 
@@ -1533,9 +1567,9 @@ class Player:
             goal = self.next_goal()
             self.state.d["goal"] = goal
             self.state.save()
-            self.news.say(
-                f"**Goal {goal['n']}:** {goal['text']}" if goal["n"] else f"**Its own plan:** {goal['text']}"
-            )
+            if line := goal.get("line"):
+                with contextlib.suppress(DiscordError):  # its message may be gone
+                    self.discord.react(self.channels["public"], line, "▶️")
         play = Play(
             self.body,
             self.brain,
@@ -1560,16 +1594,19 @@ class Player:
         ):  # out of the world from a safe place; the goal goes on when the budget does
             self.need = outcome.worst
             self.body.leave()
-            self.news.say(f"Out of budget for now: asleep until <t:{int(self.purse.closed(self.need))}:t>.")
             return 5
         self.end(goal, outcome)
         return 1
 
     def end(self, goal: dict[str, Any], outcome: Outcome) -> None:
-        said = f" {outcome.line}" if outcome.line else ""
-        self.news.say(
-            f"{ENDED[outcome.kind]} after {max(1, round(goal['spent_s'] / 60))} min: {goal['text']}.{said}"
-        )
+        if line := goal.get("line"):  # its own plans pass without a word
+            said = f" {outcome.line}" if outcome.line else ""
+            with contextlib.suppress(DiscordError):
+                self.discord.post(
+                    self.channels["public"],
+                    f"{ENDED[outcome.kind]} after {max(1, round(goal['spent_s'] / 60))} min.{said}",
+                    line,
+                )
         self.state.d["goal"] = None
         if goal["source"] == "plan":  # what a stranger's goal made it say never becomes its plan
             self.state.d["plan"] = outcome.next
