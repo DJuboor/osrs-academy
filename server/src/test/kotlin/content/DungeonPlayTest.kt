@@ -99,4 +99,20 @@ class DungeonPlayTest {
         assertTrue(p.inventory.contains(pick, 1), "it is in the pack")
         assertTrue(inEquipment(p, Supplies.byName.getValue("Novite platebody")), "the armour is worn")
     }
+
+    @Test fun the_smuggler_values_what_he_buys_and_keeps_it_in_its_own_tab() = with("value", DungeonSettings(1, 5, DungeonSize.SMALL, 1)) { (p), d ->
+        p.inventory.clear()
+        val pick = Dg.obj(16295)
+        p.inventory.add(Item(pick))
+        Smuggler.trade(p, d) // opens on his Resources
+        PacketWriteQueue.flush(); (p.details.session as MockSession).clear()
+        InterfaceListeners.run(p, core.game.component.Component(621), 155, 0, p.inventory.getSlot(Item(pick)), pick)
+        PacketWriteQueue.flush()
+        val said = (p.details.session as MockSession).getPacketsWithOpcode(70).map { String(it, Charsets.ISO_8859_1).filter { c -> c in ' '..'~' } }
+        assertTrue(said.any { "will buy this item for ${Smuggler.pays(pick)} coins" in it }, "$said")
+        val tools = d.smuggler.first { s -> s.stock.any { it.itemId == pick } }
+        val had = tools.getContainer(p).getAmount(pick)
+        d.smuggler.first().sell(p, p.inventory.getSlot(Item(pick)), 1)
+        assertEquals(had + 1, tools.getContainer(p).getAmount(pick), "among his tools, not his ores")
+    }
 }

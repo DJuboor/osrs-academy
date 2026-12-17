@@ -242,7 +242,7 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
 
             val valueMsg = when {
                 (price.amount == -1)
-                || !def.hasShopCurrencyValue(price.id)
+                || (!def.hasShopCurrencyValue(price.id) && price.id != content.minigame.dungeoneering.Smuggler.COINS) // academy: his coins are no shop currency of the cache's
                 || def.id in intArrayOf(Items.COINS_995, Items.TOKKUL_6529, Items.ARCHERY_TICKET_1464, Items.CASTLE_WARS_TICKET_4067)
                     -> "This shop will not buy that item."
                 else -> "${player.inventory[slot].name}: This shop will buy this item for ${price.amount} ${price.name.lowercase()}."
