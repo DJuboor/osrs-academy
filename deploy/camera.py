@@ -103,12 +103,14 @@ class Camera:
             env = {"PATH": os.environ["PATH"], "HOME": str(home), "XDG_CACHE_HOME": str(home / ".cache"), "DISPLAY": ":99"}
 
             def start(*command: str, **more: str) -> None:
-                started.append(subprocess.Popen(command, cwd=here, env=env | more, start_new_session=True,
-                                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                with (here / f"{command[0]}.log").open("wb") as out:
+                    started.append(subprocess.Popen(command, cwd=here, env=env | more, start_new_session=True,
+                                                    stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT))
 
             def rest() -> None:
-                if any(p.poll() is not None for p in started):
-                    raise NoPicture("the client or its display ended")
+                for p in started:
+                    if p.poll() is not None:
+                        raise NoPicture(f"{p.args[0]} ended ({p.returncode})")
                 self.rest(until)
 
             try:
@@ -128,6 +130,10 @@ class Camera:
                 if not answer.startswith("ok"):
                     raise NoPicture(answer.removeprefix("err ") or "the client did not answer")
                 return out.read_bytes()
+            except NoPicture:
+                for said in here.glob("*.log"):  # why, for whoever reads this container's log
+                    print(said.name, *said.read_text(errors="replace").splitlines()[-15:], sep="\n  ", flush=True)
+                raise
             finally:
                 for p in reversed(started):
                     end(p)
