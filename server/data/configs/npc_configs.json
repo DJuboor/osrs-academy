@@ -88928,15 +88928,40 @@
   },
   {
     "id": "8281",
-    "name": "Balance Elemental"
+    "name": "Balance Elemental",
+    "attack_level": "428",
+    "strength_level": "291",
+    "defence_level": "428",
+    "range_level": "291",
+    "magic_level": "291",
+    "lifepoints": "275",
+    "aggressive": "true",
+    "combat_style": "1"
   },
   {
     "id": "8282",
-    "name": "Balance Elemental"
+    "name": "Balance Elemental",
+    "attack_level": "428",
+    "strength_level": "291",
+    "defence_level": "428",
+    "range_level": "291",
+    "magic_level": "291",
+    "lifepoints": "275",
+    "aggressive": "true",
+    "combat_style": "0"
   },
   {
     "id": "8283",
-    "name": "Balance Elemental"
+    "name": "Balance Elemental",
+    "attack_level": "428",
+    "strength_level": "291",
+    "defence_level": "428",
+    "range_level": "291",
+    "magic_level": "291",
+    "lifepoints": "275",
+    "aggressive": "true",
+    "combat_style": "2",
+    "spell_id": "48"
   },
   {
     "id": "8284",

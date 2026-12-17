@@ -160,29 +160,143 @@ class WhileGuthixSleepsTest {
         }
     }
 
+    /** The tiles a walk from [from] comes to, doors shut. */
+    private fun walk(from: Location): Set<Location> {
+        fun flag(l: Location): Int { Region.load(RegionManager.forId(l.regionId)); return RegionManager.getClippingFlag(l.z, l.x, l.y) }
+        val out = hashSetOf(from); val next = ArrayDeque(listOf(from))
+        while (next.isNotEmpty()) { val at = next.removeFirst()
+            for ((dx, dy, side) in listOf(Triple(1, 0, 0x80), Triple(-1, 0, 0x8), Triple(0, 1, 0x20), Triple(0, -1, 0x2))) {
+                val to = at.transform(dx, dy, 0)
+                if (to !in out && flag(to) and (0x1280100 or side) == 0) { out.add(to); next.add(to) }
+            }
+        }
+        return out
+    }
+
     @Test
-    fun the_four_mechanisms_open_the_skull_and_the_cube_lets_the_player_into_the_temple() {
+    fun every_object_of_the_chasm_and_the_temple_stands_on_a_way_the_player_can_walk() {
+        WgsWorld().startup()
+        TestUtils.getMockPlayer("wgs-map").use { p ->
+            for (f in W::class.java.declaredFields) { f.isAccessible = true
+                val l = f.get(W) as? Location ?: continue
+                if (f.name in listOf("PIT_SPOT", "TABLE_SPOT", "BKF_BASEMENT_TILE", "STONE_AT")) continue // an object's own tile
+                Region.load(RegionManager.forId(l.regionId))
+                assertTrue(RegionManager.isTeleportPermitted(l), "${f.name} $l is a tile to stand on")
+            }
+            val (west, middle, east) = listOf(W.CAVITY_WEST, W.CAVITY_MIDDLE, W.CAVITY_EAST).map { WgsChasm.TUNNELS[it]!! }
+            val landing = Location.create(2538, 5881, 0) // the light creature's
+            val places = listOf(
+                landing to mapOf(W.REMAINS[0] to (2531 to 5880), W.REMAINS[1] to (2531 to 5882), W.SKELETON to (2534 to 5886), W.ROCKS[0] to (2536 to 5884),
+                    W.ROCKS[1] to (2520 to 5882), W.BRAZIERS[0] to (2517 to 5869), W.BRAZIERS[1] to (2537 to 5868), W.RECESS_WEST to (2520 to 5837),
+                    W.RECESS_EAST to (2532 to 5837), W.RECESS_MIDDLE to (2526 to 5834), W.CAVITY_WEST to (2521 to 5839), W.CAVITY_MIDDLE to (2527 to 5836), W.CAVITY_EAST to (2533 to 5839)),
+                west.first to mapOf(W.LOCK_EARTH to (2604 to 5862), W.TUNNEL_EXIT to (2607 to 5871)),
+                middle.first to mapOf(W.LOCK_WATER to (2574 to 5839), W.TUNNEL_EXIT to (2590 to 5849)),
+                east.first to mapOf(W.LOCK_AIR to (2584 to 5863), W.TUNNEL_EXIT to (2573 to 5881)),
+                Location.create(2524, 5832, 2) to mapOf(41300 to (2527 to 5832)), // up the walls: the stone cube, which changes
+                Location.create(2525, 5810, 0) to mapOf(41299 to (2539 to 5780), W.MYSTERIOUS_STONE to (W.STONE_AT.x to W.STONE_AT.y)), // the temple: the stone table, which changes
+            )
+            for ((from, objects) in places) {
+                val way = walk(from)
+                for ((id, at) in objects) {
+                    val there = getScenery(at.first, at.second, from.z)
+                    assertEquals(id, there?.id, "at $at")
+                    val near = (-1..there!!.definition.sizeX).flatMap { dx -> (-1..there.definition.sizeY).map { dy -> there.location.transform(dx, dy, 0) } }
+                    assertTrue(near.any { it in way }, "$id ${there.name} $at can be walked to from $from")
+                }
+                if (from == landing) for (t in WgsChasm.TUNNELS.values) assertTrue(t.second in way, "out of a tunnel at ${t.second}")
+                if (from.y == 5810) {
+                    assertTrue(W.BESIDE_STONE in way)
+                    val spawns = org.json.simple.parser.JSONParser().parse(java.io.FileReader(java.io.File(core.ServerConstants.CONFIG_PATH, "npc_spawns.json"))) as org.json.simple.JSONArray
+                    for (id in W.DRUID_SPIRITS) {
+                        val (x, y) = spawns.map { it as org.json.simple.JSONObject }.first { it["npc_id"] == "$id" }["loc_data"].toString().trim('{').split(",").take(2).map { it.toInt() }
+                        assertTrue(Location.create(x, y, 0) in way, "druid spirit $id at $x,$y")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun the_orbs_free_the_keys_the_locks_take_them_and_the_cube_opens_the_skull() {
         TestUtils.getMockPlayer("wgs-chasm").use { p ->
             stage(p, Q.CHASM_PUZZLE)
-            p.inventory.add(Item(W.AIR_ORB))
-            WgsChasm.orbOnHole(p, W.AIR_ORB, W.SQUARE_HOLES[0])
-            assertTrue(p.inventory.contains(W.AIR_KEY, 1))
-            for ((key, el) in listOf(W.AIR_KEY to "air", W.WATER_KEY to "water", W.EARTH_KEY to "earth", W.FIRE_KEY to "fire")) {
-                if (!p.inventory.contains(key, 1)) p.inventory.add(Item(key))
-                WgsChasm.keyInto(p, key, el)
+            fun at(x: Int, y: Int, z: Int = 0): Location { Region.load(RegionManager.forId(Location.create(x, y, z).regionId)); return Location.create(x, y, z) }
+            for ((orb, key, recess) in listOf(Triple(W.EARTH_ORB, W.EARTH_KEY, W.RECESS_WEST), Triple(W.AIR_ORB, W.AIR_KEY, W.RECESS_EAST), Triple(W.FIRE_ORB, W.FIRE_KEY, W.RECESS_MIDDLE), Triple(W.WATER_ORB, W.WATER_KEY, W.SKULL_MOUTH))) {
+                p.inventory.add(Item(orb)); WgsChasm.orbOnHole(p, orb, recess)
+                assertTrue(p.inventory.contains(key, 1), "the key of $recess")
             }
-            assertTrue(WgsChasm.skullOpen(p))
-            WgsChasm.cube(p)
+            for ((cavity, key, lock) in listOf(Triple(at(2521, 5839), W.EARTH_KEY, at(2604, 5862)), Triple(at(2527, 5836), W.WATER_KEY, at(2574, 5839)), Triple(at(2533, 5839), W.AIR_KEY, at(2584, 5863)))) {
+                val id = getScenery(cavity)!!.id
+                p.location = WgsChasm.TUNNELS[id]!!.second
+                scenery(p, id, "enter", cavity)
+                assertEquals(WgsChasm.TUNNELS[id]!!.first, p.location)
+                WgsChasm.keyInto(p, key, WgsChasm.LOCK_OF[getScenery(lock)!!.id]!!)
+                assertFalse(p.inventory.contains(key, 1), "$key is in its lock")
+                scenery(p, W.TUNNEL_EXIT, "exit", p.location.transform(0, 1, 0))
+                assertEquals(WgsChasm.TUNNELS[id]!!.second, p.location)
+            }
+            val cube = at(2527, 5832, 2)
+            assertFalse(getScenery(cube)!!.definition.getChildObject(p).id == W.STONE_CUBE, "the cube waits for the fourth key")
+            WgsChasm.keyInto(p, W.FIRE_KEY, "fire")
+            p.location = at(2526, 5832, 2)
+            scenery(p, getScenery(cube)!!.definition.getChildObject(p).id, "search", cube)
             assertEquals(Q.TEMPLE, Q.stage(p))
         }
     }
 
     @Test
-    fun eight_dolmens_on_the_table_wake_the_balance_elemental_stage() {
+    fun the_spirits_dolmens_on_the_table_wake_the_balance_elemental_stage() {
         TestUtils.getMockPlayer("wgs-dolmens").use { p ->
             stage(p, Q.TEMPLE)
-            for (d in W.DOLMENS) { p.inventory.add(Item(d)); WgsChasm.dolmenOnTable(p, d) }
+            p.inventory.add(Item(W.DRUID_POUCH))
+            for (s in W.DRUID_SPIRITS) WgsChasm.spirit(p, core.game.node.entity.npc.NPC(s))
+            p.inventory.remove(Item(W.DOLMENS[0]))
+            WgsChasm.spirit(p, core.game.node.entity.npc.NPC(W.DRUID_SPIRITS[0])) // a lost dolmen can be had again
+            val table = Location.create(2539, 5780, 0)
+            Region.load(RegionManager.forId(table.regionId))
+            p.location = table.transform(-1, 1, 0)
+            for ((laid, d) in W.DOLMENS.withIndex()) {
+                val shown = getScenery(table)!!.definition.getChildObject(p).id
+                assertEquals(W.STONE_TABLE[laid], shown)
+                useOn(p, d, shown, table)
+            }
             assertEquals(Q.BALANCE, Q.stage(p))
+        }
+    }
+
+    @Test
+    fun the_balance_elemental_keeps_its_wounds_when_it_changes_form() {
+        TestUtils.getMockPlayer("wgs-elemental").use { p ->
+            stage(p, Q.BALANCE)
+            Region.load(RegionManager.forId(W.BESIDE_STONE.regionId))
+            p.location = W.BESIDE_STONE.transform(-3, 0, 0)
+            WgsFights.balance(p)
+            val e = RegionManager.getLocalNPCs(W.BESIDE_STONE, 10).first { it.id in W.BALANCE_ELEMENTAL && WgsFights.ownedBy(it, p) }
+            e.skills.lifepoints -= 5
+            val (form, left) = e.id to e.skills.lifepoints
+            val changes = BalanceElementalBehavior()
+            repeat(20) { changes.tick(e) }
+            assertTrue(e.id != form, "another form")
+            assertEquals(left, e.skills.lifepoints)
+            e.clear()
+        }
+    }
+
+    @Test
+    fun a_player_the_demons_killed_meets_them_again_at_the_stone() {
+        TestUtils.getMockPlayer("wgs-demons").use { p ->
+            fun mine() = RegionManager.getLocalNPCs(W.BESIDE_STONE, 10).filter { it.id == W.TORMENTED_DEMON && WgsFights.ownedBy(it, p) }
+            stage(p, Q.DEMONS)
+            Region.load(RegionManager.forId(W.BESIDE_STONE.regionId))
+            p.location = W.BESIDE_STONE
+            WgsChasm.mysteriousStone(p)
+            assertEquals(2, mine().size)
+            p.location = Location.create(3222, 3218, 0) // where a death puts him
+            TestUtils.advanceTicks(5, false)
+            assertEquals(0, mine().size)
+            p.location = W.BESIDE_STONE
+            WgsChasm.mysteriousStone(p)
+            assertEquals(2, mine().size)
         }
     }
 

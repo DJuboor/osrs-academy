@@ -10,6 +10,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Graphics
 
@@ -20,6 +21,7 @@ import core.game.world.update.flag.context.Graphics
  */
 object WgsFights {
     const val OWNER = "wgs:owner"
+    private const val FIGHTING = "wgs:fighting"
 
     fun spawn(player: Player, id: Int, at: Location, attack: Boolean = true): NPC {
         val npc = NPC.create(id, at)
@@ -33,97 +35,92 @@ object WgsFights {
 
     fun ownedBy(npc: NPC, player: Player) = getAttribute(npc, OWNER, "") == player.username
 
-    /** Watches [foes]; [won] runs once all are dead, the fight is dropped when the player dies, leaves or wanders off. */
-    fun watch(player: Player, foes: List<NPC>, range: Int = 32, won: () -> Unit) {
+    /**
+     * Watches [foes]; [won] runs once all are dead, the fight is dropped when the player dies, leaves or wanders off. On
+     * the world's clock: the player's own scripts stop at death, which would leave the foes standing.
+     */
+    fun watch(player: Player, foes: List<NPC>, allies: List<NPC> = emptyList(), won: () -> Unit) {
         val start = player.location
-        queueScript(player, 2, core.game.interaction.QueueStrength.SOFT) { _ ->
-            val gone = foes.all { !it.isActive || DeathTask.isDead(it) }
-            when {
-                gone -> { won(); return@queueScript stopExecuting(player) }
-                !player.isActive || DeathTask.isDead(player) || !player.location.withinDistance(start, range) -> {
-                    foes.forEach { if (it.isActive) it.clear() }
-                    return@queueScript stopExecuting(player)
-                }
-                else -> return@queueScript keepRunning(player)
+        setAttribute(player, FIGHTING, true)
+        submitWorldPulse(object : Pulse(2) {
+            override fun pulse(): Boolean {
+                val beaten = foes.all { !it.isActive || DeathTask.isDead(it) }
+                val gone = !player.isActive || DeathTask.isDead(player) || !player.location.withinDistance(start, 32)
+                if (!beaten && !gone) return false
+                removeAttribute(player, FIGHTING)
+                if (beaten) won() else (foes + allies).forEach { if (it.isActive) it.clear() }
+                return true
             }
-        }
+        })
     }
 
     /** Taverley, upstairs: two assassins come up the stairs. */
     fun assassins(player: Player) {
-        if (Q.stage(player) != Q.ASSASSINS || getAttribute(player, "wgs:fighting", false)) return
-        setAttribute(player, "wgs:fighting", true)
+        if (Q.stage(player) != Q.ASSASSINS || getAttribute(player, FIGHTING, false)) return
         val foes = listOf(spawn(player, W.ASSASSIN, Location.create(2913, 3450, 1)), spawn(player, W.ASSASSIN, Location.create(2912, 3448, 1)))
         watch(player, foes) {
-            removeAttribute(player, "wgs:fighting")
             Q.setStage(player, Q.FIND_MOVARIO)
             WgsTalk.play(player, "The Crux Eqal/Talking to Thaerisk after killing the assassins", W.THAERISK)
         }
-        runWorldTask(60) { removeAttribute(player, "wgs:fighting") }
     }
 
     /** McGrubor's Wood: two mercenary axemen and a mercenary mage on Idria and the Guardians. */
     fun mercenaries(player: Player) {
-        if (Q.stage(player) != Q.MERCENARIES || getAttribute(player, "wgs:fighting", false)) return
-        setAttribute(player, "wgs:fighting", true)
+        if (Q.stage(player) != Q.MERCENARIES || getAttribute(player, FIGHTING, false)) return
         val base = W.MCGRUBORS
         val foes = listOf(
             spawn(player, W.MERC_AXEMAN, base.transform(-2, 1, 0)), spawn(player, W.MERC_AXEMAN, base.transform(2, 1, 0)),
             spawn(player, W.MERC_MAGE, base.transform(0, 3, 0)),
         )
         watch(player, foes) {
-            removeAttribute(player, "wgs:fighting")
             Q.setStage(player, Q.MEET_IDRIA)
             sendMessage(player, "The last of the mercenaries falls. Idria wants a word.")
         }
-        runWorldTask(100) { removeAttribute(player, "wgs:fighting") }
     }
 
     /** The Dark Squall's room: Surok Magis, hurt only by magic and not through a powered staff. */
     fun surok(player: Player) {
-        if (Q.stage(player) != Q.CATACOMBS || getAttribute(player, "wgs:fighting", false)) return
-        setAttribute(player, "wgs:fighting", true)
+        if (Q.stage(player) != Q.CATACOMBS || getAttribute(player, FIGHTING, false)) return
         val surok = spawn(player, W.SUROK_FIGHT, W.SQUALL_SPOT)
         watch(player, listOf(surok)) {
-            removeAttribute(player, "wgs:fighting")
             Q.setFlag(player, "surok-beaten")
             val caught = spawn(player, W.SUROK_CAUGHT, W.SQUALL_SPOT, attack = false)
             caught.isWalks = false
             runWorldTask(300) { if (caught.isActive) caught.clear() }
             sendMessage(player, "Surok Magis collapses. Now is the time to plant the teleorb.")
         }
-        runWorldTask(200) { removeAttribute(player, "wgs:fighting") }
     }
 
     /** Before the mysterious stone: the Balance Elemental, which turns melee, ranged and magic in turn. */
-    fun balance(player: Player, at: Location) {
-        if (Q.stage(player) != Q.BALANCE || getAttribute(player, "wgs:fighting", false)) return
-        setAttribute(player, "wgs:fighting", true)
-        val e = spawn(player, W.BALANCE_ELEMENTAL[0], at)
+    fun balance(player: Player) {
+        if (Q.stage(player) != Q.BALANCE || getAttribute(player, FIGHTING, false)) return
+        val e = spawn(player, W.BALANCE_ELEMENTAL[0], W.BESIDE_STONE)
         watch(player, listOf(e)) {
-            removeAttribute(player, "wgs:fighting")
             Q.setFlag(player, "balance-beaten")
             WgsTalk.play(player, "RS:The mysterious stone/Battling the Balance Elemental/Upon dying", W.BALANCE_ELEMENTAL[0])
         }
-        runWorldTask(300) { removeAttribute(player, "wgs:fighting") }
     }
 
     /** Lucien's parting gift: two tormented demons, with Idria and the Guardians beside the player. */
-    fun demons(player: Player, at: Location) {
-        if (Q.stage(player) != Q.DEMONS || getAttribute(player, "wgs:fighting", false)) return
-        setAttribute(player, "wgs:fighting", true)
+    fun demons(player: Player) {
+        if (Q.stage(player) != Q.DEMONS || getAttribute(player, FIGHTING, false)) return
+        val at = W.BESIDE_STONE
         val foes = listOf(spawn(player, W.TORMENTED_DEMON, at.transform(-2, 2, 0)), spawn(player, W.TORMENTED_DEMON, at.transform(2, 2, 0)))
         val idria = spawn(player, W.IDRIA, at.transform(-1, -1, 0), attack = false)
         val guards = listOf(spawn(player, W.GUARDIAN_FIGHTER, at.transform(1, -1, 0), attack = false), spawn(player, W.GUARDIAN_FIGHTER, at.transform(0, -2, 0), attack = false))
         runTask(player, 3) { guards.zip(foes).forEach { (g, d) -> if (g.isActive && d.isActive) g.attack(d) } }
-        watch(player, foes) {
-            removeAttribute(player, "wgs:fighting")
+        watch(player, foes, guards + idria) {
             Q.setFlag(player, "demons-beaten")
             sendMessage(player, "The tormented demons fall. Idria is waiting.")
             runWorldTask(200) { (guards + idria).forEach { if (it.isActive) it.clear() } }
         }
-        runWorldTask(400) { removeAttribute(player, "wgs:fighting") }
     }
+}
+
+/** The temple's own tormented demons are the quest's reward: until then they leave a player be, and only the two Lucien leaves fight. */
+class TormentedDemonGuard : NPCBehavior(W.TORMENTED_DEMON, 8358) {
+    override fun canSelectTarget(self: NPC, target: Entity): Boolean =
+        target !is Player || Q.stage(target) >= Q.COMPLETE || WgsFights.ownedBy(self, target)
 }
 
 /** Surok in the Dark Squall's room: only spells hurt him, and not those cast through a powered staff. */
@@ -152,8 +149,8 @@ class SurokFightBehavior : NPCBehavior(W.SUROK_FIGHT) {
 }
 
 /**
- * The Balance Elemental's three forms (melee, ranged, magic: 8281-8283) change every so often, and at two thirds and
- * one third of its life it speaks (the transcript's lines) and weakens the player's stats.
+ * The Balance Elemental's three forms (ranged, melee, magic: 8281-8283, its first attack ranged) change every so often
+ * with its life points kept, and at two thirds and one third of its life it speaks (the transcript's lines) and weakens the player's stats.
  */
 class BalanceElementalBehavior : NPCBehavior(*W.BALANCE_ELEMENTAL) {
     override fun canBeAttackedBy(self: NPC, attacker: Entity, style: CombatStyle, shouldSendMessage: Boolean): Boolean =
@@ -164,7 +161,9 @@ class BalanceElementalBehavior : NPCBehavior(*W.BALANCE_ELEMENTAL) {
         setAttribute(self, "wgs:t", t)
         if (t % 20 == 0) {
             val next = W.BALANCE_ELEMENTAL[(W.BALANCE_ELEMENTAL.indexOf(self.id) + 1) % 3]
-            self.transform(next)
+            val fighting = self.properties.combatPulse.getVictim()
+            self.transformWithHpCarryover(next)
+            fighting?.let { self.attack(it) }
         }
         val left = self.skills.lifepoints.toDouble() / self.skills.maximumLifepoints
         val victim = self.properties.combatPulse.getVictim() as? Player

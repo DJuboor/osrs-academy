@@ -188,3 +188,18 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - The necklace's pulse: 2011's 40 a hit is 4 here, scaled by Hitpoints over 91 (the 2012 page's "maximum damage at 91
   Constitution"; how it scaled below is a guess, linear). "Directly adjacent" is read as the eight tiles around a
   monster's footprint. No graphic: no capture names its spot.
+
+## quest/whileguthixsleeps: the temple's statues and huge door, the Balance Elemental
+
+- The Ancient Guthix Temple has eight statues in the source, each at the end of a path and one of thirteen kinds for each
+  player (agility, attack, balance, combat, defence, energy, fishing, hunter, magic, prayer, ranged, restoration,
+  strength: locs 40827-40839, Check-bowl). A freed druid spirit drops a potion's herb and secondary, the statue of that
+  potion takes them in its bowl and gives a dolmen; vine flowers refill the druid pouch (the 2009 While Guthix Sleeps
+  page has the ingredients, the OSRS helper's StatueLocation the eight places, 24 regions east and 21 south of ours).
+  Our map places no statue, so here a spirit leaves two dolmens (WgsChasm.spirit).
+- The huge door south of the stone table (locs 41301-41303, varbit 5534, on planes 1 to 3) stays shut in the source until
+  the eight dolmens are on the table, whose stone circle then turns it like a key. Here it always stands open, with no
+  scene; the mysterious stone beyond answers only from that stage on.
+- The Balance Elemental: level 454, 275 life points and hits of up to 30 are the 2009 page's. Its attack, defence, magic
+  and ranged levels are worked back from those, which of 8281-8283 is ranged, melee and magic is assumed, and it has no
+  attack animations of its own (no source names them).
