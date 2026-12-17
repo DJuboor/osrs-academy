@@ -53,6 +53,28 @@ class GhostsAhoyTest {
         dialogue(p, *buttons)
     }
 
+    /** Port Phasmatys' barrier tells who comes without two ecto-tokens what it wants; with them it takes the toll. */
+    @Test
+    fun the_barrier_says_what_the_toll_is() {
+        TestUtils.getMockPlayer("ahoy-toll").use { p ->
+            val barrier = core.game.node.scenery.Scenery(5259, Location(3659, 3508, 0))
+            fun pass() {
+                p.location = Location(3659, 3509, 0)
+                content.area.phas.PhasmatysZone().interact(p, barrier, core.game.interaction.Option("Pass", 0))
+                TestUtils.advanceTicks(1, false)
+            }
+            for (amulet in listOf(false, true)) {
+                if (amulet) wear(p, Items.GHOSTSPEAK_AMULET_552)
+                pass()
+                assertTrue(p.dialogueInterpreter.dialogue != null, "he answers, amulet: $amulet")
+                p.dialogueInterpreter.close()
+            }
+            p.inventory.add(Item(G.ECTO_TOKEN, 2))
+            pass()
+            assertEquals(0, p.inventory.getAmount(G.ECTO_TOKEN))
+        }
+    }
+
     @Test
     fun a_rock_is_jumped_to_from_where_the_player_stands() {
         // water lies between the shipwreck's rocks: the click must not walk beside the next rock first ("I can't reach that")
