@@ -963,7 +963,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "2611": 1
         }
-      }
+      },
+      "repeat": 60
     },
     {
       "id": "shape",
