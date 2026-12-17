@@ -39,7 +39,10 @@ object SpellListeners {
     @JvmStatic
     fun run(button: Int, type: Int, book: String, player: Player, node: Node? = null){
         if (book == "dungeoneering") content.minigame.dungeoneering.DgSpellbook.listener(player, button)?.let { (b, bk) -> return run(b, type, bk, player, node) } // academy: the standard and lunar spells it holds
+        // academy: an object that changes is cast on as the player sees it (the carved tile in While Guthix Sleeps)
+        val shown = if (node is core.game.node.scenery.Scenery) node.getChild(player).id else node?.id ?: 0
         var (range, method) = get (button, type, node?.id ?: 0, book)
+        if (method == null) get (button, type, shown, book).let { range = it.first; method = it.second }
         if (method == null) {
             var next = get (button, type, book)
             range = next.first

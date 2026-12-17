@@ -309,6 +309,23 @@ class WhileGuthixSleepsTest {
     }
 
     @Test
+    fun a_charge_orb_spell_on_the_carved_tile_opens_the_catacombs() {
+        TestUtils.getMockPlayer("wgs-tile").use { p ->
+            WgsSpells().defineListeners()
+            stage(p, Q.CHARGE_TILE)
+            Region.load(RegionManager.forId(W.BKF_BASEMENT_TILE.regionId))
+            WgsWorld().startup()
+            p.location = W.BKF_BASEMENT_TILE.transform(-1, 0, 0)
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.MAGIC, 99); p.skills.setLevel(core.game.node.entity.skill.Skills.MAGIC, 99)
+            p.inventory.add(Item(567), Item(555, 30), Item(564, 3))
+            val tile = getScenery(W.BKF_BASEMENT_TILE)!!
+            content.skill.magic.SpellListeners.run(content.skill.magic.Modern.CHARGE_WATER_ORB, content.skill.magic.SpellListener.OBJECT, "modern", p, tile)
+            TestUtils.advanceTicks(4, false)
+            assertEquals(Q.CATACOMBS, Q.stage(p), "cast on ${tile.id}, seen as ${tile.getChild(p).id}")
+        }
+    }
+
+    @Test
     fun the_castles_talks_lead_from_the_enriched_seed_to_the_fortress_and_on_to_the_chasm() {
         TestUtils.getMockPlayer("wgs-castle").use { p ->
             for (skill in intArrayOf(core.game.node.entity.skill.Skills.FARMING, core.game.node.entity.skill.Skills.HERBLORE)) p.skills.setStaticLevel(skill, 99)
