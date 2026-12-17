@@ -165,9 +165,7 @@ class PlayAreaTest {
 
     @Test @Order(2) fun aBossRoomHoldsItsBossAndMinionsFencesAnAgentInAndItFights() = world {
         PlayArea.forced = listOf("gwd-bandos")
-        // the world's generator from a seed of this test's own: the fight is a few whip swings against Graardor's
-        // defence, and the draws the class's duel test left behind decided whether one landed (an enchanted bolt's
-        // roll there changing once turned it into five misses and a death)
+        // the world's generator from a seed of this test's own, not where the class's duel test left it
         core.tools.RandomFunction.RANDOM.setSeed(2009)
         val room = PlayArea.registry["gwd-bandos"]!!
         val name = "rlareabandos"
@@ -197,10 +195,14 @@ class PlayAreaTest {
         val boss = Lockstep.onGame { Repository.npcs.first { it.id == 6260 && copy.rects.any { r -> r.has(it.location) } } }.get()
         Lockstep.onGame { me.walkingQueue.reset(); me.attack(boss) }.get()
         platform.live.TickTimes.totals(clear = true)
-        Lockstep.step(30)
+        repeat(6) { Lockstep.onGame { me.skills.lifepoints = me.skills.maximumLifepoints }.get(); Lockstep.step(5) }
         val prof = platform.live.TickTimes.totals(clear = true)
         println("BENCH gwd-bandos: 30 ticks with one agent fighting Graardor: $prof")
-        val events = a.log.since(0).map { it.kind }
+        // a few swings are luck, and four against one is a death: kept alive, the agent and the boss's side each land one in time
+        fun seen() = a.log.since(0).map { it.kind }
+        for (i in 0 until 40) { if ("damage_dealt" in seen() && "under_attack" in seen()) break
+            Lockstep.onGame { me.skills.lifepoints = me.skills.maximumLifepoints; if (!me.properties.combatPulse.isAttacking) me.attack(boss) }.get(); Lockstep.step(5) }
+        val events = seen()
         val state = "agent ${me.location} hp ${me.skills.lifepoints}; boss hp ${boss.skills.lifepoints}; events ${events.groupingBy { it }.eachCount()}"
         assertTrue("damage_dealt" in events, "the agent hit the boss: $state")
         assertTrue("under_attack" in events, "the boss's side hit back (its own AI): $state")

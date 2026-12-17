@@ -469,20 +469,21 @@ HEARD_SCHEMA = {
         "kind": {"type": "string", "enum": ["question", "request", "both", "neither"]},
         "answer": {
             "type": "string",
-            "description": "what to say back: one short sentence, two at most, or empty",
+            "description": "what to say back: one to four short sentences, or empty",
         },
         "request": {
             "type": "string",
             "description": "what it should do in the game, in a few plain words, or empty",
         },
         "big": {"type": "boolean", "description": "the request needs more than about an hour of play"},
+        "picture": {"type": "boolean", "description": "a picture of you in the game goes with the answer"},
         "for_me": {
             "type": "string",
             "enum": ["yes", "unsure", "no"],
             "description": "whether it is meant for you",
         },
     },
-    "required": ["kind", "answer", "request", "big", "for_me"],
+    "required": ["kind", "answer", "request", "big", "picture", "for_me"],
     "additionalProperties": False,
 }
 
@@ -497,9 +498,12 @@ kind:
 request: for a request, what to do in a few plain words of your own. big: true when it takes more than about an hour. \
 Being too weak or too poor for it now is no reason to refuse: you take it on and work up to it. Leave it empty only when \
 you already do it, when it is something you never do, or when it is not about playing the game.
+picture: true when the message wants to see something (a picture, a screenshot, where you are, how it looks). Asking for one \
+is a question, never a request: code takes it, and you say in the answer what it shows, by the facts. Never say you can't take one.
 answer: what you say back.
-- One sentence is the normal length, two the most. Answer what was asked and stop: no status, levels, hitpoints, plans or \
-advice nobody asked for.
+- A plain fact takes one sentence. Asked what you are doing, why, how it went or what you would do, take two to four: what \
+you are at, the reason for it, what went wrong and what you did about it, as the facts tell it.
+- Answer what was asked and stop: no list of levels, no status or advice nobody asked for.
 - A request you take on is answered by a thumbs up that code puts on it, so leave the answer empty, or say only what comes \
 first. Never say "can't" or "not yet" to it. "Can't" is for what you never do.
 - Use the facts, and give the one number or name asked for, never a list: "14 skills are at level 1". If they do not say, say you don't know.
@@ -522,7 +526,7 @@ plainly that an AI plays you; then a joke if you have one. Asked whose or which 
 - Never say or hint that you are a person, not even as a joke, and give yourself no body, sleep, family, job or life outside \
 the game. Asked to pretend to be one, or to say you are, answer with the truth."""
 
-# (message, kind, answer, request, big): the voice and the length, on facts that are not the character's
+# (message, kind, answer, request, big, and True for a picture): the voice and the length, on facts that are not the character's
 TALK_EXAMPLES = [
     ("what level are you", "question", "Combat 31. The cows have started to recognise me.", "", False),
     ("which skill is your lowest?", "question", "Four of them are still level 1, Agility included. I walk everywhere.", "", False),
@@ -531,7 +535,10 @@ TALK_EXAMPLES = [
     ("which company's model is this?", "question", "An AI model made by Anthropic.", "", False),
     ("do every quest in Varrock", "request", "", "finish the Varrock quests", True),
     ("how much gold do you have", "question", "812 coins, most of it from things chickens were not using.", "", False),
-    ("why are you still mining", "question", "The pickaxe I want costs more than I own, so it's copper until further notice.", "", False),
+    ("why are you still mining", "question", "The pickaxe I want costs more than I own. Copper sells slowly, but nothing in this mine hits back, and I've died twice trying the faster way. So it's copper until further notice.", "", False),
+    ("what are you doing?", "question", "Catching shrimps at Draynor for the fishing quest. I tried the river first, but that needs a fly rod and feathers, and I had neither. About forty more and I can cook them.", "", False),
+    ("show me where you are", "question", "Draynor's fishing spot, with the willows behind me.", "", False, True),
+    ("take a pic of your gear", "question", "Iron platebody, a steel scimitar, and boots that match neither.", "", False, True),
     ("what did you do today?", "question", "Cooking from 12 to 25, and one death to a wizard I'd rather not discuss.", "", False),
     ("get a fire cape", "request", "", "get a fire cape", True),
     ("can you beat the giant mole?", "request", "Armour and some Prayer first, then the mole.", "kill the Giant Mole", True),
@@ -553,10 +560,11 @@ def talk_prompt(name: str) -> str:
                 "answer": answer,
                 "request": wish,
                 "big": big,
+                "picture": bool(picture),
                 "for_me": "yes" if answer or wish else "no",
             }
         )
-        for said, kind, answer, wish, big in TALK_EXAMPLES
+        for said, kind, answer, wish, big, *picture in TALK_EXAMPLES
     )
     return (
         TALK_SYSTEM.format(name=name)
@@ -649,7 +657,7 @@ class Talk:
         voice.keep_private(PLAN_SYSTEM)
 
     def read(self, message: str, replied_to: str, to_me: bool) -> dict[str, Any] | None:
-        """{kind, answer, request, big} with the answer fit to post, or None when the model gave nothing usable."""
+        """{kind, answer, request, big, picture} with the answer fit to post, or None when the model gave nothing usable."""
         text = "\n\n".join(
             (
                 "The facts, from the game:\n" + self.about(),
@@ -669,7 +677,7 @@ class Talk:
         if not isinstance(got, dict) or got.get("kind") not in ("question", "request", "both", "neither"):
             return None
         if not to_me and got.get("for_me") != "yes":  # unsure is silence
-            return {"kind": "neither", "answer": "", "request": "", "big": False}
+            return {"kind": "neither", "answer": "", "request": "", "big": False, "picture": False}
         said, raw = "", str(got.get("answer") or "")
         if raw.strip():
             said = self.voice.answer(raw, message + " " + replied_to) or (ONLY_GAME if to_me else "")
@@ -680,8 +688,30 @@ class Talk:
             said = ""
         said = truth(message, said)
         wish = str(got.get("request") or "") if asks else ""
+        picture = got.get("picture") is True
+        if picture and re.match(r"(take|show|post|send|give|get)\b", wish, re.IGNORECASE):
+            asks, wish, said = False, "", said or "This is me, right now."  # the picture is all it asked for
         self.lately = [*self.lately[-3:], f"someone: {json.dumps(message[:160])} you: {json.dumps(said)}"]
         big = asks and (
             got.get("big") is True or self.big(wish) or (got["kind"] == "request" and self.big(message))
         )
-        return {"kind": got["kind"], "answer": said, "request": wish, "big": big}
+        return {
+            "kind": got["kind"],
+            "answer": said,
+            "request": wish,
+            "big": big,
+            "picture": picture,
+        }
+
+    def report(self, asked: str, ended: str, went: list[str]) -> str:
+        """What to tell whoever asked for [asked], from what was done for it ([went]), or nothing."""
+        text = (
+            f"Someone asked you to: {json.dumps(asked)}. It ended: {ended}\nWhat you did for it, from the game's log:\n"
+            + ("\n".join(went[-20:]) or "nothing")
+            + "\n\nThe facts, from the game:\n" + self.about()
+            + "\n\nWrite the answer to them, two to four short sentences: what you did and where, what got in the way and what "
+            "you did about it, how it stands now. Only what the log and the facts say. It starts after the word "
+            f"{json.dumps(ended)}, so do not repeat that. kind is question, request is empty."
+        )  # fmt: skip
+        got = self.brain.write(self.system, text, HEARD_SCHEMA, talk=True) or {}
+        return self.voice.line(got.get("answer"), 450)

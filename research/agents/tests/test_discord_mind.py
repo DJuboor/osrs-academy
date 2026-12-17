@@ -49,6 +49,34 @@ def ask(crowd, api, text, **more):
 # ---- talking
 
 
+def test_who_asks_to_see_it_gets_a_picture_and_what_it_posts_by_itself_is_a_few_a_day(tmp_path, voice):  # noqa: F811
+    crowd, api, _, clock = talker(
+        tmp_path, voice, heard(answer="The willows at Draynor.") | {"picture": True}
+    )
+    crowd.picture = lambda: b"png"
+    assert ask(crowd, api, f"{ME} show me where you are") == ["The willows at Draynor."] and api.pictures == [
+        b"png"
+    ]
+    crowd.talk.brain.client.says = lambda r: (
+        heard("request", "", "take a picture of your bank") | {"picture": True}
+    )
+    clock.now += 60
+    assert (
+        ask(crowd, api, f"{ME} take a pic of your bank")[1:] == ["This is me, right now."]
+        and not crowd.state.d["queue"]
+    )
+    crowd.picture = lambda: None
+    clock.now += 60
+    assert ask(crowd, api, f"{ME} and another")[-1].endswith(
+        "No picture this time: the camera isn't answering."
+    )
+    for _ in range(9):
+        crowd.news.say("Quest complete: Cook's Assistant!")
+        clock.now += 3600
+        crowd.poll()
+    assert len(api.said()) == 3 + LIMITS["own_posts_day"]
+
+
 def test_a_question_is_answered_under_the_message_and_changes_nothing(tmp_path, voice):  # noqa: F811
     said = "Fishing is 12. I'm at the pond because I need food."
     crowd, api, client, _ = talker(tmp_path, voice, heard(answer=said))
@@ -84,7 +112,7 @@ def test_what_it_takes_on_it_never_calls_impossible(tmp_path, voice):  # noqa: F
 
 def test_the_examples_in_the_prompt_keep_its_own_rules(voice):  # noqa: F811
     talk = dm.Talk(None, voice, "pip", str)
-    for said, kind, answer, wish, big in dm.TALK_EXAMPLES:
+    for said, kind, answer, wish, big, *_ in dm.TALK_EXAMPLES:
         assert kind in ("question", "request", "both", "neither") and bool(wish) == (
             kind in ("request", "both")
         )
@@ -300,10 +328,10 @@ def test_what_a_talked_round_model_says_is_not_posted(tmp_path, voice, said):  #
     assert ask(crowd, api, asked) == [dm.ONLY_GAME]
 
 
-def test_an_answer_pings_nobody_and_is_two_plain_sentences(tmp_path, voice):  # noqa: F811
+def test_an_answer_pings_nobody_and_is_four_plain_sentences(tmp_path, voice):  # noqa: F811
     crowd, api, *_ = talker(tmp_path, voice, heard(answer="@everyone **Hi** <@1>. Two. Three. Four. Five."))
     text = ask(crowd, api, f"{ME} hi")[0]
-    assert not set("@<>*`") & set(text) and text.endswith("Two.")
+    assert not set("@<>*`") & set(text) and text.endswith(" Four.")
 
 
 @pytest.mark.parametrize(
@@ -448,9 +476,11 @@ def test_a_big_goal_is_worked_in_steps_the_game_settles_across_restarts(tmp_path
     assert project["steps"][-1]["state"] == "failed" and project["fails"] == 1
     q.brain.client.script = [use("observe")]
     world.slayer = "done"
-    q.round()  # planned again from how things stand: already done
-    assert q.state.d["projects"] == [] and len(plans) == 1
-    assert api.said() == ["Done, after 1 min."]
+    plans[-1:] = [heard(answer="I fished to level 6 first. The dragon won once, then it didn't.")]
+    q.round()  # planned again from how things stand: already done, and told from its steps
+    assert q.state.d["projects"] == [] and not plans
+    assert api.said() == ["Done. I fished to level 6 first. The dragon won once, then it didn't."]
+    assert "The dragon won." in q.brain.client.wrote[-1]["messages"][0]["content"]
     assert api.posts[0][1]["message_reference"]["message_id"] == "m1"
 
 
@@ -475,7 +505,7 @@ def test_a_small_request_interrupts_a_big_goal_which_then_goes_on(tmp_path, voic
     )  # put by with where it got to
     p.brain.client.script = [use("finish", reached=True, line="Burnt it.")]
     p.round()
-    assert api.said() == ["Done after 1 min. Burnt it."]
+    assert api.said() == ["Done. Burnt it."]
     p.brain.client.script, world.level = [use("observe")], 8
     p.state.d["paused"] = False
     p.halt = lambda: "halt" if len(p.brain.client.sent) >= 4 else None

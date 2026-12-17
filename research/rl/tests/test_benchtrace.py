@@ -1,7 +1,7 @@
 """A Bench session to read (rs_rl.benchtrace): its transcript short, the bot's code never in it, no secret either."""
 import json
 
-from rs_rl.benchtrace import one_line, scrubbed, transcript
+from rs_rl.benchtrace import one_line, scrubbed, spans, transcript
 
 YARDSTICK = ('rated 813 (780-850) on 128 public seeds, the baseline at 1000; measured 21% completed (the baseline 59% completed)\n'
              '{\n "rating": 812.7,\n "against_baseline": {"won": 29}\n}\n\n[stdout]\nrated 813 ...')
@@ -45,6 +45,27 @@ def test_a_session_reads_as_words_calls_measurements_and_the_hand_in_in_time_ord
     assert (got["steps"], got["cost_usd"], got["seconds"], got["metric"], got["version"]) == (6, 0.3449, 822, "rating", 2)
     # and a quiet call to the game's own commands keeps its output's last line
     assert rows[1]["calls"][0] == {"n": "Bash", "c": "academy clock", "d": "Show the clock", "o": "29.9 minutes left of the session's 30 (0.1 gone)"}
+
+
+def test_a_rating_is_read_however_the_session_prints_it():
+    # Given a session that puts the yardstick in a script of its own, runs that, then reads a rating it printed no way we know
+    ys = "cat > /tmp/ys.sh <<'EOF'\nacademy yardstick $1 jad | python3 -c 'print(j)'\nEOF\nchmod +x /tmp/ys.sh"
+    traj = {"steps": [
+        step(1, "00:01", "", [("Bash", {"command": ys})], [""]),
+        step(2, "00:10", "", [("Bash", {"command": "for b in a b; do /tmp/ys.sh $b.py; done"})], ["a.py 1294 [1249, 1334] win 0.8\nb.py 1169 [1120, 1210] win 0.7"]),
+        step(3, "00:40", "a leads; its full schedule next.", [("Bash", {"command": "/tmp/ys.sh a.py --full"})], ["1,253"]),
+        step(4, "01:00", "It holds: **1253** (1230–1275), 12 (3-40) kills.", [("Bash", {"command": "seq 5 | head; echo '900 [880, 920]'"})], ["900 [880, 920]"]),
+        step(5, "02:00", "Done.")]}
+    # Then each is a measurement of its own moment, from the output or else the words on it; a call that measures nothing is none
+    assert [(r["t"], [m["rating"] for m in r["m"]]) for r in transcript(traj)["rows"] if r["k"] == "measured"] == [(39, [1294.0, 1169.0]), (59, [1253.0])]
+
+
+def test_a_sessions_time_goes_to_thinking_writing_and_running():
+    # Given the agent's own log: a thought, words and a call, its answer, a thought and the last words
+    line = lambda t, kind, *blocks: {"type": kind, "timestamp": f"2026-12-15T21:00:{t:02d}.000Z", "message": {"content": [{"type": b} for b in blocks]}}  # noqa: E731
+    got = spans([line(0, "user", "text"), line(10, "assistant", "thinking"), line(12, "assistant", "text"), line(15, "assistant", "tool_use"),
+                 line(40, "user", "tool_result"), line(41, "assistant", "thinking"), line(44, "assistant", "text")])
+    assert got == [["think", 0, 10], ["write", 10, 15], ["run", 15, 40], ["think", 40, 41], ["write", 41, 44]]
 
 
 def test_the_hand_in_keeps_a_long_report_whole_up_to_the_cap():

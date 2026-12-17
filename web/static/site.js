@@ -940,13 +940,15 @@ function benchCharts() {
 }
 
 // Traces: a session's measurements over its 30 minutes (each a dot, each moment's best joined), the baseline dashed
-// where it measured a rating, the hand-in marked; a chip's or an icon's click swaps the panel for its session's in place
+// where it measured a rating, the hand-in marked, and a band under them of what filled the time (thinking, writing,
+// running); a click on the chart scrolls the transcript to that moment; a chip's or an icon's click swaps the panel for its session's in place
 function traceChart() {
     const box = $('#traces .tr-chart');
     if (!box) return;
     const d = JSON.parse(box.dataset.trace), rating = d.metric === 'rating';
     box.textContent = '';
-    const w = Math.max(240, box.clientWidth), h = 160, m = { l: 44, r: 12, t: 8, b: 24 }, end = 1800;
+    const w = Math.max(240, box.clientWidth), band = d.spans.length ? 18 : 0, h = 160 + band, m = { l: 44, r: 12, t: 8, b: 24 + band }, end = 1800;
+    const at = t => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
     const vals = [...d.points.map(p => p[1]), ...(d.base ? [d.base] : [])];
     const ya = rating ? ratingAxis(vals.length ? vals : [1000]) : { lo: 0, hi: 100, step: 25 };
     const X = t => m.l + Math.min(t, end) / end * (w - m.l - m.r), Y = v => m.t + (ya.hi - v) / (ya.hi - ya.lo) * (h - m.t - m.b);
@@ -965,7 +967,18 @@ function traceChart() {
     for (const [t, v] of d.points) best.set(t, Math.max(best.get(t) ?? -Infinity, v));
     const line = [...best].sort((a, b) => a[0] - b[0]);
     if (line.length > 1) node(svg, 'polyline', { class: 'tr-best', points: line.map(([t, v]) => `${X(t)},${Y(v)}`).join(' ') });
-    for (const [t, v] of d.points) { const c = node(svg, 'circle', { class: 'tr-pt', cx: X(t), cy: Y(v), r: 3.5 }); node(c, 'title', {}, `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}: ${rating ? Math.round(v) : v + '%'}`); }
+    for (const [t, v] of d.points) { const c = node(svg, 'circle', { class: 'tr-pt', cx: X(t), cy: Y(v), r: 3.5 }); node(c, 'title', {}, `${at(t)}: ${rating ? Math.round(v) : v + '%'}`); }
+    const hit = node(svg, 'rect', { class: 'tr-hit', x: m.l, y: m.t, width: w - m.l - m.r, height: h - m.t - m.b });
+    svg.insertBefore(hit, svg.firstChild);
+    for (const [k, a, b] of d.spans) {
+        const r = node(svg, 'rect', { class: `tr-span ${k}`, x: X(a), y: h - m.b + 6, width: Math.max(0.5, X(b) - X(a)), height: 10 });
+        node(r, 'title', {}, `${{ think: 'Thinking', write: 'Writing', run: 'Running' }[k]}, ${at(a)} to ${at(b)}`);
+    }
+    svg.addEventListener('click', e => {
+        const t = (e.clientX - svg.getBoundingClientRect().left - m.l) / (w - m.l - m.r) * end, log = $('#traces .tr-log');
+        const said = [...log.querySelectorAll('.tr-t')].filter(x => x.textContent && x.textContent.split(':').reduce((s, v) => s * 60 + +v, 0) <= t);
+        if (said.length) log.scrollTop = said[said.length - 1].parentElement.offsetTop - log.offsetTop;
+    });
     if (d.handin != null) {
         const x = X(d.handin);
         node(svg, 'line', { class: 'tr-in', x1: x, x2: x, y1: m.t, y2: h - m.b });
