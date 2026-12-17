@@ -23,10 +23,7 @@ import org.rs09.consts.Components
  *   - air and water braziers 41037/41038;
  *   - stone table 41447 (the cache names it "Statue": likely the wrong id);
  *   - mysterious stone (`STONE_SPOT` 2525,5770);
- *   - stone cube NPC 8298 (2527,5845);
- *   - roof herb patch 41016 (2962,3339,3).
- * - **Betty's counter:** id 6235 is a pure guess (OSRS calls it `HANDSAND_COUNTER_MULTILOC`). Look it up by tile
- *   3013,3258.
+ *   - stone cube NPC 8298 (2527,5845).
  * - **NPC roles:** Thaerisk 8418 (Taverley) and 8419 (castle); Idria 8336 and 8337; Silif 8430 (jail), 8431
  *   (armoured), 8433 (castle); the cell spy 8339/8340; the Draynor spy 8435; Surok's fight form 7136 (from What Lies
  *   Below); the Balance Elemental's three forms 8281/8282/8283 in an assumed order; a guardian fighter 8344. Movario
@@ -202,6 +199,11 @@ class WhileGuthixSleeps : Quest(Quests.WHILE_GUTHIX_SLEEPS, 161, 160, 5, 1330, 5
         drawReward(player, "in skills of level 65 or more", ln++)
         drawReward(player, "Movario's base can be looted", ln++)
         drawReward(player, "Tormented demons can be fought", ln++)
+    }
+
+    override fun updateVarps(player: Player) {
+        super.updateVarps(player)
+        WgsCastle.show(player)
     }
 
     override fun start(player: Player) {

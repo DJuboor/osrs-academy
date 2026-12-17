@@ -346,7 +346,7 @@ object WgsTalk : WgsHooks {
             text.startsWith("The cutscene ends") && key(dialogue).contains("after planting a teleorb") -> { Q.setFlag(p, "cutscene-serum"); Q.setStage(p, Q.ENRICHED_SEED) }
             text.startsWith("Thaerisk gives you a snapdragon seed") -> { addItemOrDrop(p, W.SNAPDRAGON_SEED); Q.setFlag(p, "seed-given") }
             text == "The player is teleported." && key(dialogue).contains("truth serum breaks") -> dialogue.after = { teleport(p, W.PORT_SARIM, core.game.node.entity.player.link.TeleportManager.TeleportType.NORMAL) }
-            text.startsWith("You give Betty the snapdragon seed") -> { removeItem(p, W.SNAPDRAGON_SEED); Q.setFlag(p, "seed-on-counter") }
+            text.startsWith("You give Betty the snapdragon seed") -> { removeItem(p, W.SNAPDRAGON_SEED); Q.setFlag(p, "seed-on-counter"); WgsCastle.show(p) }
             text.startsWith("Thaerisk") && text.contains("gives you") && s == Q.MAKE_SERUM -> {}
             // recruitment
             text.contains("I'll meet you in Falador") || text.contains("meet you at the White Knights' Castle") || text.contains("see you in Falador") -> recruitFrom(p, dialogue)

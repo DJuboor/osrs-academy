@@ -75,6 +75,15 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Mind rune",
         "id": 558,
         "note": "the base's door asks for one of the five elemental and mind runes"
+      },
+      {
+        "item": "Lantern lens",
+        "id": 4542
+      },
+      {
+        "item": "Pink dye",
+        "id": 6955,
+        "note": "Betty in Port Sarim sells it"
       }
     ]
   },
@@ -1648,8 +1657,179 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "seed",
+      "text": "Ask Thaerisk at the castle for his snapdragon seed.",
+      "when": {
+        "stage": 19,
+        "attribute": {
+          "/save:wgs:seed-on-counter": 0
+        },
+        "lacks": [
+          {
+            "item": "Snapdragon seed",
+            "id": 5300
+          }
+        ]
+      },
+      "target": {
+        "name": "Thaerisk Cemphier",
+        "x": 2989,
+        "y": 3342,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Could I have that seed?"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Snapdragon seed",
+            "id": 5300
+          }
+        ]
+      }
+    },
+    {
+      "id": "betty-seed",
+      "text": "Give the seed to Betty in Port Sarim: she sets it on her counter.",
+      "when": {
+        "stage": 19,
+        "attribute": {
+          "/save:wgs:seed-on-counter": 0
+        }
+      },
+      "target": {
+        "npc": "npc/betty",
+        "name": "Betty",
+        "x": 3011,
+        "y": 3257,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "About that enriched snapdragon..."
+      ],
+      "items": [
+        {
+          "item": "Snapdragon seed",
+          "id": 5300
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:seed-on-counter": 1
+        }
+      }
+    },
+    {
+      "id": "rose-lens",
+      "text": "Use pink dye on a lantern lens for a rose-tinted lens (Betty sells the dye).",
+      "when": {
+        "stage": 19,
+        "attribute": {
+          "/save:wgs:seed-enriched": 0
+        },
+        "lacks": [
+          {
+            "item": "Rose-tinted lens",
+            "id": 6956
+          }
+        ]
+      },
+      "action": {
+        "use": "Pink dye",
+        "on": "Lantern lens"
+      },
+      "items": [
+        {
+          "item": "Pink dye",
+          "id": 6955
+        },
+        {
+          "item": "Lantern lens",
+          "id": 4542
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Rose-tinted lens",
+            "id": 6956
+          }
+        ]
+      }
+    },
+    {
+      "id": "betty-lens",
+      "text": "Stand in the doorway of Betty's shop and use the rose-tinted lens on the counter.",
+      "when": {
+        "stage": 19,
+        "attribute": {
+          "/save:wgs:seed-enriched": 0
+        }
+      },
+      "target": {
+        "name": "Counter",
+        "x": 3013,
+        "y": 3258,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Rose-tinted lens"
+      },
+      "items": [
+        {
+          "item": "Rose-tinted lens",
+          "id": 6956
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:seed-enriched": 1
+        }
+      }
+    },
+    {
+      "id": "betty-take",
+      "text": "Search the counter for the enriched seed.",
+      "when": {
+        "stage": 19,
+        "lacks": [
+          {
+            "item": "Enriched snapdragon seed",
+            "id": 14506
+          }
+        ]
+      },
+      "target": {
+        "name": "Counter",
+        "x": 3013,
+        "y": 3258,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Enriched snapdragon seed",
+            "id": 14506
+          }
+        ]
+      }
+    },
+    {
       "id": "betty",
-      "text": "Get a snapdragon seed from Thaerisk, then talk to Betty in Port Sarim: give her the seed, make a rose-tinted lens, stand in her doorway, use the lens on the counter and take the enriched seed.",
+      "text": "Talk to Betty again with the enriched seed.",
       "when": {
         "stage": 19
       },
@@ -1665,7 +1845,10 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 20
-      }
+      },
+      "dialogue": [
+        "About that enriched snapdragon..."
+      ]
     },
     {
       "id": "plant",
@@ -1676,8 +1859,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "loc": "loc/herb-patch",
         "name": "Herb patch",
-        "x": 2962,
-        "y": 3339,
+        "x": 2961,
+        "y": 3338,
         "z": 3,
         "spawned": true
       },
@@ -1717,8 +1900,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "loc": "loc/herbs",
         "name": "Herbs",
-        "x": 2962,
-        "y": 3339,
+        "x": 2961,
+        "y": 3338,
         "z": 3,
         "spawned": true
       },
@@ -2188,6 +2371,11 @@ The steps follow the player's actual state: each applies when its condition hold
     "akrisae",
     "teleorb",
     "group",
+    "seed",
+    "betty-seed",
+    "rose-lens",
+    "betty-lens",
+    "betty-take",
     "betty",
     "plant",
     "recruit1",

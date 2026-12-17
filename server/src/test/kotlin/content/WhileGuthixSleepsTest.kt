@@ -29,7 +29,7 @@ class WhileGuthixSleepsTest {
         init {
             TestUtils.preTestSetup()
             QuestRepository.register(WhileGuthixSleeps())
-            WgsListeners().defineListeners()
+            WgsListeners().run { defineListeners(); defineDestinationOverrides() }
             WgsChasmListeners().defineListeners()
         }
     }
@@ -100,6 +100,33 @@ class WhileGuthixSleepsTest {
             assertEquals(Q.LIBRARY, Q.stage(p))
             scenery(p, W.BATTERED_DOOR, "open", Location.create(2069, 4389, 0))
             assertEquals(W.BEFORE_DOOR, p.location)
+        }
+    }
+
+    @Test
+    fun bettys_counter_and_the_castles_herb_patch_show_what_the_quest_has_done() {
+        TestUtils.getMockPlayer("wgs-seed").use { p ->
+            fun shown(at: Location): Int { Region.load(RegionManager.forId(at.regionId)); return getScenery(at)!!.definition.getChildObject(p).id }
+            val counter = Location.create(3013, 3258, 0); val patch = Location.create(2961, 3338, 3)
+            stage(p, Q.ENRICHED_SEED)
+            Q.setFlag(p, "seed-on-counter"); WgsCastle.show(p) // what Betty's talk does with the seed
+            p.location = W.BETTY_DOORWAY
+            p.inventory.add(Item(W.ROSE_LENS))
+            assertEquals(W.BETTY_COUNTER_SEED, shown(counter))
+            useOn(p, W.ROSE_LENS, shown(counter), counter)
+            assertEquals(W.BETTY_COUNTER_ENRICHED, shown(counter))
+            scenery(p, shown(counter), "search", counter)
+            assertTrue(p.inventory.contains(W.ENRICHED_SEED, 1), "the enriched seed")
+            stage(p, Q.PLANT_SEED)
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.FARMING, 65)
+            p.location = patch.transform(-1, 0, 0)
+            assertTrue(RegionManager.isTeleportPermitted(p.location), "beside the patch")
+            useOn(p, W.ENRICHED_SEED, shown(patch), patch)
+            assertEquals(Q.RECRUIT_ONE, Q.stage(p))
+            assertEquals(W.HERBS_GROWING, shown(patch))
+            stage(p, Q.HARVEST); p.questRepository.getQuest(Quests.WHILE_GUTHIX_SLEEPS).updateVarps(p)
+            scenery(p, shown(patch), "pick", patch)
+            assertTrue(p.inventory.contains(W.ENRICHED_SNAPDRAGON, 1), "the enriched snapdragon")
         }
     }
 

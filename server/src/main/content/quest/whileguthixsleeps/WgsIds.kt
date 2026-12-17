@@ -174,7 +174,9 @@ object W {
     const val HERB_PATCH = 41016
     const val HERBS_GROWING = 41017
     const val HERBS_READY = 41018
-    const val BETTY_COUNTER = 6235      // guessed: Betty's counter (OSRS HANDSAND_COUNTER_MULTILOC)
+    const val BETTY_COUNTER_SEED = 41354     // her counter (loc 10812 at 3013,3258) with the snapdragon seed on it
+    const val BETTY_COUNTER_ENRICHED = 41355 // and once the seed is enriched
+    val BETTY_DOORWAY: Location = Location.create(3016, 3259, 0)
     const val CARVED_TILE = 40994
     const val CATACOMB_TRAPDOOR = 40996
     const val CATACOMB_LADDER_UP = 41383
@@ -230,8 +232,7 @@ object W {
     val CELL_INSIDE: Location = Location.create(2989, 3344, 0)
     val CELL_OUTSIDE: Location = Location.create(2988, 3342, 0)
     val DRAYNOR: Location = Location.create(3085, 3247, 0)
-    val PORT_SARIM: Location = Location.create(3012, 3256, 0)
-    val HERB_PATCH_SPOT: Location = Location.create(2962, 3339, 3) // guessed: west side of the castle's top floor
+    val PORT_SARIM: Location = Location.create(3013, 3259, 0)    // in Betty's shop
     val BKF_BASEMENT_TILE: Location = Location.create(1870, 4237, 0)
     val CATACOMBS_ARRIVAL: Location = Location.create(3017, 9921, 1)
     val SILIF_CELL: Location = Location.create(3046, 10038, 2)
