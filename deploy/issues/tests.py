@@ -210,6 +210,13 @@ def shipped(frm: str, to: str) -> None:
             gh("issue", "reopen", str(n))
         gh("issue", "comment", str(n), "--body", f"Shipped in `{to}` ({sha}): verify on Beta.")
         print(f"#{n}  verify  ({sha})")
+        # a report from Discord hears of it in its thread (the body's own Report row: the last, after the player's words)
+        told = re.findall(r"^\| Report \| \[`([\w-]+)`\].*, from the discord \|$", i["body"], re.M)
+        if told:
+            try:
+                bugs().answer(told[-1], "fixed", "Live now.")
+            except SystemExit as e:
+                print(e)
 
 
 # ---- Beta: the issues pushed to it, its results applied (it holds no GitHub key) ----

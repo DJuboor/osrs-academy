@@ -38,7 +38,9 @@ marked block with a warning, `inbox` and `pull` say so too, and `promote` fences
                            issue's body as the worlds wrote it, then, for a bug report with a repro script
                            and DEV_PORT set, `repro --label`
     bugs.py dismiss <id> <why>   handle one without an issue (already fixed: the commit; a duplicate: of which; a test):
-                           the reason is kept on the public host, a line of <data_dir>/reports-handled.jsonl
+                           the reason is kept on the public host, a line of <data_dir>/reports-handled.jsonl. One from
+                           Discord is answered with <why> in its thread, where anyone reads it, and tagged Fixed when
+                           <why> starts with "fixed" or "already fixed", else Not a bug (a duplicate or a test: no tag)
 
 A dismissed mark lives on the public host, beside the worlds that sent the reports (the operator's AWS policy only reads
 the bucket, a file in a checkout would differ from tree to tree, and a public repository may not hold them); a promoted
@@ -286,11 +288,19 @@ def list_public(everything: bool = False) -> None:
 
 def dismiss(id: str, why: str) -> None:
     """Marks a report of the bucket handled without an issue, with the reason."""
-    outbox_report(id)  # only a report the bucket holds
+    _, r = outbox_report(id)  # only a report the bucket holds
     mark = {"id": id, "why": why, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     # on the public host, never the repository: a public one may not hold players' reports, nor their marks
     public_host(f"cat >> {MARKS}", stdin=json.dumps(mark) + "\n")
     print(f"{id} is dismissed: {why}")
+    if r["world"] == "discord":
+        answer(id, "fixed" if re.match(r"(already )?fixed\b", why, re.I) else "none" if re.match(r"(a )?(duplicate|test)\b", why, re.I) else "no", why)
+
+
+def answer(id: str, outcome: str, line: str) -> None:
+    """[line] in the Discord thread report [id] came from, tagged by its outcome (deploy/host/discord.py, on the public host)."""
+    public_host(f"ACADEMY_REMOTE=. python3 $(ls -dt current-* | head -n 1)/deploy/host/discord.py answer {shlex.quote(id)} {outcome}", stdin=line)
+    print(f"{id} is answered on Discord")
 
 
 def pull(id: str) -> None:

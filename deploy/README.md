@@ -280,6 +280,25 @@ their own machine with their own `gh` login.
   `just bugs show <n>` prints them between random markers; read issues that way, not with `gh issue view`.
 - A fixed bug's script goes to `research/harness/repros/<n>.json`, run by `just verify repros`.
 
+## 💬 Discord
+
+`host/discord.py` is the server's bot. It runs only on a host whose `<data_dir>/discord.env` (mode 600) holds
+`DISCORD_BOT_TOKEN`; there, with a `domain`, `just up <world>` and a ship that restarts a world put `feed collect` in the
+crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>/discord/state.json`.
+
+- **#updates**: `NOTES=$'Graves keep items through a restart\nBarrows puzzles stay open' just ship "<line>"` posts a bullet a
+  line once the ship is done; `NOTES_PING=1` tells the Update pings role. Without `NOTES` nothing is posted, and a failure
+  never fails the ship.
+- **The feed**, from the website's public APIs: #open-ladder has the hour's best upset (a win over a rating 500 higher, three
+  a day at most), a version's first time on top of a ladder and a finished Duel Tournament, six posts a day in all;
+  #the-bench has new models, tasks and leaders; #rl-lab has releases. The first run records where things stand and posts nothing.
+- **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
+  Bench's bots), and a match with anyone else on a side is left out.
+- **The bugs and feature-requests forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,
+  tags, link, and up to four images of 4 MB). `just bugs dismiss <id> <why>` posts `<why>` in the thread, so write it for its
+  reader, and tags it; a shipped `fixes #<n>` of a promoted one answers "Live now." and tags it Fixed or Done.
+- `python3 discord.py --dry-run --state <a copy of the state> feed collect` on the host prints every payload and posts nothing.
+
 ## 🧪 Beta, the manual-test world
 
 World 9 runs Express's build, restarts with every `just ship`, and shares Express's accounts with characters of its own.
