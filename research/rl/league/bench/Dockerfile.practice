@@ -1,7 +1,12 @@
-# The practice service's image (rs_rl.benchpractice): the Bench's image with torch's CPU build on root's path alone, so
-# the board's RL checkpoints play beside the panel while a bot, run as nobody, has what the verifier gives it.
-#   docker build -f league/bench/Dockerfile.practice -t academy-league:practice - < league/bench/Dockerfile.practice
+# The practice service's image (rs_rl.benchpractice): the Bench's image with torch's CPU build on root's path alone and the
+# modules a checkpoint plays with (rs_rl's rest, which the Bench's package leaves out) for root alone to read, so the
+# board's RL checkpoints play beside the panel while a bot, run as nobody, has what the verifier gives it. Built with
+# research/rl as the context (Dockerfile.practice.dockerignore):
+#   docker build -f league/bench/Dockerfile.practice -t academy-league:practice research/rl
 FROM academy-league:bench
 RUN --mount=type=cache,target=/root/.cache/pip pip install -q --target /root/torch torch --index-url https://download.pytorch.org/whl/cpu \
     && chmod 700 /root
+COPY rs_rl /root/rs_rl
+RUN to=$(python -c 'import rs_rl, pathlib; print(pathlib.Path(rs_rl.__file__).parent)') \
+    && for f in /root/rs_rl/*.py; do [ -e "$to/$(basename "$f")" ] || install -m 600 "$f" "$to/"; done && rm -r /root/rs_rl
 ENV PYTHONPATH=/root/torch OMP_NUM_THREADS=1

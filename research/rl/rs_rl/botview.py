@@ -112,6 +112,7 @@ class Schema:
         self.entries = [(e["name"], {c: i for i, c in enumerate(e["columns"])}, int(np.prod(e["shape"]))) for e in space["observation"]]
         self.entry_docs = {e["name"]: e.get("doc", "") for e in space["observation"]}
         self.heads = [(h["name"], int(h["n"])) for h in space["actions"]["heads"]]
+        self.head_at = {h: i for i, (h, _) in enumerate(self.heads)}
         self.actions_doc = space["actions"].get("doc", "")
         self.width = sum(n for _, _, n in self.entries)
         self.mask_width = sum(n for _, n in self.heads)
@@ -136,24 +137,20 @@ class Schema:
     def encode(self, action: Any) -> np.ndarray:
         """A bot's action as one int32 a head: a dict by head name (a head left out is 0), or a sequence in head order.
         An unknown head or an option out of range is refused (ValueError)."""
-        out = np.zeros(len(self.heads), np.int32)
-        if action is None:
-            return out
+        out = [0] * len(self.heads)
         if isinstance(action, Mapping):
-            names = [h for h, _ in self.heads]
             for k, v in action.items():
-                if k not in names:
-                    raise ValueError(f"no head {k!r}: {', '.join(names)}")
-                out[names.index(k)] = int(v)
-        else:
-            vals = [int(v) for v in action]
-            if len(vals) != len(self.heads):
-                raise ValueError(f"an action is {len(self.heads)} integers, one a head, not {len(vals)}")
-            out[:] = vals
-        for i, (h, n) in enumerate(self.heads):
-            if not 0 <= out[i] < n:
-                raise ValueError(f"{h} {out[i]}: its options are 0-{n - 1}")
-        return out
+                if k not in self.head_at:
+                    raise ValueError(f"no head {k!r}: {', '.join(self.head_at)}")
+                out[self.head_at[k]] = int(v)
+        elif action is not None:
+            out = [int(v) for v in action]
+            if len(out) != len(self.heads):
+                raise ValueError(f"an action is {len(self.heads)} integers, one a head, not {len(out)}")
+        for v, (h, n) in zip(out, self.heads):
+            if not 0 <= v < n:
+                raise ValueError(f"{h} {v}: its options are 0-{n - 1}")
+        return np.array(out, np.int32)
 
     def describe(self) -> str:
         """The space in words: each entry with its doc and columns, each head with its options' count, the actions' doc."""

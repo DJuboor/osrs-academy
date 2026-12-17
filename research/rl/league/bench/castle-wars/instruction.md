@@ -37,8 +37,8 @@ says what yours is worth and why one is refused, and `academy describe castle-wa
   iterating; `--full` plays the whole grading schedule, for a decision that is close.
   `academy versus baseline /app/bot.py castle-wars` plays it against the baseline alone, head to head. Grading plays
   private seeds: a bot fitted to the public seeds' particulars loses that there.
-- `academy versus /app/old.py /app/bot.py castle-wars` plays two of your bots on the same public seeds: each one's wins
-  and each one's measurement.
+- `academy versus /app/old.py /app/bot.py castle-wars` says whether a change made the bot better: two of your bots
+  head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 9
   castle-wars games a second, 64 at once with no-op actions, each to its budget, before any bot's own time
   (`/opt/academy-league/guide.md`, The sandbox).
@@ -58,6 +58,6 @@ files outside its folder, opens a socket or starts a program scores 0. Only the 
 the bot needs in it. At run time it has the Python standard library and numpy; weights or tables go inline in the file,
 which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
-The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
-the one graded, so keep a working bot there throughout. Handing in early forfeits the rest of them: keep improving it
-until `academy clock` shows little left.
+Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
+run out. Stopping early gains nothing. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
+throughout.

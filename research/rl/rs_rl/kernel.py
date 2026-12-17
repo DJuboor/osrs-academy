@@ -206,6 +206,13 @@ def seat_loadouts(lib: ctypes.CDLL, prefix: str, k, kits: list | None, seats: in
                 raise ValueError(f"kits[{a}] is no loadout: {kit}")
 
 
+def rune_saving(lib: ctypes.CDLL, prefix: str, k, share: float | None) -> None:
+    """reset_args' rune_saving in a minigame's kernel (a duel's is made with it): the share of casts that use no runes."""
+    if share:
+        lib.rtd_rune_saving.argtypes = [ctypes.c_int32, ctypes.c_void_p, ctypes.c_double]
+        lib.rtd_rune_saving(DUEL_KINDS[prefix], k, float(share))
+
+
 def seat_pool(lib: ctypes.CDLL, prefix: str, k, pool: list | None, seed: int) -> None:
     """reset_args' pool: the loadouts every game draws its seats' from, each game from a generator of its own (a kit the
     env fixes stays fixed). A list of entries, or of brackets, each a list of entries, one drawn a game for all its seats; an entry is one
@@ -438,6 +445,7 @@ class KernelFogEnv(gym.vector.VectorEnv):
         self.lib.rsf_drill(self.k, FOG_DRILLS.index(drill) if isinstance(drill, str) else int(drill))
         seat_loadouts(self.lib, "rsf", self.k, self.kits, 2)
         seat_pool(self.lib, "rsf", self.k, self.reset_args.get("pool"), seed)
+        rune_saving(self.lib, "rsf", self.k, self.reset_args.get("rune_saving"))
         self.lib.rsf_reset(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -547,6 +555,7 @@ class KernelBountyEnv(gym.vector.VectorEnv):
             self._fn("drill")(self.k, WILD_DRILLS.index(drill))
         seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, 2)
         seat_pool(self.lib, self.PREFIX, self.k, self.reset_args.get("pool"), seed)
+        rune_saving(self.lib, self.PREFIX, self.k, self.reset_args.get("rune_saving"))
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -636,6 +645,7 @@ class KernelPitEnv(KernelBountyEnv):
         self.k = self._fn("new")(self.agents // self.seats, self.seats, seed, kits.ctypes.data_as(ctypes.c_void_p), float(self.reset_args.get("attack_speed", 1.0)), self.threads)
         seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, self.seats)
         seat_pool(self.lib, self.PREFIX, self.k, self.reset_args.get("pool"), seed)
+        rune_saving(self.lib, self.PREFIX, self.k, self.reset_args.get("rune_saving"))
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -750,6 +760,7 @@ class KernelCastleWarsEnv(KernelPitEnv):
                 self._fn("drill")(h, CW_DRILLS.index(drill))
             seat_loadouts(self.lib, self.PREFIX, h, self.kits and self.kits[a0:a0 + m], n)
             seat_pool(self.lib, self.PREFIX, h, self.reset_args.get("pool"), seed + 7919 * k)
+            rune_saving(self.lib, self.PREFIX, h, self.reset_args.get("rune_saving"))
             self._fn("reset")(h, *self._out_at(a0, m))
         self.k = self.handles[0]
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
@@ -891,6 +902,7 @@ class KernelStealingCreationEnv(KernelBountyEnv):
             self._fn("scripted")(self.k, flags.ctypes.data_as(ctypes.c_void_p))
         seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, self.seats)
         seat_pool(self.lib, self.PREFIX, self.k, self.reset_args.get("pool"), seed)
+        rune_saving(self.lib, self.PREFIX, self.k, self.reset_args.get("rune_saving"))
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()

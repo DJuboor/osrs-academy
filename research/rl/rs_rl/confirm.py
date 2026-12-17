@@ -43,7 +43,7 @@ from . import byok, tape
 from .botview import TASKS, Schema, load_bot
 from .client import ToolError, World
 from .env import RsSharedVectorEnv
-from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, FAMILIARS, JAD_ARGS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy,
+from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, FAMILIARS, GAME_ARGS, JAD_ARGS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy,
                     Sandboxed, Teams, dungeon_score, familiar_of, kits_of, seeds_of)
 
 LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
@@ -52,7 +52,7 @@ LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 # Express's dials as the grader plays them: rune saving for a spell kit's casts; and the bot's familiar (run: grade.familiar_of),
 # which the world summons
 BOSS = {"attack_speed": ATTACK_SPEED, "rune_saving": SEAT_ARGS["rune_saving"], "one_trip": True}
-FIGHT = {"attack_speed": ATTACK_SPEED}
+FIGHT = dict(GAME_ARGS)
 SIX_DAY = 1_233_489_600_000 // 86_400_000  # the kernel's Six rises on launch day's sides (six.rs LOCKSTEP_DAY); the world's on its own day
 RESET: dict[str, dict] = {
     "duel-kits": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": DUEL_ARGS["rune_saving"]},
