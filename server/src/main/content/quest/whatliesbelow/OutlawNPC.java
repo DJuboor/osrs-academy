@@ -1,11 +1,7 @@
 package content.quest.whatliesbelow;
 
-import content.data.Quests;
 import core.game.node.entity.Entity;
 import core.game.node.entity.npc.AbstractNPC;
-import core.game.node.entity.player.Player;
-import core.game.node.entity.player.link.quest.Quest;
-import core.game.node.item.GroundItemManager;
 import core.game.world.map.Location;
 
 /**
@@ -33,21 +29,6 @@ public class OutlawNPC extends AbstractNPC {
 	@Override
 	public void onAttack(Entity e) {
 		sendChat("Stand and deliver!");
-	}
-
-	@Override
-	public void finalizeDeath(Entity killer) {
-		super.finalizeDeath(killer);
-		if (killer instanceof Player) {
-			Player p = killer.asPlayer();
-			Quest quest = p.getQuestRepository().getQuest(Quests.WHAT_LIES_BELOW);
-			if (quest.getStage(p) == 10) {
-				int amount = p.getInventory().getAmount(WhatLiesBelow.RATS_PAPER) + p.getBank().getAmount(WhatLiesBelow.RATS_PAPER);
-				if (amount < 5) {
-					GroundItemManager.create(WhatLiesBelow.RATS_PAPER, getLocation());
-				}
-			}
-		}
 	}
 
 	@Override

@@ -292,4 +292,19 @@ class SoulWarsTest {
             assertTrue(SoulWarsRewards.GAMBLE_PRIZES.none { it.first == 995 }, "Gamble! pays no coins (E7)")
         }
     }
+
+    /** A death no player caused leaves the bones and fragments for anyone in the game. */
+    @Test
+    fun what_falls_with_a_player_no_player_killed_is_anyones() {
+        TestUtils.getMockPlayer("sw-b5").use { b -> TestUtils.getMockPlayer("sw-r5").use { r ->
+            intoRoom(b, SoulWarsTeam.BLUE); intoRoom(r, SoulWarsTeam.RED)
+            TestUtils.advanceTicks(SoulWarsGame.lobbyTicks + 1, false)
+            settle(b); settle(r)
+            val at = Location(1884, 3229, 0)
+            b.location = at
+            b.inventory.add(Item(SoulWars.SOUL_FRAGMENT, 5))
+            SoulWarsGame.died(b, null)
+            for (id in listOf(SoulWars.BONES, SoulWars.SOUL_FRAGMENT)) assertNotNull(core.game.node.item.GroundItemManager.get(id, at, r), "item $id")
+        } }
+    }
 }

@@ -376,6 +376,7 @@ class DungeonPuzzlesTest {
             !hole(t) && t != puzzle.start && generateSequence(puzzle.start) { a -> if (a == t) null else a.first + Integer.signum(t.first - a.first) to a.second + Integer.signum(t.second - a.second) }.any { hole(it) }
         }
         puzzle.throwFish(p, loc(d, room, past.first, past.second, target(past)))
+        assertNotNull(core.game.node.item.GroundItemManager.get(vile, d.map.tile(room, past.first, past.second), p), "the fish is seen where it landed")
         TestUtils.advanceTicks(16, false)
         assertEquals(puzzle.start, puzzle.at)
         assertTrue(puzzle.fish.isEmpty())

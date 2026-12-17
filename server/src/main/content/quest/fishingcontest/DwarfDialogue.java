@@ -171,7 +171,7 @@ public class DwarfDialogue extends DialoguePlugin {
             case 57:
                 player.getDialogueInterpreter().sendDialogue("You got the Fishing Contest Pass!");
                 if(!player.getInventory().add(FishingContest.FISHING_PASS)){
-                    GroundItemManager.create(FishingContest.FISHING_PASS,player.getLocation());
+                    GroundItemManager.create(FishingContest.FISHING_PASS, player);
                 }
                 player.getQuestRepository().getQuest(Quests.FISHING_CONTEST).start(player);
                 stage++;
