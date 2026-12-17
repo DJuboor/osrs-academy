@@ -134,7 +134,7 @@ COPY server/data/cache /data/cache
 COPY server/data/configs/xteas.json /data/configs/xteas.json
 COPY web/map/ifaces.js /map/ifaces.js
 COPY --from=mapbuild /map/renderer/build-map /map/renderer/build-map
-COPY web/serve.py ./
+COPY web/serve.py web/qr.py ./
 COPY web/pages ./pages
 COPY web/static ./static
 COPY web/credits.json web/league.json ./

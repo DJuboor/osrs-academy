@@ -67,5 +67,21 @@ public class AcademyLoginTest {
 			assertFalse("reply " + reply, AcademyLogin.loginMessage(reply, "refused").startsWith("Login failed, code"));
 		}
 		assertEquals("refused", AcademyLogin.loginMessage(6, "refused"));
+		assertTrue(AcademyLogin.loginMessage(24, "x").startsWith("Enter the code"));
+		assertTrue(AcademyLogin.loginMessage(25, "x").startsWith("That code is not right."));
+	}
+
+	/** The code's field takes an app's digits and a recovery code, and the client tells the world it can ask for one. */
+	@Test
+	public void aCodesFieldTakesDigitsAndARecoveryCode() {
+		for (char c : "123456 abcde-FGHJK".toCharArray()) {
+			assertTrue(AcademyLogin.codeKey(c, 0));
+		}
+		for (char c : "\n_!\u00e9".toCharArray()) {
+			assertFalse(AcademyLogin.codeKey(c, 0));
+		}
+		assertFalse(AcademyLogin.codeKey('1', 16));
+		assertTrue(AcademyLogin.CAPABILITIES.indexOf('C') >= 0);
+		assertTrue(AcademyLinks.DISCORD.startsWith("https://discord.gg/"));
 	}
 }

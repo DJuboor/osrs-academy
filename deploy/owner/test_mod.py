@@ -17,11 +17,13 @@ def test_the_arguments_become_the_request() -> None:
     assert mod.body(["rights", "helper", "moderator"]) == {"action": "rights", "target": "helper", "rights": 1}
     assert mod.body(["role", "boss", "owner"]) == {"action": "role", "target": "boss", "role": "owner"}
     assert mod.body(["twofactor", "boss", "lost", "phone"]) == {"action": "twofactor", "target": "boss", "reason": "lost phone"}
+    assert mod.body(["twofactor_staff"]) == {"action": "twofactor_staff", "target": "", "reason": ""}
+    assert mod.body(["twofactor_staff", "on"]) == {"action": "twofactor_staff", "target": "on", "reason": ""}
     assert mod.body(["log"]) == {"action": "log", "target": ""}
     assert mod.body(["reports"]) == {"action": "reports"}
 
 
-@pytest.mark.parametrize("args", [[], ["ban", "bad_guy"], ["rights", "helper", "owner"], ["role", "boss", "king"], ["kick"]])
+@pytest.mark.parametrize("args", [[], ["ban", "bad_guy"], ["rights", "helper", "owner"], ["role", "boss", "king"], ["kick"], ["twofactor_staff", "yes"]])
 def test_a_wrong_call_prints_the_usage(args: list) -> None:
     with pytest.raises(SystemExit):
         mod.body(args)

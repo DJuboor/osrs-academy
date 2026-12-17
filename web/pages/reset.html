@@ -11,12 +11,15 @@
     <label for="again">Confirm new password</label>
     <input id="again" name="again" type="password" maxlength="{{password.max}}" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="again-hint">
     <p class="hint" id="again-hint" aria-live="polite">Type it once more.</p>
+    <p class="hint" id="reset-twofactor" hidden>Two-factor stays on: the new password still needs a code on a new computer.</p>
+    <label class="tick" id="reset-lost" hidden><input type="checkbox" name="lost"> I lost my authenticator app and my recovery codes: turn two-factor off in three days.</label>
     <button class="btn big primary" type="submit">Set password</button>
   </form>
   <p class="msg" id="reset-msg" role="status" aria-live="polite"></p>
   <div id="reset-done" hidden>
     <h2 class="good" tabindex="-1">Password changed.</h2>
     <p>Log in with it in the game. Every remembered device and connected AI was signed out.</p>
+    <p id="reset-off" hidden></p>
   </div>
   <div id="reset-dead" hidden>
     <p>Link expired or already used.</p>

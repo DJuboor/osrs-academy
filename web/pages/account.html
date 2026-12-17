@@ -13,6 +13,15 @@
       <button class="show" type="button" aria-controls="password" aria-pressed="false">Show</button>
     </div>
     <p class="hint" id="password-hint" aria-live="polite"></p>
+    <div id="login-code" hidden>
+      <label for="code">Two-factor code</label>
+      <input id="code" name="code" maxlength="16" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="code-hint">
+      <p class="hint" id="code-hint">From your authenticator app, or a recovery code. Asked once on this browser.</p>
+      <details class="act">
+        <summary>Lost the app and the codes?</summary>
+        <p class="hint"><a href="/forgot">Reset your password</a> by email and tick "I lost my authenticator app": two-factor turns off three days later. No email on the account, or a staff account: ask the operator.</p>
+      </details>
+    </div>
     <button class="btn big primary" type="submit">Log in</button>
     <p class="msg" id="login-msg" role="status" aria-live="polite"></p>
     <p class="forgot-link"><a href="/forgot">Forgot password?</a></p>
@@ -25,7 +34,7 @@
       <p class="hint" id="account-explainer">Log in with this account's name and password to play any of these characters.</p>
       <table class="who chars"><thead><tr><th>Character</th><th>Combat</th><th>Total</th><th><abbr title="Who plays it now: you at the game client, your AI or nobody">Driving</abbr></th></tr></thead><tbody id="chars"></tbody></table>
       <p class="msg" id="chars-msg" role="status" aria-live="polite"></p>
-      <form id="account-delchar" class="account-form confirm" novalidate hidden>
+      <form id="account-delchar" class="account-form confirm" novalidate data-code hidden>
         <h2>Delete <span id="delchar-name"></span></h2>
         <p class="hint">Its save on that world, its hiscores entry and its record are deleted now; backups that hold it are gone within 14 days. It must be logged out.</p>
         <label for="delchar-confirm">Type name to confirm</label>
@@ -50,7 +59,7 @@
       </details>
       <details class="act" name="character">
         <summary>Add existing character</summary>
-        <form id="account-attach" class="account-form" novalidate>
+        <form id="account-attach" class="account-form" novalidate data-code>
           <p class="hint">A character made before accounts held several, with its own name and password: enter them once and it joins this account.</p>
           <label for="attach-name">Character name</label>
           <input id="attach-name" name="character" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required>
@@ -58,6 +67,10 @@
           <input id="attach-password" name="character_password" type="password" maxlength="{{password.max}}" autocomplete="off" required>
           <label for="attach-mine">Account password</label>
           <input id="attach-mine" name="mine" type="password" maxlength="{{password.max}}" autocomplete="current-password" required>
+          <div id="attach-code" hidden>
+            <label for="attach-theirs">Character's two-factor code</label>
+            <input id="attach-theirs" name="character_code" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false">
+          </div>
           <p class="row"><button class="btn primary" type="submit">Add character</button></p>
           <p class="msg" id="attach-msg" role="status" aria-live="polite"></p>
         </form>
@@ -67,7 +80,7 @@
       <summary><h2>Agents</h2><span class="state" id="agents-state"></span></summary>
       <p class="hint">Agents are programs you run on your own machines. Each plays the characters it made and those you hand it here; Take back returns one to you.</p>
       <ul class="agents" id="agents"></ul>
-      <form id="account-give" class="account-form" novalidate>
+      <form id="account-give" class="account-form" novalidate data-code>
         <label for="give-character">Character for an agent</label>
         <select id="give-character" name="character"></select>
         <label for="give-agent">Agent</label>
@@ -78,7 +91,7 @@
     </details>
     <details class="sec" id="sec-email" name="account">
       <summary><h2>Recovery email</h2><span class="state" id="email-sum"></span></summary>
-      <form id="account-email" class="account-form" novalidate>
+      <form id="account-email" class="account-form" novalidate data-code>
         <label for="email">Email <span class="opt">(optional)</span></label>
         <input id="email" name="email" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="email-hint email-state">
         <p class="hint" id="email-hint" aria-live="polite">Only for recovering a forgotten password.</p>
@@ -90,9 +103,50 @@
         <p class="msg" id="email-msg" role="status" aria-live="polite"></p>
       </form>
     </details>
+    <details class="sec" id="sec-twofactor" name="account">
+      <summary><h2>Two-factor</h2><span class="state" id="tf-state"></span></summary>
+      <p class="hint">With it on, your password is not enough on a new computer: the game and this page also ask for a code from an authenticator app, once a computer.</p>
+      <p class="ban" id="tf-off" role="alert" hidden><span></span> <button class="btn quiet" type="button" id="tf-keep">Keep it on</button></p>
+      <form id="tf-begin" class="account-form" novalidate hidden>
+        <p class="hint">Computers and AIs already signed in stay so. To sign computers out: Computers, below.</p>
+        <p class="hint" id="tf-email" hidden>No confirmed recovery email: if you lose the app and the recovery codes, only the operator can let you back in. Add one first.</p>
+        <label for="tf-password">Password</label>
+        <input id="tf-password" name="password" type="password" maxlength="{{password.max}}" autocomplete="current-password" required>
+        <p class="row"><button class="btn primary" type="submit">Turn on</button></p>
+      </form>
+      <form id="tf-confirm" class="account-form" novalidate hidden>
+        <p>1. Scan this with your authenticator app, or <a id="tf-uri">open it</a> on this device.</p>
+        <div class="qr" id="tf-qr"></div>
+        <p class="hint">No camera? Type this key: <code id="tf-secret"></code> <button type="button" class="copy" data-copy-from="tf-secret">Copy</button></p>
+        <label for="tf-code">2. Code the app shows</label>
+        <input id="tf-code" name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required>
+        <p class="row"><button class="btn primary" type="submit">Turn on</button></p>
+      </form>
+      <div id="tf-recovery" hidden>
+        <h2 tabindex="-1">Save your recovery codes</h2>
+        <p class="hint">Each signs you in once without the app. They are not shown again.</p>
+        <pre id="tf-codes"></pre>
+        <p class="row"><button type="button" class="copy" data-copy-from="tf-codes">Copy</button></p>
+      </div>
+      <p class="hint" id="tf-ais" hidden>AIs you connected keep working: you were signed in when you let each in. Disconnect them on <a href="/connect">Connect</a>.</p>
+      <form id="tf-drop" class="account-form" novalidate data-code hidden>
+        <label for="tf-drop-password">Password</label>
+        <input id="tf-drop-password" name="password" type="password" maxlength="{{password.max}}" autocomplete="current-password" required>
+        <p class="row"><button class="btn primary" type="submit">Turn off</button></p>
+      </form>
+      <p class="msg" id="tf-msg" role="status" aria-live="polite"></p>
+    </details>
+    <details class="sec" id="sec-computers" name="account">
+      <summary><h2>Computers</h2><span class="state" id="computers-state"></span></summary>
+      <p class="hint">Where this account is remembered. One you remove is asked for the password again, and for a code with two-factor on.</p>
+      <ul class="agents" id="computers"></ul>
+      <p class="row"><button class="btn quiet" type="button" id="signout-all">Sign out everywhere else</button></p>
+      <p class="hint">Ends every game session and sign-in but this one. Connected AIs stay: disconnect them on <a href="/connect">Connect</a>.</p>
+      <p class="msg" id="computers-msg" role="status" aria-live="polite"></p>
+    </details>
     <details class="sec" id="sec-password" name="account">
       <summary><h2>Change password</h2></summary>
-      <form id="account-password" class="account-form" novalidate>
+      <form id="account-password" class="account-form" novalidate data-code>
         <label for="current">Current password</label>
         <input id="current" name="current" type="password" maxlength="{{password.max}}" autocomplete="current-password" required>
         <label for="new">New password</label>
@@ -110,7 +164,7 @@
     </details>
     <details class="sec" id="sec-delete" name="account">
       <summary><h2>Delete account</h2></summary>
-      <form id="account-delete" class="account-form" novalidate>
+      <form id="account-delete" class="account-form" novalidate data-code>
         <p class="hint">Every character on every world is deleted, then this login, its email and every device and AI it signed in. It is gone from the worlds and the hiscores now; backups that hold it are gone within 14 days. Every character must be logged out.</p>
         <label for="delete-confirm">Type username to confirm</label>
         <input id="delete-confirm" name="confirm" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required>

@@ -106,7 +106,8 @@ ${error(problem)}
 <label for="code">Code</label>
 <input id="code" name="code" maxlength="16" autocomplete="one-time-code" inputmode="text" autocapitalize="none" spellcheck="false" required autofocus>
 <button class="btn" type="submit">Continue</button>
-</form>""")
+</form>${OAuth.website(o)?.let { """
+<p class="dim">Lost both? <a href="${esc(it)}/forgot" target="_blank" rel="noopener">Reset your password</a> by email.</p>""" } ?: ""}""")
 
     fun consent(ex: HttpExchange, o: String, p: OAuth.Pending) {
         val account = p.account ?: ""

@@ -46,7 +46,7 @@ class TwoFactorTest {
     private val wasStore = try { Auth.storageProvider } catch (e: UninitializedPropertyAccessException) { null }
     private val wasModeration = Moderation.connect
     private val wasStaff = WorldPreset.staffList
-    private val wasGuards = LoginGuard.wrong to LoginGuard.codes
+    private val wasWrong = LoginGuard.wrong
     private val db = File.createTempFile("twofactor", ".db")
     private val names = mutableListOf<String>()
     private val secrets = HashMap<String, ByteArray>()
@@ -57,7 +57,6 @@ class TwoFactorTest {
         LoginTokens.connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
         Moderation.connect = LoginTokens.connect!!
         LoginGuard.wrong = Guesses(LoginGuard.PER_ADDRESS, Int.MAX_VALUE, LoginGuard.WINDOW_MS)
-        LoginGuard.codes = Guesses(LoginGuard.PER_ACCOUNT_CODES, Int.MAX_VALUE, LoginGuard.WINDOW_MS)
         WorldPreset.staffList = { names.filter { store.getAccountInfo(it).rights > 0 }.map { mapOf("account" to it, "rights" to store.getAccountInfo(it).rights) } }
         WorldPreset.forgetGrants()
         TwoFactor.clock = { now }
@@ -66,7 +65,7 @@ class TwoFactorTest {
     @AfterEach fun back() {
         was?.let { Auth.authenticator = it }; wasStore?.let { Auth.storageProvider = it }
         LoginTokens.connect = null; Moderation.connect = wasModeration; WorldPreset.staffList = wasStaff
-        LoginGuard.wrong = wasGuards.first; LoginGuard.codes = wasGuards.second
+        LoginGuard.wrong = wasWrong
         TwoFactor.clock = System::currentTimeMillis
         WorldPreset.forgetGrants()
         db.delete()
@@ -165,8 +164,7 @@ class TwoFactorTest {
         val mod = account("moddy", 1); val other = account("other", 1)
         enrol(mod, signIn(mod)); enrol(other, signIn(other))
         val guess = signIn(mod)
-        repeat(LoginGuard.PER_ACCOUNT_CODES) { assertEquals(400, act(mod, guess, "verify", "code" to "00000$it", "address" to "203.0.113.$it").first) }
-        assertTrue(LoginGuard.codes.blocked(mod))
+        repeat(TwoFactor.PER_ACCOUNT) { assertEquals(400, act(mod, guess, "verify", "code" to "00000$it", "address" to "203.0.113.$it").first) }
         val refused = act(mod, guess, "verify", "code" to code(mod), "address" to "198.51.100.1")
         assertEquals(400, refused.first, "the right code is not checked while the account is past its wrong ones")
         assertTrue(refused.second["why"].toString().startsWith("Too many"), refused.toString())
@@ -217,7 +215,7 @@ class TwoFactorTest {
         enrol(mod, signIn(mod))
         val locked = signIn(mod)
         assertEquals(401, act(mod, locked, "me").first)
-        assertEquals("moddy's two-factor is reset: it turns it on again at the staff portal.", Moderation.operate(mapOf("action" to "twofactor", "target" to "Moddy", "reason" to "lost phone")))
+        assertEquals("moddy's two-factor is off: its password signs it in, and it turns two-factor on again at the Account page.", Moderation.operate(mapOf("action" to "twofactor", "target" to "Moddy", "reason" to "lost phone")))
         val line = Moderation.log(1).single()
         assertEquals(listOf("operator", "twofactor", mod, 0L, "lost phone"), listOf(line["actor"], line["action"], line["target"], line["until"], line["reason"]))
         assertFalse(TwoFactor.on(mod))

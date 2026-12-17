@@ -1,6 +1,7 @@
 """The website's server: what it asks of the worlds, what it keeps, and what it refuses."""
 
 import gzip
+import hashlib
 import json
 import re
 import threading
@@ -11,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+import qr
 import serve
 
 CONFIG = {
@@ -730,7 +732,7 @@ def test_what_the_world_wants_mailed_never_reaches_the_visitor():
     threads = [site.deliver([confirm])]
     assert site.account("email", {"name": "bramble", "password": "hunter22", "email": "new@example.org"}, "203.0.113.9") == (200, {"ok": True, "name": "bramble", "email": "new@example.org", "verified": False})
     assert site.account("password", {"name": "bramble", "password": "hunter22", "new_password": "newpass99"}, "203.0.113.9") == (200, {"ok": True, "name": "bramble"})
-    assert world.calls[2][2] == {"name": "bramble", "password": "hunter22", "new_password": "newpass99", "address": "203.0.113.9"}
+    assert world.calls[2][2] == {"name": "bramble", "password": "hunter22", "new_password": "newpass99", "code": "", "address": "203.0.113.9"}
     for t in threads + [t for t in threading.enumerate() if t.daemon and t is not threading.current_thread()]:
         t.join(2)
     # And the mails are the known kinds to real addresses only: the new address confirms, the old one is told
@@ -1060,7 +1062,7 @@ def test_the_account_page_folds_its_sections_and_opens_only_the_characters(base)
     page = ask(base + "/account")[2].decode()
     # Then its sections are one accordion (details of one name): the characters alone open, the account's delete last
     sections = re.findall(r'<details class="sec" id="sec-(\w+)" name="account"( open)?>', page)
-    assert sections == [("characters", " open"), ("agents", ""), ("email", ""), ("password", ""), ("delete", "")]
+    assert sections == [("characters", " open"), ("agents", ""), ("email", ""), ("twofactor", ""), ("computers", ""), ("password", ""), ("delete", "")]
     # And every form waits in a fold of its own that is shut, under a summary that names it
     for form, summary in (("create", "New character"), ("attach", "Add existing character"), ("email", "Recovery email"),
                           ("password", "Change password"), ("delete", "Delete account")):
@@ -1091,7 +1093,7 @@ def test_the_characters_actions_go_to_the_account_home_with_their_fields_only():
     # Then the world was asked with the password, the character and its name typed again, and its answer passed on
     url, _, body = world.calls[0]
     assert got == (200, {"ok": True, "deleted": "bramble@normal"})
-    assert body == {"name": "Bramble", "password": "hunter22", "character": "bramble@normal", "confirm": "Bramble", "address": "203.0.113.9"}
+    assert body == {"name": "Bramble", "password": "hunter22", "character": "bramble@normal", "confirm": "Bramble", "code": "", "address": "203.0.113.9"}
     assert {"characters", "create", "attach", "delete_character", "delete"} <= set(serve.ACTIONS)
 
 
@@ -1126,6 +1128,66 @@ def test_signing_in_sets_an_httponly_session_cookie_and_the_header_names_the_acc
     assert world.calls[-1][2]["session"] == "a" * 64 and world.calls[-1][2]["password"] == ""
     status, set = cookies_of(base + "/api/account/logout", b"{}", {"Cookie": f"ra_session={'a' * 64}"})
     assert status == 200 and all("Max-Age=0" in c for c in set) and len(set) == 2
+
+
+def test_a_browser_that_gave_its_two_factor_code_keeps_an_httponly_token_the_page_never_sees(base):
+    # Given a world that signs safe in with its code, and gives the browser a token of its own
+    token = "k" * 32
+    world = World({"http://express/api/account/login": (200, {"ok": True, "name": "safe", "session": "a" * 64, "computer": token}),
+                   "http://express/api/account/security": (200, {"ok": True, "on": True, "computers": []}),
+                   "http://express/api/account/logout": (200, {"ok": True})})
+    serve.Handler.site = serve.Site({**CONFIG, "site": "https://example.org"}, token="s3cret", fetch=world)
+    firefox = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0"}
+    status, set = cookies_of(base + "/api/account/login", b'{"name":"safe","password":"hunter22","code":"123456"}', firefox)
+    # Then the code and the browser's name went to the world, and the token is a long-lived cookie no script reads
+    assert world.calls[-1][2] == {"name": "safe", "password": "hunter22", "code": "123456", "computer": "", "device": "Firefox on Windows", "address": "127.0.0.1"}
+    kept = next(c for c in set if c.startswith("ra_computer="))
+    assert status == 200 and kept.startswith(f"ra_computer={token};") and all(f in kept for f in ("HttpOnly", "Secure", "SameSite=Lax", "Max-Age=34560000"))
+    assert token.encode() not in ask(base + "/api/account/login", b'{"name":"safe","password":"hunter22"}')[2]
+    # And the next sign-in and the Account page send it, the actions that have no use for it do not, and signing out keeps it
+    jar = {"Cookie": f"ra_session={'a' * 64}; ra_computer={token}"}
+    cookies_of(base + "/api/account/login", b'{"name":"safe","password":"hunter22"}', jar)
+    assert world.calls[-1][2]["computer"] == token and "session" not in world.calls[-1][2]
+    cookies_of(base + "/api/account/security", b'{"name":"safe"}', jar)
+    assert world.calls[-1][2]["computer"] == token and world.calls[-1][2]["session"] == "a" * 64
+    status, set = cookies_of(base + "/api/account/logout", b"{}", jar)
+    assert "computer" not in world.calls[-1][2] and not any(c.startswith("ra_computer") for c in set)
+
+
+def test_two_factor_is_set_up_with_a_code_drawn_here_and_its_mails_are_sent(caplog):
+    # Given a world that begins two-factor, and one whose reset turns it off later
+    key, when = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", 1_800_000_000_000
+    uri = f"otpauth://totp/OSRS%20Academy:safe?secret={key}&issuer=OSRS%20Academy&algorithm=SHA1&digits=6&period=30"
+    site, _, out = mailing({"http://express/api/account/totp_begin": (200, {"ok": True, "secret": key, "uri": uri}),
+                            "http://express/api/account/reset": (200, {"ok": True, "off": when, "mail": [{"to": "safe@example.org", "kind": "totp_lost", "name": "safe", "when": when}]})})
+    status, d = site.account("totp_begin", {"name": "safe", "password": "hunter22"}, "203.0.113.9", "a" * 64)
+    # Then the page gets the key and its QR code, drawn by this server
+    assert status == 200 and d["secret"] == key and d["qr"].startswith("<svg") and "http" not in d["qr"]
+    # And the mail names the account and when two-factor goes, and what keeps it
+    _, answer = site.account("reset", {"token": "t", "password": "newpass99", "lost": "yes"}, "203.0.113.9")
+    for t in [t for t in threading.enumerate() if t.daemon and t is not threading.current_thread()]:
+        t.join(2)
+    (to, _, text), = out.sent
+    assert to == "safe@example.org" and "Friday 15 January, 08:00 UTC" in text and "code from the app" in text and "mail" not in answer
+    # And neither the key, a code nor a token is in this server's log, the world not answering included
+    down = serve.Site(CONFIG, token="s3cret", fetch=World({}), mail=serve.Mail({"backend": "log"}))
+    down.account("login", {"name": "safe", "password": "hunter22", "code": "918273"}, "203.0.113.9", "", "k" * 32, "Safari on iPhone")
+    assert not any(s in caplog.text for s in (key, "918273", "k" * 32, "hunter22"))
+
+
+def test_the_qr_code_is_the_one_readers_take():
+    # Given the code of a fixed text, read back by a camera's reader when it was written down here
+    rows = qr.modules("otpauth://totp/OSRS%20Academy:safe?secret=JBSWY3DPEHPK3PXP&issuer=OSRS%20Academy")
+    assert len(rows) == 41 and all(len(r) == 41 for r in rows)
+    assert hashlib.sha256("".join("1" if m else "0" for r in rows for m in r).encode()).hexdigest() == "0271355df7a5543f950e7f4c956bc8ffca84a01716f77e9a02a1fd235a065553"
+    # And a text past what it holds is no code, so the page shows the key alone
+    assert qr.svg("x" * 135) == "" and qr.svg("x" * 134).startswith("<svg")
+
+
+def test_a_browser_is_listed_by_its_name_and_system_alone():
+    safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1"
+    edge = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0"
+    assert [serve.browser(a) for a in (safari, edge, "curl/8", "<b>")] == ["Safari on iPhone", "Edge on a Mac", "A browser", "A browser"]
 
 
 def test_the_account_pages_are_served_and_their_actions_routed(base):

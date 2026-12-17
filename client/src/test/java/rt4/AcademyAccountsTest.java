@@ -114,4 +114,15 @@ public class AcademyAccountsTest {
 		assertFalse(new File(here, AcademyAccounts.FILE).exists());
 		assertEquals(win, AcademyAccounts.dir("Windows 11", local.getPath(), here)); // and again, with nothing left to move
 	}
+
+	/** The token that stands in for a two-factor code here is kept for the computer, with no account's name beside it. */
+	@Test
+	public void thisComputersTokenIsKeptAndNamesNoAccount() {
+		AcademyAccounts a = AcademyAccounts.parse("{}");
+		assertEquals("", a.computer());
+		a.setComputer("abcdefghijklmnopqrstuvwxyz012345");
+		AcademyAccounts again = AcademyAccounts.parse(a.json());
+		assertEquals("abcdefghijklmnopqrstuvwxyz012345", again.computer());
+		assertEquals(0, again.all("host:6").size());
+	}
 }

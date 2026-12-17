@@ -28,6 +28,8 @@ A ranking or page a world answered stays as it was while that world is down (res
     POST /api/signup {name, password, email?, turnstile?}  makes the account on the worlds' account home (the Turnstile
                                                       token, when the challenge is on: checked with Cloudflare first)
     POST /api/account/login|email|password            the Account page: an account's email (set, change, delete) and password
+    POST /api/account/security|totp_begin|totp_confirm|totp_off|totp_keep|computer_remove|signout_all
+                                                      the account's two-factor and the computers it is remembered on
     POST /api/account/forgot {account}                asks for a reset link; the answer never says whether one was mailed
     POST /api/account/link|reset|confirm {token}      a mailed link: whose it is, the new password, the address confirmed
     POST /api/account/characters|create|attach        the account's characters on every world: list, make one on a world, join one by its password
@@ -77,6 +79,7 @@ import ssl
 import threading
 import time
 from collections import OrderedDict, deque
+from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import getaddresses
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -84,6 +87,8 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
+
+import qr
 
 log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
@@ -119,26 +124,37 @@ HOSTAGENT_TIMEOUT = 3900  # seconds a host agent's answer may take: a remove wai
 STAFF_BODY = 16384  # a preset's dials fit; every other request is under 4096
 STAFF_SEEN = 300  # seconds a sign-in's "is this staff" stands for the header's Admin link; every action is still the world's to allow
 # the Account pages' actions (the world's /api/account/<action>) and the fields each passes on
-ACTIONS = {"login": ("name", "password"), "email": ("name", "password", "email"), "password": ("name", "password", "new_password"),
-           "forgot": ("account",), "link": ("token",), "reset": ("token", "password"), "confirm": ("token",),
+# (a code: the account's two-factor one, where it has it on)
+ACTIONS = {"login": ("name", "password", "code"), "email": ("name", "password", "email", "code"), "password": ("name", "password", "new_password", "code"),
+           "forgot": ("account",), "link": ("token",), "reset": ("token", "password", "lost"), "confirm": ("token",),
+           # two-factor and the computers the account is remembered on
+           "security": ("name",), "totp_begin": ("name", "password"), "totp_confirm": ("name", "code"), "totp_off": ("name", "password", "code"),
+           "totp_keep": ("name",), "computer_remove": ("name", "id"), "signout_all": ("name",),
            # the account's characters on every world (platform.live.Account): list, make, attach one by its password, delete
            "characters": ("name", "password"), "create": ("name", "password", "world", "character"),
-           "attach": ("name", "password", "character", "character_password"),
-           "delete_character": ("name", "password", "character", "confirm"), "delete": ("name", "password", "confirm"),
+           "attach": ("name", "password", "character", "character_password", "code", "character_code"),
+           "delete_character": ("name", "password", "character", "confirm", "code"), "delete": ("name", "password", "confirm", "code"),
            # the account's agents and their characters: one of the person's handed to an agent, or taken back
-           "agents": ("name", "password"), "agent_give": ("name", "password", "character", "agent"), "agent_take": ("name", "password", "character"),
+           "agents": ("name", "password"), "agent_give": ("name", "password", "character", "agent", "code"), "agent_take": ("name", "password", "character"),
            # the signed-in visitor's account (its session from the cookie, never from the page), and signing out
            "me": ("name",), "logout": ()}
 # the actions a sign-in's session stands in for the password in (the world's WebSessions); the rest take the password,
 # the recovery email among them: a session alone must not choose where a reset link goes
-SESSION_ACTIONS = {"characters", "create", "me", "logout", "agents", "agent_give", "agent_take"}
+SESSION_ACTIONS = {"characters", "create", "me", "logout", "agents", "agent_give", "agent_take", "security", "totp_confirm", "totp_keep", "computer_remove", "signout_all"}
 SESSION_COOKIE, NAME_COOKIE, SESSION_AGE = "ra_session", "ra_name", 4 * 3600
+# the browser's own token, which the world gives it once an account's two-factor code was given on it and takes with the
+# password in place of the next one (the world's Computers): it signs nobody in, so it outlives the sign-in
+COMPUTER_COOKIE, COMPUTER_AGE = "ra_computer", 400 * 86400
+COMPUTER_ACTIONS = {"login", "security", "totp_confirm", "totp_off", "totp_keep", "computer_remove", "signout_all"}
 # the mails, by the kind the world names: subject and text ({name} the account, {site} this website)
 MAILS = {
     "reset": ("Reset your OSRS Academy password", "A password reset was asked for the account {name}.\n\nSet a new password here. The link works once, for 30 minutes:\n{site}/reset?token={token}\n\nIf this was not you, ignore this mail: nothing changes."),
     "confirm": ("Confirm your email for OSRS Academy", "This address was set as the recovery email of the account {name}.\n\nConfirm it here, within a day:\n{site}/confirm?token={token}\n\nIf this was not you, ignore this mail."),
     "changed": ("Your OSRS Academy email was changed", "The recovery email of the account {name} was changed to another address. This one no longer recovers it.\n\nIf this was not you, change the account's password: {site}/account"),
     "removed": ("Your OSRS Academy email was removed", "The recovery email of the account {name} was deleted. This address is no longer kept.\n\nIf this was not you, change the account's password: {site}/account"),
+    "totp_on": ("Two-factor is on for your OSRS Academy account", "Two-factor was turned on for the account {name}. A new computer now asks for a code from the authenticator app.\n\nIf this was not you, reset the password: {site}/forgot"),
+    "totp_off": ("Two-factor is off for your OSRS Academy account", "Two-factor was turned off for the account {name}. Its password alone signs it in.\n\nIf this was not you, reset the password: {site}/forgot"),
+    "totp_lost": ("Two-factor will be turned off on your OSRS Academy account", "Someone reset the password of the account {name} by email and said its authenticator app and recovery codes are lost. Two-factor turns off on {when}.\n\nIf this was not you, sign in with a code from the app before then: that keeps it on. Set your password first: {site}/forgot"),
     "password": ("Your OSRS Academy password was changed", "The password of the account {name} was changed. Every remembered device and connected AI was signed out.\n\nIf this was not you, reset it: {site}/forgot"),
 }
 # what the site mails in a day (the site must not be a way to mail strangers): to one address, and in all. A
@@ -811,12 +827,13 @@ class Site:
         self.deliver(d.pop("mail", None))
         return status, d
 
-    def account(self, action: str, b: dict, address: str, session: str = "") -> tuple[int, dict]:
+    def account(self, action: str, b: dict, address: str, session: str = "", computer: str = "", device: str = "") -> tuple[int, dict]:
         """An Account, Forgot or Reset page's action, passed to the account home with the visitor's address. What the
         world wants mailed is sent from here and taken out of the answer; a reset request is answered the same whether
         or not anything was mailed. A mailed link needs a sender: without one those actions are closed. [session] is
         the sign-in cookie's: passed on for the actions it stands in for the password in, and a login's new one is the
-        answer's `session` (the handler moves it into the cookie, never the page)."""
+        answer's `session` (the handler moves it into the cookie, never the page). [computer] is this browser's token,
+        a new one the answer's `computer` in the same way, and [device] what its sign-in is listed as."""
         if not self.token or not self.signup_url or (action in ("forgot", "link", "reset") and not self.mail.on):
             return 503, {"error": "closed"}
         if not self.accounts.allow(address):
@@ -824,6 +841,8 @@ class Site:
         fields = {k: str(b.get(k) or "")[:254] for k in ACTIONS[action]}
         if action in SESSION_ACTIONS and session:
             fields["session"] = session[:64]
+        if action in COMPUTER_ACTIONS:
+            fields.update(computer=computer[:64], device=device)
         body = json.dumps({**fields, "address": address}).encode()
         try:
             status, d = self.fetch(f"{self.signup_url}/api/account/{action}", {"X-Signup-Token": self.token, "Content-Type": "application/json"}, body)
@@ -834,6 +853,8 @@ class Site:
             log.error("account: the world refused this server's token")
             return 503, {"error": "closed"}
         self.deliver(d.pop("mail", None))
+        if action == "totp_begin" and status == 200:  # the key as an app's camera reads it: its address without what every app takes for granted
+            d["qr"] = qr.svg(str(d.get("uri") or "").split("&algorithm=")[0])
         return (200, {"ok": True}) if action == "forgot" and status == 200 else (status, d)
 
     def staff(self, action: str, b: dict, address: str, session: str) -> tuple[int, dict]:
@@ -930,7 +951,7 @@ class Site:
                 subject, text = MAILS[m["kind"]]
                 name = str(m.get("name") or "").replace("_", " ").title()
                 try:
-                    self.mail.send(m["to"], subject, text.format(name=name, site=self.site_url, token=m.get("token", "")))
+                    self.mail.send(m["to"], subject, text.format(name=name, site=self.site_url, token=m.get("token", ""), when=day(m.get("when"))))
                 except Exception as e:  # the mail server's trouble is the operator's to read, never the visitor's
                     log.error("mail %s to %s failed (%s)", m["kind"], m["to"], e)
         t = threading.Thread(target=send, daemon=True)
@@ -948,6 +969,18 @@ def capacity_refusal(b: dict) -> str:
     if op in ("stop", "start", "remove") and not (isinstance(b.get("target"), str) and ADDED_WORLD.fullmatch(b["target"])):
         return "Only a world this page added is stopped, started or removed here."
     return ""
+
+
+def day(ms) -> str:
+    """A time the world says in ms as a mail names it: "Saturday 19 December, 14:05 UTC"."""
+    return f"{datetime.fromtimestamp(ms / 1000, UTC):%A %-d %B, %H:%M} UTC" if isinstance(ms, (int, float)) else ""
+
+
+def browser(agent: str) -> str:
+    """What a sign-in's browser is listed as, from its User-Agent: "Firefox on Windows"; never the line itself."""
+    name = next((n for mark, n in (("Edg", "Edge"), ("OPR/", "Opera"), ("Firefox/", "Firefox"), ("FxiOS", "Firefox"), ("Chrome/", "Chrome"), ("CriOS", "Chrome"), ("Safari/", "Safari")) if mark in agent), "A browser")
+    system = next((n for mark, n in (("iPhone", "iPhone"), ("iPad", "iPad"), ("Android", "Android"), ("Windows", "Windows"), ("Mac OS X", "a Mac"), ("CrOS", "a Chromebook"), ("Linux", "Linux")) if mark in agent), "")
+    return f"{name} on {system}" if system else name
 
 
 def email_ok(address: str) -> bool:
@@ -1818,24 +1851,31 @@ class Handler(BaseHTTPRequestHandler):
         name = jar.get(NAME_COOKIE, "")
         return name if jar.get(SESSION_COOKIE) and NAME.fullmatch(name) else ""
 
+    def secure(self) -> str:
+        return "; Secure" if self.site.site_url.startswith("https") else ""
+
     def session_cookies(self, session: str, name: str) -> list[str]:
         """The sign-in's two cookies: the session, HttpOnly (no script reads it), and the name the header shows; both
         SameSite=Lax, Secure on a site served over https, for [SESSION_AGE]. Empty values sign out."""
         age = SESSION_AGE if session else 0
-        secure = "; Secure" if self.site.site_url.startswith("https") else ""
+        secure = self.secure()
         return [f"{SESSION_COOKIE}={session}; Path=/; Max-Age={age}; HttpOnly; SameSite=Lax{secure}",
                 f"{NAME_COOKIE}={name}; Path=/; Max-Age={age}; SameSite=Lax{secure}"]
 
     def account(self, action: str, b: dict) -> None:
         """An account action, with the sign-in's cookie: a login sets it, a sign-out (or a session the world no longer
         takes) clears it."""
-        status, d = self.site.account(action, b, self.address(), self.cookies().get(SESSION_COOKIE, ""))
+        jar = self.cookies()
+        status, d = self.site.account(action, b, self.address(), jar.get(SESSION_COOKIE, ""), jar.get(COMPUTER_COOKIE, ""), browser(self.headers.get("User-Agent") or ""))
         session = d.pop("session", None) if isinstance(d, dict) else None
+        computer = d.pop("computer", None) if isinstance(d, dict) else None
         cookies = []
         if action == "login" and status == 200 and session:
             cookies = self.session_cookies(str(session), str(d.get("name") or ""))
         elif action == "logout" or (status == 401 and d.get("error") == "session"):
             cookies = self.session_cookies("", "")
+        if computer:
+            cookies.append(f"{COMPUTER_COOKIE}={computer}; Path=/; Max-Age={COMPUTER_AGE}; HttpOnly; SameSite=Lax{self.secure()}")
         body = json.dumps(d).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")

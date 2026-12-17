@@ -6,7 +6,8 @@ usage: just mod <action> ...   (MOD_WORLD=<world>: another world than config.yam
   just mod unmute|unban|kick|unipban <name> [reason]
   just mod rights <name> player|moderator|administrator                       just mod rights helper moderator
   just mod role <name> player|moderator|administrator|owner   (owner: the staff portal's)
-  just mod twofactor <name> [reason]   resets a staff account's two-factor (a lost device)
+  just mod twofactor <name> [reason]   turns an account's two-factor off (a lost device)
+  just mod twofactor_staff [on|off]    whether staff must have two-factor on (off at first); alone, says how it stands
   just mod alts <name> | log [name] | reports | staff
 
 On the host: mod.py <secrets.env> <world url> <action> ...; `mod.py --check <action> ...` only checks the call.
@@ -22,7 +23,7 @@ from pathlib import Path
 RIGHTS = {"player": 0, "moderator": 1, "administrator": 2, "0": 0, "1": 1, "2": 2}
 ROLES = ("player", "moderator", "administrator", "owner")
 TIMED = ("mute", "ban", "ipban")
-ACTIONS = (*TIMED, "unmute", "unban", "kick", "unipban", "rights", "role", "twofactor", "alts", "log", "reports", "staff")
+ACTIONS = (*TIMED, "unmute", "unban", "kick", "unipban", "rights", "role", "twofactor", "twofactor_staff", "alts", "log", "reports", "staff")
 USAGE = __doc__.split("\n\n")[1]
 
 
@@ -39,6 +40,10 @@ def body(args: list) -> dict:
         return {"action": action}
     if action == "log":
         return {"action": action, "target": rest[0] if rest else ""}
+    if action == "twofactor_staff":
+        if rest and rest[0] not in ("on", "off"):
+            raise usage
+        return {"action": action, "target": rest[0] if rest else "", "reason": " ".join(rest[1:])}
     if not rest:
         raise usage
     if action == "rights":

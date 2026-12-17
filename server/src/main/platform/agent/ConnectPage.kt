@@ -112,11 +112,22 @@ document.querySelectorAll('[role=tab]').forEach(function (b) {
 function view() { var m = location.hash === '#manage'; el('setup').hidden = m; el('manage').hidden = !m; }
 window.onhashchange = view; view();
 
+// with two-factor on an answer asks for the code (kind "code"): asked here and sent again; the list then answers with a
+// session that stands in for the password while the page is open
+var session = '';
 function post(path, extra) {
-  var body = { player: el('player').value, password: el('password').value };
+  var body = { player: el('player').value, password: el('password').value, session: session };
   for (var k in extra) body[k] = extra[k];
   return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    .then(function (r) { return r.json(); });
+    .then(function (r) { return r.json(); })
+    .then(function (a) {
+      if (a.session) session = a.session;
+      var code = a.kind === 'code' ? prompt(a.error) : '';
+      if (!code) return a;
+      var again = { code: code };
+      for (var k in extra) if (k !== 'code') again[k] = extra[k];
+      return post(path, again);
+    });
 }
 function fail(a) { el('err').textContent = a && a.error ? a.error : ''; return !(a && a.error); }
 function button(text, then) {
@@ -179,7 +190,7 @@ function list() {
   });
 }
 el('f').onsubmit = function (e) { e.preventDefault(); list(); };
-el('out').onclick = function () { el('password').value = ''; el('mine').hidden = true; el('f').hidden = false; fail(null); };
+el('out').onclick = function () { el('password').value = ''; session = ''; el('mine').hidden = true; el('f').hidden = false; fail(null); };
 el('give').onclick = function () {
   post('/api/mcp-token/give', { character: el('give-character').value, agent: el('give-agent').value }).then(function (a) { if (fail(a)) list(); });
 };

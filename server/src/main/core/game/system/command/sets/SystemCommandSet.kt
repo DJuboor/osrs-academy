@@ -39,6 +39,8 @@ class SystemCommandSet : CommandSet(Privilege.ADMIN) {
          * Allows a player to reset their password
          */
         define("resetpassword", Privilege.STANDARD, "", "WARNING: Case insensitive due to dialogue limitations.") { player, args ->
+            // academy: with two-factor on a new password takes a code, which the Account page asks for (platform.live.Account)
+            if (platform.accounts.TwoFactor.guard(player.username) != null) reject(player, "Two-factor is on: change your password on the website's Account page.")
             sendInputDialogue(player, InputType.STRING_SHORT, "Enter Current Password:"){value ->
                 val pass = value.toString()
                 runTask(player) {

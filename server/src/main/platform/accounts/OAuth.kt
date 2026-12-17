@@ -478,15 +478,16 @@ object OAuth {
                 LoginGuard.succeeded(name, address)
                 val account = Characters.owner(name)
                 p.account = account; p.passed = false
-                p.codeFor = listOf(name, account).firstOrNull { TwoFactor.on(it) }
+                p.codeFor = TwoFactor.guard(name)
+                if (p.codeFor == null && platform.live.Staff.mustTurnOn(name)) { p.account = null; return OAuthPages.signIn(ex, o, p, "Staff accounts need two-factor: turn it on at the website's Account page.", 403) }
                 if (p.codeFor != null) OAuthPages.code(ex, o, p) else OAuthPages.consent(ex, o, p)
             }
             "code" -> {
                 val who = p.codeFor ?: return if (p.account == null) OAuthPages.signIn(ex, o, p) else OAuthPages.consent(ex, o, p)
-                if (LoginGuard.wrong.blocked(address) || LoginGuard.codes.blocked(who)) return OAuthPages.code(ex, o, p, "Too many wrong codes: wait ten minutes.", 429)
-                if (TwoFactor.check(who, f["code"] ?: "") == null) {
-                    LoginGuard.wrong.wrong(address); LoginGuard.codes.wrong(who)
-                    return OAuthPages.code(ex, o, p, "That code is not right. Codes change every 30 seconds and each works once: try the next one.", 401)
+                when (TwoFactor.answer(who, f["code"] ?: "", address)) {
+                    TwoFactor.Answer.OK -> {}
+                    TwoFactor.Answer.WAIT -> return OAuthPages.code(ex, o, p, "Too many wrong codes: wait ten minutes.", 429)
+                    else -> return OAuthPages.code(ex, o, p, "That code is not right. Codes change every 30 seconds and each works once: try the next one.", 401)
                 }
                 p.passed = true
                 OAuthPages.consent(ex, o, p)
