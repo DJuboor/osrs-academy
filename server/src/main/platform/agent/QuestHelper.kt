@@ -348,6 +348,8 @@ object QuestHelper {
         // Yewnock's machine and the storeroom's monoliths in The Path of Glouphrie: the discs to insert, the pushes to make
         if (s["puzzle"] == "pog-machine") content.quest.pathofglouphrie.YewnockMachine.clicks(p)?.let { out["clicks"] = it }
         if (s["puzzle"] == "pog-monoliths") content.quest.pathofglouphrie.PathOfGlouphrieListeners.monolithClicks(p)?.let { out["clicks"] = it }
+        // the cell's tumbler lock in King's Ransom, while it is on screen
+        if (s["puzzle"] == "kings-ransom-lock") content.quest.kingsransom.KingsRansomListeners.lockClicks(p)?.let { out["clicks"] = it }
         // the torn page of The Slug Menace: the control that brings the next fragment home
         if (s["puzzle"] == "slug-page") content.quest.slugmenace.FragmentPuzzle.puzzleClicks(p)?.let { out["clicks"] = it }
         // where Bob the cat wanders today in A Tail of Two Cats: his live tile is the step's target, for travel to walk to
