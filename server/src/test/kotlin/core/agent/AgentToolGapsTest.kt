@@ -206,6 +206,23 @@ class AgentToolGapsTest {
         }
     }
 
+    /** An object that changes is cast on as the client names it, by the map's own id and not by the form it shows: the
+     *  carved tile under the Black Knights' Fortress (While Guthix Sleeps) took no spell from an AI. */
+    @Test fun aSpellIsCastOnAnObjectThatChanges() {
+        val at = content.quest.whileguthixsleeps.W.BKF_BASEMENT_TILE
+        agent("gaptile").use { p ->
+            p.location = at.transform(-1, 0, 0); TestUtils.advanceTicks(1, false)
+            content.quest.whileguthixsleeps.WgsWorld().startup()
+            val tile = core.game.world.map.RegionManager.getObject(at)!!
+            val shown = tile.getChild(p)
+            assertTrue(shown.id != tile.id, "${tile.id} changes")
+            var cast: Any? = null
+            content.skill.magic.SpellListeners.add(content.skill.magic.Modern.CHARGE_WATER_ORB, content.skill.magic.SpellListener.OBJECT, intArrayOf(shown.id), "modern", 3) { _, node -> cast = node }
+            call("cast_spell", "gaptile", "spell" to "Charge Water Orb", "target" to shown.name)
+            assertEquals(tile, cast)
+        }
+    }
+
     /** Charge Water Orb found no "Obelisk of Water" beside it: the obelisk has no menu option, and the
      *  spell's object lookup took only things with one. */
     @Test fun aChargeOrbSpellIsCastOnItsObelisk() {
