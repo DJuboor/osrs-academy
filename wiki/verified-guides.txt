@@ -5,9 +5,17 @@ A Tail of Two Cats
 All Fired Up
 Animal Magnetism
 Big Chompy Bird Hunting
+
+#   mark, and where to stand for that is a choice made against moving villagers.
+#   ticks (2 s at 100 ms), shorter than the runner's turn between prods; presets are left as they are.
+# Guides that stop at a step for a reason that is not the guide's, the runner's, staging's or a tool's:
+# Sheep Herder: herd-red stops on the dev world's tick speed alone. A prodded sheep heads home after Scaling.waits(20)
+# The Feud: blackjack is a judgement step. Knock-Out is refused while any other villager within 6 tiles can see the
+Another Slice of H.A.M.
 Biohazard
 Black Knights' Fortress
 Cabin Fever
+Catapult Construction
 Clock Tower
 Cook's Assistant
 Creature of Fenkenstrain
@@ -15,13 +23,16 @@ Death Plateau
 Demon Slayer
 Devious Minds
 Doric's Quest
+Dragon Slayer
 Drill Demon
 Druidic Ritual
 Dwarf Cannon
 Eadgar's Ruse
 Eagles' Peak
 Elemental Workshop I
+Enlightened Journey
 Ernest the Chicken
+Fairytale I - Growing Pains
 Fight Arena
 Fishing Contest
 Gertrude's Cat
@@ -29,6 +40,7 @@ Goblin Diplomacy
 Grim Tales
 Haunted Mine
 Hazeel Cult
+Heroes' Quest
 Horror from the Deep
 Imp Catcher
 In Pyre Need
@@ -37,6 +49,7 @@ King's Ransom
 Lost City
 Lumbridge Diary (Beginner)
 Making History
+Meeting History
 Merlin's Crystal
 Monk's Friend
 Murder Mystery
@@ -51,6 +64,7 @@ Regicide
 Rogue Trader
 Romeo & Juliet
 Roving Elves
+Rum Deal
 Rune Mysteries
 Scorpion Catcher
 Sea Slug
@@ -64,6 +78,8 @@ Tears of Guthix
 The Dig Site
 The Eyes of Glouphrie
 The General's Shadow
+The Giant Dwarf
+The Golem
 The Grand Tree
 The Hand in the Sand
 The Knight's Sword
@@ -74,27 +90,13 @@ Throne of Miscellania
 Tower of Life
 Tree Gnome Village
 Tribal Totem
+Troll Romance
 Troll Stronghold
 Vampire Slayer
+Wanted!
 Waterfall Quest
 What Lies Below
-Witch's Potion
-
-# Guides that stop at a step for a reason that is not the guide's, the runner's, staging's or a tool's:
-# Sheep Herder: herd-red stops on the dev world's tick speed alone. A prodded sheep heads home after Scaling.waits(20)
-#   ticks (2 s at 100 ms), shorter than the runner's turn between prods; presets are left as they are.
-# The Feud: blackjack is a judgement step. Knock-Out is refused while any other villager within 6 tiles can see the
-#   mark, and where to stand for that is a choice made against moving villagers.
-Zogre Flesh Eaters
-Rum Deal
-Another Slice of H.A.M.
-The Giant Dwarf
-Dragon Slayer
-Wolf Whistle
 Witch's House
-Troll Romance
-The Golem
-Fairytale I - Growing Pains
-Heroes' Quest
-Meeting History
-Wanted!
+Witch's Potion
+Wolf Whistle
+Zogre Flesh Eaters
