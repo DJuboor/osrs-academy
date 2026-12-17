@@ -82,7 +82,7 @@ class Broken(private val name: String) {
     /** [what] is wrong (the kind counted) at [where]. */
     fun add(what: String, where: String) {
         counts.merge(what, 1, Int::plus)
-        found.getOrPut(what) { ArrayList() }.let { if (it.size < 6) it += where }
+        found.getOrPut(what) { ArrayList() }.let { if (it.size < if (Sweep.full == 1) 400 else 6) it += where }
     }
     fun check(ok: Boolean, what: String, where: () -> String) { if (!ok) add(what, where()) }
 
