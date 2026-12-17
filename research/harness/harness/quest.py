@@ -539,7 +539,7 @@ class QuestRun:
             r = self.withdraw(args["item"], args["amount"]) if tool == "bank_withdraw" else self.do(tool, **args)
             other = OTHER_OPTIONS.search(str(r.get("error", "")))
             if other and tool == "interact":  # a cupboard someone left open, or one still shut: the click that is there
-                have, want = [o.strip() for o in other[2].split(",")], str(args.get("option"))
+                have, want = [o.strip() for o in other[2].split(",") if o.strip() != "Close"], str(args.get("option"))
                 if want == "Search" and "Open" in have:
                     self.s.call("interact", **{**args, "option": "Open"})
                     r = self.do(tool, **args)

@@ -252,8 +252,9 @@ def nearest(rows: list[dict[str, Any]], name: str) -> dict[str, Any] | None:
 
 
 def page_turn(box: Any) -> Call | None:
-    """The next-page press for a book left open: a book's last page is what moves a quest on, not opening it."""
-    screen = box.get("interface") if isinstance(box, dict) else None
+    """The next-page press for a book left open: a book's last page is what moves a quest on, not opening it. None while
+    the page has something to say or ask: a turn would lose it."""
+    screen = box.get("interface") if isinstance(box, dict) and not (box.get("canContinue") or box.get("options")) else None
     return ("press_button", {"interface": screen, "component": BOOK_NEXT[screen]}) if screen in BOOK_NEXT else None
 
 
@@ -313,10 +314,8 @@ def judge(before: str, after: dict[str, Any], expect: bool | None, attempts: int
     is a step's own budget for repeating until it holds (rake until 75% support), over REPEATS_EXPECTED."""
     if after.get("state") == "done" or step_key(after) != before:
         return "pass", ""
-    if expect is True and attempts >= 2:
-        return "fail", "the step's expect holds but quest_helper still shows this step"
     if attempts >= ((repeat or REPEATS_EXPECTED) if expect is False else REPEATS):
-        return "fail", f"the step did not change after {attempts} attempts"
+        return "fail", "the step's expect holds but quest_helper still shows this step" if expect else f"the step did not change after {attempts} attempts"
     return "again", ""
 
 

@@ -100,7 +100,8 @@ def test_the_judge():
     assert steps.judge(before, helper(10, "wheat"), None, steps.REPEATS)[0] == "fail"
     assert steps.judge(before, helper(10, "wheat"), False, steps.REPEATS) == ("again", "")  # expect says: not finished yet
     assert steps.judge(before, helper(10, "wheat"), False, steps.REPEATS_EXPECTED)[0] == "fail"
-    assert "expect holds" in steps.judge(before, helper(10, "wheat"), True, 2)[1]
+    assert steps.judge(before, helper(10, "wheat"), True, 2) == ("again", "")  # an expect can hold from the start: the guide decides
+    assert "expect holds" in steps.judge(before, helper(10, "wheat"), True, steps.REPEATS)[1]
     # a step written to repeat until its expect holds (rake until 75% support) has its own budget, not 15 attempts
     assert steps.judge(before, helper(10, "wheat"), False, steps.REPEATS_EXPECTED, repeat=150) == ("again", "")
     assert steps.judge(before, helper(10, "wheat"), False, 150, repeat=150)[0] == "fail"
@@ -252,6 +253,8 @@ def test_an_account_name_starts_with_the_runs_prefix_and_fits():
 def test_a_book_left_open_is_paged_by_its_next_button():
     assert steps.page_turn({"interface": 49}) == ("press_button", {"interface": 49, "component": 53})
     assert steps.page_turn({"interface": 501}) is None and steps.page_turn(None) is None
+    # the last page asks whether to tear it out: that is answered, not turned past
+    assert steps.page_turn({"interface": 49, "text": "As you finish reading the book...", "canContinue": True}) is None
     assert steps.turns_page({"interface": 49, "component": 53}) and not steps.turns_page({"interface": 49, "component": 51}) and not steps.turns_page({"tile": {"x": 1, "y": 2}})
 
 
