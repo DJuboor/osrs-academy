@@ -466,15 +466,16 @@ class DungeonPuzzlesTest {
                 }
             }
             val steps = generateSequence(goal) { prev.getValue(it)?.first }.toList().reversed().drop(1).map { prev.getValue(it)!! }
+            // the last block is coloured first: its last step on to its recess solves the room
+            fun colour() { p.inventory.add(Item(Dg.obj634(ColouredRecess.VIALS[b]))); puzzle.colour(p, n, b) }
+            if (b == 3) { assertTrue(steps.isNotEmpty()); colour() }
             for ((_, stand, push) in steps) {
                 p.location = at(stand.first, stand.second)
                 puzzle.move(p, n, push)
                 TestUtils.advanceTicks(2, false)
             }
             assertEquals(at(goal.first, goal.second), n.location, "block $b never reached its recess")
-            tryDoor(p, d, room, side); assertFalse(beyond in d.map.opened)
-            p.inventory.add(Item(Dg.obj634(ColouredRecess.VIALS[b])))
-            puzzle.colour(p, n, b)
+            if (b < 3) { tryDoor(p, d, room, side); assertFalse(beyond in d.map.opened); colour() }
             assertEquals(b, puzzle.colour[b])
         }
         assertTrue(puzzle.solved)
