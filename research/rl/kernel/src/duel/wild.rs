@@ -609,9 +609,6 @@ impl Fight {
         self.observe(i, step_ticks, &mut row[..super::ROW]);
         row.copy_within(super::PRIV_AT..super::ROW, MACRO + COLS); // the privileged block after the wild entry, duel_macro's venge and clicks entries left out
         let o = 1 - i;
-        // the step's swings met by the right prayer: Wild never calls Duel.watch, so these are the whole fight's (bounty's)
-        row[384 + 47] = (self.p[o].tally[7] > 0) as i32 as f32;
-        row[384 + 48] = (self.p[i].tally[7] > 0) as i32 as f32;
         let g = self.wd();
         let (me, them) = (at(self, i), at(self, o));
         let live = self.wd_live(i);
@@ -758,6 +755,7 @@ impl Fight {
             p.steps += 1;
             p.ticks += 1;
         }
+        self.watch(i);
         for q in 0..2 {
             if self.wd().victim < 0 && self.wd_dying(q) && self.in_wild(q) {
                 let (lost, kit) = (self.at_risk(q), self.wild_carried(q));
@@ -793,9 +791,8 @@ impl Fight {
         out.terminated = over;
         out.truncated = !over && p.ticks >= BUDGET;
         p.done = out.terminated || out.truncated;
-        out.info[0] = p.ev_dealt as f32;
-        out.info[1] = p.ev_taken as f32;
-        (p.ev_dealt, p.ev_taken) = (0, 0);
+        out.info[0] = p.dealt as f32;
+        out.info[1] = p.taken as f32;
         out.info[2] = b(over && v >= 0 && v as usize != i) as f32;
         out.info[3] = b(over && v as i32 == i as i32) as f32;
         out.info[4] = b(over && v < 0 && x as i32 == i as i32) as f32;

@@ -914,21 +914,16 @@ impl Fight {
         }
     }
 
-    /// Env.settleDuel: the step's outcome for side i (Duel.watch, Duel.outcome, DuelMacro.shape).
-    pub fn settle(&mut self, i: usize) -> Out {
+    /// Duel.watch for side i at its step's end, once its focus is settled: the damage it dealt and took in the step and
+    /// over the fight, what its opponent (a minigame's focus) did in it.
+    pub(crate) fn watch(&mut self, i: usize) {
         let tick = self.tick;
-        let (o_snap, o_swing, o_dead, o_frozen) = { let o = &self.p[self.foe(i)]; let ob = &o.build; ((o.food(ob), o.all_doses(ob), o.weapon()), o.swing, o.dead, o.frozen_ticks(tick)) };
-        let sign = |s: &Swing, right: bool| (if (s.prayer == s.style) == right { 1.0 } else { -1.0 }) * s.speed as f64 / 5.0;
-        // DuelMacro.shape's first term: the opponent's swings since this side's last step (which `since` still names)
-        let protected = { let (o, since) = (&self.p[self.foe(i)], self.p[i].since); o.log[..o.nlog.min(16)].iter().rev().filter(|s| s.tick >= since).map(|s| sign(s, true)).sum::<f64>() as f32 };
+        let (o_snap, o_swing) = { let o = &self.p[self.foe(i)]; let ob = &o.build; ((o.food(ob), o.all_doses(ob), o.weapon()), o.swing) };
         let p = &mut self.p[i];
-        p.steps += 1;
-        p.ticks += 1;
         (p.dealt, p.taken) = (p.ev_dealt, p.ev_taken);
         p.dealt_total += p.dealt;
         p.taken_total += p.taken;
         (p.ev_dealt, p.ev_taken) = (0, 0);
-        // Duel.watch
         p.opp_swing = o_swing.filter(|s| s.tick >= p.since);
         p.last = p.since;
         p.since = tick;
@@ -936,6 +931,19 @@ impl Fight {
         p.opp_drank = (p.last_opp.1 - o_snap.1).max(0);
         p.opp_switched = (p.last_opp.2 != o_snap.2) as i32;
         p.last_opp = o_snap;
+    }
+
+    /// Env.settleDuel: the step's outcome for side i (Duel.watch, Duel.outcome, DuelMacro.shape).
+    pub fn settle(&mut self, i: usize) -> Out {
+        let tick = self.tick;
+        let (o_dead, o_frozen) = { let o = &self.p[self.foe(i)]; (o.dead, o.frozen_ticks(tick)) };
+        let sign = |s: &Swing, right: bool| (if (s.prayer == s.style) == right { 1.0 } else { -1.0 }) * s.speed as f64 / 5.0;
+        // DuelMacro.shape's first term: the opponent's swings since this side's last step (which `since` still names)
+        let protected = { let (o, since) = (&self.p[self.foe(i)], self.p[i].since); o.log[..o.nlog.min(16)].iter().rev().filter(|s| s.tick >= since).map(|s| sign(s, true)).sum::<f64>() as f32 };
+        self.watch(i);
+        let p = &mut self.p[i];
+        p.steps += 1;
+        p.ticks += 1;
         (p.seen, p.nseen) = (p.hits, p.nhits);
         p.nhits = 0;
         let mut out = Out::default();

@@ -618,7 +618,7 @@ object Duel {
     @JvmStatic fun swung(e: Entity, v: Entity?, state: core.game.node.entity.combat.BattleState) {
         if (e !is Player || v !is Player || partner(e) !== v) return
         val sw = e.getAttribute<Swing?>(SWING, null)?.takeIf { it.tick == GameWorld.ticks } ?: return
-        sw.damage = state.totalDamage; sw.max = maxOf(0, state.maximumHit)
+        sw.damage = state.totalDamage; sw.max = state.spell?.getMaximumImpact(e, v, state) ?: maxOf(0, state.maximumHit) // a spell's most is its own: the magic swing puts it on no state of the attacker's
     }
 
     /** The damage of [p]'s hits on its way to its partner, still to land. */
@@ -794,8 +794,10 @@ object Duel {
         }
     }
 
-    /** Counts what the step showed of the opponent: food eaten, potions drunk, a weapon changed, an attack begun. */
-    fun watch(p: Player, s: Side) {
+    /** [p]'s step's end, once its partner is settled: counts the damage it [dealt] and has [taken] in the step and over the
+     *  fight, and what the step showed of the opponent: food eaten, potions drunk, a weapon changed, an attack begun. */
+    fun watch(p: Player, s: Side, dealt: Int, taken: Int) {
+        s.dealt = dealt; s.taken = taken; s.dealtTotal += dealt; s.takenTotal += taken
         val o = partner(p) ?: return
         s.oppSwing = o.getAttribute<Swing?>(SWING, null)?.takeIf { it.tick >= s.since }; s.last = s.since; s.since = GameWorld.ticks
         val now = snap(o, s.opp); val was = s.lastOpp

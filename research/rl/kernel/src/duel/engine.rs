@@ -1392,6 +1392,7 @@ impl Fight {
                 }
             }
             let top = magic_max(sp.base);
+            max = sp.base; // Duel.swung: the spell's most
             est[0] = if self.chance(i, 1.0) { self.r.random(top) } else { -1 };
             // a burst's or barrage's other targets in the 3x3 about the victim, in a multi-combat zone (BloodSpells, IceSpells.getTargets)
             if (self.pit.is_some() || self.cw.is_some() || self.cl.is_some()) && matches!(sp.kind, 6 | 8) {

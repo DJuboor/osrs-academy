@@ -376,6 +376,7 @@ object Wild {
         val info = linkedMapOf<String, Any?>("did" to did, "steps" to e.steps, "ticks" to e.ticks, "dealt" to dealt, "taken" to taken, "events" to kinds)
         val s = sides[e]
         if (p == null || s == null || ds == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
+        Duel.watch(p, ds, dealt, taken)
         for (q in listOf(s.a, s.b)) if (s.victim == null && s.fell < 0 && dying(q) && inWild(q)) { s.victim = q; s.fell = GameWorld.ticks; s.lost = atRisk(q); s.kit = carried(q) }
         if (s.victim == null && s.exited == null) for (q in listOf(s.a, s.b)) if (s.exited == null && !inWild(q) && !dying(q)) s.exited = q
         val v = s.victim
