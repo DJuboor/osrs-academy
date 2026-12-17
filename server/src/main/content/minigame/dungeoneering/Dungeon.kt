@@ -108,19 +108,20 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         if (players.isEmpty()) content.boss.release(map.regions.map { it.id })
     }
 
-    private val keyTiles = HashMap<Int, Location>()
+    private val keyTiles = HashMap<Int, List<Location>>()
 
     /**
-     * Where [room]'s key lies: the open tile nearest its middle, as some rooms have a wall or a table there, that
-     * the door the party comes in by leads to: a puzzle's frame, statues or pit can shut the middle off. Chosen
-     * once, with the room and its puzzle built.
+     * Where [room]'s key lies, or its [n]th from 0, each on a tile of its own: the open tiles nearest its middle, as some rooms
+     * have a wall or a table there, that the door the party comes in by leads to: a puzzle's frame, statues or pit can shut the
+     * middle off. Chosen once, with the room and its puzzle built.
      */
-    fun keyTile(room: Int): Location = keyTiles.getOrPut(room) {
+    fun keyTile(room: Int, n: Int = 0): Location = keyTiles.getOrPut(room) {
         val wayIn = layout.parent[room].takeIf { it >= 0 }?.let { parent -> Side.values().firstOrNull { layout.neighbour(room, it) == parent } }
-            ?: return@getOrPut openTile(room, 7, 8)
+            ?: return@getOrPut nearest(room, 7, 8).filter { !Bosses.blocked(it) }
         val from = front(room, wayIn)
-        nearest(room, 7, 8).firstOrNull { l -> !Bosses.blocked(l) && Pathfinder.find(from, l).let { it.isSuccessful && !it.isMoveNear } } ?: openTile(room, 7, 8)
-    }
+        val keys = layout.doors.values.count { it is Door.Key && it.keyRoom == room }.coerceAtLeast(1)
+        nearest(room, 7, 8).asSequence().filter { l -> !Bosses.blocked(l) && Pathfinder.find(from, l).let { it.isSuccessful && !it.isMoveNear } }.take(keys).toList()
+    }.let { it.getOrNull(n) ?: it.firstOrNull() } ?: openTile(room, 7, 8)
 
     /** [room]'s tiles inside its walls, nearest template tile ([x], [y]) first. */
     private fun nearest(room: Int, x: Int, y: Int): List<Location> =
@@ -158,8 +159,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         resources.place(room)
         if (layout.role[room] == RoomRole.PUZZLE) Puzzle.of(plan.getValue(room).template)?.make?.invoke(this, room)?.let { puzzles[room] = it; it.start() }
         // a key lies in the room it was made for, until picked up (it does not fade); placed with the puzzle standing
-        for (d in layout.doors.values) if (d is Door.Key && d.keyRoom == room)
-            DungeonDrops.place(d.obj, 1, keyTile(room))
+        layout.doors.values.filterIsInstance<Door.Key>().filter { it.keyRoom == room }.forEachIndexed { i, d -> DungeonDrops.place(d.obj, 1, keyTile(room, i)) }
         players.forEach { it.updateSceneGraph(false) }
         DungeonMapView.refresh(this)
     }

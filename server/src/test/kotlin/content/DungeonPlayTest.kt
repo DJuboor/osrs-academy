@@ -298,6 +298,22 @@ class DungeonPlayTest {
         assertTrue(doors > 0, "no inner door tried")
     }
 
+    /** The wiki's Rooms page, July 2010 and February 2012: "One or two keys" a room; each lies on its own tile, where it can be walked to. */
+    @Test fun a_rooms_keys_are_two_at_most_and_lie_apart() {
+        val rules = Floors.rules(DungeonSettings(20, 6, DungeonSize.LARGE, 3)) { 99 }
+        val piled = (1L..300L).count { seed -> DungeonGenerator.generate(rules, seed).doors.values.filterIsInstance<Door.Key>().groupingBy { it.keyRoom }.eachCount().values.any { it > 2 } }
+        assertTrue(piled < 75, "$piled floors of 300 pile three keys in a room") // a third goes where every room in reach has two
+        var pairs = 0
+        for (seed in 1L..40L) with("keys-$seed", DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), 60, seed) { _, d ->
+            for ((room, keys) in d.layout.doors.values.filterIsInstance<Door.Key>().groupBy { it.keyRoom }) if (keys.size > 1 && pairs < 8) {
+                d.open(room)
+                val at = lying(d, room).filter { i -> keys.any { it.obj == i.id } }.map { it.location }
+                assertEquals(keys.size, at.distinct().size, "seed $seed: keys on one tile"); pairs++
+            }
+        }
+        assertTrue(pairs > 0, "no room with two keys")
+    }
+
     /** A floor deeper, bigger, more complex or better done is worth more, and a death or a floor left less; tokens follow. */
     @Test fun a_floors_worth_rises_with_what_was_done() {
         val base = FloorResult(20, 10, false, DungeonSize.MEDIUM, 4, 2, 2, 1.0, 0.5, 0.5, 1, true)
