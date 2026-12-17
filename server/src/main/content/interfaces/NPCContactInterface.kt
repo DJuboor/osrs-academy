@@ -48,7 +48,8 @@ class NPCContactInterface : InterfaceListener {
             NPCs.HONEST_JIMMY_4362, // Trouble Brewing
             NPCs.LANTHUS_1526, // Castle Wars
             NPCs.MURPHY_464 -> false // Hook up after !2361 is merged.
-            NPCs.CYRISUS_432 -> content.quest.dreammentor.DreamContact.canContact(player) // academy: Dream Mentor is built
+            NPCs.CYRISUS_432 -> content.quest.dreammentor.DreamContact.canContact(player) || // academy: Dream Mentor is built
+                content.quest.whileguthixsleeps.WgsTalk.recruitsCyrisus(player) // academy: and While Guthix Sleeps recruits him by the spell alone
 
             // Add NPC Contact unlock checks here.
             NPCs.BERT_3108 -> BertNPCContactDialogueFile.canContact(player)

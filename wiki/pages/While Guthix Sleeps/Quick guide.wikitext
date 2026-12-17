@@ -37,7 +37,8 @@ The steps follow the player's actual state: each applies when its condition hold
     "items": [
       {
         "item": "Coins",
-        "count": 500
+        "count": 600,
+        "note": "500 for the launderer, the rest for ships and the cart to Shilo Village"
       },
       {
         "item": "Sapphire lantern",
@@ -2538,7 +2539,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "recruit-duradel",
-      "text": "Ask Duradel upstairs in Shilo Village to join: tell them about Lucien.",
+      "text": "Ask Duradel upstairs in Shilo Village to join: tell them about Lucien. Hajedy's cart in Brimhaven goes there for 10 coins.",
       "when": {
         "stage": 21,
         "attribute": {
@@ -2562,7 +2563,14 @@ The steps follow the player's actual state: each applies when its condition hold
         "attribute": {
           "/save:wgs:recruit-duradel": 1
         }
-      }
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 10
+        }
+      ]
     },
     {
       "id": "lunar-book",
