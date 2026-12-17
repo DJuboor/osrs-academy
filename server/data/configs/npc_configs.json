@@ -108394,7 +108394,8 @@
     "defence_animation": "7936",
     "death_animation": "12294",
     "respawn_delay": "0",
-    "projectile": "1488"
+    "projectile": "1488",
+    "prj_height": "0"
   },
   {
     "id": "10900",
@@ -108415,7 +108416,8 @@
     "defence_animation": "7936",
     "death_animation": "12294",
     "respawn_delay": "0",
-    "projectile": "1488"
+    "projectile": "1488",
+    "prj_height": "0"
   },
   {
     "id": "10901",
@@ -108436,7 +108438,8 @@
     "defence_animation": "7936",
     "death_animation": "12294",
     "respawn_delay": "0",
-    "projectile": "1488"
+    "projectile": "1488",
+    "prj_height": "0"
   },
   {
     "id": "10902",
@@ -108457,7 +108460,8 @@
     "defence_animation": "7936",
     "death_animation": "12294",
     "respawn_delay": "0",
-    "projectile": "1488"
+    "projectile": "1488",
+    "prj_height": "0"
   },
   {
     "id": "10903",
@@ -108478,7 +108482,8 @@
     "defence_animation": "7936",
     "death_animation": "12294",
     "respawn_delay": "0",
-    "projectile": "1488"
+    "projectile": "1488",
+    "prj_height": "0"
   },
   {
     "id": "10904",
@@ -108499,7 +108504,8 @@
     "defence_animation": "7936",
     "death_animation": "12294",
     "respawn_delay": "0",
-    "projectile": "1488"
+    "projectile": "1488",
+    "prj_height": "0"
   },
   {
     "id": "10905",
@@ -108520,7 +108526,8 @@
     "defence_animation": "7936",
     "death_animation": "12294",
     "respawn_delay": "0",
-    "projectile": "1488"
+    "projectile": "1488",
+    "prj_height": "0"
   },
   {
     "id": "10906",
@@ -108541,7 +108548,8 @@
     "defence_animation": "7936",
     "death_animation": "12294",
     "respawn_delay": "0",
-    "projectile": "1488"
+    "projectile": "1488",
+    "prj_height": "0"
   },
   {
     "id": "10907",
@@ -108562,7 +108570,8 @@
     "defence_animation": "7936",
     "death_animation": "12294",
     "respawn_delay": "0",
-    "projectile": "1488"
+    "projectile": "1488",
+    "prj_height": "0"
   },
   {
     "id": "10918",

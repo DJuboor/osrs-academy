@@ -85,4 +85,11 @@ class DungeonPlayTest {
         assertTrue(p.properties.combatPulse.isAttacking, "in its room it is fought back")
         m.clear()
     }
+
+    /** 601's spit (spot 1488) is modelled 30 to 95 units off the ground already: the usual start height drew it over the hydra's head. */
+    @Test fun a_hydra_spits_from_its_own_head() {
+        val hydras = Monsters.byName.getValue("Hydra")
+        assertTrue(hydras.size > 5)
+        for ((id, _) in hydras) assertEquals(0, NPCDefinition.forId(id).getConfiguration<Int>(core.game.system.config.NPCConfigParser.PROJECTILE_HEIGHT, 42), "hydra $id")
+    }
 }
