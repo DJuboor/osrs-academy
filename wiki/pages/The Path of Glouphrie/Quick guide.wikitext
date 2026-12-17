@@ -186,7 +186,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "monoliths",
-      "text": "In the storeroom: push the south monolith north once and open the chest for discs; push the south-west monolith north and the north-west one east, open the north chest for discs and the small chest for a key to a chest and Yewnock's notes; push the small monolith south and the north-west one west, open the mahogany chest for the strongroom key; push the south-east monolith west and open the east chest for the last discs.",
+      "text": "In the storeroom, push the big south-west monolith west once (stand on its east side), then the small monolith west once (from its east side): every chest can now be reached. Open the small chest for a key to a chest and Yewnock's notes, the mahogany chest for the strongroom key, and the three chests for discs. A stone pushed wrong? Crawl out through the tunnel and back in: they all stand as before.",
       "when": {
         "stage": [
           8,

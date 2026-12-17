@@ -3,17 +3,20 @@ package content
 import TestUtils
 import content.data.Quests
 import content.quest.pathofglouphrie.*
+import core.api.getScenery
 import core.api.getVarbit
 import core.api.isQuestComplete
 import core.api.startQuest
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.path.Pathfinder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -44,6 +47,29 @@ class PathOfGlouphrieTest {
             assertTrue(startQuest(p, Quests.THE_PATH_OF_GLOUPHRIE))
             assertEquals(PathOfGlouphrie.STARTED, PathOfGlouphrie.stage(p))
             assertEquals(PathOfGlouphrie.STARTED, getVarbit(p, PathOfGlouphrie.VARBIT))
+        }
+    }
+
+    @Test
+    fun the_helpers_pushes_open_the_storeroom_and_leave_the_singing_bowl_free() {
+        TestUtils.getMockPlayer("pog-stones").use { p ->
+            PathOfGlouphrieListeners.enterStoreroom(p)
+            TestUtils.advanceTicks(3, false)
+            fun tile(v: Any?) = (v as List<*>).map { it as Int }.let { (x, y, z) -> Location(x, y, z) }
+            val stones = core.api.getAttribute<List<NPC>>(p, PathOfGlouphrieListeners.ATTR_MONOLITHS, emptyList())
+            val clicks = PathOfGlouphrieListeners.monolithClicks(p)!!
+            core.game.world.map.RegionManager.forId(stones.first().location.regionId).flagActive() // its stones move only while somebody is there
+            for (c in clicks.filter { it["action"] == "push" }) {
+                p.location = tile(c["from"])
+                assertTrue(PathOfGlouphrieListeners.push(p, stones.single { it.location == tile(c["tile"]) }), "$c")
+                TestUtils.advanceTicks(3, false)
+                assertTrue(stones.any { it.location == tile(c["tile"]).transform(-1, 0, 0) }, "$c moved")
+            }
+            fun reached(id: Int, at: Location) = !Pathfinder.find(p.location, getScenery(at)!!.also { assertEquals(id, it.id) }).isMoveNear
+            for (c in clicks.filter { it["action"] == "open" }) assertTrue(reached(c["object"] as Int, tile(c["tile"])), "$c")
+            val bowl = tile(clicks.first()["tile"]).transform(6, 3, 0)
+            assertTrue(reached(PathOfGlouphrieListeners.BOWL, bowl), "the singing bowl")
+            PathOfGlouphrieListeners.leaveStoreroom(p, false)
         }
     }
 

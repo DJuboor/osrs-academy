@@ -161,7 +161,7 @@ class PathOfGlouphrieListeners : InteractionListener {
             return (0 until s).flatMap { dx -> (0 until s).map { dy -> at.transform(dx, dy, 0) } }
         }
 
-        private fun clip(npc: NPC, on: Boolean) = tiles(npc).forEach {
+        private fun clip(npc: NPC, on: Boolean, at: Location = npc.location) = tiles(npc, at).forEach {
             if (on) RegionManager.addClippingFlag(it, false, SOLID) else RegionManager.removeClippingFlag(it, false, SOLID)
         }
 
@@ -187,27 +187,27 @@ class PathOfGlouphrieListeners : InteractionListener {
             }
             animate(player, Animation(3065))
             npc.properties.teleportLocation = dest
-            runTask(npc, 1) { clip(npc, true) }
+            clip(npc, true, dest)
             return true
         }
 
-        /** The pushes that open the storeroom from its starting layout, for quest_helper (the OSRS helper's order). */
+        /**
+         * What opens the storeroom from its starting layout, for quest_helper: two pushes, each from the tile named (pushed
+         * the wrong way, the small stone ends up before the singing bowl), and every chest, the strongroom's door and the
+         * bowl can be reached.
+         */
         fun monolithClicks(player: Player): List<Map<String, Any>>? {
             val st = PathOfGlouphrie.stage(player)
             if (st < IN_STOREROOM || st >= STRONGROOM) return null
             val base = getAttribute<Location?>(player, ATTR_BASE, null) ?: return null
             fun at(x: Int, y: Int) = listOf(base.x + x, base.y + y, 0)
             return listOf(
-                mapOf("action" to "push", "npc" to BIG, "tile" to at(37, 21), "direction" to "north", "times" to 1),
-                mapOf("action" to "open", "object" to CHEST, "tile" to at(39, 25)),
-                mapOf("action" to "push", "npc" to BIG, "tile" to at(35, 29), "direction" to "north", "times" to 1),
-                mapOf("action" to "push", "npc" to BIG, "tile" to at(35, 33), "direction" to "east", "times" to 1),
-                mapOf("action" to "open", "object" to CHEST, "tile" to at(36, 38)),
+                mapOf("action" to "push", "npc" to BIG, "tile" to at(35, 29), "direction" to "west", "times" to 1, "from" to at(37, 29)),
+                mapOf("action" to "push", "npc" to SMALL, "tile" to at(39, 33), "direction" to "west", "times" to 1, "from" to at(40, 33)),
                 mapOf("action" to "open", "object" to SMALL_CHEST, "tile" to at(33, 37)),
-                mapOf("action" to "push", "npc" to SMALL, "tile" to at(39, 33), "direction" to "south", "times" to 1),
-                mapOf("action" to "push", "npc" to BIG, "tile" to at(36, 33), "direction" to "west", "times" to 1),
                 mapOf("action" to "open", "object" to MAHOGANY, "tile" to at(37, 34)),
-                mapOf("action" to "push", "npc" to BIG, "tile" to at(39, 29), "direction" to "west", "times" to 1),
+                mapOf("action" to "open", "object" to CHEST, "tile" to at(39, 25)),
+                mapOf("action" to "open", "object" to CHEST, "tile" to at(36, 38)),
                 mapOf("action" to "open", "object" to CHEST, "tile" to at(41, 29)),
                 mapOf("action" to "open", "object" to STRONG_DOOR, "tile" to at(30, 31)),
             )
