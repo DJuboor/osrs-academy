@@ -445,8 +445,8 @@ up_services() {
     [ "$id" = "$lastr" ] || rl="academy-rl ${id:7:12}"
     rl_runs   # the checkpoints those servers load, wherever this host lacks one
   fi
-  if cfg services-env | grep -qE '^COMPOSE_PROFILES=.*(residents|copilot)'; then
-    published agents || { echo "up: the residents and the co-pilot need academy-agents on $host: just research publish agents"; exit 1; }
+  if cfg services-env | grep -qE '^COMPOSE_PROFILES=.*(residents|copilot|discord-player)'; then
+    published agents || { echo "up: the residents, the co-pilot and the Discord player need academy-agents on $host: just research publish agents"; exit 1; }
     id=$(image_id agents); lasta=$(on "cat $data/services.agents.id 2>/dev/null" || true)
     [ "$id" = "$lasta" ] || agents="academy-agents ${id:7:12}"
   fi
@@ -470,13 +470,15 @@ up_services() {
   fi
   echo "up: services on academy:$sha (moved:${wiki:+ the wiki ($wiki)}${agents:+ the agents ($agents)}${viewer:+ the viewer ($viewer)}${web:+ the website ($web)}${rl:+ the RL servers ($rl)}${conf:+ $conf})"
   if cfg services-env | grep -q '^COMPOSE_PROFILES=.*residents'; then uv run -q --script deploy/residents.py sync; fi
-  { cfg services-env; echo "DATA_DIR=$data"; echo "HOST_GID=$(on 'id -g' < /dev/null)"; echo "RL_TREE=$(basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"; } | put "$b/services.env"
+  { cfg services-env; echo "DATA_DIR=$data"; echo "HOST_GID=$(on 'id -g' < /dev/null)"; echo "HOST_UID=$(on 'id -u' < /dev/null)"; echo "RL_TREE=$(basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"; } | put "$b/services.env"
   cfg wiki-worlds | put "$b/wiki-worlds.json"
   cfg web-config | put "$b/web-config.json"
   cfg caddyfile | put "$b/Caddyfile"   # the TLS proxy's sites (config.yaml's domain; empty without one)
   # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py), the monitor's status file's and the host agent's socket's, made here as the
   # ssh user's: Docker would make a missing one root's, and no ship could write to it
   on "mkdir -p $data/web/client $data/web/status $data/hostagent 2>/dev/null || true"
+  # the Discord player's own folder, its user's alone, for the same reason
+  if cfg services-env | grep -q '^DISCORD_PLAYER_'; then on "mkdir -p -m 700 $data/discordplayer"; fi
   local dc="docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"
   on "cd $b && (umask 077; rm -f .env.services; cat services.env $data/secrets.env > .env.services)"
   # each image that moved: built here, or with a registry pulled under the same name
@@ -487,7 +489,7 @@ up_services() {
   # the wiki and the website ask the worlds on this host by container name (config.py inside_url): on each one's network
   for w in $(cfg services-worlds); do for s in wiki web; do
     on "docker network connect academy-${w}_default academy-services-$s-1 2>/dev/null || true"   # already joined, or no such world yet
-  done; for s in rlseats rlfight rlarena ladderbots; do   # and rl_image's seat and fight servers, which the worlds ask by name (config.py), and the wall and the Bench bots, which ask their world
+  done; for s in rlseats rlfight rlarena ladderbots discorddoor; do   # and rl_image's seat and fight servers, which the worlds ask by name (config.py), and the wall, the Bench bots and the Discord player's door, which ask their world
     on "docker network connect academy-${w}_default $s 2>/dev/null || true"
   done; done
   on "docker restart academy-services-tls-1 >/dev/null 2>&1 || true"   # the TLS proxy reads its sites only as it starts

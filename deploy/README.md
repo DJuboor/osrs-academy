@@ -62,7 +62,7 @@ checkout never goes in; `just ship --help` prints the plan and ships nothing); a
 dev worlds (the harness, test clients, the RL services; no wiki, website, viewer or co-pilot), driven from any tree by
 `just dev <recipe>`. A clone's own `config.yaml` with players' worlds and no `config.aws.yaml` is what `just ship` targets.
 
-**The research half's images.** `academy-rl` (the RL services) and `academy-agents` (the residents and the co-pilot)
+**The research half's images.** `academy-rl` (the RL services) and `academy-agents` (the residents, the co-pilot and the Discord player)
 are published from `research/` by `just research publish <name>`, pinned by commit in `deploy/published.json`; `just up`
 runs the pinned image and restarts a service whose image changed. Without the pinned image or a registry (a clone of the
 public repository) both are built on the host from this tree.
@@ -201,6 +201,35 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
   a dev world's RL members play the policy the public host's do.
 - **A GPU host that trains** (no `rl_image`): `seats: {serve: true}` runs the seat server on the GPU from the host's copy
   of `research/rl/` (`just research rl push`); worlds on other machines reach it at 7840.
+
+---
+
+## 💬 The Discord player
+
+One character that the Discord server steers (`research/agents/agent/discord_player.py`): `!goal <text>` suggests, 👍 votes
+pick, Claude Haiku plays through the player's MCP, and code posts what the game says happened. A public host only.
+
+| To turn it on | |
+|---|---|
+| The Anthropic key | in a workspace of its own with a monthly spend limit, so the Console stops it too |
+| The bot | Message Content intent on; View, Send and Read History in the two channels. The staff channel is hidden from @everyone, or it does not start |
+| The account | made on the website with a random password, one character, no email and no link to another account |
+| Config | `discord_player: {character: <name>@express, channel: play-together, staff_channel: staff, daily: 2, hourly: 0.25, ceiling: 5}` |
+| Keys, on the host | `<data_dir>/discordplayer-keys/anthropic_key` and `discord_token`, each 0600, the folder 0700 |
+| The character's token | `docker exec -it discordplayer /app/.venv/bin/python -m agent.discord_player sign-in`, its code entered on the world's `/device` page; then `docker restart discordplayer` |
+| Start | `!resume` in the staff channel: it starts paused |
+
+Staff channel: `!pause`, `!resume`, `!skip`, `!budget <dollars>` (never above `ceiling`). `touch <data_dir>/discordplayer/stop`
+does what `!pause` does. Discord is polled every 10 seconds, so a command takes that long, then the action under way ends
+(at most about 40 seconds more).
+
+- **Contained**: the container has read-only code, no capability, capped memory, CPU and processes, and writes
+  `<data_dir>/discordplayer` alone. Its network has no route out: `discorddoor` passes TLS to api.anthropic.com and
+  discord.com and a pipe to the world, nothing else.
+- **Money**: each call's worst case is taken from the hour's and the day's limit before it is sent and settled from the API's
+  usage numbers, in `purse.json`. No Discord message calls the model.
+- **Its limits** (the day's Grand Exchange and giveaway caps, the queue, the cooldown) are `discord_player.limits` in
+  `research/agents/config.yaml`.
 
 ---
 
