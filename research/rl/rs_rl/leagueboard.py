@@ -410,7 +410,14 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
             rank += 1
             row["rank"] = rank
     return {"benchmark": "academy-league", "season": 1, **versions(tasks_dir), "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
-            "tasks": names, "seeds_sha256": seeds_hash, "releases": released(tasks_dir), "rows": ordered}
+            "tasks": names, "budgets": budgets(names), "seeds_sha256": seeds_hash, "releases": released(tasks_dir), "rows": ordered}
+
+
+def budgets(tasks: list[str]) -> dict[str, dict]:
+    """What a side chooses its fighters from in each of [tasks] that lets it (rs_rl.byok.BRACKETS), for the page's cards:
+    its characters, and each bracket's cash stack and total level."""
+    from .byok import BRACKETS
+    return {t: {"seats": g.ARENAS[t].team, "brackets": [list(b) for b in BRACKETS[t]]} for t in tasks if t in BRACKETS}
 
 
 def released(bench: pathlib.Path) -> dict[str, str]:
