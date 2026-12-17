@@ -44,6 +44,22 @@ class WhileGuthixSleepsTest {
         TestUtils.advanceTicks(4, false)
     }
 
+    /** Cyrisus joins by NPC Contact alone: the spell's window lists him while he is being recruited, Dream Mentor long done. */
+    @Test
+    fun cyrisus_answers_npc_contact_while_he_is_recruited() {
+        content.interfaces.NPCContactInterface().defineInterfaceListeners()
+        TestUtils.getMockPlayer("wgs-cyrisus").use { p ->
+            p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.DREAM_MENTOR), 100)
+            stage(p, Q.RECRUIT_ONE - 1)
+            core.game.interaction.InterfaceListeners.run(p, core.game.component.Component(429), 155, 32, -1, -1)
+            assertTrue(p.dialogueInterpreter.dialogue == null, "not before Idria asks")
+            stage(p, Q.RECRUIT_ONE)
+            core.game.interaction.InterfaceListeners.run(p, core.game.component.Component(429), 155, 32, -1, -1)
+            repeat(60) { if (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 2) }
+            assertEquals(1, Q.flag(p, "recruit-cyrisus"))
+        }
+    }
+
     @Test
     fun every_section_the_quest_names_is_in_the_transcripts() {
         val src = java.io.File("src/main/content/quest/whileguthixsleeps").listFiles()!!.joinToString("\n") { it.readText() }

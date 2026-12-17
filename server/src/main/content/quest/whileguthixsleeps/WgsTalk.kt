@@ -96,10 +96,14 @@ object WgsTalk : WgsHooks {
         return true
     }
 
+    /** Whether the player gathers the first four recruits, Cyrisus among them: NPC Contact's window lists him then. */
+    @JvmStatic
+    fun recruitsCyrisus(player: Player) = Q.stage(player) == Q.RECRUIT_ONE
+
     /** NPC Contact: Cyrisus can only be recruited this way; the slayer masters answer it as in person. */
     @JvmStatic
     fun contact(player: Player, id: Int): Boolean {
-        if (id == 432 && Q.stage(player) == Q.RECRUIT_ONE) {
+        if (id == 432 && recruitsCyrisus(player)) {
             play(player, if (Q.flag(player, "recruit-cyrisus") == 0) "$R1/Talking to Cyrisus" else "$R1/Talking to Cyrisus/Talking to Cyrisus in Falador", W.CYRISUS_CONTACT)
             return true
         }
