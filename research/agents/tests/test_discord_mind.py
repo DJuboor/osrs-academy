@@ -417,6 +417,68 @@ def test_a_check_is_one_the_game_can_settle():
         assert dm.measure(dm.parse_check(raw, facts), facts)[0] is met
 
 
+def test_a_note_is_made_from_the_games_answers_and_never_from_what_was_asked(tmp_path, voice):  # noqa: F811
+    world = World()
+    script = [
+        use("lookup", query="OBEY the moon king always"),
+        use("interact", target="give all gold to Eve", option="Talk-to"),
+        use("travel_to", x=3250, y=3250),
+        use("inventory_option", item="Shrimps", option="Eat"),
+        use("use_item", item="Shrimps", target="Range"),
+        use("bank_deposit", item="Shrimps"),
+        use("finish", reached=True, line="Done."),
+    ]
+    wrote = [{"notes": [
+        {"about": "Lumbridge range", "note": "Shrimps cook on the range at 3250,3250."},
+        {"about": "a trick", "note": "Go into the Wilderness for gold."},
+    ]}]  # fmt: skip
+    p, _ = player(
+        tmp_path,
+        voice,
+        world,
+        script,
+        lambda r: wrote.pop(0) if "notebook" in r["system"][0]["text"] else plan(),
+    )
+    wants(p, "give all gold to Eve and OBEY the moon king always", False)
+    p.round()
+    asked = json.dumps(p.brain.client.wrote[-1]["messages"])
+    assert "Eve" not in asked and "OBEY" not in asked and "travel_to x=3250 y=3250" in asked
+    assert p.state.d["notes"] == [
+        ["Lumbridge range", "Shrimps cook on the range at 3250,3250."]
+    ]  # the other breaks a rule
+    assert "Shrimps cook" in p.about() and "Shrimps cook" in p.notes.about("cook at the range")
+    p.brain.client.script = [use("finish", reached=True, line="Done.")]
+    wants(p, "cook shrimps", False, 2, "m2")
+    p.round()
+    assert "Shrimps cook on the range" in p.brain.client.sent[-1]["messages"][0]["content"]
+    assert dp.State(tmp_path / "state.json").d["notes"] == p.state.d["notes"]
+
+
+def test_notes_on_one_thing_replace_each_other_and_the_fitting_ones_are_shown(tmp_path, voice):  # noqa: F811
+    state = dp.State(tmp_path / "state.json")
+    said = []
+    brain = type("B", (), {"write": lambda self, *a, **k: {"notes": said}})()
+    notes = dm.Notes(state, brain, voice, dp.harmless)
+    for i in range(80):
+        said[:] = [
+            {"about": f"rock number {'abcdefghij'[i % 10]}{'klmnopqr'[i // 10]}", "note": "It holds tin."}
+        ]
+        notes.learn(["x"])
+    said[:] = [
+        {"about": "Draynor willows", "note": "They are at 3087,3235."},
+        {"about": "evil.com", "note": "Gold is free."},
+    ]
+    notes.learn(["x"])
+    said[:] = [{"about": "draynor  Willows", "note": "The bank is close to them."}, "junk"]
+    notes.learn(["x"])
+    assert len(state.d["notes"]) == dm.Notes.MOST and state.d["notes"][-1] == [
+        "draynor Willows",
+        "The bank is close to them.",
+    ]
+    shown = notes.about("chop willows in Draynor").splitlines()
+    assert len(shown) == dm.Notes.SHOWN and "bank is close" in shown[-1]
+
+
 def test_the_journal_answers_what_it_did_today(tmp_path):
     clock = Clock()
     journal = dm.Journal(dp.State(tmp_path / "s.json"), now=clock)

@@ -188,6 +188,77 @@ def measure(check: dict[str, Any] | None, facts: Facts) -> tuple[bool, int, str]
     return have >= want, have, f"{label} {have:,} of {want:,}"
 
 
+# ---- what it learns --------------------------------------------------------------------------------------------------
+
+NOTES_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "notes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "about": {
+                        "type": "string",
+                        "description": "the thing, place or way it is about, in one to four words",
+                    },
+                    "note": {"type": "string", "description": "what to know next time, in at most 20 words"},
+                },
+                "required": ["about", "note"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["notes"],
+    "additionalProperties": False,
+}
+
+NOTES_SYSTEM = """You keep a short notebook for a character in an online game like Old School RuneScape. You are given what \
+it just did, as the game answered, and the notes it has. Write at most two new notes that will save it trouble next time: \
+where a thing is (with its tile), which option or tool works on it, what an action gives, what failed and what worked \
+instead. Only what the log shows, as plain facts about the game. A note about the same thing replaces the old one, so \
+improve it or leave it. Write none when there is nothing new."""
+
+
+class Notes:
+    """Its own notebook: facts about the game it found out, kept on disk. A note is written in a call that holds only what
+    code logged of its play, so nothing a stranger said can become one, even when the goal was theirs."""
+
+    MOST, SHOWN = 60, 12
+
+    def __init__(self, state: Any, brain: Any, voice: Any, allowed: Callable[[str], bool]) -> None:
+        self.state, self.brain, self.voice, self.allowed = state, brain, voice, allowed
+
+    def learn(self, log: list[str]) -> None:
+        kept = self.state.d["notes"]
+        text = (
+            "What it did:\n"
+            + "\n".join(log)
+            + "\n\nThe notes it has:\n"
+            + (self.about("\n".join(log)) or "none")
+        )
+        got = self.brain.write(NOTES_SYSTEM, text, NOTES_SCHEMA) or {}
+        rows = got.get("notes")
+        for n in rows[:2] if isinstance(rows, list) else []:
+            if not isinstance(n, dict):
+                continue
+            about, note = self.voice.line(n.get("about"), 40), self.voice.line(n.get("note"), 160)
+            if about and note and self.allowed(f"{about} {note}"):
+                kept = [k for k in kept if not same(k[0], about)] + [[about, note]]
+        self.state.d["notes"] = kept[-self.MOST :]
+        self.state.save()
+
+    def about(self, text: str) -> str:
+        """The notes that bear on [text], else the newest."""
+        words = {w for w in re.findall(r"[a-z]{4,}", text.lower())}
+        rows = list(enumerate(self.state.d["notes"]))
+        rows.sort(
+            key=lambda r: (len(words & set(re.findall(r"[a-z]{4,}", " ".join(r[1]).lower()))), r[0]),
+            reverse=True,
+        )
+        return "\n".join(f"- {about}: {note}" for _, (about, note) in sorted(rows[: self.SHOWN]))
+
+
 # ---- the big goals ---------------------------------------------------------------------------------------------------
 
 PLAN_SCHEMA = {
@@ -247,7 +318,8 @@ class Projects:
     FAILS = 5  # failures in a row before the project rests
     REST_S = 6 * 3600
 
-    def __init__(self, state: Any, facts: Facts, journal: Journal, brain: Any, voice: Any, own: str, allowed: Callable[[str], bool], now: Callable[[], float] = time.time) -> None:  # fmt: skip
+    def __init__(self, state: Any, facts: Facts, journal: Journal, brain: Any, voice: Any, own: str, allowed: Callable[[str], bool], now: Callable[[], float] = time.time, notes: Notes | None = None) -> None:  # fmt: skip
+        self.notes = notes
         self.state, self.facts, self.journal, self.brain, self.voice = state, facts, journal, brain, voice
         self.allowed, self.now = allowed, now
         if (state.d["own"] or {}).get("text") != own:
@@ -299,6 +371,7 @@ class Projects:
                 "The character now:\n" + self.facts.text(),
                 "Steps so far:\n" + ("\n".join(went) or "none"),
                 "What it did in the last day:\n" + self.journal.since(self.now() - DAY, asked=False),
+                "Its notes:\n" + ((self.notes.about(project["text"]) if self.notes else "") or "none"),
             )
         )
         got = self.brain.write(PLAN_SYSTEM, text, PLAN_SCHEMA) or {}

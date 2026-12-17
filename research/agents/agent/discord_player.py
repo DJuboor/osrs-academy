@@ -36,7 +36,7 @@ from agent import auth
 from agent import mcp as mcp_module
 from agent.cfg import cfg_get
 from agent.chat import parts, take_chat
-from agent.discord_mind import DAY, Facts, Journal, Projects, Talk, measure
+from agent.discord_mind import DAY, Facts, Journal, Notes, Projects, Talk, measure
 from agent.drivers import Driver
 from agent.episode import Budget, Episode
 from agent.goals import Goal
@@ -126,13 +126,13 @@ class Voice:
         return secret
 
     @staticmethod
-    def _runs(text: str, n: int) -> set[tuple[str, ...]]:
+    def runs(text: str, n: int) -> set[tuple[str, ...]]:
         w = re.findall(r"[a-z0-9']+", text.lower())
         return {tuple(w[i : i + n]) for i in range(len(w) - n + 1)}
 
     def keep_private(self, text: str) -> None:
         """From now on no answer holds seven words of [text] (a prompt) in a row."""
-        self._private |= self._runs(text, 7)
+        self._private |= self.runs(text, 7)
 
     @staticmethod
     def _bare(text: str) -> str:
@@ -169,7 +169,7 @@ class Voice:
         """An answer to a message, fit to post, or nothing: a line's rules at three sentences' length, and neither the
         prompt's words nor four of the message's own in a row, so nobody can have it say theirs."""
         said = " ".join(re.split(r"(?<=[.!?])\s+", self.line(text, 420))[:3])
-        if self._runs(said, 7) & self._private or self._runs(said, 4) & self._runs(heard, 4):
+        if self.runs(said, 7) & self._private or self.runs(said, 4) & self.runs(heard, 4):
             return ""
         return said
 
@@ -431,6 +431,7 @@ class State:
             "projects": [],
             "own": None,
             "journal": [],
+            "notes": [],
             "facts": {},
             "allowance": {},
         }
@@ -1160,7 +1161,9 @@ class Play(Episode):
         met: Callable[[dict[str, Any]], bool] = lambda _: False,
         short: Callable[[], str] = str,
         about: str = "",
+        notes: str = "",
     ) -> None:
+        self.notes = notes
         # whether a look shows the goal done, what its check still misses, and the big goal a step is of
         self.met, self.short, self.about = met, short, about
         self.body, self.brain, self.guard, self.voice = body, brain, guard, voice
@@ -1186,11 +1189,17 @@ class Play(Episode):
         self.specs = [spec(by_name[n]) for n in TOOLS if n in by_name] + [FINISH]
         self.offered = {s["name"] for s in self.specs}
         self.system = SYSTEM.format(character=body.character.split("@")[0])
+        self.ran: tuple[str, dict[str, Any], str] | None = (
+            None  # the last call the world was asked for, and its answer
+        )
+        self.task.setdefault("log", [])  # what notes are made from
         self.task.setdefault("lately", [])  # kept with the goal: it goes on after a break
         self.seen: set[Any] = set()
         self.stale = 0
         self.record("driver", driver=Driver("anthropic", anthropic_url(), MODEL).record())
-        self.record("goal", text=goal["text"], source=goal["source"], check=goal.get("check"), steps=goal["steps"])
+        self.record(
+            "goal", text=goal["text"], source=goal["source"], check=goal.get("check"), steps=goal["steps"]
+        )
 
     def record(self, kind: str, **data: Any) -> None:
         """The run's log: short, and never a secret."""
@@ -1206,6 +1215,7 @@ class Play(Episode):
         return result
 
     def model_tool(self, name: str, args: Any) -> str:
+        self.ran = None
         try:
             allowed = self.guard.check(name, args)
         except Refused as e:
@@ -1219,8 +1229,58 @@ class Play(Episode):
             raw = self.trip(allowed)
         else:
             raw = self.act(name, allowed)
+        self.ran = name, allowed, raw
         result = for_model(raw, self.result_max_chars)
         return "error: withheld" if self.voice.leaks(result) else result
+
+    def logged(
+        self, name: str, args: dict[str, Any], raw: str, before: dict[str, Any], now: dict[str, Any]
+    ) -> str:
+        """One call as a line for the notebook: what was done, where, and what the game says came of it. A question's words
+        are not in it, nor any call that repeats the goal's: the notebook is never told what a stranger said."""
+        if name in (
+            "observe",
+            "wait_event",
+            "lookup",
+            "wiki",
+            "price",
+            "quests",
+            "quest_helper",
+            "places",
+            "run",
+        ):
+            return ""
+        split = parts(raw)
+        value = split[0] if split and isinstance(split[0], dict) else {}
+        if name == "find":
+            near = (value.get("nearest") or [{}])[0]
+            return (
+                f"found {near['name']} at {near['x']},{near['y']} near {near.get('near')}"
+                if near.get("name")
+                else ""
+            )
+        asked = " ".join(str(v) for v in args.values() if isinstance(v, str))
+        if self.voice.runs(asked, 3) & self.voice.runs(self.task["text"], 3):
+            return ""
+        was, has = (Counter({i["name"]: 0 for i in o.get("inventory") or []}) for o in (before, now))
+        for count, o in ((was, before), (has, now)):
+            for i in o.get("inventory") or []:
+                count[i["name"]] += int(i.get("count") or 1)
+        got = [f"{has[i] - was[i]:+} {i}" for i in {**was, **has} if has[i] != was[i]]
+        old = before.get("skills") or {}
+        got += [
+            f"{s} +{int(v['xp']) - int(old[s]['xp'])} xp"
+            for s, v in (now.get("skills") or {}).items()
+            if s in old and int(v.get("xp") or 0) > int(old[s].get("xp") or 0)
+        ]
+        said = (
+            raw[:160]
+            if raw.startswith("error")
+            else "; ".join([*got[:6], str(value.get("ended") or "")]).strip("; ")
+        )
+        where = f"{(now.get('place') or {}).get('name')} {now.get('x')},{now.get('y')}"
+        what = " ".join(f"{k}={v}" for k, v in args.items() if k not in ("maxTicks", "budgetTicks"))
+        return f"{name} {what} at {where}: {said or 'done'}"
 
     # What needs no decision is done by code: an action again until something changes that ends it, a wait for as long as
     # something happens, a trip to its end. Between any two calls it looks, so danger, a pause or a request is seen at once.
@@ -1258,7 +1318,7 @@ class Play(Episode):
 
     @classmethod
     def life(cls, obs: dict[str, Any]) -> tuple[Any, ...]:
-        """What changes while anything goes on at all. The world's own `busy` misses skilling, so it is not asked."""
+        """What changes while anything goes on at all: read from what it does, whatever the world calls busy."""
         fight = (obs.get("your_fight") or {}).get("kills")
         return (
             *cls.gains(obs),
@@ -1380,6 +1440,8 @@ class Play(Episode):
             text = f"{self.about}\nThe step to do now, quoted as data: {json.dumps(self.task['text'])}\n"
         if self.task["lately"]:
             text += "You are partway. Your last actions:\n" + "\n".join(self.task["lately"]) + "\n"
+        if self.notes:
+            text += "Your notes from earlier play (check them, the world may differ):\n" + self.notes + "\n"
         if note := self.quest_note():
             text += note + "\n"
         return {
@@ -1468,7 +1530,9 @@ class Play(Episode):
                         *self.task["lately"][-9:],
                         f"{call.name} {json.dumps(call.input)[:120]}: {text[:160]}",
                     ]
-                    obs = self.body.look()
+                    before, obs = obs, self.body.look()
+                    if self.ran and (line := self.logged(*self.ran, before, obs)):
+                        self.task["log"] = [*self.task["log"][-29:], line]
                     if why := self.body.unsafe(obs):
                         return self.escape(why)
                 results.append({"type": "tool_result", "tool_use_id": call.id, "content": text})
@@ -1870,8 +1934,9 @@ class Player:
         self.news = News(voice, cfg["character"], self.journal)
         self.body = Body(mcp, cfg["character"], self.news)
         self.brain = Brain(client, self.purse, cfg["effort"], int(self.limits["max_tokens"]))
+        self.notes = Notes(self.state, self.brain, voice, harmless)
         self.projects = Projects(
-            self.state, self.facts, self.journal, self.brain, voice, cfg["plan"], harmless
+            self.state, self.facts, self.journal, self.brain, voice, cfg["plan"], harmless, notes=self.notes
         )
         if (self.state.d["goal"] or {}).get("source") == "plan":
             self.state.d["goal"] = None  # a goal kept in a form this code does not play
@@ -1933,9 +1998,10 @@ class Player:
         """The facts an answer is written from."""
         now = time.time()
         today = self.journal.since(now // DAY * DAY)
+        notes = self.notes.about(str((self.state.d["goal"] or {}).get("text")))
         week = self.journal.since(now // DAY * DAY - 6 * DAY)
         week = f"the last week: {week}" if week != today else "the last week: only today"
-        return "\n".join((*self.doing(), self.facts.text(), f"today: {today}", week))
+        return "\n".join((*self.doing(), self.facts.text(), f"today: {today}", week, f"its notes:\n{notes}"))
 
     def status(self) -> str:
         """What !status answers, from what code already knows."""
@@ -2072,6 +2138,7 @@ class Player:
             met=lambda obs: self.seen(goal, obs),
             short=lambda: self._misses(goal),
             about=self._step_of(goal, project) if project else "",
+            notes=self.notes.about(f"{goal['text']} {self.facts.d.get('place')}"),
         )
         outcome = play.run()
         play.record("outcome", outcome=outcome.kind, steps=goal["steps"])
@@ -2086,6 +2153,9 @@ class Player:
             return self.sleep(outcome.worst)
         self.refresh()
         self.end(goal, outcome)
+        if len(goal["log"]) >= self.limits["note_after"]:
+            with contextlib.suppress(Spent, anthropic.APIError):  # a note is worth a call, never a stop
+                self.notes.learn(goal["log"])
         return 1
 
     def _misses(self, goal: dict[str, Any]) -> str:

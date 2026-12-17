@@ -208,6 +208,7 @@ discord_player:
     account_days: 7   # a Discord account younger than this neither suggests nor votes
     keep_hours: 48   # an unpicked suggestion's life
     poll_s: 4
+    note_after: 4   # calls in a goal before it is worth a note
     refresh_s: 300   # how old its look at the bank and the quests may be
     # answering people: messages read a minute in all, a person's gap and most in a day, and its share of both money limits
     talk_minute: 8
