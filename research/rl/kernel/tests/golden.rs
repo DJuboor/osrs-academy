@@ -957,13 +957,13 @@ fn the_kits_rolls_at_jad_are_the_engines() {
 
 /// A cave's line as the engine's test writes it: the step's outcome, the player, the cave's monsters, the row's hash, the masks.
 fn jad_line(f: &rs_kernel::jad::Fight, o: &rs_kernel::jad::Out, row: &[f32], mask: &[i8]) -> Vec<String> {
-    use rs_kernel::jad::{OBS, OLD_MASKS, WAVE_TICKS};
+    use rs_kernel::jad::{OBS, OLD_MASKS, TERRAIN_END, TILE_MASKS, WAVE_TICKS};
     let npcs: Vec<String> = f.mobs[..f.nmobs].iter().map(|m| format!("{}:{}:{}:{}:{}", m.id, m.hp.max(0), m.w.x, m.w.y, m.distracted as i32)).collect();
     // R30: a fight without the tile head as a file recorded before it holds it (no terrain entry, no tile head); jad.txt
     // was recorded before fight's wave_ticks (caves-fast-4), so its row is hashed without that column
-    let terrain = OBS - rs_kernel::path::TERRAIN..OBS;
-    let held: Vec<f32> = row.iter().enumerate().filter(|(c, _)| (f.cfg.tiles || !terrain.contains(c)) && *c != WAVE_TICKS).map(|(_, &v)| v).collect();
-    let mask = if f.cfg.tiles { mask } else { &mask[..OLD_MASKS] };
+    let (terrain, after) = (TERRAIN_END - rs_kernel::path::TERRAIN..TERRAIN_END, TERRAIN_END..OBS);
+    let held: Vec<f32> = row.iter().enumerate().filter(|(c, _)| (f.cfg.tiles || !terrain.contains(c)) && !after.contains(c) && *c != WAVE_TICKS).map(|(_, &v)| v).collect();
+    let mask = &mask[..if f.cfg.tiles { TILE_MASKS } else { OLD_MASKS }];
     vec![format!("{}", o.reward), o.terminated.to_string(), o.truncated.to_string(), (o.info[0] as i32).to_string(), (o.info[1] as i32).to_string(), (o.info[2] > 0.0).to_string(),
         f.p.hp.to_string(), format!("{}", f.p.prayer_points), f.p.w.x.to_string(), f.p.w.y.to_string(), if npcs.is_empty() { "-".into() } else { npcs.join(";") }, fnv(&held),
         mask.iter().map(|m| m.to_string()).collect::<String>()]

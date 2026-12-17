@@ -1,6 +1,6 @@
 //! The whole Fight Cave (platform.rl.Caves' `caves` task, pvm_survival's space; R20) as a batch of runs: from wave 1
-//! (or any start wave) through TzTok-Jad in a cave of the player's own, in the 2009 ranged kit, its supplies carried through
-//! every wave. Every wave's monsters as TzhaarFightCaveNPC plays them: Tz-Kih (its hits drain the damage + 1 prayer), Tz-Kek
+//! (or any start wave) through TzTok-Jad in a cave of the player's own, in the 2009 ranged kit or any loadout
+//! (Fight::kit, or one of Fight::pool drawn each episode: crate::loadout), its supplies carried through every wave. Every wave's monsters as TzhaarFightCaveNPC plays them: Tz-Kih (its hits drain the damage + 1 prayer), Tz-Kek
 //! (two small ones where it dies), Tok-Xil (ranged, melee 40% of the time beside the player), Yt-MejKot (melee; heals
 //! itself or a hurt neighbour 1-10 in place of every other swing), Ket-Zek (magic, melee as Tok-Xil), then Jad and his
 //! healers as jad.rs ports them. Waves come from TzhaarFightCavesPlugin's table at the spawn cycle's places, the first 16
@@ -10,14 +10,14 @@
 //! The ground, the kit and the player's side are jad.rs's; coordinates are the cave copy's. One run a record.
 
 use crate::data::{data, ATT, DEF, HP, MAG, PRAY, RNG, STR};
-use crate::duel::{Pool, Slot, P_EAGLE_EYE, VIAL};
+use crate::duel::{Pool, Slot};
 use crate::formulas::chance;
-use crate::jad::{dose_count, foe, ground, terrain_view, tile_masks, Player, BOOSTS, BREWS, CYCLE, DAMAGE, DEATH, DIRS, HEAL, HEALER, JAD, JAD_HIT_DELAY, KILL, OLD_MASKS, OVERHEADS, RESTORES, SPAWNS,
-    SUPPLY, TIME};
-use crate::path::tile_to;
+use crate::jad::{foe, ground, kit, tile_masks, CYCLE, DAMAGE, DEATH, DIRS, HEAL, HEALER, JAD, JAD_HIT_DELAY, KILL, OLD_MASKS, SPAWNS, SUPPLY, TERRAIN_END, TILE_MASKS, TIME};
+use crate::loadout::{self, dose_count, Deck, Foe, Loadout, Player, Shot, Soft, BOOSTS, BREWS, OVERHEADS, RESTORES, KARAMBWAN};
+use crate::path::{terrain, tile_to, TERRAIN};
 use crate::path::{border, cheb, clipped, dumb, euclid, smart, standing_in, Combat, Walker};
 use crate::rng::{mix, JavaRandom};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 pub use crate::jad::{HEADS, MASKS, OBS, ROW, SLOTS, WAVE_CLOCK, WAVE_TICKS};
 
@@ -31,8 +31,8 @@ pub const KET_ZEK: [i32; 3] = [2743, 2744, 8728];
 pub const PALE_KET_ZEK: i32 = 8728;
 /// info: dealt, taken, success, died, reset, steps, kills, swings, met, wave, ticks, goal left, return, waves cleared,
 /// doses drunk, prayer Tz-Kih drained, hitpoints left, start wave, the step's protected (+-1 a Jad swing), the step's
-/// waves cleared
-pub const INFO: usize = 20;
+/// waves cleared, food eaten, the pool's loadout it plays (-1: none drawn)
+pub const INFO: usize = 22;
 /// the `caves` task's budget (Caves.kt)
 pub const BUDGET: i32 = 20000;
 pub const WAVE_PAY: f64 = 0.1;
@@ -126,6 +126,41 @@ pub struct Mob {
     pub died: i32,
     /// its SkillRestore clock
     pub restore: i32,
+    /// what the player's swings and spells leave on it, its levels now
+    pub soft: Soft,
+}
+
+impl Foe for Mob {
+    fn key(&self) -> i32 {
+        self.key
+    }
+    fn id(&self) -> i32 {
+        self.id
+    }
+    fn size(&self) -> i32 {
+        self.size
+    }
+    fn at(&self) -> (i32, i32) {
+        self.w.at()
+    }
+    fn hp(&self) -> i32 {
+        self.hp
+    }
+    fn up(&self) -> bool {
+        self.died < 0 && self.hp > 0
+    }
+    fn fighting(&self) -> bool {
+        self.c.running
+    }
+    fn soft(&self) -> &Soft {
+        &self.soft
+    }
+    fn soft_mut(&mut self) -> &mut Soft {
+        &mut self.soft
+    }
+    fn poisons(&self) -> bool {
+        true
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -141,6 +176,12 @@ pub enum Pulse {
     Turn(i32),
     /// a monster's death sequence (DeathTask, its key): it leaves the cave's list when it ends
     Death(i32),
+    /// a shot's second hits a tick after its first (its place in Fight::shots)
+    After(u8),
+    /// damage that is no swing on its way to the player: a Tz-Kek's recoil
+    Sting(i32),
+    /// the ancient godsword's mark on a monster (its key): the tick it bursts
+    Mark(i32, i32),
 }
 
 /// A hit in flight: by whom, at whom (0 the player, a monster's key), the swing's victim (whose death drops it), what it
@@ -157,12 +198,17 @@ pub struct Hit {
     pub est: i32,
     /// 0 melee, 1 ranged, 2 magic, 3 a heal
     pub style: i32,
+    /// the player's: its place in Fight::shots
+    pub shot: u8,
 }
 
 #[derive(Clone, Copy, Debug)]
 pub enum Packet {
     Item(u8, i32),
     Walk(i32, i32),
+    /// a spell (loadout::spell's numbering) clicked on a monster (its key), Vengeance's button
+    Cast(i32, i32),
+    Venge,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -187,11 +233,17 @@ pub struct Cfg {
     pub jad_hp: f64,
     /// env_reset's tiles (R30): the tile head open (a one-tile step); off, it stays shut, so an old net plays as it did
     pub tiles: bool,
+    /// the world's rune_saving dial (the share of casts that use no runes) and XP rate (a low level rises on the way)
+    pub rune_saving: f64,
+    pub xp: f64,
+    /// env_reset's close_in: a monster attacked that is on its way to the player and gets nowhere is walked to (Player::waits);
+    /// off, it is waited for until the attack gives up
+    pub close_in: bool,
 }
 
 impl Default for Cfg {
     fn default() -> Self {
-        Cfg { attack_speed: 1.0, bolt_effects: 1.0, wave_lo: 1, wave_hi: 1, budget: BUDGET, hp: 0.0, prayer: 0.0, brews: -1, restores: -1, hit_scale: 1.0, jad_hp: 0.0, tiles: false }
+        Cfg { attack_speed: 1.0, bolt_effects: 1.0, wave_lo: 1, wave_hi: 1, budget: BUDGET, hp: 0.0, prayer: 0.0, brews: -1, restores: -1, hit_scale: 1.0, jad_hp: 0.0, tiles: false, rune_saving: 0.0, xp: 0.0, close_in: false }
     }
 }
 
@@ -199,6 +251,12 @@ impl Default for Cfg {
 #[derive(Clone, Debug)]
 pub struct Fight {
     pub p: Player,
+    /// the loadout the episode plays, the one every episode does (none: the cave's own kit), and the pool each draws
+    /// from instead, with the place of the one drawn (-1: none)
+    pub lo: Arc<Loadout>,
+    pub kit: Option<Arc<Loadout>>,
+    pub pool: Option<Deck>,
+    pub drawn: i32,
     /// the cave's monsters in its list's order (activeNPCs)
     pub mobs: [Mob; MOBS],
     pub nmobs: usize,
@@ -211,6 +269,12 @@ pub struct Fight {
     pub q: crate::duel::Line<Pulse, 128>,
     pub packets: crate::duel::Line<Packet, 8>,
     pub hits: [Hit; HITS],
+    /// the player's swings on their way, a landed one's place used again
+    pub shots: Vec<Shot>,
+    /// the count of entries into a chunk (Soft::seq)
+    pub entries: u32,
+    /// a loadout head's click took the attack off: the monster it goes back to at the step's end (its key, -1 none)
+    pub again: i32,
     pub cfg: Cfg,
     pub rotation: i32,
     /// the player's fc_wave: the wave last brought (0 the first)
@@ -234,7 +298,9 @@ pub struct Fight {
     pub wave_at: i32,
     pub cleared: i32,
     pub doses: i32,
+    pub food: i32,
     pub drank: i32,
+    pub ate: i32,
     pub drained: f64,
     pub swings: i32,
     pub met: i32,
@@ -267,10 +333,10 @@ pub struct Out {
 impl Fight {
     pub fn new(rolls: i64, index: i64, cfg: Cfg) -> Fight {
         let seed = rolls.wrapping_mul(1_000_003).wrapping_add(index * 16);
-        let mob = Mob { key: 0, id: 0, size: 1, hp: 0, max: 1, w: Walker::new(0, 0), c: Combat::default(), distracted: false, minions: false, healed_last: false, swing: [-1; 3], met: [-1; 2], died: -1, restore: 0 };
-        Fight { p: Player::new(), mobs: [mob; MOBS], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), d: JavaRandom::new(mix(seed + 2)),
+        let mob = Mob { key: 0, id: 0, size: 1, hp: 0, max: 1, w: Walker::new(0, 0), c: Combat::default(), distracted: false, minions: false, healed_last: false, swing: [-1; 3], met: [-1; 2], died: -1, restore: 0, soft: Soft::default() };
+        Fight { p: kit().start, lo: kit().clone(), kit: None, pool: None, drawn: -1, shots: Vec::new(), entries: 0, again: -1, mobs: [mob; MOBS], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), d: JavaRandom::new(mix(seed + 2)),
             q: crate::duel::Line::new(Pulse::Hit(0)), packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); HITS], cfg, rotation: -1, wave: 0, next_wave: 0, start: 1, steps: 0, ticks: 0,
-            done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0, goal_hp: 0, goal_max: 1, goal: false, seen: 0, wave_at: 0, cleared: 0, doses: 0, drank: 0, drained: 0.0, swings: 0, met: 0, met_at: -1,
+            done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0, goal_hp: 0, goal_max: 1, goal: false, seen: 0, wave_at: 0, cleared: 0, doses: 0, food: 0, drank: 0, ate: 0, drained: 0.0, swings: 0, met: 0, met_at: -1,
             dealt_total: 0, kills: 0, taken: 0, step_kills: 0, died_at: -1, ev: [0.0; 6], last_hp: -1, pending: 0, pending_at: 0, scene: (32, 32), taken_by: [0; 8], tape: None }
     }
 
@@ -303,10 +369,15 @@ impl Fight {
     /// The fixture and its first observation `after` ticks on (env_reset: 2; a restart: 1).
     fn begin(&mut self, after: i32) {
         let tick = self.tick;
-        let mut p = Player::new();
-        p.restore = self.p.restore;
+        if let Some(pool) = self.pool.as_ref().filter(|_| self.kit.is_none()) {
+            (self.drawn, self.lo) = pool.draw(&mut self.d);
+        } else {
+            self.lo = self.kit.as_ref().unwrap_or_else(|| kit()).clone();
+        }
+        let mut p = self.lo.start;
+        (p.restore, p.spec_restore) = (self.p.restore, self.p.spec_restore);
         // a drill's supplies: the kit's brews and restores in place of its own (its ranging potion first, as the kit packs)
-        if self.cfg.brews >= 0 || self.cfg.restores >= 0 {
+        if self.lo.own && (self.cfg.brews >= 0 || self.cfg.restores >= 0) {
             let (brews, restores) = (if self.cfg.brews >= 0 { self.cfg.brews } else { 9 }, if self.cfg.restores >= 0 { self.cfg.restores } else { 18 });
             p.inv = [Slot::default(); 28];
             p.inv[0] = Slot { id: BOOSTS[0], n: 1 };
@@ -320,8 +391,9 @@ impl Fight {
                 }
             }
         }
-        p.hp = (99.0 * (1.0 - self.cfg.hp)).round().max(1.0) as i32;
-        p.prayer_points = (99.0 * (1.0 - self.cfg.prayer)).round();
+        p.hp = (p.fixed[HP] as f64 * (1.0 - self.cfg.hp)).round().max(1.0) as i32;
+        p.prayer_points = (p.fixed[PRAY] as f64 * (1.0 - self.cfg.prayer)).round();
+        p.c.next_attack = -1;
         p.lock_until = tick + 3 - after;
         self.p = p;
         self.scene = self.p.w.at(); // the fixture's teleport builds the map around the cave's middle
@@ -337,6 +409,8 @@ impl Fight {
         self.q = crate::duel::Line::new(Pulse::Hit(0));
         self.packets = crate::duel::Line::new(Packet::Walk(0, 0));
         self.hits = [Hit::default(); HITS];
+        self.shots.clear();
+        self.again = -1;
         self.start = if self.next_wave > 0 {
             self.next_wave
         } else if self.cfg.wave_hi > self.cfg.wave_lo {
@@ -351,11 +425,18 @@ impl Fight {
         (self.steps, self.ticks, self.done, self.returned) = (0, 0, false, 0.0);
         (self.goal, self.goal_hp, self.goal_max) = (false, 0, 1);
         (self.swings, self.met, self.met_at, self.dealt_total, self.kills, self.taken, self.step_kills, self.died_at) = (0, 0, -1, 0, 0, 0, 0, -1);
-        (self.seen, self.wave_at, self.cleared, self.drank, self.drained, self.taken_by) = (self.wave, 0, 0, 0, 0.0, [0; 8]);
+        (self.seen, self.wave_at, self.cleared, self.drank, self.ate, self.drained, self.taken_by) = (self.wave, 0, 0, 0, 0, 0.0, [0; 8]);
         self.ev = [0.0; 6];
         self.last_hp = self.p.hp;
         self.doses = dose_count(&self.p.inv, &BREWS) + dose_count(&self.p.inv, &RESTORES) + dose_count(&self.p.inv, &BOOSTS);
+        self.food = self.foods();
+        self.lo.refresh(&mut self.p);
         self.look();
+    }
+
+    /// The food and karambwans it carries.
+    fn foods(&self) -> i32 {
+        if self.lo.own { 0 } else { self.p.count(self.lo.build.food) + self.p.count(KARAMBWAN) }
     }
 
     fn spawn(&mut self, id: i32, (x, y): (i32, i32)) -> usize {
@@ -363,7 +444,8 @@ impl Fight {
         self.keys += 1;
         let hp = if id == JAD && self.cfg.jad_hp > 0.0 { ((d.hp as f64) * (1.0 - self.cfg.jad_hp)).round().max(1.0) as i32 } else { d.hp };
         let k = self.nmobs;
-        self.mobs[k] = Mob { key: self.keys, id, size: d.size, hp, max: d.hp, w: Walker::new(x, y), c: Combat::default(), distracted: false, minions: false, healed_last: false, swing: [-1; 3], met: [-1; 2], died: -1, restore: -1 };
+        self.entries += 1;
+        self.mobs[k] = Mob { soft: Soft { seq: self.entries, ..Soft::new(id) }, key: self.keys, id, size: d.size, hp, max: d.hp, w: Walker::new(x, y), c: Combat::default(), distracted: false, minions: false, healed_last: false, swing: [-1; 3], met: [-1; 2], died: -1, restore: -1 };
         self.nmobs += 1;
         k
     }
@@ -415,9 +497,12 @@ impl Fight {
         if let Some(v) = self.mob(key) {
             self.mobs[v].w.reset();
         }
+        let own = self.lo.own;
         let p = &mut self.p;
         p.c.victim = key;
-        p.c.prev = None;
+        if own {
+            p.c.prev = None; // the engine's chase keeps the last path's end over a new attack; the own kit's runs are held without
+        }
         p.c.timeout = 0;
         if !p.attacking() || !p.c.running {
             if p.current == 2 {
@@ -432,15 +517,19 @@ impl Fight {
 
     // ---- swinging ----
 
-    /// The player's ranged canSwing at its victim: 0 no, 1 from where it stands, 2 while its victim moves.
+    /// The player's canSwing at its victim by the style in hand: 0 no, 1 from where it stands, 2 while its victim moves.
     fn player_can_swing(&mut self) -> u8 {
         let v = self.p.c.victim;
         let ((vx, vy), vs) = self.place(v);
         let me = self.p.w.at();
+        let reach = self.p.swing_reach();
+        if reach == 0 {
+            return self.player_can_melee();
+        }
         if !clipped(ground(), me, 1, (vx, vy), vs, false) {
             return 0;
         }
-        let reach = (vs >> 1) + 7;
+        let reach = (vs >> 1) + reach;
         let centre = (vx + (vs >> 1), vy + (vs >> 1));
         let mut kind = 1;
         let mut good = euclid(centre, me) <= reach as f64;
@@ -450,12 +539,26 @@ impl Fight {
         }
         let inside = me.0 >= vx && me.0 < vx + vs && me.1 >= vy && me.1 < vy + vs;
         if good && !inside {
+            if self.p.pulse_style == 2 && self.p.swings_by_style() {
+                self.p.spec_on = false; // a spell's reach read: the weapon's tab is put up again, the bar off
+            }
             if kind == 1 {
                 self.p.w.reset();
             }
             return kind;
         }
         0
+    }
+
+    /// MeleeSwingHandler.canSwing for the player (a halberd's from two tiles).
+    fn player_can_melee(&mut self) -> u8 {
+        let k = self.mob(self.p.c.victim).expect("its victim");
+        let m = self.mobs[k];
+        let kind = loadout::can_melee(ground(), &self.p, m.w.at(), m.size, m.w.moving, m.c.running && m.c.victim == 0);
+        if kind == 1 && !loadout::striding(&self.p, m.w.at()) {
+            self.p.w.reset();
+        }
+        kind
     }
 
     /// A monster's canSwing at its victim: a ranged or magic one's by its reach (Tok-Xil, Ket-Zek, Jad), the others' melee.
@@ -490,7 +593,8 @@ impl Fight {
         let victim_fights_me = if m.c.victim == 0 { self.p.c.victim == m.key && self.p.c.running } else { self.mob(m.c.victim).map_or(false, |j| self.mobs[j].c.victim == m.key) };
         if !good && !victim_fights_me && self.moving(m.c.victim) && m.size == 1 {
             kind = 2;
-            good = euclid(me, v) <= 2.0 || crate::jad::Fight::can_melee(me, m.size, v, vs);
+            // from middle to middle (MeleeSwingHandler.canMelee); the own kit's runs are held with it from corner to corner
+            good = if self.lo.own { euclid(me, v) <= 2.0 || crate::jad::Fight::can_melee(me, m.size, v, vs) } else { euclid(me, (v.0 + (vs >> 1), v.1 + (vs >> 1))) <= (2 + (vs >> 1)) as f64 };
         }
         if !clipped(ground(), me, m.size, v, vs, true) {
             return 0;
@@ -516,60 +620,86 @@ impl Fight {
         0
     }
 
-    /// The player's swing (jad.rs's): a diamond bolt's pierce or the hit chance, the hit, the bolt spent; the hit on its way.
+    /// The player's swing (loadout::swing), on its way until it lands.
     fn player_swing(&mut self) -> bool {
-        let v = self.p.c.victim;
-        let Some(vk) = self.mob(v) else { return false };
-        let quiver = self.p.equip[13];
-        if quiver.n < 1 {
-            self.p.stop_combat();
-            return false;
-        }
-        let npc = data().npc(self.mobs[vk].id);
-        let mut est = 0;
-        let pierce = quiver.id == 9243 && self.r.next_double() < 1.0 - (1.0 - 10.0 / 100.0f64).powf(self.cfg.bolt_effects);
-        let r = self.p.rolls();
-        if pierce || self.m.next_double() < chance(r.ranged_accuracy(), npc.defence(1, 4), 1.0) {
-            let max = if pierce { (r.ranged_max(1.0, true) as f64 * 1.15) as i32 } else { r.ranged_max(1.0, false) };
-            est = self.r.random(max + 1);
-        }
-        est = est.min(self.mobs[vk].hp);
-        let mut rate = 1.0;
-        let cape = self.p.equip[1];
-        let mut kept = false;
-        if cape.n > 0 && matches!(cape.id, 10498 | 10499) {
-            if self.r.random(100) < 80 {
-                kept = true;
-            } else {
-                rate = 0.33;
-            }
-        }
-        if !kept {
-            let left = quiver.n - 1;
-            self.p.equip[13] = if left > 0 { Slot { id: quiver.id, n: left } } else { Slot::default() };
-            if left <= 0 {
-                self.p.recache();
-            }
-            let at = self.mobs[vk].w.at();
-            if ground().clip(at.0, at.1) & 0x200000 == 0 && data().item(9185).drop_ammo {
-                let rate = (5.0 * (1.0 + self.p.dynamic[RNG] as f64 * 0.01) * rate) as i32;
-                if rate >= 1 {
-                    self.r.next_int(rate);
-                }
-            }
-        }
-        let delay = 1 + (euclid(self.p.w.at(), self.mobs[vk].w.at()) * 0.3).ceil() as i32;
-        self.send(0, v, v, delay, est, 1);
+        let Some(vk) = self.mob(self.p.c.victim) else { return false };
+        let weapon = self.p.equip[3].id;
+        let cx = loadout::Around { tick: self.tick, ground: ground(), bolt_effects: self.cfg.bolt_effects, rune_saving: self.cfg.rune_saving, xp: self.cfg.xp };
+        let Some(shot) = loadout::swing(&mut self.p, &mut self.mobs[..self.nmobs], vk, &mut self.r, &mut self.m, &cx) else { return false };
+        self.throw(shot, self.mobs[vk].key, weapon);
         true
+    }
+
+    /// The player's `shot` at `victim` on its way.
+    fn throw(&mut self, shot: Shot, victim: i32, weapon: i32) {
+        if let Some(t) = self.tape.as_deref_mut() {
+            t.swing(0, victim, shot.style, -1, false, weapon);
+        }
+        if shot.mark {
+            self.q.push(Pulse::Mark(victim, self.tick + 8));
+        }
+        let at = self.shots.iter().position(|s| !s.live).unwrap_or(self.shots.len());
+        if at == self.shots.len() {
+            self.shots.push(shot);
+        } else {
+            self.shots[at] = shot;
+        }
+        if shot.now {
+            self.land_shot(at);
+            return;
+        }
+        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
+        self.hits[slot] = Hit { live: true, by: 0, at: victim, victim, delay: shot.delay - 1, passed: 0, impact: false, est: 0, style: shot.style, shot: at as u8 };
+        self.q.push(Pulse::Hit(slot as u8));
+    }
+
+    /// The player's shot landing: the bolt's effect, every hit, then each one hit's answer (CombatSwingHandler.impact, onImpact).
+    fn land_shot(&mut self, at: usize) {
+        let shot = self.shots[at];
+        let hits = &shot.to[..shot.n as usize];
+        let mut after = false;
+        for (j, h) in hits.iter().enumerate() {
+            let Some(k) = self.mob(h.key) else { continue };
+            let (est, own) = if j == 0 && shot.bolt >= 0 && self.mobs[k].died < 0 { loadout::bolt(&mut self.p, &mut self.mobs[k], &shot, h.est, &mut self.r, self.cfg.bolt_effects) } else { (h.est, 0) };
+            if own > 0 {
+                self.hurt(own);
+            }
+            if est >= 0 {
+                self.strike(k, est);
+            }
+            if h.second >= 0 {
+                if shot.later && !(shot.snap && euclid(self.p.w.at(), self.mobs[k].w.at()) <= 2.0) { after = true } else { self.strike(k, h.second) }
+            }
+        }
+        if after {
+            self.q.push(Pulse::After(at as u8));
+        } else {
+            self.shots[at].live = false;
+        }
+        if shot.now {
+            return; // handleImpact alone
+        }
+        for h in hits {
+            if let Some(k) = self.mob(h.key) {
+                self.felt(k, shot.style);
+            }
+        }
+    }
+
+    /// Whom Turmoil counts by (AncientCurses.turmoil): the monster the player fights now, none between fights.
+    fn faced(&mut self) {
+        if self.p.curses {
+            self.p.foe = self.mob(self.p.c.victim).map_or([0; 3], |k| { let lv = &self.mobs[k].soft.lv; [lv[ATT], lv[STR], lv[DEF]] });
+        }
     }
 
     fn send(&mut self, by: i32, at: i32, victim: i32, delay: i32, est: i32, style: i32) {
         if let Some(t) = self.tape.as_deref_mut().filter(|_| style < 3) {
             // by key (crate::tape::caves places them at the frame)
-            t.swing(by as usize, at, style, -1, false, if by == 0 { self.p.equip[3].id } else { -1 });
+            t.swing(by as usize, at, style, -1, false, -1);
         }
         let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-        self.hits[slot] = Hit { live: true, by, at, victim, delay: delay - 1, passed: 0, impact: false, est, style };
+        self.hits[slot] = Hit { live: true, by, at, victim, delay: delay - 1, passed: 0, impact: false, est, style, shot: 0 };
         self.q.push(Pulse::Hit(slot as u8));
     }
 
@@ -627,8 +757,11 @@ impl Fight {
         }
         let max = npc.max_hit;
         let mut hit = 0;
+        self.faced();
+        // as it stands, drained or not
+        let acc = (m.soft.lv[match style { 2 => MAG, 1 => RNG, _ => ATT }] + 9) * (npc.bonus[if style == 2 { 3 } else { npc.bonus_type as usize }] + 64);
         let def = if style == 2 { self.p.rolls().magic_defence() } else { self.p.rolls().defence(npc.bonus_type) };
-        if self.m.next_double() < chance(npc.accuracy(style), def, 1.0) {
+        if self.m.next_double() < chance(acc, def, 1.0) {
             hit = self.r.random(max + 1);
         }
         if self.cfg.hit_scale != 1.0 {
@@ -676,9 +809,7 @@ impl Fight {
                 self.player_died();
                 return;
             }
-            if !self.p.attacking() && self.p.c.next_attack < self.tick && self.p.w.qlen == 0 && !(self.p.current == 2 && self.p.walk_on) {
-                self.attack(h.by);
-            }
+            self.answer(h.by, est);
             return;
         }
         let Some(k) = self.mob(h.at) else { return };
@@ -689,32 +820,79 @@ impl Fight {
             if m.id == JAD && m.hp >= m.max >> 1 {
                 m.minions = false;
             }
+            if h.victim == 0 && !self.lo.own && !self.p.dead {
+                self.answer(h.by, h.est); // the engine's player answers a Yt-MejKot's heal as a hit of its size
+            }
             return;
         }
+    }
+
+    /// Player.onImpact: one idle fights back, then what a loadout wears and has cast answers a hit of `est`.
+    fn answer(&mut self, by: i32, est: i32) {
+        if !self.p.attacking() && self.p.c.next_attack < self.tick && self.p.w.qlen == 0 && !(self.p.current == 2 && self.p.walk_on) {
+            self.attack(by);
+        }
+        if !self.lo.own {
+            for d in self.p.struck(est, &mut self.r) {
+                if let Some(j) = self.mob(by).filter(|_| d > 0) {
+                    self.strike(j, d);
+                }
+            }
+        }
+    }
+
+    /// Damage at the player that is no swing (ImpactHandler.manualHit).
+    fn hurt(&mut self, hit: i32) {
+        if self.p.dead {
+            return;
+        }
+        let est = hit.min(self.p.hp);
+        self.p.hp -= est;
+        if let Some(t) = self.tape.as_deref_mut() {
+            t.hit(0, est, 1);
+        }
+        if self.p.hp < 1 {
+            self.player_died();
+        }
+    }
+
+    /// The player's damage on a monster (ImpactHandler.handleImpact): capped at what it has left, its death if it falls.
+    fn strike(&mut self, k: usize, est: i32) {
         if self.mobs[k].died >= 0 {
             return;
         }
-        let est = h.est.min(self.mobs[k].hp);
+        let est = est.min(self.mobs[k].hp);
         self.mobs[k].hp -= est;
+        let key = self.mobs[k].key;
         if let Some(t) = self.tape.as_deref_mut() {
-            t.hit(h.at as usize, est.max(0), if est >= 0 { 1 } else { -1 });
+            t.hit(key as usize, est.max(0), if est >= 0 { 1 } else { -1 });
         }
         if self.mobs[k].hp <= 0 {
             self.mobs[k].died = self.tick;
             self.mobs[k].c.running = false;
             self.mobs[k].w.reset();
-            if self.p.c.victim == h.at {
+            if self.p.c.victim == key {
                 self.p.stop_combat();
             }
-            self.q.push(Pulse::Death(h.at));
+            self.q.push(Pulse::Death(key));
+        }
+    }
+
+    /// TzhaarFightCaveNPC.onImpact: a healer turns on the player a tick on, a Tz-Kek hit by melee stings back through
+    /// prayer, Jad under half his health calls his healers.
+    fn felt(&mut self, k: usize, style: i32) {
+        let m = self.mobs[k];
+        if m.died >= 0 {
             return;
         }
-        let m = self.mobs[k];
         if m.id == HEALER {
             self.mobs[k].distracted = true;
             self.mobs[k].c.running = false;
             self.q.push(Pulse::Turn(m.key));
             return;
+        }
+        if TZ_KEK.contains(&m.id) && style == 0 {
+            self.q.push(Pulse::Sting(1));
         }
         if m.id == JAD && !m.minions && m.hp < m.max >> 1 {
             self.mobs[k].minions = true;
@@ -801,6 +979,10 @@ impl Fight {
         (w.x, w.y) = dest;
         w.moving = true;
         self.mobs[k].w = w;
+        if (at.0 >> 3, at.1 >> 3) != (dest.0 >> 3, dest.1 >> 3) {
+            self.entries += 1;
+            self.mobs[k].soft.seq = self.entries;
+        }
     }
 
     /// The player's combat pulse's MovementPulse.updatePath toward its victim.
@@ -810,7 +992,8 @@ impl Fight {
         let me = self.p.w.at();
         if let Some(k) = self.mob(v) {
             let m = &self.mobs[k];
-            if m.w.has_path() && m.c.running && m.c.victim == 0 && !(m.w.qlen == 1 && (m.w.queue[m.w.qhead].x as i32, m.w.queue[m.w.qhead].y as i32) == at) {
+            let path1 = m.w.qlen == 1 && (m.w.queue[m.w.qhead].x as i32, m.w.queue[m.w.qhead].y as i32) == at;
+            if m.w.has_path() && m.c.running && m.c.victim == 0 && self.p.waits(at, self.cfg.close_in) && !path1 {
                 return;
             }
         }
@@ -949,12 +1132,15 @@ impl Fight {
         }
         self.p.c.timeout = 0;
         if self.p.c.next_attack <= self.tick {
+            let magic = self.p.cstyle() == 2;
             if !self.player_swing() {
+                self.p.pulse_style = self.p.cstyle();
                 return false;
             }
-            self.p.c.next_attack = self.tick + self.attack_delay(data().item(9185).speed);
+            let pace = self.p.pace(magic);
+            self.p.c.next_attack = self.tick + self.attack_delay(pace);
         }
-        self.mobs[vk].hp < 1
+        self.mob(v).map_or(true, |k| self.mobs[k].hp < 1)
     }
 
     /// CombatPulse.pulse for a monster; true when it ends.
@@ -968,6 +1154,9 @@ impl Fight {
         }
         let kind = self.mob_can_swing(k);
         if kind != 1 {
+            if m.soft.live && m.soft.bound > self.tick {
+                return false; // CombatPulse.interactable: held, it makes no path
+            }
             self.mob_chase(k);
             if kind != 2 {
                 return false; // its timeout never runs out
@@ -1013,61 +1202,41 @@ impl Fight {
                     let g = p.walk_gen;
                     self.q.push(Pulse::Walk(g));
                 }
+                Packet::Cast(spell, key) => self.cast(spell, key),
+                Packet::Venge => if self.p.can_venge(tick) { self.p.venge(tick, self.cfg.xp) },
             }
         }
         self.packets.shift(self.packets.len());
     }
 
-    /// A dose (jad.rs's consume): a brew, a restore, the ranging potion.
-    fn consume(&mut self, slot: usize, id: i32) {
-        let tick = self.tick;
-        let p = &mut self.p;
-        if !(p.next_consume < tick && p.next_drink < tick) {
+    /// A spell clicked on a monster (MagicSpell.castSpell, CombatSpell.cast): within 15 tiles, its level and runes there.
+    fn cast(&mut self, spell: i32, key: i32) {
+        let Some(k) = self.mob(key).filter(|&k| self.alive(k)) else { return };
+        if self.p.locked(self.tick) || euclid(self.p.w.at(), self.mobs[k].w.at()) > 15.0 {
             return;
         }
-        let fams: [&[i32]; 3] = [&BREWS, &RESTORES[..4], &BOOSTS[..4]];
-        let Some((kind, dose)) = fams.iter().enumerate().find_map(|(k, ids)| ids.iter().position(|&x| x == id).map(|d| (k, d))) else { return };
-        if p.inv[slot].id == id {
-            p.inv[slot] = Slot { id: if dose < 3 { fams[kind][dose + 1] } else { VIAL }, n: 1 };
-        }
-        fn update(p: &mut Player, s: usize, amount: i32, maximum: i32) {
-            if amount > 0 && p.dynamic[s] > maximum {
-                return;
+        (self.p.spell, self.p.pulse_style) = (spell, 2);
+        if self.p.attacking() {
+            self.p.w.reset();
+            let c = &mut self.p.c;
+            c.timeout = 0;
+            if c.victim != key {
+                c.victim = key;
             }
-            let l = p.dynamic[s] + amount;
-            p.dynamic[s] = if l < 0 { 0 } else if (amount < 0 && l < maximum) || (amount > 0 && l > maximum) { maximum } else { l };
+        } else {
+            self.attack(key);
+            (self.p.spell, self.p.pulse_style) = (spell, 2);
         }
-        let boost = |p: &mut Player, s: usize, base: f64, bonus: f64| {
-            let st = p.fixed[s];
-            let delta = (base + bonus * st as f64) as i32;
-            update(p, s, delta, if delta >= 0 { st + delta } else { 0 });
-        };
-        let max = p.fixed[HP];
-        match kind {
-            0 => {
-                let amount = ((max as f64 * 0.15).floor() as i32).min(((1.0 + 0.15) * max as f64 - p.hp as f64) as i32);
-                p.hp += 2 + amount;
-                boost(p, ATT, 0.0, -0.10);
-                boost(p, STR, 0.0, -0.10);
-                boost(p, MAG, 0.0, -0.10);
-                boost(p, RNG, 0.0, -0.10);
-                boost(p, DEF, 2.0, 0.2);
-            }
-            1 => {
-                for s in [ATT, DEF, STR, RNG, PRAY, MAG] {
-                    let st = p.fixed[s];
-                    let b = (8.0 + st as f64 * 0.25) as i32;
-                    if p.dynamic[s] < st {
-                        update(p, s, b, st);
-                    }
-                    if s == PRAY {
-                        p.prayer_points = (p.prayer_points + b as f64).max(0.0).min(st as f64);
-                    }
-                }
-            }
-            _ => boost(p, RNG, 4.0, 0.1),
+        self.p.magic_delay = self.tick + 3;
+    }
+
+    /// An item click's pulse: a piece put on, or food or a dose taken.
+    fn item(&mut self, slot: usize, id: i32) {
+        if data().item(id).slot >= 0 {
+            self.p.wield(slot, id);
+        } else {
+            self.p.consume(slot, id, &mut self.r, self.tick);
         }
-        p.next_drink = tick + 1;
     }
 
     /// One tick of the world for this cave.
@@ -1110,7 +1279,7 @@ impl Fight {
                     }
                 }
                 Pulse::Item(slot, id) => {
-                    self.consume(slot as usize, id);
+                    self.item(slot as usize, id);
                     false
                 }
                 Pulse::Wave(left, w) => {
@@ -1138,11 +1307,39 @@ impl Fight {
                     Some(_) => true,
                     None => false,
                 },
+                Pulse::After(at) => {
+                    let shot = self.shots[at as usize];
+                    self.shots[at as usize].live = false;
+                    for h in shot.to[..shot.n as usize].iter().filter(|h| h.second >= 0) {
+                        if let Some(k) = self.mob(h.key) {
+                            self.strike(k, h.second);
+                        }
+                    }
+                    false
+                }
+                Pulse::Sting(d) => {
+                    self.hurt(d);
+                    false
+                }
+                Pulse::Mark(key, at) => {
+                    if self.tick < at {
+                        true
+                    } else {
+                        if let Some(k) = self.mob(key).filter(|&k| euclid(self.p.w.at(), self.mobs[k].w.at()) <= 5.0) {
+                            self.strike(k, 25);
+                            self.p.heal(25);
+                        }
+                        false
+                    }
+                }
                 Pulse::Hit(h) => {
                     let h = h as usize;
                     let hit = self.hits[h];
                     if self.gone(hit.by) || self.gone(hit.victim) {
                         self.hits[h].live = false;
+                        if hit.by == 0 {
+                            self.shots[hit.shot as usize].live = false;
+                        }
                         false
                     } else {
                         self.hits[h].passed += 1;
@@ -1152,7 +1349,7 @@ impl Fight {
                             self.hits[h].passed = 0;
                             if hit.impact || hit.delay == 0 {
                                 self.hits[h].live = false;
-                                self.land(hit);
+                                if hit.by == 0 { self.land_shot(hit.shot as usize) } else { self.land(hit) }
                                 false
                             } else {
                                 self.hits[h].delay = 1;
@@ -1183,7 +1380,7 @@ impl Fight {
         for k in 0..self.nmobs {
             // one in its death sequence stands (its queue reset) and its restore clock runs on
             if self.mobs[k].died < 0 {
-                self.mob_walk(k);
+                if self.mobs[k].soft.walks(tick) { self.mob_walk(k) } else { self.mobs[k].w.moving = false }
             }
             let m = &mut self.mobs[k];
             let old = m.restore;
@@ -1193,6 +1390,12 @@ impl Fight {
                     m.hp += 1;
                 }
                 m.restore = 0;
+            }
+            if m.soft.live {
+                let hurts = m.soft.tick(&data().npc(m.id).levels, old >= 100, tick);
+                for d in hurts.into_iter().filter(|&d| d > 0) {
+                    self.strike(k, d);
+                }
             }
             if self.mobs[k].id != HEALER && !self.mobs[k].c.running && self.mobs[k].died < 0 {
                 self.mob_attack(k, 0);
@@ -1212,31 +1415,7 @@ impl Fight {
         } else {
             self.p.w.walk();
         }
-        let p = &mut self.p;
-        let old = p.restore;
-        p.restore += 1;
-        if old >= 100 {
-            for s in [ATT, DEF, STR, RNG, MAG] {
-                p.dynamic[s] += (p.fixed[s] - p.dynamic[s]).signum();
-            }
-            if p.hp < p.fixed[HP] {
-                p.hp += 1;
-            }
-            p.restore = 0;
-        }
-        if p.nprayers > 0 { p.prayer_ticks += 1 } else { p.prayer_ticks = 0 }
-        if p.prayer_ticks > 0 && p.prayer_ticks % 2 == 0 {
-            if p.prayer_points == 0.0 {
-                p.nprayers = 0;
-                return;
-            }
-            let bonus = ((1.0f32 / 30.0f32) * p.bonus[12] as f32) as f64;
-            let mut amount = 0.0;
-            for &q in &p.prayers[..p.nprayers] {
-                amount += 0.6 / (data().prayers[q as usize].drain as f64 * (1.0 + bonus));
-            }
-            p.prayer_points = (p.prayer_points - amount).max(0.0);
-        }
+        self.p.tick(self.tick);
     }
 
     // ---- the space ----
@@ -1266,22 +1445,24 @@ impl Fight {
     pub fn masks(&self, m: &mut [i8]) {
         let dead = self.p.dead;
         let open = |v: bool| (v && !dead) as i8;
+        let mut any = false;
         m[0] = 1;
         for s in 0..SLOTS {
             let ok = s < self.nslots && self.mob(self.slots[s]).map_or(false, |k| self.alive(k));
             m[1 + s] = open(ok);
-            m[1 + SLOTS + s] = 0; // blood barrage: the ranged kit is on the standard book
+            m[1 + SLOTS + s] = 0; // blood barrage: shut in the cave's own kit, on the standard book; the cast head's with a loadout
+            any |= ok;
         }
         let points = self.p.prayer_points > 0.0;
         m[17] = 1;
         for k in 0..3 {
-            m[18 + k] = open(points && self.p.fixed[PRAY] >= data().prayers[OVERHEADS[k] as usize].level);
+            m[18 + k] = open(points && self.p.prays(self.p.in_book(OVERHEADS[k])));
         }
         m[21] = 1;
         m[22] = 1;
-        m[23] = open(points && self.p.fixed[PRAY] >= data().prayers[P_EAGLE_EYE as usize].level);
+        m[23] = open(points && (0..3).any(|k| self.lo.boost(&self.p, k).0));
         m[24] = 1;
-        let drink = self.p.can_drink(self.tick);
+        let drink = self.lo.own && self.p.can_drink(self.tick); // a loadout's food and potions have heads of their own
         m[25] = 1;
         m[26] = 0;
         m[27] = open(drink && dose_count(&self.p.inv, &BREWS) > 0);
@@ -1291,29 +1472,52 @@ impl Fight {
         for k in 0..8 {
             m[31 + k] = open(true);
         }
-        tile_masks(self.cfg.tiles && !dead, self.p.w.at(), &mut m[OLD_MASKS..]);
+        tile_masks(self.cfg.tiles && !dead, self.p.w.at(), &mut m[OLD_MASKS..TILE_MASKS]);
+        (m[TILE_MASKS], m[TILE_MASKS + 1]) = (1, open(!self.lo.own && self.specials()));
+        self.lo.masks(&self.p, self.tick, any, &mut m[TILE_MASKS + 2..]);
+    }
+
+    /// Whether the special bar would go on: the weapon in hand has one and the bar holds its cost.
+    fn specials(&self) -> bool {
+        let cost = crate::duel::macro_cost(self.p.equip[3].id);
+        self.p.equip[3].n > 0 && cost >= 0 && self.p.spec_energy >= cost && !self.p.spec_on
     }
 
     pub fn act(&mut self, a: &[i32]) {
         if self.p.dead {
             return;
         }
+        let heads: [i32; loadout::NHEADS] = if self.lo.own { [0; loadout::NHEADS] } else { std::array::from_fn(|k| a.get(7 + k).copied().unwrap_or(0)) };
         match a[3] {
+            _ if !self.lo.own => {}
             2 => if let Some((s, id)) = self.p.first_of(&BREWS) { self.packets.push(Packet::Item(s as u8, id)) },
             3 => if let Some((s, id)) = self.p.first_of(&RESTORES) { self.packets.push(Packet::Item(s as u8, id)) },
             4 => if let Some((s, id)) = self.p.first_of(&BOOSTS) { self.packets.push(Packet::Item(s as u8, id)) },
             _ => {}
         }
+        // a gear, item, food or dose click's packet clears the attack the engine has under way: it starts again at the step's end
+        let was = if self.p.attacking() { self.p.c.victim } else { -1 };
+        let mut clicked = false;
+        if !self.lo.own {
+            for (slot, id) in self.lo.clicks(&self.p, &heads) {
+                self.packets.push(Packet::Item(slot, id));
+                clicked = true;
+            }
+            let stances = loadout::stances(self.p.weapon());
+            if let Some(&(style, bonus)) = stances.get((heads[loadout::H_STANCE] - 1).max(-1) as usize) {
+                (self.p.style, self.p.bonus_type) = (style, bonus);
+            }
+        }
         let points = self.p.prayer_points > 0.0;
         match a[1] {
             k @ 1..=3 => {
-                let pr = OVERHEADS[k as usize - 1];
+                let pr = self.p.in_book(OVERHEADS[k as usize - 1]);
                 if !self.p.praying(pr) && points {
                     self.p.toggle(pr);
                 }
             }
             4 => {
-                for pr in OVERHEADS {
+                for pr in OVERHEADS.map(|o| self.p.in_book(o)) {
                     if self.p.praying(pr) {
                         self.p.toggle(pr);
                     }
@@ -1321,10 +1525,21 @@ impl Fight {
             }
             _ => {}
         }
+        let style = self.lo.style_of(&self.p, &heads);
         match a[2] {
-            1 => if !self.p.praying(P_EAGLE_EYE) && self.p.prayer_points > 0.0 { self.p.toggle(P_EAGLE_EYE) },
-            2 => if self.p.praying(P_EAGLE_EYE) { self.p.toggle(P_EAGLE_EYE) },
+            1 => self.lo.pray(&mut self.p, style, true),
+            2 => for k in 0..3 { self.lo.pray(&mut self.p, k, false) },
             _ => {}
+        }
+        if !self.lo.own {
+            self.lo.smite(&mut self.p, heads[loadout::H_SMITE]);
+            if a.get(6) == Some(&1) && self.specials() {
+                self.p.spec_on = true;
+                self.instant();
+            }
+            if heads[loadout::H_VENGE] == 1 {
+                self.packets.push(Packet::Venge);
+            }
         }
         if (1..=8).contains(&a[4]) {
             let (dx, dy) = DIRS[a[4] as usize - 1];
@@ -1337,6 +1552,20 @@ impl Fight {
             return;
         }
         let k = a[0];
+        let cast = heads[loadout::H_CAST] as usize;
+        let key = if !(1..=SLOTS as i32).contains(&k) { -1 } else { self.slots[..self.nslots].get(k as usize - 1).copied().unwrap_or(-1) };
+        if !self.lo.own {
+            if cast > 0 && key > 0 {
+                if let Some(spell) = self.p.cast_of(cast.min(15), self.tick) {
+                    self.packets.push(Packet::Cast(spell, key));
+                }
+                return; // the cast is the tick's click on the monster
+            }
+            if clicked {
+                self.again = if key > 0 { key } else { was };
+                return;
+            }
+        }
         if (1..=SLOTS as i32).contains(&k) {
             let s = (k - 1) as usize;
             if s < self.nslots {
@@ -1348,10 +1577,36 @@ impl Fight {
         }
     }
 
+    /// CombatTabInterface.instantSpec: a special that swings on the bar's click: the granite maul's at the monster fought, from
+    /// beside it; the ones that need no target.
+    fn instant(&mut self) {
+        let w = self.p.weapon();
+        if !loadout::instant(w) {
+            return;
+        }
+        if w != loadout::GRANITE_MAUL {
+            loadout::selfish(&mut self.p, self.tick);
+            return;
+        }
+        let key = self.p.c.victim;
+        let Some(k) = self.mob(key).filter(|&k| self.alive(k) && self.p.attacking()) else { return };
+        if crate::jad::Fight::can_melee(self.p.w.at(), 1, self.mobs[k].w.at(), self.mobs[k].size) {
+            let cx = loadout::Around { tick: self.tick, ground: ground(), bolt_effects: self.cfg.bolt_effects, rune_saving: self.cfg.rune_saving, xp: self.cfg.xp };
+            if let Some(shot) = loadout::swing(&mut self.p, &mut self.mobs[..self.nmobs], k, &mut self.r, &mut self.m, &cx) {
+                self.throw(shot, key, w);
+            }
+        }
+    }
+
     /// Caves.settle: what the step paid.
     pub fn settle(&mut self) -> Out {
         self.steps += 1;
         self.ticks += 1;
+        let again = std::mem::replace(&mut self.again, -1);
+        if again > 0 && !self.p.dead && !(self.p.attacking() && self.p.c.victim == again) && self.mob(again).is_some_and(|k| self.alive(k)) {
+            self.attack(again);
+        }
+        self.lo.refresh(&mut self.p);
         self.look();
         let now = self.goal_now();
         let dealt = if self.goal { (self.goal_hp - now).max(0) } else { 0 };
@@ -1379,6 +1634,10 @@ impl Fight {
         let drank = (self.doses - doses).max(0);
         self.doses = doses;
         self.drank += drank;
+        let foods = self.foods();
+        let ate = (self.food - foods).max(0);
+        self.food = foods;
+        self.ate += ate;
         let taken = self.taken;
         self.taken = 0;
         let kills = self.step_kills;
@@ -1387,7 +1646,7 @@ impl Fight {
         self.dealt_total += dealt;
         let died = self.p.dead;
         let r = (if killed { KILL } else { 0.0 }) + WAVE_PAY * KILL * cleared as f64 + DAMAGE * dealt as f64 / self.goal_max as f64 - DAMAGE * taken as f64 / 99.0
-            + (if died { DEATH } else { 0.0 }) + SUPPLY * drank as f64 + TIME;
+            + (if died { DEATH } else { 0.0 }) + SUPPLY * (ate + drank) as f64 + TIME;
         let terminated = killed || died;
         let truncated = !terminated && self.ticks >= self.cfg.budget;
         self.done = terminated || truncated;
@@ -1413,7 +1672,9 @@ impl Fight {
         i[17] = self.start as f32;
         i[18] = protected as f32;
         i[19] = cleared as f32;
-        self.ev = [dealt as f64 / 50.0, taken as f64 / 50.0, 1.0 / 8.0, kills as f64, 0.0, drank as f64];
+        i[20] = self.ate as f32;
+        i[21] = self.drawn as f32;
+        self.ev = [dealt as f64 / 50.0, taken as f64 / 50.0, 1.0 / 8.0, kills as f64, ate as f64, drank as f64];
         out
     }
 
@@ -1432,17 +1693,17 @@ impl Fight {
         for pr in OVERHEADS {
             put(row, b(p.praying(pr)));
         }
-        put(row, b(p.praying(P_EAGLE_EYE)));
-        put(row, 0.0);
+        put(row, b(self.lo.boosting(p)));
+        put(row, self.food as f64 / 20.0);
         put(row, dose_count(&p.inv, &BREWS) as f64 / 40.0);
         put(row, dose_count(&p.inv, &RESTORES) as f64 / 80.0);
         put(row, dose_count(&p.inv, &BOOSTS) as f64 / 16.0);
-        put(row, 1.0);
+        put(row, p.spec_energy as f64 / 100.0);
         put(row, 0.0);
         put(row, (at.0 - 32) as f64 / 32.0);
         put(row, (at.1 - 32) as f64 / 32.0);
         put(row, b(p.attacking()));
-        put(row, 0.0);
+        put(row, self.lo.barrages(p).min(100) as f64 / 100.0);
         put(row, p.dynamic[RNG] as f64 / 99.0);
         put(row, p.dynamic[MAG] as f64 / 99.0);
         put(row, p.dynamic[DEF] as f64 / 99.0);
@@ -1495,9 +1756,20 @@ impl Fight {
         }
         // terrain (R30): against the monster the player attacks, else the nearest in its slots
         let slots = (0..self.nslots).filter_map(|s| self.mob(self.slots[s]).filter(|&k| self.alive(k))).map(|k| (self.mobs[k].key, self.mobs[k].w.at(), self.mobs[k].size));
-        for v in terrain_view(at, foe(slots, p.c.victim, at)) {
+        let mut view = [0f32; TERRAIN];
+        terrain(ground(), at, foe(slots, p.c.victim, at), self.lo.range(p), &mut view);
+        for v in view {
             put(row, v as f64);
         }
+        self.lo.observe(p, t, &mut row[TERRAIN_END..]);
+        let up = (0..self.nslots).filter_map(|s| self.mob(self.slots[s])).filter(|&k| self.alive(k));
+        let near = up.clone().find(|&k| self.mobs[k].key == p.c.victim).or_else(|| up.min_by_key(|&k| cheb(self.mobs[k].w.at(), at)));
+        self.lo.build(p, t, near.map(|k| (self.mobs[k].id, &self.mobs[k].soft.lv)), &mut row[TERRAIN_END + loadout::COLS..]);
+        c = OBS;
+        let mut put = |row: &mut [f32], v: f64| {
+            row[c] = v as f32;
+            c += 1;
+        };
         put(row, self.goal_now() as f64 / 1000.0);
         put(row, p.hp as f64 / 1000.0);
     }
@@ -1508,7 +1780,7 @@ impl Fight {
         self.observe(row);
         self.masks(mask);
         let mut out = Out::default();
-        out.info[17] = self.start as f32;
+        (out.info[17], out.info[21]) = (self.start as f32, self.drawn as f32);
         out
     }
 
@@ -1521,7 +1793,7 @@ impl Fight {
         self.masks(mask);
         let mut out = Out::default();
         out.info[4] = 1.0;
-        out.info[17] = self.start as f32;
+        (out.info[17], out.info[21]) = (self.start as f32, self.drawn as f32);
         out
     }
 

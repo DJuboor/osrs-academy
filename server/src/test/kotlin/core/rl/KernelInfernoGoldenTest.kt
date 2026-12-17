@@ -68,14 +68,19 @@ class KernelInfernoGoldenTest {
     data class Start(val seed: Long, val noise: Double, val cap: Int, val wave: Int, val weak: Boolean = false, val nibs: Boolean = false)
 
     private val g = KernelGoldenTest()
+    /** A loadouts' file's whole rows, then the player's two generators, written with a regen alone. */
+    internal val full = StringBuilder()
 
     private fun worn(q: Player) = (0 until 14).joinToString(",") { s -> q.equipment[s]?.let { "${it.id}x${it.amount}" } ?: "0" }
     private fun carried(q: Player) = (0 until 28).joinToString(",") { s -> q.inventory[s]?.let { "${it.id}x${it.amount}" } ?: "0" }
 
     /** The plan's act, each head now and then a legal draw instead, at [noise]. */
-    private fun act(r: Map<String, Any?>, rng: java.util.Random, noise: Double, plan: List<Int> = ZukPlan.act(r, true)): List<Int> {
+    private fun act(r: Map<String, Any?>, rng: java.util.Random, noise: Double, plan: List<Int> = ZukPlan.act(r, true), kits: Boolean = false): List<Int> {
         val m = r["mask"] as Map<String, List<Int>>
-        return InfernoRl.HEADS.keys.zip(plan).map { (h, v) ->
+        val self = (r["obs"] as Map<String, List<Double>>)["self"]!!; val cols = InfernoRl.OBS.first { it.name == "self" }.columns
+        val own = if (kits) KernelCavesGoldenTest().loadout(m, rng, self[cols.indexOf("hitpoints")], self[cols.indexOf("prayer")]) else emptyMap()
+        val heads = platform.rl.LoadoutHeads.HEADS.keys.map { own[it] ?: 0 }
+        return InfernoRl.HEADS.keys.zip(if (kits) plan.take(9) + heads else plan.take(9)).map { (h, v) ->
             val open = m[h]!!.withIndex().filter { it.value == 1 }.map { it.index }
             if (rng.nextDouble() < noise) (if (rng.nextInt(2) == 0) 0 else open[rng.nextInt(open.size)]) else v
         }
@@ -120,16 +125,20 @@ class KernelInfernoGoldenTest {
         return out.toString()
     }
 
-    /** inferno.txt: [WAVES] on the `inferno` task, each from its wave; inferno_data.txt with the first fight's arena. */
-    private fun waves(data: Boolean = false): String {
-        val out = StringBuilder("inferno rolls $ROLLS fights ${WAVES.size}\n")
+    /** inferno.txt: [WAVES] on the `inferno` task, each from its wave; inferno_data.txt with the first fight's arena. With
+     *  [kits], a loadout a fight of [fights] (env_reset's kits; "own" the fixture's own) at the Bench's dials, every head open to the plan. */
+    internal fun waves(data: Boolean = false, fights: List<Start> = WAVES, kits: List<String> = emptyList()): String {
+        val out = StringBuilder("inferno rolls $ROLLS fights ${fights.size}${if (kits.isNotEmpty()) " kits" else ""}\n")
+        val dials = arrayOf<Pair<String, Any>>("attack_speed" to 2.0, "bolt_effects" to 2.0, "rune_saving" to 0.5, "xp" to 1.0, "close_in" to true)
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         platform.rl.Lean.forced = true
         PlayArea.forced = emptyList()
         try {
             LockstepTest.lockstep {
-                for (f in WAVES) {
-                    var r = g.tool("env_reset", "player" to NAME, "task" to InfernoRl.RUN_TASK, "seed" to f.seed, "wave" to f.wave)
+                for ((n, f) in fights.withIndex()) {
+                    val kit = kits.getOrNull(n)
+                    var r = g.tool("env_reset", *(arrayOf<Pair<String, Any>>("player" to NAME, "task" to InfernoRl.RUN_TASK, "seed" to f.seed, "wave" to f.wave) +
+                        (if (kit != null) arrayOf<Pair<String, Any>>("kits" to listOf(kit.takeIf { it != "own" })) + dials else emptyArray())))
                     try {
                         val rng = java.util.Random(4747L + f.seed)
                         Lockstep.onGame {
@@ -138,15 +147,15 @@ class KernelInfernoGoldenTest {
                             Rolls.pair(q, q, ROLLS + f.seed, 0)
                             Rolls.area(run.regionIds, q)
                             out.append("R ${f.seed} ${q.location.x - run.base.x} ${q.location.y - run.base.y} ${S.joinToString(",") { q.skills.getLevel(it).toString() }} ${q.skills.prayerPoints} ")
-                                .append("${worn(q)} ${carried(q)} ${q.properties.attackStyle.style} ${Rolls.counters(q)[0]} ${f.wave} ${if (f.weak) 1 else 0}\n")
+                                .append("${worn(q)} ${carried(q)} ${q.properties.attackStyle.style} ${Rolls.counters(q)[0]} ${f.wave} ${if (f.weak) 1 else 0}${if (kit != null) " $kit" else ""}\n")
                             if (data && f == WAVES.first()) infernoData(q)
                         }.get()
                         for (i in 0 until f.cap) {
-                            val a = act(r, rng, f.noise, InfernoPlan.act(r, f.nibs))
+                            val a = act(r, rng, f.noise, InfernoPlan.act(r, f.nibs), kit != null)
                             r = g.tool("env_step", "player" to NAME, "act" to a, "ticks" to 1)
                             Lockstep.onGame {
                                 val q = g.p(NAME)
-                                out.append(line(q, a, r, whole = true)).append('\n')
+                                out.append(line(q, a, r, whole = true, kits = kit != null)).append('\n')
                                 val run = Inferno.run(q)
                                 if (f.weak && run != null && run.wave < 69) for (n in run.monsters) if (n.isActive && n.skills.lifepoints > 1) n.skills.lifepoints = 1
                             }.get()
@@ -159,7 +168,7 @@ class KernelInfernoGoldenTest {
         return out.toString()
     }
 
-    private fun line(q: Player, a: List<Int>, r: Map<String, Any?>, whole: Boolean = false): String {
+    private fun line(q: Player, a: List<Int>, r: Map<String, Any?>, whole: Boolean = false, kits: Boolean = false): String {
         val info = r["info"] as Map<String, Any?>
         val run = Inferno.run(q); val base = run?.base ?: q.location
         val t = GameWorld.ticks
@@ -170,8 +179,11 @@ class KernelInfernoGoldenTest {
             ?.joinToString(";") { n -> "${n.id}:${n.skills.lifepoints}:${n.location.x - base.x}:${n.location.y - base.y}:${victim(n)}" }?.ifEmpty { "-" } ?: "-"
         val fight = if (f == null) "-" else listOf(z?.skills?.lifepoints ?: 0, f.nextAttack - t, glyph?.let { it.location.x - base.x } ?: -1, f.glyphDir, f.glyphPause,
             f.setAt - t, if (f.setPaused) 1 else 0, if (f.jadCalled) 1 else 0, if (f.enraged) 1 else 0).joinToString(",")
-        val obs = (r["obs"] as Map<String, List<Double>>).values.flatten() + (r["privileged"] as List<Double>)
-        val masks = (r["mask"] as Map<String, List<Int>>).values.joinToString(",") { it.joinToString("") }
+        // the task's own kit as its files hold it: no loadout and build entries, no head after the tile head
+        val left = if (kits) emptySet() else platform.rl.LoadoutHeads.HEADS.keys + setOf(platform.rl.LoadoutHeads.ENTRY, platform.rl.BuildView.ENTRY)
+        val obs = (r["obs"] as Map<String, List<Double>>).filterKeys { it !in left }.values.flatten() + (r["privileged"] as List<Double>)
+        if (kits && KernelGoldenTest.regen) full.append(obs.joinToString(" ") { it.toFloat().toString() }).append(" ${platform.rl.Rolls.of(q)?.r?.s} ${platform.rl.Rolls.of(q)?.m?.s}").append('\n')
+        val masks = (r["mask"] as Map<String, List<Int>>).filterKeys { it !in left }.values.joinToString(",") { it.joinToString("") }
         val cols = listOf("Z", a.joinToString(","), r["reward"], r["terminated"], r["truncated"], info["dealt"] ?: 0, info["taken"] ?: 0, info["success"],
             q.skills.lifepoints, q.skills.prayerPoints, q.location.x - base.x, q.location.y - base.y, npcs, fight, g.hash(obs), masks)
         if (!whole) return cols.joinToString(" ")

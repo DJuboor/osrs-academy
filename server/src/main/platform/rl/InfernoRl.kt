@@ -61,8 +61,11 @@ object InfernoRl {
     private fun kind(n: NPC) = KINDS.indexOfFirst { n.id in it.second }
 
     private val BREWS = listOf(Items.SARADOMIN_BREW4_6685, Items.SARADOMIN_BREW3_6687, Items.SARADOMIN_BREW2_6689, Items.SARADOMIN_BREW1_6691)
-    private val RESTORES = listOf(Items.SUPER_RESTORE4_3024, Items.SUPER_RESTORE3_3026, Items.SUPER_RESTORE2_3028, Items.SUPER_RESTORE1_3030)
-    private val BOOSTS = listOf(Items.RANGING_POTION4_2444, Items.RANGING_POTION3_169, Items.RANGING_POTION2_171, Items.RANGING_POTION1_173)
+    private val RESTORES = listOf(Items.SUPER_RESTORE4_3024, Items.SUPER_RESTORE3_3026, Items.SUPER_RESTORE2_3028, Items.SUPER_RESTORE1_3030,
+        Items.PRAYER_POTION4_2434, Items.PRAYER_POTION3_139, Items.PRAYER_POTION2_141, Items.PRAYER_POTION1_143)
+    private val BOOSTS = listOf(Items.RANGING_POTION4_2444, Items.RANGING_POTION3_169, Items.RANGING_POTION2_171, Items.RANGING_POTION1_173,
+        Items.SUPER_STRENGTH4_2440, Items.SUPER_STRENGTH3_157, Items.SUPER_STRENGTH2_159, Items.SUPER_STRENGTH1_161,
+        Items.SUPER_ATTACK4_2436, Items.SUPER_ATTACK3_145, Items.SUPER_ATTACK2_147, Items.SUPER_ATTACK1_149)
     private val OVERHEADS = listOf(PrayerType.PROTECT_FROM_MELEE, PrayerType.PROTECT_FROM_MISSILES, PrayerType.PROTECT_FROM_MAGIC)
     private val DIRS = listOf(0 to 2, 2 to 2, 2 to 0, 2 to -2, 0 to -2, -2 to -2, -2 to 0, -2 to 2)
 
@@ -79,11 +82,11 @@ object InfernoRl {
 
     fun owns(task: Episodes.Task) = task.space == SPACE
 
-    /** [fixture] with env_reset's `wave` (1-69) in place of the task's own start. */
-    fun fixture(task: Episodes.Task, fixture: Map<String, Any?>, params: Map<String, Any?>): Map<String, Any?> {
-        val wave = params["wave"] as? Int ?: return fixture
+    /** [fixture] with env_reset's `wave` (1-69) in place of the task's own start, and the player's loadout ([kit]: env_reset's
+     *  kits) in place of its own kit. */
+    fun fixture(task: Episodes.Task, fixture: Map<String, Any?>, params: Map<String, Any?>, kit: Duel.Build? = null): Map<String, Any?> {
         val f = fixture["inferno"] as? Map<*, *> ?: return fixture
-        return if (!owns(task)) fixture else fixture + mapOf("inferno" to f + mapOf("wave" to wave))
+        return if (!owns(task)) fixture else fixture + mapOf("inferno" to f + listOfNotNull((params["wave"] as? Int)?.let { "wave" to it }, kit?.let { "kit" to it }))
     }
 
     // ---- the space ----
@@ -113,10 +116,11 @@ object InfernoRl {
             "the wave / 69, its monsters left / 9, ticks into the episode / its budget, Zuk's hitpoints / 1200 (0 before he is up)"),
         Caves.Entry("events", listOf("damage_dealt", "damage_taken", "step_ticks", "kills", "drank"),
             "the step's damage to Zuk / 50, damage taken / 50, ticks / 8, kills, doses drunk"),
-        Caves.Entry("terrain", Terrain.COLUMNS, "the ground around the player against the monster it attacks, else the nearest (Terrain): " + Terrain.DOC))
+        Caves.Entry("terrain", Terrain.COLUMNS, "the ground around the player against the monster it attacks, else the nearest (Terrain): " + Terrain.DOC),
+        Caves.Entry(LoadoutHeads.ENTRY, LoadoutHeads.COLUMNS, LoadoutHeads.DOC), Caves.Entry(BuildView.ENTRY, BuildView.COLUMNS, BuildView.DOC))
     val PRIVILEGED = Caves.Entry("privileged", listOf("goal_hitpoints_exact", "hitpoints_exact"), "for a critic only: Zuk's hitpoints and the player's, exact / 1000")
-    val HEADS = linkedMapOf("attack" to 2 + SLOTS, "weapon" to 3, "style" to 3, "prayer" to 5, "boost" to 3, "consume" to 4, "special" to 2,
-        "move" to 9, "tile" to Terrain.HEAD)
+    val HEADS: Map<String, Int> = linkedMapOf("attack" to 2 + SLOTS, "weapon" to 3, "style" to 3, "prayer" to 5, "boost" to 3, "consume" to 4, "special" to 2,
+        "move" to 9, "tile" to Terrain.HEAD) + LoadoutHeads.HEADS
     val sizes: Pair<Int, Int> = (OBS.sumOf { it.n } + PRIVILEGED.n) to HEADS.values.sum()
 
     fun contract(): Map<String, Any?> = linkedMapOf(
@@ -129,7 +133,7 @@ object InfernoRl {
                 "from melee, missiles, magic on; 4: every overhead off. boost 1: Rigour on, 2: off. consume 1: a Saradomin brew dose, 2: a super " +
                 "restore dose, 3: a ranging dose; one a step, as the drink clock allows. special 1: Evoke readied (the crossbow's special, 75%). " +
                 "move k (1-8): a walk to two tiles north, north-east, east, south-east, south, south-west, west, north-west; it breaks an attack " +
-                "off. tile 1-8: a step to the tile next to the player that way, taken as a move is when move is 0."),
+                "off. tile 1-8: a step to the tile next to the player that way, taken as a move is when move is 0. " + LoadoutHeads.HEADS_DOC + ". It shuts weapon, style and consume, which these heads do."),
         "masks" to HEADS.map { (k, n) -> linkedMapOf("name" to k, "shape" to listOf(n)) })
 
     // ---- a fight ----
@@ -143,6 +147,10 @@ object InfernoRl {
         var kc = 0
         var doses = 0
         var dealt = 0; var taken = 0; var kills = 0; var waves = 0; var drank = 0
+        /** the player's loadout (env_reset's kits), null in the task's own kit; what the loadout and build entries read either way */
+        var kit: LoadoutHeads.Kit? = null
+        var shown: LoadoutHeads.Kit? = null
+        var food = 0
     }
 
     private val fights = java.util.WeakHashMap<Episodes.Episode, Fight>()
@@ -183,6 +191,10 @@ object InfernoRl {
         p.settings.setRunToggled(true) // a player runs in the Inferno, as the kernel's does (zuk.rs): every start, a restart's too (which turns run off)
         val f = Fight(e.task)
         fights[e] = f
+        f.kit = e.kit?.let { LoadoutHeads.Kit(it) }
+        LoadoutHeads.begin(e, p)
+        f.shown = f.kit ?: LoadoutHeads.own(p, PrayerType.RIGOR)
+        f.food = f.kit?.let { LoadoutHeads.foods(p, it) } ?: 0
         f.kc = Inferno.killCount(p)
         f.doses = doses(p, BREWS + RESTORES + BOOSTS)
         f.wave = run(p)?.wave ?: 0
@@ -203,16 +215,20 @@ object InfernoRl {
         val attack = listOf(1) + (0 until SLOTS).map { open(f.slots.getOrNull(it)?.let { n -> alive(n) && !n.isInvisible } == true) } +
             open(p.properties.combatPulse.isAttacking || p.walkingQueue.hasPath())
         val points = p.skills.prayerPoints > 0
-        val weapon = listOf(1, open(piped(p) && p.inventory.contains(CROSSBOW, 1)), open(!piped(p) && p.inventory.contains(BLOWPIPE, 1)))
-        val style = listOf(1, open(longrange(p)), open(!longrange(p)))
-        val prayer = listOf(1) + OVERHEADS.map { open(points && unlocked(p, it)) } + 1
-        val boost = listOf(1, open(points && unlocked(p, PrayerType.RIGOR)), 1)
-        val consume = listOf(1, open(Duel.canDrink(p) && doses(p, BREWS) > 0), open(Duel.canDrink(p) && doses(p, RESTORES) > 0),
-            open(Duel.canDrink(p) && doses(p, BOOSTS) > 0))
-        val special = listOf(1, open(!piped(p) && p.settings.specialEnergy >= 75 && !p.settings.isSpecialToggled))
+        val k = f.kit
+        val loadout = LoadoutHeads.masks(p, k, dead, attack.subList(1, 1 + SLOTS).any { it == 1 })
+        // a loadout's gear, stances and potions have heads of their own
+        val weapon = listOf(1, open(k == null && piped(p) && p.inventory.contains(CROSSBOW, 1)), open(k == null && !piped(p) && p.inventory.contains(BLOWPIPE, 1)))
+        val style = listOf(1, open(k == null && longrange(p)), open(k == null && !longrange(p)))
+        val drinks = k == null && Duel.canDrink(p)
+        val prayer = listOf(1) + OVERHEADS.map { open(points && unlocked(p, if (k == null) it else content.skill.prayer.AncientCurses.inOpenBook(p, it))) } + 1
+        val boost = listOf(1, open(points && (if (k == null) unlocked(p, PrayerType.RIGOR) else (0..2).any { LoadoutHeads.boost(p, k, it).first })), 1)
+        val consume = listOf(1, open(drinks && doses(p, BREWS) > 0), open(drinks && doses(p, RESTORES) > 0),
+            open(drinks && doses(p, BOOSTS) > 0))
+        val special = listOf(1, if (k != null) open(LoadoutHeads.specials(p)) else open(!piped(p) && p.settings.specialEnergy >= 75 && !p.settings.isSpecialToggled))
         val move = listOf(1) + DIRS.map { open(true) }
         return linkedMapOf("attack" to attack, "weapon" to weapon, "style" to style, "prayer" to prayer, "boost" to boost, "consume" to consume,
-            "special" to special, "move" to move, "tile" to Terrain.masks(p.location, !dead))
+            "special" to special, "move" to move, "tile" to Terrain.masks(p.location, !dead)) + loadout
     }
 
     /** Applies [act] (one integer per head; game thread). Returns what it did. */
@@ -222,28 +238,37 @@ object InfernoRl {
         val h = HEADS.keys.toList()
         fun head(n: String) = act.getOrElse(h.indexOf(n)) { 0 }
         val did = ArrayList<String>()
-        when (head("consume")) {
+        val kit = f.kit
+        if (kit == null) when (head("consume")) {
             1 -> if (Duel.click(a, p, BREWS, "Drink")) did.add("brew")
             2 -> if (Duel.click(a, p, RESTORES, "Drink")) did.add("restore")
             3 -> if (Duel.click(a, p, BOOSTS, "Drink")) did.add("boost potion")
         }
-        when (head("weapon")) {
+        if (kit == null) when (head("weapon")) {
             1 -> if (piped(p) && Duel.click(a, p, listOf(CROSSBOW), "Wield")) { Duel.click(a, p, listOf(ELYSIAN), "Wear", "Wield"); did.add("crossbow") }
             2 -> if (!piped(p) && Duel.click(a, p, listOf(BLOWPIPE), "Wield")) did.add("blowpipe")
         }
-        when (head("style")) {
+        if (kit == null) when (head("style")) {
             1 -> { p.properties.attackStyle = WeaponInterface.AttackStyle(WeaponInterface.STYLE_RAPID, WeaponInterface.BONUS_RANGE); did.add("rapid") }
             2 -> { p.properties.attackStyle = WeaponInterface.AttackStyle(WeaponInterface.STYLE_LONG_RANGE, WeaponInterface.BONUS_RANGE); did.add("longrange") }
         }
+        // its gear, food and potions; a click of theirs takes the attack off, which starts again at the step's end
+        val was = p.properties.combatPulse.let { if (it.isAttacking) it.getVictim() as? NPC else null }
+        val clicked = kit != null && LoadoutHeads.outfit(a, p, kit, ::head, did)
+        fun book(t: PrayerType) = if (kit == null) t else content.skill.prayer.AncientCurses.inOpenBook(p, t)
         when (val pr = head("prayer")) {
-            in 1..3 -> OVERHEADS[pr - 1].let { if (!p.prayer.get(it) && p.skills.prayerPoints > 0 && unlocked(p, it)) p.prayer.toggle(it); did.add("pray ${it.name.lowercase()}") }
-            4 -> { OVERHEADS.filter { p.prayer.get(it) }.forEach { p.prayer.toggle(it) }; did.add("overheads off") }
+            in 1..3 -> book(OVERHEADS[pr - 1]).let { if (!p.prayer.get(it) && p.skills.prayerPoints > 0 && unlocked(p, it)) p.prayer.toggle(it); did.add("pray ${it.name.lowercase()}") }
+            4 -> { OVERHEADS.map(::book).filter { p.prayer.get(it) }.forEach { p.prayer.toggle(it) }; did.add("overheads off") }
         }
-        when (head("boost")) {
+        if (kit != null) {
+            val style = LoadoutHeads.styleOf(p, kit, ::head)
+            when (head("boost")) { 1 -> LoadoutHeads.pray(p, kit, style, true); 2 -> (0..2).forEach { LoadoutHeads.pray(p, kit, it, false) } }
+            LoadoutHeads.extras(a, p, kit, ::head, did)
+        } else when (head("boost")) {
             1 -> if (!p.prayer.get(PrayerType.RIGOR) && p.skills.prayerPoints > 0 && unlocked(p, PrayerType.RIGOR)) { p.prayer.toggle(PrayerType.RIGOR); did.add("rigour") }
             2 -> if (p.prayer.get(PrayerType.RIGOR)) { p.prayer.toggle(PrayerType.RIGOR); did.add("rigour off") }
         }
-        if (head("special") == 1 && !piped(p) && p.settings.specialEnergy >= 75 && !p.settings.isSpecialToggled) { p.settings.setSpecialToggled(true); did.add("evoke") }
+        if (kit == null && head("special") == 1 && !piped(p) && p.settings.specialEnergy >= 75 && !p.settings.isSpecialToggled) { p.settings.setSpecialToggled(true); did.add("evoke") }
         val m = head("move")
         if (m in 1..DIRS.size) {
             val (dx, dy) = DIRS[m - 1]
@@ -258,6 +283,11 @@ object InfernoRl {
             return did.joinToString(", ")
         }
         val k = head("attack")
+        if (kit != null && k <= SLOTS) {
+            val n = f.slots.getOrNull(k - 1)?.takeIf { alive(it) }
+            if (LoadoutHeads.cast(a, p, kit, head("cast"), n, did)) return did.joinToString(", ")
+            if (clicked) { kit.again = n ?: was; return did.joinToString(", ") }
+        }
         if (k in 1..SLOTS) {
             val n = f.slots.getOrNull(k - 1)?.takeIf { alive(it) && !it.isInvisible }
             if (n != null) {
@@ -276,6 +306,7 @@ object InfernoRl {
         e.steps++; e.ticks += stepTicks
         val info = linkedMapOf<String, Any?>("did" to did, "steps" to e.steps, "ticks" to e.ticks, "events" to kinds)
         if (p == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
+        f.kit?.let { LoadoutHeads.settle(p, it, dead(p)) }
         look(f, p)
         val killed = Inferno.killCount(p) > f.kc
         val z = f.zuk
@@ -290,12 +321,15 @@ object InfernoRl {
         val doses = doses(p, BREWS + RESTORES + BOOSTS)
         val drank = max(0, f.doses - doses)
         f.doses = doses
+        val food = f.kit?.let { LoadoutHeads.foods(p, it) } ?: 0
+        val ate = max(0, f.food - food)
+        f.food = food
         f.dealt += dealt; f.taken += taken; f.kills += kills; f.waves += cleared; f.drank += drank
         val died = dead(p) || "died" in kinds
         val gone = !killed && !died && r == null
         val parts = linkedMapOf("kill" to if (killed) Boss.KILL else 0.0, "waves" to WAVE_PAY * Boss.KILL * cleared,
             "damage" to Boss.DAMAGE * dealt / 1200.0, "taken" to -Boss.DAMAGE * taken / 99.0, "death" to if (died) Boss.DEATH else 0.0,
-            "supplies" to Boss.SUPPLY * drank, "time" to Boss.TIME * stepTicks)
+            "supplies" to Boss.SUPPLY * (ate + drank), "time" to Boss.TIME * stepTicks)
         val reward = parts.values.sum()
         val terminated = killed || died || gone
         val truncated = !terminated && e.ticks >= e.task.budget
@@ -327,7 +361,7 @@ object InfernoRl {
         val at = p.location
         val r = run(p)
         val origin = r?.local(Inferno.START.x, Inferno.START.y) ?: e.anchor
-        val self = listOf(p.skills.lifepoints / 99.0, p.skills.prayerPoints / 99.0) + OVERHEADS.map { b(p.prayer.get(it)) } + b(p.prayer.get(PrayerType.RIGOR)) +
+        val self = listOf(p.skills.lifepoints / 99.0, p.skills.prayerPoints / 99.0) + OVERHEADS.map { b(p.prayer.get(it)) } + b(f.kit?.let { LoadoutHeads.boosting(p, it) } ?: p.prayer.get(PrayerType.RIGOR)) +
             listOf(doses(p, BREWS) / 48.0, doses(p, RESTORES) / 40.0, doses(p, BOOSTS) / 8.0, p.settings.specialEnergy / 100.0,
                 (at.x - origin.x) / 32.0, (at.y - origin.y) / 32.0, b(p.properties.combatPulse.isAttacking),
                 p.skills.getLevel(core.game.node.entity.skill.Skills.RANGE) / 99.0, p.skills.getLevel(core.game.node.entity.skill.Skills.DEFENCE) / 99.0,
@@ -360,8 +394,9 @@ object InfernoRl {
             listOf(1.0, s.npc.skills.lifepoints.toDouble() / max(1, s.npc.skills.maximumLifepoints), (s.sw.x - at.x) / 16.0, (s.sw.y - at.y) / 16.0) } ?: List(4) { 0.0 } }
         val fight = listOf(f.wave / 69.0, (r?.monsters?.count { alive(it) } ?: 0) / 9.0, e.ticks.toDouble() / e.task.budget, (z?.skills?.lifepoints ?: 0) / 1200.0)
         val foe = (p.properties.combatPulse.getVictim() as? NPC)?.takeIf { alive(it) && it in f.slots } ?: f.slots.filter { alive(it) }.minByOrNull { cheb(it.location, at) }
-        val terrain = Terrain.view(at, foe?.let { it.location to it.size() }, if (piped(p)) (if (longrange(p)) 7 else 5) else (if (longrange(p)) 10 else 8))
-        val obs = linkedMapOf("self" to self, "npcs" to npcs, "zuk" to zuk, "supports" to sups, "fight" to fight, "events" to ev.toList(), "terrain" to terrain)
+        val terrain = Terrain.view(at, foe?.let { it.location to it.size() }, f.kit?.let { LoadoutHeads.range(p, it) } ?: if (piped(p)) (if (longrange(p)) 7 else 5) else (if (longrange(p)) 10 else 8))
+        val obs = linkedMapOf("self" to self, "npcs" to npcs, "zuk" to zuk, "supports" to sups, "fight" to fight, "events" to ev.toList(), "terrain" to terrain,
+            LoadoutHeads.ENTRY to LoadoutHeads.view(p, f.shown!!), BuildView.ENTRY to LoadoutHeads.build(p, f.shown!!, foe))
         return linkedMapOf("obs" to obs, "mask" to masks(p, f), "privileged" to listOf((z?.skills?.lifepoints ?: 0) / 1000.0, p.skills.lifepoints / 1000.0))
     }
 }

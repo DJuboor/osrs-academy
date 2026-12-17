@@ -42,6 +42,10 @@ def _bind(lib: ctypes.CDLL) -> None:
     lib.rsc_frame.argtypes = [p, ctypes.c_size_t]
     lib.rsc_json.argtypes = [p, ctypes.c_size_t, p, ctypes.c_size_t]
     lib.rsc_json.restype = ctypes.c_size_t
+    lib.rsz_tape.argtypes = [p, ctypes.c_size_t, ctypes.c_int32]
+    lib.rsz_tape_frame.argtypes = [p, ctypes.c_size_t]
+    lib.rsz_tape_json.argtypes = [p, ctypes.c_size_t, p, ctypes.c_size_t]
+    lib.rsz_tape_json.restype = ctypes.c_size_t
 
 
 class Tape:
@@ -77,6 +81,10 @@ class Tape:
             seats = 1
             self._fns = (lambda on: lib.rsc_tape(env.k, self.q, on), lambda: lib.rsc_frame(env.k, self.q),
                          lambda buf, cap: lib.rsc_json(env.k, self.q, buf, cap))
+        elif name == "KernelZukEnv":
+            seats = 1
+            self._fns = (lambda on: lib.rsz_tape(env.k, self.q, on), lambda: lib.rsz_tape_frame(env.k, self.q),
+                         lambda buf, cap: lib.rsz_tape_json(env.k, self.q, buf, cap))
         else:
             raise NotImplementedError(f"no record for {name}")
         self.seats = seats

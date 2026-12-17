@@ -94,7 +94,9 @@ object Env {
                 "ladder" to mapOf("type" to "string", "description" to "a champion's rating's source, <run>:<entrant> on its arena's ladder: it says \"<Kit> · <rating>\" over its head"),
                 "tier" to mapOf("type" to "string", "description" to "a champion's difficulty tier in the gallery (Novice, Adept, Expert, Champion), leading what it says: \"<Tier> <Kit> · <rating>\""),
                 "kit" to mapOf("type" to "string", "description" to "a mixed-build task's champion or duel pair fixed to one build (pure, tribrid, nh, main: Duel.kit), not drawn, over its restarts too: a champion stands in that kit's stretch of the gallery and is named, labelled and fought in it. With `tasks`, a pair's two sides may be in different spaces when both fight in this kit: a mixed-build task's side (duel_macro_mixed) against the kit's own task (duel_pure), each side seeing and acting in its own task's space, the pair side by side as the click space's start"),
-                "kits" to mapOf("type" to "array", "description" to "one per player, null or a build (pure, tribrid, nh, main, or one of Duel.MORE): that mixed-build side fixed to it over its restarts, as kit fixes all; kit fills the nulls"),
+                "xp" to mapOf("type" to "number", "description" to "the Fight Cave's and the Inferno's loadouts' share of the world's XP rate. Default 0: a run's levels are the loadout's to its end"),
+                "close_in" to mapOf("type" to "boolean", "description" to "the Fight Cave's and the Inferno's: a monster attacked that is on its way to the player and stands three ticks on one tile, stuck behind another, is walked to, as in a world that runs by itself. Default: it is waited for, as their recorded fights have it"),
+                "kits" to mapOf("type" to "array", "description" to "one per player, null or a build (pure, tribrid, nh, main, or one of Duel.MORE): that mixed-build side fixed to it over its restarts, as kit fixes all; kit fills the nulls. A Fight Cave or Inferno task's player: null (the task's own kit) or a loadout's text (Duel.loadout), its loadout heads then open"),
                 "roles" to mapOf("type" to "array", "description" to "one per player, null or a role of its task's table (Roles: castlewars' runner, freezer, ranger, defender, tunneler, catapult, support; stealingcreation's miner, woodcutter, fisher, hunter, crafter, runner, fighter, thief, builder): its row's role token, and the role's kit where kits names none"),
                 "rearm" to mapOf("type" to "boolean", "description" to "duellists already online in an episode are kitted again where they stand, not logged out and made anew (falls back to a full reset otherwise)"),
                 "labels" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "what each player says at the start (who plays it)"),
@@ -237,7 +239,7 @@ object Env {
         // kits: one per player (null: drawn as ever), that mixed-build side fixed to the build over its restarts (a trainer's
         // slice of pure learners against maxed mains: rs_rl.duel --maxed-pure); kit, when given, fills the nulls
         val kits = (args["kits"] as? List<*>)?.map { k -> k?.toString()?.let { Duel.kit(it) ?: throw ToolError("kits: each null or one of ${Duel.KITS.joinToString { b -> b.name }}") } }
-            ?.also { ks -> if (ks.size != names.size || ks.indices.any { ks[it] != null && !tasks[it].mixed }) throw ToolError("kits: one per player, a build only for a mixed-build task's") }
+            ?.also { ks -> if (ks.size != names.size || ks.indices.any { ks[it] != null && !tasks[it].mixed && !((Caves.takesKits(tasks[it]) || InfernoRl.owns(tasks[it])) && ks[it]!!.name == "drawn") }) throw ToolError("kits: one per player, a build only for a mixed-build task's, or a loadout's text for the Fight Cave's and the Inferno's") }
         // roles: one per player (null: none), a role of its task's table (Roles): the role's token in its rows, and
         // its kit where kits names none
         val roles = (args["roles"] as? List<*>)?.map { it?.toString() }?.also { rs -> if (rs.size != names.size || rs.indices.any { rs[it] != null && (Roles.table(tasks[it])?.index(rs[it]) ?: -1) < 0 })
@@ -252,6 +254,8 @@ object Env {
             (args["wave"] as? Number)?.let { "wave" to it.toInt().also { w -> if (tasks.all { t -> InfernoRl.owns(t) }) { if (w !in 1..69) throw ToolError("wave: 1 to 69, an Inferno task's start") }
                 else if (w !in 1..63 || tasks.any { t -> !Caves.owns(t) || t.name == Caves.CORP_TASK }) throw ToolError("wave: 1 to 63, a Fight Cave task's start (1 to 69 an Inferno task's)") } },
             (args["tiles"] == true).takeIf { it }?.let { "tiles" to true }, // the tile head open (Terrain)
+            (args["close_in"] == true).takeIf { it }?.let { "close_in" to true }, // a cave's monster stuck on its way walked to (LoadoutHeads.CLOSE_IN)
+            (args["xp"] as? Number)?.let { "xp" to it.toDouble() }, // a loadout's share of the world's XP rate (LoadoutHeads.begin)
             (args["switch"] == true).takeIf { it }?.let { "switch" to true }, // the set head open, the second set packed
             (args["trip"] == true).takeIf { it }?.let { "trip" to true }, // a boss task's trip: fights back to back on one inventory (Boss.TRIP)
             (args["boss"] as? Map<*, *>)?.let { "boss" to try { Boss.Start.of(it) } catch (x: IllegalArgumentException) { throw ToolError("boss: ${x.message}") } },
@@ -340,7 +344,7 @@ object Env {
         val boltEffects = (args["bolt_effects"] as? Number)?.toDouble() ?: 0.0
         if (boltEffects != 0.0 && (boltEffects < 1.0 || tasks.any { !Caves.owns(it) && !InfernoRl.owns(it) })) throw ToolError("bolt_effects: 1 or more, a cave or Inferno set's")
         val runeSaving = (args["rune_saving"] as? Number)?.toDouble() ?: 0.0
-        if (runeSaving != 0.0 && (runeSaving !in 0.0..1.0 || champion || tasks.any { it.build == null && !Boss.owns(it) })) throw ToolError("rune_saving: a share up to 1, a duel or boss set's (no champion)")
+        if (runeSaving != 0.0 && (runeSaving !in 0.0..1.0 || champion || tasks.any { it.build == null && !Boss.owns(it) && !Caves.owns(it) && !InfernoRl.owns(it) })) throw ToolError("rune_saving: a share up to 1, a duel, boss, cave or Inferno set's (no champion)")
         val body = {
             val start = System.nanoTime()
             val phases = linkedMapOf<String, Double>()
@@ -448,7 +452,7 @@ object Env {
                 champion -> b!!.fixture(Gallery.spot(stretch, place ?: 0))
                 duelArena && inRing -> b!!.fixture(a.player!!.location)
                 duelArena -> b!!.fixture(LOBBY.transform(i % 2, 2, 0))
-                else -> InfernoRl.fixture(tasks[i], Caves.fixture(tasks[i], fixture(tasks[i], b, i, tasks.getOrElse(i xor 1) { tasks[i] }, anchor(tasks[i], i, pairs)), params), params)
+                else -> InfernoRl.fixture(tasks[i], Caves.fixture(tasks[i], fixture(tasks[i], b, i, tasks.getOrElse(i xor 1) { tasks[i] }, anchor(tasks[i], i, pairs)), params, kitOf(i)), params, kitOf(i))
             }, arenaCharacter = arenaOnly) } }
             advance(2) // the fixtures' teleports and their equips land
             // lockstep: each login steps the world a wall time's ticks (its account load runs off the game thread, and a new
@@ -459,7 +463,7 @@ object Env {
             for (a in agents) seen[a.name] = a.log.last
             phase("fixture")
             val out = game {
-                val eps = agents.mapIndexed { i, a -> Episodes.Episode(a.name, tasks[i], seed, gamma, guide, params).also { episodes[a.name] = it; it.champion = champion; it.duelArena = duelArena; it.build = builds[i]; it.engage = engage; it.venge = venge; it.tank = tank; it.stack = stack; it.arms = arms; it.clicks = builds[i]?.clicks?.takeIf { c -> c > 0 }?.let { c -> DuelMacro.Budget(c, c, false) } ?: clicks; it.attackSpeed = attackSpeed; it.boltEffects = boltEffects; it.runeSaving = runeSaving; it.kit = if (tasks[i].mixed) kitOf(i) else null
+                val eps = agents.mapIndexed { i, a -> Episodes.Episode(a.name, tasks[i], seed, gamma, guide, params).also { episodes[a.name] = it; it.champion = champion; it.duelArena = duelArena; it.build = builds[i]; it.engage = engage; it.venge = venge; it.tank = tank; it.stack = stack; it.arms = arms; it.clicks = builds[i]?.clicks?.takeIf { c -> c > 0 }?.let { c -> DuelMacro.Budget(c, c, false) } ?: clicks; it.attackSpeed = attackSpeed; it.boltEffects = boltEffects; it.runeSaving = runeSaving; it.kit = if (tasks[i].mixed || Caves.owns(tasks[i]) || InfernoRl.owns(tasks[i])) kitOf(i) else null
                     if (!champion && !duelArena) it.anchor = generals[i]?.let { g -> Boss.anchor(team(i), g) } ?: anchor(tasks[i], i, pairs)
                     it.general = generals[i]; it.team = team(i)
                     scripted?.get(i)?.let { sp -> it.scripted = sp; it.fighter = Rolls.with(a.player) { Scripted.kit(a.player!!, sp, builds[i]!!) } } } }
@@ -903,8 +907,8 @@ object Env {
         for (i in core.game.node.entity.skill.Skills.SKILL_NAME.indices) p.skills.setStaticLevel(i, if (i == core.game.node.entity.skill.Skills.HITPOINTS) 10 else 1)
         p.fullRestore()
         p.settings.setRunToggled(false)
-        val b = (old.kit ?: drawn(old.task)).let { if (Castle.owns(old.task)) it?.let(Castle::kit) else it }
-        platform.agent.Fixtures.setup(p, if (g != null) Boss.fixture(g, at!!, old.params["account"] as? Boss.Account, old.params) else InfernoRl.fixture(old.task, Caves.fixture(old.task, fixture(old.task, b, i, partner, if (old.champion || old.duelArena) anchor(old.task, i) else old.anchor), old.params), old.params), arenaCharacter = !platform.agent.Fixtures.enabled)
+        val b = (old.kit.takeIf { old.task.mixed } ?: drawn(old.task)).let { if (Castle.owns(old.task)) it?.let(Castle::kit) else it }
+        platform.agent.Fixtures.setup(p, if (g != null) Boss.fixture(g, at!!, old.params["account"] as? Boss.Account, old.params) else InfernoRl.fixture(old.task, Caves.fixture(old.task, fixture(old.task, b, i, partner, if (old.champion || old.duelArena) anchor(old.task, i) else old.anchor), old.params, old.kit), old.params, old.kit), arenaCharacter = !platform.agent.Fixtures.enabled)
         p.removeAttribute(PlayArea.LEFT)
         return Episodes.Episode(a.name, old.task, old.seed, old.gamma, old.guide, old.params).also { e ->
             e.build = b; e.engage = old.engage; e.venge = old.venge; e.tank = old.tank; e.stack = old.stack; e.arms = old.arms; e.clicks = old.clicks; e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.runeSaving = old.runeSaving; e.anchor = at ?: old.anchor; e.kit = old.kit; e.general = g; e.team = old.team

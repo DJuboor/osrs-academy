@@ -549,8 +549,8 @@ public abstract class MovementPulse extends Pulse {
                 }
                 // academy: nor is a target waited for that has a path and gets nowhere on it (another monster in its way: the
                 // Fight Cave's do not walk over each other, and never give a fight up): the player stood out of reach until
-                // the attack timed out. Not in a stepped world: the kernel (research/rl/kernel) plays the wait
-                if (mover instanceof Player && !platform.rl.Lockstep.getOn() && l.equals(waitedAt)) {
+                // the attack timed out. In a stepped world only when its episode asks: the kernel (research/rl/kernel) plays both
+                if (mover instanceof Player && (!platform.rl.Lockstep.getOn() || mover.getAttribute(platform.rl.LoadoutHeads.CLOSE_IN, false)) && l.equals(waitedAt)) {
                     if (++waited >= WAIT_TICKS) canMove = true;
                 } else {
                     waitedAt = l;

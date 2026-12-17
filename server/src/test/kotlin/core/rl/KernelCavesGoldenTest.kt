@@ -38,11 +38,16 @@ class KernelCavesGoldenTest {
 
     /** A phase: the wave its episodes start at, each player's noise (the share of heads drawn instead), its steps; [until]
      *  ends it early once player 0's first episode has ended (a whole run's length is the run's own); a player in [hold]
-     *  never attacks (caves-fast-4's wave clock to its cap): it paces a tile north and south of the cave's middle. */
+     *  never attacks (caves-fast-4's wave clock to its cap): it paces a tile north and south of the cave's middle; [kits]: each
+     *  player's loadout (env_reset's kits; "own" the cave's own), every head open to the plan. */
     class Phase(val wave: Int, val noise: List<Double>, val steps: Int, val until: Boolean = false, val italy: List<Boolean> = emptyList(),
-        val hold: List<Boolean> = emptyList())
+        val hold: List<Boolean> = emptyList(), val kits: List<String> = emptyList())
 
     private val g = KernelGoldenTest()
+
+    /** What a loadouts' file is played at: the Bench's attack speed and bolt effects, half the casts free, a world's XP, a
+     *  monster stuck on its way walked to. */
+    private val KIT_ARGS = arrayOf<Pair<String, Any>>("attack_speed" to 2.0, "bolt_effects" to 2.0, "rune_saving" to 0.5, "xp" to 1.0, "close_in" to true)
 
     private fun cave(q: Player): content.area.tzhaar.TzhaarFightCavesPlugin? = q.getAttribute(content.area.tzhaar.TzhaarFightCavesPlugin.CAVE, null)
     private fun worn(q: Player) = (0 until 14).joinToString(",") { s -> q.equipment[s]?.let { "${it.id}x${it.amount}" } ?: "0" }
@@ -63,11 +68,25 @@ class KernelCavesGoldenTest {
         return null
     }
 
+    /** A loadout's own heads: food under half hitpoints, a restore or prayer dose under 30% prayer, a boost potion now and then,
+     *  and a spell that would go out at the plan's target most ticks. */
+    internal fun loadout(m: Map<String, List<Int>>, rng: java.util.Random, hp: Double, prayer: Double): Map<String, Int> {
+        fun open(h: String, ks: IntRange) = ks.filter { m[h]!![it] == 1 }
+        val a = HashMap<String, Int>()
+        if (hp < 0.5) { open("food", 1..1).forEach { a["food"] = it }; if (hp < 0.3) open("karambwan", 1..1).forEach { a["karambwan"] = it }; if (a.isEmpty()) open("potion", 1..1).forEach { a["potion"] = it } }
+        if (prayer < 0.3 && "potion" !in a) open("potion", 2..6).filter { it == 2 || it == 6 }.firstOrNull()?.let { a["potion"] = it }
+        val boosts = open("potion", 3..5)
+        if ("potion" !in a && boosts.isNotEmpty() && rng.nextInt(25) == 0) a["potion"] = boosts[rng.nextInt(boosts.size)]
+        val spells = open("cast", 1..15)
+        if (spells.isNotEmpty() && rng.nextInt(10) < 7) a["cast"] = spells[rng.nextInt(spells.size)]
+        return a
+    }
+
     /** A cave act: rs_rl.caves.SurvivalBaseline's plan (against Jad the overhead his swing names, each healer hit once, then
      *  Jad; before him the overhead against the strongest kind up and the nearest monster; Eagle Eye on; a brew under half
      *  hitpoints, a restore under 30% prayer or with Ranged drained, the ranging potion while it raises Ranged), each head
      *  now and then a legal draw instead, at [noise] (the tile head's too when [tiles] opens it). */
-    private fun cavesAct(r: Map<String, Any?>, rng: java.util.Random, noise: Double, tiles: Boolean, italy: Boolean = false, hold: Boolean = false): List<Int> {
+    private fun cavesAct(r: Map<String, Any?>, rng: java.util.Random, noise: Double, tiles: Boolean, italy: Boolean = false, hold: Boolean = false, kits: Boolean = false): List<Int> {
         val obs = r["obs"] as Map<String, List<Double>>; val m = r["mask"] as Map<String, List<Int>>
         fun col(e: String, c: String) = obs[e]!![platform.rl.Caves.OBS.first { it.name == e }.columns.indexOf(c)]
         val a = HashMap<String, Int>()
@@ -93,7 +112,8 @@ class KernelCavesGoldenTest {
         if (hold) { if (m["move"]!![pace] == 1) a["move"] = pace }
         else if (step != null) a[step.first] = step.second
         else if (target > 0 && m["attack"]!![target] == 1) a["attack"] = target
-        return g.survivalHeads(tiles).map { h ->
+        if (kits) a += loadout(m, rng, hp, col("self", "prayer"))
+        return g.survivalHeads(tiles, kits).map { h ->
             val open = m[h]!!.withIndex().filter { it.value == 1 }.map { it.index }
             if (rng.nextDouble() < noise) (if (rng.nextInt(2) == 0) 0 else open[rng.nextInt(open.size)]) else a[h] ?: 0
         }
@@ -118,13 +138,14 @@ class KernelCavesGoldenTest {
         core.game.activity.ActivityManager.register(content.area.tzhaar.TzhaarFightCavesPlugin())
         val out = StringBuilder(); val dbg = StringBuilder(); val full = StringBuilder()
         val tally = phases.map { p -> List(p.noise.size) { LongArray(2) } }
-        out.append("caves rolls $ROLLS phases ${phases.size}${if (tiles) " tiles" else ""}${if (clock) " clock" else ""}\n")
+        val kits = phases.any { it.kits.isNotEmpty() }
+        out.append("caves rolls $ROLLS phases ${phases.size}${if (tiles) " tiles" else ""}${if (clock) " clock" else ""}${if (kits) " kits" else ""}\n")
         for ((ph, phase) in phases.withIndex()) {
             val names = phase.noise.indices.map { "kc${ph}x$it" }
             LockstepTest.lockstep {
                 repeat(200) { if (!core.game.world.repository.Repository.players.isEmpty()) platform.rl.Lockstep.step(1) }
                 var rs = g.tool("env_reset", *(arrayOf<Pair<String, Any>>("players" to names, "task" to platform.rl.Caves.RUN_TASK, "seed" to 7L, "wave" to phase.wave) +
-                    (if (tiles) arrayOf("tiles" to true) else emptyArray())))["agents"] as List<Map<String, Any?>>
+                    (if (tiles) arrayOf<Pair<String, Any>>("tiles" to true) else emptyArray()) + (if (kits) arrayOf<Pair<String, Any>>("kits" to phase.kits.map { k -> k.takeIf { it != "own" } }) + KIT_ARGS else emptyArray())))["agents"] as List<Map<String, Any?>>
                 try {
                     val rngs = names.indices.map { java.util.Random(4646L + 100L * ph + it) }
                     val episode = IntArray(names.size)
@@ -133,11 +154,11 @@ class KernelCavesGoldenTest {
                         val q = g.p(names[i]); val seed = ROLLS + 1000L * (ph * 16 + i) + episode[i]++
                         platform.rl.Rolls.pair(q, q, seed, 0)
                         val rot = rngs[i].nextInt(15); q.setAttribute("/save:fc_rotation", rot)
-                        val c = cave(q)!!
+                        val c = cave(q) ?: error("phase $ph player $i stands in no cave (${q.location}); its last ticks:\n${dbg.lines().filter { it.startsWith("$ph $i ") }.takeLast(12).joinToString("\n")}")
                         out.append("R $i $rot ${q.location.x - c.base.x} ${q.location.y - c.base.y} ${S.joinToString(",") { q.skills.getLevel(it).toString() }} ${q.skills.prayerPoints} ${worn(q)} ${carried(q)} ")
                             .append("${q.properties.attackStyle.style} ${if (q.properties.isRetaliating) 1 else 0} ${if (q.settings.isRunToggled) 1 else 0} ${q.settings.runEnergy} ")
                             .append("${KernelGoldenTest.steps(q, c.base)} ${q.locks.isMovementLocked} ${q.locks.isInteractionLocked} ${core.game.world.GameWorld.ticks} ")
-                            .append("${q.properties.bonuses.joinToString(",")} ${platform.rl.Rolls.counters(q)[0]} $seed ${q.getAttribute("fc_wave", 0)}\n")
+                            .append("${q.properties.bonuses.joinToString(",")} ${platform.rl.Rolls.counters(q)[0]} $seed ${q.getAttribute("fc_wave", 0)}${if (kits) " ${phase.kits[i]}" else ""}\n")
                     }.get()
                     fun emit(acts: List<List<Int>?>) = platform.rl.Lockstep.onGame { for ((i, n) in names.withIndex()) {
                         val q = g.p(n); val r = rs[i]; val c = cave(q); val base = c?.base ?: q.location
@@ -152,7 +173,7 @@ class KernelCavesGoldenTest {
                         val npcs = c?.activeNPCs?.joinToString(";") { x -> "${x.id}:${x.skills.lifepoints}:${x.location.x - base.x}:${x.location.y - base.y}:${if ((x as? content.area.tzhaar.TzhaarFightCaveNPC)?.distracted() == true) 1 else 0}" }?.ifEmpty { "-" } ?: "-"
                         out.append(listOf("C", i, acts[i]?.joinToString(",") ?: "-", r["reward"] ?: 0.0, r["terminated"] ?: false, r["truncated"] ?: false, info["dealt"] ?: 0, info["taken"] ?: 0,
                             info["success"] ?: false, q.skills.lifepoints, q.skills.prayerPoints, q.location.x - base.x, q.location.y - base.y, npcs,
-                            *g.survival(r, tiles, clock).toTypedArray()).joinToString(" ")).append('\n')
+                            *g.survival(r, tiles, clock, kits).toTypedArray()).joinToString(" ")).append('\n')
                         full.append((r["obs"] as Map<String, List<Double>>).values.flatten().plus(r["privileged"] as List<Double>).joinToString(" ") { it.toFloat().toString() }).append('\n')
                         val t = core.game.world.GameWorld.ticks
                         dbg.append("$ph $i t$t ${g.more(q)} q${q.walkingQueue.queue.joinToString(";") { "${it.x - base.x},${it.y - base.y}" }} did:${info["did"].toString().replace(' ', '_')} w${q.getAttribute("fc_wave", -1)} |")
@@ -166,7 +187,7 @@ class KernelCavesGoldenTest {
                     var done = BooleanArray(names.size)
                     var steps = 0
                     while (steps < phase.steps && !(phase.until && episode[0] > 1)) {
-                        val acts = names.indices.map { i -> if (done[i]) null else cavesAct(rs[i], rngs[i], phase.noise[i], tiles, phase.italy.getOrElse(i) { false }, phase.hold.getOrElse(i) { false }) }
+                        val acts = names.indices.map { i -> if (done[i]) null else cavesAct(rs[i], rngs[i], phase.noise[i], tiles, phase.italy.getOrElse(i) { false }, phase.hold.getOrElse(i) { false }, kits) }
                         rs = g.tool("env_step", "players" to names, "acts" to acts, "ticks" to 1)["agents"] as List<Map<String, Any?>>
                         for (i in names.indices) if (done[i]) start(i)
                         emit(acts)
@@ -174,7 +195,7 @@ class KernelCavesGoldenTest {
                         steps++
                     }
                     out.append("P $ph wave ${phase.wave} players ${names.size} steps $steps noise ${phase.noise.joinToString(",")}\n")
-                    if (ph == 0 && !tiles && !clock) platform.rl.Lockstep.onGame { cavesData(g.p(names[0])) }.get()
+                    if (ph == 0 && !tiles && !clock && !kits) platform.rl.Lockstep.onGame { cavesData(g.p(names[0])) }.get()
                 } finally { g.tool("env_logout", "players" to names) } // a failure here must not leave players for the next test
             }
         }

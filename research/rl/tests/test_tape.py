@@ -44,7 +44,7 @@ def test_graardor_seed_0s_record_is_the_graded_trip_to_its_kills():
     assert rec["frames"][0]["n"]["1"][0] == 6260 and any(e[0] == "h" for f in rec["frames"] for e in f.get("e", []))
 
 
-@pytest.mark.parametrize("task", ["jad", "kalphite-king"])
+@pytest.mark.parametrize("task", ["jad", "zuk", "kalphite-king"])
 def test_a_cave_and_a_team_boss_record_their_graded_trip(task):
     seeds = practice(task)
     rec = tape.graded(task, baseline(task), None, seeds)
