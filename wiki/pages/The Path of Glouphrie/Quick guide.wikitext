@@ -30,13 +30,11 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       {
         "item": "Mith grapple",
-        "id": 9419,
-        "worn": true
+        "id": 9419
       },
       {
         "item": "Crossbow",
         "id": 837,
-        "worn": true,
         "note": "any crossbow"
       }
     ]
@@ -286,13 +284,19 @@ The steps follow the player's actual state: each applies when its condition hold
       "repeat": 200
     },
     {
-      "id": "bolren_kill",
-      "text": "Talk to King Bolren, then kill the evil creature beside him (1 hitpoint).",
+      "id": "bolren_ask",
+      "text": "Talk to King Bolren: the creature beside him shows its true form.",
       "when": {
         "stage": [
           18,
           20
-        ]
+        ],
+        "not": {
+          "near": {
+            "npc": "npc/evil-creature",
+            "radius": 12
+          }
+        }
       },
       "target": {
         "npc": "npc/king-bolren",
@@ -303,10 +307,44 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "action": {
         "option": "Talk-to"
+      }
+    },
+    {
+      "id": "bolren_kill",
+      "text": "Kill the evil creature beside the king (1 hitpoint).",
+      "when": {
+        "stage": [
+          18,
+          20
+        ]
+      },
+      "target": {
+        "name": "Evil creature",
+        "x": 2541,
+        "y": 3170,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "Evil creature",
+        "id": 6302,
+        "ends": "death",
+        "appears": "beside the king once he has seen it"
       },
       "expect": {
         "stage": 22
-      }
+      },
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "bolren_told",
@@ -356,7 +394,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "longramble",
-      "text": "Longramble is west of Castle Wars across the river. With a crossbow wielded and a mithril grapple in the ammo slot, Grapple the tree on the river bank, then talk to Longramble.",
+      "text": "Longramble is west of Castle Wars, across the river: with a crossbow wielded and a mithril grapple in the ammo slot, grapple the tree on the bank, then talk to him.",
       "when": {
         "stage": [
           26,
@@ -378,7 +416,21 @@ The steps follow the player's actual state: each applies when its condition hold
           30,
           100
         ]
-      }
+      },
+      "items": [
+        {
+          "item": "Mith grapple",
+          "id": 9419,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Crossbow",
+          "id": 837,
+          "worn": true,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "tree",
@@ -448,12 +500,20 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "sewer",
-      "text": "Enter the sewer west of the spirit tree, climb the ladders and follow the pipes east to the final room, using the crystal chime on each warped creature you must fight. Protect from Missiles helps. Kill the three level 143 warped terrorbirds inside; you cannot teleport out of that room.",
+      "text": "Enter the sewer west of the spirit tree, the chime with you and food in your pack.",
       "when": {
         "stage": [
           40,
           42
-        ]
+        ],
+        "not": {
+          "area": [
+            1980,
+            4165,
+            2040,
+            4275
+          ]
+        }
       },
       "target": {
         "loc": "loc/sewer-entrance",
@@ -465,12 +525,102 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Enter"
       },
+      "items": [
+        {
+          "item": "Crystal chime",
+          "id": 11749,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "area": [
+          1980,
+          4165,
+          2040,
+          4275
+        ]
+      }
+    },
+    {
+      "id": "sewer_way",
+      "text": "Climb the ladders and follow the pipes to the final room in the north-east: you cannot teleport out of it.",
+      "when": {
+        "stage": [
+          40,
+          42
+        ],
+        "not": {
+          "area": [
+            2019,
+            4247,
+            2032,
+            4267,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "The final room",
+        "x": 2020,
+        "y": 4255,
+        "z": 1
+      },
+      "action": {
+        "travel": true
+      },
+      "expect": {
+        "area": [
+          2019,
+          4247,
+          2032,
+          4267,
+          1
+        ]
+      }
+    },
+    {
+      "id": "terrorbirds",
+      "text": "Use the crystal chime on a warped terrorbird, which makes it vulnerable for a short while, and kill it; three times over. Protect from Missiles helps.",
+      "when": {
+        "stage": 42
+      },
+      "target": {
+        "name": "Warped terrorbird",
+        "x": 2024,
+        "y": 4255,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "use": "Crystal chime"
+      },
+      "items": [
+        {
+          "item": "Crystal chime",
+          "id": 11749,
+          "consumed": false
+        },
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "combat": "Three level 143 warped terrorbirds, which shoot: the chime wears off after half a minute, so use it again when one turns immune.",
+      "fight": {
+        "npc": "Warped terrorbird",
+        "id": 6330,
+        "appears": "in the final room as you enter",
+        "ends": "death"
+      },
       "expect": {
         "stage": [
           44,
           100
         ]
-      }
+      },
+      "repeat": 12
     },
     {
       "id": "hatch",
@@ -524,6 +674,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "bowl",
     "strongroom",
     "machine",
+    "bolren_ask",
     "bolren_kill",
     "bolren_told",
     "gianne",
@@ -532,6 +683,8 @@ The steps follow the player's actual state: each applies when its condition hold
     "chime",
     "tree_again",
     "sewer",
+    "sewer_way",
+    "terrorbirds",
     "hatch",
     "hazelmere"
   ],

@@ -353,7 +353,7 @@ public final class GlRenderer {
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(Ljava/awt/Canvas;)V")
 	public static void createAndDestroyContext(@OriginalArg(0) Canvas canvas) {
 		try {
-			if (!canvas.isDisplayable()) {
+			if (!canvas.isDisplayable() || AcademyWatch.CAMERA) { // academy: the camera draws in software, and a virtual display's GL may crash here
 				return;
 			}
 			GLProfile profile = GLProfile.getDefault();

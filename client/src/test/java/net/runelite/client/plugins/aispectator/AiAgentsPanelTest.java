@@ -16,13 +16,23 @@ import java.util.List;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.plaf.metal.MetalLookAndFeel;
 import net.runelite.client.ui.PluginPanel;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import rt4.AcademyAgents;
 
 /** The Agents panel laid out at RuneLite's panel width: nothing clipped, nothing over the icons, at rest and under the mouse. */
 public class AiAgentsPanelTest
 {
+	/** The same buttons on every machine: a Mac's own are wider. */
+	@BeforeClass
+	public static void oneLook() throws Exception
+	{
+		UIManager.setLookAndFeel(new MetalLookAndFeel());
+	}
+
 	/** Long names and action lines, a lit row in danger: all of it inside the panel, every label whole, no text under an icon. */
 	/** The plugin bar's icon is the residents' "AI" chip, centred at its own size in 16 px. */
 	@Test

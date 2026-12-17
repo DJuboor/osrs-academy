@@ -57,7 +57,7 @@ object WgsCastle {
             Q.flag(p, "seed-on-counter") != 0 -> 2
             else -> 0
         }, true)
-        setVarbit(p, VB_PATCH, when (s) { Q.RECRUIT_ONE -> 1; Q.HARVEST -> 2; else -> 0 }, true)
+        setVarbit(p, VB_PATCH, when (s) { Q.RECRUIT_ONE -> 1; Q.HARVEST, Q.MAKE_SERUM -> 2; else -> 0 }, true)
     }
 
     fun lensOnCounter(p: Player) {
@@ -85,7 +85,8 @@ object WgsCastle {
     }
 
     fun harvest(p: Player) {
-        if (Q.stage(p) != Q.HARVEST) { sendMessage(p, "It isn't ready yet."); return }
+        if (Q.stage(p) != Q.HARVEST && Q.stage(p) != Q.MAKE_SERUM) { sendMessage(p, "It isn't ready yet."); return }
+        if (inInventory(p, W.ENRICHED_SNAPDRAGON) || inInventory(p, W.SUPER_SERUM)) { sendMessage(p, "You have all you need of it."); return }
         if (p.spellBookManager.spellBook != core.game.node.entity.player.link.SpellBookManager.SpellBook.MODERN.getInterfaceId()) {
             sendMessage(p, "The herb withers at your touch. Perhaps the druid's magic only answers a standard spellbook."); return
         }
@@ -234,6 +235,15 @@ object WgsCatacombs {
             s == Q.CATACOMBS && Q.flag(p, "silif-map") != 0 && WgsTalk.wearingElite(p) -> {
                 teleport(p, W.SQUALL_ROOM)
                 WgsTalk.play(p, "$SQ/Climbing up the ladder in the inner base", W.DARK_SQUALL)
+                // the fight begins when the talk is over, heard out or not
+                submitWorldPulse(object : core.game.system.task.Pulse(2) {
+                    override fun pulse(): Boolean {
+                        if (!p.isActive || !p.location.withinDistance(W.SQUALL_ROOM, 16)) return true
+                        if (p.dialogueInterpreter.dialogue != null) return false
+                        WgsFights.surok(p)
+                        return true
+                    }
+                })
             }
             s == Q.CATACOMBS -> WgsTalk.play(p, "$SQ/Talking to the Elite Black Knight by the ladder", W.ELITE_KNIGHT_LADDER)
             s == Q.SQUALL_DISGUISE && inInventory(p, W.STRANGE_TELEORB) -> strangeOrb(p)

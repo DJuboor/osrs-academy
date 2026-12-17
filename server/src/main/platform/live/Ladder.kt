@@ -100,10 +100,11 @@ object Ladder {
             "Your own kit, ${budget(ladder)?.let { "up to ${it / 1_000_000}M" } ?: "any value"} at GE prices, 99 stats${if (low.isEmpty()) "" else " but $low"}, sealed until the fight."
         }
 
-    /** The pieces and supplies a [BYOK] kit is made of: any equippable item (an equipment slot of 0-13), and the kit
-     *  table's supplies (its runes, every dose of its potions, the foods). */
+    /** The pieces and supplies a [BYOK] kit is made of: any equippable item (an equipment slot of 0-13) but Stealing
+     *  Creation's own, which no player can take out of its arena, and the kit table's supplies (its runes, every dose of its
+     *  potions, the foods). */
     val ALLOWED: Set<Int> by lazy {
-        core.cache.def.impl.ItemDefinition.getDefinitions().keys.filter { Duel.slot(it) in 0..13 }.toSet() + SUPPLIES
+        core.cache.def.impl.ItemDefinition.getDefinitions().keys.filter { Duel.slot(it) in 0..13 && !content.minigame.stealingcreation.StealingCreation.isArenaItem(it) }.toSet() + SUPPLIES
     }
     /** The kit table's supplies: what [ALLOWED] holds that is not worn. */
     private val SUPPLIES: Set<Int> by lazy {

@@ -53,7 +53,7 @@ def test_who_asks_to_see_it_gets_a_picture_and_what_it_posts_by_itself_is_a_few_
     crowd, api, _, clock = talker(
         tmp_path, voice, heard(answer="The willows at Draynor.") | {"picture": True}
     )
-    crowd.picture = lambda: b"png"
+    crowd.picture, crowd.later = lambda: b"png", lambda do: do()
     assert ask(crowd, api, f"{ME} show me where you are") == ["The willows at Draynor."] and api.pictures == [
         b"png"
     ]

@@ -37,7 +37,8 @@ The steps follow the player's actual state: each applies when its condition hold
     "items": [
       {
         "item": "Coins",
-        "count": 500
+        "count": 600,
+        "note": "500 for the launderer, the rest for ships and the cart to Shilo Village"
       },
       {
         "item": "Sapphire lantern",
@@ -54,12 +55,12 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Fire rune",
         "id": 554,
-        "note": "the base's door asks for one of the five elemental and mind runes"
+        "count": 200
       },
       {
         "item": "Air rune",
         "id": 556,
-        "note": "the base's door asks for one of the five elemental and mind runes"
+        "count": 205
       },
       {
         "item": "Earth rune",
@@ -69,7 +70,7 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Water rune",
         "id": 555,
-        "note": "the base's door asks for one of the five elemental and mind runes"
+        "count": 31
       },
       {
         "item": "Mind rune",
@@ -84,6 +85,50 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Pink dye",
         "id": 6955,
         "note": "Betty in Port Sarim sells it"
+      },
+      {
+        "item": "Astral rune",
+        "id": 9075,
+        "count": 1
+      },
+      {
+        "item": "Cosmic rune",
+        "id": 564,
+        "count": 4
+      },
+      {
+        "item": "Death rune",
+        "id": 560,
+        "count": 40
+      },
+      {
+        "item": "Law rune",
+        "id": 563,
+        "count": 1
+      },
+      {
+        "item": "Unpowered orb",
+        "id": 567
+      },
+      {
+        "item": "Bronze med helm",
+        "id": 1139
+      },
+      {
+        "item": "Iron chainbody",
+        "id": 1101
+      },
+      {
+        "item": "Black full helm",
+        "id": 1165
+      },
+      {
+        "item": "Black platebody",
+        "id": 1125
+      },
+      {
+        "item": "Black platelegs",
+        "id": 1077
       }
     ]
   },
@@ -380,6 +425,174 @@ The steps follow the player's actual state: each applies when its condition hold
           3289,
           0
         ]
+      }
+    },
+    {
+      "id": "pack",
+      "text": "Bank whatever you do not need in Movario's base: it weighs you on the way in and out, and what you find there takes six spaces. Keep a fire, an air, an earth, a water and a mind rune, and some food.",
+      "when": {
+        "stage": 7,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Unpowered orb",
+                "id": 567
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Black platebody",
+                "id": 1125
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Iron chainbody",
+                "id": 1101
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Astral rune",
+                "id": 9075
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Lantern lens",
+                "id": 4542
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Sapphire lantern",
+                "id": 4702
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pink dye",
+                "id": 6955
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Restore potion(4)",
+                "id": 2430
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Fire rune",
+          "id": 554
+        },
+        {
+          "item": "Air rune",
+          "id": 556
+        },
+        {
+          "item": "Earth rune",
+          "id": 557
+        },
+        {
+          "item": "Water rune",
+          "id": 555
+        },
+        {
+          "item": "Mind rune",
+          "id": 558
+        }
+      ],
+      "expect": {
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Unpowered orb",
+                  "id": 567
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Black platebody",
+                  "id": 1125
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Iron chainbody",
+                  "id": 1101
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Astral rune",
+                  "id": 9075
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Lantern lens",
+                  "id": 4542
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Sapphire lantern",
+                  "id": 4702
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Pink dye",
+                  "id": 6955
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Restore potion(4)",
+                  "id": 2430
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -1775,24 +1988,15 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "weights",
-      "text": "Back in the study, open the office door in the east. It opens when you weigh the thermometer's tickits (downstairs, behind the painting) plus what lies on the statue: if it stays shut, take weights from the pile downstairs and put on the statue whatever you weigh beyond the tickits. Three failures gas you into a cell (pick the gate) and cost you the notes.",
+      "text": "Back in the study, open the door in the east: it comes out in the base's first room. It opens when you weigh the thermometer's tickits (downstairs, behind the painting) plus what lies on the statue: if it stays shut, take weights from the pile downstairs and put on the statue whatever you weigh beyond the tickits. Three failures gas you into a cell (pick the gate) and cost you the notes.",
       "when": {
         "stage": 12,
         "area": [
-          2036,
-          4370,
+          2054,
+          4355,
           2090,
           4395
-        ],
-        "not": {
-          "area": [
-            2054,
-            4355,
-            2078,
-            4376,
-            1
-          ]
-        }
+        ]
       },
       "target": {
         "name": "Door",
@@ -1805,11 +2009,11 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "area": [
-          2054,
-          4355,
-          2078,
-          4376,
-          1
+          1995,
+          4360,
+          2045,
+          4410,
+          0
         ]
       },
       "route": [
@@ -1865,24 +2069,25 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
-          "text": "Leave by the tunnel past the office door.",
+          "text": "Climb the ladder in the east of the first room.",
           "target": {
-            "name": "Tunnel",
-            "x": 2067,
-            "y": 4372,
-            "z": 1
+            "name": "Ladder",
+            "x": 2036,
+            "y": 4379,
+            "z": 0,
+            "spawned": true
           },
           "action": {
-            "option": "Enter"
+            "option": "Climb"
           },
           "done": {
             "not": {
               "area": [
-                2054,
-                4355,
-                2078,
-                4390,
-                1
+                1995,
+                4360,
+                2045,
+                4410,
+                0
               ]
             }
           }
@@ -2113,7 +2318,7 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Talk-to"
       },
       "dialogue": [
-        "About that enriched snapdragon..."
+        "Could you help me make some enriched snapdragon?"
       ],
       "items": [
         {
@@ -2228,31 +2433,36 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "betty",
-      "text": "Talk to Betty again with the enriched seed.",
+      "id": "seed-thaerisk",
+      "text": "Take the enriched seed to Thaerisk in the castle.",
       "when": {
         "stage": 19
       },
       "target": {
-        "npc": "npc/betty",
-        "name": "Betty",
-        "x": 3011,
-        "y": 3257,
-        "z": 0
+        "npc": "npc/thaerisk-cemphier",
+        "name": "Thaerisk Cemphier",
+        "x": 2988,
+        "y": 3341,
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Talk-to"
       },
+      "items": [
+        {
+          "item": "Enriched snapdragon seed",
+          "id": 14506,
+          "consumed": false
+        }
+      ],
       "expect": {
         "stage": 20
-      },
-      "dialogue": [
-        "About that enriched snapdragon..."
-      ]
+      }
     },
     {
       "id": "plant",
-      "text": "Show Thaerisk the seed, then plant it in the herb patch on the castle's top floor (65 Farming).",
+      "text": "Plant the enriched seed in the herb patch on the castle's top floor (65 Farming).",
       "when": {
         "stage": 20
       },
@@ -2272,8 +2482,170 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "recruit1",
-      "text": "Recruit Turael (Burthorpe), Mazchna (Canifis), Duradel (Shilo Village) and Cyrisus (NPC Contact only), then talk to Idria.",
+      "id": "recruit-turael",
+      "text": "Ask Turael in Burthorpe to join: tell them about Lucien.",
+      "when": {
+        "stage": 21,
+        "attribute": {
+          "/save:wgs:recruit-turael": 0
+        }
+      },
+      "target": {
+        "npc": "npc/turael",
+        "name": "Turael",
+        "x": 2931,
+        "y": 3536,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about Lucien."
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:recruit-turael": 1
+        }
+      }
+    },
+    {
+      "id": "recruit-mazchna",
+      "text": "Ask Mazchna in Canifis to join: tell them about Lucien.",
+      "when": {
+        "stage": 21,
+        "attribute": {
+          "/save:wgs:recruit-mazchna": 0
+        }
+      },
+      "target": {
+        "npc": "npc/mazchna",
+        "name": "Mazchna",
+        "x": 3514,
+        "y": 3513,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about Lucien."
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:recruit-mazchna": 1
+        }
+      }
+    },
+    {
+      "id": "recruit-duradel",
+      "text": "Ask Duradel upstairs in Shilo Village to join: tell them about Lucien. Hajedy's cart in Brimhaven goes there for 10 coins.",
+      "when": {
+        "stage": 21,
+        "attribute": {
+          "/save:wgs:recruit-duradel": 0
+        }
+      },
+      "target": {
+        "npc": "npc/duradel",
+        "name": "Duradel",
+        "x": 2869,
+        "y": 2982,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about Lucien."
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:recruit-duradel": 1
+        }
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "id": "lunar-book",
+      "text": "Only NPC Contact reaches Cyrisus: pray at the astral altar on Lunar Isle for the Lunar spellbook.",
+      "when": {
+        "stage": 21,
+        "attribute": {
+          "/save:wgs:recruit-cyrisus": 0
+        },
+        "not": {
+          "varbit": {
+            "357": 2
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/altar-lunar-isle",
+        "name": "Altar",
+        "x": 2157,
+        "y": 3863,
+        "z": 0
+      },
+      "action": {
+        "option": "Pray"
+      },
+      "expect": {
+        "varbit": {
+          "357": 2
+        }
+      }
+    },
+    {
+      "id": "recruit-cyrisus",
+      "text": "Cast NPC Contact and choose Cyrisus.",
+      "when": {
+        "stage": 21,
+        "attribute": {
+          "/save:wgs:recruit-cyrisus": 0
+        }
+      },
+      "action": {
+        "spell": "NPC Contact"
+      },
+      "clicks": [
+        {
+          "interface": 429,
+          "component": 32
+        }
+      ],
+      "items": [
+        {
+          "item": "Astral rune",
+          "id": 9075,
+          "count": 1
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564,
+          "count": 1
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 2
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:recruit-cyrisus": 1
+        }
+      }
+    },
+    {
+      "id": "recruited",
+      "text": "Tell Idria that the four heroes are coming.",
       "when": {
         "stage": 21
       },
@@ -2292,10 +2664,49 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "harvest",
-      "text": "On the standard spellbook, pick the enriched snapdragon on the castle roof and take it to Thaerisk.",
+      "id": "modern-book",
+      "text": "The herb answers only the standard spellbook: pray at the astral altar again to have it back.",
       "when": {
-        "stage": 22
+        "stage": 22,
+        "lacks": [
+          {
+            "item": "Enriched snapdragon",
+            "id": 14487
+          }
+        ],
+        "not": {
+          "varbit": {
+            "357": 0
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/altar-lunar-isle",
+        "name": "Altar",
+        "x": 2157,
+        "y": 3863,
+        "z": 0
+      },
+      "action": {
+        "option": "Pray"
+      },
+      "expect": {
+        "varbit": {
+          "357": 0
+        }
+      }
+    },
+    {
+      "id": "harvest",
+      "text": "Pick the enriched snapdragon in the herb patch on the castle's top floor.",
+      "when": {
+        "stage": 22,
+        "lacks": [
+          {
+            "item": "Enriched snapdragon",
+            "id": 14487
+          }
+        ]
       },
       "target": {
         "loc": "loc/herbs",
@@ -2309,12 +2720,198 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Pick"
       },
       "expect": {
+        "has": [
+          {
+            "item": "Enriched snapdragon",
+            "id": 14487
+          }
+        ]
+      }
+    },
+    {
+      "id": "herb-thaerisk",
+      "text": "Take the herb to Thaerisk: he hands you a truth serum.",
+      "when": {
+        "stage": 22
+      },
+      "target": {
+        "npc": "npc/thaerisk-cemphier",
+        "name": "Thaerisk Cemphier",
+        "x": 2988,
+        "y": 3341,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Enriched snapdragon",
+          "id": 14487
+        }
+      ],
+      "expect": {
         "stage": 23
       }
     },
     {
+      "id": "mix",
+      "text": "Add the enriched snapdragon to the truth serum (65 Herblore).",
+      "when": {
+        "stage": 23,
+        "lacks": [
+          {
+            "item": "Super truth serum",
+            "id": 14488
+          }
+        ]
+      },
+      "action": {
+        "use": "Enriched snapdragon",
+        "on": "Truth serum"
+      },
+      "items": [
+        {
+          "item": "Enriched snapdragon",
+          "id": 14487
+        },
+        {
+          "item": "Truth serum",
+          "id": 6952
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Super truth serum",
+            "id": 14488
+          }
+        ]
+      }
+    },
+    {
+      "id": "cupboard",
+      "text": "Open the cupboard in the south-west of the room.",
+      "when": {
+        "stage": [
+          23,
+          24
+        ],
+        "lacks": [
+          {
+            "item": "Charcoal",
+            "id": 973
+          }
+        ],
+        "not": {
+          "loc": {
+            "id": 41073,
+            "x": 2986,
+            "y": 3337,
+            "z": 0
+          }
+        }
+      },
+      "target": {
+        "loc": "loc/cupboard",
+        "name": "Cupboard",
+        "x": 2986,
+        "y": 3337,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "loc": {
+          "id": 41073,
+          "x": 2986,
+          "y": 3337,
+          "z": 0
+        }
+      }
+    },
+    {
+      "id": "cupboard-search",
+      "text": "Take charcoal and papyrus out of the cupboard.",
+      "when": {
+        "stage": [
+          23,
+          24
+        ],
+        "lacks": [
+          {
+            "item": "Charcoal",
+            "id": 973
+          }
+        ]
+      },
+      "target": {
+        "name": "Open cupboard",
+        "x": 2986,
+        "y": 3337,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Charcoal",
+            "id": 973
+          },
+          {
+            "item": "Papyrus",
+            "id": 970
+          }
+        ]
+      }
+    },
+    {
+      "id": "cell-in",
+      "text": "Enter the cell north of the group.",
+      "when": {
+        "stage": [
+          23,
+          24
+        ],
+        "not": {
+          "area": [
+            2986,
+            3344,
+            2992,
+            3348,
+            0
+          ]
+        }
+      },
+      "target": {
+        "name": "Cell door",
+        "x": 2988,
+        "y": 3343,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2986,
+          3344,
+          2992,
+          3348,
+          0
+        ]
+      }
+    },
+    {
       "id": "serum",
-      "text": "Use the enriched snapdragon on the truth serum (65 Herblore), enter the cell and use the super truth serum on the shady stranger.",
+      "text": "Use the super truth serum on the shady stranger.",
       "when": {
         "stage": 23
       },
@@ -2329,28 +2926,73 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "use": "Super truth serum"
       },
+      "items": [
+        {
+          "item": "Super truth serum",
+          "id": 14488
+        }
+      ],
       "expect": {
         "stage": 24
       }
     },
     {
       "id": "sketch",
-      "text": "Search the drawers in the south-east of the room for charcoal and papyrus; in the cell, use the charcoal on the papyrus as the stranger talks.",
+      "text": "In the cell, draw the man he describes: charcoal on papyrus.",
       "when": {
         "stage": 24
       },
+      "action": {
+        "use": "Charcoal",
+        "on": "Papyrus"
+      },
+      "items": [
+        {
+          "item": "Charcoal",
+          "id": 973
+        },
+        {
+          "item": "Papyrus",
+          "id": 970
+        }
+      ],
+      "expect": {
+        "stage": 25
+      }
+    },
+    {
+      "id": "cell-out",
+      "text": "Leave the cell.",
+      "when": {
+        "stage": 25,
+        "area": [
+          2986,
+          3344,
+          2992,
+          3348,
+          0
+        ]
+      },
       "target": {
-        "loc": "loc/cupboard",
-        "name": "Cupboard",
-        "x": 2986,
-        "y": 3337,
-        "z": 0
+        "name": "Cell door",
+        "x": 2988,
+        "y": 3343,
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Open"
       },
       "expect": {
-        "stage": 25
+        "not": {
+          "area": [
+            2986,
+            3344,
+            2992,
+            3348,
+            0
+          ]
+        }
       }
     },
     {
@@ -2374,8 +3016,92 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "recruit2",
-      "text": "Recruit Ghommal, Harrallak Menarous and Sloane at the Warriors' Guild, then talk to Akrisae.",
+      "id": "recruit-ghommal",
+      "text": "Ask Ghommal outside the Warriors' Guild to join: tell them about Lucien.",
+      "when": {
+        "stage": 26,
+        "attribute": {
+          "/save:wgs:recruit-ghommal": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ghommal",
+        "name": "Ghommal",
+        "x": 2880,
+        "y": 3546,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about Lucien."
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:recruit-ghommal": 1
+        }
+      }
+    },
+    {
+      "id": "recruit-harrallak",
+      "text": "Ask Harrallak Menarous in the Warriors' Guild to join: tell them about Lucien.",
+      "when": {
+        "stage": 26,
+        "attribute": {
+          "/save:wgs:recruit-harrallak": 0
+        }
+      },
+      "target": {
+        "npc": "npc/harrallak-menarous",
+        "name": "Harrallak Menarous",
+        "x": 2866,
+        "y": 3546,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about Lucien."
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:recruit-harrallak": 1
+        }
+      }
+    },
+    {
+      "id": "recruit-sloane",
+      "text": "Ask Sloane upstairs in the Warriors' Guild to join: tell them about Lucien.",
+      "when": {
+        "stage": 26,
+        "attribute": {
+          "/save:wgs:recruit-sloane": 0
+        }
+      },
+      "target": {
+        "npc": "npc/sloane",
+        "name": "Sloane",
+        "x": 2856,
+        "y": 3549,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to talk to you about Lucien."
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:recruit-sloane": 1
+        }
+      }
+    },
+    {
+      "id": "recruited2",
+      "text": "Tell Akrisae that the three are coming. He offers one teleport to Ice Mountain, beside the Black Knights' Fortress: take it.",
       "when": {
         "stage": 26
       },
@@ -2390,8 +3116,11 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Talk-to"
       },
       "expect": {
-        "stage": 27
-      }
+        "stage": 28
+      },
+      "dialogue": [
+        "Yes."
+      ]
     },
     {
       "id": "hazelmere",
@@ -2411,11 +3140,282 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 28
+      },
+      "dialogue": [
+        "Yes."
+      ]
+    },
+    {
+      "id": "fortress-kit",
+      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), to fight the Dark Squall (200 fire, 150 air, 40 death) and to teleport out, your weapon and some food. Leave six spaces.",
+      "when": {
+        "stage": 28,
+        "not": {
+          "any": [
+            {
+              "area": [
+                3008,
+                3515,
+                3030,
+                3521,
+                0
+              ]
+            },
+            {
+              "area": [
+                1856,
+                4224,
+                1919,
+                4287,
+                0
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Unpowered orb",
+                  "id": 567
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Bronze med helm",
+          "id": 1139
+        },
+        {
+          "item": "Iron chainbody",
+          "id": 1101
+        },
+        {
+          "item": "Black full helm",
+          "id": 1165
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077
+        },
+        {
+          "item": "Unpowered orb",
+          "id": 567
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 31
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564,
+          "count": 3
+        },
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 200
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 153
+        },
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        },
+        {
+          "item": "Law rune",
+          "id": 563,
+          "count": 1
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 2
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Unpowered orb",
+            "id": 567
+          }
+        ]
+      }
+    },
+    {
+      "id": "fortress",
+      "text": "Enter the Black Knights' Fortress in a bronze med helm and an iron chainbody (Akrisae offers one teleport there).",
+      "when": {
+        "stage": 28,
+        "not": {
+          "any": [
+            {
+              "area": [
+                3008,
+                3515,
+                3030,
+                3521,
+                0
+              ]
+            },
+            {
+              "area": [
+                1856,
+                4224,
+                1919,
+                4287,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/sturdy-door",
+        "name": "Sturdy door",
+        "x": 3016,
+        "y": 3514,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Bronze med helm",
+          "id": 1139,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Iron chainbody",
+          "id": 1101,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "area": [
+          3008,
+          3515,
+          3030,
+          3521,
+          0
+        ]
+      }
+    },
+    {
+      "id": "secret-wall",
+      "text": "Change into a black full helm, platebody and platelegs, then push the wall north of the door.",
+      "when": {
+        "stage": 28,
+        "area": [
+          3008,
+          3515,
+          3030,
+          3521,
+          0
+        ],
+        "not": {
+          "area": [
+            3013,
+            3517,
+            3016,
+            3521,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/wall-push",
+        "name": "Wall",
+        "x": 3016,
+        "y": 3517,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Push"
+      },
+      "items": [
+        {
+          "item": "Black full helm",
+          "id": 1165,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "area": [
+          3013,
+          3517,
+          3016,
+          3521,
+          0
+        ]
+      }
+    },
+    {
+      "id": "fortress-ladder",
+      "text": "Climb down the ladder behind the wall.",
+      "when": {
+        "stage": 28,
+        "area": [
+          3013,
+          3517,
+          3016,
+          3521,
+          0
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3016,
+        "y": 3519,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "area": [
+          1856,
+          4224,
+          1919,
+          4287,
+          0
+        ]
       }
     },
     {
       "id": "tile",
-      "text": "In the Black Knights' Fortress basement (push the secret wall, climb down), cast any charge orb spell on the carved tile.",
+      "text": "Cast any charge orb spell on the carved tile.",
       "when": {
         "stage": 28
       },
@@ -2485,23 +3485,3206 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "silif",
-      "text": "In the catacombs take the cell key from the key rack in the Dark Squall's base, free Silif, give him food, a restore potion and a set of elite black armour (from the knights), lead him to the map, then climb the ladder in elite black armour and beat Surok with magic. Use the teleorb Silif gave you on Surok.",
+      "id": "knight1",
+      "text": "Go east from where you climbed down: an elite black knight stands there alone. The first three you kill each leave a piece of their armour.",
       "when": {
-        "stage": 29
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:knight-14494": 0
+        }
       },
+      "target": {
+        "name": "Elite Black Knight",
+        "x": 3057,
+        "y": 9936,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Elite black knights (level 138 and up) and the dark mages, rangers and warriors with them attack on sight until you wear their armour.",
+      "fight": {
+        "npc": "Elite Black Knight",
+        "id": 8324,
+        "ends": "death",
+        "appears": "in the clear ground to the east"
+      },
+      "expect": {
+        "attribute": {
+          "/save:wgs:knight-14494": 1
+        },
+        "has": [
+          {
+            "item": "Elite black full helm",
+            "id": 14494
+          }
+        ]
+      },
+      "repeat": 6
+    },
+    {
+      "id": "knight2",
+      "text": "Go east from where you climbed down: an elite black knight stands there alone. The first three you kill each leave a piece of their armour.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:knight-14492": 0
+        }
+      },
+      "target": {
+        "name": "Elite Black Knight",
+        "x": 3057,
+        "y": 9936,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Elite black knights (level 138 and up) and the dark mages, rangers and warriors with them attack on sight until you wear their armour.",
+      "fight": {
+        "npc": "Elite Black Knight",
+        "id": 8324,
+        "ends": "death",
+        "appears": "in the clear ground to the east"
+      },
+      "expect": {
+        "attribute": {
+          "/save:wgs:knight-14492": 1
+        },
+        "has": [
+          {
+            "item": "Elite black platebody",
+            "id": 14492
+          }
+        ]
+      },
+      "repeat": 6
+    },
+    {
+      "id": "knight3",
+      "text": "Go east from where you climbed down: an elite black knight stands there alone. The first three you kill each leave a piece of their armour.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:knight-14490": 0
+        }
+      },
+      "target": {
+        "name": "Elite Black Knight",
+        "x": 3057,
+        "y": 9936,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "combat": "Elite black knights (level 138 and up) and the dark mages, rangers and warriors with them attack on sight until you wear their armour.",
+      "fight": {
+        "npc": "Elite Black Knight",
+        "id": 8324,
+        "ends": "death",
+        "appears": "in the clear ground to the east"
+      },
+      "expect": {
+        "attribute": {
+          "/save:wgs:knight-14490": 1
+        },
+        "has": [
+          {
+            "item": "Elite black platelegs",
+            "id": 14490
+          }
+        ]
+      },
+      "repeat": 6
+    },
+    {
+      "id": "suit-open",
+      "text": "Open the wardrobe in the north for a second suit of elite black armour.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:hq-armour": 0
+        },
+        "not": {
+          "loc": {
+            "id": 41270,
+            "x": 3031,
+            "y": 10105,
+            "z": 1
+          }
+        }
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the northern solid black door in the north-west.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3016,
+            "y": 10047,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Wardrobe",
+        "x": 3031,
+        "y": 10105,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "loc": {
+          "id": 41270,
+          "x": 3031,
+          "y": 10105,
+          "z": 1
+        }
+      }
+    },
+    {
+      "id": "suit",
+      "text": "Search the wardrobe in the north for a second suit of elite black armour.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:hq-armour": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the northern solid black door in the north-west.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3016,
+            "y": 10047,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Wardrobe",
+        "x": 3031,
+        "y": 10105,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:hq-armour": 1
+        }
+      }
+    },
+    {
+      "id": "robes-open",
+      "text": "Open the wardrobe in the south for the Dark Squall's robes.",
+      "when": {
+        "stage": 29,
+        "lacks": [
+          {
+            "item": "Dagon'hai robe top",
+            "id": 14497
+          }
+        ],
+        "not": {
+          "loc": {
+            "id": 41284,
+            "x": 3035,
+            "y": 10089,
+            "z": 1
+          }
+        }
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the northern solid black door in the north-west.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3016,
+            "y": 10047,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Wardrobe",
+        "x": 3035,
+        "y": 10089,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "loc": {
+          "id": 41284,
+          "x": 3035,
+          "y": 10089,
+          "z": 1
+        }
+      }
+    },
+    {
+      "id": "robes",
+      "text": "Search the wardrobe in the south for the Dark Squall's robes.",
+      "when": {
+        "stage": 29,
+        "lacks": [
+          {
+            "item": "Dagon'hai robe top",
+            "id": 14497
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the northern solid black door in the north-west.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3016,
+            "y": 10047,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Wardrobe",
+        "x": 3035,
+        "y": 10089,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dagon'hai robe top",
+            "id": 14497
+          },
+          {
+            "item": "Dagon'hai robe bottom",
+            "id": 14501
+          }
+        ]
+      }
+    },
+    {
+      "id": "hq-food",
+      "text": "Search the desk in the north-east for a lobster and a restore potion; leave them whole, they are Silif's.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:hq-food": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the northern solid black door in the north-west.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3016,
+            "y": 10047,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Desk",
+        "x": 3036,
+        "y": 10099,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:hq-food": 1
+        }
+      }
+    },
+    {
+      "id": "key",
+      "text": "Take the key from the key rack by the northern wardrobe.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:silif-cell": 0
+        },
+        "lacks": [
+          {
+            "item": "Cell key",
+            "id": 14496
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the northern solid black door in the north-west.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3016,
+            "y": 10047,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Key rack",
+        "x": 3035,
+        "y": 10104,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Cell key",
+            "id": 14496
+          }
+        ]
+      }
+    },
+    {
+      "id": "silif-cell",
+      "text": "Open Silif's cell in the north-east of the upper floor.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:silif-cell": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Leave by the solid black door you came in by.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3025,
+            "y": 10089,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3018,
+                10088,
+                3062,
+                10108,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "name": "Cell door",
+        "x": 3044,
+        "y": 10039,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Cell key",
+          "id": 14496
+        },
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:silif-cell": 1
+        }
+      }
+    },
+    {
+      "id": "silif",
+      "text": "Talk to Silif until he has eaten, drunk and put on the second suit, then tell him to go.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:silif-armoured": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Leave by the solid black door you came in by.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3025,
+            "y": 10089,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3018,
+                10088,
+                3062,
+                10108,
+                1
+              ]
+            }
+          }
+        }
+      ],
       "target": {
         "npc": "npc/silif",
         "name": "Silif",
         "x": 3046,
         "y": 10038,
-        "z": 2
+        "z": 2,
+        "spawned": true
       },
       "action": {
         "option": "Talk-to"
       },
+      "dialogue": [
+        "Let's go."
+      ],
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black full helm",
+          "id": 14494
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490
+        },
+        {
+          "item": "Lobster",
+          "id": 379
+        },
+        {
+          "item": "Restore potion(4)",
+          "id": 2430
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:silif-armoured": 1
+        }
+      },
+      "repeat": 5
+    },
+    {
+      "id": "silif-again",
+      "text": "Silif goes back to his cell when you leave the catacombs: tell him again to come.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:silif-map": 0
+        },
+        "not": {
+          "near": {
+            "npc": "npc/silif",
+            "radius": 14
+          }
+        }
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Leave by the solid black door you came in by.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3025,
+            "y": 10089,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3018,
+                10088,
+                3062,
+                10108,
+                1
+              ]
+            }
+          }
+        }
+      ],
+      "target": {
+        "npc": "npc/silif",
+        "name": "Silif",
+        "x": 3046,
+        "y": 10038,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      }
+    },
+    {
+      "id": "silif-maps",
+      "text": "Lead Silif to the Dark Squall's rooms and talk to him by the maps on the south wall: he gives you a teleorb.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:silif-map": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Open the cell door to leave.",
+          "target": {
+            "name": "Cell door",
+            "x": 3044,
+            "y": 10039,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3044,
+                10038,
+                3047,
+                10041,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the northern solid black door in the north-west.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3016,
+            "y": 10047,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Stand by the maps, east of the door.",
+          "target": {
+            "name": "The maps",
+            "x": 3032,
+            "y": 10089,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              3029,
+              10088,
+              3035,
+              10091,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Silif",
+        "x": 3032,
+        "y": 10088,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:silif-map": 1
+        }
+      }
+    },
+    {
+      "id": "squall-ladder",
+      "text": "In elite black armour, climb the ladder in the east to the Dark Squall.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:surok-beaten": 0
+        },
+        "not": {
+          "area": [
+            3044,
+            10088,
+            3066,
+            10108,
+            2
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the northern solid black door in the north-west.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3016,
+            "y": 10047,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Ladder",
+        "x": 3054,
+        "y": 10103,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "area": [
+          3044,
+          10088,
+          3066,
+          10108,
+          2
+        ]
+      }
+    },
+    {
+      "id": "surok",
+      "text": "The Dark Squall is Surok Magis. Only spells hurt him, and not those of a powered staff; step away when he throws something at your feet.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:surok-beaten": 0
+        }
+      },
+      "target": {
+        "name": "Surok Magis",
+        "x": 3057,
+        "y": 10098,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "spell": "Fire Blast"
+      },
+      "items": [
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 5
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 4
+        },
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 1
+        }
+      ],
+      "fight": {
+        "npc": "Surok Magis",
+        "id": 7136,
+        "appears": "when he has had his say",
+        "ends": {
+          "attribute": {
+            "/save:wgs:surok-beaten": 1
+          }
+        }
+      },
+      "combat": "Surok has 70 hitpoints and casts at you; every so often a lit explosive lands where you stand.",
+      "expect": {
+        "attribute": {
+          "/save:wgs:surok-beaten": 1
+        }
+      },
+      "repeat": 30
+    },
+    {
+      "id": "tag",
+      "text": "Use the teleorb on Surok where he fell.",
+      "when": {
+        "stage": 29
+      },
+      "route": [
+        {
+          "text": "Jump over the broken rope bridge in the west.",
+          "target": {
+            "name": "Rope bridge",
+            "x": 3024,
+            "y": 9945,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3009,
+                  9949,
+                  3031,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3009,
+                  9961,
+                  3071,
+                  9985,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the crumbled wall in the north-east.",
+          "target": {
+            "name": "The crumbled wall",
+            "x": 3045,
+            "y": 9972,
+            "z": 1
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3041,
+                  9967,
+                  3049,
+                  9973,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the wall in the north-east to the upper floor.",
+          "target": {
+            "name": "Wall",
+            "x": 3045,
+            "y": 9973,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2985,
+                  9974,
+                  3071,
+                  10064,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go through the northern solid black door in the north-west.",
+          "target": {
+            "name": "Solid black door",
+            "x": 3016,
+            "y": 10047,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3018,
+                  10088,
+                  3062,
+                  10108,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  3044,
+                  10088,
+                  3066,
+                  10108,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the ladder in the east.",
+          "target": {
+            "name": "Ladder",
+            "x": 3054,
+            "y": 10103,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3044,
+              10088,
+              3066,
+              10108,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Surok Magis",
+        "x": 3057,
+        "y": 10098,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "use": "Teleorb"
+      },
+      "items": [
+        {
+          "item": "Teleorb",
+          "id": 14505
+        }
+      ],
       "expect": {
         "stage": 30
+      }
+    },
+    {
+      "id": "leave-catacombs",
+      "text": "Teleport out of the catacombs.",
+      "when": {
+        "stage": 30,
+        "any": [
+          {
+            "area": [
+              2985,
+              9915,
+              3071,
+              10112,
+              1
+            ]
+          },
+          {
+            "area": [
+              2985,
+              9915,
+              3071,
+              10112,
+              2
+            ]
+          }
+        ]
+      },
+      "action": {
+        "spell": "Falador Teleport"
+      },
+      "items": [
+        {
+          "item": "Law rune",
+          "id": 563
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 3
+        },
+        {
+          "item": "Water rune",
+          "id": 555
+        }
+      ],
+      "expect": {
+        "not": {
+          "any": [
+            {
+              "area": [
+                2985,
+                9915,
+                3071,
+                10112,
+                1
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9915,
+                3071,
+                10112,
+                2
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -2526,27 +6709,170 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "squall",
-      "text": "Wear the Dark Squall robes, get the strange teleorb from the Dark Squall's desk and activate it (or open the castle cell door in the robes); in Lucien's camp climb the ice wall by the Chaos Temple and jump to the ledge.",
+      "text": "In the Dark Squall's robes, open the castle's cell door: Surok is caught, and his orb takes you to Lucien's camp.",
       "when": {
-        "stage": 31
+        "stage": 31,
+        "not": {
+          "any": [
+            {
+              "area": [
+                2904,
+                3776,
+                2963,
+                3850,
+                0
+              ]
+            },
+            {
+              "area": [
+                2940,
+                3818,
+                2950,
+                3826,
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Cell door",
+        "x": 2988,
+        "y": 3343,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Dagon'hai hat",
+          "id": 14499,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe top",
+          "id": 14497,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe bottom",
+          "id": 14501,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "area": [
+          2904,
+          3776,
+          2963,
+          3850,
+          0
+        ]
+      }
+    },
+    {
+      "id": "ice-wall",
+      "text": "Climb the ice wall by the Chaos Temple, north-east of where you land.",
+      "when": {
+        "stage": 31,
+        "area": [
+          2904,
+          3776,
+          2963,
+          3850,
+          0
+        ]
       },
       "target": {
         "loc": "loc/ice-wall",
         "name": "Ice wall",
         "x": 2942,
         "y": 3822,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Climb-up"
       },
       "expect": {
+        "area": [
+          2940,
+          3818,
+          2950,
+          3826,
+          1
+        ]
+      },
+      "items": [
+        {
+          "item": "Dagon'hai hat",
+          "id": 14499,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe top",
+          "id": 14497,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe bottom",
+          "id": 14501,
+          "worn": true,
+          "consumed": false
+        }
+      ]
+    },
+    {
+      "id": "ledge",
+      "text": "Jump across to the temple's ledge and watch.",
+      "when": {
+        "stage": 31
+      },
+      "target": {
+        "loc": "loc/snow-rock",
+        "name": "Snow rock",
+        "x": 2943,
+        "y": 3822,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Jump-to"
+      },
+      "expect": {
         "stage": 32
-      }
+      },
+      "items": [
+        {
+          "item": "Dagon'hai hat",
+          "id": 14499,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe top",
+          "id": 14497,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe bottom",
+          "id": 14501,
+          "worn": true,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "afterlucien",
-      "text": "Talk to Idria in the castle.",
+      "text": "Jump back off the ledge, climb down the wall and walk out of the camp in your robes; then talk to Idria in the castle.",
       "when": {
         "stage": 32
       },
@@ -2562,13 +6888,87 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 33
-      }
+      },
+      "items": [
+        {
+          "item": "Dagon'hai hat",
+          "id": 14499,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe top",
+          "id": 14497,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe bottom",
+          "id": 14501,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "route": [
+        {
+          "text": "Jump back to the snow wall.",
+          "target": {
+            "name": "Ledge",
+            "x": 2947,
+            "y": 3822,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2947,
+                3815,
+                2960,
+                3826,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the wall.",
+          "target": {
+            "loc": "loc/climbing-wall",
+            "name": "Climbing wall",
+            "x": 2942,
+            "y": 3822,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2940,
+                3815,
+                2960,
+                3826,
+                1
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "movario",
-      "text": "In the Dark Squall robes, talk to Movario, Darve and Juna in the Tears of Guthix cave.",
+      "text": "In the Dark Squall's robes, talk to Movario in the Tears of Guthix cave.",
       "when": {
-        "stage": 33
+        "stage": 33,
+        "attribute": {
+          "/save:wgs:movario": 0
+        }
       },
       "target": {
         "npc": "npc/movario",
@@ -2582,14 +6982,39 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Talk-to"
       },
       "expect": {
-        "stage": 34
-      }
+        "attribute": {
+          "/save:wgs:movario": 1
+        }
+      },
+      "items": [
+        {
+          "item": "Dagon'hai hat",
+          "id": 14499,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe top",
+          "id": 14497,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe bottom",
+          "id": 14501,
+          "worn": true,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "chasm",
       "text": "Use a lit sapphire lantern on a light creature and choose \"Into the Chasm\".",
       "when": {
-        "stage": 34
+        "stage": [
+          33,
+          34
+        ]
       },
       "target": {
         "npc": "npc/light-creature",
@@ -2603,7 +7028,17 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 35
-      }
+      },
+      "dialogue": [
+        "Into the Chasm."
+      ],
+      "items": [
+        {
+          "item": "Sapphire lantern",
+          "id": 4702,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "spade",
@@ -4238,6 +8673,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "train",
     "track",
     "track-go",
+    "pack",
     "table",
     "door-sign",
     "door-fire",
@@ -4277,20 +8713,57 @@ The steps follow the player's actual state: each applies when its condition hold
     "rose-lens",
     "betty-lens",
     "betty-take",
-    "betty",
+    "seed-thaerisk",
     "plant",
-    "recruit1",
+    "recruit-turael",
+    "recruit-mazchna",
+    "recruit-duradel",
+    "lunar-book",
+    "recruit-cyrisus",
+    "recruited",
+    "modern-book",
     "harvest",
+    "herb-thaerisk",
+    "mix",
+    "cupboard",
+    "cupboard-search",
+    "cell-in",
     "serum",
     "sketch",
+    "cell-out",
     "sketchidria",
-    "recruit2",
+    "recruit-ghommal",
+    "recruit-harrallak",
+    "recruit-sloane",
+    "recruited2",
     "hazelmere",
+    "fortress-kit",
+    "fortress",
+    "secret-wall",
+    "fortress-ladder",
     "tile",
     "tile-down",
+    "knight1",
+    "knight2",
+    "knight3",
+    "suit-open",
+    "suit",
+    "robes-open",
+    "robes",
+    "hq-food",
+    "key",
+    "silif-cell",
     "silif",
+    "silif-again",
+    "silif-maps",
+    "squall-ladder",
+    "surok",
+    "tag",
+    "leave-catacombs",
     "report",
     "squall",
+    "ice-wall",
+    "ledge",
     "afterlucien",
     "movario",
     "chasm",

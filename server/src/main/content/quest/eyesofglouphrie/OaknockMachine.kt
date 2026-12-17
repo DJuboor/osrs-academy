@@ -339,12 +339,16 @@ object OaknockMachine {
      * offer without the value is fed back in the same way. With too little to put in, Brimstail hands out more.
      */
     private fun exchange(player: Player, want: Int, have: List<Int>): List<Map<String, Any>> {
-        val sets = have.indices.flatMap { a -> listOf(listOf(a)) + have.indices.filter { it > a }.flatMap { b -> listOf(listOf(a, b)) + have.indices.filter { it > b }.map { c -> listOf(a, b, c) } } }
-            .filter { s -> s.sumOf { value(have[it]) } in want..35 }
-        val give = sets.minByOrNull { s -> s.sumOf { value(have[it]) } * 4 + s.size }
-            ?: return listOf(linkedMapOf("note" to "You carry no disc worth $want and too little to exchange for one: ask Brimstail for more."), BRIMSTAIL)
+        val give = (1..3).flatMap { sets(have.indices.toList(), it) }.filter { s -> s.sumOf { value(have[it]) } in want..35 }
+            .minByOrNull { s -> s.sumOf { value(have[it]) } * 4 + s.size }
+            ?: return listOf(linkedMapOf("note" to "You carry no disc worth $want and too little to exchange for one: ask Brimstail for more."), brimstail(player))
+        return exchange(player, give, have, "You carry no disc worth $want")
+    }
+
+    /** The exchanger's clicks for the discs at the places [give] of [have]. */
+    private fun exchange(player: Player, give: List<Int>, have: List<Int>, why: String): List<Map<String, Any>> {
         val out = ArrayList<Map<String, Any>>()
-        out.add(linkedMapOf("note" to "You carry no disc worth $want: put discs worth ${give.sumOf { value(have[it]) }} into Oaknock's exchanger and Operate it; its offer is yours as it closes."))
+        out.add(linkedMapOf("note" to "$why: put discs worth ${give.sumOf { value(have[it]) }} into Oaknock's exchanger and Operate it; its offer is yours as it closes."))
         out.add(linkedMapOf("object" to "Oaknock's exchanger", "x" to 2391, "y" to 9826, "option" to "Use"))
         // [have] lists the discs slot by slot, one entry per disc in a stack: the slot each entry is in
         val slotOf = player.inventory.toArray().withIndex().filter { (_, i) -> i != null && isDisc(i.id) }.flatMap { (s, i) -> List(i!!.amount) { s } }
@@ -356,7 +360,8 @@ object OaknockMachine {
         return out
     }
 
-    private val BRIMSTAIL = linkedMapOf<String, Any>("npc" to "Brimstail", "x" to 2409, "y" to 9817, "option" to "Talk-to")
+    private fun brimstail(player: Player) = linkedMapOf<String, Any>("npc" to "Brimstail", "x" to 2409, "y" to 9817, "option" to "Talk-to",
+        "say" to if (EyesOfGlouphrie.stage(player) < UNLOCKED) "I can't work out what to do with these discs!" else "I think Oaknock's machine is now unlocked, what do I do now?")
     private fun click(iface: Int, component: Int, option: String) =
         linkedMapOf<String, Any>("interface" to iface, "component" to component, "option" to option)
     private fun pick(player: Player, id: Int): Map<String, Any>? {
@@ -365,21 +370,46 @@ object OaknockMachine {
         return linkedMapOf("interface" to SIDE, "component" to 0, "slot" to slot, "item" to id, "option" to "Select")
     }
 
+    /** Every choice of [n] of [from]. */
+    private fun sets(from: List<Int>, n: Int): List<List<Int>> = if (n == 0) listOf(emptyList()) else
+        from.indices.flatMap { i -> sets(from.drop(i + 1), n - 1).map { listOf(from[i]) + it } }
+
     /**
-     * A disc value that, got from the exchanger, brings the machine's three groups (one disc worth t[1], two worth
-     * t[2], three worth t[3]) closer: the first group the carried discs cannot fill, completed with what is carried.
+     * The carried discs (places in [have]) that fill the machine's three groups, one disc worth t[1], two worth t[2] and
+     * three worth t[3]: all of them, else the filling that uses the most discs, null for a group still to be made.
      */
-    fun missing(have: List<Int>, t: IntArray): Int? {
-        val pool = have.toMutableList()
-        fun obtainable(v: Int) = v > 0 && discsOfValue(v).isNotEmpty()
-        val one = pool.firstOrNull { value(it) == t[1] } ?: return t[1].takeIf { obtainable(it) }
-        pool.remove(one)
-        val pair = pool.indices.flatMap { a -> pool.indices.filter { it > a }.map { a to it } }.firstOrNull { (a, b) -> value(pool[a]) + value(pool[b]) == t[2] }
-        if (pair == null) return pool.map { t[2] - value(it) }.firstOrNull { obtainable(it) }
-        listOf(pool[pair.first], pool[pair.second]).forEach { pool.remove(it) }
-        // the third group: two carried discs and the one to get
-        val pairs = pool.indices.flatMap { a -> pool.indices.filter { it > a }.map { b -> value(pool[a]) + value(pool[b]) } }
-        return pairs.map { t[3] - it }.firstOrNull { obtainable(it) }
+    fun groups(have: List<Int>, t: IntArray): List<List<Int>?> {
+        fun fill(g: Int, free: List<Int>): List<List<Int>?> {
+            if (g == 3) return emptyList()
+            var best: List<List<Int>?> = emptyList()
+            // discs of the same worth fill a slot alike: one choice for each set of worths
+            for (c in sets(free, g + 1).filter { s -> s.sumOf { value(have[it]) } == t[g + 1] }.distinctBy { s -> s.map { value(have[it]) }.sorted() } + listOf(null)) {
+                val all = listOf(c) + fill(g + 1, free - (c ?: emptyList()).toSet())
+                if (best.isEmpty() || all.sumOf { it?.size ?: 0 } > best.sumOf { it?.size ?: 0 }) best = all
+                if (null !in best) break
+            }
+            return best
+        }
+        return fill(0, have.indices.toList())
+    }
+
+    /**
+     * What to put into the exchanger when the discs do not fill the machine: never one of a group that is filled. The
+     * least that can come back as the disc the next group lacks, else the most of the rest, for other discs to try.
+     */
+    fun give(have: List<Int>, t: IntArray): List<Int> {
+        val filled = groups(have, t)
+        // a few of each size are choice enough: every triple of a full pack would hold up the game
+        val spare = (have.indices - filled.filterNotNull().flatten().toSet()).sortedBy { value(have[it]) }.let { if (it.size <= 10) it else it.take(5) + it.takeLast(5) }
+        val g = filled.indexOf(null)
+        fun worth(s: List<Int>) = s.sumOf { value(have[it]) }
+        val toward = sets(spare, g).flatMap { c ->
+            val last = t[g + 1] - worth(c)
+            if (last <= 0 || discsOfValue(last).isEmpty()) emptyList()
+            else (1..3).flatMap { sets(spare - c.toSet(), it) }.filter { worth(it) in last..35 }.map { it to (worth(it) - last) * 4 + it.size }
+        }
+        return toward.minByOrNull { it.second }?.first
+            ?: (1..3).flatMap { sets(spare.ifEmpty { have.indices.toList() }, it) }.filter { worth(it) <= 35 }.maxBy { worth(it) * 4 + it.size }
     }
 
     /** Assigns inventory discs to the open machine's three groups, or null if the inventory cannot. */
@@ -426,14 +456,13 @@ object OaknockMachine {
             return out
         }
         out.add(linkedMapOf("note" to "Operate Oaknock's Machine: one disc worth ${t[1]}, two worth ${t[2]}, three worth ${t[3]}."))
-        val a = assignment(have, t, opDiscs(player))
+        val started = opDiscs(player).any { isDisc(it) }
+        val a = if (started) assignment(have, t, opDiscs(player)) else groups(have, t).takeIf { null !in it }?.map { c -> c!!.map { have[it] } }
         if (a == null) {
             // discs left in the machine come back first: the exchanger's clicks name carried discs by slot
-            if (opDiscs(player).any { isDisc(it) }) return out + click(OPERATE, OP_CANCEL, "Cancel")
-            val want = missing(have, t)
-                ?: return out + if (short(player)) listOf(linkedMapOf("note" to "Your discs are worth too little for those sums: ask Brimstail for more."),
-                    BRIMSTAIL) else exchange(player, 8, have)
-            return out + exchange(player, want, have)
+            if (started) return out + click(OPERATE, OP_CANCEL, "Cancel")
+            if (short(player)) return out + listOf(linkedMapOf("note" to "Your discs are worth too little for those sums: ask Brimstail for more."), brimstail(player))
+            return out + exchange(player, give(have, t), have, "Your discs do not make those sums yet")
         }
         for (g in 0 until 3) for (d in a[g]) {
             out.add(pick(player, d) ?: continue)

@@ -334,6 +334,8 @@ class AgentLayer : TickListener, StartupListener {
         }
         // the login screen's "Remember me": a device's token, issued with the player's session key; revoked with the token
         Mcp.context("/api/login-token") { ex -> platform.accounts.LoginTokens.handle(ex) }
+        // a look at a character for a camera: a short-lived token, bought with the one that plays it
+        Mcp.context("/api/watch-token") { ex -> platform.accounts.WatchTokens.handle(ex) }
         // a player's own AI: its tokens (made with the account's password, or the client's session key) and the page that makes one
         Mcp.context("/api/mcp-token") { ex -> platform.accounts.McpTokens.handle(ex) }
         // the login screen's character list: the account's characters on every world, its Remember-me token the proof

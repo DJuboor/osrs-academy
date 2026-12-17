@@ -1729,6 +1729,10 @@ class Crowd:
         picture: Callable[[], bytes | None] = lambda: None,
     ) -> None:
         self.talk, self.quiet, self.picture = talk, quiet, picture
+        # beside the poll, so a picture on its way never holds up a staff command
+        self.later: Callable[[Callable[[], None]], None] = lambda do: threading.Thread(
+            target=do, daemon=True
+        ).start()
         self._reads: list[tuple[float, str]] = []  # when a message was last read, and whose
         self.drop = False
         self.discord, self.channels, self.state, self.purse = discord, channels, state, purse
@@ -1758,7 +1762,15 @@ class Crowd:
         if self.now() - self._posted >= self.limits["post_every_s"] and (text := self.news.drain()):
             self._posted = self.now()
             if self.state.allow("own_posts", 1, int(self.limits["own_posts_day"])):
-                self.discord.post(self.channels["public"], text, picture=self.picture())
+                self.later(lambda: self._show(text))
+
+    def _show(self, text: str, reply: str | None = None, asked: bool = False) -> None:
+        """A post with a picture of now under it, which may take the camera a minute."""
+        picture = self.picture()
+        if asked and not picture:
+            text += " No picture this time: the camera isn't answering."
+        with contextlib.suppress(DiscordError, httpx.HTTPError):
+            self.discord.post(self.channels["public"], text, reply, picture)
 
     def _young(self, user: dict[str, Any]) -> bool:
         """An account made lately: its id holds when."""
@@ -1840,10 +1852,10 @@ class Crowd:
         if wish := got["request"] or (words if command and got["kind"] != "question" else ""):
             why = self.suggest(author, wish, m["id"], got["big"])
         if said := got["answer"] if truth(words, "") else why or got["answer"]:
-            picture = self.picture() if got["picture"] else None
-            if got["picture"] and not picture:
-                said += " No picture this time: the camera isn't answering."
-            self.discord.post(self.channels["public"], said, m["id"], picture)
+            if got["picture"]:
+                self.later(lambda: self._show(said, m["id"], asked=True))
+            else:
+                self.discord.post(self.channels["public"], said, m["id"])
         return None
 
     def suggest(self, author: dict[str, Any], raw: str, line: str, big: bool = False) -> str | None:

@@ -59,7 +59,7 @@ object ArravTalk : WgsHooks {
                 s == Q.SHOWN_PLANS -> "$RETURN/Talking to Ali the Wise again"
                 s == Q.JAR -> if (inInventory(player, I.FULL_JAR)) "$PLAN/Talking to Ali the Wise once the jar is prepared" else "$RETURN/Talking to Ali the Wise again"
                 s == Q.PLAN -> "$PLAN/Talking to Ali the Wise again"
-                s == Q.HEART -> if (inInventory(player, I.HEART_JAR)) "Mission complete" else "$PLAN/Talking to Ali the Wise again"
+                s == Q.HEART -> if (inInventory(player, I.HEART_JAR) || getAttribute(player, HEART_GIVEN, false)) "Mission complete" else "$PLAN/Talking to Ali the Wise again"
                 else -> return false
             }
             isSenliten(npc.id) -> when (s) {
@@ -119,10 +119,12 @@ object ArravTalk : WgsHooks {
             text.startsWith("Screen fade out/in. The player appears at the Chaos Temple") -> dialogue.after = {
                 teleport(p, CHAOS_TEMPLE, TeleportManager.TeleportType.INSTANT)
             }
-            text == "You hand the heart over to Ali." -> removeItem(p, I.HEART_JAR)
+            text == "You hand the heart over to Ali." -> if (removeItem(p, I.HEART_JAR)) setAttribute(p, HEART_GIVEN, true)
         }
     }
 
+    /** Ali has the heart, should the player walk off before he has had his say. */
+    private const val HEART_GIVEN = "/save:coa:heart-given"
     val CHAOS_TEMPLE: Location = Location.create(3240, 3604, 0)
 
     override fun ended(player: Player, key: String) {

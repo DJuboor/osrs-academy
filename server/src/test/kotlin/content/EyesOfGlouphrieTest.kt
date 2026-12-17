@@ -132,6 +132,25 @@ class EyesOfGlouphrieTest {
     }
 
     @Test
+    fun following_the_exchangers_advice_fills_the_machine_in_a_few_swaps() {
+        val values = OaknockMachine.SINGLE_VALUES
+        repeat(60) {
+            val t = intArrayOf(0, values.random(), generateSequence { values.random() + values.random() }.first { it <= 63 },
+                generateSequence { values.random() + values.random() + values.random() }.first { it <= 63 })
+            var have = List(6) { OaknockMachine.BRIMSTAIL_DISCS.random() }
+            while (have.sumOf { OaknockMachine.value(it) } < t.sum()) have = have + OaknockMachine.BRIMSTAIL_DISCS.random()
+            var swaps = 0
+            while (null in OaknockMachine.groups(have, t) && swaps < 200) {
+                val give = OaknockMachine.give(have, t)
+                val into = give.map { have[it] }
+                have = have.filterIndexed { i, _ -> i !in give } + OaknockMachine.offer(into.sumOf { OaknockMachine.value(it) }, into)
+                swaps++
+            }
+            assertTrue(swaps < 200, "never filled: ${t.toList()} from ${have.map { OaknockMachine.value(it) }}")
+        }
+    }
+
+    @Test
     fun without_the_locks_value_the_answer_feeds_the_exchanger_discs_that_sum_to_it() {
         // round 4 stopped at the lock: the player's discs held no value of the lock's, and the answer was only a note
         TestUtils.getMockPlayer("eyes-exchange").use { p ->
@@ -158,13 +177,23 @@ class EyesOfGlouphrieTest {
             stage(p, EyesOfGlouphrie.UNLOCKED)
             p.inventory.clear()
             core.api.setAttribute(p, EyesOfGlouphrie.ATTR_TARGETS, "15,12,44,38")
-            // two discs, neither worth 12, that the exchanger can turn into one worth 12
+            // two discs, neither worth 12, that the exchanger can turn into one worth 12, and the two other groups filled
+            for (d in listOf(35, 9, 35, 2, 1)) p.inventory.add(Item(OaknockMachine.discsOfValue(d).first()))
             val v = OaknockMachine.SINGLE_VALUES.filter { it != 12 }
             val (a, b) = v.flatMap { x -> v.map { y -> x to y } }.first { (x, y) -> x != y && x + y == 12 }
             listOf(a, b).forEach { p.inventory.add(Item(OaknockMachine.discsOfValue(it).first())) }
             val clicks = OaknockMachine.puzzleClicks(p)!!
             assertTrue(clicks.any { it["object"] == "Oaknock's exchanger" && it["option"] == "Use" }, "$clicks")
             assertEquals(OaknockMachine.EX_OPERATE, clicks.last()["component"], "$clicks")
+        }
+    }
+
+    @Test
+    fun every_spy_stands_where_a_sword_reaches_it() {
+        for (t in EyesOfGlouphrie.CREATURE_TILES) {
+            core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(t.regionId))
+            val beside = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).map { (dx, dy) -> t.transform(dx, dy, 0) }
+            assertTrue(beside.any { core.game.world.map.RegionManager.isTeleportPermitted(it) }, "a tile to stand on beside $t")
         }
     }
 

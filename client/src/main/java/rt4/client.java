@@ -807,7 +807,12 @@ public final class client extends GameShell {
 	protected final void mainRedraw() {
 		if(DisplayMode.resizableSD && !GlRenderer.enabled && InterfaceList.components != null){ // academy: resizable from the start, before the interfaces are loaded
 			GameShell.fullRedraw = true;
-			InterfaceList.fullRedrawAllInterfaces();
+			for (int i = 0; i < InterfaceList.components.length; i++) { // academy: every rectangle, as in HD; fullRedrawAllInterfaces finds the same ones by walking each component of 800 interfaces
+				if (InterfaceList.components[i] == null) {
+					InterfaceList.load(i);
+				}
+			}
+			java.util.Arrays.fill(InterfaceList.rectangleDirty, true);
 		}
 		if (gameState == 1000) {
 			return;
@@ -896,6 +901,7 @@ public final class client extends GameShell {
 		}
 		AcademyRuneLite.drawOnTop(); // academy: RuneLite overlays over everything, the menu too
 		AcademyDriver.framePresented(); // academy: a test shot copies the finished frame here
+		AcademyPicture.framePresented(); // academy: the camera's picture of the bank
 		AcademyBugReport.framePresented(); // academy: and a bug report its frame
 		AcademyTests.framePresented(); // academy: and Beta its ring of screens and a result's screenshot
 		if (GlRenderer.enabled && gameState != 0) {

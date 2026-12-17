@@ -5,7 +5,9 @@
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { MutableRefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { BOSSES, colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, Team, listTitle, marks, releases, rowTitle, shortName, taskName, taskOf } from "./Replay";
+import { BOSSES, Team } from "./Game";
+import { colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, listTitle, marks, releases, rowTitle, shortName, taskName, taskOf } from "./Replay";
+import { GameButton } from "./GameWindow";
 import { Bar, PanelData, SidePanel } from "./SidePanel";
 import { Entity, PHONE } from "./Entity";
 import "./ReplayPanel.css";
@@ -25,8 +27,8 @@ export type ReplayRow = {
     left?: number;
     gap?: number;
 };
-/** The list a replay was played from, for Prev and Next. */
-export type Queue = { items: ReplayRow[] };
+/** The list a replay was played from, for Prev and Next, and the bot whose page it is. */
+export type Queue = { items: ReplayRow[]; bot?: string };
 export type ListView = "picks" | "brackets" | "bench" | "bot";
 /** Where the lists were when a replay was picked (its world, view and bot, the task chip and the scroll), to come back to. */
 export type ListSpot = { key: string; task?: string; top: number };
@@ -200,7 +202,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                                 .filter((p) => (p.row ?? 0) === row)
                                 .map((p) => (
                                     <button
-                                        key={p.label}
+                                        key={p.title + p.label + p.to?.x}
                                         type="button"
                                         className={"live-button" + ((p.flag ? replay.flagTeam === p.flag : p.follow && replay.follow === p.follow) ? " on" : "")}
                                         title={p.title}
@@ -286,6 +288,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                         tick <span className="live-value">{i}</span> / {n - 1} ·{" "}
                         {((i * replay.speed) / 1000).toFixed(1)} s
                     </span>
+                    {!PHONE && replay.sheet() && <GameButton />}
                     <button
                         type="button"
                         className="live-button rp-copy"
@@ -399,19 +402,20 @@ export function kitPanel(k: Kit | null | undefined): PanelData | null {
     };
 }
 
-/** Where a fighter's side panel was dragged to (its top left, px), kept while the page is open: every fighter's opens
- *  there. */
-let sideAt: { x: number; y: number } | undefined;
+/** Where a panel was dragged to (its top left, px), and what keeps it past the page's visit. */
+export type Dragged = { at?: { x: number; y: number }; keep?: () => void };
+/** A fighter's side panel's, kept while the page is open: every fighter's opens there. */
+const side: Dragged = {};
 
 /** A panel moved by its title bar, held inside the window: the panel's ref, the head's pointer handlers and its place. */
-function useDrag(): {
+export function useDrag(kept: Dragged): {
     ref: MutableRefObject<HTMLDivElement | null>;
     head: Pick<React.HTMLAttributes<HTMLElement>, "onPointerDown" | "onPointerMove" | "onPointerUp">;
     style?: React.CSSProperties;
 } {
     const ref = useRef<HTMLDivElement | null>(null);
     const grab = useRef<{ dx: number; dy: number }>();
-    const [at, setAt] = useState(sideAt);
+    const [at, setAt] = useState(kept.at);
     const put = (x: number, y: number) => {
         const el = ref.current;
         if (!el) return;
@@ -419,12 +423,13 @@ function useDrag(): {
             x: Math.round(Math.max(0, Math.min(x, window.innerWidth - el.offsetWidth))),
             y: Math.round(Math.max(0, Math.min(y, window.innerHeight - el.offsetHeight))),
         };
-        sideAt = p;
+        kept.at = p;
         setAt(p);
     };
     // a window made smaller keeps it inside
     useEffect(() => {
-        const fit = () => sideAt && put(sideAt.x, sideAt.y);
+        const fit = () => kept.at && put(kept.at.x, kept.at.y);
+        fit();
         window.addEventListener("resize", fit);
         return () => window.removeEventListener("resize", fit);
     }, []);
@@ -439,7 +444,10 @@ function useDrag(): {
                 e.preventDefault();
             },
             onPointerMove: (e) => grab.current && put(e.clientX - grab.current.dx, e.clientY - grab.current.dy),
-            onPointerUp: () => (grab.current = undefined),
+            onPointerUp: () => {
+                if (grab.current) kept.keep?.();
+                grab.current = undefined;
+            },
         },
         style: at && { left: at.x, top: at.y, right: "auto", bottom: "auto", transform: "none" },
     };
@@ -462,8 +470,8 @@ export function ReplayBox({
     back: () => void;
 }): JSX.Element {
     useVersion(replay);
-    const [chosen, setChosen] = useState<string>();
-    const drag = useDrag();
+    const chosen = replay.chosen;
+    const drag = useDrag(side);
     const body = replay.body;
     const kits = replay.kitAt[replay.i] || [];
     const here = queue?.items.findIndex((r) => r.id === replay.id) ?? -1;
@@ -474,20 +482,14 @@ export function ReplayBox({
     const sub = [body?.kit_name, here >= 0 ? why(queue!.items[here]) : body?.title]
         .filter(Boolean)
         .join(" · ");
-    // a fighter chosen: its panel, the camera following it; chosen again, both go and the camera holds the fight
-    const choose = (n: string) => {
-        setChosen(chosen === n ? undefined : n);
-        if (chosen === n) replay.hold();
-        else replay.focusOn(n);
-    };
     const full = replay.sides.length <= 4;
     const fighter = (n: string) => (
-        <Fighter key={n} replay={replay} n={n} k={kits[replay.sides.indexOf(n)]} full={full} chosen={chosen === n} choose={choose} />
+        <Fighter key={n} replay={replay} n={n} k={kits[replay.sides.indexOf(n)]} full={full} chosen={chosen === n} choose={(x) => replay.choose(x)} />
     );
     const team = (t: Team) => {
         const sc = replay.scoreOf(t);
         return (
-            <div key={t.name} className="rp-team">
+            <div key={t.at} className="rp-team">
                 <div className="rp-team-head" style={{ color: t.colour }}>
                     <span title={t.name}>{shortName(t.name)}</span>
                     <span title={sc.what === "kills" ? "Kills: other team's deaths" : "Game score"}>
@@ -498,7 +500,7 @@ export function ReplayBox({
             </div>
         );
     };
-    const side = chosen && replay.sides.includes(chosen) ? kitPanel(kits[replay.sides.indexOf(chosen)]) : undefined;
+    const shown = chosen && replay.sides.includes(chosen) ? kitPanel(kits[replay.sides.indexOf(chosen)]) : undefined;
     return (
         <>
             {chosen && (
@@ -507,11 +509,11 @@ export function ReplayBox({
                         <span className="live-name" style={{ color: replay.colourOf(chosen) }} title={replay.fullName(chosen)}>
                             {replay.nameOf(chosen)}
                         </span>
-                        <span className="info-close" onClick={() => setChosen(undefined)}>
+                        <span className="info-close" onClick={() => replay.closePanel()}>
                             x
                         </span>
                     </div>
-                    <SidePanel d={side} note="Not in fight." />
+                    <SidePanel d={shown} note="Not in fight." />
                 </div>
             )}
             <div className={"live-panel live-box rs-border rs-background rp-box" + (chosen ? " rp-picked" : "")}>
@@ -533,6 +535,7 @@ export function ReplayBox({
                                 {label}
                             </button>
                         ))}
+                        {PHONE && replay.sheet() && <GameButton />}
                     </div>
                 )}
                 <div className="rp-scroll">
@@ -793,6 +796,7 @@ export function ReplaysBox(props: {
     } else if (data && view === "bot" && data.bot) {
         const b = data.bot;
         const name = shortName(b.name || bot);
+        const of = b.name || bot; // its page's replays show this bot, whoever won
         body = (
             <>
                 <div className="live-player rp-row followed">
@@ -805,10 +809,10 @@ export function ReplaysBox(props: {
                     </span>
                 </div>
                 {section("Replays")}
-                {rows(b.picks, { items: b.picks ?? [] })}
+                {rows(b.picks, { items: b.picks ?? [], bot: of })}
                 {!b.picks?.length && <div className="live-dim rp-pad">None kept yet.</div>}
                 {b.bench?.length > 0 && section("Bench runs")}
-                {rows(b.bench, { items: b.bench ?? [] })}
+                {rows(b.bench, { items: b.bench ?? [], bot: of })}
                 {b.near?.length > 0 && section("Rated near")}
                 {(b.near ?? []).map((o: Near) => (
                     <div

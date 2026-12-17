@@ -241,6 +241,12 @@ does what `!pause` does. Paused, it answers nobody. Discord is polled every 4 se
 - **Contained**: the container has read-only code, no capability, capped memory, CPU and processes, and writes
   `<data_dir>/discordplayer` alone. Its network has no route out: `discorddoor` passes TLS to api.anthropic.com and
   discord.com and a pipe to the world, nothing else.
+- **Pictures** (`agent/discord_picture.py`'s `take("scene" | "bank")`, a PNG or nothing): the character as the game draws it,
+  in plain sight with the roofs off, and no name, chat or interface, as the client copies the world before any of them is
+  drawn. `camera` (`deploy/camera.py`) starts the client the host serves its players, watching, and stops it after the picture: one at a
+  time, twelve an hour, sixty seconds at most, one CPU and 768 MB at the lowest weight, first to go when memory runs out.
+  It is given a token that looks at that one character for ten minutes (`POST /api/watch-token`, bought with the
+  character's own) and can do nothing else. No view of the character, or a bank that is not open, is no picture.
 - **Money**: each call's worst case is taken from the hour's and the day's limit before it is sent and settled from the API's
   usage numbers, in `purse.json`. A tenth of both limits is for answering people and the rest for play, so neither spends the
   other's; a person and a minute have limits of their own.

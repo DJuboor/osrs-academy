@@ -61,7 +61,8 @@
   "r39-v14-s1-u00100": "1.9.0",
   "r39-v14-s1-u00300": "1.10.0",
   "r39-v16d-s1-u00050": "1.11.0",
-  "r39-v20-s1-u00050": "1.12.0"
+  "r39-v20-s1-u00050": "1.12.0",
+  "r39-v22-s1-u00168": "1.13.0"
  },
  "rows": [
   {
@@ -69,47 +70,47 @@
    "kind": "bench",
    "tasks": {
     "duel-kits": {
-     "rating": 1343.3,
-     "lo": 1313.8,
-     "hi": 1374.1,
+     "rating": 1362.0,
+     "lo": 1328.8,
+     "hi": 1388.8,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-duel-kits-20261216-214353",
-       "rating": 1343.3,
-       "lo": 1313.8,
-       "hi": 1374.1
+       "rating": 1362.0,
+       "lo": 1328.8,
+       "hi": 1388.8
       }
      ],
      "games": 1408,
-     "win_share": 0.7876,
-     "score_share": 0.8082,
+     "win_share": 0.755,
+     "score_share": 0.7713,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.8477,
-       0.8262,
-       0.8701
+       0.8027,
+       0.7764,
+       0.8271
       ],
       "score_share": [
-       0.8662,
-       0.8462,
-       0.8857
+       0.8154,
+       0.7905,
+       0.8384
       ],
-      "said": "85% won"
+      "said": "80% won"
      }
     },
     "jad": {
-     "rating": 1895.7,
-     "lo": 1761.3,
-     "hi": 1877.0,
+     "rating": 1895.6,
+     "lo": 1756.3,
+     "hi": 1881.9,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-jad-20261216-233252",
-       "rating": 1895.7,
-       "lo": 1761.3,
-       "hi": 1877.0
+       "rating": 1895.6,
+       "lo": 1756.3,
+       "hi": 1881.9
       }
      ],
      "games": 1408,
@@ -132,234 +133,234 @@
      }
     },
     "duel-byok": {
-     "rating": 1910.7,
-     "lo": 1837.8,
-     "hi": 1968.6,
+     "rating": 1926.4,
+     "lo": 1850.6,
+     "hi": 1987.4,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-duel-byok-20261216-214353",
-       "rating": 1910.7,
-       "lo": 1837.8,
-       "hi": 1968.6
+       "rating": 1926.4,
+       "lo": 1850.6,
+       "hi": 1987.4
       }
      ],
      "games": 1408,
-     "win_share": 0.9858,
-     "score_share": 0.9883,
+     "win_share": 0.9815,
+     "score_share": 0.9865,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.9834,
-       0.9756,
-       0.9902
+       0.9775,
+       0.9688,
+       0.9863
       ],
       "score_share": [
-       0.9863,
-       0.9795,
-       0.9927
+       0.9839,
+       0.9771,
+       0.9902
       ],
       "said": "98% won"
      }
     },
     "fight-pit": {
-     "rating": 1164.3,
-     "lo": 1118.1,
-     "hi": 1207.6,
+     "rating": 1169.0,
+     "lo": 1104.1,
+     "hi": 1221.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-fight-pit-20261216-214353",
-       "rating": 1164.3,
-       "lo": 1118.1,
-       "hi": 1207.6
+       "rating": 1169.0,
+       "lo": 1104.1,
+       "hi": 1221.2
       }
      ],
      "games": 384,
-     "win_share": 0.6172,
-     "score_share": 0.6289,
+     "win_share": 0.625,
+     "score_share": 0.6367,
      "measure": {
       "games": 272,
       "win_rate": [
-       0.6765,
-       0.6213,
-       0.7316
+       0.6838,
+       0.6324,
+       0.739
       ],
       "score_share": [
-       0.6893,
-       0.6342,
-       0.7426
+       0.6967,
+       0.6434,
+       0.75
       ],
       "said": "68% won"
      }
     },
     "bounty-hunter": {
-     "rating": 1284.3,
-     "lo": 1250.8,
-     "hi": 1313.0,
+     "rating": 1284.6,
+     "lo": 1251.0,
+     "hi": 1307.4,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-bounty-hunter-20261216-214353",
-       "rating": 1284.3,
-       "lo": 1250.8,
-       "hi": 1313.0
+       "rating": 1284.6,
+       "lo": 1251.0,
+       "hi": 1307.4
       }
      ],
      "games": 1408,
-     "win_share": 0.7805,
-     "score_share": 0.7805,
+     "win_share": 0.7812,
+     "score_share": 0.7812,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.79,
-       0.7656,
-       0.8154
+       0.791,
+       0.7666,
+       0.8155
       ],
       "score_share": [
-       0.79,
-       0.7656,
-       0.8154
+       0.791,
+       0.7666,
+       0.8155
       ],
       "said": "79% won"
      }
     },
     "wilderness": {
-     "rating": 1187.9,
-     "lo": 1163.4,
-     "hi": 1216.1,
+     "rating": 1189.5,
+     "lo": 1164.5,
+     "hi": 1217.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-wilderness-20261216-233252",
-       "rating": 1187.9,
-       "lo": 1163.4,
-       "hi": 1216.1
+       "rating": 1189.5,
+       "lo": 1164.5,
+       "hi": 1217.2
       }
      ],
      "games": 1408,
-     "win_share": 0.6122,
-     "score_share": 0.7283,
+     "win_share": 0.6108,
+     "score_share": 0.7276,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.6104,
-       0.5801,
-       0.6397
+       0.6084,
+       0.5791,
+       0.6396
       ],
       "score_share": [
-       0.7261,
-       0.7031,
+       0.7251,
+       0.7012,
        0.749
       ],
       "said": "61% won"
      }
     },
     "castle-wars": {
-     "rating": 1338.8,
-     "lo": 1231.0,
-     "hi": 1445.4,
+     "rating": 1299.2,
+     "lo": 1216.2,
+     "hi": 1397.0,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-castle-wars-20261217-014625",
-       "rating": 1338.8,
-       "lo": 1231.0,
-       "hi": 1445.4
+       "rating": 1299.2,
+       "lo": 1216.2,
+       "hi": 1397.0
       }
      ],
      "games": 176,
-     "win_share": 0.9091,
-     "score_share": 0.9091,
+     "win_share": 0.892,
+     "score_share": 0.892,
      "measure": {
       "games": 128,
       "win_rate": [
-       0.9453,
-       0.9061,
-       0.9766
+       0.9219,
+       0.875,
+       0.9609
       ],
       "score_share": [
-       0.9453,
-       0.9061,
-       0.9766
+       0.9219,
+       0.875,
+       0.9609
       ],
       "count": "captures",
       "for": [
-       8.0703,
-       6.8434,
-       9.3439
+       7.8125,
+       6.4764,
+       9.2031
       ],
       "against": [
-       0.0938,
-       0.0391,
-       0.1562
+       0.1797,
+       0.1094,
+       0.2578
       ],
       "margin": [
-       7.9766,
-       6.734,
-       9.2582
+       7.6328,
+       6.2656,
+       9.0705
       ],
-      "said": "95% won, 8.1 captures to 0.1"
+      "said": "92% won, 7.8 captures to 0.2"
      }
     },
     "fist-of-guthix": {
-     "rating": 1139.9,
-     "lo": 1109.9,
-     "hi": 1178.7,
+     "rating": 1179.8,
+     "lo": 1146.9,
+     "hi": 1216.8,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-fist-of-guthix-20261216-233252",
-       "rating": 1139.9,
-       "lo": 1109.9,
-       "hi": 1178.7
+       "rating": 1179.8,
+       "lo": 1146.9,
+       "hi": 1216.8
       }
      ],
      "games": 1056,
-     "win_share": 0.803,
-     "score_share": 0.8035,
+     "win_share": 0.7992,
+     "score_share": 0.8002,
      "measure": {
       "games": 768,
       "win_rate": [
-       0.8372,
-       0.8112,
-       0.8633
+       0.832,
+       0.8047,
+       0.8581
       ],
       "score_share": [
-       0.8379,
-       0.8118,
-       0.8633
+       0.8333,
+       0.806,
+       0.8587
       ],
       "count": "charges",
       "for": [
-       1479.6576,
-       1387.6716,
-       1580.2357
+       1480.2266,
+       1384.5578,
+       1579.4876
       ],
       "against": [
-       236.888,
-       217.9146,
-       255.8323
+       247.4362,
+       225.4508,
+       270.6146
       ],
       "margin": [
-       1242.7695,
-       1141.7113,
-       1353.5394
+       1232.7904,
+       1125.8812,
+       1340.2847
       ],
-      "said": "84% won, 1479.7 charges to 236.9"
+      "said": "83% won, 1480.2 charges to 247.4"
      }
     },
     "stealing-creation": {
-     "rating": 1945.9,
-     "lo": 1672.5,
-     "hi": 2001.5,
+     "rating": 2034.8,
+     "lo": 1752.9,
+     "hi": 2071.7,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-stealing-creation-20261217-040014",
-       "rating": 1945.9,
-       "lo": 1672.5,
-       "hi": 2001.5
+       "rating": 2034.8,
+       "lo": 1752.9,
+       "hi": 2071.7
       }
      ],
      "games": 176,
@@ -379,39 +380,39 @@
       ],
       "count": "points",
       "for": [
-       6148116.5625,
-       5970298.9912,
-       6315989.0146
+       6046052.1484,
+       5858477.6963,
+       6228167.1416
       ],
       "against": [
-       215393.6172,
-       184168.752,
-       248089.1201
+       216806.4062,
+       185193.3652,
+       250622.4824
       ],
       "margin": [
-       5932722.9453,
-       5732927.0443,
-       6124105.6311
+       5829245.7422,
+       5620727.5303,
+       6037173.2373
       ],
-      "said": "100% won, 6148116.6 points to 215393.6"
+      "said": "100% won, 6046052.1 points to 216806.4"
      }
     },
     "graardor": {
-     "rating": 2524.0,
-     "lo": 2300.1,
-     "hi": 2539.7,
+     "rating": 2592.2,
+     "lo": 2350.9,
+     "hi": 2552.6,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-graardor-20261216-233252",
-       "rating": 2524.0,
-       "lo": 2300.1,
-       "hi": 2539.7
+       "rating": 2592.2,
+       "lo": 2350.9,
+       "hi": 2552.6
       }
      ],
      "games": 704,
-     "win_share": 0.9929,
-     "score_share": 0.9936,
+     "win_share": 0.9886,
+     "score_share": 0.9915,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -428,21 +429,21 @@
      }
     },
     "zilyana": {
-     "rating": 1618.4,
-     "lo": 1525.5,
-     "hi": 1701.9,
+     "rating": 1659.4,
+     "lo": 1579.2,
+     "hi": 1732.7,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-zilyana-20261217-014625",
-       "rating": 1618.4,
-       "lo": 1525.5,
-       "hi": 1701.9
+       "rating": 1659.4,
+       "lo": 1579.2,
+       "hi": 1732.7
       }
      ],
      "games": 704,
-     "win_share": 0.9105,
-     "score_share": 0.9112,
+     "win_share": 0.8849,
+     "score_share": 0.8857,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -459,16 +460,16 @@
      }
     },
     "corp": {
-     "rating": 2681.0,
-     "lo": 2308.1,
-     "hi": 2616.8,
+     "rating": 2674.1,
+     "lo": 2266.7,
+     "hi": 2613.6,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-corp-20261217-040014",
-       "rating": 2681.0,
-       "lo": 2308.1,
-       "hi": 2616.8
+       "rating": 2674.1,
+       "lo": 2266.7,
+       "hi": 2613.6
       }
      ],
      "games": 176,
@@ -490,16 +491,16 @@
      }
     },
     "zuk": {
-     "rating": 2292.4,
-     "lo": 2162.3,
-     "hi": 2321.8,
+     "rating": 2292.8,
+     "lo": 2171.9,
+     "hi": 2347.7,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-zuk-20261217-014625",
-       "rating": 2292.4,
-       "lo": 2162.3,
-       "hi": 2321.8
+       "rating": 2292.8,
+       "lo": 2171.9,
+       "hi": 2347.7
       }
      ],
      "games": 1408,
@@ -522,16 +523,16 @@
      }
     },
     "kalphite-king": {
-     "rating": 1621.8,
-     "lo": 1510.9,
-     "hi": 1715.9,
+     "rating": 1634.5,
+     "lo": 1538.7,
+     "hi": 1736.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-kalphite-king-20261217-040014",
-       "rating": 1621.8,
-       "lo": 1510.9,
-       "hi": 1715.9
+       "rating": 1634.5,
+       "lo": 1538.7,
+       "hi": 1736.2
       }
      ],
      "games": 352,
@@ -553,16 +554,16 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 2094.7,
-     "lo": 1880.2,
-     "hi": 2137.8,
+     "rating": 2078.6,
+     "lo": 1858.4,
+     "hi": 2114.9,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-rise-of-the-six-20261217-040014",
-       "rating": 2094.7,
-       "lo": 1880.2,
-       "hi": 2137.8
+       "rating": 2078.6,
+       "lo": 1858.4,
+       "hi": 2114.9
       }
      ],
      "games": 352,
@@ -584,16 +585,16 @@
      }
     },
     "clan-wars": {
-     "rating": 1723.4,
-     "lo": 1613.2,
-     "hi": 1836.5,
+     "rating": 1726.8,
+     "lo": 1598.9,
+     "hi": 1857.0,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-fable-5-2_max-clan-wars-20261217-014625",
-       "rating": 1723.4,
-       "lo": 1613.2,
-       "hi": 1836.5
+       "rating": 1726.8,
+       "lo": 1598.9,
+       "hi": 1857.0
       }
      ],
      "games": 352,
@@ -615,7 +616,7 @@
       "for": [
        17.0117,
        16.6992,
-       17.3164
+       17.3243
       ],
       "against": [
        0.0,
@@ -625,7 +626,7 @@
       "margin": [
        17.0117,
        16.6992,
-       17.3164
+       17.3243
       ],
       "said": "100% won, 17.0 fighters standing to 0.0"
      }
@@ -1045,9 +1046,9 @@
      "runtime_s": 1597.1
     }
    ],
-   "headline": 1735.4,
-   "headline_lo": 1609.9,
-   "headline_hi": 1778.3,
+   "headline": 1750.0,
+   "headline_lo": 1621.0,
+   "headline_hi": 1790.3,
    "economy": 1850.1,
    "cost_usd": 7.46,
    "tokens_in": 7059376,
@@ -1065,47 +1066,47 @@
    "kind": "bench",
    "tasks": {
     "duel-kits": {
-     "rating": 1304.9,
-     "lo": 1279.1,
-     "hi": 1331.9,
+     "rating": 1328.8,
+     "lo": 1298.5,
+     "hi": 1354.0,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-duel-kits-20261216-205214",
-       "rating": 1304.9,
-       "lo": 1279.1,
-       "hi": 1331.9
+       "rating": 1328.8,
+       "lo": 1298.5,
+       "hi": 1354.0
       }
      ],
      "games": 1408,
-     "win_share": 0.7443,
-     "score_share": 0.7741,
+     "win_share": 0.7145,
+     "score_share": 0.7433,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.8213,
-       0.7969,
-       0.8428
+       0.7803,
+       0.7549,
+       0.8047
       ],
       "score_share": [
-       0.8496,
-       0.8286,
-       0.8696
+       0.8071,
+       0.7837,
+       0.8296
       ],
-      "said": "82% won"
+      "said": "78% won"
      }
     },
     "jad": {
-     "rating": 1334.5,
-     "lo": 1287.3,
-     "hi": 1372.3,
+     "rating": 1334.4,
+     "lo": 1287.8,
+     "hi": 1358.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-jad-20261216-224057",
-       "rating": 1334.5,
-       "lo": 1287.3,
-       "hi": 1372.3
+       "rating": 1334.4,
+       "lo": 1287.8,
+       "hi": 1358.2
       }
      ],
      "games": 1408,
@@ -1132,234 +1133,234 @@
      }
     },
     "duel-byok": {
-     "rating": 1259.4,
-     "lo": 1232.1,
-     "hi": 1288.8,
+     "rating": 1252.8,
+     "lo": 1212.4,
+     "hi": 1281.5,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-duel-byok-20261216-205214",
-       "rating": 1259.4,
-       "lo": 1232.1,
-       "hi": 1288.8
+       "rating": 1252.8,
+       "lo": 1212.4,
+       "hi": 1281.5
       }
      ],
      "games": 1408,
-     "win_share": 0.6768,
-     "score_share": 0.7053,
+     "win_share": 0.657,
+     "score_share": 0.6832,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.7686,
-       0.7432,
-       0.7939
+       0.7412,
+       0.7158,
+       0.7676
       ],
       "score_share": [
-       0.8027,
-       0.7803,
-       0.8247
+       0.7725,
+       0.749,
+       0.7969
       ],
-      "said": "77% won"
+      "said": "74% won"
      }
     },
     "fight-pit": {
-     "rating": 1180.9,
-     "lo": 1125.6,
-     "hi": 1238.3,
+     "rating": 1183.6,
+     "lo": 1130.5,
+     "hi": 1231.3,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-fight-pit-20261216-205214",
-       "rating": 1180.9,
-       "lo": 1125.6,
-       "hi": 1238.3
+       "rating": 1183.6,
+       "lo": 1130.5,
+       "hi": 1231.3
       }
      ],
      "games": 384,
-     "win_share": 0.6484,
-     "score_share": 0.6484,
+     "win_share": 0.6536,
+     "score_share": 0.6536,
      "measure": {
       "games": 276,
       "win_rate": [
-       0.663,
-       0.6051,
-       0.721
+       0.6739,
+       0.6196,
+       0.7284
       ],
       "score_share": [
-       0.663,
-       0.6051,
-       0.721
+       0.6739,
+       0.6196,
+       0.7284
       ],
-      "said": "66% won"
+      "said": "67% won"
      }
     },
     "bounty-hunter": {
-     "rating": 1173.4,
-     "lo": 1140.0,
-     "hi": 1202.3,
+     "rating": 1170.4,
+     "lo": 1144.7,
+     "hi": 1198.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-bounty-hunter-20261216-205214",
-       "rating": 1173.4,
-       "lo": 1140.0,
-       "hi": 1202.3
+       "rating": 1170.4,
+       "lo": 1144.7,
+       "hi": 1198.2
       }
      ],
      "games": 1408,
-     "win_share": 0.6676,
-     "score_share": 0.6676,
+     "win_share": 0.6648,
+     "score_share": 0.6651,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.7285,
-       0.7012,
-       0.7549
+       0.7246,
+       0.6982,
+       0.751
       ],
       "score_share": [
-       0.7285,
-       0.7012,
-       0.7549
+       0.7251,
+       0.6987,
+       0.752
       ],
-      "said": "73% won"
+      "said": "72% won"
      }
     },
     "wilderness": {
-     "rating": 1116.0,
-     "lo": 1091.8,
-     "hi": 1136.6,
+     "rating": 1118.7,
+     "lo": 1098.9,
+     "hi": 1145.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-wilderness-20261216-224057",
-       "rating": 1116.0,
-       "lo": 1091.8,
-       "hi": 1136.6
+       "rating": 1118.7,
+       "lo": 1098.9,
+       "hi": 1145.2
       }
      ],
      "games": 1408,
-     "win_share": 0.5511,
-     "score_share": 0.6442,
+     "win_share": 0.5526,
+     "score_share": 0.6449,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.6006,
-       0.5693,
-       0.6309
+       0.6025,
+       0.5732,
+       0.6318
       ],
       "score_share": [
-       0.6978,
-       0.6724,
-       0.7222
+       0.6987,
+       0.6733,
+       0.7236
       ],
       "said": "60% won"
      }
     },
     "castle-wars": {
-     "rating": 1071.6,
-     "lo": 973.2,
-     "hi": 1140.5,
+     "rating": 1051.0,
+     "lo": 959.1,
+     "hi": 1144.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-castle-wars-20261217-005205",
-       "rating": 1071.6,
-       "lo": 973.2,
-       "hi": 1140.5
+       "rating": 1051.0,
+       "lo": 959.1,
+       "hi": 1144.1
       }
      ],
      "games": 176,
-     "win_share": 0.7216,
-     "score_share": 0.7216,
+     "win_share": 0.6932,
+     "score_share": 0.6932,
      "measure": {
       "games": 128,
       "win_rate": [
-       0.8828,
-       0.8281,
-       0.9375
+       0.8438,
+       0.7812,
+       0.9062
       ],
       "score_share": [
-       0.8828,
-       0.8281,
-       0.9375
+       0.8438,
+       0.7812,
+       0.9062
       ],
       "count": "captures",
       "for": [
-       3.8906,
-       3.4531,
-       4.3283
+       3.8828,
+       3.4375,
+       4.3359
       ],
       "against": [
-       0.2812,
-       0.1797,
-       0.3984
+       0.3672,
+       0.2578,
+       0.4844
       ],
       "margin": [
-       3.6094,
-       3.1406,
-       4.0781
+       3.5156,
+       3.0156,
+       4.0078
       ],
-      "said": "88% won, 3.9 captures to 0.3"
+      "said": "84% won, 3.9 captures to 0.4"
      }
     },
     "fist-of-guthix": {
-     "rating": 1031.7,
-     "lo": 998.1,
-     "hi": 1062.0,
+     "rating": 1062.4,
+     "lo": 1031.8,
+     "hi": 1098.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-fist-of-guthix-20261216-224057",
-       "rating": 1031.7,
-       "lo": 998.1,
-       "hi": 1062.0
+       "rating": 1062.4,
+       "lo": 1031.8,
+       "hi": 1098.1
       }
      ],
      "games": 1056,
-     "win_share": 0.6989,
-     "score_share": 0.6993,
+     "win_share": 0.6884,
+     "score_share": 0.6889,
      "measure": {
       "games": 768,
       "win_rate": [
-       0.8138,
-       0.7864,
-       0.8411
+       0.7995,
+       0.7708,
+       0.8268
       ],
       "score_share": [
-       0.8145,
-       0.7865,
-       0.8418
+       0.8001,
+       0.7708,
+       0.8275
       ],
       "count": "charges",
       "for": [
-       1094.806,
-       996.2681,
-       1197.0161
+       1089.5404,
+       989.6412,
+       1190.0995
       ],
       "against": [
-       218.7878,
-       200.2458,
-       237.0224
+       237.7487,
+       216.4348,
+       261.1854
       ],
       "margin": [
-       876.0182,
-       767.9609,
-       987.9901
+       851.7917,
+       739.0851,
+       963.5937
       ],
-      "said": "81% won, 1094.8 charges to 218.8"
+      "said": "80% won, 1089.5 charges to 237.7"
      }
     },
     "stealing-creation": {
-     "rating": 1321.7,
-     "lo": 1204.0,
-     "hi": 1434.4,
+     "rating": 1406.5,
+     "lo": 1261.5,
+     "hi": 1539.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-stealing-creation-20261217-030430",
-       "rating": 1321.7,
-       "lo": 1204.0,
-       "hi": 1434.4
+       "rating": 1406.5,
+       "lo": 1261.5,
+       "hi": 1539.2
       }
      ],
      "games": 176,
@@ -1379,39 +1380,39 @@
       ],
       "count": "points",
       "for": [
-       657133.0078,
-       641410.8906,
-       672513.9414
+       635981.4844,
+       617435.2451,
+       652880.4961
       ],
       "against": [
-       207136.7969,
-       177003.625,
-       238522.251
+       217155.2188,
+       185835.0693,
+       248129.8631
       ],
       "margin": [
-       449996.2109,
-       409036.1904,
-       488917.332
+       418826.2656,
+       375803.5238,
+       461239.791
       ],
-      "said": "98% won, 657133.0 points to 207136.8"
+      "said": "98% won, 635981.5 points to 217155.2"
      }
     },
     "graardor": {
-     "rating": 2015.2,
-     "lo": 1855.1,
-     "hi": 2020.1,
+     "rating": 1969.9,
+     "lo": 1783.0,
+     "hi": 1970.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-graardor-20261216-224057",
-       "rating": 2015.2,
-       "lo": 1855.1,
-       "hi": 2020.1
+       "rating": 1969.9,
+       "lo": 1783.0,
+       "hi": 1970.1
       }
      ],
      "games": 704,
-     "win_share": 0.8267,
-     "score_share": 0.8331,
+     "win_share": 0.7557,
+     "score_share": 0.7706,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -1428,21 +1429,21 @@
      }
     },
     "zilyana": {
-     "rating": 1643.2,
-     "lo": 1544.1,
-     "hi": 1732.6,
+     "rating": 1692.5,
+     "lo": 1606.6,
+     "hi": 1770.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-zilyana-20261217-005205",
-       "rating": 1643.2,
-       "lo": 1544.1,
-       "hi": 1732.6
+       "rating": 1692.5,
+       "lo": 1606.6,
+       "hi": 1770.1
       }
      ],
      "games": 704,
-     "win_share": 0.9219,
-     "score_share": 0.9219,
+     "win_share": 0.9034,
+     "score_share": 0.9034,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -1459,21 +1460,21 @@
      }
     },
     "corp": {
-     "rating": 2084.0,
-     "lo": 1790.9,
-     "hi": 2046.1,
+     "rating": 2069.3,
+     "lo": 1785.3,
+     "hi": 2084.0,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-corp-20261217-030430",
-       "rating": 2084.0,
-       "lo": 1790.9,
-       "hi": 2046.1
+       "rating": 2069.3,
+       "lo": 1785.3,
+       "hi": 2084.0
       }
      ],
      "games": 176,
-     "win_share": 0.8352,
-     "score_share": 0.8409,
+     "win_share": 0.8295,
+     "score_share": 0.8381,
      "measure": {
       "fights": 16,
       "kills_per_hour": [
@@ -1490,21 +1491,21 @@
      }
     },
     "zuk": {
-     "rating": 1918.4,
-     "lo": 1832.8,
-     "hi": 1942.9,
+     "rating": 1915.9,
+     "lo": 1837.4,
+     "hi": 1949.9,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-zuk-20261217-005205",
-       "rating": 1918.4,
-       "lo": 1832.8,
-       "hi": 1942.9
+       "rating": 1915.9,
+       "lo": 1837.4,
+       "hi": 1949.9
       }
      ],
      "games": 1408,
-     "win_share": 0.8558,
-     "score_share": 0.864,
+     "win_share": 0.8516,
+     "score_share": 0.8615,
      "measure": {
       "fights": 128,
       "kill_rate": [
@@ -1522,21 +1523,21 @@
      }
     },
     "kalphite-king": {
-     "rating": 1267.3,
-     "lo": 1185.9,
-     "hi": 1338.6,
+     "rating": 1256.7,
+     "lo": 1181.9,
+     "hi": 1324.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-kalphite-king-20261217-030430",
-       "rating": 1267.3,
-       "lo": 1185.9,
-       "hi": 1338.6
+       "rating": 1256.7,
+       "lo": 1181.9,
+       "hi": 1324.1
       }
      ],
      "games": 352,
-     "win_share": 0.7614,
-     "score_share": 0.7614,
+     "win_share": 0.7415,
+     "score_share": 0.7415,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -1553,21 +1554,21 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 1674.2,
-     "lo": 1543.5,
-     "hi": 1734.6,
+     "rating": 1649.2,
+     "lo": 1507.4,
+     "hi": 1743.9,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-rise-of-the-six-20261217-030430",
-       "rating": 1674.2,
-       "lo": 1543.5,
-       "hi": 1734.6
+       "rating": 1649.2,
+       "lo": 1507.4,
+       "hi": 1743.9
       }
      ],
      "games": 352,
-     "win_share": 0.8949,
-     "score_share": 0.8963,
+     "win_share": 0.892,
+     "score_share": 0.8935,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -1584,50 +1585,50 @@
      }
     },
     "clan-wars": {
-     "rating": 1603.2,
-     "lo": 1476.4,
-     "hi": 1710.0,
+     "rating": 1594.9,
+     "lo": 1497.7,
+     "hi": 1719.5,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-sonnet-5-5_max-clan-wars-20261217-005205",
-       "rating": 1603.2,
-       "lo": 1476.4,
-       "hi": 1710.0
+       "rating": 1594.9,
+       "lo": 1497.7,
+       "hi": 1719.5
       }
      ],
      "games": 352,
-     "win_share": 0.9148,
-     "score_share": 0.9148,
+     "win_share": 0.9091,
+     "score_share": 0.9091,
      "measure": {
       "games": 256,
       "win_rate": [
-       0.9883,
-       0.9727,
-       1.0
+       0.9805,
+       0.9609,
+       0.9961
       ],
       "score_share": [
-       0.9883,
-       0.9727,
-       1.0
+       0.9805,
+       0.9609,
+       0.9961
       ],
       "count": "fighters standing",
       "for": [
-       16.5664,
-       16.1366,
-       16.9844
+       16.0586,
+       15.5312,
+       16.5586
       ],
       "against": [
-       0.1562,
-       0.0,
-       0.3595
+       0.2539,
+       0.0547,
+       0.5117
       ],
       "margin": [
-       16.4102,
-       15.8749,
-       16.922
+       15.8047,
+       15.1211,
+       16.422
       ],
-      "said": "99% won, 16.6 fighters standing to 0.2"
+      "said": "98% won, 16.1 fighters standing to 0.3"
      }
     },
     "flip": {
@@ -2045,9 +2046,9 @@
      "runtime_s": 1423.1
     }
    ],
-   "headline": 1437.5,
-   "headline_lo": 1347.5,
-   "headline_hi": 1483.2,
+   "headline": 1441.1,
+   "headline_lo": 1351.5,
+   "headline_hi": 1494.5,
    "economy": 1345.9,
    "cost_usd": 2.06,
    "tokens_in": 7117362,
@@ -2065,47 +2066,47 @@
    "kind": "bench",
    "tasks": {
     "duel-kits": {
-     "rating": 1333.0,
-     "lo": 1303.8,
-     "hi": 1359.1,
+     "rating": 1349.3,
+     "lo": 1320.8,
+     "hi": 1381.3,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-duel-kits-20261216-201232",
-       "rating": 1333.0,
-       "lo": 1303.8,
-       "hi": 1359.1
+       "rating": 1349.3,
+       "lo": 1320.8,
+       "hi": 1381.3
       }
      ],
      "games": 1408,
-     "win_share": 0.7713,
-     "score_share": 0.7994,
+     "win_share": 0.733,
+     "score_share": 0.7607,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.8516,
-       0.8281,
-       0.873
+       0.7988,
+       0.7734,
+       0.8232
       ],
       "score_share": [
-       0.8765,
-       0.8564,
-       0.895
+       0.8232,
+       0.7993,
+       0.8452
       ],
-      "said": "85% won"
+      "said": "80% won"
      }
     },
     "jad": {
      "rating": 942.4,
-     "lo": 914.7,
-     "hi": 976.3,
+     "lo": 910.7,
+     "hi": 972.3,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-jad-20261216-221242",
        "rating": 942.4,
-       "lo": 914.7,
-       "hi": 976.3
+       "lo": 910.7,
+       "hi": 972.3
       }
      ],
      "games": 1408,
@@ -2132,234 +2133,234 @@
      }
     },
     "duel-byok": {
-     "rating": 1417.9,
-     "lo": 1380.8,
-     "hi": 1450.3,
+     "rating": 1397.2,
+     "lo": 1351.4,
+     "hi": 1437.0,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-duel-byok-20261216-201232",
-       "rating": 1417.9,
-       "lo": 1380.8,
-       "hi": 1450.3
+       "rating": 1397.2,
+       "lo": 1351.4,
+       "hi": 1437.0
       }
      ],
      "games": 1408,
-     "win_share": 0.8089,
-     "score_share": 0.8129,
+     "win_share": 0.777,
+     "score_share": 0.782,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.957,
-       0.9443,
-       0.9688
+       0.9131,
+       0.8936,
+       0.9297
       ],
       "score_share": [
-       0.958,
-       0.9458,
-       0.9692
+       0.9155,
+       0.897,
+       0.9316
       ],
-      "said": "96% won"
+      "said": "91% won"
      }
     },
     "fight-pit": {
-     "rating": 1155.0,
-     "lo": 1099.7,
-     "hi": 1197.0,
+     "rating": 1134.6,
+     "lo": 1081.2,
+     "hi": 1182.8,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-fight-pit-20261216-201232",
-       "rating": 1155.0,
-       "lo": 1099.7,
-       "hi": 1197.0
+       "rating": 1134.6,
+       "lo": 1081.2,
+       "hi": 1182.8
       }
      ],
      "games": 384,
-     "win_share": 0.6016,
-     "score_share": 0.6055,
+     "win_share": 0.5755,
+     "score_share": 0.5755,
      "measure": {
       "games": 284,
       "win_rate": [
-       0.6514,
-       0.5951,
-       0.7042
+       0.6197,
+       0.5634,
+       0.6725
       ],
       "score_share": [
-       0.6567,
-       0.6004,
-       0.7095
+       0.6197,
+       0.5634,
+       0.6725
       ],
-      "said": "65% won"
+      "said": "62% won"
      }
     },
     "bounty-hunter": {
-     "rating": 1180.0,
-     "lo": 1148.6,
-     "hi": 1210.5,
+     "rating": 1184.7,
+     "lo": 1154.1,
+     "hi": 1220.8,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-bounty-hunter-20261216-201232",
-       "rating": 1180.0,
-       "lo": 1148.6,
-       "hi": 1210.5
+       "rating": 1184.7,
+       "lo": 1154.1,
+       "hi": 1220.8
       }
      ],
      "games": 1408,
-     "win_share": 0.6747,
-     "score_share": 0.6747,
+     "win_share": 0.6804,
+     "score_share": 0.6804,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.7676,
-       0.7402,
-       0.792
+       0.7754,
+       0.75,
+       0.7998
       ],
       "score_share": [
-       0.7676,
-       0.7402,
-       0.792
+       0.7754,
+       0.75,
+       0.7998
       ],
-      "said": "77% won"
+      "said": "78% won"
      }
     },
     "wilderness": {
-     "rating": 1127.7,
-     "lo": 1103.5,
-     "hi": 1155.9,
+     "rating": 1127.2,
+     "lo": 1108.4,
+     "hi": 1146.7,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-wilderness-20261216-221242",
-       "rating": 1127.7,
-       "lo": 1103.5,
-       "hi": 1155.9
+       "rating": 1127.2,
+       "lo": 1108.4,
+       "hi": 1146.7
       }
      ],
      "games": 1408,
-     "win_share": 0.5582,
-     "score_share": 0.6584,
+     "win_share": 0.5561,
+     "score_share": 0.6552,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.5957,
-       0.5664,
-       0.626
+       0.5928,
+       0.5625,
+       0.623
       ],
       "score_share": [
-       0.7017,
-       0.6768,
-       0.7261
+       0.6973,
+       0.6724,
+       0.7212
       ],
-      "said": "60% won"
+      "said": "59% won"
      }
     },
     "castle-wars": {
-     "rating": 1262.5,
-     "lo": 1163.7,
-     "hi": 1366.4,
+     "rating": 1216.8,
+     "lo": 1111.8,
+     "hi": 1301.8,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-castle-wars-20261217-000116",
-       "rating": 1262.5,
-       "lo": 1163.7,
-       "hi": 1366.4
+       "rating": 1216.8,
+       "lo": 1111.8,
+       "hi": 1301.8
       }
      ],
      "games": 176,
-     "win_share": 0.8636,
-     "score_share": 0.8636,
+     "win_share": 0.8352,
+     "score_share": 0.8352,
      "measure": {
       "games": 128,
       "win_rate": [
-       0.9297,
-       0.8828,
-       0.9688
+       0.8906,
+       0.8359,
+       0.9453
       ],
       "score_share": [
-       0.9297,
-       0.8828,
-       0.9688
+       0.8906,
+       0.8359,
+       0.9453
       ],
       "count": "captures",
       "for": [
-       5.2422,
-       4.7812,
-       5.6564
+       5.1406,
+       4.6797,
+       5.6172
       ],
       "against": [
-       0.2891,
-       0.1719,
-       0.4219
+       0.4844,
+       0.3359,
+       0.6484
       ],
       "margin": [
-       4.9531,
-       4.4453,
-       5.4375
+       4.6562,
+       4.0857,
+       5.2422
       ],
-      "said": "93% won, 5.2 captures to 0.3"
+      "said": "89% won, 5.1 captures to 0.5"
      }
     },
     "fist-of-guthix": {
-     "rating": 1077.4,
-     "lo": 1043.5,
-     "hi": 1107.0,
+     "rating": 1114.8,
+     "lo": 1081.0,
+     "hi": 1153.4,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-fist-of-guthix-20261216-221242",
-       "rating": 1077.4,
-       "lo": 1043.5,
-       "hi": 1107.0
+       "rating": 1114.8,
+       "lo": 1081.0,
+       "hi": 1153.4
       }
      ],
      "games": 1056,
-     "win_share": 0.7434,
-     "score_share": 0.7448,
+     "win_share": 0.7386,
+     "score_share": 0.7401,
      "measure": {
       "games": 768,
       "win_rate": [
-       0.8008,
-       0.7721,
-       0.8282
+       0.7943,
+       0.7669,
+       0.8242
       ],
       "score_share": [
-       0.8014,
-       0.7734,
-       0.8294
+       0.7949,
+       0.7669,
+       0.8242
       ],
       "count": "charges",
       "for": [
-       1402.5755,
-       1306.677,
-       1503.7487
+       1394.8242,
+       1298.5081,
+       1492.6447
       ],
       "against": [
-       373.7357,
-       338.4517,
-       407.9628
+       419.8945,
+       374.6441,
+       470.1573
       ],
       "margin": [
-       1028.8398,
-       923.913,
-       1144.6133
+       974.9297,
+       851.7447,
+       1092.0133
       ],
-      "said": "80% won, 1402.6 charges to 373.7"
+      "said": "79% won, 1394.8 charges to 419.9"
      }
     },
     "stealing-creation": {
-     "rating": 1396.6,
-     "lo": 1250.6,
-     "hi": 1527.7,
+     "rating": 1481.4,
+     "lo": 1321.0,
+     "hi": 1576.5,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-stealing-creation-20261217-021627",
-       "rating": 1396.6,
-       "lo": 1250.6,
-       "hi": 1527.7
+       "rating": 1481.4,
+       "lo": 1321.0,
+       "hi": 1576.5
       }
      ],
      "games": 176,
@@ -2379,39 +2380,39 @@
       ],
       "count": "points",
       "for": [
-       576908.2266,
-       551988.8932,
-       599840.0973
+       559559.8672,
+       534971.2953,
+       583164.1104
       ],
       "against": [
-       158147.8203,
-       135376.2963,
-       182263.3309
+       159022.8984,
+       135982.4961,
+       183897.7131
       ],
       "margin": [
-       418760.4062,
-       383149.0709,
-       452909.8762
+       400536.9688,
+       364433.9115,
+       436766.8242
       ],
-      "said": "98% won, 576908.2 points to 158147.8"
+      "said": "98% won, 559559.9 points to 159022.9"
      }
     },
     "graardor": {
-     "rating": 1834.9,
-     "lo": 1677.3,
-     "hi": 1842.0,
+     "rating": 1715.8,
+     "lo": 1556.5,
+     "hi": 1729.6,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-graardor-20261216-221242",
-       "rating": 1834.9,
-       "lo": 1677.3,
-       "hi": 1842.0
+       "rating": 1715.8,
+       "lo": 1556.5,
+       "hi": 1729.6
       }
      ],
      "games": 704,
-     "win_share": 0.7301,
-     "score_share": 0.7365,
+     "win_share": 0.652,
+     "score_share": 0.6612,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -2428,21 +2429,21 @@
      }
     },
     "zilyana": {
-     "rating": 1501.2,
-     "lo": 1423.6,
-     "hi": 1565.7,
+     "rating": 1515.4,
+     "lo": 1432.1,
+     "hi": 1580.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-zilyana-20261217-000116",
-       "rating": 1501.2,
-       "lo": 1423.6,
-       "hi": 1565.7
+       "rating": 1515.4,
+       "lo": 1432.1,
+       "hi": 1580.1
       }
      ],
      "games": 704,
-     "win_share": 0.858,
-     "score_share": 0.858,
+     "win_share": 0.7983,
+     "score_share": 0.7997,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -2459,16 +2460,16 @@
      }
     },
     "corp": {
-     "rating": 2201.8,
-     "lo": 1897.4,
-     "hi": 2221.0,
+     "rating": 2194.0,
+     "lo": 1881.5,
+     "hi": 2207.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-corp-20261217-021627",
-       "rating": 2201.8,
-       "lo": 1897.4,
-       "hi": 2221.0
+       "rating": 2194.0,
+       "lo": 1881.5,
+       "hi": 2207.2
       }
      ],
      "games": 176,
@@ -2490,21 +2491,21 @@
      }
     },
     "zuk": {
-     "rating": 1890.3,
-     "lo": 1800.8,
-     "hi": 1924.2,
+     "rating": 1881.9,
+     "lo": 1803.4,
+     "hi": 1904.7,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-zuk-20261217-000116",
-       "rating": 1890.3,
-       "lo": 1800.8,
-       "hi": 1924.2
+       "rating": 1881.9,
+       "lo": 1803.4,
+       "hi": 1904.7
       }
      ],
      "games": 1408,
-     "win_share": 0.8452,
-     "score_share": 0.853,
+     "win_share": 0.8388,
+     "score_share": 0.8477,
      "measure": {
       "fights": 128,
       "kill_rate": [
@@ -2522,21 +2523,21 @@
      }
     },
     "kalphite-king": {
-     "rating": 1388.1,
-     "lo": 1309.5,
-     "hi": 1451.4,
+     "rating": 1394.0,
+     "lo": 1307.3,
+     "hi": 1462.5,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-kalphite-king-20261217-021627",
-       "rating": 1388.1,
-       "lo": 1309.5,
-       "hi": 1451.4
+       "rating": 1394.0,
+       "lo": 1307.3,
+       "hi": 1462.5
       }
      ],
      "games": 352,
-     "win_share": 0.8409,
-     "score_share": 0.8409,
+     "win_share": 0.8352,
+     "score_share": 0.8352,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -2553,21 +2554,21 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 1312.7,
-     "lo": 1218.7,
-     "hi": 1367.7,
+     "rating": 1299.7,
+     "lo": 1223.3,
+     "hi": 1382.0,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-rise-of-the-six-20261217-021627",
-       "rating": 1312.7,
-       "lo": 1218.7,
-       "hi": 1367.7
+       "rating": 1299.7,
+       "lo": 1223.3,
+       "hi": 1382.0
       }
      ],
      "games": 352,
-     "win_share": 0.7528,
-     "score_share": 0.7528,
+     "win_share": 0.75,
+     "score_share": 0.75,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -2584,50 +2585,50 @@
      }
     },
     "clan-wars": {
-     "rating": 1326.0,
-     "lo": 1248.3,
-     "hi": 1418.7,
+     "rating": 1313.9,
+     "lo": 1236.5,
+     "hi": 1402.8,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-opus-5-5_max-clan-wars-20261217-000116",
-       "rating": 1326.0,
-       "lo": 1248.3,
-       "hi": 1418.7
+       "rating": 1313.9,
+       "lo": 1236.5,
+       "hi": 1402.8
       }
      ],
      "games": 352,
-     "win_share": 0.7955,
-     "score_share": 0.7955,
+     "win_share": 0.7756,
+     "score_share": 0.7756,
      "measure": {
       "games": 256,
       "win_rate": [
-       0.9297,
-       0.8984,
-       0.9609
+       0.9023,
+       0.8633,
+       0.9375
       ],
       "score_share": [
-       0.9297,
-       0.8984,
-       0.9609
+       0.9023,
+       0.8633,
+       0.9375
       ],
       "count": "fighters standing",
       "for": [
-       15.1641,
-       14.4687,
-       15.8438
+       14.6953,
+       13.918,
+       15.4297
       ],
       "against": [
-       0.6914,
-       0.3828,
-       1.0312
+       1.0391,
+       0.6562,
+       1.4532
       ],
       "margin": [
-       14.4727,
-       13.4883,
-       15.4104
+       13.6562,
+       12.5194,
+       14.6836
       ],
-      "said": "93% won, 15.2 fighters standing to 0.7"
+      "said": "90% won, 14.7 fighters standing to 1.0"
      }
     },
     "flip": {
@@ -3045,9 +3046,9 @@
      "runtime_s": 1240.5
     }
    ],
-   "headline": 1396.7,
-   "headline_lo": 1311.5,
-   "headline_hi": 1446.3,
+   "headline": 1391.4,
+   "headline_lo": 1305.1,
+   "headline_hi": 1440.1,
    "economy": 1478.1,
    "cost_usd": 2.84,
    "tokens_in": 5398268,
@@ -3061,38 +3062,475 @@
    "rank": 3
   },
   {
+   "name": "r39-v22-s1-u00168",
+   "kind": "reference",
+   "tasks": {
+    "duel-kits": {
+     "rating": 1560.0,
+     "lo": 1523.0,
+     "hi": 1599.5,
+     "games": 1408,
+     "win_share": 0.8956,
+     "score_share": 0.9102,
+     "measure": {
+      "games": 896,
+      "win_rate": [
+       0.9386,
+       0.9219,
+       0.9542
+      ],
+      "score_share": [
+       0.9475,
+       0.9325,
+       0.9609
+      ],
+      "said": "94% won"
+     }
+    },
+    "jad": {
+     "rating": 891.6,
+     "lo": 856.0,
+     "hi": 922.6,
+     "games": 1408,
+     "win_share": 0.593,
+     "score_share": 0.5938,
+     "measure": {
+      "fights": 128,
+      "kill_rate": [
+       0.9922,
+       0.9766,
+       1.0
+      ],
+      "kill_ticks": [
+       5568.8031,
+       5551.5587,
+       5586.9295
+      ],
+      "failed_waves": [
+       58.0,
+       58.0,
+       58.0
+      ],
+      "said": "99% completed, 5,569 ticks a run, 58.0 waves cleared a failed run"
+     }
+    },
+    "duel-byok": {
+     "rating": 1446.2,
+     "lo": 1401.1,
+     "hi": 1480.3,
+     "games": 1408,
+     "win_share": 0.7969,
+     "score_share": 0.8118,
+     "measure": {
+      "games": 896,
+      "win_rate": [
+       0.9208,
+       0.9018,
+       0.9386
+      ],
+      "score_share": [
+       0.9325,
+       0.9152,
+       0.9475
+      ],
+      "said": "92% won"
+     }
+    },
+    "fight-pit": {
+     "rating": 1166.9,
+     "lo": 1114.8,
+     "hi": 1218.4,
+     "games": 384,
+     "win_share": 0.6406,
+     "score_share": 0.6406,
+     "measure": {
+      "games": 232,
+      "win_rate": [
+       0.7155,
+       0.6595,
+       0.7759
+      ],
+      "score_share": [
+       0.7155,
+       0.6595,
+       0.7759
+      ],
+      "said": "72% won"
+     }
+    },
+    "bounty-hunter": {
+     "rating": 1290.3,
+     "lo": 1262.8,
+     "hi": 1319.0,
+     "games": 1408,
+     "win_share": 0.7749,
+     "score_share": 0.7866,
+     "measure": {
+      "games": 896,
+      "win_rate": [
+       0.7913,
+       0.7645,
+       0.817
+      ],
+      "score_share": [
+       0.8075,
+       0.7829,
+       0.832
+      ],
+      "said": "79% won"
+     }
+    },
+    "wilderness": {
+     "rating": 1221.4,
+     "lo": 1203.5,
+     "hi": 1245.8,
+     "games": 1408,
+     "win_share": 0.6435,
+     "score_share": 0.7621,
+     "measure": {
+      "games": 896,
+      "win_rate": [
+       0.6585,
+       0.6272,
+       0.6886
+      ],
+      "score_share": [
+       0.7785,
+       0.7561,
+       0.8002
+      ],
+      "said": "66% won"
+     }
+    },
+    "castle-wars": {
+     "rating": 937.7,
+     "lo": 832.3,
+     "hi": 1014.1,
+     "games": 176,
+     "win_share": 0.5852,
+     "score_share": 0.5852,
+     "measure": {
+      "games": 112,
+      "win_rate": [
+       0.7946,
+       0.7143,
+       0.8661
+      ],
+      "score_share": [
+       0.7946,
+       0.7143,
+       0.8661
+      ],
+      "count": "captures",
+      "for": [
+       3.1786,
+       2.7411,
+       3.625
+      ],
+      "against": [
+       0.3929,
+       0.2857,
+       0.5179
+      ],
+      "margin": [
+       2.7857,
+       2.2679,
+       3.2946
+      ],
+      "said": "79% won, 3.2 captures to 0.4"
+     }
+    },
+    "fist-of-guthix": {
+     "rating": 1164.5,
+     "lo": 1129.7,
+     "hi": 1199.2,
+     "games": 1056,
+     "win_share": 0.786,
+     "score_share": 0.7865,
+     "measure": {
+      "games": 672,
+      "win_rate": [
+       0.9286,
+       0.9092,
+       0.9479
+      ],
+      "score_share": [
+       0.9286,
+       0.9092,
+       0.9479
+      ],
+      "count": "charges",
+      "for": [
+       1709.9464,
+       1603.3055,
+       1825.7084
+      ],
+      "against": [
+       283.933,
+       263.2753,
+       304.7577
+      ],
+      "margin": [
+       1426.0134,
+       1308.6483,
+       1551.998
+      ],
+      "said": "93% won, 1709.9 charges to 283.9"
+     }
+    },
+    "stealing-creation": {
+     "rating": 1020.2,
+     "lo": 914.8,
+     "hi": 1110.5,
+     "games": 176,
+     "win_share": 0.6534,
+     "score_share": 0.6534,
+     "measure": {
+      "games": 112,
+      "win_rate": [
+       0.8929,
+       0.8304,
+       0.9464
+      ],
+      "score_share": [
+       0.8929,
+       0.8304,
+       0.9464
+      ],
+      "count": "points",
+      "for": [
+       303849.0625,
+       288598.4938,
+       319066.8935
+      ],
+      "against": [
+       109445.7946,
+       92806.3308,
+       125277.6321
+      ],
+      "margin": [
+       194403.2679,
+       170506.9205,
+       219564.3317
+      ],
+      "said": "89% won, 303849.1 points to 109445.8"
+     }
+    },
+    "graardor": {
+     "rating": 2083.8,
+     "lo": 1898.9,
+     "hi": 2065.3,
+     "games": 704,
+     "win_share": 0.8097,
+     "score_share": 0.8246,
+     "measure": {
+      "fights": 64,
+      "kills_per_hour": [
+       21.375,
+       20.6562,
+       21.9062
+      ],
+      "damage_per_tick": [
+       0.9396,
+       0.9148,
+       0.9581
+      ],
+      "said": "21.38 kills an hour, 0.94 damage a tick"
+     }
+    },
+    "zilyana": {
+     "rating": 1381.2,
+     "lo": 1310.0,
+     "hi": 1431.3,
+     "games": 704,
+     "win_share": 0.6932,
+     "score_share": 0.7166,
+     "measure": {
+      "fights": 64,
+      "kills_per_hour": [
+       5.0938,
+       4.75,
+       5.4062
+      ],
+      "damage_per_tick": [
+       0.3466,
+       0.3314,
+       0.3619
+      ],
+      "said": "5.09 kills an hour, 0.35 damage a tick"
+     }
+    },
+    "corp": {
+     "rating": 1679.3,
+     "lo": 1453.2,
+     "hi": 1712.4,
+     "games": 176,
+     "win_share": 0.6761,
+     "score_share": 0.6932,
+     "measure": {
+      "fights": 16,
+      "kills_per_hour": [
+       25.125,
+       24.625,
+       25.625
+      ],
+      "damage_per_tick": [
+       9.161,
+       9.0729,
+       9.2368
+      ],
+      "said": "25.12 kills an hour, 9.16 damage a tick"
+     }
+    },
+    "zuk": {
+     "rating": 1508.3,
+     "lo": 1443.1,
+     "hi": 1552.3,
+     "games": 1408,
+     "win_share": 0.6726,
+     "score_share": 0.6839,
+     "measure": {
+      "fights": 128,
+      "kill_rate": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "kill_ticks": null,
+      "failed_waves": [
+       42.7891,
+       41.8359,
+       43.633
+      ],
+      "said": "0% completed, 42.8 waves cleared a failed run"
+     }
+    },
+    "kalphite-king": {
+     "rating": 1206.6,
+     "lo": 1110.7,
+     "hi": 1276.1,
+     "games": 352,
+     "win_share": 0.7045,
+     "score_share": 0.7045,
+     "measure": {
+      "fights": 32,
+      "kills_per_hour": [
+       53.3125,
+       52.25,
+       54.3125
+      ],
+      "damage_per_tick": [
+       24.0821,
+       23.6644,
+       24.4831
+      ],
+      "said": "53.31 kills an hour, 24.08 damage a tick"
+     }
+    },
+    "rise-of-the-six": {
+     "rating": 1019.1,
+     "lo": 944.2,
+     "hi": 1088.4,
+     "games": 352,
+     "win_share": 0.5795,
+     "score_share": 0.5795,
+     "measure": {
+      "fights": 32,
+      "kills_per_hour": [
+       21.625,
+       17.4375,
+       26.1891
+      ],
+      "damage_per_tick": [
+       16.688,
+       15.4579,
+       18.0184
+      ],
+      "said": "21.62 kills an hour, 16.69 damage a tick"
+     }
+    },
+    "clan-wars": {
+     "rating": 1074.7,
+     "lo": 1001.8,
+     "hi": 1136.2,
+     "games": 352,
+     "win_share": 0.6193,
+     "score_share": 0.6193,
+     "measure": {
+      "games": 224,
+      "win_rate": [
+       0.808,
+       0.7545,
+       0.8571
+      ],
+      "score_share": [
+       0.808,
+       0.7545,
+       0.8571
+      ],
+      "count": "fighters standing",
+      "for": [
+       12.7098,
+       11.8214,
+       13.6562
+      ],
+      "against": [
+       2.1562,
+       1.5491,
+       2.7991
+      ],
+      "margin": [
+       10.5536,
+       9.0891,
+       12.0136
+      ],
+      "said": "81% won, 12.7 fighters standing to 2.2"
+     }
+    }
+   },
+   "headline": 1290.7,
+   "headline_lo": 1212.5,
+   "headline_hi": 1335.7,
+   "cost_usd": null,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tool_calls": null,
+   "runtime_s": null,
+   "version": "1.13.0"
+  },
+  {
    "name": "r39-v20-s1-u00050",
    "kind": "reference",
    "tasks": {
     "duel-kits": {
-     "rating": 1226.0,
-     "lo": 1197.4,
-     "hi": 1252.4,
+     "rating": 1230.0,
+     "lo": 1205.8,
+     "hi": 1264.8,
      "games": 1408,
-     "win_share": 0.6456,
-     "score_share": 0.6985,
+     "win_share": 0.6094,
+     "score_share": 0.6552,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.7578,
-       0.731,
-       0.7868
+       0.7009,
+       0.6685,
+       0.7299
       ],
       "score_share": [
-       0.8158,
-       0.7935,
-       0.8387
+       0.7478,
+       0.7193,
+       0.7735
       ],
-      "said": "76% won"
+      "said": "70% won"
      }
     },
     "jad": {
-     "rating": 877.8,
-     "lo": 841.3,
-     "hi": 911.4,
+     "rating": 875.8,
+     "lo": 843.8,
+     "hi": 908.7,
      "games": 1408,
-     "win_share": 0.5838,
-     "score_share": 0.5838,
+     "win_share": 0.5817,
+     "score_share": 0.5824,
      "measure": {
       "fights": 128,
       "kill_rate": [
@@ -3110,258 +3548,258 @@
      }
     },
     "duel-byok": {
-     "rating": 1264.6,
-     "lo": 1234.4,
-     "hi": 1297.9,
+     "rating": 1254.2,
+     "lo": 1219.9,
+     "hi": 1283.5,
      "games": 1408,
-     "win_share": 0.6804,
-     "score_share": 0.7092,
+     "win_share": 0.6591,
+     "score_share": 0.6843,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.8516,
-       0.8281,
-       0.875
+       0.8181,
+       0.7913,
+       0.8426
       ],
       "score_share": [
-       0.8873,
-       0.8677,
-       0.9057
+       0.8482,
+       0.8259,
+       0.87
       ],
-      "said": "85% won"
+      "said": "82% won"
      }
     },
     "fight-pit": {
-     "rating": 1188.2,
-     "lo": 1134.2,
-     "hi": 1239.3,
+     "rating": 1173.7,
+     "lo": 1121.5,
+     "hi": 1240.3,
      "games": 384,
-     "win_share": 0.6641,
-     "score_share": 0.668,
+     "win_share": 0.6354,
+     "score_share": 0.6354,
      "measure": {
       "games": 232,
       "win_rate": [
-       0.7543,
-       0.694,
-       0.806
+       0.7112,
+       0.6509,
+       0.7672
       ],
       "score_share": [
-       0.7586,
-       0.7004,
-       0.8103
+       0.7112,
+       0.6509,
+       0.7672
       ],
-      "said": "75% won"
+      "said": "71% won"
      }
     },
     "bounty-hunter": {
-     "rating": 1289.6,
-     "lo": 1259.7,
-     "hi": 1323.3,
+     "rating": 1292.3,
+     "lo": 1265.4,
+     "hi": 1326.5,
      "games": 1408,
-     "win_share": 0.7734,
-     "score_share": 0.7855,
+     "win_share": 0.7763,
+     "score_share": 0.7884,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.7868,
-       0.7589,
-       0.8136
+       0.7913,
+       0.7623,
+       0.8181
       ],
       "score_share": [
-       0.8058,
-       0.7801,
-       0.8309
+       0.8103,
+       0.7835,
+       0.8359
       ],
       "said": "79% won"
      }
     },
     "wilderness": {
-     "rating": 1218.1,
-     "lo": 1197.4,
-     "hi": 1241.5,
+     "rating": 1218.0,
+     "lo": 1195.7,
+     "hi": 1247.1,
      "games": 1408,
-     "win_share": 0.6349,
-     "score_share": 0.761,
+     "win_share": 0.6321,
+     "score_share": 0.7585,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.6529,
-       0.6216,
-       0.683
+       0.6484,
+       0.6161,
+       0.6786
       ],
       "score_share": [
-       0.7812,
-       0.76,
-       0.8019
+       0.7773,
+       0.7556,
+       0.798
       ],
       "said": "65% won"
      }
     },
     "castle-wars": {
-     "rating": 956.4,
-     "lo": 875.9,
-     "hi": 1033.9,
+     "rating": 907.9,
+     "lo": 828.9,
+     "hi": 1000.0,
      "games": 176,
-     "win_share": 0.625,
-     "score_share": 0.625,
+     "win_share": 0.5568,
+     "score_share": 0.5568,
      "measure": {
       "games": 112,
       "win_rate": [
-       0.8661,
-       0.7946,
-       0.9286
+       0.7589,
+       0.6786,
+       0.8393
       ],
       "score_share": [
-       0.8661,
-       0.7946,
-       0.9286
+       0.7589,
+       0.6786,
+       0.8393
       ],
       "count": "captures",
       "for": [
-       3.1786,
-       2.7411,
-       3.6339
+       3.1071,
+       2.6518,
+       3.5804
       ],
       "against": [
-       0.2679,
-       0.1607,
-       0.3929
+       0.4821,
+       0.3304,
+       0.6342
       ],
       "margin": [
-       2.9107,
-       2.4196,
-       3.402
+       2.625,
+       2.0714,
+       3.1877
       ],
-      "said": "87% won, 3.2 captures to 0.3"
+      "said": "76% won, 3.1 captures to 0.5"
      }
     },
     "fist-of-guthix": {
-     "rating": 1033.6,
-     "lo": 1005.6,
-     "hi": 1061.5,
+     "rating": 1071.0,
+     "lo": 1038.5,
+     "hi": 1100.3,
      "games": 1056,
-     "win_share": 0.7008,
-     "score_share": 0.7012,
+     "win_share": 0.697,
+     "score_share": 0.6974,
      "measure": {
       "games": 672,
       "win_rate": [
-       0.8095,
-       0.7812,
-       0.8378
+       0.8036,
+       0.7723,
+       0.8333
       ],
       "score_share": [
-       0.8095,
-       0.7812,
-       0.8378
+       0.8036,
+       0.7723,
+       0.8333
       ],
       "count": "charges",
       "for": [
-       1358.5714,
-       1268.0138,
-       1460.3393
+       1358.997,
+       1266.4159,
+       1456.5054
       ],
       "against": [
-       283.2902,
-       263.4814,
-       304.2296
+       304.1324,
+       280.5757,
+       329.7388
       ],
       "margin": [
-       1075.2812,
-       968.1349,
-       1191.3791
+       1054.8646,
+       948.0843,
+       1165.9501
       ],
-      "said": "81% won, 1358.6 charges to 283.3"
+      "said": "80% won, 1359.0 charges to 304.1"
      }
     },
     "stealing-creation": {
-     "rating": 814.0,
-     "lo": 715.8,
-     "hi": 933.1,
+     "rating": 824.4,
+     "lo": 723.4,
+     "hi": 932.2,
      "games": 176,
-     "win_share": 0.5966,
-     "score_share": 0.5966,
+     "win_share": 0.5398,
+     "score_share": 0.5398,
      "measure": {
       "games": 112,
       "win_rate": [
-       0.8393,
-       0.7766,
-       0.9018
+       0.75,
+       0.6696,
+       0.8217
       ],
       "score_share": [
-       0.8393,
-       0.7766,
-       0.9018
+       0.75,
+       0.6696,
+       0.8217
       ],
       "count": "points",
       "for": [
-       303844.9821,
-       287925.7714,
-       320046.5297
+       288779.8929,
+       268531.3766,
+       308274.5393
       ],
       "against": [
-       128158.0089,
-       107235.5703,
-       148649.4554
+       141301.2946,
+       119817.7857,
+       161706.7007
       ],
       "margin": [
-       175686.9732,
-       146036.2612,
-       204571.4069
+       147478.5982,
+       113855.1333,
+       181544.5962
       ],
-      "said": "84% won, 303845.0 points to 128158.0"
+      "said": "75% won, 288779.9 points to 141301.3"
      }
     },
     "graardor": {
-     "rating": 1886.7,
-     "lo": 1743.5,
-     "hi": 1909.5,
+     "rating": 2108.4,
+     "lo": 1926.6,
+     "hi": 2103.2,
      "games": 704,
-     "win_share": 0.7599,
-     "score_share": 0.7649,
+     "win_share": 0.821,
+     "score_share": 0.8359,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
-       19.125,
-       18.2812,
-       19.9375
+       21.7188,
+       21.4375,
+       22.0
       ],
       "damage_per_tick": [
-       0.9094,
-       0.8854,
-       0.9333
+       0.9469,
+       0.937,
+       0.9574
       ],
-      "said": "19.12 kills an hour, 0.91 damage a tick"
+      "said": "21.72 kills an hour, 0.95 damage a tick"
      }
     },
     "zilyana": {
-     "rating": 1033.7,
-     "lo": 983.6,
-     "hi": 1096.0,
+     "rating": 1425.5,
+     "lo": 1355.4,
+     "hi": 1492.5,
      "games": 704,
-     "win_share": 0.6108,
-     "score_share": 0.6143,
+     "win_share": 0.7202,
+     "score_share": 0.7436,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
-       3.3438,
-       3.0,
-       3.75
+       5.3438,
+       4.9688,
+       5.7188
       ],
       "damage_per_tick": [
-       0.2702,
-       0.2527,
-       0.2883
+       0.3558,
+       0.3398,
+       0.3713
       ],
-      "said": "3.34 kills an hour, 0.27 damage a tick"
+      "said": "5.34 kills an hour, 0.36 damage a tick"
      }
     },
     "corp": {
-     "rating": 1649.4,
-     "lo": 1424.3,
-     "hi": 1683.3,
+     "rating": 1615.3,
+     "lo": 1408.4,
+     "hi": 1637.4,
      "games": 176,
-     "win_share": 0.6705,
-     "score_share": 0.6818,
+     "win_share": 0.6534,
+     "score_share": 0.6676,
      "measure": {
       "fights": 16,
       "kills_per_hour": [
@@ -3378,12 +3816,12 @@
      }
     },
     "zuk": {
-     "rating": 1493.8,
-     "lo": 1431.5,
-     "hi": 1528.3,
+     "rating": 1488.3,
+     "lo": 1421.2,
+     "hi": 1522.1,
      "games": 1408,
-     "win_share": 0.6783,
-     "score_share": 0.6875,
+     "win_share": 0.6641,
+     "score_share": 0.6747,
      "measure": {
       "fights": 128,
       "kill_rate": [
@@ -3401,12 +3839,12 @@
      }
     },
     "kalphite-king": {
-     "rating": 1016.6,
-     "lo": 935.5,
-     "hi": 1077.1,
+     "rating": 1021.5,
+     "lo": 936.8,
+     "hi": 1080.3,
      "games": 352,
-     "win_share": 0.5795,
-     "score_share": 0.5795,
+     "win_share": 0.571,
+     "score_share": 0.571,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -3423,12 +3861,12 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 1079.9,
-     "lo": 1000.0,
-     "hi": 1140.5,
+     "rating": 1079.0,
+     "lo": 1013.5,
+     "hi": 1162.0,
      "games": 352,
-     "win_share": 0.6136,
-     "score_share": 0.6136,
+     "win_share": 0.6165,
+     "score_share": 0.6165,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -3445,47 +3883,47 @@
      }
     },
     "clan-wars": {
-     "rating": 1063.3,
-     "lo": 997.9,
-     "hi": 1134.0,
+     "rating": 1070.7,
+     "lo": 990.3,
+     "hi": 1128.1,
      "games": 352,
-     "win_share": 0.6449,
-     "score_share": 0.6449,
+     "win_share": 0.6165,
+     "score_share": 0.6165,
      "measure": {
       "games": 224,
       "win_rate": [
-       0.8482,
-       0.7991,
-       0.8929
+       0.8036,
+       0.75,
+       0.8571
       ],
       "score_share": [
-       0.8482,
-       0.7991,
-       0.8929
+       0.8036,
+       0.75,
+       0.8571
       ],
       "count": "fighters standing",
       "for": [
-       13.25,
-       12.3795,
-       14.0626
+       12.567,
+       11.674,
+       13.5001
       ],
       "against": [
-       1.4464,
-       0.9954,
-       1.9777
+       2.067,
+       1.4508,
+       2.6652
       ],
       "margin": [
-       11.8036,
-       10.4777,
-       13.0179
+       10.5,
+       9.0578,
+       11.969
       ],
-      "said": "85% won, 13.2 fighters standing to 1.4"
+      "said": "80% won, 12.6 fighters standing to 2.1"
      }
     }
    },
-   "headline": 1193.2,
-   "headline_lo": 1123.6,
-   "headline_hi": 1241.4,
+   "headline": 1228.5,
+   "headline_lo": 1155.9,
+   "headline_hi": 1276.8,
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
@@ -3494,489 +3932,56 @@
    "version": "1.12.0"
   },
   {
-   "name": "r39-v16d-s1-u00050",
-   "kind": "reference",
-   "tasks": {
-    "duel-kits": {
-     "rating": 1203.7,
-     "lo": 1176.4,
-     "hi": 1237.5,
-     "games": 1408,
-     "win_share": 0.6335,
-     "score_share": 0.6761,
-     "measure": {
-      "games": 896,
-      "win_rate": [
-       0.7366,
-       0.7065,
-       0.7656
-      ],
-      "score_share": [
-       0.779,
-       0.7522,
-       0.8041
-      ],
-      "said": "74% won"
-     }
-    },
-    "jad": {
-     "rating": 888.6,
-     "lo": 862.0,
-     "hi": 924.0,
-     "games": 1408,
-     "win_share": 0.5916,
-     "score_share": 0.5916,
-     "measure": {
-      "fights": 128,
-      "kill_rate": [
-       1.0,
-       1.0,
-       1.0
-      ],
-      "kill_ticks": [
-       5598.9922,
-       5558.3357,
-       5659.3787
-      ],
-      "failed_waves": null,
-      "said": "100% completed, 5,599 ticks a run"
-     }
-    },
-    "duel-byok": {
-     "rating": 1272.3,
-     "lo": 1238.0,
-     "hi": 1303.0,
-     "games": 1408,
-     "win_share": 0.6946,
-     "score_share": 0.7148,
-     "measure": {
-      "games": 896,
-      "win_rate": [
-       0.8504,
-       0.8259,
-       0.8728
-      ],
-      "score_share": [
-       0.8728,
-       0.8516,
-       0.8929
-      ],
-      "said": "85% won"
-     }
-    },
-    "fight-pit": {
-     "rating": 1154.6,
-     "lo": 1106.9,
-     "hi": 1197.9,
-     "games": 384,
-     "win_share": 0.6042,
-     "score_share": 0.6081,
-     "measure": {
-      "games": 232,
-      "win_rate": [
-       0.6638,
-       0.5991,
-       0.7241
-      ],
-      "score_share": [
-       0.6681,
-       0.6034,
-       0.7284
-      ],
-      "said": "66% won"
-     }
-    },
-    "bounty-hunter": {
-     "rating": 1292.3,
-     "lo": 1264.5,
-     "hi": 1318.0,
-     "games": 1408,
-     "win_share": 0.7692,
-     "score_share": 0.788,
-     "measure": {
-      "games": 896,
-      "win_rate": [
-       0.7835,
-       0.7545,
-       0.8103
-      ],
-      "score_share": [
-       0.8114,
-       0.7857,
-       0.8354
-      ],
-      "said": "78% won"
-     }
-    },
-    "wilderness": {
-     "rating": 1211.4,
-     "lo": 1184.9,
-     "hi": 1235.6,
-     "games": 1408,
-     "win_share": 0.6278,
-     "score_share": 0.7539,
-     "measure": {
-      "games": 896,
-      "win_rate": [
-       0.644,
-       0.6116,
-       0.673
-      ],
-      "score_share": [
-       0.7734,
-       0.7511,
-       0.7941
-      ],
-      "said": "64% won"
-     }
-    },
-    "castle-wars": {
-     "rating": 556.3,
-     "lo": 454.0,
-     "hi": 672.7,
-     "games": 176,
-     "win_share": 0.2955,
-     "score_share": 0.2955,
-     "measure": {
-      "games": 112,
-      "win_rate": [
-       0.4643,
-       0.375,
-       0.5625
-      ],
-      "score_share": [
-       0.4643,
-       0.375,
-       0.5625
-      ],
-      "count": "captures",
-      "for": [
-       0.8036,
-       0.5804,
-       1.0536
-      ],
-      "against": [
-       1.0,
-       0.7679,
-       1.2679
-      ],
-      "margin": [
-       -0.1964,
-       -0.5446,
-       0.1609
-      ],
-      "said": "46% won, 0.8 captures to 1.0"
-     }
-    },
-    "fist-of-guthix": {
-     "rating": 1038.3,
-     "lo": 1004.2,
-     "hi": 1068.7,
-     "games": 1056,
-     "win_share": 0.7055,
-     "score_share": 0.706,
-     "measure": {
-      "games": 672,
-      "win_rate": [
-       0.8214,
-       0.7917,
-       0.8497
-      ],
-      "score_share": [
-       0.8222,
-       0.7932,
-       0.8504
-      ],
-      "count": "charges",
-      "for": [
-       1370.8557,
-       1277.3438,
-       1472.7974
-      ],
-      "against": [
-       286.564,
-       266.2659,
-       307.556
-      ],
-      "margin": [
-       1084.2917,
-       977.8139,
-       1200.6734
-      ],
-      "said": "82% won, 1370.9 charges to 286.6"
-     }
-    },
-    "stealing-creation": {
-     "rating": 522.2,
-     "lo": 439.0,
-     "hi": 644.2,
-     "games": 176,
-     "win_share": 0.4432,
-     "score_share": 0.4432,
-     "measure": {
-      "games": 112,
-      "win_rate": [
-       0.5714,
-       0.4821,
-       0.6607
-      ],
-      "score_share": [
-       0.5714,
-       0.4821,
-       0.6607
-      ],
-      "count": "points",
-      "for": [
-       196294.7768,
-       176971.683,
-       216907.8839
-      ],
-      "against": [
-       198153.4196,
-       164817.0261,
-       231771.6277
-      ],
-      "margin": [
-       -1858.6429,
-       -46500.8045,
-       40708.3752
-      ],
-      "said": "57% won, 196294.8 points to 198153.4"
-     }
-    },
-    "graardor": {
-     "rating": 1855.7,
-     "lo": 1701.1,
-     "hi": 1874.2,
-     "games": 704,
-     "win_share": 0.7429,
-     "score_share": 0.7479,
-     "measure": {
-      "fights": 64,
-      "kills_per_hour": [
-       19.125,
-       18.4062,
-       19.8125
-      ],
-      "damage_per_tick": [
-       0.9153,
-       0.8971,
-       0.9339
-      ],
-      "said": "19.12 kills an hour, 0.92 damage a tick"
-     }
-    },
-    "zilyana": {
-     "rating": 1019.1,
-     "lo": 973.6,
-     "hi": 1055.1,
-     "games": 704,
-     "win_share": 0.6009,
-     "score_share": 0.6051,
-     "measure": {
-      "fights": 64,
-      "kills_per_hour": [
-       3.25,
-       2.9375,
-       3.5625
-      ],
-      "damage_per_tick": [
-       0.2651,
-       0.2509,
-       0.2799
-      ],
-      "said": "3.25 kills an hour, 0.27 damage a tick"
-     }
-    },
-    "corp": {
-     "rating": 1635.1,
-     "lo": 1408.9,
-     "hi": 1684.2,
-     "games": 176,
-     "win_share": 0.6648,
-     "score_share": 0.6761,
-     "measure": {
-      "fights": 16,
-      "kills_per_hour": [
-       25.0,
-       24.5,
-       25.5
-      ],
-      "damage_per_tick": [
-       9.1723,
-       9.0577,
-       9.3065
-      ],
-      "said": "25.00 kills an hour, 9.17 damage a tick"
-     }
-    },
-    "zuk": {
-     "rating": 1417.7,
-     "lo": 1362.6,
-     "hi": 1451.8,
-     "games": 1408,
-     "win_share": 0.6428,
-     "score_share": 0.6523,
-     "measure": {
-      "fights": 128,
-      "kill_rate": [
-       0.0,
-       0.0,
-       0.0
-      ],
-      "kill_ticks": null,
-      "failed_waves": [
-       40.5156,
-       39.5938,
-       41.3908
-      ],
-      "said": "0% completed, 40.5 waves cleared a failed run"
-     }
-    },
-    "kalphite-king": {
-     "rating": 1088.5,
-     "lo": 1001.7,
-     "hi": 1145.1,
-     "games": 352,
-     "win_share": 0.6307,
-     "score_share": 0.6307,
-     "measure": {
-      "fights": 32,
-      "kills_per_hour": [
-       51.9375,
-       50.75,
-       53.0625
-      ],
-      "damage_per_tick": [
-       23.5301,
-       23.0198,
-       23.9963
-      ],
-      "said": "51.94 kills an hour, 23.53 damage a tick"
-     }
-    },
-    "rise-of-the-six": {
-     "rating": 1038.3,
-     "lo": 959.7,
-     "hi": 1104.9,
-     "games": 352,
-     "win_share": 0.5881,
-     "score_share": 0.5881,
-     "measure": {
-      "fights": 32,
-      "kills_per_hour": [
-       24.125,
-       19.5,
-       28.5625
-      ],
-      "damage_per_tick": [
-       17.2993,
-       15.8399,
-       18.6827
-      ],
-      "said": "24.12 kills an hour, 17.30 damage a tick"
-     }
-    },
-    "clan-wars": {
-     "rating": 794.4,
-     "lo": 716.0,
-     "hi": 871.6,
-     "games": 352,
-     "win_share": 0.4631,
-     "score_share": 0.4631,
-     "measure": {
-      "games": 224,
-      "win_rate": [
-       0.6518,
-       0.5848,
-       0.7143
-      ],
-      "score_share": [
-       0.6518,
-       0.5848,
-       0.7143
-      ],
-      "count": "fighters standing",
-      "for": [
-       9.6562,
-       8.6338,
-       10.6518
-      ],
-      "against": [
-       4.4955,
-       3.6472,
-       5.433
-      ],
-      "margin": [
-       5.1607,
-       3.2767,
-       6.9691
-      ],
-      "said": "65% won, 9.7 fighters standing to 4.5"
-     }
-    }
-   },
-   "headline": 1124.3,
-   "headline_lo": 1053.3,
-   "headline_hi": 1174.3,
-   "cost_usd": null,
-   "tokens_in": null,
-   "tokens_out": null,
-   "tool_calls": null,
-   "runtime_s": null,
-   "version": "1.11.0"
-  },
-  {
    "name": "claude-haiku-5-5@max",
    "kind": "bench",
    "tasks": {
     "duel-kits": {
-     "rating": 1129.5,
-     "lo": 1105.9,
-     "hi": 1159.2,
+     "rating": 1148.5,
+     "lo": 1124.1,
+     "hi": 1177.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-duel-kits-20261216-212129",
-       "rating": 1129.5,
-       "lo": 1105.9,
-       "hi": 1159.2
+       "rating": 1148.5,
+       "lo": 1124.1,
+       "hi": 1177.2
       }
      ],
      "games": 1408,
-     "win_share": 0.5909,
-     "score_share": 0.6005,
+     "win_share": 0.5717,
+     "score_share": 0.5803,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.748,
-       0.7207,
-       0.7744
+       0.7217,
+       0.6934,
+       0.749
       ],
       "score_share": [
-       0.7583,
-       0.7314,
-       0.7837
+       0.7305,
+       0.7031,
+       0.7573
       ],
-      "said": "75% won"
+      "said": "72% won"
      }
     },
     "jad": {
-     "rating": 1031.2,
-     "lo": 1002.5,
-     "hi": 1064.0,
+     "rating": 1030.2,
+     "lo": 993.1,
+     "hi": 1068.0,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-jad-20261216-230721",
-       "rating": 1031.2,
-       "lo": 1002.5,
-       "hi": 1064.0
+       "rating": 1030.2,
+       "lo": 993.1,
+       "hi": 1068.0
       }
      ],
      "games": 1408,
-     "win_share": 0.6946,
-     "score_share": 0.6957,
+     "win_share": 0.6939,
+     "score_share": 0.695,
      "measure": {
       "fights": 128,
       "kill_rate": [
@@ -3998,286 +4003,286 @@
      }
     },
     "duel-byok": {
-     "rating": 1015.0,
-     "lo": 982.9,
-     "hi": 1044.7,
+     "rating": 1022.1,
+     "lo": 987.5,
+     "hi": 1054.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-duel-byok-20261216-212129",
-       "rating": 1015.0,
-       "lo": 982.9,
-       "hi": 1044.7
+       "rating": 1022.1,
+       "lo": 987.5,
+       "hi": 1054.1
       }
      ],
      "games": 1408,
-     "win_share": 0.517,
-     "score_share": 0.5192,
+     "win_share": 0.5128,
+     "score_share": 0.5149,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.6611,
-       0.6309,
-       0.6904
+       0.6553,
+       0.626,
+       0.6836
       ],
       "score_share": [
-       0.6631,
-       0.6323,
-       0.6919
+       0.6572,
+       0.6279,
+       0.6855
       ],
       "said": "66% won"
      }
     },
     "fight-pit": {
-     "rating": 1158.5,
-     "lo": 1100.2,
-     "hi": 1208.9,
+     "rating": 1149.1,
+     "lo": 1090.0,
+     "hi": 1207.3,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-fight-pit-20261216-212129",
-       "rating": 1158.5,
-       "lo": 1100.2,
-       "hi": 1208.9
+       "rating": 1149.1,
+       "lo": 1090.0,
+       "hi": 1207.3
       }
      ],
      "games": 384,
-     "win_share": 0.6224,
-     "score_share": 0.6302,
+     "win_share": 0.6094,
+     "score_share": 0.6172,
      "measure": {
       "games": 288,
       "win_rate": [
-       0.6875,
-       0.6354,
-       0.7362
+       0.6667,
+       0.6111,
+       0.7188
       ],
       "score_share": [
-       0.6944,
-       0.6441,
-       0.7431
+       0.6736,
+       0.6181,
+       0.724
       ],
-      "said": "69% won"
+      "said": "67% won"
      }
     },
     "bounty-hunter": {
-     "rating": 1067.7,
-     "lo": 1034.8,
-     "hi": 1092.9,
+     "rating": 1062.2,
+     "lo": 1035.5,
+     "hi": 1087.2,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-bounty-hunter-20261216-212129",
-       "rating": 1067.7,
-       "lo": 1034.8,
-       "hi": 1092.9
+       "rating": 1062.2,
+       "lo": 1035.5,
+       "hi": 1087.2
       }
      ],
      "games": 1408,
-     "win_share": 0.5497,
-     "score_share": 0.5508,
+     "win_share": 0.5447,
+     "score_share": 0.5458,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.6387,
-       0.6104,
-       0.667
+       0.6318,
+       0.6025,
+       0.6611
       ],
       "score_share": [
-       0.6401,
-       0.6113,
-       0.668
+       0.6333,
+       0.604,
+       0.6621
       ],
-      "said": "64% won"
+      "said": "63% won"
      }
     },
     "wilderness": {
-     "rating": 990.3,
-     "lo": 963.6,
-     "hi": 1010.5,
+     "rating": 990.8,
+     "lo": 970.1,
+     "hi": 1016.4,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-wilderness-20261216-230721",
-       "rating": 990.3,
-       "lo": 963.6,
-       "hi": 1010.5
+       "rating": 990.8,
+       "lo": 970.1,
+       "hi": 1016.4
       }
      ],
      "games": 1408,
-     "win_share": 0.3864,
-     "score_share": 0.4851,
+     "win_share": 0.3849,
+     "score_share": 0.4833,
      "measure": {
       "games": 1024,
       "win_rate": [
-       0.4795,
-       0.4482,
-       0.5107
+       0.4775,
+       0.4463,
+       0.5088
       ],
       "score_share": [
-       0.584,
-       0.5557,
-       0.6118
+       0.5815,
+       0.5547,
+       0.6089
       ],
       "said": "48% won"
      }
     },
     "castle-wars": {
-     "rating": 1064.6,
-     "lo": 974.0,
-     "hi": 1161.5,
+     "rating": 1069.4,
+     "lo": 986.8,
+     "hi": 1155.4,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-castle-wars-20261217-012026",
-       "rating": 1064.6,
-       "lo": 974.0,
-       "hi": 1161.5
+       "rating": 1069.4,
+       "lo": 986.8,
+       "hi": 1155.4
       }
      ],
      "games": 176,
-     "win_share": 0.7159,
-     "score_share": 0.7159,
+     "win_share": 0.7102,
+     "score_share": 0.7102,
      "measure": {
       "games": 128,
       "win_rate": [
-       0.9062,
-       0.8516,
-       0.9531
+       0.8984,
+       0.8438,
+       0.9453
       ],
       "score_share": [
-       0.9062,
-       0.8516,
-       0.9531
+       0.8984,
+       0.8438,
+       0.9453
       ],
       "count": "captures",
       "for": [
-       4.5938,
-       4.1484,
-       5.0156
+       4.5312,
+       4.1016,
+       4.9531
       ],
       "against": [
-       0.2734,
-       0.1719,
-       0.3828
+       0.3281,
+       0.2266,
+       0.4377
       ],
       "margin": [
-       4.3203,
-       3.8438,
-       4.7891
+       4.2031,
+       3.7031,
+       4.6643
       ],
-      "said": "91% won, 4.6 captures to 0.3"
+      "said": "90% won, 4.5 captures to 0.3"
      }
     },
     "fist-of-guthix": {
-     "rating": 930.1,
-     "lo": 895.9,
-     "hi": 960.3,
+     "rating": 974.2,
+     "lo": 939.4,
+     "hi": 1012.3,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-fist-of-guthix-20261216-230721",
-       "rating": 930.1,
-       "lo": 895.9,
-       "hi": 960.3
+       "rating": 974.2,
+       "lo": 939.4,
+       "hi": 1012.3
       }
      ],
      "games": 1056,
-     "win_share": 0.5956,
-     "score_share": 0.5966,
+     "win_share": 0.6013,
+     "score_share": 0.6023,
      "measure": {
       "games": 768,
       "win_rate": [
-       0.707,
-       0.6745,
-       0.7396
+       0.7148,
+       0.6823,
+       0.7474
       ],
       "score_share": [
-       0.707,
-       0.6745,
-       0.7396
+       0.7148,
+       0.6823,
+       0.7474
       ],
       "count": "charges",
       "for": [
-       1107.2539,
-       1012.338,
-       1214.6992
+       1102.263,
+       1004.3496,
+       1203.2703
       ],
       "against": [
-       289.0417,
-       266.8489,
-       311.7568
+       285.207,
+       263.1744,
+       309.7298
       ],
       "margin": [
-       818.2122,
-       713.623,
-       937.2495
+       817.056,
+       704.6161,
+       930.3343
       ],
-      "said": "71% won, 1107.3 charges to 289.0"
+      "said": "71% won, 1102.3 charges to 285.2"
      }
     },
     "stealing-creation": {
-     "rating": 211.7,
-     "lo": 106.1,
-     "hi": 413.8,
+     "rating": 310.3,
+     "lo": 126.1,
+     "hi": 470.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-stealing-creation-20261217-033414",
-       "rating": 211.7,
-       "lo": 106.1,
-       "hi": 413.8
+       "rating": 310.3,
+       "lo": 126.1,
+       "hi": 470.1
       }
      ],
      "games": 176,
-     "win_share": 0.2955,
-     "score_share": 0.2955,
+     "win_share": 0.2898,
+     "score_share": 0.2898,
      "measure": {
       "games": 128,
       "win_rate": [
-       0.4062,
-       0.3281,
-       0.4922
+       0.3984,
+       0.3203,
+       0.4844
       ],
       "score_share": [
-       0.4062,
-       0.3281,
-       0.4922
+       0.3984,
+       0.3203,
+       0.4844
       ],
       "count": "points",
       "for": [
-       105893.8672,
-       101447.2451,
-       110436.6123
+       103999.4141,
+       99846.6836,
+       108318.2812
       ],
       "against": [
-       180396.3672,
-       153420.0859,
-       208567.709
+       184651.9922,
+       157229.8721,
+       214076.5225
       ],
       "margin": [
-       -74502.5,
-       -103676.3682,
-       -47782.0049
+       -80652.5781,
+       -109600.8398,
+       -53330.5859
       ],
-      "said": "41% won, 105893.9 points to 180396.4"
+      "said": "40% won, 103999.4 points to 184652.0"
      }
     },
     "graardor": {
-     "rating": 1397.3,
-     "lo": 1270.1,
-     "hi": 1410.7,
+     "rating": 1348.3,
+     "lo": 1243.6,
+     "hi": 1390.6,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-graardor-20261216-230721",
-       "rating": 1397.3,
-       "lo": 1270.1,
-       "hi": 1410.7
+       "rating": 1348.3,
+       "lo": 1243.6,
+       "hi": 1390.6
       }
      ],
      "games": 704,
-     "win_share": 0.5511,
-     "score_share": 0.5526,
+     "win_share": 0.5412,
+     "score_share": 0.5419,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -4294,21 +4299,21 @@
      }
     },
     "zilyana": {
-     "rating": 897.8,
-     "lo": 848.9,
-     "hi": 945.8,
+     "rating": 917.1,
+     "lo": 869.4,
+     "hi": 972.7,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-zilyana-20261217-012026",
-       "rating": 897.8,
-       "lo": 848.9,
-       "hi": 945.8
+       "rating": 917.1,
+       "lo": 869.4,
+       "hi": 972.7
       }
      ],
      "games": 704,
-     "win_share": 0.527,
-     "score_share": 0.5284,
+     "win_share": 0.4801,
+     "score_share": 0.4808,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -4325,16 +4330,16 @@
      }
     },
     "corp": {
-     "rating": 1310.9,
-     "lo": 1139.0,
-     "hi": 1376.0,
+     "rating": 1311.6,
+     "lo": 1162.0,
+     "hi": 1369.9,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-corp-20261217-033414",
-       "rating": 1310.9,
-       "lo": 1139.0,
-       "hi": 1376.0
+       "rating": 1311.6,
+       "lo": 1162.0,
+       "hi": 1369.9
       }
      ],
      "games": 176,
@@ -4356,21 +4361,21 @@
      }
     },
     "zuk": {
-     "rating": 1170.4,
-     "lo": 1121.6,
-     "hi": 1206.0,
+     "rating": 1166.8,
+     "lo": 1116.3,
+     "hi": 1193.0,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-zuk-20261217-012026",
-       "rating": 1170.4,
-       "lo": 1121.6,
-       "hi": 1206.0
+       "rating": 1166.8,
+       "lo": 1116.3,
+       "hi": 1193.0
       }
      ],
      "games": 1408,
-     "win_share": 0.517,
-     "score_share": 0.5334,
+     "win_share": 0.5114,
+     "score_share": 0.5263,
      "measure": {
       "fights": 128,
       "kill_rate": [
@@ -4388,21 +4393,21 @@
      }
     },
     "kalphite-king": {
-     "rating": 1211.9,
-     "lo": 1124.0,
-     "hi": 1283.4,
+     "rating": 1199.0,
+     "lo": 1123.0,
+     "hi": 1278.7,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-kalphite-king-20261217-033414",
-       "rating": 1211.9,
-       "lo": 1124.0,
-       "hi": 1283.4
+       "rating": 1199.0,
+       "lo": 1123.0,
+       "hi": 1278.7
       }
      ],
      "games": 352,
-     "win_share": 0.7216,
-     "score_share": 0.7216,
+     "win_share": 0.6989,
+     "score_share": 0.6989,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -4419,21 +4424,21 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 1184.7,
-     "lo": 1102.2,
-     "hi": 1251.1,
+     "rating": 1187.7,
+     "lo": 1108.3,
+     "hi": 1263.3,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-rise-of-the-six-20261217-033414",
-       "rating": 1184.7,
-       "lo": 1102.2,
-       "hi": 1251.1
+       "rating": 1187.7,
+       "lo": 1108.3,
+       "hi": 1263.3
       }
      ],
      "games": 352,
-     "win_share": 0.679,
-     "score_share": 0.679,
+     "win_share": 0.6847,
+     "score_share": 0.6847,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -4450,50 +4455,50 @@
      }
     },
     "clan-wars": {
-     "rating": 789.9,
-     "lo": 719.2,
-     "hi": 877.6,
+     "rating": 792.7,
+     "lo": 704.1,
+     "hi": 854.1,
      "n_sessions": 1,
      "sessions": [
       {
        "job": "claude-haiku-5-5_max-clan-wars-20261217-012026",
-       "rating": 789.9,
-       "lo": 719.2,
-       "hi": 877.6
+       "rating": 792.7,
+       "lo": 704.1,
+       "hi": 854.1
       }
      ],
      "games": 352,
-     "win_share": 0.4602,
-     "score_share": 0.4602,
+     "win_share": 0.429,
+     "score_share": 0.429,
      "measure": {
       "games": 256,
       "win_rate": [
-       0.6328,
-       0.5703,
-       0.6914
+       0.5898,
+       0.5312,
+       0.6484
       ],
       "score_share": [
-       0.6328,
-       0.5703,
-       0.6914
+       0.5898,
+       0.5312,
+       0.6484
       ],
       "count": "fighters standing",
       "for": [
-       9.6172,
-       8.6094,
-       10.5626
+       9.0625,
+       8.0702,
+       10.082
       ],
       "against": [
-       4.293,
-       3.5663,
-       5.0431
+       4.7461,
+       4.0622,
+       5.4805
       ],
       "margin": [
-       5.3242,
-       3.5938,
-       6.9142
+       4.3164,
+       2.6442,
+       6.0002
       ],
-      "said": "63% won, 9.6 fighters standing to 4.3"
+      "said": "59% won, 9.1 fighters standing to 4.7"
      }
     },
     "flip": {
@@ -4911,9 +4916,9 @@
      "runtime_s": 1007.8
     }
    ],
-   "headline": 1035.1,
-   "headline_lo": 968.2,
-   "headline_hi": 1091.7,
+   "headline": 1042.5,
+   "headline_lo": 973.7,
+   "headline_hi": 1098.1,
    "economy": 1313.6,
    "cost_usd": 0.11,
    "tokens_in": 4771330,
@@ -4935,21 +4940,21 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 1408,
-     "win_share": 0.4205,
-     "score_share": 0.4695,
+     "win_share": 0.402,
+     "score_share": 0.4453,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.6138,
-       0.5803,
-       0.6462
+       0.5848,
+       0.5513,
+       0.6161
       ],
       "score_share": [
-       0.6702,
-       0.6406,
-       0.6992
+       0.6323,
+       0.6016,
+       0.6624
       ],
-      "said": "61% won"
+      "said": "58% won"
      }
     },
     "jad": {
@@ -4984,21 +4989,21 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 1408,
-     "win_share": 0.4801,
-     "score_share": 0.5082,
+     "win_share": 0.4737,
+     "score_share": 0.4993,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.6819,
-       0.6496,
-       0.7121
+       0.6719,
+       0.6406,
+       0.702
       ],
       "score_share": [
-       0.7126,
-       0.683,
-       0.7405
+       0.6987,
+       0.668,
+       0.7271
       ],
-      "said": "68% won"
+      "said": "67% won"
      }
     },
     "fight-pit": {
@@ -5011,14 +5016,14 @@
      "measure": {
       "games": 236,
       "win_rate": [
-       0.5339,
-       0.4703,
-       0.5975
+       0.5254,
+       0.4619,
+       0.5932
       ],
       "score_share": [
-       0.5381,
-       0.4746,
-       0.6038
+       0.5297,
+       0.4661,
+       0.5975
       ],
       "said": "53% won"
      }
@@ -5028,21 +5033,21 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 1408,
-     "win_share": 0.4759,
-     "score_share": 0.4759,
+     "win_share": 0.4773,
+     "score_share": 0.4773,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.683,
-       0.6507,
-       0.7132
+       0.6853,
+       0.6529,
+       0.7165
       ],
       "score_share": [
-       0.683,
-       0.6507,
-       0.7132
+       0.6853,
+       0.6529,
+       0.7165
       ],
-      "said": "68% won"
+      "said": "69% won"
      }
     },
     "wilderness": {
@@ -5050,19 +5055,19 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 1408,
-     "win_share": 0.3977,
-     "score_share": 0.4975,
+     "win_share": 0.3963,
+     "score_share": 0.495,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.5424,
-       0.51,
-       0.5748
+       0.5402,
+       0.5045,
+       0.5725
       ],
       "score_share": [
-       0.6484,
-       0.6217,
-       0.6764
+       0.6445,
+       0.6144,
+       0.6724
       ],
       "said": "54% won"
      }
@@ -5072,37 +5077,37 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 176,
-     "win_share": 0.6193,
-     "score_share": 0.6619,
+     "win_share": 0.6023,
+     "score_share": 0.6449,
      "measure": {
       "games": 112,
       "win_rate": [
-       0.7857,
-       0.7054,
-       0.8571
+       0.7589,
+       0.6786,
+       0.8393
       ],
       "score_share": [
-       0.8527,
-       0.7946,
-       0.9062
+       0.8259,
+       0.7634,
+       0.8839
       ],
       "count": "captures",
       "for": [
-       1.1339,
-       0.8125,
-       1.4732
+       0.9464,
+       0.6607,
+       1.2502
       ],
       "against": [
-       0.2411,
-       0.1429,
-       0.3661
+       0.3036,
+       0.1964,
+       0.4196
       ],
       "margin": [
-       0.8929,
-       0.5714,
-       1.2232
+       0.6429,
+       0.3393,
+       0.9554
       ],
-      "said": "79% won, 1.1 captures to 0.2"
+      "said": "76% won, 0.9 captures to 0.3"
      }
     },
     "fist-of-guthix": {
@@ -5110,37 +5115,37 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 1056,
-     "win_share": 0.6657,
-     "score_share": 0.6671,
+     "win_share": 0.6259,
+     "score_share": 0.6274,
      "measure": {
       "games": 672,
       "win_rate": [
-       0.7961,
-       0.7649,
-       0.8259
+       0.7336,
+       0.6979,
+       0.7649
       ],
       "score_share": [
-       0.7969,
-       0.7649,
-       0.8266
+       0.7344,
+       0.6994,
+       0.7664
       ],
       "count": "charges",
       "for": [
-       1312.6518,
-       1212.428,
-       1414.7554
+       1310.4211,
+       1211.3684,
+       1417.9974
       ],
       "against": [
-       255.1399,
-       233.6964,
-       277.4275
+       360.1801,
+       318.5046,
+       408.3966
       ],
       "margin": [
-       1057.5119,
-       943.2951,
-       1172.0616
+       950.2411,
+       827.321,
+       1085.6307
       ],
-      "said": "80% won, 1312.7 charges to 255.1"
+      "said": "73% won, 1310.4 charges to 360.2"
      }
     },
     "stealing-creation": {
@@ -5148,37 +5153,37 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 176,
-     "win_share": 0.6932,
-     "score_share": 0.6932,
+     "win_share": 0.642,
+     "score_share": 0.642,
      "measure": {
       "games": 112,
       "win_rate": [
-       0.9196,
-       0.8661,
-       0.9643
+       0.8393,
+       0.7766,
+       0.9107
       ],
       "score_share": [
-       0.9196,
-       0.8661,
-       0.9643
+       0.8393,
+       0.7766,
+       0.9107
       ],
       "count": "points",
       "for": [
-       412147.7054,
-       392724.7545,
-       430114.0864
+       373017.6607,
+       350285.2647,
+       395259.8252
       ],
       "against": [
-       121763.7054,
-       101136.4665,
-       141493.1473
+       135183.5714,
+       113586.1931,
+       157233.7065
       ],
       "margin": [
-       290384.0,
-       256615.2382,
-       323918.5737
+       237834.0893,
+       196486.5672,
+       278036.4558
       ],
-      "said": "92% won, 412147.7 points to 121763.7"
+      "said": "84% won, 373017.7 points to 135183.6"
      }
     },
     "graardor": {
@@ -5186,8 +5191,8 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 704,
-     "win_share": 0.4261,
-     "score_share": 0.4268,
+     "win_share": 0.4276,
+     "score_share": 0.4283,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -5208,8 +5213,8 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 704,
-     "win_share": 0.5923,
-     "score_share": 0.593,
+     "win_share": 0.5185,
+     "score_share": 0.5192,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -5252,8 +5257,8 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 1408,
-     "win_share": 0.4325,
-     "score_share": 0.4531,
+     "win_share": 0.4297,
+     "score_share": 0.4506,
      "measure": {
       "fights": 128,
       "kill_rate": [
@@ -5275,8 +5280,8 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 352,
-     "win_share": 0.5682,
-     "score_share": 0.5682,
+     "win_share": 0.5568,
+     "score_share": 0.5568,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -5297,8 +5302,8 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 352,
-     "win_share": 0.5653,
-     "score_share": 0.5653,
+     "win_share": 0.5682,
+     "score_share": 0.5682,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -5319,37 +5324,37 @@
      "lo": 1000.0,
      "hi": 1000.0,
      "games": 352,
-     "win_share": 0.6023,
-     "score_share": 0.6023,
+     "win_share": 0.5653,
+     "score_share": 0.5653,
      "measure": {
       "games": 224,
       "win_rate": [
-       0.808,
-       0.7545,
-       0.8571
+       0.75,
+       0.692,
+       0.8036
       ],
       "score_share": [
-       0.808,
-       0.7545,
-       0.8571
+       0.75,
+       0.692,
+       0.8036
       ],
       "count": "fighters standing",
       "for": [
-       13.1518,
-       12.1741,
-       14.0807
+       12.2366,
+       11.2231,
+       13.1964
       ],
       "against": [
-       2.1786,
-       1.5893,
-       2.8171
+       3.0223,
+       2.3616,
+       3.7455
       ],
       "margin": [
-       10.9732,
-       9.4642,
-       12.4422
+       9.2143,
+       7.5401,
+       10.7589
       ],
-      "said": "81% won, 13.2 fighters standing to 2.2"
+      "said": "75% won, 12.2 fighters standing to 3.0"
      }
     },
     "flip": {
@@ -5461,31 +5466,31 @@
    "kind": "panel",
    "tasks": {
     "duel-kits": {
-     "rating": 925.4,
-     "lo": 897.1,
-     "hi": 951.3,
+     "rating": 933.7,
+     "lo": 907.9,
+     "hi": 961.1,
      "games": 1408,
-     "win_share": 0.3558,
-     "score_share": 0.3977,
+     "win_share": 0.3501,
+     "score_share": 0.3874,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.5123,
-       0.481,
-       0.5435
+       0.5033,
+       0.471,
+       0.5346
       ],
       "score_share": [
-       0.5575,
-       0.5279,
-       0.5876
+       0.5413,
+       0.5106,
+       0.5725
       ],
-      "said": "51% won"
+      "said": "50% won"
      }
     },
     "jad": {
-     "rating": 569.0,
-     "lo": 538.3,
-     "hi": 621.1,
+     "rating": 569.1,
+     "lo": 535.4,
+     "hi": 616.9,
      "games": 1408,
      "win_share": 0.3899,
      "score_share": 0.4038,
@@ -5506,214 +5511,214 @@
      }
     },
     "duel-byok": {
-     "rating": 893.8,
-     "lo": 865.6,
-     "hi": 926.5,
+     "rating": 900.0,
+     "lo": 862.6,
+     "hi": 931.5,
      "games": 1408,
-     "win_share": 0.4112,
-     "score_share": 0.4336,
+     "win_share": 0.4098,
+     "score_share": 0.4315,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.5915,
-       0.5591,
-       0.6239
+       0.5893,
+       0.5569,
+       0.6205
       ],
       "score_share": [
-       0.6144,
-       0.5831,
-       0.6456
+       0.611,
+       0.5798,
+       0.6406
       ],
       "said": "59% won"
      }
     },
     "fight-pit": {
-     "rating": 934.8,
-     "lo": 871.8,
-     "hi": 981.2,
+     "rating": 948.0,
+     "lo": 901.1,
+     "hi": 996.6,
      "games": 384,
-     "win_share": 0.3099,
-     "score_share": 0.3099,
+     "win_share": 0.3255,
+     "score_share": 0.3255,
      "measure": {
       "games": 264,
       "win_rate": [
-       0.3826,
-       0.3257,
-       0.4394
+       0.3864,
+       0.3258,
+       0.4432
       ],
       "score_share": [
-       0.3826,
-       0.3257,
-       0.4394
+       0.3864,
+       0.3258,
+       0.4432
       ],
-      "said": "38% won"
+      "said": "39% won"
      }
     },
     "bounty-hunter": {
-     "rating": 910.1,
-     "lo": 883.8,
-     "hi": 937.7,
+     "rating": 909.7,
+     "lo": 876.2,
+     "hi": 939.5,
      "games": 1408,
-     "win_share": 0.3807,
-     "score_share": 0.3807,
+     "win_share": 0.3821,
+     "score_share": 0.3821,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.5301,
-       0.4978,
-       0.5614
+       0.5324,
+       0.5011,
+       0.5636
       ],
       "score_share": [
-       0.5301,
-       0.4978,
-       0.5614
+       0.5324,
+       0.5011,
+       0.5636
       ],
       "said": "53% won"
      }
     },
     "wilderness": {
-     "rating": 891.4,
-     "lo": 868.1,
-     "hi": 911.3,
+     "rating": 893.2,
+     "lo": 872.1,
+     "hi": 914.9,
      "games": 1408,
-     "win_share": 0.2585,
+     "win_share": 0.2599,
      "score_share": 0.3615,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.3493,
-       0.317,
-       0.3817
+       0.3516,
+       0.3203,
+       0.3828
       ],
       "score_share": [
        0.4598,
-       0.433,
-       0.4894
+       0.4308,
+       0.4883
       ],
       "said": "35% won"
      }
     },
     "castle-wars": {
-     "rating": 578.3,
-     "lo": 493.2,
-     "hi": 691.0,
+     "rating": 507.7,
+     "lo": 396.2,
+     "hi": 623.6,
      "games": 176,
-     "win_share": 0.2727,
-     "score_share": 0.3125,
+     "win_share": 0.1875,
+     "score_share": 0.2273,
      "measure": {
       "games": 112,
       "win_rate": [
-       0.4196,
-       0.3214,
-       0.5179
+       0.2857,
+       0.2054,
+       0.3663
       ],
       "score_share": [
-       0.4821,
-       0.3972,
-       0.567
+       0.3482,
+       0.2679,
+       0.433
       ],
       "count": "captures",
       "for": [
-       1.0089,
-       0.6339,
-       1.4288
+       0.875,
+       0.5268,
+       1.2768
       ],
       "against": [
-       1.0982,
-       0.7857,
-       1.4286
+       1.4464,
+       1.125,
+       1.777
       ],
       "margin": [
-       -0.0893,
-       -0.6339,
-       0.5
+       -0.5714,
+       -1.1071,
+       0.0002
       ],
-      "said": "42% won, 1.0 captures to 1.1"
+      "said": "29% won, 0.9 captures to 1.4"
      }
     },
     "fist-of-guthix": {
-     "rating": 783.6,
-     "lo": 747.8,
-     "hi": 818.2,
+     "rating": 789.8,
+     "lo": 755.6,
+     "hi": 827.0,
      "games": 1056,
-     "win_share": 0.4631,
-     "score_share": 0.4631,
+     "win_share": 0.4422,
+     "score_share": 0.4422,
      "measure": {
       "games": 672,
       "win_rate": [
-       0.6399,
-       0.6042,
-       0.6756
+       0.6071,
+       0.5714,
+       0.6443
       ],
       "score_share": [
-       0.6399,
-       0.6042,
-       0.6756
+       0.6071,
+       0.5714,
+       0.6443
       ],
       "count": "charges",
       "for": [
-       1142.6533,
-       1036.4007,
-       1258.0271
+       1142.622,
+       1034.6292,
+       1252.6618
       ],
       "against": [
-       326.4167,
-       301.1441,
-       351.5806
+       413.5238,
+       369.3625,
+       461.3311
       ],
       "margin": [
-       816.2366,
-       697.9532,
-       946.7648
+       729.0982,
+       598.3853,
+       866.5363
       ],
-      "said": "64% won, 1142.7 charges to 326.4"
+      "said": "61% won, 1142.6 charges to 413.5"
      }
     },
     "stealing-creation": {
-     "rating": 824.6,
-     "lo": 734.3,
-     "hi": 952.6,
+     "rating": 794.8,
+     "lo": 694.7,
+     "hi": 885.1,
      "games": 176,
-     "win_share": 0.6023,
-     "score_share": 0.6023,
+     "win_share": 0.5227,
+     "score_share": 0.5227,
      "measure": {
       "games": 112,
       "win_rate": [
-       0.7857,
-       0.7143,
-       0.8571
+       0.6607,
+       0.5714,
+       0.7413
       ],
       "score_share": [
-       0.7857,
-       0.7143,
-       0.8571
+       0.6607,
+       0.5714,
+       0.7413
       ],
       "count": "points",
       "for": [
-       375830.8304,
-       358345.3252,
-       391723.1071
+       339043.3036,
+       318542.7462,
+       358956.3719
       ],
       "against": [
-       136808.4821,
-       113585.0246,
-       159219.0167
+       152351.1339,
+       128489.4163,
+       176370.0929
       ],
       "margin": [
-       239022.3482,
-       204964.9643,
-       272822.1199
+       186692.1696,
+       145071.3246,
+       227328.1868
       ],
-      "said": "79% won, 375830.8 points to 136808.5"
+      "said": "66% won, 339043.3 points to 152351.1"
      }
     },
     "graardor": {
-     "rating": 874.9,
-     "lo": 829.1,
-     "hi": 957.8,
+     "rating": 878.3,
+     "lo": 819.8,
+     "hi": 970.6,
      "games": 704,
-     "win_share": 0.3835,
-     "score_share": 0.3835,
+     "win_share": 0.3849,
+     "score_share": 0.3849,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -5730,12 +5735,12 @@
      }
     },
     "zilyana": {
-     "rating": 665.9,
-     "lo": 603.1,
-     "hi": 728.5,
+     "rating": 692.1,
+     "lo": 625.6,
+     "hi": 777.3,
      "games": 704,
-     "win_share": 0.402,
-     "score_share": 0.402,
+     "win_share": 0.3849,
+     "score_share": 0.3849,
      "measure": {
       "fights": 64,
       "kills_per_hour": [
@@ -5752,9 +5757,9 @@
      }
     },
     "corp": {
-     "rating": 781.3,
-     "lo": 670.8,
-     "hi": 923.2,
+     "rating": 781.1,
+     "lo": 721.4,
+     "hi": 900.1,
      "games": 176,
      "win_share": 0.3466,
      "score_share": 0.3523,
@@ -5774,12 +5779,12 @@
      }
     },
     "zuk": {
-     "rating": 940.6,
-     "lo": 904.4,
-     "hi": 977.5,
+     "rating": 941.7,
+     "lo": 907.3,
+     "hi": 981.4,
      "games": 1408,
      "win_share": 0.407,
-     "score_share": 0.4276,
+     "score_share": 0.4261,
      "measure": {
       "fights": 128,
       "kill_rate": [
@@ -5797,12 +5802,12 @@
      }
     },
     "kalphite-king": {
-     "rating": 671.8,
-     "lo": 576.4,
-     "hi": 757.1,
+     "rating": 661.6,
+     "lo": 575.3,
+     "hi": 763.4,
      "games": 352,
-     "win_share": 0.3977,
-     "score_share": 0.3977,
+     "win_share": 0.392,
+     "score_share": 0.392,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -5819,9 +5824,9 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 235.2,
-     "lo": 230.7,
-     "hi": 421.7,
+     "rating": 262.8,
+     "lo": 246.6,
+     "hi": 441.8,
      "games": 352,
      "win_share": 0.25,
      "score_share": 0.2571,
@@ -5841,41 +5846,41 @@
      }
     },
     "clan-wars": {
-     "rating": 971.1,
-     "lo": 907.3,
-     "hi": 1035.4,
+     "rating": 992.1,
+     "lo": 928.2,
+     "hi": 1063.1,
      "games": 352,
-     "win_share": 0.5824,
-     "score_share": 0.5824,
+     "win_share": 0.5597,
+     "score_share": 0.5597,
      "measure": {
       "games": 224,
       "win_rate": [
-       0.7857,
-       0.7321,
-       0.8348
+       0.75,
+       0.692,
+       0.8036
       ],
       "score_share": [
-       0.7857,
-       0.7321,
-       0.8348
+       0.75,
+       0.692,
+       0.8036
       ],
       "count": "fighters standing",
       "for": [
-       11.9241,
-       11.0312,
-       12.8483
+       11.4732,
+       10.442,
+       12.4645
       ],
       "against": [
-       2.6562,
-       1.9955,
-       3.3662
+       3.3036,
+       2.5536,
+       4.125
       ],
       "margin": [
-       9.2679,
-       7.7366,
-       10.7858
+       8.1696,
+       6.3838,
+       9.8349
       ],
-      "said": "79% won, 11.9 fighters standing to 2.7"
+      "said": "75% won, 11.5 fighters standing to 3.3"
      }
     },
     "flip": {
@@ -5972,9 +5977,9 @@
      }
     }
    },
-   "headline": 778.2,
-   "headline_lo": 726.4,
-   "headline_hi": 849.5,
+   "headline": 778.5,
+   "headline_lo": 726.6,
+   "headline_hi": 849.6,
    "economy": 948.8,
    "cost_usd": null,
    "tokens_in": null,
@@ -5987,31 +5992,31 @@
    "kind": "panel",
    "tasks": {
     "duel-kits": {
-     "rating": 689.3,
-     "lo": 653.9,
-     "hi": 728.9,
+     "rating": 686.1,
+     "lo": 648.1,
+     "hi": 726.4,
      "games": 1408,
-     "win_share": 0.1854,
-     "score_share": 0.2028,
+     "win_share": 0.1832,
+     "score_share": 0.1971,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.2801,
-       0.2511,
-       0.3092
+       0.2768,
+       0.2478,
+       0.3058
       ],
       "score_share": [
-       0.3069,
-       0.2773,
-       0.3354
+       0.298,
+       0.269,
+       0.3265
       ],
       "said": "28% won"
      }
     },
     "jad": {
-     "rating": 171.6,
-     "lo": 124.2,
-     "hi": 265.9,
+     "rating": 171.7,
+     "lo": 140.6,
+     "hi": 269.9,
      "games": 1408,
      "win_share": 0.2756,
      "score_share": 0.2823,
@@ -6032,211 +6037,211 @@
      }
     },
     "duel-byok": {
-     "rating": 580.2,
-     "lo": 542.0,
-     "hi": 621.4,
+     "rating": 580.5,
+     "lo": 533.9,
+     "hi": 623.6,
      "games": 1408,
-     "win_share": 0.2486,
-     "score_share": 0.2507,
+     "win_share": 0.2464,
+     "score_share": 0.2486,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.3772,
+       0.3739,
+       0.3426,
+       0.4051
+      ],
+      "score_share": [
+       0.3767,
        0.346,
        0.4085
       ],
-      "score_share": [
-       0.38,
-       0.3488,
-       0.4118
-      ],
-      "said": "38% won"
+      "said": "37% won"
      }
     },
     "fight-pit": {
-     "rating": 851.1,
-     "lo": 800.0,
-     "hi": 900.2,
+     "rating": 859.3,
+     "lo": 812.5,
+     "hi": 909.0,
      "games": 384,
-     "win_share": 0.2214,
-     "score_share": 0.2214,
+     "win_share": 0.2292,
+     "score_share": 0.2292,
      "measure": {
       "games": 252,
       "win_rate": [
-       0.2619,
-       0.2063,
-       0.3214
+       0.25,
+       0.1984,
+       0.3057
       ],
       "score_share": [
-       0.2619,
-       0.2063,
-       0.3214
+       0.25,
+       0.1984,
+       0.3057
       ],
-      "said": "26% won"
+      "said": "25% won"
      }
     },
     "bounty-hunter": {
-     "rating": 858.7,
-     "lo": 829.1,
-     "hi": 885.0,
+     "rating": 859.9,
+     "lo": 830.3,
+     "hi": 887.9,
      "games": 1408,
-     "win_share": 0.3295,
-     "score_share": 0.3299,
+     "win_share": 0.3331,
+     "score_share": 0.3331,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.4732,
-       0.4408,
-       0.5034
+       0.4788,
+       0.4453,
+       0.5112
       ],
       "score_share": [
-       0.4738,
-       0.4408,
-       0.5045
+       0.4788,
+       0.4453,
+       0.5112
       ],
-      "said": "47% won"
+      "said": "48% won"
      }
     },
     "wilderness": {
-     "rating": 911.0,
-     "lo": 885.5,
-     "hi": 931.5,
+     "rating": 915.4,
+     "lo": 896.8,
+     "hi": 936.6,
      "games": 1408,
-     "win_share": 0.2862,
-     "score_share": 0.3853,
+     "win_share": 0.2891,
+     "score_share": 0.3885,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.3761,
-       0.3449,
-       0.4074
+       0.3806,
+       0.3471,
+       0.4118
       ],
       "score_share": [
-       0.481,
-       0.452,
-       0.51
+       0.486,
+       0.4565,
+       0.5145
       ],
       "said": "38% won"
      }
     },
     "castle-wars": {
-     "rating": 705.3,
-     "lo": 609.8,
-     "hi": 797.5,
+     "rating": 718.0,
+     "lo": 635.6,
+     "hi": 815.4,
      "games": 176,
-     "win_share": 0.4091,
-     "score_share": 0.4148,
+     "win_share": 0.3807,
+     "score_share": 0.3864,
      "measure": {
       "games": 112,
       "win_rate": [
-       0.5893,
-       0.5,
-       0.6786
+       0.5446,
+       0.4464,
+       0.6339
       ],
       "score_share": [
-       0.5982,
-       0.5088,
-       0.6875
+       0.5536,
+       0.4642,
+       0.6473
       ],
       "count": "captures",
       "for": [
-       2.3214,
-       1.7857,
-       2.8842
+       2.2054,
+       1.6875,
+       2.7859
       ],
       "against": [
-       0.7679,
-       0.5089,
-       1.0536
+       0.8661,
+       0.5804,
+       1.1786
       ],
       "margin": [
-       1.5536,
-       0.8839,
-       2.2324
+       1.3393,
+       0.6607,
+       2.0717
       ],
-      "said": "59% won, 2.3 captures to 0.8"
+      "said": "54% won, 2.2 captures to 0.9"
      }
     },
     "fist-of-guthix": {
-     "rating": 555.4,
-     "lo": 519.7,
-     "hi": 608.4,
+     "rating": 575.6,
+     "lo": 534.9,
+     "hi": 634.1,
      "games": 1056,
-     "win_share": 0.3106,
-     "score_share": 0.3134,
+     "win_share": 0.3078,
+     "score_share": 0.3101,
      "measure": {
       "games": 672,
       "win_rate": [
-       0.4554,
-       0.4196,
-       0.494
+       0.4509,
+       0.4137,
+       0.4866
       ],
       "score_share": [
-       0.4598,
-       0.4248,
-       0.4993
+       0.4546,
+       0.4181,
+       0.4903
       ],
       "count": "charges",
       "for": [
-       980.7336,
-       870.5523,
-       1092.9324
+       980.9747,
+       876.9113,
+       1096.6966
       ],
       "against": [
-       308.7217,
-       285.4049,
-       333.6965
+       353.1548,
+       314.966,
+       393.8337
       ],
       "margin": [
-       672.0119,
-       548.0628,
-       796.7917
+       627.8199,
+       505.1534,
+       761.0232
       ],
-      "said": "46% won, 980.7 charges to 308.7"
+      "said": "45% won, 981.0 charges to 353.2"
      }
     },
     "stealing-creation": {
-     "rating": 385.5,
-     "lo": 289.1,
-     "hi": 551.7,
+     "rating": 469.9,
+     "lo": 304.5,
+     "hi": 618.5,
      "games": 176,
-     "win_share": 0.375,
-     "score_share": 0.375,
+     "win_share": 0.358,
+     "score_share": 0.358,
      "measure": {
       "games": 112,
       "win_rate": [
-       0.4554,
-       0.3661,
-       0.5536
+       0.4286,
+       0.3393,
+       0.5268
       ],
       "score_share": [
-       0.4554,
-       0.3661,
-       0.5536
+       0.4286,
+       0.3393,
+       0.5268
       ],
       "count": "points",
       "for": [
-       132753.4821,
-       127906.9978,
-       137741.4721
+       131470.3125,
+       126893.4554,
+       136209.2801
       ],
       "against": [
-       223660.2232,
-       187814.7768,
-       258414.3527
+       240502.75,
+       203543.385,
+       275451.6781
       ],
       "margin": [
-       -90906.7411,
-       -127387.2812,
-       -53738.4821
+       -109032.4375,
+       -145439.7493,
+       -70924.9589
       ],
-      "said": "46% won, 132753.5 points to 223660.2"
+      "said": "43% won, 131470.3 points to 240502.8"
      }
     },
     "graardor": {
-     "rating": 528.1,
-     "lo": 457.4,
-     "hi": 652.0,
+     "rating": 531.8,
+     "lo": 450.1,
+     "hi": 655.4,
      "games": 704,
      "win_share": 0.2699,
      "score_share": 0.272,
@@ -6256,9 +6261,9 @@
      }
     },
     "zilyana": {
-     "rating": 321.9,
-     "lo": 227.6,
-     "hi": 426.8,
+     "rating": 372.4,
+     "lo": 316.9,
+     "hi": 471.8,
      "games": 704,
      "win_share": 0.2741,
      "score_share": 0.2749,
@@ -6278,9 +6283,9 @@
      }
     },
     "corp": {
-     "rating": 51.6,
-     "lo": -79.8,
-     "hi": 320.2,
+     "rating": 51.1,
+     "lo": -72.4,
+     "hi": 334.3,
      "games": 176,
      "win_share": 0.1136,
      "score_share": 0.1136,
@@ -6300,9 +6305,9 @@
      }
     },
     "zuk": {
-     "rating": 207.3,
-     "lo": 220.5,
-     "hi": 363.6,
+     "rating": 209.4,
+     "lo": 231.1,
+     "hi": 362.3,
      "games": 1408,
      "win_share": 0.1918,
      "score_share": 0.2322,
@@ -6323,9 +6328,9 @@
      }
     },
     "kalphite-king": {
-     "rating": 140.9,
-     "lo": 87.3,
-     "hi": 373.7,
+     "rating": 141.2,
+     "lo": 99.7,
+     "hi": 378.4,
      "games": 352,
      "win_share": 0.2642,
      "score_share": 0.2642,
@@ -6345,12 +6350,12 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 213.9,
-     "lo": 187.4,
-     "hi": 408.2,
+     "rating": 246.9,
+     "lo": 226.4,
+     "hi": 433.9,
      "games": 352,
-     "win_share": 0.2358,
-     "score_share": 0.2457,
+     "win_share": 0.2386,
+     "score_share": 0.2486,
      "measure": {
       "fights": 32,
       "kills_per_hour": [
@@ -6367,47 +6372,47 @@
      }
     },
     "clan-wars": {
-     "rating": 386.4,
-     "lo": 326.3,
-     "hi": 504.7,
+     "rating": 377.6,
+     "lo": 279.7,
+     "hi": 522.2,
      "games": 352,
-     "win_share": 0.2074,
-     "score_share": 0.2528,
+     "win_share": 0.196,
+     "score_share": 0.2415,
      "measure": {
       "games": 224,
       "win_rate": [
-       0.3259,
-       0.2679,
-       0.3884
+       0.308,
+       0.2455,
+       0.3662
       ],
       "score_share": [
-       0.3973,
-       0.3393,
-       0.4554
+       0.3795,
+       0.3192,
+       0.4353
       ],
       "count": "fighters standing",
       "for": [
-       8.1295,
-       6.9865,
-       9.3482
+       7.8393,
+       6.6115,
+       8.9331
       ],
       "against": [
-       10.5268,
-       9.5444,
-       11.5626
+       10.8616,
+       9.8661,
+       11.8574
       ],
       "margin": [
-       -2.3973,
-       -4.1699,
-       -0.5758
+       -3.0223,
+       -4.8527,
+       -1.2366
       ],
-      "said": "33% won, 8.1 fighters standing to 10.5"
+      "said": "31% won, 7.8 fighters standing to 10.9"
      }
     }
    },
-   "headline": 472.4,
-   "headline_lo": 417.5,
-   "headline_hi": 583.7,
+   "headline": 485.4,
+   "headline_lo": 429.3,
+   "headline_hi": 598.7,
    "cost_usd": null,
    "tokens_in": null,
    "tokens_out": null,
@@ -6420,30 +6425,30 @@
    "tasks": {
     "duel-kits": {
      "rating": 848.8,
-     "lo": 818.8,
-     "hi": 879.1,
+     "lo": 816.6,
+     "hi": 880.4,
      "games": 1408,
-     "win_share": 0.326,
-     "score_share": 0.3285,
+     "win_share": 0.3146,
+     "score_share": 0.3168,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.4866,
-       0.4531,
-       0.5179
+       0.4688,
+       0.4353,
+       0.5
       ],
       "score_share": [
-       0.4888,
-       0.4559,
-       0.5206
+       0.4704,
+       0.4369,
+       0.5022
       ],
-      "said": "49% won"
+      "said": "47% won"
      }
     },
     "jad": {
-     "rating": -392.1,
-     "lo": -394.1,
-     "hi": -192.7,
+     "rating": -392.0,
+     "lo": -401.1,
+     "hi": -198.8,
      "games": 1408,
      "win_share": 0.1811,
      "score_share": 0.1822,
@@ -6464,9 +6469,9 @@
      }
     },
     "duel-byok": {
-     "rating": 502.3,
-     "lo": 463.0,
-     "hi": 552.5,
+     "rating": 506.2,
+     "lo": 446.7,
+     "hi": 550.2,
      "games": 1408,
      "win_share": 0.2095,
      "score_share": 0.2116,
@@ -6474,43 +6479,43 @@
       "games": 896,
       "win_rate": [
        0.3013,
-       0.2723,
+       0.2712,
        0.3315
       ],
       "score_share": [
        0.3041,
        0.2746,
-       0.3343
+       0.3348
       ],
       "said": "30% won"
      }
     },
     "fight-pit": {
-     "rating": 1074.1,
-     "lo": 1030.7,
-     "hi": 1119.0,
+     "rating": 1079.7,
+     "lo": 1033.1,
+     "hi": 1130.0,
      "games": 384,
-     "win_share": 0.4922,
-     "score_share": 0.5078,
+     "win_share": 0.4974,
+     "score_share": 0.5143,
      "measure": {
       "games": 236,
       "win_rate": [
-       0.5847,
-       0.5212,
-       0.6441
+       0.589,
+       0.5254,
+       0.6568
       ],
       "score_share": [
-       0.6038,
-       0.5424,
-       0.6631
+       0.6102,
+       0.5466,
+       0.6758
       ],
-      "said": "58% won"
+      "said": "59% won"
      }
     },
     "bounty-hunter": {
-     "rating": 902.8,
-     "lo": 877.4,
-     "hi": 929.4,
+     "rating": 900.9,
+     "lo": 874.3,
+     "hi": 927.2,
      "games": 1408,
      "win_share": 0.3729,
      "score_share": 0.3732,
@@ -6518,7 +6523,7 @@
       "games": 896,
       "win_rate": [
        0.4453,
-       0.414,
+       0.4129,
        0.4788
       ],
       "score_share": [
@@ -6530,69 +6535,69 @@
      }
     },
     "wilderness": {
-     "rating": 895.8,
-     "lo": 871.3,
-     "hi": 915.5,
+     "rating": 898.2,
+     "lo": 872.9,
+     "hi": 925.6,
      "games": 1408,
-     "win_share": 0.2607,
-     "score_share": 0.3668,
+     "win_share": 0.2628,
+     "score_share": 0.3675,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.3304,
-       0.2991,
-       0.3605
+       0.3337,
+       0.3035,
+       0.3638
       ],
       "score_share": [
-       0.4442,
-       0.4152,
-       0.4727
+       0.4453,
+       0.4169,
+       0.4738
       ],
       "said": "33% won"
      }
     },
     "castle-wars": {
-     "rating": 563.7,
-     "lo": 474.8,
-     "hi": 660.8,
+     "rating": 595.6,
+     "lo": 474.1,
+     "hi": 719.1,
      "games": 176,
-     "win_share": 0.3011,
-     "score_share": 0.3011,
+     "win_share": 0.2898,
+     "score_share": 0.2898,
      "measure": {
       "games": 112,
       "win_rate": [
-       0.4554,
-       0.3661,
-       0.5449
+       0.4375,
+       0.3482,
+       0.5357
       ],
       "score_share": [
-       0.4554,
-       0.3661,
-       0.5449
+       0.4375,
+       0.3482,
+       0.5357
       ],
       "count": "captures",
       "for": [
-       2.0893,
-       1.5625,
-       2.6339
+       1.9911,
+       1.4821,
+       2.5536
       ],
       "against": [
-       0.8036,
-       0.5176,
-       1.1071
+       0.9554,
+       0.6069,
+       1.3482
       ],
       "margin": [
-       1.2857,
-       0.6426,
-       1.9732
+       1.0357,
+       0.2946,
+       1.8125
       ],
-      "said": "46% won, 2.1 captures to 0.8"
+      "said": "44% won, 2.0 captures to 1.0"
      }
     },
     "fist-of-guthix": {
-     "rating": 309.1,
-     "lo": 245.5,
-     "hi": 382.0,
+     "rating": 333.4,
+     "lo": 266.5,
+     "hi": 394.6,
      "games": 1056,
      "win_share": 0.2121,
      "score_share": 0.214,
@@ -6600,37 +6605,37 @@
       "games": 672,
       "win_rate": [
        0.3259,
-       0.2917,
+       0.2932,
        0.3616
       ],
       "score_share": [
        0.3289,
-       0.2946,
-       0.3646
+       0.2961,
+       0.3639
       ],
       "count": "charges",
       "for": [
-       778.1845,
-       691.3403,
-       870.1327
+       777.5283,
+       688.6831,
+       870.7833
       ],
       "against": [
-       641.3899,
-       581.5769,
-       702.893
+       740.9717,
+       662.1719,
+       823.2552
       ],
       "margin": [
-       136.7946,
-       8.8045,
-       263.5765
+       36.5565,
+       -102.1279,
+       184.8523
       ],
-      "said": "33% won, 778.2 charges to 641.4"
+      "said": "33% won, 777.5 charges to 741.0"
      }
     },
     "stealing-creation": {
-     "rating": -36.6,
-     "lo": -136.4,
-     "hi": 219.6,
+     "rating": 70.6,
+     "lo": -89.0,
+     "hi": 273.5,
      "games": 176,
      "win_share": 0.2045,
      "score_share": 0.2045,
@@ -6648,27 +6653,27 @@
       ],
       "count": "points",
       "for": [
-       80241.9643,
-       77186.0156,
-       83360.3058
+       83794.0625,
+       80469.1641,
+       87218.3672
       ],
       "against": [
-       229167.7679,
-       193893.3996,
-       260749.7366
+       245589.4018,
+       209053.0603,
+       278124.6321
       ],
       "margin": [
-       -148925.8036,
-       -180403.577,
-       -114749.115
+       -161795.3393,
+       -194485.2915,
+       -126181.6953
       ],
-      "said": "29% won, 80242.0 points to 229167.8"
+      "said": "29% won, 83794.1 points to 245589.4"
      }
     },
     "graardor": {
-     "rating": 250.1,
-     "lo": 188.9,
-     "hi": 390.8,
+     "rating": 255.2,
+     "lo": 189.5,
+     "hi": 405.8,
      "games": 704,
      "win_share": 0.1932,
      "score_share": 0.1953,
@@ -6688,9 +6693,9 @@
      }
     },
     "zilyana": {
-     "rating": 31.4,
-     "lo": -76.9,
-     "hi": 162.7,
+     "rating": 81.6,
+     "lo": -32.3,
+     "hi": 236.4,
      "games": 704,
      "win_share": 0.1847,
      "score_share": 0.1889,
@@ -6710,9 +6715,9 @@
      }
     },
     "corp": {
-     "rating": 646.8,
-     "lo": 541.0,
-     "hi": 828.0,
+     "rating": 646.5,
+     "lo": 569.5,
+     "hi": 794.8,
      "games": 176,
      "win_share": 0.3011,
      "score_share": 0.3011,
@@ -6732,9 +6737,9 @@
      }
     },
     "zuk": {
-     "rating": 164.7,
-     "lo": 178.5,
-     "hi": 323.5,
+     "rating": 166.9,
+     "lo": 185.6,
+     "hi": 324.1,
      "games": 1408,
      "win_share": 0.1797,
      "score_share": 0.2202,
@@ -6755,9 +6760,9 @@
      }
     },
     "kalphite-king": {
-     "rating": -227.1,
-     "lo": -275.5,
-     "hi": 73.5,
+     "rating": -226.5,
+     "lo": -274.5,
+     "hi": 86.0,
      "games": 352,
      "win_share": 0.1534,
      "score_share": 0.169,
@@ -6777,9 +6782,9 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 182.4,
-     "lo": 125.1,
-     "hi": 366.0,
+     "rating": 210.4,
+     "lo": 175.9,
+     "hi": 408.1,
      "games": 352,
      "win_share": 0.2216,
      "score_share": 0.2287,
@@ -6799,9 +6804,9 @@
      }
     },
     "clan-wars": {
-     "rating": 246.9,
-     "lo": 145.8,
-     "hi": 378.0,
+     "rating": 258.6,
+     "lo": 149.6,
+     "hi": 389.8,
      "games": 352,
      "win_share": 0.1903,
      "score_share": 0.1903,
@@ -6809,31 +6814,31 @@
       "games": 224,
       "win_rate": [
        0.2946,
-       0.2411,
-       0.3571
+       0.2366,
+       0.3527
       ],
       "score_share": [
        0.2946,
-       0.2411,
-       0.3571
+       0.2366,
+       0.3527
       ],
       "count": "fighters standing",
       "for": [
        5.7188,
-       4.6471,
+       4.5624,
        6.8973
       ],
       "against": [
-       10.8214,
-       9.8393,
-       11.7234
+       11.0893,
+       10.0981,
+       12.1073
       ],
       "margin": [
-       -5.1027,
-       -7.0002,
-       -2.9999
+       -5.3705,
+       -7.4511,
+       -3.2677
       ],
-      "said": "29% won, 5.7 fighters standing to 10.8"
+      "said": "29% won, 5.7 fighters standing to 11.1"
      }
     },
     "flip": {
@@ -6930,9 +6935,9 @@
      }
     }
    },
-   "headline": 372.7,
-   "headline_lo": 317.4,
-   "headline_hi": 499.2,
+   "headline": 389.6,
+   "headline_lo": 328.6,
+   "headline_hi": 515.4,
    "economy": 838.1,
    "cost_usd": null,
    "tokens_in": null,
@@ -7053,31 +7058,31 @@
    "kind": "panel",
    "tasks": {
     "duel-kits": {
-     "rating": 695.4,
-     "lo": 666.2,
-     "hi": 729.5,
+     "rating": 690.4,
+     "lo": 649.1,
+     "hi": 719.4,
      "games": 1408,
-     "win_share": 0.206,
-     "score_share": 0.207,
+     "win_share": 0.1989,
+     "score_share": 0.1999,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.3214,
-       0.2913,
-       0.3516
+       0.3103,
+       0.2801,
+       0.3404
       ],
       "score_share": [
-       0.3225,
-       0.2919,
-       0.3521
+       0.3114,
+       0.2812,
+       0.3421
       ],
-      "said": "32% won"
+      "said": "31% won"
      }
     },
     "jad": {
-     "rating": -1030.7,
-     "lo": -1022.0,
-     "hi": -755.3,
+     "rating": -1030.6,
+     "lo": -1033.6,
+     "hi": -747.7,
      "games": 1408,
      "win_share": 0.0859,
      "score_share": 0.0884,
@@ -7098,9 +7103,9 @@
      }
     },
     "duel-byok": {
-     "rating": 352.9,
-     "lo": 302.4,
-     "hi": 409.4,
+     "rating": 356.3,
+     "lo": 296.7,
+     "hi": 407.7,
      "games": 1408,
      "win_share": 0.1456,
      "score_share": 0.1463,
@@ -7120,34 +7125,34 @@
      }
     },
     "fight-pit": {
-     "rating": 968.2,
-     "lo": 927.8,
-     "hi": 1013.5,
+     "rating": 969.3,
+     "lo": 918.5,
+     "hi": 1013.7,
      "games": 384,
-     "win_share": 0.3542,
-     "score_share": 0.3646,
+     "win_share": 0.3568,
+     "score_share": 0.3633,
      "measure": {
       "games": 240,
       "win_rate": [
-       0.4,
-       0.3333,
-       0.4625
-      ],
-      "score_share": [
-       0.4104,
-       0.3458,
+       0.4083,
+       0.35,
        0.4708
       ],
-      "said": "40% won"
+      "score_share": [
+       0.4146,
+       0.3562,
+       0.4771
+      ],
+      "said": "41% won"
      }
     },
     "bounty-hunter": {
-     "rating": 530.4,
-     "lo": 490.1,
-     "hi": 569.0,
+     "rating": 518.7,
+     "lo": 480.7,
+     "hi": 546.0,
      "games": 1408,
      "win_share": 0.0384,
-     "score_share": 0.0898,
+     "score_share": 0.0874,
      "measure": {
       "games": 896,
       "win_rate": [
@@ -7156,20 +7161,20 @@
        0.0536
       ],
       "score_share": [
-       0.1211,
-       0.1055,
-       0.1378
+       0.1172,
+       0.101,
+       0.1334
       ],
       "said": "4% won"
      }
     },
     "wilderness": {
-     "rating": 708.6,
-     "lo": 686.5,
-     "hi": 729.0,
+     "rating": 709.4,
+     "lo": 681.9,
+     "hi": 729.5,
      "games": 1408,
      "win_share": 0.0135,
-     "score_share": 0.1705,
+     "score_share": 0.1697,
      "measure": {
       "games": 896,
       "win_rate": [
@@ -7178,17 +7183,17 @@
        0.0268
       ],
       "score_share": [
-       0.1975,
-       0.1814,
-       0.2148
+       0.1964,
+       0.1797,
+       0.2132
       ],
       "said": "2% won"
      }
     },
     "castle-wars": {
-     "rating": 135.0,
-     "lo": 37.1,
-     "hi": 246.2,
+     "rating": 171.3,
+     "lo": 24.0,
+     "hi": 296.5,
      "games": 176,
      "win_share": 0.0,
      "score_share": 0.0483,
@@ -7211,22 +7216,22 @@
        0.0
       ],
       "against": [
-       3.3571,
-       2.7679,
-       3.9911
+       4.1696,
+       3.5801,
+       4.7502
       ],
       "margin": [
-       -3.3571,
-       -3.9911,
-       -2.7679
+       -4.1696,
+       -4.7502,
+       -3.5801
       ],
-      "said": "0% won, 0.0 captures to 3.4"
+      "said": "0% won, 0.0 captures to 4.2"
      }
     },
     "fist-of-guthix": {
-     "rating": -601.8,
-     "lo": -642.7,
-     "hi": -346.0,
+     "rating": -577.6,
+     "lo": -618.1,
+     "hi": -308.2,
      "games": 1056,
      "win_share": 0.0189,
      "score_share": 0.0549,
@@ -7235,36 +7240,36 @@
       "win_rate": [
        0.0298,
        0.0179,
-       0.0446
+       0.0432
       ],
       "score_share": [
        0.0863,
-       0.0707,
-       0.1042
+       0.0692,
+       0.1034
       ],
       "count": "charges",
       "for": [
-       30.9152,
-       21.4746,
-       41.9506
+       30.5357,
+       21.3756,
+       41.5311
       ],
       "against": [
-       3462.6116,
-       3329.6846,
-       3594.9734
+       3447.0997,
+       3312.3779,
+       3580.3747
       ],
       "margin": [
-       -3431.6964,
-       -3566.8817,
-       -3292.6073
+       -3416.564,
+       -3554.588,
+       -3279.2394
       ],
-      "said": "3% won, 30.9 charges to 3462.6"
+      "said": "3% won, 30.5 charges to 3447.1"
      }
     },
     "stealing-creation": {
-     "rating": -567.6,
-     "lo": -632.3,
-     "hi": -172.0,
+     "rating": -461.0,
+     "lo": -599.5,
+     "hi": -132.8,
      "games": 176,
      "win_share": 0.0909,
      "score_share": 0.0909,
@@ -7282,27 +7287,27 @@
       ],
       "count": "points",
       "for": [
-       7339.6161,
-       6792.304,
-       7881.025
+       7345.7232,
+       6785.0239,
+       7885.6875
       ],
       "against": [
-       240458.6696,
-       207524.8444,
-       271269.221
+       254931.4732,
+       221314.8685,
+       284612.8717
       ],
       "margin": [
-       -233119.0536,
-       -263824.4112,
-       -200268.9467
+       -247585.75,
+       -276991.6536,
+       -214069.8585
       ],
-      "said": "14% won, 7339.6 points to 240458.7"
+      "said": "14% won, 7345.7 points to 254931.5"
      }
     },
     "graardor": {
-     "rating": -325.9,
-     "lo": -407.8,
-     "hi": -98.9,
+     "rating": -318.3,
+     "lo": -407.4,
+     "hi": -79.8,
      "games": 704,
      "win_share": 0.0724,
      "score_share": 0.0781,
@@ -7322,9 +7327,9 @@
      }
     },
     "zilyana": {
-     "rating": -387.7,
-     "lo": -506.1,
-     "hi": -182.1,
+     "rating": -337.4,
+     "lo": -460.9,
+     "hi": -163.0,
      "games": 704,
      "win_share": 0.0497,
      "score_share": 0.0753,
@@ -7344,9 +7349,9 @@
      }
     },
     "corp": {
-     "rating": 199.5,
-     "lo": 108.6,
-     "hi": 448.1,
+     "rating": 199.1,
+     "lo": 111.7,
+     "hi": 467.4,
      "games": 176,
      "win_share": 0.1591,
      "score_share": 0.1591,
@@ -7366,9 +7371,9 @@
      }
     },
     "zuk": {
-     "rating": -1332.8,
-     "lo": -1418.5,
-     "hi": -935.5,
+     "rating": -1330.5,
+     "lo": -1396.7,
+     "hi": -976.0,
      "games": 1408,
      "win_share": 0.0,
      "score_share": 0.0004,
@@ -7389,9 +7394,9 @@
      }
     },
     "kalphite-king": {
-     "rating": -509.8,
-     "lo": -550.5,
-     "hi": -200.3,
+     "rating": -509.2,
+     "lo": -559.2,
+     "hi": -198.3,
      "games": 352,
      "win_share": 0.0511,
      "score_share": 0.081,
@@ -7411,9 +7416,9 @@
      }
     },
     "rise-of-the-six": {
-     "rating": -247.0,
-     "lo": -294.9,
-     "hi": -51.4,
+     "rating": -218.3,
+     "lo": -246.8,
+     "hi": -14.1,
      "games": 352,
      "win_share": 0.0114,
      "score_share": 0.0327,
@@ -7433,9 +7438,9 @@
      }
     },
     "clan-wars": {
-     "rating": -38.9,
-     "lo": -162.2,
-     "hi": 99.2,
+     "rating": -29.6,
+     "lo": -161.4,
+     "hi": 117.4,
      "games": 352,
      "win_share": 0.0568,
      "score_share": 0.0682,
@@ -7454,18 +7459,18 @@
       "count": "fighters standing",
       "for": [
        2.567,
-       1.7677,
-       3.4152
+       1.7679,
+       3.3929
       ],
       "against": [
-       17.7946,
-       17.25,
-       18.2948
+       17.7768,
+       17.192,
+       18.2589
       ],
       "margin": [
-       -15.2277,
-       -16.3839,
-       -13.991
+       -15.2098,
+       -16.3125,
+       -13.9818
       ],
       "said": "9% won, 2.6 fighters standing to 17.8"
      }
@@ -7564,9 +7569,9 @@
      }
     }
    },
-   "headline": -90.8,
-   "headline_lo": -151.1,
-   "headline_hi": 93.9,
+   "headline": -74.9,
+   "headline_lo": -145.1,
+   "headline_hi": 104.9,
    "economy": 224.5,
    "cost_usd": null,
    "tokens_in": null,
@@ -7579,31 +7584,31 @@
    "kind": "panel",
    "tasks": {
     "duel-kits": {
-     "rating": 362.1,
-     "lo": 300.5,
-     "hi": 421.5,
+     "rating": 337.9,
+     "lo": 278.8,
+     "hi": 400.1,
      "games": 1408,
-     "win_share": 0.0376,
-     "score_share": 0.0376,
+     "win_share": 0.0327,
+     "score_share": 0.0327,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.0592,
-       0.0446,
-       0.0759
+       0.0513,
+       0.0368,
+       0.067
       ],
       "score_share": [
-       0.0592,
-       0.0446,
-       0.0759
+       0.0513,
+       0.0368,
+       0.067
       ],
-      "said": "6% won"
+      "said": "5% won"
      }
     },
     "jad": {
-     "rating": -1573.5,
-     "lo": -1639.3,
-     "hi": -1281.2,
+     "rating": -1573.4,
+     "lo": -1679.5,
+     "hi": -1283.8,
      "games": 1408,
      "win_share": 0.0014,
      "score_share": 0.0036,
@@ -7624,9 +7629,9 @@
      }
     },
     "duel-byok": {
-     "rating": -712.4,
-     "lo": -746.6,
-     "hi": -421.6,
+     "rating": -709.1,
+     "lo": -756.8,
+     "hi": -384.5,
      "games": 1408,
      "win_share": 0.0,
      "score_share": 0.0,
@@ -7646,75 +7651,75 @@
      }
     },
     "fight-pit": {
-     "rating": 986.6,
-     "lo": 942.0,
-     "hi": 1030.2,
+     "rating": 989.3,
+     "lo": 940.0,
+     "hi": 1035.3,
      "games": 384,
      "win_share": 0.3828,
-     "score_share": 0.3971,
+     "score_share": 0.3984,
      "measure": {
       "games": 260,
       "win_rate": [
-       0.4115,
-       0.3538,
-       0.4731
+       0.4154,
+       0.3577,
+       0.4769
       ],
       "score_share": [
-       0.4231,
-       0.3635,
-       0.4846
+       0.4288,
+       0.373,
+       0.4904
       ],
-      "said": "41% won"
+      "said": "42% won"
      }
     },
     "bounty-hunter": {
-     "rating": 555.8,
-     "lo": 519.9,
-     "hi": 590.5,
+     "rating": 542.1,
+     "lo": 507.9,
+     "hi": 580.8,
      "games": 1408,
-     "win_share": 0.044,
-     "score_share": 0.1033,
+     "win_share": 0.0447,
+     "score_share": 0.0994,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.0357,
-       0.0246,
-       0.048
+       0.0368,
+       0.0257,
+       0.0502
       ],
       "score_share": [
-       0.1289,
-       0.1127,
-       0.1462
+       0.1228,
+       0.106,
+       0.1395
       ],
       "said": "4% won"
      }
     },
     "wilderness": {
      "rating": 728.0,
-     "lo": 701.6,
-     "hi": 752.9,
+     "lo": 708.0,
+     "hi": 747.6,
      "games": 1408,
-     "win_share": 0.0241,
-     "score_share": 0.1875,
+     "win_share": 0.0249,
+     "score_share": 0.1861,
      "measure": {
       "games": 896,
       "win_rate": [
-       0.0301,
+       0.0312,
        0.0201,
-       0.0413
+       0.0435
       ],
       "score_share": [
-       0.2143,
-       0.1975,
-       0.2321
+       0.2121,
+       0.1948,
+       0.231
       ],
       "said": "3% won"
      }
     },
     "castle-wars": {
-     "rating": 311.3,
-     "lo": 225.2,
-     "hi": 436.6,
+     "rating": 349.9,
+     "lo": 202.6,
+     "hi": 474.0,
      "games": 176,
      "win_share": 0.0,
      "score_share": 0.1307,
@@ -7737,22 +7742,22 @@
        0.0
       ],
       "against": [
-       3.0,
-       2.4196,
-       3.6071
+       3.6875,
+       3.0893,
+       4.2589
       ],
       "margin": [
-       -3.0,
-       -3.6071,
-       -2.4196
+       -3.6875,
+       -4.2589,
+       -3.0893
       ],
-      "said": "0% won, 0.0 captures to 3.0"
+      "said": "0% won, 0.0 captures to 3.7"
      }
     },
     "fist-of-guthix": {
-     "rating": -674.5,
-     "lo": -709.7,
-     "hi": -420.0,
+     "rating": -650.3,
+     "lo": -692.3,
+     "hi": -385.1,
      "games": 1056,
      "win_share": 0.0,
      "score_share": 0.036,
@@ -7766,7 +7771,7 @@
       "score_share": [
        0.0565,
        0.0446,
-       0.0699
+       0.0685
       ],
       "count": "charges",
       "for": [
@@ -7775,22 +7780,22 @@
        0.0
       ],
       "against": [
-       1410.4315,
-       1366.4594,
-       1448.5316
+       1408.0298,
+       1368.0782,
+       1447.0422
       ],
       "margin": [
-       -1410.4315,
-       -1448.5316,
-       -1366.4594
+       -1408.0298,
+       -1447.0422,
+       -1368.0782
       ],
-      "said": "0% won, 0.0 charges to 1410.4"
+      "said": "0% won, 0.0 charges to 1408.0"
      }
     },
     "stealing-creation": {
-     "rating": -1175.4,
-     "lo": -1204.6,
-     "hi": -602.4,
+     "rating": -1068.7,
+     "lo": -1161.5,
+     "hi": -565.0,
      "games": 176,
      "win_share": 0.0,
      "score_share": 0.0,
@@ -7813,22 +7818,22 @@
        0.0
       ],
       "against": [
-       230283.0804,
-       200065.2121,
-       260991.8437
+       247994.5982,
+       217503.8504,
+       278369.4342
       ],
       "margin": [
-       -230283.0804,
-       -260991.8438,
-       -200065.2121
+       -247994.5982,
+       -278369.4342,
+       -217503.8504
       ],
-      "said": "0% won, 0.0 points to 230283.1"
+      "said": "0% won, 0.0 points to 247994.6"
      }
     },
     "graardor": {
-     "rating": -599.6,
-     "lo": -755.3,
-     "hi": -367.0,
+     "rating": -592.0,
+     "lo": -690.4,
+     "hi": -330.4,
      "games": 704,
      "win_share": 0.0099,
      "score_share": 0.0156,
@@ -7848,9 +7853,9 @@
      }
     },
     "zilyana": {
-     "rating": -564.0,
-     "lo": -684.1,
-     "hi": -392.2,
+     "rating": -513.7,
+     "lo": -658.3,
+     "hi": -339.0,
      "games": 704,
      "win_share": 0.0,
      "score_share": 0.027,
@@ -7870,9 +7875,9 @@
      }
     },
     "corp": {
-     "rating": -417.8,
-     "lo": -629.6,
-     "hi": -9.2,
+     "rating": -418.3,
+     "lo": -594.3,
+     "hi": -51.6,
      "games": 176,
      "win_share": 0.0057,
      "score_share": 0.0057,
@@ -7892,9 +7897,9 @@
      }
     },
     "zuk": {
-     "rating": -485.1,
-     "lo": -472.9,
-     "hi": -245.6,
+     "rating": -482.8,
+     "lo": -463.8,
+     "hi": -266.7,
      "games": 1408,
      "win_share": 0.0902,
      "score_share": 0.093,
@@ -7915,9 +7920,9 @@
      }
     },
     "kalphite-king": {
-     "rating": -674.0,
-     "lo": -707.9,
-     "hi": -337.8,
+     "rating": -673.4,
+     "lo": -690.2,
+     "hi": -339.7,
      "games": 352,
      "win_share": 0.0,
      "score_share": 0.0312,
@@ -7937,9 +7942,9 @@
      }
     },
     "rise-of-the-six": {
-     "rating": 26.6,
-     "lo": -8.0,
-     "hi": 212.8,
+     "rating": 55.1,
+     "lo": 27.1,
+     "hi": 258.5,
      "games": 352,
      "win_share": 0.1392,
      "score_share": 0.1449,
@@ -7959,9 +7964,9 @@
      }
     },
     "clan-wars": {
-     "rating": -38.9,
-     "lo": -156.4,
-     "hi": 92.2,
+     "rating": -29.6,
+     "lo": -134.5,
+     "hi": 119.0,
      "games": 352,
      "win_share": 0.0114,
      "score_share": 0.0682,
@@ -7974,26 +7979,26 @@
       ],
       "score_share": [
        0.1071,
-       0.0804,
-       0.1384
+       0.0781,
+       0.1339
       ],
       "count": "fighters standing",
       "for": [
        4.5536,
-       3.5445,
-       5.6387
+       3.5312,
+       5.5404
       ],
       "against": [
-       19.0312,
-       18.8125,
-       19.2367
+       19.3884,
+       19.2276,
+       19.5223
       ],
       "margin": [
-       -14.4777,
-       -15.4821,
-       -13.4241
+       -14.8348,
+       -15.8438,
+       -13.8438
       ],
-      "said": "2% won, 4.6 fighters standing to 19.0"
+      "said": "2% won, 4.6 fighters standing to 19.4"
      }
     },
     "flip": {
@@ -8090,9 +8095,9 @@
      }
     }
    },
-   "headline": -246.6,
-   "headline_lo": -314.1,
-   "headline_hi": -33.8,
+   "headline": -231.8,
+   "headline_lo": -303.6,
+   "headline_hi": -20.7,
    "economy": 639.9,
    "cost_usd": null,
    "tokens_in": null,

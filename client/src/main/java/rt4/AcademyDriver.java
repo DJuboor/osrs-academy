@@ -26,6 +26,8 @@ import java.net.Socket;
  *   press x y | hold x y | release x y   a drag in steps: the left button pressed, moved held, let go
  *   shot <path.png>        the game canvas's next finished frame
  *   screen <path.png>      the next finished frame as the canvas on screen shows it (Stretched Mode enlarged; software)
+ *   picture scene|bank <path.png>   the character in plain sight with nothing written over the world, or its open bank's
+ *                          window (AcademyPicture); "err <why>" when there is no such view
  *   wclick x y             a click at window x y on the Swing component there (plugin panels)
  *   wmove x y              the mouse onto the Swing component at window x y: its hover, and its tooltip for the next wshot
  *   wtype x y <text>       type the rest of the line into the Swing component at window x y (a panel's text box)
@@ -317,6 +319,14 @@ public final class AcademyDriver {
 				img.setRGB(0, 0, w, h, px, 0, fb.width);
 				javax.imageio.ImageIO.write(img, "png", new File(a[1]));
 				return "ok " + w + "x" + h;
+			}
+			case "picture": { // the camera's (deploy/camera.py): AcademyPicture
+				BufferedImage img = AcademyPicture.take(a[1], a[1].equals("bank") ? 8_000 : 20_000);
+				if (img == null) {
+					return "err " + AcademyPicture.why();
+				}
+				javax.imageio.ImageIO.write(img, "png", new File(a[2]));
+				return "ok " + img.getWidth() + "x" + img.getHeight();
 			}
 			case "screen": { // the next finished frame as the canvas on screen shows it (software)
 				if (GlRenderer.enabled) {

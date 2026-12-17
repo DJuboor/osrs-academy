@@ -528,6 +528,11 @@ public abstract class MovementPulse extends Pulse {
         return mover;
     }
 
+    // academy: see checkAllowMovement(): the tile a target on its way to the player was last seen on, and for how many looks
+    private static final int WAIT_TICKS = 3;
+    private Location waitedAt = null;
+    private int waited = 0;
+
     private boolean checkAllowMovement() {
         boolean canMove = true;
         if (destination instanceof Entity) {
@@ -541,6 +546,15 @@ public abstract class MovementPulse extends Pulse {
                     Point pathElement = npcPath.peek();
                     if (pathElement.getX() == l.getX() && pathElement.getY() == l.getY())
                         canMove = true;
+                }
+                // academy: nor is a target waited for that has a path and gets nowhere on it (another monster in its way: the
+                // Fight Cave's do not walk over each other, and never give a fight up): the player stood out of reach until
+                // the attack timed out. Not in a stepped world: the kernel (research/rl/kernel) plays the wait
+                if (mover instanceof Player && !platform.rl.Lockstep.getOn() && l.equals(waitedAt)) {
+                    if (++waited >= WAIT_TICKS) canMove = true;
+                } else {
+                    waitedAt = l;
+                    waited = 0;
                 }
             }
         }

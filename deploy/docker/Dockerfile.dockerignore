@@ -19,7 +19,9 @@ residents.yaml
 /data
 /config
 /db
-client
+client/*
+# but its sprites, the camera's
+!client/sprites
 research
 # but the RL releases' versions the website names checkpoints by, and the Bench's models list (the Traces panel's chips)
 !research/rl

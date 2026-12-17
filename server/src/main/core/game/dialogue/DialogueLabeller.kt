@@ -85,6 +85,9 @@ abstract class DialogueLabeller : DialogueFile() {
     /** Implement this function instead of overriding handle. */
     abstract fun addConversation()
 
+    /** Who is spoken to; a book, a crate or a warning opens with nobody, and its [exec] and conditions still run. */
+    private fun speaker(): NPC = npc ?: NPC(0)
+
     /** Helper functions to create an individual stage for each of the dialogue stages. */
     private fun assignIndividualStage(unclosable: Boolean = false, callback: () -> Component?) {
         if (startingStage == null) { startingStage = 0 }
@@ -141,13 +144,13 @@ abstract class DialogueLabeller : DialogueFile() {
     fun exec(callback: (player: Player, npc: NPC) -> Unit) {
         if (startingStage == null) { startingStage = 0 }
         if (stage == dialogueCounter && jumpTo == null) {
-            callback(player!!, npc!!)
+            callback(player!!, speaker())
         }
     }
 
     /** Manual stage. For custom creation of an individual stage. Must call interpreter in some form. **/
     fun manual(unclosable: Boolean = false, callback: (player: Player, npc: NPC) -> Component?) {
-        assignIndividualStage(unclosable) { return@assignIndividualStage callback(player!!, npc!!) }
+        assignIndividualStage(unclosable) { return@assignIndividualStage callback(player!!, speaker()) }
     }
 
     /** Dialogue player/playerl. Shows player chathead with text. **/
@@ -204,7 +207,7 @@ abstract class DialogueLabeller : DialogueFile() {
         // Filter out options that aren't shown.
         // Stage Part 1: Options List Dialogue
         assignIndividualStage(unclosable) {
-            filteredOptions = options.filter{ if (it.optionIf != null) { it.optionIf.invoke(player!!, npc!!) } else { true } }
+            filteredOptions = options.filter{ if (it.optionIf != null) { it.optionIf.invoke(player!!, speaker()) } else { true } }
             if (filteredOptions.size == 1) { // If there is only one option left, jump to that option.
                 jumpTo = labelStageMap[filteredOptions[0].goto]
                 return@assignIndividualStage null

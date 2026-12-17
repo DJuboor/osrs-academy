@@ -12,6 +12,7 @@ import { MapViewer } from "../mapviewer/MapViewer";
 import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
 import { getMapSquareId } from "../rs/map/MapFileIndex";
 import { Entity } from "./Entity";
+import { castlePlace, liveCastle, Sheet } from "./Game";
 import { MotionTypes, Mover, Projectile } from "./Motion";
 import { Look, PlayerDraw, Players } from "./Players";
 import { clientFov, Frame, Shot } from "./Replay";
@@ -251,6 +252,14 @@ export class LiveMap {
     /** A player's shown name: its row's, else its key as the game titles names (one past the feed's cap has no row). */
     nameOf(key: string): string {
         return this.rows.get(key)?.name || key.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    }
+
+    /** The game the camera looks at, as far as the feed says: a Castle Wars game's players, those drawn where they stand and
+     *  the rest (the tunnels are far from the field) where the roster last had them. */
+    game(): Sheet | undefined {
+        const [x, z] = this.lookAt();
+        if (castlePlace(Math.floor(x), Math.floor(z)) === undefined) return undefined;
+        return liveCastle(this.roster.map(([n, rx, ry, rz]) => ({ n, x: rx, y: ry, z: rz, ...this.ents.get(n)?.e, look: this.rows.get(n)?.look })));
     }
 
     /** The area a poll asks for: as far as the camera draws, within reason. */

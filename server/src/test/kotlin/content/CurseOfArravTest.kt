@@ -57,6 +57,22 @@ class CurseOfArravTest {
         through(p)
     }
 
+    @Test
+    fun ali_ends_the_quest_for_a_player_who_walked_off_after_handing_him_the_heart() {
+        TestUtils.getMockPlayer("arrav-heart").use { p ->
+            stage(p, CurseOfArrav.HEART)
+            p.inventory.add(core.game.node.item.Item(I.HEART_JAR))
+            val ali = core.game.node.entity.npc.NPC(I.ALI_NARDAH)
+            assertTrue(ArravTalk.answer(p, ali))
+            repeat(60) { if (p.inventory.containsAtLeastOneItem(I.HEART_JAR) && p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 2) }
+            assertFalse(p.inventory.containsAtLeastOneItem(I.HEART_JAR))
+            p.dialogueInterpreter.close()
+            assertTrue(ArravTalk.answer(p, ali))
+            through(p)
+            assertEquals(100, p.questRepository.getStage(Quests.THE_CURSE_OF_ARRAV))
+        }
+    }
+
     private fun useOn(p: Player, used: Int, with: Int) {
         InteractionListeners.run(Item(used), p.inventory[p.inventory.getSlot(Item(with))], IntType.ITEM, p)
         TestUtils.advanceTicks(1, false)

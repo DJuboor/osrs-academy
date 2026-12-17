@@ -8,6 +8,7 @@ import content.item.EnchantJewelleryTabListener
 import content.item.FruitCuttingListener.Fruit
 import content.item.PoisonedWeaponListeners.PoisonSets
 import content.item.WaterSourceListener.WaterVessel
+import content.minigame.shadesofmortton.MorttonPyres
 import content.skill.construction.ClockmakersBenchPlugin.Craftable
 import content.skill.construction.Decoration
 import content.skill.construction.LecternPlugin.TeleTabButton
@@ -129,10 +130,14 @@ object Conversions {
         for (f in (Items.FLOWERS_2460..Items.FLOWERS_2476 step 2) + listOf(Items.MARIGOLDS_6010, Items.NASTURTIUMS_6012)) one(none, "imp repellent", Items.ANCHOVY_OIL_11264, f, to = Items.IMP_REPELLENT_11262, level = 1, ticks = 1)
         one(none, "impling jar", Items.IMP_REPELLENT_11262, Items.BUTTERFLY_JAR_10012, to = Items.IMPLING_JAR_11260, level = 1, ticks = 2)
         for ((empty, full) in listOf(4525 to 4522, 4535 to 4537, 4546 to 4548, 4700 to 4701)) one(none, "oil a lamp", empty, Items.SWAMP_TAR_1939, to = full, level = 1, ticks = 2 + TRIP / 14)
+        add(none, "slice a watermelon", listOf(Item(Items.WATERMELON_5982)), listOf(Item(Items.WATERMELON_SLICE_5984, 3)), 1, 1) // WatermelonSliceListener
+        one(none, "pull a toad's legs", Items.SWAMP_TOAD_2150, to = Items.TOADS_LEGS_2152, level = 1, ticks = 1) // SwampToadPlugin
         add(none, "plant mithril seeds", listOf(Item(Items.MITHRIL_SEEDS_299, 6006)), (Items.FLOWERS_2462..Items.FLOWERS_2472 step 2).map { Item(it, 898) } +
             listOf(Item(Items.FLOWERS_2460, 600), Item(Items.FLOWERS_2476, 12), Item(Items.FLOWERS_2474, 6)), 1, 3 * 6006) // MithrilSeedsListener's odds over 6,006 seeds
         one(none, "crystal key", Items.LOOP_HALF_OF_A_KEY_987, Items.TOOTH_HALF_OF_A_KEY_985, to = Items.CRYSTAL_KEY_989, level = 1, ticks = 1) // CrystalKeyCreateListener
         for (c in ChargedItem.values()) for ((more, less) in c.ids.toList().zipWithNext()) one(none, "use a charge of ${c.name}", more, to = less, level = 1, ticks = 5)
+        for (c in listOf(ChargedItem.AMULET_OF_GLORY, ChargedItem.SKILLS_NECKLACE, ChargedItem.COMBAT_BRACELET)) for (worn in c.ids.drop(1)) // HeroGuildPlugin: at no trip, a geyser titan does glories beside a bank
+            one(none, "recharge ${c.name}", worn, to = c.ids.first(), level = 1, ticks = 1)
         for ((tablet, jewels) in EnchantJewelleryTabListener().TAB_MAPPING) for ((from, to) in jewels) one(none, "enchant by tablet", tablet, from, to = to, level = 1, ticks = 2)
 
         // Crafting
@@ -160,6 +165,9 @@ object Conversions {
         for ((hilt, sword) in hilts) one(none, "godsword", blade, hilt, to = sword, level = 1, ticks = 1)
         for (b in BarbarianPotion.values()) for (fish in listOfNotNull(Items.CAVIAR_11326, Items.ROE_11324.takeIf { b.isBoth() })) // BarbarianMixListener
             one(Skills.HERBLORE, "barbarian ${b.name}", b.getItem(), fish, to = b.getProduct(), level = b.getLevel(), ticks = 1)
+
+        // MorttonPyres: sacred oil by the four-dose vial, four logs at a time
+        for (l in MorttonPyres.LOGS) add(Skills.FIREMAKING, "oil logs", listOf(Item(l.log, 4), Item(Items.SACRED_OIL4_3430, l.doses)), listOf(Item(l.pyreLog, 4)), l.level, 4)
 
         // Magic: a lectern's tablets, six ticks each, by a staff's elemental runes or bought ones; orbs at an obelisk; Plank Make
         for (t in TeleTabButton.values()) add(Skills.MAGIC, "tablet ${t.name}", t.requiredItems.toList().filter { it.id !in Items.FIRE_RUNE_554..Items.EARTH_RUNE_557 }, listOf(Item(t.tabItem.id)), t.level, 6)
