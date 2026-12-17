@@ -364,13 +364,12 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         val base = map.roomBase(layout.boss)
         val (fx, fy) = DungeonMap.turnSized(0, 7, 1, 1, rotation(far))
         // on the room's Strange wall nearest that spot: templates put it a tile either way of the middle
-        val strange = (0 until 16).flatMap { sx -> (0 until 16).map { sy -> sx to sy } }.filter { (sx, sy) ->
-            val l = base.transform(sx, sy, 0)
-            RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).any { it != null && it.isRenderable && it.location == l && it.name == "Strange wall" }
-        }.minByOrNull { (sx, sy) -> kotlin.math.abs(sx - fx) + kotlin.math.abs(sy - fy) }
-        val (x, y) = strange ?: (fx to fy)
-        val side = when { x == 0 -> Side.WEST; x == 15 -> Side.EAST; y == 0 -> Side.SOUTH; y == 15 -> Side.NORTH; else -> far }
-        SceneryBuilder.add(Scenery(loc(LADDER), base.transform(x, y, 0), 10, rotation(side)))
+        val strange = (0 until 16).flatMap { sx -> (0 until 16).map { sy -> base.transform(sx, sy, 0) } }.mapNotNull { l ->
+            RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).firstOrNull { it != null && it.isRenderable && it.location == l && it.name == "Strange wall" }
+        }.minByOrNull { kotlin.math.abs(it.location.x - base.x - fx) + kotlin.math.abs(it.location.y - base.y - fy) }
+        val (x, y) = strange?.let { it.location.x - base.x to it.location.y - base.y } ?: (fx to fy)
+        // turned as that wall is (the ladder is its model): half a turn from a door on the same side
+        SceneryBuilder.add(Scenery(loc(LADDER), base.transform(x, y, 0), 10, strange?.rotation ?: rotation(far.opposite)))
         // the journals fall on the tile before the ladder, a step towards the room's middle
         Journals.bossDrops(this, map.roomBase(layout.boss).transform(x + (7 - x).sign, y + (7 - y).sign, 0))
         players.forEach { sendMessage(it, "The boss is dead: a ladder out of the dungeon has appeared.") }
