@@ -374,7 +374,10 @@ The steps follow the player's actual state: each applies when its condition hold
           2714,
           10153,
           0
-        ]
+        ],
+        "varbit": {
+          "3545": 0
+        }
       },
       "target": {
         "loc": "loc/picture-wall",
@@ -386,7 +389,13 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Search"
       },
-      "puzzle": "olaf-wall"
+      "puzzle": "olaf-wall",
+      "expect": {
+        "varbit": {
+          "3545": 1
+        }
+      },
+      "repeat": 30
     },
     {
       "id": "barrels",
