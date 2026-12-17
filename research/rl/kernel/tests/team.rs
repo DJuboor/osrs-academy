@@ -530,3 +530,45 @@ fn a_fallen_seats_wait_ends_with_its_fight() {
         assert!(ended[i].is_some_and(|e| e <= gone + 1), "seat {i}'s wait ends with its fight ({ended:?})");
     }
 }
+
+/// A seat back from the bank counts the boss's fall from where he stands as it comes in (Boss.settle reads his hitpoints
+/// again then): what the team dealt while it was out is not its first step's.
+#[test]
+fn a_seat_back_from_the_bank_counts_from_the_fight_it_finds() {
+    use rs_kernel::seat::{Cfg, Kernel, Legs, BOSSES, FIGHT, TEAM_MASKS};
+    let legs = Some(Legs { inbound: 20, kits: 1, ..Legs::default() });
+    for boss in [BOSSES.len(), BOSSES.len() + 1] {
+        let cfg = Cfg { mode: FIGHT, bosses: 1 << boss, legs, ..Cfg::default() };
+        let mut k = Kernel::new(4, 5, cfg, 1);
+        k.rooms(4);
+        let (mut rows, mut masks) = (vec![0f32; 4 * k.row()], vec![0i8; 4 * TEAM_MASKS]);
+        k.reset_to(&mut rows, &mut masks, |_, _| {});
+        let (mut restart, mut out_at, mut back) = (false, None, None);
+        for step in 0..60 {
+            let mut acts = vec![0i32; 4 * 12];
+            acts[12 + 9] = (step == 0) as i32; // seat 1 leaves
+            if restart {
+                acts[12] = -1;
+            }
+            if out_at.is_some_and(|s| step == s + 5) {
+                let f = k.parties[0].room.as_mut().and_then(|r| r.fight_mut()).expect("the party's fight");
+                f.mobs[0].hp -= 500; // the team's work meanwhile
+            }
+            let seen = std::sync::Mutex::new(([0f32; 4], false));
+            k.step_to(&acts, &mut rows, &mut masks, |i, o| {
+                let mut s = seen.lock().unwrap();
+                s.0[i] = o.info[0];
+                s.1 |= i == 1 && (o.terminated || o.truncated);
+            });
+            let (dealt, ended) = *seen.lock().unwrap();
+            restart = ended;
+            if ended && out_at.is_none() {
+                out_at = Some(step);
+            } else if out_at.is_some_and(|s| step > s + 5) && !k.eps[1].benched && back.is_none() {
+                back = Some(step);
+                assert_eq!(dealt[1], 0.0, "its first step in, {} of {boss}", step);
+            }
+        }
+        assert!(back.is_some(), "seat 1 came back in ({out_at:?})");
+    }
+}
