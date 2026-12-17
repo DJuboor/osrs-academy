@@ -70,9 +70,12 @@ def words(s: str | None, limit: int) -> str:
     return s if len(s) <= limit else s[:limit - 1].rstrip() + "…"
 
 
+QUOTED = re.compile(r"""(['"])(?:(?!\1).)*?(?:\b|\\n\s*)(?:class|def)\s+\w+.*?(?:\1|\Z)""", re.DOTALL)  # a quoted string with a class or a function in it
+
+
 def one_line(s: str, limit: int = CMD) -> str:
-    """A command's first line, trimmed; " …" where more followed (a script's body is never kept)."""
-    lines = s.strip().splitlines() or [""]
+    """A command's first line, trimmed; " …" where more followed (a script's body is never kept, nor one in quotes)."""
+    lines = QUOTED.sub("(code)", s.strip()).splitlines() or [""]
     first, more = lines[0], len(lines) > 1
     if "<<" in first:
         first, more = first.split("<<")[0].rstrip() + " <<…", False

@@ -1,7 +1,7 @@
 """A Bench session to read (rs_rl.benchtrace): its transcript short, the bot's code never in it, no secret either."""
 import json
 
-from rs_rl.benchtrace import scrubbed, transcript
+from rs_rl.benchtrace import one_line, scrubbed, transcript
 
 YARDSTICK = ('rated 813 (780-850) on 128 public seeds, the baseline at 1000; measured 21% completed (the baseline 59% completed)\n'
              '{\n "rating": 812.7,\n "against_baseline": {"won": 29}\n}\n\n[stdout]\nrated 813 ...')
@@ -66,6 +66,14 @@ def test_the_bot_and_what_it_imports_show_only_as_written_published_at_season_en
     assert lines[1:4] == ["wrote bot.py (v1), published at season end", "wrote helper.py, published at season end", "wrote trace.py"]
     assert lines[-1] == "wrote bot.py (v2), published at season end"
     assert "(code)" in got["rows"][2]["text"]
+
+
+def test_a_bot_written_in_a_quoted_string_is_left_out():
+    # Given a bot put in a file by a shell function's printf, whole and cut off, and a one-liner with no bot in it
+    cmd = "cd /app/work; mk() { NAME=$1; printf 'import m\\nclass Bot(m.Bot):\\n    wait = 7\\n' > $NAME.py; }; mk a"
+    assert one_line(cmd) == "cd /app/work; mk() { NAME=$1; printf (code) > $NAME.py; }; mk a"
+    assert one_line(cmd[:cmd.index("wait")]).endswith("printf (code)")
+    assert one_line("python3 -c 'import json; print(json.load(open(1)))'") == "python3 -c 'import json; print(json.load(open(1)))'"
 
 
 def test_no_token_or_key_reaches_the_trace():
