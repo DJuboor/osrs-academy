@@ -135,4 +135,55 @@ class DialogueLabelsTest {
         }
         assertEquals(emptyList<String>(), hits, "a label nothing jumps to: wire it, or mark it // unreached: <why>")
     }
+
+    /**
+     * A spoken line right above a label only that label's own branches lead back to ("Guess again."): the talk ends on
+     * the line and never gets there. (The goblin temple's guards never guessed a name, Kragen never offered his deal.)
+     * A name built at run time counts as reached, and so does one another file hands to a talk that takes its start.
+     */
+    @Test fun no_line_stops_above_a_label_only_that_label_leads_to() {
+        val labelAt = Regex("""^label\(("[^)]*)\)""")
+        val says = Regex("""^(npc|npcl|player|playerl|line|item|manual)\s*[({]""")
+        val jumps = Regex("""DialogueOption\(|goto\(|loadLabel\(|-> *"""")
+        val root = Regex("""^((private|override|internal) )*fun |^"[^"]*"(, *"[^"]*")* -> ?\{""")
+        val klass = Regex("""^(?:\w+ )*(?:class|object) .*""", RegexOption.MULTILINE)
+        fun names(s: String) = lit.findAll(s).map { it.groupValues[1] }.toSet()
+        val files = File("src/main/content").walkTopDown().filter { it.extension == "kt" }.associateWith { it.readText() }
+        val hits = ArrayList<String>()
+        for ((f, text) in files) {
+            if ("DialogueLabeller" !in text) continue
+            val cuts = klass.findAll(text).map { it.range.first }.toList() + text.length
+            for ((a, b) in cuts.zipWithNext()) {
+                val body = text.substring(a, b)
+                class Block(val names: Set<String>, val lines: ArrayList<String> = ArrayList())
+                val blocks = arrayListOf(Block(emptySet()))
+                val under = LinkedHashMap<String, Int>()
+                var above = ""
+                body.lines().forEachIndexed { i, raw ->
+                    val l = raw.trim()
+                    if (l.isEmpty() || l.startsWith("//") || l.startsWith("*") || l.startsWith("/*")) return@forEachIndexed
+                    val m = labelAt.find(l)
+                    if (m != null) {
+                        blocks += Block(names(m.groupValues[1]), arrayListOf(l.substring(m.range.last + 1)))
+                        if (says.containsMatchIn(above)) blocks.last().names.forEach { under[it] = text.substring(0, a).count { c -> c == '\n' } + i + 1 }
+                    } else {
+                        if (root.containsMatchIn(l)) blocks += Block(emptySet())
+                        blocks.last().lines += l
+                    }
+                    above = l
+                }
+                val all = blocks.flatMap { it.names }.toSet()
+                if (under.isEmpty()) continue
+                val leads = blocks.map { k -> k.lines.filter { jumps.containsMatchIn(it) }.flatMap { names(it) }.toSet() intersect all }
+                val handed = if (!Regex("""\(.*:""").containsMatchIn(body.lineSequence().first())) emptySet()
+                    else files.filterKeys { it.parentFile == f.parentFile }.flatMap { (g, t) -> names(if (g == f) t.removeRange(a, b) else t) }.toSet() intersect all
+                val starts = (blocks.indices.filter { blocks[it].names.isEmpty() }.flatMap { leads[it] } + handed).ifEmpty { blocks.first { it.names.isNotEmpty() }.names }
+                val todo = ArrayDeque(starts + (all - leads.flatten().toSet()))
+                val seen = HashSet<String>()
+                while (todo.isNotEmpty()) todo.removeFirst().let { n -> if (seen.add(n)) blocks.indices.filter { n in blocks[it].names }.forEach { todo += leads[it] } }
+                under.filterKeys { it !in seen }.forEach { (n, i) -> hits += "${f.path}:$i $n" }
+            }
+        }
+        assertEquals(emptyList<String>(), hits, "goto the label: the line above it does not run on into it")
+    }
 }

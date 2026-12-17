@@ -563,6 +563,7 @@ class GoblinGuardsDialogue : DialogueLabeller() {
         label("want")
             npc(ChatAnim.ASKING, GOBLIN_GUARD_2, "What your name, goblin?")
             npc(ChatAnim.THINKING, GOBLIN_GUARD_1, "No wait, I guess.")
+            goto("guess") // a label is a stage of its own: the line above does not run on into it
         label("guess")
             exec { player, _ -> LandOfTheGoblins.rollName(player) }
             npc(ChatAnim.ASKING, GOBLIN_GUARD_1, "Is it ${LandOfTheGoblins.goblinName(player!!)}?")
