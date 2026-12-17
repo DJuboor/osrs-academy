@@ -509,7 +509,7 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
         val moving = p.walkingQueue.isMoving
         if (wasMoving && !moving) log.add("arrived", mapOf("x" to p.location.x, "y" to p.location.y, "z" to p.location.z))
         wasMoving = moving
-        val busy = moving || p.pulseManager.hasPulseRunning() || p.properties.combatPulse.isAttacking
+        val busy = moving || p.pulseManager.hasPulseRunning() || p.scripts.working() || p.properties.combatPulse.isAttacking
         if (wasBusy && !busy) log.add("idle")
         wasBusy = busy
         idle.tick(!busy && !p.walkingQueue.hasPath(), System.currentTimeMillis())

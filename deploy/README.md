@@ -218,6 +218,8 @@ goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A p
 - Between two model calls code does what needs no decision: an action again until the pack, the supply or the place ends it, a
   wait for as long as something happens, a trip to its end. It looks between any two, so danger, a pause or a request is
   seen within seconds.
+- **Notes**: after a goal it may keep a fact or two about the game (where a thing is, what failed), shown to it when they fit.
+  The call that writes them sees only the game's answers, never what anyone asked.
 - Code posts what the game says happened: quests, rare drops, bosses, deaths, every tenth level.
 
 | To turn it on | |
