@@ -522,6 +522,8 @@ class QuestRun:
             if tool == "click":
                 if steps.turns_page(args):  # the book was read to its last page as it opened: a turn past it loses what it asks
                     continue
+                if isinstance(args.get("tile"), list):  # [x, y, z], as the server names one in a game's own copy
+                    args = {**args, "tile": dict(zip("xyz", args["tile"]))}
                 if isinstance(args.get("from"), list):  # a stone is pushed away from where the account stands
                     self.go(*args["from"], True, plan, step)
                 tile = args.get("tile") if isinstance(args.get("tile"), dict) else args
