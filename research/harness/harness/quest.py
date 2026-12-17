@@ -20,7 +20,7 @@ from harness.session import TUTORIAL_SKIP_S, Restarted, Session
 QUEST_MINUTES = 40  # one guide's budget
 DIALOGUE_PAGES = 80  # lines and choices one conversation may take (a loop guard)
 TRAVEL_CALLS = 8  # travel_to is called again while it answers in_progress
-FULL_PACK = ("not enough space in your inventory", "enough inventory space")  # the game's words for a full pack
+FULL_PACK = ("not enough space in your inventory", "enough inventory space", "free spaces", "inventory is too full")  # the game's words for a full pack
 DEATH_RELOADS = 3  # deaths at one step, each answered by loading the step's saved start, before the step fails
 FIGHT_ROUNDS = 12  # waits of up to 150 ticks each on one fight
 SWING = 5  # ticks an attack is given to begin: the wait after it wakes to eat

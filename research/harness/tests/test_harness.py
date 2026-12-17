@@ -910,6 +910,8 @@ def test_a_full_pack_drops_a_lobster_of_the_harness_food():
     assert s.made == ["inventory_option"]
     run.make_room(["You don't have enough inventory space to hold that item."])  # its other wording (Loar remains)
     assert s.made == ["inventory_option", "inventory_option"]
+    run.make_room(["You open the bed chest.", "You need three free spaces to take what is inside."])  # Movario's bed chest
+    assert len(s.made) == 3
 
 
 def test_a_route_that_goes_round_is_named_not_walked_for_the_whole_budget():
