@@ -261,6 +261,8 @@ if [ -n "$why_client" ]; then
 fi
 # the players' worlds that moved restart (plan said which stay)
 beta_pid=""
+# the wiki's image first: a guide that names what the game does not have fails its build, and a ship that stops there has touched no world
+deploy/stack.sh images services || { echo "ship: the wiki's image does not build (above): no world was touched"; exit 1; }
 if [ -n "$go_players" ]; then
 # the host's monitor keeps quiet while the worlds restart (an hour at most), and speaks again when the ship ends, done or
 # not: each restart flipped world.*, up.*, tick.* and load to ALERT and back, two emails a ship
