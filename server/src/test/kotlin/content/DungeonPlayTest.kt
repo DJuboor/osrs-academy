@@ -115,4 +115,18 @@ class DungeonPlayTest {
         d.smuggler.first().sell(p, p.inventory.getSlot(Item(pick)), 1)
         assertEquals(had + 1, tools.getContainer(p).getAmount(pick), "among his tools, not his ores")
     }
+
+    /** No room on the way to the boss or a key asks a level past the party; none asks Prayer past 99. */
+    @Test fun a_puzzle_on_the_way_to_a_key_is_of_the_partys_level() {
+        var checked = 0
+        for (seed in 1L..60L) with("way-$seed", DungeonSettings(48, 6, DungeonSize.MEDIUM, 1), 12, seed) { _, d ->
+            d.layout.rooms.filter { d.layout.role[it] == RoomRole.PUZZLE }.forEach { d.open(it) }
+            val needed = (d.layout.doors.values.filterIsInstance<Door.Key>().flatMap { d.layout.pathTo(it.keyRoom).dropLast(1) } + d.layout.criticalPath).toSet()
+            for ((room, z) in d.puzzles) for (s in 0 until Skills.NUM_SKILLS) {
+                if (room in needed) { checked++; assertTrue(z.level(s) <= 12, "seed $seed: ${z.javaClass.simpleName} asks ${z.level(s)} on the way") }
+                assertTrue(s != Skills.PRAYER || z.level(s) <= 99, "Prayer ${z.level(s)}")
+            }
+        }
+        assertTrue(checked > 500)
+    }
 }
