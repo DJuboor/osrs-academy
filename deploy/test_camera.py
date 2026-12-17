@@ -31,27 +31,30 @@ def test_twelve_an_hour_one_at_a_time(tmp_path):
     assert got == [b"first"]
 
 
-def test_a_client_past_its_time_is_stopped_and_its_cache_goes(tmp_path, monkeypatch):
+@pytest.mark.parametrize("dies", [False, True])
+def test_a_client_past_its_time_is_stopped_and_one_that_died_loses_its_cache(tmp_path, monkeypatch, dies):
     ended = []
 
     class Popen:
+        returncode = -6
+
         def __init__(self, command, **_):
-            self.command = command
+            self.args = command
 
         def poll(self):
-            return None
+            return self.returncode if dies and self.args[0] == "java" else None
 
     monkeypatch.setenv("CAMERA_WORLD", "a-world 6 400")
     monkeypatch.setattr(camera.subprocess, "Popen", Popen)
-    monkeypatch.setattr(camera, "end", lambda p: ended.append(p.command[0]))
+    monkeypatch.setattr(camera, "end", lambda p: ended.append(p.args[0]))
     monkeypatch.setattr(camera, "jar", lambda _: "client.jar")
     cam = camera.Camera(tmp_path, limit=1)
     real = camera.Path.exists
     monkeypatch.setattr(camera.Path, "exists", lambda self: self.name == "X99" or real(self))
     cam.ask = lambda line, until: ""  # the client never comes up
-    assert taking(cam) == (502, "no picture in 1 s")
+    assert taking(cam) == (502, "java ended (-6)" if dies else "no picture in 1 s")
     assert ended == ["java", "Xvfb"]
-    assert not (tmp_path / "home").exists()
+    assert (tmp_path / "home").exists() != dies
 
 
 @pytest.mark.parametrize("wrong", [{"kind": "film"}, {"character": "x; rm"}, {"character": "Some One"}, {"token": "short"}, {"token": None}])

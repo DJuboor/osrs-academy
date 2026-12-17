@@ -9,7 +9,7 @@ pictures only this small server runs.
 
 One picture at a time, HOURLY an hour, and no client lives past LIMIT_S. The client is the one the host serves to players
 (<data_dir>/web/client), so the camera is never a build behind the world. Its cache is kept in /work between pictures
-and thrown away after one that failed.
+and thrown away when a client ended by itself.
 
 Environment: CAMERA_WORLD "<host> <world id> <tick ms>", the world as this container reaches it.
 """
@@ -86,11 +86,7 @@ class Camera:
             if len(self.taken) >= self.hourly:
                 raise NoPicture(f"{self.hourly} pictures were taken this hour", 429)
             self.taken.append(at)
-            try:
-                return self.shoot(kind, who, token, at + self.limit)
-            except Exception:
-                shutil.rmtree(self.work / "home", ignore_errors=True)  # a client killed at its cache may have left half of it
-                raise
+            return self.shoot(kind, who, token, at + self.limit)
         finally:
             self.busy.release()
 
@@ -103,12 +99,15 @@ class Camera:
             env = {"PATH": os.environ["PATH"], "HOME": str(home), "XDG_CACHE_HOME": str(home / ".cache"), "DISPLAY": ":99"}
 
             def start(*command: str, **more: str) -> None:
-                started.append(subprocess.Popen(command, cwd=here, env=env | more, start_new_session=True,
-                                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                with (here / f"{command[0]}.log").open("wb") as out:
+                    started.append(subprocess.Popen(command, cwd=here, env=env | more, start_new_session=True,
+                                                    stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT))
 
             def rest() -> None:
-                if any(p.poll() is not None for p in started):
-                    raise NoPicture("the client or its display ended")
+                for p in started:
+                    if p.poll() is not None:
+                        shutil.rmtree(home, ignore_errors=True)  # it may be the cache: the next client fetches its own
+                        raise NoPicture(f"{p.args[0]} ended ({p.returncode})")
                 self.rest(until)
 
             try:
@@ -128,6 +127,10 @@ class Camera:
                 if not answer.startswith("ok"):
                     raise NoPicture(answer.removeprefix("err ") or "the client did not answer")
                 return out.read_bytes()
+            except NoPicture:
+                for said in here.glob("*.log"):  # why, for whoever reads this container's log
+                    print(said.name, *said.read_text(errors="replace").splitlines()[-15:], sep="\n  ", flush=True)
+                raise
             finally:
                 for p in reversed(started):
                     end(p)

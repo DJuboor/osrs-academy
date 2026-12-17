@@ -25,7 +25,7 @@ public final class AcademyWatch {
 	/** What the watch logs in with: the Remember-me token of the account this computer last played with Remember me, or a
 	 *  camera's look at this one character (ACADEMY_WATCH_TOKEN in the environment: rs-world platform.accounts.WatchTokens). */
 	private static String token = System.getenv("ACADEMY_WATCH_TOKEN");
-	private static final boolean CAMERA = token != null;
+	static final boolean CAMERA = token != null;
 	/** When the next try at the watch's login goes (on the title screen); 0: now. */
 	private static long nextTry;
 	/** The character this client played before its watch began, and its world: Back to me's; null: none. */
