@@ -655,11 +655,15 @@ impl Fight {
         let drill = self.wd().drill;
         let lo = (ca - cb).abs().clamp(if drill > 0 { DRILL_LEVEL } else { MIN_LEVEL }, MAX_LEVEL);
         let level = lo + self.r.random(MAX_LEVEL - lo + 1);
+        let partner = |x: i32, y: i32, bx: i32, by: i32| {
+            inside(bx, by) && walkable(bx, by) && (bx, by) != (x, y) && level_at(by) >= lo && matches!(crate::path::smart(ground(), (x, y), (bx, by), 0), (_, true, false))
+        };
         let (mut x, mut y);
         loop {
             x = X0 + self.r.random(W);
             y = 3520 + 8 * (level - 1) + self.r.random(8);
-            if walkable(x, y) {
+            // a first tile with no second in reach (a pocket of the stretch's ground) is drawn again: no roll goes on the check
+            if walkable(x, y) && (x - NEAR..=x + NEAR).any(|bx| (y - NEAR..=y + NEAR).any(|by| partner(x, y, bx, by))) {
                 break;
             }
         }
@@ -667,7 +671,7 @@ impl Fight {
         loop {
             bx = x + self.r.random(2 * NEAR + 1) - NEAR;
             by = y + self.r.random(2 * NEAR + 1) - NEAR;
-            if inside(bx, by) && walkable(bx, by) && (bx, by) != (x, y) && level_at(by) >= lo && matches!(crate::path::smart(ground(), (x, y), (bx, by), 0), (_, true, false)) {
+            if partner(x, y, bx, by) {
                 break;
             }
         }

@@ -146,10 +146,12 @@ object Wild {
         val (ta, tb, standard) = Rolls.with(a) {
             val lo = abs(combat(a) - combat(b)).coerceIn(if (drill > 0) DRILL_LEVEL else MIN_LEVEL, MAX_LEVEL)
             val level = lo + rf(MAX_LEVEL - lo + 1)
+            val partner = { x: Int, y: Int, bx: Int, by: Int -> inside(bx, by) && walkable(bx, by) && (bx != x || by != y) && levelAt(by) >= lo && walks(Location.create(x, y, 0), Location.create(bx, by, 0)) }
             var x: Int; var y: Int
-            do { x = X0 + rf(W); y = 3520 + 8 * (level - 1) + rf(8) } while (!walkable(x, y))
+            // a first tile with no second in reach (a pocket of the stretch's ground) is drawn again: no roll goes on the check
+            do { x = X0 + rf(W); y = 3520 + 8 * (level - 1) + rf(8) } while (!walkable(x, y) || (x - NEAR..x + NEAR).none { bx -> (y - NEAR..y + NEAR).any { by -> partner(x, y, bx, by) } })
             var bx: Int; var by: Int
-            do { bx = x + rf(2 * NEAR + 1) - NEAR; by = y + rf(2 * NEAR + 1) - NEAR } while (!inside(bx, by) || !walkable(bx, by) || (bx == x && by == y) || levelAt(by) < lo || !walks(Location.create(x, y, 0), Location.create(bx, by, 0)))
+            do { bx = x + rf(2 * NEAR + 1) - NEAR; by = y + rf(2 * NEAR + 1) - NEAR } while (!partner(x, y, bx, by))
             val std = booleanArrayOf(caster(a, ba) && (rf(2) == 0 || drill == 2), caster(b, bb) && rf(2) == 0) // escape: the hunter casts Teleblock where it can
             Triple(Location.create(x, y, 0), Location.create(bx, by, 0), std)
         }
