@@ -22,9 +22,6 @@ class Bot:
     def __init__(self, pet="tortoise"):
         self.pet = pet
 
-    def familiar(self):
-        return self.pet
-
     def step(self, view):
         s, n, h, mask = view.self, view.npcs, view.hazard, view.mask
         ok = lambda head, k: bool(mask[head][k])  # noqa: E731

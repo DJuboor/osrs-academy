@@ -17,9 +17,6 @@ STOCK = (("food", 0.5), ("prayer_doses", 0.4), ("brew_doses", 0.4), ("restore_do
 
 
 class Bot:
-    def familiar(self):
-        return "titan"
-
     def guard(self, view) -> int:
         """The protect prayer for the next swing at this player: of the boss and the bodyguards attacking it, the one
         whose swing is due soonest, against the style of its last swing (melee before it has swung); a swing due in a

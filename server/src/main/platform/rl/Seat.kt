@@ -27,6 +27,12 @@ object Seat {
 
     @JvmStatic fun seated(p: Player): Boolean = p.getAttribute<String?>(KEY, null) != null
 
+    /** An RL character in a loadout of its own (env_reset's kits at a boss, cave or Inferno task): its levels are what it
+     *  paid for, so it gains no experience while it has it (Skills.addExperience). */
+    private const val HELD = "rl:held"
+    fun hold(p: Player, on: Boolean) { if (on) p.setAttribute(HELD, true) else p.removeAttribute(HELD) }
+    @JvmStatic fun gains(p: Player): Boolean = !seated(p) && !p.getAttribute(HELD, false)
+
     /** The build [p] fights in, while seated. */
     fun build(p: Player): String? = snapshot(p)?.get("build") as? String
 

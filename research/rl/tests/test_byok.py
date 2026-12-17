@@ -80,6 +80,42 @@ def test_a_team_that_breaks_a_rule_is_told_which_and_by_whom(task, change, why):
     assert said and said.startswith("seat 0: ") and why in said, said
 
 
+TRIP = ("stats=75,75,75,85,61,70,1;sets=4151,14671,10828,10551/1215;items=;food=385x10;combo=3144x3;pots=1,1,3,0,2,1;boosts=26;eagle=0;"
+        "mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=;familiar=unicorn")  # a whip and a dragon dagger's special
+
+
+@pytest.mark.parametrize("task, change, why", [
+    ("graardor", {}, None),
+    ("graardor", {"sets": [[9185, 1201]], "ammo": (9242, 50)}, None),
+    ("graardor", {"sets": [[4587, 14671], [11235]], "ammo": (11212, 50)}, None),
+    ("corp", {"stats": [50, 70, 1, 85, 1, 43, 92], "sets": [[4675, 12934]], "boosts": [], "food": (385, 6), "runes": True, "book": "ancient"}, None),
+    ("graardor", {"sets": [[4151], [1215], [11696]]}, "at most two"),
+    ("graardor", {"items": [11696]}, "items= is empty"),
+    ("graardor", {"sets": [[4151], [4587]]}, "the second set is the special's"),
+    ("graardor", {"sets": [[4151], [11700]]}, "freeze no monster"),
+    ("corp", {"sets": [[4151], [11700]]}, None),
+    ("graardor", {"sets": [[5698, 14671]]}, "poisoned"),
+    ("graardor", {"sets": [[3204]]}, "reaches two tiles"),
+    ("graardor", {"sets": [[868, 1201]], "ammo": (868, 50)}, "is thrown"),
+    ("graardor", {"sets": [[9185, 1201]], "ammo": (892, 50)}, "892 is not its ammunition"),
+    ("graardor", {"sets": [[9185, 1201]], "ammo": (9241, 50)}, "Emerald bolts (e) (9241) poisons"),
+    ("graardor", {"sets": [[4151, 13742]]}, "Elysian spirit shield (13742) cuts damage"),
+    ("graardor", {"sets": [[4151, 2550]]}, "Ring of recoil (2550) hurts"),
+    ("graardor", {"sets": [[13899]]}, "wears into another item"),
+    ("graardor", {"food": (333, 5)}, "food head eats"),
+    ("graardor", {"boosts": [14, 15]}, "prays one prayer"),
+    ("graardor", {"sets": [[4675]], "runes": True, "book": "ancient"}, "graardor plays no spells"),
+    ("corp", {"sets": [[4675]], "runes": True, "book": "ancient"}, "92 Magic"),
+    ("corp", {"familiar": "titan"}, "corp takes one of"),
+    ("graardor", {"food": (385, 15)}, "a unicorn's spare pouch and scrolls: 29 of its 28"),
+])
+def test_a_bosss_loadout_is_one_its_room_plays(task, change, why):
+    # Given a whip, a dragon dagger's special and a unicorn, one thing about them changed
+    said = byok.refused(task, [byok.text({**byok.parse(TRIP), **change})] * g.ARENAS[task].team, 10**9, 10**6, g.ARENAS[task].team)
+    # Then the rooms' own rules take it, or refuse it by name
+    assert said is None if why is None else said and why in said, said
+
+
 def test_a_team_is_a_text_a_seat():
     for team in (None, FIGHTER, [FIGHTER], [FIGHTER, 7], [FIGHTER] * 3):
         assert "a list of 2 loadout texts" in byok.refused("wilderness", team, 10**9, 10**6, 2)

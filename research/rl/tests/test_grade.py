@@ -10,6 +10,7 @@ import time
 import numpy as np
 import pytest
 
+from rs_rl import byok
 from rs_rl import grade as g
 from rs_rl.botview import Schema
 from rs_rl.kernel import CRATE
@@ -207,15 +208,29 @@ def test_a_reference_checkpoint_that_does_not_load_is_failed_with_the_reason(tmp
     assert not p.act([0], [0], np.zeros((1, Schema("jad").width), np.float32), np.ones((1, Schema("jad").mask_width), np.int8), 0).any()
 
 
+@kernel
+def test_a_boss_trips_seats_fight_in_the_teams_their_bot_brings():
+    # Given a corp bot that brings its first bracket's anchor with a pack yak for a unicorn, and one that brings none
+    gold, levels = byok.BRACKETS["corp"][0]
+    anchor = byok.anchor("corp", gold, levels)
+    mine = [t.replace("familiar=unicorn", "familiar=bunyip") for t in anchor]
+    told = []
 
-@pytest.mark.parametrize("task", sorted(g.FAMILIARS))
-def test_a_checkpoints_boss_trips_bring_the_familiar_its_panels_baseline_brings(task):
-    # Given the task's panel baseline (the hand-written bot every boss task's rating is held to)
-    bot = g.load_bot(pathlib.Path(__file__).resolve().parents[1] / "league" / "bench" / task / "tests" / "panel" / "baseline.py")
-    # When a checkpoint plays the task, its familiar the one the trip brings
-    got = g.familiar_of(task, g.Policy("rl", "missing.pt", task, device="cpu"))
-    # Then it is the baseline's (none where the baseline brings none)
-    assert got == g.familiar_of(task, g.Local("baseline", bot, Schema(task)))
+    class Bot:
+        def team(self, g_, lv, seats):
+            return mine
+
+        def step(self, view):
+            told.append((self.seat, self.loadout, view.familiar.with_bunyip, view.self.max_hitpoints))
+            return {}
+    schema, seeds = Schema("corp"), {"task": "corp", "master": 5, "brackets": [[gold, levels]]}
+    got = g.scored("corp", [g.Local("mine", Bot, schema)], seeds, threads=1)
+    # Then each seat's Bot is told its own loadout, and the fight has it: its familiar beside it, its own hitpoints
+    assert len(got["mine"]) == 1 and mine != anchor
+    for seat, text in enumerate(mine):
+        k = byok.parse(text)
+        assert (seat, text, float(k["familiar"] == "bunyip"), pytest.approx(k["stats"][3] / 99)) in told[:4], told[:4]
+
 
 CHECKPOINT = pathlib.Path("/runs/r39-v20-s1/checkpoints/u00050.pt")  # the served model, where the host mounts its runs
 

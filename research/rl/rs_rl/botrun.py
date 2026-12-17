@@ -38,7 +38,7 @@ DENIED = ("socket.", "subprocess.", "os.system", "os.exec", "os.posix_spawn", "o
 PATHS = ("os.remove", "os.rename", "os.replace", "os.rmdir", "os.mkdir", "os.chmod", "os.chown", "os.link", "os.symlink",
          "os.truncate", "os.utime", "os.chdir", "os.chflags", "os.lchown", "os.lchmod", "os.setxattr", "os.removexattr",
          "shutil.", "tempfile.mkstemp", "tempfile.mkdtemp")
-ASKED = ("team", "kit", "familiar")  # what a Bot may be asked before a fight, a method each
+ASKED = ("team", "kit")  # what a Bot may be asked before a fight, a method each
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
 
 

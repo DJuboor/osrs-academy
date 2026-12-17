@@ -19,9 +19,6 @@ class Bot:
     def __init__(self, core=2):
         self.core = core  # the dark energy core is fought when it lands within this many tiles of the seat
 
-    def familiar(self):
-        return "unicorn"
-
     def step(self, view):
         s, n, mask = view.self, view.npcs, view.mask
         ok = lambda h, k: bool(mask[h][k])  # noqa: E731

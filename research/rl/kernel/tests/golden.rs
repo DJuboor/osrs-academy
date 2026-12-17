@@ -1543,6 +1543,19 @@ fn the_party_at_the_corporeal_beast_is_the_engines() {
     replay_party("party_corp.txt", held);
 }
 
+/// Each player in a loadout of its own (KernelLoadoutGoldenTest: env_reset's kits at a boss), its levels and familiar with
+/// it: hours at General Graardor and Commander Zilyana, and a mixed party at the Corporeal Beast.
+#[test]
+fn the_loadouts_hours_are_the_engines() {
+    replay_seat("seat_loadout.txt", &[usize::MAX; 2]);
+}
+
+#[test]
+fn the_loadouts_party_at_the_corporeal_beast_is_the_engines() {
+    let held = std::env::var("KERNEL_SEAT_HELD").map(|x| x.parse().unwrap()).unwrap_or(usize::MAX);
+    replay_party("party_loadout.txt", held);
+}
+
 /// A party file (KernelPartyGoldenTest): one room of players at one boss, each step's line per player as seat files'.
 fn replay_party(file: &str, held: usize) {
     use rs_kernel::seat::{Cfg, Episode, Legs, Out, Party, BOSSES, HEADS, HOUR, MASKS, PRIV};
@@ -1556,13 +1569,14 @@ fn replay_party(file: &str, held: usize) {
     let l: Vec<i32> = t[t.len() - 1].split(',').map(|x| x.parse().unwrap()).collect();
     let boss = t.iter().position(|x| *x == "general").map(|i| BOSSES.iter().position(|&b| b == t[i + 1]).unwrap()).unwrap();
     let cfg = Cfg { mode: HOUR, legs: Some(Legs { inbound: l[0], out: l[1], bank: l[2], death: l[3], kits: l[4], spares: l[5] }), bosses: 1 << boss, league: false,
-        one_trip: t.contains(&"one_trip"), ..Cfg::default() };
+        one_trip: t.contains(&"one_trip"), walk_back: t.contains(&"walk_back"), ..Cfg::default() };
     let mut eps: Vec<Episode> = (0..n).map(|_| Episode::new(0, 0, cfg)).collect();
     let mut party = Party::default();
     let w = eps[0].obs_width() + PRIV;
     let (mut rows, mut masks) = (vec![0f32; n * w], vec![0i8; n * MASKS]);
     let mut block: Vec<Vec<String>> = Vec::new();
     let mut step = 0;
+    let mut wide = false; // the players' loadouts: the familiar entry whole
     // KERNEL_SEAT_FULL=<party_full.txt> (the regen's whole rows, not committed) names the columns that part
     let full: Option<Vec<String>> = std::env::var("KERNEL_SEAT_FULL").ok().map(|p| std::fs::read_to_string(p).unwrap().lines().map(String::from).collect());
     for line in lines {
@@ -1570,6 +1584,11 @@ fn replay_party(file: &str, held: usize) {
         if t[0] == "R" {
             let i = t[1].parse::<usize>().unwrap();
             eps[i].rolls = Some((t[2].parse().unwrap(), t[3].parse().unwrap(), t[4].parse().unwrap()));
+            continue;
+        }
+        if t[0] == "L" {
+            eps[t[1].parse::<usize>().unwrap()].cfg.own = Some(rs_kernel::kits::loadout(&t[2]).expect("a loadout"));
+            wide = true;
             continue;
         }
         block.push(t);
@@ -1594,9 +1613,13 @@ fn replay_party(file: &str, held: usize) {
         }
         for k in 0..n {
             let obs = eps[k].obs_width();
-            let terrain = obs - rs_kernel::path::TERRAIN..obs;
-            let mut row: Vec<f32> = rows[k * w..(k + 1) * w].iter().enumerate().filter(|(c, _)| !terrain.contains(c)).map(|(_, &v)| v).collect();
-            narrow(&mut row, rs_kernel::seat::familiar_at(true));
+            let left_out = late(obs, wide, false);
+            let mut row: Vec<f32> = rows[k * w..(k + 1) * w].iter().enumerate().filter(|(c, _)| !left_out.contains(c)).map(|(_, &v)| v).collect();
+            let fam = rs_kernel::seat::familiar_at(true);
+            row[fam + 4] = 0.0; // the familiar's distance, left out of the engine's hash (as replay_seat's)
+            if !wide {
+                narrow(&mut row, fam);
+            }
             let mask = &masks[k * MASKS..k * MASKS + rs_kernel::seat::OLD_MASKS];
             let got = party.with(&mut eps, k, |e| seat_line(e, &outs[k], &row, mask));
             let want = &block[k][3..];
@@ -1615,6 +1638,13 @@ fn replay_party(file: &str, held: usize) {
         block.clear();
         step += 1;
     }
+}
+
+/// The columns of a seat row a golden run's hash leaves out (KernelEpisodeGoldenTest.floorless): the terrain of one recorded
+/// without the tile head, the teammates and the build of one without the players' own loadouts.
+fn late(obs: usize, loadouts: bool, terrain: bool) -> Vec<usize> {
+    let last = obs - rs_kernel::seat::LATE;
+    (last - rs_kernel::path::TERRAIN..last).filter(|_| !terrain).chain((last..obs).filter(|_| !loadouts)).collect()
 }
 
 /// A seat row as a run without a war tortoise or a bunyip hashes it (KernelEpisodeGoldenTest.floorless): its familiar
@@ -1642,7 +1672,7 @@ fn replay_seat(file: &str, held: &[usize]) {
     let (mut step, mut line_at, mut run) = (0, 0, 0);
     let mut tiles = false;
     let mut switch = false;
-    let mut wide = false;
+    let (mut wide, mut loadouts) = (false, false);
     for line in text.lines() {
         let t: Vec<String> = line.split_whitespace().map(String::from).collect();
         if t[0] == "seat" {
@@ -1682,7 +1712,7 @@ fn replay_seat(file: &str, held: &[usize]) {
                     let k = rs_kernel::seat::SUMMONS.iter().position(|s| s.key == t[i + 1]).expect("a familiar of seat::SUMMONS");
                     std::array::from_fn(|j| (j == k + 1) as i32 as f64)
                 });
-                wide = familiar[4] > 0.0 || familiar[5] > 0.0;
+                (wide, loadouts) = (familiar[4] > 0.0 || familiar[5] > 0.0, false);
                 let mut cfg = Cfg { mode, legs: (mode == HOUR).then_some(Legs { inbound: l[0], out: l[1], bank: l[2], death: l[3], kits: l[4], spares: l[5] }), bosses: 1 << boss, league: false, kit,
                     tiles, special, kit_of, switch, rune_saving: dial("rune_saving", 0.0), own, familiar, ..Cfg::default() };
                 cfg.fight.attack_speed = dial("attack_speed", cfg.fight.attack_speed);
@@ -1694,6 +1724,11 @@ fn replay_seat(file: &str, held: &[usize]) {
             "R" => {
                 let i = t[1].parse::<usize>().unwrap();
                 eps[i].rolls = Some((t[2].parse().unwrap(), t[3].parse().unwrap(), t[4].parse().unwrap()));
+            }
+            // a player's loadout (env_reset's kits), its familiar entry held whole
+            "L" => {
+                eps[t[1].parse::<usize>().unwrap()].cfg.own = Some(rs_kernel::kits::loadout(&t[2]).expect("a loadout"));
+                (wide, loadouts) = (true, true);
             }
             _ => {
                 block.push(t);
@@ -1715,11 +1750,9 @@ fn replay_seat(file: &str, held: &[usize]) {
                         break;
                     }
                     let want = &block[k][3..];
-                    let (mut row, mask): (Vec<f32>, &[i8]) = if switch { (rows[k].clone(), &masks[k][..]) } else if tiles { (rows[k].clone(), &masks[k][..rs_kernel::seat::TILE_MASKS]) } else {
-                        let obs = eps[k].obs_width();
-                        let terrain = obs - rs_kernel::path::TERRAIN..obs;
-                        (rows[k].iter().enumerate().filter(|(c, _)| !terrain.contains(c)).map(|(_, &v)| v).collect(), &masks[k][..rs_kernel::seat::OLD_MASKS])
-                    };
+                    let left_out = late(eps[k].obs_width(), loadouts, tiles || switch);
+                    let mut row: Vec<f32> = rows[k].iter().enumerate().filter(|(c, _)| !left_out.contains(c)).map(|(_, &v)| v).collect();
+                    let mask = if switch { &masks[k][..] } else if tiles { &masks[k][..rs_kernel::seat::TILE_MASKS] } else { &masks[k][..rs_kernel::seat::OLD_MASKS] };
                     // the familiar's distance is left out of the engine's hash (KernelEpisodeGoldenTest.floorless, R43)
                     let fam = rs_kernel::seat::familiar_at(eps[k].obs_width() == rs_kernel::seat::HOUR_OBS);
                     row[fam + 4] = 0.0;

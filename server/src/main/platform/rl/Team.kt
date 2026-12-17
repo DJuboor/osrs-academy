@@ -211,6 +211,9 @@ object Team {
         fun out(f: Boss.Fight, p: Player) = p !in players(room(f).of)
         fun held(f: Boss.Fight, p: Player) = heldTicks(f, p) > 0
 
+        /** The fight's other players, in the order the content holds them. */
+        fun mates(f: Boss.Fight, p: Player): List<Player> = players(room(f).of).filter { it !== p }
+
         fun team(f: Boss.Fight, p: Player): List<Double> {
             val all = players(room(f).of)
             val mates = all.filter { it !== p }
@@ -413,10 +416,10 @@ object Team {
                 "fire cape, amulet of fury, Bandos chestplate and tassets, Barrows gloves, dragon boots; $SUPPLIES, five prayer potions, three " +
                 "Saradomin brews, two super restores, nine sharks, three karambwans; one slot free. Piety is the boost.", stats = stats(85, 85, 85, 85, 70)),
         // the kit BossFightsTest's scripted teams win the King in
-        "bis" to Boss.Kit("team_bis", false, Boss.WD, listOf(BGS), 100, PrayerType.PIETY, listOf(1, 1, 1, 5, 3, 2, 0, 1), 9, 3,
-            listOf(16006, Items.FIRE_CAPE_6570, Items.AMULET_OF_FURY_6585, Items.ABYSSAL_WHIP_4151, 16007, Items.RUNE_DEFENDER_8850, 16008, Items.GLOVES_7462,
+        "bis" to Boss.Kit("team_bis", false, listOf(Items.ABYSSAL_WHIP_4151, content.item.Defenders.AVERNIC), listOf(BGS), 100, PrayerType.PIETY, listOf(1, 1, 1, 5, 3, 2, 0, 1), 9, 3,
+            listOf(16006, Items.FIRE_CAPE_6570, Items.AMULET_OF_FURY_6585, Items.ABYSSAL_WHIP_4151, 16007, content.item.Defenders.AVERNIC, 16008, Items.GLOVES_7462,
                 Items.DRAGON_BOOTS_11732, Items.BERSERKER_RING_6737),
-            text = "A team fight's best kit: 99 in every combat skill; abyssal whip and rune defender, Torva full helm, platebody and platelegs, fire " +
+            text = "A team fight's best kit: 99 in every combat skill; abyssal whip and avernic defender, Torva full helm, platebody and platelegs, fire " +
                 "cape, amulet of fury, Barrows gloves, dragon boots, berserker ring; $SUPPLIES, five prayer potions, three Saradomin brews, two super " +
                 "restores, nine sharks, three karambwans; one slot free. Piety is the boost."),
         // the fights' own tier-90 rewards on a maxed team, three of it and a tank. The rapier: the King's

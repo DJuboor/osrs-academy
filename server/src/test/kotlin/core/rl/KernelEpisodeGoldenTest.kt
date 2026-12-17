@@ -145,14 +145,15 @@ class KernelEpisodeGoldenTest {
      *  that brings neither a war tortoise nor a bunyip hashes its familiar entry without their one-hots ([wide]), as it was
      *  before they came. */
     internal fun floorless(space: String, obs: Map<String, List<Double>>, priv: List<Double>, mask: Map<String, List<Int>>, tiles: Boolean = false, switch: Boolean = false,
-                           wide: Boolean = false): Pair<List<Double>, String> {
+                           wide: Boolean = false, loadouts: Boolean = false): Pair<List<Double>, String> {
         val fc = platform.rl.Boss.layout(space).familiarCols
         val floor = listOf("distance", "floor_supplies", "supply_dx", "supply_dy", "supply_distance", "floor_loot", "loot_value", "loot_distance", "loot_carried").map { fc.indexOf(it) }.toSet()
         val late = if (wide) emptySet() else listOf("with_tortoise", "with_bunyip").map { fc.indexOf(it) }.toSet()
         // a run recorded without the tile head hashes its row and masks as they were before it (no terrain, no tile);
         // one without the switch its masks without the set head
         val whole = tiles || switch
-        val row = obs.filterKeys { whole || it != "terrain" }.flatMap { (e, v) -> if (e == "familiar") v.mapIndexedNotNull { i, x -> if (i in late) null else if (i in floor) 0.0 else x } else v } + priv
+        // and one without the players' own loadouts the row as it was before the teammates and the build
+        val row = obs.filterKeys { (whole || it != "terrain") && (loadouts || it != "mates" && it != BuildView.ENTRY) }.flatMap { (e, v) -> if (e == "familiar") v.mapIndexedNotNull { i, x -> if (i in late) null else if (i in floor) 0.0 else x } else v } + priv
         return row to mask.filterKeys { (whole || it != "tile") && (switch || it != "set") }.flatMap { (h, v) -> if (h == "inventory") v.mapIndexed { i, x -> if (i >= 2) 0 else x } else v }.joinToString("")
     }
 
@@ -227,6 +228,8 @@ class KernelEpisodeGoldenTest {
                     val rngs = names.indices.map { java.util.Random(4646L + it) }
                     val episode = IntArray(names.size)
                     o.append("seat $task players ${names.size} steps $steps ${if (general == "graardor") "" else "general $general "}${spec.kit?.let { "kit $it " } ?: ""}${spec.special?.let { "special $it " } ?: ""}${spec.kitOf?.let { "kit_of $it " } ?: ""}${spec.own?.let { "own $it " } ?: ""}${if (tiles) "tiles " else ""}${if (switch) "switch " else ""}${params["familiar"]?.let { "familiar $it " } ?: ""}${params["attack_speed"]?.let { "attack_speed $it " } ?: ""}${platform.scaling.Preset.double("rune_saving").takeIf { it > 0.0 }?.let { "rune_saving $it " } ?: ""}plans ${plans.joinToString(",") { "${it.first.ifEmpty { "-" }}:${it.second}" }} legs ${legs.values.joinToString(",")}\n")
+                    // env_reset's kits: each player's loadout
+                    (params["kits"] as? List<*>)?.forEachIndexed { i, t -> o.append("L $i $t\n") }
                     fun install(i: Int) = platform.rl.Lockstep.onGame {
                         val q = g.p(names[i]); val f = g.bossFight(names[i])!!
                         val seed = rolls + 1000L * (10 * run + i) + episode[i]++
@@ -238,7 +241,7 @@ class KernelEpisodeGoldenTest {
                         val info = r["info"] as? Map<String, Any?> ?: emptyMap()
                         val npcs = f.npcs.joinToString(";") { it?.let { x -> "${x.id}:${x.skills.lifepoints}:${x.location.x - sw}:${x.location.y - sy}:${if (x.isActive && !core.game.node.entity.combat.DeathTask.isDead(x) && x.respawnTick <= core.game.world.GameWorld.ticks) 1 else 0}" } ?: "-" }
                         val (obs, mask) = floorless(space, r["obs"] as Map<String, List<Double>>, r["privileged"] as List<Double>, r["mask"] as Map<String, List<Int>>, tiles, switch,
-                            params["familiar"] in listOf("tortoise", "bunyip"))
+                            params["familiar"] in listOf("tortoise", "bunyip") || params["kits"] != null, params["kits"] != null)
                         // the reward to 9 places: a death's price is over the boss's mean drop, whose sum's last digits move with its table's order
                         o.append(listOf("E", i, acts[i]?.joinToString(",") ?: "-", String.format(java.util.Locale.ROOT, "%.9f", (r["reward"] as? Number)?.toDouble() ?: 0.0), r["terminated"] ?: false, r["truncated"] ?: false, info["dealt"] ?: 0, info["taken"] ?: 0,
                             info["success"] ?: false, info["ticks"] ?: 0, f.kills, f.deaths, f.leaves, f.trips, f.kitsLeft, f.gpLost, q.skills.lifepoints, q.skills.prayerPoints, q.settings.specialEnergy,

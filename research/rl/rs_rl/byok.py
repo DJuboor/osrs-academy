@@ -51,6 +51,11 @@ BRACKETS: dict[str, tuple[tuple[int, int], ...]] = {
     "wilderness": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
     "fight-pit": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
     "fist-of-guthix": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
+    "graardor": ((1_000_000, 400), (10_000_000, 480), (100_000_000, 540)),
+    "zilyana": ((1_000_000, 400), (10_000_000, 480), (100_000_000, 540)),
+    "corp": ((4_000_000, 1600), (40_000_000, 1920), (400_000_000, 2160)),
+    "kalphite-king": ((4_000_000, 1600), (40_000_000, 1920), (400_000_000, 2160)),
+    "rise-of-the-six": ((4_000_000, 1600), (40_000_000, 1920), (400_000_000, 2160)),
 }
 FULL = (10, 99)  # the lowest Hitpoints and the highest of any level
 # a familiar's Summoning level, its pouch and its scroll (id, price), the scrolls packed (Boss.SUMMONS), what it carries
@@ -65,6 +70,17 @@ FAMILIARS: dict[str, tuple[int, tuple[int, int], tuple[int, int, int], tuple[tup
 SKILLING = ("mining", "woodcutting", "fishing", "hunter", "smithing", "crafting", "fletching", "cooking", "herblore", "runecrafting",
             "construction", "summoning", "agility", "thieving")
 DEFENDERS = (14670, 14671)  # the dragon and the avernic: a party's kits wear the best its levels allow (kits.rs defender)
+# the boss tasks: the generals' rooms (one player) and the parties'
+GENERALS, PARTIES = ("graardor", "zilyana"), ("corp", "kalphite-king", "rise-of-the-six")
+# what their rooms play as the world does (the kernel's boss.rs, gwd.rs and pvm.rs): the weapons whose special the attack
+# head swings, the staves the one spell (Blood Barrage, at this Magic level) is cast from, the foods the food head eats
+BOSS_SPECIALS = (11696, 11698, 11700, 11694, 14484, 1215, 11235, 1305, 1434)
+ZAMORAK_GODSWORD, BOSS_STAVES, BARRAGE, BOSS_FOODS = 11700, (4675, 4710), 92, (385, 373, 379)
+# pieces whose effect a boss's room does not play, why
+BOSS_REFUSED = {2550: "hurts whoever hits its wearer", 2570: "teleports its wearer out when low", 11133: "doubles its wearer's healing over time",
+                11090: "heals its wearer when low", 11128: "adds damage to obsidian weapons", 13740: "turns damage into prayer", 13742: "cuts damage by chance",
+                9241: "poisons what it hits", 16012: "makes every bolt's effect stronger", 20994: "casts a spell of its own", 20998: "casts a spell of its own"}
+PVP_ARMOUR, POLYPORE = ("Vesta's", "Statius's", "Zuriel's", "Morrigan's"), ("Fungal", "Grifolic", "Ganodermic")
 TEAMS_PATH = pathlib.Path(__file__).with_name("teams.json")
 
 # ---- the live Ladder's brackets ----
@@ -161,9 +177,10 @@ def price(item: int) -> int:
 @functools.cache
 def items() -> dict[int, dict]:
     """ITEMS: each allowed item's name, slot (0-13, -1 for a supply), requirements ({stat index: level}),
-    two-handedness, whether a budget in coins buys it, and price."""
+    two-handedness, whether a budget in coins buys it, and price; a ranged weapon's ammunition (ranged)."""
     raw = json.loads(ITEMS_PATH.read_text())
-    return {int(i): {**v, "reqs": {int(s): lv for s, lv in v["reqs"].items()}} for i, v in raw.items()}
+    return {int(i): {**v, "reqs": {int(s): lv for s, lv in v["reqs"].items()}}
+            | ({"shoots": frozenset(int(x) for x in v["shoots"].split(",") if x)} if "shoots" in v else {}) for i, v in raw.items()}
 
 
 def stacks(k: dict) -> list[tuple[int, int]]:
@@ -210,6 +227,15 @@ def unlisted(gear_data: pathlib.Path) -> dict[int, int]:
     its high alchemy value, else its store value (Ladder.store), else its stat-equivalent price (Ladder.statPrice)."""
     return {int(t[1]): next((int(v) for v in t[2:5] if int(v) > 0), 0)
             for t in (line.split() for line in gear_data.read_text().splitlines()) if t and t[0] == "alch"}
+
+
+def ranged(gear_data: pathlib.Path) -> dict[int, dict]:
+    """Each ranged weapon's ammunition (gear_data.txt's item and more lines): what a bow or crossbow shoots, or that it is
+    thrown."""
+    lines = [line.split() for line in gear_data.read_text().splitlines()]
+    thrown = {int(t[1]): t[8] == "3" for t in lines if t and t[0] == "item" and t[8] in ("3", "13")}
+    ammo = {int(t[1]): ",".join(dict.fromkeys(t[3].split(","))) for t in lines if t and t[0] == "more" and t[3] != "-"}
+    return {i: {"thrown": True} if by_hand else {"shoots": ammo.get(i, "")} for i, by_hand in thrown.items()}
 
 
 def allowed(configs: pathlib.Path) -> frozenset[int]:
@@ -304,6 +330,8 @@ def rules(task: str, k: dict) -> None:
     from .grade import FAMILIARS as TAKES
     if k["familiar"] and k["familiar"] not in TAKES.get(task, ()):
         raise KitError(f"familiar={k['familiar']}: {task} takes " + (f"one of {TAKES[task]}" if task in TAKES else "no familiar"))
+    if task in GENERALS + PARTIES:
+        boss_rules(task, k)
     if task != "stealing-creation" and k["skills"]:
         raise KitError("skills= is Stealing Creation's alone")
     slots = [items()[i]["slot"] for i in gear(k)]
@@ -318,6 +346,69 @@ def rules(task: str, k: dict) -> None:
             raise KitError("Stealing Creation takes nothing into its arena: a character there is its levels alone")
         if len(k["skills"]) != len(SKILLING) or not all(1 <= x <= 99 for x in k["skills"]):
             raise KitError(f"skills= is {len(SKILLING)} levels of 1 to 99: {', '.join(SKILLING)}")
+
+
+def boss_rules(task: str, k: dict) -> None:
+    """What a boss's room plays of a kit, as the world would: one set and one special's weapon, clicked by the attack head."""
+    table, sets = items(), [[i for i in s if i] for s in k["sets"]]
+    slot = lambda ids, n: next((i for i in ids if table.get(i, {}).get("slot") == n), None)  # noqa: E731
+    name = lambda i: f"{table[i]['name']} ({i})"  # noqa: E731
+    if len(sets) > 2:
+        raise KitError("a boss's attack head has two options, the main set and the special: sets= is at most two")
+    if k["items"]:
+        raise KitError("items= is empty at a boss: no head there clicks one (a special's weapon is the second set)")
+    if k["curses"]:
+        raise KitError("the Ancient Curses are not prayed at a boss: its prayer and boost heads are the standard book's")
+    if len(k["boosts"]) > 1:
+        raise KitError("a boss's boost head prays one prayer: boosts= names one, or none for the best its levels reach")
+    if k["food"][1] > 0 and k["food"][0] not in BOSS_FOODS:
+        raise KitError(f"a boss's food head eats {', '.join(name(i) for i in BOSS_FOODS)} (and the karambwan)")
+    for i in gear(k) + [k["ammo"][0]] * (k["ammo"][0] > 0):
+        if i not in table:
+            continue  # check's to name
+        if i in BOSS_REFUSED:
+            raise KitError(f"{name(i)} {BOSS_REFUSED[i]}, which a boss's room does not play")
+        if table[i]["name"].startswith(PVP_ARMOUR + POLYPORE):
+            raise KitError(f"{name(i)} wears into another item as it is used, which a boss's room does not play")
+        if "(p" in table[i]["name"] or "(kp)" in table[i]["name"]:
+            raise KitError(f"{name(i)} is poisoned: a boss's room plays no poison on a monster (its plain form is taken)")
+        if i != k["ammo"][0] and table[i]["slot"] == 13:
+            raise KitError(f"{name(i)}: ammunition is ammo=IDxN, one stack, worn from the start")
+    main = slot(sets[0], 3)
+    if main is None:
+        raise KitError("the first set wears the main weapon")
+    second = sets[1] if len(sets) > 1 else []
+    special = slot(second, 3)
+    if second:
+        known = [i for i in BOSS_SPECIALS if task in PARTIES or i != ZAMORAK_GODSWORD]
+        if special not in known:
+            raise KitError("the second set is the special's, its weapon one of " + ", ".join(name(i) for i in known)
+                           + (": the generals' rooms freeze no monster" if special == ZAMORAK_GODSWORD else ""))
+        if any(table[i]["slot"] not in (3, 5) for i in second if i in table):
+            raise KitError("the second set is the special's weapon and, beside a one-handed one, a shield: the rest stays as the first set has it")
+    for i in [main] + [special] * bool(special):
+        if table[i].get("thrown"):
+            raise KitError(f"{name(i)} is thrown: a boss's room shoots bows and crossbows")
+        if "halberd" in table[i]["name"]:
+            raise KitError(f"{name(i)} reaches two tiles, which a boss's room does not play")
+        if "salamander" in table[i]["name"] or table[i]["name"] == "Swamp lizard":
+            raise KitError(f"{name(i)} burns tar in three styles, which a boss's room does not play")
+        if "shoots" in table[i] and (k["ammo"][0] not in table[i]["shoots"] or k["ammo"][1] < 1):
+            raise KitError(f"{name(i)} shoots what ammo=IDxN names: {k['ammo'][0] or 'nothing'} is not its ammunition")
+    if main and special and "shoots" in table[main] and "shoots" in table[special]:
+        raise KitError("a loadout has one stack of ammunition: a dark bow's special goes beside a melee weapon")
+    if k["book"] != "modern":
+        if k["book"] != "ancient" or task not in PARTIES:
+            raise KitError(f"book={k['book']}: {task} " + ("plays the Ancient book's Blood Barrage alone" if task in PARTIES else "plays no spells"))
+        if main not in BOSS_STAVES or k["stats"][6] < BARRAGE or not k["runes"]:
+            raise KitError(f"the Ancient book's spell at a boss is Blood Barrage: {' or '.join(name(i) for i in BOSS_STAVES)} in the first set, {BARRAGE} Magic and runes=1")
+    if k["familiar"] in FAMILIARS:
+        first = set(sets[0])
+        room = 1 + (FAMILIARS[k["familiar"]][2][2] > 0)
+        carried = (len({i for i in second if i not in first}) + sum(k["pots"]) + (len(RUNES) if k["runes"] else 0) + len({i for i, _ in k["more_runes"]} - ({i for i, _ in RUNES} if k["runes"] else set()))
+                   + k["food"][1] + k["combo"][1])
+        if carried + room > 28:
+            raise KitError(f"the pack holds {carried} slots' worth and a {k['familiar']}'s spare pouch{' and scrolls' if room > 1 else ''}: {carried + room} of its 28")
 
 
 def sealed(task: str, team: Any, gold: int, levels: int, seats: int) -> list[str]:
@@ -409,7 +500,7 @@ def table(configs: pathlib.Path, values: pathlib.Path, golden: pathlib.Path) -> 
     by_id = {int(e["id"]): e for e in json.loads(configs.read_text())}
     guide = {int(i): int(v) for i, v in json.loads(values.read_text())["items"].items()}
     bought = supplies() | {int(i) for i in (golden / "byok_list.txt").read_text().split()}
-    value = unlisted(golden / "gear_data.txt")
+    value, shots = unlisted(golden / "gear_data.txt"), ranged(golden / "gear_data.txt")
     out = {}
     for i in sorted(allowed(configs)):
         e = by_id[i]
@@ -420,7 +511,7 @@ def table(configs: pathlib.Path, values: pathlib.Path, golden: pathlib.Path) -> 
                 if s < 7:  # Skills' ids 0-6 are the text's stats in its order
                     reqs[s] = need
         out[str(i)] = {"name": e["name"], "slot": int(e.get("equipment_slot") or -1), "reqs": reqs,
-                       "two_handed": e.get("two_handed") == "true", "budgeted": i in bought, "price": guide[i] if i in guide else value[i]}
+                       "two_handed": e.get("two_handed") == "true", "budgeted": i in bought, "price": guide[i] if i in guide else value[i]} | shots.get(i, {})
     return out
 
 

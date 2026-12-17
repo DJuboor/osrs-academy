@@ -1550,7 +1550,9 @@ class KernelSeatEnv(gym.vector.VectorEnv):
     probe, the kernel's own: {melee, ranged, magic} weights on the step's prayer correctness by the swing's style) and kit_draw (R43's gear draw,
     the kernel's own: {"tank": share}, each kit's defender the best the levels allow, that share on a brew-and-restore pack) and floor (R43:
     the bosses' and bodyguards' drops on the room's floor as the engine rolls them, the inventory head's takes open) and
-    bolt_effects (the world's dial, Express 2: a ranged loadout's enchanted bolts) and pool (the loadouts the episodes draw
+    bolt_effects (the world's dial, Express 2: a ranged loadout's enchanted bolts), walk_back (a party's member that died or
+    left stands outside for its legs back before it comes in again, info 40 its steps there) and carry (a team fight won goes
+    on into the next on what each standing seat has left, not in a new kit) and pool (the loadouts the episodes draw
     from, as the duels' have it: seat_pool; a party of `room` draws a whole side's entry together, a member that starts over
     under one it has played draws the next; pool_drawn tells). `kits`: one a row, None or a loadout's text (rs_rl.byok) the
     row's player brings to every episode: its gear, levels, supplies and familiar. info.infos[i]["fight"] at an episode's end carries Boss.settle's info.fight for the seat (the
@@ -1692,6 +1694,9 @@ class KernelSeatEnv(gym.vector.VectorEnv):
         if a.get("bolt_effects", 1.0) != 1.0:  # the world's bolt_effects dial (Express 2) for a ranged loadout's bolts
             self.lib.rss_bolt_effects.argtypes = [p, ctypes.c_double]
             self.lib.rss_bolt_effects(self.k, float(a["bolt_effects"]))
+        if a.get("walk_back") or a.get("carry"):  # a party's member walks its legs back; a team fight won goes on into the next
+            self.lib.rss_trip.argtypes = [p, ctypes.c_int32, ctypes.c_int32]
+            self.lib.rss_trip(self.k, int(bool(a.get("walk_back"))), int(bool(a.get("carry"))))
         self.lib.rss_loadout.argtypes = [p, ctypes.c_size_t, ctypes.c_char_p]
         for r, kit in enumerate(self.kits or []):
             if kit and not self.lib.rss_loadout(self.k, r, kit.encode()):

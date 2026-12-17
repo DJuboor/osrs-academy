@@ -1,6 +1,6 @@
 //! The engine's rolls for a player against a player: accuracy, defence, max hit and hit chance of each style
 //! (MeleeSwingHandler, RangeSwingHandler, MagicSwingHandler, CombatSwingHandler.isAccurateImpact), in its own order of
-//! double arithmetic so the numbers are the engine's to the bit. Dharok's set is here (a scripted bot's) and Void's
+//! double arithmetic so the numbers are the engine's to the bit. Dharok's set is here (a scripted bot's, a loadout's) and Void's
 //! ranged (the void kit's); familiars, slayer gear and skillcape perks, which no duel kit has, are left at their
 //! neutral values.
 
@@ -388,5 +388,31 @@ pub fn bolt(bolt: u8, est: i32, target: i32, hp: &mut i32, max_hp: i32, dial: f6
             e
         }
         _ => est,
+    }
+}
+
+/// The Barrows set worn whole, its four pieces at any stage (ArmourSet's ordinal: 0 Ahrim, 1 Dharok, 2 Guthan, 3 Karil, 4
+/// Torag, 5 Verac; -1 none).
+pub fn barrows(equip: &[crate::duel::Slot; 14]) -> i32 {
+    let set = |s: usize| if equip[s].n > 0 { data().item(equip[s].id).set } else { -1 };
+    let w = set(3);
+    if w >= 0 && [0, 4, 7].iter().all(|&s| set(s) == w) { w } else { -1 }
+}
+/// CombatPulse.swing's end: the worn set's effect for a melee or ranged swing that went out with `est`: Guthan's heals a
+/// quarter of its swings' hits, Karil's and Torag's drain what no monster has, a draw a hit each.
+pub fn set_effect(set: i32, ranged: bool, est: i32, hp: &mut i32, max_hp: i32, r: &mut crate::rng::JavaRandom) {
+    match set {
+        2 if !ranged => {
+            if r.random(100) < 25 {
+                *hp = (*hp + est).min(max_hp).max(*hp);
+            }
+        }
+        3 if ranged && est > 0 => {
+            r.random(100);
+        }
+        4 if !ranged && est > 0 => {
+            r.random(100);
+        }
+        _ => {}
     }
 }

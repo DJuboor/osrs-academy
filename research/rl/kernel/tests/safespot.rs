@@ -109,7 +109,7 @@ fn plan(row: &[f32], m: &[i8], k: usize, boss: &str, spot: bool) -> [i32; 11] {
 /// None (the plan's attack).
 fn spot_step(row: &[f32], m: &[i8], boss: &str) -> Option<i32> {
     let spot = spot(boss)?;
-    let t0 = HOUR_OBS - TERRAIN;
+    let t0 = HOUR_OBS - rs_kernel::seat::LATE - TERRAIN;
     let t = |k: usize, b: usize| row[t0 + 5 * k + b] > 0.5;
     let danger = |k: usize| if boss == "chaos" { t(k, 2) } else { t(k, 1) || t(k, 3) };
     let me = ((row[SELF + 29] as f64 * 16.0).round() as i32, (row[SELF + 30] as f64 * 16.0).round() as i32);

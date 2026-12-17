@@ -1039,6 +1039,15 @@ pub unsafe extern "C" fn rss_drawn(k: *mut seat::Kernel, out: *mut i32) {
     }
 }
 
+/// env_reset's walk_back and carry for every player: a party's member that died or left walks its legs back before it comes in
+/// again; a team fight won goes on into the next on what each standing seat has left. 0 off, as every run before them.
+#[no_mangle]
+pub unsafe extern "C" fn rss_trip(k: *mut seat::Kernel, walk_back: i32, carry: i32) {
+    for e in (*k).eps.iter_mut() {
+        (e.cfg.walk_back, e.cfg.carry) = (walk_back != 0, carry != 0);
+    }
+}
+
 /// The world's bolt_effects dial for every player (a ranged loadout's): an enchanted bolt's effect as if rolled this many
 /// times (1 OSRS's, Express 2); takes effect at each player's next room.
 #[no_mangle]

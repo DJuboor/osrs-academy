@@ -38,7 +38,7 @@ def test_castle_wars_seed_0s_record_is_the_graded_game_to_its_score():
 def test_graardor_seed_0s_record_is_the_graded_trip_to_its_kills():
     seeds = practice("graardor")
     rec = tape.graded("graardor", baseline("graardor"), None, seeds)
-    assert rec["result"]["score"] == g.scored("graardor", [baseline("graardor")], {**seeds, "n": 1})["baseline"][0]
+    assert rec["result"]["score"] == g.scored("graardor", [baseline("graardor")], {**g.first(seeds, 1), "n": 1})["baseline"][0]
     hp = [f["a"][1][3] for f in rec["frames"]]  # the general's
     assert sum(a > 0 >= b for a, b in zip(hp, hp[1:])) == rec["result"]["kills"]
     assert rec["frames"][0]["n"]["1"][0] == 6260 and any(e[0] == "h" for f in rec["frames"] for e in f.get("e", []))
@@ -48,7 +48,7 @@ def test_graardor_seed_0s_record_is_the_graded_trip_to_its_kills():
 def test_a_cave_and_a_team_boss_record_their_graded_trip(task):
     seeds = practice(task)
     rec = tape.graded(task, baseline(task), None, seeds)
-    assert rec["result"]["score"] == g.scored(task, [baseline(task)], {**seeds, "n": 1})["baseline"][0]
+    assert rec["result"]["score"] == g.scored(task, [baseline(task)], {**g.first(seeds, 1), "n": 1})["baseline"][0]
     hits = [e for f in rec["frames"] for e in f.get("e", []) if e[0] == "h"]
     assert len(rec["frames"]) == rec["ticks"] and hits and all(e[1] < len(rec["frames"][-1]["a"]) for e in hits)
 

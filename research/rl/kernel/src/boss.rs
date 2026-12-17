@@ -439,7 +439,7 @@ impl Player {
         }
     }
     pub fn rolls(&self) -> Rolls<'_> {
-        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: false, curse: [0.0; 7] }
+        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: if crate::formulas::barrows(&self.equip) == 1 { (self.fixed[HP] - self.hp).max(0) } else { 0 }, void_range: false, curse: [0.0; 7] }
     }
     pub(crate) fn praying(&self, pr: u8) -> bool {
         self.prayers[..self.nprayers].contains(&pr)
@@ -1088,6 +1088,8 @@ impl Fight {
         let delay = 1 + (euclid(self.p.w.at(), at) * 0.3).ceil() as i32;
         let slot = self.send(0, k as u8 + 1, delay, est, 1, false, 0);
         (self.hits[slot].second, self.hits[slot].bolt) = (second, crate::formulas::bolt_of(quiver.id));
+        let set = crate::formulas::barrows(&self.p.equip);
+        crate::formulas::set_effect(set, true, est, &mut self.p.hp, self.p.fixed[HP], &mut self.r);
         true
     }
 
@@ -1128,8 +1130,9 @@ impl Fight {
             let r = self.p.rolls();
             (hit, second) = crate::formulas::dual_rolls(&mut self.m, &mut self.r, chance(r.melee_accuracy(), def, 1.0), r.melee_max(1.0));
         } else if !special {
+            let verac = crate::formulas::barrows(&self.p.equip) == 5 && self.r.random(4) == 1;
             let r = self.p.rolls();
-            if self.m.next_double() < chance(r.melee_accuracy(), def, 1.0) {
+            if verac || self.m.next_double() < chance(r.melee_accuracy(), def, 1.0) {
                 hit = self.r.random(r.melee_max(1.0) + 1);
             }
         }
@@ -1137,6 +1140,8 @@ impl Fight {
         crate::formulas::wear_weapons(&mut self.r, worn[3], worn[5]);
         let slot = self.send(0, k as u8 + 1, 1, est, 0, false, 0);
         self.hits[slot].second = second;
+        let set = crate::formulas::barrows(&self.p.equip);
+        crate::formulas::set_effect(set, false, est, &mut self.p.hp, self.p.fixed[HP], &mut self.r);
         true
     }
 
@@ -2971,6 +2976,14 @@ impl crate::seat::Room for Fight {
         let p = &mut self.p;
         crate::seat::Body { max_hp: p.fixed[HP], inv: &mut p.inv, hp: &mut p.hp, summoning: &mut p.summoning, summoning_max: &mut p.summoning_max,
             defence: &mut p.dynamic[DEF], defence_max: p.fixed[DEF] }
+    }
+    fn arms(&self) -> ([(f64, i32); 3], [i32; 7]) {
+        let (p, kit) = (&self.p, self.kit());
+        let up = |k: &usize| self.alive(*k);
+        let foe = if p.attacking() && p.c.victim > 0 && p.c.victim != WHO { Some(p.c.victim as usize - 1) } else { (0..4).filter(up).min_by_key(|&k| cheb(self.mobs[k].w.at(), p.w.at())) };
+        let foe = foe.map(|k| { let m = &self.mobs[k]; [m.defence(0), m.defence(1), m.defence(2), 1, m.defence(4)] });
+        let arms = crate::build::Arms { equip: &p.equip, has: &|id| p.has(id), main: kit.main, special: kit.special, now: &p.dynamic, fixed: &p.fixed, boost: kit.boost, casts: None };
+        (arms.styles(foe), p.fixed)
     }
     fn equip(&mut self, own: &'static crate::kits::Own) {
         self.p.own = Some(own);

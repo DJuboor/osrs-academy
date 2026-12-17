@@ -77,6 +77,8 @@ object Env {
                 "general" to mapOf("type" to "string", "description" to "boss_gwd: the general every fight is against (graardor, zilyana, kreearra, kril), kept over the set's restarts. Default: drawn each episode"),
                 "familiar" to mapOf("type" to "string", "description" to "boss_trip: the trip's familiar (yak, unicorn, or none; or weights drawn by, e.g. none=0.7,yak=0.15,unicorn=0.15), kept over the set's restarts. Default: drawn each episode"),
                 "drill" to mapOf("type" to "string", "description" to "the wild task's drill, kept over the set's restarts: catch (side 1 a runner on 40% of its hitpoints), escape (side 1 a PvMer, its hunter on the standard book where its kit casts Teleblock), each at level 21 or deeper with side 1 just attacked. Default: match, the game's own start"),
+                "walk_back" to mapOf("type" to "boolean", "description" to "a boss room's member that died or left stands outside, every head shut (info.benched), for its legs back (a death's way or the way out, the bank, the way in) before it comes in again, kept over the set's restarts. Default: back at its restart"),
+                "carry" to mapOf("type" to "boolean", "description" to "a team fight won goes on into the next on what each standing player has left (hitpoints, prayer, special energy, boosts, the pack), kept over the set's restarts. Default: each starts it in a new kit"),
                 "one_trip" to mapOf("type" to "boolean", "description" to "a boss hour task's one trip: the episode ends at its leave or death, no restock, its budget a trip's (Boss.TRIP ticks), kept over the set's restarts. Default: the whole hour"),
                 "room" to mapOf("type" to "integer", "description" to "a boss task's players a chamber (a group at one boss), kept over the set's restarts: agents 0..room-1 share the first chamber's copy, the next room the next; an agent's restart rejoins its room's fight as it stands (no chamber reset), and each fight's info.fight carries dealt_own, the boss's damage this agent dealt. Default 1"),
                 "boss_kit" to mapOf("type" to "string", "description" to "a boss task's kit tier, kept over the set's restarts: budget, mid, bis or max (the tier-90 gear), each boss's own kit at that tier (Boss.KITS: worn gear, levels and supplies), for every boss an episode fights. Default: the task's own kit"),
@@ -94,7 +96,7 @@ object Env {
                 "ladder" to mapOf("type" to "string", "description" to "a champion's rating's source, <run>:<entrant> on its arena's ladder: it says \"<Kit> · <rating>\" over its head"),
                 "tier" to mapOf("type" to "string", "description" to "a champion's difficulty tier in the gallery (Novice, Adept, Expert, Champion), leading what it says: \"<Tier> <Kit> · <rating>\""),
                 "kit" to mapOf("type" to "string", "description" to "a mixed-build task's champion or duel pair fixed to one build (pure, tribrid, nh, main: Duel.kit), not drawn, over its restarts too: a champion stands in that kit's stretch of the gallery and is named, labelled and fought in it. With `tasks`, a pair's two sides may be in different spaces when both fight in this kit: a mixed-build task's side (duel_macro_mixed) against the kit's own task (duel_pure), each side seeing and acting in its own task's space, the pair side by side as the click space's start"),
-                "kits" to mapOf("type" to "array", "description" to "one per player, null or a build (pure, tribrid, nh, main, or one of Duel.MORE): that mixed-build side fixed to it over its restarts, as kit fixes all; kit fills the nulls"),
+                "kits" to mapOf("type" to "array", "description" to "one per player, null or a build (pure, tribrid, nh, main, or one of Duel.MORE): that mixed-build side fixed to it over its restarts, as kit fixes all; kit fills the nulls. A boss, cave or Inferno task's player takes a loadout's text (stats=...;sets=...;...;familiar=yak): it fights in that gear, at those levels, held there, with that familiar"),
                 "roles" to mapOf("type" to "array", "description" to "one per player, null or a role of its task's table (Roles: castlewars' runner, freezer, ranger, defender, tunneler, catapult, support; stealingcreation's miner, woodcutter, fisher, hunter, crafter, runner, fighter, thief, builder): its row's role token, and the role's kit where kits names none"),
                 "rearm" to mapOf("type" to "boolean", "description" to "duellists already online in an episode are kitted again where they stand, not logged out and made anew (falls back to a full reset otherwise)"),
                 "labels" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "what each player says at the start (who plays it)"),
@@ -127,6 +129,11 @@ object Env {
     /** [e]'s rune_saving on its player (env_reset rune_saving), or the world's dial. */
     fun runes(p: core.game.node.entity.player.Player, e: Episodes.Episode) {
         if (e.runeSaving > 0.0) p.setAttribute(platform.scaling.Scaling.RUNE_SAVING, e.runeSaving) else p.removeAttribute(platform.scaling.Scaling.RUNE_SAVING)
+    }
+
+    /** Puts the set's own bolt effects (env_reset bolt_effects) on [p], or the world's dial back. */
+    fun bolts(p: core.game.node.entity.player.Player, e: Episodes.Episode) {
+        if (e.boltEffects > 0.0) p.setAttribute(platform.scaling.Scaling.BOLT_EFFECTS, e.boltEffects) else p.removeAttribute(platform.scaling.Scaling.BOLT_EFFECTS)
     }
 
     /** The episode each player is in (env_reset), for env_step's act. */
@@ -207,6 +214,9 @@ object Env {
         while (GameWorld.ticks < until) Thread.sleep(2)
     }
 
+    /** Whether [t] is a fight against monsters: a boss, cave or Inferno task. */
+    private fun pve(t: Episodes.Task) = Boss.owns(t) || Caves.owns(t) || InfernoRl.owns(t)
+
     private fun until(max: Int, done: () -> Boolean): Boolean {
         repeat(max) { if (game(done)) return true; advance(1) }
         return game(done)
@@ -237,7 +247,7 @@ object Env {
         // kits: one per player (null: drawn as ever), that mixed-build side fixed to the build over its restarts (a trainer's
         // slice of pure learners against maxed mains: rs_rl.duel --maxed-pure); kit, when given, fills the nulls
         val kits = (args["kits"] as? List<*>)?.map { k -> k?.toString()?.let { Duel.kit(it) ?: throw ToolError("kits: each null or one of ${Duel.KITS.joinToString { b -> b.name }}") } }
-            ?.also { ks -> if (ks.size != names.size || ks.indices.any { ks[it] != null && !tasks[it].mixed }) throw ToolError("kits: one per player, a build only for a mixed-build task's") }
+            ?.also { ks -> if (ks.size != names.size || ks.indices.any { ks[it] != null && !tasks[it].mixed && !(pve(tasks[it]) && ks[it]!!.name == "drawn") }) throw ToolError("kits: one per player, a build only for a mixed-build task's, a loadout's text for a boss, cave or Inferno task's too") }
         // roles: one per player (null: none), a role of its task's table (Roles): the role's token in its rows, and
         // its kit where kits names none
         val roles = (args["roles"] as? List<*>)?.map { it?.toString() }?.also { rs -> if (rs.size != names.size || rs.indices.any { rs[it] != null && (Roles.table(tasks[it])?.index(rs[it]) ?: -1) < 0 })
@@ -265,11 +275,22 @@ object Env {
                 if ('=' in k) try { Boss.familiarWeights(k) } catch (x: IllegalArgumentException) { throw ToolError(x.message ?: "familiar") }
                 else if (k != "none" && Boss.SUMMONS.none { s -> s.key == k }) throw ToolError("familiar: none or one of ${Boss.SUMMONS.joinToString { s -> s.key }}") } },
             (args["account"] as? Map<*, *>)?.let { "account" to try { Boss.Account.of(it) } catch (x: IllegalArgumentException) { throw ToolError("account: ${x.message}") } },
+            // a party's member that died or left walks its legs back before it comes in again; a team fight won goes on into the
+            // next on what each standing player has left
+            (args["walk_back"] == true).takeIf { it }?.let { "walk_back" to true.also { if (tasks.any { t -> !Boss.owns(t) || Boss.generals(t).any { it.stage != null } }) throw ToolError("walk_back: a boss task's room (a team fight's is its legs)") } },
+            (args["carry"] == true).takeIf { it }?.let { "carry" to true.also { if (tasks.any { t -> !Boss.owns(t) || Boss.generals(t).any { it.stage == null } }) throw ToolError("carry: a team fight's") } },
             (args["one_trip"] == true).takeIf { it }?.let { "one_trip" to true.also { if (tasks.any { t -> !Boss.owns(t) || !Boss.layout(t.space).hour }) throw ToolError("one_trip: a boss hour task's") } },
             (args["room"] as? Number)?.toInt()?.takeIf { it > 1 }?.let { r -> "room" to r.also { if (tasks.any { t -> !Boss.owns(t) } || names.size % r != 0) throw ToolError("room: a boss task's, dividing its players") } },
             args["boss_kit"]?.toString()?.let { k -> "boss_kit" to k.also { if (k !in Boss.TIERS || tasks.any { t -> !Boss.owns(t) }) throw ToolError("boss_kit: one of ${Boss.TIERS.joinToString()}, a boss task's") } },
             args["drill"]?.toString()?.let { k -> "drill" to k.also { if (k !in Wild.DRILLS || tasks.any { t -> !Wild.owns(t) }) throw ToolError("drill: one of ${Wild.DRILLS.joinToString()}, the wild task's") } }).toMap()
         val room = (params["room"] as? Int) ?: 1 // a boss set's players a chamber
+        // a boss, cave or Inferno player's own params: the set's, with its loadout (Boss.LOADOUT) and the familiar its text names
+        val own = List(names.size) { i -> kits?.get(i)?.takeIf { pve(tasks[i]) }?.let { b ->
+            val familiar = (args["kits"] as List<*>)[i].toString().split(';').firstOrNull { it.startsWith("familiar=") }?.substringAfter('=')?.ifEmpty { null }
+            if (familiar != null && Boss.SUMMONS.none { it.key == familiar }) throw ToolError("kits: familiar is one of ${Boss.SUMMONS.joinToString { it.key }}")
+            if (b.sets[0].none { Duel.slot(it) == 3 }) throw ToolError("kits: a loadout there wears a weapon")
+            params + mapOf(Boss.LOADOUT to b, "familiar" to (familiar ?: "none"))
+        } ?: params }
         // world false: only the characters start over (a world others play in, such as a duel shown on the dev world)
         val resetWorld = args["world"] != false
         // duel_arena: each pair fights a real friendly duel at the Duel Arena (spectators there watch it), not in Duel.Arena
@@ -333,12 +354,12 @@ object Env {
         if (bad != null) throw ToolError(bad)
         if (clicks != null && tasks.any { !it.macro || Fog.owns(it) || Bounty.owns(it) || Wild.owns(it) || Pit.owns(it) || Castle.owns(it) || ClanWarsRl.owns(it) || Sc.owns(it) }) throw ToolError("clicks: a duel_macro set (duel_macro, duel_macro_mixed, duel_step...) or champion")
         val rolls = (args["rolls"] as? Number)?.toLong()
-        val pve = tasks.all { Boss.owns(it) || Caves.owns(it) || InfernoRl.owns(it) }
+        val pve = tasks.all(::pve)
         if (rolls != null && (champion || duelArena || tasks.any { it.build == null } && !pve)) throw ToolError("rolls: a duel set in the fight zone or a boss, cave or Inferno set (no champion, no duel_arena)")
         val attackSpeed = (args["attack_speed"] as? Number)?.toDouble() ?: 0.0
         if (attackSpeed != 0.0 && (attackSpeed < 1.0 || champion || tasks.any { it.build == null && !Boss.owns(it) && !Caves.owns(it) && !InfernoRl.owns(it) })) throw ToolError("attack_speed: 1 or more, a duel, boss, cave or Inferno set's (no champion)")
         val boltEffects = (args["bolt_effects"] as? Number)?.toDouble() ?: 0.0
-        if (boltEffects != 0.0 && (boltEffects < 1.0 || tasks.any { !Caves.owns(it) && !InfernoRl.owns(it) })) throw ToolError("bolt_effects: 1 or more, a cave or Inferno set's")
+        if (boltEffects != 0.0 && (boltEffects < 1.0 || tasks.any { !pve(it) })) throw ToolError("bolt_effects: 1 or more, a boss, cave or Inferno set's")
         val runeSaving = (args["rune_saving"] as? Number)?.toDouble() ?: 0.0
         if (runeSaving != 0.0 && (runeSaving !in 0.0..1.0 || champion || tasks.any { it.build == null && !Boss.owns(it) })) throw ToolError("rune_saving: a share up to 1, a duel or boss set's (no champion)")
         val body = {
@@ -433,6 +454,7 @@ object Env {
             // draw; both from the seed alone (Seed.draws: the logins just stepped the world a wall time's ticks)
             val draws = Seed.draws(seed)
             val builds = arrayOfNulls<Duel.Build>(agents.size)
+            if (boss) game { Boss.rested(names) }
             val generals = arrayOfNulls<Boss.General>(agents.size)
             // a Duel Arena match kits its pair in the lobby, side by side (the duel takes them into an arena from there)
             // rolls: each pair's own generators (Rolls), which its draws below and its fight take from
@@ -444,12 +466,12 @@ object Env {
                 // its chamber's NPCs draw from the room's rolls from the tick the player comes in (none: the world's again)
                 if (g != null && g.stage == null) Rolls.area(Boss.chamberAt(g, Boss.anchor(team(i), g)).getRegionIds(), a.player, each = true)
                 platform.agent.Fixtures.setup(a.player!!, when {
-                g != null -> Boss.fixture(g, Boss.anchor(team(i), g), params["account"] as? Boss.Account, params)
+                g != null -> Boss.fixture(g, Boss.anchor(team(i), g), params["account"] as? Boss.Account, own[i])
                 champion -> b!!.fixture(Gallery.spot(stretch, place ?: 0))
                 duelArena && inRing -> b!!.fixture(a.player!!.location)
                 duelArena -> b!!.fixture(LOBBY.transform(i % 2, 2, 0))
-                else -> InfernoRl.fixture(tasks[i], Caves.fixture(tasks[i], fixture(tasks[i], b, i, tasks.getOrElse(i xor 1) { tasks[i] }, anchor(tasks[i], i, pairs)), params), params)
-            }, arenaCharacter = arenaOnly) } }
+                else -> InfernoRl.fixture(tasks[i], Caves.fixture(tasks[i], fixture(tasks[i], b, i, tasks.getOrElse(i xor 1) { tasks[i] }, anchor(tasks[i], i, pairs)), own[i]), own[i])
+            }, arenaCharacter = arenaOnly); Seat.hold(a.player!!, own[i][Boss.LOADOUT] != null) } }
             advance(2) // the fixtures' teleports and their equips land
             // lockstep: each login steps the world a wall time's ticks (its account load runs off the game thread, and a new
             // character's restore timer starts in the tick its login lands), so the restore clocks would vary from run to run:
@@ -459,9 +481,9 @@ object Env {
             for (a in agents) seen[a.name] = a.log.last
             phase("fixture")
             val out = game {
-                val eps = agents.mapIndexed { i, a -> Episodes.Episode(a.name, tasks[i], seed, gamma, guide, params).also { episodes[a.name] = it; it.champion = champion; it.duelArena = duelArena; it.build = builds[i]; it.engage = engage; it.venge = venge; it.tank = tank; it.stack = stack; it.arms = arms; it.clicks = builds[i]?.clicks?.takeIf { c -> c > 0 }?.let { c -> DuelMacro.Budget(c, c, false) } ?: clicks; it.attackSpeed = attackSpeed; it.boltEffects = boltEffects; it.runeSaving = runeSaving; it.kit = if (tasks[i].mixed) kitOf(i) else null
+                val eps = agents.mapIndexed { i, a -> Episodes.Episode(a.name, tasks[i], seed, gamma, guide, own[i]).also { episodes[a.name] = it; it.champion = champion; it.duelArena = duelArena; it.build = builds[i]; it.engage = engage; it.venge = venge; it.tank = tank; it.stack = stack; it.arms = arms; it.clicks = builds[i]?.clicks?.takeIf { c -> c > 0 }?.let { c -> DuelMacro.Budget(c, c, false) } ?: clicks; it.attackSpeed = attackSpeed; it.boltEffects = boltEffects; it.runeSaving = runeSaving; it.kit = if (tasks[i].mixed) kitOf(i) else null
                     if (!champion && !duelArena) it.anchor = generals[i]?.let { g -> Boss.anchor(team(i), g) } ?: anchor(tasks[i], i, pairs)
-                    it.general = generals[i]; it.team = team(i)
+                    it.general = generals[i]; it.team = team(i); if (boss && room > 1) it.room = names.chunked(room)[i / room]
                     scripted?.get(i)?.let { sp -> it.scripted = sp; it.fighter = Rolls.with(a.player) { Scripted.kit(a.player!!, sp, builds[i]!!) } } } }
                 if (champion) {
                     // the lobby's standing champion for its task: the scoreboard and duel_standings name it (Leaders)
@@ -855,7 +877,7 @@ object Env {
         if (Caves.owns(e.task) || InfernoRl.owns(e.task)) {
             // the set's own dials (env_reset attack_speed, bolt_effects), as a boss fight's attack speed (Boss.begin)
             if (e.attackSpeed > 0.0) p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, e.attackSpeed) else p.removeAttribute(platform.scaling.Scaling.ATTACK_SPEED)
-            if (e.boltEffects > 0.0) p.setAttribute(platform.scaling.Scaling.BOLT_EFFECTS, e.boltEffects) else p.removeAttribute(platform.scaling.Scaling.BOLT_EFFECTS)
+            bolts(p, e)
             return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + if (Caves.owns(e.task)) Caves.begin(e, p, stepTicks) else InfernoRl.begin(e, p, stepTicks)
         }
         if (Fog.owns(e.task)) return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + Fog.begin(e, p)
@@ -893,6 +915,13 @@ object Env {
         val g = if (Boss.owns(old.task)) Boss.draw(old.task, old.params) else null
         val room = (old.params["room"] as? Int) ?: 1 // a room's agent rejoins its fight as it stands: the chamber is the room's, not its own
         val at = g?.let { Boss.anchor(old.team, it) }
+        // a team fight won goes on into the next on what the standing player has left: out of the one, nothing refilled
+        if (old.params["carry"] == true && old.fight?.won == true) {
+            Team.clear(p)
+            p.properties.combatPulse.stop(); p.pulseManager.clear(); p.walkingQueue.reset(); p.impactHandler.impactQueue.clear()
+            return Episodes.Episode(a.name, old.task, old.seed, old.gamma, old.guide, old.params).also { e ->
+                e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.runeSaving = old.runeSaving; e.anchor = at!!; e.general = g; e.team = old.team; e.room = old.room; e.carried = old.fight }
+        }
         if (g != null) { Boss.clear(p); if (room == 1) Boss.resetChamber(at!!, g) }
         p.pulseManager.clear()
         p.walkingQueue.reset()
@@ -904,10 +933,10 @@ object Env {
         p.fullRestore()
         p.settings.setRunToggled(false)
         val b = (old.kit ?: drawn(old.task)).let { if (Castle.owns(old.task)) it?.let(Castle::kit) else it }
-        platform.agent.Fixtures.setup(p, if (g != null) Boss.fixture(g, at!!, old.params["account"] as? Boss.Account, old.params) else InfernoRl.fixture(old.task, Caves.fixture(old.task, fixture(old.task, b, i, partner, if (old.champion || old.duelArena) anchor(old.task, i) else old.anchor), old.params), old.params), arenaCharacter = !platform.agent.Fixtures.enabled)
+        platform.agent.Fixtures.setup(p, if (g != null) Boss.fixture(g, Boss.place(p, at!!), old.params["account"] as? Boss.Account, old.params) else InfernoRl.fixture(old.task, Caves.fixture(old.task, fixture(old.task, b, i, partner, if (old.champion || old.duelArena) anchor(old.task, i) else old.anchor), old.params), old.params), arenaCharacter = !platform.agent.Fixtures.enabled)
         p.removeAttribute(PlayArea.LEFT)
         return Episodes.Episode(a.name, old.task, old.seed, old.gamma, old.guide, old.params).also { e ->
-            e.build = b; e.engage = old.engage; e.venge = old.venge; e.tank = old.tank; e.stack = old.stack; e.arms = old.arms; e.clicks = old.clicks; e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.runeSaving = old.runeSaving; e.anchor = at ?: old.anchor; e.kit = old.kit; e.general = g; e.team = old.team
+            e.build = b; e.engage = old.engage; e.venge = old.venge; e.tank = old.tank; e.stack = old.stack; e.arms = old.arms; e.clicks = old.clicks; e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.runeSaving = old.runeSaving; e.anchor = at ?: old.anchor; e.kit = old.kit; e.general = g; e.team = old.team; e.room = old.room
             old.scripted?.let { sp -> e.scripted = sp; e.fighter = Scripted.kit(p, sp, b!!) } // a new draw each episode
         }
     }

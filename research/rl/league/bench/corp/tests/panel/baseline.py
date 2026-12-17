@@ -16,9 +16,6 @@ STOCK = (("food", 0.5), ("prayer_doses", 0.4), ("brew_doses", 0.4), ("restore_do
 
 
 class Bot:
-    def familiar(self):
-        return "unicorn"
-
     def step(self, view):
         s, n, mask = view.self, view.npcs, view.mask
         ok = lambda h, k: bool(mask[h][k])  # noqa: E731

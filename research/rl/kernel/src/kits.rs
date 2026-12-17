@@ -305,7 +305,7 @@ fn brought(text: &str) -> Option<Own> {
     let kit: &'static crate::pvm::Kit = Box::leak(Box::new(crate::pvm::Kit { ranged, main, special, spec_cost, boost, potions, foods: b.foods.max(1), combos: b.combos.max(1), worn: pad(&worn), ammo,
         packed: std::array::from_fn(|k| runes.get(k).copied().unwrap_or((0, 0))), levels: b.stats, second: [(0, 0); 2], switch: false, spell }));
     let mut gear: Vec<i32> = Vec::new();
-    for id in worn.iter().chain(&main).chain(&special).copied().filter(|&id| id > 0 && id != ammo.0) {
+    for id in worn.iter().chain(&main).chain(&special).copied().filter(|&id| id > 0) {
         if !gear.contains(&id) {
             gear.push(id);
         }

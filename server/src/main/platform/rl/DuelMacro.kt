@@ -624,7 +624,7 @@ object DuelMacro {
             " Stats: ${b.stats.entries.joinToString(", ") { "${it.key} ${it.value}" }}."
     }
 
-    private fun boost(prayers: List<PrayerType>, skill: Int) = prayers.sumOf { pr -> pr.bonuses.filter { it.skillId == skill }.sumOf { it.bonus } }
+    internal fun boost(prayers: List<PrayerType>, skill: Int) = prayers.sumOf { pr -> pr.bonuses.filter { it.skillId == skill }.sumOf { it.bonus } }
     /** 2009scape's attack roll (MeleeSwingHandler and its kin) without stance and set effects. */
     internal fun attackRoll(level: Int, mult: Double, bonus: Int) = (floor(level + mult * level) + 8) * (bonus + 64)
     internal fun maxHit(level: Int, mult: Double, strength: Int) = floor(0.5 + (floor(level + mult * level) + 8) * (strength + 64) / 640.0)
@@ -638,7 +638,7 @@ object DuelMacro {
     }
     internal fun chance(a: Double, d: Double) = if (a > d) 1 - (d + 2) / (2 * (a + 1)) else a / (2 * (d + 1))
     /** The bonuses [p] would have with [set] put on over what it wears. */
-    private fun bonusesWith(p: Player, set: List<Int>): IntArray {
+    internal fun bonusesWith(p: Player, set: List<Int>): IntArray {
         val w = (0 until 14).mapNotNull { sl -> p.equipment[sl]?.let { sl to it.id } }.toMap().toMutableMap()
         for (id in set) {
             val sl = Duel.slot(id); if (sl < 0) continue

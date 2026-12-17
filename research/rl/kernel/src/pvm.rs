@@ -42,8 +42,12 @@ pub const SLOTS: usize = 5;
 pub const TEAM_SLOTS: usize = 7;
 /// R41: the most players one fight holds (a party at one boss: env_reset's room, the Group Finder's Corp group of five)
 pub const PARTY: usize = 5;
+/// Blood Barrage's runes: 1 soul, 4 blood, 4 death
+const RUNES: [(i32, i32); 3] = [(566, 1), (565, 4), (560, 4)];
 /// The hits in flight a fight starts with room for; more as they come ([Fight::hit_slot])
 const HITS: usize = 48;
+/// Where a party's member on its way back stands: off every lair's ground, another region's scene
+const OUTSIDE: (i32, i32) = (-4096, -4096);
 /// a player's combat pulse is Pulse::Combat(PL + its place in the party); a mob's its place + 1
 const PL: u8 = 100;
 /// NPCs a lair may hold (the seen and the unseen: the Chaos Elemental's ground has 19).
@@ -868,7 +872,7 @@ impl Player {
         }
     }
     pub fn rolls(&self) -> Rolls<'_> {
-        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: self.void_range(), curse: [0.0; 7] }
+        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: if crate::formulas::barrows(&self.equip) == 1 { (self.fixed[HP] - self.hp).max(0) } else { 0 }, void_range: self.void_range(), curse: [0.0; 7] }
     }
     /// Player.isWearingVoid(RANGE) (duel.rs's): the ranger helm, the robe, a top and the gloves.
     pub fn void_range(&self) -> bool {
@@ -972,11 +976,6 @@ impl Player {
         let pieces = self.equip.iter().filter(|s| s.n > 0).map(|s| it(s.id)).filter(|d| d.set == 0).map(|d| 1 << d.piece).fold(0, |a, b| a | b);
         pieces == 15
     }
-    /// ArmourSet.VERAC: all four of Verac's pieces worn, at any stage
-    fn verac(&self) -> bool {
-        let pieces = self.equip.iter().filter(|s| s.n > 0).map(|s| it(s.id)).filter(|d| d.set == 5).map(|d| 1 << d.piece).fold(0, |a, b| a | b);
-        pieces == 15
-    }
     pub fn poisoned(&self) -> bool {
         self.poison != 0
     }
@@ -1046,6 +1045,12 @@ impl Fight {
     }
     pub fn kit(&self) -> &'static Kit {
         self.p.own.map(|o| o.kit).or(self.drawn).or(self.cfg.kit).unwrap_or(self.lair.kit())
+    }
+    /// `of` one of the party's players as its styles are read (build::Arms).
+    fn arms_of<R>(&self, p: &Player, of: impl FnOnce(&crate::build::Arms) -> R) -> R {
+        let kit = p.own.map(|o| o.kit).unwrap_or_else(|| self.drawn.or(self.cfg.kit).unwrap_or(self.lair.kit()));
+        let casts = (kit.spell > 0).then(|| p.dynamic[MAG] >= 92 && RUNES.iter().all(|&(id, n)| p.count(id) >= n));
+        of(&crate::build::Arms { equip: &p.equip, has: &|id| p.has(id), main: &kit.main, special: &kit.special, now: &p.dynamic, fixed: &p.fixed, boost: kit.boost, casts })
     }
     /// Puts mob `m` at the end of the lair's list (spawn's).
     pub fn add(&mut self, m: Mob) {
@@ -1182,6 +1187,11 @@ impl Fight {
         p.aggressor = self.p.aggressor;
         self.p = p;
         self.second = false;
+        self.counts();
+    }
+
+    /// The player in focus's episode counts from nothing.
+    fn counts(&mut self) {
         self.packets = Line::new(Packet::Walk(0, 0));
         (self.steps, self.ticks, self.done, self.returned) = (0, 0, false, 0.0);
         (self.dealt_boss, self.taken_all, self.minion_kills, self.ate_all, self.drank_all) = (0, 0, 0, 0, 0);
@@ -1594,7 +1604,7 @@ impl Fight {
             let r = self.p.rolls();
             (hit, second) = crate::formulas::dual_rolls(&mut self.m, &mut self.r, chance(r.melee_accuracy(), def, 1.0), r.melee_max(1.0));
         } else if !special {
-            let verac = self.p.verac() && self.r.random(4) == 1;
+            let verac = crate::formulas::barrows(&self.p.equip) == 5 && self.r.random(4) == 1;
             let r = self.p.rolls();
             if verac || self.m.next_double() < chance(r.melee_accuracy(), def, 1.0) {
                 hit = self.r.random(r.melee_max(1.0) + 1);
@@ -1612,6 +1622,8 @@ impl Fight {
         } else {
             self.send(0, k as u8 + 1, 1, h.est, 0, 0, h.kind);
         }
+        let set = crate::formulas::barrows(&self.p.equip);
+        crate::formulas::set_effect(set, false, h.est, &mut self.p.hp, self.p.fixed[HP], &mut self.r);
         true
     }
 
@@ -1770,6 +1782,8 @@ impl Fight {
             self.send(0, k as u8 + 1, delay, h.est, 1, 0, h.kind)
         };
         self.hits[slot].bolt = crate::formulas::bolt_of(quiver.id);
+        let set = crate::formulas::barrows(&self.p.equip);
+        crate::formulas::set_effect(set, true, h.est, &mut self.p.hp, self.p.fixed[HP], &mut self.r);
         true
     }
 
@@ -1782,7 +1796,6 @@ impl Fight {
     /// swing (BloodSpells.fireEffect), then Ahrim's set effect on the target (a quarter of swings lower its Strength by 5);
     /// all land together 2 + ceil(distance / 2) ticks on.
     fn magic_swing(&mut self, k: usize) -> bool {
-        const RUNES: [(i32, i32); 3] = [(566, 1), (565, 4), (560, 4)];
         if self.p.dynamic[MAG] < 92 || RUNES.iter().any(|&(id, n)| self.p.count(id) < n) {
             self.p.autocast = false;
             self.p.forgot = true;
@@ -4251,6 +4264,25 @@ impl crate::seat::Room for Fight {
         Fight::fixture(self);
         self.door = None;
     }
+    fn go_on(&mut self) {
+        self.p.stop_combat();
+        self.p.clear_pulse();
+        self.counts();
+        self.door = None;
+    }
+    fn stand(&mut self, inside: bool) {
+        // out: another region (Boss.OUTSIDE), off this room's ground, no monster after it; in: a teleport to the door, whose
+        // scene is built at the first tick
+        if !inside {
+            for k in (0..self.n).filter(|&k| self.mobs[k].c.victim == 0 && self.mobs[k].vp as usize == self.me).collect::<Vec<_>>() {
+                self.mobs[k].c.running = false;
+                self.mobs[k].c.victim = -1;
+            }
+        }
+        let at = if inside { self.general().start } else { OUTSIDE };
+        self.p.w = Walker::new(at.0, at.1);
+        (self.p.teleport, self.p.scene) = (None, OUTSIDE);
+    }
     fn outfit(&mut self, levels: [i32; 5], supplies: f64) {
         let kit = self.kit();
         let p = &mut self.p;
@@ -4358,6 +4390,18 @@ impl crate::seat::Room for Fight {
         let p = &mut self.p;
         crate::seat::Body { max_hp: p.fixed[HP], inv: &mut p.inv, hp: &mut p.hp, summoning: &mut p.summoning, summoning_max: &mut p.summoning_max,
             defence: &mut p.dynamic[DEF], defence_max: p.fixed[DEF] }
+    }
+    fn arms(&self) -> ([(f64, i32); 3], [i32; 7]) {
+        let p = &self.p;
+        let foe = if p.attacking() && p.c.victim > 0 && p.c.victim != WHO { Some(p.c.victim as usize - 1) } else {
+            (0..self.seen()).filter(|&s| self.alive(s)).filter_map(|s| self.in_slot(s)).min_by_key(|&k| cheb(self.mobs[k].w.at(), p.w.at()))
+        };
+        let foe = foe.map(|k| { let m = &self.mobs[k]; [m.defence(0), m.defence(1), m.defence(2), m.magic_defence(), m.defence(4)] });
+        (self.arms_of(p, |a| a.styles(foe)), p.fixed)
+    }
+    fn mate(&self, i: usize) -> Option<([bool; 3], [i32; 7])> {
+        let p = self.player(i);
+        Some((self.arms_of(p, |a| a.sets().map(|s| s.is_some())), p.fixed))
     }
     fn equip(&mut self, own: &'static crate::kits::Own) {
         self.p.own = Some(own);

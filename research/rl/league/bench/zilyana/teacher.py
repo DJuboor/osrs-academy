@@ -26,9 +26,6 @@ class Bot:
         self.eat_at, self.combo_at = eat_at, combo_at  # a shark (or a karambwan, a brew) under the first, both under the second
         self.pet = pet
 
-    def familiar(self):
-        return self.pet
-
     def guard(self, view) -> int:
         """The protect prayer for the next swing at this player: of the boss and the bodyguards attacking it, the one
         whose swing is due soonest, against the style of its last swing (melee before it has swung); a swing due in a

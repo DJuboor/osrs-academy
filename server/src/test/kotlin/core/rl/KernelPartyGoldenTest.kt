@@ -35,15 +35,18 @@ class KernelPartyGoldenTest {
         } } finally { platform.rl.Lean.forced = null; platform.rl.PlayArea.forced = null }
     }
 
-    /** One room of [PLANS]' players at Corp, [STEPS] steps, each step's line per player as seat_<boss>.txt's. */
-    private fun party(o: StringBuilder, full: StringBuilder, dbg: StringBuilder) {
+    /** One room of [plans]' players at Corp, [STEPS] steps, each step's line per player as seat_<boss>.txt's; [kits] each one's
+     *  loadout (none: the boss's kit), whose member that died or left walks [legs] back (env_reset's walk_back). */
+    internal fun party(o: StringBuilder, full: StringBuilder, dbg: StringBuilder, plans: List<Pair<String, Double>> = PLANS, kits: List<String>? = null,
+                       legs: Map<String, Int> = ep.legs) {
         repeat(200) { if (!core.game.world.repository.Repository.players.isEmpty()) platform.rl.Lockstep.step(1) }
         val task = platform.rl.Boss.SEAT_HOUR_TASK; val space = platform.rl.Boss.SEAT_HOUR_SPACE
-        val names = PLANS.indices.map { "kp$it" }
-        var rs = g.tool("env_reset", "players" to names, "task" to task, "seed" to 7L, "general" to "corp", "familiar" to "none", "one_trip" to true,
-            "room" to names.size, "legs" to ep.legs)["agents"] as List<Map<String, Any?>>
+        val names = plans.indices.map { "kp$it" }
+        var rs = g.tool("env_reset", *(listOf("players" to names, "task" to task, "seed" to 7L, "general" to "corp", "familiar" to "none", "one_trip" to true,
+            "room" to names.size, "legs" to legs) + (kits?.let { listOf("kits" to it, "walk_back" to true) } ?: emptyList())).toTypedArray())["agents"] as List<Map<String, Any?>>
         try {
-            o.append("party $task players ${names.size} steps $STEPS general corp one_trip plans ${PLANS.joinToString(",") { "${it.first.ifEmpty { "-" }}:${it.second}" }} legs ${ep.legs.values.joinToString(",")}\n")
+            o.append("party $task players ${names.size} steps $STEPS general corp one_trip ${if (kits != null) "walk_back " else ""}plans ${plans.joinToString(",") { "${it.first.ifEmpty { "-" }}:${it.second}" }} legs ${legs.values.joinToString(",")}\n")
+            kits?.forEachIndexed { i, t -> o.append("L $i $t\n") }
             // the room's generators, then its chamber made again in their scope (the first restart below rejoins it as it stands)
             platform.rl.Lockstep.onGame {
                 val ps = names.map { g.p(it) }
@@ -58,7 +61,7 @@ class KernelPartyGoldenTest {
                 val q = g.p(n); val r = rs[i]; val f = g.bossFight(n)!!; val sw = f.chamber.southWestX; val sy = f.chamber.southWestY
                 val info = r["info"] as? Map<String, Any?> ?: emptyMap()
                 val npcs = f.npcs.joinToString(";") { it?.let { x -> "${x.id}:${x.skills.lifepoints}:${x.location.x - sw}:${x.location.y - sy}:${if (x.isActive && !core.game.node.entity.combat.DeathTask.isDead(x) && x.respawnTick <= core.game.world.GameWorld.ticks) 1 else 0}" } ?: "-" }
-                val (obs, mask) = ep.floorless(space, r["obs"] as Map<String, List<Double>>, r["privileged"] as List<Double>, r["mask"] as Map<String, List<Int>>)
+                val (obs, mask) = ep.floorless(space, r["obs"] as Map<String, List<Double>>, r["privileged"] as List<Double>, r["mask"] as Map<String, List<Int>>, wide = kits != null, loadouts = kits != null)
                 o.append(listOf("E", i, acts[i]?.joinToString(",") ?: "-", String.format(java.util.Locale.ROOT, "%.9f", (r["reward"] as? Number)?.toDouble() ?: 0.0), r["terminated"] ?: false, r["truncated"] ?: false, info["dealt"] ?: 0, info["taken"] ?: 0,
                     info["success"] ?: false, info["ticks"] ?: 0, f.kills, f.deaths, f.leaves, f.trips, f.kitsLeft, f.gpLost, q.skills.lifepoints, q.skills.prayerPoints, q.settings.specialEnergy,
                     q.location.x - sw, q.location.y - sy, npcs, g.hash(obs), mask).joinToString(" ")).append('\n')
@@ -68,7 +71,7 @@ class KernelPartyGoldenTest {
             } }.get()
             var done = BooleanArray(names.size) { true }
             repeat(STEPS + 1) { k ->
-                val acts = names.indices.map { i -> if (done[i]) null else ep.seatAct(rs[i], rngs[i], PLANS[i].second, PLANS[i].first, k, space, general = "corp") }
+                val acts = names.indices.map { i -> if (done[i]) null else ep.seatAct(rs[i], rngs[i], plans[i].second, plans[i].first, k, space, general = "corp") }
                 rs = g.tool("env_step", "players" to names, "acts" to acts, "ticks" to 1)["agents"] as List<Map<String, Any?>>
                 emit(acts)
                 done = BooleanArray(names.size) { i -> rs[i]["terminated"] == true || rs[i]["truncated"] == true }

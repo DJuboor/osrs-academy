@@ -15,8 +15,8 @@ The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bol
 - round: fight-pit (four distinct players in the TzHaar Fight Pit, each seed in every seating: each pair of a round
   ranked by who lasted longer, the last one standing first, two standing at the budget by the hitpoints dealt).
 - score (alone on each seed, of two bots the higher score wins; score_of): jad and zuk (the whole Fight Cave and the
-  whole Inferno from wave 1), graardor and zilyana (a trip from the bank), corp (a whole team's trip); a boss trip brings
-  the familiar its bot picks (Bot.familiar, FAMILIARS).
+  whole Inferno from wave 1), graardor and zilyana (a trip from the bank), corp (a whole team's trip); each seat of a boss
+  trip in the loadout its bot brings, its familiar with it (rs_rl.byok, FAMILIARS).
 
 Each task has a measurement (measure: what the score or result stands for, uncapped by any panel): a dungeon's completion
 rate, its time and the waves a failed run cleared, a boss's kills an hour and damage a tick, a duel's or a PvP game's win
@@ -66,7 +66,7 @@ ATTACK_SPEED = 2.0
 DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "arms": True}  # a duel seat's options (env_seat opens the arms)
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
 RESPAWN = 2.0  # Express's respawn dial: a trip's boss stands again in half his delay
-SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True, "respawn": RESPAWN}  # a boss trip from the bank, the hour's first
+SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "bolt_effects": 2.0, "one_trip": True, "respawn": RESPAWN}  # a boss trip from the bank, the hour's first
 DUEL_TICKS, TRIP_TICKS = 1000, 3000
 CAVE_TICKS, INFERNO_TICKS = 20000, 80000  # the whole dungeon's budget: the world's caves and inferno tasks' own
 DUNGEONS = {"jad": (63, CAVE_TICKS), "zuk": (69, INFERNO_TICKS)}  # a dungeon task's boss wave and budget
@@ -76,8 +76,12 @@ CL_TICKS = 1000  # a knock-out war's budget (ClanWarsRl.BUDGET): it has no clock
 SC_SEATS = 40  # twenty a side, the game's most (StealingCreation.MAX_TEAM)
 CW_TICKS = SC_TICKS = 2000  # the games' own clocks
 PIT_SEATS, CORP_TEAM, TEAM = 4, 4, 4
-# a team fight's seats, a death or a leave walking back in for Team.LEG's 400 ticks as the pay prices it
-TEAM_ARGS = {"attack_speed": ATTACK_SPEED, "respawn": RESPAWN, "room": TEAM, "legs": {"inbound": 400, "out": 0, "bank": 0, "death": 0, "kits": 1, "spares": 0}}
+# a corp seat that dies or leaves is out of the fight for its walk back (Boss.LEGS: 209 and 169 ticks)
+PARTY_ARGS = {**SEAT_ARGS, "general": "corp", "room": CORP_TEAM, "walk_back": True}
+WALK_IN = {"corp": 137}  # the bank and the way in, in a team trip's budget (Boss.LEGS; a one-player trip's own ticks count its)
+# a team fight's seats, a death or a leave walking back in for Team.LEG's 400 ticks as the pay prices it; a kill goes on into
+# the next on what each seat has left: a live team climbs out of the lair and down into a new one, and nothing refills it
+TEAM_ARGS = {"carry": True, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "bolt_effects": 2.0, "respawn": RESPAWN, "room": TEAM, "legs": {"inbound": 400, "out": 0, "bank": 0, "death": 0, "kits": 1, "spares": 0}}
 BASELINE = "baseline"
 SLOW_S, SLOW_SEAT_S, SLOW_FIGHT_S = 5.0, 0.01, 0.05  # a frame's answer: 5 s, plus 10 ms a seat in it, at least 50 ms a fight
 KIT_S = 5.0  # a bot's answer to a kit frame
@@ -154,10 +158,6 @@ class Player:
         """The bot's kit for one of the live Ladder's own-kit duels (Bot.kit), None for none."""
         return None
 
-    def familiar(self) -> str | None:
-        """The familiar the bot's boss trip brings (Bot.familiar: a key of FAMILIARS' task's), None for none."""
-        return None
-
     def close(self) -> None:
         pass
 
@@ -207,13 +207,6 @@ class Local(Player):
             return None
         return got if isinstance(got, str) else None
 
-    def familiar(self):
-        try:
-            got = self.bot().familiar() if hasattr(self.bot, "familiar") else None
-        except Exception:  # noqa: BLE001 (no familiar)
-            return None
-        return got if isinstance(got, str) else None
-
 
 def one_thread() -> bool:
     """Torch at one thread on the CPU in this process; whether it has been from its start. A process forked from one whose
@@ -257,11 +250,6 @@ class Policy(Player):
         """The roster's side for the bracket (rosters_of), the bracket's anchor team where it names none."""
         runs = self.roster.get(f"{gold}/{levels}")
         return [t for n, t in runs for _ in range(n)] if runs else None
-
-    def familiar(self) -> str | None:
-        """The familiar the panel's baseline brings to the task (BASELINE_FAMILIARS), so a checkpoint's trips are rated
-        under the same condition as the bots it is rated against."""
-        return BASELINE_FAMILIARS.get(self.task)
 
     @property
     def forkable(self) -> bool:
@@ -464,10 +452,6 @@ class Sandboxed(Player):
         got = self._ask({"kit": [build, budget]})
         return got if isinstance(got, str) else None
 
-    def familiar(self):
-        got = self._ask({"familiar": []})
-        return got if isinstance(got, str) else None
-
     def close(self) -> None:
         if getattr(self, "proc", None) and self.proc.poll() is None:
             self.proc.kill()
@@ -539,7 +523,9 @@ def _kernel(cls: str, **kw) -> Callable[[int, list | None, int], Any]:
 def _solo(cls: str, task: str, args: dict) -> Callable[[int, list | None, int], Any]:
     def make(rows: int, kits: list | None, threads: int):
         from . import kernel
-        return getattr(kernel, cls)(rows, task, reset_args=dict(args), threads=threads)
+        env = getattr(kernel, cls)(rows, task, reset_args=dict(args), threads=threads)
+        env.kits = kits
+        return env
     return make
 
 
@@ -558,26 +544,17 @@ ARENAS: dict[str, Arena] = {
     "zuk": Arena("score", 1, INFERNO_TICKS, _solo("KernelZukEnv", "inferno", {**JAD_ARGS, "wave": 1})),
     "graardor": Arena("score", 1, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "graardor"})),
     "zilyana": Arena("score", 1, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "zilyana"})),
-    "corp": Arena("score", CORP_TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "corp", "room": CORP_TEAM})),
+    "corp": Arena("score", CORP_TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", PARTY_ARGS)),
     "kalphite-king": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_kalphiteking", TEAM_ARGS)),
     "rise-of-the-six": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_six", TEAM_ARGS)),
 }
 GAME_ENVS = ("castle-wars", "stealing-creation", "clan-wars", "fight-pit")
-# the familiars a boss task's trip may bring (Bot.familiar; Boss.SUMMONS, rs_rl.kernel.SUMMONS), every seat of a team the
-# bot's one: the Fight Caves and the Inferno take none (their zones refuse followers); the steel titan, a combat
-# familiar, fights in the kernel's one-player rooms only, so the team rooms (the Corporeal Beast's party, the King, the
-# Six) offer the others
+# the familiars a boss task's seat may bring (a loadout's familiar=; Boss.SUMMONS, rs_rl.kernel.SUMMONS): the Fight Caves
+# and the Inferno take none (their zones refuse followers); the steel titan, a combat familiar, fights in the kernel's
+# one-player rooms only, so the team rooms (the Corporeal Beast's party, the King, the Six) offer the others
 PARTY_FAMILIARS = ("yak", "unicorn", "tortoise", "bunyip")
 FAMILIARS = {"graardor": ("yak", "unicorn", "titan", "tortoise", "bunyip"), "zilyana": ("yak", "unicorn", "titan", "tortoise", "bunyip"),
              "corp": PARTY_FAMILIARS, "kalphite-king": PARTY_FAMILIARS, "rise-of-the-six": PARTY_FAMILIARS}
-# the familiar each task's panel baseline brings (its familiar()), which a checkpoint (Policy) brings too
-BASELINE_FAMILIARS = {"graardor": "titan", "zilyana": "titan", "corp": "unicorn"}
-
-
-def familiar_of(task: str, player: Player) -> str:
-    """The familiar [player]'s trips at [task] bring: its Bot.familiar where the task allows it, else none."""
-    got = player.familiar() if task in FAMILIARS else None
-    return got if got in FAMILIARS.get(task, ()) else "none"  # an ended game starts over from its first seat's act alone
 
 
 def kits_of(task: str, seeds: dict, j: int) -> list | None:
@@ -827,27 +804,31 @@ def fact_of(task: str, info: np.ndarray, kills: float, dealt: float) -> dict[str
     return {"kills": float(info[24]) if solo else kills, "dealt": float(dealt), "ticks": float(info[6]) if solo else float(ARENAS[task].ticks)}
 
 
-def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, facts: dict | None = None, tape: Any = None) -> dict[str, list[float]]:
+def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, facts: dict | None = None, tape: Any = None,
+           kits: Teams | None = None) -> dict[str, list[float]]:
     """Each player alone on every seed (its whole team of `seats` rows where the task is a team's), scored (score_of);
     each seed's measurement (fact_of) into [facts] by player where given. A one-player fight ends at its end; a team's
-    runs the whole budget, a member that falls coming back in (a new Bot). [tape] (rs_rl.tape.Tape) records its
+    runs the whole budget, the walk in counted, a member that falls coming back in once it has walked back (a new Bot). [kits] the players' own teams (Teams). [tape] (rs_rl.tape.Tape) records its
     player's fight on its seed as it is played. A trading task's markets are rs_rl.trading's."""
     if task in trading.TASKS:
         return trading.scored(task, players, seeds, threads, facts)
     arena = ARENAS[task]
+    kits = kits or kits_for(task, seeds)
     n, seats = n_seeds(seeds), arena.seats
     rows_n = n * seats
     out = {}
     for g, player in enumerate(players):
-        env = arena.make(rows_n, None, threads)
-        if task in FAMILIARS:
-            env.reset_args["familiar"] = familiar_of(task, player)
+        team = [t for j in range(n) for t in kits.of(player, j)] if kits else None
+        for r, t in enumerate(team or []):
+            player.sit(r, r % seats, t, seeds["brackets"][r // seats])
+        env = arena.make(rows_n, team, threads)
         env.reset(seed=int(seeds["master"]))
         taped = tape is not None and tape.g == g
         if taped:
             tape.start(env)
         heads = env.single_action_space.shape[0]
-        live, prev = np.ones(n, bool), np.zeros(rows_n, bool)
+        live, prev, away = np.ones(n, bool), np.zeros(rows_n, bool), np.zeros(rows_n, bool)
+        budget = arena.ticks - WALK_IN.get(task, 0)
         got, kills, dealt = np.zeros(n), np.zeros(n), np.zeros(n)
         seen: list[dict] = [{}] * n
         fresh = list(range(rows_n))
@@ -864,8 +845,10 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, fact
             if taped and live[tape.q]:
                 tape.frame(env)
             ended = (env.term | env.trunc).astype(bool)
-            # a team's seats each see the boss's whole fall in a tick (its hitpoints before and after): the most of them
-            dealt += live * np.maximum(env.info[:, 0], 0.0).reshape(n, seats).max(1)
+            # a team's seats each see the boss's whole fall in a tick (its hitpoints before and after): the most of them, but
+            # one just back, which sees the fall of its whole walk
+            dealt += live * (np.maximum(env.info[:, 0], 0.0) * ~away).reshape(n, seats).max(1)
+            away = env.info[:, 40] > 0 if seats > 1 else away
             if seats == 1:
                 for r in np.flatnonzero(live & ended):
                     got[r] = score_of(task, env.info[r])
@@ -875,9 +858,8 @@ def scored(task: str, players: list[Player], seeds: dict, threads: int = 2, fact
                         tape.finish(env, {"score": round(float(got[r]), 6)} | seen[r])
                 prev = ended
             else:
-                team = env.info[:, 2].reshape(n, seats)
-                kills += (live & (team > 0).any(1))
-                if t + 1 >= arena.ticks:
+                kills += live & (env.info[:, 2].reshape(n, seats) > 0).any(1)
+                if t + 1 >= budget:
                     for q in np.flatnonzero(live):
                         standing = [r for r in range(q * seats, (q + 1) * seats) if not ended[r]]
                         got[q] = score_of(task, env.info[standing[0] if standing else q * seats], float(kills[q]))
@@ -1199,7 +1181,7 @@ def play(task: str, players: list[Player], seeds: dict, threads: int, against: P
     if arena.kind == "score":
         def run(ps: list[Player], th: int) -> tuple[dict, dict]:
             facts: dict[str, list[dict]] = {}
-            return scored(task, ps, seeds, th, facts), facts
+            return scored(task, ps, seeds, th, facts, kits=kits), facts
         parts = sharded(run, players if against is None else [against], lambda p: [p], threads, procs, what=task)
         scores = {name: got for part, _ in parts for name, got in part.items()}
         return scores, {"scores": scores, "facts": {name: f for _, part in parts for name, f in part.items()}}

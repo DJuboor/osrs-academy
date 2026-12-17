@@ -2898,3 +2898,47 @@ def test_each_game_draws_its_seats_loadouts_from_the_pool(env, side):
                 assert int(top[i]) in want, (i, d, top[i])
     assert seen[0] != seen[1]
     e.close()
+
+
+TRIP = ("stats={att},70,75,{hp},1,44,1;sets=4587,14670,10828,10551/1215;items=;food=373x9;combo=3144x2;pots=1,1,3,0,2,1;boosts=14;eagle=0;"
+        "mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=")
+
+
+def test_a_boss_seats_loadout_is_its_gear_levels_and_familiar_and_none_plays_as_ever():
+    from rs_rl.kernel import KernelSeatEnv
+    # Given two trips to General Graardor, the first in a loadout with a pack yak, and the same two with none
+    args = {"general": "graardor", "one_trip": True}
+    mine, ever = KernelSeatEnv(2, reset_args=args), KernelSeatEnv(2, reset_args=args)
+    mine.kits = [TRIP.format(att=60, hp=81) + ";familiar=yak", None]
+    (obs, _), (was, _) = mine.reset(seed=3), ever.reset(seed=3)
+    cols = {e["name"]: e["columns"] for e in mine.contract["observation"]}
+    at = lambda o, e, c: float(o[e][0][cols[e].index(c)])  # noqa: E731
+    # Then the first starts at its own levels with its yak beside it, and the second as it would have without
+    assert (round(at(obs, "self", "max_hitpoints") * 99), round(at(obs, "self", "prayer_base") * 99), round(at(obs, "self", "attack_level") * 99)) == (81, 44, 60)
+    assert at(obs, "familiar", "with_yak") == 1.0 and round(at(obs, "familiar", "summoning_points") * 99) == 96 - 10
+    assert all(np.array_equal(obs[k][1], was[k][1]) for k in obs)
+    mine.close(), ever.close()
+    with pytest.raises(ValueError, match="no loadout"):
+        bad = KernelSeatEnv(1, reset_args=args)
+        bad.kits = ["stats=1"]
+        bad.reset(seed=1)
+
+
+def test_boss_episodes_draw_their_loadouts_from_a_pool():
+    from rs_rl import kernel
+    # Given a pool of two brackets, single loadouts and whole sides, told apart by their Hitpoints
+    one = [TRIP.format(att=60, hp=h) for h in (70, 71)]
+    side = tuple(TRIP.format(att=60, hp=h) for h in (80, 81, 82, 83))
+    hp = lambda o: [round(x * 99) for x in o["self"][:, 1]]  # noqa: E731
+    solo = kernel.KernelSeatEnv(16, reset_args={"general": "graardor", "one_trip": True, "pool": [one]})
+    party = kernel.KernelSeatEnv(16, reset_args={"general": "corp", "room": 4, "pool": [one, [side]]})
+    for seed in range(3):
+        obs, _ = solo.reset(seed=seed)
+        # Then each trip wears the entry it drew
+        assert hp(obs) == [70 + d for d in kernel.pool_drawn(solo)] and len(set(hp(obs))) == 2
+        obs, _ = party.reset(seed=seed)
+        drawn = kernel.pool_drawn(party)
+        for r in range(0, 16, 4):  # and a party is one bracket's: each member its own draw, or a whole side in its order
+            got, d = hp(obs)[r:r + 4], drawn[r:r + 4]
+            assert got == [80, 81, 82, 83] if d[0] == 2 else got == [70 + x for x in d], (got, d)
+    solo.close(), party.close()
