@@ -63,7 +63,7 @@ class AlKharidGrapple : AbstractTwoWayGrapple(){
             // Check if we are on the east or the west of the broken raft
             // East = Lum
             setStartEndSide(player)
-            if (!canGrapple(player, startLoc!!, 2)){
+            if (!canGrapple(player, startLoc!!, 2, target)){
                     return@on true
             }
             grapple(player,message)

@@ -74,9 +74,9 @@ class YanilleGrapple(private var wallGrappleInterface: WallGrappleInterface = Wa
     override fun defineListeners() {
         // Do not use flagListeners here
         // The player needs to be able to touch the target
-        on(Scenery.WALL_17047, IntType.SCENERY, "grapple") { player, _ ->
+        on(Scenery.WALL_17047, IntType.SCENERY, "grapple") { player, target ->
             setStartEndSide(player, 0)
-            if(!canGrapple(player, startLoc!!, 4)){
+            if(!canGrapple(player, startLoc!!, 4, target)){
                 return@on true
             }
             grapple(player, message)

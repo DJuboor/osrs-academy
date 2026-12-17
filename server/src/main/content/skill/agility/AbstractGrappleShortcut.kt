@@ -1,8 +1,12 @@
 package content.skill.agility
 
 import core.api.*
+import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.interaction.InteractionListeners
+import core.game.interaction.MovementPulse
 import core.game.interaction.QueueStrength
+import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -82,12 +86,17 @@ abstract class AbstractGrappleShortcut : InteractionListener {
      * if the player does not have the right levels or if the player does not have
      * the correct gear equipped.
      */
-    protected fun canGrapple(player: Player, startLoc: Location, range: Int): Boolean {
+    protected fun canGrapple(player: Player, startLoc: Location, range: Int, target: Node): Boolean {
         if (isPlayerInRangeToGrapple(player, startLoc, range)) {
             forceWalk(player, startLoc, "smart")
         } else {
-            // todo should this be "you are too far away" or something like that?
-            sendMessage(player, "Nothing interesting happens.")
+            // from further off, the player walks to where the shot is taken and takes it
+            player.pulseManager.run(object : MovementPulse(player, startLoc) {
+                override fun pulse(): Boolean {
+                    InteractionListeners.run(target.id, IntType.SCENERY, "grapple", player, target)
+                    return true
+                }
+            })
             return false
         }
 
