@@ -114,7 +114,9 @@ def head_to_head(a: Any, b: Any, task: str, seeds: dict, threads: int, fill: lis
         if arena.kind == "round":
             rows = g.rounds(task, [([a, b, *fill[:arena.seats - 2]], list(range(g.n_seeds(seeds))))], seeds, threads)
         else:
-            rows = g.match(task, [(a, b)], seeds, threads, g.kits_for(task, seeds))
+            kits = g.kits_for(task, seeds)  # the two sides' games a process each: a 20-a-side game is mostly the bots' own time
+            rows = [r for part in g.sharded(lambda part, th: [r for side in part for r in g.match(task, [(a, b)], seeds, th, kits, side=side)],
+                                            [0, 1], lambda _: [a, b], threads, what=task) for r in part]
         h2h = g.h2h_duel(rows)
         measured = {n: g.measure(task, g.games_of(rows, n, {nb if n == na else na})) for n in (na, nb)}
     w, lo, d = g.record(h2h, na, nb)
