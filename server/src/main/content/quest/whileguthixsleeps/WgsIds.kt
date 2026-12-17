@@ -37,7 +37,7 @@ object W {
     const val DURADEL = 8275
     const val CYRISUS_CONTACT = 5894
     const val GHOMMAL = 4285
-    const val HARRALLAK = 4286
+    const val HARRALLAK = 8267 // the one in the guild (content.area.burthorpe.HarrallakMenarous); 4286 stands nowhere
     const val SLOANE = 4297
     const val HAZELMERE = 669
     const val SIR_TIFFY = 2290

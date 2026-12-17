@@ -216,7 +216,9 @@ object Tools {
                 @Suppress("UNCHECKED_CAST")
                 val o = (near["objects"] as List<Map<String, Any?>>).filter { nameKey(it["name"] as String) == nameKey(target) }.minByOrNull { it["distance"] as Int }
                     ?: throw ToolError("no \"$target\" in your inventory, or player, NPC, ground item or object within 15 tiles")
-                a.send(Packet.ComponentSceneryAction(p, book, button, o["id"] as Int, o["x"] as Int, o["y"] as Int))
+                // named by the map's own id, as the client does: an object that changes shows another
+                val there = sceneryShown(p, o["x"] as Int, o["y"] as Int, o["id"]) ?: throw ToolError("the $target is gone")
+                a.send(Packet.ComponentSceneryAction(p, book, button, there.id, o["x"] as Int, o["y"] as Int))
             }
             settleLater(a, (n(args, "maxTicks") ?: 30).coerceIn(1, 300), since)
         },

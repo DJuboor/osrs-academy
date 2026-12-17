@@ -101,12 +101,26 @@ class TokTzKetDillListeners : InteractionListener {
             return true
         }
 
-        /** What the quest helper shows in the tunnels: each damage still to fix, its tile in the player's copy and the material. */
+        /**
+         * What the quest helper shows in the tunnels: each damage still to fix that can be walked to from here, its tile in the
+         * player's copy and the material. The third tunnel's west lies beyond a cave-in as wide as the way ([DillTunnels.GAP]):
+         * it is jumped, the far side mended and jumped again before its pillar goes up, or that pillar is pushed over.
+         */
         @JvmStatic
         fun puzzleRepairs(player: Player): List<Map<String, Any>>? {
             val run = DillTunnels.current(player) ?: return null
             val done = DillTunnels.repaired(player)
-            return DillTunnels.here(player, run).flatMap { spot ->
+            fun reached(l: Location) = getScenery(l)?.let { core.game.world.map.path.Pathfinder.find(player, it) }?.let { it.isSuccessful && !it.isMoveNear } == true
+            fun at(l: Location, option: String) = listOf(linkedMapOf<String, Any>("x" to l.x, "y" to l.y, "z" to l.z, "option" to option))
+            val left = DillTunnels.here(player, run)
+            val gap = run.local(DillTunnels.GAP)
+            val (pillar, rest) = left.partition { DillTunnels.GAP in it.tiles }
+            val near = rest.filter { s -> s.tiles.any { reached(run.local(it)) } }
+            if (near.isEmpty() && run.source(player.location).z == DillTunnels.GAP.z) {
+                if (rest.isNotEmpty()) return at(gap, if (pillar.isEmpty()) "Push-over" else "Jump-over")
+                if (pillar.isNotEmpty() && DillTunnels.beyondGap(run.source(player.location))) return at(gap, "Jump-over")
+            }
+            return near.ifEmpty { pillar }.flatMap { spot ->
                 spot.tiles.filter { DillTunnels.key(it) !in done }.map { tile ->
                     val l = run.local(tile)
                     linkedMapOf<String, Any>("x" to l.x, "y" to l.y, "z" to l.z, "use" to if (spot.pillar) "Pillar" else "Treated oak plank",

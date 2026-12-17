@@ -126,6 +126,11 @@ object DillTunnels {
     class Crossing(val z: Int, val near: Location, val far: Location)
     val CROSSINGS = listOf(Crossing(1, t(2074, 5665, 1), t(2074, 5669, 1)), Crossing(2, t(2079, 5666, 2), t(2079, 5670, 2)))
 
+    /** The third tunnel's cave-in in a passage one tile wide, the only way to its west: a pillar there shuts it. */
+    val GAP: Location = t(2072, 5653, 2)
+    /** Whether [src] is in the part of the third tunnel the gap shuts off: all of its west, up to the lava. */
+    fun beyondGap(src: Location) = src.z == GAP.z && src.y < 5667 && (src.x < 2071 && src.y >= 5648 || src.x < 2075 && src.y > GAP.y)
+
     /** The lair: no map square in the cache holds it, so the fight is in the player's copy of the third tunnel's east end. */
     val LAIR_ARRIVE: Location = t(2091, 5650, 2)
     val LAIR_DILL: Location = t(2086, 5655, 2)

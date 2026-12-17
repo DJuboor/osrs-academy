@@ -301,8 +301,11 @@ class QuestRun:
             return
         disarmed = False
         for _ in range(TRAVEL_CALLS):
+            was = self.s.pos
             r = self.do("travel_to", x=x, y=y, z=z, **({"exact": True} if exact else {}))
             result = r.get("result")
+            if was == self.s.pos and "I can't reach that." in (r.get("messages") or []):  # across lava or a chasm: as near as it gets
+                return
             if result == "arrived":
                 return
             if "error" in r:
@@ -319,6 +322,8 @@ class QuestRun:
                     self.disarm(plan, step)
                     continue
                 self.note(f"travel_to {x},{y},{z}: {result}: {r.get('reason')}")
+                if result == "blocked" and "needs " in str(r.get("reason")):  # what the way asks for: asking again finds the same way
+                    return
                 if result == "no_route" and exact:  # the tile itself cannot be stood on: beside it, then
                     exact = False
                     continue

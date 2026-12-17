@@ -183,13 +183,17 @@ object Knowledge {
         return linkedMapOf<String, Any?>().apply {
             for (k in kinds) {
                 val names = PLACE_KINDS[k]!!.map { it.lowercase() }
-                val spots = all.filter { (it.kind == "loc" || it.kind == "npc") && it.name.lowercase() in names }.flatMap { p ->
+                val bankers = hashSetOf("Banker")
+                // a bank is also whoever offers to open it, whatever the name: TzHaar-Ket-Zuh, the Nardah Banker, Magnus Gram
+                fun banker(p: Page) = k == "bank" && p.kind == "npc" && (p.facts["options"] as? List<*>)?.contains("Bank") == true
+                val spots = all.filter { (it.kind == "loc" || it.kind == "npc") && it.name.lowercase() in names || banker(it) }.flatMap { p ->
+                    if (banker(p)) bankers += p.name
                     p.where.map { w -> mapOf("name" to p.name, "x" to num(w, "x"), "y" to num(w, "y"), "z" to num(w, "z"), "near" to w["near"]) +
                         (if (from != null) mapOf("distance" to dist(w, from)) else emptyMap()) }
                 }.distinctBy { listOf(it["x"], it["y"], it["z"]) }.let { l -> if (from != null) l.sortedBy { it["distance"] as Int } else l.sortedBy { it["near"]?.toString() ?: "~" } }
                 // a bank is a place the bank opens: the store also lists the booths with no option (a closed counter
                 // on a bank's far wall, such as Draynor's 3096,3242), where bank_withdraw found nothing to open
-                val open = if (k == "bank") spots.asSequence().filter { it["name"] == "Banker" || bankOpensAt(it["x"] as Int, it["y"] as Int, it["z"] as Int) } else spots.asSequence()
+                val open = if (k == "bank") spots.asSequence().filter { it["name"] in bankers || bankOpensAt(it["x"] as Int, it["y"] as Int, it["z"] as Int) } else spots.asSequence()
                 put(k, open.take(if (kind == null) minOf(limit, 3) else limit).toList())
             }
         }
