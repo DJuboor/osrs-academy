@@ -28,7 +28,7 @@ import traceback
 
 import numpy as np
 
-from .botview import load_bot, schema_of, seated
+from .botview import asked, load_bot, schema_of, seated
 from .trading import wrap
 
 DENIED = ("socket.", "subprocess.", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty", "os.kill",
@@ -128,7 +128,7 @@ def main() -> None:
         if q := next((q for q in ASKED if q in head), None):
             got = None
             try:
-                got = getattr(Bot(), q)(*head[q]) if hasattr(Bot, q) else None
+                got = asked(Bot, q, *head[q])
                 dumps(got)
             except Exception:  # noqa: BLE001 (no answer: the bracket's anchor team)
                 got = None

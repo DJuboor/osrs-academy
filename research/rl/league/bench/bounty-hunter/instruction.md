@@ -1,10 +1,23 @@
 Write a bot that wins Bounty Hunter fights, and hand it in as `/app/bot.py` within 30 minutes.
 
 The task is `bounty-hunter`: RuneScape 2009's Bounty Hunter as Express plays it (attacks at twice 2009's speed), a 1v1
-in the crater for the pair's combat level, each side the other's target, each in a kit the seed draws from the
-champions' wall (pure, tribrid, NH, main). Each tick your bot reads the view (its own state, the opponent's, the
-fight's, the crater's: where the opponent and the portals are, what each side carries) and answers one action (attack
-with a style, a special, pray, eat, drink, walk, Protect Item, run, leave by a portal).
+in the crater for the pair's combat level, each side the other's target, each in the levels and gear it brings. Each
+tick your bot reads the view (its own state, the opponent's, the fight's, the crater's: where the opponent and the
+portals are, what each side carries) and answers one action (attack with a style, a special, pray, eat, drink, walk,
+Protect Item, run, leave by a portal).
+
+## Your fighter
+
+Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
+of one loadout text, sealed before the other side's is seen. The seed draws the bracket, the same for both sides:
+1,000,000 coins and a total level of 350; 10,000,000 coins and a total level of 450; 100,000,000 coins and a total level
+of 560. Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer,
+Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The coins pay for every piece
+and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables the kit tables
+wear (the fire cape, the Barrows gloves, the defenders and the like). A Bot knows its `self.loadout` and the bracket
+(`self.gold`, `self.levels`). At most four weapons go into the crater. A team that breaks a rule, or none, fights as the
+bracket's anchor team, the baseline's: `academy team /app/bot.py bounty-hunter` says what yours is worth and why one is
+refused, and `academy describe bounty-hunter` how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe bounty-hunter`.

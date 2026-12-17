@@ -29,6 +29,7 @@ import os
 import pathlib
 import sys
 import time
+from itertools import groupby
 from typing import Any
 
 import numpy as np
@@ -87,7 +88,7 @@ def teams_said(teams: list[dict]) -> list[dict]:
 
 def team(bot_py: str, task: str) -> list[dict]:
     """The team [bot_py] brings to each of [task]'s brackets, as the grader seals it: its worth and total level, its
-    loadouts, and why it was refused (the anchor team's numbers then, which fights in its place)."""
+    loadouts in seat order as [seats, loadout], and why it was refused (the anchor team's numbers then, which fights in its place)."""
     from . import grade as g
     from .botview import load_bot, schema_of
     from .byok import BRACKETS
@@ -95,8 +96,9 @@ def team(bot_py: str, task: str) -> list[dict]:
         raise SystemExit(f"academy team: {task} gives the kit; the tasks that take a team: {', '.join(BRACKETS)}")
     teams = g.Teams(task, {"brackets": BRACKETS[task]})
     teams.ask([g.Local("bot", load_bot(bot_py), schema_of(task))])
-    teams_said(teams.said("bot"))
-    return teams.said("bot")
+    out = teams.said("bot")
+    teams_said(out)
+    return [t | {"team": [[len(list(same)), text] for text, same in groupby(t["team"])]} for t in out]
 
 
 # ---- the yardstick and versus baseline: the hidden panel in the practice service ----

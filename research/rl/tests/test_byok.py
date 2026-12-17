@@ -50,6 +50,13 @@ def test_every_bracket_has_an_anchor_team_within_it(task):
         assert len(team) == seats and byok.refused(task, team, gold, levels, seats) is None
 
 
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
+def test_a_tasks_instruction_states_its_brackets(task):
+    words = " ".join((BENCH / task / "instruction.md").read_text().split())
+    for gold, levels in byok.BRACKETS[task]:
+        assert (f"{gold:,} coins and a total level of {levels:,}" if gold else f"a total level of {levels:,}") in words, (gold, levels)
+
+
 def test_a_teams_budget_is_the_sides_whole():
     # Given two fighters whose pieces and levels each cost what one's do
     k = byok.parse(FIGHTER)

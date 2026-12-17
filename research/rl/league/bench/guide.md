@@ -13,8 +13,8 @@ class Bot:
         return {"prayer": 3, "attack": 2}                # Protect from Melee; attack with the ranged set
 ```
 
-- One `Bot()` a fight: keep whatever state you like on `self`. `kit` and `familiar` are asked of a `Bot()` of their own
-  before the fights: what they set on `self` is not there in `step`.
+- One `Bot()` a fight: keep whatever state you like on `self`. `team` is asked of a `Bot()` of its own
+  before the fights: what it sets on `self` is not there in `step`.
 - `view.<entry>.<column>` (or `view["entry"]["column"]`) is a float, most of them scaled to 0-1; `view.tick` counts the
   fight's ticks; `view.open(head)` lists the head's options open this tick (the mask).
 - The action is a dict of head name to option (or a list, one integer a head in order). A closed option does nothing.
@@ -49,14 +49,9 @@ class Bot:
 - `jad`: the whole Fight Cave, wave 1 through TzTok-Jad (63), in the 2009 ranged kit. A run that kills Jad scores 2
   plus the share of the 20,000-tick budget left; one that fails, the waves it cleared plus the share of Jad's hitpoints
   taken if it reached him, over 63. Of two bots on one seed the higher score wins.
-- `duel-byok`: duel-kits with your own kit: `Bot.kit(build, budget)` returns a loadout's text (as the kernel's
-  Build::text writes it) for the seed's build bracket (pure, zerker, main) and budget (1m, 10m, unlimited coins at the
-  Grand Exchange's prices), sealed before the fight; under 1m and 10m each piece is one the exchange sells or one the
-  kit table itself wears (the fire cape, the Barrows gloves and a few more: `rs_rl.byok.budgeted`), and only
-  unlimited takes any other untradeable. One that breaks the rules (`rs_rl.byok`) or none fights in the brackets'
-  anchor kit.
-- `bounty-hunter`, `wilderness`: a 1v1 in the Bounty Hunter crater or the open Wilderness, each side in a kit the seed
-  draws; a kill wins, then a side that left loses, then the more hitpoints dealt.
+- `duel-byok`: the same duel, each side in the levels and gear it brings (Your team, below).
+- `bounty-hunter`, `wilderness`: a 1v1 in the Bounty Hunter crater or the open Wilderness, each side in the levels and
+  gear it brings; a kill wins, then a side that left loses, then the more hitpoints dealt.
 - `fist-of-guthix`: a match of two rounds, each side the hunted once; the more charges win.
 - `fight-pit`: four players in the TzHaar Fight Pit, the others the panel's; of each two, the one that lasted longer
   wins, and of two standing at the end, the one that dealt more.
@@ -80,6 +75,44 @@ pack yak, a unicorn stallion, a steel titan, a war tortoise, a bunyip: the task'
 None for none. The Fight Caves and the Inferno take none, as the game refuses a follower there.
 
 A scored task (jad, zuk, the bosses) compares two bots on a seed by their scores, the higher winning.
+
+## Your team
+
+In every fight but `duel-kits` your bot also chooses who fights. `Bot.team(self, gold, levels, seats)` answers a list of
+loadout texts, one a seat (one for a one-player task): a side's levels, gear and supplies, bought from one cash stack
+(`gold`, coins) and one total level (`levels`) for the whole side, to spread over its characters as you like. It is asked
+once for each bracket before any fight, of a `Bot()` of its own, and sealed before the other side's is seen. A task draws
+its bracket from three, from scarce to generous, the same for both sides of a seed; `academy describe <task>` lists them.
+
+```python
+MAGE = "stats=1,1,1,60,1,43,94;sets=1381,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;pots=0,0,2,0,2,1;"\
+       "boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests="
+
+class Bot:
+    def team(self, gold, levels, seats):
+        return [MAGE] * 12 + [BODY] * 8 if levels < 5000 else STRONG   # a text a seat, in seat order
+
+    def step(self, view):
+        if self.seat < 12: ...                       # its place in the list; also self.loadout, self.gold, self.levels
+```
+
+- Total level: the sum of a character's seven fighting levels, Hitpoints from 10 and the others from 1, each at most 99 (a
+  maxed fighter is 693), a familiar's Summoning level with them, and in Stealing Creation the game's fourteen skills.
+  Every level is paid for: a mage without Strength is cheap, a fighter at everything is not. Levels stay as bought.
+- Cash stack: each piece once and every stack whole, at the Grand Exchange's fixed guide prices (`rs_rl.byok.price(id)`). Coins
+  buy what the exchange sells and the few untradeables the kit tables wear (the fire cape, the Barrows gloves, the
+  defenders, the fighter torso, the dragonfire shield and the like).
+- A loadout's fields: `stats` (attack, defence, strength, hitpoints, ranged, prayer, magic); `sets` (item ids, the first set
+  worn from the start, a slash between sets: a set is what one attack wears); `items` (more pieces in the pack); `food`
+  and `combo` (id x count); `pots` (super attack, super strength, prayer, ranging, Saradomin brew, super restore, in
+  4-dose potions); `boosts` (prayers by number: 14 and 15 Ultimate Strength and Incredible Reflexes, 26 Piety); `eagle`,
+  `mystic`, `smite`; `ammo`; `runes=1` (the barrages' runes; `;more_runes=560x200,...` after `quests=` for more); `book`.
+- The rules: a piece in its own slot, worn at the character's levels; no shield with a two-handed weapon; 28 slots carried;
+  what a game takes away at its door stays out (Castle Wars' hats and capes, Fist of Guthix' food, potions and runes).
+  `rs_rl.byok.refused(task, team, gold, levels, seats)` says the first rule a team breaks, or None.
+- A team that breaks a rule, or none, fights as the bracket's anchor team (the baseline's, in `rs_rl/teams.json`).
+  `academy team bot.py <task>` shows what yours is worth in each bracket and why one is refused; `academy practice` and
+  `academy yardstick` say so too.
 
 ## The measurement
 

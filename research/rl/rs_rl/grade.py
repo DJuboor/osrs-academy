@@ -58,7 +58,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from . import trading
-from .botview import TASKS, Schema, load_bot, schema_of, seated
+from .botview import TASKS, Schema, asked, load_bot, schema_of, seated
 from .record import elo, elo_ci
 
 log = logging.getLogger("rs_rl.grade")
@@ -195,7 +195,7 @@ class Local(Player):
 
     def team(self, gold, levels, seats):
         try:
-            got = self.bot().team(gold, levels, seats) if hasattr(self.bot, "team") else None
+            got = asked(self.bot, "team", gold, levels, seats)
         except Exception:  # noqa: BLE001 (no team: the bracket's anchor)
             return None
         return list(got) if isinstance(got, (list, tuple)) else None

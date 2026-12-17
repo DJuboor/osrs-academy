@@ -1,11 +1,23 @@
 Write a bot that wins Wilderness fights, and hand it in as `/app/bot.py` within 30 minutes.
 
 The task is `wilderness`: a 1v1 in the open Wilderness north-west of Edgeville (levels 11-41) under 2007's rules as
-Express plays it (attacks at twice 2009's speed), each side in a kit the seed draws from the champions' wall (pure,
-tribrid, NH, main) with a teleport tablet, half the casters on the standard book for Teleblock. Each tick your bot reads
-the view (its own state, the opponent's, the fight's, the Wilderness: levels, skulls, teleblocks, what a death would
-lose) and answers one action (attack with a style, a special, pray, eat, drink, walk, Teleblock, Protect Item, run, a
-teleport, a log out).
+Express plays it (attacks at twice 2009's speed), each side in the levels and gear it brings with a teleport tablet,
+half the casters on the standard book for Teleblock. Each tick your bot reads the view (its own state, the opponent's,
+the fight's, the Wilderness: levels, skulls, teleblocks, what a death would lose) and answers one action (attack with a
+style, a special, pray, eat, drink, walk, Teleblock, Protect Item, run, a teleport, a log out).
+
+## Your fighter
+
+Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
+of one loadout text, sealed before the other side's is seen. The seed draws the bracket, the same for both sides:
+1,000,000 coins and a total level of 350; 10,000,000 coins and a total level of 450; 100,000,000 coins and a total level
+of 560. Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer,
+Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The coins pay for every piece
+and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables the kit tables
+wear (the fire cape, the Barrows gloves, the defenders and the like). A Bot knows its `self.loadout` and the bracket
+(`self.gold`, `self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the baseline's:
+`academy team /app/bot.py wilderness` says what yours is worth and why one is refused, and `academy describe wilderness`
+how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe wilderness`.
