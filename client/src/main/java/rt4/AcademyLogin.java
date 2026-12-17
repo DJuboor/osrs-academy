@@ -9,9 +9,11 @@ import javax.imageio.ImageIO;
 
 /**
  * academy: the OSRS-style login in place of 530's title scroll (Log In / Create Account / World / SD / HD / Options / Quit),
- * which never loads. One box, as OSRS's, in five states:
+ * which never loads. One box, as OSRS's, in these states:
  * - Welcome ("Welcome to RuneScape": New User / Existing User), a fresh install's first screen;
  * - Existing User (name, password, OSRS's round "Remember me" tick, "New here? Create an account.");
+ * - the two-factor code, where the account has it on: asked once the password was right, and once a computer (the world's
+ *   token for this one is kept with the accounts, AcademyAccounts.computer, Remember me or not);
  * - Create (name, password, confirm) on 530's own register calls (CreateManager), with the world's suggestions,
  *   clickable, when a name is taken; a made account logs straight in;
  * - Welcome back: one click for the last account this computer remembers, its arrow opening 530's right-click menu
@@ -28,7 +30,8 @@ import javax.imageio.ImageIO;
  * sets the world the login goes to. With a remembered account, a line under the box says what the account's AIs are
  * doing (AcademyAgents: "Your AI is playing Kestrel on Quest (world 8)"); when an AI plays the character about to log in
  * on another world, the selector moves to that world once (logging in there takes over as co-pilot), and a world the
- * player picks instead gets "Go to world N". The title art in title/ is optional: without it the box and
+ * player picks instead gets "Go to world N". At the bottom right, the same button opens the Discord (AcademyLinks.DISCORD).
+ * The title art in title/ is optional: without it the box and
  * buttons are drawn plain on black.
  *
  * The screen is drawn at the 2004 title's size (766x503) into an offscreen frame, flames and all, and that frame
@@ -51,7 +54,7 @@ public final class AcademyLogin {
 	private static final int STARS = 16; // the most stars a password is drawn as: 20 and the caret ran past the box
 
 	/** The box's state (tc login sets it to WELCOME, then clicks Existing User). */
-	static final int WELCOME = 0, FORM = 1, CREATE = 2, BACK = 3, CONFIRM = 4, CHARS = 5, NEWCHAR = 6, ADDCHAR = 7;
+	static final int WELCOME = 0, FORM = 1, CREATE = 2, BACK = 3, CONFIRM = 4, CHARS = 5, NEWCHAR = 6, ADDCHAR = 7, CODE = 8;
 	// the account's characters (AcademyCharacters): their rows, a page of them at a time
 	private static final String SITE_LINK_A = "Manage or delete characters ", SITE_LINK_B = "on the website.";
 	private static final int PAGE_X = 160;
@@ -75,6 +78,8 @@ public final class AcademyLogin {
 	private static SoftwareSprite bg, logo, box, button, frame, play, tickOn, tickOff, arrow, combatIcon, totalIcon;
 	private static AcademyAccounts accounts;
 	private static final StringBuilder user = new StringBuilder(), pass = new StringBuilder(), confirm = new StringBuilder();
+	private static final StringBuilder code = new StringBuilder(); // CODE's field; the password it goes with stays in [pass]
+	private static boolean codeByGame; // the code was asked by the game login, not the sign-in
 	private static int field = 0; // FORM: 0 name, 1 password; CREATE: 0 name, 1 password, 2 confirm
 	private static long handledClick = -1L;
 	private static String status = "";
@@ -624,6 +629,9 @@ public final class AcademyLogin {
 			return;
 		}
 		drawWorldButton();
+		if (!AcademyPhone.on) {
+			stone(discordX(), worldButtonY(), "Discord", "Click to open");
+		}
 		drawAi();
 		switch (screen) {
 			case FORM: drawForm(); break;
@@ -633,6 +641,7 @@ public final class AcademyLogin {
 			case CHARS: drawChars(mx, my); break;
 			case NEWCHAR: drawNewChar(); break;
 			case ADDCHAR: drawAddChar(); break;
+			case CODE: drawCode(); break;
 			default: drawWelcome(); break;
 		}
 		String updating = AcademyUpdate.banner(); // a client update's progress, under the box
@@ -785,12 +794,29 @@ public final class AcademyLogin {
 	}
 
 	private static void drawWorldButton() {
-		int x = worldButtonX(), y = worldButtonY();
+		stone(worldButtonX(), worldButtonY(), "World " + AcademyHop.number(AcademyHop.currentWorld()), AcademyPhone.on ? "Tap to switch" : "Click to switch");
+	}
+
+	/** The world button's stone at (x, y): what it is, and under it what a click does. */
+	private static void stone(int x, int y, String what, String does) {
 		SoftwareRaster.fillRect(x, y, WORLD_W, WORLD_H, 0x463d31);
 		SoftwareRaster.drawRect(x, y, WORLD_W, WORLD_H, 0x1e1a14);
 		SoftwareRaster.drawRect(x + 1, y + 1, WORLD_W - 2, WORLD_H - 2, 0x6b5f4e);
-		Fonts.b12Full.renderCenter(text("World " + AcademyHop.number(AcademyHop.currentWorld())), x + WORLD_W / 2, y + 16, WHITE, 0);
-		Fonts.p11Full.renderCenter(text(AcademyPhone.on ? "Tap to switch" : "Click to switch"), x + WORLD_W / 2, y + 31, 0xc8c8c8, 0);
+		Fonts.b12Full.renderCenter(text(what), x + WORLD_W / 2, y + 16, WHITE, 0);
+		Fonts.p11Full.renderCenter(text(does), x + WORLD_W / 2, y + 31, 0xc8c8c8, 0);
+	}
+
+	/** The desktop's Discord button, the world button's twin at the window's bottom right. */
+	private static int discordX() {
+		return GameShell.canvasWidth - WORLD_W - 5;
+	}
+
+	private static boolean clickDiscord(int cx, int cy) {
+		if (AcademyPhone.on || cx < discordX() || cx >= discordX() + WORLD_W || cy < worldButtonY() || cy >= worldButtonY() + WORLD_H) {
+			return false;
+		}
+		AcademyWiki.browse(AcademyLinks.DISCORD);
+		return true;
 	}
 
 	/** A click the world button could take (the phone's sheet, the desktop's world select): whether it did. */
@@ -923,6 +949,63 @@ public final class AcademyLogin {
 		button(ox + LEFT_X, y(BTN_Y), "Login");
 		button(ox + RIGHT_X, y(BTN_Y), "Cancel");
 		link(LINK_Y, "New here? ", "Create an account.");
+	}
+
+	// ---- the two-factor code ----
+
+	private static final String LOST_A = "Lost the app and the codes? ", LOST_B = "Get back in.";
+	/** The longest code: a recovery code's eleven characters, and a little room for spaces. */
+	private static final int CODE_MAX = 16;
+
+	private static final String CODE_TITLE = "Enter the code from your\nauthenticator app.";
+
+	private static void drawCode() {
+		title(CODE_TITLE, 50);
+		String c = "Code: " + code;
+		Fonts.b12Full.renderLeft(text(c), ox + FIELD_X, y(USER_Y + 8), WHITE, 0);
+		caret(Fonts.b12Full, ox + FIELD_X + width(c, Fonts.b12Full), y(USER_Y + 8));
+		Fonts.p11Full.renderCenter(text("Or a recovery code. Asked once on this computer."), ox + CX, y(HINT_Y - 8), WHITE, 0);
+		button(ox + LEFT_X, y(BTN_Y), "Login");
+		button(ox + RIGHT_X, y(BTN_Y), "Cancel");
+		if (GlobalJsonConfig.siteUrl() != null) {
+			link(LINK_Y, LOST_A, LOST_B);
+		}
+	}
+
+	/** The world wants the account's code, or says [said] of the one it got; [byGame]: the game login asked. */
+	private static void askCode(String said, boolean byGame) {
+		codeByGame = byGame;
+		status = screen == CODE ? said : "";
+		code.setLength(0);
+		screen = CODE;
+	}
+
+	private static void giveCode() {
+		String c = code.toString().trim();
+		if (c.isEmpty()) {
+			status = CODE_TITLE;
+		} else if (codeByGame) {
+			gameLogin(user.toString(), pass.toString(), c);
+		} else {
+			login(user.toString(), pass.toString(), c);
+		}
+	}
+
+	private static void clickCode(int x, int y) {
+		if (hit(LEFT_X, BOX_Y + BTN_Y, x, y)) {
+			giveCode();
+		} else if (hit(RIGHT_X, BOX_Y + BTN_Y, x, y)) {
+			code.setLength(0);
+			status = "";
+			openForm(user.toString(), cancelTo);
+		} else if (GlobalJsonConfig.siteUrl() != null && onLink(LINK_Y, LOST_A, LOST_B, x, y)) {
+			AcademyWiki.browse(GlobalJsonConfig.siteUrl() + "/forgot");
+		}
+	}
+
+	/** Whether the key [c] goes into a code of [length] characters: an app's digits, or a recovery code's letters and its dash. */
+	static boolean codeKey(int c, int length) {
+		return length < CODE_MAX && (c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '-' || c == ' ');
 	}
 
 	/** OSRS's link line: [a] in yellow, [b] in white, centred. */
@@ -1091,7 +1174,7 @@ public final class AcademyLogin {
 			}
 			return;
 		}
-		if (clickWorlds(Mouse.clickX, Mouse.clickY) || clickAi(Mouse.clickX - ox, Mouse.clickY - oy)) {
+		if (clickWorlds(Mouse.clickX, Mouse.clickY) || clickDiscord(Mouse.clickX, Mouse.clickY) || clickAi(Mouse.clickX - ox, Mouse.clickY - oy)) {
 			return;
 		}
 		click(Mouse.clickX - ox, Mouse.clickY - oy);
@@ -1167,6 +1250,9 @@ public final class AcademyLogin {
 				break;
 			case ADDCHAR:
 				clickAddChar(x, y);
+				break;
+			case CODE:
+				clickCode(x, y);
 				break;
 			case CONFIRM:
 				if (hit(LEFT_X, BOX_Y + BTN_Y, x, y)) {
@@ -1334,6 +1420,26 @@ public final class AcademyLogin {
 			}
 			return;
 		}
+		if (screen == CODE) {
+			if (code == Keyboard.KEY_ENTER) {
+				giveCode();
+			} else if (code == Keyboard.KEY_BACK_SPACE) {
+				if (AcademyLogin.code.length() > 0) {
+					AcademyLogin.code.setLength(AcademyLogin.code.length() - 1);
+				}
+			} else if (AcademyChat.shortcut()) {
+				if (code == AcademyChat.KEY_V) {
+					for (char p : AcademyChat.clipboard.get().toCharArray()) {
+						if (codeKey(p, AcademyLogin.code.length())) {
+							AcademyLogin.code.append(p);
+						}
+					}
+				}
+			} else if (codeKey(c, AcademyLogin.code.length())) {
+				AcademyLogin.code.append((char) c);
+			}
+			return;
+		}
 		if (screen != FORM && screen != CREATE && screen != ADDCHAR) {
 			return;
 		}
@@ -1405,6 +1511,11 @@ public final class AcademyLogin {
 	 * not answer the sign-in (an older one) takes the password as a game login, as before.
 	 */
 	private static void login(String username, String password) {
+		login(username, password, "");
+	}
+
+	/** [login] with the two-factor [code] ("": none asked yet). */
+	private static void login(String username, String password, String code) {
 		if (username.trim().isEmpty() || password.isEmpty()) {
 			status = "Please enter a username and password.";
 			return;
@@ -1413,16 +1524,18 @@ public final class AcademyLogin {
 			return;
 		}
 		if (!privateLink(GlobalJsonConfig.agentUrl())) {
-			gameLogin(username, password); // the password crosses the network only encrypted: the game login's RSA block
+			gameLogin(username, password, code); // the password crosses the network only encrypted: the game login's RSA block
 			return;
 		}
 		String name = username.trim();
 		boolean remember = accounts.remember();
+		String computer = accounts.computer();
 		signingIn = true;
 		status = "Logging in...";
 		Thread t = new Thread(() -> {
 			Map<?, ?> m = AcademyCharacters.post(GlobalJsonConfig.agentUrl() + "/api/login-token/password",
-				AcademyCharacters.map("player", AcademyAccounts.key(name), "password", password, "device", System.getProperty("os.name", "")));
+				AcademyCharacters.map("player", AcademyAccounts.key(name), "password", password, "device", System.getProperty("os.name", ""),
+					"code", code, "computer", computer)); // the field, empty too, says this client asks for a code
 			signedIn = new Object[]{name, password, remember, m};
 		}, "sign-in");
 		t.setDaemon(true);
@@ -1451,14 +1564,29 @@ public final class AcademyLogin {
 		// a refusal with a "kind" is the world's word (wrong password, disabled, wait); anything else, or no sign-in on
 		// this world at all, and the password is the game login, as before
 		if (m == null || (m.get("token") == null && m.get("kind") == null)) {
-			gameLogin(typed, (String) r[1]);
+			gameLogin(typed, (String) r[1], "");
+			return;
+		}
+		if ("code".equals(m.get("kind"))) { // the password is right, and kept for the code to go with
+			askCode(String.valueOf(m.get("error")), false);
 			return;
 		}
 		pass.setLength(0);
+		code.setLength(0);
 		if (m.get("token") == null) {
-			status = String.valueOf(m.get("error"));
+			String why = String.valueOf(m.get("error"));
+			if (screen == CODE) {
+				openForm(typed, cancelTo);
+			}
+			status = why;
 			field = 1;
 			return;
+		}
+		if (m.get("computer") != null) { // a code was given: the world knows this computer from here
+			synchronized (AcademyLogin.class) {
+				accounts.setComputer(String.valueOf(m.get("computer")));
+				save();
+			}
 		}
 		// a joined character's name signs its account in: the account is the one remembered
 		String name = m.get("account") != null ? shown(String.valueOf(m.get("account"))) : typed;
@@ -1488,13 +1616,17 @@ public final class AcademyLogin {
 
 	private static String forgetToken; // the in-memory token of a sign-in without Remember me
 
-	private static void gameLogin(String username, String password) {
+	/** The game login with the typed password, and after it the two-factor [code] if one was asked ("": none). */
+	private static void gameLogin(String username, String password, String code) {
 		status = "Connecting to server...";
 		tokenLogin = null;
 		passwordLogin = username.trim();
 		loginRemember = accounts.remember();
-		LoginManager.startLogin(JagString.of(username.trim()), JagString.of(password), 16);
+		LoginManager.startLogin(JagString.of(username.trim()), JagString.of(code.isEmpty() ? password : password + CODE_AFTER + code), 16);
 	}
+
+	/** Between the password and the code in the game login (server TwoFactor.SEPARATOR): no password holds it. */
+	private static final char CODE_AFTER = '\n';
 
 	/** The client's own check of a new account, as the world checks it (core.net.registry.AccountRegister); null when it passes. */
 	static String createProblem(String name, String password, String again) {
@@ -1540,11 +1672,13 @@ public final class AcademyLogin {
 			case 14: return "The world is being updated. Try again in a minute.";
 			case 15: return "Too many incorrect logins from your address. Wait a few minutes.";
 			case 16: return "You are standing in a members' area: log in on a members' world.";
-			case 17: return "Your account is locked: recover it on the website.";
+			case 17: return "Staff accounts need two-factor: turn it\non at the website's Account page.";
 			case 18: return "This world is in closed beta.";
 			case 19: return "Invalid login server. Please try a different world.";
 			case 20: return "You have just left another world. Try again in a few seconds.";
 			case 21: return "Your character could not be loaded. Please try again shortly.";
+			case 24: return CODE_TITLE;
+			case 25: return "That code is not right.\nEach works once: try the next one.";
 			default: return reply > 2 ? "Login failed, code " + reply + "." : "Connecting to server...";
 		}
 	}
@@ -1618,8 +1752,9 @@ public final class AcademyLogin {
 
 	/** What this client takes beyond 530's protocol, a letter each, sent at login (server Login.capabilities): P, the
 	 *  public chat its filter hid, replayed into the chat box when shown (AcademyChatReplay, server ChatFilter); L, a
-	 *  player's look as a patch of the one it holds (AcademyLook, server UpdateMasks.lookPatch). */
-	static final String CAPABILITIES = "PL";
+	 *  player's look as a patch of the one it holds (AcademyLook, server UpdateMasks.lookPatch); C, a two-factor code
+	 *  asked by a login's reply (24, 25: server TwoFactor.game). */
+	static final String CAPABILITIES = "PLC";
 
 	/** The login says it comes from the phone's client: the world draws the mobile name icon (LoginManager, server Login.mobile).
 	 *  -Dacademy.phone, as the phone's layout in a desktop client, lets the test client log in as one. */
@@ -1678,6 +1813,11 @@ public final class AcademyLogin {
 		}
 		String message = loginMessage(reply, refused);
 		AcademyRejoin.answered(reply);
+		if ((reply == 24 || reply == 25) && passwordLogin != null) { // the password is right: its two-factor code, or another one
+			askCode(message, true);
+			passwordLogin = null;
+			return;
+		}
 		status = AcademyRejoin.on() ? AcademyRejoin.LINE : message;
 		if (reply == 3 && tokenLogin != null) { // the world no longer takes this computer's token (revoked, or a new password)
 			synchronized (AcademyLogin.class) {
@@ -1687,6 +1827,9 @@ public final class AcademyLogin {
 			openForm(tokenLogin, WELCOME);
 			status = "Please log in again with your password.";
 		} else if (reply == 3) {
+			if (screen == CODE) { // the password is no longer right
+				openForm(user.toString(), cancelTo);
+			}
 			pass.setLength(0);
 			field = 1;
 		}
@@ -1725,6 +1868,9 @@ public final class AcademyLogin {
 			synchronized (AcademyLogin.class) {
 				accounts.setToken(world, name, token);
 				save();
+			}
+			if (Player.password != null && Player.password.toString().indexOf(CODE_AFTER) >= 0) {
+				Player.password = JagString.of(token); // a code works once: a hop or a rejoin logs in with the token
 			}
 			if (old != null) {
 				AcademyLoginToken.revoke(base, AcademyAccounts.key(name), old);
@@ -1782,6 +1928,7 @@ public final class AcademyLogin {
 		defaultedFor = null;
 		pass.setLength(0);
 		confirm.setLength(0);
+		code.setLength(0);
 		if (loaded) {
 			home();
 		}
