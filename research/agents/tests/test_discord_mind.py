@@ -374,6 +374,16 @@ def test_a_step_that_moves_goes_on_and_one_that_fails_again_and_again_rests(tmp_
     assert p.projects.now_on()["source"] == "own" and len(project["steps"]) == dm.Projects.FAILS
 
 
+def test_without_a_plan_the_goals_own_words_are_the_step(tmp_path, voice):  # noqa: F811
+    request = httpx2.Request("POST", "https://api.anthropic.com")
+    refused = anthropic.BadRequestError("no", response=httpx2.Response(400, request=request), body=None)
+    p, _ = player(tmp_path, voice, World(), [use("finish", reached=False, line="")], lambda r: refused)
+    wants(p, "get every quest done", True)
+    p.round()
+    (project,) = p.state.d["projects"]
+    assert [s["do"] for s in project["steps"]] == ["get every quest done"] and not p.state.d["paused"]
+
+
 def test_three_big_goals_are_the_most_and_staff_can_drop_one(tmp_path, voice):  # noqa: F811
     p, api = player(tmp_path, voice, World(), [], lambda r: plan())
     for n in (1, 2, 3):

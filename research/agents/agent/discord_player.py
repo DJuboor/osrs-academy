@@ -393,6 +393,10 @@ class Brain:
                 system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
                 messages=[{"role": "user", "content": text}],
             )
+        except anthropic.BadRequestError as e:  # this call alone is lost; play says if every call is refused
+            self.purse.settle(worst, 0, talk)
+            log.warning("the model API refused a form: %s", type(e).__name__)
+            return None
         except anthropic.APIStatusError as e:
             if e.status_code < 500:
                 self.purse.settle(worst, 0, talk)
