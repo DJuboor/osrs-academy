@@ -80,6 +80,7 @@ TEAM_ARGS = {"attack_speed": ATTACK_SPEED, "respawn": RESPAWN, "room": TEAM, "le
 BASELINE = "baseline"
 SLOW_S, SLOW_SEAT_S, SLOW_FIGHT_S = 5.0, 0.01, 0.05  # a frame's answer: 5 s, plus 10 ms a seat in it, at least 50 ms a fight
 KIT_S = 5.0  # a bot's answer to a kit frame
+STALL_S = 300.0  # a shard that uses no CPU for this long is hung (moving); a bot's load, the longest wait, has 60 s
 GPU_SHARDS = 4  # the board's shards for a GPU player's items: a CUDA context each, kept few beside the trainers
 PROCS = max(1, len(os.sched_getaffinity(0) if hasattr(os, "sched_getaffinity") else range(os.cpu_count() or 1)) - 1)  # shards: the cores less one
 
@@ -189,6 +190,18 @@ class Local(Player):
         return got if isinstance(got, str) else None
 
 
+def one_thread() -> bool:
+    """Torch at one thread on the CPU in this process; whether it has been from its start. A process forked from one whose
+    OpenMP pool has run blocks for good in its first parallel op, and setting the count in the child does not free it, so
+    the variable the pool is made by is set before torch loads. Where torch has loaded without it the pool may stand
+    already: such a process must not fork a checkpoint's play."""
+    if "torch" not in sys.modules:
+        os.environ["OMP_NUM_THREADS"] = "1"
+    import torch
+    torch.set_num_threads(1)
+    return os.environ.get("OMP_NUM_THREADS") == "1"
+
+
 class Policy(Player):
     """One of our RL checkpoints (rs_rl.unified's entity policy), trusted and played on [device], every row of a step in
     one batch: a reference row on the board, not a competitor. It loads on the CPU and goes to [device] at its first
@@ -198,7 +211,9 @@ class Policy(Player):
 
     def __init__(self, name: str, checkpoint: str | pathlib.Path, task: str, device: str = "cuda", cap: float = 0.1):
         self.name, self.task, self.heads = name, task, len(Schema(task).heads)
+        self.alone = False  # on the CPU: this process has no thread pool, so its shards may fork
         try:
+            self.alone = not device.startswith("cuda") and one_thread()
             import torch
 
             from .env import for_task, load_contract
@@ -219,9 +234,12 @@ class Policy(Player):
 
     @property
     def forkable(self) -> bool:
-        """Not once this process holds a CUDA context: a process forked from it cannot take one up."""
+        """Not once this process holds a CUDA context, nor on the CPU where its OpenMP pool may have started (one_thread): a
+        process forked from it can take up neither."""
+        if not self.gpu:
+            return self.alone
         import torch
-        return not (self.gpu and torch.cuda.is_initialized())
+        return not torch.cuda.is_initialized()
 
     def act(self, rows, new, obs, masks, tick):
         if self.failed:
@@ -583,14 +601,16 @@ def margin(task: str, info: np.ndarray, a: list[int]) -> dict[str, float]:
     return {"for": float(info[a[0], 4]), "against": float(info[a[0], 5])} if task in MARGINS else {}
 
 
-def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2, kits: Callable | None = None, tape: Any = None) -> list[dict]:
+def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2, kits: Callable | None = None, tape: Any = None,
+          side: int | None = None) -> list[dict]:
     """Each pairing's games on every seed, from either side (game q is seed q // 2 with the first player on side q % 2,
-    its seats s with s % 2 == q % 2): a row a game with the first player's result. [kits] (pairing, seed, the seat's
-    side's player) -> the seat's kit, where the players bring their own (duel-byok: byok_kits); else the seed's. [tape]
-    (rs_rl.tape.Tape) records its pairing's game as it is played."""
+    its seats s with s % 2 == q % 2), or from [side] alone: a row a game with the first player's result. [kits]
+    (pairing, seed, the seat's side's player) -> the seat's kit, where the players bring their own (duel-byok:
+    byok_kits); else the seed's. [tape] (rs_rl.tape.Tape) records its pairing's game as it is played."""
     arena = ARENAS[task]
     k, seats = n_seeds(seeds), arena.seats
-    games = 2 * k
+    at = [(j, i) for j in range(k) for i in ((0, 1) if side is None else (side,))]  # each game's seed and the first player's side
+    games = len(at)
     envs = []
     for a, b in pairings:
         row_kits = None
@@ -598,15 +618,15 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
             row_kits = []
             for q in range(games):
                 for s in range(seats):
-                    side_a = s % 2 == q % 2
-                    row_kits.append(kits((a, b), q // 2, a if side_a else b) if kits else kits_of(task, seeds, q // 2)[s])
+                    side_a = s % 2 == at[q][1]
+                    row_kits.append(kits((a, b), at[q][0], a if side_a else b) if kits else kits_of(task, seeds, at[q][0])[s])
         env = arena.make(games * seats, row_kits, threads)
         env.reset(seed=int(seeds["master"]))
         if tape is not None and tape.g == len(envs):
             tape.start(env)
         envs.append(env)
     heads = envs[0].single_action_space.shape[0] if envs else 0
-    side_rows = [[[q * seats + s for s in range(seats) if s % 2 == (q % 2) ^ team] for q in range(games)] for team in (0, 1)]
+    side_rows = [[[q * seats + s for s in range(seats) if s % 2 == at[q][1] ^ team] for q in range(games)] for team in (0, 1)]
     live = [np.ones(games, bool) for _ in pairings]
     prev = [np.zeros(games, bool) for _ in pairings]
     acc = [{"dealt": np.zeros(games * seats), "took": np.zeros(games * seats)} for _ in pairings]
@@ -631,14 +651,14 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
             ended = (env.term | env.trunc).astype(bool).reshape(games, seats).any(1)
             for q in np.flatnonzero(live[g] & ended):
                 ra, rb = side_rows[0][q], side_rows[1][q]
-                out.append({"a": a.name, "b": b.name, "seed": int(q // 2), "side": int(q % 2), "ticks": t + 1,
+                out.append({"a": a.name, "b": b.name, "seed": at[q][0], "side": at[q][1], "ticks": t + 1,
                             "result": outcome(task, env.info, ra, rb, acc[g])} | margin(task, env.info, ra))
                 live[g][q] = False
                 if tape is not None and tape.g == g and tape.q == q:
                     tape.finish(env, out[-1])
             prev[g] = ended & ~live[g]
     for g, (a, b) in enumerate(pairings):
-        out += [{"a": a.name, "b": b.name, "seed": int(q // 2), "side": int(q % 2), "ticks": -1, "result": "draw"} for q in np.flatnonzero(live[g])]
+        out += [{"a": a.name, "b": b.name, "seed": at[q][0], "side": at[q][1], "ticks": -1, "result": "draw"} for q in np.flatnonzero(live[g])]
         envs[g].close()
     return out
 
@@ -1009,12 +1029,13 @@ def kits_for(task: str, seeds: dict) -> Callable | None:
 
 
 def sharded(run: Callable[[list, int], Any], work: list, players_of: Callable[[Any], list[Player]], threads: int,
-            procs: int | None = None, gpu_shards: int = 1) -> list:
+            procs: int | None = None, gpu_shards: int = 1, what: str = "") -> list:
     """[run] (items, threads) over [work] split across up to [procs] forked processes (PROCS by default), each taking up
     its items' players anew (Player.forked); the items with a player that may not fork play in this process meanwhile.
     The items with a GPU player are dealt over [gpu_shards] shards of their own (a CUDA context each: one by default, as
     a scorer's groups beside the trainers run several at once), the rest over the others. Each part's result, and the
-    players' failures and errors as though all had played here."""
+    players' failures and errors as though all had played here. A shard that stands still (no CPU time for STALL_S) ends
+    them all with an error naming it and [what] it played."""
     procs = PROCS if procs is None else procs
     away = [w for w in work if all(p.forkable for p in players_of(w))]
     home = [w for w in work if not all(p.forkable for p in players_of(w))]
@@ -1035,8 +1056,12 @@ def sharded(run: Callable[[list, int], Any], work: list, players_of: Callable[[A
         put.close()
         shards.append((proc, got))
     parts = [run(home, threads)] if home else []
-    for proc, got in shards:
+    for k, (proc, got) in enumerate(shards):
         try:
+            if not moving(proc.pid, got):
+                for p, _ in shards:
+                    p.kill()
+                raise RuntimeError(f"shard {k} of {len(shards)} ({what}) stood still for {STALL_S:.0f} s without its result")
             part, state = got.recv()
         except EOFError:
             part, state = RuntimeError(f"a shard ended without its result (exit {proc.join() or proc.exitcode})"), []
@@ -1048,6 +1073,20 @@ def sharded(run: Callable[[list, int], Any], work: list, players_of: Callable[[A
             p.errors, p.error = p.errors + errors, p.error or error
             p.failed = p.failed or failed
     return parts
+
+
+def moving(pid: int, got: Any) -> bool:
+    """Wait for the shard [pid]'s result on [got]: False once it has used no CPU time for STALL_S. Its work has no length
+    of its own to bound (a board's shard may play for hours), but none of it waits that long: a bot's answer, the
+    longest wait, has a limit."""
+    used, since = None, time.monotonic()
+    while not got.poll(min(5.0, STALL_S / 4)):
+        fields = pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+        if fields[11:13] != used:
+            used, since = fields[11:13], time.monotonic()
+        elif time.monotonic() - since > STALL_S:
+            return False
+    return True
 
 
 def _shard(k: int, run: Callable[[list, int], Any], items: list, players: list[Player], put) -> None:
@@ -1080,17 +1119,17 @@ def play(task: str, players: list[Player], seeds: dict, threads: int, against: P
         def run(ps: list[Player], th: int) -> tuple[dict, dict]:
             facts: dict[str, list[dict]] = {}
             return scored(task, ps, seeds, th, facts), facts
-        parts = sharded(run, players if against is None else [against], lambda p: [p], threads, procs)
+        parts = sharded(run, players if against is None else [against], lambda p: [p], threads, procs, what=task)
         scores = {name: got for part, _ in parts for name, got in part.items()}
         return scores, {"scores": scores, "facts": {name: f for _, part in parts for name, f in part.items()}}
     if arena.kind == "round":
         k = n_seeds(seeds)
         gs = groups(players, arena.seats, k, np.random.default_rng(int(seeds["master"]) % (1 << 32))) if against is None else \
             [([against, *c], list(range(k))) for c in combinations(players, arena.seats - 1)]
-        parts = sharded(lambda part, th: rounds(task, part, seeds, th), gs, lambda gr: gr[0], threads, procs)
+        parts = sharded(lambda part, th: rounds(task, part, seeds, th), gs, lambda gr: gr[0], threads, procs, what=task)
     else:
         pairings = pairs(players) if against is None else [(against, p) for p in players]
-        parts = sharded(lambda part, th: match(task, part, seeds, th, kits), pairings, list, threads, procs)
+        parts = sharded(lambda part, th: match(task, part, seeds, th, kits), pairings, list, threads, procs, what=task)
     rows = [r for part in parts for r in part]
     return h2h_duel(rows), {"fights": rows}
 
@@ -1103,6 +1142,22 @@ def play_panel(task: str, panel: list[Player], seeds: dict, threads: int, kits: 
     return got, raw
 
 
+def panel_games(task: str, panel: list[Player], seeds: dict, threads: int, kits: Callable | None = None,
+                cache: pathlib.Path | None = None) -> tuple[dict, dict]:
+    """play_panel's head-to-head and a scored task's scores, kept in the file [cache] names when given: the panel's bots
+    draw the same each fight, so a second grade on the same seeds replays none of them."""
+    if cache and cache.is_file():
+        got = json.loads(cache.read_text())
+        return got["h2h"], {"scores": got["scores"]}
+    h2h, raw = play_panel(task, panel, seeds, threads, kits)
+    if cache:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        part = cache.with_name(f".{cache.name}.{os.getpid()}")
+        part.write_text(json.dumps({"h2h": h2h, "scores": raw.get("scores")}) + "\n")
+        part.replace(cache)
+    return h2h, raw
+
+
 def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threads: int, panel_raw: dict, kits: Callable | None = None) -> tuple[dict, dict]:
     """[bot] against every panel member on the seeds: its head-to-head record and its raw games or scores."""
     got, raw = play(task, panel, seeds, threads, against=bot, kits=kits)
@@ -1112,11 +1167,46 @@ def play_against(task: str, bot: Player, panel: list[Player], seeds: dict, threa
     return got, raw
 
 
+def first(seeds: dict, k: int) -> dict:
+    """A match's or round's first [k] seeds."""
+    return {key: v[:k] if isinstance(v, list) else v for key, v in seeds.items()}
+
+
+def beside(task: str, bot: Player, panel: list[Player], extra: list[Player], seeds: dict, threads: int, kits: Callable | None = None,
+           trim: tuple[int, int] | None = None, procs: int = 4) -> tuple[dict, dict]:
+    """play_against in a match or round with the board's checkpoints [extra] beside the panel, on [procs] processes: a
+    checkpoint on the CPU costs many times a hand-written bot, so each one's games are a process of their own. With
+    [trim] (the games against a panel member, those against a checkpoint: the first seeds from either side, or one game,
+    the checkpoints' sides in turn; in a round a table's games, the checkpoints seated together) every member still
+    plays; without it, every game of the grader's schedule."""
+    arena = ARENAS[task]
+    per = arena.seats if arena.kind == "round" else 2
+    a, b = trim or (per * n_seeds(seeds),) * 2
+    if arena.kind == "round":
+        others = arena.seats - 1
+        tables = [(c, sum(p in extra for p in c)) for c in combinations([*panel, *extra], others)]
+        gs = [([bot, *c], list(range((b if n else a) // per))) for c, n in tables if not trim or n in (0, min(len(extra), others))]
+        parts = sharded(lambda part, th: rounds(task, part, seeds, th), gs, lambda gr: gr[0], threads, procs, what=task)
+    else:
+        rest = max(1, procs - len(extra))
+        hands = [[(p, b, i % 2)] for i, p in enumerate(extra)] + [[(p, a, i % 2) for i, p in enumerate(panel)][k::rest] for k in range(rest)]
+
+        def run(part: list, th: int) -> list[dict]:
+            return [r for hand in part for p, n, i in hand
+                    for r in match(task, [(bot, p)], first(seeds, max(1, n // per)), th, kits, side=i if n == 1 else None)]
+        parts = sharded(run, hands, lambda hand: [bot, *(p for p, _, _ in hand)], threads, len(hands), what=task)
+    rows = [r for part in parts for r in part]
+    return h2h_duel(rows), {"fights": rows}
+
+
 def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_path: str | pathlib.Path, out: str | pathlib.Path,
-          published: str | None = None, threads: int = 2, user: str | None = "nobody") -> dict:
+          published: str | None = None, threads: int = 2, user: str | None = "nobody", panel_cache: pathlib.Path | None = None,
+          extra: list[Player] | None = None, trim: tuple[int, int] | None = None) -> dict:
     """Grade [bot_py] (None: no bot handed in) on [task]; writes out/grade.json and out/reward.json and returns the
-    reward. The panel is panel_of's (panel_dir/panel.json, the baseline first); grade.json also holds the bot's
-    measurement on the seeds (measure: against the panel, for a match or round)."""
+    reward. The panel is panel_of's (panel_dir/panel.json, the baseline first) and [extra] after it; grade.json also
+    holds the bot's measurement on the seeds (measure: against the panel, for a match or round). The practice service
+    (rs_rl.benchpractice) passes [extra], the board's RL checkpoints, [panel_cache], panel_games' file of the panel's own
+    games on its seeds, and for a quick rating of a match or round [trim] (beside's)."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     seeds, sha = seeds_of(seeds_path)
@@ -1128,12 +1218,15 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
         bot = Sandboxed("bot", bot_py, task, user=user, log_path=out / "bot.log")
     t0 = time.monotonic()
     if not bot.failed:
-        panel = panel_of(task, panel_dir, user=user)
+        panel = panel_of(task, panel_dir, user=user) + list(extra or [])
         names = [p.name for p in panel]
         kits = kits_for(task, seeds)
-        panel_h2h, panel_raw = play_panel(task, panel, seeds, threads, kits)
+        panel_h2h, panel_raw = panel_games(task, panel, seeds, threads, kits, panel_cache)
         ratings, _ = rate(panel_h2h)
-        mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
+        if (extra or trim) and ARENAS[task].kind != "score":
+            mine, raw = beside(task, bot, panel[:len(panel) - len(extra or [])], list(extra or []), seeds, threads, kits, trim)
+        else:
+            mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
         bot.close()
         for p in panel:
             p.close()

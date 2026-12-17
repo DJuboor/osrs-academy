@@ -104,6 +104,11 @@ class LeagueReplaysTest {
         assertTrue("tour" in keep, "a tournament's")
         assertTrue("fresh" in keep, "under a week")
         assertTrue("bench-new" in keep && "bench-old" !in keep, "a Bench run while it is its task's latest")
+        val notes = listOf("1m pure, 583,279 v 583,279 coins", "10m pure, 9,782,460 v 1,972,421 coins")
+        val byok = notes.mapIndexed { i, note -> linkedMapOf<String, Any?>("id" to "byok$i", "source" to "bench", "arena" to "duel-byok", "a" to "tick", "which" to "practice", "note" to note,
+            "at" to now - week * 2 - i * DAY, "replay" to true) }
+        assertEquals(setOf("byok0", "byok1"), LeagueReplays.keep(byok, byok.associate { it["id"].toString() to longArrayOf(it["at"] as Long, 100L) }, emptySet(), now),
+            "a bot's latest run of each note: an own-kit duel of every bracket")
         assertTrue("seen" in keep, "one someone opened")
         assertFalse("orphan" in keep, "a file with no reach, past a week")
         // past the cap the oldest go, the young before the reachable

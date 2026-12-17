@@ -82,6 +82,13 @@ def byok_kits(task: str, seeds: dict, j: int, players: list[Player], who: list[i
     return [sealed[w] for w in who]
 
 
+def byok_note(seeds: dict, j: int, kits: list[str], who: list[int]) -> str:
+    """Seed j's brackets and what each side's kit is worth: "10m pure, 9,782,460 v 1,972,421 coins"."""
+    budget, build = seeds["brackets"][j]
+    worth = [byok.worth(byok.parse(kits[who.index(k)])) for k in (0, 1)]
+    return f"{budget} {build}, {worth[0]:,} v {worth[1]:,} coins"
+
+
 def sides(task: str, seats: int) -> list[int]:
     """Who plays each seat: 0 the bot, k > 0 the k-th opponent (a round's seats one each; a match's side b all the first)."""
     kind = ARENAS[task].kind
@@ -187,13 +194,16 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     if task in FAMILIARS:  # the trip's familiar is the bot's (a boss trip names it: the world draws one where it is absent)
         reset["familiar"] = familiar_of(task, players[0])
     env = RsSharedVectorEnv([url], seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=reset)
+    note = None
     if seeds is not None:
-        env.kits = byok_kits(task, seeds, seed, players, who) or kits_of(task, seeds, seed)
+        own = byok_kits(task, seeds, seed, players, who)
+        env.kits = own or kits_of(task, seeds, seed)
+        note = byok_note(seeds, seed, own, who) if own else None
     world = World(url, token)
     obs, info = start(env, at)
     players_at = env.players[0]
     rec = None if not record else world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if len(names) > 1 else None,
-                     seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names))["id"]
+                     seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names), note=note)["id"]
     done, last = np.zeros(seats, bool), [{} for _ in range(seats)]
     mask = info["mask"]
     new = set(range(seats))  # one Bot a seat, as the grader makes one a fight

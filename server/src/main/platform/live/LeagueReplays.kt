@@ -222,7 +222,7 @@ object LeagueReplays {
     /** At most [PICKS] of [rs] (each with its replay) ranked by [interest]; a Bench run only while it is its task's latest
      *  for its bot and seeds (a run made again stands for it, as in the Bench view). */
     internal fun picks(rs: List<Map<String, Any?>>, now: Long): List<Pick> {
-        val latest = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"]) }.values.map { g -> id(g.maxByOrNull { at(it) }!!) }.toSet()
+        val latest = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"], it["note"]) }.values.map { g -> id(g.maxByOrNull { at(it) }!!) }.toSet()
         return rs.filter { it["source"] != "bench" || id(it) in latest }.mapNotNull { interest(it, now) }.sortedByDescending { it.score }.take(PICKS)
     }
 
@@ -254,7 +254,7 @@ object LeagueReplays {
             reach += botPicks(k, live).map { id(it.r) }
             reach += live.filter { it["source"] != "bench" && (bot(it["a"]?.toString()) == k || bot(it["b"]?.toString()) == k) }.sortedByDescending { at(it) }.take(LAST).map { id(it) }
         }
-        reach += live.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"]) }.values.map { g -> id(g.maxByOrNull { at(it) }!!) }
+        reach += live.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"], it["note"]) }.values.map { g -> id(g.maxByOrNull { at(it) }!!) }
         val young = files.filter { (k, v) -> k !in reach && now - v[0] < WEEK }.keys
         val out = (reach + young).filterTo(HashSet()) { it in files }
         var bytes = out.sumOf { files.getValue(it)[1] }
@@ -555,7 +555,7 @@ object LeagueReplays {
         val now = System.currentTimeMillis()
         val m = s.meta
         val r = linkedMapOf<String, Any?>("id" to s.id, "source" to "bench", "arena" to m["task"], "a" to m["bot"], "b" to m["opponent"],
-            "winner" to winner, "at" to now, "ticks" to s.count, "replay" to (s.count > 0), "seed" to m["seed"], "which" to m["which"],
+            "winner" to winner, "at" to now, "ticks" to s.count, "replay" to (s.count > 0), "seed" to m["seed"], "which" to m["which"], "note" to m["note"],
             "score" to score, "scripted" to m["scripted"], "driver" to m["driver"], "model" to m["model"])
         add(r)
         val body = linkedMapOf<String, Any?>("id" to s.id, "kind" to "bench", "task" to m["task"], "seats" to s.seats, "start" to s.start, "end" to now,
@@ -636,7 +636,8 @@ object LeagueReplays {
     }
 
     /** Why a Bench run is listed: which of its seeds it is (a practice seed's by its number). */
-    private fun benchWhy(r: Map<String, Any?>): String = r["which"]?.toString()?.let { if (it == "practice") "practice seed ${r["seed"] ?: ""}".trim() else it } ?: "run"
+    private fun benchWhy(r: Map<String, Any?>): String = r["which"]?.toString()?.let { if (it == "practice") "practice seed ${r["seed"] ?: ""}".trim() else it }.let { listOfNotNull(r["note"]?.toString(), it) }
+        .joinToString(", ").ifEmpty { "run" }
 
     private fun taskName(t: String) = t.split('-').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
 
@@ -679,7 +680,7 @@ object LeagueReplays {
                         .map { (round, xs) -> linkedMapOf("name" to round, "nodes" to xs.map { item(it, round) }) })
                 } else out["items"] = tour.sortedByDescending { at(it) }.take(50).map { item(it, it["round"]?.toString() ?: "") }
             }
-            "bench" -> out["items"] = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"]) }.values
+            "bench" -> out["items"] = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"], it["note"]) }.values
                 .map { g -> g.maxByOrNull { at(it) }!! }.sortedWith(compareBy({ BENCH.indexOf(it["arena"]) }, { it["a"].toString() }))
                 .map { item(it, benchWhy(it)) }
             "bot" -> {
@@ -723,12 +724,12 @@ object LeagueReplays {
         Tool("league_bench", "Fixture worlds only (the dev world): records a Bench confirmation run as a League replay. start: `players` (the run's seats, " +
             "env_reset's characters), `task` (a Bench task: ${BENCH.joinToString()}), `bot` (its name on the board), `opponent` (the panel bot it meets, for a match or a round), " +
             "`seed` (the seed's index in its seeds), `which` (median or best of the private seeds, or practice: a public practice seed), `model` (who wrote the bot, as declared), `scripted` (true for a " +
-            "hand-written bot), `names` (each seat's name in the replay: its side's bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there, the projectiles and each seat's kit, until $FALL ticks after every seat is dead or the opponent (an NPC's name) is killed. " +
+            "hand-written bot), `note` (what sets this run apart from the bot's others on the task, as duel-byok's brackets and what each side's kit is worth: listed with it, and each note's latest run is kept), `names` (each seat's name in the replay: its side's bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there, the projectiles and each seat's kit, until $FALL ticks after every seat is dead or the opponent (an NPC's name) is killed. " +
             "finish: `id`, with `winner` (the bot's name, the opponent's, or none), `score` and `info` (each seat's last step's info): the scene keeps $FALL ticks more, then -> its result, which " +
             "/api/league/replays?view=bench lists. The run's bot is code (rs_rl.confirm): no model plays it.",
             mapOf("start" to mapOf("type" to "boolean"), "finish" to s("a recording's id"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
                 "task" to s("a Bench task"), "bot" to s("the bot's name"), "opponent" to s("the panel bot it meets"), "seed" to mapOf("type" to "integer"),
-                "which" to s("median, best or practice"), "model" to s("who wrote the bot"), "scripted" to mapOf("type" to "boolean"),
+                "which" to s("median, best or practice"), "model" to s("who wrote the bot"), "note" to s("what sets this run apart, at most 80 characters"), "scripted" to mapOf("type" to "boolean"),
                 "names" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
                 "winner" to s("the winner's name"), "score" to mapOf("type" to "number"), "info" to mapOf("type" to "array")), emptyList()) { args ->
             platform.agent.Fixtures.check()
@@ -749,7 +750,7 @@ object LeagueReplays {
             }
             val which = args["which"]?.toString()?.also { if (it !in WHICH) throw ToolError("which: ${WHICH.joinToString()}") }
             val meta = linkedMapOf<String, Any?>("task" to task, "bot" to bot, "opponent" to args["opponent"]?.toString()?.trim()?.lowercase()?.take(40), "seed" to (args["seed"] as? Number)?.toInt(),
-                "which" to which, "model" to args["model"]?.toString()?.take(80), "scripted" to (args["scripted"] == true), "driver" to "bot", "names" to names)
+                "which" to which, "model" to args["model"]?.toString()?.take(80), "scripted" to (args["scripted"] == true), "driver" to "bot", "names" to names, "note" to args["note"]?.toString()?.trim()?.take(80)?.ifEmpty { null })
             mapOf("id" to record(players, meta).id)
         },
     )

@@ -3,7 +3,9 @@ import json
 import os
 import pathlib
 import shutil
+import subprocess
 import sys
+import time
 
 import numpy as np
 import pytest
@@ -261,6 +263,64 @@ def test_play_sharded_over_processes_is_play_in_one():
     three, _ = g.play(task, players, seeds, 2, procs=3)
     # Then the head-to-head records are the same
     assert one == three
+
+
+@kernel
+@pytest.mark.parametrize("task", ["duel-kits", "fight-pit"])
+def test_practice_beside_checkpoints_plays_the_graders_games_and_trimmed_still_meets_every_member(task):
+    # Given the starter, the task's panel, and two players standing in for the board's checkpoints
+    seeds = g.draw_seeds(task, 4, np.random.default_rng(5))
+    panel = g.panel_of(task, BENCH / task / "tests" / "panel")
+    bot = g.local_bots(BENCH / task / "environment", Schema(task), ["starter"])[0]
+    bot.name = "bot"
+    # When the whole schedule is played with each of them in a process of its own, and as the grader plays it
+    got, _ = g.beside(task, bot, panel[:-2], panel[-2:], seeds, 2)
+    graded, _ = g.play_against(task, bot, panel, seeds, 2, {})
+    # Then the records are the same
+    assert {p.name: g.record(got, "bot", p.name) for p in panel} == {p.name: g.record(graded, "bot", p.name) for p in panel}
+    # And a trimmed one plays fewer games, some against every member
+    few, _ = g.beside(task, bot, panel[:-2], panel[-2:], seeds, 2, trim=(4, 1 if task == "duel-kits" else 4))
+    played = {p.name: sum(g.record(few, "bot", p.name)) for p in panel}
+    assert all(0 < played[p.name] < sum(g.record(graded, "bot", p.name)) for p in panel), played
+
+
+PARENT_FIRST = '''
+import sys
+import numpy as np
+from rs_rl import grade as g
+from rs_rl.botview import Schema
+task = "duel-kits"
+p = g.Policy("rl", sys.argv[1], task, device="cpu")
+bots = g.local_bots(sys.argv[2], Schema(task), ["baseline", "starter"])
+seeds = g.draw_seeds(task, 2, np.random.default_rng(2))
+g.match(task, [(p, bots[0])], seeds)
+assert p.forkable
+_, raw = g.play(task, [p, *bots], seeds, 2, procs=3)
+print(len({(r["a"], r["b"]) for r in raw["fights"]}), p.failed)
+'''
+
+
+@kernel
+@pytest.mark.skipif(not CHECKPOINT.exists() or sys.platform != "linux", reason="the served checkpoint is on the host (/runs)")
+def test_a_cpu_checkpoint_that_played_in_the_parent_plays_on_in_forked_shards():
+    # Given a process whose environment says nothing of threads
+    env = {k: v for k, v in os.environ.items() if k != "OMP_NUM_THREADS"} | {"PYTHONPATH": str(BENCH.parents[1]), "CUDA_VISIBLE_DEVICES": ""}
+    # When a checkpoint plays there first and then over three forked shards
+    got = subprocess.run([sys.executable, "-c", PARENT_FIRST, str(CHECKPOINT), str(BENCH / "duel-kits" / "tests" / "panel")],
+                         env=env, capture_output=True, text=True, timeout=240)
+    # Then every pairing is played
+    assert got.stdout.split() == ["3", "None"], got.stderr[-2000:]
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="sharded forks on Linux alone")
+def test_a_shard_that_stands_still_is_an_error_naming_it_and_its_task(monkeypatch):
+    monkeypatch.setattr(g, "STALL_S", 2.0)
+
+    class Bot(g.Player):
+        pass
+    # Given two shards, the second asleep
+    with pytest.raises(RuntimeError, match=r"shard 1 of 2 \(jad\) stood still"):
+        g.sharded(lambda items, th: time.sleep(60 * items[0][1]), [(Bot(), 0), (Bot(), 1)], lambda w: [w[0]], 1, procs=2, what="jad")
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="sharded forks on Linux alone")
