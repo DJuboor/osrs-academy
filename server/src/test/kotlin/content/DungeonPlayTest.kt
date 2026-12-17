@@ -222,4 +222,22 @@ class DungeonPlayTest {
             assertTrue(d.guards.values.all { it.size <= 3 }, "alone: ${d.guards.values.map { it.size }}")
         }
     }
+
+    /** RuneHQ's guide, 15 February 2012: "Complexity 3 will only give you armor in your inventory, while a small selection of weapons is available from the
+     *  resource tables", "complexities 4 through 6 ... a small selection of weapons and armor on the resource tables". */
+    @Test fun the_start_rooms_tables_hold_weapons_from_complexity_3_and_armour_from_4() {
+        for (floor in listOf(1, 12, 18, 36, 48)) for (c in 1..6) with("tables-$floor-$c", DungeonSettings(floor, c, DungeonSize.SMALL, 1), seed = floor * 10L + c) { (p), d ->
+            val there = lying(d, d.layout.start).filter { Supplies.tier(it.id) == 1 }
+            val (worn, arms) = there.partition { i -> core.api.equipSlot(i.id).let { it != null && it.ordinal != 3 } && !i.name.endsWith("arrows") }
+            assertEquals(c >= 3, arms.isNotEmpty(), "floor $floor complexity $c weapons: ${arms.map { it.name }}")
+            assertEquals(c >= 4, worn.isNotEmpty(), "floor $floor complexity $c armour: ${worn.map { it.name }}")
+            for (i in there) {
+                assertTrue(RegionManager.getRegionChunk(i.location).getObjects(i.location.chunkOffsetX, i.location.chunkOffsetY).any { it?.name == "Table" } || (-2..0).any { dx -> (-2..0).any { dy ->
+                    i.location.transform(dx, dy, 0).let { l -> RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).any { it?.name == "Table" } } } }, "${i.name} on a table")
+                assertTrue(Pathfinder.find(d.home, i).let { it.isSuccessful && !it.isMoveNear }, "floor $floor: ${i.name} can be reached")
+            }
+            if (c >= 3 && floor == 1) { val i = arms.first(); InteractionListeners.run(i.id, IntType.GROUNDITEM, "take", p, i).let { if (!it) i.interaction.handle(p, i.interaction[2]) }
+                TestUtils.advanceTicks(15, false); assertTrue(inInventory(p, i.id), "${i.name} taken from its table") }
+        }
+    }
 }

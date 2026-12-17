@@ -58,6 +58,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         map.regions.forEach { it.regionZones.add(RegionZone(zone, borders)) }
         open(layout.start)
         players.forEach { enter(it) }
+        Supplies.lay(this)
         BloodNecklace.start(this)
         DaemonheimTasks.start(this)
         startedAt = GameWorld.ticks
