@@ -635,16 +635,16 @@ def legacy_names(cfg: dict, ent: Entity) -> dict:
     it was trained on, found among the unions a run could have built from today's contract (with Fist of Guthix's space
     or not; before R30's terrain entry, or with it after every other in the order of the day) by its widths, privileged
     width and heads; for none of them, the first of [ent]'s columns and blocks (the widening by place it had before)."""
-    from .entity import HEADS, LATE, NEWEST, OPTIONS
+    from .entity import BUILD, BUILDS, HEADS, LATE, NEWEST, OPTIONS
     full = load_contract()
     sizes = list(cfg["sizes"])
     # each head's options as they were: today's first ones (options are only appended: R30 (d)'s attack options)
     heads = [[h, list(OPTIONS[h])[:n]] for (h, _), n in zip(HEADS, sizes)]
     if len(sizes) > len(HEADS) or [len(o) for _, o in heads] != sizes:
         raise ValueError(f"heads {sizes}: not a prefix of today's {SIZES}")
-    strip = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in LATE + NEWEST]}  # noqa: E731
-    young = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST]}  # noqa: E731
-    before = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST[1:]]}  # noqa: E731  R31's venge, not R33's clicks
+    strip = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in LATE + NEWEST + (BUILD, BUILDS)]}  # noqa: E731
+    young = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST + (BUILD, BUILDS)]}  # noqa: E731
+    before = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST[1:] + (BUILD, BUILDS)]}  # noqa: E731  R31's venge, not R33's clicks
     for more in ((), ("fog",)):
         sp = spaces(full, DUEL_TASK, BOSS_TASK, *more)
         for e in (Entity({k: strip(v) for k, v in sp.items()}), Entity({k: young(v) for k, v in sp.items()}, last=()), Entity({k: before(v) for k, v in sp.items()})):

@@ -95,7 +95,9 @@ class KernelGoldenTest {
             "/32|160|-:role=main;-:role=main;-:role=main;-:role=main;-:role=tank;-:role=main;-:role=mage;-:role=mage;-:role=tank;-:role=pure" +
             "/1|160|-:role=main;-:role=main;-:role=tank;-:role=tank;-:role=pure;-:role=pure;-:true;-:true;-:true;-:true" +
             // a cast's runes draw nothing from the fight's rolls; this one gains a level
-            "/21|160|-:role=main;-:role=main;-:role=tank;-:role=tank;-:role=pure;-:role=pure;-:true;-:true"
+            "/21|160|-:role=main;-:role=main;-:role=tank;-:role=tank;-:role=pure;-:role=pure;-:true;-:true" +
+            // Karil's crossbow
+            "/3|80|-:role=ranger"
         /** Jad's players, each its plan's share of heads drawn instead (CavesTest's plan; 1: every head drawn) and its way with the
          *  healers and Jad ("": each healer hit once, Jad from range; "kill": each healer until it dies; "melee": Jad from beside
          *  him, where he swings melee too), its steps and rolls. */
@@ -169,12 +171,12 @@ class KernelGoldenTest {
     }
 
     /** A duel step's line; a run recorded without the wide options ([wide] false) with its masks as they were before them,
-     *  one without the venge head as it was before it: no venge entry, no venge head; one without [gear] without the gear entry;
+     *  one without the venge head as it was before it: no venge entry, no venge head; one without [gear] without the gear and build entries;
      *  one without [arms] with its masks as they were before the arms' options (DuelMacro.narrow), one with them whole. */
     internal fun line(i: Int, r: Map<String, Any?>, act: List<Int>?, q: Player, at: core.game.world.map.Location, wide: Boolean = false, venge: Boolean = false, clicks: Boolean = false,
                       gear: Boolean = false, arms: Boolean = false): String {
         val info = r["info"] as? Map<String, Any?> ?: emptyMap()
-        val obs = (r["obs"] as Map<String, List<Double>>).filterKeys { (venge || it != "venge") && (clicks || it != "clicks") && (gear || it != "gear") }
+        val obs = (r["obs"] as Map<String, List<Double>>).filterKeys { (venge || it != "venge") && (clicks || it != "clicks") && (gear || it != "gear" && it != "build") }
         val mask = (r["mask"] as Map<String, List<Int>>).let { if (arms) it else DuelMacro.narrow(it) }.let { if (wide || arms) it else DuelMacro.legacy(it) }.filterKeys { venge || it != "venge" }
         val shape = info["shape"] as? Map<String, Any?>
         return listOf("A", i, act?.joinToString(",") ?: "-", r["reward"] ?: 0.0, r["terminated"] ?: false, r["truncated"] ?: false,

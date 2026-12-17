@@ -7,6 +7,7 @@
 //! `clanwars` entry over the enemies and clanmates in each seat's view (super::sight), the war's end paid.
 
 use super::*;
+use crate::build::{MATE, SHOWN};
 use crate::path::{permitted, Ground};
 use std::sync::OnceLock;
 
@@ -45,8 +46,11 @@ pub const MASKS: usize = 42 + FOES;
 const GLOBAL: usize = 12;
 const SLOT: usize = 18;
 pub const COLS: usize = GLOBAL + SLOT * (FOES + ALLIES);
-/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the clanwars entry, the privileged 21.
-pub const ROW: usize = MACRO + COLS + 21;
+/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the clanwars entry, player_builds, the
+/// build entry's 15, the privileged 21.
+pub const ROW: usize = MACRO + COLS + PLAYERS + super::TAIL;
+/// The player_builds entry: the styles each enemy shows; a clanmate's styles and levels, and whether it can freeze.
+const PLAYERS: usize = SHOWN * FOES + (MATE + 1) * ALLIES;
 const MACRO: usize = 467;
 pub const INFO: usize = 16;
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
@@ -400,14 +404,17 @@ impl Fight {
             self.cl_masks(i, mask);
             return;
         }
+        self.derived();
         self.observe(i, step_ticks, &mut row[..super::ROW]);
-        row.copy_within(super::PRIV_AT..super::ROW, MACRO + COLS); // the privileged block after the entry, duel_macro's venge and clicks entries left out
+        row.copy_within(super::BUILD_AT..super::ROW, MACRO + COLS + PLAYERS); // the build entry and the privileged block last, duel_macro's venge, clicks and gear left out
+        row[MACRO + COLS..MACRO + COLS + PLAYERS].fill(0.0);
         let f = self.foe(i);
         let seen = self.cl_sees(i, f);
         if !seen {
             row[OPPONENT.0..OPPONENT.1].fill(0.0);
             row[FIGHT.0..FIGHT.1].fill(0.0);
             row[EVENTS..EVENTS + 3].fill(0.0); // the opponent ate, drank, switched
+            row[MACRO + COLS + PLAYERS..][crate::build::STYLES].fill(0.0);
         }
         let (n, me, tick, s) = (self.p.len(), self.cl_tile(i), self.tick, side(i));
         let g = self.wr();
@@ -454,6 +461,16 @@ impl Fight {
                 b(o.frozen_ticks(tick) > 0), crate::bounty::combat_level(&o.fixed) as f64 / 126.0, attacked as f64 / SIDE as f64];
             for (c, x) in cols.iter().enumerate() {
                 row[at + c] = *x as f32;
+            }
+            let at = MACRO + COLS;
+            if k < FOES {
+                for c in 0..SHOWN {
+                    row[at + SHOWN * k + c] = (o.shown >> c & 1) as f32;
+                }
+            } else {
+                let at = at + SHOWN * FOES + (MATE + 1) * (k - FOES);
+                row[at..at + MATE].copy_from_slice(&crate::build::mate(self.styles_of(j), &o.fixed));
+                row[at + MATE] = b(self.spells(j).1) as f32;
             }
         }
         self.cl_masks_with(i, &foes, mask);

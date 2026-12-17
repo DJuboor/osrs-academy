@@ -370,7 +370,8 @@ class KernelDuelEnv(gym.vector.VectorEnv):
 
 # ---- Fist of Guthix (the fog task: rl/kernel/src/duel/fog.rs) ----
 
-FOG_OBS = (("self", 20), ("opponent", 13), ("game", 20), ("events", 4))  # platform.rl.Fog.OBS
+BUILD = 15  # BuildView's columns, the last entry of every space on the duel's fight
+FOG_OBS = (("self", 20), ("opponent", 13), ("game", 20), ("events", 4), ("build", BUILD))  # platform.rl.Fog.OBS
 FOG_PRIV = 4
 FOG_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("prayer", 5), ("move", 12), ("fog", 8))  # Fog.HEADS
 # fog's drills (duel::Cfg.fog_drill): each round's hunted starts with the stone worn, in hand, beside a dispenser, or as the game starts it
@@ -469,7 +470,7 @@ class KernelFogEnv(gym.vector.VectorEnv):
 
 # ---- Bounty Hunter (the bounty task: rl/kernel/src/duel/bounty.rs) ----
 
-BOUNTY_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("bounty", 23))  # DuelMacro's entries, then Bounty.BOUNTY
+BOUNTY_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("bounty", 23), ("build", BUILD))  # DuelMacro's entries, then Bounty.BOUNTY
 BOUNTY_PRIV = 21
 BOUNTY_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("bounty", 4))  # Bounty.HEADS
 
@@ -580,7 +581,7 @@ class KernelBountyEnv(gym.vector.VectorEnv):
 
 # ---- the Wilderness (the wild task, R32: rl/kernel/src/duel/wild.rs) ----
 
-WILD_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("wild", 25))  # DuelMacro's entries, then Wild.WILD
+WILD_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("wild", 25), ("build", BUILD))  # DuelMacro's entries, then Wild.WILD
 WILD_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("wild", 7))  # Wild.HEADS
 WILD_DRILLS = ("match", "catch", "escape")  # Wild.DRILLS (R35): reset_args' drill
 
@@ -603,7 +604,8 @@ class KernelWildEnv(KernelBountyEnv):
 # ---- the TzHaar Fight Pit (the pit task, R21: rl/kernel/src/duel/pit.rs) ----
 
 PIT_SLOTS = 7  # Pit.SLOTS: the most other players a round has
-PIT_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("pit", 8 + 18 * PIT_SLOTS))  # DuelMacro's entries, then Pit.PIT
+PIT_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("pit", 8 + 18 * PIT_SLOTS),
+           ("player_builds", 3 * PIT_SLOTS), ("build", BUILD))  # DuelMacro's entries, then Pit.PIT
 PIT_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("target", 1 + PIT_SLOTS))  # Pit.HEADS
 
 
@@ -660,7 +662,8 @@ class KernelPitEnv(KernelBountyEnv):
 
 CW_SLOTS = 49  # Castle.SLOTS: every other seat of the largest game, those the seat sees filling them
 CW_MAX = 50  # Castle.MAX: CastleWarsGame has no cap of its own, so 25 a team
-CW_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("castlewars", 68 + 19 * CW_SLOTS))  # DuelMacro's entries, then Castle.CW
+CW_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("castlewars", 68 + 19 * CW_SLOTS),
+          ("player_builds", 12 * CW_SLOTS), ("build", BUILD))  # DuelMacro's entries, then Castle.CW
 CW_ROLES = ("runner", "freezer", "ranger", "defender", "tunneler", "catapult", "support")  # Castle.ROLES (R21): the role token's order
 CW_DRILLS = ("match", "carry", "freeze", "stairs", "collapse", "home", "field", "take", "raid", "go")  # castlewars::DRILLS (R21): reset_args' drill
 CW_TALLY = ("captures", "took", "kills", "deaths", "freezes", "barricades", "barricades_destroyed", "collapse_kills", "rocks", "doors_broken",
@@ -795,7 +798,8 @@ class KernelCastleWarsEnv(KernelPitEnv):
 
 CL_FOES, CL_ALLIES = 20, 19  # ClanWarsRl.FOES, ALLIES: every enemy and clanmate of the largest war, those the seat sees filling them
 CL_MAX = 40  # ClanWarsRl.MAX: 20 a side, the largest of the leaders' numbered sizes
-CL_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("clanwars", 12 + 18 * (CL_FOES + CL_ALLIES)))  # DuelMacro's entries, then ClanWarsRl.ENTRY
+CL_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("clanwars", 12 + 18 * (CL_FOES + CL_ALLIES)),
+          ("player_builds", 3 * CL_FOES + 11 * CL_ALLIES), ("build", BUILD))  # DuelMacro's entries, then ClanWarsRl.ENTRY
 CL_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("target", 1 + CL_FOES))  # ClanWarsRl.HEADS
 
 
@@ -831,7 +835,7 @@ class KernelClanWarsEnv(KernelPitEnv):
 
 SC_SLOTS = 39  # Sc.SLOTS: the other players a row shows, those in view, the other team's first
 SC_MAX = 40  # Sc.MAX: StealingCreation.MAX_TEAM a side
-SC_OBS = (("self", 72), ("sc", 79), ("players", 18 * SC_SLOTS))  # Sc.SELF (its clay familiar's 7 columns, then its last 9 the role token, R21), Sc.ARENA (the sites), Sc.OTHERS (the players in view)
+SC_OBS = (("self", 72), ("sc", 79), ("players", 18 * SC_SLOTS), ("player_builds", 14 * SC_SLOTS), ("build", BUILD))  # Sc.SELF (its clay familiar's 7 columns, then its last 9 the role token, R21), Sc.ARENA (the sites), Sc.OTHERS (the players in view)
 SC_ROLES = ("miner", "woodcutter", "fisher", "hunter", "crafter", "runner", "fighter", "thief", "builder")  # Sc.ROLES (R21): the role token's order
 SC_DRILLS = ("match", "gather", "arm", "hold", "raid")  # stealingcreation::DRILLS (R21): reset_args' drill
 SC_TALLY = ("gathered", "deposited", "made", "kills", "deaths", "dealt", "barriers", "repairs", "broken", "picked", "crossed", "score")  # stealingcreation::TALLY (R21)

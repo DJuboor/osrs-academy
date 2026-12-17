@@ -182,15 +182,14 @@ object Bounty {
         "on, what it and the opponent carry at guide prices / 10M, the opponent's dx, dy and distance / 96, the nearest exit portal's / 32, beside " +
         "it, the budget's ticks left / ${BUDGET}, the crater (low, mid, high), each side in its death", BOUNTY_COLS)
     val HEADS = linkedMapOf("attack" to 4, "melee" to 6, "mage" to 3, "potion" to 7, "food" to 2, "karambwan" to 2, "prayer" to 5, "walk" to 12, "bounty" to 4)
-    private val OBS get() = DuelMacro.observation() + BOUNTY
+    private val OBS get() = DuelMacro.observation() + BOUNTY + DuelMacro.BUILD
     val sizes: Pair<Int, Int> get() = (OBS.sumOf { it.n } + Duel.PRIVILEGED.n) to HEADS.values.sum()
     private val DIRS = listOf(0 to 2, 2 to 2, 2 to 0, 2 to -2, 0 to -2, -2 to -2, -2 to 0, -2 to 2)
 
     fun contract(): Map<String, Any?> {
         val macro = DuelMacro.contract()
-        @Suppress("UNCHECKED_CAST") val obs = (macro["observation"] as List<Map<String, Any?>>).filter { it["name"] != DuelMacro.VENGE.name && it["name"] != DuelMacro.CLICKS.name && it["name"] != DuelMacro.GEAR.name } // no venge head, no click budget, no gear entry here
         return linkedMapOf(
-            "observation" to obs + linkedMapOf("name" to BOUNTY.name, "shape" to listOf(BOUNTY.n), "id_columns" to emptyList<Int>(), "partial" to true, "doc" to BOUNTY.doc, "columns" to BOUNTY.columns),
+            "observation" to DuelMacro.rows(OBS),
             "privileged" to macro["privileged"],
             "actions" to linkedMapOf("heads" to HEADS.map { (k, n) -> linkedMapOf("name" to k, "n" to n) },
                 "dependencies" to DuelMacro.DEPENDENCIES.filterKeys { it != "farcast" && it != "move" }.mapValues { (h, opts) -> opts.filterKeys { it < HEADS[h]!! }.entries.associate { (k, req) -> k.toString() to req.mapValues { (_, l) -> l.map { listOf(it.first, it.second) } } } },
@@ -295,7 +294,7 @@ object Bounty {
             (portal.x - p.location.x) / 32.0, (portal.y - p.location.y) / 32.0, cheb(portal, p.location) / 32.0, b(atPortal(p.location, portal)),
             (BUDGET - e.ticks).coerceAtLeast(0) / BUDGET.toDouble(), b(s.crater == CraterType.LOW_LEVEL), b(s.crater == CraterType.MID_LEVEL),
             b(s.crater == CraterType.HIGH_LEVEL), b(dying(p)), b(dying(o)))
-        return linkedMapOf("obs" to DuelMacro.observe(p, ds, e, stepTicks) - DuelMacro.VENGE.name - DuelMacro.CLICKS.name - DuelMacro.GEAR.name + (BOUNTY.name to bounty), "mask" to masks(p, ds, e), "privileged" to Duel.privileged(p, ds))
+        return linkedMapOf("obs" to DuelMacro.observe0(p, ds, e, stepTicks) + (BOUNTY.name to bounty) + (DuelMacro.BUILD.name to DuelMacro.build(p, ds, o)), "mask" to masks(p, ds, e), "privileged" to Duel.privileged(p, ds))
     }
 
     fun begin(e: Episodes.Episode, p: Player, ds: Duel.Side): Map<String, Any?> = arrays(e, p, ds, 0)
