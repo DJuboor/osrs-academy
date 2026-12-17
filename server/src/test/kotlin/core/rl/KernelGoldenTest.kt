@@ -130,16 +130,21 @@ class KernelGoldenTest {
     internal fun hash(xs: Iterable<Double>): String { var h = -0x340d631b7bdddcdbL; for (x in xs) h = fnv(h, java.lang.Float.floatToIntBits(x.toFloat())); return java.lang.Long.toHexString(h) }
 
     /** A pvm_survival step's row hash and masks; a run recorded without the tile head as they were before it: no
-     *  terrain entry, no tile head; one recorded without [clock] (caves-fast-4) without fight's last column, wave_ticks. */
-    internal fun survival(r: Map<String, Any?>, tiles: Boolean = false, clock: Boolean = false): List<String> {
+     *  terrain entry, no tile head; one recorded without [clock] (caves-fast-4) without fight's last column, wave_ticks; one
+     *  without [kits] without the loadout and build entries and the heads after the tile head. */
+    internal fun survival(r: Map<String, Any?>, tiles: Boolean = false, clock: Boolean = false, kits: Boolean = false): List<String> {
         val obs = r["obs"] as Map<String, List<Double>>; val mask = r["mask"] as Map<String, List<Int>>
-        val held = obs.filterKeys { tiles || it != "terrain" }.map { (k, v) -> if (k == "fight" && !clock) v.dropLast(1) else v }
+        val held = obs.filterKeys { (tiles || it != "terrain") && (kits || it !in LOADOUT) }.map { (k, v) -> if (k == "fight" && !clock) v.dropLast(1) else v }
         return listOf(hash(held.flatten() + (r["privileged"] as List<Double>)),
-            mask.filterKeys { tiles || it != "tile" }.values.flatten().joinToString(""))
+            mask.filterKeys { (tiles || it != "tile") && (kits || it !in LOADOUT) }.values.flatten().joinToString(""))
     }
 
-    /** pvm_survival's heads a plan acts on: the tile head only when its run opens it, so a run without it acts and draws as before. */
-    internal fun survivalHeads(tiles: Boolean) = platform.rl.Caves.HEADS.keys.filter { tiles || it != "tile" }
+    /** What a loadout alone opens or a file of the task's own kit leaves out: its entries, the heads after the tile head. */
+    internal val LOADOUT = platform.rl.LoadoutHeads.HEADS.keys + setOf("special", platform.rl.LoadoutHeads.ENTRY, platform.rl.BuildView.ENTRY)
+
+    /** pvm_survival's heads a plan acts on: the tile head only when its run opens it, the heads after it only with [kits], so a
+     *  run without them acts and draws as before. */
+    internal fun survivalHeads(tiles: Boolean, kits: Boolean = false) = platform.rl.Caves.HEADS.keys.filter { (tiles || it != "tile") && (kits || it !in LOADOUT) }
 
     /** A legal action, drawn: mostly a fight (a style, its kind, an overhead), now and then food, a potion, a move; with
      *  [venge] Vengeance a third of the times it is open, else no venge head (a run without it acts as before). */

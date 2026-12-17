@@ -58,7 +58,7 @@ object DualWield : MeleeSwingHandler() {
         if (offHand < 0) return
         GameWorld.Pulser.submit(object : Pulse(1, entity, target) {
             override fun pulse(): Boolean {
-                if (!DeathTask.isDead(target)) target.impactHandler.handleImpact(entity, offHand, CombatStyle.MELEE, state)
+                if (!DeathTask.isDead(target)) platform.rl.Rolls.with(entity) { target.impactHandler.handleImpact(entity, offHand, CombatStyle.MELEE, state) } // a pair's own rolls, as CombatPulse's
                 return true
             }
         })

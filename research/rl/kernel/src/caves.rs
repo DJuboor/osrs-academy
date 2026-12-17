@@ -9,7 +9,7 @@
 //!
 //! The ground, the kit and the player's side are jad.rs's; coordinates are the cave copy's. One run a record.
 
-use crate::data::{data, DEF, HP, MAG, PRAY, RNG};
+use crate::data::{data, ATT, DEF, HP, MAG, PRAY, RNG, STR};
 use crate::duel::{Pool, Slot};
 use crate::formulas::chance;
 use crate::jad::{foe, ground, kit, tile_masks, CYCLE, DAMAGE, DEATH, DIRS, HEAL, HEALER, JAD, JAD_HIT_DELAY, KILL, OLD_MASKS, SPAWNS, SUPPLY, TERRAIN_END, TILE_MASKS, TIME};
@@ -243,7 +243,7 @@ pub struct Cfg {
 
 impl Default for Cfg {
     fn default() -> Self {
-        Cfg { attack_speed: 1.0, bolt_effects: 1.0, wave_lo: 1, wave_hi: 1, budget: BUDGET, hp: 0.0, prayer: 0.0, brews: -1, restores: -1, hit_scale: 1.0, jad_hp: 0.0, tiles: false, rune_saving: 0.0, xp: 1.0, close_in: false }
+        Cfg { attack_speed: 1.0, bolt_effects: 1.0, wave_lo: 1, wave_hi: 1, budget: BUDGET, hp: 0.0, prayer: 0.0, brews: -1, restores: -1, hit_scale: 1.0, jad_hp: 0.0, tiles: false, rune_saving: 0.0, xp: 0.0, close_in: false }
     }
 }
 
@@ -369,9 +369,8 @@ impl Fight {
     /// The fixture and its first observation `after` ticks on (env_reset: 2; a restart: 1).
     fn begin(&mut self, after: i32) {
         let tick = self.tick;
-        if let Some(pool) = self.pool.as_ref().filter(|v| self.kit.is_none() && !v.is_empty()) {
-            self.drawn = self.d.next_int(pool.len() as i32);
-            self.lo = pool[self.drawn as usize].clone();
+        if let Some(pool) = self.pool.as_ref().filter(|_| self.kit.is_none()) {
+            (self.drawn, self.lo) = pool.draw(&mut self.d);
         } else {
             self.lo = self.kit.as_ref().unwrap_or_else(|| kit()).clone();
         }
@@ -498,9 +497,12 @@ impl Fight {
         if let Some(v) = self.mob(key) {
             self.mobs[v].w.reset();
         }
+        let own = self.lo.own;
         let p = &mut self.p;
         p.c.victim = key;
-        p.c.prev = None;
+        if own {
+            p.c.prev = None; // the engine's chase keeps the last path's end over a new attack; the own kit's runs are held without
+        }
         p.c.timeout = 0;
         if !p.attacking() || !p.c.running {
             if p.current == 2 {
@@ -520,7 +522,7 @@ impl Fight {
         let v = self.p.c.victim;
         let ((vx, vy), vs) = self.place(v);
         let me = self.p.w.at();
-        let reach = self.p.reach();
+        let reach = self.p.swing_reach();
         if reach == 0 {
             return self.player_can_melee();
         }
@@ -537,6 +539,9 @@ impl Fight {
         }
         let inside = me.0 >= vx && me.0 < vx + vs && me.1 >= vy && me.1 < vy + vs;
         if good && !inside {
+            if self.p.pulse_style == 2 && self.p.swings_by_style() {
+                self.p.spec_on = false; // a spell's reach read: the weapon's tab is put up again, the bar off
+            }
             if kind == 1 {
                 self.p.w.reset();
             }
@@ -550,7 +555,7 @@ impl Fight {
         let k = self.mob(self.p.c.victim).expect("its victim");
         let m = self.mobs[k];
         let kind = loadout::can_melee(ground(), &self.p, m.w.at(), m.size, m.w.moving, m.c.running && m.c.victim == 0);
-        if kind == 1 {
+        if kind == 1 && !loadout::striding(&self.p, m.w.at()) {
             self.p.w.reset();
         }
         kind
@@ -588,7 +593,8 @@ impl Fight {
         let victim_fights_me = if m.c.victim == 0 { self.p.c.victim == m.key && self.p.c.running } else { self.mob(m.c.victim).map_or(false, |j| self.mobs[j].c.victim == m.key) };
         if !good && !victim_fights_me && self.moving(m.c.victim) && m.size == 1 {
             kind = 2;
-            good = euclid(me, v) <= 2.0 || crate::jad::Fight::can_melee(me, m.size, v, vs);
+            // from middle to middle (MeleeSwingHandler.canMelee); the own kit's runs are held with it from corner to corner
+            good = if self.lo.own { euclid(me, v) <= 2.0 || crate::jad::Fight::can_melee(me, m.size, v, vs) } else { euclid(me, (v.0 + (vs >> 1), v.1 + (vs >> 1))) <= (2 + (vs >> 1)) as f64 };
         }
         if !clipped(ground(), me, m.size, v, vs, true) {
             return 0;
@@ -680,6 +686,13 @@ impl Fight {
         }
     }
 
+    /// Whom Turmoil counts by (AncientCurses.turmoil): the monster the player fights now, none between fights.
+    fn faced(&mut self) {
+        if self.p.curses {
+            self.p.foe = self.mob(self.p.c.victim).map_or([0; 3], |k| { let lv = &self.mobs[k].soft.lv; [lv[ATT], lv[STR], lv[DEF]] });
+        }
+    }
+
     fn send(&mut self, by: i32, at: i32, victim: i32, delay: i32, est: i32, style: i32) {
         if let Some(t) = self.tape.as_deref_mut().filter(|_| style < 3) {
             // by key (crate::tape::caves places them at the frame)
@@ -744,8 +757,11 @@ impl Fight {
         }
         let max = npc.max_hit;
         let mut hit = 0;
+        self.faced();
+        // as it stands, drained or not
+        let acc = (m.soft.lv[match style { 2 => MAG, 1 => RNG, _ => ATT }] + 9) * (npc.bonus[if style == 2 { 3 } else { npc.bonus_type as usize }] + 64);
         let def = if style == 2 { self.p.rolls().magic_defence() } else { self.p.rolls().defence(npc.bonus_type) };
-        if self.m.next_double() < chance(npc.accuracy(style), def, 1.0) {
+        if self.m.next_double() < chance(acc, def, 1.0) {
             hit = self.r.random(max + 1);
         }
         if self.cfg.hit_scale != 1.0 {
@@ -793,16 +809,7 @@ impl Fight {
                 self.player_died();
                 return;
             }
-            if !self.p.attacking() && self.p.c.next_attack < self.tick && self.p.w.qlen == 0 && !(self.p.current == 2 && self.p.walk_on) {
-                self.attack(h.by);
-            }
-            if !self.lo.own {
-                for d in self.p.struck(est, &mut self.r) {
-                    if let Some(j) = self.mob(h.by).filter(|_| d > 0) {
-                        self.strike(j, d);
-                    }
-                }
-            }
+            self.answer(h.by, est);
             return;
         }
         let Some(k) = self.mob(h.at) else { return };
@@ -813,7 +820,24 @@ impl Fight {
             if m.id == JAD && m.hp >= m.max >> 1 {
                 m.minions = false;
             }
+            if h.victim == 0 && !self.lo.own && !self.p.dead {
+                self.answer(h.by, h.est); // the engine's player answers a Yt-MejKot's heal as a hit of its size
+            }
             return;
+        }
+    }
+
+    /// Player.onImpact: one idle fights back, then what a loadout wears and has cast answers a hit of `est`.
+    fn answer(&mut self, by: i32, est: i32) {
+        if !self.p.attacking() && self.p.c.next_attack < self.tick && self.p.w.qlen == 0 && !(self.p.current == 2 && self.p.walk_on) {
+            self.attack(by);
+        }
+        if !self.lo.own {
+            for d in self.p.struck(est, &mut self.r) {
+                if let Some(j) = self.mob(by).filter(|_| d > 0) {
+                    self.strike(j, d);
+                }
+            }
         }
     }
 
@@ -968,8 +992,8 @@ impl Fight {
         let me = self.p.w.at();
         if let Some(k) = self.mob(v) {
             let m = &self.mobs[k];
-            if m.w.has_path() && m.c.running && m.c.victim == 0 && !(m.w.qlen == 1 && (m.w.queue[m.w.qhead].x as i32, m.w.queue[m.w.qhead].y as i32) == at)
-                && self.p.waits(at, self.cfg.close_in) {
+            let path1 = m.w.qlen == 1 && (m.w.queue[m.w.qhead].x as i32, m.w.queue[m.w.qhead].y as i32) == at;
+            if m.w.has_path() && m.c.running && m.c.victim == 0 && self.p.waits(at, self.cfg.close_in) && !path1 {
                 return;
             }
         }
@@ -1110,6 +1134,7 @@ impl Fight {
         if self.p.c.next_attack <= self.tick {
             let magic = self.p.cstyle() == 2;
             if !self.player_swing() {
+                self.p.pulse_style = self.p.cstyle();
                 return false;
             }
             let pace = self.p.pace(magic);
@@ -1190,17 +1215,17 @@ impl Fight {
         if self.p.locked(self.tick) || euclid(self.p.w.at(), self.mobs[k].w.at()) > 15.0 {
             return;
         }
-        self.p.spell = spell;
+        (self.p.spell, self.p.pulse_style) = (spell, 2);
         if self.p.attacking() {
             self.p.w.reset();
             let c = &mut self.p.c;
             c.timeout = 0;
             if c.victim != key {
-                (c.victim, c.prev) = (key, None);
+                c.victim = key;
             }
         } else {
             self.attack(key);
-            self.p.spell = spell;
+            (self.p.spell, self.p.pulse_style) = (spell, 2);
         }
         self.p.magic_delay = self.tick + 3;
     }
@@ -1425,27 +1450,21 @@ impl Fight {
         for s in 0..SLOTS {
             let ok = s < self.nslots && self.mob(self.slots[s]).map_or(false, |k| self.alive(k));
             m[1 + s] = open(ok);
-            m[1 + SLOTS + s] = 0; // blood barrage: shut in the cave's own kit, on the standard book
+            m[1 + SLOTS + s] = 0; // blood barrage: shut in the cave's own kit, on the standard book; the cast head's with a loadout
             any |= ok;
-        }
-        if !self.lo.own && any {
-            let blood = self.p.cast_of(2, self.tick).is_some();
-            for s in 0..SLOTS {
-                m[1 + SLOTS + s] = m[1 + s] & blood as i8;
-            }
         }
         let points = self.p.prayer_points > 0.0;
         m[17] = 1;
         for k in 0..3 {
-            m[18 + k] = open(points && self.p.fixed[PRAY] >= data().prayers[OVERHEADS[k] as usize].level);
+            m[18 + k] = open(points && self.p.prays(self.p.in_book(OVERHEADS[k])));
         }
         m[21] = 1;
         m[22] = 1;
         m[23] = open(points && (0..3).any(|k| self.lo.boost(&self.p, k).0));
         m[24] = 1;
-        let drink = self.p.can_drink(self.tick);
+        let drink = self.lo.own && self.p.can_drink(self.tick); // a loadout's food and potions have heads of their own
         m[25] = 1;
-        m[26] = open(!self.lo.own && self.eats());
+        m[26] = 0;
         m[27] = open(drink && dose_count(&self.p.inv, &BREWS) > 0);
         m[28] = open(drink && dose_count(&self.p.inv, &RESTORES) > 0);
         m[29] = open(drink && dose_count(&self.p.inv, &BOOSTS) > 0);
@@ -1458,21 +1477,10 @@ impl Fight {
         self.lo.masks(&self.p, self.tick, any, &mut m[TILE_MASKS + 2..]);
     }
 
-    /// Whether food or a karambwan goes down now.
-    fn eats(&self) -> bool {
-        self.p.can_eat(self.tick) && self.p.has(self.lo.build.food) || self.p.next_consume < self.tick && self.p.has(KARAMBWAN)
-    }
     /// Whether the special bar would go on: the weapon in hand has one and the bar holds its cost.
     fn specials(&self) -> bool {
         let cost = crate::duel::macro_cost(self.p.equip[3].id);
         self.p.equip[3].n > 0 && cost >= 0 && self.p.spec_energy >= cost && !self.p.spec_on
-    }
-
-    /// A click on the first of `ids` it carries; whether there was one.
-    fn click(&mut self, ids: &[i32]) -> bool {
-        let Some((s, id)) = self.p.first_of(ids) else { return false };
-        self.packets.push(Packet::Item(s as u8, id));
-        true
     }
 
     pub fn act(&mut self, a: &[i32]) {
@@ -1481,7 +1489,7 @@ impl Fight {
         }
         let heads: [i32; loadout::NHEADS] = if self.lo.own { [0; loadout::NHEADS] } else { std::array::from_fn(|k| a.get(7 + k).copied().unwrap_or(0)) };
         match a[3] {
-            1 if !self.lo.own => _ = self.click(&[self.lo.build.food, KARAMBWAN]),
+            _ if !self.lo.own => {}
             2 => if let Some((s, id)) = self.p.first_of(&BREWS) { self.packets.push(Packet::Item(s as u8, id)) },
             3 => if let Some((s, id)) = self.p.first_of(&RESTORES) { self.packets.push(Packet::Item(s as u8, id)) },
             4 => if let Some((s, id)) = self.p.first_of(&BOOSTS) { self.packets.push(Packet::Item(s as u8, id)) },
@@ -1544,8 +1552,8 @@ impl Fight {
             return;
         }
         let k = a[0];
-        let cast = if k > SLOTS as i32 { 2 } else { heads[loadout::H_CAST] as usize };
-        let key = if k < 1 { -1 } else { self.slots[..self.nslots].get((k as usize - 1) % SLOTS).copied().unwrap_or(-1) };
+        let cast = heads[loadout::H_CAST] as usize;
+        let key = if !(1..=SLOTS as i32).contains(&k) { -1 } else { self.slots[..self.nslots].get(k as usize - 1).copied().unwrap_or(-1) };
         if !self.lo.own {
             if cast > 0 && key > 0 {
                 if let Some(spell) = self.p.cast_of(cast.min(15), self.tick) {

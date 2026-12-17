@@ -59,7 +59,10 @@ object BossStage {
     const val CAVE_X = 32
     const val CAVE_Y = 32
 
+    /** [spec]'s kit: one of [kits] by its name, or a loadout (env_reset's kits: its build, or its text as Duel.loadout reads one). */
     private fun kit(kits: Map<String, Map<String, Any?>>, spec: Map<*, *>, fight: String): Pair<String, Map<String, Any?>> {
+        val build = spec["kit"] as? platform.rl.Duel.Build ?: spec["kit"]?.toString()?.takeIf { '=' in it }?.let { platform.rl.Duel.loadout(it) ?: throw ToolError("kit: no loadout: $it") }
+        if (build != null) return "loadout" to platform.rl.LoadoutHeads.fixture(build)
         val name = spec["kit"]?.toString() ?: kits.keys.first()
         return name to (kits[name] ?: throw ToolError("no $fight kit \"$name\"; kits: ${kits.keys.joinToString()}"))
     }
@@ -70,7 +73,9 @@ object BossStage {
         val wave = (spec["wave"] as? Number)?.toInt() ?: 63
         if (wave !in 1..63) throw ToolError("a Fight Cave wave is 1 to 63 (63: TzTok-Jad)")
         val (name, kit) = kit(CAVE_KITS, spec, "Fight Cave")
+        if (name == "loadout") p.equipment.clear() // another set of it may be on since the last run
         val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
+        if (name == "loadout") platform.rl.LoadoutHeads.ready(p)
         for (a in listOf("fc_wave", "fc_offset", "fc_rotation", "fc_practice_jad", "fc_safe_logout")) p.removeAttribute(a)
         p.setAttribute("/save:fc_wave", wave - 1)
         p.setAttribute("fc_offset", (CAVE_X shl 8) or CAVE_Y)
@@ -94,9 +99,11 @@ object BossStage {
         val wave = (spec["wave"] as? Number)?.toInt() ?: content.minigame.inferno.InfernoWaves.ZUK_WAVE
         if (wave !in 1..content.minigame.inferno.InfernoWaves.ZUK_WAVE) throw ToolError("an Inferno wave is 1 to 69 (69: TzKal-Zuk)")
         val (name, kit) = kit(INFERNO_KITS, spec, "Inferno")
+        if (name == "loadout") p.equipment.clear() // another set of it may be on since the last run
         val done = Fixtures.setup(p, kit, test = true) // test: a Beta test's kit too (Fixtures gates it on the player Beta sets up)
         val slot = p.inventory.getSlot(core.game.node.item.Item(platform.rl.InfernoRl.BLOWPIPE))
         if (slot >= 0) p.inventory.replace(core.game.node.item.Item(platform.rl.InfernoRl.BLOWPIPE, 1, content.boss.zulrah.ZulrahItems.MAX_BLOWPIPE_SCALES), slot)
+        if (name == "loadout") platform.rl.LoadoutHeads.ready(p)
         content.minigame.inferno.Inferno.enter(p, wave)
         return done + "Inferno wave $wave in the $name kit"
     }

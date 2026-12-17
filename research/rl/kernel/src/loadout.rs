@@ -60,7 +60,7 @@ pub const H_SMITE: usize = 7;
 pub const H_VENGE: usize = 8;
 
 /// The `loadout` entry's columns: 34 of the player now, then 8 a gear set and 3 an item (observe).
-pub const COLS: usize = 34 + 4 * 8 + 12 * 3;
+pub const COLS: usize = 34 + 4 * 8 + 12 * 3 + 5;
 
 /// WeaponInterface.WeaponInterfaces: each interface's attack styles (style, bonus type) as its combat tab lists them.
 const STANCES: [(i32, &[(i32, i32)]); 21] = [(92, &[(0, 2), (1, 2), (3, 2)]), (90, &[(0, 2), (1, 2), (3, 2)]), (75, &[(0, 1), (1, 1), (1, 2), (3, 1)]), (85, &[(0, 2), (1, 2), (3, 2)]),
@@ -119,9 +119,10 @@ pub struct Loadout {
 
 impl Loadout {
     /// A loadout from its text (duel::gear's Build::text); None for text that is none, or that names a piece the item table
-    /// has not.
+    /// has not. Its Barrows pieces are as their first use leaves them ("100", as good as new): a piece that changed id in the
+    /// fight would leave its set.
     pub fn parse(text: &str) -> Option<Loadout> {
-        let build = duel::gear::parse(text)?;
+        let mut build = duel::gear::parse(text)?;
         let worn = (0..build.nsets).flat_map(|k| build.set(k).iter().copied()).chain(build.items.iter().copied().filter(|&x| x != 0)).chain(build.quiver().map(|q| q.0));
         for id in worn {
             if it(id).id != id || it(id).slot < 0 {
@@ -130,6 +131,9 @@ impl Loadout {
         }
         if build.stats[HP] < 1 {
             return None;
+        }
+        for id in build.sets.iter_mut().flatten().chain(&mut build.items).filter(|id| **id != 0 && it(**id).wears_to != 0) {
+            *id = it(*id).wears_to;
         }
         Some(Loadout::new(build, false))
     }
@@ -193,6 +197,7 @@ impl Loadout {
         p.add(build.food, build.foods, None);
         p.add(build.combo, build.combos, None);
         p.worn_changed(true);
+        p.tab(p.weapon());
         p.set_xp();
         let mut lo = Loadout { own, casts: !build.lunar && (build.runes || build.more_runes[0].1 > 0), boosts: [[0; 2]; 3], style_set: [-1; 3], fixed: [0.0; COLS], start: p, build };
         lo.prayers();
@@ -255,16 +260,39 @@ impl Loadout {
     }
 }
 
-/// The loadouts a batch's fights draw from at each episode, parsed once.
-pub type Deck = Arc<Vec<Arc<Loadout>>>;
+/// The loadouts a batch's fights draw from at each episode, parsed once: one of its brackets, then one of that bracket's.
+#[derive(Clone, Debug)]
+pub struct Deck {
+    all: Arc<Vec<Arc<Loadout>>>,
+    /// where each bracket ends in `all`
+    ends: Arc<Vec<usize>>,
+}
 
-/// Loadout texts, one a line, as a deck; the first line that is none by its place.
-pub fn deck(text: &str) -> Result<Deck, usize> {
-    let mut v = Vec::new();
-    for (i, l) in text.lines().enumerate() {
-        v.push(Arc::new(Loadout::parse(l.trim()).ok_or(i)?));
+impl Deck {
+    /// Loadout texts, one a line, a blank line between brackets; the first that is none by its place over them all.
+    pub fn parse(text: &str) -> Result<Deck, usize> {
+        let (mut all, mut ends) = (Vec::new(), Vec::new());
+        for bracket in text.split("\n\n") {
+            for l in bracket.lines() {
+                all.push(Arc::new(Loadout::parse(l.trim()).ok_or(all.len())?));
+            }
+            if ends.last().map_or(0, |&e| e) == all.len() {
+                return Err(all.len()); // a bracket with none
+            }
+            ends.push(all.len());
+        }
+        Ok(Deck { all: Arc::new(all), ends: Arc::new(ends) })
     }
-    Ok(Arc::new(v))
+    pub fn len(&self) -> usize {
+        self.all.len()
+    }
+    /// One of them, by its place over every bracket.
+    pub fn draw(&self, r: &mut JavaRandom) -> (i32, Arc<Loadout>) {
+        let b = if self.ends.len() > 1 { r.next_int(self.ends.len() as i32) as usize } else { 0 };
+        let from = if b > 0 { self.ends[b - 1] } else { 0 };
+        let at = from + r.next_int((self.ends[b] - from) as i32) as usize;
+        (at as i32, self.all[at].clone())
+    }
 }
 
 // ---- the player ----
@@ -308,6 +336,12 @@ pub struct Player {
     pub run: bool,
     pub run_energy: f64,
     pub lock_until: i32,
+    /// Settings.attackStyleIndex: the slot the last combat tab opened at
+    pub tab_slot: usize,
+    /// CombatPulse.style: the style its fight measures its reach by; a cast's stays until a swing fails or a weapon changes
+    pub pulse_style: i32,
+    /// WalkingQueue.getRunDir: its last step was two tiles
+    pub ran: bool,
     pub dead: bool,
     /// a spell clicked at its victim, waiting for its swing ([spell]'s numbering; -1 none), the spell clock, a binding
     /// spell's wait
@@ -396,7 +430,7 @@ impl Player {
     pub fn bare(stats: [i32; 7]) -> Player {
         Player { fixed: stats, dynamic: stats, hp: stats[HP], prayer_points: stats[PRAY] as f64, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15], style: 0, bonus_type: 2, speed: 4,
             prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, w: Walker::new(32, 32), c: Combat::default(), current: 0, walk_on: false, walk_gen: 0, walk_to: (0, 0),
-            walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, spec_energy: 100, spec_on: false, run: false, run_energy: 100.0, lock_until: 0, dead: false,
+            walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, spec_energy: 100, spec_on: false, run: false, run_energy: 100.0, lock_until: 0, tab_slot: 0, pulse_style: 0, ran: false, dead: false,
             spell: -1, magic_delay: 0, bind_delay: 0, xp: [0.0; 7], set: -1, curses: false, ancient: false, lunar: false, venged: false, venge_at: -1, recoil: 40, sol_until: 0, hot: (0, 0, 0),
             cboost: [0; 7], foe: [0; 3], waited: (None, 0), stale: true, held: Held::default() }
     }
@@ -414,7 +448,7 @@ impl Player {
         s >= 0 && self.on(s as usize, &[id])
     }
     /// EquipmentContainer's listener: the worn bonuses (a dragonfire shield's charged defences with them), and with the
-    /// weapon its speed, the first attack style of its interface (the fixture's) and the special bar off.
+    /// weapon its speed and the special bar off (its attack style: tab).
     pub fn worn_changed(&mut self, weapon: bool) {
         self.stale = true;
         self.bonus = [0; 15];
@@ -432,9 +466,20 @@ impl Player {
             let w = self.equip[3];
             let d = it(w.id);
             self.speed = if w.n > 0 { d.speed } else { 4 };
-            (self.style, self.bonus_type) = if w.n > 0 { (d.style0, d.bonus0) } else { (0, 2) };
             self.spec_on = false;
         }
+    }
+    /// WeaponInterface.open on a weapon's combat tab (0: bare hands): the attack style of the kind in hand where the tab has
+    /// one (ensureStyleIndex), else the one at the slot the last tab left.
+    fn tab(&mut self, weapon: i32) {
+        let st = stances(weapon);
+        let Some(last) = st.len().checked_sub(1) else { return };
+        let same = |k: &(i32, i32)| k.0 == self.style;
+        if self.tab_slot > last || !same(&st[self.tab_slot]) {
+            self.tab_slot = st.iter().rposition(same).unwrap_or(self.tab_slot.min(last));
+        }
+        (self.style, self.bonus_type) = st[self.tab_slot];
+        self.pulse_style = self.cstyle();
     }
     pub fn rolls(&self) -> Rolls<'_> {
         Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: false, curse: self.curse() }
@@ -572,12 +617,18 @@ impl Player {
         }
         let mut weapon = es == 3;
         for &s in &off[..n] {
+            if s == 3 {
+                self.tab(0); // it comes off before the next goes on
+            }
             let old = self.equip[s];
             self.equip[s] = Slot::default();
             self.add(old.id, old.n, Some(slot));
             weapon |= s == 3;
         }
         self.equip[es] = if d.stackable { held } else { Slot { id, n: 1 } };
+        if es == 3 {
+            self.tab(id);
+        }
         self.worn_changed(weapon);
     }
     /// ConsumableListener: the Eat or Drink click on `slot`.
@@ -875,8 +926,19 @@ impl Player {
     }
     /// The swing handlers' distance: none for melee, else its reach in tiles past the halves of both sizes.
     pub fn reach(&self) -> i32 {
+        self.reach_in(self.cstyle())
+    }
+    /// How far its combat pulse attacks from (Player.getSwingHandler): by the pulse's own style, a toxic weapon's by itself.
+    pub fn swing_reach(&self) -> i32 {
+        self.reach_in(if self.swings_by_style() { self.pulse_style } else { self.cstyle() })
+    }
+    /// Whether its pulse's style says how it swings (a toxic weapon says by itself).
+    pub fn swings_by_style(&self) -> bool {
+        !matches!(self.weapon(), BLOWPIPE | TRIDENT)
+    }
+    fn reach_in(&self, style: i32) -> i32 {
         let w = it(self.weapon());
-        match self.cstyle() {
+        match style {
             0 => 0,
             2 => 10,
             _ if matches!(w.wtype, 2 | 4) => 10,
@@ -1307,7 +1369,7 @@ fn use_ammo(p: &mut Player, weapon: i32, r: &mut JavaRandom, g: &Ground, at: Opt
     let thrown = w.ammo_slot == 3;
     p.equip[if thrown { 3 } else { 13 }] = if left > 0 { Slot { id: q.id, n: left } } else { Slot::default() };
     if thrown {
-        if left > 0 { p.spec_on = false } else { p.worn_changed(true) }
+        if left > 0 { p.spec_on = false } else { p.tab(0); p.worn_changed(true) }
     }
     if at.is_some_and(|at| g.clip(at.0, at.1) & 0x200000 == 0) && w.drop_ammo {
         let rate = (5.0 * (1.0 + p.dynamic[RNG] as f64 * 0.01) * rate) as i32;
@@ -1321,7 +1383,7 @@ fn use_ammo(p: &mut Player, weapon: i32, r: &mut JavaRandom, g: &Ground, at: Opt
 /// the spell clicked, else the weapon's own. None when nothing goes out (no ammunition, runes or energy, or a special with
 /// no target); what it spent and drained is spent.
 pub fn swing<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, m: &mut JavaRandom, cx: &Around) -> Option<Shot> {
-    let style = p.cstyle();
+    let style = if p.spell < 0 && p.swings_by_style() { p.pulse_style } else { p.cstyle() };
     p.foe = [foes[k].soft().lv[ATT], foes[k].soft().lv[STR], foes[k].soft().lv[DEF]];
     p.set = p.wears_set(style);
     let weapon = p.weapon();
@@ -1366,10 +1428,8 @@ pub fn swing<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRando
             st.second = st.second.min(hp);
             let s = p.equip[3];
             if s.n > 0 && it(s.id).wears_to != 0 {
-                let (style, bonus) = (p.style, p.bonus_type);
                 p.equip[3] = Slot { id: it(s.id).wears_to, n: 1 };
-                p.worn_changed(true);
-                (p.style, p.bonus_type) = (style, bonus);
+                p.worn_changed(true); // the same combat tab: its style stays
             }
             let worn = p.worn();
             crate::formulas::wear_weapons(r, worn[3], worn[5]);
@@ -1911,6 +1971,10 @@ pub fn can_melee(g: &Ground, p: &Player, v: (i32, i32), vs: i32, moving: bool, f
     let inside = me.0 >= v.0 && me.0 < v.0 + vs && me.1 >= v.1 && me.1 < v.1 + vs;
     if inside || !good { 0 } else { kind }
 }
+/// Whether it strikes on its way (MeleeSwingHandler.canSwing): moving, near its victim's tile, it walks on.
+pub fn striding(p: &Player, v: (i32, i32)) -> bool {
+    p.w.moving && euclid(p.w.at(), v) <= if p.ran { 4.0 } else { 2.0 }
+}
 
 // ---- the space ----
 
@@ -2007,7 +2071,7 @@ impl Loadout {
     /// (4); the ticks until it may swing / 8, eat / 4, drink / 4, cast / 4; Vengeance on, the ticks to its next / 50; Smite or
     /// Soul Split on; its boost prayers of the style in hand on. Then each gear set (present, worn, its weapon's style
     /// one-hot, speed / 8, special's cost / 100, its pieces' defence bonuses summed / 500) and item (present, worn, its
-    /// special's cost / 100).
+    /// special's cost / 100). Last its Attack, Defence, Strength, Ranged and Magic as they stand, boosted or drained, / 99.
     pub fn observe(&self, p: &Player, tick: i32, out: &mut [f32]) {
         out[..COLS].copy_from_slice(&self.fixed);
         let w = it(p.weapon());
@@ -2042,6 +2106,9 @@ impl Loadout {
         }
         for k in 0..12 {
             out[66 + 3 * k + 1] = (p.held.worn >> k & 1) as f32;
+        }
+        for (k, s) in [ATT, DEF, STR, RNG, MAG].into_iter().enumerate() {
+            out[102 + k] = p.dynamic[s] as f32 / 99.0;
         }
     }
 

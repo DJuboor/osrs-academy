@@ -704,11 +704,11 @@ pub unsafe extern "C" fn rsz_kit(k: *mut zuk::Kernel, f: usize, text: *const std
     1
 }
 
-/// The pool of loadouts (texts a line each, NUL-terminated) every arena with none of its own draws one from at each episode;
+/// The pool of loadouts (texts a line each, a blank line between brackets, NUL-terminated) every arena with none of its own draws one from at each episode;
 /// its size, or a text that is none by its place: -1 the first.
 #[no_mangle]
 pub unsafe extern "C" fn rsz_pool(k: *mut zuk::Kernel, texts: *const std::ffi::c_char) -> i32 {
-    match loadout::deck(std::ffi::CStr::from_ptr(texts).to_str().unwrap_or("?")) {
+    match loadout::Deck::parse(std::ffi::CStr::from_ptr(texts).to_str().unwrap_or("?")) {
         Ok(d) => {
             for f in (*k).fights.iter_mut().filter(|f| f.kit.is_none()) {
                 f.pool = Some(d.clone());
@@ -795,11 +795,11 @@ pub unsafe extern "C" fn rsc_kit(k: *mut caves::Kernel, f: usize, text: *const s
     1
 }
 
-/// The pool of loadouts (texts a line each, NUL-terminated) every cave with none of its own draws one from at each episode;
+/// The pool of loadouts (texts a line each, a blank line between brackets, NUL-terminated) every cave with none of its own draws one from at each episode;
 /// its size, or a text that is none by its place: -1 the first.
 #[no_mangle]
 pub unsafe extern "C" fn rsc_pool(k: *mut caves::Kernel, texts: *const std::ffi::c_char) -> i32 {
-    match loadout::deck(std::ffi::CStr::from_ptr(texts).to_str().unwrap_or("?")) {
+    match loadout::Deck::parse(std::ffi::CStr::from_ptr(texts).to_str().unwrap_or("?")) {
         Ok(d) => {
             for f in (*k).fights.iter_mut().filter(|f| f.kit.is_none()) {
                 f.pool = Some(d.clone());
@@ -1428,6 +1428,26 @@ pub unsafe extern "C" fn rsc_frame(k: *mut caves::Kernel, fight: usize) {
 
 #[no_mangle]
 pub unsafe extern "C" fn rsc_json(k: *mut caves::Kernel, fight: usize, buf: *mut u8, cap: usize) -> usize {
+    let k = &*k;
+    let f = &k.fights[fight];
+    tape::copy_out(&f.tape.as_ref().map_or("[]".to_string(), |t| t.json()), buf, cap)
+}
+
+/// The Inferno's record (crate::tape::caves) for arena `fight` of `k`: on or off, the tick's frame, the frames so far.
+#[no_mangle]
+pub unsafe extern "C" fn rsz_tape(k: *mut zuk::Kernel, fight: usize, on: i32) {
+    let k = &mut *k;
+    k.fights[fight].tape = (on != 0).then(tape::Tape::new);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn rsz_tape_frame(k: *mut zuk::Kernel, fight: usize) {
+    let k = &mut *k;
+    tape::caves::inferno(&mut k.fights[fight]);
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn rsz_tape_json(k: *mut zuk::Kernel, fight: usize, buf: *mut u8, cap: usize) -> usize {
     let k = &*k;
     let f = &k.fights[fight];
     tape::copy_out(&f.tape.as_ref().map_or("[]".to_string(), |t| t.json()), buf, cap)

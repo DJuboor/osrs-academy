@@ -222,6 +222,8 @@ def seat_pool(lib: ctypes.CDLL, prefix: str, k, pool: list | None, seed: int) ->
 def pool_drawn(env) -> np.ndarray:
     """What each agent's game drew from its pool: its entry's place, counted over the brackets; -1 for none. An ended game's
     until its next begins."""
+    if isinstance(env, (KernelCavesEnv, KernelZukEnv)):
+        return env.info[:, 21 if isinstance(env, KernelCavesEnv) else 14].astype(np.int32)
     out, at = np.full(env.agents, -1, np.int32), 0
     prefix = getattr(env, "PREFIX", "rsf" if isinstance(env, KernelFogEnv) else "rsk")
     env.lib.rtd_drawn.argtypes = [ctypes.c_int32, ctypes.c_void_p, ctypes.c_void_p]
@@ -1028,8 +1030,10 @@ class KernelJadEnv(gym.vector.VectorEnv):
 
 def outfit(env, prefix: str) -> None:
     """[env]'s loadouts and the dials they feel into its new kernel, before the reset: `env.kits` (a loadout's text or None
-    a fight, rs_rl.byok's), reset_args' `pool` (loadout texts a fight with none draws one from at each episode),
-    `rune_saving` and `xp` (the world's dials) and `close_in` (a monster attacked that is on its way to the player and gets
+    a fight, rs_rl.byok's), reset_args' `pool` (loadout texts, or brackets, each a list of them: a fight with none of its own
+    draws a bracket, then one of its texts, at each episode; which, info.fight's loadout and pool_drawn say),
+    `rune_saving` (the world's dial), `xp` (the share of 2009's XP rate it learns at; 0, the
+    default, holds its levels to the run's end) and `close_in` (a monster attacked that is on its way to the player and gets
     nowhere, stuck behind another, is walked to after three ticks; off, it is waited for until the attack gives up)."""
     p, a = ctypes.c_void_p, env.reset_args
     kit, pool, dials = (getattr(env.lib, f"{prefix}_{f}") for f in ("kit", "pool", "dials"))
@@ -1039,11 +1043,12 @@ def outfit(env, prefix: str) -> None:
     for i, text in enumerate(env.kits or []):
         if text is not None and not kit(env.k, i, text.encode()):
             raise ValueError(f"kits[{i}] is no loadout: {text}")
-    if texts := list(a.get("pool") or []):
-        n = pool(env.k, "\n".join(texts).encode())
+    if entries := list(a.get("pool") or []):
+        brackets = entries if isinstance(entries[0], list) else [entries]
+        n = pool(env.k, "\n\n".join("\n".join(b) for b in brackets).encode())
         if n < 0:
-            raise ValueError(f"pool[{-1 - n}] is no loadout: {texts[-1 - n]}")
-    dials(env.k, float(a.get("rune_saving", 0.0)), float(a.get("xp", 1.0)), int(bool(a.get("close_in"))))
+            raise ValueError(f"reset_args' pool holds a text that is no loadout, the {-n}th over its brackets")
+    dials(env.k, float(a.get("rune_saving", 0.0)), float(a.get("xp", 0.0)), int(bool(a.get("close_in"))))
 
 
 class KernelZukEnv(KernelJadEnv):

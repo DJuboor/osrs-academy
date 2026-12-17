@@ -81,9 +81,9 @@ fn the_caves_tables_and_rolls_are_the_engines() {
 /// its row without the terrain entry and its masks without the tile head, as a file recorded before it holds them, and
 /// a file recorded before fight's wave_ticks (not `clock`) its row without that column; a cave in its own kit without the
 /// loadout and build entries and the heads after the tile head.
-fn line(f: &Fight, o: &Out, row: &[f32], mask: &[i8], clock: bool) -> Vec<String> {
+fn line(f: &Fight, o: &Out, row: &[f32], mask: &[i8], clock: bool, kit: bool) -> Vec<String> {
     let npcs: Vec<String> = f.mobs[..f.nmobs].iter().map(|m| format!("{}:{}:{}:{}:{}", m.id, m.hp.max(0), m.w.x, m.w.y, m.distracted as i32)).collect();
-    let (kit, terrain, after) = (f.kit.is_some(), TERRAIN_END - TERRAIN..TERRAIN_END, TERRAIN_END..OBS);
+    let (terrain, after) = (TERRAIN_END - TERRAIN..TERRAIN_END, TERRAIN_END..OBS);
     let held: Vec<f32> = row.iter().enumerate().filter(|(c, _)| (f.cfg.tiles || !terrain.contains(c)) && (kit || !after.contains(c)) && (clock || *c != WAVE_TICKS)).map(|(_, &v)| v).collect();
     let mask = if kit { mask } else if f.cfg.tiles { &mask[..TILE_MASKS] } else { &mask[..OLD_MASKS] };
     vec![format!("{}", o.reward), o.terminated.to_string(), o.truncated.to_string(), (o.info[0] as i32).to_string(), (o.info[1] as i32).to_string(), (o.info[2] > 0.0).to_string(),
@@ -141,6 +141,17 @@ fn the_caves_wave_clock_is_the_engines() {
     assert!(capped > 100 && cleared > 5, "the file holds the clock at its cap and starting over: {capped}, {cleared}");
 }
 
+/// Any loadout (KernelCaveKitsGoldenTest, caves_kits.txt): ranged, melee, a mage and a low level through the waves and Jad
+/// under forced rolls, each step's whole row and masks, the loadout and build entries and every head with them.
+#[test]
+fn the_caves_loadouts_ticks_are_the_engines() {
+    replay_caves("caves_kits.txt", &[usize::MAX; 8]);
+}
+
+/// What a loadouts' file is played at (KernelCavesGoldenTest.KIT_ARGS).
+const KIT_DIALS: Cfg = Cfg { attack_speed: 2.0, bolt_effects: 2.0, wave_lo: 1, wave_hi: 1, budget: rs_kernel::caves::BUDGET, hp: 0.0, prayer: 0.0, brews: -1, restores: -1, hit_scale: 1.0, jad_hp: 0.0, tiles: true,
+    rune_saving: 0.5, xp: 1.0, close_in: true };
+
 /// `held[p]`: the steps of phase p held to the engine's. The steps held whose wave_ticks is at its cap (1), and those whose
 /// clock started over at a clear.
 fn replay_caves(file: &str, held: &[usize]) -> [usize; 2] {
@@ -154,6 +165,7 @@ fn replay_caves(file: &str, held: &[usize]) -> [usize; 2] {
     // a run that asked for the tile head says so in its header (R30), and one recorded with fight's wave_ticks (caves-fast-4)
     let tiles = text.lines().next().unwrap().split_whitespace().any(|x| x == "tiles");
     let clock = text.lines().next().unwrap().split_whitespace().any(|x| x == "clock");
+    let kits = text.lines().next().unwrap().ends_with(" kits");
     let mut lines = text.lines().skip(1).peekable();
     let (mut at, mut total, mut episodes) = (0usize, 0usize, 0usize);
     let mut clocks = [0usize; 2];
@@ -174,7 +186,7 @@ fn replay_caves(file: &str, held: &[usize]) -> [usize; 2] {
             if t[0] == "R" {
                 let i = t[1].parse::<usize>().unwrap();
                 while fights.len() <= i {
-                    fights.push(Fight::new(0, fights.len() as i64, Cfg { tiles, ..Cfg::default() }));
+                    fights.push(Fight::new(0, fights.len() as i64, if kits { Cfg { tiles, ..KIT_DIALS } } else { Cfg { tiles, ..Cfg::default() } }));
                     rows.push([0.0; ROW]);
                     masks.push([0; MASKS]);
                     outs.push(Out::default());
@@ -182,7 +194,7 @@ fn replay_caves(file: &str, held: &[usize]) -> [usize; 2] {
                 }
                 fights[i].next_wave = t[20].parse::<i32>().unwrap() + 1;
                 // a loadout it fights in (KernelCaveKitsGoldenTest), over its episodes
-                fights[i].kit = t.get(21).map(|k| std::sync::Arc::new(Loadout::parse(k).expect("a loadout")));
+                fights[i].kit = t.get(21).filter(|&k| k != "own").map(|k| std::sync::Arc::new(Loadout::parse(k).expect("a loadout")));
                 pending[i] = Some(t);
                 episodes += 1;
                 continue;
@@ -218,7 +230,7 @@ fn replay_caves(file: &str, held: &[usize]) -> [usize; 2] {
                 if step >= held[phase] {
                     break;
                 }
-                let got = line(&fights[k], &outs[k], &rows[k], &masks[k], clock);
+                let got = line(&fights[k], &outs[k], &rows[k], &masks[k], clock, kits);
                 compare(file, step, k, &block[k][3..], &got, &full, at + k, &rows[k]);
                 clocks[0] += (rows[k][WAVE_TICKS] == 1.0) as usize;
                 clocks[1] += (outs[k].info[19] > 0.0 && rows[k][WAVE_TICKS] == 0.0) as usize;
@@ -280,7 +292,7 @@ fn the_cave_at_wave_63_replays_jads_file() {
             }
         }
         for k in 0..n {
-            let got = line(&fights[k], &outs[k], &rows[k], &masks[k], false);
+            let got = line(&fights[k], &outs[k], &rows[k], &masks[k], false, false);
             compare("jad.txt", step, k, &block[k][3..], &got, &none, 0, &rows[k]);
         }
         block.clear();

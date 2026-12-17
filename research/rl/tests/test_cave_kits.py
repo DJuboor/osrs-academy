@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from rs_rl.env import load_contract
-from rs_rl.kernel import KernelCavesEnv, KernelJadEnv, KernelZukEnv, load
+from rs_rl.kernel import KernelCavesEnv, KernelJadEnv, KernelZukEnv, load, pool_drawn
 
 try:
     load()
@@ -83,8 +83,9 @@ def test_a_fixed_kit_fights_beside_the_caves_own(cls, task):
 
 
 @pytest.mark.parametrize("cls,task", [(KernelCavesEnv, "jad"), (KernelZukEnv, "zuk")])
-def test_a_pool_deals_each_episode_a_loadout_and_says_which(cls, task):
-    env = cls(64, task, reset_args=ARGS | {"pool": [MELEE, MAGE]}, threads=2)
+@pytest.mark.parametrize("pool", [[MELEE, MAGE], [[MELEE], [MAGE]]])
+def test_a_pool_deals_each_episode_a_loadout_and_says_which(cls, task, pool):
+    env = cls(64, task, reset_args=ARGS | {"pool": pool}, threads=2)
     env.kits = [None] * 63 + [MAGE]
     obs, _ = env.reset(seed=4)
     rng, seen = np.random.default_rng(2), set()
@@ -92,7 +93,7 @@ def test_a_pool_deals_each_episode_a_loadout_and_says_which(cls, task):
     magic = sum(n for _, n in env.entries[:at]) + 6
     for _ in range(400):
         env.tick(draw(env, rng, len(env.heads)))
-        drawn = env.info[:, 21 if cls is KernelCavesEnv else 14].astype(int)
+        drawn = pool_drawn(env)
         seen |= set(drawn[:63])
         # the mage's 94 Magic where the mage was drawn; the fixed fight draws none
         assert (np.round(env.rows[:63, magic] * 99) == np.where(drawn[:63] == 1, 94, env.rows[:63, magic].round(2) * 99).round())[drawn[:63] == 1].all()
@@ -118,3 +119,20 @@ def test_a_stuck_monster_is_walked_to_with_close_in():
 def test_the_contracts_caves_end_in_the_loadout_and_the_build():
     for space in ("pvm_survival", "pvm_inferno"):
         assert [e["name"] for e in load_contract()["spaces"][space]["observation"]][-2:] == ["loadout", "build"]
+
+
+@pytest.mark.parametrize("cls,task,shut", [(KernelCavesEnv, "jad", {"consume": range(1, 5), "attack": range(9, 17)}), (KernelZukEnv, "zuk", {"consume": range(1, 4), "weapon": range(1, 3), "style": range(1, 3)})])
+def test_a_loadout_does_each_thing_by_one_head(cls, task, shut):
+    """The heads of the cave's own kit that a loadout head repeats are shut with a loadout, open without."""
+    env = cls(8, task, reset_args=ARGS, threads=1)
+    env.kits = [None] * 4 + [MELEE, MAGE] * 2
+    env.reset(seed=3)
+    cut = dict(zip([h for h, _ in env.heads], np.cumsum([0] + [n for _, n in env.heads])))
+    cols = {h: [cut[h] + k for k in ks] for h, ks in shut.items()}
+    seen, rng = dict.fromkeys(shut, 0), np.random.default_rng(1)
+    for _ in range(60):
+        env.tick(draw(env, rng, len(env.heads)))
+        for h, c in cols.items():
+            assert not env.masks[4:, c].any(), h
+            seen[h] += env.masks[:4, c].sum()
+    assert all(n > 0 for h, n in seen.items() if h != "attack")  # the own kit's attack holds no barrage

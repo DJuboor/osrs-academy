@@ -60,7 +60,7 @@ fn rolls(name: &str) {
 
 /// A step's line as the engine's test writes it, from the reward on (inferno.txt's with the run's wave and the supports'
 /// hitpoints after).
-fn zuk_line(f: &Fight, o: &Out, row: &[f32], mask: &[i8], whole: bool) -> Vec<String> {
+fn zuk_line(f: &Fight, o: &Out, row: &[f32], mask: &[i8], whole: bool, kits: bool) -> Vec<String> {
     let glyph = f.find_glyph();
     let victim = |v: i32| -> String {
         match v {
@@ -81,7 +81,7 @@ fn zuk_line(f: &Fight, o: &Out, row: &[f32], mask: &[i8], whole: bool) -> Vec<St
     };
     let mut at = 0;
     // the fixture's own kit as its files hold it: no loadout and build entries, no head after the tile head
-    let kit = f.kit.is_some();
+    let kit = kits;
     let held: Vec<f32> = if kit { row.to_vec() } else { [&row[..TERRAIN_END], &row[OBS..]].concat() };
     let masks: Vec<String> = HEADS[..if kit { HEADS.len() } else { 9 }].iter().map(|&n| {
         let s = mask[at..at + n].iter().map(|m| m.to_string()).collect::<String>();
@@ -117,6 +117,13 @@ fn the_inferno_runs_ticks_are_the_engines() {
     replay("inferno.txt");
 }
 
+/// Any loadout (KernelInfernoKitsGoldenTest, inferno_kits.txt): ranged, melee, a mage and a low level through the waves
+/// under forced rolls, each step's whole row and masks, the loadout and build entries and every head with them.
+#[test]
+fn the_infernos_loadouts_ticks_are_the_engines() {
+    replay("inferno_kits.txt");
+}
+
 fn replay(name: &str) {
     let text = golden(name);
     let whole = text.starts_with("inferno ");
@@ -130,6 +137,9 @@ fn replay(name: &str) {
     let mut set = true;
     let only: Option<Vec<i64>> = std::env::var("KERNEL_ZUK_FIGHTS").ok().map(|s| s.split(',').map(|x| x.parse().unwrap()).collect());
     let dbg: Option<i64> = std::env::var("KERNEL_ZUK_DBG").ok().map(|x| x.parse().unwrap());
+    // the regen's uncommitted file of whole rows, a line a step: names the columns that part
+    let full: Option<Vec<Vec<f32>>> = std::env::var("KERNEL_FULL").ok().map(|p| std::fs::read_to_string(p).unwrap().lines().map(|l| l.split_whitespace().map(|x| x.parse().unwrap()).collect()).collect());
+    let mut z = 0;
     let names = ["reward", "terminated", "truncated", "dealt", "taken", "success", "hp", "prayer", "x", "y", "npcs", "fight", "hash", "mask", "wave", "supports"];
     let mut weak = false;
     let (mut row, mut mask) = ([0f32; ROW], [0i8; MASKS]);
@@ -145,10 +155,10 @@ fn replay(name: &str) {
                 continue;
             }
             played += 1;
-            let cfg = if whole { Cfg { wave: t[t.len() - 2].parse().unwrap(), budget: RUN_BUDGET, ..Cfg::default() } } else { Cfg::default() };
+            let cfg = if whole { Cfg { wave: t[t.len() - 2].parse().unwrap(), budget: RUN_BUDGET, ..if kits { Cfg { attack_speed: 2.0, bolt_effects: 2.0, rune_saving: 0.5, xp: 1.0, close_in: true, ..Cfg::default() } } else { Cfg::default() } } } else { Cfg::default() };
             weak = whole && t[t.len() - 1] == "1";
             f = Fight::new(rolls, 0, cfg);
-            f.kit = kit.map(|k| std::sync::Arc::new(Loadout::parse(k).expect("a loadout")));
+            f.kit = kit.filter(|&k| k != "own").map(|k| std::sync::Arc::new(Loadout::parse(k).expect("a loadout")));
             f.reset(&mut row, &mut mask);
             let s = (rolls + seed).wrapping_mul(1_000_003);
             f.r = JavaRandom::new(mix(s));
@@ -162,6 +172,7 @@ fn replay(name: &str) {
             assert_eq!((t[6], t[7], t[8]), (worn.as_str(), carried.as_str(), f.p.style.to_string().as_str()), "fight {seed}: the kit");
             continue;
         }
+        z += 1;
         if only.as_ref().is_some_and(|o| !o.contains(&seed)) {
             continue;
         }
@@ -174,7 +185,12 @@ fn replay(name: &str) {
                 f.mobs[..f.nmobs].iter().map(|m| format!("{}#{}@{},{} hp{} v{} run{} to{} q{}", m.id, m.key, m.w.x, m.w.y, m.hp, m.c.victim, m.c.running as i32, m.c.timeout, m.w.qlen)).collect::<Vec<_>>().join(" "));
         }
         let want = &t[2..];
-        let got = zuk_line(&f, &o, &row, &mask, whole);
+        let got = zuk_line(&f, &o, &row, &mask, whole, kits);
+        if let Some(theirs) = full.as_ref().filter(|_| kits).map(|v| &v[z - 1]) {
+            for (c, (x, y)) in row.iter().zip(theirs).enumerate().filter(|(_, (x, y))| x != y) {
+                eprintln!("{name} fight {seed} step {step} column {c}: {x}, the engine's {y}");
+            }
+        }
         for (c, (w, g)) in want.iter().zip(got.iter()).enumerate() {
             let same = match (w.parse::<f64>(), g.parse::<f64>()) { (Ok(x), Ok(y)) if c < 10 => (x - y).abs() < 1e-9, _ => w == g };
             assert!(same, "{name} fight {seed} step {step}: {} is {g}, the engine's {w}\n  engine: {}\n  kernel: {}", names[c], want.join(" "), got.join(" "));

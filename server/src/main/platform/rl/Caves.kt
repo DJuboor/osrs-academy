@@ -119,12 +119,14 @@ object Caves {
         success = { _, _ -> false }, failure = { false }, reward = { _, _, _ -> 0.0 }, spaceName = SPACE)
     val tasks = listOf(jad, late, run, corp)
 
-    /** [fixture] of a Fight Cave task with env_reset's `wave` (1-63) in place of the task's own start. */
-    fun fixture(task: Episodes.Task, fixture: Map<String, Any?>, params: Map<String, Any?>): Map<String, Any?> {
-        val wave = params["wave"] as? Int ?: return fixture
+    /** [fixture] of a Fight Cave task with env_reset's `wave` (1-63) in place of the task's own start, and the player's
+     *  loadout ([kit]: env_reset's kits) in place of its own kit. */
+    fun fixture(task: Episodes.Task, fixture: Map<String, Any?>, params: Map<String, Any?>, kit: Duel.Build? = null): Map<String, Any?> {
         val fc = fixture["fightCaves"] as? Map<*, *> ?: return fixture
-        return if (!owns(task)) fixture else fixture + mapOf("fightCaves" to fc + mapOf("wave" to wave))
+        return if (!owns(task)) fixture else fixture + mapOf("fightCaves" to fc + listOfNotNull((params["wave"] as? Int)?.let { "wave" to it }, kit?.let { "kit" to it }))
     }
+    /** Whether [task]'s player may bring a loadout: the Fight Cave's. */
+    fun takesKits(task: Episodes.Task) = owns(task) && task !== corp
 
     fun owns(task: Episodes.Task) = task.space == SPACE
 
@@ -161,10 +163,12 @@ object Caves {
         Entry("events", listOf("damage_dealt", "damage_taken", "step_ticks", "kills", "ate", "drank"),
             "the step's damage to the goal / 50, damage taken / 50, ticks / 8, kills, sharks eaten, doses drunk"),
         // the last entry: a net from before it is widened with its columns' weights at zero (rs_rl.ego.widen)
-        Entry("terrain", Terrain.COLUMNS, "the ground around the player against the monster it attacks, else the nearest (Terrain): " + Terrain.DOC))
+        Entry("terrain", Terrain.COLUMNS, "the ground around the player against the monster it attacks, else the nearest (Terrain): " + Terrain.DOC),
+        Entry(LoadoutHeads.ENTRY, LoadoutHeads.COLUMNS, LoadoutHeads.DOC), Entry(BuildView.ENTRY, BuildView.COLUMNS, BuildView.DOC))
     val PRIVILEGED = Entry("privileged", listOf("goal_hitpoints_exact", "hitpoints_exact"), "for a critic only: the goal's hitpoints and the player's, exact / 1000")
-    /** The tile head last: a net from before it reads the heads before it as they were. */
-    val HEADS = linkedMapOf("attack" to 1 + 2 * SLOTS, "prayer" to 5, "boost" to 3, "consume" to 5, "move" to 9, "tile" to Terrain.HEAD)
+    /** The space's own heads, the tile head last of them, then the special bar and the loadout heads: a net from before any of
+     *  them reads the heads before it as they were. */
+    val HEADS: Map<String, Int> = linkedMapOf("attack" to 1 + 2 * SLOTS, "prayer" to 5, "boost" to 3, "consume" to 5, "move" to 9, "tile" to Terrain.HEAD, "special" to 2) + LoadoutHeads.HEADS
     val sizes: Pair<Int, Int> = (OBS.sumOf { it.n } + PRIVILEGED.n) to HEADS.values.sum()
 
     fun contract(): Map<String, Any?> = linkedMapOf(
@@ -180,7 +184,8 @@ object Caves {
                 "south-east, south, south-west, west, north-west; masked while frozen; a step breaks off an attack. tile 1-8 (R30): a step " +
                 "to the tile next to the player toward north, north-east, east, south-east, south, south-west, west, north-west (open where " +
                 "the step is, when env_reset's tiles asks for the head; shut otherwise), taken as a move is when move is 0, and like one it " +
-                "breaks an attack off; the terrain entry shows the ground."),
+                "breaks an attack off; the terrain entry shows the ground. special 1: the weapon's special bar on, with the energy; a granite " +
+                "maul's, Excalibur's and their like go out on the click. " + LoadoutHeads.HEADS_DOC + ". It shuts consume and attack ${SLOTS + 1}-${2 * SLOTS}, which these heads do."),
         "masks" to HEADS.map { (k, n) -> linkedMapOf("name" to k, "shape" to listOf(n)) })
 
     // ---- a fight ----
@@ -203,6 +208,9 @@ object Caves {
         var swings = 0; var met = 0; var metAt = -1
         /** env_reset's tiles: the tile head open */
         var tiles = false
+        /** the player's loadout (env_reset's kits), null in the task's own kit; what the loadout and build entries read either way */
+        var kit: LoadoutHeads.Kit? = null
+        var shown: LoadoutHeads.Kit? = null
     }
 
     private val fights = java.util.WeakHashMap<Episodes.Episode, Fight>()
@@ -262,6 +270,9 @@ object Caves {
     private fun doses(p: Player, ids: List<Int>) = ids.withIndex().sumOf { (i, id) -> p.inventory.getAmount(id) * (4 - i % 4) }
     private fun sharks(p: Player) = p.inventory.getAmount(SHARKS[0])
 
+    /** The food it carries: its sharks, or its loadout's food and karambwans. */
+    private fun foods(p: Player, f: Fight) = f.kit?.let { LoadoutHeads.foods(p, it) } ?: sharks(p)
+
     /** The NPCs of [p]'s fight now, in slot order. */
     private fun npcs(f: Fight, p: Player): List<NPC> {
         val all = if (f.task === corp) listOfNotNull(corpBeast()?.takeIf { alive(it) }, core())
@@ -282,7 +293,10 @@ object Caves {
         val f = Fight(e.task)
         fights[e] = f
         f.tiles = e.params["tiles"] == true
-        f.food = sharks(p); f.doses = doses(p, BREWS + RESTORES + BOOSTS)
+        f.kit = e.kit?.let { LoadoutHeads.Kit(it) }
+        LoadoutHeads.begin(e, p)
+        f.shown = f.kit ?: LoadoutHeads.own(p, boostPrayer(p), steady = true)
+        f.food = foods(p, f); f.doses = doses(p, BREWS + RESTORES + BOOSTS)
         f.wave = p.getAttribute("fc_wave", 0)
         look(f, p)
         return arrays(e, f, p, DoubleArray(OBS.first { it.name == "events" }.n), stepTicks)
@@ -313,17 +327,20 @@ object Caves {
 
     fun masks(p: Player, f: Fight): Map<String, List<Int>> {
         val dead = dead(p)
+        val k = f.kit
+        val drinks = k == null && Duel.canDrink(p) // a loadout's food, potions and spells have heads of their own
         fun open(v: Boolean) = if (v && !dead) 1 else 0
         val attack = listOf(1) + (0 until SLOTS).map { open(f.slots.getOrNull(it)?.let { n -> alive(n) && !n.isInvisible } == true) } +
-            (0 until SLOTS).map { open(f.slots.getOrNull(it)?.let { n -> alive(n) && !n.isInvisible && castable(p, n) } == true) }
+            (0 until SLOTS).map { open(k == null && f.slots.getOrNull(it)?.let { n -> alive(n) && !n.isInvisible && castable(p, n) } == true) }
         val points = p.skills.prayerPoints > 0
-        val prayer = listOf(1) + OVERHEADS.map { open(points && unlocked(p, it)) } + 1
-        val boost = listOf(1, open(points && unlocked(p, boostPrayer(p))), 1)
-        val consume = listOf(1, open(Duel.canEat(p) && sharks(p) > 0), open(Duel.canDrink(p) && doses(p, BREWS) > 0),
-            open(Duel.canDrink(p) && doses(p, RESTORES) > 0), open(Duel.canDrink(p) && doses(p, BOOSTS) > 0))
+        val prayer = listOf(1) + OVERHEADS.map { open(points && unlocked(p, if (k == null) it else content.skill.prayer.AncientCurses.inOpenBook(p, it))) } + 1
+        val boost = listOf(1, open(points && (if (k == null) unlocked(p, boostPrayer(p)) else (0..2).any { LoadoutHeads.boost(p, k, it).first })), 1)
+        val consume = listOf(1, open(k == null && Duel.canEat(p) && sharks(p) > 0), open(drinks && doses(p, BREWS) > 0),
+            open(drinks && doses(p, RESTORES) > 0), open(drinks && doses(p, BOOSTS) > 0))
         val move = listOf(1) + DIRS.map { open(Duel.frozen(p) == 0) }
         return linkedMapOf("attack" to attack, "prayer" to prayer, "boost" to boost, "consume" to consume, "move" to move,
-            "tile" to Terrain.masks(p.location, !dead && f.tiles && Duel.frozen(p) == 0))
+            "tile" to Terrain.masks(p.location, !dead && f.tiles && Duel.frozen(p) == 0), "special" to listOf(1, open(k != null && LoadoutHeads.specials(p)))) +
+            LoadoutHeads.masks(p, k, dead, attack.subList(1, 1 + SLOTS).any { it == 1 })
     }
 
     /** Applies [act] (one integer per head; game thread). Returns what it did. */
@@ -333,19 +350,27 @@ object Caves {
         val h = HEADS.keys.toList()
         fun head(n: String) = act.getOrElse(h.indexOf(n)) { 0 }
         val did = ArrayList<String>()
-        when (head("consume")) {
+        val kit = f.kit
+        if (kit == null) when (head("consume")) {
             1 -> if (Duel.click(a, p, SHARKS, "Eat")) did.add("eat")
             2 -> if (Duel.click(a, p, BREWS, "Drink")) did.add("brew")
             3 -> if (Duel.click(a, p, RESTORES, "Drink")) did.add("restore")
             4 -> if (Duel.click(a, p, BOOSTS, "Drink")) did.add("boost potion")
         }
+        // a loadout's gear, food and potions; a click of theirs takes the attack off, which starts again at the step's end
+        val was = p.properties.combatPulse.let { if (it.isAttacking) it.getVictim() as? NPC else null }
+        val clicked = kit != null && LoadoutHeads.outfit(a, p, kit, ::head, did)
         when (val pr = head("prayer")) {
             // the policy's standard-book choice as the player's open book has it (a Deflect on the curses)
             in 1..3 -> content.skill.prayer.AncientCurses.inOpenBook(p, OVERHEADS[pr - 1]).let { if (!p.prayer.get(it) && p.skills.prayerPoints > 0 && unlocked(p, it)) p.prayer.toggle(it); did.add("pray ${it.name.lowercase()}") }
             4 -> { OVERHEADS.map { content.skill.prayer.AncientCurses.inOpenBook(p, it) }.filter { p.prayer.get(it) }.forEach { p.prayer.toggle(it) }; did.add("overheads off") }
         }
         val bp = content.skill.prayer.AncientCurses.inOpenBook(p, boostPrayer(p)) // Turmoil or a leech on the curses
-        when (head("boost")) {
+        if (kit != null) {
+            val style = LoadoutHeads.styleOf(p, kit, ::head)
+            when (head("boost")) { 1 -> LoadoutHeads.pray(p, kit, style, true); 2 -> (0..2).forEach { LoadoutHeads.pray(p, kit, it, false) } }
+            LoadoutHeads.extras(a, p, kit, ::head, did)
+        } else when (head("boost")) {
             1 -> if (!p.prayer.get(bp) && p.skills.prayerPoints > 0 && unlocked(p, bp)) { p.prayer.toggle(bp); did.add("boost") }
             2 -> if (p.prayer.get(bp)) { p.prayer.toggle(bp); did.add("boost off") }
         }
@@ -363,7 +388,12 @@ object Caves {
             return did.joinToString(", ") // as a move, it breaks an attack off
         }
         val k = head("attack")
-        if (k in 1..2 * SLOTS) {
+        if (kit != null) {
+            val n = if (k !in 1..SLOTS) null else f.slots.getOrNull(k - 1)?.takeIf { alive(it) }
+            if (LoadoutHeads.cast(a, p, kit, head("cast"), n, did)) return did.joinToString(", ")
+            if (clicked) { kit.again = n ?: was; return did.joinToString(", ") }
+        }
+        if (k in 1..(if (kit == null) 2 * SLOTS else SLOTS)) {
             val n = f.slots.getOrNull((k - 1) % SLOTS)?.takeIf { alive(it) && !it.isInvisible }
             if (n != null && k > SLOTS) {
                 if (castable(p, n)) { a.send(Packet.ComponentNpcAction(p, SpellBookManager.SpellBook.ANCIENT.interfaceId, BARRAGE, n.index)); did.add("barrage ${k - SLOTS}") }
@@ -382,6 +412,7 @@ object Caves {
         e.steps++; e.ticks += stepTicks
         val info = linkedMapOf<String, Any?>("did" to did, "steps" to e.steps, "ticks" to e.ticks, "events" to kinds)
         if (p == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
+        f.kit?.let { LoadoutHeads.settle(p, it, dead(p)) }
         look(f, p)
         // the goal's fall below its lowest yet over the step
         val g = f.goal
@@ -398,7 +429,7 @@ object Caves {
         g?.takeIf { it.id == JAD }?.getAttribute<IntArray?>(TzhaarFightCaveNPC.MET, null)?.takeIf { it[0] > f.metAt }?.let { m ->
             f.metAt = m[0]; f.swings++; f.met += m[1]; protected = if (m[1] == 1) 1.0 else -1.0
         }
-        val food = sharks(p); val doses = doses(p, BREWS + RESTORES + BOOSTS)
+        val food = foods(p, f); val doses = doses(p, BREWS + RESTORES + BOOSTS)
         val ate = max(0, f.food - food); val drank = max(0, f.doses - doses)
         f.food = food; f.doses = doses
         f.dealt += dealt; f.taken += taken; f.kills += kills; f.waves += cleared; f.ate += ate; f.drank += drank
@@ -447,10 +478,10 @@ object Caves {
         // a cave copy's own middle (the copy's corner + BossStage's start), not the task's anchor: that is the real cave's
         // entrance, and a copy's distance from it changes with every copy the world makes
         val origin = cave(p)?.base?.transform(platform.agent.BossStage.CAVE_X, platform.agent.BossStage.CAVE_Y, 0) ?: e.anchor
-        val self = listOf(p.skills.lifepoints / 99.0, p.skills.prayerPoints / 99.0) + OVERHEADS.map { b(p.prayer.get(it)) } + b(p.prayer.get(boostPrayer(p))) +
-            listOf(sharks(p) / 20.0, doses(p, BREWS) / 40.0, doses(p, RESTORES) / 80.0, doses(p, BOOSTS) / 16.0, p.settings.specialEnergy / 100.0,
+        val self = listOf(p.skills.lifepoints / 99.0, p.skills.prayerPoints / 99.0) + OVERHEADS.map { b(p.prayer.get(it)) } + b(f.kit?.let { LoadoutHeads.boosting(p, it) } ?: p.prayer.get(boostPrayer(p))) +
+            listOf(foods(p, f) / 20.0, doses(p, BREWS) / 40.0, doses(p, RESTORES) / 80.0, doses(p, BOOSTS) / 16.0, p.settings.specialEnergy / 100.0,
                 Duel.frozen(p) / 16.0, (at.x - origin.x) / 32.0, (at.y - origin.y) / 32.0, b(p.properties.combatPulse.isAttacking),
-                min(barrages(p), 100) / 100.0, p.skills.getLevel(Skills.RANGE) / 99.0, p.skills.getLevel(Skills.MAGIC) / 99.0, p.skills.getLevel(Skills.DEFENCE) / 99.0)
+                min(f.kit?.let { LoadoutHeads.barrages(p, it) } ?: barrages(p), 100) / 100.0, p.skills.getLevel(Skills.RANGE) / 99.0, p.skills.getLevel(Skills.MAGIC) / 99.0, p.skills.getLevel(Skills.DEFENCE) / 99.0)
         val npcs = (0 until SLOTS).flatMap { i ->
             val n = f.slots.getOrNull(i)?.takeIf { alive(it) }
             if (n == null) List(SLOT_COLS.size) { 0.0 } else {
@@ -480,9 +511,10 @@ object Caves {
         // the ground against the monster the player attacks, else the nearest in its slots (the first among equals)
         val foe = (p.properties.combatPulse.getVictim() as? NPC)?.takeIf { alive(it) && it in f.slots }
             ?: f.slots.filter { alive(it) }.minByOrNull { cheb(it.location, at) }
-        val terrain = Terrain.view(at, foe?.let { it.location to it.size() }, if (boostPrayer(p) == PrayerType.EAGLE_EYE) 7 else 0)
+        val terrain = Terrain.view(at, foe?.let { it.location to it.size() }, f.kit?.let { LoadoutHeads.range(p, it) } ?: if (boostPrayer(p) == PrayerType.EAGLE_EYE) 7 else 0)
         val obs = linkedMapOf("self" to self, "npcs" to npcs, "telegraph" to telegraph, "healers" to healerCols, "corp" to corpCols, "splash" to splash,
-            "fight" to fight, "events" to ev.toList(), "terrain" to terrain)
+            "fight" to fight, "events" to ev.toList(), "terrain" to terrain,
+            LoadoutHeads.ENTRY to LoadoutHeads.view(p, f.shown!!), BuildView.ENTRY to LoadoutHeads.build(p, f.shown!!, foe))
         return linkedMapOf("obs" to obs, "mask" to masks(p, f), "privileged" to listOf(goalNow(f) / 1000.0, p.skills.lifepoints / 1000.0))
     }
 }
