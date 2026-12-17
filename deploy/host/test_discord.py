@@ -156,6 +156,12 @@ def test_a_release_tells_its_mean_and_only_what_moved_past_the_intervals():
     assert body["embeds"][0]["title"] == "RL v1.10.0" and body["embeds"][0]["description"].splitlines() == [
         "Bench mean 1,157, v1.9.0 had 963", "Up: Corp 900 to 1,600", "Down: Clan Wars 990 to 860", "[Model card](https://x.org/research/view/models/b-2.md)"]
     assert discord.releases(site.__getitem__, state, NOW, SITE)[0] == []
+    # two more the same day wait, and the next day's post is the newest's alone, against the last one told
+    site |= {f"/research/files/benchmark/{n}.json": {"scores": {"corp": s(v)}} for n, v in (("c-3", 1650), ("d-4", 1700))}
+    site["/api/league/releases"] |= {"c/3": "1.11.0", "d/4": "1.12.0"}
+    assert discord.releases(site.__getitem__, state, NOW + 3600, SITE) == ([], state)
+    (_, body), = discord.releases(site.__getitem__, state, NOW + 90000, SITE)[0]
+    assert body["embeds"][0]["title"] == "RL v1.12.0" and "Up: Corp 1,600 to 1,700" in body["embeds"][0]["description"]
 
 
 def test_a_refused_post_is_dropped_and_one_discord_could_not_take_waits(api):

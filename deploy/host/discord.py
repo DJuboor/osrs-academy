@@ -253,31 +253,34 @@ def bench(get, old: dict | None, now: float, site: str) -> tuple[list, dict]:
     return [["the-bench", embed("Bench results", lines, f"{site}/bench")]] if lines else [], new
 
 
-def releases(get, old: list | None, now: float, site: str) -> tuple[list, list]:
+def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict | None]:
+    """The newest release, against the last one told: one post a day, however many came out in it."""
     versions = {n: v for n, v in ((k.replace("/", "-"), v) for k, v in get("/api/league/releases").items()) if re.fullmatch(r"[\w.-]+", n) and re.fullmatch(r"\d+(\.\d+)*", v)}
     if not versions:
         return [], old  # the site could not read its list
     order = sorted(versions, key=lambda n: [int(x) for x in versions[n].split(".")])
-    posts = []
 
     def scores(n: str) -> dict:
         try:
             return get(f"/research/files/benchmark/{n}.json")["scores"]
         except HTTPError:
             return {}
-    for n in [n for n in order if old is not None and n not in old][-3:]:
-        before = order[order.index(n) - 1] if order.index(n) else None
-        s, p = scores(n), scores(before) if before else {}
-        mean = lambda d: sum(x["value"] for x in d.values()) / len(d)
-        both = sorted((t for t in s if t in p), key=lambda t: -abs(s[t]["value"] - p[t]["value"]))
-        # what moved: the tasks whose 95% intervals are apart
-        part = lambda ts: ", ".join(f"{task(t)} {num(p[t]['value'])} to {num(s[t]['value'])}" for t in ts[:6])
-        up, down = [t for t in both if s[t]["low"] > p[t]["high"]], [t for t in both if s[t]["high"] < p[t]["low"]]
-        posts.append(["rl-lab", embed(f"RL v{versions[n]}", [
-            *([f"Bench mean {num(mean(s))}" + (f", v{versions[before]} had {num(mean(p))}" if p else "")] if s else []),
-            *([f"Up: {part(up)}"] if up else []), *([f"Down: {part(down)}"] if down else []),
-            f"[Model card]({site}/research/view/models/{n}.md)"], f"{site}/rl")])
-    return posts, (old or []) + [n for n in order if n not in (old or [])]
+
+    n = order[-1]
+    if old is None or n == old["told"] or now - old["at"] < 86400:
+        return [], old or {"told": n, "at": 0}
+    before = old["told"] if old["told"] in versions else None
+    s, p = scores(n), scores(before) if before else {}
+    mean = lambda d: sum(x["value"] for x in d.values()) / len(d)
+    both = sorted((t for t in s if t in p), key=lambda t: -abs(s[t]["value"] - p[t]["value"]))
+    # what moved: the tasks whose 95% intervals are apart
+    part = lambda ts: ", ".join(f"{task(t)} {num(p[t]['value'])} to {num(s[t]['value'])}" for t in ts[:6])
+    up, down = [t for t in both if s[t]["low"] > p[t]["high"]], [t for t in both if s[t]["high"] < p[t]["low"]]
+    post = ["rl-lab", embed(f"RL v{versions[n]}", [
+        *([f"Bench mean {num(mean(s))}" + (f", v{versions[before]} had {num(mean(p))}" if p else "")] if s else []),
+        *([f"Up: {part(up)}"] if up else []), *([f"Down: {part(down)}"] if down else []),
+        f"[Model card]({site}/research/view/models/{n}.md)"], f"{site}/rl")]
+    return [post], {"told": n, "at": now}
 
 
 def feed(get, state: dict, now: float, site: str) -> None:
