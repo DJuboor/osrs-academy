@@ -188,7 +188,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "key",
-      "text": "Cast Telekinetic Grab on the ancestral key on the table in the shrine's enclosure.",
+      "text": "Cast Telekinetic Grab on the ancestral key on the table in the shrine's enclosure, from the pews' side west of it: the walls block the spell from everywhere else.",
       "when": {
         "stage": 20,
         "lacks": [
@@ -212,6 +212,26 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Law rune",
           "id": 563
+        }
+      ],
+      "route": [
+        {
+          "text": "Stand west of the enclosure, inside the shrine.",
+          "target": {
+            "name": "Shrine",
+            "x": 3429,
+            "y": 2929,
+            "z": 0
+          },
+          "done": {
+            "area": [
+              3427,
+              2927,
+              3429,
+              2930,
+              0
+            ]
+          }
         }
       ]
     },
