@@ -2418,8 +2418,6 @@ impl Fight {
         self.observe(i, step_ticks, &mut row[..super::ROW]);
         row.copy_within(super::PRIV_AT..super::ROW, MACRO + COLS);
         let f = self.foe(i);
-        row[384 + 47] = (self.p[f].tally[7] > 0) as i32 as f32;
-        row[384 + 48] = (self.p[i].tally[7] > 0) as i32 as f32;
         // the walk's end as the engine measures it, its floor aside (a queue's last point from before a climb)
         let (me, last) = (self.at3(i), self.p[i].q_last().map(|s| real(s.x, s.y)));
         row[384 + 52] = (last.map_or(0, |l| cheb((me.0, me.1), (l.0, l.1))).min(7) as f64 / 7.0) as f32;
@@ -2852,7 +2850,8 @@ impl Fight {
     }
 
     fn cw_settle(&mut self, i: usize, paid: [i32; 2], row: &mut [f32], mask: &mut [i8]) -> Out {
-        let dealt = self.p[i].ev_dealt;
+        self.watch(i);
+        let dealt = self.p[i].dealt;
         rm(self).tally[i][T_DEALT] += dealt;
         let t = team(i);
         let mut out = Out::default();
@@ -2874,9 +2873,8 @@ impl Fight {
         out.terminated = over;
         out.truncated = !over && p.ticks >= BUDGET;
         p.done = out.terminated || out.truncated;
-        out.info[0] = p.ev_dealt as f32;
-        out.info[1] = p.ev_taken as f32;
-        (p.ev_dealt, p.ev_taken) = (0, 0);
+        out.info[0] = p.dealt as f32;
+        out.info[1] = p.taken as f32;
         out.info[11] = p.steps as f32;
         self.cw_observe(i, 1, row, mask);
         out

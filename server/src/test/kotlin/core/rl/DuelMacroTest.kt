@@ -118,6 +118,53 @@ class DuelMacroTest {
         assertTrue(worn(a, Items.ABYSSAL_WHIP_4151) && !a.settings.isSpecialToggled, "back to the whip, the bar off")
     }
 
+    /** A switch and the attack behind it swing in one tick: a person's Wield and Attack clicks do, and the macro's choice with them. */
+    @Test fun aSwitchSwingsInItsOwnTickAsAPersonsClicksDo() = duel {
+        content.player.AttackOptionPlugin().newInstance(null)
+        for (person in listOf(true, false)) {
+            reset(3L)
+            val a = p(A); val b = p(B)
+            b.interaction.set(core.game.interaction.Option._P_ATTACK)
+            b.properties.teleportLocation = a.location.transform(1, 0, 0)
+            step(idle, idle)
+            assertTrue(Duel.log(a).isEmpty() && a.properties.combatPulse.getNextAttack() <= core.game.world.GameWorld.ticks, "its attack is due")
+            val at = core.game.world.GameWorld.ticks
+            if (person) {
+                assertTrue(Duel.click(Agents.get(A)!!, a, listOf(Items.ABYSSAL_WHIP_4151), "Wield", "Wear"))
+                Agents.get(A)!!.send(core.net.packet.`in`.Packet.PlayerAction(a, 0, b.index))
+                step(idle, idle)
+            } else step(act("attack" to 3, "melee" to 1), idle)
+            assertTrue(worn(a, Items.ABYSSAL_WHIP_4151), "the whip on")
+            assertEquals(listOf(at), Duel.log(a).map { it.tick }, "the swing went out on the switch's tick (a person's clicks: $person)")
+        }
+    }
+
+    /** A side in a loadout written out keeps the levels it names through any experience; a kit's gains. */
+    @Test fun aWrittenLoadoutKeepsItsLevels() = duel {
+        val text = "stats=40,1,40,40,1,43,1;sets=1333;items=;food=385x10;combo=3144x2;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern"
+        tool("env_reset", "players" to listOf(A, B), "task" to "duel_macro_mixed", "seed" to 4L, "kits" to listOf(text, "pure"))
+        for ((n, held) in listOf(A to true, B to false)) {
+            val s = p(n).skills; val skill = core.game.node.entity.skill.Skills.DEFENCE
+            val came = s.getStaticLevel(skill)
+            s.addExperience(skill, 500_000.0)
+            assertEquals(held, s.getStaticLevel(skill) == came, "$n came with $came Defence, has ${s.getStaticLevel(skill)}")
+        }
+    }
+
+    /** A ring of recoil that shatters closes no set: the melee attack and the dagger's special stay open in the set that wore it. */
+    @Test fun aShatteredRingOfRecoilClosesNoSet() = duel {
+        val r = tool("env_reset", "players" to listOf(A, B), "task" to "duel_macro_mixed", "seed" to 4L, "kits" to listOf("zerker_budget", "pure"))["agents"] as List<Map<String, Any?>>
+        val a = p(A)
+        val open = mask(r[0])["melee"]!!
+        assertTrue(worn(a, Items.RING_OF_RECOIL_2550) && open[1] == 1 && open[5] == 1, "the set and the dagger's special open with the ring on")
+        a.savedData.globalData.recoilDamage = 1
+        val hit = core.game.node.entity.combat.BattleState(p(B), a); hit.estimatedHit = 20
+        a.onImpact(p(B), hit)
+        assertTrue(!worn(a, Items.RING_OF_RECOIL_2550) && !a.inventory.containsItem(Item(Items.RING_OF_RECOIL_2550)), "its last charge shattered it")
+        val side = Duel.begin(a, p(B), Duel.kit("zerker_budget")!!, Duel.kit("pure")!!)
+        assertEquals(open, DuelMacro.masks(a, side)["melee"], "the same melee options without it")
+    }
+
     /** Food, a brew and a karambwan in one step (the triple eat's order), and the overhead: what each head names, at once. */
     @Test fun eatingDrinkingAndTheOverheadDoWhatTheySay() = duel {
         val r = reset(5L)

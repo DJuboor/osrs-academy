@@ -305,6 +305,7 @@ object Pit {
         val r = rounds[e]
         if (p == null || r == null || ds == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
         update(r)
+        Duel.watch(p, ds, dealt, taken)
         val i = r.seat(p); val n = r.players.size
         var reward = 0.0
         if (r.place[i] >= 0 && !r.paid[i]) {

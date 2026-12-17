@@ -26,8 +26,8 @@ import kotlin.math.min
  * its weapon swapped for the special's, its shield off for a two-handed one) and its offensive prayer, and attacks in
  * the same tick. The executed tick is our duel's clicks in the order the game applies them (Duel.act's):
  * the set's wields, food, potion, karambwan, the overhead, the style's prayer, the special bar, a step, then the cast or
- * the attack, started again at the step's end when a wield cleared it ([Duel.Side.reattack]); a special's bar goes on at
- * the step's end too, after the wield that would put it off ([Duel.Side.respec]).
+ * the attack, so a switch and the attack behind it swing in one tick, as a person's two clicks do; a special's bar goes on
+ * at the step's end, after the wield that would put it off ([Duel.Side.respec]), and the attack after it ([Duel.Side.reattack]).
  *
  * Heads depend on earlier ones as Naton1's do (the contract's `dependencies`: melee and mage name the attack's kind only
  * when the attack head chose melee or magic, farcast the distance only when the move head chose a farcast tile); the
@@ -207,7 +207,7 @@ object DuelMacro {
                 "Eagle Eye, the build's melee boosts, where the build has them; on the curses Leech Magic, Leech Ranged, Turmoil or its leeches) and attack the opponent this tick (each open only when the kit has that " +
                 "style's set: no magic or range for a pure; magic: cast mage 1 ice barrage or 2 blood barrage, open while the cast would go out; melee: " +
                 "melee 1 the set's weapon, 2-5 the special of the godsword, the dragon claws, the granite maul, the dragon dagger with the bar on, open " +
-                "with the energy and the weapon in the kit; an ordinary attack puts the bar off). An attack started again after the wield keeps the swing's timer. With a move the set and prayer go " +
+                "with the energy and the weapon in the kit; an ordinary attack puts the bar off). A switch keeps the swing's timer, and the attack goes out behind its wields in the same tick (a special's the tick after, once its bar is on). With a move the set and prayer go " +
                 "on but no attack goes out: the step breaks it off. potion 1-6: a dose of Saradomin brew, super restore, super attack, super strength, ranging, " +
                 "prayer (open when it would raise something: hitpoints or defence for a brew, a drained stat or prayer for a restore, a level below the potion's " +
                 "most). food 1, karambwan 1: open below max hitpoints. move 1: the nearest tile next to the opponent (not diagonal), 2: under it (open while it is " +
@@ -268,6 +268,9 @@ object DuelMacro {
     // ---- what each choice does ----
 
     private fun has(p: Player, id: Int) = p.equipment.containsItem(Item(id)) || p.inventory.containsItem(Item(id))
+    /** Whether [p] has every piece of [set] to wear, a ring of recoil aside: it shatters on its last charge, and the set
+     *  attacks on without it. */
+    internal fun holds(p: Player, set: List<Int>) = set.all { it == Items.RING_OF_RECOIL_2550 || has(p, it) }
 
     /** Whether Vengeance would go out from [p] now (MagicSpell.castSpell, VengeanceSpell.cast): the Lunar book, the
      *  magic delay over, the 50 ticks since the last cast, 94 Magic, the runes. */
@@ -358,7 +361,7 @@ object DuelMacro {
 
     private fun meleeOk(p: Player, b: Duel.Build, k: Int): Boolean {
         val set = loadout(b, 3, k) ?: return false
-        if (!set.all { has(p, it) }) return false
+        if (!holds(p, set)) return false
         if (k == 1) return true
         val w = set.firstOrNull { Duel.slot(it) == 3 } ?: return false // the special's, the set's own, the item
         if (p.settings.specialEnergy < (Duel.macroCost(w) ?: Int.MAX_VALUE) * (if (k == DOUBLE_MAUL) 2 else 1)) return false
@@ -391,7 +394,7 @@ object DuelMacro {
             (MORE until ITEMS + 12).map { i(s.arms && reach && meleeOk(p, b, it)) }
         val mage = listOf(1) + (0..1).map { i(alive && styleSet(b, 1) != null && Duel.castable(p, o!!, it)) } +
             (3 until 3 + CASTS.size).map { i(s.arms && alive && styleSet(b, 1) != null && castOf(p, o!!, it) != null) }
-        val ranged = alive && loadout(b, 2)?.all { has(p, it) } == true
+        val ranged = alive && loadout(b, 2)?.let { holds(p, it) } == true
         // the tank: a piece of the defensive set held and not worn; the ranged special: the ranged set's weapon has one and the energy
         val tank = s.tank && alive && tankSet(b).any { !p.equipment.containsItem(Item(it)) && p.inventory.containsItem(Item(it)) }
         val bow = styleSet(b, 2)?.firstOrNull { Duel.slot(it) == 3 }
@@ -549,8 +552,8 @@ object DuelMacro {
                 is Click.Walk -> { a.send(Packet.WorldspaceWalk(p, c.x, c.y, false)); did.add(c.what) }
                 is Click.Cast -> if (Duel.castable(p, o, c.spell)) { a.send(Packet.ComponentPlayerAction(p, o.index, SpellBookManager.SpellBook.ANCIENT.interfaceId, Duel.SPELLS[c.spell])); did.add("cast ${c.spell + 1}") }
                 is Click.Spell -> if (Duel.castableSpell(p, o, c.book, c.id)) { a.send(Packet.ComponentPlayerAction(p, o.index, c.book.interfaceId, c.id)); did.add("cast ${c.book.name.lowercase()} ${c.id}") }
-                // a wield clears the attack: started again at the step's end ([Duel.Side.reattack])
-                Click.Attack -> { if (wielded) s.reattack = true else if (!fighting) p.attack(o); did.add("attack") }
+                // the last click, behind the wields that clear the attack; a special's waits for its bar at the step's end
+                Click.Attack -> { if (s.respec) s.reattack = true else a.send(Packet.PlayerAttack(p, o)); did.add("attack") }
             }
         }
         if (wielded) did.add(0, "wield")
@@ -599,7 +602,7 @@ object DuelMacro {
 
     private fun kit(p: Player, s: Duel.Side): List<Double> {
         val b = s.build
-        return build(b) + (1..3).map { a -> Duel.b(loadout(b, a)?.all { has(p, it) } == true) } + SPECS.map { Duel.b(has(p, it)) } +
+        return build(b) + (1..3).map { a -> Duel.b(loadout(b, a)?.let { holds(p, it) } == true) } + SPECS.map { Duel.b(has(p, it)) } +
             (0..1).map { Duel.b(canCast(p, it)) } +
             listOf(Duel.b(PrayerType.PIETY in b.boosts || PrayerType.TURMOIL in b.boosts), Duel.b(b.eaglePrayer in b.styleBoosts), Duel.b(b.mysticPrayer in b.styleBoosts), Duel.b(b.smite)) +
             build(s.opp)

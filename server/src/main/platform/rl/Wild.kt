@@ -12,6 +12,7 @@ import core.game.node.item.Item
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
 import core.game.world.map.zone.impl.WildernessZone
 import core.net.packet.`in`.Packet
 import platform.agent.Agent
@@ -33,7 +34,7 @@ import kotlin.math.roundToInt
  * its own trees, rocks, ruins and the dark warriors' fortress; north of 41 a ridge cuts it off); every walk's
  * destination is held inside it, so the only ways out are a teleport and a log out. The pair's first side lands at a
  * level drawn from the lowest at which the two can fight (their combat levels' difference, at least 11) up to 41, the
- * other within 10 tiles of it. Kits are duel_macro_mixed draws; each side carries
+ * other within 10 tiles of it, at such a level too and a walk away. Kits are duel_macro_mixed draws; each side carries
  * a Varrock teleport tablet (a shark makes room in a full pack), and a side whose kit casts with 85 Magic is drawn onto
  * the standard book half the time (Teleblock in place of its Ancient barrages, with the law and chaos runes for two).
  *
@@ -81,7 +82,7 @@ object Wild {
     fun drill(e: Episodes.Episode) = DRILLS.indexOf(e.params["drill"] as? String ?: "match").coerceAtLeast(0)
 
     val task = Episodes.Task("wild", "A wilderness 1v1 (pre-Dec-2007 rules): the pair lands in the open Wilderness north-west of Edgeville " +
-        "(levels 11-41, the first side at a level both can fight at, the other within 10 tiles), fights in duel_macro_mixed kits with a " +
+        "(levels 11-41, both at a level they can attack each other at, the second a walk of at most 10 tiles either way from the first), fights in duel_macro_mixed kits with a " +
         "teleport tablet each (an 85-Magic caster half the time on the standard book for Teleblock), the Wilderness level as the combat " +
         "range, a skull on attacking first, teleports past level 20 (a glory's past 30) refused. Ends at a death (the victim -1 less its " +
         "loss at guide prices / 10M, the killer +1 plus that loot), an escape out of the Wilderness by a teleport or a log out once 10 s " +
@@ -95,6 +96,10 @@ object Wild {
     /** Skills.calculateCombatLevel's level a fixture leaves (no Summoning trained). */
     fun combat(p: Player) = p.properties.currentCombatLevel
     fun walkable(x: Int, y: Int) = RegionManager.getClippingFlag(0, x, y) and BLOCKED == 0
+    /** The Wilderness level of the stretch's row [y] (WildernessZone.getWilderness). */
+    fun levelAt(y: Int) = (y - 3520) / 8 + 1
+    /** Whether a walk from [a] ends on [b]. */
+    private fun walks(a: Location, b: Location) = Pathfinder.find(a, b).let { it.isSuccessful && !it.isMoveNear }
     fun inside(x: Int, y: Int) = x >= X0 && x < X0 + W && y >= Y0 && y < Y0 + H
     /** A kit that can cast Teleblock: 85 Magic and runes carried (the casters' kits). */
     fun caster(p: Player, b: Duel.Build) = b.runes.isNotEmpty() && p.skills.getStaticLevel(Skills.MAGIC) >= 85
@@ -144,7 +149,7 @@ object Wild {
             var x: Int; var y: Int
             do { x = X0 + rf(W); y = 3520 + 8 * (level - 1) + rf(8) } while (!walkable(x, y))
             var bx: Int; var by: Int
-            do { bx = x + rf(2 * NEAR + 1) - NEAR; by = y + rf(2 * NEAR + 1) - NEAR } while (!inside(bx, by) || !walkable(bx, by) || (bx == x && by == y))
+            do { bx = x + rf(2 * NEAR + 1) - NEAR; by = y + rf(2 * NEAR + 1) - NEAR } while (!inside(bx, by) || !walkable(bx, by) || (bx == x && by == y) || levelAt(by) < lo || !walks(Location.create(x, y, 0), Location.create(bx, by, 0)))
             val std = booleanArrayOf(caster(a, ba) && (rf(2) == 0 || drill == 2), caster(b, bb) && rf(2) == 0) // escape: the hunter casts Teleblock where it can
             Triple(Location.create(x, y, 0), Location.create(bx, by, 0), std)
         }
@@ -264,6 +269,9 @@ object Wild {
         val level = minOf(level(p), level(o))
         return inWild(p) && inWild(o) && combat(p) - level <= combat(o) && combat(p) + level >= combat(o)
     }
+    /** Whether [p] stands in the Wilderness under the lowest level at which it and [o] can attack each other ([inRange] takes
+     *  the lower of the two levels): the side that walked there ended the fight, as one that left the Wilderness did. */
+    fun belowReach(p: Player, o: Player) = inWild(p) && level(p) < abs(combat(p) - combat(o))
     /** Ticks left of [p]'s teleblock (0 for none). */
     fun teleblocked(p: Player) = core.api.getTimer(p, "teleblock")?.let { if (it.nextExecution <= 0) it.runInterval else max(0, it.nextExecution - GameWorld.ticks) } ?: 0
     /** Ticks until [p] may log out (Entity.inCombat's combat-time, 0 for now). */
@@ -376,6 +384,7 @@ object Wild {
         val info = linkedMapOf<String, Any?>("did" to did, "steps" to e.steps, "ticks" to e.ticks, "dealt" to dealt, "taken" to taken, "events" to kinds)
         val s = sides[e]
         if (p == null || s == null || ds == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
+        Duel.watch(p, ds, dealt, taken)
         for (q in listOf(s.a, s.b)) if (s.victim == null && s.fell < 0 && dying(q) && inWild(q)) { s.victim = q; s.fell = GameWorld.ticks; s.lost = atRisk(q); s.kit = carried(q) }
         if (s.victim == null && s.exited == null) for (q in listOf(s.a, s.b)) if (s.exited == null && !inWild(q) && !dying(q)) s.exited = q
         val v = s.victim
@@ -387,6 +396,7 @@ object Wild {
         e.returned += r
         info["success"] = over && v != null && v !== p; info["return"] = e.returned; info["died"] = over && v === p
         info["exited"] = over && v == null && s.exited === p; info["logged_out"] = over && v == null && s.loggedOut === p
+        info["below_reach"] = belowReach(p, s.other(p))
         info["lost"] = if (over && v === p) s.lost else 0L; info["loot"] = if (over && v != null && v !== p) s.lost else 0L
         return linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + arrays(e, p, ds, stepTicks) +
             linkedMapOf("reward" to r, "terminated" to over, "truncated" to truncated, "info" to info)

@@ -37,6 +37,21 @@ fn the_games_numbers_are_the_engines() {
     }
 }
 
+/// A round both sides stand still in, the hunted with no stone, runs its full time: nobody's waiting ends it early.
+#[test]
+fn a_round_stood_out_runs_its_full_time() {
+    let (mut rows, mut masks, mut outs) = (vec![0f32; 2 * ROW], vec![0i8; 2 * MASKS], vec![Out::default(); 2]);
+    let mut f = Fight::new(3, 0, [3, 3], Cfg { attack_speed: 1.0, ..Cfg::default() });
+    f.fog_reset(&mut rows, &mut masks, &mut outs);
+    let (none, mut played) = ([0i32; 6], 0);
+    while f.fog.as_deref().unwrap().round == 1 {
+        f.fog_step([&none, &none], &mut rows, &mut masks, &mut outs);
+        played += (f.fog.as_deref().unwrap().phase == Phase::Playing) as i32;
+        assert!(played <= fog::ROUND_TICKS);
+    }
+    assert!(played >= fog::ROUND_TICKS - 1, "{played} ticks");
+}
+
 #[test]
 fn the_matches_ticks_are_the_engines() {
     let text = golden("fog.txt");

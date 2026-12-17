@@ -1038,6 +1038,7 @@ object Castle {
         val g = games[e]
         if (p == null || g == null || ds == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
         if (g.at != GameWorld.ticks) lastPaid = update(g)
+        Duel.watch(p, ds, dealt, taken)
         val i = g.seat(p); val t = team(i)
         val reward = (lastPaid[t.ordinal] - lastPaid[t.other.ordinal]).toDouble()
         val truncated = !g.over && e.ticks >= e.task.budget

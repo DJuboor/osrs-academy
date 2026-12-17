@@ -333,6 +333,7 @@ object ClanWarsRl {
         val w = wars[e]
         if (p == null || w == null || ds == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
         update(w)
+        Duel.watch(p, ds, dealt, taken)
         val i = w.seat(p); val s = side(i)
         val winner = w.war.winner
         var reward = 0.0

@@ -127,9 +127,7 @@ object People {
         val s = r.side
         // damage as the agent layer's events count it (Agent.watch): the opponent's hitpoints lost while this side was
         // attacking it, and its own lost
-        s.dealt = if (prev == null || !prev.attacking) 0 else max(0, prev.oppHp - now.oppHp); s.taken = if (prev == null) 0 else max(0, prev.hp - now.hp)
-        s.dealtTotal += s.dealt; s.takenTotal += s.taken
-        Duel.watch(p, s)
+        Duel.watch(p, s, if (prev == null || !prev.attacking) 0 else max(0, prev.oppHp - now.oppHp), if (prev == null) 0 else max(0, prev.hp - now.hp))
         if (prev != null) { r.e.steps++; r.e.ticks++ } // the first observation is the duel's start, as an env reset's (0 ticks in)
         r.obs = json(DuelMacro.observe(p, s, r.e, if (prev == null) 0 else 1)); r.mask = json(DuelMacro.masks(p, s))
         r.tick = GameWorld.ticks; r.last = now

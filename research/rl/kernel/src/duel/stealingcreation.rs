@@ -2550,7 +2550,7 @@ impl Fight {
             }
             _ => {}
         }
-        let mut passed = false;
+        let (mut passed, mut wore) = (false, false);
         match a[1] {
             1 => {
                 if let Some(d) = self.beside_deposit(i) {
@@ -2589,6 +2589,7 @@ impl Fight {
                     let id = self.p[i].inv[s].id;
                     if let Some(s) = self.p[i].slot_of(id) {
                         self.packets.push(Packet::Item(i as u8, s as u8, id, 0));
+                        wore = true;
                     }
                 }
             }
@@ -2724,8 +2725,8 @@ impl Fight {
         let fighting = self.sc_attacking_on(i, o);
         match a[3] {
             1 => {
-                if seen && self.sc_attackable(i, o) && !fighting {
-                    self.attack(i);
+                if seen && self.sc_attackable(i, o) && (wore || !fighting) {
+                    self.packets.push(Packet::Attack(i as u8)); // behind the wields that clear it
                 }
             }
             2 => {

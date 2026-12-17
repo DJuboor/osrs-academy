@@ -403,9 +403,6 @@ impl Fight {
         self.observe(i, step_ticks, &mut row[..super::ROW]);
         row.copy_within(super::PRIV_AT..super::ROW, MACRO + COLS); // the privileged block after the entry, duel_macro's venge and clicks entries left out
         let f = self.foe(i);
-        // as Bounty's: no Duel.watch moves Duel.Side.last off 0, so these are the whole fight's (the kernel's tallies)
-        row[384 + 47] = (self.p[f].tally[7] > 0) as i32 as f32;
-        row[384 + 48] = (self.p[i].tally[7] > 0) as i32 as f32;
         let seen = self.cl_sees(i, f);
         if !seen {
             row[OPPONENT.0..OPPONENT.1].fill(0.0);
@@ -591,6 +588,7 @@ impl Fight {
 
     /// ClanWarsRl.settle for side i: the war's end paid once (+1 the winners, -1 the losers), the budget, its next row.
     fn cl_settle(&mut self, i: usize, row: &mut [f32], mask: &mut [i8]) -> Out {
+        self.watch(i);
         let mut out = Out::default();
         let s = side(i);
         let g = rm(self);
@@ -603,9 +601,8 @@ impl Fight {
         out.terminated = over;
         out.truncated = !over && p.ticks >= BUDGET;
         p.done = out.terminated || out.truncated;
-        out.info[0] = p.ev_dealt as f32;
-        out.info[1] = p.ev_taken as f32;
-        (p.ev_dealt, p.ev_taken) = (0, 0);
+        out.info[0] = p.dealt as f32;
+        out.info[1] = p.taken as f32;
         out.info[2] = b(won) as f32;
         out.info[3] = o as f32;
         out.info[4] = standing[s] as f32;
