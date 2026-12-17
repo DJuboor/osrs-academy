@@ -566,6 +566,9 @@ impl Fight {
     /// Env.restart's part for side i in a minigame of duel_macro_mixed's kits: the character new, its build drawn, the
     /// kit's fixture on at `at` with its weapons past `weapons` left out (Bounty.fixture's rule; the Fight Pit has none).
     pub(crate) fn mixed_setup(&mut self, i: usize, at: (i32, i32), weapons_cap: usize) {
+        if i == 0 {
+            self.draw_pool();
+        }
         let tick = self.tick;
         let build = self.brought(i);
         let p = &mut self.p[i];

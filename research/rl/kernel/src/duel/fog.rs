@@ -846,6 +846,9 @@ impl Fight {
 
     /// Env.restart's part for side i in the fog task: the character new, its build drawn, its fixture (Fog.fixture) on.
     fn fog_setup(&mut self, i: usize) {
+        if i == 0 {
+            self.draw_pool();
+        }
         let tick = self.tick;
         let build = self.brought(i);
         let p = &mut self.p[i];

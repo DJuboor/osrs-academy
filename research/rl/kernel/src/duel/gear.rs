@@ -364,6 +364,67 @@ pub fn skills(text: &str) -> Option<[i32; super::stealingcreation::NSKILLS]> {
     v.split(',').map(|x| x.parse().ok()).collect::<Option<Vec<i32>>>()?.try_into().ok()
 }
 
+/// A loadout as a seat wears it: its build and its Stealing Creation skills.
+pub type Loadout = (Build, Option<[i32; super::stealingcreation::NSKILLS]>);
+
+/// The loadouts a trainer's games draw from (reset_args' pool), by bracket: each entry one seat's loadout, or a whole
+/// side's, a loadout a seat.
+#[derive(Debug)]
+pub struct Pool {
+    pub brackets: Vec<Vec<Vec<Loadout>>>,
+}
+
+impl Pool {
+    /// A pool's text: an entry a line, a side's loadouts parted by `|`, the brackets by an empty line. None where a line is
+    /// no loadout or a bracket is empty.
+    pub fn parse(text: &str) -> Option<Pool> {
+        let entry = |line: &str| line.split('|').map(|t| Some((parse(t)?, skills(t)))).collect::<Option<Vec<_>>>();
+        let brackets = text.split("\n\n").map(|b| b.lines().map(entry).collect::<Option<Vec<_>>>()).collect::<Option<Vec<_>>>()?;
+        (!brackets.is_empty() && brackets.iter().all(|b| !b.is_empty())).then_some(Pool { brackets })
+    }
+}
+
+/// A fight's draws from a pool: its own generator (the fight's rolls stay as they are without one), the seats a kit of
+/// their own fixes, and what each seat drew last (its entry's place in the pool, counted over the brackets; -1 none).
+#[derive(Clone, Debug)]
+pub struct Draw {
+    pub pool: std::sync::Arc<Pool>,
+    pub r: JavaRandom,
+    pub fixed: Vec<bool>,
+    pub drawn: Vec<i32>,
+}
+
+impl Fight {
+    /// A new game's loadouts: a bracket, then an entry for each seat, or where the entry is a whole side's for each side.
+    pub(crate) fn draw_pool(&mut self) {
+        let Some(mut d) = self.pool.take() else { return };
+        let n = d.fixed.len(); // its seats (a Stealing Creation game's fighters are more)
+        let k = d.r.next_int(d.pool.brackets.len() as i32) as usize;
+        let before: usize = d.pool.brackets[..k].iter().map(|b| b.len()).sum();
+        let pool = d.pool.clone();
+        let bracket = &pool.brackets[k];
+        let side = |i: usize| if self.pit.is_some() { i } else if self.sc.is_some() { (i >= n / 2) as usize } else { i % 2 };
+        let mut sides: Vec<(usize, usize)> = Vec::new(); // a side's entry, and its next seat
+        for i in 0..n {
+            let t = side(i);
+            while sides.len() <= t {
+                sides.push((d.r.next_int(bracket.len() as i32) as usize, 0));
+            }
+            let (mut e, at) = sides[t];
+            if bracket[e].len() == 1 && at > 0 {
+                e = d.r.next_int(bracket.len() as i32) as usize;
+            }
+            let place = at % bracket[e].len();
+            sides[t].1 += 1;
+            if !d.fixed[i] {
+                (self.p[i].loadout, self.p[i].skills) = (Some(bracket[e][place].0), bracket[e][place].1);
+                d.drawn[i] = (before + e) as i32;
+            }
+        }
+        self.pool = Some(d);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -678,6 +678,9 @@ impl Fight {
 
     /// Env.restart's part for one side: the character as a fight's start has it, its build drawn, its fixture on.
     fn setup(&mut self, i: usize) {
+        if i == 0 {
+            self.draw_pool();
+        }
         let tick = self.tick;
         let build = match (self.p[i].loadout, self.p[i].kit) {
             (Some(b), _) => b,

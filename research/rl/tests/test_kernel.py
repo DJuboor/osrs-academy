@@ -2867,3 +2867,34 @@ def test_a_build_older_than_its_sources_is_stale(tmp_path):
     assert not stale(lib, tmp_path)
     os.utime(tmp_path / "src" / "lib.rs", (lib.stat().st_mtime + 1,) * 2)
     assert stale(lib, tmp_path)
+
+
+@pytest.mark.parametrize("env, side", [("KernelDuelEnv", 1), ("KernelFogEnv", 1), ("KernelBountyEnv", 1), ("KernelWildEnv", 1), ("KernelPitEnv", 1),
+                                       ("KernelClanWarsEnv", 2), ("KernelCastleWarsEnv", 2), ("KernelStealingCreationEnv", 2)])
+def test_each_game_draws_its_seats_loadouts_from_the_pool(env, side):
+    from rs_rl import byok, kernel
+    one = byok.parse(byok.anchor("duel-byok", *byok.BRACKETS["duel-byok"][0])[0])
+    hp = lambda k: byok.text({**one, "stats": [60, 60, 80, k, 1, 43, 1]})  # noqa: E731 (its Hitpoints say which it is)
+    # Given two brackets, the second's entries whole sides where the game has them, and the first agent's kit its own
+    sides = [hp(80), hp(81)] if side == 1 else [tuple([hp(80), hp(81)]), tuple([hp(82), hp(83)])]
+    pool = [[hp(70), hp(71), hp(72)], sides]
+    n = 64
+    kw = {} if side == 1 and env != "KernelPitEnv" else {"seats": 4}
+    e = getattr(kernel, env)(n, reset_args={"pool": pool}, **kw)
+    e.kits = [hp(99)] + [None] * (n - 1)
+    seen, obs = [], None
+    for seed in range(3):
+        obs, _ = e.reset(seed=seed)
+        drawn = kernel.pool_drawn(e)
+        seen.append(drawn.tolist())
+        # Then every other agent wears the entry it drew, its game's seats all of one bracket
+        assert drawn[0] == -1 and set(drawn[1:]) <= set(range(len(pool[0]) + len(sides)))
+        games = drawn.reshape(-1, kw.get("seats", 2))
+        assert all(len({d < 3 for d in g if d >= 0}) == 1 for g in games)
+        if env not in ("KernelFogEnv", "KernelStealingCreationEnv"):  # duel_macro's self entry: max_hitpoints
+            top = np.round(obs["self"][:, 1] * 99)
+            for i, d in enumerate(drawn):
+                want = {99} if d < 0 else {70 + d} if d < 3 else {80 + d - 3} if side == 1 else {80 + 2 * (d - 3), 81 + 2 * (d - 3)}
+                assert int(top[i]) in want, (i, d, top[i])
+    assert seen[0] != seen[1]
+    e.close()
