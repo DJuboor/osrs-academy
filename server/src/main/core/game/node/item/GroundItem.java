@@ -68,7 +68,7 @@ public class GroundItem extends Item {
 
 	public GroundItem(Item item, Location location, int playerUid, int ticks) {
 		this(item, location);
-		this.dropper = core.game.world.repository.Repository.getPlayerByUid(playerUid); // academy: in the world, he is told of it (RegionChunk.add): a fallen grave's items left his sight
+		this.dropper = core.game.world.repository.Repository.getPlayerByUid(playerUid); // academy: its owner, if in the world (an Ironman may not take another's)
 		this.dropperUid = playerUid;
 		this.decayTime = ticks;
 	}
@@ -98,11 +98,43 @@ public class GroundItem extends Item {
 	}
 
 	/**
-	 * Checks if the ground item is private.
+	 * Checks if the ground item is private. academy: one that is nobody's is everyone's: private, no player could see it.
 	 * @return {@code True} if so.
 	 */
 	public boolean isPrivate() {
-		return !forceVisible && (remainPrivate || (decayTime - GameWorld.getTicks() > platform.scaling.Scaling.waits(100))); // academy: wait_scale
+		return isPrivateAt(GameWorld.getTicks());
+	}
+
+	private boolean isPrivateAt(int tick) {
+		return !forceVisible && dropperUid != -1 && (remainPrivate || (decayTime - tick > platform.scaling.Scaling.waits(100))); // academy: wait_scale
+	}
+
+	/** academy: who is told of it: nobody yet (null), its owner alone (false) or all in view (true). */
+	private Boolean published;
+
+	/**
+	 * academy: a tick has been drawn with it on the ground.
+	 * @return {@code True} if it has been its owner's alone and is everyone's from the next tick on: the others are still to be told.
+	 */
+	boolean opens() {
+		if (published == null) {
+			published = !isPrivate();
+		}
+		if (published || isPrivateAt(GameWorld.getTicks() + 1)) {
+			return false;
+		}
+		published = true;
+		return true;
+	}
+
+	/** academy: whether everyone in view has been told of it, or is as it lands. */
+	public boolean isPublished() {
+		return published == null ? !isPrivate() : published;
+	}
+
+	/** academy: whether [p]'s client is to show it. */
+	public boolean isShownTo(Player p) {
+		return isPublished() || droppedBy(p);
 	}
 
 	@Override

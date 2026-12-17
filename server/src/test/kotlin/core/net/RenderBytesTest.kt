@@ -226,8 +226,8 @@ class RenderBytesTest {
     /**
      * Still views' chunk updates built on the render's threads (MapChunkRenderer.built) are the packets each player is
      * sent when its render comes to them one at a time: a crowd mostly standing, some stepping (their views rebuilt), with
-     * ground items put down and taken up about them every tick, some dropped by one of them (whose own drop it is not
-     * sent). Each tick, what is built ahead for each still view is the chunk updates it is then sent, renders one by one
+     * ground items put down and taken up about them every tick, some dropped by one of them (which he alone
+     * is sent). Each tick, what is built ahead for each still view is the chunk updates it is then sent, renders one by one
      * and renders that take what was built alike.
      */
     @Test fun stillViewsChunkUpdatesBuiltAheadAreTheOnesSentOneByOne() {

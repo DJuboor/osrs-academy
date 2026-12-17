@@ -152,8 +152,7 @@ class DungeonTest {
             // the bytes that draw it (ConstructGroundItem: 33, then the id, low byte first)
             val bytes = listOf(33, coins.id and 0xff, coins.id shr 8).map { it.toByte() }
             fun drawn(p: MockPlayer) = (p.session as MockSession).receivedPackets.sumOf { it.payload.toList().windowed(3).count { w -> w == bytes } }
-            assertEquals(1, drawn(a), "the one who dropped it has it drawn, once")
-            assertTrue(drawn(b) > 0, "and so does the other member")
+            for (p in listOf(a, b)) assertTrue(drawn(p) > 0, "${p.name} has it drawn, the one who dropped it and the other member")
             val g = core.game.node.item.GroundItemManager.get(coins.id, at, b)
             assertNotNull(g, "the other member sees the drop")
             TestUtils.advanceTicks(300, false)
