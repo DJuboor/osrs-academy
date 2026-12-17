@@ -1238,6 +1238,161 @@ The steps follow the player's actual state: each applies when its condition hold
       "repeat": 12
     },
     {
+      "id": "repack",
+      "text": "Thirteen pillars, eight treated planks and the tools fill a pack: leave everything else in the city's bank.",
+      "when": {
+        "stage": 50,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Coins",
+                "id": 995
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Rune scimitar",
+                "id": 1333
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Stone tablet",
+                "id": 13243
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Tzhaar tourist guide",
+                "id": 13244
+              }
+            ]
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2048,
+                5632,
+                2111,
+                5695
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Pillar",
+                  "id": 13246,
+                  "count": 13
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Leave the mine by the cave entrance in its south.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2542,
+            "y": 5190,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2532,
+                5190,
+                2556,
+                5215,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Treated oak plank",
+          "id": 13238,
+          "count": 8
+        },
+        {
+          "item": "Rune pickaxe",
+          "id": 1275,
+          "consumed": false
+        },
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 200
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 150
+        },
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        },
+        {
+          "item": "Rune crossbow",
+          "id": 9185,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Rune bolts",
+          "id": 9144,
+          "worn": true,
+          "consumed": false,
+          "count": 100
+        },
+        {
+          "item": "Pillar",
+          "id": 13246
+        },
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        },
+        {
+          "item": "Hammer",
+          "id": 2347,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Coins",
+              "id": 995
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "slabs2",
       "text": "Mine more slabs for the last two tunnels: thirteen pillars, six and seven.",
       "when": {
