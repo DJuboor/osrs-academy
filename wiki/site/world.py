@@ -31,7 +31,7 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # the rest of prod's preset (server/data/academy/presets.json; world_info's "dials")
             "slayer_task_size": 0.153, "slayer_points": 40.0, "minigame_points": 5.0, "batch": 5.0, "drop_multiplier": 10.0,
             "drop_cap": 4.0, "clue_floor": 32.0, "farming_growth": 30.0, "respawn": 2.0, "wait_scale": 1.0,
-            "ge_bot_bid": 0.8, "ge_bot_premium": 3.0, "ge_bot_hourly_cap": 200_000, "coin_drops": 10.0, "avernic_one_in": 200.0, "potion_doses": 4.0,
+            "ge_bot_bid": 0.8, "ge_bot_premium": 3.0, "ge_bot_hourly_cap": 200_000, "coin_drops": 10.0, "avernic_one_in": 200.0, "kiteshield_one_in": 45.0, "potion_doses": 4.0,
             "time_gates": 10.0, "skip_errands": True, "superior_unique_one_in": 1.0, "fog_tokens": 10.0, "bolt_effects": 2.0,
             "dg_xp": 5.0, "dg_tokens": 10.0, "dg_floors_by_level": True,
             # the skilling dials: a skill's own XP rate (Scaling.skillXp), instant or free resources, speeds, bones, pouches
@@ -373,6 +373,8 @@ FUNCS: dict[str, Callable[..., str]] = {
     # an enchanted bolt's chance against a monster (BoltEffect.chance): OSRS's percent, as if rolled bolt_effects times
     "bolt_chance": lambda d, percent: f"{num(round(100 * (1 - (1 - float(percent) / 100) ** d['bolt_effects']), 1))}%",
     "avernic_one_in": lambda d: num(round(1 / rare_chance(d, d["avernic_one_in"]))),
+    # Rise of the Six's chest (RiseOfTheSix.roll): a kiteshield from any of its four rolls
+    "kiteshield_one_in": lambda d: num(round(1 / (1 - (1 - 1 / d["kiteshield_one_in"]) ** 4))),
     "potion_doses": lambda d: num(d["potion_doses"]),
     "time_gates": lambda d: num(d["time_gates"]),
     "skip_errands": lambda d: "on" if d["skip_errands"] else "off",

@@ -40,7 +40,7 @@ def test_defaults_are_the_deployed_worlds(monkeypatch):
     # And every other dial a page can depend on is prod's preset's value by default
     prod = presets[conf.table(c, next(iter(c["worlds"])))["preset"]]["dials"]
     for key in ("slayer_task_size", "slayer_points", "minigame_points", "batch", "drop_multiplier", "drop_cap", "clue_floor",
-                "farming_growth", "respawn", "wait_scale", "coin_drops", "avernic_one_in", "potion_doses", "time_gates"):
+                "farming_growth", "respawn", "wait_scale", "coin_drops", "avernic_one_in", "kiteshield_one_in", "potion_doses", "time_gates"):
         assert world.DEFAULTS[key] == float(prod[key]), key
     assert world.DEFAULTS["skip_errands"] == prod["skip_errands"]
 
@@ -148,6 +148,7 @@ def test_task_points_and_rares_follow_the_worlds_dials():
     assert world.fill("⟦task_points(10)⟧", d) == "400"  # Express pays 40 times the points
     assert world.fill("⟦task_points(10)⟧", {**d, "slayer_points": 1}) == "10"
     assert world.fill("⟦avernic_one_in()⟧", d) == "20"
+    assert [world.fill("⟦kiteshield_one_in()⟧", d | {"kiteshield_one_in": n}) for n in (45.0, 320.0)] == ["12", "80"]
     assert world.fill("⟦task_size(100)⟧", d) == "15"  # 100 x 0.153, at least 5
     assert world.fill("⟦task_size(20)⟧", d) == "5"
     assert world.fill("⟦rare_one_in(200)⟧", {**d, "drop_multiplier": 1}) == "200"

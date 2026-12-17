@@ -418,11 +418,17 @@ class RiseOfTheSixTest {
     /** The chest's rolls are 2013's table: noted stacks of its commons and now and then a kiteshield; no coins, runes or Barrows armour. */
     @Test fun theChestRollsTwoThousandThirteensTable() {
         val commons = setOf(1128, 1514, 1748, 9342, 1392, 452, 218, 2486, 5316, 5303, core.cache.def.impl.ItemDefinition.forId(16528).noteId)
-        val rolls = (1..2000).map { RiseOfTheSix.roll() }
+        fun rolls(n: Int, oneIn: Int) = try {
+            platform.scaling.Preset.apply(com.moandjiezana.toml.Toml().read("[world]\nkiteshield_one_in = $oneIn"))
+            (1..n).map { RiseOfTheSix.roll() }
+        } finally { platform.scaling.Preset.apply(core.game.system.config.ServerConfigParser.tomlData!!) }
+        val rolls = rolls(2000, 45)
         val off = rolls.filter { it.id !in commons && it.id !in RiseOfTheSix.REWARDS }.map { it.id }.distinct()
         Assertions.assertEquals(emptyList<Int>(), off, "every roll is on 2013's table")
         val shields = rolls.count { it.id in RiseOfTheSix.REWARDS }
         Assertions.assertTrue(shields in 15..80, "a kiteshield about one roll in 45 ($shields in 2000)")
+        val rare = rolls(20_000, 320).count { it.id in RiseOfTheSix.REWARDS }
+        Assertions.assertTrue(rare in 30..100, "a kiteshield as rare as the world's dial says ($rare in 20000 at 1 in 320)")
         Assertions.assertTrue(rolls.filter { it.id == 1514 }.all { it.amount in 190..210 }, "magic logs 190-210, noted")
     }
 

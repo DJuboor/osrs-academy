@@ -798,13 +798,13 @@ object RiseOfTheSix {
     }
 
     /**
-     * One roll of the chest, 2013's table (the wiki of 2013-11-21; rarities as weights, common 24 and rare 2): a noted
-     * stack of one of [COMMON], or one of the three kiteshields. Its Barrows amulets are Missing, Presumed Death's
+     * One roll of the chest, 2013's table (the wiki of 2013-11-21): a noted stack of one of [COMMON], or, 1 in the preset's
+     * kiteshield_one_in, one of the three kiteshields. Its Barrows amulets are Missing, Presumed Death's
      * (October 2013), used at the Barrows to skip a brother, which this world lacks: they are left out.
      */
     fun roll(): Item {
         val shields = REWARDS.filter { it > 0 }
-        if (RandomFunction.random(COMMON.size * 24 + shields.size * 2) < shields.size * 2) return Item(shields.random())
+        if (shields.isNotEmpty() && RandomFunction.random(platform.scaling.Preset.long("kiteshield_one_in").toInt()) == 0) return Item(shields.random())
         val (id, lo, hi) = COMMON.random()
         return note(Item(id, RandomFunction.random(lo, hi + 1)))
     }
