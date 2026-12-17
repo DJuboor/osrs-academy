@@ -626,8 +626,8 @@ object DuelMacro {
 
     private fun boost(prayers: List<PrayerType>, skill: Int) = prayers.sumOf { pr -> pr.bonuses.filter { it.skillId == skill }.sumOf { it.bonus } }
     /** 2009scape's attack roll (MeleeSwingHandler and its kin) without stance and set effects. */
-    private fun attackRoll(level: Int, mult: Double, bonus: Int) = (floor(level + mult * level) + 8) * (bonus + 64)
-    private fun maxHit(level: Int, mult: Double, strength: Int) = floor(0.5 + (floor(level + mult * level) + 8) * (strength + 64) / 640.0)
+    internal fun attackRoll(level: Int, mult: Double, bonus: Int) = (floor(level + mult * level) + 8) * (bonus + 64)
+    internal fun maxHit(level: Int, mult: Double, strength: Int) = floor(0.5 + (floor(level + mult * level) + 8) * (strength + 64) / 640.0)
     /** [v]'s defence roll against attack bonus type [type] (0-2 stab, slash, crush, 3 magic, 4 ranged), as it stands. */
     private fun defenceRoll(v: Player, type: Int): Double {
         val d = v.skills.getLevel(Skills.DEFENCE).toDouble()
@@ -636,7 +636,7 @@ object DuelMacro {
         else eff += 8
         return eff * (v.properties.bonuses[type + 5] + 64)
     }
-    private fun chance(a: Double, d: Double) = if (a > d) 1 - (d + 2) / (2 * (a + 1)) else a / (2 * (d + 1))
+    internal fun chance(a: Double, d: Double) = if (a > d) 1 - (d + 2) / (2 * (a + 1)) else a / (2 * (d + 1))
     /** The bonuses [p] would have with [set] put on over what it wears. */
     private fun bonusesWith(p: Player, set: List<Int>): IntArray {
         val w = (0 until 14).mapNotNull { sl -> p.equipment[sl]?.let { sl to it.id } }.toMap().toMutableMap()

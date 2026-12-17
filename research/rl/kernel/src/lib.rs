@@ -3,6 +3,7 @@
 //! the judge: tests/golden holds what its own test (KernelGoldenTest) plays and computes, and tests/golden.rs replays it.
 
 pub mod boss;
+pub mod build;
 pub mod caves;
 pub mod chaos;
 pub mod corp;
