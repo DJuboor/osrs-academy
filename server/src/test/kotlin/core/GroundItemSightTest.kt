@@ -9,8 +9,6 @@ import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.system.config.ServerConfigParser
 import core.game.world.map.Location
-import core.game.world.map.RegionChunk
-import core.game.world.update.ChunkUpdateTracker
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -20,7 +18,7 @@ import platform.scaling.Scaling
 
 /** Each player's client is told of what lies on the ground once he may see it. */
 class GroundItemSightTest {
-    companion object { init { TestUtils.preTestSetup(); RegionChunk.dirtyListener = ChunkUpdateTracker } } // as GameWorld.prompt: a tick's end clears the chunks it flagged
+    companion object { init { TestUtils.preTestSetup() } }
 
     private val field = Location.create(3222, 3260, 0)
 

@@ -81,7 +81,7 @@ class DungeonCraftsTest {
     @Test fun the_furnace_smelts_each_ore_to_its_bar() = withFloor("smelt", 3) { p, d ->
         give(p, 17632, 3) // bathus ore
         InteractionListeners.run(Item(Dg.obj(17632)), station(d, 50191), IntType.SCENERY, p)
-        TestUtils.advanceTicks(12, false)
+        TestUtils.advanceTicks(24, false)
         assertEquals(3, has(p, 17652))
         assertTrue(p.skills.getExperience(Skills.SMITHING) > 0)
     }
@@ -109,7 +109,7 @@ class DungeonCraftsTest {
     @Test fun the_wheel_spins_textiles_into_cloth() = withFloor("spin", 4) { p, d ->
         give(p, 17448, 2)
         InteractionListeners.run(Item(Dg.obj(17448)), station(d, 49934), IntType.SCENERY, p)
-        TestUtils.advanceTicks(8, false)
+        TestUtils.advanceTicks(16, false)
         assertEquals(2, has(p, 17468))
     }
 

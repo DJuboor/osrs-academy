@@ -311,7 +311,7 @@ class RatcatchersTest {
             p.location = Location.create(2847, 5066, 0) // the gates
             Mansion.reached(p, 0)
             Mansion().enter(p)
-            p.walkingQueue.isRunning = false // a test tick moves a walker two tiles, as a runner runs
+            p.walkingQueue.isRunning = true
             var spotted = 0; val log = StringBuilder()
             var last = p.location
             fun tick(): Boolean {
