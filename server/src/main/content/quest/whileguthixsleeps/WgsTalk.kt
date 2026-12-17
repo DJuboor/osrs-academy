@@ -208,7 +208,11 @@ object WgsTalk : WgsHooks {
         Q.FIND_ENTRANCE -> "$CH/Talking to $who"
         Q.INTO_CHASM, Q.CHASM_PUZZLE, Q.TEMPLE, Q.BALANCE -> "$CH/Talking to $who after entering the chasm"
         Q.STONE_OF_JAS -> if (who == "Idria") "RS:The mysterious stone/After defeating the Balance Elemental and searching the mysterious stone/Talking to Idria at this point, after touching the Stone of Jas but interrupting the above conversation" else "$CH/Talking to $who after entering the chasm"
-        Q.DEMONS -> if (who == "Idria") "RS:Finishing up/Speaking to Idria after defeating the tormented demons" else "$CH/Talking to $who before killing the tormented demons"
+        Q.DEMONS -> when {
+            who != "Idria" -> "$CH/Talking to $who before killing the tormented demons"
+            Q.flag(p, "demons-beaten") != 0 -> "RS:Finishing up/Speaking to Idria after defeating the tormented demons"
+            else -> "RS:The mysterious stone/After defeating the Balance Elemental and searching the mysterious stone/Talking to Idria at this point, after touching the Stone of Jas but interrupting the above conversation"
+        }
         Q.RETURN_IDRIA -> if (who == "Idria") "RS:Finishing up/Speaking to Idria back at the White Knights' Castle" else "$CH/Talking to $who before killing the tormented demons"
         else -> if (s >= Q.COMPLETE) when (who) {
             "Idria" -> if (getAttribute(p, Q.XP_CLAIMS, 0) < 4) "RS:Post-quest/Idria/Having not received all the 100,000 XP rewards yet" else "RS:Post-quest/Idria"
@@ -345,7 +349,7 @@ object WgsTalk : WgsHooks {
             text.startsWith("You plant the teleorb on the stranger") -> { removeItem(p, W.TELEORB); Q.setStage(p, Q.SERUM_BROKE) }
             text.startsWith("The cutscene ends") && key(dialogue).contains("after planting a teleorb") -> { Q.setFlag(p, "cutscene-serum"); Q.setStage(p, Q.ENRICHED_SEED) }
             text.startsWith("Thaerisk gives you a snapdragon seed") -> { addItemOrDrop(p, W.SNAPDRAGON_SEED); Q.setFlag(p, "seed-given") }
-            text == "The player is teleported." && key(dialogue).contains("truth serum breaks") -> dialogue.after = { teleport(p, W.PORT_SARIM, core.game.node.entity.player.link.TeleportManager.TeleportType.NORMAL) }
+            text == "The player is teleported." && key(dialogue).contains("truth serum breaks") -> dialogue.after = { teleport(p, W.BETTY_DOORWAY, core.game.node.entity.player.link.TeleportManager.TeleportType.NORMAL) }
             text.startsWith("You give Betty the snapdragon seed") -> { removeItem(p, W.SNAPDRAGON_SEED); Q.setFlag(p, "seed-on-counter"); WgsCastle.show(p) }
             text.startsWith("Thaerisk") && text.contains("gives you") && s == Q.MAKE_SERUM -> {}
             // recruitment

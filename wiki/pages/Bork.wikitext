@@ -44,14 +44,14 @@ From [[Edgeville]] bank into the Chaos Tunnels. The tunnels are full of aggressi
 {| class="wikitable"
 ! Who !! Style !! Max hit !! Blocked by
 |-
-| Bork (every 6 ticks) || Melee || Over 50 || Protect from Melee
+| Bork (every 6 ticks) || Melee || 25 || Protect from Melee
 |-
 | Dagon'hai Elite (every 25 ticks) || Magic || 26 || Protect from Magic
 |-
-| Ork legion, three of them || Melee || 8 || Protect from Melee
+| Ork legion, three to six of them || Melee || 8 || Protect from Melee
 |}
 
-When Bork drops below half his hitpoints he calls three Ork legion (level 70, 100 hitpoints) from the ground; you are held in place while they arrive, and then all three attack you. The Dagon'hai Elite cannot be attacked or damaged; it attacks you for the whole fight and vanishes when Bork dies.
+When Bork drops below three quarters of his hitpoints he calls three to six Ork legion (level 70, 100 hitpoints) from the ground; you are held in place while they arrive, and then they all attack you. The Dagon'hai Elite cannot be attacked or damaged; it attacks you for the whole fight and vanishes when Bork dies.
 
 == Drops worth having ==
 Every kill drops a fixed set, plus a 1 in 5 chance of a roll on his ordinary table (which includes the rare drop table and hard clue scrolls).
