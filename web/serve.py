@@ -64,6 +64,7 @@ Without a proxy the zips are the world's own (/api/client/download/<key>) and th
 from __future__ import annotations
 
 import argparse
+import calendar
 import gzip
 import hashlib
 import html
@@ -625,11 +626,11 @@ class Site:
             return 502, {"error": "Replays unavailable"}
         return 200, {**d, "world": wid}
 
-    def bench_fights(self) -> dict[tuple[str, str], str]:
-        """The Bench's fights kept on the default world: a replay's id by whose bot it is (a board row's name) and its
-        task, the latest of each; none while the world is down."""
+    def bench_fights(self) -> dict[tuple[str, str], tuple[str, float]]:
+        """The Bench's fights kept on the default world: a replay's id and when it was played (ms) by whose bot it is (a
+        board row's name) and its task, the latest of each; none while the world is down."""
         status, d = self.league_replays({"view": "bench"})
-        return {(i["a"], i["arena"]): i["id"] for i in sorted(d["items"], key=lambda i: i["at"])} if status == 200 else {}
+        return {(i["a"], i["arena"]): (i["id"], i["at"]) for i in sorted(d["items"], key=lambda i: i["at"])} if status == 200 else {}
 
     def league_replay(self, q: dict[str, str]) -> tuple[int, bytes]:
         """One kept League replay (the world's /api/league/replay: the fight, and every tick its fighters as the feed drew
@@ -1673,6 +1674,12 @@ def trace_job(x: dict | None) -> str:
     return found[len(found) // 2]["job"] if found else ""
 
 
+def session_start(job: str) -> float:
+    """When a session began (ms), from its name's end (20261216-201232), read as UTC: a fight from before it is another bot's."""
+    m = re.search(r"(\d{8}-\d{6})$", job)
+    return calendar.timegm(time.strptime(m[1], "%Y%m%d-%H%M%S")) * 1000 if m else 0
+
+
 def clock(seconds: float) -> str:
     """Seconds as m:ss."""
     s = round(seconds)
@@ -1732,10 +1739,10 @@ def trace_chart(d: dict) -> dict:
 SPANS = {"think": "Thinking", "write": "Writing", "run": "Running"}  # a session's time, as the chart's key says it
 
 
-def trace_panel(board: dict, model: str, task: str, world: int, fights: dict[tuple[str, str], str]) -> str:
+def trace_panel(board: dict, model: str, task: str, world: int, fights: dict[tuple[str, str], tuple[str, float]]) -> str:
     """The Traces panel (/bench#traces): one session's transcript, chosen by [model] and [task] (the URL's trace= and
     task=). Above, every model on the board for the task as a chip with its rating there, best first (ours and the
-    baseline too, each a link to its fight where one is kept: [fights], a replay's id on [world] by row and task), the
+    baseline too, each a link to its fight where one is kept: [fights], Site.bench_fights' on [world]), the
     selected one outlined, and the Bench's other models (models.json) dashed: not run
     on it. At the left, every task's icon in its group, the selected one outlined. Then the session's measurements over
     its 30 minutes and what filled them (site.js draws both), its steps, cost and minutes, a link that plays the bot it
@@ -1752,7 +1759,7 @@ def trace_panel(board: dict, model: str, task: str, world: int, fights: dict[tup
     r = next((x for x in traced.get(task, []) if x.get("model") == model), None) or next(iter(traced.get(task, [])), None)
     model = r["model"] if r else model
     link = lambda m, t: f'/bench?{urlencode({"trace": m, "task": t})}#traces'  # noqa: E731
-    watch = lambda fight: f'/map?{urlencode({"replay": fight, "world": world})}'  # noqa: E731
+    watch = lambda fight: f'/map?{urlencode({"replay": fight[0], "world": world})}'  # noqa: E731
     on_task = sorted((x for x in lines if rated(x, task) is not None or x.get("kind") != "bench"), key=lambda x: -(rated(x, task) or -1e9))
 
     def chip(x: dict) -> str:
@@ -1785,7 +1792,7 @@ def trace_panel(board: dict, model: str, task: str, world: int, fights: dict[tup
         spent = {k: sum(b - a for kind, a, b in d.get("spans", []) if kind == k) for k in SPANS}
         key = "".join(f'<span class="tr-key {k}">{SPANS[k]} {clock(v)}</span>' for k, v in spent.items() if v)
         play, at = "", "Its trades" if task in trading_tasks() else "Watch its bot"
-        if to := f'/bench/economy?{urlencode({"model": model})}#{task}' if task in trading_tasks() else watch(found) if (found := fights.get((r["name"], task))) else "":
+        if to := f'/bench/economy?{urlencode({"model": model})}#{task}' if task in trading_tasks() else watch(found) if (found := fights.get((r["name"], task))) and found[1] > session_start(d["job"]) else "":
             play = f'<a class="btn tr-watch" href="{e(to)}" title="The bot it handed in, on a public practice seed">▶ {at}</a>'
         main = (f'<div class="tr-side"><span class="dim">{what}</span>'
                 f'<div class="chart tr-chart" data-trace="{e(json.dumps(trace_chart(d)))}" role="img" aria-label="{what} over the session\'s 30 minutes"></div>'

@@ -383,7 +383,7 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     monkeypatch.setattr(serve, "TRACES", tmp_path / "traces")
     monkeypatch.setattr(serve, "MODELS", (tmp_path / "models.json",))
     board = traced_board(tmp_path)
-    panel = serve.trace_panel(board, "", "", 6, {("h@max", "jad"): "bench-1", ("r-u1", "jad"): "bench-2", ("h@max", "corp"): "bench-3"})
+    panel = serve.trace_panel(board, "", "", 6, {("h@max", "jad"): ("bench-1", 1), ("r-u1", "jad"): ("bench-2", 1), ("h@max", "corp"): ("bench-3", 1)})
     # Then with nothing chosen it shows the top-rated traced model on the first task with a trace: Haiku on the Fight Caves
     assert '<span class="dim">Fight Caves · Haiku 5.5 max · dashed: not run</span>' in panel
     # And its chips are the task's models best first with their ratings: the traced one a link, outlined; the rest not;
@@ -414,6 +414,7 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     assert "<b>Measured</b> · rating 813 · practice: 22 won, 2 lost" in panel
     assert ('<div class="tr-row tr-handin"><span class="tr-t">13:42</span><div><b>Handed in</b> · <code>/app/bot.py</code> is in place.'
             ' <span class="dim">bot.py v2</span><details class="tr-more"><summary>Report</summary>It rates 813.</details>') in panel
+    assert serve.session_start("claude-opus-5-5_max-jad-20261216-201232") == 1797451952000
     # And a model without a trace on the task gives way to the top-rated one with
     assert "Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6, {})
 
