@@ -681,8 +681,9 @@ class OldView:
     def __init__(self, space: dict):
         names = {e["name"]: e["columns"] for e in space["observation"] if "columns" in e}
         self.zero: dict[str, list[int]] = {}
-        self.mini = "fight" in names and kind_of(space) in MINI
-        if "fight" in names:
+        duel = "opp_magic_max_hit" in names.get("fight", ())  # the duel engine's fight entry (a cave's is its waves')
+        self.mini = duel and kind_of(space) in MINI
+        if duel:
             self.fight = {c: names["fight"].index(c) for c in ("damage_ratio", "prayed_right", "opp_prayed_right", "opp_hit_confidence", "opp_hit_off_prayer", "opp_pray_correct")}
             self.zero["fight"] = [names["fight"].index("opp_magic_max_hit")]
         if self.mini:

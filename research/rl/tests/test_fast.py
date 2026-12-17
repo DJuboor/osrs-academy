@@ -1535,7 +1535,7 @@ def test_a_staying_act_is_sent_without_its_walk_by_the_trainer_and_the_bench_ali
     walked = u.copy()
     walked[np.ix_(stay, list(WALKS))] = 0
     pol = EntityPolicy.__new__(EntityPolicy)
-    pol.src, pol.device, pol.known, pol.delay, pol.queues, pol.hold = src, "cpu", None, 0, None, None
+    pol.src, pol.device, pol.known, pol.delay, pol.queues, pol.hold, pol.old = src, "cpu", None, 0, None, None, None
     pol.net = type("Drawn", (), {"act": lambda self, x, m: (torch.from_numpy(u), None)})()
     c = for_task(load_contract(), task)
     benched = pol({e["name"]: np.zeros((len(u), *e["shape"]), np.float32) for e in c["observation"]},
@@ -1563,7 +1563,7 @@ def test_the_benchs_player_holds_a_walk_under_way_by_its_rows_ids(task):
     u[:, NAMES.index("goto")] = 2
     seen = []
     pol = EntityPolicy.__new__(EntityPolicy)
-    pol.src, pol.device, pol.known, pol.delay, pol.queues, pol.hold = src, "cpu", None, 0, None, None
+    pol.src, pol.device, pol.known, pol.delay, pol.queues, pol.hold, pol.old = src, "cpu", None, 0, None, None, None
     pol.net = type("Drawn", (), {"act": lambda self, x, m: (seen.append(m.clone()), (torch.from_numpy(u), None))[1]})()
     obs = {e["name"]: np.zeros((2, *e["shape"]), np.float32) for e in c["observation"]}
     mask = {m["name"]: np.ones((2, *m["shape"]), np.int8) for m in c["masks"]}
