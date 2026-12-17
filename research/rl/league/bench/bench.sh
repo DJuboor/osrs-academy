@@ -61,9 +61,9 @@ set -euo pipefail
 R=$1 name=$2 row=$3 override=$4; shift 4
 R=${R/#\~/$HOME}
 L=$R/league B=league/bench
-S=$L/seeds-$(sed -n 's/^version = "\([0-9]*\.[0-9]*\).*/\1/p' $B/pyproject.toml)  # a version's private seeds are its own
 export PATH=$HOME/.local/bin:$PATH
 cd "$R/compile/$name/rl"
+S=$L/seeds-$(sed -n 's/^version = "\([0-9]*\.[0-9]*\).*/\1/p' $B/pyproject.toml)  # a version's private seeds are its own
 export PYTHONPATH=$PWD  # Harbor imports the Bench's own agents by path (rs_rl.benchcodex:CodexOAuth)
 bench=academy-league:bench practice=academy-league:practice
 [ "$row" != pilot ] || { v=$(cut -c1-12 COMMIT); bench=academy-league:pilot-$v practice=academy-league:pilot-practice-$v; }  # a pilot's sessions are one commit's
