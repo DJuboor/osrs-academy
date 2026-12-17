@@ -56,15 +56,10 @@ pub fn max_hit(level: i32, mult: f64, bonus: i32) -> i32 {
 /// can attack in now (melee, ranged, magic), its seven levels, whether it can freeze and whether it can heal another.
 pub const MATES: usize = 3;
 pub const MATE_COLS: usize = 13;
-pub fn mate(styles: [bool; 3], levels: &[i32; 7]) -> [f32; MATE_COLS] {
+pub fn team_mate(styles: [bool; 3], levels: &[i32; 7]) -> [f32; MATE_COLS] {
     let mut out = [0.0; MATE_COLS];
     out[0] = 1.0;
-    for k in 0..3 {
-        out[1 + k] = styles[k] as u8 as f32;
-    }
-    for (k, &v) in levels.iter().enumerate() {
-        out[4 + k] = (v as f64 / 99.0) as f32;
-    }
+    out[1..=MATE].copy_from_slice(&mate(styles, levels));
     out
 }
 

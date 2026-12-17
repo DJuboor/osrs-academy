@@ -20,7 +20,7 @@ class KernelLoadoutGoldenTest {
         private const val ROLLS = 20261217L
         private fun k(stats: String, sets: String, food: String, pots: String, boosts: String = "", ammo: String = "0x0", combo: Int = 2, runes: Int = 0, book: String = "modern", familiar: String = "") =
             "stats=$stats;sets=$sets;items=;food=$food;combo=3144x$combo;pots=$pots;boosts=$boosts;eagle=0;mystic=0;smite=0;ammo=$ammo;runes=$runes;book=$book;" +
-                "quests=LOST_CITY,DEATH_PLATEAU,MONKEY_MADNESS,DESERT_TREASURE,THE_FREMENNIK_ISLES,RECIPE_FOR_DISASTER,THE_FREMENNIK_TRIALS,SUMMERS_END,DRAGON_SLAYER,ANIMAL_MAGNETISM" +
+                "quests=LOST_CITY,DEATH_PLATEAU,MONKEY_MADNESS,DESERT_TREASURE,THE_FREMENNIK_ISLES,RECIPE_FOR_DISASTER,THE_FREMENNIK_TRIALS,SUMMERS_END,DRAGON_SLAYER,ANIMAL_MAGNETISM,HEROES_QUEST" +
                 (if (familiar.isEmpty()) "" else ";familiar=$familiar")
         /** ruby bolts and a ranging potion; dragon claws beside a whip and a steel titan; Verac's set at 43 Prayer with a dragon
          *  mace and a unicorn */
@@ -49,6 +49,9 @@ class KernelLoadoutGoldenTest {
 
     @Test fun theLoadoutsTicksAreTheGoldenFiles() {
         ep.setup()
+        // the familiars' NPCs (a lean world's class scan does not find them, and a pouch summons nothing)
+        content.skill.summoning.PackYakNPC().newInstance(null); content.skill.summoning.UnicornStallionNPC().newInstance(null); content.skill.summoning.SteelTitanNPC().newInstance(null)
+        content.skill.summoning.WarTortoiseNPC().newInstance(null); content.skill.summoning.BunyipNPC().newInstance(null)
         content.item.Defenders.configure() // the avernic defender, as a full world configures it
         content.item.BarrowsEquipmentRegister().newInstance(null) // and Barrows armour's wear
         val out = LinkedHashMap<String, StringBuilder>(); val full = StringBuilder(); val dbg = StringBuilder()

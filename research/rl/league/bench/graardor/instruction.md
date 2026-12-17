@@ -8,8 +8,8 @@ target, pray, boost, drink, eat, move, the familiar, the floor's items).
 ## Your fighter
 
 Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
-of one loadout text. The seed draws the bracket, the same for every bot on it: 1,000,000 coins and a total level of 400;
-10,000,000 coins and a total level of 480; 100,000,000 coins and a total level of 540. Total level is the sum of the
+of one loadout text. The seed draws the bracket, the same for every bot on it: 3,000,000 coins and a total level of 380;
+30,000,000 coins and a total level of 440; 100,000,000 coins and a total level of 500. Total level is the sum of the
 seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic), Hitpoints from 10 and the
 others from 1, each at most 99, and of its familiar's Summoning level; the levels stay as bought. The coins pay for
 every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables the

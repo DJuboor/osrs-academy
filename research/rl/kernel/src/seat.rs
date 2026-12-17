@@ -33,7 +33,7 @@ pub const HOUR: i32 = 2;
 /// the general's five later bosses, hour 4 and bank 2 (before risk); privileged 10 either way
 pub const SEAT_OBS: usize = 234 + TERRAIN + LATE;
 pub const HOUR_OBS: usize = 245 + TERRAIN + LATE;
-/// the view's last two entries, `mates` (a party's: build::mate) and `build` (build::block), which a golden file recorded
+/// the view's last two entries, `mates` (a party's: build::team_mate) and `build` (build::block), which a golden file recorded
 /// before them leaves out
 pub const LATE: usize = crate::build::MATES * crate::build::MATE_COLS + crate::build::COLS;
 pub const PRIV: usize = 10;
@@ -2000,7 +2000,7 @@ impl Episode {
         for (k, i) in others.into_iter().filter(|&i| i != me).take(crate::build::MATES).enumerate() {
             if let Some((styles, levels)) = f.mate(i) {
                 let at = k * crate::build::MATE_COLS;
-                out[at..at + crate::build::MATE_COLS].copy_from_slice(&crate::build::mate(styles, &levels));
+                out[at..at + crate::build::MATE_COLS].copy_from_slice(&crate::build::team_mate(styles, &levels));
             }
         }
         let (styles, levels) = f.arms();

@@ -2977,6 +2977,14 @@ impl crate::seat::Room for Fight {
         crate::seat::Body { max_hp: p.fixed[HP], inv: &mut p.inv, hp: &mut p.hp, summoning: &mut p.summoning, summoning_max: &mut p.summoning_max,
             defence: &mut p.dynamic[DEF], defence_max: p.fixed[DEF] }
     }
+    fn debug(&self) -> String {
+        let p = &self.p;
+        format!("{} p:{}:{}:{}:{}:w{}:spec{} r{} m{} hp{} path{}", self.tick, p.w.moving, p.attacking(), p.c.victim, p.c.next_attack, p.equip[3].id, p.spec_on, self.r.s, self.m.s, p.hp, p.w.has_path())
+            + &self.mobs.iter().map(|m| format!(" {}:{}:{}:{}:{}:{:?}", m.id, m.w.moving, m.c.running, m.c.victim, m.c.next_attack, m.w.at())).collect::<String>()
+            + &self.titan.map_or(String::new(), |t| format!(" titan:{}:{}:{}:{}:{:?}", t.hp, t.c.running, t.c.victim, t.c.next_attack, t.w.at()))
+            + &format!(" q{:?}", (0..self.q.len()).map(|j| self.q.get(j)).collect::<Vec<_>>())
+            + &self.hits.iter().enumerate().filter(|(_, h)| h.live).map(|(i, h)| format!(" h{i}:{}>{}:{}:{}/{}", h.by, h.at, h.est, h.passed, h.delay)).collect::<String>()
+    }
     fn arms(&self) -> ([(f64, i32); 3], [i32; 7]) {
         let (p, kit) = (&self.p, self.kit());
         let up = |k: &usize| self.alive(*k);

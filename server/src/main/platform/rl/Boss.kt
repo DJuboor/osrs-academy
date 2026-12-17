@@ -2309,7 +2309,7 @@ object Boss {
         if (L.seat) out["terrain"] = Terrain.view(p.location, terrainFoe(f, p)?.let { it.location to it.size() }, if (rangedSet(f)) 7 else 0)
         if (L.team) f.g.stage?.let { st -> out["team"] = st.team(f, p); out["hazard"] = st.hazard(f, p) }
         if (L.seat) {
-            val mates = mates(e, f, p).take(BuildView.MATES).flatMap { m -> BuildView.mate(m, sets(m, Env.episode(m.username)?.fight?.kit ?: own(m)).map { it != null }) }
+            val mates = mates(e, f, p).take(BuildView.MATES).flatMap { m -> BuildView.mate(m, sets(m, bring(m)).map { it != null }) }
             out["mates"] = mates + List(BuildView.MATE_COLUMNS.size - mates.size) { 0.0 }
             out[BuildView.ENTRY] = BuildView.of(p, arms(f, p), freeze = false, heal = false)
         }
@@ -2321,6 +2321,9 @@ object Boss {
     private fun mates(e: Episodes.Episode, f: Fight, p: Player): List<Player> = f.g.stage?.mates(f, p)
         ?: if (e.room.isNotEmpty()) e.room.filter { it != e.player }.mapNotNull { Agents.get(it)?.player }
         else if (e.seat) RegionManager.getLocalPlayers(f.start, 32).filter { it !== p && f.chamber.insideBorder(it.location) } else emptyList()
+
+    /** The kit [p] is in the room with: its fight's, its loadout's before its fight has begun, else what it wears and carries. */
+    private fun bring(p: Player): Kit = Env.episode(platform.live.Live.key(p)).let { e -> e?.fight?.kit ?: (e?.params?.get(LOADOUT) as? Duel.Build)?.let(::brought) } ?: own(p)
 
     /** The set [p] would attack with in melee, ranged and magic in [kit]: the main set, else the special's; null for a style it
      *  has no weapon or spell for, or where a piece of the set is gone. */

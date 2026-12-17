@@ -113,6 +113,9 @@ BOOKS = ("modern", "ancient", "lunar")
 # Every quest the kit table's kits and their tiers down name (Ladder.QUESTS): a kit's pieces are all wearable
 QUESTS = ("LOST_CITY", "DEATH_PLATEAU", "MONKEY_MADNESS", "DESERT_TREASURE", "THE_FREMENNIK_ISLES", "RECIPE_FOR_DISASTER",
           "THE_FREMENNIK_TRIALS", "SUMMERS_END", "DRAGON_SLAYER", "ANIMAL_MAGNETISM")
+# and every other quest a piece coins buy asks for (ItemQuestRequirementListener): a team's loadouts have them all done
+ALL_QUESTS = (*QUESTS, "HEROES_QUEST", "LEGENDS_QUEST", "REGICIDE", "ANOTHER_SLICE_OF_HAM", "SHADOW_OF_THE_STORM", "DEATH_TO_THE_DORGESHUUN",
+              "RECRUITMENT_DRIVE", "THE_SLUG_MENACE", "ICTHLARINS_LITTLE_HELPER")
 ITEMS_PATH = pathlib.Path(__file__).with_name("byok_items.json")
 
 
@@ -425,7 +428,7 @@ def sealed(task: str, team: Any, gold: int, levels: int, seats: int) -> list[str
     kits = []
     for i, t in enumerate(team):
         try:
-            k = {**parse(t), "quests": ",".join(QUESTS)}
+            k = {**parse(t), "quests": ",".join(ALL_QUESTS)}
             lv = k["stats"]
             if not all(1 <= x <= FULL[1] for x in lv) or lv[3] < FULL[0]:
                 raise KitError(f"levels are 1 to {FULL[1]}, Hitpoints at least {FULL[0]}")
