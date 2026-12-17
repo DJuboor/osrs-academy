@@ -6497,40 +6497,6 @@
   "answer": "Okay, here's 25 ectotokens. Let's go."
  },
  {
-  "name": "Rowing boat back to Port Phasmatys",
-  "kind": "other",
-  "from": [
-   3793,
-   3560,
-   0
-  ],
-  "to": [
-   3702,
-   3487,
-   0
-  ],
-  "click": {
-   "npc": true,
-   "id": 1705,
-   "x": 3792,
-   "y": 3560,
-   "z": 0,
-   "option": "Talk-to"
-  },
-  "both": false,
-  "ticks": 10,
-  "reqs": [
-   {
-    "item": [
-     552,
-     4250
-    ],
-    "label": "a ghostspeak amulet, worn"
-   }
-  ],
-  "answer": "Yes, let's go back."
- },
- {
   "name": "Pirate Pete's bottle to Braindeath Island",
   "kind": "other",
   "from": [
@@ -13767,7 +13733,100 @@
   },
   "both": false,
   "ticks": 12,
-  "answer": "answer Captain Bentley: \"Yes, please.\" (his Lady Zay on the Lunar Isle side sails back to Pirates' Cove)"
+  "pick": "Yes, please."
+ },
+ {
+  "name": "Lokar Searunner to Rellekka",
+  "kind": "other",
+  "from": [
+   2214,
+   3794,
+   0
+  ],
+  "to": [
+   2621,
+   3687,
+   0
+  ],
+  "click": {
+   "id": 4536,
+   "x": 2213,
+   "y": 3794,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Lunar Diplomacy",
+    "stage": 15
+   }
+  ],
+  "pick": "Yes, please."
+ },
+ {
+  "name": "Lokar Searunner to Pirates' Cove",
+  "kind": "other",
+  "from": [
+   2621,
+   3687,
+   0
+  ],
+  "to": [
+   2213,
+   3794,
+   0
+  ],
+  "click": {
+   "id": 4537,
+   "x": 2621,
+   "y": 3688,
+   "z": 0,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Lunar Diplomacy",
+    "stage": 15
+   }
+  ],
+  "pick": "Yes, please."
+ },
+ {
+  "name": "Captain Bentley to Lunar Isle",
+  "kind": "other",
+  "from": [
+   2221,
+   3796,
+   2
+  ],
+  "to": [
+   2131,
+   3900,
+   2
+  ],
+  "click": {
+   "id": 4540,
+   "x": 2221,
+   "y": 3797,
+   "z": 2,
+   "option": "Talk-to",
+   "npc": true
+  },
+  "both": false,
+  "ticks": 12,
+  "reqs": [
+   {
+    "quest": "Lunar Diplomacy",
+    "stage": 62
+   }
+  ],
+  "pick": "Yes, please."
  },
  {
   "name": "Ropeswing",

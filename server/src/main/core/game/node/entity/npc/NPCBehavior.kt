@@ -114,7 +114,8 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
      * @return whether the attacker should be able to attack this NPC.
      */
     open fun canBeAttackedBy(self: NPC, attacker: Entity, style: CombatStyle, shouldSendMessage: Boolean): Boolean {
-        return !(attacker is Player && !self.definition.hasAction("attack") && !self.definition.hasAction("smash-ice"))
+        // the form this player sees: one whose quest form can be attacked is spawned as a base form without the option
+        return attacker !is Player || listOf(self, self.getShownNPC(attacker)).any { it.definition.hasAction("attack") || it.definition.hasAction("smash-ice") }
     }
 
     /**

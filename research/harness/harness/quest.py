@@ -24,6 +24,7 @@ FULL_PACK = ("not enough space in your inventory", "enough inventory space")  # 
 DEATH_RELOADS = 3  # deaths at one step, each answered by loading the step's saved start, before the step fails
 FIGHT_ROUNDS = 12  # waits of up to 150 ticks each on one fight
 FOE_RADIUS = 8  # how far round the player an opponent the step brought out is looked for
+GAME_QUIET = 25  # looks, two ticks apart, with no control asked for before a game on a panel counts as over
 LOCKED_FORMS = ("familiar-special", "inventory-option")  # acted on in a scene that holds the player still
 
 
@@ -182,6 +183,12 @@ class QuestRun:
             instead = steps.opened_instead(args, str(r["error"]))
             if instead:
                 r = self.s.call(tool, **instead)
+        if tool in ("interact", "use_item") and any("can't reach that" in str(m) for m in r.get("messages") or []):
+            # a door shut between the two, behind which the NPC walks: travel_to opens it on the way to the NPC's own tile
+            near = self.s.call("observe", radius=15).get("nearby") or {}
+            spot = steps.nearest(near.get("npcs") or [], str(args.get("target")))
+            if spot and self.s.call("travel_to", x=spot["x"], y=spot["y"], z=self.s.pos[2], exact=True).get("result") == "arrived":
+                r = self.s.call(tool, **args)
         if "error" in r:
             self.note(f"{tool}: {r['error']}")
         return r
@@ -486,6 +493,8 @@ class QuestRun:
     def attempt(self, helper: dict[str, Any], step: dict[str, Any], plan: steps.Plan, again: bool = False) -> None:
         self.problem = ""
         self.current = (plan.dialogue, step)
+        if steps.is_game(step, self.guide.raw) and step.get("clicks"):  # on its panel already: the action would leave it
+            return self.play(step)
         self.clear(plan, step)
         self.eat()
         self.restock(plan, step)
@@ -513,6 +522,10 @@ class QuestRun:
             if tool == "click":
                 if steps.turns_page(args):  # the book was read to its last page as it opened: a turn past it loses what it asks
                     continue
+                if isinstance(args.get("tile"), list):  # [x, y, z], as the server names one in a game's own copy
+                    args = {**args, "tile": dict(zip("xyz", args["tile"]))}
+                if isinstance(args.get("from"), list):  # a stone is pushed away from where the account stands
+                    self.go(*args["from"], True, plan, step)
                 tile = args.get("tile") if isinstance(args.get("tile"), dict) else args
                 if tile.get("x") is not None and self.s.pos:  # be there before naming what is on the tile
                     self.go(int(tile["x"]), int(tile["y"]), int(tile.get("z", self.s.pos[2])), False, plan, step)
@@ -564,6 +577,23 @@ class QuestRun:
             self.loot(step)
         elif isinstance(r.get("open"), dict) and not self.problem:
             self.talk(r, plan.dialogue, step)
+        if steps.is_game(step, self.guide.raw):
+            self.play(step)
+
+    def play(self, step: dict[str, Any]) -> None:
+        """A game played on its own panel: press what quest_helper names next, until the step is past or nothing more is
+        asked for (the panel opens, and its calls come, some ticks apart)."""
+        quiet = 0
+        while quiet < GAME_QUIET:
+            now = self.helper().get("step") or {}
+            if now.get("id") != step.get("id"):
+                return
+            clicks = now.get("clicks") or []
+            for click in clicks:
+                self.do("press_button", interface=click["interface"], component=click["component"])
+            quiet = 0 if clicks else quiet + 1
+            if not clicks:
+                self.s.call("wait_event", kinds=["dialogue"], maxTicks=2)
 
     # ---- the loop ----
 

@@ -393,9 +393,6 @@ The steps follow the player's actual state: each applies when its condition hold
         "y": 3429,
         "z": 0
       },
-      "action": {
-        "option": "Repair"
-      },
       "items": [
         {
           "item": "Hammer",
@@ -416,7 +413,21 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "178": 0
         }
-      }
+      },
+      "clicks": [
+        {
+          "x": 3502,
+          "y": 3428,
+          "z": 0,
+          "option": "Walk-here"
+        },
+        {
+          "x": 3502,
+          "y": 3429,
+          "z": 0,
+          "option": "Repair"
+        }
+      ]
     },
     {
       "id": "repair3",
@@ -444,9 +455,6 @@ The steps follow the player's actual state: each applies when its condition hold
         "y": 3430,
         "z": 0
       },
-      "action": {
-        "option": "Repair"
-      },
       "items": [
         {
           "item": "Hammer",
@@ -469,7 +477,21 @@ The steps follow the player's actual state: each applies when its condition hold
           "177": 1,
           "178": 1
         }
-      }
+      },
+      "clicks": [
+        {
+          "x": 3502,
+          "y": 3429,
+          "z": 0,
+          "option": "Walk-here"
+        },
+        {
+          "x": 3502,
+          "y": 3430,
+          "z": 0,
+          "option": "Repair"
+        }
+      ]
     },
     {
       "id": "cross",
@@ -499,9 +521,6 @@ The steps follow the player's actual state: each applies when its condition hold
         "y": 3431,
         "z": 0
       },
-      "action": {
-        "option": "Climb down"
-      },
       "note": "Walk-here on the last board first: the tree can only be climbed down from the board beside it.",
       "expect": {
         "area": [
@@ -511,7 +530,21 @@ The steps follow the player's actual state: each applies when its condition hold
           3464,
           0
         ]
-      }
+      },
+      "clicks": [
+        {
+          "x": 3502,
+          "y": 3430,
+          "z": 0,
+          "option": "Walk-here"
+        },
+        {
+          "x": 3502,
+          "y": 3431,
+          "z": 0,
+          "option": "Climb down"
+        }
+      ]
     },
     {
       "id": "curpile",

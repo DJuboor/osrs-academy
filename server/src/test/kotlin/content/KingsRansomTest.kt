@@ -11,6 +11,7 @@ import core.api.setAttribute
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.item.Item
+import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -56,6 +57,20 @@ class KingsRansomTest {
             stage(p, 100)
             p.questRepository.getQuest(Quests.KINGS_RANSOM).updateVarps(p)
             assertEquals(90, getVarbit(p, KingsRansom.VARBIT))
+        }
+    }
+
+    @Test
+    fun the_mansion_window_lets_in_whoever_stands_at_it() {
+        TestUtils.getMockPlayer("ransom-window").use { p ->
+            stage(p, KingsRansom.INVESTIGATE)
+            p.location = Location.create(2748, 3577, 0) // the window's own tile, outside the wall: where a click on it walks to
+            assertTrue(KingsRansomListeners.window(p, "break"))
+            TestUtils.advanceTicks(2, false)
+            assertEquals(Location.create(2747, 3577, 0), p.location)
+            assertTrue(KingsRansomListeners.window(p, "break"))
+            TestUtils.advanceTicks(2, false)
+            assertEquals(Location.create(2749, 3577, 0), p.location)
         }
     }
 

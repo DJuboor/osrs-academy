@@ -143,7 +143,9 @@ object W {
     const val BASE_STAIRS_DOWN = 40900
     const val BASE_STAIRS_UP = 40901
     const val JAIL_GATE = 40904
-    const val BATTERED_DOOR = 40907
+    const val BATTERED_DOOR = 40907     // its library side
+    /** Its corridor side (2098,4398), where a player meets it: what loc 41306 shows, plain and with a rune in the slot. */
+    val BATTERED_DOOR_FRONT = intArrayOf(40906, 40909, 40910, 40911, 40912, 40913)
     val BOOKCASES = intArrayOf(40922, 40923, 40924, 40925, 40926, 40927, 40928)
     const val SPIRAL_UP = 40932
     const val SPIRAL_DOWN = 40933
@@ -172,7 +174,9 @@ object W {
     const val HERB_PATCH = 41016
     const val HERBS_GROWING = 41017
     const val HERBS_READY = 41018
-    const val BETTY_COUNTER = 6235      // guessed: Betty's counter (OSRS HANDSAND_COUNTER_MULTILOC)
+    const val BETTY_COUNTER_SEED = 41354     // her counter (loc 10812 at 3013,3258) with the snapdragon seed on it
+    const val BETTY_COUNTER_ENRICHED = 41355 // and once the seed is enriched
+    val BETTY_DOORWAY: Location = Location.create(3016, 3259, 0)
     const val CARVED_TILE = 40994
     const val CATACOMB_TRAPDOOR = 40996
     const val CATACOMB_LADDER_UP = 41383
@@ -213,8 +217,8 @@ object W {
     val BESIDE_TABLE: Location = Location.create(2519, 3250, 0)
     val BASE_ARRIVAL: Location = Location.create(2036, 4378, 0)
     val DOOR_ROOM: Location = Location.create(2097, 4405, 0)
-    val FIRST_ROOM_STAIRS: Location = Location.create(2004, 4395, 0)
-    val BEFORE_DOOR: Location = Location.create(2069, 4390, 0)
+    val FIRST_ROOM_STAIRS: Location = Location.create(2005, 4400, 0)
+    val BEFORE_DOOR: Location = Location.create(2098, 4399, 0)
     val LIBRARY_IN: Location = Location.create(2069, 4388, 0)
     val STUDY: Location = Location.create(2069, 4375, 1)
     val LIBRARY_STAIRS: Location = Location.create(2069, 4376, 0)
@@ -228,8 +232,7 @@ object W {
     val CELL_INSIDE: Location = Location.create(2989, 3344, 0)
     val CELL_OUTSIDE: Location = Location.create(2988, 3342, 0)
     val DRAYNOR: Location = Location.create(3085, 3247, 0)
-    val PORT_SARIM: Location = Location.create(3012, 3256, 0)
-    val HERB_PATCH_SPOT: Location = Location.create(2962, 3339, 3) // guessed: west side of the castle's top floor
+    val PORT_SARIM: Location = Location.create(3013, 3259, 0)    // in Betty's shop
     val BKF_BASEMENT_TILE: Location = Location.create(1870, 4237, 0)
     val CATACOMBS_ARRIVAL: Location = Location.create(3017, 9921, 1)
     val SILIF_CELL: Location = Location.create(3046, 10038, 2)

@@ -1464,7 +1464,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "loc": "loc/wild-jade-vine",
-        "name": "Horacio's patch",
+        "name": "Horacio's jade vine patch",
         "x": 2638,
         "y": 3314,
         "z": 0

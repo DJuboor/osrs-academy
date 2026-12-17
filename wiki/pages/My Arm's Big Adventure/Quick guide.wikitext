@@ -22,7 +22,8 @@ The steps follow the player's actual state: each applies when its condition hold
     "items": [
       {
         "item": "Bucket",
-        "id": 1925
+        "id": 1925,
+        "count": 3
       },
       {
         "item": "Climbing boots",
@@ -52,7 +53,8 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       {
         "item": "Red hot sauce",
-        "id": 4610
+        "id": 4610,
+        "count": 3
       }
     ]
   },
@@ -228,15 +230,59 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "dung",
-      "text": "Get three buckets of Ugthanki dung: buy red hot sauce from Ali the Kebab seller in Pollnivneach, pour it in the trough by Ali the Camel Man's camels, and use a bucket on the dung a camel leaves. Once per bottle.",
+      "text": "Pour a bottle of red hot sauce in the trough by Ali the Camel Man's camels in Pollnivneach: a moment later a camel leaves a pile of dung. Use a bucket on it. The roof patch takes three buckets, one bottle each.",
       "when": {
         "stage": 22,
-        "varbit": {
-          "2791": [
-            0,
-            2
-          ]
-        }
+        "any": [
+          {
+            "varbit": {
+              "2791": 0
+            },
+            "not": {
+              "has": [
+                {
+                  "item": "Ugthanki dung",
+                  "id": 4601,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          {
+            "varbit": {
+              "2791": 1
+            },
+            "not": {
+              "has": [
+                {
+                  "item": "Ugthanki dung",
+                  "id": 4601,
+                  "count": 2
+                }
+              ]
+            }
+          },
+          {
+            "varbit": {
+              "2791": 2
+            },
+            "not": {
+              "has": [
+                {
+                  "item": "Ugthanki dung",
+                  "id": 4601,
+                  "count": 1
+                }
+              ]
+            }
+          }
+        ],
+        "has": [
+          {
+            "item": "Red hot sauce",
+            "id": 4610
+          }
+        ]
       },
       "target": {
         "loc": "loc/trough",
@@ -248,11 +294,160 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "action": {
         "use": "Red hot sauce"
+      },
+      "items": [
+        {
+          "item": "Red hot sauce",
+          "id": 4610
+        },
+        {
+          "item": "Bucket",
+          "id": 1925
+        }
+      ],
+      "clicks": [
+        {
+          "object": "Dung",
+          "x": 3340,
+          "y": 2964,
+          "z": 0,
+          "use": "Bucket"
+        },
+        {
+          "object": "Dung",
+          "x": 3340,
+          "y": 2964,
+          "z": 0,
+          "use": "Bucket"
+        }
+      ],
+      "repeat": 6,
+      "expect": {
+        "has": [
+          {
+            "item": "Ugthanki dung",
+            "id": 4601,
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "sauce",
+      "text": "Get a bottle of red hot sauce from Ali the Kebab seller in Pollnivneach: one for each bucket of dung still wanted.",
+      "when": {
+        "stage": 22,
+        "any": [
+          {
+            "varbit": {
+              "2791": 0
+            },
+            "not": {
+              "has": [
+                {
+                  "item": "Ugthanki dung",
+                  "id": 4601,
+                  "count": 3
+                }
+              ]
+            }
+          },
+          {
+            "varbit": {
+              "2791": 1
+            },
+            "not": {
+              "has": [
+                {
+                  "item": "Ugthanki dung",
+                  "id": 4601,
+                  "count": 2
+                }
+              ]
+            }
+          },
+          {
+            "varbit": {
+              "2791": 2
+            },
+            "not": {
+              "has": [
+                {
+                  "item": "Ugthanki dung",
+                  "id": 4601,
+                  "count": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/ali-the-kebab-seller",
+        "name": "Ali the Kebab seller",
+        "x": 3352,
+        "y": 2974,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes, thanks.",
+        "Would you sell me that bottle of special kebab sauce?"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Red hot sauce",
+            "id": 4610
+          }
+        ]
+      }
+    },
+    {
+      "id": "treat-dung",
+      "text": "With a spade, use the three buckets of Ugthanki dung on My Arm's soil patch on the roof.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "2791": [
+            0,
+            2
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/soil-patch",
+        "name": "Soil patch",
+        "x": 2830,
+        "y": 3695,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Ugthanki dung"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        },
+        {
+          "item": "Ugthanki dung",
+          "id": 4601,
+          "count": 1
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "2791": 3
+        }
       }
     },
     {
       "id": "treat",
-      "text": "With a spade, use 3 Ugthanki dung and 7 supercompost on My Arm's soil patch on the roof.",
+      "text": "With a spade, use 7 supercompost on My Arm's soil patch on the roof.",
       "when": {
         "stage": 22
       },
@@ -271,11 +466,6 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Spade",
           "id": 952
-        },
-        {
-          "item": "Ugthanki dung",
-          "id": 4601,
-          "count": 3
         },
         {
           "item": "Supercompost",

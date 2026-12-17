@@ -22,6 +22,11 @@ import core.tools.RandomFunction
 class WgsListeners : InteractionListener {
     private val G = "RS:Movario's base"
 
+    override fun defineDestinationOverrides() {
+        // the lens is held up in the shop's doorway, not at the counter
+        setDest(IntType.SCENERY, intArrayOf(W.BETTY_COUNTER_SEED), "use") { _, _ -> W.BETTY_DOORWAY }
+    }
+
     override fun defineListeners() {
         // ---- the quest's own people
         on(intArrayOf(W.IVY, W.THAERISK, W.THAERISK_CASTLE, W.IDRIA, W.IDRIA_CASTLE, W.AKRISAE, W.LAUNDERER, W.SPY_CELL_TALK,
@@ -123,7 +128,8 @@ class WgsListeners : InteractionListener {
         }
 
         // the old battered door: search reads the sign, the right rune unlocks it, a second search finds the trap
-        on(W.BATTERED_DOOR, IntType.SCENERY, "open") { player, _ ->
+        val batteredDoor = intArrayOf(W.BATTERED_DOOR, *W.BATTERED_DOOR_FRONT)
+        on(batteredDoor, IntType.SCENERY, "open") { player, _ ->
             when {
                 Q.stage(player) >= Q.COMPLETE || Q.flag(player, "door-trap") != 0 -> {
                     teleport(player, if (player.location.y >= 4389) W.LIBRARY_IN else W.BEFORE_DOOR)
@@ -140,8 +146,8 @@ class WgsListeners : InteractionListener {
             }
             true
         }
-        on(W.BATTERED_DOOR, IntType.SCENERY, "search") { player, _ -> WgsBase.searchDoor(player); true }
-        onUseWith(IntType.SCENERY, intArrayOf(W.FIRE_RUNE, W.WATER_RUNE, W.AIR_RUNE, W.EARTH_RUNE, W.MIND_RUNE), W.BATTERED_DOOR) { player, used, _ ->
+        on(batteredDoor, IntType.SCENERY, "search") { player, _ -> WgsBase.searchDoor(player); true }
+        onUseWith(IntType.SCENERY, intArrayOf(W.FIRE_RUNE, W.WATER_RUNE, W.AIR_RUNE, W.EARTH_RUNE, W.MIND_RUNE), *batteredDoor) { player, used, _ ->
             WgsBase.runeOnDoor(player, used.id); true
         }
 
@@ -262,8 +268,8 @@ class WgsListeners : InteractionListener {
         }
         onUseWith(IntType.ITEM, W.ENRICHED_SNAPDRAGON, W.TRUTH_SERUM) { player, _, _ -> WgsCastle.mixSerum(player); true }
         // charcoal on papyrus is registered once, by HallowvaleListeners, which asks WgsCastle.sketching first
-        onUseWith(IntType.SCENERY, W.ROSE_LENS, W.BETTY_COUNTER) { player, _, _ -> WgsCastle.lensOnCounter(player); true }
-        on(W.BETTY_COUNTER, IntType.SCENERY, "search") { player, _ -> WgsCastle.takeSeed(player); true }
+        onUseWith(IntType.SCENERY, W.ROSE_LENS, W.BETTY_COUNTER_SEED) { player, _, _ -> WgsCastle.lensOnCounter(player); true }
+        on(W.BETTY_COUNTER_ENRICHED, IntType.SCENERY, "search") { player, _ -> WgsCastle.takeSeed(player); true }
         onUseWith(IntType.SCENERY, W.ENRICHED_SEED, W.HERB_PATCH) { player, _, _ -> WgsCastle.plant(player); true }
         on(W.HERB_PATCH, IntType.SCENERY, "inspect") { player, _ -> sendMessage(player, "A small herb patch, tended by the castle's druid."); true }
         on(W.HERBS_GROWING, IntType.SCENERY, "inspect") { player, _ -> sendMessage(player, "The enriched snapdragon is still growing."); true }

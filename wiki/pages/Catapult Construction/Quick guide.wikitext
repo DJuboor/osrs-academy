@@ -142,8 +142,71 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "make-parts",
+      "text": "With a hammer, a saw, a knife, 10 mahogany planks and 90 mithril nails (or adamantite or rune) in your pack, read the catapult schematics and make the ten mahogany parts.",
+      "when": {
+        "stage": [
+          18,
+          40
+        ],
+        "lacks": [
+          {
+            "item": "Mahogany catapult part",
+            "id": 12597
+          }
+        ]
+      },
+      "action": {
+        "option": "Read",
+        "item": "Catapult schematics"
+      },
+      "items": [
+        {
+          "item": "Catapult schematics",
+          "id": 12593
+        },
+        {
+          "item": "Mahogany plank",
+          "id": 8782,
+          "count": 10
+        },
+        {
+          "item": "Mithril nails",
+          "id": 4822,
+          "count": 90,
+          "alt": [
+            "Adamantite nails",
+            "Rune nails"
+          ]
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Saw",
+          "id": 8794
+        },
+        {
+          "item": "Knife",
+          "id": 946
+        }
+      ],
+      "dialogue": [
+        "Make the repair parts."
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Mahogany catapult part",
+            "id": 12597
+          }
+        ]
+      }
+    },
+    {
       "id": "parts",
-      "text": "With a hammer, a saw, a knife, 10 mahogany planks and 90 mithril nails (or adamantite or rune) in your pack, Read the catapult schematics and choose \"Make the repair parts.\" Then talk to the engineer again and choose \"Can I read the letter?\"",
+      "text": "Talk to the engineer again and choose \"Can I read the letter?\"",
       "when": {
         "stage": [
           18,
@@ -348,6 +411,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "start",
     "hining",
     "engineer",
+    "make-parts",
     "parts",
     "rolad",
     "thaki",

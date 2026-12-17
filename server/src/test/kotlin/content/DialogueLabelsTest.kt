@@ -186,4 +186,32 @@ class DialogueLabelsTest {
         }
         assertEquals(emptyList<String>(), hits, "goto the label: the line above it does not run on into it")
     }
+
+    /**
+     * The player asks something and the talk ends there, right above a label something else leads to: the answer is most
+     * likely under that label. (Cut short there, My Arm never hands over the farming manual.) The ones that do end on the
+     * question, by file and the label below:
+     */
+    private val endsOnAQuestion = setOf(
+        "AsAFirstResortDialogues.kt after", "AsAFirstResortDialogues.kt light_it", "AsAFirstResortDialogues.kt none",
+        "AsAFirstResortDialogues.kt random6", "AsAFirstResortDialogues.kt without_talking", "ColdWarDialogues.kt lumb_where",
+        "ForgettableTaleScript.kt blocked", "RfdCookDialogue.kt other_quest",
+        "SmokingKillsDialogues.kt teach", "TowerOfLifeDialogues.kt again", "UndergroundPassDialogues.kt mad",
+        "UndergroundPassDialogues.kt robed2", "WatchtowerDialogues.kt relic",
+    )
+
+    @Test fun no_question_of_the_players_goes_unanswered_above_a_label() {
+        val asks = Regex("""^playerl?\s*\(.*\?"\s*\)$""")
+        val hits = ArrayList<String>()
+        File("src/main/content").walkTopDown().filter { it.extension == "kt" }.forEach { f ->
+            val text = f.readText()
+            if ("DialogueLabeller" !in text) return@forEach
+            var above = ""
+            text.lines().map { it.trim() }.filterNot { it.isEmpty() || it.startsWith("//") || it.startsWith("*") || it.startsWith("/*") }.forEach { l ->
+                if (l.startsWith("label(\"") && asks.matches(above)) hits += "${f.name} ${lit.find(l)!!.groupValues[1]}"
+                above = l
+            }
+        }
+        assertEquals(endsOnAQuestion, hits.toSet(), "goto the label that answers; or, where the talk does end on the question, list it")
+    }
 }

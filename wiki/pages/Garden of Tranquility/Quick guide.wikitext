@@ -47,7 +47,8 @@
       {
         "item": "Plant cure",
         "id": 6036,
-        "count": 2
+        "count": 8,
+        "note": "a crop can sicken more than once"
       },
       {
         "item": "Marigold seed",

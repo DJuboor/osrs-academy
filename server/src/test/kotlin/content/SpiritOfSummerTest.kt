@@ -114,4 +114,17 @@ class SpiritOfSummerTest {
             assertTrue(p.skills.getExperience(Skills.CONSTRUCTION) >= 7500.0)
         }
     }
+
+    @Test
+    fun the_farms_people_are_there_when_the_screen_fades_back_in() {
+        TestUtils.getMockPlayer("sos-farm").use { p ->
+            stage(p, SpiritOfSummer.RINGS)
+            SpiritFarm.enter(p)
+            TestUtils.advanceTicks(10, false)
+            val farm = SpiritFarm.current(p)
+            assertTrue(farm != null && SpiritFarm.inside(p), "in the farm")
+            assertTrue(farm!!.girl!!.isActive && farm.erik!!.isActive && farm.rings.all { it.isActive }, "its people")
+            SpiritFarm.leave(p)
+        }
+    }
 }

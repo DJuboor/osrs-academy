@@ -140,7 +140,141 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 10
-      }
+      },
+      "route": [
+        {
+          "text": "Take off your weapon.",
+          "action": {
+            "item": "Rune scimitar",
+            "option": "Remove"
+          },
+          "done": {
+            "not": {
+              "worn": [
+                {
+                  "item": "Rune scimitar"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Take off your shield.",
+          "action": {
+            "item": "Rune kiteshield",
+            "option": "Remove"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "worn": [
+                    {
+                      "item": "Rune scimitar"
+                    }
+                  ]
+                },
+                {
+                  "worn": [
+                    {
+                      "item": "Rune kiteshield"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Take off your amulet.",
+          "action": {
+            "item": "Amulet of power",
+            "option": "Remove"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "worn": [
+                    {
+                      "item": "Rune scimitar"
+                    }
+                  ]
+                },
+                {
+                  "worn": [
+                    {
+                      "item": "Rune kiteshield"
+                    }
+                  ]
+                },
+                {
+                  "worn": [
+                    {
+                      "item": "Amulet of power"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Wear the six pieces of the mourner outfit and nothing else (no weapon, amulet or ring) and open the door of the mourner headquarters in the north-east of West Ardougne.",
+          "target": {
+            "name": "Door",
+            "x": 2551,
+            "y": 3320,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2542,
+                  3321,
+                  2555,
+                  3327,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2030,
+                  4625,
+                  2050,
+                  4655,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor in the north-west corner of the headquarters to go down to the basement.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2542,
+            "y": 3327,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "area": [
+              2030,
+              4625,
+              2050,
+              4655,
+              0
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "dig-team",
