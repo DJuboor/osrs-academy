@@ -55,6 +55,7 @@ object TestUtils {
         p.playerFlags.lastSceneGraph = p.location ?: ServerConstants.HOME_LOCATION
         Repository.addPlayer(p)
         p.details.rights = rights
+        if (ClientView.sweeping && !isBot) ClientView.watch(p)
         return p
     }
 
@@ -121,6 +122,7 @@ object TestUtils {
         log(this::class.java, Log.FINE,  "Advancing ticks by $amount.")
         for(i in 0 until amount) {
             GameWorld.majorUpdateWorker.handleTickActions(skipPulseUpdates)
+            ClientView.checkAll()
         }
     }
 
@@ -167,20 +169,25 @@ class MockPlayer(name: String, val isBot: Boolean) : Player(PlayerDetails(name))
     }
 
     override fun close() {
+        ClientView.unwatch(this)
         Repository.removePlayer(this)
         UpdateSequence.renderablePlayers.remove(this)
         finishClear()
     }
 
     override fun setLocation(location: Location) {
-        if (renders) { super.setLocation(location); return }
+        if (renders && !(ClientView.sweeping && ClientView.setByTest())) { super.setLocation(location); return }
         // as RegionManager.move does for a real player: out of the chunk it leaves (else a copy it left never sleeps)
         this.location?.let { old -> if (old.chunk !== location.chunk) { old.chunk.players.removeIf { it === this }; RegionManager.playersChanged(old) } }
         super.setLocation(location)
         if (location.chunk.players.none { it === this }) location.chunk.addPlayer(this)
         RegionManager.playersChanged(location)
         location.region.flagActive()
-        this.playerFlags.lastSceneGraph = location
+        if (renders) { // a sweep's: the client is told as a teleport tells it
+            properties.isTeleporting = true
+            val scene = playerFlags.lastSceneGraph
+            if (scene == null || kotlin.math.abs(scene.regionX - location.regionX) >= 4 || kotlin.math.abs(scene.regionY - location.regionY) >= 4) playerFlags.isUpdateSceneGraph = true
+        } else this.playerFlags.lastSceneGraph = location
         zoneMonitor.updateLocation(walkingQueue.footPrint)
     }
 
@@ -210,6 +217,7 @@ class MockPlayer(name: String, val isBot: Boolean) : Player(PlayerDetails(name))
         configureBasicProperties()
         parse.parseData()
         init()
+        if (ClientView.sweeping && !isBot) ClientView.watch(this)
     }
 
     override fun debug(string: String?) {
