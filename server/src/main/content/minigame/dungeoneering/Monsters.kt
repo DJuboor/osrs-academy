@@ -116,6 +116,12 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         val spot = DungeonDrops.spot(at, killer)
         for ((id, n) in drops) DungeonDrops.place(id, n, spot)
     }
+
+    companion object {
+        /** Whether [victim], hit by [attacker], fights back: not at a floor's monster it could not attack from where it stands, or it walks at the wall for it. */
+        @JvmStatic fun foughtBack(victim: Entity, attacker: Entity?): Boolean =
+            attacker !is DungeonMonster || attacker.isAttackable(victim, victim.getSwingHandler(false).type, false)
+    }
 }
 
 /**

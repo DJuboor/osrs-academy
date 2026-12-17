@@ -65,4 +65,24 @@ class DungeonPlayTest {
             assertTrue(npc.properties.combatPulse.isAttacking, "driven off it, it fights back")
         }
     }
+
+    @Test fun a_hit_from_beyond_a_door_starts_no_fight_back() = with("beyond", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { (p), d ->
+        val room = d.layout.rooms.first { d.layout.role[it] == RoomRole.NORMAL && d.layout.parent[it] == d.layout.start }
+        val side = Side.values().first { d.layout.neighbour(d.layout.start, it) == room }
+        d.open(room)
+        d.guards[room].orEmpty().forEach { it.clear() }
+        val m = DungeonMonster(Monsters.pick("Giant rat", 5)!!, d.front(room, side.opposite), d, room).also { it.init() }
+        p.properties.isRetaliating = true
+        p.properties.teleportLocation = d.front(d.layout.start, side); TestUtils.advanceTicks(1, false)
+        val stood = p.location
+        p.onImpact(m, BattleState(m, p))
+        assertFalse(p.properties.combatPulse.isAttacking, "a monster beyond the door set the player walking at the wall")
+        TestUtils.advanceTicks(3, false)
+        assertEquals(stood, p.location)
+        p.properties.teleportLocation = d.map.tile(room, 8, 8); TestUtils.advanceTicks(1, false)
+        p.properties.combatPulse.stop()
+        p.onImpact(m, BattleState(m, p))
+        assertTrue(p.properties.combatPulse.isAttacking, "in its room it is fought back")
+        m.clear()
+    }
 }
