@@ -49,7 +49,6 @@ object Skrach {
     val FELDIP_LANDING = Location(2655, 2965, 0)
     val KARAMJA_LANDING = Location(2756, 3081, 0)
     val ARROW_TREE = ZoneBorders(2756, 3076, 2768, 3087)  // a fire within this of the tree with the arrow in it counts
-    val RANTZ_COAST = Location(2659, 2962, 0)             // Rantz by the dead tree at the watery place
     val JUBBLY_HUNT = ZoneBorders(2600, 2920, 2680, 2980)  // south of Rantz's cave, where a balloon toad draws a Jubbly
 
     const val JUBBLY_COOK_LEVEL = 41
