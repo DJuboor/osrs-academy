@@ -108,15 +108,18 @@ def references(task: str, reference: pathlib.Path | None, runs: pathlib.Path | N
     return out
 
 
-def cache_key(panel: pathlib.Path, seeds_path: pathlib.Path, extra: list[g.Player]) -> str:
-    """Everything that decides the panel's own games: the panel's files, the checkpoints, the seeds, the grader and the
-    kernel."""
+def cache_key(task: str, panel: pathlib.Path, seeds_path: pathlib.Path, extra: list[g.Player]) -> str:
+    """Everything that decides the panel's own games: the panel's files, the checkpoints, the seeds, the grader, the view
+    and the kernel, and with them an own-kit duel's kit rules and prices or a trading task's market."""
+    from . import trading
     from .kernel import CRATE
     here = pathlib.Path(__file__).resolve().parent
     libs = sorted(here.glob("librs_kernel.*")) or sorted((CRATE / "target" / "release").glob("librs_kernel.*"))
     h = hashlib.sha256()
     for f in [*sorted(p for p in panel.rglob("*") if p.is_file() and "__pycache__" not in p.parts), seeds_path,
-              here / "grade.py", here / "botrun.py", here / "kernel.py", here / "unified.py", *libs]:
+              *(here / f for f in ("grade.py", "botrun.py", "botview.py", "kernel.py", "unified.py")), *libs,
+              *(here / f for f in ("byok.py", "byok_items.json") if task == "duel-byok"),
+              *(here / f for f in ("market.py", "market_items.json", "trading.py") if task in trading.TASKS)]:
         h.update(f.read_bytes())
     for p in extra:
         h.update(p.name.encode() + p.checkpoint.read_bytes())
@@ -307,7 +310,7 @@ def serve(task: str, path: pathlib.Path, panel: pathlib.Path, practice: pathlib.
     if g.seeds_of(seeds_path)[0].get("task") != task:
         raise SystemExit(f"academy serve: {seeds_path} holds another task's seeds than {task}'s")
     extra = references(task, reference, runs)
-    svc = Service(task, panel, practice, slots, cache / f"{task}-{cache_key(panel, seeds_path, extra)}.json", extra, n_slots, threads, user)
+    svc = Service(task, panel, practice, slots, cache / f"{task}-{cache_key(task, panel, seeds_path, extra)}.json", extra, n_slots, threads, user)
     path.unlink(missing_ok=True)
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     srv.bind(str(path))
