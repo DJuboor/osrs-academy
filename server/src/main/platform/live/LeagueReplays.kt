@@ -37,8 +37,9 @@ import java.util.zip.GZIPOutputStream
  *   GET /api/league/replay?id=<id>: the replay's body (the match, `league` (source, arena, sides) and `frames`:
  *     {t, e: [players], n: [NPCs], k: {name: kit}}), 404 for anything not a kept League replay. A scene's frames keep only
  *     what changed: a player's look on the tick it first stands there or changes, a seat's kit whole on its first tick
- *     and after that only its parts that changed, a dungeon's wave (w) and the Inferno's rocky supports (r) when they
- *     changed (the viewer carries each forward).
+ *     and after that only its parts that changed, a team game's score (s), a dungeon's wave (w) and the Inferno's rocky
+ *     supports (r) when they changed (the viewer carries each forward). `target` is whom an entity fights, `face` whom
+ *     it turns to while it fights no one.
  */
 object LeagueReplays {
     @Volatile internal var root = File("data/logs/live/league")
@@ -354,13 +355,20 @@ object LeagueReplays {
             "speed" to p.speed, "angle" to p.angle, "distance" to p.distance)
     }
 
-    /** A Castle Wars run's score by team (Saradomin's first) on the tick it changed, else null. */
-    private fun score(s: Scene): Map<String, Int>? {
-        if (s.meta["task"] != "castle-wars") return null
-        // a graded fight played back (platform.rl.Playback): the record's score, not the world's game's
-        val now = platform.rl.Playback.score(s.seats) ?: if (!content.minigame.castlewars.CastleWarsGame.running) return null else
-            content.minigame.castlewars.CastleWarsTeam.values().associate { it.teamName to content.minigame.castlewars.CastleWarsGame.score.getValue(it) }
-        return now.takeIf { it != s.score }?.also { s.score = it }
+    /** A team game's score by team on the tick it changed, else null: Castle Wars' (Saradomin's first), Stealing Creation's
+     *  (blue's first). */
+    private fun score(s: Scene, seated: List<Player>): Map<String, Int>? {
+        val now = when (s.meta["task"]) {
+            // a graded fight played back (platform.rl.Playback): the record's score, not the world's game's
+            "castle-wars" -> platform.rl.Playback.score(s.seats) ?: if (!content.minigame.castlewars.CastleWarsGame.running) null else
+                content.minigame.castlewars.CastleWarsTeam.values().associate { it.teamName to content.minigame.castlewars.CastleWarsGame.score.getValue(it) }
+            // a record played back keeps no score of it, and the world's game under it plays none
+            "stealing-creation" -> if (platform.rl.Playback.plays(s.seats)) null else content.minigame.stealingcreation.StealingCreationGame.of(seated[0])?.let { g ->
+                content.minigame.stealingcreation.StealingCreationGame.Team.values().associate { it.label to g.teamScore(it) }
+            }
+            else -> null
+        }
+        return now?.takeIf { it != s.score }?.also { s.score = it }
     }
 
     /** A Castle Wars run's standards by team (Saradomin's first) on the tick one changed, else null: each on its stand
@@ -488,11 +496,11 @@ object LeagueReplays {
                 (m["toX"] as? Int)?.let { "toX" to it + to.first }, (m["toY"] as? Int)?.let { "toY" to it + to.second })
         }
         fun look(m: Map<String, Any?>): Map<String, Any?> = if ("look" in m && s.looks.put(m["n"].toString(), m["look"]) == m["look"]) m - "look" else m
-        keep(s, mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { look(home(Feed.frame(it))) }, "n" to npcs.map { home(npc(it)) },
+        keep(s, mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { look(home(Feed.frame(it) + facing(it))) }, "n" to npcs.map { home(npc(it)) },
             // a shot that starts or lands near a seat: a big boss's leave its middle, past the scene's edge (Zuk's)
             "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) ||
                 p["toX"] != null && near(it.location, core.game.world.map.Location.create(p["toX"] as Int, p["toY"] as Int, p["z"] as Int)) } }.map(::home).ifEmpty { null },
-            "k" to kits.ifEmpty { null }, "s" to score(s), "f" to standards(s), "m" to mouths(s), "w" to wave(s, seated), "r" to supports(s, seated)))
+            "k" to kits.ifEmpty { null }, "s" to score(s, seated), "f" to standards(s), "m" to mouths(s), "w" to wave(s, seated), "r" to supports(s, seated)))
         val foe = s.meta["opponent"]?.toString()
         if (s.stopAt == Int.MAX_VALUE && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))
             s.stopAt = s.count + FALL
@@ -538,7 +546,18 @@ object LeagueReplays {
     /** An NPC as a replay keeps it: the feed's row, which way it faces and whom it fights. */
     private fun npc(n: core.game.node.entity.npc.NPC): Map<String, Any?> = Feed.npc(n) + listOfNotNull(
         n.direction?.let { "dir" to it.name.lowercase() },
-        n.properties.combatPulse.getVictim()?.let { "target" to if (it is Player) Live.key(it) else "#${it.index}" })
+        n.properties.combatPulse.getVictim()?.let { "target" to if (it is Player) Live.key(it) else "#${it.index}" }) + facing(n)
+
+    /** Whom [e] faces as a client is told, where it fights no one by the combat pulse: a boss run by its own tick (the
+     *  Kalphite King) turns to his target himself. */
+    private fun facing(e: core.game.node.entity.Entity): Map<String, Any?> {
+        if (e.properties.combatPulse.getVictim() != null || !e.updateMasks.hasSynced()) return emptyMap()
+        return when (val f = e.updateMasks.academySynced(core.game.world.update.flag.EntityFlag.FaceEntity)) {
+            is Player -> mapOf("face" to Live.key(f))
+            is core.game.node.entity.npc.NPC -> mapOf("face" to "#${f.index}")
+            else -> emptyMap()
+        }
+    }
 
     /** [id]'s run told it is over: its scene keeps [FALL] ticks more at most (the hit that ended it lands, the death
      *  plays), then [finish]. The ticks it still has to keep, or null for no such recording. On the game thread. */
@@ -681,7 +700,7 @@ object LeagueReplays {
                 } else out["items"] = tour.sortedByDescending { at(it) }.take(50).map { item(it, it["round"]?.toString() ?: "") }
             }
             "bench" -> out["items"] = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"], it["note"]) }.values
-                .map { g -> g.maxByOrNull { at(it) }!! }.sortedWith(compareBy({ BENCH.indexOf(it["arena"]) }, { it["a"].toString() }))
+                .map { g -> g.maxByOrNull { at(it) }!! }.sortedWith(compareBy({ BENCH.indexOf(it["arena"]) }, { it["a"] == "baseline" }, { it["a"].toString() })) // a task's link opens its first
                 .map { item(it, benchWhy(it)) }
             "bot" -> {
                 val k = name?.trim()?.lowercase() ?: return out + ("error" to "name: a bot's name")

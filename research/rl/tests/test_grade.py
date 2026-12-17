@@ -208,16 +208,11 @@ def test_a_reference_checkpoint_that_does_not_load_is_failed_with_the_reason(tmp
 
 
 
-@pytest.mark.parametrize("task", sorted(g.FAMILIARS))
-def test_a_checkpoints_boss_trips_bring_the_familiar_its_panels_baseline_brings(task):
-    # Given the task's panel baseline (the hand-written bot every boss task's rating is held to)
-    bot = g.load_bot(pathlib.Path(__file__).resolve().parents[1] / "league" / "bench" / task / "tests" / "panel" / "baseline.py")
-    # When a checkpoint plays the task, its familiar the one the trip brings
-    got = g.familiar_of(task, g.Policy("rl", "missing.pt", task, device="cpu"))
-    # Then it is the baseline's (none where the baseline brings none)
-    assert got == g.familiar_of(task, g.Local("baseline", bot, Schema(task)))
+@pytest.mark.parametrize("task, familiar", [("graardor", "yak"), ("zilyana", "yak"), ("corp", "unicorn"), ("kalphite-king", "none"), ("rise-of-the-six", "none")])
+def test_a_checkpoints_boss_trips_bring_its_own_familiar_where_the_task_allows_it(task, familiar):
+    assert g.familiar_of(task, g.Policy("rl", "missing.pt", task, device="cpu")) == familiar
 
-CHECKPOINT = pathlib.Path("/runs/r39-v20-s1/checkpoints/u00050.pt")  # the served model, where the host mounts its runs
+CHECKPOINT = pathlib.Path("/runs/r39-v22-s1/checkpoints/u00168.pt")  # the served model, where the host mounts its runs
 
 
 @kernel

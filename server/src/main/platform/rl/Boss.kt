@@ -2053,7 +2053,7 @@ object Boss {
         val gone = one && f.leaving
         f.leaving = false
         info["ticks"] = e.ticks
-        val share = dealtBoss.toDouble() / f.g.whole
+        val share = dealtBoss.toDouble() / whole(f)
         // boss_hour: the hour's ticks a leave or a death spends outside the fight, and those a death with no kit or spare
         // left takes from it, priced at the kills they could have been ([HOUR_TICK]: charged when they are spent, so a
         // discounted return still sees what a leave costs)
@@ -2161,9 +2161,12 @@ object Boss {
         return listOf(max(0.0, 1.0 - e.ticks.toDouble() / HOUR), f.kitsLeft.toDouble() / max(1, l.kits), f.trips / 10.0, (l.out + l.bank + l.inbound) / 1000.0)
     }
 
+    /** The hitpoints of [f]'s whole kill: a staged fight's are its players' attack speed's. */
+    private fun whole(f: Fight): Int = f.g.stage?.whole(f) ?: f.g.whole
+
     /** The share of the kill's hitpoints still to take off: the boss's and its forms still to come, or the kings' not yet down. */
     private fun remaining(f: Fight): Double =
-        if (f.g.stage != null) (0 until f.g.kings).sumOf { f.hp[it] }.toDouble() / f.g.whole
+        if (f.g.stage != null) (0 until f.g.kings).sumOf { f.hp[it] }.toDouble() / whole(f)
         else if (f.g.kings > 1) (0 until f.g.kings).sumOf { if (f.downed[it]) 0 else f.hp[it] }.toDouble() / f.g.whole
         else (f.hp[0] + f.g.hp.toDouble() * (f.g.forms.size - 1 - f.form)) / f.g.whole
 

@@ -657,7 +657,7 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       },
       "target": {
-        "name": "Donovan",
+        "name": "Donovan the Family Handyman",
         "x": 1821,
         "y": 4271,
         "z": 0,
@@ -693,6 +693,41 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
+      "id": "verdict",
+      "text": "All four pieces of evidence are in doubt: talk to the judge for the verdict.",
+      "when": {
+        "stage": 30,
+        "area": [
+          1810,
+          4262,
+          1830,
+          4280
+        ],
+        "varbit": {
+          "3900": 1,
+          "3912": 1,
+          "3913": 1,
+          "3915": 1
+        }
+      },
+      "target": {
+        "name": "Court judge",
+        "x": 1819,
+        "y": 4275,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "stage": [
+          35,
+          100
+        ]
+      }
+    },
+    {
       "id": "anna-cell",
       "text": "Leave the court by the gate and talk to Anna in her cell.",
       "when": {
@@ -709,7 +744,33 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 40
-      }
+      },
+      "route": [
+        {
+          "text": "Leave the court by its gate.",
+          "target": {
+            "name": "Gate",
+            "x": 1819,
+            "y": 4267,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1808,
+                4250,
+                1830,
+                4280,
+                0
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "statue",
@@ -786,8 +847,44 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "clip",
+      "text": "Cast Telekinetic Grab on the guard combing his hair outside the cell: you get a hair clip. A lockpick does as well.",
+      "when": {
+        "stage": [
+          55,
+          60
+        ],
+        "lacks": [
+          {
+            "item": "Hair clip",
+            "id": 11682
+          }
+        ]
+      },
+      "target": {
+        "name": "Guard",
+        "x": 1906,
+        "y": 4270,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "spell": "Telekinetic Grab"
+      },
+      "items": [
+        {
+          "item": "Law rune",
+          "id": 563
+        },
+        {
+          "item": "Air rune",
+          "id": 556
+        }
+      ]
+    },
+    {
       "id": "lock",
-      "text": "Cast Telekinetic Grab on the guard combing his hair outside the cell for a hair clip, then open the cell door and pick the lock: select each tumbler, set its height, Try Lock. Green means that tumbler is right; raise the others by one and try again.",
+      "text": "Open the cell door and pick the lock: select each tumbler, set its height, Try Lock. Green means that tumbler is right; raise the others by one and try again.",
       "when": {
         "stage": [
           55,
@@ -803,10 +900,11 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Open"
       },
-      "note": "The guard is at 1906,4270. A lockpick works in place of the hair clip. The quest_helper answer is in varbits 3894 to 3897.",
       "expect": {
         "stage": 65
-      }
+      },
+      "puzzle": "kings-ransom-lock",
+      "repeat": 4
     },
     {
       "id": "grail",
@@ -826,7 +924,38 @@ The steps follow the player's actual state: each applies when its condition hold
       "note": "A wrong box throws you out near Ardougne: search the statue at Camelot (or open Keep Le Faye's door) to return to the cell, whose door stays open.",
       "expect": {
         "stage": 70
-      }
+      },
+      "clicks": [
+        {
+          "interface": 390,
+          "component": 14
+        }
+      ],
+      "route": [
+        {
+          "text": "Climb the ladder at the west end of the corridor.",
+          "target": {
+            "name": "Ladder",
+            "x": 1887,
+            "y": 4269,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1880,
+                4255,
+                1918,
+                4285
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "cromperty",
@@ -845,11 +974,195 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 75
+      },
+      "route": [
+        {
+          "text": "Leave the keep by its east doors on the ground floor.",
+          "target": {
+            "name": "Large door",
+            "x": 1702,
+            "y": 4256,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1678,
+                4245,
+                1705,
+                4279
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fortress",
+      "text": "Enter the Black Knights' Fortress in a bronze med helm and an iron chainbody, and bring the black armour to change into.",
+      "when": {
+        "stage": 75,
+        "not": {
+          "any": [
+            {
+              "area": [
+                3008,
+                3515,
+                3030,
+                3521,
+                0
+              ]
+            },
+            {
+              "area": [
+                1856,
+                4224,
+                1919,
+                4287,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/sturdy-door",
+        "name": "Sturdy door",
+        "x": 3016,
+        "y": 3514,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Bronze med helm",
+          "id": 1139,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Iron chainbody",
+          "id": 1101,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "area": [
+          3008,
+          3515,
+          3030,
+          3521,
+          0
+        ]
+      }
+    },
+    {
+      "id": "secret-wall",
+      "text": "Change into a black full helm, platebody and platelegs, then push the wall north of the door.",
+      "when": {
+        "stage": 75,
+        "area": [
+          3008,
+          3515,
+          3030,
+          3521,
+          0
+        ],
+        "not": {
+          "area": [
+            3013,
+            3517,
+            3016,
+            3521,
+            0
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/wall-push",
+        "name": "Wall",
+        "x": 3016,
+        "y": 3517,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Push"
+      },
+      "items": [
+        {
+          "item": "Black full helm",
+          "id": 1165,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "area": [
+          3013,
+          3517,
+          3016,
+          3521,
+          0
+        ]
+      }
+    },
+    {
+      "id": "fortress-ladder",
+      "text": "Climb down the ladder behind the wall.",
+      "when": {
+        "stage": 75,
+        "area": [
+          3013,
+          3517,
+          3016,
+          3521,
+          0
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3016,
+        "y": 3519,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "area": [
+          1856,
+          4224,
+          1919,
+          4287,
+          0
+        ]
       }
     },
     {
       "id": "free",
-      "text": "Enter the Black Knights' Fortress wearing a bronze med helm and iron chainbody, change into black full helm, platebody and platelegs, push the wall north of the door, climb down the ladder and free King Arthur's statue.",
+      "text": "Free King Arthur: the scroll, the Holy Grail and granite in your pack.",
       "when": {
         "stage": 75
       },
@@ -874,32 +1187,8 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Granite (500g)",
           "id": 6979
-        },
-        {
-          "item": "Bronze med helm",
-          "id": 1139
-        },
-        {
-          "item": "Iron chainbody",
-          "id": 1101
-        },
-        {
-          "item": "Black full helm",
-          "id": 1165,
-          "consumed": false
-        },
-        {
-          "item": "Black platebody",
-          "id": 1125,
-          "consumed": false
-        },
-        {
-          "item": "Black platelegs",
-          "id": 1077,
-          "consumed": false
         }
       ],
-      "note": "The fortress door is at 3016,3514, the wall at 3016,3517, the ladder at 3016,3519.",
       "expect": {
         "stage": 80
       }
@@ -950,7 +1239,33 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 100
-      }
+      },
+      "route": [
+        {
+          "text": "Climb the ladder out of the basement.",
+          "target": {
+            "loc": "loc/ladder",
+            "name": "Ladder",
+            "x": 1867,
+            "y": 4244,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                1856,
+                4224,
+                1919,
+                4287,
+                0
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "order": [
@@ -971,13 +1286,18 @@ The steps follow the player's actual state: each applies when its condition hold
     "ask-maid",
     "call-handyman",
     "ask-handyman",
+    "verdict",
     "anna-cell",
     "statue",
     "merlin",
     "vent",
+    "clip",
     "lock",
     "grail",
     "cromperty",
+    "fortress",
+    "secret-wall",
+    "fortress-ladder",
     "free",
     "disguise",
     "finish"

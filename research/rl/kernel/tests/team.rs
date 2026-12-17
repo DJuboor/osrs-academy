@@ -47,6 +47,28 @@ fn the_sixs_scripted_teams_end_as_the_engines_do() {
     held("six", ["floor", "spearbind", "split"], rise_of_the_six);
 }
 
+/// content.boss.hitpoints: at twice 2009's attack speed the King and the brothers rise with twice their hitpoints, and the
+/// whole kill the seat reads is theirs.
+#[test]
+fn the_bosses_hitpoints_answer_how_fast_the_team_attacks() {
+    use rs_kernel::pvm::{Fight, Lair};
+    use rs_kernel::{kk, six};
+    for (speed, times) in [(1.0, 1), (2.0, 2)] {
+        let cfg = Cfg { attack_speed: speed, ..Cfg::default() };
+        let mut f = Fight::new(&kk::LAIR, 3, 0, cfg);
+        f.begin();
+        assert_eq!(kk::LAIR.stage().unwrap().left(&f, 0), times * kk::HITPOINTS, "before he rises");
+        kk::begin(&mut f);
+        let k = f.mobs[kk::king(&f)];
+        assert_eq!((k.hp, k.max, kk::LAIR.stage().unwrap().whole(&f)), (times * 2600, times * 2600, times * 2600));
+        let mut f = Fight::new(&six::LAIR, 3, 0, cfg);
+        f.begin();
+        six::begin(&mut f);
+        assert!(six::alive(&f).iter().all(|&k| (f.mobs[k].hp, f.mobs[k].max) == (times * 500, times * 500)));
+        assert_eq!(six::LAIR.stage().unwrap().whole(&f), times * 3000);
+    }
+}
+
 /// boss_team's seats in the kernel (seat.rs over kk.rs and six.rs): a team of four (and one alone), each trip's familiar
 /// drawn, plays random acts through many episodes of each fight: rows finite and the space's widths, a benched seat's heads shut, every
 /// episode ending (a kill, a death, a leave or the fight's budget).
@@ -506,5 +528,47 @@ fn a_fallen_seats_wait_ends_with_its_fight() {
     let gone = ended[0].expect("the last player's leave lands");
     for i in 1..4 {
         assert!(ended[i].is_some_and(|e| e <= gone + 1), "seat {i}'s wait ends with its fight ({ended:?})");
+    }
+}
+
+/// A seat back from the bank counts the boss's fall from where he stands as it comes in (Boss.settle reads his hitpoints
+/// again then): what the team dealt while it was out is not its first step's.
+#[test]
+fn a_seat_back_from_the_bank_counts_from_the_fight_it_finds() {
+    use rs_kernel::seat::{Cfg, Kernel, Legs, BOSSES, FIGHT, TEAM_MASKS};
+    let legs = Some(Legs { inbound: 20, kits: 1, ..Legs::default() });
+    for boss in [BOSSES.len(), BOSSES.len() + 1] {
+        let cfg = Cfg { mode: FIGHT, bosses: 1 << boss, legs, ..Cfg::default() };
+        let mut k = Kernel::new(4, 5, cfg, 1);
+        k.rooms(4);
+        let (mut rows, mut masks) = (vec![0f32; 4 * k.row()], vec![0i8; 4 * TEAM_MASKS]);
+        k.reset_to(&mut rows, &mut masks, |_, _| {});
+        let (mut restart, mut out_at, mut back) = (false, None, None);
+        for step in 0..60 {
+            let mut acts = vec![0i32; 4 * 12];
+            acts[12 + 9] = (step == 0) as i32; // seat 1 leaves
+            if restart {
+                acts[12] = -1;
+            }
+            if out_at.is_some_and(|s| step == s + 5) {
+                let f = k.parties[0].room.as_mut().and_then(|r| r.fight_mut()).expect("the party's fight");
+                f.mobs[0].hp -= 500; // the team's work meanwhile
+            }
+            let seen = std::sync::Mutex::new(([0f32; 4], false));
+            k.step_to(&acts, &mut rows, &mut masks, |i, o| {
+                let mut s = seen.lock().unwrap();
+                s.0[i] = o.info[0];
+                s.1 |= i == 1 && (o.terminated || o.truncated);
+            });
+            let (dealt, ended) = *seen.lock().unwrap();
+            restart = ended;
+            if ended && out_at.is_none() {
+                out_at = Some(step);
+            } else if out_at.is_some_and(|s| step > s + 5) && !k.eps[1].benched && back.is_none() {
+                back = Some(step);
+                assert_eq!(dealt[1], 0.0, "its first step in, {} of {boss}", step);
+            }
+        }
+        assert!(back.is_some(), "seat 1 came back in ({out_at:?})");
     }
 }

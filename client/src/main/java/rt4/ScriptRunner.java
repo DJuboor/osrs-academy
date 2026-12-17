@@ -225,6 +225,7 @@ public final class ScriptRunner {
 			width = viewportWidth;
 			height = viewportHeight;
 		}
+		AcademyPicture.aim(); // academy: the camera's picture: where this frame looks from
 		@Pc(59) int savedRenderX;
 		@Pc(57) int savedRenderZ;
 		if (Camera.cameraType == 1) {
@@ -327,6 +328,7 @@ public final class ScriptRunner {
 			if (!AcademyHiRes.cleared()) SoftwareRaster.fillRect(left, top, width, height, 0); // academy: AcademyHiRes.begin cleared the big picture the scene goes into
 			SceneGraph.setPlainTile(Camera.renderX, Camera.renderZ, Camera.renderY, Camera.cameraPitch, Camera.cameraYaw, roofVisibility, roofGroupMaxHeight, roofGroupMinX, roofGroupMaxX, roofGroupMaxZ, roofGroupMinZ, Player.plane + 1, roofCycle, PlayerList.self.xFine >> 7, PlayerList.self.yFine >> 7);
 			AcademyHiRes.end(); // academy: back to the game's frame for what is drawn over the world
+			AcademyPicture.sceneDrawn(left, top, width, height); // academy: the camera's picture, before names and chat
 			client.audioLoop();
 			clearSceneScenery();
 			drawOverheads(top, width, left, 256, height, 256);

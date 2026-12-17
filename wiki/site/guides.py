@@ -72,7 +72,7 @@ STEP_KEYS = {"id", "text", "when", "target", "action", "dialogue", "items", "rou
 LEG_KEYS = {"text", "target", "action", "dialogue", "items", "note", "done", "input"}
 TOP_KEYS = {"quest", "name", "members", "drafted", "source", "verified", "requirements", "order", "steps", "differences", "rewards", "miniquest",
             "activity", "setup", "complete", "counter"}
-FIGHT_KEYS = {"npc", "id", "x", "y", "z", "appears", "count", "ends", "requires"}
+FIGHT_KEYS = {"npc", "id", "x", "y", "z", "appears", "count", "ends", "requires", "switch"}
 REQUIRES_KEYS = {"weapon", "prayer", "safespot", "phases", "note"}
 COUNTS = ("steps", "executable", "judgement", "no action", "expect", "fight", "prose combat")
 
@@ -110,8 +110,8 @@ def _condition(c, where: str) -> list[str]:
             errors += _items(c[k], f"{where}.{k}")
     if "area" in c and not (isinstance(c["area"], list) and len(c["area"]) in (4, 5) and all(isinstance(n, int) for n in c["area"])):
         errors.append(f"{where}: area is [x1, y1, x2, y2] or [x1, y1, x2, y2, z]")
-    if "near" in c and not (isinstance(c["near"], dict) and "npc" in c["near"] and set(c["near"]) <= {"npc", "radius"}):
-        errors.append(f"{where}: near is {{npc, radius}}")
+    if "near" in c and not (isinstance(c["near"], dict) and {"npc", "loc", "item"} & set(c["near"]) and set(c["near"]) <= {"npc", "loc", "item", "radius"}):
+        errors.append(f"{where}: near is {{npc | loc | item, radius}}")
     if "varpbit" in c and not all(isinstance(r, list) and len(r) == 3 for r in c["varpbit"]):
         errors.append(f"{where}: varpbit is a list of [varp, bit, 0 or 1]")
     if "diary" in c and not (isinstance(c["diary"], list) and len(c["diary"]) in (2, 3) and isinstance(c["diary"][0], str)):

@@ -1,9 +1,10 @@
 //! Rise of the Six (content.minigame.riseofthesix.RiseOfTheSix: R42's boss_six) as a [Lair] for a party: the six shadow
-//! brothers, three each side of the chasm by the day's draw, each fighting through the combat pulse at 2013's max hit
-//! (Dharok's rising as he falls), a protection prayer halving it (Shadow.getFormattedHit); a special every
+//! brothers, three each side of the chasm by the day's draw, each fighting through the combat pulse at his own max hit
+//! (Dharok's rising to [DHAROK_LAST] as he falls), a protection prayer halving it (Shadow.getFormattedHit); a special every
 //! [SPECIAL_EVERY] ticks by turns (each brother's own on his odd turns, a shared one on his even ones: Karil's dash,
 //! Torag's pin, Dharok's soak, Verac's deathcopter and soul bind, Guthan's spear, Ahrim's flight and pits, the spin,
-//! the meteor, the blast); a kill heals the others [KILL_HEAL], the third opens the shadow realm (every swing lands) for
+//! the meteor, the blast); a kill heals the others [KILL_HEAL], the third opens the shadow realm (every swing lands,
+//! all they do doubled but Karil's cloud) for
 //! [REALM_TICKS], and the fallen rise again at half health after [REVIVE_TICKS] without a kill. A player fights a
 //! brother only from his side of the rift unless no player stands there.
 //!
@@ -25,27 +26,33 @@ pub const VERAC: i32 = 8815;
 pub const BROTHERS: [i32; 6] = [AHRIM, DHAROK, GUTHAN, KARIL, TORAG, VERAC];
 
 pub const HITPOINTS: i32 = 500;
-const MAX_HIT: [i32; 6] = [9, 13, 13, 9, 13, 13];
+const MAX_HIT: [i32; 6] = [10, 16, 16, 10, 16, 16];
+const DHAROK_LAST: i32 = 67;
 const SPEED: [i32; 6] = [5, 5, 5, 4, 5, 5];
 const KILL_HEAL: i32 = HITPOINTS / 20;
 const REVIVE_TICKS: i32 = 50;
 const SPECIAL_EVERY: i32 = 12;
 const REALM_TICKS: i32 = 25;
-const PIT_MAX: i32 = 8;
-const DASH_MAX: i32 = 60;
+const PIT_MAX: i32 = 12;
+const DASH_MAX: i32 = 97;
+const DASH_MIN: i32 = 58;
+const DASH_TICKS: i32 = 5;
+const DASH_REACH: i32 = 4;
+const PIN_BREAK: i32 = 30;
+const COPTER: i32 = 36;
+const REALM_POWER: i32 = 2;
 const PIN_TICKS: i32 = 20;
-const PUMMEL_MIN: i32 = 2;
-const PUMMEL_MAX: i32 = 3;
+const PUMMEL: i32 = 3;
 const BIND_TICKS: i32 = 10;
 const BIND_DRAIN: f64 = 5.0;
 const SPEAR_TICKS: i32 = 15;
-const SPEAR_TICK: i32 = 5;
-const SPEAR_OUT: i32 = 10;
+const SPEAR_TICK: i32 = 6;
+const SPEAR_OUT: i32 = 12;
 const SPIN_TICKS: i32 = 10;
-const SPIN_MAX: i32 = 25;
-const METEOR_MAX: i32 = 30;
+const SPIN_MAX: i32 = 30;
+const METEOR_MAX: i32 = 36;
 const BLAST_TICKS: i32 = 6;
-const BLAST_MAX: i32 = 15;
+const BLAST_MAX: i32 = 18;
 pub const REALM_DY: i32 = 64;
 const RIFT_X: i32 = 42;
 pub const WEST_LANDING: i32 = 40;
@@ -81,6 +88,7 @@ pub fn west(day: i64) -> [i32; 3] {
     [b[0], b[1], b[2]]
 }
 
+use crate::stage::hitpoints;
 pub use crate::stage::Mark;
 
 /// The arrivals west and east of the rift (Fight.join's by turns), the portal on the rift (its 3x3's south-west) and the
@@ -103,6 +111,8 @@ struct Hazard {
     max: i32,
     radius: i32,
     leap: Option<(i32, i32)>,
+    /// Karil's cloud: `max` at its tile, down to `lo` at its edge
+    falls: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -130,6 +140,8 @@ pub struct State {
     soaked: i32,
     pub pinned: Option<usize>,
     pin_ends: i32,
+    /// the damage on Torag since he pinned, toward [PIN_BREAK]
+    pin_dealt: i32,
     pub bound: Option<usize>,
     pub bind_tile: Option<(i32, i32)>,
     bind_ends: i32,
@@ -196,7 +208,7 @@ pub fn marks(f: &Fight) -> Vec<Mark> {
     let mut out: Vec<Mark> = s.hazards.iter().flat_map(|h| h.tiles.iter().map(move |&t| Mark { tile: t, radius: h.radius, lands: if now < h.at { h.at } else { now + 1 }, max: h.max })).collect();
     if let Some(p) = s.followed {
         if now < s.follow_ends {
-            out.push(Mark { tile: f.player(p).w.at(), radius: 1, lands: s.follow_ends, max: 30 });
+            out.push(Mark { tile: f.player(p).w.at(), radius: 1, lands: s.follow_ends, max: COPTER * power(f) });
         }
     }
     out
@@ -215,6 +227,11 @@ pub fn reachable(f: &Fight, k: usize, i: usize) -> bool {
     west_of(f.player(i).w.at()) == side || players(f).iter().all(|&j| west_of(f.player(j).w.at()) != side)
 }
 
+/// What the shadow realm multiplies a brother's damage by (all of it but Karil's cloud), now.
+fn power(f: &Fight) -> i32 {
+    if state(f).is_some_and(|s| f.tick < s.realm_ends) { REALM_POWER } else { 1 }
+}
+
 pub fn held(f: &Fight, i: usize) -> bool {
     state(f).is_some_and(|s| s.pinned == Some(i)) || f.player(i).move_lock > f.tick
 }
@@ -223,7 +240,8 @@ impl Six {
     fn max_hit(f: &Fight, k: usize) -> i32 {
         let m = &f.mobs[k];
         let base = MAX_HIT[at(m.id)];
-        if m.id == DHAROK { base * (2 * HITPOINTS - m.hp) / HITPOINTS } else { base }
+        let max = if m.id == DHAROK { base + (DHAROK_LAST - base) * (m.max - m.hp) / m.max } else { base };
+        max * power(f)
     }
 
     fn target_for(f: &Fight, s: &State, k: usize) -> Option<usize> {
@@ -253,7 +271,7 @@ impl Six {
         let dy = if f.tick < s.realm_ends { REALM_DY } else { 0 };
         let mut m = Mob::new(id, (x, y + dy), Some(at(id)));
         (m.walks, m.walk_radius, m.aggressive, m.level, m.death, m.scripted) = (true, 4, false, 650, 3, true);
-        m.hp = hp;
+        (m.hp, m.max) = (hp, hitpoints(f, HITPOINTS));
         m.x[0] = s.rises;
         s.rises += 1;
         match k {
@@ -298,7 +316,7 @@ impl Six {
             Self::unpin(f, s);
         }
         for o in alive(f) {
-            f.mobs[o].hp = (f.mobs[o].hp + KILL_HEAL).min(f.mobs[o].max);
+            f.mobs[o].hp = (f.mobs[o].hp + hitpoints(f, KILL_HEAL)).min(f.mobs[o].max);
         }
         if alive(f).is_empty() {
             // Fight.won: out of the realm, the floor clear, the chest
@@ -336,7 +354,12 @@ impl Six {
         for i in s.order.clone() {
             let l = f.player(i).w.at();
             if h.tiles.iter().any(|t| (t.0 - l.0).abs() <= h.radius && (t.1 - l.1).abs() <= h.radius) {
-                let d = f.r.random2(h.lo, h.max + 1);
+                let d = if h.falls {
+                    let off = h.tiles.iter().map(|t| (t.0 - l.0).abs().max((t.1 - l.1).abs())).min().unwrap_or(0);
+                    h.max - (h.max - h.lo) * off / h.radius
+                } else {
+                    f.r.random2(h.lo, h.max + 1)
+                };
                 Self::strike(f, h.by, i, None, d, 0, h.max);
             }
         }
@@ -356,11 +379,13 @@ impl Six {
         s.turns[at(id)] += 1;
         let turn = s.turns[at(id)];
         let side = west_of(f.mobs[k].w.at());
+        // the state is out of the fight while it ticks: [power] by it
+        let x = if f.tick < s.realm_ends { REALM_POWER } else { 1 };
         if turn % 2 == 1 {
             match id {
                 KARIL => {
                     let from = f.mobs[k].w.at();
-                    s.hazards.push(Hazard { by: k, tiles: vec![from], at: f.tick + 3, until: 0, lo: DASH_MAX / 2, max: DASH_MAX, radius: 4, leap: None });
+                    s.hazards.push(Hazard { by: k, tiles: vec![from], at: f.tick + DASH_TICKS, until: 0, lo: DASH_MIN, max: DASH_MAX, radius: DASH_REACH, leap: None, falls: true });
                     let pl = f.player(p).w.at();
                     if let Some(b) = [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().map(|d| (pl.0 + d.0, pl.1 + d.1)).find(|&t| permitted(ground(), t) && west_of(t) == side && !CHASM.contains(&t.0)) {
                         f.mobs[k].teleport = Some(b);
@@ -374,6 +399,7 @@ impl Six {
                     f.p.move_lock = f.tick + PIN_TICKS;
                     s.pinned = Some(p);
                     s.pin_ends = f.tick + PIN_TICKS;
+                    s.pin_dealt = 0;
                     for j in 1..=PIN_TICKS / 2 {
                         s.tasks.push((f.tick + j * 2, Task::Pummel { p, k }));
                     }
@@ -427,7 +453,7 @@ impl Six {
                         }
                     }
                     tiles.retain(|t| west_of(*t) == side && !CHASM.contains(&t.0));
-                    s.hazards.push(Hazard { by: k, tiles, at: f.tick + 3, until: 0, lo: PIT_MAX / 2, max: PIT_MAX, radius: 0, leap: None });
+                    s.hazards.push(Hazard { by: k, tiles, at: f.tick + 3, until: 0, lo: PIT_MAX / 2 * x, max: PIT_MAX * x, radius: 0, leap: None, falls: false });
                 }
             }
         } else {
@@ -441,30 +467,31 @@ impl Six {
                     f.mobs[k].c.next_attack = f.mobs[k].c.next_attack.max(f.tick) + BLAST_TICKS + 2; // CombatPulse.delayNextAttack
                     f.mobs[k].move_locked = f.tick + BLAST_TICKS + 2;
                     f.mobs[k].w.reset();
-                    s.hazards.push(Hazard { by: k, tiles: vec![c], at: f.tick + 2, until: f.tick + 2 + BLAST_TICKS, lo: BLAST_MAX * 2 / 3, max: BLAST_MAX, radius: 2, leap: None });
+                    s.hazards.push(Hazard { by: k, tiles: vec![c], at: f.tick + 2, until: f.tick + 2 + BLAST_TICKS, lo: BLAST_MAX * 2 / 3 * x, max: BLAST_MAX * x, radius: 3, leap: None, falls: false });
                     return;
                 }
             };
             if meteor {
                 let l = f.player(p).w.at();
-                s.hazards.push(Hazard { by: k, tiles: vec![l], at: f.tick + 4, until: 0, lo: METEOR_MAX / 2, max: METEOR_MAX, radius: 2, leap: Some(l) });
+                s.hazards.push(Hazard { by: k, tiles: vec![l], at: f.tick + 4, until: 0, lo: METEOR_MAX / 2 * x, max: METEOR_MAX * x, radius: 2, leap: Some(l), falls: false });
             } else {
                 let c = f.mobs[k].w.at();
                 f.mobs[k].c.next_attack = f.mobs[k].c.next_attack.max(f.tick) + SPIN_TICKS + 2; // CombatPulse.delayNextAttack
                 f.mobs[k].move_locked = f.tick + SPIN_TICKS + 2;
                 f.mobs[k].w.reset();
-                s.hazards.push(Hazard { by: k, tiles: vec![c], at: f.tick + 2, until: f.tick + 2 + SPIN_TICKS, lo: SPIN_MAX * 4 / 5, max: SPIN_MAX, radius: 1, leap: None });
+                s.hazards.push(Hazard { by: k, tiles: vec![c], at: f.tick + 2, until: f.tick + 2 + SPIN_TICKS, lo: SPIN_MAX * 4 / 5 * x, max: SPIN_MAX * x, radius: 1, leap: None, falls: false });
             }
         }
     }
 
     fn run_task(f: &mut Fight, s: &mut State, t: Task) {
+        let x = if f.tick < s.realm_ends { REALM_POWER } else { 1 };
         match t {
             Task::Pummel { p, k } => {
                 if s.pinned == Some(p) && f.mobs[k].hp > 0 && f.mobs[k].died < 0 {
                     // by hand, through protect from melee
-                    let d = f.r.random2(PUMMEL_MIN, PUMMEL_MAX + 1);
-                    Self::strike(f, k, p, Some(0), d, 0, PUMMEL_MAX);
+                    let d = PUMMEL * x;
+                    Self::strike(f, k, p, Some(0), d, 0, d);
                 }
             }
             Task::Trail { p, k, step } => {
@@ -472,7 +499,7 @@ impl Six {
                     s.trail.push(f.player(p).w.at());
                 } else if s.trail.len() >= 3 {
                     let at = s.trail[s.trail.len() - 3];
-                    s.hazards.push(Hazard { by: k, tiles: vec![at], at: f.tick, until: 0, lo: 30, max: 30, radius: 1, leap: None });
+                    s.hazards.push(Hazard { by: k, tiles: vec![at], at: f.tick, until: 0, lo: COPTER * x, max: COPTER * x, radius: 1, leap: None, falls: false });
                 }
             }
             Task::Rejoin { into } => {
@@ -524,15 +551,16 @@ impl Six {
             }
         }
         if let Some(p) = s.speared {
+            let x = if now < s.realm_ends { REALM_POWER } else { 1 };
             let g = alive(f).into_iter().find(|&k| f.mobs[k].id == GUTHAN);
             match g {
                 Some(g) if !f.player(p).dead && now < s.spear_ends => {
                     let (a, b) = (f.player(p).w.at(), f.mobs[g].w.at());
                     if (a.0 - b.0).abs().max((a.1 - b.1).abs()) <= 1 {
-                        Self::strike(f, g, p, None, SPEAR_OUT, 0, SPEAR_OUT);
+                        Self::strike(f, g, p, None, SPEAR_OUT * x, 0, SPEAR_OUT * x);
                         s.speared = None;
                     } else {
-                        Self::strike(f, g, p, None, SPEAR_TICK, 0, SPEAR_TICK);
+                        Self::strike(f, g, p, None, SPEAR_TICK * x, 0, SPEAR_TICK * x);
                     }
                 }
                 _ => s.speared = None,
@@ -553,7 +581,8 @@ impl Six {
         if !s.dead.is_empty() && now - s.last_kill >= REVIVE_TICKS {
             for k in std::mem::take(&mut s.dead) {
                 let id = f.mobs[k].id;
-                Self::rise(f, s, id, HITPOINTS / 2, Some(k));
+                let hp = hitpoints(f, HITPOINTS) / 2;
+                Self::rise(f, s, id, hp, Some(k));
             }
             s.last_kill = now;
         }
@@ -643,6 +672,9 @@ impl Lair for Six {
         }
         if realm && hit <= 0 {
             hit = f.r.random2(1, max + 1);
+            if prayed {
+                hit /= 2;
+            }
         }
         let hit = hit.min(f.p.hp);
         f.send(k as u8 + 1, 0, delay, hit, style, max, 0);
@@ -684,8 +716,13 @@ impl Lair for Six {
                 let me = f.me;
                 let side = west_of(f.mobs[k].w.at());
                 if me != p || !s.order.iter().any(|&i| i != p && west_of(f.player(i).w.at()) == side) {
-                    Self::unpin(f, s);
-                    f.focus(me);
+                    s.pin_dealt += hit;
+                    h.est = 0;
+                    h.second = -1;
+                    if s.pin_dealt >= hitpoints(f, PIN_BREAK) {
+                        Self::unpin(f, s);
+                        f.focus(me);
+                    }
                 }
             }
         }
@@ -756,7 +793,8 @@ pub fn begin(f: &mut Fight) {
     let s = b.downcast_mut::<State>().unwrap();
     s.risen = true;
     for id in BROTHERS {
-        Six::rise(f, s, id, HITPOINTS, None);
+        let hp = hitpoints(f, HITPOINTS);
+        Six::rise(f, s, id, hp, None);
     }
     s.last_kill = f.tick;
     s.next_special = f.tick + SPECIAL_EVERY;
@@ -919,8 +957,11 @@ impl crate::stage::Stage for Six {
         let id = BROTHERS[slot];
         match alive(f).into_iter().find(|&k| f.mobs[k].id == id) {
             Some(k) => f.mobs[k].hp.max(0),
-            None => if state(f).is_some_and(|s| s.risen) { 0 } else { HITPOINTS },
+            None => if state(f).is_some_and(|s| s.risen) { 0 } else { hitpoints(f, HITPOINTS) },
         }
+    }
+    fn whole(&self, f: &Fight) -> i32 {
+        hitpoints(f, HITPOINTS) * BROTHERS.len() as i32
     }
     fn over(&self, f: &Fight) -> bool {
         state(f).map_or(true, |s| s.over)
@@ -988,31 +1029,27 @@ mod tests {
     use super::*;
     use crate::pvm::Cfg;
 
-    /// RiseOfTheSix.torag's pummel: BossHits.strike by hand at the pinned player, PUMMEL_MIN to PUMMEL_MAX whatever he
+    /// RiseOfTheSix.torag's pummel: BossHits.strike by hand at the pinned player, PUMMEL whatever he
     /// prays (a manual hit meets no protection prayer).
     #[test]
     fn torags_pummel_goes_through_protect_from_melee() {
-        let mut least = PUMMEL_MAX;
-        for seed in 1..40 {
-            let mut f = Fight::new(&LAIR, seed, 0, Cfg::default());
-            f.party(1);
-            f.focus(0);
-            f.begin();
-            begin(&mut f);
-            join(&mut f, 0);
-            f.p.prayer_points = 99.0;
-            f.p.toggle(P_MELEE);
-            assert!(f.p.praying(P_MELEE));
-            let k = alive(&f).into_iter().find(|&k| f.mobs[k].id == TORAG).unwrap();
-            let hp = f.p.hp;
-            let mut b = take(&mut f);
-            let s = b.downcast_mut::<State>().unwrap();
-            s.pinned = Some(0);
-            Six::run_task(&mut f, s, Task::Pummel { p: 0, k });
-            f.ext = Some(b);
-            least = least.min(hp - f.p.hp);
-        }
-        assert!(least >= PUMMEL_MIN, "a pummel through protect from melee hit {least}");
+        let mut f = Fight::new(&LAIR, 1, 0, Cfg::default());
+        f.party(1);
+        f.focus(0);
+        f.begin();
+        begin(&mut f);
+        join(&mut f, 0);
+        f.p.prayer_points = 99.0;
+        f.p.toggle(P_MELEE);
+        assert!(f.p.praying(P_MELEE));
+        let k = alive(&f).into_iter().find(|&k| f.mobs[k].id == TORAG).unwrap();
+        let hp = f.p.hp;
+        let mut b = take(&mut f);
+        let s = b.downcast_mut::<State>().unwrap();
+        s.pinned = Some(0);
+        Six::run_task(&mut f, s, Task::Pummel { p: 0, k });
+        f.ext = Some(b);
+        assert_eq!(hp - f.p.hp, PUMMEL, "a pummel through protect from melee");
     }
 
     /// Fight.spin and Fight.blast: the brother stands where his hazard turns (n.locks.lockMovement(SPIN_TICKS + 2), and
@@ -1113,7 +1150,7 @@ mod tests {
 
     /// The engine's order for a brother's swing: the handler rolls at its own max, the Shadow halves it through the
     /// protection prayer, Boss.swung sees it so (the handler's max its most), and at the impact Fight.attacked scales it to
-    /// his max and, in the realm, lands a miss whole: 1 to his max, the prayer no matter.
+    /// his max, double in the realm, where a miss lands too, 1 to that max and halved alike.
     #[test]
     fn a_brothers_swing_reads_as_the_handler_rolled_it_and_lands_as_scaled() {
         let mut f = Fight::new(&LAIR, 4, 0, Cfg::default());
@@ -1127,7 +1164,7 @@ mod tests {
         let k = alive(&f).into_iter().find(|&k| f.mobs[k].id == TORAG).unwrap();
         let (max, most) = (Six::max_hit(&f, k), f.mobs[k].max_hit(0));
         assert!(most > max, "Torag's handler max {most} over his own {max}");
-        let (mut seen, mut whole) = (0, 0);
+        let (mut seen, mut top) = (0, 0);
         for _ in 0..400 {
             let mut b = take(&mut f);
             b.downcast_mut::<State>().unwrap().realm_ends = f.tick + 100;
@@ -1144,12 +1181,10 @@ mod tests {
             assert_eq!(sw.max, most, "the swing's most the handler's");
             seen = seen.max(sw.damage);
             let h = f.hits.iter().find(|h| h.live).unwrap();
-            if h.est > max / 2 {
-                whole += 1;
-            }
+            top = top.max(h.est);
         }
         assert!(seen > max / 2, "the swing as rolled at the handler's max and halved, before his own: at most {seen}");
-        assert!(whole > 0, "no realm hit over half his max through protect from melee");
+        assert!(top > max / 2 && top <= max, "his max doubled in the realm and halved by protect from melee: at most {top}");
     }
 
     /// RiseOfTheSix.Fight.west: an instance opens on the sides of the game day its clock reads, and a lockstep world's

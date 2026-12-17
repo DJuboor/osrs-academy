@@ -272,6 +272,63 @@ class ListenerIdsOnMapTest {
         assertEquals(emptyList<String>(), wrong.toList())
     }
 
+    /** Whoever a quest listens to is in the world: spawned, or made by some line of the source. A click reaches an NPC by its
+     * own id or by the form it shows (PacketProcessor tries both), but a quest that asks `when (npc.id)` is told the
+     * NPC's own id alone, so an id in such a branch that is only a form is never met: nobody could recruit the Warriors'
+     * Guild's master, who stands there as 8267 and shows as 4286. */
+    @Test
+    fun whoeverAQuestListensToIsInTheWorld() {
+        TestUtils.preTestSetup(); ClassScanner.scanClasspath(); ClassScanner.loadPureInterfaces(); ClassScanner.loadSideEffectfulPlugins()
+        val defs = core.cache.def.impl.NPCDefinition.getDefinitions()
+        val source = File("src/main").walkTopDown().filter { it.extension == "kt" || it.extension == "java" }.associate { it.invariantSeparatorsPath to it.readText() }
+        val quests = source.filterKeys { "/content/quest/" in it }
+        fun pkg(path: String) = path.substringAfter("/content/quest/").substringBefore('/')
+        // each quest's own constants, by name
+        val ids = Regex("""(?<![\w.])\d{1,5}(?![\w.])|(?<=_)\d{1,5}\b""")
+        val consts = HashMap<String, HashMap<String, List<Int>>>()
+        for ((path, t) in quests) Regex("""\bval ([A-Z][A-Z0-9_]*)(?:: \w+)? = (intArrayOf\([^)]*\)|[\w.]+)""").findAll(t).forEach { m ->
+            consts.getOrPut(pkg(path)) { HashMap() }[m.groupValues[1]] = ids.findAll(m.groupValues[2]).map { it.value.toInt() }.toList() }
+        val real = (JSONParser().parse(File(ServerConstants.CONFIG_PATH + "npc_spawns.json").readText()) as JSONArray).mapTo(HashSet()) { (it as JSONObject)["npc_id"].toString().toInt() }
+        // a line that makes or changes an NPC, with every NPC id it names (an item's number is no NPC's; [loose] takes any)
+        val loose = HashSet<Int>()
+        val making = Regex("""\bNPC\(|NPC\.create\(|[sS]pawn|ransform\(|\bmake\w*\(|\badd\w*\(|\bcreate\w*\(|\bput\w*\(|\bplace\w*\(|\bnpc\(""")
+        val bare = Regex("""(?<![\w.])\d{1,5}(?![\w.])"""); val named = Regex("""\bNPCs\.\w+?_(\d+)\b"""); val surely = Regex("""\bNPC\(|NPC\.create\(|[sS]pawn\w*\(|ransform\w*\(""")
+        for ((path, t) in source) for (line in t.lineSequence()) if (making.containsMatchIn(line)) {
+            ids.findAll(line).forEach { loose += it.value.toInt() }
+            named.findAll(line).forEach { real += it.groupValues[1].toInt() }
+            if (surely.containsMatchIn(line) && "Item(" !in line) bare.findAll(line).forEach { real += it.value.toInt() }
+            consts[pkg(path)]?.let { c -> Regex("""\b[A-Z][A-Z0-9_]+\b""").findAll(line).forEach { m -> c[m.value]?.let { real += it } } }
+        }
+        loose += real
+        val forms = loose.flatMapTo(HashSet()) { defs[it]?.childNPCIds?.filter { c -> c >= 0 } ?: emptyList() }
+        val heard = HashMap<Int, MutableSet<String>>()
+        for ((k, v) in field<Map<String, Any?>>(InteractionListeners, InteractionListeners.javaClass, "listeners")) {
+            val p = k.split(':')
+            if (p.size == 3 && p[1].toInt() == IntType.NPC.ordinal) heard.getOrPut(p[0].toInt()) { sortedSetOf() }.add("${p[2]} by ${owner(v)}")
+        }
+        // one of several ids with one name and one handler, another of which is there
+        fun another(id: Int) = heard.any { (o, who) -> o != id && (o in loose || o in forms) && defs[o]?.name == defs[id]?.name && who.any { it in heard.getValue(id) } }
+        val wrong = sortedSetOf<String>()
+        for ((id, who) in heard) if (id !in loose && id !in forms && !another(id)) who.firstOrNull { " by content.quest." in it }?.let { wrong.add("$id '${defs[id]?.name}' $it") }
+        for ((path, t) in quests) if ("getShownNPC" !in t) for (m in Regex("""(?m)^\s*((?:\w+\.)?[A-Z][A-Z0-9_]+(?:, *(?:\w+\.)?[A-Z][A-Z0-9_]+)*) ->""").findAll(t)) for (name in m.groupValues[1].split(',').map { it.trim().substringAfter('.') }) {
+            val id = consts[pkg(path)]?.get(name)?.singleOrNull() ?: continue
+            if (id !in real && defs[id]?.name?.lowercase()?.contains(name.substringBefore('_').lowercase()) == true) wrong.add("$id '${defs[id]?.name}' $name in a when of ${path.substringAfter("/content/quest/")}" + if (id in forms) ", a form of ${real.filter { r -> defs[r]?.childNPCIds?.contains(id) == true }}" else "")
+        }
+        File("target/quest-npcs.txt").writeText(wrong.joinToString("\n"))
+        assertEquals(emptyList<String>(), wrong.filter { it.substringBefore(' ').toInt() !in NPCS_LOOKED_AT })
+    }
+
+    /** Quest NPC ids the scan cannot follow, each read by hand. */
+    private val NPCS_LOOKED_AT = setOf(
+        1254,                   // Shades of Mort'ton: Razmire cured, the form curedForm() gives him
+        1882, 6158, 6160, 6161, 6162, // King's Ransom: the knights of the Keep's cell and the battle, made from their maps of ids
+        5893,                   // Dream Mentor: the fallen man, the form DreamCave chooses by the stage
+        6299, 6300,             // The Path of Glouphrie: the monoliths of the player's own room, made from MONOLITHS
+        8003, 8004, 8005, 8006, 8017, 8018, // Meeting History: the people of the two pasts, made from its tables of places
+        2661,                   // Defender of Varrock's second Reldo, beside the first
+        4334,                   // Death to the Dorgeshuun: Sigmund's prayer against magic, pray() transforms him
+    ) + (8917..8921) // Missing My Mummy: the queen by how well she is restored, PHARAOH_QUEEN plus what is missing
+
     /** Quest objects that do stand away from the places the quest's code and guide name, each read by hand. */
     private val QUEST_ELSEWHERE = setOf(
         99,                     // Temple of Ikov: the shiny key's door in McGrubor's Wood

@@ -63,6 +63,8 @@ class TormentedDemonTest {
             assertEquals(CombatStyle.MELEE, d.properties.protectStyle, "after 26")
             shot(5)
             assertEquals(CombatStyle.RANGE, d.properties.protectStyle, "after 31 in all")
+            assertEquals(1, shot(3).estimatedHit, "a blow that lands hurts through the fire shield, or its last three life points could not be taken")
+            assertEquals(0, shot(0).estimatedHit)
         } finally { p.close(); d.clear() }
     }
 

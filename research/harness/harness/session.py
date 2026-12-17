@@ -124,7 +124,7 @@ class Session:
             brief = {k: data[k] for k in ("error", "result", "reason", "state", "stage", "open", "set") if data.get(k) is not None}
             if isinstance(data.get("step"), dict):
                 brief["step"] = {k: data["step"].get(k) for k in ("id", "n", "action", "target", "next", "expect", "fight", "judgement", "approximate", "items") if data["step"].get(k) is not None}
-            log.info("%s %s %s -> %s %s at %s", self.player, name, json.dumps(args)[:160], json.dumps(brief)[:700], (data.get("messages") or [])[-3:], self.pos)
+            log.info("%s %s %s -> %s %s at %s hp %s", self.player, name, json.dumps(args)[:160], json.dumps(brief)[:700], (data.get("messages") or [])[-3:], self.pos, self.status.get("hitpoints"))
         return data
 
     def recover(self) -> None:

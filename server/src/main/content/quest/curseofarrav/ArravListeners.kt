@@ -351,9 +351,10 @@ object Heist {
     /** Through the sewers' far pipe: the patrol has moved on, for five minutes. */
     fun throughPipe(p: Player) {
         teleport(p, I.CORRIDOR_OUT)
-        val until = getWorldTicks() + GAP_TICKS
+        val gap = platform.scaling.Scaling.waits(GAP_TICKS)
+        val until = getWorldTicks() + gap
         setAttribute(p, WINDOW, until)
-        runWorldTask(GAP_TICKS) {
+        runWorldTask(gap) {
             if (p.isActive && getAttribute(p, WINDOW, 0) == until && I.PATROLLED.insideBorder(p.location)) alarm(p, "The zombies return and spot you!")
         }
     }

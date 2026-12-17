@@ -1,7 +1,7 @@
 """Every Bench task plays alike in the kernel and on the engine: the task's baseline on its first practice seeds, in the
 kernel as the grader plays it (rs_rl.grade's arena, every seat the baseline: a score task's trip, a match's or a round's
 mirror) and on a world as a confirmation plays it (rs_rl.confirm.run), measures the same within noise. A score task
-measures its score (rs_rl.grade.scored); a match or a round its length in ticks and the hitpoints its seats dealt, and a
+measures its score (rs_rl.grade.scored), a team's the hitpoints it dealt too; a match or a round its length in ticks and the hitpoints its seats dealt, and a
 team game its count (rs_rl.grade.MARGINS: captures, points, fighters standing, charges) both sides' together, since a
 mirror's winner is a coin. The two draw from generators of their own, so they agree in distribution, not fight for fight;
 the engine's fight draws from the seed alone (env_reset's rolls: a pair's, a round's or a room's, each boss chamber's NPCs
@@ -136,8 +136,12 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
                          against=against and [str(against)], player=f"rlpar{TASKS.index(case)}") for j in range(SEEDS)]
     differ = []
     if ARENAS[task].kind == "score":
-        kernel = np.array(scored(task, [player], seeds)["baseline"])
+        facts: dict = {}
+        kernel = np.array(scored(task, [player], seeds, facts=facts)["baseline"])
         differ.append(alike(case, "score", kernel, np.array([w["score"] for w in world]), FLOOR))
+        if ARENAS[task].seats > 1:  # a team's few kills a trip say little: the hitpoints they came of say more
+            k = np.array([f["dealt"] for f in facts["baseline"]])
+            differ.append(alike(case, "dealt", k, np.array([w["dealt"] for w in world], float), SHARE * max(k.mean(), 1.0)))
     else:
         games = kernel_games(task, player, seeds, SEEDS, against and Local(against.stem, load_bot(str(against)), Schema(task)))
         for key, of in (("ticks", lambda w: w["steps"]), ("dealt", lambda w: w["dealt"]), ("count", lambda w: world_count(task, w["info"]))):

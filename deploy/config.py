@@ -24,7 +24,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py host <world>                the machine the world runs on (ssh name, or local)
     config.py services-env                the wiki, model and agents' compose environment
     config.py services-containers         the containers the services' profiles run, by name (stack.sh up services starts a missing one)
-    config.py image <server|wiki|viewer|web> <sha>   that commit's image: the name its host builds, or the registry's
+    config.py image <server|wiki|viewer|web|camera> <sha>   that commit's image: the name its host builds, or the registry's
     config.py published <rl|agents>       the research half's published image the deploy runs (`just research publish`):
                                           config.yaml's images.<name>, else academy-<name>:<the commit deploy/published.json
                                           pins> (the registry's, with one); nothing when none is pinned
@@ -390,6 +390,11 @@ def inside_url(c: dict, world: str) -> str:
     return f"http://academy-{world}-server-1:{port}" if host(c, world) == c["host"] else f"http://{address(c, world)}:{port}"
 
 
+def camera_world(c: dict, world: str) -> str:
+    """A world's game as the camera's container reaches it (deploy/camera.py CAMERA_WORLD): "<host> <id> <tick ms>"."""
+    return f"{urllib.parse.urlsplit(inside_url(c, world)).hostname} {c['worlds'][world]['id']} {tick_ms(c, world)}"
+
+
 def hosts(c: dict) -> list:
     """Every machine with something to run: config's host (the services) first, then each world's."""
     return list(dict.fromkeys([c["host"], *(host(c, w) for w in c["worlds"])]))
@@ -740,6 +745,7 @@ def services_env(c: dict) -> dict:
         # config.yaml reads it, and its world by name on its network
         **({**{f"DISCORD_PLAYER_{k.upper()}": v for k, v in c["discord_player"].items()},
             "DISCORD_PLAYER_WORLD": inside_url(c, c["discord_player"]["character"].split("@")[1]),
+            "DISCORD_PLAYER_CAMERA": camera_world(c, c["discord_player"]["character"].split("@")[1]),
             "DISCORD_PLAYER_MAP_URL": f"https://{c['domain']}/map?" + urllib.parse.urlencode(
                 {"follow": c["discord_player"]["character"].split("@")[0], "world": c["worlds"][c["discord_player"]["character"].split("@")[1]]["id"]}),
             } if c["discord_player"] else {}),
@@ -763,7 +769,7 @@ def services_env(c: dict) -> dict:
     }
 
 
-IMAGES = {"server": "academy", "wiki": "academy-wiki", "viewer": "academy-viewer", "web": "academy-web"}  # deploy/docker/Dockerfile's target: its image
+IMAGES = {"server": "academy", "wiki": "academy-wiki", "viewer": "academy-viewer", "web": "academy-web", "camera": "academy-camera"}  # deploy/docker/Dockerfile's target: its image
 PUBLISHED = ("rl", "agents")  # the research half's images (deploy/publish.sh), each run as academy-<name>
 # the commit each was last published from (deploy/publish.sh writes it, the publish's commit carries it): the registry's
 # tags are immutable, so an image is named by its commit, never by a tag that moves
@@ -831,10 +837,13 @@ def image(c: dict, target: str, sha: str) -> str:
     """A commit's image of one of the Dockerfile's targets. Without a registry, the name its host builds it under:
     academy:<sha>, and the services' untagged names (deploy/docker/services.yml). With one, the registry's repository of that
     name at the tag <sha>: the build host pushes it there, and a host pulls it and gives it the local name. The wiki's
-    tag also carries eight hex digits of its build arguments, so two configs' wikis of one commit never share a tag."""
+    tag also carries eight hex digits of its build arguments, so two configs' wikis of one commit never share a tag. The
+    camera has no repository of its own: it is the viewer's at the tag camera-<sha>."""
     name = IMAGES[target]
     if not c["registry"]:
         return f"{name}:{sha}" if target == "server" else name
+    if target == "camera":
+        return f"{c['registry']}/{IMAGES['viewer']}:camera-{sha}"
     args = "-" + hashlib.sha256(lines(wiki_args(c)).encode()).hexdigest()[:8] if target == "wiki" else ""
     return f"{c['registry']}/{name}:{sha}{args}"
 

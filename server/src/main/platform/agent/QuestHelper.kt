@@ -193,6 +193,10 @@ object QuestHelper {
             val r = num(n["radius"]) ?: 10
             val name = n["npc"]?.toString()?.substringAfterLast('/')?.replace('-', ' ')
             if (name != null && RegionManager.getLocalNPCs(p.location, r).none { it.name.equals(name, true) || it.getShownNPC(p).name.equals(name, true) }) return false // or the form this player is shown (a varbit child)
+            // loc: an object of that name (the fire just lit); item: one on the ground this player can see
+            val loc = n["loc"]?.toString()?.substringAfterLast('/')?.replace('-', ' ')
+            if (loc != null && (-r..r).none { dx -> (-r..r).any { dy -> RegionManager.getObject(p.location.x + dx, p.location.y + dy, p.location.z)?.getChild(p)?.name.equals(loc, true) } }) return false
+            n["item"]?.let { i -> if (core.game.node.item.GroundItemManager.getItems().toTypedArray().none { g -> g != null && g.id == num(i) && g.location.withinDistance(p.location, r) && (!g.isPrivate || g.droppedBy(p)) }) return false }
         }
         // unarmed: nothing worn or carried that Entrana refuses (weapons, armour, a familiar), as the law rift checks it
         // level: a skill's current level (drained or boosted), e.g. the prayer points Rum Deal's blessing needs
@@ -348,6 +352,8 @@ object QuestHelper {
         // Yewnock's machine and the storeroom's monoliths in The Path of Glouphrie: the discs to insert, the pushes to make
         if (s["puzzle"] == "pog-machine") content.quest.pathofglouphrie.YewnockMachine.clicks(p)?.let { out["clicks"] = it }
         if (s["puzzle"] == "pog-monoliths") content.quest.pathofglouphrie.PathOfGlouphrieListeners.monolithClicks(p)?.let { out["clicks"] = it }
+        // the cell's tumbler lock in King's Ransom, while it is on screen
+        if (s["puzzle"] == "kings-ransom-lock") content.quest.kingsransom.KingsRansomListeners.lockClicks(p)?.let { out["clicks"] = it }
         // the torn page of The Slug Menace: the control that brings the next fragment home
         if (s["puzzle"] == "slug-page") content.quest.slugmenace.FragmentPuzzle.puzzleClicks(p)?.let { out["clicks"] = it }
         // where Bob the cat wanders today in A Tail of Two Cats: his live tile is the step's target, for travel to walk to
@@ -420,6 +426,22 @@ object QuestHelper {
             (listOf(at) + also).firstNotNullOfOrNull { spot -> core.game.world.map.RegionManager.getLocalNPCs(spot, 12).filter { it.name.equals(name, true) && it.isActive && it.location.z == spot.z }
                 .minByOrNull { it.location.getDistance(spot) } }?.let { n -> out["target"] = LinkedHashMap(t) + mapOf("x" to n.location.x, "y" to n.location.y, "exact" to true) }
         }
+        // The Tale of the Muspah: the way through the player's copy of the caves, the fire rafts' next move, Jhallan led to his rest
+        when (s["puzzle"]) {
+            "muspah-in" -> content.quest.taleofthemuspah.MuspahCave.wayIn(p)
+            "muspah-out" -> content.quest.taleofthemuspah.MuspahCave.wayOut(p)
+            "muspah-rafts" -> content.quest.taleofthemuspah.MuspahCave.raftMove(p)
+            "muspah-rest" -> content.quest.taleofthemuspah.MuspahListeners.restMove(p)
+            else -> null
+        }?.let { out.remove("action"); out.remove("target"); out.remove("dialogue"); out.putAll(it) }
+        // The Curse of Arrav: the vault's code, as this player's code key and decoder strips read
+        if (s["puzzle"] == "coa-keypad") out["input"] = content.quest.curseofarrav.Heist.code(p)
+        // Legacy of Seergaze: the bodyguard still standing, and which of the fight's two weapons he does not pray against
+        if (s["puzzle"] == "seergaze-guards") content.quest.legacyofseergaze.SeergazeScenes.openGuard(p, (s["fight"] as Map<*, *>)["switch"] as Map<*, *>)?.let { out["fight"] = it; out.remove("action"); out.remove("target") }
+        // TokTz-Ket-Dill: a pickaxe until its armour breaks, then a crushing weapon
+        if (s["puzzle"] == "toktz-dill") content.quest.toktzketdill.DillTunnels.nextBlow(p, (s["fight"] as Map<*, *>)["switch"] as Map<*, *>)?.let { out["fight"] = it; out.remove("action"); out.remove("target") }
+        // While Guthix Sleeps: the prayer against the Balance Elemental's form, the weapon a tormented demon does not pray against
+        if (s["puzzle"] == "wgs-temple") content.quest.whileguthixsleeps.WgsFights.nextBlow(p, (s["fight"] as Map<*, *>)["switch"] as Map<*, *>)?.let { out["fight"] = it; out.remove("action"); out.remove("target") }
         // Death Plateau: Harold's bet, by what he holds now
         if (s["puzzle"] == "dp-bet") out["input"] = content.quest.deathplateau.HaroldDialogueFile.bet(p)
         // As a First Resort: the kebbit hunt's next move (deadfall, bait, lure, fetch, wait by the trap)

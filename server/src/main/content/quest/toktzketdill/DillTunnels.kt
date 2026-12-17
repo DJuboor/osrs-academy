@@ -66,6 +66,11 @@ object DillTunnels {
     const val ATTR_RUN = "toktz:run"
     const val ATTR_OWNER = "toktz:owner"
     const val ATTR_ARMOUR = "toktz:armour"
+    const val ATTR_ROCK = "/save:toktz:rock-pushed"
+    /** What the tunnel the player is in wants next, for the quest guide: [NEXT_ROCK] to [NEXT_MINE]. */
+    const val ATTR_NEXT = "toktz:next"
+    const val NEXT_ROCK = 1; const val NEXT_REPAIR = 2; const val NEXT_FIRE = 3; const val NEXT_LAVA = 4; const val NEXT_STONES = 5; const val NEXT_MINE = 6
+    const val NEXT_HIDDEN = 7     // the lava monster only the side tunnel reaches, before the gap's pillar shuts that off
 
     val WALLS = intArrayOf(31241, 31243, 31245)
     val CAVE_INS = intArrayOf(31251, 31253, 31254)
@@ -78,6 +83,7 @@ object DillTunnels {
     const val CRACK = 9358
     val STEPPING_STONES = intArrayOf(31214, 31215, 31216)
     const val ROCK = 31255
+    private val ROCK_AT: Location = Location.create(2078, 5662, 0)
 
     /** Where each tunnel is entered, by source tile. */
     val ARRIVE = arrayOf(Location.create(2078, 5674, 0), Location.create(2064, 5663, 1), Location.create(2091, 5650, 2))
@@ -109,17 +115,27 @@ object DillTunnels {
         Spot(2, 31251, t(2059, 5663, 2)), Spot(2, 31254, t(2072, 5653, 2))
     )
 
-    /** The monsters across the lava, by bit in [ATTR_KILLED]: tunnel (plane), id and source tile. */
+    /**
+     * The monsters across the lava, by bit in [ATTR_KILLED]: tunnel (plane), id and source tile. No source gives their
+     * tiles; each is chosen at the lava's edge, within a bow's seven tiles of where a player can stand.
+     */
     class Guard(val bit: Int, val z: Int, val id: Int, val at: Location)
     val GUARDS = listOf(
         Guard(0, 1, FIRE_MONSTER, t(2074, 5671, 1)),
-        Guard(1, 2, LAVA_MONSTER, t(2078, 5673, 2)),
+        Guard(1, 2, LAVA_MONSTER, t(2078, 5672, 2)),
         Guard(2, 2, FIRE_MONSTER, t(2081, 5673, 2)),
-        Guard(3, 2, LAVA_MONSTER, t(2067, 5674, 2)) // behind the rock, reached from the dead-end side tunnel
+        Guard(3, 2, LAVA_MONSTER, t(2069, 5671, 2)) // behind the rock, reached from the dead-end side tunnel
     )
+    /** The lava monster behind the rock, by its bit. */
+    const val HIDDEN = 3
     /** Each tunnel's stepping stones: the line of stones and the two banks. */
     class Crossing(val z: Int, val near: Location, val far: Location)
     val CROSSINGS = listOf(Crossing(1, t(2074, 5665, 1), t(2074, 5669, 1)), Crossing(2, t(2079, 5666, 2), t(2079, 5670, 2)))
+
+    /** The third tunnel's cave-in in a passage one tile wide, the only way to its west: a pillar there shuts it. */
+    val GAP: Location = t(2072, 5653, 2)
+    /** Whether [src] is in the part of the third tunnel the gap shuts off: all of its west, up to the lava. */
+    fun beyondGap(src: Location) = src.z == GAP.z && src.y < 5667 && (src.x < 2071 && src.y >= 5648 || src.x < 2075 && src.y > GAP.y)
 
     /** The lair: no map square in the cache holds it, so the fight is in the player's copy of the third tunnel's east end. */
     val LAIR_ARRIVE: Location = t(2091, 5650, 2)
@@ -151,6 +167,7 @@ object DillTunnels {
         registerLogoutListener(player, LOGOUT) { p -> end(p, null); p.location = CITY_CRACK_OUTSIDE }
         val done = repaired(player)
         for (spot in SPOTS) for (tile in spot.tiles) if (key(tile) in done) showRepair(run, spot, tile)
+        if (getAttribute(player, ATTR_ROCK, 0) != 0) getScenery(run.local(ROCK_AT))?.let { removeScenery(it) }
         return run
     }
 
@@ -167,6 +184,7 @@ object DillTunnels {
         run.npcs.clear()
         for (g in GUARDS) if (g.z == cave && !killed(player, g.bit)) run.npcs.add(spawn(player, g.id, run.local(g.at)))
         teleport(player, run.local(at))
+        runWorldTask(2) { mark(player) }
     }
 
     private fun spawn(player: Player, id: Int, at: Location): NPC {
@@ -187,6 +205,40 @@ object DillTunnels {
             run.dill?.let { if (it.isActive) it.clear() }
         }
         if (to != null) teleport(player, to)
+    }
+
+    /** The rock across the first tunnel, just inside the crack: pushed aside once, it stays aside. */
+    fun pushRock(player: Player, rock: Scenery): Boolean {
+        if (current(player) == null) return false
+        animate(player, 3065)
+        setAttribute(player, ATTR_ROCK, 1)
+        removeScenery(rock)
+        sendMessage(player, "You push the rock out of your way.")
+        mark(player)
+        return true
+    }
+
+    private fun across(src: Location): Boolean = CROSSINGS.any { it.z == src.z && src.y >= it.far.y }
+
+    /** The damage still to repair on the player's side of the lava. */
+    fun here(player: Player, run: Run): List<Spot> {
+        val src = run.source(player.location); val done = repaired(player)
+        return SPOTS.filter { s -> s.z == src.z && across(s.tiles[0]) == across(src) && s.tiles.any { key(it) !in done } }
+    }
+
+    private fun mark(player: Player) {
+        val run = current(player) ?: return
+        val src = run.source(player.location)
+        val alive = run.npcs.filter { it.isActive && !core.game.node.entity.combat.DeathTask.isDead(it) }
+        setAttribute(player, ATTR_NEXT, when {
+            src.z == 0 && getAttribute(player, ATTR_ROCK, 0) == 0 -> NEXT_ROCK
+            src.z == GAP.z && !across(src) && !killed(player, HIDDEN) && here(player, run).all { GAP in it.tiles } -> NEXT_HIDDEN
+            here(player, run).isNotEmpty() -> NEXT_REPAIR
+            across(src) || CROSSINGS.none { it.z == src.z } -> NEXT_MINE
+            alive.any { it.id == FIRE_MONSTER } -> NEXT_FIRE
+            alive.isNotEmpty() -> NEXT_LAVA
+            else -> NEXT_STONES
+        })
     }
 
     private fun spotAt(source: Location): Spot? = SPOTS.firstOrNull { s -> s.tiles.any { it == source } }
@@ -229,6 +281,7 @@ object DillTunnels {
         saveRepaired(player, done)
         sendMessage(player, if (pillar) "You put a stone pillar in place to hold up the ${if (spot.wall) "wall" else "roof"}." else "You fix the treated planks in place.")
         if (caveDone(player, spot.z)) sendMessage(player, "This tunnel looks stable now.")
+        mark(player)
         return true
     }
 
@@ -243,6 +296,7 @@ object DillTunnels {
         }
         saveRepaired(player, done)
         sendMessage(player, "You push the pillar over and it shatters.")
+        mark(player)
         return true
     }
 
@@ -300,7 +354,7 @@ object DillTunnels {
         val to = if (here.y <= crossing.near.y) crossing.far else crossing.near
         animate(player, 769)
         lock(player, 3)
-        runTask(player, 2) { teleport(player, run.local(to)) }
+        runTask(player, 2) { teleport(player, run.local(to)); runWorldTask(2) { mark(player) } }
         return true
     }
 
@@ -321,6 +375,7 @@ object DillTunnels {
         val g = GUARDS.minByOrNull { it.at.getDistance(src) } ?: return
         setAttribute(player, ATTR_KILLED, getAttribute(player, ATTR_KILLED, 0) or (1 shl g.bit))
         run.npcs.remove(npc)
+        mark(player)
     }
 
     // ---- the TokTz-Ket-Dill ----
@@ -337,6 +392,13 @@ object DillTunnels {
         setAttribute(dill, ATTR_ARMOUR, 0)
         run.dill = dill
         runTask(player, 2) { if (dill.isActive) dill.attack(player) }
+    }
+
+    /** The quest helper's next blow: the weapon of [weapons] (armour, broken) the TokTz-Ket-Dill's stone armour or its flesh asks for. */
+    fun nextBlow(player: Player, weapons: Map<*, *>): Map<String, Any>? {
+        val dill = current(player)?.dill?.takeIf { it.isActive } ?: return null
+        val weapon = weapons[if (dill.id == DILL) "armour" else "broken"] ?: return null
+        return mapOf("npc" to dill.name, "wield" to weapon, "switch" to true)
     }
 
     fun dillFell(player: Player, dill: NPC) {

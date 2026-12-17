@@ -156,6 +156,33 @@ services:
     environment: {DOOR_WORLD: "${DISCORD_PLAYER_WORLD:-}"}
     command: ["/app/.venv/bin/python", "-m", "agent.discord_player", "door"]
 
+  camera:   # discordplayer's pictures (deploy/camera.py): asked, it starts the game client on a virtual display, watching the
+    # character with a token that can do nothing else, and stops it; between pictures only its small server runs. The
+    # worlds come first: at most one CPU, at the least weight there is, and the first thing the OOM killer takes. It holds
+    # no token of its own; stack.sh joins it to the world's network, and discordplayer asks it by name on theirs
+    image: academy-camera
+    build: {context: ., dockerfile: deploy/docker/Dockerfile, target: camera}
+    profiles: [discord-player]
+    init: true
+    restart: unless-stopped
+    logging: *logging
+    user: "65534:65534"
+    read_only: true
+    tmpfs: ["/tmp:size=32m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    memswap_limit: 768m
+    cpus: 1
+    cpu_shares: 2
+    oom_score_adj: 1000
+    pids_limit: 200
+    networks: [discord-inside]
+    environment: {CAMERA_WORLD: "${DISCORD_PLAYER_CAMERA:-}"}
+    volumes:
+      - camera:/work   # the client's game cache
+      - ${DATA_DIR}/web/client:/client:ro   # the client players are served (deploy/client_files.py)
+
   bridge:   # the worlds that run on another machine (config.yaml worlds.<w>.host) still answer at this host's address:
     # their game, browser and agent ports forwarded (BRIDGE: "<port>=<address>:<port> ..."), for the clients, the
     # reverse proxy's names for this host
@@ -305,3 +332,4 @@ networks:
 
 volumes:
   rlpool-uv: {name: rlpool-uv}   # the RL pool's uv cache (research/rl/pool.sh) for the seat server; made empty where no pool ran
+  camera:   # the camera's game cache

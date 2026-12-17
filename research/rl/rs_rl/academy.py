@@ -345,6 +345,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--threads", type=int, default=4)
     s.add_argument("--device", default="cuda")
     s.add_argument("--cuda-fraction", type=float, default=0.1)
+    s.add_argument("--delay", type=int, default=0, help="each choice lands this many ticks late: 1 as a live seat plays (no Bench row: its out folder its own)")
     s = sub.add_parser("serve", help="the practice service: a session's bot against the hidden panel on the public seeds")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--socket", type=pathlib.Path, required=True)
@@ -414,7 +415,7 @@ def run(a: argparse.Namespace) -> None:
         log.info("%s: %d rows", a.out, len(doc["rows"]))
     elif a.cmd == "score":
         from .leagueboard import score
-        doc = score(a.checkpoint, a.bench, a.out, a.tasks, a.seeds, a.threads, a.device, a.cuda_fraction, a.cache or a.out.parent / "panel")
+        doc = score(a.checkpoint, a.bench, a.out, a.tasks, a.seeds, a.threads, a.device, a.cuda_fraction, a.cache or a.out.parent / "panel", a.delay)
         log.info("headline %.1f [%.1f, %.1f]%s", doc["headline"], doc["headline_lo"], doc["headline_hi"],
                  f"; no cell yet: {' '.join(doc['missing'])}" if doc["missing"] else "")
     elif a.cmd == "serve":

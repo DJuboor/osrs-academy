@@ -177,7 +177,7 @@ def test_a_mixed_run_plays_every_task_kickstarts_the_given_ones_and_its_checkpoi
     # Given every task at small sizes, the duel without its lessons (they fight the league's checkpoints), the cave on
     # short rollouts, Fist of Guthix held out until more samples than the run has; the team fights left out (their seats
     # are engine worlds')
-    monkeypatch.setattr(mix, "TASKS", {t: (c, k, "" if t == "duel" else f + " --steps 8" if t in ("caves", "jad") else f) for t, (c, k, f) in mix.TASKS.items()
+    monkeypatch.setattr(mix, "TASKS", {t: (c, k, "" if t == "duel" else f + " --steps 8" if t in ("caves", "jad", "jad2009") else f) for t, (c, k, f) in mix.TASKS.items()
                                        if c is not mix.FastTeam})
     base = ["--net", "ego", "--ego-width", "32", "--attack-speeds", "2", "--self-pool", "--self-frac", "0.5", "--scripted-frac", "0", "--steps", "8",
             "--minibatch", "256", "--mix-rows", "1200", "--mix-threads", "1",

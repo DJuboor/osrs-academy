@@ -20,9 +20,12 @@ from harness.session import TUTORIAL_SKIP_S, Restarted, Session
 QUEST_MINUTES = 40  # one guide's budget
 DIALOGUE_PAGES = 80  # lines and choices one conversation may take (a loop guard)
 TRAVEL_CALLS = 8  # travel_to is called again while it answers in_progress
-FULL_PACK = ("not enough space in your inventory", "enough inventory space")  # the game's words for a full pack
+FULL_PACK = ("not enough space in your inventory", "enough inventory space", "free spaces", "inventory is too full")  # the game's words for a full pack
 DEATH_RELOADS = 3  # deaths at one step, each answered by loading the step's saved start, before the step fails
 FIGHT_ROUNDS = 12  # waits of up to 150 ticks each on one fight
+SWITCHES = 240  # looks in a fight of two styles or of changing forms
+GLANCE = 2  # ticks between looks at an opponent whose form names the prayer: it may change at any blow
+SWING = 5  # ticks an attack is given to begin: the wait after it wakes to eat
 FOE_RADIUS = 8  # how far round the player an opponent the step brought out is looked for
 GAME_QUIET = 25  # looks, two ticks apart, with no control asked for before a game on a panel counts as over
 LOCKED_FORMS = ("familiar-special", "inventory-option")  # acted on in a scene that holds the player still
@@ -67,12 +70,14 @@ class QuestRun:
         self.tick_ms = int(world.get("tick_ms") or 100)
         self.dropped: list[str] = []
         self.problem = ""  # why the last attempt may not have worked, for a failed row
+        self.foods = ["Lobster", "Shark", "Monkfish", "Swordfish", "Tuna", "Trout", "Cooked meat"]  # eaten as carried, in this order
         self.sheathed: list[str] = []  # the weapon and shield taken off for a step that needs both hands
         self.worn: set[str] = set()  # what the account wore at the step's start: a death that kept it all was a safe one
         self.held: dict[str, int] = {}  # and what its pack held: a safe death keeps that too
         self.last_call: tuple[str, dict[str, Any]] = ("", {})
         self.steps_passed = 0
         self.said: deque[str] = deque(maxlen=4)  # the last lines of conversation, for a failed row
+        self.spoken: list[str] = []  # and every line of it the attempt went through
         self.current: tuple[list[str], dict[str, Any]] = ([], {})  # the step being attempted: its dialogue, itself
 
     # ---- set-up ----
@@ -206,24 +211,29 @@ class QuestRun:
         if problem[:300] not in self.problem:
             self.problem = "; ".join(x for x in [self.problem, problem[:300]] if x)[-900:]
 
-    def eat(self) -> None:
-        st = self.s.status
-        if st.get("hitpoints", 99) * 2 < st.get("maxHitpoints", 1):
-            for _ in range(3):
-                if "error" in self.s.call("inventory_option", item="Lobster", option="Eat"):
-                    break
-                if self.s.status.get("hitpoints", 0) * 2 >= self.s.status.get("maxHitpoints", 1):
-                    break
+    def eat(self) -> bool:
+        """Up to three bites while under half hitpoints, of the food that is carried; False when there is none left."""
+        for _ in range(3):
+            st = self.s.status
+            if st.get("hitpoints", 99) * 2 >= st.get("maxHitpoints", 1):
+                return True
+            food = next((f for f in self.foods if "error" not in self.s.call("inventory_option", item=f, option="Eat")), None)
+            if food is None:
+                return False
+            self.foods.sort(key=lambda f: f != food)  # the kind that was there is asked for first next time
+        return True
 
-    def restock(self, plan: steps.Plan, step: dict[str, Any]) -> None:
+    def restock(self, plan: steps.Plan, step: dict[str, Any]) -> bool:
         """A step begun under half hitpoints with no food left to eat (it went to the bank to make room; Wanted!'s Flames
-        of Zamorak leave 3%): the food comes back out of the bank before the walk."""
+        of Zamorak leave 3%): the food comes back out of the bank before the walk. Whether it was needed."""
         st = self.s.status
         if st.get("hitpoints", 99) * 2 >= st.get("maxHitpoints", 1):
-            return
+            return False
         self.to_bank(plan, step)
         self.s.call("bank_withdraw", item="Lobster", amount=staging.FOOD)
-        self.eat()
+        if self.eat():  # healed at the bank: as many again for the way
+            self.s.call("bank_withdraw", item="Lobster", amount=staging.FOOD)
+        return True
 
     def talk(self, r: dict[str, Any], dialogue: list[str], step: dict[str, Any]) -> dict[str, Any]:
         """Through what the last call opened: continue lines, pick the step's scripted choice, answer a make menu,
@@ -262,6 +272,7 @@ class QuestRun:
                 r = self.do("make", item=named[0] if named else 1, amount="all")
             elif box.get("canContinue"):
                 self.said.append(str(box.get("text"))[:160])
+                self.spoken.append(str(box.get("text")))
                 r = self.do("dialogue_continue")
             else:
                 return r  # an interface with nothing a dialogue rule covers
@@ -296,8 +307,11 @@ class QuestRun:
             return
         disarmed = False
         for _ in range(TRAVEL_CALLS):
+            was = self.s.pos
             r = self.do("travel_to", x=x, y=y, z=z, **({"exact": True} if exact else {}))
             result = r.get("result")
+            if was == self.s.pos and "I can't reach that." in (r.get("messages") or []):  # across lava or a chasm: as near as it gets
+                return
             if result == "arrived":
                 return
             if "error" in r:
@@ -314,6 +328,8 @@ class QuestRun:
                     self.disarm(plan, step)
                     continue
                 self.note(f"travel_to {x},{y},{z}: {result}: {r.get('reason')}")
+                if result == "blocked" and "needs " in str(r.get("reason")):  # what the way asks for: asking again finds the same way
+                    return
                 if result == "no_route" and exact:  # the tile itself cannot be stood on: beside it, then
                     exact = False
                     continue
@@ -399,15 +415,29 @@ class QuestRun:
         while self.sheathed:
             self.s.call("inventory_option", item=self.sheathed.pop(0), option="Wield")
         f = plan.fight or {}
+        if f.get("switch"):
+            return self.switch(step)
+        spell = next((args for tool, args in plan.calls if tool == "cast_spell"), None)
+        if spell and f.get("npc"):
+            return self.cast_until(spell, int(f.get("count") or 1), step)
         kills = 0
         if steps.appears(plan) and "combat" not in (self.s.status.get("busy") or []):
-            self.s.call("interact", target=str(f["npc"]), option="Attack")  # what the step's action brought out is fought
-        for round_ in range(FIGHT_ROUNDS):
+            self.s.call("interact", target=str(f["npc"]), option="Attack", maxTicks=SWING)  # what the step's action brought out is fought
+        round_, fed = 0, True
+        while round_ < FIGHT_ROUNDS:
+            fighting = "combat" in (self.s.status.get("busy") or [])
+            kinds = ["died", "kill", "dialogue"] if self.s.has("examine") else ["died", "dialogue"]
             # the click that starts a fight answers before the first swing: idle then is not the fight's end
-            until = {} if round_ == 0 and "combat" not in (self.s.status.get("busy") or []) and self.s.has("examine") else {"until": {"idle": True}}
-            r = self.s.call("wait_event", kinds=["died", "kill", "dialogue"] if self.s.has("examine") else ["died", "dialogue"], maxTicks=150, **until)
+            to_come = round_ == 0 and not fighting and self.s.has("examine")
+            until = {} if to_come else {"until": {"idle": True}}
+            waking = fed and (fighting or to_come)
+            if waking:  # wake to eat, not only at the fight's end
+                kinds, until = kinds + ["idle"], {"until": {"hitpoints_at_most": max(1, (self.s.status.get("maxHitpoints", 10) - 1) // 2)}}
+            r = self.s.call("wait_event", kinds=kinds, maxTicks=150, **until)
             kills += sum(1 for e in r.get("events") or [] if e.get("kind") == "kill")
-            self.eat()
+            hungry = waking and r.get("reason") == "condition"
+            fed = self.eat()
+            round_ += not (hungry and fed)  # a bite is no round of the fight
             if isinstance(r.get("open"), dict):
                 self.talk(r, plan.dialogue, step)
             if "combat" in (self.s.status.get("busy") or []):
@@ -415,11 +445,57 @@ class QuestRun:
             more = kills and kills < int(f.get("count") or 1) and f.get("ends", "death") == "death"
             # what the step's action brought out may rise a few ticks after it (Swan Song's trolls): fought while any is near
             if f.get("npc") and (more or (steps.appears(plan) and self.foe_near(str(f["npc"])))):
-                again = self.s.call("interact", target=str(f["npc"]), option="Attack")
+                again = self.s.call("interact", target=str(f["npc"]), option="Attack", maxTicks=SWING)
                 if "error" in again:
                     return
                 continue
             return
+
+    def cast_until(self, spell: dict[str, Any], count: int, step: dict[str, Any]) -> None:
+        """A fight only spells win: the step's spell again and again (the first is cast), until the opponent is dead."""
+        for _ in range(SWITCHES):
+            r = self.s.call("wait_event", kinds=["died", "kill", "dialogue"], maxTicks=GLANCE)
+            count -= sum(1 for e in r.get("events") or [] if e.get("kind") == "kill")
+            if isinstance(r.get("open"), dict):
+                self.talk(r, [], step)
+            if count <= 0 or r.get("reason") == "event" and any(e.get("kind") == "died" for e in r.get("events") or []):
+                return
+            self.eat()
+            if "error" in self.s.call("cast_spell", **spell):
+                return
+
+    def switch(self, step: dict[str, Any]) -> None:
+        """A fight whose opponent turns its prayer to the last blow's style, or changes form: before each blow, the
+        weapon, the prayer and the opponent quest_helper names."""
+        held = praying = None
+        for _ in range(SWITCHES):
+            now = self.helper().get("step") or {}
+            foe = now.get("fight") or {}
+            if now.get("id") != step.get("id") or not foe.get("wield"):
+                if praying:
+                    self.s.call("prayer", name=praying, on=False)
+                return
+            self.eat()
+            if foe.get("pray") != praying:
+                praying = self.pray(foe["pray"]) if foe.get("pray") else None
+            if foe["wield"] != held:  # an error says it is in hand already
+                self.s.call("inventory_option", item=foe["wield"], option="Wield")
+                held = foe["wield"]
+            pause = GLANCE if foe.get("pray") else SWING
+            if not foe.get("pray") or "combat" not in (self.s.status.get("busy") or []):
+                self.s.call("interact", target=foe["npc"], option="Attack", maxTicks=pause, **{k: foe[k] for k in ("x", "y") if k in foe})
+            r = self.s.call("wait_event", kinds=["died", "dialogue"], maxTicks=pause)
+            if isinstance(r.get("open"), dict):
+                self.talk(r, [], step)
+
+    def pray(self, name: str) -> str | None:
+        """The prayer on, a dose drunk first when no points are left for it; None when it stayed off."""
+        for dose in (None, 4, 3, 2, 1):
+            if dose and "error" in self.s.call("inventory_option", item=f"Super restore({dose})", option="Drink"):
+                continue
+            if self.s.call("prayer", name=name, on=True).get("on"):
+                return name
+        return None
 
     def foe_near(self, name: str) -> bool:
         npcs = (self.s.call("observe", radius=FOE_RADIUS).get("nearby") or {}).get("npcs") or []
@@ -506,14 +582,23 @@ class QuestRun:
         again = self.helper()
         return (again, None) if "error" not in again and steps.step_key(again) != key else (after, expect)
 
+    def wear(self, step: dict[str, Any]) -> None:
+        """The pieces the step wants worn that lie in the pack (quest_helper: `unworn`)."""
+        for i in step.get("items") or []:
+            if isinstance(i, dict) and i.get("status") == "unworn" and "error" in self.do("inventory_option", item=str(i["item"]), option="Wear"):
+                self.do("inventory_option", item=str(i["item"]), option="Wield")
+
     def attempt(self, helper: dict[str, Any], step: dict[str, Any], plan: steps.Plan, again: bool = False) -> None:
-        self.problem = ""
+        self.problem, self.spoken = "", []
         self.current = (plan.dialogue, step)
         if steps.is_game(step, self.guide.raw) and step.get("clicks"):  # on its panel already: the action would leave it
             return self.play(step)
         self.clear(plan, step)
         self.eat()
-        self.restock(plan, step)
+        self.wear(step)  # before any walk for food: a disguise is what keeps the guards off (the Black Knights' catacombs)
+        if self.restock(plan, step):  # the step's own food may be among what came out: counted again, not fetched twice
+            now = self.helper().get("step") or {}
+            step = now if now.get("id") == step.get("id") else step
         banked = [i for i in step.get("items") or [] if i.get("status") == "bank"]
         if step.get("approximate"):  # no step names this state: what the guide's steps wait for may be in the bank
             banked += [i for i in (helper.get("requirements") or {}).get("items") or [] if i.get("status") == "bank"]
@@ -521,9 +606,7 @@ class QuestRun:
             self.to_bank(plan, step)
             for i in banked if not plan.at_bank else []:
                 self.withdraw(str(i["item"]), int(i.get("need") or 1) - int(i.get("have") or 0), int(i.get("have") or 0))
-        for i in step.get("items") or []:  # a piece the step wants worn, lying in the pack (quest_helper: `unworn`)
-            if isinstance(i, dict) and i.get("status") == "unworn" and "error" in self.do("inventory_option", item=str(i["item"]), option="Wear"):
-                self.do("inventory_option", item=str(i["item"]), option="Wield")
+            self.wear(self.helper().get("step") or {})
         t = plan.target if plan.form != "familiar-special" else None  # the familiar goes to its target itself
         if t and t.get("x") is not None and not plan.at_bank:
             # a second try plans the walk even when the target is close: a wall may stand between ("I can't reach that")
@@ -534,6 +617,9 @@ class QuestRun:
             if spot and (spot.get("distance") or 99) > 3:
                 self.go(int(spot["x"]), int(spot["y"]), int(spot.get("z", (self.s.pos or (0, 0, 0))[2])), False, plan, step, near_enough=False)
         r: dict[str, Any] = self.s.status
+        prayer = ((plan.fight or {}).get("requires") or {}).get("prayer")  # the one the guide says the fight is not survived without
+        if prayer:
+            self.pray(prayer)
         for tool, args in plan.calls:
             if tool == "click":
                 if steps.turns_page(args):  # the book was read to its last page as it opened: a turn past it loses what it asks
@@ -590,6 +676,8 @@ class QuestRun:
                 self.do("shop_buy", item=item, amount=count)
         if plan.fight or "combat" in (self.s.status.get("busy") or []):
             self.fight(plan, step)
+            if prayer:
+                self.s.call("prayer", name=prayer, on=False)
             self.loot(step)
         elif isinstance(r.get("open"), dict) and not self.problem:
             self.talk(r, plan.dialogue, step)
@@ -688,7 +776,7 @@ class QuestRun:
                     self.attempt(helper, step, plan, again=attempts > 1)
                     new = list(self.s.messages)[-min(len(self.s.messages), self.s.heard - heard):] if self.s.heard > heard else []
                     self.make_room(new)
-                    self.free_hands(new)
+                    self.free_hands(new + self.spoken)
                     self.restore_prayer(new)
                     if self.s.deaths > deaths:
                         died += 1

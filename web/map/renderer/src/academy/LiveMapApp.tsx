@@ -31,8 +31,9 @@ import "./InfoPanel.css";
 import { LiveMap, MIN_CAMERA_HEIGHT, typing } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
-import { Replay, fetchEarly, taskOf } from "./Replay";
-import { ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox } from "./ReplayPanels";
+import { Replay, fetchEarly, shortName, taskOf } from "./Replay";
+import { ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox, useVersion as useReplayVersion } from "./ReplayPanels";
+import { GameButton, GameWindow } from "./GameWindow";
 import { SidePanel, livePanel } from "./SidePanel";
 
 /** The farthest a phone draws, in tiles: the most that kept Safari's page under about 500 MB on an iPhone while
@@ -221,10 +222,10 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
     }, [replay]); // eslint-disable-line react-hooks/exhaustive-deps
 
     /** Plays a League replay in the live feed's place, its link in the address bar. */
-    function watch(l: LiveMap, id: string, world: number): Replay {
+    function watch(l: LiveMap, id: string, world: number, bot?: string): Replay {
         replay?.stop();
         l.stop();
-        const r = new Replay(mapViewer, players, names.current!, world, id);
+        const r = new Replay(mapViewer, players, names.current!, world, id, bot);
         r.roofs = l.roofs;
         r.start();
         r.load();
@@ -239,7 +240,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
     }
     const play = (row: ReplayRow, q?: Queue) => {
         if (!live || !row.id) return;
-        watch(live, row.id, replay?.world || live.world);
+        watch(live, row.id, replay?.world || live.world, q?.bot);
         setQueue(q);
     };
     /** Back to the live map from a replay. */
@@ -341,6 +342,8 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
             {live && !replay && <GroundLoading live={live} />}
             {replay && <ReplayBar replay={replay} />}
             {replay && <ReplayNpcs replay={replay} />}
+            {replay && <ReplayGame key={`game-${replay.id}`} replay={replay} />}
+            {live && !replay && <LiveGame live={live} />}
             {live && (
                 <Dock
                     live={live}
@@ -355,6 +358,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
                     follow={(name) => {
                         goLive();
                         live.goTo(replay?.world || live.world, name);
+                        setTab(PHONE ? undefined : "panels"); // a fight on now, its bot chosen as a replay's is
                     }}
                 />
             )}
@@ -431,6 +435,20 @@ function GroundLoading({ live }: { live: LiveMap }): JSX.Element | null {
         return () => clearInterval(id);
     }, [live]);
     return shown ? null : <LoadingBox />;
+}
+
+/** A replay's game window, at the tick shown. */
+function ReplayGame({ replay }: { replay: Replay }): JSX.Element | null {
+    useReplayVersion(replay, 100);
+    const sheet = replay.sheet();
+    return sheet ? <GameWindow sheet={sheet} nameOf={(n) => (replay.sides.includes(n) ? replay.nameOf(n) : shortName(n))} colourOf={(n) => replay.colourOf(n)} /> : null;
+}
+
+/** The live map's game window, while it looks at a game its feed says something of. */
+function LiveGame({ live }: { live: LiveMap }): JSX.Element | null {
+    useVersion(live);
+    const sheet = live.game();
+    return sheet ? <GameWindow sheet={sheet} nameOf={(n) => live.nameOf(n)} colourOf={() => "#ffffff"} /> : null;
 }
 
 /** rs-world's Live panel: the world (Express, Normal, Quest) and how far behind it is, who is online, find a player,
@@ -572,6 +590,7 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
                         <button className={"live-button" + (live.roofs ? "" : " on")} onClick={() => live.setRoofs(false)}>
                             Roofs off
                         </button>
+                        {live.game() && <GameButton />}
                     </div>
                     <div className="live-worlds" role="group" aria-label="World">
                         {live.worlds.map((w) => (

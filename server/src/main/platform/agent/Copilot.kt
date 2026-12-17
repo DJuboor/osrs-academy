@@ -454,10 +454,14 @@ object Copilot {
         note(key, "kept over the restart: ${v["state"]} \"${s.goal}\"")
         val agentKey = v["key"] as? String
         if (v["state"] == "requested" || (!s.own && agentKey == null)) return tell(p, "your task is kept after the update: \"${s.goal}\"")
-        try { claim(s, p) } catch (e: ToolError) { return note(key, "not given back: ${e.message}") }
+        // the key and "resumed" before the session runs: its AI is calling all along, and the first call to find it running must pass
         agentKey?.let { AgentKeys.restore(key, it) }
-        (v["seq"] as? Number)?.let { s.agent?.log?.resume(it.toLong()) } // its AI's `since` reads on
         s.resumed = true
+        try { claim(s, p) } catch (e: ToolError) {
+            if (agentKey != null) AgentKeys.revoke(key)
+            return note(key, "not given back: ${e.message}")
+        }
+        (v["seq"] as? Number)?.let { s.agent?.log?.resume(it.toLong()) } // its AI's `since` reads on
         if (v["state"] == "paused") pause(s, "paused by the owner")
     }
 

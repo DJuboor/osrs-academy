@@ -299,8 +299,8 @@ class Bots:
     def __init__(self, path: str, task: str, seats: int):
         from .botview import TASKS, Schema
         bench = next(b for b, t in TASKS.items() if t == task)  # the bench tasks of one contract task share its space
-        if seats and seats not in (2, 40):
-            raise ValueError(f"--bot: the Bench's bots play {bench} twenty a side or one, not {seats // 2}")
+        if seats and seats not in ((4,) if bench == "fight-pit" else (2, 40)):
+            raise ValueError(f"--bot: the Bench's bots play {bench} with its own seats (twenty a side, one, or the pit's four), not {seats}")
         self.bot, self.name = bot_class(path)
         self.schema, self.seats = Schema(bench), seats or 1
         self.teams = getattr(sys.modules[self.bot.__module__], "TEAMS", None)  # a team's shared memory: the old ones dropped
@@ -937,6 +937,9 @@ class Fast(Trainer):
             if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars"):
                 raise ValueError("--tank and --stack open duel_macro's options: fog, bounty and wild have their own spaces")
             env.reset_args |= {"tank": args.tank, "stack": args.stack}
+        if args.duel_task.startswith("duel_macro"):
+            from .grade import DUEL_ARGS
+            env.reset_args["rune_saving"] = DUEL_ARGS["rune_saving"]  # the Bench's and Express's: a mage runs dry ten times as late
         if args.venge:  # R31: the venge head open (Vengeance on the Lunar kits)
             env.reset_args["venge"] = True
         # R34: --free-share of the fights without forced engagement, as at the Duel Arena: the kernel's engagement is the
@@ -2244,7 +2247,7 @@ class FastKernelTeam(FastPvM):
             raise ValueError("the kernel's team fights: --boss-task boss_kalphiteking or boss_six, --boss-room seats a team, whole teams, no lessons")
         super().__init__(args)
 
-    HITPOINTS = {"boss_kalphiteking": 2600, "boss_six": 6 * 500}  # the King's; the six brothers' together (a clear)
+    HITPOINTS = {"boss_kalphiteking": 2600, "boss_six": 6 * 500}  # the King's; the six brothers' together (a clear), at 2009's attack speed
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
         """FastPvM's, or under --team-pay bench the Bench's score as it accrues (rs_rl.grade's: the team's kill, the share
@@ -2255,7 +2258,9 @@ class FastKernelTeam(FastPvM):
             return super().terms(rew, i)
         seen = getattr(self, "leaves_seen", np.zeros(len(i), np.float32))
         left, self.leaves_seen = np.maximum(i[:, 26] - seen, 0.0), i[:, 26].astype(np.float32)
-        return (i[:, 2] + i[:, 0] / self.HITPOINTS[self.args.boss_task] - self.args.team_death * (i[:, 3] + left)).astype(np.float32)
+        from .grade import TEAM_ARGS
+        whole = self.HITPOINTS[self.args.boss_task] * (self.args.boss_attack_speed or TEAM_ARGS["attack_speed"])  # content.boss.hitpoints
+        return (i[:, 2] + i[:, 0] / whole - self.args.team_death * (i[:, 3] + left)).astype(np.float32)
 
     def reset_args(self) -> dict:
         from .grade import TEAM_ARGS
@@ -2387,9 +2392,11 @@ class FastCaves(FastPvM):
         self.jad_low, self.jad_prev = np.ones(self.n, np.float32), np.zeros(self.n, np.float32)
 
     def reset_args(self) -> dict:
+        from .grade import JAD_ARGS  # the Bench's and Express's dials; --boss-attack-speed 1 --bolt-effects 1 are 2009's (the Normal world's)
         a, les = self.args, self.lessons[self.stage]
         drill = {k: float(v) for k, v in (kv.split("=") for kv in a.caves_drill.split(","))} if a.caves_drill else {}
-        return {"wave": list(les["wave"]), "budget": les["budget"]} | ({"attack_speed": a.boss_attack_speed} if a.boss_attack_speed else {}) \
+        return JAD_ARGS | {"wave": list(les["wave"]), "budget": les["budget"]} | ({"attack_speed": a.boss_attack_speed} if a.boss_attack_speed else {}) \
+            | ({"bolt_effects": a.bolt_effects} if a.bolt_effects else {}) \
             | ({"drill": drill} if drill else {}) | ({"tiles": True} if a.tiles else {})
 
     def make_env(self, les: dict) -> KernelCavesEnv:
@@ -2594,6 +2601,7 @@ def parser():
     ap.add_argument("--zuk-late", type=float, default=0.0, help="Zuk: the share of episodes begun in Jad's phase (Zuk at 241-479, the player in the glyph's cover)")
     ap.add_argument("--zuk-set", type=float, default=0.0, help="Zuk: of the episodes not begun in Jad's phase, the share begun with a set coming for the glyph (Zuk at 601-1200, the player in the cover)")
     ap.add_argument("--zuk-weak", type=float, default=0.0, help="Zuk: of the Jad-phase and set starts, the share begun with their monsters already up at 1 to their full hitpoints (zuk-spec3-result)")
+    ap.add_argument("--bolt-effects", type=float, default=0.0, help="the cave's bolt_effects dial in place of the Bench's (grade.JAD_ARGS)")
     ap.add_argument("--caves-wave", default="1", help="caves without --lessons: the start wave, or lo-hi drawn evenly")
     ap.add_argument("--caves-budget", type=int, default=0, help="caves: an episode's ticks before it is cut off (0: the lesson's, caves_lessons; the whole run without --lessons the task's 20000)")
     ap.add_argument("--caves-order", default="late", choices=["late", "forward"], help="caves --lessons: caves_lessons' order (late starts first, or early starts widening upward)")

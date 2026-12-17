@@ -19,12 +19,13 @@ STOCK = (("food", 0.5), ("prayer_doses", 0.4), ("brew_doses", 0.4), ("restore_do
 
 
 class Bot:
-    def __init__(self, pray="weigh", eat_at=0.55, combo_at=0.35, pet="yak", melee=0.7):
+    def __init__(self, pray="weigh", eat_at=0.55, combo_at=0.35, pet="yak", melee=0.7, under=True):
         self.pray = pray  # weigh (the swings due, weighed), guard (the baseline's) or melee (protect from melee held)
         self.most: dict = {}  # the largest hit seen of each attacker in each style
         self.melee = melee  # the share of the general's swings that are melee
         self.eat_at, self.combo_at = eat_at, combo_at  # a shark (or a karambwan, a brew) under the first, both under the second
         self.pet = pet
+        self.under = under  # steps under her while her swing is due and its own is two ticks off or more
 
     def familiar(self):
         return self.pet
@@ -115,6 +116,10 @@ class Bot:
             a["inventory"] = 1
         elif idle and free >= 2 and ok("inventory", 2) and f.floor_supplies > 0:
             a["inventory"] = 2
+        if (self.under and n.boss_alive > 0.5 and n.boss_ticks_to_next_attack * 8 <= 1 and s.ticks_to_next_attack * 8 >= 2
+                and ok("move", 3)):
+            a["move"] = 3  # nobody swings at a player under her, and the swing after is not late for it
+            return a
         if ok("target", 1):
             a["attack"], a["target"] = (2 if ok("attack", 2) else 1), 1
         return a

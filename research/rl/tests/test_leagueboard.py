@@ -5,6 +5,8 @@ import json
 import pathlib
 import shutil
 
+import numpy as np
+
 from rs_rl import leagueboard as lb
 from rs_rl.leagueboard import cost, sessions
 
@@ -323,6 +325,27 @@ def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_
     assert zuk["rating"] == 0.0 and zuk["status"] == "does not play zuk"
     assert doc["headline"] == round(jad["rating"] / len(lb.TASKS), 1) and len(doc["missing"]) == len(lb.TASKS) - 2
     assert json.loads((tmp_path / "row" / "headline.json").read_text()) == doc
+
+
+def test_a_late_checkpoints_choice_lands_the_tick_after_and_its_queue_is_the_rows_own():
+    # Given a policy that answers the tick it is asked on, two ticks of two rows, then row 7 in a new fight beside row 3
+    class Net:
+        queues, delay = None, 0
+    net, read = Net(), []
+
+    class Player:
+        policy = net
+
+        def act(self, rows, new, obs, masks, tick):
+            read.append([list(q) for q in net.queues])
+            for q in net.queues:  # as the entity policy keeps them: its last [delay] choices
+                q[:] = (q + [tick])[-net.delay:]
+            return np.full((len(rows), 1), tick)
+    p = lb.late(Player(), 1)
+    out = [p.act([3, 7], [3, 7], None, None, 1), p.act([3, 7], [], None, None, 2), p.act([7, 3], [7], None, None, 3)]
+    # Then each choice lands a tick late, a new fight starts with none on its way, and each row reads its own
+    assert [o[:, 0].tolist() for o in out] == [[0, 0], [1, 1], [0, 2]]
+    assert read == [[[], []], [[1], [1]], [[], [2]]]
 
 
 def test_a_teacher_bot_is_scored_on_the_checkpoints_scale_as_a_trusted_bot(tmp_path, monkeypatch):

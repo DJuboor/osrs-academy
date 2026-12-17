@@ -154,6 +154,8 @@ def click_call(entry: dict[str, Any], name_at: Any = None, item_name: Any = None
     name = obj if isinstance(obj, str) else None
     if name is None and name_at is not None and (tile.get("x") is not None or isinstance(obj, int)):
         name = name_at(tile.get("x"), tile.get("y"), obj if isinstance(obj, int) else None)
+    if name is None and isinstance(entry.get("item"), str) and entry.get("option") not in (None, "Use"):  # an option of a carried item
+        return ("inventory_option", {"item": entry["item"], "option": entry["option"]})
     if name is None:
         return None
     where = {"x": tile["x"], "y": tile["y"]} if tile.get("x") is not None else {}
@@ -168,7 +170,7 @@ def click_call(entry: dict[str, Any], name_at: Any = None, item_name: Any = None
 
 
 SHOP = 620  # the shop screen
-GAMES = {"fremisles-jester", "balloon-flight"}  # puzzles on a panel of controls, whose next press quest_helper serves as it comes
+GAMES = {"fremisles-jester", "balloon-flight", "kings-ransom-lock"}  # puzzles on a panel of controls, whose next press quest_helper serves as it comes
 
 
 def waiting_for(step: dict[str, Any]) -> dict[str, int]:

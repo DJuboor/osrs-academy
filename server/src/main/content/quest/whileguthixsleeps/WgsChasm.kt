@@ -144,9 +144,10 @@ object WgsChasm {
                 WgsTalk.play(p, "$ST/Searching the mysterious stone", W.BALANCE_ELEMENTAL[0])
             } else {
                 Q.setStage(p, Q.STONE_OF_JAS)
+                WgsFights.finders(p)
                 WgsTalk.play(p, "$ST/After defeating the Balance Elemental and searching the mysterious stone", W.MOVARIO_STONE)
             }
-            Q.STONE_OF_JAS -> WgsTalk.play(p, "$ST/After defeating the Balance Elemental and searching the mysterious stone", W.MOVARIO_STONE)
+            Q.STONE_OF_JAS -> { WgsFights.finders(p); WgsTalk.play(p, "$ST/After defeating the Balance Elemental and searching the mysterious stone", W.MOVARIO_STONE) }
             // the demons come back for a player they killed, or who left
             Q.DEMONS -> if (Q.flag(p, "demons-beaten") == 0) WgsFights.demons(p) else sendMessage(p, "A large stone, humming with power.")
             else -> sendMessage(p, "A large stone, humming with power.")
@@ -197,7 +198,8 @@ object WgsChasm {
 
     fun ended(p: Player, key: String) {
         when {
-            key == "$ST/After defeating the Balance Elemental and searching the mysterious stone" ->
+            key == "$ST/After defeating the Balance Elemental and searching the mysterious stone" ||
+                key.endsWith("/Talking to Movario, if the above conversation was interrupted") ->
                 WgsTalk.play(p, "$ST/Lucien arrives", W.LUCIEN)
             key == "$ST/Lucien arrives" && Q.stage(p) == Q.STONE_OF_JAS -> { Q.setStage(p, Q.DEMONS); WgsFights.demons(p) }
             else -> {}

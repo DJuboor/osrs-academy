@@ -65,6 +65,14 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
 
     private fun check(session: IoSession, info: LoginInfo, code: String?) {
         try {
+            // academy: a camera's token (platform.accounts.WatchTokens) watches its one character: it is no password, so
+            // a login or a reconnect with it is refused here, whatever the authenticator would say
+            if (platform.accounts.WatchTokens.known(info.password)) {
+                val until = platform.accounts.WatchTokens.until(info.username, info.password).takeIf { info.opcode == platform.live.Watch.LOGIN }
+                if (until == null) session.write(AuthResponse.InvalidCredentials)
+                else platform.live.Watch.login(session, info, 0, until)
+                return
+            }
             val (authResponse, accountInfo) = GameWorld.authenticator.checkLogin(info.username, info.password)
             if (authResponse == AuthResponse.InvalidCredentials) LoginGuard.wrong.wrong(LoginGuard.net(session.address))
             if (accountInfo != null) LoginGuard.succeeded(info.username, session.address) // the password was right
@@ -76,7 +84,7 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
             TwoFactor.game(info.username, info.password, code, 'C' in info.capabilities, session.address)?.let { session.write(it); return }
             // academy: a watch leaves the character to whoever plays it: its connection only watches (platform.live.Watch)
             if (info.opcode == platform.live.Watch.LOGIN) {
-                platform.live.Watch.login(session, info, accountInfo)
+                platform.live.Watch.login(session, info, accountInfo.rights)
                 return
             }
             // academy: asked only of a login that knew the password: before it, anyone could learn who is online, and end a

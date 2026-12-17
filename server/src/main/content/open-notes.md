@@ -200,6 +200,15 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - The huge door south of the stone table (locs 41301-41303, varbit 5534, on planes 1 to 3) stays shut in the source until
   the eight dolmens are on the table, whose stone circle then turns it like a key. Here it always stands open, with no
   scene; the mysterious stone beyond answers only from that stage on.
+- Movario and Darve beside the Stone of Jas (WgsFights.finders): the transcript has them "appear behind the player" at
+  the stone; the two tiles west of it are chosen here.
 - The Balance Elemental: level 454, 275 life points and hits of up to 30 are the 2009 page's. Its attack, defence, magic
   and ranged levels are worked back from those, which of 8281-8283 is ranged, melee and magic is assumed, and it has no
   attack animations of its own (no source names them).
+- The fire shield of a tormented demon (TormentedDemonNPC.checkImpact) lets a quarter of a blow through. No source says
+  how the quarter is rounded: here a blow that lands takes at least one life point, so the last three can be taken.
+
+## quest/spiritsoftheelid: Garai of Nardah
+
+- Garai (3033) wanders "on the south side of Nardah" (his 2009 page and the OSRS wiki's); neither gives a tile, so his
+  spawn at 3434,2897, in the open south of the houses, is chosen here.

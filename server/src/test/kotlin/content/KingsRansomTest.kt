@@ -76,6 +76,42 @@ class KingsRansomTest {
 
     /** The player clicks the servant the box shows (Pierre, 807) on the box's own NPC (6186), walled in at 1821,4271. */
     @Test
+    fun anna_is_spoken_to_through_the_bars_wherever_she_stands_in_her_cell() {
+        TestUtils.getMockPlayer("kr-anna").use { p ->
+            stage(p, KingsRansom.SEE_ANNA)
+            p.location = Location.create(2736, 3469, 0)
+            core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(p.location.regionId))
+            val anna = core.game.node.entity.npc.NPC(6178, Location.create(2739, 3465, 0))
+            core.game.interaction.InteractionListeners.run(6178, core.game.interaction.IntType.NPC, "talk-to", p, anna)
+            TestUtils.advanceTicks(8, false)
+            org.junit.jupiter.api.Assertions.assertNotNull(p.dialogueInterpreter.dialogue, "Anna answers")
+        }
+    }
+
+    @Test
+    fun a_player_who_walked_off_before_the_verdict_gets_it_from_the_judge() {
+        TestUtils.getMockPlayer("kr-verdict").use { p ->
+            stage(p, KingsRansom.TRIAL)
+            p.location = Location.create(1819, 4273, 0)
+            for (v in intArrayOf(KingsRansom.VB_PROOF_POISON, KingsRansom.VB_PROOF_DAGGER, KingsRansom.VB_PROOF_NIGHT, KingsRansom.VB_COURT_THREAD)) core.api.setVarbit(p, v, 1)
+            val judge = core.game.node.scenery.Scenery(KingsRansomListeners.JUDGE, Location.create(1819, 4275, 0))
+            core.game.interaction.InteractionListeners.get(KingsRansomListeners.JUDGE, core.game.interaction.IntType.SCENERY.ordinal, "talk-to")!!.invoke(p, judge)
+            repeat(40) { if (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 2) }
+            assertEquals(KingsRansom.ACQUITTED, KingsRansom.stage(p))
+        }
+    }
+
+    @Test
+    fun the_lock_opens_by_the_presses_the_guide_is_given() {
+        TestUtils.getMockPlayer("kr-lock").use { p ->
+            stage(p, KingsRansom.MERLIN_OUT)
+            KingsRansomListeners.openLock(p)
+            for (press in KingsRansomListeners.lockClicks(p)!!) KingsRansomListeners.lockButton(p, press["component"] as Int)
+            assertEquals(KingsRansom.CELL_OPEN, KingsRansom.stage(p))
+        }
+    }
+
+    @Test
     fun a_called_witness_is_spoken_to_from_the_floor_of_the_court() {
         TestUtils.getMockPlayer("kr-court").use { p ->
             stage(p, KingsRansom.TRIAL)

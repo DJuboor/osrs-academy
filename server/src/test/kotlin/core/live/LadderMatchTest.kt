@@ -284,6 +284,9 @@ class LadderMatchTest {
         refused("Piety asks", text(Duel.PURE, boosts = "${core.game.node.entity.player.link.prayer.PrayerType.PIETY.ordinal}"), "duel-byok/unlimited/zerker")
         refused("neither an equippable item", text(Duel.PURE).replace("sets=4151", "sets=4151,995")) // coins are not worn
         Ladder.seal(text(Duel.PURE).replace("sets=4151", "sets=35"), "duel-byok/unlimited/pure") // any equippable item: Excalibur
+        // but none that stays in Stealing Creation's arena
+        val arena = (14122..14431).first { platform.rl.Duel.slot(it) == 3 }
+        refused("neither an equippable item", text(Duel.PURE).replace("sets=4151", "sets=$arena"), "duel-byok/unlimited/pure")
         refused("asks 45 Defence", text(Duel.ZERKER_BUDGET), "duel-byok/1m/pure") // a berserker helm on a pure
         refused("two pieces in one slot", text(Duel.PURE).replace("sets=4151", "sets=4151,4587"))
         refused("28", text(Duel.PURE).replace("food=385x19", "food=385x29"))
@@ -436,13 +439,13 @@ class LadderMatchTest {
     @Test fun aBudgetBuysWhatTheExchangePricesAndTheKitTableWears() = world {
         Ladder.price = { 1L }
         fun with(id: Int) = text(Duel.PURE).replace("sets=4151", "sets=$id")
-        // Given a class 5 dagger: flagged tradeable, on no exchange, its high alchemy value 90 coins
-        val dagger = 14305
-        assertTrue(Duel.slot(dagger) == 3 && !platform.market.Values.onExchange(Duel.def(dagger)))
+        // Given Excalibur, on no exchange
+        val sword = 35
+        assertTrue(Duel.slot(sword) == 3 && !platform.market.Values.onExchange(Duel.def(sword)))
         // Then a budget refuses it by name, however cheap, and unlimited takes it
-        for (b in listOf("1m", "10m")) assertThrows(ToolError::class.java) { Ladder.seal(with(dagger), "duel-byok/$b/main") }.message!!
-            .let { assertTrue(Duel.def(dagger).name in it && "($dagger)" in it && "no price on the Grand Exchange" in it, it) }
-        Ladder.seal(with(dagger), "duel-byok/unlimited/main")
+        for (b in listOf("1m", "10m")) assertThrows(ToolError::class.java) { Ladder.seal(with(sword), "duel-byok/$b/main") }.message!!
+            .let { assertTrue(Duel.def(sword).name in it && "($sword)" in it && "no price on the Grand Exchange" in it, it) }
+        Ladder.seal(with(sword), "duel-byok/unlimited/main")
         // And the pieces it takes that the exchange does not sell are the kit table's own
         val own = Ladder.LISTED.filter { Duel.slot(it) in 0..13 && Ladder.budgeted(it) && !platform.market.Values.onExchange(Duel.def(it)) }
         assertEquals(setOf(2414, 6570, 7460, 7462, 8839, 8840, 8842, 8850, 10499, 10551, 11283, 11664), own.toSet())

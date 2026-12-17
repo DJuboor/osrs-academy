@@ -723,8 +723,149 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
+      "id": "monkey",
+      "text": "Kill a monkey in the jungle and take its corpse.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            3,
+            4
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Monkey corpse",
+            "id": 3166
+          },
+          {
+            "item": "Monkey skin",
+            "id": 3167
+          },
+          {
+            "item": "Seaweed sandwich",
+            "id": 3168
+          }
+        ]
+      },
+      "target": {
+        "name": "Monkey",
+        "x": 2837,
+        "y": 3038,
+        "z": 0,
+        "npc": "npc/monkey"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "Monkey",
+        "id": 132,
+        "x": 2837,
+        "y": 3038,
+        "z": 0,
+        "ends": "death"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Monkey corpse",
+            "id": 3166
+          }
+        ]
+      }
+    },
+    {
+      "id": "skin",
+      "text": "Use the monkey corpse on Tamayu: he skins it.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            3,
+            4
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Monkey skin",
+            "id": 3167
+          },
+          {
+            "item": "Seaweed sandwich",
+            "id": 3168
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/tamayu",
+        "name": "Tamayu",
+        "x": 2848,
+        "y": 3042,
+        "z": 0
+      },
+      "action": {
+        "use": "Monkey corpse"
+      },
+      "items": [
+        {
+          "item": "Monkey corpse",
+          "id": 3166
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Monkey skin",
+            "id": 3167
+          }
+        ]
+      }
+    },
+    {
+      "id": "sandwich",
+      "text": "Use the seaweed on the monkey skin.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            3,
+            4
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Seaweed sandwich",
+            "id": 3168
+          }
+        ]
+      },
+      "action": {
+        "use": "Seaweed",
+        "on": "Monkey skin"
+      },
+      "items": [
+        {
+          "item": "Seaweed",
+          "id": 401
+        },
+        {
+          "item": "Monkey skin",
+          "id": 3167
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Seaweed sandwich",
+            "id": 3168
+          }
+        ]
+      }
+    },
+    {
       "id": "tinsay-sandwich",
-      "text": "Kill a monkey and take its corpse. Use the corpse on Tamayu to have it skinned, use seaweed on the monkey skin and give Tinsay the sandwich.",
+      "text": "Give Tinsay the seaweed in monkey skin sandwich.",
       "when": {
         "stage": 3,
         "attribute": {
@@ -764,8 +905,345 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "take-burnt",
+      "text": "Pick up the burnt jogre bones.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            5,
+            6
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Burnt jogre bones",
+            "id": 3127
+          },
+          {
+            "item": "Pasty jogre bones",
+            "id": 3128
+          },
+          {
+            "item": "Marinated j' bones",
+            "id": 3130
+          }
+        ],
+        "near": {
+          "item": 3127
+        }
+      },
+      "target": {
+        "name": "Burnt jogre bones"
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Burnt jogre bones",
+            "id": 3127
+          }
+        ]
+      }
+    },
+    {
+      "id": "let-burn",
+      "text": "Wait by the fire until the bones are burnt.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            5,
+            6
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Burnt jogre bones",
+            "id": 3127
+          },
+          {
+            "item": "Pasty jogre bones",
+            "id": 3128
+          },
+          {
+            "item": "Marinated j' bones",
+            "id": 3130
+          },
+          {
+            "item": "Jogre bones",
+            "id": 3125
+          }
+        ],
+        "near": {
+          "loc": "loc/fire",
+          "radius": 2
+        }
+      },
+      "action": {
+        "wait": true
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Burnt jogre bones",
+            "id": 3127
+          }
+        ]
+      }
+    },
+    {
+      "id": "jogre",
+      "text": "Kill a jogre (level 53) for its bones.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            5,
+            6
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Jogre bones",
+            "id": 3125
+          },
+          {
+            "item": "Burnt jogre bones",
+            "id": 3127
+          },
+          {
+            "item": "Pasty jogre bones",
+            "id": 3128
+          },
+          {
+            "item": "Marinated j' bones",
+            "id": 3130
+          }
+        ]
+      },
+      "target": {
+        "name": "Jogre",
+        "x": 2930,
+        "y": 3044,
+        "z": 0,
+        "npc": "npc/jogre"
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "Jogre",
+        "id": 113,
+        "x": 2930,
+        "y": 3044,
+        "z": 0,
+        "ends": "death"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Jogre bones",
+            "id": 3125
+          }
+        ]
+      }
+    },
+    {
+      "id": "burn",
+      "text": "Light the jogre bones with a tinderbox.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            5,
+            6
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Burnt jogre bones",
+            "id": 3127
+          },
+          {
+            "item": "Pasty jogre bones",
+            "id": 3128
+          },
+          {
+            "item": "Marinated j' bones",
+            "id": 3130
+          }
+        ]
+      },
+      "action": {
+        "use": "Tinderbox",
+        "on": "Jogre bones"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590,
+          "consumed": false
+        },
+        {
+          "item": "Jogre bones",
+          "id": 3125
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Jogre bones",
+              "id": 3125
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "paste",
+      "text": "Grind a raw karambwanji with the pestle and mortar.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            5,
+            6
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Karambwanji paste",
+            "id": 3155
+          },
+          {
+            "item": "Pasty jogre bones",
+            "id": 3128
+          },
+          {
+            "item": "Marinated j' bones",
+            "id": 3130
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Raw karambwanji"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233,
+          "consumed": false
+        },
+        {
+          "item": "Raw karambwanji",
+          "id": 3150
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Karambwanji paste",
+            "id": 3155
+          }
+        ]
+      }
+    },
+    {
+      "id": "smother",
+      "text": "Use the karambwanji paste on the burnt bones.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            5,
+            6
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Pasty jogre bones",
+            "id": 3128
+          },
+          {
+            "item": "Marinated j' bones",
+            "id": 3130
+          }
+        ]
+      },
+      "action": {
+        "use": "Karambwanji paste",
+        "on": "Burnt jogre bones"
+      },
+      "items": [
+        {
+          "item": "Karambwanji paste",
+          "id": 3155
+        },
+        {
+          "item": "Burnt jogre bones",
+          "id": 3127
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Pasty jogre bones",
+            "id": 3128
+          }
+        ]
+      }
+    },
+    {
+      "id": "marinate",
+      "text": "Use the pasty bones on the village fire.",
+      "when": {
+        "stage": 3,
+        "attribute": {
+          "tbwt:tinsay": [
+            5,
+            6
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Marinated j' bones",
+            "id": 3130
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/fire",
+        "name": "Fire",
+        "x": 2789,
+        "y": 3048,
+        "z": 0
+      },
+      "action": {
+        "use": "Pasty jogre bones"
+      },
+      "items": [
+        {
+          "item": "Pasty jogre bones",
+          "id": 3128
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Marinated j' bones",
+            "id": 3130
+          }
+        ]
+      }
+    },
+    {
       "id": "tinsay-bones",
-      "text": "Kill a jogre for its bones. Light them with a tinderbox and pick up the burnt jogre bones when the fire dies. Grind a raw karambwanji, use the paste on the burnt bones, then use the pasty bones on a fire. Give Tinsay the marinated bones.",
+      "text": "Give Tinsay the burnt jogre bones marinated in karambwanji.",
       "when": {
         "stage": 3,
         "attribute": {
@@ -806,7 +1284,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "tinsay-manual",
-      "text": "Talk to Tiadeche if he has not yet asked, then use the empty Karambwan vessel on Tinsay for the crafting manual.",
+      "text": "Use the empty Karambwan vessel on Tinsay: he writes the crafting manual.",
       "when": {
         "stage": 3,
         "attribute": {
@@ -825,7 +1303,7 @@ The steps follow the player's actual state: each applies when its condition hold
         "spawned": true
       },
       "action": {
-        "option": "Use"
+        "use": "Karambwan vessel"
       },
       "items": [
         {
@@ -856,7 +1334,7 @@ The steps follow the player's actual state: each applies when its condition hold
         "z": 0
       },
       "action": {
-        "option": "Use"
+        "use": "Crafting manual"
       },
       "items": [
         {
@@ -918,7 +1396,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "attribute": {
-          "tbwt:tinsay": 7
+          "tbwt:tamayu": 5
         }
       }
     },
@@ -943,7 +1421,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "attribute": {
-          "tbwt:tiadeche": 6
+          "tbwt:tinsay": 8
         }
       }
     },
@@ -966,6 +1444,11 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "action": {
         "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "tbwt:tiadeche": 7
+        }
       }
     }
   ],

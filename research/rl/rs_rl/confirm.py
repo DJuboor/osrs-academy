@@ -229,7 +229,8 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
             meta, o, _, m = env.layout.unpack_all(world.step(players=[players_at[i] for i in live], ticks=1, delay=0,
                                                              acts=[None if i in back else [int(a) for a in acts[i]] for i in live]))
             kills += any(meta[j].get("info", {}).get("success") for j, i in enumerate(live) if i not in back)
-            steps, dealt = t + 1, dealt + sum(float(m.get("info", {}).get("dealt") or 0) for m in meta)
+            fell = [max(0.0, float(m.get("info", {}).get("dealt") or 0)) for m in meta]
+            steps, dealt = t + 1, dealt + (max(fell) if team else sum(fell))  # a team's seats each see the boss's whole fall (rs_rl.grade.scored)
             for j, i in enumerate(live):
                 for k in obs:
                     obs[k][i] = o[k][j]

@@ -48,10 +48,13 @@ NOT_WORN = re.compile(r"^(.+) not worn: ")
 NO_QUEST = re.compile(r"(?:error: )?(.+?) isn't implemented in this world|no quest \"([^\"]+)\"")
 
 
-def _items(rows: Any) -> list[dict[str, Any]]:
+def _items(rows: Any, food: bool = False) -> list[dict[str, Any]]:
+    """The rows as setup takes them; with `food`, a "Food (Lobster or better)" row as the food it names, else left out."""
     out = []
     for r in rows or []:
         name = r.get("item") if isinstance(r, dict) else str(r)
+        if food:
+            name = re.sub(r"^Food \((.+?) or better\)$", r"\1", str(name))
         if name and not str(name).startswith("Food ("):
             out.append({"item": name, "count": int((r.get("need") or r.get("count") or 1) if isinstance(r, dict) else 1)})
             if isinstance(r, dict) and isinstance(r.get("id"), int):  # one name, several items (a lit and an unlit lantern)
@@ -135,7 +138,7 @@ def setup_args(helper: dict[str, Any], skills: list[str], done_stages: dict[str,
     """What `setup` gets: maxed, the guide's items banked and carried where they fit, prerequisites done, at the
     first step's tile."""
     req = helper.get("requirements") or {}
-    bank = _items(req.get("items")) + _items(req.get("recommended")) + [{"item": "Coins", "count": 5_000_000}]
+    bank = _items(req.get("items"), food=True) + _items(req.get("recommended"), food=True) + [{"item": "Coins", "count": 5_000_000}]
     bank += [{"id": i, "count": 1} for i in EXTRA_BANK_IDS.get(name, ())]
     inventory = [{"item": "Coins", "count": 200_000}, {"item": "Lobster", "count": FOOD}]
     free = INVENTORY_SLOTS - 1 - FOOD - FREE_SLOTS

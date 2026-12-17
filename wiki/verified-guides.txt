@@ -4,6 +4,8 @@ A Soul's Bane
 A Tail of Two Cats
 All Fired Up
 Animal Magnetism
+Catapult Construction
+Enlightened Journey
 Big Chompy Bird Hunting
 Biohazard
 Black Knights' Fortress
@@ -33,6 +35,7 @@ Horror from the Deep
 Imp Catcher
 In Pyre Need
 Jungle Potion
+King's Ransom
 Lost City
 Lumbridge Diary (Beginner)
 Making History
@@ -49,6 +52,7 @@ Prince Ali Rescue
 Regicide
 Rogue Trader
 Romeo & Juliet
+Roving Elves
 Rune Mysteries
 Scorpion Catcher
 Sea Slug
@@ -60,6 +64,7 @@ Swan Song
 Swept Away
 Tears of Guthix
 The Dig Site
+The Eyes of Glouphrie
 The General's Shadow
 The Grand Tree
 The Hand in the Sand
@@ -95,3 +100,4 @@ Fairytale I - Growing Pains
 Heroes' Quest
 Meeting History
 Wanted!
+TokTz-Ket-Dill

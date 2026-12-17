@@ -10,6 +10,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.QuestRepository
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
@@ -42,6 +43,30 @@ class WhileGuthixSleepsTest {
     private fun useOn(p: Player, item: Int, id: Int, at: Location) {
         InteractionListeners.run(Item(item), Scenery(id, at), IntType.SCENERY, p)
         TestUtils.advanceTicks(4, false)
+    }
+
+    /** Whoever the quest has something to say through stands somewhere in the world under that id (Juna is scenery). */
+    @Test
+    fun the_people_the_quest_needs_are_spawned() {
+        val spawned = Regex("\"npc_id\": *\"(\\d+)\"").findAll(java.io.File("data/configs/npc_spawns.json").readText()).map { it.groupValues[1].toInt() }.toSet()
+        val needed = with(W) { listOf(RADIMUS, HUNTING_EXPERT, BARMAN, BETTY, TURAEL, MAZCHNA, DURADEL, GHOMMAL, HARRALLAK, SLOANE, HAZELMERE, SIR_TIFFY) }
+        assertEquals(emptyList<Int>(), needed.filter { it !in spawned })
+    }
+
+    /** Cyrisus joins by NPC Contact alone: the spell's window lists him while he is being recruited, Dream Mentor long done. */
+    @Test
+    fun cyrisus_answers_npc_contact_while_he_is_recruited() {
+        content.interfaces.NPCContactInterface().defineInterfaceListeners()
+        TestUtils.getMockPlayer("wgs-cyrisus").use { p ->
+            p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.DREAM_MENTOR), 100)
+            stage(p, Q.RECRUIT_ONE - 1)
+            core.game.interaction.InterfaceListeners.run(p, core.game.component.Component(429), 155, 32, -1, -1)
+            assertTrue(p.dialogueInterpreter.dialogue == null, "not before Idria asks")
+            stage(p, Q.RECRUIT_ONE)
+            core.game.interaction.InterfaceListeners.run(p, core.game.component.Component(429), 155, 32, -1, -1)
+            repeat(60) { if (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 2) }
+            assertEquals(1, Q.flag(p, "recruit-cyrisus"))
+        }
     }
 
     @Test
@@ -224,6 +249,12 @@ class WhileGuthixSleepsTest {
         TestUtils.getMockPlayer("wgs-chasm").use { p ->
             stage(p, Q.CHASM_PUZZLE)
             fun at(x: Int, y: Int, z: Int = 0): Location { Region.load(RegionManager.forId(Location.create(x, y, z).regionId)); return Location.create(x, y, z) }
+            for (tool in listOf(W.SPADE, W.HAMMER, W.CHISEL)) p.inventory.add(Item(tool))
+            for ((rocks, orb) in listOf(W.ROCKS[0] to W.FIRE_ORB, W.ROCKS[1] to W.EARTH_ORB)) {
+                WgsChasm.rocks(p, rocks)
+                while (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 2)
+                assertTrue(p.inventory.remove(Item(orb)), "levered and chiselled, the rocks give their orb")
+            }
             for ((orb, key, recess) in listOf(Triple(W.EARTH_ORB, W.EARTH_KEY, W.RECESS_WEST), Triple(W.AIR_ORB, W.AIR_KEY, W.RECESS_EAST), Triple(W.FIRE_ORB, W.FIRE_KEY, W.RECESS_MIDDLE), Triple(W.WATER_ORB, W.WATER_KEY, W.SKULL_MOUTH))) {
                 p.inventory.add(Item(orb)); WgsChasm.orbOnHole(p, orb, recess)
                 assertTrue(p.inventory.contains(key, 1), "the key of $recess")
@@ -278,8 +309,11 @@ class WhileGuthixSleepsTest {
             e.skills.lifepoints -= 5
             val (form, left) = e.id to e.skills.lifepoints
             val changes = BalanceElementalBehavior()
+            p.location = W.BESIDE_STONE
+            assertEquals("Protect from Missiles", WgsFights.nextBlow(p, mapOf("melee" to "Rune scimitar"))!!["pray"])
             repeat(20) { changes.tick(e) }
             assertTrue(e.id != form, "another form")
+            assertEquals("Protect from Melee", WgsFights.nextBlow(p, mapOf("melee" to "Rune scimitar"))!!["pray"])
             assertEquals(left, e.skills.lifepoints)
             e.clear()
         }
@@ -309,6 +343,83 @@ class WhileGuthixSleepsTest {
     }
 
     @Test
+    fun a_charge_orb_spell_on_the_carved_tile_opens_the_catacombs() {
+        TestUtils.getMockPlayer("wgs-tile").use { p ->
+            WgsSpells().defineListeners()
+            stage(p, Q.CHARGE_TILE)
+            Region.load(RegionManager.forId(W.BKF_BASEMENT_TILE.regionId))
+            WgsWorld().startup()
+            p.location = W.BKF_BASEMENT_TILE.transform(-1, 0, 0)
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.MAGIC, 99); p.skills.setLevel(core.game.node.entity.skill.Skills.MAGIC, 99)
+            p.inventory.add(Item(567), Item(555, 30), Item(564, 3))
+            val tile = getScenery(W.BKF_BASEMENT_TILE)!!
+            content.skill.magic.SpellListeners.run(content.skill.magic.Modern.CHARGE_WATER_ORB, content.skill.magic.SpellListener.OBJECT, "modern", p, tile)
+            TestUtils.advanceTicks(4, false)
+            assertEquals(Q.CATACOMBS, Q.stage(p), "cast on ${tile.id}, seen as ${tile.getChild(p).id}")
+        }
+    }
+
+    @Test
+    fun the_castles_talks_lead_from_the_enriched_seed_to_the_fortress_and_on_to_the_chasm() {
+        TestUtils.getMockPlayer("wgs-castle").use { p ->
+            for (skill in intArrayOf(core.game.node.entity.skill.Skills.FARMING, core.game.node.entity.skill.Skills.HERBLORE)) p.skills.setStaticLevel(skill, 99)
+            fun ask(id: Int, option: Int = 1, until: () -> Boolean = { false }) {
+                assertTrue(WgsTalk.answer(p, core.game.node.entity.npc.NPC(id)), "$id answers at ${Q.stage(p)}")
+                var lines = 0
+                while (p.dialogueInterpreter.dialogue != null && !until() && lines++ < 120) p.dialogueInterpreter.handle(0, option + 1)
+            }
+            stage(p, Q.ENRICHED_SEED)
+            p.inventory.add(Item(W.ENRICHED_SEED))
+            ask(W.THAERISK_CASTLE) { Q.stage(p) == Q.PLANT_SEED }
+            WgsCastle.plant(p)
+            for (who in listOf("turael", "mazchna", "duradel", "cyrisus")) Q.setFlag(p, "recruit-$who")
+            ask(W.IDRIA_CASTLE) { Q.stage(p) == Q.HARVEST }
+            WgsCastle.harvest(p)
+            ask(W.THAERISK_CASTLE) { Q.stage(p) == Q.MAKE_SERUM }
+            WgsCastle.mixSerum(p)
+            assertTrue(p.inventory.containsAtLeastOneItem(W.SUPER_SERUM), "the herb went into the serum, not to Thaerisk")
+            WgsCastle.serumOnSpy(p)
+            p.location = W.CELL_INSIDE
+            p.inventory.add(Item(W.CHARCOAL), Item(W.PAPYRUS))
+            WgsCastle.sketch(p)
+            ask(W.IDRIA_CASTLE) { Q.stage(p) == Q.RECRUIT_TWO }
+            for (who in listOf("ghommal", "harrallak", "sloane")) Q.setFlag(p, "recruit-$who")
+            val stood = p.location
+            ask(W.AKRISAE, 2) // "No." to his teleport
+            TestUtils.advanceTicks(8, false)
+            assertEquals(Q.CHARGE_TILE, Q.stage(p), "the one talk is enough")
+            assertEquals(stood, p.location)
+            stage(p, Q.BRIEFING)
+            ask(W.AKRISAE)
+            TestUtils.advanceTicks(8, false)
+            assertEquals(Q.CHARGE_TILE, Q.stage(p))
+            assertEquals(Location.create(3016, 3513, 0), p.location)
+            for ((from, to) in listOf(Q.SUROK_CAUGHT to Q.SQUALL_DISGUISE, Q.AFTER_TEMPLE to Q.FIND_ENTRANCE)) {
+                stage(p, from)
+                var heard = 0
+                ask(W.AKRISAE) { heard++ > 6 } // walks off halfway
+                p.dialogueInterpreter.close()
+                ask(W.AKRISAE) { Q.stage(p) == to }
+                assertEquals(to, Q.stage(p), "asked again after walking off at $from")
+            }
+        }
+    }
+
+    @Test
+    fun betty_takes_the_seed_from_a_player_who_first_walked_off_from_her() {
+        TestUtils.getMockPlayer("wgs-betty").use { p ->
+            stage(p, Q.ENRICHED_SEED)
+            val betty = core.game.node.entity.npc.NPC(W.BETTY)
+            assertTrue(WgsTalk.answer(p, betty))
+            p.dialogueInterpreter.close()
+            p.inventory.add(Item(W.SNAPDRAGON_SEED))
+            WgsTalk.answer(p, betty)
+            repeat(20) { if (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 3) } // her second option
+            assertEquals(1, Q.flag(p, "seed-on-counter"))
+        }
+    }
+
+    @Test
     fun the_chest_in_movarios_bed_is_searched_where_the_bed_stands() {
         TestUtils.getMockPlayer("wgs-bed").use { p ->
             stage(p, Q.BEDROOM)
@@ -332,6 +443,13 @@ class WhileGuthixSleepsTest {
             click(p, W.CATACOMB_WALL, "climb-up", Location.create(3045, 9973, 1))
             val hq = Location.create(3016, 10047, 2); val out = Location.create(3025, 10089, 1)
             click(p, W.SOLID_DOOR_NORTH, "open", hq)
+            p.inventory.add(Item(W.LOBSTER, 28))
+            click(p, W.KEY_RACK, "search", Location.create(3035, 10104, 1))
+            click(p, 41278, "search", Location.create(3036, 10099, 1))
+            assertEquals(0, Q.flag(p, "hq-food"), "a full pack leaves the desk as it was")
+            WgsCatacombs.squallWardrobe(p)
+            assertFalse(core.game.node.item.GroundItemManager.getItems().any { it.id == W.CELL_KEY || it.id == W.SQUALL_TOP }, "and drops no key and no robes")
+            p.inventory.clear()
             click(p, W.KEY_RACK, "search", Location.create(3035, 10104, 1))
             click(p, 41278, "search", Location.create(3036, 10099, 1))
             assertTrue(p.inventory.containsAtLeastOneItem(W.LOBSTER) && p.inventory.containsAtLeastOneItem(W.RESTORE))
@@ -358,7 +476,10 @@ class WhileGuthixSleepsTest {
             talk(p, silif)
             assertTrue(p.inventory.containsAtLeastOneItem(W.TELEORB), "by the maps Silif hands over his teleorb")
             fun mine(id: Int) = RegionManager.getLocalNPCs(W.SQUALL_SPOT, 12).firstOrNull { it.id == id && WgsFights.ownedBy(it, p) }
+            content.area.wilderness.BorkNPC().newInstance(null) // Bork's lair has a Surok of its own, whom nobody can strike
             click(p, W.HQ_LADDER_UP, "climb-up", Location.create(3054, 10103, 1))
+            TestUtils.advanceTicks(6, false)
+            assertTrue(mine(W.SUROK_FIGHT)!!.isAttackable(p, core.game.node.entity.combat.CombatStyle.MAGIC, false), "a spell can be cast at Surok")
             mine(W.SUROK_FIGHT)!!.clear()
             TestUtils.advanceTicks(4, false)
             mine(W.SUROK_CAUGHT)!!.clear()
@@ -379,12 +500,42 @@ class WhileGuthixSleepsTest {
             p.location = W.BESIDE_STONE
             WgsChasm.mysteriousStone(p)
             assertEquals(2, mine().size)
-            p.location = Location.create(3222, 3218, 0) // where a death puts him
             TestUtils.advanceTicks(5, false)
+            assertEquals(WgsFights.JAS_LEVEL, p.skills.getLevel(Skills.STRENGTH), "the Stone of Jas' power")
+            assertEquals(WgsFights.JAS_LEVEL, p.skills.lifepoints)
+            p.location = Location.create(3222, 3218, 0) // where a death puts him
+            TestUtils.advanceTicks(8, false)
             assertEquals(0, mine().size)
+            assertEquals(p.skills.getStaticLevel(Skills.STRENGTH), p.skills.getLevel(Skills.STRENGTH), "left behind with the fight")
+            assertTrue(p.skills.lifepoints <= p.skills.maximumLifepoints)
             p.location = W.BESIDE_STONE
             WgsChasm.mysteriousStone(p)
             assertEquals(2, mine().size)
+        }
+    }
+
+    @Test
+    fun the_transcripts_stand_ins_are_the_players_name_and_sex() {
+        TestUtils.getMockPlayer("wgs-name").use { p ->
+            assertEquals("Who's this? Wgs-name! He's over there", WgsTranscript.name(p, "Who's this? Player! [He's/She's] over there"))
+        }
+    }
+
+    @Test
+    fun movario_and_darve_wait_behind_the_player_at_the_stone_of_jas() {
+        TestUtils.getMockPlayer("wgs-finders").use { p ->
+            fun two() = RegionManager.getLocalNPCs(W.BESIDE_STONE, 10).filter { it.id in intArrayOf(W.MOVARIO_STONE, W.DARVE_STONE) && WgsFights.ownedBy(it, p) }
+            stage(p, Q.STONE_OF_JAS)
+            Region.load(RegionManager.forId(W.BESIDE_STONE.regionId))
+            p.location = W.BESIDE_STONE
+            WgsChasm.mysteriousStone(p)
+            WgsChasm.mysteriousStone(p) // touched again: the same two
+            assertEquals(2, two().size)
+            assertTrue(two().none { RegionManager.isClipped(it.location) }, "on open ground")
+            assertTrue(two().all { WgsTalk.answer(p, it) }, "each answers")
+            stage(p, Q.DEMONS)
+            TestUtils.advanceTicks(5, false)
+            assertEquals(0, two().size)
         }
     }
 

@@ -14,6 +14,7 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -39,6 +40,28 @@ class TokTzKetDillTest {
         }
     }
 
+    /** A blast cast by hand finishes the fire monster; the crossbow the player wields is then good for the lava monster. */
+    @Test
+    fun the_lava_monster_takes_a_shot_after_a_hand_cast_spell() {
+        TestUtils.getMockPlayer("toktz-shot").use { p ->
+            core.game.node.entity.npc.NPCBehavior.register(intArrayOf(TokTzKetDill.FIRE_MONSTER, TokTzKetDill.LAVA_MONSTER), TunnelMonsterBehavior())
+            val lava = core.game.node.entity.npc.NPC.create(TokTzKetDill.LAVA_MONSTER, p.location.transform(0, 3, 0))
+            lava.init()
+            try {
+                p.equipment.replace(Item(org.rs09.consts.Items.RUNE_CROSSBOW_9185), 3)
+                p.equipment.replace(Item(9144, 100), 13)
+                p.properties.attackStyle = core.game.node.entity.combat.equipment.WeaponInterface.AttackStyle(
+                    core.game.node.entity.combat.equipment.WeaponInterface.STYLE_RAPID, core.game.node.entity.combat.equipment.WeaponInterface.BONUS_RANGE)
+                val pulse = p.properties.combatPulse
+                pulse.style = core.game.node.entity.combat.CombatStyle.MAGIC // as the spent spell leaves it
+                pulse.attack(lava)
+                TestUtils.advanceTicks(3, false)
+                assertEquals(core.game.node.entity.combat.CombatStyle.RANGE, pulse.style)
+                assertTrue(pulse.isAttacking, "the shot is refused")
+            } finally { lava.clear() }
+        }
+    }
+
     @Test
     fun the_play_is_agreed_only_with_every_addition_and_the_sometimes_foiled_ending() {
         TestUtils.getMockPlayer("toktz-plot").use { p ->
@@ -56,6 +79,110 @@ class TokTzKetDillTest {
             Play.revert(p)
             assertEquals(2, Play.plot(p))
             assertEquals(0, Play.hur(p))
+        }
+    }
+
+    @Test
+    fun the_three_tunnels_are_walked_repaired_and_mined_through() {
+        TestUtils.getMockPlayer("toktz-tunnels").use { p ->
+            stage(p, TokTzKetDill.TUNNEL_1)
+            p.location = Location.create(2512, 5168, 0)
+            DillTunnels.enterFromCity(p)
+            TestUtils.advanceTicks(4, false)
+            p.inventory.add(Item(1275)) // a rune pickaxe
+            p.skills.setStaticLevel(Skills.MINING, 99); p.skills.setLevel(Skills.MINING, 99)
+            var jumps = 0
+            /** From where the game's own path to it ends. */
+            fun click(l: Location, act: (Scenery) -> Unit) {
+                val there = getScenery(l)!!
+                repeat(6) { // a long way is walked in parts
+                    val path = core.game.world.map.path.Pathfinder.find(p, there)
+                    path.points.lastOrNull()?.let { p.location = Location.create(it.x, it.y, p.location.z) }
+                    if (path.isSuccessful && !path.isMoveNear) { act(there); TestUtils.advanceTicks(8, false); return }
+                }
+                throw AssertionError("${there.name} at ${DillTunnels.current(p)!!.source(l)} can't be reached: the way ends at ${DillTunnels.current(p)!!.source(p.location)}")
+            }
+            for (z in 0..2) {
+                val run = DillTunnels.current(p)!!
+                if (z == 0) click(run.local(Location.create(2078, 5662, 0))) { DillTunnels.pushRock(p, it) }
+                fun repairs() {
+                    while (DillTunnels.here(p, run).isNotEmpty()) { // what the quest helper says next, as a player goes by it
+                        if (getAttribute(p, DillTunnels.ATTR_NEXT, 0) == DillTunnels.NEXT_HIDDEN) { // before the gap is shut, from its far side
+                            if (!DillTunnels.beyondGap(run.source(p.location))) { click(run.local(DillTunnels.GAP)) { DillTunnels.jumpCaveIn(p, it) }; jumps++ }
+                            fell(p, run, run.npcs.first { DillTunnels.GUARDS[DillTunnels.HIDDEN].at == run.source(it.location) })
+                            continue
+                        }
+                        val next = TokTzKetDillListeners.puzzleRepairs(p)!!.first()
+                        val tile = run.source(Location.create(next["x"] as Int, next["y"] as Int, next["z"] as Int))
+                        if (next["option"] == "Jump-over") { click(run.local(tile)) { DillTunnels.jumpCaveIn(p, it) }; jumps++; continue }
+                        val spot = DillTunnels.here(p, run).first { tile in it.tiles }
+                        p.inventory.add(if (spot.pillar) Item(TokTzKetDill.PILLAR) else Item(TokTzKetDill.TREATED_PLANK, 1), Item(TokTzKetDill.TREATED_PLANK))
+                        click(run.local(tile)) { DillTunnels.repair(p, Item(if (spot.pillar) TokTzKetDill.PILLAR else TokTzKetDill.TREATED_PLANK), it) }
+                        assertTrue(spot !in DillTunnels.here(p, run) || spot.tiles.any { DillTunnels.key(it) in DillTunnels.repaired(p) }, "repaired ${spot.key}")
+                        p.inventory.remove(Item(TokTzKetDill.PILLAR, 28)); p.fullRestore()
+                    }
+                }
+                repairs()
+                if (z > 0) {
+                    for (npc in run.npcs.toList()) fell(p, run, npc)
+                    val stone = DillTunnels.CROSSINGS.first { it.z == z }
+                    click(run.local(stone.near.transform(0, 1, 0))) { DillTunnels.jumpStones(p) }
+                    repairs()
+                }
+                assertEquals(DillTunnels.NEXT_MINE, getAttribute(p, DillTunnels.ATTR_NEXT, 0), "tunnel $z")
+                val end = listOf(Location.create(2095, 5661, 0), Location.create(2075, 5682, 1), Location.create(2055, 5677, 2))[z]
+                click(run.local(end)) { DillTunnels.mineThrough(p, it) }
+                TestUtils.advanceTicks(10, false)
+                assertEquals(listOf(TokTzKetDill.TUNNEL_2, TokTzKetDill.TUNNEL_3, TokTzKetDill.CHAMBER)[z], TokTzKetDill.stage(p), "mined through tunnel $z")
+            }
+            assertEquals(TokTzKetDill.CHAMBER, TokTzKetDill.stage(p))
+            assertEquals(2, jumps, "over the third tunnel's cave-in and back, before its pillar")
+        }
+    }
+
+    @Test
+    fun the_quest_helper_names_the_pickaxe_until_the_armour_breaks_then_the_crushing_weapon() {
+        TestUtils.getMockPlayer("toktz-lair").use { p ->
+            val weapons = mapOf("armour" to "Rune pickaxe", "broken" to "Rune mace")
+            stage(p, TokTzKetDill.CHAMBER)
+            assertNull(DillTunnels.nextBlow(p, weapons), "outside the lair")
+            DillTunnels.enterLair(p)
+            assertEquals("Rune pickaxe", DillTunnels.nextBlow(p, weapons)!!["wield"])
+            DillTunnels.current(p)!!.dill!!.transform(TokTzKetDill.DILL_BROKEN)
+            assertEquals("Rune mace", DillTunnels.nextBlow(p, weapons)!!["wield"])
+        }
+    }
+
+    private fun fell(p: Player, run: DillTunnels.Run, npc: core.game.node.entity.npc.NPC) {
+        assertTrue(standsToHit(p, npc).isNotEmpty(), "nowhere to hit ${npc.name} at ${run.source(npc.location)} from, with a bow's or a spell's common reach")
+        npc.clear(); DillTunnels.guardFell(p, npc)
+    }
+
+    /** The tiles the player can walk to and hit a tunnel monster from: a rapid crossbow for the lava monster, a spell for the fire monster. */
+    private fun standsToHit(p: Player, npc: core.game.node.entity.npc.NPC): List<Location> {
+        p.equipment.replace(Item(org.rs09.consts.Items.RUNE_CROSSBOW_9185), 3)
+        p.properties.attackStyle = core.game.node.entity.combat.equipment.WeaponInterface.AttackStyle(
+            core.game.node.entity.combat.equipment.WeaponInterface.STYLE_RAPID, core.game.node.entity.combat.equipment.WeaponInterface.BONUS_RANGE)
+        val style = if (npc.id == TokTzKetDill.FIRE_MONSTER) core.game.node.entity.combat.CombatStyle.MAGIC else core.game.node.entity.combat.CombatStyle.RANGE
+        val here = p.location
+        return (-10..10).flatMap { dx -> (-10..10).map { dy -> npc.location.transform(dx, dy, 0) } }.filter { to ->
+            p.location = here
+            core.game.world.map.path.Pathfinder.find(p, to).let { it.isSuccessful && !it.isMoveNear } && run {
+                p.location = to
+                style.swingHandler.canSwing(p, npc) != core.game.node.entity.combat.InteractionType.NO_INTERACT
+            }
+        }.also { p.location = here }
+    }
+
+    @Test
+    fun the_tourist_guide_from_the_library_is_read() {
+        TestUtils.getMockPlayer("toktz-guide").use { p ->
+            stage(p, TokTzKetDill.RELDO)
+            val guide = Item(TokTzKetDill.TOURIST_GUIDE)
+            p.inventory.add(guide)
+            assertTrue(InteractionListeners.run(TokTzKetDill.TOURIST_GUIDE, IntType.ITEM, "read", p, guide))
+            repeat(6) { if (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 2) } // the first choice
+            assertEquals(TokTzKetDill.GUIDE, TokTzKetDill.stage(p))
         }
     }
 

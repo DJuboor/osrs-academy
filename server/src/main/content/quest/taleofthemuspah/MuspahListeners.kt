@@ -160,6 +160,23 @@ class MuspahListeners : InteractionListener, StartupListener {
             Q.setStage(player, Q.HIBERNATING)
         }
 
+        /** Where Jhallan is led to: the far west cave's south end. */
+        private val QUIET = Location.create(2820, 10306, 0)
+
+        /** The quest helper's next move in finding Jhallan his place: ask him along, lead him there, ask whether it will do. */
+        fun restMove(player: Player): Map<String, Any>? {
+            if (!inCaverns(player.location)) return null
+            val jhallan = jhallan(player) ?: return null
+            fun tile(name: String, l: Location) = mapOf("name" to name, "x" to l.x, "y" to l.y, "z" to l.z)
+            fun talk(answer: String) = mapOf("action" to mapOf("option" to "Talk-to"), "target" to tile("Jhallan", jhallan.location), "dialogue" to listOf(answer))
+            return when {
+                !following(player) -> talk("Yes, follow me. We'll find somewhere you can rest.")
+                spotVerdict(player) == "suitable" -> talk("Is this spot peaceful enough for you?")
+                player.location != QUIET -> mapOf("action" to mapOf("travel" to true), "target" to tile("the quiet cave", QUIET) + ("exact" to true))
+                else -> mapOf("action" to mapOf("wait" to 5), "target" to tile("the quiet cave", QUIET))
+            }
+        }
+
         fun historianLamp(player: Player) {
             setAttribute(player, "caller") { skill: Int, p: Player ->
                 when {

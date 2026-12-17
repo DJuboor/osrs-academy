@@ -60,15 +60,16 @@ class WgsSilif private constructor(private val owner: Player, at: Location) : NP
 }
 
 /**
- * The elite black knights take a player in their armour or the Dark Squall's robes for one of theirs, and while the
- * quest needs their armour the first three to fall each leave a piece of it.
+ * The elite black knights, and the dark warriors, rangers and mages with them, take a player in their armour or the
+ * Dark Squall's robes for one of theirs. While the quest needs their armour, the first three knights to fall each
+ * leave a piece of it.
  */
-class EliteBlackKnightBehavior : NPCBehavior(*W.ELITE_KNIGHTS) {
+class EliteBlackKnightBehavior : NPCBehavior(*W.ELITE_KNIGHTS, *W.ELITE_DARK) {
     override fun canSelectTarget(self: NPC, target: Entity): Boolean =
         target !is Player || !(WgsTalk.wearingElite(target) || WgsTalk.wearingSquall(target))
 
     override fun onDropTableRolled(self: NPC, killer: Entity, drops: ArrayList<Item>) {
-        if (killer !is Player || Q.stage(killer) != Q.CATACOMBS) return
+        if (self.id !in W.ELITE_KNIGHTS || killer !is Player || Q.stage(killer) != Q.CATACOMBS) return
         val piece = W.ELITE.firstOrNull { Q.flag(killer, "knight-$it") == 0 } ?: return
         Q.setFlag(killer, "knight-$piece")
         drops.add(Item(piece))

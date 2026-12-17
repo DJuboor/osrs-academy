@@ -15,6 +15,7 @@
 #   mapbuild   the map renderer (web/map/renderer) built for the website's live map, at /map/renderer
 #   web        the public website (web/): its pages and server, with the UI, item and map sprites and the fonts they are
 #              drawn with, and the live map: its renderer, the panels' layout and the game's cache it reads archive by archive
+#   camera     the Discord player's camera (deploy/camera.py): what the game client runs on, the client itself mounted
 # Built for another platform (`--platform linux/amd64` on an arm64 build host, deploy/stack.sh), the build, mapbuild,
 # dump, knowledge, wikidb and viewersite still run on the build machine's own ($BUILDPLATFORM: what they make is the same
 # on every architecture); only the images' own stages run the target's binaries, under QEMU (the build host's binfmt,
@@ -145,3 +146,29 @@ COPY research/rl/league/bench/models.json ./models.json
 EXPOSE 7850
 USER nobody
 CMD ["python", "serve.py", "--config", "/web.json", "--sprites", "/sprites", "--fonts", "/fonts", "--research", "/research", "--status", "/status/status.json", "--cache", "/data/cache", "--map", "/map", "--hostagent", "/hostagent/hostagent.sock", "--port", "7850"]
+
+# the Discord player's camera (deploy/camera.py): a JRE, a virtual display and the libraries AWT draws with, for the game
+# client the host serves its players (mounted at /client); its OSRS sprites stand beside the jar in an install, so here too.
+# Its Debian packages are chosen, checked and fetched by the build machine's own apt, for the image's architecture and
+# from what the image has installed: under QEMU no archive signature checks out, and none is to go unchecked
+FROM eclipse-temurin:11-jre-jammy@sha256:48414c3b3b3476fd38078ebb2e4b21a1e62d6ff6ccf8981d4d9e226e7cca3c34 AS jre
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS camerabase
+FROM --platform=$BUILDPLATFORM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS cameradebs
+ARG TARGETARCH
+COPY --from=camerabase /var/lib/dpkg/status /status
+RUN a=${TARGETARCH:-$(dpkg --print-architecture)} \
+ && printf 'APT::Architecture "%s";\nAPT::Architectures { "%s"; };\nDir::State::status "/status";\n' $a $a > /etc/apt/apt.conf.d/target \
+ && apt-get update \
+ && apt-get install -y --download-only --no-install-recommends \
+      xvfb libxext6 libxrender1 libxtst6 libxi6 libfreetype6 fontconfig fonts-dejavu-core \
+ && mkdir /debs && mv /var/cache/apt/archives/*.deb /debs/
+
+FROM camerabase AS camera
+COPY --from=cameradebs /debs /debs
+RUN dpkg -i /debs/*.deb && install -d -o 65534 -g 65534 /work
+COPY --from=jre /opt/java/openjdk /opt/java/openjdk
+ENV PATH=/opt/java/openjdk/bin:$PATH
+COPY client/sprites /sprites
+COPY deploy/camera.py /camera.py
+USER 65534:65534
+CMD ["python3", "-u", "/camera.py"]

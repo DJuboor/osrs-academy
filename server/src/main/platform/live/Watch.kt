@@ -4,7 +4,6 @@ import core.api.LoginListener
 import core.api.LogoutListener
 import core.api.TickListener
 import core.auth.AuthResponse
-import core.auth.UserAccountInfo
 import core.game.component.Component
 import core.game.component.InterfaceType
 import core.game.node.entity.player.Player
@@ -64,7 +63,8 @@ import java.util.concurrent.CopyOnWriteArrayList
  * goes back to its title screen), keep-alives and the AI Spectator's /copilot pause|resume|stop do anything. Another
  * character is watched by logging in again (the client's hop: a fresh snapshot with that character's index). When the
  * character leaves (a logout, another world, a relog) the watcher is logged out and its client tries again until the
- * character is back. An account has at most [PER_ACCOUNT] watchers at once.
+ * character is back. An account has at most [PER_ACCOUNT] watchers at once. A camera's watch
+ * (platform.accounts.WatchTokens) is one of them, without the commands.
  */
 object Watch {
     /** The login opcode of a watch (16 logs in, 18 reconnects): a world without watch mode refuses it as an unknown login. */
@@ -80,7 +80,11 @@ object Watch {
     /** The login reply's world part, as LoginWriteEvent writes it, and the Logout packet. */
     private const val LOGOUT_OPCODE = 86
 
-    class Watcher(@JvmField val session: IoSession, @JvmField val account: String, @JvmField val target: Player) {
+    /** The character's session key (Access): not a look-only watcher's, whose holder could pause its AI with it. */
+    private val KEYS = intArrayOf(Access.VARP_KEY_HI, Access.VARP_KEY_LO, Access.VARP_OWNER)
+
+    /** [until]: a camera's look (platform.accounts.WatchTokens), over then; null: the account's own watch. */
+    class Watcher(@JvmField val session: IoSession, @JvmField val account: String, @JvmField val target: Player, @JvmField val until: Long? = null) {
         /** The players and NPCs this watcher's client holds: its own, not the character's client's. */
         @JvmField val info = RenderInfo(target)
         /** The session it is attached to (the character's own, at the watch's start). */
@@ -107,11 +111,12 @@ object Watch {
     // ---- the login (on the login thread, after the authenticator took the name and the account's login) ----
 
     /**
-     * [session] asks to watch [info].username, whose login [account] passed. Answers the client: the character's index and
+     * [session] asks to watch [info].username, whose login passed (its account's [rights]), or a camera's token good
+     * [until] then. Answers the client: the character's index and
      * rights, as a login's reply, or why not ([AuthResponse.NotInWorld], or [AuthResponse.LoginLimitExceeded] past
      * [PER_ACCOUNT]); the snapshot follows when the world next draws the character.
      */
-    @JvmStatic fun login(session: IoSession, info: LoginInfo, account: UserAccountInfo) {
+    @JvmStatic fun login(session: IoSession, info: LoginInfo, rights: Int, until: Long? = null) {
         val target = Repository.getPlayerByName(info.username)?.takeIf { it.isActive && it.session != null }
         if (target == null) { session.write(AuthResponse.NotInWorld); return }
         val owner = try { Characters.owner(info.username) } catch (e: Exception) { Characters.key(info.username) }
@@ -119,11 +124,11 @@ object Watch {
         session.clientInfo = ClientInfo(info.displayMode, info.windowMode, info.screenWidth, info.screenHeight).also { it.capabilities = info.capabilities }
         session.isaacPair = info.isaacPair
         session.lastPing = System.currentTimeMillis()
-        val w = Watcher(session, owner, target)
+        val w = Watcher(session, owner, target, until)
         session.`object` = w
         // the login's reply as LoginWriteEvent writes it, with the character's index (the client keeps it as its own: its
         // updates place the character as the client's player); then the game's packets
-        val reply = ByteBuffer.wrap(byteArrayOf(AuthResponse.Success.ordinal.toByte(), minOf(2, account.rights).toByte(), 0, 0, 0, 1, 0, 0,
+        val reply = ByteBuffer.wrap(byteArrayOf(AuthResponse.Success.ordinal.toByte(), minOf(2, rights).toByte(), 0, 0, 0, 1, 0, 0,
             (target.index shr 8).toByte(), target.index.toByte(), 1, 1))
         session.queue(reply)
         session.producer = GameEventProducer()
@@ -168,11 +173,18 @@ object Watch {
                 val op = context.opcode()
                 if (op in OWN) return false
                 val bytes = context.array().copyOf(context.readableBytes())
-                for (w in ws) if (w.live && w.session.isActive) w.session.write(IoBuffer(op, context.header, ByteBuffer.wrap(bytes).position(bytes.size) as ByteBuffer))
+                val key = keyed(op, bytes)
+                for (w in ws) if (w.live && w.session.isActive && !(key && w.until != null)) w.session.write(IoBuffer(op, context.header, ByteBuffer.wrap(bytes).position(bytes.size) as ByteBuffer))
             }
             is ByteBuffer -> for (w in ws) if (w.live && w.session.isActive) w.session.write(context.duplicate())
         }
         return false
+    }
+
+    /** Whether the packet [op] with [bytes] is a varp of [KEYS] (Config: 226 has its value first, 60 its id; the id as putShortA). */
+    private fun keyed(op: Int, bytes: ByteArray): Boolean {
+        val at = when (op) { 226 -> 4; 60 -> 0; else -> return false }
+        return ((bytes[at].toInt() and 255) shl 8 or (bytes[at + 1] - 128 and 255)) in KEYS
     }
 
     // ---- what the snapshot replays, and an overlay come back (PacketRepository.send: every packet built for a player) ----
@@ -250,7 +262,7 @@ object Watch {
             PacketRepository.send(core.net.packet.out.Interface::class.java, InterfaceContext(p, InterfaceType.CHATBOX.fixedPaneId, InterfaceType.CHATBOX.fixedChildId, 137, true))
             im.chatbox?.takeIf { it.id != 137 }?.let { open(p, it) }
             listOfNotNull(im.opened, im.overlay, im.singleTab).forEach { open(p, it) }
-            for ((i, v) in p.varpMap) p.packetDispatch.sendVarp(i, v)
+            for ((i, v) in p.varpMap) if (w.until == null || i !in KEYS) p.packetDispatch.sendVarp(i, v)
             PacketRepository.send(ContainerPacket::class.java, ContainerContext(p, 149, 0, 93, p.inventory, false))
             PacketRepository.send(ContainerPacket::class.java, ContainerContext(p, 387, 28, 94, p.equipment.toArray(), 14, false))
             if (im.opened?.id == 762) p.bank.refresh()
@@ -308,7 +320,7 @@ object Watch {
         when (opcode) {
             10 -> if (data.remaining() >= 4 && data.getInt(data.position()) == LOGOUT_BUTTON) end(w)
             155 -> if (data.remaining() >= 4 && data.getInt(data.position()) == LOGOUT_BUTTON) end(w)
-            44 -> { // a ::command: only the AI Spectator's buttons, as the character's own (its owner pausing or stopping its AI)
+            44 -> if (w.until == null) { // a ::command: only the AI Spectator's buttons, as the character's own (its owner pausing or stopping its AI)
                 val text = try { buf.string.trim().lowercase() } catch (e: Exception) { "" }
                 if (text == "copilot pause" || text == "copilot resume" || text == "copilot stop")
                     core.net.packet.PacketProcessor.enqueue(core.net.packet.`in`.Packet.Command(w.target, text))
@@ -333,7 +345,7 @@ object Watch {
             val gone = !w.session.isActive
             val left = !t.isActive || t.session !== w.attached || Repository.getPlayerByName(t.username) !== t
             if (gone) detach(w)
-            else if (left || now - w.session.lastPing > QUIET_MS) end(w)
+            else if (left || now - w.session.lastPing > QUIET_MS || w.until != null && platform.accounts.WatchTokens.clock() > w.until) end(w)
         }
     }
 

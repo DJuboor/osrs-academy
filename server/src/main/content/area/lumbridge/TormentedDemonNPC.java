@@ -184,9 +184,12 @@ public class TormentedDemonNPC extends AbstractNPC {
 			setAttribute("shield-player", state.getAttacker());
 		}
 		if (fireShield) {
-			state.setEstimatedHit((int) (state.getEstimatedHit() * 0.25));
+			// academy: a blow that lands takes at least one: it comes here cut to the life points left, so a demon on its last three could not be killed
+			if (state.getEstimatedHit() > 0) {
+				state.setEstimatedHit(Math.max(1, (int) (state.getEstimatedHit() * 0.25)));
+			}
 			if (state.getSecondaryHit() > 0) { // academy: a two-hit weapon's second hit goes through the shield too
-				state.setSecondaryHit((int) (state.getSecondaryHit() * 0.25));
+				state.setSecondaryHit(Math.max(1, (int) (state.getSecondaryHit() * 0.25)));
 			}
 			graphics(Graphics.create(1885));
 		}

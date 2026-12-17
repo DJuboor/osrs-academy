@@ -73,6 +73,9 @@ object Playback {
     /** A Castle Wars record's tunnel mouths' rocks (LeagueReplays.mouths' form), for a scene of [seats]. */
     fun mouths(seats: List<String>): List<Int>? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.mouths
 
+    /** Whether a record is played on [seats] now. */
+    fun plays(seats: List<String>): Boolean = runs.values.any { r -> r.seats.any { it in seats } }
+
     private fun num(x: Any?): Int = (x as Number).toInt()
     private fun ints(x: Any?): List<Int> = (x as List<*>).map(::num)
 

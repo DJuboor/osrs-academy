@@ -521,16 +521,39 @@ def panel_games(task: str, tasks_dir: pathlib.Path, seeds: dict, sha: str, threa
     return panel, doc
 
 
+def late(policy: g.Policy, delay: int) -> g.Policy:
+    """[policy] with each choice landing [delay] ticks after the one it was made on, as a live seat's lands on the next
+    (rs_rl.seats); it reads its choices on their way, as it trained, each row's kept by the row."""
+    act, net = policy.act, policy.policy
+    net.delay = delay
+    queues: dict[int, list] = {}
+    sent: dict[int, list] = {}
+
+    def step(rows, new, obs, masks, tick):
+        for row in new:
+            queues[row], sent[row] = [], []
+        net.queues = [queues[row] for row in rows]
+        out = act(rows, new, obs, masks, tick)
+        for i, row in enumerate(rows):
+            sent[row].append(out[i].copy())
+            out[i] = sent[row].pop(0) if len(sent[row]) > delay else 0
+        return out
+    policy.act = step
+    return policy
+
+
 def score_task(task: str, checkpoint: str, tasks_dir: pathlib.Path, seeds_path: pathlib.Path, threads: int = 4, device: str = "cuda",
-               cap: float = 0.1, cache: pathlib.Path | None = None) -> dict:
+               cap: float = 0.1, cache: pathlib.Path | None = None, delay: int = 0) -> dict:
     """[checkpoint] against [task]'s panel on the seeds at [seeds_path]: its rating with a 95% interval, the panel's
     ratings held (grade's fit), 0 where it does not play the task. A bot.py in its place (one of our scripted teachers)
-    is played as a trusted bot and rated on the same scale."""
+    is played as a trusted bot and rated on the same scale. [delay]: late's, 1 as the live game plays it."""
     t0 = time.monotonic()
     seeds, sha = g.seeds_of(seeds_path)
     cell: dict[str, Any] = {"checkpoint": str(checkpoint), "seeds": g.n_seeds(seeds), "seeds_sha256": sha,
                             "panel": panel_key(task, tasks_dir.resolve(), sha)}
     policy = g.Local("policy", load_bot(checkpoint), schema_of(task)) if str(checkpoint).endswith(".py") else g.Policy("policy", checkpoint, task, device, cap, g.rosters_of(tasks_dir))
+    if delay and not policy.failed:
+        policy = late(policy, delay)
     if policy.failed:
         return cell | {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": policy.failed, "seconds": round(time.monotonic() - t0, 1)}
     panel, games = panel_games(task, tasks_dir.resolve(), seeds, sha, threads, cache)
@@ -545,14 +568,14 @@ def score_task(task: str, checkpoint: str, tasks_dir: pathlib.Path, seeds_path: 
 
 
 def score(checkpoint: str, tasks_dir: pathlib.Path, out: pathlib.Path, tasks: list[str] | None = None, seeds_dir: pathlib.Path | None = None,
-          threads: int = 4, device: str = "cuda", cap: float = 0.1, cache: pathlib.Path | None = None) -> dict:
+          threads: int = 4, device: str = "cuda", cap: float = 0.1, cache: pathlib.Path | None = None, delay: int = 0) -> dict:
     """[checkpoint]'s Bench row against the panels alone: each of [tasks] (every task by default) on its public practice
     seeds (environment/practice/seeds.json; [seeds_dir]'s <task>.json in their place), out/<task>.json as each lands,
     then headline's over out. Runs of a few tasks each into one [out] make one row."""
     out.mkdir(parents=True, exist_ok=True)
     for task in tasks or list(TASKS):
         seeds_path = seeds_dir / f"{task}.json" if seeds_dir else tasks_dir / task / "environment" / "practice" / "seeds.json"
-        cell = score_task(task, checkpoint, tasks_dir, seeds_path, threads, device, cap, cache)
+        cell = score_task(task, checkpoint, tasks_dir, seeds_path, threads, device, cap, cache, delay)
         (out / f"{task}.json").write_text(json.dumps(cell) + "\n")
         log.info("%s: %.1f [%.1f, %.1f] in %.0f s%s", task, cell["rating"], cell["lo"], cell["hi"], cell["seconds"],
                  f" ({cell['status']})" if "status" in cell else "")

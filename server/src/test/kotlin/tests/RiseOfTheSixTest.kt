@@ -72,6 +72,28 @@ class RiseOfTheSixTest {
         Assertions.assertTrue(f.alive.values.all { it.skills.lifepoints == 425 })
     }
 
+    /** Twice 2009's attack speed: each brother's hitpoints twice over, and the heal and the rise by them. */
+    @Test fun theirHitpointsAnswerHowFastTheirPlayersAttack() {
+        TestUtils.getMockPlayer("six-fast").use { p ->
+            p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, 2.0)
+            val f = RiseOfTheSix.open()
+            try {
+                f.join(p)
+                p.location = f.local(33, 30)
+                f.west = RiseOfTheSix.LAUNCH_WEST
+                f.begin()
+                Assertions.assertTrue(f.alive.values.all { it.skills.lifepoints == 1000 && it.skills.maximumLifepoints == 1000 })
+                Assertions.assertEquals(16, f.maxHit(f.alive.getValue(RiseOfTheSix.DHAROK)), "whole, he hits as at 2009's speed")
+                for ((_, n) in f.alive) n.skills.lifepoints = 400
+                f.killed(f.alive.getValue(RiseOfTheSix.KARIL))
+                Assertions.assertTrue(f.alive.values.all { it.skills.lifepoints == 450 }, "a twentieth of 1,000")
+                f.lastKill = GameWorld.ticks - RiseOfTheSix.REVIVE_TICKS
+                f.tick()
+                Assertions.assertEquals(500 to 1000, f.alive.getValue(RiseOfTheSix.KARIL).skills.let { it.lifepoints to it.maximumLifepoints })
+            } finally { f.end() }
+        }
+    }
+
     @Test fun theFallenRiseAtHalfAfterFiftyTicksWithoutAKill() = withFight("six-revive") { _, f ->
         f.killed(f.alive.getValue(RiseOfTheSix.KARIL))
         f.lastKill = GameWorld.ticks - RiseOfTheSix.REVIVE_TICKS
@@ -103,9 +125,12 @@ class RiseOfTheSixTest {
             Assertions.assertEquals(List(5) { RiseOfTheSix.DEFENCE_BONUS }, b.slice(5..9), "${RiseOfTheSix.name(id)}: one defence in every style")
         }
         val dharok = f.alive.getValue(RiseOfTheSix.DHAROK)
-        Assertions.assertEquals(13, f.maxHit(dharok))
+        Assertions.assertEquals(16, f.maxHit(dharok))
         dharok.skills.lifepoints = 1
-        Assertions.assertEquals(25, f.maxHit(dharok), "near double at his last")
+        Assertions.assertEquals(66, f.maxHit(dharok), "four times as hard at his last")
+        f.realmEnds = GameWorld.ticks + 5
+        Assertions.assertEquals(132, f.maxHit(dharok), "and double in the shadow realm")
+        f.realmEnds = 0
     }
 
     @Test fun ahrimsSpellsHitNoMoreThanHisMaxHit() = withFight("six-ahrim") { p, f ->
@@ -122,13 +147,43 @@ class RiseOfTheSixTest {
         Assertions.assertTrue(top in 1..max, "his spells land, none above $max: $top")
     }
 
-    @Test fun toragHoldsUntilHeIsHit() = withFight("six-pin") { p, f ->
+    @Test fun toragHoldsUntilHeIsHitHardEnough() = withFight("six-pin") { p, f ->
         val torag = f.alive.getValue(RiseOfTheSix.TORAG)
         f.torag(torag, p)
         Assertions.assertSame(p, f.pinned)
         Assertions.assertTrue(f.held(p))
-        f.damage(torag, p, BattleState(p, torag).apply { style = CombatStyle.RANGE; estimatedHit = 1 })
+        val hit = { n: Int -> BattleState(p, torag).apply { style = CombatStyle.RANGE; estimatedHit = n }.also { f.damage(torag, p, it) } }
+        Assertions.assertEquals(0, hit(RiseOfTheSix.PIN_BREAK - 1).estimatedHit, "holding, he feels none of it")
+        Assertions.assertSame(p, f.pinned, "one short is not enough")
+        hit(1)
         Assertions.assertNull(f.pinned, "alone on his side, the pinned player's own damage frees them")
+    }
+
+    @Test fun karilsCloudHurtsMostAtItsMiddle() = withFight("six-dash") { p, f ->
+        val heard = ArrayList<Int>()
+        val ear = content.boss.BossHitListener { n, who, _, dmg, _, _ -> if (who === p && n.id == RiseOfTheSix.KARIL) heard += dmg }
+        content.boss.BossHits.listeners += ear
+        try {
+            val karil = f.alive.getValue(RiseOfTheSix.KARIL)
+            for (off in listOf(0, RiseOfTheSix.DASH_REACH)) {
+                karil.location = f.local(30, 30)
+                f.karil(karil, p)
+                p.location = f.local(30 - off, 30)
+                val h = f.hazards.last()
+                heard.add(h.damage(p))
+                f.hazards.clear()
+            }
+        } finally { content.boss.BossHits.listeners -= ear }
+        Assertions.assertEquals(listOf(RiseOfTheSix.DASH_MAX, RiseOfTheSix.DASH_MIN), heard)
+    }
+
+    /** The Hit chance page's chances for a 99 in Torva with Piety: the melee brothers' 65%, Karil's 47%, Ahrim's 89%. */
+    @Test fun theBrothersHitATorvaPlayerAsOftenAsIn2013() = withFight("six-accuracy") { p, f ->
+        TorvaPlayer.dress(p)
+        for ((id, n) in f.alive) {
+            val style = when (id) { RiseOfTheSix.AHRIM -> CombatStyle.MAGIC; RiseOfTheSix.KARIL -> CombatStyle.RANGE; else -> CombatStyle.MELEE }
+            Assertions.assertEquals(mapOf(CombatStyle.MAGIC to 0.89, CombatStyle.RANGE to 0.47, CombatStyle.MELEE to 0.65).getValue(style), TorvaPlayer.hitBy(n, p, style), 0.02, RiseOfTheSix.name(id))
+        }
     }
 
     @Test fun aBrotherIsFoughtFromHisSideOfTheRift() {
@@ -363,11 +418,17 @@ class RiseOfTheSixTest {
     /** The chest's rolls are 2013's table: noted stacks of its commons and now and then a kiteshield; no coins, runes or Barrows armour. */
     @Test fun theChestRollsTwoThousandThirteensTable() {
         val commons = setOf(1128, 1514, 1748, 9342, 1392, 452, 218, 2486, 5316, 5303, core.cache.def.impl.ItemDefinition.forId(16528).noteId)
-        val rolls = (1..2000).map { RiseOfTheSix.roll() }
+        fun rolls(n: Int, oneIn: Int) = try {
+            platform.scaling.Preset.apply(com.moandjiezana.toml.Toml().read("[world]\nkiteshield_one_in = $oneIn"))
+            (1..n).map { RiseOfTheSix.roll() }
+        } finally { platform.scaling.Preset.apply(core.game.system.config.ServerConfigParser.tomlData!!) }
+        val rolls = rolls(2000, 45)
         val off = rolls.filter { it.id !in commons && it.id !in RiseOfTheSix.REWARDS }.map { it.id }.distinct()
         Assertions.assertEquals(emptyList<Int>(), off, "every roll is on 2013's table")
         val shields = rolls.count { it.id in RiseOfTheSix.REWARDS }
         Assertions.assertTrue(shields in 15..80, "a kiteshield about one roll in 45 ($shields in 2000)")
+        val rare = rolls(20_000, 320).count { it.id in RiseOfTheSix.REWARDS }
+        Assertions.assertTrue(rare in 30..100, "a kiteshield as rare as the world's dial says ($rare in 20000 at 1 in 320)")
         Assertions.assertTrue(rolls.filter { it.id == 1514 }.all { it.amount in 190..210 }, "magic logs 190-210, noted")
     }
 

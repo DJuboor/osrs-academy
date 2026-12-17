@@ -17,6 +17,7 @@
     "drop_cap": {"label": "Drop cap", "unit": "1 in N", "live": true, "about": "No allow-listed drop is boosted past 1 in N; 0 is none."},
     "clue_floor": {"label": "Clue drop floor", "unit": "1 in N", "live": true, "about": "Clues drop at least 1 in N; 0 is 2009's rate."},
     "avernic_one_in": {"label": "Avernic defender rate", "unit": "1 in N", "live": true, "about": "The Cyclops warlords' avernic defender, 1 in N kills before the rare drop multiplier: about 2 hours of warlords on 2009 rates, 1 on Classic and 20 minutes on Express and Research."},
+    "kiteshield_one_in": {"label": "Tier-90 kiteshield rate", "unit": "1 in N", "live": true, "about": "One of the three kiteshields from Rise of the Six's chest, 1 in N rolls, four rolls a chest: about 1 chest in 80 on 2009 rates, the game's own, and 1 in 12 on the others."},
     "farming_growth": {"label": "Farming growth", "unit": "x", "live": true, "about": "Growth speed: Farming waits count game time (the real minutes at 600 ms ticks) and divide by this."},
     "respawn": {"label": "Respawns", "unit": "x", "live": true, "about": "Respawn speed of NPCs, rocks, trees, thieving stalls and chests, item spawns and field crops (flax, cabbages, bananas)."},
     "wait_scale": {"label": "Waits for people", "unit": "x", "live": true, "about": "Timers that wait on a person (a drop staying on the ground, a quest lever or trapdoor resetting) last this many times their ticks, so a fast tick doesn't cut them short; combat, skilling and movement stay in ticks."},
@@ -64,7 +65,7 @@
       "label": "2009 rates",
       "about": "2009's rates and tick: about 1,500 hours to max. What every world changes (academy/deploy/PRESETS.md) applies here too.",
       "dials": {"hours_to_max": 1500, "tick_ms": 600, "xp_multiplier": 1, "xp_curve_divisor": 7, "skill_success_multiplier": 1, "random_events": false,
-        "slayer_task_size": 1, "slayer_points": 1, "coin_drops": 1, "minigame_points": 1, "batch": 1, "drop_multiplier": 1, "drop_cap": 0, "clue_floor": 0, "avernic_one_in": 80,
+        "slayer_task_size": 1, "slayer_points": 1, "coin_drops": 1, "minigame_points": 1, "batch": 1, "drop_multiplier": 1, "drop_cap": 0, "clue_floor": 0, "avernic_one_in": 80, "kiteshield_one_in": 320,
         "ge_bot_premium": 3,
         "farming_growth": 1, "respawn": 1, "wait_scale": 1, "potion_doses": 3, "player_attack_speed": 1, "instant_resources": false, "starting_coins": 0, "prayer_bones": 1, "ammo_retention": 0, "instant_farming": false, "kill_coins": false, "clean_all": false, "free_construction": false, "gwd_calm": false, "pouch_capacity": 1, "ultra_pouch": false, "superior_per_task": false, "superior_unique_one_in": 0, "fog_tokens": 1, "dg_xp": 1, "dg_tokens": 1, "dg_floors_by_level": false, "bolt_effects": 1, "charm_xp": 1, "mining_ticks": 0, "smithing_ticks": 0, "skill_xp": {}, "rocks_stay": false, "fight_caves_wave": 1, "rune_saving": 0, "trollheim_gwd": false, "fairy_rings_no_staff": false, "quests_complete": false, "skip_errands": false, "time_gates": 1, "ge_bot_bid": 0, "ge_bot_hourly_cap": 0, "payout_cap": 500000, "ge_tax": 0, "qol_power": true}
     },
@@ -72,7 +73,7 @@
       "label": "Classic",
       "about": "About 150 hours to max.",
       "dials": {"hours_to_max": 150, "tick_ms": 400, "xp_multiplier": 10, "xp_curve_divisor": 9, "skill_success_multiplier": 1.5, "random_events": false,
-        "slayer_task_size": 0.33, "slayer_points": 10, "coin_drops": 2, "minigame_points": 2, "batch": 2, "drop_multiplier": 2.1, "drop_cap": 4, "clue_floor": 64, "avernic_one_in": 126,
+        "slayer_task_size": 0.33, "slayer_points": 10, "coin_drops": 2, "minigame_points": 2, "batch": 2, "drop_multiplier": 2.1, "drop_cap": 4, "clue_floor": 64, "avernic_one_in": 126, "kiteshield_one_in": 45,
         "ge_bot_premium": 3,
         "farming_growth": 3, "respawn": 1.5, "wait_scale": 1, "potion_doses": 3, "player_attack_speed": 1, "instant_resources": false, "starting_coins": 0, "prayer_bones": 1, "ammo_retention": 0, "instant_farming": false, "kill_coins": false, "clean_all": false, "free_construction": false, "gwd_calm": false, "pouch_capacity": 1, "ultra_pouch": false, "superior_per_task": false, "superior_unique_one_in": 0, "fog_tokens": 1, "dg_xp": 1, "dg_tokens": 1, "dg_floors_by_level": false, "bolt_effects": 1, "charm_xp": 1, "mining_ticks": 0, "smithing_ticks": 0, "skill_xp": {}, "rocks_stay": false, "fight_caves_wave": 1, "rune_saving": 0, "trollheim_gwd": false, "fairy_rings_no_staff": false, "quests_complete": false, "skip_errands": false, "time_gates": 3, "ge_bot_bid": 0.8, "ge_bot_hourly_cap": 100000, "payout_cap": 500000, "ge_tax": 0.02, "qol_power": true}
     },
@@ -80,7 +81,7 @@
       "label": "Express",
       "about": "About 30 hours to max; the endgame is most of the game.",
       "dials": {"hours_to_max": 30, "tick_ms": 400, "xp_multiplier": 25, "xp_curve_divisor": 10, "skill_success_multiplier": 3, "random_events": false,
-        "slayer_task_size": 0.153, "slayer_points": 40, "coin_drops": 10, "minigame_points": 5, "batch": 5, "drop_multiplier": 10, "drop_cap": 4, "clue_floor": 32, "avernic_one_in": 200,
+        "slayer_task_size": 0.153, "slayer_points": 40, "coin_drops": 10, "minigame_points": 5, "batch": 5, "drop_multiplier": 10, "drop_cap": 4, "clue_floor": 32, "avernic_one_in": 200, "kiteshield_one_in": 45,
         "ge_bot_premium": 3,
         "farming_growth": 30, "respawn": 2, "wait_scale": 1, "potion_doses": 4, "player_attack_speed": 2, "instant_resources": true, "starting_coins": 0, "prayer_bones": 2, "ammo_retention": 0.8, "instant_farming": true, "kill_coins": true, "clean_all": true, "free_construction": true, "gwd_calm": true, "pouch_capacity": 10, "ultra_pouch": true, "superior_per_task": true, "superior_unique_one_in": 1, "fog_tokens": 10, "dg_xp": 5, "dg_tokens": 10, "dg_floors_by_level": true, "bolt_effects": 2, "charm_xp": 10, "mining_ticks": 1, "smithing_ticks": 1, "skill_xp": {"Smithing": 3, "Firemaking": 3, "Hunter": 3, "Mining": 3}, "rocks_stay": true, "fight_caves_wave": 31, "rune_saving": 0.9, "trollheim_gwd": true, "fairy_rings_no_staff": true, "quests_complete": true, "skip_errands": true, "time_gates": 10, "ge_bot_bid": 0.8, "ge_bot_hourly_cap": 200000, "payout_cap": 500000, "ge_tax": 0.02, "qol_power": true}
     },
@@ -88,7 +89,7 @@
       "label": "Research",
       "about": "Express's rates at a 4x clock (100 ms ticks), without its conveniences, for the bench.",
       "dials": {"hours_to_max": 30, "tick_ms": 100, "xp_multiplier": 25, "xp_curve_divisor": 10, "skill_success_multiplier": 2, "random_events": false,
-        "slayer_task_size": 0.153, "slayer_points": 20, "coin_drops": 10, "minigame_points": 5, "batch": 5, "drop_multiplier": 10, "drop_cap": 4, "clue_floor": 32, "avernic_one_in": 800,
+        "slayer_task_size": 0.153, "slayer_points": 20, "coin_drops": 10, "minigame_points": 5, "batch": 5, "drop_multiplier": 10, "drop_cap": 4, "clue_floor": 32, "avernic_one_in": 800, "kiteshield_one_in": 45,
         "ge_bot_premium": 3,
         "farming_growth": 10, "respawn": 2, "wait_scale": 6, "potion_doses": 4, "player_attack_speed": 1, "instant_resources": false, "starting_coins": 0, "prayer_bones": 1, "ammo_retention": 0, "instant_farming": false, "kill_coins": false, "clean_all": false, "free_construction": false, "gwd_calm": false, "pouch_capacity": 1, "ultra_pouch": false, "superior_per_task": false, "superior_unique_one_in": 0, "fog_tokens": 1, "dg_xp": 1, "dg_tokens": 1, "dg_floors_by_level": false, "bolt_effects": 1, "charm_xp": 1, "mining_ticks": 0, "smithing_ticks": 0, "skill_xp": {}, "rocks_stay": false, "fight_caves_wave": 1, "rune_saving": 0, "trollheim_gwd": false, "fairy_rings_no_staff": false, "quests_complete": false, "skip_errands": true, "time_gates": 10, "ge_bot_bid": 0.8, "ge_bot_hourly_cap": 200000, "payout_cap": 500000, "ge_tax": 0.02, "qol_power": true}
     }

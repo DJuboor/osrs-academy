@@ -33,7 +33,7 @@ same grammar. Every key given must hold.
 | `varbit: {id: n \| [low, high]}`, `varp: {id: ...}` | |
 | `varpbit: [[varp, bit, 0 \| 1]...]` | |
 | `area: [x1, y1, x2, y2]` or `[..., z]` | the player stands inside |
-| `near: {npc, radius}` | an NPC of that name is within `radius` tiles (10 if not given) |
+| `near: {npc, radius}` | an NPC of that name is within `radius` tiles (10 if not given); `loc`: an object of that name; `item`: an item id on the ground |
 | `loc: {id, x, y, z}` | the object at that tile is that id, as this player sees it (a rope another player tied) |
 | `dialogue: true` | a dialogue is open |
 | `level: {skill: n \| [low, high]}` | the skill's current level, drained or boosted (Prayer: the points left) |
@@ -95,6 +95,10 @@ many times over until its `expect` holds (rake until 75% support: 150). Without 
   cutscene puts it beside the player.
 - `count`: how many must die (1 if not given).
 - `ends`: `"death"`, or the condition that ends the step (a drop held, a stage reached).
+- `switch`: `{melee, range}`, two weapons by name, for opponents that pray against the last blow's style:
+  `quest_helper` names the one to `wield` before each blow (the step's `puzzle` says whose prayer it reads).
+  `{armour, broken}` is the same for the TokTz-Ket-Dill: one weapon until its armour breaks, another after. With a `pray` it names the prayer to have on as well (the
+  Balance Elemental's forms).
 - `requires` (only when it is true of the fight): `{weapon, prayer, safespot {x, y, z}, phases, note}`: the weapon
   that alone can hurt it, the prayer without which it cannot be survived, the tile to stand on, the number of forms
   it has, and anything else a fighter must do, in one line.

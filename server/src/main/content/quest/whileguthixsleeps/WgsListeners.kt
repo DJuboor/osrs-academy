@@ -26,6 +26,8 @@ class WgsListeners : InteractionListener {
         // the lens is held up in the shop's doorway, not at the counter
         setDest(IntType.SCENERY, intArrayOf(W.BETTY_COUNTER_SEED), "use") { _, _ -> W.BETTY_DOORWAY }
         setDest(IntType.SCENERY, intArrayOf(W.CATACOMB_WALL_DOWN), "jump-down") { _, node -> node.location.transform(0, 1, 0) }
+        // the one tile of the snow wall by the temple, where the map has no way onto the climb
+        setDest(IntType.SCENERY, intArrayOf(W.CLIMB_DOWN_WALL), "climb-down") { _, node -> node.location.transform(1, 0, 0) }
     }
 
     override fun defineListeners() {
@@ -296,9 +298,7 @@ class WgsListeners : InteractionListener {
             replaceScenery(node as Scenery, if (node.id == W.WARDROBE_ELITE_OPEN) W.WARDROBE_ELITE else W.WARDROBE_SQUALL, 1); true
         }
         on(W.WARDROBE_SQUALL, IntType.SCENERY, "open") { player, node -> replaceScenery(node as Scenery, W.WARDROBE_SQUALL_OPEN, 100); true }
-        on(W.WARDROBE_SQUALL_OPEN, IntType.SCENERY, "search") { player, _ ->
-            WgsTalk.play(player, "The Dark Squall/Searching the southern wardrobe in the Dark Squall inner base", W.SILIF_JAIL); true
-        }
+        on(W.WARDROBE_SQUALL_OPEN, IntType.SCENERY, "search") { player, _ -> WgsCatacombs.squallWardrobe(player); true }
         on(W.KEY_RACK, IntType.SCENERY, "search") { player, _ -> WgsCatacombs.keyRack(player); true }
         on(W.KEY_RACK, IntType.SCENERY, "look-at") { player, _ -> sendMessage(player, "A rack of keys for the cells."); true }
         on(W.HQ_DESKS, IntType.SCENERY, "search") { player, node -> WgsCatacombs.desk(player, node as Scenery); true }

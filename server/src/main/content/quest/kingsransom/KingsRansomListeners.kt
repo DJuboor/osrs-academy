@@ -282,7 +282,7 @@ class KingsRansomListeners : InteractionListener {
 
         // ---- the trial
 
-        private fun proven(player: Player) = getVarbit(player, KR.VB_PROOF_POISON) == 1 && getVarbit(player, KR.VB_PROOF_DAGGER) == 1 &&
+        fun proven(player: Player) = getVarbit(player, KR.VB_PROOF_POISON) == 1 && getVarbit(player, KR.VB_PROOF_DAGGER) == 1 &&
             getVarbit(player, KR.VB_PROOF_NIGHT) == 1 && getVarbit(player, KR.VB_COURT_THREAD) == 1
 
         private fun proof(player: Player, key: String) {
@@ -506,6 +506,16 @@ class KingsRansomListeners : InteractionListener {
                     }
                 }
             }
+        }
+
+        /** The presses that open the lock on screen, for the quest guide: each tumbler picked and set, then the try. */
+        fun lockClicks(player: Player): List<Map<String, Any>>? {
+            if (player.interfaceManager.opened?.id != LOCK) return null
+            fun press(button: Int) = mapOf("interface" to LOCK, "component" to button)
+            return (0..3).flatMap { i ->
+                val turn = getVarbit(player, KR.VB_TUMBLER_ANSWER + i) - getVarbit(player, KR.VB_TUMBLER_POSITION + i)
+                if (turn == 0) emptyList() else listOf(press(20 + i)) + List(Math.abs(turn)) { press(if (turn > 0) 12 else 13) }
+            } + press(14)
         }
 
         // ---- the break-out: the eight knights against the corridor's renegade knights
@@ -752,7 +762,8 @@ class KingsRansomListeners : InteractionListener {
         }
         on(JUDGE, IntType.SCENERY, "talk-to") { player, _ ->
             if (content.activity.courtcases.CourtListeners.kr(player, "judge")) return@on true
-            if (stage(player) == TRIAL) play(player, SESSION, JUDGE_HEAD, from = "Who would you like to call as a witness?", until = "Choose your witness:")
+            if (stage(player) == TRIAL && proven(player)) play(player, VERDICT, JUDGE_HEAD) // walked off before he gave it
+            else if (stage(player) == TRIAL) play(player, SESSION, JUDGE_HEAD, from = "Who would you like to call as a witness?", until = "Choose your witness:")
             else play(player, "$G/Talking to Judge after the case is over", JUDGE_HEAD)
             return@on true
         }
@@ -876,6 +887,8 @@ class KingsRansomListeners : InteractionListener {
     override fun defineDestinationOverrides() {
         // the witness box and the judge's bench are walled in: speak from the floor of the court
         setDest(IntType.NPC, intArrayOf(WITNESS), "talk-to") { _, _ -> Location.create(1819, 4271, 0) }
+        // Anna walks about behind the bars of her cell: she is spoken to from in front of them
+        setDest(IntType.NPC, CELL_ANNA, "talk-to") { _, _ -> Location.create(2737, 3467, 0) }
         setDest(IntType.SCENERY, intArrayOf(JUDGE), "talk-to") { _, _ -> Location.create(1819, 4273, 0) }
     }
 }
