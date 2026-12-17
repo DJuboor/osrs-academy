@@ -118,6 +118,8 @@ export class LiveMap {
     private timers: number[] = [];
     private shown: [string, number, number][] = [];
     private press?: { x: number; y: number; at: number };
+    /** The tile a wiki page's link asked for (?tile=x,y,plane): the camera starts over it. */
+    private tile?: [number, number];
 
     constructor(
         readonly mapViewer: MapViewer,
@@ -128,6 +130,7 @@ export class LiveMap {
         this.world = Number(params.get("world")) || 0;
         const follow = (params.get("follow") || "").toLowerCase().replace(/ /g, "_");
         if (follow) this.followName = follow;
+        else this.tile = tileOf(params.get("tile"));
         const roofs = params.get("roofs") ?? localStorage.getItem(ROOFS_KEY);
         this.roofs = roofs !== "0";
     }
@@ -158,6 +161,7 @@ export class LiveMap {
         window.addEventListener("keydown", this.onKey);
         window.addEventListener("keyup", this.onKey);
         window.addEventListener("blur", this.onBlur);
+        if (this.tile) this.lookOver(this.tile[0] + 0.5, this.tile[1] + 0.5);
         this.loadWorlds().then(() => this.poll());
         this.timers.push(
             window.setInterval(() => this.poll(), POLL_MS),
@@ -844,8 +848,9 @@ export class LiveMap {
         return m.mapSquares.has(id) || m.invalidMapIds.has(id);
     }
 
-    /** A followed player's link holds the squares (LiveMapApp: academyHoldAtFirst) until the roster says where they are,
-     *  the world does not answer, or [HOLD_MS] pass: the squares around the first camera would load before theirs. */
+    /** A link to a tile or a player holds the squares (LiveMapApp: academyHoldAtFirst), as those around the first camera
+     *  would load before theirs: a tile's until the first frame over it, a followed player's until the roster says where
+     *  they are, the world does not answer, or [HOLD_MS] pass. */
     private releaseHold(): void {
         if (this.heldAt === undefined) return;
         if (!this.followName || this.rosterAt > 0 || this.status === "closed" || performance.now() - this.heldAt > HOLD_MS) {
@@ -902,6 +907,7 @@ export class LiveMap {
         const u = new URL(window.location.href);
         if (this.followName) u.searchParams.set("follow", this.followName);
         else u.searchParams.delete("follow");
+        u.searchParams.delete("tile");
         if (this.world) u.searchParams.set("world", String(this.world));
         if (this.roofs) u.searchParams.delete("roofs");
         else u.searchParams.set("roofs", "0");
@@ -973,6 +979,12 @@ export function placeOrbit(camera: Camera, x: number, y: number, z: number, dist
     camera.pos[2] = z + Math.cos(pitch) * Math.cos(yaw) * distance;
     camera.updated = true;
     camera.updatedPosition = true;
+}
+
+/** "x,y" or "x,y,plane" as a tile, or undefined. */
+export function tileOf(text: string | null): [number, number] | undefined {
+    const m = /^(\d{1,5}),(\d{1,5})(?:,[0-3])?$/.exec(text || "");
+    return m ? [Number(m[1]), Number(m[2])] : undefined;
 }
 
 function clamp(value: number, min: number, max: number): number {
