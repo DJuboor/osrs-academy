@@ -60,7 +60,7 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Air rune",
         "id": 556,
-        "count": 205
+        "count": 305
       },
       {
         "item": "Earth rune",
@@ -99,7 +99,7 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Death rune",
         "id": 560,
-        "count": 40
+        "count": 70
       },
       {
         "item": "Law rune",
@@ -3328,12 +3328,12 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Air rune",
           "id": 556,
-          "count": 153
+          "count": 253
         },
         {
           "item": "Death rune",
           "id": 560,
-          "count": 40
+          "count": 70
         },
         {
           "item": "Law rune",
@@ -3368,7 +3368,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "fortress-kit",
-      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), a staff of fire, 150 air and 40 death runes to fight the Dark Squall, runes to teleport out, your weapon, six sharks and two super restores: the knights and the Dark Squall are fought under a protection prayer. Leave eight spaces.",
+      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), a staff of fire, 250 air and 70 death runes to fight the Dark Squall, runes to teleport out, your weapon, six sharks and two super restores: the knights and the Dark Squall are fought under a protection prayer. Leave eight spaces.",
       "when": {
         "stage": 28,
         "not": {
@@ -3447,12 +3447,12 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Air rune",
           "id": 556,
-          "count": 153
+          "count": 253
         },
         {
           "item": "Death rune",
           "id": 560,
-          "count": 40
+          "count": 70
         },
         {
           "item": "Law rune",
@@ -3718,12 +3718,12 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Air rune",
           "id": 556,
-          "count": 153
+          "count": 253
         },
         {
           "item": "Death rune",
           "id": 560,
-          "count": 40
+          "count": 70
         },
         {
           "item": "Law rune",
@@ -6791,12 +6791,9 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "surok-gone",
-      "text": "Surok is not here: climb down the ladder, and up again in the elite black armour.",
+      "text": "Surok is not here: climb down the ladder, and up again (in the elite black armour while he is still to be fought).",
       "when": {
         "stage": 29,
-        "attribute": {
-          "/save:wgs:surok-beaten": 0
-        },
         "area": [
           3044,
           10088,
