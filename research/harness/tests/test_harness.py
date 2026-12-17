@@ -2,9 +2,13 @@
 
 import json
 
+import httpx
+import pytest
+
 from harness import conditions, lanes, report, rows, staging, steps
 from harness.capabilities import table
 from harness.guides import Guide, load, read
+from harness.mcp import McpClient
 from harness.quest import state_name
 
 NPC = {"kind": "npc", "name": "Cook", "x": 3209, "y": 3215, "z": 0}
@@ -212,7 +216,7 @@ def test_this_trees_guides_and_coverage_table_load():
     assert len(guides) >= 150 and all(g.name and g.slug for g in guides)
     assert read(json.loads('{"name": "X", "quest": "activity/x", "setup": {"x": 1}, "counter": {"varp": 1}, "steps": []}')).counter
     caps = table()
-    assert len(caps) == 104 and {c["status"] for c in caps} == {"tool", "generic", "impossible"}
+    assert len(caps) == 105 and {c["status"] for c in caps} == {"tool", "generic", "impossible"}
 
 
 def test_a_menu_that_comes_round_again_takes_the_next_scripted_entry():
@@ -248,6 +252,14 @@ def test_an_account_name_starts_with_the_runs_prefix_and_fits():
 def test_a_book_left_open_is_paged_by_its_next_button():
     assert steps.page_turn({"interface": 49}) == ("press_button", {"interface": 49, "component": 53})
     assert steps.page_turn({"interface": 501}) is None and steps.page_turn(None) is None
+    assert steps.turns_page({"interface": 49, "component": 53}) and not steps.turns_page({"interface": 49, "component": 51}) and not steps.turns_page({"tile": {"x": 1, "y": 2}})
+
+
+def test_a_world_that_says_it_is_restarting_is_one_that_went_away(monkeypatch):
+    client, gone = McpClient("http://x"), {"restarting": True, "retry_after": 30, "message": "the world is restarting"}
+    monkeypatch.setattr(client, "_rpc", lambda method, params: {"content": [{"type": "text", "text": json.dumps(gone)}]})
+    with pytest.raises(httpx.HTTPError):  # what a dropped connection raises: the session waits, logs in again and starts the step over
+        client.call("observe", {"player": "h1"})
 
 
 def test_a_stack_is_carried_in_one_slot_and_the_largest_is_dropped_when_there_is_no_room():

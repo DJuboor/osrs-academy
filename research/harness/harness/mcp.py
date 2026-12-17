@@ -21,6 +21,18 @@ class McpError(RuntimeError):
     """The server answered with an error."""
 
 
+class Restarting(httpx.TransportError):
+    """The world answered that it is restarting (platform.agent.Restart.ANSWER): the same to a caller as no answer."""
+
+
+def restarting(text: str) -> bool:
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return False
+    return isinstance(data, dict) and data.get("restarting") is True
+
+
 def _name(player: Any) -> str:
     return str(player or "").strip().lower().replace(" ", "_")
 
@@ -59,6 +71,8 @@ class McpClient:
         text = "\n".join(c.get("text", json.dumps(c)) for c in result.get("content", []))
         if result.get("isError"):
             return f"error: {text}"
+        if restarting(text):
+            raise Restarting(name)
         if name == "login":
             try:
                 key = json.loads(text).get("key")

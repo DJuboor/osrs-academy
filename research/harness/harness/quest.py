@@ -511,6 +511,8 @@ class QuestRun:
         r: dict[str, Any] = self.s.status
         for tool, args in plan.calls:
             if tool == "click":
+                if steps.turns_page(args):  # the book was read to its last page as it opened: a turn past it loses what it asks
+                    continue
                 tile = args.get("tile") if isinstance(args.get("tile"), dict) else args
                 if tile.get("x") is not None and self.s.pos:  # be there before naming what is on the tile
                     self.go(int(tile["x"]), int(tile["y"]), int(tile.get("z", self.s.pos[2])), False, plan, step)

@@ -129,13 +129,20 @@ class Session:
 
     def recover(self) -> None:
         self.restarts += 1
-        time.sleep(5)
-        self.tools = await_world(self.mcp)
-        time.sleep(20)  # a world that answers tools/list is still loading its last pieces
-        self.login()
-        time.sleep(TUTORIAL_SKIP_S)
-        if self.checkpoint:
-            self.mcp.call("state_load", {"player": self.player, "name": self.checkpoint})
+        deadline = time.time() + WORLD_WAIT_S
+        while True:
+            time.sleep(5)
+            self.tools = await_world(self.mcp)
+            time.sleep(20)  # a world that answers tools/list is still loading its last pieces, or has yet to go down
+            try:
+                self.login()
+                time.sleep(TUTORIAL_SKIP_S)
+                if self.checkpoint:
+                    self.mcp.call("state_load", {"player": self.player, "name": self.checkpoint})
+                return
+            except httpx.HTTPError:
+                if time.time() > deadline:
+                    raise
 
     def save(self, name: str) -> None:
         if "error" not in self.call("state_save", name=name):

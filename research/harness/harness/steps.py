@@ -254,6 +254,11 @@ def page_turn(box: Any) -> Call | None:
     return ("press_button", {"interface": screen, "component": BOOK_NEXT[screen]}) if screen in BOOK_NEXT else None
 
 
+def turns_page(click: dict[str, Any]) -> bool:
+    """Whether a step's click is a book's next-page button, which the runner presses itself (page_turn)."""
+    return click.get("interface") in BOOK_NEXT and BOOK_NEXT[click["interface"]] == click.get("component")
+
+
 TAG = re.compile(r"^\s*\[[^\]]{1,12}\]\s*")
 
 
