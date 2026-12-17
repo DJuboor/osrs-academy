@@ -118,6 +118,18 @@ class DuelMacroTest {
         assertTrue(worn(a, Items.ABYSSAL_WHIP_4151) && !a.settings.isSpecialToggled, "back to the whip, the bar off")
     }
 
+    /** A side in a loadout written out keeps the levels it names through any experience; a kit's gains. */
+    @Test fun aWrittenLoadoutKeepsItsLevels() = duel {
+        val text = "stats=40,1,40,40,1,43,1;sets=1333;items=;food=385x10;combo=3144x2;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern"
+        tool("env_reset", "players" to listOf(A, B), "task" to "duel_macro_mixed", "seed" to 4L, "kits" to listOf(text, "pure"))
+        for ((n, held) in listOf(A to true, B to false)) {
+            val s = p(n).skills; val skill = core.game.node.entity.skill.Skills.DEFENCE
+            val came = s.getStaticLevel(skill)
+            s.addExperience(skill, 500_000.0)
+            assertEquals(held, s.getStaticLevel(skill) == came, "$n came with $came Defence, has ${s.getStaticLevel(skill)}")
+        }
+    }
+
     /** A ring of recoil that shatters closes no set: the melee attack and the dagger's special stay open in the set that wore it. */
     @Test fun aShatteredRingOfRecoilClosesNoSet() = duel {
         val r = tool("env_reset", "players" to listOf(A, B), "task" to "duel_macro_mixed", "seed" to 4L, "kits" to listOf("zerker_budget", "pure"))["agents"] as List<Map<String, Any?>>

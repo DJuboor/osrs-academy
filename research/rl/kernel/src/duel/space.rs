@@ -1298,6 +1298,24 @@ mod tests {
         assert!(masks[3] == 1 && masks[melee..melee + 6] == open[..], "the same melee options without it");
     }
 
+    /// A side in a loadout written out ends a fight at the levels it came with, whatever it dealt; one of the kits gains.
+    #[test]
+    fn a_written_loadout_keeps_its_levels() {
+        let mut low = kit(0);
+        (low.name, low.stats) = (gear::DRAWN, [40, 1, 40, 40, 1, 43, 1]);
+        for (loadout, held) in [(gear::parse(&low.text()), true), (None, false)] {
+            assert!(loadout.is_some() == held, "the text is a loadout");
+            let mut f = Fight::new(1, 0, [0, 0], Cfg { xp: 5.0, ..Cfg::default() });
+            f.p[0].loadout = loadout;
+            f.reset(&mut vec![0.0; 2 * ROW], &mut vec![0; 2 * MASKS], &mut [Out::default(); 2]);
+            let came = f.p[0].fixed;
+            for s in [ATT, STR, DEF, HP] {
+                f.p[0].gain(s, 500_000.0);
+            }
+            assert_eq!(f.p[0].fixed == came, held);
+        }
+    }
+
     /// The move head's tiles (DuelMacro.destination: next to the opponent, each farcast ring, diagonal to it) and
     /// their masks from KernelDrawnGoldenTest's drawn places, a side's fight zone fixed or roaming (a duel seat's: about
     /// where it stands), against the engine's (roam_moves.txt).

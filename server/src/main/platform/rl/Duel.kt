@@ -405,7 +405,7 @@ object Duel {
         val boosts = ints("boosts").map { PrayerType.values()[it] }
         val book = f.getValue("book")
         val curses = f["curses"] == "1"
-        Build("drawn", stats, sets, food, foods, combo, combos, pots(*ints("pots").toIntArray()), boosts,
+        Build(DRAWN, stats, sets, food, foods, combo, combos, pots(*ints("pots").toIntArray()), boosts,
             quests = f["quests"]?.split(',')?.filter { it.isNotEmpty() } ?: emptyList(), spellbook = book, steps = true, ammo = pair("ammo").takeIf { it.first > 0 },
             runes = (if (f["runes"] == "1") TRIBRID.runes else emptyList()) + (if (book == "lunar") VENGE_RUNES else emptyList()) +
                 (f["more_runes"]?.split(',')?.map { r -> r.split('x').let { it[0].toInt() to it[1].toInt() } } ?: emptyList()), arenaRules = TRIBRID.arenaRules,
@@ -565,6 +565,13 @@ object Duel {
      *  seat in a minigame or the open world), its moves relative to where it stands now. */
     fun anchor(p: Player): Location =
         if (p.getAttribute(ROAM, false) || p.getExtension<Any?>(content.minigame.duel.DuelSession::class.java) != null) p.location else p.getAttribute(AT, ANCHOR)
+
+    /** The name of a [loadout]'s build. */
+    private const val DRAWN = "drawn"
+    private const val HELD = "rl:duel-held"
+    /** Whether [p] fights in a loadout written out ([loadout]): its levels are the ones the text names to the fight's end, no
+     *  experience raising them (Skills.addExperience); its boosts and drains are as any side's. */
+    @JvmStatic fun holdsLevels(p: Player) = p.getAttribute(HELD, false)
 
     private const val HITS = "rl:duel-hits"
 
@@ -737,6 +744,7 @@ object Duel {
         p.setAttribute(PARTNER, o)
         p.setAttribute(AT, at)
         if (roam) p.setAttribute(ROAM, true) else p.removeAttribute(ROAM)
+        if (b.name == DRAWN) p.setAttribute(HELD, true) else p.removeAttribute(HELD)
         for (k in listOf(DEAD, HITS, SWING, INCOMING, LOG)) p.removeAttribute(k)
         return Side(b, food(p, b), p.skills.prayerPoints, allDoses(p, b), ob).also {
             it.lastOpp = snap(o, ob); it.oppFood = count(o, ob.food); it.oppCombo = count(o, ob.combo); it.oppDoses = allDoses(o, ob)
@@ -913,7 +921,7 @@ object Duel {
         "mask" to HEADS.mapValues { (_, n) -> List(n) { if (it == 0) 1 else 0 } })
 
     /** [o] (a challenger, not the environment's) fought [p]: it is put back as it was before (no partner, no record). */
-    fun release(o: Player?) { o ?: return; for (k in listOf(PARTNER, DEAD, HITS, SWING, INCOMING, LOG, ROAM)) o.removeAttribute(k) }
+    fun release(o: Player?) { o ?: return; for (k in listOf(PARTNER, DEAD, HITS, SWING, INCOMING, LOG, ROAM, HELD)) o.removeAttribute(k) }
 
     /** [challenger] takes on the champion [p]: it is marked as [p]'s partner so its hits and its death are seen. */
     fun challenger(challenger: Player, p: Player) { challenger.setAttribute(PARTNER, p); for (k in listOf(DEAD, HITS, SWING, INCOMING, LOG)) challenger.removeAttribute(k) }

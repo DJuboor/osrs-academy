@@ -491,7 +491,8 @@ impl Fighter {
 
     /// Skills.addExperience: a hit's experience, and the levels it brings (a low level's next is a fight's worth away).
     pub fn gain(&mut self, skill: usize, xp: f64) {
-        if xp <= 0.0 {
+        // Duel.holdsLevels: a loadout written out (or drawn from a pool of them) fights at the levels it names
+        if xp <= 0.0 || self.loadout.is_some() && self.build.name == gear::DRAWN {
             return;
         }
         self.xp[skill] = (self.xp[skill] + xp).min(200_000_000.0);
