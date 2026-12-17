@@ -498,8 +498,8 @@ kind:
 request: for a request, what to do in a few plain words of your own. big: true when it takes more than about an hour. \
 Being too weak or too poor for it now is no reason to refuse: you take it on and work up to it. Leave it empty only when \
 you already do it, when it is something you never do, or when it is not about playing the game.
-picture: true when the message wants to see something (a picture, a screenshot, where you are, how it looks). Code takes it; \
-say in the answer what it shows, by the facts. Never say you can't take one.
+picture: true when the message wants to see something (a picture, a screenshot, where you are, how it looks). Asking for one \
+is a question, never a request: code takes it, and you say in the answer what it shows, by the facts. Never say you can't take one.
 answer: what you say back.
 - A plain fact takes one sentence. Asked what you are doing, why, how it went or what you would do, take two to four: what \
 you are at, the reason for it, what went wrong and what you did about it, as the facts tell it.
@@ -538,6 +538,7 @@ TALK_EXAMPLES = [
     ("why are you still mining", "question", "The pickaxe I want costs more than I own. Copper sells slowly, but nothing in this mine hits back, and I've died twice trying the faster way. So it's copper until further notice.", "", False),
     ("what are you doing?", "question", "Catching shrimps at Draynor for the fishing quest. I tried the river first, but that needs a fly rod and feathers, and I had neither. About forty more and I can cook them.", "", False),
     ("show me where you are", "question", "Draynor's fishing spot, with the willows behind me.", "", False, True),
+    ("take a pic of your gear", "question", "Iron platebody, a steel scimitar, and boots that match neither.", "", False, True),
     ("what did you do today?", "question", "Cooking from 12 to 25, and one death to a wizard I'd rather not discuss.", "", False),
     ("get a fire cape", "request", "", "get a fire cape", True),
     ("can you beat the giant mole?", "request", "Armour and some Prayer first, then the mole.", "kill the Giant Mole", True),
@@ -687,6 +688,9 @@ class Talk:
             said = ""
         said = truth(message, said)
         wish = str(got.get("request") or "") if asks else ""
+        picture = got.get("picture") is True
+        if picture and re.match(r"(take|show|post|send|give|get)\b", wish, re.IGNORECASE):
+            asks, wish, said = False, "", said or "This is me, right now."  # the picture is all it asked for
         self.lately = [*self.lately[-3:], f"someone: {json.dumps(message[:160])} you: {json.dumps(said)}"]
         big = asks and (
             got.get("big") is True or self.big(wish) or (got["kind"] == "request" and self.big(message))
@@ -696,7 +700,7 @@ class Talk:
             "answer": said,
             "request": wish,
             "big": big,
-            "picture": got.get("picture") is True,
+            "picture": picture,
         }
 
     def report(self, asked: str, ended: str, went: list[str]) -> str:

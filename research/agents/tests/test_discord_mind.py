@@ -57,11 +57,24 @@ def test_who_asks_to_see_it_gets_a_picture_and_what_it_posts_by_itself_is_a_few_
     assert ask(crowd, api, f"{ME} show me where you are") == ["The willows at Draynor."] and api.pictures == [
         b"png"
     ]
+    crowd.talk.brain.client.says = lambda r: (
+        heard("request", "", "take a picture of your bank") | {"picture": True}
+    )
+    clock.now += 60
+    assert (
+        ask(crowd, api, f"{ME} take a pic of your bank")[1:] == ["This is me, right now."]
+        and not crowd.state.d["queue"]
+    )
+    crowd.picture = lambda: None
+    clock.now += 60
+    assert ask(crowd, api, f"{ME} and another")[-1].endswith(
+        "No picture this time: the camera isn't answering."
+    )
     for _ in range(9):
         crowd.news.say("Quest complete: Cook's Assistant!")
         clock.now += 3600
         crowd.poll()
-    assert len(api.said()) == 1 + LIMITS["own_posts_day"]
+    assert len(api.said()) == 3 + LIMITS["own_posts_day"]
 
 
 def test_a_question_is_answered_under_the_message_and_changes_nothing(tmp_path, voice):  # noqa: F811

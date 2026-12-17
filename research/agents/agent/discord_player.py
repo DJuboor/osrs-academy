@@ -1840,9 +1840,10 @@ class Crowd:
         if wish := got["request"] or (words if command and got["kind"] != "question" else ""):
             why = self.suggest(author, wish, m["id"], got["big"])
         if said := got["answer"] if truth(words, "") else why or got["answer"]:
-            self.discord.post(
-                self.channels["public"], said, m["id"], self.picture() if got["picture"] else None
-            )
+            picture = self.picture() if got["picture"] else None
+            if got["picture"] and not picture:
+                said += " No picture this time: the camera isn't answering."
+            self.discord.post(self.channels["public"], said, m["id"], picture)
         return None
 
     def suggest(self, author: dict[str, Any], raw: str, line: str, big: bool = False) -> str | None:
