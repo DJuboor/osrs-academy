@@ -34,6 +34,23 @@ class BotLifeTest {
         private val GE = Location(3165, 3480, 0)
     }
 
+    /** Prices out of date never hold the tick: while another thread has the exchange's database the last known price is
+     *  answered at once, and the new one read when it is free. */
+    @Test fun aPriceOutOfDateIsReadAgainOffTheGameThread() {
+        val old = BotTrade.quote(LOBSTER)
+        core.game.world.GameWorld.ticks += 600
+        val held = java.util.concurrent.CountDownLatch(1); val free = java.util.concurrent.CountDownLatch(1)
+        val holder = Thread { GEDB.run { held.countDown(); free.await() } }.also { it.start() }
+        held.await()
+        try {
+            val now = java.util.concurrent.CompletableFuture.supplyAsync { BotTrade.quote(LOBSTER) }.get(2, java.util.concurrent.TimeUnit.SECONDS)
+            assertSame(old, now)
+        } finally { free.countDown(); holder.join() }
+        val end = System.currentTimeMillis() + 5000
+        while (BotTrade.quote(LOBSTER) === old && System.currentTimeMillis() < end) Thread.sleep(10)
+        assertTrue(BotTrade.quote(LOBSTER).at > old.at, "read again")
+    }
+
     /** People first: the bots' populations shrink as people fill the world's player list, keeping slots free to log into. */
     @Test fun theBotsMakeRoomAsTheWorldFills() {
         assertEquals(1.0, MinigameBots.share(people = 200, others = 140, wanted = 500, slots = 1999), "an emptyish world has all its bots")
