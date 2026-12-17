@@ -342,12 +342,6 @@
     "direction": "n"
   },
   {
-    "mode": "add",
-    "id": "19798",
-    "location": "3407, 3163, 0",
-    "direction": "n"
-  },
-  {
     "comment": "academy: Soul Wars' portal where 575 has it (42219, 3x3), its garden fence and plant cleared as 575 clears them",
     "mode": "remove",
     "id": "1394",

@@ -72,16 +72,16 @@ class Family:
 
     # ---- a fight ----
     def swing(self, a, k):
-        """The focus on slot k: chosen, then a swing with a style it does not protect; whether it acts."""
+        """The focus on slot k, chosen on the swing's own tick (the one model's target rides its attack, so a choice alone
+        teaches it nothing), and a swing with a style it does not protect; whether it acts."""
         sl, mask, s = self.slots[k], self.mask, self.s
         if sl[2] < 0.5:
-            if mask["target"][k + 1]:
-                a["target"] = k + 1
-                return True
-            return False
+            if not mask["target"][k + 1]:
+                return False
+            a["target"] = k + 1
         open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
         if not open_:
-            return False
+            return "target" in a
         prot = {1: sl[10], 2: sl[9], 3: sl[8]}
         pick = next((x for x in open_ if s[WORN[x[0]]] > 0.5 and prot[x[0]] < 0.5), None)
         if pick is None:

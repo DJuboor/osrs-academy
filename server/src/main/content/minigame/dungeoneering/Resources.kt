@@ -106,7 +106,8 @@ class Resources(val d: Dungeon) {
             // every tile it stands on free: it is three tiles a side
             val size = core.cache.def.impl.NPCDefinition.forId(Dg.npc(Hunting.MASTYX)).size
             val l = (0 until 30).map { base.transform(rnd.nextInt(3, 13), rnd.nextInt(3, 13), 0) }
-                .firstOrNull { sw -> (0 until size).all { dx -> (0 until size).all { dy -> free(sw.transform(dx, dy, 0)) } } }
+                .firstOrNull { sw -> d.stands(room, sw, size) && (0 until size).all { dx -> (0 until size).all { dy -> free(sw.transform(dx, dy, 0)) } } }
+            if (l != null) d.stand(room, l, size)
             if (l != null) Mastyx(Dg.npc(Hunting.MASTYX + tier(Skills.HUNTER)), l).init()
         }
     }

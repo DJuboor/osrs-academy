@@ -135,4 +135,132 @@ public class AcademyHopTest {
 			assertTrue(ping[0] >= 1);
 		}
 	}
+
+	/** A world's file server for one client: its handshake [hello] (-1: it hangs up, -2: silence), then a master index of 29 archives. */
+	private static ServerSocket files(int hello) throws IOException {
+		ServerSocket server = new ServerSocket(0);
+		Thread t = new Thread(() -> {
+			try (Socket s = server.accept()) {
+				java.io.DataInputStream in = new java.io.DataInputStream(s.getInputStream());
+				if (in.readUnsignedByte() != 15 || in.readInt() != 530 || hello == -1) {
+					return;
+				}
+				if (hello == -2) {
+					Thread.sleep(10_000);
+				}
+				DataOutputStream out = new DataOutputStream(s.getOutputStream());
+				out.writeByte(hello);
+				if (in.readInt() == 0x01ff00ff) {
+					out.write(new byte[] {(byte) 255, 0, (byte) 255, 0});
+					out.writeInt(29 * 8);
+					for (int a = 0; a < 29; a++) {
+						out.writeInt(1000 + a);
+						out.writeInt(a);
+					}
+				}
+			} catch (IOException | InterruptedException e) { // the client left
+			}
+		});
+		t.setDaemon(true);
+		t.start();
+		return server;
+	}
+
+	private static AcademyHop.Answer answered(int port) throws InterruptedException {
+		AcademyHop.Answer a = AcademyHop.ask("127.0.0.1", port);
+		for (int i = 0; i < 500 && !a.done; i++) {
+			Thread.sleep(10);
+		}
+		assertTrue(a.done);
+		return a;
+	}
+
+	/** The world's master index comes as a file request's answer does, on a connection of the check's own; a world that is
+	 *  down or hangs up is away and known at once, one that answers without files or says nothing is not. */
+	@Test
+	public void aWorldIsAskedForItsMasterIndex() throws Exception {
+		try (ServerSocket world = files(0)) {
+			byte[] master = answered(world.getLocalPort()).master;
+			assertEquals(5 + 29 * 8, master.length);
+			assertEquals(29, AcademyHop.changedArchives(master).length);
+			Buffer b = new Buffer(master);
+			b.offset = 5 + 16 * 8;
+			assertEquals(1016, b.g4());
+		}
+		int closed;
+		long start = System.currentTimeMillis();
+		try (ServerSocket restarting = files(-1)) {
+			closed = restarting.getLocalPort();
+			AcademyHop.Answer a = answered(closed);
+			assertTrue(a.away && a.master == null);
+		}
+		assertTrue(answered(closed).away);
+		assertTrue("known at once", System.currentTimeMillis() - start < 2_000);
+		try (ServerSocket full = files(7)) {
+			AcademyHop.Answer a = answered(full.getLocalPort());
+			assertTrue(!a.away && a.master == null);
+		}
+		try (ServerSocket silent = files(-2)) {
+			AcademyHop.Answer a = answered(silent.getLocalPort());
+			assertTrue(!a.away && a.master == null);
+		}
+	}
+
+	private static void world(int port) {
+		client.worldListId = 0;
+		client.worldListHostname = "127.0.0.1";
+		GlobalJsonConfig.instance = new GlobalJsonConfig();
+		GlobalJsonConfig.instance.ip_management = "127.0.0.1";
+		GlobalJsonConfig.instance.server_port = port;
+		client.js5NetQueue = new Js5NetQueue();
+	}
+
+	private static void run() throws InterruptedException {
+		for (int i = 0; i < 700 && AcademyHop.hopping(); i++) {
+			AcademyHop.loop();
+			Thread.sleep(10);
+		}
+		assertFalse(AcademyHop.hopping());
+	}
+
+	/** A login waits for the check, and one asked for meanwhile takes its place. With the world away a typed login goes to
+	 *  say so and a rejoin's is left for the next try; a world that says nothing keeps neither out. */
+	@Test
+	public void aLoginGoesOnceTheWorldHasSaid() throws Exception {
+		GlobalJsonConfig was = GlobalJsonConfig.instance;
+		int[] logins = new int[3];
+		try {
+			try (ServerSocket up = files(0)) {
+				world(up.getLocalPort());
+				AcademyHop.checked(() -> logins[0]++, true);
+				assertEquals(0, logins[0]);
+				AcademyHop.checked(() -> logins[1]++, false);
+				run();
+				assertEquals(0, logins[0]);
+				assertEquals(1, logins[1]);
+			}
+			AcademyHop.checked(() -> logins[0]++, true);
+			run();
+			assertEquals("a rejoin's try while the world is away", 0, logins[0]);
+			AcademyHop.checked(() -> logins[1]++, false);
+			run();
+			assertEquals(2, logins[1]);
+			try (ServerSocket silent = files(-2)) {
+				world(silent.getLocalPort());
+				AcademyHop.checked(() -> logins[2]++, true);
+				run();
+				assertEquals(1, logins[2]);
+			}
+		} finally {
+			GlobalJsonConfig.instance = was;
+		}
+	}
+
+	/** Archives that were still loading when a check or a hop ended are read again at the next one. */
+	@Test
+	public void unfinishedArchivesAreOwedTheirReading() {
+		boolean[] now = {false, true, false};
+		assertTrue(Arrays.equals(new boolean[] {true, true, false}, AcademyHop.either(now, new boolean[] {true, false, false, true})));
+		assertTrue(Arrays.equals(now, AcademyHop.either(now, null)));
+	}
 }

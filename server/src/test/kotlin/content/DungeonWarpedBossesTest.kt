@@ -172,8 +172,9 @@ class DungeonWarpedBossesTest {
         val across = d.map.tile(d.layout.boss, 6, 11)
         // standing in its way: it comes over the player's tile
         val at = s.location
-        p.properties.teleportLocation = at.transform(-1, 0, 0); TestUtils.advanceTicks(1, false)
-        s.walkingQueue.reset(); s.walkingQueue.addPath(at.x - 2, at.y)
+        val (dx, dy) = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1).first { (x, y) -> (1..2).none { content.minigame.dungeoneering.Bosses.blocked(at.transform(x * it, y * it, 0)) } } // the room may be turned
+        p.properties.teleportLocation = at.transform(dx, dy, 0); TestUtils.advanceTicks(1, false)
+        s.walkingQueue.reset(); s.walkingQueue.addPath(at.x + 2 * dx, at.y + 2 * dy)
         repeat(6) { if (p.location != across) TestUtils.advanceTicks(1, false) }
         assertEquals(across, p.location, "over the gap, the sphere passing over him")
         assertTrue(p.skills.lifepoints < 99, "hurt by its touch")

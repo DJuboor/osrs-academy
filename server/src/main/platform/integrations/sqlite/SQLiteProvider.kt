@@ -8,14 +8,24 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.sqlite.SQLiteDataSource
 import java.io.File
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Proxy
 import java.sql.Connection
+import java.sql.SQLException
+import java.sql.Statement
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 
 class SQLiteProvider (private val path: String, private val expectedTables: HashMap<String,String>? = null) {
+    /**
+     * The one connection, kept open from call to call: opening the file took milliseconds, and the bots' price checks did it
+     * hundreds of times in a tick of the game thread, a second's freeze. A [run] leaves nothing on it ([tidy]).
+     */
     private var connection: Connection? = null
+    private var shown: Connection? = null
+    private val made = ArrayList<Statement>()
     private var connectionRefs = 0
-    /** Connections opened so far: each costs milliseconds, so a loop of reads shares one (a [run] inside a [run]). */
+    /** Connections opened so far. */
     var opened = 0
         private set
     /** academy: how long [run] waits for the database before failing the call (tests shorten it). */
@@ -72,12 +82,13 @@ class SQLiteProvider (private val path: String, private val expectedTables: Hash
         try {
             (System.currentTimeMillis() - waited).let { if (it > 50) log(this::class.java, Log.WARN, "waited $it ms for the lock on $path (${Thread.currentThread().name})") }
             connectionRefs++
+            var whole = false
             try {
-                val con = connect()
-                closure.invoke(con)
+                closure.invoke(connect())
+                whole = true
             } finally {
                 connectionRefs--
-                if (connectionRefs == 0) connection?.close()
+                if (connectionRefs == 0) tidy(whole)
             }
         } finally {
             dbRunLock.unlock()
@@ -87,8 +98,9 @@ class SQLiteProvider (private val path: String, private val expectedTables: Hash
     // academy: only ever called from [run], which holds dbRunLock (a second lock here had its result ignored too)
     private fun connect(): Connection
     {
-        if (connection == null || connection!!.isClosed)
+        if (connection == null || connection!!.isClosed || connectionRefs == 1 && !File(sqlitePath).exists())
         {
+            connection?.close()
             val ds = SQLiteDataSource()
             ds.url = "jdbc:sqlite:$sqlitePath"
             // academy: write-ahead log: the worlds share these files, and with the rollback journal one world's write held
@@ -96,8 +108,31 @@ class SQLiteProvider (private val path: String, private val expectedTables: Hash
             ds.setJournalMode("WAL")
             connection = ds.connection
             opened++
+            shown = watched(connection!!)
         }
-        return connection!!
+        return shown!!
+    }
+
+    /** [con] as a closure sees it: what statements it makes are noted ([made]). */
+    private fun watched(con: Connection): Connection = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(Connection::class.java)) { _, method, args ->
+        try { method.invoke(con, *(args ?: emptyArray())).also { if (it is Statement) made += it } }
+        catch (e: InvocationTargetException) { throw e.targetException }
+    } as Connection
+
+    /**
+     * After a [run]: its statements are closed, for a read left unfinished would hold every later read to the data as it stood
+     * then (the worlds share these files), and a transaction left open is undone. One whose closure threw ([whole] false)
+     * loses its connection.
+     */
+    private fun tidy(whole: Boolean) {
+        val con = connection ?: return
+        try {
+            for (statement in made) statement.close()
+            if (!con.isClosed && !con.autoCommit) { con.rollback(); con.autoCommit = true }
+            if (!whole) con.close()
+        } catch (e: SQLException) {
+            con.close()
+        } finally { made.clear() }
     }
 
     companion object {

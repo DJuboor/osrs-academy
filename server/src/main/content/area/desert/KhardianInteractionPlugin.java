@@ -50,6 +50,7 @@ public final class KhardianInteractionPlugin extends OptionHandler {
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
 		SceneryDefinition.forId(2670).getHandlers().put("option:cut", this);
+		SceneryDefinition.forId(63626).getHandlers().put("option:cut", this); // its 2010 look
 		return this;
 	}
 

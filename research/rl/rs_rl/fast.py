@@ -463,11 +463,12 @@ class Wire:
             self.ranged_at = int(at + g.index("kit_ranged"))
             pick = lambda v: {"general": np.full((nm + 1, len(g)), v, np.float32)}  # noqa: E731
             self.two, self.two_ranged = table(pick(0.0)), table(pick(1.0))
-        elif src.kind in ("pvm", "zuk"):
+        elif src.kind in ("pvm", "zuk", "pvp_xsteal"):
             # pvm_survival's attack maps by the kit (the beast's melee or the crossbow): the fast loop plays the caves, the
             # crossbow's (no beast up). Its union bits are ORs of source bits (the weapon open at any slot, a target by
             # the weapon or the barrage), none an AND: each union bit is open where any source bit that alone opens it is.
-            # The Inferno's likewise (the ranged attack open at any of its first eight slots), with no kit to read
+            # The Inferno's likewise (the ranged attack open at any of its first eight slots), and Stealing Creation's (a
+            # blow at any target), with no kit to read
             corp = {"corp": np.zeros((nm + 1, len(next(e for e in src.space["observation"] if e["name"] == "corp")["columns"])), np.float32)} if src.kind == "pvm" else {}
             alone = np.zeros((nm + 1, nm), np.int8)  # row k: source bit k alone open; the last row: every bit closed
             alone[np.arange(nm), np.arange(nm)] = 1
@@ -703,6 +704,9 @@ def gae(rew: torch.Tensor, val: torch.Tensor, last: torch.Tensor, term: torch.Te
         nxt = rew[t] + gamma * boot - val[t] + gamma * lam * torch.where(term[t] | trunc[t], 0.0, nxt)
         adv[t] = nxt
     return adv
+
+
+BOSS_HITPOINTS = {"graardor": 255, "zilyana": 255, "corp": 2000}  # the seat's Bench bosses (--pvm-pay bench)
 
 
 def pvm_extras(a: argparse.Namespace) -> dict:
@@ -992,7 +996,7 @@ class Fast(Trainer):
         if len({o.name for o in self.opps} | ({self.bots.name} if args.bot_play else set())) < len(self.opps) + bool(args.bot_play):
             raise ValueError("--bot-opp: each opponent bot once (and not --bot's)")
         self.frozen += self.opps
-        self.taught = np.arange(self.n) < round(self.n // env.seats * args.bot_teach) * env.seats if args.bot_teach else np.zeros(self.n, bool)
+        self.taught = np.arange(self.n) < round(self.n // (seats := getattr(env, "seats", 2)) * args.bot_teach) * seats if args.bot_teach else np.zeros(self.n, bool)
         self.frozen_at = {f.name: k for k, f in enumerate(self.frozen)}
         if args.lessons and (missing := {o for les in self.course() for o in les["opponents"]} - {BOT, MAXED, BURST, VERSIONS} - set(self.frozen_at)):
             raise ValueError(f"the lessons' opponents need --duel-pool entries named {sorted(missing)}")
@@ -1065,6 +1069,20 @@ class Fast(Trainer):
         self.d = np.array([self.delay(r) for r in range(self.n)], np.int64)
         self.react = Reactions(self.n, len(self.g.heads), self.dev)
         self.prev_done = np.zeros(self.n, bool)
+
+    def stagger(self) -> None:
+        """--stagger: the team games' first games brought to ages spread evenly over their clock, the task's bot playing
+        every seat meanwhile: games that all start together end together, so each update would learn from one moment of
+        the game, and the first 125 updates of 16 steps would never meet its end."""
+        env, clock, bot = self.g.env, self.args.stagger, Bots(self.args.bot or self.args.bot_opp[0], self.args.duel_task, self.g.env.seats)
+        games = self.n // env.seats
+        wait = self.draws.permutation(games) * clock // games  # the ticks each game starts over before it plays on
+        for t in range(int(wait.max())):
+            rows = np.flatnonzero(np.repeat(wait <= t, env.seats))
+            acts = np.zeros((self.n, len(self.g.heads)), np.int32)
+            acts[rows] = bot.act(rows, env.rows, env.masks)
+            acts[::env.seats, 0][wait > t] = -1
+            env.tick(acts)
 
     def delay(self, row: int) -> int:
         """A new fight's delay on [row]: at most the cap its seat's player trained with."""
@@ -1828,6 +1846,8 @@ class FastPvM(Fast):
         args.act_device = args.device
         Trainer.__init__(self, args)
         self.bosses = tuple(args.pvm_bosses.split(",")) if args.pvm_bosses else PORTED
+        if args.pvm_pay == "bench" and (len(self.bosses) != 1 or self.bosses[0] not in BOSS_HITPOINTS):
+            raise ValueError(f"--pvm-pay bench: one of the Bench's bosses (--pvm-bosses {', '.join(BOSS_HITPOINTS)})")
         if args.pvm_room > 1 and (args.lessons or len(self.bosses) != 1 or args.boss_agents % args.pvm_room):
             raise ValueError("--pvm-room: one boss (--pvm-bosses), no --lessons, --boss-agents a multiple of the room")
         self.lessons = pvm_lessons(self.bosses) if args.lessons else [
@@ -1887,7 +1907,7 @@ class FastPvM(Fast):
             | ({"drill": {k: float(v) for k, v in drill.items()}} if drill else {}) | ({"price_fights": True} if a.pvm_price_fights else {}) \
             | ({"short": dict(zip(("share", "scale"), map(float, a.pvm_short.split(","))))} if a.pvm_short and les.get("leave", True) else {}) \
             | ({"boss_kit": a.boss_kit} if a.boss_kit else {}) | ({"tiles": True} if a.tiles else {}) | ({"switch": True} if a.switch else {}) \
-            | ({"room": les["room"], "one_trip": True} if les.get("room") else {}) | pvm_extras(a)
+            | ({"room": les["room"], "one_trip": True} if les.get("room") else {}) | ({"one_trip": True} if a.pvm_one_trip else {}) | pvm_extras(a)
 
     def arrange(self, seed: int) -> None:
         """The lesson's env (a new one: its task's rows are their own width), the wire to the net, the rollout's buffers,
@@ -1937,7 +1957,10 @@ class FastPvM(Fast):
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
         """A step's reward: the seat's pay and unified's dense boss terms (the overhead met, damage to the boss), less
-        --pvm-taken's price of the step's damage taken (R41's kite lesson: a tile not facetanked pays)."""
+        --pvm-taken's price of the step's damage taken (R41's kite lesson: a tile not facetanked pays); under --pvm-pay
+        bench the Bench's score as it accrues instead (rs_rl.grade.score_of: the kill and the share dealt of the boss standing)."""
+        if self.args.pvm_pay == "bench":
+            return (i[:, 2] + i[:, 0] / BOSS_HITPOINTS[self.bosses[0]]).astype(np.float32)
         return rew.astype(np.float32) + self.args.boss_prayer * i[:, 17] + self.args.boss_damage * i[:, 0] / 255.0 \
             - self.args.pvm_taken * i[:, 1] / 99.0
 
@@ -2586,6 +2609,8 @@ def parser():
     ap.add_argument("--pvm-floor", action="store_true", help="PvM: the bosses' drops on the seat's floor (rs_kernel::floor), the inventory head's takes open")
     ap.add_argument("--pvm-taken", type=float, default=0.0, help="PvM (R41's kite lesson, #113): each step's damage taken costs this per 99 hitpoints "
                     "(0: none), so a kill without facetanking pays more")
+    ap.add_argument("--pvm-one-trip", action="store_true", help="PvM: the hour's first trip alone, ended by its leave or death, as the Bench plays Graardor and Zilyana (env_reset's one_trip)")
+    ap.add_argument("--pvm-pay", choices=["task", "bench"], default="task", help="PvM: the seat's pay (a death and a leave priced) or the Bench's score, a kill 1 and the share dealt of the boss (FastPvM.terms)")
     ap.add_argument("--pvm-room", type=int, default=0, help="PvM (R41's party lesson): boss_seat_hour at --pvm-bosses' one boss, each this many rows a party "
                     "in one room, every episode one trip (0: none)")
     ap.add_argument("--release", nargs="*", default=[], help="PvM --lessons: head=p ...: when a lesson opens a head the one before shut (the leave), it starts again held at p")
@@ -2645,6 +2670,8 @@ def parser():
                     "rs_rl.fast.bot_class), the loop's exploiters (rs_rl.cwbots, scbots, clbots, fogbots), each a Frozen side")
     ap.add_argument("--bot-opp-play", type=float, default=0.0, help="the share of games whose other side --bot-opp plays, split evenly among them")
     ap.add_argument("--bot-teach", type=float, default=0.0, help="the share of games (the first ones) whose learner seats --bot labels each tick, for rs_rl.mix's kick TASK=bot")
+    ap.add_argument("--stagger", type=int, default=0, help="Castle Wars, Stealing Creation: the first games begun at ages spread over this many ticks (their clock: 2,000), "
+                    "played there by --bot (else the first --bot-opp), so an update's rows span the whole game (0: every game starts at once)")
     ap.add_argument("--sc-scripted", type=float, default=0.0, help="the share of Stealing Creation games whose red team the kernel plays itself as the live world's bots "
                     "(ScBrains: roles, styles and levels drawn each game; the learner's team blue); 0 none")
     ap.add_argument("--scripted-role", default="", choices=["", "main", "pure", "tank", "ranger", "mage"], help="R24: the kernel's scripted sides in this role (competence drawn)")

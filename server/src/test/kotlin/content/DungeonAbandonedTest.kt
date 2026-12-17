@@ -68,6 +68,7 @@ class DungeonAbandonedTest {
             var dungeon: Dungeon? = null
             try {
                 p.inventory.clear(); p.equipment.clear(); p.inventory.add(Item(Dg.obj(Dungeon.RING_OF_KINSHIP)))
+                for (s in 0 until 7) p.skills.setStaticLevel(s, 99); p.skills.updateCombatLevel() // the ramokee familiars keep to a strong party's floors
                 val d = Dungeon(DungeonSettings(12, 6, DungeonSize.LARGE, 1), listOf(p), seed).also { it.start() }
                 dungeon = d
                 for (room in d.layout.rooms.sortedBy { d.layout.pathTo(it).size }) {

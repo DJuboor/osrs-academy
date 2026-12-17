@@ -741,6 +741,27 @@ def test_a_party_run_trains_rooms_of_its_seats_a_trip_each(tmp_path):
         FastPvM(parser().parse_args([*args[:3], "32", *args[4:]]))
 
 
+@kernel
+def test_a_bench_trip_is_the_hours_first_alone_paid_its_kills_and_the_share_dealt(tmp_path):
+    # Given Zilyana's hour as the Bench plays it: one trip, its score for pay
+    from rs_rl.fast import FastPvM, parser
+    args = ["--boss-kernel", "1", "--boss-agents", "32", "--boss-task", "boss_seat_hour", "--no-trip", "--pvm-bosses", "zilyana", "--pvm-one-trip", "--pvm-pay", "bench",
+            "--pve-delay", "1", "--boss-attack-speed", "2", "--steps", "32", "--minibatch", "256", "--updates", "2", "--out", str(tmp_path), *EGO]
+    torch.backends.mkldnn.enabled = False
+    tr = FastPvM(parser().parse_args(args))
+    # When it trains, then the kernel plays one trip an episode and the losses are finite
+    tr.train()
+    rows = [json.loads(line) for line in open(tmp_path / "metrics.jsonl")]
+    assert tr.g.env.reset_args["one_trip"] and all(np.isfinite(r["pi"]) for r in rows)
+    # And a kill pays 1, half her hitpoints dealt a half, a death and a leave nothing
+    info = np.zeros((4, 40), np.float32)
+    info[0, 2], info[1, 0], info[2, 3], info[3, 26] = 1, 127.5, 1, 1
+    assert tr.terms(np.full(4, -30.0), info).tolist() == [1.0, 0.5, 0.0, 0.0]
+    # And a boss the Bench has no trip of is refused
+    with pytest.raises(ValueError):
+        FastPvM(parser().parse_args([*args, "--pvm-bosses", "rex"]))
+
+
 def pvm_trainer(tmp_path, *more):
     from rs_rl.fast import FastPvM, parser
     args = ["--boss-kernel", "1", "--boss-agents", "32", "--lessons", "--lesson-window", "4", "--pve-delay", "1", "--boss-attack-speed", "2",
@@ -1365,6 +1386,21 @@ def test_the_loops_opponent_bots_play_castle_wars_sides_beside_the_teacher_which
     assert len(raid.bots) == 40 and len(tr.bots.bots) == 20
     # And a spec's words joined by + are a tuple
     assert bot_class("rs_rl/cwbots.py:Teach?defend_builds=main+nh")[0].KNOBS["defend_builds"] == ("main", "nh")
+
+
+@kernel
+@pytest.mark.parametrize("task, flags, bot", [("castlewars", ("--cw-seats", "20"), "rs_rl/cwbots.py:Teach"),
+                                              ("stealingcreation", ("--sc-team", "20"), "rs_rl/scbots.py:Teach")])
+def test_staggered_team_games_begin_at_ages_spread_over_the_clock(tmp_path, task, flags, bot):
+    # Given four games of forty, their starts spread over 40 ticks, and a pair's first rows as a reset leaves them
+    tr = trainer(tmp_path, *EGO, "--duel-task", task, *flags, "--duel-agents", "160", "--shaping", "0", "--bot", bot, "--bot-teach", "1", "--stagger", "40")
+    tr.arrange(1)
+    # When the bot has brought them to their ages and the learner takes over for a tick
+    tr.stagger()
+    tr.tick(0)
+    # Then the games are 1, 11, 21 and 31 ticks old, none ended, and the learner's seats are labelled as ever
+    assert sorted(tr.g.info["steps"].reshape(4, 40)[:, 0]) == [1, 11, 21, 31]
+    assert not (tr.term[0] | tr.trunc[0]).any() and tr.roll["taught"][0].any()
 
 
 @kernel

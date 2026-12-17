@@ -291,6 +291,16 @@ class Part:
         self.coef, self.floors = coef, floors
 
 
+class Held:
+    """A net or an optimiser as a save reads it, its state already off the device."""
+
+    def __init__(self, state: dict, config: dict | None = None):
+        self.state, self.config = state, config
+
+    def state_dict(self) -> dict:
+        return self.state
+
+
 class Player:
     """Some of the mix's tasks played on one net: their trainers (kernels, lessons, self-play pools), each update's
     rollout and its advantages (with the weights that played it, as Fast.learn's first half), the tasks' reports (their
@@ -334,23 +344,45 @@ class Player:
         else:
             sub.g.reset(seed)
             sub.begin()
+        if sub.args.stagger:  # at the first update's attack speed: a change of it starts every game over
+            self.pace(sub, self.start + 1)
+            sub.stagger()
+
+    def pace(self, sub: Fast, update: int) -> None:
+        """The duels' attack speed in [update], as Fast.train sets it: a change starts the fights over."""
+        if isinstance(sub, FastPvM):
+            return
+        speed = sub.g.speed
+        sub.g.at_speed(update, self.args.seed + update)
+        if sub.g.speed != speed:
+            for p in range(sub.n // 2) if sub.draw_p else []:
+                sub.assign(p)
+            sub.begin()
 
     def samples(self) -> dict[str, dict]:
         return {t: dict(sub.samples) for t, sub in self.subs.items()}
 
-    def load(self, weights: dict | None, version: int, opt: dict | None, save: int | None) -> None:
+    def load(self, weights: dict | None, version: int, held: dict | None, save: int | None) -> None:
         """The learner's weights after update [version] (a worker's copy; none for the learner's own net), the own-version
-        snapshots of updates up to it, and with [save] every task's state (with [opt], the learner's optimiser)."""
+        snapshots of updates up to it, and with [save] every task's state. [held]: the learner's net and optimiser off the
+        device, copied once for every worker. The snapshots and saves of every task write that one copy: a copy a task,
+        each worker's at once, hangs in the GB10's driver."""
         if weights is not None:
             self.net.load_state_dict(weights)
-        if opt is not None:
-            self.opt.load_state_dict(opt)
-        for task, update in [s for s in self.snaps if s[1] <= version]:
-            self.subs[task].g.snapshot(update, self.subs[task].played())
+        if held is not None:
+            self.opt.load_state_dict(held["opt"])
+        snaps = [s for s in self.snaps if s[1] <= version]
         self.snaps = [s for s in self.snaps if s[1] > version]
-        if save is not None:
-            for sub in self.subs.values():
-                sub.save(save)
+        if not snaps and save is None:
+            return
+        held = held or tensors(host({"net": self.net.state_dict(), "opt": self.opt.state_dict()}))
+        net, opt = Held(held["net"], self.net.config), Held(held["opt"])
+        for task, update in snaps:
+            self.subs[task].g.snapshot(update, net)
+        for sub in self.subs.values() if save is not None else ():
+            sub.net, sub.opt = net, opt
+            sub.save(save)
+            sub.net, sub.opt = self.net, self.opt
 
     def rollout(self, update: int, live: list[str]) -> dict[str, dict]:
         """Each live task's rollout (as Fast.train steps it), its advantages, and its report: its buffers, own rows,
@@ -359,13 +391,7 @@ class Player:
         for t in live:
             sub = self.subs[t]
             sub.clock = {}
-            if not isinstance(sub, FastPvM):  # the duels' attack speed, as Fast.train sets it an update
-                speed = sub.g.speed
-                sub.g.at_speed(update, a.seed + update)
-                if sub.g.speed != speed:
-                    for p in range(sub.n // 2) if sub.draw_p else []:
-                        sub.assign(p)
-                    sub.begin()
+            self.pace(sub, update)
             for k in range(sub.args.steps):
                 sub.tick(k)
         out = {}
@@ -498,8 +524,8 @@ def serve(args, table: dict, tasks: list[str], weights: dict[str, float], index:
                               "opt": host(player.opt.state_dict())}))
         mirrors = inbox.get()
         while (msg := inbox.get())[0] != "stop":
-            _, update, live, version, opt, save = msg
-            player.load(mirrors[version % 2], version, tensors(opt) if opt is not None else None, save)
+            _, update, live, version, held, save = msg
+            player.load(mirrors[version % 2], version, tensors(held) if held is not None else None, save)
             if update is None:
                 outbox.put(("saved",))
                 continue
@@ -520,7 +546,7 @@ class Local:
     def __init__(self, player: Player):
         self.player, self.tasks, self.ask = player, list(player.subs), None
 
-    def go(self, update: int | None, live: list[str], version: int, opt: dict | None, save: int | None) -> None:
+    def go(self, update: int | None, live: list[str], version: int, held: dict | None, save: int | None) -> None:
         self.ask = (update, live, version, save)
 
     def get(self) -> tuple:
@@ -544,8 +570,8 @@ class Remote:
         self.proc = ctx.Process(target=serve, args=(args, TASKS, tasks, weights, index, self.inbox, self.outbox), name=f"mix-{'-'.join(tasks)}")
         self.proc.start()
 
-    def go(self, update: int | None, live: list[str], version: int, opt: dict | None, save: int | None) -> None:
-        self.inbox.put(("go", update, live, version, opt, save))
+    def go(self, update: int | None, live: list[str], version: int, held: dict | None, save: int | None) -> None:
+        self.inbox.put(("go", update, live, version, held, save))
 
     def get(self) -> tuple:
         while True:
@@ -695,9 +721,9 @@ class Mix:
         live = self.live() if update is not None else []
         for t in live:
             self.entered.setdefault(t, update)
-        opt = host(self.opt.state_dict()) if save is not None and self.args.mix_workers else None
+        held = host({"net": self.net.state_dict(), "opt": self.opt.state_dict()}) if save is not None and self.args.mix_workers else None
         for p in self.players:
-            p.go(update, [t for t in live if t in p.tasks], version, opt, save)
+            p.go(update, [t for t in live if t in p.tasks], version, held, save)
 
     def publish(self, version: int) -> None:
         """The weights after update [version] into the workers' buffer for it (the one they did not read last)."""

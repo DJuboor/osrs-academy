@@ -44,7 +44,7 @@ class SleepingGuards(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
                     val at = g.npc.diedAt ?: continue
                     if (g.dropped || !g.hasKey || !awake) continue
                     g.dropped = true
-                    DungeonDrops.place(Dg.obj(KEY), 1, at)
+                    DungeonDrops.place(Dg.obj(KEY), 1, DungeonDrops.spot(at, party().minByOrNull { it.location.getDistance(at) }))
                 }
                 return solved || guards.all { it.dropped || !it.hasKey }
             }

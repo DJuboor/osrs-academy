@@ -61,6 +61,22 @@ class Family(Baseline):
         return self.gatherer(view, a)
 
 
+    def strike(self, pl, mask, k, a):
+        """The baseline's, the target named on the swing's own tick and on every swing (the one model's target rides its
+        attack: a choice alone, or a swing that names none, teaches it nothing)."""
+        a = super().strike(pl, mask, k, a)
+        if mask["target"][k + 1]:
+            a["target"], a["fight"] = k + 1, 1
+        return a
+
+    def thief(self, view, a, tick):
+        """The baseline's, a mark chosen with an attack on it (strike's reason), which the next tick's walk or pick breaks off."""
+        a = super().thief(view, a, tick)
+        if a.get("target") and not a.get("fight"):
+            a["fight"] = 1
+        return a
+
+
 class Raid(Family):
     """The exploiter: ten fighters and four thieves hunt the clay carriers."""
 
