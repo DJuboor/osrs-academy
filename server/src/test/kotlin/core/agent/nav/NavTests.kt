@@ -415,6 +415,16 @@ class NavTests {
         assertTrue(plan(Location(3405, 2839, 1), Location(3487, 9237, 0), quest).found, "no way into the tomb")
     }
 
+    @Test @Order(5) fun plansOffLunarIsleAndBack() {
+        // the Lady Zay and Lokar's boat: the isle's village to Rellekka's docks and back, once the quest has reached the isle
+        val quest = PlayerView(IntArray(24) { 1 }, mapOf(Quests.LUNAR_DIPLOMACY to 72), 0, emptySet(), true)
+        val off = plan(Location(2097, 3919, 0), Location(2621, 3687, 0), quest)
+        assertTrue(off.found && crossings(off).map { it.click.id }.containsAll(listOf(4540, 4536)), "$off")
+        val back = plan(Location(2621, 3687, 0), Location(2097, 3919, 0), quest)
+        assertTrue(back.found && crossings(back).map { it.click.id }.containsAll(listOf(4537, 4540)), "$back")
+        assertTrue(!plan(Location(2621, 3687, 0), Location(2097, 3919, 0)).found, "a stranger sailed to the isle")
+    }
+
     @Test @Order(6) fun plansAroundAFailedCrossing() {
         val from = Location(2965, 3380, 0)
         val to = Location(3110, 3367, 2)
