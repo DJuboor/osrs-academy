@@ -126,7 +126,7 @@ public class WLBelowPlugin extends OptionHandler {
 				});
 				break;
 			default:
-				player.sendMessage("Nothing interesting happened.");
+				player.sendMessage("You have no reason to do that.");
 				break;
 			}
 			break;

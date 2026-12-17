@@ -51,9 +51,6 @@ class WitchavenLeverInteraction : InteractionListener {
     override fun defineListeners() {
         on(LEVERS, IntType.SCENERY, "pull") { player, node ->
             val baseId = if(node.id % 2 == 0) { node.id - 1 } else { node.id }
-            if(player.questRepository.getQuest(Quests.FAMILY_CREST).getStage(player) == 0) {
-                player.sendMessage("Nothing interesting happens.")
-            }
             val old = player.getAttribute("family-crest:witchaven-lever:${baseId}", false)
             player.setAttribute("family-crest:witchaven-lever:${baseId}", !old)
             val direction = if(old) { "down" } else { "up" }

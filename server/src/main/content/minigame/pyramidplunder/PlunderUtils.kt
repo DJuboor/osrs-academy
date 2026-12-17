@@ -20,6 +20,14 @@ object PlunderUtils {
         return PlunderData.playerLocations[player] != null
     }
 
+    /** One in the rooms with no game on (the server stopped while he was in it) is put outside the pyramid. */
+    fun putOut(player: Player): Boolean
+    {
+        if(hasPlayer(player)) return false
+        teleport(player, Location.create(3288, 2802, 0))
+        return true
+    }
+
     fun registerPlayer(player: Player)
     {
         PlunderData.players.add(player)

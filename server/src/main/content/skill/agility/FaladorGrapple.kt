@@ -59,8 +59,8 @@ class FaladorGrappleNorth : AbstractFaladorGrapple() {
 
     override fun defineListeners() {
         flagInstant()
-        on(Scenery.WALL_17049, IntType.SCENERY, "grapple") { player, _ ->
-            if(!canGrapple(player, grappleStartLocation, 4)) {
+        on(Scenery.WALL_17049, IntType.SCENERY, "grapple") { player, target ->
+            if(!canGrapple(player, grappleStartLocation, 4, target)) {
                 return@on true
             }
             grapple(player, message)
@@ -96,8 +96,8 @@ class FaladorGrappleSouth : AbstractFaladorGrapple() {
 
     override fun defineListeners() {
         flagInstant()
-        on(Scenery.WALL_17050, IntType.SCENERY, "grapple") { player, _ ->
-            if(!canGrapple(player, grappleStartLocation, 4)) {
+        on(Scenery.WALL_17050, IntType.SCENERY, "grapple") { player, target ->
+            if(!canGrapple(player, grappleStartLocation, 4, target)) {
                 return@on true
             }
             grapple(player, message)

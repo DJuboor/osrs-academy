@@ -45,6 +45,7 @@ class WorldSweepTest {
     private fun player(): MockPlayer = TestUtils.getMockPlayer("world-sweep-${made++}", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).also { p ->
         for (s in 0 until Skills.NUM_SKILLS) { p.skills.setStaticLevel(s, 99); p.skills.setLevel(s, 99) }
         p.settings.isRunToggled = true
+        content.skill.hunter.HunterManager().login(p)
     }
 
     private fun said(p: Player): List<String> {
@@ -258,6 +259,89 @@ class WorldSweepTest {
             broken.check(level == 0 || def.name == "null" || n.skills.maximumLifepoints in level / 6..level * 6 + 20, "life points far from its level", { where() + " ${n.skills.maximumLifepoints}" })
         }
         p.close(); broken.write()
+        assertTrue(broken.empty) { broken.toString() }
+    }
+
+    /** The queue of blows [p] takes, each kept with who dealt it, the misses too. */
+    private fun blows(p: Player): List<core.game.node.entity.Entity?> {
+        val dealt = ArrayList<core.game.node.entity.Entity?>()
+        val queue = core.game.node.entity.combat.ImpactHandler::class.java.getDeclaredField("impactQueue").apply { isAccessible = true }
+        queue.set(p.impactHandler, object : java.util.LinkedList<core.game.node.entity.combat.ImpactHandler.Impact>() {
+            override fun add(element: core.game.node.entity.combat.ImpactHandler.Impact): Boolean { dealt += element.source; return super.add(element) }
+        })
+        return dealt
+    }
+
+    private val memo = HashMap<Int, String?>()
+    /** The skeleton [d] stands and walks on. */
+    private fun body(d: core.cache.def.impl.NPCDefinition): String? = core.cache.def.impl.RenderAnimationDefinition.forId(d.renderAnimationId)?.let { r -> listOf(r.standAnimationId, r.walkAnimationId).filter { it >= 0 }.firstNotNullOfOrNull { tests.PortedNpcAnimationsTest.base(it, memo) } }
+
+    /** The animations npcs of that [body] have in the config's [slot], the commonest first: what one with another's may take. */
+    private fun kin(body: String, slot: Int): List<Pair<Int, Int>> = kins.getOrPut(slot) {
+        val by = HashMap<String, HashMap<Int, Int>>()
+        for (id in 0 until 8590) { val d = core.cache.def.impl.NPCDefinition.forId(id) ?: continue; val seq = d.getCombatAnimation(slot)?.id ?: continue; val b = tests.PortedNpcAnimationsTest.base(seq, memo) ?: continue; by.getOrPut(b) { HashMap() }.merge(seq, 1, Int::plus) }
+        by
+    }[body].orEmpty().entries.sortedByDescending { it.value }.take(3).map { it.key to it.value }
+    private val kins = HashMap<Int, HashMap<String, HashMap<Int, Int>>>()
+
+    /** Kinds that wait to be struck first: a killerwatt at rest changes into the one that fights. */
+    private val idle = setOf(3202)
+
+    /** Kinds whose way to fight is this config's own, kept in the gate's sample. */
+    private val mended = setOf(13, 116, 163, 852, 862, 870, 2880, 3851, 5524, 6216, 7829)
+
+    /** Set on someone with Defence 1 beside it, a kind strikes within forty ticks, be it a nought (one in twenty; `-Dsweep=1`, all),
+     *  and every kind swings, flinches and falls as its own body can. */
+    @Test fun every_monster_strikes() {
+        val broken = Broken("world-fights"); var fought = 0; val began = System.currentTimeMillis()
+        val kinds = NPCSpawner.spawns().groupBy { it.id }.filter { (id, _) -> core.cache.def.impl.NPCDefinition.forId(id).hasAttackOption() && id !in idle }.toList()
+        for ((id, _) in kinds) for ((what, slot) in listOf("swings" to 0, "flinches" to 3, "falls" to 4)) {
+            val d = core.cache.def.impl.NPCDefinition.forId(id); val seq = d.getCombatAnimation(slot)?.id ?: 0; val body = body(d)
+            if (seq <= 0 || body == null || "dummy" in d.name) continue
+            val own = tests.PortedNpcAnimationsTest.base(seq, memo)
+            if (own == null || own == body) continue
+            val kin = kin(body, slot) // a body none of its kind has one for moves on a second skeleton of the cache's own
+            if (kin.isNotEmpty()) broken.add("$what with another body's animation", "${d.name} ($id) $seq, its own kind's $kin")
+        }
+        for (batch in kinds.filterIndexed { i, (id, _) -> Sweep.full > 0 || i % 20 == 0 || id in mended }.chunked(700)) {
+            class Fight(val n: NPC, val at: Location, val p: MockPlayer, val dealt: List<core.game.node.entity.Entity?>) {
+                val struck get() = (dealt + p.getAttribute<Any?>("combat-attacker", null)).any { (it as? NPC)?.id == n.id } // the one that stands there already counts, and a spell that splashes
+            }
+            val fights = ArrayList<Fight>()
+            for ((id, at) in batch) {
+                val name = "${core.cache.def.impl.NPCDefinition.forId(id).name} ($id)"
+                var n: NPC? = null; var by: Location? = null
+                for (s in at.take(12)) {
+                    val one = NPC.create(id, s.location); val size = one.size()
+                    by = listOf(-1 to 0, size to 0, 0 to -1, 0 to size).map { (x, y) -> s.location.transform(x, y, 0) }.firstOrNull { t ->
+                        val into = Direction.getDirection(t, s.location.transform((t.x - s.location.x).coerceIn(0, size - 1), (t.y - s.location.y).coerceIn(0, size - 1), 0))
+                        RegionManager.isTeleportPermitted(t) && RegionManager.isTeleportPermitted(s.location) && into.canMove(t.transform(into)) }
+                    if (by != null) { n = one; break }
+                }
+                if (n == null || by == null) { println("SWEEP no room beside $name"); continue }
+                n.isWalks = false; n.init(); n.isAggressive = false
+                val p = player(); p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.setLevel(Skills.DEFENCE, 1); p.setAttribute("tutorial:complete", true); p.location = by
+                if (p.properties.isRetaliating) p.settings.toggleRetaliating() // he stands still
+                fights += Fight(n, n.location, p, blows(p))
+            }
+            TestUtils.advanceTicks(1, false)
+            for (t in 0 until 40) {
+                val going = fights.filter { f -> !f.struck }
+                if (going.isEmpty()) break
+                for (f in going) { RegionManager.forId(f.n.location.regionId).flagActive() /* the last batch's players left it to sleep */; f.p.skills.lifepoints = 99
+                    f.n.properties.isMultiZone = true; f.p.properties.isMultiZone = true // whoever else stands there takes no turn of his
+                    if (t % 5 == 0 && f.n.properties.combatPulse.getVictim() !== f.p) { f.n.properties.teleportLocation = f.at; f.n.attack(f.p) /* its other foes led it off */ } }
+                TestUtils.advanceTicks(1, false)
+            }
+            for (f in fights) {
+                val d = f.n.definition; val name = "${d.name} (${f.n.id}) level ${d.combatLevel} ${f.n.javaClass.simpleName} at ${f.n.location}"; fought++
+                if (!f.struck) broken.add("never strikes", "$name, ${runCatching { f.n.getSwingHandler(false).let { "${it.type} ${it.canSwing(f.n, f.p)}" } }.getOrNull()}, he at ${f.p.location}, fought by ${f.p.getAttribute<Any?>("combat-attacker", null)}")
+                f.n.isRespawn = false; f.n.clear(); f.p.close()
+            }
+            TestUtils.advanceTicks(2, false)
+        }
+        println("SWEEP $fought fights in ${System.currentTimeMillis() - began} ms")
+        broken.write()
         assertTrue(broken.empty) { broken.toString() }
     }
 }

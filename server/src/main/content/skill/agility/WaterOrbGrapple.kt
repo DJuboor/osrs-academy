@@ -31,8 +31,8 @@ class WaterOrbGrapple : AbstractOneWayGrapple(){
     override fun defineListeners() {
         flagInstant()
 
-        on(Scenery.CROSSBOW_TREE_17062, IntType.SCENERY, "grapple"){ player, _ ->
-            if (!canGrapple(player, grappleStartLocation, 1)) {
+        on(Scenery.CROSSBOW_TREE_17062, IntType.SCENERY, "grapple"){ player, target ->
+            if (!canGrapple(player, grappleStartLocation, 1, target)) {
                 return@on true
             }
             grapple(player, message)

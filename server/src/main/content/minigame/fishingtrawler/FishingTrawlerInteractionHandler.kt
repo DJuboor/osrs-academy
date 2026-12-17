@@ -197,7 +197,7 @@ class NetRepairDialogue(player: Player? = null) : core.game.dialogue.DialoguePlu
 
     override fun open(vararg args: Any?): Boolean {
         session  = player.getAttribute("ft-session",null)
-        if(session!!.netRipped){
+        if((session ?: return false).netRipped){
             player.dialogueInterpreter.sendDialogue("The net is ripped and needs repair.")
             stage = 10
         } else {

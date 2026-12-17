@@ -419,6 +419,17 @@ public enum MiningNode{
         RUNITE_ORE_14(37695,21297, (byte) 12),
         RUNITE_ORE_15(37696,21298, (byte) 12),
 
+        //Mor Ul Rek's mine (OSRS): three iron, six silver, four coal, seven gold, two adamantite and three runite rocks
+        MOR_UL_REK_IRON_0(61906,450,(byte) 6),
+        MOR_UL_REK_IRON_1(61907,450,(byte) 6),
+        MOR_UL_REK_COAL(61908,450,(byte) 8),
+        MOR_UL_REK_SILVER_0(61909,450,(byte) 7),
+        MOR_UL_REK_SILVER_1(61910,450,(byte) 7),
+        MOR_UL_REK_GOLD_0(61911,450,(byte) 9),
+        MOR_UL_REK_GOLD_1(61912,450,(byte) 9),
+        MOR_UL_REK_ADAMANTITE(61913,450,(byte) 11),
+        MOR_UL_REK_RUNITE(61914,450,(byte) 12),
+
         //Gem rocks
         GEM_ROCK_0(23567,21297, (byte) 13),
         GEM_ROCK_1(23566,21296, (byte) 13),

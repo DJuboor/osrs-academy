@@ -122,13 +122,11 @@ class PitfallListeners : InteractionListener {
                 player.sendMessage("You can't set up more than $maxTraps pitfall traps at your hunter level.")
                 return@on true
             }
-            player.incrementAttribute("pitfall:count", 1)
-
             if(!player.inventory.containsItem(KNIFE) || !player.inventory.remove(LOGS)) {
                 player.sendMessage("You need some logs and a knife to set a pitfall trap.")
                 return@on true
             }
-            
+            player.incrementAttribute("pitfall:count", 1)
             player.setAttribute("pitfall:timestamp:${pit.location.x}:${pit.location.y}", platform.clock.GameClock.millis()) // academy: game clock
             setPitState(player, pit.location, 1)
             playAudio(player, Sounds.HUNTING_PLACEBRANCHES_2639)

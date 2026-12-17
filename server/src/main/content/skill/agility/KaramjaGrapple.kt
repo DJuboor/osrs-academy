@@ -60,9 +60,9 @@ class KaramjaGrapple : AbstractTwoWayGrapple(){
     override fun defineListeners() {
         flagInstant()
 
-        on(Scenery.STRONG_TREE_17074, IntType.SCENERY, "grapple"){ player, _ ->
+        on(Scenery.STRONG_TREE_17074, IntType.SCENERY, "grapple"){ player, target ->
             setStartEndSide(player)
-            if(!canGrapple(player, startLoc!!, 1)){
+            if(!canGrapple(player, startLoc!!, 1, target)){
                 return@on true
             }
             grapple(player, message)
