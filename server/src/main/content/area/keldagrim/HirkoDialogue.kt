@@ -22,12 +22,17 @@ class HirkoDialogue : InteractionListener {
             DialogueLabeller.open(player, HirkoDialogueFile(), node as NPC)
             return@on true
         }
+        on(NPCs.HOLOY_4559, IntType.NPC, "talk-to") { player, node ->
+            DialogueLabeller.open(player, HirkoDialogueFile(pouch = false), node as NPC)
+            return@on true
+        }
     }
 
 }
 
 // Note that Hirko needs to use the FacialExpression.OLD_* chatAnims, otherwise his head is tiny.
-class HirkoDialogueFile : DialogueLabeller() {
+// Holoy, under White Wolf Mountain, sells the same parts but no [pouch].
+class HirkoDialogueFile(private val pouch: Boolean = true) : DialogueLabeller() {
     override fun addConversation() {
         npc(FacialExpression.OLD_HAPPY, "Hello there!")
         player(ChatAnim.FRIENDLY, "Hello, what's in those boxes?")
@@ -103,6 +108,11 @@ class HirkoDialogueFile : DialogueLabeller() {
             )
 
             player(ChatAnim.STRUGGLE, "Oh my poor bank, how will I store all those?!")
+            if (!pouch) {
+                npc(FacialExpression.OLD_NORMAL, "Pay Hirko a visit in Keldagrim. He sells a pouch made for holding bolts.")
+                goto("thanks_for_telling_me")
+                return@label
+            }
             npc(
                 FacialExpression.OLD_NORMAL,
                 "Don't you worry, I have just the thing here, a bolt pouch designed specially for holding 4 different types of crossbow bolt."
