@@ -175,7 +175,7 @@ object Watch {
         return false
     }
 
-    // ---- what the snapshot replays (PacketRepository.send: every packet built for a player) ----
+    // ---- what the snapshot replays, and an overlay come back (PacketRepository.send: every packet built for a player) ----
 
     private const val SEEN = "watch:seen"
 
@@ -191,6 +191,24 @@ object Watch {
         var m = p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)
         if (m == null) { m = ConcurrentHashMap(); p.setAttribute(SEEN, m) }
         m[key] = context
+    }
+
+    private fun resend(c: Context) = when (c) {
+        is StringContext -> PacketRepository.send(StringPacket::class.java, c)
+        is InterfaceConfigContext -> PacketRepository.send(InterfaceConfig::class.java, c)
+        else -> PacketRepository.send(MinimapState::class.java, c)
+    }
+
+    private fun onInterface(c: Context, id: Int) = (c as? StringContext)?.interfaceId == id || (c as? InterfaceConfigContext)?.interfaceId == id
+
+    /** [p]'s client has interface [id] as the cache does (InterfaceManager: an overlay come back from behind a window): its texts and shown/hidden components, as last sent. */
+    @JvmStatic fun again(p: Player, id: Int) {
+        p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)?.values?.filter { onInterface(it, id) }?.forEach { resend(it) }
+    }
+
+    /** Interface [id] is closed: [p]'s client drops what was written in it. */
+    @JvmStatic fun forget(p: Player, id: Int) {
+        p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)?.values?.removeIf { onInterface(it, id) }
     }
 
     /** Whether [p]'s packets go to a watcher's snapshot now: PacketRepository sends them at once, to the watcher alone. */
@@ -238,13 +256,7 @@ object Watch {
             if (im.opened?.id == 762) p.bank.refresh()
             for (i in 0 until Skills.NUM_SKILLS) PacketRepository.send(core.net.packet.out.SkillLevel::class.java, core.net.packet.context.SkillContext(p, i))
             p.packetDispatch.sendRunEnergy()
-            p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)?.entries?.sortedBy { it.key }?.forEach { (_, c) ->
-                when (c) {
-                    is StringContext -> PacketRepository.send(StringPacket::class.java, c)
-                    is InterfaceConfigContext -> PacketRepository.send(InterfaceConfig::class.java, c)
-                    is MinimapStateContext -> PacketRepository.send(MinimapState::class.java, c)
-                }
-            }
+            p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)?.entries?.sortedBy { it.key }?.forEach { (_, c) -> resend(c) }
             for (row in p.playerFlags.lastViewport) for (chunk in row) chunk?.synchronize(p)
             p.packetDispatch.sendMessage("You are watching ${p.username.replace('_', ' ')}: your clicks move nothing. Logout ends the watch.")
         } finally {

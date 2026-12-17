@@ -34,7 +34,7 @@ import java.nio.ByteBuffer
  * watched ([sweeping]), and what is found goes to target/clientview-<test class>.txt.
  *
  * It holds tiles on the player's own plane, the only one the server updates. It does not see animations, graphics,
- * timing within a tick, what is drawn inside an interface, varps and the scenery they change, or how anything looks.
+ * timing within a tick, what is drawn inside an interface but the open overlay's text and hidden parts, varps and the scenery they change, or how anything looks.
  */
 class ClientView(val player: Player) {
     enum class Side { NOT_SHOWN, STILL_SHOWN, SHOWN_WRONG }
@@ -81,6 +81,11 @@ class ClientView(val player: Player) {
     /** The frame, what is open in it by place (frame and child), and the hint arrows by slot. */
     private var pane = 0
     private val windows = HashMap<Int, Int>()
+
+    /** What is written in an interface's components, by its id and then the component's: its text, and whether it is hidden. The client drops
+     *  it as the interface leaves the screen (InterfaceList.unload); [said] keeps what the server wrote for as long as it has the overlay open. */
+    private val written = HashMap<Int, HashMap<Int, Any>>()
+    private val said = HashMap<Int, HashMap<Int, Any>>()
     private val hints = HashMap<Int, List<Int>>()
 
     private fun tile(z: Int, x: Int, y: Int) = z shl 28 or (x shl 14) or y
@@ -97,14 +102,20 @@ class ClientView(val player: Player) {
             PLAYERS -> players(b)
             NPCS -> npcs(b)
             WINDOW_PANE -> pane = b.ig2add()
-            INTERFACE_OPEN -> { b.g1(); val at = b.mg4(); b.g2(); windows[at] = b.g2() }
-            INTERFACE_CLOSE -> { b.g2(); windows.remove(b.g4()) }
+            INTERFACE_OPEN -> { b.g1(); val at = b.mg4(); b.g2(); val id = b.g2(); windows.put(at, id)?.let { if (it != id) written.remove(it) } }
+            INTERFACE_CLOSE -> { b.g2(); windows.remove(b.g4())?.let { written.remove(it) } }
+            TEXT -> { val at = b.mg4(); write(at, TEXT, b.string()) }
+            HIDDEN -> { val hidden = b.g1neg() == 1; b.g2(); write(b.ig4(), HIDDEN, hidden) }
             HINT -> { val flags = b.g1(); val type = flags and 63; b.g1()
                 if (type == 0) hints.remove(flags shr 6) else hints[flags shr 6] = if (type == 1 || type == 10) listOf(type, b.g2()) else listOf(2, b.g2(), b.g2()) }
             ZONE_CLEAR -> { val cx = b.g1(); clearZone(cx, b.g1neg()) }
             ZONE -> { val cy = b.g1add(); val cx = b.g1sub(); while (b.left > 0) zoneUpdate(b, cx, cy) }
             ZONE_FOLLOWS -> { val cx = b.g1neg(); val cy = b.g1(); while (b.left > 0) zoneUpdate(b, cx, cy) }
         }
+    }
+
+    private fun write(at: Int, kind: Int, value: Any) {
+        for (m in listOf(written, said)) m.getOrPut(at ushr 16) { HashMap() }[kind shl 16 or (at and 0xffff)] = value
     }
 
     private fun rebuild(b: In) {
@@ -274,6 +285,10 @@ class ClientView(val player: Player) {
         for (at in places) windows[at]?.let { id ->
             if (at !in held && id != InterfaceManager.DEFAULT_CHATBOX) out += Difference("interface", id, null, Side.STILL_SHOWN, detail = "in ${at shr 16}:${at and 0xffff}")
         }
+        m.overlay?.id?.takeIf { it in windows.values }?.let { id ->
+            for ((at, value) in said[id].orEmpty()) if (written[id]?.get(at) != value)
+                out += Difference("overlay text", id, null, Side.NOT_SHOWN, detail = "component ${at and 0xffff} ${if (at shr 16 == TEXT) "reads" else "is hidden:"} $value")
+        }
         val arrows = (0 until HintIconManager.MAXIMUM_SIZE).mapNotNull { player.hintIconManager.getIcon(it) }.associate { i ->
             i.slot to if (i.targetType == 1 || i.targetType == 10) listOf(i.targetType, i.index) else listOf(2, i.location.x, i.location.y) }
         for ((slot, a) in arrows) if (hints[slot] != a) out += Difference("hint arrow", slot, null, Side.NOT_SHOWN, detail = "$a, the client has ${hints[slot] ?: "nothing"}")
@@ -406,6 +421,7 @@ class ClientView(val player: Player) {
      * (SceneryBuilder.replaceClientSide).
      */
     fun check() {
+        said.keys.removeIf { it != player.interfaceManager.overlay?.id }
         if (!player.isActive || player !in UpdateSequence.renderablePlayers || waiting-- > 0) { last = emptyMap(); return }
         val seen = HashMap<List<Any?>, Int>()
         for (d in differences()) {
@@ -445,6 +461,8 @@ class ClientView(val player: Player) {
         fun g4() = (g2() shl 16) + g2()
         fun mg4(): Int { val b = g1(); val a = g1(); val d = g1(); return a shl 24 or (b shl 16) or (g1() shl 8) or d }
         fun g2add() = (g1() shl 8) + g1add()
+        fun ig4() = ig2() + (ig2() shl 16)
+        fun string(): String { val from = at; while (data[at].toInt() != 0) at++; return String(data, from, at++ - from, Charsets.ISO_8859_1) }
         fun ig2() = g1() + (g1() shl 8)
         fun ig2add() = g1add() + (g1() shl 8)
         fun bits(n: Int): Int {
@@ -469,6 +487,7 @@ class ClientView(val player: Player) {
         private const val REBUILD = 162; private const val REBUILD_INSTANCE = 214
         private const val PLAYERS = 225; private const val NPCS = 32
         private const val WINDOW_PANE = 145; private const val INTERFACE_OPEN = 155; private const val INTERFACE_CLOSE = 149; private const val HINT = 217
+        private const val TEXT = 171; private const val HIDDEN = 21
         private const val ZONE_CLEAR = 112; private const val ZONE = 230; private const val ZONE_FOLLOWS = 26
         private const val LOC_DEL = 195; private const val LOC_ADD = 179; private const val LOC_ANIM = 20
         private const val OBJ_REVEAL = 33; private const val OBJ_DEL = 240; private const val OBJ_COUNT = 14
