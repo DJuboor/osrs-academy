@@ -9,7 +9,7 @@ pictures only this small server runs.
 
 One picture at a time, HOURLY an hour, and no client lives past LIMIT_S. The client is the one the host serves to players
 (<data_dir>/web/client), so the camera is never a build behind the world. Its cache is kept in /work between pictures
-and thrown away after one that failed.
+and thrown away when a client ended by itself.
 
 Environment: CAMERA_WORLD "<host> <world id> <tick ms>", the world as this container reaches it.
 """
@@ -86,11 +86,7 @@ class Camera:
             if len(self.taken) >= self.hourly:
                 raise NoPicture(f"{self.hourly} pictures were taken this hour", 429)
             self.taken.append(at)
-            try:
-                return self.shoot(kind, who, token, at + self.limit)
-            except Exception:
-                shutil.rmtree(self.work / "home", ignore_errors=True)  # a client killed at its cache may have left half of it
-                raise
+            return self.shoot(kind, who, token, at + self.limit)
         finally:
             self.busy.release()
 
@@ -110,6 +106,7 @@ class Camera:
             def rest() -> None:
                 for p in started:
                     if p.poll() is not None:
+                        shutil.rmtree(home, ignore_errors=True)  # it may be the cache: the next client fetches its own
                         raise NoPicture(f"{p.args[0]} ended ({p.returncode})")
                 self.rest(until)
 
