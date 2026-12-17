@@ -1052,6 +1052,39 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "route": [
         {
+          "text": "Leave the cave you are in.",
+          "target": {
+            "name": "Cave exit"
+          },
+          "action": {
+            "option": "Leave"
+          },
+          "done": {
+            "any": [
+              {
+                "not": {
+                  "area": [
+                    2488,
+                    9400,
+                    2545,
+                    9480,
+                    0
+                  ]
+                }
+              },
+              {
+                "area": [
+                  2494,
+                  9446,
+                  2510,
+                  9458,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
           "text": "Enter the cave entrance with the skavid map and a lit light source.",
           "target": {
             "loc": "loc/cave-entrance-2804",
@@ -1062,6 +1095,15 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           "action": {
             "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2494,
+              9446,
+              2510,
+              9458,
+              0
+            ]
           }
         }
       ],
@@ -1080,7 +1122,7 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "attribute": {
-          "watchtower:ar": false
+          "watchtower:cur": true
         }
       }
     },
@@ -1108,6 +1150,39 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "route": [
         {
+          "text": "Leave the cave you are in.",
+          "target": {
+            "name": "Cave exit"
+          },
+          "action": {
+            "option": "Leave"
+          },
+          "done": {
+            "any": [
+              {
+                "not": {
+                  "area": [
+                    2488,
+                    9400,
+                    2545,
+                    9480,
+                    0
+                  ]
+                }
+              },
+              {
+                "area": [
+                  2511,
+                  9446,
+                  2523,
+                  9460,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
           "text": "Enter the cave entrance with the skavid map and a lit light source.",
           "target": {
             "loc": "loc/cave-entrance-2804",
@@ -1118,6 +1193,15 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           "action": {
             "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2511,
+              9446,
+              2523,
+              9460,
+              0
+            ]
           }
         }
       ],
@@ -1136,7 +1220,7 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "attribute": {
-          "watchtower:ig": false
+          "watchtower:ar": true
         }
       }
     },
@@ -1164,6 +1248,39 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "route": [
         {
+          "text": "Leave the cave you are in.",
+          "target": {
+            "name": "Cave exit"
+          },
+          "action": {
+            "option": "Leave"
+          },
+          "done": {
+            "any": [
+              {
+                "not": {
+                  "area": [
+                    2488,
+                    9400,
+                    2545,
+                    9480,
+                    0
+                  ]
+                }
+              },
+              {
+                "area": [
+                  2524,
+                  9460,
+                  2540,
+                  9478,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
           "text": "Enter the cave entrance with the skavid map and a lit light source.",
           "target": {
             "loc": "loc/cave-entrance-2804",
@@ -1174,6 +1291,15 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           "action": {
             "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2524,
+              9460,
+              2540,
+              9478,
+              0
+            ]
           }
         }
       ],
@@ -1192,7 +1318,7 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "attribute": {
-          "watchtower:nod": false
+          "watchtower:ig": true
         }
       }
     },
@@ -1220,6 +1346,39 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "route": [
         {
+          "text": "Leave the cave you are in.",
+          "target": {
+            "name": "Cave exit"
+          },
+          "action": {
+            "option": "Leave"
+          },
+          "done": {
+            "any": [
+              {
+                "not": {
+                  "area": [
+                    2488,
+                    9400,
+                    2545,
+                    9480,
+                    0
+                  ]
+                }
+              },
+              {
+                "area": [
+                  2490,
+                  9406,
+                  2512,
+                  9424,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
           "text": "Enter the cave entrance with the skavid map and a lit light source.",
           "target": {
             "loc": "loc/cave-entrance-2804",
@@ -1230,6 +1389,15 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           "action": {
             "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2490,
+              9406,
+              2512,
+              9424,
+              0
+            ]
           }
         }
       ],
@@ -1248,10 +1416,7 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "attribute": {
-          "watchtower:gold": [
-            0,
-            1
-          ]
+          "watchtower:nod": true
         }
       }
     },
