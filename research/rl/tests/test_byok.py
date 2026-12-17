@@ -60,9 +60,10 @@ def test_a_budget_in_coins_buys_what_the_exchange_prices_and_the_kit_table_wears
 
 
 @kernel
-def test_a_budget_takes_every_piece_the_kit_table_wears():
+def test_a_budget_takes_the_pieces_the_kit_table_wears_but_the_corrupt_longsword():
     worn = {i for n in byok.TABLE for d in (False, True) for i in byok.gear(byok.parse(byok.kit_text(n, d)))}
-    assert all(byok.budgeted(i) for i in worn), [i for i in worn if not byok.budgeted(i)]
+    # but the corrupt Vesta's longsword: Vesta's longsword's bonuses at a seventh of its price, unlimited's alone
+    assert {i for i in worn if not byok.budgeted(i)} == {13923}
 
 
 @kernel

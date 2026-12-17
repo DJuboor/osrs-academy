@@ -12,7 +12,8 @@ bracket's levels, no two pieces in one
 slot of a set or a two-handed weapon with a shield, at most 28 slots carried, a book and prayers the bracket reaches,
 and worth at most the budget bracket's coins at the Grand Exchange's guide prices (price). A budget in coins buys what
 the exchange sells: in the 1m and 10m brackets each piece is one the exchange lists at a market's price or one the kit
-table's own kits wear (budgeted; the anchors need its few untradeables), since a price no one trades at (high alchemy's,
+table's own kits wear (budgeted; the anchors need its few untradeables; the corrupt Vesta's longsword is out, Vesta's
+bonuses at a seventh of the price), since a price no one trades at (high alchemy's,
 a store's) would make the best untradeable gear nearly free; unlimited takes any equippable item. A kit that fails, or a bot that brings none, fights in the bracket's anchor kit: of the kit table's kits and each a tier down,
 the one worth most that passes.
 

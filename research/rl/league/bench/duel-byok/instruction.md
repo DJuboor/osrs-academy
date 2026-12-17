@@ -16,8 +16,8 @@ its pieces are worn at the bracket's levels, one piece a slot, no two-handed
 weapon with a shield, at most 28 slots carried, within the budget (`rs_rl.byok.check` says why one is not). In the 1m
 and 10m brackets every piece is one the Grand Exchange sells, at its guide price, or one of the few others the kit table
 itself wears (the fire cape, the Barrows gloves, the rune defender, the fighter torso, the dragonfire shield and the
-like); any other untradeable is refused there, whatever its price, and only unlimited takes it
-(`rs_rl.byok.budgeted(item)` says which). A kit that
+like); any other untradeable, the corrupt Vesta's longsword among them, is refused there, whatever its price, and only
+unlimited takes it (`rs_rl.byok.budgeted(item)` says which). A kit that
 breaks a rule, or none, fights in the brackets' anchor kit: of the kit table's kits and each a tier down, the one worth
 most within them. Then each tick your bot reads the view and answers one action, as in duel-kits.
 

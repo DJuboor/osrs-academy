@@ -11164,7 +11164,7 @@
   "two_handed": false
  },
  "13923": {
-  "budgeted": true,
+  "budgeted": false,
   "name": "Corrupt vesta's longsword",
   "price": 1300000,
   "reqs": {

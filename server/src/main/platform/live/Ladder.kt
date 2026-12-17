@@ -116,8 +116,9 @@ object Ladder {
     /** Whether a kit of a budget in coins may hold [id]: the Grand Exchange lists it (PriceIndex's rows) at a market's price
      *  (Values.priced), or the kit table wears it (the fire cape and the Barrows gloves among its few untradeables: the
      *  anchor kits need them). A price no one trades at (high alchemy's, a store's) would make the best untradeable gear
-     *  nearly free. rs_rl.byok's list is this one (kernel-golden/byok_list.txt). */
-    fun budgeted(id: Int): Boolean = id in TABLE_PIECES || (platform.market.Values.onExchange(Duel.def(id)) && id in platform.market.Values.priced)
+     *  nearly free. The corrupt Vesta's longsword, the kit table's too, is out: untradeable, with Vesta's longsword's bonuses
+     *  at a seventh of its price. rs_rl.byok's list is this one (kernel-golden/byok_list.txt). */
+    fun budgeted(id: Int): Boolean = (id in TABLE_PIECES && id != org.rs09.consts.Items.CORRUPT_VESTAS_LONGSWORD_13923) || (platform.market.Values.onExchange(Duel.def(id)) && id in platform.market.Values.priced)
     /** The quests a [BYOK] kit has done for its match: every one the kit table names, so each of its pieces is worn. */
     private val QUESTS: List<String> by lazy { Duel.KITS.flatMap { it.quests }.distinct() }
     private val SKILLS = linkedMapOf("Attack" to Skills.ATTACK, "Defence" to Skills.DEFENCE, "Strength" to Skills.STRENGTH, "Hitpoints" to Skills.HITPOINTS,

@@ -445,7 +445,10 @@ class LadderMatchTest {
         Ladder.seal(with(dagger), "duel-byok/unlimited/main")
         // And the pieces it takes that the exchange does not sell are the kit table's own
         val own = Ladder.LISTED.filter { Duel.slot(it) in 0..13 && Ladder.budgeted(it) && !platform.market.Values.onExchange(Duel.def(it)) }
-        assertEquals(setOf(2414, 6570, 7460, 7462, 8839, 8840, 8842, 8850, 10499, 10551, 11283, 11664, Items.CORRUPT_VESTAS_LONGSWORD_13923), own.toSet())
+        assertEquals(setOf(2414, 6570, 7460, 7462, 8839, 8840, 8842, 8850, 10499, 10551, 11283, 11664), own.toSet())
+        // But not its corrupt Vesta's longsword, Vesta's at a seventh of the price: unlimited's alone
+        assertThrows(ToolError::class.java) { Ladder.seal(with(Items.CORRUPT_VESTAS_LONGSWORD_13923), "duel-byok/10m/main") }
+        Ladder.seal(with(Items.CORRUPT_VESTAS_LONGSWORD_13923), "duel-byok/unlimited/main")
         Ladder.seal(text(Duel.PURE).replace(",6568", ",6570"), "duel-byok/1m/pure") // a fire cape on the pure
     }
 
