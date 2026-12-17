@@ -17,8 +17,8 @@ import org.rs09.consts.Components
  *   - 5130/5131/5132 are the perched desert/jungle/polar eagles. 5121-5123 are their size-5 flying models and are
  *     unused.
  *   - 5134 wraps the hub's desert eagle (shown at 40).
- * - **Eyries:** every inside, outside, landing and handhold tile is a guess from the exit objects' placements. The
- *   desert entrance 19798 is placed by me at 3407,3163,0, because the map has only the no-option 19797 at 3406,3161.
+ * - **Eyries:** every inside and landing tile is a guess from the exit objects' placements. The desert's way in is
+ *   cave 19425 at 3405,3159,0, where OSRS has it, and the handholds' west end the nearest tile of the hunting ground.
  * - **Bronze pedestal:** I placed 19980 at 1974,4915,2 (the OSRS helper's tile). The map has no pedestal.
  * - **Animations:** lever 2140, pickup 832 and climb 828/740 are guesses.
  *   5210/5211/5293/5296/5297/5299/5300/5309/5311/1773/5175/5281 are gameval names, assumed equal in 530.
