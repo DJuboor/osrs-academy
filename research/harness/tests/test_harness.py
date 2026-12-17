@@ -450,6 +450,34 @@ def test_a_fight_only_spells_win_is_cast_until_the_opponent_is_dead():
     assert s.casts == 2
 
 
+def test_a_fights_prayer_that_runs_out_is_put_back_on_with_a_dose():
+    # Given Surok's fight under Protect from Magic, whose points run out at the second look
+    from harness.quest import QuestRun
+
+    class Praying(FakeSession):
+        looks = 0
+
+        def call(self, tool, /, **args):
+            self.made.append((tool, args.get("item") or args.get("on")))
+            if tool == "wait_event":
+                self.looks += 1
+                if self.looks == 2:
+                    self.messages, self.heard = ["You have run out of prayer points; you must recharge at an altar."], 1
+                return {"events": [{"kind": "kill"}], "reason": "event"} if self.looks == 3 else {"reason": "timeout"}
+            if tool == "prayer":
+                return {"on": True, "points": 0 if self.looks == 2 and ("inventory_option", "Super restore(4)") not in self.made else 40}
+            return {}
+
+    s = Praying({})
+    s.status = {"hitpoints": 99, "maxHitpoints": 99, "busy": []}
+    run = QuestRun(s, Guide("While Guthix Sleeps", "quest/while-guthix-sleeps"), None, {})
+    run.kept = "Protect from Magic"
+    # When the fight goes on
+    run.fight(steps.Plan("spell", [("cast_spell", {"spell": "Fire Blast", "target": "Surok Magis"})], fight={"npc": "Surok Magis", "ends": "death"}), {})
+    # Then a dose is drunk and the prayer is on again before the next cast
+    assert ("inventory_option", "Super restore(4)") in s.made and s.made.count(("prayer", True)) == 2
+
+
 def test_travel_refused_for_weapons_or_armour_is_told_by_its_reason():
     assert steps.wants_unarmed({"result": "blocked", "reason": "needs no weapons or armour (Entrana)"})
     assert not steps.wants_unarmed({"result": "blocked", "reason": "needs a rope"}) and not steps.wants_unarmed({})
@@ -476,6 +504,7 @@ class FakeSession:
 
     def __init__(self, answers):
         self.answers, self.made, self.status = answers, [], {}
+        self.heard, self.messages = 0, []
 
     def call(self, tool, /, **args):
         self.made.append(tool)
