@@ -115,6 +115,7 @@ object TempleTalk : WgsHooks {
             npc.id == I.AZZANADRA -> when (s) {
                 Q.TEMPLE -> "$AZZANADRA/Before agreeing to help further"
                 Q.MISSIONS -> when {
+                    flag(player, ICON_GIVEN) && flag(player, HORN_GIVEN) -> FINAL // walked off before he went on to the relic
                     flag(player, LETTER_TALKED) -> LETTER
                     flag(player, ASKED_MORYTANIA) && flag(player, ASKED_NORTH) -> "$AZZANADRA/After asking about both missions"
                     else -> "$AZZANADRA/After agreeing to help further"
