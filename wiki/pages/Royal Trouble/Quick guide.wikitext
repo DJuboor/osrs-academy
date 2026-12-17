@@ -1718,6 +1718,15 @@ The steps follow the player's actual state: each applies when its condition hold
         "stage": 20,
         "varbit": {
           "2141": 120
+        },
+        "not": {
+          "area": [
+            2600,
+            10240,
+            2623,
+            10271,
+            0
+          ]
         }
       },
       "target": {
@@ -1734,7 +1743,7 @@ The steps follow the player's actual state: each applies when its condition hold
         "area": [
           2600,
           10240,
-          2625,
+          2623,
           10271,
           0
         ]
