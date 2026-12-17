@@ -5,6 +5,7 @@ import content.data.Quests
 import content.quest.whileguthixsleeps.*
 import content.quest.whileguthixsleeps.WhileGuthixSleeps.Companion as Q
 import core.api.getAttribute
+import core.api.getScenery
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
@@ -12,6 +13,8 @@ import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.Region
+import core.game.world.map.RegionManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -73,6 +76,30 @@ class WhileGuthixSleepsTest {
             WgsBase.runeOnDoor(p, rune)
             assertEquals(1, Q.flag(p, "door-rune"))
             assertEquals(rune.let { listOf("fire", "air", "earth", "water", "mind")[WgsBase.RUNES.indexOf(it)] }, getAttribute(p, Q.ATTR + "answer-rune", ""))
+        }
+    }
+
+    @Test
+    fun the_battered_door_is_met_from_the_corridor_and_leads_back_there() {
+        TestUtils.getMockPlayer("wgs-corridor").use { p ->
+            stage(p, Q.IN_BASE)
+            for (l in listOf(W.BEFORE_DOOR, W.FIRST_ROOM_STAIRS, W.LIBRARY_IN)) {
+                Region.load(RegionManager.forId(l.regionId))
+                assertTrue(RegionManager.isTeleportPermitted(l), "$l is a tile to stand on")
+            }
+            val door = Location.create(2098, 4398, 0) // at the corridor's end; what it shows goes by the player
+            val shown = getScenery(door)!!.definition.getChildObject(p).id
+            p.location = W.BEFORE_DOOR
+            val rune = WgsBase.RUNES[WgsBase.doorRune(p)]
+            p.inventory.add(Item(rune))
+            useOn(p, rune, shown, door)
+            assertEquals(1, Q.flag(p, "door-rune"))
+            Q.setFlag(p, "door-trap")
+            scenery(p, shown, "open", door)
+            assertEquals(W.LIBRARY_IN, p.location)
+            assertEquals(Q.LIBRARY, Q.stage(p))
+            scenery(p, W.BATTERED_DOOR, "open", Location.create(2069, 4389, 0))
+            assertEquals(W.BEFORE_DOOR, p.location)
         }
     }
 

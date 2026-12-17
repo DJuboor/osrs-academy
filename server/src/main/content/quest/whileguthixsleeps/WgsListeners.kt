@@ -123,7 +123,8 @@ class WgsListeners : InteractionListener {
         }
 
         // the old battered door: search reads the sign, the right rune unlocks it, a second search finds the trap
-        on(W.BATTERED_DOOR, IntType.SCENERY, "open") { player, _ ->
+        val batteredDoor = intArrayOf(W.BATTERED_DOOR, *W.BATTERED_DOOR_FRONT)
+        on(batteredDoor, IntType.SCENERY, "open") { player, _ ->
             when {
                 Q.stage(player) >= Q.COMPLETE || Q.flag(player, "door-trap") != 0 -> {
                     teleport(player, if (player.location.y >= 4389) W.LIBRARY_IN else W.BEFORE_DOOR)
@@ -140,8 +141,8 @@ class WgsListeners : InteractionListener {
             }
             true
         }
-        on(W.BATTERED_DOOR, IntType.SCENERY, "search") { player, _ -> WgsBase.searchDoor(player); true }
-        onUseWith(IntType.SCENERY, intArrayOf(W.FIRE_RUNE, W.WATER_RUNE, W.AIR_RUNE, W.EARTH_RUNE, W.MIND_RUNE), W.BATTERED_DOOR) { player, used, _ ->
+        on(batteredDoor, IntType.SCENERY, "search") { player, _ -> WgsBase.searchDoor(player); true }
+        onUseWith(IntType.SCENERY, intArrayOf(W.FIRE_RUNE, W.WATER_RUNE, W.AIR_RUNE, W.EARTH_RUNE, W.MIND_RUNE), *batteredDoor) { player, used, _ ->
             WgsBase.runeOnDoor(player, used.id); true
         }
 

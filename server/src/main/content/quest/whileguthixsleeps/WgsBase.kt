@@ -43,6 +43,8 @@ object WgsBase {
             Q.setFlag(p, "wires", m)
         }
         setAttribute(p, Q.ATTR + "answer-bookcases", (0 until 7).filter { m and (1 shl it) != 0 }.joinToString("; ") { BOOKCASE_TILES[it] })
+        // the guide's next bookcase (1-7), 0 once every wired lever is pulled
+        Q.setFlag(p, "next-bookcase", (0 until 7).firstOrNull { (m and Q.flag(p, "levers").inv()) and (1 shl it) != 0 }?.plus(1) ?: 0)
         return m
     }
 
@@ -127,6 +129,7 @@ object WgsBase {
             }
             else -> { sendMessage(p, "You pull a book lever."); sendMessage(p, "CLICK!") }
         }
+        wired(p)
     }
 
     fun climbSpiral(p: Player) {

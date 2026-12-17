@@ -50,6 +50,31 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Restore potion(4)",
         "id": 2430
+      },
+      {
+        "item": "Fire rune",
+        "id": 554,
+        "note": "the base's door asks for one of the five elemental and mind runes"
+      },
+      {
+        "item": "Air rune",
+        "id": 556,
+        "note": "the base's door asks for one of the five elemental and mind runes"
+      },
+      {
+        "item": "Earth rune",
+        "id": 557,
+        "note": "the base's door asks for one of the five elemental and mind runes"
+      },
+      {
+        "item": "Water rune",
+        "id": 555,
+        "note": "the base's door asks for one of the five elemental and mind runes"
+      },
+      {
+        "item": "Mind rune",
+        "id": 558,
+        "note": "the base's door asks for one of the five elemental and mind runes"
       }
     ]
   },
@@ -386,16 +411,41 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
-      "id": "door",
-      "text": "Go down the stairs to the old battered door. Search it: the sign asks for a {attr:/save:wgs:answer-rune} rune. Use that rune on the door, search it again and disarm the trap, then open it.",
+      "id": "door-sign",
+      "text": "Go down the stairs in the west of the base and search the old battered door at the corridor's end: a sign names a rune.",
       "when": {
-        "stage": 8
+        "stage": 8,
+        "attribute": {
+          "/save:wgs:rune": 0
+        }
       },
+      "route": [
+        {
+          "text": "Climb down the stairs in the west of the base.",
+          "target": {
+            "name": "Stairs",
+            "x": 2004,
+            "y": 4396,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2094,
+              4396,
+              2102,
+              4407
+            ]
+          }
+        }
+      ],
       "target": {
         "loc": "loc/old-battered-door",
         "name": "Old battered door",
-        "x": 2069,
-        "y": 4389,
+        "x": 2098,
+        "y": 4398,
         "z": 0,
         "spawned": true
       },
@@ -403,17 +453,571 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Search"
       },
       "expect": {
+        "attribute": {
+          "/save:wgs:rune": [
+            1,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "door-fire",
+      "text": "The sign asks for fire: use a fire rune on the door.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "/save:wgs:rune": 1,
+          "/save:wgs:door-rune": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs in the west of the base.",
+          "target": {
+            "name": "Stairs",
+            "x": 2004,
+            "y": 4396,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2094,
+              4396,
+              2102,
+              4407
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/old-battered-door",
+        "name": "Old battered door",
+        "x": 2098,
+        "y": 4398,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Fire rune"
+      },
+      "items": [
+        {
+          "item": "Fire rune",
+          "id": 554
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:door-rune": 1
+        }
+      }
+    },
+    {
+      "id": "door-air",
+      "text": "The sign asks for air: use an air rune on the door.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "/save:wgs:rune": 2,
+          "/save:wgs:door-rune": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs in the west of the base.",
+          "target": {
+            "name": "Stairs",
+            "x": 2004,
+            "y": 4396,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2094,
+              4396,
+              2102,
+              4407
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/old-battered-door",
+        "name": "Old battered door",
+        "x": 2098,
+        "y": 4398,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Air rune"
+      },
+      "items": [
+        {
+          "item": "Air rune",
+          "id": 556
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:door-rune": 1
+        }
+      }
+    },
+    {
+      "id": "door-earth",
+      "text": "The sign asks for earth: use an earth rune on the door.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "/save:wgs:rune": 3,
+          "/save:wgs:door-rune": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs in the west of the base.",
+          "target": {
+            "name": "Stairs",
+            "x": 2004,
+            "y": 4396,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2094,
+              4396,
+              2102,
+              4407
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/old-battered-door",
+        "name": "Old battered door",
+        "x": 2098,
+        "y": 4398,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Earth rune"
+      },
+      "items": [
+        {
+          "item": "Earth rune",
+          "id": 557
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:door-rune": 1
+        }
+      }
+    },
+    {
+      "id": "door-water",
+      "text": "The sign asks for water: use a water rune on the door.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "/save:wgs:rune": 4,
+          "/save:wgs:door-rune": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs in the west of the base.",
+          "target": {
+            "name": "Stairs",
+            "x": 2004,
+            "y": 4396,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2094,
+              4396,
+              2102,
+              4407
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/old-battered-door",
+        "name": "Old battered door",
+        "x": 2098,
+        "y": 4398,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Water rune"
+      },
+      "items": [
+        {
+          "item": "Water rune",
+          "id": 555
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:door-rune": 1
+        }
+      }
+    },
+    {
+      "id": "door-mind",
+      "text": "The sign asks for mind: use a mind rune on the door.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "/save:wgs:rune": 5,
+          "/save:wgs:door-rune": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs in the west of the base.",
+          "target": {
+            "name": "Stairs",
+            "x": 2004,
+            "y": 4396,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2094,
+              4396,
+              2102,
+              4407
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/old-battered-door",
+        "name": "Old battered door",
+        "x": 2098,
+        "y": 4398,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Mind rune"
+      },
+      "items": [
+        {
+          "item": "Mind rune",
+          "id": 558
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:door-rune": 1
+        }
+      }
+    },
+    {
+      "id": "door-trap",
+      "text": "Search the door again and disarm its trap.",
+      "when": {
+        "stage": 8,
+        "attribute": {
+          "/save:wgs:door-trap": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs in the west of the base.",
+          "target": {
+            "name": "Stairs",
+            "x": 2004,
+            "y": 4396,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2094,
+              4396,
+              2102,
+              4407
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/old-battered-door",
+        "name": "Old battered door",
+        "x": 2098,
+        "y": 4398,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes, I'm an awesome thief, I'll disable it easily!"
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:door-trap": 1
+        }
+      },
+      "note": "A slip sets the trap off; search again."
+    },
+    {
+      "id": "door",
+      "text": "Open the old battered door.",
+      "when": {
+        "stage": 8
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs in the west of the base.",
+          "target": {
+            "name": "Stairs",
+            "x": 2004,
+            "y": 4396,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2094,
+              4396,
+              2102,
+              4407
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/old-battered-door",
+        "name": "Old battered door",
+        "x": 2098,
+        "y": 4398,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
         "stage": 9
       }
     },
     {
-      "id": "levers",
-      "text": "Search the bookcases a wire runs into (look at each one): {attr:/save:wgs:answer-bookcases}. A wrong one resets the levers. Then search the spiral staircase to disarm its trap and climb it.",
+      "id": "lever1",
+      "text": "Wires in the floor run to some of the library's bookcases (look at each one). Search this one: a book in it is a lever. A bookcase with no wire resets the levers.",
       "when": {
-        "stage": 9
+        "stage": 9,
+        "attribute": {
+          "/save:wgs:next-bookcase": 1
+        }
       },
       "target": {
-        "loc": "loc/spiral-staircase",
+        "name": "Bookcase",
+        "x": 2069,
+        "y": 4382,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "lever2",
+      "text": "Wires in the floor run to some of the library's bookcases (look at each one). Search this one: a book in it is a lever. A bookcase with no wire resets the levers.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "/save:wgs:next-bookcase": 2
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 2062,
+        "y": 4380,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "lever3",
+      "text": "Wires in the floor run to some of the library's bookcases (look at each one). Search this one: a book in it is a lever. A bookcase with no wire resets the levers.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "/save:wgs:next-bookcase": 3
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 2059,
+        "y": 4374,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "lever4",
+      "text": "Wires in the floor run to some of the library's bookcases (look at each one). Search this one: a book in it is a lever. A bookcase with no wire resets the levers.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "/save:wgs:next-bookcase": 4
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 2057,
+        "y": 4376,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "lever5",
+      "text": "Wires in the floor run to some of the library's bookcases (look at each one). Search this one: a book in it is a lever. A bookcase with no wire resets the levers.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "/save:wgs:next-bookcase": 5
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 2057,
+        "y": 4384,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "lever6",
+      "text": "Wires in the floor run to some of the library's bookcases (look at each one). Search this one: a book in it is a lever. A bookcase with no wire resets the levers.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "/save:wgs:next-bookcase": 6
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 2062,
+        "y": 4388,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "lever7",
+      "text": "Wires in the floor run to some of the library's bookcases (look at each one). Search this one: a book in it is a lever. A bookcase with no wire resets the levers.",
+      "when": {
+        "stage": 9,
+        "attribute": {
+          "/save:wgs:next-bookcase": 7
+        }
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 2075,
+        "y": 4385,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      }
+    },
+    {
+      "id": "stairs-trap",
+      "text": "Open the gate round the spiral staircase and search the stairs to disarm their trap.",
+      "when": {
+        "stage": 10,
+        "attribute": {
+          "/save:wgs:stairs-trap": 0
+        }
+      },
+      "route": [
+        {
+          "text": "The power is off: open the gate round the spiral staircase.",
+          "target": {
+            "name": "Gate",
+            "x": 2069,
+            "y": 4377,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2068,
+                  4373,
+                  2071,
+                  4376,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2054,
+                  4355,
+                  2078,
+                  4390,
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "target": {
         "name": "Spiral staircase",
         "x": 2069,
         "y": 4374,
@@ -421,15 +1025,226 @@ The steps follow the player's actual state: each applies when its condition hold
         "spawned": true
       },
       "action": {
-        "option": "Climb-up"
+        "option": "Search"
       },
       "expect": {
-        "stage": 10
+        "attribute": {
+          "/save:wgs:stairs-trap": 1
+        }
+      }
+    },
+    {
+      "id": "notes1",
+      "text": "Climb the spiral staircase and search the desk for Movario's notes (volume 1).",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Movario's notes (volume 1)",
+            "id": 14464
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "The power is off: open the gate round the spiral staircase.",
+          "target": {
+            "name": "Gate",
+            "x": 2069,
+            "y": 4377,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2068,
+                  4373,
+                  2071,
+                  4376,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2054,
+                  4355,
+                  2078,
+                  4390,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the spiral staircase.",
+          "target": {
+            "name": "Spiral staircase",
+            "x": 2069,
+            "y": 4374,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Desk",
+        "x": 2066,
+        "y": 4379,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Movario's notes (volume 1)",
+            "id": 14464
+          }
+        ]
+      }
+    },
+    {
+      "id": "basket",
+      "text": "Pick up the waste-paper basket in the study.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Ruby key"
+          },
+          {
+            "item": "Waste-paper basket"
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "The power is off: open the gate round the spiral staircase.",
+          "target": {
+            "name": "Gate",
+            "x": 2069,
+            "y": 4377,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2068,
+                  4373,
+                  2071,
+                  4376,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2054,
+                  4355,
+                  2078,
+                  4390,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the spiral staircase.",
+          "target": {
+            "name": "Spiral staircase",
+            "x": 2069,
+            "y": 4374,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              1
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Waste-paper basket",
+        "x": 2065,
+        "y": 4379,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Pick-up"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Waste-paper basket"
+          }
+        ]
+      }
+    },
+    {
+      "id": "basket-search",
+      "text": "Search the waste-paper basket: a small ruby key is in it.",
+      "when": {
+        "stage": 10,
+        "lacks": [
+          {
+            "item": "Ruby key"
+          }
+        ]
+      },
+      "action": {
+        "option": "Search",
+        "item": "Waste-paper basket"
+      },
+      "items": [
+        {
+          "item": "Waste-paper basket"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ruby key"
+          }
+        ]
       }
     },
     {
       "id": "study",
-      "text": "Search the desk for Movario's notes (volume 1); pick up the waste-paper basket and search it for a ruby key; use the key on the bookcase by the contraption and climb the steps.",
+      "text": "Use the ruby key on the bookcase by the contraption: steps rise out of the floor.",
       "when": {
         "stage": 10
       },
@@ -446,7 +1261,71 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 11
-      }
+      },
+      "route": [
+        {
+          "text": "The power is off: open the gate round the spiral staircase.",
+          "target": {
+            "name": "Gate",
+            "x": 2069,
+            "y": 4377,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2068,
+                  4373,
+                  2071,
+                  4376,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2054,
+                  4355,
+                  2078,
+                  4390,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the spiral staircase.",
+          "target": {
+            "name": "Spiral staircase",
+            "x": 2069,
+            "y": 4374,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              1
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Ruby key"
+        }
+      ]
     },
     {
       "id": "bed",
@@ -467,7 +1346,88 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 12
-      }
+      },
+      "route": [
+        {
+          "text": "The power is off: open the gate round the spiral staircase.",
+          "target": {
+            "name": "Gate",
+            "x": 2069,
+            "y": 4377,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2068,
+                  4373,
+                  2071,
+                  4376,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2054,
+                  4355,
+                  2078,
+                  4390,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the spiral staircase.",
+          "target": {
+            "name": "Spiral staircase",
+            "x": 2069,
+            "y": 4374,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the steps by the ruby bookcase.",
+          "target": {
+            "name": "Stairs",
+            "x": 2061,
+            "y": 4380,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              2
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "weights",
@@ -1198,8 +2158,25 @@ The steps follow the player's actual state: each applies when its condition hold
     "track",
     "track-go",
     "table",
+    "door-sign",
+    "door-fire",
+    "door-air",
+    "door-earth",
+    "door-water",
+    "door-mind",
+    "door-trap",
     "door",
-    "levers",
+    "lever1",
+    "lever2",
+    "lever3",
+    "lever4",
+    "lever5",
+    "lever6",
+    "lever7",
+    "stairs-trap",
+    "notes1",
+    "basket",
+    "basket-search",
     "study",
     "bed",
     "weights",

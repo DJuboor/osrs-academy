@@ -143,7 +143,9 @@ object W {
     const val BASE_STAIRS_DOWN = 40900
     const val BASE_STAIRS_UP = 40901
     const val JAIL_GATE = 40904
-    const val BATTERED_DOOR = 40907
+    const val BATTERED_DOOR = 40907     // its library side
+    /** Its corridor side (2098,4398), where a player meets it: what loc 41306 shows, plain and with a rune in the slot. */
+    val BATTERED_DOOR_FRONT = intArrayOf(40906, 40909, 40910, 40911, 40912, 40913)
     val BOOKCASES = intArrayOf(40922, 40923, 40924, 40925, 40926, 40927, 40928)
     const val SPIRAL_UP = 40932
     const val SPIRAL_DOWN = 40933
@@ -213,8 +215,8 @@ object W {
     val BESIDE_TABLE: Location = Location.create(2519, 3250, 0)
     val BASE_ARRIVAL: Location = Location.create(2036, 4378, 0)
     val DOOR_ROOM: Location = Location.create(2097, 4405, 0)
-    val FIRST_ROOM_STAIRS: Location = Location.create(2004, 4395, 0)
-    val BEFORE_DOOR: Location = Location.create(2069, 4390, 0)
+    val FIRST_ROOM_STAIRS: Location = Location.create(2005, 4400, 0)
+    val BEFORE_DOOR: Location = Location.create(2098, 4399, 0)
     val LIBRARY_IN: Location = Location.create(2069, 4388, 0)
     val STUDY: Location = Location.create(2069, 4375, 1)
     val LIBRARY_STAIRS: Location = Location.create(2069, 4376, 0)
