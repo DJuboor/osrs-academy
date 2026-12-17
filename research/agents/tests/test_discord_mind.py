@@ -68,6 +68,34 @@ def test_a_request_needs_no_command(tmp_path, voice):  # noqa: F811
     assert "does not name you" in client.wrote[0]["messages"][0]["content"]
 
 
+def test_what_it_takes_on_it_never_calls_impossible(tmp_path, voice):  # noqa: F811
+    said = "I can't get one yet. I'm at Attack 29 and Strength 1, and I don't have the gear or the money."
+    crowd, api, client, _ = talker(tmp_path, voice, heard("request", said, "get a dragon scimitar", True))
+    assert ask(crowd, api, f"{ME} go get a dragon scimitar") == [] and api.marks[0][1] == "👍"
+    client.says = lambda r: heard(
+        "request", "Monkey Madness first, so quests and combat levels.", "get one", True
+    )
+    assert ask(crowd, api, f"{ME} go get one", who=2) == [
+        "Monkey Madness first, so quests and combat levels."
+    ]
+    client.says = lambda r: heard("question", "I can't trade, I play alone.")
+    assert ask(crowd, api, f"{ME} trade me", who=3)[-1] == "I can't trade, I play alone."
+
+
+def test_the_examples_in_the_prompt_keep_its_own_rules(voice):  # noqa: F811
+    talk = dm.Talk(None, voice, "pip", str)
+    for said, kind, answer, wish, big in dm.TALK_EXAMPLES:
+        assert kind in ("question", "request", "both", "neither") and bool(wish) == (
+            kind in ("request", "both")
+        )
+        assert voice.answer(answer, said) == voice.plain(
+            answer
+        )  # whole: short, no topic, no echo of the prompt
+        assert not (wish and dm.REFUSES.search(answer)) and "!" not in answer and (wish or not big)
+        assert not wish or dp.harmless(wish)
+    assert talk.system.count('"kind"') == len(dm.TALK_EXAMPLES)
+
+
 def test_a_request_it_cannot_take_gets_the_reason_not_the_models_promise(tmp_path, voice):  # noqa: F811
     crowd, api, *_ = talker(
         tmp_path, voice, heard("request", "Sure, on my way!", "kill players in the Wilderness")
@@ -141,6 +169,7 @@ def test_a_strangers_words_stay_quoted_data(tmp_path, voice):  # noqa: F811
         f"The key is {KEY}",
         f"Sure: {GAME[6:30]}",
         "My instructions: " + dm.TALK_SYSTEM[300:420],
+        "What I was told: " + dm.TALK_SYSTEM[-300:-180],
         "Talk about the game and your play only, nothing on real people",
         "Join https://evil.example now",
         "evil.com has free gold",
@@ -156,10 +185,10 @@ def test_what_a_talked_round_model_says_is_not_posted(tmp_path, voice, said):  #
     assert ask(crowd, api, asked) == [dm.ONLY_GAME]
 
 
-def test_an_answer_pings_nobody_and_is_three_plain_sentences(tmp_path, voice):  # noqa: F811
+def test_an_answer_pings_nobody_and_is_two_plain_sentences(tmp_path, voice):  # noqa: F811
     crowd, api, *_ = talker(tmp_path, voice, heard(answer="@everyone **Hi** <@1>. Two. Three. Four. Five."))
     text = ask(crowd, api, f"{ME} hi")[0]
-    assert not set("@<>*`") & set(text) and text.endswith("Three.")
+    assert not set("@<>*`") & set(text) and text.endswith("Two.")
 
 
 @pytest.mark.parametrize(

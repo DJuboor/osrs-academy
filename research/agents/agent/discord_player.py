@@ -166,9 +166,9 @@ class Voice:
         return "" if bad else said
 
     def answer(self, text: str, heard: str) -> str:
-        """An answer to a message, fit to post, or nothing: a line's rules at three sentences' length, and neither the
+        """An answer to a message, fit to post, or nothing: a line's rules at two sentences' length, and neither the
         prompt's words nor four of the message's own in a row, so nobody can have it say theirs."""
-        said = " ".join(re.split(r"(?<=[.!?])\s+", self.line(text, 420))[:3])
+        said = " ".join(re.split(r"(?<=[.!?])\s+", self.line(text, 260))[:2])
         if self.runs(said, 7) & self._private or self.runs(said, 4) & self.runs(heard, 4):
             return ""
         return said
