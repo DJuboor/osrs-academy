@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-VERSION = "2026-12-16.1"
+VERSION = "2026-12-16.2"
 ASK, BID = 1.25, 0.8  # GE bots on shop items: over the shop's sell price, under its buy price
 OSRS_MIN_VOLUME = 100  # trades a day: a thin OSRS market's price is noise (Cider(m4): 425,000 gp, 0 traded)
 OSRS_NAMED_VOLUME = 10  # for the name fallback: the rares the cache edits add trade thinly (Ancient hilt: 15 a day at 22.6M)
@@ -34,10 +34,10 @@ SET = {
     16303: 90_000_000, 16304: 90_000_000, 16305: 90_000_000,  # their off-hands
     16306: 100_000_000, 16307: 100_000_000, 16308: 100_000_000,  # Malevolent, Merciless, Vengeful kiteshields
     16309: 170_000_000, 16310: 160_000_000, 16311: 110_000_000,  # malevolent helm, cuirass, greaves
-    16312: 30_000_000, 16313: 30_000_000,  # malevolent energy, unstable: a totem settles one into the other
-    16314: 500_000,  # Barrows totem: kept, not used up, and settling gains nothing at equal energy prices
+    16312: 2_150_000,  # malevolent energy: the 14 a helm takes come to 30M
+    16314: 50_000,  # Barrows totem: a full chest gives 1.7 on average, so it stays under the chest's Barrows pieces
     16315: 5_000,  # chitin scraps: 20 mend a drygore, under Bob's cheapest drygore mend (150,000)
-    16316: 120_000,  # reinforcing plate: one mends a shield or armour piece, under Bob's cheapest such mend (150,000)
+    16316: 500_000,  # reinforcing plate: what Saro sells them for
     15718: 35_000,  # jar of swamp: OSRS's 35,634 (18 a day), past OSRS_MAX_RATIO of its value 1, so the bots would not buy it
 }
 # A product made from its parts at no cost but a level: worth at most its parts, where the sources priced it far over them.

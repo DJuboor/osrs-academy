@@ -1,6 +1,7 @@
 package tests
 
 import TestUtils
+import content.item.tier90.Tier90
 import core.game.ge.GEDB
 import core.game.ge.GrandExchange
 import core.game.ge.GrandExchangeOffer
@@ -108,6 +109,12 @@ import java.io.File
     private fun guide(item: Int, value: Int) {
         PriceIndex.allowItem(item)
         GEDB.run { it.createStatement().executeUpdate("UPDATE price_index SET value = $value, total_value = ${value.toLong() * 1000}, unique_trades = 1000 WHERE item_id = $item") }
+    }
+
+    @Test fun theBotsBuyABarrowsTotemAndNeverSellOne() {
+        guide(Tier90.TOTEM, 50_000)
+        assertEquals(40_000, BotMarket.bid(Tier90.TOTEM))
+        assertEquals(false, BotMarket.alwaysSells(Tier90.TOTEM))
     }
 
     @Test fun theBotsPriceAnItemByItsClass() {
