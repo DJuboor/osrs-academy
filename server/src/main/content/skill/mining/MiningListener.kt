@@ -32,7 +32,15 @@ class MiningListener : InteractionListener {
             persistent = true, allowedDistance = 1,
             handler = ::handleMining
         )
+        val ores = MiningNode.values().map { it.id }.toSet()
+        on(((MiningNode.values().map { it.emptyId } + BARE_ROCKS).distinct() - ores).filter { it > 0 }.toIntArray(), IntType.SCENERY, "mine") { player, _ ->
+            sendMessage(player, "There is no ore currently available in this rock.")
+            return@on true
+        }
     }
+
+    /** Rocks that never hold an ore, beside those a mined one turns to. */
+    private val BARE_ROCKS = listOf(453, 2704, 17004, 17005, 17006, 18952, 18953)
     private val GEM_REWARDS = arrayOf(ChanceItem(1623, 1, DropFrequency.COMMON), ChanceItem(1621, 1, DropFrequency.COMMON), ChanceItem(1619, 1, DropFrequency.UNCOMMON), ChanceItem(1617, 1, DropFrequency.RARE))
 
     private fun handleMining(player: Player, node: Node, state: Int) : Boolean {

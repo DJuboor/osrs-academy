@@ -9,6 +9,14 @@ import org.rs09.consts.Scenery
 
 class SignpostListener : InteractionListener {
     override fun defineListeners() {
+        on(Scenery.SIGNPOST_31300, IntType.SCENERY, "read") { player, _ -> // north-east of Ardougne's market; its words are ours
+            setInterfaceText(player, "North to the Ranging Guild and Seers' Village.", 135, 3) // North
+            setInterfaceText(player, "South to the Monastery and Port Khazard.", 135, 9) // South
+            setInterfaceText(player, "East to Witchaven.", 135, 8) // East
+            setInterfaceText(player, "West to Ardougne Market and West Ardougne.", 135, 12) // West
+            openInterface(player, Components.AIDE_COMPASS_135)
+            return@on true
+        }
         on(Scenery.SIGNPOST_18493, IntType.SCENERY, "read") { player, node ->
             if (node.asScenery().location.equals(Location(3235, 3228))) {
                 // Authentic
