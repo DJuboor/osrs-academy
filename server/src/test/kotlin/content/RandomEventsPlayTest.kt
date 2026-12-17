@@ -3,17 +3,21 @@ package content
 import TestUtils
 import content.event.random.Beekeeper
 import content.event.random.EvilTwin
+import content.event.random.InstancedRandomEventBorders
 import content.event.random.Pinball
+import content.event.random.RandomEventInstance
 import core.api.*
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.plugin.ClassScanner
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 
 /** The r-events puzzles played through their own rules: the score, the hive, the claw, and what each pays. */
 class RandomEventsPlayTest {
-    companion object { init { TestUtils.preTestSetup() } }
+    companion object { init { TestUtils.preTestSetup(); ClassScanner.loadContentInterface(InstancedRandomEventBorders()) } }
 
     private val posts = listOf(15001 to Location.create(1967, 5046, 0), 15003 to Location.create(1969, 5049, 0),
         15005 to Location.create(1972, 5050, 0), 15007 to Location.create(1975, 5049, 0), 15009 to Location.create(1977, 5046, 0))
@@ -59,6 +63,31 @@ class RandomEventsPlayTest {
 
             Beekeeper.reward(p)
             Assertions.assertTrue(amountInInventory(p, 1780) in 1..28, "noted flax")
+        }
+    }
+
+    /** The door stands on the last tile of Molly's room: from there a briefed player goes through to the claw, and back once the twin is caught. */
+    @Test fun mollysDoorLetsABriefedPlayerThrough() {
+        TestUtils.getMockPlayer("eviltwindoor").use { p ->
+            p.location = EvilTwin.enter(p, 4)
+            val region = RandomEventInstance.region(p)!!
+            val base = region.baseLocation
+            fun at(l: Location) = l.x - base.x + 1856 to l.y - base.y + 5120
+            fun tile(x: Int, y: Int) = base.transform(x - 1856, y - 5120, 0)
+            Assertions.assertEquals(EvilTwin.DOOR, getScenery(tile(1864, 5137))?.id)
+            p.location = tile(1864, 5137)
+            EvilTwin.setState(p, 1)
+            EvilTwin.door(p)
+            Assertions.assertEquals(1865 to 5137, at(p.properties.teleportLocation ?: p.location), "through to the claw")
+            p.location = p.properties.teleportLocation
+            EvilTwin.setState(p, 2)
+            EvilTwin.door(p)
+            Assertions.assertEquals(1864 to 5137, at(p.properties.teleportLocation), "and back to Molly")
+            // no suspect starts walled in, where the claw's catch is put
+            val suspects = region.NPCs.filter { it.id in 3852..3871 }
+            Assertions.assertEquals(5, suspects.size)
+            for (n in suspects) Assertions.assertFalse(RegionManager.isClipped(n.location), "a suspect starts at ${at(n.location)}")
+            EvilTwin.leave(p)
         }
     }
 
