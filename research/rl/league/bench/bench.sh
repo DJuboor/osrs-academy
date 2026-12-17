@@ -173,7 +173,9 @@ if [ "$row" = pilot ]; then
   fi
   if [ ! -f "$here/done" ]; then
     rm -rf "$here/task" "$here/job" "$here/bots" "$here/cpu.jsonl" "$here/meter.jsonl" "$here/grade" "$here/record.json"
-    python3 -m rs_rl.pilot task --from "$B/clan-wars" --size "$size" --games "$games" --field "$field" --reference "$field/reference.json" --out "$here/task" --image "$bench"
+    docker run --rm --network none -v "$PWD/$B/clan-wars:/from:ro" -v "$field:/field:ro" -v "$here:/cell" "$practice" sh -c \
+      'python -m rs_rl.pilot task --from /from --size "$0" --games "$1" --field /field --reference /field/reference.json --out /cell/task --image "$2"; rc=$?; chown -R "$3" /cell/task; exit $rc' \
+      "$size" "$games" "$bench" "$(id -u):$(id -g)" || exit 1
     mkdir -p "$here/task/environment/snapshot" && cp "$L/snapshot/knowledge.json" "$L/snapshot/wiki.db" "$here/task/environment/snapshot/"
     if [[ $row == bots:* ]]; then cp "${row#bots:}"/* "$here/task/solution/"; fi
     agent_of "$row" session
