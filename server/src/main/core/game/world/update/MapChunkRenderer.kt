@@ -19,6 +19,7 @@ object MapChunkRenderer {
     const val BUILD_AREA_DEPTH = 6
     const val BUILD_AREA_SIZE = 2 * BUILD_AREA_DEPTH + 1
     private const val VIEW_TILES = BUILD_AREA_DEPTH * 8
+    private const val MAP_TILES = 256 * 64
 
     /**
      * Sends the map chunk rendering packet.
@@ -53,10 +54,13 @@ object MapChunkRenderer {
             val dcx = x - BUILD_AREA_DEPTH // so it becomes -6..+6 instead of 0..12
             List(BUILD_AREA_SIZE) { y ->
                 val dcy = y - BUILD_AREA_DEPTH
-                center.transform(dcx * RegionChunk.SIZE, dcy * RegionChunk.SIZE, 0).chunk
+                // academy: none past the map's edge, which a view in an instance beside it reaches: the blank region a
+                // location there gives stands at 0, 0, and its chunks, new ones each time, cleared the real ones there
+                // from the client (a Daemonheim floor's locked doors, keys and drops, gone as the view moved)
+                center.transform(dcx * RegionChunk.SIZE, dcy * RegionChunk.SIZE, 0).takeIf { it.x in 0 until MAP_TILES && it.y in 0 until MAP_TILES }?.chunk
             }
         }
-        val inCurrent = Collections.newSetFromMap(IdentityHashMap<RegionChunk, Boolean>()).apply { current.forEach { addAll(it) } }
+        val inCurrent = Collections.newSetFromMap(IdentityHashMap<RegionChunk, Boolean>()).apply { current.forEach { row -> row.forEach { if (it != null) add(it) } } }
         val previousRegions = mutableSetOf<Region>()
         val currentRegions = mutableSetOf<Region>()
         var sizeX = last.size
@@ -78,6 +82,8 @@ object MapChunkRenderer {
             val sizeY: Int = current[x].size
             for (y in 0 until sizeY) {
                 val chunk = current[x][y]
+                last[x][y] = chunk
+                if (chunk == null) continue
                 currentRegions.add(chunk.currentBase.region)
                 if (send) {
                     if (updated.contains(chunk)) {
@@ -86,7 +92,6 @@ object MapChunkRenderer {
                         chunk.synchronize(player)
                     }
                 }
-                last[x][y] = chunk
             }
         }
         for (region in previousRegions) {

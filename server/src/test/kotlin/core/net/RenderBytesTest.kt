@@ -182,6 +182,29 @@ class RenderBytesTest {
         }
     }
 
+    /** In an instance at the map's corner, whose view reaches past the map's edge, nothing in view is cleared from the
+     *  client as the view moves: what was put down there stays in sight. */
+    @Test fun aViewPastTheMapsEdgeClearsNothingInSight() {
+        val copy = core.game.world.map.build.DynamicRegion.copy(12850, Location.create(0, 0, 0))
+        copy.borders = core.game.world.map.zone.ZoneBorders(0, 0, 64, 64)
+        val a = TestUtils.getMockPlayer("rbedge").also { it.location = Location.create(20, 20, 0); it.renders = true }
+        try {
+            TestUtils.advanceTicks(2, false)
+            val session = a.session as MockSession
+            for (at in listOf(Location.create(20, 56, 0), Location.create(20, 20, 0), Location.create(56, 20, 0))) {
+                session.clear()
+                a.properties.teleportLocation = at
+                TestUtils.advanceTicks(2, false)
+                assert(session.hasPacketReady(214)) { "the scene moved to $at" }
+                val cleared = session.getPacketsWithOpcode(112).map { (x, y) -> Location.create(at.chunkBase.x - 48 + x, at.chunkBase.y - 48 - y, 0) }
+                assertEquals(emptyList<Location>(), cleared, "chunks cleared from the client, in view about $at")
+            }
+        } finally {
+            a.close()
+            copy.release()
+        }
+    }
+
     /**
      * Still views' chunk updates built on the render's threads (MapChunkRenderer.built) are the packets each player is
      * sent when its render comes to them one at a time: a crowd mostly standing, some stepping (their views rebuilt), with
