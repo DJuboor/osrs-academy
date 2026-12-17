@@ -31,7 +31,14 @@ class TzhaarListeners : InteractionListener {
 
         on(31292, IntType.SCENERY, "go-through") { player, node ->
             if (content.quest.toktzketdill.TokTzKetDillListeners.goThrough(player, node as core.game.node.scenery.Scenery)) return@on true // academy: TokTz-Ket-Dill's mine, corridor and lair
-            return@on false
+            // academy: the cave entrance on the city's west side is the library's, the only way in to TzHaar-Mej-Lor
+            teleport(player, if (node.location.y > 5200) CITY_WEST else LIBRARY)
+            return@on true
         }
+    }
+
+    companion object {
+        val CITY_WEST: Location = Location.create(2437, 5146, 0)
+        val LIBRARY: Location = Location.create(2475, 5214, 0)
     }
 }
