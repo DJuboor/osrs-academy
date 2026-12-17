@@ -381,9 +381,14 @@ public final class DynamicRegion extends Region {
 					}
 				}
 			}
+			// academy: what lies here, taken before the unload clears the chunks: each was forgotten by its chunk and kept for good in the
+			// ground items' list, floor after floor
+			List<GroundItem> lying = new ArrayList<>();
+			for (RegionChunk[][] column : chunks) for (RegionChunk[] planes : column) for (RegionChunk chunk : planes) lying.addAll(chunk.getItems());
 			if (!super.flagInactive(force)) {
 				return false;
 			}
+			for (GroundItem item : lying) GroundItemManager.destroy(item);
 			for (int x = 0; x < CHUNKS_SIZE; x++) {
 				for (int y = 0; y < CHUNKS_SIZE; y++) {
 					for (int z = 0; z < PLANES; z++) {
@@ -408,9 +413,6 @@ public final class DynamicRegion extends Region {
 							else {
 								npc.clear();
 							}
-						}
-						for (GroundItem item : new ArrayList<>(chunk.getItems())) {
-							GroundItemManager.destroy(item);
 						}
 					}
 				}

@@ -316,6 +316,15 @@ class DungeonPlayTest {
         assertTrue(pairs > 0, "no room with two keys")
     }
 
+    /** An instance that goes to sleep by itself takes what lay in it off the world's list of items too. */
+    @Test fun a_copy_gone_idle_keeps_no_items() {
+        val copy = core.game.world.map.build.DynamicRegion.create(12850)
+        val item = GroundItemManager.create(core.game.node.item.GroundItem(Item(995, 5), copy.baseLocation.transform(20, 20, 0), 100_000, null))
+        assertTrue(GroundItemManager.getItems().any { it === item })
+        assertTrue(copy.flagInactive(false))
+        assertFalse(GroundItemManager.getItems().any { it === item }, "kept for good, on no tile")
+    }
+
     /** A floor deeper, bigger, more complex or better done is worth more, and a death or a floor left less; tokens follow. */
     @Test fun a_floors_worth_rises_with_what_was_done() {
         val base = FloorResult(20, 10, false, DungeonSize.MEDIUM, 4, 2, 2, 1.0, 0.5, 0.5, 1, true)
