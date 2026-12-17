@@ -1103,7 +1103,67 @@ The steps follow the player's actual state: each applies when its condition hold
             "id": 9091
           }
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Sail back to Pirates' Cove with Captain Bentley.",
+          "target": {
+            "name": "Captain Bentley",
+            "x": 2137,
+            "y": 3899,
+            "z": 2
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Yes, please."
+          ],
+          "done": {
+            "not": {
+              "area": [
+                2048,
+                3840,
+                2175,
+                3967
+              ]
+            }
+          }
+        },
+        {
+          "text": "Use the air talisman on the mysterious ruins south of Falador.",
+          "target": {
+            "loc": "loc/mysterious-ruins-enter",
+            "name": "Mysterious ruins",
+            "x": 2984,
+            "y": 3291,
+            "z": 0
+          },
+          "action": {
+            "use": "Air talisman"
+          },
+          "items": [
+            {
+              "item": "Air talisman",
+              "id": 1438
+            }
+          ],
+          "done": {
+            "area": [
+              2816,
+              4800,
+              2879,
+              4863
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Air talisman",
+          "id": 1438
+        }
+      ]
     },
     {
       "id": "staff-fire",
@@ -1133,7 +1193,42 @@ The steps follow the player's actual state: each applies when its condition hold
             "id": 9092
           }
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Use the fire talisman on the mysterious ruins north of Al Kharid's duel arena.",
+          "target": {
+            "loc": "loc/mysterious-ruins-enter",
+            "name": "Mysterious ruins",
+            "x": 3312,
+            "y": 3254,
+            "z": 0
+          },
+          "action": {
+            "use": "Fire talisman"
+          },
+          "items": [
+            {
+              "item": "Fire talisman",
+              "id": 1442
+            }
+          ],
+          "done": {
+            "area": [
+              2560,
+              4800,
+              2623,
+              4863
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Fire talisman",
+          "id": 1442
+        }
+      ]
     },
     {
       "id": "staff-water",
@@ -1163,7 +1258,42 @@ The steps follow the player's actual state: each applies when its condition hold
             "id": 9093
           }
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Use the water talisman on the mysterious ruins in Lumbridge Swamp.",
+          "target": {
+            "loc": "loc/mysterious-ruins-enter",
+            "name": "Mysterious ruins",
+            "x": 3184,
+            "y": 3164,
+            "z": 0
+          },
+          "action": {
+            "use": "Water talisman"
+          },
+          "items": [
+            {
+              "item": "Water talisman",
+              "id": 1444
+            }
+          ],
+          "done": {
+            "area": [
+              3456,
+              4800,
+              3519,
+              4863
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Water talisman",
+          "id": 1444
+        }
+      ]
     },
     {
       "id": "staff-earth",
@@ -1193,7 +1323,42 @@ The steps follow the player's actual state: each applies when its condition hold
             "id": 9084
           }
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Use the earth talisman on the mysterious ruins north-east of Varrock.",
+          "target": {
+            "loc": "loc/mysterious-ruins-enter",
+            "name": "Mysterious ruins",
+            "x": 3305,
+            "y": 3473,
+            "z": 0
+          },
+          "action": {
+            "use": "Earth talisman"
+          },
+          "items": [
+            {
+              "item": "Earth talisman",
+              "id": 1440
+            }
+          ],
+          "done": {
+            "area": [
+              2624,
+              4800,
+              2687,
+              4863
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Earth talisman",
+          "id": 1440
+        }
+      ]
     },
     {
       "id": "staff",

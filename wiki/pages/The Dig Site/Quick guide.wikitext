@@ -61,7 +61,10 @@ The steps follow the player's actual state: each applies when its condition hold
       "Herblore": 10,
       "Thieving": 25
     },
-    "notes": "The animal skull is stolen from a workman (Thieving 25). The chemicals are mixed with Herblore 10. Skeletons guard the hidden cavern."
+    "notes": "The animal skull is stolen from a workman (Thieving 25). The chemicals are mixed with Herblore 10. Skeletons guard the hidden cavern.",
+    "quests": [
+      "Druidic Ritual"
+    ]
   },
   "order": [
     "start",

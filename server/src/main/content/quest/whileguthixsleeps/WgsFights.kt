@@ -84,11 +84,17 @@ object WgsFights {
         val surok = spawn(player, W.SUROK_FIGHT, W.SQUALL_SPOT)
         watch(player, listOf(surok)) {
             Q.setFlag(player, "surok-beaten")
-            val caught = spawn(player, W.SUROK_CAUGHT, W.SQUALL_SPOT, attack = false)
-            caught.isWalks = false
-            runWorldTask(300) { if (caught.isActive) caught.clear() }
+            fallen(player)
             sendMessage(player, "Surok Magis collapses. Now is the time to plant the teleorb.")
         }
+    }
+
+    /** Surok where he fell, until the player has planted the teleorb on him or left. */
+    fun fallen(player: Player) {
+        if (core.game.world.map.RegionManager.getLocalNPCs(W.SQUALL_SPOT, 10).any { it.id == W.SUROK_CAUGHT && ownedBy(it, player) }) return
+        val caught = spawn(player, W.SUROK_CAUGHT, W.SQUALL_SPOT, attack = false)
+        caught.isWalks = false
+        runWorldTask(300) { if (caught.isActive) caught.clear() }
     }
 
     /** Before the mysterious stone: the Balance Elemental, which turns melee, ranged and magic in turn. */

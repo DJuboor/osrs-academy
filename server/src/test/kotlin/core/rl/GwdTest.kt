@@ -144,7 +144,11 @@ class GwdTest {
         }
         var r: Map<String, Any?> = emptyMap()
         var off = 0
+        // he wanders and notices the player on the world's dice: held where he stands up, unaware, until it has walked off
+        boss.properties.combatPulse.stop(); boss.aggressiveHandler.pauseTicks = 10; boss.isWalks = false
+        boss.properties.teleportLocation = boss.properties.spawnLocation; steps(listOf(NAME), listOf(act()))
         for (i in 0 until 10) { r = steps(listOf(NAME), listOf(act("move" to 2)))[0]; off = maxOf(off, gap()) }
+        boss.isWalks = true
         val swings = ArrayList<Pair<Boss.Swing, Int>>(); var last = boss.getAttribute<Boss.Swing?>("rl:boss-swing", null)?.tick
         val by = HashMap<String, IntArray>()
         for (i in 0 until ticks) {

@@ -1805,7 +1805,13 @@ object Tools {
         val near = nearby(p, radius, optionless = true, capped = false)
         @Suppress("UNCHECKED_CAST")
         // one with options before an optionless namesake (Rashiliyia's tomb has a bare "Ancient Door" piece beside the real one)
-        fun hit(kind: String) = (near[kind] as List<Map<String, Any?>>).filter { nameKey(it["name"] as String) == want }
+        fun named(kind: String) = (near[kind] as List<Map<String, Any?>>).filter { nameKey(it["name"] as String) == want }.ifEmpty {
+            // "Name (id)" picks by id, as interact does
+            val m = bracket.find(target.trim()) ?: return@ifEmpty emptyList()
+            (near[kind] as List<Map<String, Any?>>).filter { nameKey(it["name"] as String) == nameKey(m.groupValues[1]) && it["id"] == m.groupValues[2].toIntOrNull() }
+        }
+        @Suppress("UNCHECKED_CAST")
+        fun hit(kind: String) = named(kind)
             .minWithOrNull(compareBy({ (it["options"] as? List<*>)?.isEmpty() == true }, { if (x != null && y != null) max(abs((it["x"] as Int) - x), abs((it["y"] as Int) - y)) else it["distance"] as Int }))
         hit("npcs")?.let { h ->
             val npc = RegionManager.getLocalNPCs(p.location, radius).firstOrNull { it.location.x == h["x"] && it.location.y == h["y"] && it.getShownNPC(p).id == h["id"] } ?: throw ToolError("the $target moved away")

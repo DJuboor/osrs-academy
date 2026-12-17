@@ -74,6 +74,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "bless-sickle",
     "pouch",
     "take-pouch",
+    "fill-pouch",
     "fill",
     "ghasts",
     "return",
@@ -2392,8 +2393,49 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
+      "id": "fill-pouch",
+      "text": "Fill the druid pouch (its Fill option): 3 fungi make 3 charges.",
+      "when": {
+        "stage": 75,
+        "not": {
+          "has": [
+            {
+              "item": "Druid pouch",
+              "id": 2958
+            }
+          ]
+        },
+        "has": [
+          {
+            "item": "Mort myre fungus",
+            "id": 2970,
+            "count": 3
+          }
+        ]
+      },
+      "action": {
+        "option": "Fill",
+        "item": "Druid pouch"
+      },
+      "items": [
+        {
+          "item": "Mort myre fungus",
+          "id": 2970,
+          "count": 3
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Druid pouch",
+            "id": 2958
+          }
+        ]
+      }
+    },
+    {
       "id": "fill",
-      "text": "Stand at 3428,3382 between the rotting logs, use the blessed sickle's Cast Bloom, pick 3 fungi (cast again for more) and fill the druid pouch (its Fill option): 3 fungi make 3 charges.",
+      "text": "Stand at 3428,3382 exactly, between the rotting logs, and use the blessed sickle's Cast Bloom until you have picked 3 fungi from the logs beside you.",
       "when": {
         "stage": 75,
         "not": {
@@ -2409,10 +2451,12 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Between the rotting logs",
         "x": 3428,
         "y": 3382,
-        "z": 0
+        "z": 0,
+        "exact": true
       },
       "action": {
-        "option": "Cast Bloom"
+        "option": "Cast Bloom",
+        "item": "Silver sickle(b)"
       },
       "items": [
         {
@@ -2480,7 +2524,26 @@ The steps follow the player's actual state: each applies when its condition hold
             }
           }
         }
-      ]
+      ],
+      "clicks": [
+        {
+          "object": "Fungi on log",
+          "option": "Pick"
+        },
+        {
+          "object": "Fungi on log",
+          "option": "Pick"
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Mort myre fungus",
+            "id": 2970,
+            "count": 3
+          }
+        ]
+      }
     },
     {
       "id": "return",

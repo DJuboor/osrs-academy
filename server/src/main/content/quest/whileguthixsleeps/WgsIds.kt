@@ -87,6 +87,7 @@ object W {
     const val ELITE_LEGS = 14490
     const val ELITE_BODY = 14492
     const val ELITE_HELM = 14494
+    val ELITE = intArrayOf(ELITE_HELM, ELITE_BODY, ELITE_LEGS)
     const val CELL_KEY = 14496
     const val SQUALL_TOP = 14497
     const val SQUALL_HAT = 14499
@@ -182,6 +183,9 @@ object W {
     const val CATACOMB_LADDER_UP = 41383
     const val SOLID_DOOR_HQ = 41274
     const val SOLID_DOOR_NORTH = 41273
+    const val CATACOMB_BRIDGE = 41006         // the rope bridge with its middle gone, jumped from end to end
+    const val CATACOMB_WALL = 41007           // the crumbled wall up to the upper floor
+    const val CATACOMB_WALL_DOWN = 41008
     const val CATACOMB_CELL = 41276
     const val WARDROBE_ELITE = 41269
     const val WARDROBE_ELITE_OPEN = 41270
@@ -243,6 +247,7 @@ object W {
     val BKF_BASEMENT_TILE: Location = Location.create(1870, 4237, 0)
     val CATACOMBS_ARRIVAL: Location = Location.create(3017, 9923, 1)
     val SILIF_CELL: Location = Location.create(3046, 10038, 2)
+    val SQUALL_MAPS: Location = Location.create(3032, 10088, 1) // by the maps on the Dark Squall's south wall
     val HQ_ENTRY: Location = Location.create(3025, 10090, 1)
     val SQUALL_ROOM: Location = Location.create(3054, 10102, 2)
     val SQUALL_SPOT: Location = Location.create(3057, 10098, 2)

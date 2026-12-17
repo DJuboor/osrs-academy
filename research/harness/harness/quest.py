@@ -67,6 +67,7 @@ class QuestRun:
         self.tick_ms = int(world.get("tick_ms") or 100)
         self.dropped: list[str] = []
         self.problem = ""  # why the last attempt may not have worked, for a failed row
+        self.sheathed: list[str] = []  # the weapon and shield taken off for a step that needs both hands
         self.worn: set[str] = set()  # what the account wore at the step's start: a death that kept it all was a safe one
         self.held: dict[str, int] = {}  # and what its pack held: a safe death keeps that too
         self.last_call: tuple[str, dict[str, Any]] = ("", {})
@@ -317,6 +318,10 @@ class QuestRun:
                     exact = False
                     continue
                 if result == "no_route":
+                    here = self.s.pos or (0, 0, -1)
+                    # the planner ran out of search with the place in sight (a sea bed, a wreck): the game's own walk finds it
+                    if "its cap" in str(r.get("reason")) and here[2] == z and max(abs(here[0] - x), abs(here[1] - y)) <= 32:
+                        self.do("walk_to", x=x, y=y)
                     return
         self.note(f"travel_to {x},{y},{z} did not arrive")
 
@@ -391,6 +396,8 @@ class QuestRun:
 
     def fight(self, plan: steps.Plan, step: dict[str, Any]) -> None:
         """Stay in the fight until it is over: eat by rule, attack again while more must die."""
+        while self.sheathed:
+            self.s.call("inventory_option", item=self.sheathed.pop(0), option="Wield")
         f = plan.fight or {}
         kills = 0
         if steps.appears(plan) and "combat" not in (self.s.status.get("busy") or []):
@@ -452,6 +459,15 @@ class QuestRun:
         """A pack the game says is full (a chest's map scrap) gets room: one of the lobsters the harness brought is dropped."""
         if any(words in m.lower() for m in messages for words in FULL_PACK):
             self.s.call("inventory_option", item="Lobster", option="Drop")
+
+    def free_hands(self, messages: list[str]) -> None:
+        """Something that needs both hands (Juna's tear-bowl, a nose to crawl through): weapon and shield go in the pack,
+        and back on for the next fight."""
+        if any("hands free" in m.lower() or "both of your hands" in m.lower() for m in messages):
+            for e in self.s.call("observe", radius=0).get("equipment") or []:
+                if e.get("slot") in (3, 5):
+                    self.s.call("inventory_option", item=str(e["name"]), option="Remove")
+                    self.sheathed.append(str(e["name"]))
 
     def restore_prayer(self, messages: list[str]) -> None:
         """Prayer the game says is too low for what the step does (a druidic spell): one carried prayer potion is drunk."""
@@ -672,6 +688,7 @@ class QuestRun:
                     self.attempt(helper, step, plan, again=attempts > 1)
                     new = list(self.s.messages)[-min(len(self.s.messages), self.s.heard - heard):] if self.s.heard > heard else []
                     self.make_room(new)
+                    self.free_hands(new)
                     self.restore_prayer(new)
                     if self.s.deaths > deaths:
                         died += 1

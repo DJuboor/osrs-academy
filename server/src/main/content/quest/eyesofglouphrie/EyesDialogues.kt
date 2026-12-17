@@ -366,6 +366,7 @@ class BrimstailDialogue : EyesDialogue() {
             player("I seem to have opened some sort of control panel.")
             b("I wonder how it works? a similar way to the locking mechanism I'd guess.")
             player("There seems to be more than one slot. Maybe I need more than one disc?")
+            exec { player, _ -> if (EyesOfGlouphrie.owedDiscs(player)) loadLabel(player, "morediscs") }
             goto("nowhere")
 
         // ---- the spies ---------------------------------------------------------------------------------------

@@ -157,18 +157,15 @@ object WgsCatacombs {
     }
 
     fun leave(p: Player) {
-        if (Q.flag(p, "silif-following") != 0 && Q.stage(p) == Q.CATACOMBS) {
-            WgsTalk.play(p, "$SQ/Leaving the Black Knight Catacombs while Silif is following the player", W.SILIF_ARMOUR)
-            Q.setFlag(p, "silif-following", 0)
-        }
         teleport(p, Location.create(1868, 4237, 0))
     }
 
     fun cell(p: Player) {
-        if (Q.stage(p) != Q.CATACOMBS) { sendMessage(p, "The cell door is locked."); return }
-        if (!inInventory(p, W.CELL_KEY)) { sendMessage(p, "The cell door is locked."); return }
+        // the door is the cell's west side; from within it opens to anyone
+        if (p.location.x >= 3044) { teleport(p, Location.create(3043, 10039, 2)); return }
+        if (Q.stage(p) != Q.CATACOMBS || !inInventory(p, W.CELL_KEY)) { sendMessage(p, "The cell door is locked."); return }
         Q.setFlag(p, "silif-cell")
-        teleport(p, if (p.location.y >= 10039) Location.create(3044, 10040, 2) else Location.create(3044, 10038, 2))
+        teleport(p, Location.create(3044, 10039, 2))
         sendMessage(p, "You unlock the cell door.")
     }
 
@@ -176,26 +173,48 @@ object WgsCatacombs {
         val inside = p.location.y >= 10090 && p.location.z == 1
         if (!inside && Q.stage(p) < Q.CATACOMBS) { sendMessage(p, "The door is locked from the other side."); return }
         teleport(p, if (inside) Location.create(3016, 10046, 2) else W.HQ_ENTRY)
+        if (!inside) WgsSilif.atTheMaps(p)
+    }
+
+    /** The middle of the rope bridge is gone: it is jumped, either way. */
+    fun bridge(p: Player, end: Scenery) {
+        val to = Location.create(end.location.x, if (end.location.y == 9945) 9950 else 9945, 1)
+        forceMove(p, p.location, to, 0, 60)
+    }
+
+    /** The northern wardrobe's suit, the second of the two the player needs: the first comes off the knights. */
+    fun eliteWardrobe(p: Player) {
+        if (Q.stage(p) != Q.CATACOMBS || Q.flag(p, "hq-armour") != 0) { sendMessage(p, "The wardrobe is empty."); return }
+        if (freeSlots(p) < 3) { sendMessage(p, "You need three free spaces for what is in here."); return }
+        Q.setFlag(p, "hq-armour")
+        for (piece in W.ELITE) addItem(p, piece)
+        sendDialogue(p, "You find some elite black armour.")
     }
 
     fun keyRack(p: Player) {
         if (Q.stage(p) != Q.CATACOMBS || inInventory(p, W.CELL_KEY)) { sendMessage(p, "There's nothing here you need."); return }
         addItemOrDrop(p, W.CELL_KEY)
-        sendDialogue(p, WgsTranscript.box("$SQ/Searching the key rack in the Dark Squall inner base"))
+        sendDialogue(p, "You search the key rack and find a tiny key.")
     }
 
     fun desk(p: Player, desk: Scenery) {
-        val key = when {
-            desk.location.x <= 3025 -> "$SQ/Searching the western table in the Dark Squall inner base"
-            desk.location.y <= 10094 -> "$SQ/Searching the desk in the Dark Squall inner base"
-            else -> "$SQ/Searching the eastern table in the Dark Squall inner base"
-        }
         when {
-            key.contains("western") -> { addItemOrDrop(p, W.LAW); addItemOrDrop(p, W.DEATH) }
-            key.contains("eastern") -> { addItemOrDrop(p, W.LOBSTER); addItemOrDrop(p, W.RESTORE) }
-            else -> if (Q.stage(p) >= Q.SQUALL_DISGUISE && !inInventory(p, W.STRANGE_TELEORB)) { addItemOrDrop(p, W.STRANGE_TELEORB); Q.setFlag(p, "strange-orb") }
+            desk.location.x <= 3029 && take(p, "hq-runes", W.LAW, W.DEATH) -> sendDialogue(p, "You take the runes from the table.")
+            desk.location.x >= 3035 && take(p, "hq-food", W.LOBSTER, W.RESTORE) -> sendDialogue(p, "You take the food and potion from the desk.")
+            desk.location.x in 3030..3034 && Q.stage(p) == Q.SQUALL_DISGUISE && !inInventory(p, W.STRANGE_TELEORB) -> {
+                addItemOrDrop(p, W.STRANGE_TELEORB); Q.setFlag(p, "strange-orb")
+                sendDialogue(p, "You find a strange orb-like object, similar to the commorb.")
+            }
+            else -> sendMessage(p, "You search the desk, but find nothing of use.")
         }
-        WgsTalk.play(p, key, W.SILIF_JAIL)
+    }
+
+    /** What lies on a table, once. */
+    private fun take(p: Player, flag: String, vararg items: Int): Boolean {
+        if (Q.flag(p, flag) != 0 || freeSlots(p) < items.size) return false
+        Q.setFlag(p, flag)
+        for (item in items) addItem(p, item)
+        return true
     }
 
     fun useOnSilif(p: Player, item: Int) {
@@ -209,11 +228,12 @@ object WgsCatacombs {
         val s = Q.stage(p)
         when {
             s >= Q.COMPLETE -> teleport(p, W.SQUALL_ROOM)
-            s == Q.CATACOMBS && Q.flag(p, "surok-beaten") != 0 -> WgsTalk.play(p, "$SQ/Attempting to climb the ladder to Surok after defeating him", W.SILIF_ARMOUR)
+            s == Q.SUROK_CAUGHT -> WgsTalk.play(p, "$SQ/Attempting to climb the ladder to Surok after defeating him", W.SILIF_ARMOUR)
+            // beaten but not yet tagged: he is still where he fell
+            s == Q.CATACOMBS && Q.flag(p, "surok-beaten") != 0 -> { teleport(p, W.SQUALL_ROOM); WgsFights.fallen(p) }
             s == Q.CATACOMBS && Q.flag(p, "silif-map") != 0 && WgsTalk.wearingElite(p) -> {
                 teleport(p, W.SQUALL_ROOM)
                 WgsTalk.play(p, "$SQ/Climbing up the ladder in the inner base", W.DARK_SQUALL)
-                runTask(p, 4) { WgsFights.surok(p) }
             }
             s == Q.CATACOMBS -> WgsTalk.play(p, "$SQ/Talking to the Elite Black Knight by the ladder", W.ELITE_KNIGHT_LADDER)
             s == Q.SQUALL_DISGUISE && inInventory(p, W.STRANGE_TELEORB) -> strangeOrb(p)

@@ -25,6 +25,7 @@ class WgsListeners : InteractionListener {
     override fun defineDestinationOverrides() {
         // the lens is held up in the shop's doorway, not at the counter
         setDest(IntType.SCENERY, intArrayOf(W.BETTY_COUNTER_SEED), "use") { _, _ -> W.BETTY_DOORWAY }
+        setDest(IntType.SCENERY, intArrayOf(W.CATACOMB_WALL_DOWN), "jump-down") { _, node -> node.location.transform(0, 1, 0) }
     }
 
     override fun defineListeners() {
@@ -214,7 +215,7 @@ class WgsListeners : InteractionListener {
         on(W.BED, IntType.SCENERY, "search") { player, _ ->
             if (Q.stage(player) < Q.BEDROOM) { sendMessage(player, "You search the bed."); return@on true }
             Q.setFlag(player, "bed-chest")
-            WgsBase.showChest(player)
+            WgsBase.showChest()
             sendDialogue(player, "You search the bed and pull the sheets back, revealing a chest.")
             true
         }
@@ -283,13 +284,14 @@ class WgsListeners : InteractionListener {
         on(W.CARVED_TILE, IntType.SCENERY, "search") { player, _ -> WgsCatacombs.searchTile(player); true }
         on(W.CATACOMB_TRAPDOOR, IntType.SCENERY, "climb-down") { player, _ -> WgsCatacombs.enter(player); true }
         on(W.CATACOMB_LADDER_UP, IntType.SCENERY, "climb-up") { player, _ -> WgsCatacombs.leave(player); true }
+        on(W.CATACOMB_BRIDGE, IntType.SCENERY, "jump-to") { player, node -> WgsCatacombs.bridge(player, node as Scenery); true }
+        on(W.CATACOMB_WALL, IntType.SCENERY, "climb-up") { player, node -> climb(player, Location.create(node.location.x, 9974, 2)); true }
+        on(W.CATACOMB_WALL_DOWN, IntType.SCENERY, "jump-down") { player, node -> climb(player, Location.create(node.location.x, 9972, 1)); true }
         on(W.CATACOMB_CELL, IntType.SCENERY, "open") { player, _ -> WgsCatacombs.cell(player); true }
         on(W.SOLID_DOOR_HQ, IntType.SCENERY, "open") { player, node -> WgsCatacombs.hqDoor(player, node as Scenery); true }
         on(W.SOLID_DOOR_NORTH, IntType.SCENERY, "open") { player, node -> WgsCatacombs.hqDoor(player, node as Scenery); true }
         on(W.WARDROBE_ELITE, IntType.SCENERY, "open") { player, node -> replaceScenery(node as Scenery, W.WARDROBE_ELITE_OPEN, 100); true }
-        on(W.WARDROBE_ELITE_OPEN, IntType.SCENERY, "search") { player, _ ->
-            WgsTalk.play(player, "The Dark Squall/Searching the northern wardrobe in the Dark Squall inner base", W.SILIF_JAIL); true
-        }
+        on(W.WARDROBE_ELITE_OPEN, IntType.SCENERY, "search") { player, _ -> WgsCatacombs.eliteWardrobe(player); true }
         on(intArrayOf(W.WARDROBE_ELITE_OPEN, W.WARDROBE_SQUALL_OPEN), IntType.SCENERY, "close") { player, node ->
             replaceScenery(node as Scenery, if (node.id == W.WARDROBE_ELITE_OPEN) W.WARDROBE_ELITE else W.WARDROBE_SQUALL, 1); true
         }
@@ -304,9 +306,7 @@ class WgsListeners : InteractionListener {
         on(W.HQ_LADDER_UP, IntType.SCENERY, "climb-up") { player, _ -> WgsCatacombs.ladderUp(player); true }
         on(W.HQ_LADDER_DOWN, IntType.SCENERY, "climb-down") { player, _ -> climb(player, Location.create(3054, 10104, 1)); true }
         onUseWith(IntType.NPC, intArrayOf(W.LOBSTER) + W.RESTORES, *W.SILIF) { player, used, _ -> WgsCatacombs.useOnSilif(player, used.id); true }
-        onUseWith(IntType.NPC, intArrayOf(W.ELITE_HELM, W.ELITE_BODY, W.ELITE_LEGS), *W.SILIF) { player, _, _ ->
-            WgsTalk.play(player, "The Dark Squall/Talking to Silif after unlocking his cell", W.SILIF_JAIL, from = "If the player has an extra set of elite black armour"); true
-        }
+        onUseWith(IntType.NPC, W.ELITE, *W.SILIF) { player, _, _ -> WgsTalk.armour(player); true }
         onUseWith(IntType.NPC, W.TELEORB, W.SUROK_CAUGHT) { player, _, _ ->
             WgsTalk.play(player, "The Dark Squall/Planting the teleorb on Surok after defeating him", W.SUROK_CAUGHT)
             Q.setStage(player, Q.SUROK_CAUGHT)

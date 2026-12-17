@@ -778,15 +778,18 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "director",
-      "text": "Talk to the director of your company, upstairs in the marketplace palace.",
+      "id": "director-purple-pewter",
+      "text": "Talk to the Purple Pewter director, your company's, upstairs in the marketplace palace.",
       "when": {
-        "stage": 80
+        "stage": 80,
+        "varbit": {
+          "578": 1
+        }
       },
       "target": {
-        "name": "Director",
-        "x": 2880,
-        "y": 10200,
+        "name": "Purple Pewter Director",
+        "x": 2870,
+        "y": 10196,
         "z": 1
       },
       "action": {
@@ -795,7 +798,178 @@ The steps follow the player's actual state: each applies when its condition hold
       "dialogue": [
         "Can you help me with a boarded up tunnel?"
       ],
-      "note": "The director of the company joined in The Giant Dwarf; any director if you joined none.",
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "director-yellow-fortune",
+      "text": "Talk to the Yellow Fortune director, your company's, upstairs in the marketplace palace.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "578": 2
+        }
+      },
+      "target": {
+        "name": "Yellow Fortune Director",
+        "x": 2869,
+        "y": 10208,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you help me with a boarded up tunnel?"
+      ],
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "director-blue-opal",
+      "text": "Talk to the Blue Opal director, your company's, upstairs in the marketplace palace.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "578": 3
+        }
+      },
+      "target": {
+        "name": "Blue Opal Director",
+        "x": 2868,
+        "y": 10202,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you help me with a boarded up tunnel?"
+      ],
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "director-green-gemstone",
+      "text": "Talk to the Green Gemstone director, your company's, upstairs in the marketplace palace.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "578": 4
+        }
+      },
+      "target": {
+        "name": "Green Gemstone Director",
+        "x": 2892,
+        "y": 10209,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you help me with a boarded up tunnel?"
+      ],
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "director-white-chisel",
+      "text": "Talk to the White Chisel director, your company's, upstairs in the marketplace palace.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "578": 5
+        }
+      },
+      "target": {
+        "name": "White Chisel Director",
+        "x": 2890,
+        "y": 10204,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you help me with a boarded up tunnel?"
+      ],
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "director-silver-cog",
+      "text": "Talk to the Silver Cog director, your company's, upstairs in the marketplace palace.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "578": 6
+        }
+      },
+      "target": {
+        "name": "Silver Cog Director",
+        "x": 2890,
+        "y": 10196,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you help me with a boarded up tunnel?"
+      ],
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "director-brown-engine",
+      "text": "Talk to the Brown Engine director, your company's, upstairs in the marketplace palace.",
+      "when": {
+        "stage": 80,
+        "varbit": {
+          "578": 7
+        }
+      },
+      "target": {
+        "name": "Brown Engine Director",
+        "x": 2892,
+        "y": 10190,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you help me with a boarded up tunnel?"
+      ],
+      "expect": {
+        "stage": 85
+      }
+    },
+    {
+      "id": "director",
+      "text": "Talk to any company's director, upstairs in the marketplace palace.",
+      "when": {
+        "stage": 80
+      },
+      "target": {
+        "name": "Blue Opal Director",
+        "x": 2868,
+        "y": 10202,
+        "z": 1
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you help me with a boarded up tunnel?"
+      ],
       "expect": {
         "stage": 85
       }
@@ -810,7 +984,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 2919,
         "y": 10164,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -837,7 +1012,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 2919,
         "y": 10164,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -864,7 +1040,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 2919,
         "y": 10164,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -891,7 +1068,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 2919,
         "y": 10164,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -918,7 +1096,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 2919,
         "y": 10164,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -945,7 +1124,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 2919,
         "y": 10164,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -972,7 +1152,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 2919,
         "y": 10164,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -991,7 +1172,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Box",
         "x": 1862,
         "y": 4954,
-        "z": 1
+        "z": 1,
+        "spawned": true
       },
       "action": {
         "option": "Search"
@@ -1035,7 +1217,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Box",
         "x": 1898,
         "y": 4985,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Search"
@@ -1058,7 +1241,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 1897,
         "y": 4987,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -1095,7 +1279,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Box",
         "x": 1898,
         "y": 4985,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Search"
@@ -1118,7 +1303,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 1897,
         "y": 4987,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -1207,7 +1393,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Box",
         "x": 1862,
         "y": 4954,
-        "z": 1
+        "z": 1,
+        "spawned": true
       },
       "action": {
         "option": "Search"
@@ -1251,7 +1438,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Box",
         "x": 1898,
         "y": 4985,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Search"
@@ -1274,7 +1462,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 1897,
         "y": 4987,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -1318,7 +1507,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Box",
         "x": 1905,
         "y": 4985,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Search"
@@ -1341,7 +1531,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 1906,
         "y": 4984,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -1430,7 +1621,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Box",
         "x": 1862,
         "y": 4954,
-        "z": 1
+        "z": 1,
+        "spawned": true
       },
       "action": {
         "option": "Search"
@@ -1474,7 +1666,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Box",
         "x": 1905,
         "y": 4985,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Search"
@@ -1497,7 +1690,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 1906,
         "y": 4984,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -1541,7 +1735,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Box",
         "x": 1898,
         "y": 4985,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Search"
@@ -1564,7 +1759,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Train cart",
         "x": 1897,
         "y": 4987,
-        "z": 3
+        "z": 3,
+        "spawned": true
       },
       "action": {
         "option": "Ride"
@@ -1852,6 +2048,13 @@ The steps follow the player's actual state: each applies when its condition hold
     "water",
     "stout",
     "conductor",
+    "director-purple-pewter",
+    "director-yellow-fortune",
+    "director-blue-opal",
+    "director-green-gemstone",
+    "director-white-chisel",
+    "director-silver-cog",
+    "director-brown-engine",
     "director",
     "tunnel",
     "back-86",

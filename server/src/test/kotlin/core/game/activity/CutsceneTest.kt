@@ -78,8 +78,16 @@ class CutsceneTest {
             m.closeOverlay()
             m.openOverlay(core.game.component.Component(shared))
             assertEquals(closes to shown, sent(149).size to opens(), "the window stays up")
+            fun texts() = sent(171).size
+            p.packetDispatch.sendString("Level: 12", shared, 1)
+            val said = texts()
             m.close()
-            assertEquals(shown + 1, opens(), "the overlay is back as it closes")
+            assertEquals(shown + 1 to said + 1, opens() to texts(), "the overlay is back as it closes, its text with it")
+            m.closeOverlay()
+            m.openOverlay(core.game.component.Component(shared))
+            m.openComponent(bank)
+            m.close()
+            assertEquals(said + 1, texts(), "opened anew, it has none of the last one's")
         }
     }
 }

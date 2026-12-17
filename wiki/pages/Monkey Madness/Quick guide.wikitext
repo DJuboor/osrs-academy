@@ -533,9 +533,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -3062,9 +3062,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -4025,9 +4025,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -4454,9 +4454,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -4838,9 +4838,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -5222,9 +5222,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -5617,9 +5617,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -5998,9 +5998,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -6405,9 +6405,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -8763,9 +8763,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -9155,9 +9155,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {
@@ -9583,9 +9583,9 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Walk north up the path and through Marim's bamboo gate (2721,2766). As a human you are shot with poisoned arrows on the path or at the gate and wake in the jail cell (2773,2794): that is the way in. Pick the lock of the cell door.",
           "target": {
-            "name": "Inside Marim's gate",
-            "x": 2720,
-            "y": 2768,
+            "name": "Before Marim's gate",
+            "x": 2721,
+            "y": 2763,
             "z": 0
           },
           "done": {

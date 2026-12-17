@@ -11,7 +11,8 @@ The steps follow the player's actual state: each applies when its condition hold
     "notes": "Five undead high priests to fight in the crypt (levels 35 to 75; Strongbones summons skoblins). Teleports to Draynor, Falador and Dorgesh-Kaan save walking.",
     "quests": [
       "Another Slice of H.A.M",
-      "Fishing Contest"
+      "Fishing Contest",
+      "Druidic Ritual"
     ],
     "skills": {
       "Agility": 38,
@@ -26,7 +27,8 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       {
         "item": "Goblin mail",
-        "id": 288
+        "id": 288,
+        "count": 6
       },
       {
         "item": "Pestle and mortar",
@@ -277,9 +279,331 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "potion",
-      "text": "Use the pharmakos berries on a toadflax potion (unf) for a goblin potion. Pick a black mushroom by the temple stairs and grind it with a pestle and mortar beside an empty vial for black mushroom ink. Take off everything but goblin mail, then in the goblin cave drink the potion, pick a goblin, and talk to the guards: agree to the name they guess.",
+      "text": "Use the pharmakos berries on a toadflax potion (unf) for a goblin potion (Herblore 37).",
       "when": {
-        "stage": 7
+        "stage": 7,
+        "lacks": [
+          {
+            "item": "Goblin potion (4)",
+            "id": 11809
+          },
+          {
+            "item": "Goblin potion (3)",
+            "id": 11810
+          },
+          {
+            "item": "Goblin potion (2)",
+            "id": 11811
+          },
+          {
+            "item": "Goblin potion (1)",
+            "id": 11812
+          }
+        ]
+      },
+      "action": {
+        "use": "Pharmakos berries",
+        "on": "Toadflax potion(unf)"
+      },
+      "items": [
+        {
+          "item": "Pharmakos berries",
+          "id": 11807
+        },
+        {
+          "item": "Toadflax potion(unf)",
+          "id": 3002
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Goblin potion (3)",
+            "id": 11810
+          }
+        ]
+      }
+    },
+    {
+      "id": "mushroom",
+      "text": "Pick a black mushroom beside the temple stairs in the goblin cave under the Fishing Guild.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "lacks": [
+          {
+            "item": "Black mushroom",
+            "id": 4620
+          },
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          },
+          {
+            "item": "Black goblin mail",
+            "id": 9055
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/black-mushrooms",
+        "name": "Black mushrooms",
+        "x": 2583,
+        "y": 9851,
+        "z": 0
+      },
+      "action": {
+        "option": "Pick"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Black mushroom",
+            "id": 4620
+          }
+        ]
+      }
+    },
+    {
+      "id": "ink",
+      "text": "Grind the mushroom with a pestle and mortar, an empty vial in your pack, for black mushroom ink.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "has": [
+          {
+            "item": "Black mushroom",
+            "id": 4620
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          },
+          {
+            "item": "Black goblin mail",
+            "id": 9055
+          }
+        ]
+      },
+      "action": {
+        "use": "Pestle and mortar",
+        "on": "Black mushroom"
+      },
+      "items": [
+        {
+          "item": "Pestle and mortar",
+          "id": 233
+        },
+        {
+          "item": "Vial",
+          "id": 229
+        },
+        {
+          "item": "Black mushroom",
+          "id": 4620
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Black mushroom ink",
+            "id": 4622
+          }
+        ]
+      }
+    },
+    {
+      "id": "mail-black",
+      "text": "Use the ink on a goblin mail: black is the Huzamogaarb tribe's colour.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "lacks": [
+          {
+            "item": "Black goblin mail",
+            "id": 9055
+          }
+        ]
+      },
+      "action": {
+        "use": "Black mushroom ink",
+        "on": "Goblin mail"
+      },
+      "items": [
+        {
+          "item": "Black mushroom ink",
+          "id": 4622
+        },
+        {
+          "item": "Goblin mail",
+          "id": 288
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Black goblin mail",
+            "id": 9055
+          }
+        ]
+      }
+    },
+    {
+      "id": "undress",
+      "text": "Bank everything you wear: the potion works only on someone in nothing but goblin mail, and with no follower.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "varbit": {
+          "4118": 0
+        },
+        "unarmed": false,
+        "not": {
+          "area": [
+            2752,
+            4224,
+            2815,
+            4287
+          ]
+        }
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Goblin potion (3)",
+          "id": 11810
+        },
+        {
+          "item": "Goblin mail",
+          "id": 288,
+          "count": 5
+        },
+        {
+          "item": "Black goblin mail",
+          "id": 9055
+        },
+        {
+          "item": "Yellow dye",
+          "id": 1765
+        },
+        {
+          "item": "Purple dye",
+          "id": 1773
+        },
+        {
+          "item": "Orange dye",
+          "id": 1769
+        },
+        {
+          "item": "Blue dye",
+          "id": 1767
+        },
+        {
+          "item": "Coins",
+          "id": 995
+        }
+      ],
+      "expect": {
+        "unarmed": true
+      }
+    },
+    {
+      "id": "drink",
+      "text": "By the temple stairs in the goblin cave, drink the goblin potion, pick a goblin and confirm.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "varbit": {
+          "4118": 0
+        },
+        "not": {
+          "area": [
+            2752,
+            4224,
+            2815,
+            4287
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Go to the goblin guards at the temple stairs.",
+          "target": {
+            "name": "Temple stairs",
+            "x": 2581,
+            "y": 9850,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2572,
+              9840,
+              2592,
+              9855,
+              0
+            ]
+          }
+        }
+      ],
+      "action": {
+        "option": "Drink",
+        "item": "Goblin potion (3)"
+      },
+      "items": [
+        {
+          "item": "Goblin potion (3)",
+          "id": 11810
+        }
+      ],
+      "clicks": [
+        {
+          "interface": 625,
+          "component": 70
+        },
+        {
+          "interface": 625,
+          "component": 106
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "4118": 1
+        }
+      }
+    },
+    {
+      "id": "guards-in",
+      "text": "Talk to the goblin guards as a goblin and agree to the name they guess.",
+      "when": {
+        "stage": [
+          7,
+          8
+        ],
+        "not": {
+          "area": [
+            2752,
+            4224,
+            2815,
+            4287
+          ]
+        }
       },
       "target": {
         "npc": "npc/goblin-guard-talk-to",
@@ -297,12 +621,81 @@ The steps follow the player's actual state: each applies when its condition hold
         "Yes, I'm"
       ],
       "expect": {
-        "stage": 8
+        "area": [
+          2752,
+          4224,
+          2815,
+          4287
+        ]
+      }
+    },
+    {
+      "id": "wear-black",
+      "text": "Wear the black goblin mail to pass the Huzamogaarb guard into the north-east enclave.",
+      "when": {
+        "stage": 8,
+        "not": {
+          "worn": [
+            {
+              "item": "Black goblin mail",
+              "id": 9055
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Black goblin mail"
+      },
+      "items": [
+        {
+          "item": "Black goblin mail",
+          "id": 9055
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Black goblin mail",
+            "id": 9055
+          }
+        ]
+      }
+    },
+    {
+      "id": "crate",
+      "text": "Search the crate in the enclave for Oldak's sphere.",
+      "when": {
+        "stage": 8,
+        "lacks": [
+          {
+            "item": "Dorgesh-kaan sphere",
+            "id": 10972
+          }
+        ]
+      },
+      "target": {
+        "loc": "loc/crate",
+        "name": "Crate",
+        "x": 2797,
+        "y": 4278,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Dorgesh-kaan sphere",
+            "id": 10972
+          }
+        ]
       }
     },
     {
       "id": "sphere",
-      "text": "Inside the temple: dye your goblin mail black with the ink and wear it to pass the Huzamogaarb guard into the north-east enclave. Search the crate there for Oldak's sphere, then Talk-through the prison door and give Zanik the sphere.",
+      "text": "Talk through the prison door in the enclave and give Zanik the sphere.",
       "when": {
         "stage": 8
       },
@@ -321,7 +714,13 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 9
-      }
+      },
+      "items": [
+        {
+          "item": "Dorgesh-kaan sphere",
+          "id": 10972
+        }
+      ]
     },
     {
       "id": "test",
@@ -354,8 +753,963 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
+      "id": "wear-black-key",
+      "text": "Wear the black goblin mail.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Huzamogaarb key",
+            "id": 11797
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Black goblin mail",
+              "id": 9055
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Black goblin mail"
+      },
+      "items": [
+        {
+          "item": "Black goblin mail",
+          "id": 9055
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Black goblin mail",
+            "id": 9055
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-black",
+      "text": "Pickpocket the Huzamogaarb priest in the north-east enclave for his key (Thieving 45).",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Huzamogaarb key",
+            "id": 11797
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
+        "name": "Priest",
+        "x": 2795,
+        "y": 4276,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Huzamogaarb key",
+            "id": 11797
+          }
+        ]
+      },
+      "repeat": 40
+    },
+    {
+      "id": "mail-yellow",
+      "text": "Use yellow dye on a goblin mail: the Yurkolgokh tribe's colour.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Yurkolgokh key",
+            "id": 11800
+          },
+          {
+            "item": "Yellow goblin mail",
+            "id": 9056
+          }
+        ]
+      },
+      "action": {
+        "use": "Yellow dye",
+        "on": "Goblin mail"
+      },
+      "items": [
+        {
+          "item": "Yellow dye",
+          "id": 1765
+        },
+        {
+          "item": "Goblin mail",
+          "id": 288
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Yellow goblin mail",
+            "id": 9056
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-yellow-key",
+      "text": "Wear the yellow goblin mail.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Yurkolgokh key",
+            "id": 11800
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Yellow goblin mail",
+              "id": 9056
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Yellow goblin mail"
+      },
+      "items": [
+        {
+          "item": "Yellow goblin mail",
+          "id": 9056
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Yellow goblin mail",
+            "id": 9056
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-yellow",
+      "text": "Pickpocket the Yurkolgokh priest in the north-west enclave for his key (Thieving 45).",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Yurkolgokh key",
+            "id": 11800
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
+        "name": "Priest",
+        "x": 2765,
+        "y": 4268,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Yurkolgokh key",
+            "id": 11800
+          }
+        ]
+      },
+      "repeat": 40
+    },
+    {
+      "id": "mail-purple",
+      "text": "Use purple dye on a goblin mail: the Horogothgar tribe's colour.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Horogothgar key",
+            "id": 11799
+          },
+          {
+            "item": "Purple goblin mail",
+            "id": 9058
+          }
+        ]
+      },
+      "action": {
+        "use": "Purple dye",
+        "on": "Goblin mail"
+      },
+      "items": [
+        {
+          "item": "Purple dye",
+          "id": 1773
+        },
+        {
+          "item": "Goblin mail",
+          "id": 288
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Purple goblin mail",
+            "id": 9058
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-purple-key",
+      "text": "Wear the purple goblin mail.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Horogothgar key",
+            "id": 11799
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Purple goblin mail",
+              "id": 9058
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Purple goblin mail"
+      },
+      "items": [
+        {
+          "item": "Purple goblin mail",
+          "id": 9058
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Purple goblin mail",
+            "id": 9058
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-purple",
+      "text": "Pickpocket the Horogothgar priest in the south-west enclave for his key (Thieving 45).",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Horogothgar key",
+            "id": 11799
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
+        "name": "Priest",
+        "x": 2774,
+        "y": 4236,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Horogothgar key",
+            "id": 11799
+          }
+        ]
+      },
+      "repeat": 40
+    },
+    {
+      "id": "mail-orange",
+      "text": "Use orange dye on a goblin mail: the Narogoshuun tribe's colour.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Narogoshuun key",
+            "id": 11796
+          },
+          {
+            "item": "Orange goblin mail",
+            "id": 286
+          }
+        ]
+      },
+      "action": {
+        "use": "Orange dye",
+        "on": "Goblin mail"
+      },
+      "items": [
+        {
+          "item": "Orange dye",
+          "id": 1769
+        },
+        {
+          "item": "Goblin mail",
+          "id": 288
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Orange goblin mail",
+            "id": 286
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-orange-key",
+      "text": "Wear the orange goblin mail.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Narogoshuun key",
+            "id": 11796
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Orange goblin mail",
+              "id": 286
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Orange goblin mail"
+      },
+      "items": [
+        {
+          "item": "Orange goblin mail",
+          "id": 286
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Orange goblin mail",
+            "id": 286
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-orange",
+      "text": "Pickpocket the Narogoshuun priest in the south-east enclave for his key (Thieving 45).",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Narogoshuun key",
+            "id": 11796
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
+        "name": "Priest",
+        "x": 2804,
+        "y": 4246,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Narogoshuun key",
+            "id": 11796
+          }
+        ]
+      },
+      "repeat": 40
+    },
+    {
+      "id": "mail-blue",
+      "text": "Use blue dye on a goblin mail: the Ekeleshuun tribe's colour.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Ekeleshuun key",
+            "id": 11795
+          },
+          {
+            "item": "Blue goblin mail",
+            "id": 287
+          }
+        ]
+      },
+      "action": {
+        "use": "Blue dye",
+        "on": "Goblin mail"
+      },
+      "items": [
+        {
+          "item": "Blue dye",
+          "id": 1767
+        },
+        {
+          "item": "Goblin mail",
+          "id": 288
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blue goblin mail",
+            "id": 287
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-blue-key",
+      "text": "Wear the blue goblin mail.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Ekeleshuun key",
+            "id": 11795
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Blue goblin mail",
+              "id": 287
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Blue goblin mail"
+      },
+      "items": [
+        {
+          "item": "Blue goblin mail",
+          "id": 287
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Blue goblin mail",
+            "id": 287
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-blue",
+      "text": "Pickpocket the Ekeleshuun priest in the east enclave for his key (Thieving 45).",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Ekeleshuun key",
+            "id": 11795
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
+        "name": "Priest",
+        "x": 2801,
+        "y": 4260,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Ekeleshuun key",
+            "id": 11795
+          }
+        ]
+      },
+      "repeat": 40
+    },
+    {
+      "id": "aggie",
+      "text": "Ask Aggie in Draynor Village about black or white dye: a Hemenster whitefish strips the dye from goblin mail.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          },
+          {
+            "item": "White goblin mail",
+            "id": 11791
+          }
+        ],
+        "varbit": {
+          "4108": 0
+        }
+      },
+      "target": {
+        "npc": "npc/aggie",
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3261,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Can you make black or white dye?",
+        "I don't think I have all the ingredients yet."
+      ],
+      "expect": {
+        "varbit": {
+          "4108": 1
+        }
+      }
+    },
+    {
+      "id": "morris",
+      "text": "Ask Morris at the gate of the Hemenster fishing contest to let you in for a whitefish.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          },
+          {
+            "item": "White goblin mail",
+            "id": 11791
+          },
+          {
+            "item": "Whitefish",
+            "id": 11808
+          }
+        ],
+        "not": {
+          "attribute": {
+            "lotg:hemenster": true
+          }
+        }
+      },
+      "target": {
+        "npc": "npc/morris",
+        "name": "Morris",
+        "x": 2643,
+        "y": 3440,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "I need to catch a Hemenster whitefish."
+      ],
+      "items": [
+        {
+          "item": "Fishing rod",
+          "id": 307
+        },
+        {
+          "item": "Slimy eel",
+          "id": 3379
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "lotg:hemenster": true
+        }
+      }
+    },
+    {
+      "id": "whitefish",
+      "text": "Fish in the contest grounds with a fishing rod and slimy eels (Fishing 40) for a whitefish.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          },
+          {
+            "item": "White goblin mail",
+            "id": 11791
+          },
+          {
+            "item": "Whitefish",
+            "id": 11808
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/fishing-spot-lure-bait",
+        "name": "Fishing spot",
+        "x": 2637,
+        "y": 3444,
+        "z": 0
+      },
+      "action": {
+        "option": "Bait"
+      },
+      "items": [
+        {
+          "item": "Fishing rod",
+          "id": 307
+        },
+        {
+          "item": "Slimy eel",
+          "id": 3379
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Whitefish",
+            "id": 11808
+          }
+        ]
+      }
+    },
+    {
+      "id": "mail-white",
+      "text": "Take the whitefish, 5 coins and a goblin mail to Aggie.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          },
+          {
+            "item": "White goblin mail",
+            "id": 11791
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/aggie",
+        "name": "Aggie",
+        "x": 3086,
+        "y": 3261,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "What do you need to remove dye from goblin mail?",
+        "Okay remove the dye from this goblin mail please."
+      ],
+      "items": [
+        {
+          "item": "Whitefish",
+          "id": 11808
+        },
+        {
+          "item": "Goblin mail",
+          "id": 288
+        },
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 5
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "White goblin mail",
+            "id": 11791
+          }
+        ]
+      }
+    },
+    {
+      "id": "undress-again",
+      "text": "Bank everything you wear: the potion works only on someone in nothing but goblin mail, and with no follower.",
+      "when": {
+        "stage": 9,
+        "varbit": {
+          "4118": 0
+        },
+        "unarmed": false,
+        "not": {
+          "area": [
+            2752,
+            4224,
+            2815,
+            4287
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          }
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Goblin potion (2)",
+          "id": 11811
+        },
+        {
+          "item": "White goblin mail",
+          "id": 11791
+        },
+        {
+          "item": "Huzamogaarb key",
+          "id": 11797
+        },
+        {
+          "item": "Yurkolgokh key",
+          "id": 11800
+        },
+        {
+          "item": "Horogothgar key",
+          "id": 11799
+        },
+        {
+          "item": "Narogoshuun key",
+          "id": 11796
+        },
+        {
+          "item": "Ekeleshuun key",
+          "id": 11795
+        }
+      ],
+      "expect": {
+        "unarmed": true
+      }
+    },
+    {
+      "id": "drink-again",
+      "text": "By the temple stairs in the goblin cave, drink the goblin potion, pick a goblin and confirm.",
+      "when": {
+        "stage": 9,
+        "varbit": {
+          "4118": 0
+        },
+        "not": {
+          "area": [
+            2752,
+            4224,
+            2815,
+            4287
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Go to the goblin guards at the temple stairs.",
+          "target": {
+            "name": "Temple stairs",
+            "x": 2581,
+            "y": 9850,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2572,
+              9840,
+              2592,
+              9855,
+              0
+            ]
+          }
+        }
+      ],
+      "action": {
+        "option": "Drink",
+        "item": "Goblin potion (3)"
+      },
+      "items": [
+        {
+          "item": "Goblin potion (3)",
+          "id": 11810
+        }
+      ],
+      "clicks": [
+        {
+          "interface": 625,
+          "component": 70
+        },
+        {
+          "interface": 625,
+          "component": 106
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "4118": 1
+        }
+      }
+    },
+    {
+      "id": "guards-in-again",
+      "text": "Talk to the goblin guards as a goblin and agree to the name they guess.",
+      "when": {
+        "stage": 9,
+        "not": {
+          "area": [
+            2752,
+            4224,
+            2815,
+            4287
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/goblin-guard-talk-to",
+        "name": "Goblin guard",
+        "x": 2580,
+        "y": 9851,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Me want get into temple.",
+        "Yes, I'm"
+      ],
+      "expect": {
+        "area": [
+          2752,
+          4224,
+          2815,
+          4287
+        ]
+      }
+    },
+    {
+      "id": "wear-white-key",
+      "text": "Wear the white goblin mail.",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "White goblin mail",
+              "id": 11791
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "White goblin mail"
+      },
+      "items": [
+        {
+          "item": "White goblin mail",
+          "id": 11791
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "White goblin mail",
+            "id": 11791
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-white",
+      "text": "Pickpocket the Saragorgak priest in the west enclave for his key (Thieving 45).",
+      "when": {
+        "stage": 9,
+        "lacks": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          }
+        ]
+      },
+      "target": {
+        "npc": "npc/priest-off-the-main-map-exit-to-underground-below-fight-arena",
+        "name": "Priest",
+        "x": 2766,
+        "y": 4250,
+        "z": 0
+      },
+      "action": {
+        "option": "Pickpocket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Saragorgak key",
+            "id": 11798
+          }
+        ]
+      },
+      "repeat": 40
+    },
+    {
       "id": "keys",
-      "text": "Collect the six tribal keys by picking each tribal priest's pocket while wearing that tribe's colour: black (north-east), then Aggie in Draynor strips your mail white for a Hemenster whitefish and 5 coins (catch the fish with slimy eels at the Fishing Contest spots after asking Morris at the gate); white (west), yellow (north-west), purple (south-west), orange (south-east), blue (east). Open the crypt door north of the altar with all six.",
+      "text": "Open the crypt door north of the altar with all six keys.",
       "when": {
         "stage": 9
       },
@@ -372,7 +1726,33 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 10
-      }
+      },
+      "items": [
+        {
+          "item": "Huzamogaarb key",
+          "id": 11797
+        },
+        {
+          "item": "Yurkolgokh key",
+          "id": 11800
+        },
+        {
+          "item": "Horogothgar key",
+          "id": 11799
+        },
+        {
+          "item": "Narogoshuun key",
+          "id": 11796
+        },
+        {
+          "item": "Ekeleshuun key",
+          "id": 11795
+        },
+        {
+          "item": "Saragorgak key",
+          "id": 11798
+        }
+      ]
     },
     {
       "id": "priest0",
