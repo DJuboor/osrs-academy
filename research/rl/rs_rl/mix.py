@@ -334,8 +334,20 @@ class Player:
         else:
             sub.g.reset(seed)
             sub.begin()
-        if sub.args.stagger:
+        if sub.args.stagger:  # at the first update's attack speed: a change of it starts every game over
+            self.pace(sub, self.start + 1)
             sub.stagger()
+
+    def pace(self, sub: Fast, update: int) -> None:
+        """The duels' attack speed in [update], as Fast.train sets it: a change starts the fights over."""
+        if isinstance(sub, FastPvM):
+            return
+        speed = sub.g.speed
+        sub.g.at_speed(update, self.args.seed + update)
+        if sub.g.speed != speed:
+            for p in range(sub.n // 2) if sub.draw_p else []:
+                sub.assign(p)
+            sub.begin()
 
     def samples(self) -> dict[str, dict]:
         return {t: dict(sub.samples) for t, sub in self.subs.items()}
@@ -361,13 +373,7 @@ class Player:
         for t in live:
             sub = self.subs[t]
             sub.clock = {}
-            if not isinstance(sub, FastPvM):  # the duels' attack speed, as Fast.train sets it an update
-                speed = sub.g.speed
-                sub.g.at_speed(update, a.seed + update)
-                if sub.g.speed != speed:
-                    for p in range(sub.n // 2) if sub.draw_p else []:
-                        sub.assign(p)
-                    sub.begin()
+            self.pace(sub, update)
             for k in range(sub.args.steps):
                 sub.tick(k)
         out = {}
