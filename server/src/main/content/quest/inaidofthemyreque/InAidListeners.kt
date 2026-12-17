@@ -322,14 +322,16 @@ class InAidListeners : InteractionListener {
             when {
                 !hasPickaxe(player) -> sendMessage(player, "You need a pickaxe to mine this rubble.")
                 getStatLevel(player, Skills.MINING) < 15 -> sendMessage(player, "You need a Mining level of 15 to mine this rubble.")
-                getVarbit(player, InAidOfTheMyreque.VB_RUBBLE_REMOVED) + getAttribute(player, ATTR_LOOSE, 0) >= RUBBLE_LOADS ->
-                    sendMessage(player, "You have mined all the rubble that needs moving. Scoop up what's left.")
+                getVarbit(player, InAidOfTheMyreque.VB_RUBBLE_REMOVED) >= RUBBLE_LOADS -> sendMessage(player, "You have mined all the rubble that needs moving.")
                 else -> {
                     lock(player, 4)
                     animate(player, 625)
                     queueScript(player, 3, QueueStrength.SOFT) {
                         val first = getVarbit(player, InAidOfTheMyreque.VB_RUBBLE_REMOVED) == 0 && getAttribute(player, ATTR_LOOSE, 0) == 0
-                        setAttribute(player, ATTR_LOOSE, getAttribute(player, ATTR_LOOSE, 0) + 3)
+                        // a pile settles back into a heap: with all fifteen loads mined and some not yet scooped, breaking a
+                        // heap up again only uncovers those, or nothing would be left to mine or to scoop
+                        val loose = getAttribute(player, ATTR_LOOSE, 0)
+                        setAttribute(player, ATTR_LOOSE, minOf(loose + 3, RUBBLE_LOADS - getVarbit(player, InAidOfTheMyreque.VB_RUBBLE_REMOVED)))
                         val heap = node.asScenery()
                         if (getScenery(heap.location)?.id == CELLAR_RUBBLE) replaceScenery(heap, CELLAR_PILE, 100)
                         if (first) sendDialogue(player, "You manage to mine the rubble to pieces. You should be able to move what's left out of the cellar now. Though you'll need something to carry it in.")
