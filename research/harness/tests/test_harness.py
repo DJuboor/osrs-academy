@@ -605,6 +605,28 @@ def test_a_bank_that_cannot_be_reached_gives_way_to_the_next_nearest():
     assert s.pos == (50, 5, 0) and not run.problem.endswith("after it")
 
 
+def test_a_place_in_sight_the_planner_ran_out_of_search_for_is_walked_to():
+    from harness.quest import QuestRun
+
+    class Diver(FakeSession):
+        pos = (3796, 9937, 1)
+
+        def call(self, tool, /, **args):
+            if tool == "travel_to":
+                return {"result": "no_route", "reason": "the search hit its cap (400000 tiles or 3000 ms) before reaching it"}
+            if tool == "walk_to":
+                self.pos = (args["x"], args["y"], self.pos[2])
+                return {"result": "idle"}
+            return super().call(tool, **args)
+
+    s = Diver({})
+    run = QuestRun(s, Guide("X", "quest/x"), None, {})
+    run.go(3804, 9953, 1, False, steps.Plan("option"), {}, near_enough=False)
+    assert s.pos == (3804, 9953, 1)
+    run.go(3600, 9953, 1, False, steps.Plan("option"), {}, near_enough=False)  # out of sight: no blind walk
+    assert s.pos == (3804, 9953, 1)
+
+
 def test_a_first_step_with_no_tile_starts_at_its_routes_first_leg():
     h = {"step": {"target": {"name": "Cyrisus"}, "next": {"leg": 1, "target": {"name": "Ladder", "x": 2142, "y": 3944, "z": 0}}}}
     args = staging.setup_args(h, [], {})
@@ -830,6 +852,19 @@ def test_the_lines_under_a_closed_screen_are_gone_through():
     run = QuestRun(s, Guide("Dragon Slayer", "quest/dragon-slayer"), None, {})
     run.clear(steps.plan({"action": {"option": "Talk-to"}, "target": NPC}), {})
     assert s.made == ["close_interface", "dialogue_continue"]
+
+
+def test_hands_the_game_wants_free_are_freed():
+    from harness.quest import QuestRun
+
+    # Given Juna asks for both hands, Then the weapon and shield come off and the helm stays on
+    s = FakeSession({"observe": [{"equipment": [{"name": "Rune full helm", "slot": 0}, {"name": "Rune scimitar", "slot": 3}, {"name": "Rune kiteshield", "slot": 5}]}],
+                     "inventory_option": [{"result": "idle"}, {"result": "idle"}]})
+    run = QuestRun(s, Guide("Death to the Dorgeshuun", "quest/death-to-the-dorgeshuun"), None, {})
+    run.free_hands(["said: Juna | Are you ready?"])
+    assert s.made == []
+    run.free_hands(["said: Juna | You must have both hands free to carry the bowl."])
+    assert s.made == ["observe", "inventory_option", "inventory_option"] and run.sheathed == ["Rune scimitar", "Rune kiteshield"]
 
 
 def test_a_full_pack_drops_a_lobster_of_the_harness_food():

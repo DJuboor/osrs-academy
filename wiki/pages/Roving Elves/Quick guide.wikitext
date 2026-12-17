@@ -666,7 +666,10 @@ The steps follow the player's actual state: each applies when its condition hold
       "puzzle": "live-npc",
       "expect": {
         "stage": 100
-      }
+      },
+      "dialogue": [
+        "Shields are for wimps! Give me the bow!"
+      ]
     }
   ]
 }

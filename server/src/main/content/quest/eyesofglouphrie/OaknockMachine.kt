@@ -106,6 +106,15 @@ object OaknockMachine {
         return roll
     }
 
+    /** Whether every disc the player has, in the pack or the machines, is worth less than the numbers still to be met: the
+     * exchanger keeps a disc's worth, so nothing but more discs helps. */
+    fun short(player: Player): Boolean {
+        val pack = player.inventory.toArray().filterNotNull().sumOf { value(it.id) * it.amount }
+        val machines = (opDiscs(player) + exIn(player) + lockDisc(player)).sumOf { value(it) }
+        val t = targets(player)
+        return pack + machines < t.drop(1).sum() + if (EyesOfGlouphrie.stage(player) < UNLOCKED) t[0] else 0
+    }
+
     fun groupSum(discs: IntArray, group: Int) = discs.indices.filter { GROUP[it] == group }.sumOf { value(discs[it]) }
 
     fun refresh(player: Player) {
@@ -333,7 +342,7 @@ object OaknockMachine {
         val sets = have.indices.flatMap { a -> listOf(listOf(a)) + have.indices.filter { it > a }.flatMap { b -> listOf(listOf(a, b)) + have.indices.filter { it > b }.map { c -> listOf(a, b, c) } } }
             .filter { s -> s.sumOf { value(have[it]) } in want..35 }
         val give = sets.minByOrNull { s -> s.sumOf { value(have[it]) } * 4 + s.size }
-            ?: return listOf(linkedMapOf("note" to "You carry no disc worth $want and too little to exchange for one: ask Brimstail for more."))
+            ?: return listOf(linkedMapOf("note" to "You carry no disc worth $want and too little to exchange for one: ask Brimstail for more."), BRIMSTAIL)
         val out = ArrayList<Map<String, Any>>()
         out.add(linkedMapOf("note" to "You carry no disc worth $want: put discs worth ${give.sumOf { value(have[it]) }} into Oaknock's exchanger and Operate it; its offer is yours as it closes."))
         out.add(linkedMapOf("object" to "Oaknock's exchanger", "x" to 2391, "y" to 9826, "option" to "Use"))
@@ -347,6 +356,7 @@ object OaknockMachine {
         return out
     }
 
+    private val BRIMSTAIL = linkedMapOf<String, Any>("npc" to "Brimstail", "x" to 2409, "y" to 9817, "option" to "Talk-to")
     private fun click(iface: Int, component: Int, option: String) =
         linkedMapOf<String, Any>("interface" to iface, "component" to component, "option" to option)
     private fun pick(player: Player, id: Int): Map<String, Any>? {
@@ -421,7 +431,8 @@ object OaknockMachine {
             // discs left in the machine come back first: the exchanger's clicks name carried discs by slot
             if (opDiscs(player).any { isDisc(it) }) return out + click(OPERATE, OP_CANCEL, "Cancel")
             val want = missing(have, t)
-                ?: return out + linkedMapOf("note" to "Your discs cannot make those sums: use the exchanger or ask Brimstail for more discs.")
+                ?: return out + if (short(player)) listOf(linkedMapOf("note" to "Your discs are worth too little for those sums: ask Brimstail for more."),
+                    BRIMSTAIL) else exchange(player, 8, have)
             return out + exchange(player, want, have)
         }
         for (g in 0 until 3) for (d in a[g]) {

@@ -117,6 +117,21 @@ class EyesOfGlouphrieTest {
     }
 
     @Test
+    fun brimstail_owes_more_discs_to_a_player_whose_discs_cannot_cover_the_machine() {
+        TestUtils.getMockPlayer("eyes-short").use { p ->
+            stage(p, EyesOfGlouphrie.UNLOCKED)
+            p.inventory.clear()
+            core.api.setAttribute(p, EyesOfGlouphrie.ATTR_TARGETS, "15,30,7,35")
+            core.api.setAttribute(p, EyesOfGlouphrie.ATTR_EXTRA_DISCS, true) // his one set is given
+            for (v in listOf(30, 35)) p.inventory.add(Item(OaknockMachine.discsOfValue(v).first()))
+            assertTrue(EyesOfGlouphrie.owedDiscs(p), "65 of the 72 the machine asks")
+            assertEquals("Brimstail", OaknockMachine.puzzleClicks(p)!!.last()["npc"])
+            p.inventory.add(Item(OaknockMachine.discsOfValue(7).first()))
+            assertFalse(EyesOfGlouphrie.owedDiscs(p), "72 is enough: the exchanger does the rest")
+        }
+    }
+
+    @Test
     fun without_the_locks_value_the_answer_feeds_the_exchanger_discs_that_sum_to_it() {
         // round 4 stopped at the lock: the player's discs held no value of the lock's, and the answer was only a note
         TestUtils.getMockPlayer("eyes-exchange").use { p ->

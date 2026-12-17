@@ -1316,7 +1316,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
-          "text": "Enter the air altar's mysterious ruins with its talisman or tiara.",
+          "text": "Use the air talisman on the air altar's mysterious ruins (with its tiara on, Enter them).",
           "target": {
             "loc": "loc/mysterious-ruins-enter",
             "name": "Mysterious ruins",
@@ -1325,7 +1325,25 @@ The steps follow the player's actual state: each applies when its condition hold
             "z": 0
           },
           "action": {
-            "option": "Enter"
+            "use": "Air talisman"
+          },
+          "items": [
+            {
+              "item": "Air talisman",
+              "id": 1438,
+              "alt": [
+                "Air tiara"
+              ],
+              "consumed": false
+            }
+          ],
+          "done": {
+            "area": [
+              2816,
+              4800,
+              2879,
+              4863
+            ]
           }
         }
       ],
@@ -1389,7 +1407,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
-          "text": "Enter the mind altar's mysterious ruins with its talisman or tiara.",
+          "text": "Use the mind talisman on the mind altar's mysterious ruins (with its tiara on, Enter them).",
           "target": {
             "loc": "loc/mysterious-ruins-enter",
             "name": "Mysterious ruins",
@@ -1398,7 +1416,25 @@ The steps follow the player's actual state: each applies when its condition hold
             "z": 0
           },
           "action": {
-            "option": "Enter"
+            "use": "Mind talisman"
+          },
+          "items": [
+            {
+              "item": "Mind talisman",
+              "id": 1448,
+              "alt": [
+                "Mind tiara"
+              ],
+              "consumed": false
+            }
+          ],
+          "done": {
+            "area": [
+              2752,
+              4800,
+              2815,
+              4863
+            ]
           }
         }
       ],
@@ -1462,7 +1498,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
-          "text": "Enter the water altar's mysterious ruins with its talisman or tiara.",
+          "text": "Use the water talisman on the water altar's mysterious ruins (with its tiara on, Enter them).",
           "target": {
             "loc": "loc/mysterious-ruins-enter",
             "name": "Mysterious ruins",
@@ -1471,7 +1507,25 @@ The steps follow the player's actual state: each applies when its condition hold
             "z": 0
           },
           "action": {
-            "option": "Enter"
+            "use": "Water talisman"
+          },
+          "items": [
+            {
+              "item": "Water talisman",
+              "id": 1444,
+              "alt": [
+                "Water tiara"
+              ],
+              "consumed": false
+            }
+          ],
+          "done": {
+            "area": [
+              3456,
+              4800,
+              3519,
+              4863
+            ]
           }
         }
       ],
@@ -1535,7 +1589,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
-          "text": "Enter the earth altar's mysterious ruins with its talisman or tiara.",
+          "text": "Use the earth talisman on the earth altar's mysterious ruins (with its tiara on, Enter them).",
           "target": {
             "loc": "loc/mysterious-ruins-enter",
             "name": "Mysterious ruins",
@@ -1544,7 +1598,25 @@ The steps follow the player's actual state: each applies when its condition hold
             "z": 0
           },
           "action": {
-            "option": "Enter"
+            "use": "Earth talisman"
+          },
+          "items": [
+            {
+              "item": "Earth talisman",
+              "id": 1440,
+              "alt": [
+                "Earth tiara"
+              ],
+              "consumed": false
+            }
+          ],
+          "done": {
+            "area": [
+              2624,
+              4800,
+              2687,
+              4863
+            ]
           }
         }
       ],
@@ -1608,7 +1680,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
-          "text": "Enter the fire altar's mysterious ruins with its talisman or tiara.",
+          "text": "Use the fire talisman on the fire altar's mysterious ruins (with its tiara on, Enter them).",
           "target": {
             "loc": "loc/mysterious-ruins-enter",
             "name": "Mysterious ruins",
@@ -1617,7 +1689,25 @@ The steps follow the player's actual state: each applies when its condition hold
             "z": 0
           },
           "action": {
-            "option": "Enter"
+            "use": "Fire talisman"
+          },
+          "items": [
+            {
+              "item": "Fire talisman",
+              "id": 1442,
+              "alt": [
+                "Fire tiara"
+              ],
+              "consumed": false
+            }
+          ],
+          "done": {
+            "area": [
+              2560,
+              4800,
+              2623,
+              4863
+            ]
           }
         }
       ],

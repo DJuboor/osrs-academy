@@ -3744,6 +3744,41 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
+          "text": "Open the east trapdoor.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2636,
+            "y": 3663,
+            "z": 2
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "loc": {
+                  "id": 4173,
+                  "x": 2636,
+                  "y": 3663,
+                  "z": 2
+                }
+              },
+              {
+                "not": {
+                  "area": [
+                    2626,
+                    3658,
+                    2642,
+                    3668,
+                    2
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
           "text": "Open the trapdoor in the upstairs east room and climb down it into the east room.",
           "target": {
             "name": "Trapdoor",
@@ -3792,7 +3827,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "name": "Range",
+        "name": "Cooking range",
         "x": 2629,
         "y": 3663,
         "z": 2
@@ -3978,6 +4013,41 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "route": [
         {
+          "text": "Open the east trapdoor.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2636,
+            "y": 3663,
+            "z": 2
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "loc": {
+                  "id": 4173,
+                  "x": 2636,
+                  "y": 3663,
+                  "z": 2
+                }
+              },
+              {
+                "not": {
+                  "area": [
+                    2626,
+                    3658,
+                    2642,
+                    3668,
+                    2
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
           "text": "Climb down the trapdoor in the upstairs east room.",
           "target": {
             "name": "Trapdoor",
@@ -4047,6 +4117,41 @@ The steps follow the player's actual state: each applies when its condition hold
         "use": "Old red disk"
       },
       "route": [
+        {
+          "text": "Open the east trapdoor.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2636,
+            "y": 3663,
+            "z": 2
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "loc": {
+                  "id": 4173,
+                  "x": 2636,
+                  "y": 3663,
+                  "z": 2
+                }
+              },
+              {
+                "not": {
+                  "area": [
+                    2626,
+                    3658,
+                    2642,
+                    3668,
+                    2
+                  ]
+                }
+              }
+            ]
+          }
+        },
         {
           "text": "Climb down the trapdoor in the upstairs east room.",
           "target": {
@@ -4223,7 +4328,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "name": "Range",
+        "name": "Cooking range",
         "x": 2629,
         "y": 3663,
         "z": 2
@@ -4297,7 +4402,7 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "name": "Balance chest",
+        "name": "Chest",
         "x": 2632,
         "y": 3665,
         "z": 2
