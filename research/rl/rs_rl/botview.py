@@ -38,6 +38,14 @@ TASKS = {"duel-kits": "duel_macro_mixed", "jad": "caves", "duel-byok": "duel_mac
          "wilderness": "wild", "castle-wars": "castlewars", "fist-of-guthix": "fog", "stealing-creation": "stealingcreation",
          "graardor": "boss_seat_hour", "zilyana": "boss_seat_hour", "corp": "boss_seat_hour", "zuk": "inferno",
          "kalphite-king": "boss_kalphiteking", "rise-of-the-six": "boss_six", "clan-wars": "clanwars"}
+# Clan Wars by the size of a side (2009's challenge menu: ClanWarSettings.SIZES), a task each: clan-wars' rules and view, every
+# seat in a kit of the wall's four that the seed draws, so that only the number of characters changes. They are no tasks of the board's.
+SIZES = {f"clan-wars-{n}": n for n in (1, 5, 10, 20)}
+
+
+def played_in(task: str) -> str:
+    """The contract's task that [task] is played in."""
+    return TASKS["clan-wars" if task in SIZES else task]
 
 
 def contract_path() -> pathlib.Path:
@@ -89,7 +97,7 @@ class View:
         return self.entries[name]
 
     def open(self, head: str) -> list[int]:
-        """The options open on [head] this tick (0, nothing, is always among them)."""
+        """The options open on [head] this tick (the mask's; 0 is to do nothing, also where the mask shows it shut)."""
         return [int(k) for k in np.flatnonzero(self.mask[head])]
 
     def to_dict(self) -> dict[str, Any]:
@@ -103,15 +111,16 @@ class Schema:
     """A task's space from the contract: its entries and their columns, its heads and their options."""
 
     def __init__(self, task: str, contract: dict | None = None):
-        if task not in TASKS:
-            raise ValueError(f"no task {task!r}: {', '.join(TASKS)}")
+        if task not in TASKS and task not in SIZES:
+            raise ValueError(f"no task {task!r}: {', '.join([*TASKS, *SIZES])}")
         contract = contract or json.loads(contract_path().read_text())
-        entry = next(t for t in contract["tasks"] if t["name"] == TASKS[task])
+        entry = next(t for t in contract["tasks"] if t["name"] == played_in(task))
         space = contract["spaces"][entry["space"]]
         self.task, self.space, self.doc = task, entry["space"], entry["doc"]
         self.entries = [(e["name"], {c: i for i, c in enumerate(e["columns"])}, int(np.prod(e["shape"]))) for e in space["observation"]]
         self.entry_docs = {e["name"]: e.get("doc", "") for e in space["observation"]}
         self.heads = [(h["name"], int(h["n"])) for h in space["actions"]["heads"]]
+        self.head_at = {h: i for i, (h, _) in enumerate(self.heads)}
         self.actions_doc = space["actions"].get("doc", "")
         self.width = sum(n for _, _, n in self.entries)
         self.mask_width = sum(n for _, n in self.heads)
@@ -136,28 +145,24 @@ class Schema:
     def encode(self, action: Any) -> np.ndarray:
         """A bot's action as one int32 a head: a dict by head name (a head left out is 0), or a sequence in head order.
         An unknown head or an option out of range is refused (ValueError)."""
-        out = np.zeros(len(self.heads), np.int32)
-        if action is None:
-            return out
+        out = [0] * len(self.heads)
         if isinstance(action, Mapping):
-            names = [h for h, _ in self.heads]
             for k, v in action.items():
-                if k not in names:
-                    raise ValueError(f"no head {k!r}: {', '.join(names)}")
-                out[names.index(k)] = int(v)
-        else:
-            vals = [int(v) for v in action]
-            if len(vals) != len(self.heads):
-                raise ValueError(f"an action is {len(self.heads)} integers, one a head, not {len(vals)}")
-            out[:] = vals
-        for i, (h, n) in enumerate(self.heads):
-            if not 0 <= out[i] < n:
-                raise ValueError(f"{h} {out[i]}: its options are 0-{n - 1}")
-        return out
+                if k not in self.head_at:
+                    raise ValueError(f"no head {k!r}: {', '.join(self.head_at)}")
+                out[self.head_at[k]] = int(v)
+        elif action is not None:
+            out = [int(v) for v in action]
+            if len(out) != len(self.heads):
+                raise ValueError(f"an action is {len(self.heads)} integers, one a head, not {len(out)}")
+        for v, (h, n) in zip(out, self.heads):
+            if not 0 <= v < n:
+                raise ValueError(f"{h} {v}: its options are 0-{n - 1}")
+        return np.array(out, np.int32)
 
     def describe(self) -> str:
         """The space in words: each entry with its doc and columns, each head with its options' count, the actions' doc."""
-        lines = [f"# {self.task} ({TASKS[self.task]}, the {self.space} space)", "", self.doc, "", "## The view's entries"]
+        lines = [f"# {self.task} ({played_in(self.task)}, the {self.space} space)", "", self.doc, "", "## The view's entries"]
         for n, ix, _ in self.entries:
             lines += ["", f"### view.{n}", self.entry_docs[n], "", "columns: " + ", ".join(ix)]
         lines += ["", "## The action's heads", ", ".join(f"{h} (0-{n - 1})" for h, n in self.heads), "", self.actions_doc]
@@ -214,6 +219,19 @@ def seated(bot: Any, place: Mapping[str, Any]) -> Any:
     for k in ("seat", "loadout", "gold", "levels"):
         setattr(bot, k, place.get(k, 0 if k == "seat" else None))
     return bot
+
+
+def asked(bot: type, question: str, *args: Any) -> Any:
+    """A Bot's answer to [question] (its team, ...) before any fight, None where it has no such method: asked of a copy of
+    its file made for the question, so that what a file keeps across its Bots (the count its seats find their side by)
+    is as the fights expect it, and called on the class, as a Bot may keep a `team` of its own on self."""
+    mod = sys.modules.get(bot.__module__)
+    if mod is not None and getattr(mod, "Bot", None) is bot and getattr(mod, "__file__", None):
+        try:
+            bot = load_bot(mod.__file__)
+        finally:
+            sys.modules[mod.__name__] = mod
+    return getattr(bot, question)(bot(), *args) if hasattr(bot, question) else None
 
 
 def play_ladder(bot: Any, world: Any, character: str, task: str = "duel-kits", max_steps: int = 3000) -> dict:

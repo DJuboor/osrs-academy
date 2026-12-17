@@ -1,6 +1,9 @@
 """duel-byok's kits: a kit is sealed in its bracket and checked as the Ladder checks one; a bad kit is no kit."""
+import json
 import pathlib
 import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -48,6 +51,13 @@ def test_every_bracket_has_an_anchor_team_within_it(task):
     for gold, levels in byok.BRACKETS[task]:
         team = byok.anchor(task, gold, levels)
         assert len(team) == seats and byok.refused(task, team, gold, levels, seats) is None
+
+
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
+def test_a_tasks_instruction_states_its_brackets(task):
+    words = " ".join((BENCH / task / "instruction.md").read_text().split())
+    for gold, levels in byok.BRACKETS[task]:
+        assert (f"{gold:,} coins and a total level of {levels:,}" if gold else f"a total level of {levels:,}") in words, (gold, levels)
 
 
 def test_a_teams_budget_is_the_sides_whole():
@@ -103,6 +113,12 @@ def test_a_budget_in_coins_buys_what_the_exchange_prices_and_the_kit_table_wears
             byok.check(byok.in_bracket(dagger, "main"), byok.BUDGETS[budget])
     # And unlimited takes any equippable item
     assert byok.seal_kit(byok.text(dagger), "unlimited", "main") is not None
+
+
+def test_no_coins_buy_what_a_minigame_makes_in_its_own_arena():
+    # Stealing Creation's clay gear: no level asked, high bonuses, a few coins by alchemy
+    made = [i for i, v in byok.items().items() if "(class " in v["name"] or v["name"].startswith(("Sacred clay", "Volatile clay"))]
+    assert len(made) >= 95 and not any(byok.budgeted(i) for i in made)
 
 
 @kernel
@@ -165,3 +181,45 @@ def test_a_curses_kit_is_taken_where_its_bracket_reaches_its_curses():
         byok.check(byok.in_bracket(byok.parse(byok.text({**k, "boosts": [26], "curses": True})), "main"), None)
     with pytest.raises(byok.KitError, match="curses=1"):  # nor Turmoil a standard prayer
         byok.check(byok.in_bracket(byok.parse(byok.text({**k, "boosts": [48]})), "main"), None)
+
+
+# every id a kit may hold, twelve to a kit, carried by a fighter that dies at once: argv its task and its opponent, the ids on stdin
+EVERY_ITEM = """
+import json, sys
+from rs_rl import byok, grade as g
+task, ids = sys.argv[1], json.load(sys.stdin)
+text = lambda items, food=(385, 0), more="", kind="", ammo=(0, 0): (
+    f"stats=99,99,99,10,99,99,99;sets={ammo[0] if ammo[0] else ''};items={','.join(map(str, items))};food={food[0]}x{food[1]};combo=3144x0;pots=0,0,0,0,0,0;"
+    f"boosts=;eagle=0;mystic=0;smite=0;ammo={ammo[0]}x{ammo[1]};runes=0;book=modern;quests=" + (f";more_runes={more}" if more else "") + (f";familiar={kind}" if kind else ""))
+runes = sorted({r for r, _ in byok.RUNES + byok.VENGE_RUNES})
+carried = [text(ids[i:i + 12]) for i in range(0, len(ids), 12)]
+carried += [text((), (f, 4), more=",".join(f"{r}x50" for r in runes)) for f in byok.HEALS[:4]] + [text((), kind=k) for k in g.FAMILIARS.get(task, ())]
+carried += [text((385,), ammo=(i, 9)) for i in ids if byok.items()[i]["slot"] == 13]
+carried += [text((), kind="").replace("pots=0,0,0,0,0,0", "pots=1,1,1,1,1,1").replace("combo=3144x0", "combo=3144x2")]
+fighter = ("stats=99,99,99,99,99,99,99;sets=4151,11724,11726,6570,6585,7462,11732,6737;items=;food=385x8;combo=3144x4;pots=1,1,2,0,2,2;boosts=26;"
+           "eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=" + ",".join(byok.QUESTS))
+class Still(g.Player):
+    def act(self, rows, new, obs, masks, tick):
+        return g.np.zeros((len(rows), self.heads), g.np.int32)
+from rs_rl.botview import load_bot, schema_of
+still = Still(); still.name, still.heads = "still", len(schema_of(task).heads)
+foe = g.Local("foe", load_bot(sys.argv[2]), schema_of(task))
+side = g.ARENAS[task].team
+carried += carried[:-len(carried) % side]
+rows = g.match(task, [(still, foe)], {"task": task, "master": 5, "kits": [[x for a in carried[i:i + side] for x in (a, fighter)] for i in range(0, len(carried), side)]}, 4, side=0)
+print("lost", sum(r["result"] == "loss" for r in rows), "of", len(rows))
+"""
+
+
+@kernel
+@pytest.mark.parametrize("task", ("duel-byok", "bounty-hunter", "wilderness", "clan-wars"))
+def test_every_item_a_kit_may_hold_can_be_carried_and_lost(task):
+    # Given every id the rules let a kit hold (a kernel that meets one it has no value for ends the whole process)
+    ids = sorted(byok.items())
+    # When a side carries them all, twelve to a fighter that stands still with 10 hitpoints, against the task's baseline
+    r = subprocess.run([sys.executable, "-c", EVERY_ITEM, task, str(BENCH / task / "tests" / "panel" / "baseline.py")],
+                       input=json.dumps(ids), text=True, capture_output=True, cwd=CRATE.parent)
+    # Then every fight is played out, and they die carrying it
+    assert r.returncode == 0, r.stderr[-600:]
+    _, lost, _, games = r.stdout.split()
+    assert int(lost) > 0.9 * int(games), r.stdout

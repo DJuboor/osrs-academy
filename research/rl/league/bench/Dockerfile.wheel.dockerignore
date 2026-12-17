@@ -9,5 +9,6 @@
 !kernel/tests/golden
 !league/bench/pyproject.toml
 !league/bench/LICENSE
+!league/bench/package.txt
 !league/bench/*/environment/practice/opponents
 **/__pycache__

@@ -228,6 +228,10 @@ def test_a_session_on_another_fingerprint_is_shown_stale_and_never_ranked(tmp_pa
     found = lb.sessions(tmp_path, {"graardor": "f" * 64})
     assert [s["job"] for s in found[("m/now@high", "graardor")]] == ["a", "d"]
     assert [s["job"] for s in found[("m/now@high (stale 00000000)", "graardor")]] == ["e"]
+    # And one whose older fingerprint the task accepts counts as a session on it
+    (tmp_path / "accepted.json").write_text(json.dumps({"graardor": ["0" * 64]}))
+    found = lb.sessions(tmp_path, {"graardor": "f" * 64}, lb.accepted(tmp_path))
+    assert [s["job"] for s in found[("m/now@high", "graardor")]] == ["a", "d", "e"] and not found[("m/old@high", "graardor")][0]["stale"]
 
 
 def bench_copy(tmp_path: pathlib.Path) -> pathlib.Path:
@@ -281,10 +285,10 @@ def test_the_board_says_the_benchs_version_and_the_kernels_fingerprint(tmp_path)
     shutil.copytree(src / "kernel" / "src", rl / "kernel" / "src")
     bench = rl / "league" / "bench"
     first = lb.versions(bench)
-    assert first["bench"] == "0.2.0" and len(first["kernel"]) == 64
+    assert first["bench"] == "0.3.0" and len(first["kernel"]) == 64
     # When the kernel's source changes, its fingerprint moves and the Bench's version holds
     (rl / "kernel" / "src" / "lib.rs").write_text((rl / "kernel" / "src" / "lib.rs").read_text() + "\n")
-    assert lb.versions(bench)["kernel"] != first["kernel"] and lb.versions(bench)["bench"] == "0.2.0"
+    assert lb.versions(bench)["kernel"] != first["kernel"] and lb.versions(bench)["bench"] == "0.3.0"
 
 
 def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_play_0(tmp_path, monkeypatch):
@@ -294,7 +298,7 @@ def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_
     played = []
 
     class Policy(g.Player):
-        def __init__(self, name, checkpoint, task, device, cap):
+        def __init__(self, name, checkpoint, task, device, cap, rosters=None):
             self.name, self.failed = name, "does not play zuk" if task == "zuk" else None
 
     def play_panel(task, panel, seeds, threads, kits=None):

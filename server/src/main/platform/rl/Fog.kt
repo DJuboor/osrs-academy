@@ -25,7 +25,8 @@ import kotlin.math.max
  * Each side's kit is drawn as duel_macro_mixed draws one (Duel.draw: the pure, the tribrid, the NH tribrid, the main,
  * levels and tier varied) and made legal as the game's passage makes it: no food, potions or runes; the game's five
  * bandages, 1,000 elemental and 300 catalytic runes and its tele-orb instead. A round is [ROUND_TICKS] ticks (2009's ten
- * minutes at 0.6 s, whatever this world's tick) and a stall [STALL_TICKS]; both sides run.
+ * minutes at 0.6 s, whatever this world's tick) and runs its full time unless the hunted dies or its stone is full: the
+ * lobby's rule that a stalled round ends early (FogMatch.stallCheck) is off here, as a side with a lead could wait it out; both sides run.
  *
  * Heads: duel_macro's fight (attack: a style with its whole set and its prayer; melee: the set or a special; mage: ice
  * or blood barrage, paid in the game's runes), the overhead, a move (two tiles one of eight ways, or to the Fist, the
@@ -36,7 +37,6 @@ import kotlin.math.max
 object Fog {
     const val SPACE = "fog"
     const val ROUND_TICKS = 1000
-    const val STALL_TICKS = 300
     /** Where a pair stands before its match takes it into the arena: the lobby, side by side (no zone of the game's acts there). */
     val LOBBY = Location(1700, 5600, 0)
     private const val PAY = 1000.0
@@ -76,11 +76,11 @@ object Fog {
     private val sides = java.util.WeakHashMap<Episodes.Episode, Side>()
     fun side(e: Episodes.Episode): Side? = sides[e]
 
-    /** Starts a pair's match (game thread, both fixtures on): the engine's own, its round and stall in 2009's ticks. */
+    /** Starts a pair's match (game thread, both fixtures on): the engine's own, its round in 2009's ticks and no stall. */
     fun start(a: Player, b: Player, ea: Episodes.Episode, eb: Episodes.Episode) {
         ready()
         for (p in listOf(a, b)) { FogMatch.of(p)?.let { if (it.phase != FogMatch.Phase.OVER) it.finish(null) }; p.settings.setRunToggled(true) }
-        val m = FogMatch(a, b, ROUND_TICKS, STALL_TICKS)
+        val m = FogMatch(a, b, ROUND_TICKS, Int.MAX_VALUE)
         m.start()
         sides[ea] = Side(m); sides[eb] = Side(m)
     }
@@ -141,7 +141,8 @@ object Fog {
                 "house, ticks before a house takes it again / ${FogRules.HOUSE_COOLDOWN}, a house would take it now, where it stands from the Fist / 48, " +
                 "its distance from the Fist / 48, dx and dy to the nearest house's nearest barrier and to the nearest dispenser / 48"),
         Entry("events", listOf("damage_dealt", "damage_taken", "gained", "their_gained"),
-            "the step's damage dealt and taken / 50, charges this side and the opponent gathered / 28"))
+            "the step's damage dealt and taken / 50, charges this side and the opponent gathered / 28"),
+        Entry(BuildView.ENTRY, BuildView.COLUMNS, BuildView.DOC))
     val PRIVILEGED = Entry("privileged", listOf("hitpoints_exact", "opp_hitpoints_exact", "opp_dx", "opp_dy"),
         "for a critic only: both sides' hitpoints / 1000, where the opponent is (in a house too) / 48")
     val HEADS = linkedMapOf("attack" to 4, "melee" to 6, "mage" to 3, "prayer" to 5, "move" to 12, "fog" to 8)
@@ -170,7 +171,6 @@ object Fog {
 
     private fun cheb(a: Location, b: Location) = max(abs(a.x - b.x), abs(a.y - b.y))
     private fun b(v: Boolean) = if (v) 1.0 else 0.0
-    private fun has(p: Player, id: Int) = p.equipment.containsItem(Item(id)) || p.inventory.containsItem(Item(id))
     private fun twoHanded(id: Int) = Duel.def(id).getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false) == true
     fun stoneWorn(p: Player) = p.equipment[3]?.id?.let { it in FoG.STONES } == true
     fun stoneCarried(p: Player) = FoG.STONES.any { p.inventory.containsItem(Item(it)) }
@@ -195,16 +195,18 @@ object Fog {
         return minOf(if (e == 0) Int.MAX_VALUE else ne / e, if (c == 0) Int.MAX_VALUE else nc / c).coerceAtMost(999)
     }
 
+    /** Ice (k 0) or blood barrage (k 1) for [p] now, where it has the book, the level and the runes; else null. */
+    private fun payable(p: Player, k: Int) = (SpellBookManager.SpellBook.ANCIENT.getSpell(Duel.SPELLS[k]) as? core.game.node.entity.combat.spell.CombatSpell)
+        ?.takeIf { p.spellBookManager.spellBook == SpellBookManager.SpellBook.ANCIENT.interfaceId && p.skills.getLevel(Skills.MAGIC) >= it.level && casts(p, k) > 0 }
+
     private fun castable(p: Player, o: Player, k: Int): Boolean {
-        val spell = SpellBookManager.SpellBook.ANCIENT.getSpell(Duel.SPELLS[k]) ?: return false
-        return p.spellBookManager.spellBook == SpellBookManager.SpellBook.ANCIENT.interfaceId && p.skills.getLevel(Skills.MAGIC) >= spell.level &&
-            casts(p, k) > 0 && p.getAttribute("magic-delay", 0) <= GameWorld.ticks && p.getAttribute("magic:delay", -1) <= GameWorld.ticks &&
+        return payable(p, k) != null && p.getAttribute("magic-delay", 0) <= GameWorld.ticks && p.getAttribute("magic:delay", -1) <= GameWorld.ticks &&
             p.location.withinDistance(o.location, 10)
     }
 
     private fun meleeOk(p: Player, b: Duel.Build, k: Int): Boolean {
         val set = DuelMacro.loadout(b, 3, k) ?: return false
-        if (!set.all { has(p, it) }) return false
+        if (!DuelMacro.holds(p, set)) return false
         if (k == 1) return true
         val w = DuelMacro.SPECS[k - 2]
         if (p.settings.specialEnergy < (Duel.SPECIALS[w] ?: Int.MAX_VALUE)) return false
@@ -224,7 +226,7 @@ object Fog {
         val free = Duel.frozen(p) == 0
         val melee = listOf(1) + (1..5).map { i(fight && meleeOk(p, b, it)) }
         val mage = listOf(1) + (0..1).map { i(fight && DuelMacro.styleSet(b, 1) != null && castable(p, o!!, it)) }
-        val ranged = fight && DuelMacro.loadout(b, 2)?.all { has(p, it) } == true
+        val ranged = fight && DuelMacro.loadout(b, 2)?.let { DuelMacro.holds(p, it) } == true
         val attack = listOf(1, i(mage.drop(1).any { it == 1 }), i(ranged), i(melee.drop(1).any { it == 1 }))
         val pts = p.skills.prayerPoints > 0; val level = p.skills.getStaticLevel(Skills.PRAYER)
         val prayer = listOf(1) + OVERHEADS.map { i(live && pts && level >= it.level) } + i(live)
@@ -300,8 +302,8 @@ object Fog {
         when {
             attack == 1 -> if (castable(p, o, spell - 1))
                 a.send(Packet.ComponentPlayerAction(p, o.index, SpellBookManager.SpellBook.ANCIENT.interfaceId, Duel.SPELLS[spell - 1]))
-            attack > 1 && wielded -> e.side?.reattack = true
-            attack > 1 && !fighting -> p.attack(o)
+            attack > 1 && e.side?.respec == true -> e.side?.reattack = true // a special waits for its bar (DuelMacro.act's)
+            attack > 1 && (wielded || !fighting) -> a.send(Packet.PlayerAttack(p, o))
         }
         return if (did.isEmpty()) "noop" else did.joinToString(", ")
     }
@@ -335,7 +337,11 @@ object Fog {
             b(m.inHouse(p)), m.houseCooldown(p) / FogRules.HOUSE_COOLDOWN.toDouble(), b(play && hunted && houseOpen(m, p)),
             (p.location.x - FoG.FIST.x) / 48.0, (p.location.y - FoG.FIST.y) / 48.0, FoG.distance(p.location) / 48.0,
             (house.x - p.location.x) / 48.0, (house.y - p.location.y) / 48.0, (disp.x - p.location.x) / 48.0, (disp.y - p.location.y) / 48.0)
-        val obs = linkedMapOf("self" to self, "opponent" to opp, "game" to game, "events" to ev.toList())
+        val b = e.build!!
+        val spells = if (DuelMacro.styleSet(b, 1) == null) emptyList() else (0..1).map { payable(p, it) }
+        val styles = DuelMacro.styles(p, o.takeIf { seen }, b, spells.firstOrNull { it != null }?.let { it.getMaximumImpact(p, p, core.game.node.entity.combat.BattleState(p, p)) })
+        val obs = linkedMapOf("self" to self, "opponent" to opp, "game" to game, "events" to ev.toList(),
+            BuildView.ENTRY to BuildView.of(p, styles, spells.firstOrNull() != null, false))
         val priv = listOf(p.skills.lifepoints / 1000.0, o.skills.lifepoints / 1000.0, (o.location.x - p.location.x) / 48.0, (o.location.y - p.location.y) / 48.0)
         return linkedMapOf("obs" to obs, "mask" to masks(p, e), "privileged" to priv)
     }
@@ -343,7 +349,7 @@ object Fog {
     fun begin(e: Episodes.Episode, p: Player): Map<String, Any?> {
         val s = sides[e] ?: return waiting()
         s.mine = s.match.charges(p); s.theirs = s.match.charges(s.match.opponent(p)); s.since = GameWorld.ticks
-        return arrays(e, p, DoubleArray(OBS.last().n))
+        return arrays(e, p, DoubleArray(4)) // no step behind it: nothing dealt, taken or gathered
     }
 
     /** A step's result (game thread): the charges gathered on both sides, the match's end, the next observation. */

@@ -193,7 +193,7 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
 PVP, SEEDS = "every bot and a hidden panel", "same seeds as every bot"
 TASK_GROUPS = (
     ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "1v1, both sides in one kit", "win rate", (False, "a draw counts half"), PVP),
-                  ("duel-byok", "Free-kit Duel Arena", "kit under 1M, 10M or unlimited; pure, zerker or main",
+                  ("duel-byok", "Free-kit Duel Arena", "1v1, each side in its own kit",
                    "win rate", (False, "a draw counts half"), PVP),
                   ("fight-pit", "Fight Pit", "placement, four in the pit", "win rate: the longer-lasting of each two",
                    (True, "placement among four"), "three at a time from " + PVP),
@@ -1427,11 +1427,27 @@ def task_meta() -> dict[str, tuple]:
     return {t[0]: t for _, ts in TASK_GROUPS for t in ts}
 
 
-def task_tip(key: str) -> str:
-    """A task's hover card: its name, what it asks, how it is measured, whether it gives partial credit and who it plays
-    against."""
+def budget_lines(key: str, board: dict) -> list[tuple[str, str]]:
+    """What a side chooses its fighters from, as the [board]'s own tasks have it (its "budgets"): the total level and the cash
+    stack of each bracket, the side's characters with them where it has more than one; the duel that gives the kit says so.
+    Nothing on a board whose tasks give every kit."""
+    if not (budgets := board.get("budgets")):
+        return []
+    if key == "duel-kits":
+        return [("Kit", "given, the same for both")]
+    if not (b := budgets.get(key)):
+        return []
+    side = f" for {b['seats']}" if b["seats"] > 1 else ""
+    short = lambda xs, f: " / ".join(map(f, xs)) + side  # noqa: E731
+    gold, levels = zip(*b["brackets"])
+    return [("Total level", short(levels, lambda v: f"{v:,}"))] + ([("Cash stack", short(gold, gp))] if any(gold) else [])
+
+
+def task_tip(key: str, board: dict) -> str:
+    """A task's hover card: its name, what it asks, the budget its side is bought from ([board]'s), how it is measured,
+    whether it gives partial credit and who it plays against."""
     e, (_, name, what, measured, (partial, how), against) = html.escape, task_meta()[key]
-    return tip(e(name), e(what[:1].upper() + what[1:]), ("Measured", e(measured)), ("Partial credit", f'{"✓" if partial else "✗"} {e(how)}'),
+    return tip(e(name), e(what[:1].upper() + what[1:]), *budget_lines(key, board), ("Measured", e(measured)), ("Partial credit", f'{"✓" if partial else "✗"} {e(how)}'),
                ("Against", e(against)))
 
 
@@ -1452,7 +1468,7 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or [t for t in order if t not in trading]
     fights, trades = [t for t in tasks if t not in trading], [t for t in tasks if t in trading]
     meta = task_meta()
-    head = lambda ts: "".join(f'<th scope="col" data-sort data-tip>{task_tip(t)}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
+    head = lambda ts: "".join(f'<th scope="col" data-sort data-tip>{task_tip(t, board)}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
                               if t in meta else f'<th scope="col" data-sort>{e(t)}</th>' for t in ts)
     cols = {t: [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
     means = [r["headline"] for r in rows]
@@ -1640,13 +1656,13 @@ def replays_link(world: int, key: str) -> str:
     return f'/map?{urlencode({"world": world, "replays": "bench", "task": key})}'
 
 
-def task_cards(world: int) -> str:
+def task_cards(world: int, board: dict) -> str:
     """The tasks as icon cards in their groups, each with its hover card, a fight's with a link to its replays on the map
     (a trading task plays in the market's port: no replay), six a row on a desktop, two on a phone."""
     e, trading = html.escape, trading_tasks()
     play = lambda key, name: "" if key in trading else f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays"></a>'  # noqa: E731
     short = {"duel-kits": "Fixed-kit Duel", "duel-byok": "Free-kit Duel"}  # a card's one line; the hover card has the full name
-    card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="24" height="22">'
+    card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key, board)}<img src="/sprite/task/{e(key)}.png" alt="" width="24" height="22">'
                                         f'<b>{e(short.get(key, name))}</b><span class="dim">{e(what)}</span>{play(key, name)}</li>')
     # a row a group: its name in the left column, its cards in the six columns beside it, so every row lines up
     cells = []
@@ -1936,7 +1952,7 @@ class Handler(BaseHTTPRequestHandler):
                 "bench.results": results_table(board, bench_rows(board), "No sessions yet.") if name == "bench" else "",
                 "bench.usage": usage_table(board) if name == "bench" else "",
                 "bench.charts": chart_data(board) if name == "bench" else "",
-                "bench.tasks": task_cards(s.default_world()) if name == "bench" else "",
+                "bench.tasks": task_cards(s.default_world(), board) if name == "bench" else "",
                 "bench.traces": trace_panel(board, q.get("trace", ""), q.get("task", ""), s.default_world(), s.bench_fights()) if name == "bench" else "",
                 "repo.clone": html.escape(s.links.get("repo") or f"https://github.com/<owner>/{s.repo}"), "repo.name": html.escape(s.repo)}
         who = self.signed_in()

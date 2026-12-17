@@ -351,7 +351,13 @@ object Sc {
         "slot 0 on: there is one, on the other team, " +
         "the focus, dx, dy, distance / 64, hitpoints, weapon style and class, armour / 15, in a base, in fog, attacking this player, dying, clay " +
         "carried / 28, has a familiar", PLAYERS)
-    private val OBS = listOf(SELF, ARENA, OTHERS)
+    private val MATE = PlayerBuilds.MATE + listOf("combat_level", "overhead_melee", "overhead_missiles", "overhead_magic")
+    internal val BUILDS = PlayerBuilds.entry("players", (0 until SLOTS).flatMap { k -> MATE.map { "p${k}_$it" } }, mates = true,
+        more = "Here a teammate's styles are those of the melee weapon, or the bow and arrows, it wears or carries and of a standard spell it has the level and runes for. " +
+            "combat_level: an enemy's combat level / 126; overhead_melee, overhead_missiles, overhead_magic: the protection prayer over an enemy's head. ")
+    private val BUILD = Duel.Entry(BuildView.ENTRY, BuildView.COLUMNS.size, BuildView.DOC + ". Here the gear is what it wears now and magic the best standard spell " +
+        "its runes and level pay for; nothing freezes or heals another player", BuildView.COLUMNS)
+    private val OBS = listOf(SELF, ARENA, OTHERS, BUILDS, BUILD)
     internal val PRIV = Duel.Entry("privileged", 2, "for a critic only: the clay each team carries / 50, this player's team first")
     val HEADS = linkedMapOf("go" to 24, "act" to SUMMON + 5, "make" to 27, "fight" to 3, "target" to 1 + SLOTS, "prayer" to 5)
     /** what make 1..26 shapes */
@@ -409,6 +415,12 @@ object Sc {
     private fun styleCols(p: Player): List<Double> {
         val w = weapon(p)?.first
         return listOf(b(w == Kind.SCIMITAR || w == Kind.WARHAMMER || w == Kind.DAGGER), b(w == Kind.BOW), b(w == Kind.STAFF))
+    }
+    /** The styles [p] could attack in with what it wears and carries: a melee weapon, a bow with arrows, a standard spell its runes and level pay for. */
+    private fun styles(p: Player): List<Boolean> {
+        fun has(k: Kind) = weapon(p)?.first == k || count(p, k) > 0
+        val quiver = p.equipment[EquipmentContainer.SLOT_ARROWS]?.let { Kind.of(it.id)?.first } == Kind.ARROWS
+        return listOf(has(Kind.SCIMITAR) || has(Kind.WARHAMMER) || has(Kind.DAGGER), has(Kind.BOW) && (quiver || count(p, Kind.ARROWS) > 0), castable(p) != null)
     }
     private fun armour(p: Player) = p.equipment.toArray().filterNotNull().sumOf { item -> Kind.of(item.id)?.takeIf { it.first in ARMOUR }?.second ?: 0 }
     /** A team's score: its seats' scores in the game (StealingCreationGame.teamScore while it runs, kept after). */
@@ -630,6 +642,7 @@ object Sc {
         val h = HEADS.keys.toList()
         fun head(n: String) = act.getOrElse(h.indexOf(n)) { 0 }
         val did = ArrayList<String>()
+        var wore = false
         val t = head("target")
         val j = if (t in 1..SLOTS) nearest(r, i).getOrNull(t - 1) ?: -1 else -1
         if (j >= 0 && r.team(j) != r.team(i)) r.players[j].takeIf { inGame(r, it) && !dying(it) }?.let { if (Duel.partner(p) !== it) Duel.refocus(p, ds, it, r.eps[j].build!!); did.add("focus $j") }
@@ -645,7 +658,7 @@ object Sc {
             4 -> food(p)?.let { if (Duel.click(a, p, listOf(it.id), "Eat")) did.add("eat") }
             5 -> potion(p)?.let { if (Duel.click(a, p, listOf(it.id), "Drink")) did.add("drink") }
             6 -> grounds(r, p).firstOrNull { it.location == p.location }?.let { PickupHandler.take(p, it); did.add("take") }
-            7 -> for (item in better(p)) if (Duel.click(a, p, listOf(item.id), "Wield", "Wear")) did.add("wear ${item.id}")
+            7 -> for (item in better(p)) if (Duel.click(a, p, listOf(item.id), "Wield", "Wear")) { wore = true; did.add("wear ${item.id}") }
             8 -> atField(r, i)?.let { f -> core.game.interaction.InteractionListeners.get(f.id, core.game.interaction.IntType.SCENERY.ordinal, "pass-through")?.invoke(p, f); did.add("pass") }
             9 -> if (besideTable(r, i) != null && game.teamAt(p.location) == r.team(i)) { game.deposit(p, mode = StealingCreationGame.Deposit.CLAY); did.add("deposit clay") }
             10 -> if (besideTable(r, i) != null && game.teamAt(p.location) == r.team(i)) { game.deposit(p, mode = StealingCreationGame.Deposit.TOOLS); did.add("deposit tools") }
@@ -703,7 +716,7 @@ object Sc {
         }
         val fighting = o != null && attacking(p, o)
         when (head("fight")) {
-            1 -> if (o != null && attackable(r, p, o) && !fighting) { p.attack(o); did.add("attack") }
+            1 -> if (o != null && attackable(r, p, o) && (wore || !fighting)) { a.send(Packet.PlayerAttack(p, o)); did.add("attack") } // behind the wields that clear it
             2 -> if (o != null && attackable(r, p, o)) castable(p)?.let { k -> a.send(Packet.ComponentPlayerAction(p, o.index, SpellBookManager.SpellBook.MODERN.interfaceId, MODERN[k])); did.add("cast ${MODERN[k]}") }
         }
         return if (did.isEmpty()) "noop" else did.joinToString(", ")
@@ -769,8 +782,23 @@ object Sc {
                 o.skills.lifepoints.toDouble() / max(1, o.skills.maximumLifepoints)) + styleCols(o) + listOf((weapon(o)?.second ?: 0) / 5.0, armour(o) / 15.0,
                 b(game.teamAt(o.location) != null), b(game.inFog(o.location)), b(attacking(o, p)), b(dying(o)), carried(o) / 28.0, b(familiar(o) != null))
         }
+        val builds = (0 until SLOTS).flatMap { k ->
+            val j = near.getOrNull(k)
+            val o = j?.let { r.players[it] }
+            if (j == null || o == null) List(MATE.size) { 0.0 }
+            else if (r.team(j) == team) PlayerBuilds.mate(o, styles(o)) + List(4) { 0.0 }
+            else PlayerBuilds.shown(o) + List(PlayerBuilds.MATE.size - PlayerBuilds.SHOWN.size) { 0.0 } + o.properties.currentCombatLevel / 126.0 + Duel.PROTECT.map { b(o.prayer.get(it)) }
+        }
+        // what it wears and the spell it could cast, against its focus in view, else the nearest of the other team in view
+        val foe = f?.takeIf { inGame(r, it) && !dying(it) && sees(p, it) } ?: near.firstOrNull { r.team(it) != team && !dying(r.players[it]) }?.let { r.players[it] }
+        val none = 0.0 to 0
+        val spell = castable(p)?.let { k -> (SpellBookManager.SpellBook.MODERN.getSpell(MODERN[k]) as core.game.node.entity.combat.spell.CombatSpell).getMaximumImpact(p, p, core.game.node.entity.combat.BattleState(p, p)) }
+        val own = if (foe == null) List(3) { none } else listOf(
+            if (w == null || w.first == Kind.BOW) none else DuelMacro.asWorn(p, foe, 0),
+            if (w?.first == Kind.BOW) DuelMacro.asWorn(p, foe, 1) else none,
+            if (spell == null) none else DuelMacro.asWorn(p, foe, 2, spell))
         val teamClay = { t: Team -> r.players.filter { game.teamOf(it) == t }.sumOf { carried(it) } / 50.0 }
-        return linkedMapOf("obs" to mapOf(SELF.name to g, ARENA.name to sites, OTHERS.name to slots), "mask" to masks(r, i),
+        return linkedMapOf("obs" to mapOf(SELF.name to g, ARENA.name to sites, OTHERS.name to slots, BUILDS.name to builds, BUILD.name to BuildView.of(p, own, freeze = false, heal = false)), "mask" to masks(r, i),
             "privileged" to listOf(teamClay(team), teamClay(if (team == Team.BLUE) Team.RED else Team.BLUE)))
     }
 

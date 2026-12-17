@@ -142,11 +142,19 @@ def tokens(trial: pathlib.Path, agent: str, ran: dict) -> dict:
     return got
 
 
-def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[tuple[str, str], list[dict]]:
+def accepted(bench: pathlib.Path) -> dict[str, list[str]]:
+    """accepted.json beside the tasks: the fingerprints of sessions that still stand on a task as it is now, because what
+    changed since asks nothing else of a bot (its interface and rules the same): their bots are played again, on the
+    task's present panel, kernel and seeds."""
+    f = bench / "accepted.json"
+    return json.loads(f.read_text()) if f.is_file() else {}
+
+
+def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None, also: dict[str, list[str]] | None = None) -> dict[tuple[str, str], list[dict]]:
     """Each (row, task)'s finished trials, oldest first: each its row's name, model, effort and agent, its bot.py and
     its tokens. A trial whose agent never ran (its environment never came up: no agent result) is no session. With the
-    tasks' [current] fingerprints, a session run on another (or before fingerprints were kept) is stale: a row of its
-    own (its name marked stale), shown but never ranked."""
+    tasks' [current] fingerprints, a session run on another that is none of the task's [also] (accepted), or before
+    fingerprints were kept, is stale: a row of its own (its name marked stale), shown but never ranked."""
     found: dict[tuple[str, str], list[dict]] = {}
     for result in sorted(jobs.glob("*/*/result.json"), key=lambda p: (p.stat().st_mtime, str(p))):
         r = json.loads(result.read_text())
@@ -161,7 +169,7 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None) -> dict[
         name = (model or agent) + (f"@{effort}" if effort else "")
         mark = trial.parent / FINGERPRINT
         fp = json.loads(mark.read_text())["fingerprint"] if mark.is_file() else None
-        stale = current is not None and r["task_name"] in current and fp != current[r["task_name"]]
+        stale = current is not None and r["task_name"] in current and fp != current[r["task_name"]] and fp not in (also or {}).get(r["task_name"], [])
         if stale:
             name += f" (stale {fp[:8]})" if fp else " (stale)"
         ctx = r["agent_result"]
@@ -380,7 +388,7 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
     every = bench_tasks()
     refit = [t for t in every if (only is None or t in only) and (seeds_dir / f"{t}.json").exists()]
     current = current if current is not None else {t: fingerprint(t, tasks_dir) for t in refit}
-    found = sessions(jobs, current)
+    found = sessions(jobs, current, accepted(tasks_dir))
     models_path = tasks_dir / "models.json"
     prices = json.loads(models_path.read_text())["models"] if models_path.exists() else {}
     refs = json.loads(reference.read_text()) if reference and reference.exists() else {}
@@ -410,7 +418,14 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
             rank += 1
             row["rank"] = rank
     return {"benchmark": "academy-league", "season": 1, **versions(tasks_dir), "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
-            "tasks": names, "seeds_sha256": seeds_hash, "releases": released(tasks_dir), "rows": ordered}
+            "tasks": names, "budgets": budgets(names), "seeds_sha256": seeds_hash, "releases": released(tasks_dir), "rows": ordered}
+
+
+def budgets(tasks: list[str]) -> dict[str, dict]:
+    """What a side chooses its fighters from in each of [tasks] that lets it (rs_rl.byok.BRACKETS), for the page's cards:
+    its characters, and each bracket's cash stack and total level."""
+    from .byok import BRACKETS
+    return {t: {"seats": g.ARENAS[t].team, "brackets": [list(b) for b in BRACKETS[t]]} for t in tasks if t in BRACKETS}
 
 
 def released(bench: pathlib.Path) -> dict[str, str]:

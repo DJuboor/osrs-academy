@@ -161,16 +161,18 @@ object ClanWarsRl {
         "player's focus, its dx, dy and distance / ${SPAN.toInt()}, hitpoints fraction, protect from melee, missiles, magic on, its weapon's style " +
         "(melee, ranged, magic), attacking this player, attacking this player's focus, in its death, frozen, combat level / 126, the players in view " +
         "attacking it / $SIDE", CW_COLS)
+    private val MATE = PlayerBuilds.MATE + "can_freeze"
+    internal val PLAYERS = PlayerBuilds.entry("clanwars", (0 until FOES).flatMap { k -> PlayerBuilds.SHOWN.map { "foe${k}_$it" } } +
+        (0 until ALLIES).flatMap { k -> MATE.map { "ally${k}_$it" } }, mates = true, more = "can_freeze: a clanmate could cast a freeze now (the spell, its level and runes). ")
     val HEADS = linkedMapOf("attack" to 4, "melee" to 6, "mage" to 3, "potion" to 7, "food" to 2, "karambwan" to 2, "prayer" to 5, "walk" to 12, "target" to 1 + FOES)
-    private val OBS get() = DuelMacro.observation() + ENTRY
+    private val OBS get() = DuelMacro.observation() + ENTRY + PLAYERS + DuelMacro.BUILD
     val sizes: Pair<Int, Int> get() = (OBS.sumOf { it.n } + Duel.PRIVILEGED.n) to HEADS.values.sum()
     private val DIRS = listOf(0 to 2, 2 to 2, 2 to 0, 2 to -2, 0 to -2, -2 to -2, -2 to 0, -2 to 2)
 
     fun contract(): Map<String, Any?> {
         val macro = DuelMacro.contract()
-        @Suppress("UNCHECKED_CAST") val obs = (macro["observation"] as List<Map<String, Any?>>).filter { it["name"] != DuelMacro.VENGE.name && it["name"] != DuelMacro.CLICKS.name && it["name"] != DuelMacro.GEAR.name }
         return linkedMapOf(
-            "observation" to obs + linkedMapOf("name" to ENTRY.name, "shape" to listOf(ENTRY.n), "id_columns" to emptyList<Int>(), "partial" to true, "doc" to ENTRY.doc, "columns" to ENTRY.columns),
+            "observation" to DuelMacro.rows(OBS),
             "privileged" to macro["privileged"],
             "actions" to linkedMapOf("heads" to HEADS.map { (k, n) -> linkedMapOf("name" to k, "n" to n) },
                 "dependencies" to DuelMacro.DEPENDENCIES.filterKeys { it != "farcast" && it != "move" }.mapValues { (h, opts) -> opts.filterKeys { it < HEADS[h]!! }.entries.associate { (k, req) -> k.toString() to req.mapValues { (_, l) -> l.map { listOf(it.first, it.second) } } } },
@@ -294,13 +296,16 @@ object ClanWarsRl {
             if (seen) mine.count { it != me && inView(it) && attacking(w.players[it], f) } / SIDE.toDouble() else 0.0)
         val foes = nearest(w, me, 1 - s, FOES); val allies = nearest(w, me, s, ALLIES)
         val slots = (0 until FOES).flatMap { slot(w, foes.getOrNull(it), p, f) } + (0 until ALLIES).flatMap { slot(w, allies.getOrNull(it), p, f) }
-        val obs = LinkedHashMap(DuelMacro.observe(p, ds, e, stepTicks) - DuelMacro.VENGE.name - DuelMacro.CLICKS.name - DuelMacro.GEAR.name)
+        val obs = DuelMacro.observe0(p, ds, e, stepTicks)
         if (!seen) { // the focus out of this player's view: its opponent and fight entries and what it ate, drank and switched read as none
             obs["opponent"] = List(obs["opponent"]!!.size) { 0.0 }
             obs["fight"] = List(obs["fight"]!!.size) { 0.0 }
             obs["events"] = obs["events"]!!.mapIndexed { k, x -> if (k in 2..4) 0.0 else x }
         }
         obs[ENTRY.name] = g + slots
+        obs[PLAYERS.name] = (0 until FOES).flatMap { k -> foes.getOrNull(k)?.let { PlayerBuilds.shown(w.players[it]) } ?: List(PlayerBuilds.SHOWN.size) { 0.0 } } +
+            (0 until ALLIES).flatMap { k -> allies.getOrNull(k)?.let { DuelMacro.mate(w.players[it], w.eps[it].build!!) } ?: List(MATE.size) { 0.0 } }
+        obs[DuelMacro.BUILD.name] = DuelMacro.build(p, ds, f.takeIf { seen })
         return linkedMapOf("obs" to obs, "mask" to masks(w, p, ds), "privileged" to Duel.privileged(p, ds))
     }
 
@@ -333,6 +338,7 @@ object ClanWarsRl {
         val w = wars[e]
         if (p == null || w == null || ds == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
         update(w)
+        Duel.watch(p, ds, dealt, taken)
         val i = w.seat(p); val s = side(i)
         val winner = w.war.winner
         var reward = 0.0

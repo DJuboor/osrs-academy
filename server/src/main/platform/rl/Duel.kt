@@ -405,7 +405,7 @@ object Duel {
         val boosts = ints("boosts").map { PrayerType.values()[it] }
         val book = f.getValue("book")
         val curses = f["curses"] == "1"
-        Build("drawn", stats, sets, food, foods, combo, combos, pots(*ints("pots").toIntArray()), boosts,
+        Build(DRAWN, stats, sets, food, foods, combo, combos, pots(*ints("pots").toIntArray()), boosts,
             quests = f["quests"]?.split(',')?.filter { it.isNotEmpty() } ?: emptyList(), spellbook = book, steps = true, ammo = pair("ammo").takeIf { it.first > 0 },
             runes = (if (f["runes"] == "1") TRIBRID.runes else emptyList()) + (if (book == "lunar") VENGE_RUNES else emptyList()) +
                 (f["more_runes"]?.split(',')?.map { r -> r.split('x').let { it[0].toInt() to it[1].toInt() } } ?: emptyList()), arenaRules = TRIBRID.arenaRules,
@@ -566,6 +566,13 @@ object Duel {
     fun anchor(p: Player): Location =
         if (p.getAttribute(ROAM, false) || p.getExtension<Any?>(content.minigame.duel.DuelSession::class.java) != null) p.location else p.getAttribute(AT, ANCHOR)
 
+    /** The name of a [loadout]'s build. */
+    private const val DRAWN = "drawn"
+    private const val HELD = "rl:duel-held"
+    /** Whether [p] fights in a loadout written out ([loadout]): its levels are the ones the text names to the fight's end, no
+     *  experience raising them (Skills.addExperience); its boosts and drains are as any side's. */
+    @JvmStatic fun holdsLevels(p: Player) = p.getAttribute(HELD, false)
+
     private const val HITS = "rl:duel-hits"
 
     /** A hit on [e] (0: a miss) as the impact handler takes it: kept for its side's next step when [e] is in a duel. */
@@ -618,7 +625,7 @@ object Duel {
     @JvmStatic fun swung(e: Entity, v: Entity?, state: core.game.node.entity.combat.BattleState) {
         if (e !is Player || v !is Player || partner(e) !== v) return
         val sw = e.getAttribute<Swing?>(SWING, null)?.takeIf { it.tick == GameWorld.ticks } ?: return
-        sw.damage = state.totalDamage; sw.max = maxOf(0, state.maximumHit)
+        sw.damage = state.totalDamage; sw.max = state.spell?.getMaximumImpact(e, v, state) ?: maxOf(0, state.maximumHit) // a spell's most is its own: the magic swing puts it on no state of the attacker's
     }
 
     /** The damage of [p]'s hits on its way to its partner, still to land. */
@@ -692,7 +699,8 @@ object Duel {
         var oppSwing: Swing? = null; var since = GameWorld.ticks
         /** the tick the step before the last ended on: the last step's swings went out from it ([watch]) */
         var last = 0
-        /** Attack again once this tick's wield has gone through (the engine's item click clears the attack). */
+        /** Attack once this tick's clicks have gone through: after a wield or a step in [act] (the engine's item click clears
+         *  the attack), in duel_macro after the wield of a special, whose bar goes on first. */
         var reattack = false
         /** Forced engagement (env_reset's `engage`, [masks]): while its attack is due this side must attack, and its steps
          *  stay inside the fight zone as duel_mixed's do. */
@@ -737,6 +745,7 @@ object Duel {
         p.setAttribute(PARTNER, o)
         p.setAttribute(AT, at)
         if (roam) p.setAttribute(ROAM, true) else p.removeAttribute(ROAM)
+        if (b.name == DRAWN) p.setAttribute(HELD, true) else p.removeAttribute(HELD)
         for (k in listOf(DEAD, HITS, SWING, INCOMING, LOG)) p.removeAttribute(k)
         return Side(b, food(p, b), p.skills.prayerPoints, allDoses(p, b), ob).also {
             it.lastOpp = snap(o, ob); it.oppFood = count(o, ob.food); it.oppCombo = count(o, ob.combo); it.oppDoses = allDoses(o, ob)
@@ -794,8 +803,10 @@ object Duel {
         }
     }
 
-    /** Counts what the step showed of the opponent: food eaten, potions drunk, a weapon changed, an attack begun. */
-    fun watch(p: Player, s: Side) {
+    /** [p]'s step's end, once its partner is settled: counts the damage it [dealt] and has [taken] in the step and over the
+     *  fight, and what the step showed of the opponent: food eaten, potions drunk, a weapon changed, an attack begun. */
+    fun watch(p: Player, s: Side, dealt: Int, taken: Int) {
+        s.dealt = dealt; s.taken = taken; s.dealtTotal += dealt; s.takenTotal += taken
         val o = partner(p) ?: return
         s.oppSwing = o.getAttribute<Swing?>(SWING, null)?.takeIf { it.tick >= s.since }; s.last = s.since; s.since = GameWorld.ticks
         val now = snap(o, s.opp); val was = s.lastOpp
@@ -911,7 +922,7 @@ object Duel {
         "mask" to HEADS.mapValues { (_, n) -> List(n) { if (it == 0) 1 else 0 } })
 
     /** [o] (a challenger, not the environment's) fought [p]: it is put back as it was before (no partner, no record). */
-    fun release(o: Player?) { o ?: return; for (k in listOf(PARTNER, DEAD, HITS, SWING, INCOMING, LOG, ROAM)) o.removeAttribute(k) }
+    fun release(o: Player?) { o ?: return; for (k in listOf(PARTNER, DEAD, HITS, SWING, INCOMING, LOG, ROAM, HELD)) o.removeAttribute(k) }
 
     /** [challenger] takes on the champion [p]: it is marked as [p]'s partner so its hits and its death are seen. */
     fun challenger(challenger: Player, p: Player) { challenger.setAttribute(PARTNER, p); for (k in listOf(DEAD, HITS, SWING, INCOMING, LOG)) challenger.removeAttribute(k) }
@@ -986,23 +997,30 @@ object Duel {
      *  in range. */
     internal fun castableSpell(p: Player, o: Player, book: SpellBookManager.SpellBook, id: Int): Boolean {
         val spell = book.getSpell(id) as? core.game.node.entity.combat.spell.CombatSpell ?: return false
-        return p.spellBookManager.spellBook == book.interfaceId && p.skills.getLevel(Skills.MAGIC) >= spell.levelRequirement() &&
-            content.skill.magic.SpellUtils.hasRunes(p, spell.castRunes) == null &&
-            (spell !is content.skill.magic.BindSpell || p.getAttribute("entangleDelay", 0) <= GameWorld.ticks) &&
+        return payable(p, book, spell) && (spell !is content.skill.magic.BindSpell || p.getAttribute("entangleDelay", 0) <= GameWorld.ticks) &&
             p.getAttribute("magic-delay", 0) <= GameWorld.ticks && p.getAttribute("magic:delay", -1) <= GameWorld.ticks &&
             p.location.withinDistance(o.location, 10)
     }
 
+    /** Whether [p] has [book]'s [spell]'s book open, its level and its runes or the staff for them. */
+    internal fun payable(p: Player, book: SpellBookManager.SpellBook, spell: core.game.node.entity.combat.spell.CombatSpell) =
+        p.spellBookManager.spellBook == book.interfaceId && p.skills.getLevel(Skills.MAGIC) >= spell.levelRequirement() &&
+            content.skill.magic.SpellUtils.hasRunes(p, spell.castRunes) == null
+
+    /** The cast head's spell [k] for [p] now, where it has the book, the level and the runes; else null. */
+    internal fun payable(p: Player, k: Int): core.game.node.entity.combat.spell.CombatSpell? =
+        (SpellBookManager.SpellBook.ANCIENT.getSpell(SPELLS[k]) as? core.game.node.entity.combat.spell.CombatSpell)
+            ?.takeIf { ancient(p) && p.skills.getLevel(Skills.MAGIC) >= it.level && casts(p, k) > 0 }
+
     /** Whether [p]'s cast of spell [k] on [o] would go out now: the book, the level, the runes, the spell clock, in range. */
     internal fun castable(p: Player, o: Player, k: Int): Boolean {
-        val spell = SpellBookManager.SpellBook.ANCIENT.getSpell(SPELLS[k]) ?: return false
-        return ancient(p) && p.skills.getLevel(Skills.MAGIC) >= spell.level && casts(p, k) > 0 &&
+        return payable(p, k) != null &&
             p.getAttribute("magic-delay", 0) <= GameWorld.ticks && p.getAttribute("magic:delay", -1) <= GameWorld.ticks &&
             p.location.withinDistance(o.location, 10)
     }
 
     /**
-     * The step's end for [p]'s side, after its ticks: the attack a wield cleared starts again ([Side.reattack]) and a
+     * The step's end for [p]'s side, after its ticks: the attack kept for it starts ([Side.reattack]) and a
      * special's bar goes on ([Side.respec]; a granite maul's lands at once). On the game thread, for every side of a step
      * before any side's outcome is read: a kill here, read after one side's outcome, ended its partner alone.
      */
@@ -1074,8 +1092,8 @@ object Duel {
     internal fun canEat(p: Player) = p.clocks[Clocks.NEXT_CONSUME] < GameWorld.ticks && p.clocks[Clocks.NEXT_EAT] < GameWorld.ticks
     internal fun canCombo(p: Player) = p.clocks[Clocks.NEXT_CONSUME] < GameWorld.ticks
     internal fun canDrink(p: Player) = p.clocks[Clocks.NEXT_CONSUME] < GameWorld.ticks && p.clocks[Clocks.NEXT_DRINK] < GameWorld.ticks
-    private fun hasSet(p: Player, set: List<Int>) = set.all { p.equipment.containsItem(Item(it)) || p.inventory.containsItem(Item(it)) }
-    private fun wearing(p: Player, set: List<Int>) = set.all { p.equipment.containsItem(Item(it)) }
+    /** Whether [p] wears every piece of [set] it still has ([DuelMacro.holds]: a ring of recoil may have shattered). */
+    private fun wearing(p: Player, set: List<Int>) = set.all { p.equipment.containsItem(Item(it)) || it == Items.RING_OF_RECOIL_2550 && !p.inventory.containsItem(Item(it)) }
 
     /** What the special attacks of the builds' weapons cost (the engine keeps each inside its handler). */
     internal val SPECIALS = mapOf(Items.DRAGON_DAGGERP_PLUS_PLUS_5698 to 25, Items.ABYSSAL_WHIP_4151 to 50, Items.GRANITE_MAUL_4153 to 50,
@@ -1126,7 +1144,7 @@ object Duel {
         return linkedMapOf(
             "attack" to listOf(1, i(alive && !(pc.isAttacking && pc.getVictim() === o))),
             "spec" to listOf(1, i(alive && !p.settings.isSpecialToggled && p.settings.specialEnergy >= specCost(p, bd))),
-            "gear" to listOf(1) + (0 until 4).map { k -> bd.sets.getOrNull(k)?.let { i(alive && hasSet(p, it) && !wearing(p, it)) } ?: 0 },
+            "gear" to listOf(1) + (0 until 4).map { k -> bd.sets.getOrNull(k)?.let { i(alive && DuelMacro.holds(p, it) && !wearing(p, it)) } ?: 0 },
             "eat" to listOf(1, i(alive && count(p, bd.food) > 0 && canEat(p)), i(alive && count(p, bd.combo) > 0 && canCombo(p)),
                 i(alive && count(p, bd.food) > 0 && count(p, bd.combo) > 0 && canEat(p))),
             "drink" to listOf(1) + (0 until 6).map { k -> bd.potions.getOrNull(k)?.let { i(alive && doses(p, it.first) > 0 && canDrink(p)) } ?: 0 },

@@ -133,6 +133,7 @@ object PacketProcessor {
             is Packet.NpcAction -> processNpcAction(pkt)
             is Packet.SceneryAction -> processSceneryAction(pkt)
             is Packet.PlayerAction -> processPlayerAction(pkt)
+            is Packet.PlayerAttack -> pkt.player.attack(pkt.other) // academy: AttackOptionPlugin's handler
             is Packet.GroundItemAction -> processGroundItemAction(pkt)
             is Packet.UseWithNpc,
             is Packet.UseWithItem,

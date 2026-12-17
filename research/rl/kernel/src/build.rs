@@ -1,10 +1,14 @@
 //! The `build` entry, the last of every task's view (platform.rl.BuildView, its columns and words): the player's own build
 //! in one block, laid out alike in every task, so one network reads any account the same way. Each task measures its
-//! styles with its own fight's rolls and lays them here.
+//! styles with its own fight's rolls and lays them here. And the `player_builds` entry of the games with more players in view
+//! (platform.rl.PlayerBuilds): a short row for each slot of the task's own list of them.
 
 /// BuildView.COLUMNS: the seven levels in a loadout text's order (data::ATT..MAG), each style's hit chance and max hit,
 /// whether the player can freeze, whether it can heal another player.
 pub const COLS: usize = 15;
+/// Where the block's styles are, and whether the player can heal another.
+pub const STYLES: std::ops::Range<usize> = 7..13;
+pub const HEAL: usize = 14;
 
 /// The block: `levels` the untouched levels (no potion, no drain); `styles` melee, ranged and magic, each the hit chance
 /// (0-1) and the max hit in hitpoints of the gear the player would attack with in that style, against the one it attacks,
@@ -20,6 +24,16 @@ pub fn block(levels: &[i32; 7], styles: [(f64, i32); 3], freeze: bool, heal: boo
     }
     (out[13], out[14]) = (freeze as u8 as f32, heal as u8 as f32);
     out
+}
+
+/// PlayerBuilds' columns a slot: the styles (melee, ranged, magic) alone for a list of opponents (the Fight Pit's), and with a
+/// teammate's seven levels behind them.
+pub const SHOWN: usize = 3;
+pub const MATE: usize = SHOWN + 7;
+
+/// A teammate's columns: the styles it could attack in, its untouched levels / 99.
+pub fn mate(styles: [bool; 3], levels: &[i32; 7]) -> [f32; MATE] {
+    std::array::from_fn(|k| if k < SHOWN { styles[k] as u8 as f32 } else { (levels[k - SHOWN] as f64 / 99.0) as f32 })
 }
 
 /// What each task reads its styles with, the duels' own numbers (DuelMacro.ownSets: no stance, no set effect). A hit chance

@@ -45,6 +45,7 @@ import sys
 import gymnasium as gym
 import numpy as np
 
+from . import meter
 from .env import _next_step, for_task, load_contract, spaces
 
 CRATE = pathlib.Path(__file__).resolve().parents[1] / "kernel"
@@ -88,6 +89,39 @@ def stale(lib: pathlib.Path, crate: pathlib.Path = CRATE) -> bool:
     """Whether [crate]'s sources changed after [lib] was built from them."""
     built = lib.stat().st_mtime
     return any(f.stat().st_mtime > built for f in [crate / "Cargo.toml", crate / "Cargo.lock", *(crate / "src").rglob("*.rs")] if f.exists())
+
+
+class Counted(gym.vector.VectorEnv):
+    """A kernel env whose games the session's meter counts (rs_rl.meter), where there is one."""
+
+    def _room(self) -> int:
+        """The agents that share a game."""
+        args = getattr(self, "reset_args", None) or {}
+        return max(1, int(getattr(self, "seats", 0) or args.get("room") or (2 if isinstance(self, KernelDuelEnv | KernelFogEnv | KernelBountyEnv) else 1)))
+
+    def __init_subclass__(cls, **kw):
+        super().__init_subclass__(**kw)
+        if not meter.on():
+            return
+        own = cls.__dict__
+        if "reset" in own:
+            def reset(self, *, seed=None, options=None, _plain=own["reset"]):
+                meter.begin(self.agents // self._room())
+                return _plain(self, seed=seed, options=options)
+            cls.reset = reset
+        if "tick" in own:
+            def tick(self, acts, _plain=own["tick"]):
+                room = self._room()
+                if again := int((acts.reshape(self.agents // room, -1) < 0).any(1).sum()):  # ended games start over in place
+                    meter.begin(again)
+                _plain(self, acts)
+                meter.count(float((self.term | self.trunc).astype(bool).sum()) / room, self.agents // room)
+            cls.tick = tick
+        if "close_extras" in own:
+            def close_extras(self, _plain=own["close_extras"], **kwargs):
+                _plain(self, **kwargs)
+                meter.count(0, 0, True)
+            cls.close_extras = close_extras
 
 
 def load() -> ctypes.CDLL:
@@ -206,6 +240,13 @@ def seat_loadouts(lib: ctypes.CDLL, prefix: str, k, kits: list | None, seats: in
                 raise ValueError(f"kits[{a}] is no loadout: {kit}")
 
 
+def rune_saving(lib: ctypes.CDLL, prefix: str, k, share: float | None) -> None:
+    """reset_args' rune_saving in a minigame's kernel (a duel's is made with it): the share of casts that use no runes."""
+    if share:
+        lib.rtd_rune_saving.argtypes = [ctypes.c_int32, ctypes.c_void_p, ctypes.c_double]
+        lib.rtd_rune_saving(DUEL_KINDS[prefix], k, float(share))
+
+
 def seat_pool(lib: ctypes.CDLL, prefix: str, k, pool: list | None, seed: int) -> None:
     """reset_args' pool: the loadouts every game draws its seats' from, each game from a generator of its own (a kit the
     env fixes stays fixed). A list of entries, or of brackets, each a list of entries, one drawn a game for all its seats; an entry is one
@@ -233,7 +274,7 @@ def pool_drawn(env) -> np.ndarray:
     return out
 
 
-class KernelDuelEnv(gym.vector.VectorEnv):
+class KernelDuelEnv(Counted):
     """`agents` duellists in pairs (0-1, 2-3, ...) in the kernel: RsSharedVectorEnv over one world's set, without the
     world. reset(seed) starts every pair from the seed (each pair its own generators, as env_reset's rolls gives a
     world's pairs); a pair whose fight ended starts over at its next step, its row there the new fight's first."""
@@ -372,14 +413,15 @@ class KernelDuelEnv(gym.vector.VectorEnv):
 
 # ---- Fist of Guthix (the fog task: rl/kernel/src/duel/fog.rs) ----
 
-FOG_OBS = (("self", 20), ("opponent", 13), ("game", 20), ("events", 4))  # platform.rl.Fog.OBS
+BUILD = 15  # BuildView's columns, the last entry of every space on the duel's fight
+FOG_OBS = (("self", 20), ("opponent", 13), ("game", 20), ("events", 4), ("build", BUILD))  # platform.rl.Fog.OBS
 FOG_PRIV = 4
 FOG_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("prayer", 5), ("move", 12), ("fog", 8))  # Fog.HEADS
 # fog's drills (duel::Cfg.fog_drill): each round's hunted starts with the stone worn, in hand, beside a dispenser, or as the game starts it
 FOG_DRILLS = ("match", "worn", "hand", "dispenser")
 
 
-class KernelFogEnv(gym.vector.VectorEnv):
+class KernelFogEnv(Counted):
     """`agents` Fist of Guthix players in pairs (0-1, 2-3, ...) in the kernel: the fog task's matches (two rounds,
     hunter and hunted) without the world. reset(seed) starts every match from the seed (each pair its own generators,
     as env_reset's rolls); a pair whose match ended starts its next at its next step. Kits drawn as duel_macro_mixed's
@@ -439,6 +481,7 @@ class KernelFogEnv(gym.vector.VectorEnv):
         self.lib.rsf_drill(self.k, FOG_DRILLS.index(drill) if isinstance(drill, str) else int(drill))
         seat_loadouts(self.lib, "rsf", self.k, self.kits, 2)
         seat_pool(self.lib, "rsf", self.k, self.reset_args.get("pool"), seed)
+        rune_saving(self.lib, "rsf", self.k, self.reset_args.get("rune_saving"))
         self.lib.rsf_reset(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -471,12 +514,12 @@ class KernelFogEnv(gym.vector.VectorEnv):
 
 # ---- Bounty Hunter (the bounty task: rl/kernel/src/duel/bounty.rs) ----
 
-BOUNTY_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("bounty", 23))  # DuelMacro's entries, then Bounty.BOUNTY
+BOUNTY_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("bounty", 23), ("build", BUILD))  # DuelMacro's entries, then Bounty.BOUNTY
 BOUNTY_PRIV = 21
 BOUNTY_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("bounty", 4))  # Bounty.HEADS
 
 
-class KernelBountyEnv(gym.vector.VectorEnv):
+class KernelBountyEnv(Counted):
     """`agents` Bounty Hunter players in pairs (0-1, 2-3, ...) in the kernel: the bounty task's episodes (a 1v1 in the
     crater the pair's levels pick, targets set by the task, a death's loss priced, the exit portals) without the world.
     reset(seed) starts every pair from the seed (each pair its own generators, as env_reset's rolls); a pair whose episode
@@ -548,6 +591,7 @@ class KernelBountyEnv(gym.vector.VectorEnv):
             self._fn("drill")(self.k, WILD_DRILLS.index(drill))
         seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, 2)
         seat_pool(self.lib, self.PREFIX, self.k, self.reset_args.get("pool"), seed)
+        rune_saving(self.lib, self.PREFIX, self.k, self.reset_args.get("rune_saving"))
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -567,7 +611,7 @@ class KernelBountyEnv(gym.vector.VectorEnv):
                 "exited": i[:, 4] > 0, "lost": i[:, 5].astype(np.int64), "loot": i[:, 13].astype(np.int64), "opp_exited": i[:, 14] > 0,
                 "steps": i[:, 11].astype(np.int64), "return": self.returned.copy(), "dealt": i[:, 0].astype(np.int64), "taken": i[:, 1].astype(np.int64)}
         if self.TASK == "wild":
-            info["logged_out"] = i[:, 15] > 0
+            info["logged_out"], info["below_reach"] = i[:, 15] > 0, i[:, 16] > 0
         return obs, self.rew.astype(np.float32), term, trunc, info
 
     def tick(self, acts: np.ndarray) -> None:
@@ -582,7 +626,7 @@ class KernelBountyEnv(gym.vector.VectorEnv):
 
 # ---- the Wilderness (the wild task, R32: rl/kernel/src/duel/wild.rs) ----
 
-WILD_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("wild", 25))  # DuelMacro's entries, then Wild.WILD
+WILD_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("wild", 25), ("build", BUILD))  # DuelMacro's entries, then Wild.WILD
 WILD_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("wild", 7))  # Wild.HEADS
 WILD_DRILLS = ("match", "catch", "escape")  # Wild.DRILLS (R35): reset_args' drill
 
@@ -593,7 +637,8 @@ class KernelWildEnv(KernelBountyEnv):
     teleports to level 20 and 30, Teleblock, the log out 10 s after the side was last attacked; a death's loss priced).
     As KernelBountyEnv otherwise: the pay is the run's unless reset_args' run_pay is False (a death +-(1 + the share of
     the loser's carried value it lost), an escape -1 to the side that left and 0 to the side left, the budget 0); info's
-    exited is an escape (a teleport or a log out), logged_out the log out. reset_args' drill (R35, WILD_DRILLS): every
+    exited is an escape (a teleport or a log out), logged_out the log out; below_reach says the side stands under the lowest
+    Wilderness level at which the two can attack each other (their combat levels' difference), where neither can. reset_args' drill (R35, WILD_DRILLS): every
     episode from that drill's start (catch: side 1 a runner on 40% of its hitpoints; escape: side 1 a PvMer, its hunter
     on the standard book where it can Teleblock; both at level 21 or deeper, side 1 just attacked), side 1's escape then
     paid 0 to it and -1 to side 0."""
@@ -604,7 +649,8 @@ class KernelWildEnv(KernelBountyEnv):
 # ---- the TzHaar Fight Pit (the pit task, R21: rl/kernel/src/duel/pit.rs) ----
 
 PIT_SLOTS = 7  # Pit.SLOTS: the most other players a round has
-PIT_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("pit", 8 + 18 * PIT_SLOTS))  # DuelMacro's entries, then Pit.PIT
+PIT_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("pit", 8 + 18 * PIT_SLOTS),
+           ("player_builds", 3 * PIT_SLOTS), ("build", BUILD))  # DuelMacro's entries, then Pit.PIT
 PIT_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("target", 1 + PIT_SLOTS))  # Pit.HEADS
 
 
@@ -635,6 +681,7 @@ class KernelPitEnv(KernelBountyEnv):
         self.k = self._fn("new")(self.agents // self.seats, self.seats, seed, kits.ctypes.data_as(ctypes.c_void_p), float(self.reset_args.get("attack_speed", 1.0)), self.threads)
         seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, self.seats)
         seat_pool(self.lib, self.PREFIX, self.k, self.reset_args.get("pool"), seed)
+        rune_saving(self.lib, self.PREFIX, self.k, self.reset_args.get("rune_saving"))
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -661,7 +708,8 @@ class KernelPitEnv(KernelBountyEnv):
 
 CW_SLOTS = 49  # Castle.SLOTS: every other seat of the largest game, those the seat sees filling them
 CW_MAX = 50  # Castle.MAX: CastleWarsGame has no cap of its own, so 25 a team
-CW_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("castlewars", 68 + 19 * CW_SLOTS))  # DuelMacro's entries, then Castle.CW
+CW_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("castlewars", 68 + 19 * CW_SLOTS),
+          ("player_builds", 12 * CW_SLOTS), ("build", BUILD))  # DuelMacro's entries, then Castle.CW
 CW_ROLES = ("runner", "freezer", "ranger", "defender", "tunneler", "catapult", "support")  # Castle.ROLES (R21): the role token's order
 CW_DRILLS = ("match", "carry", "freeze", "stairs", "collapse", "home", "field", "take", "raid", "go")  # castlewars::DRILLS (R21): reset_args' drill
 CW_TALLY = ("captures", "took", "kills", "deaths", "freezes", "barricades", "barricades_destroyed", "collapse_kills", "rocks", "doors_broken",
@@ -748,6 +796,7 @@ class KernelCastleWarsEnv(KernelPitEnv):
                 self._fn("drill")(h, CW_DRILLS.index(drill))
             seat_loadouts(self.lib, self.PREFIX, h, self.kits and self.kits[a0:a0 + m], n)
             seat_pool(self.lib, self.PREFIX, h, self.reset_args.get("pool"), seed + 7919 * k)
+            rune_saving(self.lib, self.PREFIX, h, self.reset_args.get("rune_saving"))
             self._fn("reset")(h, *self._out_at(a0, m))
         self.k = self.handles[0]
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
@@ -796,7 +845,8 @@ class KernelCastleWarsEnv(KernelPitEnv):
 
 CL_FOES, CL_ALLIES = 20, 19  # ClanWarsRl.FOES, ALLIES: every enemy and clanmate of the largest war, those the seat sees filling them
 CL_MAX = 40  # ClanWarsRl.MAX: 20 a side, the largest of the leaders' numbered sizes
-CL_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("clanwars", 12 + 18 * (CL_FOES + CL_ALLIES)))  # DuelMacro's entries, then ClanWarsRl.ENTRY
+CL_OBS = (("self", 316), ("opponent", 61), ("events", 7), ("fight", 60), ("kit", 23), ("clanwars", 12 + 18 * (CL_FOES + CL_ALLIES)),
+          ("player_builds", 3 * CL_FOES + 11 * CL_ALLIES), ("build", BUILD))  # DuelMacro's entries, then ClanWarsRl.ENTRY
 CL_HEADS = (("attack", 4), ("melee", 6), ("mage", 3), ("potion", 7), ("food", 2), ("karambwan", 2), ("prayer", 5), ("walk", 12), ("target", 1 + CL_FOES))  # ClanWarsRl.HEADS
 
 
@@ -832,7 +882,7 @@ class KernelClanWarsEnv(KernelPitEnv):
 
 SC_SLOTS = 39  # Sc.SLOTS: the other players a row shows, those in view, the other team's first
 SC_MAX = 40  # Sc.MAX: StealingCreation.MAX_TEAM a side
-SC_OBS = (("self", 72), ("sc", 79), ("players", 18 * SC_SLOTS))  # Sc.SELF (its clay familiar's 7 columns, then its last 9 the role token, R21), Sc.ARENA (the sites), Sc.OTHERS (the players in view)
+SC_OBS = (("self", 72), ("sc", 79), ("players", 18 * SC_SLOTS), ("player_builds", 14 * SC_SLOTS), ("build", BUILD))  # Sc.SELF (its clay familiar's 7 columns, then its last 9 the role token, R21), Sc.ARENA (the sites), Sc.OTHERS (the players in view)
 SC_ROLES = ("miner", "woodcutter", "fisher", "hunter", "crafter", "runner", "fighter", "thief", "builder")  # Sc.ROLES (R21): the role token's order
 SC_DRILLS = ("match", "gather", "arm", "hold", "raid")  # stealingcreation::DRILLS (R21): reset_args' drill
 SC_TALLY = ("gathered", "deposited", "made", "kills", "deaths", "dealt", "barriers", "repairs", "broken", "picked", "crossed", "score")  # stealingcreation::TALLY (R21)
@@ -888,6 +938,7 @@ class KernelStealingCreationEnv(KernelBountyEnv):
             self._fn("scripted")(self.k, flags.ctypes.data_as(ctypes.c_void_p))
         seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, self.seats)
         seat_pool(self.lib, self.PREFIX, self.k, self.reset_args.get("pool"), seed)
+        rune_saving(self.lib, self.PREFIX, self.k, self.reset_args.get("rune_saving"))
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -921,7 +972,7 @@ class KernelStealingCreationEnv(KernelBountyEnv):
 # ---- TzTok-Jad (pvm_survival's jad: rl/kernel/src/jad.rs) ----
 
 
-class KernelJadEnv(gym.vector.VectorEnv):
+class KernelJadEnv(Counted):
     """`agents` players, each in a Fight Cave of its own at TzTok-Jad (pvm_survival's jad) in the kernel: RsSharedVectorEnv's
     interface over one world's set of jad players, without the world. An ended episode starts over at its next step.
 
@@ -1163,7 +1214,7 @@ class KernelZukEnv(KernelJadEnv):
 # ---- the whole Fight Cave (pvm_survival's caves: rl/kernel/src/caves.rs) ----
 
 
-class KernelCavesEnv(gym.vector.VectorEnv):
+class KernelCavesEnv(Counted):
     """`agents` players, each in a Fight Cave of its own from its start wave through TzTok-Jad (pvm_survival's caves;
     R20) in the kernel, as KernelJadEnv plays jad: the space's observation, masks and act, the task's pay (a tenth of a kill
     a wave cleared, Jad's kill, damage to him, damage taken, death, supplies, time). An ended episode starts over at its next
@@ -1302,7 +1353,7 @@ class KernelCavesEnv(gym.vector.VectorEnv):
 TAKEN_BY = ("graardor_melee", "graardor_ranged", "strongstack", "steelwill", "grimspike")
 
 
-class KernelBossEnv(gym.vector.VectorEnv):
+class KernelBossEnv(Counted):
     """`agents` players, each in a copy of General Graardor's chamber of its own with the boss and his three sergeants
     (boss_graardor) in the kernel: RsSharedVectorEnv's interface over one world's set of boss_graardor players, without
     the world, its observation, masks and act the `boss` space's, so a network moves between them unchanged. An ended
@@ -1553,7 +1604,7 @@ def familiar_weights(k: str | dict | None) -> list[float]:
     return [w[x] / sum(w.values()) for x in keys]
 
 
-class KernelSeatEnv(gym.vector.VectorEnv):
+class KernelSeatEnv(Counted):
     """`agents` players, each in a boss's room of its own, the seat's episodes in the kernel: boss_seat's single fights
     (or with reset_args' trip, its trips) and boss_seat_hour's hours from a bank, RsSharedVectorEnv's interface over a
     world's set of those players without the world: the observation, masks and act are the task's space, so a network

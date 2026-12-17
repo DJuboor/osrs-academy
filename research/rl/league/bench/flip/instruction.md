@@ -4,7 +4,9 @@ The task is `flip`: you start with 10,000,000 coins and nothing else; for seven 
 Exchange as the worlds run it. The exchange is the server's own, ported (rs_rl.market): eight offer slots, offers that stay open until filled or
 aborted, the GE tax, each item's buy limit in a four-hour window, and the GE bots as market makers (a finite stock and
 purse an item, quotes leaning against their stock, the world's producers and consumers each hour, noise and shocks) in
-front of the bots' backstop; other players trade beside you. Every ten game minutes your bot reads the view (its coins,
+front of the bots' backstop; other players trade beside you. They are
+simulated: people selling what they gathered at about its guide price and buying what they use. A seller with more than the
+bots take from one account in an hour leaves the rest open at his own price, at times under what the bots pay. Every ten game minutes your bot reads the view (its coins,
 items and slots, every item's guide and quotes, its buy limits, the trades since its last look) and answers a list of
 actions (buy, sell, abort, modify, collect).
 
@@ -18,7 +20,8 @@ actions (buy, sell, abort, modify, collect).
   seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel member's record
   against it and the task's measurement. `academy versus baseline /app/bot.py flip` plays it against the baseline alone,
   head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that there.
-- `academy versus /app/old.py /app/bot.py flip` plays two of your bots on the same public seeds.
+- `academy versus /app/old.py /app/bot.py flip` says whether a change made the bot better: two of your bots
+  head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - `academy clock` prints the minutes left in the session.
 - The game's knowledge is the `runescape` MCP server's `lookup` and `wiki` tools (also `academy lookup ...` and
   `academy wiki ...`): items, shops and the 2009 wiki with this world's guides.
@@ -32,6 +35,6 @@ is too slow (a step's answer may take 5 seconds and 50 ms a market of the step),
 opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it. At run time it has the
 Python standard library and numpy.
 
-The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
-the one graded, so keep a working bot there throughout. Handing in early forfeits the rest of them: keep improving it
-until `academy clock` shows little left.
+Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
+run out. Stopping early gains nothing. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
+throughout.

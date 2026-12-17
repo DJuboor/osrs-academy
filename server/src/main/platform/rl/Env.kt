@@ -1153,12 +1153,11 @@ object Env {
     /** A duel step's result: the fight's outcome for this side (Duel.outcome), its observation of the fight. */
     private fun settleDuel(e: Episodes.Episode, s: Duel.Side, p: core.game.node.entity.player.Player?, stepTicks: Int, did: String, dealt: Int, taken: Int, kinds: List<String>): Map<String, Any?> {
         e.steps++; e.ticks += stepTicks
-        s.dealt = dealt; s.taken = taken; s.dealtTotal += dealt; s.takenTotal += taken
         val info = linkedMapOf<String, Any?>("did" to did, "steps" to e.steps, "ticks" to e.ticks, "dealt" to dealt, "taken" to taken, "events" to kinds,
             "opponent" to p?.let { Duel.partner(it)?.username })
         if (p == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
         if (e.seat) for (x in listOfNotNull(p, Duel.partner(p))) if (core.game.node.entity.combat.DeathTask.isDead(x) || x.skills.lifepoints <= 0) Duel.fell(x) // the game's own death, wherever the seat stands
-        Duel.watch(p, s)
+        Duel.watch(p, s, dealt, taken)
         info["hits"] = Duel.hits(p) // what this side took, hit by hit (0: a miss), for traces
         val (dead, r, won) = Duel.outcome(p, s)
         // a champion's duel that ended with nobody dead (a forfeit): its fight is over, no kill, not left standing in an

@@ -2,10 +2,24 @@ Write a bot for a Clan Wars clan, and hand it in as `/app/bot.py` within 30 minu
 
 The task is `clan-wars`: RuneScape 2009's Clan Wars as Express plays it (attacks at twice 2009's speed), a war of two
 clans of 20 on the Plateau arena, knock-out (a death is out of the war, to its clan's viewing room), multi-combat and
-safe, each player in a kit the seed draws from the champions' wall. Your bot plays every seat of one clan (one `Bot()`
-a seat); the other clan is a hidden panel bot's. Each tick a seat reads the view (its own state, its focus's, the war's
-overlay: each clan's fighters left and kills; and the enemies and clanmates in its view: those its client would show,
-within 15 tiles) and answers one action (choose a focus among the enemies in view, walk, attack, pray, eat, drink).
+safe, each player in the levels and gear its clan brings. Your bot plays every seat of one clan (one `Bot()` a seat);
+the other clan is a hidden panel bot's. Each tick a seat reads the view (its own state, its focus's, the war's overlay:
+each clan's fighters left and kills; and the enemies and clanmates in its view: those its client would show, within 15
+tiles) and answers one action (choose a focus among the enemies in view, walk, attack, pray, eat, drink).
+
+## Your team
+
+Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
+of 20 loadout texts, one a seat, sealed before the other side's is seen. The seed draws the bracket, the same for both
+sides: 5,000,000 coins and a total level of 3,000; 40,000,000 coins and a total level of 6,000; 200,000,000 coins and a
+total level of 10,000. Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints,
+Ranged, Prayer, Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The coins pay
+for every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables
+the kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). Both are the whole clan's, to
+spread over its players as you like: alike, or each for a role. A Bot knows its `self.seat`, its `self.loadout` and the
+bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the
+baseline's: `academy team /app/bot.py clan-wars` says what yours is worth and why one is refused, and `academy describe
+clan-wars` how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe clan-wars`.
@@ -22,8 +36,8 @@ within 15 tiles) and answers one action (choose a focus among the enemies in vie
   iterating; `--full` plays the whole grading schedule, for a decision that is close.
   `academy versus baseline /app/bot.py clan-wars` plays it against the baseline alone, head to head. Grading plays
   private seeds: a bot fitted to the public seeds' particulars loses that there.
-- `academy versus /app/old.py /app/bot.py clan-wars` plays two of your bots on the same public seeds: one's record
-  against the other, and each one's measurement.
+- `academy versus /app/old.py /app/bot.py clan-wars` says whether a change made the bot better: two of your bots
+  head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 26
   clan-wars games a second, 64 at once with no-op actions, each to its budget, before any bot's own time
   (`/opt/academy-league/guide.md`, The sandbox).
@@ -44,6 +58,6 @@ Only the one file is handed in: put everything the bot needs in it. At run time 
 numpy; weights or tables go inline in the file, which has no size cap of its own but must load within 60 seconds in 4 GB
 of memory.
 
-The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
-the one graded, so keep a working bot there throughout. Handing in early forfeits the rest of them: keep improving it
-until `academy clock` shows little left.
+Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
+run out. Stopping early gains nothing. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
+throughout.

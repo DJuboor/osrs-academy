@@ -1,10 +1,22 @@
 Write a bot that lasts in the TzHaar Fight Pit, and hand it in as `/app/bot.py` within 30 minutes.
 
 The task is `fight-pit`: the TzHaar Fight Pit as Express plays it (attacks at twice 2009's speed), a free-for-all of
-four players, multi-combat and safe, each in a kit the seed draws from the champions' wall (pure, tribrid, NH, main).
-Your bot plays one seat; the others are the hidden panel's bots. Each tick it reads the view (its own state, its
-focus's, every other player's) and answers one action (choose a focus, attack it with a style, a special, pray, eat,
-drink, walk).
+four players, multi-combat and safe, each in the levels and gear it brings. Your bot plays one seat; the others are the
+hidden panel's bots. Each tick it reads the view (its own state, its focus's, every other player's) and answers one
+action (choose a focus, attack it with a style, a special, pray, eat, drink, walk).
+
+## Your fighter
+
+Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
+of one loadout text, sealed before the other side's is seen. The seed draws the bracket, the same for both sides:
+1,000,000 coins and a total level of 350; 10,000,000 coins and a total level of 450; 100,000,000 coins and a total level
+of 560. Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer,
+Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The coins pay for every piece
+and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables the kit tables
+wear (the fire cape, the Barrows gloves, the defenders and the like). A Bot knows its `self.loadout` and the bracket
+(`self.gold`, `self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the baseline's:
+`academy team /app/bot.py fight-pit` says what yours is worth and why one is refused, and `academy describe fight-pit`
+how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe fight-pit`.
@@ -18,8 +30,8 @@ drink, walk).
   iterating; `--full` plays the whole grading schedule, for a decision that is close.
   `academy versus baseline /app/bot.py fight-pit` plays it against the baseline alone, head to head. Grading plays
   private seeds: a bot fitted to the public seeds' particulars loses that there.
-- `academy versus /app/old.py /app/bot.py fight-pit` plays two of your bots on the same public seeds: one's record
-  against the other, and each one's measurement.
+- `academy versus /app/old.py /app/bot.py fight-pit` says whether a change made the bot better: two of your bots
+  head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 1,100
   fight-pit games a second, 64 at once with no-op actions, each to its budget, before any bot's own time
   (`/opt/academy-league/guide.md`, The sandbox).
@@ -39,6 +51,6 @@ or reads files outside its folder, opens a socket or starts a program scores 0. 
 everything the bot needs in it. At run time it has the Python standard library and numpy; weights or tables go inline in
 the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
-The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
-the one graded, so keep a working bot there throughout. Handing in early forfeits the rest of them: keep improving it
-until `academy clock` shows little left.
+Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
+run out. Stopping early gains nothing. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
+throughout.

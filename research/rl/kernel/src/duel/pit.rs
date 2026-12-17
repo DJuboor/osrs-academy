@@ -6,6 +6,7 @@
 //! partner: the one its duel row, masks and clicks are about), the `pit` entry over every other player, the places paid.
 
 use super::*;
+use crate::build::SHOWN;
 use crate::path::Ground;
 use std::sync::OnceLock;
 
@@ -36,8 +37,11 @@ pub const MASKS: usize = 49;
 const GLOBAL: usize = 8;
 const SLOT: usize = 18;
 pub const COLS: usize = GLOBAL + SLOT * SLOTS;
-/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the pit entry, the privileged 21.
-pub const ROW: usize = MACRO + COLS + 21;
+/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the pit entry, player_builds, the build
+/// entry's 15, the privileged 21.
+pub const ROW: usize = MACRO + COLS + PLAYERS + super::TAIL;
+/// The player_builds entry: the styles each slot's player shows.
+const PLAYERS: usize = SHOWN * SLOTS;
 const MACRO: usize = 467;
 pub const INFO: usize = 16;
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
@@ -319,11 +323,9 @@ impl Fight {
             return;
         }
         self.observe(i, step_ticks, &mut row[..super::ROW]);
-        row.copy_within(super::PRIV_AT..super::ROW, MACRO + COLS); // the privileged block after the pit entry, duel_macro's venge and clicks entries left out
+        row.copy_within(super::BUILD_AT..super::ROW, MACRO + COLS + PLAYERS); // the build entry and the privileged block last, duel_macro's venge, clicks and gear left out
+        row[MACRO + COLS..MACRO + COLS + PLAYERS].fill(0.0);
         let f = self.foe(i);
-        // as Bounty's: no Duel.watch moves Duel.Side.last off 0, so these are the whole fight's (the kernel's tallies)
-        row[384 + 47] = (self.p[f].tally[7] > 0) as i32 as f32;
-        row[384 + 48] = (self.p[i].tally[7] > 0) as i32 as f32;
         let (n, me, tick) = (self.p.len(), self.at(i), self.tick);
         let g = self.pr();
         let others = (0..n).filter(|&j| j != i);
@@ -355,6 +357,9 @@ impl Fight {
                 b(o.frozen_ticks(tick) > 0), crate::bounty::combat_level(&o.fixed) as f64 / 126.0];
             for (k, x) in cols.iter().enumerate() {
                 c[1 + k] = *x as f32;
+            }
+            for k in 0..SHOWN {
+                row[MACRO + COLS + SHOWN * s + k] = (o.shown >> k & 1) as f32;
             }
         }
         self.pit_masks(i, mask);
@@ -487,6 +492,7 @@ impl Fight {
     /// Pit.settle for side i: its place paid once, the round's end, its next row.
     fn pit_settle(&mut self, i: usize, row: &mut [f32], mask: &mut [i8]) -> Out {
         let n = self.p.len() as i32;
+        self.watch(i);
         let mut out = Out::default();
         let g = rm(self);
         let place = g.place[i];
@@ -499,9 +505,8 @@ impl Fight {
         out.terminated = over;
         out.truncated = !over && p.ticks >= BUDGET;
         p.done = out.terminated || out.truncated;
-        out.info[0] = p.ev_dealt as f32;
-        out.info[1] = p.ev_taken as f32;
-        (p.ev_dealt, p.ev_taken) = (0, 0);
+        out.info[0] = p.dealt as f32;
+        out.info[1] = p.taken as f32;
         out.info[2] = b(place == n - 1) as f32;
         out.info[3] = b(place >= 0 && place < n - 1) as f32;
         out.info[4] = place as f32;

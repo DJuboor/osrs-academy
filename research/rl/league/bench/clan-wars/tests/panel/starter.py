@@ -1,5 +1,10 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""A panel bot for clan-wars: the starter (environment/starter.py) as handed out. One Bot a seat.
+"""A starter bot for clan-wars: copy it to /app/bot.py and make it better. One Bot plays each seat of your clan.
+
+Its team: eight mages who barrage (MAGE), four tanks (TANK) and eight bodies to stand among them (BODY) in every bracket, so
+it spends little of a larger one.
+The text's fields are rs_rl.byok's; `academy team bot.py clan-wars` says what yours is worth and why one is refused. A Bot's
+`self.seat` is its place in the list.
 
 Each seat fights its focus (the war gives it the nearest enemy in view when its own falls or leaves its view): with no
 enemy in view it walks to the field's middle and on toward the side the enemy started on (the clans start farther apart
@@ -14,6 +19,12 @@ starter keeps nothing in it yet)."""
 
 FOES = 20  # the entry's enemy slots: every enemy of a war of 20, those in view filling them
 DIRS = ((0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2))  # walk 1-8: two tiles N, NE, E, ...
+MAGE = ("stats=1,1,1,60,1,43,94;sets=1381,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;"
+        "pots=0,0,2,0,2,1;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests=")
+TANK = ("stats=60,45,60,70,1,43,1;sets=4587,8850,3751,10551,1079,7462,4131,1725,6568/5698;items=;food=385x18;combo=3144x3;"
+        "pots=1,1,1,0,2,1;boosts=14,15;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=")
+BODY = ("stats=1,1,1,10,1,1,1;sets=;items=;food=385x28;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;"
+        "ammo=0x0;runes=0;book=modern;quests=")
 CLANS = {}  # what each clan's seats share: CLANS[made // 20]
 
 
@@ -24,6 +35,9 @@ class Bot:
         self.clan = CLANS.setdefault(Bot.made // 20, {})  # this seat's clan's shared state
         Bot.made += 1
         self.start = None  # its first tile on the field, from the field's middle
+
+    def team(self, gold, levels, seats):
+        return [MAGE] * 8 + [TANK] * 4 + [BODY] * 8
 
     def step(self, view):
         s, mask, c = view.self, view.mask, view.clanwars

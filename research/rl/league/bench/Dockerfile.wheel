@@ -28,8 +28,10 @@ FROM build-${BUILDARCH} AS wheel
 ENV PATH=/opt/python/cp312-cp312/bin:$PATH
 RUN pip install -q hatchling==1.27.0 wheel==0.45.1 build==1.2.2
 WORKDIR /stage
-COPY league/bench/pyproject.toml league/bench/LICENSE ./
+COPY league/bench/pyproject.toml league/bench/LICENSE league/bench/package.txt ./
 COPY rs_rl ./rs_rl
+# only what a bot writer needs (package.txt): the bots we train with, the trainers and their scripted play stay out
+RUN cd rs_rl && ls *.py | grep -vxF -f ../package.txt | xargs rm
 COPY contract.json ./rs_rl/
 COPY league/bench/duel-kits/environment/practice/opponents ./rs_rl/practice/duel-kits
 COPY league/bench/jad/environment/practice/opponents ./rs_rl/practice/jad

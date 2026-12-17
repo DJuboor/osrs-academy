@@ -37,8 +37,8 @@ pub const ENTRIES: [(i32, i32); 30] = [(19, 58), (24, 44), (29, 34), (36, 22), (
 /// Bounty.HEADS: attack, melee, mage, potion, food, karambwan, prayer, walk, bounty.
 pub const HEADS: [usize; 9] = [4, 6, 3, 7, 2, 2, 5, 12, 4];
 pub const MASKS: usize = 45;
-/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the bounty entry's 23, the privileged 21.
-pub const ROW: usize = 511;
+/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the bounty entry's 23, the build entry's 15, the privileged 21.
+pub const ROW: usize = 526;
 const MACRO: usize = 467;
 const COLS: usize = 23;
 pub const INFO: usize = 16;
@@ -524,12 +524,8 @@ impl Fight {
     /// Bounty.arrays: side i's row (duel_macro's, the bounty entry, the privileged block) and masks.
     pub fn bounty_observe(&mut self, i: usize, step_ticks: i32, row: &mut [f32], mask: &mut [i8]) {
         self.observe(i, step_ticks, &mut row[..super::ROW]);
-        row.copy_within(super::PRIV_AT..super::ROW, MACRO + COLS); // the privileged block after the bounty entry, duel_macro's venge and clicks entries left out
+        row.copy_within(super::BUILD_AT..super::ROW, MACRO + COLS); // the build entry and the privileged block after the bounty entry, duel_macro's venge, clicks and gear left out
         let o = 1 - i;
-        // the step's swings met by the right prayer: Bounty never moves Duel.Side.last off 0 (no Duel.watch), so these
-        // are the whole fight's, past the 16 the kernel keeps: its tallies
-        row[384 + 47] = (self.p[o].tally[7] > 0) as i32 as f32;
-        row[384 + 48] = (self.p[i].tally[7] > 0) as i32 as f32;
         let g = self.bh();
         let (me, them, near) = (at(self, i), at(self, o), self.nearest_portal(i));
         let portal = near.0;
@@ -728,6 +724,7 @@ impl Fight {
             p.steps += 1;
             p.ticks += 1;
         }
+        self.watch(i);
         if !self.bh().linked && self.in_crater(0) && self.in_crater(1) {
             let g = cm(self);
             (g.s[0].target, g.s[1].hunter, g.s[1].target, g.s[0].hunter, g.linked) = (g.hunts[0], g.hunts[0], g.hunts[1], g.hunts[1], true);
@@ -769,9 +766,8 @@ impl Fight {
         out.terminated = over;
         out.truncated = !over && p.ticks >= BUDGET;
         p.done = out.terminated || out.truncated;
-        out.info[0] = p.ev_dealt as f32;
-        out.info[1] = p.ev_taken as f32;
-        (p.ev_dealt, p.ev_taken) = (0, 0);
+        out.info[0] = p.dealt as f32;
+        out.info[1] = p.taken as f32;
         out.info[2] = b(over && v >= 0 && v as usize != i) as f32;
         out.info[3] = b(over && v as i32 == i as i32) as f32;
         out.info[4] = b(over && x as i32 == i as i32) as f32;

@@ -164,16 +164,16 @@ object Pit {
         "then each other player (slot k the kth other seat in seat order): there is one, in the round, this player's focus, its dx, dy and distance / " +
         "${SPAN.toInt()}, hitpoints fraction, protect from melee, missiles, magic on, its weapon's style (melee, ranged, magic), attacking this player, " +
         "attacking this player's focus, in its death, frozen, combat level / 126", PIT_COLS)
+    internal val PLAYERS = PlayerBuilds.entry("pit", (0 until SLOTS).flatMap { k -> PlayerBuilds.SHOWN.map { "foe${k}_$it" } }, mates = false)
     val HEADS = linkedMapOf("attack" to 4, "melee" to 6, "mage" to 3, "potion" to 7, "food" to 2, "karambwan" to 2, "prayer" to 5, "walk" to 12, "target" to 1 + SLOTS)
-    private val OBS get() = DuelMacro.observation() + PIT
+    private val OBS get() = DuelMacro.observation() + PIT + PLAYERS + DuelMacro.BUILD
     val sizes: Pair<Int, Int> get() = (OBS.sumOf { it.n } + Duel.PRIVILEGED.n) to HEADS.values.sum()
     private val DIRS = listOf(0 to 2, 2 to 2, 2 to 0, 2 to -2, 0 to -2, -2 to -2, -2 to 0, -2 to 2)
 
     fun contract(): Map<String, Any?> {
         val macro = DuelMacro.contract()
-        @Suppress("UNCHECKED_CAST") val obs = (macro["observation"] as List<Map<String, Any?>>).filter { it["name"] != DuelMacro.VENGE.name && it["name"] != DuelMacro.CLICKS.name && it["name"] != DuelMacro.GEAR.name }
         return linkedMapOf(
-            "observation" to obs + linkedMapOf("name" to PIT.name, "shape" to listOf(PIT.n), "id_columns" to emptyList<Int>(), "partial" to true, "doc" to PIT.doc, "columns" to PIT.columns),
+            "observation" to DuelMacro.rows(OBS),
             "privileged" to macro["privileged"],
             "actions" to linkedMapOf("heads" to HEADS.map { (k, n) -> linkedMapOf("name" to k, "n" to n) },
                 "dependencies" to DuelMacro.DEPENDENCIES.filterKeys { it != "farcast" && it != "move" }.mapValues { (h, opts) -> opts.filterKeys { it < HEADS[h]!! }.entries.associate { (k, req) -> k.toString() to req.mapValues { (_, l) -> l.map { listOf(it.first, it.second) } } } },
@@ -271,7 +271,8 @@ object Pit {
                 o.skills.lifepoints.toDouble() / max(1, o.skills.maximumLifepoints)) + Duel.PROTECT.map { b(o.prayer.get(it)) } + Duel.style(o) +
                 listOf(b(attacking(o, p)), b(attacking(o, f)), b(dying(o)), b(Duel.frozen(o) > 0), o.properties.currentCombatLevel / 126.0)
         }
-        return linkedMapOf("obs" to DuelMacro.observe(p, ds, e, stepTicks) - DuelMacro.VENGE.name - DuelMacro.CLICKS.name - DuelMacro.GEAR.name + (PIT.name to g + slots),
+        val builds = (0 until SLOTS).flatMap { k -> r.players.getOrNull(other(me, k))?.takeIf { inRound(it) }?.let { PlayerBuilds.shown(it) } ?: List(PlayerBuilds.SHOWN.size) { 0.0 } }
+        return linkedMapOf("obs" to DuelMacro.observe0(p, ds, e, stepTicks) + (PIT.name to g + slots) + (PLAYERS.name to builds) + (DuelMacro.BUILD.name to DuelMacro.build(p, ds, f)),
             "mask" to masks(r, p, ds), "privileged" to Duel.privileged(p, ds))
     }
 
@@ -305,6 +306,7 @@ object Pit {
         val r = rounds[e]
         if (p == null || r == null || ds == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
         update(r)
+        Duel.watch(p, ds, dealt, taken)
         val i = r.seat(p); val n = r.players.size
         var reward = 0.0
         if (r.place[i] >= 0 && !r.paid[i]) {

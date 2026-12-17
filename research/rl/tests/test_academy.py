@@ -1,4 +1,5 @@
 """academy: the Bench's command, as the academy-league wheel installs it."""
+import ast
 import json
 import os
 import pathlib
@@ -79,11 +80,40 @@ def test_versus_plays_two_bots_on_the_public_seeds_and_measures_each(tmp_path, m
     monkeypatch.setattr(academy, "practice_folder", lambda t: folder / "opponents")
     base, starter = str(BENCH / task / "tests" / "panel" / "baseline.py"), str(BENCH / task / "environment" / "starter.py")
     # When the baseline plays the starter, and a copy of itself
-    got = academy.versus(base, starter, task, threads=2, folder=folder)
-    mirror = academy.versus(base, base, task, threads=2, folder=folder)
+    got = academy.versus(base, starter, task, folder=folder, seeds=0)
+    mirror = academy.versus(base, base, task, folder=folder, seeds=0)
     # Then the baseline leads the starter, each is measured, and against itself it is measured as itself
-    assert got["record"]["won"] > got["record"]["lost"], got
+    assert got["record"][base] > got["record"][starter], got
     assert set(got["measurement"]) == {base, starter}
+    # (the second named is told as behind, its whole interval under 0, and nobody is ahead of itself)
+    assert got["ahead"][2] < 0 and mirror["ahead"][1] <= 0 <= mirror["ahead"][2], (got["ahead"], mirror["ahead"])
     if task == "graardor":  # alone on each seed: the same bot does the same
-        assert mirror["record"]["won"] == mirror["record"]["lost"] == 0
+        assert mirror["record"][base] == mirror["record"][f"{base} (again)"] == 0
         assert mirror["measurement"][base] == mirror["measurement"][f"{base} (again)"]
+
+
+def test_the_bench_package_holds_the_interface_and_none_of_our_bots():
+    # Given the modules the Bench's image and wheel carry (league/bench/package.txt)
+    here = pathlib.Path(academy.__file__).parent
+    listed = {f.removesuffix(".py") for f in (BENCH / "package.txt").read_text().split()}
+    every = {p.stem for p in here.glob("*.py")}
+    assert listed <= every
+    # Then whatever they import of ours is among them, but the checkpoint's player, which a session never loads
+    for m in listed:
+        for node in ast.walk(ast.parse((here / f"{m}.py").read_text())):
+            if isinstance(node, ast.ImportFrom) and node.level == 1:
+                wants = {node.module.split(".")[0]} if node.module else {a.name for a in node.names}
+                assert wants & every <= listed | {"unified"}, (m, wants)
+    # And no bot or scripted play of ours is
+    assert not {m for m in listed if m.endswith("bots") or m in ("policies", "written", "skills", "bc", "mix", "fast", "duel", "boss")}
+
+
+@kernel
+def test_versus_draws_fresh_seeds_and_plays_both_sides_of_each():
+    base = str(BENCH / "wilderness" / "tests" / "panel" / "baseline.py")
+    # Given the baseline against itself on 12 fresh seeds, played twice from the same draw and once from another
+    one, again, other = (academy.versus(base, base, "wilderness", seeds=12, seed=s) for s in (1, 1, 2))
+    # Then each seed is played from both sides, the same draw plays the same games, and another draw others
+    assert one["games"] == 24 == sum(one["record"].values()) and one["seeds"] == 12
+    same = ("record", "ahead", "measurement")
+    assert {k: one[k] for k in same} == {k: again[k] for k in same} != {k: other[k] for k in same}

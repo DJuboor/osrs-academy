@@ -123,7 +123,7 @@ def test_boss_trip_adds_its_familiar_and_mantas_and_its_two_heads_without_moving
     assert np.allclose(tok["item"][:, 0, -1], 0.7)
     from rs_rl.env import for_task
     c = load_contract()
-    before = [k for k in Entity({"duel_macro": for_task(c, "duel_macro_mixed"), "boss_pvm1": for_task(c, "boss_pvm1")}).cols["area"] if not k.startswith(("venge_", "clicks_", "gear_"))]  # R31's, R33's and the gear entry's go last
+    before = [k for k in Entity({"duel_macro": for_task(c, "duel_macro_mixed"), "boss_pvm1": for_task(c, "boss_pvm1")}).cols["area"] if not k.startswith(("venge_", "clicks_", "gear_", "build_"))]  # these entries' go last
     assert e.cols["area"][:len(before)] == before and e.cols["area"][len(before):len(before) + len(fam)] == [f"familiar_{c}" for c in fam]
     # And boss_pvm1's masks close the familiar, inventory, leave, step, tile, set and venge heads at their option 0
     m = {k["name"]: np.ones((2, *k["shape"]), np.int8) for k in p.space["masks"]}

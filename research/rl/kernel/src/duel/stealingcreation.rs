@@ -19,6 +19,7 @@
 
 use super::engine::it;
 use super::*;
+use crate::build::{MATE, SHOWN};
 use crate::path::Ground;
 use std::sync::OnceLock;
 
@@ -53,7 +54,10 @@ const SITES: usize = 5 * PLACE + 10 + 4 + 5 + 4 + 5 + 7 + TABLES + 2 + 6;
 const SLOT: usize = 18;
 pub const COLS: usize = GLOBAL + SITES + SLOT * SLOTS;
 const PRIV: usize = 2;
-pub const ROW: usize = COLS + PRIV;
+/// The player_builds entry, a slot's: a teammate's styles and levels, an opponent's styles as it shows them; an
+/// opponent's combat level and overheads, which the players entry leaves out.
+const PLAYER: usize = MATE + 4;
+pub const ROW: usize = COLS + PLAYER * SLOTS + crate::build::COLS + PRIV;
 pub const INFO: usize = 16;
 const PAY: f64 = 1000.0;
 const SPAN: f64 = 64.0;
@@ -976,8 +980,9 @@ impl Game {
     fn team_score(&self, t: usize) -> i32 {
         (0..self.n).filter(|&i| team(self.n, i) == t).map(|i| self.scores[i]).sum()
     }
+    /// StealingCreationGame.addScore: a score falls below zero when its player takes more out of the base than it earned.
     fn add_score(&mut self, i: usize, points: i32) {
-        self.scores[i] = (self.scores[i] + points).max(0);
+        self.scores[i] += points;
     }
 }
 
@@ -1215,6 +1220,7 @@ pub(crate) fn death_pulse(f: &mut Fight, v: usize) -> bool {
     p.hp = p.fixed[HP];
     p.prayer_points = p.fixed[PRAY] as f64;
     (p.frozen, p.immune, p.poison) = (0, 0, 0);
+    p.screen = true;
     p.teleport = Some(spawn);
     false
 }
@@ -2026,6 +2032,14 @@ impl Fight {
         let w = self.weapon_of(i).map(|k| k.0);
         [b(matches!(w, Some(SCIMITAR) | Some(WARHAMMER) | Some(DAGGER))), b(w == Some(BOW)), b(w == Some(STAFF))]
     }
+    /// Sc.styles: the styles player i could attack in with what it wears and carries: a melee weapon, a bow with arrows, a
+    /// standard spell its runes and level pay for.
+    fn sc_styles(&self, i: usize) -> [bool; 3] {
+        let worn = self.weapon_of(i).map(|w| w.0);
+        let has = |k: usize| worn == Some(k) || self.kind_count(i, k) > 0;
+        let quiver = self.p[i].equip[13].n > 0 && kind_of(self.p[i].equip[13].id).is_some_and(|k| k.0 == ARROWS);
+        [has(SCIMITAR) || has(WARHAMMER) || has(DAGGER), has(BOW) && (quiver || self.kind_count(i, ARROWS) > 0), self.castable_k(i).is_some()]
+    }
     fn armour(&self, i: usize) -> i32 {
         self.p[i].equip.iter().filter(|s| s.n > 0).filter_map(|s| kind_of(s.id)).filter(|k| ARMOUR.contains(&k.0)).map(|k| k.1).sum()
     }
@@ -2549,7 +2563,7 @@ impl Fight {
             }
             _ => {}
         }
-        let mut passed = false;
+        let (mut passed, mut wore) = (false, false);
         match a[1] {
             1 => {
                 if let Some(d) = self.beside_deposit(i) {
@@ -2588,6 +2602,7 @@ impl Fight {
                     let id = self.p[i].inv[s].id;
                     if let Some(s) = self.p[i].slot_of(id) {
                         self.packets.push(Packet::Item(i as u8, s as u8, id, 0));
+                        wore = true;
                     }
                 }
             }
@@ -2723,8 +2738,8 @@ impl Fight {
         let fighting = self.sc_attacking_on(i, o);
         match a[3] {
             1 => {
-                if seen && self.sc_attackable(i, o) && !fighting {
-                    self.attack(i);
+                if seen && self.sc_attackable(i, o) && (wore || !fighting) {
+                    self.packets.push(Packet::Attack(i as u8)); // behind the wields that clear it
                 }
             }
             2 => {
@@ -3143,6 +3158,37 @@ impl Fight {
             v.extend([self.weapon_of(j).map_or(0, |x| x.1) as f64 / 5.0, self.armour(j) as f64 / 15.0, b(gm.team_at(them).is_some()), b(gm.in_fog(them)),
                 b(self.sc_attacking_on(j, i)), b(self.sc_dying(j)), self.sc_carried(j) as f64 / 28.0, b(self.fam_up(j))]);
         }
+        for s in 0..SLOTS {
+            if s >= k {
+                v.extend([0.0; PLAYER]);
+                continue;
+            }
+            let o = &self.p[near[s]];
+            if team(n, near[s]) == t {
+                v.extend(crate::build::mate(self.sc_styles(near[s]), &o.fixed).map(|x| x as f64));
+                v.extend([0.0; PLAYER - MATE]);
+            } else {
+                v.extend((0..SHOWN).map(|k| (o.shown >> k & 1) as f64));
+                v.extend([0.0; MATE - SHOWN]);
+                let summoning = gm.levels[near[s]][S_SUMMONING] / 8; // Properties.getCurrentCombatLevel's, over the combat stats'
+                v.push((crate::bounty::combat_level(&o.fixed) + summoning) as f64 / 126.0);
+                v.extend(PROTECT.map(|q| b(o.praying(q))));
+            }
+        }
+        // the build entry: what it wears and the spell it could cast, against its focus in view, else the nearest of the
+        // other team in view
+        let foe = if self.focus_ok(i) { Some(f) } else { near[..k].iter().copied().find(|&j| team(n, j) != t && !self.sc_dying(j)) };
+        let spell = self.castable_k(i).map(|j| data().casts[8 + j].base);
+        let mut styles = [(0.0, 0); 3];
+        if let Some(o) = foe {
+            match w.map(|w| w.0) {
+                Some(BOW) => styles[1] = self.as_worn(i, o, 1, 0),
+                Some(_) => styles[0] = self.as_worn(i, o, 0, 0),
+                None => {}
+            }
+            styles[2] = spell.map_or((0.0, 0), |most| self.as_worn(i, o, 2, most));
+        }
+        v.extend(crate::build::block(&p.fixed, styles, false, false).map(|x| x as f64));
         let clay_of = |tt: usize| (0..n).filter(|&j| team(n, j) == tt && gm.in_game[j]).map(|j| self.sc_carried(j)).sum::<i32>() as f64 / 50.0;
         v.extend([clay_of(t), clay_of(1 - t)]);
         debug_assert_eq!(v.len(), ROW);
@@ -3875,11 +3921,11 @@ mod tests {
         assert!(g(f).fams[0].on && g(f).fams[0].dying < 0);
     }
 
-    /// Seat 0 takes three clay of its team's store and puts them back on its table, twice. A withdrawal costs what the
-    /// deposit pays, but a score stops at 0 (StealingCreationGame.addScore): from 0 the first trip pays the clay's worth
-    /// and the second nets nothing. Neither counts as clay gathered (info 6), which a deposit's take alone raises.
+    /// Seat 0 takes three clay of its team's store and puts them back on its table: the withdrawal costs what the deposit
+    /// pays, from a score of 0 too (StealingCreationGame.addScore falls below it), so the trip nets nothing. Neither counts as
+    /// clay gathered (info 6), which a deposit's take alone raises.
     #[test]
-    fn a_store_round_trip_pays_from_a_score_of_0_alone_and_never_counts_as_gathered() {
+    fn a_store_round_trip_earns_nothing_and_never_counts_as_gathered() {
         let mut k = Kernel::new(1, 2, 7, &[-1, -1], &[-2, -2], Cfg::default(), 0, 1);
         let (mut rows, mut masks, mut outs) = (vec![0f32; 2 * ROW], vec![0i8; 2 * MASKS], vec![Out::default(); 2]);
         k.reset(&mut rows, &mut masks, &mut outs);
@@ -3890,12 +3936,9 @@ mod tests {
         store_add(gm(f), t, clay, 3);
         assert_eq!(g(f).scores[0], 0);
         f.withdraw(0, clay, 3);
-        assert_eq!(g(f).scores[0], 0, "a withdrawal from 0 costs nothing");
+        assert_eq!(g(f).scores[0], -worth(CLAY, 2, 3), "a withdrawal costs its worth");
         f.deposit(0, 2);
-        assert_eq!(g(f).scores[0], worth(CLAY, 2, 3), "and its deposit pays");
-        f.withdraw(0, clay, 3);
-        f.deposit(0, 2);
-        assert_eq!(g(f).scores[0], worth(CLAY, 2, 3), "above 0 a trip nets nothing");
+        assert_eq!(g(f).scores[0], 0, "and its deposit pays that back");
         assert_eq!(g(f).tally[0][T_GATHERED], 0);
         let d = (0..g(f).deps.len()).find(|&d| g(f).deps[d].stock > 0).unwrap();
         take(f, 0, d);

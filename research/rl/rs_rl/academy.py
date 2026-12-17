@@ -7,7 +7,8 @@ in the repository).
     academy practice bot.py duel-kits           your bot against the public practice opponents (any task: describe's)
     academy yardstick bot.py graardor           your bot against the hidden panel on the public seeds (the practice
                                                 service), rated as grading rates it and measured (the task's measurement)
-    academy versus a.py b.py graardor           two of your bots on the public seeds: head to head and measured
+    academy versus old.py new.py castle-wars    two of your bots head to head on the same fresh seeds, both sides of each:
+                                                how far the second is ahead, with its 95% interval (--seeds for more games)
     academy versus baseline bot.py graardor     your bot and the task's baseline, played in the practice service
     academy clock                               the minutes left in the session
     academy lookup "dragon claws"               the game's lookup, offline (as an MCP player has it)
@@ -29,6 +30,7 @@ import os
 import pathlib
 import sys
 import time
+from itertools import groupby
 from typing import Any
 
 import numpy as np
@@ -50,6 +52,7 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
     """[bot_py] against each practice opponent on [seeds] fresh seeds: its record and share against each. Runs the bot in
     this process (no sandbox: it is your own)."""
     from . import grade as g
+    from . import meter
     from .botview import load_bot, schema_of
     schema = schema_of(task)
     folder = practice_folder(task)
@@ -57,6 +60,8 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
     opponents = g.local_bots(folder, schema)
     if not opponents:
         raise SystemExit(f"academy practice: no practice opponents in {folder}")
+    if g.ARENAS[task].kind != "score":
+        meter.begin(2 * seeds * len(opponents))
     drawn = g.draw_seeds(task, seeds, np.random.default_rng(seed))
     t0 = time.monotonic()
     out: dict[str, Any] = {"task": task, "seeds": seeds, "opponents": {}}
@@ -87,7 +92,7 @@ def teams_said(teams: list[dict]) -> list[dict]:
 
 def team(bot_py: str, task: str) -> list[dict]:
     """The team [bot_py] brings to each of [task]'s brackets, as the grader seals it: its worth and total level, its
-    loadouts, and why it was refused (the anchor team's numbers then, which fights in its place)."""
+    loadouts in seat order as [seats, loadout], and why it was refused (the anchor team's numbers then, which fights in its place)."""
     from . import grade as g
     from .botview import load_bot, schema_of
     from .byok import BRACKETS
@@ -95,22 +100,30 @@ def team(bot_py: str, task: str) -> list[dict]:
         raise SystemExit(f"academy team: {task} gives the kit; the tasks that take a team: {', '.join(BRACKETS)}")
     teams = g.Teams(task, {"brackets": BRACKETS[task]})
     teams.ask([g.Local("bot", load_bot(bot_py), schema_of(task))])
-    teams_said(teams.said("bot"))
-    return teams.said("bot")
+    out = teams.said("bot")
+    teams_said(out)
+    return [t | {"team": [[len(list(same)), text] for text, same in groupby(t["team"])]} for t in out]
 
 
 # ---- the yardstick and versus baseline: the hidden panel in the practice service ----
 
-def yardstick(bot_py: str, task: str, full: bool = False) -> dict:
+def yardstick(bot_py: str, task: str, full: bool = False, seeds: int | None = None) -> dict:
     """[bot_py] against the task's hidden panel on its public seeds, in the practice service (rs_rl.benchpractice):
     grade's rating there with its interval, the panel's ratings held and the baseline at 1000, each member's record
     against the bot and the task's measurement (uncapped). Quick by default (fewer seeds where a game is dear, a wider
-    interval); [full] is the grader's whole schedule."""
+    interval), or each member on [seeds] seeds from both sides; [full] is the grader's whole schedule."""
     from . import grade as g
     from .benchpractice import ask
-    out = ask("yardstick", bot_py, task, full=full)
+    from .botview import SIZES
+    out = ask("yardstick", bot_py, task, full=full, seeds=seeds or 0)
     if out["status"] != "ok":
         log.info("not rated: %s", out["status"])
+        return out
+    if task in SIZES:  # scored by its share of the games, every member weighing the same: no rating
+        for k in ("rating", "interval", "ceiling"):
+            out.pop(k, None)
+        share = out["measurement"]["score_share"]
+        log.info("won %.1f%% (%.1f-%.1f) of %d games against the hidden field on public seeds, a draw half", *(100 * x for x in share), out["games"])
         return out
     log.info("rated %.0f (%.0f-%.0f) against the hidden panel on %d public seeds, the baseline at 1000; measured %s",
              out["rating"], *out["interval"], out["seeds"], g.said(task, out["measurement"]))
@@ -123,62 +136,109 @@ def yardstick(bot_py: str, task: str, full: bool = False) -> dict:
     return out
 
 
+# a head-to-head's seeds where none are asked for: about half a minute on a session's four CPUs with a quick bot either side
+VERSUS = {"castle-wars": 16, "stealing-creation": 8, "clan-wars": 48, "fight-pit": 24, "zuk": 32}
+
+
 def head_to_head(a: Any, b: Any, task: str, seeds: dict, threads: int, fill: list) -> dict:
-    """Two players (rs_rl.grade's) on [seeds]: a scored task scores each alone on every seed and compares them seed by
-    seed; a match plays them against each other from either side of every seed; a round seats them with the first of
-    [fill] (practice opponents, by name) in every seating. [a]'s record against [b] and each one's measurement."""
+    """Two players (rs_rl.grade's) on [seeds], the same for both: a scored task scores each alone on every seed and
+    compares them seed by seed; a match plays them against each other from both sides of every seed, the seeds dealt over
+    the machine's processes; a round seats them with the first of [fill] (practice opponents, by name), each in every
+    seat. Each one's wins by its name, the draws, how far [b] is ahead with a 95% interval over the seeds, and each one's
+    measurement."""
     from . import grade as g
     na, nb = a.name, b.name
-    arena = g.ARENAS[task]
+    arena, n = g.ARENAS[task], None
     t0 = time.monotonic()
-    out: dict[str, Any] = {"task": task, "seeds": g.n_seeds(seeds)}
+    n = g.n_seeds(seeds)
+    out: dict[str, Any] = {"task": task, "seeds": n}
+    kits = g.kits_for(task, seeds)
     if arena.kind == "score":
-        scores, raw = g.play(task, [a, b], seeds, threads)
+        scores, raw = g.play(task, [a, b], seeds, threads, kits=kits)
         h2h = g.h2h_scores(scores, [(na, nb)])
-        out["mean_score"] = {n: round(float(np.mean(v)), 3) for n, v in scores.items()}
-        measured = {n: g.measure(task, raw["facts"][n]) for n in (na, nb)}
+        out["mean_score"] = {k: round(float(np.mean(v)), 3) for k, v in scores.items()}
+        out["score_ahead"] = g.mean_ci(np.array(scores[nb]) - np.array(scores[na]))
+        measured = {k: g.measure(task, raw["facts"][k]) for k in (na, nb)}
+        games, won = 2 * n, [(x > y) - (x < y) for x, y in zip(scores[nb], scores[na])]
     else:
-        if arena.kind == "round":
-            rows = g.rounds(task, [([a, b, *fill[:arena.seats - 2]], list(range(g.n_seeds(seeds))))], seeds, threads)
-        else:
-            kits = g.kits_for(task, seeds)  # the two sides' games a process each: a 20-a-side game is mostly the bots' own time
-            rows = [r for part in g.sharded(lambda part, th: [r for side in part for r in g.match(task, [(a, b)], seeds, th, kits, side=side)],
-                                            [0, 1], lambda _: [a, b], threads, what=task) for r in part]
-        h2h = g.h2h_duel(rows)
-        measured = {n: g.measure(task, g.games_of(rows, n, {nb if n == na else na})) for n in (na, nb)}
+        if kits:
+            kits.ask([a, b])
+        blocks = [list(range(n))[k::g.PROCS + 1] for k in range(min(n, g.PROCS + 1))]
+
+        def part(of: list[list[int]], th: int) -> list[dict]:
+            rows = []
+            for js in of:  # a block's games roll by its own master seed
+                own = {k: [v[j] for j in js] if isinstance(v, list) else v for k, v in seeds.items()} | {"master": int(seeds["master"]) + 1_000_003 * js[0]}
+                if arena.kind == "round":
+                    got = g.rounds(task, [([a, b, *fill[:arena.seats - 2]], list(range(len(js))))], own, th)
+                else:
+                    got = g.match(task, [(a, b)], own, th)
+                rows += [r | {"seed": js[r["seed"]]} for r in got]
+            return rows
+        rows = [r for p in g.sharded(part, blocks, lambda _: [a, b], threads, g.PROCS + 1, what=task) for r in p]
+        between = g.games_of(rows, nb, {na})
+        h2h = g.h2h_duel([r for r in rows if {r["a"], r["b"]} == {na, nb}])
+        measured = {k: g.measure(task, g.games_of(rows, k, {nb if k == na else na})) for k in (na, nb)}
+        points = {"win": 1.0, "draw": 0.0, "loss": -1.0}
+        games, won = len(between), [float(np.mean([points[x["result"]] for x in between if x["seed"] == j])) for j in range(n)]
+        if task in g.MARGINS:  # finer than who won: the game's own count, the same seeds
+            out["margin_ahead"] = g.mean_ci([float(np.mean([x["for"] - x["against"] for x in between if x["seed"] == j])) for j in range(n)])
     w, lo, d = g.record(h2h, na, nb)
-    out |= {"record": {"won": w, "lost": lo, "drawn": d}, "measurement": measured,
-            "step_errors": {na: a.errors, nb: b.errors}, "last_error": {na: a.error, nb: b.error}, "seconds": round(time.monotonic() - t0, 1)}
-    log.info("%s against %s: won %d, lost %d, drawn %d; measured %s against %s", na, nb, w, lo, d,
-             g.said(task, measured[na]), g.said(task, measured[nb]))
+    ahead, seconds = g.mean_ci(won), time.monotonic() - t0
+    out |= {"record": {na: w, nb: lo, "drawn": d}, "ahead": ahead, "games": games, "measurement": measured,
+            "step_errors": {na: a.errors, nb: b.errors}, "last_error": {na: a.error, nb: b.error}, "seconds": round(seconds, 1),
+            "games_a_second": round(games / max(seconds, 1e-3), 2)}
+    if kits:
+        out["teams"] = {k: [{x: v for x, v in t.items() if x != "team"} for t in kits.said(k)] for k in (na, nb)}
     return out
 
 
-def versus(a_py: str, b_py: str, task: str, threads: int = 2, folder: pathlib.Path | None = None) -> dict:
-    """Two bots on the task's public seeds (head_to_head): two of yours, both run in this process; or yours and the
-    task's baseline (`baseline` in either place) as a black box in the practice service.
-    [a_py]'s record against [b_py] and each one's measurement."""
+def tell(out: dict, na: str, nb: str) -> None:
+    """A head-to-head in three lines on the log."""
     from . import grade as g
+    pct = [100 * x for x in out["ahead"]]
+    sure = f"{nb} is the better" if pct[1] > 0 else f"{na} is the better" if pct[2] < 0 else "too close to call: more --seeds"
+    log.info("%s won %d, %s won %d, drawn %d of %d games on %d seeds (%s games a second)", na, out["record"][na], nb, out["record"][nb],
+             out["record"]["drawn"], out["games"], out["seeds"], out["games_a_second"])
+    fine = next(((k, out[k]) for k in ("margin_ahead", "score_ahead") if out.get(k)), None)
+    log.info("%s is ahead by %+.0f points in a hundred games [%+.0f, %+.0f]%s: %s", nb, *pct,
+             f", by {fine[1][0]:+.2f} [{fine[1][1]:+.2f}, {fine[1][2]:+.2f}] {g.MARGINS.get(out['task'], 'score')} a game" if fine else "", sure)
+    log.info("%s measured %s, %s measured %s", na, g.said(out["task"], out["measurement"][na]), nb, g.said(out["task"], out["measurement"][nb]))
+
+
+def versus(a_py: str, b_py: str, task: str, threads: int = 1, folder: pathlib.Path | None = None, seeds: int | None = None, seed: int | None = None) -> dict:
+    """Two bots head to head (head_to_head) on [seeds] fresh seeds (VERSUS' by default, 64 where it names none; 0: the task's
+    public ones), drawn by [seed] (the clock's by default): two of yours, both run in this process; or yours and the
+    task's baseline (`baseline` in either place) as a black box in the practice service."""
+    from . import grade as g
+    from . import meter
     from .botview import load_bot, schema_of
+    n = VERSUS.get(task, 64) if seeds is None else seeds
+    left = meter.games_left()
+    if left is not None and seeds is None:
+        n = min(n, max(1, left // 8))  # a session with a budget spends a quarter of its rest at most unasked
+    meter.begin(2 * n)
+    seed = int(time.time()) if seed is None else seed
     if BASELINE_ARG in (a_py, b_py) and not pathlib.Path(BASELINE_ARG).exists():
         from .benchpractice import ask
         first = "baseline" if a_py == BASELINE_ARG else "bot"
-        out = ask("versus", b_py if first == "baseline" else a_py, task, first=first)
+        out = ask("versus", b_py if first == "baseline" else a_py, task, first=first, seeds=n, seed=seed)
         if out["status"] != "ok":
             log.info("not played: %s", out["status"])
             return out
         names = {"bot": b_py if first == "baseline" else a_py, "baseline": BASELINE_ARG}
-        for k in ("measurement", "step_errors", "last_error"):
-            out[k] = {names[n]: v for n, v in out[k].items()}
-        log.info("%s against %s: won %d, lost %d, drawn %d; measured %s against %s", a_py, b_py, *out["record"].values(),
-                 g.said(task, out["measurement"][a_py]), g.said(task, out["measurement"][b_py]))
+        for k in ("record", "measurement", "step_errors", "last_error", "teams", "mean_score"):
+            if k in out:
+                out[k] = {names.get(name, name): v for name, v in out[k].items()}
+        tell(out, a_py, b_py)
         return out
-    folder = folder or practice_folder(task).parent
-    seeds, _ = g.seeds_of(folder / "seeds.json")
     schema = schema_of(task)
+    drawn = g.draw_seeds(task, n, np.random.default_rng(seed)) if n else g.seeds_of((folder or practice_folder(task).parent) / "seeds.json")[0]
     nb = b_py if b_py != a_py else f"{b_py} (again)"
-    return head_to_head(g.Local(a_py, load_bot(a_py), schema), g.Local(nb, load_bot(b_py), schema), task, seeds, threads,
-                        g.local_bots(practice_folder(task), schema))
+    out = head_to_head(g.Local(a_py, load_bot(a_py), schema), g.Local(nb, load_bot(b_py), schema), task, drawn, threads,
+                       g.local_bots(practice_folder(task), schema))
+    tell(out, a_py, nb)
+    return out
 
 
 BASELINE_ARG = "baseline"  # `academy versus baseline bot.py <task>`: the task's baseline, played in the practice service
@@ -205,14 +265,16 @@ def session_start(proc: pathlib.Path = pathlib.Path("/proc"), pid: int | None = 
 
 
 def clock(start: float, now: float) -> str:
-    gone = (now - start) / 60
-    return f"{max(0.0, SESSION_MINUTES - gone):.1f} minutes left of the session's {SESSION_MINUTES} ({gone:.1f} gone)"
+    from . import meter
+    gone, ticks = (now - start) / 60, meter.left()
+    return f"{max(0.0, SESSION_MINUTES - gone):.1f} minutes left of the session's {SESSION_MINUTES} ({gone:.1f} gone)" + (f"; {ticks}" if ticks else "")
 
 
 def main(argv: list[str] | None = None) -> None:
     from . import knowledge as kn
-    from .botview import bench_tasks, schema_of
-    TASKS = bench_tasks()
+    from . import meter
+    from .botview import SIZES, bench_tasks
+    TASKS = [*bench_tasks(), *SIZES]
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ap = argparse.ArgumentParser(prog="academy", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -231,12 +293,14 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("bot")
     s.add_argument("task", choices=list(TASKS))
     s.add_argument("--full", action="store_true", help="the grader's whole schedule (the default plays fewer games where one is dear)")
-    s = sub.add_parser("versus", help="two of your bots (or `baseline` and yours) on the public seeds: head to head and measured")
+    s.add_argument("--seeds", type=int, help="a match: the seeds each panel member plays it on, two games each")
+    s = sub.add_parser("versus", help="two of your bots (or `baseline` and yours) head to head on many fresh seeds: who is ahead, with its interval")
     s.add_argument("a")
     s.add_argument("b")
     s.add_argument("task", choices=list(TASKS))
-    s.add_argument("--threads", type=int, default=2)
-    sub.add_parser("clock", help="the minutes left in the session")
+    s.add_argument("--seeds", type=int, help="fresh seeds (by default about half a minute's games; 0: the public ones)")
+    s.add_argument("--seed", type=int, help="the draw's seed, to play the same games again")
+    sub.add_parser("clock", help="the minutes left in the session, and the simulated ticks where it has a budget of them")
     for name in ("lookup", "wiki"):
         s = sub.add_parser(name, help=f"the game's {name} tool, offline")
         s.add_argument("query", nargs="?")
@@ -305,6 +369,18 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--n", type=int, default=32)
     s.add_argument("--out", type=pathlib.Path, required=True)
     a = ap.parse_args(argv)
+    if a.cmd in ("practice", "versus"):
+        meter.kind = a.cmd
+    try:
+        run(a)
+    except meter.Spent as e:
+        sys.exit(f"academy {a.cmd}: {e}")
+
+
+def run(a: argparse.Namespace) -> None:
+    """One academy command."""
+    from . import knowledge as kn
+    from .botview import schema_of
     if a.cmd == "describe":
         print(schema_of(a.task).describe())
     elif a.cmd == "practice":
@@ -312,9 +388,9 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "team":
         print(json.dumps(team(a.bot, a.task), indent=1))
     elif a.cmd == "yardstick":
-        print(json.dumps(yardstick(a.bot, a.task, a.full), indent=1))
+        print(json.dumps(yardstick(a.bot, a.task, a.full, a.seeds), indent=1))
     elif a.cmd == "versus":
-        print(json.dumps(versus(a.a, a.b, a.task, a.threads), indent=1))
+        print(json.dumps(versus(a.a, a.b, a.task, seeds=a.seeds, seed=a.seed), indent=1))
     elif a.cmd == "clock":
         print(clock(session_start(), time.time()))
     elif a.cmd in ("lookup", "wiki"):

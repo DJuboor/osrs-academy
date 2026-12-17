@@ -2,8 +2,9 @@
 """The stealing-creation baseline, held at 1000: a team of twenty in roles, as a strong team plays the game.
 
 The team's seats share one process, so they share what they see (TEAMS[made // 20]): each seat's levels, the enemies
-any seat has in view lately (where they stood, carrying clay or not) and the enemy the fighters last called. On the
-first tick every seat reports its levels and the last to report deals the roles:
+any seat has in view lately (where they stood, carrying clay or not) and the enemy the fighters last called. Each seat's role is
+what its team spent its levels on (thief: 70 Thieving or more; fighter: 180 or more over Attack, Strength and Defence;
+else gatherer); with none of its own, every seat reports its levels on the first tick and the last to report deals the roles:
 
 - thieves (the two best Thieving levels at 80 or more): walk to enemies carrying clay out of their base and pick their
   pockets beside them (the game's Thieving roll, no stun on a failure; a mark it cannot rob is left a while), then shape
@@ -57,7 +58,14 @@ class Bot:
     def report(self, s):
         t = self.team
         t["seats"][self.seat] = (round(s.level * 99), s.attack + s.strength + s.defence, s.x, s.y)
-        if len(t["seats"]) == 20 and not t["roles"]:
+        if self.loadout and "skills=" in self.loadout:  # its team's own plan: each seat what its levels were spent on
+            f = dict(x.split("=", 1) for x in self.loadout.split(";"))
+            thieving = int(f["skills"].split(",")[13])
+            melee = sum(int(x) for x in f["stats"].split(",")[:3])
+            t["roles"][self.seat] = "thief" if thieving >= 70 else "fighter" if melee >= 180 else "gatherer"
+            x = sum(v[2] for v in t["seats"].values()) / len(t["seats"])
+            t["blue"] = x < 0.75
+        elif len(t["seats"]) == 20 and not t["roles"]:
             seats = t["seats"]
             thieves = sorted((k for k in seats if seats[k][0] >= 80), key=lambda k: (-seats[k][0], seats[k][1]))[:THIEVES]
             rest = [k for k in seats if k not in thieves]
@@ -361,7 +369,7 @@ class Bot:
         tick = view.tick
         if s.in_game < 0.5 or s.dying > 0.5:
             return {}
-        if not self.team["roles"]:
+        if self.seat not in self.team["roles"]:
             self.report(s)
         self.role = self.team["roles"].get(self.seat, "gatherer")
         self.see(view, tick)

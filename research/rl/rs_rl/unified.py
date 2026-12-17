@@ -61,7 +61,7 @@ from torch import nn
 
 from .boss import dense, eval_actor, timeout_as_loss
 from .duel import flat, food_on_death, layout, load_actor, save_whole, timed_out
-from .entity import ACTORS, CAP, HOLDS, NAMES, OPTIONS, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, Entity, _cols, pad, pending, staying
+from .entity import ACTORS, CAP, HOLDS, MINI, NAMES, OPTIONS, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, Entity, _cols, kind_of, pad, pending, staying
 from .env import RsSharedVectorEnv, for_task, load_contract
 from .kernel import KernelBountyEnv, KernelCastleWarsEnv, KernelClanWarsEnv, KernelDuelEnv, KernelFogEnv, KernelPitEnv, KernelStealingCreationEnv, KernelWildEnv
 from .latency import Latency, Reaction
@@ -635,16 +635,16 @@ def legacy_names(cfg: dict, ent: Entity) -> dict:
     it was trained on, found among the unions a run could have built from today's contract (with Fist of Guthix's space
     or not; before R30's terrain entry, or with it after every other in the order of the day) by its widths, privileged
     width and heads; for none of them, the first of [ent]'s columns and blocks (the widening by place it had before)."""
-    from .entity import HEADS, LATE, NEWEST, OPTIONS
+    from .entity import BUILD, BUILDS, HEADS, LATE, NEWEST, OPTIONS
     full = load_contract()
     sizes = list(cfg["sizes"])
     # each head's options as they were: today's first ones (options are only appended: R30 (d)'s attack options)
     heads = [[h, list(OPTIONS[h])[:n]] for (h, _), n in zip(HEADS, sizes)]
     if len(sizes) > len(HEADS) or [len(o) for _, o in heads] != sizes:
         raise ValueError(f"heads {sizes}: not a prefix of today's {SIZES}")
-    strip = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in LATE + NEWEST]}  # noqa: E731
-    young = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST]}  # noqa: E731
-    before = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST[1:]]}  # noqa: E731  R31's venge, not R33's clicks
+    strip = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in LATE + NEWEST + (BUILD, BUILDS)]}  # noqa: E731
+    young = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST + (BUILD, BUILDS)]}  # noqa: E731
+    before = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST[1:] + (BUILD, BUILDS)]}  # noqa: E731  R31's venge, not R33's clicks
     for more in ((), ("fog",)):
         sp = spaces(full, DUEL_TASK, BOSS_TASK, *more)
         for e in (Entity({k: strip(v) for k, v in sp.items()}), Entity({k: young(v) for k, v in sp.items()}, last=()), Entity({k: before(v) for k, v in sp.items()})):
@@ -668,6 +668,55 @@ def load_net(path: str | pathlib.Path, device: str = "cpu", ent: Entity | None =
     return net.to(device).eval()
 
 
+VIEW = 2  # the view a net trains on, its config's `view`; a checkpoint without one is of view 1 (old_view)
+
+
+class OldView:
+    """View 1 of a space's rows, as a checkpoint whose config's `view` is below 2 was trained on them: in the duel
+    engine's minigames (the pit, Bounty Hunter, the Wilderness, Castle Wars, Clan Wars) no damage, meal, dose, weapon
+    change or swing of the focus shows, the damage ratio stands at its middle and "the right protection this step"
+    reads as "in any swing so far" both ways, which the row's own shares over the fight tell; in those and the duels the
+    opponent's magic max hit reads 0. The rest of a row is as it is. `on` is whether the space's rows differ at all."""
+
+    def __init__(self, space: dict):
+        names = {e["name"]: e["columns"] for e in space["observation"] if "columns" in e}
+        self.zero: dict[str, list[int]] = {}
+        self.mini = "fight" in names and kind_of(space) in MINI
+        if "fight" in names:
+            self.fight = {c: names["fight"].index(c) for c in ("damage_ratio", "prayed_right", "opp_prayed_right", "opp_hit_confidence", "opp_hit_off_prayer", "opp_pray_correct")}
+            self.zero["fight"] = [names["fight"].index("opp_magic_max_hit")]
+        if self.mini:
+            for entry, cols in (("self", ("dealt_total", "taken_total")), ("opponent", ("attacked", "attack_melee", "attack_ranged", "attack_magic", "special")),
+                                ("events", ("damage_dealt", "damage_taken", "opponent_ate", "opponent_drank", "opponent_switched_weapon"))):
+                self.zero[entry] = [names[entry].index(c) for c in cols]
+        self.on = bool(self.zero)
+        sizes = [int(np.prod(e["shape"])) for e in space["observation"]]
+        self.at = {e["name"]: (end - n, end) for e, n, end in zip(space["observation"], sizes, np.cumsum(sizes).tolist())}
+
+    def entry(self, name: str, x):
+        """Entry [name]'s rows [x] (numpy or torch, a row a fight) in view 1, changed in place."""
+        if name == "fight" and self.mini:
+            c = self.fight
+            x[:, c["prayed_right"]] = 1.0 * ((x[:, c["opp_hit_confidence"]] > 0) & (x[:, c["opp_hit_off_prayer"]] < 1))
+            x[:, c["opp_prayed_right"]] = 1.0 * (x[:, c["opp_pray_correct"]] > 0)
+            x[:, c["damage_ratio"]] = 0.5 * (x[:, c["damage_ratio"]] > 0)  # 0 with the whole entry, its focus out of view
+        x[:, self.zero[name]] = 0.0
+        return x
+
+    def obs(self, obs: dict) -> dict:
+        """A batch's observation by entry (the evals' and the seats') in view 1."""
+        return obs | {k: self.entry(k, np.array(obs[k])) for k in self.zero}
+
+    def rows(self, x):
+        """Whole rows [x] as the kernel writes them (the contract's entries in order; numpy or torch) in view 1: what a
+        trainer gives a rival or a teacher of view 1."""
+        x = x.copy() if isinstance(x, np.ndarray) else x.clone()
+        for k in self.zero:
+            a, b = self.at[k]
+            self.entry(k, x[:, a:b])  # a view of x, so x itself changes
+        return x
+
+
 class EntityPolicy:
     """An entity checkpoint as a source space's policy, (obs, mask) batches -> its actions (the evals' and fight()'s
     interface to the combat network): mapped into the union, drawn from its distribution, mapped back. Played at a
@@ -684,6 +733,8 @@ class EntityPolicy:
         ent = Entity(spaces(full, DUEL_TASK, contract["task"]["name"], *wide))
         self.src, self.device, self.delay = ent.sources[contract["task"]["space"]], device, min(delay, CAP)
         self.net = load_net(path, device, ent)
+        old = OldView(self.src.space)
+        self.old = old if old.on and ck["config"].get("view", 1) < 2 else None
         self.known = trained_options(ck["config"].get("names")) if trained_only else None
         self.queues: list[list[np.ndarray]] | None = None
         self.hold: Hold | None = None  # its walks held while they go on (moe.Hold), as it trained, a row's by its id
@@ -702,6 +753,8 @@ class EntityPolicy:
         place), else this copy's. Its held walks (moe.Hold) go by each row's id in [rows] (those in [new] starting over),
         else by its place in the batch."""
         n = len(next(iter(obs.values())))
+        if self.old is not None:
+            obs = self.old.obs(obs)
         if react is not None:
             pend = pending(react.d, self.union_queues(react, obs))
         else:

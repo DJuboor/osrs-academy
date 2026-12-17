@@ -43,7 +43,7 @@ class EgoNet(nn.Module):
     arch = "entity"  # its checkpoints are entity checkpoints: the loaders build the net its config names
 
     def __init__(self, widths: dict[str, int], priv: int, width: int = 256, critic: str = "torso", value: str = "mse", span: float = 6.0,
-                 actors: int = ACTORS, sizes: list[int] | None = None, net: str = "ego", names: dict | None = None):
+                 actors: int = ACTORS, sizes: list[int] | None = None, net: str = "ego", names: dict | None = None, view: int | None = None):
         super().__init__()
         if actors != ACTORS or (sizes is not None and list(sizes) != SIZES):
             raise ValueError(f"an ego net for {actors} actors and heads {sizes}: this entity layout has {ACTORS} and {SIZES}")
@@ -52,6 +52,8 @@ class EgoNet(nn.Module):
         self.config = dict(net="ego", widths=widths, priv=priv, width=width, critic=critic, value=value, span=span, actors=ACTORS, sizes=list(SIZES))
         if names is not None:  # its columns' and heads' names (Entity.names), so a later union widens it by name
             self.config["names"] = names
+        if view is not None:  # the view it trains on (unified.VIEW); unnamed, view 1, which its policy puts its rows back in
+            self.config["view"] = view
         self.widths, self.cuts = widths, {}
         self.own, self.hl, self.span = critic == "own", value == "hl", span  # span: the returns the classes cover, +-
         self.ego_in = widths["self"] + 2 * len(ITEM_KINDS) + widths["area"] + widths["pending"]

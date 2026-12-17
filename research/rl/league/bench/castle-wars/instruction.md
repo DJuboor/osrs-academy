@@ -1,11 +1,26 @@
 Write a bot for a Castle Wars team, and hand it in as `/app/bot.py` within 30 minutes.
 
-The task is `castle-wars`: RuneScape 2009's Castle Wars as Express plays it (attacks at twice 2009's speed), 20
-players a team, multi-combat and safe, a death back in the team's respawn room, each player in a kit the seed draws
-from the champions' wall without hats or capes. Your bot plays every seat of one team (one `Bot()` a seat); the other
-team is a hidden panel bot's. Each tick a seat reads the view (its own state, its focus's, the game's: the standards,
-doors, tools and the players in its view: those its client would show, within 15 tiles on its floor) and answers one action (walk or go somewhere by the castles' ways, attack, pray,
-eat, drink, take or capture a standard, doors, bandages, the game's tools).
+The task is `castle-wars`: RuneScape 2009's Castle Wars as Express plays it (attacks at twice 2009's speed), 20 players
+a team, multi-combat and safe, a death back in the team's respawn room, each player in the levels and gear its team
+brings, without hats or capes. Your bot plays every seat of one team (one `Bot()` a seat); the other team is a hidden
+panel bot's. Each tick a seat reads the view (its own state, its focus's, the game's: the standards, doors, tools and
+the players in its view: those its client would show, within 15 tiles on its floor) and answers one action (walk or go
+somewhere by the castles' ways, attack, pray, eat, drink, take or capture a standard, doors, bandages, the game's
+tools).
+
+## Your team
+
+Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
+of 20 loadout texts, one a seat, sealed before the other side's is seen. The seed draws the bracket, the same for both
+sides: 5,000,000 coins and a total level of 3,500; 40,000,000 coins and a total level of 6,500; 200,000,000 coins and a
+total level of 10,000. Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints,
+Ranged, Prayer, Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The coins pay
+for every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables
+the kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). Both are the whole team's, to
+spread over its players as you like: alike, or each for a role. A Bot knows its `self.seat`, its `self.loadout` and the
+bracket (`self.gold`, `self.levels`). Hats and capes stay out of the arena: the team's hood and cloak go there. A team
+that breaks a rule, or none, fights as the bracket's anchor team, the baseline's: `academy team /app/bot.py castle-wars`
+says what yours is worth and why one is refused, and `academy describe castle-wars` how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe castle-wars`.
@@ -22,8 +37,8 @@ eat, drink, take or capture a standard, doors, bandages, the game's tools).
   iterating; `--full` plays the whole grading schedule, for a decision that is close.
   `academy versus baseline /app/bot.py castle-wars` plays it against the baseline alone, head to head. Grading plays
   private seeds: a bot fitted to the public seeds' particulars loses that there.
-- `academy versus /app/old.py /app/bot.py castle-wars` plays two of your bots on the same public seeds: one's record
-  against the other, and each one's measurement.
+- `academy versus /app/old.py /app/bot.py castle-wars` says whether a change made the bot better: two of your bots
+  head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 9
   castle-wars games a second, 64 at once with no-op actions, each to its budget, before any bot's own time
   (`/opt/academy-league/guide.md`, The sandbox).
@@ -43,6 +58,6 @@ files outside its folder, opens a socket or starts a program scores 0. Only the 
 the bot needs in it. At run time it has the Python standard library and numpy; weights or tables go inline in the file,
 which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
-The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
-the one graded, so keep a working bot there throughout. Handing in early forfeits the rest of them: keep improving it
-until `academy clock` shows little left.
+Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
+run out. Stopping early gains nothing. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
+throughout.
