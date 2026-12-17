@@ -166,7 +166,7 @@ public final class MageArenaPlugin extends OptionHandler {
 	public void handlePool(final Player player, boolean enter, final Location dest, final Scenery object) {
 		final Location start = player.getAttribute("mb-loc", player.getLocation());
 		final Location end = player.getLocation().transform(player.getAttribute("mb-dir", Direction.NORTH), 1);
-		player.removeAttribute("mc-loc");
+		player.removeAttribute("mb-loc");
 		player.removeAttribute("mb-dir");
 		if (enter) {
 			final Location middle = object.getId() == 2879 ? Location.create(2509, 4687, 0) : Location.create(2542, 4720, 0);

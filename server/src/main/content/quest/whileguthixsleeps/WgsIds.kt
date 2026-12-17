@@ -87,6 +87,7 @@ object W {
     const val ELITE_LEGS = 14490
     const val ELITE_BODY = 14492
     const val ELITE_HELM = 14494
+    val ELITE = intArrayOf(ELITE_HELM, ELITE_BODY, ELITE_LEGS)
     const val CELL_KEY = 14496
     const val SQUALL_TOP = 14497
     const val SQUALL_HAT = 14499
@@ -182,6 +183,9 @@ object W {
     const val CATACOMB_LADDER_UP = 41383
     const val SOLID_DOOR_HQ = 41274
     const val SOLID_DOOR_NORTH = 41273
+    const val CATACOMB_BRIDGE = 41006         // the rope bridge with its middle gone, jumped from end to end
+    const val CATACOMB_WALL = 41007           // the crumbled wall up to the upper floor
+    const val CATACOMB_WALL_DOWN = 41008
     const val CATACOMB_CELL = 41276
     const val WARDROBE_ELITE = 41269
     const val WARDROBE_ELITE_OPEN = 41270
@@ -198,16 +202,24 @@ object W {
     val REMAINS = intArrayOf(41031, 41032)
     const val SKELETON = 41021
     val ROCKS = intArrayOf(41041, 41042)
-    val BRAZIERS = intArrayOf(41035, 41036, 41037, 41038)
-    val SQUARE_HOLES = intArrayOf(41055, 41056, 41057, 41058)
-    val WGS_CAVITIES = intArrayOf(41051, 41052, 41053, 41054)
-    val LOWER_CAVITIES = intArrayOf(40273, 40274, 40275)
-    const val STONE_CUBE = 8298        // the "Stone block" the transcript calls the stone cube (an NPC on this cache)
-    const val GRANITE_WALL = 41077
+    val BRAZIERS = intArrayOf(41035, 41036)     // air in the south-west, water in the south-east
+    /** The recessed blocks: west, east and middle of the lower skulls, and the upper skull's mouth. */
+    const val RECESS_WEST = 40254
+    const val RECESS_EAST = 40255
+    const val RECESS_MIDDLE = 40253
+    const val SKULL_MOUTH = 40260       // `LumbridgeBasementPlugin` places it and takes the climb through
+    const val CAVITY_WEST = 40275
+    const val CAVITY_MIDDLE = 40274
+    const val CAVITY_EAST = 40273
+    const val TUNNEL_EXIT = 40344
+    const val LOCK_AIR = 40267
+    const val LOCK_WATER = 40265
+    const val LOCK_EARTH = 40263
+    const val STONE_CUBE = 40865        // what loc 41300 (2527,5832,2) shows once all four blocks are in
     val STATUES = intArrayOf(41025, 41026, 41027, 41028, 41029, 41030)
-    const val STONE_TABLE = 41447
-    val MYSTERIOUS_STONE = intArrayOf(41160, 41161)
-    val STONE_OF_JAS = intArrayOf(41162, 41163)
+    val STONE_TABLE = intArrayOf(40840, 40841, 40842, 40843, 40844, 40845, 40846, 40847, 40848) // loc 41299 (2539,5780), by dolmens laid
+    const val STONE_PLINTH = 40382
+    const val MYSTERIOUS_STONE = 41160  // with its plinth
 
     // ---- places
     val THAERISK_ROOM: Location = Location.create(2909, 3449, 1)
@@ -220,10 +232,13 @@ object W {
     val FIRST_ROOM_STAIRS: Location = Location.create(2005, 4400, 0)
     val BEFORE_DOOR: Location = Location.create(2098, 4399, 0)
     val LIBRARY_IN: Location = Location.create(2069, 4388, 0)
-    val STUDY: Location = Location.create(2069, 4375, 1)
+    val STUDY: Location = Location.create(2069, 4376, 1)
     val LIBRARY_STAIRS: Location = Location.create(2069, 4376, 0)
+    /** Either side of the study's east door. */
+    val OFFICE_IN: Location = Location.create(2074, 4377, 1)
+    val OFFICE_OUT: Location = Location.create(2004, 4379, 0)
     val BEDROOM: Location = Location.create(2062, 4380, 2)
-    val STUDY_FROM_BED: Location = Location.create(2062, 4381, 1)
+    val STUDY_FROM_BED: Location = Location.create(2062, 4380, 1)
     val WEIGHT_ROOM: Location = Location.create(2078, 4381, 0)
     val JAIL: Location = Location.create(2016, 4359, 0)
     val OUT_OF_JAIL: Location = Location.create(2016, 4361, 0)
@@ -232,19 +247,16 @@ object W {
     val CELL_INSIDE: Location = Location.create(2989, 3344, 0)
     val CELL_OUTSIDE: Location = Location.create(2988, 3342, 0)
     val DRAYNOR: Location = Location.create(3085, 3247, 0)
-    val PORT_SARIM: Location = Location.create(3013, 3259, 0)    // in Betty's shop
     val BKF_BASEMENT_TILE: Location = Location.create(1870, 4237, 0)
-    val CATACOMBS_ARRIVAL: Location = Location.create(3017, 9921, 1)
+    val CATACOMBS_ARRIVAL: Location = Location.create(3017, 9923, 1)
     val SILIF_CELL: Location = Location.create(3046, 10038, 2)
+    val SQUALL_MAPS: Location = Location.create(3032, 10088, 1) // by the maps on the Dark Squall's south wall
     val HQ_ENTRY: Location = Location.create(3025, 10090, 1)
     val SQUALL_ROOM: Location = Location.create(3054, 10102, 2)
     val SQUALL_SPOT: Location = Location.create(3057, 10098, 2)
-    val LUCIEN_CAMP: Location = Location.create(2938, 3816, 0)
+    val LUCIEN_CAMP: Location = Location.create(2940, 3816, 0)
     val TEMPLE_ROOF: Location = Location.create(2947, 3822, 1)
     val JUNA_ROOM: Location = Location.create(3251, 9516, 2)
-    val CHASM_BOTTOM: Location = Location.create(2527, 5872, 0)
-    val SKULL_TOP: Location = Location.create(2527, 5833, 2)
-    val TEMPLE_IN: Location = Location.create(2525, 5809, 0)
-    val STONE_SPOT: Location = Location.create(2525, 5770, 0)     // guessed: before the mysterious stone
-    val TEARS_EXIT: Location = Location.create(3251, 9516, 2)
+    val STONE_AT: Location = Location.create(2602, 5726, 0)       // the plinth in the chamber south-east of the stone table
+    val BESIDE_STONE: Location = Location.create(2597, 5727, 0)   // west of it, where the fights are
 }

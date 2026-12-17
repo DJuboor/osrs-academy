@@ -78,6 +78,18 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Pigeon cage",
         "id": 424,
         "count": 5
+      },
+      {
+        "item": "Rune pickaxe",
+        "id": 1275,
+        "alt": [
+          "Adamant pickaxe",
+          "Mithril pickaxe",
+          "Steel pickaxe",
+          "Iron pickaxe",
+          "Bronze pickaxe"
+        ],
+        "note": "the Slagilith takes a third of any other weapon's damage"
       }
     ],
     "recommended": [
@@ -1999,7 +2011,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "slagilith",
-      "text": "Go back to the sculpture in the goblin cave with combat gear and read the animate rock scroll beside it. The rock pile beside it stands up as a level 92 Slagilith (a short scene), which hits up to 26 but rarely lands: kill it. Any weapon but a pickaxe does a third of its damage.",
+      "text": "Go back to the sculpture in the goblin cave wielding a pickaxe and read the animate rock scroll beside it. The rock pile beside it stands up as a level 92 Slagilith (a short scene), which hits up to 26 but rarely lands: kill it. Any weapon but a pickaxe does a third of its damage.",
       "when": {
         "stage": 27
       },
@@ -2017,6 +2029,11 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Animate rock scroll",
           "id": 4428
+        },
+        {
+          "item": "Rune pickaxe",
+          "id": 1275,
+          "worn": true
         }
       ],
       "note": "Read the scroll within a few tiles of the sculpture. A lost scroll costs 100 coins from Cromperty.",

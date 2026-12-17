@@ -469,7 +469,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "loc": "loc/fishing-spot",
-        "name": "Fishing spot (14938)",
+        "name": "Fishing spot",
         "x": 2311,
         "y": 3696,
         "z": 0

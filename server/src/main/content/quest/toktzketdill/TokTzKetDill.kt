@@ -15,10 +15,13 @@ import org.rs09.consts.Components
  * Open notes from when this was built (what was guessed, or written with no source to copy). The tiles named here
  * were checked against the map: every landing among them is a tile to stand on.
  * - Spawn tiles (no 2009 source; RS3's spawn list uses a rebuilt city): guards 2508/2510/2512,5178; Grol 2513,5168;
- *   Rok 2525,5179; Lurk 2528,5186; Mej-Lor 2458,5212; Brekt 2532,5200; Klag 2524,5198; Kol 2524,5202; Xil-Mor
- *   2531,5190; Jok 2524,5190; trapped Hur 2510,5200 / 2512,5204 / 2507,5206.
- * - Where the cave entrances lead: mine door → 2527,5184; corridor ends → 2510,5183/5180 and 2509,5193/5190; the
- *   third tunnel arrives at 2510,5197; tunnel arrivals 2078,5674 p0, 2064,5663 p1, 2091,5650 p2; crossing banks;
+ *   Rok 2525,5179; Mej-Lor 2458,5212; trapped Hur 2510,5200 / 2512,5204 / 2507,5206.
+ * - The miners stand in the TzHaar mine, the closed caves with the obsidian walls (2534-2558,5192-5212): Klag at its west
+ *   wall, Kol directly north of it and Xil-Mor to the south-east as the walkthrough has them; where in it Brekt, Jok and
+ *   Lurk stand is ours.
+ * - Where the cave entrances lead is read from the map: the mine door (2526,5181) to the mine's own mouth (2542,5190), the
+ *   corridor's south end (2509,5181) to its north end (2508,5191).
+ * - The third tunnel arrives at 2510,5197; tunnel arrivals 2078,5674 p0, 2064,5663 p1, 2091,5650 p2; crossing banks;
  *   monster tiles (fire 2074,5671 p1; lava 2078,5673, fire 2081,5673, hidden lava 2067,5674 on p2). No clipping
  *   read: check them on world 8.
  * - The lair map is not in the cache under any square I could find, so the fight is in the player's copy of the

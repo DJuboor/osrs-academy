@@ -194,6 +194,93 @@ class ListenerIdsOnMapTest {
             "quest listeners on ids no click can reach (the full list is in target/listener-ids-on-map.txt)")
     }
 
+    /** Every object the map and the overrides place: id to tiles ([x, y, z]), and the squares that could not be read. */
+    private fun placements(): Pair<Map<Int, List<IntArray>>, Set<Int>> {
+        val out = HashMap<Int, MutableList<IntArray>>(); val unread = HashSet<Int>()
+        for (s in MapSquares.all()) {
+            if (!s.clean) unread.add((s.rx shl 8) or s.ry)
+            for (i in s.objects.indices step 4) out.getOrPut(s.objects[i]) { ArrayList() }.add(intArrayOf(s.objects[i + 1], s.objects[i + 2], s.objects[i + 3]))
+        }
+        for (o in JSONParser().parse(File(ServerConstants.CONFIG_PATH + "object_overrides.json").readText()) as JSONArray) { o as JSONObject
+            if (o["mode"] == "add") out.getOrPut(o["id"].toString().toInt()) { ArrayList() }.add(o["location"].toString().split(",").map { it.trim().toInt() }.toIntArray())
+        }
+        return out to unread
+    }
+
+    private fun guides(): List<JSONObject> = File("../wiki/pages").walkTopDown().filter { it.name == "Quick guide.wikitext" }
+        .mapNotNull { Regex("<questhelper>(.*)</questhelper>", RegexOption.DOT_MATCHES_ALL).find(it.readText())?.groupValues?.get(1) }
+        .map { JSONParser().parse(it) as JSONObject }.toList()
+
+    /** A guide's click on an object names one that stands there (a changing object in any of its forms, a door either way);
+     * one the quest puts there itself says `spawned`. */
+    @Test
+    fun everyObjectAGuideClicksStandsWhereItSays() {
+        TestUtils.preTestSetup()
+        val defs = SceneryDefinition.getDefinitions(); val (placed, unread) = placements()
+        val names = HashMap<Triple<Int, Int, Int>, MutableSet<String>>()
+        for ((id, spots) in placed) {
+            val forms = listOf(id) + (defs[id]?.childrenIds?.toList() ?: emptyList()) + listOfNotNull(DoorConfigLoader.forId(id)?.replaceId)
+            val called = forms.mapNotNull { defs[it]?.name?.lowercase() }
+            for ((x, y, z) in spots) names.getOrPut(Triple(x, y, z)) { HashSet() }.addAll(called)
+        }
+        // people, things on the ground and places ("under the tower") are not this test's
+        val objects = defs.values.mapNotNullTo(HashSet()) { it.name?.lowercase() }
+        for (file in listOf("npc_configs.json", "item_configs.json")) for (o in JSONParser().parse(File(ServerConstants.CONFIG_PATH + file).readText()) as JSONArray) objects.remove((o as JSONObject)["name"]?.toString()?.lowercase())
+        val wrong = sortedSetOf<String>()
+        for (g in guides()) for (s in (g["steps"] as? JSONArray).orEmpty()) { s as JSONObject
+            for (leg in (s["route"] as? JSONArray).orEmpty().map { it as JSONObject } + s) {
+                val t = leg["target"] as? JSONObject ?: continue; val a = leg["action"] as? JSONObject ?: continue
+                if ((a["option"] ?: a["use"]) == null || a["item"] != null || t["npc"] != null || t["obj"] != null || t["spawned"] == true || t["x"] == null) continue
+                val (x, y, z) = listOf("x", "y", "z").map { (t[it] as? Number)?.toInt() ?: 0 }
+                val name = t["name"].toString().lowercase()
+                if (name !in objects && t["loc"] == null || ((x shr 6) shl 8) or (y shr 6) in unread) continue
+                if ((x - 3..x + 3).none { i -> (y - 3..y + 3).any { j -> names[Triple(i, j, z)]?.contains(name) == true } }) wrong.add("${g["name"]} ${s["id"]}: $name at $x,$y,$z")
+            }
+        }
+        File("target/guide-objects.txt").writeText(wrong.joinToString("\n"))
+        assertEquals(emptyList<String>(), wrong.toList())
+    }
+
+    /** What a quest listens on stands near the places its code and its guide name, not only somewhere else on the map; and
+     * an object that changes with a variable has that variable named in the source, or nobody ever sees the form. */
+    @Test
+    fun aQuestsObjectsStandWhereTheQuestIs() {
+        TestUtils.preTestSetup(); ClassScanner.scanClasspath(); ClassScanner.loadPureInterfaces(); ClassScanner.loadSideEffectfulPlugins()
+        val defs = SceneryDefinition.getDefinitions(); val (placed, _) = placements(); val spawned = spawnedInSource()
+        val shownBy = HashMap<Int, MutableList<Int>>()
+        for (id in placed.keys) defs[id]?.childrenIds?.forEachIndexed { i, c -> if (c >= 0 && i < defs[id]!!.childrenIds.size - 1) shownBy.getOrPut(c) { ArrayList() }.add(id) }
+        val source = File("src/main").walkTopDown().filter { it.extension == "kt" || it.extension == "java" }.associate { it.invariantSeparatorsPath to it.readText() }
+        val numbers = source.values.flatMapTo(HashSet()) { t -> Regex("""(?<![\w.])\d{2,5}(?![\w.])|(?<=_)\d{2,5}\b""").findAll(t).map { it.value.toInt() } }
+        val guideTiles = guides().associate { g -> g["name"].toString().lowercase().replace(Regex("[^a-z0-9]"), "") to Regex(""""x":(\d+)[^{}]*?"y":(\d+)|"y":(\d+)[^{}]*?"x":(\d+)""").findAll(g.toString())
+            .map { m -> if (m.groupValues[1] != "") m.groupValues[1].toInt() to m.groupValues[2].toInt() else m.groupValues[4].toInt() to m.groupValues[3].toInt() }.toList() }
+        fun ground(pkg: String): List<Pair<Int, Int>> = source.filterKeys { "/content/quest/$pkg/" in it }.values.flatMap { t ->
+            Regex("""\b(\d{3,5}), *(\d{3,5})\b""").findAll(t).map { it.groupValues[1].toInt() to it.groupValues[2].toInt() } +
+                Regex("""(?:[rR]egion\w*\(|regionId *== *)(\d{4,5})\b""").findAll(t).map { (it.groupValues[1].toInt() shr 8) * 64 + 32 to (it.groupValues[1].toInt() and 255) * 64 + 32 }
+        } + guideTiles.filterKeys { it.replace(Regex("^the|quest$"), "").let { k -> k == pkg.removePrefix("the") || k.startsWith(pkg) } }.values.flatten()
+        val grounds = HashMap<String, List<Pair<Int, Int>>>(); val wrong = sortedSetOf<String>()
+        for ((id, who) in listened()) for (w in who) {
+            val pkg = Regex("""by content\.quest\.(\w+)\.""").find(w)?.groupValues?.get(1) ?: continue
+            if (w.startsWith("use") || w.startsWith("interaction") || id in QUEST_ELSEWHERE) continue
+            val wrappers = shownBy[id].orEmpty(); val spots = placed[id].orEmpty() + wrappers.flatMap { placed[it]!! }
+            if (id in spawned || spots.isEmpty()) continue
+            val here = grounds.getOrPut(pkg) { ground(pkg) }
+            if (here.isNotEmpty() && spots.none { s -> here.any { Math.abs(it.first - s[0]) <= 64 && Math.abs(it.second - s[1]) <= 64 } }) wrong.add("$pkg: $id '${defs[id]?.name}' stands only at ${spots.first().toList()}")
+            val variables = wrappers.flatMap { listOf("configFileId", "configId").map { f -> field<Int>(defs[it]!!, SceneryDefinition::class.java, f) } }.filter { it > 0 }
+            if (id !in placed && variables.isNotEmpty() && variables.none { it in numbers } && wrappers.none { defs[it]!!.childrenIds[0] == id }) wrong.add("$pkg: $id '${defs[id]?.name}' is a form of ${wrappers.first()} that nothing in the source shows (variable $variables)")
+        }
+        File("target/quest-objects.txt").writeText(wrong.joinToString("\n"))
+        assertEquals(emptyList<String>(), wrong.toList())
+    }
+
+    /** Quest objects that do stand away from the places the quest's code and guide name, each read by hand. */
+    private val QUEST_ELSEWHERE = setOf(
+        99,                     // Temple of Ikov: the shiny key's door in McGrubor's Wood
+        1755,                   // Dragon Slayer: the Karamja volcano's ladder; the handler climbs any other as a ladder
+        10194,                  // Horror from the Deep: the ladder from the dagannoth kings' cave up to the lighthouse
+        17382,                  // Elemental Workshop II: the Exam Centre's bookcase, where the quest starts
+        23057, 23058,           // What Lies Below: the statue over the Tunnel of Chaos, east of Varrock
+    )
+
     /** Quest ids the scan cannot follow, each read by hand: reached through a variable, in an instance, or harmless. */
     private val QUEST_LOOKED_AT = setOf(
         18636,                  // Elemental Workshop II: a crane state, swapped in from craneStates by index
@@ -202,7 +289,8 @@ class ListenerIdsOnMapTest {
         15061,                  // The Restless Ghost: an unnamed id in the coffin list; the coffin itself is placed
         3343,                   // Underground Pass: one of the climb-over rock ids, the others are placed
         29741,                  // Kennith's Concerns: the vents added in the mine instance from a when (29741 or 29742)
-        40947, 41055, 41056, 41057, 41058, 41160, 41161, 41162, 41163, 41447, // While Guthix Sleeps: its instances
+        41160,                  // While Guthix Sleeps: the mysterious stone, set on its plinth at startup by WgsWorld.place(id, at)
+        40947,                  // While Guthix Sleeps: the way behind the painting, opened from the painting itself
         38829, 38830, 38831, 38832, 38833, // Summer's End: graves swapped in by BeastRealm.replace from GRAVES_BLESS
     ) + (30470..30485) + // Legacy of Seergaze: pyre states, replaceScenery(pyre, logs.loaded + 8)
         setOf(39364, 39365, 39368, 39369, 39371, 39373, 39374, 39376, 39377, 39379, 39380, 39382, 39383, 39385, 39387, 39388) + // Swept Away: addScenery(id) from PATTERN

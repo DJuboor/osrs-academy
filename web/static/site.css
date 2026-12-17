@@ -495,7 +495,12 @@ a.tr-chip:hover { color: var(--yellow); }
 .tr-measured .tr-t, .tr-measured b { color: var(--yellow); }
 .tr-handin { background: rgba(13, 193, 13, 0.14); }
 .tr-handin .tr-t, .tr-handin > div > b { color: #2ee82e; }
-.tr-fights { white-space: nowrap; }
+.tr-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; grid-column: 1 / -1; grid-row: 3; color: var(--dim); }
+.tr-key::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: var(--c); border: 1px solid #000; }
+.think { --c: #5b8fd6; } .write { --c: var(--orange); } .run { --c: #7d7663; }
+.chart rect.tr-span { fill: var(--c); }
+.chart .tr-hit { fill: transparent; cursor: pointer; }
+.tr-watch { margin-left: auto; }
 /* reasoning: the game's font has no italic face, so it is set off dimmed, in the small face, with a rule */
 .tr-why { margin: 0 0 4px; padding-left: 8px; color: var(--dim); font-family: RuneScapeSmall, RuneScape, sans-serif; border-left: 2px solid #6b6453; }
 .tr-cmd { display: inline-block; margin: 0 5px 4px 0; padding: 0 8px; color: var(--dim); font-family: RuneScapeSmall, RuneScape, sans-serif;

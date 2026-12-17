@@ -4006,7 +4006,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "pete-grind-gather",
-      "text": "Grind the fishcake ingredients: you need a Pestle and mortar for the raw cod, kelp and crab meat, and a Knife for a loaf of Bread.",
+      "text": "Fetch a pestle and mortar and a raw cod: the cod, kelp and crab meat are ground for the fishcake.",
       "when": {
         "stage": 30,
         "attribute": {
@@ -4068,7 +4068,26 @@ The steps follow the player's actual state: each applies when its condition hold
               }
             ]
           }
-        ]
+        ],
+        "lacks": [
+          {
+            "item": "Ground cod",
+            "id": 7528
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Pestle and mortar",
+              "id": 233,
+              "consumed": false
+            },
+            {
+              "item": "Raw cod",
+              "id": 341
+            }
+          ]
+        }
       },
       "items": [
         {
@@ -4077,17 +4096,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "consumed": false
         },
         {
-          "item": "Knife",
-          "id": 946,
-          "consumed": false
-        },
-        {
           "item": "Raw cod",
           "id": 341
-        },
-        {
-          "item": "Bread",
-          "id": 2309
         }
       ],
       "route": [
@@ -4195,13 +4205,211 @@ The steps follow the player's actual state: each applies when its condition hold
             "consumed": false
           },
           {
+            "item": "Raw cod",
+            "id": 341
+          }
+        ]
+      }
+    },
+    {
+      "id": "pete-bread-gather",
+      "text": "Fetch a knife and a loaf of bread for the fishcake's breadcrumbs.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "rfd:pete": [
+            7,
+            8
+          ]
+        },
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Crab meat",
+                "id": 7518
+              }
+            ],
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Kelp",
+                    "id": 7516
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Ground kelp",
+                    "id": 7517
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Ground crab meat",
+                "id": 7527
+              }
+            ],
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Kelp",
+                    "id": 7516
+                  }
+                ]
+              },
+              {
+                "has": [
+                  {
+                    "item": "Ground kelp",
+                    "id": 7517
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lacks": [
+          {
+            "item": "Breadcrumbs",
+            "id": 7515
+          }
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Knife",
+              "id": 946,
+              "consumed": false
+            },
+            {
+              "item": "Bread",
+              "id": 2309
+            }
+          ]
+        }
+      },
+      "items": [
+        {
+          "item": "Knife",
+          "id": 946,
+          "consumed": false
+        },
+        {
+          "item": "Bread",
+          "id": 2309
+        }
+      ],
+      "route": [
+        {
+          "text": "Leave the frozen dining room: Pass-through the Barrier at its doors (1867,5324). You step back into the castle hall (3214,3222).",
+          "target": {
+            "loc": "loc/barrier-large-door-lumbridge",
+            "name": "Barrier",
+            "x": 1867,
+            "y": 5324,
+            "z": 0
+          },
+          "action": {
+            "option": "Pass-through"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    1856,
+                    5312,
+                    1871,
+                    5335,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2944,
+                    9472,
+                    3007,
+                    9535,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2936,
+                    9519,
+                    2960,
+                    9535,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the Anchor (2963,9477) on the sea bed: you drop any rocks in your pockets and Murphy pulls you back aboard at Port Khazard (2667,3161).",
+          "target": {
+            "loc": "loc/anchor",
+            "name": "Anchor",
+            "x": 2963,
+            "y": 9477,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    1856,
+                    5312,
+                    1871,
+                    5335,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    2944,
+                    9472,
+                    3007,
+                    9535,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2936,
+                    9519,
+                    2960,
+                    9535,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "expect": {
+        "has": [
+          {
             "item": "Knife",
             "id": 946,
             "consumed": false
-          },
-          {
-            "item": "Raw cod",
-            "id": 341
           },
           {
             "item": "Bread",
@@ -4265,6 +4473,181 @@ The steps follow the player's actual state: each applies when its condition hold
       "expect": {
         "follower": false
       }
+    },
+    {
+      "id": "pete-cat",
+      "text": "Murphy won't take you diving with a cat in your pack either: bank it.",
+      "when": {
+        "stage": 30,
+        "attribute": {
+          "rfd:pete": [
+            4,
+            8
+          ]
+        },
+        "follower": false,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Pet kitten",
+                "id": 1555
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet kitten",
+                "id": 1556
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet kitten",
+                "id": 1557
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet kitten",
+                "id": 1558
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet kitten",
+                "id": 1559
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet kitten",
+                "id": 1560
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet cat",
+                "id": 1561
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet cat",
+                "id": 1562
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet cat",
+                "id": 1563
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet cat",
+                "id": 1564
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet cat",
+                "id": 1565
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pet cat",
+                "id": 1566
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Overgrown cat",
+                "id": 1567
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Overgrown cat",
+                "id": 1568
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Overgrown cat",
+                "id": 1569
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Overgrown cat",
+                "id": 1570
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Overgrown cat",
+                "id": 1571
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Overgrown cat",
+                "id": 1572
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Fishbowl helmet",
+          "id": 7534,
+          "worn": true
+        },
+        {
+          "item": "Diving apparatus",
+          "id": 7535,
+          "worn": true
+        }
+      ]
     },
     {
       "id": "pete-dive",
@@ -6064,7 +6447,7 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       },
       "target": {
-        "name": "Fallen tree",
+        "name": "Old tree",
         "x": 2653,
         "y": 2963,
         "z": 0
@@ -6151,7 +6534,7 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       },
       "target": {
-        "name": "Fallen tree",
+        "name": "Old tree",
         "x": 2653,
         "y": 2963,
         "z": 0
@@ -6231,7 +6614,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "skrach-coast",
-      "text": "Talk to Rantz down by the watery place south-east of his cave (2659,2962) and choose \"Ok, here I am...I guess this is the watery place? What now?\": he kicks the old dead tree over for a boat.",
+      "text": "Talk to Rantz down by the watery place south-east of his cave (2651,2962) and choose \"Ok, here I am...I guess this is the watery place? What now?\": he kicks the old dead tree over for a boat.",
       "when": {
         "stage": 30,
         "attribute": {
@@ -6241,7 +6624,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/rantz",
         "name": "Rantz",
-        "x": 2659,
+        "x": 2651,
         "y": 2962,
         "z": 0
       },

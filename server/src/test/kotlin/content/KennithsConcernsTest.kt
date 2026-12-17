@@ -15,6 +15,7 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.update.UpdateSequence
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -73,6 +74,7 @@ class KennithsConcernsTest {
     fun following_the_cavern_move_from_the_door_reaches_the_weak_wall_unseen() {
         // the move's own answers played out, the watchers turning: from where the wooden door lets you in to the wall
         TestUtils.getMockPlayer("ken-cross").use { p ->
+            UpdateSequence.renderablePlayers.add(p) // twice on the list: he moves twice a tick. At a person's pace the watchers catch him once on the way
             stage(p, KennithsConcerns.IN_MINES)
             KennithMine.enter(p)
             p.location = p.properties.teleportLocation

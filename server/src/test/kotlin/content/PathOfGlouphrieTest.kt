@@ -87,24 +87,24 @@ class PathOfGlouphrieTest {
     }
 
     @Test
-    fun the_machine_takes_its_answer_and_spits_out_a_wrong_one() {
+    fun the_machine_spits_out_a_wrong_disc_and_the_chests_discs_start_it() {
         TestUtils.getMockPlayer("pog-machine").use { p ->
             stage(p, PathOfGlouphrie.STRONGROOM)
-            // Given the player's own targets, and the discs the server says answer the first panel
-            val first = YewnockMachine.clicks(p)!!
-            assertEquals(1, first.size)
-            val disc = first[0]["item"] as Int
-            // A wrong disc comes back out
-            val wrong = YewnockMachine.DISCS.first { YewnockMachine.value(it) != YewnockMachine.value(disc) }
+            val wrong = YewnockMachine.DISCS.first { YewnockMachine.value(it) != YewnockMachine.targets(p).first }
             p.inventory.add(Item(wrong))
             YewnockMachine.insert(p, wrong)
             assertEquals(1, p.inventory.getAmount(wrong))
-            // The right one moves the machine to its second panel, which wants two discs
-            p.inventory.add(Item(disc))
-            YewnockMachine.insert(p, disc)
-            val second = YewnockMachine.clicks(p)!!
-            assertEquals(2, second.size)
-            assertEquals(YewnockMachine.targets(p).first, second.sumOf { YewnockMachine.value(it["item"] as Int) })
+            p.inventory.clear()
+            // the nine discs of the three chests, played as quest_helper says: on the machine, or through the exchanger
+            PathOfGlouphrieListeners.DISC_CHESTS.values.flatMap { it.toList() }.forEach { p.inventory.add(Item(it)) }
+            var turns = 0
+            while (PathOfGlouphrie.stage(p) < PathOfGlouphrie.MACHINE_ON && turns++ < 400) for (c in YewnockMachine.clicks(p) ?: break) when {
+                c["use"] != null && c["object"] == PathOfGlouphrieListeners.MACHINE_LOC -> YewnockMachine.insert(p, c["use"] as Int)
+                c["use"] != null -> YewnockMachine.tray(p, c["use"] as Int)
+                c["say"] == "Take the discs back." -> YewnockMachine.takeBack(p)
+                else -> YewnockMachine.exchange(p)
+            }
+            assertEquals(PathOfGlouphrie.MACHINE_ON, PathOfGlouphrie.stage(p), "after $turns turns, wanting ${YewnockMachine.targets(p)}")
         }
     }
 

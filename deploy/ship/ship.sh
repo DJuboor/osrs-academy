@@ -20,8 +20,8 @@
 # --client-required: the worlds refuse the clients shipped before this one at login (platform.live.ClientJar); a
 # refused client fetches this one, starts it and logs back in by itself (the client's AcademyUpdate). --force: ship even with commits since the last ship that this checkout's git
 # identity neither wrote nor committed.
-# NOTES="<a line a bullet>": what players will notice, posted to Discord's #updates once all of it is live
-#   (deploy/host/discord.py; NOTES_PING=1 tells the Update pings role). Without it nothing is posted.
+# NOTES="<a line a bullet>": what players will notice, posted to Discord's #updates once all of it is live, under the
+#   ship's version (deploy/host/discord.py: headline, sections, picture; NOTES_PING=1 tells the Update pings role). Without it nothing is posted.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 line=""; required=false; force=false; dev=false; help=false
@@ -261,6 +261,8 @@ if [ -n "$why_client" ]; then
 fi
 # the players' worlds that moved restart (plan said which stay)
 beta_pid=""
+# the wiki's image first: a guide that names what the game does not have fails its build, and a ship that stops there has touched no world
+deploy/stack.sh images services || { echo "ship: the wiki's image does not build (above): no world was touched"; exit 1; }
 if [ -n "$go_players" ]; then
 # the host's monitor keeps quiet while the worlds restart (an hour at most), and speaks again when the ship ends, done or
 # not: each restart flipped world.*, up.*, tick.* and load to ALERT and back, two emails a ship
@@ -322,10 +324,17 @@ fi
 deploy/stack.sh up services
 if git remote get-url origin >/dev/null 2>&1; then
   before=$(git rev-parse -q --verify refs/remotes/origin/main || true)
-  git push -q origin "$SHA:refs/heads/main" && echo "pushed main"
+  unpushed=""
+  git push -q origin "$SHA:refs/heads/main" && echo "pushed main" || unpushed=" (NOT PUSHED: origin refused main, its reason is above; the worlds run it all the same)"
   # the push closed each issue a commit names with "fixes #n": a report or a Check among them comes back as `verify`, for Beta
   if [ -n "$before" ]; then python3 deploy/issues/tests.py shipped "$before" "$SHA" || echo "the shipped fixes were not relabelled: python3 deploy/issues/tests.py shipped $before $SHA"; fi
 else echo "no remote: nothing pushed"; fi
+# a ship's version is its tag, v<n>, one past the last; the same commit shipped again keeps its own
+last=$(git tag --list 'v[0-9]*' --sort=-v:refname --no-contains "$SHA" | head -1)
+version=$(git tag --list 'v[0-9]*' --points-at "$SHA" | head -1); version=${version:-v$((${last#v} + 1))}
+git tag "$version" "$SHA" 2>/dev/null || true
+changes=""
+if [ -z "${unpushed-none}" ] && git push -q origin "$version"; then changes="https://github.com/$(git remote get-url origin | sed -E 's#^.*github.com[:/]##; s#\.git$##')/compare/${last:-$version}...$version"; fi
 if [[ " $players " == *" beta "* ]]; then
   # Beta answers /health before its tests endpoint does (a restarted Beta waited for first): the push is tried for up to
   # two minutes, not once
@@ -335,9 +344,9 @@ if [[ " $players " == *" beta "* ]]; then
 fi
 # merged workers' worktrees, branches and host copies go with the ship (76 once piled up)
 deploy/worktrees.sh || true
-echo "shipped $SHA: $line"
+echo "shipped $version, $SHA: $line${unpushed:-}"
 # the players' notes, posted by the host (the bot's token is there only); a failure never fails the ship
 if [ -n "${NOTES:-}" ]; then
-  printf '%s\n' "$NOTES" | on "ACADEMY_REMOTE=$data timeout 120 python3 $data/builds/$SHA/deploy/host/discord.py update${NOTES_PING:+ --ping}" \
+  printf '%s\n' "$NOTES" | on "ACADEMY_REMOTE=$data timeout 120 python3 $data/builds/$SHA/deploy/host/discord.py update --version ${version#v}${changes:+ --changes $changes}${NOTES_PING:+ --ping}" \
     || echo "the notes were NOT posted to Discord"
 fi

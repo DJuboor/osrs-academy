@@ -176,7 +176,6 @@ class DeathTests {
 
     /** A grave's fall takes its items off the ground and puts them back: its owner's client is told of both. */
     @Test fun aFallenGravesItemsStayInItsOwnersSight() {
-        core.game.world.map.RegionChunk.dirtyListener = core.game.world.update.ChunkUpdateTracker // as GameWorld.prompt: a tick's end clears the chunks it flagged
         TestUtils.getMockPlayer("gravesight").use { p ->
             val at = Location.create(3222, 3218, 0)
             p.location = at
@@ -189,7 +188,7 @@ class DeathTests {
             TestUtils.advanceTicks(1, false)
             // the bytes that draw it (ConstructGroundItem: 33, then the id, low byte first)
             val bytes = listOf(33, Items.BRONZE_2H_SWORD_1307 and 0xff, Items.BRONZE_2H_SWORD_1307 shr 8).map { it.toByte() }
-            Assertions.assertTrue((p.session as MockSession).receivedPackets.any { it.payload.toList().windowed(3).any { w -> w == bytes } })
+            Assertions.assertEquals(1, (p.session as MockSession).receivedPackets.sumOf { it.payload.toList().windowed(3).count { w -> w == bytes } })
             GroundItemManager.getItems().filter { it.droppedBy(p) }.forEach { GroundItemManager.destroy(it) }
         }
     }

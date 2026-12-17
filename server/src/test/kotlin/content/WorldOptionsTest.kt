@@ -58,4 +58,46 @@ class WorldOptionsTest {
         p.walkingQueue.reset(); p.pulseManager.clear()
         assertEquals(0x328, p.appearance.standAnimation, "standing as anyone does")
     }
+
+    /** Where each click leaves [p], the next one can be walked to from; each landing follows. */
+    private fun way(p: MockPlayer, from: Location, vararg clicks: Triple<Int, String, Location>): List<Location> {
+        p.location = from
+        return clicks.map { (id, option, at) ->
+            val o = core.game.world.map.RegionManager.getObject(at.x, at.y, at.z, id)!!
+            assertTrue(core.game.world.map.path.Pathfinder.find(p.location, o).let { it.isSuccessful && !it.isMoveNear }, "$option $id at $at from ${p.location}")
+            var tries = 0; var landed = false
+            while (!landed && tries++ < 40) { // a trip on the ice ends a walk: he clicks again
+                core.game.interaction.InteractionListeners.run(id, core.game.interaction.IntType.SCENERY, option, p, o)
+                var still = 0; var last = p.location
+                for (t in 0 until 200) { TestUtils.advanceTicks(1, false); if (p.location.z != last.z || p.location.getDistance(last) > 3) landed = true; still = if (p.location == last) still + 1 else 0; last = p.location; if (still > 4) break }
+            }
+            p.location
+        }
+    }
+    private fun done(p: MockPlayer, q: content.data.Quests) = p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(q), 100)
+
+    @Test fun the_ice_path_goes_up_and_comes_down() = with("ice") { p ->
+        done(p, content.data.Quests.DESERT_TREASURE); p.equipment.replace(Item(3107), 10)
+        val l = way(p, Location.create(2838, 3805, 0), Triple(6455, "use", Location.create(2838, 3804, 0)), Triple(6461, "go-through", Location.create(2853, 3808, 1)),
+            Triple(6456, "step-off", Location.create(2852, 3810, 2)), Triple(6455, "use", Location.create(2838, 3804, 1)))
+        assertEquals(listOf(1, 2, 1, 0), l.map { it.z }); assertEquals(Location.create(2838, 3805, 0), l.last())
+    }
+
+    @Test fun movario_s_study_lets_one_out_into_the_first_room_and_back() = with("study") { p ->
+        done(p, content.data.Quests.WHILE_GUTHIX_SLEEPS)
+        val door = Location.create(2075, 4377, 1); val out = Location.create(2003, 4379, 0)
+        way(p, Location.create(2070, 4377, 1), Triple(40902, "open", door), Triple(40902, "open", out), Triple(40902, "open", door), Triple(40900, "climb-down", Location.create(2004, 4396, 0)))
+    }
+
+    @Test fun the_tzhaar_mine_is_entered_worked_and_left() = with("mine") { p ->
+        p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(content.data.Quests.TOKTZ_KET_DILL), content.quest.toktzketdill.TokTzKetDill.PERMITTED)
+        val mouth = Triple(31292, "go-through", Location.create(2526, 5181, 0))
+        way(p, Location.create(2527, 5178, 0), mouth)
+        for (s in core.game.system.config.NPCSpawner.spawns().filter { it.id in listOf(7751, 7757, 7759, 7761, 7763, 7765) }) {
+            val n = core.game.node.entity.npc.NPC.create(s.id, s.location); n.isWalks = false; n.init()
+            assertTrue(core.game.world.map.path.Pathfinder.find(p.location, n).let { it.isSuccessful && !it.isMoveNear }, "${n.name} from ${p.location}"); n.isRespawn = false; n.clear()
+        }
+        way(p, p.location, Triple(31292, "go-through", Location.create(2542, 5190, 0)), mouth)
+        assertEquals(content.quest.toktzketdill.TokTzKetDillListeners.MINE_IN, p.location)
+    }
 }

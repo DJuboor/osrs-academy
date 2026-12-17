@@ -77,6 +77,9 @@ The steps follow the player's actual state: each applies when its condition hold
         "id": 1540,
         "worn": true
       }
+    ],
+    "quests": [
+      "Druidic Ritual"
     ]
   },
   "steps": [
@@ -263,7 +266,8 @@ The steps follow the player's actual state: each applies when its condition hold
             "name": "Ropeswing",
             "x": 2499,
             "y": 3087,
-            "z": 0
+            "z": 0,
+            "spawned": true
           },
           "action": {
             "option": "Swing-on"
@@ -551,7 +555,8 @@ The steps follow the player's actual state: each applies when its condition hold
             "name": "Ropeswing",
             "x": 2499,
             "y": 3087,
-            "z": 0
+            "z": 0,
+            "spawned": true
           },
           "action": {
             "option": "Swing-on"
@@ -1467,12 +1472,21 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "mad",
-      "text": "Go through the gate, follow the path to the cave entrance in the south and talk to the mad skavid. Reply to what he says: 'Ar cur' - Gor; 'Bidith ig' - Cur; 'Cur tanath' - Bidith; 'Gor nod' - Tanath. A wrong reply costs nothing: talk again. He gives the second crystal. Take the cave nightshade from the floor of his cave.",
+      "id": "mad-cave",
+      "text": "Go through the gate and follow the path to the cave entrance in the south.",
       "when": {
         "stage": 6,
         "attribute": {
           "watchtower:gold": 2
+        },
+        "not": {
+          "area": [
+            2512,
+            9402,
+            2534,
+            9420,
+            0
+          ]
         }
       },
       "target": {
@@ -1490,7 +1504,84 @@ The steps follow the player's actual state: each applies when its condition hold
           "item": "Skavid map",
           "id": 2376
         }
+      ],
+      "expect": {
+        "area": [
+          2512,
+          9402,
+          2534,
+          9420,
+          0
+        ]
+      },
+      "route": [
+        {
+          "text": "Leave the cave you are in.",
+          "target": {
+            "name": "Cave exit",
+            "x": 2497,
+            "y": 9418,
+            "z": 0
+          },
+          "action": {
+            "option": "Leave"
+          },
+          "done": {
+            "any": [
+              {
+                "not": {
+                  "area": [
+                    2488,
+                    9400,
+                    2545,
+                    9480,
+                    0
+                  ]
+                }
+              },
+              {
+                "area": [
+                  2512,
+                  9402,
+                  2534,
+                  9420,
+                  0
+                ]
+              }
+            ]
+          }
+        }
       ]
+    },
+    {
+      "id": "mad",
+      "text": "Talk to the mad skavid. Reply to what he says: 'Ar cur' - Gor; 'Bidith ig' - Cur; 'Cur tanath' - Bidith; 'Gor nod' - Tanath. A wrong reply costs nothing: talk again. He gives the second crystal. Take the cave nightshade from the floor of his cave.",
+      "when": {
+        "stage": 6,
+        "attribute": {
+          "watchtower:gold": 2
+        }
+      },
+      "target": {
+        "npc": "npc/mad-skavid",
+        "name": "Mad skavid",
+        "x": 2523,
+        "y": 9411,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Cur."
+      ],
+      "repeat": 30,
+      "expect": {
+        "stage": [
+          7,
+          100
+        ]
+      }
     },
     {
       "id": "nightshade-get",
@@ -2168,6 +2259,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "skavid-ig",
     "skavid-nod",
     "gold",
+    "mad-cave",
     "mad",
     "nightshade-get",
     "enclave",

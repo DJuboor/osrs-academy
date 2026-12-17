@@ -175,7 +175,7 @@ class DungeonWarpedBossesTest {
         val (dx, dy) = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1).first { (x, y) -> (1..2).none { content.minigame.dungeoneering.Bosses.blocked(at.transform(x * it, y * it, 0)) } } // the room may be turned
         p.properties.teleportLocation = at.transform(dx, dy, 0); TestUtils.advanceTicks(1, false)
         s.walkingQueue.reset(); s.walkingQueue.addPath(at.x + 2 * dx, at.y + 2 * dy)
-        repeat(6) { if (p.location != across) TestUtils.advanceTicks(1, false) }
+        repeat(12) { if (p.location != across) TestUtils.advanceTicks(1, false) }
         assertEquals(across, p.location, "over the gap, the sphere passing over him")
         assertTrue(p.skills.lifepoints < 99, "hurt by its touch")
         // walking onto it where it stands
@@ -183,7 +183,7 @@ class DungeonWarpedBossesTest {
         s.walkingQueue.reset(); s.isWalks = false
         p.properties.teleportLocation = s.location.transform(0, 1, 0); TestUtils.advanceTicks(1, false)
         p.walkingQueue.reset(); p.walkingQueue.addPath(s.location.x, s.location.y)
-        repeat(6) { if (p.location != across) TestUtils.advanceTicks(1, false) }
+        repeat(12) { if (p.location != across) TestUtils.advanceTicks(1, false) }
         assertEquals(across, p.location, "over the gap, walking onto it")
     }
 

@@ -151,9 +151,9 @@ object WgsBase {
         if (tile.id == W.TILING) replaceScenery(tile, W.HIDDEN_STAIRS_UP, 200)
     }
 
-    fun showChest(p: Player) {
-        val at = Location.create(2067, 4379, 2)
-        if (getScenery(at)?.id != W.BED_CHEST) addScenery(W.BED_CHEST, at, 0, 10).also { s -> runWorldTask(300) { removeScenery(s) } }
+    fun showChest() {
+        // the bed with its sheets back: the chest lies where the bed stood, the way it stood
+        getScenery(Location.create(2067, 4378, 2))?.takeIf { it.id == W.BED }?.let { replaceScenery(it, W.BED_CHEST, 300) }
     }
 
     fun searchChest(p: Player) {
@@ -246,13 +246,15 @@ object WgsBase {
         sendMessage(p, "The weight balances on the statue.")
     }
 
-    /** The door out: weight now == tickits + statue. Three failures and the gas takes the player to the cell. */
+    /** The study's east door, which comes out at the west end of the first room: weight now == tickits + statue opens it. Three
+     *  failures and the gas takes the player to the cell. From the first room it lets in whoever has finished the quest. */
     fun officeDoor(p: Player) {
-        if (Q.stage(p) >= Q.COMPLETE || p.location.y < 4377) { teleport(p, if (p.location.y < 4377) Location.create(2075, 4378, 1) else Location.create(2075, 4376, 1)); return }
+        if (p.location.z == 0) { if (Q.stage(p) >= Q.COMPLETE) teleport(p, W.OFFICE_IN) else sendMessage(p, "The door is locked."); return }
+        if (Q.stage(p) >= Q.COMPLETE) { teleport(p, W.OFFICE_OUT); return }
         if (weight(p) == tickits(p) + onStatue(p)) {
             sendMessage(p, "The door clicks open.")
             Q.setFlag(p, "statue", 0); Q.setFlag(p, "fails", 0)
-            teleport(p, Location.create(2075, 4376, 1))
+            teleport(p, W.OFFICE_OUT)
             return
         }
         val fails = Q.flag(p, "fails") + 1

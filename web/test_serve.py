@@ -150,15 +150,16 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     # Given a board of two ranked models, a stale one, the baseline, a released checkpoint, an unreleased one and a panel bot
     row = lambda name, kind, h, **k: {"name": name, "kind": kind, "headline": h, "headline_lo": h - 20, "headline_hi": h + 20, "cost_usd": None, **k}
     cell = lambda v: {"rating": v, "lo": v - 30, "hi": v + 30, "games": 1536, "win_share": 0.76, "measure": {"said": "88% completed, 4,863 ticks a run"}}
-    board = {"tasks": ["jad", "corp"], "releases": {"r39-v8k-s1-u00150": "1.1.0"}, "rows": [
+    board = {"tasks": ["jad", "corp"], "releases": {"r39-v8k-s1-u00150": "1.10.0", "r39-v4-s1-u00100": "1.9.0"}, "rows": [
         row("claude-opus-5-5@max", "bench", 1400, model="anthropic/claude-opus-5-5", effort="max", rank=1, tasks={"jad": cell(1500), "corp": cell(1300)}),
         row("b@max", "bench", 900, model="claude-b", effort="max", rank=2, tasks={"jad": cell(800), "corp": {"rating": 0, "lo": 0, "hi": 0, "status": "crashed"}}),
         row("c@high (stale)", "bench", 1500, model="claude-c"), row("baseline", "panel", 1000, tasks={"jad": cell(1000), "corp": cell(1000)}),
-        row("r39-v8k-s1-u00150", "reference", 950, version="1.1.0"), row("r39-v7-s1-u00500", "reference", 990), row("lagged", "panel", 730)]}
+        row("r39-v8k-s1-u00150", "reference", 950, version="1.10.0"), row("r39-v7-s1-u00500", "reference", 990), row("lagged", "panel", 730),
+        row("r39-v4-s1-u00100", "reference", 980)]}
     rows = serve.bench_rows(board)
-    # Then the ranked rows, the baseline and the release show, best first, named as the pages say them
-    assert [serve.row_name(r, board) for r in rows] == ["Opus 5.5", "Baseline", "RL v1.1.0", "B"]
-    assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 5
+    # Then the ranked rows, the baseline and the newest release show, best first, named as the pages say them
+    assert [serve.row_name(r, board) for r in rows] == ["Opus 5.5", "Baseline", "RL v1.10.0", "B"]
+    assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 6
     html = serve.results_table(board, rows, "none yet")
     # And a column a task by its icon, sortable, its hover card the task: what it asks, how it is measured, partial credit,
     # who it plays (each label in its own column, so a long line wraps under its text)
@@ -352,7 +353,7 @@ def test_the_benchs_sections_run_video_tasks_results_charts_traces_usage_then_th
 
 
 TRACE = {"job": "h-jad-1", "model": "claude-haiku-5-5", "effort": "max", "task": "jad", "steps": 38, "cost_usd": 0.3449, "seconds": 822,
-         "metric": "rating", "version": 2, "rows": [
+         "metric": "rating", "version": 2, "spans": [["think", 0, 60], ["run", 60, 822]], "rows": [
              {"t": 1, "k": "say", "text": "I have 30 minutes. First I'll read the guide.", "why": "The guide first."},
              {"t": 1, "k": "run", "calls": [{"n": "Bash", "c": "academy clock", "d": "Show the clock", "o": "29.9 minutes left"},
                                             {"n": "Write", "c": "wrote bot.py (v1), published at season end"}]},
@@ -382,13 +383,13 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     monkeypatch.setattr(serve, "TRACES", tmp_path / "traces")
     monkeypatch.setattr(serve, "MODELS", (tmp_path / "models.json",))
     board = traced_board(tmp_path)
-    panel = serve.trace_panel(board, "", "", 6)
+    panel = serve.trace_panel(board, "", "", 6, {("h@max", "jad"): ("bench-1", 1), ("r-u1", "jad"): ("bench-2", 1), ("h@max", "corp"): ("bench-3", 1)})
     # Then with nothing chosen it shows the top-rated traced model on the first task with a trace: Haiku on the Fight Caves
     assert '<span class="dim">Fight Caves · Haiku 5.5 max · dashed: not run</span>' in panel
     # And its chips are the task's models best first with their ratings: the traced one a link, outlined; the rest not;
     # a model of the Bench not run on the task dashed
     chips = re.findall(r'<(a|span) class="tr-chip ([\w ]+)"[^>]*>([^<]+) <b>([-\d]+)</b>', panel)
-    assert chips == [("span", "up", "Opus 5.5", "1239"), ("span", "base", "Baseline", "1000"), ("span", "rl", "RL v1.1.0", "845"),
+    assert chips == [("span", "up", "Opus 5.5", "1239"), ("span", "base", "Baseline", "1000"), ("a", "rl", "▶ RL v1.1.0", "845"),
                      ("a", "down on", "Haiku 5.5", "494")]
     assert '<a class="tr-chip down on" href="/bench?trace=claude-haiku-5-5&amp;task=jad#traces" data-tr aria-current="true">' in panel
     assert '<span class="tr-chip none">GPT-6.3 Astra</span>' in panel and panel.count("tr-chip none") == 1
@@ -397,21 +398,25 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     assert '<a class="tr-task on" aria-current="true" href="/bench?trace=claude-haiku-5-5&amp;task=jad#traces" data-tr aria-label="Fight Caves"' in panel
     assert '<span class="tr-task off" title="Inferno: no trace">' in panel
     # And beside them its measurements for the chart, its steps, cost and minutes, and its transcript in time order: the
-    # agent's words (its reasoning above them), its calls as chips (five or more one disclosure), each measurement with
-    # its fights, the hand-in
+    # agent's words (its reasoning above them), its calls as chips (five or more one disclosure), each measurement, the
+    # hand-in
     chart = json.loads(serve.html.unescape(re.search(r'data-trace="([^"]+)"', panel)[1]))
-    assert chart == {"metric": "rating", "points": [[144, 477.7], [731, 812.7]], "handin": 822, "base": 1000}
+    assert chart == {"metric": "rating", "points": [[144, 477.7], [731, 812.7]], "handin": 822, "base": 1000, "spans": [["think", 0, 60], ["run", 60, 822]]}
+    # And what its time went to, and the fight of the bot it handed in, the release's on its chip
+    assert '<span class="tr-key think">Thinking 1:00</span><span class="tr-key run">Running 12:42</span>' in panel
+    assert re.findall(r'href="(/map[^"]+)"', panel) == ["/map?replay=bench-2&amp;world=6", "/map?replay=bench-1&amp;world=6"]
     assert "38 steps · $0.34 · 13:42 of 30 minutes used" in panel
     assert '<span class="tr-t">0:01</span><div><p class="tr-why">The guide first.</p>I have 30 minutes. First I&#x27;ll read the guide.</div>' in panel
     assert '<span class="tr-cmd" title="Show the clock\nacademy clock">academy clock <span class="dim">→ 29.9 minutes left</span></span>' in panel
     assert '<details class="tr-cmds"><summary>5 commands: step 0</summary><ul><li>step 0</li>' in panel
     assert ('<div class="tr-row tr-measured"><span class="tr-t">2:24</span><div><b>Measured</b> · rating 478 (0% completed)'
-            ' <a class="tr-fights" href="/map?world=6&amp;replays=bench&amp;task=jad">▶ fights</a><br>v1 reaches wave 39.</div></div>') in panel
+            '<br>v1 reaches wave 39.</div></div>') in panel
     assert "<b>Measured</b> · rating 813 · practice: 22 won, 2 lost" in panel
     assert ('<div class="tr-row tr-handin"><span class="tr-t">13:42</span><div><b>Handed in</b> · <code>/app/bot.py</code> is in place.'
             ' <span class="dim">bot.py v2</span><details class="tr-more"><summary>Report</summary>It rates 813.</details>') in panel
+    assert serve.session_start("claude-opus-5-5_max-jad-20261216-201232") == 1797451952000
     # And a model without a trace on the task gives way to the top-rated one with
-    assert "Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6)
+    assert "Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6, {})
 
 
 def test_the_traces_panel_swaps_by_the_url_and_alone_for_a_click(base):
@@ -437,7 +442,7 @@ def test_a_trace_shows_a_bots_writes_without_their_code_and_carries_no_secret():
         calls = [c["c"] for r in json.loads(text)["rows"] if r["k"] == "run" for c in r["calls"]]
         assert all(re.fullmatch(r"wrote [\w ().,-]+", c) for c in calls if c.startswith("wrote ")), f.name
     # and the page shows such a write as the exporter wrote it
-    assert '<span class="tr-cmd" title="wrote bot.py (v1), published at season end">wrote bot.py (v1), published at season end</span>' in serve.trace_rows(TRACE, "")
+    assert '<span class="tr-cmd" title="wrote bot.py (v1), published at season end">wrote bot.py (v1), published at season end</span>' in serve.trace_rows(TRACE)
 
 
 def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_links_its_replays():

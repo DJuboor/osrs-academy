@@ -2,8 +2,10 @@
 """A Bench session to read (the site's /bench Traces): its transcript, short, from Harbor's ATIF trajectory.
 
 Each row is one moment of the session in time order: the agent's own words (its reasoning where a step carries it), a
-run of tool calls, each a one-line summary, a measurement it took (`academy yardstick` or `academy practice`, read
-from the calls' outputs) with the words it said on reading it, and the hand-in. Tool outputs are never kept, only the
+run of tool calls, each a one-line summary, a measurement it took (`academy yardstick` or `academy practice`, by
+itself or in a script of its own, read from the calls' outputs, else from its words on them) with the words it said on
+reading it, and the hand-in. Beside them, what the session's time went to (`spans`: thinking, writing, running), from the
+agent's own log. Tool outputs are never kept, only the
 measurements and, where the agent says nothing after a call, the output's last line.
 
 The bot itself is published at season end, so its code never shows here: a write to a .py file shows as its name only,
@@ -70,9 +72,12 @@ def words(s: str | None, limit: int) -> str:
     return s if len(s) <= limit else s[:limit - 1].rstrip() + "…"
 
 
+QUOTED = re.compile(r"""(['"])(?:(?!\1).)*?(?:\b|\\n\s*)(?:class|def)\s+\w+.*?(?:\1|\Z)""", re.DOTALL)  # a quoted string with a class or a function in it
+
+
 def one_line(s: str, limit: int = CMD) -> str:
-    """A command's first line, trimmed; " …" where more followed (a script's body is never kept)."""
-    lines = s.strip().splitlines() or [""]
+    """A command's first line, trimmed; " …" where more followed (a script's body is never kept, nor one in quotes)."""
+    lines = QUOTED.sub("(code)", s.strip()).splitlines() or [""]
     first, more = lines[0], len(lines) > 1
     if "<<" in first:
         first, more = first.split("<<")[0].rstrip() + " <<…", False
@@ -136,13 +141,39 @@ def call_line(call: dict, v: Versions) -> dict:
     return {"n": name, "c": c} | ({"d": d} if d else {})
 
 
-def measures(cmd: str, out: str) -> list[dict]:
+# a rating as whoever prints it themselves prints it: the number, then its interval ("1294 [1249, 1334]", "**1330** (1287–1371)")
+BOUNDED = re.compile(r"(?<![\w.,-])(-?\d{1,4}(?:\.\d+)?)\**,?\s*[(\[]\s*(-?\d{1,4}(?:\.\d+)?)\s*(?:,|–|-|to|\.\.)\s*(-?\d{1,4}(?:\.\d+)?)\s*[)\]]")
+
+
+def bounded(s: str) -> list[dict]:
+    """The ratings in [s] that stand inside an interval of their own, each once; under 100 a number may be any count."""
+    got = [(float(m[1]), float(m[2]), float(m[3])) for m in BOUNDED.finditer(s)]
+    return [{"rating": x} for x in dict.fromkeys(v for v, lo, hi in got if lo <= v <= hi and 5 <= hi - lo <= 900 and abs(v) >= 100)]
+
+
+class Scripts:
+    """The files a session wrote that run the yardstick or practice: a call that names one measures too."""
+
+    def __init__(self) -> None:
+        self.names: set[str] = set()
+
+    def measures(self, call: dict) -> bool:
+        a = call.get("arguments") if isinstance(call.get("arguments"), dict) else {}
+        text = " ".join(str(a.get(k) or "") for k in ("command", "content", "new_string"))
+        ran = bool(re.search(r"\b(yardstick|practice)\b(?!/)", text)) or any(n in text for n in self.names)
+        if ran:
+            self.names |= {m.rsplit("/", 1)[-1] for m in [*re.findall(r"(?<![0-9&])>>?\s*([\w./~-]+\.(?:sh|py))\b", text), str(a.get("file_path") or "")] if m}
+        return ran and "command" in a
+
+
+def measures(cmd: str, out: str, ran: bool = False) -> list[dict]:
     """The measurements in one call's output: each yardstick rating (its headline's "measured ..." where it printed one)
-    and each practice run's wins; none unless the call ran the yardstick or practice, or its output is theirs."""
+    and each practice run's wins; none unless the call ran the yardstick or practice ([ran]: in a script of the
+    session's), or its output is theirs."""
     out = out.split("\n[stdout]\n")[0]
-    if not (re.search(r"\b(yardstick|practice)\b", cmd) or re.search(r'"against_baseline"|"measurement"|"overall"|\brated\s*-?\d', out)):
+    if not (ran or re.search(r"\b(yardstick|practice)\b", cmd) or re.search(r'"against_baseline"|"measurement"|"overall"|\brated\s*-?\d', out)):
         return []
-    got = [{"rating": float(m[1]), "said": re.sub(r"\s+", " ", m[2]).strip()[:CMD]}
+    got = [{"rating": float(m[1]), "said": re.sub(r"\s+", " ", re.split(r"(?:quick|full): |\{", m[2])[0]).strip()[:CMD]}
            for m in re.finditer(r"\brated\s*(-?\d+(?:\.\d+)?)\s*\([^)]*\)[^;\n]*;\s*(measured[^\n(]*)", out)]
     if not got:
         seen = []
@@ -150,7 +181,7 @@ def measures(cmd: str, out: str) -> list[dict]:
             x = float(m[1] or m[2])
             if x not in seen:
                 seen.append(x)
-        got = [{"rating": x} for x in seen]
+        got = bounded(out) or [{"rating": x} for x in seen]
     for m in re.finditer(r'"overall":\s*\{[^}]*?"wins":\s*(\d+),\s*"losses":\s*(\d+)[^}]*?"win_share":\s*(-?[\d.]+)', out):
         got.append({"win": float(m[3]), "said": f"practice: {m[1]} won, {m[2]} lost"})
     return got
@@ -177,10 +208,13 @@ def transcript(traj: dict) -> dict:
     t0 = clock(steps[0]["timestamp"]) if steps else 0.0
     agent = [s for s in steps if s.get("source") == "agent"]
     last = agent[-1] if agent else None
-    v, rows, pending = Versions(), [], []
+    v, rows, pending, scripts, ran = Versions(), [], [], Scripts(), False
     for i, s in enumerate(agent):
         t = round(clock(s["timestamp"]) - t0)
         say, why = words(s.get("message"), REPORT if s is last else SAY), words(s.get("reasoning_content"), WHY)
+        if ran and not pending:  # it measured, and printed it in a way of its own: the words on reading it say what
+            pending = bounded(f"{s.get('message') or ''} {s.get('reasoning_content') or ''}")
+        ran = False
         if s is last:
             first, _, rest = say.partition("\n\n")
             if pending:
@@ -200,8 +234,10 @@ def transcript(traj: dict) -> dict:
             cmd = str((c.get("arguments") or {}).get("command") or "") if isinstance(c.get("arguments"), dict) else ""
             out = outs.get(c.get("tool_call_id"), "")
             line = call_line(c, v)
-            got = measures(cmd, out)
+            measuring = scripts.measures(c)
+            got = measures(cmd, out, measuring)
             pending += got
+            ran |= measuring
             if quiet and not got and cmd and (o := excerpt(cmd, out)):
                 line["o"] = o
             lines.append(line)
@@ -219,6 +255,48 @@ def transcript(traj: dict) -> dict:
     rated = any("rating" in m for r in rows if r["k"] == "measured" for m in r["m"])
     return {"steps": total.get("total_steps") or len(steps), "cost_usd": round(total["total_cost_usd"], 4) if total.get("total_cost_usd") is not None else None,
             "seconds": ended, "metric": "rating" if rated else "win", "version": v.bot, "rows": rows}
+
+
+def spans(lines: list[dict]) -> list[list]:
+    """What a session's time went to, from the agent's own log: [kind, from, to] in seconds, one after the other. A
+    reply's time up to the end of its reasoning is "think", from there to its last word or call "write", and from its
+    calls to their last answer "run"."""
+    out: list[list] = []
+    t0 = at = None
+
+    def upto(kind: str, t: float) -> None:
+        nonlocal at
+        if t > at:
+            if out and out[-1][0] == kind:
+                out[-1][2] = round(t - t0)
+            else:
+                out.append([kind, round(at - t0), round(t - t0)])
+            at = t
+    for d in lines:
+        content = (d.get("message") or {}).get("content")
+        if not d.get("timestamp") or d.get("isSidechain") or d.get("type") not in ("user", "assistant"):
+            continue
+        t = clock(d["timestamp"])
+        if at is None:
+            t0 = at = t
+        for b in content if isinstance(content, list) else []:
+            if d["type"] == "assistant":
+                upto("think" if b.get("type") == "thinking" else "write", t)
+            elif b.get("type") == "tool_result":
+                upto("run", t)
+    return [s for s in out if s[2] > s[1]]
+
+
+def log_of(trial: pathlib.Path) -> list[dict]:
+    """The agent's own log of a trial (its longest session file), a dict a line; [] without one."""
+    found = max(trial.glob("sessions/projects/*/*.jsonl"), key=lambda p: p.stat().st_size, default=None)
+    rows = []
+    for line in found.read_text().splitlines() if found else []:
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue  # a line cut off by the session's end
+    return rows
 
 
 def board_jobs(board: dict) -> dict[str, dict]:
@@ -240,7 +318,7 @@ def main() -> None:
         if not found:
             log.info("%s: no trajectory", job)
             continue
-        got = scrubbed({"job": job, **meta, **transcript(json.loads(found[-1].read_text()))})
+        got = scrubbed({"job": job, **meta, **transcript(json.loads(found[-1].read_text())), "spans": spans(log_of(found[-1].parent))})
         (a.out / f"{job}.json").write_text(json.dumps(got, separators=(",", ":"), ensure_ascii=False) + "\n")
         log.info("%s: %d rows, %d measured", job, len(got["rows"]), sum(r["k"] == "measured" for r in got["rows"]))
 

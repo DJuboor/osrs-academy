@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """The project's Discord: `discord.py [--dry-run] [--state <file>] [--site <https://domain>] [--ping] <job> ...`.
 
-    update [--ping]      the notes on stdin, a line a bullet, as one post in #updates (--ping: the Update pings role told);
-                         no notes, no post. `NOTES=... just ship` runs it when the ship is done
+    update [--ping] [--version N] [--changes <url>]   the notes on stdin as one post in #updates (--ping: the Update pings
+                         role told), under "Update N", which links to <url>; no notes, no post. A line is a bullet, "# " the
+                         post's headline, "## " a section, "> " a plain sentence, "image: <url>" its picture; **bold** stays.
+                         `NOTES=... just ship` runs it when the ship is done
     feed                 what is new on the site since the last run: in #ladder an upset, a new version's first
                          time on top of a ladder, a finished Duel Tournament; in #bench the board's new models, tasks and leaders; in
                          #lab a release. The first run posts nothing: it records where things stand
@@ -45,6 +47,7 @@ KEPT = 500          # ids the state file keeps of a kind
 IMAGES, IMAGE_MAX = 4, 4 << 20     # a report's
 REPORTS_A_RUN, REPORTS_A_DAY = 10, 100
 TEXT_MAX = 4000     # a report's text (server platform.live.BugReports)
+BLUE = 0x2B5CFF  # the bar beside an update, as the partyhat
 CDN = {"cdn.discordapp.com", "media.discordapp.net"}
 FORUMS = {"bugs": "bug", "ideas": "feature"}
 TAGS = {"fixed": ("Fixed", "Done"), "no": ("Not a bug", "Not planned"), "none": ()}
@@ -90,12 +93,23 @@ def embed(title: str, lines: list[str], url: str = "") -> dict:
     return {"embeds": [{"title": title[:256], "description": "\n".join(lines)[:4096], **({"url": url} if url else {})}], "allowed_mentions": {"parse": []}}
 
 
-def update(notes: str, ping: bool) -> None:
-    lines = [l.strip().lstrip("-*• ") for l in notes.splitlines()]
-    lines = [f"• {l}" for l in lines if l]
+def update(notes: str, ping: bool, version: str = "", changes: str = "") -> None:
+    title, image, lines = f"Update {version}".strip(), "", []
+    for l in filter(None, map(str.strip, notes.splitlines())):
+        if l.startswith("# "):
+            title += f": {l[2:]}"
+        elif l.startswith("## "):
+            lines.append(f"### {l[3:]}")
+        elif l.startswith("> "):
+            lines.append(l[2:])
+        elif l.startswith("image: https://"):
+            image = l[7:]
+        else:
+            lines.append("• " + re.sub(r"^(?:[-•]|\*(?!\*)) *", "", l))
     if not lines:
         return
-    body = embed("Update", lines)
+    body = embed(title, lines, changes)
+    body["embeds"][0] |= {"color": BLUE, **({"image": {"url": image}} if image else {})}
     g, channels = guild()
     if ping:
         role = next(r["id"] for r in api("GET", f"/guilds/{g}/roles") if r["name"] == "Update pings")
@@ -435,6 +449,8 @@ def main() -> int:
     ap.add_argument("job", nargs="+", help="update, feed, collect (one or both of the last two), or answer <report> <fixed|no|none>")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--ping", action="store_true")
+    ap.add_argument("--version", default="")
+    ap.add_argument("--changes", default="")
     ap.add_argument("--state", type=Path)
     ap.add_argument("--site", default="https://osrs-academy.org")
     o = ap.parse_args()
@@ -447,7 +463,7 @@ def main() -> int:
         return 0
     DRY, path = o.dry_run, o.state or data / "discord/state.json"
     if o.job == ["update"]:
-        update(sys.stdin.read(), o.ping)
+        update(sys.stdin.read(), o.ping, o.version, o.changes)
         return 0
     if not (o.job[0] == "answer" and len(o.job) == 3 and o.job[2] in TAGS or set(o.job) <= {"feed", "collect"}):
         ap.error("update, feed, collect or answer <report> <fixed|no|none>")

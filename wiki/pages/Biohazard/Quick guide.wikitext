@@ -1526,8 +1526,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "text": "Climb the stairs in the castle.",
           "target": {
             "name": "Staircase",
-            "x": 2572,
-            "y": 3296,
+            "x": 2571,
+            "y": 3285,
             "z": 0
           },
           "action": {

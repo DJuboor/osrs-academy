@@ -214,7 +214,10 @@ public final class InterfaceManager {
 			if (opened != null && (!opened.getDefinition().isWalkable() || opened.getId() == 14)) {
 				PacketRepository.send(CloseInterface.class, new InterfaceContext(player, opened.getDefinition().getWindowPaneId(isResizable()), opened.getDefinition().getChildId(isResizable()), opened.getId(), opened.getDefinition().isWalkable()));
 				player.dispatch(new InterfaceCloseEvent(opened));
-				if (overlay != null && covered(overlay)) overlay.open(player);
+				if (overlay != null && covered(overlay)) {
+					overlay.open(player);
+					platform.live.Watch.again(player, overlay.getId());
+				}
 			}
 			opened = null;
 		}
@@ -620,6 +623,7 @@ public final class InterfaceManager {
 		}
 		Component before = overlay;
 		overlay = component;
+		if (before != null && before.getId() != overlay.getId()) platform.live.Watch.forget(player, before.getId());
 		if (overlay.getDefinition().getType() != InterfaceType.OVERLAY && overlay.getDefinition().getType() != InterfaceType.OVERLAY_B) {
 			log(this.getClass(), Log.WARN,  "Set interface type to OVERLAY for component " + component.getId() + ", definition requires updating!");
 			overlay.getDefinition().setType(InterfaceType.OVERLAY);
@@ -651,6 +655,7 @@ public final class InterfaceManager {
 	 */
 	public void closeOverlay() {
 		if (overlay != null && close(overlay)) {
+			platform.live.Watch.forget(player, overlay.getId());
 			overlay = null;
 		}
 	}

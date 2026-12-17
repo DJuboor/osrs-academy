@@ -195,7 +195,7 @@ class RenderBytesTest {
                 session.clear()
                 a.properties.teleportLocation = at
                 TestUtils.advanceTicks(2, false)
-                assert(session.hasPacketReady(214)) { "the scene moved to $at" }
+                assertEquals(1, session.getPacketsWithOpcode(214).size, "the scene moved to $at")
                 val cleared = session.getPacketsWithOpcode(112).map { (x, y) -> Location.create(at.chunkBase.x - 48 + x, at.chunkBase.y - 48 - y, 0) }
                 assertEquals(emptyList<Location>(), cleared, "chunks cleared from the client, in view about $at")
             }

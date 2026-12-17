@@ -738,7 +738,15 @@
             "item": "Idol of many heads",
             "id": 13307
           }
-        ]
+        ],
+        "not": {
+          "area": [
+            3776,
+            9920,
+            3839,
+            9983
+          ]
+        }
       },
       "target": {
         "loc": "loc/chain",
@@ -772,21 +780,44 @@
           "count": 27,
           "note": "the energy barrier and the rowing boat"
         }
-      ]
+      ],
+      "expect": {
+        "area": [
+          3776,
+          9920,
+          3839,
+          9983
+        ]
+      }
     },
     {
-      "id": "wreck",
-      "text": "Underwater: catch the Karamthulhu (it carries a key), climb the wreck's stairs and open and search the chest for a crowbar, then climb down the ladder to the lower deck and dig the mess in the west until the idol shows; take it. Climb the anchor to surface.",
+      "id": "karamthulhu",
+      "text": "On the sea bed, catch the Karamthulhu: it carries a key.",
       "when": {
         "stage": 20,
         "attribute": {
-          "rocko:bill": 2
+          "rocko:bill": 2,
+          "rocko:karamthulhu": 0
         },
         "lacks": [
           {
             "item": "Idol of many heads",
             "id": 13307
+          },
+          {
+            "item": "Key",
+            "id": 13304
+          },
+          {
+            "item": "Crowbar",
+            "id": 13305
           }
+        ],
+        "area": [
+          3776,
+          9920,
+          3839,
+          9983
         ]
       },
       "target": {
@@ -799,6 +830,360 @@
       },
       "action": {
         "option": "Catch"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Key",
+            "id": 13304
+          }
+        ]
+      }
+    },
+    {
+      "id": "wreck-chest",
+      "text": "Climb the wreck's stairs and open the chest with the key.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:bill": 2
+        },
+        "lacks": [
+          {
+            "item": "Idol of many heads",
+            "id": 13307
+          },
+          {
+            "item": "Crowbar",
+            "id": 13305
+          }
+        ],
+        "area": [
+          3776,
+          9920,
+          3839,
+          9983
+        ],
+        "has": [
+          {
+            "item": "Key",
+            "id": 13304
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the wreck's stairs to its upper deck.",
+          "target": {
+            "name": "Stairs",
+            "x": 3804,
+            "y": 9954,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3776,
+              9920,
+              3839,
+              9983,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 3799,
+        "y": 9953,
+        "z": 2
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "rocko:chest": 1
+        }
+      }
+    },
+    {
+      "id": "wreck-crowbar",
+      "text": "Search the chest for a crowbar (open it again if it has shut).",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:bill": 2
+        },
+        "lacks": [
+          {
+            "item": "Idol of many heads",
+            "id": 13307
+          },
+          {
+            "item": "Crowbar",
+            "id": 13305
+          }
+        ],
+        "area": [
+          3776,
+          9920,
+          3839,
+          9983
+        ],
+        "loc": {
+          "id": 31654,
+          "x": 3799,
+          "y": 9953,
+          "z": 2
+        }
+      },
+      "target": {
+        "name": "Chest",
+        "x": 3799,
+        "y": 9953,
+        "z": 2
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Crowbar",
+            "id": 13305
+          }
+        ]
+      }
+    },
+    {
+      "id": "wreck-reopen",
+      "text": "Open the wreck's chest.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:bill": 2
+        },
+        "lacks": [
+          {
+            "item": "Idol of many heads",
+            "id": 13307
+          },
+          {
+            "item": "Crowbar",
+            "id": 13305
+          }
+        ],
+        "area": [
+          3776,
+          9920,
+          3839,
+          9983
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the wreck's stairs to its upper deck.",
+          "target": {
+            "name": "Stairs",
+            "x": 3804,
+            "y": 9954,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3776,
+              9920,
+              3839,
+              9983,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Chest",
+        "x": 3799,
+        "y": 9953,
+        "z": 2
+      },
+      "action": {
+        "option": "Open"
+      }
+    },
+    {
+      "id": "wreck-dig",
+      "text": "On the lower deck, dig the mess in the west with the crowbar until the idol shows.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:bill": 2,
+          "rocko:mess": [
+            0,
+            3
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Idol of many heads",
+            "id": 13307
+          }
+        ],
+        "area": [
+          3776,
+          9920,
+          3839,
+          9983
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb back down from the upper deck.",
+          "target": {
+            "name": "Stairs",
+            "x": 3803,
+            "y": 9954,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3776,
+                9920,
+                3839,
+                9983,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the ladder to the lower deck.",
+          "target": {
+            "name": "Ladder",
+            "x": 3808,
+            "y": 9954,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "area": [
+              3776,
+              9920,
+              3839,
+              9983,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Mess",
+        "x": 3797,
+        "y": 9953,
+        "z": 0
+      },
+      "action": {
+        "option": "Dig"
+      },
+      "items": [
+        {
+          "item": "Crowbar",
+          "id": 13305
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "rocko:mess": 4
+        }
+      }
+    },
+    {
+      "id": "wreck-idol",
+      "text": "Take the idol.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "rocko:bill": 2
+        },
+        "lacks": [
+          {
+            "item": "Idol of many heads",
+            "id": 13307
+          }
+        ],
+        "area": [
+          3776,
+          9920,
+          3839,
+          9983
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb back down from the upper deck.",
+          "target": {
+            "name": "Stairs",
+            "x": 3803,
+            "y": 9954,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3776,
+                9920,
+                3839,
+                9983,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the ladder to the lower deck.",
+          "target": {
+            "name": "Ladder",
+            "x": 3808,
+            "y": 9954,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "area": [
+              3776,
+              9920,
+              3839,
+              9983,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Idol",
+        "x": 3797,
+        "y": 9953,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
       },
       "expect": {
         "has": [
@@ -838,7 +1223,54 @@
         "attribute": {
           "rocko:harry": 0
         }
-      }
+      },
+      "route": [
+        {
+          "text": "Climb the ladder from the lower deck.",
+          "target": {
+            "name": "Ladder",
+            "x": 3808,
+            "y": 9954,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3776,
+                9920,
+                3839,
+                9983,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the anchor to the surface.",
+          "target": {
+            "name": "Anchor",
+            "x": 3796,
+            "y": 9936,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "area": [
+                3776,
+                9920,
+                3839,
+                9983
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "harry",

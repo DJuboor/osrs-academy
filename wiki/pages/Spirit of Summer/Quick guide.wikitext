@@ -186,9 +186,12 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "wash",
-      "text": "She wants to wash. In the real world (ask her to take you back), use a bucket on the barrel by the anvil building to empty it, then talk to the girl there to go back into her realm.",
+      "text": "She wants to wash. In the real world, use a bucket on the barrel by the anvil building to empty it.",
       "when": {
-        "stage": 15
+        "stage": 15,
+        "varbit": {
+          "5037": 0
+        }
       },
       "target": {
         "name": "Barrel",
@@ -200,14 +203,90 @@ The steps follow the player's actual state: each applies when its condition hold
         "use": "Bucket"
       },
       "expect": {
-        "stage": 20
+        "varbit": {
+          "5037": 1
+        }
+      },
+      "route": [
+        {
+          "text": "Ask the girl to take you back to the real world.",
+          "target": {
+            "name": "Spirit",
+            "x": 2671,
+            "y": 4391,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can you take me back, please?"
+          ],
+          "done": {
+            "not": {
+              "area": [
+                2624,
+                4352,
+                2687,
+                4415
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Bucket",
+          "id": 1925
+        }
+      ]
+    },
+    {
+      "id": "wash-back",
+      "text": "Talk to the girl in the ruined village and let her pull you into her realm.",
+      "when": {
+        "stage": 15,
+        "varbit": {
+          "5037": 1
+        }
+      },
+      "target": {
+        "name": "Spirit",
+        "x": 2991,
+        "y": 3691,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "Ok"
+      ],
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": [
+          20,
+          100
+        ]
       }
     },
     {
       "id": "eat",
-      "text": "She is hungry. In the real world, with three free spaces, pick the hollow log by the statue, then go back into her realm through the girl.",
+      "text": "She is hungry. In the real world, with three free spaces, pick the hollow log by the statue.",
       "when": {
-        "stage": 20
+        "stage": 20,
+        "varbit": {
+          "5038": 0
+        }
       },
       "target": {
         "name": "Hollow log",
@@ -219,14 +298,84 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Pick"
       },
       "expect": {
-        "stage": 25
+        "varbit": {
+          "5038": 1
+        }
+      },
+      "route": [
+        {
+          "text": "Ask the girl to take you back to the real world.",
+          "target": {
+            "name": "Spirit",
+            "x": 2671,
+            "y": 4391,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can you take me back, please?"
+          ],
+          "done": {
+            "not": {
+              "area": [
+                2624,
+                4352,
+                2687,
+                4415
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "eat-back",
+      "text": "Talk to the girl in the ruined village and let her pull you into her realm.",
+      "when": {
+        "stage": 20,
+        "varbit": {
+          "5038": 1
+        }
+      },
+      "target": {
+        "name": "Spirit",
+        "x": 2991,
+        "y": 3691,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "Ok"
+      ],
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": [
+          25,
+          100
+        ]
       }
     },
     {
       "id": "clothes",
-      "text": "She needs her clothes. In the real world, with a hammer, two planks and four steel nails, use a plank on the old wardrobe south-east of the statue (40 Construction), then go back into her realm.",
+      "text": "She needs her clothes. In the real world, with a hammer, two planks and four steel nails, use a plank on the old wardrobe south-east of the statue (40 Construction).",
       "when": {
-        "stage": 25
+        "stage": 25,
+        "varbit": {
+          "5039": 0
+        }
       },
       "target": {
         "name": "Wardrobe",
@@ -238,14 +387,100 @@ The steps follow the player's actual state: each applies when its condition hold
         "use": "Plank"
       },
       "expect": {
-        "stage": 30
+        "varbit": {
+          "5039": 1
+        }
+      },
+      "route": [
+        {
+          "text": "Ask the girl to take you back to the real world.",
+          "target": {
+            "name": "Spirit",
+            "x": 2671,
+            "y": 4391,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can you take me back, please?"
+          ],
+          "done": {
+            "not": {
+              "area": [
+                2624,
+                4352,
+                2687,
+                4415
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Plank",
+          "id": 960,
+          "count": 2
+        },
+        {
+          "item": "Steel nails",
+          "id": 1539,
+          "count": 4
+        },
+        {
+          "item": "Hammer",
+          "id": 2347
+        }
+      ]
+    },
+    {
+      "id": "clothes-back",
+      "text": "Talk to the girl in the ruined village and let her pull you into her realm.",
+      "when": {
+        "stage": 25,
+        "varbit": {
+          "5039": 1
+        }
+      },
+      "target": {
+        "name": "Spirit",
+        "x": 2991,
+        "y": 3691,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "Ok"
+      ],
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": [
+          30,
+          100
+        ]
       }
     },
     {
       "id": "doll",
-      "text": "Her doll is under the dead limpwurt. In the real world, rake the flower patch and plant a limpwurt seed (the north-east building's crate has one). Wait until it is fully grown, without picking it, then go back into her realm.",
+      "text": "Her doll is under the dead limpwurt. In the real world, rake the flower patch and plant a limpwurt seed (the north-east building's crate has one). Wait until it is fully grown, without picking it.",
       "when": {
-        "stage": 30
+        "stage": 30,
+        "varbit": {
+          "5040": 0
+        }
       },
       "target": {
         "name": "Flower patch",
@@ -257,7 +492,88 @@ The steps follow the player's actual state: each applies when its condition hold
         "use": "Limpwurt seed"
       },
       "expect": {
-        "stage": 35
+        "varbit": {
+          "5040": 1
+        }
+      },
+      "route": [
+        {
+          "text": "Ask the girl to take you back to the real world.",
+          "target": {
+            "name": "Spirit",
+            "x": 2671,
+            "y": 4391,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Talk-to"
+          },
+          "dialogue": [
+            "Can you take me back, please?"
+          ],
+          "done": {
+            "not": {
+              "area": [
+                2624,
+                4352,
+                2687,
+                4415
+              ]
+            }
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Limpwurt seed",
+          "id": 5100
+        },
+        {
+          "item": "Rake",
+          "id": 5341
+        },
+        {
+          "item": "Seed dibber",
+          "id": 5343
+        }
+      ]
+    },
+    {
+      "id": "doll-back",
+      "text": "Talk to the girl in the ruined village and let her pull you into her realm.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "5040": 1
+        }
+      },
+      "target": {
+        "name": "Spirit",
+        "x": 2991,
+        "y": 3691,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Yes.",
+        "Ok"
+      ],
+      "items": [
+        {
+          "item": "Ghostspeak amulet",
+          "id": 552,
+          "worn": true
+        }
+      ],
+      "expect": {
+        "stage": [
+          35,
+          100
+        ]
       }
     },
     {
@@ -286,8 +602,15 @@ The steps follow the player's actual state: each applies when its condition hold
       "id": "farm",
       "text": "If you are not in the realm's farm, talk to Summer at the real farm and say yes. Bring a skull and five bones (east of the farm). Talk to Summer, ask what is going on and agree to help; follow her down the trapdoor.",
       "items": [
-        {"item": "Skull", "id": 964},
-        {"item": "Bones", "id": 526, "count": 5}
+        {
+          "item": "Skull",
+          "id": 964
+        },
+        {
+          "item": "Bones",
+          "id": 526,
+          "count": 5
+        }
       ],
       "when": {
         "stage": 40
@@ -437,9 +760,13 @@ The steps follow the player's actual state: each applies when its condition hold
     "rings",
     "village",
     "wash",
+    "wash-back",
     "eat",
+    "eat-back",
     "clothes",
+    "clothes-back",
     "doll",
+    "doll-back",
     "summer",
     "farm",
     "altar",

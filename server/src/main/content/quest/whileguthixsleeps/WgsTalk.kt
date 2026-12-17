@@ -208,7 +208,11 @@ object WgsTalk : WgsHooks {
         Q.FIND_ENTRANCE -> "$CH/Talking to $who"
         Q.INTO_CHASM, Q.CHASM_PUZZLE, Q.TEMPLE, Q.BALANCE -> "$CH/Talking to $who after entering the chasm"
         Q.STONE_OF_JAS -> if (who == "Idria") "RS:The mysterious stone/After defeating the Balance Elemental and searching the mysterious stone/Talking to Idria at this point, after touching the Stone of Jas but interrupting the above conversation" else "$CH/Talking to $who after entering the chasm"
-        Q.DEMONS -> if (who == "Idria") "RS:Finishing up/Speaking to Idria after defeating the tormented demons" else "$CH/Talking to $who before killing the tormented demons"
+        Q.DEMONS -> when {
+            who != "Idria" -> "$CH/Talking to $who before killing the tormented demons"
+            Q.flag(p, "demons-beaten") != 0 -> "RS:Finishing up/Speaking to Idria after defeating the tormented demons"
+            else -> "RS:The mysterious stone/After defeating the Balance Elemental and searching the mysterious stone/Talking to Idria at this point, after touching the Stone of Jas but interrupting the above conversation"
+        }
         Q.RETURN_IDRIA -> if (who == "Idria") "RS:Finishing up/Speaking to Idria back at the White Knights' Castle" else "$CH/Talking to $who before killing the tormented demons"
         else -> if (s >= Q.COMPLETE) when (who) {
             "Idria" -> if (getAttribute(p, Q.XP_CLAIMS, 0) < 4) "RS:Post-quest/Idria/Having not received all the 100,000 XP rewards yet" else "RS:Post-quest/Idria"
@@ -221,8 +225,13 @@ object WgsTalk : WgsHooks {
         Q.AKRISAE, Q.PLANT_TELEORB -> "$FEL/Talking to Silif"
         Q.CATACOMBS -> when {
             Q.flag(p, "silif-cell") == 0 -> if (once(p, "silif-talk")) "$SQ/Talking to Silif" else "$SQ/Talking to Silif/Talking to Silif again"
-            Q.flag(p, "silif-armoured") != 0 && Q.flag(p, "silif-map") != 0 -> "$SQ/Talking to Silif by the map board"
-            Q.flag(p, "silif-armoured") != 0 -> "$SQ/Talking to Silif while following the player"
+            Q.flag(p, "silif-map") != 0 -> "$SQ/Talking to Silif by the map board"
+            WgsSilif.of(p) != null -> when {
+                p.location.z != W.SQUALL_MAPS.z || p.location.y < 10080 -> "$SQ/Talking to Silif while following the player"
+                p.location.withinDistance(W.SQUALL_MAPS, 5) -> "$SQ/Leaving Silif by the map board"
+                else -> "$SQ/Talking to Silif at the inner base"
+            }
+            Q.flag(p, "silif-armoured") != 0 -> "$SQ/Talking to Silif after he returns to his cell"
             Q.flag(p, "silif-fed") != 0 && Q.flag(p, "silif-restored") != 0 -> "$SQ/Talking to Silif after he has been restored and fed"
             else -> "$SQ/Talking to Silif after unlocking his cell"
         }
@@ -233,7 +242,16 @@ object WgsTalk : WgsHooks {
     fun recruitedOne(p: Player) = listOf("turael", "mazchna", "duradel", "cyrisus").all { Q.flag(p, "recruit-$it") != 0 }
     fun recruitedTwo(p: Player) = listOf("ghommal", "harrallak", "sloane").all { Q.flag(p, "recruit-$it") != 0 }
     fun wearingSquall(p: Player) = inEquipment(p, W.SQUALL_TOP) && inEquipment(p, W.SQUALL_BOTTOM)
+    private fun hasElite(p: Player) = W.ELITE.all { inInventory(p, it) }
     fun wearingElite(p: Player) = inEquipment(p, W.ELITE_HELM) && inEquipment(p, W.ELITE_BODY) && inEquipment(p, W.ELITE_LEGS)
+
+    /** Silif, fed and restored, is handed the second suit; before that he is too weak to think of it. */
+    fun armour(p: Player) {
+        val key = silif(p, stage(p)) ?: return
+        if (key != "$SQ/Talking to Silif after he has been restored and fed") return play(p, key, W.SILIF_JAIL)
+        play(p, "$SQ/Talking to Silif after unlocking his cell", W.SILIF_JAIL, from = "If the player has an extra set of elite black armour")
+    }
+
     private fun food(p: Player) = p.inventory.toArray().firstOrNull { it != null && content.data.consumables.Consumables.getConsumableById(it.id)?.consumable is core.game.consumable.Food }
     private fun restore(p: Player) = W.RESTORES.any { inInventory(p, it) }
 
@@ -276,15 +294,15 @@ object WgsTalk : WgsHooks {
             t.contains("does not have the sketch") -> !inInventory(player, W.SKETCH)
             t.contains("has the sketch") -> inInventory(player, W.SKETCH)
             t.contains("first time talking to silif") && t.contains("not the first") -> Q.flag(player, "silif-first") != 0
-            t.contains("first time talking to silif") -> once(player, "silif-first")
+            t.contains("first time talking to silif") -> Q.flag(player, "silif-first") == 0 // told when the talk ends
             t.contains("has food and a restoration potion") -> food(player) != null && restore(player)
             t.contains("has food but no restoration") -> food(player) != null && !restore(player)
             t.contains("restoration potion but no food") -> food(player) == null && restore(player)
             t.contains("not wearing a disguise") -> !wearingElite(player)
             t.contains("wearing a disguise") -> wearingElite(player)
             t.contains("extra set of elite black armour") || t.contains("has the elite black armour") ->
-                inInventory(player, W.ELITE_HELM) && inInventory(player, W.ELITE_BODY) && inInventory(player, W.ELITE_LEGS)
-            t.contains("does not have the elite black armour") -> !(inInventory(player, W.ELITE_HELM) && inInventory(player, W.ELITE_BODY) && inInventory(player, W.ELITE_LEGS))
+                hasElite(player)
+            t.contains("does not have the elite black armour") -> !hasElite(player)
             t.contains("restoration potion to silif before feeding") || t.contains("feeds the food to silif before") -> Q.flag(player, "silif-fed") + Q.flag(player, "silif-restored") == 1
             t.contains("restoration potion to silif after feeding") || t.contains("feeds the food to silif after") -> Q.flag(player, "silif-fed") + Q.flag(player, "silif-restored") == 2
             t.contains("not wearing the dark squall") -> !wearingSquall(player)
@@ -345,13 +363,14 @@ object WgsTalk : WgsHooks {
             text.startsWith("You plant the teleorb on the stranger") -> { removeItem(p, W.TELEORB); Q.setStage(p, Q.SERUM_BROKE) }
             text.startsWith("The cutscene ends") && key(dialogue).contains("after planting a teleorb") -> { Q.setFlag(p, "cutscene-serum"); Q.setStage(p, Q.ENRICHED_SEED) }
             text.startsWith("Thaerisk gives you a snapdragon seed") -> { addItemOrDrop(p, W.SNAPDRAGON_SEED); Q.setFlag(p, "seed-given") }
-            text == "The player is teleported." && key(dialogue).contains("truth serum breaks") -> dialogue.after = { teleport(p, W.PORT_SARIM, core.game.node.entity.player.link.TeleportManager.TeleportType.NORMAL) }
+            text == "The player is teleported." && key(dialogue).contains("truth serum breaks") -> dialogue.after = { teleport(p, W.BETTY_DOORWAY, core.game.node.entity.player.link.TeleportManager.TeleportType.NORMAL) }
             text.startsWith("You give Betty the snapdragon seed") -> { removeItem(p, W.SNAPDRAGON_SEED); Q.setFlag(p, "seed-on-counter"); WgsCastle.show(p) }
             text.startsWith("Thaerisk") && text.contains("gives you") && s == Q.MAKE_SERUM -> {}
             // recruitment
             text.contains("I'll meet you in Falador") || text.contains("meet you at the White Knights' Castle") || text.contains("see you in Falador") -> recruitFrom(p, dialogue)
             // the Dark Squall
-            text.startsWith("Silif gives you a teleorb") -> addItemOrDrop(p, W.TELEORB)
+            text.startsWith("Silif gives you a teleorb") -> { Q.setFlag(p, "silif-map"); addItemOrDrop(p, W.TELEORB) }
+            text.startsWith("Very well. I'm right behind you") -> WgsSilif.lead(p)
             text.startsWith("You sneak the teleorb into Surok") -> { removeItem(p, W.TELEORB); Q.setFlag(p, "surok-orb") }
             text.startsWith("Silif quickly changes into the armour") -> {
                 if (removeItem(p, W.ELITE_HELM) && removeItem(p, W.ELITE_BODY) && removeItem(p, W.ELITE_LEGS)) Q.setFlag(p, "silif-armoured")
@@ -404,6 +423,13 @@ object WgsTalk : WgsHooks {
             key == "$R2/Talking to the Akrisae after all the heroes are assembled" && s == Q.BRIEFING -> {
                 if (Q.flag(player, "bkf-teleport") == 0) { Q.setFlag(player, "bkf-teleport"); teleport(player, Location.create(3016, 3513, 0), core.game.node.entity.player.link.TeleportManager.TeleportType.NORMAL) }
                 Q.setStage(player, Q.CHARGE_TILE)
+            }
+            key == "$SQ/Talking to Silif after unlocking his cell" -> Q.setFlag(player, "silif-first")
+            key == "$SQ/Talking to Silif after he has been restored and fed" -> if (hasElite(player)) armour(player)
+            key == "$SQ/Climbing up the ladder in the inner base" -> WgsFights.surok(player)
+            key == "$SQ/Talking to Silif after he returns to his cell" -> WgsSilif.lead(player)
+            key == "$SQ/Talking to Silif by the map board" -> if (!inInventory(player, W.TELEORB)) {
+                addItemOrDrop(player, W.TELEORB); sendItemDialogue(player, W.TELEORB, "Silif gives you another teleorb.")
             }
             key == "$SQ/After to the group after planting the teleorb on Surok" -> Q.setStage(player, Q.SQUALL_DISGUISE)
             key == "$CH/Talking to the group" -> Q.setStage(player, Q.FIND_ENTRANCE)

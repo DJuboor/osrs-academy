@@ -358,9 +358,17 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "trial",
-      "text": "Climb down the courthouse stairs to start the trial. Talk to the judge to call a witness, then talk to the witness: the Dog handler about the poison, the Butler about the dagger, the Maid (next page) about the night of the murder, the Handyman about the thread.",
+      "text": "Climb down the courthouse stairs to start the trial.",
       "when": {
-        "stage": 30
+        "stage": 30,
+        "not": {
+          "area": [
+            1810,
+            4262,
+            1830,
+            4280
+          ]
+        }
       },
       "target": {
         "name": "Stairs",
@@ -373,15 +381,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "dialogue": [
         "Yes, I'm ready.",
-        "Dog handler",
-        "Ask about the poison",
-        "Butler",
-        "Ask about the dagger",
-        "Next page",
-        "Maid",
-        "Ask about the night of the murder",
-        "Handyman",
-        "Ask about the thread"
+        "Dog handler"
       ],
       "items": [
         {
@@ -392,8 +392,305 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "note": "The judge is at 1819,4275 and the witness box at 1821,4271. Leaving by the gate restarts the trial. Anna gives another thread if it is lost.",
       "expect": {
-        "stage": 35
+        "area": [
+          1810,
+          4262,
+          1830,
+          4280
+        ]
       }
+    },
+    {
+      "id": "call-dog-handler",
+      "text": "Talk to the judge and call the dog handler.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3912": 0
+        },
+        "not": {
+          "varbit": {
+            "3907": 2
+          }
+        }
+      },
+      "target": {
+        "name": "Court judge",
+        "x": 1819,
+        "y": 4275,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Dog handler"
+      ],
+      "expect": {
+        "varbit": {
+          "3907": 2
+        }
+      }
+    },
+    {
+      "id": "ask-dog-handler",
+      "text": "Talk to Pierre in the witness box and ask about the poison.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3912": 0
+        }
+      },
+      "target": {
+        "name": "Pierre",
+        "x": 1821,
+        "y": 4271,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the poison"
+      ],
+      "expect": {
+        "any": [
+          {
+            "varbit": {
+              "3912": 1
+            }
+          },
+          {
+            "stage": [
+              35,
+              100
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "call-butler",
+      "text": "Talk to the judge and call the butler.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3913": 0
+        },
+        "not": {
+          "varbit": {
+            "3907": 3
+          }
+        }
+      },
+      "target": {
+        "name": "Court judge",
+        "x": 1819,
+        "y": 4275,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Butler"
+      ],
+      "expect": {
+        "varbit": {
+          "3907": 3
+        }
+      }
+    },
+    {
+      "id": "ask-butler",
+      "text": "Talk to Hobbes in the witness box and ask about the dagger.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3913": 0
+        }
+      },
+      "target": {
+        "name": "Hobbes",
+        "x": 1821,
+        "y": 4271,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the dagger"
+      ],
+      "expect": {
+        "any": [
+          {
+            "varbit": {
+              "3913": 1
+            }
+          },
+          {
+            "stage": [
+              35,
+              100
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "call-maid",
+      "text": "Talk to the judge and call the maid (on the second page).",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3915": 0
+        },
+        "not": {
+          "varbit": {
+            "3907": 5
+          }
+        }
+      },
+      "target": {
+        "name": "Court judge",
+        "x": 1819,
+        "y": 4275,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Next page",
+        "Maid"
+      ],
+      "expect": {
+        "varbit": {
+          "3907": 5
+        }
+      }
+    },
+    {
+      "id": "ask-maid",
+      "text": "Talk to Mary in the witness box and ask about the night of the murder.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3915": 0
+        }
+      },
+      "target": {
+        "name": "Mary",
+        "x": 1821,
+        "y": 4271,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the night of the murder"
+      ],
+      "expect": {
+        "any": [
+          {
+            "varbit": {
+              "3915": 1
+            }
+          },
+          {
+            "stage": [
+              35,
+              100
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "call-handyman",
+      "text": "Talk to the judge and call the handyman.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3900": 0
+        },
+        "not": {
+          "varbit": {
+            "3907": 1
+          }
+        }
+      },
+      "target": {
+        "name": "Court judge",
+        "x": 1819,
+        "y": 4275,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Handyman"
+      ],
+      "expect": {
+        "varbit": {
+          "3907": 1
+        }
+      }
+    },
+    {
+      "id": "ask-handyman",
+      "text": "Talk to Donovan in the witness box and ask about the thread.",
+      "when": {
+        "stage": 30,
+        "varbit": {
+          "3900": 0
+        }
+      },
+      "target": {
+        "name": "Donovan",
+        "x": 1821,
+        "y": 4271,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "dialogue": [
+        "Ask about the thread"
+      ],
+      "expect": {
+        "any": [
+          {
+            "varbit": {
+              "3900": 1
+            }
+          },
+          {
+            "stage": [
+              35,
+              100
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Criminal's thread",
+          "id": 1809,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "anna-cell",
@@ -666,6 +963,14 @@ The steps follow the player's actual state: each applies when its condition hold
     "gossip",
     "anna",
     "trial",
+    "call-dog-handler",
+    "ask-dog-handler",
+    "call-butler",
+    "ask-butler",
+    "call-maid",
+    "ask-maid",
+    "call-handyman",
+    "ask-handyman",
     "anna-cell",
     "statue",
     "merlin",

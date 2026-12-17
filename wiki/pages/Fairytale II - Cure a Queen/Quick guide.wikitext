@@ -11,7 +11,8 @@ The steps follow the player's actual state: each applies when its condition hold
   "requirements": {
     "notes": "Thieving 40, Farming 49, Herblore 57. At least one level 145 Gorak (fairy ring DIR). The fairy ring network opens at the Godfather's permission, early in the quest.",
     "quests": [
-      "Fairytale I - Growing Pains"
+      "Fairytale I - Growing Pains",
+      "Druidic Ritual"
     ],
     "skills": {
       "Thieving": 40,

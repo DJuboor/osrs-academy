@@ -644,14 +644,23 @@ object YewnockMachine {
         openDialogue(player, ExchangerDialogue())
     }
 
-    /** What quest_helper shows: the discs to put in the machine now, from the player's own targets. */
+    /** What quest_helper shows: the next thing to do at the machine, from the player's own targets and discs: the discs it
+     * wants if they are held, else the exchanger's tray filled, run and taken back until it has made them. */
     fun clicks(player: Player): List<Map<String, Any>>? {
         val st = PathOfGlouphrie.stage(player)
         if (st !in STRONGROOM until MACHINE_ON) return null
         val (total, needed) = targets(player)
-        val answer = if (needed == 1) listOf(SINGLES[total]!!) else pairFor(total)!!.toList()
-        return answer.map { mapOf("action" to "use", "item" to it, "name" to name(it), "on" to PathOfGlouphrieListeners.MACHINE_LOC,
-            "note" to "Turn discs into this with Yewnock's exchanger (worth $total in all) if you don't hold it") }
+        val slots = ints(player, ATTR_SLOTS); val tray = ints(player, ATTR_TRAY)
+        val left = total - slots.sumOf { value(it) }
+        val held = player.inventory.toArray().filterNotNull().filter { it.id in DISCS }.map { it.id }
+        fun answer(from: List<Int>): List<Int>? = if (needed - slots.size == 1) from.firstOrNull { value(it) == left }?.let { listOf(it) }
+            else from.indices.firstNotNullOfOrNull { a -> (a + 1 until from.size).firstOrNull { b -> value(from[a]) + value(from[b]) == left }?.let { listOf(from[a], from[it]) } }
+        fun use(disc: Int, on: Int) = mapOf("object" to on, "use" to disc, "name" to name(disc), "note" to "discs worth $left in all")
+        fun exchanger(say: String) = mapOf("object" to PathOfGlouphrieListeners.EXCHANGER, "option" to "Use", "say" to say)
+        answer(held)?.let { return it.map { d -> use(d, PathOfGlouphrieListeners.MACHINE_LOC) } }
+        if (tray.isNotEmpty() && answer(held + tray) != null) return listOf(exchanger("Take the discs back."))
+        if (tray.sumOf { value(it) } >= left || tray.size == 3 || held.isEmpty()) return listOf(exchanger("Operate the exchanger."))
+        return listOf(use(held.minBy { Math.abs(left - tray.sumOf { d -> value(d) } - value(it)) }, PathOfGlouphrieListeners.EXCHANGER))
     }
 
     class ExchangerDialogue : DialogueFile() {

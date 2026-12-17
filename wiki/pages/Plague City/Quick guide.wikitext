@@ -910,15 +910,15 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
-          "text": "Walk up the stairs in the Rehnisons' house.",
+          "text": "Climb the ladder in the Rehnisons' house.",
           "target": {
-            "name": "Stairs",
+            "name": "Ladder",
             "x": 2527,
-            "y": 3331,
+            "y": 3333,
             "z": 0
           },
           "action": {
-            "option": "Walk-up"
+            "option": "Climb-up"
           },
           "done": {
             "area": [
@@ -1041,15 +1041,15 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
-          "text": "Walk down the stairs of the Rehnisons' house.",
+          "text": "Climb down the ladder of the Rehnisons' house.",
           "target": {
-            "name": "Stairs",
+            "name": "Ladder",
             "x": 2527,
-            "y": 3331,
+            "y": 3333,
             "z": 1
           },
           "action": {
-            "option": "Walk-down"
+            "option": "Climb-down"
           },
           "done": {
             "not": {

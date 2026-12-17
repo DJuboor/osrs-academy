@@ -609,7 +609,16 @@ The steps follow the player's actual state: each applies when its condition hold
             }
           }
         }
-      ]
+      ],
+      "expect": {
+        "area": [
+          2880,
+          9280,
+          2943,
+          9407,
+          0
+        ]
+      }
     },
     {
       "id": "to-bervirius",
@@ -680,7 +689,7 @@ The steps follow the player's actual state: each applies when its condition hold
           "text": "Go into Bervirius's tomb on Cairn Isle: Search the well-stacked rocks (2762,2990) and answer \"Yes please, I can think of nothing nicer!\". An Agility check: a failed squeeze costs a little hitpoints, so Search again.",
           "target": {
             "loc": "loc/well-stacked-rocks",
-            "name": "Well-stacked rocks",
+            "name": "Well stacked rocks",
             "x": 2762,
             "y": 2990,
             "z": 0
@@ -784,7 +793,7 @@ The steps follow the player's actual state: each applies when its condition hold
           "text": "Go into Bervirius's tomb on Cairn Isle: Search the well-stacked rocks (2762,2990) and answer \"Yes please, I can think of nothing nicer!\". An Agility check: a failed squeeze costs a little hitpoints, so Search again.",
           "target": {
             "loc": "loc/well-stacked-rocks",
-            "name": "Well-stacked rocks",
+            "name": "Well stacked rocks",
             "x": 2762,
             "y": 2990,
             "z": 0

@@ -15,22 +15,18 @@ import org.rs09.consts.Components
  * - **Map areas:** Movario's base, the chasm and the catacombs use their RuneScape 2008 coordinates. They were
  *   matched by placed objects in dump.json; OSRS helper tiles do not apply. Teleport tiles between rooms in the base
  *   were inferred from those placements.
- * - **Unplaced objects:** these were not in dump.json, so `WgsWorld` spawns them at guessed tiles:
- *   - weight statue (2066,4383,1);
- *   - bed chest (beside the bed);
- *   - hidden doorway;
- *   - four square holes;
- *   - air and water braziers 41037/41038;
- *   - stone table 41447 (the cache names it "Statue": likely the wrong id);
- *   - mysterious stone (`STONE_SPOT` 2525,5770);
- *   - stone cube NPC 8298 (2527,5845).
+ * - **The chasm and the temple:** every object is the map's own, but for the mysterious stone, which `WgsWorld` sets on
+ *   the map's plinth. The temple's places are the OSRS helper's, whose temple is this one 24 regions east and 21 south.
+ *   The upper skull's recessed block is not on the map: its orb and its key go into the skull's mouth itself.
+ * - **The statues:** the map has no statues, so a freed spirit leaves its dolmens instead of potion ingredients.
+ * - **The stone cube's lights:** which of its bits (varbit 5573) stands for which block is assumed.
  * - **NPC roles:** Thaerisk 8418 (Taverley) and 8419 (castle); Idria 8336 and 8337; Silif 8430 (jail), 8431
  *   (armoured), 8433 (castle); the cell spy 8339/8340; the Draynor spy 8435; Surok's fight form 7136 (from What Lies
  *   Below); the Balance Elemental's three forms 8281/8282/8283 in an assumed order; a guardian fighter 8344. Movario
  *   and Darve 8449/8450 vs 8452/8453 at the stone.
  * - **Desk mapping:** the Dark Squall desks are told apart by x/y position, guessed.
- * - **Spawn tiles:** the Juna room spawns (Movario, Darve, goblin) and the four druid spirit tiles are guessed.
- * - **Chasm assignments:** the air/water/earth cavity assignment to 40275/40274/40273 is guessed.
+ * - **Spawn tiles:** the Juna room spawns (Movario, Darve, goblin) are guessed; the druid spirits stand on the temple's
+ *   paths near the stone table.
  * - **Quest config:** varbit 5491 (varp 1330), 1000 once complete: the quest list (clientscript 5) reads over 900 as done.
  */
 
@@ -204,6 +200,7 @@ class WhileGuthixSleeps : Quest(Quests.WHILE_GUTHIX_SLEEPS, 161, 160, 5, 1330, 5
     override fun updateVarps(player: Player) {
         super.updateVarps(player)
         WgsCastle.show(player)
+        WgsChasm.show(player)
     }
 
     override fun start(player: Player) {

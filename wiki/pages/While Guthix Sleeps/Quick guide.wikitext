@@ -1338,9 +1338,17 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "bed",
-      "text": "Search the bed, search the bed chest to disarm its trap, use the ruby key on it and open it for the second notes and two strange key pieces.",
+      "text": "Search the bed: a chest is hidden under the sheets.",
       "when": {
-        "stage": 11
+        "stage": 11,
+        "not": {
+          "loc": {
+            "id": 40959,
+            "x": 2067,
+            "y": 4378,
+            "z": 2
+          }
+        }
       },
       "target": {
         "loc": "loc/bed",
@@ -1354,7 +1362,12 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Search"
       },
       "expect": {
-        "stage": 12
+        "loc": {
+          "id": 40959,
+          "x": 2067,
+          "y": 4378,
+          "z": 2
+        }
       },
       "route": [
         {
@@ -1439,29 +1452,391 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
-      "id": "weights",
-      "text": "Downstairs, check the thermometer's tickits, take weights from the pile and put on the statue in the study whatever you weigh beyond the tickits; then open the office door. Three failures gas you into a cell (pick the gate).",
+      "id": "chest-trap",
+      "text": "Search the bed chest and disarm its trap (Thieving 60; a slip costs some life points).",
       "when": {
-        "stage": 12
+        "stage": 11,
+        "attribute": {
+          "/save:wgs:chest-trap": 0
+        }
       },
+      "route": [
+        {
+          "text": "The power is off: open the gate round the spiral staircase.",
+          "target": {
+            "name": "Gate",
+            "x": 2069,
+            "y": 4377,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2068,
+                  4373,
+                  2071,
+                  4376,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2054,
+                  4355,
+                  2078,
+                  4390,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the spiral staircase.",
+          "target": {
+            "name": "Spiral staircase",
+            "x": 2069,
+            "y": 4374,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the steps by the ruby bookcase.",
+          "target": {
+            "name": "Stairs",
+            "x": 2061,
+            "y": 4380,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              2
+            ]
+          }
+        }
+      ],
       "target": {
-        "loc": "loc/thermometer",
-        "name": "Thermometer",
-        "x": 2080,
-        "y": 4383,
-        "z": 0
+        "name": "Bed chest",
+        "x": 2067,
+        "y": 4378,
+        "z": 2,
+        "spawned": true
       },
       "action": {
-        "option": "Look-at"
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes."
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:chest-trap": 1
+        }
+      }
+    },
+    {
+      "id": "chest-key",
+      "text": "Use the ruby key on the bed chest.",
+      "when": {
+        "stage": 11,
+        "attribute": {
+          "/save:wgs:chest-unlocked": 0
+        }
+      },
+      "route": [
+        {
+          "text": "The power is off: open the gate round the spiral staircase.",
+          "target": {
+            "name": "Gate",
+            "x": 2069,
+            "y": 4377,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2068,
+                  4373,
+                  2071,
+                  4376,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2054,
+                  4355,
+                  2078,
+                  4390,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the spiral staircase.",
+          "target": {
+            "name": "Spiral staircase",
+            "x": 2069,
+            "y": 4374,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the steps by the ruby bookcase.",
+          "target": {
+            "name": "Stairs",
+            "x": 2061,
+            "y": 4380,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Bed chest",
+        "x": 2067,
+        "y": 4378,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "use": "Ruby key"
+      },
+      "items": [
+        {
+          "item": "Ruby key",
+          "id": 14462
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:chest-unlocked": 1
+        }
+      }
+    },
+    {
+      "id": "chest-open",
+      "text": "Open the bed chest for the second notes and two strange key pieces (three free spaces).",
+      "when": {
+        "stage": 11
+      },
+      "route": [
+        {
+          "text": "The power is off: open the gate round the spiral staircase.",
+          "target": {
+            "name": "Gate",
+            "x": 2069,
+            "y": 4377,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2068,
+                  4373,
+                  2071,
+                  4376,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2054,
+                  4355,
+                  2078,
+                  4390,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb the spiral staircase.",
+          "target": {
+            "name": "Spiral staircase",
+            "x": 2069,
+            "y": 4374,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb the steps by the ruby bookcase.",
+          "target": {
+            "name": "Stairs",
+            "x": 2061,
+            "y": 4380,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2054,
+              4355,
+              2078,
+              4390,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Bed chest",
+        "x": 2067,
+        "y": 4378,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
       },
       "expect": {
-        "has": [
-          {
-            "item": "Movario's notes (volume 1)",
-            "id": 14464
-          }
-        ]
+        "stage": 12
       }
+    },
+    {
+      "id": "weights",
+      "text": "Back in the study, open the office door in the east. It opens when you weigh the thermometer's tickits (downstairs, behind the painting) plus what lies on the statue: if it stays shut, take weights from the pile downstairs and put on the statue whatever you weigh beyond the tickits. Three failures gas you into a cell (pick the gate) and cost you the notes.",
+      "when": {
+        "stage": 12,
+        "area": [
+          2036,
+          4370,
+          2090,
+          4395
+        ],
+        "not": {
+          "area": [
+            2054,
+            4355,
+            2078,
+            4376,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2075,
+        "y": 4377,
+        "z": 1
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2054,
+          4355,
+          2078,
+          4376,
+          1
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb down the stairs from the bedroom.",
+          "target": {
+            "name": "Stairs",
+            "x": 2061,
+            "y": 4380,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2054,
+                4355,
+                2078,
+                4390,
+                2
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "notes",
@@ -1487,7 +1862,32 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 14
-      }
+      },
+      "route": [
+        {
+          "text": "Leave by the tunnel past the office door.",
+          "target": {
+            "name": "Tunnel",
+            "x": 2067,
+            "y": 4372,
+            "z": 1
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2054,
+                4355,
+                2078,
+                4390,
+                1
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "mcgrubor-axemen",
@@ -2206,13 +2606,21 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "orbs",
-      "text": "Search the skeletal remains for a spade and a hammer and chisel; dig the fire and earth orbs from under the rocks and chip the air and water orbs from the braziers; use each orb on its recess for an elemental key, put the air, water and earth keys in the west, middle and east skull cavities and the fire key in the stone cube, then push the cube.",
+      "id": "spade",
+      "text": "Search the skeletal remains by where you land for a spade.",
       "when": {
-        "stage": 35
+        "stage": 35,
+        "lacks": [
+          {
+            "item": "Spade",
+            "id": 952
+          }
+        ],
+        "attribute": {
+          "/save:wgs:mech-earth": 0
+        }
       },
       "target": {
-        "loc": "loc/skeletal-remains",
         "name": "Skeletal remains",
         "x": 2531,
         "y": 5880,
@@ -2222,40 +2630,1423 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Search"
       },
       "expect": {
+        "has": [
+          {
+            "item": "Spade",
+            "id": 952
+          }
+        ]
+      }
+    },
+    {
+      "id": "chisel",
+      "text": "Search the other skeletal remains for a hammer and a chisel.",
+      "when": {
+        "stage": 35,
+        "lacks": [
+          {
+            "item": "Chisel",
+            "id": 1755
+          }
+        ],
+        "attribute": {
+          "/save:wgs:mech-earth": 0
+        }
+      },
+      "target": {
+        "name": "Skeletal remains",
+        "x": 2531,
+        "y": 5882,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Chisel",
+            "id": 1755
+          }
+        ]
+      }
+    },
+    {
+      "id": "orb-fire",
+      "text": "Search the rocks in the north-east: lever them up with the spade and chisel the fire orb out of the brazier beneath.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-fire": 0
+        },
+        "lacks": [
+          {
+            "item": "Fire orb",
+            "id": 569
+          },
+          {
+            "item": "Fire key",
+            "id": 14517
+          }
+        ]
+      },
+      "target": {
+        "name": "Rocks",
+        "x": 2536,
+        "y": 5884,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes.",
+        "Yes."
+      ],
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Chisel",
+          "id": 1755
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Fire orb",
+            "id": 569
+          }
+        ]
+      }
+    },
+    {
+      "id": "orb-earth",
+      "text": "Search the rocks in the north-west for the earth orb in the same way.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-earth": 0
+        },
+        "lacks": [
+          {
+            "item": "Earth orb",
+            "id": 575
+          },
+          {
+            "item": "Earth key",
+            "id": 14516
+          }
+        ]
+      },
+      "target": {
+        "name": "Rocks",
+        "x": 2520,
+        "y": 5882,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes.",
+        "Yes."
+      ],
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Chisel",
+          "id": 1755
+        },
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Earth orb",
+            "id": 575
+          }
+        ]
+      }
+    },
+    {
+      "id": "orb-air",
+      "text": "Search the brazier in the south-west and chisel out the air orb.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-air": 0
+        },
+        "lacks": [
+          {
+            "item": "Air orb",
+            "id": 573
+          },
+          {
+            "item": "Air key",
+            "id": 14515
+          }
+        ]
+      },
+      "target": {
+        "name": "Brazier",
+        "x": 2517,
+        "y": 5869,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Chisel",
+          "id": 1755
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Air orb",
+            "id": 573
+          }
+        ]
+      }
+    },
+    {
+      "id": "orb-water",
+      "text": "Search the brazier in the south-east and chisel out the water orb.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-water": 0
+        },
+        "lacks": [
+          {
+            "item": "Water orb",
+            "id": 571
+          },
+          {
+            "item": "Water key",
+            "id": 14518
+          }
+        ]
+      },
+      "target": {
+        "name": "Brazier",
+        "x": 2537,
+        "y": 5868,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "items": [
+        {
+          "item": "Hammer",
+          "id": 2347
+        },
+        {
+          "item": "Chisel",
+          "id": 1755
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Water orb",
+            "id": 571
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-fire",
+      "text": "Use the fire orb on the recessed block beside the middle skull for the fire key.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-fire": 0
+        },
+        "lacks": [
+          {
+            "item": "Fire key",
+            "id": 14517
+          }
+        ]
+      },
+      "target": {
+        "name": "Recessed block",
+        "x": 2526,
+        "y": 5834,
+        "z": 0
+      },
+      "action": {
+        "use": "Fire orb"
+      },
+      "items": [
+        {
+          "item": "Fire orb",
+          "id": 569
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Fire key",
+            "id": 14517
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-earth",
+      "text": "Use the earth orb on the recessed block beside the west skull for the earth key.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-earth": 0
+        },
+        "lacks": [
+          {
+            "item": "Earth key",
+            "id": 14516
+          }
+        ]
+      },
+      "target": {
+        "name": "Recessed block",
+        "x": 2520,
+        "y": 5837,
+        "z": 0
+      },
+      "action": {
+        "use": "Earth orb"
+      },
+      "items": [
+        {
+          "item": "Earth orb",
+          "id": 575
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Earth key",
+            "id": 14516
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-air",
+      "text": "Use the air orb on the recessed block beside the east skull for the air key.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-air": 0
+        },
+        "lacks": [
+          {
+            "item": "Air key",
+            "id": 14515
+          }
+        ]
+      },
+      "target": {
+        "name": "Recessed block",
+        "x": 2532,
+        "y": 5837,
+        "z": 0
+      },
+      "action": {
+        "use": "Air orb"
+      },
+      "items": [
+        {
+          "item": "Air orb",
+          "id": 573
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Air key",
+            "id": 14515
+          }
+        ]
+      }
+    },
+    {
+      "id": "key-water",
+      "text": "Climb to the skull at the top and use the water orb on its mouth (the cave opening) for the water key.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-water": 0
+        },
+        "lacks": [
+          {
+            "item": "Water key",
+            "id": 14518
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb the wall between the west and middle skulls.",
+          "target": {
+            "name": "Wall",
+            "x": 2525,
+            "y": 5834,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2516,
+                  5826,
+                  2540,
+                  5836,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2516,
+                  5826,
+                  2540,
+                  5834,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb on to the upper skull.",
+          "target": {
+            "name": "Wall",
+            "x": 2524,
+            "y": 5832,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2516,
+              5826,
+              2540,
+              5834,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Cave opening",
+        "x": 2526,
+        "y": 5828,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "use": "Water orb"
+      },
+      "items": [
+        {
+          "item": "Water orb",
+          "id": 571
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Water key",
+            "id": 14518
+          }
+        ]
+      }
+    },
+    {
+      "id": "lock-water",
+      "text": "With nothing in your hands, enter the middle skull's nose cavity, crawl to the end of the tunnel and use the water key on the door lock.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-water": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Jump down the wall from the upper skull.",
+          "target": {
+            "name": "Wall",
+            "x": 2524,
+            "y": 5833,
+            "z": 2
+          },
+          "action": {
+            "option": "Jump-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2516,
+                5826,
+                2540,
+                5834,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Jump down to the chasm's floor.",
+          "target": {
+            "name": "Wall",
+            "x": 2525,
+            "y": 5835,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2516,
+                5826,
+                2540,
+                5836,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Enter the middle skull's nose cavity.",
+          "target": {
+            "name": "Skull nose cavity",
+            "x": 2527,
+            "y": 5836,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2571,
+              5825,
+              2605,
+              5850,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Door lock",
+        "x": 2574,
+        "y": 5839,
+        "z": 0
+      },
+      "action": {
+        "use": "Water key"
+      },
+      "items": [
+        {
+          "item": "Water key",
+          "id": 14518
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:mech-water": 1
+        }
+      }
+    },
+    {
+      "id": "lock-earth",
+      "text": "With nothing in your hands, enter the west skull's nose cavity, crawl to the end of the tunnel and use the earth key on the door lock.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-earth": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Jump down the wall from the upper skull.",
+          "target": {
+            "name": "Wall",
+            "x": 2524,
+            "y": 5833,
+            "z": 2
+          },
+          "action": {
+            "option": "Jump-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2516,
+                5826,
+                2540,
+                5834,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Jump down to the chasm's floor.",
+          "target": {
+            "name": "Wall",
+            "x": 2525,
+            "y": 5835,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2516,
+                5826,
+                2540,
+                5836,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Crawl back out of the tunnel.",
+          "target": {
+            "name": "Cavern hole",
+            "x": 2590,
+            "y": 5849,
+            "z": 0
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "any": [
+              {
+                "not": {
+                  "area": [
+                    2560,
+                    5824,
+                    2623,
+                    5887,
+                    0
+                  ]
+                }
+              },
+              {
+                "area": [
+                  2603,
+                  5857,
+                  2621,
+                  5872,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the west skull's nose cavity.",
+          "target": {
+            "name": "Skull nose cavity",
+            "x": 2521,
+            "y": 5839,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2603,
+              5857,
+              2621,
+              5872,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Door lock",
+        "x": 2604,
+        "y": 5862,
+        "z": 0
+      },
+      "action": {
+        "use": "Earth key"
+      },
+      "items": [
+        {
+          "item": "Earth key",
+          "id": 14516
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:mech-earth": 1
+        }
+      }
+    },
+    {
+      "id": "lock-air",
+      "text": "With nothing in your hands, enter the east skull's nose cavity, crawl to the end of the tunnel and use the air key on the door lock.",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-air": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Jump down the wall from the upper skull.",
+          "target": {
+            "name": "Wall",
+            "x": 2524,
+            "y": 5833,
+            "z": 2
+          },
+          "action": {
+            "option": "Jump-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2516,
+                5826,
+                2540,
+                5834,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "text": "Jump down to the chasm's floor.",
+          "target": {
+            "name": "Wall",
+            "x": 2525,
+            "y": 5835,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2516,
+                5826,
+                2540,
+                5836,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Crawl back out of the tunnel.",
+          "target": {
+            "name": "Cavern hole",
+            "x": 2607,
+            "y": 5871,
+            "z": 0
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "any": [
+              {
+                "not": {
+                  "area": [
+                    2560,
+                    5824,
+                    2623,
+                    5887,
+                    0
+                  ]
+                }
+              },
+              {
+                "area": [
+                  2571,
+                  5862,
+                  2585,
+                  5882,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Enter the east skull's nose cavity.",
+          "target": {
+            "name": "Skull nose cavity",
+            "x": 2533,
+            "y": 5839,
+            "z": 0
+          },
+          "action": {
+            "option": "Enter"
+          },
+          "done": {
+            "area": [
+              2571,
+              5862,
+              2585,
+              5882,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Door lock",
+        "x": 2584,
+        "y": 5863,
+        "z": 0
+      },
+      "action": {
+        "use": "Air key"
+      },
+      "items": [
+        {
+          "item": "Air key",
+          "id": 14515
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:mech-air": 1
+        }
+      }
+    },
+    {
+      "id": "lock-fire",
+      "text": "Climb back to the skull at the top and use the fire key on its mouth (the cave opening).",
+      "when": {
+        "stage": 35,
+        "attribute": {
+          "/save:wgs:mech-fire": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Crawl back out of the tunnel.",
+          "target": {
+            "name": "Cavern hole",
+            "x": 2573,
+            "y": 5881,
+            "z": 0
+          },
+          "action": {
+            "option": "Exit"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2560,
+                5824,
+                2623,
+                5887,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the wall between the west and middle skulls.",
+          "target": {
+            "name": "Wall",
+            "x": 2525,
+            "y": 5834,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2516,
+                  5826,
+                  2540,
+                  5836,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2516,
+                  5826,
+                  2540,
+                  5834,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb on to the upper skull.",
+          "target": {
+            "name": "Wall",
+            "x": 2524,
+            "y": 5832,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2516,
+              5826,
+              2540,
+              5834,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Cave opening",
+        "x": 2526,
+        "y": 5828,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "use": "Fire key"
+      },
+      "items": [
+        {
+          "item": "Fire key",
+          "id": 14517
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "/save:wgs:mech-fire": 1
+        }
+      }
+    },
+    {
+      "id": "cube",
+      "text": "Search the stone cube in front of the skull: the skull opens.",
+      "when": {
+        "stage": 35
+      },
+      "route": [
+        {
+          "text": "Climb the wall between the west and middle skulls.",
+          "target": {
+            "name": "Wall",
+            "x": 2525,
+            "y": 5834,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2516,
+                  5826,
+                  2540,
+                  5836,
+                  1
+                ]
+              },
+              {
+                "area": [
+                  2516,
+                  5826,
+                  2540,
+                  5834,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Climb on to the upper skull.",
+          "target": {
+            "name": "Wall",
+            "x": 2524,
+            "y": 5832,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              2516,
+              5826,
+              2540,
+              5834,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Stone cube",
+        "x": 2527,
+        "y": 5832,
+        "z": 2
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
         "stage": 36
       }
     },
     {
+      "id": "spirit1",
+      "text": "Use the druid pouch on the druid spirits along the temple's paths: each leaves two dolmens.",
+      "when": {
+        "stage": 36,
+        "attribute": {
+          "/save:wgs:dolmens": 0
+        },
+        "lacks": [
+          {
+            "item": "Dolmen",
+            "id": 14507
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Druid spirit",
+        "x": 2527,
+        "y": 5775,
+        "z": 0
+      },
+      "action": {
+        "use": "Druid pouch"
+      },
+      "items": [
+        {
+          "item": "Druid pouch",
+          "id": 2958
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dolmen",
+            "id": 14507
+          }
+        ]
+      }
+    },
+    {
+      "id": "spirit2",
+      "text": "Use the druid pouch on the druid spirits along the temple's paths: each leaves two dolmens.",
+      "when": {
+        "stage": 36,
+        "attribute": {
+          "/save:wgs:dolmens": 0
+        },
+        "lacks": [
+          {
+            "item": "Dolmen",
+            "id": 14509
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Druid spirit",
+        "x": 2532,
+        "y": 5781,
+        "z": 0
+      },
+      "action": {
+        "use": "Druid pouch"
+      },
+      "items": [
+        {
+          "item": "Druid pouch",
+          "id": 2958
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dolmen",
+            "id": 14509
+          }
+        ]
+      }
+    },
+    {
+      "id": "spirit3",
+      "text": "Use the druid pouch on the druid spirits along the temple's paths: each leaves two dolmens.",
+      "when": {
+        "stage": 36,
+        "attribute": {
+          "/save:wgs:dolmens": 0
+        },
+        "lacks": [
+          {
+            "item": "Dolmen",
+            "id": 14511
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Druid spirit",
+        "x": 2545,
+        "y": 5775,
+        "z": 0
+      },
+      "action": {
+        "use": "Druid pouch"
+      },
+      "items": [
+        {
+          "item": "Druid pouch",
+          "id": 2958
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dolmen",
+            "id": 14511
+          }
+        ]
+      }
+    },
+    {
+      "id": "spirit4",
+      "text": "Use the druid pouch on the druid spirits along the temple's paths: each leaves two dolmens.",
+      "when": {
+        "stage": 36,
+        "attribute": {
+          "/save:wgs:dolmens": 0
+        },
+        "lacks": [
+          {
+            "item": "Dolmen",
+            "id": 14513
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Druid spirit",
+        "x": 2547,
+        "y": 5781,
+        "z": 0
+      },
+      "action": {
+        "use": "Druid pouch"
+      },
+      "items": [
+        {
+          "item": "Druid pouch",
+          "id": 2958
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Dolmen",
+            "id": 14513
+          }
+        ]
+      }
+    },
+    {
       "id": "temple",
-      "text": "Free the druid spirits with the druid pouch and place the eight dolmens on the stone table.",
+      "text": "Use the eight dolmens on the stone table in the middle of the temple.",
       "when": {
         "stage": 36
       },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
       "target": {
-        "loc": "loc/stone-table",
         "name": "Stone table",
-        "x": 2525,
-        "y": 5795,
+        "x": 2539,
+        "y": 5780,
         "z": 0
       },
       "action": {
         "use": "Dolmen"
       },
+      "items": [
+        {
+          "item": "Dolmen"
+        }
+      ],
       "expect": {
         "stage": 37
       }
     },
     {
       "id": "balance",
-      "text": "Search the mysterious stone and defeat the Balance Elemental; search the stone again.",
+      "text": "Go through the huge door south of the table and on to the chamber in the south-east; search the mysterious stone and defeat the Balance Elemental.",
+      "when": {
+        "stage": 37,
+        "attribute": {
+          "/save:wgs:balance-beaten": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Mysterious stone",
+        "x": 2602,
+        "y": 5726,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Yes, I need to investigate, even if it kills me!"
+      ],
+      "fight": {
+        "npc": "Balance Elemental",
+        "id": 8281,
+        "appears": "once you touch the stone",
+        "ends": {
+          "attribute": {
+            "/save:wgs:balance-beaten": 1
+          }
+        }
+      },
+      "expect": {
+        "attribute": {
+          "/save:wgs:balance-beaten": 1
+        }
+      }
+    },
+    {
+      "id": "balance-stone",
+      "text": "Search the stone again.",
       "when": {
         "stage": 37
       },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
       "target": {
-        "loc": "loc/mysterious-stone",
         "name": "Mysterious stone",
-        "x": 2525,
-        "y": 5768,
+        "x": 2602,
+        "y": 5726,
         "z": 0,
         "spawned": true
       },
@@ -2268,20 +4059,43 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "jas",
-      "text": "Talk to Movario and listen; Lucien arrives.",
+      "text": "Search the stone and listen; Lucien arrives.",
       "when": {
         "stage": 38
       },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
       "target": {
-        "npc": "npc/movario",
-        "name": "Movario",
-        "x": 2525,
-        "y": 5772,
+        "name": "Mysterious stone",
+        "x": 2602,
+        "y": 5726,
         "z": 0,
         "spawned": true
       },
       "action": {
-        "option": "Talk-to"
+        "option": "Search"
       },
       "expect": {
         "stage": 39
@@ -2289,15 +4103,99 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "demons",
-      "text": "Kill the two tormented demons with Idria and the Guardians, then talk to Idria.",
+      "text": "Kill the two tormented demons with Idria and the Guardians. If you had to leave or died, search the stone and they come back.",
+      "when": {
+        "stage": 39,
+        "attribute": {
+          "/save:wgs:demons-beaten": 0
+        }
+      },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Mysterious stone",
+        "x": 2602,
+        "y": 5726,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "fight": {
+        "npc": "Tormented demon",
+        "id": 8349,
+        "appears": "when Lucien leaves, or on searching the stone",
+        "count": 2,
+        "ends": {
+          "attribute": {
+            "/save:wgs:demons-beaten": 1
+          }
+        }
+      },
+      "expect": {
+        "attribute": {
+          "/save:wgs:demons-beaten": 1
+        }
+      }
+    },
+    {
+      "id": "demons-idria",
+      "text": "Talk to Idria.",
       "when": {
         "stage": 39
       },
+      "route": [
+        {
+          "text": "Climb through the cave opening into the Ancient Guthix Temple.",
+          "target": {
+            "name": "Cave opening",
+            "x": 2526,
+            "y": 5828,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-through"
+          },
+          "done": {
+            "area": [
+              2496,
+              5696,
+              2623,
+              5822,
+              0
+            ]
+          }
+        }
+      ],
       "target": {
         "npc": "npc/idria",
         "name": "Idria",
-        "x": 2524,
-        "y": 5769,
+        "x": 2596,
+        "y": 5726,
         "z": 0,
         "spawned": true
       },
@@ -2362,6 +4260,9 @@ The steps follow the player's actual state: each applies when its condition hold
     "basket-search",
     "study",
     "bed",
+    "chest-trap",
+    "chest-key",
+    "chest-open",
     "weights",
     "notes",
     "mcgrubor-axemen",
@@ -2393,11 +4294,31 @@ The steps follow the player's actual state: each applies when its condition hold
     "afterlucien",
     "movario",
     "chasm",
-    "orbs",
+    "spade",
+    "chisel",
+    "orb-fire",
+    "orb-earth",
+    "orb-air",
+    "orb-water",
+    "key-fire",
+    "key-earth",
+    "key-air",
+    "key-water",
+    "lock-water",
+    "lock-earth",
+    "lock-air",
+    "lock-fire",
+    "cube",
+    "spirit1",
+    "spirit2",
+    "spirit3",
+    "spirit4",
     "temple",
     "balance",
+    "balance-stone",
     "jas",
     "demons",
+    "demons-idria",
     "finish"
   ]
 }

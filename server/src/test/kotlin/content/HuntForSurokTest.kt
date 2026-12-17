@@ -50,6 +50,19 @@ class HuntForSurokTest {
         }
     }
 
+    /** The 2009 wiki's 25: the melee formula over his configured strength and strength bonus. */
+    @Test
+    fun bork_hits_up_to_25() {
+        val npcs = org.json.simple.parser.JSONParser().parse(java.io.FileReader(java.io.File(core.ServerConstants.CONFIG_PATH, "npc_configs.json"))) as org.json.simple.JSONArray
+        val bork = npcs.map { it as org.json.simple.JSONObject }.first { it["id"] == "7133" }
+        TestUtils.preTestSetup()
+        val npc = core.game.node.entity.npc.NPC(7133)
+        npc.skills.setStaticLevel(core.game.node.entity.skill.Skills.STRENGTH, bork["strength_level"].toString().toInt())
+        npc.skills.setLevel(core.game.node.entity.skill.Skills.STRENGTH, bork["strength_level"].toString().toInt())
+        npc.properties.bonuses = bork["bonuses"].toString().split(",").map { it.toInt() }.toIntArray()
+        assertEquals(25, core.game.node.entity.combat.CombatStyle.MELEE.swingHandler.calculateHit(npc, null, 1.0))
+    }
+
     @Test
     fun bork_portal_needs_what_lies_below() {
         TestUtils.getMockPlayer("hfs-wlb").use { p ->

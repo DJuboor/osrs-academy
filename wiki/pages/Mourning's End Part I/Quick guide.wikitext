@@ -1152,8 +1152,56 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "bellows-red",
+      "text": "Use red dye on empty ogre bellows.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "801": 0
+        },
+        "lacks": [
+          {
+            "item": "Red toad",
+            "id": 6090
+          },
+          {
+            "item": "Red dye bellows",
+            "id": 6085
+          }
+        ],
+        "not": {
+          "varbit": {
+            "805": 1
+          }
+        }
+      },
+      "action": {
+        "use": "Red dye",
+        "on": "Ogre bellows"
+      },
+      "items": [
+        {
+          "item": "Ogre bellows",
+          "id": 2871
+        },
+        {
+          "item": "Red dye",
+          "id": 1763
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Red dye bellows",
+            "id": 6085
+          }
+        ]
+      }
+    },
+    {
       "id": "toad-red",
-      "text": "Make a red toad at the swamp in the Feldip Hills: use red dye on empty ogre bellows, then use the red dye bellows on a swamp toad.",
+      "text": "Use the red dye bellows on a swamp toad in the Feldip Hills swamp for a red toad.",
       "when": {
         "stage": 5,
         "varbit": {
@@ -1174,12 +1222,8 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "items": [
         {
-          "item": "Ogre bellows",
-          "id": 2871
-        },
-        {
-          "item": "Red dye",
-          "id": 1763
+          "item": "Red dye bellows",
+          "id": 6085
         }
       ],
       "target": {
@@ -1192,14 +1236,90 @@ The steps follow the player's actual state: each applies when its condition hold
         "use": "Red dye bellows"
       },
       "expect": {
-        "varbit": {
-          "803": 0
+        "has": [
+          {
+            "item": "Red toad",
+            "id": 6090
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb back up out of the mourners' basement.",
+          "target": {
+            "name": "Ladder",
+            "x": 2044,
+            "y": 4650,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2030,
+                4625,
+                2050,
+                4655,
+                0
+              ]
+            }
+          }
         }
+      ]
+    },
+    {
+      "id": "bellows-green",
+      "text": "Use green dye on empty ogre bellows.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "803": 0
+        },
+        "lacks": [
+          {
+            "item": "Green toad",
+            "id": 6092
+          },
+          {
+            "item": "Green dye bellows",
+            "id": 6088
+          }
+        ],
+        "not": {
+          "varbit": {
+            "805": 2
+          }
+        }
+      },
+      "action": {
+        "use": "Green dye",
+        "on": "Ogre bellows"
+      },
+      "items": [
+        {
+          "item": "Ogre bellows",
+          "id": 2871
+        },
+        {
+          "item": "Green dye",
+          "id": 1771
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Green dye bellows",
+            "id": 6088
+          }
+        ]
       }
     },
     {
       "id": "toad-green",
-      "text": "Make a green toad at the swamp in the Feldip Hills: use green dye on empty ogre bellows, then use the green dye bellows on a swamp toad.",
+      "text": "Use the green dye bellows on a swamp toad in the Feldip Hills swamp for a green toad.",
       "when": {
         "stage": 5,
         "varbit": {
@@ -1220,12 +1340,8 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "items": [
         {
-          "item": "Ogre bellows",
-          "id": 2871
-        },
-        {
-          "item": "Green dye",
-          "id": 1771
+          "item": "Green dye bellows",
+          "id": 6088
         }
       ],
       "target": {
@@ -1238,14 +1354,90 @@ The steps follow the player's actual state: each applies when its condition hold
         "use": "Green dye bellows"
       },
       "expect": {
-        "varbit": {
-          "802": 0
+        "has": [
+          {
+            "item": "Green toad",
+            "id": 6092
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb back up out of the mourners' basement.",
+          "target": {
+            "name": "Ladder",
+            "x": 2044,
+            "y": 4650,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2030,
+                4625,
+                2050,
+                4655,
+                0
+              ]
+            }
+          }
         }
+      ]
+    },
+    {
+      "id": "bellows-yellow",
+      "text": "Use yellow dye on empty ogre bellows.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "802": 0
+        },
+        "lacks": [
+          {
+            "item": "Yellow toad",
+            "id": 6091
+          },
+          {
+            "item": "Yellow dye bellows",
+            "id": 6087
+          }
+        ],
+        "not": {
+          "varbit": {
+            "805": 4
+          }
+        }
+      },
+      "action": {
+        "use": "Yellow dye",
+        "on": "Ogre bellows"
+      },
+      "items": [
+        {
+          "item": "Ogre bellows",
+          "id": 2871
+        },
+        {
+          "item": "Yellow dye",
+          "id": 1765
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Yellow dye bellows",
+            "id": 6087
+          }
+        ]
       }
     },
     {
       "id": "toad-yellow",
-      "text": "Make a yellow toad at the swamp in the Feldip Hills: use yellow dye on empty ogre bellows, then use the yellow dye bellows on a swamp toad.",
+      "text": "Use the yellow dye bellows on a swamp toad in the Feldip Hills swamp for a yellow toad.",
       "when": {
         "stage": 5,
         "varbit": {
@@ -1266,12 +1458,8 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "items": [
         {
-          "item": "Ogre bellows",
-          "id": 2871
-        },
-        {
-          "item": "Yellow dye",
-          "id": 1765
+          "item": "Yellow dye bellows",
+          "id": 6087
         }
       ],
       "target": {
@@ -1284,14 +1472,90 @@ The steps follow the player's actual state: each applies when its condition hold
         "use": "Yellow dye bellows"
       },
       "expect": {
-        "varbit": {
-          "800": 0
+        "has": [
+          {
+            "item": "Yellow toad",
+            "id": 6091
+          }
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb back up out of the mourners' basement.",
+          "target": {
+            "name": "Ladder",
+            "x": 2044,
+            "y": 4650,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2030,
+                4625,
+                2050,
+                4655,
+                0
+              ]
+            }
+          }
         }
+      ]
+    },
+    {
+      "id": "bellows-blue",
+      "text": "Use blue dye on empty ogre bellows.",
+      "when": {
+        "stage": 5,
+        "varbit": {
+          "799": 9,
+          "800": 0
+        },
+        "lacks": [
+          {
+            "item": "Blue toad",
+            "id": 6089
+          },
+          {
+            "item": "Blue dye bellows",
+            "id": 6086
+          }
+        ],
+        "not": {
+          "varbit": {
+            "805": 3
+          }
+        }
+      },
+      "action": {
+        "use": "Blue dye",
+        "on": "Ogre bellows"
+      },
+      "items": [
+        {
+          "item": "Ogre bellows",
+          "id": 2871
+        },
+        {
+          "item": "Blue dye",
+          "id": 1767
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Blue dye bellows",
+            "id": 6086
+          }
+        ]
       }
     },
     {
       "id": "toad-blue",
-      "text": "Make a blue toad at the swamp in the Feldip Hills: use blue dye on empty ogre bellows, then use the blue dye bellows on a swamp toad.",
+      "text": "Use the blue dye bellows on a swamp toad in the Feldip Hills swamp for a blue toad.",
       "when": {
         "stage": 5,
         "varbit": {
@@ -1312,12 +1576,8 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "items": [
         {
-          "item": "Ogre bellows",
-          "id": 2871
-        },
-        {
-          "item": "Blue dye",
-          "id": 1767
+          "item": "Blue dye bellows",
+          "id": 6086
         }
       ],
       "target": {
@@ -1332,15 +1592,36 @@ The steps follow the player's actual state: each applies when its condition hold
       "expect": {
         "has": [
           {
-            "item": "Red toad",
-            "id": 6090
+            "item": "Blue toad",
+            "id": 6089
           }
-        ],
-        "varbit": {
-          "801": 0,
-          "805": 0
+        ]
+      },
+      "route": [
+        {
+          "text": "Climb back up out of the mourners' basement.",
+          "target": {
+            "name": "Ladder",
+            "x": 2044,
+            "y": 4650,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2030,
+                4625,
+                2050,
+                4655,
+                0
+              ]
+            }
+          }
         }
-      }
+      ]
     },
     {
       "id": "load-red",
@@ -2312,9 +2593,13 @@ The steps follow the player's actual state: each applies when its condition hold
     "gnome-deal",
     "gnome-release",
     "gnome-mend",
+    "bellows-red",
     "toad-red",
+    "bellows-green",
     "toad-green",
+    "bellows-yellow",
     "toad-yellow",
+    "bellows-blue",
     "toad-blue",
     "load-red",
     "fire-red",

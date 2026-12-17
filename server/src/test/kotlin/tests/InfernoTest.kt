@@ -26,6 +26,7 @@ import core.game.node.item.Item
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.path.Pathfinder
+import core.game.world.update.UpdateSequence
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 
@@ -226,6 +227,7 @@ class InfernoTest {
 
     private fun fighter(name: String): MockPlayer {
         val p = TestUtils.getMockPlayer(name)
+        UpdateSequence.renderablePlayers.add(p) // twice on the list: he moves twice a tick. At a person's pace this play loses to Zuk at once
         for (s in intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGE, Skills.MAGIC, Skills.PRAYER, Skills.HITPOINTS, Skills.AGILITY)) p.skills.setStaticLevel(s, 99)
         p.skills.lifepoints = 99
         p.skills.prayerPoints = 99.0

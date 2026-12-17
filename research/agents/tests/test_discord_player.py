@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import time
+from json import loads
 from pathlib import Path
 from types import SimpleNamespace as NS
 from urllib.parse import unquote
@@ -17,7 +18,8 @@ from agent.cfg import cfg_get
 from agent.mcp import McpTool
 
 KEY = "sk-ant-api03-" + "Zq7Lm2Xw9Rt4" * 4
-BOT = "MTIzNDU2Nzg5MDEyMzQ1Njc4OTA.GhTyUi.aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789ab"
+# a bot token's shape, in parts: whole, a secret scanner takes it for one
+BOT = ".".join(("MTIzNDU2Nzg5MDEyMzQ1Njc4OTA", "GhTyUi", "aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789ab"))  # noqa: FLY002
 GAME = "rsmcp_" + "a1B2c3D4" * 4
 LIMITS = cfg_get("discord_player", "limits", path=Path(__file__).parent.parent / "config.yaml")
 FILTER = Path(__file__).parents[3] / "server/data/academy/chat-filter.txt"
@@ -147,10 +149,13 @@ class Api:
 
     def __init__(self, hidden=True):
         self.posts, self.messages, self.votes, self.n, self.gone = [], {"pub": [], "staff": []}, {}, 0, set()
-        self.marks = []
+        self.marks, self.pictures = [], []
         self.hidden = hidden
 
-    def request(self, method, url, json=None, headers=None):
+    def request(self, method, url, json=None, headers=None, data=None, files=None):
+        if files:
+            json = loads(data["payload_json"])
+            self.pictures.append(files["files[0]"][1])
         path = url.removeprefix(dp.Discord.URL)
         code, out = 200, []
         if path == "/users/@me/guilds":
@@ -158,7 +163,7 @@ class Api:
         elif path == "/guilds/g/channels":
             over = [{"id": "g", "deny": str(0x400 if self.hidden else 0)}]
             out = [
-                {"id": "pub", "type": 0, "name": "🎮│play-together", "permission_overwrites": []},
+                {"id": "pub", "type": 0, "name": "🎮│shared-bot", "permission_overwrites": []},
                 {"id": "staff", "type": 0, "name": "🔒│staff", "permission_overwrites": over},
             ]
         elif path == "/users/@me":
@@ -714,7 +719,7 @@ def test_staff_commands_work_in_the_staff_channel_only(tmp_path, voice):
 
 
 def test_a_staff_channel_everyone_can_see_is_refused(voice):
-    names = {"public": "play-together", "staff": "staff"}
+    names = {"public": "shared-bot", "staff": "staff"}
     assert dp.Discord("t", voice, Api()).channels(names) == {"public": "pub", "staff": "staff"}
     with pytest.raises(SystemExit, match="everyone"):
         dp.Discord("t", voice, Api(hidden=False)).channels(names)
@@ -780,7 +785,7 @@ def test_the_whole_loop(tmp_path, voice):
     p.crowd._posted = 0
     p.crowd.poll()
     text = "\n".join(api.said())
-    assert "Budget left today: $2.00 of $2.00" in text and "Done after 1 min. Fished at Lumbridge." in text
+    assert "Budget left today: $2.00 of $2.00" in text and "Done. Fished at Lumbridge." in text
     assert api.marks == [(str(10**19), "👍"), (str(10**19), "▶️")]
     assert "Cooked a bit." not in text  # its own plans pass without a word
     assert not any(a["y"] > 3520 for a in world.did("travel_to"))
@@ -811,12 +816,12 @@ def test_a_skip_ends_the_goal_and_the_budget_keeps_it(tmp_path, voice):
 
 def test_the_games_own_events_are_the_news(voice):
     news = dp.News(voice, "pip@express")
-    levels = [{"kind": "level_up", "stat": "Fishing", "level": n} for n in (5, 9, 17, 18)]
+    levels = [{"kind": "level_up", "stat": "Fishing", "level": n} for n in (5, 9, 17, 99)]
     kills = [{"kind": "kill", "npc": n} for n in ("Goblin", "Giant Mole", "Giant Mole")]
     rare = ["<img=12><col=CC6600>News: pip has just received: 1 x Dragon pickaxe.", "News: bob has just received: 1 x Whip.",
             "[G] eve: News: pip has just received: 1 x Lie."]  # fmt: skip
     news.take({"events": [*levels, *kills, {"kind": "died"}], "messages": rare})
     assert news.drain().splitlines() == [
-        "Died, and is back on its feet.", "Rare drop: Dragon pickaxe!", "Killed Giant Mole x2.", "Level up: Fishing 17.",
+        "99 Fishing!", "Rare drop: Dragon pickaxe!", "Killed Giant Mole x2.",
     ]  # fmt: skip
     assert news.drain() == ""

@@ -2,6 +2,8 @@
 # The worlds and services of config.yaml on its host (local, or an ssh host): `stack.sh <command> [target]`.
 #   up [all|<world>|services]   build this commit if the host lacks it, then start every world and the services, or one
 #   build                       this commit's image on the host, nothing started
+#   images services             the wiki's image, if what it is made from moved: built (a guide the game disagrees with
+#                               fails it) and fetched, nothing started: a ship asks for it before it touches a world
 #   down <all|<world>|services> stop them (their state stays)
 #   standby <world>             a ship's warm standby: this commit's server started beside the running one, which it
 #                               replaces at `go`: it does the static part of its boot and holds (platform.live.Standby)
@@ -72,9 +74,10 @@ case "$cmd" in
     for h in $(cfg get hosts); do [ "$h" = "$host" ] || at "$h" on "test -s $data/login-rsa.pem" || on "cat $data/login-rsa.pem" | at "$h" on "umask 077; mkdir -p $data; cat > $data/login-rsa.pem"; done
     echo "login_modulus: \"$(on "openssl rsa -in $data/login-rsa.pem -noout -modulus" | cut -d= -f2)\"   # into config.yaml, then: just ship \"...\" (a client ship: older clients are told to restart)"
     exit 0 ;;
+  images) [ "$target" = services ] || unknown "$target" "usage: stack.sh images services" services ;;
   up|build) [[ " all services $worlds " == *" $target "* ]] || unknown "$target" "usage: just up [all|services|<world>]   (worlds of config.yaml: $worlds)" all services $worlds ;;
   standby|go|moved) [[ " $worlds " == *" $target "* ]] || unknown "$target" "usage: stack.sh $cmd <world>   (worlds of config.yaml: $worlds)" $worlds ;;
-  *) echo "stack.sh: no command '$cmd' (up, build, standby, go, moved, down, status, logs, secret, login-key)"; exit 1 ;;
+  *) echo "stack.sh: no command '$cmd' (up, build, images, standby, go, moved, down, status, logs, secret, login-key)"; exit 1 ;;
 esac
 sha=${SHA:-$(git rev-parse --short HEAD)}
 
@@ -415,6 +418,13 @@ hostagent() {
     || echo "up: $host stops user units at logout, the host agent with them: sudo loginctl enable-linger <its user> there (host-setup.sh does)"
 }
 
+wiki_from="wiki deploy/docker/services.yml deploy/docker/Dockerfile server/data/academy/presets.json server/data/academy/sprites/item server/data/configs server/tools/cache"   # what its image is made from
+up_images() {
+  local last; last=$(on "cat $data/services.sha 2>/dev/null" || true)
+  [ -z "$(cfg get dev)" ] && pulls || return 0   # a dev config runs no wiki, and a host without a registry builds its own as it goes up
+  if [ -z "${WIKI:-}" ] && [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null && [ -z "$(git diff --name-only "$last" "$sha" -- $wiki_from | sed -n 1p)" ]; then return 0; fi
+  fetch wiki academy-wiki
+}
 up_services() {
   hostagent
   # An image is rebuilt only when something it is made from moved since the services last went up. The wiki's: its own
@@ -463,8 +473,7 @@ up_services() {
   [ -z "$dev" ] || { wiki=""; viewer=""; web=""; }
   if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null \
      && { [ -n "$dev" ] || on "docker ps --format '{{.Names}}' | grep -qx academy-services-wiki-1"; }; then
-    [ -n "$dev" ] || wiki=$(git diff --name-only "$last" "$sha" -- wiki deploy/docker/services.yml deploy/docker/Dockerfile server/data/academy/presets.json \
-      server/data/academy/sprites/item server/data/configs server/tools/cache | sed -n 1p || true)
+    [ -n "$dev" ] || wiki=$(git diff --name-only "$last" "$sha" -- $wiki_from | sed -n 1p || true)
     [ -z "${WIKI:-}" ] || [ -n "$dev" ] || wiki="asked for (WIKI=1)"
     code=$(git diff --name-only "$last" "$sha" -- server/src/main | grep -vE '^server/src/main/platform/(rl|live)/' | sed -n 1p || true)
     [ -n "$wiki" ] || [ -z "$code" ] || [ -n "$dev" ] || echo "up: the wiki stays as built from $last: only the server's code moved since (WIKI=1 deploy/stack.sh up services rebuilds its knowledge store)"
@@ -507,6 +516,7 @@ up_services() {
 # the hosts this target runs on: every one for all and build, config's for the services, a world's own for one world
 case "$cmd/$target" in build/*|*/all) hosts=$(cfg get hosts) ;; */services) hosts=$host ;; *) hosts=$(cfg host "$target") ;; esac
 [ "$cmd" != go ] || { go_world "$target"; exit 0; }
+[ "$cmd" != images ] || { up_images; exit 0; }
 for h in $hosts; do if [ "$cmd/$target" = up/services ]; then at "$h" build_here tree; else at "$h" build_here; fi; done
 [ "$cmd" = build ] && { echo "built academy:$sha on $hosts"; exit 0; }
 case "$target" in
