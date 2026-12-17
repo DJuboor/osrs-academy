@@ -39,6 +39,10 @@ object SeergazeCombat {
     const val ENERGY_GFX = 1576        // guessed: no spot animation in this cache is named for the quest
     const val EXPLOSION_GFX = 1577     // guessed
 
+    internal fun guardBase(guard: NPC) = if (guard.id >= FISTANDANTILUS) FISTANDANTILUS else ZAROMARK
+    /** What a bodyguard prays against: -1 nothing, 0 melee, 1 missiles, 2 magic. */
+    internal fun prayer(guard: NPC) = (guard.id - guardBase(guard)) % 4 - 1
+
     /**
      * The Vyrewatch this quest governs: its own (7682, 7683, 7691-7706) and the later forms (7606-7635). Meiyerditch's
      * tithe-takers (4805-4852) are The Darkness of Hallowvale's behaviour; on merge it should let [wieldsFlail] through.
@@ -95,8 +99,8 @@ class BodyguardBehavior : NPCBehavior(*SeergazeCombat.GUARD_IDS) {
     private val melee = MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(390)))
     private val range = MultiSwingHandler(SwitchAttack(CombatStyle.RANGE.swingHandler, Animation(426)))
 
-    private fun base(self: NPC) = if (self.id >= SeergazeCombat.FISTANDANTILUS) SeergazeCombat.FISTANDANTILUS else SeergazeCombat.ZAROMARK
-    private fun prayer(self: NPC) = (self.id - base(self)) % 4 - 1          // -1 none, 0 melee, 1 missiles, 2 magic
+    private fun base(self: NPC) = SeergazeCombat.guardBase(self)
+    private fun prayer(self: NPC) = SeergazeCombat.prayer(self)
     private fun variant(self: NPC) = (self.id - base(self)) / 4
 
     private fun styleIndex(style: CombatStyle?) = when (style) { CombatStyle.MELEE -> 0; CombatStyle.RANGE -> 1; CombatStyle.MAGIC -> 2; else -> -1 }
@@ -154,6 +158,12 @@ class BodyguardBehavior : NPCBehavior(*SeergazeCombat.GUARD_IDS) {
         val style = styleIndex(state.style)
         if (style < 0 || style == prayer(self)) return
         self.transformWithHpCarryover(base(self) + variant(self) * 4 + style + 1)
+    }
+
+    /** Poison and recoil land outside a blow: a bodyguard one of them finishes is beaten too. */
+    override fun onDeathStarted(self: NPC, killer: Entity) {
+        if (SeergazeScenes.kneeling(self)) return
+        SeergazeScenes.ownerOf(self)?.let { SeergazeScenes.guardDefeated(it, self) }
     }
 
     override fun getSwingHandlerOverride(self: NPC, original: CombatSwingHandler): CombatSwingHandler {

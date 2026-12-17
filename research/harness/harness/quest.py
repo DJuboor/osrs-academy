@@ -23,6 +23,7 @@ TRAVEL_CALLS = 8  # travel_to is called again while it answers in_progress
 FULL_PACK = ("not enough space in your inventory", "enough inventory space", "free spaces", "inventory is too full")  # the game's words for a full pack
 DEATH_RELOADS = 3  # deaths at one step, each answered by loading the step's saved start, before the step fails
 FIGHT_ROUNDS = 12  # waits of up to 150 ticks each on one fight
+SWITCHES = 60  # blows in a fight of two styles
 SWING = 5  # ticks an attack is given to begin: the wait after it wakes to eat
 FOE_RADIUS = 8  # how far round the player an opponent the step brought out is looked for
 GAME_QUIET = 25  # looks, two ticks apart, with no control asked for before a game on a panel counts as over
@@ -409,6 +410,8 @@ class QuestRun:
         while self.sheathed:
             self.s.call("inventory_option", item=self.sheathed.pop(0), option="Wield")
         f = plan.fight or {}
+        if f.get("switch"):
+            return self.switch(step)
         kills = 0
         if steps.appears(plan) and "combat" not in (self.s.status.get("busy") or []):
             self.s.call("interact", target=str(f["npc"]), option="Attack", maxTicks=SWING)  # what the step's action brought out is fought
@@ -439,6 +442,23 @@ class QuestRun:
                     return
                 continue
             return
+
+    def switch(self, step: dict[str, Any]) -> None:
+        """A fight whose opponent turns its prayer to the last blow's style: before each blow, the weapon and the
+        opponent quest_helper names."""
+        held = None
+        for _ in range(SWITCHES):
+            now = self.helper().get("step") or {}
+            foe = now.get("fight") or {}
+            if now.get("id") != step.get("id") or not foe.get("wield"):
+                return
+            self.eat()
+            if foe["wield"] != held and "error" not in self.s.call("inventory_option", item=foe["wield"], option="Wield"):
+                held = foe["wield"]
+            self.s.call("interact", target=foe["npc"], option="Attack", maxTicks=SWING)
+            r = self.s.call("wait_event", kinds=["died", "dialogue"], maxTicks=SWING)
+            if isinstance(r.get("open"), dict):
+                self.talk(r, [], step)
 
     def foe_near(self, name: str) -> bool:
         npcs = (self.s.call("observe", radius=FOE_RADIUS).get("nearby") or {}).get("npcs") or []

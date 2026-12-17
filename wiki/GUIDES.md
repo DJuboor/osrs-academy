@@ -95,6 +95,8 @@ many times over until its `expect` holds (rake until 75% support: 150). Without 
   cutscene puts it beside the player.
 - `count`: how many must die (1 if not given).
 - `ends`: `"death"`, or the condition that ends the step (a drop held, a stage reached).
+- `switch`: `{melee, range}`, two weapons by name, for opponents that pray against the last blow's style:
+  `quest_helper` names the one to `wield` before each blow (the step's `puzzle` says whose prayer it reads).
 - `requires` (only when it is true of the fight): `{weapon, prayer, safespot {x, y, z}, phases, note}`: the weapon
   that alone can hurt it, the prayer without which it cannot be survived, the tile to stand on, the number of forms
   it has, and anything else a fighter must do, in one line.

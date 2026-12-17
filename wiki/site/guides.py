@@ -72,7 +72,7 @@ STEP_KEYS = {"id", "text", "when", "target", "action", "dialogue", "items", "rou
 LEG_KEYS = {"text", "target", "action", "dialogue", "items", "note", "done", "input"}
 TOP_KEYS = {"quest", "name", "members", "drafted", "source", "verified", "requirements", "order", "steps", "differences", "rewards", "miniquest",
             "activity", "setup", "complete", "counter"}
-FIGHT_KEYS = {"npc", "id", "x", "y", "z", "appears", "count", "ends", "requires"}
+FIGHT_KEYS = {"npc", "id", "x", "y", "z", "appears", "count", "ends", "requires", "switch"}
 REQUIRES_KEYS = {"weapon", "prayer", "safespot", "phases", "note"}
 COUNTS = ("steps", "executable", "judgement", "no action", "expect", "fight", "prose combat")
 
