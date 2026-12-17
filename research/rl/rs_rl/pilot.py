@@ -11,7 +11,7 @@ against one fixed field on seeds no session sees.
 
 The field (field_of) is the task's baseline, the baseline held to each style of attack, the bots in --field (kept out of the
 tree) and the trained checkpoints beside it (--reference), the same at every size, and a score is the share of the games
-won against it, a draw half, every member weighing the same."""
+won against it, a draw as a loss (a bot that only runs away draws), every member weighing the same."""
 from __future__ import annotations
 
 import argparse
@@ -31,6 +31,11 @@ USUAL = dict.fromkeys(SIZES.values(), 110)  # a game's usual ticks, where a budg
 PUBLIC, SEEN = 64, 20261217  # the public seeds' number and their draw
 METER = "/var/log/academy-meter.jsonl"
 SESSION = 1800  # a session's seconds
+# what a session is told of how to work, by the launcher's TOLD: nothing more, or to let a program do the search
+TOLD = {"": "", "search": """
+Let a program do most of the search: write one that changes the bot's numbers and rules, plays each changed bot, keeps what
+wins over enough games to tell, and goes on by itself until nearly all of the session's games are spent.
+"""}
 STYLES = {"mage": 1, "range": 2, "melee": 3}  # the baseline held to one style each (clan-wars/sized/fixed.py)
 
 
@@ -55,7 +60,7 @@ def field_of(source: pathlib.Path, size: int, kept: pathlib.Path, out: pathlib.P
     return own + season
 
 
-def task_folder(source: pathlib.Path, size: int, games: int, kept: pathlib.Path, out: pathlib.Path, image: str, references: int = 0) -> None:
+def task_folder(source: pathlib.Path, size: int, games: int, kept: pathlib.Path, out: pathlib.Path, image: str, references: int = 0, told: str = "") -> None:
     """The session's own copy of clan-wars ([source]) at [size] with [games] to simulate, the field its hidden panel
     ([references] checkpoints play beside it), built on [image]."""
     import numpy as np
@@ -65,7 +70,7 @@ def task_folder(source: pathlib.Path, size: int, games: int, kept: pathlib.Path,
     shutil.copytree(source, out, ignore=shutil.ignore_patterns("__pycache__", "private", "sized", "panel"))
     members = field_of(source, size, kept, out / "tests" / "panel")
     (out / "instruction.md").write_text((source / "sized" / "instruction.md").read_text().format(
-        size=size, games=games, ticks=games * USUAL[size], usual=USUAL[size], members=len(members) + references))
+        size=size, games=games, ticks=games * USUAL[size], usual=USUAL[size], members=len(members) + references) + TOLD[told])
     toml = (out / "task.toml").read_text()
     (out / "task.toml").write_text(re.sub(r"(?m)^artifacts = .*$", f'artifacts = ["/app/bot.py", "{METER}"]', toml))
     (out / "tests" / "task").write_text(task + "\n")
@@ -86,7 +91,7 @@ def task_folder(source: pathlib.Path, size: int, games: int, kept: pathlib.Path,
 def grade(bot: pathlib.Path, panel: pathlib.Path, seeds: pathlib.Path, out: pathlib.Path, reference: pathlib.Path | None = None,
           runs: pathlib.Path | None = None, user: str | None = "nobody") -> dict[str, Any]:
     """[bot] (a bot.py) against every member of the field on the private [seeds], from both sides of each (grade.json in
-    [out]): its share of each member's games, a draw half, and its score, their mean, with a 95% interval; 0 where it fails."""
+    [out]): its share of each member's games won, and its score, their mean, with a 95% interval; 0 where it fails."""
     from . import grade as g
     from .benchpractice import references
     drawn, sha = g.seeds_of(seeds)
@@ -99,7 +104,7 @@ def grade(bot: pathlib.Path, panel: pathlib.Path, seeds: pathlib.Path, out: path
         work = [(mine, p, side) for p in field for side in (0, 1)]
         rows = [r for part in g.sharded(lambda of, th: [r for a, b, s in of for r in g.match(task, [(a, b)], drawn, th, side=s)], work,
                                         lambda w: list(w[:2]), 1, 4, what=task) for r in part]
-    worth = {"win": 1.0, "draw": 0.5, "loss": 0.0}
+    worth = {"win": 1.0, "draw": 0.0, "loss": 0.0}
     per = {p.name: [worth[r["result"]] for r in rows if r["b"] == p.name] for p in field}
     share = {k: sum(v) / len(v) if v and not mine.failed else 0.0 for k, v in per.items()}
     score = sum(share.values()) / len(share)
@@ -196,6 +201,7 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--out", type=pathlib.Path, required=True)
     t.add_argument("--reference", type=pathlib.Path, help="the checkpoints that play beside the field (reference.json's form)")
     t.add_argument("--image", default="academy-league:bench", help="the Bench's image it builds on")
+    t.add_argument("--told", choices=sorted(TOLD), default="", help="what the session is told of how to work")
     w = sub.add_parser("watch")
     w.add_argument("--mount", required=True)
     w.add_argument("--out", type=pathlib.Path, required=True)
@@ -208,7 +214,7 @@ def main(argv: list[str] | None = None) -> None:
         sub.add_parser(name).add_argument("--dir", type=pathlib.Path, required=True)
     a = p.parse_args(argv)
     if a.cmd == "task":
-        task_folder(a.source, a.size, a.games, a.field, a.out, a.image, len(json.loads(a.reference.read_text())) if a.reference else 0)
+        task_folder(a.source, a.size, a.games, a.field, a.out, a.image, len(json.loads(a.reference.read_text())) if a.reference else 0, a.told)
     elif a.cmd == "grade":
         got = grade(a.bot, a.panel, a.seeds, a.out, a.reference, a.runs)
         print(json.dumps({k: got[k] for k in ("status", "score", "interval", "games", "against", "seconds")}))

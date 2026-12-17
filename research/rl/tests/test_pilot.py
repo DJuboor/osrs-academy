@@ -34,6 +34,10 @@ def test_a_session_s_folder_is_clan_wars_at_its_size(task, size, tmp_path):
     assert f"may simulate 100 games: {100 * usual:,} ticks" in text and "the field's 6 (" in text
     assert text.replace(f"may simulate 100 games: {100 * usual:,} ticks", f"may simulate 10,000 games: {10_000 * usual:,} ticks") == (many / "instruction.md").read_text()
     assert set(re.findall(r"clan-wars[-\d]*", text)) == {task}
+    # a session told to search reads the same text and that one paragraph more
+    asked = tmp_path / "asked"
+    pilot.task_folder(BENCH / "clan-wars", size, 100, kept, asked, "academy-league:x", 1, "search")
+    assert (asked / "instruction.md").read_text() == text + pilot.TOLD["search"]
     # its image is the pilot's with the budget set, the seeds deal every seat a kit, and every bot shares by the size
     docker = (few / "environment" / "Dockerfile").read_text()
     assert "FROM academy-league:x\n" in docker and f"ACADEMY_TICKS={100 * usual} ACADEMY_USUAL={usual}" in docker
