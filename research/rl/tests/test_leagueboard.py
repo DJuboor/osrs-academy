@@ -228,6 +228,10 @@ def test_a_session_on_another_fingerprint_is_shown_stale_and_never_ranked(tmp_pa
     found = lb.sessions(tmp_path, {"graardor": "f" * 64})
     assert [s["job"] for s in found[("m/now@high", "graardor")]] == ["a", "d"]
     assert [s["job"] for s in found[("m/now@high (stale 00000000)", "graardor")]] == ["e"]
+    # And one whose older fingerprint the task accepts counts as a session on it
+    (tmp_path / "accepted.json").write_text(json.dumps({"graardor": ["0" * 64]}))
+    found = lb.sessions(tmp_path, {"graardor": "f" * 64}, lb.accepted(tmp_path))
+    assert [s["job"] for s in found[("m/now@high", "graardor")]] == ["a", "d", "e"] and not found[("m/old@high", "graardor")][0]["stale"]
 
 
 def bench_copy(tmp_path: pathlib.Path) -> pathlib.Path:
