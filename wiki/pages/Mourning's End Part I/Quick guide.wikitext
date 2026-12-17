@@ -405,7 +405,18 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "action": {
         "option": "Talk-to"
-      }
+      },
+      "expect": {
+        "not": {
+          "attribute": {
+            "mourning:mending": [
+              1,
+              2147483647
+            ]
+          }
+        }
+      },
+      "repeat": 60
     },
     {
       "id": "enter",
