@@ -150,15 +150,16 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     # Given a board of two ranked models, a stale one, the baseline, a released checkpoint, an unreleased one and a panel bot
     row = lambda name, kind, h, **k: {"name": name, "kind": kind, "headline": h, "headline_lo": h - 20, "headline_hi": h + 20, "cost_usd": None, **k}
     cell = lambda v: {"rating": v, "lo": v - 30, "hi": v + 30, "games": 1536, "win_share": 0.76, "measure": {"said": "88% completed, 4,863 ticks a run"}}
-    board = {"tasks": ["jad", "corp"], "releases": {"r39-v8k-s1-u00150": "1.1.0"}, "rows": [
+    board = {"tasks": ["jad", "corp"], "releases": {"r39-v8k-s1-u00150": "1.10.0", "r39-v4-s1-u00100": "1.9.0"}, "rows": [
         row("claude-opus-5-5@max", "bench", 1400, model="anthropic/claude-opus-5-5", effort="max", rank=1, tasks={"jad": cell(1500), "corp": cell(1300)}),
         row("b@max", "bench", 900, model="claude-b", effort="max", rank=2, tasks={"jad": cell(800), "corp": {"rating": 0, "lo": 0, "hi": 0, "status": "crashed"}}),
         row("c@high (stale)", "bench", 1500, model="claude-c"), row("baseline", "panel", 1000, tasks={"jad": cell(1000), "corp": cell(1000)}),
-        row("r39-v8k-s1-u00150", "reference", 950, version="1.1.0"), row("r39-v7-s1-u00500", "reference", 990), row("lagged", "panel", 730)]}
+        row("r39-v8k-s1-u00150", "reference", 950, version="1.10.0"), row("r39-v7-s1-u00500", "reference", 990), row("lagged", "panel", 730),
+        row("r39-v4-s1-u00100", "reference", 980)]}
     rows = serve.bench_rows(board)
-    # Then the ranked rows, the baseline and the release show, best first, named as the pages say them
-    assert [serve.row_name(r, board) for r in rows] == ["Opus 5.5", "Baseline", "RL v1.1.0", "B"]
-    assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 5
+    # Then the ranked rows, the baseline and the newest release show, best first, named as the pages say them
+    assert [serve.row_name(r, board) for r in rows] == ["Opus 5.5", "Baseline", "RL v1.10.0", "B"]
+    assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 6
     html = serve.results_table(board, rows, "none yet")
     # And a column a task by its icon, sortable, its hover card the task: what it asks, how it is measured, partial credit,
     # who it plays (each label in its own column, so a long line wraps under its text)

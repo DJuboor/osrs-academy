@@ -1342,12 +1342,15 @@ def logo(r: dict) -> str:
 
 
 def bench_rows(board: dict, every_rl: bool = False) -> list[dict]:
-    """The rows a results table shows, best first: the Bench's ranked models, the baseline and our released checkpoints
-    ([every_rl]: every checkpoint on the board)."""
+    """The rows a results table shows, best first: the Bench's ranked models, the baseline and our newest release on the
+    board ([every_rl]: every checkpoint on it)."""
     rows = board.get("rows", [])
+    version = lambda r: r.get("version") or board.get("releases", {}).get(r["name"])  # noqa: E731
+    released = [r for r in rows if r.get("kind") == "reference" and version(r)]
+    newest = max(released, key=lambda r: [int(x) for x in version(r).split(".")], default=None)
     out = [r for r in rows if r.get("kind") == "bench" and r.get("rank")]
     out += [r for r in rows if r.get("kind") == "panel" and r.get("name") == "baseline"]
-    out += [r for r in rows if r.get("kind") == "reference" and (every_rl or r.get("version") or r["name"] in board.get("releases", {}))]
+    out += [r for r in rows if r.get("kind") == "reference" and (every_rl or r is newest)]
     return sorted(out, key=lambda r: -r["headline"])
 
 
