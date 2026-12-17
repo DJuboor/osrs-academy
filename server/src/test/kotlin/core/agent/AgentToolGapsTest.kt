@@ -815,6 +815,9 @@ class AgentToolGapsTest {
             p.inventory.add(Item(Items.SPADE_952)); p.inventory.add(Item(11049)) // and an "Artefact" carried
             call("use_item", "gapnamesake", "item" to "Spade", "target" to "Artefact", "x" to at.x, "y" to at.y, "maxTicks" to 10)
             assertEquals("scenery", usedOn)
+            usedOn = ""
+            call("use_item", "gapnamesake", "item" to "Spade", "target" to "Artefact (23291)", "maxTicks" to 10) // by its id, as interact takes it
+            assertEquals("scenery", usedOn)
         }
     }
 
