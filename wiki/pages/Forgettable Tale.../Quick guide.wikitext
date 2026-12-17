@@ -493,7 +493,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "pour",
-      "text": "Use a beer glass on the barrel beside the vat for the Kelda stout.",
+      "text": "Use a beer glass on the barrel of Kelda stout beside the vat.",
       "when": {
         "stage": 50,
         "varbit": {
@@ -501,7 +501,7 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       },
       "target": {
-        "name": "Barrel",
+        "name": "Kelda Stout",
         "x": 2917,
         "y": 10193,
         "z": 1
@@ -567,7 +567,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "736": 71
         }
-      }
+      },
+      "repeat": 120
     },
     {
       "id": "buy-yeast",
