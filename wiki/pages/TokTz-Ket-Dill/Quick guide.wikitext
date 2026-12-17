@@ -36,6 +36,30 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Hammer",
         "id": 2347,
         "consumed": false
+      },
+      {
+        "item": "Fire rune",
+        "id": 554,
+        "count": 200
+      },
+      {
+        "item": "Air rune",
+        "id": 556,
+        "count": 150
+      },
+      {
+        "item": "Death rune",
+        "id": 560,
+        "count": 40
+      },
+      {
+        "item": "Rune crossbow",
+        "id": 9185
+      },
+      {
+        "item": "Rune bolts",
+        "id": 9144,
+        "count": 100
       }
     ]
   },
@@ -917,38 +941,66 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
-      "id": "slabs",
-      "text": "Mine stone slabs from the obsidian wall east of Hur-Brekt (two per wall) and chisel each into a pillar with a hammer in your pack: 17 pillars in all, 4 for the first tunnel.",
+      "id": "chisel",
+      "text": "Chisel the slab into a pillar, a hammer in your pack.",
       "when": {
         "stage": [
           40,
           55
         ],
-        "lacks": [
-          {
-            "item": "Pillar",
-            "id": 13246
-          }
-        ]
-      },
-      "target": {
-        "loc": "loc/obsidian-wall",
-        "name": "Obsidian wall",
-        "x": 2535,
-        "y": 5197,
-        "z": 0,
-        "spawned": true
-      },
-      "action": {
-        "option": "Mine"
-      },
-      "expect": {
         "has": [
           {
-            "item": "Oak plank",
-            "id": 8778
+            "item": "Stone slab",
+            "id": 13245
           }
         ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Stone slab"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        },
+        {
+          "item": "Hammer",
+          "id": 2347,
+          "consumed": false
+        }
+      ]
+    },
+    {
+      "id": "slabs",
+      "text": "Mine a stone slab from the obsidian walls east of Hur-Brekt, two to a wall: the first tunnel takes four pillars.",
+      "when": {
+        "stage": [
+          40,
+          45
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                2048,
+                5632,
+                2111,
+                5695
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Pillar",
+                  "id": 13246,
+                  "count": 4
+                }
+              ]
+            }
+          ]
+        }
       },
       "route": [
         {
@@ -973,7 +1025,99 @@ The steps follow the player's actual state: each applies when its condition hold
             ]
           }
         }
-      ]
+      ],
+      "target": {
+        "loc": "loc/obsidian-wall",
+        "name": "Obsidian wall",
+        "x": 2535,
+        "y": 5197,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Stone slab",
+            "id": 13245
+          }
+        ]
+      },
+      "repeat": 12
+    },
+    {
+      "id": "slabs2",
+      "text": "Mine more slabs for the last two tunnels: thirteen pillars, six and seven.",
+      "when": {
+        "stage": 50,
+        "not": {
+          "any": [
+            {
+              "area": [
+                2048,
+                5632,
+                2111,
+                5695
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Pillar",
+                  "id": 13246,
+                  "count": 13
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Go through the cave entrance east of Ket-Grol; TzHaar-Ket-Rok lets you in.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2526,
+            "y": 5181,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "area": [
+              2532,
+              5190,
+              2556,
+              5215,
+              0
+            ]
+          }
+        }
+      ],
+      "target": {
+        "loc": "loc/obsidian-wall",
+        "name": "Obsidian wall",
+        "x": 2535,
+        "y": 5197,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Mine"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Stone slab",
+            "id": 13245
+          }
+        ]
+      },
+      "repeat": 12
     },
     {
       "id": "planks",
@@ -981,14 +1125,22 @@ The steps follow the player's actual state: each applies when its condition hold
       "when": {
         "stage": [
           40,
-          55
+          45
         ],
         "has": [
           {
             "item": "Oak plank",
             "id": 8778
           }
-        ]
+        ],
+        "not": {
+          "area": [
+            2048,
+            5632,
+            2111,
+            5695
+          ]
+        }
       },
       "target": {
         "npc": "npc/tzhaar-hur-frok",
@@ -1086,28 +1238,77 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
-      "id": "tunnels",
-      "text": "Go through the crack by Ket-Grol. In each tunnel fix every damage: examine it; walls take treated planks (one a tile) unless very bad, cave-ins take pillars unless the damage is light (then two planks). Place pillars from a tile away. Then mine through the collapsed tunnel. Kill the fire monster with water spells and the lava monsters with a bow or crossbow from range before using the stepping stones.",
+      "id": "out1",
+      "text": "The second tunnel takes six pillars and the third seven: leave for them by the tunnel you came out of, through the first one and the crack.",
       "when": {
-        "stage": [
-          45,
-          55
-        ]
+        "stage": 50,
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ],
+        "not": {
+          "has": [
+            {
+              "item": "Pillar",
+              "id": 13246,
+              "count": 7
+            }
+          ]
+        }
       },
+      "route": [
+        {
+          "text": "Go back into the first tunnel.",
+          "target": {
+            "name": "Tunnel",
+            "x": 2062,
+            "y": 5662,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "area": [
+              2048,
+              5632,
+              2111,
+              5695,
+              0
+            ]
+          }
+        }
+      ],
       "target": {
-        "loc": "loc/crack-in-wall",
         "name": "Crack in wall",
-        "x": 2512,
-        "y": 5167,
+        "x": 2078,
+        "y": 5675,
         "z": 0,
         "spawned": true
       },
       "action": {
         "option": "Go-through"
-      },
-      "puzzle": "toktz-repairs",
-      "expect": {
-        "stage": 57
+      }
+    },
+    {
+      "id": "crack",
+      "text": "Go through the crack by Ket-Grol into the tunnels.",
+      "when": {
+        "stage": [
+          45,
+          55
+        ],
+        "not": {
+          "area": [
+            2048,
+            5632,
+            2111,
+            5695
+          ]
+        }
       },
       "route": [
         {
@@ -1133,6 +1334,446 @@ The steps follow the player's actual state: each applies when its condition hold
               ]
             }
           }
+        }
+      ],
+      "target": {
+        "loc": "loc/crack-in-wall",
+        "name": "Crack in wall",
+        "x": 2512,
+        "y": 5167,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Go-through"
+      }
+    },
+    {
+      "id": "rock",
+      "text": "Push the rock that blocks the first tunnel out of your way.",
+      "when": {
+        "stage": [
+          45,
+          55
+        ],
+        "attribute": {
+          "toktz:next": 1
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "target": {
+        "name": "Rock",
+        "x": 2078,
+        "y": 5662,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Push"
+      }
+    },
+    {
+      "id": "repairs",
+      "text": "Repair every damaged spot: walls take a treated plank on each tile unless the damage is very bad, cave-ins take a pillar unless it is light (then two planks). Put a pillar in place from a tile away. The wrong material brings rubble down.",
+      "when": {
+        "stage": [
+          45,
+          55
+        ],
+        "attribute": {
+          "toktz:next": 2
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "puzzle": "toktz-repairs",
+      "items": [
+        {
+          "item": "Treated oak plank",
+          "id": 13238
+        },
+        {
+          "item": "Pillar",
+          "id": 13246,
+          "count": 1
+        }
+      ],
+      "repeat": 30
+    },
+    {
+      "id": "fire2",
+      "text": "Kill the fire monster across the lava: only spells hurt it.",
+      "when": {
+        "stage": 50,
+        "attribute": {
+          "toktz:next": 3
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "target": {
+        "name": "Fire monster",
+        "x": 2074,
+        "y": 5671,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "spell": "Fire Blast"
+      },
+      "items": [
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 200
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 150
+        },
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        }
+      ],
+      "repeat": 40
+    },
+    {
+      "id": "fire3",
+      "text": "Kill the fire monster across the lava: only spells hurt it.",
+      "when": {
+        "stage": 55,
+        "attribute": {
+          "toktz:next": 3
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "target": {
+        "name": "Fire monster",
+        "x": 2081,
+        "y": 5673,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "spell": "Fire Blast"
+      },
+      "items": [
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 200
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 150
+        },
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        }
+      ],
+      "repeat": 40
+    },
+    {
+      "id": "lava1",
+      "text": "Kill the lava monster across the lava with a bow or crossbow: nothing else hurts it.",
+      "when": {
+        "stage": [
+          45,
+          55
+        ],
+        "attribute": {
+          "toktz:next": 4,
+          "/save:toktz:monsters": [
+            0,
+            5
+          ]
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "target": {
+        "name": "Lava monster",
+        "x": 2078,
+        "y": 5673,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Rune crossbow",
+          "id": 9185,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Rune bolts",
+          "id": 9144,
+          "worn": true,
+          "consumed": false,
+          "count": 100
+        }
+      ],
+      "fight": {
+        "npc": "Lava monster",
+        "id": 7772,
+        "appears": "across the lava",
+        "ends": "death"
+      },
+      "repeat": 6
+    },
+    {
+      "id": "lava2",
+      "text": "The other lava monster is behind a rock: shoot it from the end of the side tunnel south of it.",
+      "when": {
+        "stage": [
+          45,
+          55
+        ],
+        "attribute": {
+          "toktz:next": 4
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "route": [
+        {
+          "text": "Go to the end of the side tunnel.",
+          "target": {
+            "name": "The side tunnel",
+            "x": 2069,
+            "y": 5665,
+            "z": 2
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2068,
+              5662,
+              2070,
+              5666,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lava monster",
+        "x": 2067,
+        "y": 5674,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Rune crossbow",
+          "id": 9185,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Rune bolts",
+          "id": 9144,
+          "worn": true,
+          "consumed": false,
+          "count": 100
+        }
+      ],
+      "fight": {
+        "npc": "Lava monster",
+        "id": 7772,
+        "appears": "behind the rock",
+        "ends": "death"
+      },
+      "repeat": 6
+    },
+    {
+      "id": "stones2",
+      "text": "Jump over the stepping stones across the lava.",
+      "when": {
+        "stage": 50,
+        "attribute": {
+          "toktz:next": 5
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "target": {
+        "name": "Stepping stone",
+        "x": 2074,
+        "y": 5666,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Jump-over"
+      }
+    },
+    {
+      "id": "stones3",
+      "text": "Jump over the stepping stones across the lava.",
+      "when": {
+        "stage": 55,
+        "attribute": {
+          "toktz:next": 5
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "target": {
+        "name": "Stepping stone",
+        "x": 2079,
+        "y": 5667,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Jump-over"
+      }
+    },
+    {
+      "id": "mine_through1",
+      "text": "Mine through the collapsed end of the tunnel, a pickaxe with you.",
+      "when": {
+        "stage": 45,
+        "attribute": {
+          "toktz:next": 6
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "target": {
+        "name": "Collapsed tunnel",
+        "x": 2095,
+        "y": 5661,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Mine-through"
+      },
+      "items": [
+        {
+          "item": "Rune pickaxe",
+          "id": 1275,
+          "consumed": false
+        }
+      ]
+    },
+    {
+      "id": "mine_through2",
+      "text": "Mine through the collapsed end of the tunnel, a pickaxe with you.",
+      "when": {
+        "stage": 50,
+        "attribute": {
+          "toktz:next": 6
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "target": {
+        "name": "Collapsed tunnel",
+        "x": 2075,
+        "y": 5682,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Mine-through"
+      },
+      "items": [
+        {
+          "item": "Rune pickaxe",
+          "id": 1275,
+          "consumed": false
+        }
+      ]
+    },
+    {
+      "id": "mine_through3",
+      "text": "Mine through the collapsed end of the tunnel, a pickaxe with you.",
+      "when": {
+        "stage": 55,
+        "attribute": {
+          "toktz:next": 6
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "target": {
+        "name": "Collapsed tunnel",
+        "x": 2055,
+        "y": 5677,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Mine-through"
+      },
+      "items": [
+        {
+          "item": "Rune pickaxe",
+          "id": 1275,
+          "consumed": false
         }
       ]
     },

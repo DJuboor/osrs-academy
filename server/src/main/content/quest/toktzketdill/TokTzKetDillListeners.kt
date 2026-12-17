@@ -106,8 +106,7 @@ class TokTzKetDillListeners : InteractionListener {
         fun puzzleRepairs(player: Player): List<Map<String, Any>>? {
             val run = DillTunnels.current(player) ?: return null
             val done = DillTunnels.repaired(player)
-            val here = run.source(player.location).z
-            return DillTunnels.SPOTS.filter { it.z == here }.flatMap { spot ->
+            return DillTunnels.here(player, run).flatMap { spot ->
                 spot.tiles.filter { DillTunnels.key(it) !in done }.map { tile ->
                     val l = run.local(tile)
                     linkedMapOf<String, Any>("x" to l.x, "y" to l.y, "z" to l.z, "use" to if (spot.pillar) "Pillar" else "Treated oak plank",
@@ -188,7 +187,7 @@ class TokTzKetDillListeners : InteractionListener {
         }
         on(intArrayOf(DillTunnels.BACK_2, DillTunnels.BACK_3), IntType.SCENERY, "go-through") { player, node -> DillTunnels.goBack(player, node as Scenery) }
         on(DillTunnels.STEPPING_STONES, IntType.SCENERY, "jump-over") { player, _ -> DillTunnels.jumpStones(player) }
-        on(DillTunnels.ROCK, IntType.SCENERY, "push") { player, _ -> sendMessage(player, "The rock is too heavy to move."); true } // not in the transcript
+        on(DillTunnels.ROCK, IntType.SCENERY, "push") { player, node -> DillTunnels.pushRock(player, node as Scenery) }
     }
 
     /** Magma mining: taught by Hur-Brekt, Mining 41, any pickaxe; 40 Mining experience a slab. */
