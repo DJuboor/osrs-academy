@@ -61,8 +61,7 @@ class Poltergeist(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     private fun pick(p: Player) {
         if (!can(p, Skills.HERBLORE, "harvest these herbs")) return
         if (herbsLeft == 0) { sendMessage(p, "The patch has no herbs left worth picking."); return }
-        sendDialogueOptions(p, "Which herb?", *Herb.values().map { it.title }.toTypedArray())
-        addDialogueAction(p) { _, button -> Herb.values().getOrNull(button - 2)?.let { take(p, it) } }
+        KinshipClasses.pick(p, "Which herb?", Herb.values().map { it.title }) { take(p, Herb.values()[it]) }
     }
 
     /** [p] picks [h] from the patch: the inscription's herb, or a sting. */
