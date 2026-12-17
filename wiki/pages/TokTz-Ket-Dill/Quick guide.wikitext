@@ -228,8 +228,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-hur-brekt",
         "name": "TzHaar-Hur-Brekt",
-        "x": 2532,
-        "y": 5200,
+        "x": 2543,
+        "y": 5196,
         "z": 0,
         "spawned": true
       },
@@ -256,8 +256,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-hur-brekt",
         "name": "TzHaar-Hur-Brekt",
-        "x": 2532,
-        "y": 5200,
+        "x": 2543,
+        "y": 5196,
         "z": 0,
         "spawned": true
       },
@@ -288,8 +288,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-hur-klag",
         "name": "TzHaar-Hur-Klag",
-        "x": 2524,
-        "y": 5198,
+        "x": 2536,
+        "y": 5197,
         "z": 0,
         "spawned": true
       },
@@ -321,8 +321,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-mej-kol",
         "name": "TzHaar-Mej-Kol",
-        "x": 2524,
-        "y": 5202,
+        "x": 2537,
+        "y": 5201,
         "z": 0,
         "spawned": true
       },
@@ -354,8 +354,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-xil-mor",
         "name": "TzHaar-Xil-Mor",
-        "x": 2531,
-        "y": 5190,
+        "x": 2550,
+        "y": 5197,
         "z": 0,
         "spawned": true
       },
@@ -386,8 +386,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-hur-brekt",
         "name": "TzHaar-Hur-Brekt",
-        "x": 2532,
-        "y": 5200,
+        "x": 2543,
+        "y": 5196,
         "z": 0,
         "spawned": true
       },
@@ -416,8 +416,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-xil-mor",
         "name": "TzHaar-Xil-Mor",
-        "x": 2531,
-        "y": 5190,
+        "x": 2550,
+        "y": 5197,
         "z": 0,
         "spawned": true
       },
@@ -438,8 +438,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-hur-brekt",
         "name": "TzHaar-Hur-Brekt",
-        "x": 2532,
-        "y": 5200,
+        "x": 2543,
+        "y": 5196,
         "z": 0,
         "spawned": true
       },
@@ -465,8 +465,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-ket-jok",
         "name": "TzHaar-Ket-Jok",
-        "x": 2524,
-        "y": 5190,
+        "x": 2551,
+        "y": 5207,
         "z": 0,
         "spawned": true
       },
@@ -498,8 +498,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-xil-mor",
         "name": "TzHaar-Xil-Mor",
-        "x": 2531,
-        "y": 5190,
+        "x": 2550,
+        "y": 5197,
         "z": 0,
         "spawned": true
       },
@@ -529,8 +529,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-hur-klag",
         "name": "TzHaar-Hur-Klag",
-        "x": 2524,
-        "y": 5198,
+        "x": 2536,
+        "y": 5197,
         "z": 0,
         "spawned": true
       },
@@ -562,8 +562,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-mej-kol",
         "name": "TzHaar-Mej-Kol",
-        "x": 2524,
-        "y": 5202,
+        "x": 2537,
+        "y": 5201,
         "z": 0,
         "spawned": true
       },
@@ -586,8 +586,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/tzhaar-hur-brekt",
         "name": "TzHaar-Hur-Brekt",
-        "x": 2532,
-        "y": 5200,
+        "x": 2543,
+        "y": 5196,
         "z": 0,
         "spawned": true
       },
