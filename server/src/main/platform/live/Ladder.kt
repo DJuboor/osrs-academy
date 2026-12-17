@@ -811,6 +811,8 @@ object Ladder {
     private val live = HashMap<String, HashMap<String, DoubleArray>>()
     /** [BYOK] ladder -> the scripted anchor's kit there, by name ([anchorKit]) */
     private val anchorKits = HashMap<String, String>()
+    /** kit -> version -> its milestone, a tournament rank */
+    private val milestones = HashMap<String, HashMap<String, Int>>()
     /** A new version's rating deviation, and the least any reaches (the scripted anchor's, fixed at 1000). */
     const val START_RD = 350.0
     const val MIN_RD = 30.0
@@ -818,7 +820,7 @@ object Ladder {
 
     internal fun key(x: String, y: String) = if (x < y) "$x\t$y" else "$y\t$x"
 
-    init { load() }
+    init { load() } // after every field it fills: one declared below is not there yet
 
     /** Glicko's update of (r, rd) after one game against (rj, rdj) scored [s] (1 a win, 0.5 a draw, 0 a loss). */
     internal fun glicko(r: Double, rd: Double, rj: Double, rdj: Double, s: Double): DoubleArray {
@@ -839,8 +841,6 @@ object Ladder {
      *  below it (the rework's example: 1045 keeps 1000, so a 50-point loss leaves 1000). */
     const val MILESTONE = 500
     fun rank(rating: Double?): Int = Math.round((rating ?: 1000.0) + RANK_OFFSET).toInt()
-    /** kit -> version -> its milestone, a tournament rank */
-    private val milestones = HashMap<String, HashMap<String, Int>>()
 
     /** [id]'s tournament rank on [kit]'s ladder now (unrated: a new version's). */
     fun rankOf(kit: String, id: String): Int = rank(synchronized(this) { if (id == SCRIPTED) 1000.0 else live[kit]?.get(id)?.get(0) })

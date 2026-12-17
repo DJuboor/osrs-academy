@@ -270,13 +270,26 @@ public class RegionChunk {
 	}
 
 	/**
+	 * academy: whether [player]'s client holds the tile [l]: in the 104 by 104 scene it last built, on the plane he is on.
+	 */
+	private static boolean inScene(Player player, Location l) {
+		Location anchor = player.getPlayerFlags().getLastSceneGraph();
+		if (anchor == null) {
+			anchor = player.getLocation();
+		}
+		int x = l.getSceneX(anchor);
+		int y = l.getSceneY(anchor);
+		return l.getZ() == player.getLocation().getZ() && x >= 0 && x < 104 && y >= 0 && y < 104;
+	}
+
+	/**
 	 * Adds an item to this region.
 	 * @param item The item.
 	 */
 	public void add(GroundItem item) {
 		getItems().add(item);
 		// academy: the dropper is told here even of a drop public from the start (a Daemonheim floor's): the chunk's update leaves him out
-		if (item.getDropper() != null) {
+		if (item.getDropper() != null && inScene(item.getDropper(), item.getLocation())) {
 			PacketRepository.send(ConstructGroundItem.class, new BuildItemContext(item.getDropper(), item));
 		}
 		if (item.isPrivate()) {
@@ -312,7 +325,7 @@ public class RegionChunk {
 			return;
 		}
 		if (item.isPrivate()) {
-			if (item.getDropper() != null && item.getDropper().isPlaying() && item.getDropper().getLocation().withinDistance(l)) {
+			if (item.getDropper() != null && item.getDropper().isPlaying() && inScene(item.getDropper(), l)) { // academy: the whole scene his client draws, not 15 tiles of it: past them it stayed drawn
 				PacketRepository.send(ClearGroundItem.class, new BuildItemContext(item.getDropper(), item));
 			}
 			return;
