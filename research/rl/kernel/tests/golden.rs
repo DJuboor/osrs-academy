@@ -84,7 +84,7 @@ fn the_boss_specials_rolls_are_the_engines() {
         let parts: Vec<&str> = line.split(" | ").collect();
         let m = Mob::new(parts[0].parse().unwrap(), (0, 0), None);
         let t: Vec<&str> = parts[1].split_whitespace().collect();
-        let mut p = Player::new(rs_kernel::kits::pvm("kq", 3).unwrap(), (0, 0));
+        let mut p = Player::new(rs_kernel::kits::pvm("kq", 3).unwrap(), (0, 0), true);
         p.equip = [Slot::default(); 14];
         for (k, l) in t[0].split(',').enumerate() {
             let (a, b) = l.split_once('/').unwrap();
@@ -1259,7 +1259,7 @@ fn lair_rolls(file: &str, lair: &'static dyn rs_kernel::pvm::Lair, spells: &[i32
         let (spec, want) = line[2..].split_once(" | ").unwrap();
         let t: Vec<&str> = spec.split_whitespace().collect();
         let v = |k: usize| -> i32 { t[k].parse().unwrap() };
-        let mut p = Player::new(kit, (0, 0));
+        let mut p = Player::new(kit, (0, 0), true);
         let mut m = Mob::new(v(0), (0, 0), None);
         (p.dynamic[0], p.dynamic[2], p.dynamic[1]) = (v(1), v(2), v(3));
         let w = v(4);
@@ -1675,7 +1675,7 @@ fn replay_seat(file: &str, held: &[usize]) {
                 // R30's magic player: the world's dials a run was recorded under (`attack_speed`, `rune_saving` tokens; none, 2009's)
                 let dial = |name: &str, none: f64| t.iter().position(|x| x == name).map_or(none, |i| t[i + 1].parse::<f64>().unwrap());
                 // R10: an account's own kit (an `own` token naming it in own_kits.txt; none, the kit's)
-                let own = t.iter().position(|x| x == "own").map(|i| rs_kernel::kits::owns().iter().position(|o| o.name == t[i + 1]).expect("an own kit of own_kits.txt"));
+                let own = t.iter().position(|x| x == "own").map(|i| rs_kernel::kits::owns().iter().find(|o| o.name == t[i + 1]).expect("an own kit of own_kits.txt"));
                 // R43: the trips' familiar (a `familiar` token naming one of seat::SUMMONS; none, none); a run with neither a
                 // war tortoise nor a bunyip hashes its familiar entry without their one-hots, as it was before they came
                 let familiar = t.iter().position(|x| x == "familiar").map_or(rs_kernel::seat::NO_FAMILIAR, |i| {

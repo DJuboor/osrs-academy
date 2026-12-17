@@ -159,6 +159,11 @@ pub struct Own {
     pub pack: [(i32, i32); 28],
     /// each potion head's variants (Boss.VARIANTS: the strongest first, each 4 doses to 1)
     pub drinks: Vec<Vec<Vec<i32>>>,
+    /// `kit` as gwd.rs and boss.rs read one (worn by its items' own slots, the ammunition's count with it)
+    pub gwd: &'static crate::gwd::Kit,
+    /// a loadout's ([loadout]): the familiar its trips bring (seat::SUMMONS' place, none without one); none for an account's,
+    /// whose trips bring what env_reset's familiar names
+    pub brings: Option<Option<usize>>,
 }
 
 pub fn owns() -> &'static [Own] {
@@ -191,37 +196,125 @@ pub fn owns() -> &'static [Own] {
             for d in lines("drinks", &name) {
                 drinks[d[2].parse::<usize>().unwrap()] = d.get(3).map_or(Vec::new(), |g| g.split(';').map(ids).collect());
             }
-            Own { name, worn_in: ids(a[2]), inv_in: pairs(a[3]), kit, gear: ids(&w[14]), eats: ids(&w[15]), pack, drinks }
+            Own { name, worn_in: ids(a[2]), inv_in: pairs(a[3]), kit, gear: ids(&w[14]), eats: ids(&w[15]), pack, drinks, gwd: by_slots(kit), brings: None }
         }).collect()
     })
 }
 
-/// The own kit of the account that wears `worn` and carries `inv` ((id, count)s, in its order), if the kernel has it.
-/// R10: an own kit's heads' kit as gwd.rs and boss.rs read one (worn by its items' own slots, the ammunition's count with
-/// it; the pack itself is the Own's): one a kit, made once.
-pub fn own_gwd(i: usize) -> &'static crate::gwd::Kit {
-    static T: OnceLock<Vec<&'static crate::gwd::Kit>> = OnceLock::new();
-    T.get_or_init(|| {
-        owns().iter().map(|o| {
-            let k = o.kit;
-            let mut by_slot = [(0, 0); 14];
-            for &id in k.worn.iter().filter(|&&id| id > 0) {
-                by_slot[data().item(id).slot as usize] = (id, 1);
-            }
-            if k.ammo.0 > 0 {
-                by_slot[13] = k.ammo;
-            }
-            let leak = |v: Vec<i32>| -> &'static [i32] { Box::leak(v.into_boxed_slice()) };
-            let packed: Vec<(i32, i32)> = k.packed.iter().copied().filter(|p| p.0 > 0).collect();
-            &*Box::leak(Box::new(crate::gwd::Kit { ranged: k.ranged, main: leak(k.main.iter().copied().filter(|&x| x > 0).collect()),
-                special: leak(k.special.iter().copied().filter(|&x| x > 0).collect()), spec_cost: k.spec_cost, boost: k.boost, potions: k.potions,
-                foods: k.foods, combos: k.combos, worn: by_slot, packed: Box::leak(packed.into_boxed_slice()), levels: k.levels }))
-        }).collect()
-    })[i]
+/// A lair's kit as gwd.rs and boss.rs read one.
+fn by_slots(k: &crate::pvm::Kit) -> &'static crate::gwd::Kit {
+    let mut by_slot = [(0, 0); 14];
+    for &id in k.worn.iter().filter(|&&id| id > 0) {
+        by_slot[data().item(id).slot as usize] = (id, 1);
+    }
+    if k.ammo.0 > 0 {
+        by_slot[13] = k.ammo;
+    }
+    let leak = |v: Vec<i32>| -> &'static [i32] { Box::leak(v.into_boxed_slice()) };
+    let packed: Vec<(i32, i32)> = k.packed.iter().copied().filter(|p| p.0 > 0).collect();
+    Box::leak(Box::new(crate::gwd::Kit { ranged: k.ranged, main: leak(k.main.iter().copied().filter(|&x| x > 0).collect()),
+        special: leak(k.special.iter().copied().filter(|&x| x > 0).collect()), spec_cost: k.spec_cost, boost: k.boost, potions: k.potions,
+        foods: k.foods, combos: k.combos, worn: by_slot, packed: Box::leak(packed.into_boxed_slice()), levels: k.levels }))
 }
 
-pub fn own_of(worn: &[i32], inv: &[(i32, i32)]) -> Option<usize> {
-    owns().iter().position(|o| o.worn_in == worn && o.inv_in == inv)
+/// The own kit of the account that wears `worn` and carries `inv` ((id, count)s, in its order), if the kernel has it.
+pub fn own_of(worn: &[i32], inv: &[(i32, i32)]) -> Option<&'static Own> {
+    owns().iter().find(|o| o.worn_in == worn && o.inv_in == inv)
+}
+
+// ---- a loadout's text as a character's own kit (Boss.brought) ----
+
+/// Boss.STAVES: the staves the Ancient spell is cast from (the ancient staff, Ahrim's); the spell, Blood Barrage by its id
+/// in the book.
+const STAVES: [i32; 2] = [4675, 4862];
+const BLOOD_BARRAGE: i32 = 7;
+/// The specials' weapons the rooms play (Boss.SPECIAL_COST), and a cost the bar never reaches (Boss.own's: no special).
+pub const SPECIALS: [i32; 9] = [crate::pvm::BGS, crate::pvm::SGS, crate::pvm::ZGS, crate::pvm::AGS, crate::pvm::CLAWS, crate::pvm::DDS, crate::pvm::DARK_BOW, crate::formulas::LONGSWORD, crate::formulas::MACE];
+const NO_SPECIAL: i32 = 101;
+/// Boss.BOOSTS: each style's boost prayers, best first (melee, ranged, magic), as PrayerType's ordinals.
+const BOOSTS: [&[u8]; 3] = [&[26, 25, 14, 6, 1], &[20, 11, 3], &[21, 12, 4]];
+
+/// A loadout's text (duel::gear::parse, `familiar=` beside it) as the own kit a boss's room plays, each distinct text
+/// read once: the main attack's set the first set's weapon with its shield and ammunition; the special's the second set
+/// (else the first's weapon where it has one of [SPECIALS], else none); the boost head's prayer the one `boosts=` names,
+/// else the best of the main attack's style its levels reach; a Barrows piece in its worn state, as a fight leaves it; the
+/// pack the second set, the runes, the potions by kind, the food and the karambwans, in that order. None for text that
+/// is no loadout, names no such familiar, has no weapon or carries more than a pack.
+pub fn loadout(text: &str) -> Option<&'static Own> {
+    static MADE: std::sync::Mutex<std::collections::BTreeMap<String, &'static Own>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
+    if let Some(&o) = MADE.lock().unwrap().get(text) {
+        return Some(o);
+    }
+    let o: &'static Own = Box::leak(Box::new(brought(text)?));
+    Some(*MADE.lock().unwrap().entry(text.to_string()).or_insert(o))
+}
+
+fn brought(text: &str) -> Option<Own> {
+    let b = crate::duel::gear::parse(text)?;
+    let brings = match text.split(';').find_map(|f| f.strip_prefix("familiar=")).filter(|k| !k.is_empty()) {
+        None => None,
+        Some(k) => Some(crate::seat::SUMMONS.iter().position(|s| s.key == k)?),
+    };
+    let it = |id: i32| data().item(id);
+    let used = |id: i32| if it(id).wears_to > 0 { it(id).wears_to } else { id };
+    let set = |k: usize| -> Vec<i32> { b.set(k).iter().copied().filter(|&x| x > 0).map(used).collect() };
+    let worn = set(0);
+    if worn.len() > 14 || worn.iter().any(|&id| it(id).id != id || !(0..14).contains(&it(id).slot)) {
+        return None;
+    }
+    let at = |ids: &[i32], slot: i32| ids.iter().copied().find(|&id| it(id).slot == slot);
+    let weapon = at(&worn, 3)?;
+    let ammo = b.quiver().filter(|q| q.0 > 0 && q.1 > 0).unwrap_or((0, 0));
+    let shoots = |id: i32| it(id).ammo_slot >= 0;
+    let ranged = shoots(weapon);
+    let mut main = [weapon, 0, 0];
+    let quiver = (ranged && ammo.0 > 0).then_some(ammo.0);
+    for (k, id) in at(&worn, 5).into_iter().chain(quiver).enumerate() {
+        main[1 + k] = id;
+    }
+    let other: Vec<i32> = if b.nsets > 1 { set(1).into_iter().filter(|id| !worn.contains(id)).collect() } else { Vec::new() };
+    let hand = if b.nsets > 1 { at(&set(1), 3) } else { Some(weapon) }.filter(|id| SPECIALS.contains(id));
+    let (special, spec_cost) = match hand {
+        Some(id) => ([id, if shoots(id) { ammo.0 } else { at(&other, 5).unwrap_or(0) }], crate::pvm::special_cost(id)),
+        None => ([crate::pvm::BGS, 0], NO_SPECIAL),
+    };
+    // the runes, each kind one stack (the duel's fixture adds them kind by kind)
+    let mut runes: Vec<(i32, i32)> = Vec::new();
+    for &(id, n) in (if b.runes { &crate::duel::RUNES[..] } else { &[] }).iter().chain(b.more_runes.iter()).filter(|r| r.1 > 0) {
+        match runes.iter_mut().find(|r| r.0 == id) {
+            Some(r) => r.1 += n,
+            None => runes.push((id, n)),
+        }
+    }
+    let spell = if b.ancient && STAVES.contains(&weapon) { BLOOD_BARRAGE } else { 0 };
+    let boost = b.boosts[..b.nboosts].first().copied().unwrap_or_else(|| {
+        let of = BOOSTS[if ranged { 1 } else if spell > 0 { 2 } else { 0 }];
+        of.iter().copied().find(|&p| { let d = &data().prayers[p as usize]; b.stats[crate::data::PRAY] >= d.level && b.stats[crate::data::DEF] >= d.def_req }).unwrap_or(of[of.len() - 1])
+    });
+    let potions = [b.pots[0], b.pots[1], 0, b.pots[2], b.pots[4], b.pots[5], b.pots[3], 0];
+    let mut pack: Vec<(i32, i32)> = other.iter().map(|&id| (id, 1)).chain(runes.iter().copied()).collect();
+    for k in 0..8 {
+        pack.extend(std::iter::repeat((crate::pvm::POTIONS[k][0], 1)).take(potions[k].max(0) as usize));
+    }
+    pack.extend(std::iter::repeat((b.food, 1)).take(b.foods.max(0) as usize));
+    pack.extend(std::iter::repeat((crate::pvm::COMBO, 1)).take(b.combos.max(0) as usize));
+    if pack.len() > 28 {
+        return None;
+    }
+    let pad = |v: &[i32]| -> [i32; 14] { std::array::from_fn(|i| v.get(i).copied().unwrap_or(0)) };
+    let kit: &'static crate::pvm::Kit = Box::leak(Box::new(crate::pvm::Kit { ranged, main, special, spec_cost, boost, potions, foods: b.foods.max(1), combos: b.combos.max(1), worn: pad(&worn), ammo,
+        packed: std::array::from_fn(|k| runes.get(k).copied().unwrap_or((0, 0))), levels: b.stats, second: [(0, 0); 2], switch: false, spell }));
+    let mut gear: Vec<i32> = Vec::new();
+    for id in worn.iter().chain(&main).chain(&special).copied().filter(|&id| id > 0 && id != ammo.0) {
+        if !gear.contains(&id) {
+            gear.push(id);
+        }
+    }
+    // a kit's own potions, a combat potion on the super attack's head (Boss.drinks)
+    let mut drinks: Vec<Vec<Vec<i32>>> = crate::pvm::POTIONS.iter().map(|p| vec![p.to_vec()]).collect();
+    drinks[0].push(crate::floor::COMBAT.to_vec());
+    Some(Own { name: "brought".to_string(), worn_in: worn, inv_in: pack.clone(), kit, gear, eats: vec![b.food], pack: std::array::from_fn(|s| pack.get(s).copied().unwrap_or((0, 0))), drinks,
+        gwd: by_slots(kit), brings: Some(brings) })
 }
 
 // ---- R43: a kit as a good player brings it (the seat's gear draw, the kernel's own) ----
