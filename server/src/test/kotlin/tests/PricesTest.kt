@@ -16,6 +16,7 @@ import platform.market.Prices
 import org.json.simple.JSONValue
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.rs09.consts.Items
@@ -164,5 +165,15 @@ import java.util.concurrent.CompletableFuture
         val call = CompletableFuture.supplyAsync { Tools.all.first { it.name == "value" }.run(mapOf("player" to "pricecheck")) }
         while (!call.isDone) { Agents.tick(); Thread.sleep(5) }
         assertEquals(mapOf("player" to "pricecheck", "inventory" to 1850L, "bank" to 2000L, "total" to 3850L, "ledger" to emptyMap<String, Any?>()), call.get())
+    }
+
+    /** The whole list reads the items' books on a few connections, not one or more an item (17 s a list on a live world). */
+    @Test fun theWholeListOpensFewConnections() {
+        val before = GEDB.db.opened; val start = System.nanoTime()
+        Prices::class.java.getDeclaredField("list").apply { isAccessible = true }.set(null, null)
+        val n = (Prices.all()["items"] as List<*>).size
+        val opened = GEDB.db.opened - before
+        println("price list: $n items, $opened connections, ${(System.nanoTime() - start) / 1_000_000} ms")
+        assertTrue(n > 100 && opened < n / 10 + 10, "$opened connections for $n items")
     }
 }
