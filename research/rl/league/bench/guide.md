@@ -152,9 +152,9 @@ on the clock:
 | task | quick | `--full` |
 | --- | ---: | ---: |
 | alone (bosses, dungeons, trading) | 1-8 s | the same |
-| `duel-kits`, `duel-byok`, `bounty-hunter`, `wilderness`, `fist-of-guthix`, `clan-wars` | 3-10 s | 10-20 s |
+| `duel-kits`, `duel-byok`, `bounty-hunter`, `wilderness`, `fist-of-guthix`, `clan-wars` | 3-20 s | 5-30 s |
 | `fight-pit` | 10 s | 3 minutes |
-| `castle-wars` | 20 s | 5-6 minutes |
+| `castle-wars` | 25-30 s | 4-5 minutes |
 | `stealing-creation` | 20 s | 4 minutes |
 
 A 20-a-side game's quick interval is wide: it tells a broken bot or a big step from a small one, and no more. The bot's
