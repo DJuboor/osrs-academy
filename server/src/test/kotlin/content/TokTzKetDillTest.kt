@@ -106,6 +106,11 @@ class TokTzKetDillTest {
                 if (z == 0) click(run.local(Location.create(2078, 5662, 0))) { DillTunnels.pushRock(p, it) }
                 fun repairs() {
                     while (DillTunnels.here(p, run).isNotEmpty()) { // what the quest helper says next, as a player goes by it
+                        if (getAttribute(p, DillTunnels.ATTR_NEXT, 0) == DillTunnels.NEXT_HIDDEN) { // before the gap is shut, from its far side
+                            if (!DillTunnels.beyondGap(run.source(p.location))) { click(run.local(DillTunnels.GAP)) { DillTunnels.jumpCaveIn(p, it) }; jumps++ }
+                            fell(p, run, run.npcs.first { DillTunnels.GUARDS[DillTunnels.HIDDEN].at == run.source(it.location) })
+                            continue
+                        }
                         val next = TokTzKetDillListeners.puzzleRepairs(p)!!.first()
                         val tile = run.source(Location.create(next["x"] as Int, next["y"] as Int, next["z"] as Int))
                         if (next["option"] == "Jump-over") { click(run.local(tile)) { DillTunnels.jumpCaveIn(p, it) }; jumps++; continue }
@@ -118,7 +123,7 @@ class TokTzKetDillTest {
                 }
                 repairs()
                 if (z > 0) {
-                    for (npc in run.npcs.toList()) { npc.clear(); DillTunnels.guardFell(p, npc) }
+                    for (npc in run.npcs.toList()) fell(p, run, npc)
                     val stone = DillTunnels.CROSSINGS.first { it.z == z }
                     click(run.local(stone.near.transform(0, 1, 0))) { DillTunnels.jumpStones(p) }
                     repairs()
@@ -132,6 +137,27 @@ class TokTzKetDillTest {
             assertEquals(TokTzKetDill.CHAMBER, TokTzKetDill.stage(p))
             assertEquals(2, jumps, "over the third tunnel's cave-in and back, before its pillar")
         }
+    }
+
+    private fun fell(p: Player, run: DillTunnels.Run, npc: core.game.node.entity.npc.NPC) {
+        assertTrue(standsToHit(p, npc).isNotEmpty(), "nowhere to hit ${npc.name} at ${run.source(npc.location)} from, with a bow's or a spell's common reach")
+        npc.clear(); DillTunnels.guardFell(p, npc)
+    }
+
+    /** The tiles the player can walk to and hit a tunnel monster from: a rapid crossbow for the lava monster, a spell for the fire monster. */
+    private fun standsToHit(p: Player, npc: core.game.node.entity.npc.NPC): List<Location> {
+        p.equipment.replace(Item(org.rs09.consts.Items.RUNE_CROSSBOW_9185), 3)
+        p.properties.attackStyle = core.game.node.entity.combat.equipment.WeaponInterface.AttackStyle(
+            core.game.node.entity.combat.equipment.WeaponInterface.STYLE_RAPID, core.game.node.entity.combat.equipment.WeaponInterface.BONUS_RANGE)
+        val style = if (npc.id == TokTzKetDill.FIRE_MONSTER) core.game.node.entity.combat.CombatStyle.MAGIC else core.game.node.entity.combat.CombatStyle.RANGE
+        val here = p.location
+        return (-10..10).flatMap { dx -> (-10..10).map { dy -> npc.location.transform(dx, dy, 0) } }.filter { to ->
+            p.location = here
+            core.game.world.map.path.Pathfinder.find(p, to).let { it.isSuccessful && !it.isMoveNear } && run {
+                p.location = to
+                style.swingHandler.canSwing(p, npc) != core.game.node.entity.combat.InteractionType.NO_INTERACT
+            }
+        }.also { p.location = here }
     }
 
     @Test

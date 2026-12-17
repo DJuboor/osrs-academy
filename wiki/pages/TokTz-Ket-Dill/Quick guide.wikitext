@@ -1773,6 +1773,115 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "lava2",
+      "text": "The other lava monster is behind a rock. Shoot it with a bow or crossbow from the north end of the dead-end side tunnel, before you put the last pillar in the cave-in south of that tunnel: the pillar shuts it off (push it over if it already stands).",
+      "when": {
+        "stage": [
+          45,
+          55
+        ],
+        "attribute": {
+          "toktz:next": 7
+        },
+        "area": [
+          2048,
+          5632,
+          2111,
+          5695
+        ]
+      },
+      "route": [
+        {
+          "text": "Jump over the cave-in south of the side tunnel.",
+          "target": {
+            "name": "Cave-in",
+            "x": 2072,
+            "y": 5653,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-over"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2050,
+                  5648,
+                  2070,
+                  5667,
+                  2
+                ]
+              },
+              {
+                "area": [
+                  2066,
+                  5654,
+                  2075,
+                  5667,
+                  2
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Go to the end of the side tunnel.",
+          "target": {
+            "name": "The side tunnel",
+            "x": 2069,
+            "y": 5665,
+            "z": 2
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2068,
+              5662,
+              2070,
+              5666,
+              2
+            ]
+          }
+        }
+      ],
+      "target": {
+        "name": "Lava monster",
+        "x": 2069,
+        "y": 5671,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "items": [
+        {
+          "item": "Rune crossbow",
+          "id": 9185,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Rune bolts",
+          "id": 9144,
+          "worn": true,
+          "consumed": false,
+          "count": 1
+        }
+      ],
+      "fight": {
+        "npc": "Lava monster",
+        "id": 7772,
+        "appears": "behind the rock",
+        "ends": "death"
+      },
+      "repeat": 6
+    },
+    {
       "id": "repairs",
       "text": "Repair every damaged spot: walls take a treated plank on each tile unless the damage is very bad, cave-ins take a pillar unless it is light (then two planks). Put a pillar in place from a tile away. In the third tunnel a cave-in fills the narrow way west: jump over it, repair what is beyond, and jump back before you put its pillar up. The wrong material brings rubble down.",
       "when": {
@@ -1913,11 +2022,7 @@ The steps follow the player's actual state: each applies when its condition hold
           55
         ],
         "attribute": {
-          "toktz:next": 4,
-          "/save:toktz:monsters": [
-            0,
-            5
-          ]
+          "toktz:next": 4
         },
         "area": [
           2048,
@@ -1929,7 +2034,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "name": "Lava monster",
         "x": 2078,
-        "y": 5673,
+        "y": 5672,
         "z": 2,
         "spawned": true
       },
@@ -1955,80 +2060,6 @@ The steps follow the player's actual state: each applies when its condition hold
         "npc": "Lava monster",
         "id": 7772,
         "appears": "across the lava",
-        "ends": "death"
-      },
-      "repeat": 6
-    },
-    {
-      "id": "lava2",
-      "text": "The other lava monster is behind a rock: shoot it from the end of the side tunnel south of it.",
-      "when": {
-        "stage": [
-          45,
-          55
-        ],
-        "attribute": {
-          "toktz:next": 4
-        },
-        "area": [
-          2048,
-          5632,
-          2111,
-          5695
-        ]
-      },
-      "route": [
-        {
-          "text": "Go to the end of the side tunnel.",
-          "target": {
-            "name": "The side tunnel",
-            "x": 2069,
-            "y": 5665,
-            "z": 2
-          },
-          "action": {
-            "travel": true
-          },
-          "done": {
-            "area": [
-              2068,
-              5662,
-              2070,
-              5666,
-              2
-            ]
-          }
-        }
-      ],
-      "target": {
-        "name": "Lava monster",
-        "x": 2067,
-        "y": 5674,
-        "z": 2,
-        "spawned": true
-      },
-      "action": {
-        "option": "Attack"
-      },
-      "items": [
-        {
-          "item": "Rune crossbow",
-          "id": 9185,
-          "worn": true,
-          "consumed": false
-        },
-        {
-          "item": "Rune bolts",
-          "id": 9144,
-          "worn": true,
-          "consumed": false,
-          "count": 1
-        }
-      ],
-      "fight": {
-        "npc": "Lava monster",
-        "id": 7772,
-        "appears": "behind the rock",
         "ends": "death"
       },
       "repeat": 6
