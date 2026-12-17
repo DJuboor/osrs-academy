@@ -163,13 +163,34 @@ public final class ClimbActionHandler {
     }
 
     /**
+     * Where a climb to {@code to} puts the player: the tile itself, or where that is blocked (a ladder's own) one beside it.
+     *
+     * @param to The tile the climb leads to.
+     * @return The tile to stand on.
+     */
+    public static Location landing(Location to) {
+        if (RegionManager.isTeleportPermitted(to)) {
+            return to;
+        }
+        for (int i = 0; i < 4; i++) {
+            Direction dir = Direction.get(i);
+            Location l = to.transform(dir.getStepX(), dir.getStepY(), 0);
+            if (RegionManager.isTeleportPermitted(l) && dir.canMove(l)) {
+                return l;
+            }
+        }
+        return to;
+    }
+
+    /**
      * Executes the climbing reward.
      *
      * @param player      The player.
      * @param animation   The climbing animation.
      * @param destination The destination.
      */
-    public static void climb(final Player player, Animation animation, final Location destination, final String... messages) {
+    public static void climb(final Player player, Animation animation, final Location to, final String... messages) {
+        final Location destination = landing(to);
         player.lock(2);
         player.animate(animation);
 		GameWorld.getPulser().submit(new Pulse(1) {

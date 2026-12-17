@@ -200,7 +200,7 @@ class DarknessOfHallowvale : Quest(Quests.DARKNESS_OF_HALLOWVALE, 42, 41, 2, VAR
         val VYREWATCH = (4805..4852).toList().toIntArray()
 
         // Places
-        val BURGH_LANDING: Location = Location.create(3522, 3171, 0)   // beside the boat in the water by the boathouse
+        val BURGH_LANDING: Location = Location.create(3527, 3174, 0)   // the shore by the boathouse
         val WALL_LANDING: Location = Location.create(3605, 3161, 1)    // the boat moored at the foot of the wall
         val WALL_TOP: Location = Location.create(3601, 3163, 1)        // the southern end of the wall walk
         val MINE: Location = Location.create(2390, 4628, 2)

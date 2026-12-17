@@ -87,9 +87,10 @@ class EaglesPeakListeners : InteractionListener {
 
         /** The eyries: where an eagle from the peak lands, the way in from outside and the way out. */
         class Eyrie(val name: String, val landing: Location, val inside: Location, val outside: Location)
-        val DESERT = Eyrie("desert", Location(3424, 9566, 0), Location(3420, 9562, 0), Location(3407, 3165, 0))   // tile: all three
+        val DESERT = Eyrie("desert", Location(3424, 9566, 0), Location(3420, 9562, 0), Location(3405, 3158, 0))   // tile: in front of cave 19425
         val JUNGLE = Eyrie("jungle", Location(2520, 9320, 0), Location(2526, 9322, 0), Location(2512, 2930, 0))   // tile: all three
-        val POLAR = Eyrie("polar", Location(2728, 10210, 0), Location(2706, 10207, 0), Location(2744, 3832, 1))   // tile: all three
+        val POLAR = Eyrie("polar", Location(2728, 10210, 0), Location(2706, 10207, 0), Location(2744, 3830, 1))   // tile: in front of cave 19762
+        val HANDHOLDS_WEST = Location(2732, 3832, 1)      // tile: the hunting ground's nearest to the handholds
         val HUB = Location(2022, 4958, 3)                 // tile: among the peak's three transport eagles
 
         val VINE_ITEMS = intArrayOf(10029, 10030, 6281, 6283, 6285, 4189) // teasing stick, thatch spars, garden cane
@@ -468,7 +469,7 @@ class EaglesPeakListeners : InteractionListener {
             runTask(player, 3) { teleport(player, if (player.location.y < node.location.y) Location(3420, 9567, 0) else Location(3420, 9562, 0)) } // tile: either side of the boulder
             return@on true
         }
-        on(19798, IntType.SCENERY, "enter") { player, _ -> teleport(player, DESERT.inside); return@on true }
+        on(19425, IntType.SCENERY, "enter") { player, _ -> teleport(player, DESERT.inside); return@on true }
         on(intArrayOf(19791, 19792), IntType.SCENERY, "exit") { player, _ -> teleport(player, DESERT.outside); return@on true }
 
         // Feldip: the vine grows from a stick, spar or cane in about forty minutes
@@ -510,9 +511,11 @@ class EaglesPeakListeners : InteractionListener {
                 return@on true
             }
             animate(player, 740)
-            teleport(player, if (player.location.z == 0) Location(2744, 3831, 1) else Location(2744, 3828, 0)) // tile: guessed
+            teleport(player, if (player.location.x < 2742) POLAR.outside else HANDHOLDS_WEST)
             return@on true
         }
+        // a gap the map leaves unwalkable parts the hunting ground from the handholds' own west end
+        setDest(IntType.SCENERY, intArrayOf(19846, 19847), "climb") { mover, _ -> if (mover.location.x < 2742) HANDHOLDS_WEST else POLAR.outside }
         on(19762, IntType.SCENERY, "enter") { player, _ -> teleport(player, POLAR.inside); return@on true }
         on(intArrayOf(19763, 19764), IntType.SCENERY, "exit") { player, _ -> teleport(player, POLAR.outside); return@on true }
     }
