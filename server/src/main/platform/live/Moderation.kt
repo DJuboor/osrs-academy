@@ -516,7 +516,8 @@ object Moderation {
         "unipban" to ("<address> [reason]" to "Lifts an address ban."),
         "rights" to ("<name> player|moderator|administrator" to "Sets the account's rights, at once if it is online."),
         "role" to ("<name> player|moderator|administrator|owner" to "Sets the account's role, owner too: how the staff portal's first owner is made."),
-        "twofactor" to ("<name> [reason]" to "Resets a staff account's two-factor (a lost device): it turns it on again at the portal."),
+        "twofactor" to ("<name> [reason]" to "Turns an account's two-factor off (a lost device): its password alone signs it in, until it turns it on again."),
+        "twofactor_staff" to ("[on|off] [reason]" to "Whether every staff account must have two-factor on (off at first); alone, says how it stands and what it does."),
         "staff" to ("" to "The owners and every account with moderator or administrator rights."),
         "log" to ("[name]" to "The moderation log's latest lines; with a name, those about it."),
         "reports" to ("" to "The latest Report Abuse reports with what each reported player last said."),
@@ -541,8 +542,9 @@ object Moderation {
             "twofactor" -> key(target).let { k ->
                 if (!TwoFactor.reset(k)) throw Refused("$k has no two-factor to reset.")
                 record(by, "twofactor", k, 0, reason.trim().ifEmpty { "reset" })
-                "$k's two-factor is reset: it turns it on again at the staff portal."
+                "$k's two-factor is off: its password signs it in, and it turns two-factor on again at the Account page."
             }
+            "twofactor_staff" -> Staff.require(by, target.trim().lowercase(), reason)
             "staff" -> mapOf("owners" to WorldPreset.owners, "staff" to WorldPreset.staffList())
             "log" -> mapOf("log" to log((b["limit"] as? Number)?.toInt() ?: 20, target.ifEmpty { null }))
             "reports" -> mapOf("reports" to Reports.latest())

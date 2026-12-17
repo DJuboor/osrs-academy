@@ -52,7 +52,7 @@ object Rename {
         LoginTokens.TABLE to "account", McpTokens.TABLE to "account", McpTokens.LINKS to "account", McpTokens.LINKS to "owner",
         Characters.TABLE to "name", Characters.MADE to "owner", Characters.NOPASS to "name", Characters.DRIVEN to "name", Characters.DRIVEN to "owner",
         AccountEmail.TABLE to "account", AccountEmail.LINKS to "account",
-        TwoFactor.TABLE to "account", TwoFactor.CODES to "account", TwoFactor.PASSED to "account",
+        TwoFactor.TABLE to "account", TwoFactor.CODES to "account", TwoFactor.PASSED to "account", TwoFactor.OFF to "account", Computers.TABLE to "account",
         QuestingStore.RUNS to "account", QuestingStore.POINTS to "account", QuestingStore.AWARDS to "account",
         QuestingStore.UNLOCKS to "account", QuestingStore.BUILDS to "account")
 

@@ -81,6 +81,22 @@ object LoginTokens {
         c.prepareStatement("DELETE FROM $TABLE WHERE hash = ? AND account = ?").use { it.setString(1, hash(token)); it.setString(2, key(account)); it.executeUpdate() > 0 }
     } ?: false
 
+    /** A token of an account's as kept: its hash, the device it was given to and when, and when it last logged in. */
+    class Row(val hash: String, val device: String, val created: Long, val used: Long)
+
+    /** [account]'s tokens, as kept ([Computers.list]). */
+    fun rows(account: String): List<Row> = db { c ->
+        c.prepareStatement("SELECT hash, device, created, last_used FROM $TABLE WHERE account = ?").use { s ->
+            s.setString(1, key(account))
+            s.executeQuery().use { r -> generateSequence { if (r.next()) Row(r.getString(1), r.getString(2), r.getLong(3), r.getLong(4)) else null }.toList() }
+        }
+    } ?: emptyList()
+
+    /** [account]'s token whose hash is [hash] goes; whether one went. */
+    fun forget(account: String, hash: String): Boolean = db { c ->
+        c.prepareStatement("DELETE FROM $TABLE WHERE hash = ? AND account = ?").use { it.setString(1, hash); it.setString(2, key(account)); it.executeUpdate() > 0 }
+    } ?: false
+
     /** Every token of [account] (a password change). */
     fun revokeAll(account: String) {
         db { c -> c.prepareStatement("DELETE FROM $TABLE WHERE account = ?").use { it.setString(1, key(account)); it.executeUpdate() } }
@@ -92,10 +108,20 @@ object LoginTokens {
      * - POST /api/login-token/password, body {"player", "password", "device"}: {"token", "account"}: the login screen's
      *   sign-in (over the world's HTTPS name), so an account shows its characters before any of them enters the world.
      *   A joined character's name with its account's password signs the account in. A refusal carries "kind"
-     *   (credentials, disabled, wait); one without it means "log in the old way".
+     *   (credentials, disabled, wait, code, update, staff); one without it means "log in the old way". An account with
+     *   two-factor on gives a "code" too, or the "computer" token this answered with when its code was given here
+     *   ([TwoFactor.signIn]): asked only after the right password, with the kind "code". A client that sends no "code"
+     *   field cannot ask for one: it is told to update ([OLD]).
      * - POST /api/login-token/revoke, body {"player", "token"}: {"revoked"}. The token is its own proof: whoever holds it
      *   may end it, and a guess at one is a guess at 119 bits.
      */
+    // the login box's lines, each within its width
+    const val ASK = "Enter the code from your\nauthenticator app."
+    const val WRONG = "That code is not right.\nEach works once: try the next one."
+    const val WAIT = "Too many wrong codes.\nWait ten minutes."
+    const val OLD = "Two-factor is on: update the game to log in.\nRestart it, or see the website's Download page."
+    const val STAFF = "Staff accounts need two-factor: turn it\non at the website's Account page."
+
     /** The world's answer to [account] with [password] (a test puts its own here). */
     @Volatile var signIn: (String, String) -> core.auth.AuthResponse = { account, password ->
         // the RL environment's characters sign in nowhere but through it
@@ -125,10 +151,20 @@ object LoginTokens {
             return when (answer) {
                 core.auth.AuthResponse.Success, core.auth.AuthResponse.AlreadyOnline -> {
                     LoginGuard.succeeded(account, address)
-                    val token = try { issue(account, body["device"]?.toString() ?: "") } catch (e: Exception) { null }
+                    val device = body["device"]?.toString() ?: ""
+                    val computer = body["computer"]?.toString() ?: ""
+                    val step = TwoFactor.signIn(typed, body["code"]?.toString() ?: "", computer, device, address)
+                    if (!step.open) return when (step.answer) {
+                        TwoFactor.Answer.ASK -> if ("code" in body) Http.json(ex, mapOf("error" to ASK, "kind" to "code"), 401) else Http.json(ex, mapOf("error" to OLD, "kind" to "update"), 403)
+                        TwoFactor.Answer.STAFF -> Http.json(ex, mapOf("error" to STAFF, "kind" to "staff"), 403)
+                        TwoFactor.Answer.WAIT -> Http.json(ex, mapOf("error" to WAIT, "kind" to "wait"), 429)
+                        else -> Http.json(ex, mapOf("error" to WRONG, "kind" to "code"), 401)
+                    }
+                    val token = try { issue(account, device) } catch (e: Exception) { null }
                     // no token store here: no "kind", so the client logs in with the password the old way
-                    if (token == null) Http.json(ex, mapOf("error" to "this world keeps no login tokens"), 503)
-                    else Http.json(ex, mapOf("token" to token, "account" to account))
+                    if (token == null) return Http.json(ex, mapOf("error" to "this world keeps no login tokens"), 503)
+                    if (step.login != null) Computers.remembered(step.login, step.computer ?: computer, token)
+                    Http.json(ex, mapOf("token" to token, "account" to account) + (step.computer?.let { mapOf("computer" to it) } ?: emptyMap()))
                 }
                 core.auth.AuthResponse.AccountDisabled -> Http.json(ex, mapOf("error" to "Your account has been disabled.", "kind" to "disabled"), 403)
                 core.auth.AuthResponse.InvalidCredentials -> {

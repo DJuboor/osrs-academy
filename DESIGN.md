@@ -89,7 +89,8 @@ Each rule is a test a change must pass. "Preset" means `server/data/academy/pres
 - **M8 The staff portal's two-factor is for owners and administrators.** They turn it on before acting once another
   staff account exists. A moderator (rights 1) needs none and may sign in with a password alone, by design: its powers
   are bounded (mutes and bans of at most 7 days and never of staff, kicks, the report queue, chat and account lookups),
-  and every action it takes is in the moderation log.
+  and every action it takes is in the moderation log. The host's operator may require it of every staff account
+  (`just mod twofactor_staff on`); two-factor for signing in is any player's own choice, and nobody is locked out by it.
 
 ### Alive world (bots and residents)
 - **A1 Bots are residents.** Always logged in, a range of skill (`Competence`), fighting through the one shared

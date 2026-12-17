@@ -48,7 +48,6 @@ class OAuthTest {
         McpTokens.password = { _, password -> password == "hunter22" }
         LoginGuard.wrong = Guesses(LoginGuard.PER_ADDRESS, Int.MAX_VALUE, LoginGuard.WINDOW_MS)
         LoginGuard.tries = Guesses(LoginGuard.PER_ACCOUNT, Int.MAX_VALUE, LoginGuard.WINDOW_MS)
-        LoginGuard.codes = Guesses(LoginGuard.PER_ACCOUNT_CODES, Int.MAX_VALUE, LoginGuard.WINDOW_MS)
         McpTokens.targets = Guesses(perAddress = 10, inAll = Int.MAX_VALUE, windowMs = 600_000L)
         // every test its own counts: they are the world's, and one class's tests share its JVM
         OAuth.registrations = Guesses(perAddress = 20, inAll = Int.MAX_VALUE, windowMs = 3_600_000L)

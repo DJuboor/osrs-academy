@@ -33,8 +33,9 @@ import java.util.concurrent.TimeUnit
  * Two-factor ([TwoFactor]): a staff account turns it on here (begin, then its app's first code); once on, a sign-in
  * gives a code (or a recovery code) before anything else is answered. An owner or an administrator must have it on
  * while any other staff account exists, and an owner has it on before making a second person staff,
- * and that person before being made more than a moderator. A wrong code counts as a wrong password from its address
- * and against the account ([LoginGuard.codes]). The host's operator resets it (`just mod twofactor <name>`).
+ * and that person before being made more than a moderator. Wrong codes are counted ([TwoFactor.counted]). The host's
+ * operator resets it (`just mod twofactor <name>`), and may require it of every staff account, moderators too
+ * (`just mod twofactor_staff on`, [require]: off unless turned on).
  *
  * Capacity ([capacity]): before the website asks the host agent (deploy/host/hostagent.py) to list, add, stop, start or
  * remove a world, it asks here: an owner with two-factor on, the change logged. The agent checks its own token and names.
@@ -64,7 +65,7 @@ object Staff {
         "delete" to Action(3, "Deletes an account on its player's request: every character, its login, tokens and email."),
         "controls" to Action(1, "This list: every staff and developer control and who may use it."),
         "verify" to Action(1, "Gives this sign-in's two-factor code, or a recovery code."),
-        "totp_begin" to Action(1, "Starts two-factor for the signed-in account: its secret, shown once."),
+        "totp_begin" to Action(1, "Starts two-factor for the signed-in account: its secret, shown once. From then every sign-in on a new computer asks for a code."),
         "totp_confirm" to Action(1, "Turns two-factor on with the app's first code: ten recovery codes, shown once."))
     /** The least role each action needs. */
     val MAY = ACTIONS.mapValues { it.value.need }
@@ -94,14 +95,58 @@ object Staff {
     private fun staffAccounts(): Set<String> =
         (WorldPreset.owners.map(::key).filter { Auth.storageProvider.checkUsernameTaken(it) } + WorldPreset.granted().keys + WorldPreset.staffList().map { key(it["account"].toString()) }).toSet()
 
-    /** A two-factor code of [me] is checked by [check] (null: wrong): none while its address or the account is past its
-     *  wrong ones, and a wrong one counts against both. */
+    /** A two-factor code of [me] is checked by [check] (null: wrong), within the wrong ones its account and address may give. */
     private fun <T : Any> code(me: String, address: String, check: () -> T?): T {
-        if (LoginGuard.wrong.blocked(address) || LoginGuard.codes.blocked(me)) refused("Too many wrong codes: wait ten minutes.")
-        return check() ?: run {
-            LoginGuard.wrong.wrong(address); LoginGuard.codes.wrong(me)
-            refused("That code is not right. Codes change every 30 seconds and each works once: try the next one.")
-        }
+        val c = TwoFactor.counted(me, address) { check() }
+        if (c.wait) refused("Too many wrong codes: wait ten minutes.")
+        return c.got ?: refused("That code is not right. Codes change every 30 seconds and each works once: try the next one.")
+    }
+
+    // ---- two-factor required of staff ----
+
+    /** The log's action for [require], its latest line the switch: until 1 on, 0 off. */
+    private const val REQUIRE = "twofactor_staff"
+    const val REQUIRE_MS = 10_000L
+    @Volatile private var require: Pair<Long, Boolean> = 0L to false
+
+    /** Whether every staff account must have two-factor on: the moderation log's latest word, read again every [REQUIRE_MS]
+     *  so every world of the group follows; the last read while the log cannot be read. */
+    fun required(now: Long = System.currentTimeMillis()): Boolean {
+        require.let { (at, on) -> if (now - at in 0 until REQUIRE_MS) return on }
+        val on = try { Moderation.latest(REQUIRE).values.any { it["until"] == 1L } } catch (e: Exception) { require.second }
+        require = now to on
+        return on
+    }
+
+    /** The switch read again at the next ask. */
+    fun forgetRequire() { require = 0L to false }
+
+    /** Whether [login], or a character of its, is an owner or has rights (a ban aside). */
+    fun isStaff(login: String): Boolean = GameWorld.authenticator.storageProvider.let { store ->
+        Characters.names(Characters.owner(login)).any { n -> WorldPreset.ownerName(n) || (store.checkUsernameTaken(n) && store.getAccountInfo(n).rights > 0) }
+    }
+
+    /** Whether [login] is staff that must turn two-factor on before it signs in anywhere but the Account page and here. */
+    fun mustTurnOn(login: String): Boolean = required() && TwoFactor.guard(login) == null && isStaff(login)
+
+    /** The staff accounts without two-factor. */
+    private fun without(): List<String> = staffAccounts().filter { TwoFactor.guard(it) == null }.sorted()
+
+    /**
+     * The operator's switch ([want] "on" or "off"; "": says how it stands): what it does, said each time. It goes on only
+     * once every staff account has two-factor, so turning it on shuts nobody out; from then an account is made staff only
+     * with it on, and staff cannot turn it off. One the operator resets, or the config adds, signs in on the Account page
+     * with its password to turn it on.
+     */
+    fun require(by: Moderation.By, want: String, reason: String): String {
+        val lack = without()
+        val who = if (lack.isEmpty()) "Every staff account has it on." else "Without it now: ${lack.joinToString()}."
+        val does = "On, a staff account without two-factor signs in nowhere but the Account page and the staff portal, where it turns it on; nobody is made staff " +
+            "without it, and staff cannot turn it off. Remembered computers and connected AIs stay signed in. Players are not asked for anything."
+        if (want !in setOf("on", "off", "")) refused("on or off; nothing says how it stands.")
+        if (want == "on" && lack.isNotEmpty()) refused("Not turned on. $who Each turns it on at the Account page first, or loses its role.")
+        if (want.isNotEmpty()) { Moderation.record(by, REQUIRE, "staff", if (want == "on") 1 else 0, reason); forgetRequire() }
+        return "Two-factor for staff is ${if (required()) "required" else "not required"}. $does $who"
     }
 
     /** [account] (signed in) does [action] with [b]'s fields: (status, answer). A refusal is 400 {error: refused, why}. */
@@ -118,7 +163,7 @@ object Staff {
         val on = TwoFactor.on(me)
         // an owner or administrator without it must turn it on before anything else while another staff account exists
         // (the first owner, alone, turns it on before granting anyone)
-        val due = !on && role >= 2 && staffAccounts().any { it != me }
+        val due = !on && (required() || role >= 2 && staffAccounts().any { it != me })
         // once two-factor is on, a sign-in is answered nothing until it has given a code
         if (on && action != "verify" && !TwoFactor.passed(session, me)) return 401 to mapOf("error" to "code")
         if (due && action !in BEFORE) return 403 to mapOf("error" to "twofactor")
@@ -188,7 +233,7 @@ object Staff {
         // an owner at the portal (the host's operator stands above this: the account then turns it on at its first visit)
         if (by.rights == 3 && want >= 1 && account != by.name) {
             if (!TwoFactor.on(by.name)) refused("Turn your two-factor on first (Security): it comes before a second person is made staff.")
-            if (want >= 2 && !TwoFactor.on(account)) refused("$account has no two-factor yet: make it a moderator, have it turn two-factor on here, then make it ${ROLES[want]}.")
+            if ((want >= 2 || required()) && !TwoFactor.on(account)) refused(if (required()) "$account has no two-factor yet, and staff must have it: it turns it on at the Account page first." else "$account has no two-factor yet: make it a moderator, have it turn two-factor on here, then make it ${ROLES[want]}.")
         }
         val owner = WorldPreset.ownerName(account)
         if (want == 3) {

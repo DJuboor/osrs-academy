@@ -59,7 +59,8 @@ object WebSessions {
         db { c -> c.prepareStatement("DELETE FROM $TABLE WHERE hash = ?").use { it.setString(1, hash(token)); it.executeUpdate() } }
     }
 
-    fun endAll(account: String) {
-        db { c -> c.prepareStatement("DELETE FROM $TABLE WHERE account = ?").use { it.setString(1, key(account)); it.executeUpdate() } }
+    /** Every sign-in of [account] but [except]. */
+    fun endAll(account: String, except: String = "") {
+        db { c -> c.prepareStatement("DELETE FROM $TABLE WHERE account = ? AND hash <> ?").use { it.setString(1, key(account)); it.setString(2, hash(except)); it.executeUpdate() } }
     }
 }

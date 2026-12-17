@@ -227,6 +227,8 @@ object AgentRuns {
         if (action !in setOf("approve", "deny")) return Http.json(ex, mapOf("error" to "POST /api/devices/approve or /deny"), 404)
         if (action == "approve" && b["check"] == true) return OAuth.look(code, address).let { (d, why) -> if (d == null) Http.json(ex, mapOf("error" to why), 409) else Http.json(ex, mapOf("device" to d)) }
         val allow = action == "approve"
+        // an AI let in is a sign-in: with two-factor on it gives a code, which the page the machine names asks for
+        if (allow && !McpTokens.coded(ex, emptyMap<String, Any>(), account, "Two-factor is on: open the address your machine shows, and sign in there.")) return
         OAuth.decide(account, address, code, allow)?.let { return Http.json(ex, mapOf("error" to it), 409) }
         Http.json(ex, mapOf((if (allow) "approved" else "denied") to true))
     }

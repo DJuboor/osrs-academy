@@ -265,8 +265,11 @@ object McpTokens {
         try { GameWorld.authenticator.storageProvider.getAccountInfo(account).rights > 0 } catch (e: Exception) { true }
     }
 
-    /** The account a token route's caller may manage: [body]'s player with its password, or that player's client with
-     *  its session key. Null: the request has been answered (401, or 429 after too many wrong passwords). */
+    /**
+     * The account a token route's caller may manage: [body]'s player with its password, or that player's client with
+     * its session key. Null: the request has been answered (401, or 429 after too many wrong passwords). With two-factor
+     * on the password takes the account's "code" too, or the "session" that /list answers once it was given one.
+     */
     internal fun owner(ex: HttpExchange, body: Map<*, *>): String? {
         val account = key(body["player"]?.toString() ?: Http.query(ex)["player"] ?: "")
         val pass = body["password"]?.toString() ?: ""
@@ -280,7 +283,28 @@ object McpTokens {
             Http.json(ex, mapOf("error" to "wrong name or password"), 401)
             return null
         }
+        val session = body["session"]?.toString() ?: ""
+        if (session.isNotEmpty() && WebSessions.account(session) == account) return account
+        if (path(ex) !in CODED && !coded(ex, body, account, "Enter your two-factor code.")) return null
         return account
+    }
+
+    private fun path(ex: HttpExchange) = ex.requestURI.path.substringAfterLast('/')
+    /** The routes that take the account's code whoever asks ([handle]), so [owner] does not use it up first; and those
+     *  whose "code" is a machine's (AgentRuns.device), which lets none in without two-factor's itself. */
+    private val CODED = setOf("give", "link", "unlink", "approve", "deny")
+
+    /** Whether [body]'s "code" is the two-factor code a sign-in by [name] gives, or none is due; else the request is
+     *  answered, with [ask] where none was given and the kind "code". */
+    internal fun coded(ex: HttpExchange, body: Map<*, *>, name: String, ask: String): Boolean {
+        val login = TwoFactor.guard(name) ?: return true
+        when (TwoFactor.answer(login, body["code"]?.toString() ?: "", Access.address(ex))) {
+            TwoFactor.Answer.OK -> return true
+            TwoFactor.Answer.ASK -> Http.json(ex, mapOf("error" to ask, "kind" to "code"), 401)
+            TwoFactor.Answer.WAIT -> Http.json(ex, mapOf("error" to "too many wrong codes: wait ten minutes"), 429)
+            else -> Http.json(ex, mapOf("error" to "That code is not right. Each works once: try the next one.", "kind" to "code"), 401)
+        }
+        return false
     }
 
     /**
@@ -295,6 +319,8 @@ object McpTokens {
      *   /api/mcp-token/unlink {character} takes it off again.
      * - /api/mcp-token/revoke {id}: {"revoked"}; or {token} alone, the token its own proof. A revoke also ends what
      *   that account's AI is doing (PlayerMcp.end).
+     * With two-factor on, giving a character to an agent, linking one and taking one off give the account's `code`, and
+     * linking a name that has it on gives that name's, `characterCode`.
      */
     fun handle(ex: HttpExchange) {
         if (ex.requestMethod != "POST") return Http.json(ex, mapOf("error" to "POST"), 405)
@@ -308,10 +334,15 @@ object McpTokens {
             return Http.json(ex, mapOf("revoked" to revoke(account, body["token"].toString()).also { if (it) platform.agent.PlayerMcp.end(account) }))
         }
         // a character's client manages its account's tokens: it was opened with the account's login
-        val account = Characters.owner(owner(ex, body) ?: return)
+        val asked = owner(ex, body) ?: return
+        val account = Characters.owner(asked)
+        // the game client has no field for a code: what it shows says where there is one
+        if (path(ex) in CODED && !coded(ex, body, asked, if (Access.hasLogin(ex, asked)) "Two-factor is on: do this on the website's Account page." else "Enter your two-factor code.")) return
+        // a session for the page only to a password and a code, both checked in owner: a client's key came past them
+        val proved = !body["password"]?.toString().isNullOrEmpty() && body["code"] != null && TwoFactor.guard(asked) != null
         when {
             path.endsWith("/revoke") -> Http.json(ex, mapOf("revoked" to revoke(account, body["id"]?.toString() ?: "").also { if (it) platform.agent.PlayerMcp.end(account) }))
-            path.endsWith("/list") -> Http.json(ex, mapOf("tokens" to list(account), "characters" to linked(account),
+            path.endsWith("/list") -> Http.json(ex, (if (proved) mapOf("session" to WebSessions.issue(asked)) else emptyMap()) + mapOf("tokens" to list(account), "characters" to linked(account),
                 "agents" to AccountAgents.view(account), "own" to AccountAgents.playerCharacters(account)))
             // the person hands a character of theirs to one of their agents, or takes one back (AccountAgents)
             path.endsWith("/give") -> (AccountAgents.give(account, body["character"]?.toString() ?: "", body["agent"]?.toString() ?: "")
@@ -340,6 +371,7 @@ object McpTokens {
                     guesses.blocked(address) || targets.blocked(target(other, address)) -> Http.json(ex, mapOf("error" to "too many wrong attempts; wait a minute"), 429)
                     other.isEmpty() || !password(other, body["characterPassword"]?.toString() ?: "") -> { guesses.wrong(address); if (other.isNotEmpty()) targets.wrong(target(other, address)); Http.json(ex, mapOf("error" to "wrong name or password for the account to link"), 401) }
                     staff(other) || staff(account) -> Http.json(ex, mapOf("error" to "a staff account can't be linked"), 403)
+                    !coded(ex, mapOf("code" to body["characterCode"]), other, "$other has two-factor on: add it on the website's Account page.") -> {}
                     else -> link(account, other).let { why -> if (why == null) Http.json(ex, mapOf("linked" to other, "characters" to linked(account))) else Http.json(ex, mapOf("error" to why), 409) }
                 }
             }

@@ -336,7 +336,8 @@ can ssh to the host: `just mod`) stands above them. Only owners grant rights:
 just mod rights <name> moderator       # or player, administrator; at once if the account is online
 just mod role <name> owner             # an owner of the staff portal beside config.yaml's
 just mod staff                         # the owners and every account with rights
-just mod twofactor <name> "lost phone" # resets a staff account's two-factor
+just mod twofactor <name> "lost phone" # turns an account's two-factor off
+just mod twofactor_staff               # whether staff must have two-factor on, and what that does
 just mod ban <name> 7d "luring"        # mute, unmute, unban, kick, ipban, unipban alike, logged as operator
 just mod reports                       # this world's Report Abuse reports; MOD_WORLD=normal for another
 just mod log [name]                    # who did what to whom
@@ -346,6 +347,41 @@ or, signed in as an owner, the website's staff portal (`/admin`: roles, world se
 log, capacity). No in-game command grants rights, and the `dev` flag must stay off on any world strangers reach: a dev world runs
 every command for everyone. Staff need two-factor at the portal: an owner or administrator while other staff exist, and
 anyone above moderator.
+
+### Two-factor, and getting back in
+
+Any player turns two-factor on at the website's Account page. From then their password asks for a code from an
+authenticator app too, once a computer: in the game, on the Account page, and at each AI's sign-in. What is signed in
+already stays, and an account without it signs in as before. The ways back in, the first that applies:
+
+1. A computer that gave a code needs the password alone.
+2. A recovery code, one of the ten shown when it was turned on, in place of the app's.
+3. A player with a confirmed email: *Forgot password?*, then "I lost my authenticator app" on the mailed page. Two-factor
+   turns off three days later, the address is told at once, and any code given meanwhile keeps it on. Not for staff.
+4. The host's operator, for any account, the owner's included: `just mod twofactor <name> "why"`. It takes ssh to the
+   host and a running world; the password then signs in alone, and two-factor can be turned on again.
+5. No world runs: on the host, in the accounts' database (the first world's of the group), take the row that says it is
+   on (the name in lower case, `_` for a space):
+
+```sh
+sql() { docker exec -i academy-<world>-db-1 sh -c 'MYSQL_PWD=$MARIADB_ROOT_PASSWORD exec mariadb -uroot global'; }
+echo "DELETE FROM academy_staff_totp WHERE account = '<name>';" | sql
+```
+
+The password forgotten too, and no email: make a new account on the website with a password you know, and give its
+password to the old one (then change it on the Account page, and delete the new account):
+
+```sh
+echo "UPDATE members a JOIN members b ON b.username = '<new>' SET a.password = b.password WHERE a.username = '<name>';" | sql
+```
+
+The apps' keys are encrypted under the host's `SIGNUP_TOKEN` (`secrets.env`): a new token makes every app's codes wrong
+(recovery codes still work), so keep it through a move or a restore.
+
+`just mod twofactor_staff on` requires it of every staff account. It is off unless turned on, refuses while a staff
+account lacks it (and names them), and once on: nobody is made staff without it, staff cannot turn it off, and one
+without it (the operator turned it off, or the config named a new owner) signs in on the Account page and the staff
+portal only, to turn it on. Signed-in computers and AIs stay. `just mod twofactor_staff off` undoes it.
 
 In the game, moderators have `::mute`, `::unmute`, `::ban`, `::unban`, `::kick`, `::reports`, `::alts` and `::modlog`;
 administrators also `::ipban` and `::unipban`. Time is `30m`, `12h`, `7d` or `perm`; a moderator's mute or ban lasts at
