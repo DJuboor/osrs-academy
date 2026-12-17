@@ -171,6 +171,7 @@ enum Task {
     Heal { amount: i32 },
 }
 
+use crate::stage::hitpoints;
 pub use crate::stage::Mark;
 
 /// One lair's state (KalphiteKing.Lair).
@@ -304,7 +305,7 @@ impl Kk {
         f.hurt(1, dmg, delay, 0);
         s.dealt[0] += dmg;
         if s.aura == AURA_RED && rolled > 0 {
-            s.tasks.push((f.tick + delay.max(1), Task::Heal { amount: rolled }));
+            s.tasks.push((f.tick + delay.max(1), Task::Heal { amount: hitpoints(f, rolled) }));
         }
     }
 
@@ -538,6 +539,8 @@ impl Kk {
             }
             let mut m = Mob::new(MARAUDER, at, None);
             (m.aggressive, m.agg_radius, m.level, m.walks, m.walk_radius, m.death) = (true, 8, 96, true, 0, 3);
+            m.max = hitpoints(f, m.max);
+            m.hp = m.max;
             let slot = (1..crate::pvm::TEAM_SLOTS).find(|&sl| f.slots[sl].map_or(true, |j| !f.mobs[j].up(f.tick)));
             m.slot = slot;
             let j = f.n;
@@ -578,7 +581,7 @@ impl Kk {
     fn next(f: &mut Fight, s: &mut State) -> Move {
         let k = king(f);
         let hp = f.mobs[k].hp;
-        if (s.waves as usize) < MARAUDER_AT.len() && hp <= MARAUDER_AT[s.waves as usize] {
+        if (s.waves as usize) < MARAUDER_AT.len() && hp <= hitpoints(f, MARAUDER_AT[s.waves as usize]) {
             s.step += 1;
             return Marauders;
         }
@@ -809,6 +812,8 @@ pub fn begin(f: &mut Fight) {
     let stance = STANCES[f.r.random(3) as usize];
     let mut m = Mob::new(stance, KING_SPAWN, Some(0));
     (m.walks, m.aggressive, m.walk_radius, m.level, m.death) = (false, false, 0, 2500, 5);
+    m.max = hitpoints(f, HITPOINTS);
+    m.hp = m.max;
     f.add(m);
     if let Some(s) = f.ext.as_mut().and_then(|b| b.downcast_mut::<State>()) {
         s.risen = true;
@@ -941,9 +946,9 @@ impl Lair for Kk {
         let s = b.downcast_mut::<State>().unwrap();
         let hp = f.mobs[k].hp;
         let total = h.est.max(0) + h.second.max(0);
-        if !s.revived && hp <= REVIVE_BELOW && total >= hp && f.r.random(5) == 0 {
+        if !s.revived && hp <= hitpoints(f, REVIVE_BELOW) && total >= hp && f.r.random(5) == 0 {
             s.revived = true;
-            f.mobs[k].hp = REVIVE_TO;
+            f.mobs[k].hp = hitpoints(f, REVIVE_TO);
             h.est = 0;
             h.second = -1;
         }
@@ -1091,8 +1096,11 @@ impl crate::stage::Stage for Kk {
         match f.slots[0] {
             Some(k) if f.mobs[k].hp <= 0 || f.mobs[k].died >= 0 => 0,
             Some(k) => f.mobs[k].hp.max(0),
-            None => if state(f).is_some_and(|s| s.over) { 0 } else { HITPOINTS },
+            None => if state(f).is_some_and(|s| s.over) { 0 } else { hitpoints(f, HITPOINTS) },
         }
+    }
+    fn whole(&self, f: &Fight) -> i32 {
+        hitpoints(f, HITPOINTS)
     }
     fn over(&self, f: &Fight) -> bool {
         state(f).map_or(true, |s| s.over)

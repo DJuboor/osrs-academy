@@ -151,6 +151,7 @@ def test_task_points_and_rares_follow_the_worlds_dials():
     assert world.fill("⟦task_size(100)⟧", d) == "15"  # 100 x 0.153, at least 5
     assert world.fill("⟦task_size(20)⟧", d) == "5"
     assert world.fill("⟦rare_one_in(200)⟧", {**d, "drop_multiplier": 1}) == "200"
+    assert [world.fill("⟦team_boss_hitpoints(2600)⟧", {**d, "player_attack_speed": s}) for s in (1.0, 2.0)] == ["2,600", "5,200"]
 
 
 def test_slayer_masters_pay_and_points_buy_by_the_worlds_dials():

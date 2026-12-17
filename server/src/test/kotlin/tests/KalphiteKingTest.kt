@@ -196,6 +196,30 @@ class KalphiteKingTest {
         } }
     }
 
+    /** Twice 2009's attack speed: his hitpoints twice over through a change of stance, and so all that goes by them. */
+    @Test fun hisHitpointsAnswerHowFastHisPlayersAttack() {
+        TestUtils.getMockPlayer("kk-fast").use { p ->
+            p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, 2.0)
+            val lair = KalphiteKing.open()
+            try {
+                lair.join(p)
+                lair.begin()
+                p.location = lair.local(KalphiteKing.LAIR_ARRIVE)
+                val k = lair.king!!
+                Assertions.assertEquals(5200 to 5200, k.skills.lifepoints to k.skills.maximumLifepoints)
+                k.skills.lifepoints = 4000
+                lair.switch(KalphiteKing.STANCES.first { it != lair.stance })
+                TestUtils.advanceTicks(3, false)
+                Assertions.assertEquals(4000 to 5200, k.skills.lifepoints to k.skills.maximumLifepoints, "the new stance's maximum is his own")
+                lair.marauders()
+                Assertions.assertTrue(lair.marauders.all { it.skills.lifepoints == 2 * KalphiteKing.MARAUDER_HP })
+                k.skills.lifepoints = 2 * KalphiteKing.REVIVE_BELOW
+                Assertions.assertTrue((1..200).any { lair.cheatsDeath(1000) }, "low enough to cheat death")
+                Assertions.assertEquals(2 * KalphiteKing.REVIVE_TO, k.skills.lifepoints)
+            } finally { lair.end() }
+        }
+    }
+
     @Test fun marauderWavesComeFiveThenTen() {
         TestUtils.getMockPlayer("kk-marauders").use { p ->
             val lair = KalphiteKing.enter(p)

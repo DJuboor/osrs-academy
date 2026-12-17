@@ -2,6 +2,7 @@ package content.minigame.riseofthesix
 
 import content.boss.BossHits
 import content.boss.Mark
+import content.boss.hitpoints
 import content.boss.sameTeam
 import core.api.*
 import core.cache.def.impl.NPCDefinition
@@ -49,7 +50,8 @@ import kotlin.math.min
  *
  * The numbers are the Kalphite King's scale (content.boss.kalphiteking): a hit is 2013's or 2014's over 82 (a player in
  * Torva had 8,160 life points then, 99 here), how often one lands is that player's chance to be hit then ([ACCURACY]),
- * and a brother's hitpoints are a hundredth.
+ * and a brother's hitpoints are a hundredth at 2009's attack speed, as many times more where players attack faster
+ * ([Fight.speed]).
  *
  * The rules: 500 hitpoints each, hits of up to 16 (melee, every 5 ticks), 10 (Ahrim's magic every 5 and Karil's bolts
  * every 4), Dharok's rising as he falls, half through the right protection prayer. A brother is fought
@@ -114,6 +116,7 @@ object RiseOfTheSix {
     /** The fight's own rare rewards, rolled beside the common table: 2013's level 90 kiteshields. */
     @JvmField val REWARDS = content.item.tier90.Tier90.KITESHIELDS
 
+    /** At 2009's attack speed, as [KILL_HEAL] and [PIN_BREAK] are ([Fight.scaled]). */
     const val HITPOINTS = 500
     /**
      * Each brother's swing (the game's cache of 3 December 2013: 1,296 for the four with melee every 5 ticks, 864 for
@@ -238,6 +241,10 @@ object RiseOfTheSix {
 
     /** One team's instance: its dungeon (none for an RL seat), the arena and its shadow copy, later the tunnel. */
     class Fight(val base: Location, val regionIds: Set<Int>, val private: Boolean = false, val dungeon: Dungeon? = null) {
+        /** How many times as fast as in 2009 its players attack: the world's, or the seats' own as an RL set has it. */
+        var speed = 1.0
+        /** [n] of a brother's hitpoints at 2009's attack speed, at [speed]. */
+        fun scaled(n: Int) = hitpoints(n, speed)
         /** Who is in the arena. */
         val players = LinkedHashSet<Player>()
         /** Who is in the dungeon (the corridor or the graveyard), not in the arena. */
@@ -295,6 +302,7 @@ object RiseOfTheSix {
 
         /** Into the arena: west of the rift or east ([west]; by turns when null). The brothers rise five ticks after the first. */
         fun join(player: Player, west: Boolean? = null) {
+            if (!started) speed = platform.scaling.Scaling.attackSpeed(player)
             below.remove(player)
             players += player
             setAttribute(player, ATTR_FIGHT, this)
@@ -341,7 +349,7 @@ object RiseOfTheSix {
 
         fun begin() {
             started = true
-            for (id in BROTHERS) rise(id, HITPOINTS)
+            for (id in BROTHERS) rise(id, scaled(HITPOINTS))
             val east = BROTHERS.filter { it !in west }
             say("<col=8040c0>${west.joinToString(", ", transform = ::name)} rise west of the rift; ${east.joinToString(", ", transform = ::name)} east.</col>")
             lastKill = GameWorld.ticks
@@ -359,7 +367,7 @@ object RiseOfTheSix {
             n.walkRadius = 4
             setAttribute(n, ATTR_FIGHT, this)
             n.init()
-            n.skills.lifepoints = hp
+            hitpoints(n, scaled(HITPOINTS), hp)
             n.graphics(Graphics(SHADOW))
             alive[id] = n
             dead.remove(id)
@@ -379,7 +387,7 @@ object RiseOfTheSix {
             spearTick(now)
             if (soakEnds != 0 && now >= soakEnds) dharokSwings()
             if (dead.isNotEmpty() && now - lastKill >= REVIVE_TICKS) {
-                for (id in dead.toList()) rise(id, HITPOINTS / 2)
+                for (id in dead.toList()) rise(id, scaled(HITPOINTS) / 2)
                 lastKill = now
                 for (p in players) sendMessage(p, "<col=8040c0>No one has fallen for too long: the fallen brothers rise again!</col>")
             }
@@ -647,7 +655,7 @@ object RiseOfTheSix {
                 // held there, he feels none of it: it counts toward letting go
                 pinDealt += hit
                 state.estimatedHit = 0; state.secondaryHit = -1
-                if (pinDealt >= PIN_BREAK) unpin(pinned!!)
+                if (pinDealt >= scaled(PIN_BREAK)) unpin(pinned!!)
             }
         }
 
@@ -665,7 +673,7 @@ object RiseOfTheSix {
         }
 
         /** A brother's max hit now: his own, Dharok's rising to [DHAROK_LAST] as he falls, doubled in the realm. */
-        fun maxHit(n: NPC): Int = MAX_HIT.getValue(n.id).let { if (n.id == DHAROK) it + (DHAROK_LAST - it) * (HITPOINTS - n.skills.lifepoints) / HITPOINTS else it } * power()
+        fun maxHit(n: NPC): Int = MAX_HIT.getValue(n.id).let { if (n.id == DHAROK) it + (DHAROK_LAST - it) * (scaled(HITPOINTS) - n.skills.lifepoints) / scaled(HITPOINTS) else it } * power()
 
         /** A brother down: the others heal, the realm opens on the third, the chest on the sixth. */
         fun killed(n: NPC) {
@@ -676,7 +684,7 @@ object RiseOfTheSix {
             lastKill = GameWorld.ticks
             if (n.id == DHAROK) soakEnds = 0
             if (n.id == TORAG) pinned?.let { unpin(it) }
-            for ((_, o) in alive) o.skills.heal(KILL_HEAL)
+            for ((_, o) in alive) o.skills.heal(scaled(KILL_HEAL))
             say("<col=8040c0>${n.name} falls${if (alive.isNotEmpty()) ", and his brothers grow stronger" else ""}.</col>")
             if (alive.isEmpty()) { won(); return }
             if (!realmDone && dead.size == 3) runWorldTask(3) { if (!over) shift(true) }

@@ -88,6 +88,7 @@ pub fn west(day: i64) -> [i32; 3] {
     [b[0], b[1], b[2]]
 }
 
+use crate::stage::hitpoints;
 pub use crate::stage::Mark;
 
 /// The arrivals west and east of the rift (Fight.join's by turns), the portal on the rift (its 3x3's south-west) and the
@@ -239,7 +240,7 @@ impl Six {
     fn max_hit(f: &Fight, k: usize) -> i32 {
         let m = &f.mobs[k];
         let base = MAX_HIT[at(m.id)];
-        let max = if m.id == DHAROK { base + (DHAROK_LAST - base) * (HITPOINTS - m.hp) / HITPOINTS } else { base };
+        let max = if m.id == DHAROK { base + (DHAROK_LAST - base) * (m.max - m.hp) / m.max } else { base };
         max * power(f)
     }
 
@@ -270,7 +271,7 @@ impl Six {
         let dy = if f.tick < s.realm_ends { REALM_DY } else { 0 };
         let mut m = Mob::new(id, (x, y + dy), Some(at(id)));
         (m.walks, m.walk_radius, m.aggressive, m.level, m.death, m.scripted) = (true, 4, false, 650, 3, true);
-        m.hp = hp;
+        (m.hp, m.max) = (hp, hitpoints(f, HITPOINTS));
         m.x[0] = s.rises;
         s.rises += 1;
         match k {
@@ -315,7 +316,7 @@ impl Six {
             Self::unpin(f, s);
         }
         for o in alive(f) {
-            f.mobs[o].hp = (f.mobs[o].hp + KILL_HEAL).min(f.mobs[o].max);
+            f.mobs[o].hp = (f.mobs[o].hp + hitpoints(f, KILL_HEAL)).min(f.mobs[o].max);
         }
         if alive(f).is_empty() {
             // Fight.won: out of the realm, the floor clear, the chest
@@ -580,7 +581,8 @@ impl Six {
         if !s.dead.is_empty() && now - s.last_kill >= REVIVE_TICKS {
             for k in std::mem::take(&mut s.dead) {
                 let id = f.mobs[k].id;
-                Self::rise(f, s, id, HITPOINTS / 2, Some(k));
+                let hp = hitpoints(f, HITPOINTS) / 2;
+                Self::rise(f, s, id, hp, Some(k));
             }
             s.last_kill = now;
         }
@@ -717,7 +719,7 @@ impl Lair for Six {
                     s.pin_dealt += hit;
                     h.est = 0;
                     h.second = -1;
-                    if s.pin_dealt >= PIN_BREAK {
+                    if s.pin_dealt >= hitpoints(f, PIN_BREAK) {
                         Self::unpin(f, s);
                         f.focus(me);
                     }
@@ -791,7 +793,8 @@ pub fn begin(f: &mut Fight) {
     let s = b.downcast_mut::<State>().unwrap();
     s.risen = true;
     for id in BROTHERS {
-        Six::rise(f, s, id, HITPOINTS, None);
+        let hp = hitpoints(f, HITPOINTS);
+        Six::rise(f, s, id, hp, None);
     }
     s.last_kill = f.tick;
     s.next_special = f.tick + SPECIAL_EVERY;
@@ -954,8 +957,11 @@ impl crate::stage::Stage for Six {
         let id = BROTHERS[slot];
         match alive(f).into_iter().find(|&k| f.mobs[k].id == id) {
             Some(k) => f.mobs[k].hp.max(0),
-            None => if state(f).is_some_and(|s| s.risen) { 0 } else { HITPOINTS },
+            None => if state(f).is_some_and(|s| s.risen) { 0 } else { hitpoints(f, HITPOINTS) },
         }
+    }
+    fn whole(&self, f: &Fight) -> i32 {
+        hitpoints(f, HITPOINTS) * BROTHERS.len() as i32
     }
     fn over(&self, f: &Fight) -> bool {
         state(f).map_or(true, |s| s.over)

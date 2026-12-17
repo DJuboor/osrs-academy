@@ -2247,7 +2247,7 @@ class FastKernelTeam(FastPvM):
             raise ValueError("the kernel's team fights: --boss-task boss_kalphiteking or boss_six, --boss-room seats a team, whole teams, no lessons")
         super().__init__(args)
 
-    HITPOINTS = {"boss_kalphiteking": 2600, "boss_six": 6 * 500}  # the King's; the six brothers' together (a clear)
+    HITPOINTS = {"boss_kalphiteking": 2600, "boss_six": 6 * 500}  # the King's; the six brothers' together (a clear), at 2009's attack speed
 
     def terms(self, rew: np.ndarray, i: np.ndarray) -> np.ndarray:
         """FastPvM's, or under --team-pay bench the Bench's score as it accrues (rs_rl.grade's: the team's kill, the share
@@ -2258,7 +2258,9 @@ class FastKernelTeam(FastPvM):
             return super().terms(rew, i)
         seen = getattr(self, "leaves_seen", np.zeros(len(i), np.float32))
         left, self.leaves_seen = np.maximum(i[:, 26] - seen, 0.0), i[:, 26].astype(np.float32)
-        return (i[:, 2] + i[:, 0] / self.HITPOINTS[self.args.boss_task] - self.args.team_death * (i[:, 3] + left)).astype(np.float32)
+        from .grade import TEAM_ARGS
+        whole = self.HITPOINTS[self.args.boss_task] * (self.args.boss_attack_speed or TEAM_ARGS["attack_speed"])  # content.boss.hitpoints
+        return (i[:, 2] + i[:, 0] / whole - self.args.team_death * (i[:, 3] + left)).astype(np.float32)
 
     def reset_args(self) -> dict:
         from .grade import TEAM_ARGS

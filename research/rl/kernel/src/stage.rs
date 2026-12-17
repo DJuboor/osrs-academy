@@ -31,6 +31,12 @@ impl Mark {
     }
 }
 
+/// content.boss.hitpoints: a team boss's `n` hitpoints at 2009's attack speed, as many times more as `f`'s players attack
+/// faster.
+pub fn hitpoints(f: &Fight, n: i32) -> i32 {
+    (n as f64 * f.cfg.attack_speed.max(1.0)).round() as i32
+}
+
 /// A team fight's content as Team.Stage reads it; `i` a party player's place, `s` an NPC slot.
 pub trait Stage: Sync {
     /// the fight's players in the order the content holds them (its LinkedHashSet: as they came in)
@@ -62,6 +68,8 @@ pub trait Stage: Sync {
     fn won(&self, f: &Fight) -> bool;
     /// the hitpoints the kill still has to take off boss `s` (s < the kings)
     fn left(&self, f: &Fight, s: usize) -> i32;
+    /// the hitpoints of the whole kill at the players' attack speed ([hitpoints])
+    fn whole(&self, f: &Fight) -> i32;
     /// the content ended the fight (a kill, or nobody left in it)
     fn over(&self, f: &Fight) -> bool;
     /// one life a fight: a seat that died waits outside till it ends

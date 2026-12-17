@@ -21,6 +21,6 @@ The '''Barrows brothers''' are six brothers buried in the mounds of the [[Barrow
 * Where they stand, how a run goes and what the chest gives: see [[Barrows]].
 
 == In Rise of the Six ==
-Their shadows have 500 hitpoints each, fight all at once across a rift, and take turns at specials. See [[Rise of the Six]].
+Their shadows have {{World|team_boss_hitpoints|500}} hitpoints each, fight all at once across a rift, and take turns at specials. See [[Rise of the Six]].
 
 [[Category:Academy pages]] [[Category:Monsters]]

@@ -72,6 +72,28 @@ class RiseOfTheSixTest {
         Assertions.assertTrue(f.alive.values.all { it.skills.lifepoints == 425 })
     }
 
+    /** Twice 2009's attack speed: each brother's hitpoints twice over, and the heal and the rise by them. */
+    @Test fun theirHitpointsAnswerHowFastTheirPlayersAttack() {
+        TestUtils.getMockPlayer("six-fast").use { p ->
+            p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, 2.0)
+            val f = RiseOfTheSix.open()
+            try {
+                f.join(p)
+                p.location = f.local(33, 30)
+                f.west = RiseOfTheSix.LAUNCH_WEST
+                f.begin()
+                Assertions.assertTrue(f.alive.values.all { it.skills.lifepoints == 1000 && it.skills.maximumLifepoints == 1000 })
+                Assertions.assertEquals(16, f.maxHit(f.alive.getValue(RiseOfTheSix.DHAROK)), "whole, he hits as at 2009's speed")
+                for ((_, n) in f.alive) n.skills.lifepoints = 400
+                f.killed(f.alive.getValue(RiseOfTheSix.KARIL))
+                Assertions.assertTrue(f.alive.values.all { it.skills.lifepoints == 450 }, "a twentieth of 1,000")
+                f.lastKill = GameWorld.ticks - RiseOfTheSix.REVIVE_TICKS
+                f.tick()
+                Assertions.assertEquals(500 to 1000, f.alive.getValue(RiseOfTheSix.KARIL).skills.let { it.lifepoints to it.maximumLifepoints })
+            } finally { f.end() }
+        }
+    }
+
     @Test fun theFallenRiseAtHalfAfterFiftyTicksWithoutAKill() = withFight("six-revive") { _, f ->
         f.killed(f.alive.getValue(RiseOfTheSix.KARIL))
         f.lastKill = GameWorld.ticks - RiseOfTheSix.REVIVE_TICKS

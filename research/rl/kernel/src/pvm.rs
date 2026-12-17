@@ -4303,7 +4303,7 @@ impl crate::seat::Room for Fight {
         MASKS
     }
     fn whole(&self) -> i32 {
-        self.general().whole()
+        self.lair.stage().map_or(self.general().whole(), |s| s.whole(self))
     }
     fn forms(&self) -> i32 {
         self.general().forms

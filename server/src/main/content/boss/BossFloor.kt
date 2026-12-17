@@ -4,6 +4,7 @@ import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.system.communication.CommunicationInfo
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -11,6 +12,7 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import core.game.world.repository.Repository
+import kotlin.math.roundToInt
 
 /**
  * What the team-instanced bosses (the Kalphite King, Rise of the Six) share: how a danger on the floor reads, the one call
@@ -25,6 +27,19 @@ data class Mark(val tile: Location, val radius: Int, val lands: Int, val max: In
 /** One hit a boss rolls at a player outside the combat pulse: who, by what [style] (null: typeless), how much, in how many ticks, out of what max. */
 fun interface BossHitListener {
     fun hit(npc: NPC, player: Player, style: CombatStyle?, damage: Int, delay: Int, max: Int)
+}
+
+/**
+ * A team boss's hitpoints where its players attack [speed] times as fast as in 2009 (platform.scaling.Scaling.attackSpeed):
+ * [n], its number at 2009's speed, as many times over, so that a kill takes the ticks and the food it would there. Every
+ * amount of his own hitpoints goes by it (the levels his fight turns at, his heals, the damage that frees a player).
+ */
+fun hitpoints(n: Int, speed: Double): Int = (n * speed).roundToInt()
+
+/** [npc] with [most] hitpoints at the most, [now] of them left. */
+fun hitpoints(npc: NPC, most: Int, now: Int = most) {
+    npc.skills.setStaticLevel(Skills.HITPOINTS, most)
+    npc.skills.lifepoints = now
 }
 
 object BossHits {

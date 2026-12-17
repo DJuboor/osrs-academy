@@ -1,5 +1,5 @@
 {{Academy note|The Kalphite King is later content brought into this world: he reached RuneScape in January 2013, after this world's 2009 snapshot. His fight is 2013's, its numbers scaled to 99-hitpoint combat. He is the only source of the [[Drygore weapons]].}}
-'''The Kalphite King''' is the exiled king of the kalphite. He has 2,600 hitpoints, and a team fights him in its own copy of his lair beneath the desert.
+'''The Kalphite King''' is the exiled king of the kalphite. He has {{World|team_boss_hitpoints|2600}} hitpoints, and a team fights him in its own copy of his lair beneath the desert.
 
 == Getting there ==
 * A chitin '''spike''' juts out of the desert south of the [[Jaldraocht Pyramid]] (around 3223, 2868). ''Enter'' it to climb down into the '''Exiled Kalphite Hive'''.
@@ -21,14 +21,16 @@ Your team is everyone in your clan chat channel, plus anyone you and they both h
 
 == Level ==
 He is the same level in each stance, and his hitpoints carry over when he changes stance. He has no ordinary attack: every hit he deals comes from the rotation below.
+
+His 2,600 hitpoints are for players who attack at 2009's speed. Where players attack faster he has as many times more, so twice as many where attacks are twice as fast; his marauders and the hitpoints at which he calls them, or refuses to die, go by the same rule. You attack {{World|player_attack_speed}} times as fast as in 2009 on this world.
 {| class="wikitable"
 ! Stance !! Level !! Hitpoints !! Ordinary attack
 |-
-| Melee || 2,500 || 2,600 || none
+| Melee || 2,500 || {{World|team_boss_hitpoints|2600}} || none
 |-
-| Ranged || 2,500 || 2,600 || none
+| Ranged || 2,500 || {{World|team_boss_hitpoints|2600}} || none
 |-
-| Magic || 2,500 || 2,600 || none
+| Magic || 2,500 || {{World|team_boss_hitpoints|2600}} || none
 |}
 
 == The fight ==
@@ -41,7 +43,7 @@ He is the same level in each stance, and his hitpoints carry over when he change
 |-
 | Magic || Blue || Ranged || Protect from Magic
 |}
-He uses the next special in his stance's fixed rotation every 6 ticks in his melee stance and every 5 in the others. Before a special he may switch stance (1 in 31; never in place of Beetlejuice), and the new stance's rotation then starts from the beginning. If he doesn't switch he may raise an aura (1 in 21), which lasts 8 ticks. A '''green aura''' heals him for three quarters of each hit he takes, so stop attacking. A '''red aura''' heals him for everything he deals, counted before your prayer cuts it. His Defence level is 85.
+He uses the next special in his stance's fixed rotation every 6 ticks in his melee stance and every 5 in the others. Before a special he may switch stance (1 in 31; never in place of Beetlejuice), and the new stance's rotation then starts from the beginning. If he doesn't switch he may raise an aura (1 in 21), which lasts 8 ticks. A '''green aura''' heals him for three quarters of each hit he takes, so stop attacking. A '''red aura''' heals him for everything he deals, counted before your prayer cuts it and times this world's attack speed ({{World|player_attack_speed}}). His Defence level is 85.
 
 {| class="wikitable"
 ! Stance !! Rotation
@@ -71,8 +73,8 @@ A protection prayer halves a hit he rolls for (Quake, Shove, spines, Impact). Bl
 * '''Combust''': one orb on one player's tile, as Wrack's, for up to 49; anyone it catches then burns for 5 hits of up to 8, one every 2 ticks.
 * '''Wild magic''': two orbs for each player, on the tiles west and east of them, bursting together 7 ticks later for up to 50.
 * Standing under him for 8 ticks starts hits of 1 to 12 every tick until you step out. When he comes up from a dig or a charge, he shoves aside anyone under him.
-* At 1,950 and at 650 hitpoints he stuns everyone within 3 tiles for a tick and calls his '''exiled marauders''': five, then ten. They are mages with 50 hitpoints that hit up to 8, and one hit in four poisons. Each rises on a tile of its own, and one that rises under a player hits them for 12 to 27. Kill them or tank them.
-* Below 300 hitpoints, a killing blow has a one in five chance of failing, once: he refuses to die and revives to 350.
+* At {{World|team_boss_hitpoints|1950}} and at {{World|team_boss_hitpoints|650}} hitpoints he stuns everyone within 3 tiles for a tick and calls his '''exiled marauders''': five, then ten. They are mages with {{World|team_boss_hitpoints|50}} hitpoints that hit up to 8, and one hit in four poisons. Each rises on a tile of its own, and one that rises under a player hits them for 12 to 27. Kill them or tank them.
+* Below {{World|team_boss_hitpoints|300}} hitpoints, a killing blow has a one in five chance of failing, once: he refuses to die and revives to {{World|team_boss_hitpoints|350}}.
 
 == Death ==
 A death in the lair is an ordinary death. You keep your three most valuable items (four with Protect Item, plus the always-kept list) and wake where you respawn. Your grave stands in the hive's graveyard, west of the way down from the ramp, not in the lair, so it stays when the lair ends. Bring food to fetch it: the graveyard's marauders guard it. The rest of your team fights on.

@@ -47,6 +47,28 @@ fn the_sixs_scripted_teams_end_as_the_engines_do() {
     held("six", ["floor", "spearbind", "split"], rise_of_the_six);
 }
 
+/// content.boss.hitpoints: at twice 2009's attack speed the King and the brothers rise with twice their hitpoints, and the
+/// whole kill the seat reads is theirs.
+#[test]
+fn the_bosses_hitpoints_answer_how_fast_the_team_attacks() {
+    use rs_kernel::pvm::{Fight, Lair};
+    use rs_kernel::{kk, six};
+    for (speed, times) in [(1.0, 1), (2.0, 2)] {
+        let cfg = Cfg { attack_speed: speed, ..Cfg::default() };
+        let mut f = Fight::new(&kk::LAIR, 3, 0, cfg);
+        f.begin();
+        assert_eq!(kk::LAIR.stage().unwrap().left(&f, 0), times * kk::HITPOINTS, "before he rises");
+        kk::begin(&mut f);
+        let k = f.mobs[kk::king(&f)];
+        assert_eq!((k.hp, k.max, kk::LAIR.stage().unwrap().whole(&f)), (times * 2600, times * 2600, times * 2600));
+        let mut f = Fight::new(&six::LAIR, 3, 0, cfg);
+        f.begin();
+        six::begin(&mut f);
+        assert!(six::alive(&f).iter().all(|&k| (f.mobs[k].hp, f.mobs[k].max) == (times * 500, times * 500)));
+        assert_eq!(six::LAIR.stage().unwrap().whole(&f), times * 3000);
+    }
+}
+
 /// boss_team's seats in the kernel (seat.rs over kk.rs and six.rs): a team of four (and one alone), each trip's familiar
 /// drawn, plays random acts through many episodes of each fight: rows finite and the space's widths, a benched seat's heads shut, every
 /// episode ending (a kill, a death, a leave or the fight's budget).

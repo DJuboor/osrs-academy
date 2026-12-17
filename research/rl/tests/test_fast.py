@@ -1470,9 +1470,9 @@ def test_the_team_fights_bench_pay_is_the_teams_kill_and_the_seats_share_with_a_
     from types import SimpleNamespace
 
     from rs_rl.fast import FastKernelTeam, parser
-    # Given three seats' step at the King: one dealt 260 of his 2600, one saw the team's kill, one died (seat info 0, 2, 3)
+    # Given three seats' step at the King: one dealt 520 of his 5200 (twice 2009's attack speed), one saw the team's kill, one died (seat info 0, 2, 3)
     info = np.zeros((3, 41), np.float32)
-    info[0, 0], info[1, 2], info[2, 3] = 260, 1, 1
+    info[0, 0], info[1, 2], info[2, 3] = 520, 1, 1
     args = parser().parse_args(["--boss-task", "boss_kalphiteking", "--team-pay", "bench", "--team-death", "0.86"])
     # When the team loop reads it under the Bench's pay: Then a tenth of him pays 0.1, the kill 1, the death 0.86 less
     seat = SimpleNamespace(args=args, HITPOINTS=FastKernelTeam.HITPOINTS)

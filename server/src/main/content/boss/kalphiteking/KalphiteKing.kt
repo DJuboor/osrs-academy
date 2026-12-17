@@ -2,6 +2,7 @@ package content.boss.kalphiteking
 
 import content.boss.BossHits
 import content.boss.Mark
+import content.boss.hitpoints
 import content.boss.sameTeam
 import core.api.*
 import core.game.interaction.IntType
@@ -50,7 +51,8 @@ import kotlin.math.min
  * hits ([ACCURACY]) is the Hit chance page's formula (2013-11-28) for that player, at the levels of the game's own
  * ratings (its cache of 3 December 2013, which holds each NPC's most and speed too). His hitpoints are a hundredth of 2013's:
  * at 2009's attack speed four players in the best gear take him in about four minutes, the page's average kill then
- * (3 to 4). Where no source gives a number, the constant says so.
+ * (3 to 4); where players attack faster he has as many times more ([Lair.speed]), his marauders and his own levels too.
+ * Where no source gives a number, the constant says so.
  *
  * The fight: 2,600 hitpoints across three stances, the King's look and weakness changing with each: melee (yellow wings,
  * weak to magic), ranged (green, weak to stab) and magic (blue, weak to ranged). Each stance runs 2013's rotation, one step every 6 ticks
@@ -154,6 +156,7 @@ object KalphiteKing {
     private val ANIM_BURROW = Animation(11411, Priority.VERY_HIGH)
     private val ANIM_EMERGE = Animation(11407, Priority.VERY_HIGH)
 
+    /** At 2009's attack speed, as [MARAUDER_AT], [MARAUDER_HP], [REVIVE_BELOW] and [REVIVE_TO] are ([Lair.scaled]). */
     const val HITPOINTS = 2600
     /**
      * 2013's Defence level (the wiki's infobox: 85; levels mean the same in both games).
@@ -339,6 +342,10 @@ object KalphiteKing {
         private var released = false
         val marauders = ArrayList<NPC>()
         private val spikes = ArrayList<Pair<Scenery, Int>>()
+        /** How many times as fast as in 2009 its players attack: the world's, or the seats' own as an RL set has it. */
+        var speed = 1.0
+        /** [n] of his hitpoints at 2009's attack speed, at [speed]. */
+        fun scaled(n: Int) = hitpoints(n, speed)
         /** Ticks each player has stood under him. */
         private val under = LinkedHashMap<Player, Int>()
 
@@ -347,6 +354,7 @@ object KalphiteKing {
         fun inLair(e: Entity) = e.location.regionId in regionIds
 
         fun join(player: Player) {
+            if (king == null) speed = platform.scaling.Scaling.attackSpeed(player)
             players += player
             setAttribute(player, ATTR_LAIR, this)
             registerLogoutListener(player, LOGOUT) { p -> leave(p); p.location = OUTSIDE }
@@ -371,6 +379,7 @@ object KalphiteKing {
             k.isAggressive = false
             setAttribute(k, ATTR_LAIR, this)
             k.init()
+            hitpoints(k, scaled(HITPOINTS))
             king = k
             k.visualize(ANIM_TRANSFORM, transformGfx(k.id))
         }
@@ -435,7 +444,7 @@ object KalphiteKing {
                 Move.values().firstOrNull { it.name.equals(forced, true) }?.let { return it }
             }
             val hp = king?.skills?.lifepoints ?: 0
-            if (waves < MARAUDER_AT.size && hp <= MARAUDER_AT[waves]) { step++; return Move.MARAUDERS }
+            if (waves < MARAUDER_AT.size && hp <= scaled(MARAUDER_AT[waves])) { step++; return Move.MARAUDERS }
             val rotation = ROTATION.getValue(stance)
             val move = rotation[step % rotation.size]
             if (move != Move.GOO && RandomFunction.random(SWITCH_ODDS) == 0) return Move.SWITCH
@@ -504,7 +513,7 @@ object KalphiteKing {
         private fun strike(p: Player, style: CombatStyle?, dmg: Int, delay: Int, max: Int, rolled: Int = dmg) {
             val k = king ?: return
             BossHits.strike(k, p, style, dmg, delay, max)
-            if (aura == AURA_RED && rolled > 0) runWorldTask(max(1, delay)) { if (!over) k.skills.heal(rolled) }
+            if (aura == AURA_RED && rolled > 0) runWorldTask(max(1, delay)) { if (!over) k.skills.heal(scaled(rolled)) }
         }
 
         /** A hit of up to [maxHit] by [style], half through its protection prayer, landing in [delay] ticks; what landed. */
@@ -777,7 +786,7 @@ object KalphiteKing {
             val k = king ?: return 1
             step = 0
             k.visualize(ANIM_TRANSFORM, transformGfx(to))
-            runWorldTask(2) { if (!over && k.skills.lifepoints > 0) k.transformWithHpCarryover(to) }
+            runWorldTask(2) { if (!over && k.skills.lifepoints > 0) { k.transformWithHpCarryover(to); hitpoints(k, scaled(HITPOINTS), k.skills.lifepoints) } }
             return 6
         }
 
@@ -801,6 +810,7 @@ object KalphiteKing {
                 m.isRespawn = false
                 setAttribute(m, ATTR_LAIR, this)
                 m.init()
+                hitpoints(m, scaled(MARAUDER_HP))
                 sendGraphics(Graphics(DUST), at)
                 marauders += m
                 val near = players.filter { inLair(it) }
@@ -823,9 +833,9 @@ object KalphiteKing {
         /** A killing blow below [REVIVE_BELOW] fails one time in five, once a fight, as he revives. */
         fun cheatsDeath(hit: Int): Boolean {
             val k = king ?: return false
-            if (revived || k.skills.lifepoints > REVIVE_BELOW || hit < k.skills.lifepoints || RandomFunction.random(5) != 0) return false
+            if (revived || k.skills.lifepoints > scaled(REVIVE_BELOW) || hit < k.skills.lifepoints || RandomFunction.random(5) != 0) return false
             revived = true
-            k.skills.lifepoints = REVIVE_TO
+            k.skills.lifepoints = scaled(REVIVE_TO)
             k.visualize(ANIM_TRANSFORM, transformGfx(k.id))
             for (p in players) sendMessage(p, "<col=c03030>The Kalphite King refuses to die!</col>")
             return true

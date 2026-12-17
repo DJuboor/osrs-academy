@@ -395,6 +395,7 @@ FUNCS: dict[str, Callable[..., str]] = {
     "rune_saving": lambda d: num(round(d["rune_saving"] * 100)),  # percent of a person's casts that use no runes
     "ammo_retention": lambda d: num(round(d["ammo_retention"] * 100)),  # percent of a person's ammo back in the quiver
     "player_attack_speed": lambda d: num(d["player_attack_speed"]),
+    "team_boss_hitpoints": lambda d, n: num(round(n * max(1, d["player_attack_speed"]))),  # content.boss.hitpoints: n at 2009's attack speed
     "crop_time": crop_time,
     "farm_time": lambda d, minutes: duration(d, minutes * 100 / d["farming_growth"]),  # Scaling.farmMillis, on no timer (a seedling)
     "respawn": lambda d, ticks: num(respawn(d, ticks)),
