@@ -286,6 +286,22 @@ class ScriptProcessor(val entity: Entity) {
         queue.add(script)
     }
 
+    /**
+     * academy: whether the entity's own action is under way in a script, which no pulse shows: an interaction (a tree
+     * chopped, a rock mined, a spot fished: it runs until it ends or is interrupted), or a queued step of one (a batch
+     * fletched) due within [STEP_TICKS]. A soft script is the world's doing (a forced move still to land), and one set for
+     * later (a plant looked at in five minutes) is no action now. getActiveScript can't say: it keeps the last script run.
+     */
+    fun working(): Boolean {
+        if (opScript != null || apScript != null) return true
+        for (i in queue.indices) { // by index: a spectator's thread reads this too
+            val script = queue.getOrNull(i) ?: continue
+            val strength = (script as? QueuedScript)?.strength ?: (script as? QueuedUseWith)?.strength
+            if (strength != QueueStrength.SOFT && script.nextExecution - GameWorld.ticks <= STEP_TICKS) return true
+        }
+        return false
+    }
+
     fun getActiveScript() : Script<*>? {
         return currentScript ?: getActiveInteraction()
     }
@@ -302,5 +318,10 @@ class ScriptProcessor(val entity: Entity) {
                 return true
         }
         return false
+    }
+
+    companion object {
+        /** academy: the longest an action waits between two of its steps ([working]). */
+        const val STEP_TICKS = 10
     }
 }

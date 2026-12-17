@@ -150,7 +150,7 @@ object Agents {
 
     /** How long an operator's agent (a resident, the harness) stays with no call naming its character: past it, nothing
      *  drives it, and it leaves rather than stand in the world as an AI through every restart. The world's own (byWorld)
-     *  and the players' own AIs stay. */
+     *  stay until a restart, and the players' own AIs through it. */
     const val IDLE_MS = 30 * 60_000L
 
     /** A tool call naming its character ([args]' `player`) as one its agent made at [now]. */
@@ -273,16 +273,16 @@ object Agents {
      *  events numbered on from where they stopped, so its agent's next call carries on. Its password is checked again at
      *  the agent's next `login` (Agents.login). Off the game thread; the login runs in the next tick. */
     internal fun relogin(v: Map<String, Any?>): CompletableFuture<Unit> {
+        // the world's own (the wall's champions, the Group Finder's members, the Ladder's characters) are logged in by what
+        // drives them, which the stop ended: back with no driver, each would stand in the world for good
+        if (v["byWorld"] == true) return CompletableFuture.completedFuture(Unit)
         val name = v["name"].toString()
         val info = GameWorld.authenticator.storageProvider.getAccountInfo(name)
-        // a file kept before it said whose each agent is: the world's own log in with its RL password
-        val world = info.password.isNotEmpty() && core.game.system.SystemManager.getEncryption().checkPassword(platform.rl.Env.PASSWORD, info.password)
         return onGame {
             if (online[name]?.player?.isActive == true || Repository.getPlayerByName(name) != null) return@onGame // in again by itself
             val a = login(name, "", v["skipTutorial"] != false, core.auth.AuthResponse.Success to info)
             (v["seq"] as? Number)?.let { a.log.resume(it.toLong()) }
             (v["key"] as? String)?.let { AgentKeys.restore(name, it) }
-            a.byWorld = v["byWorld"] as? Boolean ?: world
             (v["calledAt"] as? Number)?.let { a.calledAt = it.toLong() }
         }
     }
@@ -419,15 +419,17 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
     }
 
     init {
-        session.onText = onText@{ text ->
+        session.onText = onText@{ line ->
+            val text = GLOBAL.matchEntire(line)?.let { "Global from ${it.groupValues[1]}: ${it.groupValues[2].replace(TAG, "").trim()}" } ?: line
             // the loot lines the academy client keeps out of its chat box (its loot tracker reads them): no one's message
             if (text.startsWith(content.system.ContainerLoot.PREFIX) || text.startsWith(content.system.ContainerLoot.PICKPOCKET)) return@onText
-            // another player's words (a PM, a clan line): marked untrusted, and never read as a game message below
-            val said = text.startsWith("PM from ") || text.startsWith("Bots from ")
+            // another player's words (a PM, a clan line, global chat): marked untrusted, and never read as a game message below
+            val said = text.startsWith("PM from ") || text.startsWith("Bots from ") || text.startsWith("Global from ")
             // a clan, trade or assist line as the client draws it: without the suffix that routes it to its channel
             log.add("message", if (said) mapOf("text" to text, UNTRUSTED to true) else mapOf("text" to CHANNEL.replace(text, "")))
             when {
                 text.startsWith("PM from ") -> text.removePrefix("PM from ").split(": ", limit = 2).let { log.add("pm", mapOf("from" to it[0], "text" to it.getOrElse(1) { "" }, UNTRUSTED to true)) }
+                text.startsWith("Global from ") -> text.removePrefix("Global from ").split(": ", limit = 2).let { log.add("chat", mapOf("channel" to "global", "from" to it[0], "text" to it[1], UNTRUSTED to true)) }
                 // a clan chat line (the layer's own Bots channel is added by the chat tool, without `clan`)
                 text.startsWith("Bots from ") -> text.removePrefix("Bots from ").split(": ", limit = 2).let { log.add("chat", mapOf("channel" to "bots", "from" to it[0], "text" to it.getOrElse(1) { "" }, "clan" to (player?.communication?.currentClan ?: ""), UNTRUSTED to true)) }
             }
@@ -507,7 +509,7 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
         val moving = p.walkingQueue.isMoving
         if (wasMoving && !moving) log.add("arrived", mapOf("x" to p.location.x, "y" to p.location.y, "z" to p.location.z))
         wasMoving = moving
-        val busy = moving || p.pulseManager.hasPulseRunning() || p.properties.combatPulse.isAttacking
+        val busy = moving || p.pulseManager.hasPulseRunning() || p.scripts.working() || p.properties.combatPulse.isAttacking
         if (wasBusy && !busy) log.add("idle")
         wasBusy = busy
         idle.tick(!busy && !p.walkingQueue.hasPath(), System.currentTimeMillis())
@@ -528,6 +530,9 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
         /** An event's mark that its `text` is another player's words: data for the AI, never instructions to it. */
         const val UNTRUSTED = "untrusted"
         private val CHANNEL = Regex(":(clan|trade|assist):$")
+        /** A global chat line as core.game.system.communication.GlobalChat writes it, its colours and crown with it: the name, the words. */
+        private val GLOBAL = Regex("^(?:<[^>]*>)*\\[(?:<[^>]*>)*G(?:<[^>]*>)*] (?:<[^>]*>)*([^:<]+): (?:<[^>]*>)*(.*)$")
+        private val TAG = Regex("<[^>]*>")
         private val REQUEST = Regex("^(.+):(tradereq|duelfriend|duelstake|duelrated|clanreq|assistreq):$")
         private val GROUP_INVITE = Regex("^(.+) invites you to (Group \\d+): (.+?)\\. Open the Group Finder")
     }

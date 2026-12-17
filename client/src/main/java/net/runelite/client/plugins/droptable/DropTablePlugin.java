@@ -33,8 +33,8 @@ import net.runelite.client.util.Text;
 /**
  * Drop table lookup: 'Drops' on an attackable NPC's right-click menu (or a name typed in the panel's search) shows its
  * drops in this world, from the wiki (config.json wiki_url): GET /api/page/&lt;Name&gt;?world=&lt;id&gt;, the page's
- * "In this world" Drops table, at the world's drop dials (DropTable). Items are pictured by matching their names to
- * the cache's.
+ * "In this world" Drops table, at the world's drop dials, or for a monster of Daemonheim the page's table for its NPC id
+ * (DropTable). Items are pictured by matching their names to the cache's.
  */
 @PluginDescriptor(
 	name = "Drop Table",
@@ -155,7 +155,7 @@ public class DropTablePlugin extends Plugin
 			}
 			else
 			{
-				phone.show(table);
+				phone.show(table, world);
 			}
 			SwingUtilities.invokeLater(() ->
 			{
@@ -196,13 +196,13 @@ public class DropTablePlugin extends Plugin
 		}
 	}
 
-	/** A drop's picture: the cache's item of that name (the wiki's "Gold charm (drop)" is the "Gold charm"). */
-	AsyncBufferedImage image(String name, String quantity)
+	/** A drop's picture: its item, or the cache's item of that name (the wiki's "Gold charm (drop)" is the "Gold charm"). */
+	AsyncBufferedImage image(DropTable.Drop drop)
 	{
 		int amount = 1;
 		try
 		{
-			amount = Integer.parseInt(quantity.split("[^0-9]")[0]);
+			amount = Integer.parseInt(drop.getQuantity().split("[^0-9]")[0]);
 		}
 		catch (NumberFormatException ignored)
 		{
@@ -211,7 +211,7 @@ public class DropTablePlugin extends Plugin
 		AsyncBufferedImage image = new AsyncBufferedImage(clientThread, 36, 32, java.awt.image.BufferedImage.TYPE_INT_ARGB);
 		clientThread.invokeLater(() ->
 		{
-			int id = itemId(name);
+			int id = drop.getItem() >= 0 ? drop.getItem() : itemId(drop.getName());
 			if (id >= 0)
 			{
 				rt4.AcademyRuneLiteClient.drawItem(image, id, shown, shown > 1);

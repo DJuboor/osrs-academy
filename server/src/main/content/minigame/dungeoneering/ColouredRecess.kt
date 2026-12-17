@@ -4,6 +4,7 @@ import core.api.*
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.system.task.Pulse
 import core.game.world.map.RegionManager
 
 /**
@@ -39,8 +40,7 @@ class ColouredRecess(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     /** [p] pushes (or pulls) the block [n] a tile. */
     fun move(p: Player, n: NPC, push: Boolean) {
         if (n !in blocks) return
-        val need = level(Skills.STRENGTH)
-        if (getStatLevel(p, Skills.STRENGTH) < need) { sendMessage(p, "You need a Strength level of $need to move the block."); return }
+        if (!can(p, Skills.STRENGTH, "move the block")) return
         val ax = n.location.x - p.location.x; val ay = n.location.y - p.location.y
         if (kotlin.math.abs(ax) + kotlin.math.abs(ay) != 1) { sendMessage(p, "You need to stand beside the block to move it."); return }
         val dx = if (push) ax else -ax; val dy = if (push) ay else -ay
@@ -55,9 +55,9 @@ class ColouredRecess(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         n.walkingQueue.reset()
         n.walkingQueue.addPath(to.x, to.y)
         runTask(n, 1) { RegionManager.addClippingFlag(to, false, BLOCKED) }
+        submitWorldPulse(object : Pulse(2) { override fun pulse(): Boolean { check(); return true } }) // once the block has stepped onto its new tile
         forceMove(p, p.location, stand, 0, 30, null, Dg.seq(MOVE))
         xp(p, Skills.STRENGTH)
-        check()
     }
 
     /** [p] takes a vial from the shelves: one of the four colours, asked. */
@@ -80,8 +80,7 @@ class ColouredRecess(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     fun colour(p: Player, n: NPC, c: Int) {
         val b = blocks.indexOf(n)
         if (b < 0 || colour[b] != -1 || used[c]) { sendMessage(p, "Nothing interesting happens."); return }
-        val need = level(Skills.HERBLORE)
-        if (getStatLevel(p, Skills.HERBLORE) < need) { sendMessage(p, "You need a Herblore level of $need to colour the block."); return }
+        if (!can(p, Skills.HERBLORE, "colour the block")) return
         if (!removeItem(p, Dg.obj634(VIALS[c]))) return
         used[c] = true
         colour[b] = c

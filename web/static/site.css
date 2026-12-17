@@ -538,7 +538,7 @@ main > *, .pair > * { min-width: 0; }
     .byo h2 { font-size: 16px; }
     .hero { padding: 40px 4px 24px; }
     .hero h1 { font-size: 32px; }
-    .bar { padding: 8px 10px; }
+    .bar { padding: 8px 10px; gap: 6px 8px; }
     .bar nav { order: 3; flex-basis: 100%; }
     .bar .play { margin-left: auto; }
     .bar .signin, .bar .acct { margin-left: auto; }
@@ -691,3 +691,11 @@ body[data-page="map"] main { max-width: none; padding: 0; }
 .lm-panel .ic.slot .n { position: absolute; left: 0; top: -1px; font: 16px/1 "OSRS Small", Arial, sans-serif; color: #ffff00; text-shadow: 1px 1px 0 #000; }
 .lm-panel .ic.slot .n.k { color: #fff; } .lm-panel .ic.slot .n.m { color: #00ff80; }
 .hstip { position: fixed; z-index: 50; pointer-events: none; padding: 4px 8px; background: #000; border: 1px solid #6b6453; color: var(--text); font-size: 14px; white-space: nowrap; }
+
+/* two-factor (the Account page): the key as a camera reads it, on its own white */
+.qr { width: min(245px, 100%); margin: 8px 0; } .qr svg { display: block; width: 100%; }
+#tf-recovery { margin-top: 14px; }
+#tf-secret, #tf-codes { color: var(--cyan); }
+#tf-secret { word-break: break-word; }
+#tf-codes { margin: 8px 0; padding: 8px 10px; background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; columns: 2; }
+.tick { display: flex; align-items: flex-start; gap: 8px; } .tick input { flex: none; width: 20px; height: 20px; margin: 0; }

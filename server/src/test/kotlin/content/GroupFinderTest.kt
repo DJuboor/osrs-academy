@@ -70,6 +70,11 @@ class GroupFinderTest {
         assertNull(ClanRepository.getClans()["group ${g.id}"])
     }
 
+    /** Pest Control's bots stand at its landers and board with a person: its row offers them as the other games' do. */
+    @Test fun pestControlsPlacesTakeItsScriptedBots() {
+        assertEquals("", GroupFinder.why(Activities.get("pc"), Kind.BOT))
+    }
+
     @Test fun aPersonTakesDamageBeforeTank() {
         val leader = person("gf_role_lead")
         val g = GroupFinder.create(leader, graardor, size = 3, tanks = 1)!!

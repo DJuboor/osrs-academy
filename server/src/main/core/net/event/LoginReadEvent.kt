@@ -10,6 +10,7 @@ import core.game.world.repository.Repository
 import core.net.packet.`in`.Login
 import core.net.packet.`in`.LoginInfo
 import platform.accounts.LoginGuard
+import platform.accounts.TwoFactor
 import core.api.log
 import core.tools.Log
 import java.nio.ByteBuffer
@@ -50,7 +51,10 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
                 session.write(AuthResponse.TooManyIncorrectLogins)
                 return
             }
-            if (!LoginGuard.submit(session, platform.accounts.LoginTokens.looksLike(info.password)) { check(session, info) }) session.write(AuthResponse.LoginServerOffline)
+            // academy: a two-factor code comes after the password (platform.accounts.TwoFactor.game)
+            val code = info.password.substringAfter(TwoFactor.SEPARATOR, "").takeIf { TwoFactor.SEPARATOR in info.password }
+            info.password = info.password.substringBefore(TwoFactor.SEPARATOR)
+            if (!LoginGuard.submit(session, platform.accounts.LoginTokens.looksLike(info.password)) { check(session, info, code) }) session.write(AuthResponse.LoginServerOffline)
         } catch (e: Exception) {
             e.printStackTrace()
             session.write(AuthResponse.UnexpectedError)
@@ -59,7 +63,7 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
 
     private companion object { const val OPEN = "open" }
 
-    private fun check(session: IoSession, info: LoginInfo) {
+    private fun check(session: IoSession, info: LoginInfo, code: String?) {
         try {
             val (authResponse, accountInfo) = GameWorld.authenticator.checkLogin(info.username, info.password)
             if (authResponse == AuthResponse.InvalidCredentials) LoginGuard.wrong.wrong(LoginGuard.net(session.address))
@@ -68,6 +72,8 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
                 session.write(authResponse)
                 return
             }
+            // academy: an account with two-factor on gives its code, or a remembered computer's token, before anything else
+            TwoFactor.game(info.username, info.password, code, 'C' in info.capabilities, session.address)?.let { session.write(it); return }
             // academy: a watch leaves the character to whoever plays it: its connection only watches (platform.live.Watch)
             if (info.opcode == platform.live.Watch.LOGIN) {
                 platform.live.Watch.login(session, info, accountInfo)

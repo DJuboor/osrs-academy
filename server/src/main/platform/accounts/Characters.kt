@@ -389,7 +389,8 @@ object Characters {
      * - /api/characters {player, token}: {account, characters: [view's], worlds: [{world, id, number}]}.
      * - /api/characters/create {player, token, world, name}: {character} (the limits and rules of [create]).
      * - /api/characters/link {player, token, character, characterPassword}: a character made before accounts joins this
-     *   one with its own password, once (the website's Account page does the same: platform.live.Account.attach).
+     *   one with its own password, once (the website's Account page does the same: platform.live.Account.attach); one with
+     *   two-factor on gives its `code` too.
      * The token must be the account's own: a character's name linked to another account is told to log in with that one.
      */
     fun handle(ex: com.sun.net.httpserver.HttpExchange) {
@@ -412,6 +413,7 @@ object Characters {
                 McpTokens.guesses.wrong(address); if (other.isNotEmpty()) McpTokens.targets.wrong(McpTokens.target(other, address))
                 return platform.live.Http.json(ex, mapOf("error" to "wrong name or password for that character"), 401)
             }
+            if (!McpTokens.coded(ex, b, other, "$other has two-factor on: add it on the website's Account page.")) return
             return McpTokens.link(account, other)?.let { platform.live.Http.json(ex, mapOf("error" to it), 409) }
                 ?: platform.live.Http.json(ex, mapOf("account" to account, "linked" to other, "characters" to view(account)))
         }

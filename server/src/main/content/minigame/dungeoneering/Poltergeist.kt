@@ -21,6 +21,7 @@ class Poltergeist(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     var lit = 0; private set
     private var herbsLeft = HERBS_IN_PATCH
     lateinit var ghost: NPC
+    override val once get() = listOf(Dg.obj634(herb.obj), Dg.obj634(CONSECRATED))
 
     enum class Herb(val obj: Int, val title: String) {
         CORIANGER(19653, "Corianger"), EXPLOSEMARY(19654, "Explosemary"), PARSLAY(19655, "Parslay"),
@@ -61,8 +62,7 @@ class Poltergeist(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     private fun pick(p: Player) {
         if (!can(p, Skills.HERBLORE, "harvest these herbs")) return
         if (herbsLeft == 0) { sendMessage(p, "The patch has no herbs left worth picking."); return }
-        sendDialogueOptions(p, "Which herb?", *Herb.values().map { it.title }.toTypedArray())
-        addDialogueAction(p) { _, button -> Herb.values().getOrNull(button - 2)?.let { take(p, it) } }
+        KinshipClasses.pick(p, "Which herb?", Herb.values().map { it.title }) { take(p, Herb.values()[it]) }
     }
 
     /** [p] picks [h] from the patch: the inscription's herb, or a sting. */

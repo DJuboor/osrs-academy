@@ -8,7 +8,7 @@ const big = (n, unit = '') => {
     return d ? `<span class="big" title="${fmt(v)}${unit}" data-short="${(v / d).toFixed(2)}${l}${unit}">${(v / d).toFixed(2)}${l}${unit}</span>` : fmt(v) + unit;
 };
 document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('.big');
+    const b = e.target.closest && e.target.closest('.big[data-short]');
     if (b) b.textContent = b.textContent === b.dataset.short ? b.title : b.dataset.short;
 });
 // a hiscores time in seconds as days, hours and minutes; null (a scripted bot's, never counted) is -
@@ -122,6 +122,8 @@ const RULE = {
     limit: 'Too many tries from this connection. Try again later.', unavailable: 'World not answering. Try again in a minute.',
     closed: 'Unavailable.', failed: 'Failed. Try again in a minute.',
     challenge: 'Human check failed. Try again.',
+    code: 'Enter your two-factor code.', code_wrong: 'Code not right. Each works once: try the next one.', code_wait: 'Too many wrong codes. Wait ten minutes.',
+    character_code: "Enter the character's two-factor code.", character_code_wrong: "The character's code is not right. Each works once: try the next one.",
 };
 const plain = s => s.toLowerCase().replace(/[_ ]/g, '');
 const NAME = /^[A-Za-z0-9_ ]{1,12}$/, LOOKS_LIKE_EMAIL = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}$/;
@@ -280,6 +282,14 @@ function linkToken() {
     history.replaceState(null, '', location.pathname);
     return token;
 }
+// a form whose password takes a code after it while the account has two-factor on
+function codeFields(on) {
+    for (const f of document.querySelectorAll('form[data-code]')) {
+        if (!f.code) $('.row', f).insertAdjacentHTML('beforebegin', `<div class="tf-code" hidden><label for="${f.id}-code">Two-factor code</label>`
+            + `<input id="${f.id}-code" name="code" maxlength="16" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false"></div>`);
+        f.code.value = ''; $('.tf-code', f).hidden = !on;
+    }
+}
 function account() {
     const login = $('#account-login'), email = $('#account-email'), pass = $('#account-password');
     let name = '', password = '';
@@ -303,7 +313,12 @@ function account() {
         note(login.name, login.name.value.trim() ? '' : 'Enter username.', login.name.value.trim() ? '' : 'bad');
         note(login.password, login.password.value ? '' : 'Enter password.', login.password.value ? '' : 'bad');
         if (firstBad(login)) return firstBad(login).focus();
-        const d = await busy($('button[type=submit]', login), 'Logging in...', () => act('login', { name: login.name.value.trim(), password: login.password.value }));
+        const d = await busy($('button[type=submit]', login), 'Logging in...', () => act('login', { name: login.name.value.trim(), password: login.password.value, code: login.code.value }));
+        if (d.error === 'code' || d.error === 'code_wrong') {
+            if (d.error === 'code_wrong') fail('#login-msg', d);
+            $('#login-code').hidden = false; login.code.value = '';
+            return login.code.focus();
+        }
         if (!d.ok) { fail('#login-msg', d); if (d.error === 'login') login.password.select(); return; }
         // signed in: the site's cookie carries the session from here, and the header shows the account (a reload); the
         // staff portal's sign-in link comes back to it
@@ -315,6 +330,58 @@ function account() {
         name = d.name;
         login.hidden = true; show(d); $('#account-in').hidden = false;
     })();
+    // two-factor, and the computers the account is remembered on
+    const begin = $('#tf-begin'), setup = $('#tf-confirm'), drop = $('#tf-drop');
+    function security(d) {
+        $('#tf-state').textContent = d.on ? `On · ${d.recovery} recovery codes left` : d.must ? 'Staff must turn it on' : 'Off';
+        begin.hidden = d.on || !!d.account || !setup.hidden; drop.hidden = !d.on || !$('#tf-recovery').hidden; $('#tf-ais').hidden = !d.on;
+        $('#tf-email').hidden = $('#email-sum').textContent.includes('· confirmed');
+        if (d.account && !d.on) say('#tf-msg', `${shown(d.name)} is a character of ${shown(d.account)}: sign in as ${shown(d.account)}, whose two-factor covers it.`);
+        $('#tf-off').hidden = !d.off;
+        if (d.off) $('#tf-off span').textContent = `A password reset by email asked for two-factor to turn off ${new Date(d.off).toUTCString().slice(0, 22)} UTC.`;
+        codeFields(d.on);
+        const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        const list = d.computers || [];
+        $('#computers-state').textContent = list.length ? String(list.length) : '';
+        $('#computers').innerHTML = list.length ? list.map(c => `<li><b>${esc(c.name || 'Game client')}</b>${c.here ? ' (this browser)' : ''}${c.game ? ', game' : ''}: last used ${day(c.lastUsed)} `
+            + `<button type="button" class="take" data-remove="${esc(c.id)}" aria-label="Remove ${esc(c.name || 'Game client')}">Remove</button></li>`).join('') : '<li class="dim">None.</li>';
+        for (const b of document.querySelectorAll('#computers [data-remove]')) b.addEventListener('click', async () => {
+            const r = await busy(b, 'Removing...', () => act('computer_remove', { name, id: b.dataset.remove }));
+            if (!r.ok) return fail('#computers-msg', r);
+            security(r); say('#computers-msg', 'Removed.', 'good');
+        });
+    }
+    async function loadSecurity() { const d = await act('security', { name }); if (d.ok) security(d); }
+    begin.addEventListener('submit', async e => {
+        e.preventDefault(); say('#tf-msg', '');
+        const d = await busy($('button', begin), 'Starting...', () => act('totp_begin', { name, password: begin.password.value }));
+        if (!d.ok) return say('#tf-msg', why(d), 'bad');
+        begin.reset(); begin.hidden = true;
+        $('#tf-qr').innerHTML = d.qr; $('#tf-qr').hidden = !d.qr; $('#tf-uri').href = d.uri; $('#tf-secret').textContent = d.secret.replace(/(.{4})/g, '$1 ').trim();
+        setup.hidden = false; setup.code.focus();
+    });
+    setup.addEventListener('submit', async e => {
+        e.preventDefault(); say('#tf-msg', '');
+        const d = await busy($('button[type=submit]', setup), 'Checking...', () => act('totp_confirm', { name, code: setup.code.value.trim() }));
+        if (!d.ok) { say('#tf-msg', why(d), 'bad'); return setup.code.select(); }
+        setup.reset(); setup.hidden = true; $('#tf-qr').innerHTML = $('#tf-secret').textContent = ''; $('#tf-uri').removeAttribute('href');
+        $('#tf-codes').textContent = d.codes.join('\n'); $('#tf-recovery').hidden = false; $('#tf-recovery h2').focus();
+        security(d); say('#tf-msg', 'Two-factor is on.', 'good');
+    });
+    drop.addEventListener('submit', async e => {
+        e.preventDefault(); say('#tf-msg', '');
+        const d = await busy($('button[type=submit]', drop), 'Turning off...', () => act('totp_off', { name, password: drop.password.value, code: drop.code.value }));
+        if (!d.ok) return say('#tf-msg', why(d), 'bad');
+        drop.reset(); $('#tf-recovery').hidden = true; $('#tf-codes').textContent = '';
+        security(d); say('#tf-msg', 'Two-factor is off.', 'good');
+    });
+    $('#tf-keep').addEventListener('click', async e => { const d = await busy(e.currentTarget, 'Saving...', () => act('totp_keep', { name })); if (d.ok) security(d); else fail('#tf-msg', d); });
+    $('#signout-all').addEventListener('click', async e => {
+        const d = await busy(e.currentTarget, 'Signing out...', () => act('signout_all', { name }));
+        if (!d.ok) return fail('#computers-msg', d);
+        security(d); say('#computers-msg', 'Signed out everywhere else.', 'good');
+    });
+    codeFields(false);
     const checkEmail = () => { const v = email.email.value.trim(); if (v && !LOOKS_LIKE_EMAIL.test(v)) note(email.email, RULE.email, 'bad'); else note(email.email); return !bad(email.email); };
     email.email.addEventListener('blur', checkEmail);
     email.email.addEventListener('input', () => { if (bad(email.email)) checkEmail(); });
@@ -323,11 +390,11 @@ function account() {
         say('#email-msg', '');
         if (!email.password.value) { note(email.password, 'Enter password.', 'bad'); return email.password.focus(); }
         note(email.password);
-        const d = await busy(button, 'Saving...', () => act('email', { name, password: email.password.value, email: value }));
+        const d = await busy(button, 'Saving...', () => act('email', { name, password: email.password.value, email: value, code: email.code.value }));
         if (d.error === 'email') return note(email.email, RULE.email, 'bad');
         if (d.error === 'login') { note(email.password, RULE.login, 'bad'); return email.password.select(); }
         if (!d.ok) return fail('#email-msg', d);
-        email.password.value = '';
+        email.password.value = email.code.value = '';
         show(d);
         say('#email-msg', value ? 'Saved.' : 'Email deleted.', 'good');
     }
@@ -338,7 +405,7 @@ function account() {
         e.preventDefault();
         say('#password-msg', '');
         if (!pw.check()) return firstBad(pass).focus();
-        const d = await busy($('button[type=submit]', pass), 'Changing...', () => act('password', { name, password: pass.current.value, new_password: pass.new.value }));
+        const d = await busy($('button[type=submit]', pass), 'Changing...', () => act('password', { name, password: pass.current.value, new_password: pass.new.value, code: pass.code.value }));
         if ((d.error || '').startsWith('password')) { pw.say(d.error); return pass.new.focus(); }
         if (!d.ok) return fail('#password-msg', d);
         pass.reset(); note(pass.new); note(pass.again);
@@ -423,18 +490,19 @@ function account() {
     async function loadAgents() { const d = await act('agents', { name, password }); if (d.ok) agents(d); }
     give.addEventListener('submit', async e => {
         e.preventDefault();
-        const d = await busy($('button[type=submit]', give), 'Handing over...', () => act('agent_give', { name, password, character: give.character.value, agent: give.agent.value }));
+        const d = await busy($('button[type=submit]', give), 'Handing over...', () => act('agent_give', { name, password, character: give.character.value, agent: give.agent.value, code: give.code.value }));
+        give.code.value = '';
         if (!d.ok) return say('#agents-msg', why(d), 'bad');
         agents(d); say('#agents-msg', 'Handed over.', 'good');
     });
-    const loggedIn = new MutationObserver(() => { if (!$('#account-in').hidden && name) { loggedIn.disconnect(); load(); loadAgents(); } });
+    const loggedIn = new MutationObserver(() => { if (!$('#account-in').hidden && name) { loggedIn.disconnect(); load(); loadAgents(); loadSecurity(); } });
     loggedIn.observe($('#account-in'), { attributes: true });
     $('#delchar-cancel').addEventListener('click', () => { shut(); asked.focus(); });
     delchar.addEventListener('submit', async e => {
         e.preventDefault();
         if (!deleting) return;
         if (plain(delchar.confirm.value) !== plain(deleting.name)) return say('#delchar-msg', `Type ${shown(deleting.name)} to confirm.`, 'bad');
-        const d = await busy($('button[type=submit]', delchar), 'Deleting...', () => act('delete_character', { name, password: delchar.password.value, character: deleting.character, confirm: delchar.confirm.value }));
+        const d = await busy($('button[type=submit]', delchar), 'Deleting...', () => act('delete_character', { name, password: delchar.password.value, character: deleting.character, confirm: delchar.confirm.value, code: delchar.code.value }));
         if (!d.ok) return say('#delchar-msg', d.error === 'confirm' ? `Type ${shown(deleting.name)} to confirm.` : why(d), 'bad');
         delchar.hidden = true; chars(d);
         say('#chars-msg', `${d.deleted} is deleted.`, 'good');
@@ -451,15 +519,16 @@ function account() {
     });
     attach.addEventListener('submit', async e => {
         e.preventDefault();
-        const d = await busy($('button[type=submit]', attach), 'Adding...', () => act('attach', { name, password: attach.mine.value, character: attach.character.value.trim(), character_password: attach.character_password.value }));
+        const d = await busy($('button[type=submit]', attach), 'Adding...', () => act('attach', { name, password: attach.mine.value, character: attach.character.value.trim(), character_password: attach.character_password.value, code: attach.code.value, character_code: attach.character_code.value }));
+        if ((d.error || '').startsWith('character_code')) $('#attach-code').hidden = false;
         if (!d.ok) return say('#attach-msg', d.error === 'login' ? 'Name and password don\'t match.' : why(d), 'bad');
-        attach.reset(); chars(d);
+        attach.reset(); $('#attach-code').hidden = true; chars(d);
         say('#attach-msg', 'Added.', 'good');
     });
     del.addEventListener('submit', async e => {
         e.preventDefault();
         if (plain(del.confirm.value) !== plain(name)) return say('#delete-msg', `Type ${shown(name)} to confirm.`, 'bad');
-        const d = await busy($('button[type=submit]', del), 'Deleting...', () => act('delete', { name, password: del.password.value, confirm: del.confirm.value }));
+        const d = await busy($('button[type=submit]', del), 'Deleting...', () => act('delete', { name, password: del.password.value, confirm: del.confirm.value, code: del.code.value }));
         if (!d.ok) return say('#delete-msg', d.error === 'login' ? RULE.login : why(d), 'bad');
         $('#who-line').hidden = true;
         $('#account-in').innerHTML = `<p tabindex="-1">The account ${esc(shown(name))} and every character it held are deleted.</p>`;
@@ -489,13 +558,18 @@ async function reset() {
     const d = token ? await act('link', { token }) : { error: 'link' };
     if (!d.ok) return d.error === 'link' || d.error === 'closed' ? dead() : fail('#reset-msg', d);
     $('#reset-who').textContent = shown(d.name);
+    $('#reset-twofactor').hidden = !d.twofactor; $('#reset-lost').hidden = !d.lost;
     form.hidden = false;
     const pw = newPassword(form.password, form.again, () => d.name);
     form.addEventListener('submit', async e => {
         e.preventDefault();
         say('#reset-msg', '');
         if (!pw.check()) return firstBad(form).focus();
-        const r = await busy($('button[type=submit]', form), 'Saving...', () => act('reset', { token, password: form.password.value }));
+        const r = await busy($('button[type=submit]', form), 'Saving...', () => act('reset', { token, password: form.password.value, lost: form.lost.checked ? 'yes' : '' }));
+        if (r.ok && r.twofactor) {
+            $('#reset-off').textContent = r.off ? `Two-factor turns off ${new Date(r.off).toUTCString().slice(0, 22)} UTC. Until then a new computer asks for a code; giving one keeps two-factor on.` : 'Two-factor is still on: a new computer asks for a code.';
+            $('#reset-off').hidden = false;
+        }
         if (r.ok) { form.hidden = true; return shownDone($('#reset-done')); }
         if (r.error === 'link') return dead();
         if ((r.error || '').startsWith('password')) { pw.say(r.error); return form.password.focus(); }
@@ -1065,7 +1139,7 @@ function admin() {
     const may = a => me.may.includes(a);
     const rows = (id, list, cells, none) => { $(id).innerHTML = list.length ? list.map(r => '<tr>' + cells(r).map(c => `<td>${c}</td>`).join('') + '</tr>').join('') : `<tr><td colspan="9" class="dim">${none}</td></tr>`; };
     const ROLE = ['player', 'moderator', 'administrator', 'owner'];
-    const change = e => e.action === 'rights' ? 'role: ' + ROLE[e.until] : e.action === 'owner' ? (e.until ? 'made owner' : 'owner taken') : e.action === 'twofactor' ? (e.until ? 'two-factor' : 'two-factor reset') : e.action;
+    const change = e => e.action === 'rights' ? 'role: ' + ROLE[e.until] : e.action === 'owner' ? (e.until ? 'made owner' : 'owner taken') : e.action === 'twofactor' ? (e.until ? 'two-factor' : 'two-factor reset') : e.action === 'twofactor_staff' ? (e.until ? 'two-factor required of staff' : 'two-factor not required of staff') : e.action;
     const until = e => !['mute', 'ban', 'ipban'].includes(e.action) || !e.until ? '' : e.until - Date.now() > 3e11 ? 'permanent' : new Date(e.until).toISOString().slice(5, 16).replace('T', ' ');
     const worldName = () => { const w = me.worlds.find(x => x.id === world); return w ? `World ${w.number} - ${w.name}` : 'the world'; };
 

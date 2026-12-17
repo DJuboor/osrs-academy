@@ -428,7 +428,7 @@ def scored(task: str, players: list, seeds: dict, threads: int = 2, facts: dict 
         return {(p.name, js[0]): play_rows(task, p, master, js) for p, js in items}
     procs = 1 if multiprocessing.parent_process() is not None else None
     got: dict = {}
-    for part in g.sharded(run, work, lambda w: [w[0]], threads, procs):
+    for part in g.sharded(run, work, lambda w: [w[0]], threads, procs, what=task):
         got |= part
     out = {}
     for p in players:

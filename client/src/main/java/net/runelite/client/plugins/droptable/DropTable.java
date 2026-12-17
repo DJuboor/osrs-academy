@@ -11,7 +11,9 @@ import lombok.Value;
  * An NPC's drops in this world, read from the wiki's page JSON (GET /api/page/&lt;Name&gt;?world=&lt;id&gt;). The
  * page's "In this world" Drops table holds the page's own NPC's drops at the asking world's drop dials (rows of
  * "Item | Quantity | Rate | Value each"); a variant with its own ids (Goblin level 16) has only its drop links in the
- * page's "world" entries, with the table's base rates.
+ * page's "world" entries, with the table's base rates. A monster of Daemonheim drops by its level, so the page's
+ * "dungeonDrops" holds a table per span of levels ("name", "levels", the "ids" it is for and "drops"), apart from the
+ * world's table of a monster of the same name.
  */
 @Value
 class DropTable
@@ -23,11 +25,13 @@ class DropTable
 		String quantity;
 		String rate;
 		String value; // coins each, "" when not known
+		int item; // the item's id, -1: told by its name
 	}
 
 	String title;
 	int level; // -1 unknown
 	boolean worldRates;
+	String dungeonLevels; // "1-25": the levels of Daemonheim's monsters the table is for; null outside it
 	List<Drop> drops;
 
 	private static final String HEADER = "Item | Quantity | Rate | Value each";
@@ -49,16 +53,23 @@ class DropTable
 			{
 				own = w;
 			}
-			if (npcId >= 0 && w.has("ids"))
+			if (npcId >= 0 && w.has("ids") && has(w.getAsJsonArray("ids"), npcId))
 			{
-				for (JsonElement id : w.getAsJsonArray("ids"))
-				{
-					if (id.getAsString().equals(String.valueOf(npcId)))
-					{
-						variant = w;
-					}
-				}
+				variant = w;
 			}
+		}
+		JsonArray dungeon = page.has("dungeonDrops") ? page.getAsJsonArray("dungeonDrops") : new JsonArray();
+		for (JsonElement e : dungeon)
+		{
+			JsonObject t = e.getAsJsonObject();
+			if (npcId >= 0 && has(t.getAsJsonArray("ids"), npcId))
+			{
+				return inDungeon(variant == null ? -1 : level(variant), t);
+			}
+		}
+		if (npcId < 0 && dungeon.size() > 0 && rows(page).isEmpty())
+		{
+			return inDungeon(-1, dungeon.get(0).getAsJsonObject()); // only Daemonheim's: its weakest
 		}
 		if (own == null)
 		{
@@ -72,12 +83,44 @@ class DropTable
 				JsonObject l = e.getAsJsonObject();
 				if ("drops".equals(str(l, "rel")))
 				{
-					drops.add(new Drop(nameOfSlug(str(l, "to")), str(l, "count"), str(l, "rate"), ""));
+					drops.add(new Drop(nameOfSlug(str(l, "to")), str(l, "count"), str(l, "rate"), "", -1));
 				}
 			}
-			return new DropTable(title, level(variant), false, drops);
+			return new DropTable(title, level(variant), false, null, drops);
 		}
-		return new DropTable(title, level(own), true, rows(page));
+		return new DropTable(title, level(own), true, null, rows(page));
+	}
+
+	/** One of the page's "dungeonDrops", for a monster of [level]. */
+	private static DropTable inDungeon(int level, JsonObject table)
+	{
+		List<Drop> drops = new ArrayList<>();
+		for (JsonElement e : table.getAsJsonArray("drops"))
+		{
+			JsonObject d = e.getAsJsonObject();
+			drops.add(new Drop(str(d, "item"), str(d, "quantity"), str(d, "rate"), "", d.has("id") ? d.get("id").getAsInt() : -1));
+		}
+		return new DropTable(str(table, "name"), level, true, str(table, "levels"), drops);
+	}
+
+	/** The line under the monster's name: which rates these are, or that it drops nothing. */
+	String note(int world)
+	{
+		return drops.isEmpty() ? "Drops nothing in this world"
+			: dungeonLevels != null ? "In Daemonheim, level " + dungeonLevels
+			: worldRates ? "Rates on world " + world : "This variant's base rates";
+	}
+
+	private static boolean has(JsonArray ids, int id)
+	{
+		for (JsonElement e : ids)
+		{
+			if (e.getAsString().equals(String.valueOf(id)))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The rows of the Drops table under "In this world" (the 2009 article's own Drops section comes before it). */
@@ -105,7 +148,7 @@ class DropTable
 				{
 					continue; // the header, and the "13 more" line between the table's halves
 				}
-				drops.add(new Drop(cols[0].trim(), cols[1].trim(), cols[2].trim(), cols[3].trim()));
+				drops.add(new Drop(cols[0].trim(), cols[1].trim(), cols[2].trim(), cols[3].trim(), -1));
 			}
 			break;
 		}

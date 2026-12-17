@@ -25,8 +25,16 @@ object Values {
     var previous: String? = null; private set
     var moved: Set<Int> = emptySet(); private set
 
+    private val file get() = File(ServerConstants.DATA_PATH, "academy/item-values.json")
+    /** The items a Grand Exchange priced (2009's or today's OSRS's) or whose price was set by hand: a guide of these is a
+     *  market's; another listed item's ([onExchange]) is its high alchemy value. */
+    val priced: Set<Int> by lazy {
+        if (!file.exists()) emptySet()
+        else ((file.reader().use { JSONParser().parse(it) } as JSONObject)["exchange"] as List<*>).map { (it as Number).toInt() }.toSet()
+    }
+
     fun apply() {
-        val f = File(ServerConstants.DATA_PATH, "academy/item-values.json")
+        val f = file
         if (!f.exists()) return
         val root = f.reader().use { JSONParser().parse(it) } as JSONObject
         version = root["version"]?.toString()

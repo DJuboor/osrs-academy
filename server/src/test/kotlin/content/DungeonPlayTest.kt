@@ -1,0 +1,259 @@
+package content
+
+import MockSession
+import TestUtils
+import content.minigame.dungeoneering.*
+import core.api.inEquipment
+import core.api.inInventory
+import core.cache.def.impl.NPCDefinition
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
+import core.game.interaction.InterfaceListeners
+import core.game.node.entity.combat.BattleState
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItemManager
+import core.game.node.item.Item
+import core.game.node.scenery.Scenery
+import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
+import core.net.packet.PacketWriteQueue
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
+import kotlin.random.Random
+
+/** What a party meets in play on Daemonheim's floors, beyond each piece's own test: what is there, for whom, and that it works. */
+class DungeonPlayTest {
+    companion object { init { Sweep.boot() } }
+
+    private fun with(tag: String, s: DungeonSettings, level: Int = 1, seed: Long = 1L, party: Int = 1, body: (List<Player>, Dungeon) -> Unit) {
+        val ps = (1..party).map { i -> TestUtils.getMockPlayer("dgplay-$tag-$i") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.inventory.add(Item(Dg.obj(Dungeon.RING_OF_KINSHIP)))
+                for (k in 0 until Skills.NUM_SKILLS) { p.skills.setStaticLevel(k, if (k == Skills.HITPOINTS) maxOf(10, level) else level); p.skills.setLevel(k, level) }
+                p.skills.updateCombatLevel(); p.skills.lifepoints = p.skills.maximumLifepoints
+            }
+            val d = Dungeon(s, ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            body(ps, d)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+
+    private fun tiles(d: Dungeon, room: Int) = (0 until 16).flatMap { x -> (0 until 16).map { y -> d.map.roomBase(room).transform(x, y, 0) } }
+    private fun lying(d: Dungeon, room: Int) = tiles(d, room).toSet().let { t -> GroundItemManager.getItems().filter { it.location in t } }
+
+    @Test fun the_behemoth_does_not_fight_while_it_eats() {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(9, it) == Boss.GLUTTONOUS_BEHEMOTH }
+        with("eat", DungeonSettings(9, 1, DungeonSize.SMALL, 1), 99, seed) { (p), d ->
+            d.open(d.layout.boss)
+            val b = d.bossMonster!!.fight as Behemoth; val npc = b.npc
+            npc.isAggressive = false
+            p.properties.isRetaliating = false
+            p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 2); TestUtils.advanceTicks(1, false)
+            npc.properties.combatPulse.stop()
+            npc.skills.lifepoints = npc.skills.maximumLifepoints / 3
+            TestUtils.advanceTicks(2, false)
+            assertNotNull(b.eating, "it goes to its carcass")
+            npc.onImpact(p, BattleState(p, npc))
+            assertFalse(npc.properties.combatPulse.isAttacking, "a hit turned it from its meal")
+            p.properties.teleportLocation = b.carcasses[0].transform(2, 0, 0); TestUtils.advanceTicks(2, false)
+            assertNull(b.eating)
+            npc.properties.combatPulse.stop()
+            npc.onImpact(p, BattleState(p, npc))
+            assertTrue(npc.properties.combatPulse.isAttacking, "driven off it, it fights back")
+        }
+    }
+
+    @Test fun a_hit_from_beyond_a_door_starts_no_fight_back() = with("beyond", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { (p), d ->
+        val room = d.layout.rooms.first { d.layout.role[it] == RoomRole.NORMAL && d.layout.parent[it] == d.layout.start }
+        val side = Side.values().first { d.layout.neighbour(d.layout.start, it) == room }
+        d.open(room)
+        d.guards[room].orEmpty().forEach { it.clear() }
+        val m = DungeonMonster(Monsters.pick("Giant rat", 5)!!, d.front(room, side.opposite), d, room).also { it.init() }
+        p.properties.isRetaliating = true
+        p.properties.teleportLocation = d.front(d.layout.start, side); TestUtils.advanceTicks(1, false)
+        val stood = p.location
+        p.onImpact(m, BattleState(m, p))
+        assertFalse(p.properties.combatPulse.isAttacking, "a monster beyond the door set the player walking at the wall")
+        TestUtils.advanceTicks(3, false)
+        assertEquals(stood, p.location)
+        p.properties.teleportLocation = d.map.tile(room, 8, 8); TestUtils.advanceTicks(1, false)
+        p.properties.combatPulse.stop()
+        p.onImpact(m, BattleState(m, p))
+        assertTrue(p.properties.combatPulse.isAttacking, "in its room it is fought back")
+        m.clear()
+    }
+
+    /** 601's spit (spot 1488) is modelled 30 to 95 units off the ground already: the usual start height drew it over the hydra's head. */
+    @Test fun a_hydra_spits_from_its_own_head() {
+        val hydras = Monsters.byName.getValue("Hydra")
+        assertTrue(hydras.size > 5)
+        for ((id, _) in hydras) assertEquals(0, NPCDefinition.forId(id).getConfiguration<Int>(core.game.system.config.NPCConfigParser.PROJECTILE_HEIGHT, 42), "hydra $id")
+    }
+
+    @Test fun the_floors_tools_go_in_the_pack() = with("tools", DungeonSettings(1, 3, DungeonSize.SMALL, 1)) { (p), _ ->
+        val pick = Supplies.byName.getValue("Novite pickaxe")
+        assertFalse(inEquipment(p, pick), "a pickaxe in hand for a weapon")
+        assertTrue(p.inventory.contains(pick, 1), "it is in the pack")
+        assertTrue(inEquipment(p, Supplies.byName.getValue("Novite platebody")), "the armour is worn")
+    }
+
+    @Test fun the_smuggler_values_what_he_buys_and_keeps_it_in_its_own_tab() = with("value", DungeonSettings(1, 5, DungeonSize.SMALL, 1)) { (p), d ->
+        p.inventory.clear()
+        val pick = Dg.obj(16295)
+        p.inventory.add(Item(pick))
+        Smuggler.trade(p, d) // opens on his Resources
+        PacketWriteQueue.flush(); (p.details.session as MockSession).clear()
+        InterfaceListeners.run(p, core.game.component.Component(621), 155, 0, p.inventory.getSlot(Item(pick)), pick)
+        PacketWriteQueue.flush()
+        val said = (p.details.session as MockSession).getPacketsWithOpcode(70).map { String(it, Charsets.ISO_8859_1).filter { c -> c in ' '..'~' } }
+        assertTrue(said.any { "will buy this item for ${Smuggler.pays(pick)} coins" in it }, "$said")
+        val tools = d.smuggler.first { s -> s.stock.any { it.itemId == pick } }
+        val had = tools.getContainer(p).getAmount(pick)
+        d.smuggler.first().sell(p, p.inventory.getSlot(Item(pick)), 1)
+        assertEquals(had + 1, tools.getContainer(p).getAmount(pick), "among his tools, not his ores")
+    }
+
+    /** No room on the way to the boss or a key asks a level past the party; none asks Prayer past 99. */
+    @Test fun a_puzzle_on_the_way_to_a_key_is_of_the_partys_level() {
+        var checked = 0
+        for (seed in 1L..60L) with("way-$seed", DungeonSettings(48, 6, DungeonSize.MEDIUM, 1), 12, seed) { _, d ->
+            d.layout.rooms.filter { d.layout.role[it] == RoomRole.PUZZLE }.forEach { d.open(it) }
+            val needed = (d.layout.doors.values.filterIsInstance<Door.Key>().flatMap { d.layout.pathTo(it.keyRoom).dropLast(1) } + d.layout.criticalPath).toSet()
+            for ((room, z) in d.puzzles) for (s in 0 until Skills.NUM_SKILLS) {
+                if (room in needed) { checked++; assertTrue(z.level(s) <= 12, "seed $seed: ${z.javaClass.simpleName} asks ${z.level(s)} on the way") }
+                assertTrue(s != Skills.PRAYER || z.level(s) <= 99, "Prayer ${z.level(s)}")
+            }
+        }
+        assertTrue(checked > 500)
+    }
+
+    /** A floor whose plan has a [puzzle] room, opened. */
+    private fun puzzle(puzzle: Puzzle, party: Int = 1, level: Int = 50, body: (List<Player>, Dungeon, Int) -> Unit) {
+        for (seed in 1L..400L) {
+            var found = false
+            with("pz-$puzzle-$seed", DungeonSettings(48, 6, DungeonSize.MEDIUM, party), level, seed, party) { ps, d ->
+                val room = d.layout.rooms.firstOrNull { Puzzle.of(d.plan.getValue(it).template) == puzzle } ?: return@with
+                found = true; d.open(room); body(ps, d, room)
+            }
+            if (found) return
+        }
+        fail<Unit>("no seed has $puzzle")
+    }
+
+    /** A puzzle's one crystal, ring or chisel stays on the floor when its bearer goes, and a room for two is done by the one left. */
+    @Test fun a_member_who_leaves_does_not_shut_a_puzzle() {
+        puzzle(Puzzle.LODESTONE_POWER, party = 2) { (a, b), d, room ->
+            val crystal = Dg.obj(LodestonePower.CRYSTAL)
+            lying(d, room).single { it.id == crystal }.let { GroundItemManager.destroy(it) }
+            a.inventory.add(Item(crystal)); a.location = d.map.tile(room, 7, 2)
+            assertEquals(-1, Smuggler.pays(crystal), "nor is it sold")
+            d.leave(a, false)
+            assertTrue(lying(d, room).any { it.id == crystal }, "the crystal went with its bearer")
+            assertSame(d, Dungeon.of(b))
+        }
+        puzzle(Puzzle.FOLLOW_THE_LEADER, party = 2) { (a, b), d, room ->
+            val r = d.puzzles.getValue(room) as FollowTheLeader
+            assertEquals(2, r.active)
+            d.leave(a, false)
+            b.location = r.tile(FollowTheLeader.PADS[0].first, FollowTheLeader.PADS[0].second)
+            TestUtils.advanceTicks(3, false)
+            assertNotNull(r.asked, "the statues wait for a second who is gone")
+        }
+    }
+
+    @Test fun the_statue_goes_only_onto_its_plate() = puzzle(Puzzle.STATUE_BRIDGE) { (p), d, room ->
+        val r = d.puzzles.getValue(room) as StatueBridge
+        core.api.addItem(p, Dg.obj634(StatueBridge.LUMP))
+        r.use(p, r.locs(StatueBridge.BROKEN).first(), "repair")
+        val s: NPC = r.statue!!; val at = s.location; val plate = r.locs(StatueBridge.PLATE).first().location
+        for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+            if (at.transform(dx, dy, 0) == plate) continue
+            p.location = at.transform(-dx, -dy, 0)
+            r.push(p, s); TestUtils.advanceTicks(2, false)
+            assertEquals(at, s.location, "pushed where nothing brings it back")
+        }
+    }
+
+    @Test fun a_floor_grows_only_what_its_party_can_work() {
+        for (level in listOf(1, 35, 99)) for (seed in 1L..4L) with("grow-$level-$seed", DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), level, seed) { _, d ->
+            d.layout.rooms.forEach { d.open(it) }
+            for (room in d.layout.rooms) if (d.layout.role[room] == RoomRole.NORMAL) for (l in tiles(d, room)) for (o in RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY)) {
+                val (kind, tier) = o?.let { Resource.of(it.id) } ?: continue
+                assertTrue(kind.level(tier) <= level, "level $level meets $kind of level ${kind.level(tier)}")
+            }
+            assertTrue(d.resources.tiers.values.all { Resource.CHEST.level(it) <= level }, "chests ${d.resources.tiers.values}")
+        }
+    }
+
+    @Test fun a_marked_monster_wears_the_partys_arrow_till_it_dies() = with("mark", DungeonSettings(1, 1, DungeonSize.SMALL, 2), party = 2) { ps, d ->
+        val room = d.layout.rooms.first { d.layout.role[it] == RoomRole.NORMAL }
+        d.open(room)
+        val m = DungeonMonster(Monsters.pick("Giant rat", 5)!!, d.map.tile(room, 7, 7), d, room).also { it.init() }
+        assertTrue(InteractionListeners.run(m.id, IntType.NPC, "mark", ps[0], m)); TestUtils.advanceTicks(2, false)
+        assertSame(m, d.marked)
+        assertTrue(ps.all { it.hintIconManager.getIcon(0) != null }, "every member sees it")
+        m.finalizeDeath(ps[0])
+        assertNull(d.marked)
+        assertTrue(ps.all { it.hintIconManager.getIcon(0) == null })
+    }
+
+    /** The same page: a level 100 at complexity 1 "will rarely encounter a monster with a level higher than, say, 60"; a lone one is "say 100 for a level 95
+     *  player"; "a level 3 player won't encounter a level 100 zombie". And the main page (2010 and 2011): the higher the floor, the stronger. */
+    @Test fun a_floors_monsters_are_of_the_partys_level() {
+        fun lone(best: Int, floor: Int, c: Int, size: DungeonSize = DungeonSize.SMALL, n: Int = 1) = Monsters.level(best, DungeonSettings(floor, c, size, n)) * 3 / 2
+        assertTrue(lone(100, 1, 1) in 45..60, "level 100, floor 1, complexity 1: ${lone(100, 1, 1)}")
+        assertTrue(lone(95, 35, 6, DungeonSize.MEDIUM) in 90..105, "level 95, floor 35: ${lone(95, 35, 6, DungeonSize.MEDIUM)}")
+        assertTrue(lone(3, 60, 6, DungeonSize.LARGE, 5) < 10)
+        for (f in 1 until 60) assertTrue(lone(120, f + 1, 6) >= lone(120, f, 6), "floor ${f + 1} no weaker than $f")
+        assertTrue(lone(120, 60, 6) > lone(120, 1, 6))
+        assertTrue(lone(120, 20, 6, DungeonSize.LARGE) > lone(120, 20, 6))
+        assertTrue(lone(120, 20, 6, n = 5) > lone(120, 20, 6))
+    }
+
+    /** The wiki's Dungeoneering/Monsters, 23 November 2011: "a maximum of three monsters in a room", one more for each further member. */
+    @Test fun a_room_holds_three_alone_and_one_more_a_member() {
+        val rnd = Random(3)
+        for (party in 1..5) assertEquals(party + 2, (0 until 600).maxOf { Monsters.room(Theme.FROZEN, 40, true, rnd, party = party).size }, "a party of $party")
+        with("count", DungeonSettings(1, 1, DungeonSize.MEDIUM, 1)) { _, d ->
+            d.layout.rooms.forEach { d.open(it) }
+            assertTrue(d.guards.values.all { it.size <= 3 }, "alone: ${d.guards.values.map { it.size }}")
+        }
+    }
+
+    /** RuneHQ's guide, 15 February 2012: "Complexity 3 will only give you armor in your inventory, while a small selection of weapons is available from the
+     *  resource tables", "complexities 4 through 6 ... a small selection of weapons and armor on the resource tables". */
+    @Test fun the_start_rooms_tables_hold_weapons_from_complexity_3_and_armour_from_4() {
+        for (floor in listOf(1, 12, 18, 36, 48)) for (c in 1..6) with("tables-$floor-$c", DungeonSettings(floor, c, DungeonSize.SMALL, 1), seed = floor * 10L + c) { (p), d ->
+            val there = lying(d, d.layout.start).filter { Supplies.tier(it.id) == 1 }
+            val (worn, arms) = there.partition { i -> core.api.equipSlot(i.id).let { it != null && it.ordinal != 3 } && !i.name.endsWith("arrows") }
+            assertEquals(c >= 3, arms.isNotEmpty(), "floor $floor complexity $c weapons: ${arms.map { it.name }}")
+            assertEquals(c >= 4, worn.isNotEmpty(), "floor $floor complexity $c armour: ${worn.map { it.name }}")
+            for (i in there) {
+                assertTrue(RegionManager.getRegionChunk(i.location).getObjects(i.location.chunkOffsetX, i.location.chunkOffsetY).any { it?.name == "Table" } || (-2..0).any { dx -> (-2..0).any { dy ->
+                    i.location.transform(dx, dy, 0).let { l -> RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).any { it?.name == "Table" } } } }, "${i.name} on a table")
+                assertTrue(Pathfinder.find(d.home, i).let { it.isSuccessful && !it.isMoveNear }, "floor $floor: ${i.name} can be reached")
+            }
+            if (c >= 3 && floor == 1) { val i = arms.first(); InteractionListeners.run(i.id, IntType.GROUNDITEM, "take", p, i).let { if (!it) i.interaction.handle(p, i.interaction[2]) }
+                TestUtils.advanceTicks(15, false); assertTrue(inInventory(p, i.id), "${i.name} taken from its table") }
+        }
+    }
+
+    /** RuneHQ's guide, 15 February 2012: two in a dungeon made for one "will suffer an experience penalty of 7%". */
+    @Test fun a_dungeon_made_for_fewer_costs_seven_percent() =
+        assertEquals(-0.07, Floors.breakdown(FloorResult(5, 0, false, DungeonSize.SMALL, 6, 1, 2, 1.0, 1.0, 1.0, 0, true)).difficulty, 1e-9)
+
+    /** The puzzles' locs are what their rooms need in every theme's look: the vial shelves, the mining rock, the bridges, the anvils. */
+    @Test fun every_themes_puzzle_locs_have_their_options() {
+        val wrong = ArrayList<String>()
+        for (theme in Theme.values()) for ((id, option) in listOf(ColouredRecess.SHELVES to "take-bottle", StatueBridge.ROCK to "mine", StatueBridge.BROKEN to "repair",
+            WinchBridge.BRIDGE to "grapple", WinchBridge.WINCH to "operate", HookRoom.ANVIL to "smith", AgilityMaze.GROOVES to "step-onto", UnhappyGhost.COFFIN to "unlock",
+            KeystoneBridge.ROCK to "mine", GrappleTightrope.CHASM to "grapple", LodestonePower.GAP to "jump-over")) {
+            val d = core.cache.def.impl.SceneryDefinition.forId(Dg.loc(id, theme))
+            if (d.options.orEmpty().none { it.equals(option, true) }) wrong += "$theme ${Dg.loc(id, theme)} (601's $id): ${d.name} ${d.options?.toList()} lacks $option"
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+}

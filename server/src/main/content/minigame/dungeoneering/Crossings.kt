@@ -22,6 +22,8 @@ class LodestonePower(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     /** The sphere's template tile. */
     var sphereAt = 0 to 0; private set
 
+    override val once get() = listOf(Dg.obj(CRYSTAL))
+
     override fun start() {
         DungeonDrops.place(Dg.obj(CRYSTAL), 1, tile(CRYSTAL_AT.first, CRYSTAL_AT.second))
     }

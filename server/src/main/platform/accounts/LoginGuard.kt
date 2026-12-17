@@ -22,9 +22,8 @@ import java.util.concurrent.TimeUnit
  *   from addresses it has not logged in from, the next from such an address is refused before the hash, however many
  *   addresses the guesser has. An address the account has logged in from has a budget of its own
  *   ([PER_KNOWN_ADDRESS]), so a guesser slows the account down for strangers and never locks its owner out at home.
- * - A wrong two-factor code at the staff portal (platform.live.Staff) is a wrong password from its address ([wrong]) and
- *   is counted by account too ([codes]): past [PER_ACCOUNT_CODES] in [WINDOW_MS] no code of that account is checked,
- *   so six digits are not guessed by someone who has its password.
+ * - A wrong two-factor code is a wrong password from its address ([wrong]); codes have counts of their own, by account
+ *   and address and kept in the accounts' database (TwoFactor.counted).
  * - An address is counted as [net] groups it: an IPv6 one by its /64, so one subscriber's block is one address.
  */
 object LoginGuard {
@@ -32,7 +31,6 @@ object LoginGuard {
     const val WINDOW_MS = 600_000L
     const val PER_ACCOUNT = 20
     const val PER_KNOWN_ADDRESS = 60
-    const val PER_ACCOUNT_CODES = 5
     const val IN_FLIGHT_PER_ADDRESS = 8
     private const val KNOWN_KEPT = 8
     // password checks: a BCrypt hash (cost 12) is ~250 ms of a core, so this pool bounds a burst of password logins
@@ -47,7 +45,6 @@ object LoginGuard {
     @Volatile var wrong = platform.live.Guesses(PER_ADDRESS, Int.MAX_VALUE, WINDOW_MS)
     @Volatile var tries = platform.live.Guesses(PER_ACCOUNT, Int.MAX_VALUE, WINDOW_MS)
     @Volatile var ownTries = platform.live.Guesses(PER_KNOWN_ADDRESS, Int.MAX_VALUE, WINDOW_MS)
-    @Volatile var codes = platform.live.Guesses(PER_ACCOUNT_CODES, Int.MAX_VALUE, WINDOW_MS)
     /** The last few addresses each account logged in from with its password (since this world started). */
     private val known = ConcurrentHashMap<String, List<String>>()
     private val checks = ThreadPoolExecutor(THREADS, THREADS, 30, TimeUnit.SECONDS, ArrayBlockingQueue(QUEUE)) { r -> Thread(r, "login-check").apply { isDaemon = true } }

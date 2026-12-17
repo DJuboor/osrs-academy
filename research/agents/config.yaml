@@ -172,3 +172,49 @@ seed:
   # the world's own scripted bots, read as references by the seed bank (agent/skills/seed.py) until the world serves
   # them through a tool. Unset: the server tree of this monorepo (../../server/...)
   bots_dir: ${OSRS_WORLD_BOTS:-}
+
+discord_player:
+  # the character a Discord server steers (agent/discord_player.py), run by the stack's discordplayer service; the
+  # variables are deploy/config.py's, from the root config's discord_player
+  character: ${DISCORD_PLAYER_CHARACTER:-}   # name@world, the one character its account has
+  channel: ${DISCORD_PLAYER_CHANNEL:-play-together}   # each channel by the part of its name after the "│"
+  staff_channel: ${DISCORD_PLAYER_STAFF_CHANNEL:-staff}   # !pause, !resume, !skip, !drop, !budget; hidden from @everyone
+  map_url: ${DISCORD_PLAYER_MAP_URL:-}
+  # dollars: the day's limit (UTC), the hour's, and the most `!budget` can set the day's to
+  daily: ${DISCORD_PLAYER_DAILY:-2}
+  hourly: ${DISCORD_PLAYER_HOURLY:-0.25}
+  ceiling: ${DISCORD_PLAYER_CEILING:-5}
+  effort: low
+  # its own big goal, worked when nobody has asked for anything
+  plan: become a well-rounded account, with steady skills, better gear, and quests as it can do them
+  data: ${DISCORD_PLAYER_DATA:-/data}   # its memory, purse, token and logs; a file named stop there pauses it
+  keys: ${DISCORD_PLAYER_KEYS:-/keys}   # anthropic_key and discord_token, readable by their owner only
+  chat_filter: ${DISCORD_PLAYER_CHAT_FILTER:-/chat-filter.txt}   # the world's word list
+  limits:
+    goal_minutes: 60   # of play on one goal
+    goal_steps: 300   # model calls on one goal
+    max_tokens: 2000   # an answer's, thinking included
+    context_tokens: 40000   # past this a new conversation starts; a prompt over 100,000 costs five times as much
+    result_chars: 5000
+    give_each: 1000   # coins' worth that may be dropped, given to an NPC, or sold to a shop at once, and in a day
+    give_daily: 20000
+    ge_over: 0.3   # how far over the guide price it buys, and under it sells
+    ge_under: 0.25
+    ge_daily_share: 0.25   # of its wealth, bought and sold together in a day; at least the floor, in coins
+    ge_daily_floor: 100000
+    goal_chars: 100
+    queue: 15
+    cooldown_minutes: 10   # between one person's suggestions
+    account_days: 7   # a Discord account younger than this neither suggests nor votes
+    keep_hours: 48   # an unpicked suggestion's life
+    poll_s: 4
+    note_after: 4   # calls in a goal before it is worth a note
+    refresh_s: 300   # how old its look at the bank and the quests may be
+    # answering people: messages read a minute in all, a person's gap and most in a day, and its share of both money limits
+    talk_minute: 8
+    talk_gap_s: 8
+    talk_person_day: 60
+    talk_share: 0.1
+    post_every_s: 60
+    reply_every_s: 20
+    keep_days: 14   # of logs

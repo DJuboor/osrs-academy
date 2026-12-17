@@ -30,10 +30,7 @@ class FremennikCamp(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
 
     override fun use(p: Player, s: Scenery, option: String) {
         val job = JOBS.firstOrNull { it.crate == Dg.loc601(s.id) } ?: return
-        val need = level(job.skill)
-        if (getStatLevel(p, job.skill) < need) {
-            sendMessage(p, "You need a ${Skills.SKILL_NAME[job.skill].lowercase()} level of $need to ${job.verb}."); return
-        }
+        if (!can(p, job.skill, job.verb)) return
         job.tool?.let { tool ->
             if (!inInventory(p, Supplies.byName.getValue(tool))) { sendMessage(p, "You need a ${tool.lowercase()} to ${job.verb}."); return }
         }

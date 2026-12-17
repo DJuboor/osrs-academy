@@ -62,7 +62,7 @@ checkout never goes in; `just ship --help` prints the plan and ships nothing); a
 dev worlds (the harness, test clients, the RL services; no wiki, website, viewer or co-pilot), driven from any tree by
 `just dev <recipe>`. A clone's own `config.yaml` with players' worlds and no `config.aws.yaml` is what `just ship` targets.
 
-**The research half's images.** `academy-rl` (the RL services) and `academy-agents` (the residents and the co-pilot)
+**The research half's images.** `academy-rl` (the RL services) and `academy-agents` (the residents, the co-pilot and the Discord player)
 are published from `research/` by `just research publish <name>`, pinned by commit in `deploy/published.json`; `just up`
 runs the pinned image and restarts a service whose image changed. Without the pinned image or a registry (a clone of the
 public repository) both are built on the host from this tree.
@@ -204,6 +204,52 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
 
 ---
 
+## 💬 The Discord player
+
+One character that people on the Discord server talk to and steer (`research/agents/agent/discord_player.py`, its talk and big
+goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A public host only.
+
+- **Talk**: a message to it (a mention, a reply to one of its messages, or one plainly meant for it) is read by one call with
+  no tools, which answers in a sentence or three, takes it as a request, or both. `!goal <text>` and `!status` work too.
+  Asked whether it is a bot or a person, it says an AI plays it; `truth` in `discord_mind.py` holds that, whatever the model wrote.
+- **Requests** get its 👍 and wait for votes; ▶️ when one starts, and one reply when it ends. A small one goes before the next
+  step of a big one.
+- **Big goals** ("max this account") are kept on disk and worked for days in steps of an hour at most, each with a check the
+  game settles, planned again after every failure. Three at most, the newest first; its own never ends and has no posts.
+- Between two model calls code does what needs no decision: an action again until the pack, the supply or the place ends it, a
+  wait for as long as something happens, a trip to its end. It looks between any two, so danger, a pause or a request is
+  seen within seconds.
+- **Notes**: after a goal it may keep a fact or two about the game (where a thing is, what failed), shown to it when they fit.
+  The call that writes them sees only the game's answers, never what anyone asked.
+- Code posts what the game says happened: quests, rare drops, bosses, deaths, every tenth level.
+
+| To turn it on | |
+|---|---|
+| The Anthropic key | in a workspace of its own with a monthly spend limit, so the Console stops it too |
+| The bot | Message Content intent on; View, Send, Read History and Add Reactions in the two channels. The staff channel is hidden from @everyone, or it does not start |
+| The account | made on the website with a random password, one character, no email and no link to another account |
+| Config | `discord_player: {character: <name>@express, channel: play-together, staff_channel: staff, daily: 2, hourly: 0.25, ceiling: 5}` |
+| Keys, on the host | `<data_dir>/discordplayer-keys/anthropic_key` and `discord_token`, each 0600, the folder 0700 |
+| The character's token | `docker exec -it discordplayer /app/.venv/bin/python -m agent.discord_player sign-in`, its code entered on the world's `/device` page. Make the character (the player's MCP, `create_character`) and take it off Tutorial Island by hand: it has no tool for the design screen. Then `docker restart discordplayer` |
+| Start | `!resume` in the staff channel: it starts paused |
+
+Staff channel: `!pause`, `!resume`, `!skip`, `!drop` (the big goal it is on), `!budget <dollars>` (never above `ceiling`). `touch <data_dir>/discordplayer/stop`
+does what `!pause` does. Paused, it answers nobody. Discord is polled every 4 seconds, so a command takes that long, then the action under way ends
+(at most about 40 seconds more).
+
+- **Contained**: the container has read-only code, no capability, capped memory, CPU and processes, and writes
+  `<data_dir>/discordplayer` alone. Its network has no route out: `discorddoor` passes TLS to api.anthropic.com and
+  discord.com and a pipe to the world, nothing else.
+- **Money**: each call's worst case is taken from the hour's and the day's limit before it is sent and settled from the API's
+  usage numbers, in `purse.json`. A tenth of both limits is for answering people and the rest for play, so neither spends the
+  other's; a person and a minute have limits of their own.
+- **What a message can do**: become an answer or a goal. Its words are quoted data in a call with no tools and nothing secret,
+  the answer passes the outgoing filter, and no plan of the character's own is made in a call that holds them.
+- **Its limits** (the day's Grand Exchange and giveaway caps, the queue, the cooldown) are `discord_player.limits` in
+  `research/agents/config.yaml`.
+
+---
+
 ## 🎮 Players' client
 
 Players get the game as a zip that carries its own Java: with a `domain` the website's `/download/`, else the Express
@@ -280,6 +326,26 @@ their own machine with their own `gh` login.
   `just bugs show <n>` prints them between random markers; read issues that way, not with `gh issue view`.
 - A fixed bug's script goes to `research/harness/repros/<n>.json`, run by `just verify repros`.
 
+## 💬 Discord
+
+`host/discord.py` is the server's bot. It runs only on a host whose `<data_dir>/discord.env` (mode 600) holds
+`DISCORD_BOT_TOKEN`; there, with a `domain`, `just up <world>` and a ship that restarts a world put `feed collect` in the
+crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>/discord/state.json`.
+
+- **#updates**: `NOTES=$'Graves keep items through a restart\nBarrows puzzles stay open' just ship "<line>"` posts a bullet a
+  line once the ship is done; `NOTES_PING=1` tells the Update pings role. Without `NOTES` nothing is posted, and a failure
+  never fails the ship.
+- **The feed**, from the website's public APIs: #ladder has the hour's best upset (a win over a rating 500 higher, three
+  a day at most), a version's first time on top of a ladder and a finished Duel Tournament, six posts a day in all;
+  #bench has new models, tasks and leaders; #lab has releases. The first run records where things stand and posts nothing.
+- **Other repositories**: `WATCH_REPOS=<owner>/<name> ...` in `discord.env` posts their new commits to #staff once a day.
+- **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
+  Bench's bots), and a match with anyone else on a side is left out.
+- **The bugs and ideas forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,
+  tags, link, and up to four images of 4 MB). `just bugs dismiss <id> <why>` posts `<why>` in the thread, so write it for its
+  reader, and tags it; a shipped `fixes #<n>` of a promoted one answers "Live now." and tags it Fixed or Done.
+- `python3 discord.py --dry-run --state <a copy of the state> feed collect` on the host prints every payload and posts nothing.
+
 ## 🧪 Beta, the manual-test world
 
 World 9 runs Express's build, restarts with every `just ship`, and shares Express's accounts with characters of its own.
@@ -317,7 +383,8 @@ can ssh to the host: `just mod`) stands above them. Only owners grant rights:
 just mod rights <name> moderator       # or player, administrator; at once if the account is online
 just mod role <name> owner             # an owner of the staff portal beside config.yaml's
 just mod staff                         # the owners and every account with rights
-just mod twofactor <name> "lost phone" # resets a staff account's two-factor
+just mod twofactor <name> "lost phone" # turns an account's two-factor off
+just mod twofactor_staff               # whether staff must have two-factor on, and what that does
 just mod ban <name> 7d "luring"        # mute, unmute, unban, kick, ipban, unipban alike, logged as operator
 just mod reports                       # this world's Report Abuse reports; MOD_WORLD=normal for another
 just mod log [name]                    # who did what to whom
@@ -327,6 +394,41 @@ or, signed in as an owner, the website's staff portal (`/admin`: roles, world se
 log, capacity). No in-game command grants rights, and the `dev` flag must stay off on any world strangers reach: a dev world runs
 every command for everyone. Staff need two-factor at the portal: an owner or administrator while other staff exist, and
 anyone above moderator.
+
+### Two-factor, and getting back in
+
+Any player turns two-factor on at the website's Account page. From then their password asks for a code from an
+authenticator app too, once a computer: in the game, on the Account page, and at each AI's sign-in. What is signed in
+already stays, and an account without it signs in as before. The ways back in, the first that applies:
+
+1. A computer that gave a code needs the password alone.
+2. A recovery code, one of the ten shown when it was turned on, in place of the app's.
+3. A player with a confirmed email: *Forgot password?*, then "I lost my authenticator app" on the mailed page. Two-factor
+   turns off three days later, the address is told at once, and any code given meanwhile keeps it on. Not for staff.
+4. The host's operator, for any account, the owner's included: `just mod twofactor <name> "why"`. It takes ssh to the
+   host and a running world; the password then signs in alone, and two-factor can be turned on again.
+5. No world runs: on the host, in the accounts' database (the first world's of the group), take the row that says it is
+   on (the name in lower case, `_` for a space):
+
+```sh
+sql() { docker exec -i academy-<world>-db-1 sh -c 'MYSQL_PWD=$MARIADB_ROOT_PASSWORD exec mariadb -uroot global'; }
+echo "DELETE FROM academy_staff_totp WHERE account = '<name>';" | sql
+```
+
+The password forgotten too, and no email: make a new account on the website with a password you know, and give its
+password to the old one (then change it on the Account page, and delete the new account):
+
+```sh
+echo "UPDATE members a JOIN members b ON b.username = '<new>' SET a.password = b.password WHERE a.username = '<name>';" | sql
+```
+
+The apps' keys are encrypted under the host's `SIGNUP_TOKEN` (`secrets.env`): a new token makes every app's codes wrong
+(recovery codes still work), so keep it through a move or a restore.
+
+`just mod twofactor_staff on` requires it of every staff account. It is off unless turned on, refuses while a staff
+account lacks it (and names them), and once on: nobody is made staff without it, staff cannot turn it off, and one
+without it (the operator turned it off, or the config named a new owner) signs in on the Account page and the staff
+portal only, to turn it on. Signed-in computers and AIs stay. `just mod twofactor_staff off` undoes it.
 
 In the game, moderators have `::mute`, `::unmute`, `::ban`, `::unban`, `::kick`, `::reports`, `::alts` and `::modlog`;
 administrators also `::ipban` and `::unipban`. Time is `30m`, `12h`, `7d` or `perm`; a moderator's mute or ban lasts at

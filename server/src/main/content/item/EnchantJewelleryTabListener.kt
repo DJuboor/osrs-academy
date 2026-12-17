@@ -50,7 +50,7 @@ class EnchantJewelleryTabListener : InteractionListener {
         Items.ONYX_AMULET_6581 to Items.AMULET_OF_FURY_6585,
         Items.ONYX_BRACELET_11130 to Items.REGEN_BRACELET_11133
     )
-    private val TAB_MAPPING = arrayOf(
+    internal val TAB_MAPPING = arrayOf(
         Pair(Items.ENCHANT_SAPPHIRE_8016, LVL_1_ENCHANT),
         Pair(Items.ENCHANT_EMERALD_8017, LVL_2_ENCHANT),
         Pair(Items.ENCHANT_RUBY_8018, LVL_3_ENCHANT),

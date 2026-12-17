@@ -22,7 +22,7 @@ class DungeonMap(val layout: DungeonLayout, val plan: Map<Int, Placed>, val regi
     /**
      * Builds [room], if not yet built: its two by two chunks each take their template chunk turned the room's way
      * ([DungeonPlan.turnChunk]), so the client draws them as the server holds them; its scenery and the template's
-     * blocked tiles are placed here turned the same way, since the engine's chunk copy reads clipping from the chunk at
+     * floor and blocked tiles are placed here turned the same way, since the engine's chunk copy reads clipping from the chunk at
      * the same place in the template and drops the map's blocked tiles. Returns false if it was built already.
      */
     fun open(room: Int): Boolean {
@@ -87,7 +87,12 @@ class DungeonMap(val layout: DungeonLayout, val plan: Map<Int, Placed>, val regi
                 val from = src.chunks[((t.x and 63) shr 3) + i][((t.y and 63) shr 3) + j][0]
                 for (x in 0 until 8) for (y in 0 until 8) {
                     val rx = i * 8 + x; val ry = j * 8 + y
-                    if (from.flags.getFlag(x, y) and ChunkFlags.SOLID_TILE != 0) at(map.tile(room, rx, ry)).let { (c, ox, oy) -> c.flags.flagSolidTile(ox, oy) }
+                    val solid = from.flags.getFlag(x, y) and ChunkFlags.SOLID_TILE != 0
+                    val (here, hx, hy) = at(map.tile(room, rx, ry))
+                    if (solid) here.flags.flagSolidTile(hx, hy)
+                    // the floor too: without it the engine takes the tile for one with nothing under it, as a table's (a drop is
+                    // reached for from beside it, and no tile is free)
+                    if (from.flags.landscape[x][y]) here.flags.landscape[hx][hy] = true
                     for (o in from.getStatObjects(x, y)) {
                         if (o == null) continue
                         val turned = (o.rotation and 1) == 1

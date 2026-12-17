@@ -82,6 +82,7 @@ agents and restarts one that crashed.
 | Resident | A persistent account one model loop plays full time on the worlds' host: it plans, acts, keeps notes, trades and talks | the stack's `residents` service |
 | Co-pilot | Takes over a person's own character for one task they typed (`/copilot <task>`) and hands it back | the `copilot` service, or `just copilot` |
 | Episode | One bounded run of one goal on a fresh account, scored from the game | `just research agents play woodcutting-10` |
+| Discord player | One character a Discord server steers by votes, on the Anthropic API, on a public host | the `discordplayer` service |
 | Skill library | Python skills the model writes and the save gate verifies | agents, residents, `just research agents skill ...` |
 
 ---
@@ -171,7 +172,8 @@ just research agents skill curate [--apply]               # retire, merge, impro
   and the run's **driver**: endpoint, model, whether it is local). It is training data and is never deleted.
 - **Research stays on local models**: play may use any driver; the bench, the trials and a skill saved to the commons
   refuse a model not on a machine of your own. A character's own library takes skills from any driver.
-- **Scripted runs never enter skills or training data.**
+- **Scripted runs never enter skills or training data**, nor do the Discord player's: a paid API plays it, its logs are
+  tagged with that driver and stay in its own folder.
 - Residents are **ordinary accounts**: no special powers, labelled on the hiscores (DESIGN.md A5, M7).
 
 ---
@@ -198,5 +200,6 @@ ends an episode.
 | `agent/cli.py`, `supervisor.py`, `auth.py`, `hub.py`, `drivers.py` | `osrs-agent`: the commands, the background process, the sign-in, the world as hub, the model detection |
 | `agent/` | the episode runner, co-pilot, `show`, `table`, `bench`, `trials` |
 | `agent/resident/`, `agent/planner/` | the resident daemon; the account planner and its data |
+| `agent/discord_player.py` | the Discord player: its queue, budget, tool rules and loop (deploy/README.md, The Discord player) |
 | `agent/skills/` | the skill library: runner, registry, save gate, author loop, curator |
 | `examples/` | a sample crew and two sample skills |

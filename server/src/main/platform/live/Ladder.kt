@@ -33,7 +33,7 @@ import java.util.concurrent.TimeUnit
  * - [BYOK]: each side's own kit, named when it queues and sealed: the other side sees it once the fight is on. A kit is a
  *   loadout as the kernel writes one (Build::text, platform.rl.Duel.loadout), of any equippable items and the kit
  *   table's supplies ([ALLOWED]), worth at most its budget bracket's coins at the Grand Exchange's prices
- *   ([BUDGETS]), fought at its build bracket's stats ([BUILDS]) with every quest the kit table names done.
+ *   ([BUDGETS]; a budget in coins buys only what the exchange prices and the kit table's own pieces: [budgeted]), fought at its build bracket's stats ([BUILDS]) with every quest the kit table names done.
  * For the match the world dresses both sides and sets the stats (platform.rl.Seat: the character's own gear, stats and
  * quests kept first and put back however the duel ends, the bank never touched); while seated nothing of the kit can be
  * traded, dropped or banked.
@@ -109,6 +109,16 @@ object Ladder {
     private val SUPPLIES: Set<Int> by lazy {
         (Duel.KITS.flatMap { b -> b.runes.map { it.first } + b.potions.flatMap { it.first } + listOf(b.food, b.combo) } + Duel.HEALS.keys + POTIONS.flatten()).toSet()
     }
+    /** Every piece the kit table's kits and their tiers down wear or carry. */
+    private val TABLE_PIECES: Set<Int> by lazy {
+        Duel.KITS.flatMap { listOf(it, down(it)) }.flatMap { it.sets.flatten() + it.items + listOfNotNull(it.ammo?.first) }.toSet()
+    }
+    /** Whether a kit of a budget in coins may hold [id]: the Grand Exchange lists it (PriceIndex's rows) at a market's price
+     *  (Values.priced), or the kit table wears it (the fire cape and the Barrows gloves among its few untradeables: the
+     *  anchor kits need them). A price no one trades at (high alchemy's, a store's) would make the best untradeable gear
+     *  nearly free. The corrupt Vesta's longsword, the kit table's too, is out: untradeable, with Vesta's longsword's bonuses
+     *  at a seventh of its price. rs_rl.byok's list is this one (kernel-golden/byok_list.txt). */
+    fun budgeted(id: Int): Boolean = (id in TABLE_PIECES && id != org.rs09.consts.Items.CORRUPT_VESTAS_LONGSWORD_13923) || (platform.market.Values.onExchange(Duel.def(id)) && id in platform.market.Values.priced)
     /** The quests a [BYOK] kit has done for its match: every one the kit table names, so each of its pieces is worn. */
     private val QUESTS: List<String> by lazy { Duel.KITS.flatMap { it.quests }.distinct() }
     private val SKILLS = linkedMapOf("Attack" to Skills.ATTACK, "Defence" to Skills.DEFENCE, "Strength" to Skills.STRENGTH, "Hitpoints" to Skills.HITPOINTS,
@@ -173,7 +183,7 @@ object Ladder {
         PrayerType.TURMOIL.ordinal
 
     /** Checks [b] (in its bracket: [inBracket]) for a [BYOK] ladder with [budget] (null: none) and returns its worth; why
-     *  not: a [ToolError]. Every piece and supply is [ALLOWED]; each piece is worn in its own slot at the bracket's levels,
+     *  not: a [ToolError]. Every piece and supply is [ALLOWED], and under a budget each piece [budgeted]; each piece is worn in its own slot at the bracket's levels,
      *  no set wears two in one slot or a two-handed weapon with a shield; what it carries fits the pack's 28 slots; its book
      *  is one the bracket reaches (Lunar asks 40 Defence) and its prayers too, all from one prayer book (the curses' boosts
      *  the saps, leeches and Turmoil). */
@@ -191,6 +201,7 @@ object Ladder {
         for (id in gear + listOfNotNull(b.ammo?.first)) {
             if (Duel.slot(id) !in 0..13) throw ToolError("${name(id)} is not worn")
             for ((s, i) in SKILLS) Duel.def(id).getRequirement(i).let { if (it > lv(s)) throw ToolError("${name(id)} asks $it $s; the bracket has ${lv(s)}") }
+            if (budget != null && !budgeted(id)) throw ToolError("${name(id)} ($id) has no price on the Grand Exchange, so no budget in coins buys it: only the unlimited bracket takes it")
         }
         for ((k, set) in b.sets.withIndex()) {
             val slots = set.map { Duel.slot(it) }
@@ -800,6 +811,8 @@ object Ladder {
     private val live = HashMap<String, HashMap<String, DoubleArray>>()
     /** [BYOK] ladder -> the scripted anchor's kit there, by name ([anchorKit]) */
     private val anchorKits = HashMap<String, String>()
+    /** kit -> version -> its milestone, a tournament rank */
+    private val milestones = HashMap<String, HashMap<String, Int>>()
     /** A new version's rating deviation, and the least any reaches (the scripted anchor's, fixed at 1000). */
     const val START_RD = 350.0
     const val MIN_RD = 30.0
@@ -807,7 +820,7 @@ object Ladder {
 
     internal fun key(x: String, y: String) = if (x < y) "$x\t$y" else "$y\t$x"
 
-    init { load() }
+    init { load() } // after every field it fills: one declared below is not there yet
 
     /** Glicko's update of (r, rd) after one game against (rj, rdj) scored [s] (1 a win, 0.5 a draw, 0 a loss). */
     internal fun glicko(r: Double, rd: Double, rj: Double, rdj: Double, s: Double): DoubleArray {
@@ -828,8 +841,6 @@ object Ladder {
      *  below it (the rework's example: 1045 keeps 1000, so a 50-point loss leaves 1000). */
     const val MILESTONE = 500
     fun rank(rating: Double?): Int = Math.round((rating ?: 1000.0) + RANK_OFFSET).toInt()
-    /** kit -> version -> its milestone, a tournament rank */
-    private val milestones = HashMap<String, HashMap<String, Int>>()
 
     /** [id]'s tournament rank on [kit]'s ladder now (unrated: a new version's). */
     fun rankOf(kit: String, id: String): Int = rank(synchronized(this) { if (id == SCRIPTED) 1000.0 else live[kit]?.get(id)?.get(0) })
@@ -1201,7 +1212,7 @@ object Ladder {
             mapOf("player" to s("the account")), listOf("player")) { args ->
             view() + ("yours" to entrants(Characters.owner(args["player"].toString())).map { it.view() })
         },
-        Tool("ladder_queue", "Queue your character for a Ladder match (Express): `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) on a ladder. $KITS: a kit of the kernel's kit table, drawn each match, the same on both sides. $BYOK: your own `kit`, a loadout as the kernel's Build::text writes it (stats are the build bracket's, whatever it says), sealed until the fight: any equippable items and the kit table's supplies, worth at most the `budget` bracket (${BUDGETS.keys.joinToString()}) at the Grand Exchange's prices, at the `build` bracket's stats (${BUILDS.entries.joinToString("; ") { (k, v) -> "$k: ${v.entries.joinToString { "${it.key} ${it.value}" }}" }}). The world dresses your character for the match and puts its own gear, stats and bank back when it ends; nothing of the kit can be traded, dropped, banked or kept. The queue pairs you with another entrant of the ladder or an anchor (the scripted duel fighter, held at 1000, or the released model): at least ${(ANCHOR_SHARE * 100).toInt()}% of a version's matches are an anchor's while one is free, and an entrant plays at most $MAX_VERSIONS versions on a ladder a season. Fight it with $STEP (a bot or policy), your tools (a live model) or the game client (a player). leave: true leaves the queue; with neither, where you stand: queued, your match, its foe and (once the fight is on) the foe's kit, and your last match's result. A Duel Tournament's bracket of these matches: the tournament tool.",
+        Tool("ladder_queue", "Queue your character for a Ladder match (Express): `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) on a ladder. $KITS: a kit of the kernel's kit table, drawn each match, the same on both sides. $BYOK: your own `kit`, a loadout as the kernel's Build::text writes it (stats are the build bracket's, whatever it says), sealed until the fight: any equippable items and the kit table's supplies, worth at most the `budget` bracket (${BUDGETS.keys.joinToString()}) at the Grand Exchange's prices (under 1m and 10m each piece is one the exchange prices, or one the kit table itself wears, as the fire cape and Barrows gloves), at the `build` bracket's stats (${BUILDS.entries.joinToString("; ") { (k, v) -> "$k: ${v.entries.joinToString { "${it.key} ${it.value}" }}" }}). The world dresses your character for the match and puts its own gear, stats and bank back when it ends; nothing of the kit can be traded, dropped, banked or kept. The queue pairs you with another entrant of the ladder or an anchor (the scripted duel fighter, held at 1000, or the released model): at least ${(ANCHOR_SHARE * 100).toInt()}% of a version's matches are an anchor's while one is free, and an entrant plays at most $MAX_VERSIONS versions on a ladder a season. Fight it with $STEP (a bot or policy), your tools (a live model) or the game client (a player). leave: true leaves the queue; with neither, where you stand: queued, your match, its foe and (once the fight is on) the foe's kit, and your last match's result. A Duel Tournament's bracket of these matches: the tournament tool.",
             mapOf("player" to s("your character"), "entrant" to s("your entrant's name"), "version" to mapOf("type" to "integer", "description" to "which version (default its latest)"),
                 "ladder" to s("$KITS or $BYOK"), "budget" to s("$BYOK's budget bracket: ${BUDGETS.keys.joinToString()}"), "build" to s("$BYOK's build bracket: ${BUILDS.keys.joinToString()}"),
                 "kit" to s("$BYOK's kit, as Build::text writes it"), "leave" to mapOf("type" to "boolean", "description" to "leave the queue")),

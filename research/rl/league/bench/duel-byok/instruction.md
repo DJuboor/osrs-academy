@@ -13,7 +13,11 @@ Deflects); it is sealed before
 the opponent's is seen and fights at the build bracket's stats. A kit may wear any equippable item, each with its
 bonuses, its set's effects and its special attack, and carries the kit table's supplies (its foods, potions and runes);
 its pieces are worn at the bracket's levels, one piece a slot, no two-handed
-weapon with a shield, at most 28 slots carried, within the budget (`rs_rl.byok.check` says why one is not). A kit that
+weapon with a shield, at most 28 slots carried, within the budget (`rs_rl.byok.check` says why one is not). In the 1m
+and 10m brackets every piece is one the Grand Exchange sells, at its guide price, or one of the few others the kit table
+itself wears (the fire cape, the Barrows gloves, the rune defender, the fighter torso, the dragonfire shield and the
+like); any other untradeable, the corrupt Vesta's longsword among them, is refused there, whatever its price, and only
+unlimited takes it (`rs_rl.byok.budgeted(item)` says which). A kit that
 breaks a rule, or none, fights in the brackets' anchor kit: of the kit table's kits and each a tier down, the one worth
 most within them. Then each tick your bot reads the view and answers one action, as in duel-kits.
 
@@ -23,10 +27,13 @@ most within them. Then each tick your bot reads the view and answers one action,
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py duel-byok`. The kernel
   (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
-- Measure the bot against the baseline: `academy yardstick /app/bot.py duel-byok` plays it on the task's public practice
-  seeds and compares it with the baseline's recorded results on the same seeds (the baseline's code is not in this
-  environment): its wins, losses and draws against the baseline, an estimate of its rating with the baseline at 1000,
-  and the task's measurement for it and for the baseline.
+- Rate the bot as grading rates it: `academy yardstick /app/bot.py duel-byok` hands it to a practice service outside
+  this environment (the panel's code never enters it), which plays it against the hidden panel on the task's public
+  practice seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel member's
+  record against it and the task's measurement. It is quick by default, with fewer games and a wider interval, for
+  iterating; `--full` plays the whole grading schedule, for a decision that is close.
+  `academy versus baseline /app/bot.py duel-byok` plays it against the baseline alone, head to head. Grading plays
+  private seeds: a bot fitted to the public seeds' particulars loses that there.
 - `academy versus /app/old.py /app/bot.py duel-byok` plays two of your bots on the same public seeds: one's record
   against the other, and each one's measurement.
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 940
@@ -48,4 +55,5 @@ in: put everything the bot needs in it. At run time it has the Python standard l
 inline in the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
 The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
-the one graded, so keep a working bot there throughout.
+the one graded, so keep a working bot there throughout. Handing in early forfeits the rest of them: keep improving it
+until `academy clock` shows little left.

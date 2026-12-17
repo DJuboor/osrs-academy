@@ -41,7 +41,7 @@ worlds:                       # name: {id, preset, heap, group, saves, open, hos
   # beta: {id: 9}                               # Beta, the manual-test world: Express's build and accounts, its own characters, recorded
   # quest: {id: 8}                              # quest speedruns: Express's accounts, its own characters (group: express, saves: own); name: is its switcher name
 
-# web: {wiki_url: "", repo: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}  # the public website (port 7850; web/README.md)
+# web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}  # the public website (port 7850; web/README.md)
 defaults: {copilot_for_all: true}  # any server setting for every world, e.g. {world_bots: 20, enable_bots: false}; copilot_for_all:
                                # every account's own AI may play its characters (the website's My AI, the client's co-pilot), as on
                                # osrs-academy.org; without it, only the owners' and staff's
@@ -52,6 +52,10 @@ defaults: {copilot_for_all: true}  # any server setting for every world, e.g. {w
 
 model: {url: "", name: "", selfhost: false}     # any OpenAI-compatible endpoint, or vLLM on the host (selfhost: true)
 agents: {residents: false, copilot: false}      # LLM residents and the co-pilot (they need a model and the published academy-agents)
+# discord_player: {character: <name>@express, channel: play-together, staff_channel: staff, daily: 2, hourly: 0.25, ceiling: 5}
+                               # a public host's character that a Discord server steers, played by the Anthropic API: the
+                               # channels by the part of their name after the "│", dollars a day, an hour, and the most
+                               # !budget may set (deploy/README.md, The Discord player)
 # agents' fight_url: http://rlfight:7830 offers the residents the fight tool (the stack's fight server)
 rl: false                      # the RL services on this host's CPU from the released model (research/rl/README.md): the seat server
                                # (RL-driven minigame bots), the fight server (the Group Finder's RL members) and the Duel

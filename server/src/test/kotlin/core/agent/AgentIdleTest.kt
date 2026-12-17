@@ -1,6 +1,10 @@
 package core.agent
 
 import TestUtils
+import core.auth.Auth
+import core.auth.ProductionAuthenticator
+import core.auth.UserAccountInfo
+import core.storage.InMemoryStorageProvider
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
@@ -45,6 +49,23 @@ class AgentIdleTest {
             assertEquals(at, Agents.keptOf(a)["calledAt"]); assertEquals(false, Agents.keptOf(a)["byWorld"])
             assertEquals(true, Agents.keptOf(b)["byWorld"])
         } finally { listOf("idlekept", "idlekeptw").forEach { Agents.online.remove(it) } }
+    }
+
+    /** A restart logs an operator's agent back in, and none of the world's own: what drove them (the arena, a group, a
+     *  match) ended with the stop and logs in its own. */
+    @Test fun aRestartLeavesTheWorldsOwnOut() {
+        val was = try { Auth.authenticator } catch (_: UninitializedPropertyAccessException) { null }
+        val auth = ProductionAuthenticator().also { it.configureFor(InMemoryStorageProvider()) }
+        Auth.authenticator = auth
+        for ((name, byWorld) in listOf("idlehost" to false, "idlechamp" to true)) {
+            auth.createAccountWith(UserAccountInfo.createDefault().also { it.username = name; it.password = "idle-password" })
+            val back = Agents.relogin(Agents.keptOf(Agent(name).also { it.byWorld = byWorld }))
+            Agents.tick()
+            back.get(5, java.util.concurrent.TimeUnit.SECONDS)
+        }
+        try {
+            assertNotNull(Agents.get("idlehost")); assertNull(Agents.get("idlechamp"))
+        } finally { listOf("idlehost", "idlechamp").forEach { n -> Agents.get(n)?.let { Agents.logout(it) } }; was?.let { Auth.authenticator = it } }
     }
 
     /** An AI-driven character's ticks, idle (no action, no movement, no walk queued, no combat) or acting: over the last

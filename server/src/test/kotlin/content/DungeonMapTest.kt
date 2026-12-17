@@ -15,6 +15,8 @@ import core.cache.def.impl.IfaceDefinition
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
+import core.game.world.map.Direction
+import core.game.world.map.RegionManager
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -78,6 +80,36 @@ class DungeonMapTest {
         d.keys += key.obj
         assertEquals("locked: needs the ${key.name.lowercase()} (the party has it)", (start()["doors"] as Map<*, *>)[side])
         assertEquals(listOf(key.name), DungeonMapView.read(d, a)["keys"])
+    }
+
+    /**
+     * A tile a player can walk to on a floor is floor to the engine, in every theme: a drop on it is picked up standing on
+     * it, and code that asks for a free tile (isTeleportPermitted, isClipped) finds it.
+     */
+    @Test fun a_tile_walked_to_is_floor() {
+        for (floor in listOf(1, 12, 18, 36, 48)) {
+            val p = TestUtils.getMockPlayer("dgm-floor-$floor")
+            try {
+                val d = Dungeon(DungeonSettings(floor, 6, DungeonSize.SMALL, 1), listOf(p), 5L).also { it.start() }
+                for (room in d.layout.rooms) d.open(room)
+                var walked = 0
+                for (room in d.layout.rooms) {
+                    val side = Side.values().first { d.layout.neighbour(room, it).let { n -> n >= 0 && n in d.layout.rooms && (d.layout.parent[n] == room || d.layout.parent[room] == n) } }
+                    val seen = hashSetOf(d.front(room, side)); val queue = ArrayDeque(seen)
+                    while (queue.isNotEmpty()) for (dir in listOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)) {
+                        val at = queue.first()
+                        val to = at.transform(dir.stepX, dir.stepY, 0)
+                        if (d.map.roomAt(to) == room && to !in seen && dir.canMove(to)) { seen += to; queue += to }
+                        if (dir == Direction.WEST) queue.removeFirst()
+                    }
+                    walked += seen.size
+                    val template = d.map.plan.getValue(room).template
+                    assertEquals(emptyList<Any>(), seen.filter { !RegionManager.isLandscape(it) }.map { it.x - d.map.roomBase(room).x to it.y - d.map.roomBase(room).y },
+                        "floor $floor room $room, template ${template.x}, ${template.y}: tiles walked to and no floor")
+                }
+                assertTrue(walked > 500, "floor $floor: only $walked tiles walked")
+            } finally { Dungeon.of(p)?.leave(p, false); p.close() }
+        }
     }
 
     /** 601's room shapes in its sprite order, from 2791 (the cache tool's MAP_SHAPES). */

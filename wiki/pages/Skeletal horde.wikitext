@@ -4,7 +4,7 @@ The '''skeletal horde''' is one of the six bosses of [[Daemonheim]]'s Abandoned 
 == Getting there ==
 * Its room lies behind the '''boss door''', at the end of a floor. Floor 12, its first, asks Dungeoneering level 23; floor 30 asks 59.
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 12 to 14 that is the horde, the [[Hobgoblin Geomancer]] or the [[Bulwark beast]]; the [[Unholy cursebearer]] joins them from floor 15, [[Shadow-Forger Ihlakhizan]] from 30 and [[Bal'lak the Pummeller]] from 33.
-* The skeletons are four fifths of the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+* The skeletons are four fifths of the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
 
 == Levels ==
 Each skeleton is a warrior, a ranger or a mage, its level following the floor as above. Each level one can have, its life points as it comes (half its full ones), and the most its attack can hit:

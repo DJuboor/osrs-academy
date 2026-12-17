@@ -194,6 +194,7 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
         if (c == null) {
             if (ateToFull || lp * 2 >= max) return false
             eating = carcasses.firstOrNull { !blocked(it) } ?: return false
+            npc.properties.isRetaliating = false // a hit does not turn it from its meal
             stopFighting()
             forceWalk(npc, eating!!, "smart")
             return true
@@ -201,6 +202,7 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
         if (lp >= max || blocked(c)) {
             if (lp >= max) ateToFull = true
             eating = null
+            npc.properties.isRetaliating = true
             return false
         }
         stopFighting()

@@ -26,6 +26,8 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         setAggressive(true)
         aggressiveHandler = core.game.node.entity.npc.agg.AggressiveHandler(this, object : core.game.node.entity.npc.agg.AggressiveBehavior() {
             override fun ignoreCombatLevelDifference() = true
+            // the engine picks whom to attack here, not by the monster's own rule: a thrower beside a door hit the next room
+            override fun canSelectTarget(entity: Entity, target: Entity) = this@DungeonMonster.canSelectTarget(target) && super.canSelectTarget(entity, target)
         }).also { it.isAllowTolerance = false; it.radius = 5 }
         isWalks = true
         setWalkRadius(5)
@@ -108,19 +110,25 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         val drops = if (ends) DungeonDrops.boss(name.trim(), definition.combatLevel) else if (boss) emptyList() else DungeonDrops.roll(name, definition.combatLevel)
         super.finalizeDeath(killer)
         val d = dungeon ?: return
+        if (d.marked === this) d.mark(null)
         d.killed++
         Titles.killed(this, killer)
         if (ends) d.bossKilled() else if (!boss) Journals.killed(d, at)
         val spot = DungeonDrops.spot(at, killer)
         for ((id, n) in drops) DungeonDrops.place(id, n, spot)
     }
+
+    companion object {
+        /** Whether [victim], hit by [attacker], fights back: not at a floor's monster it could not attack from where it stands, or it walks at the wall for it. */
+        @JvmStatic fun foughtBack(victim: Entity, attacker: Entity?): Boolean =
+            attacker !is DungeonMonster || attacker.isAttackable(victim, victim.getSwingHandler(false).type, false)
+    }
 }
 
 /**
  * Who lives on a floor (the 2010 wiki's Monsters and Floor pages): the monsters of every floor and those of the floor's
  * theme. 601 gives each a definition per level step (the forgotten warrior 242 of them); we pick the step nearest a
- * room's level. How a level follows the floor and the party the wiki never said (only "the floor and the party members'
- * combat levels", "depending on the highest level of your team"); ours is in [level].
+ * room's level. How a level follows the floor and the party is in [level].
  */
 object Monsters {
     // the mastyxes are Hunter's (trapped for their hides; Resources.place puts them), not a room's
@@ -196,13 +204,17 @@ object Monsters {
         .filter { it.third > 0 }.groupBy({ it.first }, { it.second to it.third }).mapValues { (_, l) -> l.sortedBy { it.second } }
 
     /**
-     * A room's monster level: the party's best combat level, capped by the floor (10 + 3 per floor, so floor 1's are
-     * weak whoever comes), scaled by the size the dungeon is set for (60% for one, 8% more a player) and complexity
-     * (70% at 1, 6% more a step: complexity 1's floors are the gentle ones). Hard mode's are the floor's most: its cap, set
-     * for five at complexity 6, whoever comes (2013: "All monsters and bosses spawn at their maximum levels").
+     * A room's monster level: the party's best combat level, scaled by the size the dungeon is set for (60% for one, 8%
+     * more a player), complexity (70% at 1, 6% more a step), the floor (95% on floor 1 to 120% on 60) and its size (5%
+     * more a step). The wiki names all five (Dungeoneering/Monsters, 2011-11, and the main page, 2010 and 2011: "the higher
+     * the floor level and/or combat level(s), the stronger the enemies"); the shares are ours, set to its two examples: a level
+     * 100 at complexity 1 "will rarely encounter a monster with a level higher than, say, 60", and a lone one is "say 100
+     * for a level 95 player". Hard mode's are the floor's most: a level 138's, set for five at complexity 6, whoever comes
+     * (2013: "All monsters and bosses spawn at their maximum levels").
      */
     fun level(best: Int, s: DungeonSettings): Int = if (s.hard) level(Int.MAX_VALUE, s.copy(difficulty = Floors.MAX_PARTY, complexity = 6, hard = false)) else
-        (minOf(best, 10 + 3 * s.floor) * (0.52 + 0.08 * s.difficulty) * (0.64 + 0.06 * s.complexity)).toInt().coerceAtLeast(1)
+        (minOf(best, 138) * (0.52 + 0.08 * s.difficulty) * (0.64 + 0.06 * s.complexity) * (0.95 + 0.25 * (s.floor - 1) / (Floors.LAST - 1)) *
+            (1 + 0.05 * s.size.ordinal)).toInt().coerceAtLeast(1)
 
     /** The definition of [name] nearest [level] (from below where one is), in [theme]'s look, or null if 601 had none. */
     fun pick(name: String, level: Int, theme: Theme? = null): Int? {
@@ -211,19 +223,25 @@ object Monsters {
     }
 
     /**
-     * A room's monsters: one to four, "occasionally unoccupied" (Rooms page, 2010-07), sharing a budget, so one strong
+     * A room's monsters: one to three for a [party] of one and one more for each further member (Dungeoneering/Monsters,
+     * 2011-11), "occasionally unoccupied" (Rooms page, 2010-07), sharing a budget, so one strong
      * monster or several weak ones (Forgotten mage page, 2011): each is the room's level times 1.5 over the root of
      * their count (ours). A guardian room always has at least one. One in eight is a Slayer creature of the theme where
      * a party member has its Slayer level ([slayer], the party's best; ours: the wiki says where they live, not how
-     * often or for whom).
+     * often or for whom). A kind whose weakest definition is half again over what the room asks (a frost dragon's is 84) does
+     * not come: the first floors are the weak monsters'.
      */
-    fun room(theme: Theme, level: Int, guardian: Boolean, rnd: Random, slayer: Int = 0): List<Int> {
-        val count = if (!guardian && rnd.nextInt(8) == 0) 0 else 1 + rnd.nextInt(4)
+    fun room(theme: Theme, level: Int, guardian: Boolean, rnd: Random, slayer: Int = 0, party: Int = 1): List<Int> {
+        val count = if (!guardian && rnd.nextInt(8) == 0) 0 else 1 + rnd.nextInt(2 + party)
         val names = EVERY_FLOOR + THEMED[theme].orEmpty()
         val creatures = SLAYER.filter { theme in it.themes && it.level <= slayer }.map { it.name }
+        val each = (level * 1.5 / kotlin.math.sqrt(count.coerceAtLeast(1).toDouble())).toInt().coerceAtLeast(1)
+        val weakest = names.associateWith { n -> pick(n, 1, theme)?.let { NPCDefinition.forId(it).combatLevel } ?: Int.MAX_VALUE }
+        val most = maxOf(each * 3 / 2, weakest.values.minOrNull()!!)
+        val fit = names.filter { weakest.getValue(it) <= most }
         return (0 until count).mapNotNull {
-            val name = if (creatures.isNotEmpty() && rnd.nextInt(8) == 0) creatures.random(rnd) else names.random(rnd)
-            pick(name, (level * 1.5 / kotlin.math.sqrt(count.toDouble())).toInt().coerceAtLeast(1), theme)
+            val name = if (creatures.isNotEmpty() && rnd.nextInt(8) == 0) creatures.random(rnd) else fit.random(rnd)
+            pick(name, each, theme)
         }
     }
 }

@@ -76,10 +76,11 @@ COPY wiki/pages ./pages
 COPY server/data/academy/sprites/item /sprites/item
 COPY server/data/academy/presets.json wiki/progress.jsonl /data/
 COPY --from=knowledge /app/wiki/knowledge/out/knowledge.json /data/knowledge.json
-# the Connect your AI and download links are written into the pages when the database is built
+# the Connect your AI, download and live map links are written into the pages when the database is built
 ARG AGENT_URL=http://localhost:7796
 ARG DOWNLOADS_URL=
-RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
+ARG MAP_URL=
+RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL MAP_URL=$MAP_URL python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
 
 # the wiki: that database and the files it serves, on the target's Python (mwparserfromhell has a C extension)
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS wiki
@@ -133,7 +134,7 @@ COPY server/data/cache /data/cache
 COPY server/data/configs/xteas.json /data/configs/xteas.json
 COPY web/map/ifaces.js /map/ifaces.js
 COPY --from=mapbuild /map/renderer/build-map /map/renderer/build-map
-COPY web/serve.py ./
+COPY web/serve.py web/qr.py ./
 COPY web/pages ./pages
 COPY web/static ./static
 COPY web/credits.json web/league.json ./

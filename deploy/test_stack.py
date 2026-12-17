@@ -29,6 +29,7 @@ case "$2" in
   *MemAvailable*) cat "$STUB/avail" 2>/dev/null || echo 65536 ;;   # MiB available on the host
   *"{{.State.Running}}"*) echo true ;;
   "date +%s") echo 1000 ;;
+  *login-rsa.pem*) cat "$STUB/modulus" 2>/dev/null || true ;;   # the host's login key, once a test gives it one
   *"&& touch .built") echo "$1" >> "$STUB/built" ;;
   "docker pull "*) set -- $2; grep -qx "$4" "$STUB/registry" ;;
   "docker image inspect -f"*) echo sha256:0123456789abcdef ;;
@@ -351,6 +352,14 @@ def test_the_services_bring_the_host_agent_up_and_the_website_its_socket(stack):
     assert svc["web"]["group_add"] == ["${HOST_GID:-65534}"] and "${DATA_DIR}/hostagent:/hostagent" in svc["web"]["volumes"]
     assert svc["web"]["environment"]["HOSTAGENT_TOKEN"] == "${HOSTAGENT_TOKEN:-}"
     assert [n for n, v in svc.items() if "hostagent" in json.dumps(v)] == ["web"]
+
+
+def test_the_discord_feeds_cron_line_is_for_a_host_with_the_bots_token_and_a_site(stack, tmp_path):
+    line = lambda told: [c for c in told["box"] if "| crontab -" in c and "health.sh express" in c][-1]
+    assert "feed collect" not in line(stack(HOME, "up", "express"))
+    (tmp_path / "stub/modulus").write_text("1234567")
+    assert "[ ! -f ~/rs/discord.env ] || echo '3-59/5 * * * * ACADEMY_REMOTE=~/rs python3 ~/rs/current-express/deploy/host/discord.py --site https://x.org feed collect" \
+        in line(stack(HOME + "domain: x.org\nlogin_modulus: \"1234567\"\n", "up", "express"))
 
 
 def test_a_standby_starts_beside_the_running_server_and_stops_nothing(stack, tmp_path):

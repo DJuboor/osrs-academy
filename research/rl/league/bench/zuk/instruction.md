@@ -16,10 +16,11 @@ action (attack, weapon, pray, boost, eat or drink, move).
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py zuk`. The kernel
   (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
-- Measure the bot against the baseline: `academy yardstick /app/bot.py zuk` plays it on the task's public practice seeds
-  and compares it with the baseline's recorded results on the same seeds (the baseline's code is not in this
-  environment): its wins, losses and draws against the baseline, an estimate of its rating with the baseline at 1000,
-  and the task's measurement for it and for the baseline.
+- Rate the bot as grading rates it: `academy yardstick /app/bot.py zuk` hands it to a practice service outside this
+  environment (the panel's code never enters it), which plays it against the hidden panel on the task's public practice
+  seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel member's record
+  against it and the task's measurement. `academy versus baseline /app/bot.py zuk` plays it against the baseline alone,
+  head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that there.
 - `academy versus /app/old.py /app/bot.py zuk` plays two of your bots on the same public seeds: one's record against the
   other, and each one's measurement.
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 370 zuk
@@ -44,4 +45,5 @@ needs in it. At run time it has the Python standard library and numpy; weights o
 has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
 The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
-the one graded, so keep a working bot there throughout.
+the one graded, so keep a working bot there throughout. Handing in early forfeits the rest of them: keep improving it
+until `academy clock` shows little left.

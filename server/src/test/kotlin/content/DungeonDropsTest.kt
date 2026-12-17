@@ -47,6 +47,51 @@ class DungeonDropsTest {
         assertTrue("Sagittarian arrows" in boss("Sagittare", 1), "and the arrows")
     }
 
+    /** How many of each item a kill leaves on average, read back from the listed rates: "always", "1/24", "1/32 (2 rolls), 1/36". */
+    private fun expected(line: DungeonDrops.Line): Double = line.rate.split(", ").sumOf { part ->
+        val (n, d, times) = Regex("""(\d+)/(\d+)(?: \((\d+) rolls\))?""").matchEntire(part)?.destructured ?: return@sumOf 1.0
+        n.toDouble() / d.toInt() * (times.toIntOrNull() ?: 1)
+    }
+
+    @Test fun the_listed_chances_and_amounts_are_the_rolled_ones() {
+        val rnd = Random(11)
+        val kills = 20_000
+        fun check(name: String, level: Int, rolls: List<DungeonDrops.Roll>, kill: () -> List<Pair<Int, Int>>) {
+            val lines = DungeonDrops.lines(rolls).associateBy { it.id }
+            val fell = (0 until kills).flatMap { kill() }.groupBy({ it.first }, { it.second })
+            assertEquals(emptySet<Int>(), fell.keys - lines.keys, "$name $level drops only what is listed")
+            for ((id, line) in lines) {
+                val want = expected(line) * kills; val got = fell[id].orEmpty()
+                assertEquals(want, got.size.toDouble(), 5.5 * Math.sqrt(want) + 1, "$name $level: ${ItemDefinition.forId(id).name} at ${line.rate}")
+                if (want > 200 && line.amount.matches(Regex("""\d+-\d+""")))
+                    assertTrue(got.minOrNull()!! >= line.amount.substringBefore('-').toInt() && got.maxOrNull()!! <= line.amount.substringAfter('-').toInt(), "$name $level: $line")
+                else if (line.amount == "1") assertTrue(got.all { it == 1 }, "$name $level: $line")
+            }
+        }
+        for (name in listOf("Forgotten warrior", "Forgotten ranger", "Forgotten mage", "Icefiend", "Animated pickaxe", "Soulgazer", "Crawling hand", "Mysterious shade"))
+            for (level in listOf(12, 90, 140)) check(name, level, DungeonDrops.rolls(name, level)) { DungeonDrops.roll(name, level, rnd) }
+        for (name in listOf("Rammernaut", "Sagittare", "Unholy cursebearer"))
+            for (level in listOf(12, 150)) check(name, level, DungeonDrops.bossRolls(name, level)) { DungeonDrops.boss(name, level, rnd) }
+    }
+
+    @Test fun a_monster_is_listed_with_the_drops_of_its_level() {
+        val tables = DungeonDrops.tables()
+        fun line(name: String, level: Int, item: String) = tables.single { Monsters.pick(name, level) in it.ids }.drops.filter { ItemDefinition.forId(it.id).name == item }.map { it.amount to it.rate }
+        assertEquals(listOf("1" to "always"), line("Icefiend", 12, "Ashes"))
+        assertEquals(listOf("1" to "1/10"), line("Icefiend", 12, "Frostbite dagger"), "one time in five, one of the two")
+        assertEquals(listOf("10-100" to "1/12"), line("Icefiend", 12, "Coins"))
+        assertEquals(listOf("10-900" to "1/12"), line("Icefiend", 128, "Coins"))
+        assertEquals(listOf("1" to "1/32 (2 rolls), 1/36"), line("Forgotten warrior", 5, "Novite dagger"), "its own and the shared one")
+        assertEquals(listOf("1" to "1/110"), line("Rammernaut", 88, "Primal maul"))
+        assertEquals(listOf("1" to "10/11"), line("Rammernaut", 88, "Zephyrium maul"))
+        assertEquals(listOf("1" to "1/12 (2 rolls)"), line("Forgotten mage", 113, "Ectoshoes"), "the eighth cloth, one word")
+        assertEquals(emptyList<DungeonDrops.Line>(), tables.single { it.name == "Famished mage-eye" }.drops, "an eye leaves nothing")
+        assertEquals(tables.flatMap { it.ids }.size, tables.flatMap { it.ids }.toSet().size, "each in one table")
+        assertTrue(tables.flatMap { it.ids }.none { DgFamiliars.of(it) != null }, "a summoned familiar is nobody's kill")
+        val met = Monsters.EVERY_FLOOR + Monsters.THEMED.values.flatten() + Monsters.SLAYER.map { it.name } + Monsters.BOSS_NAMES.values
+        assertEquals(emptySet<String>(), met.toSet() - tables.map { it.name }, "every monster, Slayer creature and boss")
+    }
+
     @Test fun a_killed_floor_monster_leaves_its_bones() {
         val p = TestUtils.getMockPlayer("dg-drops")
         var dungeon: Dungeon? = null

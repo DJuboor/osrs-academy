@@ -23,6 +23,7 @@ class Hoardstalker(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     /** The barrel holding the item, where it is a barrel's (its template tile). */
     var barrel: Pair<Int, Int>? = null; private set
     private var chestFull = false
+    override val once get() = listOf(Dg.obj(riddle.objs[0]))
 
     enum class Where { TABLE, CHEST, FLOOR, BARREL }
 

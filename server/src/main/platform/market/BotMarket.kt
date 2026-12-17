@@ -1,5 +1,6 @@
 package platform.market
 
+import content.item.tier90.Tier90
 import core.api.log
 import core.game.ge.BotPrices
 import core.game.ge.GEDB
@@ -80,12 +81,13 @@ object BotMarket {
     /**
      * [buying] is the bots' buy side, which reaches further than their sell side: earned gear the guide puts over
      * [MAX_GUIDE] (a whip, a godsword) is still bought, so a duplicate drop can be turned into coins, though the bots
-     * never sell it of their own. The one they bought is resold at the guide.
+     * never sell it of their own. The one they bought is resold at the guide. A Barrows totem is bought so at any guide.
      */
     fun cls(item: Int, guide: Int? = null, tradeable: Boolean? = null, buying: Boolean = false): Classes.Kind {
         if (!(tradeable ?: PriceIndex.canTrade(item))) return Classes.Kind.NEVER
         // a discontinued rare is never traded by bots, whatever its guide says (a half full wine jug's is a few coins)
         if (item in DISCONTINUED) return Classes.Kind.NEVER
+        if (item == Tier90.TOTEM && !buying) return Classes.Kind.NEVER // Rise of the Six's way in comes from the Barrows chest
         // a set is what its parts are (its own guide says nothing: half the sets kept the engine's value of 20)
         val parts = parts(item)?.map { cls(it, buying = buying) }
             ?: return (guide ?: PriceIndex.getValue(item)).let { g ->

@@ -97,6 +97,7 @@ class KnowledgeDumpTest {
         root["skilling"] = skilling()
         root["recipes"] = recipes()
         root["shops"] = codeShops()
+        root["dungeonDrops"] = dungeonDrops()
         val made = (root["recipes"] as JSONArray).map { it as JSONObject }
         assertTrue(made.any { it["product"] == Items.STEEL_BAR_2353 && it["level"] == 30 && it["station"] == "furnace" }, "steel bar is smelted at 30")
         assertTrue(made.any { it["product"] == Items.RUNE_PLATEBODY_1127 && (it["inputs"] as JSONArray).toString() == "[[${Items.RUNITE_BAR_2363},5]]" }, "rune platebody takes 5 bars")
@@ -116,6 +117,17 @@ class KnowledgeDumpTest {
             this["stock"] = stock.joinToString("") { "{${it.id},1,0}" }
             this["prices"] = JSONObject().apply { stock.forEach { this[it.id.toString()] = "%,d (Dungeoneering %d)".format(it.cost, it.level) } }
         })
+    }
+
+    /** What Daemonheim's monsters drop, a table per name and span of levels (content.minigame.dungeoneering.DungeonDrops), each drop [item, amount, rate]. */
+    private fun dungeonDrops(): JSONArray = JSONArray().apply {
+        content.minigame.dungeoneering.DungeonDrops.tables().forEach { t ->
+            add(JSONObject().apply {
+                this["name"] = t.name; this["levels"] = t.levels
+                this["ids"] = JSONArray().apply { addAll(t.ids) }
+                this["drops"] = JSONArray().apply { t.drops.forEach { d -> add(JSONArray().apply { add(d.id); add(d.amount); add(d.rate) }) } }
+            })
+        }
     }
 
     private fun strings(a: Array<String?>?): JSONArray = JSONArray().apply { a?.filterNotNull()?.filter { it != "null" && it.isNotBlank() }?.forEach { add(it) } }

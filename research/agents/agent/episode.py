@@ -909,7 +909,8 @@ DIALOGUE_PAGES = 30  # lines one dialogue_continue pages through before handing 
 def page_dialogue(run_tool: Any, args: dict[str, Any], result: str) -> str:
     """Continue through lines of dialogue until a choice, an input box or the end, as a player clicks through them, and
     hand back every line passed in `passed`. One continue per line was 44% of a verified quest's calls, each a full
-    model decision for text that needed no decision."""
+    model decision for text that needed no decision. A box that shows the same text after a click is waiting for something
+    else (the tutorial's, under the character designer): it is clicked once, and `stuck` says so."""
     passed: list[str] = []
     for _ in range(DIALOGUE_PAGES):
         try:
@@ -919,6 +920,8 @@ def page_dialogue(run_tool: Any, args: dict[str, Any], result: str) -> str:
         box = shown.get("open") if isinstance(shown, dict) else None
         if not isinstance(box, dict) or not box.get("canContinue") or box.get("options") or box.get("input"):
             break
+        if passed and box.get("text") == passed[-1]:
+            return json.dumps({**shown, "passed": passed, "stuck": "continuing does not move this box"})
         passed.append(str(box.get("text", "")))
         result = run_tool("dialogue_continue", args)
         if not result.startswith("{"):  # an error or a pause: hand it back as it is

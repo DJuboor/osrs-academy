@@ -3,13 +3,16 @@ package rt4;
 import java.net.URI;
 
 /**
- * academy: what the phone app lets a world send it to, and where it lets its Settings point it. A link
+ * academy: the Discord's address, and what the phone app lets a world send it to, and where it lets its Settings point it. A link
  * opens only when it is http or https on one of this config's own hosts (the agent layer's, the orb's, the wiki's, the
  * website's, or a name under the website's domain); any other scheme (tel:, a custom app's) or host is dropped. The
  * world address typed in the phone's Settings is taken as given only on the player's own network; elsewhere the
  * services must be https, or the account's password would cross the internet readable.
  */
 public final class AcademyLinks {
+	/** The community's Discord: the desktop login screen's button opens it. */
+	static final String DISCORD = "https://discord.gg/pMwCrBfNNs";
+
 	private AcademyLinks() {
 	}
 

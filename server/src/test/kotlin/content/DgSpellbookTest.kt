@@ -14,6 +14,8 @@ import content.skill.magic.SpellListener
 import content.skill.magic.SpellListeners
 import content.skill.magic.SpellUtils
 import core.api.itemDefinition
+import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
@@ -57,6 +59,23 @@ class DgSpellbookTest {
         assertEquals(DgSpellbook.IFACE, p.interfaceManager.tabs[6]?.id, "the magic tab shows it, on a world no one has logged in on a floor")
         d.leave(p, false)
         assertEquals(SpellBook.LUNAR.interfaceId, p.spellBookManager.spellBook)
+    }
+
+    /** The fight takes the spell's style as the book sets it: with the staff's, the caster walked up to the monster first. */
+    @Test fun autocast_set_in_the_book_is_cast_from_a_spells_range() {
+        val p = mage("auto")
+        p.equipment.replace(Item(1381), 3) // a staff of air
+        p.getExtension<WeaponInterface>(WeaponInterface::class.java).updateInterface()
+        p.properties.autocastSpell = null
+        p.properties.combatPulse.updateStyle()
+        assertEquals(CombatStyle.MELEE, p.properties.combatPulse.style)
+        val wind = (0..200).first { DgSpellbook.combat(it) != null }
+        assertTrue(DgSpellbook.button(p, 155, wind))
+        assertNotNull(p.properties.autocastSpell)
+        assertEquals(CombatStyle.MAGIC, p.properties.combatPulse.style)
+        DgSpellbook.button(p, 155, wind) // the same spell again: off
+        assertNull(p.properties.autocastSpell)
+        assertEquals(CombatStyle.MELEE, p.properties.combatPulse.style)
     }
 
     @Test fun its_spells_take_daemonheims_runes_and_staves_not_the_surfaces() {

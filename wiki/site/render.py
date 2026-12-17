@@ -51,14 +51,17 @@ def url(title: str) -> str:
 # where the first world's agent layer answers: the Connect your AI links are written into the pages at build time
 AGENT_URL = (os.environ.get("AGENT_URL") or "http://localhost:7796").rstrip("/")
 DOWNLOADS_URL = (os.environ.get("DOWNLOADS_URL") or AGENT_URL + "/api/client/download").rstrip("/") + "/"
+# the website's live map (https://<domain>/map), which a tile's pin opens over that tile; none without a website
+MAP_URL = os.environ.get("MAP_URL") or ""
 
 
 def tile_link(x: int, y: int, z: int = 0, label: str | None = None) -> str:
-    """A coordinate for both readers: the numbers as text behind a map pin."""
+    """A coordinate for both readers: the numbers as text behind a map pin, which opens the live map there."""
     text = label or f"{x}, {y}, {z}"
-    return (f'<span class="tile">'
+    tag, link = ("a", f' href="{MAP_URL}?tile={x},{y},{z}" title="Show on map"') if MAP_URL else ("span", "")
+    return (f'<{tag} class="tile"{link}>'
             f'<svg class="pin" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0a6 6 0 0 0-6 6c0 4.5 6 10 6 10s6-5.5 '
-            f'6-10a6 6 0 0 0-6-6z"/><circle cx="6" cy="6" r="2.3" fill="#fff"/></svg><code>{html.escape(text)}</code></span>')
+            f'6-10a6 6 0 0 0-6-6z"/><circle cx="6" cy="6" r="2.3" fill="#fff"/></svg><code>{html.escape(text)}</code></{tag}>')
 
 
 @dataclass

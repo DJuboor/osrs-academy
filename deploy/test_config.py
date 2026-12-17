@@ -649,7 +649,8 @@ def test_a_registry_names_each_image_and_without_one_a_host_builds_under_the_loc
     wiki = config.image(c, "wiki", "abc1234")
     assert wiki.startswith(f"{r}/academy-wiki:abc1234-") and len(wiki.rsplit("-", 1)[1]) == 8 and wiki == config.image(conf(tmp_path, ecr), "wiki", "abc1234")
     public = conf(tmp_path, "domain: example.org\n" + ecr)
-    assert config.wiki_args(public) == {"AGENT_URL": "https://w6.play.example.org", "DOWNLOADS_URL": "https://example.org/download/"}
+    assert config.wiki_args(public) == {"AGENT_URL": "https://w6.play.example.org", "DOWNLOADS_URL": "https://example.org/download/", "MAP_URL": "https://example.org/map"}
+    assert "MAP_URL" not in config.wiki_args(c)  # no website, no live map to link the pages' tiles to
     assert config.image(public, "wiki", "abc1234") != wiki and config.image(public, "web", "abc1234") == f"{r}/academy-web:abc1234"
     # And a registry with nobody to build for it, or one that is not ECR's name, is refused
     for bad in (f"registry: {r}", f"registry: {r}\nbuild_host: local", "registry: docker.io/someone\nbuild_host: box2"):
@@ -972,3 +973,29 @@ def test_a_clone_at_the_default_path_keeps_its_worlds_beside_it(tmp_path, monkey
     # and a clone anywhere else keeps the default
     monkeypatch.setattr(config, "ROOT", tmp_path)
     assert config.load()["data_dir"] == "~/osrs-academy"
+
+
+def test_the_discord_player_runs_on_a_public_host_shut_in(tmp_path):
+    # Given a public host with the character a Discord server steers
+    public = ("domain: example.org\naddress: play.example.org\nviewer: {bind: 127.0.0.1}\nworlds:\n  express: {id: 6}\n"
+              "discord_player: {character: pip@express, daily: 3}\n")
+    c = conf(tmp_path, public)
+    e = config.services_env(c)
+    # Then its service and its door run, its limits and its world come from the block
+    assert "discord-player" in e["COMPOSE_PROFILES"].split(",") and {"discordplayer", "discorddoor"} <= set(config.services_containers(c))
+    assert e["DISCORD_PLAYER_CHARACTER"] == "pip@express" and e["DISCORD_PLAYER_DAILY"] == 3 and "DISCORD_PLAYER_HOURLY" not in e
+    assert e["DISCORD_PLAYER_WORLD"] == "http://academy-express-server-1:7796"
+    assert e["DISCORD_PLAYER_MAP_URL"] == "https://example.org/map?follow=pip&world=6"
+    # And no other config has it, nor may a home host, a dev world or a key the block does not know
+    assert not [k for k in config.services_env(conf(tmp_path, "worlds:\n  express: {id: 6}\n")) if k.startswith("DISCORD_PLAYER")]
+    for text in (public.replace("domain: example.org\n", ""), public.replace("pip@express", "pip@dev"), public.replace("daily", "dayly")):
+        with pytest.raises(SystemExit, match="discord_player"):
+            conf(tmp_path, text)
+    # And its container writes one folder, reads its keys, has no token of the operator's, no socket and no way out but the door
+    compose = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())
+    s, door = compose["services"]["discordplayer"], compose["services"]["discorddoor"]
+    assert [v for v in s["volumes"] if not v.endswith(":ro")] == ["${DATA_DIR}/discordplayer:/data"]
+    assert s["networks"] == ["discord-inside"] and compose["networks"]["discord-inside"] == {"internal": True}
+    for x in (s, door):
+        assert x["read_only"] and x["cap_drop"] == ["ALL"] and x["mem_limit"] and x["cpus"] and x["pids_limit"] and "ports" not in x
+        assert "docker.sock" not in str(x) and "TOKEN" not in str(x) and not x["user"].startswith("0")

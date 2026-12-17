@@ -4,7 +4,7 @@ The '''Luminescent icefiend''' is one of the six bosses of [[Daemonheim]]'s Froz
 == Getting there ==
 * Its room lies behind the '''boss door''', at the end of a floor. Floor 3, its first, asks Dungeoneering level 5.
 * A floor's boss is chosen when the floor is made, from those the floor may have. From floor 3 that is the icefiend, the [[Gluttonous behemoth]], [[Astea Frostweb]] or [[Icy Bones]], with [[Plane-freezer Lakhrahnaz]] from floor 6 and [[To'Kash the Bloodchiller]] from floor 9.
-* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
 
 == Levels ==
 The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
@@ -18,6 +18,18 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 | 19 || 57 || 3 || 3
 |-
 | 40 || 120 || 4 || 4
+|-
+| 61 || 183 || 6 || 6
+|-
+| 77 || 231 || 8 || 8
+|-
+| 91 || 273 || 9 || 9
+|-
+| 124 || 372 || 12 || 12
+|-
+| 162 || 486 || 15 || 15
+|-
+| 197 || 591 || 18 || 18
 |}
 
 == The fight ==

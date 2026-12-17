@@ -3,8 +3,6 @@ package content.activity.jobs
 import content.activity.jobs.BoneBuryingJobs
 import content.activity.jobs.CombatJobs
 import content.activity.jobs.ProductionJobs
-import core.ServerStore
-import core.ServerStore.Companion.getInt
 import core.api.*
 import core.game.event.BoneBuryEvent
 import core.game.event.EventHook
@@ -17,7 +15,10 @@ import core.game.node.item.Item
 import core.tools.StringUtils
 import org.json.simple.JSONObject
 import org.rs09.consts.Items
+import platform.clock.GameClock
+import platform.scaling.TimeGates
 import java.lang.Integer.min
+import java.util.concurrent.TimeUnit
 
 /**
  * Manages the player's job data & progression.
@@ -38,10 +39,11 @@ class JobManager(val player: Player? = null) : LoginListener, PersistPlayer {
 
     fun hasJob(): Boolean = this.job != null
 
-    // Historically the job limit would be 6 jobs per hour of play-time, using 3 per day for balance purposes
-    fun hasReachedJobLimit(): Boolean = player?.let { getStoreFile().getInt(it.username.lowercase()) >= 3 } ?: false
+    // Historically the job limit would be 6 jobs per hour of play-time, using 3 in any 24 hours (the world's, sped up with
+    // its other daily limits) for balance purposes
+    fun hasReachedJobLimit(now: Long = GameClock.wallMillis()): Boolean = player != null && jobsTaken(player, now).size >= DAILY_JOBS
 
-    fun generate(npc: NPC) {
+    fun generate(npc: NPC, now: Long = GameClock.wallMillis()) {
         if (player == null) return
         if (player.isArtificial) return
 
@@ -62,7 +64,7 @@ class JobManager(val player: Player? = null) : LoginListener, PersistPlayer {
         this.jobOriginalAmount = instance.jobAmount
 
         player.dispatch(JobAssignmentEvent(job.type, npc))
-        getStoreFile()[player.username.lowercase()] = getStoreFile().getInt(player.username.lowercase()) + 1
+        setAttribute(player, "/save:$TAKEN", (jobsTaken(player, now) + now).joinToString(","))
     }
 
     fun getAssignmentMessage(): String? {
@@ -208,8 +210,11 @@ class JobManager(val player: Player? = null) : LoginListener, PersistPlayer {
             return player.getAttribute("job-manager", JobManager(player))
         }
 
-        fun getStoreFile(): JSONObject {
-            return ServerStore.getArchive("daily-jobs-tracking")
-        }
+        const val DAILY_JOBS = 3
+        /** When each job of the last 24 hours was taken (ms), in the player's own save beside the job itself. */
+        private const val TAKEN = "jobs:taken"
+
+        private fun jobsTaken(player: Player, now: Long): List<Long> = getAttribute(player, TAKEN, "").split(",").mapNotNull { it.toLongOrNull() }
+            .filter { TimeGates.elapsed(now - it) < TimeUnit.DAYS.toMillis(1) }
     }
 }

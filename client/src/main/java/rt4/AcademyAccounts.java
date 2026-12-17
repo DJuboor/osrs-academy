@@ -47,6 +47,7 @@ public final class AcademyAccounts {
 	static final class Data {
 		boolean remember = true; // the Remember me tick, as the player last left it
 		Map<String, List<Account>> worlds = new LinkedHashMap<>();
+		String computer; // the world's token for this computer, once an account gave its two-factor code here; it names none of them
 		Map<String, String> groups = new LinkedHashMap<>(); // a world address -> the address its group's accounts are kept under
 	}
 
@@ -198,6 +199,15 @@ public final class AcademyAccounts {
 
 	public void setRemember(boolean on) {
 		data.remember = on;
+	}
+
+	/** This computer's token, which the worlds take with a right password in place of a two-factor code; "" before it has one. */
+	public String computer() {
+		return data.computer == null ? "" : data.computer;
+	}
+
+	public void setComputer(String token) {
+		data.computer = token;
 	}
 
 	/** Every account remembered for [world], the most recent first. */

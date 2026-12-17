@@ -241,6 +241,26 @@ def world_sections(page: dict, title_of: dict[str, str], by_slug: dict[str, dict
     return ('<h2 id="In_this_world">In this world</h2>' + "".join(out)) if out else ""
 
 
+def dungeon_lead(name: str, tables: list[dict]) -> str:
+    """The "Drops in Daemonheim" section's head: where a dungeon monster's drops go. Its tables follow (dungeon_tables)."""
+    what = "drops follow its level and" if len(tables) > 1 else "drops" if tables[0]["drops"] else ""
+    return ('<h3 id="Drops_in_Daemonheim">Drops in Daemonheim</h3><p>' + (
+        f'In <a href="{url("Daemonheim")}">Daemonheim</a> its {what} can\'t be taken out of the dungeon.' if what else
+        f'In <a href="{url("Daemonheim")}">Daemonheim</a> {html.escape(name)} drops nothing.') + "</p>")
+
+
+def dungeon_tables(title: str, tables: list[dict], title_of: dict[str, str], by_slug: dict[str, dict]) -> str:
+    """What the monsters of Daemonheim on this page drop, a table per span of levels, folded where there are several. One
+    the page has under another name (the Giant skeleton on Skeleton) is named."""
+    out = []
+    for t in tables:
+        rows = [[f'<a href="{url(title_of.get(slug, slug))}">{html.escape(by_slug[slug]["name"])}</a>', amount, rate] for _, slug, amount, rate in t["drops"]]
+        table = _tbl(["Item", "Quantity", "Rate"], rows) if rows else ""
+        of = html.escape((f"{t['name']}, level " if norm(t["name"]).casefold() != title.casefold() else "Level ") + t["levels"])
+        out.append(f'<details class="journal"><summary>{of}</summary>{table}</details>' if len(tables) > 1 else table and f"<p>{of}:</p>{table}")
+    return "".join(out)
+
+
 def chance_of(rate) -> float:
     if not rate or rate == "always":
         return 1.0
@@ -534,7 +554,26 @@ def main() -> None:
     by_title: dict[str, list[dict]] = defaultdict(list)
     title_of: dict[str, str] = {}
     kby = {p["slug"]: p for p in kpages}
+    # Daemonheim's monsters, a game thing per level each: one page per name, the name the client's drop viewer asks for
+    in_dungeon: dict[str, list[dict]] = defaultdict(list)  # page title -> the tables of what its monster drops there
+    dungeon_title: dict[str, str] = {}  # npc id -> page title
+    spelled = {t.casefold(): t for t in [*redirects, *text]}
+    for table in facts.get("dungeonDrops", []):
+        name = norm(table["name"])
+        t = name if name in text else spelled.get(name.casefold(), name)  # Thrower troll's article is Thrower Troll
+        t = redirects.get(t, t)
+        if name != t:
+            redirects[name] = t
+        in_dungeon[t].append(table)
+        dungeon_title.update({str(i): t for i in table["ids"]})
+        by_title[t]
     for p in kpages:
+        if p["kind"] == "npc" and (t := dungeon_title.get(str(p["ids"][0]) if p["ids"] else "")):
+            by_title[t].append(p)
+            title_of[p["slug"]] = t
+            if norm(p["title"]) != t:
+                redirects.setdefault(norm(p["title"]), t)
+            continue
         art = norm(p["wiki"]["title"]) if p.get("wiki", {}).get("title") else None
         if art and art in redirects:
             art = redirects[art]
@@ -547,6 +586,9 @@ def main() -> None:
             t = f"{norm(fact_title(p))} ({KIND.get(p['kind'], p['kind']).lower()})"
         by_title[t].append(p)
         title_of[p["slug"]] = t
+    for t in in_dungeon:  # the world's own of that name first, then the dungeon's by level
+        in_dungeon[t].sort(key=lambda d: (norm(d["name"]).casefold() != t.casefold(), d["name"]))
+        by_title[t].sort(key=lambda p: (p["facts"].get("level") or 0) if str(p["ids"][0]) in dungeon_title else -1)
     for t in by_title:
         text.setdefault(t, "")
     for t, w in category_pages(text).items():
@@ -659,8 +701,16 @@ def main() -> None:
         boxes = [re.sub(r"<!--journal-->.*?<!--/journal-->", "", b, flags=re.S) for b in boxes]
         # the article's own infobox first (as the 2009 wiki had it), this world's box under it
         m = re.match(r'\s*(?:<p>\s*</p>)?(<table class="infobox">.*?</table>)', r.html, re.S) if '<table class="infobox">' in r.html[:200] else None
-        body_html = r.html if r.html.strip() else "".join(lead(p) for p in lead_things)
+        dungeon = in_dungeon.get(t, [])
+        if r.html.strip():
+            body_html = r.html
+        elif dungeon and all(str(p["ids"][0]) in dungeon_title for p in things):
+            body_html = f'<p><b>{html.escape(t)}</b> is found in <a href="{url("Daemonheim")}">Daemonheim</a>.</p>'
+        else:
+            body_html = "".join(lead(p) for p in lead_things)
         world = "".join(world_sections(p, title_of, kby, [q for q in things if q is not p and q["kind"] == p["kind"]]) for p in lead_things)
+        if dungeon:
+            world = (world or '<h2 id="In_this_world">In this world</h2>') + dungeon_lead(t, dungeon)
         if m:
             page_html = r.html[:m.end()] + "".join(boxes) + r.html[m.end():] + world + "".join(tails)
         else:
@@ -677,9 +727,15 @@ def main() -> None:
         facts_lines = [x for x in (facts_line(p, exchange.get(p["slug"])) for p in lead_things) if x]
         if facts_lines and secs:  # the game's numbers first: agents read text, not the infobox
             secs[0]["text"] = "\n".join(facts_lines + ([secs[0]["text"]] if secs[0]["text"] else []))
+        # the tables after the text is taken: a hundred items a level would bury the page for a search and for the agents, who
+        # find them under dungeonDrops
+        page_html += search_links(dungeon_tables(t, dungeon, title_of, kby), ctx.exists)
         full = "\n\n".join((f"== {x['heading']} ==\n" if x["heading"] else "") + x["text"] for x in secs)
         agent = {"title": t, "url": url(t), "source": source.get(t), "categories": r.categories, "links": r.links,
                  "infobox": r.infobox, "text": full, "sections": secs, "world": agent_facts}
+        if dungeon:  # the client's drop viewer picks the table by the NPC clicked
+            agent["dungeonDrops"] = [{"name": d["name"], "levels": d["levels"], "ids": d["ids"], "drops": [
+                {"item": kby[slug]["name"], "id": i, "quantity": amount, "rate": rate} for i, slug, amount, rate in d["drops"]]} for d in dungeon]
         trained = [k for k in ("Mining", "Woodcutting", "Fishing", "Combat") if re.search(r"\{\{\s*Training sites\s*\|\s*" + k, text[t], re.I)]
         if re.search(r"\{\{\s*Combat training", text[t], re.I):
             trained.append("Combat")

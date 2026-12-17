@@ -45,6 +45,8 @@ class FollowTheLeader(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     fun onPads(): List<Player> = party().filter { p -> PADS.take(active).any { tile(it.first, it.second) == p.location } }
 
     fun tick() {
+        // a member gone from the floor: their statue breaks, and the rest can still fill the pads
+        while (active > dungeon.players.size.coerceAtLeast(1)) statues[--active].transform(Dg.npc(BROKEN, dungeon.theme))
         val on = onPads()
         val e = asked
         if (e == null) {

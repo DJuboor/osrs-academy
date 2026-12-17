@@ -3,6 +3,7 @@ package content.minigame.dungeoneering
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.HintIconManager
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
@@ -57,6 +58,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         map.regions.forEach { it.regionZones.add(RegionZone(zone, borders)) }
         open(layout.start)
         players.forEach { enter(it) }
+        Supplies.lay(this)
         BloodNecklace.start(this)
         DaemonheimTasks.start(this)
         startedAt = GameWorld.ticks
@@ -90,6 +92,10 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         DgSpellbook.leave(p)
         DgFamiliars.leave(p)
         DungeonKeyBag.close(p)
+        arrows.remove(p.name)?.let { HintIconManager.removeHintIcon(p, it) }
+        // what a puzzle still needs stays with the party, where its bearer stood
+        val needed = puzzles.values.filter { !it.solved }.flatMap { it.once }
+        if (players.isNotEmpty()) for (i in p.inventory.toArray()) if (i != null && i.id in needed) DungeonDrops.place(i.id, i.amount, if (map.roomAt(p.location) != null) p.location else home)
         stripDungeonItems(p)
         // out of Daemonheim's floor with hitpoints and prayer full, as the game sends a player out
         p.skills.lifepoints = p.skills.maximumLifepoints
@@ -279,13 +285,23 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         if (layout.role[room] != RoomRole.NORMAL) return
         val guardian = settings.hard || layout.rooms.any { layout.parent[it] == room && layout.doors[it] == Door.Guardian }
         val taken = HashSet<Location>()
-        for ((i, id) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }).withIndex()) {
+        for ((i, id) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }, players.size).withIndex()) {
             val size = core.cache.def.impl.NPCDefinition.forId(id).size
             val m = DungeonMonster(id, openTile(room, 4 + 3 * (i % 3), 4 + 4 * (i / 3), taken, size).also { taken += footprint(it, size) }, this, room)
             m.init()
             monsters++
             guards.getOrPut(room) { ArrayList() } += m
         }
+    }
+
+    /** The monster the party has marked (its Mark option), and each member's arrow over it, by name. */
+    var marked: core.game.node.entity.npc.NPC? = null; private set
+    private val arrows = HashMap<String, Int>()
+
+    /** Puts every member's arrow over [n], or takes it away from the one already marked (ours: 2010's had a mark's look from scripts we lack). */
+    fun mark(n: core.game.node.entity.npc.NPC?) {
+        for (p in players) arrows.remove(p.name)?.let { HintIconManager.removeHintIcon(p, it) }
+        marked = n.takeIf { it !== marked }?.also { m -> for (p in players) arrows[p.name] = HintIconManager.registerHintIcon(p, m) }
     }
 
     /** The boss, once its room is open. */
@@ -364,13 +380,12 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         val base = map.roomBase(layout.boss)
         val (fx, fy) = DungeonMap.turnSized(0, 7, 1, 1, rotation(far))
         // on the room's Strange wall nearest that spot: templates put it a tile either way of the middle
-        val strange = (0 until 16).flatMap { sx -> (0 until 16).map { sy -> sx to sy } }.filter { (sx, sy) ->
-            val l = base.transform(sx, sy, 0)
-            RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).any { it != null && it.isRenderable && it.location == l && it.name == "Strange wall" }
-        }.minByOrNull { (sx, sy) -> kotlin.math.abs(sx - fx) + kotlin.math.abs(sy - fy) }
-        val (x, y) = strange ?: (fx to fy)
-        val side = when { x == 0 -> Side.WEST; x == 15 -> Side.EAST; y == 0 -> Side.SOUTH; y == 15 -> Side.NORTH; else -> far }
-        SceneryBuilder.add(Scenery(loc(LADDER), base.transform(x, y, 0), 10, rotation(side)))
+        val strange = (0 until 16).flatMap { sx -> (0 until 16).map { sy -> base.transform(sx, sy, 0) } }.mapNotNull { l ->
+            RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).firstOrNull { it != null && it.isRenderable && it.location == l && it.name == "Strange wall" }
+        }.minByOrNull { kotlin.math.abs(it.location.x - base.x - fx) + kotlin.math.abs(it.location.y - base.y - fy) }
+        val (x, y) = strange?.let { it.location.x - base.x to it.location.y - base.y } ?: (fx to fy)
+        // turned as that wall is (the ladder is its model): half a turn from a door on the same side
+        SceneryBuilder.add(Scenery(loc(LADDER), base.transform(x, y, 0), 10, strange?.rotation ?: rotation(far.opposite)))
         // the journals fall on the tile before the ladder, a step towards the room's middle
         Journals.bossDrops(this, map.roomBase(layout.boss).transform(x + (7 - x).sign, y + (7 - y).sign, 0))
         players.forEach { sendMessage(it, "The boss is dead: a ladder out of the dungeon has appeared.") }

@@ -5,6 +5,7 @@ import core.ServerConstants
 import core.cache.def.impl.ItemDefinition
 import core.game.ge.GEDB
 import core.game.ge.PriceIndex
+import core.game.node.item.Item
 import core.plugin.ClassScanner
 import org.json.simple.JSONObject
 import org.json.simple.parser.JSONParser
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.rs09.consts.Items
 import platform.market.BotMarket
+import platform.market.CoinFlow
 import platform.market.OsrsExchange
 import platform.market.Values
 import java.io.File
@@ -63,6 +65,17 @@ import java.io.File
         assertEquals(PriceIndex.getValue(Items.HOLY_ELIXIR_13754) + PriceIndex.getValue(Items.SPIRIT_SHIELD_13734), PriceIndex.getValue(Items.BLESSED_SPIRIT_SHIELD_13736))
     }
 
+    /** A worn-out Barrows piece bought from the bots and mended by Bob is never sold back to them for a gain. */
+    @Test fun noWornBarrowsPieceIsWorthMendingToSell() {
+        val gains = content.item.BarrowsEquipment.getAllEquipmentSets().mapNotNull { set ->
+            val (whole, worn) = set.first() to set.last()
+            if (!BotMarket.alwaysSells(worn)) return@mapNotNull null
+            val bid = BotMarket.bid(whole); val gain = bid - CoinFlow.geTax(bid, 1) - BotMarket.ask(worn) - content.item.BarrowsEquipment.getRepairCost(Item(worn)) / 2 // an armour stand's least
+            "${ItemDefinition.forId(worn).name}: $gain".takeIf { gain > 0 }
+        }
+        assertEquals(emptyList<String>(), gains)
+    }
+
     /** Every item a Grand Exchange priced that a player can trade here is on this one: a guide, a buy limit, the cache's flag for the search. */
     @Test fun everyItemAnExchangePricedIsListedAndSearchable() {
         val listed = OsrsExchange.listed()
@@ -82,7 +95,7 @@ import java.io.File
      * An item added past 530's own is on the exchange exactly when the source game traded it there, which its cache's
      * Grand Exchange flag says (opcode 65: the 575 and 601 objs carry their own; a hand-built obj is given it where
      * the source game listed it). Such an item is tradeable, listed (a guide and a buy limit), bought by the bots, and
-     * sold by them unless its guide is over their limit (the tier-90 gear).
+     * sold by them unless its guide is over their limit (the tier-90 gear) or it is a Barrows totem, Rise of the Six's way in.
      * One without the flag (2010's extremes and super prayer,
      * Dungeoneering's rewards, quest items) stays off the exchange.
      */
@@ -96,7 +109,7 @@ import java.io.File
                 "untradeable".takeIf { !d.isTradeable },
                 "not listed (guide $guide, buy limit $limit)".takeIf { d.id !in listed },
                 "the bots don't buy it".takeIf { BotMarket.bid(d.id) < 1 },
-                "the bots don't sell it".takeIf { guide <= BotMarket.MAX_GUIDE && BotMarket.sells(d.id, guide, true, 0) == null },
+                "the bots don't sell it".takeIf { d.id != content.item.tier90.Tier90.TOTEM && guide <= BotMarket.MAX_GUIDE && BotMarket.sells(d.id, guide, true, 0) == null },
             ) else listOfNotNull("listed, though the source game never traded it there".takeIf { d.id in listed })
             f.takeIf { it.isNotEmpty() }?.let { "${d.name} (${d.id}): ${it.joinToString()}" }
         }

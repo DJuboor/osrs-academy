@@ -501,8 +501,10 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             }
             // academy: the shop keeps what it is sold, its own stock or not (2009), for anyone to buy; on Questing it is deleted
             if (container != null && !content.minigame.questing.QuestingRules.staticShops()) {
-                container.add(item)
-                container.refresh()
+                // academy: the Smuggler's goods go to the tab that stocks their kind, whichever is open
+                val kept = if (smuggler) (content.minigame.dungeoneering.Smuggler.tab(tabs, item.id)?.getContainer(player) ?: container) else container
+                kept.add(item)
+                kept.refresh()
             }
             if(getServerConfig().getBoolean(Shops.personalizedShops, false)){
                 needsUpdate[player.details.uid] = true

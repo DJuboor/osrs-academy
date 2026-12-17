@@ -16,6 +16,8 @@ import content.minigame.dungeoneering.Puzzle
 import content.minigame.dungeoneering.DungeonFixture
 import content.minigame.dungeoneering.EndScreen
 import content.minigame.dungeoneering.FloorResult
+import content.minigame.dungeoneering.Monsters
+import content.minigame.dungeoneering.Theme
 import content.minigame.dungeoneering.Side
 import content.minigame.dungeoneering.Smuggler
 import content.minigame.dungeoneering.Supplies
@@ -48,6 +50,21 @@ class DungeonTest {
             Dungeon.of(p)?.leave(p, false)
             p.close()
         }
+    }
+
+    /** A room's monsters are of the level it asks: no frost dragon (84 at its weakest) on a low party's first floor, and
+     *  one where the floor is deep enough. */
+    @Test fun aFloorsMonstersAreAsWeakAsItAsks() {
+        val rnd = kotlin.random.Random(7)
+        fun met(theme: Theme, floor: Int, complexity: Int, best: Int, size: Int) = Monsters.level(best, DungeonSettings(floor, complexity, DungeonSize.SMALL, size)).let { level ->
+            level to (0 until 3000).flatMap { Monsters.room(theme, level, true, rnd) }.map { core.cache.def.impl.NPCDefinition.forId(it) } }
+        for ((theme, floor) in listOf(Theme.FROZEN to 1, Theme.ABANDONED to 12, Theme.FURNISHED to 18, Theme.OCCULT to 36, Theme.WARPED to 48)) {
+            val (level, all) = met(theme, floor, 1, 39, 1)
+            println("$theme floor $floor: level $level, met ${all.map { it.name.trim() to it.combatLevel }.distinct().sortedBy { it.second }}")
+            assertTrue(all.all { it.combatLevel <= level * 2.25 }, "$theme floor $floor, level $level: ${all.maxByOrNull { it.combatLevel }!!.let { it.name + " " + it.combatLevel }}")
+        }
+        assertTrue(met(Theme.FROZEN, 11, 6, 138, 5).let { (l, all) -> l * 1.5 < 84 || all.any { it.name.trim() == "Frost dragon" } })
+        assertTrue((0 until 3000).flatMap { Monsters.room(Theme.FROZEN, 60, true, rnd) }.any { core.cache.def.impl.NPCDefinition.forId(it).name.trim() == "Frost dragon" })
     }
 
     @Test fun only_the_ring_goes_in() {
@@ -117,7 +134,7 @@ class DungeonTest {
         assertNotEquals(153, p.interfaceManager.opened?.id, "no death tips window")
     }
 
-    /** 2013: what a party member drops on a floor the rest of the party sees and picks up at once, and it stays. */
+    /** 2013: what a party member drops on a floor the whole party sees, the one who dropped it too, and picks up at once, and it stays. */
     @Test fun a_party_members_drop_is_the_partys_at_once() {
         val a = TestUtils.getMockPlayer("dg-dropa"); val b = TestUtils.getMockPlayer("dg-dropb")
         try {
@@ -127,8 +144,16 @@ class DungeonTest {
             val coins = Item(Smuggler.COINS, 83).also { a.inventory.add(it) }
             val at = a.location
             core.api.setAttribute(a, "interact:option", "drop")
+            listOf(a, b).forEach { it.renders = true }
+            TestUtils.advanceTicks(2, false)
+            listOf(a, b).forEach { (it.session as MockSession).clear() }
             core.game.global.action.DropListener.drop(a, a.inventory[a.inventory.getSlot(coins)])
             TestUtils.advanceTicks(2, false)
+            // the bytes that draw it (ConstructGroundItem: 33, then the id, low byte first)
+            val bytes = listOf(33, coins.id and 0xff, coins.id shr 8).map { it.toByte() }
+            fun drawn(p: MockPlayer) = (p.session as MockSession).receivedPackets.sumOf { it.payload.toList().windowed(3).count { w -> w == bytes } }
+            assertEquals(1, drawn(a), "the one who dropped it has it drawn, once")
+            assertTrue(drawn(b) > 0, "and so does the other member")
             val g = core.game.node.item.GroundItemManager.get(coins.id, at, b)
             assertNotNull(g, "the other member sees the drop")
             TestUtils.advanceTicks(300, false)
@@ -191,12 +216,13 @@ class DungeonTest {
         assertTrue(x == 0 || x == 15 || y == 0 || y == 15, "the ladder stands in the room's wall row, not a tile before it: $x, $y")
         assertEquals(5, Supplies.tier(Supplies.byName.getValue("Fractite platebody")))
         assertEquals(8, Supplies.tier(Supplies.byName.getValue("Salve eel")), "the fish, not Salve cloth's tier")
+        assertEquals(8, Supplies.tier(Supplies.byName.getValue("Ectoshoes")), "the eighth cloth, one word")
         assertTrue(Supplies.examine(Supplies.byName.getValue("Novite pickaxe"))!!.endsWith(" (Tier 1)"))
         assertNull(Supplies.examine(Supplies.byName.getValue("Tinderbox")))
         assertNull(Supplies.examine(4151))
     }
 
-    /** On every theme's floors the ladder stands in the boss room's Strange wall. */
+    /** On every theme's floors the ladder stands in the boss room's Strange wall, turned as the wall is. */
     @Test fun the_boss_ladder_stands_in_the_strange_wall_on_every_theme() {
         var walls = 0
         for (floor in listOf(1, 9, 12, 18, 29, 36, 37, 47, 48, 60)) for (seed in 1L..4L) {
@@ -208,14 +234,16 @@ class DungeonTest {
                 d.open(d.layout.boss)
                 val base = d.map.roomBase(d.layout.boss)
                 val tiles = (0..15).flatMap { x -> (0..15).map { y -> base.transform(x, y, 0) } }
-                fun strange(l: core.game.world.map.Location) = RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY)
-                    .any { it != null && it.isRenderable && it.location == l && it.name == "Strange wall" }
+                fun wall(l: core.game.world.map.Location) = RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY)
+                    .firstOrNull { it != null && it.isRenderable && it.location == l && it.name == "Strange wall" }
+                fun strange(l: core.game.world.map.Location) = wall(l) != null
                 if (tiles.none { strange(it) }) continue
                 walls++
                 d.bossKilled()
                 val ladder = tiles.mapNotNull { RegionManager.getObject(it.x, it.y, it.z, d.loc(Dungeon.LADDER)) }.single()
                 assertTrue(strange(ladder.location), "floor $floor seed $seed (${d.theme}): the ladder at ${ladder.location.x - base.x}, " +
                     "${ladder.location.y - base.y}; the Strange wall at ${tiles.filter { strange(it) }.map { (it.x - base.x) to (it.y - base.y) }}")
+                assertEquals(wall(ladder.location)!!.rotation, ladder.rotation, "floor $floor seed $seed (${d.theme}): the ladder has its back to the room")
             } finally { Dungeon.of(p)?.leave(p, false); p.close() }
         }
         assertTrue(walls > 10, "only $walls boss rooms had a Strange wall")
@@ -228,8 +256,10 @@ class DungeonTest {
         m.init()
         assertFalse(m.isAttackable(p, core.game.node.entity.combat.CombatStyle.MELEE, false), "not from the start room")
         assertFalse(m.canSelectTarget(p))
+        assertFalse(m.aggressiveHandler.behavior.canSelectTarget(m, p), "nor does its aggression pick a player beyond a door")
         p.properties.teleportLocation = d.map.tile(room, 8, 8); TestUtils.advanceTicks(1, false)
         assertTrue(m.canSelectTarget(p), "in its room it does")
+        assertTrue(m.aggressiveHandler.behavior.canSelectTarget(m, p))
         m.clear()
         // a world restart mid-floor left the floor's book open outside
         assertEquals(core.game.node.entity.player.link.SpellBookManager.SpellBook.DUNGEONEERING.interfaceId, p.spellBookManager.spellBook)

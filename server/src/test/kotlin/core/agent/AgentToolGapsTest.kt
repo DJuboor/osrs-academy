@@ -493,6 +493,11 @@ class AgentToolGapsTest {
             assertEquals(emptyList<Any>(), events("gappm", "request"))
             assertEquals(listOf(true, true), events("gappm", "pm").map { it["untrusted"] })
             assertEquals(listOf(true), events("gappm", "chat").map { it["untrusted"] })
+            // global chat reaches a player as a game message, colours and all
+            core.game.system.communication.GlobalChat.process("evil", "x:tradereq:", 0)
+            assertEquals(emptyList<Any>(), events("gappm", "trade_request"))
+            assertEquals(mapOf("channel" to "global", "from" to "evil", "text" to "x:tradereq:", "untrusted" to true), events("gappm", "chat").last())
+            assertEquals(true, events("gappm", "message").last()["untrusted"])
             p.packetDispatch.sendMessage("Rook:tradereq:")
             assertEquals(listOf("Rook"), events("gappm", "trade_request").map { it["from"] })
         }
@@ -1212,6 +1217,34 @@ class AgentToolGapsTest {
             assertEquals(2, dead.size, "a second cow was engaged after the first")
             while (!s.done.isDone && System.currentTimeMillis() < end + 5000) { Agents.tick(); Thread.sleep(5) } // its record is written on the game thread
             assertEquals(1L, platform.agent.Fights.record(p)["Cow"]?.get("sessions"))
+        }
+    }
+
+    /** Where one fight at a time is allowed, the cow already on the character is fought, not the nearer one the game
+     *  refuses; one that is no target is fought off and counts as no kill. */
+    @Test fun aFightSessionFightsWhatIsAlreadyOnIt() {
+        object : InteractionListener {
+            override fun defineListeners() { on(intArrayOf(org.rs09.consts.NPCs.COW_81, org.rs09.consts.NPCs.CHICKEN_41), core.game.interaction.IntType.NPC, "attack") { pl, n ->
+                if (core.game.world.map.zone.MapZone.checkMulti(pl, n as NPC, true)) pl.properties.combatPulse.attack(n); true } }
+        }.defineListeners()
+        agent("gapsingle").use { p ->
+            fun npc(id: Int, east: Int) = NPC.create(id, p.location.transform(east, 0, 0)).also { it.init() }
+            val near = npc(org.rs09.consts.NPCs.COW_81, 1); val chicken = npc(org.rs09.consts.NPCs.CHICKEN_41, 2); val far = npc(org.rs09.consts.NPCs.COW_81, 3)
+            val on = ArrayDeque(listOf(chicken, far)); val dead = ArrayList<NPC>()
+            val s = platform.agent.Fights.start("gapsingle", "Cow", platform.agent.Fights.Until(1, null, null, false))
+            val end = System.currentTimeMillis() + 60_000
+            while (s.ended == null && System.currentTimeMillis() < end) {
+                on.firstOrNull()?.let { m -> // it keeps hitting the character
+                    m.properties.combatPulse.setVictim(p); p.setAttribute("combat-attacker", m); p.setAttribute("combat-time", platform.clock.GameClock.millis() + 10_000) }
+                Agents.tick(); TestUtils.advanceTicks(1, false); Thread.sleep(5)
+                val victim = p.properties.combatPulse.getVictim() as? NPC ?: continue
+                if (victim in dead) continue
+                dead += victim; on.remove(victim)
+                p.properties.combatPulse.stop(); victim.clear(); p.dispatch(core.game.event.NPCKillEvent(victim))
+            }
+            assertEquals(listOf(chicken, far), dead, "${s.view()}")
+            assertEquals("1 kills", s.ended); assertEquals(1, s.kills, "the chicken is no cow")
+            assertTrue(near.isActive)
         }
     }
 

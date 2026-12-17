@@ -20,6 +20,8 @@
 # --client-required: the worlds refuse the clients shipped before this one at login (platform.live.ClientJar); a
 # refused client fetches this one, starts it and logs back in by itself (the client's AcademyUpdate). --force: ship even with commits since the last ship that this checkout's git
 # identity neither wrote nor committed.
+# NOTES="<a line a bullet>": what players will notice, posted to Discord's #updates once all of it is live
+#   (deploy/host/discord.py; NOTES_PING=1 tells the Update pings role). Without it nothing is posted.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 line=""; required=false; force=false; dev=false; help=false
@@ -87,7 +89,7 @@ plan() {
     for n in rl agents; do why=$(cfg stale "$n" main); [ -z "$why" ] || echo "  images: $n published from main first and its pin committed ($why)"; done
     echo "  services: those whose images moved rebuilt and restarted (stack.sh up services says which); pushes main"; fi
 }
-if [ "$help" = true ]; then sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; echo; [ "$dev" = true ] || [ -z "$players" ] || decide; plan; exit 0; fi
+if [ "$help" = true ]; then sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; echo; [ "$dev" = true ] || [ -z "$players" ] || decide; plan; exit 0; fi
 # a world onto this build: `standby <world>` starts its next server beside it (deploy/stack.sh standby: the static part of a
 # boot, held), one world after another so each sees the memory the last took; `restart <world> [wait command...]`, once the
 # wait has run (the update's countdown: the world saved), sets the standby going in the old server's place (stack.sh go),
@@ -334,3 +336,8 @@ fi
 # merged workers' worktrees, branches and host copies go with the ship (76 once piled up)
 deploy/worktrees.sh || true
 echo "shipped $SHA: $line"
+# the players' notes, posted by the host (the bot's token is there only); a failure never fails the ship
+if [ -n "${NOTES:-}" ]; then
+  printf '%s\n' "$NOTES" | on "ACADEMY_REMOTE=$data timeout 120 python3 $data/builds/$SHA/deploy/host/discord.py update${NOTES_PING:+ --ping}" \
+    || echo "the notes were NOT posted to Discord"
+fi
