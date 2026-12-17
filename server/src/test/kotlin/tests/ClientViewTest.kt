@@ -204,7 +204,7 @@ class ClientViewTest {
     @Test fun graardors_room() = raid("bandos", Location.create(2870, 5358, 2))
     @Test fun the_slayer_tower() = raid("tower", Location.create(3420, 3550, 0))
 
-    /** The screen: a window, an overlay given way to one that stands elsewhere, the chatbox, a tab and a hint arrow, each opened and gone. */
+    /** The screen: a window, an overlay and its text, one given way to one that stands elsewhere, the chatbox, a tab and a hint arrow, each opened and gone. */
     @Test fun what_is_open_on_the_screen_is_what_the_server_has_open() {
         val (p, view) = watched("screen")
         val m = p.interfaceManager
@@ -216,7 +216,13 @@ class ClientViewTest {
         m.open(Component(Components.SKILL_GUIDE_V2_499)); tick(2)
         m.close(); tick(2)
         // in the fixed frame an overlay of the second kind has the main window's place
-        m.openOverlay(Component(at[1])); m.openComponent(Components.BANK_V2_MAIN_762); tick(2)
+        m.openOverlay(Component(at[1]))
+        p.packetDispatch.sendString("Level: 12", at[1], 1); p.packetDispatch.sendInterfaceConfig(at[1], 2, true); tick(2)
+        m.openComponent(Components.BANK_V2_MAIN_762); tick(2)
+        m.close(); tick(2)
+        m.openComponent(Components.BANK_V2_MAIN_762); p.packetDispatch.sendString("Level: 13", at[1], 1); tick(2)
+        m.close(); tick(2)
+        m.openComponent(Components.BANK_V2_MAIN_762); tick(2)
         m.closeOverlay(); tick(2)
         m.openOverlay(Component(at[1])); m.close(); tick(2)
         m.openComponent(Components.BANK_V2_MAIN_762); m.close(); tick(2)
