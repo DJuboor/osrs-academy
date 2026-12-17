@@ -637,13 +637,13 @@ def test_a_registry_names_each_image_and_without_one_a_host_builds_under_the_loc
     # Given no registry, Then the images are the ones a host builds itself: academy:<sha> and the services' untagged names
     c = conf(tmp_path, "worlds:\n  express: {id: 6}\n")
     assert config.get(c, "registry") == "" and config.get(c, "build_host") == ""
-    assert [config.image(c, t, "abc1234") for t in ("server", "wiki", "viewer", "web")] == ["academy:abc1234", "academy-wiki", "academy-viewer", "academy-web"]
+    assert [config.image(c, t, "abc1234") for t in ("server", "wiki", "viewer", "web", "camera")] == ["academy:abc1234", "academy-wiki", "academy-viewer", "academy-web", "academy-camera"]
     # Given a registry and the machine that builds for it, Then each image is its repository's tag for the commit
     r = "123456789012.dkr.ecr.us-east-1.amazonaws.com"
     ecr = f"registry: {r}\nbuild_host: box2\nworlds:\n  express: {{id: 6}}\n"
     c = conf(tmp_path, ecr)
     assert config.get(c, "registry") == r and config.get(c, "build_host") == "box2"
-    assert [config.image(c, t, "abc1234") for t in ("server", "viewer", "web")] == [f"{r}/academy:abc1234", f"{r}/academy-viewer:abc1234", f"{r}/academy-web:abc1234"]
+    assert [config.image(c, t, "abc1234") for t in ("server", "viewer", "web", "camera")] == [f"{r}/academy:abc1234", f"{r}/academy-viewer:abc1234", f"{r}/academy-web:abc1234", f"{r}/academy-viewer:camera-abc1234"]
     # And the wiki's tag also tells its build arguments (the public addresses written into its pages): one config's
     # wiki is never another's, and the same config's is found again
     wiki = config.image(c, "wiki", "abc1234")
