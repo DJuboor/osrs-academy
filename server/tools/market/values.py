@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-VERSION = "2026-12-16.2"
+VERSION = "2026-12-17.1"
 ASK, BID = 1.25, 0.8  # GE bots on shop items: over the shop's sell price, under its buy price
 OSRS_MIN_VOLUME = 100  # trades a day: a thin OSRS market's price is noise (Cider(m4): 425,000 gp, 0 traded)
 OSRS_NAMED_VOLUME = 10  # for the name fallback: the rares the cache edits add trade thinly (Ancient hilt: 15 a day at 22.6M)
@@ -52,6 +52,15 @@ OFF_EXCHANGE = {1464, 6306}  # archery tickets and trading sticks, though 2009's
 MEND = {16300: 300_000, 16301: 300_000, 16302: 300_000, 16303: 150_000, 16304: 150_000, 16305: 150_000,
         16306: 200_000, 16307: 200_000, 16308: 200_000, 16309: 150_000, 16310: 300_000, 16311: 225_000}
 SET |= {i + 17: SET[i] - m for i, m in MEND.items()}
+# A worn-out Barrows piece, by its whole one: (its id, Bob's mend, content.item.BarrowsEquipment). Worth at least the whole one
+# less the mend: at its engine value the bots sold Dharok's helm 0 for 811,000, and Bob made it a helm they pay 2.6M for.
+WORN = {
+    4716: (4884, 60_000), 4718: (4890, 100_000), 4720: (4896, 90_000), 4722: (4902, 80_000), 4724: (4908, 60_000),
+    4726: (4914, 100_000), 4728: (4920, 90_000), 4730: (4926, 80_000), 4745: (4956, 60_000), 4747: (4962, 100_000),
+    4749: (4968, 90_000), 4751: (4974, 80_000), 4753: (4980, 60_000), 4755: (4986, 100_000), 4757: (4992, 90_000),
+    4759: (4998, 80_000), 4708: (4860, 60_000), 4710: (4866, 100_000), 4712: (4872, 90_000), 4714: (4878, 80_000),
+    4732: (4932, 60_000), 4734: (4938, 100_000), 4736: (4944, 90_000), 4738: (4950, 80_000)
+}
 # The Polypore Dungeon's tradeables (content.area.polypore, from 699): RuneScape's own Grand Exchange guide of 2012-01-15
 # (Weird Gloop's exchange history), the dungeon's second month. The mycelium webs keep 699's own value (90, 200, 300),
 # which the Merchant's shop sold them at: they are its stock, and the exchange's 315-1,482 would make the shop dearer
@@ -204,6 +213,9 @@ def main() -> None:
         whole = sum(source[q][0] for q in parts)
         if source[product][0] > whole:
             source[product] = (whole, "tied")
+    for whole, (worn, mend) in WORN.items():
+        if source[whole][0] - mend > source[worn][0]:
+            source[worn] = (source[whole][0] - mend, "set")
     # what the exchange takes (platform.market.OsrsExchange.listed): tradeable, a buy limit, a guide
     limits = {int(c["id"]): int(c.get("ge_buy_limit") or 0) for c in json.load(open(a.configs))}
     listed = {it["id"] for it in items if it.get("tradeable") and limits.get(it["id"], 0) > 0 and source[it["id"]][0] > 0 and it["id"] not in OFF_EXCHANGE}

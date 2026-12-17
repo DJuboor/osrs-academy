@@ -5,6 +5,7 @@ import core.ServerConstants
 import core.cache.def.impl.ItemDefinition
 import core.game.ge.GEDB
 import core.game.ge.PriceIndex
+import core.game.node.item.Item
 import core.plugin.ClassScanner
 import org.json.simple.JSONObject
 import org.json.simple.parser.JSONParser
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.rs09.consts.Items
 import platform.market.BotMarket
+import platform.market.CoinFlow
 import platform.market.OsrsExchange
 import platform.market.Values
 import java.io.File
@@ -61,6 +63,17 @@ import java.io.File
         }
         // the blessed shield is worth its parts, the holy elixir and spirit shield blessed together (values.py's TIED)
         assertEquals(PriceIndex.getValue(Items.HOLY_ELIXIR_13754) + PriceIndex.getValue(Items.SPIRIT_SHIELD_13734), PriceIndex.getValue(Items.BLESSED_SPIRIT_SHIELD_13736))
+    }
+
+    /** A worn-out Barrows piece bought from the bots and mended by Bob is never sold back to them for a gain. */
+    @Test fun noWornBarrowsPieceIsWorthMendingToSell() {
+        val gains = content.item.BarrowsEquipment.getAllEquipmentSets().mapNotNull { set ->
+            val (whole, worn) = set.first() to set.last()
+            if (!BotMarket.alwaysSells(worn)) return@mapNotNull null
+            val bid = BotMarket.bid(whole); val gain = bid - CoinFlow.geTax(bid, 1) - BotMarket.ask(worn) - content.item.BarrowsEquipment.getRepairCost(Item(worn)) / 2 // an armour stand's least
+            "${ItemDefinition.forId(worn).name}: $gain".takeIf { gain > 0 }
+        }
+        assertEquals(emptyList<String>(), gains)
     }
 
     /** Every item a Grand Exchange priced that a player can trade here is on this one: a guide, a buy limit, the cache's flag for the search. */

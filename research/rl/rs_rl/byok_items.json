@@ -30617,9 +30617,9 @@
   "two_handed": false
  },
  "4872": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Ahrim's top 0",
-  "price": 30000,
+  "price": 210500,
   "reqs": {
    "1": 70,
    "6": 70
@@ -30672,9 +30672,9 @@
   "two_handed": false
  },
  "4878": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Ahrim's skirt 0",
-  "price": 28200,
+  "price": 484700,
   "reqs": {
    "1": 70,
    "6": 70
@@ -30725,7 +30725,7 @@
  "4884": {
   "budgeted": true,
   "name": "Dharok's helm 0",
-  "price": 270253,
+  "price": 3240000,
   "reqs": {
    "1": 70
   },
@@ -30928,9 +30928,9 @@
   "two_handed": false
  },
  "4908": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Guthan's helm 0",
-  "price": 61800,
+  "price": 1840000,
   "reqs": {
    "1": 70
   },
@@ -30978,9 +30978,9 @@
   "two_handed": true
  },
  "4914": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Guthan's spear 0",
-  "price": 60000,
+  "price": 1300000,
   "reqs": {
    "0": 70
   },
@@ -31253,9 +31253,9 @@
   "two_handed": false
  },
  "4944": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Karil's top 0",
-  "price": 30000,
+  "price": 822300,
   "reqs": {
    "1": 70,
    "4": 70
@@ -31361,7 +31361,7 @@
  "4956": {
   "budgeted": true,
   "name": "Torag's helm 0",
-  "price": 80614,
+  "price": 402800,
   "reqs": {
    "1": 70
   },
@@ -31582,7 +31582,7 @@
  "4980": {
   "budgeted": true,
   "name": "Verac's helm 0",
-  "price": 61446,
+  "price": 1240000,
   "reqs": {
    "1": 70
   },
@@ -31730,9 +31730,9 @@
   "two_handed": false
  },
  "4998": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Verac's skirt 0",
-  "price": 165000,
+  "price": 369500,
   "reqs": {
    "1": 70
   },
