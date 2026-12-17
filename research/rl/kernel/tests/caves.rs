@@ -4,7 +4,8 @@
 //! KERNEL_CAVES_DBG=<cave> and KERNEL_CAVES_FROM=<step> print that cave's state from that step.
 
 use rs_kernel::caves::{death_ticks, spawn_spot, wave_npcs, Cfg, Fight, Out, MASKS, OBS, ROW, WAVE_TICKS};
-use rs_kernel::jad::OLD_MASKS;
+use rs_kernel::jad::{OLD_MASKS, TERRAIN_END, TILE_MASKS};
+use rs_kernel::loadout::Loadout;
 use rs_kernel::path::TERRAIN;
 use rs_kernel::data::{data, DEF, RNG};
 use rs_kernel::rng::{mix, JavaRandom};
@@ -78,12 +79,13 @@ fn the_caves_tables_and_rolls_are_the_engines() {
 
 /// A cave's line as the engine's test writes it (jad.txt's J, caves.txt's C); a cave without the tile head (R30) hashes
 /// its row without the terrain entry and its masks without the tile head, as a file recorded before it holds them, and
-/// a file recorded before fight's wave_ticks (not `clock`) its row without that column.
+/// a file recorded before fight's wave_ticks (not `clock`) its row without that column; a cave in its own kit without the
+/// loadout and build entries and the heads after the tile head.
 fn line(f: &Fight, o: &Out, row: &[f32], mask: &[i8], clock: bool) -> Vec<String> {
     let npcs: Vec<String> = f.mobs[..f.nmobs].iter().map(|m| format!("{}:{}:{}:{}:{}", m.id, m.hp.max(0), m.w.x, m.w.y, m.distracted as i32)).collect();
-    let terrain = OBS - TERRAIN..OBS;
-    let held: Vec<f32> = row.iter().enumerate().filter(|(c, _)| (f.cfg.tiles || !terrain.contains(c)) && (clock || *c != WAVE_TICKS)).map(|(_, &v)| v).collect();
-    let mask = if f.cfg.tiles { mask } else { &mask[..OLD_MASKS] };
+    let (kit, terrain, after) = (f.kit.is_some(), TERRAIN_END - TERRAIN..TERRAIN_END, TERRAIN_END..OBS);
+    let held: Vec<f32> = row.iter().enumerate().filter(|(c, _)| (f.cfg.tiles || !terrain.contains(c)) && (kit || !after.contains(c)) && (clock || *c != WAVE_TICKS)).map(|(_, &v)| v).collect();
+    let mask = if kit { mask } else if f.cfg.tiles { &mask[..TILE_MASKS] } else { &mask[..OLD_MASKS] };
     vec![format!("{}", o.reward), o.terminated.to_string(), o.truncated.to_string(), (o.info[0] as i32).to_string(), (o.info[1] as i32).to_string(), (o.info[2] > 0.0).to_string(),
         f.p.hp.to_string(), format!("{}", f.p.prayer_points), f.p.w.x.to_string(), f.p.w.y.to_string(), if npcs.is_empty() { "-".into() } else { npcs.join(";") }, fnv(&held),
         mask.iter().map(|m| m.to_string()).collect::<String>()]
@@ -179,6 +181,8 @@ fn replay_caves(file: &str, held: &[usize]) -> [usize; 2] {
                     pending.push(None);
                 }
                 fights[i].next_wave = t[20].parse::<i32>().unwrap() + 1;
+                // a loadout it fights in (KernelCaveKitsGoldenTest), over its episodes
+                fights[i].kit = t.get(21).map(|k| std::sync::Arc::new(Loadout::parse(k).expect("a loadout")));
                 pending[i] = Some(t);
                 episodes += 1;
                 continue;
@@ -202,7 +206,7 @@ fn replay_caves(file: &str, held: &[usize]) -> [usize; 2] {
                     f.r = JavaRandom::new(mix(seed));
                     f.m = JavaRandom::new(mix(seed + 1));
                     f.rotation = r[2].parse().unwrap();
-                    f.p.restore = r[18].parse().unwrap();
+                    (f.p.restore, f.p.spec_restore) = (r[18].parse().unwrap(), r[18].parse().unwrap());
                 }
             }
             if let Some(c) = watch {

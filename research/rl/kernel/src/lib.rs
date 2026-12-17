@@ -25,6 +25,7 @@ pub mod kbd;
 pub mod kits;
 pub mod kk;
 pub mod kq;
+pub mod loadout;
 pub mod mole;
 pub mod path;
 pub mod pvm;
@@ -694,6 +695,38 @@ pub unsafe extern "C" fn rsz_starts(k: *mut zuk::Kernel, cover: f64, late: f64, 
     }
 }
 
+/// Arena `f` fixed to a loadout (duel::gear's text, NUL-terminated) over its episodes, before the reset; 0 when the text
+/// is none (nothing set), else 1.
+#[no_mangle]
+pub unsafe extern "C" fn rsz_kit(k: *mut zuk::Kernel, f: usize, text: *const std::ffi::c_char) -> i32 {
+    let Some(lo) = std::ffi::CStr::from_ptr(text).to_str().ok().and_then(loadout::Loadout::parse) else { return 0 };
+    (&mut (*k).fights)[f].kit = Some(std::sync::Arc::new(lo));
+    1
+}
+
+/// The pool of loadouts (texts a line each, NUL-terminated) every arena with none of its own draws one from at each episode;
+/// its size, or a text that is none by its place: -1 the first.
+#[no_mangle]
+pub unsafe extern "C" fn rsz_pool(k: *mut zuk::Kernel, texts: *const std::ffi::c_char) -> i32 {
+    match loadout::deck(std::ffi::CStr::from_ptr(texts).to_str().unwrap_or("?")) {
+        Ok(d) => {
+            for f in (*k).fights.iter_mut().filter(|f| f.kit.is_none()) {
+                f.pool = Some(d.clone());
+            }
+            d.len() as i32
+        }
+        Err(i) => -1 - i as i32,
+    }
+}
+
+/// The world's rune_saving and XP rate dials for every arena, and env_reset's close_in, before the reset.
+#[no_mangle]
+pub unsafe extern "C" fn rsz_dials(k: *mut zuk::Kernel, rune_saving: f64, xp: f64, close_in: i32) {
+    for f in (*k).fights.iter_mut() {
+        (f.cfg.rune_saving, f.cfg.xp, f.cfg.close_in) = (rune_saving, xp, close_in != 0);
+    }
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn rsz_free(k: *mut zuk::Kernel) {
     drop(Box::from_raw(k));
@@ -750,6 +783,38 @@ pub unsafe extern "C" fn rsc_drill(k: *mut caves::Kernel, wave_lo: i32, wave_hi:
     for f in (*k).fights.iter_mut() {
         let c = &mut f.cfg;
         (c.wave_lo, c.wave_hi, c.budget, c.hp, c.prayer, c.brews, c.restores, c.hit_scale, c.jad_hp) = (wave_lo.clamp(1, 63), wave_hi.clamp(wave_lo.clamp(1, 63), 63), budget.max(1), hp, prayer, brews, restores, hit_scale, jad_hp);
+    }
+}
+
+/// Cave `f` fixed to a loadout (duel::gear's text, NUL-terminated) over its episodes, before the reset; 0 when the text
+/// is none (nothing set), else 1.
+#[no_mangle]
+pub unsafe extern "C" fn rsc_kit(k: *mut caves::Kernel, f: usize, text: *const std::ffi::c_char) -> i32 {
+    let Some(lo) = std::ffi::CStr::from_ptr(text).to_str().ok().and_then(loadout::Loadout::parse) else { return 0 };
+    (&mut (*k).fights)[f].kit = Some(std::sync::Arc::new(lo));
+    1
+}
+
+/// The pool of loadouts (texts a line each, NUL-terminated) every cave with none of its own draws one from at each episode;
+/// its size, or a text that is none by its place: -1 the first.
+#[no_mangle]
+pub unsafe extern "C" fn rsc_pool(k: *mut caves::Kernel, texts: *const std::ffi::c_char) -> i32 {
+    match loadout::deck(std::ffi::CStr::from_ptr(texts).to_str().unwrap_or("?")) {
+        Ok(d) => {
+            for f in (*k).fights.iter_mut().filter(|f| f.kit.is_none()) {
+                f.pool = Some(d.clone());
+            }
+            d.len() as i32
+        }
+        Err(i) => -1 - i as i32,
+    }
+}
+
+/// The world's rune_saving and XP rate dials for every cave, and env_reset's close_in, before the reset.
+#[no_mangle]
+pub unsafe extern "C" fn rsc_dials(k: *mut caves::Kernel, rune_saving: f64, xp: f64, close_in: i32) {
+    for f in (*k).fights.iter_mut() {
+        (f.cfg.rune_saving, f.cfg.xp, f.cfg.close_in) = (rune_saving, xp, close_in != 0);
     }
 }
 

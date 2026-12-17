@@ -970,12 +970,33 @@ class KernelJadEnv(gym.vector.VectorEnv):
 # ---- TzKal-Zuk (pvm_inferno's zuk: rl/kernel/src/zuk.rs) ----
 
 
+def outfit(env, prefix: str) -> None:
+    """[env]'s loadouts and the dials they feel into its new kernel, before the reset: `env.kits` (a loadout's text or None
+    a fight, rs_rl.byok's), reset_args' `pool` (loadout texts a fight with none draws one from at each episode),
+    `rune_saving` and `xp` (the world's dials) and `close_in` (a monster attacked that is on its way to the player and gets
+    nowhere, stuck behind another, is walked to after three ticks; off, it is waited for until the attack gives up)."""
+    p, a = ctypes.c_void_p, env.reset_args
+    kit, pool, dials = (getattr(env.lib, f"{prefix}_{f}") for f in ("kit", "pool", "dials"))
+    kit.argtypes, kit.restype = [p, ctypes.c_size_t, ctypes.c_char_p], ctypes.c_int32
+    pool.argtypes, pool.restype = [p, ctypes.c_char_p], ctypes.c_int32
+    dials.argtypes = [p, ctypes.c_double, ctypes.c_double, ctypes.c_int32]
+    for i, text in enumerate(env.kits or []):
+        if text is not None and not kit(env.k, i, text.encode()):
+            raise ValueError(f"kits[{i}] is no loadout: {text}")
+    if texts := list(a.get("pool") or []):
+        n = pool(env.k, "\n".join(texts).encode())
+        if n < 0:
+            raise ValueError(f"pool[{-1 - n}] is no loadout: {texts[-1 - n]}")
+    dials(env.k, float(a.get("rune_saving", 0.0)), float(a.get("xp", 1.0)), int(bool(a.get("close_in"))))
+
+
 class KernelZukEnv(KernelJadEnv):
     """`agents` players, each in an Inferno arena of its own (pvm_inferno, C7) in the kernel, as KernelJadEnv plays jad:
     task "zuk" TzKal-Zuk alone (wave 69), "inferno" the whole run from wave 1 (reset_args' `wave`: any of 1-69, or [lo, hi]
     for a training start drawn evenly between them each episode) through him, each wave cleared paying a tenth of a kill; the engine's space and pay, an ended episode starting over at its next
     step. reset_args: attack_speed and bolt_effects (the world's dials); the zuk task's cover, late and set, the training
-    starts' shares (starts())."""
+    starts' shares (starts()); `pool`, `rune_saving`, `xp` and `close_in` (outfit). `kits` (an attribute, read at reset): a loadout's text
+    (rs_rl.byok's) or None, the fixture's own kit, an arena; with one the loadout heads open (gear to venge)."""
 
     def __init__(self, agents: int, task: str = "zuk", contract: dict | None = None, reset_args: dict | None = None, threads: int = 4):
         self.lib = lib = load()
@@ -1011,6 +1032,7 @@ class KernelZukEnv(KernelJadEnv):
         self.rew, self.term, self.trunc = np.zeros(agents), np.zeros(agents, np.uint8), np.zeros(agents, np.uint8)
         self.info = np.zeros((agents, ninfo), np.float32)
         self.done, self.total = np.zeros(agents, bool), np.zeros(agents, np.int64)
+        self.kits: list[str | None] | None = None
         self.ticks = 0
         self.k = None
 
@@ -1024,6 +1046,7 @@ class KernelZukEnv(KernelJadEnv):
         lo, hi = (69, 0) if self.task == "zuk" else (int(wave[0]), int(wave[1])) if isinstance(wave, (list, tuple)) else (int(wave), 0)
         self.lib.rsz_task(self.k, lo, int(self.contract["task"]["budget"]))
         self.lib.rsz_wave_hi(self.k, hi)
+        outfit(self, "rsz")
         self.lib.rsz_reset(self.k, *self._out())
         self.done[:], self.total[:], self.ticks = False, 0, 0
         obs, mask, priv = self._arrays()
@@ -1068,7 +1091,7 @@ class KernelZukEnv(KernelJadEnv):
         i = self.info[r]
         # goal_left: of his hitpoints at the start (one in Jad's phase has him at 241-479)
         return {"killed": bool(i[2]), "died": bool(i[3]), "timeout": bool(self.trunc[r]), "ticks": int(i[8]), "zuk_left": float(i[9]), "goal_left": float(i[9] * 1200 / max(i[12], 1)),
-                "kills": int(i[6]), "taken": int(self.total[r]), "start": int(i[11]), "waves_cleared": int(i[7])}
+                "kills": int(i[6]), "taken": int(self.total[r]), "start": int(i[11]), "waves_cleared": int(i[7]), "food_used": int(i[13]), "loadout": int(i[14])}
 
     def close_extras(self, **kwargs):
         if self.k is not None:
@@ -1089,7 +1112,9 @@ class KernelCavesEnv(gym.vector.VectorEnv):
     per episode (1-63); `budget` the episode's ticks (the task's 20000); `drill` = {"hp": a, "prayer": a, "brews": n,
     "restores": n, "hit_scale": s, "jad_hp": a}: the player's hitpoints and prayer as a share taken off (0: full), the kit's
     brews and restores (the kit's 9 and 18), the monsters' hits scaled (1: as rolled), Jad's hitpoints as a share taken off;
-    `tiles` (R30, either task): the tile head open (a one-tile step; shut otherwise).
+    `tiles` (R30, either task): the tile head open (a one-tile step; shut otherwise); `pool`, `rune_saving`, `xp` and `close_in` (outfit).
+    `kits` (an attribute, read at reset): a loadout's text (rs_rl.byok's) or None, the cave's own kit, a fight; with one the
+    loadout heads open (gear to venge, special), and the attack's blood barrage.
     info.infos[i]["fight"] at an episode's end carries Caves.settle's info.fight (wave reached, waves cleared, doses used,
     prayer Tz-Kih drained, Jad's swings and those met)."""
 
@@ -1127,6 +1152,7 @@ class KernelCavesEnv(gym.vector.VectorEnv):
         self.rew, self.term, self.trunc = np.zeros(agents), np.zeros(agents, np.uint8), np.zeros(agents, np.uint8)
         self.info = np.zeros((agents, ninfo), np.float32)
         self.done = np.zeros(agents, bool)
+        self.kits: list[str | None] | None = None
         self.ticks = 0
         self.k = None
 
@@ -1165,6 +1191,7 @@ class KernelCavesEnv(gym.vector.VectorEnv):
         if a.get("tiles"):
             self.lib.rsc_tiles.argtypes = [ctypes.c_void_p, ctypes.c_int32]
             self.lib.rsc_tiles(self.k, 1)
+        outfit(self, "rsc")
         self.lib.rsc_reset(self.k, *self._out())
         self.done[:], self.ticks = False, 0
         obs, mask, priv = self._arrays()
@@ -1174,7 +1201,7 @@ class KernelCavesEnv(gym.vector.VectorEnv):
         """Caves.settle's info.fight for player r's episode as it ended (caves::INFO)."""
         i = self.info[r]
         return {"killed": bool(i[2]), "died": bool(i[3]), "timeout": bool(self.trunc[r]), "ticks": int(i[10]), "wave": int(i[9]), "start_wave": int(i[17]),
-                "waves_cleared": int(i[13]), "goal_left": float(i[11]), "kills": int(i[6]), "doses_used": int(i[14]), "food_used": 0, "hitpoints_left": int(i[16]),
+                "waves_cleared": int(i[13]), "goal_left": float(i[11]), "kills": int(i[6]), "doses_used": int(i[14]), "food_used": int(i[20]), "loadout": int(i[21]), "hitpoints_left": int(i[16]),
                 "jad_swings": int(i[7]), "jad_met": int(i[8]), "prayer_drained": float(i[15])}
 
     def step(self, actions):

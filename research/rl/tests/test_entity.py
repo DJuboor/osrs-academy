@@ -30,6 +30,12 @@ def valid_source(src, n, rng, obs):
     return a
 
 
+def loadout_heads(src) -> list[int]:
+    """The caves' loadout heads (platform.rl.LoadoutHeads), which the union has no heads for: shut in a cave's own kit."""
+    n = {"pvm": 6, "zuk": 9}.get(src.kind)
+    return [] if n is None else [j for j in range(n, len(src.heads)) if src.heads[j] != "venge"]
+
+
 def test_every_source_action_maps_into_the_union_and_back_unchanged():
     # Given random valid actions of the duel's and the boss's spaces
     e, rng = entity(), np.random.default_rng(0)
@@ -37,6 +43,7 @@ def test_every_source_action_maps_into_the_union_and_back_unchanged():
         obs = obs_of(src.space, 400, rng)
         a = valid_source(src, 400, rng, obs)
         # When each goes into the union and back
+        a[:, loadout_heads(src)] = 0
         u = src.from_source(a, obs)
         # Then it is the same action, and its union form keeps the union's dependencies
         assert (src.to_source(u, obs) == a).all(), src.name
@@ -441,6 +448,7 @@ def test_the_inferno_takes_its_first_eight_slots_as_actors_its_heads_both_ways_a
     a = np.stack([rng.integers(0, k, 400) for k in sizes], 1)
     a[:, h["attack"]] = rng.choice([0, *range(1, 1 + BASE), 11], 400)
     a[:, h["special"]] = np.where((a[:, h["attack"]] >= 1) & (a[:, h["attack"]] <= BASE), a[:, h["special"]], 0)
+    a[:, loadout_heads(s)] = 0
     o = obs_of(s.space, 400, rng)
     u = s.from_source(a, o)
     assert (s.to_source(u, o) == a).all()

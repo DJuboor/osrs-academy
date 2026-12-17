@@ -5,7 +5,8 @@
 use rs_kernel::data::{data, DEF, RNG};
 use rs_kernel::formulas::LONG_RANGE;
 use rs_kernel::rng::{mix, JavaRandom};
-use rs_kernel::zuk::{Cfg, Fight, Out, AK, HEADS, IMKOT, MASKS, MEJRAH, ROW, RUN_BUDGET, ZUK};
+use rs_kernel::loadout::Loadout;
+use rs_kernel::zuk::{Cfg, Fight, Out, AK, HEADS, IMKOT, MASKS, MEJRAH, OBS, ROW, RUN_BUDGET, TERRAIN_END, ZUK};
 
 fn golden(name: &str) -> String {
     std::fs::read_to_string(format!("{}/tests/golden/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
@@ -51,7 +52,7 @@ fn rolls(name: &str) {
             }
         }
         let r = f.p.rolls();
-        let got = vec![r.ranged_accuracy(), m.defence(1, 4), f.p.ranged_max(1.0), f.p.ranged_max(1.15), m.accuracy(0), m.accuracy(1), m.accuracy(2), r.defence(m.bonus_type), r.defence(m.bonus_type), r.magic_defence()];
+        let got = vec![r.ranged_accuracy(), m.defence(1, 4), f.p.ranged_max(1.0, false, false), f.p.ranged_max(1.15, false, false), m.accuracy(0), m.accuracy(1), m.accuracy(2), r.defence(m.bonus_type), r.defence(m.bonus_type), r.magic_defence()];
         let want: Vec<i32> = want.split_whitespace().map(|x| x.parse().unwrap()).collect();
         assert_eq!(want, got, "{name}'s F line {}: {line}", n + 1);
     }
@@ -79,13 +80,16 @@ fn zuk_line(f: &Fight, o: &Out, row: &[f32], mask: &[i8], whole: bool) -> Vec<St
         [z, f.next_attack - f.tick, gx, f.glyph_dir, f.glyph_pause, f.set_at - f.tick, f.set_paused as i32, f.jad_called as i32, f.enraged as i32].map(|v| v.to_string()).join(",")
     };
     let mut at = 0;
-    let masks: Vec<String> = HEADS.iter().map(|&n| {
+    // the fixture's own kit as its files hold it: no loadout and build entries, no head after the tile head
+    let kit = f.kit.is_some();
+    let held: Vec<f32> = if kit { row.to_vec() } else { [&row[..TERRAIN_END], &row[OBS..]].concat() };
+    let masks: Vec<String> = HEADS[..if kit { HEADS.len() } else { 9 }].iter().map(|&n| {
         let s = mask[at..at + n].iter().map(|m| m.to_string()).collect::<String>();
         at += n;
         s
     }).collect();
     let mut v = vec![format!("{}", o.reward), o.terminated.to_string(), o.truncated.to_string(), (o.info[0] as i32).to_string(), (o.info[1] as i32).to_string(), (o.info[2] > 0.0).to_string(),
-        f.p.hp.to_string(), format!("{}", f.p.prayer_points), f.p.w.x.to_string(), f.p.w.y.to_string(), if npcs.is_empty() { "-".into() } else { npcs.join(";") }, fight, fnv(row), masks.join(",")];
+        f.p.hp.to_string(), format!("{}", f.p.prayer_points), f.p.w.x.to_string(), f.p.w.y.to_string(), if npcs.is_empty() { "-".into() } else { npcs.join(";") }, fight, fnv(&held), masks.join(",")];
     if whole {
         // the run is gone once Zuk is dead (InfernoRun.won)
         let run = !f.won;
@@ -116,6 +120,8 @@ fn the_inferno_runs_ticks_are_the_engines() {
 fn replay(name: &str) {
     let text = golden(name);
     let whole = text.starts_with("inferno ");
+    // a loadouts' file names each fight's at its R line's end
+    let kits = text.lines().next().unwrap().ends_with(" kits");
     let mut lines = text.lines();
     let head: Vec<&str> = lines.next().unwrap().split_whitespace().collect();
     let rolls: i64 = head[head.iter().position(|&x| x == "rolls").unwrap() + 1].parse().unwrap();
@@ -130,8 +136,9 @@ fn replay(name: &str) {
     let mut f = Fight::new(rolls, 0, Cfg::default());
     let (mut seed, mut step, mut played) = (0i64, 0usize, 0);
     for line in lines {
-        let t: Vec<&str> = line.split_whitespace().collect();
+        let mut t: Vec<&str> = line.split_whitespace().collect();
         if t[0] == "R" {
+            let kit = if kits { t.pop() } else { None };
             seed = t[1].parse().unwrap();
             step = 0;
             if only.as_ref().is_some_and(|o| !o.contains(&seed)) {
@@ -141,6 +148,7 @@ fn replay(name: &str) {
             let cfg = if whole { Cfg { wave: t[t.len() - 2].parse().unwrap(), budget: RUN_BUDGET, ..Cfg::default() } } else { Cfg::default() };
             weak = whole && t[t.len() - 1] == "1";
             f = Fight::new(rolls, 0, cfg);
+            f.kit = kit.map(|k| std::sync::Arc::new(Loadout::parse(k).expect("a loadout")));
             f.reset(&mut row, &mut mask);
             let s = (rolls + seed).wrapping_mul(1_000_003);
             f.r = JavaRandom::new(mix(s));

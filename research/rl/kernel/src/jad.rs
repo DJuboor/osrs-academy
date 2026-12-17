@@ -8,12 +8,14 @@
 //!
 //! The ground is the cave's own (jad_data.txt's `cave` lines, from the copy's corner); coordinates here are the copy's.
 
-use crate::data::{data, Item, ATT, DEF, HP, MAG, PRAY, RNG, STR};
-use crate::duel::{Pool, Slot, P_EAGLE_EYE, P_MAGIC, P_MELEE, P_MISSILES, VIAL};
-use crate::formulas::{chance, Rolls};
+use crate::data::{data, Item, DEF, MAG, PRAY, RNG};
+use crate::duel::{Pool, Slot, P_EAGLE_EYE};
+use crate::formulas::chance;
+use crate::loadout::{self, dose_count, Loadout, BOOSTS, BREWS, OVERHEADS, RESTORES};
+pub use crate::loadout::Player;
 use crate::rng::{mix, JavaRandom};
 use crate::path::{border, cheb, clipped, dumb, euclid, smart, standing_in, step_open, terrain, tile_to, Combat, Ground, Walker, COMPASS, E, N, NE, NW, S, SE, SW, TERRAIN, W, WALLS};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 pub const JAD: i32 = 2745;
 pub const HEALER: i32 = 2746;
@@ -23,14 +25,19 @@ fn death_ticks(id: i32) -> i32 {
 }
 pub const SLOTS: usize = 8;
 /// the heads: attack 17, prayer 5, boost 3, consume 5, move 9, tile 9 (R30: a step to the tile next to the player that
-/// way, path::COMPASS; shut unless Cfg.tiles)
-pub const HEADS: [usize; 6] = [17, 5, 3, 5, 9, 9];
-pub const MASKS: usize = 48;
+/// way, path::COMPASS; shut unless Cfg.tiles); then special 2 (the special bar on) and the loadout heads (loadout::HEADS),
+/// shut in the cave's own kit
+pub const HEADS: [usize; 16] = [17, 5, 3, 5, 9, 9, 2, 5, 13, 2, 2, 7, 16, 5, 3, 2];
+pub const MASKS: usize = TILE_MASKS + 2 + loadout::MASKS;
+/// the masks through the tile head
+pub const TILE_MASKS: usize = 48;
 /// the masks before R30 (a golden file recorded without `tiles` holds these)
 pub const OLD_MASKS: usize = 39;
 /// self 19, npcs 8 x 17, telegraph 6, healers 2, corp 9, splash 25, fight 5, events 6, terrain 45 (R30, last: a golden
-/// file recorded without `tiles` hashes the row without it); privileged 2
-pub const OBS: usize = 208 + TERRAIN;
+/// file recorded without `tiles` hashes the row without it), loadout, build; privileged 2
+pub const OBS: usize = TERRAIN_END + loadout::COLS + crate::build::COLS;
+/// the columns through the terrain entry
+pub const TERRAIN_END: usize = 208 + TERRAIN;
 /// fight's wave_ticks (caves-fast-4, its last column): the ticks since the wave began / WAVE_CLOCK, capped at 1. A golden
 /// file recorded before it (no `clock` in its header) hashes the row without this column.
 pub const WAVE_TICKS: usize = 201;
@@ -64,10 +71,6 @@ pub(crate) const JAD_HIT_DELAY: i32 = 4;
 pub(crate) const HEAL: i32 = 5;
 pub const SPAWNS: [(i32, i32); 5] = [(8, 44), (28, 28), (5, 9), (46, 21), (30, 10)];
 pub(crate) const CYCLE: [usize; 15] = [3, 2, 1, 0, 2, 3, 4, 0, 1, 3, 2, 4, 0, 1, 4];
-pub(crate) const BREWS: [i32; 4] = [6685, 6687, 6689, 6691];
-pub(crate) const RESTORES: [i32; 8] = [3024, 3026, 3028, 3030, 2434, 139, 141, 143];
-pub(crate) const BOOSTS: [i32; 12] = [2444, 169, 171, 173, 2440, 157, 159, 161, 2436, 145, 147, 149];
-pub(crate) const OVERHEADS: [u8; 3] = [P_MELEE, P_MISSILES, P_MAGIC];
 pub(crate) const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
 pub(crate) const KILL: f64 = 1.0;
 pub(crate) const DEATH: f64 = -1.0;
@@ -76,6 +79,12 @@ pub(crate) const SUPPLY: f64 = -0.005;
 pub(crate) const TIME: f64 = -0.0002;
 const WORN: [i32; 14] = [4753, 10499, 6585, 9185, 2503, 11283, 0, 4759, 0, 7462, 2577, 0, 6733, 9243];
 const PACK: [(i32, usize); 3] = [(2444, 1), (6685, 9), (3024, 18)];
+
+/// The cave's own kit (BossStage's `ranged`).
+pub fn kit() -> &'static Arc<Loadout> {
+    static K: std::sync::OnceLock<Arc<Loadout>> = std::sync::OnceLock::new();
+    K.get_or_init(|| Arc::new(Loadout::fixed(&WORN, 1000, &PACK, P_EAGLE_EYE)))
+}
 
 fn it(id: i32) -> &'static Item {
     data().item(id)
@@ -111,38 +120,6 @@ pub struct Mob {
     pub died: i32,
     /// its SkillRestore clock: a hitpoint back every 101 ticks from the tick after its making
     pub restore: i32,
-}
-
-/// The player in the ranged kit, as the engine holds what this fight reaches of it.
-#[derive(Clone, Copy, Debug)]
-pub struct Player {
-    pub fixed: [i32; 7],
-    pub dynamic: [i32; 7],
-    pub hp: i32,
-    pub prayer_points: f64,
-    pub equip: [Slot; 14],
-    pub inv: [Slot; 28],
-    pub bonus: [i32; 15],
-    pub prayers: [u8; 8],
-    pub nprayers: usize,
-    pub prayer_ticks: i32,
-    pub next_eat: i32,
-    pub next_consume: i32,
-    pub next_drink: i32,
-    pub w: Walker,
-    pub c: Combat,
-    /// what its pulse manager runs: 0 nothing, 1 its combat pulse, 2 a walk
-    pub current: u8,
-    pub walk_on: bool,
-    pub walk_gen: u32,
-    pub walk_to: (i32, i32),
-    pub walk_interact: Option<(i32, i32)>,
-    pub walk_truncated: bool,
-    pub stall_at: Option<(i32, i32)>,
-    pub stall: i32,
-    pub restore: i32,
-    pub lock_until: i32,
-    pub dead: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -255,109 +232,11 @@ pub struct Out {
     pub info: [f32; INFO],
 }
 
-pub(crate) fn dose_count(inv: &[Slot; 28], ids: &[i32]) -> i32 {
-    inv.iter().filter(|s| s.n > 0).map(|s| ids.iter().position(|&x| x == s.id).map_or(0, |k| 4 - (k as i32) % 4)).sum()
-}
-
-impl Player {
-    pub(crate) fn new() -> Player {
-        let mut p = Player { fixed: [99; 7], dynamic: [99; 7], hp: 99, prayer_points: 99.0, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15], prayers: [0; 8], nprayers: 0,
-            prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, w: Walker::new(32, 32), c: Combat::default(), current: 0, walk_on: false, walk_gen: 0, walk_to: (0, 0), walk_interact: None,
-            walk_truncated: false, stall_at: None, stall: 0, restore: 0, lock_until: 0, dead: false };
-        for (k, &id) in WORN.iter().enumerate() {
-            if id > 0 {
-                p.equip[k] = Slot { id, n: if k == 13 { 1000 } else { 1 } };
-            }
-        }
-        let mut s = 0;
-        for &(id, n) in &PACK {
-            for _ in 0..n {
-                p.inv[s] = Slot { id, n: 1 };
-                s += 1;
-            }
-        }
-        p.recache();
-        p
-    }
-    pub(crate) fn recache(&mut self) {
-        self.bonus = [0; 15];
-        for s in self.equip.iter().filter(|s| s.n > 0) {
-            for k in 0..15 {
-                self.bonus[k] += it(s.id).bonus[k];
-            }
-            // the dragonfire shield worn has its charged defences (its definition's less 50 in all but magic)
-            if s.id == 11283 {
-                for k in [5, 6, 7, 9, 10] {
-                    self.bonus[k] += 50;
-                }
-            }
-        }
-    }
-    pub fn rolls(&self) -> Rolls<'_> {
-        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: crate::formulas::RANGE_ACCURATE, bonus_type: 4, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: false, curse: [0.0; 7] }
-    }
-    pub(crate) fn praying(&self, pr: u8) -> bool {
-        self.prayers[..self.nprayers].contains(&pr)
-    }
-    /// Prayer.toggle (the duel's).
-    pub(crate) fn toggle(&mut self, pr: u8) {
-        let d = &data().prayers[pr as usize];
-        if !(self.prayer_points > 0.0) || self.fixed[PRAY] < d.level || self.fixed[DEF] < d.def_req {
-            return;
-        }
-        if let Some(k) = self.prayers[..self.nprayers].iter().position(|&q| q == pr) {
-            self.prayers.copy_within(k + 1..self.nprayers, k);
-            self.nprayers -= 1;
-            return;
-        }
-        let melee = |s: usize| s == STR || s == ATT;
-        let other = |s: usize| s == MAG || s == RNG;
-        let mut keep = [0u8; 8];
-        let mut n = 0;
-        for &q in &self.prayers[..self.nprayers] {
-            let e = &data().prayers[q as usize];
-            let clash = e.restriction == d.restriction || (e.second >= 0 && e.second == d.second)
-                || e.bonuses.iter().any(|&(bb, _)| d.bonuses.iter().any(|&(dd, _)| dd == bb || (melee(bb) && other(dd)) || (other(bb) && melee(dd))));
-            if !clash {
-                keep[n] = q;
-                n += 1;
-            }
-        }
-        keep[n] = pr;
-        self.prayers = keep;
-        self.nprayers = n + 1;
-    }
-    pub(crate) fn first_of(&self, ids: &[i32]) -> Option<(usize, i32)> {
-        ids.iter().find_map(|&id| self.inv.iter().position(|s| s.n > 0 && s.id == id).map(|k| (k, id)))
-    }
-    pub(crate) fn can_drink(&self, tick: i32) -> bool {
-        self.next_consume < tick && self.next_drink < tick
-    }
-    pub(crate) fn stop_combat(&mut self) {
-        self.c.running = false;
-        self.c.victim = -1;
-    }
-    pub(crate) fn clear_pulse(&mut self) {
-        match self.current {
-            1 if self.c.running => self.stop_combat(),
-            2 => self.walk_on = false,
-            _ => {}
-        }
-        self.current = 0;
-    }
-    pub(crate) fn attacking(&self) -> bool {
-        self.c.victim >= 0 && self.c.running
-    }
-    pub(crate) fn locked(&self, tick: i32) -> bool {
-        self.lock_until > tick
-    }
-}
-
 impl Fight {
     pub fn new(rolls: i64, index: i64, cfg: Cfg) -> Fight {
         let seed = rolls.wrapping_mul(1_000_003).wrapping_add(index * 16);
         let mob = Mob { key: 0, id: 0, size: 1, hp: 0, max: 1, w: Walker::new(0, 0), c: Combat::default(), distracted: false, minions: false, swing: [-1; 3], met: [-1; 2], died: -1, restore: 0 };
-        Fight { p: Player::new(), mobs: [mob; 9], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), q: crate::duel::Line::new(Pulse::Hit(0)),
+        Fight { p: kit().start, mobs: [mob; 9], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), q: crate::duel::Line::new(Pulse::Hit(0)),
             packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); 16], cfg, rotation: 0, next_rotation: -1, steps: 0, ticks: 0, done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0,
             goal_hp: 0, goal_max: 1, goal: false, food: 0, doses: 0, swings: 0, met: 0, met_at: -1, dealt_total: 0, kills: 0, taken: 0, step_kills: 0, died_at: -1, ev: [0.0; 6], last_hp: -1, pending: 0, pending_at: 0 }
     }
@@ -387,7 +266,7 @@ impl Fight {
     /// The fixture and its first observation `after` ticks on (env_reset: 2; a restart: 1).
     fn begin(&mut self, after: i32) {
         let tick = self.tick;
-        let mut p = Player::new();
+        let mut p = kit().start;
         p.restore = self.p.restore;
         p.hp = (99.0 * (1.0 - self.cfg.hp)).round().max(1.0) as i32;
         p.prayer_points = (99.0 * (1.0 - self.cfg.prayer)).round();
@@ -516,6 +395,9 @@ impl Fight {
 
     /// CombatSwingHandler.canStepTowards.
     pub(crate) fn step_towards(a: (i32, i32), sa: i32, v: (i32, i32), sv: i32) -> bool {
+        Self::step_towards_on(ground(), a, sa, v, sv)
+    }
+    pub(crate) fn step_towards_on(g: &Ground, a: (i32, i32), sa: i32, v: (i32, i32), sv: i32) -> bool {
         let closest = |at: (i32, i32), s: i32, to: (i32, i32)| {
             let mut best = at;
             if s > 1 {
@@ -549,7 +431,6 @@ impl Fight {
         if euclid(next, ct) > 3.0 {
             return true;
         }
-        let g = ground();
         let mut ok = true;
         for _ in 0..euclid(next, ct) as i32 {
             next = (next.0 + dir.0, next.1 + dir.1);
@@ -667,7 +548,7 @@ impl Fight {
             let left = quiver.n - 1;
             self.p.equip[13] = if left > 0 { Slot { id: quiver.id, n: left } } else { Slot::default() };
             if left <= 0 {
-                self.p.recache();
+                self.p.worn_changed(false);
             }
             let at = self.mobs[vk].w.at();
             if ground().clip(at.0, at.1) & 0x200000 == 0 && it(9185).drop_ammo {
@@ -1082,52 +963,7 @@ impl Fight {
     fn consume(&mut self, slot: usize, id: i32) {
         let tick = self.tick;
         let p = &mut self.p;
-        if !(p.next_consume < tick && p.next_drink < tick) {
-            return;
-        }
-        let fams: [&[i32]; 3] = [&BREWS, &RESTORES[..4], &BOOSTS[..4]];
-        let Some((kind, dose)) = fams.iter().enumerate().find_map(|(k, ids)| ids.iter().position(|&x| x == id).map(|d| (k, d))) else { return };
-        if p.inv[slot].id == id {
-            p.inv[slot] = Slot { id: if dose < 3 { fams[kind][dose + 1] } else { VIAL }, n: 1 };
-        }
-        fn update(p: &mut Player, s: usize, amount: i32, maximum: i32) {
-            if amount > 0 && p.dynamic[s] > maximum {
-                return;
-            }
-            let l = p.dynamic[s] + amount;
-            p.dynamic[s] = if l < 0 { 0 } else if (amount < 0 && l < maximum) || (amount > 0 && l > maximum) { maximum } else { l };
-        }
-        let boost = |p: &mut Player, s: usize, base: f64, bonus: f64| {
-            let st = p.fixed[s];
-            let delta = (base + bonus * st as f64) as i32;
-            update(p, s, delta, if delta >= 0 { st + delta } else { 0 });
-        };
-        let max = p.fixed[HP];
-        match kind {
-            0 => {
-                let amount = ((max as f64 * 0.15).floor() as i32).min(((1.0 + 0.15) * max as f64 - p.hp as f64) as i32);
-                p.hp += 2 + amount;
-                boost(p, ATT, 0.0, -0.10);
-                boost(p, STR, 0.0, -0.10);
-                boost(p, MAG, 0.0, -0.10);
-                boost(p, RNG, 0.0, -0.10);
-                boost(p, DEF, 2.0, 0.2);
-            }
-            1 => {
-                for s in [ATT, DEF, STR, RNG, PRAY, MAG] {
-                    let st = p.fixed[s];
-                    let b = (8.0 + st as f64 * 0.25) as i32;
-                    if p.dynamic[s] < st {
-                        update(p, s, b, st);
-                    }
-                    if s == PRAY {
-                        p.prayer_points = (p.prayer_points + b as f64).max(0.0).min(st as f64);
-                    }
-                }
-            }
-            _ => boost(p, RNG, 4.0, 0.1),
-        }
-        p.next_drink = tick + 1;
+        p.consume(slot, id, &mut self.r, tick);
     }
 
     /// One tick of the world for this cave.
@@ -1273,32 +1109,8 @@ impl Fight {
     }
 
     fn player_tick(&mut self) {
-        let p = &mut self.p;
-        p.w.walk();
-        let old = p.restore;
-        p.restore += 1;
-        if old >= 100 {
-            for s in [ATT, DEF, STR, RNG, MAG] {
-                p.dynamic[s] += (p.fixed[s] - p.dynamic[s]).signum();
-            }
-            if p.hp < p.fixed[HP] { // SkillRestore heals a fallen player too (the engine shows 1 hitpoint at its death)
-                p.hp += 1;
-            }
-            p.restore = 0;
-        }
-        if p.nprayers > 0 { p.prayer_ticks += 1 } else { p.prayer_ticks = 0 }
-        if p.prayer_ticks > 0 && p.prayer_ticks % 2 == 0 {
-            if p.prayer_points == 0.0 {
-                p.nprayers = 0;
-                return;
-            }
-            let bonus = ((1.0f32 / 30.0f32) * p.bonus[12] as f32) as f64;
-            let mut amount = 0.0;
-            for &q in &p.prayers[..p.nprayers] {
-                amount += 0.6 / (data().prayers[q as usize].drain as f64 * (1.0 + bonus));
-            }
-            p.prayer_points = (p.prayer_points - amount).max(0.0);
-        }
+        self.p.w.walk();
+        self.p.tick(self.tick);
     }
 
     // ---- the space ----
@@ -1319,6 +1131,13 @@ impl Fight {
                 self.goal_max = self.mobs[j].max.max(1);
             }
         }
+    }
+
+    /// The monster its styles are read against: the one it attacks, else the nearest in its slots.
+    fn nearest(&self) -> Option<usize> {
+        let me = self.p.w.at();
+        let up = (0..self.nslots).filter_map(|s| self.mob(self.slots[s])).filter(|&k| self.alive(k));
+        up.clone().find(|&k| self.mobs[k].key == self.p.c.victim).or_else(|| up.min_by_key(|&k| cheb(self.mobs[k].w.at(), me)))
     }
 
     fn goal_now(&self) -> i32 {
@@ -1354,7 +1173,9 @@ impl Fight {
         for k in 0..8 {
             m[31 + k] = open(true);
         }
-        tile_masks(self.cfg.tiles && !dead, self.p.w.at(), &mut m[OLD_MASKS..]);
+        tile_masks(self.cfg.tiles && !dead, self.p.w.at(), &mut m[OLD_MASKS..TILE_MASKS]);
+        (m[TILE_MASKS], m[TILE_MASKS + 1]) = (1, 0);
+        kit().masks(&self.p, self.tick, false, &mut m[TILE_MASKS + 2..]);
     }
 
     pub fn act(&mut self, a: &[i32]) {
@@ -1547,6 +1368,14 @@ impl Fight {
         for v in terrain_view(at, foe(slots, p.c.victim, at)) {
             put(row, v as f64);
         }
+        kit().observe(p, t, &mut row[TERRAIN_END..]);
+        let near = self.nearest().map(|k| self.mobs[k].id);
+        kit().build(p, t, near.map(|id| (id, &data().npc(id).levels)), &mut row[TERRAIN_END + loadout::COLS..]);
+        c = OBS;
+        let mut put = |row: &mut [f32], v: f64| {
+            row[c] = v as f32;
+            c += 1;
+        };
         put(row, self.goal_now() as f64 / 1000.0);
         put(row, p.hp as f64 / 1000.0);
     }
