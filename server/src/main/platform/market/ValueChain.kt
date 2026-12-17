@@ -100,10 +100,10 @@ object ValueChain {
 
     /**
      * What a player starting out buys to train on, which a conversion (Recipes.conversions) never prices up: at what a toy
-     * or a flatpack pays for it, a plank would cost seven times its price. Every rune, swamp tar, the logs, planks, ores and
+     * or a flatpack pays for it, a plank would cost seven times its price. Every rune, both essences, swamp tar, the logs, planks, ores and
      * bars of the first levels, mithril bolts, and the low potions the barbarians mix with roe.
      */
-    private val STAPLES = (Items.FIRE_RUNE_554..Items.SOUL_RUNE_566).toSet() + Items.ASTRAL_RUNE_9075 + setOf(Items.SWAMP_TAR_1939,
+    private val STAPLES = (Items.FIRE_RUNE_554..Items.SOUL_RUNE_566).toSet() + Items.ASTRAL_RUNE_9075 + setOf(Items.RUNE_ESSENCE_1436, Items.PURE_ESSENCE_7936, Items.SWAMP_TAR_1939,
         Items.LOGS_1511, Items.OAK_LOGS_1521, Items.WILLOW_LOGS_1519, Items.TEAK_LOGS_6333, Items.MAPLE_LOGS_1517, Items.MAHOGANY_LOGS_6332,
         Items.PLANK_960, Items.OAK_PLANK_8778, Items.TEAK_PLANK_8780, Items.MAHOGANY_PLANK_8782, Items.CLAY_434, Items.COPPER_ORE_436, Items.TIN_ORE_438,
         Items.IRON_ORE_440, Items.SILVER_ORE_442, Items.COAL_453, Items.BRONZE_BAR_2349, Items.IRON_BAR_2351, Items.STEEL_BAR_2353, Items.MITHRIL_BAR_2359,
