@@ -110,6 +110,7 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         val drops = if (ends) DungeonDrops.boss(name.trim(), definition.combatLevel) else if (boss) emptyList() else DungeonDrops.roll(name, definition.combatLevel)
         super.finalizeDeath(killer)
         val d = dungeon ?: return
+        if (d.marked === this) d.mark(null)
         d.killed++
         Titles.killed(this, killer)
         if (ends) d.bossKilled() else if (!boss) Journals.killed(d, at)

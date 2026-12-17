@@ -187,4 +187,16 @@ class DungeonPlayTest {
             assertTrue(d.resources.tiers.values.all { Resource.CHEST.level(it) <= level }, "chests ${d.resources.tiers.values}")
         }
     }
+
+    @Test fun a_marked_monster_wears_the_partys_arrow_till_it_dies() = with("mark", DungeonSettings(1, 1, DungeonSize.SMALL, 2), party = 2) { ps, d ->
+        val room = d.layout.rooms.first { d.layout.role[it] == RoomRole.NORMAL }
+        d.open(room)
+        val m = DungeonMonster(Monsters.pick("Giant rat", 5)!!, d.map.tile(room, 7, 7), d, room).also { it.init() }
+        assertTrue(InteractionListeners.run(m.id, IntType.NPC, "mark", ps[0], m)); TestUtils.advanceTicks(2, false)
+        assertSame(m, d.marked)
+        assertTrue(ps.all { it.hintIconManager.getIcon(0) != null }, "every member sees it")
+        m.finalizeDeath(ps[0])
+        assertNull(d.marked)
+        assertTrue(ps.all { it.hintIconManager.getIcon(0) == null })
+    }
 }
