@@ -66,7 +66,7 @@ enum class GatherTool(val skill: Int, val first601: Int, val seq601: Int) {
 
 /**
  * A floor's resources in play. As each normal room is built, it rolls each kind at 1 in 3 from the complexity that
- * brings its skill (the Complexity page, 2010-04), at a random tier, against a wall away from the doorways, and puts a
+ * brings its skill (the Complexity page, 2010-04), at a random tier the party's best level can work, against a wall away from the doorways, and puts a
  * fishing spot on one of the room's water tiles from complexity 2 (a fan server's DungeonManager.setResources: the
  * chances, the walls, the tiers). Nothing grows back: a rock gives out at 1 in 5 an ore, a tree at 1 in 8 a log (ours,
  * as the overworld's), a fishing spot after "about 12 catches" (the wiki; ours 10 to 14), a textile after 3 to 6 picks
@@ -78,24 +78,27 @@ class Resources(val d: Dungeon) {
     val tiers = HashMap<Location, Int>()
     val left = HashMap<Location, Int>()
 
+    /** A tier, of those [skill]'s best level in the party reaches (ours: no source says what a floor holds for whom). */
+    private fun tier(skill: Int) = rnd.nextInt((d.players.maxOf { getStatLevel(it, skill) } / 10).coerceIn(0, 9) + 1)
+
     fun place(room: Int) {
         if (d.layout.role[room] != RoomRole.NORMAL) return
         val c = d.settings.complexity
         val base = d.map.roomBase(room)
         if (c >= Resource.CHEST.from && rnd.nextInt(3) == 0) wall(base, chest = true)?.let { (l, side) ->
-            SceneryBuilder.add(Scenery(Resource.CHEST.loc(0, d.theme), l, 10, (side + 3) and 3)); tiers[l] = rnd.nextInt(10)
+            SceneryBuilder.add(Scenery(Resource.CHEST.loc(0, d.theme), l, 10, (side + 3) and 3)); tiers[l] = tier(Skills.THIEVING)
         }
         if (c >= Resource.TEXTILE.from && rnd.nextInt(3) == 0) wall(base)?.let { (l, side) ->
-            SceneryBuilder.add(Scenery(Resource.TEXTILE.loc(rnd.nextInt(10), d.theme), l, 10, side)); left[l] = rnd.nextInt(3, 7)
+            SceneryBuilder.add(Scenery(Resource.TEXTILE.loc(tier(Skills.FARMING), d.theme), l, 10, side)); left[l] = rnd.nextInt(3, 7)
         }
-        if (c >= Resource.ORE.from && rnd.nextInt(3) == 0) wall(base)?.let { (l, side) -> SceneryBuilder.add(Scenery(Resource.ORE.loc(rnd.nextInt(10), d.theme), l, 10, side)) }
+        if (c >= Resource.ORE.from && rnd.nextInt(3) == 0) wall(base)?.let { (l, side) -> SceneryBuilder.add(Scenery(Resource.ORE.loc(tier(Skills.MINING), d.theme), l, 10, side)) }
         if (c >= Resource.TREE.from && rnd.nextInt(3) == 0) wall(base)?.let { (l, side) ->
             // a tree grows out of the wall behind the free tile
-            SceneryBuilder.add(Scenery(Resource.TREE.loc(rnd.nextInt(10), d.theme), l.transform(-INWARD[side].first, -INWARD[side].second, 0), 10, side))
+            SceneryBuilder.add(Scenery(Resource.TREE.loc(tier(Skills.WOODCUTTING), d.theme), l.transform(-INWARD[side].first, -INWARD[side].second, 0), 10, side))
         }
         if (c >= Resource.FISH.from) water(base).takeIf { it.isNotEmpty() }?.let { spots ->
             val w = spots[rnd.nextInt(spots.size)]
-            SceneryBuilder.replace(w, w.transform(Resource.FISH.loc(rnd.nextInt(10), d.theme)))
+            SceneryBuilder.replace(w, w.transform(Resource.FISH.loc(tier(Skills.FISHING), d.theme)))
             left[w.location] = rnd.nextInt(10, 15)
         }
         // a mastyx for Hunter, from complexity 4 (Hunting)
@@ -104,7 +107,7 @@ class Resources(val d: Dungeon) {
             val size = core.cache.def.impl.NPCDefinition.forId(Dg.npc(Hunting.MASTYX)).size
             val l = (0 until 30).map { base.transform(rnd.nextInt(3, 13), rnd.nextInt(3, 13), 0) }
                 .firstOrNull { sw -> (0 until size).all { dx -> (0 until size).all { dy -> free(sw.transform(dx, dy, 0)) } } }
-            if (l != null) Mastyx(Dg.npc(Hunting.MASTYX + rnd.nextInt(10)), l).init()
+            if (l != null) Mastyx(Dg.npc(Hunting.MASTYX + tier(Skills.HUNTER)), l).init()
         }
     }
 

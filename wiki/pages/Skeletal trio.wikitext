@@ -3,7 +3,7 @@
 
 == Getting there ==
 * They wait behind the '''boss door''', in the last room of a floor. Which of a floor's bosses guards it is chosen when the floor is made.
-* The warrior's combat level is one and a half times the level of the floor's monsters, and the sorcerer and the archer come at the same step as the warrior. The monsters' level follows your party's best combat level, capped at 10 and 3 more for each floor; it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step. A hard mode floor's is always its highest.
+* The warrior's combat level is one and a half times the level of the floor's monsters, and the sorcerer and the archer come at the same step as the warrior. The monsters' level follows your party's best combat level: it is 60% of that on difficulty 1 and 8% more for each step of difficulty, and 70% on complexity 1 and 6% more for each step; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. A hard mode floor's is always its highest.
 
 == Levels ==
 The combat levels follow the floor, as above, the warrior's setting the other two's. Each step a floor can give, each skeleton's level, life points, and the most its ordinary attack can hit. The warrior's numbers change with his prayer: the first while he protects from melee, the bracketed one while he protects from ranged or magic. His life points carry over when he changes:

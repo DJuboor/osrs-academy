@@ -62,14 +62,17 @@ object Smuggler {
         return tabs.filterNotNull()
     }
 
+    /** Of the window's [tabs] (Resources, Supplies, Tools), the one [id] belongs under, or null if the complexity has none. */
+    fun tab(tabs: List<Shop?>, id: Int): Shop? = tabs.getOrNull(when (id) { in RESOURCES -> 0; in TOOLS -> 2; else -> 1 })
+
     /**
      * What he pays for one of [id], or -1 for what he won't take: keys, the ring, a gatestone, bound items and his own
-     * coins (the fan server's list); nothing worth less than a coin.
+     * coins (the fan server's list), nor a puzzle's one crystal or ring (ours); nothing worth less than a coin.
      */
     fun pays(id: Int): Int {
         val def = itemDefinition(id)
         val name = def.name.lowercase()
-        if (id == COINS || "key" in name || "(b)" in name || "of kinship" in name || "gatestone" in name) return -1
+        if (id == COINS || "key" in name || "(b)" in name || "of kinship" in name || "gatestone" in name || name == "power crystal" || name == "antique ring") return -1
         return (def.value * 3 / 10).takeIf { it >= 1 } ?: -1
     }
 

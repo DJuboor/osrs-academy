@@ -327,13 +327,13 @@ class StatueBridge(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         }
     }
 
-    /** [p] pushes the statue a step away from them. */
+    /** [p] pushes the statue a step away from them: onto the plate beside it, and no other way, where nothing would bring it back. */
     fun push(p: Player, n: NPC) {
         if (n != statue || solved) return
         val dx = n.location.x - p.location.x; val dy = n.location.y - p.location.y
         if (kotlin.math.abs(dx) + kotlin.math.abs(dy) != 1) { sendMessage(p, "You need to stand beside the statue to push it."); return }
         val to = n.location.transform(dx, dy, 0)
-        if (RegionManager.getClippingFlag(to) != 0 && locs(PLATE).none { it.location == to }) { sendMessage(p, "The statue won't go that way."); return }
+        if (locs(PLATE).none { it.location == to }) { sendMessage(p, "The statue won't go that way."); return }
         RegionManager.removeClippingFlag(n.location, false, BLOCKED)
         n.walkingQueue.reset()
         n.walkingQueue.addPath(to.x, to.y)

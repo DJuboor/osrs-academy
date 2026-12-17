@@ -90,10 +90,7 @@ class CrystalPuzzle(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     override fun use(p: Player, s: Scenery, option: String) {
         val c = LODESTONE_OFF.indexOf(Dg.loc601(s.id))
         if (c < 0 || active[c]) return
-        if (getStatLevel(p, Skills.MAGIC) < level(Skills.MAGIC)) {
-            sendMessage(p, "You need a Magic level of ${level(Skills.MAGIC)} to power this lodestone.")
-            return
-        }
+        if (!can(p, Skills.MAGIC, "power this lodestone")) return
         xp(p, Skills.MAGIC)
         p.animate(Animation(Dg.seq(CHARGE)))
         lock(p, 1)

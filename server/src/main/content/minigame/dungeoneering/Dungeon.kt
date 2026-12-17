@@ -3,6 +3,7 @@ package content.minigame.dungeoneering
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.HintIconManager
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
@@ -57,6 +58,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         map.regions.forEach { it.regionZones.add(RegionZone(zone, borders)) }
         open(layout.start)
         players.forEach { enter(it) }
+        Supplies.lay(this)
         BloodNecklace.start(this)
         DaemonheimTasks.start(this)
         startedAt = GameWorld.ticks
@@ -90,6 +92,10 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         DgSpellbook.leave(p)
         DgFamiliars.leave(p)
         DungeonKeyBag.close(p)
+        arrows.remove(p.name)?.let { HintIconManager.removeHintIcon(p, it) }
+        // what a puzzle still needs stays with the party, where its bearer stood
+        val needed = puzzles.values.filter { !it.solved }.flatMap { it.once }
+        if (players.isNotEmpty()) for (i in p.inventory.toArray()) if (i != null && i.id in needed) DungeonDrops.place(i.id, i.amount, if (map.roomAt(p.location) != null) p.location else home)
         stripDungeonItems(p)
         // out of Daemonheim's floor with hitpoints and prayer full, as the game sends a player out
         p.skills.lifepoints = p.skills.maximumLifepoints
@@ -279,13 +285,23 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         if (layout.role[room] != RoomRole.NORMAL) return
         val guardian = settings.hard || layout.rooms.any { layout.parent[it] == room && layout.doors[it] == Door.Guardian }
         val taken = HashSet<Location>()
-        for ((i, id) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }).withIndex()) {
+        for ((i, id) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }, players.size).withIndex()) {
             val size = core.cache.def.impl.NPCDefinition.forId(id).size
             val m = DungeonMonster(id, openTile(room, 4 + 3 * (i % 3), 4 + 4 * (i / 3), taken, size).also { taken += footprint(it, size) }, this, room)
             m.init()
             monsters++
             guards.getOrPut(room) { ArrayList() } += m
         }
+    }
+
+    /** The monster the party has marked (its Mark option), and each member's arrow over it, by name. */
+    var marked: core.game.node.entity.npc.NPC? = null; private set
+    private val arrows = HashMap<String, Int>()
+
+    /** Puts every member's arrow over [n], or takes it away from the one already marked (ours: 2010's had a mark's look from scripts we lack). */
+    fun mark(n: core.game.node.entity.npc.NPC?) {
+        for (p in players) arrows.remove(p.name)?.let { HintIconManager.removeHintIcon(p, it) }
+        marked = n.takeIf { it !== marked }?.also { m -> for (p in players) arrows[p.name] = HintIconManager.registerHintIcon(p, m) }
     }
 
     /** The boss, once its room is open. */

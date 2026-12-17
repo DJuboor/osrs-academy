@@ -82,8 +82,7 @@ class FishingFerret(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
 
     /** [p] fishes the spot. */
     override fun use(p: Player, s: Scenery, option: String) {
-        val need = level(Skills.FISHING)
-        if (getStatLevel(p, Skills.FISHING) < need) { sendMessage(p, "You need a Fishing level of $need to catch a raw vile fish."); return }
+        if (!can(p, Skills.FISHING, "catch a raw vile fish")) return
         val feather = Supplies.byName.getValue("Feather")
         if (!inInventory(p, Supplies.byName.getValue("Fly fishing rod")) || !inInventory(p, feather)) {
             sendMessage(p, "You need a fly fishing rod and feathers to fish here."); return
@@ -96,8 +95,7 @@ class FishingFerret(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
 
     /** [p] cooks a raw vile fish on the fire. */
     fun cook(p: Player) {
-        val need = level(Skills.COOKING)
-        if (getStatLevel(p, Skills.COOKING) < need) { sendMessage(p, "You need a Cooking level of $need to cook a raw vile fish."); return }
+        if (!can(p, Skills.COOKING, "cook a raw vile fish")) return
         if (!removeItem(p, Supplies.byName.getValue("Raw vile fish"))) return
         animate(p, COOK_ANIM)
         addItemOrDrop(p, Supplies.byName.getValue("Vile fish"))
@@ -107,8 +105,7 @@ class FishingFerret(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     /** [p] throws a vile fish onto the island tile [s] stands on. */
     fun throwFish(p: Player, s: Scenery) {
         if (solved) { sendMessage(p, "I know it smells, but littering is wrong!"); return }
-        val need = level(Skills.RANGE)
-        if (getStatLevel(p, Skills.RANGE) < need) { sendMessage(p, "You need a Ranged level of $need to throw a vile fish."); return }
+        if (!can(p, Skills.RANGE, "throw a vile fish")) return
         val t = island.firstOrNull { tile(it.first, it.second) == s.location } ?: return
         val id = Supplies.byName.getValue("Vile fish")
         if (!removeItem(p, id)) return

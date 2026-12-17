@@ -4,7 +4,7 @@
 == Getting there ==
 * His room lies behind the '''boss door''', at the end of a floor. Floor 1 asks Dungeoneering level 1.
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 1 and 2 that is Icy Bones, the [[Gluttonous behemoth]] or [[Astea Frostweb]].
-* His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+* His combat level is the highest he has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
 * Once his room is open, ask the Smuggler in the start room about the boss: "Icy Bones is a slow but strong ice troll. He will use ranged attacks unless he catches you, in which case he will pummel you with his club."
 
 == Levels ==
@@ -23,6 +23,16 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 | 41 || 123 || 5
 |-
 | 56 || 168 || 6
+|-
+| 71 || 213 || 7
+|-
+| 95 || 285 || 9
+|-
+| 124 || 372 || 12
+|-
+| 154 || 462 || 14
+|-
+| 188 || 564 || 17
 |}
 
 == The fight ==

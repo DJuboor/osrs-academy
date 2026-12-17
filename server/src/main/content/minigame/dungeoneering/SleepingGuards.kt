@@ -24,6 +24,7 @@ class SleepingGuards(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
 
     inner class Guard(val npc: DungeonMonster) { var hasKey = true; var dropped = false }
 
+    override val once get() = listOf(Dg.obj(KEY))
     val guards = ArrayList<Guard>()
     var awake = false; private set
     /** The bottles' tiles (the template's trash). */

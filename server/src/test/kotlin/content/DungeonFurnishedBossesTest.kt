@@ -160,6 +160,6 @@ class DungeonFurnishedBossesTest {
             assertEquals(name, second.name)
             core.cache.def.impl.NPCDefinition.forId(id).combatLevel to second.combatLevel
         }
-        assertEquals(listOf(39 to 36, 85 to 73, 117 to 100), pairs)
+        assertEquals(listOf(39 to 36, 85 to 73, 117 to 100, 143 to 122, 172 to 148, 186 to 174, 206 to 193), pairs)
     }
 }

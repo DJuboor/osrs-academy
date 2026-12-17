@@ -89,6 +89,9 @@ abstract class PuzzleRoom(val dungeon: Dungeon, val room: Int) {
     /** [p] works one of the puzzle's locs with [option] (Puzzle.locs; a puzzle with none has nothing to work). */
     open fun use(p: Player, s: Scenery, option: String) {}
 
+    /** The objs the room gives once and cannot be solved without: one who leaves the floor with any leaves it there ([Dungeon.leave]). */
+    open val once: List<Int> get() = emptyList()
+
     /** What the room shows only as an animation or a graphic, in words, for an agent (DungeonMapView.read); null if nothing. */
     open fun seen(): Map<String, Any?>? = null
 
@@ -143,7 +146,7 @@ abstract class PuzzleRoom(val dungeon: Dungeon, val room: Int) {
     /** [p] has the room's level in [skill] to [verb]; told what is needed if not. */
     fun can(p: Player, skill: Int, verb: String): Boolean {
         val need = level(skill)
-        if (getDynLevel(p, skill) >= need) return true
+        if (maxOf(getDynLevel(p, skill), getStatLevel(p, skill)) >= need) return true
         sendMessage(p, "You need a ${Skills.SKILL_NAME[skill].lowercase()} level of $need to $verb.")
         return false
     }
@@ -170,13 +173,19 @@ abstract class PuzzleRoom(val dungeon: Dungeon, val room: Int) {
 
     private val levels = HashMap<Int, Int>()
 
+    /** The way to the boss or to a key goes through this room: its puzzle is never past the party. */
+    private val onTheWay = room in dungeon.layout.criticalPath ||
+        dungeon.layout.doors.values.any { it is Door.Key && it.keyRoom != room && room in dungeon.layout.pathTo(it.keyRoom) }
+
     /**
-     * The level a skill action of the room asks (ours: the wiki gives none): on the critical path, the party's best
-     * level less up to 10, so the way on is never shut; off it, 30 to 105.
+     * The level a skill action of the room asks (ours: the wiki gives none): on the way to the boss or a key, the party's
+     * best level less up to 10, and never over the best of those still on the floor, so the way on is never shut; off it, 30
+     * to 105 (99 in Prayer, which no potion raises).
      */
-    fun level(skill: Int): Int = levels.getOrPut(skill) {
-        if (room in dungeon.layout.criticalPath) maxOf(1, dungeon.players.maxOf { getStatLevel(it, skill) } - rnd.nextInt(11))
-        else rnd.nextInt(30, 106)
+    fun level(skill: Int): Int {
+        val best = dungeon.players.maxOfOrNull { getStatLevel(it, skill) } ?: 1
+        val asked = levels.getOrPut(skill) { if (onTheWay) maxOf(1, best - rnd.nextInt(11)) else minOf(rnd.nextInt(30, 106), if (skill == Skills.PRAYER) 99 else 105) }
+        return if (onTheWay) minOf(asked, best) else asked
     }
 
     private val xpGiven = HashMap<Int, Int>()
@@ -287,10 +296,7 @@ class FlipTilesPuzzle(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         val (x, y) = at(s) ?: return
         val imbue = option.equals("imbue", true)
         val skill = if (imbue) Skills.RUNECRAFTING else Skills.STRENGTH
-        if (getStatLevel(p, skill) < level(skill)) {
-            sendMessage(p, "You need a ${Skills.SKILL_NAME[skill]} level of ${level(skill)} to ${option.lowercase()} the tile.")
-            return
-        }
+        if (!can(p, skill, "${option.lowercase()} the tile")) return
         lock(p, 2)
         if (imbue) p.animate(Animation(IMBUE)) else {
             p.animate(Animation(Dg.seq(FORCE)))

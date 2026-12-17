@@ -21,6 +21,7 @@ class Poltergeist(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     var lit = 0; private set
     private var herbsLeft = HERBS_IN_PATCH
     lateinit var ghost: NPC
+    override val once get() = listOf(Dg.obj634(herb.obj), Dg.obj634(CONSECRATED))
 
     enum class Herb(val obj: Int, val title: String) {
         CORIANGER(19653, "Corianger"), EXPLOSEMARY(19654, "Explosemary"), PARSLAY(19655, "Parslay"),

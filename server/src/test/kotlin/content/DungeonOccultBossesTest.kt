@@ -108,7 +108,7 @@ class DungeonOccultBossesTest {
     @Test fun the_gravecreeper_follows_the_floor_from_his_lowest_step() {
         val top = Monsters.level(Int.MAX_VALUE, DungeonSettings(47, 6, DungeonSize.MEDIUM, Floors.MAX_PARTY)) * 3 / 2
         val levels = (1..top).map { core.cache.def.impl.NPCDefinition.forId(Monsters.pick("Gravecreeper", it)!!).combatLevel }.distinct()
-        assertEquals(listOf(150, 174), levels, "an Occult floor's levels, to its most ($top)")
+        assertEquals(listOf(150, 174, 209), levels, "an Occult floor's levels, to its most ($top)")
     }
 
     @Test fun the_necrolord_binds_and_raises_a_minion_a_player() = withBoss(Boss.NECROLORD, "necro") { p, _, f ->

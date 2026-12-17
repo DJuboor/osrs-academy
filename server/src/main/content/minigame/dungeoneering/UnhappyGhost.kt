@@ -20,6 +20,7 @@ class UnhappyGhost(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     override val solvedMessage = "The ghost looks happier, and you hear a click. All the doors in the room are now unlocked."
     var done = 0; private set
     lateinit var ghost: NPC
+    override val once get() = listOf(Dg.obj634(RING))
 
     override fun start() {
         DungeonDrops.place(Dg.obj634(RING), 1, tile(5, 9))

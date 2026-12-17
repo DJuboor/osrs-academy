@@ -10,7 +10,8 @@ import core.game.node.entity.skill.Skills
 /**
  * What a player is given as a floor starts, as the Complexity page has it (2010-04, 2011-08): "Armour and weapons are
  * provided (the type depends on your levels in Attack, Ranged and Magic)" at complexities 1 and 2, armour alone at 3
- * (whose players smith their weapons), neither from 4 (where they make armour too); and food by the difficulty set (main
+ * (whose players smith their weapons), neither from 4 (where they make armour too), where the start room's tables hold a
+ * few instead ([table]); and food by the difficulty set (main
  * page, 2010-09) at every one. The type is the player's strongest style by level; the gear is the first tier, the pages
  * giving none higher (no full promethium at 99 Defence). The tools a complexity's skills need come in the pack,
  * but not one the toolbelt stands in for ([beltCovers]).
@@ -70,6 +71,33 @@ object Supplies {
             .filter { it.first != "null" }.distinctBy { it.first }.toMap()
     }
 
+    /** What the start room's tables can hold: a weapon with what it shoots or casts; a piece of any style's armour. */
+    private val TABLE_WEAPONS = ResourceListeners.WEAPONS.map { listOf("${METALS[0]} $it" to 1) } + listOf(
+        listOf("${WOODS[0]} shortbow" to 1, "${METALS[0]} arrows" to 100), listOf("${WOODS[0]} longbow" to 1, "${METALS[0]} arrows" to 100),
+        listOf("${WOODS[0]} staff" to 1, "Air rune" to 100, "Mind rune" to 75))
+    private val TABLE_ARMOUR = (listOf("full helm", "platebody", "chainbody", "platelegs", "kiteshield", "gauntlets", "boots").map { "${METALS[0]} $it" } +
+        listOf("coif", "body", "chaps", "vambraces").map { "${LEATHERS[0]} $it" } +
+        listOf("hood", "robe top", "robe bottom", "gloves", "shoes").map { "${CLOTHS[0]} $it" }).map { listOf(it to 1) }
+
+    /**
+     * What lies on the start room's tables, a list a table: from complexity 3 "a small selection of weapons", from 4 "of
+     * weapons and armor" (RuneHQ's guide, 2012-02; the Rooms page, 2012-02, has the items there random). Ours: two of each for
+     * every member of the [party], of the first tier as the kit's.
+     */
+    fun table(complexity: Int, party: Int, rnd: kotlin.random.Random): List<List<Pair<String, Int>>> =
+        (if (complexity >= 3) List(2 * party) { TABLE_WEAPONS.random(rnd) } else emptyList()) + (if (complexity >= 4) List(2 * party) { TABLE_ARMOUR.random(rnd) } else emptyList())
+
+    /** Lays the start room's [table] on its tables, any table's tiles in turn. */
+    fun lay(d: Dungeon) {
+        val rnd = kotlin.random.Random(d.seed xor 0x7ab1e)
+        val base = d.map.roomBase(d.layout.start)
+        val tiles = (0 until 16).flatMap { x -> (0 until 16).map { y -> base.transform(x, y, 0) } }
+            .filter { l -> core.game.world.map.RegionManager.getObject(l.x, l.y, l.z, -1, 10)?.name == "Table" }.shuffled(rnd)
+        if (tiles.isEmpty()) return
+        for ((i, stack) in table(d.settings.complexity, d.partySize, rnd).withIndex()) for ((name, n) in stack)
+            byName[name]?.let { DungeonDrops.place(it, n, tiles[i % tiles.size]) }
+    }
+
     /** [p]'s kit for [s], as obj names and counts. */
     fun kit(p: Player, s: DungeonSettings): List<Pair<String, Int>> {
         val melee = maxOf(getStatLevel(p, Skills.ATTACK), getStatLevel(p, Skills.STRENGTH))
@@ -92,8 +120,7 @@ object Supplies {
             }
         }
         kit += "Heim crab" to (2 + 2 * s.difficulty)
-        val tools = (if (s.complexity >= 2) listOf("Novite hatchet", "Tinderbox") else emptyList()) +
-            (if (s.complexity >= 3) listOf("Novite pickaxe", "Hammer") else emptyList())
+        val tools = TOOLS.take(when (s.complexity) { 1 -> 0; 2 -> 2; else -> 4 })
         kit += tools.filter { t -> byName[t]?.let { !beltCovers(p, it) } ?: true }.map { it to 1 }
         return kit
     }
@@ -119,11 +146,13 @@ object Supplies {
         return belt.any { (SkillingTool.forId(it)?.level ?: 0) >= level && Toolbelt.holds(p, it) }
     }
 
-    /** Gives [p] the kit, worn where it can be. */
+    private val TOOLS = listOf("Novite hatchet", "Tinderbox", "Novite pickaxe", "Hammer")
+
+    /** Gives [p] the kit, its armour and weapon worn; a pickaxe in the weapon's place is no weapon. */
     fun give(p: Player, s: DungeonSettings) {
         for ((name, n) in kit(p, s)) {
             val id = byName[name] ?: continue
-            if (n == 1 && equipSlot(id) != null) equip(p, id) else addItemOrDrop(p, id, n)
+            if (n == 1 && name !in TOOLS && equipSlot(id) != null) equip(p, id) else addItemOrDrop(p, id, n)
         }
     }
 
