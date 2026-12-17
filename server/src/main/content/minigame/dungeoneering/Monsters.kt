@@ -26,6 +26,8 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         setAggressive(true)
         aggressiveHandler = core.game.node.entity.npc.agg.AggressiveHandler(this, object : core.game.node.entity.npc.agg.AggressiveBehavior() {
             override fun ignoreCombatLevelDifference() = true
+            // the engine picks whom to attack here, not by the monster's own rule: a thrower beside a door hit the next room
+            override fun canSelectTarget(entity: Entity, target: Entity) = this@DungeonMonster.canSelectTarget(target) && super.canSelectTarget(entity, target)
         }).also { it.isAllowTolerance = false; it.radius = 5 }
         isWalks = true
         setWalkRadius(5)

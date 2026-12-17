@@ -228,8 +228,10 @@ class DungeonTest {
         m.init()
         assertFalse(m.isAttackable(p, core.game.node.entity.combat.CombatStyle.MELEE, false), "not from the start room")
         assertFalse(m.canSelectTarget(p))
+        assertFalse(m.aggressiveHandler.behavior.canSelectTarget(m, p), "nor does its aggression pick a player beyond a door")
         p.properties.teleportLocation = d.map.tile(room, 8, 8); TestUtils.advanceTicks(1, false)
         assertTrue(m.canSelectTarget(p), "in its room it does")
+        assertTrue(m.aggressiveHandler.behavior.canSelectTarget(m, p))
         m.clear()
         // a world restart mid-floor left the floor's book open outside
         assertEquals(core.game.node.entity.player.link.SpellBookManager.SpellBook.DUNGEONEERING.interfaceId, p.spellBookManager.spellBook)
