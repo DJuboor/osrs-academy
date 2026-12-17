@@ -16,8 +16,8 @@ ME = "<@777>"
 FACTS = "levels: Fishing 12, Cooking 9\ngold: 1,250"
 
 
-def heard(kind="question", answer="", request="", big=False):
-    return {"kind": kind, "answer": answer, "request": request, "big": big}
+def heard(kind="question", answer="", request="", big=False, for_me="yes"):
+    return {"kind": kind, "answer": answer, "request": request, "big": big, "for_me": for_me}
 
 
 class Clock:
@@ -91,6 +91,13 @@ def test_people_talking_to_each_other_are_left_alone(tmp_path, voice):  # noqa: 
     assert not client.wrote  # not even read
     ask(crowd, api, "nice weather", who=4)
     assert len(client.wrote) == 1 and api.said() == []
+
+
+def test_unsure_whether_it_is_meant_it_says_nothing(tmp_path, voice):  # noqa: F811
+    crowd, api, client, _ = talker(tmp_path, voice, heard("both", "On it.", "go fishing", for_me="unsure"))
+    assert ask(crowd, api, "someone should go fishing") == [] and client.wrote
+    assert crowd.state.d["queue"] == [] and not api.marks
+    assert ask(crowd, api, f"{ME} go fishing", who=2) == ["On it."]  # named, there is nothing to be unsure of
 
 
 def test_a_reply_to_it_is_to_it_and_old_commands_work(tmp_path, voice):  # noqa: F811

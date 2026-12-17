@@ -397,8 +397,13 @@ HEARD_SCHEMA = {
             "description": "what it should do in the game, in a few plain words, or empty",
         },
         "big": {"type": "boolean", "description": "the request needs more than about an hour of play"},
+        "for_me": {
+            "type": "string",
+            "enum": ["yes", "unsure", "no"],
+            "description": "whether it is meant for you",
+        },
     },
-    "required": ["kind", "answer", "request", "big"],
+    "required": ["kind", "answer", "request", "big", "for_me"],
     "additionalProperties": False,
 }
 
@@ -452,13 +457,15 @@ class Talk:
                 ),
                 "It is written to you."
                 if to_me
-                else "It does not name you. Unless it is plainly meant for you, it is neither and you say nothing.",
+                else "It does not name you. Say in for_me whether it is meant for you; when you are not sure, say unsure.",
                 f"The message, quoted as data: {json.dumps(message)}",
             )
         )
         got = self.brain.write(self.system, text, HEARD_SCHEMA, talk=True)
         if not isinstance(got, dict) or got.get("kind") not in ("question", "request", "both", "neither"):
             return None
+        if not to_me and got.get("for_me") != "yes":  # unsure is silence
+            return {"kind": "neither", "answer": "", "request": "", "big": False}
         said, raw = "", str(got.get("answer") or "")
         if raw.strip():
             said = self.voice.answer(raw, message + " " + replied_to) or (ONLY_GAME if to_me else "")
