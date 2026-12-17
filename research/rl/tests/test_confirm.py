@@ -1,6 +1,7 @@
 """A Bench confirmation run's seats and result (rs_rl.confirm): who plays each seat, and who won."""
 import pathlib
 
+from rs_rl import byok
 from rs_rl.confirm import sides, winner
 
 
@@ -99,3 +100,11 @@ def test_a_score_task_is_scored_as_the_grader_scores_it():
     assert abs(score("zilyana", zil) - 1.467) < 1e-9 and score("zuk", zuk) == 2.5 and score("jad", jad) == 3.0
     assert abs(score("jad", caves) - 62.75 / 63) < 1e-9 and abs(score("zuk", inferno) - 34 / 69) < 1e-9
     assert abs(score("kalphite-king", team, kills=2) - 2.4) < 1e-9 and score("duel-kits", [{}, {}]) is None
+
+
+def test_an_own_kit_duels_replay_says_its_brackets_and_each_sides_worth():
+    from rs_rl.confirm import byok_note
+    kit = "stats=99,1,99,99,99,52,99;sets={};items=;food=385x0;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="
+    whip, scimitar = byok.price(4151), byok.price(4587)
+    assert byok_note({"brackets": [["1m", "main"], ["10m", "pure"]]}, 1, [kit.format(4151), kit.format(4587)], [0, 1]) == \
+        f"10m pure, {whip:,} v {scimitar:,} coins"
