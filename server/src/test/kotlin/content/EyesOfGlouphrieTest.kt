@@ -7,6 +7,8 @@ import core.api.inInventory
 import core.api.startQuest
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
+import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.entity.skill.Skills
@@ -148,6 +150,21 @@ class EyesOfGlouphrieTest {
             val clicks = OaknockMachine.puzzleClicks(p)!!
             assertTrue(clicks.any { it["object"] == "Oaknock's exchanger" && it["option"] == "Use" }, "$clicks")
             assertEquals(OaknockMachine.EX_OPERATE, clicks.last()["component"], "$clicks")
+        }
+    }
+
+    @Test
+    fun a_spy_can_be_attacked_once_it_shows_its_true_form() {
+        // the spawned NPC only stands for its two forms, and has no options of its own: the form the player sees says
+        TestUtils.getMockPlayer("eyes-attack").use { p ->
+            val spy = NPC.create(EyesOfGlouphrie.CREATURES[0], EyesOfGlouphrie.CREATURE_TILES[0])
+            try {
+                spy.init()
+                stage(p, EyesOfGlouphrie.STARTED); EyesOfGlouphrie.refresh(p)
+                assertFalse(spy.isAttackable(p, CombatStyle.MELEE, false), "a cute creature")
+                stage(p, EyesOfGlouphrie.TOLD_KING); EyesOfGlouphrie.refresh(p)
+                assertTrue(spy.isAttackable(p, CombatStyle.MELEE, false), "an evil creature")
+            } finally { spy.clear() }
         }
     }
 
