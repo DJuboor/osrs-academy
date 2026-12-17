@@ -1,5 +1,6 @@
 package content
 
+import MockSession
 import TestUtils
 import core.api.asItem
 import core.api.setAttribute
@@ -169,6 +170,24 @@ class DeathTests {
             Assertions.assertFalse(kept.toString().contains("\"id\":1351"), "the store: $kept")
             grave.collapse()
             Assertions.assertEquals(listOf(Items.BRONZE_2H_SWORD_1307), lying())
+            GroundItemManager.getItems().filter { it.droppedBy(p) }.forEach { GroundItemManager.destroy(it) }
+        }
+    }
+
+    /** A grave's fall takes its items off the ground and puts them back: its owner's client is told of both. */
+    @Test fun aFallenGravesItemsStayInItsOwnersSight() {
+        TestUtils.getMockPlayer("gravesight").use { p ->
+            val at = Location.create(3222, 3218, 0)
+            p.location = at
+            val grave = GraveController.produceGrave(GraveType.MEM_PLAQUE)
+            grave.initialize(p, at, arrayOf(Items.BRONZE_2H_SWORD_1307.asItem()))
+            TestUtils.advanceTicks(1, false) // what is sent goes out as the tick ends
+            (p.session as MockSession).clear()
+            grave.collapse()
+            TestUtils.advanceTicks(1, false)
+            // the bytes that draw it (ConstructGroundItem: 33, then the id, low byte first)
+            val bytes = listOf(33, Items.BRONZE_2H_SWORD_1307 and 0xff, Items.BRONZE_2H_SWORD_1307 shr 8).map { it.toByte() }
+            Assertions.assertEquals(1, (p.session as MockSession).receivedPackets.sumOf { it.payload.toList().windowed(3).count { w -> w == bytes } })
             GroundItemManager.getItems().filter { it.droppedBy(p) }.forEach { GroundItemManager.destroy(it) }
         }
     }

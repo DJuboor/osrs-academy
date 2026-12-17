@@ -68,6 +68,7 @@ public class GroundItem extends Item {
 
 	public GroundItem(Item item, Location location, int playerUid, int ticks) {
 		this(item, location);
+		this.dropper = core.game.world.repository.Repository.getPlayerByUid(playerUid); // academy: in the world, he is told of it (RegionChunk.add): a fallen grave's items left his sight
 		this.dropperUid = playerUid;
 		this.decayTime = ticks;
 	}
