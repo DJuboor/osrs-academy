@@ -1678,10 +1678,19 @@ fn front(g: &Ground, t: usize, k: usize) -> Loc {
     open_of(g, &a.fronts[t][k]).unwrap_or(a.stairs[t][k].at)
 }
 /// Where the stair lands now (climbLadder): its other end's first open candidate, or none (the climb leads nowhere); a
-/// special ladder's fixed landing as it is.
+/// special ladder's fixed landing, or a tile beside it ([beside]).
 fn landing(g: &Ground, t: usize, k: usize) -> Option<Loc> {
     let a = arena();
-    if a.lands[t][k].is_empty() { Some(a.stairs[t][k].dest) } else { open_of(g, &a.lands[t][k]) }
+    if a.lands[t][k].is_empty() { Some(beside(g, a.stairs[t][k].dest)) } else { open_of(g, &a.lands[t][k]) }
+}
+/// ClimbActionHandler.landing: the tile itself, or where it is blocked (a standard dropped on it, a barricade) the first
+/// open one beside it, north, east, south, west; with none the tile.
+fn beside(g: &Ground, to: Loc) -> Loc {
+    if permitted(g, to) {
+        return to;
+    }
+    let sides = [(0, 1, 0x12c0120), (1, 0, 0x12c0180), (0, -1, 0x12c0102), (-1, 0, 0x12c0108)].map(|(dx, dy, way)| ((to.0 + dx, to.1 + dy, to.2), way));
+    open_of(g, &sides).unwrap_or(to)
 }
 fn open_of(g: &Ground, candidates: &[(Loc, i32)]) -> Option<Loc> {
     candidates.iter().find(|&&(l, mask)| { let (x, y) = kernel(l); permitted(g, l) && g.clip(x, y) & mask == 0 }).map(|c| c.0)
