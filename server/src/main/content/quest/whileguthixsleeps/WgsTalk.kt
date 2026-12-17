@@ -67,7 +67,7 @@ object WgsTalk : WgsHooks {
             W.HUNTING_EXPERT -> when {
                 s !in Q.FIND_MOVARIO..Q.TRACK_MOVARIO -> return false
                 inInventory(player, W.UNCONSCIOUS_BROAV) -> "$MON/Talking to the hunting expert with a broav"
-                once(player, "expert") -> "$MON/Talking to the hunting expert"
+                Q.flag(player, "expert") == 0 -> "$MON/Talking to the hunting expert"
                 else -> "$MON/Talking to the hunting expert/Talking to the hunting expert again"
             }
             W.BARMAN -> if (s == Q.FIND_MOVARIO || s == Q.GET_BROAV) "$MON/Talking to the Khazard Barman" else return false
@@ -75,7 +75,7 @@ object WgsTalk : WgsHooks {
                 s != Q.ENRICHED_SEED -> return false
                 inInventory(player, W.ENRICHED_SEED) -> "$SER/Talking to Betty after taking the enriched seed"
                 Q.flag(player, "seed-enriched") != 0 -> "$SER/Talking to Betty after creating the enriched seed"
-                once(player, "betty") -> "$SER/Talking to Betty"
+                Q.flag(player, "seed-on-counter") == 0 -> "$SER/Talking to Betty"
                 else -> "$SER/Talking to Betty/Talking to Betty again"
             }
             W.TURAEL -> recruit(player, "turael", "$R1/Talking to Turael", s, Q.RECRUIT_ONE) ?: return false
@@ -174,7 +174,7 @@ object WgsTalk : WgsHooks {
         Q.PLANT_TELEORB -> "$SPY/Talking to $who after receiving the teleorb"
         Q.SERUM_BROKE -> if (Q.flag(p, "cutscene-serum") == 0) "$SPY/Talking to the group after planting a teleorb"
             else "$SPY/Talking to $who after the truth serum breaks"
-        Q.ENRICHED_SEED -> if (who == "Thaerisk") "$SPY/Talking to Thaerisk after the truth serum breaks" else "$SPY/Talking to $who after the truth serum breaks"
+        Q.ENRICHED_SEED -> if (who == "Thaerisk" && inInventory(p, W.ENRICHED_SEED)) "$SER/Talking to Thaerisk with the enriched seed" else "$SPY/Talking to $who after the truth serum breaks"
         Q.PLANT_SEED -> if (who == "Thaerisk") (if (inInventory(p, W.ENRICHED_SEED)) "$SER/Talking to Thaerisk with the enriched seed" else "$SER/Talking to Thaerisk after planting the enriched seed") else null
         Q.RECRUIT_ONE -> when (who) {
             "Idria" -> if (recruitedOne(p)) "$USE/Talking to Idria after recruiting the first set of heroes" else "$R1/Talking to Idria after planting the seed"
@@ -202,9 +202,9 @@ object WgsTalk : WgsHooks {
         }
         Q.BRIEFING, Q.CHARGE_TILE, Q.CATACOMBS -> if (s == Q.BRIEFING && who == "Akrisae") "$R2/Talking to the Akrisae after all the heroes are assembled"
             else "$R2/Talking to the Akrisae after all the heroes are assembled/Talking to $who again"
-        Q.SUROK_CAUGHT -> if (Q.flag(p, "squall-report") == 0) "$SQ/After to the group after planting the teleorb on Surok" else "$SQ/Talking to $who again"
+        Q.SUROK_CAUGHT -> "$SQ/After to the group after planting the teleorb on Surok"
         Q.SQUALL_DISGUISE -> "$SQ/Talking to $who again"
-        Q.AFTER_TEMPLE -> if (Q.flag(p, "chasm-group") == 0) "$CH/Talking to the group" else "$CH/Talking to $who"
+        Q.AFTER_TEMPLE -> "$CH/Talking to the group"
         Q.FIND_ENTRANCE -> "$CH/Talking to $who"
         Q.INTO_CHASM, Q.CHASM_PUZZLE, Q.TEMPLE, Q.BALANCE -> "$CH/Talking to $who after entering the chasm"
         Q.STONE_OF_JAS -> if (who == "Idria") "RS:The mysterious stone/After defeating the Balance Elemental and searching the mysterious stone/Talking to Idria at this point, after touching the Stone of Jas but interrupting the above conversation" else "$CH/Talking to $who after entering the chasm"
@@ -348,7 +348,7 @@ object WgsTalk : WgsHooks {
             // Khazard
             text.startsWith("You give 500 coins") -> removeItem(p, Item(W.COINS, 500))
             text.startsWith("The launderer gives you a dirty shirt") -> { addItemOrDrop(p, W.DIRTY_LAUNDRY); Q.setFlag(p, "laundry"); Q.setStage(p, Q.GET_BROAV) }
-            text.startsWith("The hunter expert hands you some fungus") -> addItemOrDrop(p, W.MORT_MYRE_FUNGUS)
+            text.startsWith("The hunter expert hands you some fungus") -> { addItemOrDrop(p, W.MORT_MYRE_FUNGUS); Q.setFlag(p, "expert") }
             text.startsWith("Some time passes") -> if (removeItem(p, W.UNCONSCIOUS_BROAV)) { addItemOrDrop(p, W.BROAV); Q.setStage(p, Q.TRACK_MOVARIO) }
             // Taverley with the notes
             text.startsWith("You show the research notes to Thaerisk") -> Q.setStage(p, Q.NOTES_TO_THAERISK)
@@ -380,10 +380,8 @@ object WgsTalk : WgsHooks {
             text.startsWith("Silif gives you some Dark Squall robes") || text.startsWith("You search the wardrobe and find some Dark Squall robes") -> {
                 for (id in intArrayOf(W.SQUALL_HAT, W.SQUALL_TOP, W.SQUALL_BOTTOM)) if (!inInventory(p, id) && !inEquipment(p, id)) addItemOrDrop(p, id)
             }
-            text == "The player is teleported back." -> Q.setFlag(p, "squall-report")
             key(dialogue).endsWith("Lucien's wrath") && text.startsWith("The cutscene ends") -> Q.setStage(p, Q.AFTER_TEMPLE)
             // the chasm onward
-            key(dialogue) == "$CH/Talking to the group" -> Q.setFlag(p, "chasm-group")
             text == "Congratulations! Quest complete!" -> dialogue.after = { WgsFinish.complete(p) }
             text.startsWith("Idria hands over a lump of twisted metal") -> {}
             text.startsWith("The player is teleported back to the White Knights' Castle") -> { Q.setStage(p, Q.RETURN_IDRIA); dialogue.after = { teleport(p, W.CASTLE_GROUP) } }
@@ -415,7 +413,12 @@ object WgsTalk : WgsHooks {
             key == "$SER/Talking to Thaerisk with the enriched seed" -> Q.setStage(player, Q.PLANT_SEED)
             key == "$R1/Talking to Idria after planting the seed" -> {}
             key == "$USE/Talking to Idria after recruiting the first set of heroes" && s == Q.RECRUIT_ONE -> Q.setStage(player, Q.HARVEST)
-            key == "$USE/Talking to Thaerisk with the herb" -> if (removeItem(player, W.ENRICHED_SNAPDRAGON)) { addItemOrDrop(player, W.TRUTH_SERUM); Q.setStage(player, Q.MAKE_SERUM) }
+            key == "$USE/Talking to Thaerisk with the herb" -> { // the herb stays with the player, who adds it to the serum
+                addItemOrDrop(player, W.TRUTH_SERUM); Q.setStage(player, Q.MAKE_SERUM)
+            }
+            key == "$USE/Talking to Thaerisk after receiving the truth serum" -> if (!inInventory(player, W.TRUTH_SERUM)) {
+                addItemOrDrop(player, W.TRUTH_SERUM); sendItemDialogue(player, W.TRUTH_SERUM, "Thaerisk gives you some truth serum.")
+            }
             key.endsWith("again after sketching the suspect") -> {}
             key == "$R2/Talking to the group after talking to the spy" -> { removeItem(player, W.SKETCH); Q.setStage(player, Q.RECRUIT_TWO) }
             key == "$R2/Talking to the Akrisae after all the heroes are assembled" && s == Q.RECRUIT_TWO -> Q.setStage(player, Q.BRIEFING)

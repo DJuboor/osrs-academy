@@ -309,6 +309,59 @@ class WhileGuthixSleepsTest {
     }
 
     @Test
+    fun the_castles_talks_lead_from_the_enriched_seed_to_the_fortress_and_on_to_the_chasm() {
+        TestUtils.getMockPlayer("wgs-castle").use { p ->
+            for (skill in intArrayOf(core.game.node.entity.skill.Skills.FARMING, core.game.node.entity.skill.Skills.HERBLORE)) p.skills.setStaticLevel(skill, 99)
+            fun ask(id: Int, option: Int = 1, until: () -> Boolean = { false }) {
+                assertTrue(WgsTalk.answer(p, core.game.node.entity.npc.NPC(id)), "$id answers at ${Q.stage(p)}")
+                var lines = 0
+                while (p.dialogueInterpreter.dialogue != null && !until() && lines++ < 120) p.dialogueInterpreter.handle(0, option + 1)
+            }
+            stage(p, Q.ENRICHED_SEED)
+            p.inventory.add(Item(W.ENRICHED_SEED))
+            ask(W.THAERISK_CASTLE) { Q.stage(p) == Q.PLANT_SEED }
+            WgsCastle.plant(p)
+            for (who in listOf("turael", "mazchna", "duradel", "cyrisus")) Q.setFlag(p, "recruit-$who")
+            ask(W.IDRIA_CASTLE) { Q.stage(p) == Q.HARVEST }
+            WgsCastle.harvest(p)
+            ask(W.THAERISK_CASTLE) { Q.stage(p) == Q.MAKE_SERUM }
+            WgsCastle.mixSerum(p)
+            assertTrue(p.inventory.containsAtLeastOneItem(W.SUPER_SERUM), "the herb went into the serum, not to Thaerisk")
+            WgsCastle.serumOnSpy(p)
+            p.location = W.CELL_INSIDE
+            p.inventory.add(Item(W.CHARCOAL), Item(W.PAPYRUS))
+            WgsCastle.sketch(p)
+            ask(W.IDRIA_CASTLE) { Q.stage(p) == Q.RECRUIT_TWO }
+            for (who in listOf("ghommal", "harrallak", "sloane")) Q.setFlag(p, "recruit-$who")
+            ask(W.AKRISAE) { Q.stage(p) == Q.BRIEFING }
+            ask(W.AKRISAE) { Q.stage(p) == Q.CHARGE_TILE }
+            assertEquals(Q.CHARGE_TILE, Q.stage(p))
+            for ((from, to) in listOf(Q.SUROK_CAUGHT to Q.SQUALL_DISGUISE, Q.AFTER_TEMPLE to Q.FIND_ENTRANCE)) {
+                stage(p, from)
+                var heard = 0
+                ask(W.AKRISAE) { heard++ > 6 } // walks off halfway
+                p.dialogueInterpreter.close()
+                ask(W.AKRISAE) { Q.stage(p) == to }
+                assertEquals(to, Q.stage(p), "asked again after walking off at $from")
+            }
+        }
+    }
+
+    @Test
+    fun betty_takes_the_seed_from_a_player_who_first_walked_off_from_her() {
+        TestUtils.getMockPlayer("wgs-betty").use { p ->
+            stage(p, Q.ENRICHED_SEED)
+            val betty = core.game.node.entity.npc.NPC(W.BETTY)
+            assertTrue(WgsTalk.answer(p, betty))
+            p.dialogueInterpreter.close()
+            p.inventory.add(Item(W.SNAPDRAGON_SEED))
+            WgsTalk.answer(p, betty)
+            repeat(20) { if (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 3) } // her second option
+            assertEquals(1, Q.flag(p, "seed-on-counter"))
+        }
+    }
+
+    @Test
     fun the_chest_in_movarios_bed_is_searched_where_the_bed_stands() {
         TestUtils.getMockPlayer("wgs-bed").use { p ->
             stage(p, Q.BEDROOM)
