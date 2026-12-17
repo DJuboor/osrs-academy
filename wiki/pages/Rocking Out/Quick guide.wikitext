@@ -64,6 +64,12 @@
         "item": "Pirate leggings",
         "id": 7116,
         "worn": true
+      },
+      {
+        "item": "Ecto-token",
+        "id": 4278,
+        "count": 10,
+        "note": "two for each time through Port Phasmatys' energy barrier; the prison takes what you carry, so keep the rest in the bank"
       }
     ]
   },
