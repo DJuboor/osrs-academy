@@ -214,6 +214,7 @@ public final class InterfaceManager {
 			if (opened != null && (!opened.getDefinition().isWalkable() || opened.getId() == 14)) {
 				PacketRepository.send(CloseInterface.class, new InterfaceContext(player, opened.getDefinition().getWindowPaneId(isResizable()), opened.getDefinition().getChildId(isResizable()), opened.getId(), opened.getDefinition().isWalkable()));
 				player.dispatch(new InterfaceCloseEvent(opened));
+				if (overlay != null && covered(overlay)) overlay.open(player);
 			}
 			opened = null;
 		}
@@ -246,6 +247,9 @@ public final class InterfaceManager {
 			if (component.getId() == DEFAULT_CHATBOX) {
 				return true;
 			}
+			if (covered(component) && component.getId() != opened.getId()) {
+				return true;
+			}
 			if (component.getDefinition().getType() == InterfaceType.TAB) {
 				PacketRepository.send(CloseInterface.class, new InterfaceContext(player, component.getDefinition().getWindowPaneId(isResizable()), component.getDefinition().getChildId(isResizable()) + component.getDefinition().getTabIndex(), component.getId(), component.getDefinition().isWalkable()));
 				return true;
@@ -254,6 +258,16 @@ public final class InterfaceManager {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * academy: whether the main window has the overlay [c]'s place on the screen, as in the fixed frame some overlays share
+	 * it: the window stays, the overlay comes back as it closes. Opened or closed all the same, the overlay took the window off
+	 * the screen (Barbarian Assault's tally, as the wave's timer went).
+	 */
+	private boolean covered(Component c) {
+		return opened != null && c.getDefinition().getWindowPaneId(isResizable()) == opened.getDefinition().getWindowPaneId(isResizable())
+			&& c.getDefinition().getChildId(isResizable()) == opened.getDefinition().getChildId(isResizable());
 	}
 
 	/**
@@ -612,10 +626,10 @@ public final class InterfaceManager {
 			overlay.getDefinition().setWalkable(true);
 		}
 		// academy: the new overlay covers the old only in the same place on the screen: from another the client is told to take it off, or it stays until the logout
-		if (before != null && before.getDefinition().getChildId(isResizable()) != overlay.getDefinition().getChildId(isResizable())) {
+		if (before != null && !covered(before) && before.getDefinition().getChildId(isResizable()) != overlay.getDefinition().getChildId(isResizable())) {
 			PacketRepository.send(CloseInterface.class, new InterfaceContext(player, before.getDefinition().getWindowPaneId(isResizable()), before.getDefinition().getChildId(isResizable()), before.getId(), before.getDefinition().isWalkable()));
 		}
-		overlay.open(player);
+		if (!covered(overlay)) overlay.open(player);
 		if (component.getId() == Components.FADE_FROM_BLACK_170) {
 			// academy: the fade back in plays once and leaves nothing on screen, so it is closed once played; kept, it
 			// showed as the open overlay for the rest of the session
