@@ -92,4 +92,11 @@ class DungeonPlayTest {
         assertTrue(hydras.size > 5)
         for ((id, _) in hydras) assertEquals(0, NPCDefinition.forId(id).getConfiguration<Int>(core.game.system.config.NPCConfigParser.PROJECTILE_HEIGHT, 42), "hydra $id")
     }
+
+    @Test fun the_floors_tools_go_in_the_pack() = with("tools", DungeonSettings(1, 3, DungeonSize.SMALL, 1)) { (p), _ ->
+        val pick = Supplies.byName.getValue("Novite pickaxe")
+        assertFalse(inEquipment(p, pick), "a pickaxe in hand for a weapon")
+        assertTrue(p.inventory.contains(pick, 1), "it is in the pack")
+        assertTrue(inEquipment(p, Supplies.byName.getValue("Novite platebody")), "the armour is worn")
+    }
 }

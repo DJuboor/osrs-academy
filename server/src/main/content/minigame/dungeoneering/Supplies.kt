@@ -89,8 +89,7 @@ object Supplies {
             }
         }
         kit += "Heim crab" to (2 + 2 * s.difficulty)
-        val tools = (if (s.complexity >= 2) listOf("Novite hatchet", "Tinderbox") else emptyList()) +
-            (if (s.complexity >= 3) listOf("Novite pickaxe", "Hammer") else emptyList())
+        val tools = TOOLS.take(when (s.complexity) { 1 -> 0; 2 -> 2; else -> 4 })
         kit += tools.filter { t -> byName[t]?.let { !beltCovers(p, it) } ?: true }.map { it to 1 }
         return kit
     }
@@ -116,11 +115,13 @@ object Supplies {
         return belt.any { (SkillingTool.forId(it)?.level ?: 0) >= level && Toolbelt.holds(p, it) }
     }
 
-    /** Gives [p] the kit, worn where it can be. */
+    private val TOOLS = listOf("Novite hatchet", "Tinderbox", "Novite pickaxe", "Hammer")
+
+    /** Gives [p] the kit, its armour and weapon worn; a pickaxe in the weapon's place is no weapon. */
     fun give(p: Player, s: DungeonSettings) {
         for ((name, n) in kit(p, s)) {
             val id = byName[name] ?: continue
-            if (n == 1 && equipSlot(id) != null) equip(p, id) else addItemOrDrop(p, id, n)
+            if (n == 1 && name !in TOOLS && equipSlot(id) != null) equip(p, id) else addItemOrDrop(p, id, n)
         }
     }
 
