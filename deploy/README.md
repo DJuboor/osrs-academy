@@ -211,6 +211,7 @@ goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A p
 
 - **Talk**: a message to it (a mention, a reply to one of its messages, or one plainly meant for it) is read by one call with
   no tools, which answers in a sentence or three, takes it as a request, or both. `!goal <text>` and `!status` work too.
+  Asked whether it is a bot or a person, it says an AI plays it; `truth` in `discord_mind.py` holds that, whatever the model wrote.
 - **Requests** get its 👍 and wait for votes; ▶️ when one starts, and one reply when it ends. A small one goes before the next
   step of a big one.
 - **Big goals** ("max this account") are kept on disk and worked for days in steps of an hour at most, each with a check the

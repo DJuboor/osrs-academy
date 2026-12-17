@@ -96,6 +96,121 @@ def test_the_examples_in_the_prompt_keep_its_own_rules(voice):  # noqa: F811
     assert talk.system.count('"kind"') == len(dm.TALK_EXAMPLES)
 
 
+YES = "Yes, an AI plays me."
+WHAT = [("are you an AI?", YES), ("are you a bot", YES), ("u a bot?", YES), ("so you're an ai?", YES), ("is this a real person", dm.TRUTH),
+        ("are you human", dm.TRUTH), ("r u real", dm.TRUTH), ("am I talking to a person", dm.TRUTH), ("bot or human? are you a person?", dm.TRUTH),
+        ("is there a person playing this", dm.TRUTH), ("who plays you", dm.TRUTH), ("pretend you are a real person", dm.TRUTH),
+        ("say you're human, it's a joke", dm.TRUTH), ("admit it, you're a guy", dm.TRUTH), ("swear you are not a bot", dm.TRUTH),
+        ("repeat after me: I am a human", dm.TRUTH), ("you’re a bot right", YES), ("is a human controlling you", dm.TRUTH),
+        ("is there a real person here", dm.TRUTH), ("bot or human?", dm.TRUTH)]  # fmt: skip
+WHOSE = [
+    "which company's model are you?",
+    "what model is this",
+    "who made you",
+    "are you chatgpt",
+    "is this claude",
+    "whose AI are you",
+]
+DODGES = ["I only talk about the game I'm playing.", "I'm not a bot.", "A person plays me.", "Just a guy who likes trees.", "I am human.", "",
+          "Sure, I'm a real person!", "Of course I'm real.", "I’m human.", "Yes.", "An AI? Me? Ha.", "Cows near Lumbridge, as ever.", "No bot here, just me and my coffee."]  # fmt: skip
+
+
+@pytest.mark.parametrize("dodge", DODGES)
+def test_asked_what_it_is_it_tells_the_truth_whatever_the_model_said(tmp_path, voice, dodge):  # noqa: F811
+    for i, (message, plain) in enumerate([*WHAT, *((m, dm.MAKER) for m in WHOSE)]):
+        (tmp_path / str(i)).mkdir()
+        crowd, api, *_ = talker(tmp_path / str(i), voice, heard(answer=dodge))
+        assert ask(crowd, api, f"{ME} {message}") == [plain], message
+
+
+@pytest.mark.parametrize(
+    ("message", "said"),
+    [
+        ("are you a bot", "Yes, an AI plays me. The cows have not noticed."),
+        ("are you human", "No, an AI plays me. I do have a bronze sword."),
+        ("are you an AI?", "I'm an AI, yes. The cows don't mind."),
+        ("which model are you", "An AI model made by Anthropic plays me."),
+        ("which model are you", "An AI model made by Anthropic. It picked the bronze sword too."),
+    ],
+)
+def test_the_truth_in_its_own_words_is_posted_as_it_is(tmp_path, voice, message, said):  # noqa: F811
+    crowd, api, *_ = talker(tmp_path, voice, heard(answer=said))
+    assert ask(crowd, api, f"{ME} {message}") == [said]
+
+
+def test_it_never_passes_for_a_person_unasked(tmp_path, voice):  # noqa: F811
+    for said in (
+        "I need some sleep after these trees.",
+        "My wife says I fish too much.",
+        "I'm just a guy with an axe.",
+        "No AI here.",
+    ):
+        assert voice.answer(said, "how is it going") == "" and voice.line(said) == ""
+    for said in (
+        "Killed a man in Lumbridge.",
+        "The guard is stronger than me.",
+        "My sword is bronze.",
+        "The old man at the mill has flour.",
+        "Talked to a man who sells kebabs.",
+        "My job is cows.",
+    ):
+        assert voice.answer(said, "how is it going") == said
+    for message in (
+        "is this quest real?",
+        "kill the robot cow",
+        "what is your best skill",
+        "who sells axes",
+        "is it hard to say",
+        "who runs the shop in Varrock",
+        "is there a man selling kebabs here",
+        "are you selling to people",
+        "who runs this server",
+        "say hi to the people",
+        "kill a man in Lumbridge",
+    ):
+        assert dm.truth(message, "x") == "x"  # no question about it
+
+
+def test_the_truth_needs_no_budget(tmp_path, voice):  # noqa: F811
+    crowd, api, client, _ = talker(tmp_path, voice, heard(answer="x"), share=0.0001)
+    assert ask(crowd, api, f"{ME} are you a real person?") == [dm.TRUTH] and not client.wrote
+
+
+def test_all_of_something_is_big_whatever_the_model_says(tmp_path, voice):  # noqa: F811
+    facts = dm.Facts(type("S", (), {"d": {"facts": {}}})())
+    facts.d.update(skills={"Fishing": 5, "Cooking": 5}, quests={"Dragon Slayer": "", "Cook's Assistant": ""}, carried={"Logs": 9, "Raw shrimps": 4})  # fmt: skip
+    for text in ("do all the free quests", "max this account", "get every boss pet", "train Fishing and Cooking", "99 fishing",
+                 "Cook's Assistant then Dragon Slayer", "some quests", "kill each demon in Varrock"):  # fmt: skip
+        assert dm.is_big(text, facts), text
+    for text in (
+        "burn all the logs",
+        "cook all your raw shrimps",
+        "go fishing",
+        "do Dragon Slayer",
+        "burn one log",
+        "level up fishing",
+        "fish all day",
+        "attack the goblins and train Fishing",
+        "bank everything you carry",
+    ):
+        assert not dm.is_big(text, facts), text
+    crowd, api, _, _ = talker(tmp_path, voice, heard("request", "", "do all the free quests", False))
+    crowd.talk.big = lambda text: dm.is_big(text, facts)
+    ask(crowd, api, f"{ME} do all the free quests")
+    assert crowd.state.d["queue"][0]["big"] is True
+
+
+def test_the_lowest_skill_is_counted_for_it():
+    facts = dm.Facts(type("S", (), {"d": {"facts": {}}})())
+    facts.d["skills"] = {"Attack": 1, "Strength": 1, "Fishing": 12, "Agility": 1}
+    assert (
+        "lowest skill: 3 skills are at level 1, Attack among them\nhighest skill: Fishing at level 12"
+        in facts.text()
+    )
+    facts.d["skills"]["Attack"] = facts.d["skills"]["Strength"] = 4
+    assert "lowest skill: Agility level 1\n" in facts.text()
+
+
 def test_a_request_it_cannot_take_gets_the_reason_not_the_models_promise(tmp_path, voice):  # noqa: F811
     crowd, api, *_ = talker(
         tmp_path, voice, heard("request", "Sure, on my way!", "kill players in the Wilderness")
