@@ -49,12 +49,12 @@ class Bot:
 - `jad`: the whole Fight Cave, wave 1 through TzTok-Jad (63), in the 2009 ranged kit. A run that kills Jad scores 2
   plus the share of the 20,000-tick budget left; one that fails, the waves it cleared plus the share of Jad's hitpoints
   taken if it reached him, over 63. Of two bots on one seed the higher score wins.
-- `duel-byok`: duel-kits with your own kit: `Bot.kit(build, budget)` returns a loadout's text (as the kernel's
-  Build::text writes it) for the seed's build bracket (pure, zerker, main) and budget (1m, 10m, unlimited coins at the
-  Grand Exchange's prices), sealed before the fight; under 1m and 10m each piece is one the exchange sells or one the
-  kit table itself wears (the fire cape, the Barrows gloves and a few more: `rs_rl.byok.budgeted`), and only
-  unlimited takes any other untradeable. One that breaks the rules (`rs_rl.byok`) or none fights in the brackets'
-  anchor kit.
+- `duel-byok`: duel-kits with your own kit: `Bot.kit(levels, budget)` returns a loadout's text (as the kernel's
+  Build::text writes it) for the seed's bracket, a budget of combat levels its seven levels add up to at most (450, or
+  693 in maxed) and a cap in coins at the Grand Exchange's prices (1m, 10m, or None in max and maxed), sealed before
+  the fight; under a cap each piece is one the exchange sells or one the kit table itself wears (the fire cape, the
+  Barrows gloves and a few more: `rs_rl.byok.budgeted`), and only max and maxed take any other untradeable. One that
+  breaks the rules (`rs_rl.byok`) or none fights in the bracket's anchor kit.
 - `bounty-hunter`, `wilderness`: a 1v1 in the Bounty Hunter crater or the open Wilderness, each side in a kit the seed
   draws; a kill wins, then a side that left loses, then the more hitpoints dealt.
 - `fist-of-guthix`: a match of two rounds, each side the hunted once; the more charges win.

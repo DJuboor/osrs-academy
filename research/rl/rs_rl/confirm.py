@@ -9,7 +9,7 @@ world never share a name). In a match the bot plays side a's seats and the oppon
 baseline) side b's; in a round (fight-pit) the bot seat 0 and the --against bots the rest
 in turn; in a score task (jad, zuk, the bosses, corp's, the King's and the Six's whole teams) the bot every seat. With
 --seeds (rs_rl.grade.draw_seeds' format: a task's public practice seeds, environment/practice/seeds.json) seed J's draw is
-the grader's (rs_rl.grade.kits_of: duel-kits' kit, the other PvP tasks' kit a seat; duel-byok's brackets, each side in the
+the grader's (rs_rl.grade.kits_of: duel-kits' kit, the other PvP tasks' kit a seat; duel-byok's bracket, each side in the
 kit it brings, sealed as the grader seals it) and the engine's generator and the fight's own rolls (env_reset's rolls)
 start from the seeds' master seed plus J, so on a lockstep world a seed plays the same each time; the engine's rolls are
 not the kernel's, so a run shows the bot's play on the engine, not the kernel's fight again. The private seeds
@@ -73,20 +73,20 @@ def private(task: str, seeds_path: pathlib.Path) -> bool:
 
 
 def byok_kits(task: str, seeds: dict, j: int, players: list[Player], who: list[int]) -> list[str] | None:
-    """duel-byok's kit a seat for seed j's brackets: each side's own, sealed as the grader seals it (rs_rl.byok.seal), or
-    the brackets' anchor kit where it brings none that passes."""
+    """duel-byok's kit a seat for seed j's bracket: each side's own, sealed as the grader seals it (rs_rl.byok.seal), or
+    the bracket's anchor kit where it brings none that passes."""
     if task != "duel-byok":
         return None
-    budget, build = seeds["brackets"][j]
-    sealed = [(byok.seal(p.kit(build, byok.BUDGETS[budget]), budget, build) or byok.anchor(budget, build))[0] for p in players]
+    bracket = byok.bracket_of(seeds["brackets"][j])
+    budget, levels = byok.BRACKETS[bracket]
+    sealed = [(byok.seal(p.kit(levels, budget), bracket) or byok.anchor(bracket))[0] for p in players]
     return [sealed[w] for w in who]
 
 
 def byok_note(seeds: dict, j: int, kits: list[str], who: list[int]) -> str:
-    """Seed j's brackets and what each side's kit is worth: "10m pure, 9,782,460 v 1,972,421 coins"."""
-    budget, build = seeds["brackets"][j]
+    """Seed j's bracket and what each side's kit is worth: "10m, 9,782,460 v 1,972,421 coins"."""
     worth = [byok.worth(byok.parse(kits[who.index(k)])) for k in (0, 1)]
-    return f"{budget} {build}, {worth[0]:,} v {worth[1]:,} coins"
+    return f"{byok.bracket_of(seeds['brackets'][j])}, {worth[0]:,} v {worth[1]:,} coins"
 
 
 def sides(task: str, seats: int) -> list[int]:

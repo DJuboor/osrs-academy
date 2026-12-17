@@ -45,7 +45,7 @@ class RatedDuelTest {
         }
         @AfterAll @JvmStatic fun restore() { GameWorld.tickListeners.remove(ticker); ReplayTest.restore() }
         private var arenaUp = false
-        private const val MILLION = "duel-byok/1m/main"
+        private const val MILLION = "duel-byok/1m"
     }
 
     private val db = File.createTempFile("rated", ".db").also { it.deleteOnExit() }
@@ -137,7 +137,9 @@ class RatedDuelTest {
     @Test fun aSealedKitQueuesOnItsBracketsLadder() = world {
         val a = person("rdseal")
         RatedDuel.build(a, MILLION)
+        a.dialogueInterpreter.actions.removeLast().handle(a, 2) // spend the 450 levels as a pure
         assertTrue(a.interfaceManager.hasMainComponent(RatedDuel.BUILDER), "the kit builder")
+        assertEquals(Ladder.SPENDS["pure"], (a.getAttribute<Ladder.Kit>("rated:kit", null))?.stats, "at the levels chosen")
         a.setAttribute("rated:kit", Ladder.add(Ladder.add(Ladder.Kit(), Items.ABYSSAL_WHIP_4151, 1, MILLION), Items.SHARK_385, 10, MILLION))
         a.interfaceManager.close()
         assertTrue(RatedDuel.sealInstead(a) && a.interfaceManager.hasMainComponent(RatedDuel.SEAL), "the worn tab's Items Kept on Death is the seal")
@@ -152,6 +154,7 @@ class RatedDuelTest {
     @Test fun anUnsealedKitsBuilderWaitsOutAFight() = world {
         val a = person("rdmidfight")
         RatedDuel.build(a, MILLION)
+        a.dialogueInterpreter.actions.removeLast().handle(a, 2)
         a.interfaceManager.close()
         a.addExtension(DuelSession::class.java, DuelSession(a, person("rdmidfoe"), false))
         assertTrue(!RatedDuel.builderInstead(a) && !RatedDuel.sealInstead(a), "in a duel: the worn tab's own screens")

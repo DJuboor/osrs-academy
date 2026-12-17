@@ -32,7 +32,7 @@ class LadderTest {
     }
 
     private val none = Ladder.Spend(null, null, null)
-    private val BYOK = "${Ladder.BYOK}/10m/zerker"
+    private val BYOK = "${Ladder.BYOK}/10m"
     private fun enter(account: String, name: String, kind: String = "bot", model: String = "", code: String = "", spend: Ladder.Spend = none) =
         Ladder.enter(account, name, kind, model, "", code, "", spend)
 
@@ -50,10 +50,24 @@ class LadderTest {
         assertThrows(ToolError::class.java) { enter("ld_owner", "one more") }
     }
 
-    /** An own-kit ladder says itself in one short line: its budget, its stats and the seal. */
+    /** An own-kit ladder says itself in one short line: its cap, its level budget and the seal; last season's its fixed build. */
     @Test fun anOwnKitLadderIsOneShortLine() {
-        assertEquals("Your own kit, up to 10M at GE prices, 99 stats but Defence 1, Prayer 52, sealed until the fight.", Ladder.about("duel-byok/10m/pure"))
-        assertEquals("Your own kit, any value at GE prices, 99 stats, sealed until the fight.", Ladder.about("duel-byok/unlimited/main"))
+        assertEquals(listOf("duel-kits", "duel-byok/1m", "duel-byok/10m", "duel-byok/max", "duel-byok/maxed"), Ladder.ladders())
+        assertEquals(listOf("Fixed Gear", "<1M", "<10M", "Max Cash", "Maxed"), Ladder.ladders().map(Ladder::tab))
+        assertEquals("Your own kit, up to 10M at GE prices, its seven combat levels adding up to at most 450, sealed until the fight.", Ladder.about("duel-byok/10m"))
+        assertEquals("Your own kit, any value at GE prices, its seven combat levels adding up to at most 693 (all 99), sealed until the fight.", Ladder.about("duel-byok/maxed"))
+        assertEquals("Last season's: your own kit, any value at GE prices, the main build's fixed stats.", Ladder.about("duel-byok/unlimited/main"))
+        assertEquals("<1M Pure", Ladder.tab("duel-byok/1m/pure"))
+    }
+
+    /** Last season's own-kit ladders keep their tables, every row, beside the new brackets; a match is played only on these. */
+    @Test fun lastSeasonsLaddersStayReadable() {
+        Ladder.file.writeText("""{"pairs": {"duel-byok/10m/zerker": {"anchor:scripted\tld_past/bot@1": [0, 1, 0]}}, "matches": [],""" +
+            """ "live": {"duel-byok/10m/zerker": {"ld_past/bot@1": [1100.0, 200.0]}}}""")
+        Ladder.load()
+        assertEquals(listOf("ld_past/bot@1", Ladder.SCRIPTED), Ladder.table("duel-byok/10m/zerker").map { it["entrant"] })
+        assertEquals(Ladder.ladders() + "duel-byok/10m/zerker", Ladder.arenas(), "its table shown after the new ones")
+        assertTrue("duel-byok/10m/zerker" !in Ladder.ladders(), "no match is played there")
     }
 
     @Test fun aBenchBotIsTheHousesNamedByItsBoardRowAndNeverLearnedFrom() {
