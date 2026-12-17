@@ -23,6 +23,7 @@ object Prices {
     private const val NATURE_RUNE = 561
     private const val SEARCH_LIMIT = 20
     private const val LIST_TTL_MS = 5_000L
+    private const val LIST_GROUP = 50
 
     private val world get() = GameWorld.settings?.worldId
 
@@ -32,10 +33,18 @@ object Prices {
         list?.takeIf { System.currentTimeMillis() - it.first < LIST_TTL_MS }?.let { return it.second }
         val guides = PriceIndex.allValues()
         val stock = botStock()
-        val items = guides.keys.sorted().map { id ->
-            val guide = guides[id]!!
-            linkedMapOf("id" to id, "guide" to guide, "botBuy" to BotMarket.buys(id, guide, true, stock[id] ?: 0),
-                "botSell" to BotMarket.sells(id, guide, true, stock[id] ?: 0), "highAlch" to ItemDefinition.forId(id).getAlchemyValue(true))
+        // an item's quote reads its book: a group's on one connection (an item's own opened thousands, 17 s a list), and
+        // a group at a time, as the game thread waits for the database while it is held
+        val items = guides.keys.sorted().chunked(LIST_GROUP).flatMap { ids ->
+            val group = ArrayList<Map<String, Any?>>(ids.size)
+            GEDB.run {
+                for (id in ids) {
+                    val guide = guides[id]!!
+                    group += linkedMapOf("id" to id, "guide" to guide, "botBuy" to BotMarket.buys(id, guide, true, stock[id] ?: 0),
+                        "botSell" to BotMarket.sells(id, guide, true, stock[id] ?: 0), "highAlch" to ItemDefinition.forId(id).getAlchemyValue(true))
+                }
+            }
+            group
         }
         val out = mapOf("world" to world, "items" to items)
         list = System.currentTimeMillis() to out

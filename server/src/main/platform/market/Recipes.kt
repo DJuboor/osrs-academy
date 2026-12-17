@@ -66,6 +66,9 @@ object Recipes {
     /** Every recipe. */
     val all: List<Recipe> get() = cached ?: build().also { cached = it }
 
+    /** The conversions made one set at a time ([Conversions]). */
+    val conversions: List<Recipe> by lazy { Conversions.build() }
+
     /** A table changed (the enchant spells registered): built again when next asked. */
     fun changed() { cached = null; version++ }
 

@@ -33,7 +33,7 @@ public class ClockmakersBenchPlugin extends OptionHandler {
 	 * @author Clayton Williams
 	 * @date Oct 30, 2015
 	 */
-	private enum Craftable {
+	public enum Craftable { // academy: public, for platform.market.Conversions
 		
 		TOY_HORSEY(2520, 10, BuildingUtils.PLANK),
 		CLOCKWORK(8792, 8, new Item(Items.STEEL_BAR_2353)),
@@ -48,17 +48,17 @@ public class ClockmakersBenchPlugin extends OptionHandler {
 		/**
 		 * The itemId to give after making this
 		 */
-		private int itemId;
+		public final int itemId;
 		
 		/**
 		 * The materials needed to make this
 		 */
-		private Item[] materials;
+		public final Item[] materials;
 		
 		/**
 		 * The crafting level required to make this
 		 */
-		private int craftingLevel;
+		public final int craftingLevel;
 		
 		/**
 		 * Craftable

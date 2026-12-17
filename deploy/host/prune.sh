@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Free disk on the machine the worlds are built and run on: `prune.sh [--yes] [keep]`, run there.
 # It removes the builds under ~/osrs-academy/builds beyond the newest <keep> (default 10) and every image academy:<sha> without
-# a kept build, never a build a world runs (the current-<world> links); dangling images; and Docker's
+# a kept build, all but the newest <keep> of each image pulled by its digest, never a build a world runs (the current-<world> links); dangling images; and Docker's
 # build cache older than a week (it reached 84 GB). Without --yes it only prints what it would remove.
 # `just prune` runs it on the worlds' host from a checkout.
 # From the environment: ACADEMY_REMOTE (the worlds' directory; default ~/osrs-academy).
@@ -29,6 +29,13 @@ for tag in $(docker images academy --format '{{.Tag}}' 2>/dev/null); do
   n=$(ls -1t "$root/builds" 2>/dev/null | grep -nx "$tag" | cut -d: -f1 || true)
   if [ -n "$n" ] && [ "$n" -le "$keep" ]; then continue; fi
   grep -qx "$tag" <<<"$used" || run docker rmi "academy:$tag" || true
+done
+# the images a registry gave by their digest (<registry>/academy-rl@sha256:..., pinned in published.json), which have no tag
+# and no prune takes: each name's newest <keep> stay, and docker itself refuses one a container has
+for repo in $(docker images --format '{{.Repository}}' 2>/dev/null | grep -E '/academy(-[a-z]+)?$' | sort -u); do
+  for d in $(docker images "$repo" --digests --format '{{.Digest}}' | grep '^sha256:' | awk '!s[$0]++' | tail -n +$((keep + 1))); do
+    run docker rmi "$repo@$d" || true
+  done
 done
 run docker image prune -f
 run docker builder prune -f --filter until=168h

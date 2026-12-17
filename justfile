@@ -241,14 +241,15 @@ residents *args:
 # the in-game reports (GitHub issues labelled in-game): the open ones
 [group('content and wiki')]
 bugs *args:
-    @PUBLIC_CONFIG="${PUBLIC_CONFIG:-config.aws.yaml}" DEV_PORT=$({{cfg}} env dev 2>/dev/null | sed -n 's/^AGENT_PORT=//p') python3 deploy/issues/bugs.py {{ if args == "" { "list" } else if args =~ '^(all|features|bugs|public|inbox)$' { "list " + args } else { args } }}
+    @case "$#:${1:-}" in 0:) set -- list ;; 1:all|1:features|1:bugs|1:public|1:inbox) set -- list "$1" ;; esac; \
+        PUBLIC_CONFIG="${PUBLIC_CONFIG:-config.aws.yaml}" DEV_PORT=$({{cfg}} env dev 2>/dev/null | sed -n 's/^AGENT_PORT=//p') python3 deploy/issues/bugs.py "$@"
 
 # (`just tests new <draft.json|drafts.jsonl>` opens a Check, a manual-test issue; `just tests check [n ...]` tries each
 # setup on dev, refused: setup-error)
 # Beta's manual tests (GitHub issues): the three kinds and what to look at
 [group('content and wiki')]
 tests *args:
-    @DEV_PORT=$({{cfg}} env dev 2>/dev/null | sed -n 's/^AGENT_PORT=//p') python3 deploy/issues/tests.py {{ if args == "" { "list" } else { args } }}
+    @[ $# -gt 0 ] || set -- list; DEV_PORT=$({{cfg}} env dev 2>/dev/null | sed -n 's/^AGENT_PORT=//p') python3 deploy/issues/tests.py "$@"
 
 # (research/README.md)
 # the RL environment and its model, the harness, the playing agents: `just research rl eval jad`

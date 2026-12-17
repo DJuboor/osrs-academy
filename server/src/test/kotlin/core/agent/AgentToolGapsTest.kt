@@ -493,6 +493,11 @@ class AgentToolGapsTest {
             assertEquals(emptyList<Any>(), events("gappm", "request"))
             assertEquals(listOf(true, true), events("gappm", "pm").map { it["untrusted"] })
             assertEquals(listOf(true), events("gappm", "chat").map { it["untrusted"] })
+            // global chat reaches a player as a game message, colours and all
+            core.game.system.communication.GlobalChat.process("evil", "x:tradereq:", 0)
+            assertEquals(emptyList<Any>(), events("gappm", "trade_request"))
+            assertEquals(mapOf("channel" to "global", "from" to "evil", "text" to "x:tradereq:", "untrusted" to true), events("gappm", "chat").last())
+            assertEquals(true, events("gappm", "message").last()["untrusted"])
             p.packetDispatch.sendMessage("Rook:tradereq:")
             assertEquals(listOf("Rook"), events("gappm", "trade_request").map { it["from"] })
         }

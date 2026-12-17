@@ -99,6 +99,63 @@ services:
       - ${DATA_DIR}/agents/runs:/app/runs
       - ${DATA_DIR}/agents/slots:/tmp/osrs-llm-slots
 
+  discordplayer:   # the character the Discord server steers (research/agents/agent/discord_player.py; config.yaml
+    # discord_player), on the Anthropic API. It runs as the host's user with read-only code, writes <data_dir>/discordplayer
+    # alone, reads its two keys from <data_dir>/discordplayer-keys (0600), and its network's one exit is discorddoor
+    image: academy-agents
+    profiles: [discord-player]
+    container_name: discordplayer
+    init: true
+    restart: unless-stopped
+    logging: *logging
+    user: "${HOST_UID:-65534}:${HOST_GID:-65534}"
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 64
+    stop_grace_period: 30s
+    networks: [discord-inside]
+    depends_on: [discorddoor]
+    environment:
+      HOME: /tmp
+      HTTPS_PROXY: http://discorddoor:8080
+      NO_PROXY: discorddoor
+      OSRS_MCP_URL: http://discorddoor:8081/mcp
+      DISCORD_PLAYER_CHARACTER: "${DISCORD_PLAYER_CHARACTER:-}"
+      DISCORD_PLAYER_CHANNEL: "${DISCORD_PLAYER_CHANNEL:-play-together}"
+      DISCORD_PLAYER_STAFF_CHANNEL: "${DISCORD_PLAYER_STAFF_CHANNEL:-staff}"
+      DISCORD_PLAYER_MAP_URL: "${DISCORD_PLAYER_MAP_URL:-}"
+      DISCORD_PLAYER_DAILY: "${DISCORD_PLAYER_DAILY:-2}"
+      DISCORD_PLAYER_HOURLY: "${DISCORD_PLAYER_HOURLY:-0.25}"
+      DISCORD_PLAYER_CEILING: "${DISCORD_PLAYER_CEILING:-5}"
+    volumes:
+      - ${DATA_DIR}/discordplayer:/data
+      - ${DATA_DIR}/discordplayer-keys:/keys:ro
+      - ./server/data/academy/chat-filter.txt:/chat-filter.txt:ro
+    command: ["/app/.venv/bin/python", "-m", "agent.discord_player", "run"]
+
+  discorddoor:   # discordplayer's way out: a proxy to api.anthropic.com and discord.com on 443 and a pipe to its world's
+    # agent layer, nothing else. It holds no key and no file
+    image: academy-agents
+    profiles: [discord-player]
+    container_name: discorddoor
+    init: true
+    restart: unless-stopped
+    logging: *logging
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    cpus: 0.25
+    pids_limit: 32
+    networks: [default, discord-inside]
+    environment: {DOOR_WORLD: "${DISCORD_PLAYER_WORLD:-}"}
+    command: ["/app/.venv/bin/python", "-m", "agent.discord_player", "door"]
+
   bridge:   # the worlds that run on another machine (config.yaml worlds.<w>.host) still answer at this host's address:
     # their game, browser and agent ports forwarded (BRIDGE: "<port>=<address>:<port> ..."), for the clients, the
     # reverse proxy's names for this host
@@ -242,6 +299,9 @@ services:
 # of the operator's: copied into each as the file /tmp/token (0400), never into a container's environment (docker inspect)
 secrets:
   research_token: {environment: RESEARCH_TOKEN}
+
+networks:
+  discord-inside: {internal: true}   # no route out: discordplayer reaches what discorddoor lets through
 
 volumes:
   rlpool-uv: {name: rlpool-uv}   # the RL pool's uv cache (research/rl/pool.sh) for the seat server; made empty where no pool ran

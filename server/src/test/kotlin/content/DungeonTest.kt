@@ -16,6 +16,8 @@ import content.minigame.dungeoneering.Puzzle
 import content.minigame.dungeoneering.DungeonFixture
 import content.minigame.dungeoneering.EndScreen
 import content.minigame.dungeoneering.FloorResult
+import content.minigame.dungeoneering.Monsters
+import content.minigame.dungeoneering.Theme
 import content.minigame.dungeoneering.Side
 import content.minigame.dungeoneering.Smuggler
 import content.minigame.dungeoneering.Supplies
@@ -48,6 +50,21 @@ class DungeonTest {
             Dungeon.of(p)?.leave(p, false)
             p.close()
         }
+    }
+
+    /** A room's monsters are of the level it asks: no frost dragon (84 at its weakest) on a low party's first floor, and
+     *  one where the floor is deep enough. */
+    @Test fun aFloorsMonstersAreAsWeakAsItAsks() {
+        val rnd = kotlin.random.Random(7)
+        fun met(theme: Theme, floor: Int, complexity: Int, best: Int, size: Int) = Monsters.level(best, DungeonSettings(floor, complexity, DungeonSize.SMALL, size)).let { level ->
+            level to (0 until 3000).flatMap { Monsters.room(theme, level, true, rnd) }.map { core.cache.def.impl.NPCDefinition.forId(it) } }
+        for ((theme, floor) in listOf(Theme.FROZEN to 1, Theme.ABANDONED to 12, Theme.FURNISHED to 18, Theme.OCCULT to 36, Theme.WARPED to 48)) {
+            val (level, all) = met(theme, floor, 1, 39, 1)
+            println("$theme floor $floor: level $level, met ${all.map { it.name.trim() to it.combatLevel }.distinct().sortedBy { it.second }}")
+            assertTrue(all.all { it.combatLevel <= level * 2.25 }, "$theme floor $floor, level $level: ${all.maxByOrNull { it.combatLevel }!!.let { it.name + " " + it.combatLevel }}")
+        }
+        assertTrue(met(Theme.FROZEN, 11, 6, 138, 5).let { (l, all) -> l * 1.5 < 84 || all.any { it.name.trim() == "Frost dragon" } })
+        assertTrue((0 until 3000).flatMap { Monsters.room(Theme.FROZEN, 60, true, rnd) }.any { core.cache.def.impl.NPCDefinition.forId(it).name.trim() == "Frost dragon" })
     }
 
     @Test fun only_the_ring_goes_in() {
@@ -117,7 +134,7 @@ class DungeonTest {
         assertNotEquals(153, p.interfaceManager.opened?.id, "no death tips window")
     }
 
-    /** 2013: what a party member drops on a floor the rest of the party sees and picks up at once, and it stays. */
+    /** 2013: what a party member drops on a floor the whole party sees, the one who dropped it too, and picks up at once, and it stays. */
     @Test fun a_party_members_drop_is_the_partys_at_once() {
         val a = TestUtils.getMockPlayer("dg-dropa"); val b = TestUtils.getMockPlayer("dg-dropb")
         try {
@@ -127,8 +144,16 @@ class DungeonTest {
             val coins = Item(Smuggler.COINS, 83).also { a.inventory.add(it) }
             val at = a.location
             core.api.setAttribute(a, "interact:option", "drop")
+            listOf(a, b).forEach { it.renders = true }
+            TestUtils.advanceTicks(2, false)
+            listOf(a, b).forEach { (it.session as MockSession).clear() }
             core.game.global.action.DropListener.drop(a, a.inventory[a.inventory.getSlot(coins)])
             TestUtils.advanceTicks(2, false)
+            // the bytes that draw it (ConstructGroundItem: 33, then the id, low byte first)
+            val bytes = listOf(33, coins.id and 0xff, coins.id shr 8).map { it.toByte() }
+            fun drawn(p: MockPlayer) = (p.session as MockSession).receivedPackets.sumOf { it.payload.toList().windowed(3).count { w -> w == bytes } }
+            assertEquals(1, drawn(a), "the one who dropped it has it drawn, once")
+            assertTrue(drawn(b) > 0, "and so does the other member")
             val g = core.game.node.item.GroundItemManager.get(coins.id, at, b)
             assertNotNull(g, "the other member sees the drop")
             TestUtils.advanceTicks(300, false)
