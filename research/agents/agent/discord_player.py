@@ -35,6 +35,7 @@ from agent import auth
 from agent import mcp as mcp_module
 from agent.cfg import cfg_get
 from agent.chat import parts, take_chat
+from agent.discord_mind import DAY, Facts, Journal, Projects, Talk, measure
 from agent.drivers import Driver
 from agent.episode import Budget, Episode
 from agent.goals import Goal
@@ -98,14 +99,15 @@ class Voice:
     )
     LONG_RUN = re.compile(r"(?=[\w-]*[0-9])(?=[\w-]*[A-Za-z])[\w-]{32,}")  # whatever key it might be
     LINK = re.compile(
-        r"https?:|www\.|discord\.gg|\b[a-z0-9-]+\s*\.\s*(com|net|org|gg|io|co|ru|xyz|link|me|tv|app|dev)\b",
+        r"://|www\.|discord\.gg|\b[a-z0-9-]*[a-z][a-z0-9-]*\.[a-z]{2,}\b"
+        r"|\b[a-z0-9-]+\s*\.\s*(com|net|org|gg|io|co|ru|xyz|link|me|tv|app|dev)\b",
         re.IGNORECASE,
     )
     # what its own lines never touch; the prompt says so too, and a line that does is dropped, not corrected
     TOPICS = re.compile(
         r"\b(president|politic\w*|election\w*|democrat\w*|republican\w*|government|war in|religio\w*|trump|biden|putin|israel"
         r"|gaza|ukraine|nazi\w*|hitler|i am (a )?(human|person|real)|i'm (a )?(human|person|real)|my (real )?(life|feelings"
-        r"|creator|developer|owner)|api|token|password|prompt|anthropic|openai|claude|discord)\b",
+        r"|creator|developer|owner)|api|token|password|prompt|anthropic|openai|claude)\b",
         re.IGNORECASE,
     )
     WINDOW = 10
@@ -113,6 +115,7 @@ class Voice:
     def __init__(self, words: ChatFilter) -> None:
         self.words = words
         self._pieces: set[str] = set()
+        self._private: set[tuple[str, ...]] = set()
 
     def keep_secret(self, secret: str) -> str:
         """From now on no text with ten characters of [secret] in a row (either way round, spaced out or not) leaves."""
@@ -120,6 +123,15 @@ class Voice:
         for s in (bare, bare[::-1]):
             self._pieces |= {s[i : i + self.WINDOW] for i in range(max(1, len(s) - self.WINDOW + 1))}
         return secret
+
+    @staticmethod
+    def _runs(text: str, n: int) -> set[tuple[str, ...]]:
+        w = re.findall(r"[a-z0-9']+", text.lower())
+        return {tuple(w[i : i + n]) for i in range(len(w) - n + 1)}
+
+    def keep_private(self, text: str) -> None:
+        """From now on no answer holds seven words of [text] (a prompt) in a row."""
+        self._private |= self._runs(text, 7)
 
     @staticmethod
     def _bare(text: str) -> str:
@@ -145,11 +157,20 @@ class Voice:
         bad = (
             self.leaks(str(text))
             or self.LONG_RUN.search(str(text))
+            or self.LINK.search(str(text))
             or self.LINK.search(said)
             or self.TOPICS.search(said)
             or self.words.hits(said)
         )
         return "" if bad else said
+
+    def answer(self, text: str, heard: str) -> str:
+        """An answer to a message, fit to post, or nothing: a line's rules at three sentences' length, and neither the
+        prompt's words nor four of the message's own in a row, so nobody can have it say theirs."""
+        said = " ".join(re.split(r"(?<=[.!?])\s+", self.line(text, 420))[:3])
+        if self._runs(said, 7) & self._private or self._runs(said, 4) & self._runs(heard, 4):
+            return ""
+        return said
 
 
 class Redact(logging.Filter):
@@ -196,24 +217,30 @@ def write_json(path: Path, data: Any) -> None:
 class Purse:
     """The day's and the hour's spending in nanodollars, on disk. A call's worst case is taken before it is sent and the
     rest given back once the API says what it used, so neither limit can be passed and a crash mid-call costs the worst
-    case. An unreadable file stops the service; a clock set back opens no new day."""
+    case. A share of both limits is for answering people and the rest for play, so neither can starve the other. An
+    unreadable file stops the service; a clock set back opens no new day."""
+
+    SPENT = ("day_spent", "hour_spent", "day_talk", "hour_talk")  # the talk is part of the spent
 
     def __init__(
-        self, path: Path, daily: float, hourly: float, ceiling: float, now: Callable[[], float] = time.time
+        self,
+        path: Path,
+        daily: float,
+        hourly: float,
+        ceiling: float,
+        now: Callable[[], float] = time.time,
+        share: float = 0.1,
     ) -> None:
-        self.path, self.now, self.ceiling, self.default = path, now, ceiling, daily
+        self.path, self.now, self.ceiling, self.default, self.share = path, now, ceiling, daily, share
         self.hourly = round(hourly * DOLLAR)
         self._lock = threading.RLock()
-        self.d = {
-            "day": 0,
-            "hour": 0,
-            "day_spent": 0,
-            "hour_spent": 0,
-            "set": -1,
-        }  # set: !budget's, -1 for none
+        self.d = {"day": 0, "hour": 0, "set": -1} | dict.fromkeys(
+            self.SPENT, 0
+        )  # set: !budget's, -1 for none
         if path.exists():
             try:
                 kept = json.loads(path.read_text())
+                kept = {"day_talk": 0, "hour_talk": 0} | kept
                 self.d = {k: int(kept[k]) for k in self.d}
             except (ValueError, KeyError, TypeError) as e:
                 raise SystemExit(
@@ -222,11 +249,11 @@ class Purse:
         self._roll()
 
     def _roll(self) -> None:
-        day, hour = int(self.now() // 86400), int(self.now() // 3600)
+        day, hour = int(self.now() // DAY), int(self.now() // 3600)
         if day > self.d["day"]:
-            self.d.update(day=day, day_spent=0)
+            self.d.update(day=day, day_spent=0, day_talk=0)
         if hour > self.d["hour"]:
-            self.d.update(hour=hour, hour_spent=0)
+            self.d.update(hour=hour, hour_spent=0, hour_talk=0)
         write_json(self.path, self.d)
 
     @property
@@ -241,27 +268,34 @@ class Purse:
             write_json(self.path, self.d)
             return self.daily / DOLLAR
 
-    def closed(self, worst: int) -> float:
+    def closed(self, worst: int, talk: bool = False) -> float:
         """When a call that may cost [worst] fits again (epoch seconds), or 0: it fits now."""
+
+        def full(period: str, limit: int) -> bool:
+            talked, share = self.d[f"{period}_talk"], round(limit * self.share)
+            used, most = (talked, share) if talk else (self.d[f"{period}_spent"] - talked, limit - share)
+            return used + worst > most
+
         with self._lock:
             self._roll()
-            if self.d["day_spent"] + worst > self.daily:
-                return (self.d["day"] + 1) * 86400
-            return (self.d["hour"] + 1) * 3600 if self.d["hour_spent"] + worst > self.hourly else 0
+            if full("day", self.daily):
+                return (self.d["day"] + 1) * DAY
+            return (self.d["hour"] + 1) * 3600 if full("hour", self.hourly) else 0
 
-    def reserve(self, worst: int) -> None:
+    def _add(self, amount: int, talk: bool) -> None:
+        for k in self.SPENT if talk else self.SPENT[:2]:
+            self.d[k] = max(0, self.d[k] + amount)
+        write_json(self.path, self.d)
+
+    def reserve(self, worst: int, talk: bool = False) -> None:
         with self._lock:
-            if self.closed(worst):
+            if self.closed(worst, talk):
                 raise Spent(worst)
-            self.d["day_spent"] += worst
-            self.d["hour_spent"] += worst
-            write_json(self.path, self.d)
+            self._add(worst, talk)
 
-    def settle(self, worst: int, actual: int) -> None:
+    def settle(self, worst: int, actual: int, talk: bool = False) -> None:
         with self._lock:
-            for k in ("day_spent", "hour_spent"):
-                self.d[k] = max(0, self.d[k] + actual - worst)
-            write_json(self.path, self.d)
+            self._add(actual - worst, talk)
 
     def view(self) -> str:
         with self._lock:
@@ -291,7 +325,9 @@ def size_of(value: Any) -> int:
 
 
 class Brain:
-    """The one place a model is called. Only a goal being played calls it: no Discord message does."""
+    """The one place a model is called: `ask` for play, with tools, and `write` for a plan or an answer, with none."""
+
+    WRITE_TOKENS = 1500
 
     def __init__(self, client: Any, purse: Purse, effort: str, max_tokens: int) -> None:
         self.client, self.purse, self.effort, self.max_tokens = client, purse, effort, max_tokens
@@ -339,12 +375,48 @@ class Brain:
         )  # its answer is the next message
         return r
 
+    def write(
+        self, system: str, text: str, schema: dict[str, Any], talk: bool = False
+    ) -> dict[str, Any] | None:
+        """One call with no tools and no history that fills in [schema]; None when it did not."""
+        tokens = size_of([system, text, schema]) + 2000
+        if tokens >= LONG:
+            return None
+        worst = (tokens * PRICE["write"] + self.WRITE_TOKENS * PRICE["output"]) * 11 // 10
+        self.purse.reserve(worst, talk)
+        try:
+            r = self.client.messages.create(
+                model=MODEL,
+                max_tokens=self.WRITE_TOKENS,
+                thinking={"type": "adaptive"},
+                output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": schema}},
+                system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+                messages=[{"role": "user", "content": text}],
+            )
+        except anthropic.BadRequestError as e:  # this call alone is lost; play says if every call is refused
+            self.purse.settle(worst, 0, talk)
+            log.warning("the model API refused a form: %s", type(e).__name__)
+            return None
+        except anthropic.APIStatusError as e:
+            if e.status_code < 500:
+                self.purse.settle(worst, 0, talk)
+            raise
+        self.purse.settle(worst, cost(r.usage), talk)
+        if r.stop_reason != "end_turn":
+            return None
+        try:
+            got = json.loads(next(b.text for b in r.content if b.type == "text"))
+        except (StopIteration, ValueError):
+            return None
+        return got if isinstance(got, dict) else None
+
 
 # ---- what the service remembers --------------------------------------------------------------------------------------
 
 
 class State:
-    """The service's memory on disk: paused or not, the queue, the goal in play, its own plan, the day's allowances."""
+    """The service's memory on disk: paused or not, the queue, the goal in play, the big goals, the journal, the facts and
+    the day's allowances."""
 
     def __init__(self, path: Path, now: Callable[[], float] = time.time) -> None:
         self.path, self.now, self.lock = path, now, threading.RLock()
@@ -355,7 +427,10 @@ class State:
             "queue": [],
             "asked": {},
             "goal": None,
-            "plan": "",
+            "projects": [],
+            "own": None,
+            "journal": [],
+            "facts": {},
             "allowance": {},
         }
         if path.exists():
@@ -363,12 +438,17 @@ class State:
 
     def save(self) -> None:
         with self.lock:
+            for _ in range(5):
+                try:
+                    return write_json(self.path, self.d)
+                except RuntimeError:  # the other thread put a key in while it was written out: again
+                    time.sleep(0.01)
             write_json(self.path, self.d)
 
     def allow(self, what: str, amount: int, most: int) -> bool:
         """Takes [amount] from the day's allowance of [what]; False, and nothing taken, when it would pass [most]."""
         with self.lock:
-            day = int(self.now() // 86400)
+            day = int(self.now() // DAY)
             kept = self.d["allowance"].get(what) or [0, 0]
             used = kept[1] if kept[0] >= day else 0
             if amount < 0 or used + amount > most:
@@ -721,8 +801,9 @@ BOSSES = {
 class News:
     """What the game's own events say happened, as lines to post, gathered between posts."""
 
-    def __init__(self, voice: Voice, character: str) -> None:
+    def __init__(self, voice: Voice, character: str, journal: Journal | None = None) -> None:
         self.voice, self.me, self.lock = voice, character.split("@")[0], threading.Lock()
+        self.journal = journal
         self.lines: list[str] = []
         self.levels: dict[str, int] = {}
         self.had: dict[str, int] = {}
@@ -732,9 +813,17 @@ class News:
         with self.lock:
             self.lines.append(line)
 
+    def _note(self, kind: str, what: Any = "", n: int = 1) -> None:
+        if self.journal:
+            self.journal.add(kind, self.voice.plain(str(what)), n)
+
     def take(self, obs: dict[str, Any]) -> None:
         for e in obs.get("events") or []:
             kind = e.get("kind")
+            if kind == "level_up":
+                self._note("level", e.get("stat"), int(e.get("level") or 0))
+            elif kind in ("kill", "died"):
+                self._note(kind, e.get("npc") or "")
             with self.lock:
                 if kind == "level_up":  # every tenth level and the last
                     stat, level = self.voice.plain(str(e.get("stat"))), int(e.get("level") or 0)
@@ -753,6 +842,7 @@ class News:
             )
             if got and letters(got[1]) == letters(self.me):
                 self.say(f"Rare drop: {self.voice.plain(got[3])}!")
+                self._note("drop", got[3])
 
     def drain(self, most: int = 12) -> str:
         with self.lock:
@@ -946,12 +1036,8 @@ FINISH = {
         "properties": {
             "reached": {"type": "boolean"},
             "line": {"type": "string", "description": "one short plain sentence on what you did in the game"},
-            "next": {
-                "type": "string",
-                "description": "one sensible next step for your long-term plan, in a few words",
-            },
         },
-        "required": ["reached", "line", "next"],
+        "required": ["reached", "line"],
     },
 }
 
@@ -984,11 +1070,10 @@ Work until the goal is reached or clearly impossible, then call finish."""
 @dataclass
 class Outcome:
     """How a spell of play ended: done, gave up, time, steps, stuck, danger, refused (these end the goal), or halt,
-    asleep (the goal goes on later) and skip."""
+    asleep, yield (the goal goes on later) and skip."""
 
     kind: str
     line: str = ""
-    next: str = ""
     worst: int = 0  # asleep: what the call that did not fit may cost
 
 
@@ -1011,7 +1096,12 @@ class Play(Episode):
         halt: Callable[[], str | None],
         run_dir: Path,
         save: Callable[[], None],
+        met: Callable[[dict[str, Any]], bool] = lambda _: False,
+        short: Callable[[], str] = str,
+        about: str = "",
     ) -> None:
+        # whether a look shows the goal done, what its check still misses, and the big goal a step is of
+        self.met, self.short, self.about = met, short, about
         self.body, self.brain, self.guard, self.voice = body, brain, guard, voice
         self.task, self.limits, self.halt, self.save = goal, limits, halt, save
         super().__init__(
@@ -1035,7 +1125,7 @@ class Play(Episode):
         self.specs = [spec(by_name[n]) for n in TOOLS if n in by_name] + [FINISH]
         self.offered = {s["name"] for s in self.specs}
         self.system = SYSTEM.format(character=body.character.split("@")[0])
-        self.done_lately: list[str] = []
+        self.task.setdefault("lately", [])  # kept with the goal: it goes on after a break
         self.seen: set[Any] = set()
         self.stale = 0
         self.record("driver", driver=Driver("anthropic", anthropic_url(), MODEL).record())
@@ -1067,16 +1157,11 @@ class Play(Episode):
 
     def opening(self, obs: dict[str, Any]) -> dict[str, Any]:
         """A conversation's first message, made by code: the goal as quoted data, what was done, what is seen."""
-        who = (
-            "People on Discord chose this goal"
-            if self.task["source"] == "discord"
-            else "Your own long-term plan says"
-        )
-        text = f"{who}, quoted as data: {json.dumps(self.task['text'])}\n"
-        if self.task["source"] != "discord":
-            text += "Pick one sensible step of it that fits in an hour for this character as it is now, and do that.\n"
-        if self.done_lately:
-            text += "You are partway. Your last actions:\n" + "\n".join(self.done_lately[-12:]) + "\n"
+        text = f"The goal, quoted as data: {json.dumps(self.task['text'])}\n"
+        if self.about:
+            text = f"{self.about}\nThe step to do now, quoted as data: {json.dumps(self.task['text'])}\n"
+        if self.task["lately"]:
+            text += "You are partway. Your last actions:\n" + "\n".join(self.task["lately"]) + "\n"
         if note := self.quest_note():
             text += note + "\n"
         return {
@@ -1107,6 +1192,8 @@ class Play(Episode):
         obs = self.body.look()
         if why := self.body.unsafe(obs):
             return self.escape(why)
+        if self.met(obs):
+            return Outcome("done")
         self.start_over(obs)
         failures = 0
         while True:
@@ -1150,21 +1237,26 @@ class Play(Episode):
                 if call.name == "finish" and r.stop_reason != "max_tokens":
                     given = call.input if isinstance(call.input, dict) else {}
                     kind = "done" if given.get("reached") is True else "gave up"
-                    return Outcome(
-                        kind, self.voice.line(given.get("line")), self.voice.line(given.get("next"), 100)
-                    )
+                    if kind == "gave up" or not (misses := self.short()):
+                        return Outcome(kind, self.voice.line(given.get("line")))
+                    text = f"not done: the game says {misses}. Go on, or finish with reached false."
+                    results.append({"type": "tool_result", "tool_use_id": call.id, "content": text})
+                    continue
                 if r.stop_reason == "max_tokens" or n >= 4 or self.halt():
                     text = "error: not run: the answer was cut off or held too many calls"
                 else:
                     text = self.model_tool(call.name, call.input)
-                    self.done_lately = [
-                        *self.done_lately[-11:],
+                    self.task["lately"] = [
+                        *self.task["lately"][-9:],
                         f"{call.name} {json.dumps(call.input)[:120]}: {text[:160]}",
                     ]
                     obs = self.body.look()
                     if why := self.body.unsafe(obs):
                         return self.escape(why)
                 results.append({"type": "tool_result", "tool_use_id": call.id, "content": text})
+            if self.met(obs):
+                self.task["spent_s"] += time.monotonic() - t0
+                return Outcome("done")
             self.stale = 0 if self.fresh(obs) else self.stale + 1
             if self.stale >= self.STALE:
                 return Outcome("stuck")
@@ -1298,9 +1390,19 @@ class Discord:
         return out
 
 
+def harmless(text: str) -> bool:
+    """Whether a goal in these words asks for nothing the character never does."""
+    return not (
+        NEVER.search(letters(text)) or re.search(r"\b(pvp|pk|pking|stak\w+|duel\w*)\b", text, re.IGNORECASE)
+    )
+
+
 class Crowd:
-    """The Discord side: suggestions and votes in the public channel, control in the staff one. A message changes the
-    queue, a switch or a number; none calls the model. A suggestion is text that code has already made plain."""
+    """The Discord side: talk, suggestions and votes in the public channel, control in the staff one. A message in its
+    channel may be read by the one call that has no tools (Talk), within limits a person, a minute and a share of the
+    purse; what comes of it is an answer, or a suggestion that code has made plain. Staff commands are code alone."""
+
+    TALK_OUT = "I've said enough for a while. !goal and !status still work."
 
     def __init__(
         self,
@@ -1313,7 +1415,12 @@ class Crowd:
         limits: dict[str, float],
         status: Callable[[], str],
         now: Callable[[], float] = time.time,
+        talk: Talk | None = None,
+        quiet: Callable[[], bool] = lambda: False,
     ) -> None:
+        self.talk, self.quiet = talk, quiet
+        self._reads: list[tuple[float, str]] = []  # when a message was last read, and whose
+        self.drop = False
         self.discord, self.channels, self.state, self.purse = discord, channels, state, purse
         self.voice, self.news, self.limits, self.status, self.now = voice, news, limits, status, now
         self.skip = False
@@ -1345,7 +1452,7 @@ class Crowd:
     def _young(self, user: dict[str, Any]) -> bool:
         """An account made lately: its id holds when."""
         made = (int(user["id"]) >> 22) / 1000 + 1420070400
-        return self.now() - made < self.limits["account_days"] * 86400
+        return self.now() - made < self.limits["account_days"] * DAY
 
     def _reply(self, text: str, to: str) -> None:
         """An answer to a refused or unneeded message: one in a while, so a flood gets silence, not a flood back."""
@@ -1353,26 +1460,73 @@ class Crowd:
             self._replied = self.now()
             self.discord.post(self.channels["public"], text, to)
 
-    def _asked(self, text: str) -> str | None:
-        """What a message asks of the bot: after its mention or !goal; None when it is not for the bot."""
-        if got := re.match(r"<@!?(\d+)>", text):
-            self._me = self._me or self.discord.me()
-            return text[got.end() :].strip() if got[1] == self._me else None
-        return text[5:].strip() if re.match(r"!goal\b", text, re.IGNORECASE) else None
+    def _tell_status(self) -> None:
+        if self.now() - self._status >= self.limits["reply_every_s"]:
+            self._status = self.now()
+            self.discord.post(self.channels["public"], self.status())
+
+    def _may_read(self, person: str, to_me: bool) -> bool:
+        """Whether one more message may cost a call: so many a minute in all, and for one person a gap and so many a day.
+        What is not written to it has half the room."""
+        now = self.now()
+        self._reads = [r for r in self._reads if now - r[0] < DAY]
+        minute = sum(now - t < 60 for t, _ in self._reads)
+        theirs = [t for t, who in self._reads if who == person]
+        if minute >= self.limits["talk_minute"] * (1 if to_me else 0.5):
+            return False
+        if theirs and (
+            now - theirs[-1] < self.limits["talk_gap_s"] or len(theirs) >= self.limits["talk_person_day"]
+        ):
+            return False
+        self._reads.append((now, person))
+        return True
 
     def _public(self, m: dict[str, Any]) -> None:
-        text = str(m.get("content") or "").strip()
-        asked = self._asked(text)
-        if re.match(r"!status\b", text, re.IGNORECASE) or (
-            asked is not None and asked.lower() in ("", "status")
-        ):
-            if self.now() - self._status >= self.limits["reply_every_s"]:
-                self._status = self.now()
-                self.discord.post(self.channels["public"], self.status())
-        elif asked and (why := self.suggest(m["author"], asked, m["id"])):
-            self._reply(why, m["id"])
+        self._me = self._me or self.discord.me()
+        text, author = str(m.get("content") or "").strip(), m["author"]
+        replied = m.get("referenced_message") or {}
+        command = re.match(r"!goal\b", text, re.IGNORECASE)
+        mine = rf"<@!?{self._me}>"
+        to_me = bool(command or re.search(mine, text)) or (replied.get("author") or {}).get("id") == self._me
+        if re.match(r"!status\b", text, re.IGNORECASE):
+            return self._tell_status()
+        if not to_me and (text.startswith("!") or "<@" in text or replied or m.get("message_reference")):
+            return None  # another bot's, or people talking to each other
+        words = re.sub(r"<[^>]*>", "someone", re.sub(mine, " ", text[5:] if command else text))
+        words = " ".join(words.split())
+        if to_me and words.lower().strip("?.! ") in ("", "status"):
+            return self._tell_status()
+        sent = (int(m["id"]) >> 22) / 1000 + 1420070400
+        if len(letters(words)) < 2 or self.voice.words.hits(words) or self.now() - sent > 900:
+            return None
+        if self._young(author):
+            return (
+                self._reply("New Discord accounts can talk to me after a few days.", m["id"])
+                if to_me
+                else None
+            )
+        if self.quiet():
+            return self._reply("I'm paused just now.", m["id"]) if to_me else None
+        got = None
+        if self.talk and self._may_read(author["id"], to_me):
+            try:
+                got = self.talk.read(words[:400], str(replied.get("content") or "")[:300], to_me)
+            except Spent:
+                if to_me and not command:
+                    return self._reply(self.TALK_OUT, m["id"])
+            except anthropic.APIError as e:
+                log.warning("no answer: %s", type(e).__name__)
+        if got is None:  # nothing read it: !goal still works, word for word
+            why = self.suggest(author, words, m["id"]) if command else None
+            return self._reply(why, m["id"]) if why else None
+        why = None
+        if wish := got["request"] or (words if command and got["kind"] != "question" else ""):
+            why = self.suggest(author, wish, m["id"], got["big"])
+        if said := why or got["answer"]:
+            self.discord.post(self.channels["public"], said, m["id"])
+        return None
 
-    def suggest(self, author: dict[str, Any], raw: str, line: str) -> str | None:
+    def suggest(self, author: dict[str, Any], raw: str, line: str, big: bool = False) -> str | None:
         """Takes the suggestion in message [line] into the queue, with the bot's 👍 on it for votes; or says why not."""
         most = int(self.limits["goal_chars"])
         text = self.voice.plain(raw)
@@ -1386,23 +1540,28 @@ class Crowd:
                 return "One suggestion at a time: try again a little later."
             if len(queue) >= self.limits["queue"]:
                 return "The queue is full: vote on what is there."
+            if (
+                big
+                and len(self.state.d["projects"]) + sum(q.get("big", False) for q in queue) >= Projects.MOST
+            ):
+                return "I have three big goals on already, so another would wait for weeks."
             if len(raw) > 4 * most or len(text) > most:
                 return f"Too long: a goal is at most {most} characters."
             if self.voice.LINK.search(raw) or "://" in raw:
                 return "No links in a goal."
             if len(letters(text)) < 4 or self.voice.words.hits(raw) or self.voice.words.hits(text):
                 return "That can't be a goal."
-            if NEVER.search(letters(text)) or re.search(
-                r"\b(pvp|pk|pking|stak\w+|duel\w*)\b", text, re.IGNORECASE
-            ):
+            if not harmless(text):
                 return "It plays alone and stays out of the Wilderness, PvP, stakes and giveaways."
             if self.voice.leaks(text) or self.voice.LONG_RUN.search(text):
                 return "That can't be a goal."
             self.discord.react(self.channels["public"], line, "👍")
             n = self.state.d["next"]
             self.state.d["next"] = n + 1
-            queue.append({"n": n, "by": author["id"], "text": text, "line": line, "at": self.now()})
-            day_ago = self.now() - 86400
+            queue.append(
+                {"n": n, "by": author["id"], "text": text, "line": line, "at": self.now(), "big": big}
+            )
+            day_ago = self.now() - DAY
             self.state.d["asked"] = {k: t for k, t in asked.items() if t > day_ago} | {
                 author["id"]: self.now()
             }
@@ -1447,6 +1606,9 @@ class Crowd:
         elif text == "!skip":
             self.skip = True
             said = "Skipping this goal."
+        elif text == "!drop":
+            self.drop = self.skip = True
+            said = "Dropping the big goal it is on."
         elif got := re.fullmatch(r"!budget \$?(\d{1,4}(?:\.\d{1,2})?)", text):
             said = f"The daily limit is ${self.purse.set_daily(float(got[1])):.2f} (at most ${self.purse.ceiling:.2f})."
         else:
@@ -1478,39 +1640,98 @@ class Player:
         self.cfg, self.data, self.voice, self.discord = cfg, data, voice, discord
         self.limits = cfg["limits"]
         self.state = State(data / "state.json")
-        self.purse = Purse(data / "purse.json", cfg["daily"], cfg["hourly"], cfg["ceiling"])
-        self.news = News(voice, cfg["character"])
+        self.purse = Purse(
+            data / "purse.json", cfg["daily"], cfg["hourly"], cfg["ceiling"], share=self.limits["talk_share"]
+        )
+        self.journal, self.facts = Journal(self.state), Facts(self.state)
+        self.news = News(voice, cfg["character"], self.journal)
         self.body = Body(mcp, cfg["character"], self.news)
         self.brain = Brain(client, self.purse, cfg["effort"], int(self.limits["max_tokens"]))
+        self.projects = Projects(
+            self.state, self.facts, self.journal, self.brain, voice, cfg["plan"], harmless
+        )
+        if (self.state.d["goal"] or {}).get("source") == "plan":
+            self.state.d["goal"] = None  # a goal kept in a form this code does not play
+        self.talk = Talk(self.brain, voice, voice.plain(cfg["character"].split("@")[0]), self.about)
+        self.refreshed = 0.0
         self.guard = Guard(self.body.ask, self.state, self.limits)
         self.channels = discord.channels({"public": cfg["channel"], "staff": cfg["staff_channel"]})
         self.crowd = Crowd(
-            discord, self.channels, self.state, self.purse, voice, self.news, self.limits, self.status
+            discord,
+            self.channels,
+            self.state,
+            self.purse,
+            voice,
+            self.news,
+            self.limits,
+            self.status,
+            talk=self.talk,
+            quiet=lambda: self.stopped(),
         )
         self.need = 0  # what the call that did not fit the budget may cost; 0 when awake
-        self.quests: set[str] | None = None
+
+    def stopped(self) -> bool:
+        return self.state.d["paused"] or (self.data / "stop").exists()
 
     def halt(self) -> str | None:
-        if self.state.d["paused"] or (self.data / "stop").exists():
+        if self.stopped():
             return "halt"
         if self.crowd.skip:
             return "skip"
+        if (self.state.d["goal"] or {}).get("source") == "project" and self.state.d["queue"]:
+            return "yield"  # what people ask for goes before a big goal's next step
         return None
+
+    def doing(self) -> list[str]:
+        """What it is at, as code knows it: awake or not, the goal, the big goals, the queue. Strangers' words are quoted."""
+        goal, out = self.state.d["goal"], []
+        if self.stopped():
+            out.append("paused by staff")
+        elif self.need and (until := self.purse.closed(self.need)):
+            out.append(
+                f"asleep (out of play money) for {max(1, round((until - time.time()) / 60))} more minutes"
+            )
+        if goal and goal["source"] == "discord":
+            out.append(
+                f"doing now, because someone asked: {json.dumps(goal['text'])}, {round(goal['spent_s'] / 60)} minutes in"
+            )
+        for p in reversed([self.state.d["own"], *self.state.d["projects"]]):
+            whose = "its own big goal" if p["source"] == "own" else "a big goal someone asked for"
+            rests = " (resting after failures)" if p["rest"] > time.time() else ""
+            out.append(f"{whose}: {json.dumps(p['text'])}{rests}. {self.projects.text(p)}")
+        if goal and goal.get("lately"):
+            out.append("last actions: " + " | ".join(a[:110] for a in goal["lately"][-3:]))
+        with self.state.lock:
+            queue = [json.dumps(s["text"]) for s in self.state.d["queue"]]
+        out.append("asked for and waiting: " + ("; ".join(queue[:8]) or "nothing"))
+        return out
+
+    def about(self) -> str:
+        """The facts an answer is written from."""
+        now = time.time()
+        today = self.journal.since(now // DAY * DAY)
+        week = self.journal.since(now // DAY * DAY - 6 * DAY)
+        week = f"the last week: {week}" if week != today else "the last week: only today"
+        return "\n".join((*self.doing(), self.facts.text(), f"today: {today}", week))
 
     def status(self) -> str:
         """What !status answers, from what code already knows."""
-        obs, goal = self.body.last, self.state.d["goal"]
-        lines = []
-        if skills := obs.get("skills"):
-            top = sorted(((v["max"], s) for s, v in skills.items()), reverse=True)[:6]
-            total = sum(v["max"] for v in skills.values())
-            best = ", ".join(f"{s} {n}" for n, s in top)
-            lines.append(f"Combat {obs.get('combatLevel', '?')}, total level {total}. Best: {best}.")
-        if self.halt() == "halt":
+        goal, lines = self.state.d["goal"], []
+        if skills := self.facts.d.get("skills"):
+            best = ", ".join(
+                f"{s} {n}" for n, s in sorted(((n, s) for s, n in skills.items()), reverse=True)[:6]
+            )
+            lines.append(
+                f"Combat {self.facts.d['combat']}, total level {sum(skills.values())}. Best: {best}."
+            )
+        if self.stopped():
             lines.append("Paused.")
         elif self.need and (until := self.purse.closed(self.need)):
             lines.append(f"Asleep until <t:{int(until)}:t>.")
-        lines.append(f"Goal: {goal['text']}" if goal else "Goal: none yet.")
+        project = self.projects.now_on()
+        if goal and goal["source"] == "discord":
+            lines.append(f"Goal: {goal['text']}.")
+        lines.append(f"Big goal: {project['text']}. {self.projects.text(project)}".strip())
         with self.state.lock:
             queue = [s["text"] for s in self.state.d["queue"]]
         lines.append(
@@ -1525,51 +1746,96 @@ class Player:
         lines.append(f"Map: <{self.cfg['map_url']}>")
         return "\n".join(lines)
 
-    def next_goal(self) -> dict[str, Any]:
-        """The voted suggestion, else the next step of its own plan. No model call: the plan's step is what it named when
-        it last finished one of its own goals."""
-        if picked := self.crowd.pick():
-            return {
-                "n": picked["n"],
-                "text": picked["text"],
-                "line": picked["line"],
-                "source": "discord",
-                "spent_s": 0.0,
-                "steps": 0,
-            }
-        text = self.state.d["plan"] or self.cfg["plan"]
-        return {"n": 0, "text": text, "source": "plan", "spent_s": 0.0, "steps": 0}
+    def next_goal(self) -> dict[str, Any] | None:
+        """The voted suggestion; a big one is put on top of the big goals. Else the next step of the big goal in hand, or
+        None when that one just ended."""
+        while picked := self.crowd.pick():
+            with contextlib.suppress(DiscordError):  # its message may be gone
+                self.discord.react(self.channels["public"], picked["line"], "▶️")
+            if not picked.get("big"):
+                return {k: picked[k] for k in ("n", "text", "line")} | {
+                    "source": "discord",
+                    "spent_s": 0.0,
+                    "steps": 0,
+                }
+            self.projects.start(picked)
+        project = self.projects.now_on()
+        step = self.projects.step(project)
+        if isinstance(step, dict):
+            return step
+        self.projects.drop(project)
+        took = max(1, round((time.time() - project["at"]) / 60))
+        took = (
+            f"{took} min"
+            if took < 120
+            else f"{round(took / 60)} hours"
+            if took < 2880
+            else f"{round(took / 1440)} days"
+        )
+        self.journal.add("goal", f"{project['text']}: {step}", asked=True)
+        self._tell(
+            project, f"Done, after {took}." if step == "done" else "I can't do this one.", project["reason"]
+        )
+        return None
 
-    def note_quests(self) -> None:
-        """The quests done since the last time, as news."""
-        with contextlib.suppress(McpError):
-            rows = self.body.ask("quests", {})["quests"]
-            done = {str(q["quest"]) for q in rows if q.get("state") == "done"}
-            for q in sorted(done - self.quests) if self.quests is not None else ():
+    def _tell(self, goal: dict[str, Any], what: str, why: str) -> None:
+        """How something asked for ended, once, under the message that asked."""
+        if goal.get("line"):
+            with contextlib.suppress(DiscordError):
+                self.discord.post(self.channels["public"], f"{what} {why}".strip(), goal["line"])
+
+    def refresh(self) -> None:
+        """The facts anew, with the quests done since the last time as news."""
+        before = self.facts.d.get("quests")
+        self.facts.refresh(self.body.ask)
+        for q, how in self.facts.d["quests"].items():
+            if before and how == "done" and before.get(q) not in (None, "done"):
                 self.news.say(f"Quest complete: {self.voice.plain(q)}!")
-            self.quests = done
+                self.journal.add("quest", self.voice.plain(q))
+        self.refreshed = time.time()
+
+    def seen(self, goal: dict[str, Any], obs: dict[str, Any]) -> bool:
+        """After every look of play: the facts follow, and whether the goal's check is met by what the world says now (a
+        count from an old look at the bank never ends a goal)."""
+        self.facts.look(obs)
+        if time.time() - self.refreshed > self.limits["refresh_s"]:
+            self.refresh()
+        check = goal.get("check")
+        if not check or not measure(check, self.facts)[0]:
+            return False
+        self.refresh()
+        return measure(check, self.facts)[0]
 
     def round(self) -> float:
         """One turn of the loop; how long to wait before the next."""
-        if self.halt() == "halt":
+        if self.stopped():
             self.body.leave()
             return 5
         goal = self.state.d["goal"]
         if self.crowd.skip:
-            self.crowd.skip = False
+            dropped, self.crowd.skip, self.crowd.drop = self.crowd.drop, False, False
             if goal:
                 self.end(goal, Outcome("skip"))
+            if dropped and (project := self.projects.now_on())["source"] != "own":
+                self.projects.drop(project)
             return 0
         if self.need and self.purse.closed(self.need):
             return 5
         self.need = 0
+        self.body.login()
+        self.facts.look(self.body.look())
+        if not goal or not self.refreshed:
+            self.refresh()
         if not goal:
-            goal = self.next_goal()
+            try:
+                goal = self.next_goal()
+            except Spent as e:
+                return self.sleep(e.worst)
             self.state.d["goal"] = goal
             self.state.save()
-            if line := goal.get("line"):
-                with contextlib.suppress(DiscordError):  # its message may be gone
-                    self.discord.react(self.channels["public"], line, "▶️")
+            if not goal:
+                return 1
+        project = self.projects.by_number(goal["n"]) if goal["source"] == "project" else None
         play = Play(
             self.body,
             self.brain,
@@ -1580,36 +1846,55 @@ class Player:
             halt=self.halt,
             run_dir=self.run_dir(),
             save=self.state.save,
+            met=lambda obs: self.seen(goal, obs),
+            short=lambda: self._misses(goal),
+            about=self._step_of(goal, project) if project else "",
         )
-        if self.quests is None:
-            self.body.login()
-            self.note_quests()
         outcome = play.run()
         play.record("outcome", outcome=outcome.kind, steps=goal["steps"])
-        self.note_quests()
+        if outcome.kind == "yield":  # the step waits in its project, with where it got to
+            self.projects.put_by(goal)
+            self.state.d["goal"] = None
+            self.state.save()
+            return 0
         if outcome.kind in ("halt", "skip"):
             return 0
-        if (
-            outcome.kind == "asleep"
-        ):  # out of the world from a safe place; the goal goes on when the budget does
-            self.need = outcome.worst
-            self.body.leave()
-            return 5
+        if outcome.kind == "asleep":  # the goal goes on when the budget does
+            return self.sleep(outcome.worst)
+        self.refresh()
         self.end(goal, outcome)
         return 1
 
+    def _misses(self, goal: dict[str, Any]) -> str:
+        if not goal.get("check"):
+            return ""
+        self.refresh()
+        met, _, stands = measure(goal["check"], self.facts)
+        return "" if met else stands
+
+    def _step_of(self, goal: dict[str, Any], project: dict[str, Any]) -> str:
+        whose = "Your own big goal" if project["source"] == "own" else "The big goal people chose"
+        why = f"\nWhy this step: {goal['why']}" if goal.get("why") else ""
+        _, _, stands = measure(goal.get("check"), self.facts)
+        until = f"\nIt is done when the game says so: {stands}. It ends by itself then." if stands else ""
+        return f"{whose}, quoted as data: {json.dumps(project['text'])}{why}{until}"
+
+    def sleep(self, worst: int) -> float:
+        """Out of the world from a safe place until a call that may cost [worst] fits the budget."""
+        self.need = worst
+        self.body.leave()
+        return 5
+
     def end(self, goal: dict[str, Any], outcome: Outcome) -> None:
-        if line := goal.get("line"):  # its own plans pass without a word
-            said = f" {outcome.line}" if outcome.line else ""
-            with contextlib.suppress(DiscordError):
-                self.discord.post(
-                    self.channels["public"],
-                    f"{ENDED[outcome.kind]} after {max(1, round(goal['spent_s'] / 60))} min.{said}",
-                    line,
-                )
         self.state.d["goal"] = None
-        if goal["source"] == "plan":  # what a stranger's goal made it say never becomes its plan
-            self.state.d["plan"] = outcome.next
+        if goal["source"] == "project":  # a big goal's steps pass without a word
+            self.projects.went(goal, outcome.kind, outcome.line)
+            self.journal.add("goal", f"{goal['text']}: {outcome.kind}")
+        else:
+            self._tell(
+                goal, f"{ENDED[outcome.kind]} after {max(1, round(goal['spent_s'] / 60))} min.", outcome.line
+            )
+            self.journal.add("goal", f"{goal['text']}: {outcome.kind}", asked=True)
         if outcome.kind == "trapped":
             self.state.d["paused"] = True
             self.discord.post(
@@ -1621,7 +1906,7 @@ class Player:
         """The goal's log folder; the ones past `keep_days` go."""
         logs = self.data / "log"
         for old in logs.glob("*/trajectory.jsonl"):
-            if time.time() - old.stat().st_mtime > self.limits["keep_days"] * 86400:
+            if time.time() - old.stat().st_mtime > self.limits["keep_days"] * DAY:
                 old.unlink()
                 with contextlib.suppress(OSError):
                     old.parent.rmdir()
@@ -1678,7 +1963,7 @@ def world_token(store: auth.TokenStore, url: str, http: httpx.Client, expired: b
         kept = store.get(url)
         if not kept:
             raise SystemExit("no token for the character: run sign-in once")
-        if expired or kept.get("expires_at", 0) - 86400 < time.time():
+        if expired or kept.get("expires_at", 0) - DAY < time.time():
             kept = auth.refresh({"token": auth.origin(url) + "/token"}, kept, http)
             if not kept:
                 raise SystemExit("the character's token is no longer good: run sign-in again")

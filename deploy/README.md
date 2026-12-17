@@ -206,9 +206,16 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
 
 ## 💬 The Discord player
 
-One character that the Discord server steers (`research/agents/agent/discord_player.py`): a message that mentions the bot (or `!goal <text>`)
-suggests, 👍 votes on it pick, Claude Haiku plays through the player's MCP, and the bot replies when it is done. Code posts
-what the game says happened: quests, rare drops, bosses, deaths, every tenth level. A public host only.
+One character that people on the Discord server talk to and steer (`research/agents/agent/discord_player.py`, its talk and big
+goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A public host only.
+
+- **Talk**: a message to it (a mention, a reply to one of its messages, or one plainly meant for it) is read by one call with
+  no tools, which answers in a sentence or three, takes it as a request, or both. `!goal <text>` and `!status` work too.
+- **Requests** get its 👍 and wait for votes; ▶️ when one starts, and one reply when it ends. A small one goes before the next
+  step of a big one.
+- **Big goals** ("max this account") are kept on disk and worked for days in steps of an hour at most, each with a check the
+  game settles, planned again after every failure. Three at most, the newest first; its own never ends and has no posts.
+- Code posts what the game says happened: quests, rare drops, bosses, deaths, every tenth level.
 
 | To turn it on | |
 |---|---|
@@ -220,15 +227,18 @@ what the game says happened: quests, rare drops, bosses, deaths, every tenth lev
 | The character's token | `docker exec -it discordplayer /app/.venv/bin/python -m agent.discord_player sign-in`, its code entered on the world's `/device` page. Make the character (the player's MCP, `create_character`) and take it off Tutorial Island by hand: it has no tool for the design screen. Then `docker restart discordplayer` |
 | Start | `!resume` in the staff channel: it starts paused |
 
-Staff channel: `!pause`, `!resume`, `!skip`, `!budget <dollars>` (never above `ceiling`). `touch <data_dir>/discordplayer/stop`
-does what `!pause` does. Discord is polled every 10 seconds, so a command takes that long, then the action under way ends
+Staff channel: `!pause`, `!resume`, `!skip`, `!drop` (the big goal it is on), `!budget <dollars>` (never above `ceiling`). `touch <data_dir>/discordplayer/stop`
+does what `!pause` does. Paused, it answers nobody. Discord is polled every 4 seconds, so a command takes that long, then the action under way ends
 (at most about 40 seconds more).
 
 - **Contained**: the container has read-only code, no capability, capped memory, CPU and processes, and writes
   `<data_dir>/discordplayer` alone. Its network has no route out: `discorddoor` passes TLS to api.anthropic.com and
   discord.com and a pipe to the world, nothing else.
 - **Money**: each call's worst case is taken from the hour's and the day's limit before it is sent and settled from the API's
-  usage numbers, in `purse.json`. No Discord message calls the model.
+  usage numbers, in `purse.json`. A tenth of both limits is for answering people and the rest for play, so neither spends the
+  other's; a person and a minute have limits of their own.
+- **What a message can do**: become an answer or a goal. Its words are quoted data in a call with no tools and nothing secret,
+  the answer passes the outgoing filter, and no plan of the character's own is made in a call that holds them.
 - **Its limits** (the day's Grand Exchange and giveaway caps, the queue, the cooldown) are `discord_player.limits` in
   `research/agents/config.yaml`.
 
