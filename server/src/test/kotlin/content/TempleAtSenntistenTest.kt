@@ -198,6 +198,17 @@ class TempleAtSenntistenTest {
     }
 
     @Test
+    fun azzanadra_goes_on_to_the_relic_for_a_player_who_walked_off_with_both_artefacts_given() {
+        TestUtils.getMockPlayer("tas-both").use { p ->
+            p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.THE_TEMPLE_AT_SENNTISTEN), Q.MISSIONS)
+            for (given in listOf(TempleTalk.ICON_GIVEN, TempleTalk.HORN_GIVEN)) TempleTalk.set(p, given)
+            assertTrue(TempleTalk.answer(p, NPC(I.AZZANADRA)))
+            through(p)
+            assertEquals(Q.ARTEFACTS, Q.stage(p))
+        }
+    }
+
+    @Test
     fun ghorrocks_globes_by_the_walkthrough() {
         TestUtils.getMockPlayer("tas-ghorrock").use { p ->
             p.skills.setStaticLevel(Skills.MAGIC, 60)

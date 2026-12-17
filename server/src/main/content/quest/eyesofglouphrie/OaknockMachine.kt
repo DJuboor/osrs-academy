@@ -382,7 +382,8 @@ object OaknockMachine {
         fun fill(g: Int, free: List<Int>): List<List<Int>?> {
             if (g == 3) return emptyList()
             var best: List<List<Int>?> = emptyList()
-            for (c in sets(free, g + 1).filter { s -> s.sumOf { value(have[it]) } == t[g + 1] } + listOf(null)) {
+            // discs of the same worth fill a slot alike: one choice for each set of worths
+            for (c in sets(free, g + 1).filter { s -> s.sumOf { value(have[it]) } == t[g + 1] }.distinctBy { s -> s.map { value(have[it]) }.sorted() } + listOf(null)) {
                 val all = listOf(c) + fill(g + 1, free - (c ?: emptyList()).toSet())
                 if (best.isEmpty() || all.sumOf { it?.size ?: 0 } > best.sumOf { it?.size ?: 0 }) best = all
                 if (null !in best) break
@@ -398,7 +399,8 @@ object OaknockMachine {
      */
     fun give(have: List<Int>, t: IntArray): List<Int> {
         val filled = groups(have, t)
-        val spare = have.indices - filled.filterNotNull().flatten().toSet()
+        // a few of each size are choice enough: every triple of a full pack would hold up the game
+        val spare = (have.indices - filled.filterNotNull().flatten().toSet()).sortedBy { value(have[it]) }.let { if (it.size <= 10) it else it.take(5) + it.takeLast(5) }
         val g = filled.indexOf(null)
         fun worth(s: List<Int>) = s.sumOf { value(have[it]) }
         val toward = sets(spare, g).flatMap { c ->

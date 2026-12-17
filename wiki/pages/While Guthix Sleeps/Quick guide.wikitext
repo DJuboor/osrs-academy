@@ -427,6 +427,174 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "pack",
+      "text": "Bank whatever you do not need in Movario's base: it weighs you on the way in and out, and what you find there takes six spaces. Keep a fire, an air, an earth, a water and a mind rune, and some food.",
+      "when": {
+        "stage": 7,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Unpowered orb",
+                "id": 567
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Black platebody",
+                "id": 1125
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Iron chainbody",
+                "id": 1101
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Astral rune",
+                "id": 9075
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Lantern lens",
+                "id": 4542
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Sapphire lantern",
+                "id": 4702
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Pink dye",
+                "id": 6955
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Restore potion(4)",
+                "id": 2430
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Fire rune",
+          "id": 554
+        },
+        {
+          "item": "Air rune",
+          "id": 556
+        },
+        {
+          "item": "Earth rune",
+          "id": 557
+        },
+        {
+          "item": "Water rune",
+          "id": 555
+        },
+        {
+          "item": "Mind rune",
+          "id": 558
+        }
+      ],
+      "expect": {
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Unpowered orb",
+                  "id": 567
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Black platebody",
+                  "id": 1125
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Iron chainbody",
+                  "id": 1101
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Astral rune",
+                  "id": 9075
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Lantern lens",
+                  "id": 4542
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Sapphire lantern",
+                  "id": 4702
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Pink dye",
+                  "id": 6955
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Restore potion(4)",
+                  "id": 2430
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "table",
       "text": "Search the broken table, open the trapdoor and climb into Movario's base.",
       "when": {
@@ -6516,7 +6684,27 @@ The steps follow the player's actual state: each applies when its condition hold
           3826,
           1
         ]
-      }
+      },
+      "items": [
+        {
+          "item": "Dagon'hai hat",
+          "id": 14499,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe top",
+          "id": 14497,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe bottom",
+          "id": 14501,
+          "worn": true,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "ledge",
@@ -6537,11 +6725,31 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 32
-      }
+      },
+      "items": [
+        {
+          "item": "Dagon'hai hat",
+          "id": 14499,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe top",
+          "id": 14497,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe bottom",
+          "id": 14501,
+          "worn": true,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "afterlucien",
-      "text": "Talk to Idria in the castle.",
+      "text": "Jump back off the ledge, climb down the wall and walk out of the camp in your robes; then talk to Idria in the castle.",
       "when": {
         "stage": 32
       },
@@ -6557,7 +6765,78 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 33
-      }
+      },
+      "items": [
+        {
+          "item": "Dagon'hai hat",
+          "id": 14499,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe top",
+          "id": 14497,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe bottom",
+          "id": 14501,
+          "worn": true,
+          "consumed": false
+        }
+      ],
+      "route": [
+        {
+          "text": "Jump back to the snow wall.",
+          "target": {
+            "name": "Ledge",
+            "x": 2947,
+            "y": 3822,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Jump-to"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2947,
+                3815,
+                2960,
+                3826,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the wall.",
+          "target": {
+            "loc": "loc/climbing-wall",
+            "name": "Climbing wall",
+            "x": 2942,
+            "y": 3822,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2940,
+                3815,
+                2960,
+                3826,
+                1
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "movario",
@@ -8271,6 +8550,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "train",
     "track",
     "track-go",
+    "pack",
     "table",
     "door-sign",
     "door-fire",
