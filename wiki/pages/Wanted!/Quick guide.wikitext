@@ -1136,7 +1136,62 @@
       },
       "expect": {
         "stage": 100
-      }
+      },
+      "route": [
+        {
+          "text": "Walk to the mine's south-east corner.",
+          "target": {
+            "name": "Portal",
+            "x": 2931,
+            "y": 4817,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "not": {
+                  "area": [
+                    2880,
+                    4800,
+                    2943,
+                    4863,
+                    0
+                  ]
+                }
+              },
+              {
+                "area": [
+                  2920,
+                  4805,
+                  2940,
+                  4828,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Use the portal to leave the essence mine.",
+          "target": {
+            "name": "Portal"
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2880,
+                4800,
+                2943,
+                4863,
+                0
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
