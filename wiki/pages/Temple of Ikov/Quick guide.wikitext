@@ -502,7 +502,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "x": 2671,
         "y": 9804,
         "z": 0,
-        "loc": "loc/lever-bracket"
+        "loc": "loc/lever-bracket",
+        "spawned": true
       },
       "action": {
         "option": "Pull"

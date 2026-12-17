@@ -534,7 +534,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "name": "Fire altar",
         "x": 3506,
         "y": 3316,
-        "z": 0
+        "z": 0,
+        "spawned": true
       },
       "action": {
         "option": "Light"
