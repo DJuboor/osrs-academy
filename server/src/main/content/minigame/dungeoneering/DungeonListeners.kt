@@ -1,6 +1,7 @@
 package content.minigame.dungeoneering
 
 import core.api.*
+import core.game.global.action.DoorActionHandler
 import core.game.global.action.PickupHandler
 import core.game.node.item.GroundItem
 import core.game.dialogue.DialogueFile
@@ -8,8 +9,11 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.scenery.Constructed
 import core.game.node.scenery.Scenery
+import core.game.node.scenery.SceneryBuilder
 import core.tools.END_DIALOGUE
+import org.rs09.consts.Sounds
 
 /** A floor's doors, their locks and obstacles, and the start room's ladder out. */
 class DungeonListeners : InteractionListener {
@@ -39,6 +43,13 @@ class DungeonListeners : InteractionListener {
             val (room, side) = dungeon.doorway(node.location) ?: return@on true
             val door = dungeon.door(room, side) ?: node as Scenery
             dungeon.use(player, room, side, door)
+            return@on true
+        }
+
+        // a room's own inner doors, to its closets; every theme's swings as its one loc (Warped has no open one)
+        on(Dg.locs(INNER_DOOR), IntType.SCENERY, "open") { player, node ->
+            playAudio(player, if ((node as? Constructed)?.replaced == null) Sounds.DOOR_OPEN_62 else 60 /* the shut door's, as DoorActionHandler plays it */)
+            swing(node as Scenery)
             return@on true
         }
 
@@ -191,6 +202,13 @@ class DungeonListeners : InteractionListener {
 
         /** A plain Door (Enter) of its own that some Abandoned and Furnished puzzle rooms have in their north doorway. */
         const val OTHER_DOOR = 50341
+        const val INNER_DOOR = 51258
+
+        /** Opens an inner door, or shuts an open one. */
+        fun swing(door: Scenery) {
+            val shut = (door as? Constructed)?.replaced
+            if (shut != null) SceneryBuilder.replace(door, shut) else DoorActionHandler.open(door, null, door.id, -1, true, -1, false)
+        }
 
         /** What a floor's doors, their locks and their obstacles offer: each opens the doorway as its kind asks (Dungeon.use). */
         val DOOR_OPTIONS = arrayOf("enter", "open", "unlock", "force-bar", "imbue-energy", "destroy", "burn", "dispel", "exorcise",

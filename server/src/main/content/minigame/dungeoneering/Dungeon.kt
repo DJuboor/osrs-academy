@@ -10,6 +10,7 @@ import core.game.node.item.GroundItemManager
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.world.GameWorld
+import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
@@ -119,19 +120,31 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         nearest(room, 7, 8).firstOrNull { l -> !Bosses.blocked(l) && Pathfinder.find(from, l).let { it.isSuccessful && !it.isMoveNear } } ?: openTile(room, 7, 8)
     }
 
-    /** [room]'s tiles inside its walls, a monster of [size] tiles a side fitting on each, nearest ([x], [y]) first. */
-    private fun nearest(room: Int, x: Int, y: Int, size: Int = 1): List<Location> =
-        (1..15 - size).flatMap { tx -> (1..15 - size).map { ty -> tx to ty } }.sortedBy { (tx, ty) -> (tx - x) * (tx - x) + (ty - y) * (ty - y) }
+    /** [room]'s tiles inside its walls, nearest template tile ([x], [y]) first. */
+    private fun nearest(room: Int, x: Int, y: Int): List<Location> =
+        (1..14).flatMap { tx -> (1..14).map { ty -> tx to ty } }.sortedBy { (tx, ty) -> (tx - x) * (tx - x) + (ty - y) * (ty - y) }
             .map { (tx, ty) -> map.tile(room, tx, ty) }
 
-    /**
-     * [room]'s tile ([x], [y]), or the open tile nearest it inside the room's walls and not in [taken]: a template's wall,
-     * table, pillar or pit (601's blocked tiles without a floor) can sit on a fixed tile. A monster of
-     * [size] tiles a side needs every tile it stands on open, or a dragon wakes astride a wall.
-     */
-    private fun openTile(room: Int, x: Int, y: Int, taken: Set<Location> = emptySet(), size: Int = 1): Location =
-        nearest(room, x, y, size).firstOrNull { l -> footprint(l, size).all { it !in taken && !Bosses.blocked(it) } }
-            ?: if (size > 1) openTile(room, x, y, taken) else map.tile(room, x, y)
+    /** [room]'s tile ([x], [y]), or the open tile nearest it: a template's wall, table, pillar or pit can sit on a fixed tile. */
+    private fun openTile(room: Int, x: Int, y: Int): Location = nearest(room, x, y).firstOrNull { !Bosses.blocked(it) } ?: map.tile(room, x, y)
+
+    /** [room]'s tiles that can be walked to from the door the party comes in by, as it is built: not a closet behind a shut door. */
+    private val reach = HashMap<Int, Set<Location>>()
+    private fun reach(room: Int): Set<Location> = reach.getOrPut(room) {
+        val way = Side.values().firstOrNull { layout.parent[room] >= 0 && layout.neighbour(room, it) == layout.parent[room] } ?: return@getOrPut emptySet()
+        val b = map.roomBase(room); val seen = linkedSetOf(front(room, way)); val next = ArrayDeque(seen)
+        while (next.isNotEmpty()) { val l = next.removeFirst()
+            for (d in listOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)) { val to = l.transform(d)
+                if (to.x - b.x in 1..14 && to.y - b.y in 1..14 && d.canMove(to) && seen.add(to)) next += to } }
+        seen
+    }
+    private val standing = HashMap<Int, HashSet<Location>>()
+
+    /** Whether one of [size] tiles a side can stand on [l]: every tile open to the party and no other monster's, or a dragon wakes astride a wall. */
+    fun stands(room: Int, l: Location, size: Int): Boolean = footprint(l, size).all { it in reach(room) && !Bosses.blocked(it) && it !in standing[room].orEmpty() }
+    /** The tile nearest template tile ([x], [y]) where one of [size] can stand, or null. */
+    private fun place(room: Int, x: Int, y: Int, size: Int): Location? = nearest(room, x, y).firstOrNull { stands(room, it, size) }
+    fun stand(room: Int, l: Location, size: Int) { standing.getOrPut(room) { HashSet() } += footprint(l, size) }
 
     private fun footprint(l: Location, size: Int): List<Location> = (0 until size).flatMap { dx -> (0 until size).map { dy -> l.transform(dx, dy, 0) } }
 
@@ -278,16 +291,22 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             val (x, y) = Bosses.SPAWN[boss] ?: (7 to 7)
             val size = core.cache.def.impl.NPCDefinition.forId(id).size
             val (tx, ty) = DungeonMap.turnSized(x, y, size, size, plan.getValue(room).turns)
-            bossMonster = DungeonMonster(id, map.roomBase(room).transform(tx, ty, 0), this, room, boss = true).also { it.fight = Bosses.fight(boss, it); it.init() }
+            // its own spot, or the nearest with room for it: some templates' walls reach into it once turned
+            val spot = map.roomBase(room).transform(tx, ty, 0)
+            val at = if (footprint(spot, size).none { Bosses.blocked(it) }) spot else place(room, x, y, size) ?: spot
+            bossMonster = DungeonMonster(id, at, this, room, boss = true).also { it.fight = Bosses.fight(boss, it); it.init() }
             return
         }
         if (room == layout.start) Smuggler.spawn(this)
         if (layout.role[room] != RoomRole.NORMAL) return
         val guardian = settings.hard || layout.rooms.any { layout.parent[it] == room && layout.doors[it] == Door.Guardian }
-        val taken = HashSet<Location>()
-        for ((i, id) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }, players.size).withIndex()) {
-            val size = core.cache.def.impl.NPCDefinition.forId(id).size
-            val m = DungeonMonster(id, openTile(room, 4 + 3 * (i % 3), 4 + 4 * (i / 3), taken, size).also { taken += footprint(it, size) }, this, room)
+        for ((i, picked) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }, players.size).withIndex()) {
+            val def = core.cache.def.impl.NPCDefinition.forId(picked)
+            val x = 4 + 3 * (i % 3); val y = 4 + 4 * (i / 3)
+            // one too big for what the room has free gives its place to a forgotten warrior of its level
+            val (id, l) = place(room, x, y, def.size)?.let { picked to it } ?: ((Monsters.pick("Forgotten warrior", def.combatLevel) ?: picked) to (place(room, x, y, 1) ?: openTile(room, x, y)))
+            stand(room, l, core.cache.def.impl.NPCDefinition.forId(id).size)
+            val m = DungeonMonster(id, l, this, room)
             m.init()
             monsters++
             guards.getOrPut(room) { ArrayList() } += m

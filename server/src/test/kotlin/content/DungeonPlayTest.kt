@@ -16,6 +16,7 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
+import core.game.world.map.Direction
 import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
 import core.net.packet.PacketWriteQueue
@@ -255,5 +256,32 @@ class DungeonPlayTest {
             if (d.options.orEmpty().none { it.equals(option, true) }) wrong += "$theme ${Dg.loc(id, theme)} (601's $id): ${d.name} ${d.options?.toList()} lacks $option"
         }
         assertEquals(emptyList<String>(), wrong)
+    }
+
+    private fun nearby(d: Dungeon, room: Int) = d.layout.rooms.first { it == d.layout.parent[room] }.let { parent -> Side.values().first { d.layout.neighbour(room, it) == parent } }
+
+    /** Some rooms have closets shut by an inner door: it opens, and no monster a guardian door waits on starts behind one. */
+    @Test fun a_rooms_inner_doors_open_and_its_monsters_stand_on_the_near_side() {
+        var doors = 0
+        for (floor in listOf(1, 12, 18, 36, 48)) for (seed in 1L..3L) with("inner-$floor-$seed", DungeonSettings(floor, 6, DungeonSize.MEDIUM, 1), 99, seed) { (p), d ->
+            d.layout.rooms.forEach { d.open(it) }
+            for (room in d.layout.rooms) if (d.layout.role[room] == RoomRole.NORMAL) {
+                val from = d.front(room, nearby(d, room))
+                for (m in d.guards[room].orEmpty()) assertTrue(Pathfinder.find(from, m).let { it.isSuccessful && !it.isMoveNear },
+                    "floor $floor seed $seed, template ${d.plan.getValue(room).template.x},${d.plan.getValue(room).template.y}: ${m.name} can't be reached")
+                if (floor != 1 || doors > 0) continue
+                val door = tiles(d, room).firstNotNullOfOrNull { l -> RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).firstOrNull { o -> o != null && Dg.loc601(o.id) == 51258 } } ?: continue
+                val way = listOf(Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH)[door.rotation]
+                val beyond = door.location.transform(way)
+                fun open() = way.canMove(beyond)
+                d.guards[room].orEmpty().forEach { it.clear() }
+                assertFalse(open(), "shut to begin with")
+                p.properties.teleportLocation = if (Pathfinder.find(from, beyond).let { it.isSuccessful && !it.isMoveNear }) beyond else door.location
+                TestUtils.advanceTicks(1, false)
+                InteractionListeners.run(door.id, IntType.SCENERY, "open", p, door); TestUtils.advanceTicks(6, false)
+                assertTrue(open(), "the door let nobody through"); doors++
+            }
+        }
+        assertTrue(doors > 0, "no inner door tried")
     }
 }
