@@ -31,6 +31,7 @@ Haunted Mine
 Hazeel Cult
 Horror from the Deep
 Imp Catcher
+In Pyre Need
 Jungle Potion
 Lost City
 Lumbridge Diary (Beginner)
@@ -45,6 +46,7 @@ Pirate's Treasure
 Plague City
 Priest in Peril
 Prince Ali Rescue
+Regicide
 Rogue Trader
 Romeo & Juliet
 Rune Mysteries
@@ -91,3 +93,5 @@ Troll Romance
 The Golem
 Fairytale I - Growing Pains
 Heroes' Quest
+Meeting History
+Wanted!

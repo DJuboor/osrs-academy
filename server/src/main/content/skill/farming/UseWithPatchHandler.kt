@@ -74,6 +74,12 @@ class UseWithPatchHandler : InteractionListener {
             clearDead(player, p)
             return@on true
         }
+        on(IntType.SCENERY, "guide") { player, _ -> // every patch's
+            openInterface(player, org.rs09.consts.Components.SKILL_GUIDE_V2_499)
+            setVarp(player, 965, 21)
+            setAttribute(player, "skillMenu", 21)
+            return@on true
+        }
         onUseWith(IntType.SCENERY, allowedNodes.toIntArray(), *FarmingPatch.patchNodes.toIntArray()) { player, used, with ->
             if (with.id == content.quest.backtomyroots.JadeVinePatch.WRAPPER) return@onUseWith content.quest.backtomyroots.JadeVinePatch.useWith(player, used.asItem(), with.asScenery()) // academy: the jade vine patch is Back to my Roots'
             val patch = FarmingPatch.forObject(with.asScenery()) ?: return@onUseWith true

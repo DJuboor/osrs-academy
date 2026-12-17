@@ -450,8 +450,8 @@ class GhorrockListeners : InteractionListener, core.api.StartupListener {
             sendDialogue(player, RUSTED)
             return@on true
         }
-        on(I.STAIRS_WEST_UP, IntType.SCENERY, "climb") { player, _ -> climb(player, Location.create(2905, 3933, 1)); true }
-        on(I.STAIRS_EAST_UP, IntType.SCENERY, "climb") { player, _ -> climb(player, Location.create(2923, 3933, 1)); true }
+        on(I.STAIRS_WEST_UP, IntType.SCENERY, "climb") { player, _ -> climb(player, Location.create(2905, 3931, 1)); true }
+        on(I.STAIRS_EAST_UP, IntType.SCENERY, "climb") { player, _ -> climb(player, Location.create(2921, 3931, 1)); true }
         on(I.STAIRS_DOWN, IntType.SCENERY, "climb-down") { player, node ->
             climb(player, if (node.location.x < 2915) Location.create(2909, 3932, 0) else Location.create(2922, 3932, 0))
             true

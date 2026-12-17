@@ -107,4 +107,23 @@ class TokTzKetDillTest {
             assertTrue(p.skills.getExperience(Skills.CONSTRUCTION) > before)
         }
     }
+
+    /** Ket-Grol sends the player to the library, whose cave entrance on the city's west side did nothing. */
+    @Test
+    fun the_cave_entrance_on_the_west_side_leads_to_the_library_and_back() {
+        content.area.tzhaar.TzhaarListeners().defineListeners()
+        TestUtils.getMockPlayer("toktz-library").use { p ->
+            fun through(x: Int, y: Int) {
+                val entrance = core.game.world.map.RegionManager.getObject(x, y, 0, 31292)!!
+                InteractionListeners.get(31292, IntType.SCENERY.ordinal, "go-through")!!.invoke(p, entrance)
+                TestUtils.advanceTicks(3, false)
+            }
+            through(2435, 5145)
+            assertEquals(Location.create(2475, 5214, 0), p.location)
+            assertFalse(core.game.world.map.RegionManager.isClipped(p.location))
+            through(2476, 5213)
+            assertEquals(Location.create(2437, 5146, 0), p.location)
+            assertFalse(core.game.world.map.RegionManager.isClipped(p.location))
+        }
+    }
 }

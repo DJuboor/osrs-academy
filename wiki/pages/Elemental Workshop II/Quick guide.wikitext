@@ -1155,7 +1155,31 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "2650": 1
         }
-      }
+      },
+      "route": [
+        {
+          "text": "Climb the stairs at the east side to the upper level.",
+          "target": {
+            "name": "Stairs",
+            "x": 1958,
+            "y": 5159,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              1930,
+              5140,
+              1970,
+              5180,
+              3
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "pipe",

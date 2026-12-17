@@ -108,6 +108,8 @@ class DefenderListeners : InteractionListener, LoginListener, StartupListener {
         const val LIBRARY_BOOK = 39212
         const val LIBRARY_SCROLLS = 39213
         const val RED_MIST = 39214
+        /** Set while a red mist of the player's hangs in the air, for the quest guide. */
+        const val ATTR_MIST = "dov:red-mist"
         val GARDEN_GUARDS = intArrayOf(39215, 39216, 39217, 39218, 39219)
 
         /**
@@ -154,6 +156,12 @@ class DefenderListeners : InteractionListener, LoginListener, StartupListener {
             return true
         }
         fun invasion(p: Player) = vb(p) in FORGE_SEEN until SAVED
+
+        /** Arrav has spoken: every bottle of mist carried is an empty bottle again. */
+        fun mistLeaks(p: Player) {
+            val mist = amountInInventory(p, BOTTLE_OF_MIST)
+            if (mist > 0 && removeItem(p, Item(BOTTLE_OF_MIST, mist))) addItemOrDrop(p, BOTTLE, mist)
+        }
 
         fun giveBottles(p: Player) {
             val have = amountInInventory(p, BOTTLE) + amountInInventory(p, BOTTLE_OF_MIST)
@@ -296,6 +304,7 @@ class DefenderListeners : InteractionListener, LoginListener, StartupListener {
             if (!removeItem(player, BOTTLE)) return@onUseWith true
             addItemOrDrop(player, BOTTLE_OF_MIST)
             removeScenery(with as Scenery)
+            removeAttribute(player, ATTR_MIST)
             sendMessage(player, "You fill the bottle with the red mist.")
             return@onUseWith true
         }
@@ -421,8 +430,8 @@ class DefenderListeners : InteractionListener, LoginListener, StartupListener {
             MIST_DOOR_1 -> when {
                 open || v >= MET_ARRAV -> handleAutowalkDoor(player, door)
                 v == FIRST_DOOR -> { handleAutowalkDoor(player, door); runTask(player, 3) { DefenderCutscenes.ArravCutscene(player, player.location).start() } }
+                // the bottles stay: they leak while Arrav speaks ([mistLeaks]), and are filled again for the second door
                 v == SEEN_BALCONY && amountInInventory(player, BOTTLE_OF_MIST) >= 3 -> {
-                    removeItem(player, Item(BOTTLE_OF_MIST, 3))
                     setVb(player, FIRST_DOOR)
                     sendMessage(player, "The red mist seeps from the bottles and into you. The door opens.")
                     handleAutowalkDoor(player, door)
@@ -553,8 +562,9 @@ class ArmouredZombieBehavior : NPCBehavior(*DUNGEON_ZOMBIES) {
         if (vb(p) !in SEEN_BALCONY until SECOND_DOOR || !inInventory(p, BOTTLE)) return
         val mist = addScenery(DefenderListeners.RED_MIST, self.location, 0, 10)
         sendMessage(p, "A strange red mist rises from the dying zombie.")
+        setAttribute(p, DefenderListeners.ATTR_MIST, true)
         GameWorld.Pulser.submit(object : Pulse(50) {
-            override fun pulse(): Boolean { if (mist.isActive) removeScenery(mist); return true }
+            override fun pulse(): Boolean { if (mist.isActive) { removeScenery(mist); removeAttribute(p, DefenderListeners.ATTR_MIST) }; return true }
         })
     }
 }

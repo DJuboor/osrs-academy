@@ -77,6 +77,8 @@ The steps follow the player's actual state: each applies when its condition hold
     "cheevers-spade-in",
     "cheevers-burn",
     "cheevers-spade",
+    "hynn-fingers",
+    "hynn-age",
     "hynn",
     "next-room",
     "next-room-table",
@@ -2835,7 +2837,30 @@ The steps follow the player's actual state: each applies when its condition hold
           2458,
           4942
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Walk-through the open stone door.",
+          "target": {
+            "name": "Open Door",
+            "x": 2477,
+            "y": 4940,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "area": [
+              2478,
+              4940,
+              2478,
+              4940,
+              0
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "cheevers-prise",
@@ -3311,6 +3336,82 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         ]
       }
+    },
+    {
+      "id": "hynn-fingers",
+      "text": "Ms. Hynn Terprett asks for the number of fingers on everything's left hand multiplied together: enter 0.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2443,
+          4930,
+          2458,
+          4942
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-randomriddle": 0
+        }
+      },
+      "target": {
+        "npc": "npc/ms-hynn-terprett",
+        "name": "Ms. Hynn Terprett",
+        "x": 2451,
+        "y": 4939,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        },
+        "area": [
+          2470,
+          4966,
+          2492,
+          4978
+        ]
+      },
+      "input": 0
+    },
+    {
+      "id": "hynn-age",
+      "text": "Ms. Hynn Terprett asks how old her daughter is: enter 10.",
+      "when": {
+        "stage": 2,
+        "area": [
+          2443,
+          4930,
+          2458,
+          4942
+        ],
+        "attribute": {
+          "quest:recruitmentdrive-randomriddle": 2
+        }
+      },
+      "target": {
+        "npc": "npc/ms-hynn-terprett",
+        "name": "Ms. Hynn Terprett",
+        "x": 2451,
+        "y": 4939,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "expect": {
+        "attribute": {
+          "quest:recruitmentdrive-stagestate": 1
+        },
+        "area": [
+          2470,
+          4966,
+          2492,
+          4978
+        ]
+      },
+      "input": 10
     },
     {
       "id": "hynn",

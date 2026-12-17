@@ -14806,5 +14806,51 @@
    574,
    17
   ]
+ },
+ {
+  "name": "TzHaar library",
+  "kind": "other",
+  "from": [
+   2437,
+   5146,
+   0
+  ],
+  "to": [
+   2475,
+   5214,
+   0
+  ],
+  "click": {
+   "id": 31292,
+   "x": 2435,
+   "y": 5145,
+   "z": 0,
+   "option": "Go-through"
+  },
+  "both": false,
+  "ticks": 4
+ },
+ {
+  "name": "TzHaar library exit",
+  "kind": "other",
+  "from": [
+   2475,
+   5214,
+   0
+  ],
+  "to": [
+   2437,
+   5146,
+   0
+  ],
+  "click": {
+   "id": 31292,
+   "x": 2476,
+   "y": 5213,
+   "z": 0,
+   "option": "Go-through"
+  },
+  "both": false,
+  "ticks": 4
  }
 ]

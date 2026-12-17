@@ -64,6 +64,11 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Rope",
         "id": 954,
         "note": "tied in Lumbridge Swamp's dark hole once, to climb down into the caves"
+      },
+      {
+        "item": "Candle lantern",
+        "id": 4531,
+        "note": "lit, for the swamp caves and Juna's cave: without a light the insects there kill"
       }
     ]
   },
@@ -1137,7 +1142,8 @@ The steps follow the player's actual state: each applies when its condition hold
             }
           }
         }
-      ]
+      ],
+      "note": "If a death takes the body from you, it lies here again."
     },
     {
       "id": "swamp-rope",
@@ -1245,6 +1251,12 @@ The steps follow the player's actual state: each applies when its condition hold
               }
             ]
           }
+        }
+      ],
+      "items": [
+        {
+          "item": "Candle lantern",
+          "id": 4531
         }
       ]
     },

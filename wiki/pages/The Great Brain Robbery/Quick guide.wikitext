@@ -372,7 +372,171 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 15
-      }
+      },
+      "route": [
+        {
+          "text": "Climb down the ladder from the secret room.",
+          "target": {
+            "name": "Ladder",
+            "x": 3819,
+            "y": 2843,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3817,
+                    2842,
+                    3821,
+                    2846,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Descend the stairs into the water, in the diving gear.",
+          "target": {
+            "name": "Stairs",
+            "x": 3827,
+            "y": 9254,
+            "z": 0
+          },
+          "action": {
+            "option": "Descend"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3817,
+                    2842,
+                    3821,
+                    2846,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3822,
+                    9251,
+                    3833,
+                    9258,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Swim west and climb the stairs.",
+          "target": {
+            "name": "Stairs",
+            "x": 3785,
+            "y": 9254,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3817,
+                    2842,
+                    3821,
+                    2846,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3822,
+                    9251,
+                    3833,
+                    9258,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3777,
+                    9242,
+                    3835,
+                    9267,
+                    1
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb the ladder up to the statue.",
+          "target": {
+            "name": "Ladder",
+            "x": 3784,
+            "y": 9254,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    3817,
+                    2842,
+                    3821,
+                    2846,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3822,
+                    9251,
+                    3833,
+                    9258,
+                    0
+                  ]
+                },
+                {
+                  "area": [
+                    3777,
+                    9242,
+                    3835,
+                    9267,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    3782,
+                    9250,
+                    3795,
+                    9259,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "book",

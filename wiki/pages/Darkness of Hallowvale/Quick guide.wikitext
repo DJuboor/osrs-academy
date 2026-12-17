@@ -659,7 +659,58 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
-          "text": "Search the table to the west, Open the trapdoor under it and Climb-into the tunnel.",
+          "text": "Search the table to the west: there is a trapdoor under it.",
+          "target": {
+            "name": "Table",
+            "x": 3598,
+            "y": 3216,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "attribute": {
+              "hallowvale:table": [
+                1,
+                2
+              ]
+            },
+            "area": [
+              3595,
+              3213,
+              3602,
+              3217,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the trapdoor under the table.",
+          "target": {
+            "name": "Table",
+            "x": 3598,
+            "y": 3216,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "attribute": {
+              "hallowvale:table": 2
+            },
+            "area": [
+              3595,
+              3213,
+              3602,
+              3217,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb into the tunnel.",
           "target": {
             "name": "Table",
             "x": 3598,
@@ -764,7 +815,43 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
-          "text": "Search the pots by the locked door for a key, then use it on the door (it stays in the lock).",
+          "text": "Search the pots by the locked door for its key.",
+          "target": {
+            "name": "Pots",
+            "x": 3608,
+            "y": 3222,
+            "z": 0
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3599,
+              3219,
+              3608,
+              3227,
+              0
+            ],
+            "any": [
+              {
+                "has": [
+                  {
+                    "item": "Door key",
+                    "id": 9654
+                  }
+                ]
+              },
+              {
+                "attribute": {
+                  "hallowvale:door": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Open the locked door to the east with the key.",
           "target": {
             "name": "Door",
             "x": 3608,
@@ -1079,7 +1166,7 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
-          "text": "Climb the ladder and Search the wall to the west of it for the ladder top.",
+          "text": "Climb the ladder and search the wall to the west of it for the top of a ladder.",
           "target": {
             "name": "Wall",
             "x": 3625,
@@ -1094,13 +1181,44 @@ The steps follow the player's actual state: each applies when its condition hold
               3620,
               3235,
               3635,
-              3245,
-              2
-            ]
+              3245
+            ],
+            "attribute": {
+              "hallowvale:ladder-top": [
+                1,
+                9
+              ]
+            }
           }
         },
         {
-          "text": "Back down, Search the broken ladder (the top in your pack) and Climb-down it.",
+          "text": "Back down, search the broken ladder with its top in your pack: it is mended.",
+          "target": {
+            "name": "Broken ladder",
+            "x": 3629,
+            "y": 3240,
+            "z": 1
+          },
+          "action": {
+            "option": "Search"
+          },
+          "done": {
+            "area": [
+              3620,
+              3235,
+              3635,
+              3245
+            ],
+            "attribute": {
+              "hallowvale:ladder-top": [
+                2,
+                9
+              ]
+            }
+          }
+        },
+        {
+          "text": "Climb down the mended ladder.",
           "target": {
             "name": "Ladder",
             "x": 3629,

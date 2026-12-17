@@ -91,6 +91,23 @@ class GardenOfTranquilityTest {
     }
 
     @Test
+    fun charming_kragen_ends_at_his_deal() {
+        // as with Lyra: his last line led nowhere, so the cabbages were never agreed on and his seeds never came
+        TestUtils.getMockPlayer("garden-kragen-talk").use { p ->
+            stage(p, GardenOfTranquility.GATHERING)
+            p.equipment.replace(Item(Items.RING_OF_CHAROSA_6465), core.game.container.impl.EquipmentContainer.SLOT_RING)
+            core.game.dialogue.DialogueLabeller.open(p, KragenDialogue(), NPC.create(NPCs.KRAGEN_2325, Location.create(2668, 3377, 0)))
+            for (i in 0 until 60) {
+                if (p.dialogueInterpreter.dialogue == null) break
+                // two options: the [Charm] one is second; three: "That's a deal" is first
+                val button = when (p.interfaceManager.chatbox?.id) { 228 -> 3; 230 -> 2; else -> 0 }
+                p.dialogueInterpreter.handle(0, button); TestUtils.advanceTicks(2, false)
+            }
+            assertEquals(1, GardenOfTranquility.vb(p, GardenOfTranquility.VB_KRAGEN))
+        }
+    }
+
+    @Test
     fun onions_sown_for_lyra_are_refused_protection_and_count_once_picked() {
         TestUtils.getMockPlayer("garden-lyra").use { p ->
             stage(p, GardenOfTranquility.GATHERING)

@@ -2,9 +2,13 @@
 
 import json
 
+import httpx
+import pytest
+
 from harness import conditions, lanes, report, rows, staging, steps
 from harness.capabilities import table
 from harness.guides import Guide, load, read
+from harness.mcp import McpClient
 from harness.quest import state_name
 
 NPC = {"kind": "npc", "name": "Cook", "x": 3209, "y": 3215, "z": 0}
@@ -96,7 +100,8 @@ def test_the_judge():
     assert steps.judge(before, helper(10, "wheat"), None, steps.REPEATS)[0] == "fail"
     assert steps.judge(before, helper(10, "wheat"), False, steps.REPEATS) == ("again", "")  # expect says: not finished yet
     assert steps.judge(before, helper(10, "wheat"), False, steps.REPEATS_EXPECTED)[0] == "fail"
-    assert "expect holds" in steps.judge(before, helper(10, "wheat"), True, 2)[1]
+    assert steps.judge(before, helper(10, "wheat"), True, 2) == ("again", "")  # an expect can hold from the start: the guide decides
+    assert "expect holds" in steps.judge(before, helper(10, "wheat"), True, steps.REPEATS)[1]
     # a step written to repeat until its expect holds (rake until 75% support) has its own budget, not 15 attempts
     assert steps.judge(before, helper(10, "wheat"), False, steps.REPEATS_EXPECTED, repeat=150) == ("again", "")
     assert steps.judge(before, helper(10, "wheat"), False, 150, repeat=150)[0] == "fail"
@@ -212,7 +217,7 @@ def test_this_trees_guides_and_coverage_table_load():
     assert len(guides) >= 150 and all(g.name and g.slug for g in guides)
     assert read(json.loads('{"name": "X", "quest": "activity/x", "setup": {"x": 1}, "counter": {"varp": 1}, "steps": []}')).counter
     caps = table()
-    assert len(caps) == 104 and {c["status"] for c in caps} == {"tool", "generic", "impossible"}
+    assert len(caps) == 105 and {c["status"] for c in caps} == {"tool", "generic", "impossible"}
 
 
 def test_a_menu_that_comes_round_again_takes_the_next_scripted_entry():
@@ -248,6 +253,16 @@ def test_an_account_name_starts_with_the_runs_prefix_and_fits():
 def test_a_book_left_open_is_paged_by_its_next_button():
     assert steps.page_turn({"interface": 49}) == ("press_button", {"interface": 49, "component": 53})
     assert steps.page_turn({"interface": 501}) is None and steps.page_turn(None) is None
+    # the last page asks whether to tear it out: that is answered, not turned past
+    assert steps.page_turn({"interface": 49, "text": "As you finish reading the book...", "canContinue": True}) is None
+    assert steps.turns_page({"interface": 49, "component": 53}) and not steps.turns_page({"interface": 49, "component": 51}) and not steps.turns_page({"tile": {"x": 1, "y": 2}})
+
+
+def test_a_world_that_says_it_is_restarting_is_one_that_went_away(monkeypatch):
+    client, gone = McpClient("http://x"), {"restarting": True, "retry_after": 30, "message": "the world is restarting"}
+    monkeypatch.setattr(client, "_rpc", lambda method, params: {"content": [{"type": "text", "text": json.dumps(gone)}]})
+    with pytest.raises(httpx.HTTPError):  # what a dropped connection raises: the session waits, logs in again and starts the step over
+        client.call("observe", {"player": "h1"})
 
 
 def test_a_stack_is_carried_in_one_slot_and_the_largest_is_dropped_when_there_is_no_room():
@@ -265,6 +280,8 @@ def test_a_stack_is_carried_in_one_slot_and_the_largest_is_dropped_when_there_is
 def test_what_a_step_is_waiting_to_hold_is_its_expect_and_its_items_not_carried():
     step = {"expect": {"has": [{"item": "Asgarnian ale", "id": 1905}, "Rope"]}, "items": [{"item": "Nails", "need": 10, "have": 4, "ok": False}, {"item": "Hammer", "ok": True}]}
     assert steps.waiting_for(step) == {"Asgarnian ale": 1, "Rope": 1, "Nails": 6}
+    assert steps.waiting_for({"fight": {"npc": "Rat", "ends": {"has": [{"item": "Rat's tail"}]}}}) == {"Rat's tail": 1}
+    assert steps.waiting_for({"fight": "ambient"}) == steps.waiting_for({"fight": {"npc": "Rat", "ends": "death"}}) == {}
 
 
 def test_a_draft_is_the_trees_own_guide_under_its_name():

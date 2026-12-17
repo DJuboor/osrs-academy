@@ -15,6 +15,7 @@ import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.TEARS
 import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.TOUR
 import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.TUNNEL
 import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.VB_CITIZENS
+import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.VB_CORPSE
 import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.VB_DEACON
 import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.VB_DUKE
 import content.quest.deathtothedorgeshuun.DeathToTheDorgeshuun.Companion.VB_EDGE_WARNED
@@ -155,8 +156,13 @@ object DttdZanik {
     fun toured(player: Player, varbit: Int) = setVb(player, varbit, 1)
 
     fun layBody(player: Player) {
-        removeItem(player, Item(ZANIK_BODY, 1))
+        removeItem(player, Item(ZANIK_BODY, amountInInventory(player, ZANIK_BODY)))
         DeathToTheDorgeshuun.setStage(player, TEARS)
+    }
+
+    /** A body lost on a death lies outside the hideout again: nobody else has one, and Juna answers only to it. */
+    fun bodyBack(player: Player) {
+        if (stage(player) == ZANIK_DEAD && !hasAnItem(player, ZANIK_BODY, true).exists()) setVb(player, VB_CORPSE, 1)
     }
 
     /** Lumbridge, for the tour: the town and its fields from the swamp to the Al Kharid gate, the castle, and the cellar. */

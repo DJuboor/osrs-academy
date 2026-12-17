@@ -68,7 +68,7 @@ public final class PhasmatysZone extends MapZone implements Plugin<Object> {
                     return false;
                 }
 
-                if (npc.getId() == NPCs.GHOST_BANKER_1702) {
+                if (npc.getId() == NPCs.GHOST_BANKER_1702 || npc.getId() == NPCs.GHOST_GUARD_1706) { // academy: the guards answer for themselves (GhostGuard)
                     // Kludge to prevent this module from overriding NPC
                     // handling until I rip this piece of Vexia shit out.
                     return false;
@@ -212,7 +212,7 @@ public final class PhasmatysZone extends MapZone implements Plugin<Object> {
         boolean force = object.getLocation().equals(3659, 3508, 0) && player.getLocation().getY() < 3508 || object.getLocation().equals(3652, 3485, 0) && player.getLocation().getX() > 3652;
         force = force || content.quest.ghostsahoy.GhostsAhoy.Companion.freePassage(player); // academy: free passage once Necrovarus is commanded (Ghosts Ahoy)
         if (!force && !player.getInventory().contains(4278, 2)) {
-            player.getDialogueInterpreter().open(1706);
+            GhostGuard.refuse(player); // academy: nothing answered to the guard's id, so the barrier refused without a word
             return;
         }
         if (force || player.getInventory().remove(new Item(4278, 2))) {

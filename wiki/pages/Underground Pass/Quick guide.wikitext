@@ -106,7 +106,8 @@ The steps follow the player's actual state: each applies when its condition hold
     "dove",
     "doll-dove",
     "disciples",
-    "wear-robes",
+    "wear-robe-top",
+    "wear-robe-bottom",
     "temple-door",
     "temple-well",
     "koftik-out",
@@ -2665,8 +2666,8 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
-      "id": "wear-robes",
-      "text": "Wear both Zamorak robes: only followers of Zamorak may enter Iban's temple.",
+      "id": "wear-robe-top",
+      "text": "Wear the first Zamorak robe: only followers of Zamorak may enter Iban's temple.",
       "when": {
         "stage": 95,
         "has": [
@@ -2678,7 +2679,15 @@ The steps follow the player's actual state: each applies when its condition hold
             "item": "Zamorak robe",
             "id": 1035
           }
-        ]
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Zamorak robe",
+              "id": 1033
+            }
+          ]
+        }
       },
       "action": {
         "option": "Wear",
@@ -2693,7 +2702,62 @@ The steps follow the player's actual state: each applies when its condition hold
           "item": "Zamorak robe",
           "id": 1035
         }
-      ]
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Zamorak robe",
+            "id": 1033
+          }
+        ]
+      }
+    },
+    {
+      "id": "wear-robe-bottom",
+      "text": "Wear the other Zamorak robe too.",
+      "when": {
+        "stage": 95,
+        "has": [
+          {
+            "item": "Zamorak robe",
+            "id": 1033
+          },
+          {
+            "item": "Zamorak robe",
+            "id": 1035
+          }
+        ],
+        "not": {
+          "worn": [
+            {
+              "item": "Zamorak robe",
+              "id": 1035
+            }
+          ]
+        }
+      },
+      "action": {
+        "option": "Wear",
+        "item": "Zamorak robe (1035)"
+      },
+      "items": [
+        {
+          "item": "Zamorak robe",
+          "id": 1033
+        },
+        {
+          "item": "Zamorak robe",
+          "id": 1035
+        }
+      ],
+      "expect": {
+        "worn": [
+          {
+            "item": "Zamorak robe",
+            "id": 1035
+          }
+        ]
+      }
     },
     {
       "id": "disciples",

@@ -3,6 +3,7 @@ package platform.bots
 import core.ServerStore
 import core.cache.def.impl.ItemDefinition
 import core.game.container.Container
+import core.game.ge.GEDB
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.request.RequestType
@@ -15,6 +16,8 @@ import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.Route
 import platform.market.BotMarket
 import platform.market.Classes
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -88,8 +91,12 @@ object BotTrade {
 
     /** What bots give and ask for one of an item, and its guide; [buy] is 0 for what they don't take. */
     class Quote(val buy: Int, val sell: Int, val guide: Int, val at: Int)
-    private val quotes = HashMap<Int, Quote>()
+    private val quotes = ConcurrentHashMap<Int, Quote>()
     private const val QUOTE_TICKS = 500
+    /** Prices out of date are read again here: a new bot looks at every good, and those reads in its tick held the world
+     *  for a second or more. */
+    private val pricer = Executors.newSingleThreadExecutor { r -> Thread(r, "bot-prices").also { it.isDaemon = true } }
+    private val pricing = ConcurrentHashMap.newKeySet<Int>()
 
     /** An item's unnoted id (a note trades as its item). */
     fun unnoted(id: Int): Int = ItemDefinition.forId(id)?.let { if (!it.isUnnoted && it.noteId > -1) it.noteId else id } ?: id
@@ -99,16 +106,30 @@ object BotTrade {
 
     /**
      * The bots' prices for [item] (a note is priced as its item), kept a few minutes (each is several reads of the
-     * exchange's database). Buying: [BUY] of the lower of the guide and a shop's price, always under the guide and under
-     * the exchange bots' best ask. Selling: [SELL] of the higher of the two, always over the exchange bots' best bid, the
+     * exchange's database); older ones stand until they have been read again, off the game thread.
+     * Buying: [BUY] of the lower of the guide and a shop's price, always under the guide and under the exchange bots'
+     * best ask. Selling: [SELL] of the higher of the two, always over the exchange bots' best bid, the
      * high alchemy and the buying price. Not a commodity: neither.
      */
     fun quote(item: Int): Quote {
         val id = unnoted(item)
         val now = GameWorld.ticks
-        quotes[id]?.let { if (now - it.at < QUOTE_TICKS) return it }
+        quotes[id]?.let { old ->
+            if (now - old.at >= QUOTE_TICKS && pricing.add(id)) pricer.execute { try { quotes[id] = price(id, now) } finally { pricing.remove(id) } }
+            return old
+        }
+        return price(id, now).also { quotes[id] = it }
+    }
+
+    private fun price(id: Int, now: Int): Quote {
+        var q = Quote(0, 0, 0, now)
+        GEDB.run { q = read(id, now) } // its reads on one connection
+        return q
+    }
+
+    private fun read(id: Int, now: Int): Quote {
         val def = ItemDefinition.forId(id)
-        val q = if (def == null || id == COINS || id in BotMarket.DISCONTINUED || !def.isTradeable || BotMarket.cls(id) != Classes.Kind.COMMODITY) Quote(0, 0, 0, now)
+        return if (def == null || id == COINS || id in BotMarket.DISCONTINUED || !def.isTradeable || BotMarket.cls(id) != Classes.Kind.COMMODITY) Quote(0, 0, 0, now)
         else {
             val guide = BotMarket.guide(id).coerceAtLeast(1)
             val shop = Classes.shopPrice[id]
@@ -117,8 +138,6 @@ object BotTrade {
             val sell = max(max(ceil(max(guide, shop ?: 0) * SELL).toInt(), BotMarket.marketPrice(id, true) + 1), max(def.getAlchemyValue(true), buy) + 1)
             Quote(buy, sell, guide, now)
         }
-        quotes[id] = q
-        return q
     }
 
     /** Tests: prices are read again. */

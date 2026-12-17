@@ -1255,7 +1255,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "loc": "loc/catapult-29436",
-        "name": "Catapult",
+        "name": "Rotten Catapult",
         "x": 2185,
         "y": 3183,
         "z": 0

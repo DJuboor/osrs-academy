@@ -146,6 +146,34 @@ class TheFeudTest {
         }
     }
 
+    /** The urchin's distraction runs out: whoever missed it asks him again, until the pocket is picked. */
+    @Test
+    fun a_missed_distraction_is_asked_for_again() {
+        TestUtils.getMockPlayer("feud-distract").use { p ->
+            stage(p, TheFeud.CAUGHT)
+            p.location = Location.create(3358, 2969, 0)
+            val urchin = NPC(FeudHooks.URCHIN)
+            val villager = NPC(1888, Location.create(3359, 2969, 0)).also { it.init() } // one is near, whoever else walks by
+            /** Asks the urchin, who takes the villager nearest by: who that is. */
+            fun ask(): NPC {
+                assertEquals("s40", FeudHooks.entry(p, urchin))
+                assertTrue(FeudHooks.talk(p, urchin))
+                FeudHooks.varbit(p, urchin, TheFeud.VARBIT, 7, 8) // "Here I go!"
+                return p.getAttribute<NPC?>(FeudHooks.ATTR_MARK, null)!!
+            }
+            fun pick(mark: NPC) { InteractionListeners.get(mark.getShownNPC(p).id, IntType.NPC.ordinal, "pickpocket")!!.invoke(p, mark) } // the click landed
+            try {
+                val late = ask()
+                assertEquals(TheFeud.DISTRACTED, TheFeud.stage(p))
+                core.api.setAttribute(late, FeudHooks.ATTR_DISTRACTED, core.api.getWorldTicks() - 1)
+                pick(late)
+                assertEquals(TheFeud.DISTRACTED, TheFeud.stage(p), "too late: he knows your tricks")
+                pick(ask())
+                assertEquals(TheFeud.PICKED, TheFeud.stage(p))
+            } finally { villager.clear() }
+        }
+    }
+
     @Test
     fun the_blackjack_move_leads_a_watched_mark_to_a_quiet_spot_then_knocks_him_out() {
         TestUtils.getMockPlayer("feud-bj-move").use { p ->

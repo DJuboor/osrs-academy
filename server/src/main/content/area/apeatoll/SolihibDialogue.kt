@@ -23,6 +23,16 @@ class SolihibDialogue : InteractionListener {
             openNpcShop(player, NPCs.SOLIHIB_1433)
             return@on true
         }
+        on(NPCs.HAMAB_1437, IntType.NPC, "talk-to") { player, node ->
+            if (!hasRequirement(player, Quests.MONKEY_MADNESS)) return@on true
+            DialogueLabeller.open(player, HamabDialogueFile(), node as NPC)
+            return@on true
+        }
+        on(NPCs.HAMAB_1437, IntType.NPC, "trade") { player, _ ->
+            if (!hasRequirement(player, Quests.MONKEY_MADNESS)) return@on true
+            openNpcShop(player, NPCs.HAMAB_1437)
+            return@on true
+        }
     }
 
     class SolihibDialogueLabellerFile : DialogueLabeller() {
@@ -36,6 +46,22 @@ class SolihibDialogue : InteractionListener {
             )
             label("trade")
             exec { player, _ -> openNpcShop(player, NPCs.SOLIHIB_1433) }
+            goto("nowhere")
+        }
+    }
+
+    /** Hamab, at the crafting stall. */
+    class HamabDialogueFile : DialogueLabeller() {
+        override fun addConversation() {
+            assignToIds(NPCs.HAMAB_1437)
+
+            npc(ChatAnim.FRIENDLY, "Would you like to buy or sell some crafting equipment?")
+            options(
+                DialogueOption("trade", "Yes, please."),
+                DialogueOption("nowhere", "No, thanks.")
+            )
+            label("trade")
+            exec { player, _ -> openNpcShop(player, NPCs.HAMAB_1437) }
             goto("nowhere")
         }
     }

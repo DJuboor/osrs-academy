@@ -508,7 +508,7 @@ class CastleWarsListeners : InteractionListener {
             forceMove(player, player.location, end, 0, 30)
             return@on true
         }
-        on(intArrayOf(CastleWars.saradominTrapdoor, CastleWars.zamorakTrapdoor), IntType.SCENERY, "Climb-down") { player, trapdoor ->
+        on(intArrayOf(CastleWars.saradominTrapdoor, CastleWars.zamorakTrapdoor), IntType.SCENERY, "go-down", "climb-down") { player, trapdoor ->
             val team = if (trapdoor.id == CastleWars.saradominTrapdoor) CastleWarsTeam.SARADOMIN else CastleWarsTeam.ZAMORAK
             if (CastleWarsGame.teamOf(player) != team) {
                 sendMessage(player, "Only the ${team.teamName} team may use this trapdoor.")

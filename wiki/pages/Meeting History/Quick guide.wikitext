@@ -2441,8 +2441,42 @@ The steps follow the player's actual state: each applies when its condition hold
       "note": "From the present the key works only on the spot, with nothing else carried or worn and no follower; in the past it works anywhere."
     },
     {
+      "id": "dig-spade",
+      "text": "Take the spade from Laura's finished shed.",
+      "when": {
+        "stage": 40,
+        "attribute": {
+          "meetinghistory:laura": 4
+        },
+        "lacks": [
+          {
+            "item": "Spade",
+            "id": 13579
+          }
+        ]
+      },
+      "target": {
+        "name": "Spade",
+        "x": 3372,
+        "y": 5225,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Spade",
+            "id": 13579
+          }
+        ]
+      }
+    },
+    {
       "id": "dig",
-      "text": "Rub the enchanted key on the spot (2592,3365) and choose the key's stem, Past - B (in the past, rub it anywhere). Take the spade from Laura's finished shed and use it on the soil mound west of the shed.",
+      "text": "Use the spade on the soil mound west of Laura's shed.",
       "when": {
         "stage": 40,
         "attribute": {
@@ -2699,6 +2733,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "map",
     "laura-brooch",
     "bury",
+    "dig-spade",
     "dig",
     "return-brooch",
     "finish"

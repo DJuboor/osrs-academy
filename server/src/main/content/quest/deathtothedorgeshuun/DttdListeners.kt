@@ -22,8 +22,11 @@ import core.game.dialogue.ChatAnim
 import core.game.dialogue.DialogueLabeller
 import core.game.dialogue.DialogueOption
 import core.game.dialogue.FacialExpression
+import core.game.event.EventHook
+import core.game.event.SelfDeathEvent
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -32,7 +35,14 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 
-class DttdListeners : InteractionListener {
+class DttdListeners : InteractionListener, LoginListener {
+    override fun login(player: Player) {
+        DttdZanik.bodyBack(player)
+        player.hook(Event.SelfDeath, object : EventHook<SelfDeathEvent> {
+            override fun process(entity: Entity, event: SelfDeathEvent) = DttdZanik.bodyBack(entity as Player)
+        })
+    }
+
     override fun defineListeners() {
         // Zanik in the castle cellar (4338 shows 4337 by varbit 2264) and at your side
         on(intArrayOf(4337, 4338, DttdZanik.FOLLOWER, DttdZanik.FOLLOWER_HAM, DttdZanik.FOLLOWER_CRATE, DttdZanik.FOLLOWER_SHOWDOWN), IntType.NPC, "talk-to") { player, node ->

@@ -165,7 +165,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "chamber",
-      "text": "Use the large key on the south door (2568,9893) to pass it, walk onto the north door's tile (walk_to 2566,9901) and use the key on that door (use_item with x 2566, y 9901): with Waterfall Quest done it takes you into the inner chamber.",
+      "text": "Use the large key on the north door of the passage: with Waterfall Quest done it takes you into the inner chamber.",
       "when": {
         "stage": 15,
         "has": [
@@ -207,7 +207,30 @@ The steps follow the player's actual state: each applies when its condition hold
           9920,
           0
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Use the large key on the south door to pass it.",
+          "target": {
+            "name": "Door",
+            "x": 2568,
+            "y": 9893,
+            "z": 0
+          },
+          "action": {
+            "use": "A key"
+          },
+          "done": {
+            "area": [
+              2560,
+              9894,
+              2600,
+              9901,
+              0
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "cave-key",

@@ -854,10 +854,510 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "lights",
-      "text": "For each of the eight landing lights: Search it for its uncut gem, cut the gem with a chisel, and use the cut gem on the same light. From the east the lights are jade, red topaz, opal, sapphire, in two rows.",
+      "id": "light-1-fit",
+      "text": "Use the cut sapphire on the landing light it came from (north row, first from the west).",
       "when": {
-        "stage": 22
+        "stage": 22,
+        "varbit": {
+          "236": 0,
+          "245": 1
+        },
+        "has": [
+          {
+            "item": "Sapphire",
+            "id": 1607
+          }
+        ]
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2545,
+        "y": 2974,
+        "z": 0
+      },
+      "action": {
+        "use": "Sapphire (1607)"
+      },
+      "expect": {
+        "varbit": {
+          "236": 1
+        }
+      }
+    },
+    {
+      "id": "light-1-cut",
+      "text": "Cut the sapphire with a chisel.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "236": 0,
+          "245": 1
+        },
+        "has": [
+          {
+            "item": "Uncut sapphire",
+            "id": 1623
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Uncut sapphire"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Sapphire",
+            "id": 1607
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-1-spare",
+      "text": "The sapphire was crushed: buy a spare from Gnormadium Avlafrim for 500 coins.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "236": 0,
+          "245": 1
+        }
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 500
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Uncut sapphire",
+            "id": 1623
+          }
+        ]
+      },
+      "dialogue": [
+        "I need a spare uncut sapphire. (500 coins)"
+      ],
+      "kind": "recovery"
+    },
+    {
+      "id": "light-1",
+      "text": "Search the landing light (north row, first from the west) for its sapphire.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "236": 0
+        }
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2545,
+        "y": 2974,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "245": 1
+        }
+      },
+      "note": "A crushed gem is replaced by Gnormadium for 500 coins, or bring your own cut jade, red topaz and opal."
+    },
+    {
+      "id": "light-2-fit",
+      "text": "Use the cut opal on the landing light it came from (north row, second from the west).",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "237": 0,
+          "246": 1
+        },
+        "has": [
+          {
+            "item": "Opal",
+            "id": 1609
+          }
+        ]
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2548,
+        "y": 2974,
+        "z": 0
+      },
+      "action": {
+        "use": "Opal (1609)"
+      },
+      "expect": {
+        "varbit": {
+          "237": 1
+        }
+      }
+    },
+    {
+      "id": "light-2-cut",
+      "text": "Cut the opal with a chisel.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "237": 0,
+          "246": 1
+        },
+        "has": [
+          {
+            "item": "Uncut opal",
+            "id": 1625
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Uncut opal"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Opal",
+            "id": 1609
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-2-spare",
+      "text": "The opal was crushed: buy a spare from Gnormadium Avlafrim for 500 coins.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "237": 0,
+          "246": 1
+        }
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 500
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Uncut opal",
+            "id": 1625
+          }
+        ]
+      },
+      "dialogue": [
+        "I need a spare uncut opal. (500 coins)"
+      ],
+      "kind": "recovery"
+    },
+    {
+      "id": "light-2",
+      "text": "Search the landing light (north row, second from the west) for its opal.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "237": 0
+        }
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2548,
+        "y": 2974,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "246": 1
+        }
+      }
+    },
+    {
+      "id": "light-3-fit",
+      "text": "Use the cut red topaz on the landing light it came from (north row, third from the west).",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "238": 0,
+          "247": 1
+        },
+        "has": [
+          {
+            "item": "Red topaz",
+            "id": 1613
+          }
+        ]
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2551,
+        "y": 2974,
+        "z": 0
+      },
+      "action": {
+        "use": "Red topaz (1613)"
+      },
+      "expect": {
+        "varbit": {
+          "238": 1
+        }
+      }
+    },
+    {
+      "id": "light-3-cut",
+      "text": "Cut the red topaz with a chisel.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "238": 0,
+          "247": 1
+        },
+        "has": [
+          {
+            "item": "Uncut red topaz",
+            "id": 1629
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Uncut red topaz"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Red topaz",
+            "id": 1613
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-3-spare",
+      "text": "The red topaz was crushed: buy a spare from Gnormadium Avlafrim for 500 coins.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "238": 0,
+          "247": 1
+        }
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 500
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Uncut red topaz",
+            "id": 1629
+          }
+        ]
+      },
+      "dialogue": [
+        "I need a spare uncut red topaz. (500 coins)"
+      ],
+      "kind": "recovery"
+    },
+    {
+      "id": "light-3",
+      "text": "Search the landing light (north row, third from the west) for its red topaz.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "238": 0
+        }
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2551,
+        "y": 2974,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "247": 1
+        }
+      }
+    },
+    {
+      "id": "light-4-fit",
+      "text": "Use the cut jade on the landing light it came from (north row, fourth from the west).",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "239": 0,
+          "248": 1
+        },
+        "has": [
+          {
+            "item": "Jade",
+            "id": 1611
+          }
+        ]
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2554,
+        "y": 2974,
+        "z": 0
+      },
+      "action": {
+        "use": "Jade (1611)"
+      },
+      "expect": {
+        "varbit": {
+          "239": 1
+        }
+      }
+    },
+    {
+      "id": "light-4-cut",
+      "text": "Cut the jade with a chisel.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "239": 0,
+          "248": 1
+        },
+        "has": [
+          {
+            "item": "Uncut jade",
+            "id": 1627
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Uncut jade"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Jade",
+            "id": 1611
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-4-spare",
+      "text": "The jade was crushed: buy a spare from Gnormadium Avlafrim for 500 coins.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "239": 0,
+          "248": 1
+        }
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 500
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Uncut jade",
+            "id": 1627
+          }
+        ]
+      },
+      "dialogue": [
+        "I need a spare uncut jade. (500 coins)"
+      ],
+      "kind": "recovery"
+    },
+    {
+      "id": "light-4",
+      "text": "Search the landing light (north row, fourth from the west) for its jade.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "239": 0
+        }
       },
       "target": {
         "name": "Gnome landing light",
@@ -868,6 +1368,63 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Search"
       },
+      "expect": {
+        "varbit": {
+          "248": 1
+        }
+      }
+    },
+    {
+      "id": "light-5-fit",
+      "text": "Use the cut sapphire on the landing light it came from (south row, first from the west).",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "240": 0,
+          "249": 1
+        },
+        "has": [
+          {
+            "item": "Sapphire",
+            "id": 1607
+          }
+        ]
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2545,
+        "y": 2969,
+        "z": 0
+      },
+      "action": {
+        "use": "Sapphire (1607)"
+      },
+      "expect": {
+        "varbit": {
+          "240": 1
+        }
+      }
+    },
+    {
+      "id": "light-5-cut",
+      "text": "Cut the sapphire with a chisel.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "240": 0,
+          "249": 1
+        },
+        "has": [
+          {
+            "item": "Uncut sapphire",
+            "id": 1623
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Uncut sapphire"
+      },
       "items": [
         {
           "item": "Chisel",
@@ -875,9 +1432,466 @@ The steps follow the player's actual state: each applies when its condition hold
           "consumed": false
         }
       ],
-      "note": "A crushed gem is replaced by Gnormadium for 500 coins, or bring your own cut jade, red topaz and opal.",
       "expect": {
-        "stage": 23
+        "has": [
+          {
+            "item": "Sapphire",
+            "id": 1607
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-5-spare",
+      "text": "The sapphire was crushed: buy a spare from Gnormadium Avlafrim for 500 coins.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "240": 0,
+          "249": 1
+        }
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 500
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Uncut sapphire",
+            "id": 1623
+          }
+        ]
+      },
+      "dialogue": [
+        "I need a spare uncut sapphire. (500 coins)"
+      ],
+      "kind": "recovery"
+    },
+    {
+      "id": "light-5",
+      "text": "Search the landing light (south row, first from the west) for its sapphire.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "240": 0
+        }
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2545,
+        "y": 2969,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "249": 1
+        }
+      }
+    },
+    {
+      "id": "light-6-fit",
+      "text": "Use the cut opal on the landing light it came from (south row, second from the west).",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "241": 0,
+          "250": 1
+        },
+        "has": [
+          {
+            "item": "Opal",
+            "id": 1609
+          }
+        ]
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2548,
+        "y": 2969,
+        "z": 0
+      },
+      "action": {
+        "use": "Opal (1609)"
+      },
+      "expect": {
+        "varbit": {
+          "241": 1
+        }
+      }
+    },
+    {
+      "id": "light-6-cut",
+      "text": "Cut the opal with a chisel.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "241": 0,
+          "250": 1
+        },
+        "has": [
+          {
+            "item": "Uncut opal",
+            "id": 1625
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Uncut opal"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Opal",
+            "id": 1609
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-6-spare",
+      "text": "The opal was crushed: buy a spare from Gnormadium Avlafrim for 500 coins.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "241": 0,
+          "250": 1
+        }
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 500
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Uncut opal",
+            "id": 1625
+          }
+        ]
+      },
+      "dialogue": [
+        "I need a spare uncut opal. (500 coins)"
+      ],
+      "kind": "recovery"
+    },
+    {
+      "id": "light-6",
+      "text": "Search the landing light (south row, second from the west) for its opal.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "241": 0
+        }
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2548,
+        "y": 2969,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "250": 1
+        }
+      }
+    },
+    {
+      "id": "light-7-fit",
+      "text": "Use the cut red topaz on the landing light it came from (south row, third from the west).",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "242": 0,
+          "251": 1
+        },
+        "has": [
+          {
+            "item": "Red topaz",
+            "id": 1613
+          }
+        ]
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2551,
+        "y": 2969,
+        "z": 0
+      },
+      "action": {
+        "use": "Red topaz (1613)"
+      },
+      "expect": {
+        "varbit": {
+          "242": 1
+        }
+      }
+    },
+    {
+      "id": "light-7-cut",
+      "text": "Cut the red topaz with a chisel.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "242": 0,
+          "251": 1
+        },
+        "has": [
+          {
+            "item": "Uncut red topaz",
+            "id": 1629
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Uncut red topaz"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Red topaz",
+            "id": 1613
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-7-spare",
+      "text": "The red topaz was crushed: buy a spare from Gnormadium Avlafrim for 500 coins.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "242": 0,
+          "251": 1
+        }
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 500
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Uncut red topaz",
+            "id": 1629
+          }
+        ]
+      },
+      "dialogue": [
+        "I need a spare uncut red topaz. (500 coins)"
+      ],
+      "kind": "recovery"
+    },
+    {
+      "id": "light-7",
+      "text": "Search the landing light (south row, third from the west) for its red topaz.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "242": 0
+        }
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2551,
+        "y": 2969,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "251": 1
+        }
+      }
+    },
+    {
+      "id": "light-8-fit",
+      "text": "Use the cut jade on the landing light it came from (south row, fourth from the west).",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "243": 0,
+          "252": 1
+        },
+        "has": [
+          {
+            "item": "Jade",
+            "id": 1611
+          }
+        ]
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2554,
+        "y": 2969,
+        "z": 0
+      },
+      "action": {
+        "use": "Jade (1611)"
+      },
+      "expect": {
+        "varbit": {
+          "243": 1
+        }
+      }
+    },
+    {
+      "id": "light-8-cut",
+      "text": "Cut the jade with a chisel.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "243": 0,
+          "252": 1
+        },
+        "has": [
+          {
+            "item": "Uncut jade",
+            "id": 1627
+          }
+        ]
+      },
+      "action": {
+        "use": "Chisel",
+        "on": "Uncut jade"
+      },
+      "items": [
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Jade",
+            "id": 1611
+          }
+        ]
+      }
+    },
+    {
+      "id": "light-8-spare",
+      "text": "The jade was crushed: buy a spare from Gnormadium Avlafrim for 500 coins.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "243": 0,
+          "252": 1
+        }
+      },
+      "target": {
+        "name": "Gnormadium Avlafrim",
+        "x": 2544,
+        "y": 2972,
+        "z": 0
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Coins",
+          "id": 995,
+          "count": 500
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Uncut jade",
+            "id": 1627
+          }
+        ]
+      },
+      "dialogue": [
+        "I need a spare uncut jade. (500 coins)"
+      ],
+      "kind": "recovery"
+    },
+    {
+      "id": "light-8",
+      "text": "Search the landing light (south row, fourth from the west) for its jade.",
+      "when": {
+        "stage": 22,
+        "varbit": {
+          "243": 0
+        }
+      },
+      "target": {
+        "name": "Gnome landing light",
+        "x": 2554,
+        "y": 2969,
+        "z": 0
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "252": 1
+        }
       }
     },
     {
@@ -996,7 +2010,8 @@ The steps follow the player's actual state: each applies when its condition hold
         "z": 0
       },
       "action": {
-        "use": "Animate rock scroll"
+        "option": "Read",
+        "item": "Animate rock scroll"
       },
       "items": [
         {
@@ -1007,6 +2022,14 @@ The steps follow the player's actual state: each applies when its condition hold
       "note": "Read the scroll within a few tiles of the sculpture. A lost scroll costs 100 coins from Cromperty.",
       "expect": {
         "stage": 28
+      },
+      "fight": {
+        "npc": "Slagilith",
+        "id": 1802,
+        "appears": "the rock pile stands up once the scroll is read",
+        "ends": {
+          "stage": 28
+        }
       }
     },
     {
@@ -1596,7 +2619,38 @@ The steps follow the player's actual state: each applies when its condition hold
     "tindel",
     "rantz",
     "gnormadium",
-    "lights",
+    "light-1",
+    "light-1-cut",
+    "light-1-fit",
+    "light-1-spare",
+    "light-2",
+    "light-2-cut",
+    "light-2-fit",
+    "light-2-spare",
+    "light-3",
+    "light-3-cut",
+    "light-3-fit",
+    "light-3-spare",
+    "light-4",
+    "light-4-cut",
+    "light-4-fit",
+    "light-4-spare",
+    "light-5",
+    "light-5-cut",
+    "light-5-fit",
+    "light-5-spare",
+    "light-6",
+    "light-6-cut",
+    "light-6-fit",
+    "light-6-spare",
+    "light-7",
+    "light-7-cut",
+    "light-7-fit",
+    "light-7-spare",
+    "light-8",
+    "light-8-cut",
+    "light-8-fit",
+    "light-8-spare",
     "lights-done",
     "rantz-back",
     "tindel-back",

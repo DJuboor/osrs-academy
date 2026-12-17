@@ -61,6 +61,23 @@ class MonkeyMadnessTest {
         }
     }
 
+    /** Shot at Marim's gate, a human wakes in the jail though an archer attacks them meanwhile: an attack ends what a player
+     *  is doing, but not a scene that holds them still. */
+    @Test
+    fun a_human_shot_at_the_gate_wakes_in_the_jail_though_an_archer_attacks() {
+        TestUtils.getMockPlayer("mm-shot").use { p ->
+            stage(p, MonkeyMadness.BOAT)
+            p.location = Location(2721, 2764, 0)
+            MonkeyMadnessListeners.knockOut(p, Items.IRON_ARROWP_885, "You have been hit by poisoned arrows and knocked out!")
+            TestUtils.advanceTicks(1, false)
+            NPC(NPCs.MONKEY_ARCHER_1456, Location(2718, 2760, 0)).properties.combatPulse.setCombatFlags(p)
+            TestUtils.advanceTicks(10, false)
+            assertEquals(MonkeyMadnessListeners.JAIL_CELL, p.location)
+            assertFalse(getAttribute(p, "mm:knocked", false), "awake")
+            assertEquals(1, getAttribute(p, MonkeyMadness.ATTR_CAUGHT, 0))
+        }
+    }
+
     /** Marim's gate stands in the town's southern row (y 2766): a human opening it from that row is on the way out, not shot. */
     @Test
     fun a_human_leaves_marim_by_the_bamboo_gate_from_its_own_row() {
