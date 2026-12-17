@@ -1719,15 +1719,13 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "2141": 120
         },
-        "not": {
-          "area": [
-            2600,
-            10240,
-            2623,
-            10271,
-            0
-          ]
-        }
+        "area": [
+          2494,
+          10272,
+          2625,
+          10304,
+          0
+        ]
       },
       "target": {
         "name": "Crevice",

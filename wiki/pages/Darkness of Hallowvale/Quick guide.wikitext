@@ -164,8 +164,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "text": "Climb the ladder out of the Myreque's cellar under the Burgh de Rott inn.",
           "target": {
             "name": "Ladder",
-            "x": 3494,
-            "y": 9629,
+            "x": 3490,
+            "y": 9632,
             "z": 0
           },
           "action": {
@@ -688,7 +688,7 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Open the trapdoor under the table.",
           "target": {
-            "name": "Table",
+            "name": "Trapdoor table",
             "x": 3598,
             "y": 3216,
             "z": 0
@@ -712,7 +712,7 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Climb into the tunnel.",
           "target": {
-            "name": "Table",
+            "name": "Trapdoor table",
             "x": 3598,
             "y": 3216,
             "z": 0
