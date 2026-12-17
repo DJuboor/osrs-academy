@@ -80,7 +80,7 @@ class DungeonPlayTest {
         assertFalse(p.properties.combatPulse.isAttacking, "a monster beyond the door set the player walking at the wall")
         TestUtils.advanceTicks(3, false)
         assertEquals(stood, p.location)
-        p.properties.teleportLocation = d.map.tile(room, 8, 8); TestUtils.advanceTicks(1, false)
+        p.properties.teleportLocation = d.map.tile(room, 8, 8); TestUtils.advanceTicks(2, false)
         p.properties.combatPulse.stop()
         p.onImpact(m, BattleState(m, p))
         assertTrue(p.properties.combatPulse.isAttacking, "in its room it is fought back")

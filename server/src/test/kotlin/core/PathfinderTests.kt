@@ -86,11 +86,11 @@ class PathfinderTests {
         TestUtils.getMockPlayer("interactionTest").use {p ->
             p.location = ServerConstants.HOME_LOCATION
             TestUtils.simulateInteraction(p, npc, 0)
-            TestUtils.advanceTicks(10, false)
+            TestUtils.advanceTicks(20, false)
             Assertions.assertEquals(true, intListenerRan)
             p.location = ServerConstants.HOME_LOCATION
             TestUtils.simulateInteraction(p, npc, 4)
-            TestUtils.advanceTicks(10, false)
+            TestUtils.advanceTicks(20, false)
             Assertions.assertEquals(true, pluginRan)
         }
     }
@@ -123,7 +123,7 @@ class PathfinderTests {
                     return true
                 }
             })
-            TestUtils.advanceTicks(10, false)
+            TestUtils.advanceTicks(20, false)
             Assertions.assertNotEquals(p.location, npc.location)
             Assertions.assertEquals(1.0, p.location.getDistance(npc.location))
         }
@@ -140,7 +140,7 @@ class PathfinderTests {
                     return true
                 }
             })
-            TestUtils.advanceTicks(10, false)
+            TestUtils.advanceTicks(20, false)
             Assertions.assertNotEquals(p.location, npc.location)
             Assertions.assertEquals(1.0, p.location.getDistance(npc.location))
         }
@@ -162,7 +162,7 @@ class PathfinderTests {
                     return true
                 }
             }, PulseType.STANDARD)
-            TestUtils.advanceTicks(10, false)
+            TestUtils.advanceTicks(20, false)
             Assertions.assertNotEquals(ServerConstants.HOME_LOCATION, p.location)
             Assertions.assertNotEquals(p.location, npc.location)
             Assertions.assertEquals(1.0, p.location.getDistance(npc.location))

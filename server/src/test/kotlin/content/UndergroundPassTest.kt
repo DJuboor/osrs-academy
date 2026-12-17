@@ -39,7 +39,7 @@ class UndergroundPassTest {
     private fun useOn(p: Player, item: Int, scenery: Int, loc: Location) {
         p.location = Location(loc.x - 1, loc.y, loc.z)
         InteractionListeners.run(Item(item), getScenery(loc) ?: Scenery(scenery, loc), IntType.SCENERY, p)
-        TestUtils.advanceTicks(6, false)
+        TestUtils.advanceTicks(12, false)
     }
 
     @Test

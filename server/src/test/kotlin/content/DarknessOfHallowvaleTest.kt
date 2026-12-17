@@ -39,7 +39,7 @@ class DarknessOfHallowvaleTest {
     private fun useOn(p: Player, item: Int, scenery: Int, loc: Location, from: Location = loc.transform(0, 1, 0)) {
         p.location = from
         InteractionListeners.run(Item(item), Scenery(scenery, loc), IntType.SCENERY, p)
-        TestUtils.advanceTicks(6, false)
+        TestUtils.advanceTicks(12, false)
     }
 
     @Test

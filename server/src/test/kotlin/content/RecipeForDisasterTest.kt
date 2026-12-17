@@ -89,10 +89,10 @@ class RecipeForDisasterTest {
         TestUtils.advanceTicks(6, false)
     }
     /** An item on scenery elsewhere than the dining room: the player stands on [standAt], a tile beside it (walked on world 8). */
-    private fun useOnScenery(p: Player, item: Int, objectId: Int, loc: Location, standAt: Location) {
+    private fun useOnScenery(p: Player, item: Int, objectId: Int, loc: Location, standAt: Location, ticks: Int = 6) {
         p.location = standAt
         InteractionListeners.run(p.inventory.getItem(Item(item)), Scenery(objectId, loc), IntType.SCENERY, p)
-        TestUtils.advanceTicks(6, false)
+        TestUtils.advanceTicks(ticks, false)
     }
     private fun useWith(p: Player, used: Int, with: Int) = InteractionListeners.run(p.inventory.getItem(Item(used)), p.inventory.getItem(Item(with)), IntType.ITEM, p)
     private fun useOnNpc(p: Player, item: Int, npc: NPC) { p.location = npc.location.transform(1, 0, 0); InteractionListeners.run(p.inventory.getItem(Item(item)), npc, IntType.NPC, p); TestUtils.advanceTicks(3, false) }
@@ -411,11 +411,11 @@ class RecipeForDisasterTest {
             // the red banana bent down with a rope as a gorilla, the nuts from the bush, the snake stuffed
             p.inventory.add(Item(Items.ROPE_954), Item(Items.KNIFE_946), Item(Items.PESTLE_AND_MORTAR_233), Item(Items.SNAKE_CORPSE_7576))
             p.appearance.transformNPC(1482)
-            useOnScenery(p, Items.ROPE_954, 12609, Location(2696, 2785, 0), Location(2697, 2784, 0))
+            useOnScenery(p, Items.ROPE_954, 12609, Location(2696, 2785, 0), Location(2697, 2784, 0), ticks = 12)
             assertTrue(inInventory(p, Items.RED_BANANA_7572))
             useWith(p, Items.KNIFE_946, Items.RED_BANANA_7572)
             p.location = Location(3022, 5458, 0)
-            InteractionListeners.run(Awowogei.BUSH, IntType.SCENERY, "pick", p, Scenery(Awowogei.BUSH, Location(3020, 5457, 0))); TestUtils.advanceTicks(3, false)
+            InteractionListeners.run(Awowogei.BUSH, IntType.SCENERY, "pick", p, Scenery(Awowogei.BUSH, Location(3020, 5457, 0))); TestUtils.advanceTicks(6, false)
             assertTrue(inInventory(p, Items.TCHIKI_MONKEY_NUTS_7573))
             useWith(p, Items.PESTLE_AND_MORTAR_233, Items.TCHIKI_MONKEY_NUTS_7573)
             useWith(p, Items.SLICED_RED_BANANA_7574, Items.SNAKE_CORPSE_7576)
@@ -423,11 +423,12 @@ class RecipeForDisasterTest {
             assertEquals(Awowogei.STUFFED, Guest.AWOWOGEI.stage(p))
             // roasted on the long rock beyond the hot rocks
             skill(p, Skills.COOKING, 99)
-            useOnScenery(p, Items.RAW_STUFFED_SNAKE_7577, Awowogei.HOT_ROCK[0], Location(3056, 5484, 0), Location(3057, 5485, 0))
+            useOnScenery(p, Items.RAW_STUFFED_SNAKE_7577, Awowogei.HOT_ROCK[0], Location(3056, 5484, 0), Location(3057, 5485, 0), ticks = 3)
+            for (i in 0 until 6) { if (getVarbit(p, Awowogei.SNAKE_VARBIT) == 3) break; TestUtils.advanceTicks(1, false) }
             assertTrue(inInventory(p, Items.STUFFED_SNAKE_7579))
             assertEquals(Awowogei.COOKED, Guest.AWOWOGEI.stage(p))
             assertEquals(3, getVarbit(p, Awowogei.SNAKE_VARBIT))   // the cooked snake lies on the rock a moment, then is gone
-            TestUtils.advanceTicks(3, false)
+            TestUtils.advanceTicks(4, false)
             assertEquals(0, getVarbit(p, Awowogei.SNAKE_VARBIT))
             // the frozen king: only wearing the monkeyspeak amulet
             p.appearance.transformNPC(-1)

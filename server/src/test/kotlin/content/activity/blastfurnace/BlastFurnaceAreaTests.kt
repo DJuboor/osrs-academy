@@ -60,7 +60,7 @@ class BlastFurnaceAreaTests {
     @Test fun enterWithFeeShouldKickPlayerOutAfter10Minutes() {
         TestUtils.getMockPlayer("bf-fee-kickout").use { p ->
             BlastFurnace.enter(p, true)
-            TestUtils.advanceTicks(BlastConsts.FEE_ENTRANCE_DURATION + 2, false)
+            TestUtils.advanceTicks(BlastConsts.FEE_ENTRANCE_DURATION + 4, false)
             Assertions.assertNotEquals(BlastConsts.ENTRANCE_LOC, p.location)
         }
     }

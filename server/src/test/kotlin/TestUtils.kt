@@ -30,8 +30,10 @@ import core.game.system.timer.impl.Disease
 import core.game.system.timer.impl.Poison
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.RegionChunk
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
+import core.game.world.update.ChunkUpdateTracker
 import core.game.world.update.UpdateSequence
 import core.net.IoSession
 import core.net.packet.IoBuffer
@@ -52,8 +54,6 @@ object TestUtils {
         p.setPlaying(true)
         p.playerFlags.lastSceneGraph = p.location ?: ServerConstants.HOME_LOCATION
         Repository.addPlayer(p)
-        //Update sequence has a separate list of players for some reason...
-        UpdateSequence.renderablePlayers.add(p)
         p.details.rights = rights
         return p
     }
@@ -81,6 +81,7 @@ object TestUtils {
             System.getProperty("test.saves")?.let { ServerConstants.PLAYER_SAVE_PATH = it } // each fork its own saves (pom.xml's surefire)
             System.getProperty("test.logs")?.let { ServerConstants.LOGS_PATH = it } // and its own player log database
             Cache.init(ServerConstants.CACHE_PATH) // data/cache, built by tools/cache/build.sh
+            RegionChunk.dirtyListener = ChunkUpdateTracker // as GameWorld.prompt: a tick's end clears the chunks it flagged, else each change is sent again every tick
             ConfigParser().prePlugin()
             ConfigParser().postPlugin()
             registerTimers()
@@ -205,6 +206,7 @@ class MockPlayer(name: String, val isBot: Boolean) : Player(PlayerDetails(name))
 
         if (ticksToWait > 0) TestUtils.advanceTicks(ticksToWait, false)
 
+        UpdateSequence.renderablePlayers.sync() // off the render list first: a login is a new player, this the same one
         configureBasicProperties()
         parse.parseData()
         init()
