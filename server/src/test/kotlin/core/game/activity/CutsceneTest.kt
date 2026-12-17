@@ -1,5 +1,6 @@
 package core.game.activity
 
+import MockSession
 import TestUtils
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -41,6 +42,21 @@ class CutsceneTest {
             assertEquals(Components.FADE_FROM_BLACK_170, p.interfaceManager.overlay?.id)
             TestUtils.advanceTicks(core.game.node.entity.player.link.InterfaceManager.FADE_IN_TICKS + 8, false)
             assertEquals(null, p.interfaceManager.overlay)
+        }
+    }
+
+    /** A new overlay covers the one before it only in the same place on the screen: from another, the client is told to take it off. */
+    @Test
+    fun an_overlay_replaced_from_another_place_is_taken_off_the_screen() {
+        TestUtils.getMockPlayer("overlay-swap").use { p ->
+            fun closes() = core.net.packet.PacketWriteQueue.flush().let { (p.session as MockSession).getPacketsWithOpcode(149).size }
+            val telekinetic = 198; val dungeon = 1174 // one at the corner, one over the view
+            p.interfaceManager.openOverlay(core.game.component.Component(telekinetic))
+            val before = closes()
+            p.interfaceManager.openOverlay(core.game.component.Component(dungeon))
+            assertEquals(before + 1, closes(), "the first one's place is cleared")
+            p.interfaceManager.openOverlay(core.game.component.Component(Components.FADE_FROM_BLACK_170))
+            assertEquals(before + 1, closes(), "one in the same place is covered, with nothing to clear")
         }
     }
 }

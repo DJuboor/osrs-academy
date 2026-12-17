@@ -604,11 +604,16 @@ public final class InterfaceManager {
 		if (overlay != null && !overlay.close(player)) {
 			return;
 		}
+		Component before = overlay;
 		overlay = component;
 		if (overlay.getDefinition().getType() != InterfaceType.OVERLAY && overlay.getDefinition().getType() != InterfaceType.OVERLAY_B) {
 			log(this.getClass(), Log.WARN,  "Set interface type to OVERLAY for component " + component.getId() + ", definition requires updating!");
 			overlay.getDefinition().setType(InterfaceType.OVERLAY);
 			overlay.getDefinition().setWalkable(true);
+		}
+		// academy: the new overlay covers the old only in the same place on the screen: from another the client is told to take it off, or it stays until the logout
+		if (before != null && before.getDefinition().getChildId(isResizable()) != overlay.getDefinition().getChildId(isResizable())) {
+			PacketRepository.send(CloseInterface.class, new InterfaceContext(player, before.getDefinition().getWindowPaneId(isResizable()), before.getDefinition().getChildId(isResizable()), before.getId(), before.getDefinition().isWalkable()));
 		}
 		overlay.open(player);
 		if (component.getId() == Components.FADE_FROM_BLACK_170) {
