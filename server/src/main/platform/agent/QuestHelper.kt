@@ -193,6 +193,10 @@ object QuestHelper {
             val r = num(n["radius"]) ?: 10
             val name = n["npc"]?.toString()?.substringAfterLast('/')?.replace('-', ' ')
             if (name != null && RegionManager.getLocalNPCs(p.location, r).none { it.name.equals(name, true) || it.getShownNPC(p).name.equals(name, true) }) return false // or the form this player is shown (a varbit child)
+            // loc: an object of that name (the fire just lit); item: one on the ground this player can see
+            val loc = n["loc"]?.toString()?.substringAfterLast('/')?.replace('-', ' ')
+            if (loc != null && (-r..r).none { dx -> (-r..r).any { dy -> RegionManager.getObject(p.location.x + dx, p.location.y + dy, p.location.z)?.getChild(p)?.name.equals(loc, true) } }) return false
+            n["item"]?.let { i -> if (core.game.node.item.GroundItemManager.getItems().toTypedArray().none { g -> g != null && g.id == num(i) && g.location.withinDistance(p.location, r) && (!g.isPrivate || g.droppedBy(p)) }) return false }
         }
         // unarmed: nothing worn or carried that Entrana refuses (weapons, armour, a familiar), as the law rift checks it
         // level: a skill's current level (drained or boosted), e.g. the prayer points Rum Deal's blessing needs

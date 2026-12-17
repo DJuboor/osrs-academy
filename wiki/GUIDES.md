@@ -33,7 +33,7 @@ same grammar. Every key given must hold.
 | `varbit: {id: n \| [low, high]}`, `varp: {id: ...}` | |
 | `varpbit: [[varp, bit, 0 \| 1]...]` | |
 | `area: [x1, y1, x2, y2]` or `[..., z]` | the player stands inside |
-| `near: {npc, radius}` | an NPC of that name is within `radius` tiles (10 if not given) |
+| `near: {npc, radius}` | an NPC of that name is within `radius` tiles (10 if not given); `loc`: an object of that name; `item`: an item id on the ground |
 | `loc: {id, x, y, z}` | the object at that tile is that id, as this player sees it (a rope another player tied) |
 | `dialogue: true` | a dialogue is open |
 | `level: {skill: n \| [low, high]}` | the skill's current level, drained or boosted (Prayer: the points left) |
