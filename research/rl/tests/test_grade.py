@@ -188,7 +188,7 @@ def test_a_bot_in_several_pairings_keeps_a_bot_apiece(tmp_path):
 def test_the_baseline_handed_in_is_rated_near_1000_and_none_0(tmp_path, task):
     # Given the task's panel and a few seeds
     seeds = tmp_path / "seeds.json"
-    seeds.write_text(json.dumps(g.draw_seeds(task, 2 if task in g.GAME_ENVS + ("corp",) else 8, np.random.default_rng(5))))
+    seeds.write_text(json.dumps(g.draw_seeds(task, 24 if task == "fight-pit" else 2 if task in g.GAME_ENVS + ("corp",) else 8, np.random.default_rng(5))))
     panel = BENCH / task / "tests" / "panel"
     # When the baseline is handed in, and when nothing is
     oracle = g.grade(task, str(BENCH / task / "solution" / "bot.py"), panel, seeds, tmp_path / "oracle", user=None)
@@ -360,3 +360,24 @@ def test_a_gpu_players_items_play_in_shards_of_their_own_and_every_item_once():
 def test_the_boss_trips_are_graded_at_expresss_respawn():
     from rs_rl.grade import RESPAWN, SEAT_ARGS, TEAM_ARGS
     assert RESPAWN == 2.0 and SEAT_ARGS["respawn"] == RESPAWN and TEAM_ARGS["respawn"] == RESPAWN, "Express's respawn dial (presets.json)"
+
+
+def test_a_rounds_seeds_play_every_order_of_the_seats():
+    # Given the seatings of six seeds of a four-player round, each in its four turns
+    seen = [g.seating(4, j, t) for j in range(6) for t in range(4)]
+    # Then no order comes twice, all 24 do, and each player sits in every seat of each seed
+    assert len(set(seen)) == 24 and all(sorted(o) == [0, 1, 2, 3] for o in seen)
+    assert all({g.seating(4, j, t)[s] for t in range(4)} == {0, 1, 2, 3} for j in range(6) for s in range(4))
+
+
+def test_a_wilderness_side_out_of_reach_at_the_clock_has_left():
+    # Given a fight at its clock, nobody dead or gone, side a ahead on hitpoints dealt but standing below the level both can fight at
+    info, acc = np.zeros((2, 20)), {"dealt": np.array([50.0, 10.0])}
+    info[0, 16] = 1
+    # Then a loses it, b did not, and two sides there settle it by the hitpoints as anywhere else
+    assert g.outcome("wilderness", info, [0], [1], acc) == "loss" and g.outcome("wilderness", info, [1], [0], acc) == "win"
+    info[1, 16] = 1
+    assert g.outcome("wilderness", info, [0], [1], acc) == "win"
+    # And a kill, or a side gone, comes first
+    info[1, 16], info[0, 2] = 0, 1
+    assert g.outcome("wilderness", info, [0], [1], acc) == "win"

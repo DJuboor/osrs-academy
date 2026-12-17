@@ -4,7 +4,9 @@ The task is `flip`: you start with 10,000,000 coins and nothing else; for seven 
 Exchange as the worlds run it. The exchange is the server's own, ported (rs_rl.market): eight offer slots, offers that stay open until filled or
 aborted, the GE tax, each item's buy limit in a four-hour window, and the GE bots as market makers (a finite stock and
 purse an item, quotes leaning against their stock, the world's producers and consumers each hour, noise and shocks) in
-front of the bots' backstop; other players trade beside you. Every ten game minutes your bot reads the view (its coins,
+front of the bots' backstop; other players trade beside you. They are
+simulated: people selling what they gathered at about its guide price and buying what they use. A seller with more than the
+bots take from one account in an hour leaves the rest open at his own price, at times under what the bots pay. Every ten game minutes your bot reads the view (its coins,
 items and slots, every item's guide and quotes, its buy limits, the trades since its last look) and answers a list of
 actions (buy, sell, abort, modify, collect).
 

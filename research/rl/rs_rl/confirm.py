@@ -258,7 +258,7 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
         raise SystemExit(f"{task}: no engine run here yet (one of {', '.join(RESET)})")
     arena = ARENAS[task]
     against = against or [str(LEAGUE / "bench" / task / "tests" / "panel" / "baseline.py")]
-    names = [name or pathlib.Path(bot_py).stem, pathlib.Path(against[0]).stem]
+    names = [name or pathlib.Path(bot_py).stem, *(pathlib.Path(p).stem for p in against)]
     if scripted is None:
         scripted = LEAGUE in pathlib.Path(bot_py).resolve().parents
     schema = Schema(task)
@@ -266,17 +266,20 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
         bot: Player = Policy(names[0], bot_py, task, device, cap)
     else:
         bot = Local(names[0], load_bot(bot_py), schema) if scripted else Sandboxed(names[0], bot_py, task, isolate=isolate)
-    other = Local(names[1], load_bot(against[0]), schema)
+    others = [Local(n, load_bot(p), schema) for n, p in zip(names[1:], against)]
+    if arena.kind == "round":
+        others = tape.opponents(others, arena.seats - 1)
+    names = [names[0], *(p.name for p in others)]
     try:
         if bot.failed:
             raise SystemExit(f"{names[0]}: {bot.failed}")
         teams = Teams(task, seeds) if "brackets" in seeds else None
-        rec = tape.graded(task, bot, other, seeds, seed, teams=teams)
+        rec = tape.graded(task, bot, others if arena.kind == "round" else others[0], seeds, seed, teams=teams)
         # the teams the graded fight was fought with, not ones the world draws
-        kits, note = brought(task, seeds, seed, [bot, other], rec["sides"], teams)
+        kits, note = brought(task, seeds, seed, [bot, *others], rec["sides"], teams)
     finally:
-        bot.close()
-        other.close()
+        for p in (bot, *others):
+            p.close()
     env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=dict(RESET[task]))
     env.kits = kits or kits_of(task, seeds, seed)
     world = World(url, token)
@@ -293,6 +296,8 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
             out = world.call("env_playback", ticks=chunk, players=players_at, **{"from": out["at"]})
     finally:
         won = {"win": names[0], "loss": names[1]}.get(row.get("result")) if arena.kind != "score" else None
+        if arena.kind == "round":  # the last one standing
+            won = next((names[w] for w, place in zip(who, row["places"]) if place == arena.seats - 1), None)
         result = world.call("league_bench", finish=rec_id, winner=won or "", score=row.get("score"), info=rec["info"])
         world.call("env_playback", end=True, players=players_at)
         world.call("env_logout", players=players_at)

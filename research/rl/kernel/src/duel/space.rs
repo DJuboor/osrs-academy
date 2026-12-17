@@ -160,13 +160,13 @@ impl Fighter {
     fn kind(&self, bd: &Build, k: usize) -> i32 {
         if k < bd.npots { self.dose(k) } else { 0 }
     }
-    /// Which loadouts it holds every piece of, which of SPECS it holds: made again once its inventory or what it
-    /// wears has changed.
+    /// Which loadouts it holds every piece of (DuelMacro.holds: a ring of recoil aside, which shatters on its last
+    /// charge), which of SPECS it holds: made again once its inventory or what it wears has changed.
     pub(super) fn derive(&mut self) {
         let mut loads = 0u32;
         for (k, l) in self.lay.loads.iter().enumerate() {
             let Some(l) = l else { continue };
-            let held = |j: usize| (l.slot[j] >= 0 && self.equip[l.slot[j] as usize].id == l.ids[j] && self.equip[l.slot[j] as usize].n > 0) || if l.cls[j] != 0 { self.cnt[l.cls[j] as usize] > 0 } else { self.slot_of(l.ids[j]).is_some() };
+            let held = |j: usize| l.ids[j] == RECOIL || (l.slot[j] >= 0 && self.equip[l.slot[j] as usize].id == l.ids[j] && self.equip[l.slot[j] as usize].n > 0) || if l.cls[j] != 0 { self.cnt[l.cls[j] as usize] > 0 } else { self.slot_of(l.ids[j]).is_some() };
             if (0..l.n).all(held) {
                 loads |= 1 << k;
             }
@@ -548,12 +548,12 @@ impl Fight {
                         self.packets.push(Packet::Cast(i as u8, k));
                     }
                 }
-                // a wield clears the attack: started again at the step's end
+                // the last click, behind the wields that clear the attack; a special's waits for its bar at the step's end
                 Click::Attack => {
-                    if wielded {
+                    if self.p[i].respec {
                         self.p[i].reattack = true;
-                    } else if !fighting {
-                        self.attack(i);
+                    } else {
+                        self.packets.push(Packet::Attack(i as u8));
                     }
                 }
             }
@@ -646,7 +646,7 @@ impl Fight {
         out
     }
 
-    /// Duel.stepEnd: the attack a wield cleared starts again, and a special's bar goes on.
+    /// Duel.stepEnd: the attack kept for it starts, and a special's bar goes on.
     pub fn step_end(&mut self, i: usize) {
         let alive = self.alive(i);
         if self.p[i].reattack {
@@ -914,21 +914,16 @@ impl Fight {
         }
     }
 
-    /// Env.settleDuel: the step's outcome for side i (Duel.watch, Duel.outcome, DuelMacro.shape).
-    pub fn settle(&mut self, i: usize) -> Out {
+    /// Duel.watch for side i at its step's end, once its focus is settled: the damage it dealt and took in the step and
+    /// over the fight, what its opponent (a minigame's focus) did in it.
+    pub(crate) fn watch(&mut self, i: usize) {
         let tick = self.tick;
-        let (o_snap, o_swing, o_dead, o_frozen) = { let o = &self.p[self.foe(i)]; let ob = &o.build; ((o.food(ob), o.all_doses(ob), o.weapon()), o.swing, o.dead, o.frozen_ticks(tick)) };
-        let sign = |s: &Swing, right: bool| (if (s.prayer == s.style) == right { 1.0 } else { -1.0 }) * s.speed as f64 / 5.0;
-        // DuelMacro.shape's first term: the opponent's swings since this side's last step (which `since` still names)
-        let protected = { let (o, since) = (&self.p[self.foe(i)], self.p[i].since); o.log[..o.nlog.min(16)].iter().rev().filter(|s| s.tick >= since).map(|s| sign(s, true)).sum::<f64>() as f32 };
+        let (o_snap, o_swing) = { let o = &self.p[self.foe(i)]; let ob = &o.build; ((o.food(ob), o.all_doses(ob), o.weapon()), o.swing) };
         let p = &mut self.p[i];
-        p.steps += 1;
-        p.ticks += 1;
         (p.dealt, p.taken) = (p.ev_dealt, p.ev_taken);
         p.dealt_total += p.dealt;
         p.taken_total += p.taken;
         (p.ev_dealt, p.ev_taken) = (0, 0);
-        // Duel.watch
         p.opp_swing = o_swing.filter(|s| s.tick >= p.since);
         p.last = p.since;
         p.since = tick;
@@ -936,6 +931,19 @@ impl Fight {
         p.opp_drank = (p.last_opp.1 - o_snap.1).max(0);
         p.opp_switched = (p.last_opp.2 != o_snap.2) as i32;
         p.last_opp = o_snap;
+    }
+
+    /// Env.settleDuel: the step's outcome for side i (Duel.watch, Duel.outcome, DuelMacro.shape).
+    pub fn settle(&mut self, i: usize) -> Out {
+        let tick = self.tick;
+        let (o_dead, o_frozen) = { let o = &self.p[self.foe(i)]; (o.dead, o.frozen_ticks(tick)) };
+        let sign = |s: &Swing, right: bool| (if (s.prayer == s.style) == right { 1.0 } else { -1.0 }) * s.speed as f64 / 5.0;
+        // DuelMacro.shape's first term: the opponent's swings since this side's last step (which `since` still names)
+        let protected = { let (o, since) = (&self.p[self.foe(i)], self.p[i].since); o.log[..o.nlog.min(16)].iter().rev().filter(|s| s.tick >= since).map(|s| sign(s, true)).sum::<f64>() as f32 };
+        self.watch(i);
+        let p = &mut self.p[i];
+        p.steps += 1;
+        p.ticks += 1;
         (p.seen, p.nseen) = (p.hits, p.nhits);
         p.nhits = 0;
         let mut out = Out::default();
@@ -1271,6 +1279,62 @@ impl Fight {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A ring of recoil that shatters leaves its set whole: the attack and the specials in that set stay open
+    /// (DuelMacro.holds), in the duel's masks and the Fist of Guthix's (they read the same loads).
+    #[test]
+    fn a_shattered_ring_of_recoil_closes_no_set() {
+        let (mut rows, mut masks, mut outs) = (vec![0.0; 2 * ROW], vec![0; 2 * MASKS], [Out::default(); 2]);
+        let mut f = Fight::new(1, 0, [ZERKER_BUDGET as i8, 0], Cfg::default());
+        f.reset(&mut rows, &mut masks, &mut outs);
+        let melee = HEAD_AT[H_MELEE];
+        let open = masks[melee..melee + 6].to_vec();
+        assert!(masks[3] == 1 && open[1] == 1 && open[5] == 1, "the melee set and the dagger's special open with the ring on");
+        f.p[0].recoil = 1;
+        f.struck(0, 1, 20, -1);
+        assert!(!f.p[0].has(RECOIL), "its last charge shattered it");
+        f.observe(0, 1, &mut rows[..ROW]);
+        f.masks(0, &mut masks[..MASKS]);
+        assert!(masks[3] == 1 && masks[melee..melee + 6] == open[..], "the same melee options without it");
+    }
+
+    /// A switch and the attack behind it swing in one tick, as a person's two clicks do; a special's swing waits a tick for its
+    /// bar, which the wield would put off (DuelMacro.act).
+    #[test]
+    fn a_switch_swings_in_its_own_tick_and_a_special_the_tick_after() {
+        let (mut rows, mut masks, mut outs) = (vec![0.0; 2 * ROW], vec![0; 2 * MASKS], [Out::default(); 2]);
+        let idle = [0; HEADS.len()];
+        for (melee, wait) in [(1, 0), (2, 1)] {
+            let mut f = Fight::new(1, 0, [2, 2], Cfg::default());
+            f.reset(&mut rows, &mut masks, &mut outs);
+            (f.p[0].x, f.p[0].y, f.p[1].x, f.p[1].y) = (0, 0, 1, 0);
+            assert!(f.p[0].next_attack <= f.tick && f.p[0].swing.is_none(), "its attack is due");
+            let (mut a, at) = (idle, f.tick);
+            (a[H_ATTACK], a[H_MELEE]) = (3, melee);
+            f.step([&a, &idle], &mut rows, &mut masks, &mut outs);
+            f.step([&idle, &idle], &mut rows, &mut masks, &mut outs);
+            let s = f.p[0].swing.expect("a swing");
+            assert_eq!((s.tick - at, s.special), (wait, melee > 1), "melee {melee}");
+        }
+    }
+
+    /// A side in a loadout written out ends a fight at the levels it came with, whatever it dealt; one of the kits gains.
+    #[test]
+    fn a_written_loadout_keeps_its_levels() {
+        let mut low = kit(0);
+        (low.name, low.stats) = (gear::DRAWN, [40, 1, 40, 40, 1, 43, 1]);
+        for (loadout, held) in [(gear::parse(&low.text()), true), (None, false)] {
+            assert!(loadout.is_some() == held, "the text is a loadout");
+            let mut f = Fight::new(1, 0, [0, 0], Cfg { xp: 5.0, ..Cfg::default() });
+            f.p[0].loadout = loadout;
+            f.reset(&mut vec![0.0; 2 * ROW], &mut vec![0; 2 * MASKS], &mut [Out::default(); 2]);
+            let came = f.p[0].fixed;
+            for s in [ATT, STR, DEF, HP] {
+                f.p[0].gain(s, 500_000.0);
+            }
+            assert_eq!(f.p[0].fixed == came, held);
+        }
+    }
 
     /// The move head's tiles (DuelMacro.destination: next to the opponent, each farcast ring, diagonal to it) and
     /// their masks from KernelDrawnGoldenTest's drawn places, a side's fight zone fixed or roaming (a duel seat's: about

@@ -1,29 +1,24 @@
-Write a bot that builds its own kit and wins RuneScape 2009 duels in it, and hand it in as `/app/bot.py` within 30
+Write a bot that builds its own fighter and wins RuneScape 2009 duels with it, and hand it in as `/app/bot.py` within 30
 minutes.
 
 The task is `duel-byok`: a 1v1 duel at the Duel Arena as Express plays it (attacks at twice 2009's speed), each side in
-the kit it brings. Each seed names a budget bracket (1m, 10m or unlimited coins at the Grand Exchange's guide prices)
-and a build bracket (pure: 99 Attack, 1 Defence, 52 Prayer; zerker: 45 Defence; main: 99 Defence and Prayer; 99 in
-every other combat skill). Before any fight your bot's `kit(build, budget)` (budget in coins, None for unlimited)
-returns its kit as a loadout's text, `stats=...;sets=...;items=...;food=IDxN;combo=IDxN;pots=...;boosts=...;eagle=0;
-mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=`, as the kernel's Build::text writes it (`;curses=1` after
-`quests=` prays the Ancient Curses: its boosts are curses, the saps, the leeches and Turmoil at 95 Prayer, eagle,
-mystic and smite stand for Leech Ranged, Leech Magic and Soul Split, and the prayer head's overheads are the
-Deflects); it is sealed before
-the opponent's is seen and fights at the build bracket's stats. A kit may wear any equippable item, each with its
-bonuses, its set's effects and its special attack, and carries the kit table's supplies (its foods, potions and runes);
-its pieces are worn at the bracket's levels, one piece a slot, no two-handed
-weapon with a shield, at most 28 slots carried, within the budget (`rs_rl.byok.check` says why one is not). In the 1m
-and 10m brackets every piece is one the Grand Exchange sells, at its guide price, or one of the few others the kit table
-itself wears (the fire cape, the Barrows gloves, the rune defender, the fighter torso, the dragonfire shield and the
-like); any other untradeable, the corrupt Vesta's longsword among them, is refused there, whatever its price, and only
-unlimited takes it (`rs_rl.byok.budgeted(item)` says which). A kit that
-breaks a rule, or none, fights in the brackets' anchor kit: of the kit table's kits and each a tier down, the one worth
-most within them. Then each tick your bot reads the view and answers one action, as in duel-kits.
+the levels and gear it brings. Each tick your bot reads the view and answers one action, as in duel-kits.
+
+## Your fighter
+
+Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
+of one loadout text, sealed before the other side's is seen. The seed draws the bracket, the same for both sides:
+1,000,000 coins and a total level of 350; 10,000,000 coins and a total level of 450; 100,000,000 coins and a total level
+of 560. Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer,
+Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The coins pay for every piece
+and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables the kit tables
+wear (the fire cape, the Barrows gloves, the defenders and the like). A Bot knows its `self.loadout` and the bracket
+(`self.gold`, `self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the baseline's:
+`academy team /app/bot.py duel-byok` says what yours is worth and why one is refused, and `academy describe duel-byok`
+how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
-  of the action: `academy describe duel-byok`. The kits, prices and rules: `rs_rl.byok` (`kit_text`, `price`, `check`,
-  `anchor`).
+  of the action: `academy describe duel-byok`. The prices and rules: `rs_rl.byok`.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py duel-byok`. The kernel
   (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
@@ -34,8 +29,8 @@ most within them. Then each tick your bot reads the view and answers one action,
   iterating; `--full` plays the whole grading schedule, for a decision that is close.
   `academy versus baseline /app/bot.py duel-byok` plays it against the baseline alone, head to head. Grading plays
   private seeds: a bot fitted to the public seeds' particulars loses that there.
-- `academy versus /app/old.py /app/bot.py duel-byok` plays two of your bots on the same public seeds: one's record
-  against the other, and each one's measurement.
+- `academy versus /app/old.py /app/bot.py duel-byok` plays two of your bots on the same public seeds: each one's wins
+  and each one's measurement.
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 940
   duel-byok games a second, 64 at once with no-op actions, each to its budget, before any bot's own time
   (`/opt/academy-league/guide.md`, The sandbox).
@@ -50,7 +45,7 @@ reports it, uncapped, beside the rating. The hidden panel is stronger than the p
 baseline and more (the guide's Ratings). A bot that wins every game against every member of a panel is at that panel's
 ceiling, where its rating stops and its measurement still moves. A bot that is missing, will not load, crashes, takes
 over 10 ms a seat for a step (at least 50 ms a fight), or reads files outside its folder, opens a socket or starts a
-program scores 0; a bot calls no kernel function at run time, so its kits are its own text. Only the one file is handed
+program scores 0; a bot calls no kernel function at run time, so its team is its own text. Only the one file is handed
 in: put everything the bot needs in it. At run time it has the Python standard library and numpy; weights or tables go
 inline in the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 

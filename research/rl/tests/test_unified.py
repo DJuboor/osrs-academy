@@ -336,3 +336,41 @@ def test_each_start_appends_its_provenance_to_the_manifest(tmp_path, monkeypatch
     assert lines[1]["args"]["updates"] == 2 and lines[0]["lessons"][0]["name"] == "graardor"
     # And manifest.json, which rs_rl.fight reads, is still written
     assert "entity" in json.loads((tmp_path / "run" / "manifest.json").read_text())
+
+
+def test_a_checkpoint_of_view_1_reads_the_minigames_columns_as_it_was_trained_on_them(tmp_path, monkeypatch):
+    """OldView: what view 1 never showed reads as it did, entry by entry and on whole rows (numpy and torch) alike, and
+    EntityPolicy gives a checkpoint that names no view those rows, one of view 2 the rows as they are."""
+    from rs_rl.entity import Entity
+    from rs_rl.moe import build
+    from rs_rl.unified import DUEL_TASK, OldView, entity_policy, spaces
+    space = for_task(load_contract(), "castlewars")
+    obs = StandIn("castlewars", 4)._obs()
+    col = lambda e, c: next(x["columns"] for x in space["observation"] if x["name"] == e).index(c)  # noqa: E731
+    obs["fight"][:, col("fight", "opp_hit_confidence")] = [0.5, 0.5, 0, 0.5]
+    obs["fight"][:, col("fight", "opp_hit_off_prayer")] = [0.4, 1, 0, 1]
+    obs["fight"][:, col("fight", "opp_pray_correct")] = [0, 0.3, 0, 0.3]
+    obs["fight"][3] = 0  # its focus out of view
+    old = OldView(space)
+    got = old.obs(obs)
+    assert not got["events"][:, :5].any() and not got["opponent"][:, col("opponent", "attacked"):col("opponent", "special") + 1].any()
+    assert not got["self"][:, [col("self", "dealt_total"), col("self", "taken_total")]].any() and not got["fight"][:, col("fight", "opp_magic_max_hit")].any()
+    assert got["fight"][:, col("fight", "prayed_right")].tolist() == [1, 0, 0, 0] and got["fight"][:, col("fight", "opp_prayed_right")].tolist() == [0, 1, 0, 0]
+    assert got["fight"][:, col("fight", "damage_ratio")].tolist() == [0.5, 0.5, 0.5, 0]
+    assert (got["castlewars"] == obs["castlewars"]).all() and (got["events"][:, 5:] == obs["events"][:, 5:]).all(), "the rest as it is"
+    rows = np.concatenate([obs[e["name"]] for e in space["observation"]], 1)
+    want = np.concatenate([got[e["name"]] for e in space["observation"]], 1)
+    assert (old.rows(rows) == want).all() and (old.rows(torch.from_numpy(rows)).numpy() == want).all()
+    duel = OldView(for_task(load_contract(), "duel_macro_mixed"))
+    assert duel.zero == {"fight": [col("fight", "opp_magic_max_hit")]} and not duel.mini, "a duel lacked the magic max hit alone"
+    assert not OldView(for_task(load_contract(), "boss_seat")).on and not OldView(for_task(load_contract(), "fog")).on
+    # the policy a checkpoint is loaded as: what its net is given, by its config's view
+    ent = Entity(spaces(load_contract(), DUEL_TASK, "castlewars"))
+    for view, seen in (({}, got), ({"view": 1}, got), ({"view": 2}, obs)):
+        net = build(dict(net="ego", widths=ent.widths, priv=ent.priv, width=32, names=ent.names(), **view))
+        torch.save({"net": net.state_dict(), "config": net.config}, tmp_path / "u.pt")
+        pol, given = entity_policy(str(tmp_path / "u.pt"), space), []
+        tokens = pol.src.tokens
+        monkeypatch.setattr(pol.src, "tokens", lambda o, p, tokens=tokens, given=given: given.append(o) or tokens(o, p))
+        pol(obs, StandIn("castlewars", 4)._info()["mask"])
+        assert all((given[0][k] == seen[k]).all() for k in obs), view

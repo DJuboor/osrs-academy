@@ -50,6 +50,13 @@ def test_every_bracket_has_an_anchor_team_within_it(task):
         assert len(team) == seats and byok.refused(task, team, gold, levels, seats) is None
 
 
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
+def test_a_tasks_instruction_states_its_brackets(task):
+    words = " ".join((BENCH / task / "instruction.md").read_text().split())
+    for gold, levels in byok.BRACKETS[task]:
+        assert (f"{gold:,} coins and a total level of {levels:,}" if gold else f"a total level of {levels:,}") in words, (gold, levels)
+
+
 def test_a_teams_budget_is_the_sides_whole():
     # Given two fighters whose pieces and levels each cost what one's do
     k = byok.parse(FIGHTER)
@@ -139,6 +146,12 @@ def test_a_budget_in_coins_buys_what_the_exchange_prices_and_the_kit_table_wears
             byok.check(byok.in_bracket(dagger, "main"), byok.BUDGETS[budget])
     # And unlimited takes any equippable item
     assert byok.seal_kit(byok.text(dagger), "unlimited", "main") is not None
+
+
+def test_no_coins_buy_what_a_minigame_makes_in_its_own_arena():
+    # Stealing Creation's clay gear: no level asked, high bonuses, a few coins by alchemy
+    made = [i for i, v in byok.items().items() if "(class " in v["name"] or v["name"].startswith(("Sacred clay", "Volatile clay"))]
+    assert len(made) >= 95 and not any(byok.budgeted(i) for i in made)
 
 
 @kernel

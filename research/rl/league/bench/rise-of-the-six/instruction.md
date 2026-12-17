@@ -28,8 +28,8 @@ and answers one action (attack or special, target, pray, boost, drink, eat, move
   member's record against it and the task's measurement. `academy versus baseline /app/bot.py rise-of-the-six` plays it
   against the baseline alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars
   loses that there.
-- `academy versus /app/old.py /app/bot.py rise-of-the-six` plays two of your bots on the same public seeds: one's record
-  against the other, and each one's measurement.
+- `academy versus /app/old.py /app/bot.py rise-of-the-six` plays two of your bots on the same public seeds: each one's wins
+  and each one's measurement.
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 21
   rise-of-the-six games a second, 64 at once with no-op actions, each to its budget, before any bot's own time
   (`/opt/academy-league/guide.md`, The sandbox).

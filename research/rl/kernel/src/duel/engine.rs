@@ -491,7 +491,8 @@ impl Fighter {
 
     /// Skills.addExperience: a hit's experience, and the levels it brings (a low level's next is a fight's worth away).
     pub fn gain(&mut self, skill: usize, xp: f64) {
-        if xp <= 0.0 {
+        // Duel.holdsLevels: a loadout written out (or drawn from a pool of them) fights at the levels it names
+        if xp <= 0.0 || self.loadout.is_some() && self.build.name == gear::DRAWN {
             return;
         }
         self.xp[skill] = (self.xp[skill] + xp).min(200_000_000.0);
@@ -1392,6 +1393,7 @@ impl Fight {
                 }
             }
             let top = magic_max(sp.base);
+            max = sp.base; // Duel.swung: the spell's most
             est[0] = if self.chance(i, 1.0) { self.r.random(top) } else { -1 };
             // a burst's or barrage's other targets in the 3x3 about the victim, in a multi-combat zone (BloodSpells, IceSpells.getTargets)
             if (self.pit.is_some() || self.cw.is_some() || self.cl.is_some()) && matches!(sp.kind, 6 | 8) {
@@ -2298,6 +2300,7 @@ impl Fight {
                 }
                 Packet::Cast(i, spell) => self.cast(i as usize, spell as i32),
                 Packet::Venge(i) => self.venge(i as usize),
+                Packet::Attack(i) => self.attack(i as usize),
             }
         }
         self.packets.shift(self.packets.len());

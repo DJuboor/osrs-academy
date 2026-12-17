@@ -311,6 +311,7 @@ object Bounty {
         val s = sides[e]
         if (p == null || s == null || ds == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
         link(s)
+        Duel.watch(p, ds, dealt, taken)
         val o = s.other(p)
         for (q in listOf(s.a, s.b)) if (s.victim == null && s.fell < 0 && dying(q) && inCrater(s, q)) { s.victim = q; s.fell = GameWorld.ticks; s.lost = atRisk(q) }
         val v = s.victim

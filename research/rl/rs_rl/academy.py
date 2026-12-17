@@ -29,6 +29,7 @@ import os
 import pathlib
 import sys
 import time
+from itertools import groupby
 from typing import Any
 
 import numpy as np
@@ -87,7 +88,7 @@ def teams_said(teams: list[dict]) -> list[dict]:
 
 def team(bot_py: str, task: str) -> list[dict]:
     """The team [bot_py] brings to each of [task]'s brackets, as the grader seals it: its worth and total level, its
-    loadouts, and why it was refused (the anchor team's numbers then, which fights in its place)."""
+    loadouts in seat order as [seats, loadout], and why it was refused (the anchor team's numbers then, which fights in its place)."""
     from . import grade as g
     from .botview import load_bot, schema_of
     from .byok import BRACKETS
@@ -95,8 +96,9 @@ def team(bot_py: str, task: str) -> list[dict]:
         raise SystemExit(f"academy team: {task} gives the kit; the tasks that take a team: {', '.join(BRACKETS)}")
     teams = g.Teams(task, {"brackets": BRACKETS[task]})
     teams.ask([g.Local("bot", load_bot(bot_py), schema_of(task))])
-    teams_said(teams.said("bot"))
-    return teams.said("bot")
+    out = teams.said("bot")
+    teams_said(out)
+    return [t | {"team": [[len(list(same)), text] for text, same in groupby(t["team"])]} for t in out]
 
 
 # ---- the yardstick and versus baseline: the hidden panel in the practice service ----
@@ -126,7 +128,7 @@ def yardstick(bot_py: str, task: str, full: bool = False) -> dict:
 def head_to_head(a: Any, b: Any, task: str, seeds: dict, threads: int, fill: list) -> dict:
     """Two players (rs_rl.grade's) on [seeds]: a scored task scores each alone on every seed and compares them seed by
     seed; a match plays them against each other from either side of every seed; a round seats them with the first of
-    [fill] (practice opponents, by name) in every seating. [a]'s record against [b] and each one's measurement."""
+    [fill] (practice opponents, by name) in every seating. Each one's wins by its name, the draws, and each one's measurement."""
     from . import grade as g
     na, nb = a.name, b.name
     arena = g.ARENAS[task]
@@ -147,17 +149,16 @@ def head_to_head(a: Any, b: Any, task: str, seeds: dict, threads: int, fill: lis
         h2h = g.h2h_duel(rows)
         measured = {n: g.measure(task, g.games_of(rows, n, {nb if n == na else na})) for n in (na, nb)}
     w, lo, d = g.record(h2h, na, nb)
-    out |= {"record": {"won": w, "lost": lo, "drawn": d}, "measurement": measured,
+    out |= {"record": {na: w, nb: lo, "drawn": d}, "measurement": measured,
             "step_errors": {na: a.errors, nb: b.errors}, "last_error": {na: a.error, nb: b.error}, "seconds": round(time.monotonic() - t0, 1)}
-    log.info("%s against %s: won %d, lost %d, drawn %d; measured %s against %s", na, nb, w, lo, d,
-             g.said(task, measured[na]), g.said(task, measured[nb]))
+    log.info("%s won %d, %s won %d, drawn %d; %s measured %s, %s measured %s", na, w, nb, lo, d, na, g.said(task, measured[na]), nb, g.said(task, measured[nb]))
     return out
 
 
 def versus(a_py: str, b_py: str, task: str, threads: int = 2, folder: pathlib.Path | None = None) -> dict:
     """Two bots on the task's public seeds (head_to_head): two of yours, both run in this process; or yours and the
     task's baseline (`baseline` in either place) as a black box in the practice service.
-    [a_py]'s record against [b_py] and each one's measurement."""
+    Each one's wins by its name, the draws, and each one's measurement."""
     from . import grade as g
     from .botview import load_bot, schema_of
     if BASELINE_ARG in (a_py, b_py) and not pathlib.Path(BASELINE_ARG).exists():
@@ -170,8 +171,9 @@ def versus(a_py: str, b_py: str, task: str, threads: int = 2, folder: pathlib.Pa
         names = {"bot": b_py if first == "baseline" else a_py, "baseline": BASELINE_ARG}
         for k in ("measurement", "step_errors", "last_error"):
             out[k] = {names[n]: v for n, v in out[k].items()}
-        log.info("%s against %s: won %d, lost %d, drawn %d; measured %s against %s", a_py, b_py, *out["record"].values(),
-                 g.said(task, out["measurement"][a_py]), g.said(task, out["measurement"][b_py]))
+        won = out["record"] = {names.get(n, n): v for n, v in out["record"].items()}
+        log.info("%s won %d, %s won %d, drawn %d; %s measured %s, %s measured %s", a_py, won[a_py], b_py, won[b_py], won["drawn"],
+                 a_py, g.said(task, out["measurement"][a_py]), b_py, g.said(task, out["measurement"][b_py]))
         return out
     folder = folder or practice_folder(task).parent
     seeds, _ = g.seeds_of(folder / "seeds.json")

@@ -47,9 +47,9 @@ def test_a_tampering_bot_is_stopped_and_marked(tmp_path, kind):
 
 
 def test_a_bot_in_its_own_process_brings_its_team_and_is_told_its_place(tmp_path):
-    # Given a bot whose team says what it was asked and whose action says its seat, and one that brings none
-    (tmp_path / "bot.py").write_text("class Bot:\n    def team(self, gold, levels, seats):\n        return [f'{gold} {levels}'] * seats\n"
-                                     "    def step(self, view):\n        assert self.loadout == 'kit' and self.gold == 5 and self.levels == 6\n        return {'prayer': self.seat}\n")
+    # Given a bot whose team says what it was asked, whose action says its seat and which counts its Bots, and one that brings none
+    (tmp_path / "bot.py").write_text("class Bot:\n    made = 0\n    def __init__(self):\n        self.team = {}\n        self.nth, Bot.made = Bot.made, Bot.made + 1\n    def team(self, gold, levels, seats):\n        return [f'{gold} {levels}'] * seats\n"
+                                     "    def step(self, view):\n        assert self.loadout == 'kit' and self.gold == 5 and self.levels == 6 and self.nth == self.seat - 2\n        return {'prayer': self.seat}\n")
     (tmp_path / "none.py").write_text(FINE)
     bot = Sandboxed("bot", tmp_path / "bot.py", "duel-byok", user=None)
     none = Sandboxed("none", tmp_path / "none.py", "duel-byok", user=None)
@@ -59,7 +59,8 @@ def test_a_bot_in_its_own_process_brings_its_team_and_is_told_its_place(tmp_path
     schema = Schema("duel-byok")
     acts = bot.act([7, 8], [7, 8], np.zeros((2, schema.width), np.float32), np.ones((2, schema.mask_width), np.int8), 0)
     bot.close(), none.close()
-    # Then the one answers with its texts and the other with none, and each Bot knows its seat and its side's bracket
+    # Then the one answers with its texts and the other with none, and each Bot knows its seat and its side's bracket, the
+    # first one made for a fight the first its file counts
     assert got == (["1000000 350"] * 2, None)
     assert acts[:, [h for h, _ in schema.heads].index("prayer")].tolist() == [2, 3] and not bot.errors, bot.error
     assert not bot.failed and not none.failed

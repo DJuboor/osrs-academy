@@ -7,6 +7,8 @@ sealed class Packet {
     data class NpcAction(val player: Player, val optIndex: Int, val npcIndex: Int) : Packet()
     data class SceneryAction(val player: Player, val optIndex: Int, val id: Int, val x: Int, val y: Int) : Packet()
     data class PlayerAction(val player: Player, val optIndex: Int, val otherIndex: Int) : Packet()
+    /** academy: the Attack click on another player (platform.rl's duels): [PlayerAction] once its menu's Attack is found. */
+    data class PlayerAttack(val player: Player, val other: Player) : Packet()
     data class GroundItemAction(val player: Player, val optIndex: Int, val id: Int, val x: Int, val y: Int) : Packet()
     data class ItemExamine(val player: Player, val id: Int) : Packet()
     data class SceneryExamine(val player: Player, val id: Int) : Packet()

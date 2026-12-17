@@ -471,7 +471,7 @@ object Env {
                 duelArena && inRing -> b!!.fixture(a.player!!.location)
                 duelArena -> b!!.fixture(LOBBY.transform(i % 2, 2, 0))
                 else -> InfernoRl.fixture(tasks[i], Caves.fixture(tasks[i], fixture(tasks[i], b, i, tasks.getOrElse(i xor 1) { tasks[i] }, anchor(tasks[i], i, pairs)), own[i]), own[i])
-            }, arenaCharacter = arenaOnly); Seat.hold(a.player!!, own[i][Boss.LOADOUT] != null) } }
+            }, arenaCharacter = arenaOnly); if (pve(tasks[i])) Duel.holdLevels(a.player!!, own[i][Boss.LOADOUT] != null) } }
             advance(2) // the fixtures' teleports and their equips land
             // lockstep: each login steps the world a wall time's ticks (its account load runs off the game thread, and a new
             // character's restore timer starts in the tick its login lands), so the restore clocks would vary from run to run:
@@ -1178,12 +1178,11 @@ object Env {
     /** A duel step's result: the fight's outcome for this side (Duel.outcome), its observation of the fight. */
     private fun settleDuel(e: Episodes.Episode, s: Duel.Side, p: core.game.node.entity.player.Player?, stepTicks: Int, did: String, dealt: Int, taken: Int, kinds: List<String>): Map<String, Any?> {
         e.steps++; e.ticks += stepTicks
-        s.dealt = dealt; s.taken = taken; s.dealtTotal += dealt; s.takenTotal += taken
         val info = linkedMapOf<String, Any?>("did" to did, "steps" to e.steps, "ticks" to e.ticks, "dealt" to dealt, "taken" to taken, "events" to kinds,
             "opponent" to p?.let { Duel.partner(it)?.username })
         if (p == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
         if (e.seat) for (x in listOfNotNull(p, Duel.partner(p))) if (core.game.node.entity.combat.DeathTask.isDead(x) || x.skills.lifepoints <= 0) Duel.fell(x) // the game's own death, wherever the seat stands
-        Duel.watch(p, s)
+        Duel.watch(p, s, dealt, taken)
         info["hits"] = Duel.hits(p) // what this side took, hit by hit (0: a miss), for traces
         val (dead, r, won) = Duel.outcome(p, s)
         // a champion's duel that ended with nobody dead (a forfeit): its fight is over, no kill, not left standing in an

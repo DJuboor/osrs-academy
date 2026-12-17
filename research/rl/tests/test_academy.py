@@ -82,8 +82,8 @@ def test_versus_plays_two_bots_on_the_public_seeds_and_measures_each(tmp_path, m
     got = academy.versus(base, starter, task, threads=2, folder=folder)
     mirror = academy.versus(base, base, task, threads=2, folder=folder)
     # Then the baseline leads the starter, each is measured, and against itself it is measured as itself
-    assert got["record"]["won"] > got["record"]["lost"], got
+    assert got["record"][base] > got["record"][starter], got
     assert set(got["measurement"]) == {base, starter}
     if task == "graardor":  # alone on each seed: the same bot does the same
-        assert mirror["record"]["won"] == mirror["record"]["lost"] == 0
+        assert mirror["record"][base] == mirror["record"][f"{base} (again)"] == 0
         assert mirror["measurement"][base] == mirror["measurement"][f"{base} (again)"]

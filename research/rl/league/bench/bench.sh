@@ -12,8 +12,9 @@
 # names another Harbor agent), its session given only the variables of <data_dir>/league/agent.env on the host that
 # its route names. `just bench check [task]` is the dry run: one session of each agent on the map with an invalid key
 # (a sign-in file with no login), reporting where each stopped (it should be the model's auth), and nop and oracle; it
-# spends nothing and leaves the board alone. The host keeps the season's private seeds
-# (<data_dir>/league/seeds/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
+# spends nothing and leaves the board alone. `just bench board [task...]` runs no session: it plays the bots already handed
+# in again and refits those tasks, a session on an older task counting where accepted.json names its fingerprint. The host keeps the season's private seeds
+# (<data_dir>/league/seeds-<the Bench's version, 0.3>/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
 # <data_dir>/league/jobs (the dry run's in jobs-check).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -21,6 +22,7 @@ tasks=$(for t in */task.toml; do dirname "$t"; done | tr '\n' ' ')
 if [ $# -eq 0 ]; then
   echo "usage: just bench <model>[@effort] [task...]   a model's Bench sessions, then the board (web/league.json)"
   echo "       just bench oracle                        the self-check: the baseline handed in, rated about 1000"
+  echo "       just bench board [task...]               no session: the bots already handed in played again, the tasks refitted"
   echo "       just bench check [task]                  the dry run: each agent on the map with an invalid key (jad by default)"
   echo "models (league/bench/models.json, or openrouter/<lab>/<model>): $(python3 -c "import json; print(' '.join(json.load(open('models.json'))['models']))")"
   echo "tasks: $tasks"
@@ -39,6 +41,7 @@ set -euo pipefail
 R=$1 name=$2 row=$3 override=$4; shift 4
 R=${R/#\~/$HOME}
 L=$R/league B=league/bench
+S=$L/seeds-$(sed -n 's/^version = "\([0-9]*\.[0-9]*\).*/\1/p' $B/pyproject.toml)  # a version's private seeds are its own
 export PATH=$HOME/.local/bin:$PATH
 cd "$R/compile/$name/rl"
 export PYTHONPATH=$PWD  # Harbor imports the Bench's own agents by path (rs_rl.benchcodex:CodexOAuth)
@@ -47,10 +50,10 @@ docker build -q -t academy-league:practice - < $B/Dockerfile.practice >/dev/null
 [ -d "$L/snapshot" ] || { echo "no $L/snapshot: python -m rs_rl.knowledge snapshot (a world's knowledge.json and the wiki's wiki.db)"; exit 1; }
 prep() {  # a task's private seeds and the offline knowledge into its folders
   local t=$1
-  [ -f "$L/seeds/$t.json" ] || { echo "no $L/seeds/$t.json: academy seeds $t --out it (its sha256 goes in $B/$t/tests/seeds.sha256)"; exit 1; }
-  [ "$(sha256sum < "$L/seeds/$t.json" | cut -d' ' -f1)" = "$(cat "$B/$t/tests/seeds.sha256")" ] || { echo "$t: the host's seeds are not the published ones"; exit 1; }
+  [ -f "$S/$t.json" ] || { echo "no $S/$t.json: academy seeds $t --out it (its sha256 goes in $B/$t/tests/seeds.sha256)"; exit 1; }
+  [ "$(sha256sum < "$S/$t.json" | cut -d' ' -f1)" = "$(cat "$B/$t/tests/seeds.sha256")" ] || { echo "$t: the host's seeds are not the published ones"; exit 1; }
   mkdir -p "$B/$t/tests/private" "$B/$t/environment/snapshot"
-  cp "$L/seeds/$t.json" "$B/$t/tests/private/seeds.json"
+  cp "$S/$t.json" "$B/$t/tests/private/seeds.json"
   cp "$L/snapshot/knowledge.json" "$L/snapshot/wiki.db" "$B/$t/environment/snapshot/"
   find "$B/$t" -type f -not -path "*/__pycache__/*" -exec touch {} +  # Docker skips a context file of the same size and second as the last build's
 }
@@ -60,7 +63,7 @@ practice_up() {  # a session's practice service: the container practice-<job>, i
   mkdir -p "$P/$job" "$P/slots" "$P/cache"
   docker run -d --init --name "practice-$job" --network none --cpus 4 --memory 8g \
     -v "$P/$job:/run/practice" -v "$PWD/$B/$t/tests/panel:/root/panel:ro" -v "$PWD/$B/$t/environment/practice:/root/practice:ro" \
-    -v "$PWD/$B/reference.json:/root/reference.json:ro" -v "$R/rl-runs:/root/runs:ro" -v "$P/slots:/root/slots" -v "$P/cache:/root/cache" \
+    -v "$PWD/$B/reference.json:/root/reference.json:ro" -v "$PWD/$B/rosters.json:/root/rosters.json:ro" -v "$R/rl-runs:/root/runs:ro" -v "$P/slots:/root/slots" -v "$P/cache:/root/cache" \
     academy-league:practice academy serve "$t" --socket /run/practice/practice.sock --panel /root/panel --practice /root/practice \
     --slots /root/slots --slot-count "$slots" --cache /root/cache --reference /root/reference.json --runs /root/runs >/dev/null
   # the panel's own games are played before the session's clock starts (once a task: the cache keeps them)
@@ -114,13 +117,14 @@ if [ "$row" = check ]; then
 fi
 case $row in
   oracle|nop) run=(-a "$row") ;;
+  board) ;;
   *) to=$(python3 -m rs_rl.benchmodels route "$row" --bench $B --env-file "$L/agent.env" $([ "$override" = - ] || echo "--agent $override")) || exit 2
      eval "$to"  # agent, model, lab, env and args
      python3 -m rs_rl.benchmodels env "${env[@]}" --env-file "$L/agent.env" > "$envs/session"
      run=(-a "$agent" -m "$model" "${args[@]}" --env-file "$envs/session")
      echo "$row: $agent on $model${lab:+ ($lab)}, given ${env[*]:-no variables}" ;;
 esac
-for t in "$@"; do
+for t in $([ "$row" = board ] || echo "$@"); do
   prep "$t"
   # the session's practice service, and the fingerprint of what the session sees (beside the job: the board ranks on it)
   (job="${row//[^A-Za-z0-9._-]/_}-$t-$stamp"
@@ -134,13 +138,12 @@ for t in "$@"; do
 done
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
-for t in "$@"; do echo "$t: $(cat "$L"/jobs/*-"$t-$stamp"/*/verifier/reward.json 2>/dev/null || echo "no reward (see $L/jobs/.$t-$stamp.log)")"; done
-mkdir -p "$L/seeds"
+for t in $([ "$row" = board ] || echo "$@"); do echo "$t: $(cat "$L"/jobs/*-"$t-$stamp"/*/verifier/reward.json 2>/dev/null || echo "no reward (see $L/jobs/.$t-$stamp.log)")"; done
 # the board in the trainers' image, on the GPU: reference.json's checkpoints (rl-runs, read-only at /runs) play there
 (cd kernel && nice cargo build --release --quiet)
 docker run --rm -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl rlpool-train uv sync -q
 docker run --rm --network none --gpus all --cpu-shares 128 --memory 32g -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl \
-  -v "$L/jobs:/jobs:ro" -v "$L/seeds:/seeds:ro" -v "$L:/out" -v "$R/rl-runs:/runs:ro" rlpool-train uv run -q --no-sync \
+  -v "$L/jobs:/jobs:ro" -v "$S:/seeds:ro" -v "$L:/out" -v "$R/rl-runs:/runs:ro" rlpool-train uv run -q --no-sync \
   python -m rs_rl.academy board --jobs /jobs --tasks league/bench --seeds /seeds --reference league/bench/reference.json --out /out/board.json --only "$@"
 exit $failed
 EOF

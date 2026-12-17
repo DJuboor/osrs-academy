@@ -1,6 +1,6 @@
 //! Fist of Guthix (platform.rl.Fog over content.minigame.fistofguthix.FogMatch) as a duel pair's match: the fight is
 //! the duel's (engine.rs: clicks, swings, walks, prayers) on the game's arena ([ground]), and this module is what the
-//! game adds: the match's world pulse (rounds, the stone's packets, drains and hurts, the houses, the stall rule), the
+//! game adds: the match's world pulse (rounds, the stone's packets, drains and hurts, the houses), the
 //! death sequence the arena keeps (DeathTask, then FogMatch.died's tile), the `fog` space's heads, masks and rows, and
 //! an episode's start, step and end as Env runs them. Tiles count from the Fist (1663, 5694).
 
@@ -10,7 +10,6 @@ use crate::path::Ground;
 use std::sync::OnceLock;
 
 pub const ROUND_TICKS: i32 = 1000;
-pub const STALL_TICKS: i32 = 300;
 pub const COUNTDOWN: i32 = 5;
 pub const BREAK: i32 = 5;
 pub const PACKET_TICKS: i32 = 5;
@@ -139,9 +138,6 @@ pub struct Match {
     pub since_packet: i32,
     pub left_house: [i32; 2],
     pub house_hurt: i32,
-    pub hunter_active: i32,
-    pub hunted_armed: i32,
-    pub hunter_at: Option<(i32, i32)>,
     pub invisible: [bool; 2],
     /// the tick each side's death began (DeathTask's tick:death), -1 for none
     pub dying: [i32; 2],
@@ -156,7 +152,7 @@ pub struct Match {
 impl Match {
     fn new() -> Match {
         Match { phase: Phase::Countdown, round: 0, hunted: 0, ticks: 0, charges: [0; 2], turns: [false; 2], packets: 0, last_packet: 0, since_packet: 0, left_house: [-1; 2], house_hurt: 0,
-            hunter_active: 0, hunted_armed: 0, hunter_at: None, invisible: [false; 2], dying: [-1; 2], shield: [0; 2], winner: -1, seen: [(0, 0); 2] }
+            invisible: [false; 2], dying: [-1; 2], shield: [0; 2], winner: -1, seen: [(0, 0); 2] }
     }
     pub fn hunter(&self) -> usize {
         1 - self.hunted
@@ -336,7 +332,6 @@ pub fn begin_match(f: &mut Fight) {
 
 /// FogMatch.tick, the match's world pulse.
 pub(crate) fn pulse(f: &mut Fight) -> bool {
-    let tick = f.tick;
     match m(f).phase {
         Phase::Countdown => {
             let g = mm(f);
@@ -344,7 +339,6 @@ pub(crate) fn pulse(f: &mut Fight) -> bool {
             if g.ticks <= 0 {
                 g.phase = Phase::Playing;
                 g.ticks = ROUND_TICKS;
-                (g.hunter_active, g.hunted_armed, g.hunter_at) = (tick, tick, None);
             }
         }
         Phase::Playing => {
@@ -358,7 +352,6 @@ pub(crate) fn pulse(f: &mut Fight) -> bool {
                 stone_packet(f);
             }
             house_tick(f);
-            stall_check(f);
             if m(f).phase == Phase::Playing && m(f).ticks <= 0 {
                 end_round(f);
             }
@@ -413,26 +406,6 @@ fn house_tick(f: &mut Fight) {
     mm(f).house_hurt += 1;
     if m(f).house_hurt % 15 == 0 {
         f.impact_pub(h, HOUSE_DAMAGE);
-    }
-}
-
-fn stall_check(f: &mut Fight) {
-    let now = f.tick;
-    let (h, t) = (m(f).hunted, m(f).hunter());
-    let here = at(f, t);
-    let sheltered = in_house(f, h);
-    let attacking = f.p[t].attacking();
-    let armed = stone_worn(&f.p[h]);
-    let g = mm(f);
-    if Some(here) != g.hunter_at || attacking || sheltered {
-        g.hunter_at = Some(here);
-        g.hunter_active = now;
-    }
-    if armed || sheltered {
-        g.hunted_armed = now;
-    }
-    if now - g.hunter_active >= STALL_TICKS || now - g.hunted_armed >= STALL_TICKS {
-        end_round(f);
     }
 }
 
@@ -795,10 +768,10 @@ impl Fight {
             if self.fog_castable(i, spell - 1) {
                 self.packets.push(Packet::Cast(i as u8, spell as u8 - 1));
             }
-        } else if attack > 1 && wielded {
-            self.p[i].reattack = true;
-        } else if attack > 1 && !fighting {
-            self.attack(i);
+        } else if attack > 1 && self.p[i].respec {
+            self.p[i].reattack = true; // a special waits for its bar (act_walk's)
+        } else if attack > 1 && (wielded || !fighting) {
+            self.packets.push(Packet::Attack(i as u8));
         }
     }
 

@@ -53,6 +53,21 @@ def test_a_cave_and_a_team_boss_record_their_graded_trip(task):
     assert len(rec["frames"]) == rec["ticks"] and hits and all(e[1] < len(rec["frames"][-1]["a"]) for e in hits)
 
 
+def test_a_fight_pit_rounds_record_is_the_graded_round_to_its_places():
+    # Given the baseline and three others on a seed of the practice seeds, as the grader seats its first round
+    seeds = practice("fight-pit")
+    folder = BENCH / "fight-pit" / "tests" / "panel"
+    others = g.local_bots(folder, Schema("fight-pit"), ["sparring", "starter", "rando"])
+    rec = tape.graded("fight-pit", baseline("fight-pit"), others, seeds, seed=1)
+    rows = g.rounds("fight-pit", [([baseline("fight-pit"), *others], [0, 1])], g.first(seeds, 2))
+    # Then the record ends on the graded round's tick, its places the grade's between each two
+    mine = [r for r in rows if r["seed"] == 1 and r["side"] == 0]
+    assert len(rec["frames"]) == rec["result"]["ticks"] + 1 and {r["ticks"] for r in mine} == {rec["result"]["ticks"]}
+    place = dict(zip(rec["names"], rec["result"]["places"]))
+    assert set(place) == {"baseline", "sparring", "starter", "rando"}
+    assert all((place[r["a"]] > place[r["b"]]) == (r["result"] == "win") for r in mine if -1 not in (place[r["a"]], place[r["b"]]))
+
+
 def test_stealing_creations_record_names_its_seats_and_familiar_places_and_stays_in_its_arena():
     rec = tape.graded("stealing-creation", baseline("stealing-creation"), baseline("stealing-creation"), practice("stealing-creation"))
     first = rec["frames"][0]["n"]

@@ -828,6 +828,8 @@ pub enum Packet {
     Cast(u8, u8),
     /// R31: the Lunar book's Vengeance button (MagicTabInterface)
     Venge(u8),
+    /// the Attack click on its opponent (Packet.PlayerAttack)
+    Attack(u8),
 }
 
 /// A hit in flight (CombatPulse.swing's pulse and its BattleState).

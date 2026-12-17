@@ -350,8 +350,7 @@ object Seats {
             val o = Duel.partner(p)
             if (o !== foe) { unlink(); if (o != null) link(o) }
             Duel.stepEnd(p, s)
-            s.dealt = o?.let { took(it) } ?: 0; s.taken = took(p); s.dealtTotal += s.dealt; s.takenTotal += s.taken
-            Duel.watch(p, s)
+            Duel.watch(p, s, o?.let { took(it) } ?: 0, took(p))
             e.steps++
             if (++e.ticks >= e.task.budget) e.ticks = 0
         }
@@ -416,8 +415,7 @@ object Seats {
             } else {
                 val side = s.side!!; val ep = s.ep!!
                 Duel.stepEnd(p, side)
-                side.dealt = took(s.foe!!); side.taken = took(p); side.dealtTotal += side.dealt; side.takenTotal += side.taken
-                Duel.watch(p, side)
+                Duel.watch(p, side, took(s.foe!!), took(p))
                 ep.steps++; ep.ticks++
                 obs = DuelMacro.observe(p, side, ep, 1)
                 mask = closed(DuelMacro.masks(p, side), s.rules)

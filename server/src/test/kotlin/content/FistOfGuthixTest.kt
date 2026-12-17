@@ -163,6 +163,20 @@ class FistOfGuthixTest {
         } } }
     }
 
+    /** Two who stand still: the lobby's games end such a round early, one with its stall off (platform.rl.Fog's) at its time. */
+    @Test
+    fun a_round_stood_out_ends_at_its_stall_or_with_none_at_its_time() {
+        for ((stall, lasts) in listOf(10 to 10, Int.MAX_VALUE to 40)) TestUtils.getMockPlayer("fog-still-a").use { a -> TestUtils.getMockPlayer("fog-still-b").use { b ->
+            val m = FogMatch(a, b, 40, stall)
+            m.start()
+            play(m, a, b)
+            var n = 0
+            while (m.phase == FogMatch.Phase.PLAYING && n < 60) { settle(a, b); n++ }
+            assertTrue(n in lasts - 1..lasts + 1, "a stall of $stall: the round ran $n ticks")
+            m.finish(null)
+        } }
+    }
+
     @Test
     fun a_solo_player_is_matched_with_a_bot_plays_both_rounds_earns_tokens_and_buys_a_reward() {
         platform.rl.Seed.seed(1) // the bot's fight and gathering are rolls: one seed makes every run of this test the same game

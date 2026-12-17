@@ -1,11 +1,24 @@
 Write a bot for a Stealing Creation team, and hand it in as `/app/bot.py` within 30 minutes.
 
-The task is `stealing-creation`: RuneScape 2009's Stealing Creation as Express plays it (attacks at twice 2009's
-speed), twenty players a team in an arena generated each game: gather sacred clay by skill and class, shape it at the
-kilns, deposit it at the base for points, fight the other team in clay gear. Your bot plays every seat of one team (one
-`Bot()` a seat); the other team is a hidden panel bot's. Each tick a seat reads the view (its own state, the arena's,
-the players in its view: those its client would show, within 15 tiles, none while it or they stand in fog) and answers one action (go somewhere, gather, deposit, make at a kiln, take from the team's store,
-fight, pray, barriers, familiars).
+The task is `stealing-creation`: RuneScape 2009's Stealing Creation as Express plays it (attacks at twice 2009's speed),
+twenty players a team in an arena generated each game: gather sacred clay by skill and class, shape it at the kilns,
+deposit it at the base for points, fight the other team in clay gear. Nothing is brought into the arena but each
+player's levels, which its team chooses. Your bot plays every seat of one team (one `Bot()` a seat); the other team is a
+hidden panel bot's. Each tick a seat reads the view (its own state, the arena's, the players in its view: those its
+client would show, within 15 tiles, none while it or they stand in fog) and answers one action (go somewhere, gather,
+deposit, make at a kiln, take from the team's store, fight, pray, barriers, familiars).
+
+## Your team
+
+Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
+of 20 loadout texts, one a seat, sealed before the other side's is seen. The seed draws the bracket, the same for both
+sides: a total level of 6,000; a total level of 10,000; a total level of 16,000. Total level is the sum over the twenty
+of the seven combat levels (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic) and the game's fourteen skills,
+Hitpoints from 10 and the others from 1, each at most 99; spread it as you like. `gold` is 0: gear, food and runes stay
+outside. Both are the whole team's, to spread over its players as you like: alike, or each for a role. A Bot knows its
+`self.seat`, its `self.loadout` and the bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none, fights
+as the bracket's anchor team, the baseline's: `academy team /app/bot.py stealing-creation` says what yours is worth and
+why one is refused, and `academy describe stealing-creation` how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe stealing-creation`.
@@ -22,8 +35,8 @@ fight, pray, barriers, familiars).
   for iterating; `--full` plays the whole grading schedule, for a decision that is close.
   `academy versus baseline /app/bot.py stealing-creation` plays it against the baseline alone, head to head. Grading
   plays private seeds: a bot fitted to the public seeds' particulars loses that there.
-- `academy versus /app/old.py /app/bot.py stealing-creation` plays two of your bots on the same public seeds: one's
-  record against the other, and each one's measurement.
+- `academy versus /app/old.py /app/bot.py stealing-creation` plays two of your bots on the same public seeds: each one's
+  wins and each one's measurement.
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 3
   stealing-creation games a second, 64 at once with no-op actions, each to its budget, before any bot's own time
   (`/opt/academy-league/guide.md`, The sandbox).

@@ -81,6 +81,40 @@ fn the_stretch_is_mostly_one_walkable_ground() {
     assert!(reached as f64 > 0.8 * walkable as f64, "{reached} of {walkable}");
 }
 
+/// Both sides of a drawn pair land where they can attack each other and walk to each other; a side that then goes to a
+/// level below the two's combat levels' difference stands below reach, the other not.
+#[test]
+fn both_sides_land_within_each_others_reach() {
+    let cfg = Cfg { attack_speed: 1.0, ..Cfg::default() };
+    let (mut rows, mut masks, mut outs) = (vec![0f32; 2 * ROW], vec![0i8; 2 * MASKS], vec![Out::default(); 2]);
+    let (mut uneven, mut left) = (0, 0);
+    for k in 0..400 {
+        let mut f = Fight::new(11, k, [-1, -1], cfg);
+        f.wild_reset(&mut rows, &mut masks, &mut outs);
+        let none = [0i32; 9];
+        f.wild_step([&none, &none], &mut rows, &mut masks, &mut outs);
+        let gap = (rs_kernel::bounty::combat_level(&f.p[0].fixed) - rs_kernel::bounty::combat_level(&f.p[1].fixed)).abs();
+        if gap > wild::MAX_LEVEL {
+            continue; // no level of the stretch lets them fight
+        }
+        uneven += (gap > wild::MIN_LEVEL) as i32;
+        assert_eq!((outs[0].info[16], outs[1].info[16]), (0.0, 0.0), "fight {k}");
+        let (a, b) = ((f.p[0].x, f.p[0].y), (f.p[1].x, f.p[1].y));
+        assert!(rs_kernel::path::smart(wild::ground(), a, b, 0).1, "fight {k}: no walk from {a:?} to {b:?}");
+        let mut south = none;
+        south[7] = 10;
+        for _ in 0..40 {
+            f.wild_step([&south, &none], &mut rows, &mut masks, &mut outs);
+            if outs[0].info[16] > 0.0 {
+                left += 1;
+                assert!(outs[1].info[16] == 0.0 && f.wild.as_deref().unwrap().s[0].level < gap, "fight {k}");
+                break;
+            }
+        }
+    }
+    assert!(uneven > 50 && left > 50, "{uneven} uneven pairs, {left} left the reachable levels");
+}
+
 #[test]
 fn a_tablets_teleport_begun_before_a_restart_does_not_land_in_the_next() {
     // Given a pair whose first side has the tablet open (a level of 20 or under) and breaks it
@@ -184,7 +218,7 @@ fn replay(file: &str, held: usize) {
             let tb = match s.tb { 1 => s.tb_at, 2 => (s.tb_at - f.tick).max(0), _ => 0 };
             let ms = (s.combat_at - f.tick) as i64 * 600 + 10_000;
             let combat = if ms <= 0 { 0 } else { (ms + 599) / 600 };
-            let state = format!("{},{},{},{},{}", if s.in_wild { s.level } else { 0 }, s.skulled as i32, tb, combat, if p.ancient { 193 } else { 192 });
+            let state = format!("{},{},{},{},{},{}", if s.in_wild { s.level } else { 0 }, s.skulled as i32, tb, combat, if p.ancient { 193 } else { 192 }, o.info[16]);
             let mask: String = masks[a * MASKS..(a + 1) * MASKS].iter().map(|m| m.to_string()).collect();
             let got = format!("{:.6} {} {} {} {} | hp {} prayer {:.6} spec {} run {:.6} at {},{} weapon {} | {} | {}", o.reward, o.terminated, o.truncated, o.info[0], o.info[1],
                 p.hp, p.prayer_points, p.spec_energy, p.run_energy, p.x, p.y, p.weapon(), state, mask);

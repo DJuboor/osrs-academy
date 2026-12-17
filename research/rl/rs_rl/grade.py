@@ -7,7 +7,8 @@ The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bol
   duel-kits (a 1v1 duel, both sides in the seed's kit of the kit table: a death wins, a double death or the 1,000-tick
   budget a draw); duel-byok (the same, each side in the kit it brings for the seed's budget and build brackets, sealed
   before it sees the other's: rs_rl.byok); bounty-hunter and wilderness (a 1v1 in the kernel's crater or the open Wilderness, the seed's kit a side:
-  a kill wins, then a side that left loses, then the more hitpoints dealt); fist-of-guthix (a match of two rounds, each
+  a kill wins, then a side that left loses, then in the Wilderness a side standing at levels too low for the two to attack
+  each other, which is a way of leaving, then the more hitpoints dealt); fist-of-guthix (a match of two rounds, each
   side the hunted once: the more charges); castle-wars and stealing-creation (two whole teams, the bot every seat of
   one: the game's score, Castle Wars' captures and Stealing Creation's points, then the standards taken, then the
   hitpoints dealt); clan-wars (two clans of 20, the bot every seat of one, a knock-out war: the last clan standing
@@ -52,13 +53,13 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable
-from itertools import combinations
+from itertools import combinations, permutations
 from typing import Any, NamedTuple
 
 import numpy as np
 
 from . import trading
-from .botview import TASKS, Schema, load_bot, schema_of, seated
+from .botview import TASKS, Schema, asked, load_bot, schema_of, seated
 from .record import elo, elo_ci
 
 log = logging.getLogger("rs_rl.grade")
@@ -195,7 +196,7 @@ class Local(Player):
 
     def team(self, gold, levels, seats):
         try:
-            got = self.bot().team(gold, levels, seats) if hasattr(self.bot, "team") else None
+            got = asked(self.bot, "team", gold, levels, seats)
         except Exception:  # noqa: BLE001 (no team: the bracket's anchor)
             return None
         return list(got) if isinstance(got, (list, tuple)) else None
@@ -585,11 +586,13 @@ def outcome(task: str, info: np.ndarray, a: list[int], b: list[int], acc: dict[s
     dealt = cmp(acc["dealt"][a].sum(), acc["dealt"][b].sum())
     if task in ("duel-kits", "duel-byok"):  # a death; a double death or the budget a draw
         return "win" if info[ra, 2] > 0 else "loss" if info[rb, 2] > 0 else "draw"
-    if task in ("bounty-hunter", "wilderness"):  # a kill; then a side that left loses; then the hitpoints dealt
+    if task in ("bounty-hunter", "wilderness"):  # a kill; then a side that left, or stands out of reach, loses; then the hitpoints dealt
         if info[ra, 2] > 0 or info[rb, 2] > 0:
             return "win" if info[ra, 2] > 0 else "loss"
         if info[ra, 4] > 0 or info[rb, 4] > 0:
             return "loss" if info[ra, 4] > 0 else "win"
+        if task == "wilderness" and (info[ra, 16] > 0) != (info[rb, 16] > 0):  # KernelWildEnv's below_reach
+            return "loss" if info[ra, 16] > 0 else "win"
         return dealt or "draw"
     if task == "fist-of-guthix":  # the match's charges (its points), each side the hunted once
         return cmp(info[ra, 4], info[ra, 5]) or "draw"
@@ -683,18 +686,28 @@ def duel(pairings: list[tuple[Player, Player]], seeds: dict, threads: int = 2) -
     return match("duel-kits", pairings, seeds, threads)
 
 
-def rounds(task: str, groups: list[tuple[list[Player], list[int]]], seeds: dict, threads: int = 2, kits: Teams | None = None) -> list[dict]:
-    """Each group of `seats` distinct players on its seeds, in every seating (round r is seed js[r % len(js)] with
-    seat s played by group[(s + r // len(js)) % seats]): its places as head-to-head rows, each pair of the round
+def seating(seats: int, seed: int, turn: int) -> tuple[int, ...]:
+    """Who sits where in a round: the [turn]-th rotation of the seed's order, the orders that are no rotation of each other
+    taken in turn by the seeds, so that a player sits in every seat of each seed and the seeds between them play every
+    order (who starts beside whom)."""
+    orders = list(permutations(range(1, seats)))
+    order = (0, *orders[seed % len(orders)])
+    return order[turn % seats:] + order[:turn % seats]
+
+
+def rounds(task: str, groups: list[tuple[list[Player], list[int]]], seeds: dict, threads: int = 2, kits: Teams | None = None,
+           tape: Any = None) -> list[dict]:
+    """Each group of `seats` distinct players on its seeds, each player in every seat of each seed (round r is seed
+    js[r % len(js)], seat s played by group[seating(seats, seed, r // len(js))[s]]): its places as head-to-head rows, each pair of the round
     ranked by who lasted longer (the last one standing first), two alike (standing at the budget) by the hitpoints each
-    dealt. [kits] as match's."""
+    dealt. [kits] and [tape] (its group's round) as match's."""
     arena = ARENAS[task]
     kits = kits or kits_for(task, seeds)
     seats = arena.seats
     envs, plans = [], []
     for gi, (group, js) in enumerate(groups):
         n = len(js) * seats
-        order = [[group[(s + r // len(js)) % seats] for s in range(seats)] for r in range(n)]
+        order = [[group[i] for i in seating(seats, js[r % len(js)], r // len(js))] for r in range(n)]
         if kits:
             row_kits = [kits.of(order[r][s], js[r % len(js)])[0] for r in range(n) for s in range(seats)]
             for x, t in enumerate(row_kits):
@@ -703,6 +716,8 @@ def rounds(task: str, groups: list[tuple[list[Player], list[int]]], seeds: dict,
             row_kits = [k for r in range(n) for k in kits_of(task, seeds, js[r % len(js)])] if "kits" in seeds else None
         env = arena.make(n * seats, row_kits, threads)
         env.reset(seed=int(seeds["master"]) + (0 if len(js) > 1 else 7919 * js[0]))
+        if tape is not None and tape.g == gi:
+            tape.start(env)
         envs.append(env)
         plans.append(order)
     heads = envs[0].single_action_space.shape[0] if envs else 0
@@ -722,12 +737,18 @@ def rounds(task: str, groups: list[tuple[list[Player], list[int]]], seeds: dict,
                     acts[rows] = player.act(ids, ids if t == 0 else [], env.rows[rows], env.masks[rows], t)
             _restart(task, acts, prev[gi], seats)
             env.tick(acts)
+            taped = tape is not None and tape.g == gi and live[gi][tape.q]
+            if taped:
+                tape.frame(env)
             dealt[gi] += np.repeat(live[gi], seats) * np.maximum(env.info[:, 0], 0.0)
             ended = (env.term | env.trunc).astype(bool).reshape(-1, seats).any(1)
             for r in np.flatnonzero(live[gi] & ended):
                 out += _placed(order[r], env.info[r * seats:(r + 1) * seats, 4], int(js[r % len(js)]), int(r // len(js)), t + 1,
                                dealt[gi][r * seats:(r + 1) * seats])
                 live[gi][r] = False
+                if taped and tape.q == r:
+                    place = env.info[r * seats:(r + 1) * seats, 4].astype(int).tolist()
+                    tape.finish(env, {"ticks": t + 1, "places": place, "result": "win" if place[order[r].index(group[0])] == seats - 1 else "loss"})
             prev[gi] = ended & ~live[gi]
     for gi, env in enumerate(envs):
         for r in np.flatnonzero(live[gi]):

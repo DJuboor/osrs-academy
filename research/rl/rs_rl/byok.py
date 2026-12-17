@@ -56,6 +56,9 @@ BRACKETS: dict[str, tuple[tuple[int, int], ...]] = {
     "corp": ((4_000_000, 1600), (40_000_000, 1920), (400_000_000, 2160)),
     "kalphite-king": ((4_000_000, 1600), (40_000_000, 1920), (400_000_000, 2160)),
     "rise-of-the-six": ((4_000_000, 1600), (40_000_000, 1920), (400_000_000, 2160)),
+    "clan-wars": ((5_000_000, 3_000), (40_000_000, 6_000), (200_000_000, 10_000)),
+    "castle-wars": ((5_000_000, 3_500), (40_000_000, 6_500), (200_000_000, 10_000)),
+    "stealing-creation": ((0, 6_000), (0, 10_000), (0, 16_000)),  # nothing is brought into its arena
 }
 FULL = (10, 99)  # the lowest Hitpoints and the highest of any level
 # a familiar's Summoning level, its pouch and its scroll (id, price), the scrolls packed (Boss.SUMMONS), what it carries

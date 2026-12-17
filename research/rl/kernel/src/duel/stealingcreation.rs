@@ -976,8 +976,9 @@ impl Game {
     fn team_score(&self, t: usize) -> i32 {
         (0..self.n).filter(|&i| team(self.n, i) == t).map(|i| self.scores[i]).sum()
     }
+    /// StealingCreationGame.addScore: a score falls below zero when its player takes more out of the base than it earned.
     fn add_score(&mut self, i: usize, points: i32) {
-        self.scores[i] = (self.scores[i] + points).max(0);
+        self.scores[i] += points;
     }
 }
 
@@ -2549,7 +2550,7 @@ impl Fight {
             }
             _ => {}
         }
-        let mut passed = false;
+        let (mut passed, mut wore) = (false, false);
         match a[1] {
             1 => {
                 if let Some(d) = self.beside_deposit(i) {
@@ -2588,6 +2589,7 @@ impl Fight {
                     let id = self.p[i].inv[s].id;
                     if let Some(s) = self.p[i].slot_of(id) {
                         self.packets.push(Packet::Item(i as u8, s as u8, id, 0));
+                        wore = true;
                     }
                 }
             }
@@ -2723,8 +2725,8 @@ impl Fight {
         let fighting = self.sc_attacking_on(i, o);
         match a[3] {
             1 => {
-                if seen && self.sc_attackable(i, o) && !fighting {
-                    self.attack(i);
+                if seen && self.sc_attackable(i, o) && (wore || !fighting) {
+                    self.packets.push(Packet::Attack(i as u8)); // behind the wields that clear it
                 }
             }
             2 => {
@@ -3875,11 +3877,11 @@ mod tests {
         assert!(g(f).fams[0].on && g(f).fams[0].dying < 0);
     }
 
-    /// Seat 0 takes three clay of its team's store and puts them back on its table, twice. A withdrawal costs what the
-    /// deposit pays, but a score stops at 0 (StealingCreationGame.addScore): from 0 the first trip pays the clay's worth
-    /// and the second nets nothing. Neither counts as clay gathered (info 6), which a deposit's take alone raises.
+    /// Seat 0 takes three clay of its team's store and puts them back on its table: the withdrawal costs what the deposit
+    /// pays, from a score of 0 too (StealingCreationGame.addScore falls below it), so the trip nets nothing. Neither counts as
+    /// clay gathered (info 6), which a deposit's take alone raises.
     #[test]
-    fn a_store_round_trip_pays_from_a_score_of_0_alone_and_never_counts_as_gathered() {
+    fn a_store_round_trip_earns_nothing_and_never_counts_as_gathered() {
         let mut k = Kernel::new(1, 2, 7, &[-1, -1], &[-2, -2], Cfg::default(), 0, 1);
         let (mut rows, mut masks, mut outs) = (vec![0f32; 2 * ROW], vec![0i8; 2 * MASKS], vec![Out::default(); 2]);
         k.reset(&mut rows, &mut masks, &mut outs);
@@ -3890,12 +3892,9 @@ mod tests {
         store_add(gm(f), t, clay, 3);
         assert_eq!(g(f).scores[0], 0);
         f.withdraw(0, clay, 3);
-        assert_eq!(g(f).scores[0], 0, "a withdrawal from 0 costs nothing");
+        assert_eq!(g(f).scores[0], -worth(CLAY, 2, 3), "a withdrawal costs its worth");
         f.deposit(0, 2);
-        assert_eq!(g(f).scores[0], worth(CLAY, 2, 3), "and its deposit pays");
-        f.withdraw(0, clay, 3);
-        f.deposit(0, 2);
-        assert_eq!(g(f).scores[0], worth(CLAY, 2, 3), "above 0 a trip nets nothing");
+        assert_eq!(g(f).scores[0], 0, "and its deposit pays that back");
         assert_eq!(g(f).tally[0][T_GATHERED], 0);
         let d = (0..g(f).deps.len()).find(|&d| g(f).deps[d].stock > 0).unwrap();
         take(f, 0, d);
