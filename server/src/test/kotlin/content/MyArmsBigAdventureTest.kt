@@ -3,6 +3,7 @@ package content
 import TestUtils
 import content.data.Quests
 import content.quest.myarm.*
+import core.api.getCutscene
 import core.api.getVarbit
 import core.api.inInventory
 import core.api.isQuestComplete
@@ -113,6 +114,19 @@ class MyArmsBigAdventureTest {
         TestUtils.getMockPlayer("myarmsbigadv-runon").use { p ->
             assertEquals(emptyList<Pair<String, String>>(), LabelRunOn.unreached(p, { content.quest.myarm.BurntmeatMyArmDialogue() }, "interrupted" to "yah_but", "dots" to "help_now"))
             assertEquals(emptyList<Pair<String, String>>(), LabelRunOn.unreached(p, { content.quest.myarm.MyArmDialogue() }, "no_tuber" to "see_burntmeat", "impressed" to "what_now", "no_wind" to "grow_here"))
+        }
+    }
+
+    /** The way to the roof opens with a line of its own: the talk before it closed it, and the player stood locked for good. */
+    @Test
+    fun my_arm_leads_the_way_to_the_roof() {
+        TestUtils.getMockPlayer("myarm-lead").use { p ->
+            stage(p, MyArmsBigAdventure.GAVE_LUMP)
+            p.location = Location(2854, 10051, 1)
+            core.api.openDialogue(p, MyArmDialogue(), core.game.node.entity.npc.NPC(MyArmsBigAdventure.MY_ARM, p.location))
+            repeat(40) { if (p.getCutscene() == null) { p.dialogueInterpreter.handle(0, 1); TestUtils.advanceTicks(2, false) } }
+            assertTrue(p.getCutscene() != null, "he leads the way")
+            assertTrue(p.dialogueInterpreter.actions.isNotEmpty(), "the scene's first line waits to be read")
         }
     }
 }
