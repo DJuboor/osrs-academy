@@ -189,6 +189,15 @@ class EyesOfGlouphrieTest {
     }
 
     @Test
+    fun every_spy_stands_where_a_sword_reaches_it() {
+        for (t in EyesOfGlouphrie.CREATURE_TILES) {
+            core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(t.regionId))
+            val beside = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).map { (dx, dy) -> t.transform(dx, dy, 0) }
+            assertTrue(beside.any { core.game.world.map.RegionManager.isTeleportPermitted(it) }, "a tile to stand on beside $t")
+        }
+    }
+
+    @Test
     fun a_spy_can_be_attacked_once_it_shows_its_true_form() {
         // the spawned NPC only stands for its two forms, and has no options of its own: the form the player sees says
         TestUtils.getMockPlayer("eyes-attack").use { p ->

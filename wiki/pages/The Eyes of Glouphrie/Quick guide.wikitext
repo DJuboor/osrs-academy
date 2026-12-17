@@ -480,8 +480,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/evil-creature",
         "name": "Evil creature",
-        "x": 2408,
-        "y": 9819,
+        "x": 2409,
+        "y": 9820,
         "z": 0,
         "spawned": true
       },

@@ -102,7 +102,7 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
         /** Where each lives (the OSRS quest helper's tiles): by Brimstail, by Narnode, the Grand Tree's top, the
          *  tortoise pen, the Stronghold gate, the Spirit Tree. */
         val CREATURE_TILES = arrayOf(
-            Location.create(2408, 9819, 0), Location.create(2465, 3494, 0), Location.create(2466, 3496, 3),
+            Location.create(2409, 9820, 0), Location.create(2465, 3494, 0), Location.create(2466, 3496, 3),
             Location.create(2422, 3526, 0), Location.create(2461, 3388, 0), Location.create(2462, 3443, 0))
 
         // Items (this cache's; the OSRS ids 9592-9627 are the same)
