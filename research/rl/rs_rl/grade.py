@@ -7,7 +7,8 @@ The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bol
   duel-kits (a 1v1 duel, both sides in the seed's kit of the kit table: a death wins, a double death or the 1,000-tick
   budget a draw); duel-byok (the same, each side in the kit it brings for the seed's budget and build brackets, sealed
   before it sees the other's: rs_rl.byok); bounty-hunter and wilderness (a 1v1 in the kernel's crater or the open Wilderness, the seed's kit a side:
-  a kill wins, then a side that left loses, then the more hitpoints dealt); fist-of-guthix (a match of two rounds, each
+  a kill wins, then a side that left loses, then in the Wilderness a side standing at levels too low for the two to attack
+  each other, which is a way of leaving, then the more hitpoints dealt); fist-of-guthix (a match of two rounds, each
   side the hunted once: the more charges); castle-wars and stealing-creation (two whole teams, the bot every seat of
   one: the game's score, Castle Wars' captures and Stealing Creation's points, then the standards taken, then the
   hitpoints dealt); clan-wars (two clans of 20, the bot every seat of one, a knock-out war: the last clan standing
@@ -608,11 +609,13 @@ def outcome(task: str, info: np.ndarray, a: list[int], b: list[int], acc: dict[s
     dealt = cmp(acc["dealt"][a].sum(), acc["dealt"][b].sum())
     if task in ("duel-kits", "duel-byok"):  # a death; a double death or the budget a draw
         return "win" if info[ra, 2] > 0 else "loss" if info[rb, 2] > 0 else "draw"
-    if task in ("bounty-hunter", "wilderness"):  # a kill; then a side that left loses; then the hitpoints dealt
+    if task in ("bounty-hunter", "wilderness"):  # a kill; then a side that left, or stands out of reach, loses; then the hitpoints dealt
         if info[ra, 2] > 0 or info[rb, 2] > 0:
             return "win" if info[ra, 2] > 0 else "loss"
         if info[ra, 4] > 0 or info[rb, 4] > 0:
             return "loss" if info[ra, 4] > 0 else "win"
+        if task == "wilderness" and (info[ra, 16] > 0) != (info[rb, 16] > 0):  # KernelWildEnv's below_reach
+            return "loss" if info[ra, 16] > 0 else "win"
         return dealt or "draw"
     if task == "fist-of-guthix":  # the match's charges (its points), each side the hunted once
         return cmp(info[ra, 4], info[ra, 5]) or "draw"

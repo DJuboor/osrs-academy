@@ -41,8 +41,9 @@ how a loadout is written.
   `academy wiki ...`): items, NPCs, drops and the 2009 wiki with this world's guides.
 
 After the session, `/app/bot.py` is graded on private seeds against a hidden panel of bots, each seed fought from both
-sides, 1,000 ticks at most: a kill wins; with none, a side that escaped by a teleport or a log out loses, then the side
-that dealt more hitpoints wins. Its Bradley-Terry rating against the panel is your score, the task's hand-written
+sides, 1,000 ticks at most: a kill wins; with none, a side that escaped by a teleport or a log out loses, as does
+one that stands at the end at a Wilderness level too low for the two to attack each other, then the side that dealt more
+hitpoints wins. Its Bradley-Terry rating against the panel is your score, the task's hand-written
 baseline at 1000. The task's measurement is its win rate against the panel; `academy yardstick` reports it, uncapped,
 beside the rating. The hidden panel is stronger than the practice opponents: it holds them, the baseline and more (the
 guide's Ratings). A bot that wins every game against every member of a panel is at that panel's ceiling, where its

@@ -353,3 +353,16 @@ def test_a_rounds_seeds_play_every_order_of_the_seats():
     # Then no order comes twice, all 24 do, and each player sits in every seat of each seed
     assert len(set(seen)) == 24 and all(sorted(o) == [0, 1, 2, 3] for o in seen)
     assert all({g.seating(4, j, t)[s] for t in range(4)} == {0, 1, 2, 3} for j in range(6) for s in range(4))
+
+
+def test_a_wilderness_side_out_of_reach_at_the_clock_has_left():
+    # Given a fight at its clock, nobody dead or gone, side a ahead on hitpoints dealt but standing below the level both can fight at
+    info, acc = np.zeros((2, 20)), {"dealt": np.array([50.0, 10.0])}
+    info[0, 16] = 1
+    # Then a loses it, b did not, and two sides there settle it by the hitpoints as anywhere else
+    assert g.outcome("wilderness", info, [0], [1], acc) == "loss" and g.outcome("wilderness", info, [1], [0], acc) == "win"
+    info[1, 16] = 1
+    assert g.outcome("wilderness", info, [0], [1], acc) == "win"
+    # And a kill, or a side gone, comes first
+    info[1, 16], info[0, 2] = 0, 1
+    assert g.outcome("wilderness", info, [0], [1], acc) == "win"

@@ -21,12 +21,6 @@ class Bot:
 - `academy describe <task>` prints every entry with its columns and every head with its options, in words. Where it
   says a head is `duel_macro`'s (the PvP tasks' attack, melee, mage, potion, food, karambwan and prayer),
   `academy describe duel-kits` lists that head's options.
-- Columns that stay 0: in `fight-pit`, `bounty-hunter`, `wilderness`, `castle-wars` and `clan-wars` the opponent's
-  `attacked`, `attack_*` and `special`, the events' `damage_dealt`, `damage_taken`, `opponent_ate`, `opponent_drank` and
-  `opponent_switched_weapon`, and your `dealt_total` and `taken_total` (your `incoming_*` and the `fight` entry's shares
-  do move there); `fight.opp_magic_max_hit` in every task.
-- A gear set is whole or shut: once its ring of recoil shatters, the attack that wears it stays closed for the rest of
-  the fight (a melee-only kit then cannot attack). A swing already running goes on until an item click breaks it off.
 - The `venge` head is shut in the duels: a kit on the Lunar book carries Vengeance's runes and never casts it.
 - A monster's `dx`, `dy` and `distance` are to its south-west tile, whatever its size, and the view does not give the
   size. In tiles a side: Tz-Kek 2, Tok-Xil 3, Yt-MejKot 4, Ket-Zek and TzTok-Jad 5; Jal-MejRah 2, Jal-Ak and Jal-Xil 3,
@@ -51,7 +45,9 @@ class Bot:
   taken if it reached him, over 63. Of two bots on one seed the higher score wins.
 - `duel-byok`: the same duel, each side in the levels and gear it brings (Your team, below).
 - `bounty-hunter`, `wilderness`: a 1v1 in the Bounty Hunter crater or the open Wilderness, each side in the levels and
-  gear it brings; a kill wins, then a side that left loses, then the more hitpoints dealt.
+  gear it brings; a kill wins, then a side that left loses, then the more hitpoints dealt. In the Wilderness a side that
+  stands at the end where the level is below the two's difference in combat level, where neither can attack the other,
+  counts as having left.
 - `fist-of-guthix`: a match of two rounds, each side the hunted once; the more charges win.
 - `fight-pit`: four players in the TzHaar Fight Pit, the others the panel's; of each two, the one that lasted longer
   wins, and of two standing at the end, the one that dealt more.
