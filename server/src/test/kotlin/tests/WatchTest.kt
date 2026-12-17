@@ -191,17 +191,119 @@ class WatchTest {
         }
     }
 
+    /** [name]'s login at the game port with [password] and the opcode [op]: the world's answer to it. */
+    private fun port(name: String, password: String, op: Int): Client {
+        val plain = java.io.ByteArrayOutputStream()
+        fun text(s: String) { plain.write(s.toByteArray(Charsets.ISO_8859_1)); plain.write(0) }
+        plain.write(ByteBuffer.allocate(25).put(10).putInt(1).putInt(2).putLong(7L).putLong(core.tools.StringUtils.stringToLong(name)).array())
+        text(password); text(""); text(""); text("0123456789abcdef0123456789abcdef"); text("PLC")
+        val sealed = java.math.BigInteger(plain.toByteArray()).modPow(java.math.BigInteger.valueOf(65537), platform.accounts.LoginKey.key().modulus).toByteArray()
+        val head = ("100125000002120001010102fd01f7" + "00".repeat(152)).chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+        val bytes = head + byteArrayOf(sealed.size.toByte()) + sealed
+        ByteBuffer.wrap(bytes).putShort(1, (bytes.size - 3).toShort())
+        bytes[0] = op.toByte()
+        val c = Client().also { it.serverKey = 7L; it.producer = core.net.producer.LoginEventProducer(); it.lastPing = System.currentTimeMillis() }
+        val buf = ByteBuffer.wrap(bytes)
+        LoginReadEvent(c, buf).read(c, buf)
+        val until = System.currentTimeMillis() + 10_000
+        while (c.replies.isEmpty() && System.currentTimeMillis() < until) Thread.sleep(10)
+        return c
+    }
+
+    /** A camera's token (platform.accounts.WatchTokens) opens a watch of its character, and no other door. */
+    @Test fun aCamerasTokenOnlyWatchesItsOneCharacterForTenMinutes() {
+        var now = 1_000_000L
+        platform.accounts.WatchTokens.clock = { now }
+        // an authenticator that lets anyone in: what is refused here is refused by the token itself
+        val was = try { core.auth.Auth.authenticator } catch (e: UninitializedPropertyAccessException) { null }
+        core.auth.Auth.authenticator = core.auth.DevelopmentAuthenticator().also { it.configureFor(core.storage.InMemoryStorageProvider()) }
+        try {
+            val p = ai("watch_cam1"); ai("watch_cam2")
+            val old = platform.accounts.WatchTokens.issue("watch_cam1")
+            val token = platform.accounts.WatchTokens.issue("Watch Cam1")
+            val no = listOf<Any>(AuthResponse.InvalidCredentials)
+            assertEquals(no, port("watch_cam1", token, 16).replies, "a login")
+            assertEquals(no, port("watch_cam1", token, 18).replies, "a reconnect")
+            assertEquals(no, port("watch_cam2", token, Watch.LOGIN).replies, "another character")
+            assertFalse(platform.accounts.WatchTokens.known(old), "the newest alone")
+            val c = port("watch_cam1", token, Watch.LOGIN)
+            assertTrue(Watch.of(c)?.target === p)
+            assertEquals(0, (c.replies.single() as ByteBuffer).get(1).toInt(), "no rights")
+            now += platform.accounts.WatchTokens.LIFE_MS + 1
+            Watch.tick()
+            assertTrue(c.disconnected, "the watch ends with its token")
+            assertEquals(no, port("watch_cam1", token, Watch.LOGIN).replies, "past its ten minutes")
+        } finally {
+            platform.accounts.WatchTokens.clock = System::currentTimeMillis
+            if (was != null) core.auth.Auth.authenticator = was
+        }
+    }
+
+    /** A camera's watch can neither pause, resume nor stop the AI, by its command or by the session key it would sign with. */
+    @Test fun aCamerasWatchSendsNoCommandAndIsNotGivenTheSessionKey() {
+        val p = ai("watch_cam3")
+        val key = platform.live.Access.issue(p)
+        val heard = ArrayList<String>()
+        fun queued() = core.net.packet.PacketProcessor::class.java.getDeclaredField("queue").let { it.isAccessible = true; (it.get(core.net.packet.PacketProcessor) as List<*>).size }
+        fun look(until: Long?): Client = Client().also { it.lastPing = System.currentTimeMillis(); it.`object` = Watch.Watcher(it, "watch_cam3", p, until).also(Watch::attach) }
+        val camera = look(Long.MAX_VALUE); val owner = look(null)
+        TestUtils.advanceTicks(1)
+        // a later copy, as a refused request causes (Access.resend)
+        p.packetDispatch.sendVarp(platform.live.Access.VARP_KEY_HI, key.substring(0, 8).toLong(16).toInt())
+        p.packetDispatch.sendVarp(platform.live.Access.VARP_KEY_LO, key.substring(8).toLong(16).toInt())
+        TestUtils.advanceTicks(1)
+        val halves = listOf(key.substring(0, 8), key.substring(8)).map { h -> h.chunked(2).map { it.toInt(16).toByte() } }
+        fun keys(c: Client) = c.getPacketsWithOpcode(226).count { b -> b.take(4) in halves }
+        assertTrue(keys(owner) >= 4, "the account's own watch has it, in the snapshot and after: ${keys(owner)}")
+        assertEquals(0, keys(camera))
+        assertTrue(camera.getPacketsWithOpcode(60).isNotEmpty(), "every other varp is the camera's too")
+        for (word in listOf("pause", "resume", "stop")) for (c in listOf(camera, owner)) {
+            val text = "copilot $word".toByteArray(Charsets.ISO_8859_1)
+            val packet = ByteBuffer.allocate(2 + text.size + 1).put(44).put((text.size + 1).toByte()).put(text).put(0).flip() as ByteBuffer
+            val before = queued()
+            GameReadEvent(c, packet).read(c, packet)
+            if (queued() > before) heard += (if (c === camera) "camera " else "owner ") + word
+        }
+        assertEquals(listOf("owner pause", "owner resume", "owner stop"), heard)
+    }
+
+    /** POST /api/watch-token: the token that plays a character buys a look at it, not at another's. */
+    @Test fun thePlayTokenBuysALookAtItsOwnCharacter() {
+        val db = java.io.File.createTempFile("watchtokens", ".db").also { it.deleteOnExit() }
+        platform.accounts.LoginTokens.connect = { java.sql.DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        platform.agent.Mcp.start(0)
+        platform.agent.Mcp.context("/api/watch-token") { platform.accounts.WatchTokens.handle(it) }
+        fun ask(bearer: String?, character: String): Pair<Int, Map<*, *>> {
+            val c = java.net.URL("http://127.0.0.1:${platform.agent.Mcp.port}/api/watch-token").openConnection() as java.net.HttpURLConnection
+            c.requestMethod = "POST"; c.doOutput = true
+            if (bearer != null) c.setRequestProperty("Authorization", "Bearer $bearer")
+            c.outputStream.use { it.write("""{"character": "$character"}""".toByteArray()) }
+            val status = c.responseCode
+            return status to (org.json.simple.JSONValue.parse((if (status < 400) c.inputStream else c.errorStream).bufferedReader().readText()) as Map<*, *>)
+        }
+        try {
+            val play = platform.accounts.McpTokens.issue("watch_cam4", "")!!
+            val (status, answer) = ask(play, "watch_cam4")
+            assertEquals(200, status, answer.toString())
+            assertEquals(600L, answer["seconds"])
+            assertTrue(platform.accounts.WatchTokens.until("watch_cam4", answer["token"].toString()) != null)
+            assertEquals(403, ask(play, "watch_cam5").first)
+            assertEquals(401, ask(null, "watch_cam4").first)
+            assertEquals(401, ask(answer["token"].toString(), "watch_cam4").first, "a look buys nothing")
+        } finally { platform.accounts.LoginTokens.connect = null; db.delete() }
+    }
+
     @Test fun anAccountWatchesAtMostFiveAtOnce() {
         val p = ai("watch_ai3")
         repeat(Watch.PER_ACCOUNT) { watcher(p, "watch_acct") }
         val info = LoginInfo.createDefault().also { it.username = "watch_ai3" }
         val sixth = Client()
-        Watch.login(sixth, info, UserAccountInfo.createDefault())
+        Watch.login(sixth, info, 0)
         // Characters.owner without the account database is the name's own: the five above are another account's
         assertTrue(Watch.of(sixth) != null, "another account's watchers leave this one room")
         repeat(Watch.PER_ACCOUNT - 1) { watcher(p, "watch_ai3") }
         val over = Client()
-        Watch.login(over, info, UserAccountInfo.createDefault())
+        Watch.login(over, info, 0)
         assertEquals(listOf<Any>(AuthResponse.LoginLimitExceeded), over.replies)
         assertNull(Watch.of(over))
     }

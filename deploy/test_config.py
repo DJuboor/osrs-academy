@@ -985,6 +985,7 @@ def test_the_discord_player_runs_on_a_public_host_shut_in(tmp_path):
     assert "discord-player" in e["COMPOSE_PROFILES"].split(",") and {"discordplayer", "discorddoor"} <= set(config.services_containers(c))
     assert e["DISCORD_PLAYER_CHARACTER"] == "pip@express" and e["DISCORD_PLAYER_DAILY"] == 3 and "DISCORD_PLAYER_HOURLY" not in e
     assert e["DISCORD_PLAYER_WORLD"] == "http://academy-express-server-1:7796"
+    assert e["DISCORD_PLAYER_CAMERA"] == "academy-express-server-1 6 400"
     assert e["DISCORD_PLAYER_MAP_URL"] == "https://example.org/map?follow=pip&world=6"
     # And no other config has it, nor may a home host, a dev world or a key the block does not know
     assert not [k for k in config.services_env(conf(tmp_path, "worlds:\n  express: {id: 6}\n")) if k.startswith("DISCORD_PLAYER")]
@@ -996,6 +997,10 @@ def test_the_discord_player_runs_on_a_public_host_shut_in(tmp_path):
     s, door = compose["services"]["discordplayer"], compose["services"]["discorddoor"]
     assert [v for v in s["volumes"] if not v.endswith(":ro")] == ["${DATA_DIR}/discordplayer:/data"]
     assert s["networks"] == ["discord-inside"] and compose["networks"]["discord-inside"] == {"internal": True}
-    for x in (s, door):
+    # And its camera writes its own cache alone, gives way to the worlds in everything, and is called on the player's network
+    camera = compose["services"]["camera"]
+    assert [v for v in camera["volumes"] if not v.endswith(":ro")] == ["camera:/work"] and camera["networks"] == ["discord-inside"]
+    assert (camera["cpus"], camera["mem_limit"], camera["memswap_limit"], camera["cpu_shares"], camera["oom_score_adj"]) == (1, "768m", "768m", 2, 1000)
+    for x in (s, door, camera):
         assert x["read_only"] and x["cap_drop"] == ["ALL"] and x["mem_limit"] and x["cpus"] and x["pids_limit"] and "ports" not in x
         assert "docker.sock" not in str(x) and "TOKEN" not in str(x) and not x["user"].startswith("0")

@@ -390,6 +390,11 @@ def inside_url(c: dict, world: str) -> str:
     return f"http://academy-{world}-server-1:{port}" if host(c, world) == c["host"] else f"http://{address(c, world)}:{port}"
 
 
+def camera_world(c: dict, world: str) -> str:
+    """A world's game as the camera's container reaches it (deploy/camera.py CAMERA_WORLD): "<host> <id> <tick ms>"."""
+    return f"{urllib.parse.urlsplit(inside_url(c, world)).hostname} {c['worlds'][world]['id']} {tick_ms(c, world)}"
+
+
 def hosts(c: dict) -> list:
     """Every machine with something to run: config's host (the services) first, then each world's."""
     return list(dict.fromkeys([c["host"], *(host(c, w) for w in c["worlds"])]))
@@ -740,6 +745,7 @@ def services_env(c: dict) -> dict:
         # config.yaml reads it, and its world by name on its network
         **({**{f"DISCORD_PLAYER_{k.upper()}": v for k, v in c["discord_player"].items()},
             "DISCORD_PLAYER_WORLD": inside_url(c, c["discord_player"]["character"].split("@")[1]),
+            "DISCORD_PLAYER_CAMERA": camera_world(c, c["discord_player"]["character"].split("@")[1]),
             "DISCORD_PLAYER_MAP_URL": f"https://{c['domain']}/map?" + urllib.parse.urlencode(
                 {"follow": c["discord_player"]["character"].split("@")[0], "world": c["worlds"][c["discord_player"]["character"].split("@")[1]]["id"]}),
             } if c["discord_player"] else {}),

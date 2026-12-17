@@ -243,6 +243,39 @@ public final class AcademyBank {
 		}
 	}
 
+	/** The open bank's window on the game's frame, x, y, width and height; null while it is not shown. */
+	static int[] window() {
+		Component[] all = InterfaceList.components[BANK];
+		if (all == null || AcademyOsrsUi.frame() - bankDrawn > 2) {
+			return null;
+		}
+		Component b = all[BACKGROUND];
+		return new int[] {rootX + b.x - 4, rootY + b.y - 5, b.width - 1, b.height + 1}; // its border stands around its background
+	}
+
+	/** Whether the bank's items have come and each icon in the grid can be drawn (an icon whose model is on its way is left out). */
+	static boolean filled() {
+		if (Inv.objectContainerCache.get(BANK_INV) == null) {
+			return false;
+		}
+		boolean any = false;
+		Component[] items = InterfaceList.components[BANK][GRID].createdComponents;
+		for (Component c : items == null ? new Component[0] : items) {
+			if (c != null && c.objId >= 0) {
+				any = true;
+				if (Inv.getObjectSprite(c.outlineThickness, c.objId, c.objDrawText, c.objCount, c.shadowColor) == null) {
+					return false;
+				}
+			}
+		}
+		for (int slot = 0; !any && slot < 500; slot++) {
+			if (Inv.getItemType(BANK_INV, slot) >= 0) {
+				return false; // it holds something, and the grid is not laid out yet
+			}
+		}
+		return true;
+	}
+
 	/** The world sent a varp: the "new" tab's mark (VARP_NEW_TAB) only comes from a world that moves tabs too. */
 	public static void varpReceived(int id) {
 		if (id == VARP_NEW_TAB) {

@@ -293,6 +293,9 @@ class LiveTests {
             assertEquals(403, code("/api/signup", token, post = """{"name":"x","password":"hunter22"}"""))
             assertEquals(200, code("/mcp", post = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"world_info"}}"""))
 
+            // a look at a character: the token that plays it, not the operator's or the player's client's key
+            for (with in listOf(token, Access.KEY_HEADER to key)) assertEquals(401, code("/api/watch-token", with, post = """{"character":"keyholder"}"""))
+
             // the operator's: the token, in its header
             for (path in listOf("/api/live", "/api/chat", "/api/characters", "/api/fights", "/api/milestones", "/mcp")) {
                 assertEquals(401, code(path), path)
