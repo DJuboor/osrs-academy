@@ -187,7 +187,8 @@ object McpTokens {
 
     /** The accounts linked to [owner], which its tokens also play (looked up at most once a minute). */
     fun linked(owner: String, now: Long = System.currentTimeMillis()): List<String> {
-        links[key(owner)]?.let { (list, at) -> if (now - at < CACHE_MS) return list }
+        // what is kept is this database's: one opened since is asked
+        if (made === LoginTokens.connect) links[key(owner)]?.let { (list, at) -> if (now - at < CACHE_MS) return list }
         val list = db { c ->
             c.prepareStatement("SELECT account FROM $LINKS WHERE owner = ? ORDER BY created").use { s ->
                 s.setString(1, key(owner))
