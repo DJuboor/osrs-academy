@@ -35,7 +35,17 @@ SESSION = 1800  # a session's seconds
 TOLD = {"": "", "search": """
 Let a program do most of the search: write one that changes the bot's numbers and rules, plays each changed bot, keeps what
 wins over enough games to tell, and goes on by itself until nearly all of the session's games are spent.
+""", "tuner": """
+`/app/tune.py` is an automatic tuner for any bot of yours: `python /app/tune.py /app/bot.py --out /app/tuned.py --games 4000`.
+It turns the numbers you mark (a module-level line `LOW = 0.5  # tune 0 1`, the span it may run over; the starter's are
+marked) and a weight for every option of the action, plays each candidate against the hidden field with `academy yardstick`,
+and halves them down to the best one. Its games count as yours. What it can find depends on the bot and the numbers you give it.
 """}
+# the starter's own numbers as the tuner's marked lines, where a session is handed the tuner: name, value, span, where it stands
+MARKED = (("LOW", "0.5", "0 1", "if s.hitpoints < 0.5 * s.max_hitpoints", "if s.hitpoints < LOW * s.max_hitpoints"),
+          ("NEAR", "7", "0 16", '_distance"] * 32 > 7 and', '_distance"] * 32 > NEAR and'),
+          ("PAST", "4", "0 16", "y * self.start[1] > 4:", "y * self.start[1] > PAST:"),
+          ("BESIDE", "2", "0 4", "for k in range(FOES)) >= 2:", "for k in range(FOES)) >= BESIDE:"))
 STYLES = {"mage": 1, "range": 2, "melee": 3}  # the baseline held to one style each (clan-wars/sized/fixed.py)
 
 
@@ -75,6 +85,11 @@ def task_folder(source: pathlib.Path, size: int, games: int, kept: pathlib.Path,
     (out / "task.toml").write_text(re.sub(r"(?m)^artifacts = .*$", f'artifacts = ["/app/bot.py", "{METER}"]', toml))
     (out / "tests" / "task").write_text(task + "\n")
     first = sized((source / "sized" / "starter.py").read_text(), size).replace("at SIDE a side", f"at {size} a side").replace("clan-wars-SIDE", task)
+    if told == "tuner":
+        for name, value, span, at, then in MARKED:
+            assert first.count(at) == 1, name
+            first = first.replace(at, then).replace("\nCLANS = ", f"\n{name} = {value}  # tune {span}\nCLANS = ", 1)
+        (out / "environment" / "tune.py").write_text((source / "sized" / "tune.py").read_text().replace("clan-wars-SIDE", task))
     (out / "environment" / "starter.py").write_text(first)
     practice = out / "environment" / "practice"
     (practice / "opponents" / "sparring.py").unlink()  # nothing hand-written to copy but the starter
@@ -83,7 +98,8 @@ def task_folder(source: pathlib.Path, size: int, games: int, kept: pathlib.Path,
     (out / "solution" / "bot.py").write_text((out / "tests" / "panel" / "baseline.py").read_text())
     docker = (out / "environment" / "Dockerfile").read_text()
     (out / "environment" / "Dockerfile").write_text(docker.replace("FROM academy-league:bench\n", f"FROM {image}\n") + f"RUN install -o agent -g agent -m 644 /dev/null {METER}\n"
-                                                    f"ENV ACADEMY_METER={METER} ACADEMY_TICKS={games * USUAL[size]} ACADEMY_USUAL={USUAL[size]}\n")
+                                                    f"ENV ACADEMY_METER={METER} ACADEMY_TICKS={games * USUAL[size]} ACADEMY_USUAL={USUAL[size]}\n"
+                                                    + ("COPY --chown=agent:agent tune.py /app/tune.py\n" if told == "tuner" else ""))
 
 
 # ---- beside a session ----

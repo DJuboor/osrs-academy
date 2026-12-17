@@ -38,6 +38,12 @@ def test_a_session_s_folder_is_clan_wars_at_its_size(task, size, tmp_path):
     asked = tmp_path / "asked"
     pilot.task_folder(BENCH / "clan-wars", size, 100, kept, asked, "academy-league:x", 1, "search")
     assert (asked / "instruction.md").read_text() == text + pilot.TOLD["search"]
+    # one handed the tuner finds it beside a starter whose numbers are marked for it, and which plays as the others' does
+    tuned = tmp_path / "tuned"
+    pilot.task_folder(BENCH / "clan-wars", size, 100, kept, tuned, "academy-league:x", 1, "tuner")
+    starter = (tuned / "environment" / "starter.py").read_text()
+    assert re.findall(r"(?m)^(\w+) = \S+  # tune", starter) == ["LOW", "NEAR", "PAST", "BESIDE"] and "SIDE" not in (tuned / "environment" / "tune.py").read_text().split("TASK = ")[1].split("\n")[0]
+    assert "COPY --chown=agent:agent tune.py" in (tuned / "environment" / "Dockerfile").read_text() and not (few / "environment" / "tune.py").exists()
     # its image is the pilot's with the budget set, the seeds deal every seat a kit, and every bot shares by the size
     docker = (few / "environment" / "Dockerfile").read_text()
     assert "FROM academy-league:x\n" in docker and f"ACADEMY_TICKS={100 * usual} ACADEMY_USUAL={usual}" in docker

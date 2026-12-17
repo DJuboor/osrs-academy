@@ -30,7 +30,7 @@ if [ $# -eq 0 ]; then
   echo "                                                games a session simulates; SERIES=<name> goes on with one that stopped)"
   echo "       just bench pilot <model> <size> <games> <repeat>  one session of Clan Wars at <size> a side that may simulate"
   echo "                                                <games> games, then its grade (<data_dir>/league/pilot); again to go on with it"
-  echo "                                                TOLD=search tells it to let a program do the search,"
+  echo "                                                TOLD=search tells it to let a program search, TOLD=tuner hands it one;"
   echo "                                                MOST=48 grades on that many of the seeds"
   echo "       just bench check [task]                  the dry run: each agent on the map with an invalid key (jad by default)"
   echo "models (league/bench/models.json, or openrouter/<lab>/<model>): $(python3 -c "import json; print(' '.join(json.load(open('models.json'))['models']))")"
