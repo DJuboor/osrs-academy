@@ -14,7 +14,8 @@ else blood barrage; otherwise its weapon's special once the focus is under 55% (
 carried), else a style the focus is not protecting (ice barrage on one not frozen, range, melee with the set's weapon,
 blood barrage). It eats below half and a karambwan below a third, a brew below 40%, a restore or prayer potion at low
 prayer, its boosts while they raise something; under 30% with two enemies on it or nothing left to eat or drink, it
-walks away from its focus. Each seat eats only its own food: the war has no way to hand it over.
+walks away from its focus. Between its swings, with an enemy mage in view, it steps away from a
+clump of its own clanmates. Each seat eats only its own food: the war has no way to hand it over.
 It picks its style as its own swing comes due and keeps that gear on between swings."""
 
 CLANS = {}  # what each clan's seats share: CLANS[made // 20]
@@ -56,6 +57,18 @@ class Bot:
 
     def where(self, c, k, kind="foe"):
         return (round((c.x + c[f"{kind}{k}_dx"]) * 32), round((c.y + c[f"{kind}{k}_dy"]) * 32))
+
+    def apart(self, c, mask):
+        """The walk that leaves fewest clanmates beside it (a barrage's 3x3 reaches them all), 0 where it stands well."""
+        spots = [(round(c[f"ally{k}_dx"] * 32), round(c[f"ally{k}_dy"] * 32)) for k in range(ALLIES) if c[f"ally{k}_present"] > 0.5]
+
+        def near(x, y):
+            return sum(max(abs(ax - x), abs(ay - y)) <= 1 for ax, ay in spots)
+        here = near(0, 0)
+        if here < 2:
+            return 0
+        best = min((d for d in range(8) if mask["walk"][d + 1]), key=lambda d: near(*DIRS[d]), default=None)
+        return best + 1 if best is not None and near(*DIRS[best]) < here else 0
 
     def prayer(self, view, foes):
         """Against the style most of the enemies attacking it swing; with none, its focus's next swing."""
@@ -127,6 +140,11 @@ class Bot:
         if mine is not None and c[f"foe{mine}_distance"] * 32 > 7 and mask["walk"][9]:
             a["walk"] = 9
             return a
+        if s.ticks_to_next_attack * 8 > 1 and any(c[f"foe{k}_weapon_magic"] > 0.5 for k in foes):
+            d = self.apart(c, mask)
+            if d:
+                a["walk"] = d
+                return a
         open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
         fits = [(att, head, kind) for att, head, kind in open_
                 if not o[PROTECTS[att]] and not (head == "mage" and kind == 1 and o.frozen_ticks > 0)]
