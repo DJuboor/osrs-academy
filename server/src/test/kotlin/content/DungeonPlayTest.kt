@@ -163,4 +163,17 @@ class DungeonPlayTest {
             assertNotNull(r.asked, "the statues wait for a second who is gone")
         }
     }
+
+    @Test fun the_statue_goes_only_onto_its_plate() = puzzle(Puzzle.STATUE_BRIDGE) { (p), d, room ->
+        val r = d.puzzles.getValue(room) as StatueBridge
+        core.api.addItem(p, Dg.obj634(StatueBridge.LUMP))
+        r.use(p, r.locs(StatueBridge.BROKEN).first(), "repair")
+        val s: NPC = r.statue!!; val at = s.location; val plate = r.locs(StatueBridge.PLATE).first().location
+        for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+            if (at.transform(dx, dy, 0) == plate) continue
+            p.location = at.transform(-dx, -dy, 0)
+            r.push(p, s); TestUtils.advanceTicks(2, false)
+            assertEquals(at, s.location, "pushed where nothing brings it back")
+        }
+    }
 }
