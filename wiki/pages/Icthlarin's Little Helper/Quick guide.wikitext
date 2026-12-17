@@ -834,7 +834,61 @@ The steps follow the player's actual state: each applies when its condition hold
       "puzzle": "icthlarin-tile-door",
       "expect": {
         "stage": 13
-      }
+      },
+      "route": [
+        {
+          "text": "Walk the passage round to the south edge of the pit.",
+          "target": {
+            "name": "Pit edge",
+            "x": 3292,
+            "y": 9193,
+            "z": 0
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  3288,
+                  9190,
+                  3296,
+                  9194,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  3260,
+                  9196,
+                  3300,
+                  9215,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Jump-across the pit (a fifth of your run energy).",
+          "target": {
+            "name": "Pit",
+            "x": 3292,
+            "y": 9194,
+            "z": 0
+          },
+          "action": {
+            "option": "Jump-across"
+          },
+          "done": {
+            "area": [
+              3260,
+              9196,
+              3300,
+              9215,
+              0
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "drop",
