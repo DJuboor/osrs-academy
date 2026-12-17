@@ -522,6 +522,23 @@ class StealingCreationTest {
         assertEquals(100 - StealingCreation.DEPOSIT_ITEM_POINTS, game.score(b2))
     }
 
+    @Test
+    fun taking_the_teams_runes_out_and_putting_them_back_earns_nothing() = withGame("recycle") { game, b1, b2, _, _ ->
+        // Given blue's table holds a stack of class 1 runes worth more than a teammate's score
+        val runes = Kind.ELEMENTAL_RUNES.item(1)
+        b1.inventory.add(Item(runes, 15 * Kind.ELEMENTAL_RUNES.perClay))
+        val worth = game.deposit(b1)
+        game.scores[b2] = 100
+        assertTrue(worth > 100)
+        // When the teammate takes the stack and deposits it again, Then their score is what it was
+        assertTrue(game.withdraw(b2, runes, Int.MAX_VALUE))
+        assertEquals(100 - worth, game.score(b2))
+        assertEquals(worth, game.deposit(b2))
+        assertEquals(100, game.score(b2))
+        // And a score under zero earns no reward points, and takes none
+        assertEquals(0, StealingCreation.rewardPoints(-5_000))
+    }
+
     /** XP [p] gains in [skill] from a reward of [xp], at the world's rate and with whatever it carries. */
     private fun gain(p: Player, skill: Int, xp: Double): Double {
         val before = p.skills.getExperience(skill)

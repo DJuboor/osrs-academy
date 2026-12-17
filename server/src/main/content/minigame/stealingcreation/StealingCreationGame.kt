@@ -195,8 +195,14 @@ class StealingCreationGame(blueTeam: List<Player>, redTeam: List<Player>) {
         }
     }
 
+    /**
+     * [points] more (or fewer) on [player]'s score, which falls below zero when they take more out of the base than they
+     * have earned, as RuneScape's did: held at zero, a stack taken out and put straight back would pay its whole worth.
+     * A stepped world's scores stop at zero, as the kernel (research/rl/kernel) plays them.
+     */
     fun addScore(player: Player, points: Int, reason: String?) {
-        scores[player] = (score(player) + points).coerceAtLeast(0)
+        val total = score(player) + points
+        scores[player] = if (platform.rl.Lockstep.on) total.coerceAtLeast(0) else total
         if (reason != null) sendMessage(player, "${if (points < 0) "You lose" else "You earn"} ${Math.abs(points)} points for $reason. Your score: ${score(player)}.")
     }
 
