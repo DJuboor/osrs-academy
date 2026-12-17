@@ -46,6 +46,7 @@ Each deposit holds 24 clay plus 6 a class for every player in the game (a class 
 * '''15 points''' per class of each clay gathered or item made (a class 3 clay is 45).
 * '''30 points''' per class of each item deposited at your base.
 * '''5 points''' per hitpoint of damage dealt to the other team.
+* Taking clay or items off your base's tables costs the points depositing them paid, and a score can fall below zero.
 * The winning team's members get '''10%''' more.
 Points become reward points by the 2009 table, spent with the [[Rewards mystic]] (3142,3635).
 
