@@ -10,7 +10,7 @@
 # and it runs as fast as the bots answer. Each task's baseline (in a task:familiar case bringing that familiar, in a
 # task:bot case against that panel bot) plays its seeds there and in the kernel, and a task its first seed twice on the
 # engine, which must play the same (not the whole dungeons, jad and zuk); the tasks dealt among PARITY_WORLDS worlds
-# (default 4) side by side, a task's verdict printed as it ends; then the worlds go down. Uncommitted changes are not
+# (default 4) side by side, PARITY_SEEDS seeds a task (default 8), a task's verdict printed as it ends; then the worlds go down. Uncommitted changes are not
 # checked. Exits 1 when a task's scores differ, 2 when the check could not run. Run from the checkout root, sandbox off:
 # `just research rl parity [task...]` (default every task); `just ship` runs it when the commits it ships touch the
 # kernel, the RL platform or the grader.
@@ -37,7 +37,7 @@ ssh "$S" "set -o pipefail; mkdir -p $d/kernel-target; docker run --rm -v $d:/d a
   git -C $repo archive $full -- server research/rl deploy/config.py ':(exclude)server/tools/cache/base' | tar -x -C $d/$t && ln -sfn $d/kernel-target $d/$t/research/rl/kernel/target" \
   || { echo "parity: no tree of the commit on $S"; exit 2; }
 rsync -a --delete server/data/cache/ "$S:$r/$t/server/data/cache/" || exit 2
-ssh "$S" "D=$d T=$d/$t TASKS='$tasks' N=${PARITY_WORLDS:-4} bash -s" <<'EOF'
+ssh "$S" "D=$d T=$d/$t TASKS='$tasks' N=${PARITY_WORLDS:-4} SEEDS=${PARITY_SEEDS:-8} bash -s" <<'EOF'
 set -uo pipefail
 exec 9>"$D/lock"; flock -n 9 || { echo "parity: another check runs on this host: waiting for it"; flock 9; }
 n=$(echo $TASKS | wc -w); [ "$N" -le "$n" ] || N=$n
@@ -71,7 +71,7 @@ done
 # once first (two syncs at once break each other's libraries) into a volume of its own, so the tree gets no root's files
 docker run --rm --network host --cpu-shares 128 -v rlpool-uv:/root/.cache/uv -v rlparity-venv:/venv -e UV_PROJECT_ENVIRONMENT=/venv \
   -e PYTHONDONTWRITEBYTECODE=1 -v "$T/research/rl":/rl -v "$D/kernel-target":/rl/kernel/target -w /rl -e PYTHONPATH=/rl \
-  -e TASKS="$TASKS" -e N=$N rlpool-train sh -c '
+  -e TASKS="$TASKS" -e N=$N -e RS_BENCH_SEEDS=$SEEDS rlpool-train sh -c '
   uv sync -q --frozen || exit 2
   k=0; for t in $TASKS; do eval "q$k=\"\$q$k $t\""; k=$(( (k + 1) % N )); done
   for k in $(seq 0 $((N - 1))); do eval "ts=\$q$k"; (

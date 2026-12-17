@@ -1,5 +1,6 @@
 //! R42: tests.BossFightsTest's scripted teams on the kernel's team fights (kk.rs): four 99s in Torva with a whip and
-//! Piety, 20 sharks (20 healed below 60, one each 3 ticks) and 8 prayer top-ups (+31 below 25). The playing team prays
+//! Piety, 50 sharks (20 in the pack and a pack yak's 30: 20 healed at 65 or below, one each 3 ticks), 4 karambwans (18
+//! more with the shark at 40 or below) and 8 prayer top-ups (+31 below 25). The playing team prays
 //! the King's stance (melee while a teammate is in the goo), frees the goo, kills the marauders first and steps off his
 //! marks; the ignoring team only swings at him. Thousands of seeds a setting measure a balance change before it goes to
 //! the engine, whose own 40 a side (team_outcomes.txt) these are held to in distribution. The max team ([Script::max]):
@@ -56,6 +57,7 @@ fn dress(f: &mut Fight, i: usize) {
 #[derive(Clone, Copy, Default)]
 struct Fighter {
     sharks: i32,
+    combos: i32,
     pots: i32,
     next_eat: i32,
     to: Option<(i32, i32)>,
@@ -63,9 +65,11 @@ struct Fighter {
 
 fn upkeep(f: &mut Fight, me: &mut Fighter, t: i32, protect: Option<u8>) {
     let p = &mut f.p;
-    if (1..=60).contains(&p.hp) && t >= me.next_eat && me.sharks > 0 {
+    if (1..=65).contains(&p.hp) && t >= me.next_eat && me.sharks > 0 {
         me.sharks -= 1;
-        p.hp = (p.hp + 20).min(99);
+        let more = p.hp <= 40 && me.combos > 0;
+        me.combos -= i32::from(more);
+        p.hp = (p.hp + if more { 38 } else { 20 }).min(99);
         me.next_eat = t + 3;
     }
     if p.prayer_points < 25.0 && me.pots > 0 {
@@ -138,7 +142,7 @@ pub fn kalphite_king(seed: i64, s: Script, cfg: Cfg) -> Outcome {
     f.focus(0);
     f.begin();
     kk::begin(&mut f);
-    let mut team = [Fighter { sharks: 20, pots: 8, next_eat: 0, to: None }; 4];
+    let mut team = [Fighter { sharks: 50, combos: 4, pots: 8, next_eat: 0, to: None }; 4];
     for i in 0..4 {
         f.focus(i);
         if i > 0 {
@@ -244,7 +248,7 @@ pub fn rise_of_the_six(seed: i64, sc: Script, cfg: Cfg) -> Outcome {
     f.begin();
     six::set_west(&mut f, six::west(seed));
     six::begin(&mut f);
-    let mut team = [Fighter { sharks: 20, pots: 8, next_eat: 0, to: None }; 4];
+    let mut team = [Fighter { sharks: 50, combos: 4, pots: 8, next_eat: 0, to: None }; 4];
     for i in 0..4 {
         f.focus(i);
         if i > 0 {

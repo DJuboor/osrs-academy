@@ -2,6 +2,7 @@ package content.minigame.riseofthesix
 
 import content.boss.BossHits
 import content.boss.Mark
+import content.boss.hitpoints
 import content.boss.sameTeam
 import core.api.*
 import core.cache.def.impl.NPCDefinition
@@ -47,23 +48,30 @@ import kotlin.math.min
  * ([west]), and the team is told as the fight begins, five ticks after its first player comes through. Every id is new
  * in server/tools/cache RiseOfTheSix.kt or 530's own.
  *
- * The rules (2013's, a hundredth for a 99-hitpoint player): 500 hitpoints each, hits of up to 13 (melee, every 5
- * ticks) or 9 (Ahrim's magic every 5, Karil's bolts every 4), half through the right protection prayer. A brother is fought
+ * The numbers are the Kalphite King's scale (content.boss.kalphiteking): a hit is 2013's or 2014's over 82 (a player in
+ * Torva had 8,160 life points then, 99 here), how often one lands is that player's chance to be hit then ([ACCURACY]),
+ * and a brother's hitpoints are a hundredth at 2009's attack speed, as many times more where players attack faster
+ * ([Fight.speed]).
+ *
+ * The rules: 500 hitpoints each, hits of up to 16 (melee, every 5 ticks), 10 (Ahrim's magic every 5 and Karil's bolts
+ * every 4), Dharok's rising as he falls, half through the right protection prayer. A brother is fought
  * from his own side of the rift (anyone may, once no player stands on his side). Each kill heals the others 25; 50
  * ticks without a kill and the fallen rise again at half. Every [SPECIAL_EVERY] ticks a brother does a special (2013's
  * launch week), on his odd turns his own:
- * - Karil's shadow dash: a cloud where he stood bursts in its 9x9 for up to 60, and he steps out beside his target;
- * - Torag's hammerhead: a player held and pummelled until someone else hits him;
+ * - Karil's shadow dash: a cloud where he stood bursts in its 9x9, for 97 at its middle and 58 at its edge, and he steps
+ *   out beside his target;
+ * - Torag's hammerhead: a player held and pummelled until the others deal him [PIN_BREAK], none of which he feels;
  * - Dharok's "Give me everything": 17 ticks soaking every hit, then all of it swung back, half through prayer;
  * - Verac's soul bind (prayer drained off the marked tile) or his deathcopter (his shadow follows a player and lands for
- *   30 where they stood);
- * - Guthan's spear in the farthest player on his side: 5 a tick till they reach him, 10 as it comes out;
- * - Ahrim takes flight (immune to melee, half damage from magic) and opens shadow pits under his side (up to 8);
- * and on his even turns one he shares: the spin (Dharok, Torag, Guthan: up to 25 a tick beside him for 10 ticks), the
- * meteor smash (Dharok, Torag, Verac: a leap onto a player's tile, up to 30 in its 5x5) or the energy blast (Ahrim,
- * Karil: up to 15 a tick within 2 for 6 ticks).
+ *   [COPTER] where they stood);
+ * - Guthan's spear in the farthest player on his side: 6 a tick till they reach him, 12 as it comes out;
+ * - Ahrim takes flight (immune to melee, half damage from magic) and opens shadow pits under his side (up to 12);
+ * and on his even turns one he shares: the spin (Dharok, Torag, Guthan: up to 30 a tick beside him for 10 ticks), the
+ * meteor smash (Dharok, Torag, Verac: a leap onto a player's tile, up to 36 in its 5x5) or the energy blast (Ahrim,
+ * Karil: up to 18 a tick within 3 for 6 ticks).
  * With the third kill the team is pulled into the shadow realm (7717, the cave unlit) for [REALM_TICKS]: there every
- * attack lands. The sixth kill leaves the chest; opening it rolls four times, gives 1-2 unstable malevolent
+ * attack lands, and the brothers' do double but for Karil's cloud ([REALM_POWER]). The sixth kill leaves the chest;
+ * opening it rolls four times, gives 1-2 unstable malevolent
  * energy (content.item.tier90: a Barrows totem settles it) and drops the player into the collapsing
  * tunnel (7718), purple gas behind them up to 12 a tick, the rope out [TUNNEL_TICKS] away. Dying, logging out or
  * teleporting in the tunnel loses the loot, the death itself safe. A death in the arena is an ordinary death: the
@@ -108,16 +116,24 @@ object RiseOfTheSix {
     /** The fight's own rare rewards, rolled beside the common table: 2013's level 90 kiteshields. */
     @JvmField val REWARDS = content.item.tier90.Tier90.KITESHIELDS
 
+    /** At 2009's attack speed, as [KILL_HEAL] and [PIN_BREAK] are ([Fight.scaled]). */
     const val HITPOINTS = 500
     /**
-     * Each brother's swing, 2013's a hundredth (the wiki's infoboxes, Rise of the Six versions: 1,296 for the four with
-     * melee every 5 ticks, 864 for Ahrim's magic and Karil's bolts every 2), whatever the 2009 formula makes of his levels.
+     * Each brother's swing (the game's cache of 3 December 2013: 1,296 for the four with melee every 5 ticks, 864 for
+     * Ahrim's magic and Karil's bolts every 2), whatever the 2009 formula makes of his levels.
      */
-    @JvmField val MAX_HIT = mapOf(AHRIM to 9, DHAROK to 13, GUTHAN to 13, KARIL to 9, TORAG to 13, VERAC to 13)
+    @JvmField val MAX_HIT = mapOf(AHRIM to 10, DHAROK to 16, GUTHAN to 16, KARIL to 10, TORAG to 16, VERAC to 16)
+    /** Dharok's at his last hitpoint: 5,500 (his infobox of 2014-08-18), his swing rising to it as he falls. */
+    const val DHAROK_LAST = 67
+    /**
+     * Each brother's attack bonus on his level [OFFENCE], by the King's rule (KalphiteKing.ACCURACY; the cache's rating of
+     * 2,458 is 2.5 F(90)): a 99 in Torva with Piety
+     * is hit by 65% of the melee brothers' swings, 89% of Ahrim's spells and 47% of Karil's bolts, as in 2013.
+     */
+    @JvmField val ACCURACY = mapOf(AHRIM to 311, DHAROK to 703, GUTHAN to 703, KARIL to 440, TORAG to 703, VERAC to 703)
     /**
      * Ticks between swings: 2013's, but Ahrim's and Karil's are 530's own brothers' (5 and 4). 2013's every 2 was paced
-     * for 2013's healing (soul split and the like); against a shark every 3 ticks Ahrim alone wore a praying player down
-     * in a fight's length (BossFightsTest).
+     * for 2013's healing (soul split and the like), and the wiki has their two swings together below one melee brother's.
      */
     @JvmField val SPEED = mapOf(AHRIM to 5, DHAROK to 5, GUTHAN to 5, KARIL to 4, TORAG to 5, VERAC to 5)
     /**
@@ -142,29 +158,44 @@ object RiseOfTheSix {
     const val REALM_TICKS = 25
     const val TUNNEL_TICKS = 50
     const val GAS_MAX = 12
-    /** Ahrim's pits: 2013's up to 400 every few ticks while stood in, a hundredth; ours burst once, so two pulses' worth. */
-    const val PIT_MAX = 8
-    /** Karil's shadow dash: the cloud's burst, 2013's up to 6,000. */
-    const val DASH_MAX = 60
-    /** Torag's hammerhead: how long it can hold, and the pummelling meanwhile (2013's 250 a hit, every 2 ticks). */
+    /** Ahrim's pits: up to 500 every few ticks while stood in (2014-04-17); ours burst once, so two pulses' worth. */
+    const val PIT_MAX = 12
+    /**
+     * Karil's shadow dash: the cloud's burst, 8,000 up close and 4,800 at the least (2014-04-17), by the distance from its
+     * middle to its edge, [DASH_REACH] tiles out. It "explodes after a few ticks": [DASH_TICKS] leaves two to see it and
+     * three to run clear from the middle.
+     */
+    const val DASH_MAX = 97
+    const val DASH_MIN = 58
+    const val DASH_REACH = 4
+    const val DASH_TICKS = 5
+    /**
+     * Torag's hammerhead: how long it can hold, the pummelling meanwhile (2013's 250 a hit, every 2 ticks), and the damage
+     * that makes him let go ("a set amount", 2014-04-17; about 3,000 by the wiki since), none of it off his hitpoints.
+     */
     const val PIN_TICKS = 20
-    const val PUMMEL_MIN = 2
-    const val PUMMEL_MAX = 3
+    const val PUMMEL = 3
+    const val PIN_BREAK = 30
+    /** Verac's deathcopter: 3,000 (the wiki's infobox now). */
+    const val COPTER = 36
     /** Verac's soul bind: how long, and the prayer it drains a tick off the marked tile. */
     const val BIND_TICKS = 10
     const val BIND_DRAIN = 5
     /** Guthan's spear: 2013's 500 a tick till the player reaches him, 1,000 as it comes out. */
     const val SPEAR_TICKS = 15
-    const val SPEAR_TICK = 5
-    const val SPEAR_OUT = 10
+    const val SPEAR_TICK = 6
+    const val SPEAR_OUT = 12
     /** The spin (Dharok, Torag, Guthan): 2013's 2,000-2,500 a tick beside him. */
     const val SPIN_TICKS = 10
-    const val SPIN_MAX = 25
+    const val SPIN_MAX = 30
     /** The meteor smash (Dharok, Torag, Verac): up to 3,000 in a 5x5. */
-    const val METEOR_MAX = 30
-    /** The energy blast (Ahrim, Karil): 1,500 a tick within 2. */
+    const val METEOR_MAX = 36
+    /** The energy blast (Ahrim, Karil): 1,500 a tick within 3. */
     const val BLAST_TICKS = 6
-    const val BLAST_MAX = 15
+    const val BLAST_MAX = 18
+    const val BLAST_REACH = 3
+    /** In the shadow realm all they do but Karil's cloud is doubled (2014-11-26). */
+    const val REALM_POWER = 2
     const val ROLLS = 4
 
     /** Above, by the well. */
@@ -210,6 +241,10 @@ object RiseOfTheSix {
 
     /** One team's instance: its dungeon (none for an RL seat), the arena and its shadow copy, later the tunnel. */
     class Fight(val base: Location, val regionIds: Set<Int>, val private: Boolean = false, val dungeon: Dungeon? = null) {
+        /** How many times as fast as in 2009 its players attack: the world's, or the seats' own as an RL set has it. */
+        var speed = 1.0
+        /** [n] of a brother's hitpoints at 2009's attack speed, at [speed]. */
+        fun scaled(n: Int) = hitpoints(n, speed)
         /** Who is in the arena. */
         val players = LinkedHashSet<Player>()
         /** Who is in the dungeon (the corridor or the graveyard), not in the arena. */
@@ -232,6 +267,8 @@ object RiseOfTheSix {
         var soaked = 0
         var pinned: Player? = null
         var pinEnds = 0
+        /** The damage on Torag since he pinned, toward [PIN_BREAK]. */
+        var pinDealt = 0
         /** Each brother's specials so far: odd turns his own, even ones shared. */
         private val turns = HashMap<Int, Int>()
         /** Verac's soul bind: whose, the tile that saves their prayer, till when. */
@@ -251,10 +288,12 @@ object RiseOfTheSix {
         var followEnds = 0
 
         /** Marked tiles: they hurt whoever is within [radius] of one at [at] (or every tick until [until]), up to [max]; [landed] when they land. */
-        class Hazard(val by: NPC, val tiles: List<Location>, val at: Int, val until: Int, val max: Int, val damage: () -> Int, val gfx: Boolean, val radius: Int = 0, val spot: Int = SHADOW_TILE, val landed: () -> Unit = {})
+        class Hazard(val by: NPC, val tiles: List<Location>, val at: Int, val until: Int, val max: Int, val damage: (Player) -> Int, val gfx: Boolean, val radius: Int = 0, val spot: Int = SHADOW_TILE, val landed: () -> Unit = {})
 
         fun local(x: Int, y: Int, realm: Boolean = inRealm()): Location = base.transform(x, y + if (realm) REALM_DY else 0, 0)
         fun inRealm() = GameWorld.ticks < realmEnds
+        /** What a brother's damage is multiplied by now. */
+        private fun power() = if (inRealm()) REALM_POWER else 1
         fun inFight(e: Entity) = e.location.regionId in regionIds
         /** Where a death in the arena leaves its grave: the graveyard; by the well for a fight without one. */
         fun graveAt(): Location = dungeon?.grave ?: OUTSIDE
@@ -263,6 +302,7 @@ object RiseOfTheSix {
 
         /** Into the arena: west of the rift or east ([west]; by turns when null). The brothers rise five ticks after the first. */
         fun join(player: Player, west: Boolean? = null) {
+            if (!started) speed = platform.scaling.Scaling.attackSpeed(player)
             below.remove(player)
             players += player
             setAttribute(player, ATTR_FIGHT, this)
@@ -309,7 +349,7 @@ object RiseOfTheSix {
 
         fun begin() {
             started = true
-            for (id in BROTHERS) rise(id, HITPOINTS)
+            for (id in BROTHERS) rise(id, scaled(HITPOINTS))
             val east = BROTHERS.filter { it !in west }
             say("<col=8040c0>${west.joinToString(", ", transform = ::name)} rise west of the rift; ${east.joinToString(", ", transform = ::name)} east.</col>")
             lastKill = GameWorld.ticks
@@ -327,7 +367,7 @@ object RiseOfTheSix {
             n.walkRadius = 4
             setAttribute(n, ATTR_FIGHT, this)
             n.init()
-            n.skills.lifepoints = hp
+            hitpoints(n, scaled(HITPOINTS), hp)
             n.graphics(Graphics(SHADOW))
             alive[id] = n
             dead.remove(id)
@@ -347,7 +387,7 @@ object RiseOfTheSix {
             spearTick(now)
             if (soakEnds != 0 && now >= soakEnds) dharokSwings()
             if (dead.isNotEmpty() && now - lastKill >= REVIVE_TICKS) {
-                for (id in dead.toList()) rise(id, HITPOINTS / 2)
+                for (id in dead.toList()) rise(id, scaled(HITPOINTS) / 2)
                 lastKill = now
                 for (p in players) sendMessage(p, "<col=8040c0>No one has fallen for too long: the fallen brothers rise again!</col>")
             }
@@ -407,29 +447,30 @@ object RiseOfTheSix {
 
         private fun say(msg: String) { for (p in players) sendMessage(p, msg) }
 
-        /** Karil's shadow dash: a cloud where he stood bursts in its 9x9 for up to [DASH_MAX], and he steps out beside [p]. */
+        /** Karil's shadow dash: a cloud where he stood bursts in its 9x9, for [DASH_MAX] down to [DASH_MIN] at its edge, and he steps out beside [p]. */
         fun karil(n: NPC, p: Player) {
             val from = n.location
             n.animate(Animation(ATTACK_ANIM.getValue(KARIL), Priority.HIGH))
             sendGraphics(Graphics(SURGE), from)
-            hazards += Hazard(n, listOf(from), GameWorld.ticks + 3, 0, DASH_MAX, { RandomFunction.random(DASH_MAX / 2, DASH_MAX + 1) }, true, radius = 4)
+            hazards += Hazard(n, listOf(from), GameWorld.ticks + DASH_TICKS, 0, DASH_MAX, { q -> DASH_MAX - (DASH_MAX - DASH_MIN) * max(abs(q.location.x - from.x), abs(q.location.y - from.y)) / DASH_REACH }, true, radius = DASH_REACH)
             val beside = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).map { (dx, dy) -> p.location.transform(dx, dy, 0) }
                 .firstOrNull { RegionManager.isTeleportPermitted(it) && westOf(it) == side(n) && it.x - base.x !in CHASM }
             if (beside != null) teleport(n, beside)
             say("<col=8040c0>Karil dashes through the shadows, leaving a cloud behind him!</col>")
         }
 
-        /** Torag's hammerhead: [p] held and pummelled until someone else hits him (or [PIN_TICKS] pass). */
+        /** Torag's hammerhead: [p] held and pummelled until the others deal him [PIN_BREAK] (or [PIN_TICKS] pass). */
         fun torag(n: NPC, p: Player) {
             n.animate(Animation(ATTACK_ANIM.getValue(TORAG), Priority.HIGH))
             stun(p, PIN_TICKS, false)
             pinned = p
             pinEnds = GameWorld.ticks + PIN_TICKS
+            pinDealt = 0
             for (i in 1..PIN_TICKS / 2) runWorldTask(i * 2) {
                 if (over || pinned !== p || alive[TORAG] !== n) return@runWorldTask
-                BossHits.strike(n, p, CombatStyle.MELEE, RandomFunction.random(PUMMEL_MIN, PUMMEL_MAX + 1), 0, PUMMEL_MAX)
+                BossHits.strike(n, p, CombatStyle.MELEE, PUMMEL * power(), 0, PUMMEL * power())
             }
-            say("<col=8040c0>Torag pins ${p.username} beneath his hammer! Hit him to free them.</col>")
+            say("<col=8040c0>Torag pins ${p.username} beneath his hammer! Hit him hard to free them.</col>")
         }
 
         private fun unpin(p: Player) {
@@ -470,7 +511,7 @@ object RiseOfTheSix {
             }
             runWorldTask(7) {
                 if (over || trail.size < 3) return@runWorldTask
-                hazards += Hazard(n, listOf(trail[trail.size - 3]), GameWorld.ticks, 0, 30, { 30 }, false, radius = 1)
+                hazards += Hazard(n, listOf(trail[trail.size - 3]), GameWorld.ticks, 0, COPTER * power(), { COPTER * power() }, false, radius = 1)
             }
         }
 
@@ -508,53 +549,57 @@ object RiseOfTheSix {
             val n = alive[GUTHAN]
             if (n == null || p !in players || now >= spearEnds) { speared = null; return }
             if (max(abs(p.location.x - n.location.x), abs(p.location.y - n.location.y)) <= 1) {
-                BossHits.strike(n, p, null, SPEAR_OUT, 0, SPEAR_OUT)
+                BossHits.strike(n, p, null, SPEAR_OUT * power(), 0, SPEAR_OUT * power())
                 sendMessage(p, "You rip Guthan's spear out.")
                 speared = null
                 return
             }
-            BossHits.strike(n, p, null, SPEAR_TICK, 0, SPEAR_TICK)
+            BossHits.strike(n, p, null, SPEAR_TICK * power(), 0, SPEAR_TICK * power())
         }
 
         /** Ahrim's flight: 12 ticks above melee's reach, and shadow pits round everyone on his side. */
         fun ahrim(n: NPC) {
+            val x = power()
             n.animate(Animation(ATTACK_ANIM.getValue(AHRIM), Priority.HIGH))
             n.graphics(Graphics(SURGE))
             flightEnds = GameWorld.ticks + 12
             val tiles = players.filter { side(it) == side(n) }.flatMap { p -> listOf(p.location) + (1..2).map { p.location.transform(RandomFunction.random(-2, 3), RandomFunction.random(-2, 3), 0) } }
                 .filter { westOf(it) == side(n) && it.x - base.x !in CHASM }
-            hazards += Hazard(n, tiles, GameWorld.ticks + 3, 0, PIT_MAX, { RandomFunction.random(PIT_MAX / 2, PIT_MAX + 1) }, true, spot = PIT)
+            hazards += Hazard(n, tiles, GameWorld.ticks + 3, 0, PIT_MAX * x, { RandomFunction.random(PIT_MAX / 2 * x, PIT_MAX * x + 1) }, true, spot = PIT)
             say("<col=8040c0>Ahrim rises into the air, and shadow pits open below!</col>")
         }
 
         /** The spin: rooted for [SPIN_TICKS], his weapon sweeping everyone beside him for up to [SPIN_MAX] a tick. */
         fun spin(n: NPC) {
+            val x = power()
             n.animate(Animation(ATTACK_ANIM.getValue(n.id), Priority.HIGH))
             n.graphics(Graphics(SPIN))
             n.locks.lockMovement(SPIN_TICKS + 2)
             n.properties.combatPulse.delayNextAttack(SPIN_TICKS + 2)
-            hazards += Hazard(n, listOf(n.location), GameWorld.ticks + 2, GameWorld.ticks + 2 + SPIN_TICKS, SPIN_MAX, { RandomFunction.random(SPIN_MAX * 4 / 5, SPIN_MAX + 1) }, true, radius = 1)
+            hazards += Hazard(n, listOf(n.location), GameWorld.ticks + 2, GameWorld.ticks + 2 + SPIN_TICKS, SPIN_MAX * x, { RandomFunction.random(SPIN_MAX * 4 / 5 * x, SPIN_MAX * x + 1) }, true, radius = 1)
             say("<col=8040c0>${name(n.id)} begins to spin! Stand clear of him.</col>")
         }
 
         /** The meteor smash: a leap onto where [p] stood, crushing its 5x5 for up to [METEOR_MAX]. */
         fun meteor(n: NPC, p: Player) {
+            val x = power()
             val at = p.location
             n.animate(Animation(ATTACK_ANIM.getValue(n.id), Priority.HIGH))
             n.graphics(Graphics(SHADOW))
-            hazards += Hazard(n, listOf(at), GameWorld.ticks + 4, 0, METEOR_MAX, { RandomFunction.random(METEOR_MAX / 2, METEOR_MAX + 1) }, true, radius = 2) {
+            hazards += Hazard(n, listOf(at), GameWorld.ticks + 4, 0, METEOR_MAX * x, { RandomFunction.random(METEOR_MAX / 2 * x, METEOR_MAX * x + 1) }, true, radius = 2) {
                 if (alive[n.id] === n && RegionManager.isTeleportPermitted(at)) teleport(n, at)
             }
             say("<col=8040c0>${name(n.id)} leaps high into the air!</col>")
         }
 
-        /** The energy blast: Ahrim or Karil spins out shadow, up to [BLAST_MAX] a tick to everyone within 2. */
+        /** The energy blast: Ahrim or Karil spins out shadow, up to [BLAST_MAX] a tick to everyone within [BLAST_REACH]. */
         fun blast(n: NPC) {
+            val x = power()
             n.animate(Animation(ATTACK_ANIM.getValue(n.id), Priority.HIGH))
             n.graphics(Graphics(BLAST))
             n.locks.lockMovement(BLAST_TICKS + 2)
             n.properties.combatPulse.delayNextAttack(BLAST_TICKS + 2)
-            hazards += Hazard(n, listOf(n.location), GameWorld.ticks + 2, GameWorld.ticks + 2 + BLAST_TICKS, BLAST_MAX, { RandomFunction.random(BLAST_MAX * 2 / 3, BLAST_MAX + 1) }, true, radius = 2)
+            hazards += Hazard(n, listOf(n.location), GameWorld.ticks + 2, GameWorld.ticks + 2 + BLAST_TICKS, BLAST_MAX * x, { RandomFunction.random(BLAST_MAX * 2 / 3 * x, BLAST_MAX * x + 1) }, true, radius = BLAST_REACH)
             say("<col=8040c0>${name(n.id)} gathers a blast of shadow energy!</col>")
         }
 
@@ -563,7 +608,7 @@ object RiseOfTheSix {
             val now = GameWorld.ticks
             val all = hazards.flatMap { h -> h.tiles.map { Mark(it, h.radius, if (now < h.at) h.at else now + 1, h.max) } }
             val f = followed
-            return if (f != null && now < followEnds) all + Mark(f.location, 1, followEnds, 30) else all
+            return if (f != null && now < followEnds) all + Mark(f.location, 1, followEnds, COPTER * power()) else all
         }
 
         /** Whether [p] cannot move now: Torag's hammer, or a stun. */
@@ -581,7 +626,7 @@ object RiseOfTheSix {
             }
             val on = { p: Player -> h.tiles.any { abs(it.x - p.location.x) <= h.radius && abs(it.y - p.location.y) <= h.radius && it.z == p.location.z } }
             if (h.until == 0 || now == h.at) { for (t in h.tiles) sendGraphics(Graphics(h.spot), t); if (now == h.at) h.landed() }
-            for (p in players) if (on(p)) BossHits.strike(h.by, p, null, h.damage(), 0, h.max)
+            for (p in players) if (on(p)) BossHits.strike(h.by, p, null, h.damage(p), 0, h.max)
             return h.until == 0 || now >= h.until
         }
 
@@ -593,7 +638,7 @@ object RiseOfTheSix {
             for (p in players) if (tunnel?.players?.contains(p) != true) { teleport(p, p.location.transform(0, dy, 0)); p.graphics(Graphics(SHADOW)) }
             for ((_, n) in alive) { teleport(n, n.location.transform(0, dy, 0)); n.graphics(Graphics(SHADOW)) }
             hazards.clear()
-            say(if (into) "<col=8040c0>You are pulled into the shadow realm! Here, every attack lands.</col>" else "<col=8040c0>The shadow realm releases you.</col>")
+            say(if (into) "<col=8040c0>You are pulled into the shadow realm! Here, every attack lands, and the brothers hit twice as hard.</col>" else "<col=8040c0>The shadow realm releases you.</col>")
         }
 
         /** Damage to a brother: what Dharok soaks, Ahrim's flight turns aside, and Torag's pin counts. */
@@ -607,7 +652,10 @@ object RiseOfTheSix {
             val hit = max(0, state.estimatedHit) + max(0, state.secondaryHit)
             if (n.id == DHAROK && soakEnds != 0) { soaked += hit; state.estimatedHit = 0; state.secondaryHit = -1 }
             if (n.id == TORAG && pinned != null && (attacker !== pinned || players.none { it !== pinned && side(it) == side(n) })) {
-                if (hit > 0) unpin(pinned!!)
+                // held there, he feels none of it: it counts toward letting go
+                pinDealt += hit
+                state.estimatedHit = 0; state.secondaryHit = -1
+                if (pinDealt >= scaled(PIN_BREAK)) unpin(pinned!!)
             }
         }
 
@@ -620,12 +668,12 @@ object RiseOfTheSix {
             for (s in state.targets ?: arrayOf(state)) {
                 if (s.estimatedHit > 0 && s.maximumHit > 0) s.estimatedHit = s.estimatedHit * max / s.maximumHit
                 s.maximumHit = max
-                if (inRealm() && s.estimatedHit <= 0) s.estimatedHit = RandomFunction.random(1, max + 1)
+                if (inRealm() && s.estimatedHit <= 0) s.estimatedHit = RandomFunction.random(1, max + 1).let { if ((s.victim as? Player)?.hasProtectionPrayer(state.style) == true) it / 2 else it }
             }
         }
 
-        /** A brother's max hit: his 2013 one, Dharok's rising as he falls, to double at his last. */
-        fun maxHit(n: NPC): Int = MAX_HIT.getValue(n.id).let { if (n.id == DHAROK) it * (2 * HITPOINTS - n.skills.lifepoints) / HITPOINTS else it }
+        /** A brother's max hit now: his own, Dharok's rising to [DHAROK_LAST] as he falls, doubled in the realm. */
+        fun maxHit(n: NPC): Int = MAX_HIT.getValue(n.id).let { if (n.id == DHAROK) it + (DHAROK_LAST - it) * (scaled(HITPOINTS) - n.skills.lifepoints) / scaled(HITPOINTS) else it } * power()
 
         /** A brother down: the others heal, the realm opens on the third, the chest on the sixth. */
         fun killed(n: NPC) {
@@ -636,7 +684,7 @@ object RiseOfTheSix {
             lastKill = GameWorld.ticks
             if (n.id == DHAROK) soakEnds = 0
             if (n.id == TORAG) pinned?.let { unpin(it) }
-            for ((_, o) in alive) o.skills.heal(KILL_HEAL)
+            for ((_, o) in alive) o.skills.heal(scaled(KILL_HEAL))
             say("<col=8040c0>${n.name} falls${if (alive.isNotEmpty()) ", and his brothers grow stronger" else ""}.</col>")
             if (alive.isEmpty()) { won(); return }
             if (!realmDone && dead.size == 3) runWorldTask(3) { if (!over) shift(true) }
@@ -750,13 +798,13 @@ object RiseOfTheSix {
     }
 
     /**
-     * One roll of the chest, 2013's table (the wiki of 2013-11-21; rarities as weights, common 24 and rare 2): a noted
-     * stack of one of [COMMON], or one of the three kiteshields. Its Barrows amulets are Missing, Presumed Death's
+     * One roll of the chest, 2013's table (the wiki of 2013-11-21): a noted stack of one of [COMMON], or, 1 in the preset's
+     * kiteshield_one_in, one of the three kiteshields. Its Barrows amulets are Missing, Presumed Death's
      * (October 2013), used at the Barrows to skip a brother, which this world lacks: they are left out.
      */
     fun roll(): Item {
         val shields = REWARDS.filter { it > 0 }
-        if (RandomFunction.random(COMMON.size * 24 + shields.size * 2) < shields.size * 2) return Item(shields.random())
+        if (shields.isNotEmpty() && RandomFunction.random(platform.scaling.Preset.long("kiteshield_one_in").toInt()) == 0) return Item(shields.random())
         val (id, lo, hi) = COMMON.random()
         return note(Item(id, RandomFunction.random(lo, hi + 1)))
     }
@@ -889,7 +937,7 @@ object RiseOfTheSix {
             for (key in listOf(NPCConfigParser.ATTACK_LEVEL, NPCConfigParser.STRENGTH_LEVEL, NPCConfigParser.RANGE_LEVEL, NPCConfigParser.MAGIC_LEVEL))
                 if ((this[key] as? Int ?: 1) > 1) this[key] = OFFENCE
             this[NPCConfigParser.DEFENCE_LEVEL] = DEFENCE
-            this[NPCConfigParser.BONUSES] = (this[NPCConfigParser.BONUSES] as IntArray).copyOf().also { b -> for (i in 5..9) b[i] = DEFENCE_BONUS }
+            this[NPCConfigParser.BONUSES] = (this[NPCConfigParser.BONUSES] as IntArray).copyOf().also { b -> for (i in 0..4) b[i] = ACCURACY.getValue(id); for (i in 5..9) b[i] = DEFENCE_BONUS }
             this[NPCConfigParser.ATTACK_SPEED] = SPEED.getValue(id)
             for (key in listOf(NPCConfigParser.MELEE_ANIMATION, NPCConfigParser.RANGE_ANIMATION, NPCConfigParser.MAGIC_ANIMATION))
                 this[key] = Animation(ATTACK_ANIM.getValue(id), Priority.HIGH)

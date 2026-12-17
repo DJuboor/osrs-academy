@@ -150,12 +150,15 @@ object Scaling {
     /** The share of [p]'s casts that use no runes: its own [RUNE_SAVING] where it has one, else the rune_saving dial. */
     @JvmStatic fun runeSaving(p: core.game.node.entity.player.Player): Double = p.getAttribute(RUNE_SAVING, 0.0).takeIf { it > 0.0 } ?: Preset.double("rune_saving")
 
+    /** How many times as fast as in 2009 [p] attacks: its own [ATTACK_SPEED] where it has one, else the player_attack_speed dial; never under 1. */
+    @JvmStatic fun attackSpeed(p: core.game.node.entity.player.Player): Double = max(1.0, p.getAttribute(ATTACK_SPEED, 0.0).takeIf { it > 0.0 } ?: Preset.double("player_attack_speed"))
+
     /** The ticks until a person's next attack: 2009's divided by the player_attack_speed dial (or the player's own
      *  [ATTACK_SPEED]), never under one. Bots and NPCs keep 2009's. */
     @JvmStatic fun attackDelay(entity: core.game.node.entity.Entity, ticks: Int): Int {
         if (entity !is core.game.node.entity.player.Player || entity.isArtificial) return ticks
-        val f = entity.getAttribute(ATTACK_SPEED, 0.0).takeIf { it > 0.0 } ?: Preset.double("player_attack_speed")
-        return if (f <= 1.0) ticks else max(1, kotlin.math.floor(ticks / f).toInt()) // rounded down: a 5-tick spell is 2, not 3
+        val f = attackSpeed(entity)
+        return if (f == 1.0) ticks else max(1, kotlin.math.floor(ticks / f).toInt()) // rounded down: a 5-tick spell is 2, not 3
     }
 
     @JvmStatic fun respawn(ticks: Int): Int = if (ticks <= 0) ticks else max(1, (ticks / Preset.double("respawn")).roundToInt())

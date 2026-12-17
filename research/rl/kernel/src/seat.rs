@@ -1979,6 +1979,9 @@ impl Episode {
                 // back from the bank: in, as Boss.begin enters a seat
                 self.back_at = 0;
                 self.enter();
+                if !self.benched {
+                    self.snapshot(); // what the team dealt while it was out is not this step's
+                }
             }
         }
         if self.benched {

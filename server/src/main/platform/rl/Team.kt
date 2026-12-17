@@ -77,7 +77,7 @@ object Team {
         "8) and dx, dy / 8; marks in the fight / 8; this player is held in place (the King's goo, a bind, a stun, Torag's pin), for how long / 16; " +
         "Verac's shadow follows this player (it lands where they stand then: keep moving), for how long / 8; a teammate is held and the rest of " +
         "the team frees them (the goo: swings at the King; the pin: damage to Torag). Then the fight's state: the King's green aura (he heals " +
-        "from the damage he takes), his red (from the damage he deals), he is burrowed; the Six's shadow realm is on (every attack lands), this " +
+        "from the damage he takes), his red (from the damage he deals), he is burrowed; the Six's shadow realm is on (every attack lands, the brothers' doubled), this " +
         "player stands west of the rift, Dharok is soaking, Ahrim is in flight; where the King is in his stance's rotation (its share done), the " +
         "Six's ticks to the next special / 12; Guthan's spear is in this player (it comes out beside him), Verac's soul bind is on this player " +
         "(their prayer drains off the marked tile) and that tile's dx, dy / 8; the swings at the King since the goo set / the three that break it"
@@ -137,6 +137,8 @@ object Team {
         abstract fun won(f: Boss.Fight): Boolean
         /** The hitpoints the kill still has to take off boss [i]. */
         abstract fun left(f: Boss.Fight, i: Int): Int
+        /** The hitpoints of the whole kill, at its players' attack speed. */
+        abstract fun whole(f: Boss.Fight): Int
         /** The styles the boss attacks in now (melee, ranged, magic). */
         abstract fun styles(f: Boss.Fight): List<Boolean>
         abstract fun shielded(f: Boss.Fight, p: Player, i: Int): Boolean
@@ -292,7 +294,8 @@ object Team {
          *  death that starts and finishes between two of a seat's steps read as a King at full health, the kill a timeout. */
         private fun slain(k: NPC?) = k != null && (k.skills.lifepoints <= 0 || DeathTask.isDead(k) || k.isRespawning)
         override fun won(f: Boss.Fight) = slain(lair(f).king)
-        override fun left(f: Boss.Fight, i: Int) = lair(f).let { l -> if (slain(l.king)) 0 else l.king?.skills?.lifepoints?.coerceAtLeast(0) ?: if (l.over) 0 else KalphiteKing.HITPOINTS }
+        override fun left(f: Boss.Fight, i: Int) = lair(f).let { l -> if (slain(l.king)) 0 else l.king?.skills?.lifepoints?.coerceAtLeast(0) ?: if (l.over) 0 else l.scaled(KalphiteKing.HITPOINTS) }
+        override fun whole(f: Boss.Fight) = lair(f).scaled(KalphiteKing.HITPOINTS)
         override fun styles(f: Boss.Fight) = lair(f).stance.let { listOf(it == KalphiteKing.MELEE, it == KalphiteKing.RANGED, it == KalphiteKing.MAGIC) }
         override fun shielded(f: Boss.Fight, p: Player, i: Int) = f.npcs.getOrNull(i)?.let { lair(f).shielded(it) } == true
         override fun marks(f: Boss.Fight) = lair(f).marks()
@@ -339,7 +342,8 @@ object Team {
         override fun npcs(f: Boss.Fight) { val x = fight(f); for ((i, id) in RiseOfTheSix.BROTHERS.withIndex()) f.npcs[i] = x.alive[id] }
         /** The chest stands only once the sixth has fallen. */
         override fun won(f: Boss.Fight) = fight(f).chest != null
-        override fun left(f: Boss.Fight, i: Int) = fight(f).let { x -> x.alive[RiseOfTheSix.BROTHERS[i]]?.skills?.lifepoints?.coerceAtLeast(0) ?: if (x.started) 0 else RiseOfTheSix.HITPOINTS }
+        override fun left(f: Boss.Fight, i: Int) = fight(f).let { x -> x.alive[RiseOfTheSix.BROTHERS[i]]?.skills?.lifepoints?.coerceAtLeast(0) ?: if (x.started) 0 else x.scaled(RiseOfTheSix.HITPOINTS) }
+        override fun whole(f: Boss.Fight) = fight(f).scaled(RiseOfTheSix.HITPOINTS) * RiseOfTheSix.BROTHERS.size
         override fun styles(f: Boss.Fight) = fight(f).alive.keys.let { up -> listOf(up.any { it in MELEE }, RiseOfTheSix.KARIL in up, RiseOfTheSix.AHRIM in up) }
         override fun shielded(f: Boss.Fight, p: Player, i: Int) = f.npcs.getOrNull(i)?.let {
             fight(f).shielded(it, if (f.kit.ranged) CombatStyle.RANGE else if (f.kit.spell >= 0) CombatStyle.MAGIC else CombatStyle.MELEE) } == true
@@ -437,7 +441,7 @@ object Team {
 
     val KING = Boss.General("kalphiteking", "the Kalphite King", "boss_kalphiteking", "", KalphiteKing.MELEE, List(SLOTS - 1) { KalphiteKing.MARAUDER },
         List(SLOTS - 1) { "Exiled Kalphite Marauder" }, NOWHERE, ORIGIN, listOf(true, true, true), true, KITS.getValue("bis"), KalphiteKing.MELEE..KalphiteKing.MARAUDER,
-        "the Kalphite King (${KalphiteKing.HITPOINTS} hitpoints; a melee, ranged or magic stance, each its own rotation of attacks, a rolled hit " +
+        "the Kalphite King (${KalphiteKing.HITPOINTS} hitpoints at 2009's attack speed, as many times more as the players attack faster; a melee, ranged or magic stance, each its own rotation of attacks, a rolled hit " +
             "halved by its protection prayer, bleeds and blasts through every prayer; green goo that holds a player until he impales them, unless the " +
             "rest of the team swings at him ${KalphiteKing.GOO_SWINGS} times first: the blow then turns on the one who drew him, whom only Protect from " +
             "Melee saves; orbs that burst round where each player stood; a dig that comes up through the ground round his target; a charge down a " +
@@ -448,12 +452,12 @@ object Team {
     val SIX = Boss.General("six", "Rise of the Six", "boss_six", "", RiseOfTheSix.BROTHERS[0], RiseOfTheSix.BROTHERS.drop(1),
         RiseOfTheSix.BROTHERS.drop(1).map { RiseOfTheSix.name(it) }, NOWHERE, ORIGIN, listOf(true, true, true), true, KITS.getValue("bis"),
         RiseOfTheSix.BROTHERS.min()..RiseOfTheSix.BROTHERS.max(),
-        "the six Barrows brothers' shadows (${RiseOfTheSix.HITPOINTS} hitpoints each: ${RiseOfTheSix.BROTHERS.joinToString { RiseOfTheSix.name(it) }}, in that " +
+        "the six Barrows brothers' shadows (${RiseOfTheSix.HITPOINTS} hitpoints each at 2009's attack speed, as many times more as the players attack faster: ${RiseOfTheSix.BROTHERS.joinToString { RiseOfTheSix.name(it) }}, in that " +
             "order; three either side of a rift, a portal the one way across, each fought from his own side until no player stands on it; a kill " +
             "heals the others and the fallen rise again at half after ${RiseOfTheSix.REVIVE_TICKS} ticks without one; every " +
-            "${RiseOfTheSix.SPECIAL_EVERY} ticks a brother's special: Karil's dash and the cloud he leaves, Torag's pin until someone else hits him, " +
+            "${RiseOfTheSix.SPECIAL_EVERY} ticks a brother's special: Karil's dash and the cloud he leaves, Torag's pin until the others deal him ${RiseOfTheSix.PIN_BREAK} (by the same speed), none of which he feels, " +
             "Dharok's soak and swing back, Verac's soul bind or his following shadow, Guthan's spear until its player reaches him, Ahrim's flight " +
-            "and pits, a spin, a meteor smash, an energy blast; the third kill pulls everyone into the shadow realm, where every attack lands)",
+            "and pits, a spin, a meteor smash, an energy blast; the third kill pulls everyone into the shadow realm, where every attack lands and the brothers' do double but for Karil's cloud)",
         kings = RiseOfTheSix.BROTHERS.size, hp = RiseOfTheSix.HITPOINTS, where = "arena under the Barrows", door = "well", stage = Six, kits = KITS)
 
     val GENERALS = listOf(KING, SIX)

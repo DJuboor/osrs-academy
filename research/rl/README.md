@@ -137,7 +137,7 @@ kernel-trained checkpoint plays unchanged in the live game.
   more of their damage on Karil and Ahrim and less on Verac (their total alike), and the plain baseline kills the Six
   a little more often (0.16 against 0.11). The Six's dealt under noise swings with the few fights a read starts over,
   so eight reads cannot tell their means (12.7 against 12.2) inside a tenth. The King's max team without the marks
-  wins 0.67 in the kernel (400 seeds) against the engine's 0.78 (40). In Stealing Creation a seat dying on a game's
+  wins 0.44 in the kernel (300 seeds) against the engine's 0.30 (40). In Stealing Creation a seat dying on a game's
   last tick drops its bones and draws a roll after the game's end in the engine, not in the kernel, so that world's
   next game parts (1 chained game in 60); builder dealt and crafter taken read 11% apart at noise 0.3
   (`r21-sc-tier3-pass`), not read again since `r21-sc-lockstep-restart`'s fixes.
