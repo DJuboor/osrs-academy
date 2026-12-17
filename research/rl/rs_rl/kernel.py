@@ -565,7 +565,7 @@ class KernelBountyEnv(gym.vector.VectorEnv):
                 "exited": i[:, 4] > 0, "lost": i[:, 5].astype(np.int64), "loot": i[:, 13].astype(np.int64), "opp_exited": i[:, 14] > 0,
                 "steps": i[:, 11].astype(np.int64), "return": self.returned.copy(), "dealt": i[:, 0].astype(np.int64), "taken": i[:, 1].astype(np.int64)}
         if self.TASK == "wild":
-            info["logged_out"] = i[:, 15] > 0
+            info["logged_out"], info["below_reach"] = i[:, 15] > 0, i[:, 16] > 0
         return obs, self.rew.astype(np.float32), term, trunc, info
 
     def tick(self, acts: np.ndarray) -> None:
@@ -591,7 +591,8 @@ class KernelWildEnv(KernelBountyEnv):
     teleports to level 20 and 30, Teleblock, the log out 10 s after the side was last attacked; a death's loss priced).
     As KernelBountyEnv otherwise: the pay is the run's unless reset_args' run_pay is False (a death +-(1 + the share of
     the loser's carried value it lost), an escape -1 to the side that left and 0 to the side left, the budget 0); info's
-    exited is an escape (a teleport or a log out), logged_out the log out. reset_args' drill (R35, WILD_DRILLS): every
+    exited is an escape (a teleport or a log out), logged_out the log out; below_reach says the side stands under the lowest
+    Wilderness level at which the two can attack each other (their combat levels' difference), where neither can. reset_args' drill (R35, WILD_DRILLS): every
     episode from that drill's start (catch: side 1 a runner on 40% of its hitpoints; escape: side 1 a PvMer, its hunter
     on the standard book where it can Teleblock; both at level 21 or deeper, side 1 just attacked), side 1's escape then
     paid 0 to it and -1 to side 0."""

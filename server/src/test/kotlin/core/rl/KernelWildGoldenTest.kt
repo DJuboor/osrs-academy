@@ -83,7 +83,7 @@ class KernelWildGoldenTest {
         @Suppress("UNCHECKED_CAST") val info = r["info"] as? Map<String, Any?> ?: emptyMap()
         @Suppress("UNCHECKED_CAST") val obs = r["obs"] as Map<String, List<Double>>
         @Suppress("UNCHECKED_CAST") val mask = r["mask"] as Map<String, List<Int>>
-        val state = listOf(Wild.level(q), if (q.skullManager.isSkulled) 1 else 0, Wild.teleblocked(q), Wild.combatTicks(q), q.spellBookManager.spellBook).joinToString(",")
+        val state = listOf(Wild.level(q), if (q.skullManager.isSkulled) 1 else 0, Wild.teleblocked(q), Wild.combatTicks(q), q.spellBookManager.spellBook, if (info["below_reach"] == true) 1 else 0).joinToString(",")
         return listOf("A", i, act?.joinToString(",") ?: "-", r["reward"] ?: 0.0, r["terminated"] ?: false, r["truncated"] ?: false,
             info["dealt"] ?: 0, info["taken"] ?: 0, q.skills.lifepoints, q.skills.prayerPoints, q.settings.specialEnergy, q.settings.runEnergy,
             q.location.x, q.location.y, q.equipment[3]?.id ?: 0, state,

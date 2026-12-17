@@ -51,7 +51,7 @@ pub const MASKS: usize = 48;
 pub const ROW: usize = 513;
 const MACRO: usize = 467;
 const COLS: usize = 25;
-pub const INFO: usize = 16;
+pub const INFO: usize = 17;
 /// R35's drills (Wild.DRILLS: env_reset's `drill`), the game's own start first: `catch`, side 1 a runner low on hitpoints;
 /// `escape`, side 1 a PvMer at full hitpoints whose hunter casts Teleblock where its kit can. In both the pair lands at
 /// [DRILL_LEVEL] or deeper (out of the tablet's reach), side 1 just attacked (no log out for 10 s); the run's pay prices
@@ -454,6 +454,11 @@ impl Fight {
     fn in_wild(&self, i: usize) -> bool {
         self.wd().s[i].in_wild
     }
+    /// Wild.belowReach: side i in the Wilderness under the lowest level at which the two can attack each other.
+    pub fn below_reach(&self, i: usize) -> bool {
+        let gap = crate::bounty::combat_level(&self.p[0].fixed) - crate::bounty::combat_level(&self.p[1].fixed);
+        self.in_wild(i) && self.wd().s[i].level < gap.abs()
+    }
     fn wd_dying(&self, i: usize) -> bool {
         dead(self, i) || self.p[i].hp <= 0
     }
@@ -643,7 +648,8 @@ impl Fight {
         p.add(id, n, None);
     }
 
-    /// Wild.start: the level both can fight at and the two tiles, the books, what the task adds to each pack.
+    /// Wild.start: the level both can fight at and the two tiles (the second's at such a level too, and a walk from the
+    /// first's), the books, what the task adds to each pack.
     fn wild_start(&mut self) {
         let (ca, cb) = (crate::bounty::combat_level(&self.p[0].fixed), crate::bounty::combat_level(&self.p[1].fixed));
         let drill = self.wd().drill;
@@ -661,7 +667,7 @@ impl Fight {
         loop {
             bx = x + self.r.random(2 * NEAR + 1) - NEAR;
             by = y + self.r.random(2 * NEAR + 1) - NEAR;
-            if inside(bx, by) && walkable(bx, by) && (bx, by) != (x, y) {
+            if inside(bx, by) && walkable(bx, by) && (bx, by) != (x, y) && level_at(by) >= lo && matches!(crate::path::smart(ground(), (x, y), (bx, by), 0), (_, true, false)) {
                 break;
             }
         }
@@ -786,7 +792,7 @@ impl Fight {
                 out.reward = -1.0; // the run's: an escape is the leaver's loss (the side left keeps 0)
             }
         }
-        let logged = self.wd().logged;
+        let (logged, below) = (self.wd().logged, self.below_reach(i));
         let p = &mut self.p[i];
         out.terminated = over;
         out.truncated = !over && p.ticks >= BUDGET;
@@ -799,6 +805,7 @@ impl Fight {
         out.info[5] = if over && v as i32 == i as i32 { lost as f32 } else { 0.0 };
         out.info[15] = b(over && v < 0 && logged as i32 == i as i32) as f32; // past the duel's macro columns (6-10), which the fast loop pays
         out.info[13] = if over && v >= 0 && v as usize != i { lost as f32 } else { 0.0 };
+        out.info[16] = b(below) as f32;
         out.info[14] = b(over && v < 0 && x >= 0 && x as usize != i) as f32;
         out.info[11] = p.steps as f32;
         self.wild_observe(i, 1, row, mask);
