@@ -151,9 +151,9 @@ object WgsBase {
         if (tile.id == W.TILING) replaceScenery(tile, W.HIDDEN_STAIRS_UP, 200)
     }
 
-    fun showChest(p: Player) {
-        val at = Location.create(2067, 4379, 2)
-        if (getScenery(at)?.id != W.BED_CHEST) addScenery(W.BED_CHEST, at, 0, 10).also { s -> runWorldTask(300) { removeScenery(s) } }
+    fun showChest() {
+        // the bed with its sheets back: the chest lies where the bed stood, the way it stood
+        getScenery(Location.create(2067, 4378, 2))?.takeIf { it.id == W.BED }?.let { replaceScenery(it, W.BED_CHEST, 300) }
     }
 
     fun searchChest(p: Player) {

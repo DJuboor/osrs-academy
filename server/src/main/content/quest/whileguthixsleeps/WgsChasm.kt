@@ -197,8 +197,6 @@ object WgsChasm {
 
     fun ended(p: Player, key: String) {
         when {
-            key.endsWith("Talking to Silif after he has been restored and fed") -> Q.setFlag(p, "silif-following")
-            key.endsWith("Leaving Silif by the map board") || key.endsWith("Talking to Silif at the inner base") -> Q.setFlag(p, "silif-map")
             key == "$ST/After defeating the Balance Elemental and searching the mysterious stone" ->
                 WgsTalk.play(p, "$ST/Lucien arrives", W.LUCIEN)
             key == "$ST/Lucien arrives" && Q.stage(p) == Q.STONE_OF_JAS -> { Q.setStage(p, Q.DEMONS); WgsFights.demons(p) }

@@ -282,6 +282,91 @@ class WhileGuthixSleepsTest {
         }
     }
 
+    /** Click on what stands on a tile, and through what it says (the first option of a menu), from a tile beside it that [from] can walk to. */
+    private fun click(p: Player, id: Int, option: String, at: Location) {
+        val there = getScenery(at)!!
+        val shown = there.definition.getChildObject(p).id
+        assertEquals(id, shown, "at $at")
+        val way = walk(p.location)
+        val near = (0 until there.sizeX).flatMap { dx -> (0 until there.sizeY).map { dy -> at.transform(dx, dy, 0) } }
+        val beside = way.firstOrNull { it in near } ?: way.firstOrNull { w -> near.any { it.getDistance(w) <= 1.0 } }
+        assertTrue(beside != null, "$id at $at can be walked to from ${p.location}")
+        p.location = beside!!
+        assertTrue(InteractionListeners.run(shown, IntType.SCENERY, option, p, Scenery(shown, at, there.type, there.rotation)), "$option on $id does something")
+        TestUtils.advanceTicks(6, false)
+        while (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 2)
+    }
+
+    private fun talk(p: Player, npc: core.game.node.entity.npc.NPC) {
+        InteractionListeners.run(npc.id, IntType.NPC, "talk-to", p, npc)
+        TestUtils.advanceTicks(6, false) // up to him
+        var lines = 0
+        while (p.dialogueInterpreter.dialogue != null && lines++ < 80) p.dialogueInterpreter.handle(0, 2)
+        TestUtils.advanceTicks(3, false)
+    }
+
+    @Test
+    fun the_chest_in_movarios_bed_is_searched_where_the_bed_stands() {
+        TestUtils.getMockPlayer("wgs-bed").use { p ->
+            stage(p, Q.BEDROOM)
+            Region.load(RegionManager.forId(W.BEDROOM.regionId))
+            p.location = W.BEDROOM
+            val bed = Location.create(2067, 4378, 2)
+            click(p, W.BED, "search", bed)
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.THIEVING, 99) // a practised hand never slips
+            click(p, W.BED_CHEST, "search", bed)
+            assertEquals(1, Q.flag(p, "chest-trap"))
+        }
+    }
+
+    @Test
+    fun the_catacombs_are_crossed_and_silif_is_led_from_his_cell_to_the_maps_and_surok_tagged() {
+        TestUtils.getMockPlayer("wgs-silif").use { p ->
+            stage(p, Q.CATACOMBS)
+            for (x in 45..48) for (y in 153..158) Region.load(RegionManager.forId((x shl 8) or y))
+            p.location = W.CATACOMBS_ARRIVAL
+            click(p, W.CATACOMB_BRIDGE, "jump-to", Location.create(3024, 9945, 1))
+            click(p, W.CATACOMB_WALL, "climb-up", Location.create(3045, 9973, 1))
+            val hq = Location.create(3016, 10047, 2); val out = Location.create(3025, 10089, 1)
+            click(p, W.SOLID_DOOR_NORTH, "open", hq)
+            click(p, W.KEY_RACK, "search", Location.create(3035, 10104, 1))
+            click(p, 41278, "search", Location.create(3036, 10099, 1))
+            assertTrue(p.inventory.containsAtLeastOneItem(W.LOBSTER) && p.inventory.containsAtLeastOneItem(W.RESTORE))
+            click(p, W.WARDROBE_ELITE, "open", Location.create(3031, 10105, 1))
+            click(p, W.WARDROBE_ELITE_OPEN, "search", Location.create(3031, 10105, 1))
+            assertTrue(W.ELITE.all { p.inventory.getAmount(it) == 1 }, "the wardrobe holds a suit")
+            val drops = ArrayList<Item>()
+            repeat(4) { EliteBlackKnightBehavior().onDropTableRolled(core.game.node.entity.npc.NPC(W.ELITE_KNIGHTS[0]), p, drops) }
+            assertEquals(W.ELITE.toSet(), drops.map { it.id }.toSet(), "three knights leave the other")
+            W.ELITE.zip(listOf(0, 4, 7)).forEach { (piece, slot) -> p.equipment.replace(Item(piece), slot) }
+            click(p, W.SOLID_DOOR_HQ, "open", out)
+            val cell = Location.create(3044, 10039, 2)
+            click(p, W.CATACOMB_CELL, "open", cell)
+            val jailed = core.game.node.entity.npc.NPC(W.SILIF_JAIL, W.SILIF_CELL)
+            repeat(3) { if (WgsSilif.of(p) == null) talk(p, jailed) }
+            val silif = WgsSilif.of(p)
+            assertTrue(silif != null, "fed, restored and dressed, Silif follows")
+            click(p, W.CATACOMB_CELL, "open", cell)
+            click(p, W.SOLID_DOOR_NORTH, "open", hq)
+            assertTrue(silif!!.location.z == 1 && silif.location.withinDistance(p.location, 12), "Silif came along: ${silif.location}")
+            talk(p, silif)
+            assertFalse(p.inventory.containsAtLeastOneItem(W.TELEORB), "he is not at the maps yet")
+            p.location = W.SQUALL_MAPS
+            talk(p, silif)
+            assertTrue(p.inventory.containsAtLeastOneItem(W.TELEORB), "by the maps Silif hands over his teleorb")
+            fun mine(id: Int) = RegionManager.getLocalNPCs(W.SQUALL_SPOT, 12).firstOrNull { it.id == id && WgsFights.ownedBy(it, p) }
+            click(p, W.HQ_LADDER_UP, "climb-up", Location.create(3054, 10103, 1))
+            mine(W.SUROK_FIGHT)!!.clear()
+            TestUtils.advanceTicks(4, false)
+            mine(W.SUROK_CAUGHT)!!.clear()
+            click(p, W.HQ_LADDER_DOWN, "climb-down", Location.create(3054, 10103, 2))
+            click(p, W.HQ_LADDER_UP, "climb-up", Location.create(3054, 10103, 1))
+            InteractionListeners.run(Item(W.TELEORB), mine(W.SUROK_CAUGHT)!!, IntType.NPC, p)
+            TestUtils.advanceTicks(10, false) // up to him
+            assertEquals(Q.SUROK_CAUGHT, Q.stage(p), "a player who climbed down before tagging Surok finds him where he fell")
+        }
+    }
+
     @Test
     fun a_player_the_demons_killed_meets_them_again_at_the_stone() {
         TestUtils.getMockPlayer("wgs-demons").use { p ->

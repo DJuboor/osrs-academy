@@ -1345,7 +1345,7 @@ The steps follow the player's actual state: each applies when its condition hold
           "loc": {
             "id": 40959,
             "x": 2067,
-            "y": 4379,
+            "y": 4378,
             "z": 2
           }
         }
@@ -1365,7 +1365,7 @@ The steps follow the player's actual state: each applies when its condition hold
         "loc": {
           "id": 40959,
           "x": 2067,
-          "y": 4379,
+          "y": 4378,
           "z": 2
         }
       },
@@ -1544,7 +1544,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "name": "Bed chest",
         "x": 2067,
-        "y": 4379,
+        "y": 4378,
         "z": 2,
         "spawned": true
       },
@@ -1653,7 +1653,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "name": "Bed chest",
         "x": 2067,
-        "y": 4379,
+        "y": 4378,
         "z": 2,
         "spawned": true
       },
@@ -1762,7 +1762,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "name": "Bed chest",
         "x": 2067,
-        "y": 4379,
+        "y": 4378,
         "z": 2,
         "spawned": true
       },
