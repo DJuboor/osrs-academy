@@ -16,6 +16,7 @@ while :; do
         [ $((waited % 60)) -eq 0 ] && echo "host-slot: slot $i held, waiting for ${free} GiB available"
         sleep 10; waited=$((waited + 10))
       done
+      [ "$waited" -eq 0 ] || echo "host-slot: slot $i taken after $waited s, running"
       "$@"; exit $?
     fi
     exec 9>&-
