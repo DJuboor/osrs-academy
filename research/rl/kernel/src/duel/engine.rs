@@ -1129,6 +1129,12 @@ impl Fight {
         }
         self.p[i].timeout = 0;
         if self.p[i].next_attack <= self.tick {
+            if self.p[i].cstyle == 2 && self.p[i].spell < 0 && !(self.sc.is_some() && crate::stealingcreation::npc(self, i)) {
+                // CombatPulse.pulse: a spell cast by hand is spent but leaves its style behind; this swing only puts the
+                // weapon's back, before the zone is asked (a pair out of the level range chases a tick more)
+                self.p[i].update_style();
+                return false;
+            }
             if self.fog.is_some() && !crate::fog::attackable(self, i) || self.bounty.is_some() && !crate::bounty::attackable(self, i) || self.wild.is_some() && !crate::wild::attackable(self, i) || self.pit.is_some() && !crate::pit::attackable(self, i) || self.cl.is_some() && !crate::clanwars::attackable(self, i) || self.cw.is_some() && !crate::castlewars::attackable(self, i) || self.sc.is_some() && !crate::stealingcreation::attackable(self, i) {
                 return true; // isAttackable: the zone's continueAttack refuses
             }
