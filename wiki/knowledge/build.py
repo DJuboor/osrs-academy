@@ -7,7 +7,9 @@ server/data/configs); prose comes from the 2009-02-01 wiki snapshot, checked aga
 Writes OUT_DIR/knowledge.json (one page per item, NPC, object, shop and quest, in LostCity's page shape: slug, kind,
 title, name, ids, facts, where, links, plus `wiki` with the period prose and its revision, for an item `categories`
 (item_categories), and for a monster
-`dropRolls`, each weighted table it rolls a kill on as [id, weight, item slug] rows), OUT_DIR/review.json
+`dropRolls`, each weighted table it rolls a kill on as [id, weight, item slug] rows; beside the pages `dungeonDrops`, what
+Daemonheim's monsters drop by name and level, apart from the pages' drop links, which the money and gear pages read: a
+dungeon's items never leave it), OUT_DIR/review.json
 (infobox fields that disagree with the facts; they never reach a page), OUT_DIR/unhandled.json (options no listener
 or plugin takes, to check) and OUT_DIR/counts.json.
 """
@@ -338,6 +340,11 @@ def shops_and_drops(s, shops, items):
         for np_ in pages:
             if tables:
                 np_["facts"]["dropTables"] = sorted(set(np_["facts"].get("dropTables", [])) | set(tables))
+
+
+def dungeon_drops(s):
+    """The dump's `dungeonDrops` ({name, levels, ids, drops} a table), each drop as [item id, its page's slug, amount, rate]."""
+    return [{**t, "drops": [[i, s.of[("item", i)]["slug"], amount, rate] for i, amount, rate in t["drops"]]} for t in s.dump.get("dungeonDrops", [])]
 
 
 def use_targets(dump):
@@ -1420,7 +1427,8 @@ def main(argv):
               for l in places.surface]
     out.mkdir(parents=True, exist_ok=True)
     (out / "knowledge.json").write_text(json.dumps({"schema": 1, "counts": counts, "stats": stats, "attribution": attribution,
-                                                    "labels": labels, "pages": s.pages, "skilling": skilling(dump, places, out, s.pages)},
+                                                    "labels": labels, "pages": s.pages, "skilling": skilling(dump, places, out, s.pages),
+                                                    "dungeonDrops": dungeon_drops(s)},
                                                    separators=(",", ":")))
     (out / "review.json").write_text(json.dumps(sorted(review, key=lambda r: (r["slug"], r["field"])), indent=1))
     (out / "unhandled.json").write_text(json.dumps([{"slug": u["slug"]["slug"], "options": u["options"]} for u in s.unhandled], indent=1))

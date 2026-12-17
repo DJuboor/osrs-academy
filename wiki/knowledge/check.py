@@ -29,6 +29,10 @@ def main(path):
         for w in p.get("where", []):
             if not (isinstance(w.get("x"), int) and isinstance(w.get("y"), int) and w.get("near")):
                 errors.append(f"{p['slug']}: bad place {w}")
+    for t in data["dungeonDrops"]:
+        errors += [f"{t['name']} in Daemonheim: drops {slug}, which does not resolve" for _, slug, _, _ in t["drops"] if slug not in slugs]
+    if len(data["dungeonDrops"]) < 200:
+        errors.append(f"only {len(data['dungeonDrops'])} drop tables of Daemonheim's monsters (expected at least 200)")
     for e in errors[:20]:
         print(f"knowledge check: {e}", file=sys.stderr)
     if errors:

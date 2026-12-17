@@ -23,6 +23,21 @@ CAT = {"slug": "npc/cat", "kind": "npc", "title": "Cat (1234)", "name": "Cat", "
 QUEST = {"slug": "quest/cooks-assistant", "kind": "quest", "title": "Cook's Assistant", "name": "Cook's Assistant", "ids": [],
          "facts": {}, "links": []}
 
+ASHES = {"slug": "item/ashes", "kind": "item", "title": "Ashes", "name": "Ashes", "ids": ["592"], "facts": {"value": 3}, "links": []}
+
+
+def fiend(slug: str, name: str, ids: list[str], level: int, **more) -> dict:
+    return {"slug": f"npc/{slug}", "kind": "npc", "title": f"{name} (level {level})", "name": name, "ids": ids, "facts": {"level": level}, "links": [], **more}
+
+
+FIENDS = [fiend("icefiend", "Icefiend", ["6217"], 13, title="Icefiend", links=[{"rel": "drops", "to": "item/ashes", "count": "1", "rate": "3/128"}], where=[{"x": 2884, "y": 5307, "z": 2}]),
+          fiend("icefiend-level-12", "Icefiend", ["10501"], 12), fiend("icefiend-level-128", "Icefiend", ["10506"], 128),
+          fiend("edimmu", "Edimmu", ["10993"], 121)]
+DUNGEON = [{"name": "Icefiend", "levels": "12", "ids": [10501], "drops": [[592, "item/ashes", "1", "always"]]},
+           {"name": "Icefiend", "levels": "128", "ids": [10506], "drops": [[592, "item/ashes", "2-5", "1/24"]]},
+           {"name": "Edimmu", "levels": "121", "ids": [10993], "drops": [[592, "item/ashes", "1", "always"]]},
+           {"name": "Famished mage-eye", "levels": "88-135", "ids": [13800], "drops": []}]
+
 
 @pytest.fixture(scope="module")
 def site(tmp_path_factory) -> sqlite3.Connection:
@@ -35,7 +50,7 @@ def site(tmp_path_factory) -> sqlite3.Connection:
             f.write(json.dumps({"title": t, "revid": 1, "timestamp": "2009-01-01", "redirect_to_or_null": None, "text": w,
                                 "source_url": ""}) + "\n")
         f.write(json.dumps({"title": "Hitpoint", "redirect_to_or_null": "Hitpoints", "text": "#REDIRECT [[Hitpoints]]"}) + "\n")
-    (d / "facts.json").write_text(json.dumps({"pages": [CAT, QUEST]}))
+    (d / "facts.json").write_text(json.dumps({"pages": [CAT, QUEST, ASHES, *FIENDS], "dungeonDrops": DUNGEON}))
     (d / "moves.json").write_text(json.dumps({"Hitpoints": "Constitution"}))
     argv = sys.argv
     sys.argv = ["build.py", "--snapshot", str(d / "snap.jsonl.gz"), "--pages", str(d / "none"), "--dokuwiki", str(d / "none.jsonl.gz"), "--facts", str(d / "facts.json"),
@@ -87,6 +102,26 @@ def test_links_to_no_page_are_plain_words_in_articles_and_boxes(site):
     # Then neither the article's link nor the "In this world" box's link to a thing without a page leads anywhere dead
     assert "Nowhere" in page(site, "Lumbridge") and "/w/Nowhere" not in page(site, "Lumbridge")
     assert "Robe top" in page(site, "Cat (1234)") and "/w/Robe_top" not in page(site, "Cat (1234)")
+
+
+def test_a_dungeon_monsters_page_has_its_drops_by_level_apart_from_the_worlds(site):
+    # Given an Icefiend outside and two in Daemonheim, Then the page is the world's, with the dungeon's tables beside its own
+    agent = json.loads(site.execute("select json from pages where title='Icefiend'").fetchone()[0])
+    assert agent["world"][0]["slug"] == "npc/icefiend" and len(agent["world"]) == 3
+    assert [(d["levels"], d["ids"], d["drops"]) for d in agent["dungeonDrops"]] == [
+        ("12", [10501], [{"item": "Ashes", "id": 592, "quantity": "1", "rate": "always"}]),
+        ("128", [10506], [{"item": "Ashes", "id": 592, "quantity": "2-5", "rate": "1/24"}])]
+    # the drop viewer of a client that does not know the key reads the section called Drops: the world's alone
+    assert [s["text"] for s in agent["sections"] if s["heading"] == "Drops"] == ["Item | Quantity | Rate | Value each\nAshes | 1 | 3/128 | 3"]
+    assert "Level 128</summary>" in page(site, "Icefiend") and "1/24" not in agent["text"]
+    # and an item's page names no dungeon monster among those that drop it
+    assert "Dropped by" not in page(site, "Ashes")
+
+
+def test_a_monster_only_daemonheim_has_is_a_page_by_its_name(site):
+    agent = json.loads(site.execute("select json from pages where title='Edimmu'").fetchone()[0])
+    assert agent["dungeonDrops"][0]["ids"] == [10993] and redirect(site, "Edimmu (level 121)") == "Edimmu"
+    assert "drops nothing" in page(site, "Famished mage-eye")
 
 
 def test_a_made_item_shows_how_it_is_made_at_this_worlds_xp_and_what_it_makes():
