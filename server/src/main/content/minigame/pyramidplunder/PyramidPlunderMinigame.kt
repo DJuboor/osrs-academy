@@ -20,11 +20,15 @@ import core.game.interaction.IntType
  * The "controller" class for pyramid plunder. Handles per-tick updates, logout hooks, and defines interaction listeners for the minigame.
  * @author Ceikry
  */
-class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener {
+class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener, LoginListener {
     override fun tick() {
         val playersToExpel = PlunderUtils.decrementTimeRemaining()
         playersToExpel.forEach {player -> PlunderUtils.expel(player, false) }
         PlunderUtils.checkEntranceSwitch()
+    }
+
+    override fun login(player: Player) {
+        if(getRegionBorders(7749).insideBorder(player)) PlunderUtils.putOut(player)
     }
 
     override fun logout(player: Player) {
@@ -57,6 +61,7 @@ class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener
         val SARCOPHAGUS = Scenery.SARCOPHAGUS_16495
 
         on(Scenery.SPEARTRAP_16517, IntType.SCENERY, "pass"){ player, node ->
+            if (PlunderUtils.putOut(player)) return@on true
             val anim = Animation(CHECK_ANIM)
             val duration = animationDuration(anim)
 
@@ -253,6 +258,7 @@ class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener
         }
 
         on(Scenery.TOMB_DOOR_16475, IntType.SCENERY, "pick-lock") { player, node ->
+            if (PlunderUtils.putOut(player)) return@on true
             val anim = Animation(CHECK_ANIM)
             val duration = animationDuration(anim)
 

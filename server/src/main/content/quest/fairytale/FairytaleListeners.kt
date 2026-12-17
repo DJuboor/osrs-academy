@@ -360,10 +360,10 @@ class FairytaleListeners : InteractionListener {
             openDialogue(player, VeryWiseDialogue(), NPC(FAIRY_VERY_WISE))
             return@on true
         }
-        on(QUEENS, IntType.NPC, "talk-to") { player, _ ->
+        on(QUEENS, IntType.NPC, "talk-to") { player, node ->
             // on her throne, before Fairytale I, she keeps the lines she had
             if (inHideout(player)) openDialogue(player, QueenHideoutDialogue(), NPC(FAIRY_QUEEN))
-            else player.dialogueInterpreter.open(653, NPC(653))
+            else player.dialogueInterpreter.open(653, node)
             return@on true
         }
         on(COSMIC_BEING, IntType.NPC, "talk-to") { player, node ->

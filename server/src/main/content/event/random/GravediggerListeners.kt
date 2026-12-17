@@ -103,8 +103,8 @@ class GravediggerListeners : InteractionListener {
         // Read gravestones.
         on(intArrayOf(Scenery.GRAVESTONE_12716, Scenery.GRAVESTONE_12717, Scenery.GRAVESTONE_12718, Scenery.GRAVESTONE_12719, Scenery.GRAVESTONE_12720), IntType.SCENERY, "read") { player, node ->
             if (content.activity.courtcases.CrimeScenes.operate(player, node, "read")) return@on true // academy: Court Cases' crime scene copy of the graveyard
+            val solution = getAttribute<IntArray?>(player, GRAVEDIGGER_ATTRIBUTE_SOLUTION, null) ?: return@on true // not Leo's guest
             sendMessage(player, "You examine the gravestone. It shows...")
-            val solution = getAttribute(player, GRAVEDIGGER_ATTRIBUTE_SOLUTION, intArrayOf(0,0,0,0,0))
             val coffinId = solution[node.id - Scenery.GRAVESTONE_12716]
 
             player.packetDispatch.sendModelOnInterface(OWNER_LIST[coffinId - Items.COFFIN_7587], COMPONENT_GRAVESTONE, 2, 0)
