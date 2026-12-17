@@ -72,6 +72,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -279,6 +280,8 @@ def load() -> dict:
     c.setdefault("rl_wall", "")  # with rl_image: the world whose Duel Arena lobby stands the champions' wall (services.yml rlarena)
     c.setdefault("rl_wall_run", "wall")  # the wall's run folder under rl-runs: its matches, and its wall.json where one was handed over
     c.setdefault("ladder_bots", "")  # with rl_image: the world whose Ladder the house's Bench bots play (services.yml ladderbots)
+    # the character the Discord server steers, on a paid API: {character: <name>@<world>, channel, staff_channel, daily, hourly, ceiling}
+    c["discord_player"] = dict(c.get("discord_player") or {})
     c.setdefault("friends", {})
     presets = json.loads(PRESETS.read_text())["presets"]
     ids = {}
@@ -322,6 +325,13 @@ def load() -> dict:
         # the residents run model-written code (run_code) with the operator token beside it and read what strangers say
         if c["agents"].get("residents") and not c["agents"].get("residents_on_public"):
             raise SystemExit("config.yaml: a public host runs no residents (agents.residents: false); agents.residents_on_public: true overrides")
+    if p := c["discord_player"]:
+        if extra := set(p) - {"character", "channel", "staff_channel", "daily", "hourly", "ceiling"}:
+            raise SystemExit(f"config.yaml: discord_player has no {', '.join(sorted(extra))}")
+        if not re.fullmatch(r"[a-z0-9_ ]{1,12}@[a-z]+", str(p.get("character"))) or p["character"].split("@")[1] not in player_worlds(c):
+            raise SystemExit("config.yaml: discord_player.character is <name>@<a players' world of this config>")
+        if not c["domain"]:
+            raise SystemExit("config.yaml: discord_player plays on a public host (domain) only")
     # a dev world gives every player every ::command and runs fixtures, and the harness logs its characters in there with
     # one shared password ("harness-pw", research/harness): safe on loopback only. Where players reach this config's worlds
     # from other machines (a domain, or a players' world off loopback), its dev worlds stay on loopback
@@ -715,6 +725,7 @@ def services_env(c: dict) -> dict:
                                                      ("rl-seats", s.get("serve") and image), ("rl-fight", fights),
                                                      ("rl-arena", c["rl_wall"] and image),
                                                      ("ladder-bots", c["ladder_bots"] and image),
+                                                     ("discord-player", c["discord_player"]),
                                                      ("bridge", away), ("tls", c["domain"])) if on),
         # the fight server's worlds, each by its agent port, with the host's research token (services.yml rlfight)
         **({"FIGHT_TOKENS": " ".join(f"--token {p}=/tmp/token" for p in fights)} if fights else {}),
@@ -725,6 +736,13 @@ def services_env(c: dict) -> dict:
         **({"WALL_URL": inside_url(c, c["rl_wall"]), "WALL_RUN": c["rl_wall_run"]} if c["rl_wall"] and image else {}),
         # the house's Bench bots (services.yml ladderbots): the world whose Ladder they play, by name on its network
         **({"LADDER_BOTS_URL": inside_url(c, c["ladder_bots"])} if c["ladder_bots"] and image else {}),
+        # the character the Discord server steers (services.yml discordplayer): each key of the block as the agents'
+        # config.yaml reads it, and its world by name on its network
+        **({**{f"DISCORD_PLAYER_{k.upper()}": v for k, v in c["discord_player"].items()},
+            "DISCORD_PLAYER_WORLD": inside_url(c, c["discord_player"]["character"].split("@")[1]),
+            "DISCORD_PLAYER_MAP_URL": f"https://{c['domain']}/map?" + urllib.parse.urlencode(
+                {"follow": c["discord_player"]["character"].split("@")[0], "world": c["worlds"][c["discord_player"]["character"].split("@")[1]]["id"]}),
+            } if c["discord_player"] else {}),
         # only when on (so an unchanged config restarts nothing): the seat server's port, its GPU memory cap (GB of the
         # host's shared RAM), its checkpoints by policy key, each minigame's by its space (games: {stealingcreation:
         # /runs/r21-sc-s1/pool/u650.pt}) and the CPUs it runs on (cpuset: the host's performance cores 5-9,15-19 held its
@@ -848,8 +866,8 @@ def stale(c: dict, name: str, ref: str = "main") -> str:
     moved since the pinned commit, or the pin is no commit here; empty when it is current, unpinned, unused by this config,
     or config.yaml names the image itself. `just ship` publishes a stale one from main first, so a ship never runs an older image."""
     pin = json.loads(PINS.read_text()).get(name, "") if PINS.is_file() else ""
-    # an image this config runs nothing from (agents: no residents, no co-pilot) waits for a config that does
-    if c["images"].get(name) or not pin or (name == "agents" and not (c["agents"].get("residents") or c["agents"].get("copilot"))):
+    # an image this config runs nothing from (agents: no residents, no co-pilot, no Discord player) waits for a config that does
+    if c["images"].get(name) or not pin or (name == "agents" and not (c["agents"].get("residents") or c["agents"].get("copilot") or c["discord_player"])):
         return ""
     commit = str(pin).split("@")[0]
     git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True)

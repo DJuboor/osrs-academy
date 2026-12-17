@@ -52,6 +52,10 @@ defaults: {copilot_for_all: true}  # any server setting for every world, e.g. {w
 
 model: {url: "", name: "", selfhost: false}     # any OpenAI-compatible endpoint, or vLLM on the host (selfhost: true)
 agents: {residents: false, copilot: false}      # LLM residents and the co-pilot (they need a model and the published academy-agents)
+# discord_player: {character: <name>@express, channel: play-together, staff_channel: staff, daily: 2, hourly: 0.25, ceiling: 5}
+                               # a public host's character that a Discord server steers, played by the Anthropic API: the
+                               # channels by the part of their name after the "│", dollars a day, an hour, and the most
+                               # !budget may set (deploy/README.md, The Discord player)
 # agents' fight_url: http://rlfight:7830 offers the residents the fight tool (the stack's fight server)
 rl: false                      # the RL services on this host's CPU from the released model (research/rl/README.md): the seat server
                                # (RL-driven minigame bots), the fight server (the Group Finder's RL members) and the Duel
