@@ -396,9 +396,11 @@ pub struct Fight {
     pub tick: i32,
     pub r: JavaRandom,
     pub m: JavaRandom,
-    pub q: crate::duel::Line<Pulse, 64>,
+    /// the world's pulses of this arena, as many as it has (PulseRunner's queue has no bound)
+    pub q: crate::duel::Grow<Pulse>,
     pub packets: crate::duel::Line<Packet, 8>,
-    pub hits: [Hit; 24],
+    /// the hits on their way, a landed one's slot used again
+    pub hits: Vec<Hit>,
     pub cfg: Cfg,
     // the run and ZukFight
     /// the run's wave (InfernoRun.wave), the tick its monsters came, the ticks to the next (-1 none due)
@@ -678,8 +680,8 @@ impl Fight {
         let seed = rolls.wrapping_mul(1_000_003).wrapping_add(index * 16);
         let mob = Mob { key: 0, id: 0, size: 1, hp: 0, max: 1, w: Walker::new(0, 0), c: Combat::default(), aggressive: false, died: -1, restore: 0, combat_until: -1, style: -1, healing: -1, next: 0, on_glyph: false, healers: false, lava_at: 0,
             speed: 4, lock: 0, dig_at: -1, dig: -1, tele: None, raised: false };
-        Fight { p: Player::new(), mobs: [mob; MOBS], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), q: crate::duel::Line::new(Pulse::Run),
-            packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); 24], cfg, wave: 69, wave_started: 0, next_wave: 0, supports: [0; 3], nsupports: 0, standing: 0,
+        Fight { p: Player::new(), mobs: [mob; MOBS], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), q: crate::duel::Grow::new(64),
+            packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: Vec::with_capacity(24), cfg, wave: 69, wave_started: 0, next_wave: 0, supports: [0; 3], nsupports: 0, standing: 0,
             fallen: [(0, (0, 0)); 16], nfallen: 0, prayed: [0; 8], nprayed: 0, begun: false, next_attack: 0, glyph_dir: 1, glyph_pause: 0, set_at: 0, set_paused: false,
             paused_at: 0, jad_called: false, enraged: false, steps: 0, ticks: 0, done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0, goal_hp: 1200, reached: 69, cleared: 0, doses: 0, dealt_total: 0, kills: 0, taken: 0,
             step_kills: 0, dying: [0; 16], ndying: 0, won: false, ev: [0.0; 5], last_hp: -1, cover: 0.0, late: 0.0, set: 0.0, weak: 0.0, wave_hi: 0, c: JavaRandom::new(mix(seed + 2)), start: 0, start_hp: 1200 }
@@ -745,9 +747,9 @@ impl Fight {
         self.p = p;
         self.nmobs = 0;
         self.keys = 0;
-        self.q = crate::duel::Line::new(Pulse::Run);
+        self.q.truncate(0);
         self.packets = crate::duel::Line::new(Packet::Walk(0, 0));
-        self.hits = [Hit::default(); 24];
+        self.hits.clear();
         self.q.push(Pulse::Run);
         // InfernoRun.begin: the supports before Zuk's wave (made outside the player's rolls: no draw), the first wave 12 ticks on
         let wave = if self.wave_hi > self.cfg.wave { self.cfg.wave + self.c.random(self.wave_hi.min(69) - self.cfg.wave + 1) } else { self.cfg.wave };
@@ -1268,9 +1270,8 @@ impl Fight {
         let dx = self.r.random2(-2, 3);
         let dy = self.r.random2(2, 6);
         let to = (self.mobs[k].w.x + dx, self.mobs[k].w.y - dy);
-        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-        self.hits[slot] = Hit { live: true, by: self.mobs[k].key, at: 0, delay: 2, passed: 0, impact: false, est: 0, style: 5, bolt: 0, lands: false, to };
-        self.q.push(Pulse::Late(slot as u8));
+        let slot = self.put_hit(Hit { live: true, by: self.mobs[k].key, at: 0, delay: 2, passed: 0, impact: false, est: 0, style: 5, bolt: 0, lands: false, to });
+        self.q.push(Pulse::Late(slot));
     }
 
     /// ZukFight.moveGlyph: a tile a tick (walked in the glyph's own tick), 5 ticks' rest at each end.
@@ -1318,9 +1319,8 @@ impl Fight {
 
     /// ImpactHandler.manualHit with ticks: a pulse that lands `hit` after `ticks`.
     fn late(&mut self, by: i32, at: i32, hit: i32, ticks: i32) {
-        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-        self.hits[slot] = Hit { live: true, by, at, delay: ticks, passed: 0, impact: false, est: hit, style: 4, bolt: 0, lands: false, to: (0, 0) };
-        self.q.push(Pulse::Late(slot as u8));
+        let slot = self.put_hit(Hit { live: true, by, at, delay: ticks, passed: 0, impact: false, est: hit, style: 4, bolt: 0, lands: false, to: (0, 0) });
+        self.q.push(Pulse::Late(slot));
     }
 
     // ---- swinging ----
@@ -1442,10 +1442,20 @@ impl Fight {
         true
     }
 
+    /// A hit on its way: the first slot free, else one more.
+    fn put_hit(&mut self, hit: Hit) -> u8 {
+        let slot = self.hits.iter().position(|h| !h.live).unwrap_or(self.hits.len());
+        if slot == self.hits.len() {
+            self.hits.push(hit);
+        } else {
+            self.hits[slot] = hit;
+        }
+        slot as u8
+    }
+
     fn send(&mut self, by: i32, at: i32, delay: i32, est: i32, style: i32, bolt: u8) {
-        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-        self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style, bolt, lands: false, to: (0, 0) };
-        self.q.push(Pulse::Hit(slot as u8));
+        let slot = self.put_hit(Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style, bolt, lands: false, to: (0, 0) });
+        self.q.push(Pulse::Hit(slot));
     }
 
     // ---- hits landing ----
@@ -1894,9 +1904,8 @@ impl Fight {
             // CombatSwingHandler.formatHit: capped at the hitpoints the player has as it goes out
             est = est.min(self.p.hp);
         }
-        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-        self.hits[slot] = Hit { live: true, by: m.key, at: v, delay: delay - 1, passed: 0, impact: false, est, style, bolt: 0, lands, to: (0, 0) };
-        self.q.push(Pulse::Hit(slot as u8));
+        let slot = self.put_hit(Hit { live: true, by: m.key, at: v, delay: delay - 1, passed: 0, impact: false, est, style, bolt: 0, lands, to: (0, 0) });
+        self.q.push(Pulse::Hit(slot));
     }
 
     /// A monster's combat MovementPulse.updatePath toward its victim (jad.rs's: the dumb path, at most 14 tiles a go).

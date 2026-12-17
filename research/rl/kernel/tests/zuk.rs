@@ -5,7 +5,7 @@
 use rs_kernel::data::{data, DEF, RNG};
 use rs_kernel::formulas::LONG_RANGE;
 use rs_kernel::rng::{mix, JavaRandom};
-use rs_kernel::zuk::{Cfg, Fight, Out, HEADS, MASKS, ROW, RUN_BUDGET, ZUK};
+use rs_kernel::zuk::{Cfg, Fight, Out, AK, HEADS, IMKOT, MASKS, MEJRAH, ROW, RUN_BUDGET, ZUK};
 
 fn golden(name: &str) -> String {
     std::fs::read_to_string(format!("{}/tests/golden/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
@@ -185,4 +185,25 @@ fn replay(name: &str) {
         }
     }
     assert!(played > 0 || only.is_some(), "no fight replayed");
+}
+
+/// A full arena: the blobs split and the bats and the melee shot first, the Jal-Zek left up to raise them, on a player
+/// kept on its feet. The run's pulses have no bound in the engine (PulseRunner's queue).
+#[test]
+fn a_full_arenas_pulses_all_run() {
+    let (mut row, mut mask) = ([0f32; ROW], [0i8; MASKS]);
+    let mut most = 0;
+    for seed in 0..100 {
+        let mut f = Fight::new(seed, 0, Cfg { wave: 63, budget: RUN_BUDGET, ..Cfg::default() });
+        f.reset(&mut row, &mut mask);
+        for _ in 0..1500 {
+            (f.p.hp, f.p.prayer_points) = (99, 99.0);
+            let first = |ids: &[i32]| f.slots[..f.nslots].iter().position(|&key| f.mobs[..f.nmobs].iter().any(|m| m.key == key && ids.contains(&m.id)));
+            let mut a = [0i32; HEADS.len()];
+            a[0] = first(&[AK]).or_else(|| first(&[MEJRAH, IMKOT])).map_or(0, |s| s as i32 + 1);
+            f.step(&a, &mut row, &mut mask);
+            most = most.max(f.q.len());
+        }
+    }
+    assert!(most > 32, "the fullest arena held {most} pulses");
 }
