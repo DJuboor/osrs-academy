@@ -156,7 +156,7 @@ server jar; `pool.sh jar <tree>` then `pool.sh up <n> lockstep` start worlds tha
 
 ## 🧠 The released model
 
-`r39-v20-s1-u00050.pt`: one network (3.8M weights, 15 MB, loads with `torch.load(..., weights_only=True)`) that plays
+`r39-v20-s1-u00050.pt`: one network (4.0M weights, 16 MB, loads with `torch.load(..., weights_only=True)`) that plays
 every task of the OSRS Academy Bench. It is the model the project's live game serves at the Duel Arena, at bosses and in its minigames.
 
 The weights are not in the repository: download
