@@ -15,6 +15,7 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
 import core.game.world.map.zone.ZoneRestriction
 import org.rs09.consts.Items
+import platform.scaling.Scaling
 
 /**
  * The Muspah's caves east of Rellekka, a copy for each player: the entry cave with its stream, and the pool with the
@@ -63,6 +64,8 @@ object MuspahCave {
     val BRIDGE_SHORE = at(3421, 5538)
     val BRIDGE_ISLAND = at(3422, 5543)
     private val SAPPHIRE_ROCKS = listOf(at(3412, 5533), at(3413, 5533), at(3410, 5532), at(3410, 5531), at(3401, 5533), at(3401, 5534), at(3401, 5535), at(3402, 5531))
+    /** A raft joins the ones before it when it is launched this soon after the last of them. */
+    private const val GATHER_TICKS = 6
     /** The pool's water, for where a raft goes in. */
     private val POOL = ZoneBorders(3414, 5537, 3437, 5556)
 
@@ -266,18 +269,19 @@ object MuspahCave {
         if (run == null || Q.stage(player) < Q.TAUGHT) { sendMessage(player, "You can't launch that here."); return }
         if (Q.stage(player) >= Q.MELTED) { sendMessage(player, "Now that you've melted the ice you discard your fire rafts and driftwood."); discard(player); return }
         if (!inInventory(player, Items.TINDERBOX_590)) { sendMessage(player, "You need a tinderbox to light the raft."); return }
-        val start = waterBeside(player.location)?.takeIf { POOL.insideBorder(run.source(it)) }
+        val start = waterBeside(player.location) { POOL.insideBorder(run.source(it)) }
         if (start == null) { sendMessage(player, "You need to be at the edge of the pool to launch a fire raft."); return }
         if (!removeItem(player, MuspahIds.FIRE_RAFT_ITEM)) return
         animate(player, 733)
         val raft = spawn(MuspahIds.FIRE_RAFT_LIT, start)
         val tick = core.game.world.GameWorld.ticks
         val shore = shoreOf(run.source(player.location))
-        if (run.burst.any { tick - it.tick > 6 || it.shore != shore }) settle(player, run)
+        val gather = Scaling.waits(GATHER_TICKS)
+        run.burst.lastOrNull()?.let { if (tick - it.tick > gather || it.shore != shore) settle(player, run) }
         run.burst += Raft(raft, shore, tick)
         // drift towards the ice while the burst gathers; [settle] decides where it ends
         drift(raft, approach(run, shore)) {}
-        runTask(player, 7) { if (run.burst.isNotEmpty() && run.burst.last().tick == tick && current(player) === run) settle(player, run) }
+        runTask(player, gather + 1) { if (run.burst.isNotEmpty() && run.burst.last().tick == tick && current(player) === run) settle(player, run) }
     }
 
     private fun discard(player: Player) {
@@ -287,10 +291,10 @@ object MuspahCave {
         }
     }
 
-    /** A clipped tile next to [at] in the pool: where a raft goes in. */
-    private fun waterBeside(at: Location): Location? {
+    /** A clipped tile next to [at] that is [pool]: where a raft goes in. */
+    private fun waterBeside(at: Location, pool: (Location) -> Boolean = { true }): Location? {
         val dirs = listOf(0 to 1, 1 to 0, 0 to -1, -1 to 0, 1 to 1, -1 to 1, 1 to -1, -1 to -1)
-        return dirs.map { (dx, dy) -> at.transform(dx, dy, 0) }.firstOrNull { RegionManager.isClipped(it) }
+        return dirs.map { (dx, dy) -> at.transform(dx, dy, 0) }.firstOrNull { RegionManager.isClipped(it) && pool(it) }
     }
 
     fun shoreOf(src: Location): Shore = when {
@@ -387,6 +391,101 @@ object MuspahCave {
         addScenery(stream.mound575, run.local(stream.mound), stream.moundRot, 10)
         run.blocked -= stream
         sendMessage(player, "You shovel the snow out of the stream, and the water flows again.")
+    }
+
+    // ---- the next move, for the quest helper ----
+
+    /** The caves' parts, each walked within: the entry cave either side of its stream, the pool's four shores, the ice. */
+    private enum class Part { ENTRY_SOUTH, ENTRY_NORTH, SOUTH_WEST, NORTH_WEST, NORTH_EAST, SOUTH_EAST, ICE }
+
+    private fun partOf(src: Location): Part = when {
+        src.y <= 5516 -> Part.ENTRY_SOUTH
+        src.y <= 5524 -> Part.ENTRY_NORTH
+        src.x in 3421..3426 && src.y in 5542..5547 -> Part.ICE
+        src.x >= 3429 -> if (src.y <= 5542) Part.SOUTH_EAST else Part.NORTH_EAST
+        else -> if (src.y <= 5543) Part.SOUTH_WEST else Part.NORTH_WEST
+    }
+
+    /** The ways from one part to another: from, to, the thing at its tile and its option. */
+    private class Way(val from: Part, val to: Part, val at: Location, val option: String)
+
+    private val WAYS: List<Way> = listOf(
+        Triple(Part.ENTRY_SOUTH, Part.ENTRY_NORTH, ROCK_PAIRS[0]), Triple(Part.SOUTH_WEST, Part.NORTH_WEST, ROCK_PAIRS[1]),
+        Triple(Part.SOUTH_EAST, Part.NORTH_EAST, ROCK_PAIRS[2]), Triple(Part.SOUTH_WEST, Part.SOUTH_EAST, ROCK_PAIRS[3]),
+        Triple(Part.NORTH_WEST, Part.NORTH_EAST, ROCK_PAIRS[4]),
+    ).flatMap { (a, b, rocks) -> listOf(Way(a, b, rocks.first, "Jump"), Way(b, a, rocks.second, "Jump")) } + listOf(
+        Way(Part.ENTRY_NORTH, Part.SOUTH_WEST, at(3406, 5524), "Enter"), Way(Part.SOUTH_WEST, Part.ENTRY_NORTH, at(3406, 5529), "Enter"),
+        Way(Part.SOUTH_WEST, Part.ICE, at(3421, 5539), "Cross"), Way(Part.ICE, Part.SOUTH_WEST, at(3421, 5542), "Cross"),
+    )
+
+    private fun tile(name: String, l: Location) = mapOf("name" to name, "x" to l.x, "y" to l.y, "z" to l.z)
+    private fun option(name: String, l: Location, option: String) = mapOf("action" to mapOf("option" to option), "target" to tile(name, l))
+    private fun clicks(n: Int, click: Map<String, Any>) = mapOf("clicks" to List(n) { click })
+
+    /** The first step on the way to [to] through the copy, null when the player is in that part. */
+    private fun towards(player: Player, run: Run, to: Part): Map<String, Any>? {
+        val here = partOf(run.source(player.location))
+        if (here == to) return null
+        val first = HashMap<Part, Way>()
+        val queue = ArrayDeque(listOf(here))
+        while (queue.isNotEmpty()) {
+            val part = queue.removeFirst()
+            for (w in WAYS) if (w.from == part && w.to != here && w.to !in first) {
+                if (w.option == "Cross" && run.square != SQUARE_BRIDGED) continue
+                first[w.to] = first[part] ?: w
+                queue.add(w.to)
+            }
+        }
+        val way = first[to] ?: return null
+        val at = run.local(way.at)
+        return option(getScenery(at)?.name ?: return null, at, way.option)
+    }
+
+    /** The way to what the step does in the caves: in at the mouth, to the pool, over the bridge; null once there. */
+    fun wayIn(player: Player): Map<String, Any>? {
+        val run = current(player) ?: return option("Cave opening", MuspahListeners.CAVE_MOUTH, "Enter")
+        val atIce = Q.stage(player) in Q.BRIDGE until Q.JHALLAN
+        return towards(player, run, if (atIce) Part.ICE else Part.SOUTH_WEST)
+    }
+
+    /** The way back to the mountain path, null outside. */
+    fun wayOut(player: Player): Map<String, Any>? {
+        val run = current(player) ?: return null
+        return towards(player, run, Part.ENTRY_SOUTH) ?: option("Cave opening", run.local(LEAVE_CAVE), "Leave-cave")
+    }
+
+    /** How a side is melted: the one stream left open, the rafts to launch together, and from where. */
+    private class Recipe(val side: Side, val open: Stream, val rafts: Int, val from: Location)
+
+    private val RECIPES = listOf(
+        Recipe(Side.WEST, Stream.EAST, 2, at(3414, 5543)), Recipe(Side.SOUTH, Stream.WEST, 4, at(3434, 5542)),
+        Recipe(Side.EAST, Stream.SOUTH, 5, at(3413, 5549)), Recipe(Side.NORTH, Stream.SOUTH, 3, at(3413, 5549)),
+    )
+
+    /**
+     * The next move in melting the ice: driftwood for the next side's rafts, carved, the streams blocked and opened for
+     * it, then the rafts launched together from its shore.
+     */
+    fun raftMove(player: Player): Map<String, Any>? {
+        val run = current(player) ?: return wayIn(player)
+        val recipe = RECIPES.firstOrNull { melted(player) and it.side.bit == 0 } ?: return null
+        val rafts = amountInInventory(player, MuspahIds.FIRE_RAFT_ITEM)
+        val wood = amountInInventory(player, MuspahIds.DRIFTWOOD)
+        if (rafts + wood < recipe.rafts) {
+            val pile = run.local(3411, 5541)
+            return towards(player, run, Part.SOUTH_WEST)
+                ?: clicks(recipe.rafts - rafts - wood, mapOf("object" to "Driftwood", "x" to pile.x, "y" to pile.y, "z" to pile.z, "option" to "Take"))
+        }
+        if (rafts < recipe.rafts) return clicks(recipe.rafts - rafts, mapOf("item" to "Driftwood", "option" to "Make-fireraft"))
+        for (s in Stream.values()) {
+            val block = s != recipe.open
+            if (block == (s in run.blocked)) continue
+            towards(player, run, partOf(s.mound))?.let { return it }
+            val at = run.local(if (block) s.mound else s.blocked)
+            return option(getScenery(at)?.name ?: return null, at, if (block) "Block-stream" else "Unblock-stream")
+        }
+        return towards(player, run, partOf(recipe.from))
+            ?: (mapOf("target" to tile("the shore", run.local(recipe.from)) + ("exact" to true)) + clicks(recipe.rafts, mapOf("item" to "Fire raft", "option" to "Launch")))
     }
 
     // ---- sapphires and the ice block ----

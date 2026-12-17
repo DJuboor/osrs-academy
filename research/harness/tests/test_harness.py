@@ -75,6 +75,7 @@ def test_click_entries_become_calls():
     assert steps.click_call({"object": "Lever", "x": 4, "y": 5, "z": 0, "option": "Pull"}) == ("interact", {"target": "Lever", "option": "Pull", "x": 4, "y": 5})
     assert steps.click_call({"object": 2718, "x": 4, "y": 5, "z": 0, "use": "Feather"}, lambda x, y, i: f"Door ({i})") == ("use_item", {"item": "Feather", "target": "Door", "x": 4, "y": 5})
     assert steps.click_call({"x": 4, "y": 5, "use": "Pillar"}) is None  # no name and nothing to look it up with
+    assert steps.click_call({"item": "Fire raft", "option": "Launch"}) == ("inventory_option", {"item": "Fire raft", "option": "Launch"})
 
 
 def test_dialogue_choice_is_the_first_scripted_entry_offered():

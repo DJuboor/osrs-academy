@@ -422,6 +422,14 @@ object QuestHelper {
             (listOf(at) + also).firstNotNullOfOrNull { spot -> core.game.world.map.RegionManager.getLocalNPCs(spot, 12).filter { it.name.equals(name, true) && it.isActive && it.location.z == spot.z }
                 .minByOrNull { it.location.getDistance(spot) } }?.let { n -> out["target"] = LinkedHashMap(t) + mapOf("x" to n.location.x, "y" to n.location.y, "exact" to true) }
         }
+        // The Tale of the Muspah: the way through the player's copy of the caves, the fire rafts' next move, Jhallan led to his rest
+        when (s["puzzle"]) {
+            "muspah-in" -> content.quest.taleofthemuspah.MuspahCave.wayIn(p)
+            "muspah-out" -> content.quest.taleofthemuspah.MuspahCave.wayOut(p)
+            "muspah-rafts" -> content.quest.taleofthemuspah.MuspahCave.raftMove(p)
+            "muspah-rest" -> content.quest.taleofthemuspah.MuspahListeners.restMove(p)
+            else -> null
+        }?.let { out.remove("action"); out.remove("target"); out.remove("dialogue"); out.putAll(it) }
         // Death Plateau: Harold's bet, by what he holds now
         if (s["puzzle"] == "dp-bet") out["input"] = content.quest.deathplateau.HaroldDialogueFile.bet(p)
         // As a First Resort: the kebbit hunt's next move (deadfall, bait, lure, fetch, wait by the trap)
