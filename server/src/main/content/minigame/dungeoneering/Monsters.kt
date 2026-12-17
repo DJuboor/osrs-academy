@@ -223,15 +223,16 @@ object Monsters {
     }
 
     /**
-     * A room's monsters: one to four, "occasionally unoccupied" (Rooms page, 2010-07), sharing a budget, so one strong
+     * A room's monsters: one to three for a [party] of one and one more for each further member (Dungeoneering/Monsters,
+     * 2011-11), "occasionally unoccupied" (Rooms page, 2010-07), sharing a budget, so one strong
      * monster or several weak ones (Forgotten mage page, 2011): each is the room's level times 1.5 over the root of
      * their count (ours). A guardian room always has at least one. One in eight is a Slayer creature of the theme where
      * a party member has its Slayer level ([slayer], the party's best; ours: the wiki says where they live, not how
      * often or for whom). A kind whose weakest definition is half again over what the room asks (a frost dragon's is 84) does
      * not come: the first floors are the weak monsters'.
      */
-    fun room(theme: Theme, level: Int, guardian: Boolean, rnd: Random, slayer: Int = 0): List<Int> {
-        val count = if (!guardian && rnd.nextInt(8) == 0) 0 else 1 + rnd.nextInt(4)
+    fun room(theme: Theme, level: Int, guardian: Boolean, rnd: Random, slayer: Int = 0, party: Int = 1): List<Int> {
+        val count = if (!guardian && rnd.nextInt(8) == 0) 0 else 1 + rnd.nextInt(2 + party)
         val names = EVERY_FLOOR + THEMED[theme].orEmpty()
         val creatures = SLAYER.filter { theme in it.themes && it.level <= slayer }.map { it.name }
         val each = (level * 1.5 / kotlin.math.sqrt(count.coerceAtLeast(1).toDouble())).toInt().coerceAtLeast(1)

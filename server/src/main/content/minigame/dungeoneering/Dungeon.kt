@@ -284,7 +284,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         if (layout.role[room] != RoomRole.NORMAL) return
         val guardian = settings.hard || layout.rooms.any { layout.parent[it] == room && layout.doors[it] == Door.Guardian }
         val taken = HashSet<Location>()
-        for ((i, id) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }).withIndex()) {
+        for ((i, id) in Monsters.room(theme, monsterLevel, guardian, rnd, players.maxOf { it.skills.getStaticLevel(core.game.node.entity.skill.Skills.SLAYER) }, players.size).withIndex()) {
             val size = core.cache.def.impl.NPCDefinition.forId(id).size
             val m = DungeonMonster(id, openTile(room, 4 + 3 * (i % 3), 4 + 4 * (i / 3), taken, size).also { taken += footprint(it, size) }, this, room)
             m.init()

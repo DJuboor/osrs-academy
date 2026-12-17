@@ -212,4 +212,14 @@ class DungeonPlayTest {
         assertTrue(lone(120, 20, 6, DungeonSize.LARGE) > lone(120, 20, 6))
         assertTrue(lone(120, 20, 6, n = 5) > lone(120, 20, 6))
     }
+
+    /** The wiki's Dungeoneering/Monsters, 23 November 2011: "a maximum of three monsters in a room", one more for each further member. */
+    @Test fun a_room_holds_three_alone_and_one_more_a_member() {
+        val rnd = Random(3)
+        for (party in 1..5) assertEquals(party + 2, (0 until 600).maxOf { Monsters.room(Theme.FROZEN, 40, true, rnd, party = party).size }, "a party of $party")
+        with("count", DungeonSettings(1, 1, DungeonSize.MEDIUM, 1)) { _, d ->
+            d.layout.rooms.forEach { d.open(it) }
+            assertTrue(d.guards.values.all { it.size <= 3 }, "alone: ${d.guards.values.map { it.size }}")
+        }
+    }
 }
