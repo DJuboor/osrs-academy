@@ -85,7 +85,17 @@ SLOW_S, SLOW_SEAT_S, SLOW_FIGHT_S = 5.0, 0.01, 0.05  # a frame's answer: 5 s, pl
 KIT_S = 5.0  # a bot's answer to a kit frame
 STALL_S = 300.0  # a shard that uses no CPU for this long is hung (moving); a bot's load, the longest wait, has 60 s
 GPU_SHARDS = 4  # the board's shards for a GPU player's items: a CUDA context each, kept few beside the trainers
-PROCS = max(1, len(os.sched_getaffinity(0) if hasattr(os, "sched_getaffinity") else range(os.cpu_count() or 1)) - 1)  # shards: the cores less one
+
+
+def cores() -> int:
+    """The CPUs this process may use: its affinity, and where a container holds it to fewer, that quota."""
+    n = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
+    quota = pathlib.Path("/sys/fs/cgroup/cpu.max")
+    most, per = quota.read_text().split() if quota.is_file() else ("max", "1")
+    return n if most == "max" else max(1, min(n, round(int(most) / int(per))))
+
+
+PROCS = max(1, cores() - 1)  # shards: the cores less one
 
 
 # ---- seeds ----

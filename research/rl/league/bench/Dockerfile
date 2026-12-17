@@ -13,8 +13,10 @@ RUN cargo build --release --quiet && cp target/release/librs_kernel.so /librs_ke
 FROM python:3.12-slim-bookworm AS wheel
 RUN --mount=type=cache,target=/root/.cache/pip pip install -q hatchling==1.27.0 wheel==0.45.1 build==1.2.2
 WORKDIR /stage
-COPY league/bench/pyproject.toml league/bench/LICENSE ./
+COPY league/bench/pyproject.toml league/bench/LICENSE league/bench/package.txt ./
 COPY rs_rl ./rs_rl
+# only what a bot writer needs (package.txt): the bots we train with, the trainers and their scripted play stay out
+RUN cd rs_rl && ls *.py | grep -vxF -f ../package.txt | xargs rm
 COPY contract.json ./rs_rl/
 COPY --from=kernel /librs_kernel.so ./rs_rl/
 RUN python -m build --wheel --no-isolation --outdir /dist . \
@@ -25,6 +27,8 @@ COPY --from=wheel /dist/ /opt/academy-league/
 RUN --mount=type=cache,target=/root/.cache/pip pip install -q /opt/academy-league/*.whl
 COPY kernel/Cargo.toml kernel/Cargo.lock kernel/rust-toolchain.toml /opt/academy-league/kernel/
 COPY kernel/src /opt/academy-league/kernel/src
+# the scripted sides' own play is not for reading: they spar, in the built library
+RUN rm /opt/academy-league/kernel/src/scripted.rs /opt/academy-league/kernel/src/duel/stealingcreation/scripted.rs
 COPY kernel/tests/golden /opt/academy-league/kernel/tests/golden
 COPY league/bench/guide.md /opt/academy-league/guide.md
 # Claude Code for the claude-code agent's sessions: a session reaches only the model's API, so it cannot download it

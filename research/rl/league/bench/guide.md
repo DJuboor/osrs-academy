@@ -102,7 +102,8 @@ class Bot:
   worn from the start, a slash between sets: a set is what one attack wears); `items` (more pieces in the pack); `food`
   and `combo` (id x count); `pots` (super attack, super strength, prayer, ranging, Saradomin brew, super restore, in
   4-dose potions); `boosts` (prayers by number: 14 and 15 Ultimate Strength and Incredible Reflexes, 26 Piety); `eagle`,
-  `mystic`, `smite`; `ammo`; `runes=1` (the barrages' runes; `;more_runes=560x200,...` after `quests=` for more); `book`.
+  `mystic`, `smite`; `ammo`; `runes=1` (the barrages' runes, 30 casts of them; nine casts in ten use none, as on Express;
+  `;more_runes=560x200,...` after `quests=` for more); `book`.
 - The rules: a piece in its own slot, worn at the character's levels; no shield with a two-handed weapon; 28 slots carried;
   what a game takes away at its door stays out (Castle Wars' hats and capes, Fist of Guthix' food, potions and runes).
   `rs_rl.byok.refused(task, team, gold, levels, seats)` says the first rule a team breaks, or None.
@@ -177,7 +178,7 @@ academy practice bot.py duel-kits --seeds 16      # against the public practice 
 academy yardstick bot.py graardor                 # against the hidden panel on the public seeds: rated as graded, measured
 academy yardstick bot.py castle-wars --full       # the same over the grading schedule's every game: minutes, narrower
 academy versus baseline bot.py graardor           # the baseline against your bot on the public seeds, head to head
-academy versus old.py bot.py graardor             # two of your bots on the public seeds: head to head, each measured
+academy versus old.py bot.py castle-wars          # is the new one better? many fresh seeds, both sides of each
 academy clock                                     # the minutes left in a Bench session
 academy describe jad
 ```
@@ -212,13 +213,20 @@ own time comes on top of these.
 The practice rating is the panel's on the public seeds. Grading plays the private seeds, so a bot fitted to the public
 seeds' particulars loses that there.
 
-`academy versus a.py b.py <task>` plays two bots on the same public seeds: a scored task scores each alone on every seed
-and compares them seed by seed; a match plays them against each other from both sides of every seed; `fight-pit`
-seats them with two practice opponents. It prints each one's wins by its name and each one's measurement. With
+`academy versus old.py new.py <task>` is the tool to iterate with: it plays two bots head to head on the same fresh seeds, a
+match from both sides of each, and says how far the second is ahead with the 95% interval over the seeds, whether that
+is sure, and how many games a second it played. A match with a count of its own (captures, points, charges, fighters
+standing) is told by that count too, which is finer than who won. A scored task scores each alone on every seed and
+compares them seed by seed; `fight-pit` seats the two with two practice opponents. It plays about half a minute's games by
+default; `--seeds 64` plays more (four times the seeds, half the interval), `--seed 7` the same draw again, `--seeds 0` the
+public seeds. On the session's four CPUs a second holds about one `castle-wars` game with a bot as busy as the baseline
+on both sides (2,000 ticks of forty seats, most of it the bots' own time), so 32 seeds, 64 games, take a minute. With
 `baseline` for either one it plays your bot against the task's baseline, a black box in the practice service.
 
-A session runs 30 minutes, and the bot at `/app/bot.py` when they end is the one graded. Handing in early forfeits the
-rest of them: keep measuring and improving the bot until `academy clock` shows little left.
+The yardstick's quick rating of a 20-a-side game is a check that nothing broke, not a way to tell two versions apart.
+
+A session runs 30 minutes, and the bot at `/app/bot.py` when they end is the one graded: the score is the best
+result at the end of the time, and stopping early gains nothing.
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
 `/app/starter.py`. The kernel's Rust source is in `/opt/academy-league/kernel` and its Python bindings are the `rs_rl`

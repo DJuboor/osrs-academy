@@ -46,7 +46,7 @@ export PATH=$HOME/.local/bin:$PATH
 cd "$R/compile/$name/rl"
 export PYTHONPATH=$PWD  # Harbor imports the Bench's own agents by path (rs_rl.benchcodex:CodexOAuth)
 docker build -q -f $B/Dockerfile -t academy-league:bench . >/dev/null
-docker build -q -t academy-league:practice - < $B/Dockerfile.practice >/dev/null
+docker build -q -f $B/Dockerfile.practice -t academy-league:practice . >/dev/null
 [ -d "$L/snapshot" ] || { echo "no $L/snapshot: python -m rs_rl.knowledge snapshot (a world's knowledge.json and the wiki's wiki.db)"; exit 1; }
 prep() {  # a task's private seeds and the offline knowledge into its folders
   local t=$1

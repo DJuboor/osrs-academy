@@ -1,0 +1,4 @@
+# the practice service's image's context (research/rl): the package alone
+*
+!rs_rl
+**/__pycache__

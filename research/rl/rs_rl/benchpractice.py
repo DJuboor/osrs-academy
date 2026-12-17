@@ -41,10 +41,13 @@ import time
 from collections.abc import Callable, Iterator
 from typing import Any
 
+import numpy as np
+
 from . import grade as g
 
 log = logging.getLogger("rs_rl.benchpractice")
 SOCKET = "/run/practice/practice.sock"  # where a session finds it (ACADEMY_PRACTICE names another)
+MOST_SEEDS = 512  # of a head-to-head with the baseline: it holds one of the slots every session shares
 MAX_BOT = 256 << 20  # the most bytes of bot.py a call hands over
 SLOTS = 4  # runs at once over every session's service (academy serve --slot-count)
 # a quick yardstick's games in the match and round tasks (against a panel member, against a checkpoint: grade.beside's
@@ -62,7 +65,7 @@ class Gone(Exception):
 
 # ---- the session's side ----
 
-def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False) -> dict:
+def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False, **more: int) -> dict:
     """[op] (yardstick, versus) for [bot_py] on [task] by the session's practice service: its answer, what it says
     meanwhile (a wait, how long the [full] schedule takes) told on the log as it comes."""
     path = os.environ.get("ACADEMY_PRACTICE", SOCKET)
@@ -73,7 +76,7 @@ def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False)
     except OSError as e:
         raise SystemExit(f"academy {op}: no practice service at {path} ({e.strerror}): it serves a Bench session") from None
     with s:
-        s.sendall(json.dumps({"op": op, "task": task, "first": first, "full": full, "bytes": len(body)}).encode() + b"\n" + body)
+        s.sendall(json.dumps({"op": op, "task": task, "first": first, "full": full, "bytes": len(body), **more}).encode() + b"\n" + body)
         for line in s.makefile("rb"):  # the write half stays open: the service reads its closing as a hang-up
             msg = json.loads(line)
             if "say" in msg:
@@ -234,8 +237,9 @@ class Service:
                 got["ceiling"] = CEILING
         return got | {"seconds": doc["seconds"]}
 
-    def versus(self, bot_py: pathlib.Path, first: str) -> dict:
-        """The bot and the panel's baseline on the public seeds (academy.head_to_head), [first] the one whose record it is."""
+    def versus(self, bot_py: pathlib.Path, first: str, n: int = 0, seed: int = 0) -> dict:
+        """The bot and the panel's baseline (academy.head_to_head) on [n] fresh seeds drawn by [seed], or the public ones (0);
+        [first] the first named, so the other's lead is told."""
         from .academy import head_to_head
         from .botview import load_bot, schema_of
         schema = schema_of(self.task)
@@ -245,7 +249,8 @@ class Service:
         base = g.Local("baseline", load_bot(self.panel / "baseline.py"), schema)
         a, b = (bot, base) if first == "bot" else (base, bot)
         try:
-            got = head_to_head(a, b, self.task, g.seeds_of(self.practice / "seeds.json")[0], self.threads,
+            drawn = g.draw_seeds(self.task, n, np.random.default_rng(seed)) if n else g.seeds_of(self.practice / "seeds.json")[0]
+            got = head_to_head(a, b, self.task, drawn, self.threads,
                                g.local_bots(self.practice / "opponents", schema))
         finally:
             bot.close()
@@ -283,6 +288,8 @@ class Service:
         if len(body) != n:
             return None
         full = bool(head.get("full"))
+        fresh = [max(0, int(head.get(k) or 0)) for k in ("seeds", "seed")]
+        fresh[0] = min(fresh[0], MOST_SEEDS)
         if op == "yardstick" and full and self.task in QUICK:
             say({"say": f"the grading schedule: about {QUICK[self.task][2]} s, and the bot's own steps on top"})
         told = []
@@ -298,7 +305,7 @@ class Service:
             bot_py.write_bytes(body)
             with slot(self.slots, self.n_slots, waiting):
                 waited = round(time.monotonic() - t0, 1)
-                got = in_child(conn, (lambda: self.yardstick(bot_py, full)) if op == "yardstick" else (lambda: self.versus(bot_py, first)))
+                got = in_child(conn, (lambda: self.yardstick(bot_py, full)) if op == "yardstick" else (lambda: self.versus(bot_py, first, *fresh)))
         if "result" in got:
             got["result"]["waited"] = waited
         log.info("%s: %s after %.1f s waiting", op, got.get("error") or {k: got["result"].get(k) for k in ("status", "rating", "seconds")}, waited)
