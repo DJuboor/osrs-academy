@@ -136,7 +136,7 @@ class KernelCavesGoldenTest {
                         val c = cave(q)!!
                         out.append("R $i $rot ${q.location.x - c.base.x} ${q.location.y - c.base.y} ${S.joinToString(",") { q.skills.getLevel(it).toString() }} ${q.skills.prayerPoints} ${worn(q)} ${carried(q)} ")
                             .append("${q.properties.attackStyle.style} ${if (q.properties.isRetaliating) 1 else 0} ${if (q.settings.isRunToggled) 1 else 0} ${q.settings.runEnergy} ")
-                            .append("${q.walkingQueue.queue.joinToString(";") { "${it.x - c.base.x},${it.y - c.base.y}" }.ifEmpty { "-" }} ${q.locks.isMovementLocked} ${q.locks.isInteractionLocked} ${core.game.world.GameWorld.ticks} ")
+                            .append("${KernelGoldenTest.steps(q, c.base)} ${q.locks.isMovementLocked} ${q.locks.isInteractionLocked} ${core.game.world.GameWorld.ticks} ")
                             .append("${q.properties.bonuses.joinToString(",")} ${platform.rl.Rolls.counters(q)[0]} $seed ${q.getAttribute("fc_wave", 0)}\n")
                     }.get()
                     fun emit(acts: List<List<Int>?>) = platform.rl.Lockstep.onGame { for ((i, n) in names.withIndex()) {

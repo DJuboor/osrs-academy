@@ -15,6 +15,7 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.system.config.ItemConfigParser
 import core.game.system.config.ServerConfigParser
+import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -76,6 +77,11 @@ class KernelGoldenTest {
         }
         @AfterAll @JvmStatic fun restore() = ReplayTest.restore()
         internal val dir = File(System.getProperty("kernel.golden") ?: "src/test/kernel-golden")
+        /** [q]'s walking queue from a cave's [base], a point left where he stood before he came in (off the cave's square) aside: it
+         *  says where the world laid his last copy, not how he fights. */
+        internal fun steps(q: Player, base: Location): String = q.walkingQueue.queue.filter { it.x - base.x in 0..63 && it.y - base.y in 0..63 }
+            .joinToString(";") { "${it.x - base.x},${it.y - base.y}" }.ifEmpty { "-" }
+
         internal val regen = System.getProperty("kernel.regen") != null
         /** Each pair's two sides: a kit (null: drawn each episode). */
         private val PAIRS = listOf("nh" to "nh", "main" to "tribrid", "pure" to "main", null to null)
@@ -342,7 +348,7 @@ class KernelGoldenTest {
                     val c = cave(q)!!
                     out.append("R $i $rot ${q.location.x - c.base.x} ${q.location.y - c.base.y} ${S.joinToString(",") { q.skills.getLevel(it).toString() }} ${q.skills.prayerPoints} ${worn(q)} ${carried(q)} ")
                         .append("${q.properties.attackStyle.style} ${if (q.properties.isRetaliating) 1 else 0} ${if (q.settings.isRunToggled) 1 else 0} ${q.settings.runEnergy} ")
-                        .append("${q.walkingQueue.queue.joinToString(";") { "${it.x - c.base.x},${it.y - c.base.y}" }.ifEmpty { "-" }} ${q.locks.isMovementLocked} ${q.locks.isInteractionLocked} ${core.game.world.GameWorld.ticks} ")
+                        .append("${steps(q, c.base)} ${q.locks.isMovementLocked} ${q.locks.isInteractionLocked} ${core.game.world.GameWorld.ticks} ")
                         .append("${q.properties.bonuses.joinToString(",")} ${platform.rl.Rolls.counters(q)[0]}\n")
                 }.get()
                 fun emit(acts: List<List<Int>?>) = platform.rl.Lockstep.onGame { for ((i, n) in names.withIndex()) {
