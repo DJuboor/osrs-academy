@@ -661,11 +661,18 @@ The steps follow the player's actual state: each applies when its condition hold
         "z": 0
       },
       "action": {
-        "use": "Spade"
+        "option": "Dig",
+        "item": "Spade"
       },
       "expect": {
         "stage": 60
-      }
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ]
     },
     {
       "id": "rubble",

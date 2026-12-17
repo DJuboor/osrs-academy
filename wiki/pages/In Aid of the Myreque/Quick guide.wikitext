@@ -251,10 +251,160 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "cellar",
-      "text": "In the cellar: Mine a heap of rubble (each gives three loads), use a spade on the pile it leaves with a bucket in your pack, and repeat until fifteen loads are out. A bucket holds three loads: empty full buckets on the Rubble Pile outside the inn (3489,3227). The camera turns to a plaque when the last load is out.",
+      "id": "cellar-empty",
+      "text": "Your buckets are full: empty them on the Rubble Pile outside the inn. They cannot be emptied in the cellar or in the town.",
       "when": {
-        "stage": 20
+        "stage": 20,
+        "has": [
+          {
+            "item": "Bucket of rubble",
+            "id": 7626
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Bucket",
+                  "id": 1925
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Bucket of rubble",
+                  "id": 7622
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Bucket of rubble",
+                  "id": 7624
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Rubble Pile",
+        "x": 3489,
+        "y": 3227,
+        "z": 0
+      },
+      "action": {
+        "use": "Bucket of rubble (7626)"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bucket",
+            "id": 1925
+          }
+        ]
+      }
+    },
+    {
+      "id": "cellar-scoop",
+      "text": "Use a spade on the pile a mined heap leaves, with a bucket in your pack: a bucket holds three loads. A pile left alone settles back into a heap; mine it again. Fifteen loads clear the cellar, and the camera turns to a plaque.",
+      "when": {
+        "stage": 20,
+        "attribute": {
+          "inaid:loose-rubble": [
+            1,
+            15
+          ]
+        },
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Bucket",
+                "id": 1925
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bucket of rubble",
+                "id": 7622
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Bucket of rubble",
+                "id": 7624
+              }
+            ]
+          }
+        ]
+      },
+      "target": {
+        "name": "Pile of rubble.",
+        "x": 3492,
+        "y": 9627,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "use": "Spade"
+      },
+      "items": [
+        {
+          "item": "Spade",
+          "id": 952
+        }
+      ],
+      "repeat": 30,
+      "expect": {
+        "stage": 22
+      },
+      "route": [
+        {
+          "text": "The pile has settled back into a heap: mine it again.",
+          "target": {
+            "name": "Rubble",
+            "x": 3492,
+            "y": 9627,
+            "z": 1,
+            "spawned": true
+          },
+          "action": {
+            "option": "Mine"
+          },
+          "done": {
+            "not": {
+              "loc": {
+                "id": 12812,
+                "x": 3492,
+                "y": 9627,
+                "z": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cellar",
+      "text": "Mine a heap of rubble in the cellar: each gives three loads.",
+      "when": {
+        "stage": 20,
+        "not": {
+          "attribute": {
+            "inaid:loose-rubble": [
+              1,
+              15
+            ]
+          }
+        }
       },
       "target": {
         "loc": "loc/rubble",
@@ -267,9 +417,13 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Mine"
       },
-      "note": "Buckets cannot be emptied in the cellar or in the town; only on the rubble pile.",
       "expect": {
-        "stage": 22
+        "attribute": {
+          "inaid:loose-rubble": [
+            1,
+            15
+          ]
+        }
       }
     },
     {
