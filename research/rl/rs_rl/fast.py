@@ -463,11 +463,12 @@ class Wire:
             self.ranged_at = int(at + g.index("kit_ranged"))
             pick = lambda v: {"general": np.full((nm + 1, len(g)), v, np.float32)}  # noqa: E731
             self.two, self.two_ranged = table(pick(0.0)), table(pick(1.0))
-        elif src.kind in ("pvm", "zuk"):
+        elif src.kind in ("pvm", "zuk", "pvp_xsteal"):
             # pvm_survival's attack maps by the kit (the beast's melee or the crossbow): the fast loop plays the caves, the
             # crossbow's (no beast up). Its union bits are ORs of source bits (the weapon open at any slot, a target by
             # the weapon or the barrage), none an AND: each union bit is open where any source bit that alone opens it is.
-            # The Inferno's likewise (the ranged attack open at any of its first eight slots), with no kit to read
+            # The Inferno's likewise (the ranged attack open at any of its first eight slots), and Stealing Creation's (a
+            # blow at any target), with no kit to read
             corp = {"corp": np.zeros((nm + 1, len(next(e for e in src.space["observation"] if e["name"] == "corp")["columns"])), np.float32)} if src.kind == "pvm" else {}
             alone = np.zeros((nm + 1, nm), np.int8)  # row k: source bit k alone open; the last row: every bit closed
             alone[np.arange(nm), np.arange(nm)] = 1
