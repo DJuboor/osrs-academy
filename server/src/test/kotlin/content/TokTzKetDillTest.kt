@@ -60,6 +60,18 @@ class TokTzKetDillTest {
     }
 
     @Test
+    fun the_tourist_guide_from_the_library_is_read() {
+        TestUtils.getMockPlayer("toktz-guide").use { p ->
+            stage(p, TokTzKetDill.RELDO)
+            val guide = Item(TokTzKetDill.TOURIST_GUIDE)
+            p.inventory.add(guide)
+            assertTrue(InteractionListeners.run(TokTzKetDill.TOURIST_GUIDE, IntType.ITEM, "read", p, guide))
+            repeat(6) { if (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 2) } // the first choice
+            assertEquals(TokTzKetDill.GUIDE, TokTzKetDill.stage(p))
+        }
+    }
+
+    @Test
     fun each_miner_must_take_its_own_role_changed_to_suit_it() {
         TestUtils.getMockPlayer("toktz-cast").use { p ->
             fun cast(m: String, role: Int, mod: Int) { setAttribute(p, TokTzKetDill.ATTR_ROLE + m, role); setAttribute(p, TokTzKetDill.ATTR_MOD + m, mod) }
