@@ -2574,7 +2574,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "lunar-book",
-      "text": "Only NPC Contact reaches Cyrisus: pray at the astral altar on Lunar Isle for the Lunar spellbook.",
+      "text": "Only NPC Contact reaches Cyrisus. Pack an astral rune, a cosmic rune and two air runes first (Lunar Isle's bankers serve only who carries a seal of passage), then pray at the astral altar on Lunar Isle for the Lunar spellbook.",
       "when": {
         "stage": 21,
         "attribute": {
@@ -2600,7 +2600,24 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "357": 2
         }
-      }
+      },
+      "items": [
+        {
+          "item": "Astral rune",
+          "id": 9075,
+          "count": 1
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564,
+          "count": 1
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 2
+        }
+      ]
     },
     {
       "id": "recruit-cyrisus",
