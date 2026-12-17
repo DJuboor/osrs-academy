@@ -230,6 +230,9 @@ object W {
     val LIBRARY_IN: Location = Location.create(2069, 4388, 0)
     val STUDY: Location = Location.create(2069, 4376, 1)
     val LIBRARY_STAIRS: Location = Location.create(2069, 4376, 0)
+    /** Either side of the study's east door. */
+    val OFFICE_IN: Location = Location.create(2074, 4377, 1)
+    val OFFICE_OUT: Location = Location.create(2004, 4379, 0)
     val BEDROOM: Location = Location.create(2062, 4380, 2)
     val STUDY_FROM_BED: Location = Location.create(2062, 4380, 1)
     val WEIGHT_ROOM: Location = Location.create(2078, 4381, 0)
