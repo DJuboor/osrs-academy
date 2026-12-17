@@ -374,8 +374,12 @@ public final class AcademyLogin {
 		long now = System.currentTimeMillis();
 		switch (AcademyRejoin.tick(now, busy() || resume != null || LoginManager.step != 0 || AcademyHop.hopping(), AcademyUpdate.staged(), AcademyHop.currentWorld())) {
 			case TRY:
-				tokenLogin = passwordLogin = charLogin = null;
-				LoginManager.startLogin(Player.usernameInput, Player.password, 16);
+				AcademyHop.checked(() -> {
+					if (AcademyRejoin.on()) { // not cancelled while its new game files loaded
+						tokenLogin = passwordLogin = charLogin = null;
+						LoginManager.startLogin(Player.usernameInput, Player.password, 16);
+					}
+				}, true);
 				break;
 			case GIVE_UP:
 				status = AcademyRejoin.GAVE_UP;
@@ -435,7 +439,7 @@ public final class AcademyLogin {
 				charName = name;
 				tokenLogin = passwordLogin = null;
 				status = "Connecting to server...";
-				LoginManager.startLogin(JagString.of(name), JagString.of(charsToken), 16);
+				startLogin(name, charsToken);
 			}
 		}
 	}
@@ -1502,7 +1506,12 @@ public final class AcademyLogin {
 		status = "Connecting to server...";
 		tokenLogin = a.name;
 		passwordLogin = null;
-		LoginManager.startLogin(JagString.of(a.name), JagString.of(a.token), 16);
+		startLogin(a.name, a.token);
+	}
+
+	/** The login, once the loaded archives are the world's (AcademyHop.checked). */
+	private static void startLogin(String username, String password) {
+		AcademyHop.checked(() -> LoginManager.startLogin(JagString.of(username), JagString.of(password), 16), false);
 	}
 
 	/**
@@ -1622,7 +1631,7 @@ public final class AcademyLogin {
 		tokenLogin = null;
 		passwordLogin = username.trim();
 		loginRemember = accounts.remember();
-		LoginManager.startLogin(JagString.of(username.trim()), JagString.of(code.isEmpty() ? password : password + CODE_AFTER + code), 16);
+		startLogin(username.trim(), code.isEmpty() ? password : password + CODE_AFTER + code);
 	}
 
 	/** Between the password and the code in the game login (server TwoFactor.SEPARATOR): no password holds it. */

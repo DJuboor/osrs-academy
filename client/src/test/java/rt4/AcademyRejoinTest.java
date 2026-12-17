@@ -63,4 +63,14 @@ public class AcademyRejoinTest {
 		assertFalse(AcademyRejoin.on());
 		assertEquals(AcademyRejoin.Act.NONE, AcademyRejoin.tick(T + 2 * AcademyRejoin.EVERY_MS, false, false, 7));
 	}
+
+	/** The check of the world's files is a login under way: no second try beside it, and the five minutes run on. */
+	@Test
+	public void theFileCheckIsATryUnderWay() {
+		AcademyRejoin.start(7, T);
+		assertEquals(AcademyRejoin.Act.TRY, AcademyRejoin.tick(T + AcademyRejoin.EVERY_MS, false, false, 7));
+		assertEquals(AcademyRejoin.Act.NONE, AcademyRejoin.tick(T + 10 * AcademyRejoin.EVERY_MS, true, false, 7));
+		AcademyRejoin.stop(); // a click while the files load: the login that waited for them asks on() and stays out
+		assertFalse(AcademyRejoin.on());
+	}
 }

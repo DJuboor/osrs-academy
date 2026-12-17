@@ -5,7 +5,8 @@ package rt4;
  * are never held for it). A session that closed as the world's update timer ran out (the world's logout, or its dropped
  * connection, with the timer at its end) logs the same character into the same world again: "Rejoining after the
  * update..." on the title screen and a login every two seconds while the world is restarting (it answers 14, or does
- * not answer at all), for up to five minutes: the world's boot is the wait, not the gap between tries.
+ * not answer at all), for up to five minutes: the world's boot is the wait, not the gap between tries. The world back,
+ * what its ship changed in the cache loads before the login (AcademyHop.checked).
  *
  * The login is the one this client already holds for 530's own reconnect and for a hop (Player.usernameInput and
  * Player.password, kept by LoginManager.startLogin until the next login): Remember me's token, or the typed password
