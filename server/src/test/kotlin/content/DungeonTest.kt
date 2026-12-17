@@ -134,7 +134,7 @@ class DungeonTest {
         assertNotEquals(153, p.interfaceManager.opened?.id, "no death tips window")
     }
 
-    /** 2013: what a party member drops on a floor the rest of the party sees and picks up at once, and it stays. */
+    /** 2013: what a party member drops on a floor the whole party sees, the one who dropped it too, and picks up at once, and it stays. */
     @Test fun a_party_members_drop_is_the_partys_at_once() {
         val a = TestUtils.getMockPlayer("dg-dropa"); val b = TestUtils.getMockPlayer("dg-dropb")
         try {
@@ -144,8 +144,16 @@ class DungeonTest {
             val coins = Item(Smuggler.COINS, 83).also { a.inventory.add(it) }
             val at = a.location
             core.api.setAttribute(a, "interact:option", "drop")
+            listOf(a, b).forEach { it.renders = true }
+            TestUtils.advanceTicks(2, false)
+            listOf(a, b).forEach { (it.session as MockSession).clear() }
             core.game.global.action.DropListener.drop(a, a.inventory[a.inventory.getSlot(coins)])
             TestUtils.advanceTicks(2, false)
+            // the bytes that draw it (ConstructGroundItem: 33, then the id, low byte first)
+            val bytes = listOf(33, coins.id and 0xff, coins.id shr 8).map { it.toByte() }
+            fun drawn(p: MockPlayer) = (p.session as MockSession).receivedPackets.sumOf { it.payload.toList().windowed(3).count { w -> w == bytes } }
+            assertEquals(1, drawn(a), "the one who dropped it has it drawn, once")
+            assertTrue(drawn(b) > 0, "and so does the other member")
             val g = core.game.node.item.GroundItemManager.get(coins.id, at, b)
             assertNotNull(g, "the other member sees the drop")
             TestUtils.advanceTicks(300, false)
