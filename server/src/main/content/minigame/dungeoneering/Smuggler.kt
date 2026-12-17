@@ -67,12 +67,12 @@ object Smuggler {
 
     /**
      * What he pays for one of [id], or -1 for what he won't take: keys, the ring, a gatestone, bound items and his own
-     * coins (the fan server's list); nothing worth less than a coin.
+     * coins (the fan server's list), nor a puzzle's one crystal or ring (ours); nothing worth less than a coin.
      */
     fun pays(id: Int): Int {
         val def = itemDefinition(id)
         val name = def.name.lowercase()
-        if (id == COINS || "key" in name || "(b)" in name || "of kinship" in name || "gatestone" in name) return -1
+        if (id == COINS || "key" in name || "(b)" in name || "of kinship" in name || "gatestone" in name || name == "power crystal" || name == "antique ring") return -1
         return (def.value * 3 / 10).takeIf { it >= 1 } ?: -1
     }
 

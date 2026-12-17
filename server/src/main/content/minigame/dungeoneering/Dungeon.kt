@@ -90,6 +90,9 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         DgSpellbook.leave(p)
         DgFamiliars.leave(p)
         DungeonKeyBag.close(p)
+        // what a puzzle still needs stays with the party, where its bearer stood
+        val needed = puzzles.values.filter { !it.solved }.flatMap { it.once }
+        if (players.isNotEmpty()) for (i in p.inventory.toArray()) if (i != null && i.id in needed) DungeonDrops.place(i.id, i.amount, if (map.roomAt(p.location) != null) p.location else home)
         stripDungeonItems(p)
         // out of Daemonheim's floor with hitpoints and prayer full, as the game sends a player out
         p.skills.lifepoints = p.skills.maximumLifepoints

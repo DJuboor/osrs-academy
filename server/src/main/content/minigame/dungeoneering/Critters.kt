@@ -266,6 +266,7 @@ class MagicalConstruct(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) 
     val part = rnd.nextInt(3)
     lateinit var construct: NPC
     var repaired = false; private set
+    override val once get() = listOf(Dg.obj(StoneWeapons.CHISEL))
 
     override fun start() {
         construct = NPC(Dg.npc(DAMAGED + part), tile(5, 2)).also { it.isWalks = false; it.isNeverWalks = true; it.init() }

@@ -89,6 +89,9 @@ abstract class PuzzleRoom(val dungeon: Dungeon, val room: Int) {
     /** [p] works one of the puzzle's locs with [option] (Puzzle.locs; a puzzle with none has nothing to work). */
     open fun use(p: Player, s: Scenery, option: String) {}
 
+    /** The objs the room gives once and cannot be solved without: one who leaves the floor with any leaves it there ([Dungeon.leave]). */
+    open val once: List<Int> get() = emptyList()
+
     /** What the room shows only as an animation or a graphic, in words, for an agent (DungeonMapView.read); null if nothing. */
     open fun seen(): Map<String, Any?>? = null
 

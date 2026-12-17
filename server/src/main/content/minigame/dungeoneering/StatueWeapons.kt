@@ -102,6 +102,7 @@ class ThreeStatueWeapon(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room)
     override val solvedMessage = "The statue takes the weapon, and you hear a click. All the doors in the room are now unlocked."
     val statues = ArrayList<NPC>()
     var unarmed = -1; private set
+    override val once get() = listOf(Dg.obj(StoneWeapons.CHISEL))
 
     override fun start() {
         unarmed = rnd.nextInt(3)
@@ -145,6 +146,7 @@ class TenStatueWeapon(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     val weapons = IntArray(5)
     val classes = IntArray(5)
     val given = IntArray(5) { -1 }
+    override val once get() = listOf(Dg.obj(StoneWeapons.CHISEL))
 
     override fun start() {
         val rows = listOf(StoneWeapons.placeholders(this, NORTH).take(5), StoneWeapons.placeholders(this, SOUTH).take(5))

@@ -129,4 +129,38 @@ class DungeonPlayTest {
         }
         assertTrue(checked > 500)
     }
+
+    /** A floor whose plan has a [puzzle] room, opened. */
+    private fun puzzle(puzzle: Puzzle, party: Int = 1, level: Int = 50, body: (List<Player>, Dungeon, Int) -> Unit) {
+        for (seed in 1L..400L) {
+            var found = false
+            with("pz-$puzzle-$seed", DungeonSettings(48, 6, DungeonSize.MEDIUM, party), level, seed, party) { ps, d ->
+                val room = d.layout.rooms.firstOrNull { Puzzle.of(d.plan.getValue(it).template) == puzzle } ?: return@with
+                found = true; d.open(room); body(ps, d, room)
+            }
+            if (found) return
+        }
+        fail<Unit>("no seed has $puzzle")
+    }
+
+    /** A puzzle's one crystal, ring or chisel stays on the floor when its bearer goes, and a room for two is done by the one left. */
+    @Test fun a_member_who_leaves_does_not_shut_a_puzzle() {
+        puzzle(Puzzle.LODESTONE_POWER, party = 2) { (a, b), d, room ->
+            val crystal = Dg.obj(LodestonePower.CRYSTAL)
+            lying(d, room).single { it.id == crystal }.let { GroundItemManager.destroy(it) }
+            a.inventory.add(Item(crystal)); a.location = d.map.tile(room, 7, 2)
+            assertEquals(-1, Smuggler.pays(crystal), "nor is it sold")
+            d.leave(a, false)
+            assertTrue(lying(d, room).any { it.id == crystal }, "the crystal went with its bearer")
+            assertSame(d, Dungeon.of(b))
+        }
+        puzzle(Puzzle.FOLLOW_THE_LEADER, party = 2) { (a, b), d, room ->
+            val r = d.puzzles.getValue(room) as FollowTheLeader
+            assertEquals(2, r.active)
+            d.leave(a, false)
+            b.location = r.tile(FollowTheLeader.PADS[0].first, FollowTheLeader.PADS[0].second)
+            TestUtils.advanceTicks(3, false)
+            assertNotNull(r.asked, "the statues wait for a second who is gone")
+        }
+    }
 }
