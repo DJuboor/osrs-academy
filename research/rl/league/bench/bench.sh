@@ -30,7 +30,8 @@ if [ $# -eq 0 ]; then
   echo "                                                games a session simulates; SERIES=<name> goes on with one that stopped)"
   echo "       just bench pilot <model> <size> <games> <repeat>  one session of Clan Wars at <size> a side that may simulate"
   echo "                                                <games> games, then its grade (<data_dir>/league/pilot); again to go on with it"
-  echo "                                                TOLD=search tells it to let a program do the search"
+  echo "                                                TOLD=search tells it to let a program do the search,"
+  echo "                                                MOST=48 grades on that many of the seeds"
   echo "       just bench check [task]                  the dry run: each agent on the map with an invalid key (jad by default)"
   echo "models (league/bench/models.json, or openrouter/<lab>/<model>): $(python3 -c "import json; print(' '.join(json.load(open('models.json'))['models']))")"
   echo "tasks: $tasks"
@@ -57,7 +58,7 @@ cell="$want $pair"
 at=$(git -C "$root" rev-parse --short HEAD)
 [ "$model" != pilot ] || [ -z "$(git -C "$root" status --porcelain -- research/rl server/src/test/kernel-golden)" ] || { echo "just bench pilot: commit first, its sessions are one commit's"; exit 2; }
 [ "$model" = pilot ] && [ "$(ssh "$host" "cat $R/compile/$name/rl/COMMIT 2>/dev/null")" = "$at" ] || (cd "$root" && just research rl push)
-ssh "$host" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-64}" TOLD="${TOLD:-}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
+ssh "$host" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-64}" TOLD="${TOLD:-}" MOST="${MOST:-0}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
 set -euo pipefail
 R=$1 name=$2 row=$3 override=$4; shift 4
 R=${R/#\~/$HOME}
@@ -193,7 +194,7 @@ if [ "$row" = pilot ]; then
   if [ ! -f "$here/grade/grade.json" ]; then
     mkdir -p "$here/grade"
     docker run --rm --network none --cpus 4 --memory 8g -v "$here:/cell" -v "$here/task/tests/panel:/root/panel:ro" -v "$private:/root/seeds.json:ro" -v "$field/reference.json:/root/reference.json:ro" -v "$R/rl-runs:/root/runs:ro" \
-      "$practice" sh -c 'python -m rs_rl.pilot grade --bot /cell/bot.py --panel /root/panel --seeds /root/seeds.json --out /cell/grade --reference /root/reference.json --runs /root/runs; rc=$?; chown -R "$0" /cell/grade; exit $rc' "$(id -u):$(id -g)" > "$here/grade.log" 2>&1 \
+      "$practice" sh -c 'python -m rs_rl.pilot grade --bot /cell/bot.py --panel /root/panel --seeds /root/seeds.json --out /cell/grade --reference /root/reference.json --runs /root/runs --most "$1"; rc=$?; chown -R "$0" /cell/grade; exit $rc' "$(id -u):$(id -g)" "$MOST" > "$here/grade.log" 2>&1 \
       || { tail -3 "$here/grade.log"; exit 1; }
   fi
   python3 -m rs_rl.pilot record --dir "$here"

@@ -89,12 +89,14 @@ def task_folder(source: pathlib.Path, size: int, games: int, kept: pathlib.Path,
 # ---- beside a session ----
 
 def grade(bot: pathlib.Path, panel: pathlib.Path, seeds: pathlib.Path, out: pathlib.Path, reference: pathlib.Path | None = None,
-          runs: pathlib.Path | None = None, user: str | None = "nobody") -> dict[str, Any]:
+          runs: pathlib.Path | None = None, user: str | None = "nobody", most: int = 0) -> dict[str, Any]:
     """[bot] (a bot.py) against every member of the field on the private [seeds], from both sides of each (grade.json in
-    [out]): its share of each member's games won, and its score, their mean, with a 95% interval; 0 where it fails."""
+    [out]): its share of each member's games won, and its score, their mean, with a 95% interval; 0 where it fails. [most] plays the first of the seeds alone."""
     from . import grade as g
     from .benchpractice import references
     drawn, sha = g.seeds_of(seeds)
+    if most:
+        drawn = drawn | {"kits": drawn["kits"][:most]}
     task = drawn["task"]
     out.mkdir(parents=True, exist_ok=True)
     mine = g.Sandboxed("bot", bot, task, user=user, log_path=out / "bot.log") if bot.is_file() else g.Absent("bot", "no bot handed in")
@@ -210,13 +212,14 @@ def main(argv: list[str] | None = None) -> None:
         g.add_argument(f"--{name}", type=pathlib.Path, required=True)
     g.add_argument("--reference", type=pathlib.Path)
     g.add_argument("--runs", type=pathlib.Path)
+    g.add_argument("--most", type=int, default=0, help="the first of the seeds alone (a smoke run)")
     for name in ("record", "table"):
         sub.add_parser(name).add_argument("--dir", type=pathlib.Path, required=True)
     a = p.parse_args(argv)
     if a.cmd == "task":
         task_folder(a.source, a.size, a.games, a.field, a.out, a.image, len(json.loads(a.reference.read_text())) if a.reference else 0, a.told)
     elif a.cmd == "grade":
-        got = grade(a.bot, a.panel, a.seeds, a.out, a.reference, a.runs)
+        got = grade(a.bot, a.panel, a.seeds, a.out, a.reference, a.runs, most=a.most)
         print(json.dumps({k: got[k] for k in ("status", "score", "interval", "games", "against", "seconds")}))
     elif a.cmd == "watch":
         watch(a.mount, a.out)
