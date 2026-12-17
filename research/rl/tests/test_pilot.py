@@ -20,27 +20,28 @@ BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
 
 @pytest.mark.parametrize("task,size", SIZES.items())
 def test_a_session_s_folder_is_clan_wars_at_its_size(task, size, tmp_path):
-    # Given the same coins and total level a seat at every size
-    ((gold, levels),) = byok.BRACKETS[task]
-    assert (gold / size, levels / size) == (250_000, 150)
-    field = tmp_path / "field"
-    field.mkdir()
-    (field / "veteran1.py").write_text("CLANS = {}\nx = 41 // 20\n")
-    # When a session's folder is made with 1,000 games to simulate
-    out = tmp_path / "task"
-    pilot.task_folder(BENCH / "clan-wars", size, 1000, field, out, "academy-league:x")
-    # Then its text says the size, the budget in games and ticks and the side's coins and levels, and names no other task
-    text = (out / "instruction.md").read_text()
-    for said in (f"1,000 games of this size: {1000 * pilot.USUAL[size]:,} ticks", f"{gold:,} coins and a total level of {levels:,}", f"/app/bot.py {task}`"):
-        assert said in text
-    assert not re.search(r"clan-wars(?!-\d)", text)
-    # its image is the pilot's with the budget set, its starter's team is one the rules take, and every bot shares by the size
-    docker = (out / "environment" / "Dockerfile").read_text()
-    assert "FROM academy-league:x\n" in docker and f"ACADEMY_TICKS={1000 * pilot.USUAL[size]} ACADEMY_USUAL={pilot.USUAL[size]}" in docker
-    scope: dict = {}
-    exec((out / "environment" / "starter.py").read_text(), scope)
-    assert byok.refused(task, scope["Bot"]().team(gold, levels, size), gold, levels, size) is None
-    for f in (*(out / "tests" / "panel").glob("*.py"), *(out / "environment" / "practice" / "opponents").glob("*.py")):
+    # Given the field's bots kept out of the tree
+    kept = tmp_path / "field"
+    kept.mkdir()
+    (kept / "veteran1.py").write_text("CLANS = {}\nx = 41 // 20\n")
+    # When two sessions' folders are made, with 100 and with 10,000 games to simulate
+    few, many = tmp_path / "few", tmp_path / "many"
+    pilot.task_folder(BENCH / "clan-wars", size, 100, kept, few, "academy-league:x", 1)
+    pilot.task_folder(BENCH / "clan-wars", size, 10_000, kept, many, "academy-league:x", 1)
+    # Then their texts differ in the number of games and its ticks alone, and name no other task
+    usual = pilot.USUAL[size]
+    text = (few / "instruction.md").read_text()
+    assert f"may simulate 100 games: {100 * usual:,} ticks" in text and "the field's 6 (" in text
+    assert text.replace(f"may simulate 100 games: {100 * usual:,} ticks", f"may simulate 10,000 games: {10_000 * usual:,} ticks") == (many / "instruction.md").read_text()
+    assert set(re.findall(r"clan-wars[-\d]*", text)) == {task}
+    # its image is the pilot's with the budget set, the seeds deal every seat a kit, and every bot shares by the size
+    docker = (few / "environment" / "Dockerfile").read_text()
+    assert "FROM academy-league:x\n" in docker and f"ACADEMY_TICKS={100 * usual} ACADEMY_USUAL={usual}" in docker
+    seeds = json.loads((few / "environment" / "practice" / "seeds.json").read_text())
+    assert {len(k) for k in seeds["kits"]} == {2 * size}
+    assert json.loads((few / "tests" / "panel" / "panel.json").read_text()) == {"panel": ["baseline", "mage", "range", "melee"], "season": ["veteran1"]}
+    assert "SIDE" not in (few / "environment" / "starter.py").read_text().split('"""')[1].replace("made // SIDE", "")
+    for f in (*(few / "tests" / "panel").rglob("*.py"), *(few / "environment" / "practice" / "opponents").glob("*.py")):
         assert set(re.findall(r"// *(\d+)\b", f.read_text())) <= {str(size)}, f
 
 
@@ -62,9 +63,9 @@ for k in range(100):
 @kernel
 def test_the_kernel_counts_a_script_s_own_games_and_begins_none_past_the_budget(tmp_path):
     # Given a session with 20 games of 150 ticks to simulate, and a script of its own that plays four at a time without end
-    field = tmp_path / "field"
-    field.mkdir()
-    pilot.task_folder(BENCH / "clan-wars", 1, 20, field, tmp_path / "task", "academy-league:x")
+    kept = tmp_path / "field"
+    kept.mkdir()
+    pilot.task_folder(BENCH / "clan-wars", 1, 20, kept, tmp_path / "task", "academy-league:x")
     count = tmp_path / "meter.jsonl"
     r = subprocess.run([sys.executable, "-c", CAPPED, str(tmp_path / "task" / "environment" / "starter.py")], text=True, capture_output=True, cwd=CRATE.parent,
                        env=os.environ | {"ACADEMY_METER": str(count), "ACADEMY_TICKS": "3000", "ACADEMY_USUAL": "150"})
@@ -77,6 +78,8 @@ def test_the_kernel_counts_a_script_s_own_games_and_begins_none_past_the_budget(
     assert sum(x["games"] for x in lines) >= 4
     by = meter.minutes(lines)
     assert sum(m["own"]["ticks"] for m in by) == ticks
+    # and the seconds it was busy are the stretches it played, within the time it ran
+    assert 0 < sum(m["busy_s"] for m in by) <= max(x["t"] for x in lines) - min(x["from"] for x in lines) + 0.1
 
 
 @kernel
@@ -105,3 +108,12 @@ def test_a_round_s_logs_tell_each_side_what_it_saw_and_its_next_session_starts_f
     assert (app / "bot.py").read_bytes() == (tmp_path / "a" / "bot.py").read_bytes()
     text = (back / "instruction.md").read_text()
     assert "round 2 of 5" in text and "50 games' worth, 100,000 ticks" in text and "graded on private seeds" not in text
+
+
+def test_the_meter_tells_the_seconds_any_process_played():
+    # Given two processes that overlap for a second, a pause, and a third stretch over the minute's end
+    line = {"kind": "own", "games": 1, "ticks": 10, "cpu_s": 3}
+    lines = [line | {"from": 100.0, "t": 102.0}, line | {"from": 101.0, "t": 103.0}, line | {"from": 155.0, "t": 165.0}]
+    # Then a second two played in counts once, and each minute has its own share
+    assert meter.busy(lines) == 13
+    assert [m["busy_s"] for m in meter.minutes(lines, 100.0)] == [8.0, 5.0]

@@ -55,7 +55,7 @@ SLOTS = 4  # runs at once over every session's service (academy serve --slot-cou
 # trim), and the seconds the whole schedule takes on the service's 4 CPUs; the other tasks play the bot alone, quick already
 QUICK = {"duel-kits": (128, 32, 10), "duel-byok": (128, 32, 10), "bounty-hunter": (128, 16, 20), "wilderness": (64, 16, 20),
          "fist-of-guthix": (96, 16, 20), "clan-wars": (16, 4, 20), "castle-wars": (2, 1, 270), "stealing-creation": (2, 1, 240),
-         "fight-pit": (16, 4, 160), **dict.fromkeys(g.SIZES, (16, 4, 20))}
+         "fight-pit": (16, 4, 160), **dict.fromkeys(g.SIZES, (16, 16, 20))}
 CEILING = ("won every game against every member of the panel on every public seed: the rating is at the panel's ceiling, "
            "and the measurement is what still moves")
 
@@ -73,7 +73,7 @@ def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False,
     if left is not None:
         meter.begin(2 * more.get("seeds", 0) if op == "versus" else 1)
         more["left"] = left  # the service plays no more than these
-    path = os.environ.get("ACADEMY_PRACTICE", SOCKET)
+    path, asked = os.environ.get("ACADEMY_PRACTICE", SOCKET), time.time()
     body = pathlib.Path(bot_py).read_bytes()
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
@@ -91,7 +91,7 @@ def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False,
             else:
                 got = msg["result"]
                 if meter.on() and got.get("simulated"):  # played outside the container, on the session's budget
-                    meter.add("yardstick" if op == "yardstick" else "versus", *got["simulated"])
+                    meter.add("yardstick" if op == "yardstick" else "versus", *got["simulated"], asked + got.get("waited", 0), time.time())
                 return got
     raise SystemExit(f"academy {op}: the practice service hung up")
 
@@ -231,7 +231,8 @@ class Service:
         on [seeds], or [full], the grader's whole schedule; within the [left] games of the session's budget, where it has one."""
         trim = None if full or self.task not in QUICK else QUICK[self.task][:2]
         seeds_path = self.practice / "seeds.json"
-        most, members = g.n_seeds(g.seeds_of(seeds_path)[0]), len(json.loads((self.panel / "panel.json").read_text())["panel"]) + len(self.extra)
+        spec = json.loads((self.panel / "panel.json").read_text())
+        most, members = g.n_seeds(g.seeds_of(seeds_path)[0]), len(spec["panel"]) + len(spec.get("season", [])) + len(self.extra)
         if g.ARENAS[self.task].kind == "match":
             if seeds and not full:
                 trim = (2 * min(seeds, most),) * 2

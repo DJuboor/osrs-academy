@@ -3,9 +3,9 @@
 script of the session's own, and the practice service's games for it (yardstick, versus against the baseline).
 
 A game counts when it ends, its ticks always (a game's tick is one, however many play it). Where ACADEMY_METER names a
-file, every process adds to it about every two seconds, a JSON line each: the time, who played (`kind`: yardstick, versus,
-practice or own), the games, the ticks, the container's CPU seconds so far (its cgroup's), the command and the bot that
-stood at /app/bot.py (its sha256's first twelve). Where ACADEMY_TICKS gives the session's budget, no game begins once
+file, every process adds to it about every two seconds, a JSON line each: the stretch of time it played (`from` to `t`),
+who played (`kind`: yardstick, versus, practice or own), the games, the ticks, the container's CPU seconds so far (its
+cgroup's), the command and the bot that stood at /app/bot.py (its sha256's first twelve). Where ACADEMY_TICKS gives the session's budget, no game begins once
 it is spent, and none whose usual length (ACADEMY_USUAL) the rest is not worth."""
 from __future__ import annotations
 
@@ -22,7 +22,8 @@ BOT = pathlib.Path("/app/bot.py")
 OVER = 1.05  # a game under way is played out until this share of the budget, then stopped
 
 kind = "own"  # who plays in this process: the academy command's name once one runs
-_open: dict = {"pid": 0, "games": 0.0, "ticks": 0, "at": 0.0, "spent": 0, "read": 0}
+_open: dict = {"pid": 0, "games": 0.0, "ticks": 0, "from": 0.0, "last": 0.0, "spent": 0, "read": 0}
+IDLE = 1.0  # seconds without a step that end a stretch of play
 
 
 class Spent(RuntimeError):
@@ -75,21 +76,33 @@ def count(games: float, ticks: int, now: bool = False) -> None:
     two-hundredth of the budget; Spent where the games under way have gone past OVER of it."""
     o, t, most = _open, time.time(), budget()
     if o["pid"] != os.getpid():  # a fork's count is its own
-        o.update(pid=os.getpid(), games=0.0, ticks=0, at=t)
+        o.update(pid=os.getpid(), games=0.0, ticks=0, last=0.0)
+    if t - o["last"] > IDLE:  # a new stretch; the last one ended with its last step
+        _write()
+        o["from"] = t
     o["games"] += games
     o["ticks"] += ticks
-    if o["ticks"] and (now or t - o["at"] > EVERY or (most and o["ticks"] * 200 > most)):
-        add(kind, o["games"], o["ticks"])
-        o.update(games=0.0, ticks=0, at=t)
+    if ticks:
+        o["last"] = t
+    if now or t - o["from"] > EVERY or (most and o["ticks"] * 200 > most):
+        _write()
+        o["from"] = t
         if most and ticks and spent() > OVER * most:
             raise Spent(f"the session's budget of {most:,} simulated ticks is spent: the games under way are stopped (`academy clock`)")
 
 
-def add(who: str, games: float, ticks: int) -> None:
-    """A line of the meter's file."""
+def _write() -> None:
+    o = _open
+    if o["ticks"] or o["games"]:
+        add(kind, o["games"], o["ticks"], o["from"], o["last"])
+        o.update(games=0.0, ticks=0)
+
+
+def add(who: str, games: float, ticks: int, since: float, until: float) -> None:
+    """A line of the meter's file: what [who] played from [since] to [until]."""
     cpu = int(CPU.read_text().split()[1]) // 1_000_000 if CPU.is_file() else None
     bot = hashlib.sha256(BOT.read_bytes()).hexdigest()[:12] if BOT.is_file() else None
-    row = {"t": round(time.time(), 1), "kind": who, "games": round(games, 2), "ticks": ticks, "cpu_s": cpu, "bot": bot, "run": " ".join(sys.argv)[:160]}
+    row = {"t": round(until, 2), "from": round(since, 2), "kind": who, "games": round(games, 2), "ticks": ticks, "cpu_s": cpu, "bot": bot, "run": " ".join(sys.argv)[:160]}
     try:
         with open(os.environ["ACADEMY_METER"], "a") as f:
             f.write(json.dumps(row) + "\n")
@@ -117,12 +130,26 @@ def rows(path: pathlib.Path) -> list[dict]:
     return out
 
 
-def minutes(lines: list[dict]) -> list[dict]:
-    """The meter by the minute from its first line: each kind's games and ticks, and the CPU seconds by then."""
-    out: dict[int, dict] = {}
-    for r in sorted(lines, key=lambda r: r["t"]):
-        m = out.setdefault(int((r["t"] - min(x["t"] for x in lines)) // 60), {"cpu_s": 0})
-        k = m.setdefault(r["kind"], {"games": 0.0, "ticks": 0})
-        k["games"], k["ticks"] = round(k["games"] + r["games"], 2), k["ticks"] + r["ticks"]
-        m["cpu_s"] = max(m["cpu_s"], r["cpu_s"] or 0)
-    return [{"minute": i, **m} for i, m in out.items()]
+def busy(lines: list[dict], since: float = 0.0, until: float = float("inf")) -> float:
+    """The seconds from [since] to [until] in which any process played: the stretches' union."""
+    total, at = 0.0, since
+    for a, b in sorted((r["from"], r["t"]) for r in lines):
+        a, b = max(a, at), min(b, until)
+        if b > a:
+            total, at = total + b - a, b
+    return total
+
+
+def minutes(lines: list[dict], began: float | None = None) -> list[dict]:
+    """The meter by the minute from [began] (the session's start; its first line without it): each kind's games and ticks,
+    the seconds of it that any process played (busy_s) and the container's CPU seconds by its end."""
+    if not lines:
+        return []
+    t0 = began if began is not None else min(r["from"] for r in lines)
+    out = []
+    for i in range(int((max(r["t"] for r in lines) - t0) // 60) + 1):
+        a, b = t0 + 60 * i, t0 + 60 * (i + 1)
+        of = [r for r in lines if a <= r["t"] < b]
+        kinds = {k: {"games": round(sum(r["games"] for r in of if r["kind"] == k), 2), "ticks": sum(r["ticks"] for r in of if r["kind"] == k)} for k in sorted({r["kind"] for r in of})}
+        out.append({"minute": i, "busy_s": round(busy(lines, a, b), 1), "cpu_s": max((r["cpu_s"] or 0 for r in lines if r["t"] < b), default=0), **kinds})
+    return out

@@ -9,14 +9,13 @@ import pytest
 
 from rs_rl import byok
 from rs_rl import grade as g
-from rs_rl.botview import SIZES, load_bot
+from rs_rl.botview import load_bot
 from rs_rl.kernel import CRATE
 
 built = (CRATE / "target" / "release").exists() or shutil.which("cargo") is not None
 kernel = pytest.mark.skipif(not built, reason="rl/kernel is not built and cargo is not on the path")
 
 BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
-BOARD = [t for t in byok.BRACKETS if t not in SIZES]  # the board's tasks, each with a folder of its own
 TEXT = ("stats=75,1,99,90,1,52,1;sets=4151,1725,6568/1215;items=;food=385x19;combo=3144x4;pots=1,1,2,0,0,0;boosts=14,15;"
         "eagle=0;mystic=0;smite=1;ammo=0x0;runes=0;book=modern;quests=")
 
@@ -45,7 +44,7 @@ FIGHTER = ("stats=60,45,70,70,61,43,1;sets=4587,8850,10551,1079;items=;food=385x
            "mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=")  # total level 350
 
 
-@pytest.mark.parametrize("task", BOARD)
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
 def test_every_bracket_has_an_anchor_team_within_it(task):
     seats = g.ARENAS[task].team
     assert list(byok.BRACKETS[task]) == sorted(byok.BRACKETS[task]), "scarce to generous"
@@ -54,7 +53,7 @@ def test_every_bracket_has_an_anchor_team_within_it(task):
         assert len(team) == seats and byok.refused(task, team, gold, levels, seats) is None
 
 
-@pytest.mark.parametrize("task", BOARD)
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
 def test_a_tasks_instruction_states_its_brackets(task):
     words = " ".join((BENCH / task / "instruction.md").read_text().split())
     for gold, levels in byok.BRACKETS[task]:
@@ -129,7 +128,7 @@ def test_a_budget_takes_the_pieces_the_kit_table_wears_but_the_corrupt_longsword
     assert {i for i in worn if not byok.budgeted(i)} == {13923}
 
 
-@pytest.mark.parametrize("task", BOARD)
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
 def test_each_panel_members_team_is_one_its_brackets_take(task):
     # Given the task's panel bots and its starter, those that bring a team
     panel = BENCH / task / "tests" / "panel"

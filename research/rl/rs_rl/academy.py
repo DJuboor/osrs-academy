@@ -114,9 +114,16 @@ def yardstick(bot_py: str, task: str, full: bool = False, seeds: int | None = No
     interval), or each member on [seeds] seeds from both sides; [full] is the grader's whole schedule."""
     from . import grade as g
     from .benchpractice import ask
+    from .botview import SIZES
     out = ask("yardstick", bot_py, task, full=full, seeds=seeds or 0)
     if out["status"] != "ok":
         log.info("not rated: %s", out["status"])
+        return out
+    if task in SIZES:  # scored by its share of the games, every member weighing the same: no rating
+        for k in ("rating", "interval", "ceiling"):
+            out.pop(k, None)
+        share = out["measurement"]["score_share"]
+        log.info("won %.1f%% (%.1f-%.1f) of %d games against the hidden field on public seeds, a draw half", *(100 * x for x in share), out["games"])
         return out
     log.info("rated %.0f (%.0f-%.0f) against the hidden panel on %d public seeds, the baseline at 1000; measured %s",
              out["rating"], *out["interval"], out["seeds"], g.said(task, out["measurement"]))

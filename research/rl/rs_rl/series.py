@@ -372,12 +372,11 @@ def taken(job: pathlib.Path, side: pathlib.Path, alone: bool = False) -> str | N
     if r.get("agent_result") is None or (exc and exc.get("exception_type") != "AgentTimeoutError"):
         return " ".join(f"{exc.get('exception_type', 'no agent')}: {exc.get('exception_message', '')}".split())[:300]
     app = trial.parent / "artifacts" / "app"
-    if not app.is_dir():
+    if not app.is_dir() and not alone:
         return "its /app was not kept"
     if alone:
-        if not (app / "bot.py").is_file() or (app / "bot.py").is_symlink():
-            return "no bot.py was handed in"
-        shutil.copyfile(app / "bot.py", side / "bot.py")
+        if (app / "bot.py").is_file() and not (app / "bot.py").is_symlink():  # a session that hands in none is graded so
+            shutil.copyfile(app / "bot.py", side / "bot.py")
     else:
         shutil.rmtree(side / "app", ignore_errors=True)
         carry(app, side / "app")

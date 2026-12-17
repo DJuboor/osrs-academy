@@ -16,7 +16,8 @@ class Bot:
 - One `Bot()` a fight: keep whatever state you like on `self`. `team` is asked of a `Bot()` of its own
   before the fights: what it sets on `self` is not there in `step`.
 - `view.<entry>.<column>` (or `view["entry"]["column"]`) is a float, most of them scaled to 0-1; `view.tick` counts the
-  fight's ticks; `view.open(head)` lists the head's options open this tick (the mask).
+  fight's ticks; `view.open(head)` lists the head's options open this tick (the mask). Option 0
+  of any head is to do nothing, also where the mask shows it shut (the prayer head's while no prayer is on).
 - The action is a dict of head name to option (or a list, one integer a head in order). A closed option does nothing.
 - `academy describe <task>` prints every entry with its columns and every head with its options, in words. Where it
   says a head is `duel_macro`'s (the PvP tasks' attack, melee, mage, potion, food, karambwan and prayer),

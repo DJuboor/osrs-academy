@@ -38,8 +38,8 @@ TASKS = {"duel-kits": "duel_macro_mixed", "jad": "caves", "duel-byok": "duel_mac
          "wilderness": "wild", "castle-wars": "castlewars", "fist-of-guthix": "fog", "stealing-creation": "stealingcreation",
          "graardor": "boss_seat_hour", "zilyana": "boss_seat_hour", "corp": "boss_seat_hour", "zuk": "inferno",
          "kalphite-king": "boss_kalphiteking", "rise-of-the-six": "boss_six", "clan-wars": "clanwars"}
-# Clan Wars by the size of a side (2009's challenge menu: ClanWarSettings.SIZES), a task each: clan-wars' rules and view, one
-# bracket with the same coins and total level a seat at every size (byok.BRACKETS). They are no tasks of the board's.
+# Clan Wars by the size of a side (2009's challenge menu: ClanWarSettings.SIZES), a task each: clan-wars' rules and view, every
+# seat in a kit of the wall's four that the seed draws, so that only the number of characters changes. They are no tasks of the board's.
 SIZES = {f"clan-wars-{n}": n for n in (1, 5, 10, 20)}
 
 
@@ -97,7 +97,7 @@ class View:
         return self.entries[name]
 
     def open(self, head: str) -> list[int]:
-        """The options open on [head] this tick (0, nothing, is always among them)."""
+        """The options open on [head] this tick (the mask's; 0 is to do nothing, also where the mask shows it shut)."""
         return [int(k) for k in np.flatnonzero(self.mask[head])]
 
     def to_dict(self) -> dict[str, Any]:

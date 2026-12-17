@@ -164,19 +164,20 @@ if [ "$row" = pilot ]; then
   size=$1 row=$2 games=$3 repeat=$4 t=clan-wars-$1
   W=$L/pilot/$t-$games here=$L/pilot/$t-$games/${row//[^A-Za-z0-9._-]/_}-$repeat job=pilot-$t-$games-$stamp-$$
   field=$L/pilot/field private=$L/pilot/seeds/$t.json rc=0
-  [ -n "$(ls "$field"/*.py 2>/dev/null)" ] || { echo "no bots in $field: the field's, beside the task's own"; exit 1; }
-  mkdir -p "$here" "$L/pilot/seeds" "$L/pilot/kept" && chmod 700 "$L/pilot"
+  [ -n "$(ls "$field"/*.py 2>/dev/null)" ] && [ -f "$field/reference.json" ] || { echo "$field: the field's bots beside the task's own, and reference.json, its checkpoints"; exit 1; }
+  mkdir -p "$here" "$L/pilot/seeds" && chmod 700 "$L/pilot"
   printf '{"model": "%s", "size": %s, "games_told": %s, "repeat": %s, "commit": "%s"}\n' "$row" "$size" "$games" "$repeat" "$(cat COMMIT 2>/dev/null)" > "$here/cell.json"
-  (set -C; docker run --rm --network none "$bench" sh -c 'academy seeds "$0" --n 256 --out /tmp/s && cat /tmp/s' "$t" > "$private") 2>/dev/null || true  # drawn once
-  [ -s "$private" ] || { rm -f "$private"; echo "no private seeds for $t"; exit 1; }
+  if [ ! -s "$private" ]; then  # drawn once, whoever is first
+    docker run --rm --network none "$bench" sh -c 'academy seeds "$0" --n 256 --out /tmp/s && cat /tmp/s' "$t" > "$private.$$"
+    ln "$private.$$" "$private" 2>/dev/null || true; rm -f "$private.$$"
+  fi
   if [ ! -f "$here/done" ]; then
     rm -rf "$here/task" "$here/job" "$here/bots" "$here/cpu.jsonl" "$here/meter.jsonl" "$here/grade" "$here/record.json"
-    python3 -m rs_rl.pilot task --from "$B/clan-wars" --size "$size" --games "$games" --field "$field" --out "$here/task" --image "$bench"
+    python3 -m rs_rl.pilot task --from "$B/clan-wars" --size "$size" --games "$games" --field "$field" --reference "$field/reference.json" --out "$here/task" --image "$bench"
     mkdir -p "$here/task/environment/snapshot" && cp "$L/snapshot/knowledge.json" "$L/snapshot/wiki.db" "$here/task/environment/snapshot/"
     if [[ $row == bots:* ]]; then cp "${row#bots:}"/* "$here/task/solution/"; fi
-    echo '{}' > "$here/reference.json"
     agent_of "$row" session
-    mounts=$(practice_up "$t" "$job" "$here/task" "$here/reference.json") || { practice_down "$job" "$here"; exit 1; }
+    mounts=$(practice_up "$t" "$job" "$here/task" "$field/reference.json") || { practice_down "$job" "$here"; exit 1; }
     python3 -m rs_rl.pilot watch --mount "$P/$job" --out "$here" & watcher=$!
     harbor run -p "$here/task" "${run[@]}" -o "$here" --job-name job -y -q --mounts "$mounts" --disable-verification > "$here/harbor.log" 2>&1 || rc=$?
     docker logs "practice-$job" > "$here/practice.log" 2>&1 || true
@@ -186,10 +187,10 @@ if [ "$row" = pilot ]; then
     rm -rf "$here/task/environment/snapshot"
     touch "$here/done"
   fi
-  if [ ! -f "$here/grade/reward.json" ]; then
+  if [ ! -f "$here/grade/grade.json" ]; then
     mkdir -p "$here/grade"
-    docker run --rm --network none --cpus 4 --memory 8g -v "$here:/cell" -v "$here/task/tests/panel:/root/panel:ro" -v "$private:/root/seeds.json:ro" -v "$L/pilot/kept:/root/kept" \
-      "$practice" sh -c 'python -m rs_rl.pilot grade --dir /cell --panel /root/panel --seeds /root/seeds.json --kept /root/kept; rc=$?; chown -R "$0" /cell/grade; exit $rc' "$(id -u):$(id -g)" > "$here/grade.log" 2>&1 \
+    docker run --rm --network none --cpus 4 --memory 8g -v "$here:/cell" -v "$here/task/tests/panel:/root/panel:ro" -v "$private:/root/seeds.json:ro" -v "$field/reference.json:/root/reference.json:ro" -v "$R/rl-runs:/root/runs:ro" \
+      "$practice" sh -c 'python -m rs_rl.pilot grade --bot /cell/bot.py --panel /root/panel --seeds /root/seeds.json --out /cell/grade --reference /root/reference.json --runs /root/runs; rc=$?; chown -R "$0" /cell/grade; exit $rc' "$(id -u):$(id -g)" > "$here/grade.log" 2>&1 \
       || { tail -3 "$here/grade.log"; exit 1; }
   fi
   python3 -m rs_rl.pilot record --dir "$here"

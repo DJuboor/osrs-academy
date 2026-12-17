@@ -44,8 +44,6 @@ import pathlib
 import sys
 from typing import Any
 
-from .botview import SIZES
-
 # each task's brackets, scarce to generous: a side's cash stack and its total level
 BRACKETS: dict[str, tuple[tuple[int, int], ...]] = {
     "duel-byok": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
@@ -54,7 +52,6 @@ BRACKETS: dict[str, tuple[tuple[int, int], ...]] = {
     "fight-pit": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
     "fist-of-guthix": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
     "clan-wars": ((5_000_000, 3_000), (40_000_000, 6_000), (200_000_000, 10_000)),
-    **{t: ((250_000 * n, 150 * n),) for t, n in SIZES.items()},  # clan-wars' scarce bracket a seat, at every size
     "castle-wars": ((5_000_000, 3_500), (40_000_000, 6_500), (200_000_000, 10_000)),
     "stealing-creation": ((0, 6_000), (0, 10_000), (0, 16_000)),  # nothing is brought into its arena
 }
