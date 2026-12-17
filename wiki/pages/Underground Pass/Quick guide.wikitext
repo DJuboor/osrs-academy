@@ -2832,12 +2832,23 @@ The steps follow the player's actual state: each applies when its condition hold
       "target": {
         "npc": "npc/koftik",
         "name": "Koftik",
-        "x": 2011,
-        "y": 4710,
-        "z": 1
+        "x": 2489,
+        "y": 9717,
+        "z": 0
       },
       "action": {
         "option": "Talk-to"
+      },
+      "expect": {
+        "not": {
+          "area": [
+            2368,
+            9600,
+            2500,
+            9727,
+            0
+          ]
+        }
       }
     },
     {

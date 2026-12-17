@@ -92,6 +92,15 @@ class UndergroundPassTest {
     }
 
     @Test
+    fun koftik_waits_where_the_falling_temple_throws_the_player() {
+        val spawns = org.json.simple.parser.JSONParser().parse(java.io.FileReader(java.io.File(core.ServerConstants.CONFIG_PATH, "npc_spawns.json"))) as org.json.simple.JSONArray
+        val at = Regex("""\{(\d+),(\d+),(\d+)""").findAll(spawns.map { it as org.json.simple.JSONObject }.first { it["npc_id"] == "1209" }["loc_data"].toString())
+            .map { Location(it.groupValues[1].toInt(), it.groupValues[2].toInt(), it.groupValues[3].toInt()) }.toList()
+        val cavern = content.quest.undergroundpass.IbansLairListeners.EXIT_CAVERN
+        assertTrue(at.any { it.z == cavern.z && it.withinDistance(cavern, 3) }, "Koftik stands at $at")
+    }
+
+    @Test
     fun king_lathas_pays_five_points_the_runes_and_the_config_says_complete() {
         TestUtils.getMockPlayer("up-done").use { p ->
             stage(p, UndergroundPass.IBAN_DEAD)
