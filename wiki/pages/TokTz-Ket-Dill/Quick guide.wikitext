@@ -6,7 +6,7 @@ The steps follow the player's actual state: each applies when its condition hold
   "quest": "quest/toktz-ket-dill",
   "name": "TokTz-Ket-Dill",
   "members": true,
-  "drafted": "2026-11-11, written from the quest code as it was built; no account has walked it yet.",
+  "drafted": "written from the quest code",
   "source": "This world's TokTzKetDill, its dialogues (the RuneScape wiki transcript) and DillTunnels; the 2009 snapshot's walkthrough",
   "requirements": {
     "notes": "A level 100 boss and level 47 fire and lava monsters. Bring water runes and a staff, a bow or crossbow, a crushing melee weapon, food.",
@@ -60,14 +60,14 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Rune bolts",
         "id": 9144,
         "count": 100
-      },
-      {
-        "item": "Rune mace",
-        "id": 1432,
-        "note": "or any other crushing melee weapon"
       }
     ],
     "recommended": [
+      {
+        "item": "Rune mace",
+        "id": 1432,
+        "note": "for the TokTz-Ket-Dill alone, so leave it in the bank until then; any crushing melee weapon will do"
+      },
       {
         "item": "Lobster",
         "id": 379,
@@ -2251,8 +2251,89 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
+      "id": "fight-kit",
+      "text": "The main tunnel south of the mine is open again: go to the bank for a crushing melee weapon and food.",
+      "when": {
+        "stage": 57,
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Rune mace",
+                  "id": 1432
+                }
+              ]
+            },
+            {
+              "area": [
+                2048,
+                5632,
+                2111,
+                5695
+              ]
+            }
+          ]
+        }
+      },
+      "route": [
+        {
+          "text": "Go south through the main tunnel.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2508,
+            "y": 5191,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2500,
+                5192,
+                2520,
+                5216,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Rune pickaxe",
+          "id": 1275,
+          "consumed": false
+        },
+        {
+          "item": "Rune mace",
+          "id": 1432,
+          "consumed": false
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 10
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Rune mace",
+            "id": 1432
+          }
+        ]
+      }
+    },
+    {
       "id": "fight",
-      "text": "Go through the small cave north of the mine and answer Yes. Wield a rune pickaxe and hit the TokTz-Ket-Dill until its armour breaks (no prayers until then), then kill it with a crushing melee weapon.",
+      "text": "Go through the small cave in the north of the mine and answer Yes. Wield a rune pickaxe and hit the TokTz-Ket-Dill until its armour breaks (no prayers until then), then kill it with a crushing melee weapon.",
       "when": {
         "stage": 57
       },
@@ -2302,7 +2383,43 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 60
-      }
+      },
+      "route": [
+        {
+          "text": "Go back north through the main tunnel, from the collapse.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2509,
+            "y": 5181,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2500,
+                  5192,
+                  2520,
+                  5216,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2048,
+                  5632,
+                  2111,
+                  5695
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "finish",
@@ -2323,7 +2440,103 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 100
-      }
+      },
+      "route": [
+        {
+          "text": "Leave the lair by the tunnel you came in by.",
+          "target": {
+            "name": "Tunnel",
+            "x": 2090,
+            "y": 5647,
+            "z": 2,
+            "spawned": true
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2048,
+                5632,
+                2111,
+                5695
+              ]
+            }
+          }
+        },
+        {
+          "text": "Walk to the south end of the mine.",
+          "target": {
+            "name": "The mine's south end",
+            "x": 2510,
+            "y": 5196,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2048,
+                    5632,
+                    2111,
+                    5695
+                  ]
+                },
+                {
+                  "area": [
+                    2500,
+                    5202,
+                    2520,
+                    5216,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "text": "Go south through the main tunnel.",
+          "target": {
+            "name": "Cave entrance",
+            "x": 2508,
+            "y": 5191,
+            "z": 0,
+            "spawned": true
+          },
+          "action": {
+            "option": "Go-through"
+          },
+          "done": {
+            "not": {
+              "any": [
+                {
+                  "area": [
+                    2048,
+                    5632,
+                    2111,
+                    5695
+                  ]
+                },
+                {
+                  "area": [
+                    2500,
+                    5192,
+                    2520,
+                    5216,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "differences": "The TokTz-Ket-Dill fights in your own copy of the third tunnel's east end: the cache holds no separate lair. A death in the tunnels or the lair is safe."

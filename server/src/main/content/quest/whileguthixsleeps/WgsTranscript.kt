@@ -118,10 +118,14 @@ object WgsTranscript {
     /** Every message box of a section, in order. */
     fun boxes(key: String): List<String> = sections[key]?.filter { it.kind == 'B' && it.b.isNotEmpty() }?.map { it.b } ?: emptyList()
 
-    fun name(player: Player, text: String) = text
-        .replace("[player name]", player.username.replaceFirstChar { it.uppercase() })
-        .replace("[Player name]", player.username.replaceFirstChar { it.uppercase() })
-        .replace("Player,", player.username.replaceFirstChar { it.uppercase() } + ",")
+    private val NAMED = Regex("""\[[Pp]layer name]|\bPlayer(?=[,;!?.])""")
+    private val EITHER = Regex("""\[([A-Za-z']+)/([A-Za-z']+)]""")
+
+    /** The transcript's "Player," and "[he/she]" as this player's name and sex. */
+    fun name(player: Player, text: String): String {
+        val name = Regex.escapeReplacement(player.username.replaceFirstChar { it.uppercase() })
+        return text.replace(NAMED, name).replace(EITHER) { it.groupValues[if (player.isMale) 1 else 2] }
+    }
 
     fun expression(text: String): FacialExpression = when {
         text.split(" ").any { it.length >= 4 && it.any(Char::isLetter) && it == it.uppercase() } -> FacialExpression.ANGRY

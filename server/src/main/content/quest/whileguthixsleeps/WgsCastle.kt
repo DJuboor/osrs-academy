@@ -192,6 +192,12 @@ object WgsCatacombs {
         sendDialogue(p, "You find some elite black armour.")
     }
 
+    /** The southern wardrobe's robes of the Dark Squall: the pieces the player lacks. */
+    fun squallWardrobe(p: Player) {
+        val lacking = intArrayOf(W.SQUALL_HAT, W.SQUALL_TOP, W.SQUALL_BOTTOM).count { !inInventory(p, it) && !inEquipment(p, it) }
+        if (!noRoom(p, lacking)) WgsTalk.play(p, "$SQ/Searching the southern wardrobe in the Dark Squall inner base", W.SILIF_JAIL)
+    }
+
     fun keyRack(p: Player) {
         if (Q.stage(p) != Q.CATACOMBS || inInventory(p, W.CELL_KEY)) { sendMessage(p, "There's nothing here you need."); return }
         if (noRoom(p, 1)) return

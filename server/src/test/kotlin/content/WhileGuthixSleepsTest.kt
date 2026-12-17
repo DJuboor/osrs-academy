@@ -447,7 +447,8 @@ class WhileGuthixSleepsTest {
             click(p, W.KEY_RACK, "search", Location.create(3035, 10104, 1))
             click(p, 41278, "search", Location.create(3036, 10099, 1))
             assertEquals(0, Q.flag(p, "hq-food"), "a full pack leaves the desk as it was")
-            assertFalse(core.game.node.item.GroundItemManager.getItems().any { it.id == W.CELL_KEY }, "and drops no key")
+            WgsCatacombs.squallWardrobe(p)
+            assertFalse(core.game.node.item.GroundItemManager.getItems().any { it.id == W.CELL_KEY || it.id == W.SQUALL_TOP }, "and drops no key and no robes")
             p.inventory.clear()
             click(p, W.KEY_RACK, "search", Location.create(3035, 10104, 1))
             click(p, 41278, "search", Location.create(3036, 10099, 1))
@@ -510,6 +511,13 @@ class WhileGuthixSleepsTest {
             p.location = W.BESIDE_STONE
             WgsChasm.mysteriousStone(p)
             assertEquals(2, mine().size)
+        }
+    }
+
+    @Test
+    fun the_transcripts_stand_ins_are_the_players_name_and_sex() {
+        TestUtils.getMockPlayer("wgs-name").use { p ->
+            assertEquals("Who's this? Wgs-name! He's over there", WgsTranscript.name(p, "Who's this? Player! [He's/She's] over there"))
         }
     }
 

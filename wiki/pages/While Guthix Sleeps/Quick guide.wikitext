@@ -136,9 +136,9 @@ The steps follow the player's actual state: each applies when its condition hold
         "note": "only if none hangs in Lumbridge Swamp's dark hole yet"
       },
       {
-        "item": "Rune scimitar",
-        "id": 1333,
-        "note": "or any other melee weapon"
+        "item": "Abyssal whip",
+        "id": 4151,
+        "note": "or your best melee weapon: the fights are with level 138 to 454 opponents"
       },
       {
         "item": "Rune crossbow",
@@ -162,6 +162,11 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Super restore(4)",
         "id": 3024,
         "count": 4
+      },
+      {
+        "item": "Shark",
+        "id": 385,
+        "count": 10
       }
     ]
   },
@@ -3337,8 +3342,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "count": 10
         },
         {
-          "item": "Rune scimitar",
-          "id": 1333
+          "item": "Abyssal whip",
+          "id": 4151
         }
       ],
       "expect": {
@@ -3452,8 +3457,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "count": 8
         },
         {
-          "item": "Rune scimitar",
-          "id": 1333
+          "item": "Abyssal whip",
+          "id": 4151
         }
       ],
       "expect": {
@@ -3685,8 +3690,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "count": 8
         },
         {
-          "item": "Rune scimitar",
-          "id": 1333
+          "item": "Abyssal whip",
+          "id": 4151
         }
       ],
       "expect": {
@@ -3915,8 +3920,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "repeat": 6,
       "items": [
         {
-          "item": "Rune scimitar",
-          "id": 1333,
+          "item": "Abyssal whip",
+          "id": 4151,
           "worn": true,
           "consumed": false
         }
@@ -3965,8 +3970,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "repeat": 6,
       "items": [
         {
-          "item": "Rune scimitar",
-          "id": 1333,
+          "item": "Abyssal whip",
+          "id": 4151,
           "worn": true,
           "consumed": false
         }
@@ -4015,8 +4020,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "repeat": 6,
       "items": [
         {
-          "item": "Rune scimitar",
-          "id": 1333,
+          "item": "Abyssal whip",
+          "id": 4151,
           "worn": true,
           "consumed": false
         }
@@ -7511,8 +7516,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "id": 4702
         },
         {
-          "item": "Rune scimitar",
-          "id": 1333
+          "item": "Abyssal whip",
+          "id": 4151
         },
         {
           "item": "Rune crossbow",
@@ -7529,8 +7534,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "count": 4
         },
         {
-          "item": "Lobster",
-          "id": 379,
+          "item": "Shark",
+          "id": 385,
           "count": 10
         }
       ],
@@ -7559,7 +7564,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "chasm-kit",
-      "text": "Two fights wait in the temple below, so pack for them: the elite black armour or better, a melee and a ranged weapon, four super restores, ten lobsters and the lit sapphire lantern.",
+      "text": "Two fights wait in the temple below, so pack for them: the elite black armour or better, your best melee weapon and a ranged one, four super restores, ten sharks and the lit sapphire lantern.",
       "when": {
         "stage": 33,
         "attribute": {
@@ -7595,8 +7600,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "id": 4702
         },
         {
-          "item": "Rune scimitar",
-          "id": 1333
+          "item": "Abyssal whip",
+          "id": 4151
         },
         {
           "item": "Rune crossbow",
@@ -7613,8 +7618,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "count": 4
         },
         {
-          "item": "Lobster",
-          "id": 379,
+          "item": "Shark",
+          "id": 385,
           "count": 10
         }
       ],
@@ -7673,6 +7678,12 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Elite black platelegs",
           "id": 14490,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Abyssal whip",
+          "id": 4151,
           "worn": true,
           "consumed": false
         }
@@ -9232,7 +9243,7 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         "switch": {
-          "melee": "Rune scimitar",
+          "melee": "Abyssal whip",
           "range": "Rune crossbow"
         }
       },
@@ -9244,8 +9255,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "puzzle": "wgs-temple",
       "items": [
         {
-          "item": "Rune scimitar",
-          "id": 1333,
+          "item": "Abyssal whip",
+          "id": 4151,
           "consumed": false
         }
       ]
@@ -9336,7 +9347,10 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 39
-      }
+      },
+      "dialogue": [
+        "Do you really hope to follow in the footsteps of Zamorak?"
+      ]
     },
     {
       "id": "demons",
@@ -9392,7 +9406,7 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         "switch": {
-          "melee": "Rune scimitar",
+          "melee": "Abyssal whip",
           "range": "Rune crossbow"
         }
       },
@@ -9404,8 +9418,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "puzzle": "wgs-temple",
       "items": [
         {
-          "item": "Rune scimitar",
-          "id": 1333,
+          "item": "Abyssal whip",
+          "id": 4151,
           "consumed": false
         },
         {

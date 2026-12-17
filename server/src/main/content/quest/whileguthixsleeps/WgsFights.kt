@@ -182,7 +182,7 @@ object WgsFights {
         val foe = RegionManager.getLocalNPCs(player.location, 20).filter { ownedBy(it, player) && !DeathTask.isDead(it) && (it.id in W.BALANCE_ELEMENTAL || it is TormentedDemonNPC) }
             .minByOrNull { it.location.getDistance(player.location) } ?: return null
         val weapon = weapons[if (foe is TormentedDemonNPC && foe.properties.protectStyle == CombatStyle.MELEE) "range" else "melee"] ?: return null
-        val blow = mapOf("npc" to foe.name, "wield" to weapon, "switch" to true)
+        val blow = mapOf("npc" to foe.name, "x" to foe.location.x, "y" to foe.location.y, "wield" to weapon, "switch" to true)
         val form = W.BALANCE_ELEMENTAL.indexOf(foe.id)
         return if (form < 0) blow else blow + ("pray" to listOf("Protect from Missiles", "Protect from Melee", "Protect from Magic")[form])
     }

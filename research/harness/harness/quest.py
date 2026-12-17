@@ -23,7 +23,8 @@ TRAVEL_CALLS = 8  # travel_to is called again while it answers in_progress
 FULL_PACK = ("not enough space in your inventory", "enough inventory space", "free spaces", "inventory is too full")  # the game's words for a full pack
 DEATH_RELOADS = 3  # deaths at one step, each answered by loading the step's saved start, before the step fails
 FIGHT_ROUNDS = 12  # waits of up to 150 ticks each on one fight
-SWITCHES = 60  # blows in a fight of two styles
+SWITCHES = 240  # looks in a fight of two styles or of changing forms
+GLANCE = 2  # ticks between looks at an opponent whose form names the prayer: it may change at any blow
 SWING = 5  # ticks an attack is given to begin: the wait after it wakes to eat
 FOE_RADIUS = 8  # how far round the player an opponent the step brought out is looked for
 GAME_QUIET = 25  # looks, two ticks apart, with no control asked for before a game on a panel counts as over
@@ -222,16 +223,17 @@ class QuestRun:
             self.foods.sort(key=lambda f: f != food)  # the kind that was there is asked for first next time
         return True
 
-    def restock(self, plan: steps.Plan, step: dict[str, Any]) -> None:
+    def restock(self, plan: steps.Plan, step: dict[str, Any]) -> bool:
         """A step begun under half hitpoints with no food left to eat (it went to the bank to make room; Wanted!'s Flames
-        of Zamorak leave 3%): the food comes back out of the bank before the walk."""
+        of Zamorak leave 3%): the food comes back out of the bank before the walk. Whether it was needed."""
         st = self.s.status
         if st.get("hitpoints", 99) * 2 >= st.get("maxHitpoints", 1):
-            return
+            return False
         self.to_bank(plan, step)
         self.s.call("bank_withdraw", item="Lobster", amount=staging.FOOD)
         if self.eat():  # healed at the bank: as many again for the way
             self.s.call("bank_withdraw", item="Lobster", amount=staging.FOOD)
+        return True
 
     def talk(self, r: dict[str, Any], dialogue: list[str], step: dict[str, Any]) -> dict[str, Any]:
         """Through what the last call opened: continue lines, pick the step's scripted choice, answer a make menu,
@@ -476,10 +478,13 @@ class QuestRun:
             self.eat()
             if foe.get("pray") != praying:
                 praying = self.pray(foe["pray"]) if foe.get("pray") else None
-            if foe["wield"] != held and "error" not in self.s.call("inventory_option", item=foe["wield"], option="Wield"):
+            if foe["wield"] != held:  # an error says it is in hand already
+                self.s.call("inventory_option", item=foe["wield"], option="Wield")
                 held = foe["wield"]
-            self.s.call("interact", target=foe["npc"], option="Attack", maxTicks=SWING)
-            r = self.s.call("wait_event", kinds=["died", "dialogue"], maxTicks=SWING)
+            pause = GLANCE if foe.get("pray") else SWING
+            if not foe.get("pray") or "combat" not in (self.s.status.get("busy") or []):
+                self.s.call("interact", target=foe["npc"], option="Attack", maxTicks=pause, **{k: foe[k] for k in ("x", "y") if k in foe})
+            r = self.s.call("wait_event", kinds=["died", "dialogue"], maxTicks=pause)
             if isinstance(r.get("open"), dict):
                 self.talk(r, [], step)
 
@@ -591,7 +596,9 @@ class QuestRun:
         self.clear(plan, step)
         self.eat()
         self.wear(step)  # before any walk for food: a disguise is what keeps the guards off (the Black Knights' catacombs)
-        self.restock(plan, step)
+        if self.restock(plan, step):  # the step's own food may be among what came out: counted again, not fetched twice
+            now = self.helper().get("step") or {}
+            step = now if now.get("id") == step.get("id") else step
         banked = [i for i in step.get("items") or [] if i.get("status") == "bank"]
         if step.get("approximate"):  # no step names this state: what the guide's steps wait for may be in the bank
             banked += [i for i in (helper.get("requirements") or {}).get("items") or [] if i.get("status") == "bank"]
