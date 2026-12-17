@@ -192,12 +192,16 @@ object DuelMacro {
         "the opponent's levels, prayers and worn bonuses against this player's defence as it stands, and its max hit / 99 (magic: the barrage's on the " +
         "Ancient book, 0 on another; 2009scape's rolls without stance and set effects)", GEAR_COLS)
 
-    private val OBS get() = observation() + VENGE + CLICKS + GEAR
-    /** The macro rows a minigame's space builds on (Bounty): every entry but venge and clicks. */
+    internal val BUILD = Duel.Entry(BuildView.ENTRY, BuildView.COLUMNS.size, BuildView.DOC, BuildView.COLUMNS)
+
+    private val OBS get() = observation() + VENGE + CLICKS + GEAR + BUILD
+    /** The macro rows a minigame's space starts with ([observe0]); its own entries and [BUILD] follow. */
     internal fun observation(): List<Duel.Entry> = Duel.OBS + FIGHT + KIT
+    /** [entries] as a space's contract lists them. */
+    internal fun rows(entries: List<Duel.Entry>) = entries.map { linkedMapOf("name" to it.name, "shape" to listOf(it.n), "id_columns" to emptyList<Int>(), "partial" to true, "doc" to it.doc, "columns" to it.columns) }
 
     fun contract(step: Boolean = false): Map<String, Any?> = (if (step) STEP_HEADS else HEADS).let { heads -> linkedMapOf(
-        "observation" to OBS.map { linkedMapOf("name" to it.name, "shape" to listOf(it.n), "id_columns" to emptyList<Int>(), "partial" to true, "doc" to it.doc, "columns" to it.columns) },
+        "observation" to rows(OBS),
         "privileged" to listOf(linkedMapOf("name" to Duel.PRIVILEGED.name, "shape" to listOf(Duel.PRIVILEGED.n), "doc" to Duel.PRIVILEGED.doc)),
         "actions" to linkedMapOf("heads" to heads.map { (k, n) -> linkedMapOf("name" to k, "n" to n) },
             "dependencies" to DEPENDENCIES.mapValues { (_, opts) -> opts.entries.associate { (k, req) -> k.toString() to req.mapValues { (_, l) -> l.map { listOf(it.first, it.second) } } } },
@@ -563,10 +567,39 @@ object DuelMacro {
 
     // ---- what it sees ----
 
-    fun observe(p: Player, s: Duel.Side, e: Episodes.Episode, stepTicks: Int): Map<String, List<Double>> {
-        val base = Duel.observe(p, s, e, stepTicks)
-        return LinkedHashMap(base).apply { put("fight", fight(p, s)); put("kit", kit(p, s)); put("venge", venge(p))
-            put("clicks", listOf(if (s.clicks > 0) 1.0 / s.clicks else 0.0, s.carried.size / 8.0)); put("gear", gear(p, s)) }
+    /** The rows of [observation]: what a minigame's start with. */
+    internal fun observe0(p: Player, s: Duel.Side, e: Episodes.Episode, stepTicks: Int): LinkedHashMap<String, List<Double>> =
+        LinkedHashMap(Duel.observe(p, s, e, stepTicks)).apply { put(FIGHT.name, fight(p, s)); put(KIT.name, kit(p, s)) }
+
+    fun observe(p: Player, s: Duel.Side, e: Episodes.Episode, stepTicks: Int): Map<String, List<Double>> = observe0(p, s, e, stepTicks).apply {
+        put(VENGE.name, venge(p)); put(CLICKS.name, listOf(if (s.clicks > 0) 1.0 / s.clicks else 0.0, s.carried.size / 8.0)); put(GEAR.name, gear(p, s))
+        put(BUILD.name, build(p, s, Duel.partner(p)))
+    }
+
+    /** [p]'s build entry against [o], its focus (null: none in its view); [heal]: it can heal another player now. */
+    internal fun build(p: Player, s: Duel.Side, o: Player?, heal: Boolean = false): List<Double> {
+        val (most, freeze) = spells(p, s.build, s.arms)
+        return BuildView.of(p, styles(p, o, s.build, most), freeze, heal)
+    }
+    /** [p]'s own sets against [o] (null: 0 for each) with magic's max hit [most], the strongest spell's it could cast (null: none, and no magic). */
+    internal fun styles(p: Player, o: Player?, b: Duel.Build, most: Int?): List<Pair<Double, Int>> {
+        val none = 0.0 to 0
+        val sets = ownSets(p, o ?: return List(3) { none }, b)
+        return sets.take(2) + (most?.let { sets[2].first to it } ?: none)
+    }
+    /** The max hit of the strongest spell [p] could cast now in [b] (its set for magic, its book, its level, its runes; of the
+     *  mage head's options it has: [arms]), null for none, and whether one of them freezes. */
+    internal fun spells(p: Player, b: Duel.Build, arms: Boolean): Pair<Int?, Boolean> {
+        if (styleSet(b, 1) == null) return null to false
+        val open = (0..1).mapNotNull { Duel.payable(p, it) } +
+            if (arms) CASTS.flatMap { (book, ids) -> ids.mapNotNull { id -> (book.getSpell(id) as? CombatSpell)?.takeIf { Duel.payable(p, book, it) } } } else emptyList()
+        return open.maxOfOrNull { it.getMaximumImpact(p, p, BattleState(p, p)) } to open.any { it is content.skill.magic.IceSpells }
+    }
+    /** What teammate [o] in [b] can attack in ([PlayerBuilds.mate]): the sets it holds, magic with a spell it could cast; and whether it can freeze. */
+    internal fun mate(o: Player, b: Duel.Build): List<Double> {
+        val (most, freeze) = spells(o, b, false)
+        fun held(attack: Int) = loadout(b, attack)?.let { holds(o, it) } == true
+        return PlayerBuilds.mate(o, listOf(held(3), held(2), held(1) && most != null)) + Duel.b(freeze)
     }
 
     private fun gear(p: Player, s: Duel.Side): List<Double> {
@@ -574,18 +607,22 @@ object DuelMacro {
         fun heal(id: Int) = (Duel.HEALS[id] ?: 0) / 30.0
         val own = listOf(heal(b.food), if (b.combos > 0) heal(b.combo) else 0.0, (p.equipment[13]?.amount ?: 0) / 200.0) + (5..9).map { p.properties.bonuses[it] / 300.0 }
         val o = Duel.partner(p) ?: return own + listOf(0.0, 0.0)
-        val ob = o.properties.bonuses
-        fun level(sk: Int) = o.skills.getLevel(sk)
-        fun pray(sk: Int) = o.prayer.getSkillBonus(sk)
-        val them = when (platform.bots.minigames.Pvp.kit(o)) {
-            platform.bots.minigames.Pvp.Style.RANGED -> listOf(chance(attackRoll(level(Skills.RANGE), pray(Skills.RANGE), ob[4]), defenceRoll(p, 4)),
-                maxHit(level(Skills.RANGE), pray(Skills.RANGE), ob[14]) / 99.0)
-            platform.bots.minigames.Pvp.Style.MAGIC -> listOf(chance(attackRoll(level(Skills.MAGIC), pray(Skills.MAGIC), ob[3]), defenceRoll(p, 3)),
-                if (o.spellBookManager.spellBook == SpellBookManager.SpellBook.ANCIENT.interfaceId) 30.0 / 99 else 0.0)
-            else -> { val t = o.properties.attackStyle.bonusType.coerceIn(0, 2)
-                listOf(chance(attackRoll(level(Skills.ATTACK), pray(Skills.ATTACK), ob[t]), defenceRoll(p, t)), maxHit(level(Skills.STRENGTH), pray(Skills.STRENGTH), ob[11]) / 99.0) }
+        val (hit, most) = asWorn(o, p, platform.bots.minigames.Pvp.kit(o).ordinal, if (o.spellBookManager.spellBook == SpellBookManager.SpellBook.ANCIENT.interfaceId) 30 else 0)
+        return own + listOf(hit, most / 99.0)
+    }
+
+    /** The hit chance and max hit of a swing of [a]'s at [v] with what it wears now, in [style] (0 melee, in its attack style; 1
+     *  ranged; 2 magic, its max hit [spell]). */
+    internal fun asWorn(a: Player, v: Player, style: Int, spell: Int = 0): Pair<Double, Int> {
+        val ab = a.properties.bonuses
+        fun level(sk: Int) = a.skills.getLevel(sk)
+        fun pray(sk: Int) = a.prayer.getSkillBonus(sk)
+        return when (style) {
+            1 -> chance(attackRoll(level(Skills.RANGE), pray(Skills.RANGE), ab[4]), defenceRoll(v, 4)) to maxHit(level(Skills.RANGE), pray(Skills.RANGE), ab[14]).toInt()
+            2 -> chance(attackRoll(level(Skills.MAGIC), pray(Skills.MAGIC), ab[3]), defenceRoll(v, 3)) to spell
+            else -> { val t = a.properties.attackStyle.bonusType.coerceIn(0, 2)
+                chance(attackRoll(level(Skills.ATTACK), pray(Skills.ATTACK), ab[t]), defenceRoll(v, t)) to maxHit(level(Skills.STRENGTH), pray(Skills.STRENGTH), ab[11]).toInt() }
         }
-        return own + them
     }
 
     private fun venge(p: Player): List<Double> {
@@ -651,21 +688,21 @@ object DuelMacro {
         }
         return IntArray(15).also { a -> for (id in w.values) Duel.bonuses(id).forEachIndexed { i, v -> if (i < 15) a[i] += v } }
     }
-    /** Each own set's hit chance and max hit / 99 against [o] now: melee, ranged, magic. */
-    private fun ownSets(p: Player, o: Player, b: Duel.Build): List<Double> = (1..3).flatMap { attack ->
-        val set = loadout(b, if (attack == 1) 3 else if (attack == 2) 2 else 1) ?: return@flatMap listOf(0.0, 0.0)
+    /** Each own set's hit chance and max hit against [o] now: melee, ranged, magic (ice barrage's). */
+    private fun ownSets(p: Player, o: Player, b: Duel.Build): List<Pair<Double, Int>> = (1..3).map { attack ->
+        val set = loadout(b, if (attack == 1) 3 else if (attack == 2) 2 else 1) ?: return@map 0.0 to 0
         val bo = bonusesWith(p, set)
         when (attack) {
             1 -> { val type = (0..2).maxByOrNull { bo[it] }!!
-                listOf(chance(attackRoll(p.skills.getLevel(Skills.ATTACK), boost(b.boosts, Skills.ATTACK), bo[type]), defenceRoll(o, type)),
-                    maxHit(p.skills.getLevel(Skills.STRENGTH), boost(b.boosts, Skills.STRENGTH), bo[11]) / 99.0) }
+                chance(attackRoll(p.skills.getLevel(Skills.ATTACK), boost(b.boosts, Skills.ATTACK), bo[type]), defenceRoll(o, type)) to
+                    maxHit(p.skills.getLevel(Skills.STRENGTH), boost(b.boosts, Skills.STRENGTH), bo[11]).toInt() }
             2 -> { val pr = prayers(b, 2)
-                listOf(chance(attackRoll(p.skills.getLevel(Skills.RANGE), boost(pr, Skills.RANGE), bo[4]), defenceRoll(o, 4)),
-                    maxHit(p.skills.getLevel(Skills.RANGE), boost(pr, Skills.RANGE), bo[14]) / 99.0) }
+                chance(attackRoll(p.skills.getLevel(Skills.RANGE), boost(pr, Skills.RANGE), bo[4]), defenceRoll(o, 4)) to
+                    maxHit(p.skills.getLevel(Skills.RANGE), boost(pr, Skills.RANGE), bo[14]).toInt() }
             else -> { val pr = prayers(b, 1)
                 val spell = SpellBookManager.SpellBook.ANCIENT.getSpell(Duel.SPELLS[0]) as? CombatSpell
-                listOf(chance(attackRoll(p.skills.getLevel(Skills.MAGIC), boost(pr, Skills.MAGIC), bo[3]), defenceRoll(o, 3)),
-                    (spell?.getMaximumImpact(p, o, BattleState(p, o)) ?: 0) / 99.0) }
+                chance(attackRoll(p.skills.getLevel(Skills.MAGIC), boost(pr, Skills.MAGIC), bo[3]), defenceRoll(o, 3)) to
+                    (spell?.getMaximumImpact(p, o, BattleState(p, o)) ?: 0) }
         }
     }
 
@@ -696,7 +733,7 @@ object DuelMacro {
         val most = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).map { st(it) + floor(st(it) * 0.15).toInt() + 5 } +
             (st(Skills.RANGE) + floor(st(Skills.RANGE) * 0.1).toInt() + 4) + st(Skills.MAGIC)
         val dest = p.walkingQueue.queue.peekLast()?.let { cheb(p.location, it.x, it.y) } ?: 0
-        return fightLong + last + ownSets(p, o, s.build) + seen +
+        return fightLong + last + ownSets(p, o, s.build).flatMap { (hit, most) -> listOf(hit, most / 99.0) } + seen +
             listOf(Duel.pending(p).toDouble() / max(1, o.skills.maximumLifepoints), Duel.landing(p) / 8.0, immune(p) / 32.0, immune(o) / 32.0,
                 ((s.dealtTotal + 1.0) / (s.takenTotal + 1.0)).coerceIn(0.5, 2.0) / 2.0,
                 Duel.b(stepSwings(theirs, s).any { it.prayer == it.style }), Duel.b(stepSwings(mine, s).any { it.prayer == it.style }),

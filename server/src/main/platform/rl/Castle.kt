@@ -442,16 +442,18 @@ object Castle {
         "focus, its dx, dy / ${SPAN.toInt()} and dz / 3, its " +
         "distance / ${SPAN.toInt()} (1 on another floor), hitpoints fraction, protect from melee, missiles, magic on, its weapon's style (melee, " +
         "ranged, magic), attacking this player, carrying a standard, in its death, frozen, combat level / 126", CW_COLS)
+    private val MATE = PlayerBuilds.MATE + "can_freeze" + "can_heal_others"
+    internal val PLAYERS = PlayerBuilds.entry("castlewars", (0 until SLOTS).flatMap { k -> MATE.map { "p${k}_$it" } }, mates = true,
+        more = "can_freeze: a teammate could cast a freeze now (the spell, its level and runes); can_heal_others: it carries a bandage, which heals a teammate beside it. ")
     val HEADS = linkedMapOf("attack" to 4, "melee" to 6, "mage" to 3, "potion" to 7, "food" to 2, "karambwan" to 2, "prayer" to 5, "walk" to 19, "target" to 1 + SLOTS, "act" to 20)
-    private val OBS get() = DuelMacro.observation() + CW
+    private val OBS get() = DuelMacro.observation() + CW + PLAYERS + DuelMacro.BUILD
     val sizes: Pair<Int, Int> get() = (OBS.sumOf { it.n } + Duel.PRIVILEGED.n) to HEADS.values.sum()
     private val DIRS = listOf(0 to 2, 2 to 2, 2 to 0, 2 to -2, 0 to -2, -2 to -2, -2 to 0, -2 to 2)
 
     fun contract(): Map<String, Any?> {
         val macro = DuelMacro.contract()
-        @Suppress("UNCHECKED_CAST") val obs = (macro["observation"] as List<Map<String, Any?>>).filter { it["name"] != DuelMacro.VENGE.name && it["name"] != DuelMacro.CLICKS.name && it["name"] != DuelMacro.GEAR.name }
         return linkedMapOf(
-            "observation" to obs + linkedMapOf("name" to CW.name, "shape" to listOf(CW.n), "id_columns" to emptyList<Int>(), "partial" to true, "doc" to CW.doc, "columns" to CW.columns),
+            "observation" to DuelMacro.rows(OBS),
             "privileged" to macro["privileged"],
             "actions" to linkedMapOf("heads" to HEADS.map { (k, n) -> linkedMapOf("name" to k, "n" to n) },
                 "dependencies" to DuelMacro.DEPENDENCIES.filterKeys { it != "farcast" && it != "move" }.mapValues { (h, opts) -> opts.filterKeys { it < HEADS[h]!! }.entries.associate { (k, req) -> k.toString() to req.mapValues { (_, l) -> l.map { listOf(it.first, it.second) } } } },
@@ -999,13 +1001,20 @@ object Castle {
                 o.skills.lifepoints.toDouble() / max(1, o.skills.maximumLifepoints)) + Duel.PROTECT.map { b(o.prayer.get(it)) } + Duel.style(o) +
                 listOf(b(attacking(o, p)), b(CastleWarsGame.carrying(o) != null), b(dying(o)), b(Duel.frozen(o) > 0), o.properties.currentCombatLevel / 126.0)
         }
-        val obs = LinkedHashMap(DuelMacro.observe(p, ds, e, stepTicks) - DuelMacro.VENGE.name - DuelMacro.CLICKS.name - DuelMacro.GEAR.name)
+        val obs = DuelMacro.observe0(p, ds, e, stepTicks)
         if (!sees(p, f)) { // the focus out of this player's view: its opponent and fight entries and what it ate, drank and switched read as none
             obs[OPPONENT] = List(obs[OPPONENT]!!.size) { 0.0 }
             obs["fight"] = List(obs["fight"]!!.size) { 0.0 }
             obs["events"] = obs["events"]!!.mapIndexed { k, x -> if (k in 2..4) 0.0 else x }
         }
         obs[CW.name] = glob + slots
+        obs[PLAYERS.name] = (0 until SLOTS).flatMap { k ->
+            val j = near.getOrNull(k); val o = j?.let { g.players[it] }
+            if (o == null || !inGame(o)) List(MATE.size) { 0.0 }
+            else if (enemy(p, o)) PlayerBuilds.shown(o) + List(MATE.size - PlayerBuilds.SHOWN.size) { 0.0 }
+            else DuelMacro.mate(o, g.eps[j].build!!) + b(bandages(o) > 0)
+        }
+        obs[DuelMacro.BUILD.name] = DuelMacro.build(p, ds, f.takeIf { sees(p, it) }, heal = bandages(p) > 0)
         return linkedMapOf("obs" to obs, "mask" to masks(g, p, ds), "privileged" to Duel.privileged(p, ds))
     }
 

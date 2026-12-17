@@ -23,8 +23,8 @@ TASK = "duel_macro_mixed"
 
 
 def young(cols: list[str]) -> list[str]:
-    """A union's columns but R31's venge entry's, R33's clicks entry's and the gear entry's, which go after a minigame's (entity.NEWEST)."""
-    return [c for c in cols if not c.startswith(("venge_", "clicks_", "gear_"))]
+    """A union's columns but R31's venge entry's, R33's clicks entry's, the gear entry's and the build entry's, which go after a minigame's (entity.NEWEST)."""
+    return [c for c in cols if not c.startswith(("venge_", "clicks_", "gear_", "build_"))]
 
 
 def trainer(tmp_path, *more):

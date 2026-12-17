@@ -18,6 +18,7 @@
 
 use super::engine::it;
 use super::*;
+use crate::build::{MATE, SHOWN};
 use crate::path::{euclid, Ground};
 use std::sync::OnceLock;
 
@@ -40,8 +41,13 @@ pub const MASKS: usize = 69 + SLOTS;
 const GLOBAL: usize = 61 + ROLE_COLS;
 const SLOT: usize = 19;
 pub const COLS: usize = GLOBAL + SLOT * SLOTS;
-/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the castlewars entry, the privileged 21.
-pub const ROW: usize = MACRO + COLS + 21;
+/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the castlewars entry, player_builds, the
+/// build entry's 15, the privileged 21.
+pub const ROW: usize = MACRO + COLS + PLAYERS + super::TAIL;
+/// The player_builds entry, a slot's: a teammate's styles and levels, whether it can freeze, whether it carries a bandage;
+/// an enemy's styles as it shows them, the rest 0.
+const PLAYER: usize = MATE + 2;
+const PLAYERS: usize = PLAYER * SLOTS;
 const MACRO: usize = 467;
 const OPPONENT: (usize, usize) = (316, 377);
 const FIGHT: (usize, usize) = (384, 444);
@@ -787,6 +793,7 @@ pub(crate) fn death_pulse(f: &mut Fight, v: usize) -> bool {
     p.hp = p.fixed[HP];
     p.prayer_points = p.fixed[PRAY] as f64;
     (p.frozen, p.immune, p.poison) = (0, 0, 0);
+    p.screen = true;
     p.update_style(); // openDefaultTabs: WeaponInterface.open's updateStyle (a cast cut short by the death leaves no magic style)
     land(p, to);
     false
@@ -818,6 +825,8 @@ pub(crate) fn door_pulse(f: &mut Fight, k: usize, gen: u16) -> bool {
 /// CastleWarsClock's tick (the world's tick listeners, after its pulses and before its players): the game's clock, its
 /// end, the hats the arena takes off, the standards that lay two minutes; and a barrier's landing (forceMove's script).
 pub(crate) fn clock(f: &mut Fight) {
+    game_clock(f);
+    // the players' own ticks come after it: a barrier's pass that lands on the game's last tick stands over the way out
     let tick = f.tick;
     for i in 0..f.p.len() {
         let (to, at) = r(f).pass[i];
@@ -834,6 +843,9 @@ pub(crate) fn clock(f: &mut Fight) {
             rm(f).forced[i] = left;
         }
     }
+}
+
+fn game_clock(f: &mut Fight) {
     if !r(f).running {
         return;
     }
@@ -2415,8 +2427,11 @@ impl Fight {
             self.cw_masks(i, mask);
             return;
         }
+        self.derived();
         self.observe(i, step_ticks, &mut row[..super::ROW]);
-        row.copy_within(super::PRIV_AT..super::ROW, MACRO + COLS);
+        row.copy_within(super::BUILD_AT..super::ROW, MACRO + COLS + PLAYERS); // the build entry and the privileged block last
+        row[MACRO + COLS..MACRO + COLS + PLAYERS].fill(0.0);
+        row[MACRO + COLS + PLAYERS + crate::build::HEAL] = b(self.p[i].count(BANDAGES) > 0) as f32;
         let f = self.foe(i);
         // the walk's end as the engine measures it, its floor aside (a queue's last point from before a climb)
         let (me, last) = (self.at3(i), self.p[i].q_last().map(|s| real(s.x, s.y)));
@@ -2425,6 +2440,7 @@ impl Fight {
             row[OPPONENT.0..OPPONENT.1].fill(0.0);
             row[FIGHT.0..FIGHT.1].fill(0.0);
             row[EVENTS..EVENTS + 3].fill(0.0); // the opponent ate, drank, switched
+            row[MACRO + COLS + PLAYERS..][crate::build::STYLES].fill(0.0);
         }
         let (n, me, tick) = (self.p.len(), self.at3(i), self.tick);
         let t = team(i);
@@ -2498,6 +2514,15 @@ impl Fight {
                 b(o.frozen_ticks(tick) > 0), crate::bounty::combat_level(&o.fixed) as f64 / 126.0];
             for (k, x) in cols.iter().enumerate() {
                 c[k] = *x as f32;
+            }
+            let c = &mut row[MACRO + COLS + PLAYER * s..][..PLAYER];
+            if team(j) == t {
+                c[..MATE].copy_from_slice(&crate::build::mate(self.styles_of(j), &o.fixed));
+                (c[MATE], c[MATE + 1]) = (b(self.spells(j).1) as f32, b(o.count(BANDAGES) > 0) as f32);
+            } else {
+                for k in 0..SHOWN {
+                    c[k] = (o.shown >> k & 1) as f32;
+                }
             }
         }
         rm(self).shown[i] = shown;

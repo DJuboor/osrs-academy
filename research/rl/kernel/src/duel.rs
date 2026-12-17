@@ -62,9 +62,9 @@ pub fn legacy_masks(m: &[i8]) -> impl Iterator<Item = i8> + '_ {
 }
 /// Where each head's bits start in a step's masks.
 pub const HEAD_AT: [usize; 10] = [0, 6, 36, 52, 59, 61, 63, 68, 75, 80];
-/// A row's floats: self 316, opponent 61, events 7, fight 60, kit 23, venge 6 (R31), clicks 2 (R33), gear 10, then
-/// the privileged block's 21.
-pub const ROW: usize = 506;
+/// A row's floats: self 316, opponent 61, events 7, fight 60, kit 23, venge 6 (R31), clicks 2 (R33), gear 10, build 15,
+/// then the privileged block's 21.
+pub const ROW: usize = 521;
 /// Where the venge entry starts in a row (DuelMacro.VENGE), and its width: a minigame's row over the duel's leaves it out.
 pub const VENGE_AT: usize = 467;
 pub const VENGE_COLS: usize = 6;
@@ -75,8 +75,12 @@ pub const CLICKS_COLS: usize = 2;
 /// minigame's row leaves it out too.
 pub const GEAR_AT: usize = CLICKS_AT + CLICKS_COLS;
 pub const GEAR_COLS: usize = 10;
+/// The build entry (platform.rl.BuildView, crate::build), the last before the privileged block, in a minigame's row too.
+pub const BUILD_AT: usize = GEAR_AT + GEAR_COLS;
 /// Where the privileged block starts in a row.
-pub const PRIV_AT: usize = GEAR_AT + GEAR_COLS;
+pub const PRIV_AT: usize = BUILD_AT + crate::build::COLS;
+/// What a minigame's row takes from the duel's behind its own entries: the build entry and the privileged block.
+pub const TAIL: usize = ROW - BUILD_AT;
 /// A step's info floats: dealt, taken, success, died, left, food_left, protected, hit_off, frozen_me, frozen_opp, no_prayer, steps, reset,
 /// then a scripted side's draw: its role (-1: a side its acts play), competence and gear tier, then R31's step of
 /// Vengeance (the kernel's own, for its lessons' measures): casts, casts its own special hid, the opponent's specials at
@@ -489,6 +493,9 @@ impl Pt {
     }
 }
 
+/// The most steps a walking queue holds: past the longest path the search finds (a cost under 100).
+pub const QUEUE: usize = 128;
+
 /// What a loadout put on over what a side wears gives its attack (DuelMacro.bonusesWith): the attack bonus its roll
 /// uses, the strength bonus, and the defence the opponent rolls against it; `on` false where the build has no such set.
 #[derive(Clone, Copy, Debug, Default)]
@@ -585,7 +592,7 @@ pub struct Fighter {
     pub teleport: Option<(i32, i32)>,
     /// a teleport landed this tick (Properties.isTeleporting, cleared at the tick's end): a view lets go of it (crate::duel::sight)
     pub teleported: bool,
-    pub queue: [Pt; 64],
+    pub queue: [Pt; QUEUE],
     pub qhead: usize,
     pub qlen: usize,
     pub moving: bool,
@@ -597,6 +604,9 @@ pub struct Fighter {
     pub poison: u8,
     pub poison_at: i32,
     pub severity: i32,
+    /// the death screen is open on it (Player.finalizeDeath, a respawn's): its timers wait (TimerManager.processTimers) until a
+    /// walk click, its own swing or one at it closes the screen
+    pub screen: bool,
     pub restore: i32,
     pub spec_restore: i32,
     pub dead: bool,
@@ -680,6 +690,8 @@ pub struct Fighter {
     pub wstyle: u8,
     /// which of its build's items it wears, a bit an item
     pub witems: u16,
+    /// the styles what it wears shows another player (PlayerBuilds.shown), a bit a style: melee, ranged, magic
+    pub shown: u8,
     pub wcols: [f64; 5],
     pub sb: [SetBonus; 3],
     /// which loadouts it holds every piece of, which of SPECS it holds (derive, when `stale`)

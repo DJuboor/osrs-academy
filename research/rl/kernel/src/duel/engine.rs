@@ -48,12 +48,12 @@ impl Fighter {
         Fighter { build: b, fixed: [1; 7], dynamic: [1; 7], hp: 10, prayer_points: 1.0, spec_energy: 100, spec_on: false, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15],
             attack_speed: 4, style: 0, bonus_type: 2, prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, magic_delay: 0, running: false, victim: false, target: 0, foe: 0, watch_v: 0, chunk_seq: 0, index: 0,
             last_victim: false, combat_stop: -1, next_attack: -1, timeout: 0, cstyle: 0, spell: -1, current: 0, weak: 0, walk_gen: 0, walk_on: false, walk_to: (0, 0), walk_interact: None, walk_near: false,
-            walk_truncated: false, stall_at: None, stall: 0, chase_interact: None, chase_prev: None, chase_truncated: false, x: 0, y: 0, teleport: None, teleported: false, queue: [Pt::default(); 64], qhead: 0, qlen: 0,
-            moving: false, frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, restore: 0, spec_restore: 0, dead: false, last_hp: -1, last_max: -1, last_victim_hp: -1, ev_dealt: 0,
+            walk_truncated: false, stall_at: None, stall: 0, chase_interact: None, chase_prev: None, chase_truncated: false, x: 0, y: 0, teleport: None, teleported: false, queue: [Pt::default(); QUEUE], qhead: 0, qlen: 0,
+            moving: false, frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, screen: false, restore: 0, spec_restore: 0, dead: false, last_hp: -1, last_max: -1, last_victim_hp: -1, ev_dealt: 0,
             ev_taken: 0, food_start: 0, prayer_start: 0.0, doses_start: 0, dealt: 0, taken: 0, dealt_total: 0, taken_total: 0, opp_ate: 0, opp_drank: 0, opp_switched: 0, last_opp: (0, 0, 0),
             opp_food: 0, opp_combo: 0, opp_doses: 0, opp_swing: None, since: 0, last: 0, reattack: false, respec: false, respec2: false, froze_me: 0, froze_opp: 0, budget: 0, carried: None, swing: None, by_style: [None; 3], log: [Swing::default(); 16],
             nlog: 0, tally: [0; 8], incoming: [Swing::default(); INCOMING], nincoming: 0, hits: [0; 8], nhits: 0, seen: [0; 8], nseen: 0, steps: 0, ticks: 0, done: false, kit, loadout: None, skills: None, cols_at: 0, cols_for: 0,
-            lay: layout(0).clone(), cnt: [0; NCLASS], free: 28, pmask: 0, pdef: 0.0, pmag: 0.0, wdef: 0.0, worn: 0, wstyle: 0, witems: 0, wcols: [0.0; 5], sb: [SetBonus::default(); 3], has_loads: 0, has_specs: 0, stale: true,
+            lay: layout(0).clone(), cnt: [0; NCLASS], free: 28, pmask: 0, pdef: 0.0, pmag: 0.0, wdef: 0.0, worn: 0, wstyle: 0, witems: 0, shown: 0, wcols: [0.0; 5], sb: [SetBonus::default(); 3], has_loads: 0, has_specs: 0, stale: true,
             scripted: -1, bot: None, spec_attr: 0, quests: 0, run: false, run_energy: 100.0, energy_on: false, agility: 1, origin: None, fence: None, bars: None, scene: (i32::MIN / 4, i32::MIN / 4), rebuild: false, ran: false, ancient: false, xp: [0.0; 7], armour_set: -1,
             venged: false, venge_at: -1, venge_hid: -1, recoil: 40, ev_venge: [0; 4], bound: 0, bind_delay: 0, locked: 0, sol_until: 0, bleed: [(0, 0, 0, 0); 4], hot: (0, 0, 0),
             cboost: [0; 7], cdrain: [0; curses::NDRAINS], crenewed: [0; curses::NDRAINS], cursed_by: -1, tlv: [0; 3], clv: [0; 3] }
@@ -225,6 +225,12 @@ impl Fighter {
         self.wstyle = if w.n > 0 { it(w.id).kind.max(0) as u8 } else { 0 };
         self.worn = if w.n == 0 { 0 } else { (0..self.build.nsets).find(|&k| self.build.set(k).contains(&w.id)).map_or(0, |k| k + 1) as u8 };
         self.witems = (0..12).fold(0, |m, k| m | ((self.build.items[k] != 0 && self.wears(self.build.items[k])) as u16) << k);
+        // PlayerBuilds.shown: the weapon's style, and each a piece seen on it (no ring, no ammunition) attacks best in
+        self.shown = self.equip.iter().enumerate().filter(|(s, x)| x.n > 0 && !matches!(s, 3 | 12 | 13)).fold(1 << self.wstyle, |m, (_, x)| {
+            let o = &it(x.id).bonus;
+            let a = [o[0].max(o[1]).max(o[2]), o[4], o[3]];
+            m | (0..3).filter(|&k| a[k] > 0 && (0..3).all(|j| j == k || a[j] < a[k])).fold(0, |m, k| m | 1 << k)
+        });
         let mut wc = [0f64; 8];
         weapon_cols(if w.n > 0 { w.id } else { 0 }, ammo, &mut wc);
         self.wcols.copy_from_slice(&wc[3..]);
@@ -274,7 +280,7 @@ impl Fighter {
     // ---- the walking queue ----
 
     pub fn q_last(&self) -> Option<Step> {
-        if self.qlen == 0 { None } else { Some(self.queue[(self.qhead + self.qlen - 1) % 64].step()) }
+        if self.qlen == 0 { None } else { Some(self.queue[(self.qhead + self.qlen - 1) % QUEUE].step()) }
     }
     pub fn q_reset(&mut self) {
         self.qhead = 0;
@@ -286,7 +292,7 @@ impl Fighter {
             return None;
         }
         let s = self.queue[self.qhead].step();
-        self.qhead = (self.qhead + 1) % 64;
+        self.qhead = (self.qhead + 1) % QUEUE;
         self.qlen -= 1;
         Some(s)
     }
@@ -297,8 +303,8 @@ impl Fighter {
             dx -= dx.signum();
             dy -= dy.signum();
             let last = self.q_last().unwrap();
-            if self.qlen < 64 {
-                self.queue[(self.qhead + self.qlen) % 64] = Pt::of(Step { x: x - dx, y: y - dy, dir: true, dx: x - dx - last.x, dy: y - dy - last.y });
+            if self.qlen < QUEUE {
+                self.queue[(self.qhead + self.qlen) % QUEUE] = Pt::of(Step { x: x - dx, y: y - dy, dir: true, dx: x - dx - last.x, dy: y - dy - last.y });
                 self.qlen += 1;
             }
         }
@@ -1136,6 +1142,7 @@ impl Fight {
             }
             let speed = if magic { 5 } else { self.p[i].attack_speed };
             self.p[i].next_attack = self.tick + self.attack_delay(speed);
+            (self.p[i].screen, self.p[o].screen) = (false, false); // CombatPulse.setCombatFlags closes both players' windows
             if self.wild.is_some() {
                 crate::wild::flags(self, i); // CombatPulse.setCombatFlags: the skull, the victim's combat-time
             }
@@ -1238,7 +1245,7 @@ impl Fight {
                 self.p[i].worn_changed(true);
             }
         } else if left <= 0 {
-            self.p[i].recache(); // the listener's bonuses stay as they were; what the rows read of the quiver does not
+            self.p[i].worn_changed(false); // an emptied quiver's strength is gone with it
         }
         if clip_at(self.ground, self.p[o].x, self.p[o].y) & 0x200000 == 0 && it(weapon).drop_ammo {
             let rate = (5.0 * (1.0 + self.p[i].dynamic[RNG] as f64 * 0.01) * rate) as i32;
@@ -2285,6 +2292,7 @@ impl Fight {
                     if mag > 25.0 {
                         (x, y) = (p.x + ((x - p.x) as f64 / mag * 24.0).floor() as i32, p.y + ((y - p.y) as f64 / mag * 24.0).floor() as i32);
                     }
+                    p.screen = false;
                     // a new MovementPulse: the walk before it stops and the queue is cleared, then what it was doing
                     p.q_reset();
                     p.clear_pulse(tick);
@@ -2609,15 +2617,16 @@ impl Fight {
             p.spec_energy = (p.spec_energy + 10).min(100);
             p.spec_restore = 0;
         }
-        if p.frozen == 2 && p.frozen_at <= tick {
+        let due = !p.screen;
+        if due && p.frozen == 2 && p.frozen_at <= tick {
             p.frozen = 0;
             p.immune = 1;
             p.immune_at = 7;
-        } else if p.immune == 2 && p.immune_at <= tick {
+        } else if due && p.immune == 2 && p.immune_at <= tick {
             p.immune = 0;
         }
         let mut poisoned = 0;
-        if p.poison == 2 && p.poison_at <= tick {
+        if due && p.poison == 2 && p.poison_at <= tick {
             poisoned = (p.severity + 4) / 5;
             p.severity -= 1;
             if p.severity > 0 { p.poison_at = tick + 30 } else { p.poison = 0 }

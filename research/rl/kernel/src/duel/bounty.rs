@@ -37,8 +37,8 @@ pub const ENTRIES: [(i32, i32); 30] = [(19, 58), (24, 44), (29, 34), (36, 22), (
 /// Bounty.HEADS: attack, melee, mage, potion, food, karambwan, prayer, walk, bounty.
 pub const HEADS: [usize; 9] = [4, 6, 3, 7, 2, 2, 5, 12, 4];
 pub const MASKS: usize = 45;
-/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the bounty entry's 23, the privileged 21.
-pub const ROW: usize = 511;
+/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the bounty entry's 23, the build entry's 15, the privileged 21.
+pub const ROW: usize = 526;
 const MACRO: usize = 467;
 const COLS: usize = 23;
 pub const INFO: usize = 16;
@@ -524,7 +524,7 @@ impl Fight {
     /// Bounty.arrays: side i's row (duel_macro's, the bounty entry, the privileged block) and masks.
     pub fn bounty_observe(&mut self, i: usize, step_ticks: i32, row: &mut [f32], mask: &mut [i8]) {
         self.observe(i, step_ticks, &mut row[..super::ROW]);
-        row.copy_within(super::PRIV_AT..super::ROW, MACRO + COLS); // the privileged block after the bounty entry, duel_macro's venge and clicks entries left out
+        row.copy_within(super::BUILD_AT..super::ROW, MACRO + COLS); // the build entry and the privileged block after the bounty entry, duel_macro's venge, clicks and gear left out
         let o = 1 - i;
         let g = self.bh();
         let (me, them, near) = (at(self, i), at(self, o), self.nearest_portal(i));

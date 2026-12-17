@@ -34,8 +34,8 @@ pub const DISPENSERS: [(i32, i32); 8] = [(-37, 3), (37, 1), (-2, -34), (-2, 37),
 /// Fog.HEADS: attack, melee, mage, prayer, move, fog.
 pub const HEADS: [usize; 6] = [4, 6, 3, 5, 12, 8];
 pub const MASKS: usize = 38;
-/// Fog.OBS (self 20, opponent 13, game 20, events 4) and the privileged block's 4.
-pub const ROW: usize = 61;
+/// Fog.OBS (self 20, opponent 13, game 20, events 4, build 15) and the privileged block's 4.
+pub const ROW: usize = 76;
 pub const INFO: usize = 16;
 const OVERHEADS: [u8; 3] = [P_MAGIC, P_MISSILES, P_MELEE];
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
@@ -811,6 +811,12 @@ impl Fight {
             b(play && hunted && house_open(self, i)), me.0 as f64 / 48.0, me.1 as f64 / 48.0, distance(me) as f64 / 48.0,
             (house.0 - me.0) as f64 / 48.0, (house.1 - me.1) as f64 / 48.0, (disp.0 - me.0) as f64 / 48.0, (disp.1 - me.1) as f64 / 48.0]);
         v.extend(ev);
+        // the build entry: its styles against the opponent in view, magic by the game's own runes
+        let seen = !in_house(self, o);
+        let cast = |k: usize| p.lay.loads[0].is_some() && p.ancient && p.dynamic[MAG] >= data().spells[k].level && self.fog_casts(i, k) > 0;
+        let mut styles = if seen { self.own_sets(i, o) } else { [(0.0, 0); 3] };
+        styles[2] = match (0..2).find(|&k| cast(k)) { Some(k) if seen => (styles[2].0, data().spells[k].base), _ => (0.0, 0) };
+        v.extend(crate::build::block(&p.fixed, styles, cast(0), false).map(|x| x as f64));
         v.extend([p.hp as f64 / 1000.0, q.hp as f64 / 1000.0, (q.x - p.x) as f64 / 48.0, (q.y - p.y) as f64 / 48.0]);
         for (k, x) in v.iter().enumerate() {
             row[k] = *x as f32;

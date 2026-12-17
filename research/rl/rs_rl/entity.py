@@ -179,6 +179,10 @@ LAST = ("pvp_fog", "pvp_hunter", "pvp_wild", "pvp_pit", "pvp_xcastle", "pvp_xste
 # Entries added after the minigames' kinds joined (R31's venge entry, R33's clicks entry, 12-02's gear entry, duel_macro's):
 # their columns go after every other's, the minigames' too, in this order, so a union with those kinds also only grows at its end
 NEWEST = ("venge", "clicks", "gear")
+# Entries every space may end with, their columns after NEWEST's (FINAL's kinds' alone after them): the
+# player's own build (area columns), and what each player in view can do, whose slots are the same tokens as the task's
+# own list of them (PlayerBuilds: Clan Wars' clanmates are area columns, as in its own entry)
+BUILD, BUILDS = "build", "player_builds"
 # The heads a source names as the union does, its option k the union's k (R30's tile and set, R31's venge)
 SAME = ("tile", "set", "venge")
 
@@ -343,6 +347,18 @@ def _slots(space: dict, entry: str, pre: str) -> int:
     return next(k for k in range(len(cols) + 1) if f"{pre}{k}_present" not in cols)
 
 
+def _builds(space: dict) -> tuple[list[list[str]], list[str]]:
+    """player_builds' columns by actor slot, prefix stripped (none for a space without it; a focus token has none), and
+    the ones that are no actor's (Clan Wars' clanmates')."""
+    kind = kind_of(space)
+    if not any(e["name"] == BUILDS for e in space["observation"]):
+        return [], []
+    cols, pre = _cols(space, BUILDS), SLOTTED[kind][1] if kind in SLOTTED else "p"
+    entry = SLOTTED[kind][0] if kind in SLOTTED else "players"
+    slots = [[c[len(f"{pre}{k}_"):] for c in cols if c.startswith(f"{pre}{k}_")] for k in range(_slots(space, entry, pre))]
+    return ([[]] if kind in SLOTTED else []) + slots, cols[sum(len(s) for s in slots):]
+
+
 def _extra_entries(space: dict, known: set[str]) -> list[str]:
     """The observation entries after the ones a kind always maps (boss_seat_hour's hour, bank and risk), in order."""
     return [e["name"] for e in space["observation"] if e["name"] not in known]
@@ -353,15 +369,16 @@ BOSS_KNOWN = {"general", "self", "npcs", "events", "familiar"}
 
 def _area_cols(space: dict) -> list[str]:
     kind = kind_of(space)
+    own = [f"{BUILD}_{c}" for c in _builds(space)[1]] + [f"{BUILD}_{c}" for c in (_cols(space, BUILD) if any(e["name"] == BUILD for e in space["observation"]) else [])]
     if kind in MACRO_KINDS:
         pre = SLOTTED[kind][1] if kind in SLOTTED else None
         more = [f"{MINI[kind][0]}_{c}" for c in _cols(space, MINI[kind][0]) if not (pre and c.startswith(pre) and c[len(pre):len(pre) + 1].isdigit())] if kind in MINI else []  # the slots are actors
         newest = [f"{e}_{c}" for e in NEWEST if any(x["name"] == e for x in space["observation"]) for c in _cols(space, e)]
-        return [f"kit_{c}" for c in _cols(space, "kit")] + [f"fight_{c}" for c in _cols(space, "fight")] + [f"events_{ALIAS.get(c, c)}" for c in _cols(space, "events")] + more + newest
+        return [f"kit_{c}" for c in _cols(space, "kit")] + [f"fight_{c}" for c in _cols(space, "fight")] + [f"events_{ALIAS.get(c, c)}" for c in _cols(space, "events")] + more + newest + own
     if kind == "pvp_fog":
-        return [f"game_{c}" for c in _cols(space, "game")] + [f"events_{ALIAS.get(c, c)}" for c in _cols(space, "events")]
+        return [f"game_{c}" for c in _cols(space, "game")] + [f"events_{ALIAS.get(c, c)}" for c in _cols(space, "events")] + own
     if kind == "pvp_xsteal":
-        return [f"sc_{c}" for c in _cols(space, "sc")]
+        return [f"sc_{c}" for c in _cols(space, "sc")] + own
     if kind in ("pvm", "zuk"):
         return [f"{e}_{ALIAS.get(c, c)}" for e in _extra_entries(space, {"self", "npcs"}) for c in _cols(space, e)]
     fam = [f"familiar_{c}" for c in _cols(space, "familiar")] if any(e["name"] == "familiar" for e in space["observation"]) else []
@@ -380,7 +397,7 @@ class Entity:
         final = [sp for sp in spaces.values() if kind_of(sp) in FINAL]
         rest = [sp for sp in spaces.values() if kind_of(sp) not in FINAL]
         early = [sp for sp in rest if kind_of(sp) not in last]
-        newest = tuple(f"{e}_" for e in NEWEST)
+        newest, own = tuple(f"{e}_" for e in NEWEST), f"{BUILD}_"
         for group, late_too in ((early, False), ([sp for sp in rest if kind_of(sp) in last], True)):
             for sp in group:
                 for c in _cols(sp, "self"):
@@ -389,11 +406,15 @@ class Entity:
                         self.cols["self"].append(c)
                 for slot in _actor_cols(sp):
                     self.cols["actor"] += [c for c in slot if c not in self.cols["actor"]]
-                self.cols["area"] += [c for c in _area_cols(sp) if c not in self.cols["area"] and not c.startswith(newest) and (late_too or not c.startswith(tuple(f"{e}_" for e in LATE)))]
+                self.cols["area"] += [c for c in _area_cols(sp) if c not in self.cols["area"] and not c.startswith((*newest, own)) and (late_too or not c.startswith(tuple(f"{e}_" for e in LATE)))]
             if not late_too:
                 for sp in group:
-                    self.cols["area"] += [c for c in _area_cols(sp) if c not in self.cols["area"] and not c.startswith(newest)]
+                    self.cols["area"] += [c for c in _area_cols(sp) if c not in self.cols["area"] and not c.startswith((*newest, own))]
         for sp in rest:
+            self.cols["area"] += [c for c in _area_cols(sp) if c not in self.cols["area"] and not c.startswith(own)]
+        for sp in rest:  # the builds, after NEWEST's
+            for slot in _builds(sp)[0]:
+                self.cols["actor"] += [c for c in slot if c not in self.cols["actor"]]
             self.cols["area"] += [c for c in _area_cols(sp) if c not in self.cols["area"]]
         for sp in final:
             self.cols["self"] += [c for c in dict.fromkeys(ALIAS.get(c, c) for c in _cols(sp, "self")) if c not in self.cols["self"]]
@@ -441,6 +462,9 @@ class Source:
         self.self_dst, self.self_src = np.array([ent.cols["self"].index(ALIAS.get(c, c)) for c in sc]), np.arange(len(sc))
         self.actor_map = [(np.array([ent.cols["actor"].index(c) for c in slot]), np.arange(len(slot))) for slot in _actor_cols(space)]
         self.actors = max(BASE, len(self.actor_map))  # its rows' actor tokens (layout)
+        slots, self.mates = _builds(space)  # player_builds: each actor's columns there, then the ones that are no actor's
+        at = np.cumsum([0] + [len(s) for s in slots])
+        self.build_map = [(k, np.array([ent.cols["actor"].index(c) for c in s]), slice(at[k], at[k + 1])) for k, s in enumerate(slots) if s]
         if self.kind in SLOTTED:  # where its entry's slots start
             entry, pre = SLOTTED[self.kind]
             self.slots_at = next(i for i, c in enumerate(_cols(space, entry)) if c.startswith(f"{pre}0_"))
@@ -490,13 +514,13 @@ class Source:
                 for k, (dst, src) in enumerate(self.actor_map[1:]):
                     actor[:, 1 + k, dst] = slots[:, k, src]
                 mini = [obs[entry][:, :glob], obs[entry][:, end:]]
-            area = np.concatenate([obs["game"], obs["events"]] if self.kind == "pvp_fog" else [obs["kit"], obs["fight"], obs["events"]] + mini
-                                  + [obs[e] for e in NEWEST if e in self.entries], 1)
+            area = np.concatenate([obs["game"], obs["events"]] + self.own(obs) if self.kind == "pvp_fog" else [obs["kit"], obs["fight"], obs["events"]] + mini
+                                  + [obs[e] for e in NEWEST if e in self.entries] + self.own(obs), 1)
         elif self.kind == "pvp_xsteal":  # the slots to actors 0.. (each its own present column), the arena to the area
             slots = obs["players"].reshape(n, len(self.actor_map), -1)
             for k, (dst, src) in enumerate(self.actor_map):
                 actor[:, k, dst] = slots[:, k, src]
-            area = obs["sc"]
+            area = np.concatenate([obs["sc"]] + self.own(obs), 1)
         elif self.kind in ("pvm", "zuk"):
             npcs = obs["npcs"].reshape(n, PVM_SLOTS if self.kind == "pvm" else ZUK_SLOTS, self.npc_width)
             for k, (dst, src) in enumerate(self.actor_map):  # the Inferno's first eight slots
@@ -511,6 +535,8 @@ class Source:
             actor[:, 0, 0] = 1.0  # the boss's token stays (its respawn clock), dead or not
             more = [obs[e] for e in _extra_entries(self.space, BOSS_KNOWN)]
             area = np.concatenate([obs["general"], obs["events"]] + ([obs["familiar"]] if self.familiar else []) + more, 1)
+        for k, dst, cols in self.build_map:
+            actor[:, k, dst] = obs[BUILDS][:, cols]
         out["area"][:, self.area_dst] = area
         out["actor"] = actor
         present[:, 1:1 + na] = actor[:, :, 0] > 0
@@ -534,6 +560,10 @@ class Source:
         present[:, -2:] = True
         out["present"] = present
         return out
+
+    def own(self, obs: dict[str, np.ndarray]) -> list[np.ndarray]:
+        """The area's last parts where the space has them (_area_cols' order): player_builds' columns that are no actor's, build."""
+        return ([obs[BUILDS][:, -len(self.mates):]] if self.mates else []) + ([obs[BUILD]] if BUILD in self.entries else [])
 
     def melee(self, obs: dict[str, np.ndarray]) -> np.ndarray:
         """pvm_survival rows in the melee kit (the Corporeal Beast's lair); the others hold the crossbow."""
