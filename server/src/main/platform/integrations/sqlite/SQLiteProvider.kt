@@ -15,6 +15,9 @@ import java.util.concurrent.locks.ReentrantLock
 class SQLiteProvider (private val path: String, private val expectedTables: HashMap<String,String>? = null) {
     private var connection: Connection? = null
     private var connectionRefs = 0
+    /** Connections opened so far: each costs milliseconds, so a loop of reads shares one (a [run] inside a [run]). */
+    var opened = 0
+        private set
     /** academy: how long [run] waits for the database before failing the call (tests shorten it). */
     var lockWaitMs = 10000L
     private var dbRunLock = ReentrantLock()
@@ -92,6 +95,7 @@ class SQLiteProvider (private val path: String, private val expectedTables: Hash
             // every other world's reads (a game-thread call among them) for up to half a second
             ds.setJournalMode("WAL")
             connection = ds.connection
+            opened++
         }
         return connection!!
     }

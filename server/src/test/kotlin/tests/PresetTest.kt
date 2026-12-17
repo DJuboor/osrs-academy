@@ -81,7 +81,7 @@ class PresetTest {
                 val dagger = content.skill.smithing.Bars.BRONZE_DAGGER
                 player.pulseManager.run(content.skill.smithing.SmithingPulse(player, core.game.node.item.Item(dagger.product, 3), dagger, 3))
                 TestUtils.advanceTicks(ticks, false)
-                assertEquals(3, player.inventory.getAmount(dagger.product), "three daggers on $preset in $ticks ticks")
+                assertEquals(3, platform.scaling.Batching.held(player, dagger.product), "three daggers, a batch's extras noted, on $preset in $ticks ticks")
                 assertEquals(0, player.inventory.getAmount(org.rs09.consts.Items.BRONZE_BAR_2349))
             }
         }

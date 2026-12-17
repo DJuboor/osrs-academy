@@ -275,10 +275,11 @@ public class RegionChunk {
 	 */
 	public void add(GroundItem item) {
 		getItems().add(item);
+		// academy: the dropper is told here even of a drop public from the start (a Daemonheim floor's): the chunk's update leaves him out
+		if (item.getDropper() != null) {
+			PacketRepository.send(ConstructGroundItem.class, new BuildItemContext(item.getDropper(), item));
+		}
 		if (item.isPrivate()) {
-			if (item.getDropper() != null) {
-				PacketRepository.send(ConstructGroundItem.class, new BuildItemContext(item.getDropper(), item));
-			}
 			return;
 		}
 		flag(new ItemUpdateFlag(item, ItemUpdateFlag.CONSTRUCT_TYPE));

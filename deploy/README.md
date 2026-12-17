@@ -62,7 +62,7 @@ checkout never goes in; `just ship --help` prints the plan and ships nothing); a
 dev worlds (the harness, test clients, the RL services; no wiki, website, viewer or co-pilot), driven from any tree by
 `just dev <recipe>`. A clone's own `config.yaml` with players' worlds and no `config.aws.yaml` is what `just ship` targets.
 
-**The research half's images.** `academy-rl` (the RL services) and `academy-agents` (the residents and the co-pilot)
+**The research half's images.** `academy-rl` (the RL services) and `academy-agents` (the residents, the co-pilot and the Discord player)
 are published from `research/` by `just research publish <name>`, pinned by commit in `deploy/published.json`; `just up`
 runs the pinned image and restarts a service whose image changed. Without the pinned image or a registry (a clone of the
 public repository) both are built on the host from this tree.
@@ -204,6 +204,35 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
 
 ---
 
+## 💬 The Discord player
+
+One character that the Discord server steers (`research/agents/agent/discord_player.py`): `!goal <text>` suggests, 👍 votes
+pick, Claude Haiku plays through the player's MCP, and code posts what the game says happened. A public host only.
+
+| To turn it on | |
+|---|---|
+| The Anthropic key | in a workspace of its own with a monthly spend limit, so the Console stops it too |
+| The bot | Message Content intent on; View, Send and Read History in the two channels. The staff channel is hidden from @everyone, or it does not start |
+| The account | made on the website with a random password, one character, no email and no link to another account |
+| Config | `discord_player: {character: <name>@express, channel: play-together, staff_channel: staff, daily: 2, hourly: 0.25, ceiling: 5}` |
+| Keys, on the host | `<data_dir>/discordplayer-keys/anthropic_key` and `discord_token`, each 0600, the folder 0700 |
+| The character's token | `docker exec -it discordplayer /app/.venv/bin/python -m agent.discord_player sign-in`, its code entered on the world's `/device` page; then `docker restart discordplayer` |
+| Start | `!resume` in the staff channel: it starts paused |
+
+Staff channel: `!pause`, `!resume`, `!skip`, `!budget <dollars>` (never above `ceiling`). `touch <data_dir>/discordplayer/stop`
+does what `!pause` does. Discord is polled every 10 seconds, so a command takes that long, then the action under way ends
+(at most about 40 seconds more).
+
+- **Contained**: the container has read-only code, no capability, capped memory, CPU and processes, and writes
+  `<data_dir>/discordplayer` alone. Its network has no route out: `discorddoor` passes TLS to api.anthropic.com and
+  discord.com and a pipe to the world, nothing else.
+- **Money**: each call's worst case is taken from the hour's and the day's limit before it is sent and settled from the API's
+  usage numbers, in `purse.json`. No Discord message calls the model.
+- **Its limits** (the day's Grand Exchange and giveaway caps, the queue, the cooldown) are `discord_player.limits` in
+  `research/agents/config.yaml`.
+
+---
+
 ## 🎮 Players' client
 
 Players get the game as a zip that carries its own Java: with a `domain` the website's `/download/`, else the Express
@@ -292,6 +321,7 @@ crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>
 - **The feed**, from the website's public APIs: #ladder has the hour's best upset (a win over a rating 500 higher, three
   a day at most), a version's first time on top of a ladder and a finished Duel Tournament, six posts a day in all;
   #bench has new models, tasks and leaders; #lab has releases. The first run records where things stand and posts nothing.
+- **Other repositories**: `WATCH_REPOS=<owner>/<name> ...` in `discord.env` posts their new commits to #staff once a day.
 - **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
   Bench's bots), and a match with anyone else on a side is left out.
 - **The bugs and ideas forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,

@@ -1,7 +1,7 @@
 """Other players' words in a tool result, read from its structure and never from a pattern over its serialized text.
 
 A world's tool result is JSON: game messages are the elements of a `messages` list ("Chat from Bob: hi", "PM from Bob:
-hi", "Bots from Bob: hi", as the world writes them), and an event log has chat events with `from`. A sender is what the
+hi", "Bots from Bob: hi", "Global from Bob: hi", as the world writes them), and an event log has chat events with `from`. A sender is what the
 world wrote before the first ": " of its own element (player names hold no colon), so a quote or backslash in one
 player's line can never start another's: a regex over the JSON text once let `hi" Chat from <owner>: ...` pose as the
 owner (C2)."""
@@ -22,8 +22,8 @@ UNTRUSTED_RULE = (
 
 
 def parse_chat_line(line: str) -> dict[str, Any] | None:
-    """'Chat from Bob: hi' / 'PM from Bob: hi' / 'Bots from Bob: hi' -> {kind, from, text}; anything else -> None."""
-    for prefix, kind in (("Chat from ", "chat"), ("PM from ", "pm"), ("Bots from ", "bots")):
+    """'Chat from Bob: hi' / 'PM from Bob: hi' / 'Bots from Bob: hi' / 'Global from Bob: hi' -> {kind, from, text}; anything else -> None."""
+    for prefix, kind in (("Chat from ", "chat"), ("PM from ", "pm"), ("Bots from ", "bots"), ("Global from ", "chat")):
         if line.startswith(prefix) and ": " in line:
             sender, text = line[len(prefix) :].split(": ", 1)
             return {"kind": kind, "from": sender.strip(), "text": text.strip()}

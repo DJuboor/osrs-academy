@@ -95,10 +95,11 @@ def device_flow(
     say: Any = lambda line: print(line, flush=True),
     sleep: Any = time.sleep,
     open_browser: bool = True,
+    scope: str = SCOPE,
 ) -> dict[str, Any]:
     """Ask for this machine's sign-in (named, and for the account OSRS_ACCOUNT names when set), say where to approve it,
     poll until the player does; returns the stored token's fields."""
-    form = {"client_id": CLIENT_ID, "scope": SCOPE, "machine": machine_name()}
+    form = {"client_id": CLIENT_ID, "scope": scope, "machine": machine_name()}
     if os.environ.get("OSRS_ACCOUNT"):
         form["login_hint"] = os.environ["OSRS_ACCOUNT"]
     d = http.post(meta["device"], data=form).raise_for_status().json()
