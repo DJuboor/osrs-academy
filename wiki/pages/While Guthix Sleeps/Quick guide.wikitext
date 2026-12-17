@@ -130,6 +130,14 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Black platelegs",
         "id": 1077
       }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 40,
+        "food": true
+      }
     ]
   },
   "steps": [
@@ -2574,7 +2582,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "lunar-book",
-      "text": "Only NPC Contact reaches Cyrisus: pray at the astral altar on Lunar Isle for the Lunar spellbook.",
+      "text": "Only NPC Contact reaches Cyrisus. Pack an astral rune, a cosmic rune and two air runes first (Lunar Isle's bankers serve only who carries a seal of passage), then pray at the astral altar on Lunar Isle for the Lunar spellbook.",
       "when": {
         "stage": 21,
         "attribute": {
@@ -2600,7 +2608,24 @@ The steps follow the player's actual state: each applies when its condition hold
         "varbit": {
           "357": 2
         }
-      }
+      },
+      "items": [
+        {
+          "item": "Astral rune",
+          "id": 9075,
+          "count": 1
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564,
+          "count": 1
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 2
+        }
+      ]
     },
     {
       "id": "recruit-cyrisus",
@@ -3146,8 +3171,165 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
+      "id": "fortress-clear",
+      "text": "Nothing from the search so far is needed in the Black Knights' Fortress: bank what you carry, but keep what you wear and your runes.",
+      "when": {
+        "stage": 28,
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Movario's notes (volume 1)",
+                "id": 14464
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Charcoal",
+                "id": 973
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Rune chainbody",
+                "id": 1113
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Rune platelegs",
+                "id": 1079
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Coins",
+                "id": 995
+              }
+            ]
+          }
+        ],
+        "not": {
+          "any": [
+            {
+              "area": [
+                3008,
+                3515,
+                3030,
+                3521,
+                0
+              ]
+            },
+            {
+              "area": [
+                1856,
+                4224,
+                1919,
+                4287,
+                0
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Unpowered orb",
+                  "id": 567
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Bronze med helm",
+          "id": 1139
+        },
+        {
+          "item": "Iron chainbody",
+          "id": 1101
+        },
+        {
+          "item": "Black full helm",
+          "id": 1165
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077
+        },
+        {
+          "item": "Unpowered orb",
+          "id": 567
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 31
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564,
+          "count": 3
+        },
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 200
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 153
+        },
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        },
+        {
+          "item": "Law rune",
+          "id": 563,
+          "count": 1
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 10
+        },
+        {
+          "item": "Rune scimitar",
+          "id": 1333
+        }
+      ],
+      "expect": {
+        "not": {
+          "has": [
+            {
+              "item": "Movario's notes (volume 1)",
+              "id": 14464
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "fortress-kit",
-      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), to fight the Dark Squall (200 fire, 150 air, 40 death) and to teleport out, your weapon and some food. Leave six spaces.",
+      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), to fight the Dark Squall (200 fire, 150 air, 40 death) and to teleport out, your weapon and ten lobsters. Leave six spaces.",
       "when": {
         "stage": 28,
         "not": {
@@ -3242,7 +3424,7 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Lobster",
           "id": 379,
-          "count": 2
+          "count": 10
         }
       ],
       "expect": {
@@ -3278,6 +3460,33 @@ The steps follow the player's actual state: each applies when its condition hold
                 4287,
                 0
               ]
+            },
+            {
+              "area": [
+                2985,
+                9920,
+                3071,
+                10110,
+                0
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9920,
+                3071,
+                10110,
+                1
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9920,
+                3071,
+                10110,
+                2
+              ]
             }
           ]
         }
@@ -3305,6 +3514,141 @@ The steps follow the player's actual state: each applies when its condition hold
           "id": 1101,
           "worn": true,
           "consumed": false
+        },
+        {
+          "item": "Black full helm",
+          "id": 1165,
+          "consumed": false
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125,
+          "consumed": false
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "area": [
+          3008,
+          3515,
+          3030,
+          3521,
+          0
+        ]
+      }
+    },
+    {
+      "id": "fortress-return",
+      "text": "Out of the catacombs? Pack food, the bronze med helm and iron chainbody, the black armour and every piece of elite black armour you have won, and enter the Black Knights' Fortress again.",
+      "when": {
+        "stage": 29,
+        "not": {
+          "any": [
+            {
+              "area": [
+                3008,
+                3515,
+                3030,
+                3521,
+                0
+              ]
+            },
+            {
+              "area": [
+                1856,
+                4224,
+                1919,
+                4287,
+                0
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9920,
+                3071,
+                10110,
+                0
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9920,
+                3071,
+                10110,
+                1
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9920,
+                3071,
+                10110,
+                2
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/sturdy-door",
+        "name": "Sturdy door",
+        "x": 3016,
+        "y": 3514,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Bronze med helm",
+          "id": 1139,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Iron chainbody",
+          "id": 1101,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Black full helm",
+          "id": 1165,
+          "consumed": false
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125,
+          "consumed": false
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077,
+          "consumed": false
+        },
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "consumed": false
         }
       ],
       "expect": {
@@ -3321,7 +3665,10 @@ The steps follow the player's actual state: each applies when its condition hold
       "id": "secret-wall",
       "text": "Change into a black full helm, platebody and platelegs, then push the wall north of the door.",
       "when": {
-        "stage": 28,
+        "stage": [
+          28,
+          29
+        ],
         "area": [
           3008,
           3515,
@@ -3331,10 +3678,10 @@ The steps follow the player's actual state: each applies when its condition hold
         ],
         "not": {
           "area": [
-            3013,
+            3016,
             3517,
             3016,
-            3521,
+            3519,
             0
           ]
         }
@@ -3372,10 +3719,10 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "area": [
-          3013,
+          3016,
           3517,
           3016,
-          3521,
+          3519,
           0
         ]
       }
@@ -3384,12 +3731,15 @@ The steps follow the player's actual state: each applies when its condition hold
       "id": "fortress-ladder",
       "text": "Climb down the ladder behind the wall.",
       "when": {
-        "stage": 28,
+        "stage": [
+          28,
+          29
+        ],
         "area": [
-          3013,
+          3016,
           3517,
           3016,
-          3521,
+          3519,
           0
         ]
       },

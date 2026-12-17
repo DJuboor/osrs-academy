@@ -325,9 +325,8 @@ class ListenerIdsOnMapTest {
         5893,                   // Dream Mentor: the fallen man, the form DreamCave chooses by the stage
         6299, 6300,             // The Path of Glouphrie: the monoliths of the player's own room, made from MONOLITHS
         8003, 8004, 8005, 8006, 8017, 8018, // Meeting History: the people of the two pasts, made from its tables of places
-        2661, 3033,             // Defender of Varrock's second Reldo, beside the first; Garai of Nardah, whom this world does not have
+        2661,                   // Defender of Varrock's second Reldo, beside the first
         4334,                   // Death to the Dorgeshuun: Sigmund's prayer against magic, pray() transforms him
-        8452, 8453,             // While Guthix Sleeps: Movario and Darve at the stone, heard in its scene; neither stands there to be asked
     ) + (8917..8921) // Missing My Mummy: the queen by how well she is restored, PHARAOH_QUEEN plus what is missing
 
     /** Quest objects that do stand away from the places the quest's code and guide name, each read by hand. */

@@ -23,6 +23,7 @@ TRAVEL_CALLS = 8  # travel_to is called again while it answers in_progress
 FULL_PACK = ("not enough space in your inventory", "enough inventory space", "free spaces", "inventory is too full")  # the game's words for a full pack
 DEATH_RELOADS = 3  # deaths at one step, each answered by loading the step's saved start, before the step fails
 FIGHT_ROUNDS = 12  # waits of up to 150 ticks each on one fight
+SWITCHES = 60  # blows in a fight of two styles
 SWING = 5  # ticks an attack is given to begin: the wait after it wakes to eat
 FOE_RADIUS = 8  # how far round the player an opponent the step brought out is looked for
 GAME_QUIET = 25  # looks, two ticks apart, with no control asked for before a game on a panel counts as over
@@ -228,7 +229,8 @@ class QuestRun:
             return
         self.to_bank(plan, step)
         self.s.call("bank_withdraw", item="Lobster", amount=staging.FOOD)
-        self.eat()
+        if self.eat():  # healed at the bank: as many again for the way
+            self.s.call("bank_withdraw", item="Lobster", amount=staging.FOOD)
 
     def talk(self, r: dict[str, Any], dialogue: list[str], step: dict[str, Any]) -> dict[str, Any]:
         """Through what the last call opened: continue lines, pick the step's scripted choice, answer a make menu,
@@ -409,6 +411,11 @@ class QuestRun:
         while self.sheathed:
             self.s.call("inventory_option", item=self.sheathed.pop(0), option="Wield")
         f = plan.fight or {}
+        if f.get("switch"):
+            return self.switch(step)
+        spell = next((args for tool, args in plan.calls if tool == "cast_spell"), None)
+        if spell and f.get("npc"):
+            return self.cast_until(spell, int(f.get("count") or 1), step)
         kills = 0
         if steps.appears(plan) and "combat" not in (self.s.status.get("busy") or []):
             self.s.call("interact", target=str(f["npc"]), option="Attack", maxTicks=SWING)  # what the step's action brought out is fought
@@ -439,6 +446,36 @@ class QuestRun:
                     return
                 continue
             return
+
+    def cast_until(self, spell: dict[str, Any], count: int, step: dict[str, Any]) -> None:
+        """A fight only spells win: the step's spell again and again (the first is cast), until the opponent is dead."""
+        for _ in range(SWITCHES):
+            r = self.s.call("wait_event", kinds=["died", "kill", "dialogue"], maxTicks=SWING)
+            count -= sum(1 for e in r.get("events") or [] if e.get("kind") == "kill")
+            if isinstance(r.get("open"), dict):
+                self.talk(r, [], step)
+            if count <= 0 or r.get("reason") == "event" and any(e.get("kind") == "died" for e in r.get("events") or []):
+                return
+            self.eat()
+            if "error" in self.s.call("cast_spell", **spell):
+                return
+
+    def switch(self, step: dict[str, Any]) -> None:
+        """A fight whose opponent turns its prayer to the last blow's style: before each blow, the weapon and the
+        opponent quest_helper names."""
+        held = None
+        for _ in range(SWITCHES):
+            now = self.helper().get("step") or {}
+            foe = now.get("fight") or {}
+            if now.get("id") != step.get("id") or not foe.get("wield"):
+                return
+            self.eat()
+            if foe["wield"] != held and "error" not in self.s.call("inventory_option", item=foe["wield"], option="Wield"):
+                held = foe["wield"]
+            self.s.call("interact", target=foe["npc"], option="Attack", maxTicks=SWING)
+            r = self.s.call("wait_event", kinds=["died", "dialogue"], maxTicks=SWING)
+            if isinstance(r.get("open"), dict):
+                self.talk(r, [], step)
 
     def foe_near(self, name: str) -> bool:
         npcs = (self.s.call("observe", radius=FOE_RADIUS).get("nearby") or {}).get("npcs") or []
@@ -525,6 +562,12 @@ class QuestRun:
         again = self.helper()
         return (again, None) if "error" not in again and steps.step_key(again) != key else (after, expect)
 
+    def wear(self, step: dict[str, Any]) -> None:
+        """The pieces the step wants worn that lie in the pack (quest_helper: `unworn`)."""
+        for i in step.get("items") or []:
+            if isinstance(i, dict) and i.get("status") == "unworn" and "error" in self.do("inventory_option", item=str(i["item"]), option="Wear"):
+                self.do("inventory_option", item=str(i["item"]), option="Wield")
+
     def attempt(self, helper: dict[str, Any], step: dict[str, Any], plan: steps.Plan, again: bool = False) -> None:
         self.problem = ""
         self.current = (plan.dialogue, step)
@@ -532,6 +575,7 @@ class QuestRun:
             return self.play(step)
         self.clear(plan, step)
         self.eat()
+        self.wear(step)  # before any walk for food: a disguise is what keeps the guards off (the Black Knights' catacombs)
         self.restock(plan, step)
         banked = [i for i in step.get("items") or [] if i.get("status") == "bank"]
         if step.get("approximate"):  # no step names this state: what the guide's steps wait for may be in the bank
@@ -540,9 +584,7 @@ class QuestRun:
             self.to_bank(plan, step)
             for i in banked if not plan.at_bank else []:
                 self.withdraw(str(i["item"]), int(i.get("need") or 1) - int(i.get("have") or 0), int(i.get("have") or 0))
-        for i in step.get("items") or []:  # a piece the step wants worn, lying in the pack (quest_helper: `unworn`)
-            if isinstance(i, dict) and i.get("status") == "unworn" and "error" in self.do("inventory_option", item=str(i["item"]), option="Wear"):
-                self.do("inventory_option", item=str(i["item"]), option="Wield")
+            self.wear(self.helper().get("step") or {})
         t = plan.target if plan.form != "familiar-special" else None  # the familiar goes to its target itself
         if t and t.get("x") is not None and not plan.at_bank:
             # a second try plans the walk even when the target is close: a wall may stand between ("I can't reach that")

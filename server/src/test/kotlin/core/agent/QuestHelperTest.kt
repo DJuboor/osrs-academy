@@ -40,6 +40,18 @@ class QuestHelperTest {
         }
     }
 
+    /** A step can wait on what lies or stands near: the burnt bones on the ground, the fire they burn in. */
+    @Test fun aStepCanReadAnItemOrAnObjectNear() {
+        TestUtils.getMockPlayer("qhnear").use { p ->
+            fun near(c: Map<String, Any>) = QuestHelper.holds(p, mapOf("near" to c), 0)
+            val item = mapOf<String, Any>("item" to 3127L); val fire = mapOf<String, Any>("loc" to "loc/fire", "radius" to 2L)
+            assertEquals(listOf(false, false), listOf(near(item), near(fire)))
+            core.game.node.item.GroundItemManager.create(Item(3127), p.location, p)
+            core.api.addScenery(2732, p.location.transform(1, 0, 0), 0, 10)
+            assertEquals(listOf(true, true), listOf(near(item), near(fire)))
+        }
+    }
+
     /** null reads an attribute that is not set, apart from one set to 0. */
     @Test fun aNullAttributeIsOneNotSet() {
         TestUtils.getMockPlayer("qhunset").use { p ->
@@ -385,7 +397,7 @@ class QuestHelperTest {
                 is Map<*, *> -> c.forEach { (k, v) ->
                     assertEquals(true, k in known, "$where: unknown condition \"$k\"")
                     if (k == "not") keys(v, where)
-                    if (k == "near") assertEquals(setOf("npc"), (v as Map<*, *>).keys - "radius", "$where: \"near\" reads an npc and a radius; a tile is an \"area\"")
+                    if (k == "near") assertEquals(1, (setOf("npc", "loc", "item") intersect (v as Map<*, *>).keys).size, "$where: \"near\" reads an npc, a loc or an item, and a radius; a tile is an \"area\"")
                     if (k == "any") (v as List<*>).forEach { keys(it, where) }
                 }
                 null -> {}

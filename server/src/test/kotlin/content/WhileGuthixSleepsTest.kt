@@ -491,6 +491,24 @@ class WhileGuthixSleepsTest {
     }
 
     @Test
+    fun movario_and_darve_wait_behind_the_player_at_the_stone_of_jas() {
+        TestUtils.getMockPlayer("wgs-finders").use { p ->
+            fun two() = RegionManager.getLocalNPCs(W.BESIDE_STONE, 10).filter { it.id in intArrayOf(W.MOVARIO_STONE, W.DARVE_STONE) && WgsFights.ownedBy(it, p) }
+            stage(p, Q.STONE_OF_JAS)
+            Region.load(RegionManager.forId(W.BESIDE_STONE.regionId))
+            p.location = W.BESIDE_STONE
+            WgsChasm.mysteriousStone(p)
+            WgsChasm.mysteriousStone(p) // touched again: the same two
+            assertEquals(2, two().size)
+            assertTrue(two().none { RegionManager.isClipped(it.location) }, "on open ground")
+            assertTrue(two().all { WgsTalk.answer(p, it) }, "each answers")
+            stage(p, Q.DEMONS)
+            TestUtils.advanceTicks(5, false)
+            assertEquals(0, two().size)
+        }
+    }
+
+    @Test
     fun idria_gives_four_hundred_thousand_xp_only_in_skills_of_65_or_more() {
         TestUtils.getMockPlayer("wgs-xp").use { p ->
             stage(p, Q.COMPLETE)
