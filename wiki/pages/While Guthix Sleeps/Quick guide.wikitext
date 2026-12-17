@@ -3440,10 +3440,7 @@ The steps follow the player's actual state: each applies when its condition hold
       "id": "fortress",
       "text": "Enter the Black Knights' Fortress in a bronze med helm and an iron chainbody (Akrisae offers one teleport there).",
       "when": {
-        "stage": [
-          28,
-          29
-        ],
+        "stage": 28,
         "not": {
           "any": [
             {
@@ -3517,6 +3514,141 @@ The steps follow the player's actual state: each applies when its condition hold
           "id": 1101,
           "worn": true,
           "consumed": false
+        },
+        {
+          "item": "Black full helm",
+          "id": 1165,
+          "consumed": false
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125,
+          "consumed": false
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "area": [
+          3008,
+          3515,
+          3030,
+          3521,
+          0
+        ]
+      }
+    },
+    {
+      "id": "fortress-return",
+      "text": "Out of the catacombs? Pack food, the bronze med helm and iron chainbody, the black armour and every piece of elite black armour you have won, and enter the Black Knights' Fortress again.",
+      "when": {
+        "stage": 29,
+        "not": {
+          "any": [
+            {
+              "area": [
+                3008,
+                3515,
+                3030,
+                3521,
+                0
+              ]
+            },
+            {
+              "area": [
+                1856,
+                4224,
+                1919,
+                4287,
+                0
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9920,
+                3071,
+                10110,
+                0
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9920,
+                3071,
+                10110,
+                1
+              ]
+            },
+            {
+              "area": [
+                2985,
+                9920,
+                3071,
+                10110,
+                2
+              ]
+            }
+          ]
+        }
+      },
+      "target": {
+        "loc": "loc/sturdy-door",
+        "name": "Sturdy door",
+        "x": 3016,
+        "y": 3514,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Open"
+      },
+      "items": [
+        {
+          "item": "Bronze med helm",
+          "id": 1139,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Iron chainbody",
+          "id": 1101,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Black full helm",
+          "id": 1165,
+          "consumed": false
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125,
+          "consumed": false
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077,
+          "consumed": false
+        },
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "consumed": false
         }
       ],
       "expect": {
@@ -3546,10 +3678,10 @@ The steps follow the player's actual state: each applies when its condition hold
         ],
         "not": {
           "area": [
-            3013,
+            3016,
             3517,
             3016,
-            3521,
+            3519,
             0
           ]
         }
@@ -3587,10 +3719,10 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "area": [
-          3013,
+          3016,
           3517,
           3016,
-          3521,
+          3519,
           0
         ]
       }
@@ -3604,10 +3736,10 @@ The steps follow the player's actual state: each applies when its condition hold
           29
         ],
         "area": [
-          3013,
+          3016,
           3517,
           3016,
-          3521,
+          3519,
           0
         ]
       },
