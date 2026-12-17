@@ -23,7 +23,7 @@ class KingsRansomTest {
         init {
             TestUtils.preTestSetup()
             QuestRepository.register(KingsRansom())
-            KingsRansomListeners().defineListeners()
+            KingsRansomListeners().run { defineListeners(); defineDestinationOverrides() }
         }
     }
 
@@ -74,6 +74,22 @@ class KingsRansomTest {
         }
     }
 
+    /** The player clicks the servant the box shows (Pierre, 807) on the box's own NPC (6186), walled in at 1821,4271. */
+    @Test
+    fun a_called_witness_is_spoken_to_from_the_floor_of_the_court() {
+        TestUtils.getMockPlayer("kr-court").use { p ->
+            stage(p, KingsRansom.TRIAL)
+            p.location = Location.create(1820, 4269, 0)
+            core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(p.location.regionId))
+            core.api.setVarbit(p, KingsRansom.VB_WITNESS, 2)
+            val box = core.game.node.entity.npc.NPC(KingsRansomListeners.WITNESS, Location.create(1821, 4271, 0))
+            core.game.interaction.InteractionListeners.run(807, core.game.interaction.IntType.NPC, "talk-to", p, box)
+            TestUtils.advanceTicks(6, false)
+            assertEquals(Location.create(1819, 4271, 0), p.location)
+            org.junit.jupiter.api.Assertions.assertNotNull(p.dialogueInterpreter.dialogue, "Pierre answers")
+        }
+    }
+
     @Test
     fun the_lock_marks_right_misplaced_and_wrong_tumblers() {
         val colours = KingsRansomListeners.judge(intArrayOf(1, 2, 3, 4), intArrayOf(1, 3, 5, 4))
@@ -119,8 +135,8 @@ class KingsRansomTest {
             p.skills.lifepoints = 99 // long enough in the fight for it to be seen
             p.location = KnightWaves.OUTSIDE
             TestUtils.advanceTicks(2, false)
-            val door = core.game.world.map.RegionManager.getObject(core.game.world.map.Location.create(2751, 3507, 2))
-                ?: core.game.node.scenery.Scenery(KnightWaves.DOORS[0], core.game.world.map.Location.create(2751, 3507, 2))
+            val door = core.game.world.map.RegionManager.getObject(Location.create(2751, 3507, 2))
+                ?: core.game.node.scenery.Scenery(KnightWaves.DOORS[0], Location.create(2751, 3507, 2))
             KnightWaves.enter(p, door)
             repeat(10) { if (KnightWaves.knightOf(p) == null) TestUtils.advanceTicks(1, false) }
             assertTrue(KnightWaves.inRoom(p), "inside the training grounds: ${p.location}")
@@ -147,7 +163,7 @@ class KingsRansomTest {
             p.skills.lifepoints = 99
             p.location = KnightWaves.OUTSIDE
             TestUtils.advanceTicks(2, false)
-            KnightWaves.enter(p, core.game.node.scenery.Scenery(KnightWaves.DOORS[0], core.game.world.map.Location.create(2751, 3507, 2)))
+            KnightWaves.enter(p, core.game.node.scenery.Scenery(KnightWaves.DOORS[0], Location.create(2751, 3507, 2)))
             for ((i, wave) in KnightWaves.WAVES.withIndex()) {
                 var knight = KnightWaves.knightOf(p)
                 repeat(15) { if (knight == null) { TestUtils.advanceTicks(1, false); knight = KnightWaves.knightOf(p) } }

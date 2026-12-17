@@ -259,7 +259,8 @@ object InteractionListeners {
             return true
         }
 
-        val destOverride = getOverride(type.ordinal, id, option) ?: getOverride(type.ordinal,node.id) ?: getOverride(type.ordinal,option.toLowerCase())
+        // a changing NPC or object is clicked by the id it shows ([id]); its own ([node]'s) says where to stand as well
+        val destOverride = getOverride(type.ordinal, id, option) ?: getOverride(type.ordinal, node.id, option) ?: getOverride(type.ordinal,node.id) ?: getOverride(type.ordinal,option.toLowerCase())
 
         if(type != IntType.ITEM && !isInstant(method)) {
             if(player.locks.isMovementLocked) return false
