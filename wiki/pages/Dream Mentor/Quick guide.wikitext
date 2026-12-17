@@ -445,7 +445,28 @@
             "id": 11158
           }
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Crawl back out of Cyrisus's cave.",
+          "target": {
+            "name": "Cave entrance"
+          },
+          "action": {
+            "option": "Crawl-through"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2336,
+                10348,
+                2367,
+                10367
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "bank",

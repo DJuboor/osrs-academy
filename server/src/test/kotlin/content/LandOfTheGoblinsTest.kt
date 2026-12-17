@@ -153,4 +153,12 @@ class LandOfTheGoblinsTest {
             assertEquals(emptyList<Pair<String, String>>(), LabelRunOn.unreached(p, { content.quest.landofthegoblins.GrubfootVillageDialogue() }, "after" to "shut"))
         }
     }
+
+    /** "No wait, I guess." was the last thing said at the temple stairs: the name never came, and no disguise got past. */
+    @Test
+    fun the_guard_guesses_a_name() {
+        TestUtils.getMockPlayer("lotg-guess").use { p ->
+            assertEquals(emptyList<Pair<String, String>>(), LabelRunOn.unreached(p, { content.quest.landofthegoblins.GoblinGuardsDialogue() }, "want" to "guess"))
+        }
+    }
 }

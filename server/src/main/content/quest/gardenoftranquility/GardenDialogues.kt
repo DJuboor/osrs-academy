@@ -862,6 +862,7 @@ class KragenDialogue : DialogueLabeller() {
             npc("Nah, there's a whole field of them over to the west. I don't have any particular use for onions, so how about cabbages, then?")
             player("Cabbages? Sounds good to me. Where do you want me to grow them?")
             npc("Oh, in one of these allotments here. Plant them from seed, and when they're ready for harvesting let me know, I'll give you your seeds.")
+            goto("deal") // a label is a stage of its own: the line above does not run on into it
         label("deal")
             options(
                 DialogueOption("cabbages", "That's a deal - I'll let you know when your cabbages are ready."),
