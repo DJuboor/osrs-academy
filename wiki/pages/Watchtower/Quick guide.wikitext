@@ -1054,7 +1054,10 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Leave the cave you are in.",
           "target": {
-            "name": "Cave exit"
+            "name": "Cave exit",
+            "x": 2504,
+            "y": 9442,
+            "z": 0
           },
           "action": {
             "option": "Leave"
@@ -1152,7 +1155,10 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Leave the cave you are in.",
           "target": {
-            "name": "Cave exit"
+            "name": "Cave exit",
+            "x": 2497,
+            "y": 9451,
+            "z": 0
           },
           "action": {
             "option": "Leave"
@@ -1250,7 +1256,10 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Leave the cave you are in.",
           "target": {
-            "name": "Cave exit"
+            "name": "Cave exit",
+            "x": 2518,
+            "y": 9456,
+            "z": 0
           },
           "action": {
             "option": "Leave"
@@ -1348,7 +1357,10 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "text": "Leave the cave you are in.",
           "target": {
-            "name": "Cave exit"
+            "name": "Cave exit",
+            "x": 2532,
+            "y": 9470,
+            "z": 0
           },
           "action": {
             "option": "Leave"

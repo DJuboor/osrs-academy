@@ -1169,6 +1169,10 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Rope",
           "id": 954
+        },
+        {
+          "item": "Candle lantern",
+          "id": 4531
         }
       ],
       "expect": {
@@ -1219,7 +1223,7 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         },
         {
-          "text": "Climb down the dark hole into the Lumbridge Swamp caves.",
+          "text": "With a lit light source, climb down the dark hole into the Lumbridge Swamp caves.",
           "target": {
             "name": "Dark hole",
             "x": 3169,
@@ -1250,7 +1254,13 @@ The steps follow the player's actual state: each applies when its condition hold
                 ]
               }
             ]
-          }
+          },
+          "items": [
+            {
+              "item": "Candle lantern",
+              "id": 4531
+            }
+          ]
         }
       ],
       "items": [

@@ -113,7 +113,8 @@ class MyArmsBigAdventureTest {
     fun the_talks_that_stopped_short_now_run_on() {
         TestUtils.getMockPlayer("myarmsbigadv-runon").use { p ->
             assertEquals(emptyList<Pair<String, String>>(), LabelRunOn.unreached(p, { content.quest.myarm.BurntmeatMyArmDialogue() }, "interrupted" to "yah_but", "dots" to "help_now"))
-            assertEquals(emptyList<Pair<String, String>>(), LabelRunOn.unreached(p, { content.quest.myarm.MyArmDialogue() }, "no_tuber" to "see_burntmeat", "impressed" to "what_now", "no_wind" to "grow_here"))
+            assertEquals(emptyList<Pair<String, String>>(), LabelRunOn.unreached(p, { content.quest.myarm.MyArmDialogue() }, "no_tuber" to "see_burntmeat", "impressed" to "what_now", "no_wind" to "grow_here",
+                "grow_here" to "lost_manual", "baby_dead" to "behind_you"))
         }
     }
 

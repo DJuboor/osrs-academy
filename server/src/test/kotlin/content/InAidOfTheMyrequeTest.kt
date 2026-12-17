@@ -105,6 +105,27 @@ class InAidOfTheMyrequeTest {
         }
     }
 
+    /** Every heap mined before the first was scooped, and the piles settled back: there was nothing left to mine or to scoop. */
+    @Test
+    fun a_heap_that_settled_back_is_broken_up_again_for_the_loads_left_in_it() {
+        TestUtils.getMockPlayer("inaid-settled").use { p ->
+            stage(p, InAidOfTheMyreque.IN_CELLAR)
+            p.skills.setStaticLevel(Skills.MINING, 15)
+            p.inventory.add(Item(1265), Item(InAidListeners.SPADE), Item(InAidListeners.BUCKET))
+            setAttribute(p, InAidListeners.ATTR_LOOSE, InAidOfTheMyreque.RUBBLE_LOADS)
+            InAidListeners.ensureRubble()
+            val at = InAidListeners.RUBBLE_TILES[1]
+            p.location = at.transform(-1, 0, 0)
+            val heap = core.game.world.map.RegionManager.getObject(at.x, at.y, at.z, InAidListeners.CELLAR_RUBBLE, -1)!!
+            InteractionListeners.run(InAidListeners.CELLAR_RUBBLE, IntType.SCENERY, "mine", p, heap)
+            TestUtils.advanceTicks(6, false)
+            assertEquals(InAidListeners.CELLAR_PILE, core.game.world.map.RegionManager.getObject(at)?.id)
+            assertEquals(InAidOfTheMyreque.RUBBLE_LOADS, core.api.getAttribute(p, InAidListeners.ATTR_LOOSE, 0), "no load is added")
+            useOn(p, InAidListeners.SPADE, InAidListeners.CELLAR_PILE, at)
+            assertEquals(1, getVarbit(p, InAidOfTheMyreque.VB_RUBBLE_REMOVED))
+        }
+    }
+
     @Test
     fun the_rod_is_cast_only_with_the_mould_and_blessed_only_with_a_rope() {
         TestUtils.getMockPlayer("inaid-rod").use { p ->

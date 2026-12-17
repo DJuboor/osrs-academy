@@ -398,6 +398,7 @@ class MyArmDialogue(private val from: String = "") : DialogueLabeller() {
             player(ChatAnim.ASKING, "So you think you could grow things here?")
             npc("I t'ink so, yah. I got book 'bout farming for you to read.")
             player(ChatAnim.ASKING, "Where in the world did YOU get a book?")
+            goto("lost_manual") // a label is a stage of its own: the line above does not run on into it
         label("lost_manual")
             npc("Dat farmer I ate had a book with him. My Arm is hopin' you knows how to read.")
             exec { player, _ -> addItemOrDrop(player, Items.FARMING_MANUAL_9903); setStage(player, GOT_MANUAL) }
@@ -617,6 +618,7 @@ class MyArmDialogue(private val from: String = "") : DialogueLabeller() {
         label("baby_dead")
             manual { player, npc -> interpreter!!.sendDialogues(npc, ChatAnim.NEUTRAL, *splitLines("T'anks for saving da goutweed, ${player.username}. But I fink dis other birdie not happy with you...")) }
             player(ChatAnim.ASKING, "What other birdie?")
+            goto("behind_you") // a label is a stage of its own: the line above does not run on into it
         label("behind_you")
             npc(ChatAnim.AFRAID, "Dat birdie behind you.")
             exec { player, _ -> MyArmRocs.ensure(player) }
