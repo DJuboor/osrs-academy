@@ -87,7 +87,7 @@ object Ladder {
     class Bracket(val tab: String, val gold: Long?, val levels: Int)
     /** [BYOK]'s brackets, a ladder each ("duel-byok/10m"). */
     val BRACKETS = linkedMapOf("1m" to Bracket("<1M", 1_000_000L, 450), "10m" to Bracket("<10M", 10_000_000L, 450),
-        "max" to Bracket("Max Cash", null, 450), "maxed" to Bracket("Maxed", null, 7 * 99))
+        "100m" to Bracket("<100M", 100_000_000L, 450), "max" to Bracket("Max", null, 7 * 99))
     /** A kit's combat levels, in Build::text's order, by name. */
     fun levels(att: Int, def: Int, str: Int, hp: Int, ranged: Int, prayer: Int, magic: Int) =
         linkedMapOf("Attack" to att, "Defence" to def, "Strength" to str, "Hitpoints" to hp, "Ranged" to ranged, "Prayer" to prayer, "Magic" to magic)
@@ -96,28 +96,20 @@ object Ladder {
         "main" to levels(75, 70, 75, 70, 50, 70, 40))
     val MAXED = levels(99, 99, 99, 99, 99, 99, 99)
     /** The ways the kit builder offers to spend [ladder]'s levels: [SPENDS], or every level 99 where the budget holds it. */
-    fun spends(ladder: String): Map<String, Map<String, Int>> = if (bracket(ladder).levels >= MAXED.values.sum()) linkedMapOf("maxed" to MAXED) else SPENDS
-    /** Last season's [BYOK] ladders, a budget and a fixed build each: their standings stay readable; no match is played there. */
-    val PAST = listOf("1m", "10m", "unlimited").flatMap { b -> listOf("pure", "zerker", "main").map { "$BYOK/$b/$it" } }
+    fun spends(ladder: String): Map<String, Map<String, Int>> = if (bracket(ladder).levels >= MAXED.values.sum()) linkedMapOf("max" to MAXED) else SPENDS
     /** Every ladder a match is played on: [KITS], and a [BYOK] ladder a bracket ("duel-byok/10m"). */
     fun ladders(): List<String> = listOf(KITS) + BRACKETS.keys.map { "$BYOK/$it" }
-    /** Every ladder with a table: [ladders], and those of [PAST] with a result. */
-    fun arenas(): List<String> = ladders() + synchronized(this) { PAST.filter { !pairs[it].isNullOrEmpty() } }
+    fun arenas(): List<String> = ladders()
     fun bracket(ladder: String): Bracket = BRACKETS[ladder.removePrefix("$BYOK/")] ?: throw ToolError("bracket is one of ${BRACKETS.keys.joinToString()}")
     private fun budget(ladder: String) = bracket(ladder).gold
     private fun coins(n: Long) = "%,d".format(n)
 
-    /** A ladder's tab on the tables: Fixed Gear, a bracket's ("<1M"), or last season's budget and build ("<1M Pure"). */
-    fun tab(ladder: String): String = when {
-        ladder == KITS -> "Fixed Gear"
-        ladder in PAST -> ladder.split('/').let { (_, b, build) -> "${if (b == "unlimited") "Max Cash" else "<" + b.uppercase()} ${build.replaceFirstChar { it.uppercase() }}" }
-        else -> bracket(ladder).tab
-    }
+    /** A ladder's tab on the tables: Fixed Gear, or a bracket's ("<1M"). */
+    fun tab(ladder: String): String = if (ladder == KITS) "Fixed Gear" else bracket(ladder).tab
 
     /** What a ladder is, in a line. */
     fun about(ladder: String): String = when {
         ladder == KITS -> "A kit of the kernel's table (${Duel.KITS.joinToString { it.name }}), drawn each match, the same on both sides, under its rules."
-        ladder in PAST -> ladder.split('/').let { (_, b, build) -> "Last season's: your own kit, ${if (b == "unlimited") "any value" else "up to ${b.uppercase()}"} at GE prices, the $build build's fixed stats." }
         else -> bracket(ladder).let { k ->
             "Your own kit, ${k.gold?.let { "up to ${short(it)}" } ?: "any value"} at GE prices, its seven combat levels adding up to at most ${k.levels}" +
                 "${if (k.levels >= MAXED.values.sum()) " (all 99)" else ""}, sealed until the fight."
@@ -933,15 +925,15 @@ object Ladder {
             if (!file.isFile) return
             val d = JSONValue.parse(file.readText()) as Map<String, Any?>
             synchronized(this) {
-                (d["pairs"] as? Map<String, Map<String, List<Number>>>)?.forEach { (kit, m) ->
+                (d["pairs"] as? Map<String, Map<String, List<Number>>>)?.filterKeys { it in ladders() }?.forEach { (kit, m) ->
                     pairs[kit] = HashMap(m.mapValues { (_, v) -> IntArray(3) { v[it].toInt() } })
                 }
-                (d["matches"] as? List<Map<String, Any?>>)?.let { past.addAll(it.takeLast(KEEP)) }
-                (d["live"] as? Map<String, Map<String, List<Number>>>)?.forEach { (kit, m) ->
+                (d["matches"] as? List<Map<String, Any?>>)?.let { past.addAll(it.filter { m -> m["kit"] in ladders() }.takeLast(KEEP)) }
+                (d["live"] as? Map<String, Map<String, List<Number>>>)?.filterKeys { it in ladders() }?.forEach { (kit, m) ->
                     live[kit] = HashMap(m.mapValues { (_, v) -> doubleArrayOf(v[0].toDouble(), v[1].toDouble()) })
                 }
-                (d["anchor_kits"] as? Map<String, String>)?.let { anchorKits.putAll(it) }
-                (d["milestones"] as? Map<String, Map<String, Number>>)?.forEach { (kit, m) -> milestones[kit] = HashMap(m.mapValues { it.value.toInt() }) }
+                (d["anchor_kits"] as? Map<String, String>)?.let { anchorKits.putAll(it.filterKeys { k -> k in ladders() }) }
+                (d["milestones"] as? Map<String, Map<String, Number>>)?.filterKeys { it in ladders() }?.forEach { (kit, m) -> milestones[kit] = HashMap(m.mapValues { it.value.toInt() }) }
             }
         } catch (e: Exception) { e.printStackTrace() }
     }
@@ -993,7 +985,7 @@ object Ladder {
 
     /** /api/ladder and ladder_standings: every ladder's table, the anchor panel and the latest matches. */
     fun view(): Map<String, Any?> = linkedMapOf("season" to SEASON, "max_versions" to MAX_VERSIONS,
-        "arenas" to arenas().map { k -> linkedMapOf("arena" to k, "tab" to tab(k), "about" to about(k), "past" to (k in PAST), "entrants" to table(k)) },
+        "arenas" to arenas().map { k -> linkedMapOf("arena" to k, "tab" to tab(k), "about" to about(k), "entrants" to table(k)) },
         "anchors" to ANCHORS.map { mapOf("entrant" to it.id, "name" to it.name, "kind" to it.kind) },
         "anchor_rating" to 1000, "matches" to synchronized(this) { past.takeLast(20).reversed() },
         "tournaments" to Tournaments.view())

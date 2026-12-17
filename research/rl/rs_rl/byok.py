@@ -11,10 +11,10 @@ Hitpoints at least 10, adding up to at most the bracket's level budget; its piec
 (item_configs.json's equipment slot) and its supplies the kit table's (food, potions, runes), each piece worn in its own
 slot at the kit's levels, no two pieces in one slot of a set or a two-handed weapon with a shield, at most 28 slots
 carried, a book and prayers its levels reach, and worth at most the bracket's cap at the Grand Exchange's guide prices
-(price). A cap in coins buys what the exchange sells: in the 1m and 10m brackets each piece is one the exchange lists at
+(price). A cap in coins buys what the exchange sells: in the 1m, 10m and 100m brackets each piece is one the exchange lists at
 a market's price or one the kit table's own kits wear (budgeted; the anchors need its few untradeables; the corrupt
 Vesta's longsword is out, Vesta's bonuses at a seventh of the price), since a price no one trades at (high alchemy's, a
-store's) would make the best untradeable gear nearly free; max and maxed take any equippable item. A kit that fails, or
+store's) would make the best untradeable gear nearly free; max takes any equippable item. A kit that fails, or
 a bot that brings none, fights in the bracket's anchor kit: of the kit table's kits and each a tier down, at its own
 levels, the one worth most that passes.
 
@@ -33,8 +33,8 @@ import pathlib
 import sys
 
 # each bracket's cap in coins (None: none) and the most its kit's seven combat levels may add up to (Ladder.BRACKETS)
-BRACKETS: dict[str, tuple[int | None, int]] = {"1m": (1_000_000, 450), "10m": (10_000_000, 450), "max": (None, 450),
-                                               "maxed": (None, 693)}
+BRACKETS: dict[str, tuple[int | None, int]] = {"1m": (1_000_000, 450), "10m": (10_000_000, 450),
+                                               "100m": (100_000_000, 450), "max": (None, 693)}
 SKILLS = ("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic")  # the text's stats, in its order
 TABLE = ("pure", "tribrid", "nh", "main", "zerker_budget", "zerker_mid", "zerker_bis", "runepure_budget", "runepure_mid",
          "runepure_bis", "med_budget", "med_mid", "med_bis", "void", "f2p", "nh_dbow")  # the kit table (Duel.KITS)
@@ -245,12 +245,6 @@ def check(k: dict, budget: int | None, levels: int) -> int:
     if budget is not None and w > budget:
         raise KitError(f"the kit is worth {w:,} coins at the Grand Exchange's prices; the bracket's budget is {budget:,}")
     return w
-
-
-def bracket_of(seed: str | list) -> str:
-    """A seed's bracket: its name, or for a seed that names a budget and a fixed build ("10m", "pure") its budget's
-    bracket (unlimited's: max)."""
-    return seed if isinstance(seed, str) else {"unlimited": "max"}.get(seed[0], seed[0])
 
 
 def seal(kit: str | None, bracket: str) -> tuple[str, int] | None:

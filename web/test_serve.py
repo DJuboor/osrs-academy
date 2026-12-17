@@ -465,7 +465,7 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     css = (serve.HERE / "static" / "site.css").read_text()
     assert "grid-template-columns: 104px repeat(6, minmax(0, 1fr)); gap: 4px 6px; }" in css and ".lg-cards span.dim { display: none;" in css
     assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
-    assert "under 1M, 10M or any; 450 combat levels or all 99" in cards and "Fixed-kit Duel Arena" in cards
+    assert "kit under 1M, 10M or 100M at 450 combat levels, or any at all 99" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
     # And the trading tasks are one test, Economy: their cards edged, each its card, no replays to link
     assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards

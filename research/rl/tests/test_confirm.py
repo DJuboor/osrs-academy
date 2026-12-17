@@ -107,4 +107,3 @@ def test_an_own_kit_duels_replay_says_its_bracket_and_each_sides_worth():
     kit = "stats=99,1,99,99,99,52,99;sets={};items=;food=385x0;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="
     whip, scimitar = byok.price(4151), byok.price(4587)
     assert byok_note({"brackets": ["1m", "10m"]}, 1, [kit.format(4151), kit.format(4587)], [0, 1]) == f"10m, {whip:,} v {scimitar:,} coins"
-    assert byok_note({"brackets": [["unlimited", "pure"]]}, 0, [kit.format(4151), kit.format(4587)], [0, 1]).startswith("max, ")  # a seed of a budget and a build

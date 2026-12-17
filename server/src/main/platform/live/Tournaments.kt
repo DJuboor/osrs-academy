@@ -73,7 +73,7 @@ object Tournaments {
     /** The kits a duel-kits bracket is fought in: the champions' kits, so the lobby's champions can fill its seats. */
     val KITS = listOf("pure", "tribrid", "nh", "main")
     /** The Ladder's bring-your-own-kit brackets a registrar's own-kit tournaments go through, in turn. */
-    private val BRACKETS = listOf(listOf("1m"), listOf("1m"), listOf("10m"), listOf("10m"), listOf("max", "maxed"))
+    private val BRACKETS = listOf(listOf("1m"), listOf("1m"), listOf("10m"), listOf("100m"), listOf("max"))
 
     /** The tournament lobby (inside its walls), where a character registers. */
     val LOBBY = ZoneBorders(3216, 5075, 3249, 5108)

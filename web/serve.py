@@ -193,7 +193,7 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
 PVP, SEEDS = "every bot and a hidden panel", "same seeds as every bot"
 TASK_GROUPS = (
     ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "1v1, both sides in one kit", "win rate", (False, "a draw counts half"), PVP),
-                  ("duel-byok", "Free-kit Duel Arena", "kit under 1M, 10M or any; 450 combat levels or all 99",
+                  ("duel-byok", "Free-kit Duel Arena", "kit under 1M, 10M or 100M at 450 combat levels, or any at all 99",
                    "win rate", (False, "a draw counts half"), PVP),
                   ("fight-pit", "Fight Pit", "placement, four in the pit", "win rate: the longer-lasting of each two",
                    (True, "placement among four"), "three at a time from " + PVP),

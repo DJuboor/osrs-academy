@@ -1013,7 +1013,7 @@ def byok_kits(seeds: dict) -> Callable:
     sealed: dict[tuple[str, str], str] = {}
 
     def kit(pairing: tuple, j: int, player: Player) -> str:
-        bracket = byok.bracket_of(seeds["brackets"][j])
+        bracket = seeds["brackets"][j]
         key = (player.name, bracket)
         if key not in sealed:
             budget, levels = byok.BRACKETS[bracket]

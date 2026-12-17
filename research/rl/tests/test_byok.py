@@ -36,7 +36,7 @@ def test_a_kit_over_its_bracket_s_level_budget_is_refused_with_its_sum():
         byok.check(byok.parse(at(k, 75, 1, 99, 9, 1, 52, 1)), None, 450)
     with pytest.raises(byok.KitError, match="a combat level is 1 to 99"):
         byok.check(byok.parse(at(k, 75, 0, 99, 90, 1, 52, 1)), None, 450)
-    assert byok.seal(at(k, 99, 1, 99, 99, 99, 52, 99), "maxed") is not None
+    assert byok.seal(at(k, 99, 1, 99, 99, 99, 52, 99), "max") is not None
 
 
 # ways to spend 450 levels (Ladder.SPENDS), each with a kit its levels wear within 1M
@@ -54,11 +54,11 @@ def test_a_pure_a_zerker_and_a_main_each_fit_450_levels_within_the_cap():
         assert text is not None and byok.parse(text)["stats"] == list(levels) and worth <= 1_000_000, way
 
 
-def test_maxed_takes_every_level_99():
+def test_max_takes_every_level_99():
     k = {**byok.parse(TEXT), "boosts": [26]}  # Piety
-    assert byok.BRACKETS["maxed"] == (None, 693)
-    assert byok.parse(byok.seal(at(k, *[99] * 7), "maxed")[0])["stats"] == [99] * 7
-    assert byok.seal(at(k, *[99] * 7), "max") is None  # 693 over 450
+    assert byok.BRACKETS["max"] == (None, 693)
+    assert byok.parse(byok.seal(at(k, *[99] * 7), "max")[0])["stats"] == [99] * 7
+    assert byok.seal(at(k, *[99] * 7), "100m") is None  # 693 over 450
 
 
 @kernel
@@ -115,7 +115,7 @@ def test_each_panel_member_fights_in_a_kit_its_bracket_takes(bot):
 
 @kernel
 def test_a_kit_over_its_budget_or_its_rules_is_refused():
-    text, worth = byok.anchor("maxed")
+    text, worth = byok.anchor("max")
     assert worth > byok.BRACKETS["1m"][0]
     assert byok.seal(text, "1m") is None  # over the cap
     k = byok.parse(byok.kit_text("pure"))
@@ -141,7 +141,7 @@ def test_a_curses_kit_is_taken_where_its_bracket_reaches_its_curses():
     k = {**byok.parse(TEXT), "sets": [[4151, 1725, 6568], [5698]]}  # the whip and a dragon dagger(p++), on the list
     turmoil = byok.text({**k, "boosts": [48], "eagle": True, "mystic": True, "smite": True, "curses": True})
     assert turmoil.endswith(";curses=1") and byok.parse(turmoil)["curses"] and byok.text(byok.parse(turmoil)) == turmoil
-    assert byok.seal(at(byok.parse(turmoil), *[99] * 7), "maxed") is not None  # 99 Prayer: Turmoil, the leeches, Soul Split
+    assert byok.seal(at(byok.parse(turmoil), *[99] * 7), "max") is not None  # 99 Prayer: Turmoil, the leeches, Soul Split
     with pytest.raises(byok.KitError, match="Turmoil|95"):
         byok.check(byok.in_bracket(byok.parse(turmoil)), None, 693)  # 52 Prayer
     sap = byok.text({**k, "boosts": [30], "smite": False, "curses": True})  # Sap Warrior asks 50

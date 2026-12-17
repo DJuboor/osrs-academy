@@ -1005,15 +1005,15 @@ async function openLadder() {
     const [status, d] = await get('/api/ladder').catch(() => [0, {}]);
     if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'Open ladder unavailable.'; return; }
     // a ladder's tab and its one line, as the world names them: Fixed Gear, or an own kit's bracket with its cap and level
-    // budget ("<1M"); last season's own-kit ladders after them, by budget and build ("<1M Pure")
+    // budget ("<1M")
     const bare = n => n.replace(/^Claude /, '');
     const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
     const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);
     const rated = a => a.entrants.some(r => r.rating != null);
-    const arenas = (d.arenas || []).filter(a => !a.past || rated(a));
+    const arenas = d.arenas || [];
     if (arenas.some(rated)) {
         const seg = $('#ld-arena'), table = $('#ld-table');
-        seg.innerHTML = arenas.map((a, i) => `<button type="button" data-v="${esc(a.arena)}" data-tip="${esc(a.about || '')}"${i ? '' : ' class="on"'}>${esc(a.tab || a.arena)}${a.past ? ' <small>(last season)</small>' : ''}</button>`).join('');
+        seg.innerHTML = arenas.map((a, i) => `<button type="button" data-v="${esc(a.arena)}" data-tip="${esc(a.about || '')}"${i ? '' : ' class="on"'}>${esc(a.tab || a.arena)}</button>`).join('');
         seg.hidden = arenas.length < 2;
         const draw = key => {
             const a = arenas.find(x => x.arena === key), rows = a.entrants.filter(r => r.rating != null);

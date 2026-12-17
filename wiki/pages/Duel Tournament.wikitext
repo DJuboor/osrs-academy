@@ -28,7 +28,7 @@ Your tournament rank is your Ladder rating on the tournament's ladder plus 500: 
 A registrar turns away a rank outside its band and names the right one. '''Milestones:''' each time your rank rises past a multiple of 500 you keep that milestone, and a loss never takes you below it (from 1545 a 100-point loss leaves you at 1500). Rank, rating and milestones are kept for every ladder on its own and hold for every Ladder match, in a tournament or not.
 
 == A tournament ==
-* '''When.''' Each registrar starts a tournament every 15 minutes, the five three minutes apart. In turn they are '''duel kits''' brackets of 8 and of 16, everyone in one kit the board names (Pure, Tribrid, NH or Main, under that kit's rules: Pure is melee only), and an '''own kit''' bracket of 8, where you build and seal a kit within the registrar's bracket: '''<1M''' for Registrars 1 and 2, '''<10M''' for 3 and 4, and for 5 '''Max Cash''' and '''Maxed''' in turn (see [[#Own kits]]).
+* '''When.''' Each registrar starts a tournament every 15 minutes, the five three minutes apart. In turn they are '''duel kits''' brackets of 8 and of 16, everyone in one kit the board names (Pure, Tribrid, NH or Main, under that kit's rules: Pure is melee only), and an '''own kit''' bracket of 8, where you build and seal a kit within the registrar's bracket: '''<1M''' for Registrars 1 and 2, '''<10M''' for 3, '''<100M''' for 4 and '''Max''' for 5 (see [[#Own kits]]).
 * '''Size.''' A tournament that fills before its start doubles its seats for the next entrant: 8 to 16, 16 to 32, 32 to 64. Each entrant pays the fee of the size it registers at and keeps that fee, so the first eight of a tournament that grows paid the 8-seat fee. A tournament of 64 that is full turns the next entrant away to the registrar's next one.
 * '''Registering.''' Stand in the lobby with the entry fee in your backpack and talk to your registrar: the fee goes into the tournament's pot. For an own-kit bracket the registrar opens the kit builder, and sealing the kit registers you. Withdraw before the start and the registrar gives the fee back.
 * '''The draw.''' At the start the entrants in the world are seeded by rank, the best kept apart until the final. Seats left empty go to the house: the lobby's champions of the tournament's kit, then the game's scripted fighters; past them, byes. Anyone registered but not in the world at the start is dropped and owed their fee.
@@ -44,9 +44,9 @@ Every Ladder match is fought on one of the Ladder's tabs: '''Fixed Gear''', both
 |-
 | <10M || 10,000,000 coins || 450
 |-
-| Max Cash || no cap || 450
+| <100M || 100,000,000 coins || 450
 |-
-| Maxed || no cap || 693 (every level 99)
+| Max || no cap || 693 (every level 99)
 |}
 * '''Levels.''' The kit names its own Attack, Defence, Strength, Hitpoints, Ranged, Prayer and Magic levels, each 1 to 99 with Hitpoints at least 10, adding up to at most the bracket's combat levels. A pure, a berserker and a main are ways to spend 450: the kit builder offers pure (75 Attack, 1 Defence, 99 Strength, 99 Hitpoints, 99 Ranged, 52 Prayer, 25 Magic), zerker (70, 45, 99, 89, 1, 52, 94) and main (75, 70, 75, 70, 50, 70, 40).
 * '''Worth.''' Each piece and supply at its Grand Exchange guide price. Under a cap every piece is one the Grand Exchange trades, or one of the few untradeables the arena's own kits wear (the fire cape, Barrows gloves and the like).

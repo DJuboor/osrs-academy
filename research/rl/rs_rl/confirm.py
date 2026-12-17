@@ -77,7 +77,7 @@ def byok_kits(task: str, seeds: dict, j: int, players: list[Player], who: list[i
     the bracket's anchor kit where it brings none that passes."""
     if task != "duel-byok":
         return None
-    bracket = byok.bracket_of(seeds["brackets"][j])
+    bracket = seeds["brackets"][j]
     budget, levels = byok.BRACKETS[bracket]
     sealed = [(byok.seal(p.kit(levels, budget), bracket) or byok.anchor(bracket))[0] for p in players]
     return [sealed[w] for w in who]
@@ -86,7 +86,7 @@ def byok_kits(task: str, seeds: dict, j: int, players: list[Player], who: list[i
 def byok_note(seeds: dict, j: int, kits: list[str], who: list[int]) -> str:
     """Seed j's bracket and what each side's kit is worth: "10m, 9,782,460 v 1,972,421 coins"."""
     worth = [byok.worth(byok.parse(kits[who.index(k)])) for k in (0, 1)]
-    return f"{byok.bracket_of(seeds['brackets'][j])}, {worth[0]:,} v {worth[1]:,} coins"
+    return f"{seeds['brackets'][j]}, {worth[0]:,} v {worth[1]:,} coins"
 
 
 def sides(task: str, seats: int) -> list[int]:

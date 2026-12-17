@@ -3,8 +3,8 @@ minutes.
 
 The task is `duel-byok`: a 1v1 duel at the Duel Arena as Express plays it (attacks at twice 2009's speed), each side in
 the kit it brings. Each seed names a bracket: a cap on the kit's worth in coins at the Grand Exchange's guide prices
-and a budget of combat levels (1m: 1,000,000 coins and 450 levels; 10m: 10,000,000 and 450; max: no cap and 450;
-maxed: no cap and 693, every level 99). Before any fight your bot's `kit(levels, budget)` (the level budget, and the cap
+and a budget of combat levels (1m: 1,000,000 coins and 450 levels; 10m: 10,000,000 and 450; 100m: 100,000,000 and 450;
+max: no cap and 693, every level 99). Before any fight your bot's `kit(levels, budget)` (the level budget, and the cap
 in coins, None for none) returns its kit as a loadout's text, `stats=...;sets=...;items=...;food=IDxN;combo=IDxN;pots=...;boosts=...;eagle=0;
 mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=`, as the kernel's Build::text writes it (`;curses=1` after
 `quests=` prays the Ancient Curses: its boosts are curses, the saps, the leeches and Turmoil at 95 Prayer, eagle,
@@ -15,11 +15,11 @@ and Magic, each 1-99 and Hitpoints at least 10, adding up to at most the level b
 ways to spend it). A kit may wear any equippable item, each with its
 bonuses, its set's effects and its special attack, and carries the kit table's supplies (its foods, potions and runes);
 its pieces are worn at the kit's levels, its spellbook and prayers ones they reach, one piece a slot, no two-handed
-weapon with a shield, at most 28 slots carried, within the cap (`rs_rl.byok.check` says why one is not). In the 1m
-and 10m brackets every piece is one the Grand Exchange sells, at its guide price, or one of the few others the kit table
+weapon with a shield, at most 28 slots carried, within the cap (`rs_rl.byok.check` says why one is not). In the 1m,
+10m and 100m brackets every piece is one the Grand Exchange sells, at its guide price, or one of the few others the kit table
 itself wears (the fire cape, the Barrows gloves, the rune defender, the fighter torso, the dragonfire shield and the
 like); any other untradeable, the corrupt Vesta's longsword among them, is refused there, whatever its price, and only
-max and maxed take it (`rs_rl.byok.budgeted(item)` says which). A kit that
+max takes it (`rs_rl.byok.budgeted(item)` says which). A kit that
 breaks a rule, or none, fights in the bracket's anchor kit: of the kit table's kits and each a tier down, at its own
 levels, the one worth most within the bracket. Then each tick your bot reads the view and answers one action, as in duel-kits.
 

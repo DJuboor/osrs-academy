@@ -279,10 +279,10 @@ class LadderMatchTest {
         fun refused(why: String, kit: String, ladder: String = BYOK) = assertThrows(ToolError::class.java) { Ladder.seal(kit, ladder) }.message!!.let { assertTrue(why in it, it) }
         refused("budget is 10,000,000", text(Duel.PURE).replace("sets=4151", "sets=11694")) // the godsword alone is over 10M
         val main = text(Duel.MAIN, boosts = "${core.game.node.entity.player.link.prayer.PrayerType.PIETY.ordinal}")
-        val (k, w) = Ladder.seal(main, "duel-byok/maxed")
+        val (k, w) = Ladder.seal(main, "duel-byok/max")
         assertEquals(Duel.MAIN.stats, k.stats, "the kit's own levels")
         assertEquals(Ladder.worth(k), w); assertTrue(w > 20_000_000L)
-        refused("Piety asks", text(Duel.PURE, boosts = "${core.game.node.entity.player.link.prayer.PrayerType.PIETY.ordinal}"), "duel-byok/maxed")
+        refused("Piety asks", text(Duel.PURE, boosts = "${core.game.node.entity.player.link.prayer.PrayerType.PIETY.ordinal}"), "duel-byok/max")
         refused("neither an equippable item", text(Duel.PURE).replace("sets=4151", "sets=4151,995")) // coins are not worn
         Ladder.seal(text(Duel.PURE).replace("sets=4151", "sets=35"), "duel-byok/max") // any equippable item: Excalibur
         // but none that stays in Stealing Creation's arena
@@ -302,10 +302,10 @@ class LadderMatchTest {
         fun refused(why: String, stats: Map<String, Int>, ladder: String) =
             assertThrows(ToolError::class.java) { Ladder.seal(text(Duel.PURE, stats = stats), ladder) }.message!!.let { assertTrue(why in it, it) }
         refused("the kit's combat levels add up to 548; the bracket's budget is 450", Ladder.levels(99, 1, 99, 99, 99, 52, 99), "duel-byok/1m")
-        refused("the kit's combat levels add up to 693; the bracket's budget is 450", Ladder.MAXED, "duel-byok/max")
+        refused("the kit's combat levels add up to 693; the bracket's budget is 450", Ladder.MAXED, "duel-byok/100m")
         refused("Hitpoints is at least 10", Ladder.levels(75, 1, 99, 9, 1, 52, 1), "duel-byok/1m")
         refused("a combat level is 1 to 99", Ladder.levels(75, 0, 99, 99, 1, 52, 1), "duel-byok/1m")
-        assertEquals(548, Ladder.seal(text(Duel.PURE, stats = Ladder.levels(99, 1, 99, 99, 99, 52, 99)), "duel-byok/maxed").first.stats.values.sum(), "under 693 in Maxed")
+        assertEquals(548, Ladder.seal(text(Duel.PURE, stats = Ladder.levels(99, 1, 99, 99, 99, 52, 99)), "duel-byok/max").first.stats.values.sum(), "under 693 in Max")
     }
 
     @Test fun aPureAZerkerAndAMainEachFit450LevelsWithinTheCap() = world {
@@ -320,28 +320,28 @@ class LadderMatchTest {
         }
     }
 
-    @Test fun maxedTakesEveryLevel99() = world {
+    @Test fun maxTakesEveryLevel99() = world {
         val main = text(Duel.MAIN, boosts = "${PrayerType.PIETY.ordinal}")
-        assertEquals(Ladder.MAXED, Ladder.seal(main, "duel-byok/maxed").first.stats)
-        assertEquals(693, Ladder.bracket("duel-byok/maxed").levels)
-        assertEquals(mapOf("maxed" to Ladder.MAXED), Ladder.spends("duel-byok/maxed"), "the kit builder's one way: all 99")
+        assertEquals(Ladder.MAXED, Ladder.seal(main, "duel-byok/max").first.stats)
+        assertEquals(693, Ladder.bracket("duel-byok/max").levels)
+        assertEquals(mapOf("max" to Ladder.MAXED), Ladder.spends("duel-byok/max"), "the kit builder's one way: all 99")
     }
 
     @Test fun aCursesKitFightsOnTheAncientCursesWhereItsLevelsReachThem() = world {
         fun curses(stats: Map<String, Int>) = text(Duel.PURE, boosts = "${PrayerType.TURMOIL.ordinal}", stats = stats).replace("smite=0", "smite=1") + ";curses=1"
         val turmoil = curses(Ladder.MAXED)
-        val (k, _) = Ladder.seal(turmoil, "duel-byok/maxed")
+        val (k, _) = Ladder.seal(turmoil, "duel-byok/max")
         assertTrue(k.curses); assertEquals(listOf(PrayerType.TURMOIL), k.boosts); assertEquals(PrayerType.SOUL_SPLIT, k.smitePrayer)
         assertEquals(PrayerType.DEFLECT_MELEE, k.overheads[2])
         fun refused(why: String, kit: String, ladder: String) = assertThrows(ToolError::class.java) { Ladder.seal(kit, ladder) }.message!!.let { assertTrue(why in it, it) }
         refused("Turmoil asks 95 Prayer", curses(Duel.PURE.stats), "duel-byok/max")
-        refused("not in the Ancient Curses", text(Duel.PURE, boosts = "${PrayerType.PIETY.ordinal}", stats = Ladder.MAXED) + ";curses=1", "duel-byok/maxed")
-        refused("not in the standard prayer book", text(Duel.PURE, boosts = "${PrayerType.TURMOIL.ordinal}", stats = Ladder.MAXED), "duel-byok/maxed")
-        refused("saps, the leeches and Turmoil", text(Duel.PURE, boosts = "${PrayerType.BERSERKER.ordinal}", stats = Ladder.MAXED) + ";curses=1", "duel-byok/maxed")
+        refused("not in the Ancient Curses", text(Duel.PURE, boosts = "${PrayerType.PIETY.ordinal}", stats = Ladder.MAXED) + ";curses=1", "duel-byok/max")
+        refused("not in the standard prayer book", text(Duel.PURE, boosts = "${PrayerType.TURMOIL.ordinal}", stats = Ladder.MAXED), "duel-byok/max")
+        refused("saps, the leeches and Turmoil", text(Duel.PURE, boosts = "${PrayerType.BERSERKER.ordinal}", stats = Ladder.MAXED) + ";curses=1", "duel-byok/max")
         // in the match: the book open, the kit's own curse on, the standard book back after
         val a = person("ldcursea"); val b = person("ldcurseb")
-        Ladder.join(a.username, entrant("ldcurse_a"), "duel-byok/maxed", k, 1L)
-        Ladder.join(b.username, entrant("ldcurse_b"), "duel-byok/maxed", Ladder.seal(text(Duel.PURE), "duel-byok/maxed").first, 2L)
+        Ladder.join(a.username, entrant("ldcurse_a"), "duel-byok/max", k, 1L)
+        Ladder.join(b.username, entrant("ldcurse_b"), "duel-byok/max", Ladder.seal(text(Duel.PURE), "duel-byok/max").first, 2L)
         stepUntil(40) { fighting(a) }
         assertTrue(content.skill.prayer.AncientCurses.isCursing(a), "the curses kit's side prays the curses")
         assertFalse(content.skill.prayer.AncientCurses.isCursing(b), "the other side the standard book")
@@ -475,14 +475,14 @@ class LadderMatchTest {
         val sword = 35
         assertTrue(Duel.slot(sword) == 3 && !platform.market.Values.onExchange(Duel.def(sword)))
         // Then a cap refuses it by name, however cheap, and a bracket with none takes it
-        for (b in listOf("1m", "10m")) assertThrows(ToolError::class.java) { Ladder.seal(with(sword), "duel-byok/$b") }.message!!
+        for (b in listOf("1m", "10m", "100m")) assertThrows(ToolError::class.java) { Ladder.seal(with(sword), "duel-byok/$b") }.message!!
             .let { assertTrue(Duel.def(sword).name in it && "($sword)" in it && "no price on the Grand Exchange" in it, it) }
         Ladder.seal(with(sword), "duel-byok/max")
         // And the pieces it takes that the exchange does not sell are the kit table's own
         val own = Ladder.LISTED.filter { Duel.slot(it) in 0..13 && Ladder.budgeted(it) && !platform.market.Values.onExchange(Duel.def(it)) }
         assertEquals(setOf(2414, 6570, 7460, 7462, 8839, 8840, 8842, 8850, 10499, 10551, 11283, 11664), own.toSet())
         // But not its corrupt Vesta's longsword, Vesta's at a seventh of the price: a bracket with no cap alone
-        assertThrows(ToolError::class.java) { Ladder.seal(with(Items.CORRUPT_VESTAS_LONGSWORD_13923), "duel-byok/10m") }
+        assertThrows(ToolError::class.java) { Ladder.seal(with(Items.CORRUPT_VESTAS_LONGSWORD_13923), "duel-byok/100m") }
         Ladder.seal(with(Items.CORRUPT_VESTAS_LONGSWORD_13923), "duel-byok/max")
         Ladder.seal(text(Duel.PURE).replace(",6568", ",6570"), "duel-byok/1m") // a fire cape on the pure
     }
