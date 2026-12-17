@@ -562,6 +562,12 @@ class QuestRun:
         again = self.helper()
         return (again, None) if "error" not in again and steps.step_key(again) != key else (after, expect)
 
+    def wear(self, step: dict[str, Any]) -> None:
+        """The pieces the step wants worn that lie in the pack (quest_helper: `unworn`)."""
+        for i in step.get("items") or []:
+            if isinstance(i, dict) and i.get("status") == "unworn" and "error" in self.do("inventory_option", item=str(i["item"]), option="Wear"):
+                self.do("inventory_option", item=str(i["item"]), option="Wield")
+
     def attempt(self, helper: dict[str, Any], step: dict[str, Any], plan: steps.Plan, again: bool = False) -> None:
         self.problem = ""
         self.current = (plan.dialogue, step)
@@ -569,6 +575,7 @@ class QuestRun:
             return self.play(step)
         self.clear(plan, step)
         self.eat()
+        self.wear(step)  # before any walk for food: a disguise is what keeps the guards off (the Black Knights' catacombs)
         self.restock(plan, step)
         banked = [i for i in step.get("items") or [] if i.get("status") == "bank"]
         if step.get("approximate"):  # no step names this state: what the guide's steps wait for may be in the bank
@@ -577,9 +584,7 @@ class QuestRun:
             self.to_bank(plan, step)
             for i in banked if not plan.at_bank else []:
                 self.withdraw(str(i["item"]), int(i.get("need") or 1) - int(i.get("have") or 0), int(i.get("have") or 0))
-        for i in step.get("items") or []:  # a piece the step wants worn, lying in the pack (quest_helper: `unworn`)
-            if isinstance(i, dict) and i.get("status") == "unworn" and "error" in self.do("inventory_option", item=str(i["item"]), option="Wear"):
-                self.do("inventory_option", item=str(i["item"]), option="Wield")
+            self.wear(self.helper().get("step") or {})
         t = plan.target if plan.form != "familiar-special" else None  # the familiar goes to its target itself
         if t and t.get("x") is not None and not plan.at_bank:
             # a second try plans the walk even when the target is close: a wall may stand between ("I can't reach that")
