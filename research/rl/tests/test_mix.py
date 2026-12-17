@@ -206,6 +206,11 @@ def test_a_mixed_run_plays_every_task_kickstarts_the_given_ones_and_its_checkpoi
     assert {"fighting", "attacking"} <= set(rows[0]["tasks"]["clanwars"]["behaviour"])
     assert {"at_deposit", "gathering", "clay", "walk_held", "walk_switch"} <= set(rows[0]["tasks"]["stealingcreation"]["behaviour"])
     assert {"in_their_castle", "carrying_theirs", "walk_held", "walk_switch"} <= set(rows[0]["tasks"]["castlewars"]["behaviour"]) and "kills_h" in rows[0]["tasks"]["pvm"]["boss"]["all"]
+    # And each task saved the learner's own weights and optimiser, the one copy its worker was handed
+    ck = torch.load(tmp_path / "b" / "checkpoints" / "u00002.pt", weights_only=False)["net"]
+    for t in played:
+        saved = torch.load(tmp_path / "b" / "tasks" / t / "latest.pt", weights_only=False)
+        assert saved["update"] == 2 and saved["opt"]["state"] and all(torch.equal(saved["net"][k], v.cpu()) for k, v in ck.items())
     # And its checkpoint, loaded as the leagues load the combat network, plays the cave's and the pit's rows within their masks
     ck = str(tmp_path / "b" / "checkpoints" / "u00002.pt")
     for env, task in ((KernelCavesEnv(4, "caves", reset_args={"wave": [1, 1]}), "caves"), (KernelPitEnv(8, seats=4), "pit")):
