@@ -1731,6 +1731,19 @@ def test_under_the_prayer_cap_a_jad_kill_outpays_holding_him_to_the_deadline():
     assert ret["kill"][1.0].min() > ret["hold"][1.0][held].max() + 2
 
 
+@kernel
+def test_the_cave_and_the_duels_train_at_the_benchs_dials(tmp_path):
+    from rs_rl.fast import Fast, FastCaves, parser
+    from rs_rl.grade import DUEL_ARGS, JAD_ARGS
+    torch.backends.mkldnn.enabled = False
+    cave = ["--caves-kernel", "1", "--boss-agents", "2", "--steps", "8", "--minibatch", "8", "--out", str(tmp_path), *EGO]
+    assert FastCaves(parser().parse_args(cave)).reset_args().items() >= JAD_ARGS.items()
+    old = FastCaves(parser().parse_args([*cave, "--boss-attack-speed", "1", "--bolt-effects", "1"])).reset_args()  # 2009's
+    assert (old["attack_speed"], old["bolt_effects"]) == (1.0, 1.0)
+    duel = Fast(parser().parse_args(["--duel-kernel", "1", "--duel-agents", "2", "--steps", "8", "--minibatch", "8", "--out", str(tmp_path), *EGO]))
+    assert duel.g.env.reset_args["rune_saving"] == DUEL_ARGS["rune_saving"]
+
+
 def test_the_caves_time_pays_a_wave_under_par_and_a_death_saves_nothing():
     from rs_rl.fast import CAVE_PAR, speed_pay
     par = CAVE_PAR[0] + CAVE_PAR[1] * 10

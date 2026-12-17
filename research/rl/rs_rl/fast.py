@@ -2387,9 +2387,11 @@ class FastCaves(FastPvM):
         self.jad_low, self.jad_prev = np.ones(self.n, np.float32), np.zeros(self.n, np.float32)
 
     def reset_args(self) -> dict:
+        from .grade import JAD_ARGS  # the Bench's and Express's dials; --boss-attack-speed 1 --bolt-effects 1 are 2009's (the Normal world's)
         a, les = self.args, self.lessons[self.stage]
         drill = {k: float(v) for k, v in (kv.split("=") for kv in a.caves_drill.split(","))} if a.caves_drill else {}
-        return {"wave": list(les["wave"]), "budget": les["budget"]} | ({"attack_speed": a.boss_attack_speed} if a.boss_attack_speed else {}) \
+        return JAD_ARGS | {"wave": list(les["wave"]), "budget": les["budget"]} | ({"attack_speed": a.boss_attack_speed} if a.boss_attack_speed else {}) \
+            | ({"bolt_effects": a.bolt_effects} if a.bolt_effects else {}) \
             | ({"drill": drill} if drill else {}) | ({"tiles": True} if a.tiles else {})
 
     def make_env(self, les: dict) -> KernelCavesEnv:
@@ -2594,6 +2596,7 @@ def parser():
     ap.add_argument("--zuk-late", type=float, default=0.0, help="Zuk: the share of episodes begun in Jad's phase (Zuk at 241-479, the player in the glyph's cover)")
     ap.add_argument("--zuk-set", type=float, default=0.0, help="Zuk: of the episodes not begun in Jad's phase, the share begun with a set coming for the glyph (Zuk at 601-1200, the player in the cover)")
     ap.add_argument("--zuk-weak", type=float, default=0.0, help="Zuk: of the Jad-phase and set starts, the share begun with their monsters already up at 1 to their full hitpoints (zuk-spec3-result)")
+    ap.add_argument("--bolt-effects", type=float, default=0.0, help="the cave's bolt_effects dial in place of the Bench's (grade.JAD_ARGS)")
     ap.add_argument("--caves-wave", default="1", help="caves without --lessons: the start wave, or lo-hi drawn evenly")
     ap.add_argument("--caves-budget", type=int, default=0, help="caves: an episode's ticks before it is cut off (0: the lesson's, caves_lessons; the whole run without --lessons the task's 20000)")
     ap.add_argument("--caves-order", default="late", choices=["late", "forward"], help="caves --lessons: caves_lessons' order (late starts first, or early starts widening upward)")
