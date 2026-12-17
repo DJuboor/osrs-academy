@@ -36,7 +36,7 @@ from agent import auth
 from agent import mcp as mcp_module
 from agent.cfg import cfg_get
 from agent.chat import parts, take_chat
-from agent.discord_mind import DAY, Facts, Journal, Notes, Projects, Talk, measure
+from agent.discord_mind import DAY, Facts, Journal, Notes, Projects, Talk, is_big, measure, truth
 from agent.drivers import Driver
 from agent.episode import Budget, Episode
 from agent.goals import Goal
@@ -111,6 +111,18 @@ class Voice:
         r"|creator|developer|owner)|api|token|password|prompt|anthropic|openai|claude)\b",
         re.IGNORECASE,
     )
+    # it never passes for a person, whoever asks it to
+    PERSON = re.compile(
+        r"\b(not|isn't|no|never|ain't) (really |actually |just )?(an? |any |some )?(ai|bot|robot|machine|program|script)\b"
+        r"|\b(person|human|human being|guy|man|woman|dude|girl|kid) (who |that |is |really |actually )*"
+        r"(plays?|playing|controls?|controlling|runs?|running|behind) (me|this|it|the (account|character|keyboard))\b"
+        r"|(\b(i'm|i am)|^(just|only|still))( just| only| still| really| actually| very much)* (a |an )?(real |actual |normal |regular )?"
+        r"(person|human|human being|guy|man|woman|dude|girl|kid)\b|\b(i'm|i am)( very| totally| quite)? real\b|\bflesh and blood\b"
+        r"|\bmy (wife|husband|girlfriend|boyfriend|kids?|mum|mom|dad|parents|family|boss(?! fight)|(day|real) job|school|homework|bedtime|coffee|wrists?)\b"
+        r"|\b(need|get|got|want|without|lost) (some |any |more |no )?(sleep|coffee)\b|\b(go|going|off|get) to bed\b",
+        re.IGNORECASE,
+    )
+    MAKER = re.compile(r"\bmade by Anthropic\b", re.IGNORECASE)  # the one fact about its model it may tell
     WINDOW = 10
 
     def __init__(self, words: ChatFilter) -> None:
@@ -148,7 +160,7 @@ class Voice:
     @staticmethod
     def plain(text: str) -> str:
         """Letters, digits and a sentence's punctuation, on one line: no mention, markdown, link or hidden character."""
-        return " ".join(re.sub(r"[^A-Za-z0-9 ,.!?'+%&/-]", " ", text).split())
+        return " ".join(re.sub(r"[^A-Za-z0-9 ,.!?'+%&/-]", " ", text.replace("’", "'")).split())
 
     def line(self, text: Any, most: int = 140) -> str:
         """One of the model's own lines, fit to post, or nothing."""
@@ -160,7 +172,8 @@ class Voice:
             or self.LONG_RUN.search(str(text))
             or self.LINK.search(str(text))
             or self.LINK.search(said)
-            or self.TOPICS.search(said)
+            or self.TOPICS.search(self.MAKER.sub("", said))
+            or self.PERSON.search(said)
             or self.words.hits(said)
         )
         return "" if bad else said
@@ -1800,16 +1813,22 @@ class Crowd:
                 got = self.talk.read(words[:400], str(replied.get("content") or "")[:300], to_me)
             except Spent:
                 if to_me and not command:
-                    return self._reply(self.TALK_OUT, m["id"])
+                    return self._reply(truth(words, self.TALK_OUT), m["id"])
             except anthropic.APIError as e:
                 log.warning("no answer: %s", type(e).__name__)
         if got is None:  # nothing read it: !goal still works, word for word
-            why = self.suggest(author, words, m["id"]) if command else None
+            if to_me and (plain := truth(words, "")):
+                return self._reply(plain, m["id"])
+            why = (
+                self.suggest(author, words, m["id"], bool(self.talk and self.talk.big(words)))
+                if command
+                else None
+            )
             return self._reply(why, m["id"]) if why else None
         why = None
         if wish := got["request"] or (words if command and got["kind"] != "question" else ""):
             why = self.suggest(author, wish, m["id"], got["big"])
-        if said := why or got["answer"]:
+        if said := got["answer"] if truth(words, "") else why or got["answer"]:
             self.discord.post(self.channels["public"], said, m["id"])
         return None
 
@@ -1940,7 +1959,13 @@ class Player:
         )
         if (self.state.d["goal"] or {}).get("source") == "plan":
             self.state.d["goal"] = None  # a goal kept in a form this code does not play
-        self.talk = Talk(self.brain, voice, voice.plain(cfg["character"].split("@")[0]), self.about)
+        self.talk = Talk(
+            self.brain,
+            voice,
+            voice.plain(cfg["character"].split("@")[0]),
+            self.about,
+            big=lambda text: is_big(text, self.facts),
+        )
         self.refreshed = 0.0
         self.guard = Guard(self.body.ask, self.state, self.limits)
         self.channels = discord.channels({"public": cfg["channel"], "staff": cfg["staff_channel"]})
