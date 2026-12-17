@@ -104,6 +104,17 @@ class DungeonPlayTest {
         }
     }
 
+    /** The toxin maze hurts the living only: one dying there, or woken and not yet moved out, is spared the hit that lands after they wake. */
+    @Test fun the_toxin_hurts_only_the_living() = with("toxin", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { (p), d ->
+        assertTrue(ToxinMaze.breathes(p))
+        p.properties.teleportLocation = d.map.tile(d.layout.start, 7, 7)
+        assertFalse(ToxinMaze.breathes(p), "on the way out to the start room")
+        p.properties.teleportLocation = null
+        p.skills.lifepoints = 0
+        assertFalse(ToxinMaze.breathes(p), "dying")
+        p.skills.lifepoints = p.skills.maximumLifepoints
+    }
+
     @Test fun the_floors_tools_go_in_the_pack() = with("tools", DungeonSettings(1, 3, DungeonSize.SMALL, 1)) { (p), _ ->
         val pick = Supplies.byName.getValue("Novite pickaxe")
         assertFalse(inEquipment(p, pick), "a pickaxe in hand for a weapon")
