@@ -119,14 +119,33 @@ The steps follow the player's actual state: each applies when its condition hold
     "swensen-vote",
     "swensen-maze",
     "swensen-accept",
-    "peer-out",
-    "peer-key",
-    "peer-freeze",
-    "peer-seal",
-    "peer-fill",
-    "peer-disks",
-    "peer-vase",
     "peer-accept",
+    "peer-lock-life",
+    "peer-lock-mind",
+    "peer-lock-time",
+    "peer-lock-wind",
+    "peer-enter",
+    "peer-bucket",
+    "peer-jug",
+    "peer-water-1",
+    "peer-water-2",
+    "peer-water-3",
+    "peer-water-4",
+    "peer-water-5",
+    "peer-water-6",
+    "peer-weigh",
+    "peer-bookcase",
+    "peer-cook",
+    "peer-bull",
+    "peer-coat",
+    "peer-unicorn",
+    "peer-mural-1",
+    "peer-mural-2",
+    "peer-fill",
+    "peer-seal",
+    "peer-freeze",
+    "peer-key",
+    "peer-out",
     "thorvald-fight",
     "thorvald-accept"
   ],
@@ -2644,15 +2663,324 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       },
       "target": {
-        "name": "Swensen's ladder",
-        "x": 2644,
-        "y": 3657,
+        "name": "Portal",
+        "x": 2665,
+        "y": 10018,
         "z": 0
       },
       "action": {
-        "option": "Climb-down"
+        "option": "Use"
       },
-      "note": "In each room Use the portal on the side the name says."
+      "note": "In each room Use the portal on the side the name says.",
+      "route": [
+        {
+          "text": "Climb-down the ladder in Swensen's house.",
+          "target": {
+            "name": "Ladder",
+            "x": 2644,
+            "y": 3657,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              2620,
+              9990,
+              2675,
+              10045,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Use the south portal.",
+          "target": {
+            "name": "Portal",
+            "x": 2631,
+            "y": 10002,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2639,
+                  10012,
+                  2645,
+                  10018,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2650,
+                  10034,
+                  2656,
+                  10040,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2662,
+                  10023,
+                  2669,
+                  10029,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2626,
+                  10023,
+                  2633,
+                  10029,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2650,
+                  10001,
+                  2656,
+                  10007,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2662,
+                  10012,
+                  2668,
+                  10018,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Use the west portal.",
+          "target": {
+            "name": "Portal",
+            "x": 2639,
+            "y": 10015,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2650,
+                  10034,
+                  2656,
+                  10040,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2662,
+                  10023,
+                  2669,
+                  10029,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2626,
+                  10023,
+                  2633,
+                  10029,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2650,
+                  10001,
+                  2656,
+                  10007,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2662,
+                  10012,
+                  2668,
+                  10018,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Use the east portal.",
+          "target": {
+            "name": "Portal",
+            "x": 2656,
+            "y": 10037,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2662,
+                  10023,
+                  2669,
+                  10029,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2626,
+                  10023,
+                  2633,
+                  10029,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2650,
+                  10001,
+                  2656,
+                  10007,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2662,
+                  10012,
+                  2668,
+                  10018,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Use the north portal.",
+          "target": {
+            "name": "Portal",
+            "x": 2666,
+            "y": 10029,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2626,
+                  10023,
+                  2633,
+                  10029,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2650,
+                  10001,
+                  2656,
+                  10007,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2662,
+                  10012,
+                  2668,
+                  10018,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Use the south portal.",
+          "target": {
+            "name": "Portal",
+            "x": 2630,
+            "y": 10023,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "any": [
+              {
+                "area": [
+                  2650,
+                  10001,
+                  2656,
+                  10007,
+                  0
+                ]
+              },
+              {
+                "area": [
+                  2662,
+                  10012,
+                  2668,
+                  10018,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Use the east portal.",
+          "target": {
+            "name": "Portal",
+            "x": 2656,
+            "y": 10004,
+            "z": 0
+          },
+          "action": {
+            "option": "Use"
+          },
+          "done": {
+            "area": [
+              2662,
+              10012,
+              2668,
+              10018,
+              0
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "fremtrials:maze-complete": true
+        }
+      }
     },
     {
       "id": "swensen-accept",
@@ -2690,6 +3018,702 @@ The steps follow the player's actual state: each applies when its condition hold
           "fremtrials:peer-vote": false
         }
       }
+    },
+    {
+      "id": "peer-lock-life",
+      "text": "Open the west door of Peer's house, choose Solve the riddle, set the lock to LIFE and press enter.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true,
+          "PeerRiddle": 0,
+          "riddlesolved": false
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2631,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "riddlesolved": true
+        }
+      },
+      "dialogue": [
+        "Solve the riddle"
+      ],
+      "clicks": [
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 1
+        }
+      ],
+      "note": "The letters start at A; the arrows under a letter turn it on or back."
+    },
+    {
+      "id": "peer-lock-mind",
+      "text": "Open the west door of Peer's house, choose Solve the riddle, set the lock to MIND and press enter.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true,
+          "PeerRiddle": 1,
+          "riddlesolved": false
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2631,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "riddlesolved": true
+        }
+      },
+      "dialogue": [
+        "Solve the riddle"
+      ],
+      "clicks": [
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 40
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 1
+        }
+      ],
+      "note": "The letters start at A; the arrows under a letter turn it on or back."
+    },
+    {
+      "id": "peer-lock-time",
+      "text": "Open the west door of Peer's house, choose Solve the riddle, set the lock to TIME and press enter.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true,
+          "PeerRiddle": 2,
+          "riddlesolved": false
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2631,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "riddlesolved": true
+        }
+      },
+      "dialogue": [
+        "Solve the riddle"
+      ],
+      "clicks": [
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 1
+        }
+      ],
+      "note": "The letters start at A; the arrows under a letter turn it on or back."
+    },
+    {
+      "id": "peer-lock-wind",
+      "text": "Open the west door of Peer's house, choose Solve the riddle, set the lock to WIND and press enter.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true,
+          "PeerRiddle": 3,
+          "riddlesolved": false
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2631,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "attribute": {
+          "riddlesolved": true
+        }
+      },
+      "dialogue": [
+        "Solve the riddle"
+      ],
+      "clicks": [
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 39
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 36
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 32
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 28
+        },
+        {
+          "interface": 298,
+          "component": 1
+        }
+      ],
+      "note": "The letters start at A; the arrows under a letter turn it on or back."
+    },
+    {
+      "id": "peer-enter",
+      "text": "Open the west door again and go in, with nothing carried or worn.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true,
+          "riddlesolved": true
+        },
+        "not": {
+          "area": [
+            2628,
+            3659,
+            2640,
+            3666
+          ]
+        }
+      },
+      "target": {
+        "name": "Door",
+        "x": 2631,
+        "y": 3667,
+        "z": 0
+      },
+      "action": {
+        "option": "Open"
+      },
+      "expect": {
+        "area": [
+          2628,
+          3659,
+          2640,
+          3666
+        ]
+      },
+      "dialogue": [
+        "Yes"
+      ],
+      "note": "Peer takes what you still carry to your bank."
     },
     {
       "id": "peer-out",
@@ -2744,12 +3768,9 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "expect": {
-        "has": [
-          {
-            "item": "Frozen key",
-            "id": 3741
-          }
-        ]
+        "attribute": {
+          "fremtrials:peer-vote": true
+        }
       }
     },
     {
@@ -2782,8 +3803,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "expect": {
         "has": [
           {
-            "item": "Sealed vase",
-            "id": 3739
+            "item": "Seer's key",
+            "id": 3745
           }
         ]
       }
@@ -2818,12 +3839,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "expect": {
         "has": [
           {
-            "item": "Vase of water",
-            "id": 3735
-          },
-          {
-            "item": "Vase lid",
-            "id": 3737
+            "item": "Frozen key",
+            "id": 3741
           }
         ]
       }
@@ -2857,8 +3874,8 @@ The steps follow the player's actual state: each applies when its condition hold
       "expect": {
         "has": [
           {
-            "item": "Vase",
-            "id": 3734
+            "item": "Sealed vase",
+            "id": 3739
           }
         ]
       }
@@ -2908,48 +3925,49 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           "done": {
             "area": [
-              2630,
-              3660,
-              2640,
-              3666,
+              2626,
+              3658,
+              2642,
+              3668,
               2
             ]
           }
         }
       ],
       "expect": {
-        "attribute": {
-          "PeerStarted": true
-        }
+        "has": [
+          {
+            "item": "Vase of water",
+            "id": 3735
+          }
+        ]
       }
     },
     {
-      "id": "peer-disks",
-      "text": "Get the vase lid. Upstairs study the Unicorn's head (2632,3660) for a red disk and the Bull's head (2634,3660) for a wooden disk; search the bookcase (2634,3665) for a red herring, cook it on the range for sticky red goop, and use the goop on the wooden disk. Then go down the east ladder and use both red disks on the abstract mural (2634,3663): the lid is behind it.",
+      "id": "peer-mural-2",
+      "text": "Put the red disk in the mural's other hole: the vase lid is behind it.",
       "when": {
         "stage": [
           10,
           99
         ],
         "attribute": {
+          "fremtrials:peer-vote": false,
           "PeerStarted": true,
-          "fremtrials:peer-vote": false
+          "olddiskplaced": true
         },
         "has": [
           {
             "item": "Vase",
             "id": 3734
-          }
-        ],
-        "lacks": [
+          },
           {
-            "item": "Vase lid",
-            "id": 3737
+            "item": "Red disk",
+            "id": 3743
           }
         ]
       },
       "target": {
-        "loc": "loc/abstract-mural",
         "name": "Abstract mural",
         "x": 2634,
         "y": 3663,
@@ -2957,11 +3975,653 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "action": {
         "use": "Red disk"
+      },
+      "route": [
+        {
+          "text": "Climb down the trapdoor in the upstairs east room.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2636,
+            "y": 3663,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2626,
+                3658,
+                2642,
+                3668,
+                2
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Vase lid",
+            "id": 3737
+          }
+        ]
       }
     },
     {
-      "id": "peer-vase",
-      "text": "Upstairs in the house, get the vase by weighing the balance chest: search the cupboard for the 5 bucket and the chest for the 3 jug, then: fill the bucket at the tap, pour bucket into jug, empty the jug down the drain, pour the bucket (2/5) into the jug, fill the bucket, pour bucket into jug. The bucket is now 4/5 full: use it on the balance chest for a vase.",
+      "id": "peer-mural-1",
+      "text": "Climb down the trapdoor in the upstairs east room and put the old red disk in the abstract mural.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          },
+          {
+            "item": "Red disk",
+            "id": 3743
+          },
+          {
+            "item": "Old red disk",
+            "id": 9947
+          }
+        ]
+      },
+      "target": {
+        "name": "Abstract mural",
+        "x": 2634,
+        "y": 3663,
+        "z": 0
+      },
+      "action": {
+        "use": "Old red disk"
+      },
+      "route": [
+        {
+          "text": "Climb down the trapdoor in the upstairs east room.",
+          "target": {
+            "name": "Trapdoor",
+            "x": 2636,
+            "y": 3663,
+            "z": 2
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "not": {
+              "area": [
+                2626,
+                3658,
+                2642,
+                3668,
+                2
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "attribute": {
+          "olddiskplaced": true
+        }
+      }
+    },
+    {
+      "id": "peer-unicorn",
+      "text": "Study the unicorn's head upstairs: its eye is an old red disk.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          },
+          {
+            "item": "Red disk",
+            "id": 3743
+          }
+        ]
+      },
+      "target": {
+        "name": "Unicorn's head",
+        "x": 2632,
+        "y": 3660,
+        "z": 2
+      },
+      "action": {
+        "option": "Study"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Old red disk",
+            "id": 9947
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-coat",
+      "text": "Use the sticky red goop on the wooden disk.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          },
+          {
+            "item": "Sticky red goop",
+            "id": 3746
+          },
+          {
+            "item": "Wooden disk",
+            "id": 3744
+          }
+        ]
+      },
+      "action": {
+        "use": "Sticky red goop",
+        "on": "Wooden disk"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Red disk",
+            "id": 3743
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-bull",
+      "text": "Study the bull's head upstairs: its eye is a wooden disk.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          },
+          {
+            "item": "Sticky red goop",
+            "id": 3746
+          }
+        ]
+      },
+      "target": {
+        "name": "Bull's head",
+        "x": 2634,
+        "y": 3660,
+        "z": 2
+      },
+      "action": {
+        "option": "Study"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Wooden disk",
+            "id": 3744
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-cook",
+      "text": "Cook the red herring on the range: the colouring comes off as red goop.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          },
+          {
+            "item": "Red herring",
+            "id": 3742
+          }
+        ]
+      },
+      "target": {
+        "name": "Range",
+        "x": 2629,
+        "y": 3663,
+        "z": 2
+      },
+      "action": {
+        "use": "Red herring"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Sticky red goop",
+            "id": 3746
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-bookcase",
+      "text": "Search the bookcase upstairs for a red herring.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          }
+        ]
+      },
+      "target": {
+        "name": "Bookcase",
+        "x": 2634,
+        "y": 3665,
+        "z": 2
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Red herring",
+            "id": 3742
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-weigh",
+      "text": "Use the bucket, now holding four fifths, on the balance chest upstairs: it opens for a vase.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "4/5ths full bucket",
+            "id": 3723
+          }
+        ]
+      },
+      "target": {
+        "name": "Balance chest",
+        "x": 2632,
+        "y": 3665,
+        "z": 2
+      },
+      "action": {
+        "use": "4/5ths full bucket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Vase",
+            "id": 3734
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-water-6",
+      "text": "Pour the full bucket into the jug: one third goes in, four fifths stay.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Full bucket",
+            "id": 3722
+          },
+          {
+            "item": "2/3rds full jug",
+            "id": 3730
+          }
+        ]
+      },
+      "action": {
+        "use": "Full bucket",
+        "on": "2/3rds full jug"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "4/5ths full bucket",
+            "id": 3723
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-water-5",
+      "text": "Fill the bucket at the tap again.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Empty bucket",
+            "id": 3727
+          },
+          {
+            "item": "2/3rds full jug",
+            "id": 3730
+          }
+        ]
+      },
+      "target": {
+        "name": "Tap",
+        "x": 2629,
+        "y": 3661,
+        "z": 2
+      },
+      "action": {
+        "use": "Empty bucket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Full bucket",
+            "id": 3722
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-water-4",
+      "text": "Pour the two fifths left in the bucket into the jug.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "2/5ths full bucket",
+            "id": 3725
+          },
+          {
+            "item": "Empty jug",
+            "id": 3732
+          }
+        ]
+      },
+      "action": {
+        "use": "2/5ths full bucket",
+        "on": "Empty jug"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "2/3rds full jug",
+            "id": 3730
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-water-3",
+      "text": "Empty the jug down the drain.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "2/5ths full bucket",
+            "id": 3725
+          },
+          {
+            "item": "Full jug",
+            "id": 3729
+          }
+        ]
+      },
+      "target": {
+        "name": "Drain",
+        "x": 2629,
+        "y": 3662,
+        "z": 2
+      },
+      "action": {
+        "use": "Full jug"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Empty jug",
+            "id": 3732
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-water-2",
+      "text": "Pour the full bucket into the jug: two fifths stay.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Full bucket",
+            "id": 3722
+          },
+          {
+            "item": "Empty jug",
+            "id": 3732
+          }
+        ]
+      },
+      "action": {
+        "use": "Full bucket",
+        "on": "Empty jug"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "2/5ths full bucket",
+            "id": 3725
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-water-1",
+      "text": "Fill the bucket at the tap.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Empty bucket",
+            "id": 3727
+          },
+          {
+            "item": "Empty jug",
+            "id": 3732
+          }
+        ]
+      },
+      "target": {
+        "name": "Tap",
+        "x": 2629,
+        "y": 3661,
+        "z": 2
+      },
+      "action": {
+        "use": "Empty bucket"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Full bucket",
+            "id": 3722
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-jug",
+      "text": "Open the chest upstairs and search it for the jug marked three.",
+      "when": {
+        "stage": [
+          10,
+          99
+        ],
+        "attribute": {
+          "fremtrials:peer-vote": false,
+          "PeerStarted": true
+        },
+        "has": [
+          {
+            "item": "Empty bucket",
+            "id": 3727
+          }
+        ]
+      },
+      "target": {
+        "name": "Chest",
+        "x": 2635,
+        "y": 3660,
+        "z": 2
+      },
+      "action": {
+        "option": "Search"
+      },
+      "route": [
+        {
+          "text": "Open the chest.",
+          "target": {
+            "name": "Chest",
+            "x": 2635,
+            "y": 3660,
+            "z": 2
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "any": [
+              {
+                "loc": {
+                  "id": 4168,
+                  "x": 2635,
+                  "y": 3660,
+                  "z": 2
+                }
+              },
+              {
+                "not": {
+                  "area": [
+                    2626,
+                    3658,
+                    2642,
+                    3668,
+                    2
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Empty jug",
+            "id": 3732
+          }
+        ]
+      }
+    },
+    {
+      "id": "peer-bucket",
+      "text": "Climb the ladder upstairs, open the cupboard in the west room and search it for the bucket marked five.",
       "when": {
         "stage": [
           10,
@@ -2999,49 +4659,15 @@ The steps follow the player's actual state: each applies when its condition hold
         ]
       },
       "target": {
-        "name": "Balance chest",
-        "x": 2638,
-        "y": 3662,
+        "name": "Cupboard",
+        "x": 2629,
+        "y": 3660,
         "z": 2
       },
       "action": {
-        "use": "4/5ths full bucket"
+        "option": "Search"
       },
       "route": [
-        {
-          "text": "From outside: Open the west door of the house, choose Solve the riddle and set the lock to the word in the riddle (Read the riddle first). The word is LIFE, MIND, TIME or WIND (saved attribute PeerRiddle 0, 1, 2 or 3). Click each letter forward with press_button interface 298: components 40, 36, 32, 28 (first to fourth letter), then 1 to enter. Then climb the ladder.",
-          "target": {
-            "name": "West door",
-            "x": 2631,
-            "y": 3667,
-            "z": 0
-          },
-          "action": {
-            "option": "Open"
-          },
-          "done": {
-            "any": [
-              {
-                "area": [
-                  2630,
-                  3662,
-                  2633,
-                  3666,
-                  0
-                ]
-              },
-              {
-                "area": [
-                  2630,
-                  3660,
-                  2640,
-                  3666,
-                  2
-                ]
-              }
-            ]
-          }
-        },
         {
           "text": "Climb the ladder in the west room upstairs.",
           "target": {
@@ -3055,16 +4681,44 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           "done": {
             "area": [
-              2630,
-              3660,
-              2640,
-              3666,
+              2626,
+              3658,
+              2642,
+              3668,
               2
             ]
           }
+        },
+        {
+          "text": "Open the cupboard.",
+          "target": {
+            "name": "Cupboard",
+            "x": 2629,
+            "y": 3660,
+            "z": 2
+          },
+          "action": {
+            "option": "Open"
+          },
+          "done": {
+            "loc": {
+              "id": 4178,
+              "x": 2629,
+              "y": 3660,
+              "z": 2
+            }
+          }
         }
       ],
-      "note": "Upstairs: cupboard 2629,3660 (Open, then Search), chest 2635,3660 (Open, then Search), tap 2629,3661, drain 2629,3662, balance chest 2632,3665. You may carry nothing into the house."
+      "expect": {
+        "has": [
+          {
+            "item": "Empty bucket",
+            "id": 3727
+          }
+        ]
+      },
+      "note": "Everything you need is in the house; you may carry nothing in."
     },
     {
       "id": "peer-accept",
@@ -3093,8 +4747,7 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "attribute": {
-          "fremtrials:thorvald-vote": false,
-          "fremtrials:warrior-accepted": true
+          "PeerStarted": true
         }
       }
     },
