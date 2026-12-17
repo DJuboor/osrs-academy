@@ -76,6 +76,7 @@ class QuestRun:
         self.last_call: tuple[str, dict[str, Any]] = ("", {})
         self.steps_passed = 0
         self.said: deque[str] = deque(maxlen=4)  # the last lines of conversation, for a failed row
+        self.spoken: list[str] = []  # and every line of it the attempt went through
         self.current: tuple[list[str], dict[str, Any]] = ([], {})  # the step being attempted: its dialogue, itself
 
     # ---- set-up ----
@@ -269,6 +270,7 @@ class QuestRun:
                 r = self.do("make", item=named[0] if named else 1, amount="all")
             elif box.get("canContinue"):
                 self.said.append(str(box.get("text"))[:160])
+                self.spoken.append(str(box.get("text")))
                 r = self.do("dialogue_continue")
             else:
                 return r  # an interface with nothing a dialogue rule covers
@@ -461,21 +463,34 @@ class QuestRun:
                 return
 
     def switch(self, step: dict[str, Any]) -> None:
-        """A fight whose opponent turns its prayer to the last blow's style: before each blow, the weapon and the
-        opponent quest_helper names."""
-        held = None
+        """A fight whose opponent turns its prayer to the last blow's style, or changes form: before each blow, the
+        weapon, the prayer and the opponent quest_helper names."""
+        held = praying = None
         for _ in range(SWITCHES):
             now = self.helper().get("step") or {}
             foe = now.get("fight") or {}
             if now.get("id") != step.get("id") or not foe.get("wield"):
+                if praying:
+                    self.s.call("prayer", name=praying, on=False)
                 return
             self.eat()
+            if foe.get("pray") != praying:
+                praying = self.pray(foe["pray"]) if foe.get("pray") else None
             if foe["wield"] != held and "error" not in self.s.call("inventory_option", item=foe["wield"], option="Wield"):
                 held = foe["wield"]
             self.s.call("interact", target=foe["npc"], option="Attack", maxTicks=SWING)
             r = self.s.call("wait_event", kinds=["died", "dialogue"], maxTicks=SWING)
             if isinstance(r.get("open"), dict):
                 self.talk(r, [], step)
+
+    def pray(self, name: str) -> str | None:
+        """The prayer on, a dose drunk first when no points are left for it; None when it stayed off."""
+        for dose in (None, 4, 3, 2, 1):
+            if dose and "error" in self.s.call("inventory_option", item=f"Super restore({dose})", option="Drink"):
+                continue
+            if self.s.call("prayer", name=name, on=True).get("on"):
+                return name
+        return None
 
     def foe_near(self, name: str) -> bool:
         npcs = (self.s.call("observe", radius=FOE_RADIUS).get("nearby") or {}).get("npcs") or []
@@ -569,7 +584,7 @@ class QuestRun:
                 self.do("inventory_option", item=str(i["item"]), option="Wield")
 
     def attempt(self, helper: dict[str, Any], step: dict[str, Any], plan: steps.Plan, again: bool = False) -> None:
-        self.problem = ""
+        self.problem, self.spoken = "", []
         self.current = (plan.dialogue, step)
         if steps.is_game(step, self.guide.raw) and step.get("clicks"):  # on its panel already: the action would leave it
             return self.play(step)
@@ -595,6 +610,9 @@ class QuestRun:
             if spot and (spot.get("distance") or 99) > 3:
                 self.go(int(spot["x"]), int(spot["y"]), int(spot.get("z", (self.s.pos or (0, 0, 0))[2])), False, plan, step, near_enough=False)
         r: dict[str, Any] = self.s.status
+        prayer = ((plan.fight or {}).get("requires") or {}).get("prayer")  # the one the guide says the fight is not survived without
+        if prayer:
+            self.pray(prayer)
         for tool, args in plan.calls:
             if tool == "click":
                 if steps.turns_page(args):  # the book was read to its last page as it opened: a turn past it loses what it asks
@@ -651,6 +669,8 @@ class QuestRun:
                 self.do("shop_buy", item=item, amount=count)
         if plan.fight or "combat" in (self.s.status.get("busy") or []):
             self.fight(plan, step)
+            if prayer:
+                self.s.call("prayer", name=prayer, on=False)
             self.loot(step)
         elif isinstance(r.get("open"), dict) and not self.problem:
             self.talk(r, plan.dialogue, step)
@@ -749,7 +769,7 @@ class QuestRun:
                     self.attempt(helper, step, plan, again=attempts > 1)
                     new = list(self.s.messages)[-min(len(self.s.messages), self.s.heard - heard):] if self.s.heard > heard else []
                     self.make_room(new)
-                    self.free_hands(new)
+                    self.free_hands(new + self.spoken)
                     self.restore_prayer(new)
                     if self.s.deaths > deaths:
                         died += 1

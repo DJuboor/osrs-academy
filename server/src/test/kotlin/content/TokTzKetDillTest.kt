@@ -14,6 +14,7 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -136,6 +137,19 @@ class TokTzKetDillTest {
             }
             assertEquals(TokTzKetDill.CHAMBER, TokTzKetDill.stage(p))
             assertEquals(2, jumps, "over the third tunnel's cave-in and back, before its pillar")
+        }
+    }
+
+    @Test
+    fun the_quest_helper_names_the_pickaxe_until_the_armour_breaks_then_the_crushing_weapon() {
+        TestUtils.getMockPlayer("toktz-lair").use { p ->
+            val weapons = mapOf("armour" to "Rune pickaxe", "broken" to "Rune mace")
+            stage(p, TokTzKetDill.CHAMBER)
+            assertNull(DillTunnels.nextBlow(p, weapons), "outside the lair")
+            DillTunnels.enterLair(p)
+            assertEquals("Rune pickaxe", DillTunnels.nextBlow(p, weapons)!!["wield"])
+            DillTunnels.current(p)!!.dill!!.transform(TokTzKetDill.DILL_BROKEN)
+            assertEquals("Rune mace", DillTunnels.nextBlow(p, weapons)!!["wield"])
         }
     }
 

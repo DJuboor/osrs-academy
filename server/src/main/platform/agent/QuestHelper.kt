@@ -438,6 +438,10 @@ object QuestHelper {
         if (s["puzzle"] == "coa-keypad") out["input"] = content.quest.curseofarrav.Heist.code(p)
         // Legacy of Seergaze: the bodyguard still standing, and which of the fight's two weapons he does not pray against
         if (s["puzzle"] == "seergaze-guards") content.quest.legacyofseergaze.SeergazeScenes.openGuard(p, (s["fight"] as Map<*, *>)["switch"] as Map<*, *>)?.let { out["fight"] = it; out.remove("action"); out.remove("target") }
+        // TokTz-Ket-Dill: a pickaxe until its armour breaks, then a crushing weapon
+        if (s["puzzle"] == "toktz-dill") content.quest.toktzketdill.DillTunnels.nextBlow(p, (s["fight"] as Map<*, *>)["switch"] as Map<*, *>)?.let { out["fight"] = it; out.remove("action"); out.remove("target") }
+        // While Guthix Sleeps: the prayer against the Balance Elemental's form, the weapon a tormented demon does not pray against
+        if (s["puzzle"] == "wgs-temple") content.quest.whileguthixsleeps.WgsFights.nextBlow(p, (s["fight"] as Map<*, *>)["switch"] as Map<*, *>)?.let { out["fight"] = it; out.remove("action"); out.remove("target") }
         // Death Plateau: Harold's bet, by what he holds now
         if (s["puzzle"] == "dp-bet") out["input"] = content.quest.deathplateau.HaroldDialogueFile.bet(p)
         // As a First Resort: the kebbit hunt's next move (deadfall, bait, lure, fetch, wait by the trap)

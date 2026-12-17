@@ -129,6 +129,26 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Black platelegs",
         "id": 1077
+      },
+      {
+        "item": "Rope",
+        "id": 954,
+        "note": "only if none hangs in Lumbridge Swamp's dark hole yet"
+      },
+      {
+        "item": "Rune scimitar",
+        "id": 1333,
+        "note": "or any other melee weapon"
+      },
+      {
+        "item": "Rune crossbow",
+        "id": 9185,
+        "note": "the tormented demons take two styles of attack; any ranged weapon will do"
+      },
+      {
+        "item": "Rune bolts",
+        "id": 9144,
+        "count": 100
       }
     ],
     "recommended": [
@@ -137,6 +157,11 @@ The steps follow the player's actual state: each applies when its condition hold
         "id": 379,
         "count": 40,
         "food": true
+      },
+      {
+        "item": "Super restore(4)",
+        "id": 3024,
+        "count": 4
       }
     ]
   },
@@ -3329,7 +3354,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "fortress-kit",
-      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), to fight the Dark Squall (200 fire, 150 air, 40 death) and to teleport out, your weapon and ten lobsters. Leave six spaces.",
+      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), to fight the Dark Squall (200 fire, 150 air, 40 death) and to teleport out, your weapon and eight lobsters. Leave eight spaces.",
       "when": {
         "stage": 28,
         "not": {
@@ -3424,7 +3449,11 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Lobster",
           "id": 379,
-          "count": 10
+          "count": 8
+        },
+        {
+          "item": "Rune scimitar",
+          "id": 1333
         }
       ],
       "expect": {
@@ -3649,6 +3678,15 @@ The steps follow the player's actual state: each applies when its condition hold
           "item": "Elite black platelegs",
           "id": 14490,
           "consumed": false
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 8
+        },
+        {
+          "item": "Rune scimitar",
+          "id": 1333
         }
       ],
       "expect": {
@@ -3836,7 +3874,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "knight1",
-      "text": "Go east from where you climbed down: an elite black knight stands there alone. The first three you kill each leave a piece of their armour.",
+      "text": "Go east from where you climbed down: an elite black knight stands there alone. Pray Protect from Melee: he hits hard and often. The first three you kill each leave a piece of their armour.",
       "when": {
         "stage": 29,
         "attribute": {
@@ -3858,7 +3896,10 @@ The steps follow the player's actual state: each applies when its condition hold
         "npc": "Elite Black Knight",
         "id": 8324,
         "ends": "death",
-        "appears": "in the clear ground to the east"
+        "appears": "in the clear ground to the east",
+        "requires": {
+          "prayer": "Protect from Melee"
+        }
       },
       "expect": {
         "attribute": {
@@ -3871,11 +3912,19 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         ]
       },
-      "repeat": 6
+      "repeat": 6,
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "knight2",
-      "text": "Go east from where you climbed down: an elite black knight stands there alone. The first three you kill each leave a piece of their armour.",
+      "text": "Go east from where you climbed down: an elite black knight stands there alone. Pray Protect from Melee: he hits hard and often. The first three you kill each leave a piece of their armour.",
       "when": {
         "stage": 29,
         "attribute": {
@@ -3897,7 +3946,10 @@ The steps follow the player's actual state: each applies when its condition hold
         "npc": "Elite Black Knight",
         "id": 8324,
         "ends": "death",
-        "appears": "in the clear ground to the east"
+        "appears": "in the clear ground to the east",
+        "requires": {
+          "prayer": "Protect from Melee"
+        }
       },
       "expect": {
         "attribute": {
@@ -3910,11 +3962,19 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         ]
       },
-      "repeat": 6
+      "repeat": 6,
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "knight3",
-      "text": "Go east from where you climbed down: an elite black knight stands there alone. The first three you kill each leave a piece of their armour.",
+      "text": "Go east from where you climbed down: an elite black knight stands there alone. Pray Protect from Melee: he hits hard and often. The first three you kill each leave a piece of their armour.",
       "when": {
         "stage": 29,
         "attribute": {
@@ -3936,7 +3996,10 @@ The steps follow the player's actual state: each applies when its condition hold
         "npc": "Elite Black Knight",
         "id": 8324,
         "ends": "death",
-        "appears": "in the clear ground to the east"
+        "appears": "in the clear ground to the east",
+        "requires": {
+          "prayer": "Protect from Melee"
+        }
       },
       "expect": {
         "attribute": {
@@ -3949,7 +4012,15 @@ The steps follow the player's actual state: each applies when its condition hold
           }
         ]
       },
-      "repeat": 6
+      "repeat": 6,
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "worn": true,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "suit-open",
@@ -7312,6 +7383,36 @@ The steps follow the player's actual state: each applies when its condition hold
       ]
     },
     {
+      "id": "swamp-rope",
+      "text": "If no rope hangs in Lumbridge Swamp's dark hole yet, use one on it: the way to the Tears of Guthix cave is down there, and it stays tied.",
+      "when": {
+        "stage": 33,
+        "attribute": {
+          "/save:wgs:movario": 0
+        },
+        "swamp_rope": false
+      },
+      "target": {
+        "loc": "loc/dark-hole-lumbridge-swamp",
+        "name": "Dark hole",
+        "x": 3169,
+        "y": 3172,
+        "z": 0
+      },
+      "action": {
+        "use": "Rope"
+      },
+      "items": [
+        {
+          "item": "Rope",
+          "id": 954
+        }
+      ],
+      "expect": {
+        "swamp_rope": true
+      }
+    },
+    {
       "id": "movario",
       "text": "In the Dark Squall's robes, talk to Movario in the Tears of Guthix cave.",
       "when": {
@@ -7354,8 +7455,177 @@ The steps follow the player's actual state: each applies when its condition hold
           "id": 14501,
           "worn": true,
           "consumed": false
+        },
+        {
+          "item": "Sapphire lantern",
+          "id": 4702,
+          "consumed": false
         }
       ]
+    },
+    {
+      "id": "chasm-clear",
+      "text": "Bank the robes and whatever else you carry: the chasm and the temple below it fill a pack.",
+      "when": {
+        "stage": 33,
+        "attribute": {
+          "/save:wgs:movario": 1
+        },
+        "any": [
+          {
+            "has": [
+              {
+                "item": "Dagon'hai robe top",
+                "id": 14497
+              }
+            ]
+          },
+          {
+            "has": [
+              {
+                "item": "Coins",
+                "id": 995
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "bank": "deposit"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490
+        },
+        {
+          "item": "Sapphire lantern",
+          "id": 4702
+        },
+        {
+          "item": "Rune scimitar",
+          "id": 1333
+        },
+        {
+          "item": "Rune crossbow",
+          "id": 9185
+        },
+        {
+          "item": "Rune bolts",
+          "id": 9144,
+          "count": 100
+        },
+        {
+          "item": "Super restore(4)",
+          "id": 3024,
+          "count": 4
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 10
+        }
+      ],
+      "expect": {
+        "not": {
+          "any": [
+            {
+              "has": [
+                {
+                  "item": "Dagon'hai robe top",
+                  "id": 14497
+                }
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Coins",
+                  "id": 995
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chasm-kit",
+      "text": "Two fights wait in the temple below, so pack for them: the elite black armour or better, a melee and a ranged weapon, four super restores, ten lobsters and the lit sapphire lantern.",
+      "when": {
+        "stage": 33,
+        "attribute": {
+          "/save:wgs:movario": 1
+        },
+        "not": {
+          "has": [
+            {
+              "item": "Rune crossbow",
+              "id": 9185
+            }
+          ]
+        }
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Elite black full helm",
+          "id": 14494
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490
+        },
+        {
+          "item": "Sapphire lantern",
+          "id": 4702
+        },
+        {
+          "item": "Rune scimitar",
+          "id": 1333
+        },
+        {
+          "item": "Rune crossbow",
+          "id": 9185
+        },
+        {
+          "item": "Rune bolts",
+          "id": 9144,
+          "count": 100
+        },
+        {
+          "item": "Super restore(4)",
+          "id": 3024,
+          "count": 4
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 10
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Rune crossbow",
+            "id": 9185
+          }
+        ]
+      }
     },
     {
       "id": "chasm",
@@ -7386,6 +7656,24 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Sapphire lantern",
           "id": 4702,
+          "consumed": false
+        },
+        {
+          "item": "Elite black full helm",
+          "id": 14494,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platebody",
+          "id": 14492,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Elite black platelegs",
+          "id": 14490,
+          "worn": true,
           "consumed": false
         }
       ]
@@ -7703,7 +7991,30 @@ The steps follow the player's actual state: each applies when its condition hold
             "id": 14517
           }
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Go south to the three skulls.",
+          "target": {
+            "name": "The skulls",
+            "x": 2527,
+            "y": 5837,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2515,
+              5832,
+              2540,
+              5844,
+              0
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "key-earth",
@@ -7742,7 +8053,30 @@ The steps follow the player's actual state: each applies when its condition hold
             "id": 14516
           }
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Go south to the three skulls.",
+          "target": {
+            "name": "The skulls",
+            "x": 2527,
+            "y": 5837,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2515,
+              5832,
+              2540,
+              5844,
+              0
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "key-air",
@@ -7781,7 +8115,30 @@ The steps follow the player's actual state: each applies when its condition hold
             "id": 14515
           }
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Go south to the three skulls.",
+          "target": {
+            "name": "The skulls",
+            "x": 2527,
+            "y": 5837,
+            "z": 0
+          },
+          "action": {
+            "travel": true
+          },
+          "done": {
+            "area": [
+              2515,
+              5832,
+              2540,
+              5844,
+              0
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "key-water",
@@ -7926,12 +8283,25 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           "done": {
             "not": {
-              "area": [
-                2516,
-                5826,
-                2540,
-                5836,
-                1
+              "any": [
+                {
+                  "area": [
+                    2516,
+                    5826,
+                    2540,
+                    5836,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2516,
+                    5826,
+                    2540,
+                    5834,
+                    2
+                  ]
+                }
               ]
             }
           }
@@ -8025,12 +8395,25 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           "done": {
             "not": {
-              "area": [
-                2516,
-                5826,
-                2540,
-                5836,
-                1
+              "any": [
+                {
+                  "area": [
+                    2516,
+                    5826,
+                    2540,
+                    5836,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2516,
+                    5826,
+                    2540,
+                    5834,
+                    2
+                  ]
+                }
               ]
             }
           }
@@ -8050,12 +8433,34 @@ The steps follow the player's actual state: each applies when its condition hold
             "any": [
               {
                 "not": {
-                  "area": [
-                    2560,
-                    5824,
-                    2623,
-                    5887,
-                    0
+                  "any": [
+                    {
+                      "area": [
+                        2560,
+                        5824,
+                        2623,
+                        5887,
+                        0
+                      ]
+                    },
+                    {
+                      "area": [
+                        2516,
+                        5826,
+                        2540,
+                        5836,
+                        1
+                      ]
+                    },
+                    {
+                      "area": [
+                        2516,
+                        5826,
+                        2540,
+                        5834,
+                        2
+                      ]
+                    }
                   ]
                 }
               },
@@ -8160,12 +8565,25 @@ The steps follow the player's actual state: each applies when its condition hold
           },
           "done": {
             "not": {
-              "area": [
-                2516,
-                5826,
-                2540,
-                5836,
-                1
+              "any": [
+                {
+                  "area": [
+                    2516,
+                    5826,
+                    2540,
+                    5836,
+                    1
+                  ]
+                },
+                {
+                  "area": [
+                    2516,
+                    5826,
+                    2540,
+                    5834,
+                    2
+                  ]
+                }
               ]
             }
           }
@@ -8185,12 +8603,34 @@ The steps follow the player's actual state: each applies when its condition hold
             "any": [
               {
                 "not": {
-                  "area": [
-                    2560,
-                    5824,
-                    2623,
-                    5887,
-                    0
+                  "any": [
+                    {
+                      "area": [
+                        2560,
+                        5824,
+                        2623,
+                        5887,
+                        0
+                      ]
+                    },
+                    {
+                      "area": [
+                        2516,
+                        5826,
+                        2540,
+                        5836,
+                        1
+                      ]
+                    },
+                    {
+                      "area": [
+                        2516,
+                        5826,
+                        2540,
+                        5834,
+                        2
+                      ]
+                    }
                   ]
                 }
               },
@@ -8476,7 +8916,7 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "target": {
-        "name": "Druid spirit",
+        "name": "Druid spirit (8456)",
         "x": 2527,
         "y": 5775,
         "z": 0
@@ -8539,7 +8979,7 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "target": {
-        "name": "Druid spirit",
+        "name": "Druid spirit (8457)",
         "x": 2532,
         "y": 5781,
         "z": 0
@@ -8602,7 +9042,7 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "target": {
-        "name": "Druid spirit",
+        "name": "Druid spirit (8458)",
         "x": 2545,
         "y": 5775,
         "z": 0
@@ -8665,7 +9105,7 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "target": {
-        "name": "Druid spirit",
+        "name": "Druid spirit (8459)",
         "x": 2547,
         "y": 5781,
         "z": 0
@@ -8738,7 +9178,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "balance",
-      "text": "Go through the huge door south of the table and on to the chamber in the south-east; search the mysterious stone and defeat the Balance Elemental.",
+      "text": "Go through the huge door south of the table and on to the chamber in the south-east; search the mysterious stone and defeat the Balance Elemental. Pray against the form it is in: the bow is ranged, the club melee, the spikes of water magic. It drains your stats, so bring super restores.",
       "when": {
         "stage": 37,
         "attribute": {
@@ -8790,13 +9230,25 @@ The steps follow the player's actual state: each applies when its condition hold
           "attribute": {
             "/save:wgs:balance-beaten": 1
           }
+        },
+        "switch": {
+          "melee": "Rune scimitar",
+          "range": "Rune crossbow"
         }
       },
       "expect": {
         "attribute": {
           "/save:wgs:balance-beaten": 1
         }
-      }
+      },
+      "puzzle": "wgs-temple",
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "consumed": false
+        }
+      ]
     },
     {
       "id": "balance-stone",
@@ -8888,7 +9340,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "demons",
-      "text": "Kill the two tormented demons with Idria and the Guardians. If you had to leave or died, search the stone and they come back.",
+      "text": "Kill the two tormented demons with the Guardians. The stone's power holds your combat stats and hitpoints at 255; a demon prays against the style that hurts it most, so change between melee and ranged. If you leave, search the stone and they come back.",
       "when": {
         "stage": 39,
         "attribute": {
@@ -8938,13 +9390,35 @@ The steps follow the player's actual state: each applies when its condition hold
           "attribute": {
             "/save:wgs:demons-beaten": 1
           }
+        },
+        "switch": {
+          "melee": "Rune scimitar",
+          "range": "Rune crossbow"
         }
       },
       "expect": {
         "attribute": {
           "/save:wgs:demons-beaten": 1
         }
-      }
+      },
+      "puzzle": "wgs-temple",
+      "items": [
+        {
+          "item": "Rune scimitar",
+          "id": 1333,
+          "consumed": false
+        },
+        {
+          "item": "Rune crossbow",
+          "id": 9185,
+          "consumed": false
+        },
+        {
+          "item": "Rune bolts",
+          "id": 9144,
+          "worn": true
+        }
+      ]
     },
     {
       "id": "demons-idria",
@@ -9115,7 +9589,10 @@ The steps follow the player's actual state: each applies when its condition hold
     "ice-wall",
     "ledge",
     "afterlucien",
+    "swamp-rope",
     "movario",
+    "chasm-clear",
+    "chasm-kit",
     "chasm",
     "spade",
     "chisel",

@@ -26,6 +26,8 @@ class WgsListeners : InteractionListener {
         // the lens is held up in the shop's doorway, not at the counter
         setDest(IntType.SCENERY, intArrayOf(W.BETTY_COUNTER_SEED), "use") { _, _ -> W.BETTY_DOORWAY }
         setDest(IntType.SCENERY, intArrayOf(W.CATACOMB_WALL_DOWN), "jump-down") { _, node -> node.location.transform(0, 1, 0) }
+        // the one tile of the snow wall by the temple, where the map has no way onto the climb
+        setDest(IntType.SCENERY, intArrayOf(W.CLIMB_DOWN_WALL), "climb-down") { _, node -> node.location.transform(1, 0, 0) }
     }
 
     override fun defineListeners() {

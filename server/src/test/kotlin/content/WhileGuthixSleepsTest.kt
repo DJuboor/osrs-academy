@@ -10,6 +10,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.QuestRepository
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
@@ -248,6 +249,12 @@ class WhileGuthixSleepsTest {
         TestUtils.getMockPlayer("wgs-chasm").use { p ->
             stage(p, Q.CHASM_PUZZLE)
             fun at(x: Int, y: Int, z: Int = 0): Location { Region.load(RegionManager.forId(Location.create(x, y, z).regionId)); return Location.create(x, y, z) }
+            for (tool in listOf(W.SPADE, W.HAMMER, W.CHISEL)) p.inventory.add(Item(tool))
+            for ((rocks, orb) in listOf(W.ROCKS[0] to W.FIRE_ORB, W.ROCKS[1] to W.EARTH_ORB)) {
+                WgsChasm.rocks(p, rocks)
+                while (p.dialogueInterpreter.dialogue != null) p.dialogueInterpreter.handle(0, 2)
+                assertTrue(p.inventory.remove(Item(orb)), "levered and chiselled, the rocks give their orb")
+            }
             for ((orb, key, recess) in listOf(Triple(W.EARTH_ORB, W.EARTH_KEY, W.RECESS_WEST), Triple(W.AIR_ORB, W.AIR_KEY, W.RECESS_EAST), Triple(W.FIRE_ORB, W.FIRE_KEY, W.RECESS_MIDDLE), Triple(W.WATER_ORB, W.WATER_KEY, W.SKULL_MOUTH))) {
                 p.inventory.add(Item(orb)); WgsChasm.orbOnHole(p, orb, recess)
                 assertTrue(p.inventory.contains(key, 1), "the key of $recess")
@@ -302,8 +309,11 @@ class WhileGuthixSleepsTest {
             e.skills.lifepoints -= 5
             val (form, left) = e.id to e.skills.lifepoints
             val changes = BalanceElementalBehavior()
+            p.location = W.BESIDE_STONE
+            assertEquals("Protect from Missiles", WgsFights.nextBlow(p, mapOf("melee" to "Rune scimitar"))!!["pray"])
             repeat(20) { changes.tick(e) }
             assertTrue(e.id != form, "another form")
+            assertEquals("Protect from Melee", WgsFights.nextBlow(p, mapOf("melee" to "Rune scimitar"))!!["pray"])
             assertEquals(left, e.skills.lifepoints)
             e.clear()
         }
@@ -433,6 +443,12 @@ class WhileGuthixSleepsTest {
             click(p, W.CATACOMB_WALL, "climb-up", Location.create(3045, 9973, 1))
             val hq = Location.create(3016, 10047, 2); val out = Location.create(3025, 10089, 1)
             click(p, W.SOLID_DOOR_NORTH, "open", hq)
+            p.inventory.add(Item(W.LOBSTER, 28))
+            click(p, W.KEY_RACK, "search", Location.create(3035, 10104, 1))
+            click(p, 41278, "search", Location.create(3036, 10099, 1))
+            assertEquals(0, Q.flag(p, "hq-food"), "a full pack leaves the desk as it was")
+            assertFalse(core.game.node.item.GroundItemManager.getItems().any { it.id == W.CELL_KEY }, "and drops no key")
+            p.inventory.clear()
             click(p, W.KEY_RACK, "search", Location.create(3035, 10104, 1))
             click(p, 41278, "search", Location.create(3036, 10099, 1))
             assertTrue(p.inventory.containsAtLeastOneItem(W.LOBSTER) && p.inventory.containsAtLeastOneItem(W.RESTORE))
@@ -459,8 +475,10 @@ class WhileGuthixSleepsTest {
             talk(p, silif)
             assertTrue(p.inventory.containsAtLeastOneItem(W.TELEORB), "by the maps Silif hands over his teleorb")
             fun mine(id: Int) = RegionManager.getLocalNPCs(W.SQUALL_SPOT, 12).firstOrNull { it.id == id && WgsFights.ownedBy(it, p) }
+            content.area.wilderness.BorkNPC().newInstance(null) // Bork's lair has a Surok of its own, whom nobody can strike
             click(p, W.HQ_LADDER_UP, "climb-up", Location.create(3054, 10103, 1))
             TestUtils.advanceTicks(6, false)
+            assertTrue(mine(W.SUROK_FIGHT)!!.isAttackable(p, core.game.node.entity.combat.CombatStyle.MAGIC, false), "a spell can be cast at Surok")
             mine(W.SUROK_FIGHT)!!.clear()
             TestUtils.advanceTicks(4, false)
             mine(W.SUROK_CAUGHT)!!.clear()
@@ -481,9 +499,14 @@ class WhileGuthixSleepsTest {
             p.location = W.BESIDE_STONE
             WgsChasm.mysteriousStone(p)
             assertEquals(2, mine().size)
-            p.location = Location.create(3222, 3218, 0) // where a death puts him
             TestUtils.advanceTicks(5, false)
+            assertEquals(WgsFights.JAS_LEVEL, p.skills.getLevel(Skills.STRENGTH), "the Stone of Jas' power")
+            assertEquals(WgsFights.JAS_LEVEL, p.skills.lifepoints)
+            p.location = Location.create(3222, 3218, 0) // where a death puts him
+            TestUtils.advanceTicks(8, false)
             assertEquals(0, mine().size)
+            assertEquals(p.skills.getStaticLevel(Skills.STRENGTH), p.skills.getLevel(Skills.STRENGTH), "left behind with the fight")
+            assertTrue(p.skills.lifepoints <= p.skills.maximumLifepoints)
             p.location = W.BESIDE_STONE
             WgsChasm.mysteriousStone(p)
             assertEquals(2, mine().size)

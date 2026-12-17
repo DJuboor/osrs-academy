@@ -297,6 +297,13 @@ def test_a_prerequisite_outside_the_quest_list_is_set_by_its_varp():
     assert args["quests"] == {"Doric's Quest": 100} and args["varps"] == {"492": 4}
 
 
+def test_the_food_a_guide_recommends_is_banked():
+    h = {"requirements": {"items": [], "recommended": [{"item": "Food (Lobster or better)", "need": 40}]}}
+    args = staging.setup_args(h, [], {})
+    assert {"item": "Lobster", "count": 40} in args["bank"]
+    assert args["inventory"][1:] == [{"item": "Lobster", "count": staging.FOOD}]
+
+
 def test_fairytale_i_banks_all_of_mortifers_items_since_the_account_rolls_three():
     args = staging.setup_args({}, [], {}, name="Fairytale I - Growing Pains")
     banked = {b.get("id") for b in args["bank"]}
@@ -888,6 +895,22 @@ def test_hands_the_game_wants_free_are_freed():
     assert s.made == []
     run.free_hands(["said: Juna | You must have both hands free to carry the bowl."])
     assert s.made == ["observe", "inventory_option", "inventory_option"] and run.sheathed == ["Rune scimitar", "Rune kiteshield"]
+
+
+def test_the_prayer_a_fight_requires_is_on_for_it_and_off_after():
+    from harness.quest import QuestRun
+
+    prayed = []
+
+    class Fight(FakeSession):
+        def call(self, tool, /, **args):
+            prayed.append((args["name"], args["on"]) if tool == "prayer" else tool)
+            return {}
+
+    run = QuestRun(Fight({}), Guide("While Guthix Sleeps", "quest/while-guthix-sleeps"), None, {})
+    step = {"action": {"option": "Attack"}, "target": {"name": "Elite Black Knight"}, "fight": {"npc": "Elite Black Knight", "requires": {"prayer": "Protect from Melee"}}}
+    run.attempt({}, step, steps.plan(step))
+    assert prayed.index(("Protect from Melee", True)) < prayed.index("interact") < prayed.index(("Protect from Melee", False))
 
 
 def test_a_fight_wakes_to_eat_whatever_food_is_carried():

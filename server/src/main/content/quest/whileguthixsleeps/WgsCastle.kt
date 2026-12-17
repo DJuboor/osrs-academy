@@ -194,14 +194,15 @@ object WgsCatacombs {
 
     fun keyRack(p: Player) {
         if (Q.stage(p) != Q.CATACOMBS || inInventory(p, W.CELL_KEY)) { sendMessage(p, "There's nothing here you need."); return }
-        addItemOrDrop(p, W.CELL_KEY)
+        if (noRoom(p, 1)) return
+        addItem(p, W.CELL_KEY)
         sendDialogue(p, "You search the key rack and find a tiny key.")
     }
 
     fun desk(p: Player, desk: Scenery) {
         when {
-            desk.location.x <= 3029 && take(p, "hq-runes", W.LAW, W.DEATH) -> sendDialogue(p, "You take the runes from the table.")
-            desk.location.x >= 3035 && take(p, "hq-food", W.LOBSTER, W.RESTORE) -> sendDialogue(p, "You take the food and potion from the desk.")
+            desk.location.x <= 3029 && take(p, "hq-runes", "You take the runes from the table.", W.LAW, W.DEATH) -> return
+            desk.location.x >= 3035 && take(p, "hq-food", "You take the food and potion from the desk.", W.LOBSTER, W.RESTORE) -> return
             desk.location.x in 3030..3034 && Q.stage(p) == Q.SQUALL_DISGUISE && !inInventory(p, W.STRANGE_TELEORB) -> {
                 addItemOrDrop(p, W.STRANGE_TELEORB); Q.setFlag(p, "strange-orb")
                 sendDialogue(p, "You find a strange orb-like object, similar to the commorb.")
@@ -210,11 +211,19 @@ object WgsCatacombs {
         }
     }
 
-    /** What lies on a table, once. */
-    private fun take(p: Player, flag: String, vararg items: Int): Boolean {
-        if (Q.flag(p, flag) != 0 || freeSlots(p) < items.size) return false
+    /** What lies on a table, once: false when it is taken already. */
+    private fun take(p: Player, flag: String, text: String, vararg items: Int): Boolean {
+        if (Q.flag(p, flag) != 0) return false
+        if (noRoom(p, items.size)) return true
         Q.setFlag(p, flag)
         for (item in items) addItem(p, item)
+        sendDialogue(p, text)
+        return true
+    }
+
+    private fun noRoom(p: Player, slots: Int): Boolean {
+        if (freeSlots(p) >= slots) return false
+        sendMessage(p, "You don't have enough inventory space to take what is here.")
         return true
     }
 

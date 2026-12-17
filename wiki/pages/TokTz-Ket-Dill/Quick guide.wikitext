@@ -60,6 +60,19 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Rune bolts",
         "id": 9144,
         "count": 100
+      },
+      {
+        "item": "Rune mace",
+        "id": 1432,
+        "note": "or any other crushing melee weapon"
+      }
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 30,
+        "food": true
       }
     ]
   },
@@ -2217,6 +2230,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "hur",
+      "optional": true,
       "text": "Ask a trapped TzHaar-Hur in the mine about the TokTz-Ket-Dill; the main tunnel south is open again, so bank if you need to.",
       "when": {
         "stage": 57
@@ -2256,6 +2270,36 @@ The steps follow the player's actual state: each applies when its condition hold
       "dialogue": [
         "Yes."
       ],
+      "items": [
+        {
+          "item": "Rune pickaxe",
+          "id": 1275,
+          "consumed": false
+        },
+        {
+          "item": "Rune mace",
+          "id": 1432,
+          "consumed": false
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 10
+        }
+      ],
+      "puzzle": "toktz-dill",
+      "fight": {
+        "npc": "TokTz-Ket-Dill",
+        "id": 7770,
+        "appears": "inside the cave",
+        "switch": {
+          "armour": "Rune pickaxe",
+          "broken": "Rune mace"
+        },
+        "ends": {
+          "stage": 60
+        }
+      },
       "expect": {
         "stage": 60
       }

@@ -394,6 +394,13 @@ object DillTunnels {
         runTask(player, 2) { if (dill.isActive) dill.attack(player) }
     }
 
+    /** The quest helper's next blow: the weapon of [weapons] (armour, broken) the TokTz-Ket-Dill's stone armour or its flesh asks for. */
+    fun nextBlow(player: Player, weapons: Map<*, *>): Map<String, Any>? {
+        val dill = current(player)?.dill?.takeIf { it.isActive } ?: return null
+        val weapon = weapons[if (dill.id == DILL) "armour" else "broken"] ?: return null
+        return mapOf("npc" to dill.name, "wield" to weapon, "switch" to true)
+    }
+
     fun dillFell(player: Player, dill: NPC) {
         produceGroundItem(player, 6529, 1000, dill.location)
         produceGroundItem(player, 532, 1, dill.location)

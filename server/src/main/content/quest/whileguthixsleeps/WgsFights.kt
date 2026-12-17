@@ -1,6 +1,7 @@
 package content.quest.whileguthixsleeps
 
 import content.quest.whileguthixsleeps.WhileGuthixSleeps.Companion as Q
+import content.area.lumbridge.TormentedDemonNPC
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
@@ -25,7 +26,8 @@ object WgsFights {
     private const val FIGHTING = "wgs:fighting"
 
     fun spawn(player: Player, id: Int, at: Location, attack: Boolean = true): NPC {
-        val npc = NPC.create(id, at)
+        // Surok's fighting form has a class of its own in Bork's lair (NPC.create), where nobody can strike him
+        val npc = if (id == W.SUROK_FIGHT) NPC(id, at) else NPC.create(id, at)
         npc.isRespawn = false
         npc.isWalks = true
         setAttribute(npc, OWNER, player.username)
@@ -133,12 +135,56 @@ object WgsFights {
         val foes = listOf(spawn(player, W.TORMENTED_DEMON, at.transform(-2, 2, 0)), spawn(player, W.TORMENTED_DEMON, at.transform(2, 2, 0)))
         val idria = spawn(player, W.IDRIA, at.transform(-1, -1, 0), attack = false)
         val guards = listOf(spawn(player, W.GUARDIAN_FIGHTER, at.transform(1, -1, 0), attack = false), spawn(player, W.GUARDIAN_FIGHTER, at.transform(0, -2, 0), attack = false))
+        empower(player)
         runTask(player, 3) { guards.zip(foes).forEach { (g, d) -> if (g.isActive && d.isActive) g.attack(d) } }
         watch(player, foes, guards + idria) {
             Q.setFlag(player, "demons-beaten")
             sendMessage(player, "The tormented demons fall. Idria is waiting.")
             runWorldTask(200) { (guards + idria).forEach { if (it.isActive) it.clear() } }
         }
+    }
+
+    private val JAS_SKILLS = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGE, Skills.MAGIC)
+    const val JAS_LEVEL = 255
+    private const val JAS = "wgs:jas"
+
+    /**
+     * The Stone of Jas' power in a player who touched it: every combat stat but prayer stands at 255, and so do the
+     * hitpoints, seconds after a blow, for as long as the demons are fought (the 2009 walkthrough).
+     */
+    private fun empower(player: Player) {
+        registerLogoutListener(player, JAS) { p -> weaken(p) }
+        submitWorldPulse(object : Pulse(3) {
+            override fun pulse(): Boolean {
+                if (!player.isActive) return true
+                if (!getAttribute(player, FIGHTING, false) || DeathTask.isDead(player)) {
+                    clearLogoutListener(player, JAS)
+                    weaken(player)
+                    return true
+                }
+                for (skill in JAS_SKILLS) if (player.skills.getLevel(skill) != JAS_LEVEL) player.skills.setLevel(skill, JAS_LEVEL)
+                player.skills.lifepoints = JAS_LEVEL
+                return false
+            }
+        })
+    }
+
+    private fun weaken(player: Player) {
+        for (skill in JAS_SKILLS) player.skills.setLevel(skill, player.skills.getStaticLevel(skill))
+        player.skills.lifepoints = player.skills.lifepoints.coerceAtMost(player.skills.maximumLifepoints)
+    }
+
+    /**
+     * The quest helper's next blow in the temple's two fights: the Balance Elemental with the prayer against the form it
+     * is in, the nearest tormented demon with the weapon of [weapons] (melee, range) it does not pray against.
+     */
+    fun nextBlow(player: Player, weapons: Map<*, *>): Map<String, Any>? {
+        val foe = RegionManager.getLocalNPCs(player.location, 20).filter { ownedBy(it, player) && !DeathTask.isDead(it) && (it.id in W.BALANCE_ELEMENTAL || it is TormentedDemonNPC) }
+            .minByOrNull { it.location.getDistance(player.location) } ?: return null
+        val weapon = weapons[if (foe is TormentedDemonNPC && foe.properties.protectStyle == CombatStyle.MELEE) "range" else "melee"] ?: return null
+        val blow = mapOf("npc" to foe.name, "wield" to weapon, "switch" to true)
+        val form = W.BALANCE_ELEMENTAL.indexOf(foe.id)
+        return if (form < 0) blow else blow + ("pray" to listOf("Protect from Missiles", "Protect from Melee", "Protect from Magic")[form])
     }
 }
 

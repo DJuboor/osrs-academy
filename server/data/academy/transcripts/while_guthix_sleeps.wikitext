@@ -2043,6 +2043,7 @@
 ===Searching the rocks (fire orb)===
 * {{tcond|If the player has a spade}}
 ** {{tbox|You search the rocks and find a crushed brazier beneath them. However, the rocks will need moving to be able to access it.}}
+** {{tselect|Do you want to try and lever the rocks?}}
 ** {{topt|Yes.}}
 *** {{tbox|pic=Fire orb detail.png|You manage to move the rocks out of the way, revealing the crushed brazier beneath them. A charged fire orb sits within it. It seems pretty well secured.}}
 *** {{tcond|If the player has both a hammer and chisel}}
@@ -2067,6 +2068,7 @@
 ===Searching the rocks (earth orb)===
 * {{tcond|If the player has a spade}}
 ** {{tbox|You search the rocks and find a crushed brazier beneath them. However, the rocks will need moving to be able to access it.}}
+** {{tselect|Do you want to try and lever the rocks?}}
 ** {{topt|Yes.}}
 *** {{tbox|pic=Earth orb detail.png|You manage to move the rocks out of the way, revealing the crushed brazier beneath them. A charged fire orb sits within it. It seems pretty well secured.}}
 *** {{tcond|If the player has both a hammer and chisel}}
@@ -2077,8 +2079,6 @@
 ***** {{tact|end}}
 *** {{tcond|If the player does not have both a hammer and chisel}}
 **** {{tact|end}}
-** {{topt|No.}}
-*** {{tact|end}}
 ** {{topt|No.}}
 *** {{tact|end}}
 * {{tcond|If the player does not have a spade}}
