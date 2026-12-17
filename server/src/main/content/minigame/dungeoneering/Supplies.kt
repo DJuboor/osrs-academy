@@ -71,21 +71,28 @@ object Supplies {
             .filter { it.first != "null" }.distinctBy { it.first }.toMap()
     }
 
-    /** What the start room's tables can hold: a weapon with what it shoots or casts; a piece of any style's armour. */
-    private val TABLE_WEAPONS = ResourceListeners.WEAPONS.map { listOf("${METALS[0]} $it" to 1) } + listOf(
-        listOf("${WOODS[0]} shortbow" to 1, "${METALS[0]} arrows" to 100), listOf("${WOODS[0]} longbow" to 1, "${METALS[0]} arrows" to 100),
-        listOf("${WOODS[0]} staff" to 1, "Air rune" to 100, "Mind rune" to 75))
-    private val TABLE_ARMOUR = (listOf("full helm", "platebody", "chainbody", "platelegs", "kiteshield", "gauntlets", "boots").map { "${METALS[0]} $it" } +
-        listOf("coif", "body", "chaps", "vambraces").map { "${LEATHERS[0]} $it" } +
-        listOf("hood", "robe top", "robe bottom", "gloves", "shoes").map { "${CLOTHS[0]} $it" }).map { listOf(it to 1) }
+    /** A thing the start room's tables can hold, at a tier (0-10): it is used with every one of [skills]. */
+    private class Laid(vararg val skills: Int, val at: (Int) -> List<Pair<String, Int>>)
+    private val TABLE_WEAPONS = ResourceListeners.WEAPONS.map { w -> Laid(Skills.ATTACK) { t -> listOf("${METALS[t]} $w" to 1) } } +
+        listOf("shortbow", "longbow").map { b -> Laid(Skills.RANGE) { t -> listOf("${WOODS[t]} $b" to 1, "${METALS[t]} arrows" to 100) } } +
+        // the wind spell a caster of the staff's level has: strike, bolt (17), blast (41) or wave (62)
+        Laid(Skills.MAGIC) { t -> listOf("${WOODS[t]} staff" to 1, "Air rune" to 100, (when { t < 2 -> "Mind"; t < 5 -> "Chaos"; t < 7 -> "Death"; else -> "Blood" } + " rune") to 75) }
+    private val TABLE_ARMOUR = listOf("full helm", "platebody", "chainbody", "platelegs", "kiteshield", "gauntlets", "boots").map { a -> Laid(Skills.DEFENCE) { t -> listOf("${METALS[t]} $a" to 1) } } +
+        listOf("coif", "body", "chaps", "vambraces").map { a -> Laid(Skills.DEFENCE, Skills.RANGE) { t -> listOf("${LEATHERS[t]} $a" to 1) } } +
+        listOf("hood", "robe top", "robe bottom", "gloves", "shoes").map { a -> Laid(Skills.DEFENCE, Skills.MAGIC) { t -> listOf("${CLOTHS[t]} $a" to 1) } }
+
+    /** The highest tier (0-7) the tables hold for [level]: "skill level-20", and "up to tier 8 equipment" (the Rooms page, fetched 2026-12-17; none of 2010 to 2013 names a tier). */
+    private fun tableTier(level: Int): Int = (level / 10 - 2).coerceIn(0, 7)
 
     /**
      * What lies on the start room's tables, a list a table: from complexity 3 "a small selection of weapons", from 4 "of
      * weapons and armor" (RuneHQ's guide, 2012-02; the Rooms page, 2012-02, has the items there random). Ours: two of each for
-     * every member of the [party], of the first tier as the kit's.
+     * every member of the [party], each of any tier up to its [tableTier] for the party's best [level] in what it is used with.
      */
-    fun table(complexity: Int, party: Int, rnd: kotlin.random.Random): List<List<Pair<String, Int>>> =
-        (if (complexity >= 3) List(2 * party) { TABLE_WEAPONS.random(rnd) } else emptyList()) + (if (complexity >= 4) List(2 * party) { TABLE_ARMOUR.random(rnd) } else emptyList())
+    fun table(complexity: Int, party: Int, rnd: kotlin.random.Random, level: (Int) -> Int): List<List<Pair<String, Int>>> {
+        fun some(of: List<Laid>) = List(2 * party) { of.random(rnd).let { l -> l.at(rnd.nextInt(tableTier(l.skills.minOf(level)) + 1)) } }
+        return (if (complexity >= 3) some(TABLE_WEAPONS) else emptyList()) + (if (complexity >= 4) some(TABLE_ARMOUR) else emptyList())
+    }
 
     /** Lays the start room's [table] on its tables, any table's tiles in turn. */
     fun lay(d: Dungeon) {
@@ -94,8 +101,8 @@ object Supplies {
         val tiles = (0 until 16).flatMap { x -> (0 until 16).map { y -> base.transform(x, y, 0) } }
             .filter { l -> core.game.world.map.RegionManager.getObject(l.x, l.y, l.z, -1, 10)?.name == "Table" }.shuffled(rnd)
         if (tiles.isEmpty()) return
-        for ((i, stack) in table(d.settings.complexity, d.partySize, rnd).withIndex()) for ((name, n) in stack)
-            byName[name]?.let { DungeonDrops.place(it, n, tiles[i % tiles.size]) }
+        for ((i, stack) in table(d.settings.complexity, d.partySize, rnd) { skill -> d.players.maxOf { getStatLevel(it, skill) } }.withIndex()) for ((name, n) in stack)
+            DungeonDrops.place(DungeonDrops.id(name), n, tiles[i % tiles.size])
     }
 
     /** [p]'s kit for [s], as obj names and counts. */
