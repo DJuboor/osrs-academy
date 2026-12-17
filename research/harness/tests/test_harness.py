@@ -421,6 +421,28 @@ def test_a_step_begun_on_low_hitpoints_with_the_food_banked_fetches_it_first():
     assert ("bank_withdraw", {"item": "Lobster", "amount": staging.FOOD}) in s.args
 
 
+def test_a_fight_only_spells_win_is_cast_until_the_opponent_is_dead():
+    # Given TokTz-Ket-Dill's fire monster across the lava, which takes three blasts
+    from harness.quest import QuestRun
+
+    class Caster(FakeSession):
+        casts = 0
+
+        def call(self, tool, /, **args):
+            self.casts += tool == "cast_spell"
+            if tool == "wait_event":
+                return {"events": [{"kind": "kill"}], "reason": "event"} if self.casts == 2 else {"reason": "timeout"}
+            return super().call(tool, **args)
+
+    s = Caster({})
+    s.status = {"hitpoints": 99, "maxHitpoints": 99, "busy": []}
+    run = QuestRun(s, Guide("TokTz-Ket-Dill", "quest/toktz-ket-dill"), None, {})
+    # When the step's first cast is done and the fight goes on
+    run.fight(steps.Plan("spell", [("cast_spell", {"spell": "Fire Blast", "target": "Fire monster"})], fight={"npc": "Fire monster", "appears": "across the lava", "ends": "death"}), {})
+    # Then the spell is cast until it is dead, never the weapon swung
+    assert s.casts == 2
+
+
 def test_travel_refused_for_weapons_or_armour_is_told_by_its_reason():
     assert steps.wants_unarmed({"result": "blocked", "reason": "needs no weapons or armour (Entrana)"})
     assert not steps.wants_unarmed({"result": "blocked", "reason": "needs a rope"}) and not steps.wants_unarmed({})

@@ -229,7 +229,8 @@ class QuestRun:
             return
         self.to_bank(plan, step)
         self.s.call("bank_withdraw", item="Lobster", amount=staging.FOOD)
-        self.eat()
+        if self.eat():  # healed at the bank: as many again for the way
+            self.s.call("bank_withdraw", item="Lobster", amount=staging.FOOD)
 
     def talk(self, r: dict[str, Any], dialogue: list[str], step: dict[str, Any]) -> dict[str, Any]:
         """Through what the last call opened: continue lines, pick the step's scripted choice, answer a make menu,
@@ -412,6 +413,9 @@ class QuestRun:
         f = plan.fight or {}
         if f.get("switch"):
             return self.switch(step)
+        spell = next((args for tool, args in plan.calls if tool == "cast_spell"), None)
+        if spell and f.get("npc"):
+            return self.cast_until(spell, int(f.get("count") or 1), step)
         kills = 0
         if steps.appears(plan) and "combat" not in (self.s.status.get("busy") or []):
             self.s.call("interact", target=str(f["npc"]), option="Attack", maxTicks=SWING)  # what the step's action brought out is fought
@@ -442,6 +446,19 @@ class QuestRun:
                     return
                 continue
             return
+
+    def cast_until(self, spell: dict[str, Any], count: int, step: dict[str, Any]) -> None:
+        """A fight only spells win: the step's spell again and again (the first is cast), until the opponent is dead."""
+        for _ in range(SWITCHES):
+            r = self.s.call("wait_event", kinds=["died", "kill", "dialogue"], maxTicks=SWING)
+            count -= sum(1 for e in r.get("events") or [] if e.get("kind") == "kill")
+            if isinstance(r.get("open"), dict):
+                self.talk(r, [], step)
+            if count <= 0 or r.get("reason") == "event" and any(e.get("kind") == "died" for e in r.get("events") or []):
+                return
+            self.eat()
+            if "error" in self.s.call("cast_spell", **spell):
+                return
 
     def switch(self, step: dict[str, Any]) -> None:
         """A fight whose opponent turns its prayer to the last blow's style: before each blow, the weapon and the
