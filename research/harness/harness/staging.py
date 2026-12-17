@@ -20,6 +20,7 @@ EXTRA_BANK_IDS = {"Fairytale I - Growing Pains": (261, 534, 243, 6034, 1987, 500
                                                    2970, 2974, 2972, 1462, 3138, 223, 3379, 3000, 231, 1617, 1619, 407, 239)}
 # a prerequisite outside the quest list, as the varps that say it is done: Enter the Abyss is the Zamorak mage's varp
 PREREQUISITE_VARPS = {"Enter the Abyss": {"492": 4}}
+SETUP_VARPS = {"The Temple at Senntisten": {"1010": 125}}  # what a start asks for beyond quests and skills: the museum's Kudos
 # guides a player walks without armour: The Giant Dwarf's bookcase bears 30 kg, and nothing in it fights; Unferth
 # takes no doctor with a weapon or shield in hand (A Tail of Two Cats)
 NO_GEAR = {"The Giant Dwarf", "Recruitment Drive", "A Tail of Two Cats"}
@@ -152,6 +153,7 @@ def setup_args(helper: dict[str, Any], skills: list[str], done_stages: dict[str,
         "quests": {q: v for q, v in done_stages.items() if q not in PREREQUISITE_VARPS},
     }
     varps = {k: v for q in done_stages if q in PREREQUISITE_VARPS for k, v in PREREQUISITE_VARPS[q].items()}
+    varps |= SETUP_VARPS.get(name, {})
     if varps:
         args["varps"] = varps
     step = helper.get("step") or {}
