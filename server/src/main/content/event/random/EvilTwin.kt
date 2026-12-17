@@ -17,6 +17,7 @@ import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.Direction
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import org.rs09.consts.NPCs
@@ -71,8 +72,8 @@ object EvilTwin {
     private val ARRIVE = Location.create(1862, 5136, 0)
     private val PEN_SW = Location.create(1866, 5124, 0)
     private val PEN_NE = Location.create(1875, 5131, 0)
-    private val CAGE = Location.create(1873, 5137, 0)
-    private val MOLLY_SIDE_OF_DOOR = Location.create(1863, 5137, 0)
+    private val CAGE = Location.create(1866, 5124, 0) // in the pen's south-west corner
+    private val MOLLY_SIDE_OF_DOOR = Location.create(1864, 5137, 0) // the room's last tile, the door on its east edge
     private val PEN_SIDE_OF_DOOR = Location.create(1865, 5137, 0)
 
     fun suspectFor(look: Int) = NPCs.SUSPECT_3852 + look
@@ -85,10 +86,9 @@ object EvilTwin {
         RandomEventInstance.spawn(region, NPC(NPCs.MOLLY_3892 + look), local(player, MOLLY_AT), Direction.EAST)
         // The twin and four civilians with other looks wander the pen.
         val others = (0 until LOOKS).filter { it != look }.shuffled().take(4)
-        for (l in listOf(look) + others) {
-            val at = Location.create(RandomFunction.random(PEN_SW.x, PEN_NE.x + 1), RandomFunction.random(PEN_SW.y, PEN_NE.y + 1), 0)
-            RandomEventInstance.spawn(region, NPC(suspectFor(l)), local(player, at), Direction.SOUTH, 3)
-        }
+        val pen = (PEN_SW.x..PEN_NE.x).flatMap { x -> (PEN_SW.y..PEN_NE.y).map { y -> local(player, Location.create(x, y, 0)) } }
+            .filter { !RegionManager.isClipped(it) } // not inside the cage
+        for (l in listOf(look) + others) RandomEventInstance.spawn(region, NPC(suspectFor(l)), pen.random(), Direction.SOUTH, 3)
         setAttribute(player, ATTR_STATE, 0)
         setAttribute(player, ATTR_TRIES, 2)
         setAttribute(player, ATTR_CLAW, intArrayOf(CLAW_HOME.x, CLAW_HOME.y))

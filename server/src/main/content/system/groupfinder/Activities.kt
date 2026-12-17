@@ -76,7 +76,7 @@ object Activities {
         Activity("sw", "Soul Wars", MINIGAMES, 2, 30, icon("Slayer"), bots = { platform.bots.minigames.soulwars.SoulWarsBots },
             at = Location(1891, 3177, 0), off = { !content.minigame.soulwars.SoulWars.ported() }), // Nomad's camp, before the bank chest
         Activity("clanwars", "Clan Wars", MINIGAMES, 2, 20, icon("Attack"), bots = { platform.bots.minigames.clanwars.ClanWarsBots }),
-        Activity("pc", "Pest Control", MINIGAMES, 2, 10, icon("Slayer"), at = Location(2658, 2654, 0)),
+        Activity("pc", "Pest Control", MINIGAMES, 2, 10, icon("Slayer"), bots = { platform.bots.minigames.pestcontrol.PestControlBots }, at = Location(2658, 2654, 0)),
         Activity("sc", "Stealing Creation", MINIGAMES, 2, 5, icon("Crafting"), bots = { platform.bots.minigames.stealingcreation.StealingCreationBots },
             off = { GameWorld.settings?.enable_stealing_creation != true }),
         Activity("fog", "Fist of Guthix", MINIGAMES, 2, 2, icon("Magic"), bots = { platform.bots.minigames.fistofguthix.FistOfGuthixBots },

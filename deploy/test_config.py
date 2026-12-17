@@ -649,7 +649,8 @@ def test_a_registry_names_each_image_and_without_one_a_host_builds_under_the_loc
     wiki = config.image(c, "wiki", "abc1234")
     assert wiki.startswith(f"{r}/academy-wiki:abc1234-") and len(wiki.rsplit("-", 1)[1]) == 8 and wiki == config.image(conf(tmp_path, ecr), "wiki", "abc1234")
     public = conf(tmp_path, "domain: example.org\n" + ecr)
-    assert config.wiki_args(public) == {"AGENT_URL": "https://w6.play.example.org", "DOWNLOADS_URL": "https://example.org/download/"}
+    assert config.wiki_args(public) == {"AGENT_URL": "https://w6.play.example.org", "DOWNLOADS_URL": "https://example.org/download/", "MAP_URL": "https://example.org/map"}
+    assert "MAP_URL" not in config.wiki_args(c)  # no website, no live map to link the pages' tiles to
     assert config.image(public, "wiki", "abc1234") != wiki and config.image(public, "web", "abc1234") == f"{r}/academy-web:abc1234"
     # And a registry with nobody to build for it, or one that is not ECR's name, is refused
     for bad in (f"registry: {r}", f"registry: {r}\nbuild_host: local", "registry: docker.io/someone\nbuild_host: box2"):

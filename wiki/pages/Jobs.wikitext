@@ -2,7 +2,7 @@
 '''Jobs''' are small paid tasks from the tutors and a few other people around [[Lumbridge]] and [[Draynor Village]]. Use the '''Work-for''' option on an employer (or talk to them and ask for work). They give you a task list item to remind you of the job, then pick a job at random from those your levels allow.
 
 == How a job works ==
-* '''One job at a time''', and '''three jobs a day''' per account. The count is of jobs taken, not finished, and it resets daily.
+* '''One job at a time''', and '''three jobs in any 24 hours''' a character (daily limits on this world pass {{World|time_gates}} times as fast as the clock). The count is of jobs taken, not finished, and each counts for the 24 hours after you took it.
 * '''Three kinds''': bring items (in your inventory and not noted; you can hand them over a few at a time), bury bones in a named place, or kill a number of a monster (anywhere).
 * '''Pay''': 250 coins for each item or kill the job asked for, paid when you return to the employer with the job done. Most jobs ask for 20 to 28, so 5,000 to 7,000 coins; smithed items and pies or pizzas ask for fewer.
 * '''Experience''' comes from doing the work itself, at this world's rate (x{{World|xp_multiplier}}).

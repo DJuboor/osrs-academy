@@ -59,8 +59,8 @@ import net.runelite.client.ui.overlay.OverlayManager;
 /**
  * academy: RuneLite's Woodcutting for this world (the server's WoodcuttingListener and WoodcuttingNode). Logs are
  * counted from the world's "You get some ... logs." line. 530 has no script that gives a felled tree's timer, so a
- * tree's timer starts when the client sees its loc turn into its stump, runs the world's least respawn time sped up by
- * its respawn dial (academy varp 3457), and ends when the tree is seen back on its tile.
+ * tree's timer starts when the client sees its loc turn into its stump, runs the world's respawn time for those
+ * online over its respawn dial (academy varps 3459, 3457), and ends when the tree is seen back on its tile.
  * Bird nests (the world drops them at the player's feet) get their tiles highlighted. Cut: Forestry, redwoods, anima
  * bark, Leprechaun's Luck and clue nests (none of them in 530), and the group gathering buff bar.
  */
@@ -84,6 +84,9 @@ public class WoodcuttingPlugin extends Plugin
 
 	/** academy: the server's respawn dial in hundredths (RespawnDial), 0 from a world that doesn't send it. */
 	static final int RESPAWN_DIAL_VARP = 3457;
+
+	/** academy: how many the server counts online for a respawn, its bots too (RespawnDial), 0 from a world that doesn't send it. */
+	static final int ONLINE_VARP = 3459;
 
 	@Inject
 	private Notifier notifier;
@@ -175,6 +178,7 @@ public class WoodcuttingPlugin extends Plugin
 	{
 		int plane = client.getPlane();
 		int dial = client.getVarpValue(RESPAWN_DIAL_VARP);
+		int online = client.getVarpValue(ONLINE_VARP);
 		for (int x = 0; x < Constants.SCENE_SIZE; x++)
 		{
 			for (int y = 0; y < Constants.SCENE_SIZE; y++)
@@ -192,18 +196,18 @@ public class WoodcuttingPlugin extends Plugin
 					LocalPoint centre = object.getLocalLocation();
 					int lenX = (centre.getX() - min.getX()) / Perspective.LOCAL_HALF_TILE_SIZE;
 					int lenY = (centre.getY() - min.getY()) / Perspective.LOCAL_HALF_TILE_SIZE;
-					treeSeen(WorldPoint.fromScene(client, x, y, plane), id, lenX, lenY, dial);
+					treeSeen(WorldPoint.fromScene(client, x, y, plane), id, lenX, lenY, dial, online);
 				}
 			}
 		}
 	}
 
 	/**
-	 * academy: a tree or stump seen on a tile this tick. A tree that has become its stump starts a timer of its least
+	 * academy: a tree or stump seen on a tile this tick. A tree that has become its stump starts a timer of its
 	 * respawn time over the world's respawn dial (in hundredths, 0 for none); a tree standing on a tile ends the tile's
 	 * timer at once, whatever the estimate said.
 	 */
-	void treeSeen(WorldPoint worldPoint, int id, int lenX, int lenY, int dial)
+	void treeSeen(WorldPoint worldPoint, int id, int lenX, int lenY, int dial, int online)
 	{
 		Integer before = trees.put(worldPoint, id);
 		if (Tree.isTree(id))
@@ -212,7 +216,7 @@ public class WoodcuttingPlugin extends Plugin
 			return;
 		}
 
-		int ticks = before == null ? -1 : Tree.respawnTicks(before, id);
+		int ticks = before == null ? -1 : Tree.respawnTicks(before, id, online);
 		if (ticks > 0)
 		{
 			int scaled = dial > 0 ? Math.max(1, Math.round(ticks * 100f / dial)) : ticks;

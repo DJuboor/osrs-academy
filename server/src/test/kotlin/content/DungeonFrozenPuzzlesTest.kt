@@ -380,7 +380,14 @@ class DungeonFrozenPuzzlesTest {
         r.take(p, wrong)
         assertTrue(p.skills.lifepoints < life, "a wrong herb didn't hurt")
         assertFalse(obj634(p, wrong.obj))
-        repeat(Poltergeist.HERBS_IN_PATCH) { r.take(p, r.herb) }
+        // the patch asks which of its six herbs, in chatbox menus of five lines at most
+        repeat(Poltergeist.HERBS_IN_PATCH) {
+            val i = r.herb.ordinal
+            r.use(p, one(r, Poltergeist.PATCH), "harvest")
+            assertNotNull(p.dialogueInterpreter.dialogue, "the patch asked nothing")
+            if (i >= 4) p.dialogueInterpreter.handle(232, 6) // More...
+            p.dialogueInterpreter.handle(if (i >= 4) 228 else 234, i % 4 + 2)
+        }
         assertEquals(Poltergeist.HERBS_IN_PATCH, p.inventory.getAmount(Dg.obj634(r.herb.obj)))
         repeat(Poltergeist.HERBS_IN_PATCH) { r.consecrate(p, Dg.obj634(r.herb.obj)) }
         r.use(p, one(r, Poltergeist.SARCOPHAGUS), "open")

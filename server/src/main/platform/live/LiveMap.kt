@@ -6,6 +6,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.Location
+import core.game.world.map.zone.impl.WildernessZone
 import core.game.world.repository.Repository
 import core.game.world.update.flag.EntityFlag
 import core.game.world.update.flag.context.Animation
@@ -22,7 +23,8 @@ import java.util.concurrent.ConcurrentLinkedQueue
  * in the frames a League replay keeps (LeagueReplays, the map's Replay); and each character's skills, worn items and
  * backpack, sampled every [PANEL_MS] and kept only when they changed. Nothing is served sooner than [DELAY_MS] after it
  * happened, so the map shows the world but never where to find someone now. A character who keeps their bank private
- * (/bankprivacy, [Profiles.bankPrivate]) shows their skills only, from the moment they ask.
+ * (/bankprivacy, [Profiles.bankPrivate]) shows their skills only, from the moment they ask. Nobody in the Wilderness is
+ * on the map ([wild]): where a player was five minutes ago, and what they carry, is enough to hunt them by.
  *
  * A viewer asks for the part of the world it looks at: the frames carry the entities in its box (and whom it follows),
  * an entity only on a tick it changed or showed something, so a busy world costs a viewer what is in view. Memory is
@@ -103,6 +105,10 @@ object LiveMap {
     /** [e]'s key, read only (the render's threads ask it of whom an entity fights or faces): as [key] makes it. */
     private fun keyOf(e: Any?): String? = when (e) { is Player -> names[e.username] ?: Live.key(e); is NPC -> npcKeys.getOrNull(e.index) ?: "#${e.index}"; else -> null }
 
+    /** In the Wilderness or its dungeons: no player there is shown, nor an NPC or projectile a fight with one would show. */
+    private fun wild(l: Location) = WildernessZone.isInZone(l)
+    private fun wild(x: Any?, y: Any?) = x is Int && y is Int && wild(Location.create(x, y, 0))
+
     /** The game thread, every tick: everyone's state and what they showed, and the panels once a [PANEL_MS]. A staff
      *  member hidden in the world is never on the map. */
     fun tick(online: List<Player>, at: Long = System.currentTimeMillis(), npcs: List<NPC> = Repository.renderableNpcs) {
@@ -112,8 +118,8 @@ object LiveMap {
         val changed = ArrayList<Snap>()
         val shown = ArrayList<String?>()
         val seen = HashSet<String>(online.size + npcs.size)
-        val visible = online.filter { !it.isInvisible }
-        val awake = npcs.filter { it.isActive && !it.isInvisible }
+        val visible = online.filter { !it.isInvisible && !wild(it.location) }
+        val awake = npcs.filter { it.isActive && !it.isInvisible && !wild(it.location) }
         // the keys and players' rows here (they keep this thread's maps); each entity's snap and what it showed, which only
         // read it, on the render's threads (most of a world's are its thousands of NPCs: a quarter of a quiet world's
         // tick thread one by one); then each captured here in the order they were listed
@@ -144,7 +150,7 @@ object LiveMap {
         for (i in ids.indices) capture(snaps[i]!!, shows[i], changed, shown)
         val gone = now.values.filter { it.n !in seen }
         for (g in gone) { now.remove(g.n); if (g.npc < 0) { rows.remove(g.n); stamps.remove(g.n); kinds.remove(g.n) } }
-        val sent = generateSequence { shots.poll() }.toList()
+        val sent = generateSequence { shots.poll() }.filter { !wild(it["x"], it["y"]) && !wild(it["toX"], it["toY"]) }.toList()
         val tick = Tick(at, changed.toTypedArray(), shown.toTypedArray(), gone.toTypedArray(), sent)
         val key = if (at - keyAt !in 0 until KEY_MS) Key(at, now.values.toTypedArray(), Actor.counts(online)).also { keyAt = at } else null
         val sampled = if (at - panelAt !in 0 until PANEL_MS) visible.map { key(it) to panel(it, at) }.also { panelAt = at } else null
@@ -347,7 +353,10 @@ object LiveMap {
      */
     fun player(name: String, now: Long = System.currentTimeMillis()): Map<String, Any?>? {
         val key = Live.key(name)
-        val (p, hidden) = synchronized(lock) { (panels[key]?.lastOrNull { it.t <= now - DELAY_MS } ?: return null) to (private[key] ?: true) }
+        val (p, hidden) = synchronized(lock) {
+            if (keys.lastOrNull { it.t <= now - DELAY_MS }?.snaps?.none { it.n == key } != false) return null
+            (panels[key]?.lastOrNull { it.t <= now - DELAY_MS } ?: return null) to (private[key] ?: true)
+        }
         val skills = Skills.SKILL_NAME.indices.associate { i -> Views.skillName(i) to mapOf("level" to p.skills[2 * i], "boosted" to p.skills[2 * i + 1], "xp" to p.xp[i]) }
         val out = linkedMapOf<String, Any?>("n" to key, "name" to Views.title(key), "t" to p.t, "combat" to p.combat,
             "total" to Skills.SKILL_NAME.indices.sumOf { p.skills[2 * it] }, "skills" to skills, "private" to hidden)

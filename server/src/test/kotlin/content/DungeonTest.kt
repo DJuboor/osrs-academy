@@ -196,7 +196,7 @@ class DungeonTest {
         assertNull(Supplies.examine(4151))
     }
 
-    /** On every theme's floors the ladder stands in the boss room's Strange wall. */
+    /** On every theme's floors the ladder stands in the boss room's Strange wall, turned as the wall is. */
     @Test fun the_boss_ladder_stands_in_the_strange_wall_on_every_theme() {
         var walls = 0
         for (floor in listOf(1, 9, 12, 18, 29, 36, 37, 47, 48, 60)) for (seed in 1L..4L) {
@@ -208,14 +208,16 @@ class DungeonTest {
                 d.open(d.layout.boss)
                 val base = d.map.roomBase(d.layout.boss)
                 val tiles = (0..15).flatMap { x -> (0..15).map { y -> base.transform(x, y, 0) } }
-                fun strange(l: core.game.world.map.Location) = RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY)
-                    .any { it != null && it.isRenderable && it.location == l && it.name == "Strange wall" }
+                fun wall(l: core.game.world.map.Location) = RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY)
+                    .firstOrNull { it != null && it.isRenderable && it.location == l && it.name == "Strange wall" }
+                fun strange(l: core.game.world.map.Location) = wall(l) != null
                 if (tiles.none { strange(it) }) continue
                 walls++
                 d.bossKilled()
                 val ladder = tiles.mapNotNull { RegionManager.getObject(it.x, it.y, it.z, d.loc(Dungeon.LADDER)) }.single()
                 assertTrue(strange(ladder.location), "floor $floor seed $seed (${d.theme}): the ladder at ${ladder.location.x - base.x}, " +
                     "${ladder.location.y - base.y}; the Strange wall at ${tiles.filter { strange(it) }.map { (it.x - base.x) to (it.y - base.y) }}")
+                assertEquals(wall(ladder.location)!!.rotation, ladder.rotation, "floor $floor seed $seed (${d.theme}): the ladder has its back to the room")
             } finally { Dungeon.of(p)?.leave(p, false); p.close() }
         }
         assertTrue(walls > 10, "only $walls boss rooms had a Strange wall")
@@ -228,8 +230,10 @@ class DungeonTest {
         m.init()
         assertFalse(m.isAttackable(p, core.game.node.entity.combat.CombatStyle.MELEE, false), "not from the start room")
         assertFalse(m.canSelectTarget(p))
+        assertFalse(m.aggressiveHandler.behavior.canSelectTarget(m, p), "nor does its aggression pick a player beyond a door")
         p.properties.teleportLocation = d.map.tile(room, 8, 8); TestUtils.advanceTicks(1, false)
         assertTrue(m.canSelectTarget(p), "in its room it does")
+        assertTrue(m.aggressiveHandler.behavior.canSelectTarget(m, p))
         m.clear()
         // a world restart mid-floor left the floor's book open outside
         assertEquals(core.game.node.entity.player.link.SpellBookManager.SpellBook.DUNGEONEERING.interfaceId, p.spellBookManager.spellBook)

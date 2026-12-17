@@ -70,9 +70,10 @@ async function load(say: (percent: number) => void): Promise<Loaded> {
         fetchNpcSpawns(getNpcSpawnsUrl(info)),
     ]);
     WebGLMapViewerRenderer.academyLoadNpcs = false; // the players are the feed's; the viewer's spawn list stays out
-    // a followed player's link loads no squares until the roster says where they are (LiveMap.releaseHold)
+    // a tile's link loads no squares until the camera is over it, a followed player's until the roster says where they
+    // are (LiveMap.releaseHold)
     const q = new URLSearchParams(window.location.search);
-    WebGLMapViewerRenderer.academyHoldAtFirst = !!q.get("follow") && !q.get("replay");
+    WebGLMapViewerRenderer.academyHoldAtFirst = (!!q.get("follow") || !!q.get("tile")) && !q.get("replay");
     const mapViewer = new MapViewer(workerPool, cacheList, objSpawns, npcSpawns, NO_CACHE, WEBGL, cache);
     mapViewer.init();
     mapViewer.tooltips = false;

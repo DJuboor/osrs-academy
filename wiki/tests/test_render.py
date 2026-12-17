@@ -74,6 +74,12 @@ def test_tile_link_keeps_the_numbers_as_text():
     assert h.startswith('<span class="tile">') and "<code>3209, 3215, 0</code>" in h
 
 
+def test_tile_link_opens_the_websites_live_map_where_there_is_one(monkeypatch):
+    monkeypatch.setattr("render.MAP_URL", "https://example.org/map")
+    h = tile_link(3209, 3215, 0)
+    assert h.startswith('<a class="tile" href="https://example.org/map?tile=3209,3215,0"') and h.endswith("<code>3209, 3215, 0</code></a>")
+
+
 def test_plain_text_for_agents_drops_markup():
     r = render("X", "'''Bold''' [[Lumbridge|town]]<ref>cite</ref> {{Stub}}", CTX)
     assert r.text == "Bold town"

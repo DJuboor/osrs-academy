@@ -8,7 +8,7 @@ const big = (n, unit = '') => {
     return d ? `<span class="big" title="${fmt(v)}${unit}" data-short="${(v / d).toFixed(2)}${l}${unit}">${(v / d).toFixed(2)}${l}${unit}</span>` : fmt(v) + unit;
 };
 document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('.big');
+    const b = e.target.closest && e.target.closest('.big[data-short]');
     if (b) b.textContent = b.textContent === b.dataset.short ? b.title : b.dataset.short;
 });
 // a hiscores time in seconds as days, hours and minutes; null (a scripted bot's, never counted) is -

@@ -4,6 +4,7 @@ import core.api.*
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.system.task.Pulse
 import core.game.world.map.RegionManager
 
 /**
@@ -55,9 +56,9 @@ class ColouredRecess(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         n.walkingQueue.reset()
         n.walkingQueue.addPath(to.x, to.y)
         runTask(n, 1) { RegionManager.addClippingFlag(to, false, BLOCKED) }
+        submitWorldPulse(object : Pulse(2) { override fun pulse(): Boolean { check(); return true } }) // once the block has stepped onto its new tile
         forceMove(p, p.location, stand, 0, 30, null, Dg.seq(MOVE))
         xp(p, Skills.STRENGTH)
-        check()
     }
 
     /** [p] takes a vial from the shelves: one of the four colours, asked. */
