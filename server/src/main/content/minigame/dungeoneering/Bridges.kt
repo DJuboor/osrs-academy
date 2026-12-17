@@ -14,15 +14,15 @@ import core.game.world.map.RegionManager
  * its bridge is made; until then its doors stay shut whoever jumps or walks a rope over.
  */
 object Crossing {
-    /** The tile past the far end of [s]'s long side from [p] (the near one, if [p] stands past the far one). */
+    /** The tile past the end of [s]'s long side farther from [p], who may stand beside or on its near end. */
     fun across(p: Player, s: Scenery): Location {
         val l = s.location
         return if (s.sizeX >= s.sizeY) {
             val y = p.location.y.coerceIn(l.y, l.y + s.sizeY - 1)
-            Location.create(if (p.location.x < l.x) l.x + s.sizeX else l.x - 1, y, l.z)
+            Location.create(if (2 * p.location.x < 2 * l.x + s.sizeX - 1) l.x + s.sizeX else l.x - 1, y, l.z)
         } else {
             val x = p.location.x.coerceIn(l.x, l.x + s.sizeX - 1)
-            Location.create(x, if (p.location.y < l.y) l.y + s.sizeY else l.y - 1, l.z)
+            Location.create(x, if (2 * p.location.y < 2 * l.y + s.sizeY - 1) l.y + s.sizeY else l.y - 1, l.z)
         }
     }
 

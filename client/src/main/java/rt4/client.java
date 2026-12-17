@@ -1290,6 +1290,20 @@ public final class client extends GameShell {
 		}
 	}
 
+	/** academy: the file connection is given up and made again at the next request, without a back-off: a world that
+	 *  restarted has closed it, or left a handshake that would be waited for 30 s (AcademyHop.checked). */
+	static void academyJs5Again() {
+		if (js5Socket != null) {
+			js5Socket.close();
+		}
+		js5Socket = null;
+		js5SocketRequest = null;
+		js5ConnectState = 0;
+		js5ConnectDelay = 0;
+		js5NetQueue.errors = 0;
+		js5NetQueue.breakConnection();
+	}
+
 	@OriginalMember(owner = "client!client", name = "h", descriptor = "(I)V")
 	private void js5Connect() {
 		if (js5PrevErrors < js5NetQueue.errors) {

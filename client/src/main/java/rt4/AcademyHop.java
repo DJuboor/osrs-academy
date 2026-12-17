@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -21,6 +22,9 @@ import java.util.List;
  * world the agent URLs follow), checks that world's cache against the one loaded (a world running another build may
  * differ: the archives that do load again from it), then logs in with this session's username and password, which stay
  * in memory. The login screen shows why a hop's login failed. On the login screen a hop only changes the world.
+ *
+ * A login on the title screen (typed, one click, or AcademyRejoin's) makes the same check of its own world first
+ * ([checked]): a client left open across a restart that changed the cache would draw the old one.
  */
 public final class AcademyHop {
 	public static final int FLAG_MEMBERS = 0x1, FLAG_UNLISTED = 0x10000, FLAG_SAME_ACCOUNTS = 0x20000, FLAG_QUESTING = 0x40000, FLAG_SAME_LOGIN = 0x80000;
@@ -265,7 +269,7 @@ public final class AcademyHop {
 
 	// ---- the hop ----
 
-	private static final int IDLE = 0, LOGOUT = 1, SWITCH = 2, MASTER = 3, SYNC = 4, LOGIN = 5, LOGGING_IN = 6;
+	private static final int IDLE = 0, LOGOUT = 1, SWITCH = 2, MASTER = 3, SYNC = 4, LOGIN = 5, LOGGING_IN = 6, CHECK = 7, LOAD = 8;
 	private static final long LOGOUT_MS = 12_000, MASTER_MS = 20_000, SYNC_MS = 120_000, RETRY_MS = 1_000;
 	private static final int RETRIES = 10; // the world logged out of gives the account back once its save has landed
 	/** The archives the client fetches whole while it loads (client.mainLoad): a changed one is fetched whole again. */
@@ -278,6 +282,154 @@ public final class AcademyHop {
 	private static long since;
 	private static Js5NetRequest masterRequest;
 	private static boolean[] changed;
+	private static boolean[] unfinished; // archives reloaded and not yet read again (reinit): they are owed it whatever comes next
+
+	// ---- a login's check of its own world ----
+
+	/** How long a login waits for the world to say what its archives are. */
+	static final long CHECK_MS = 5_000;
+
+	/** What the world said of its archives: its master index, or null for none; [away] when nothing is there to ask. */
+	static final class Answer {
+		volatile boolean done;
+		byte[] master;
+		boolean away;
+	}
+
+	private static Runnable then; // the login that waits for the check or its files; null in a hop
+	private static boolean tryAgain; // it is tried again by itself: not worth a login while the world is away
+	private static Answer answer;
+
+	/**
+	 * Runs [login] once the loaded archives are this world's: its master index is read, and what changed loads again. The
+	 * login goes ahead all the same when the world does not say in [CHECK_MS], or the files do not come in [SYNC_MS]. A
+	 * world that is away takes no login either, on the same port: with [again] (a rejoin, which asks every two seconds) it
+	 * is left out then, or the world could come back between the two and be logged in to unchecked. A login asked for
+	 * while one waits takes its place.
+	 */
+	static void checked(Runnable login, boolean again) {
+		if (state != IDLE && then == null) { // a hop, which makes the check itself
+			login.run();
+			return;
+		}
+		then = login;
+		tryAgain = again;
+		if (state != IDLE) {
+			return;
+		}
+		answer = ask(configHost(), port(currentWorld()));
+		since = System.currentTimeMillis();
+		state = CHECK;
+	}
+
+	/** The login that waited, or nothing when [leaveOut]. */
+	private static void go(boolean leaveOut) {
+		Runnable login = then;
+		then = null;
+		state = IDLE;
+		if (!leaveOut) {
+			login.run();
+		}
+	}
+
+	/**
+	 * Asks the world at [host]:[port] for its master index, off the game thread and on a connection of its own: the
+	 * client's (Js5NetQueue) sees that a world hung up only after 30 silent seconds, so across a restart it may be one
+	 * that will never answer.
+	 */
+	static Answer ask(String host, int port) {
+		Answer a = new Answer();
+		Thread t = new Thread(() -> {
+			try {
+				a.master = master(host, port);
+			} catch (SocketTimeoutException e) { // there, or a network that drops what it is sent: not known to be away
+			} catch (IOException e) {
+				a.away = true;
+			}
+			a.done = true;
+		}, "world-files");
+		t.setDaemon(true);
+		t.start();
+		return a;
+	}
+
+	/** The master index of the world at [host]:[port] as a Js5NetRequest holds it (its type and length, then each
+	 *  archive's checksum and version); null when the world answers and serves none. */
+	private static byte[] master(String host, int port) throws IOException {
+		try (Socket s = new Socket()) {
+			s.connect(new InetSocketAddress(host, port), 3000);
+			s.setSoTimeout(3000);
+			DataInputStream in = new DataInputStream(s.getInputStream());
+			OutputStream out = s.getOutputStream();
+			out.write(new byte[] {15, 0, 0, 530 >> 8, (byte) 530}); // client.js5Connect's handshake
+			if (in.readUnsignedByte() != 0) {
+				return null;
+			}
+			out.write(new byte[] {1, (byte) 255, 0, (byte) 255}); // Js5NetQueue's urgent request: archive 255, group 255
+			in.readFully(new byte[3]);
+			byte[] data = new byte[5];
+			in.readFully(data);
+			int length = (data[1] & 0xff) << 24 | (data[2] & 0xff) << 16 | (data[3] & 0xff) << 8 | data[4] & 0xff;
+			if (data[0] != 0 || length <= 0 || length > 512 - 8) { // a block's worth: past it the bytes are marked every 512
+				return null;
+			}
+			data = java.util.Arrays.copyOf(data, 5 + length);
+			in.readFully(data, 5, length);
+			return data;
+		}
+	}
+
+	/** The check's next step: the login goes on, or the changed archives load first. */
+	private static void check(long now) {
+		if (state == CHECK) {
+			if (!answer.done && now - since <= CHECK_MS) {
+				return;
+			}
+			byte[] master = answer.done ? answer.master : null;
+			if (master == null) {
+				go(tryAgain && answer.done && answer.away);
+				return;
+			}
+			client.academyJs5Again(); // the files come over a connection to the world that answered
+			if (!differs(master)) {
+				go(false);
+				return;
+			}
+			status("Loading the new game files...");
+			since = now;
+			state = LOAD;
+		}
+		if (reloaded()) {
+			reinit(changed);
+			go(false);
+		} else if (now - since > SYNC_MS) {
+			go(false);
+		}
+	}
+
+	/** The archives that differ from [master]'s begin to load again; whether any does. */
+	private static boolean differs(byte[] master) {
+		changed = either(changedArchives(master), unfinished);
+		for (boolean c : changed) {
+			if (c) {
+				unfinished = changed;
+				reload(master, changed);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** [a], and what is true in [b] (null: none) among them. */
+	static boolean[] either(boolean[] a, boolean[] b) {
+		boolean[] out = a.clone();
+		for (int i = 0; b != null && i < out.length && i < b.length; i++) {
+			out[i] |= b[i];
+		}
+		return out;
+	}
+
+	// ---- the hop's steps ----
 
 	public static boolean hopping() {
 		return state != IDLE;
@@ -301,6 +453,10 @@ public final class AcademyHop {
 	}
 
 	private static String start(int id, String name, String password) {
+		if (then != null) { // a login was waiting for its check: the person chose a world instead
+			then = null;
+			state = IDLE;
+		}
 		if (state != IDLE) {
 			return "You're already hopping to World " + target.number + ".";
 		}
@@ -342,6 +498,10 @@ public final class AcademyHop {
 			return;
 		}
 		long now = System.currentTimeMillis();
+		if (state == CHECK || state == LOAD) {
+			check(now);
+			return;
+		}
 		if (state == LOGOUT) {
 			if (client.gameState == 10) {
 				state = SWITCH;
@@ -371,13 +531,7 @@ public final class AcademyHop {
 				return;
 			}
 			byte[] data = masterRequest.getData();
-			changed = changedArchives(data);
-			boolean any = false;
-			for (boolean c : changed) {
-				any |= c;
-			}
-			if (any) {
-				reload(data, changed);
+			if (differs(data)) {
 				status("Loading World " + target.number + "'s game files...");
 				since = now;
 				state = SYNC;
@@ -534,6 +688,7 @@ public final class AcademyHop {
 			InterfaceList.init(client.js5Archive13, client.js5Archive8, client.js5Archive3, client.js5Archive7);
 		}
 		client.unload();
+		unfinished = null;
 	}
 
 	private static Js5 archive(int a) {

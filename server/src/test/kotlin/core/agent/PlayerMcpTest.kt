@@ -463,7 +463,7 @@ class PlayerMcpTest {
         } finally { Fights.service = was; Fights.sessions.remove("pmcrash") }
     }
 
-    /** A rare drop the pack has no room for stops the fight session and says so: it lies on the floor where the player
+    /** A rare drop the pack has no room for, and nothing to spare for, stops the fight session and says so: it lies on the floor where the player
      *  stands, theirs to make room for and pick up, not fought past until it is gone. A common drop does not stop it. */
     @Test fun aRareDropAFullPackCannotTakeStopsTheFight() {
         val was = Fights.service
@@ -477,7 +477,7 @@ class PlayerMcpTest {
                 val token = McpTokens.issue("pmvisage", "")!!
                 call(token, "fight", mapOf("target" to "King Black Dragon"))
                 p.inventory.clear()
-                repeat(28) { p.inventory.add(core.game.node.item.Item(379)) }
+                repeat(28) { p.inventory.add(core.game.node.item.Item(1127)) } // rune platebodies: nothing to eat, nothing cheap
                 val at = p.location
                 val kbd = core.game.node.entity.npc.NPC(50, at)
                 val table = kbd.definition.dropTables

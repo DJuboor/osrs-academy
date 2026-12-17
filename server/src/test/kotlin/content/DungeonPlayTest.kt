@@ -16,6 +16,7 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
+import core.game.world.map.Direction
 import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
 import core.net.packet.PacketWriteQueue
@@ -255,5 +256,85 @@ class DungeonPlayTest {
             if (d.options.orEmpty().none { it.equals(option, true) }) wrong += "$theme ${Dg.loc(id, theme)} (601's $id): ${d.name} ${d.options?.toList()} lacks $option"
         }
         assertEquals(emptyList<String>(), wrong)
+        // some of Warped's rooms hold a second door and a second last groove in place of their theme's own
+        for ((id, other) in listOf(MagicalConstruct.DOOR to 35281, SuspiciousGrooves.GROOVES.last() to 33921)) { assertEquals(id, Dg.loc601(Dg.loc(other))); assertTrue(Dg.loc(other) in Dg.locs(id)) }
+    }
+
+    @Test fun no_creature_or_puzzles_guard_is_far_over_its_floor() {
+        val rnd = Random(5)
+        for (theme in Theme.values()) for (level in listOf(5, 20, 40, 80)) for (id in (0 until 2000).flatMap { Monsters.room(theme, level, true, rnd, slayer = 99) }) {
+            val n = NPCDefinition.forId(id)
+            assertTrue(n.combatLevel <= level * 9 / 4 + 3, "$theme, level $level: ${n.name} ${n.combatLevel}")
+        }
+        // the ramokee familiars are 51 at their weakest, the mercenary leader 9
+        for (seed in 0L until 150L) with("weak-$seed", DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), 10, seed) { _, d ->
+            val puzzles = d.layout.rooms.mapNotNull { Puzzle.of(d.plan.getValue(it).template) }
+            assertFalse(Puzzle.RAMOKEE_FAMILIARS in puzzles, "seed $seed: the ramokee familiars on a level ${d.monsterLevel} floor")
+        }
+    }
+
+    private fun nearby(d: Dungeon, room: Int) = d.layout.rooms.first { it == d.layout.parent[room] }.let { parent -> Side.values().first { d.layout.neighbour(room, it) == parent } }
+
+    /** Some rooms have closets shut by an inner door: it opens, and no monster a guardian door waits on starts behind one. */
+    @Test fun a_rooms_inner_doors_open_and_its_monsters_stand_on_the_near_side() {
+        var doors = 0
+        for (floor in listOf(1, 12, 18, 36, 48)) for (seed in 1L..3L) with("inner-$floor-$seed", DungeonSettings(floor, 6, DungeonSize.MEDIUM, 1), 99, seed) { (p), d ->
+            d.layout.rooms.forEach { d.open(it) }
+            for (room in d.layout.rooms) if (d.layout.role[room] == RoomRole.NORMAL) {
+                val from = d.front(room, nearby(d, room))
+                for (m in d.guards[room].orEmpty()) assertTrue(Pathfinder.find(from, m).let { it.isSuccessful && !it.isMoveNear },
+                    "floor $floor seed $seed, template ${d.plan.getValue(room).template.x},${d.plan.getValue(room).template.y}: ${m.name} can't be reached")
+                if (floor != 1 || doors > 0) continue
+                val door = tiles(d, room).firstNotNullOfOrNull { l -> RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).firstOrNull { o -> o != null && Dg.loc601(o.id) == 51258 } } ?: continue
+                val way = listOf(Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH)[door.rotation]
+                val beyond = door.location.transform(way)
+                fun open() = way.canMove(beyond)
+                d.guards[room].orEmpty().forEach { it.clear() }
+                assertFalse(open(), "shut to begin with")
+                p.properties.teleportLocation = if (Pathfinder.find(from, beyond).let { it.isSuccessful && !it.isMoveNear }) beyond else door.location
+                TestUtils.advanceTicks(1, false)
+                InteractionListeners.run(door.id, IntType.SCENERY, "open", p, door); TestUtils.advanceTicks(6, false)
+                assertTrue(open(), "the door let nobody through"); doors++
+            }
+        }
+        assertTrue(doors > 0, "no inner door tried")
+    }
+
+    /** The wiki's Rooms page, July 2010 and February 2012: "One or two keys" a room; each lies on its own tile, where it can be walked to. */
+    @Test fun a_rooms_keys_are_two_at_most_and_lie_apart() {
+        val rules = Floors.rules(DungeonSettings(20, 6, DungeonSize.LARGE, 3)) { 99 }
+        val piled = (1L..300L).count { seed -> DungeonGenerator.generate(rules, seed).doors.values.filterIsInstance<Door.Key>().groupingBy { it.keyRoom }.eachCount().values.any { it > 2 } }
+        assertTrue(piled < 75, "$piled floors of 300 pile three keys in a room") // a third goes where every room in reach has two
+        var pairs = 0
+        for (seed in 1L..40L) with("keys-$seed", DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), 60, seed) { _, d ->
+            for ((room, keys) in d.layout.doors.values.filterIsInstance<Door.Key>().groupBy { it.keyRoom }) if (keys.size > 1 && pairs < 8) {
+                d.open(room)
+                val at = lying(d, room).filter { i -> keys.any { it.obj == i.id } }.map { it.location }
+                assertEquals(keys.size, at.distinct().size, "seed $seed: keys on one tile"); pairs++
+            }
+        }
+        assertTrue(pairs > 0, "no room with two keys")
+    }
+
+    /** An instance that goes to sleep by itself takes what lay in it off the world's list of items too. */
+    @Test fun a_copy_gone_idle_keeps_no_items() {
+        val copy = core.game.world.map.build.DynamicRegion.create(12850)
+        val item = GroundItemManager.create(core.game.node.item.GroundItem(Item(995, 5), copy.baseLocation.transform(20, 20, 0), 100_000, null))
+        assertTrue(GroundItemManager.getItems().any { it === item })
+        assertTrue(copy.flagInactive(false))
+        assertFalse(GroundItemManager.getItems().any { it === item }, "kept for good, on no tile")
+    }
+
+    /** A floor deeper, bigger, more complex or better done is worth more, and a death or a floor left less; tokens follow. */
+    @Test fun a_floors_worth_rises_with_what_was_done() {
+        val base = FloorResult(20, 10, false, DungeonSize.MEDIUM, 4, 2, 2, 1.0, 0.5, 0.5, 1, true)
+        val xp = Floors.xp(base)
+        for (f in 1 until Floors.LAST) assertTrue(Floors.xp(base.copy(floor = f + 1)) > Floors.xp(base.copy(floor = f)), "floor ${f + 1}")
+        for (c in 1..5) assertTrue(Floors.xp(base.copy(complexity = c + 1)) > Floors.xp(base.copy(complexity = c)), "complexity ${c + 1}")
+        for (better in listOf(base.copy(size = DungeonSize.LARGE), base.copy(prestige = 11), base.copy(bonusOpened = 1.0), base.copy(killed = 0.75), base.copy(deaths = 0)))
+            assertTrue(Floors.xp(better) > xp, "$better")
+        for (worse in listOf(base.copy(finished = false), base.copy(deaths = 2), base.copy(guide = true), base.copy(difficulty = 1), base.copy(repeat = true), base.copy(size = DungeonSize.SMALL)))
+            assertTrue(Floors.xp(worse) < xp, "$worse")
+        for (n in 0..200 step 10) assertEquals(n, Floors.tokens(10 * n))
     }
 }

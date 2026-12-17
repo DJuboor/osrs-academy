@@ -29,7 +29,9 @@ object Provisions {
     const val RAW_POTATO = 17817; const val GISSEL = 17819; const val EDICAP = 17821
     const val BAKED_POTATO = 18093; const val GISSEL_POTATO = 18095; const val EDICAP_POTATO = 18097
     const val FISH_POTATO = 18099; const val FISH_GISSEL = 18119; const val FISH_EDICAP = 18139
-    const val PATCH = 50076; const val CROPS = 50078; const val SEEDS = 17823; const val GRIMY_HERBS = 17494
+    /** The empty patch, and Occult's and Warped's own; a crop is every theme's. */
+    const val PATCH = 50076; val PATCHES = mapOf(Theme.OCCULT to 53845, Theme.WARPED to 55567)
+    const val CROPS = 50078; const val SEEDS = 17823; const val GRIMY_HERBS = 17494
     const val VIAL = 17490
     const val LIGHT_ANIM = 733; const val COOK_ANIM = 897; const val RANGE_ANIM = 896; const val EAT_ANIM = 829; const val DRINK_ANIM = 829
     const val PLANT_ANIM = 2291; const val HARVEST_ANIM = 2282
@@ -192,6 +194,9 @@ object Provisions {
         })
     }
 
+    /** The empty patch of [p]'s floor. */
+    fun patch(p: Player): Int = Dg.loc(PATCHES[Dungeon.of(p)?.theme] ?: PATCH)
+
     /** Takes one crop from the grown patch [s]; the patch is empty again after its last. */
     fun harvest(p: Player, s: Scenery, i: Int, res: Resources) {
         if (freeSlots(p) == 0) { sendMessage(p, "Not enough space in your inventory."); return }
@@ -199,7 +204,7 @@ object Provisions {
         addItem(p, produce(i))
         SharedXp.reward(p, Skills.FARMING, CROP_XP[i], CROP_LEVELS[i])
         if (res.take(s.location)) {
-            SceneryBuilder.replace(s, s.transform(Dg.loc(PATCH)))
+            SceneryBuilder.replace(s, s.transform(patch(p)))
             sendMessage(p, "The patch is empty.")
         }
     }
@@ -347,13 +352,13 @@ class ProvisionListeners : InteractionListener {
         }
 
         // farming: seeds in an empty patch, a grown crop harvested or cleared
-        val patch = Dg.loc(Provisions.PATCH)
-        onUseWith(IntType.SCENERY, (0..11).map { Dg.obj(Provisions.SEEDS + it) }.toIntArray(), patch) { p, used, with ->
+        val patches = Dg.locs(Provisions.PATCHES.values + Provisions.PATCH)
+        onUseWith(IntType.SCENERY, (0..11).map { Dg.obj(Provisions.SEEDS + it) }.toIntArray(), *patches) { p, used, with ->
             val res = Resources.of(p) ?: return@onUseWith true
             Provisions.plant(p, with as Scenery, used.id - Dg.obj(Provisions.SEEDS), res); true
         }
         val crops = (0 until 36).map { Dg.loc(Provisions.CROPS + it) }.toIntArray()
-        on(intArrayOf(patch) + crops, IntType.SCENERY, "inspect") { p, node ->
+        on(patches + crops, IntType.SCENERY, "inspect") { p, node ->
             val c = Provisions.crop(node.id)
             sendMessage(p, if (c == null) "The patch is empty: seeds can be planted here." else "Something is growing in the patch.")
             true
@@ -365,7 +370,7 @@ class ProvisionListeners : InteractionListener {
             true
         }
         on(crops, IntType.SCENERY, "clear") { p, node ->
-            SceneryBuilder.replace(node as Scenery, node.transform(patch))
+            SceneryBuilder.replace(node as Scenery, node.transform(Provisions.patch(p)))
             sendMessage(p, "You clear the patch.")
             true
         }

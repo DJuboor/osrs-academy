@@ -280,8 +280,8 @@ object Crafts {
 class CraftListeners : InteractionListener {
     override fun defineListeners() {
         if (Dg.locs.isEmpty()) return
-        val furnace = Dg.locs(50191); val anvils = Dg.locs(50195, 50196, 50197)
-        val altar = Dg.locs(50035); val wheel = Dg.locs(49934); val trough = Dg.locs(49937)
+        val furnace = Dg.locs(50191); val anvils = Dg.locs(50195, 50196, 50197, 54886, 55814) // the last two Occult's and Warped's start rooms'
+        val altar = Dg.locs(50035); val wheel = Dg.locs(49934); val trough = Dg.locs(49937, 51607)
 
         on(furnace, IntType.SCENERY, "smelt") { p, _ -> Crafts.menu(p, Crafts.SMELT, "What would you like to smelt?", "Smelt", Crafts.SMELT_ANIM); true }
         onUseWith(IntType.SCENERY, (0..9).map { Dg.obj(17630 + 2 * it) }.toIntArray(), *furnace) { p, used, _ ->
@@ -335,15 +335,16 @@ class CraftListeners : InteractionListener {
 
         // the altar: runes from essence, or a staff
         val runeLists = listOf("Elemental and combat runes" to (0..7).toList(), "Other runes" to (8..12).toList())
-        val runes: (Player) -> Unit = { p ->
-            Crafts.choose(p, runeLists.map { it.first }) { i ->
-                val list = runeLists[i].second
-                MakeX.open(p, MakeX.Menu(list.map { Item(Dg.obj(Crafts.RUNES[it].obj601)) }, title = "Which runes would you like to imbue?", verb = "Imbue",
-                    all = { amountInInventory(p, Dg.obj(Crafts.ESSENCE)) }, make = { k, _ -> Crafts.imbue(p, Crafts.RUNES[list[k]]) },
-                    recipes = list.map { MakeX.Recipe(Skills.RUNECRAFTING, Crafts.RUNES[it].level, listOf(Item(Dg.obj(Crafts.ESSENCE)))) }))
-            }
+        val runeMenu: (Player, List<Int>) -> Unit = { p, list ->
+            MakeX.open(p, MakeX.Menu(list.map { Item(Dg.obj(Crafts.RUNES[it].obj601)) }, title = "Which runes would you like to imbue?", verb = "Imbue",
+                all = { amountInInventory(p, Dg.obj(Crafts.ESSENCE)) }, make = { k, _ -> Crafts.imbue(p, Crafts.RUNES[list[k]]) },
+                recipes = list.map { MakeX.Recipe(Skills.RUNECRAFTING, Crafts.RUNES[it].level, listOf(Item(Dg.obj(Crafts.ESSENCE)))) }))
         }
+        val runes: (Player) -> Unit = { p -> Crafts.choose(p, runeLists.map { it.first }) { i -> runeMenu(p, runeLists[i].second) } }
         on(altar, IntType.SCENERY, "imbue", "imbue-runes") { p, _ -> runes(p); true }
+        // 634's altars name the kinds: each opens its own
+        for ((option, kinds) in listOf("imbue-elemental-runes" to 0..3, "imbue-combat-runes" to 4..7, "imbue-other-runes" to 8..12))
+            on(altar, IntType.SCENERY, option) { p, _ -> runeMenu(p, kinds.toList()); true }
         onUseWith(IntType.SCENERY, Dg.obj(Crafts.ESSENCE), *altar) { p, _, _ -> runes(p); true }
         val staff: (Player) -> Unit = { p ->
             // with no plain staff the menu offered all ten and made nothing, unsaid
