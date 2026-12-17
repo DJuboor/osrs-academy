@@ -133,6 +133,14 @@ def test_the_services_alone_take_the_tree_and_their_own_images_never_the_servers
     assert f"docker pull -q {REGISTRY}/academy-web:{SHA} >/dev/null" in told["box"] and f"touch ~/rs/builds/{SHA}/.built" not in told["box"]
 
 
+def test_a_ship_has_the_wikis_image_built_before_it_touches_a_world(stack, tmp_path):
+    # Given a registry without this commit's wiki: its image is built, pushed and pulled, and nothing is started
+    told = stack(PUBLIC, "images", "services")
+    assert any("--target wiki" in c for c in told["builder"]) and not any(" up -d" in c or "--target server" in c for c in told["builder"] + told["box"])
+    # and a host without a registry is asked for nothing: it builds its own as the services go up
+    assert not any("docker build" in c for c in stack(HOME, "images", "services").get("box", []))
+
+
 def test_moved_names_what_a_world_runs_and_why_it_would_restart(stack, tmp_path):
     # Given express running an older build, its start's configuration sum kept or not
     (tmp_path / "stub/running").write_text("academy:old1234 -\n")
