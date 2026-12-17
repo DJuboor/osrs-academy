@@ -210,7 +210,7 @@ One character that people on the Discord server talk to and steer (`research/age
 goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A public host only.
 
 - **Talk**: a message to it (a mention, a reply to one of its messages, or one plainly meant for it) is read by one call with
-  no tools, which answers in a sentence or three, takes it as a request, or both. `!goal <text>` and `!status` work too.
+  no tools, which answers in one to four sentences, takes it as a request, or both. `!goal <text>` and `!status` work too.
   Asked whether it is a bot or a person, it says an AI plays it; `truth` in `discord_mind.py` holds that, whatever the model wrote.
 - **Requests** get its 👍 and wait for votes; ▶️ when one starts, and one reply when it ends. A small one goes before the next
   step of a big one.
@@ -221,14 +221,15 @@ goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A p
   seen within seconds.
 - **Notes**: after a goal it may keep a fact or two about the game (where a thing is, what failed), shown to it when they fit.
   The call that writes them sees only the game's answers, never what anyone asked.
-- Code posts what the game says happened: quests, rare drops, bosses, deaths, every tenth level.
+- It speaks when spoken to: an answer, or how a request went, in a few sentences with what it did and why, with a picture
+  of the game where the camera gives one. By itself it posts a finished quest, a 99, a boss or a rare drop, four posts a day.
 
 | To turn it on | |
 |---|---|
 | The Anthropic key | in a workspace of its own with a monthly spend limit, so the Console stops it too |
-| The bot | Message Content intent on; View, Send, Read History and Add Reactions in the two channels. The staff channel is hidden from @everyone, or it does not start |
+| The bot | a Discord application of its own, whose name and icon are the character's in the chat. Message Content intent on; View, Send, Attach Files, Read History and Add Reactions in the two channels. The staff channel is hidden from @everyone, or it does not start |
 | The account | made on the website with a random password, one character, no email and no link to another account |
-| Config | `discord_player: {character: <name>@express, channel: play-together, staff_channel: staff, daily: 2, hourly: 0.25, ceiling: 5}` |
+| Config | `discord_player: {character: <name>@express, channel: shared-bot, staff_channel: staff, daily: 2, hourly: 0.25, ceiling: 5}` |
 | Keys, on the host | `<data_dir>/discordplayer-keys/anthropic_key` and `discord_token`, each 0600, the folder 0700 |
 | The character's token | `docker exec -it discordplayer /app/.venv/bin/python -m agent.discord_player sign-in`, its code entered on the world's `/device` page. Make the character (the player's MCP, `create_character`) and take it off Tutorial Island by hand: it has no tool for the design screen. Then `docker restart discordplayer` |
 | Start | `!resume` in the staff channel: it starts paused |
@@ -333,7 +334,9 @@ their own machine with their own `gh` login.
 crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>/discord/state.json`.
 
 - **#updates**: `NOTES=$'Graves keep items through a restart\nBarrows puzzles stay open' just ship "<line>"` posts a bullet a
-  line once the ship is done; `NOTES_PING=1` tells the Update pings role. Without `NOTES` nothing is posted, and a failure
+  line once the ship is done, under its version (the ship's tag, `v<n>`) with a link to its changes. `# ` starts the
+  headline, `## ` a section (with its emoji), `> ` a plain sentence, `image: <url>` the post's picture, and `**bold**`
+  stays. `NOTES_PING=1` tells the Update pings role. Without `NOTES` nothing is posted, and a failure
   never fails the ship.
 - **The feed**, from the website's public APIs: #ladder has the hour's best upset (a win over a rating 500 higher, three
   a day at most), a version's first time on top of a ladder and a finished Duel Tournament, six posts a day in all;

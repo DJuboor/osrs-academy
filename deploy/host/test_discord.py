@@ -70,6 +70,15 @@ def test_an_update_is_a_bullet_a_line_pings_only_when_asked_and_is_nothing_witho
     assert pinged["content"] == "<@&77>" and pinged["allowed_mentions"] == {"roles": ["77"]}
 
 
+def test_an_update_has_its_version_a_headline_sections_and_a_picture(api):
+    notes = "# King's Ransom, start to end\n> The last of it.\n## ⚔️ Quests\n- **King's Ransom**: the cell's lock opens\n**Bork** hits 25\nimage: https://x.org/a.png"
+    discord.update(notes, False, "132", "https://x.org/compare")
+    (_, _, body), = api.sent
+    e = body["embeds"][0]
+    assert e["title"] == "Update 132: King's Ransom, start to end" and e["url"] == "https://x.org/compare" and e["image"] == {"url": "https://x.org/a.png"}
+    assert e["description"] == "The last of it.\n### ⚔️ Quests\n• **King's Ransom**: the cell's lock opens\n• **Bork** hits 25"
+
+
 def test_only_the_houses_own_ids_have_a_name():
     assert discord.house(OPUS) == "Claude Opus 5.5 max" and discord.house(BOT) == "Baseline" and discord.house("anchor:model") == "RL model"
     assert [discord.house(x) for x in (PERSON, "zed/@bench/claude-opus-5-5@max@2", "bench/claude-opus-5-5@max@2", "anchor:zed", "", None)] == [None] * 6
