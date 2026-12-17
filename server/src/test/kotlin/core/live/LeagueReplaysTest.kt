@@ -300,6 +300,59 @@ class LeagueReplaysTest {
     }
 
     @Test
+    fun aBossRunByItsOwnTickFacesWhomItTurnsTo() {
+        root()
+        val k = content.boss.kalphiteking.KalphiteKing
+        k.configure()
+        val lair = k.open()
+        val far = TestUtils.getMockPlayer("kingfar")
+        val near = TestUtils.getMockPlayer("kingnear")
+        try {
+            // Given the Kalphite King in his lair, who fights by his own tick, with one seat beside him and one across the floor
+            for (p in listOf(far, near)) { lair.join(p); p.properties.teleportLocation = null }
+            far.location = lair.local(k.LAIR_ARRIVE)
+            near.location = lair.local(k.KING_SPAWN).transform(5, 2, 0)
+            lair.begin()
+            val s = LeagueReplays.record(listOf("kingfar", "kingnear"), mapOf("task" to "kalphite-king", "bot" to "tick"))
+            // When he has had a tick
+            lair.tick()
+            LeagueReplays.tick(listOf(far, near))
+            LeagueReplays.finish(s.id, null, 0.0, null)
+            LeagueReplays.flush()
+            // Then the replay has him fighting no one by name and facing the nearer seat
+            val body = JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>
+            val king = ((body["frames"] as List<Map<String, Any?>>)[0]["n"] as List<Map<String, Any?>>).single { (it["id"] as Number).toInt() in k.STANCES }
+            assertNull(king["target"])
+            assertEquals("kingnear", king["face"])
+        } finally {
+            lair.end(); far.close(); near.close()
+        }
+    }
+
+    @Test
+    fun aStealingCreationSceneKeepsEachTeamsScoreOnTheTickItChanges() {
+        root()
+        val blue = TestUtils.getMockPlayer("scblue")
+        val red = TestUtils.getMockPlayer("scred")
+        try {
+            // Given a game of one a side, recorded, in which red scores on the second tick
+            val g = content.minigame.stealingcreation.StealingCreationGame(listOf(blue), listOf(red))
+            for (p in listOf(blue, red)) p.setAttribute(content.minigame.stealingcreation.StealingCreationGame.ATTR, g)
+            val s = LeagueReplays.record(listOf("scblue", "scred"), mapOf("task" to "stealing-creation", "bot" to "tick"))
+            LeagueReplays.tick(listOf(blue, red))
+            g.addScore(red, 45, null)
+            LeagueReplays.tick(listOf(blue, red)); LeagueReplays.tick(listOf(blue, red))
+            LeagueReplays.finish(s.id, null, 0.0, null)
+            LeagueReplays.flush()
+            // Then the first frame has both scores, the next red's, and the one after no change
+            val frames = (JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>)["frames"] as List<Map<String, Any?>>
+            assertEquals(listOf(mapOf("blue" to 0L, "red" to 0L), mapOf("blue" to 0L, "red" to 45L), null), frames.map { it["s"] })
+        } finally {
+            blue.close(); red.close()
+        }
+    }
+
+    @Test
     fun aBuiltArenaKeepsEachChunksTemplate() {
         root()
         val seat = TestUtils.getMockPlayer("arenaseat")
