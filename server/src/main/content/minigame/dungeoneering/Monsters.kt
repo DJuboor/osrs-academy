@@ -128,8 +128,7 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
 /**
  * Who lives on a floor (the 2010 wiki's Monsters and Floor pages): the monsters of every floor and those of the floor's
  * theme. 601 gives each a definition per level step (the forgotten warrior 242 of them); we pick the step nearest a
- * room's level. How a level follows the floor and the party the wiki never said (only "the floor and the party members'
- * combat levels", "depending on the highest level of your team"); ours is in [level].
+ * room's level. How a level follows the floor and the party is in [level].
  */
 object Monsters {
     // the mastyxes are Hunter's (trapped for their hides; Resources.place puts them), not a room's
@@ -205,13 +204,17 @@ object Monsters {
         .filter { it.third > 0 }.groupBy({ it.first }, { it.second to it.third }).mapValues { (_, l) -> l.sortedBy { it.second } }
 
     /**
-     * A room's monster level: the party's best combat level, capped by the floor (10 + 3 per floor, so floor 1's are
-     * weak whoever comes), scaled by the size the dungeon is set for (60% for one, 8% more a player) and complexity
-     * (70% at 1, 6% more a step: complexity 1's floors are the gentle ones). Hard mode's are the floor's most: its cap, set
-     * for five at complexity 6, whoever comes (2013: "All monsters and bosses spawn at their maximum levels").
+     * A room's monster level: the party's best combat level, scaled by the size the dungeon is set for (60% for one, 8%
+     * more a player), complexity (70% at 1, 6% more a step), the floor (95% on floor 1 to 120% on 60) and its size (5%
+     * more a step). The wiki names all five (Dungeoneering/Monsters, 2011-11, and the main page, 2010 and 2011: "the higher
+     * the floor level and/or combat level(s), the stronger the enemies"); the shares are ours, set to its two examples: a level
+     * 100 at complexity 1 "will rarely encounter a monster with a level higher than, say, 60", and a lone one is "say 100
+     * for a level 95 player". Hard mode's are the floor's most: a level 138's, set for five at complexity 6, whoever comes
+     * (2013: "All monsters and bosses spawn at their maximum levels").
      */
     fun level(best: Int, s: DungeonSettings): Int = if (s.hard) level(Int.MAX_VALUE, s.copy(difficulty = Floors.MAX_PARTY, complexity = 6, hard = false)) else
-        (minOf(best, 10 + 3 * s.floor) * (0.52 + 0.08 * s.difficulty) * (0.64 + 0.06 * s.complexity)).toInt().coerceAtLeast(1)
+        (minOf(best, 138) * (0.52 + 0.08 * s.difficulty) * (0.64 + 0.06 * s.complexity) * (0.95 + 0.25 * (s.floor - 1) / (Floors.LAST - 1)) *
+            (1 + 0.05 * s.size.ordinal)).toInt().coerceAtLeast(1)
 
     /** The definition of [name] nearest [level] (from below where one is), in [theme]'s look, or null if 601 had none. */
     fun pick(name: String, level: Int, theme: Theme? = null): Int? {

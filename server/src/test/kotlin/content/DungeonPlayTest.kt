@@ -199,4 +199,17 @@ class DungeonPlayTest {
         assertNull(d.marked)
         assertTrue(ps.all { it.hintIconManager.getIcon(0) == null })
     }
+
+    /** The same page: a level 100 at complexity 1 "will rarely encounter a monster with a level higher than, say, 60"; a lone one is "say 100 for a level 95
+     *  player"; "a level 3 player won't encounter a level 100 zombie". And the main page (2010 and 2011): the higher the floor, the stronger. */
+    @Test fun a_floors_monsters_are_of_the_partys_level() {
+        fun lone(best: Int, floor: Int, c: Int, size: DungeonSize = DungeonSize.SMALL, n: Int = 1) = Monsters.level(best, DungeonSettings(floor, c, size, n)) * 3 / 2
+        assertTrue(lone(100, 1, 1) in 45..60, "level 100, floor 1, complexity 1: ${lone(100, 1, 1)}")
+        assertTrue(lone(95, 35, 6, DungeonSize.MEDIUM) in 90..105, "level 95, floor 35: ${lone(95, 35, 6, DungeonSize.MEDIUM)}")
+        assertTrue(lone(3, 60, 6, DungeonSize.LARGE, 5) < 10)
+        for (f in 1 until 60) assertTrue(lone(120, f + 1, 6) >= lone(120, f, 6), "floor ${f + 1} no weaker than $f")
+        assertTrue(lone(120, 60, 6) > lone(120, 1, 6))
+        assertTrue(lone(120, 20, 6, DungeonSize.LARGE) > lone(120, 20, 6))
+        assertTrue(lone(120, 20, 6, n = 5) > lone(120, 20, 6))
+    }
 }

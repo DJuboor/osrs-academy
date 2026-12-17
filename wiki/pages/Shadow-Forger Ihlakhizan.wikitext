@@ -4,7 +4,7 @@
 == Getting there ==
 * Its room lies behind the '''boss door''', at the end of a floor. Floor 30, its first, asks Dungeoneering level 59.
 * A floor's boss is chosen when the floor is made, from those the floor may have. On floors 30 to 32 that is Ihlakhizan, the [[Skeletal horde]], the [[Hobgoblin Geomancer]], the [[Bulwark beast]] or the [[Unholy cursebearer]]; [[Bal'lak the Pummeller]] joins them from floor 33.
-* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, capped at 10 and 3 more for each floor, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above. On a hard mode floor it is the floor's most.
+* Its combat level is the highest it has at or below one and a half times the level of the floor's monsters. That level is your party's best combat level, taken at 60% on a floor set for one player and 8% more for each player more, and at 70% at complexity 1 and 6% more for each complexity above; floor 1 takes 5% off it and floor 60 adds 20%, the floors between in step, and a medium floor adds 5%, a large one 10%. On a hard mode floor it is the floor's most.
 
 == Levels ==
 The combat level follows the floor, as above. Each level a floor can give, its life points, and the most each ordinary attack can hit, leaving specials aside:
@@ -18,6 +18,10 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 | 117 || 351 || 11 || 11
 |-
 | 146 || 438 || 14 || 14
+|-
+| 178 || 534 || 16 || 16
+|-
+| 204 || 612 || 19 || 19
 |}
 
 == The fight ==
