@@ -419,6 +419,7 @@ object WgsTalk : WgsHooks {
             key == "$FEL/Talking to Thaerisk with Movario's notes" && s == Q.NOTES_TO_THAERISK -> {
                 teleport(player, W.MCGRUBORS); Q.setStage(player, Q.MERCENARIES); WgsFights.mercenaries(player)
             }
+            key == "$SQ/Climbing up the ladder in the inner base" -> WgsFights.surok(player)
             key == "$FEL/Talking to Idria" && s == Q.MEET_IDRIA -> Q.setStage(player, Q.AKRISAE)
             key == "$SER/Talking to Thaerisk with the enriched seed" -> Q.setStage(player, Q.PLANT_SEED)
             key == "$R1/Talking to Idria after planting the seed" -> {}

@@ -55,7 +55,7 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Fire rune",
         "id": 554,
-        "count": 200
+        "count": 5
       },
       {
         "item": "Air rune",
@@ -149,6 +149,11 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Rune bolts",
         "id": 9144,
         "count": 100
+      },
+      {
+        "item": "Staff of fire",
+        "id": 1387,
+        "note": "the fire runes for Fire Blast; runes will do"
       }
     ],
     "recommended": [
@@ -3317,9 +3322,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "count": 3
         },
         {
-          "item": "Fire rune",
-          "id": 554,
-          "count": 200
+          "item": "Staff of fire",
+          "id": 1387
         },
         {
           "item": "Air rune",
@@ -3359,7 +3363,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "fortress-kit",
-      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), to fight the Dark Squall (200 fire, 150 air, 40 death) and to teleport out, your weapon and eight lobsters. Leave eight spaces.",
+      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), a staff of fire, 150 air and 40 death runes to fight the Dark Squall, runes to teleport out, your weapon and eight lobsters. Leave eight spaces.",
       "when": {
         "stage": 28,
         "not": {
@@ -3432,9 +3436,8 @@ The steps follow the player's actual state: each applies when its condition hold
           "count": 3
         },
         {
-          "item": "Fire rune",
-          "id": 554,
-          "count": 200
+          "item": "Staff of fire",
+          "id": 1387
         },
         {
           "item": "Air rune",
@@ -3577,7 +3580,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "fortress-return",
-      "text": "Out of the catacombs? Pack food, the bronze med helm and iron chainbody, the black armour and every piece of elite black armour you have won, and enter the Black Knights' Fortress again.",
+      "text": "Out of the catacombs? Pack food, the staff and runes for the Dark Squall, the bronze med helm and iron chainbody, the black armour and every piece of elite black armour you have won, and enter the Black Knights' Fortress again.",
       "when": {
         "stage": 29,
         "not": {
@@ -3692,6 +3695,30 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Abyssal whip",
           "id": 4151
+        },
+        {
+          "item": "Staff of fire",
+          "id": 1387
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 153
+        },
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        },
+        {
+          "item": "Law rune",
+          "id": 563,
+          "count": 1
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 1
         }
       ],
       "expect": {
@@ -6748,8 +6775,59 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "surok-gone",
+      "text": "Surok is not here: climb down the ladder, and up again in the elite black armour.",
+      "when": {
+        "stage": 29,
+        "attribute": {
+          "/save:wgs:surok-beaten": 0
+        },
+        "area": [
+          3044,
+          10088,
+          3066,
+          10108,
+          2
+        ],
+        "not": {
+          "any": [
+            {
+              "near": {
+                "npc": "npc/surok-magis",
+                "radius": 20
+              }
+            },
+            {
+              "dialogue": true
+            }
+          ]
+        }
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3054,
+        "y": 10103,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "not": {
+          "area": [
+            3044,
+            10088,
+            3066,
+            10108,
+            2
+          ]
+        }
+      }
+    },
+    {
       "id": "surok",
-      "text": "The Dark Squall is Surok Magis. Only spells hurt him, and not those of a powered staff; step away when he throws something at your feet.",
+      "text": "The Dark Squall is Surok Magis. Only spells hurt him, and not those of a powered staff; plate armour spoils your own, so change into his robes from the wardrobe and wield the staff of fire. Step away when he throws something at your feet.",
       "when": {
         "stage": 29,
         "attribute": {
@@ -6768,9 +6846,28 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "items": [
         {
-          "item": "Fire rune",
-          "id": 554,
-          "count": 5
+          "item": "Dagon'hai hat",
+          "id": 14499,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe top",
+          "id": 14497,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Dagon'hai robe bottom",
+          "id": 14501,
+          "worn": true,
+          "consumed": false
+        },
+        {
+          "item": "Staff of fire",
+          "id": 1387,
+          "worn": true,
+          "consumed": false
         },
         {
           "item": "Air rune",
@@ -6791,6 +6888,9 @@ The steps follow the player's actual state: each applies when its condition hold
           "attribute": {
             "/save:wgs:surok-beaten": 1
           }
+        },
+        "requires": {
+          "prayer": "Protect from Magic"
         }
       },
       "combat": "Surok has 70 hitpoints and casts at you; every so often a lit explosive lands where you stand.",
@@ -9595,6 +9695,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "silif-again",
     "silif-maps",
     "squall-ladder",
+    "surok-gone",
     "surok",
     "tag",
     "leave-catacombs",

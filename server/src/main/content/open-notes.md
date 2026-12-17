@@ -205,6 +205,8 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - The Balance Elemental: level 454, 275 life points and hits of up to 30 are the 2009 page's. Its attack, defence, magic
   and ranged levels are worked back from those, which of 8281-8283 is ranged, melee and magic is assumed, and it has no
   attack animations of its own (no source names them).
+- The fire shield of a tormented demon (TormentedDemonNPC.checkImpact) lets a quarter of a blow through. No source says
+  how the quarter is rounded: here a blow that lands takes at least one life point, so the last three can be taken.
 
 ## quest/spiritsoftheelid: Garai of Nardah
 

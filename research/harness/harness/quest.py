@@ -454,7 +454,7 @@ class QuestRun:
     def cast_until(self, spell: dict[str, Any], count: int, step: dict[str, Any]) -> None:
         """A fight only spells win: the step's spell again and again (the first is cast), until the opponent is dead."""
         for _ in range(SWITCHES):
-            r = self.s.call("wait_event", kinds=["died", "kill", "dialogue"], maxTicks=SWING)
+            r = self.s.call("wait_event", kinds=["died", "kill", "dialogue"], maxTicks=GLANCE)
             count -= sum(1 for e in r.get("events") or [] if e.get("kind") == "kill")
             if isinstance(r.get("open"), dict):
                 self.talk(r, [], step)

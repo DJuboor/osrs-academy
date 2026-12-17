@@ -250,7 +250,7 @@ object WgsCatacombs {
             s == Q.CATACOMBS && Q.flag(p, "silif-map") != 0 && WgsTalk.wearingElite(p) -> {
                 teleport(p, W.SQUALL_ROOM)
                 WgsTalk.play(p, "$SQ/Climbing up the ladder in the inner base", W.DARK_SQUALL)
-                // the fight begins when the talk is over, heard out or not
+                // the fight begins when the talk is heard out (WgsTalk.ended), or here when it was closed
                 submitWorldPulse(object : core.game.system.task.Pulse(2) {
                     override fun pulse(): Boolean {
                         if (!p.isActive || !p.location.withinDistance(W.SQUALL_ROOM, 16)) return true
