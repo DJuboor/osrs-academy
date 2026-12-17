@@ -699,7 +699,8 @@ object Duel {
         var oppSwing: Swing? = null; var since = GameWorld.ticks
         /** the tick the step before the last ended on: the last step's swings went out from it ([watch]) */
         var last = 0
-        /** Attack again once this tick's wield has gone through (the engine's item click clears the attack). */
+        /** Attack once this tick's clicks have gone through: after a wield or a step in [act] (the engine's item click clears
+         *  the attack), in duel_macro after the wield of a special, whose bar goes on first. */
         var reattack = false
         /** Forced engagement (env_reset's `engage`, [masks]): while its attack is due this side must attack, and its steps
          *  stay inside the fight zone as duel_mixed's do. */
@@ -1012,7 +1013,7 @@ object Duel {
     }
 
     /**
-     * The step's end for [p]'s side, after its ticks: the attack a wield cleared starts again ([Side.reattack]) and a
+     * The step's end for [p]'s side, after its ticks: the attack kept for it starts ([Side.reattack]) and a
      * special's bar goes on ([Side.respec]; a granite maul's lands at once). On the game thread, for every side of a step
      * before any side's outcome is read: a kill here, read after one side's outcome, ended its partner alone.
      */

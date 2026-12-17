@@ -548,12 +548,12 @@ impl Fight {
                         self.packets.push(Packet::Cast(i as u8, k));
                     }
                 }
-                // a wield clears the attack: started again at the step's end
+                // the last click, behind the wields that clear the attack; a special's waits for its bar at the step's end
                 Click::Attack => {
-                    if wielded {
+                    if self.p[i].respec {
                         self.p[i].reattack = true;
-                    } else if !fighting {
-                        self.attack(i);
+                    } else {
+                        self.packets.push(Packet::Attack(i as u8));
                     }
                 }
             }
@@ -646,7 +646,7 @@ impl Fight {
         out
     }
 
-    /// Duel.stepEnd: the attack a wield cleared starts again, and a special's bar goes on.
+    /// Duel.stepEnd: the attack kept for it starts, and a special's bar goes on.
     pub fn step_end(&mut self, i: usize) {
         let alive = self.alive(i);
         if self.p[i].reattack {
@@ -1296,6 +1296,26 @@ mod tests {
         f.observe(0, 1, &mut rows[..ROW]);
         f.masks(0, &mut masks[..MASKS]);
         assert!(masks[3] == 1 && masks[melee..melee + 6] == open[..], "the same melee options without it");
+    }
+
+    /// A switch and the attack behind it swing in one tick, as a person's two clicks do; a special's swing waits a tick for its
+    /// bar, which the wield would put off (DuelMacro.act).
+    #[test]
+    fn a_switch_swings_in_its_own_tick_and_a_special_the_tick_after() {
+        let (mut rows, mut masks, mut outs) = (vec![0.0; 2 * ROW], vec![0; 2 * MASKS], [Out::default(); 2]);
+        let idle = [0; HEADS.len()];
+        for (melee, wait) in [(1, 0), (2, 1)] {
+            let mut f = Fight::new(1, 0, [2, 2], Cfg::default());
+            f.reset(&mut rows, &mut masks, &mut outs);
+            (f.p[0].x, f.p[0].y, f.p[1].x, f.p[1].y) = (0, 0, 1, 0);
+            assert!(f.p[0].next_attack <= f.tick && f.p[0].swing.is_none(), "its attack is due");
+            let (mut a, at) = (idle, f.tick);
+            (a[H_ATTACK], a[H_MELEE]) = (3, melee);
+            f.step([&a, &idle], &mut rows, &mut masks, &mut outs);
+            f.step([&idle, &idle], &mut rows, &mut masks, &mut outs);
+            let s = f.p[0].swing.expect("a swing");
+            assert_eq!((s.tick - at, s.special), (wait, melee > 1), "melee {melee}");
+        }
     }
 
     /// A side in a loadout written out ends a fight at the levels it came with, whatever it dealt; one of the kits gains.

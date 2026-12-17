@@ -26,8 +26,8 @@ import kotlin.math.min
  * its weapon swapped for the special's, its shield off for a two-handed one) and its offensive prayer, and attacks in
  * the same tick. The executed tick is our duel's clicks in the order the game applies them (Duel.act's):
  * the set's wields, food, potion, karambwan, the overhead, the style's prayer, the special bar, a step, then the cast or
- * the attack, started again at the step's end when a wield cleared it ([Duel.Side.reattack]); a special's bar goes on at
- * the step's end too, after the wield that would put it off ([Duel.Side.respec]).
+ * the attack, so a switch and the attack behind it swing in one tick, as a person's two clicks do; a special's bar goes on
+ * at the step's end, after the wield that would put it off ([Duel.Side.respec]), and the attack after it ([Duel.Side.reattack]).
  *
  * Heads depend on earlier ones as Naton1's do (the contract's `dependencies`: melee and mage name the attack's kind only
  * when the attack head chose melee or magic, farcast the distance only when the move head chose a farcast tile); the
@@ -207,7 +207,7 @@ object DuelMacro {
                 "Eagle Eye, the build's melee boosts, where the build has them; on the curses Leech Magic, Leech Ranged, Turmoil or its leeches) and attack the opponent this tick (each open only when the kit has that " +
                 "style's set: no magic or range for a pure; magic: cast mage 1 ice barrage or 2 blood barrage, open while the cast would go out; melee: " +
                 "melee 1 the set's weapon, 2-5 the special of the godsword, the dragon claws, the granite maul, the dragon dagger with the bar on, open " +
-                "with the energy and the weapon in the kit; an ordinary attack puts the bar off). An attack started again after the wield keeps the swing's timer. With a move the set and prayer go " +
+                "with the energy and the weapon in the kit; an ordinary attack puts the bar off). A switch keeps the swing's timer, and the attack goes out behind its wields in the same tick (a special's the tick after, once its bar is on). With a move the set and prayer go " +
                 "on but no attack goes out: the step breaks it off. potion 1-6: a dose of Saradomin brew, super restore, super attack, super strength, ranging, " +
                 "prayer (open when it would raise something: hitpoints or defence for a brew, a drained stat or prayer for a restore, a level below the potion's " +
                 "most). food 1, karambwan 1: open below max hitpoints. move 1: the nearest tile next to the opponent (not diagonal), 2: under it (open while it is " +
@@ -552,8 +552,8 @@ object DuelMacro {
                 is Click.Walk -> { a.send(Packet.WorldspaceWalk(p, c.x, c.y, false)); did.add(c.what) }
                 is Click.Cast -> if (Duel.castable(p, o, c.spell)) { a.send(Packet.ComponentPlayerAction(p, o.index, SpellBookManager.SpellBook.ANCIENT.interfaceId, Duel.SPELLS[c.spell])); did.add("cast ${c.spell + 1}") }
                 is Click.Spell -> if (Duel.castableSpell(p, o, c.book, c.id)) { a.send(Packet.ComponentPlayerAction(p, o.index, c.book.interfaceId, c.id)); did.add("cast ${c.book.name.lowercase()} ${c.id}") }
-                // a wield clears the attack: started again at the step's end ([Duel.Side.reattack])
-                Click.Attack -> { if (wielded) s.reattack = true else if (!fighting) p.attack(o); did.add("attack") }
+                // the last click, behind the wields that clear the attack; a special's waits for its bar at the step's end
+                Click.Attack -> { if (s.respec) s.reattack = true else a.send(Packet.PlayerAttack(p, o)); did.add("attack") }
             }
         }
         if (wielded) did.add(0, "wield")

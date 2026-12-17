@@ -2300,6 +2300,7 @@ impl Fight {
                 }
                 Packet::Cast(i, spell) => self.cast(i as usize, spell as i32),
                 Packet::Venge(i) => self.venge(i as usize),
+                Packet::Attack(i) => self.attack(i as usize),
             }
         }
         self.packets.shift(self.packets.len());

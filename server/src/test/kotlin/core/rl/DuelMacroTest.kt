@@ -118,6 +118,27 @@ class DuelMacroTest {
         assertTrue(worn(a, Items.ABYSSAL_WHIP_4151) && !a.settings.isSpecialToggled, "back to the whip, the bar off")
     }
 
+    /** A switch and the attack behind it swing in one tick: a person's Wield and Attack clicks do, and the macro's choice with them. */
+    @Test fun aSwitchSwingsInItsOwnTickAsAPersonsClicksDo() = duel {
+        content.player.AttackOptionPlugin().newInstance(null)
+        for (person in listOf(true, false)) {
+            reset(3L)
+            val a = p(A); val b = p(B)
+            b.interaction.set(core.game.interaction.Option._P_ATTACK)
+            b.properties.teleportLocation = a.location.transform(1, 0, 0)
+            step(idle, idle)
+            assertTrue(Duel.log(a).isEmpty() && a.properties.combatPulse.getNextAttack() <= core.game.world.GameWorld.ticks, "its attack is due")
+            val at = core.game.world.GameWorld.ticks
+            if (person) {
+                assertTrue(Duel.click(Agents.get(A)!!, a, listOf(Items.ABYSSAL_WHIP_4151), "Wield", "Wear"))
+                Agents.get(A)!!.send(core.net.packet.`in`.Packet.PlayerAction(a, 0, b.index))
+                step(idle, idle)
+            } else step(act("attack" to 3, "melee" to 1), idle)
+            assertTrue(worn(a, Items.ABYSSAL_WHIP_4151), "the whip on")
+            assertEquals(listOf(at), Duel.log(a).map { it.tick }, "the swing went out on the switch's tick (a person's clicks: $person)")
+        }
+    }
+
     /** A side in a loadout written out keeps the levels it names through any experience; a kit's gains. */
     @Test fun aWrittenLoadoutKeepsItsLevels() = duel {
         val text = "stats=40,1,40,40,1,43,1;sets=1333;items=;food=385x10;combo=3144x2;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern"

@@ -630,6 +630,7 @@ object Sc {
         val h = HEADS.keys.toList()
         fun head(n: String) = act.getOrElse(h.indexOf(n)) { 0 }
         val did = ArrayList<String>()
+        var wore = false
         val t = head("target")
         val j = if (t in 1..SLOTS) nearest(r, i).getOrNull(t - 1) ?: -1 else -1
         if (j >= 0 && r.team(j) != r.team(i)) r.players[j].takeIf { inGame(r, it) && !dying(it) }?.let { if (Duel.partner(p) !== it) Duel.refocus(p, ds, it, r.eps[j].build!!); did.add("focus $j") }
@@ -645,7 +646,7 @@ object Sc {
             4 -> food(p)?.let { if (Duel.click(a, p, listOf(it.id), "Eat")) did.add("eat") }
             5 -> potion(p)?.let { if (Duel.click(a, p, listOf(it.id), "Drink")) did.add("drink") }
             6 -> grounds(r, p).firstOrNull { it.location == p.location }?.let { PickupHandler.take(p, it); did.add("take") }
-            7 -> for (item in better(p)) if (Duel.click(a, p, listOf(item.id), "Wield", "Wear")) did.add("wear ${item.id}")
+            7 -> for (item in better(p)) if (Duel.click(a, p, listOf(item.id), "Wield", "Wear")) { wore = true; did.add("wear ${item.id}") }
             8 -> atField(r, i)?.let { f -> core.game.interaction.InteractionListeners.get(f.id, core.game.interaction.IntType.SCENERY.ordinal, "pass-through")?.invoke(p, f); did.add("pass") }
             9 -> if (besideTable(r, i) != null && game.teamAt(p.location) == r.team(i)) { game.deposit(p, mode = StealingCreationGame.Deposit.CLAY); did.add("deposit clay") }
             10 -> if (besideTable(r, i) != null && game.teamAt(p.location) == r.team(i)) { game.deposit(p, mode = StealingCreationGame.Deposit.TOOLS); did.add("deposit tools") }
@@ -703,7 +704,7 @@ object Sc {
         }
         val fighting = o != null && attacking(p, o)
         when (head("fight")) {
-            1 -> if (o != null && attackable(r, p, o) && !fighting) { p.attack(o); did.add("attack") }
+            1 -> if (o != null && attackable(r, p, o) && (wore || !fighting)) { a.send(Packet.PlayerAttack(p, o)); did.add("attack") } // behind the wields that clear it
             2 -> if (o != null && attackable(r, p, o)) castable(p)?.let { k -> a.send(Packet.ComponentPlayerAction(p, o.index, SpellBookManager.SpellBook.MODERN.interfaceId, MODERN[k])); did.add("cast ${MODERN[k]}") }
         }
         return if (did.isEmpty()) "noop" else did.joinToString(", ")

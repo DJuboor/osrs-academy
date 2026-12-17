@@ -768,10 +768,10 @@ impl Fight {
             if self.fog_castable(i, spell - 1) {
                 self.packets.push(Packet::Cast(i as u8, spell as u8 - 1));
             }
-        } else if attack > 1 && wielded {
-            self.p[i].reattack = true;
-        } else if attack > 1 && !fighting {
-            self.attack(i);
+        } else if attack > 1 && self.p[i].respec {
+            self.p[i].reattack = true; // a special waits for its bar (act_walk's)
+        } else if attack > 1 && (wielded || !fighting) {
+            self.packets.push(Packet::Attack(i as u8));
         }
     }
 

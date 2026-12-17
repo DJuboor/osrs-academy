@@ -299,8 +299,8 @@ object Fog {
         when {
             attack == 1 -> if (castable(p, o, spell - 1))
                 a.send(Packet.ComponentPlayerAction(p, o.index, SpellBookManager.SpellBook.ANCIENT.interfaceId, Duel.SPELLS[spell - 1]))
-            attack > 1 && wielded -> e.side?.reattack = true
-            attack > 1 && !fighting -> p.attack(o)
+            attack > 1 && e.side?.respec == true -> e.side?.reattack = true // a special waits for its bar (DuelMacro.act's)
+            attack > 1 && (wielded || !fighting) -> a.send(Packet.PlayerAttack(p, o))
         }
         return if (did.isEmpty()) "noop" else did.joinToString(", ")
     }
