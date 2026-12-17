@@ -230,3 +230,17 @@ def test_an_answer_replies_in_the_reports_thread_and_moves_its_outcome_tag(api):
     assert api.sent == [("POST", "/channels/55/messages", {"content": "fixed: the door opens", "allowed_mentions": {"parse": []}}), ("PATCH", "/channels/55", {"applied_tags": ["5", "6"]})]
     with pytest.raises(SystemExit):
         discord.answer(state, "r-2", "fixed", "x")
+
+
+def test_the_watched_repositories_new_commits_go_to_the_staff_once_a_day():
+    rows = [{"sha": s * 8, "commit": {"message": m}} for s, m in (("c", "Third @everyone [x](http://e.vil)\n\nbody"), ("b", "Second"), ("a", "First"))]
+    # Given the first run: nothing is told, where it stands is kept
+    posts, state = discord.upstream(lambda r: rows[1:], ["o/r"], None, NOW)
+    assert posts == [] and state["seen"] == {"o/r": "b" * 8}
+    # When a commit comes, within the day nothing is asked; after it, the new one alone is told, its words made plain
+    assert discord.upstream(lambda r: 1 / 0, ["o/r"], state, NOW + 3600) == ([], state)
+    (channel, body), = discord.upstream(lambda r: rows, ["o/r"], state, NOW + 90000)[0]
+    assert channel == "staff" and body["embeds"][0]["title"] == "o/r: 1 new commits" and body["allowed_mentions"] == {"parse": []}
+    assert body["embeds"][0]["description"] == "• `ccccccc` Third  everyone  x (http://e.vil)"
+    # And a host that names none asks nothing
+    assert discord.upstream(lambda r: 1 / 0, [], None, NOW)[0] == []

@@ -283,6 +283,28 @@ def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict |
     return [post], {"told": n, "at": now}
 
 
+def upstream(commits, repos: list[str], old: dict | None, now: float) -> tuple[list, dict]:
+    """Once a day, the new commits of the other public repositories discord.env names (WATCH_REPOS, "<owner>/<name>"),
+    for the staff alone. [commits] gives a repository's newest hundred, newest first. A subject is its author's words:
+    shown as text, never a link or a mention."""
+    old, posts = old or {"at": 0, "seen": {}}, []
+    if not repos or now - old["at"] < 86400:
+        return [], old
+    seen = dict(old["seen"])
+    for repo in repos:
+        rows = [(c["sha"], str(c["commit"]["message"]).splitlines()[0] if c["commit"]["message"] else "") for c in commits(repo)]
+        if not rows:
+            continue
+        shas = [s for s, _ in rows]
+        new = rows[:shas.index(seen[repo])] if seen.get(repo) in shas else rows if repo in seen else []
+        if new:
+            lines = [f"• `{s[:7]}` " + re.sub(r"[^\w .,;:()'/+%-]", " ", m)[:110] for s, m in new]
+            posts.append(["staff", embed(f"{repo}: {len(new)}{'+' if len(new) == len(rows) else ''} new commits", lines[:30] + ([f"and {len(lines) - 30} more"] if len(lines) > 30 else []),
+                                         f"https://github.com/{repo}/commits")])
+        seen[repo] = shas[0]
+    return posts, {"at": now, "seen": seen}
+
+
 def feed(get, state: dict, now: float, site: str) -> None:
     """What is new, into the state's outbox; a section the site did not answer for keeps its place."""
     for name, section in (("ladder", ladder), ("bench", bench), ("releases", releases)):
@@ -436,6 +458,7 @@ def main() -> int:
             fcntl.flock(lock, fcntl.LOCK_EX | (fcntl.LOCK_NB if o.job[0] != "answer" else 0))
         except BlockingIOError:
             return 0  # the last run still goes
+        repos = [r for l in (data / "discord.env").read_text().splitlines() if l.startswith("WATCH_REPOS=") for r in l.split("=", 1)[1].split() if re.fullmatch(r"[\w.-]+/[\w.-]+", r)]
         try:
             state = json.loads(path.read_text())
         except (OSError, ValueError):
@@ -450,6 +473,10 @@ def main() -> int:
         def get(p: str):
             with urllib.request.urlopen(urllib.request.Request(o.site + p, headers={"User-Agent": "rs-discord"}), timeout=20) as r:
                 return json.loads(r.read(16 << 20))
+
+        def commits(repo: str) -> list:
+            with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{repo}/commits?per_page=100", headers={"User-Agent": "rs-discord"}), timeout=20) as r:
+                return json.loads(r.read(16 << 20))
         if o.job[0] == "answer":
             answer(state, o.job[1], o.job[2], sys.stdin.read())
             return 0
@@ -458,6 +485,11 @@ def main() -> int:
             try:
                 if job == "feed":
                     feed(get, state, time.time(), o.site)
+                    try:
+                        posts, state["watch"] = upstream(commits, repos, state.get("watch"), time.time())
+                        state["outbox"] = (state.get("outbox", []) + posts)[-20:]
+                    except ERRORS as e:
+                        print(f"discord: watch: {type(e).__name__}: {e}")
                     save()
                     flush(state, save)
                 else:

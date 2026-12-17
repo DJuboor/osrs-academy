@@ -321,6 +321,7 @@ crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>
 - **The feed**, from the website's public APIs: #ladder has the hour's best upset (a win over a rating 500 higher, three
   a day at most), a version's first time on top of a ladder and a finished Duel Tournament, six posts a day in all;
   #bench has new models, tasks and leaders; #lab has releases. The first run records where things stand and posts nothing.
+- **Other repositories**: `WATCH_REPOS=<owner>/<name> ...` in `discord.env` posts their new commits to #staff once a day.
 - **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
   Bench's bots), and a match with anyone else on a side is left out.
 - **The bugs and ideas forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,
