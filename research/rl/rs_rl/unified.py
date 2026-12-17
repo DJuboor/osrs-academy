@@ -63,7 +63,6 @@ from .boss import dense, eval_actor, timeout_as_loss
 from .duel import flat, food_on_death, layout, load_actor, save_whole, timed_out
 from .entity import ACTORS, CAP, HOLDS, NAMES, OPTIONS, SIZES, STAY_ATTACKS, STAY_KIND, STAYS, Entity, _cols, pad, pending, staying
 from .env import RsSharedVectorEnv, for_task, load_contract
-from .grade import DUEL_ARGS
 from .kernel import KernelBountyEnv, KernelCastleWarsEnv, KernelClanWarsEnv, KernelDuelEnv, KernelFogEnv, KernelPitEnv, KernelStealingCreationEnv, KernelWildEnv
 from .latency import Latency, Reaction
 from .moe import EntityNet, Hold, build, current, flat_width, split_widths, widen
@@ -794,7 +793,7 @@ class Trainer:
                    else KernelCastleWarsEnv(args.duel_agents, seats=",".join(str(2 * int(x)) for x in str(args.cw_seats).split(",")), threads=args.duel_kernel, contract=full, roles="drawn" if args.cw_roles else None) if args.duel_kernel and args.duel_task == "castlewars"  # Castle Wars' games (R21)
                    else KernelClanWarsEnv(args.duel_agents, seats=args.cl_seats, threads=args.duel_kernel, contract=full) if args.duel_kernel and args.duel_task == "clanwars"  # Clan Wars' knock-out wars
                    else KernelStealingCreationEnv(args.duel_agents, seats=2 * args.sc_team, ticks=args.sc_ticks, threads=args.duel_kernel, contract=full, roles="drawn" if args.sc_roles else None) if args.duel_kernel and args.duel_task == "stealingcreation"  # Stealing Creation's games (R21)
-                   else KernelDuelEnv(args.duel_agents, args.duel_task, full, {"engage": True, "rune_saving": DUEL_ARGS["rune_saving"]}, threads=args.duel_kernel) if args.duel_kernel  # the fast kernel in the worlds' place, at the Bench's runes
+                   else KernelDuelEnv(args.duel_agents, args.duel_task, full, {"engage": True}, threads=args.duel_kernel) if args.duel_kernel  # the fast kernel in the worlds' place
                    else self.make_env(args.duel_urls, args.duel_agents, args.duel_task, full, args.player + "d", {"engage": True}))
             self.groups.append(DuelGroup(self, "duel", env, src, teacher, pool, self.rng, teachers))
         self.out = pathlib.Path(args.out)

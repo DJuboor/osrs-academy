@@ -937,6 +937,9 @@ class Fast(Trainer):
             if args.duel_task in ("fog", "bounty", "wild", "pit", "castlewars", "stealingcreation", "clanwars"):
                 raise ValueError("--tank and --stack open duel_macro's options: fog, bounty and wild have their own spaces")
             env.reset_args |= {"tank": args.tank, "stack": args.stack}
+        if args.duel_task.startswith("duel_macro"):
+            from .grade import DUEL_ARGS
+            env.reset_args["rune_saving"] = DUEL_ARGS["rune_saving"]  # the Bench's and Express's: a mage runs dry ten times as late
         if args.venge:  # R31: the venge head open (Vengeance on the Lunar kits)
             env.reset_args["venge"] = True
         # R34: --free-share of the fights without forced engagement, as at the Duel Arena: the kernel's engagement is the
