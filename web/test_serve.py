@@ -1585,6 +1585,22 @@ def test_every_page_script_parses():
         assert r.returncode == 0, f"{js.name}: {r.stderr.strip()}"
 
 
+@pytest.mark.skipif(not __import__("shutil").which("node"), reason="no node here to run the script with")
+def test_a_click_swaps_a_short_number_and_leaves_a_big_button_its_words():
+    import subprocess
+    js = (Path(serve.__file__).parent / "static/site.js").read_text()
+    handler = js[js.index("document.addEventListener('click'"):js.index("// a hiscores time")]
+    run = """let click; const document = { addEventListener: (_, f) => { click = f; } };
+""" + handler + """
+const el = (cls, dataset, textContent, title) => ({ dataset, textContent, title, closest(sel) {
+    const [, c, d] = sel.match(/^[.](\\w+)(?:\\[data-(\\w+)\\])?$/); return cls.split(' ').includes(c) && (!d || d in dataset) ? this : null; } });
+const number = el('big', { short: '75.33M' }, '75.33M', '75,330,000'), button = el('btn big', {}, 'Play now');
+for (const target of [number, button]) click({ target });
+console.log(number.textContent + '|' + button.textContent);"""
+    r = subprocess.run(["node", "-e", run], capture_output=True, text=True)
+    assert r.stdout.strip() == "75,330,000|Play now", r.stderr
+
+
 def test_a_release_shows_on_the_rl_page_before_the_boards_next_refit(tmp_path, monkeypatch):
     # Given a release the releases' own list names and the board does not yet
     (tmp_path / "releases.json").write_text(json.dumps({"r39-v16d-s1/u00050": "1.11.0"}))
