@@ -685,6 +685,21 @@ class AgentToolGapsTest {
         }
     }
 
+    /** With an item and banknotes of it in the pack (batched mining gives the extras noted), use_item takes the item: a
+     *  chisel does nothing to a note. */
+    @Test fun anItemIsUsedOnTheItemNotOnItsBanknotes() {
+        var on = 0
+        object : InteractionListener {
+            override fun defineListeners() { onUseWith(core.game.interaction.IntType.ITEM, Items.CHISEL_1755, Items.GRANITE_5KG_6983) { _, _, with -> on = with.id; true } }
+        }.defineListeners()
+        agent("gapnoted").use { p ->
+            p.inventory.clear()
+            p.inventory.add(Item(Items.GRANITE_5KG_6984, 1)); p.inventory.add(Item(Items.CHISEL_1755)); p.inventory.add(Item(Items.GRANITE_5KG_6983))
+            call("use_item", "gapnoted", "item" to "Chisel", "target" to "Granite (5kg)", "maxTicks" to 3)
+            assertEquals(Items.GRANITE_5KG_6983, on)
+        }
+    }
+
     /** Ladder 12389 is the goblin village's (Recipe for Disaster) and others': away from the village it climbs as any ladder. */
     @Test fun aLadderSharingTheGoblinKitchensIdStillClimbs() {
         content.quest.recipefordisaster.RfdGoblinListeners().defineListeners()

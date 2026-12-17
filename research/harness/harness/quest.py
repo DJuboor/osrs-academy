@@ -511,6 +511,8 @@ class QuestRun:
         r: dict[str, Any] = self.s.status
         for tool, args in plan.calls:
             if tool == "click":
+                if steps.turns_page(args):  # the book was read to its last page as it opened: a turn past it loses what it asks
+                    continue
                 tile = args.get("tile") if isinstance(args.get("tile"), dict) else args
                 if tile.get("x") is not None and self.s.pos:  # be there before naming what is on the tile
                     self.go(int(tile["x"]), int(tile["y"]), int(tile.get("z", self.s.pos[2])), False, plan, step)
@@ -537,7 +539,7 @@ class QuestRun:
             r = self.withdraw(args["item"], args["amount"]) if tool == "bank_withdraw" else self.do(tool, **args)
             other = OTHER_OPTIONS.search(str(r.get("error", "")))
             if other and tool == "interact":  # a cupboard someone left open, or one still shut: the click that is there
-                have, want = [o.strip() for o in other[2].split(",")], str(args.get("option"))
+                have, want = [o.strip() for o in other[2].split(",") if o.strip() != "Close"], str(args.get("option"))
                 if want == "Search" and "Open" in have:
                     self.s.call("interact", **{**args, "option": "Open"})
                     r = self.do(tool, **args)

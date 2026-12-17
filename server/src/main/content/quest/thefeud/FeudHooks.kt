@@ -194,9 +194,9 @@ object FeudHooks {
                 from == F.DRUNK_TOLD || from == F.CAMELS_BOUGHT -> Unit // both gangs first: see 315 and 316
                 from == F.PICKED && shown(p, n)?.id.let { it == null || it !in VILLAGERS } -> Unit // the lesson is a villager
                 from == F.DISTRACTED -> Unit // the pocket is picked by the player, not said (FeudListeners)
-                from == F.CAUGHT && stage(p) == F.CAUGHT -> {
+                from == F.CAUGHT && stage(p) in F.CAUGHT..F.DISTRACTED -> {
                     F.setStage(p, F.DISTRACTED)
-                    getAttribute<NPC?>(p, ATTR_MARK, null)?.let { setAttribute(it, ATTR_DISTRACTED, getWorldTicks() + 25) }
+                    getAttribute<NPC?>(p, ATTR_MARK, null)?.let { setAttribute(it, ATTR_DISTRACTED, getWorldTicks() + platform.scaling.Scaling.waits(25)) }
                 }
                 stage(p) == from -> F.setStage(p, to)
             }
@@ -234,8 +234,8 @@ object FeudHooks {
             URCHIN, URCHIN_2 -> when {
                 s == 0 -> "s127"
                 s in 1..6 -> "s6"
-                s == 7 -> "s40"
-                s in 8..24 -> urchinAfter(p)
+                s in F.CAUGHT..F.DISTRACTED -> "s40" // until a pocket is picked: a distraction that ran out is asked for again
+                s in 9..24 -> urchinAfter(p)
                 s in 25..27 -> "s92"
                 else -> when { vb(p, F.VB_URCHIN) == 1 && getAttribute(p, ATTR_FAILED_AGAIN, false) -> "s130"; vb(p, F.VB_URCHIN) == 1 -> "s129"; else -> "s128" }
             }

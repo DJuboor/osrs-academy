@@ -313,10 +313,11 @@ class FeudListeners : InteractionListener {
         val chance = 0.31 + (0.94 - 0.31) * (level - 1) / 98.0
         if (RandomFunction.randomDouble(1.0) < chance) {
             setAttribute(npc, ATTR_KO_BY, p)
-            setAttribute(npc, ATTR_KO_UNTIL, getWorldTicks() + 8)
+            val out = platform.scaling.Scaling.waits(8)
+            setAttribute(npc, ATTR_KO_UNTIL, getWorldTicks() + out)
             setAttribute(npc, ATTR_KO_PICKS, 2)
             stopWalk(npc)
-            lock(npc, 8)
+            lock(npc, out)
             animate(npc, 838)
             rewardXP(p, Skills.THIEVING, 10.0)
             sendMessage(p, "You smack the $name over the head and render them unconscious.")

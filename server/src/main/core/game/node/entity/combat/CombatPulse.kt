@@ -197,7 +197,9 @@ class CombatPulse(
                 victim.interfaceManager.close()
             }
         }
-        if (!victim.pulseManager.isMovingPulse) {
+        // academy: an attack ends what its victim is doing, but not a scene that holds a player still: its next steps are
+        // the player's own tasks (runTask), and without them they stay in the dark a fade began, or half way across
+        if (!victim.pulseManager.isMovingPulse && !(victim is Player && victim.locks.isInteractionLocked)) {
             victim.pulseManager.clear()
         }
         victim.setAttribute("combat-time", platform.clock.GameClock.millis() + 10000) // academy: game clock

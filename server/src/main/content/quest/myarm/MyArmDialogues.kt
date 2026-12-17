@@ -380,7 +380,8 @@ class MyArmDialogue(private val from: String = "") : DialogueLabeller() {
             npc(ChatAnim.ASKING, "My ol' mum say I clever enough. What you getting at?")
             player("Oh, nothing. Maybe I should see where you've been doing all this farming?")
             manual { player, npc -> interpreter!!.sendDialogues(npc, ChatAnim.HAPPY, *splitLines("Sure t'ing, ${player.username}. I show you...")) }
-            exec { player, _ -> LeadCutscene(player).start(); loadLabel(player, "nowhere") }
+            // a tick on: the scene opens with a line of its own, which this talk closed as it ended
+            exec { player, _ -> runTask(player, 1) { LeadCutscene(player).start() }; loadLabel(player, "nowhere") }
 
         label("quiet_place")
             npc("Dis is my quiet place. No other trolls come up here. It where I bin trying to grow stuff.")

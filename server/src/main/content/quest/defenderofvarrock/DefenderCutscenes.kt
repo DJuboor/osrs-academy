@@ -1,8 +1,6 @@
 package content.quest.defenderofvarrock
 
 import content.quest.defenderofvarrock.DefenderOfVarrock.Companion.ARRAV
-import content.quest.defenderofvarrock.DefenderOfVarrock.Companion.BOTTLE
-import content.quest.defenderofvarrock.DefenderOfVarrock.Companion.BOTTLE_OF_MIST
 import content.quest.defenderofvarrock.DefenderOfVarrock.Companion.DIMINTHEIS
 import content.quest.defenderofvarrock.DefenderOfVarrock.Companion.ELLAMARIA_SCENE
 import content.quest.defenderofvarrock.DefenderOfVarrock.Companion.FORGE_SEEN
@@ -140,8 +138,7 @@ object DefenderCutscenes {
                 }
                 18 -> end {
                     setVb(player, MET_ARRAV)
-                    val mist = amountInInventory(player, BOTTLE_OF_MIST)
-                    if (mist > 0 && removeItem(player, core.game.node.item.Item(BOTTLE_OF_MIST, mist))) addItemOrDrop(player, BOTTLE, mist)
+                    DefenderListeners.mistLeaks(player)
                     sendDialogue(player, "Those bottles can't have been entirely airtight; they emptied of mist as you were talking to Arrav.")
                 }
             }

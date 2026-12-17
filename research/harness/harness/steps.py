@@ -171,9 +171,12 @@ SHOP = 620  # the shop screen
 
 
 def waiting_for(step: dict[str, Any]) -> dict[str, int]:
-    """What the step is waiting to hold, by name: its expect's `has`, and its items not yet carried."""
+    """What the step is waiting to hold, by name: its expect's `has`, what its fight ends with in hand (a monster's drop,
+    which the next step may not name), and its items not yet carried."""
     out: dict[str, int] = {}
-    for i in (step.get("expect") or {}).get("has") or []:
+    fight = step.get("fight") if isinstance(step.get("fight"), dict) else {}
+    ends = fight.get("ends") if isinstance(fight.get("ends"), dict) else {}
+    for i in [*((step.get("expect") or {}).get("has") or []), *(ends.get("has") or [])]:
         i = i if isinstance(i, dict) else {"item": i}
         out[str(i.get("item"))] = int(i.get("count") or 1)
     for i in step.get("items") or []:
@@ -249,9 +252,15 @@ def nearest(rows: list[dict[str, Any]], name: str) -> dict[str, Any] | None:
 
 
 def page_turn(box: Any) -> Call | None:
-    """The next-page press for a book left open: a book's last page is what moves a quest on, not opening it."""
-    screen = box.get("interface") if isinstance(box, dict) else None
+    """The next-page press for a book left open: a book's last page is what moves a quest on, not opening it. None while
+    the page has something to say or ask: a turn would lose it."""
+    screen = box.get("interface") if isinstance(box, dict) and not (box.get("canContinue") or box.get("options")) else None
     return ("press_button", {"interface": screen, "component": BOOK_NEXT[screen]}) if screen in BOOK_NEXT else None
+
+
+def turns_page(click: dict[str, Any]) -> bool:
+    """Whether a step's click is a book's next-page button, which the runner presses itself (page_turn)."""
+    return click.get("interface") in BOOK_NEXT and BOOK_NEXT[click["interface"]] == click.get("component")
 
 
 TAG = re.compile(r"^\s*\[[^\]]{1,12}\]\s*")
@@ -305,10 +314,8 @@ def judge(before: str, after: dict[str, Any], expect: bool | None, attempts: int
     is a step's own budget for repeating until it holds (rake until 75% support), over REPEATS_EXPECTED."""
     if after.get("state") == "done" or step_key(after) != before:
         return "pass", ""
-    if expect is True and attempts >= 2:
-        return "fail", "the step's expect holds but quest_helper still shows this step"
     if attempts >= ((repeat or REPEATS_EXPECTED) if expect is False else REPEATS):
-        return "fail", f"the step did not change after {attempts} attempts"
+        return "fail", "the step's expect holds but quest_helper still shows this step" if expect else f"the step did not change after {attempts} attempts"
     return "again", ""
 
 

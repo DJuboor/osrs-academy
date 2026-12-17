@@ -486,7 +486,7 @@
    "expect": {
     "stage": 9
    },
-   "note": "Pick the villager who was nearest when you spoke to the urchin, while the distraction lasts (about 25 ticks)."
+   "note": "Pick the villager who was nearest when you spoke to the urchin, while the distraction lasts (about 25 ticks). If he is free again before you pick his pocket, ask the urchin again."
   },
   {
    "id": "blackjack-get",

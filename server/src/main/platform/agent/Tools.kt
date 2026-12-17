@@ -1784,9 +1784,11 @@ object Tools {
     internal fun nameKey(name: String) = name.lowercase().replace(Regex("[-_\\s]+"), " ").trim()
 
     /** The inventory slot holding [name], or "Name (id)" for one of several items sharing a name (Death Plateau's stone balls). */
-    private fun invSlot(p: Player, name: String, except: Int = -1): Int? {
-        // an item's exact name first: "Antipoison(4)", "Games necklace(8)" end in a number that is part of the name
-        (0 until p.inventory.capacity()).firstOrNull { it != except && p.inventory[it]?.name?.let { n -> nameKey(n) == nameKey(name) } == true }?.let { return it }
+    private fun invSlot(p: Player, name: String, except: Int = -1, item: Boolean = false): Int? {
+        // an item's exact name first: "Antipoison(4)", "Games necklace(8)" end in a number that is part of the name; with
+        // [item] the item itself before its banknotes
+        (0 until p.inventory.capacity()).filter { it != except && p.inventory[it]?.name?.let { n -> nameKey(n) == nameKey(name) } == true }
+            .let { slots -> slots.firstOrNull { !item || p.inventory[it]!!.definition.isUnnoted } ?: slots.firstOrNull() }?.let { return it }
         val m = bracket.find(name.trim())
         val want = (m?.groupValues?.get(1) ?: name).trim()
         val id = m?.groupValues?.get(2)?.toIntOrNull()
@@ -1794,10 +1796,10 @@ object Tools {
     }
 
     private fun useItem(a: Agent, p: Player, item: String, target: String, radius: Int, x: Int?, y: Int?) {
-        val slot = invSlot(p, item) ?: throw ToolError("no \"$item\" in your inventory")
+        val slot = invSlot(p, item, item = true) ?: throw ToolError("no \"$item\" in your inventory")
         val used = p.inventory[slot]!!
         // a tile names a thing in the world: an item carried under the same name (Another Slice's dug artefact) is not it
-        val other = if (x != null && y != null) null else invSlot(p, target, slot)
+        val other = if (x != null && y != null) null else invSlot(p, target, slot, item = true)
         if (other != null) return a.send(Packet.UseWithItem(p, used.id, p.inventory[other]!!.id, slot, other, 149, 149, 0, 0))
         val want = nameKey(target)
         val near = nearby(p, radius, optionless = true, capped = false)
