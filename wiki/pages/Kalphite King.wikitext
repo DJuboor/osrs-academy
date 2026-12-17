@@ -15,8 +15,9 @@ Your team is everyone in your clan chat channel, plus anyone you and they both h
 
 == What to bring ==
 * Melee, magic and ranged gear: he switches between three stances, and each is weak to a different style.
-* Food (sharks or better), prayer potions and super restores. The fight is long.
-* All three protection prayers. A protection prayer turns half of a hit, not all of it.
+* Food (sharks or better), prayer potions and super restores, and a pack yak full of more. The fight is long: in the best gear each of a team of four eats ten to fifteen sharks' worth a kill, and more in a smaller team.
+* All three protection prayers. A protection prayer turns half of a hit, not all of it, his marauders' too.
+* A team of four or more. Two or three can kill him with the best gear; alone he is very hard.
 
 == Level ==
 He is the same level in each stance, and his hitpoints carry over when he changes stance. He has no ordinary attack: every hit he deals comes from the rotation below.
@@ -53,24 +54,24 @@ He uses the next special in his stance's fixed rotation every 6 ticks in his mel
 |}
 
 A protection prayer halves a hit he rolls for (Quake, Shove, spines, Impact). Bleeds, bursts, the charge, the dig and the impale go through prayer, except where a line says otherwise.
-* '''Dismember''': a bleed on his target, 5 hits of up to 3, one every 2 ticks.
-* '''Slaughter''': a bleed of 5 hits of up to 2, one every 2 ticks. A hit that finds you on a new tile is up to 6, so stand still.
-* '''Quake''': melee of up to 26 on everyone within 3 tiles of him. Step away.
-* '''Shove''': he pushes his target, and anyone beside them, a tile back for up to 10, and their next attack comes 2 ticks late.
-* '''Charge''': he lowers his head ("The King lowers his head to charge!") and 4 ticks later charges along a marked lane, five tiles wide and up to nine long, for 18 to 36. Get out of the lane. With room for two tiles or fewer, he impales his target against the wall at once instead, for 27 to 55.
-* '''Beetlejuice''': green goo holds one player for 12 ticks, after which he impales them for 240. The '''rest''' of the team must swing at him three times between them, hit or miss, to draw him off. He then turns that blow, all 240 of it, on whoever swung third: Protect from Melee turns it whole, so pray it whenever a teammate is in the goo.
-* '''Spines''': ranged of up to 13 at everyone.
+* '''Dismember''': a bleed on his target, 5 hits of up to 8, one every 2 ticks.
+* '''Slaughter''': a bleed of 5 hits of up to 12, one every 2 ticks. A hit that finds you on a new tile is up to 36, so stand still.
+* '''Quake''': melee of up to 31 on everyone within 3 tiles of him. Step away.
+* '''Shove''': he pushes his target, and anyone beside them, a tile back for up to 12, and their next attack comes 2 ticks late.
+* '''Charge''': he lowers his head ("The King lowers his head to charge!") and 4 ticks later charges along a marked lane, five tiles wide and up to nine long, for 22 to 44. Get out of the lane. With room for two tiles or fewer, he impales his target against the wall at once instead, for 31 to 63.
+* '''Beetlejuice''': green goo holds one player for 12 ticks, after which he impales them for 292. The '''rest''' of the team must swing at him three times between them, hit or miss, to draw him off. He then turns that blow, all 292 of it, on whoever swung third: Protect from Melee turns it whole, so pray it whenever a teammate is in the goo. Alone in the lair, your own Protect from Melee turns it.
+* '''Spines''': ranged of up to 16 at everyone.
 * '''Binding''': each player has a 60% chance of being held in place for 12 ticks.
-* '''Fragmentation''': a bleed on three players, 5 hits of up to 2, one every 2 ticks, and up to 6 on a hit that finds you on a new tile.
+* '''Fragmentation''': a bleed on three players, 5 hits of up to 8, one every 2 ticks, and up to 24 on a hit that finds you on a new tile.
 * '''Stun aura''': players within 3 tiles of him are stunned for 3 ticks.
-* '''Incendiary''': a light shot at three players, then 5 ticks later a burst on each for 30 to 50. Protect from Missiles cuts the burst to two fifths.
-* '''Dig''': he burrows and can't be attacked. The ground cracks in the 5x5 round where his target stood, and 7 ticks after he went down he bursts up through it for 25 to 50. Get off the cracks.
-* '''Wrack''': an orb lands on every player's tile and, 7 ticks later, bursts in the 5x5 round it for 15 to 40. However many orbs catch you, you take one burst. Spread out and walk off the marks.
-* '''Impact''': magic of up to 26 at everyone, stunning for 3 ticks on a hit.
-* '''Combust''': one orb on one player's tile, as Wrack's, for 15 to 40; anyone it catches then burns three times, 4 ticks apart, for up to 6.
-* '''Wild magic''': two orbs for each player, on the tiles west and east of them, bursting 7 ticks later for 15 to 50.
-* Standing under him for 8 ticks starts hits of 1 to 14 every tick until you step out. When he comes up from a dig or a charge, he shoves aside anyone under him.
-* At 1,950 and at 650 hitpoints he stuns everyone within 3 tiles for a tick and calls his '''exiled marauders''': five, then ten. They are mages with 50 hitpoints that hit up to 7, and one hit in four poisons. Each rises on a tile of its own, and one that rises under a player hits them for 10 to 22. Kill them or tank them.
+* '''Incendiary''': a light shot at three players, then 5 ticks later a burst on each for 12 to 61. Protect from Missiles cuts the burst to two fifths.
+* '''Dig''': he burrows and can't be attacked. The ground cracks in the 5x5 round where his target stood, and 7 ticks after he went down he bursts up through it for 30 to 61. Get off the cracks.
+* '''Wrack''': an orb lands on every player's tile and, 7 ticks later, bursts in the 5x5 round it for up to 49. Every orb that catches you hits you, so a team that stands together takes them all at once: spread out and walk off the marks.
+* '''Impact''': magic of up to 49 at everyone, stunning for 3 ticks on a hit.
+* '''Combust''': one orb on one player's tile, as Wrack's, for up to 49; anyone it catches then burns for 5 hits of up to 8, one every 2 ticks.
+* '''Wild magic''': two orbs for each player, on the tiles west and east of them, bursting together 7 ticks later for up to 50.
+* Standing under him for 8 ticks starts hits of 1 to 12 every tick until you step out. When he comes up from a dig or a charge, he shoves aside anyone under him.
+* At 1,950 and at 650 hitpoints he stuns everyone within 3 tiles for a tick and calls his '''exiled marauders''': five, then ten. They are mages with 50 hitpoints that hit up to 8, and one hit in four poisons. Each rises on a tile of its own, and one that rises under a player hits them for 12 to 27. Kill them or tank them.
 * Below 300 hitpoints, a killing blow has a one in five chance of failing, once: he refuses to die and revives to 350.
 
 == Death ==

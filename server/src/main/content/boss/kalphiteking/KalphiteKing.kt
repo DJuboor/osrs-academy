@@ -44,21 +44,29 @@ import kotlin.math.min
  * RuneScape's was public, a lair whose King still fights takes in whoever comes down after. Every id is new in
  * server/tools/cache (KalphiteKing.kt, the 2013 rooms' locs from 58900) or 530's own.
  *
- * The fight (2013's, a hundredth for a 99-hitpoint player, the bleeds and blasts cut to what sharks can heal): 2,600
- * hitpoints across three stances, the King's look and weakness changing with each: melee (yellow wings, weak to magic),
- * ranged (green, weak to stab) and magic (blue, weak to ranged). Each stance runs 2013's rotation, one step every 6 ticks
+ * The numbers are 2013's and 2014's by what they were of a player's life. A hit: a player in Torva had 8,160 life points
+ * (the wiki's Constitution and Armour pages of December 2013: 40 a level, and 60 a tier of armour worn) and has 99 here,
+ * so a hit is its source's over 82; a shark healed 1,600 of them, 20 here, so a hit costs the same food. How often he
+ * hits ([ACCURACY]) is the Hit chance page's formula (2013-11-28) for that player, at the levels of the game's own
+ * ratings (its cache of 3 December 2013, which holds each NPC's most and speed too). His hitpoints are a hundredth of 2013's:
+ * at 2009's attack speed four players in the best gear take him in about four minutes, the page's average kill then
+ * (3 to 4). Where no source gives a number, the constant says so.
+ *
+ * The fight: 2,600 hitpoints across three stances, the King's look and weakness changing with each: melee (yellow wings,
+ * weak to magic), ranged (green, weak to stab) and magic (blue, weak to ranged). Each stance runs 2013's rotation, one step every 6 ticks
  * (melee) or 5, looping ([ROTATION]); before a step he may change stance (1 in [SWITCH_ODDS], never on the execute; the
  * rotation restarts) or raise an aura (1 in [AURA_ODDS]: green heals him 75% of hits on him, red all he would deal).
- * A protection prayer blocks half of a rolled hit; bleeds and blasts are typeless.
+ * A protection prayer blocks half of a rolled hit, his marauders' too; bleeds and blasts are typeless.
  * - melee: Dismember and Slaughter (bleeds on his target, Slaughter's tripled on a moving player), Quake (melee round
  *   him), Shove (a push and a melee hit), Charge (a lane cleared at speed, or with no room an impale on his target), and
  *   Beetlejuice: green goo holds one player [GOO_TICKS], then he impales them for [GOO_IMPALE] unless the rest of the
  *   team draws him off first, [GOO_SWINGS] swings at him between them, hit or miss; he then turns the blow on the one who
- *   drew him, whom only Protect from Melee saves (2013's counter: Provoke, then Devotion or Resonance);
+ *   drew him, whom only Protect from Melee saves (2013's counter: Provoke, then Devotion or Resonance). A player alone
+ *   in the lair has nobody to draw him off, so their own Protect from Melee turns it;
  * - ranged: Binding (most players held in place), Fragmentation (bleeds, tripled on the move), the stun aura, spines at
  *   everyone, Beetlejuice, Incendiary (a burst that prayer cuts), and Dig: he burrows and comes up through the 5x5 round
  *   his target;
- * - magic: Wrack (an orb on every player's tile, bursting in its 5x5), Impact (magic at everyone, stunning on a hit), the
+ * - magic: Wrack (an orb on every player's tile, each bursting in its 5x5: a team stood together takes them all), Impact (magic at everyone, stunning on a hit), the
  *   stun aura, Combust (an orb that burns), Dig, Wild magic (two orbs a player) and Charge.
  * Coming up from a dig or a charge he shoves aside whoever is under him; standing under him hurts after [UNDER_AFTER] ticks. At 1,950 and 650 he stuns those near
  * him and calls his exiled marauders, 5 and then 10, out of the floor round the chamber's middle, each on a player of its own. Below 300 a killing blow has a one-in-five
@@ -148,61 +156,81 @@ object KalphiteKing {
 
     const val HITPOINTS = 2600
     /**
-     * 2013's Defence level (the wiki's infobox: 85; levels mean the same in both games). His attack levels stay 300: what
-     * his swings' accuracy rolls on, about one in five against a Torva tank with Piety.
+     * 2013's Defence level (the wiki's infobox: 85; levels mean the same in both games).
      */
     const val DEFENCE = 85
+    /**
+     * The attack bonus on his level 300 that lands his hits on a 99 in Torva with Piety as often as 2013's did: the Hit
+     * chance page's F(level) x 1.65 (melee on melee armour), 1.2 (ranged) or 2.25 (magic), over that player's armour of
+     * 2,482 (F(99) and Torva's 1,270). His rating of 2,343 in the cache is 2.5 F(88): 62%, 45% and 85%.
+     */
+    @JvmField val ACCURACY = mapOf(MELEE to 161, RANGED to 90, MAGIC to 23)
     /** Ticks between his steps, by stance. */
     @JvmField val SPEED = mapOf(MELEE to 6, RANGED to 5, MAGIC to 5)
     const val SWITCH_ODDS = 31
     const val AURA_ODDS = 21
     const val AURA_TICKS = 8
-    const val QUAKE_MAX = 26
+    /** 2,560 (the cache). */
+    const val QUAKE_MAX = 31
     const val QUAKE_REACH = 3
-    const val SHOVE_MAX = 10
-    /** A bleed: [BLEED_HITS] hits, one every 2 ticks, of up to its max (Dismember's, Slaughter's, Fragmentation's). */
+    /** The wiki: "minor melee damage", no number; ours. */
+    const val SHOVE_MAX = 12
+    /**
+     * A bleed: [BLEED_HITS] hits, one every 2 ticks, of up to its max (Dismember's, Slaughter's, Fragmentation's,
+     * Combust's). Dismember's are up to 620 (2014-11-30), the last two taken to be its size; Slaughter's 1,000, and up to
+     * 3,000 on a moving player (2014-02-05).
+     */
     const val BLEED_HITS = 5
-    const val DISMEMBER_MAX = 3
-    const val SLAUGHTER_MAX = 2
-    const val FRAG_MAX = 2
+    const val DISMEMBER_MAX = 8
+    const val SLAUGHTER_MAX = 12
+    const val FRAG_MAX = 8
     const val MOVING = 3
     const val CHARGE_TILES = 9
     const val CHARGE_WINDUP = 4
-    const val CHARGE_MIN = 18
-    const val CHARGE_MAX = 36
-    /** The wall impale, Charge with no room: 2013's 5,500 at once on his target. */
-    const val IMPALE_MAX = 55
+    /** Up to 3,600 (2014-02-05). */
+    const val CHARGE_MIN = 22
+    const val CHARGE_MAX = 44
+    /** The wall impale, Charge with no room: 5,200 (2014-02-05) at once on his target. */
+    const val IMPALE_MAX = 63
     const val GOO_TICKS = 12
     /**
      * Beetlejuice's counter: 2013's Provoke, which always took his attention, as swings at him by the rest of the team
-     * inside the window, hit or miss (a damage total was a dice roll against his defence: a whip lands one swing in seven).
+     * inside the window, hit or miss (a damage total would be a dice roll against his defence).
      */
     const val GOO_SWINGS = 3
-    const val GOO_IMPALE = 240
+    /** 24,060 (the infobox of 2014-04-24). */
+    const val GOO_IMPALE = 292
     const val BIND_TICKS = 12
     const val BIND_PERCENT = 60
     const val STUN_TICKS = 3
-    const val RANGED_MAX = 13
+    /** 1,280 (the cache). */
+    const val RANGED_MAX = 16
     const val INCENDIARY_TICKS = 5
-    const val INCENDIARY_MIN = 30
-    const val INCENDIARY_MAX = 50
-    const val IMPACT_MAX = 26
+    /** Up to 5,000, usually about 3,000 and 1,500 to 2,000 through prayer (2014-02-05). */
+    const val INCENDIARY_MIN = 12
+    const val INCENDIARY_MAX = 61
+    /** The blue orb: up to 4,000 (2014-02-05). */
+    const val IMPACT_MAX = 49
     const val ORB_TICKS = 7
-    const val ORB_MIN = 15
-    const val ORB_MAX = 40
-    /** Wild magic's pair: up to half a player's life points (the wiki). */
+    /** The yellow-green orb: up to 4,000 through any prayer, usually 2,000 (2014-02-05). */
+    const val ORB_MIN = 1
+    const val ORB_MAX = 49
+    /** Wild magic's pair, one burst of the two: up to half a player's life points (the wiki). */
     const val WILD_MAX = 50
-    const val COMBUST_BURN = 6
+    const val COMBUST_BURN = 8
     const val DIG_TICKS = 5
-    const val DIG_DAMAGE = 50
+    /** Up to 5,000 (2014-02-05). */
+    const val DIG_DAMAGE = 61
     const val UNDER_AFTER = 8
-    const val UNDER_MAX = 14
+    /** "Rapid hits of 1,000" after 5 seconds (2014-02-05). */
+    const val UNDER_MAX = 12
     @JvmField val MARAUDER_AT = intArrayOf(1950, 650)
     @JvmField val MARAUDER_WAVES = intArrayOf(5, 10)
     const val MARAUDER_HP = 50
-    const val MARAUDER_MAX = 7
-    const val SPAWN_MIN = 10
-    const val SPAWN_MAX = 22
+    /** 720 (the cache; the wiki saw 689), which his level's spell reaches 8 of, and 1,000 to 2,200 as one rises under a player (2014-02-05). */
+    const val MARAUDER_MAX = 8
+    const val SPAWN_MIN = 12
+    const val SPAWN_MAX = 27
     const val REVIVE_BELOW = 300
     /** A drygore: 1 in 42 a kill (each of the six 1 in 252: the wiki's rates, from Mod Timbo's of 2014), by share. */
     const val DRYGORE_ONE_IN = 42
@@ -432,10 +460,10 @@ object KalphiteKing {
                 Move.STUN -> { stunAura(STUN_TICKS); speed }
                 Move.INCENDIARY -> { incendiary(); speed }
                 Move.DIG -> dig()
-                Move.WRACK -> { orbs(players.map { it.location }, ORB_MAX); speed }
+                Move.WRACK -> { orbs(players.map { listOf(it.location) }, ORB_MAX); speed }
                 Move.IMPACT -> { impact(); speed }
                 Move.COMBUST -> { combust(); speed }
-                Move.WILD -> { orbs(players.flatMap { listOf(it.location.transform(-1, 0, 0), it.location.transform(1, 0, 0)) }, WILD_MAX); speed }
+                Move.WILD -> { orbs(players.map { listOf(it.location.transform(-1, 0, 0), it.location.transform(1, 0, 0)) }, WILD_MAX); speed }
                 Move.GREEN -> aura(AURA_GREEN)
                 Move.RED -> aura(AURA_RED)
                 Move.SWITCH -> switch()
@@ -568,7 +596,7 @@ object KalphiteKing {
                 goo = p
                 gooEnds = GameWorld.ticks + GOO_TICKS
                 gooSwings = 0
-                for (q in players) sendMessage(q, "<col=3fa030>${if (q === p) "You are" else p.username + " is"} stuck in green goo! Attack the King to draw him off.</col>")
+                for (q in players) sendMessage(q, "<col=3fa030>${if (q === p) "You are" else p.username + " is"} stuck in green goo! ${if (players.size == 1) "Pray against his melee." else "Attack the King to draw him off."}</col>")
             }
             return 5
         }
@@ -594,8 +622,11 @@ object KalphiteKing {
             goo = null
             if (!players.contains(p) || !inLair(p)) return
             p.graphics(Graphics(GOO_HIT))
-            strike(p, null, GOO_IMPALE, 0, GOO_IMPALE)
-            sendMessage(p, "The goo hardens and the King impales you.")
+            // alone in the lair, nobody can draw him off: the player's own prayer turns it, as it does for one who drew him
+            val alone = players.size == 1
+            val turned = alone && p.prayer.get(PrayerType.PROTECT_FROM_MELEE)
+            strike(p, if (alone) CombatStyle.MELEE else null, if (turned) 0 else GOO_IMPALE, 0, GOO_IMPALE)
+            sendMessage(p, if (turned) "You turn the King's blow with your prayer." else "The goo hardens and the King impales you.")
         }
 
         private fun ranged() {
@@ -656,24 +687,26 @@ object KalphiteKing {
         }
 
         /**
-         * Orbs on [tiles] (Wrack one a player, Wild magic two), bursting together in [ORB_TICKS], each in its 5x5: one burst
-         * of up to [max] to whoever any of them catch, however many.
+         * [orbs], each on its tiles (Wrack's one a player, Wild magic's a pair), bursting together in [ORB_TICKS] in the 5x5
+         * round each tile: one hit of up to [max] from every orb that catches a player ("getting hit by multiple of these
+         * orbs at once is almost instant death": spread out, and off the marks).
          */
-        private fun orbs(tiles: List<Location>, max: Int, burn: Boolean = false) {
+        private fun orbs(orbs: List<List<Location>>, max: Int, burn: Boolean = false) {
             val k = king ?: return
+            val tiles = orbs.flatten()
             k.visualize(ANIM_MAGIC, Graphics(ORB_CAST))
             for (tile in tiles) Projectile.create(k.centerLocation, tile, ORB, 60, 0, 30, 60, 16, 0).send()
             hazards += Hazard(tiles, 2, GameWorld.ticks + ORB_TICKS, max, ORB) { hit ->
                 for (tile in tiles) sendGraphics(Graphics(ORB_BURST), tile)
                 for (p in hit) {
-                    strike(p, null, RandomFunction.random(ORB_MIN, max + 1), 0, max)
-                    if (burn) for (i in 1..3) runWorldTask(i * 4) { if (!over && p in players) strike(p, null, RandomFunction.random(COMBUST_BURN + 1), 0, COMBUST_BURN) }
+                    for (orb in orbs) if (orb.any { Mark(it, 2, 0, max).covers(p.location) }) strike(p, null, RandomFunction.random(ORB_MIN, max + 1), 0, max)
+                    if (burn) bleed(p, COMBUST_BURN, 1)
                 }
             }
             for (p in players) sendMessage(p, "<col=8040c0>Orbs of magic land around you!</col>")
         }
 
-        private fun combust() = orbs(randomPlayers(1).map { it.location }, ORB_MAX, burn = true)
+        private fun combust() = orbs(randomPlayers(1).map { listOf(it.location) }, ORB_MAX, burn = true)
 
         /** Impact: magic at everyone, stunning those it hits. */
         private fun impact() {
@@ -764,7 +797,7 @@ object KalphiteKing {
             for (i in 0 until count) {
                 val at = (1..10).asSequence().map { middle.transform(RandomFunction.random(-10, 10), RandomFunction.random(-10, 10), 0) }
                     .firstOrNull { RegionManager.isTeleportPermitted(it) && gap(k, it) > 0 } ?: free(west[i % west.size], i / west.size)
-                val m = NPC(MARAUDER, at)
+                val m = Exile(at)
                 m.isRespawn = false
                 setAttribute(m, ATTR_LAIR, this)
                 m.init()
@@ -947,6 +980,15 @@ object KalphiteKing {
         }
     }
 
+    /**
+     * One of the King's own marauders: Protect from Magic turns half its spell, not all, as 2013's prayers did every
+     * monster's (the wiki's page of 2013-08-22); his minions were "stronger and more accurate" from June 2013 on.
+     */
+    class Exile(at: Location) : NPC(MARAUDER, at) {
+        override fun getFormattedHit(state: BattleState, hit: Int): Double =
+            (if ((state.victim as? Player)?.hasProtectionPrayer(state.style) == true) hit / 2 else hit).toDouble()
+    }
+
     /** The marauders: magic to [MARAUDER_MAX], a weak poison; a lair's gone with their King, the graveyard's guards stay. */
     class MarauderBehavior : NPCBehavior(MARAUDER) {
         override fun beforeAttackFinalized(self: NPC, victim: Entity, state: BattleState) {
@@ -1012,19 +1054,20 @@ object KalphiteKing {
         }
     }
 
-    /** Each stance's defences (stab, slash, crush, magic, ranged): low against its weakness. */
-    private fun stanceBonuses(weak: Int) = intArrayOf(0, 0, 0, 0, 0, 300, 300, 300, 300, 300, 0, 0, 0, 0, 0).also { it[5 + weak] = 40 }
+    /** Each stance's accuracy, and its defences (stab, slash, crush, magic, ranged): low against its weakness. */
+    private fun stanceBonuses(id: Int, weak: Int) = IntArray(15) { if (it < 5) ACCURACY.getValue(id) else if (it < 10) 300 else 0 }.also { it[5 + weak] = 40 }
 
     fun configure() {
-        stats(MELEE, HITPOINTS, 300, 300, DEFENCE, 300, 300, 6, CombatStyle.MELEE, stanceBonuses(3), KING_MELEE, KING_DEFEND, KING_DEATH, false,
+        stats(MELEE, HITPOINTS, 300, 300, DEFENCE, 300, 300, 6, CombatStyle.MELEE, stanceBonuses(MELEE, 3), KING_MELEE, KING_DEFEND, KING_DEATH, false,
             "The exiled king of the kalphite. His wings are yellow: he fights up close, and fire burns him.")
-        stats(RANGED, HITPOINTS, 300, 300, DEFENCE, 300, 300, 5, CombatStyle.RANGE, stanceBonuses(0), KING_RANGED, KING_DEFEND, KING_DEATH, false,
+        stats(RANGED, HITPOINTS, 300, 300, DEFENCE, 300, 300, 5, CombatStyle.RANGE, stanceBonuses(RANGED, 0), KING_RANGED, KING_DEFEND, KING_DEATH, false,
             "The exiled king of the kalphite. His wings are green: he spits spines, and a stab finds the gaps in his shell.")
-        stats(MAGIC, HITPOINTS, 300, 300, DEFENCE, 300, 300, 5, CombatStyle.MAGIC, stanceBonuses(4), KING_MAGIC, KING_DEFEND, KING_DEATH, false,
+        stats(MAGIC, HITPOINTS, 300, 300, DEFENCE, 300, 300, 5, CombatStyle.MAGIC, stanceBonuses(MAGIC, 4), KING_MAGIC, KING_DEFEND, KING_DEATH, false,
             "The exiled king of the kalphite. His wings are blue: he casts, and arrows pierce him.")
         // 2013's: level 155, a mage of Magic 70 and Defence 70 (the wiki's infobox of 2014-04-25; levels mean the same in
-        // both games), 5,000 life points and hits to 689, weak to arrows; the guardian 7,000, melee
-        stats(MARAUDER, MARAUDER_HP, 1, 1, 70, 1, 70, 4, CombatStyle.MAGIC, intArrayOf(0, 0, 0, 60, 0, 60, 60, 60, 100, 0, 0, 0, 0, 0, 0),
+        // both games), 5,000 life points, weak to arrows; the cache's swing every 6 ticks and rating of 2,178,
+        // 2.5 F(85), which lands 79% on a 99 in Torva by the King's rule; the guardian 7,000, melee
+        stats(MARAUDER, MARAUDER_HP, 1, 1, 70, 1, 70, 6, CombatStyle.MAGIC, intArrayOf(0, 0, 0, 180, 0, 60, 60, 60, 100, 0, 0, 0, 0, 0, 0),
             MARAUDER_ATTACK, MARAUDER_DEFEND, MARAUDER_DEATH, true, "An exile of the hive, loyal to its King.")
         stats(GUARDIAN, 70, 110, 110, 110, 1, 1, 4, CombatStyle.MELEE, intArrayOf(0, 0, 0, 0, 0, 25, 25, 5, 50, 50, 0, 0, 0, 0, 0),
             MARAUDER_ATTACK, MARAUDER_DEFEND, MARAUDER_DEATH, true, "It guards the way to the exiled King.")

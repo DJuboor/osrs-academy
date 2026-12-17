@@ -103,9 +103,12 @@ class RiseOfTheSixTest {
             Assertions.assertEquals(List(5) { RiseOfTheSix.DEFENCE_BONUS }, b.slice(5..9), "${RiseOfTheSix.name(id)}: one defence in every style")
         }
         val dharok = f.alive.getValue(RiseOfTheSix.DHAROK)
-        Assertions.assertEquals(13, f.maxHit(dharok))
+        Assertions.assertEquals(16, f.maxHit(dharok))
         dharok.skills.lifepoints = 1
-        Assertions.assertEquals(25, f.maxHit(dharok), "near double at his last")
+        Assertions.assertEquals(66, f.maxHit(dharok), "four times as hard at his last")
+        f.realmEnds = GameWorld.ticks + 5
+        Assertions.assertEquals(132, f.maxHit(dharok), "and double in the shadow realm")
+        f.realmEnds = 0
     }
 
     @Test fun ahrimsSpellsHitNoMoreThanHisMaxHit() = withFight("six-ahrim") { p, f ->
@@ -122,13 +125,43 @@ class RiseOfTheSixTest {
         Assertions.assertTrue(top in 1..max, "his spells land, none above $max: $top")
     }
 
-    @Test fun toragHoldsUntilHeIsHit() = withFight("six-pin") { p, f ->
+    @Test fun toragHoldsUntilHeIsHitHardEnough() = withFight("six-pin") { p, f ->
         val torag = f.alive.getValue(RiseOfTheSix.TORAG)
         f.torag(torag, p)
         Assertions.assertSame(p, f.pinned)
         Assertions.assertTrue(f.held(p))
-        f.damage(torag, p, BattleState(p, torag).apply { style = CombatStyle.RANGE; estimatedHit = 1 })
+        val hit = { n: Int -> BattleState(p, torag).apply { style = CombatStyle.RANGE; estimatedHit = n }.also { f.damage(torag, p, it) } }
+        Assertions.assertEquals(0, hit(RiseOfTheSix.PIN_BREAK - 1).estimatedHit, "holding, he feels none of it")
+        Assertions.assertSame(p, f.pinned, "one short is not enough")
+        hit(1)
         Assertions.assertNull(f.pinned, "alone on his side, the pinned player's own damage frees them")
+    }
+
+    @Test fun karilsCloudHurtsMostAtItsMiddle() = withFight("six-dash") { p, f ->
+        val heard = ArrayList<Int>()
+        val ear = content.boss.BossHitListener { n, who, _, dmg, _, _ -> if (who === p && n.id == RiseOfTheSix.KARIL) heard += dmg }
+        content.boss.BossHits.listeners += ear
+        try {
+            val karil = f.alive.getValue(RiseOfTheSix.KARIL)
+            for (off in listOf(0, RiseOfTheSix.DASH_REACH)) {
+                karil.location = f.local(30, 30)
+                f.karil(karil, p)
+                p.location = f.local(30 - off, 30)
+                val h = f.hazards.last()
+                heard.add(h.damage(p))
+                f.hazards.clear()
+            }
+        } finally { content.boss.BossHits.listeners -= ear }
+        Assertions.assertEquals(listOf(RiseOfTheSix.DASH_MAX, RiseOfTheSix.DASH_MIN), heard)
+    }
+
+    /** The Hit chance page's chances for a 99 in Torva with Piety: the melee brothers' 65%, Karil's 47%, Ahrim's 89%. */
+    @Test fun theBrothersHitATorvaPlayerAsOftenAsIn2013() = withFight("six-accuracy") { p, f ->
+        TorvaPlayer.dress(p)
+        for ((id, n) in f.alive) {
+            val style = when (id) { RiseOfTheSix.AHRIM -> CombatStyle.MAGIC; RiseOfTheSix.KARIL -> CombatStyle.RANGE; else -> CombatStyle.MELEE }
+            Assertions.assertEquals(mapOf(CombatStyle.MAGIC to 0.89, CombatStyle.RANGE to 0.47, CombatStyle.MELEE to 0.65).getValue(style), TorvaPlayer.hitBy(n, p, style), 0.02, RiseOfTheSix.name(id))
+        }
     }
 
     @Test fun aBrotherIsFoughtFromHisSideOfTheRift() {

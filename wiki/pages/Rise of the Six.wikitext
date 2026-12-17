@@ -13,53 +13,54 @@ Your team is everyone in your clan chat channel, plus anyone you and they both h
 == What to bring ==
 * Split the team in two before the fight: the rift can only be crossed through the '''shadow portal''' in its middle.
 * Gear for both melee and magic. Melee armour such as Torva is weak to Ahrim's magic, so the pair on Ahrim's side should bring a way to stop it.
-* Food, prayer potions and all three protection prayers. A protection prayer turns half of a brother's hit.
+* The best gear you have, and a pack yak full of food: the six hit often as well as hard, and each of a team of four in the best gear eats ten to twenty sharks' worth.
+* Prayer potions and all three protection prayers. A protection prayer turns half of a brother's hit.
 
 == The brothers ==
 Each brother's level, hitpoints, and the most his ordinary attack can hit, leaving specials aside:
 {| class="wikitable"
 ! Brother !! Level !! Hitpoints !! Attack !! Max hit
 |-
-| Ahrim || 650 || 500 || Magic || 9
+| Ahrim || 650 || 500 || Magic || 10
 |-
-| Dharok || 650 || 500 || Melee || 13, rising to 25 as he falls
+| Dharok || 650 || 500 || Melee || 16, rising to 67 as he falls
 |-
-| Guthan || 650 || 500 || Melee || 13
+| Guthan || 650 || 500 || Melee || 16
 |-
-| Karil || 650 || 500 || Ranged || 9
+| Karil || 650 || 500 || Ranged || 10
 |-
-| Torag || 650 || 500 || Melee || 13
+| Torag || 650 || 500 || Melee || 16
 |-
-| Verac || 650 || 500 || Melee || 13
+| Verac || 650 || 500 || Melee || 16
 |}
 
 == The fight ==
 * Three brothers stand '''west''' of the rift and three '''east'''. Which three stand on which side changes from day to day; the fight tells you as they rise.
-* Each brother has 500 hitpoints, level 90 attack and level 80 Defence, and the same defence against every style. The four with melee swing every 5 ticks for up to 13; Ahrim casts every 5 ticks and Karil fires every 4, each for up to 9. The right protection prayer halves a swing.
-* Dharok hits harder as he falls: up to 13 at full hitpoints, rising to 25 near his last.
+* Each brother has 500 hitpoints, level 90 attack and level 80 Defence, and the same defence against every style. The four with melee swing every 5 ticks for up to 16; Ahrim casts every 5 ticks and Karil fires every 4, each for up to 10. Even in Torva with Piety about two in three of their melee swings land, half of Karil's bolts and nine in ten of Ahrim's spells. The right protection prayer halves a swing.
+* Dharok hits harder as he falls: up to 16 at full hitpoints, rising to 67 at his last. Wear him down last, and pray against him.
 * You must fight a brother from his own side of the rift. Once no player stands on his side, anyone may.
 * Each kill heals the brothers still standing by 25. After 50 ticks without a kill, the fallen brothers rise again at 250 hitpoints, so the kills must come close together.
-* Three ticks after the third kill the whole team is pulled into the '''shadow realm''' for 25 ticks. Every attack lands there, yours and theirs: a miss becomes a hit of at least 1.
+* Three ticks after the third kill the whole team is pulled into the '''shadow realm''' for 25 ticks. Every attack lands there, yours and theirs: a miss becomes a hit of at least 1. The brothers' hits and specials do double there, but for Karil's cloud.
 
 Every 12 ticks one brother does a special, each of those still standing in turn: his own on his odd turns, a shared one on his even turns. None of the specials' damage is cut by prayer, but Dharok's.
 {| class="wikitable"
 ! Brother !! His own special !! What to do
 |-
-| Karil || '''Shadow dash''': a cloud where he stood bursts 3 ticks later for 30 to 60 in its 9x9, and he steps out beside his target || Leave the cloud before it bursts.
+| Karil || '''Shadow dash''': a cloud where he stood bursts 5 ticks later in its 9x9, for 97 at its middle down to 58 at its edge, and he steps out beside his target || Leave the cloud before it bursts.
 |-
-| Torag || '''Hammerhead''': he holds a player for up to 20 ticks and pummels them for 2 or 3 every 2 ticks || Someone else on his side hits him, for damage, to free them. If nobody else is on his side, the held player's own hit does it.
+| Torag || '''Hammerhead''': he holds a player for up to 20 ticks and pummels them for 3 every 2 ticks || The others on his side deal him 30 damage to free them; he loses no hitpoints to it. If nobody else is on his side, the held player's own hits do it.
 |-
 | Dharok || '''Give me everything''' ("Give me everything!"): for 17 ticks he takes no damage and soaks every hit instead, then swings all of it back at his target (half through Protect from Melee) || Stop hitting him while he soaks.
 |-
-| Verac || '''Soul bind''' first, then the '''deathcopter''', by turns. Soul bind: a tile within 3 of you is marked, and for 10 ticks you lose 5 prayer points every tick you aren't on it. Deathcopter: his shadow follows a player for 6 ticks, then lands for 30 on the tile they stood on a few ticks before and the tiles beside it || Stand on the bind's tile; keep moving under the shadow.
+| Verac || '''Soul bind''' first, then the '''deathcopter''', by turns. Soul bind: a tile within 3 of you is marked, and for 10 ticks you lose 5 prayer points every tick you aren't on it. Deathcopter: his shadow follows a player for 6 ticks, then lands for 36 on the tile they stood on a few ticks before and the tiles beside it || Stand on the bind's tile; keep moving under the shadow.
 |-
-| Guthan || '''Spear''': it strikes the farthest player on his side for 5 a tick, for up to 15 ticks, until they stand beside him, and 10 as it comes out || Run to him.
+| Guthan || '''Spear''': it strikes the farthest player on his side for 6 a tick, for up to 15 ticks, until they stand beside him, and 12 as it comes out || Run to him.
 |-
-| Ahrim || '''Flight''': for 12 ticks melee does nothing to him and magic does half. A shadow pit opens under every player on his side, and two more within 2 tiles of each; they burst 3 ticks later for 4 to 8 || Use ranged, and step off the pits.
+| Ahrim || '''Flight''': for 12 ticks melee does nothing to him and magic does half. A shadow pit opens under every player on his side, and two more within 2 tiles of each; they burst 3 ticks later for 6 to 12 || Use ranged, and step off the pits.
 |}
-* '''Spin''' (Dharok, Torag, Guthan): 2 ticks after he starts, 20 to 25 a tick to everyone beside him for 10 ticks. He stands still for it.
-* '''Meteor smash''' (Dharok, Torag, Verac): he leaps onto the tile a player stood on, 4 ticks later, for 15 to 30 in its 5x5.
-* '''Energy blast''' (Ahrim, Karil): 2 ticks after he starts, 10 to 15 a tick to everyone within 2 tiles of him for 6 ticks. He stands still for it.
+* '''Spin''' (Dharok, Torag, Guthan): 2 ticks after he starts, 24 to 30 a tick to everyone beside him for 10 ticks. He stands still for it.
+* '''Meteor smash''' (Dharok, Torag, Verac): he leaps onto the tile a player stood on, 4 ticks later, for 18 to 36 in its 5x5.
+* '''Energy blast''' (Ahrim, Karil): 2 ticks after he starts, 12 to 18 a tick to everyone within 3 tiles of him for 6 ticks. He stands still for it.
 * Guthan's shared special is always the spin and Verac's always the smash; Dharok and Torag spin and smash by turns.
 
 == The chest ==

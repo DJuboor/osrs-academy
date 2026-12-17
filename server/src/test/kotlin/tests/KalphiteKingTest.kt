@@ -7,6 +7,7 @@ import core.cache.def.impl.NPCDefinition
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
+import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.graves.GraveController
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -103,6 +104,63 @@ class KalphiteKingTest {
         Assertions.assertEquals(40, bonuses(KalphiteKing.RANGED)[5], "ranged: stab")
         Assertions.assertEquals(40, bonuses(KalphiteKing.MAGIC)[9], "magic: ranged")
         for (id in KalphiteKing.STANCES) Assertions.assertEquals(KalphiteKing.HITPOINTS, NPCDefinition.forId(id).handlers[NPCConfigParser.LIFEPOINTS])
+    }
+
+    /** The Hit chance page's chances for a 99 in Torva with Piety: 62% in melee, 45% ranged, 85% by magic, his marauders' 79%. */
+    @Test fun heHitsATorvaPlayerAsOftenAsIn2013() {
+        TestUtils.getMockPlayer("kk-accuracy").use { p ->
+            TorvaPlayer.dress(p)
+            val at = Location.create(3200, 3200, 0)
+            for ((id, style, want) in listOf(Triple(KalphiteKing.MELEE, CombatStyle.MELEE, 0.62), Triple(KalphiteKing.RANGED, CombatStyle.RANGE, 0.45),
+                Triple(KalphiteKing.MAGIC, CombatStyle.MAGIC, 0.85), Triple(KalphiteKing.MARAUDER, CombatStyle.MAGIC, 0.79)))
+                Assertions.assertEquals(want, TorvaPlayer.hitBy(NPC.create(id, at).also { it.initConfig(); it.configure() }, p, style), 0.02, "$style")
+        }
+    }
+
+    @Test fun aPlayerAloneTurnsTheGoosBlowWithTheirOwnPrayer() {
+        TestUtils.getMockPlayer("kk-alone").use { p ->
+            val lair = KalphiteKing.open()
+            val heard = ArrayList<Int>()
+            val ear = content.boss.BossHitListener { _, who, _, dmg, _, max -> if (who === p && max == KalphiteKing.GOO_IMPALE) heard += dmg }
+            content.boss.BossHits.listeners += ear
+            try {
+                lair.join(p)
+                lair.begin()
+                p.location = lair.local(KalphiteKing.LAIR_ARRIVE)
+                p.skills.setStaticLevel(core.game.node.entity.skill.Skills.PRAYER, 99); p.skills.prayerPoints = 99.0
+                for (pray in listOf(true, false)) {
+                    if (p.prayer.get(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE) != pray) p.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE)
+                    lair.goo = p
+                    lair.gooEnds = core.game.world.GameWorld.ticks
+                    lair.tick()
+                }
+                Assertions.assertEquals(listOf(0, KalphiteKing.GOO_IMPALE), heard)
+            } finally { content.boss.BossHits.listeners -= ear; lair.end() }
+        }
+    }
+
+    /** Two players stood together take both their orbs; one's pair of Wild magic is one burst. */
+    @Test fun everyOrbThatCatchesAPlayerHitsThem() {
+        TestUtils.getMockPlayer("kk-orb").use { p -> TestUtils.getMockPlayer("kk-orb2").use { q ->
+            val lair = KalphiteKing.open()
+            val heard = ArrayList<Int>()
+            val ear = content.boss.BossHitListener { _, who, _, _, _, max -> if (who === p) heard += max }
+            content.boss.BossHits.listeners += ear
+            try {
+                lair.join(p); lair.join(q)
+                lair.begin()
+                for (x in listOf(p, q)) { x.location = lair.local(KalphiteKing.LAIR_ARRIVE); x.skills.setStaticLevel(core.game.node.entity.skill.Skills.HITPOINTS, 99); x.skills.lifepoints = 99 }
+                lair.act(Move.WRACK)
+                TestUtils.advanceTicks(KalphiteKing.ORB_TICKS, false); lair.tick()
+                Assertions.assertEquals(listOf(KalphiteKing.ORB_MAX, KalphiteKing.ORB_MAX), heard, "both orbs")
+                heard.clear()
+                p.skills.lifepoints = 99
+                q.location = p.location.transform(0, 12, 0)
+                lair.act(Move.WILD)
+                TestUtils.advanceTicks(KalphiteKing.ORB_TICKS, false); lair.tick()
+                Assertions.assertEquals(listOf(KalphiteKing.WILD_MAX), heard, "the pair on their own tile, once")
+            } finally { content.boss.BossHits.listeners -= ear; lair.end() }
+        } }
     }
 
     @Test fun eachStanceRunsTwoThousandThirteensRotation() {
@@ -292,6 +350,15 @@ class KalphiteKingTest {
                 }
                 Assertions.assertTrue(top in 1..KalphiteKing.MARAUDER_MAX, "its spells land, none above ${KalphiteKing.MARAUDER_MAX}: $top")
             } finally { m.clear() }
+        }
+    }
+
+    @Test fun protectFromMagicTurnsHalfHisOwnMaraudersSpell() {
+        TestUtils.getMockPlayer("kk-exile").use { p ->
+            p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 99.0
+            p.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC)
+            val m = KalphiteKing.Exile(Location.create(3200, 3200, 0))
+            Assertions.assertEquals(4.0, m.getFormattedHit(core.game.node.entity.combat.BattleState(m, p).apply { style = CombatStyle.MAGIC }, 8))
         }
     }
 
