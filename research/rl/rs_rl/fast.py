@@ -2309,12 +2309,22 @@ def caves_course(args) -> list[dict]:
     return lessons
 
 
+CAVE_PAR = (45.0, 1.2)  # ticks a wave: the first, and for each wave on
+
+
 def wave_deadline(ticks: np.ndarray, cleared: np.ndarray, reset: np.ndarray, at: np.ndarray, deadline: int) -> tuple[np.ndarray, np.ndarray]:
     """Each cave's wave held to its deadline (--caves-wave-deadline): `at` the tick its wave started (a restart's 0, a
     clear's tick: caves::INFO 10 the ticks, 19 the step's waves cleared, 4 the restart), over where `deadline` ticks
     have passed since without a clear. Returns (over, the new `at`)."""
     at = np.where(reset | (cleared > 0), ticks, at)
     return ticks - at >= deadline, at
+
+
+def speed_pay(wave: np.ndarray, done: np.ndarray, reset: np.ndarray, cost: float) -> np.ndarray:
+    """--caves-time's pay in each cave: a tick costs `cost`, and a wave's end (`done`: its clear, or Jad's kill) gives back
+    its par's (CAVE_PAR, about the Bench baseline's ticks for wave `wave`), so a wave under par pays, one over costs, and
+    a death saves nothing. A restart's tick (`reset`) is free."""
+    return (cost * (np.where(done, CAVE_PAR[0] + CAVE_PAR[1] * wave, 0.0) - 1.0) * ~reset).astype(np.float32)
 
 
 def prayer_pay(protected: np.ndarray, reset: np.ndarray, paid: np.ndarray, weight: float, cap: float) -> tuple[np.ndarray, np.ndarray]:
@@ -2396,6 +2406,8 @@ class FastCaves(FastPvM):
         if self.args.caves_jad_heal:
             heal, self.jad_prev = jad_heal_cost(i[:, 11], i[:, 4] > 0, self.jad_prev, self.args.caves_jad_heal)
             out -= heal
+        if self.args.caves_time:
+            out += speed_pay(i[:, 9] - (i[:, 2] <= 0), (i[:, 19] > 0) | (i[:, 2] > 0), i[:, 4] > 0, self.args.caves_time)
         if self.args.caves_wave_deadline:
             env = self.g.env
             self.over, self.wave_at = wave_deadline(i[:, 10], i[:, 19], i[:, 4] > 0, self.wave_at, self.args.caves_wave_deadline)
@@ -2593,6 +2605,7 @@ def parser():
     ap.add_argument("--caves-jad-heal", type=float, default=0.0, help="caves (R39 v2): the hitpoints Jad's healers give back cost this for his whole bar (0.25: the mirror of the task's damage pay; 0: none)")
     ap.add_argument("--caves-jad-damage", type=float, default=0.0, help="caves (R37): damage to Jad pays this more for his whole bar, on his new lows as the task's own 0.25 (0: none)")
     ap.add_argument("--caves-deadline-loss", type=float, default=2.0, help="caves: the loss of a run ended by --caves-wave-deadline")
+    ap.add_argument("--caves-time", type=float, default=0.0, help="caves: a tick costs this more, a wave's end giving back its par's (speed_pay; 0: none)")
     ap.add_argument("--caves-drill", default="", help="caves: a drill's start, k=v,... of hp, prayer (shares taken off), brews, restores (the kit's 9 and 18), hit_scale, jad_hp")
     ap.add_argument("--pvm-bosses", default="", help="PvM: the bosses its episodes draw (comma-separated; default every one the kernel has: rs_rl.kernel.PORTED)")
     ap.add_argument("--pvm-drill", default="", help="PvM: a drill's start for every episode, k=v,... of boss_hp, sergeants (how many stand), hit_scale, hp, prayer (the kernel's start and drill options: R17's remedies)")

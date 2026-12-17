@@ -1731,6 +1731,19 @@ def test_under_the_prayer_cap_a_jad_kill_outpays_holding_him_to_the_deadline():
     assert ret["kill"][1.0].min() > ret["hold"][1.0][held].max() + 2
 
 
+def test_the_caves_time_pays_a_wave_under_par_and_a_death_saves_nothing():
+    from rs_rl.fast import CAVE_PAR, speed_pay
+    par = CAVE_PAR[0] + CAVE_PAR[1] * 10
+
+    def run(ticks, done):  # wave 10 over `ticks` ticks, its last the wave's end or a death
+        end = np.arange(ticks) == ticks - 1
+        return speed_pay(np.full(ticks, 10.0), end & done, np.zeros(ticks, bool), 0.001).sum()
+    assert run(int(par), True) == pytest.approx(0.0, abs=1e-5)
+    assert run(int(par) - 20, True) == pytest.approx(0.02, abs=1e-5) and run(int(par) + 20, True) == pytest.approx(-0.02, abs=1e-5)
+    assert run(5, False) < 0  # cut short, with no par back
+    assert speed_pay(np.ones(1), np.zeros(1, bool), np.ones(1, bool), 0.001)[0] == 0
+
+
 def test_the_wave_deadline_takes_the_place_of_the_lessons_budget():
     from rs_rl.fast import CAVES_WAVE_TICKS, caves_course, parser
     # Given the forward lessons with and without a wave's deadline
