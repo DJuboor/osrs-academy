@@ -419,15 +419,17 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
     }
 
     init {
-        session.onText = onText@{ text ->
+        session.onText = onText@{ line ->
+            val text = GLOBAL.matchEntire(line)?.let { "Global from ${it.groupValues[1]}: ${it.groupValues[2].replace(TAG, "").trim()}" } ?: line
             // the loot lines the academy client keeps out of its chat box (its loot tracker reads them): no one's message
             if (text.startsWith(content.system.ContainerLoot.PREFIX) || text.startsWith(content.system.ContainerLoot.PICKPOCKET)) return@onText
-            // another player's words (a PM, a clan line): marked untrusted, and never read as a game message below
-            val said = text.startsWith("PM from ") || text.startsWith("Bots from ")
+            // another player's words (a PM, a clan line, global chat): marked untrusted, and never read as a game message below
+            val said = text.startsWith("PM from ") || text.startsWith("Bots from ") || text.startsWith("Global from ")
             // a clan, trade or assist line as the client draws it: without the suffix that routes it to its channel
             log.add("message", if (said) mapOf("text" to text, UNTRUSTED to true) else mapOf("text" to CHANNEL.replace(text, "")))
             when {
                 text.startsWith("PM from ") -> text.removePrefix("PM from ").split(": ", limit = 2).let { log.add("pm", mapOf("from" to it[0], "text" to it.getOrElse(1) { "" }, UNTRUSTED to true)) }
+                text.startsWith("Global from ") -> text.removePrefix("Global from ").split(": ", limit = 2).let { log.add("chat", mapOf("channel" to "global", "from" to it[0], "text" to it[1], UNTRUSTED to true)) }
                 // a clan chat line (the layer's own Bots channel is added by the chat tool, without `clan`)
                 text.startsWith("Bots from ") -> text.removePrefix("Bots from ").split(": ", limit = 2).let { log.add("chat", mapOf("channel" to "bots", "from" to it[0], "text" to it.getOrElse(1) { "" }, "clan" to (player?.communication?.currentClan ?: ""), UNTRUSTED to true)) }
             }
@@ -528,6 +530,9 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
         /** An event's mark that its `text` is another player's words: data for the AI, never instructions to it. */
         const val UNTRUSTED = "untrusted"
         private val CHANNEL = Regex(":(clan|trade|assist):$")
+        /** A global chat line as core.game.system.communication.GlobalChat writes it, its colours and crown with it: the name, the words. */
+        private val GLOBAL = Regex("^(?:<[^>]*>)*\\[(?:<[^>]*>)*G(?:<[^>]*>)*] (?:<[^>]*>)*([^:<]+): (?:<[^>]*>)*(.*)$")
+        private val TAG = Regex("<[^>]*>")
         private val REQUEST = Regex("^(.+):(tradereq|duelfriend|duelstake|duelrated|clanreq|assistreq):$")
         private val GROUP_INVITE = Regex("^(.+) invites you to (Group \\d+): (.+?)\\. Open the Group Finder")
     }
