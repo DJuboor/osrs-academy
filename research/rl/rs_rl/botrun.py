@@ -4,7 +4,7 @@
 It reads frames on fd 0 and answers on fd 1 (the bot's own prints go to stderr). A frame is a u32 length and that much
 JSON ({tick, rows, new}), then each row's observation (float32) and masks (int8) side by side; the answer is a u32
 length and JSON ({errors, error}) then one int32 a head for each row. A Bot is made for each row named in `new`. A
-frame {kit: [build, budget]} alone asks a new Bot for its bring-your-own-kit duel's kit (Bot.kit): the answer {kit}; a
+frame {kit: [levels, budget]} alone asks a new Bot for its bring-your-own-kit duel's kit (Bot.kit): the answer {kit}; a
 frame {familiar: true} alone a new Bot for the familiar its boss trip brings (Bot.familiar): the answer {familiar}.
 
 Before the bot is imported an audit hook (sys.addaudithook) holds it to its folder: it may read the Python install and

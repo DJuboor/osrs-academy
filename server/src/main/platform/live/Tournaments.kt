@@ -72,9 +72,8 @@ object Tournaments {
     const val WAIT_TICKS = 100
     /** The kits a duel-kits bracket is fought in: the champions' kits, so the lobby's champions can fill its seats. */
     val KITS = listOf("pure", "tribrid", "nh", "main")
-    /** A bring-your-own-kit bracket's budget by registrar, and the builds it goes through. */
-    private val BUDGET = listOf("1m", "1m", "10m", "10m", "unlimited")
-    private val BUILDS = listOf("pure", "zerker", "main")
+    /** The Ladder's bring-your-own-kit brackets a registrar's own-kit tournaments go through, in turn. */
+    private val BRACKETS = listOf(listOf("1m"), listOf("1m"), listOf("10m"), listOf("10m"), listOf("max", "maxed"))
 
     /** The tournament lobby (inside its walls), where a character registers. */
     val LOBBY = ZoneBorders(3216, 5075, 3249, 5108)
@@ -105,7 +104,7 @@ object Tournaments {
         return when (Math.floorMod(n, 3L).toInt()) {
             0 -> Format(Ladder.KITS, 8, KITS[Math.floorMod(turn + r, KITS.size)])
             1 -> Format(Ladder.KITS, 16, KITS[Math.floorMod(turn + r + 2, KITS.size)])
-            else -> Format("${Ladder.BYOK}/${BUDGET[r - 1]}/${BUILDS[Math.floorMod(turn, BUILDS.size)]}", 8, null)
+            else -> BRACKETS[r - 1].let { Format("${Ladder.BYOK}/${it[Math.floorMod(turn, it.size)]}", 8, null) }
         }
     }
 

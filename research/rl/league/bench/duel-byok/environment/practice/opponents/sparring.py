@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """A practice opponent for duel-byok: prays against the opponent's weapon, eats below 40%, attacks with a style the
-opponent is not protecting; no potions, no specials, no moves; in the brackets' anchor kit."""
+opponent is not protecting; no potions, no specials, no moves; in the bracket's anchor kit."""
 
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1))
 PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}

@@ -1,21 +1,22 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """duel-byok's kits: a bot brings its own, as the live Ladder's bring-your-own-kit duels take them
-(server/src/main/platform/live/Ladder.kt: BUDGETS, BUILDS, check, worth, anchorKit), on the kernel's loadout text.
+(server/src/main/platform/live/Ladder.kt: BRACKETS, check, worth, anchorKit), on the kernel's loadout text.
 
 A kit is a loadout's text as the kernel's Build::text writes it (stats=...;sets=...;items=...;food=IDxN;combo=IDxN;
 pots=...;boosts=...;eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=, then ;curses=1 for a kit that prays
 the Ancient Curses: its boosts are curses, and eagle, mystic and smite stand for Leech Ranged, Leech Magic and Soul
-Split; the prayer head's overheads are then the Deflects). It fights at its build bracket's
-stats, whatever its text says (in_bracket), and must pass check: its pieces any equippable items (item_configs.json's
-equipment slot) and its supplies the kit table's (food, potions, runes), each piece worn in its own slot at the
-bracket's levels, no two pieces in one
-slot of a set or a two-handed weapon with a shield, at most 28 slots carried, a book and prayers the bracket reaches,
-and worth at most the budget bracket's coins at the Grand Exchange's guide prices (price). A budget in coins buys what
-the exchange sells: in the 1m and 10m brackets each piece is one the exchange lists at a market's price or one the kit
-table's own kits wear (budgeted; the anchors need its few untradeables; the corrupt Vesta's longsword is out, Vesta's
-bonuses at a seventh of the price), since a price no one trades at (high alchemy's,
-a store's) would make the best untradeable gear nearly free; unlimited takes any equippable item. A kit that fails, or a bot that brings none, fights in the bracket's anchor kit: of the kit table's kits and each a tier down,
-the one worth most that passes.
+Split; the prayer head's overheads are then the Deflects). It fights at the seven combat levels its text names
+(in_bracket), and must pass check for its bracket (BRACKETS: a cap in coins and a level budget): its levels 1-99 each,
+Hitpoints at least 10, adding up to at most the bracket's level budget; its pieces any equippable items
+(item_configs.json's equipment slot) and its supplies the kit table's (food, potions, runes), each piece worn in its own
+slot at the kit's levels, no two pieces in one slot of a set or a two-handed weapon with a shield, at most 28 slots
+carried, a book and prayers its levels reach, and worth at most the bracket's cap at the Grand Exchange's guide prices
+(price). A cap in coins buys what the exchange sells: in the 1m and 10m brackets each piece is one the exchange lists at
+a market's price or one the kit table's own kits wear (budgeted; the anchors need its few untradeables; the corrupt
+Vesta's longsword is out, Vesta's bonuses at a seventh of the price), since a price no one trades at (high alchemy's, a
+store's) would make the best untradeable gear nearly free; max and maxed take any equippable item. A kit that fails, or
+a bot that brings none, fights in the bracket's anchor kit: of the kit table's kits and each a tier down, at its own
+levels, the one worth most that passes.
 
 ITEMS (byok_items.json, `python -m rs_rl.byok table <item_configs.json> <item-values.json> <golden>` from server/data and the kernel's golden tables) holds each allowed item's name, slot, requirements, whether it is
 two-handed, whether a budget in coins buys it (Ladder.budgeted: byok_list.txt), and its price: the guide the world's exchange starts it at (item-values.json), or for an item the exchange
@@ -31,11 +32,10 @@ import json
 import pathlib
 import sys
 
-BUDGETS: dict[str, int | None] = {"1m": 1_000_000, "10m": 10_000_000, "unlimited": None}
-# the stats a bracket fights at, in the text's order: attack, defence, strength, hitpoints, ranged, prayer, magic
-BUILDS: dict[str, tuple[int, ...]] = {"pure": (99, 1, 99, 99, 99, 52, 99), "zerker": (99, 45, 99, 99, 99, 52, 99),
-                                       "main": (99, 99, 99, 99, 99, 99, 99)}
-SKILLS = ("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic")
+# each bracket's cap in coins (None: none) and the most its kit's seven combat levels may add up to (Ladder.BRACKETS)
+BRACKETS: dict[str, tuple[int | None, int]] = {"1m": (1_000_000, 450), "10m": (10_000_000, 450), "max": (None, 450),
+                                               "maxed": (None, 693)}
+SKILLS = ("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic")  # the text's stats, in its order
 TABLE = ("pure", "tribrid", "nh", "main", "zerker_budget", "zerker_mid", "zerker_bis", "runepure_budget", "runepure_mid",
          "runepure_bis", "med_budget", "med_mid", "med_bis", "void", "f2p", "nh_dbow")  # the kit table (Duel.KITS)
 TIER_DOWN = {4151: 4587, 11724: 3140, 11726: 4087, 6916: 4091, 6924: 4093, 2503: 2501, 2497: 2495, 11283: 8850, 6585: 1712,
@@ -92,9 +92,9 @@ def text(k: dict) -> str:
     return s + (f";more_runes={','.join(f'{i}x{n}' for i, n in k['more_runes'])}" if k["more_runes"] else "")
 
 
-def in_bracket(k: dict, build: str) -> dict:
-    """[k] as [build]'s bracket fights it: the bracket's stats, the kit table's quests done (Ladder.inBracket)."""
-    return {**k, "stats": list(BUILDS[build]), "quests": ",".join(QUESTS)}
+def in_bracket(k: dict) -> dict:
+    """[k] as a bracket fights it: its own levels, the kit table's quests done (Ladder.inBracket)."""
+    return {**k, "quests": ",".join(QUESTS)}
 
 
 @functools.cache
@@ -175,9 +175,17 @@ def budgeted(item: int) -> bool:
     return items()[item]["budgeted"]
 
 
-def check(k: dict, budget: int | None) -> int:
-    """Checks [k] (in its bracket: in_bracket) for [budget] (None: none) and returns its worth; why not: a KitError."""
+def check(k: dict, budget: int | None, levels: int) -> int:
+    """Checks [k] (in its bracket: in_bracket) for [budget] (None: none) and [levels] and returns its worth; why not: a
+    KitError."""
     lv = k["stats"]
+    for s, v in zip(SKILLS, lv):
+        if not 1 <= v <= 99:
+            raise KitError(f"{s.capitalize()} {v}: a combat level is 1 to 99")
+    if lv[3] < 10:
+        raise KitError(f"Hitpoints {lv[3]}: Hitpoints is at least 10")
+    if sum(lv) > levels:
+        raise KitError(f"the kit's combat levels add up to {sum(lv)}; the bracket's budget is {levels}")
     sets, its, table = k["sets"], [i for i in k["items"] if i], items()
     if not sets or len(sets) > 4 or any(len(s) > 12 for s in sets) or len(its) > 12:
         raise KitError("a kit has 1-4 sets of at most 12 pieces and at most 12 items")
@@ -197,9 +205,9 @@ def check(k: dict, budget: int | None) -> int:
             raise KitError(f"{i} is not worn")
         for s, need in it["reqs"].items():
             if need > lv[s]:
-                raise KitError(f"{it['name']} asks {need} {SKILLS[s]}; the bracket has {lv[s]}")
+                raise KitError(f"{it['name']} asks {need} {SKILLS[s]}; the kit has {lv[s]}")
         if budget is not None and not budgeted(i):
-            raise KitError(f"{it['name']} ({i}) has no price on the Grand Exchange, so no budget in coins buys it: only the unlimited bracket takes it")
+            raise KitError(f"{it['name']} ({i}) has no price on the Grand Exchange, so no budget in coins buys it: only a bracket with no cap takes it")
     for n, s in enumerate(sets):
         slots = [table[i]["slot"] for i in s if i]
         if len(slots) != len(set(slots)):
@@ -239,30 +247,35 @@ def check(k: dict, budget: int | None) -> int:
     return w
 
 
-def seal(kit: str | None, budget: str, build: str) -> tuple[str, int] | None:
-    """A bot's kit for the brackets, in its bracket and checked: its text and worth; None when it is no kit the
-    brackets take."""
+def bracket_of(seed: str | list) -> str:
+    """A seed's bracket: its name, or for a seed that names a budget and a fixed build ("10m", "pure") its budget's
+    bracket (unlimited's: max)."""
+    return seed if isinstance(seed, str) else {"unlimited": "max"}.get(seed[0], seed[0])
+
+
+def seal(kit: str | None, bracket: str) -> tuple[str, int] | None:
+    """A bot's kit for [bracket], in it and checked: its text and worth; None when it is no kit the bracket takes."""
     if not isinstance(kit, str):
         return None
     try:
-        k = in_bracket(parse(kit), build)
-        return text(k), check(k, BUDGETS[budget])
+        k = in_bracket(parse(kit))
+        return text(k), check(k, *BRACKETS[bracket])
     except KitError:
         return None
 
 
 @functools.cache
-def anchor(budget: str, build: str) -> tuple[str, int]:
-    """The brackets' anchor kit (Ladder.anchorKit): of the kit table's kits and each a tier down, in the bracket, the
-    one worth most that passes check; its text and worth."""
+def anchor(bracket: str) -> tuple[str, int]:
+    """The bracket's anchor kit (Ladder.anchorKit): of the kit table's kits and each a tier down, at its own levels,
+    the one worth most that passes check; its text and worth."""
     best: tuple[str, int] | None = None
     for name in TABLE:
         for down in (False, True):
-            got = seal(kit_text(name, down), budget, build)
+            got = seal(kit_text(name, down), bracket)
             if got and (best is None or got[1] > best[1]):
                 best = got
     if best is None:
-        raise KitError(f"no kit of the table passes {budget}/{build}")
+        raise KitError(f"no kit of the table passes {bracket}")
     return best
 
 
@@ -300,10 +313,9 @@ def main(argv: list[str] | None = None) -> None:
     if a.cmd == "table":
         ITEMS_PATH.write_text(json.dumps(table(a.configs, a.values, a.golden), indent=1, sort_keys=True) + "\n")
     else:
-        for b in BUDGETS:
-            for d in BUILDS:
-                t, w = anchor(b, d)
-                sys.stdout.write(f"{b}/{d} {w:,}\n{t}\n")
+        for b in BRACKETS:
+            t, w = anchor(b)
+            sys.stdout.write(f"{b} {w:,}\n{t}\n")
 
 
 if __name__ == "__main__":

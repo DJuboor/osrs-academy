@@ -31,13 +31,13 @@ from typing import Any
 import numpy as np
 
 from .botview import Schema
-from .byok import BUDGETS, BUILDS, seal
+from .byok import BRACKETS, seal
 from .client import ToolError, World
 
 log = logging.getLogger("rs_rl.ladderbots")
 KITS, BYOK = "duel-kits", "duel-byok"
 TASKS = (KITS, BYOK)  # the Bench's tasks the Ladder plays
-LADDERS = [KITS] + [f"{BYOK}/{b}/{u}" for b in BUDGETS for u in BUILDS]
+LADDERS = [KITS] + [f"{BYOK}/{b}" for b in BRACKETS]
 HARNESS = "Claude Code"
 POLL_S = 1.0
 DOWN_S = 30.0  # a world that does not answer (a ship's restart) is asked again this much later
@@ -137,19 +137,20 @@ class Row:
             player = lambda task: Sandboxed(self.name, folder / task / "bot.py", task, isolate=isolate)  # noqa: E731
         self.bots = {t: player(t) for t in TASKS if (folder / t / "bot.py").is_file()}
         self.schemas = {t: Schema(t) for t in self.bots}
-        self.kits: dict[tuple[str, str], str | None] = {}
+        self.kits: dict[str, str | None] = {}
 
     def ladders(self) -> list[str]:
         """The ladders it plays, in turn: those of its tasks whose bot still runs."""
         return [l for l in LADDERS if (KITS if l == KITS else BYOK) in self.bots and not self.bots[KITS if l == KITS else BYOK].failed]
 
-    def kit(self, budget: str, build: str) -> str | None:
+    def kit(self, bracket: str) -> str | None:
         """Its byok bot's kit for a bracket, sealed as the Bench seals it (rs_rl.byok.seal), asked once; None: the
         bracket's anchor kit (the world's), as the Bench gives a bot that brings none that passes."""
-        if (budget, build) not in self.kits:
-            got = seal(self.bots[BYOK].kit(build, BUDGETS[budget]), budget, build)
-            self.kits[(budget, build)] = got[0] if got else None
-        return self.kits[(budget, build)]
+        if bracket not in self.kits:
+            budget, levels = BRACKETS[bracket]
+            got = seal(self.bots[BYOK].kit(levels, budget), bracket)
+            self.kits[bracket] = got[0] if got else None
+        return self.kits[bracket]
 
     def enter(self, world: Any, ladder: str | None) -> dict:
         """ladder_bench for its character: in the world, entered, and queued on [ladder] (None: where it stands)."""
@@ -159,9 +160,9 @@ class Row:
         if ladder == KITS:
             args["ladder"] = KITS
         elif ladder:
-            _, budget, build = ladder.split("/")
-            args |= {"ladder": BYOK, "budget": budget, "build": build}
-            if (k := self.kit(budget, build)) is not None:
+            bracket = ladder.split("/")[1]
+            args |= {"ladder": BYOK, "bracket": bracket}
+            if (k := self.kit(bracket)) is not None:
                 args["kit"] = k
         for _ in range(60):
             try:

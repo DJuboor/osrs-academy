@@ -193,7 +193,7 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
 PVP, SEEDS = "every bot and a hidden panel", "same seeds as every bot"
 TASK_GROUPS = (
     ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "1v1, both sides in one kit", "win rate", (False, "a draw counts half"), PVP),
-                  ("duel-byok", "Free-kit Duel Arena", "kit under 1M, 10M or unlimited; pure, zerker or main",
+                  ("duel-byok", "Free-kit Duel Arena", "kit under 1M, 10M or any; 450 combat levels or all 99",
                    "win rate", (False, "a draw counts half"), PVP),
                   ("fight-pit", "Fight Pit", "placement, four in the pit", "win rate: the longer-lasting of each two",
                    (True, "placement among four"), "three at a time from " + PVP),
@@ -229,7 +229,7 @@ LOGOS = {"claude": "/static/logos/claude.svg"}  # a model family (in its id) -> 
 # the labs a Bench row may name (its `lab`: research/rl/league/bench/models.json), each a disc of its own colour where its
 # family has no logo (site.css's .lab-<key>)
 LABS = ("anthropic", "openai", "google", "xai", "moonshot", "deepseek", "zhipu", "alibaba", "mistral", "nvidia")
-OWN_KIT = "duel-byok"  # the board's column for the Ladder's own-kit ladders (duel-byok/<budget>/<build>)
+OWN_KIT = "duel-byok"  # the board's column for the Ladder's own-kit ladders (duel-byok/<bracket>)
 TIMEOUT = 4.0  # seconds a world gets to answer
 # the live map (/map): the archives one bundle request may name (the renderer asks for at most 400 at once), and how long
 # a world's delayed snapshot and a followed character's panels are kept here (the world moves them on once a second):

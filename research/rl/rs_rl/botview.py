@@ -6,7 +6,7 @@ A bot is a Python class:
     class Bot:
         def step(self, view):            # each tick of its fight: the view in, an action out
             return {"attack": 3, "prayer": 1}
-        def kit(self, build, budget):    # duel-byok only: its kit's text (rs_rl.byok) for the brackets, or None
+        def kit(self, levels, budget):   # duel-byok only: its kit's text (rs_rl.byok) for the bracket, or None
             return None
 
 One Bot is made for each fight, so whatever it keeps on itself is that fight's. The view is the task's space in the

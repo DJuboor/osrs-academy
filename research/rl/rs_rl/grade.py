@@ -5,7 +5,7 @@ The tasks, each as Express plays it (player_attack_speed 2; rune saving 0.9, bol
 
 - match (two sides of one game, each seed played from either side, the first game of each counted):
   duel-kits (a 1v1 duel, both sides in the seed's kit of the kit table: a death wins, a double death or the 1,000-tick
-  budget a draw); duel-byok (the same, each side in the kit it brings for the seed's budget and build brackets, sealed
+  budget a draw); duel-byok (the same, each side in the kit it brings for the seed's bracket, a cap in coins and a level budget, sealed
   before it sees the other's: rs_rl.byok); bounty-hunter and wilderness (a 1v1 in the kernel's crater or the open Wilderness, the seed's kit a side:
   a kill wins, then a side that left loses, then the more hitpoints dealt); fist-of-guthix (a match of two rounds, each
   side the hunted once: the more charges); castle-wars and stealing-creation (two whole teams, the bot every seat of
@@ -95,7 +95,7 @@ def seeds_of(path: str | pathlib.Path) -> tuple[dict, str]:
 
 def draw_seeds(task: str, n: int, rng: np.random.Generator) -> dict:
     """A task's seeds: the master seed of every batch and what each seed fixes: duel-kits' kit of the kit table (both
-    sides'), duel-byok's budget and build brackets, a kit a seat of the wall's four (pure, tribrid, nh, main) for the
+    sides'), duel-byok's bracket (rs_rl.byok.BRACKETS), a kit a seat of the wall's four (pure, tribrid, nh, main) for the
     other PvP tasks; a PvE task's are its count."""
     from .kernel import KITS, MIXED
     master = int(rng.integers(1, 1 << 62))
@@ -103,8 +103,8 @@ def draw_seeds(task: str, n: int, rng: np.random.Generator) -> dict:
         table = [k for k, v in KITS.items() if 0 <= v < 17 and v != 4]
         return {"task": task, "master": master, "kits": [str(rng.choice(table)) for _ in range(n)]}
     if task == "duel-byok":
-        from .byok import BUDGETS, BUILDS
-        return {"task": task, "master": master, "brackets": [[str(rng.choice(list(BUDGETS))), str(rng.choice(list(BUILDS)))] for _ in range(n)]}
+        from .byok import BRACKETS
+        return {"task": task, "master": master, "brackets": [str(rng.choice(list(BRACKETS))) for _ in range(n)]}
     if ARENAS[task].kind != "score":
         return {"task": task, "master": master, "kits": [[str(rng.choice(MIXED)) for _ in range(ARENAS[task].seats)] for _ in range(n)]}
     return {"task": task, "master": master, "n": n}
@@ -132,7 +132,7 @@ class Player:
         """A trading task's step (rs_rl.trading): each row's actions for its view; nothing for a player that cannot."""
         return [[] for _ in rows]
 
-    def kit(self, build: str, budget: int | None) -> str | None:
+    def kit(self, levels: int, budget: int | None) -> str | None:
         """The bot's kit for a bring-your-own-kit duel (Bot.kit), None for none."""
         return None
 
@@ -175,9 +175,9 @@ class Local(Player):
                 out.append([])
         return out
 
-    def kit(self, build, budget):
+    def kit(self, levels, budget):
         try:
-            got = self.bot().kit(build, budget)
+            got = self.bot().kit(levels, budget)
         except Exception:  # noqa: BLE001 (no kit: the bracket's anchor kit)
             return None
         return got if isinstance(got, str) else None
@@ -401,10 +401,10 @@ class Sandboxed(Player):
         name, bot_py, task, user, log_path = self.args
         self.__init__(name, bot_py, task, user, log_path and pathlib.Path(f"{log_path}.{k}"), self.isolate)  # a process of its own
 
-    def kit(self, build, budget):
+    def kit(self, levels, budget):
         if self.failed:
             return None
-        head = json.dumps({"kit": [build, budget]}).encode()
+        head = json.dumps({"kit": [levels, budget]}).encode()
         try:
             self.proc.stdin.write(struct.pack("<I", len(head)) + head)
             self.proc.stdin.flush()
@@ -1006,18 +1006,19 @@ def groups(players: list[Player], seats: int, k: int, rng: np.random.Generator, 
 
 
 def byok_kits(seeds: dict) -> Callable:
-    """duel-byok's kits: (pairing, seed, player) -> the kit the player brings for the seed's brackets (asked once a
-    bracket pair, before any fight: it never sees the opponent's), sealed (rs_rl.byok.seal), or the brackets' anchor kit
+    """duel-byok's kits: (pairing, seed, player) -> the kit the player brings for the seed's bracket (asked once a
+    bracket, before any fight: it never sees the opponent's), sealed (rs_rl.byok.seal), or the bracket's anchor kit
     where it brings none that passes."""
     from . import byok
-    sealed: dict[tuple[str, str, str], str] = {}
+    sealed: dict[tuple[str, str], str] = {}
 
     def kit(pairing: tuple, j: int, player: Player) -> str:
-        budget, build = seeds["brackets"][j]
-        key = (player.name, budget, build)
+        bracket = byok.bracket_of(seeds["brackets"][j])
+        key = (player.name, bracket)
         if key not in sealed:
-            got = byok.seal(player.kit(build, byok.BUDGETS[budget]), budget, build)
-            sealed[key] = (got or byok.anchor(budget, build))[0]
+            budget, levels = byok.BRACKETS[bracket]
+            got = byok.seal(player.kit(levels, budget), bracket)
+            sealed[key] = (got or byok.anchor(bracket))[0]
         return sealed[key]
     return kit
 
