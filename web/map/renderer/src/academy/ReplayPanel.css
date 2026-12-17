@@ -524,3 +524,89 @@
     min-width: 0;
     white-space: nowrap;
 }
+
+/* the game window: a team game's numbers, a column a side, beside the minimap until moved; the client's overlays' brown
+   labels and orange numbers (interfaces 265 and 730) on the map's windows' stone */
+.gw {
+    position: absolute;
+    left: 204px;
+    top: 10px;
+    z-index: 3;
+    box-sizing: border-box;
+    font-family: "OSRS Small", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    line-height: 17px;
+    color: #ff981f;
+    text-shadow: 1px 1px 0 black;
+}
+
+.gw-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 0 4px 1px;
+    border-bottom: 1px solid #3e3529;
+    font-family: "OSRS Bold", ui-monospace, SFMono-Regular, Menlo, monospace;
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.gw-time {
+    flex: 1;
+    text-align: right;
+    font-family: "OSRS Small", ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #ffffff;
+}
+
+.gw table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.gw td,
+.gw th {
+    padding: 0 6px;
+    border: none;
+    font-weight: normal;
+    text-align: center;
+    vertical-align: top;
+    white-space: nowrap;
+}
+
+.gw td:not(:first-child),
+.gw thead th {
+    min-width: 72px;
+}
+
+.gw .gw-label {
+    padding-left: 4px;
+    text-align: left;
+    color: #c8aa64;
+}
+
+.gw td img {
+    width: 18px;
+    height: 16px;
+    margin-right: 3px;
+    object-fit: contain;
+    vertical-align: -3px;
+}
+
+.gw-who {
+    display: block;
+}
+
+/* a phone: right of the minimap, its columns close */
+.mobile .gw {
+    left: auto;
+    right: max(4px, env(safe-area-inset-right));
+    top: max(10px, env(safe-area-inset-top));
+}
+
+.mobile .gw td,
+.mobile .gw th {
+    min-width: 0;
+    padding: 0 3px;
+}
