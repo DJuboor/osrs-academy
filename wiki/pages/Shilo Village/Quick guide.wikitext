@@ -318,7 +318,30 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 5
-      }
+      },
+      "route": [
+        {
+          "text": "Use the spade on the mound of earth: it opens into the fissure, and fills in again after a while.",
+          "target": {
+            "loc": "loc/mound-of-earth",
+            "name": "Mound of earth",
+            "x": 2921,
+            "y": 2999,
+            "z": 0
+          },
+          "action": {
+            "use": "Spade"
+          },
+          "done": {
+            "loc": {
+              "id": 2218,
+              "x": 2921,
+              "y": 2999,
+              "z": 0
+            }
+          }
+        }
+      ]
     },
     {
       "id": "fissure-rope",
@@ -349,7 +372,30 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 6
-      }
+      },
+      "route": [
+        {
+          "text": "Use the spade on the mound of earth: it opens into the fissure, and fills in again after a while.",
+          "target": {
+            "loc": "loc/mound-of-earth",
+            "name": "Mound of earth",
+            "x": 2921,
+            "y": 2999,
+            "z": 0
+          },
+          "action": {
+            "use": "Spade"
+          },
+          "done": {
+            "loc": {
+              "id": 2218,
+              "x": 2921,
+              "y": 2999,
+              "z": 0
+            }
+          }
+        }
+      ]
     },
     {
       "id": "fissure-enter",
@@ -382,7 +428,30 @@ The steps follow the player's actual state: each applies when its condition hold
           7,
           100
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Use the spade on the mound of earth: it opens into the fissure, and fills in again after a while.",
+          "target": {
+            "loc": "loc/mound-of-earth",
+            "name": "Mound of earth",
+            "x": 2921,
+            "y": 2999,
+            "z": 0
+          },
+          "action": {
+            "use": "Spade"
+          },
+          "done": {
+            "loc": {
+              "id": 2219,
+              "x": 2921,
+              "y": 2999,
+              "z": 0
+            }
+          }
+        }
+      ]
     },
     {
       "id": "gallows",
@@ -516,6 +585,29 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Spade",
           "id": 952
+        }
+      ],
+      "route": [
+        {
+          "text": "Use the spade on the mound of earth: it opens into the fissure, and fills in again after a while.",
+          "target": {
+            "loc": "loc/mound-of-earth",
+            "name": "Mound of earth",
+            "x": 2921,
+            "y": 2999,
+            "z": 0
+          },
+          "action": {
+            "use": "Spade"
+          },
+          "done": {
+            "loc": {
+              "id": 2219,
+              "x": 2921,
+              "y": 2999,
+              "z": 0
+            }
+          }
         }
       ]
     },
