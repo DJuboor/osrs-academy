@@ -2719,16 +2719,18 @@ def test_a_team_seats_familiar_keeps_its_time_and_heals_as_a_trips(task):
     heads = [m["name"] for m in c["masks"]]
     bun = KernelSeatEnv(4, task, reset_args={"room": 4, "familiar": "bunyip", "drill": {"hp": 0.9}})
     obs, info = bun.reset(seed=4)
-    time0, hp, healed = obs["familiar"][:, f.index("time_left")].copy(), obs["self"][:, s.index("hitpoints")].copy(), False
+    time0 = obs["familiar"][:, f.index("time_left")].copy()
     assert (obs["familiar"][:, f.index("with_bunyip")] == 1).all() and (obs["familiar"][:, f.index("out")] == 1).all()
-    # When they stand 27 ticks: Then the familiar's time runs down and its first heal lands, as on a trip
-    for _ in range(27):
+    # When they stand, idle: Then the familiar's time runs down, and at the King, where they outlive its 27 ticks, its
+    # first heal lands, as on a trip (the Six fell an idle seat within a few ticks)
+    ticks = 27 if task == "boss_kalphiteking" else 3
+    for _ in range(ticks):
+        before = obs["self"][:, s.index("hitpoints")].copy()
         obs, _, term, trunc, info = bun.step(np.zeros((4, len(heads)), np.int64))
         assert not (term | trunc).any()
-        healed |= bool((obs["self"][:, s.index("hitpoints")] > hp).any())
-        hp = obs["self"][:, s.index("hitpoints")].copy()
     assert (obs["familiar"][:, f.index("time_left")] < time0).all()
-    assert healed
+    if task == "boss_kalphiteking":
+        assert (obs["self"][:, s.index("hitpoints")] > before).any()
     bun.close()
     # And a war tortoise's Testudo raises Defence by 9 for a scroll
     tor = KernelSeatEnv(4, task, reset_args={"room": 4, "familiar": "tortoise"})
