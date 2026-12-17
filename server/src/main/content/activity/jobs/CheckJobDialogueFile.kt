@@ -166,7 +166,7 @@ class CheckJobDialogueFile : DialogueFile() {
                 stage = END_DIALOGUE
             }
 
-            GET_NEW_JOB_REACHED_LIMIT -> npcl("You've hit your limit for the day. Come back tomorrow!").also {
+            GET_NEW_JOB_REACHED_LIMIT -> npcl("You've hit your limit for the day. Come back later!").also {
                 stage = END_DIALOGUE
             }
         }
