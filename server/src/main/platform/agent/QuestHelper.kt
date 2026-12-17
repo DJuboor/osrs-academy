@@ -430,6 +430,8 @@ object QuestHelper {
             "muspah-rest" -> content.quest.taleofthemuspah.MuspahListeners.restMove(p)
             else -> null
         }?.let { out.remove("action"); out.remove("target"); out.remove("dialogue"); out.putAll(it) }
+        // The Curse of Arrav: the vault's code, as this player's code key and decoder strips read
+        if (s["puzzle"] == "coa-keypad") out["input"] = content.quest.curseofarrav.Heist.code(p)
         // Death Plateau: Harold's bet, by what he holds now
         if (s["puzzle"] == "dp-bet") out["input"] = content.quest.deathplateau.HaroldDialogueFile.bet(p)
         // As a First Resort: the kebbit hunt's next move (deadfall, bait, lure, fetch, wait by the trap)
