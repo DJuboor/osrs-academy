@@ -228,6 +228,7 @@ object DgSpellbook {
             }
             p.properties.autocastSpell = spell
         }
+        p.properties.combatPulse.updateStyle() // the fight measures a spell's range from now on, not the staff's reach
         frame(p)
     }
 
