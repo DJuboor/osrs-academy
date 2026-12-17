@@ -229,16 +229,16 @@ object Monsters {
      * their count (ours). A guardian room always has at least one. One in eight is a Slayer creature of the theme where
      * a party member has its Slayer level ([slayer], the party's best; ours: the wiki says where they live, not how
      * often or for whom). A kind whose weakest definition is half again over what the room asks (a frost dragon's is 84) does
-     * not come: the first floors are the weak monsters'.
+     * not come, nor such a creature: the first floors are the weak monsters'.
      */
     fun room(theme: Theme, level: Int, guardian: Boolean, rnd: Random, slayer: Int = 0, party: Int = 1): List<Int> {
         val count = if (!guardian && rnd.nextInt(8) == 0) 0 else 1 + rnd.nextInt(2 + party)
         val names = EVERY_FLOOR + THEMED[theme].orEmpty()
-        val creatures = SLAYER.filter { theme in it.themes && it.level <= slayer }.map { it.name }
         val each = (level * 1.5 / kotlin.math.sqrt(count.coerceAtLeast(1).toDouble())).toInt().coerceAtLeast(1)
         val weakest = names.associateWith { n -> pick(n, 1, theme)?.let { NPCDefinition.forId(it).combatLevel } ?: Int.MAX_VALUE }
         val most = maxOf(each * 3 / 2, weakest.values.minOrNull()!!)
         val fit = names.filter { weakest.getValue(it) <= most }
+        val creatures = SLAYER.filter { theme in it.themes && it.level <= slayer && NPCDefinition.forId(pick(it.name, 1) ?: return@filter false).combatLevel <= most }.map { it.name }
         return (0 until count).mapNotNull {
             val name = if (creatures.isNotEmpty() && rnd.nextInt(8) == 0) creatures.random(rnd) else fit.random(rnd)
             pick(name, each, theme)

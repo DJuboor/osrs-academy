@@ -1,5 +1,6 @@
 package content.minigame.dungeoneering
 
+import core.game.world.map.path.Pathfinder
 import core.api.*
 import core.game.dialogue.FacialExpression
 import core.game.node.entity.npc.NPC
@@ -40,7 +41,9 @@ class Hoardstalker(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
             Where.TABLE -> DungeonDrops.place(item, 1, tile(TABLE_AT.first, TABLE_AT.second))
             Where.FLOOR -> DungeonDrops.place(item, 1, tile(FLOOR_AT.first, FLOOR_AT.second))
             Where.CHEST -> chestFull = true
-            Where.BARREL -> barrel = BARRELS[rnd.nextInt(BARRELS.size)]
+            // one that can be walked to from inside its side room: others and the range box some in
+            Where.BARREL -> barrel = locs(FOOD_BARREL).filter { b -> Pathfinder.find(tile(11, 4), b).let { it.isSuccessful && !it.isMoveNear } }
+                .map { local(it.location)!! }.filter { it in BARRELS }.ifEmpty { BARRELS }.let { it[rnd.nextInt(it.size)] }
         }
     }
 
@@ -108,8 +111,8 @@ class Hoardstalker(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         val STALKER_AT = 7 to 10
         val TABLE_AT = 5 to 2
         val FLOOR_AT = 12 to 13
-        /** The food barrels by the range and the patch (the template's). */
-        val BARRELS = listOf(10 to 3, 10 to 4, 13 to 1, 13 to 2, 14 to 2, 14 to 5)
+        /** The food barrels by the range and the patch (the template's) but the one their side room's door shuts in as it opens (14, 5). */
+        val BARRELS = listOf(10 to 3, 10 to 4, 13 to 1, 13 to 2, 14 to 2)
 
         /** The wiki's riddles but the unholy symbol's, with the dungeon's own objs (601's). */
         val RIDDLES = listOf(

@@ -65,6 +65,14 @@ enum class Puzzle(val chunkX: Int, val door: Int, val locs: List<Int>, val make:
     POLTERGEIST(52, 54070, listOf(Poltergeist.SARCOPHAGUS, Poltergeist.PATCH, Poltergeist.CENSER, Poltergeist.CENSER_FULL), ::Poltergeist),
     KEYSTONE_BRIDGE(54, Dungeon.PLAIN_DOOR, listOf(KeystoneBridge.ROCK, KeystoneBridge.BRIDGE), ::KeystoneBridge);
 
+    /** Whether a floor whose monsters are of [level] can have it: the ramokee familiars (51 at their weakest) and the mercenary leader
+     *  come no further over their floor than a room's monsters do ([Monsters.room]). */
+    fun fits(level: Int): Boolean = when (this) {
+        RAMOKEE_FAMILIARS -> RamokeeFamiliars.KINDS
+        MERCENARY_LEADER -> listOf(MercenaryLeader.LEADERS)
+        else -> emptyList()
+    }.all { ids -> ids.minOf { core.cache.def.impl.NPCDefinition.forId(Dg.npc634(it)).combatLevel } <= level * 9 / 4 }
+
     companion object {
         /** Every option a puzzle's locs have. */
         val OPTIONS = arrayOf("pull", "imbue", "force", "go-through", "open", "power-up", "step-onto", "cook-fish", "smith-battleaxes", "fletch-bows", "fish", "take-bottle",
@@ -72,8 +80,11 @@ enum class Puzzle(val chunkX: Int, val door: Int, val locs: List<Int>, val make:
             "take-from", "bless-remains", "fill", "fix", "raid", "jump", "pick-up", "dismantle", "search", "harvest", "read", "inspect",
             "light", "uproot", "rotate", "enter", "investigate")
 
+        /** Two of Frozen's grapple rooms that cannot be done as 634 has them: one's hook heads lie across the chasm, the other's wheel faces the wall. */
+        private val BROKEN = setOf(448 to 4288, 448 to 4256)
+
         /** The puzzle a template room is built for, or null if it is none we have. */
-        fun of(t: RoomTemplate): Puzzle? = if (t.kind != RoomKind.PUZZLE) null else values().firstOrNull { it.chunkX == t.x / 8 && (it.theme == null || it.theme == t.theme) }
+        fun of(t: RoomTemplate): Puzzle? = if (t.kind != RoomKind.PUZZLE || (t.x to t.y) in BROKEN) null else values().firstOrNull { it.chunkX == t.x / 8 && (it.theme == null || it.theme == t.theme) }
     }
 }
 
