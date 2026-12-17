@@ -305,7 +305,9 @@ object Fights {
     }
 
     /** Attack the next [Session.target] in range once the last is dead, eat below half hitpoints: a step once a tick on
-     *  the game thread, as a person clicks (Tools.click's Attack, the pack's Eat). */
+     *  the game thread, as a person clicks (Tools.click's Attack, the pack's Eat). Where the game allows one fight at a
+     *  time, what is already on the character is fought first, whatever it is: the game refuses an attack on another
+     *  ("You're already under attack!"), and each refusal was a try without a kill. */
     private fun attacks(s: Session) {
         val a = Agents.get(s.account) ?: return end(s, "your character is not in the world")
         var read = a.log.last // the events counted so far: kills and damage, each once
@@ -317,6 +319,7 @@ object Fights {
         // the NPCs it attacked, by index: a kill counts by the one fought, as some change form and name as they die
         // (the Loar Shade falls as a Loar Shadow)
         val fought = HashSet<Int>()
+        var other = false // the one clicked last is no [Session.target], but what was on the character
         // food that a bite did not use up twice (a rock cake stays in the pack) is never eaten again this session, and
         // every such bite counts toward the fifteen-try bound, so the loop can't spin on it. A bite is told by the pack,
         // not by hitpoints: a bad kebab hurts, and a heavy hitter's next hit outweighs a lobster
@@ -344,7 +347,7 @@ object Fights {
                     else -> s.taken += n(e.data["damage"])
                 }
             }
-            if (attacked) (p.properties.combatPulse.getVictim() as? core.game.node.entity.npc.NPC)?.let { fought += it.index }
+            if (attacked && !other) (p.properties.combatPulse.getVictim() as? core.game.node.entity.npc.NPC)?.let { fought += it.index }
             if (p.skills.lifepoints <= 0) { s.deaths++; return@park "you died" }
             reached(p, s)?.let { return@park it }
             val now = GameWorld.ticks
@@ -370,10 +373,13 @@ object Fights {
                 idle = if (Tools.busy(p).isEmpty()) idle + 1 else 0
                 if (idle < 2) return@park null
                 attacked = false; idle = 0
-                if (s.kills > before) missed = 0 else if (++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack"
+                if (s.kills > before) missed = 0 else if (!other && ++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack"
             }
             before = s.kills
-            try { Tools.closeTalk(a, p); Tools.click(a, p, s.target, "Attack", null, null, 15); attacked = true }
+            val on = p.getAttribute<core.game.node.entity.Entity?>("combat-attacker", null).let { it as? core.game.node.entity.npc.NPC }
+                ?.takeIf { !p.properties.isMultiZone && it.isActive && it.skills.lifepoints > 0 && it.properties.combatPulse.getVictim() === p }
+            other = on != null && !on.getShownNPC(p).name.equals(s.target, true)
+            try { Tools.closeTalk(a, p); Tools.click(a, p, s.target, "Attack", null, null, 15, on?.index); attacked = true }
             catch (e: ToolError) { waitUntil = now + 2; if (++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack" }
             null
         }.future.whenComplete { why, e -> end(s, why?.toString() ?: "error: ${(e?.cause ?: e)?.message?.take(200)}") }
