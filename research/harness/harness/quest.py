@@ -517,13 +517,16 @@ class QuestRun:
         return any(str(n.get("name")).lower() == name.lower() for n in npcs)
 
     def loot(self, step: dict[str, Any]) -> None:
-        """After a fight: pick up what the step is waiting to hold (its expect's `has`, its items not yet carried)."""
-        want = {name.lower() for name in steps.waiting_for(step)}
+        """After a fight: pick up what the step is waiting to hold (its expect's `has`, its items not yet carried), as many
+        as it waits for: an earlier kill's drop lying beside this one's is left where it lies."""
+        want = {name.lower(): count for name, count in steps.waiting_for(step).items()}
         if not want:
             return
         self.s.call("wait_event", kinds=["died"], maxTicks=8)  # a drop lands when the death animation ends
         for item in ((self.s.call("observe", radius=6).get("nearby") or {}).get("items") or [])[:8]:
-            if str(item.get("name")).lower() in want:
+            name = str(item.get("name")).lower()
+            if want.get(name, 0) > 0:
+                want[name] -= int(item.get("count") or 1)
                 self.s.call("interact", target=str(item["name"]), option="Take", x=item.get("x"), y=item.get("y"))
 
     def facts(self, cond: Any, helper: dict[str, Any]) -> dict[str, Any]:

@@ -3348,7 +3348,7 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Super restore(4)",
           "id": 3024,
-          "count": 2
+          "count": 1
         },
         {
           "item": "Abyssal whip",
@@ -3368,7 +3368,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "fortress-kit",
-      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), a staff of fire, 250 air and 70 death runes to fight the Dark Squall, runes to teleport out, your weapon, six sharks and two super restores: the knights and the Dark Squall are fought under a protection prayer. Leave eight spaces.",
+      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), a staff of fire, 250 air and 70 death runes to fight the Dark Squall, runes to teleport out, your weapon, six sharks and a super restore: the knights and the Dark Squall are fought under a protection prayer. Leave eight spaces.",
       "when": {
         "stage": 28,
         "not": {
@@ -3467,7 +3467,7 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Super restore(4)",
           "id": 3024,
-          "count": 2
+          "count": 1
         },
         {
           "item": "Abyssal whip",
@@ -3590,7 +3590,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "fortress-return",
-      "text": "Out of the catacombs? Pack food, two super restores, the staff and runes for the Dark Squall, the bronze med helm and iron chainbody, the black armour and every piece of elite black armour you have won, and enter the Black Knights' Fortress again.",
+      "text": "Out of the catacombs? Pack food, a super restore, the staff and runes for the Dark Squall, the bronze med helm and iron chainbody, the black armour and every piece of elite black armour you have won, and enter the Black Knights' Fortress again.",
       "when": {
         "stage": 29,
         "not": {
@@ -3705,7 +3705,7 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Super restore(4)",
           "id": 3024,
-          "count": 2
+          "count": 1
         },
         {
           "item": "Abyssal whip",

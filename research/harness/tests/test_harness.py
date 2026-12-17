@@ -478,6 +478,19 @@ def test_a_fights_prayer_that_runs_out_is_put_back_on_with_a_dose():
     assert ("inventory_option", "Super restore(4)") in s.made and s.made.count(("prayer", True)) == 2
 
 
+def test_a_fights_drop_is_picked_up_as_many_times_as_the_step_waits_for_it():
+    # Given two elite black full helms on the ground, an earlier kill's beside this one's
+    from harness.quest import QuestRun
+
+    helm = {"name": "Elite black full helm", "x": 3052, "y": 9932}
+    s = FakeSession({"observe": [{"nearby": {"items": [helm, dict(helm)]}}]})
+    run = QuestRun(s, Guide("While Guthix Sleeps", "quest/while-guthix-sleeps"), None, {})
+    # When the knight's step, waiting for one, loots
+    run.loot({"expect": {"has": [{"item": "Elite black full helm", "id": 14494}]}})
+    # Then one is taken: the pack has no room to spare in the catacombs
+    assert s.made.count("interact") == 1
+
+
 def test_travel_refused_for_weapons_or_armour_is_told_by_its_reason():
     assert steps.wants_unarmed({"result": "blocked", "reason": "needs no weapons or armour (Entrana)"})
     assert not steps.wants_unarmed({"result": "blocked", "reason": "needs a rope"}) and not steps.wants_unarmed({})
