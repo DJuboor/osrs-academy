@@ -14,7 +14,12 @@
 # (a sign-in file with no login), reporting where each stopped (it should be the model's auth), and nop and oracle; it
 # spends nothing and leaves the board alone. `just bench rounds <model> <model> [task]` is two models' sessions in rounds
 # (rs_rl.series): their bots meet, each next session starts from its own /app and the games' logs; the board is left
-# alone, the series lands in <data_dir>/league/rounds. `just bench board [task...]` runs no session: it plays the bots already handed
+# alone, the series lands in <data_dir>/league/rounds. Beside a series both of whose sides were sessions, <live>, two more
+# show what its moving rival did: with `frozen:<live>` for a model the other side goes on from its own first round there and
+# meets that side's first bot each round; with `kept:<live>` it meets each bot that side had up to then, the round's seeds
+# shared among them. `just bench score <series>` says whether a series' bots got better (rs_rl.seriesscore): it plays them
+# against each other and against the teams in <data_dir>/league/rounds-field/<task>, a folder a team, which no session's
+# container is given. `just bench board [task...]` runs no session: it plays the bots already handed
 # in again and refits those tasks, a session on an older task counting where accepted.json names its fingerprint. The host keeps the season's private seeds
 # (<data_dir>/league/seeds-<the Bench's version, 0.3>/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
 # <data_dir>/league/jobs (the dry run's in jobs-check).
@@ -28,6 +33,10 @@ if [ $# -eq 0 ]; then
   echo "       just bench rounds <model> <model> [task] two models' sessions, round after round: their bots meet, each gets the"
   echo "                                                games' logs and its own /app back (castle-wars, ROUNDS=5; GAMES=<budget> caps the"
   echo "                                                games a session simulates; SERIES=<name> goes on with one that stopped)"
+  echo "                                                frozen:<series> or kept:<series> for one model: that series' first bot of"
+  echo "                                                that side each round, or every bot it had so far"
+  echo "       just bench score <series> [task]         a series' bots against each other and a fixed field (SEEDS=24 a pair);"
+  echo "                                                again plays only what is missing"
   echo "       just bench pilot <model> <size> <games> <repeat>  one session of Clan Wars at <size> a side that may simulate"
   echo "                                                <games> games, then its grade (<data_dir>/league/pilot); again to go on with it"
   echo "       just bench check [task]                  the dry run: each agent on the map with an invalid key (jad by default)"
@@ -42,6 +51,9 @@ pair=
 if [ "$model" = rounds ]; then
   [ $# -ge 2 ] || { echo "just bench rounds <model> <model> [task]"; exit 2; }
   pair="$1 $2" want=${3:-castle-wars}
+elif [ "$model" = score ]; then
+  [ $# -ge 1 ] || { echo "just bench score <series> [task]"; exit 2; }
+  pair=$1 want=${2:-castle-wars}
 elif [ "$model" = pilot ]; then
   [ $# = 4 ] || { echo "just bench pilot <model> <size of a side: 1 5 10 20> <games> <repeat>"; exit 2; }
   want=clan-wars pair=
@@ -56,7 +68,7 @@ cell="$want $pair"
 at=$(git -C "$root" rev-parse --short HEAD)
 [ "$model" != pilot ] || [ -z "$(git -C "$root" status --porcelain -- research/rl server/src/test/kernel-golden)" ] || { echo "just bench pilot: commit first, its sessions are one commit's"; exit 2; }
 [ "$model" = pilot ] && [ "$(ssh "$host" "cat $R/compile/$name/rl/COMMIT 2>/dev/null")" = "$at" ] || (cd "$root" && just research rl push)
-ssh "$host" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-64}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
+ssh "$host" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-$([ "$model" = score ] && echo 24 || echo 64)}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
 set -euo pipefail
 R=$1 name=$2 row=$3 override=$4; shift 4
 R=${R/#\~/$HOME}
@@ -67,6 +79,7 @@ S=$L/seeds-$(sed -n 's/^version = "\([0-9]*\.[0-9]*\).*/\1/p' $B/pyproject.toml)
 export PYTHONPATH=$PWD  # Harbor imports the Bench's own agents by path (rs_rl.benchcodex:CodexOAuth)
 bench=academy-league:bench practice=academy-league:practice
 [ "$row" != pilot ] || { v=$(cut -c1-12 COMMIT); bench=academy-league:pilot-$v practice=academy-league:pilot-practice-$v; }  # a pilot's sessions are one commit's
+[ "$row" != score ] || bench=academy-league:score practice=academy-league:score-practice  # the sessions' images are left alone
 [ "$row" != pilot ] || { exec 9> "/tmp/pilot-images-$v"; flock 9; }  # one of them builds its images
 if [ "$row" != pilot ] || ! docker image inspect "$practice" >/dev/null 2>&1; then
   docker build -q -f $B/Dockerfile -t "$bench" . >/dev/null
@@ -195,6 +208,18 @@ if [ "$row" = pilot ]; then
   python3 -m rs_rl.pilot record --dir "$here"
   exit 0
 fi
+if [ "$row" = score ]; then
+  t=$1 W=$L/rounds/$2 field=$L/rounds-field/$1
+  [ -d "$W/round-1" ] || { echo "no series $W"; exit 1; }
+  [ -n "$(ls "$field"/*/bot.py 2>/dev/null)" ] || { echo "no teams in $field (<team>/bot.py)"; exit 1; }
+  chmod 700 "$L/rounds-field"
+  [ -s "$L/rounds-field/seed" ] || python3 -c 'import secrets; print(secrets.randbelow(2**31))' > "$L/rounds-field/seed"  # every series is scored on one draw
+  docker run --rm --network none --cpu-shares 128 --memory 24g -v "$W:/root/series" -v "$field:/root/field:ro" -v "$PWD/$B/$t/environment:/root/examples:ro" "$practice" sh -c \
+    'python -m rs_rl.seriesscore "$0" --dir /root/series --field /root/field --examples /root/examples --seeds "$1" --seed "$2"; rc=$?; chown -R "$3" "/root/series/score-$1"; exit $rc' \
+    "$t" "$SEEDS" "$(cat "$L/rounds-field/seed")" "$(id -u):$(id -g)"
+  echo "$W/score-$SEEDS: score.json, score.txt and each pair's games"
+  exit 0
+fi
 if [ "$row" = rounds ]; then
   # two models' sessions in rounds (rs_rl.series): each from its own /app and the games' logs, then their bots meet
   t=$1 one=$2 two=$3
@@ -202,14 +227,23 @@ if [ "$row" = rounds ]; then
   W=$L/rounds/$series
   mkdir -p "$W" && chmod 700 "$W"  # a bot plays as nobody: it reads neither side's folder
   knowledge "$t"
+  live= kept=0
+  for x in "$one" "$two"; do case $x in frozen:*|kept:*) live=$L/rounds/${x#*:}; [[ $x == frozen:* ]] || kept=1 ;; esac; done
+  [ -z "$live" ] || [ -f "$live/round-1/measure.json" ] || { echo "no first round in $live"; exit 1; }
+  [ -z "$live" ] || [ -d "$W/round-1" ] || cp -a "$live/round-1" "$W/round-1"  # both go on from that series' first round
   echo "the series is $W (SERIES=$series goes on with it)"
   side() {  # one session of round $1 for side $2, the model $3
     local r=$1 s=$2 row=$3 here=$W/round-$1/$2 job=rounds-$stamp-$1-$2 back=() logs=() k mounts rc=0
     [ ! -d "$here/app" ] || return 0  # played before the series stopped
     rm -rf "$here" && mkdir -p "$here"
+    if [[ $row == frozen:* || $row == kept:* ]]; then  # no session: the bot this side had in that series
+      k=$r; [[ $row == kept:* ]] || k=1
+      cp -a "$live/round-$k/$s/app" "$here/app"
+      return
+    fi
     for ((k = 1; k < r; k++)); do logs+=("$W/round-$k/logs/$s"); done
     [ "$r" = 1 ] || back=(--app "$W/round-$((r - 1))/$s/app" --logs "${logs[@]}")
-    python3 -m rs_rl.series task --from "$B/$t" --out "$here/task" --round "$r" --rounds "$ROUNDS" "${back[@]}" ${GAMES:+--games "$GAMES"} || return 1
+    python3 -m rs_rl.series task --from "$B/$t" --out "$here/task" --round "$r" --rounds "$ROUNDS" "${back[@]}" $([ $kept = 0 ] || echo --kept) ${GAMES:+--games "$GAMES"} || return 1
     if [[ $row == bots:* ]]; then cp "${row#bots:}/round-$r/"* "$here/task/solution/"; fi
     agent_of "$row" "$s" || return 1
     mounts=$(practice_up "$t" "$job") || { practice_down "$job" "$here"; return 1; }
@@ -229,10 +263,17 @@ if [ "$row" = rounds ]; then
       wait $first || { ok=; tail -3 "$H/a.out"; }
       wait $second || { ok=; tail -3 "$H/b.out"; }
       [ -n "$ok" ] || { echo "stopped in round $r: SERIES=$series goes on from here"; exit 1; }
-      docker run --rm --network none --cpu-shares 128 --cpus "${MEET_CPUS:-8}" --memory 16g -v "$W:/series" academy-league:practice sh -c \
-        'python -m rs_rl.series meet "$0" --a "/series/round-$1/a/app" --b "/series/round-$1/b/app" --names "$2" "$3" --round "$1" --out "/series/round-$1" --seeds "$4" --seed "$5"; rc=$?; chown -R "$6" "/series/round-$1"; exit $rc' \
-        "$t" "$r" "$one" "$two" "$SEEDS" "$(python3 -c 'import secrets; print(secrets.randbelow(2**31))')" "$(id -u):$(id -g)" > "$H/meet.out" 2>&1 \
-        || { tail -5 "$H/meet.out"; echo "the meeting of round $r failed: SERIES=$series goes on from here"; exit 1; }
+      : > "$H/meet.out"
+      for ((k = $((kept ? 1 : r)); k <= r; k++)); do  # the round's two bots last; before them, where they are kept, the rival's older ones
+        x=$r y=$r to=round-$r
+        [ "$k" = "$r" ] || to=round-$r/rival-$k
+        case $one in kept:*) x=$k me=b ;; *) y=$k me=a ;; esac
+        docker run --rm --network none --cpu-shares 128 --cpus "${MEET_CPUS:-8}" --memory 16g -v "$W:/series" academy-league:practice sh -c \
+          'python -m rs_rl.series meet "$0" --a "/series/round-$1/a/app" --b "/series/round-$2/b/app" --names "$3" "$4" --round "$5" --out "/series/$6" --seeds "$7" --seed "$8"; rc=$?; chown -R "$9" "/series/round-$5"; exit $rc' \
+          "$t" "$x" "$y" "$one" "$two" "$r" "$to" "$((kept ? (SEEDS + r - 1) / r : SEEDS))" "$(python3 -c 'import secrets; print(secrets.randbelow(2**31))')" "$(id -u):$(id -g)" >> "$H/meet.out" 2>&1 \
+          || { tail -5 "$H/meet.out"; echo "the meeting of round $r failed: SERIES=$series goes on from here"; exit 1; }
+        [ "$k" = "$r" ] || { mkdir -p "$H/logs/$me"; rm -rf "$H/logs/$me/rival-of-round-$k"; cp -r "$W/$to/logs/$me" "$H/logs/$me/rival-of-round-$k"; }
+      done
     fi
     python3 -m rs_rl.series measure --dir "$W" --round "$r"
   done
@@ -262,6 +303,6 @@ docker run --rm --network none --gpus all --cpu-shares 128 --memory 32g -v "$PWD
   python -m rs_rl.academy board --jobs /jobs --tasks league/bench --seeds /seeds --reference league/bench/reference.json --out /out/board.json --only "$@"
 exit $failed
 EOF
-case $model in check|rounds|pilot) exit 0 ;; esac
+case $model in check|rounds|pilot|score) exit 0 ;; esac
 scp -q "$host:${R#\~/}/league/board.json" "$root/web/league.json"
 echo "web/league.json: the board ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['rows']), 'rows,', ', '.join(d['tasks']))" "$root/web/league.json"))"

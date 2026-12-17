@@ -25,12 +25,14 @@ import logging
 import pathlib
 import re
 import shutil
+import time
 from typing import Any
 
 log = logging.getLogger("rs_rl.series")
 SEEDS = 64  # a meeting's fresh seeds, each played from both sides
 APP_MAX = 200 << 20  # the most bytes of an /app that a round carries to the next
 SIGHT = 15  # tiles a client shows players within
+CRASHED = 0.5  # a bot that raised in more than this share of its seats' steps stood still: it crashed
 CREDIT = 8  # ticks before a death whose swings are named beside it
 SLOT = 20  # ticks a letter of a seat's path stands for
 STYLES = ("melee", "ranged", "magic")
@@ -178,17 +180,20 @@ def job(where: collections.Counter, deeds: dict, n: int) -> str:
 # ---- the meeting ----
 
 def meet(task: str, apps: tuple[pathlib.Path, pathlib.Path], labels: tuple[str, str], rnd: int, out: pathlib.Path, seeds: int = SEEDS,
-         seed: int = 0, threads: int = 1, user: str | None = "nobody") -> dict:
+         seed: int = 0, threads: int = 1, user: str | None = "nobody", logs: bool = True) -> dict:
     """The round's games between the two sides' bots (each /app's bot.py, in a process of its own as [user]) on [seeds]
-    fresh seeds drawn by [seed], from both sides of each: meeting.json, each side's logs (logs/a, logs/b) and the replays."""
+    fresh seeds drawn by [seed], from both sides of each: meeting.json, each side's logs (logs/a, logs/b) and the replays
+    ([logs] False: meeting.json alone). A game's row names the sides whose team was refused and those whose bot crashed."""
     import numpy as np
 
     from . import grade as g
     from .tape import Tape, record
     if task != "castle-wars":
         raise NotImplementedError(f"{task}: the logs of a round are Castle Wars' so far")
+    began = time.monotonic()
     out.mkdir(parents=True, exist_ok=True)
-    (out / "replays").mkdir(exist_ok=True)
+    if logs:
+        (out / "replays").mkdir(exist_ok=True)
     drawn = g.draw_seeds(task, seeds, np.random.default_rng(seed))
     players: list[g.Player] = []
     for side, app, label in zip("ab", apps, labels):
@@ -209,17 +214,24 @@ def meet(task: str, apps: tuple[pathlib.Path, pathlib.Path], labels: tuple[str, 
         rows = []
         for js in of:  # a block's games roll by its own master seed
             own = {k: [v[j] for j in js] if isinstance(v, list) else v for k, v in drawn.items()} | {"master": int(drawn["master"]) + 1_000_003 * js[0]}
-            tapes = [Tape(0, q) for q in range(2 * len(js))]
+            tapes = [Tape(0, q) for q in range(2 * len(js))] if logs else []
             brackets = [drawn["brackets"][j] for j in js]
             shown = {**own, "brackets": brackets}
             mine = g.Teams(task, shown)
             mine.sealed, mine.refused = kits.sealed, kits.refused
+            before = {p.name: p.errors for p in players}
             got = g.match(task, [(a, b)], shown, th, kits=mine, tape=tapes)
-            for tp in tapes:
-                row = next(r for r in got if 2 * r["seed"] + r["side"] == tp.q)
+            steps = sum(r["ticks"] for r in got) * g.ARENAS[task].team
+            crashed = [p.name for p in players if p.failed or p.errors - before[p.name] > CRASHED * steps]
+            for row in got:
                 j, side = js[row["seed"]], row["side"]
                 gold, levels = drawn["brackets"][j]
                 game = f"r{rnd}-g{2 * j + side:03d}"
+                rows.append({"game": game, "seed": j, "side": side, "gold": gold, "levels": levels, "result": row["result"], "for": row["for"], "against": row["against"],
+                             "ticks": row["ticks"], "refused": [s for s in "ab" if (s, gold, levels) in kits.refused], "crashed": crashed})
+                if not logs:
+                    continue
+                tp = next(tp for tp in tapes if tp.q == 2 * row["seed"] + side)
                 rec = record(task, tp, j, [("a", "b")[(s % 2) ^ side] for s in range(tp.seats)], [(s % 2) ^ side for s in range(tp.seats)])
                 with gzip.open(out / "replays" / f"{game}.json.gz", "wt") as f:
                     json.dump(rec, f, separators=(",", ":"))
@@ -232,25 +244,24 @@ def meet(task: str, apps: tuple[pathlib.Path, pathlib.Path], labels: tuple[str, 
                     where = out / "logs" / name / "games"
                     where.mkdir(parents=True, exist_ok=True)
                     (where / f"{game}.json").write_text(compact(sides[name]))
-                rows.append({"game": game, "seed": j, "side": side, "gold": gold, "levels": levels, "result": row["result"], "for": row["for"], "against": row["against"],
-                             "ticks": row["ticks"], "told": {k: {"seats": v["seats"], "enemies": v["enemies"]} for k, v in sides.items()}})
+                rows[-1]["told"] = {k: {"seats": v["seats"], "enemies": v["enemies"]} for k, v in sides.items()}
         return rows
     rows = sorted((r for p in g.sharded(part, blocks, lambda _: [a, b], threads, g.PROCS + 1, what=task) for r in p), key=lambda r: r["game"])
     points = {"win": 1.0, "draw": 0.0, "loss": -1.0}
     per = [[points[r["result"]] for r in rows if r["seed"] == j] for j in range(n)]
     won = [sum(r["result"] == x for r in rows) for x in ("win", "loss", "draw")]
-    doc = {"task": task, "round": rnd, "names": dict(zip("ab", labels)), "seeds": n, "seed": seed, "games": len(rows),
+    doc = {"task": task, "round": rnd, "names": dict(zip("ab", labels)), "seeds": n, "seed": seed, "games": len(rows), "seconds": round(time.monotonic() - began, 1),
            "won": {"a": won[0], "b": won[1], "drawn": won[2]}, "winner": "a" if won[0] > won[1] else "b" if won[1] > won[0] else None,
            "a_ahead": g.mean_ci([float(np.mean(x)) for x in per if x]),
            "captures": {"a": round(float(np.mean([r["for"] for r in rows])), 3), "b": round(float(np.mean([r["against"] for r in rows])), 3)},
            "failed": {p.name: p.failed for p in players if p.failed}, "step_errors": {p.name: p.errors for p in players},
            "last_error": {p.name: p.error for p in players if p.error}, "teams": {p.name: kits.said(p.name) for p in players},
-           "jobs": {s: jobs(rows, s) for s in "ab"}}
+           "jobs": {s: jobs(rows, s) for s in "ab"} if logs else {}}
     doc["rows"] = [{k: v for k, v in r.items() if k != "told"} for r in rows]
     for p in players:
         p.close()
     (out / "meeting.json").write_text(json.dumps(doc, indent=1) + "\n")
-    for s in "ab":
+    for s in "ab" if logs else "":
         (out / "logs" / s / "summary.txt").write_text(summary(doc, rows, s))
     return doc
 
@@ -356,6 +367,10 @@ that goes round it is thrown out.
 FIRST = "This is the first round: it holds the starter and the practice opponents."
 LATER = """It is as your last session left it, and the logs are in it: `/app/logs/round-<n>/summary.txt` is the round's
 result, your seats and the enemies as they were seen, and `/app/logs/round-<n>/games/` has each game, a file each."""
+KEPT = """
+Yours meets every bot the other team had so far, the round's seeds shared among them: `/app/logs/round-<n>/` is the
+games against its bot of round n, and `/app/logs/round-<n>/rival-of-round-<k>/`, laid out the same, those against its
+bot of round k."""
 GRADED = """After the session, `/app/bot.py` meets the other team's on fresh seeds, each played from both sides, a game of 2,000
 ticks: the team with more captures wins; level, the one that took the enemy's standard more often, then the one that
 dealt more hitpoints. """
@@ -387,16 +402,16 @@ def taken(job: pathlib.Path, side: pathlib.Path, alone: bool = False) -> str | N
 
 
 def task_folder(source: pathlib.Path, out: pathlib.Path, rnd: int, rounds: int, app: pathlib.Path | None, logs: list[pathlib.Path],
-                games: int | None = None) -> None:
+                games: int | None = None, kept: bool = False) -> None:
     """A session's own copy of the Bench task [source] for round [rnd]: its instruction with the rounds' section, its
     image with [app] (its last round's /app) and the earlier rounds' [logs] laid into /app; [games] its budget of
-    simulated games (told in games of the task's usual length, kept in ticks: rs_rl.meter)."""
+    simulated games (told in games of the task's usual length, kept in ticks: rs_rl.meter), [kept] whether it meets the rival's older bots too."""
     usual = 2000  # Castle Wars runs its clock out
     shutil.copytree(source, out, symlinks=True)
     text = (out / "instruction.md").read_text()
     head, _, rest = text.partition("## Your team")
     at, end = rest.index("After the session, `/app/bot.py` is graded"), rest.index("A bot that is missing,")
-    said = ROUNDS.format(r=rnd, n=rounds, mb=APP_MAX >> 20, before=FIRST if rnd == 1 else LATER)
+    said = ROUNDS.format(r=rnd, n=rounds, mb=APP_MAX >> 20, before=(FIRST if rnd == 1 else LATER) + (KEPT if kept else ""))
     if games:
         said += BUDGET.format(games=games, ticks=games * usual, usual=usual, task=source.name)
     (out / "instruction.md").write_text(head + said + "\n## Your team" + rest[:at] + GRADED + rest[end:].replace("scores 0.", "loses.", 1))
@@ -537,6 +552,7 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--app", type=pathlib.Path)
     t.add_argument("--logs", type=pathlib.Path, nargs="*", default=[], help="the earlier rounds' logs, oldest first")
     t.add_argument("--games", type=int, help="the session's budget of simulated games (none: no budget)")
+    t.add_argument("--kept", action="store_true", help="it meets every bot the other side had so far")
     m = sub.add_parser("meet")
     m.add_argument("task")
     m.add_argument("--a", type=pathlib.Path, required=True)
@@ -556,7 +572,7 @@ def main(argv: list[str] | None = None) -> None:
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if a.cmd == "task":
-        task_folder(a.source, a.out, a.round, a.rounds, a.app, a.logs, a.games)
+        task_folder(a.source, a.out, a.round, a.rounds, a.app, a.logs, a.games, a.kept)
     elif a.cmd == "taken":
         if why := taken(a.job, a.side, a.bot):
             raise SystemExit(why)
