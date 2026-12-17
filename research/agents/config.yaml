@@ -177,7 +177,7 @@ discord_player:
   # the character a Discord server steers (agent/discord_player.py), run by the stack's discordplayer service; the
   # variables are deploy/config.py's, from the root config's discord_player
   character: ${DISCORD_PLAYER_CHARACTER:-}   # name@world, the one character its account has
-  channel: ${DISCORD_PLAYER_CHANNEL:-play-together}   # each channel by the part of its name after the "│"
+  channel: ${DISCORD_PLAYER_CHANNEL:-shared-bot}   # each channel by the part of its name after the "│"
   staff_channel: ${DISCORD_PLAYER_STAFF_CHANNEL:-staff}   # !pause, !resume, !skip, !drop, !budget; hidden from @everyone
   map_url: ${DISCORD_PLAYER_MAP_URL:-}
   # dollars: the day's limit (UTC), the hour's, and the most `!budget` can set the day's to
@@ -216,5 +216,6 @@ discord_player:
     talk_person_day: 60
     talk_share: 0.1
     post_every_s: 60
+    own_posts_day: 4   # posts nobody asked for: a quest, a 99, a boss, a rare drop
     reply_every_s: 20
     keep_days: 14   # of logs
