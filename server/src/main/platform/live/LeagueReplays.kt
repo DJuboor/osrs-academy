@@ -700,7 +700,7 @@ object LeagueReplays {
                 } else out["items"] = tour.sortedByDescending { at(it) }.take(50).map { item(it, it["round"]?.toString() ?: "") }
             }
             "bench" -> out["items"] = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"], it["note"]) }.values
-                .map { g -> g.maxByOrNull { at(it) }!! }.sortedWith(compareBy({ BENCH.indexOf(it["arena"]) }, { it["a"].toString() }))
+                .map { g -> g.maxByOrNull { at(it) }!! }.sortedWith(compareBy({ BENCH.indexOf(it["arena"]) }, { it["a"] == "baseline" }, { it["a"].toString() })) // a task's link opens its first
                 .map { item(it, benchWhy(it)) }
             "bot" -> {
                 val k = name?.trim()?.lowercase() ?: return out + ("error" to "name: a bot's name")

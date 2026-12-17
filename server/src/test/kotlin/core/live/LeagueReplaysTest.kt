@@ -70,6 +70,21 @@ class LeagueReplaysTest {
     }
 
     @Test
+    fun aTasksBenchListStartsWithAModelAndEndsWithTheBaseline() {
+        val rows = listOf("baseline", "claude-opus-5-5@max", "claude-haiku-5-5@max").mapIndexed { i, a ->
+            linkedMapOf<String, Any?>("id" to "run$i", "source" to "bench", "arena" to "castle-wars", "a" to a, "b" to "baseline", "which" to "practice", "seed" to 0,
+                "at" to System.currentTimeMillis(), "ticks" to 100, "replay" to true)
+        }
+        val dir = root()
+        File(dir, "replays").mkdirs()
+        rows.forEach { File(dir, "replays/${it["id"]}.json.gz").writeText("") } // a run is listed while its replay is kept
+        File(dir, "results.jsonl").writeText(rows.joinToString("\n", postfix = "\n") { JSONValue.toJSONString(it) })
+        LeagueReplays.reload()
+        assertEquals(listOf("claude-haiku-5-5@max", "claude-opus-5-5@max", "baseline"),
+            (LeagueReplays.view("bench", null, null)["items"] as List<Map<String, Any?>>).map { it["a"] })
+    }
+
+    @Test
     fun aBotsFivePicksFollowTheRules() {
         val rs = listOf(
             match("beat-strong", "x/me@1", "x/strong@1", "x/me@1", ra = 1100.0, rb = 1400.0, left = 40, ago = 50),
