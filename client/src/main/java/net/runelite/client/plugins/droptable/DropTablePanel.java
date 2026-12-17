@@ -30,10 +30,10 @@ class DropTablePanel extends PluginPanel
 	private final JLabel subtitle = new JLabel(" ");
 	private final JPanel rows = new JPanel(new GridLayout(0, 1, 0, 2));
 
-	/** A drop's picture, by name (filled in on the client thread). */
+	/** A drop's picture (filled in on the client thread). */
 	interface Images
 	{
-		AsyncBufferedImage image(String name, String quantity);
+		AsyncBufferedImage image(DropTable.Drop drop);
 	}
 
 	DropTablePanel(Consumer<String> onSearch)
@@ -95,8 +95,7 @@ class DropTablePanel extends PluginPanel
 	{
 		search.setIcon(IconTextField.Icon.SEARCH);
 		title.setText(table.getTitle() + (table.getLevel() > 0 ? " (level " + table.getLevel() + ")" : ""));
-		subtitle.setText(table.getDrops().isEmpty() ? "Drops nothing in this world"
-			: table.isWorldRates() ? "Rates on world " + rt4.AcademyHop.number(world) : "This variant's base rates");
+		subtitle.setText(table.note(rt4.AcademyHop.number(world)));
 		rows.removeAll();
 		List<DropTable.Drop> drops = table.getDrops();
 		for (DropTable.Drop drop : drops)
@@ -115,7 +114,7 @@ class DropTablePanel extends PluginPanel
 
 		JLabel icon = new JLabel();
 		icon.setPreferredSize(new Dimension(36, 32));
-		AsyncBufferedImage image = images.image(drop.getName(), drop.getQuantity());
+		AsyncBufferedImage image = images.image(drop);
 		if (image != null)
 		{
 			image.addTo(icon);

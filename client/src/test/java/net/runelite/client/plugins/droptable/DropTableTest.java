@@ -32,8 +32,8 @@ public class DropTableTest {
 		assertEquals(2, t.getLevel());
 		assertTrue(t.isWorldRates());
 		assertEquals(3, t.getDrops().size());
-		assertEquals(new DropTable.Drop("Bones", "1", "always", "75"), t.getDrops().get(0));
-		assertEquals(new DropTable.Drop("Coins", "1, 5, 9", "1/128, 35/128", "1"), t.getDrops().get(2));
+		assertEquals(new DropTable.Drop("Bones", "1", "always", "75", -1), t.getDrops().get(0));
+		assertEquals(new DropTable.Drop("Coins", "1, 5, 9", "1/128, 35/128", "1", -1), t.getDrops().get(2));
 		assertEquals(3, DropTable.parse(page(), -1).getDrops().size()); // searched by name
 	}
 
@@ -43,7 +43,39 @@ public class DropTableTest {
 		assertEquals(16, t.getLevel());
 		assertFalse(t.isWorldRates());
 		assertEquals(1, t.getDrops().size());
-		assertEquals(new DropTable.Drop("Chefs hat", "1", "3/128", ""), t.getDrops().get(0));
+		assertEquals(new DropTable.Drop("Chefs hat", "1", "3/128", "", -1), t.getDrops().get(0));
+	}
+
+	private static String dungeon(String name, String levels, String ids, String drops) {
+		return "{\"name\":\"" + name + "\",\"levels\":\"" + levels + "\",\"ids\":[" + ids + "],\"drops\":[" + drops + "]}";
+	}
+
+	private static final String ASHES = "{\"item\":\"Ashes\",\"id\":592,\"quantity\":\"1\",\"rate\":\"always\"}";
+	private static final String DUNGEON = "\"dungeonDrops\":[" + dungeon("Goblin", "12-18", "10501,10502", ASHES) + ","
+		+ dungeon("Goblin", "128", "10506", ASHES + ",{\"item\":\"Coins\",\"id\":19601,\"quantity\":\"10-1000\",\"rate\":\"1/12\"}") + ","
+		+ dungeon("Famished eye", "88", "10600", "") + "]";
+
+	@Test
+	public void aMonsterOfDaemonheimHasTheTableOfTheOneClicked() {
+		JsonObject page = JsonParser.parseString(PAGE.replace("\"world\":[", DUNGEON + ",\"world\":["
+			+ "{\"slug\":\"npc/goblin-level-128\",\"kind\":\"npc\",\"facts\":{\"level\":128},\"ids\":[\"10506\"],\"links\":[]},")).getAsJsonObject();
+		DropTable low = DropTable.parse(page, 10501), high = DropTable.parse(page, 10506);
+		assertEquals(1, low.getDrops().size());
+		assertEquals("In Daemonheim, level 12-18", low.note(6));
+		assertEquals(128, high.getLevel());
+		assertEquals(new DropTable.Drop("Coins", "10-1000", "1/12", "", 19601), high.getDrops().get(1));
+		assertEquals("Drops nothing in this world", DropTable.parse(page, 10600).note(6));
+		// outside, and by name, the world's own
+		assertEquals("Chefs hat", DropTable.parse(page, 4410).getDrops().get(0).getName());
+		assertEquals("Rates on world 6", DropTable.parse(page, -1).note(6));
+	}
+
+	@Test
+	public void aMonsterOnlyDaemonheimHasIsFoundByName() {
+		DropTable t = DropTable.parse(JsonParser.parseString("{\"title\":\"Goblin\",\"world\":[{\"kind\":\"npc\",\"facts\":{\"level\":12},\"ids\":[\"10501\"]}],"
+			+ DUNGEON + "}").getAsJsonObject(), -1);
+		assertEquals("In Daemonheim, level 12-18", t.note(6));
+		assertEquals(1, t.getDrops().size());
 	}
 
 	@Test

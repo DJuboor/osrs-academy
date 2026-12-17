@@ -17,6 +17,7 @@ final class DropTablePhone implements AcademyPhonePanel
 	private final DropTablePlugin plugin;
 	private volatile String looking, message;
 	private volatile DropTable table;
+	private volatile int world;
 	private final java.util.Map<String, java.awt.Image> pictures = new java.util.HashMap<>(); // a drop's picture, made once
 
 	DropTablePhone(DropTablePlugin plugin)
@@ -37,11 +38,12 @@ final class DropTablePhone implements AcademyPhonePanel
 		message = text;
 	}
 
-	void show(DropTable t)
+	void show(DropTable t, int world)
 	{
 		pictures.clear();
 		looking = null;
 		message = null;
+		this.world = world;
 		table = t;
 	}
 
@@ -68,11 +70,12 @@ final class DropTablePhone implements AcademyPhonePanel
 		else if (t != null)
 		{
 			out.add(Row.heading(t.getTitle() + (t.getLevel() > 0 ? "  (level " + t.getLevel() + ")" : "")));
+			out.add(new Row(t.note(rt4.AcademyHop.number(world))).colour(GREY));
 			for (DropTable.Drop d : t.getDrops())
 			{
 				String note = (d.getQuantity() == null || d.getQuantity().isEmpty() ? "" : "x " + d.getQuantity()) + (d.getValue() == null || d.getValue().isEmpty() ? "" : "   " + d.getValue() + " gp each");
 				out.add(new Row(d.getName()).note(note.trim()).right(d.getRate(), null)
-					.icon(pictures.computeIfAbsent(d.getName() + "|" + d.getQuantity(), k -> plugin.image(d.getName(), d.getQuantity() == null ? "1" : d.getQuantity()))));
+					.icon(pictures.computeIfAbsent(d.getItem() + "|" + d.getName() + "|" + d.getQuantity(), k -> plugin.image(d))));
 			}
 		}
 		return out;
