@@ -389,6 +389,11 @@ public final class AcademyPhonePlugins {
 		}
 	}
 
+	/** Each modifier's mask and the names it is typed by, besides the machine's own (a Mac's signs). */
+	private static final String[][] MODIFIERS = {
+		{"" + java.awt.event.InputEvent.CTRL_DOWN_MASK, "ctrl", "control"}, {"" + java.awt.event.InputEvent.ALT_DOWN_MASK, "alt", "option"},
+		{"" + java.awt.event.InputEvent.SHIFT_DOWN_MASK, "shift"}, {"" + java.awt.event.InputEvent.META_DOWN_MASK, "meta", "cmd", "command"}};
+
 	/**
 	 * The key [text] names, as the desktop's key field shows one ("F5", "Space", "Ctrl+Shift+W", "Esc"), with its
 	 * modifiers dropped for a modifierless setting; nothing typed is no key; null when no key has that name.
@@ -401,10 +406,13 @@ public final class AcademyPhonePlugins {
 		int mods = 0, code = java.awt.event.KeyEvent.VK_UNDEFINED;
 		for (int i = 0; i < parts.length; i++) {
 			String part = parts[i].toLowerCase();
-			int mod = part.equals("ctrl") || part.equals("control") ? java.awt.event.InputEvent.CTRL_DOWN_MASK
-				: part.equals("alt") || part.equals("option") ? java.awt.event.InputEvent.ALT_DOWN_MASK
-				: part.equals("shift") ? java.awt.event.InputEvent.SHIFT_DOWN_MASK
-				: part.equals("meta") || part.equals("cmd") || part.equals("command") ? java.awt.event.InputEvent.META_DOWN_MASK : 0;
+			int mod = 0;
+			for (String[] names : MODIFIERS) {
+				int mask = Integer.parseInt(names[0]);
+				if (java.util.Arrays.asList(names).contains(part) || part.equalsIgnoreCase(java.awt.event.InputEvent.getModifiersExText(mask))) {
+					mod = mask;
+				}
+			}
 			if (mod != 0) {
 				mods |= mod;
 			} else if (i == parts.length - 1) {
@@ -419,10 +427,16 @@ public final class AcademyPhonePlugins {
 		return modifierless ? new ModifierlessKeybind(code, mods) : new Keybind(code, mods);
 	}
 
-	/** The key code whose name (KeyEvent.getKeyText, either case) is [name]; "esc" is Escape; VK_UNDEFINED when none. */
+	/**
+	 * The key code called [name] (lower case): by KeyEvent.getKeyText, or by its constant's own name ("page up"), since a
+	 * Mac's getKeyText gives some keys a sign for a name; "esc" is Escape; VK_UNDEFINED when none.
+	 */
 	private static int keyCode(String name) {
-		if (name.equals("esc")) {
-			name = "escape";
+		String constant = "VK_" + (name.equals("esc") ? "escape" : name).replace(' ', '_').toUpperCase();
+		try {
+			return java.awt.event.KeyEvent.class.getField(constant).getInt(null);
+		} catch (ReflectiveOperationException e) {
+			// no constant: a name only getKeyText knows
 		}
 		for (int c = 1; c < 0x10000; c++) {
 			if (java.awt.event.KeyEvent.getKeyText(c).equalsIgnoreCase(name)) {
