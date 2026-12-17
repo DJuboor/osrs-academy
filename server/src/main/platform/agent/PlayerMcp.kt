@@ -9,6 +9,7 @@ import platform.accounts.Characters
 import platform.accounts.McpTokens
 import platform.live.Access
 import platform.live.Guesses
+import platform.live.Http
 import platform.live.Live
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Semaphore
@@ -694,6 +695,20 @@ object PlayerMcp {
             }
             else -> Mcp.reply(ex, 200, Mcp.rpcError(id, -32601, "unknown method ${req["method"]}"))
         }
+    }
+
+    /** The character of this world the request's bearer token plays, [given] as a tool call names it; null: answered why not. */
+    fun mayLook(ex: HttpExchange, given: String?): String? {
+        fun no(status: Int, why: String): String? { Http.json(ex, mapOf("error" to why), status); return null }
+        val address = Access.address(ex)
+        if (wrong.blocked(address)) return no(429, "too many wrong tokens from this address; wait a minute")
+        val bearer = ex.requestHeaders.getFirst("Authorization")?.removePrefix("Bearer ")?.trim() ?: ""
+        val account = McpTokens.account(bearer) ?: run { wrong.wrong(address); return no(401, "a token that plays the character is needed") }
+        if (!uses.computeIfAbsent(account) { Use() }.take()) return no(429, "too many requests: $PER_SECOND a second")
+        val (character, world) = try { who(account, mapOf("character" to given)) } catch (e: ToolError) { return no(403, e.message ?: "") }
+        if (world != Characters.here()) return no(409, "that character is on ${Characters.worldName(world)}: ask that world")
+        outOfScope(McpTokens.grant(bearer), character, world, null, account)?.let { return no(403, it) }
+        return character
     }
 
     /** GET /mcp/tools (public: it names what any player's AI may call, nothing of a player): each tool a token reaches,

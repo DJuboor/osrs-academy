@@ -22,8 +22,10 @@ public final class AcademyWatch {
 	/** Whether this client's logins are watches, and of whom (the world's key: "walk_alt"); null: none. */
 	private static volatile boolean on;
 	private static volatile String target;
-	/** The account's Remember-me token the watch logs in with: the account this computer last played with Remember me. */
-	private static String token;
+	/** What the watch logs in with: the Remember-me token of the account this computer last played with Remember me, or a
+	 *  camera's look at this one character (ACADEMY_WATCH_TOKEN in the environment: rs-world platform.accounts.WatchTokens). */
+	private static String token = System.getenv("ACADEMY_WATCH_TOKEN");
+	private static final boolean CAMERA = token != null;
 	/** When the next try at the watch's login goes (on the title screen); 0: now. */
 	private static long nextTry;
 	/** The character this client played before its watch began, and its world: Back to me's; null: none. */
@@ -160,6 +162,10 @@ public final class AcademyWatch {
 			}
 		}
 		nextTry = System.currentTimeMillis() + RETRY_MS; // a refused login's wait; a login that goes through is in the game first
+		if (CAMERA) { // it stays on the world its config names, at the address there: no world list, no hop
+			LoginManager.startLogin(JagString.of(target), JagString.of(token), 16);
+			return;
+		}
 		String why = AcademyHop.hopAs(AcademyHop.currentWorld(), target, token);
 		if (why != null) {
 			AcademyLogin.setStatus(why);

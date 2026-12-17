@@ -539,7 +539,9 @@ public final class Player extends PathingEntity {
 				bodyModel = ((SoftwareModel) bodyModel).mergeWith(attachmentModel);
 			}
 			bodyModel.pickable = true;
+			AcademyPicture.drawing(this); // academy: the camera's picture: which pixels are the character's
 			bodyModel.render(yaw, sinYaw, cosYaw, sinPitch, cosPitch, cameraX, cameraY, cameraZ, key, brightness, this.particleSystem);
+			AcademyPicture.drawn(this);
 		}
 		if (attachmentModel == null) {
 			return;

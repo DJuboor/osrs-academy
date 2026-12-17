@@ -896,6 +896,7 @@ public final class client extends GameShell {
 		}
 		AcademyRuneLite.drawOnTop(); // academy: RuneLite overlays over everything, the menu too
 		AcademyDriver.framePresented(); // academy: a test shot copies the finished frame here
+		AcademyPicture.framePresented(); // academy: the camera's picture of the bank
 		AcademyBugReport.framePresented(); // academy: and a bug report its frame
 		AcademyTests.framePresented(); // academy: and Beta its ring of screens and a result's screenshot
 		if (GlRenderer.enabled && gameState != 0) {

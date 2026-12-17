@@ -128,7 +128,7 @@ tree_here() {
   on "set -o pipefail; [ -e $b/server/data/academy/build.txt ] || { rm -rf $b; mkdir -p $b/server/data; p=\$(ls -td $data/builds/*/ 2>/dev/null | grep -v '/$sha/\$' | head -1); \
       [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $b/server/data/; \
       git -C $repo archive $full -- . ':(exclude)client' ':(exclude)docs' ':(exclude)research' ':(exclude)server/src/test/kernel-golden' \
-        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/rl/league/releases.json research/rl/league/bench/models.json | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
+        ':(exclude)server/tools/cache/base' | tar -x -C $b && git -C $repo archive $full -- research/rl/league/releases.json research/rl/league/bench/models.json client/sprites | tar -x -C $b; }" || { echo "up: no tree of $sha on $host"; exit 1; }
   sync -a --delete server/data/cache/ "$b/server/data/cache/"
   on "echo $sha > $b/server/data/academy/build.txt"   # world_info's build: the commit the image was made from
 }
@@ -438,11 +438,17 @@ up_services() {
   # and fonts it copies; seconds to build. The research half's images are built nowhere here: rl_image's (academy-rl, the
   # seat, fight and wall servers) and the residents' (academy-agents) are pulled as published (deploy/publish.sh), and
   # their services restart when the image they run by changed.
-  local envsum last lasta lastv lastw lastr lastenv wiki=first agents="" viewer=first web=first rl="" code="" conf="" s id
+  local envsum last lasta lastv lastw lastr lastenv lastc wiki=first agents="" viewer=first web=first camera="" rl="" code="" conf="" s id
   envsum=$({ cfg services-env; cfg wiki-worlds; cfg web-config; cfg caddyfile; } | shasum | cut -c1-16)
   lastw=$(on "cat $data/services.web.sha 2>/dev/null" || true)
   if [ -n "$lastw" ] && git cat-file -e "$lastw^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-web-1"; then
     web=$(git diff --name-only "$lastw" "$sha" -- web research/rl/league/releases.json research/rl/league/bench/models.json server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/sprites/task server/data/academy/fonts | sed -n 1p || true)
+  fi
+  if cfg services-env | grep -q '^DISCORD_PLAYER_'; then   # the Discord player's camera
+    camera=first; lastc=$(on "cat $data/services.camera.sha 2>/dev/null" || true)
+    if [ -n "$lastc" ] && git cat-file -e "$lastc^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-camera-1"; then
+      camera=$(git diff --name-only "$lastc" "$sha" -- deploy/camera.py client/sprites deploy/docker/Dockerfile | sed -n 1p || true)
+    fi
   fi
   # each image's own mark: the commit it was last built from, or for a published one the image id it last ran
   last=$(on "cat $data/services.sha 2>/dev/null" || true); lastenv=$(on "cat $data/services.envsum 2>/dev/null" || true)
@@ -477,9 +483,9 @@ up_services() {
     [ -z "${WIKI:-}" ] || [ -n "$dev" ] || wiki="asked for (WIKI=1)"
     code=$(git diff --name-only "$last" "$sha" -- server/src/main | grep -vE '^server/src/main/platform/(rl|live)/' | sed -n 1p || true)
     [ -n "$wiki" ] || [ -z "$code" ] || [ -n "$dev" ] || echo "up: the wiki stays as built from $last: only the server's code moved since (WIKI=1 deploy/stack.sh up services rebuilds its knowledge store)"
-    if [ -z "$wiki" ] && [ -z "$agents" ] && [ -z "$viewer" ] && [ -z "$web" ] && [ -z "$rl" ] && [ -z "$conf" ]; then echo "up: services as they are (nothing they are made from changed)"; return; fi
+    if [ -z "$wiki" ] && [ -z "$agents" ] && [ -z "$viewer" ] && [ -z "$web" ] && [ -z "$camera" ] && [ -z "$rl" ] && [ -z "$conf" ]; then echo "up: services as they are (nothing they are made from changed)"; return; fi
   fi
-  echo "up: services on academy:$sha (moved:${wiki:+ the wiki ($wiki)}${agents:+ the agents ($agents)}${viewer:+ the viewer ($viewer)}${web:+ the website ($web)}${rl:+ the RL servers ($rl)}${conf:+ $conf})"
+  echo "up: services on academy:$sha (moved:${wiki:+ the wiki ($wiki)}${agents:+ the agents ($agents)}${viewer:+ the viewer ($viewer)}${web:+ the website ($web)}${camera:+ the camera ($camera)}${rl:+ the RL servers ($rl)}${conf:+ $conf})"
   if cfg services-env | grep -q '^COMPOSE_PROFILES=.*residents'; then uv run -q --script deploy/residents.py sync; fi
   { cfg services-env; echo "DATA_DIR=$data"; echo "HOST_GID=$(on 'id -g' < /dev/null)"; echo "HOST_UID=$(on 'id -u' < /dev/null)"; echo "RL_TREE=$(basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"; } | put "$b/services.env"
   cfg wiki-worlds | put "$b/wiki-worlds.json"
@@ -493,12 +499,12 @@ up_services() {
   local dc="docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"
   on "cd $b && (umask 077; rm -f .env.services; cat services.env $data/secrets.env > .env.services)"
   # each image that moved: built here, or with a registry pulled under the same name
-  for s in wiki viewer web; do [ -z "${!s}" ] || { if pulls; then fetch $s academy-$s; else on "cd $b && $dc build -q $s >/dev/null"; fi; }; done
+  for s in wiki viewer web camera; do [ -z "${!s}" ] || { if pulls; then fetch $s academy-$s; else on "cd $b && $dc build -q $s >/dev/null"; fi; }; done
   # a fight server started by hand before it was a service (research/rl's launch/fight.sh on the RL host) holds the name rlfight: it goes
   on "[ -n \"\$(docker inspect -f '{{index .Config.Labels \"com.docker.compose.project\"}}' rlfight 2>/dev/null)\" ] || docker rm -f rlfight >/dev/null 2>&1 || true"
   on "cd $b && $dc up -d --remove-orphans >/dev/null"  # no --build: only an image that is missing is built here (a published one changed: recreated)
   # the wiki and the website ask the worlds on this host by container name (config.py inside_url): on each one's network
-  for w in $(cfg services-worlds); do for s in wiki web; do
+  for w in $(cfg services-worlds); do for s in wiki web camera; do
     on "docker network connect academy-${w}_default academy-services-$s-1 2>/dev/null || true"   # already joined, or no such world yet
   done; for s in rlseats rlfight rlarena ladderbots discorddoor; do   # and rl_image's seat and fight servers, which the worlds ask by name (config.py), and the wall, the Bench bots and the Discord player's door, which ask their world
     on "docker network connect academy-${w}_default $s 2>/dev/null || true"
@@ -509,6 +515,7 @@ up_services() {
   [ -z "$agents" ] || on "echo $(image_id agents) > $data/services.agents.id"
   [ -z "$viewer" ] || on "echo $sha > $data/services.viewer.sha"
   [ -z "$web" ] || on "echo $sha > $data/services.web.sha"
+  [ -z "$camera" ] || on "echo $sha > $data/services.camera.sha"
   [ -z "$rl" ] || on "echo $(image_id rl) > $data/services.rl.id"
   on "echo $envsum > $data/services.envsum"
 }
