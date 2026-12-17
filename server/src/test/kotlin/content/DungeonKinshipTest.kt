@@ -51,6 +51,14 @@ class DungeonKinshipTest {
         made.forEach { (it as AutoCloseable).close() }
     }
 
+    @Test fun quick_switch_with_one_other_class_switches_to_it() {
+        val p = dungeoneer("quick", tokens = 1000)
+        KinshipClasses.upgrade(p, Kin.TANK); KinshipClasses.upgrade(p, Kin.BERSERKER)
+        assertNull(KinshipClasses.switchTo(p, Kin.TANK))
+        KinshipClasses.quickSwitch(p)
+        assertEquals(Kin.BERSERKER, KinshipClasses.current(p))
+    }
+
     @Test fun a_tier_costs_its_tokens() {
         val p = dungeoneer("buy", tokens = 400)
         assertNull(KinshipClasses.upgrade(p, Kin.TANK))

@@ -218,20 +218,21 @@ object KinshipClasses {
         val bought = Kin.values().filter { tier(p, it) > 0 }
         val list = quick(p).filter { it in bought }.ifEmpty { bought }.filter { it != current(p) }
         if (list.isEmpty()) { sendMessage(p, "You have no other class to switch to: customise the ring to buy one."); return }
-        pick(p, list.map { it.title }) { i -> say(p, switchTo(p, list[i]) ?: "Your ring of kinship is now a ${list[i].title.lowercase()} ring.") }
+        pick(p, "Switch to", list.map { it.title }) { i -> say(p, switchTo(p, list[i]) ?: "Your ring of kinship is now a ${list[i].title.lowercase()} ring.") }
     }
 
-    /** A menu of [labels] four to a page with "More...", or five when they fit. */
-    private fun pick(p: Player, labels: List<String>, from: Int = 0, then: (Int) -> Unit) {
+    /** A menu of [labels] four to a page with "More...", or five when they fit; one alone is picked unasked (a menu holds two to five). */
+    internal fun pick(p: Player, title: String, labels: List<String>, from: Int = 0, then: (Int) -> Unit) {
+        if (labels.size == 1) { then(0); return }
         val page = if (labels.size - from <= 5) labels.drop(from) else labels.subList(from, from + 4) + "More..."
         openDialogue(p, object : DialogueFile() {
             override fun handle(componentID: Int, buttonID: Int) {
                 when (stage) {
-                    0 -> options(*page.toTypedArray(), title = "Switch to").also { stage++ }
+                    0 -> options(*page.toTypedArray(), title = title).also { stage++ }
                     1 -> {
                         end(); stage = END_DIALOGUE
                         val i = from + buttonID - 1
-                        if (page[buttonID - 1] == "More...") pick(p, labels, from + 4, then) else then(i)
+                        if (page[buttonID - 1] == "More...") pick(p, title, labels, from + 4, then) else then(i)
                     }
                 }
             }
