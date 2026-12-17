@@ -121,6 +121,16 @@ class DefenderOfVarrockTest {
             p.location = Location(3217, 10011, 0)
             interact(p, DefenderListeners.MIST_DOOR_1, Location(3216, 10011, 0), "open")
             assertTrue(vb(p) >= DefenderOfVarrock.FIRST_DOOR)
+            // the bottles go along: they empty while Arrav speaks and are filled again for the second door, which keeps them
+            assertEquals(3, p.inventory.getAmount(DefenderOfVarrock.BOTTLE_OF_MIST))
+            DefenderListeners.mistLeaks(p)
+            assertEquals(3, p.inventory.getAmount(DefenderOfVarrock.BOTTLE))
+        }
+        TestUtils.getMockPlayer("dov-mist-2").use { p ->
+            at(p, DefenderOfVarrock.MET_ARRAV)
+            p.inventory.add(Item(DefenderOfVarrock.BOTTLE_OF_MIST, 3))
+            interact(p, DefenderListeners.MIST_DOOR_2, Location(3220, 10037, 0), "open")
+            assertEquals(DefenderOfVarrock.SECOND_DOOR, vb(p))
             assertEquals(0, p.inventory.getAmount(DefenderOfVarrock.BOTTLE_OF_MIST))
         }
     }

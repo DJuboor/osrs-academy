@@ -214,9 +214,16 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "mist1",
-      "text": "Pick up the three bottles on the floor west of the balcony, kill armoured zombies and use a bottle on the red mist each one leaves. With three bottles of mist, open the door to the west.",
+      "text": "With three bottles of mist, open the door to the west.",
       "when": {
-        "stage": 28
+        "stage": 28,
+        "has": [
+          {
+            "item": "Bottle of mist",
+            "id": 13761,
+            "count": 3
+          }
+        ]
       },
       "target": {
         "name": "Door",
@@ -236,12 +243,168 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "mist1-fill",
+      "text": "Use a bottle on the red mist before it fades.",
+      "when": {
+        "stage": 28,
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ],
+        "attribute": {
+          "dov:red-mist": true
+        }
+      },
+      "target": {
+        "name": "Red mist"
+      },
+      "action": {
+        "use": "Bottle"
+      },
+      "expect": {
+        "attribute": {
+          "dov:red-mist": false
+        }
+      }
+    },
+    {
+      "id": "mist1-kill",
+      "text": "Kill an armoured zombie: with an empty bottle on you, it leaves a red mist.",
+      "when": {
+        "stage": 28,
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ]
+      },
+      "target": {
+        "name": "Armoured zombie",
+        "x": 3224,
+        "y": 10012,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "Armoured zombie",
+        "id": 8149,
+        "x": 3224,
+        "y": 10012,
+        "z": 0,
+        "count": 1,
+        "ends": "death"
+      },
+      "expect": {
+        "attribute": {
+          "dov:red-mist": true
+        }
+      }
+    },
+    {
+      "id": "mist1-bottle3",
+      "text": "Take an empty bottle from the floor west of the balcony.",
+      "when": {
+        "stage": 28,
+        "has": [
+          {
+            "item": "Bottle of mist",
+            "id": 13761,
+            "count": 2
+          }
+        ]
+      },
+      "target": {
+        "name": "Bottle",
+        "x": 3221,
+        "y": 10012,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ]
+      }
+    },
+    {
+      "id": "mist1-bottle2",
+      "text": "Take an empty bottle from the floor west of the balcony.",
+      "when": {
+        "stage": 28,
+        "has": [
+          {
+            "item": "Bottle of mist",
+            "id": 13761,
+            "count": 1
+          }
+        ]
+      },
+      "target": {
+        "name": "Bottle",
+        "x": 3230,
+        "y": 10011,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ]
+      }
+    },
+    {
+      "id": "mist1-bottle1",
+      "text": "Take an empty bottle from the floor west of the balcony. There are three.",
+      "when": {
+        "stage": 28
+      },
+      "target": {
+        "name": "Bottle",
+        "x": 3229,
+        "y": 10008,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ]
+      }
+    },
+    {
       "id": "mist2",
-      "text": "The mist leaked while Arrav spoke. Fill three bottles again from armoured zombies and open the door to the north.",
+      "text": "The mist leaked while Arrav spoke. With three bottles filled again from armoured zombies, open the door to the north.",
       "when": {
         "stage": [
           30,
           32
+        ],
+        "has": [
+          {
+            "item": "Bottle of mist",
+            "id": 13761,
+            "count": 3
+          }
         ]
       },
       "target": {
@@ -256,6 +419,170 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 36
+      }
+    },
+    {
+      "id": "mist2-fill",
+      "text": "Use a bottle on the red mist before it fades.",
+      "when": {
+        "stage": [
+          30,
+          32
+        ],
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ],
+        "attribute": {
+          "dov:red-mist": true
+        }
+      },
+      "target": {
+        "name": "Red mist"
+      },
+      "action": {
+        "use": "Bottle"
+      },
+      "expect": {
+        "attribute": {
+          "dov:red-mist": false
+        }
+      }
+    },
+    {
+      "id": "mist2-kill",
+      "text": "Kill an armoured zombie: with an empty bottle on you, it leaves a red mist.",
+      "when": {
+        "stage": [
+          30,
+          32
+        ],
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ]
+      },
+      "target": {
+        "name": "Armoured zombie",
+        "x": 3209,
+        "y": 10019,
+        "z": 0
+      },
+      "action": {
+        "option": "Attack"
+      },
+      "fight": {
+        "npc": "Armoured zombie",
+        "id": 8149,
+        "x": 3209,
+        "y": 10019,
+        "z": 0,
+        "count": 1,
+        "ends": "death"
+      },
+      "expect": {
+        "attribute": {
+          "dov:red-mist": true
+        }
+      }
+    },
+    {
+      "id": "mist2-bottle3",
+      "text": "Take an empty bottle from the floor west of the balcony.",
+      "when": {
+        "stage": [
+          30,
+          32
+        ],
+        "has": [
+          {
+            "item": "Bottle of mist",
+            "id": 13761,
+            "count": 2
+          }
+        ]
+      },
+      "target": {
+        "name": "Bottle",
+        "x": 3221,
+        "y": 10012,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ]
+      }
+    },
+    {
+      "id": "mist2-bottle2",
+      "text": "Take an empty bottle from the floor west of the balcony.",
+      "when": {
+        "stage": [
+          30,
+          32
+        ],
+        "has": [
+          {
+            "item": "Bottle of mist",
+            "id": 13761,
+            "count": 1
+          }
+        ]
+      },
+      "target": {
+        "name": "Bottle",
+        "x": 3230,
+        "y": 10011,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ]
+      }
+    },
+    {
+      "id": "mist2-bottle1",
+      "text": "Take an empty bottle from the floor west of the balcony. There are three.",
+      "when": {
+        "stage": [
+          30,
+          32
+        ]
+      },
+      "target": {
+        "name": "Bottle",
+        "x": 3229,
+        "y": 10008,
+        "z": 0
+      },
+      "action": {
+        "option": "Take"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Bottle",
+            "id": 13760
+          }
+        ]
       }
     },
     {
