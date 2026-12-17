@@ -122,7 +122,7 @@ object Env {
                     "where the champions fight people), kept over the set's restarts. Default: the world's dial"),
                 "bolt_effects" to mapOf("type" to "number", "description" to "a cave or Inferno set's bolt_effects in place of the world's dial (an enchanted bolt's effect " +
                     "against a monster as if rolled this many times; 1: 2009's, 2: Express's), kept over the set's restarts. Default: the world's dial"),
-                "rune_saving" to mapOf("type" to "number", "description" to "a duel or boss set's rune_saving in place of the world's dial (the share of the player's casts " +
+                "rune_saving" to mapOf("type" to "number", "description" to "a duel, boss, cave or Inferno set's rune_saving in place of the world's dial (the share of the player's casts " +
                     "that use no runes; 0.9: Express's), kept over the set's restarts. Default: the world's dial")), emptyList()) { args -> reset(args) },
     )
 

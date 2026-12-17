@@ -73,7 +73,9 @@ class BenchWorldTest {
         }
         tool("env_reset", "players" to listOf(NAME), "task" to "boss_seat_hour", "general" to "graardor", "seed" to 3L)
         assertEquals(platform.scaling.Preset.double("rune_saving"), Scaling.runeSaving(p()), "a set without it casts at the world's dial")
-        val bad = runCatching { tool("env_reset", "players" to listOf(NAME), "task" to InfernoRl.ZUK_TASK, "rune_saving" to 0.9) }.exceptionOrNull()
+        tool("env_reset", "players" to listOf(NAME), "task" to InfernoRl.ZUK_TASK, "seed" to 3L, "rune_saving" to 0.9)
+        assertEquals(0.9, Scaling.runeSaving(p()), "an Inferno set's loadouts cast at its own rune saving too")
+        val bad = runCatching { tool("env_reset", "players" to listOf(NAME), "task" to "boss_seat_hour", "general" to "graardor", "rune_saving" to 1.5) }.exceptionOrNull()
         assertTrue("rune_saving" in ((bad?.cause ?: bad)?.message ?: ""), "$bad")
     }
 
