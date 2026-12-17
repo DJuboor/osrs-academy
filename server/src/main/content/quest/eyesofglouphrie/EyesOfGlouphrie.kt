@@ -182,9 +182,9 @@ class EyesOfGlouphrie : Quest(Quests.THE_EYES_OF_GLOUPHRIE, 56, 55, 2, VARP, VAR
             isQuestComplete(player, Quests.THE_GRAND_TREE) &&
                 getStatLevel(player, Skills.CONSTRUCTION) >= 5 && getStatLevel(player, Skills.MAGIC) >= 46
 
-        /** Brimstail's three extra discs: once, and again whenever the player has run out of discs altogether. */
+        /** Brimstail's three extra discs: once, and again whenever the player's discs are worth less than the machine still asks for. */
         fun owedDiscs(player: Player) = !getAttribute(player, ATTR_EXTRA_DISCS, false) ||
-            player.inventory.toArray().none { it != null && OaknockMachine.isDisc(it.id) }
+            OaknockMachine.short(player)
 
         /** Hazelmere reaches into the player's head: his cast, the camera closing in, and the chime of the spell. */
         fun mindSpell(player: Player, npc: NPC) {
