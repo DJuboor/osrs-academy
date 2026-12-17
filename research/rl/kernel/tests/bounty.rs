@@ -182,3 +182,19 @@ fn the_runs_pay_prices_the_exit_and_scales_a_death() {
     }
     assert!(exits > 10 && deaths > 10, "exits {exits} deaths {deaths}");
 }
+
+/// Every item a kit may hold (byok's, which `byok.refused` lets through) has a value in the craters and the Wilderness, on
+/// the test world and the league's: a death that meets one without ends the whole process.
+#[test]
+fn every_item_a_kit_may_hold_has_a_value_where_a_death_drops_it() {
+    let items = include_str!("../../rs_rl/byok_items.json");
+    let ids: Vec<i32> = items.lines().filter_map(|l| l.trim().strip_suffix("\": {")?.strip_prefix('"')?.parse().ok()).collect();
+    assert!(ids.len() > 2000, "{} ids read", ids.len());
+    let bare: Vec<i32> = ids.into_iter().filter(|&i| {
+        std::panic::catch_unwind(|| for league in [false, true] {
+            rs_kernel::duel::bounty::alch(i, league);
+            rs_kernel::duel::wild::alch(i, league);
+        }).is_err()
+    }).collect();
+    assert!(bare.is_empty(), "no value for {bare:?}");
+}

@@ -106,7 +106,7 @@ object Episodes {
         /** A boss task's fight (Boss.begin). */
         var fight: Boss.Fight? = null
         /** A team fight's seat that goes on from the fight its team won (env_reset's carry): that fight. */
-        var carried: Boss.Fight? = null
+        var wonFight: Boss.Fight? = null
         /** The players of a boss task's room (env_reset's room), in the set's order; empty for one alone or a person's seat. */
         var room: List<String> = emptyList()
         /** The general a boss task's episode fights (Boss.draw: boss_gwd draws one of the four). */

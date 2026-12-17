@@ -41,17 +41,21 @@ import time
 from collections.abc import Callable, Iterator
 from typing import Any
 
+import numpy as np
+
 from . import grade as g
+from . import meter
 
 log = logging.getLogger("rs_rl.benchpractice")
 SOCKET = "/run/practice/practice.sock"  # where a session finds it (ACADEMY_PRACTICE names another)
+MOST_SEEDS = 512  # of a head-to-head with the baseline: it holds one of the slots every session shares
 MAX_BOT = 256 << 20  # the most bytes of bot.py a call hands over
 SLOTS = 4  # runs at once over every session's service (academy serve --slot-count)
 # a quick yardstick's games in the match and round tasks (against a panel member, against a checkpoint: grade.beside's
 # trim), and the seconds the whole schedule takes on the service's 4 CPUs; the other tasks play the bot alone, quick already
 QUICK = {"duel-kits": (128, 32, 10), "duel-byok": (128, 32, 10), "bounty-hunter": (128, 16, 20), "wilderness": (64, 16, 20),
          "fist-of-guthix": (96, 16, 20), "clan-wars": (16, 4, 20), "castle-wars": (2, 1, 270), "stealing-creation": (2, 1, 240),
-         "fight-pit": (16, 4, 160)}
+         "fight-pit": (16, 4, 160), **dict.fromkeys(g.SIZES, (16, 4, 20))}
 CEILING = ("won every game against every member of the panel on every public seed: the rating is at the panel's ceiling, "
            "and the measurement is what still moves")
 
@@ -62,9 +66,13 @@ class Gone(Exception):
 
 # ---- the session's side ----
 
-def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False) -> dict:
+def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False, **more: int) -> dict:
     """[op] (yardstick, versus) for [bot_py] on [task] by the session's practice service: its answer, what it says
     meanwhile (a wait, how long the [full] schedule takes) told on the log as it comes."""
+    left = meter.games_left()
+    if left is not None:
+        meter.begin(2 * more.get("seeds", 0) if op == "versus" else 1)
+        more["left"] = left  # the service plays no more than these
     path = os.environ.get("ACADEMY_PRACTICE", SOCKET)
     body = pathlib.Path(bot_py).read_bytes()
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -73,7 +81,7 @@ def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False)
     except OSError as e:
         raise SystemExit(f"academy {op}: no practice service at {path} ({e.strerror}): it serves a Bench session") from None
     with s:
-        s.sendall(json.dumps({"op": op, "task": task, "first": first, "full": full, "bytes": len(body)}).encode() + b"\n" + body)
+        s.sendall(json.dumps({"op": op, "task": task, "first": first, "full": full, "bytes": len(body), **more}).encode() + b"\n" + body)
         for line in s.makefile("rb"):  # the write half stays open: the service reads its closing as a hang-up
             msg = json.loads(line)
             if "say" in msg:
@@ -81,7 +89,10 @@ def ask(op: str, bot_py: str, task: str, first: str = "bot", full: bool = False)
             elif "error" in msg:
                 raise SystemExit(f"academy {op}: {msg['error']}")
             else:
-                return msg["result"]
+                got = msg["result"]
+                if meter.on() and got.get("simulated"):  # played outside the container, on the session's budget
+                    meter.add("yardstick" if op == "yardstick" else "versus", *got["simulated"])
+                return got
     raise SystemExit(f"academy {op}: the practice service hung up")
 
 
@@ -167,7 +178,11 @@ def in_child(conn: socket.socket, job: Callable[[], dict]) -> dict:
         os.setpgid(0, 0)
         os.close(r)
         try:
-            out = {"result": job()}
+            with tempfile.NamedTemporaryFile() as count:  # what the run simulates for its caller
+                os.environ["ACADEMY_METER"] = count.name
+                out = {"result": job()}
+                played = meter.rows(pathlib.Path(count.name))
+                out["result"]["simulated"] = [round(sum(r["games"] for r in played), 2), sum(r["ticks"] for r in played)]
         except BaseException as e:  # noqa: BLE001 (the caller's answer)
             out = {"error": f"{type(e).__name__}: {e}"}
         data = json.dumps(out).encode()
@@ -211,11 +226,23 @@ class Service:
     threads: int = 2
     user: str | None = "nobody"
 
-    def yardstick(self, bot_py: pathlib.Path, full: bool = False) -> dict:
+    def yardstick(self, bot_py: pathlib.Path, full: bool = False, seeds: int = 0, left: int | None = None) -> dict:
         """grade's run of [bot_py] against the panel on the public seeds, its numbers alone: every member on QUICK's seeds,
-        or [full], the grader's whole schedule."""
+        on [seeds], or [full], the grader's whole schedule; within the [left] games of the session's budget, where it has one."""
         trim = None if full or self.task not in QUICK else QUICK[self.task][:2]
         seeds_path = self.practice / "seeds.json"
+        most, members = g.n_seeds(g.seeds_of(seeds_path)[0]), len(json.loads((self.panel / "panel.json").read_text())["panel"]) + len(self.extra)
+        if g.ARENAS[self.task].kind == "match":
+            if seeds and not full:
+                trim = (2 * min(seeds, most),) * 2
+            if left is not None:
+                asked = trim[0] if trim else 2 * most
+                if asked * members > left and (seeds or full):
+                    raise ValueError(f"{asked * members} games do not fit the session's budget: {left} left (--seeds N plays each of the panel's {members} on N seeds, two games each)")
+                if asked * members > left // 4:  # unasked, a quarter of the rest at most
+                    trim = (max(1, left // (4 * members)) // 2 * 2 or 1,) * 2
+                if trim and trim[0] * members > left:
+                    raise ValueError(f"the panel's {members} need a game each, and the session's budget has {left} left")
         with tempfile.TemporaryDirectory() as out:
             g.grade(self.task, str(bot_py), self.panel, seeds_path, out, threads=self.threads, user=self.user, panel_cache=self.games,
                     extra=self.extra, trim=trim)
@@ -234,8 +261,9 @@ class Service:
                 got["ceiling"] = CEILING
         return got | {"seconds": doc["seconds"]}
 
-    def versus(self, bot_py: pathlib.Path, first: str) -> dict:
-        """The bot and the panel's baseline on the public seeds (academy.head_to_head), [first] the one whose record it is."""
+    def versus(self, bot_py: pathlib.Path, first: str, n: int = 0, seed: int = 0) -> dict:
+        """The bot and the panel's baseline (academy.head_to_head) on [n] fresh seeds drawn by [seed], or the public ones (0);
+        [first] the first named, so the other's lead is told."""
         from .academy import head_to_head
         from .botview import load_bot, schema_of
         schema = schema_of(self.task)
@@ -245,7 +273,8 @@ class Service:
         base = g.Local("baseline", load_bot(self.panel / "baseline.py"), schema)
         a, b = (bot, base) if first == "bot" else (base, bot)
         try:
-            got = head_to_head(a, b, self.task, g.seeds_of(self.practice / "seeds.json")[0], self.threads,
+            drawn = g.draw_seeds(self.task, n, np.random.default_rng(seed)) if n else g.seeds_of(self.practice / "seeds.json")[0]
+            got = head_to_head(a, b, self.task, drawn, self.threads,
                                g.local_bots(self.practice / "opponents", schema))
         finally:
             bot.close()
@@ -283,6 +312,8 @@ class Service:
         if len(body) != n:
             return None
         full = bool(head.get("full"))
+        fresh = [max(0, int(head.get(k) or 0)) for k in ("seeds", "seed")]
+        fresh[0] = min(fresh[0], MOST_SEEDS)
         if op == "yardstick" and full and self.task in QUICK:
             say({"say": f"the grading schedule: about {QUICK[self.task][2]} s, and the bot's own steps on top"})
         told = []
@@ -298,7 +329,7 @@ class Service:
             bot_py.write_bytes(body)
             with slot(self.slots, self.n_slots, waiting):
                 waited = round(time.monotonic() - t0, 1)
-                got = in_child(conn, (lambda: self.yardstick(bot_py, full)) if op == "yardstick" else (lambda: self.versus(bot_py, first)))
+                got = in_child(conn, (lambda: self.yardstick(bot_py, full, fresh[0], head.get("left"))) if op == "yardstick" else (lambda: self.versus(bot_py, first, *fresh)))
         if "result" in got:
             got["result"]["waited"] = waited
         log.info("%s: %s after %.1f s waiting", op, got.get("error") or {k: got["result"].get(k) for k in ("status", "rating", "seconds")}, waited)
@@ -309,6 +340,7 @@ def serve(task: str, path: pathlib.Path, panel: pathlib.Path, practice: pathlib.
           n_slots: int = SLOTS, threads: int = 2, user: str | None = "nobody", reference: pathlib.Path | None = None,
           runs: pathlib.Path | None = None) -> None:
     """The service for [task] on the socket at [path], one call at a time, until it is stopped."""
+    os.environ.setdefault("ACADEMY_METER", os.devnull)  # the kernel counts (a call's run names its own file: in_child)
     seeds_path = practice / "seeds.json"
     if g.seeds_of(seeds_path)[0].get("task") != task:
         raise SystemExit(f"academy serve: {seeds_path} holds another task's seeds than {task}'s")

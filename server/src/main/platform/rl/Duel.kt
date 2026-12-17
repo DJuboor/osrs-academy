@@ -999,17 +999,24 @@ object Duel {
      *  in range. */
     internal fun castableSpell(p: Player, o: Player, book: SpellBookManager.SpellBook, id: Int): Boolean {
         val spell = book.getSpell(id) as? core.game.node.entity.combat.spell.CombatSpell ?: return false
-        return p.spellBookManager.spellBook == book.interfaceId && p.skills.getLevel(Skills.MAGIC) >= spell.levelRequirement() &&
-            content.skill.magic.SpellUtils.hasRunes(p, spell.castRunes) == null &&
-            (spell !is content.skill.magic.BindSpell || p.getAttribute("entangleDelay", 0) <= GameWorld.ticks) &&
+        return payable(p, book, spell) && (spell !is content.skill.magic.BindSpell || p.getAttribute("entangleDelay", 0) <= GameWorld.ticks) &&
             p.getAttribute("magic-delay", 0) <= GameWorld.ticks && p.getAttribute("magic:delay", -1) <= GameWorld.ticks &&
             p.location.withinDistance(o.location, 10)
     }
 
+    /** Whether [p] has [book]'s [spell]'s book open, its level and its runes or the staff for them. */
+    internal fun payable(p: Player, book: SpellBookManager.SpellBook, spell: core.game.node.entity.combat.spell.CombatSpell) =
+        p.spellBookManager.spellBook == book.interfaceId && p.skills.getLevel(Skills.MAGIC) >= spell.levelRequirement() &&
+            content.skill.magic.SpellUtils.hasRunes(p, spell.castRunes) == null
+
+    /** The cast head's spell [k] for [p] now, where it has the book, the level and the runes; else null. */
+    internal fun payable(p: Player, k: Int): core.game.node.entity.combat.spell.CombatSpell? =
+        (SpellBookManager.SpellBook.ANCIENT.getSpell(SPELLS[k]) as? core.game.node.entity.combat.spell.CombatSpell)
+            ?.takeIf { ancient(p) && p.skills.getLevel(Skills.MAGIC) >= it.level && casts(p, k) > 0 }
+
     /** Whether [p]'s cast of spell [k] on [o] would go out now: the book, the level, the runes, the spell clock, in range. */
     internal fun castable(p: Player, o: Player, k: Int): Boolean {
-        val spell = SpellBookManager.SpellBook.ANCIENT.getSpell(SPELLS[k]) ?: return false
-        return ancient(p) && p.skills.getLevel(Skills.MAGIC) >= spell.level && casts(p, k) > 0 &&
+        return payable(p, k) != null &&
             p.getAttribute("magic-delay", 0) <= GameWorld.ticks && p.getAttribute("magic:delay", -1) <= GameWorld.ticks &&
             p.location.withinDistance(o.location, 10)
     }

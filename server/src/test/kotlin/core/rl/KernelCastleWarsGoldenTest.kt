@@ -331,7 +331,8 @@ class KernelCastleWarsGoldenTest {
     @Test fun theCastleWarsTicksAreTheGoldenFiles() {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         Castle.ready()
-        val out = StringBuilder(); val full = if (KernelGoldenTest.regen) StringBuilder() else null // the whole rows: a regen's only (the 20 v 20's outgrow the test's heap)
+        val out = StringBuilder(); // the whole rows, a regen's only, written as they come (the 20 v 20's outgrow the test's heap); not committed
+        val full = if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "castlewars_full.txt").bufferedWriter() } else null
         var data = ""
         val debug = if (System.getProperty("cw.did") != null) StringBuilder() else null
         val draws = if (System.getProperty("kernel.draws") != null) StringBuilder() else null // each step's draws (platform.rl.Rolls.draws), for the kernel's KERNEL_DRAWS
@@ -372,7 +373,7 @@ class KernelCastleWarsGoldenTest {
                 }
             } finally { k.tool("env_logout", "players" to names); platform.rl.Lockstep.step(2) } // the logouts land before the next war logs in: its seats take the freed indices in seat order, the kernel's tick order
         } }
-        if (KernelGoldenTest.regen) { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "castlewars_full.txt").writeText(full.toString()) } // not committed
+        full?.close()
         debug?.let { File(KernelGoldenTest.dir, "castlewars_did.txt").writeText(it.toString()) } // what each act did (-Dcw.did), not committed
         platform.rl.Rolls.draws = null
         draws?.let { KernelGoldenTest.dir.mkdirs(); File(KernelGoldenTest.dir, "castlewars_draws.txt").writeText(it.toString()) } // not committed

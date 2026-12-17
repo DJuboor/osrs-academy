@@ -1872,6 +1872,39 @@ def test_a_minigames_row_counts_the_damage_and_shows_what_the_focus_did(task):
     env.close()
 
 
+def test_the_build_entry_is_the_players_own_and_player_builds_tells_a_teammate_whole_and_an_enemy_by_its_gear():
+    """In a duel the build entry's styles are the fight entry's own sets; in Castle Wars a teammate's slot holds that
+    player's own levels and styles and an enemy's only the styles its gear shows."""
+    from rs_rl.kernel import KernelCastleWarsEnv
+    env = KernelDuelEnv(8, TASK, threads=1)
+    env.kits = ["main", "pure"] * 4
+    obs, _ = env.reset(seed=3)
+    part = lambda env, obs, e: {c: obs[e][:, k] for k, c in enumerate(next(x["columns"] for x in env.contract["observation"] if x["name"] == e))}  # noqa: E731
+    own, fight = part(env, obs, "build"), part(env, obs, "fight")
+    for style in ("melee", "ranged", "magic"):
+        assert (own[f"{style}_hit_chance"] == fight[f"my_{style}_hit_chance"]).all() and (own[f"{style}_max_hit"] == fight[f"my_{style}_max_hit"]).all()
+    assert own["can_freeze"].tolist() == [1, 0] * 4 and (own["magic_max_hit"][1::2] == 0).all() and (own["melee_max_hit"] > 0).all()
+    env.close()
+    env = KernelCastleWarsEnv(8, seats=8, threads=1, kits=["main", "pure", "nh", "main", "pure", "nh", "tribrid", "tribrid"])
+    obs, info = env.reset(seed=5)
+    obs = env.step(np.zeros((8, len(info["mask"])), np.int32))[0]  # everyone in its respawn room, its team in view
+    own, slots, builds = part(env, obs, "build"), part(env, obs, "castlewars"), part(env, obs, "player_builds")
+    levels = ("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic")
+    mates = 0
+    for r in range(8):
+        team = [tuple(own[c][j] for c in levels) + (own["can_freeze"][j],) for j in range(r % 2, 8, 2) if j != r]
+        for k in range(49):
+            row = tuple(builds[f"p{k}_level_{c}"][r] for c in levels) + (builds[f"p{k}_can_freeze"][r],)
+            if slots[f"p{k}_present"][r] and slots[f"p{k}_teammate"][r]:
+                team.remove(row)  # each teammate in one slot
+                mates += 1
+                assert builds[f"p{k}_can_melee"][r] == 1
+            else:
+                assert not any(row)
+    assert mates == 24
+    env.close()
+
+
 def test_castle_wars_games_capture_pay_both_teams_and_start_over():
     """KernelCastleWarsEnv: Saradomin's seats go for Zamorak's standard and press the standard act when it opens (Zamorak's
     stand still: two teams that each carry the other's standard home capture nothing, as the game's rule has it); a game

@@ -19,7 +19,8 @@ actions (buy, sell, abort, modify, collect).
   seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel member's record
   against it and the task's measurement. `academy versus baseline /app/bot.py source` plays it against the baseline
   alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that there.
-- `academy versus /app/old.py /app/bot.py source` plays two of your bots on the same public seeds.
+- `academy versus /app/old.py /app/bot.py source` says whether a change made the bot better: two of your bots
+  head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - `academy clock` prints the minutes left in the session.
 - The game's knowledge is the `runescape` MCP server's `lookup` and `wiki` tools (also `academy lookup ...` and
   `academy wiki ...`): items, shops and the 2009 wiki with this world's guides.
@@ -33,6 +34,6 @@ is too slow (a step's answer may take 5 seconds and 50 ms a market of the step),
 opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it. At run time it has the
 Python standard library and numpy.
 
-The 30 minutes are the session's to use measuring and improving the bot: the bot at `/app/bot.py` when they run out is
-the one graded, so keep a working bot there throughout. Handing in early forfeits the rest of them: keep improving it
-until `academy clock` shows little left.
+Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
+run out. Stopping early gains nothing. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
+throughout.

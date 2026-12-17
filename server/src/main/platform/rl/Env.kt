@@ -920,7 +920,7 @@ object Env {
             Team.clear(p)
             p.properties.combatPulse.stop(); p.pulseManager.clear(); p.walkingQueue.reset(); p.impactHandler.impactQueue.clear()
             return Episodes.Episode(a.name, old.task, old.seed, old.gamma, old.guide, old.params).also { e ->
-                e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.runeSaving = old.runeSaving; e.anchor = at!!; e.general = g; e.team = old.team; e.room = old.room; e.carried = old.fight }
+                e.attackSpeed = old.attackSpeed; e.boltEffects = old.boltEffects; e.runeSaving = old.runeSaving; e.anchor = at!!; e.general = g; e.team = old.team; e.room = old.room; e.wonFight = old.fight }
         }
         if (g != null) { Boss.clear(p); if (room == 1) Boss.resetChamber(at!!, g) }
         p.pulseManager.clear()

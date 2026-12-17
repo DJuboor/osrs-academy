@@ -2,6 +2,7 @@
 //! in the contract's order, and an episode's start, step and end as Env runs them.
 
 use super::engine::{class, it, spell_def};
+use crate::build::{attack_roll, chance, max_hit};
 use super::*;
 use std::sync::OnceLock;
 
@@ -270,7 +271,76 @@ fn kit_cols(bd: &Build, ammo: i32) -> [f32; 251] {
     v.map(|x| x as f32)
 }
 
+/// DuelMacro.defenceRoll: d's defence roll against attack bonus type `kind` (0-2 stab, slash, crush, 3 magic, 4 ranged), as it stands.
+fn defence_roll(d: &Fighter, kind: usize) -> f64 {
+    let (l, c) = (d.dynamic[DEF] as f64, d.curse_bonus()); // the prayers' boosts, then the curses' as they stand
+    let mut eff = (l + (d.pdef + c[DEF]) * l).floor();
+    if kind == 3 {
+        let m = d.dynamic[MAG] as f64;
+        eff = (eff * 0.3 + (m + (d.pmag + c[MAG]) * m).floor() * 0.7 + 8.0).floor();
+    } else {
+        eff += 8.0;
+    }
+    eff * (d.bonus[kind + 5] + 64) as f64
+}
+
 impl Fight {
+    /// DuelMacro.ownSets: each of side i's own sets (melee, ranged, magic with ice barrage) against o now: its hit chance
+    /// and max hit, (0.0, 0) for one it has not.
+    pub(crate) fn own_sets(&self, i: usize, o: usize) -> [(f64, i32); 3] {
+        let (p, o) = (&self.p[i], &self.p[o]);
+        let boost = &p.lay.boost;
+        std::array::from_fn(|n| {
+            let sb = p.sb[n];
+            match n {
+                _ if !sb.on => (0.0, 0),
+                0 => (chance(attack_roll(p.dynamic[ATT], boost[0], sb.acc), defence_roll(o, sb.kind as usize)), max_hit(p.dynamic[STR], boost[1], sb.strength)),
+                1 => (chance(attack_roll(p.dynamic[RNG], boost[2], sb.acc), defence_roll(o, 4)), max_hit(p.dynamic[RNG], boost[2], sb.strength)),
+                _ => (chance(attack_roll(p.dynamic[MAG], boost[3], sb.acc), defence_roll(o, 3)), 30),
+            }
+        })
+    }
+    /// What side i wields and wears now against o (DuelMacro.gear's reading of the opponent's weapon): the hit chance and
+    /// max hit of a swing in style `style` (0 melee, its attack style's bonus type; 1 ranged; 2 magic, its max `spell`).
+    pub(crate) fn as_worn(&self, i: usize, o: usize, style: u8, spell: i32) -> (f64, i32) {
+        let (p, o) = (&self.p[i], &self.p[o]);
+        let r = p.rolls();
+        match style {
+            1 => (chance(attack_roll(p.dynamic[RNG], r.prayer(RNG), p.bonus[4]), defence_roll(o, 4)), max_hit(p.dynamic[RNG], r.prayer(RNG), p.bonus[14])),
+            2 => (chance(attack_roll(p.dynamic[MAG], r.prayer(MAG), p.bonus[3]), defence_roll(o, 3)), spell),
+            _ => { let t = p.bonus_type.clamp(0, 2) as usize; (chance(attack_roll(p.dynamic[ATT], r.prayer(ATT), p.bonus[t]), defence_roll(o, t)), max_hit(p.dynamic[STR], r.prayer(STR), p.bonus[11])) }
+        }
+    }
+    /// DuelMacro.spells: the most the strongest spell side i could cast now hits (its set for magic, its book, its level,
+    /// its runes; of the mage head's options the task has), None for none, and whether one of them freezes.
+    pub(crate) fn spells(&self, i: usize) -> (Option<i32>, bool) {
+        let p = &self.p[i];
+        if p.lay.loads[0].is_none() {
+            return (None, false);
+        }
+        let barrages = (0..2).filter(|&k| p.ancient && p.dynamic[MAG] >= data().spells[k].level && p.casts(k) > 0).map(|k| &data().spells[k]);
+        let more = CASTS.iter().filter(|_| self.cfg.arms).flat_map(|ks| ks.iter()).map(|&k| spell_def(k))
+            .filter(|sp| p.ancient == sp.ancient && (sp.ancient || !p.build.lunar) && p.dynamic[MAG] >= sp.level && p.has_runes(sp));
+        barrages.chain(more).fold((None, false), |(m, f), sp| (m.max(Some(sp.base)), f || sp.ice))
+    }
+    /// DuelMacro.build: side i's build entry, `sets` its own against its focus (own_sets); magic's max the strongest spell's.
+    fn build_entry(&self, i: usize, mut sets: [(f64, i32); 3]) -> [f32; crate::build::COLS] {
+        let (spell, freeze) = self.spells(i);
+        sets[2] = spell.map_or((0.0, 0), |most| (sets[2].0, most));
+        crate::build::block(&self.p[i].fixed, sets, freeze, false)
+    }
+    /// PlayerBuilds.mate's styles for player j: the sets it holds, magic with a spell it could cast (its loads up to date: [Fight::derived]).
+    pub(crate) fn styles_of(&self, j: usize) -> [bool; 3] {
+        let held = |k: usize| self.p[j].has_loads >> k & 1 != 0;
+        [held(2), held(1), held(0) && self.spells(j).0.is_some()]
+    }
+    /// Every player's loads up to date, before the rows that read each other's.
+    pub(crate) fn derived(&mut self) {
+        for p in self.p.iter_mut().filter(|p| p.stale) {
+            p.derive();
+        }
+    }
+
     /// Side i attacking its partner (CombatPulse.isAttacking, its victim the partner).
     pub(crate) fn fighting(&self, i: usize) -> bool {
         self.p[i].attacking() && self.target(i) == self.foe(i)
@@ -1000,7 +1070,7 @@ impl Fight {
         let incoming = self.p[i].next_incoming(tick);
         let landing = { let o = self.foe(i); self.p[o].next_incoming(tick).filter(|s| s.by as usize == i).map_or(0, |s| s.lands - tick + 1) }; // the next hit on its way there, if it is this side's
         let (p, o) = (&self.p[i], &self.p[self.foe(i)]);
-        let (bd, ob, lay) = (&p.build, &o.build, &p.lay);
+        let (bd, ob) = (&p.build, &o.build);
         let wait = |t: i32, n: f64| (t - tick).max(0) as f64 / n;
         let levels = [ATT, STR, DEF, HP, RNG, MAG, PRAY];
         row[..64].fill(0.0);
@@ -1148,32 +1218,10 @@ impl Fight {
         put!(F + 22, t.3 as f64 / 5.0);
         put!(F + 29, m.2 as f64 / 5.0);
         // DuelMacro's own rolls (no stance): each set as it would be worn, against the opponent as it stands
-        let chance = |a: f64, d: f64| if a > d { 1.0 - (d + 2.0) / (2.0 * (a + 1.0)) } else { a / (2.0 * (d + 1.0)) };
-        let attack_roll = |level: i32, mult: f64, bonus: i32| ((level as f64 + mult * level as f64).floor() + 8.0) * (bonus + 64) as f64;
-        let max_hit = |level: i32, mult: f64, bonus: i32| (0.5 + ((level as f64 + mult * level as f64).floor() + 8.0) * (bonus + 64) as f64 / 640.0).floor() / 99.0;
-        let defence_roll = |d: &Fighter, kind: usize| {
-            let (l, c) = (d.dynamic[DEF] as f64, d.curse_bonus()); // the prayers' boosts, then the curses' as they stand
-            let mut eff = (l + (d.pdef + c[DEF]) * l).floor();
-            if kind == 3 {
-                let m = d.dynamic[MAG] as f64;
-                eff = (eff * 0.3 + (m + (d.pmag + c[MAG]) * m).floor() * 0.7 + 8.0).floor();
-            } else {
-                eff += 8.0;
-            }
-            eff * (d.bonus[kind + 5] + 64) as f64
-        };
-        for n in 0..3 {
-            let sb = p.sb[n];
-            if !sb.on {
-                continue;
-            }
-            let (c, m) = match n {
-                0 => (chance(attack_roll(p.dynamic[ATT], lay.boost[0], sb.acc), defence_roll(o, sb.kind as usize)), max_hit(p.dynamic[STR], lay.boost[1], sb.strength)),
-                1 => (chance(attack_roll(p.dynamic[RNG], lay.boost[2], sb.acc), defence_roll(o, 4)), max_hit(p.dynamic[RNG], lay.boost[2], sb.strength)),
-                _ => (chance(attack_roll(p.dynamic[MAG], lay.boost[3], sb.acc), defence_roll(o, 3)), 30.0 / 99.0),
-            };
+        let sets = self.own_sets(i, self.foe(i));
+        for (n, (c, m)) in sets.into_iter().enumerate() {
             put!(F + 30 + 2 * n, c);
-            put!(F + 31 + 2 * n, m);
+            put!(F + 31 + 2 * n, m as f64 / 99.0);
         }
         for k in 0..3 {
             if let Some(s) = o.by_style[k] {
@@ -1242,14 +1290,10 @@ impl Fight {
         for k in 0..5 {
             put!(GEAR_AT + 3 + k, p.bonus[5 + k] as f64 / 300.0);
         }
-        let orolls = o.rolls();
-        let (oc, om) = match o.wstyle {
-            1 => (chance(attack_roll(o.dynamic[RNG], orolls.prayer(RNG), o.bonus[4]), defence_roll(p, 4)), max_hit(o.dynamic[RNG], orolls.prayer(RNG), o.bonus[14])),
-            2 => (chance(attack_roll(o.dynamic[MAG], orolls.prayer(MAG), o.bonus[3]), defence_roll(p, 3)), if o.ancient { 30.0 / 99.0 } else { 0.0 }),
-            _ => { let t = o.bonus_type.clamp(0, 2) as usize; (chance(attack_roll(o.dynamic[ATT], orolls.prayer(ATT), o.bonus[t]), defence_roll(p, t)), max_hit(o.dynamic[STR], orolls.prayer(STR), o.bonus[11])) }
-        };
+        let (oc, om) = self.as_worn(self.foe(i), i, o.wstyle, if o.ancient { 30 } else { 0 });
         put!(GEAR_AT + 8, oc);
-        put!(GEAR_AT + 9, om);
+        put!(GEAR_AT + 9, om as f64 / 99.0);
+        row[BUILD_AT..PRIV_AT].copy_from_slice(&self.build_entry(i, sets));
         // privileged: what a critic may read of the opponent
         const Q: usize = PRIV_AT;
         put!(Q, o.hp as f64 / 99.0);

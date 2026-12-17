@@ -1703,8 +1703,8 @@ object Boss {
         f.live = e.seat
         if (owns && layout(e.task.space).hour) f.loadout = loadout(p) // before the familiar takes its share of the pack
         // a seat's player keeps their own familiar and pack; a staged fight has a familiar only where env_reset names one
-        if (layout(e.task.space).trip && !e.seat && (staged == null || e.params["familiar"] != null) && e.carried == null) summon(e, f, p)
-        e.carried?.let { f.summon = it.summon; f.scrolls = it.scrolls } // on into the next fight beside the familiar it has
+        if (layout(e.task.space).trip && !e.seat && (staged == null || e.params["familiar"] != null) && e.wonFight == null) summon(e, f, p)
+        e.wonFight?.let { f.summon = it.summon; f.scrolls = it.scrolls } // on into the next fight beside the familiar it has
         if (layout(e.task.space).hour) { // the hour starts at the bank: the first kit and the way in are charged
             val l = legs(e, f.g)
             f.kitsLeft = l.kits - 1; f.trips = 1; f.legTicks = if (f.benched) 0 else l.bank + l.inbound; e.ticks += f.legTicks // one walking back walks them tick by tick

@@ -234,15 +234,14 @@ object Wild {
         "prices / 10M, what a death now would lose / 10M, the opponent's dx, dy and distance / 96, a tablet or glory teleport open now, on the " +
         "standard book, each side teleporting, the budget's ticks left / $BUDGET, each side in its death", WILD_COLS)
     val HEADS = linkedMapOf("attack" to 4, "melee" to 6, "mage" to 3, "potion" to 7, "food" to 2, "karambwan" to 2, "prayer" to 5, "walk" to 12, "wild" to 7)
-    private val OBS get() = DuelMacro.observation() + WILD
+    private val OBS get() = DuelMacro.observation() + WILD + DuelMacro.BUILD
     val sizes: Pair<Int, Int> get() = (OBS.sumOf { it.n } + Duel.PRIVILEGED.n) to HEADS.values.sum()
     private val DIRS = listOf(0 to 2, 2 to 2, 2 to 0, 2 to -2, 0 to -2, -2 to -2, -2 to 0, -2 to 2)
 
     fun contract(): Map<String, Any?> {
         val macro = DuelMacro.contract()
-        @Suppress("UNCHECKED_CAST") val obs = (macro["observation"] as List<Map<String, Any?>>).filter { it["name"] != DuelMacro.VENGE.name && it["name"] != DuelMacro.CLICKS.name && it["name"] != DuelMacro.GEAR.name } // no venge head, no click budget, no gear entry here
         return linkedMapOf(
-            "observation" to obs + linkedMapOf("name" to WILD.name, "shape" to listOf(WILD.n), "id_columns" to emptyList<Int>(), "partial" to true, "doc" to WILD.doc, "columns" to WILD.columns),
+            "observation" to DuelMacro.rows(OBS),
             "privileged" to macro["privileged"],
             "actions" to linkedMapOf("heads" to HEADS.map { (k, n) -> linkedMapOf("name" to k, "n" to n) },
                 "dependencies" to DuelMacro.DEPENDENCIES.filterKeys { it != "farcast" && it != "move" }.mapValues { (h, opts) -> opts.filterKeys { it < HEADS[h]!! }.entries.associate { (k, req) -> k.toString() to req.mapValues { (_, l) -> l.map { listOf(it.first, it.second) } } } },
@@ -369,7 +368,7 @@ object Wild {
             (o.location.x - p.location.x) / 96.0, (o.location.y - p.location.y) / 96.0, cheb(o.location, p.location) / 96.0,
             b(live && canTeleport(p, false)), b(live && canTeleport(p, true)), b(standard(p)), b(teleporting(s, p)), b(teleporting(s, o)),
             (BUDGET - e.ticks).coerceAtLeast(0) / BUDGET.toDouble(), b(dying(p)), b(dying(o)))
-        return linkedMapOf("obs" to DuelMacro.observe(p, ds, e, stepTicks) - DuelMacro.VENGE.name - DuelMacro.CLICKS.name - DuelMacro.GEAR.name + (WILD.name to wild), "mask" to masks(p, ds, e), "privileged" to Duel.privileged(p, ds))
+        return linkedMapOf("obs" to DuelMacro.observe0(p, ds, e, stepTicks) + (WILD.name to wild) + (DuelMacro.BUILD.name to DuelMacro.build(p, ds, o)), "mask" to masks(p, ds, e), "privileged" to Duel.privileged(p, ds))
     }
 
     fun begin(e: Episodes.Episode, p: Player, ds: Duel.Side): Map<String, Any?> = arrays(e, p, ds, 0)

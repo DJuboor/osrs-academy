@@ -47,8 +47,8 @@ pub const P_PROTECT_MAGIC: u8 = 17;
 /// Wild.HEADS: attack, melee, mage, potion, food, karambwan, prayer, walk, wild.
 pub const HEADS: [usize; 9] = [4, 6, 3, 7, 2, 2, 5, 12, 7];
 pub const MASKS: usize = 48;
-/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the wild entry's 25, the privileged 21.
-pub const ROW: usize = 513;
+/// DuelMacro's row (self 316, opponent 61, events 7, fight 60, kit 23), the wild entry's 25, the build entry's 15, the privileged 21.
+pub const ROW: usize = 528;
 const MACRO: usize = 467;
 const COLS: usize = 25;
 pub const INFO: usize = 17;
@@ -612,7 +612,7 @@ impl Fight {
     /// Wild.arrays: side i's row (duel_macro's, the wild entry, the privileged block) and masks.
     pub fn wild_observe(&mut self, i: usize, step_ticks: i32, row: &mut [f32], mask: &mut [i8]) {
         self.observe(i, step_ticks, &mut row[..super::ROW]);
-        row.copy_within(super::PRIV_AT..super::ROW, MACRO + COLS); // the privileged block after the wild entry, duel_macro's venge and clicks entries left out
+        row.copy_within(super::BUILD_AT..super::ROW, MACRO + COLS); // the build entry and the privileged block after the wild entry, duel_macro's venge, clicks and gear left out
         let o = 1 - i;
         let g = self.wd();
         let (me, them) = (at(self, i), at(self, o));

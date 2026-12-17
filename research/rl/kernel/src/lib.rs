@@ -1315,6 +1315,14 @@ pub unsafe extern "C" fn rtd_loadout(kind: i32, k: *mut std::ffi::c_void, fight:
     1
 }
 
+/// The world's rune_saving dial for every game of kernel `k`: the share of its casts that use no runes.
+#[no_mangle]
+pub unsafe extern "C" fn rtd_rune_saving(kind: i32, k: *mut std::ffi::c_void, share: f64) {
+    for f in duel_fights(kind, k).iter_mut() {
+        f.cfg.rune_saving = share;
+    }
+}
+
 /// Every game of kernel `k` draws its seats' loadouts from a pool (duel::gear::Pool's text, NUL-terminated), from the next
 /// game on, each fight from a generator of its own (`seed`); a seat with a kit or loadout of its own keeps it. 0 when the
 /// text is no pool (nothing set), else 1.

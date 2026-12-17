@@ -113,6 +113,32 @@
    [10, "stats=99,99,99,99,1,99,1;sets=;items=;food=385x0;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=;skills=1,1,1,1,1,1,1,1,1,1,1,1,1,1"]
   ]
  },
+ "clan-wars-20": {
+  "5000000/3000": [
+   [8, "stats=1,1,1,50,1,43,94;sets=1381,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;pots=0,0,2,0,2,1;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests="],
+   [5, "stats=60,45,51,71,1,43,1;sets=4587,8850,3751,10551,1079,7462,4131,1725,6568/5698;items=;food=385x18;combo=3144x3;pots=1,1,1,0,2,1;boosts=14,15;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="],
+   [7, "stats=1,1,1,10,1,1,1;sets=;items=;food=385x28;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="]
+  ]
+ },
+ "clan-wars-10": {
+  "2500000/1500": [
+   [4, "stats=1,1,1,50,1,43,94;sets=1381,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;pots=0,0,2,0,2,1;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests="],
+   [2, "stats=60,45,51,61,1,43,1;sets=4587,8850,3751,10551,1079,7462,4131,1725,6568/5698;items=;food=385x18;combo=3144x3;pots=1,1,1,0,2,1;boosts=14,15;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="],
+   [4, "stats=1,1,1,10,1,1,1;sets=;items=;food=385x28;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="]
+  ]
+ },
+ "clan-wars-5": {
+  "1250000/750": [
+   [2, "stats=1,1,1,50,1,43,94;sets=1381,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;pots=0,0,2,0,2,1;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests="],
+   [1, "stats=60,45,51,71,1,43,1;sets=4587,8850,3751,10551,1079,7462,4131,1725,6568/5698;items=;food=385x18;combo=3144x3;pots=1,1,1,0,2,1;boosts=14,15;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="],
+   [2, "stats=1,1,1,10,1,1,1;sets=;items=;food=385x28;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="]
+  ]
+ },
+ "clan-wars-1": {
+  "250000/150": [
+   [1, "stats=1,1,1,51,1,1,94;sets=1381,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;pots=0,0,0,0,3,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests="]
+  ]
+ },
  "graardor": {
   "1000000/400": [
    [1, "stats=1,70,1,85,99,44,1;sets=9185,12934,10828,10499,1712,2503,2497,7462,6328;items=;food=385x17;combo=3144x3;pots=0,0,4,1,2,1;boosts=;eagle=0;mystic=0;smite=0;ammo=9242x200;runes=0;book=modern;quests="]

@@ -141,7 +141,8 @@ object Fog {
                 "house, ticks before a house takes it again / ${FogRules.HOUSE_COOLDOWN}, a house would take it now, where it stands from the Fist / 48, " +
                 "its distance from the Fist / 48, dx and dy to the nearest house's nearest barrier and to the nearest dispenser / 48"),
         Entry("events", listOf("damage_dealt", "damage_taken", "gained", "their_gained"),
-            "the step's damage dealt and taken / 50, charges this side and the opponent gathered / 28"))
+            "the step's damage dealt and taken / 50, charges this side and the opponent gathered / 28"),
+        Entry(BuildView.ENTRY, BuildView.COLUMNS, BuildView.DOC))
     val PRIVILEGED = Entry("privileged", listOf("hitpoints_exact", "opp_hitpoints_exact", "opp_dx", "opp_dy"),
         "for a critic only: both sides' hitpoints / 1000, where the opponent is (in a house too) / 48")
     val HEADS = linkedMapOf("attack" to 4, "melee" to 6, "mage" to 3, "prayer" to 5, "move" to 12, "fog" to 8)
@@ -194,10 +195,12 @@ object Fog {
         return minOf(if (e == 0) Int.MAX_VALUE else ne / e, if (c == 0) Int.MAX_VALUE else nc / c).coerceAtMost(999)
     }
 
+    /** Ice (k 0) or blood barrage (k 1) for [p] now, where it has the book, the level and the runes; else null. */
+    private fun payable(p: Player, k: Int) = (SpellBookManager.SpellBook.ANCIENT.getSpell(Duel.SPELLS[k]) as? core.game.node.entity.combat.spell.CombatSpell)
+        ?.takeIf { p.spellBookManager.spellBook == SpellBookManager.SpellBook.ANCIENT.interfaceId && p.skills.getLevel(Skills.MAGIC) >= it.level && casts(p, k) > 0 }
+
     private fun castable(p: Player, o: Player, k: Int): Boolean {
-        val spell = SpellBookManager.SpellBook.ANCIENT.getSpell(Duel.SPELLS[k]) ?: return false
-        return p.spellBookManager.spellBook == SpellBookManager.SpellBook.ANCIENT.interfaceId && p.skills.getLevel(Skills.MAGIC) >= spell.level &&
-            casts(p, k) > 0 && p.getAttribute("magic-delay", 0) <= GameWorld.ticks && p.getAttribute("magic:delay", -1) <= GameWorld.ticks &&
+        return payable(p, k) != null && p.getAttribute("magic-delay", 0) <= GameWorld.ticks && p.getAttribute("magic:delay", -1) <= GameWorld.ticks &&
             p.location.withinDistance(o.location, 10)
     }
 
@@ -334,7 +337,11 @@ object Fog {
             b(m.inHouse(p)), m.houseCooldown(p) / FogRules.HOUSE_COOLDOWN.toDouble(), b(play && hunted && houseOpen(m, p)),
             (p.location.x - FoG.FIST.x) / 48.0, (p.location.y - FoG.FIST.y) / 48.0, FoG.distance(p.location) / 48.0,
             (house.x - p.location.x) / 48.0, (house.y - p.location.y) / 48.0, (disp.x - p.location.x) / 48.0, (disp.y - p.location.y) / 48.0)
-        val obs = linkedMapOf("self" to self, "opponent" to opp, "game" to game, "events" to ev.toList())
+        val b = e.build!!
+        val spells = if (DuelMacro.styleSet(b, 1) == null) emptyList() else (0..1).map { payable(p, it) }
+        val styles = DuelMacro.styles(p, o.takeIf { seen }, b, spells.firstOrNull { it != null }?.let { it.getMaximumImpact(p, p, core.game.node.entity.combat.BattleState(p, p)) })
+        val obs = linkedMapOf("self" to self, "opponent" to opp, "game" to game, "events" to ev.toList(),
+            BuildView.ENTRY to BuildView.of(p, styles, spells.firstOrNull() != null, false))
         val priv = listOf(p.skills.lifepoints / 1000.0, o.skills.lifepoints / 1000.0, (o.location.x - p.location.x) / 48.0, (o.location.y - p.location.y) / 48.0)
         return linkedMapOf("obs" to obs, "mask" to masks(p, e), "privileged" to priv)
     }
@@ -342,7 +349,7 @@ object Fog {
     fun begin(e: Episodes.Episode, p: Player): Map<String, Any?> {
         val s = sides[e] ?: return waiting()
         s.mine = s.match.charges(p); s.theirs = s.match.charges(s.match.opponent(p)); s.since = GameWorld.ticks
-        return arrays(e, p, DoubleArray(OBS.last().n))
+        return arrays(e, p, DoubleArray(4)) // no step behind it: nothing dealt, taken or gathered
     }
 
     /** A step's result (game thread): the charges gathered on both sides, the match's end, the next observation. */

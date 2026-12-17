@@ -134,22 +134,23 @@ def test_a_checkpoint_of_it_loads_as_the_leagues_load_the_combat_network(tmp_pat
     assert a.shape == (2, len(heads)) and all((a[:, k] < h["n"]).all() for k, h in enumerate(c["actions"]["heads"]))
 
 
-@pytest.mark.parametrize("trained", ["before_fog_and_terrain", "on_the_union_unnamed", "on_the_union_named", "fog_run_unnamed", "before_clicks_named"])
+@pytest.mark.parametrize("trained", ["before_fog_and_terrain", "on_the_union_unnamed", "on_the_union_named", "fog_run_unnamed", "before_clicks_named", "before_builds_named"])
 def test_a_checkpoint_widens_by_name_into_a_union_with_fog_and_acts_as_it_did(trained):
-    from rs_rl.entity import CAP, LATE, NEWEST, Entity, pending
+    from rs_rl.entity import BUILD, BUILDS, CAP, LATE, NEWEST, Entity, pending
     from rs_rl.moe import build
     from rs_rl.unified import BOSS_TASK, DUEL_TASK, grown, spaces, to_flat
     # Given a net trained on another union, saved as such a run saved it: before R30 (no terrain, no tile head, no
     # names in its config), on the union before R30 (c)'s set head without names, on the union before R31's venge entry
     # and head with them, or an older fog run's (its fog columns before the terrain's, no names, no set head);
-    # each before R31 (no venge entry, no venge head); or named, with venge and without R33's clicks entry (the PvP champion's)
+    # each before R31 (no venge entry, no venge head); or named, with venge and without R33's clicks entry (the PvP champion's),
+    # or with every entry but the builds, the last
     full = load_contract()
     sp = spaces(full, DUEL_TASK, BOSS_TASK, "fog") if trained == "fog_run_unnamed" else spaces(full)
     v = NAMES.index("venge") + 1  # R21's Stealing Creation heads came after R31's venge head: every case here is from before them
-    old_heads = SIZES[:v - 3] if trained == "before_fog_and_terrain" else SIZES[:v - 1] if trained == "on_the_union_named" else SIZES[:v] if trained == "before_clicks_named" else SIZES[:v - 2]
+    old_heads = SIZES[:v - 3] if trained == "before_fog_and_terrain" else SIZES[:v - 1] if trained == "on_the_union_named" else SIZES[:v] if trained in ("before_clicks_named", "before_builds_named") else SIZES[:v - 2]
     nh = len(old_heads)
     shut = tuple(f"heads.mlps.{h}." for h in range(nh, len(SIZES)))
-    gone = LATE + NEWEST if trained == "before_fog_and_terrain" else NEWEST[1:] if trained == "before_clicks_named" else NEWEST
+    gone = (BUILD, BUILDS) + (LATE + NEWEST if trained == "before_fog_and_terrain" else NEWEST[1:] if trained == "before_clicks_named" else () if trained == "before_builds_named" else NEWEST)
     sp = {k: v | {"observation": [e for e in v["observation"] if e["name"] not in gone]} for k, v in sp.items()}
     old = Entity(sp, last=()) if trained == "fog_run_unnamed" else Entity(sp)
     a_old, a_new = sum(old_heads), sum(SIZES)
@@ -163,10 +164,10 @@ def test_a_checkpoint_widens_by_name_into_a_union_with_fog_and_acts_as_it_did(tr
             norm.mean.uniform_(-1, 1)
             norm.var.uniform_(0.5, 2)
     sd = {k: v for k, v in n_old.state_dict().items() if not (shut and k.startswith(shut))}
-    cfg = n_old.config | {"sizes": list(old_heads)} | ({"names": old.names() | {"heads": old.names()["heads"][:nh]}} if trained in ("on_the_union_named", "before_clicks_named") else {})
+    cfg = n_old.config | {"sizes": list(old_heads)} | ({"names": old.names() | {"heads": old.names()["heads"][:nh]}} if trained in ("on_the_union_named", "before_clicks_named", "before_builds_named") else {})
     # When it loads into a fog run's union (the union with Fist of Guthix's space after it)
     new = Entity(spaces(full, DUEL_TASK, BOSS_TASK, "fog"))
-    young = lambda cols: [c for c in cols if not c.startswith(tuple(f"{e}_" for e in NEWEST))]  # noqa: E731  R31's columns go after fog's
+    young = lambda cols: [c for c in cols if not c.startswith(tuple(f"{e}_" for e in (*NEWEST, BUILD)))]  # noqa: E731  R31's columns go after fog's
     assert all(young(new.cols[k])[:len(young(v))] == young(v) for k, v in Entity(spaces(full)).cols.items())
     big, big_cfg = grown({"net": sd, "config": cfg}, new)
     # (a run's own latest.pt saved so resumes on the grown union the same way: widened, its optimiser fresh)

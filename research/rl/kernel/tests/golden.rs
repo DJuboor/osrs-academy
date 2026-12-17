@@ -5,7 +5,7 @@
 //! to every tick).
 
 use rs_kernel::data::{data, DEF, HP, RNG};
-use rs_kernel::duel::{narrow_masks, Cfg, Fight, Fighter, Out, Slot, CLICKS_AT, CLICKS_COLS, GEAR_AT, GEAR_COLS, HEAD_AT, H_VENGE, MASKS, NARROW_MASKS, OLD_MASKS, ROW, VENGE_AT, VENGE_COLS};
+use rs_kernel::duel::{narrow_masks, Cfg, Fight, Fighter, Out, Slot, CLICKS_AT, CLICKS_COLS, GEAR_AT, HEAD_AT, H_VENGE, MASKS, NARROW_MASKS, OLD_MASKS, PRIV_AT, ROW, VENGE_AT, VENGE_COLS};
 use rs_kernel::formulas::chance;
 use rs_kernel::rng::JavaRandom;
 use rs_kernel::scripted::MECHANICS;
@@ -173,11 +173,11 @@ fn rolls(file: &str) {
 /// them (every file before R31's), whole when its run opened the head.
 /// R30 (d): without `wide` (tank, stack) its masks as they were before those options (legacy_masks).
 /// R33: without the clicks entry when it was recorded without a budget (every file before duel_clicks.txt).
-/// Without the gear entry when it was recorded without it (every file before duel_drawn.txt); without `arms`
+/// Without the gear and build entries when it was recorded without them (every file before duel_drawn.txt); without `arms`
 /// its masks as they were before the arms' options (narrow_masks), with it whole (an arms run's masks are written wide).
 fn held(row: &[f32], mask: &[i8], wide: bool, venge: bool, clicks: bool, gear: bool, arms: bool) -> (Vec<f32>, String) {
     let row = row.iter().enumerate().filter(|(c, _)| (venge || !(VENGE_AT..VENGE_AT + VENGE_COLS).contains(c)) && (clicks || !(CLICKS_AT..CLICKS_AT + CLICKS_COLS).contains(c))
-        && (gear || !(GEAR_AT..GEAR_AT + GEAR_COLS).contains(c))).map(|(_, &v)| v).collect();
+        && (gear || !(GEAR_AT..PRIV_AT).contains(c))).map(|(_, &v)| v).collect();
     let s = |m: &[i8]| m.iter().map(|m| m.to_string()).collect::<String>();
     if arms {
         return (row, s(&mask[..if venge { MASKS } else { HEAD_AT[H_VENGE] }]));

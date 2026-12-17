@@ -33,8 +33,46 @@ object BuildView {
     /** The levels in a loadout text's order. */
     private val LEVELS = listOf(Skills.ATTACK, Skills.DEFENCE, Skills.STRENGTH, Skills.HITPOINTS, Skills.RANGE, Skills.PRAYER, Skills.MAGIC)
 
+    internal fun levels(p: Player) = LEVELS.map { p.skills.getStaticLevel(it) / 99.0 }
+
     /** [styles]: melee, ranged and magic, each its hit chance and its max hit in hitpoints. */
     fun of(p: Player, styles: List<Pair<Double, Int>>, freeze: Boolean, heal: Boolean): List<Double> =
-        LEVELS.map { p.skills.getStaticLevel(it) / 99.0 } + styles.flatMap { (chance, max) -> listOf(chance, max / 99.0) } +
+        levels(p) + styles.flatMap { (chance, max) -> listOf(chance, max / 99.0) } +
             listOf(if (freeze) 1.0 else 0.0, if (heal) 1.0 else 0.0)
+}
+
+/**
+ * The `player_builds` entry of the games that list the other players in view (the Fight Pit, Castle Wars, Clan Wars, Stealing
+ * Creation), just before `build`: a short row for each slot of the task's own list, under its slot's name. One entry holds
+ * teammates and enemies: Castle Wars' and Stealing Creation's lists mix them, and the same slot holds one, then the other.
+ */
+object PlayerBuilds {
+    const val ENTRY = "player_builds"
+    /** An enemy's columns, and a teammate's: its levels behind the styles, what a task adds after them. */
+    val SHOWN = listOf("can_melee", "can_ranged", "can_magic")
+    val MATE = SHOWN + BuildView.COLUMNS.take(7).map { "level_$it" }
+
+    private const val ENEMY_DOC = "For an enemy, what a person sees: can_melee, can_ranged and can_magic are 1 for the style of the weapon in its hands and for each " +
+        "style a piece of armour on it attacks best in (robes: magic, dragonhide: ranged), so an enemy in robes holding a whip shows both"
+    private const val MATE_DOC = "For a teammate, what it can do: can_melee, can_ranged and can_magic are 1 for each style it has the gear to attack in (magic: and a spell it " +
+        "has the level and runes for), then its seven levels / 99, untouched by potions and drains (its hitpoints level is its most hitpoints)"
+
+    /** The entry for [list]'s slots, [columns] by name; [mates]: it may hold teammates; [more]: what its further columns say. */
+    internal fun entry(list: String, columns: List<String>, mates: Boolean, more: String = "") = Duel.Entry(ENTRY, columns.size, "what the players in the $list entry's slots " +
+        "can do, each slot's columns under the slot's name and in its order. $ENEMY_DOC. " + (if (mates) "$MATE_DOC. " else "") + more +
+        (if (mates) "A column told of the other kind of player alone is 0, as an empty slot's all are" else "An empty slot's are 0"), columns)
+
+    /** The styles what [o] wears shows: its weapon's, and each one a piece seen on it (no ring, no ammunition) attacks best in. */
+    fun shown(o: Player): List<Double> {
+        val on = Duel.style(o).toMutableList()
+        for (slot in 0 until 12) if (slot != 3) o.equipment[slot]?.let { item ->
+            val b = Duel.bonuses(item.id)
+            val a = listOf(maxOf(b[0], b[1], b[2]), b[4], b[3])
+            a.indices.firstOrNull { k -> a[k] > 0 && a.indices.all { it == k || a[it] < a[k] } }?.let { on[it] = 1.0 }
+        }
+        return on
+    }
+
+    /** A teammate's columns: the styles it [can] attack in, its levels. */
+    fun mate(o: Player, can: List<Boolean>): List<Double> = can.map { if (it) 1.0 else 0.0 } + BuildView.levels(o)
 }
