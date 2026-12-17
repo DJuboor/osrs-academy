@@ -143,10 +143,10 @@ object SpiritFarm {
         registerLogoutListener(player, LOGOUT) { p -> leave(p); p.location = SpiritRealm.REAL_FARM_ARRIVE }
         populate(player, farm)
         SpiritRealm.travel(player, farm.at(arrive)) {
+            GameWorld.Pulser.submit(FarmPulse(player, farm)) // once there: to it, a player still fading out has left the farm
             SpiritRealm.unlockMusic(player, "Troubled Spirit")
             then?.invoke(farm)
         }
-        GameWorld.Pulser.submit(FarmPulse(player, farm))
     }
 
     /** Out of the farm copy, to [dest] (with a fade) or nowhere (a death or logout moves the player itself). */
