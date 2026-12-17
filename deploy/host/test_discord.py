@@ -42,7 +42,7 @@ def api(monkeypatch):
     class Api:
         sent: list = []
         answers = {"GET /users/@me": {"id": "1"}, "GET /users/@me/guilds": [{"id": "9"}], "GET /guilds/9/roles": [{"id": "77", "name": "Update pings"}],
-                   "GET /guilds/9/channels": [{"id": "20", "name": "🔧│updates"}, {"id": "21", "name": "🏆│open-ladder"},
+                   "GET /guilds/9/channels": [{"id": "20", "name": "🔧│updates"}, {"id": "21", "name": "🏆│ladder"},
                        {"id": "30", "name": "🐛│bugs", "available_tags": [{"id": "5", "name": "Express"}, {"id": "6", "name": "Fixed"}, {"id": "7", "name": "Not a bug"}]},
                        {"id": "31", "name": "💡│feature-requests", "available_tags": []}]}
 
@@ -83,7 +83,7 @@ def test_the_first_run_posts_nothing_and_the_hours_best_upset_is_told_once():
     site = board([match(HAIKU, OPUS, HAIKU, 60), match(BOT, OPUS, BOT, 120), match(OPUS, HAIKU, OPUS, 30), old_upset])
     posts, state = ladder(site, state)
     (channel, body), = posts
-    assert channel == "open-ladder" and body["embeds"][0]["title"] == "Baseline beat Claude Opus 5.5 max"
+    assert channel == "ladder" and body["embeds"][0]["title"] == "Baseline beat Claude Opus 5.5 max"
     assert body["embeds"][0]["description"] == "Free-kit Duel Arena, 10M, main\nRated 1,000 against 1,880\n[Replay](https://x.org/map?replay=m&world=6)"
     assert ladder(site, state)[0] == []
 
@@ -139,7 +139,7 @@ def test_the_board_tells_new_models_tasks_and_leaders_and_a_cleared_one_tells_no
     posts, state = run(["jad", "corp"], [opus], None)
     assert posts == [] and run(["jad", "corp"], [opus], state)[0] == [] and run([], [], state) == ([], state)
     ((channel, body),), state = run(["jad", "corp", "fight-pit"], [opus, fable], state)
-    assert channel == "the-bench" and body["embeds"][0]["description"].splitlines() == [
+    assert channel == "bench" and body["embeds"][0]["description"].splitlines() == [
         "• New model: Claude Fable 5.2 max, mean 1,400", "• New task: Fight Pit. Claude Fable 5.2 max leads with 900",
         "• Claude Fable 5.2 max leads overall with 1,400. Before: Claude Opus 5.5 max", "• Claude Fable 5.2 max now leads Fight Caves (1,500)"]
 
@@ -165,7 +165,7 @@ def test_a_release_tells_its_mean_and_only_what_moved_past_the_intervals():
 
 
 def test_a_refused_post_is_dropped_and_one_discord_could_not_take_waits(api):
-    state, saves = {"outbox": [["open-ladder", {"n": 1}], ["updates", {"n": 2}]]}, []
+    state, saves = {"outbox": [["ladder", {"n": 1}], ["updates", {"n": 2}]]}, []
     api.answers["POST /channels/21/messages"] = HTTPError("", 400, "", {}, None)
     api.answers["POST /channels/20/messages"] = HTTPError("", 503, "", {}, None)
     with pytest.raises(HTTPError):

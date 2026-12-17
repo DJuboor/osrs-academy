@@ -289,9 +289,9 @@ crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>
 - **#updates**: `NOTES=$'Graves keep items through a restart\nBarrows puzzles stay open' just ship "<line>"` posts a bullet a
   line once the ship is done; `NOTES_PING=1` tells the Update pings role. Without `NOTES` nothing is posted, and a failure
   never fails the ship.
-- **The feed**, from the website's public APIs: #open-ladder has the hour's best upset (a win over a rating 500 higher, three
+- **The feed**, from the website's public APIs: #ladder has the hour's best upset (a win over a rating 500 higher, three
   a day at most), a version's first time on top of a ladder and a finished Duel Tournament, six posts a day in all;
-  #the-bench has new models, tasks and leaders; #rl-lab has releases. The first run records where things stand and posts nothing.
+  #bench has new models, tasks and leaders; #lab has releases. The first run records where things stand and posts nothing.
 - **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
   Bench's bots), and a match with anyone else on a side is left out.
 - **The bugs and feature-requests forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,

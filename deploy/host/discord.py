@@ -3,9 +3,9 @@
 
     update [--ping]      the notes on stdin, a line a bullet, as one post in #updates (--ping: the Update pings role told);
                          no notes, no post. `NOTES=... just ship` runs it when the ship is done
-    feed                 what is new on the site since the last run: in #open-ladder an upset, a new version's first
-                         time on top of a ladder, a finished Duel Tournament; in #the-bench the board's new models, tasks and leaders; in
-                         #rl-lab a release. The first run posts nothing: it records where things stand
+    feed                 what is new on the site since the last run: in #ladder an upset, a new version's first
+                         time on top of a ladder, a finished Duel Tournament; in #bench the board's new models, tasks and leaders; in
+                         #lab a release. The first run posts nothing: it records where things stand
     collect              each new post in the bugs and feature-requests forums as a report in the outbox
                          <data_dir>/discord/data/reports/, which reports.sh moves to the bucket beside the worlds'
                          (`just bugs inbox`, world "discord"). The bot's own threads are no reports
@@ -40,7 +40,7 @@ from urllib.error import HTTPError
 
 UPSET = 500         # how much higher the loser is rated: about one win in eighteen by the ratings
 SETTLED = 60        # a rating's deviation at most: a new version starts far above it
-UPSETS_A_DAY, LADDER_A_DAY = 3, 6  # posts in #open-ladder
+UPSETS_A_DAY, LADDER_A_DAY = 3, 6  # posts in #ladder
 KEPT = 500          # ids the state file keeps of a kind
 IMAGES, IMAGE_MAX = 4, 4 << 20     # a report's
 REPORTS_A_RUN, REPORTS_A_DAY = 10, 100
@@ -160,7 +160,7 @@ def ladder(get, old: dict | None, now: float, site: str) -> tuple[list, dict]:
     def post(title: str, lines: list[str], upset: bool = False) -> None:
         day = new["day"]
         if day[2] < LADDER_A_DAY and (not upset or day[1] < UPSETS_A_DAY):
-            posts.append(["open-ladder", embed(title, lines, f"{site}/bench#ladder")])
+            posts.append(["ladder", embed(title, lines, f"{site}/bench#ladder")])
             new["day"] = [today, day[1] + upset, day[2] + 1]
 
     # the best upset an hour, told once its hour is over
@@ -250,7 +250,7 @@ def bench(get, old: dict | None, now: float, site: str) -> tuple[list, dict]:
         if old["leaders"].get(t, n) != n:
             moved.setdefault(n, []).append(f"{task(t)} ({num(rows[n]['tasks'][t]['rating'])})")
     lines += [f"• {n} now leads {said(ts)}" for n, ts in moved.items()]
-    return [["the-bench", embed("Bench results", lines, f"{site}/bench")]] if lines else [], new
+    return [["bench", embed("Bench results", lines, f"{site}/bench")]] if lines else [], new
 
 
 def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict | None]:
@@ -276,7 +276,7 @@ def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict |
     # what moved: the tasks whose 95% intervals are apart
     part = lambda ts: ", ".join(f"{task(t)} {num(p[t]['value'])} to {num(s[t]['value'])}" for t in ts[:6])
     up, down = [t for t in both if s[t]["low"] > p[t]["high"]], [t for t in both if s[t]["high"] < p[t]["low"]]
-    post = ["rl-lab", embed(f"RL v{versions[n]}", [
+    post = ["lab", embed(f"RL v{versions[n]}", [
         *([f"Bench mean {num(mean(s))}" + (f", v{versions[before]} had {num(mean(p))}" if p else "")] if s else []),
         *([f"Up: {part(up)}"] if up else []), *([f"Down: {part(down)}"] if down else []),
         f"[Model card]({site}/research/view/models/{n}.md)"], f"{site}/rl")]
