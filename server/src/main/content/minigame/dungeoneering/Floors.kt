@@ -103,8 +103,8 @@ object Floors {
      * The end screen's sum (the 2011 "WINterface" page, the 2010 experience guide): base XP is the average of the floor's
      * and the prestige's (none for a floor done since the last reset), times 1 plus the modifiers added together: bonus
      * rooms up to 13% for opening them all, level mod up to 10% (full at three quarters of the monsters in opened rooms
-     * killed: "the full 10% can be obtained without killing all"), difficulty 8% off a party member short of the set
-     * size (ours), complexity's penalty, and 12% a death ("about 12%"). Never below nothing. A floor left early pays a
+     * killed: "the full 10% can be obtained without killing all"), difficulty 7% off a party member short of the set
+     * size (RuneHQ's guide, 2012-02), complexity's penalty, and 12% a death ("about 12%"). Never below nothing. A floor left early pays a
      * half of its base for the rooms opened, none under half of them (Rooms page, 2010-07).
      */
     fun xp(r: FloorResult): Int = breakdown(r).xp
@@ -115,7 +115,7 @@ object Floors {
         val prestige = floorXp(if (r.repeat) 0 else r.prestige, r.size, r.opened)
         val base = (floor + prestige) / 2
         val bonus = 0.13 * r.bonusOpened; val level = 0.10 * minOf(1.0, r.killed / 0.75)
-        val difficulty = -0.08 * (r.partySize - r.difficulty).coerceAtLeast(0); val complexity = -(1 - complexityKept(r.complexity))
+        val difficulty = -0.07 * (r.partySize - r.difficulty).coerceAtLeast(0); val complexity = -(1 - complexityKept(r.complexity))
         val deaths = -0.12 * r.deaths; val guide = if (r.guide) -0.05 else 0.0
         val xp = if (!r.finished) (if (r.opened < 0.5) 0 else (base / 2).toInt())
             else (base * (1 + bonus + level + difficulty + complexity + guide + deaths)).coerceAtLeast(0.0).toInt()

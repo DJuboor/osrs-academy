@@ -109,7 +109,7 @@ class DungeonFloorsTest {
         val x = Floors.breakdown(FloorResult(10, 12, false, DungeonSize.MEDIUM, 4, 2, 3, 1.0, 0.5, 0.6, 1, true))
         assertEquals(x.base.toDouble(), (x.floor + x.prestige) / 2.0, 1.0) // base: floor and prestige averaged
         assertEquals(0.065, x.bonusRooms, 1e-9); assertEquals(0.08, x.levelMod, 1e-9) // half the bonus rooms; 0.6 of 0.75 killed
-        assertEquals(-0.08, x.difficulty, 1e-9); assertEquals(-0.12, x.deaths, 1e-9) // one short of the party; one death
+        assertEquals(-0.07, x.difficulty, 1e-9); assertEquals(-0.12, x.deaths, 1e-9) // one short of the party; one death
         assertEquals((x.base * x.modifier).toInt().toDouble(), x.xp.toDouble(), x.base * 0.001 + 1)
         assertEquals(x.xp / 10, x.tokens)
     }

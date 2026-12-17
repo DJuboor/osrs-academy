@@ -240,4 +240,8 @@ class DungeonPlayTest {
                 TestUtils.advanceTicks(15, false); assertTrue(inInventory(p, i.id), "${i.name} taken from its table") }
         }
     }
+
+    /** RuneHQ's guide, 15 February 2012: two in a dungeon made for one "will suffer an experience penalty of 7%". */
+    @Test fun a_dungeon_made_for_fewer_costs_seven_percent() =
+        assertEquals(-0.07, Floors.breakdown(FloorResult(5, 0, false, DungeonSize.SMALL, 6, 1, 2, 1.0, 1.0, 1.0, 0, true)).difficulty, 1e-9)
 }
