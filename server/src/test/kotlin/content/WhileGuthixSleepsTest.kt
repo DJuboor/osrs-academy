@@ -44,6 +44,14 @@ class WhileGuthixSleepsTest {
         TestUtils.advanceTicks(4, false)
     }
 
+    /** Whoever the quest has something to say through stands somewhere in the world under that id (Juna is scenery). */
+    @Test
+    fun the_people_the_quest_needs_are_spawned() {
+        val spawned = Regex("\"npc_id\": *\"(\\d+)\"").findAll(java.io.File("data/configs/npc_spawns.json").readText()).map { it.groupValues[1].toInt() }.toSet()
+        val needed = with(W) { listOf(RADIMUS, HUNTING_EXPERT, BARMAN, BETTY, TURAEL, MAZCHNA, DURADEL, GHOMMAL, HARRALLAK, SLOANE, HAZELMERE, SIR_TIFFY) }
+        assertEquals(emptyList<Int>(), needed.filter { it !in spawned })
+    }
+
     /** Cyrisus joins by NPC Contact alone: the spell's window lists him while he is being recruited, Dream Mentor long done. */
     @Test
     fun cyrisus_answers_npc_contact_while_he_is_recruited() {
@@ -366,9 +374,16 @@ class WhileGuthixSleepsTest {
             WgsCastle.sketch(p)
             ask(W.IDRIA_CASTLE) { Q.stage(p) == Q.RECRUIT_TWO }
             for (who in listOf("ghommal", "harrallak", "sloane")) Q.setFlag(p, "recruit-$who")
-            ask(W.AKRISAE) { Q.stage(p) == Q.BRIEFING }
-            ask(W.AKRISAE) { Q.stage(p) == Q.CHARGE_TILE }
+            val stood = p.location
+            ask(W.AKRISAE, 2) // "No." to his teleport
+            TestUtils.advanceTicks(8, false)
+            assertEquals(Q.CHARGE_TILE, Q.stage(p), "the one talk is enough")
+            assertEquals(stood, p.location)
+            stage(p, Q.BRIEFING)
+            ask(W.AKRISAE)
+            TestUtils.advanceTicks(8, false)
             assertEquals(Q.CHARGE_TILE, Q.stage(p))
+            assertEquals(Location.create(3016, 3513, 0), p.location)
             for ((from, to) in listOf(Q.SUROK_CAUGHT to Q.SQUALL_DISGUISE, Q.AFTER_TEMPLE to Q.FIND_ENTRANCE)) {
                 stage(p, from)
                 var heard = 0

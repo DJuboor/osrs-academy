@@ -332,12 +332,18 @@ object WgsTalk : WgsHooks {
         }
     }
 
+    /** The heroes gathered and Hazelmere's coming: one talk, after which the player is off to the fortress, by Akrisae's teleport or on foot. */
+    private const val ASSEMBLED = "$R2/Talking to the Akrisae after all the heroes are assembled"
+
     override fun chosen(player: Player, key: String, label: String): (() -> Unit)? = when {
         key == "RS:Something Fishy" && label == "Accept Quest" -> {
             { player.questRepository.getQuest(Quests.WHILE_GUTHIX_SLEEPS).start(player); play(player, key, W.RADIMUS, from = "Accept Quest") }
         }
         key == "RS:Something Fishy" && label.startsWith("Yes, I'm interested") -> {
             { openDialogue(player, WgsDialogue(key, this, from = "Accept Quest"), NPC(W.RADIMUS)); player.questRepository.getQuest(Quests.WHILE_GUTHIX_SLEEPS).start(player) }
+        }
+        key == ASSEMBLED && label == "Yes." -> {
+            { Q.setStage(player, Q.CHARGE_TILE); teleport(player, Location.create(3016, 3513, 0), core.game.node.entity.player.link.TeleportManager.TeleportType.NORMAL) }
         }
         else -> null
     }
@@ -425,12 +431,8 @@ object WgsTalk : WgsHooks {
             }
             key.endsWith("again after sketching the suspect") -> {}
             key == "$R2/Talking to the group after talking to the spy" -> { removeItem(player, W.SKETCH); Q.setStage(player, Q.RECRUIT_TWO) }
-            key == "$R2/Talking to the Akrisae after all the heroes are assembled" && s == Q.RECRUIT_TWO -> Q.setStage(player, Q.BRIEFING)
             key == "$R2/Talking to Hazelmere" -> Q.setStage(player, Q.CHARGE_TILE)
-            key == "$R2/Talking to the Akrisae after all the heroes are assembled" && s == Q.BRIEFING -> {
-                if (Q.flag(player, "bkf-teleport") == 0) { Q.setFlag(player, "bkf-teleport"); teleport(player, Location.create(3016, 3513, 0), core.game.node.entity.player.link.TeleportManager.TeleportType.NORMAL) }
-                Q.setStage(player, Q.CHARGE_TILE)
-            }
+            key == ASSEMBLED && (s == Q.RECRUIT_TWO || s == Q.BRIEFING) -> Q.setStage(player, Q.CHARGE_TILE)
             key == "$SQ/Talking to Silif after unlocking his cell" -> Q.setFlag(player, "silif-first")
             key == "$SQ/Talking to Silif after he has been restored and fed" -> if (hasElite(player)) armour(player)
             key == "$SQ/Talking to Silif after he returns to his cell" -> WgsSilif.lead(player)

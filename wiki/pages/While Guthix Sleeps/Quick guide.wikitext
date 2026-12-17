@@ -3101,7 +3101,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "recruited2",
-      "text": "Tell Akrisae that the three are coming.",
+      "text": "Tell Akrisae that the three are coming. He offers one teleport to Ice Mountain, beside the Black Knights' Fortress: take it.",
       "when": {
         "stage": 26
       },
@@ -3116,8 +3116,11 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Talk-to"
       },
       "expect": {
-        "stage": 27
-      }
+        "stage": 28
+      },
+      "dialogue": [
+        "Yes."
+      ]
     },
     {
       "id": "hazelmere",
@@ -3137,6 +3140,118 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 28
+      },
+      "dialogue": [
+        "Yes."
+      ]
+    },
+    {
+      "id": "fortress-kit",
+      "text": "There is no bank from the fortress to the end of its catacombs, so pack now: the bronze med helm and iron chainbody, the black armour, an unpowered orb, runes to charge it (30 water, 3 cosmic), to fight the Dark Squall (200 fire, 150 air, 40 death) and to teleport out, your weapon and some food. Leave six spaces.",
+      "when": {
+        "stage": 28,
+        "not": {
+          "any": [
+            {
+              "area": [
+                3008,
+                3515,
+                3030,
+                3521,
+                0
+              ]
+            },
+            {
+              "area": [
+                1856,
+                4224,
+                1919,
+                4287,
+                0
+              ]
+            },
+            {
+              "has": [
+                {
+                  "item": "Unpowered orb",
+                  "id": 567
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "action": {
+        "bank": "withdraw"
+      },
+      "items": [
+        {
+          "item": "Bronze med helm",
+          "id": 1139
+        },
+        {
+          "item": "Iron chainbody",
+          "id": 1101
+        },
+        {
+          "item": "Black full helm",
+          "id": 1165
+        },
+        {
+          "item": "Black platebody",
+          "id": 1125
+        },
+        {
+          "item": "Black platelegs",
+          "id": 1077
+        },
+        {
+          "item": "Unpowered orb",
+          "id": 567
+        },
+        {
+          "item": "Water rune",
+          "id": 555,
+          "count": 31
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564,
+          "count": 3
+        },
+        {
+          "item": "Fire rune",
+          "id": 554,
+          "count": 200
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 153
+        },
+        {
+          "item": "Death rune",
+          "id": 560,
+          "count": 40
+        },
+        {
+          "item": "Law rune",
+          "id": 563,
+          "count": 1
+        },
+        {
+          "item": "Lobster",
+          "id": 379,
+          "count": 2
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Unpowered orb",
+            "id": 567
+          }
+        ]
       }
     },
     {
@@ -6229,17 +6344,17 @@ The steps follow the player's actual state: each applies when its condition hold
         {
           "item": "Fire rune",
           "id": 554,
-          "count": 200
+          "count": 5
         },
         {
           "item": "Air rune",
           "id": 556,
-          "count": 150
+          "count": 4
         },
         {
           "item": "Death rune",
           "id": 560,
-          "count": 40
+          "count": 1
         }
       ],
       "fight": {
@@ -8622,6 +8737,7 @@ The steps follow the player's actual state: each applies when its condition hold
     "recruit-sloane",
     "recruited2",
     "hazelmere",
+    "fortress-kit",
     "fortress",
     "secret-wall",
     "fortress-ladder",
