@@ -3691,7 +3691,6 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "target": {
-        "npc": "npc/druid-spirit",
         "name": "Druid spirit",
         "x": 2527,
         "y": 5775,
@@ -3755,7 +3754,6 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "target": {
-        "npc": "npc/druid-spirit",
         "name": "Druid spirit",
         "x": 2532,
         "y": 5781,
@@ -3819,7 +3817,6 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "target": {
-        "npc": "npc/druid-spirit",
         "name": "Druid spirit",
         "x": 2545,
         "y": 5775,
@@ -3883,7 +3880,6 @@ The steps follow the player's actual state: each applies when its condition hold
         }
       ],
       "target": {
-        "npc": "npc/druid-spirit",
         "name": "Druid spirit",
         "x": 2547,
         "y": 5781,
