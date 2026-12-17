@@ -79,3 +79,25 @@ def test_stealing_creations_record_names_its_seats_and_familiar_places_and_stays
     # and ends there: the game's end sends the seats to the camp, which is the map's tile, not the arena's
     end, before = rec["frames"][-1]["a"], rec["frames"][-2]["a"]
     assert all(end[i][:3] == before[i][:3] for i in range(rec["seats"]))
+
+
+@pytest.mark.parametrize("task", ["wilderness", "bounty-hunter", "clan-wars"])
+def test_a_mage_casts_past_its_runes_where_the_dial_saves_them(task):
+    # Given sides of mages alike, each with the barrages' 120 death runes: 30 casts if every one paid
+    mage = ("stats=50,70,1,99,1,70,94;sets=4675,1712,4712,4714,4708,7462,2414,6889;items=;food=385x15;combo=3144x3;pots=0,0,2,0,3,1;"
+            "boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=")
+    team = [mage] * g.ARENAS[task].team
+
+    class Mages(g.Local):
+        def team(self, gold, levels, seats):
+            return team
+    gold, levels = 100_000_000, 20_000
+    sides = [Mages(n, load_bot(BENCH / task / "tests" / "panel" / "baseline.py"), Schema(task)) for n in ("a", "b")]
+    rec = tape.graded(task, *sides, {"task": task, "master": 11, "brackets": [[gold, levels]]})
+    # Then one of them casts more than that, as a world that saves nine runes in ten lets it
+    casts = {}
+    for f in rec["frames"]:
+        for e in f.get("e", []):
+            if e[0] == "s" and e[3] == 2:
+                casts[e[1]] = casts.get(e[1], 0) + 1
+    assert max(casts.values()) > 30, casts

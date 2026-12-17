@@ -65,6 +65,7 @@ from .record import elo, elo_ci
 log = logging.getLogger("rs_rl.grade")
 ATTACK_SPEED = 2.0
 DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "arms": True}  # a duel seat's options (env_seat opens the arms)
+GAME_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": DUEL_ARGS["rune_saving"]}  # a PvP minigame's, as Express's dials have them
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
 RESPAWN = 2.0  # Express's respawn dial: a trip's boss stands again in half his delay
 SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "one_trip": True, "respawn": RESPAWN}  # a boss trip from the bank, the hour's first
@@ -548,13 +549,13 @@ ARENAS: dict[str, Arena] = {
     **{t: Arena("score", 1, 0, None) for t in trading.TASKS},  # the trading tasks: a market a seed (rs_rl.trading)
     "duel-kits": Arena("match", 2, DUEL_TICKS, _duel),
     "duel-byok": Arena("match", 2, DUEL_TICKS, _duel),
-    "bounty-hunter": Arena("match", 2, 1000, _kernel("KernelBountyEnv", reset_args={"attack_speed": ATTACK_SPEED})),
-    "wilderness": Arena("match", 2, 1000, _kernel("KernelWildEnv", reset_args={"attack_speed": ATTACK_SPEED})),
-    "fist-of-guthix": Arena("match", 2, 2040, _kernel("KernelFogEnv", reset_args={"attack_speed": ATTACK_SPEED})),
-    "castle-wars": Arena("match", CW_SEATS, CW_TICKS, _kernel("KernelCastleWarsEnv", seats=CW_SEATS, reset_args={"attack_speed": ATTACK_SPEED, "game_ticks": CW_TICKS})),
-    "stealing-creation": Arena("match", SC_SEATS, SC_TICKS, _kernel("KernelStealingCreationEnv", seats=SC_SEATS, ticks=SC_TICKS, reset_args={"attack_speed": ATTACK_SPEED})),
-    "clan-wars": Arena("match", CL_SEATS, CL_TICKS, _kernel("KernelClanWarsEnv", seats=CL_SEATS, reset_args={"attack_speed": ATTACK_SPEED})),
-    "fight-pit": Arena("round", PIT_SEATS, 400, _kernel("KernelPitEnv", seats=PIT_SEATS, reset_args={"attack_speed": ATTACK_SPEED})),
+    "bounty-hunter": Arena("match", 2, 1000, _kernel("KernelBountyEnv", reset_args=GAME_ARGS)),
+    "wilderness": Arena("match", 2, 1000, _kernel("KernelWildEnv", reset_args=GAME_ARGS)),
+    "fist-of-guthix": Arena("match", 2, 2040, _kernel("KernelFogEnv", reset_args=GAME_ARGS)),
+    "castle-wars": Arena("match", CW_SEATS, CW_TICKS, _kernel("KernelCastleWarsEnv", seats=CW_SEATS, reset_args={**GAME_ARGS, "game_ticks": CW_TICKS})),
+    "stealing-creation": Arena("match", SC_SEATS, SC_TICKS, _kernel("KernelStealingCreationEnv", seats=SC_SEATS, ticks=SC_TICKS, reset_args=GAME_ARGS)),
+    "clan-wars": Arena("match", CL_SEATS, CL_TICKS, _kernel("KernelClanWarsEnv", seats=CL_SEATS, reset_args=GAME_ARGS)),
+    "fight-pit": Arena("round", PIT_SEATS, 400, _kernel("KernelPitEnv", seats=PIT_SEATS, reset_args=GAME_ARGS)),
     "jad": Arena("score", 1, CAVE_TICKS, _solo("KernelCavesEnv", "caves", {**JAD_ARGS, "wave": 1})),
     "zuk": Arena("score", 1, INFERNO_TICKS, _solo("KernelZukEnv", "inferno", {**JAD_ARGS, "wave": 1})),
     "graardor": Arena("score", 1, TRIP_TICKS, _solo("KernelSeatEnv", "boss_seat_hour", {**SEAT_ARGS, "general": "graardor"})),
