@@ -5,11 +5,13 @@ import shutil
 import pytest
 
 from rs_rl import byok
+from rs_rl.botview import load_bot
 from rs_rl.kernel import CRATE
 
 built = (CRATE / "target" / "release").exists() or shutil.which("cargo") is not None
 kernel = pytest.mark.skipif(not built, reason="rl/kernel is not built and cargo is not on the path")
 
+BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench" / "duel-byok" / "tests" / "panel"
 TEXT = ("stats=75,1,99,90,1,52,1;sets=4151,1725,6568/1215;items=;food=385x19;combo=3144x4;pots=1,1,2,0,0,0;boosts=14,15;"
         "eagle=0;mystic=0;smite=1;ammo=0x0;runes=0;book=modern;quests=")
 
@@ -41,6 +43,36 @@ def test_every_bracket_has_an_anchor_kit_within_it(budget, build):
     text, worth = byok.anchor(budget, build)
     assert byok.seal(text, budget, build) == (text, worth)
     assert byok.BUDGETS[budget] is None or worth <= byok.BUDGETS[budget]
+
+
+def test_a_budget_in_coins_buys_what_the_exchange_lists_and_the_kit_table_wears():
+    # Given the whip kit with a fire cape, and with a class 5 dagger (flagged tradeable, on no exchange, 90 coins by alchemy)
+    k = {**byok.parse(TEXT), "sets": [[4151, 1725, 6570], [5698]]}
+    dagger = {**k, "sets": [[14305, 1725, 6570]]}
+    assert not byok.items()[14305]["listed"] and byok.price(14305) < 100
+    for budget in ("1m", "10m"):
+        # Then a budget takes the cape, the kit table's own, and refuses the dagger by name, however cheap
+        assert byok.budgeted(6570) and byok.check(byok.in_bracket({**k, "sets": [[4587, 1725, 6570]]}, "main"), byok.BUDGETS[budget])
+        with pytest.raises(byok.KitError, match=r"Dagger \(class 5\) \(14305\) is not on the Grand Exchange's list"):
+            byok.check(byok.in_bracket(dagger, "main"), byok.BUDGETS[budget])
+    # And unlimited takes any equippable item
+    assert byok.seal(byok.text(dagger), "unlimited", "main") is not None
+
+
+@kernel
+def test_the_untradeables_a_budget_takes_are_the_kit_tables_own():
+    worn = {i for n in byok.TABLE for d in (False, True) for i in byok.gear(byok.parse(byok.kit_text(n, d)))}
+    assert byok.UNTRADEABLES == {i for i in worn if not byok.items()[i]["listed"]}
+
+
+@kernel
+@pytest.mark.parametrize("bot", ["baseline", "starter", "sparring", "lagged", "rando", "donut"])
+def test_each_panel_member_fights_in_a_kit_its_bracket_takes(bot):
+    cls = load_bot(BENCH / f"{bot}.py")
+    for budget, coins in byok.BUDGETS.items():
+        for build in byok.BUILDS:
+            kit = cls().kit(build, coins) if hasattr(cls, "kit") else None
+            assert kit is None or byok.seal(kit, budget, build) is not None, (bot, budget, build)
 
 
 @kernel
