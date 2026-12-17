@@ -7,6 +7,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.link.IronmanMode
 import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.system.task.Pulse
@@ -188,8 +189,16 @@ class GraveController : PersistWorld, TickListener, InteractionListener, Command
 
     companion object {
         val activeGraves = HashMap<Int, Grave>()
+        /** Each owner's last grave that fell and what it left on the ground, so a restart keeps those items (academy). */
+        val fallen = HashMap<Int, Pair<Grave, List<GroundItem>>>()
         var childCounter = 0
         val ATTR_GTYPE = "/save:gravetype"
+
+        /** Those of [items] still on the ground: one picked up or decayed is out of the ground items' list, its only mark. */
+        internal fun lying(items: List<GroundItem>): List<GroundItem> {
+            val ground = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<GroundItem, Boolean>()).apply { addAll(GroundItemManager.getItems()) }
+            return items.filter { it in ground }
+        }
 
         @JvmStatic fun produceGrave(type: GraveType): Grave {
             val g = Grave()
@@ -265,7 +274,7 @@ class GraveController : PersistWorld, TickListener, InteractionListener, Command
          * boss instance's graveyard that ends moves its graves out (content.minigame.riseofthesix).
          */
         @JvmStatic fun move(grave: Grave, to: Location): Grave {
-            val items = grave.getItems().filter { !it.isRemoved }.map { Item(it.id, it.amount, it.charge) }
+            val items = grave.left().map { Item(it.id, it.amount, it.charge) }
             for (gi in grave.getItems()) GroundItemManager.destroy(gi)
             grave.clear()
             val moved = produceGrave(grave.type)
@@ -282,15 +291,18 @@ class GraveController : PersistWorld, TickListener, InteractionListener, Command
         fun serializeToServerStore() {
             val archive = ServerStore.getArchive("active-graves")
             archive.clear()
-            for ((uid,grave) in activeGraves) {
+            // academy: a fallen grave's items still on the ground are kept as a grave with the time they have left
+            val left = fallen.filterKeys { it !in activeGraves }.mapValues { (_, f) -> f.first to lying(f.second) }
+            for ((uid, kept) in activeGraves.mapValues { (_, g) -> g to g.left() } + left.filterValues { it.second.isNotEmpty() }) {
+                val (grave, lost) = kept
                 val g = JSONObject()
-                g["ticksRemaining"] = grave.ticksRemaining
+                g["ticksRemaining"] = if (uid in activeGraves) grave.ticksRemaining else lost.maxOf { it.decayTime } - GameWorld.ticks
                 g["ticksSinceDeath"] = grave.ticksSinceDeath
                 g["location"] = content.boss.graveSaved(grave.location).toString() // an instance's graveyard does not outlive a restart
                 g["type"] = grave.type.ordinal
                 g["username"] = grave.ownerUsername
                 val items = JSONArray()
-                for (item in grave.getItems()) {
+                for (item in lost) {
                     val i = JSONObject()
                     i["id"] = item.id
                     i["amount"] = item.amount

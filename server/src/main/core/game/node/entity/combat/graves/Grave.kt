@@ -139,7 +139,7 @@ class Grave : AbstractNPC {
 
     /** The grave falls; its items stay on the ground (academy): the owner's alone for two minutes, then anyone's for one. */
     fun collapse() {
-        for (item in items) {
+        GraveController.fallen[ownerUid] = this to left().map { item ->
             GroundItemManager.destroy(item)
             GroundItemManager.create(Item(item.id, item.amount, item.charge), location, ownerUid, GameWorld.ticks + Scaling.waits(300))
         }
@@ -153,16 +153,16 @@ class Grave : AbstractNPC {
 
     fun demolish() {
         val owner = Repository.uid_map[ownerUid] ?: return
-        for (item in items) {
-            if (!item.isRemoved)
-                item.decayTime = secondsToTicks(45)
-        }
+        for (item in left()) item.decayTime = secondsToTicks(45)
         clear()
         sendMessage(owner, "It looks like it'll last another ${getFormattedTimeRemaining()}.")
         sendMessage(owner, "You demolish it anyway.")
         GraveController.activeGraves.remove(ownerUid)
         clearHintIcon(owner)
     }
+
+    /** What it still holds (academy): an item its owner took is off the ground, and never given again. */
+    fun left(): List<GroundItem> = GraveController.lying(items)
 
     fun getItems() : Array<GroundItem> {
         return this.items.toTypedArray()

@@ -6,6 +6,7 @@ import core.api.setAttribute
 import core.game.global.action.DropListener
 import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.link.IronmanMode
+import core.game.node.item.GroundItemManager
 import core.game.world.map.Location
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -18,7 +19,7 @@ class DeathTests {
     init {
         //explicitly register the GraveController as a tick listener because tests don't run reflection
         TestUtils.preTestSetup() // need cache parsed to properly evaluate item values
-        GameWorld.tickListeners.add(GraveController())
+        if (GameWorld.tickListeners.none { it is GraveController }) GameWorld.tickListeners.add(GraveController()) // one for every test: two ran the clock twice as fast
     }
     //Grave requirements source: https://runescape.wiki/w/Gravestone?oldid=854455
 
@@ -153,6 +154,43 @@ class DeathTests {
         Assertions.assertEquals(true, newGrave?.isActive)
     }
 
+    /** What its owner took from a standing grave is gone from it: neither its fall nor a restart gives it again. */
+    @Test fun anItemTakenFromAGraveIsNeverGivenTwice() {
+        TestUtils.getMockPlayer("gravetaken").use { p ->
+            fun lying() = GroundItemManager.getItems().filter { it.droppedBy(p) }.map { it.id }
+            val at = Location.create(3222, 3218, 0)
+            p.location = at
+            val grave = GraveController.produceGrave(GraveType.MEM_PLAQUE)
+            grave.initialize(p, at, arrayOf(Items.BRONZE_2H_SWORD_1307.asItem(), Items.BRONZE_AXE_1351.asItem()))
+            Assertions.assertTrue(core.game.global.action.PickupHandler.take(p, GroundItemManager.get(Items.BRONZE_AXE_1351, at, p)))
+            Assertions.assertEquals(1, p.inventory.getAmount(Items.BRONZE_AXE_1351))
+            GraveController.serializeToServerStore()
+            val kept = core.ServerStore.getArchive("active-graves")["${p.details.uid}"]
+            Assertions.assertFalse(kept.toString().contains("\"id\":1351"), "the store: $kept")
+            grave.collapse()
+            Assertions.assertEquals(listOf(Items.BRONZE_2H_SWORD_1307), lying())
+            GroundItemManager.getItems().filter { it.droppedBy(p) }.forEach { GroundItemManager.destroy(it) }
+        }
+    }
+
+    /** What a fallen grave left on the ground rides a restart too: it stands again with the time they had left. */
+    @Test fun aFallenGravesItemsStandAgainAfterARestart() {
+        TestUtils.getMockPlayer("gravefallen").use { p ->
+            val grave = GraveController.produceGrave(GraveType.MEM_PLAQUE)
+            grave.initialize(p, Location.create(3222, 3218, 0), arrayOf(Items.BRONZE_2H_SWORD_1307.asItem(), Items.BRONZE_AXE_1351.asItem()))
+            grave.collapse()
+            val (taken, left) = GroundItemManager.getItems().filter { it.droppedBy(p) }.partition { it.id == Items.BRONZE_AXE_1351 }
+            GroundItemManager.destroy(taken.single()) // one was picked up before the stop
+            GraveController.serializeToServerStore()
+            GroundItemManager.destroy(left.single()); GraveController.fallen.clear() // the world stopped
+            GraveController.deserializeFromServerStore()
+            val again = GraveController.activeGraves[p.details.uid]
+            Assertions.assertEquals(listOf(Items.BRONZE_2H_SWORD_1307), again?.getItems()?.map { it.id })
+            Assertions.assertEquals(platform.scaling.Scaling.waits(300), again?.ticksRemaining)
+            again?.collapse()
+        }
+    }
+
     @Test fun graveDeserializedFromServerStoreShouldNaturallyExpire() {
         TestUtils.getMockPlayer("graveExpirationFromDeserializationTest").use {p ->
             val inventory = arrayOf(
@@ -176,6 +214,7 @@ class DeathTests {
 
             TestUtils.advanceTicks(expectedTicksRemaining + 1, false)
             Assertions.assertEquals(null, GraveController.activeGraves[p.details.uid])
+            TestUtils.advanceTicks(platform.scaling.Scaling.waits(300) + 1, false) // and what it left on the ground decays
 
             GraveController.serializeToServerStore()
             GraveController.deserializeFromServerStore()
