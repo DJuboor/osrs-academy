@@ -969,7 +969,7 @@ object Env {
         @Suppress("UNCHECKED_CAST") (r["info"] as? MutableMap<String, Any?>)?.let { it["paced"] = true; if (late) it["late"] = true }
         e.pacedAt = GameWorld.ticks
         val f = e.fight
-        e.pacedDid = if (e.done || p == null) "the fight is over" else if (s != null) duelAct(e, a, p, s, act)
+        e.pacedDid = if (e.done || p == null) "the fight is over" else if (e.seat && platform.agent.Fights.fetching(e.player)) "picking up a rare drop" else if (s != null) duelAct(e, a, p, s, act)
             else if (Caves.owns(e.task)) Caves.act(a, p, e, act)
             else if (InfernoRl.owns(e.task)) InfernoRl.act(a, p, e, act)
             else if (f != null) Boss.act(a, p, f, act, Boss.layout(e.task.space)) else "the fight is over"

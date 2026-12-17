@@ -107,6 +107,22 @@ class BossSeatTest {
         assertTrue(p().equipment.containsItem(core.game.node.item.Item(Items.ABYSSAL_WHIP_4151)), "the whip still worn")
     }
 
+    /** While the player's fight session picks a rare drop up, the policy's click does not go in: it would walk them off it. */
+    @Test fun aSeatsClickWaitsWhileARareDropIsPickedUp() = world {
+        tool("env_seat", "player" to NAME)
+        val e = Env.episode(NAME)!!; val a = Agents.get(NAME)!!
+        val s = platform.agent.Fights.Session(NAME, "General Graardor", "General Graardor", platform.agent.Fights.Until(null, null, null, false))
+        fun step() { Lockstep.exclusive { Env.paced(e, a, act("attack" to 1, "target" to 1)) } }
+        try {
+            platform.agent.Fights.sessions[NAME] = s
+            s.fetching = true; step()
+            assertNull(Lockstep.onGame { p().properties.combatPulse.getVictim() }.get(), "no attack clicked")
+            s.fetching = false; Lockstep.step(1); step(); Lockstep.step(1)
+            assertTrue(Lockstep.onGame { p().properties.combatPulse.getVictim() != null }.get(), "then it fights on")
+        } finally { platform.agent.Fights.sessions.remove(NAME) }
+        tool("env_seat", "player" to NAME, "end" to true)
+    }
+
     /** A seat keeps the player's own attack speed (Scaling.ATTACK_SPEED): its episode names none, and taking it off put a
      *  check's player at 2009's swings on a pool world while the simulation fought at the live world's 2. */
     @Test fun aSeatKeepsThePlayersOwnAttackSpeed() = world {

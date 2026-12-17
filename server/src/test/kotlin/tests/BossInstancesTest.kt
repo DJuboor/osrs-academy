@@ -1,5 +1,6 @@
 package tests
 
+import MockSession
 import TestUtils
 import content.boss.instances.BossInstances
 import core.game.node.entity.player.Player
@@ -166,6 +167,20 @@ class BossInstancesTest {
         assertEquals(0, Repository.npcs.count { it.isActive && it.location.regionId in regions }, "its NPCs with it")
         assertTrue(regions.none { RegionManager.regionCache[it] is core.game.world.map.build.DynamicRegion }, "its copies freed")
         assertFalse(BossInstances.join(p, inst), "and nobody joins it again")
+    }
+
+    /** Who goes out of an instance with a drop of worth on its floor is told: the floor goes with the copy. */
+    @Test fun leavingADropOnAnInstancesFloorIsSaid() {
+        val p = person("inst_drop")
+        p.inventory.add(Item(BossInstances.COINS, 50_000))
+        val inst = BossInstances.open(p, BossInstances.room("kbd"))!!.also { landed(p) }
+        core.game.node.item.GroundItemManager.create(Item(org.rs09.consts.Items.DRACONIC_VISAGE_11286), p.location, p)
+        core.net.packet.PacketWriteQueue.flush()
+        p.properties.teleportLocation = inst.room.outside
+        BossInstances.Fence.leave(p, false); landed(p)
+        core.net.packet.PacketWriteQueue.flush()
+        val said = (p.details.session as MockSession).getPacketsWithOpcode(70).map { String(it, Charsets.ISO_8859_1) }
+        assertTrue(said.any { "Draconic visage lies on the floor of your instance" in it }, "told of the visage left behind")
     }
 
     /** A death in a private instance leaves its grave outside the room's way in, where its player can come back to it:

@@ -3,6 +3,8 @@ package platform.agent
 import content.data.BossKillCounter
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItem
+import core.game.node.item.GroundItemManager
 import core.game.system.config.ServerConfigParser
 import core.game.world.repository.Repository
 import org.json.simple.JSONObject
@@ -116,6 +118,9 @@ object Fights {
         /** why a stop from the world's side ended it ([dropped]), told in place of "stopped" */
         @Volatile var reason: String? = null
         @Volatile var told = false // its end was shown on a tool result
+        /** Rare drops on the floor it picks up before it fights on ([fetch]), and whether it is at it this tick. */
+        val rare = java.util.concurrent.ConcurrentLinkedQueue<GroundItem>()
+        @Volatile var fetching = false
         var ending = false
         @Volatile var started = System.currentTimeMillis()
         /** Started again after the world's restart, from where it was ([resume]). */
@@ -142,21 +147,31 @@ object Fights {
             return events.count { it.kind == "kill" && it.data["npc"].toString().equals(target, true) } to
                 events.filter { it.kind == "damage_dealt" }.sumOf { (it.data["damage"] as? Number)?.toInt() ?: 0 }
         }
-        private fun guide(id: Int): Int = try { core.game.ge.PriceIndex.getValue(id) } catch (_: RuntimeException) { 0 } // a world without its exchange
-
         /** Drops of this character's worth 10,000 coins or more lying within 20 tiles: "name xN at x,y". */
         fun floor(): List<String> {
             val p = Agents.get(account)?.player ?: Repository.getPlayerByName(account) ?: return emptyList()
-            // read off the game thread, which changes the list as items fall and go: a read caught mid-change says nothing this time
-            return try {
-                core.game.node.item.GroundItemManager.getItems().toTypedArray().filter { g ->
-                    g != null && g.isActive && g.droppedBy(p) && g.location.z == p.location.z && g.location.withinDistance(p.location, 20) &&
-                        maxOf(guide(g.id), g.definition.value).toLong() * g.amount >= 10_000
-                }.take(10).map { "${it.name} x${it.amount} at ${it.location.x},${it.location.y}" }
-            } catch (_: RuntimeException) { emptyList() }
+            return lying(p).filter { it.location.z == p.location.z && it.location.withinDistance(p.location, 20) }.map { "${it.name} x${it.amount} at ${it.location.x},${it.location.y}" }
         }
         /** Waits up to [ms] for it to be [done]. */
         fun join(ms: Long) { try { done.get(ms, TimeUnit.MILLISECONDS) } catch (_: Exception) {} }
+    }
+
+    private fun worth(i: core.game.node.item.Item): Long =
+        maxOf(try { core.game.ge.PriceIndex.getValue(i.id) } catch (_: RuntimeException) { 0 }, i.definition.value).toLong() * i.amount // (a world without its exchange)
+
+    /** [p]'s drops worth 10,000 coins or more on any floor. */
+    fun lying(p: Player): List<GroundItem> =
+        // read off the game thread too, which changes the list as items fall and go: a read caught mid-change says nothing this time
+        try { GroundItemManager.getItems().toTypedArray().filter { g -> g != null && g.isActive && g.droppedBy(p) && worth(g) >= 10_000 }.take(10) }
+        catch (_: RuntimeException) { emptyList() }
+
+    private fun minutes(g: GroundItem) = core.tools.ticksToSeconds(g.decayTime - GameWorld.ticks) / 60 + 1
+
+    /** What [account]'s character leaves on the floor as its session ends, said with the end: "" when nothing. */
+    private fun left(account: String): String {
+        val p = Repository.getPlayerByName(account) ?: return ""
+        return lying(p).joinToString("") { "; your ${it.name} x${it.amount} lies at ${it.location.x}, ${it.location.y} for about ${minutes(it)} minutes" +
+            if (content.boss.instances.BossInstances.of(it.location) != null) ", in your private instance, which closes ${content.boss.instances.BossInstances.closes()} seconds after the last player leaves it" else "" }
     }
 
     /** Each character's running or last session. */
@@ -204,7 +219,7 @@ object Fights {
 
     /** [s] ends ([why] unless it has a reason already): its policy seat freed, its record written on the game thread. */
     private fun end(s: Session, why: String) {
-        synchronized(s) { if (s.ending) return; s.ending = true; if (s.ended == null) s.ended = s.reason ?: why }
+        synchronized(s) { if (s.ending) return; s.ending = true; if (s.ended == null) s.ended = s.reason ?: (why + left(s.account)) }
         if (s.policy) policies.decrementAndGet()
         Waits.game { Repository.getPlayerByName(s.account)?.let { record(it, s) }; Unit }.whenComplete { _, _ -> s.done.complete(Unit) }
     }
@@ -236,20 +251,80 @@ object Fights {
 
     /**
      * A drop [g] landed on the floor for [p] (game thread): a rare one (the game's rare-drop flag, the drops the world
-     * announces) that [p]'s pack has no room for stops their session there and says so, so it lies where they stand,
-     * theirs to make room for and pick up before it turns public and decays; fought past, it was gone with the room. A
-     * common drop does not stop it: a full pack of food meets a boss's bones and hides on every kill.
+     * announces) is picked up before their session fights on ([fetch]), since it goes with the room, or decays, if fought
+     * past. A pack with no room and nothing to spare for it ([spare]) stops the session there and says so, so it lies where
+     * they stand, theirs to make room for. A common drop does neither: a full pack of food meets a boss's bones and hides
+     * on every kill.
      */
-    fun dropped(p: Player, g: core.game.node.item.GroundItem) {
-        val account = platform.live.Live.key(p)
-        val s = sessions[account]?.takeIf { it.ended == null && !it.stop } ?: return
-        if (!g.definition.getConfiguration(core.game.system.config.ItemConfigParser.RARE_ITEM, false) || p.inventory.hasSpaceFor(g)) return
-        val why = "a ${g.name} dropped and your pack has no room for it: it lies at ${g.location.x}, ${g.location.y} " +
-            "for about ${core.tools.ticksToSeconds(g.decayTime - GameWorld.ticks) / 60 + 1} minutes; make room and pick it up"
-        s.reason = why; s.stop = true
+    fun dropped(p: Player, g: GroundItem) {
+        val s = sessions[platform.live.Live.key(p)]?.takeIf { it.ended == null && !it.stop } ?: return
+        if (!rare(g) || s.game != null && p.inventory.hasSpaceFor(g)) return
+        if (!p.inventory.hasSpaceFor(g) && (s.game != null || spare(p) == null)) return stopFor(p, s, g, "your pack has no room for it")
+        s.rare += g
+        if (s.rare.size == 1) fetch(s)
+    }
+
+    private fun rare(i: core.game.node.item.Item) = i.definition.getConfiguration(core.game.system.config.ItemConfigParser.RARE_ITEM, false)
+
+    private fun stopFor(p: Player, s: Session, g: GroundItem, what: String) {
+        val why = "a ${g.name} dropped and $what: it lies at ${g.location.x}, ${g.location.y} for about ${minutes(g)} minutes; make room and pick it up"
+        s.reason = why; s.stop = true; s.fetching = false
         core.api.sendMessage(p, "<col=ff0000>Your fight stops: ${why.replaceFirstChar { it.uppercase() }}.</col>")
         // off the game thread: a seat's end waits for it
-        java.util.concurrent.ForkJoinPool.commonPool().execute { stop(account) }
+        java.util.concurrent.ForkJoinPool.commonPool().execute { stop(s.account) }
+    }
+
+    /** The most a thing dropped to make room may be worth, in coins. */
+    const val SMALL = 1_000L
+    /** Ticks a session tries for one rare drop before it stops beside it. */
+    const val FETCH_TICKS = 60
+
+    /**
+     * The pack's slot a player would give up for a rare drop, and how: the cheapest thing of no use in the fight, worth
+     * at most [SMALL], dropped (an empty vial, bones: nothing worn, drunk, broken for a teleport, stacked as runes and
+     * ammunition are, or untradeable), else the cheapest food, eaten. Null: nothing to spare.
+     */
+    private fun spare(p: Player): Pair<Int, String>? {
+        val pack = (0 until p.inventory.capacity()).mapNotNull { i -> p.inventory[i]?.let { i to it } }
+        fun options(i: core.game.node.item.Item) = i.interaction.options.filterNotNull().map { it.name.lowercase() }
+        val junk = pack.filter { (_, i) -> !i.definition.isStackable && i.definition.isTradeable && !rare(i) && worth(i) in 1..SMALL &&
+            options(i).let { "drop" in it && (it - setOf("drop", "use", "examine", "bury")).isEmpty() } }.minByOrNull { worth(it.second) }
+        if (junk != null) return junk.first to "Drop"
+        return pack.filter { "eat" in options(it.second) }.minByOrNull { worth(it.second) }?.let { it.first to "Eat" }
+    }
+
+    /** Whether [account]'s session is picking a rare drop up this tick: its policy seat's click waits (Env). */
+    fun fetching(account: String): Boolean = sessions[account]?.fetching == true
+
+    /** [s]'s rare drops, picked up one after another as a person would, a step a tick: room made ([spare]), then Take. Below
+     *  half its hitpoints the fight has the character back, to eat and stand its ground. One it cannot get in
+     *  [FETCH_TICKS] stops the session beside it. */
+    private fun fetch(s: Session) {
+        val a = Agents.get(s.account) ?: return
+        var began = GameWorld.ticks; var next = 0
+        s.fetching = true
+        Waits.park(Long.MAX_VALUE) { _ ->
+            val p = Repository.getPlayerByName(s.account)
+            var g = s.rare.peek()
+            while (g != null && g !in GroundItemManager.getItems()) { s.rare.poll(); g = s.rare.peek(); began = GameWorld.ticks; next = 0 } // taken
+            if (g == null || p == null || !p.isActive || p.skills.lifepoints <= 0 || s.stop || s.ended != null || Tools.pausedNow(a)) {
+                s.fetching = false; s.rare.clear(); return@park "done"
+            }
+            if (GameWorld.ticks - began > FETCH_TICKS) { s.rare.clear(); stopFor(p, s, g, "it could not be picked up"); return@park "stopped" }
+            s.fetching = p.skills.lifepoints * 2 >= p.skills.maximumLifepoints
+            if (!s.fetching || GameWorld.ticks < next) return@park null
+            if (p.inventory.hasSpaceFor(g)) {
+                Tools.closeTalk(a, p)
+                a.send(core.net.packet.`in`.Packet.GroundItemAction(p, g.interaction.options.indexOfFirst { it != null && it.name.equals("Take", true) }, g.id, g.location.x, g.location.y))
+                next = GameWorld.ticks + 5
+            } else {
+                val (slot, how) = spare(p) ?: run { s.rare.clear(); stopFor(p, s, g, "your pack has no room for it"); return@park "stopped" }
+                val i = p.inventory[slot]!!
+                a.send(core.net.packet.`in`.Packet.ItemAction(p, i.interaction.options.indexOfFirst { it != null && it.name.equals(how, true) }, i.id, slot, 149, 0))
+                next = GameWorld.ticks + 2
+            }
+            null
+        }
     }
 
     /** Why [s] ends now by its own condition, or null. On the game thread. */
@@ -339,6 +414,7 @@ object Fights {
             }
             if (why != null) return@park why
             p!!
+            if (s.fetching) { attacked = false; return@park null } // a rare drop first
             for (e in a.log.since(read, setOf("kill", "damage_dealt", "under_attack"))) {
                 read = maxOf(read, e.seq)
                 when (e.kind) {
