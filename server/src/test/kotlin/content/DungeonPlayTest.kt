@@ -242,6 +242,19 @@ class DungeonPlayTest {
         }
     }
 
+    /** The wiki's Rooms page: the tables' equipment is at most the skill's level less 20, and "up to tier 8". */
+    @Test fun the_start_rooms_tables_follow_the_partys_levels() {
+        for ((level, most) in listOf(1 to 1, 29 to 1, 45 to 3, 99 to 8)) {
+            val tiers = (1L..40L).flatMap { seed -> Supplies.table(6, 5, Random(seed)) { level }.flatten() }.filter { !it.first.endsWith("rune") }
+                .map { (name, _) -> Supplies.tier(DungeonDrops.id(name)) ?: fail("$name has no tier") }.toSet()
+            assertEquals((1..most).toSet(), tiers, "level $level")
+        }
+        // a caster with no Defence finds staves of his level, and only robes he can wear
+        val mage = (1L..40L).flatMap { seed -> Supplies.table(6, 5, Random(seed)) { if (it == Skills.MAGIC) 99 else 1 }.map { it.first().first } }
+        assertEquals(8, mage.filter { it.endsWith("staff") }.maxOf { Supplies.tier(DungeonDrops.id(it))!! })
+        assertEquals(1, mage.filter { it.endsWith("hood") || it.endsWith("robe top") }.maxOf { Supplies.tier(DungeonDrops.id(it))!! })
+    }
+
     /** RuneHQ's guide, 15 February 2012: two in a dungeon made for one "will suffer an experience penalty of 7%". */
     @Test fun a_dungeon_made_for_fewer_costs_seven_percent() =
         assertEquals(-0.07, Floors.breakdown(FloorResult(5, 0, false, DungeonSize.SMALL, 6, 1, 2, 1.0, 1.0, 1.0, 0, true)).difficulty, 1e-9)

@@ -1389,6 +1389,16 @@ def test_the_loops_opponent_bots_play_castle_wars_sides_beside_the_teacher_which
 
 
 @kernel
+def test_the_pits_panel_bot_plays_seats_of_its_rounds(tmp_path):
+    tr = trainer(tmp_path, *EGO, "--duel-task", "pit", "--pit-seats", "4", "--duel-agents", "16", "--shaping", "0",
+                 "--bot-opp", "league/bench/fight-pit/tests/panel/baseline.py", "--bot-opp-play", "1")
+    tr.arrange(1)
+    for t in range(3):
+        tr.tick(t)
+    assert (tr.seat == -2).sum() == 8 and set(tr.opps[0].bots) == set(np.flatnonzero(tr.seat == -2))
+
+
+@kernel
 @pytest.mark.parametrize("task, flags, bot", [("castlewars", ("--cw-seats", "20"), "rs_rl/cwbots.py:Teach"),
                                               ("stealingcreation", ("--sc-team", "20"), "rs_rl/scbots.py:Teach")])
 def test_staggered_team_games_begin_at_ages_spread_over_the_clock(tmp_path, task, flags, bot):
@@ -1729,6 +1739,19 @@ def test_under_the_prayer_cap_a_jad_kill_outpays_holding_him_to_the_deadline():
     # outpays every hold by more than 2
     assert held.sum() >= n // 2 and ret["hold"][0.0][held].mean() > ret["kill"][0.0].mean()
     assert ret["kill"][1.0].min() > ret["hold"][1.0][held].max() + 2
+
+
+@kernel
+def test_the_cave_and_the_duels_train_at_the_benchs_dials(tmp_path):
+    from rs_rl.fast import Fast, FastCaves, parser
+    from rs_rl.grade import DUEL_ARGS, JAD_ARGS
+    torch.backends.mkldnn.enabled = False
+    cave = ["--caves-kernel", "1", "--boss-agents", "2", "--steps", "8", "--minibatch", "8", "--out", str(tmp_path), *EGO]
+    assert FastCaves(parser().parse_args(cave)).reset_args().items() >= JAD_ARGS.items()
+    old = FastCaves(parser().parse_args([*cave, "--boss-attack-speed", "1", "--bolt-effects", "1"])).reset_args()  # 2009's
+    assert (old["attack_speed"], old["bolt_effects"]) == (1.0, 1.0)
+    duel = Fast(parser().parse_args(["--duel-kernel", "1", "--duel-agents", "2", "--steps", "8", "--minibatch", "8", "--out", str(tmp_path), *EGO]))
+    assert duel.g.env.reset_args["rune_saving"] == DUEL_ARGS["rune_saving"]
 
 
 def test_the_caves_time_pays_a_wave_under_par_and_a_death_saves_nothing():

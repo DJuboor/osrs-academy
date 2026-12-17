@@ -88,6 +88,9 @@ TASKS: dict[str, tuple[type, str, str]] = {
     # updates of a row), from a start drawn over waves 55-63 in the full kit, the cave's pay and terms
     "jad": (FastCaves, "caves_kernel", "--caves-wave 55-63 --boss-prayer 0.1 --gamma 0.999 --boss-timeout-loss 1 --head-floor overhead=0.3 "
             "--steps 128 --caves-wave-deadline 500 --caves-prayer-cap 1"),
+    # the cave's late waves at 2009's dials, as the Normal world plays them
+    "jad2009": (FastCaves, "caves_kernel", "--caves-wave 31-63 --boss-attack-speed 1 --bolt-effects 1 --boss-prayer 0.1 --gamma 0.999 "
+                "--boss-timeout-loss 1 --head-floor overhead=0.3 --steps 128 --caves-wave-deadline 500 --caves-prayer-cap 1"),
     "wild": (Fast, "duel_kernel", "--duel-task wild --lessons --lesson-budget 75000000"),
     "bounty": (Fast, "duel_kernel", "--duel-task bounty"),
     "fog": (Fast, "duel_kernel", "--duel-task fog --lessons --lesson-budget 100000000 --low-uneaten 0.03"),
@@ -209,7 +212,7 @@ def unit(task: str, a) -> int:
         return 2 * a.sc_team
     if task == "clanwars":
         return a.cl_seats
-    return 1 if task in ("caves", "jad", "zuk", "inferno", "jadsolo") else 2
+    return 1 if task in ("caves", "jad", "jad2009", "zuk", "inferno", "jadsolo") else 2
 
 
 def agents(rows: float, steps: int, k: int) -> int:

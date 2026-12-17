@@ -1,24 +1,29 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""The kalphite-king teacher: the baseline's team with a unicorn stallion's Healing Aura and all its food eaten (the
-baseline eats a karambwan only with a shark, so a seat falls with karambwans carried).
+"""The kalphite-king teacher: the baseline's team kept on the King.
+
+A kill is a race: a fight lasts about a hundred ticks, its team enters the next in new kits, so no supply runs short, and
+what decides the kills is the ticks he is hit. So a mark about to land is stepped off to the tile beside that is clear and
+still reaches him, the nearest clear tile only where none does; the swings go on through his green aura and his burrowing,
+not at a marauder; food (which puts the next swing off) waits for 40% hitpoints. It brings no familiar, as a checkpoint's
+team brings none there.
 
 The rest is the baseline's: the protection prayer for his stance, Protect from Melee while green goo holds anyone
 (the third swing at him turns his blow on the swinger) and Piety; off a tile his marks land on within three ticks (an
-orb, a dig, a charge) to the nearest clear one, and not before (a move breaks the attack off); the special on him
-while the bar is full, else the main set, the King first, a marauder attacking this seat while he is shielded
-(burrowed, or the green aura up) or out of reach; a shark (a karambwan once the sharks are gone) under 55% hitpoints and both
-under 35%, a brew under 35% with no food left, a prayer potion under 30 prayer, the antipoison when poisoned (the marauders
+orb, a dig, a charge), and not before (a move breaks the attack off); the special on him while the bar is full, else the
+main set, a marauder attacking this seat only where the King cannot be hit; a shark (a karambwan once the sharks are gone)
+under 40% hitpoints and both under 35%, a brew under 35% with no food left, a prayer potion under 30 prayer, the antipoison when poisoned (the marauders
 poison), a restore when drained, the boosting potions while they raise something; the familiar's special, a new pouch when it is gone and empty vials dropped. Never leaves."""
 
 PRAY = (("boss_magic", 1, "protect_magic"), ("boss_ranged", 2, "protect_missiles"), ("boss_melee", 3, "protect_melee"))
 LATE = 7 / 9 - 1e-6  # hazard.here_lands of a mark landing within three ticks: time enough to run clear
+WAYS = ("n", "ne", "e", "se", "s", "sw", "w", "nw")  # the tile head's, from 1
 GUARDS = ("guard_1", "guard_2", "guard_3", "guard_4", "guard_5", "guard_6")
 
 STOCK = (("food", 0.5), ("prayer_doses", 0.4), ("brew_doses", 0.4), ("restore_doses", 0.4))  # the pack yak's withdrawals 3-6
 
 
 class Bot:
-    def __init__(self, pet="unicorn"):
+    def __init__(self, pet=None):
         self.pet = pet
 
     def familiar(self):
@@ -37,7 +42,7 @@ class Bot:
         if s.boost_on < 0.5 and ok("boost", 1):
             a["boost"] = 1
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
-        if hp < 0.55:  # every kind of food: a karambwan alone once the sharks are gone
+        if hp < 0.4:  # every kind of food: a karambwan alone once the sharks are gone
             food = next((k for k in ((3, 1, 2) if hp < 0.35 else (1, 2)) if ok("food", k)), 0)
             if food:
                 a["food"] = food
@@ -60,9 +65,15 @@ class Bot:
         if ok("inventory", 1):
             a["inventory"] = 1
         if h.here_lands >= LATE and h.held < 0.5 and ok("move", 1):
-            a["move"] = 1
+            t = view.terrain
+            clear = [k for k, d in enumerate(WAYS, 1) if ok("tile", k) and t[f"{d}_open"] > 0.5 and not 0 < h[f"{d}_lands"] >= h.here_lands - 1e-6
+                     and (t[f"{d}_reach"] > 0.5 or n.boss_shielded > 0.5)]
+            if clear:
+                a["tile"] = min(clear, key=lambda k: h[f"{WAYS[k - 1]}_lands"])
+            else:
+                a["move"] = 1
             return a
-        target = 1 if ok("target", 1) and n.boss_shielded < 0.5 else 0
+        target = 1 if ok("target", 1) else 0
         if not target:
             on_me = [k + 2 for k, p in enumerate(GUARDS) if ok("target", k + 2) and n[f"{p}_attacking_me"] > 0.5]
             target = on_me[0] if on_me else next((t for t in view.open("target") if t), 0)
