@@ -398,6 +398,8 @@ object Duel {
         fun pair(k: String) = f.getValue(k).split('x').let { it[0].toInt() to it[1].toInt() }
         val st = ints("stats").also { require(it.size == 7) }
         val stats = linkedMapOf("Attack" to st[0], "Defence" to st[1], "Strength" to st[2], "Hitpoints" to st[3], "Ranged" to st[4], "Prayer" to st[5], "Magic" to st[6])
+        // a Stealing Creation loadout's skills, in the game's order (Sc.SKILLS)
+        f["skills"]?.split(',')?.map { it.toInt() }?.also { require(it.size == Sc.SKILLS.size) }?.forEachIndexed { k, v -> stats[Skills.SKILL_NAME[Sc.SKILLS[k]]] = v }
         val sets = f.getValue("sets").split('/').map { s -> if (s.isEmpty()) emptyList() else s.split(',').map { it.toInt() } }
         val (food, foods) = pair("food"); val (combo, combos) = pair("combo")
         val boosts = ints("boosts").map { PrayerType.values()[it] }

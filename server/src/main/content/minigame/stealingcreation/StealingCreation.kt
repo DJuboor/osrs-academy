@@ -162,8 +162,9 @@ object StealingCreation {
     fun cycles(cycles: Int) = kotlin.math.ceil(cycles * core.tools.tick / 600.0).toInt()
     fun levelFor(clazz: Int) = if (clazz <= 1) 1 else 20 * (clazz - 1)
 
-    /** Reward points for a game's score: one per thousand to 19,999, then the article's bands up to 26. */
+    /** Reward points for a game's score: none at zero and under, one per thousand to 19,999, then the article's bands up to 26. */
     fun rewardPoints(score: Int): Int = when {
+        score <= 0 -> 0
         score < 20_000 -> score / 1000
         score < 22_000 -> 20
         score < 26_000 -> 21

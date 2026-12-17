@@ -9,8 +9,8 @@ world never share a name). In a match the bot plays side a's seats and the oppon
 baseline) side b's; in a round (fight-pit) the bot seat 0 and the --against bots the rest
 in turn; in a score task (jad, zuk, the bosses, corp's, the King's and the Six's whole teams) the bot every seat. With
 --seeds (rs_rl.grade.draw_seeds' format: a task's public practice seeds, environment/practice/seeds.json) seed J's draw is
-the grader's (rs_rl.grade.kits_of: duel-kits' kit, the other PvP tasks' kit a seat; duel-byok's brackets, each side in the
-kit it brings, sealed as the grader seals it) and the engine's generator and the fight's own rolls (env_reset's rolls)
+the grader's (rs_rl.grade.kits_of: duel-kits' kit; a bracket, each side in the team it brings for it, sealed as the grader
+seals it) and the engine's generator and the fight's own rolls (env_reset's rolls)
 start from the seeds' master seed plus J, so on a lockstep world a seed plays the same each time; the engine's rolls are
 not the kernel's, so a run shows the bot's play on the engine, not the kernel's fight again. The private seeds
 are the season's test set: a seeds file whose hash is a task's published one (tests/seeds.sha256) is refused. The world
@@ -44,7 +44,7 @@ from .botview import TASKS, Schema, load_bot
 from .client import ToolError, World
 from .env import RsSharedVectorEnv
 from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, FAMILIARS, JAD_ARGS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy,
-                    Sandboxed, dungeon_score, familiar_of, kits_of, seeds_of)
+                    Sandboxed, Teams, dungeon_score, familiar_of, kits_of, seeds_of)
 
 LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 # env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS): Express's
@@ -72,21 +72,21 @@ def private(task: str, seeds_path: pathlib.Path) -> bool:
     return published.is_file() and seeds_of(seeds_path)[1] == published.read_text().split()[0].strip()
 
 
-def byok_kits(task: str, seeds: dict, j: int, players: list[Player], who: list[int]) -> list[str] | None:
-    """duel-byok's kit a seat for seed j's brackets: each side's own, sealed as the grader seals it (rs_rl.byok.seal), or
-    the brackets' anchor kit where it brings none that passes."""
-    if task != "duel-byok":
-        return None
-    budget, build = seeds["brackets"][j]
-    sealed = [(byok.seal(p.kit(build, byok.BUDGETS[budget]), budget, build) or byok.anchor(budget, build))[0] for p in players]
-    return [sealed[w] for w in who]
-
-
-def byok_note(seeds: dict, j: int, kits: list[str], who: list[int]) -> str:
-    """Seed j's brackets and what each side's kit is worth: "10m pure, 9,782,460 v 1,972,421 coins"."""
-    budget, build = seeds["brackets"][j]
-    worth = [byok.worth(byok.parse(kits[who.index(k)])) for k in (0, 1)]
-    return f"{budget} {build}, {worth[0]:,} v {worth[1]:,} coins"
+def brought(task: str, seeds: dict, j: int, players: list[Player], who: list[int], teams: Teams | None = None) -> tuple[list[str] | None, str | None]:
+    """The loadout a seat the players bring for seed j's bracket, each side's team sealed as the grader seals it
+    (rs_rl.grade.Teams), each Bot told its place; and the run's note: "10,000,000 coins, total level 550: 9,782,460 and 548 v
+    ...". None where the seeds give the kits."""
+    if "brackets" not in seeds:
+        return None, None
+    teams = teams or Teams(task, seeds)
+    kits, nth = [], {}
+    for i, w in enumerate(who):
+        k = nth[w] = nth.get(w, -1) + 1
+        kits.append(teams.of(players[w], j)[k])
+        players[w].sit(i, k, kits[-1], seeds["brackets"][j])
+    gold, levels = seeds["brackets"][j]
+    spent = [[byok.parse(t) for t, w in zip(kits, who) if w == side] for side in sorted(set(who))]
+    return kits, f"{gold:,} coins, total level {levels:,}: " + " v ".join(f"{sum(map(byok.worth, ks)):,} and {sum(map(byok.total_level, ks)):,}" for ks in spent)
 
 
 def sides(task: str, seats: int) -> list[int]:
@@ -196,9 +196,8 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     env = RsSharedVectorEnv([url], seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=reset)
     note = None
     if seeds is not None:
-        own = byok_kits(task, seeds, seed, players, who)
+        own, note = brought(task, seeds, seed, players, who)
         env.kits = own or kits_of(task, seeds, seed)
-        note = byok_note(seeds, seed, own, who) if own else None
     world = World(url, token)
     obs, info = start(env, at)
     players_at = env.players[0]
@@ -274,22 +273,24 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
     try:
         if bot.failed:
             raise SystemExit(f"{names[0]}: {bot.failed}")
-        rec = tape.graded(task, bot, other, seeds, seed)
-        # the familiar the graded trip brought, not one the world draws
+        teams = Teams(task, seeds) if "brackets" in seeds else None
+        rec = tape.graded(task, bot, other, seeds, seed, teams=teams)
+        # the teams and the familiar the graded fight was fought with, not ones the world draws
+        kits, note = brought(task, seeds, seed, [bot, other], rec["sides"], teams)
         familiar = familiar_of(task, bot) if task in FAMILIARS else None
     finally:
         bot.close()
         other.close()
     reset = dict(RESET[task]) | ({"familiar": familiar} if task in FAMILIARS else {})
     env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=reset)
-    env.kits = kits_of(task, seeds, seed)
+    env.kits = kits or kits_of(task, seeds, seed)
     world = World(url, token)
     start(env, int(seeds["master"]) + seed)
     players_at = env.players[0]
     who = rec["sides"]
     row = rec["result"]
     rec_id = world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if arena.kind != "score" else None,
-                        seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names[:max(who) + 1]))["id"]
+                        seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names[:max(who) + 1]), note=note)["id"]
     try:
         out = world.call("env_playback", record=rec, players=players_at)
         while not out["done"]:

@@ -3,9 +3,9 @@
 
 It reads frames on fd 0 and answers on fd 1 (the bot's own prints go to stderr). A frame is a u32 length and that much
 JSON ({tick, rows, new}), then each row's observation (float32) and masks (int8) side by side; the answer is a u32
-length and JSON ({errors, error}) then one int32 a head for each row. A Bot is made for each row named in `new`. A
-frame {kit: [build, budget]} alone asks a new Bot for its bring-your-own-kit duel's kit (Bot.kit): the answer {kit}; a
-frame {familiar: true} alone a new Bot for the familiar its boss trip brings (Bot.familiar): the answer {familiar}.
+length and JSON ({errors, error}) then one int32 a head for each row. A Bot is made for each row named in `new` and told
+its place (`places`, rs_rl.botview.seated). A frame of one of ASKED alone ({team: [gold, levels, seats]}) asks a new Bot
+that question before any fight: the answer {got}, None where it has none.
 
 Before the bot is imported an audit hook (sys.addaudithook) holds it to its folder: it may read the Python install and
 its own folder and write only in its folder; a socket, a subprocess, a foreign call (ctypes), a read of anything else
@@ -28,7 +28,7 @@ import traceback
 
 import numpy as np
 
-from .botview import load_bot, schema_of
+from .botview import load_bot, schema_of, seated
 from .trading import wrap
 
 DENIED = ("socket.", "subprocess.", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork", "os.forkpty", "os.kill",
@@ -38,6 +38,7 @@ DENIED = ("socket.", "subprocess.", "os.system", "os.exec", "os.posix_spawn", "o
 PATHS = ("os.remove", "os.rename", "os.replace", "os.rmdir", "os.mkdir", "os.chmod", "os.chown", "os.link", "os.symlink",
          "os.truncate", "os.utime", "os.chdir", "os.chflags", "os.lchown", "os.lchmod", "os.setxattr", "os.removexattr",
          "shutil.", "tempfile.mkstemp", "tempfile.mkdtemp")
+ASKED = ("team", "kit", "familiar")  # what a Bot may be asked before a fight, a method each
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
 
 
@@ -124,21 +125,14 @@ def main() -> None:
     M, H = schema.mask_width, len(schema.heads)
     while True:
         head = json.loads(read(struct.unpack("<I", read(4))[0]))
-        if "kit" in head:  # a bring-your-own-kit duel asks for the kit: the bot's text, or None
-            kit = None
+        if q := next((q for q in ASKED if q in head), None):
+            got = None
             try:
-                kit = Bot().kit(*head["kit"]) if hasattr(Bot, "kit") else None
-            except Exception:  # noqa: BLE001 (no kit: the bracket's anchor kit)
-                pass
-            answer({"kit": kit if isinstance(kit, str) else None})
-            continue
-        if "familiar" in head:  # a boss trip asks for its familiar: the bot's key, or None
-            fam = None
-            try:
-                fam = Bot().familiar() if hasattr(Bot, "familiar") else None
-            except Exception:  # noqa: BLE001 (no familiar)
-                pass
-            answer({"familiar": fam if isinstance(fam, str) else None})
+                got = getattr(Bot(), q)(*head[q]) if hasattr(Bot, q) else None
+                dumps(got)
+            except Exception:  # noqa: BLE001 (no answer: the bracket's anchor team)
+                got = None
+            answer({"got": got})
             continue
         if "market" in head:  # a trading step: each row's view in, its actions out
             acts, errors, first = [], 0, None
@@ -158,8 +152,8 @@ def main() -> None:
         rows, W = head["rows"], int(head["width"])  # a kernel row: the entries, then the privileged block (never read)
         obs = np.frombuffer(read(len(rows) * W * 4), np.float32).reshape(len(rows), W)
         masks = np.frombuffer(read(len(rows) * M), np.int8).reshape(len(rows), M)
-        for r in head.get("new", []):
-            bots[r] = Bot()
+        for r, place in zip(head.get("new", []), head.get("places", [])):
+            bots[r] = seated(Bot(), place)
         acts, errors, first = np.zeros((len(rows), H), np.int32), 0, None
         for i, r in enumerate(rows):
             try:

@@ -55,6 +55,19 @@ pub struct Data {
     guide: [Vec<i64>; 2],
 }
 
+/// What any equippable item is worth when a loadout wears one a minigame's own file does not list: its high alchemy value,
+/// and as its guide price that in the test world and its store value in the league's (gear_data.txt's alch lines); -1 for
+/// what is no gear. By item id, the test world's and the league's, under the file's own lines.
+pub(crate) fn any_gear() -> ([Vec<i32>; 2], [Vec<i64>; 2]) {
+    let (mut alch, mut guide) = ([vec![-1; 30000], vec![-1; 30000]], [vec![0i64; 30000], vec![0i64; 30000]]);
+    for line in include_str!("../../tests/golden/gear_data.txt").lines().filter_map(|l| l.strip_prefix("alch ")) {
+        let t: Vec<i64> = line.split_whitespace().map(|x| x.parse().unwrap()).collect();
+        let id = t[0] as usize;
+        (alch[0][id], alch[1][id], guide[0][id], guide[1][id]) = (t[1] as i32, t[1] as i32, t[1], t[2]);
+    }
+    (alch, guide)
+}
+
 pub fn data() -> &'static Data {
     static D: OnceLock<Data> = OnceLock::new();
     D.get_or_init(|| {
@@ -62,7 +75,7 @@ pub fn data() -> &'static Data {
         let names = ["low", "mid", "high"];
         let mut g = String::new();
         let mut portals: [Vec<((i32, i32), (i32, i32))>; 3] = Default::default();
-        let (mut alch, mut guide) = ([vec![-1; 20000], vec![-1; 20000]], [vec![0i64; 20000], vec![0i64; 20000]]);
+        let (mut alch, mut guide) = any_gear();
         for line in text.lines() {
             let t: Vec<&str> = line.split_whitespace().collect();
             let n = |k: usize| -> i32 { t[k].parse().unwrap() };
@@ -541,11 +554,23 @@ impl Fight {
         self.mixed_setup(i, (LOBBY.0 + i as i32, LOBBY.1), WEAPONS);
     }
 
+    /// What side i brings to an episode of duel_macro_mixed's kits: its loadout, its kit, else the draw.
+    pub(crate) fn brought(&mut self, i: usize) -> Build {
+        match (self.p[i].loadout, self.p[i].kit) {
+            (Some(b), _) => b,
+            (None, k) if k >= 0 => kit(k as u8),
+            _ => { let n = self.r.next_int(4); kit(n as u8).vary(&mut self.r) }
+        }
+    }
+
     /// Env.restart's part for side i in a minigame of duel_macro_mixed's kits: the character new, its build drawn, the
     /// kit's fixture on at `at` with its weapons past `weapons` left out (Bounty.fixture's rule; the Fight Pit has none).
     pub(crate) fn mixed_setup(&mut self, i: usize, at: (i32, i32), weapons_cap: usize) {
+        if i == 0 {
+            self.draw_pool();
+        }
         let tick = self.tick;
-        let build = if self.p[i].kit >= 0 { kit(self.p[i].kit as u8) } else { let n = self.r.next_int(4); kit(n as u8).vary(&mut self.r) };
+        let build = self.brought(i);
         let p = &mut self.p[i];
         if p.running {
             p.stop_combat(tick);
@@ -556,6 +581,9 @@ impl Fight {
         p.lay = super::space::layout_of(&build);
         p.bot = None;
         p.quests |= (build.name < 2) as u8 | ((build.tier_down as u8) << 1);
+        if build.name == super::gear::DRAWN {
+            p.quests |= super::gear::quest_bits(&build);
+        }
         (p.run, p.run_energy, p.ancient, p.armour_set, p.energy_on) = (false, 100.0, build.ancient, -1, true);
         p.origin = Some((0, 0));
         p.fixed = build.stats;
@@ -566,6 +594,7 @@ impl Fight {
         p.spec_energy = 100;
         p.dead = false;
         p.nprayers = 0;
+        super::curses::clear(p);
         p.prayed();
         (p.next_eat, p.next_consume, p.next_drink, p.magic_delay) = (0, 0, 0, 0);
         p.next_attack = tick;
@@ -600,13 +629,22 @@ impl Fight {
                 p.add(id, n, None);
             }
         }
+        if build.lunar {
+            for (id, n) in LUNAR_RUNES {
+                p.add(id, n, None);
+            }
+        }
+        for &(id, n) in build.more_runes.iter().filter(|r| r.1 > 0) {
+            p.add(id, n, None);
+        }
+        (p.venged, p.venge_at, p.venge_hid, p.recoil, p.ev_venge) = (false, -1, -1, 40, [0; 4]); // Duel.fresh
         p.add(build.food, build.foods, None);
         p.add(build.combo, build.combos, None);
         for &id in build.set(0) {
             p.equip[it(id).slot as usize] = Slot { id, n: 1 };
         }
-        if build.ammo {
-            p.equip[13] = Slot { id: ammo_of(build.name), n: 100 };
+        if let Some((id, n)) = build.quiver() {
+            p.equip[it(id).slot as usize] = Slot { id, n };
         }
         p.worn_changed(true);
         p.teleport = Some(at);

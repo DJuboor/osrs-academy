@@ -13,11 +13,30 @@ class Bot:
         return {"prayer": 3, "attack": 2}                # Protect from Melee; attack with the ranged set
 ```
 
-- One `Bot()` a fight: keep whatever state you like on `self`.
+- One `Bot()` a fight: keep whatever state you like on `self`. `kit` and `familiar` are asked of a `Bot()` of their own
+  before the fights: what they set on `self` is not there in `step`.
 - `view.<entry>.<column>` (or `view["entry"]["column"]`) is a float, most of them scaled to 0-1; `view.tick` counts the
   fight's ticks; `view.open(head)` lists the head's options open this tick (the mask).
 - The action is a dict of head name to option (or a list, one integer a head in order). A closed option does nothing.
-- `academy describe <task>` prints every entry with its columns and every head with its options, in words.
+- `academy describe <task>` prints every entry with its columns and every head with its options, in words. Where it
+  says a head is `duel_macro`'s (the PvP tasks' attack, melee, mage, potion, food, karambwan and prayer),
+  `academy describe duel-kits` lists that head's options.
+- Columns that stay 0: in `fight-pit`, `bounty-hunter`, `wilderness`, `castle-wars` and `clan-wars` the opponent's
+  `attacked`, `attack_*` and `special`, the events' `damage_dealt`, `damage_taken`, `opponent_ate`, `opponent_drank` and
+  `opponent_switched_weapon`, and your `dealt_total` and `taken_total` (your `incoming_*` and the `fight` entry's shares
+  do move there); `fight.opp_magic_max_hit` in every task.
+- A gear set is whole or shut: once its ring of recoil shatters, the attack that wears it stays closed for the rest of
+  the fight (a melee-only kit then cannot attack). A swing already running goes on until an item click breaks it off.
+- The `venge` head is shut in the duels: a kit on the Lunar book carries Vengeance's runes and never casts it.
+- A monster's `dx`, `dy` and `distance` are to its south-west tile, whatever its size, and the view does not give the
+  size. In tiles a side: Tz-Kek 2, Tok-Xil 3, Yt-MejKot 4, Ket-Zek and TzTok-Jad 5; Jal-MejRah 2, Jal-Ak and Jal-Xil 3,
+  Jal-ImKot and Jal-Zek 4, JalTok-Jad 5, TzKal-Zuk 7; the others 1. A 4x4 monster beside you to the west reads 4 tiles
+  away.
+- In `stealing-creation` the first view (tick 0) comes before the seats land in the arena: its tiles are the world's.
+- At a boss nothing drops to the floor: the `floor_*`, `supply_*` and `loot_*` columns stay 0 and `inventory` 2 and 3
+  never open; nor does `set`, nor `tile` in `graardor`, `zilyana` and `corp`.
+- At a boss `hour_left` and `fight_progress` are the seat's own trip's and start over when it comes back in; `view.tick`
+  is the game's clock.
 - At run time a bot sees only the view, as a player sees the screen: no files, no network, no other process. A bot that
   reads outside its folder, opens a socket or runs a program scores nothing. A step may take at most 10 ms a seat the bot
   plays in it, and never less than 50 ms a fight.
@@ -138,14 +157,15 @@ academy describe jad
 task's hidden panel (the board's, its checkpoints included) on the task's public practice seeds
 (`/app/practice/seeds.json`) as the verifier runs a bot: in its own process, with no network and the step times above.
 It answers with numbers alone: the `rating` grading computes, with its 95% `interval`, the panel's ratings held and the
-baseline at 1000; each panel member's record against the bot (`against`); and the task's `measurement`. When the bot
+baseline at 1000 (in `fight-pit`, where who shares a pit moves everyone's record, the panel's fitted with the bot's); each panel member's record against the bot (`against`); and the task's `measurement`. When the bot
 won every game against every member, `ceiling` says so. Each session's service plays one call at a time, and a few
 calls play at once over every session running: a call that waits for its turn says so.
 
 By default it is quick: every member plays, on fewer seeds where a game is dear (the checkpoints, the 20-a-side games,
 the Fight Pit), and it says how many games it played and how wide the interval is (`quick: 14 games, ±...`). `--full`
-plays the grading schedule on the public seeds, every seed against every member, and says first how long it takes. Both
-fit the rating alike. The tasks a bot plays alone (the Fight Cave, the Inferno, the bosses, trading) are quick over the
+plays the grading schedule on the public seeds, every seed against every member, and says first how long it takes. The
+quick one plays an RL checkpoint fewer games than a hand-written member, so a bot that loses to the checkpoints usually
+rates higher there than under `--full`. The tasks a bot plays alone (the Fight Cave, the Inferno, the bosses, trading) are quick over the
 whole schedule already. Iterate on the quick one; run `--full` before a decision that is close, with the time for it left
 on the clock:
 
@@ -198,7 +218,8 @@ class Bot:
         return acts
 ```
 
-- The view is a dict whose keys read as attributes too: the clock (`minute`, `minutes_left`), `coins`, `items`, the eight
+- The view is a dict whose keys read as attributes too, but for `view["items"]` (`view.items` is the dict's own method): the
+  clock (`minute`, `minutes_left`), `coins`, `items`, the eight
   `slots`, `market` (each item's guide, the bots' best bid and ask, the market makers' and the backstop's quotes, the
   best open prices of other players, its buy limit and what is left of it, how many the bots buy from one account
   in an hour), the `trades` since the last view, and each

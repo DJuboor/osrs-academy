@@ -7,7 +7,8 @@ prays against its focus's next swing, flicking against one that keeps to one sty
 opponent is not protecting (ice barrage on one not frozen, then range, melee with the set's weapon, blood barrage; with
 every open style prayed against, the first open one anyway); a special (godsword, claws, maul, dragon dagger, as
 carried) once the opponent is under 55%; eats below two thirds and a karambwan below 45%; a brew below 40%, a restore or
-prayer potion at low prayer, its boosts while they raise something."""
+prayer potion at low prayer, its boosts while they raise something.
+It picks its style as its own swing comes due and keeps that gear on between swings."""
 
 # (attack, its kind's head, kind): ice barrage, range, melee with the set's weapon, blood barrage
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1), (1, "mage", 2))
@@ -16,6 +17,7 @@ PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}  # wh
 
 class Bot:
     def __init__(self):
+        self.pick = None  # the style of its last swing (STYLES)
         self.shown = {}  # each other player's styles worn or swung (its focus's swings: the fight entry's)
         self.worn, self.kept = {}, {}  # each other player's weapon style and the ticks it has kept it
 
@@ -68,11 +70,13 @@ class Bot:
         open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
         fits = [(att, head, kind) for att, head, kind in open_
                 if not o[PROTECTS[att]] and not (head == "mage" and kind == 1 and o.frozen_ticks > 0)]
+        if self.pick in open_ and s.ticks_to_next_attack * 8 > 1:  # its gear stays on between its swings
+            fits = [self.pick]
         spec = next((k for k in (3, 2, 5, 4) if o.hitpoints < 0.55 and mask["attack"][3] and mask["melee"][k]), None)
         if spec is not None:
             a["attack"], a["melee"] = 3, spec
         elif fits or open_:
-            att, head, kind = (fits or open_)[0]
+            att, head, kind = self.pick = (fits or open_)[0]
             a["attack"] = att
             if head:
                 a[head] = kind

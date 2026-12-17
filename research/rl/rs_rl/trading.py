@@ -61,7 +61,8 @@ SCORES = {t: s.doc for t, s in TASKS.items()}
 
 
 class View(dict):
-    """A step's view: a dict whose keys read as attributes too (`view.coins`, `view["market"][385]["guide"]`)."""
+    """A step's view: a dict whose keys read as attributes too (`view.coins`, `view["market"][385]["guide"]`), but for
+    `view["items"]`: `view.items` is dict's own method."""
 
     def __getattr__(self, name: str) -> Any:
         try:
@@ -374,7 +375,7 @@ def describe(task: str) -> str:
     s = TASKS[task]
     return "\n".join([
         f"# {task}: a trading bot in the worlds' Grand Exchange", "", f"Score: {s.doc}.", "",
-        "## The view (a dict; keys read as attributes too), every ten game minutes",
+        "## The view (a dict; keys read as attributes too, but for view[\"items\"]: view.items is the dict's own method), every ten game minutes",
         "- minute, minutes_left: the run's clock; step_minutes: 10",
         "- coins, items {id: count}: the inventory (what is not in an offer or a collection box)",
         "- slots: eight entries, None or {item, sell, amount, price, done, state (active, aborted, completed), box_coins, box_items}",

@@ -31,7 +31,7 @@ from typing import Any
 import numpy as np
 
 from .botview import Schema
-from .byok import BUDGETS, BUILDS, seal
+from .byok import BRACKETS, BUDGETS, BUILDS, seal_kit
 from .client import ToolError, World
 
 log = logging.getLogger("rs_rl.ladderbots")
@@ -144,10 +144,11 @@ class Row:
         return [l for l in LADDERS if (KITS if l == KITS else BYOK) in self.bots and not self.bots[KITS if l == KITS else BYOK].failed]
 
     def kit(self, budget: str, build: str) -> str | None:
-        """Its byok bot's kit for a bracket, sealed as the Bench seals it (rs_rl.byok.seal), asked once; None: the
-        bracket's anchor kit (the world's), as the Bench gives a bot that brings none that passes."""
+        """Its byok bot's kit for a bracket, asked once: its team for the bracket's coins (unlimited: the Bench's largest
+        cash stack) and its build's total level, or a kit's (Bot.kit); None: the bracket's anchor kit (the world's)."""
         if (budget, build) not in self.kits:
-            got = seal(self.bots[BYOK].kit(build, BUDGETS[budget]), budget, build)
+            team = self.bots[BYOK].team(BUDGETS[budget] or BRACKETS[BYOK][-1][0], sum(BUILDS[build]), 1)
+            got = seal_kit(team[0] if team else self.bots[BYOK].kit(build, BUDGETS[budget]), budget, build)
             self.kits[(budget, build)] = got[0] if got else None
         return self.kits[(budget, build)]
 

@@ -3,6 +3,7 @@
 in the repository).
 
     academy describe duel-kits                  the view's entries and the action's heads, in words
+    academy team bot.py wilderness              the team your bot brings to each bracket, and why one is refused
     academy practice bot.py duel-kits           your bot against the public practice opponents (any task: describe's)
     academy yardstick bot.py graardor           your bot against the hidden panel on the public seeds (the practice
                                                 service), rated as grading rates it and measured (the task's measurement)
@@ -65,12 +66,37 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
         out["mean_score"] = {n: round(float(np.mean(v)), 3) for n, v in scores.items()}
         log.info("your mean score %.3f: %s", out["mean_score"]["bot"], g.SCORES[task])
     else:
-        h2h, _ = g.play(task, opponents, drawn, threads, against=bot, kits=g.kits_for(task, drawn))
+        kits = g.kits_for(task, drawn)
+        h2h, _ = g.play(task, opponents, drawn, threads, against=bot, kits=kits)
+        if kits:
+            out["teams"] = teams_said(kits.said("bot"))
     for o in opponents:
         w, lo, d = g.record(h2h, "bot", o.name)
         out["opponents"][o.name] = {"won": w, "lost": lo, "drawn": d, "share": round((w + d / 2) / max(1, w + lo + d), 3)}
     out |= {"overall": g.tally(h2h, "bot"), "step_errors": bot.errors, "last_error": bot.error, "seconds": round(time.monotonic() - t0, 1)}
     return out
+
+
+def teams_said(teams: list[dict]) -> list[dict]:
+    """A bot's team in each bracket, its worth and total level, told on the log where the rules refused it."""
+    for t in teams:
+        if "refused" in t:
+            log.info("%s coins, total level %s: your team is refused, the anchor team fights: %s", f"{t['gold']:,}", f"{t['levels']:,}", t["refused"])
+    return [{k: v for k, v in t.items() if k != "team"} for t in teams]
+
+
+def team(bot_py: str, task: str) -> list[dict]:
+    """The team [bot_py] brings to each of [task]'s brackets, as the grader seals it: its worth and total level, its
+    loadouts, and why it was refused (the anchor team's numbers then, which fights in its place)."""
+    from . import grade as g
+    from .botview import load_bot, schema_of
+    from .byok import BRACKETS
+    if task not in BRACKETS:
+        raise SystemExit(f"academy team: {task} gives the kit; the tasks that take a team: {', '.join(BRACKETS)}")
+    teams = g.Teams(task, {"brackets": BRACKETS[task]})
+    teams.ask([g.Local("bot", load_bot(bot_py), schema_of(task))])
+    teams_said(teams.said("bot"))
+    return teams.said("bot")
 
 
 # ---- the yardstick and versus baseline: the hidden panel in the practice service ----
@@ -93,6 +119,7 @@ def yardstick(bot_py: str, task: str, full: bool = False) -> dict:
              out["games"], plus)
     if "ceiling" in out:
         log.info("%s", out["ceiling"])
+    teams_said(out.get("teams", []))
     return out
 
 
@@ -197,6 +224,9 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--seeds", type=int, default=8, help="seeds drawn (a match's seed is played from either side, a round's in every seating)")
     s.add_argument("--seed", type=int, default=0, help="the draw's seed")
     s.add_argument("--threads", type=int, default=2)
+    s = sub.add_parser("team", help="the team a bot brings to each of a task's brackets: its worth, its total level, why one is refused")
+    s.add_argument("bot", help="your bot.py")
+    s.add_argument("task", choices=list(TASKS))
     s = sub.add_parser("yardstick", help="a bot against the hidden panel on the public seeds (the practice service), rated")
     s.add_argument("bot")
     s.add_argument("task", choices=list(TASKS))
@@ -279,6 +309,8 @@ def main(argv: list[str] | None = None) -> None:
         print(schema_of(a.task).describe())
     elif a.cmd == "practice":
         print(json.dumps(practice(a.bot, a.task, a.seeds, a.seed, a.threads), indent=1))
+    elif a.cmd == "team":
+        print(json.dumps(team(a.bot, a.task), indent=1))
     elif a.cmd == "yardstick":
         print(json.dumps(yardstick(a.bot, a.task, a.full), indent=1))
     elif a.cmd == "versus":

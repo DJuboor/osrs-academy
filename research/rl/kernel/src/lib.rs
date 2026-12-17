@@ -1312,6 +1312,48 @@ unsafe fn duel_fights<'a>(kind: i32, k: *mut std::ffi::c_void) -> &'a mut Vec<du
     }
 }
 
+/// Agent `seat` of fight `fight` (counted as the caller's rows are: Stealing Creation's sides alternating) fixed to a loadout (duel::gear's text, NUL-terminated: its levels and, in `skills=`, its
+/// Stealing Creation skills), before the reset; 0 when the text is no loadout (nothing set), else 1.
+#[no_mangle]
+pub unsafe extern "C" fn rtd_loadout(kind: i32, k: *mut std::ffi::c_void, fight: usize, seat: usize, text: *const std::ffi::c_char) -> i32 {
+    let Ok(text) = std::ffi::CStr::from_ptr(text).to_str() else { return 0 };
+    let Some(b) = duel::gear::parse(text) else { return 0 };
+    let f = &mut duel_fights(kind, k)[fight];
+    let n = f.p.len();
+    let seat = if kind == 6 { (0..n).find(|&i| stealingcreation::place(i, n) == seat).unwrap() } else { seat };
+    let p = &mut f.p[seat];
+    (p.loadout, p.skills) = (Some(b), duel::gear::skills(text));
+    1
+}
+
+/// Every game of kernel `k` draws its seats' loadouts from a pool (duel::gear::Pool's text, NUL-terminated), from the next
+/// game on, each fight from a generator of its own (`seed`); a seat with a kit or loadout of its own keeps it. 0 when the
+/// text is no pool (nothing set), else 1.
+#[no_mangle]
+pub unsafe extern "C" fn rtd_pool(kind: i32, k: *mut std::ffi::c_void, text: *const std::ffi::c_char, seed: i64) -> i32 {
+    let Some(pool) = std::ffi::CStr::from_ptr(text).to_str().ok().and_then(duel::gear::Pool::parse) else { return 0 };
+    let pool = std::sync::Arc::new(pool);
+    for (i, f) in duel_fights(kind, k).iter_mut().enumerate() {
+        f.pool = Some(Box::new(duel::gear::Draw { pool: pool.clone(), r: rng::JavaRandom::new(rng::mix(seed.wrapping_mul(1_000_003).wrapping_add(i as i64))),
+            fixed: f.p.iter().map(|p| p.loadout.is_some() || p.kit >= 0).collect(), drawn: vec![-1; f.p.len()] }));
+    }
+    1
+}
+
+/// What each agent of kernel `k` drew from its pool for the game it is in (gear::Draw.drawn), into `out`, one an agent; nothing
+/// where it has no pool.
+#[no_mangle]
+pub unsafe extern "C" fn rtd_drawn(kind: i32, k: *mut std::ffi::c_void, out: *mut i32) {
+    let mut at = 0;
+    for d in duel_fights(kind, k).iter().filter_map(|f| f.pool.as_ref()) {
+        let n = d.drawn.len();
+        for i in 0..n {
+            *out.add(at + if kind == 6 { stealingcreation::place(i, n) } else { i }) = d.drawn[i];
+        }
+        at += n;
+    }
+}
+
 /// Fight `fight`'s record on (a fresh one) or off.
 #[no_mangle]
 pub unsafe extern "C" fn rtd_tape(kind: i32, k: *mut std::ffi::c_void, fight: usize, on: i32) {

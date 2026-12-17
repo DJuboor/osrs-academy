@@ -102,9 +102,22 @@ def test_a_score_task_is_scored_as_the_grader_scores_it():
     assert abs(score("kalphite-king", team, kills=2) - 2.4) < 1e-9 and score("duel-kits", [{}, {}]) is None
 
 
-def test_an_own_kit_duels_replay_says_its_brackets_and_each_sides_worth():
-    from rs_rl.confirm import byok_note
-    kit = "stats=99,1,99,99,99,52,99;sets={};items=;food=385x0;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="
-    whip, scimitar = byok.price(4151), byok.price(4587)
-    assert byok_note({"brackets": [["1m", "main"], ["10m", "pure"]]}, 1, [kit.format(4151), kit.format(4587)], [0, 1]) == \
-        f"10m pure, {whip:,} v {scimitar:,} coins"
+def test_a_run_brings_each_sides_sealed_team_and_says_what_it_is_worth():
+    from rs_rl.confirm import brought
+    from rs_rl.grade import Player
+    kit = "stats=60,1,60,60,1,1,1;sets={};items=;food=385x0;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="
+
+    class Side(Player):
+        def __init__(self, name, team):
+            self.name, self.brings = name, team
+
+        def team(self, gold, levels, seats):
+            return self.brings
+    gold, levels = byok.BRACKETS["duel-byok"][0]
+    a, b = Side("a", [kit.format(4587)]), Side("b", [kit.format(4151)])  # a whip asks 70 Attack: the bracket's anchor fights
+    kits, note = brought("duel-byok", {"brackets": [[gold, levels]]}, 0, [a, b], [0, 1])
+    anchor = byok.anchor("duel-byok", gold, levels)
+    assert kits == [byok.sealed("duel-byok", a.brings, gold, levels, 1)[0], anchor[0]]
+    assert a.place(0)["loadout"] == kits[0] and b.place(1) == {"seat": 0, "loadout": anchor[0], "gold": gold, "levels": levels}
+    worth = byok.worth(byok.parse(anchor[0]))
+    assert note == f"{gold:,} coins, total level {levels:,}: {byok.price(4587):,} and 184 v {worth:,} and {byok.total_level(byok.parse(anchor[0]))}"

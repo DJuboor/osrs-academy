@@ -54,12 +54,17 @@ def kernel_games(task: str, bot, seeds: dict, n: int, other=None) -> list[dict]:
     rows: Stealing Creation's red, the engine's second half as rs_rl.confirm.sides seats it), a game each, played as
     rs_rl.grade.match plays a pairing (a game's end starts it over, uncounted): each game's ticks, hitpoints dealt and
     count (MARGINS)."""
-    from rs_rl.grade import ARENAS, MARGINS, _restart, byok_kits, kits_of
+    from rs_rl.grade import ARENAS, MARGINS, Teams, _restart, kits_of
     arena = ARENAS[task]
     seats = arena.seats
-    if task == "duel-byok":
-        kit = byok_kits(seeds)
-        kits = [kit((bot, bot), j, bot) for j in range(n) for _ in range(seats)]
+    if "brackets" in seeds:
+        teams, side = Teams(task, seeds), arena.team
+        kits = []
+        for j in range(n):
+            for s in range(seats):
+                k = s // 2 if arena.kind == "match" else s % side
+                kits.append(teams.of(bot, j)[k])
+                (bot if other is None or s % 2 == 0 else other).sit(j * seats + s, k, kits[-1], seeds["brackets"][j])
     else:
         kits = [k for j in range(n) for k in kits_of(task, seeds, j)] if "kits" in seeds else None
     env = arena.make(n * seats, kits, 2)

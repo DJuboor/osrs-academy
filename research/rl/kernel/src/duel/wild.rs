@@ -76,7 +76,7 @@ pub fn data() -> &'static Data {
     D.get_or_init(|| {
         let text = include_str!("../../tests/golden/wild_data.txt");
         let mut spawn = (0, 0);
-        let (mut alch, mut guide) = ([vec![-1; 20000], vec![-1; 20000]], [vec![0i64; 20000], vec![0i64; 20000]]);
+        let (mut alch, mut guide) = bounty::any_gear();
         for line in text.lines() {
             let t: Vec<&str> = line.split_whitespace().collect();
             let n = |k: usize| -> i32 { t[k].parse().unwrap() };
@@ -633,67 +633,7 @@ impl Fight {
     /// Env.restart's part for side i in the wild task: the character new, its build drawn, Wild.fixture on
     /// (duel_macro_mixed's kit at the lobby).
     fn wild_setup(&mut self, i: usize) {
-        let tick = self.tick;
-        let build = if self.p[i].kit >= 0 { kit(self.p[i].kit as u8) } else { let n = self.r.next_int(4); kit(n as u8).vary(&mut self.r) };
-        let p = &mut self.p[i];
-        if p.running {
-            p.stop_combat(tick);
-        }
-        p.clear_pulse(tick);
-        p.q_reset();
-        p.build = build;
-        p.lay = super::space::layout_of(&build);
-        p.bot = None;
-        p.quests |= (build.name < 2) as u8 | ((build.tier_down as u8) << 1);
-        (p.run, p.run_energy, p.ancient, p.armour_set, p.energy_on) = (false, 100.0, build.ancient, -1, true);
-        p.origin = Some((0, 0));
-        p.fixed = build.stats;
-        p.dynamic = build.stats;
-        p.set_xp();
-        p.hp = build.stats[HP];
-        p.prayer_points = build.stats[PRAY] as f64;
-        p.spec_energy = 100;
-        p.dead = false;
-        p.nprayers = 0;
-        p.prayed();
-        (p.next_eat, p.next_consume, p.next_drink, p.magic_delay) = (0, 0, 0, 0);
-        p.next_attack = tick;
-        (p.frozen, p.immune, p.poison) = (0, 0, 0);
-        p.spell = -1;
-        p.equip = [Slot::default(); 14];
-        (p.inv, p.cnt, p.free) = ([Slot::default(); 28], [0; NCLASS], 28);
-        let mut carried: Vec<i32> = Vec::new();
-        for id in (1..build.nsets).flat_map(|k| build.set(k).iter().copied()).chain(build.items.iter().copied().filter(|&x| x != 0)) {
-            if !build.set(0).contains(&id) && !carried.contains(&id) {
-                carried.push(id);
-            }
-        }
-        for id in carried {
-            p.add(id, 1, None);
-        }
-        for k in 0..build.npots {
-            if build.pots[k] > 0 {
-                p.add(build.potion(k).unwrap()[0], build.pots[k], None);
-            }
-        }
-        if build.runes {
-            for (id, n) in [(560, 120), (565, 80), (555, 120), (566, 10)] {
-                p.add(id, n, None);
-            }
-        }
-        p.add(build.food, build.foods, None);
-        p.add(build.combo, build.combos, None);
-        for &id in build.set(0) {
-            p.equip[it(id).slot as usize] = Slot { id, n: 1 };
-        }
-        if build.ammo {
-            p.equip[13] = Slot { id: ammo_of(build.name), n: 100 };
-        }
-        p.worn_changed(true);
-        p.teleport = Some((LOBBY.0 + i as i32, LOBBY.1));
-        p.done = false;
-        p.cols_for = 0;
-        (p.steps, p.ticks, p.ev_dealt, p.ev_taken) = (0, 0, 0, 0);
+        self.mixed_setup(i, (LOBBY.0 + i as i32, LOBBY.1), usize::MAX);
     }
 
     /// Wild.carry: an item into side i's pack, a shark (the highest slot's) making room in a full one.

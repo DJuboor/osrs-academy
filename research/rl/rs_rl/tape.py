@@ -111,9 +111,9 @@ def record(task: str, tape: Tape, seed: int, names: list[str], sides: list[int])
             "result": tape.result, "info": tape.info, "ticks": len(tape.frames), "frames": tape.frames}
 
 
-def graded(task: str, bot, against, seeds: dict, seed: int = 0, side: int = 0, threads: int = 2) -> dict[str, Any]:
+def graded(task: str, bot, against, seeds: dict, seed: int = 0, side: int = 0, threads: int = 2, teams: Any = None) -> dict[str, Any]:
     """[bot] (a grade.Player) against [against] on seed [seed] from side [side] (a score task's: alone), played as the
-    grader plays it, recorded.
+    grader plays it, recorded; [teams] (grade.Teams) the sides' own where the caller has asked for them.
     The grader's seeds up to [seed] are played (a game's rolls are its place in the batch: its seed and side), the
     others' records never kept."""
     from . import grade
@@ -130,7 +130,7 @@ def graded(task: str, bot, against, seeds: dict, seed: int = 0, side: int = 0, t
     if arena.kind != "match":
         raise NotImplementedError(f"{task}: a {arena.kind} task's record is not here yet")
     tape = Tape(0, 2 * seed + side)
-    grade.match(task, [(bot, against)], upto, threads, kits=grade.kits_for(task, upto), tape=tape)
+    grade.match(task, [(bot, against)], upto, threads, kits=teams, tape=tape)
     who = [0 if s % 2 == side else 1 for s in range(seats)]
     names = [(bot.name if w == 0 else against.name) for w in who]
     return record(task, tape, seed, names, who)
