@@ -294,7 +294,7 @@ crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>
   #bench has new models, tasks and leaders; #lab has releases. The first run records where things stand and posts nothing.
 - **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
   Bench's bots), and a match with anyone else on a side is left out.
-- **The bugs and feature-requests forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,
+- **The bugs and ideas forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,
   tags, link, and up to four images of 4 MB). `just bugs dismiss <id> <why>` posts `<why>` in the thread, so write it for its
   reader, and tags it; a shipped `fixes #<n>` of a promoted one answers "Live now." and tags it Fixed or Done.
 - `python3 discord.py --dry-run --state <a copy of the state> feed collect` on the host prints every payload and posts nothing.

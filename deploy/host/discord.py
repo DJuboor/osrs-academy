@@ -6,7 +6,7 @@
     feed                 what is new on the site since the last run: in #ladder an upset, a new version's first
                          time on top of a ladder, a finished Duel Tournament; in #bench the board's new models, tasks and leaders; in
                          #lab a release. The first run posts nothing: it records where things stand
-    collect              each new post in the bugs and feature-requests forums as a report in the outbox
+    collect              each new post in the bugs and ideas forums as a report in the outbox
                          <data_dir>/discord/data/reports/, which reports.sh moves to the bucket beside the worlds'
                          (`just bugs inbox`, world "discord"). The bot's own threads are no reports
     answer <report> <fixed|no|none>   the line on stdin as a reply in that report's thread, tagged Fixed or Done, Not a bug
@@ -46,7 +46,7 @@ IMAGES, IMAGE_MAX = 4, 4 << 20     # a report's
 REPORTS_A_RUN, REPORTS_A_DAY = 10, 100
 TEXT_MAX = 4000     # a report's text (server platform.live.BugReports)
 CDN = {"cdn.discordapp.com", "media.discordapp.net"}
-FORUMS = {"bugs": "bug", "feature-requests": "feature"}
+FORUMS = {"bugs": "bug", "ideas": "feature"}
 TAGS = {"fixed": ("Fixed", "Done"), "no": ("Not a bug", "Not planned"), "none": ()}
 MAGIC = ((b"\x89PNG\r\n\x1a\n", "png"), (b"\xff\xd8\xff", "jpg"), (b"GIF8", "gif"))
 # the Bench's tasks whose names are not their keys' words (web/serve.py TASK_GROUPS)

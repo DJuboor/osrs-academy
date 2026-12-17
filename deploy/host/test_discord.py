@@ -44,7 +44,7 @@ def api(monkeypatch):
         answers = {"GET /users/@me": {"id": "1"}, "GET /users/@me/guilds": [{"id": "9"}], "GET /guilds/9/roles": [{"id": "77", "name": "Update pings"}],
                    "GET /guilds/9/channels": [{"id": "20", "name": "🔧│updates"}, {"id": "21", "name": "🏆│ladder"},
                        {"id": "30", "name": "🐛│bugs", "available_tags": [{"id": "5", "name": "Express"}, {"id": "6", "name": "Fixed"}, {"id": "7", "name": "Not a bug"}]},
-                       {"id": "31", "name": "💡│feature-requests", "available_tags": []}]}
+                       {"id": "31", "name": "💡│ideas", "available_tags": []}]}
 
         def __call__(self, method, path, body=None):
             if method != "GET":
