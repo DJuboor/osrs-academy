@@ -604,6 +604,9 @@ class Source:
         elif self.kind == "pvp_xsteal":
             go, act, f = m["go"], m["act"], m["fight"]
             u["attack"][:, 0], u["attack"][:, ATTACKS.index("melee")], u["attack"][:, ATTACKS.index("magic_ice")] = f[:, 0], f[:, 1], f[:, 2]
+            # a blow open on any enemy the target head names: the game takes the new focus before the blow, its fight head
+            # reads the old one, and a focus out of sight would leave no way to choose another (a target rides its attack)
+            u["attack"][:, ATTACKS.index("melee")] |= m["target"][:, 1:].any(1)
             u["target"][:, :m["target"].shape[1]] = m["target"]
             u["overhead"][:, :4] = m["prayer"][:, :4]
             u["overhead"][:, 5] = m["prayer"][:, 4]

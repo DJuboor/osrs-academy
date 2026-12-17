@@ -206,6 +206,11 @@ def test_a_mixed_run_plays_every_task_kickstarts_the_given_ones_and_its_checkpoi
     assert {"fighting", "attacking"} <= set(rows[0]["tasks"]["clanwars"]["behaviour"])
     assert {"at_deposit", "gathering", "clay", "walk_held", "walk_switch"} <= set(rows[0]["tasks"]["stealingcreation"]["behaviour"])
     assert {"in_their_castle", "carrying_theirs", "walk_held", "walk_switch"} <= set(rows[0]["tasks"]["castlewars"]["behaviour"]) and "kills_h" in rows[0]["tasks"]["pvm"]["boss"]["all"]
+    # And each task saved the learner's own weights and optimiser, the one copy its worker was handed
+    ck = torch.load(tmp_path / "b" / "checkpoints" / "u00002.pt", weights_only=False)["net"]
+    for t in played:
+        saved = torch.load(tmp_path / "b" / "tasks" / t / "latest.pt", weights_only=False)
+        assert saved["update"] == 2 and saved["opt"]["state"] and all(torch.equal(saved["net"][k], v.cpu()) for k, v in ck.items())
     # And its checkpoint, loaded as the leagues load the combat network, plays the cave's and the pit's rows within their masks
     ck = str(tmp_path / "b" / "checkpoints" / "u00002.pt")
     for env, task in ((KernelCavesEnv(4, "caves", reset_args={"wave": [1, 1]}), "caves"), (KernelPitEnv(8, seats=4), "pit")):
@@ -214,6 +219,20 @@ def test_a_mixed_run_plays_every_task_kickstarts_the_given_ones_and_its_checkpoi
         acts = entity_policy(ck, c)(obs, info["mask"])
         assert all(info["mask"][h["name"]][np.arange(len(acts)), acts[:, k]].all() for k, h in enumerate(c["actions"]["heads"]))
         env.close()
+
+
+@kernel
+def test_a_mixed_runs_first_update_keeps_its_staggered_games_apart(tmp_path):
+    from rs_rl.mix import Player, parser
+    # Given Castle Wars in a mix whose attack speed is set at the first update, its four games staggered over 40 ticks
+    a = parser().parse_args(["--net", "ego", "--ego-width", "32", "--attack-speeds", "2", "--scripted-frac", "0", "--steps", "4", "--mix-rows", "640", "--mix-threads", "1",
+                             "--mix", "castlewars=1", "--mix-stage", "castlewars=match", "--out", str(tmp_path),
+                             "--task-flags", "castlewars=--cw-seats 20 --bot rs_rl/cwbots.py:Teach --bot-teach 1 --stagger 40"])
+    player = Player(a, ["castlewars"], {"castlewars": 1.0}, {"castlewars": 0}, swap=False)
+    # When it plays its first update, then the games are still ten ticks apart
+    player.rollout(1, ["castlewars"])
+    assert sorted(player.subs["castlewars"].g.info["steps"][::40]) == [4, 14, 24, 34]
+    player.close()
 
 
 def test_the_go_and_take_plan_teaches_every_seat_of_a_game_without_roles_and_only_runners_with_them():

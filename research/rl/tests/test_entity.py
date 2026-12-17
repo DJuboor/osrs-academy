@@ -1,7 +1,7 @@
 """The entity space: both fights' observations as tokens in one set of columns, and their actions one to one."""
 import numpy as np
 
-from rs_rl.entity import BASE, ERRAND, GOTO, ITEM_KINDS, MAKE, NAMES, SIZES, Entity, pending, tokens_of
+from rs_rl.entity import ATTACKS, BASE, ERRAND, GOTO, ITEM_KINDS, MAKE, NAMES, SIZES, Entity, pending, tokens_of
 from rs_rl.env import load_contract
 
 
@@ -376,6 +376,11 @@ def test_stealing_creation_maps_its_players_to_actors_and_its_heads_both_ways():
     assert u[0, at["goto"]:at["goto"] + 16].tolist() == [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
     assert u[0, at["errand"] + 29] == 1
     assert u[0, at["make"] + 6] == 1 and u[0, at["errand"] + 8] == 1 and u[0, at["errand"] + 1] == 0 and u[0, at["familiar"]:at["familiar"] + 2].tolist() == [1, 0]
+    # And a blow is open wherever an enemy is in view, the fight head shut (the old focus out of sight) or not
+    blow = NAMES.index("attack"), ATTACKS.index("melee")
+    k = sum(SIZES[:blow[0]]) + blow[1]
+    m["target"][0, 4] = 1
+    assert u[0, k] == 0 and src.masks(m, {a: v[:1] for a, v in obs.items()})[0, k] == 1
 
 
 def test_boss_team_takes_seven_actor_slots_and_adds_its_team_and_hazard_entries_beside_every_older_column():

@@ -1186,7 +1186,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--duel-kernel", type=int, default=0, help="the duels in the fast kernel (rs_rl.kernel) on this many threads, in place of --duel-urls' worlds; no scripted pairs yet (--scripted-frac 0)")
     ap.add_argument("--duel-task", default=DUEL_TASK)
     ap.add_argument("--pit-seats", type=int, default=4, help="--duel-task pit: a round's players (2 to 8), its seats taken a pair at a time as the duels' are")
-    ap.add_argument("--cw-roles", action="store_true", help="--duel-task castlewars (R21): each game's rosters drawn from Castle.ROLES' team mixes, every seat in its role's kit with its role's token (the role lessons CW_LESSONS need it)")
+    ap.add_argument("--cw-roles", action=argparse.BooleanOptionalAction, default=False, help="--duel-task castlewars (R21): each game's rosters drawn from Castle.ROLES' team mixes, every seat in its role's kit with its role's token (the role lessons CW_LESSONS need it)")
     ap.add_argument("--cw-seats", default="2", help="--duel-task castlewars: each team's players (1 to 25), or a mix (5,10: the players split evenly over 5 v 5 and 10 v 10 games); a game's seats alternate Saradomin and Zamorak")
     ap.add_argument("--cl-seats", type=int, default=40, help="--duel-task clanwars: a war's players (an even number, 2 to 40: the Bench's 20 a side), seats alternating the two clans")
     ap.add_argument("--sc-team", type=int, default=2, help="--duel-task stealingcreation: a team's players (1 to 20, the game's cap); a game is two teams, its seats taken a pair at a time as the duels' are")
@@ -1280,7 +1280,7 @@ def parser() -> argparse.ArgumentParser:
     # bosses
     ap.add_argument("--boss-prayer", type=float, default=0.02)
     ap.add_argument("--boss-damage", type=float, default=0.5)
-    ap.add_argument("--lessons", action="store_true", help="the boss group goes through LESSONS, easy to hard, in place of --boss-task and --trip (rs_rl.fast: the duels through DUEL_LESSONS)")
+    ap.add_argument("--lessons", action=argparse.BooleanOptionalAction, default=False, help="the boss group goes through LESSONS, easy to hard, in place of --boss-task and --trip (rs_rl.fast: the duels through DUEL_LESSONS)")
     ap.add_argument("--lesson-window", type=int, default=400, help="a lesson's last episodes (each boss or opponent its share of them) whose mean kills or score must reach its bar")
     ap.add_argument("--lesson-floor", type=float, default=0.25, help="of a lesson's bar, what every boss or opponent in it must reach over its own recent episodes")
     ap.add_argument("--lesson-weights", action="store_true", help="a lesson's bosses (rs_rl.fast: checkpoints) drawn favouring the weak ones (draw_shares)")

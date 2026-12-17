@@ -280,28 +280,16 @@ object Castle {
         }
     }
 
-    /** The role nearest a person's kit as it stands (the table's fighting roles; the tunneller, the catapult's and the
-     *  medic are kits of their own): the runner with 90 Defence and Hitpoints, the freezer on the Ancient book with 94
-     *  Magic, the ranger with a ranged weapon in hand, else the defender. */
-    fun roleOf(p: Player): Int {
-        val lv = { s: Int -> p.skills.getStaticLevel(s) }
-        return ROLES.index(when {
-            lv(core.game.node.entity.skill.Skills.DEFENCE) >= 90 && lv(core.game.node.entity.skill.Skills.HITPOINTS) >= 90 -> "runner"
-            lv(core.game.node.entity.skill.Skills.MAGIC) >= 94 && p.spellBookManager.spellBook == core.game.node.entity.player.link.SpellBookManager.SpellBook.ANCIENT.interfaceId -> "freezer"
-            Duel.style(p)[1] == 1.0 -> "ranger"
-            else -> "defender"
-        })
-    }
-
     /**
      * A person's character in the game being played, handed to the policy by its own AI (platform.agent.Fights,
      * Seats.playPerson): its rows in this space and its acts through [act], on the side the game gave it, in its own gear
-     * as the portal left it, with [role]'s token ([roleOf]), from the game's start (or its joining) to its end. Its
+     * as the portal left it, with no role (the model learns the game without them, as the Bench plays it), from the
+     * game's start (or its joining) to its end. Its
      * focus is kept as [update] keeps a set's: one out of the game, in its death or on another floor replaced by the
      * nearest enemy on its floor. The game is the lobby's own, so its clock is the world's twenty minutes: the row's
      * time left is its share of that ([arrays]).
      */
-    class Live(val p: Player, val role: Int = roleOf(p)) : Seats.Play {
+    class Live(val p: Player) : Seats.Play {
         override val space = SPACE
         private val fight = Seats.Fight(p, task)
 
@@ -310,7 +298,7 @@ object Castle {
             val me = g.seat(p)
             if (me < 0) return null
             games[fight.e] = g
-            g.roles[me] = role
+            g.roles[me] = -1
             fun pick(seen: Boolean) = g.players.filter { enemy(p, it) && !dying(it) && (!seen || sees(p, it)) }
                 .minWithOrNull(compareBy<Player> { cheb(it.location, p.location) }.thenBy { g.seat(it) })
             if (fight.side == null) (pick(true) ?: pick(false))?.let { fight.begin(it, g.eps[g.seat(it)].build!!) }
