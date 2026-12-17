@@ -1357,7 +1357,8 @@ object Tools {
         var idle = 0
         var first = true
         var before: Int? = null
-        return Waits.park(now() + ticks * tickMs()) { out ->
+        // an action may outlast the call (a spot is fished until the pack is full): it answers "budget" before a client gives up
+        return Waits.park(now() + minOf(ticks * tickMs(), CALL_MS)) { out ->
             val p = a.player
             val why = if (first) { first = false; before = p?.interfaceManager?.opened?.id; if (out) "budget" else null } else when {
                 p == null -> "offline"
@@ -1447,11 +1448,13 @@ object Tools {
     }
 
     internal fun busy(p: Player): List<String> = buildList {
+        val home = content.skill.magic.homeTeleporting(p)
         if (p.walkingQueue.isMoving) add("moving")
-        if (p.pulseManager.hasPulseRunning()) add("acting")
+        // gathering and making run as scripts; so does the home teleport, which says so itself
+        if (p.pulseManager.hasPulseRunning() || p.scripts.working() && !home) add("acting")
         if (p.properties.combatPulse.isAttacking) add("combat")
         if (p.locks.isMovementLocked) add("locked")
-        if (content.skill.magic.homeTeleporting(p)) add("teleporting")
+        if (home) add("teleporting")
     }
 
     /** The block every result carries: where, hitpoints, why busy, what is open, messages and events since [since]. */
