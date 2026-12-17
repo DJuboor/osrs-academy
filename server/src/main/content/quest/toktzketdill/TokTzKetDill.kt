@@ -22,8 +22,7 @@ import org.rs09.consts.Components
  * - Where the cave entrances lead is read from the map: the mine door (2526,5181) to the mine's own mouth (2542,5190), the
  *   corridor's south end (2509,5181) to its north end (2508,5191).
  * - The third tunnel arrives at 2510,5197; tunnel arrivals 2078,5674 p0, 2064,5663 p1, 2091,5650 p2; crossing banks;
- *   monster tiles (fire 2074,5671 p1; lava 2078,5673, fire 2081,5673, hidden lava 2067,5674 on p2). No clipping
- *   read: check them on world 8.
+ *   monster tiles (DillTunnels.GUARDS), each within a bow's reach of where a player can stand.
  * - The lair map is not in the cache under any square I could find, so the fight is in the player's copy of the
  *   third tunnel's east end (Dill at 2086,5655 p2).
  * - Dill animations 9331 ranged, 9332 melee, 9335 death, 9336 tail slam (from the bas 1230 ready anims 9333/9334 and

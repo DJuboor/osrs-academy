@@ -37,12 +37,6 @@ class SeergazeNpcListeners : InteractionListener {
             DialogueLabeller.open(player, ExpeditionDialogue(seergazeName(player), npc.id), npc)
             return@on true
         }
-        on(intArrayOf(ANDIESS_BODY, KAEL_BODY, SAFALAAN_BODY), IntType.NPC, "hidden") { player, node ->
-            val npc = node as NPC
-            if (!SeergazeScenes.owned(npc, player)) return@on true
-            openDialogue(player, ScareDialogue(seergazeName(player), npc.id, if (player.isMale) "him" else "her"), npc)
-            return@on true
-        }
         // the hideout's other bunk beds
         on(intArrayOf(17668, 17669), IntType.SCENERY, "search") { player, _ ->
             sendMessage(player, "Your search reveals little more than a few personal items.")

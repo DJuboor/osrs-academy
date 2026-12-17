@@ -32,8 +32,63 @@ The steps follow the player's actual state: each applies when its condition hold
         "item": "Chisel",
         "id": 1755,
         "note": "the hideout's tool rack has one"
+      },
+      {
+        "item": "Rune crossbow",
+        "id": 9185,
+        "consumed": false,
+        "note": "or any second style beside melee, for the bodyguards"
+      },
+      {
+        "item": "Rune bolts",
+        "id": 9144,
+        "count": 100,
+        "note": "its ammunition"
+      },
+      {
+        "item": "Hammer",
+        "id": 2347,
+        "consumed": false
+      },
+      {
+        "item": "Steel nails",
+        "id": 1539,
+        "count": 10
+      },
+      {
+        "item": "Emerald",
+        "id": 1605
+      },
+      {
+        "item": "Cosmic rune",
+        "id": 564
+      },
+      {
+        "item": "Air rune",
+        "id": 556,
+        "count": 3
+      },
+      {
+        "item": "Rod of ivandis(10)",
+        "id": 7639,
+        "note": "any charge"
       }
-    ]
+    ],
+    "recommended": [
+      {
+        "item": "Lobster",
+        "id": 379,
+        "count": 12,
+        "food": true
+      }
+    ],
+    "skills": {
+      "Agility": 29,
+      "Construction": 20,
+      "Mining": 35,
+      "Crafting": 47,
+      "Firemaking": 40
+    }
   },
   "steps": [
     {
@@ -108,12 +163,9 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "top",
-      "text": "Climb to the top floor of the Paterdomus temple. After the meeting, fight Fistandantilus and Zaromark Sliver: once hit, each prays against the style that last hurt him, so switch between two styles every blow (poison and recoil get through). A beaten guard kneels out of the fight; when both are down they teleport away. If you leave, both come back at full health.",
+      "text": "Climb to the top floor of the Paterdomus temple and listen to the meeting there. Bring two weapons of different styles, one of them melee, and food: two bodyguards attack when it breaks up.",
       "when": {
-        "stage": [
-          10,
-          15
-        ]
+        "stage": 10
       },
       "target": {
         "name": "Ladder",
@@ -126,7 +178,69 @@ The steps follow the player's actual state: each applies when its condition hold
         "option": "Climb-up"
       },
       "expect": {
+        "stage": [
+          15,
+          20
+        ]
+      }
+    },
+    {
+      "id": "guards",
+      "text": "Beat Fistandantilus and Zaromark Sliver: once hit, each prays against the style that last hurt him, so change between two styles every blow (poison and recoil get through). A beaten guard kneels out of the fight; when both are down they teleport away. If you leave, both come back at full health: climb up to them again.",
+      "when": {
+        "stage": 15,
+        "area": [
+          3400,
+          3480,
+          3418,
+          3497,
+          2
+        ]
+      },
+      "puzzle": "seergaze-guards",
+      "fight": {
+        "npc": "Fistandantilus",
+        "switch": {
+          "melee": "Rune scimitar",
+          "range": "Rune crossbow"
+        },
+        "count": 2,
+        "x": 3410,
+        "y": 3489,
+        "z": 2,
+        "id": 7654,
+        "ends": {
+          "stage": 20
+        }
+      },
+      "expect": {
         "stage": 20
+      }
+    },
+    {
+      "id": "guards-again",
+      "text": "Climb back to the temple's top floor: the two bodyguards are there.",
+      "when": {
+        "stage": 15
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3409,
+        "y": 3484,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "area": [
+          3400,
+          3480,
+          3418,
+          3497,
+          2
+        ]
       }
     },
     {
@@ -271,7 +385,168 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 50
-      }
+      },
+      "route": [
+        {
+          "text": "Board the mended boat by the boathouse south of Burgh de Rott.",
+          "target": {
+            "name": "Boat",
+            "x": 3522,
+            "y": 3169,
+            "z": 0
+          },
+          "action": {
+            "option": "Board"
+          },
+          "done": {
+            "area": [
+              3600,
+              3155,
+              3610,
+              3165,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Jump onto the rock at the foot of the wall.",
+          "target": {
+            "name": "Rock",
+            "x": 3605,
+            "y": 3163,
+            "z": 1
+          },
+          "action": {
+            "option": "Jump-onto"
+          },
+          "done": {
+            "area": [
+              3605,
+              3163,
+              3605,
+              3163,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb up the rock.",
+          "target": {
+            "name": "Rock",
+            "x": 3604,
+            "y": 3163,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-up"
+          },
+          "done": {
+            "area": [
+              3601,
+              3163,
+              3601,
+              3163,
+              1
+            ]
+          }
+        },
+        {
+          "text": "Climb down through the kicked-in floorboards.",
+          "target": {
+            "name": "Floor",
+            "x": 3589,
+            "y": 3173,
+            "z": 1
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3588,
+              3173,
+              3588,
+              3173,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Climb over the wall rubble into sector one.",
+          "target": {
+            "name": "Wall rubble",
+            "x": 3589,
+            "y": 3180,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-over"
+          },
+          "done": {
+            "area": [
+              3592,
+              3180,
+              3592,
+              3180,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Push the latched wall (a knife or silver sickle unhooks it the first time).",
+          "target": {
+            "name": "Wall",
+            "x": 3640,
+            "y": 3253,
+            "z": 0
+          },
+          "action": {
+            "option": "Push"
+          },
+          "done": {
+            "area": [
+              3640,
+              3252,
+              3640,
+              3252,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Press the decorated wall.",
+          "target": {
+            "name": "Decorated wall",
+            "x": 3638,
+            "y": 3251,
+            "z": 0
+          },
+          "action": {
+            "option": "Press"
+          }
+        },
+        {
+          "text": "Open the rug and Climb-down the trapdoor.",
+          "target": {
+            "name": "Rug",
+            "x": 3639,
+            "y": 3249,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3615,
+              9605,
+              3640,
+              9655,
+              0
+            ]
+          }
+        }
+      ]
     },
     {
       "id": "flaygian",
@@ -413,8 +688,26 @@ The steps follow the player's actual state: each applies when its condition hold
         "stage": 60,
         "varbit": {
           "4573": 1,
-          "4575": 0
+          "4575": [
+            0,
+            4
+          ]
         },
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Coal",
+                "id": 453
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "4575": 0
+            }
+          }
+        ],
         "not": {
           "any": [
             {
@@ -459,13 +752,362 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "furnace-house",
-      "text": "Jump across the floorboards east, then north, and jump west through the damaged wall. Climb the ladder, search the trough, and take coal from the barrel.",
+      "id": "board-1",
+      "text": "Jump east onto the first floorboards.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Coal",
+                "id": 453
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "4575": 0
+            }
+          }
+        ],
+        "area": [
+          3634,
+          3316,
+          3636,
+          3319,
+          1
+        ]
+      },
+      "target": {
+        "name": "Floorboards",
+        "x": 3637,
+        "y": 3318,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Jump-to"
+      },
+      "expect": {
+        "area": [
+          3637,
+          3318,
+          3637,
+          3318,
+          1
+        ]
+      }
+    },
+    {
+      "id": "board-2",
+      "text": "Jump on to the floorboards further east.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Coal",
+                "id": 453
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "4575": 0
+            }
+          }
+        ],
+        "area": [
+          3637,
+          3317,
+          3638,
+          3319,
+          1
+        ]
+      },
+      "target": {
+        "name": "Floorboards",
+        "x": 3639,
+        "y": 3318,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Jump-to"
+      },
+      "expect": {
+        "area": [
+          3639,
+          3318,
+          3639,
+          3318,
+          1
+        ]
+      }
+    },
+    {
+      "id": "board-3",
+      "text": "Jump north.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Coal",
+                "id": 453
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "4575": 0
+            }
+          }
+        ],
+        "area": [
+          3639,
+          3317,
+          3641,
+          3319,
+          1
+        ]
+      },
+      "target": {
+        "name": "Floorboards",
+        "x": 3639,
+        "y": 3320,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Jump-to"
+      },
+      "expect": {
+        "area": [
+          3639,
+          3320,
+          3639,
+          3320,
+          1
+        ]
+      }
+    },
+    {
+      "id": "board-4",
+      "text": "Jump north again, to the damaged wall.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Coal",
+                "id": 453
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "4575": 0
+            }
+          }
+        ],
+        "area": [
+          3639,
+          3320,
+          3641,
+          3322,
+          1
+        ]
+      },
+      "target": {
+        "name": "Floorboards",
+        "x": 3639,
+        "y": 3324,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Jump-to"
+      },
+      "expect": {
+        "area": [
+          3639,
+          3324,
+          3639,
+          3324,
+          1
+        ]
+      }
+    },
+    {
+      "id": "wall",
+      "text": "Jump west through the damaged wall.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Coal",
+                "id": 453
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "4575": 0
+            }
+          }
+        ],
+        "area": [
+          3637,
+          3323,
+          3641,
+          3326,
+          1
+        ],
+        "varbit": {
+          "4574": [
+            0,
+            1
+          ]
+        }
+      },
+      "target": {
+        "name": "Damaged wall",
+        "x": 3636,
+        "y": 3324,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Jump-onto"
+      },
+      "expect": {
+        "area": [
+          3635,
+          3324,
+          3635,
+          3324,
+          1
+        ]
+      }
+    },
+    {
+      "id": "wall-again",
+      "text": "Jump west through the broken wall.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Coal",
+                "id": 453
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "4575": 0
+            }
+          }
+        ],
+        "area": [
+          3637,
+          3323,
+          3641,
+          3326,
+          1
+        ]
+      },
+      "target": {
+        "name": "Destroyed wall",
+        "x": 3636,
+        "y": 3324,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Jump-thru"
+      },
+      "expect": {
+        "area": [
+          3635,
+          3324,
+          3635,
+          3324,
+          1
+        ]
+      }
+    },
+    {
+      "id": "loft",
+      "text": "Climb the ladder to the furnace house's top floor.",
+      "when": {
+        "stage": 60,
+        "any": [
+          {
+            "lacks": [
+              {
+                "item": "Coal",
+                "id": 453
+              }
+            ]
+          },
+          {
+            "varbit": {
+              "4575": 0
+            }
+          }
+        ],
+        "area": [
+          3630,
+          3320,
+          3636,
+          3328,
+          1
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3633,
+        "y": 3325,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-up"
+      },
+      "expect": {
+        "area": [
+          3620,
+          3305,
+          3650,
+          3335,
+          2
+        ]
+      }
+    },
+    {
+      "id": "trough",
+      "text": "Search the trough: the furnace's funnel is under the debris below.",
       "when": {
         "stage": 60,
         "varbit": {
           "4575": 0
-        }
+        },
+        "area": [
+          3620,
+          3305,
+          3650,
+          3335,
+          2
+        ]
       },
       "target": {
         "name": "Trough",
@@ -476,13 +1118,134 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "action": {
         "option": "Search"
+      },
+      "expect": {
+        "varbit": {
+          "4575": 1
+        }
+      }
+    },
+    {
+      "id": "coal",
+      "text": "Take the coal from the barrel.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "4575": [
+            1,
+            4
+          ]
+        },
+        "lacks": [
+          {
+            "item": "Coal",
+            "id": 453
+          }
+        ],
+        "area": [
+          3620,
+          3305,
+          3650,
+          3335,
+          2
+        ]
+      },
+      "target": {
+        "name": "Barrel",
+        "x": 3636,
+        "y": 3323,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Coal",
+            "id": 453
+          }
+        ]
+      }
+    },
+    {
+      "id": "down-2",
+      "text": "Climb down the ladder.",
+      "when": {
+        "stage": 60,
+        "area": [
+          3620,
+          3305,
+          3650,
+          3335,
+          2
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3633,
+        "y": 3325,
+        "z": 2,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "area": [
+          3620,
+          3305,
+          3650,
+          3335,
+          1
+        ]
+      }
+    },
+    {
+      "id": "down-1",
+      "text": "Climb down to the furnace room.",
+      "when": {
+        "stage": 60,
+        "area": [
+          3630,
+          3320,
+          3636,
+          3328,
+          1
+        ]
+      },
+      "target": {
+        "name": "Ladder",
+        "x": 3635,
+        "y": 3323,
+        "z": 1,
+        "spawned": true
+      },
+      "action": {
+        "option": "Climb-down"
+      },
+      "expect": {
+        "area": [
+          3630,
+          3320,
+          3640,
+          3330,
+          0
+        ]
       }
     },
     {
       "id": "debris",
-      "text": "Bring a pickaxe: go down to the ground floor and excavate the mass of debris three times. Use the coal on the furnace, then a tinderbox.",
+      "text": "Excavate the mass of debris with a pickaxe, three times (Mining 35).",
       "when": {
-        "stage": 60
+        "stage": 60,
+        "varbit": {
+          "4575": [
+            1,
+            3
+          ]
+        }
       },
       "target": {
         "name": "Mass of debris",
@@ -494,6 +1257,73 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Excavate"
       },
+      "items": [
+        {
+          "item": "Bronze pickaxe",
+          "id": 1265,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "4575": 4
+        }
+      }
+    },
+    {
+      "id": "fuel",
+      "text": "Put the coal in the furnace.",
+      "when": {
+        "stage": 60,
+        "varbit": {
+          "4575": 4
+        }
+      },
+      "target": {
+        "name": "Furnace",
+        "x": 3635,
+        "y": 3325,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Coal"
+      },
+      "items": [
+        {
+          "item": "Coal",
+          "id": 453
+        }
+      ],
+      "expect": {
+        "varbit": {
+          "4575": 5
+        }
+      }
+    },
+    {
+      "id": "light",
+      "text": "Light the furnace with a tinderbox.",
+      "when": {
+        "stage": 60
+      },
+      "target": {
+        "name": "Furnace",
+        "x": 3635,
+        "y": 3325,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Tinderbox"
+      },
+      "items": [
+        {
+          "item": "Tinderbox",
+          "id": 590,
+          "consumed": false
+        }
+      ],
       "expect": {
         "stage": 65
       }
@@ -519,14 +1349,18 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
-      "id": "materials",
-      "text": "Search the barrel on the north wall (2 silver, 2 mithril bars), the shelf on the south-west wall (blessed silver sickle), and the crate in the room east of the entrance ladder (chain link mould). Smelt a silver bar at the Meiyerditch furnace with the mould for a silvthril chain.",
+      "id": "bars",
+      "text": "Search the barrel on the north wall for two silver and two mithril bars (four free spaces).",
       "when": {
         "stage": 70,
         "lacks": [
           {
             "item": "Silvthril chain",
             "id": 13154
+          },
+          {
+            "item": "Silver bar",
+            "id": 2355
           }
         ]
       },
@@ -539,7 +1373,133 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "action": {
         "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Silver bar",
+            "id": 2355
+          }
+        ]
       }
+    },
+    {
+      "id": "sickle",
+      "text": "Search the shelf on the south-west wall for a blessed silver sickle.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Silver sickle(b)",
+            "id": 2963
+          }
+        ]
+      },
+      "target": {
+        "name": "Shelf",
+        "x": 3621,
+        "y": 9643,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Silver sickle(b)",
+            "id": 2963
+          }
+        ]
+      }
+    },
+    {
+      "id": "mould",
+      "text": "Search the crate in the room east of the entrance ladder for the chain link mould.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Silvthril chain",
+            "id": 13154
+          },
+          {
+            "item": "Chain link mould",
+            "id": 13153
+          }
+        ]
+      },
+      "target": {
+        "name": "Crate",
+        "x": 3632,
+        "y": 9619,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "expect": {
+        "has": [
+          {
+            "item": "Chain link mould",
+            "id": 13153
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain",
+      "text": "Smelt a silver bar with the mould at the furnace you lit: a silvthril chain.",
+      "when": {
+        "stage": 70,
+        "lacks": [
+          {
+            "item": "Silvthril chain",
+            "id": 13154
+          }
+        ]
+      },
+      "target": {
+        "name": "Furnace",
+        "x": 3635,
+        "y": 3325,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "use": "Silver bar"
+      },
+      "items": [
+        {
+          "item": "Silver bar",
+          "id": 2355
+        },
+        {
+          "item": "Mithril bar",
+          "id": 2359
+        },
+        {
+          "item": "Chain link mould",
+          "id": 13153,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Silvthril chain",
+            "id": 13154
+          }
+        ]
+      },
+      "clicks": [
+        {
+          "interface": 438,
+          "component": 73
+        }
+      ]
     },
     {
       "id": "head",
@@ -576,7 +1536,7 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "safalaan",
-      "text": "Tell Safalaan the flail is underway. Take a saw from the tool rack on the west wall.",
+      "text": "Tell Safalaan the flail is underway.",
       "when": {
         "stage": 75
       },
@@ -595,8 +1555,45 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "saw",
+      "text": "Take a saw from the tool rack on the west wall.",
+      "when": {
+        "stage": [
+          75,
+          80
+        ],
+        "lacks": [
+          {
+            "item": "Saw",
+            "id": 8794
+          }
+        ]
+      },
+      "target": {
+        "name": "Tool rack",
+        "x": 3621,
+        "y": 9645,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Search"
+      },
+      "dialogue": [
+        "Saw"
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Saw",
+            "id": 8794
+          }
+        ]
+      }
+    },
+    {
       "id": "lab",
-      "text": "Go to the laboratory south-east of the furnace (through the slashed tapestry, down the stairs). Look at one of the bodies, then search the south door and pick the saw.",
+      "text": "Go down to the laboratory (through the slashed tapestry in north-east Meiyerditch). The Myreque lie there: walk up to one. Then search the south door and pick the saw.",
       "when": {
         "stage": 80
       },
@@ -618,7 +1615,69 @@ The steps follow the player's actual state: each applies when its condition hold
           82,
           100
         ]
-      }
+      },
+      "route": [
+        {
+          "text": "Slash the tapestry in the building in north-east Meiyerditch with a knife, and walk through.",
+          "target": {
+            "name": "Tapestry",
+            "x": 3638,
+            "y": 3304,
+            "z": 0
+          },
+          "action": {
+            "option": "Walk-through"
+          },
+          "done": {
+            "area": [
+              3638,
+              3305,
+              3638,
+              3305,
+              0
+            ]
+          }
+        },
+        {
+          "text": "Open the door.",
+          "target": {
+            "name": "Door",
+            "x": 3641,
+            "y": 3307,
+            "z": 0
+          },
+          "action": {
+            "option": "Open"
+          }
+        },
+        {
+          "text": "Climb down to the laboratory.",
+          "target": {
+            "name": "Staircase",
+            "x": 3643,
+            "y": 3304,
+            "z": 0
+          },
+          "action": {
+            "option": "Climb-down"
+          },
+          "done": {
+            "area": [
+              3620,
+              9672,
+              3645,
+              9705,
+              0
+            ]
+          }
+        }
+      ],
+      "items": [
+        {
+          "item": "Saw",
+          "id": 8794
+        }
+      ]
     },
     {
       "id": "through",
@@ -704,8 +1763,143 @@ The steps follow the player's actual state: each applies when its condition hold
       }
     },
     {
+      "id": "emerald",
+      "text": "Set an emerald in the blessed sickle with a chisel (Crafting 47).",
+      "when": {
+        "stage": 91,
+        "lacks": [
+          {
+            "item": "Silver sickle emerald(b)",
+            "id": 13155
+          },
+          {
+            "item": "Enchanted sickle emerald(b)",
+            "id": 13156
+          },
+          {
+            "item": "Ivandis flail (30)",
+            "id": 13117
+          }
+        ]
+      },
+      "action": {
+        "use": "Emerald",
+        "on": "Silver sickle(b)"
+      },
+      "items": [
+        {
+          "item": "Emerald",
+          "id": 1605
+        },
+        {
+          "item": "Silver sickle(b)",
+          "id": 2963
+        },
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Silver sickle emerald(b)",
+            "id": 13155
+          }
+        ]
+      }
+    },
+    {
+      "id": "enchant",
+      "text": "Cast Lvl-2 Enchant on the emerald sickle.",
+      "when": {
+        "stage": 91,
+        "has": [
+          {
+            "item": "Silver sickle emerald(b)",
+            "id": 13155
+          }
+        ]
+      },
+      "target": {
+        "name": "Silver sickle emerald(b)"
+      },
+      "action": {
+        "spell": "Lvl-2 Enchant"
+      },
+      "items": [
+        {
+          "item": "Silver sickle emerald(b)",
+          "id": 13155
+        },
+        {
+          "item": "Cosmic rune",
+          "id": 564
+        },
+        {
+          "item": "Air rune",
+          "id": 556,
+          "count": 3
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Enchanted sickle emerald(b)",
+            "id": 13156
+          }
+        ]
+      }
+    },
+    {
+      "id": "assemble",
+      "text": "Use the silvthril chain on the enchanted sickle, with the Rod of Ivandis and a chisel in your pack.",
+      "when": {
+        "stage": 91,
+        "has": [
+          {
+            "item": "Enchanted sickle emerald(b)",
+            "id": 13156
+          }
+        ]
+      },
+      "action": {
+        "use": "Silvthril chain",
+        "on": "Enchanted sickle emerald(b)"
+      },
+      "items": [
+        {
+          "item": "Silvthril chain",
+          "id": 13154
+        },
+        {
+          "item": "Enchanted sickle emerald(b)",
+          "id": 13156
+        },
+        {
+          "item": "Rod of ivandis(10)",
+          "id": 7639,
+          "note": "any charge"
+        },
+        {
+          "item": "Chisel",
+          "id": 1755,
+          "consumed": false
+        }
+      ],
+      "expect": {
+        "has": [
+          {
+            "item": "Ivandis flail (30)",
+            "id": 13117
+          }
+        ]
+      }
+    },
+    {
       "id": "flail",
-      "text": "With a chisel: emerald on the blessed sickle, cast Lvl-2 Enchant on it, then use the chain on it (with the Rod of Ivandis in your pack). Show Safalaan the flail.",
+      "text": "Show Safalaan the flail.",
       "when": {
         "stage": 91
       },
@@ -725,9 +1919,15 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "vyre",
-      "text": "Wield the Ivandis flail and kill a Vyrewatch (one roosts by the furnace house). Pick up its corpse and bring it to Safalaan.",
+      "text": "Wield the Ivandis flail and kill a Vyrewatch (one roosts by the furnace house): it leaves its corpse. Take it.",
       "when": {
-        "stage": 92
+        "stage": 92,
+        "lacks": [
+          {
+            "item": "Vyre corpse",
+            "id": 13157
+          }
+        ]
       },
       "target": {
         "name": "Vyrewatch",
@@ -739,6 +1939,53 @@ The steps follow the player's actual state: each applies when its condition hold
       "action": {
         "option": "Attack"
       },
+      "expect": {
+        "has": [
+          {
+            "item": "Vyre corpse",
+            "id": 13157
+          }
+        ]
+      },
+      "items": [
+        {
+          "item": "Ivandis flail (30)",
+          "id": 13117,
+          "worn": true
+        }
+      ],
+      "fight": {
+        "npc": "Vyrewatch",
+        "count": 1,
+        "x": 3638,
+        "y": 3327,
+        "z": 0,
+        "id": 7691,
+        "ends": "death"
+      }
+    },
+    {
+      "id": "vyre-report",
+      "text": "Bring the corpse to Safalaan.",
+      "when": {
+        "stage": 92
+      },
+      "target": {
+        "name": "Safalaan",
+        "x": 3625,
+        "y": 9645,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Talk-to"
+      },
+      "items": [
+        {
+          "item": "Vyre corpse",
+          "id": 13157
+        }
+      ],
       "expect": {
         "stage": 94
       }

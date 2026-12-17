@@ -12,6 +12,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Graphics
 
 /**
@@ -105,6 +106,24 @@ object WgsFights {
             Q.setFlag(player, "balance-beaten")
             WgsTalk.play(player, "RS:The mysterious stone/Battling the Balance Elemental/Upon dying", W.BALANCE_ELEMENTAL[0])
         }
+    }
+
+    /**
+     * Movario and Darve behind a player who touched the Stone of Jas, to talk to again when their talk broke off; gone
+     * when Lucien comes or the player leaves. Where they stand is chosen here: the sources say only "behind the player".
+     */
+    fun finders(player: Player) {
+        val here = RegionManager.getLocalNPCs(W.BESIDE_STONE, 10).any { it.id == W.MOVARIO_STONE && ownedBy(it, player) }
+        if (Q.stage(player) != Q.STONE_OF_JAS || here) return
+        val two = listOf(spawn(player, W.MOVARIO_STONE, W.BESIDE_STONE.transform(-1, 1, 0), attack = false), spawn(player, W.DARVE_STONE, W.BESIDE_STONE.transform(-1, -1, 0), attack = false))
+        two.forEach { it.isWalks = false }
+        submitWorldPulse(object : Pulse(2) {
+            override fun pulse(): Boolean {
+                if (player.isActive && Q.stage(player) == Q.STONE_OF_JAS && player.location.withinDistance(W.BESIDE_STONE, 32)) return false
+                two.forEach { if (it.isActive) it.clear() }
+                return true
+            }
+        })
     }
 
     /** Lucien's parting gift: two tormented demons, with Idria and the Guardians beside the player. */

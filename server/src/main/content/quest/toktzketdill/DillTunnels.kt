@@ -70,6 +70,7 @@ object DillTunnels {
     /** What the tunnel the player is in wants next, for the quest guide: [NEXT_ROCK] to [NEXT_MINE]. */
     const val ATTR_NEXT = "toktz:next"
     const val NEXT_ROCK = 1; const val NEXT_REPAIR = 2; const val NEXT_FIRE = 3; const val NEXT_LAVA = 4; const val NEXT_STONES = 5; const val NEXT_MINE = 6
+    const val NEXT_HIDDEN = 7     // the lava monster only the side tunnel reaches, before the gap's pillar shuts that off
 
     val WALLS = intArrayOf(31241, 31243, 31245)
     val CAVE_INS = intArrayOf(31251, 31253, 31254)
@@ -114,14 +115,19 @@ object DillTunnels {
         Spot(2, 31251, t(2059, 5663, 2)), Spot(2, 31254, t(2072, 5653, 2))
     )
 
-    /** The monsters across the lava, by bit in [ATTR_KILLED]: tunnel (plane), id and source tile. */
+    /**
+     * The monsters across the lava, by bit in [ATTR_KILLED]: tunnel (plane), id and source tile. No source gives their
+     * tiles; each is chosen at the lava's edge, within a bow's seven tiles of where a player can stand.
+     */
     class Guard(val bit: Int, val z: Int, val id: Int, val at: Location)
     val GUARDS = listOf(
         Guard(0, 1, FIRE_MONSTER, t(2074, 5671, 1)),
-        Guard(1, 2, LAVA_MONSTER, t(2078, 5673, 2)),
+        Guard(1, 2, LAVA_MONSTER, t(2078, 5672, 2)),
         Guard(2, 2, FIRE_MONSTER, t(2081, 5673, 2)),
-        Guard(3, 2, LAVA_MONSTER, t(2067, 5674, 2)) // behind the rock, reached from the dead-end side tunnel
+        Guard(3, 2, LAVA_MONSTER, t(2069, 5671, 2)) // behind the rock, reached from the dead-end side tunnel
     )
+    /** The lava monster behind the rock, by its bit. */
+    const val HIDDEN = 3
     /** Each tunnel's stepping stones: the line of stones and the two banks. */
     class Crossing(val z: Int, val near: Location, val far: Location)
     val CROSSINGS = listOf(Crossing(1, t(2074, 5665, 1), t(2074, 5669, 1)), Crossing(2, t(2079, 5666, 2), t(2079, 5670, 2)))
@@ -226,6 +232,7 @@ object DillTunnels {
         val alive = run.npcs.filter { it.isActive && !core.game.node.entity.combat.DeathTask.isDead(it) }
         setAttribute(player, ATTR_NEXT, when {
             src.z == 0 && getAttribute(player, ATTR_ROCK, 0) == 0 -> NEXT_ROCK
+            src.z == GAP.z && !across(src) && !killed(player, HIDDEN) && here(player, run).all { GAP in it.tiles } -> NEXT_HIDDEN
             here(player, run).isNotEmpty() -> NEXT_REPAIR
             across(src) || CROSSINGS.none { it.z == src.z } -> NEXT_MINE
             alive.any { it.id == FIRE_MONSTER } -> NEXT_FIRE

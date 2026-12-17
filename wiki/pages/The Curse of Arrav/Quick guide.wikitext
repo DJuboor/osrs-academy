@@ -175,7 +175,7 @@ The steps follow the player's actual state: each applies when its condition hold
    "when": {"stage": 60, "attribute": {"coa:vault-open": null}},
    "target": {"name": "Keypad", "x": 3292, "y": 10024, "z": 0, "spawned": true},
    "action": {"option": "Operate"},
-   "judgement": "the code is this player's own: read it off the code key and the decoder strips"
+   "puzzle": "coa-keypad"
   },
   {
    "id": "vault",

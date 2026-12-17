@@ -31,12 +31,14 @@ The steps follow the player's actual state: each applies when its condition hold
       {
         "item": "Water rune",
         "id": 555,
-        "count": 4
+        "count": 8,
+        "note": "four for the ice block, four for Jhallan; four Enchant sapphire tablets do for four of each"
       },
       {
         "item": "Cosmic rune",
         "id": 564,
-        "count": 4
+        "count": 8,
+        "note": "four for the ice block, four for Jhallan; four Enchant sapphire tablets do for four of each"
       },
       {
         "item": "Tinderbox",
@@ -86,14 +88,14 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "trials",
-      "text": "Ask Erjolf about his Trials, then offer to help; he teaches the fire rafts.",
+      "text": "Jump the stream by the flat rock, go through the cave opening to the pool and ask Erjolf about his Trials, then offer to help; he teaches the fire rafts.",
       "when": {
         "stage": 5
       },
       "target": {
         "name": "Erjolf",
-        "x": 3423,
-        "y": 5520,
+        "x": 3408,
+        "y": 5537,
         "z": 0,
         "spawned": true
       },
@@ -107,15 +109,15 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 10
-      }
+      },
+      "puzzle": "muspah-in"
     },
     {
       "id": "melt",
-      "text": "Take driftwood from the pile, make fire rafts with a knife, block and unblock the three streams with a spade and launch rafts until every side of the ice block is melted.",
+      "text": "Melt the ice a side at a time with fire rafts: take driftwood from the pile, carve it with a knife, and launch the rafts together from the pool's edge, one after another, with only one of the three streams left open (a spade blocks and opens them; flat rocks cross them). West side: open the east stream only, 2 rafts from the west shore. South side: the west stream only, 4 rafts from the south-east shore. East side: the south stream only, 5 rafts from the north-west shore. North side: the south stream only, 3 rafts from the north-west shore.",
       "when": {
         "stage": 10
       },
-      "judgement": "which streams to block depends on the shore you launch from (the wiki's raft table); the server holds the ice left",
       "items": [
         {
           "item": "Knife",
@@ -132,7 +134,8 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 20
-      }
+      },
+      "puzzle": "muspah-rafts"
     },
     {
       "id": "monster",
@@ -156,7 +159,8 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 30
-      }
+      },
+      "puzzle": "muspah-in"
     },
     {
       "id": "describe",
@@ -186,7 +190,8 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 40
-      }
+      },
+      "puzzle": "muspah-out"
     },
     {
       "id": "dig",
@@ -258,7 +263,8 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 70
-      }
+      },
+      "puzzle": "muspah-in"
     },
     {
       "id": "bore",
@@ -268,7 +274,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Ice block",
-        "x": 3423,
+        "x": 3487,
         "y": 5544,
         "z": 0,
         "spawned": true
@@ -289,7 +295,8 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 75
-      }
+      },
+      "puzzle": "muspah-in"
     },
     {
       "id": "enchant",
@@ -299,7 +306,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Ice block",
-        "x": 3423,
+        "x": 3487,
         "y": 5544,
         "z": 0,
         "spawned": true
@@ -321,7 +328,8 @@ The steps follow the player's actual state: each applies when its condition hold
       ],
       "expect": {
         "stage": 80
-      }
+      },
+      "puzzle": "muspah-in"
     },
     {
       "id": "muspah",
@@ -331,7 +339,7 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "target": {
         "name": "Muspah",
-        "x": 3423,
+        "x": 3487,
         "y": 5544,
         "z": 0,
         "spawned": true
@@ -341,7 +349,8 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 85
-      }
+      },
+      "puzzle": "muspah-in"
     },
     {
       "id": "erjolf-coast",
@@ -361,7 +370,8 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 88
-      }
+      },
+      "puzzle": "muspah-out"
     },
     {
       "id": "log",
@@ -431,11 +441,10 @@ The steps follow the player's actual state: each applies when its condition hold
     },
     {
       "id": "caverns",
-      "text": "Enter the caverns under the ritual site and lead Jhallan to the far west cave's south end (cold, dark and quiet); ask whether the spot is peaceful.",
+      "text": "Enter the caverns under the ritual site, ask Jhallan to follow you, and lead him to the south end of the far west cave (cold, dark and quiet). Ask there whether the spot is peaceful. No pet or familiar may be out.",
       "when": {
         "stage": 94
       },
-      "judgement": "Jhallan follows you through the caverns; the resting place is judged by where he stands",
       "target": {
         "name": "Cavern",
         "x": 2865,
@@ -445,13 +454,22 @@ The steps follow the player's actual state: each applies when its condition hold
       },
       "expect": {
         "stage": 96
+      },
+      "puzzle": "muspah-rest",
+      "action": {
+        "option": "Enter"
       }
     },
     {
       "id": "rest",
-      "text": "Bore four sapphires around Jhallan, then enchant them with four water and four cosmic runes; he freezes and leaves the tail.",
+      "text": "Bore four sapphires around Jhallan.",
       "when": {
-        "stage": 96
+        "stage": 96,
+        "not": {
+          "attribute": {
+            "muspah:jhallan-bored": true
+          }
+        }
       },
       "target": {
         "name": "Jhallan",
@@ -470,6 +488,29 @@ The steps follow the player's actual state: each applies when its condition hold
           "count": 4
         },
         {
+          "item": "Knife",
+          "id": 946
+        }
+      ]
+    },
+    {
+      "id": "freeze",
+      "text": "Enchant the sapphires with four water and four cosmic runes; he freezes and leaves his tail.",
+      "when": {
+        "stage": 96
+      },
+      "target": {
+        "name": "Jhallan",
+        "x": 2820,
+        "y": 10308,
+        "z": 0,
+        "spawned": true
+      },
+      "action": {
+        "option": "Enchant-sapphires"
+      },
+      "items": [
+        {
           "item": "Water rune",
           "id": 555,
           "count": 4
@@ -478,10 +519,6 @@ The steps follow the player's actual state: each applies when its condition hold
           "item": "Cosmic rune",
           "id": 564,
           "count": 4
-        },
-        {
-          "item": "Knife",
-          "id": 946
         }
       ],
       "expect": {

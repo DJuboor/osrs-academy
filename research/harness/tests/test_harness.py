@@ -75,6 +75,7 @@ def test_click_entries_become_calls():
     assert steps.click_call({"object": "Lever", "x": 4, "y": 5, "z": 0, "option": "Pull"}) == ("interact", {"target": "Lever", "option": "Pull", "x": 4, "y": 5})
     assert steps.click_call({"object": 2718, "x": 4, "y": 5, "z": 0, "use": "Feather"}, lambda x, y, i: f"Door ({i})") == ("use_item", {"item": "Feather", "target": "Door", "x": 4, "y": 5})
     assert steps.click_call({"x": 4, "y": 5, "use": "Pillar"}) is None  # no name and nothing to look it up with
+    assert steps.click_call({"item": "Fire raft", "option": "Launch"}) == ("inventory_option", {"item": "Fire raft", "option": "Launch"})
 
 
 def test_dialogue_choice_is_the_first_scripted_entry_offered():
@@ -418,6 +419,28 @@ def test_a_step_begun_on_low_hitpoints_with_the_food_banked_fetches_it_first():
     run.restock(steps.Plan("use"), {"items": [{"item": "Rope"}]})
     # Then the runner's food comes out of the bank before it walks anywhere
     assert ("bank_withdraw", {"item": "Lobster", "amount": staging.FOOD}) in s.args
+
+
+def test_a_fight_only_spells_win_is_cast_until_the_opponent_is_dead():
+    # Given TokTz-Ket-Dill's fire monster across the lava, which takes three blasts
+    from harness.quest import QuestRun
+
+    class Caster(FakeSession):
+        casts = 0
+
+        def call(self, tool, /, **args):
+            self.casts += tool == "cast_spell"
+            if tool == "wait_event":
+                return {"events": [{"kind": "kill"}], "reason": "event"} if self.casts == 2 else {"reason": "timeout"}
+            return super().call(tool, **args)
+
+    s = Caster({})
+    s.status = {"hitpoints": 99, "maxHitpoints": 99, "busy": []}
+    run = QuestRun(s, Guide("TokTz-Ket-Dill", "quest/toktz-ket-dill"), None, {})
+    # When the step's first cast is done and the fight goes on
+    run.fight(steps.Plan("spell", [("cast_spell", {"spell": "Fire Blast", "target": "Fire monster"})], fight={"npc": "Fire monster", "appears": "across the lava", "ends": "death"}), {})
+    # Then the spell is cast until it is dead, never the weapon swung
+    assert s.casts == 2
 
 
 def test_travel_refused_for_weapons_or_armour_is_told_by_its_reason():

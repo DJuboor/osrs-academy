@@ -27,6 +27,7 @@ class LegacyOfSeergazeTest {
             QuestRepository.register(LegacyOfSeergaze())
             SeergazeListeners().defineListeners()
             SeergazeNpcListeners().defineListeners()
+            core.game.node.entity.npc.NPCBehavior.register(SeergazeCombat.GUARD_IDS, BodyguardBehavior())
         }
     }
 
@@ -157,6 +158,22 @@ class LegacyOfSeergazeTest {
             assertTrue(SeergazeScenes.kneeling(guards[0]))
             assertEquals(Q.AMBUSH, LegacyOfSeergaze.stage(p))
             SeergazeScenes.guardDefeated(p, guards[1])
+            assertEquals(Q.FOUGHT, LegacyOfSeergaze.stage(p))
+            SeergazeScenes.clearGuards(p)
+        }
+    }
+
+    @Test
+    fun a_bodyguard_poison_or_recoil_finishes_counts_as_beaten() {
+        TestUtils.getMockPlayer("seer-poison").use { p ->
+            stage(p, Q.AMBUSH)
+            p.location = Location(3409, 3486, 2)
+            SeergazeScenes.spawnGuards(p, false)
+            val guards = core.game.world.repository.Repository.npcs.filter { it.isActive && SeergazeScenes.owned(it, p) }
+            for (g in guards) {
+                g.impactHandler.manualHit(p, g.skills.lifepoints, core.game.node.entity.combat.ImpactHandler.HitsplatType.POISON)
+                TestUtils.advanceTicks(3, false)
+            }
             assertEquals(Q.FOUGHT, LegacyOfSeergaze.stage(p))
             SeergazeScenes.clearGuards(p)
         }

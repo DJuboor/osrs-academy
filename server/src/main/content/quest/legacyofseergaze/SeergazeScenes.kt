@@ -54,6 +54,8 @@ object SeergazeScenes {
 
     fun owned(npc: NPC, player: Player) = getAttribute<String?>(npc, OWNER, null) == player.username
 
+    fun ownerOf(npc: NPC): Player? = getAttribute<String?>(npc, OWNER, null)?.let { core.game.world.repository.Repository.getPlayerByName(it) }
+
     fun spawnFor(player: Player, id: Int, loc: Location, walks: Boolean = false): NPC {
         val npc = NPC.create(id, loc)
         npc.isRespawn = false
@@ -163,6 +165,14 @@ object SeergazeScenes {
 
     fun guardsFighting(player: Player): Boolean = getAttribute<ArrayList<NPC>?>(player, GUARDS, null)?.any { it.isActive } ?: false
 
+    /** The quest helper's next blow: a bodyguard still in the fight, and the weapon of [styles] (melee, range) he does not pray against. */
+    fun openGuard(player: Player, styles: Map<*, *>): Map<String, Any>? {
+        val guard = getAttribute<ArrayList<NPC>?>(player, GUARDS, null)?.firstOrNull { it.isActive && !kneeling(it) } ?: return null
+        val shut = SeergazeCombat.prayer(guard)
+        val weapon = (if (shut == 0) styles["range"] else styles["melee"]) ?: return null
+        return mapOf("npc" to guard.name, "wield" to weapon, "switch" to true)
+    }
+
     /** A beaten bodyguard drops to one knee and stops fighting; when both are down they get up and teleport away. */
     val KNEEL = Animation(645) // guessed: the kneeling prayer pose, the cache names no kneel for these two
 
@@ -209,9 +219,21 @@ object SeergazeScenes {
             people.forEach { it.animate(Animation(836)) }
             runTask(player, 2) {
                 sendPlayerDialogue(player, "Hmm, something doesn't seem quite right... it's a bit dark down here, and it's too quiet! Hello? Is anyone there? Oh, no! Safalaan and the Myreque fighters!", FacialExpression.SCARED)
+                scareWhenNear(player, people)
             }
         }
     }
+
+    /** The bodies' own option is named "hidden", which the client never shows: whoever walks up to one has looked at it. */
+    private fun scareWhenNear(player: Player, bodies: List<NPC>) = GameWorld.Pulser.submit(object : Pulse(1) {
+        override fun pulse(): Boolean {
+            if (!player.isActive || !inBorders(player, LAB) || getAttribute(player, Q.ATTR_SCARED, false)) return true
+            val near = bodies.firstOrNull { it.isActive && it.location.withinDistance(player.location, 1) } ?: return false
+            if (player.dialogueInterpreter.dialogue != null || player.interfaceManager.isOpened) return false
+            openDialogue(player, ScareDialogue(seergazeName(player), near.id, if (player.isMale) "him" else "her"), near)
+            return true
+        }
+    })
 
     /** The bodies get up: they were only playing dead. */
     fun springUp(player: Player) {

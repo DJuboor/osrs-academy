@@ -79,6 +79,48 @@ class TaleOfTheMuspahTest {
         assertNull(MuspahCave.sideFor(s.toSet(), MuspahCave.Shore.NORTH_WEST, 5))
     }
 
+    /** Each move of the helper's is made as a player makes it: what it names is reached on foot from where they stand, then clicked. */
+    @Test
+    fun the_helper_leads_from_the_mountain_path_to_the_melted_ice() {
+        TestUtils.getMockPlayer("muspah-rafts").use { p ->
+            p.inventory.add(Item(Items.SPADE_952), Item(Items.KNIFE_946), Item(Items.TINDERBOX_590))
+            stage(p, Q.TAUGHT)
+            MuspahCave.enter(p); TestUtils.advanceTicks(2, false)
+            var moves = 0
+            while (Q.stage(p) < Q.MELTED) {
+                assertTrue(++moves < 60, "the ice still stands after $moves moves: ${MuspahCave.melted(p)}")
+                val move = MuspahCave.raftMove(p)
+                assertNotNull(move, "no move with the ice standing, at ${p.location}")
+                make(p, move!!)
+            }
+            assertEquals(0, p.inventory.getAmount(MuspahIds.FIRE_RAFT_ITEM))
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun make(p: Player, move: Map<String, Any>) {
+        fun click(m: Map<String, Any>, option: String) {
+            val at = Location.create(m["x"] as Int, m["y"] as Int, 0)
+            val thing = RegionManager.getObject(at)!!
+            var path = core.game.world.map.path.Pathfinder.find(p, thing)
+            fun walk() = path.points.lastOrNull()?.let { p.teleport(Location.create(it.x, it.y, 0)); TestUtils.advanceTicks(1, false) }
+            repeat(3) { if (path.isMoveNear) { walk(); path = core.game.world.map.path.Pathfinder.find(p, thing) } } // farther than one click finds a way
+            assertTrue(path.isSuccessful && !path.isMoveNear, "$option on ${thing.name} at $at cannot be reached from ${p.location}")
+            walk()
+            core.game.interaction.InteractionListeners.run(thing.id, core.game.interaction.IntType.SCENERY, option.lowercase(), p, thing)
+            TestUtils.advanceTicks(5, false)
+        }
+        val target = move["target"] as Map<String, Any>?
+        (move["action"] as Map<String, Any>?)?.let { return click(target!!, it["option"] as String) }
+        if (target != null) { p.teleport(Location.create(target["x"] as Int, target["y"] as Int, 0)); TestUtils.advanceTicks(1, false) }
+        for (c in move["clicks"] as List<Map<String, Any>>) when (c["option"]) {
+            "Take" -> click(c, "Take")
+            "Make-fireraft" -> MuspahCave.makeRaft(p)
+            "Launch" -> { MuspahCave.launch(p); TestUtils.advanceTicks(3, false) } // a click every few ticks, as a person clicks
+        }
+        TestUtils.advanceTicks(16, false)
+    }
+
     @Test
     fun jhallan_sleeps_only_in_the_far_west_caves_south_end() {
         assertEquals("suitable", MuspahListeners.verdict(Location.create(2820, 10308, 0)))
