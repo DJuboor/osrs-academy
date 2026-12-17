@@ -25,7 +25,8 @@ import kotlin.math.max
  * Each side's kit is drawn as duel_macro_mixed draws one (Duel.draw: the pure, the tribrid, the NH tribrid, the main,
  * levels and tier varied) and made legal as the game's passage makes it: no food, potions or runes; the game's five
  * bandages, 1,000 elemental and 300 catalytic runes and its tele-orb instead. A round is [ROUND_TICKS] ticks (2009's ten
- * minutes at 0.6 s, whatever this world's tick) and a stall [STALL_TICKS]; both sides run.
+ * minutes at 0.6 s, whatever this world's tick) and runs its full time unless the hunted dies or its stone is full: the
+ * lobby's rule that a stalled round ends early (FogMatch.stallCheck) is off here, as a side with a lead could wait it out; both sides run.
  *
  * Heads: duel_macro's fight (attack: a style with its whole set and its prayer; melee: the set or a special; mage: ice
  * or blood barrage, paid in the game's runes), the overhead, a move (two tiles one of eight ways, or to the Fist, the
@@ -36,7 +37,6 @@ import kotlin.math.max
 object Fog {
     const val SPACE = "fog"
     const val ROUND_TICKS = 1000
-    const val STALL_TICKS = 300
     /** Where a pair stands before its match takes it into the arena: the lobby, side by side (no zone of the game's acts there). */
     val LOBBY = Location(1700, 5600, 0)
     private const val PAY = 1000.0
@@ -76,11 +76,11 @@ object Fog {
     private val sides = java.util.WeakHashMap<Episodes.Episode, Side>()
     fun side(e: Episodes.Episode): Side? = sides[e]
 
-    /** Starts a pair's match (game thread, both fixtures on): the engine's own, its round and stall in 2009's ticks. */
+    /** Starts a pair's match (game thread, both fixtures on): the engine's own, its round in 2009's ticks and no stall. */
     fun start(a: Player, b: Player, ea: Episodes.Episode, eb: Episodes.Episode) {
         ready()
         for (p in listOf(a, b)) { FogMatch.of(p)?.let { if (it.phase != FogMatch.Phase.OVER) it.finish(null) }; p.settings.setRunToggled(true) }
-        val m = FogMatch(a, b, ROUND_TICKS, STALL_TICKS)
+        val m = FogMatch(a, b, ROUND_TICKS, Int.MAX_VALUE)
         m.start()
         sides[ea] = Side(m); sides[eb] = Side(m)
     }
