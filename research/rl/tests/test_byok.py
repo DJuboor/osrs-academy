@@ -105,6 +105,12 @@ def test_a_budget_in_coins_buys_what_the_exchange_prices_and_the_kit_table_wears
     assert byok.seal_kit(byok.text(dagger), "unlimited", "main") is not None
 
 
+def test_no_coins_buy_what_a_minigame_makes_in_its_own_arena():
+    # Stealing Creation's clay gear: no level asked, high bonuses, a few coins by alchemy
+    made = [i for i, v in byok.items().items() if "(class " in v["name"] or v["name"].startswith(("Sacred clay", "Volatile clay"))]
+    assert len(made) >= 95 and not any(byok.budgeted(i) for i in made)
+
+
 @kernel
 def test_a_budget_takes_the_pieces_the_kit_table_wears_but_the_corrupt_longsword():
     worn = {i for n in byok.TABLE for d in (False, True) for i in byok.gear(byok.parse(byok.kit_text(n, d)))}

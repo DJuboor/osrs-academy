@@ -112,7 +112,8 @@ def record(task: str, tape: Tape, seed: int, names: list[str], sides: list[int])
 
 
 def graded(task: str, bot, against, seeds: dict, seed: int = 0, side: int = 0, threads: int = 2, teams: Any = None) -> dict[str, Any]:
-    """[bot] (a grade.Player) against [against] on seed [seed] from side [side] (a score task's: alone), played as the
+    """[bot] (a grade.Player) against [against] (a round's: the list of its others, the bot's seat the seed's first) on
+    seed [seed] from side [side] (a score task's: alone), played as the
     grader plays it, recorded; [teams] (grade.Teams) the sides' own where the caller has asked for them.
     The grader's seeds up to [seed] are played (a game's rolls are its place in the batch: its seed and side), the
     others' records never kept."""
@@ -127,13 +128,27 @@ def graded(task: str, bot, against, seeds: dict, seed: int = 0, side: int = 0, t
         tape = Tape(0, seed)
         grade.scored(task, [bot], upto, threads, tape=tape)
         return record(task, tape, seed, [bot.name] * seats, [0] * seats)
-    if arena.kind != "match":
-        raise NotImplementedError(f"{task}: a {arena.kind} task's record is not here yet")
+    if arena.kind == "round":
+        tape, group = Tape(0, seed), [bot, *against]
+        grade.rounds(task, [(group, list(range(seed + 1)))], upto, threads, kits=teams, tape=tape)
+        who = list(grade.seating(seats, seed, 0))
+        return record(task, tape, seed, [group[w].name for w in who], who)
     tape = Tape(0, 2 * seed + side)
     grade.match(task, [(bot, against)], upto, threads, kits=teams, tape=tape)
     who = [0 if s % 2 == side else 1 for s in range(seats)]
     names = [(bot.name if w == 0 else against.name) for w in who]
     return record(task, tape, seed, names, who)
+
+
+def opponents(named: list, n: int) -> list:
+    """A round's [n] others from those [named], taken in turn and each a player of its own by name."""
+    import copy
+    out = []
+    for i in range(n):
+        p = copy.copy(named[i % len(named)])
+        p.name, p.bots = p.name + (f" {i // len(named) + 1}" if i >= len(named) else ""), {}
+        out.append(p)
+    return out
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -145,15 +160,17 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--seeds", required=True)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--side", type=int, default=0)
-    p.add_argument("--against", help="the opponent's bot.py (default the task's baseline)")
+    p.add_argument("--against", action="append", help="the opponent's bot.py (repeat for a round's others); default the task's baseline")
     p.add_argument("--out", help="where to write the record (default stdout)")
     a = p.parse_args(argv)
     league = pathlib.Path(__file__).resolve().parents[1] / "league"
-    against = a.against or str(league / "bench" / a.task / "tests" / "panel" / "baseline.py")
+    against = a.against or [str(league / "bench" / a.task / "tests" / "panel" / "baseline.py")]
     schema = Schema(a.task)
     bot = grade.Local(pathlib.Path(a.bot).stem, load_bot(a.bot), schema)
-    other = grade.Local(pathlib.Path(against).stem, load_bot(against), schema)
-    rec = graded(a.task, bot, other, json.loads(pathlib.Path(a.seeds).read_text()), a.seed, a.side)
+    others = [grade.Local(pathlib.Path(f).stem, load_bot(f), schema) for f in against]
+    if grade.ARENAS[a.task].kind == "round":
+        others = opponents(others, grade.ARENAS[a.task].seats - 1)
+    rec = graded(a.task, bot, others if grade.ARENAS[a.task].kind == "round" else others[0], json.loads(pathlib.Path(a.seeds).read_text()), a.seed, a.side)
     text = json.dumps(rec, separators=(",", ":"))
     if a.out:
         pathlib.Path(a.out).write_text(text)

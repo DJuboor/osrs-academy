@@ -185,7 +185,7 @@ seeds' particulars loses that there.
 
 `academy versus a.py b.py <task>` plays two bots on the same public seeds: a scored task scores each alone on every seed
 and compares them seed by seed; a match plays them against each other from both sides of every seed; `fight-pit`
-seats them with two practice opponents. It prints a.py's record against b.py and each one's measurement. With
+seats them with two practice opponents. It prints each one's wins by its name and each one's measurement. With
 `baseline` for either one it plays your bot against the task's baseline, a black box in the practice service.
 
 A session runs 30 minutes, and the bot at `/app/bot.py` when they end is the one graded. Handing in early forfeits the

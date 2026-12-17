@@ -88,9 +88,9 @@ def test_the_yardstick_is_the_graders_rating_of_the_bot_on_the_same_seeds(servic
     assert got["status"] == "ok" and got["rating"] == doc["rating"] and got["interval"] == doc["interval"]
     assert got["panel"] == doc["panel"] and set(got["against"]) == {"baseline", "starter", "donut"}
     assert got["measurement"] == doc["measurement"]
-    # And versus plays it against the baseline: the record is the first-named's
+    # And versus plays it against the baseline: each one's wins by its name, whichever is named first
     mine, theirs = bp.ask("versus", starter, TASK), bp.ask("versus", starter, TASK, first="baseline")
-    assert mine["record"] == {"won": theirs["record"]["lost"], "lost": theirs["record"]["won"], "drawn": theirs["record"]["drawn"]}
+    assert mine["record"] == theirs["record"] and set(mine["record"]) == {"bot", "baseline", "drawn"}
 
 
 def test_the_service_never_hands_out_the_panels_files(service):
