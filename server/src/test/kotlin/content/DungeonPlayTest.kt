@@ -277,22 +277,33 @@ class DungeonPlayTest {
         }
     }
 
-    /** RuneHQ's guide, 15 February 2012: "Complexity 3 will only give you armor in your inventory, while a small selection of weapons is available from the
-     *  resource tables", "complexities 4 through 6 ... a small selection of weapons and armor on the resource tables". */
-    @Test fun the_start_rooms_tables_hold_weapons_from_complexity_3_and_armour_from_4() {
+    /** RuneHQ's guide, 15 February 2012: "a small selection of weapons" on the resource tables from complexity 3, "weapons and armor" from 4;
+     *  below 4 the side tables hold a tier-1 set of each style as well (StartRoom), so tier-1 arms and armour lie there at every complexity. */
+    @Test fun the_start_rooms_tables_hold_weapons_and_armour() {
         for (floor in listOf(1, 12, 18, 36, 48)) for (c in 1..6) with("tables-$floor-$c", DungeonSettings(floor, c, DungeonSize.SMALL, 1), seed = floor * 10L + c) { (p), d ->
             val there = lying(d, d.layout.start).filter { Supplies.tier(it.id) == 1 }
             val (worn, arms) = there.partition { i -> core.api.equipSlot(i.id).let { it != null && it.ordinal != 3 } && !i.name.endsWith("arrows") }
-            assertEquals(c >= 3, arms.isNotEmpty(), "floor $floor complexity $c weapons: ${arms.map { it.name }}")
-            assertEquals(c >= 4, worn.isNotEmpty(), "floor $floor complexity $c armour: ${worn.map { it.name }}")
+            assertTrue(arms.isNotEmpty(), "floor $floor complexity $c weapons: ${arms.map { it.name }}")
+            assertTrue(worn.isNotEmpty(), "floor $floor complexity $c armour: ${worn.map { it.name }}")
             for (i in there) {
                 assertTrue(RegionManager.getRegionChunk(i.location).getObjects(i.location.chunkOffsetX, i.location.chunkOffsetY).any { it?.name == "Table" } || (-2..0).any { dx -> (-2..0).any { dy ->
                     i.location.transform(dx, dy, 0).let { l -> RegionManager.getRegionChunk(l).getObjects(l.chunkOffsetX, l.chunkOffsetY).any { it?.name == "Table" } } } }, "${i.name} on a table")
                 assertTrue(Pathfinder.find(d.home, i).let { it.isSuccessful && !it.isMoveNear }, "floor $floor: ${i.name} can be reached")
             }
-            if (c >= 3 && floor == 1) { val i = arms.first(); InteractionListeners.run(i.id, IntType.GROUNDITEM, "take", p, i).let { if (!it) i.interaction.handle(p, i.interaction[2]) }
+            if (floor == 1) { val i = arms.first(); InteractionListeners.run(i.id, IntType.GROUNDITEM, "take", p, i).let { if (!it) i.interaction.handle(p, i.interaction[2]) }
                 TestUtils.advanceTicks(15, false); assertTrue(inInventory(p, i.id), "${i.name} taken from its table") }
         }
+    }
+
+    /** The middle table's fish, nine below complexity 4 and seven from it; from 4 the side table's coins; every pile is a floor obj. */
+    @Test fun the_start_rooms_tables_hold_fish_and_from_complexity_4_coins() {
+        for (c in listOf(2, 5)) with("fish-$c", DungeonSettings(12, c, DungeonSize.SMALL, 1), seed = 40L + c) { _, d ->
+            val there = lying(d, d.layout.start)
+            assertEquals(if (c <= 3) 9 else 7, there.filter { it.name in StartRoom.FISH }.sumOf { it.amount }, "complexity $c fish")
+            assertEquals(c >= 4, there.any { it.id == Smuggler.COINS }, "complexity $c coins")
+        }
+        for (seed in 0 until 50) for (pile in StartRoom.sets(Random(seed)) + listOf(StartRoom.tools(StartRoom.Needs(true, true, true), 99, 99, Random(seed))))
+            for ((n, _) in pile) assertTrue(n == StartRoom.COINS || n in Supplies.byName, "$n is a floor obj")
     }
 
     /** The wiki's Rooms page: the tables' equipment is at most the skill's level less 20, and "up to tier 8". */

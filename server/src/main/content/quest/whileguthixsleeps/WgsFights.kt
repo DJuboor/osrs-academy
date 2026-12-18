@@ -92,12 +92,18 @@ object WgsFights {
         }
     }
 
-    /** Surok where he fell, until the player has planted the teleorb on him or left. */
+    /** Surok where he fell, for as long as the player stays in the room; he goes when they leave it or log out. */
     fun fallen(player: Player) {
         if (core.game.world.map.RegionManager.getLocalNPCs(W.SQUALL_SPOT, 10).any { it.id == W.SUROK_CAUGHT && ownedBy(it, player) }) return
         val caught = spawn(player, W.SUROK_CAUGHT, W.SQUALL_SPOT, attack = false)
         caught.isWalks = false
-        runWorldTask(300) { if (caught.isActive) caught.clear() }
+        submitWorldPulse(object : Pulse(5) {
+            override fun pulse(): Boolean {
+                if (player.isActive && player.location.withinDistance(W.SQUALL_SPOT, 16)) return false
+                if (caught.isActive) caught.clear()
+                return true
+            }
+        })
     }
 
     /** Before the mysterious stone: the Balance Elemental, which turns melee, ranged and magic in turn. */

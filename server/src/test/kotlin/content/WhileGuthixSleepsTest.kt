@@ -491,6 +491,47 @@ class WhileGuthixSleepsTest {
         }
     }
 
+    /** The southern wardrobe, a varbit object clicked by the form it shows, opens every time: left to shut or closed. */
+    @Test
+    fun the_squall_wardrobe_opens_every_time() {
+        TestUtils.getMockPlayer("wgs-wardrobe").use { p ->
+            val at = Location.create(3035, 10089, 1)
+            Region.load(RegionManager.forId(at.regionId))
+            p.location = Location.create(3034, 10089, 1)
+            fun shown() = getScenery(at)!!.let { it.getChild(p) ?: it }
+            fun use(option: String): Int {
+                val s = shown()
+                InteractionListeners.run(s.id, IntType.SCENERY, option, p, s)
+                TestUtils.advanceTicks(4, false)
+                return shown().id
+            }
+            repeat(3) {
+                assertEquals(W.WARDROBE_SQUALL_OPEN, use("open"), "opened time ${it + 1}")
+                TestUtils.advanceTicks(100, false)
+                assertEquals(W.WARDROBE_SQUALL, shown().id, "and shut again")
+            }
+            use("open")
+            assertEquals(W.WARDROBE_SQUALL, use("close"))
+            assertEquals(W.WARDROBE_SQUALL_OPEN, use("open"))
+        }
+    }
+
+    /** Beaten, Surok lies where he fell however long the player takes over the teleorb, and goes once they leave the room. */
+    @Test
+    fun fallen_surok_waits_while_the_player_is_in_the_room() {
+        TestUtils.getMockPlayer("wgs-fallen").use { p ->
+            fun fallen() = RegionManager.getLocalNPCs(W.SQUALL_SPOT, 10).firstOrNull { it.id == W.SUROK_CAUGHT && WgsFights.ownedBy(it, p) }
+            Region.load(RegionManager.forId(W.SQUALL_SPOT.regionId))
+            p.location = W.SQUALL_ROOM
+            WgsFights.fallen(p)
+            TestUtils.advanceTicks(500, false)
+            assertTrue(fallen()?.isActive == true, "he is still there")
+            p.location = Location.create(3054, 10104, 1)
+            TestUtils.advanceTicks(6, false)
+            assertTrue(fallen() == null, "and gone once the player climbed down")
+        }
+    }
+
     @Test
     fun a_player_the_demons_killed_meets_them_again_at_the_stone() {
         TestUtils.getMockPlayer("wgs-demons").use { p ->

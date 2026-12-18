@@ -71,6 +71,7 @@ public class DropTablePlugin extends Plugin
 	private final DropTablePhone phone = new DropTablePhone(this); // the phone has no sidebar: the panel as rows of its plugin sheet
 	private NavigationButton navButton;
 	private Map<String, Integer> itemsBySlug; // the cache's item names as the wiki's slugs, on the client thread
+	private String[] itemNames; // the cache's item names by id, read with itemsBySlug
 
 	@Override
 	protected void startUp()
@@ -152,23 +153,31 @@ public class DropTablePlugin extends Plugin
 			if (table == null)
 			{
 				phone.message("No drop table for " + name);
+				SwingUtilities.invokeLater(() -> message(name, "No drop table for " + name));
+				return;
 			}
-			else
+			// each drop by the cache's own name (read on the client thread), so a wiki title that carries an id or options
+			// ("Bow string 19152") shows the item's name and picture
+			clientThread.invokeLater(() ->
 			{
-				phone.show(table, world);
-			}
-			SwingUtilities.invokeLater(() ->
-			{
-				if (table == null)
+				DropTable shown = table.named(this::cacheName);
+				phone.show(shown, world);
+				SwingUtilities.invokeLater(() ->
 				{
-					message(name, "No drop table for " + name);
-				}
-				else if (panel != null)
-				{
-					panel.show(table, world, this::image);
-				}
+					if (panel != null)
+					{
+						panel.show(shown, world, this::image);
+					}
+				});
 			});
 		});
+	}
+
+	/** The cache's name of the item a drop's name stands for, else the name as given; on the client thread. */
+	private String cacheName(String name)
+	{
+		int id = itemId(name);
+		return id >= 0 && itemNames[id] != null ? itemNames[id] : name;
 	}
 
 	private void message(String name, String text)
@@ -234,13 +243,9 @@ public class DropTablePlugin extends Plugin
 					bySlug.putIfAbsent(DropTable.slug(names[id]), id);
 				}
 			}
+			itemNames = names;
 			itemsBySlug = bySlug;
 		}
-		Integer id = itemsBySlug.get(DropTable.slug(name));
-		if (id == null)
-		{
-			id = itemsBySlug.get(DropTable.slug(name.replaceAll("\\s*\\([^)]*\\)$", "")));
-		}
-		return id == null ? -1 : id;
+		return DropTable.itemOf(name, itemsBySlug); // and a wiki title's id or options dropped
 	}
 }
