@@ -11,7 +11,7 @@ tiles) and answers one action (choose a focus among the enemies in view, walk, a
 
 Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
 of 20 loadout texts, one a seat, sealed before the other side's is seen. The seed draws the bracket, the same for both
-sides: 5,000,000 coins and a total level of 3,000; 40,000,000 coins and a total level of 6,000; 200,000,000 coins and a
+sides: 5,000,000 coins and a total level of 3,500; 40,000,000 coins and a total level of 6,500; 200,000,000 coins and a
 total level of 10,000. Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints,
 Ranged, Prayer, Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The coins pay
 for every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables

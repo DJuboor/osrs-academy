@@ -106,6 +106,12 @@ def test_a_tasks_instruction_states_its_brackets(task):
         assert (f"{gold:,} coins and a total level of {levels:,}" if gold else f"a total level of {levels:,}") in words, (gold, levels)
 
 
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
+def test_a_tasks_practice_seeds_name_only_its_brackets(task):
+    seeds = json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text())
+    assert {tuple(b) for b in seeds.get("brackets", [])} <= set(byok.BRACKETS[task])
+
+
 def test_a_teams_budget_is_the_sides_whole():
     # Given two fighters whose pieces and levels each cost what one's do
     k = byok.parse(FIGHTER)

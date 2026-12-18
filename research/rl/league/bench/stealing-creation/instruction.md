@@ -12,7 +12,7 @@ deposit, make at a kiln, take from the team's store, fight, pray, barriers, fami
 
 Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
 of 20 loadout texts, one a seat, sealed before the other side's is seen. The seed draws the bracket, the same for both
-sides: a total level of 6,000; a total level of 10,000; a total level of 16,000. Total level is the sum over the twenty
+sides: a total level of 6,000; a total level of 8,000; a total level of 10,000. Total level is the sum over the twenty
 of the seven combat levels (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic) and the game's fourteen skills,
 Hitpoints from 10 and the others from 1, each at most 99; spread it as you like. `gold` is 0: gear, food and runes stay
 outside. Both are the whole team's, to spread over its players as you like: alike, or each for a role. A Bot knows its
