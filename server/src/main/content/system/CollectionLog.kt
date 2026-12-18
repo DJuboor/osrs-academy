@@ -90,6 +90,7 @@ object CollectionLog {
         val had = log[item] ?: 0
         log[item] = had + amount
         platform.agent.Copilot.obtained(player, item, amount)
+        platform.live.GameFeed.obtained(player, item, amount, had == 0) // the game feed's hand-outs, where the world writes it
         if (had > 0) return false
         sendMessage(player, "$MESSAGE <col=ef1020>${ItemDefinition.forId(item).name}</col>")
         claimRewards(player)

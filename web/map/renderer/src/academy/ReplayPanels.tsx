@@ -35,10 +35,12 @@ export type ListSpot = { key: string; task?: string; top: number };
 
 type Near = { name: string; rating?: number; wl?: [number, number] | string };
 
+/** Whether players' AIs play here (the page's data-ai, config.yaml defaults.ai_play): off, no Bench list (its runs are models'). */
+export const AI_PLAY = typeof document !== "undefined" && document.body.dataset.ai === "on";
 const VIEWS: [ListView, string][] = [
     ["picks", "Picks"],
     ["brackets", "Brackets"],
-    ["bench", "Bench"],
+    ...(AI_PLAY ? [["bench", "Bench"] as [ListView, string]] : []),
     ["bot", "Bots"],
 ];
 /** The speeds a replay plays at, as tick rates: the dev world's, Express's, the game's own and a slow one. */

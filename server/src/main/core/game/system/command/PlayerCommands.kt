@@ -43,6 +43,7 @@ object PlayerCommands {
     }
 
     fun register(name: String, usage: String, description: String, group: String = "Game", handle: (Player, List<String>) -> Unit) {
+        if (group == platform.agent.AiPlay.GROUP && platform.agent.AiPlay.off()) return // no AI play on this world
         entries[name] = Entry(name, usage, description, group, handle)
     }
 
@@ -63,7 +64,7 @@ object PlayerCommands {
                     player.sendMessage("$group commands:")
                     cmds.forEach { player.sendMessage("<col=0000ff>${it.usage.replace('<', '(').replace('>', ')')}</col> - ${it.description}") }
                 }
-                player.sendMessage("Type / in the chat box for the rest, the co-pilot's among them.")
+                player.sendMessage(if (platform.agent.AiPlay.off()) "Type / in the chat box for the rest." else "Type / in the chat box for the rest, the co-pilot's among them.")
             }
             name in entries -> entries.getValue(name).handle(player, words.drop(1).filter { it.isNotEmpty() })
             else -> unknown(player, line)

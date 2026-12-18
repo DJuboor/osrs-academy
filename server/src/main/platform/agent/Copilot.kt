@@ -173,6 +173,7 @@ object Copilot {
 
     /** `::copilot <line>` or "/copilot <line>" in chat (or the old /mcp), on the game thread. */
     @JvmStatic fun command(p: Player, line: String) {
+        if (AiPlay.off()) return
         // a headless agent's character, watched (the AI Spectator's Pause / Resume / Stop): its run is told through the
         // hub, as `just agent stop` tells it (platform.accounts.AgentRuns); it has no co-pilot session
         if (p.session is AgentSession && line.trim().lowercase() in setOf("pause", "resume", "stop")) return headless(p, line.trim().lowercase())

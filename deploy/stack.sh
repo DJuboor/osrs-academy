@@ -319,7 +319,9 @@ up_world() {
   fi
   # the RL services (services.yml) on this world's network, where its Group Finder and bots reach them by name
   on "for s in rlfight rlseats rlarena ladderbots; do docker network connect academy-${w}_default \$s >/dev/null 2>&1 || true; done"
-  if [ "$host" != local ]; then   # a host that runs the worlds for good: the nightly backup and the five-minute health check
+  # a host that runs the worlds for good (another machine, or this one with config.yaml's host_cron): the nightly backup and
+  # the five-minute health check
+  if [ "$host" != local ] || [ -n "$(cfg get host_cron)" ]; then
     copy=$(cfg get backup_copy_to)   # config.yaml's backup_copy_to: each archive also copied off the host
     # and the nightly prune, one line a host: every ship leaves a build, its image and build cache
     s3=$(cfg get backup_s3)          # config.yaml's backup_s3: and uploaded to the bucket (the machine's own AWS credentials)
@@ -329,7 +331,10 @@ up_world() {
     on "umask 077; touch $data/monitor.json; chmod 600 $data/monitor.json"
     cfg monitor "$host" | put "$data/monitor.json"
     site=$(cfg get domain)           # the website the Discord feed reads (deploy/host/discord.py), on the host that has the bot's discord.env
-    on "( crontab -l 2>/dev/null | grep -v 'backup.sh $w' | grep -v 'health.sh $w' | grep -v 'bugs.py runner $w' | grep -v 'reports.sh $w' | grep -v '/prune.sh --yes' | grep -v '/monitor.py ' | grep -v '/discord.py '; \
+    # the world's game feed to Discord (config.yaml ops.game_feed, the world's game_feed; deploy/host/gamefeed.py)
+    feed=""; case " $(cfg get game_feed_worlds) " in *" $w "*) feed=1;; esac; ch=$(cfg get game_feed_channel)
+    on "( crontab -l 2>/dev/null | grep -v 'backup.sh $w' | grep -v 'health.sh $w' | grep -v 'bugs.py runner $w' | grep -v 'reports.sh $w' | grep -v '/prune.sh --yes' | grep -v '/monitor.py ' | grep -v '/discord.py ' | grep -v 'gamefeed.py run --world $w '; \
+      ${feed:+echo '* * * * * flock -n $data/gamefeed-$w.lock python3 $data/current-$w/deploy/host/gamefeed.py run --world $w --data $data${site:+ --site https://$site}${ch:+ --channel $ch} >> $data/gamefeed.log 2>&1';} \
       ${rs3:+echo '*/5 * * * * ACADEMY_REMOTE=$data ACADEMY_REPORTS_S3=$rs3 $data/current-$w/deploy/host/reports.sh $w >> $data/reports.log 2>&1';} \
       echo '30 4 * * * ACADEMY_REMOTE=$data${copy:+ ACADEMY_BACKUP_COPY_TO=$copy}${s3:+ ACADEMY_BACKUP_S3=$s3} $data/current-$w/deploy/host/backup.sh $w >> $data/backup.log 2>&1'; \
       echo '*/5 * * * * ACADEMY_REMOTE=$data $data/current-$w/deploy/host/health.sh $w'; \

@@ -89,6 +89,10 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
+import icons
+import mailcaps
+import mailstyle
+import maphide
 import qr
 
 log = logging.getLogger("web")
@@ -102,7 +106,7 @@ MODELS = (HERE / "models.json", HERE.parent / "research/rl/league/bench/models.j
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/rl": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
-TITLES = {"home": "OSRS Academy", "signup": "Create account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
+TITLES = {"home": "", "signup": "Create account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
           "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "Connect AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Account",
           "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
@@ -147,16 +151,16 @@ SESSION_COOKIE, NAME_COOKIE, SESSION_AGE = "ra_session", "ra_name", 4 * 3600
 # password in place of the next one (the world's Computers): it signs nobody in, so it outlives the sign-in
 COMPUTER_COOKIE, COMPUTER_AGE = "ra_computer", 400 * 86400
 COMPUTER_ACTIONS = {"login", "security", "totp_confirm", "totp_off", "totp_keep", "computer_remove", "signout_all"}
-# the mails, by the kind the world names: subject and text ({name} the account, {site} this website)
+# the mails, by the kind the world names: subject ({brand} the site's name) and text ({name} the account, {site} this website)
 MAILS = {
-    "reset": ("Reset your OSRS Academy password", "A password reset was asked for the account {name}.\n\nSet a new password here. The link works once, for 30 minutes:\n{site}/reset?token={token}\n\nIf this was not you, ignore this mail: nothing changes."),
-    "confirm": ("Confirm your email for OSRS Academy", "This address was set as the recovery email of the account {name}.\n\nConfirm it here, within a day:\n{site}/confirm?token={token}\n\nIf this was not you, ignore this mail."),
-    "changed": ("Your OSRS Academy email was changed", "The recovery email of the account {name} was changed to another address. This one no longer recovers it.\n\nIf this was not you, change the account's password: {site}/account"),
-    "removed": ("Your OSRS Academy email was removed", "The recovery email of the account {name} was deleted. This address is no longer kept.\n\nIf this was not you, change the account's password: {site}/account"),
-    "totp_on": ("Two-factor is on for your OSRS Academy account", "Two-factor was turned on for the account {name}. A new computer now asks for a code from the authenticator app.\n\nIf this was not you, reset the password: {site}/forgot"),
-    "totp_off": ("Two-factor is off for your OSRS Academy account", "Two-factor was turned off for the account {name}. Its password alone signs it in.\n\nIf this was not you, reset the password: {site}/forgot"),
-    "totp_lost": ("Two-factor will be turned off on your OSRS Academy account", "Someone reset the password of the account {name} by email and said its authenticator app and recovery codes are lost. Two-factor turns off on {when}.\n\nIf this was not you, sign in with a code from the app before then: that keeps it on. Set your password first: {site}/forgot"),
-    "password": ("Your OSRS Academy password was changed", "The password of the account {name} was changed. Every remembered device and connected AI was signed out.\n\nIf this was not you, reset it: {site}/forgot"),
+    "reset": ("Reset your {brand} password", "A password reset was asked for the account {name}.\n\nSet a new password here. The link works once, for 30 minutes:\n{site}/reset?token={token}\n\nIf this was not you, ignore this mail: nothing changes."),
+    "confirm": ("Confirm your email for {brand}", "This address was set as the recovery email of the account {name}.\n\nConfirm it here, within a day:\n{site}/confirm?token={token}\n\nIf this was not you, ignore this mail."),
+    "changed": ("Your {brand} email was changed", "The recovery email of the account {name} was changed to another address. This one no longer recovers it.\n\nIf this was not you, change the account's password: {site}/account"),
+    "removed": ("Your {brand} email was removed", "The recovery email of the account {name} was deleted. This address is no longer kept.\n\nIf this was not you, change the account's password: {site}/account"),
+    "totp_on": ("Two-factor is on for your {brand} account", "Two-factor was turned on for the account {name}. A new computer now asks for a code from the authenticator app.\n\nIf this was not you, reset the password: {site}/forgot"),
+    "totp_off": ("Two-factor is off for your {brand} account", "Two-factor was turned off for the account {name}. Its password alone signs it in.\n\nIf this was not you, reset the password: {site}/forgot"),
+    "totp_lost": ("Two-factor will be turned off on your {brand} account", "Someone reset the password of the account {name} by email and said its authenticator app and recovery codes are lost. Two-factor turns off on {when}.\n\nIf this was not you, sign in with a code from the app before then: that keeps it on. Set your password first: {site}/forgot"),
+    "password": ("Your {brand} password was changed", "The password of the account {name} was changed. Every remembered device and connected AI was signed out.\n\nIf this was not you, reset it: {site}/forgot"),
 }
 # what the site mails in a day (the site must not be a way to mail strangers): to one address, and in all. A
 # confirmation is asked for by whoever types an address, so confirmations spend a share of their own (to one address,
@@ -170,6 +174,7 @@ NAME = re.compile(r"[A-Za-z0-9_ ]{1,12}")  # an account name as the world takes 
 # recipient the limits count; at most 254 characters ([email_ok])
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}")
 DOWNLOADS = {"windows": "Windows", "mac": "Mac"}
+AI_FILES = {"/static/bot.py"}  # AI play's own files (the connect page's bot script): not served while it is off
 WHOLE_MOST = 1 << 20  # a file larger is sent from disk in pieces, never read whole into memory
 REPO = "osrs-academy"  # the public repository's name (the config's repo_name): the folder a clone makes
 # the scores page's rows: a task's name and what its number measures (the model card's table, research/rl/README.md)
@@ -341,14 +346,18 @@ class Mail:
         self.backend, self.host, self.port = c.get("backend") or "", c.get("host") or "", int(c.get("port") or 587)
         self.starttls, self.sender = c.get("starttls", True), c.get("from") or ""
         self.user, self.password, self.smtp = c.get("user") or user, password, smtp
+        self.name, self.style = c.get("name") or "OSRS Academy", c.get("style") or ""  # the site's name; html: in its look
+        self.caps = mailcaps.Caps(**c["caps"]) if c.get("caps") else None
         self.on = self.backend == "log" or (self.backend in ("smtp", "ses") and bool(self.host and self.sender))
 
     def send(self, to: str, subject: str, text: str) -> None:
         if self.backend == "log":
             return log.info("mail to %s: %s\n%s", to, subject, text)
         m = EmailMessage()
-        m["From"], m["To"], m["Subject"] = f"OSRS Academy <{self.sender}>", to, subject
+        m["From"], m["To"], m["Subject"] = f"{self.name} <{self.sender}>", to, subject
         m.set_content(text)
+        if self.style == "html":
+            mailstyle.dress(m, subject, text, self.name)
         with self.smtp(self.host, self.port, timeout=10) as s:
             if self.starttls:
                 s.starttls(context=ssl.create_default_context())
@@ -487,6 +496,13 @@ class Site:
         self.site_url, self.mail = (config.get("site") or "").rstrip("/"), mail or Mail()
         self.repo = config.get("repo_name") or REPO
         self.zips = config.get("downloads") or ""  # where a zip is: {build}, {file} and {key} are filled in
+        self.brand = config.get("name") or "OSRS Academy"  # the site's name: the brand, titles
+        # whether players' AIs play here: off, each page is its no-AI form (<!--noai-->) and has no word of it
+        self.ai_play = config.get("ai_play", True) is not False
+        # pages this site does not have (web.hide, AI play's with it off): each answers 404 with what is under it, and the
+        # links to them leave every page
+        self.hidden = tuple(h.rstrip("/") for h in (config.get("hide") or []) if h.startswith("/") and h.rstrip("/"))
+        self.map_hide = bool(config.get("map_hide_wilderness"))  # every map answer cleaned of the Wilderness again (maphide.py)
         self.inbox, self.outgoing = Limit(MAILS_PER_ADDRESS, 86400), Limit(MAILS_PER_DAY, 86400)
         # the live map: each question asked of a world's feed (an area from a frame on) kept a second and one answer a few
         # seconds a followed name, shared by every visitor who asks the same (asked of the world by one thread at a time),
@@ -550,6 +566,8 @@ class Site:
         def ask_world() -> tuple[int, bytes]:
             try:
                 status, d = self.fetch(url)
+                if self.map_hide and status == 200 and not player:
+                    d = maphide.scrub(d)
             except Exception as e:  # down or restarting
                 log.warning("world %s: map failed (%s)", wid, e)
                 return 502, json.dumps({"error": f"{w['name']} not answering"}).encode()
@@ -831,7 +849,7 @@ class Site:
         if status == 403 and d.get("error") == "forbidden":  # this server's token is not the world's: the operator's to fix
             log.error("signup: the world refused this server's token")
             return 503, {"error": "closed"}
-        self.deliver(d.pop("mail", None))
+        self.deliver(d.pop("mail", None), address)
         return status, d
 
     def account(self, action: str, b: dict, address: str, session: str = "", computer: str = "", device: str = "") -> tuple[int, dict]:
@@ -859,7 +877,7 @@ class Site:
         if status == 403 and d.get("error") == "forbidden":  # the world's own refusal of this server's token, not a reason
             log.error("account: the world refused this server's token")
             return 503, {"error": "closed"}
-        self.deliver(d.pop("mail", None))
+        self.deliver(d.pop("mail", None), address)
         if action == "totp_begin" and status == 200:  # the key as an app's camera reads it: its address without what every app takes for granted
             d["qr"] = qr.svg(str(d.get("uri") or "").split("&algorithm=")[0])
         return (200, {"ok": True}) if action == "forgot" and status == 200 else (status, d)
@@ -903,7 +921,7 @@ class Site:
         if status == 403 and d.get("error") == "forbidden":
             log.error("staff: the world refused this server's token")
             return 503, {"error": "closed"}
-        self.deliver(d.pop("mail", None))
+        self.deliver(d.pop("mail", None), address, staff=True)
         if action == "capacity" and status == 200 and d.get("ok"):
             return self.capacity(b)
         if action == "me" and status == 200:
@@ -936,12 +954,14 @@ class Site:
             return status == 200 or d.get("error") == "code"
         return self.staffed.get(session[:64], ask)
 
-    def deliver(self, mails) -> threading.Thread | None:
+    def deliver(self, mails, address: str = "", staff: bool = False) -> threading.Thread | None:
         """Sends what the world listed ({to, kind, name, token?}) on a thread of its own, so the visitor's answer never
-        waits on the mail server (nor shows by its time whether there was mail to send)."""
+        waits on the mail server (nor shows by its time whether there was mail to send). [address] is the visitor who
+        caused it, [staff] whether staff did (the sender's caps: mailcaps.py)."""
         todo = [m for m in (mails or [])[:12] if isinstance(m, dict) and m.get("kind") in MAILS and recipient(m.get("to"))]
         if not todo or not self.mail.on:
             return None
+        todo = mailcaps.gate(getattr(self.mail, "caps", None), getattr(self.mail, "backend", ""), todo, address, staff)
 
         def allow(m: dict) -> bool:  # a confirmation spends the confirmations' share, anything else the rest
             inbox, day = (self.confirm_inbox, self.confirms) if m["kind"] == "confirm" else (self.inbox, self.outgoing)
@@ -957,8 +977,10 @@ class Site:
             for m in todo:
                 subject, text = MAILS[m["kind"]]
                 name = str(m.get("name") or "").replace("_", " ").title()
+                if not self.ai_play:
+                    text = text.replace(" and connected AI", "")
                 try:
-                    self.mail.send(m["to"], subject, text.format(name=name, site=self.site_url, token=m.get("token", ""), when=day(m.get("when"))))
+                    self.mail.send(m["to"], subject.format(brand=self.brand), text.format(name=name, site=self.site_url, token=m.get("token", ""), when=day(m.get("when"))))
                 except Exception as e:  # the mail server's trouble is the operator's to read, never the visitor's
                     log.error("mail %s to %s failed (%s)", m["kind"], m["to"], e)
         t = threading.Thread(target=send, daemon=True)
@@ -1027,6 +1049,21 @@ def client_address(peer: str, forwarded: str | None) -> str:
         except ValueError:
             pass
     return grouped(ip)
+
+
+def ai_form(text: str, ai_play: bool) -> str:
+    """[text] in its form for AI play on or off: what is between <!--ai--> and <!--/ai--> is AI play's and goes while it
+    is off, what is between <!--noai--> and <!--/noai--> is the page's word for it then and goes while it is on."""
+    gone, kept = ("noai", "ai") if ai_play else ("ai", "noai")
+    text = re.sub(rf"<!--{gone}-->.*?<!--/{gone}-->", "", text, flags=re.S)
+    return text.replace(f"<!--{kept}-->", "").replace(f"<!--/{kept}-->", "")
+
+
+def unlinked(text: str, hidden: tuple) -> str:
+    """[text] without its links to the [hidden] pages."""
+    for h in hidden:
+        text = re.sub(r'<a [^>]*href="' + re.escape(h) + r'"[^>]*>.*?</a>', "", text, flags=re.S)
+    return text
 
 
 def reel(url: str, name: str) -> str:
@@ -1925,7 +1962,8 @@ class Handler(BaseHTTPRequestHandler):
         s = self.site
         board = league_board(HERE / "league.json") if name in ("research", "bench") else {}
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
-        fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found"), "page": name, "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "", "turnstile": html.escape(s.turnstile[0]),
+        fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found") or html.escape(s.brand), "page": name,
+                "site.name": html.escape(s.brand), "ai": "on" if s.ai_play else "", "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "", "turnstile": html.escape(s.turnstile[0]),
                 "v": str(int(max(f.stat().st_mtime for f in (HERE / "static").iterdir()))),
                 "reel.player": reel(s.reels.get("player", ""), "player"),
                 "reel.research": reel(s.reels.get("research", ""), "research") if name == "bench" else "",
@@ -1950,7 +1988,7 @@ class Handler(BaseHTTPRequestHandler):
         fill["account.staff"] = '<p class="staff-link">This account is staff. <a href="/admin">Staff portal</a></p>' if staff else ""
         if name == "credits":
             fill["credits.list"] = credit_list(HERE / "credits.json")
-        if name in ("connect", "home"):
+        if name in ("connect", "home") and s.ai_play:
             tools = s.tools()
             mcp = (s.ai_home() or {}).get("mcp", "")
             # the home page's line: the count in tens ("80+"), so it stays true as tools are added
@@ -1960,7 +1998,7 @@ class Handler(BaseHTTPRequestHandler):
                          "ai.mcp": html.escape(mcp), "ai.connect": html.escape(mcp.removesuffix("/mcp") + "/connect" if mcp else "")})
         body = "\0doc\0" if doc else (HERE / "pages" / f"{name}.html").read_text()
         text = (HERE / "pages" / "shell.html").read_text().replace("{{body}}", body)
-        text = re.sub(r"\{\{([a-z.]+)\}\}", lambda m: fill.get(m[1], ""), text)
+        text = unlinked(ai_form(re.sub(r"\{\{([a-z.]+)\}\}", lambda m: fill.get(m[1], ""), text), s.ai_play), s.hidden)
         if doc:
             text = text.replace("\0doc\0", doc[1])
         extra = {"Cache-Control": "private, no-cache" if who else "no-cache"}
@@ -1975,6 +2013,8 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         path = u.path.rstrip("/") or "/"
         try:
+            if any(path == h or path.startswith(h + "/") for h in self.site.hidden) or (not self.site.ai_play and path in AI_FILES):
+                return self.page("missing", 404)
             if path in PAGES:
                 return self.page(PAGES[path])
             if path in ("/league", "/ladder"):  # the Bench's old names: the page, and its Open ladder section
@@ -2022,6 +2062,8 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/research/view/"):
                 doc = research_view(self.research, path[15:])
                 return self.page("research", doc=doc) if doc else self.page("missing", 404)
+            if icons.answer(self, path):  # the game's icons enlarged, for Discord's posts
+                return
             for prefix, root, age in (("/static/", HERE / "static", 3600), ("/sprite/", self.sprites, 86400), ("/font/", self.fonts, 86400)):
                 if path.startswith(prefix):
                     return self.file(root, path[len(prefix):], age)

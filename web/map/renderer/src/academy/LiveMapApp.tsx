@@ -32,7 +32,7 @@ import { LiveMap, MIN_CAMERA_HEIGHT, typing } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
 import { Replay, fetchEarly, shortName, taskOf } from "./Replay";
-import { ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox, useVersion as useReplayVersion } from "./ReplayPanels";
+import { AI_PLAY, ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox, useVersion as useReplayVersion } from "./ReplayPanels";
 import { GameButton, GameWindow } from "./GameWindow";
 import { SidePanel, livePanel } from "./SidePanel";
 
@@ -41,7 +41,11 @@ import { SidePanel, livePanel } from "./SidePanel";
 const PHONE_MAX_DISTANCE = 96;
 const NO_CACHE = { match: async () => undefined, matchAll: async () => [], put: async () => undefined } as unknown as Cache;
 const fmt = (n: number) => Number(n).toLocaleString("en-US");
-const KINDS: [string, string][] = [["humans", "Humans"], ["ai", "AI"], ["rl", "RL agents"], ["bots", "Game bots"]];
+/** The site's name (the page's data-site, config.yaml web.name): the dock's link home. */
+const SITE = (typeof document !== "undefined" && document.body.dataset.site) || "OSRS Academy";
+// with AI play off the characters the world's own services play are all trained fighters: one Trained bots count
+const KINDS: [string, string][] = AI_PLAY ? [["humans", "Humans"], ["ai", "AI"], ["rl", "RL agents"], ["bots", "Game bots"]] : [["humans", "Humans"], ["rl", "Trained bots"], ["bots", "Game bots"]];
+const count = (counts: Record<string, number>, k: string) => (counts[k] || 0) + (!AI_PLAY && k === "rl" ? counts.ai || 0 : 0);
 
 type Loaded = { mapViewer: MapViewer; players: Players; squares: Set<number>; squaresV: number; first?: First };
 /** The replay a task's link opens in the live map's place (the Bench's play icons), and the list it was picked from. */
@@ -121,7 +125,7 @@ function LiveMapApp(): JSX.Element {
  *  the cache loads, so the map opens on it (its squares the first loaded); none where the task has no run kept. */
 async function taskFirst(q: URLSearchParams): Promise<First | undefined> {
     const task = q.get("task");
-    if (q.get("replays") !== "bench" || !task) return undefined;
+    if (q.get("replays") !== "bench" || !task || !AI_PLAY) return undefined;
     const asked = Number(q.get("world")) || 0;
     try {
         const r = await fetch(`/api/league/replays?view=bench${asked ? `&world=${asked}` : ""}`);
@@ -473,7 +477,7 @@ function listAsked(): { view: ListView; bot: string } | undefined {
     const bot = q.get("bot")?.trim();
     if (bot) return { view: "bot", bot };
     const view = q.get("replays");
-    return view === "picks" || view === "brackets" || view === "bench" ? { view, bot: "" } : undefined;
+    return view === "picks" || view === "brackets" || (view === "bench" && AI_PLAY) ? { view, bot: "" } : undefined;
 }
 
 /** The dock: its tabs (the link home; Live; Panels while following someone; Replays on a world that keeps replays or while
@@ -544,7 +548,7 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, back, foll
             {open === "info" && <InfoBox fold={fold} />}
             <div className="live-tabs" role="tablist">
                 <a className="live-tab live-home rs-border rs-background" href="/" title="Website">
-                    {PHONE ? "Academy" : "OSRS Academy"}
+                    {PHONE ? SITE.replace(/^OSRS /, "") : SITE}
                 </a>
                 {tabs.map(([t, label]) => (
                     <div
@@ -571,7 +575,7 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
     const players = live.listPlayers();
     const followed = live.followName;
     // the feed carries at most its cap of players; the world list counts everyone on the world
-    const total = live.worlds.find((w) => w.id === live.world)?.players ?? KINDS.reduce((n, [k]) => n + (live.counts[k] || 0), 0);
+    const total = live.worlds.find((w) => w.id === live.world)?.players ?? KINDS.reduce((n, [k]) => n + count(live.counts, k), 0);
     return (
         <div className="live-panel live-box rs-border rs-background">
             <div className="live-header" onClick={fold}>
@@ -606,7 +610,7 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
                     </div>
                     {live.error && <div className="live-error">{live.error}</div>}
                     <Yours live={live} mine={mine} />
-                    <div className="live-stats" title={KINDS.map(([k, name]) => `${name} ${fmt(live.counts[k] || 0)}`).join(" · ")}>
+                    <div className="live-stats" title={KINDS.map(([k, name]) => `${name} ${fmt(count(live.counts, k))}`).join(" · ")}>
                         <span className="live-value">{fmt(total)}</span> online
                     </div>
                     {followed && (
@@ -684,7 +688,7 @@ function Yours({ live, mine }: { live: LiveMap; mine: Mine[] }): JSX.Element | n
                 >
                     <span>
                         <span className={"live-dot " + (c.online ? "open" : "closed")} /> <span className="live-name">{live.nameOf(c.key)}</span>
-                        {c.ai && <span className="live-dim"> AI</span>}
+                        {c.ai && AI_PLAY && <span className="live-dim"> AI</span>}
                     </span>
                     <span className="live-dim">{live.worlds.find((w) => w.id === c.world)?.name}</span>
                 </div>

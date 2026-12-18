@@ -622,11 +622,11 @@ def test_the_website_mails_through_the_configured_sender_and_none_unless_named(t
     c = conf(tmp_path, "domain: example.org\nmail: {backend: ses}\nworlds:\n  express: {id: 6}\n")
     w = config.web_config(c)
     assert w["site"] == "https://example.org"
-    assert w["mail"] == {"backend": "ses", "from": "no-reply@example.org", "host": "email-smtp.us-east-1.amazonaws.com", "port": 587, "starttls": True}
+    assert w["mail"] == {"backend": "ses", "from": "no-reply@example.org", "name": "OSRS Academy", "host": "email-smtp.us-east-1.amazonaws.com", "port": 587, "starttls": True}
     # And any SMTP server can be named instead; the log backend needs nothing; no secret is ever in the config
     c = conf(tmp_path, "mail: {backend: smtp, host: smtp.example.net, port: 2587, from: 'game@example.net'}\nworlds:\n  express: {id: 6}\n")
-    assert config.web_config(c)["mail"] == {"backend": "smtp", "from": "game@example.net", "host": "smtp.example.net", "port": 2587, "starttls": True}
-    assert config.mail_config(conf(tmp_path, "mail: {backend: log}\nworlds:\n  express: {id: 6}\n")) == {"backend": "log", "from": ""}
+    assert config.web_config(c)["mail"] == {"backend": "smtp", "from": "game@example.net", "name": "OSRS Academy", "host": "smtp.example.net", "port": 2587, "starttls": True}
+    assert config.mail_config(conf(tmp_path, "mail: {backend: log}\nworlds:\n  express: {id: 6}\n")) == {"backend": "log", "from": "", "name": "OSRS Academy"}
     # And a backend that is not one, or a sender with no address to send from, is refused
     for bad in ("mail: {backend: sendgrid}", "mail: {backend: ses}", "mail: {backend: smtp, from: 'a@b.example'}"):
         with pytest.raises(SystemExit):
@@ -1004,3 +1004,70 @@ def test_the_discord_player_runs_on_a_public_host_shut_in(tmp_path):
     for x in (s, door, camera):
         assert x["read_only"] and x["cap_drop"] == ["ALL"] and x["mem_limit"] and x["cpus"] and x["pids_limit"] and "ports" not in x
         assert "docker.sock" not in str(x) and "TOKEN" not in str(x) and not x["user"].startswith("0")
+
+
+# what players must not read anywhere while AI play is off (the server's AiPlayTest has the same list)
+AI_WORDS = re.compile(r"\bAIs?\b|co-?pilot|\bagents?\b|\bMCP\b|\bClaude\b|ChatGPT|language model", re.I)
+
+
+def test_the_rooscape_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep_it(tmp_path):
+    # Given the sample config of a server with AI play off, loaded as its config.yaml
+    c = conf(tmp_path, (ROOT / "config.rooscape.example.yaml").read_text())
+    # Then the proxy passes none of AI play's routes and still the game's own
+    assert not config.ai_play(c)
+    paths = config.public_paths(c).split()
+    for p in paths:
+        assert not any(p == a or p.startswith(a) for a in config.AI_PATHS), p
+    assert {"/api/characters*", "/api/login-token*", "/api/world"} <= set(paths) and "@public path " + config.public_paths(c) in config.caddyfile(c)
+    # And the world is told to refuse it, to hide whom the game flags as in the Wilderness and to write its game feed
+    world = keys(config.render(c, "express"))
+    assert (world["ai_play"], world["map_hide_wilderness"], world["game_feed"], world["name"]) == ("false", "true", "true", '"Rooscape"')
+    # And the client's login screen opens its Discord; the website is its own, under its name, without AI play's pages
+    assert config.client(c, "express")["discord_url"] == "https://discord.gg/3ayfKjtVEv" and config.client(c, "express")["ai_play"] is False
+    web = config.web_config(c)
+    assert (web["name"], web["ai_play"], web["map_hide_wilderness"]) == ("Rooscape", False, True) and web["mail"]["name"] == "Rooscape"
+    assert set(config.AI_PAGES) <= set(web["hide"]) and "/rl" in web["hide"] and web["worlds"][0]["mcp"] == ""
+    assert web["worlds"][0]["about"] == "2009's rates: 1x XP, and every quest is yours to do."
+    assert config.wiki_url(c) == "http://academy-services-wiki-1:7810"
+    # And this machine keeps its jobs, the world's game feed is posted, and the host check's summary goes at 07:00 its time
+    assert (config.get(c, "host_cron"), config.get(c, "game_feed_worlds")) == ("true", "express")
+    assert config.monitor(c, "local")["thresholds"]["recap_at"] == "07:00"
+    # And the site it configures says no word of AI play on any page it has, and has none of AI play's
+    import sys
+    sys.path.insert(0, str(ROOT / "web"))
+    import serve
+    from http.server import ThreadingHTTPServer
+    import threading
+    import urllib.error
+    import urllib.request
+    serve.Handler.site = serve.Site(web, fetch=lambda *a, **k: (503, {}))
+    serve.Handler.sprites = serve.Handler.fonts = tmp_path
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), serve.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+    def ask(path: str) -> tuple[int, str]:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{httpd.server_port}{path}", timeout=5) as r:
+                return r.status, r.read().decode()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode()
+    try:
+        for path in config.AI_PAGES + ["/rl", "/static/bot.py"]:
+            assert ask(path)[0] == 404, path
+        for path in serve.PAGES:
+            if path in web["hide"]:
+                continue
+            status, body = ask(path)
+            page = re.sub(r"<script\b.*?</script>", "", body, flags=re.S)
+            # what a visitor reads: the text, and the hover titles and alt texts (not ids and classes)
+            text = re.sub(r"<[^>]*>", " ", page) + " ".join(re.findall(r'(?:title|alt|placeholder|aria-label)="([^"]*)"', page))
+            assert status == 200 and not AI_WORDS.findall(text), (path, AI_WORDS.findall(text))
+            assert " - Rooscape</title>" in body and ">Rooscape</a>" in body and 'data-ai=""' in body, path
+            assert not re.search(r'href="(/connect|/bench|/rl)"', body), path
+    finally:
+        httpd.shutdown()
+    # And our own worlds' config keeps AI play on, its pages and routes as they are
+    ours = conf(tmp_path, (ROOT / "config.example.yaml").read_text())
+    assert config.ai_play(ours) and config.public_paths(ours) == config.PUBLIC_PATHS and config.web_config(ours)["hide"] == []
+    assert "ai_play" not in keys(config.render(ours, "express")) and config.web_config(ours)["name"] == "OSRS Academy"
+    assert (config.get(ours, "host_cron"), config.get(ours, "game_feed_worlds")) == ("", "")

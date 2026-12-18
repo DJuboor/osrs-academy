@@ -12,7 +12,8 @@ bind: 127.0.0.1                # 0.0.0.0 to serve other machines (worlds then as
                                # play.<domain> (deploy/README.md, A public host)
 # mail: {backend: ses}         # the website's mail sender (password-reset links): ses (region: us-east-1), smtp (host:, port: 587)
                                # or log (development); from: no-reply@<domain>. MAIL_USER and MAIL_PASSWORD are in the host's
-                               # secrets.env. Unset: no mail, and the site says recovery is not available (deploy/README.md, Mail)
+                               # secrets.env. Unset: no mail, and the site says recovery is not available (deploy/README.md, Mail);
+                               # style: html mails in the site's look too; caps: {day, month} keeps a sender under its allowance
 owners: []                     # accounts that may set the preset and assign staff (the client's owner panel, the website's /admin):
                                # `just setup` asks for the first, `just owner add <name>` makes another (account first, then this line)
 backup_copy_to: ""             # an rsync destination (another machine) each night's backups are also copied to; empty keeps them on the host
@@ -22,7 +23,8 @@ backup_copy_to: ""             # an rsync destination (another machine) each nig
 # build_host: box2             # pushes them to this Amazon ECR registry, and the host pulls them (deploy/aws/aws-setup.sh --registry
                                # makes it; deploy/README.md, Images from a registry). Unset: every host builds its own
 # alerts: {discord_webhook: "", sns_topic: "", email: ""}  # where the host's check (deploy/host/monitor.py, every five minutes) tells of a dead
-                               # world, a full disk, a failed backup, an expiring certificate; its thresholds too ({disk_warn: 75});
+                               # world, a full disk, a failed backup, an expiring certificate; its thresholds too ({disk_warn: 75}),
+                               # and recap_at: "HH:MM" for its daily summary at the host's own time;
                                # deploy/README.md, Monitoring
 # login_modulus: ""            # the worlds' own login key's public half (hex), as `deploy/stack.sh login-key` prints it: the client's
                                # build stamps it into the jar. Unset: 2009scape's published key, whose private half everyone has
@@ -42,13 +44,22 @@ worlds:                       # name: {id, preset, heap, group, saves, open, hos
   # quest: {id: 8}                              # quest speedruns: Express's accounts, its own characters (group: express, saves: own); name: is its switcher name
 
 # web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}  # the public website (port 7850; web/README.md)
+                               # name: the site's brand (default: the Express world's name); hide: [/rl] pages it does not have;
+                               # discord: the site's links and the client's login-screen button. A world's about: its line there
+# wiki: {world_url: ""}        # the wiki as the worlds reach it, where not by its public name (its container by name)
+# host_cron: true              # `host: local` runs the worlds for good: the backups, health check and host check in its crontab
+# ops: {game_feed: true}       # the world's game feed posted to Discord (GAMEFEED_DISCORD_WEBHOOK in secrets.env; game_feed_channel: <id>)
+                               # config.rooscape.example.yaml: another server's world from this code, by config alone
 defaults: {copilot_for_all: true}  # any server setting for every world, e.g. {world_bots: 20, enable_bots: false}; copilot_for_all:
                                # every account's own AI may play its characters (the website's My AI, the client's co-pilot), as on
                                # osrs-academy.org; without it, only the owners' and staff's
                                # characters_max (50), characters_per_day (15), ai_at_once (an account's AIs playing at
                                # once; 0 no cap; unset: 10, down to 3 as the world nears its player_cap), characters_per_address
                                # (20: one address's characters online at once, clients' and players' AIs' together; 0 no cap)
-                               # are such settings
+                               # are such settings. ai_play: false: no AI play (worlds refuse players' AIs, the proxy passes
+                               # none of their routes, the website and game say no word of it); map_hide_wilderness: true:
+                               # nobody the game counts as in the Wilderness on the live map; game_feed: true: the world
+                               # writes levels, quests, deaths and drops for ops.game_feed
 
 model: {url: "", name: "", selfhost: false}     # any OpenAI-compatible endpoint, or vLLM on the host (selfhost: true)
 agents: {residents: false, copilot: false}      # LLM residents and the co-pilot (they need a model and the published academy-agents)

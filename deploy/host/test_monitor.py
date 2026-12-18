@@ -154,3 +154,17 @@ def test_the_websites_status_file_says_a_ships_window_and_the_worlds_down_outsid
     # Given a ship's silence on the worlds' checks, Then the window is said and its restarts are no incident
     monitor.publish(cfg, tmp_path, state, {"world.": 5000.0, "up.": 5000.0})
     assert read() == {"at": read()["at"], "updating": 5000, "incidents": []}
+
+
+def test_the_digest_goes_at_recap_at_in_the_hosts_own_time_else_at_digest_hour_utc():
+    # Given a moment and its local day
+    now = time.mktime((2026, 12, 17, 9, 30, 0, 0, 0, -1))
+    day = time.strftime("%Y-%m-%d", time.localtime(now))
+    # Then with recap_at it is due from that local time on, once a day
+    assert monitor.digest_day({"digest_hour": 14, "recap_at": "09:00"}, {}, now) == day
+    assert monitor.digest_day({"digest_hour": 14, "recap_at": "10:00"}, {}, now) == ""
+    assert monitor.digest_day({"digest_hour": 14, "recap_at": "09:00"}, {"digest": day}, now) == ""
+    # And without it, at digest_hour UTC as before; -1 never
+    utc = time.gmtime(now)
+    assert monitor.digest_day({"digest_hour": utc.tm_hour, "recap_at": ""}, {}, now) == time.strftime("%Y-%m-%d", utc)
+    assert monitor.digest_day({"digest_hour": -1, "recap_at": ""}, {}, now) == ""

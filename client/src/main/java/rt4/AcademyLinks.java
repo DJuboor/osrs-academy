@@ -10,7 +10,7 @@ import java.net.URI;
  * services must be https, or the account's password would cross the internet readable.
  */
 public final class AcademyLinks {
-	/** The community's Discord: the desktop login screen's button opens it. */
+	/** The community's Discord where the client's config names none (GlobalJsonConfig.discordUrl): the desktop login screen's button opens it. */
 	static final String DISCORD = "https://discord.gg/pMwCrBfNNs";
 
 	private AcademyLinks() {

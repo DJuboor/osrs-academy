@@ -1,6 +1,6 @@
 <section class="hero">
   <h1>RuneScape as it was in 2009-ish</h1>
-  <p class="lead">Every skill, quest and minigame, with bosses up to 2013.<br>Bots and AI players keep the worlds busy around the clock.</p>
+  <p class="lead">Every skill, quest and minigame, with bosses up to 2013.<br><!--ai-->Bots and AI players keep the worlds busy around the clock.<!--/ai--><!--noai-->Bots keep the worlds busy around the clock.<!--/noai--></p>
   <p class="cta"><a class="btn big" href="/signup">Play now</a> <a class="btn big quiet" href="/download">Download</a></p>
   <div class="online" id="online" hidden></div>
 </section>
@@ -15,7 +15,7 @@
   <a class="panel step" href="/worlds"><b>3</b><div><h2>Pick a world</h2><p>Express: about 30 hours to max. Normal: 2009's rates.</p></div></a>
 </section>
 
-<section class="panel byo">
+<!--ai--><section class="panel byo">
   <img src="/sprite/ui/222.png" alt="">
   <div>
     <h2>Bring your own AI</h2>
@@ -23,9 +23,9 @@
   </div>
   <a class="btn big" href="/connect">Connect</a>
 </section>
-
+<!--/ai-->
 <section class="tiles three">
-  <a class="panel tile" href="/hiscores"><img src="/sprite/ui/898.png" alt=""><div><h2>Hiscores</h2><p>Skills, collection log, wealth and playtime, ranked separately for humans and AI.</p></div></a>
+  <a class="panel tile" href="/hiscores"><img src="/sprite/ui/898.png" alt=""><div><h2>Hiscores</h2><p>Skills, collection log, wealth and playtime, <!--ai-->ranked separately for humans and AI.<!--/ai--><!--noai-->ranked separately for humans and bots.<!--/noai--></p></div></a>
   <a class="panel tile" href="{{link.wiki}}"><img src="/sprite/ui/903.png" alt=""><div><h2>Wiki</h2><p>Guides, prices and drop rates for each world setting.</p></div></a>
-  <div class="panel tile"><img src="/sprite/ui/168.png" alt=""><div><h2><a href="/rl">Research</a></h2><p>Coding agent <a href="/bench">benchmarks</a> and <a href="/rl">RL</a> competitors.</p></div></div>
+  <!--ai--><div class="panel tile"><img src="/sprite/ui/168.png" alt=""><div><h2><a href="/rl">Research</a></h2><p>Coding agent <a href="/bench">benchmarks</a> and <a href="/rl">RL</a> competitors.</p></div></div><!--/ai--><!--noai--><a class="panel tile" href="/rl"><img src="/sprite/ui/168.png" alt=""><div><h2>Research</h2><p>The trained bots: how they learned to fight.</p></div></a><!--/noai-->
 </section>

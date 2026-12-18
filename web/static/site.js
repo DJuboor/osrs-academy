@@ -14,9 +14,13 @@ document.addEventListener('click', e => {
 // a hiscores time in seconds as days, hours and minutes; null (a scripted bot's, never counted) is -
 const spent = s => s == null || s < 60 ? '-' : s < 3600 ? Math.floor(s / 60) + 'm'
     : s < 86400 ? `${Math.floor(s / 3600)}h ${Math.floor(s / 60) % 60}m` : `${Math.floor(s / 86400)}d ${Math.floor(s / 3600) % 24}h`;
-// the shares a model (AI) and a player's own script (Bot) played, in percent; null (a scripted bot's: it is no AI) is -
+// whether players' AIs play here (config.yaml defaults.ai_play): off, no page says a word of it
+const AI = document.body.dataset.ai === 'on';
+// the shares a model (AI) and a player's own script (Bot) played, in percent; null (a scripted bot's: it is no AI) is -.
+// A column of its own only where AI play is on
 const share = (ai, bot) => ai == null ? '-' : `${ai}% / ${bot || 0}%`;
-const SHARE = '<abbr title="Share of XP gained with a model at the controls / with the player\'s own script">% AI / Bot</abbr>';
+const shareCell = (ai, bot) => AI ? `<td>${share(ai, bot)}</td>` : '';
+const SHARE = AI ? ['<abbr title="Share of XP gained with a model at the controls / with the player\'s own script">% AI / Bot</abbr>'] : [];
 const shown = name => String(name).replace(/_/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase());
 const get = async url => { const r = await fetch(url); return [r.status, await r.json().catch(() => ({}))]; };
 const page = document.body.dataset.page;
@@ -26,12 +30,15 @@ for (const a of document.querySelectorAll('[data-nav]')) a.classList.toggle('on'
 for (const a of document.querySelectorAll('a[data-needs]')) if (!a.getAttribute('href')) a.hidden = true;
 
 // ---- the world list (home, worlds): who plays each world, by kind ----
-const KINDS = [['humans', 'Humans', 'People playing or watching now, each once'], ['ai', 'AI', 'Characters an AI or a player\'s own bot plays through MCP'],
-    ['rl', 'RL agents', 'Our RL model, wherever it plays'], ['bots', 'Game bots', 'World\'s own bots']];
+// with AI play off the characters the world's own services play are all trained fighters: one Trained bots column
+const KINDS = AI ? [['humans', 'Humans', 'People playing or watching now, each once'], ['ai', 'AI', 'Characters an AI or a player\'s own bot plays through MCP'],
+    ['rl', 'RL agents', 'Our RL model, wherever it plays'], ['bots', 'Game bots', 'World\'s own bots']]
+    : [['humans', 'Humans', 'People playing or watching now, each once'], ['rl', 'Trained bots', 'Trained fighters, wherever they play'], ['bots', 'Game bots', 'World\'s own bots']];
 async function worlds() {
     const box = $('#worlds');
     const [, d] = await get('/api/worlds').catch(() => [0, {}]);
     const list = d.worlds || [];
+    if (!AI) for (const w of list) if (w.kinds) { w.kinds.rl = (w.kinds.rl || 0) + (w.kinds.ai || 0); w.kinds.ai = 0; }
     const on = list.filter(w => w.online), sum = k => on.reduce((n, w) => n + ((w.kinds || {})[k] || 0), 0);
     if (box) {
         if (!list.length) { box.innerHTML = '<p class="dim">Worlds not answering.</p>'; return; }
@@ -334,7 +341,7 @@ function account() {
     const begin = $('#tf-begin'), setup = $('#tf-confirm'), drop = $('#tf-drop');
     function security(d) {
         $('#tf-state').textContent = d.on ? `On · ${d.recovery} recovery codes left` : d.must ? 'Staff must turn it on' : 'Off';
-        begin.hidden = d.on || !!d.account || !setup.hidden; drop.hidden = !d.on || !$('#tf-recovery').hidden; $('#tf-ais').hidden = !d.on;
+        begin.hidden = d.on || !!d.account || !setup.hidden; drop.hidden = !d.on || !$('#tf-recovery').hidden; if ($('#tf-ais')) $('#tf-ais').hidden = !d.on;
         $('#tf-email').hidden = $('#email-sum').textContent.includes('· confirmed');
         if (d.account && !d.on) say('#tf-msg', `${shown(d.name)} is a character of ${shown(d.account)}: sign in as ${shown(d.account)}, whose two-factor covers it.`);
         $('#tf-off').hidden = !d.off;
@@ -409,11 +416,11 @@ function account() {
         if ((d.error || '').startsWith('password')) { pw.say(d.error); return pass.new.focus(); }
         if (!d.ok) return fail('#password-msg', d);
         pass.reset(); note(pass.new); note(pass.again);
-        say('#password-msg', 'Password changed. Every remembered device, connected AI and website sign-in was signed out.', 'good');
+        say('#password-msg', AI ? 'Password changed. Every remembered device, connected AI and website sign-in was signed out.' : 'Password changed. Every remembered device and website sign-in was signed out.', 'good');
         setTimeout(() => location.reload(), 2500);
     });
     // the account's characters on every world: listed, made, joined by their password, deleted one at a time
-    const DRIVER = { you: 'You', ai: 'Your AI', nobody: 'Nobody' };
+    const DRIVER = { you: 'You', ai: AI ? 'Your AI' : 'A bot', nobody: 'Nobody' };
     const why = d => d.why ? d.why.charAt(0).toUpperCase() + d.why.slice(1) + '.' : RULE[d.error] || RULE.failed;
     const delchar = $('#account-delchar'), create = $('#account-create'), attach = $('#account-attach'), del = $('#account-delete');
     let deleting = null, asked = null;
@@ -488,14 +495,14 @@ function account() {
         give.hidden = !list.length || !(d.own || []).length;
     }
     async function loadAgents() { const d = await act('agents', { name, password }); if (d.ok) agents(d); }
-    give.addEventListener('submit', async e => {
+    if (give) give.addEventListener('submit', async e => {
         e.preventDefault();
         const d = await busy($('button[type=submit]', give), 'Handing over...', () => act('agent_give', { name, password, character: give.character.value, agent: give.agent.value, code: give.code.value }));
         give.code.value = '';
         if (!d.ok) return say('#agents-msg', why(d), 'bad');
         agents(d); say('#agents-msg', 'Handed over.', 'good');
     });
-    const loggedIn = new MutationObserver(() => { if (!$('#account-in').hidden && name) { loggedIn.disconnect(); load(); loadAgents(); loadSecurity(); } });
+    const loggedIn = new MutationObserver(() => { if (!$('#account-in').hidden && name) { loggedIn.disconnect(); load(); if (give) loadAgents(); loadSecurity(); } });
     loggedIn.observe($('#account-in'), { attributes: true });
     $('#delchar-cancel').addEventListener('click', () => { shut(); asked.focus(); });
     delchar.addEventListener('submit', async e => {
@@ -599,7 +606,7 @@ const stale = d => d.stale ? `World not answering: as it stood${d.at ? ' at ' + 
 const ICON = { Overall: 898, Attack: 197, Strength: 198, Defence: 199, Ranged: 200, Prayer: 201, Magic: 202, Hitpoints: 203, Agility: 204, Herblore: 205, Thieving: 206, Crafting: 207, Fletching: 208, Mining: 209, Smithing: 210, Fishing: 211, Cooking: 212, Firemaking: 213, Woodcutting: 214, Runecraft: 215, Slayer: 216, Farming: 217, Hunter: 220, Construction: 221, Summoning: 222, Dungeoneering: 3028 };
 const ORDER = ['Overall', 'Attack', 'Defence', 'Strength', 'Hitpoints', 'Ranged', 'Prayer', 'Magic', 'Cooking', 'Woodcutting', 'Fletching', 'Fishing', 'Firemaking', 'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility', 'Thieving', 'Slayer', 'Farming', 'Runecraft', 'Hunter', 'Construction', 'Summoning', 'Dungeoneering'];
 const BOARDS = ['skills', 'wealth', 'speedruns'];
-const RUNNER = { rl: 'RL', resident: 'AI', copilot: 'AI' };
+const RUNNER = AI ? { rl: 'RL', resident: 'AI', copilot: 'AI' } : { rl: 'trained bot', resident: 'resident bot' };
 function hiscores() {
     const q = new URLSearchParams(location.search);
     const st = { board: BOARDS.includes(q.get('board')) ? q.get('board') : 'skills', world: q.get('world') || '', skill: ORDER.find(s => s.toLowerCase() === (q.get('skill') || '').toLowerCase()) || 'Overall', who: q.get('who') || 'all', page: Number(q.get('page')) || 1, name: q.get('name') || '', quest: q.get('quest') || '' };
@@ -687,12 +694,12 @@ function hiscores() {
         if (st.board !== board) return;
         table.className = wealth ? 'wealth' : '';
         $('#hs-title').textContent = wealth ? 'Richest players' : st.skill;
-        head(wealth ? ['Rank', 'Name', 'Wealth', 'Most valuable', SHARE] : ['Rank', 'Name', 'Level', 'XP', `<abbr title="${st.skill === 'Overall' ? 'Time played' : st.skill === 'Dungeoneering' ? 'Time spent training to 120: XP past it counts, its time does not' : 'Time spent training to 99: XP past it counts, its time does not'}">Time</abbr>`, SHARE]);
+        head(wealth ? ['Rank', 'Name', 'Wealth', 'Most valuable', ...SHARE] : ['Rank', 'Name', 'Level', 'XP', `<abbr title="${st.skill === 'Overall' ? 'Time played' : st.skill === 'Dungeoneering' ? 'Time spent training to 120: XP past it counts, its time does not' : 'Time spent training to 99: XP past it counts, its time does not'}">Time</abbr>`, ...SHARE]);
         if (status !== 200) return fail(d);
         st.world = d.world; st.page = d.page; mark();
         const hl = st.name.trim().toLowerCase().replace(/ /g, '_');
         tbody.innerHTML = d.rows.map(r => `<tr class="${r.name === hl ? 'hl' : ''}"><td>${fmt(r.rank)}</td><td>${profile(r.name, d.world)}</td>`
-            + (wealth ? `<td>${big(r.wealth, ' gp')}</td><td><div class="items">${(r.top || []).map(item).join('')}</div></td><td>${share(r.ai, r.bot)}</td>` : `<td>${fmt(r.level)}</td><td>${big(r.xp)}</td><td class="t">${spent(r.time)}</td><td>${share(r.ai, r.bot)}</td>`) + '</tr>').join('');
+            + (wealth ? `<td>${big(r.wealth, ' gp')}</td><td><div class="items">${(r.top || []).map(item).join('')}</div></td>${shareCell(r.ai, r.bot)}` : `<td>${fmt(r.level)}</td><td>${big(r.xp)}</td><td class="t">${spent(r.time)}</td>${shareCell(r.ai, r.bot)}`) + '</tr>').join('');
         msg.className = 'msg' + (st.name && !d.found ? ' bad' : '');
         msg.textContent = st.name && !d.found ? `${shown(st.name)} not ranked ${wealth ? 'among the richest' : 'in ' + st.skill}.` : d.rows.length ? stale(d) : 'Nobody ranked yet.';
         pager.hidden = d.pages <= 1;
@@ -1087,12 +1094,12 @@ async function player() {
     const q = new URLSearchParams(location.search), msg = $('#pl-msg');
     const name = q.get('name') || '';
     $('#pl-name').textContent = shown(name) || 'Player';
-    document.title = `${shown(name)} - Hiscores - OSRS Academy`;
+    document.title = `${shown(name)} - Hiscores - ${document.body.dataset.site}`;
     $('#pl-back').href = '/hiscores' + (q.get('world') ? '?world=' + encodeURIComponent(q.get('world')) : '');
     const [status, d] = await get('/api/player?' + new URLSearchParams({ ...(q.get('world') ? { world: q.get('world') } : {}), name })).catch(() => [0, {}]);
     if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'Hiscores unavailable.'; return; }
     msg.className = 'msg'; msg.textContent = stale(d);
-    const who = { resident: 'AI', bot: 'Game bot' }[d.who];
+    const who = { resident: AI ? 'AI' : 'Resident bot', bot: 'Game bot' }[d.who];
     // what an AI did is counted from a day on (aiSince and the like): a person's is an amount and its share, never a share
     // alone; an AI's or a bot's is all of it
     const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -1100,26 +1107,26 @@ async function player() {
     const short = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : fmt(n);
     // levels a staff command set: the character is on no board, its page says why
     $('#pl-sub').textContent = [who, d.ironman ? 'Ironman' : '', d.staffSet ? 'Levels set by staff: not ranked' : '', d.combat ? 'Combat level ' + d.combat : '', d.questPoints != null ? fmt(d.questPoints) + ' quest points' : '',
-        d.aiXp && !who ? `${short(d.aiXp)} XP (${pct(d.ai, d.aiXp)}) with an AI at the controls, counted since ${day(d.aiSince)}`
+        !AI ? '' : d.aiXp && !who ? `${short(d.aiXp)} XP (${pct(d.ai, d.aiXp)}) with an AI at the controls, counted since ${day(d.aiSince)}`
             : d.ai ? d.ai + '% of XP with an AI at the controls' : ''].filter(Boolean).join(' · ');
     if (d.timeSince) $('#pl-skills abbr').title = `Overall: time played. A skill: time spent training it, counted since ${day(d.timeSince)}`;
     $('tbody', $('#pl-skills')).innerHTML = d.skills.map(s => `<tr><td><a href="/hiscores?${new URLSearchParams({ world: d.world, skill: s.skill, name: d.name })}">`
-        + `<img src="/sprite/ui/${ICON[s.skill]}.png" alt=""> ${s.skill}</a></td><td>${fmt(s.level)}</td><td>${fmt(s.xp)}</td><td>${s.rank ? fmt(s.rank) : '-'}</td><td>${spent(s.time)}</td><td>${s.ai == null ? '-' : `${pct(s.ai, s.aiXp)} / ${s.bot ?? 0}%`}</td></tr>`).join('');
+        + `<img src="/sprite/ui/${ICON[s.skill]}.png" alt=""> ${s.skill}</a></td><td>${fmt(s.level)}</td><td>${fmt(s.xp)}</td><td>${s.rank ? fmt(s.rank) : '-'}</td><td>${spent(s.time)}</td>${AI ? `<td>${s.ai == null ? '-' : `${pct(s.ai, s.aiXp)} / ${s.bot ?? 0}%`}</td>` : ''}</tr>`).join('');
     const w = d.wealth || {};
     $('#pl-worth').textContent = fmt(w.value || 0) + ' gp';
     $('#pl-worth-rank').textContent = [w.rank ? `rank ${fmt(w.rank)} among the richest` : '', w.exchange ? fmt(w.exchange) + ' gp of it on the Grand Exchange' : ''].filter(Boolean).join(', ');
     const items = (id, list, none) => { $(id).innerHTML = list && list.length ? list.map(item).join('') : `<span class="dim">${none}</span>`; };
     items('#pl-top', w.top, 'Nothing of value.'); items('#pl-worn', w.worn, 'Nothing worn.'); if (w.bankPrivate) $('#pl-bank').innerHTML = '<span class="dim">Bank private.</span>'; else items('#pl-bank', w.bank, 'Empty bank.');
-    $('#pl-kills-since').textContent = d.aiKillsSince ? `with an AI counted since ${day(d.aiKillsSince)}` : '';
-    $('tbody', $('#pl-kills')).innerHTML = d.kills.length ? d.kills.map(k => `<tr><td>${esc(k.boss)}</td><td>${fmt(k.count)}</td><td>${k.ai ? fmt(k.ai) : '-'}</td></tr>`).join('') : '<tr><td class="dim">No boss kills yet.</td><td></td><td></td></tr>';
+    $('#pl-kills-since').textContent = AI && d.aiKillsSince ? `with an AI counted since ${day(d.aiKillsSince)}` : '';
+    $('tbody', $('#pl-kills')).innerHTML = d.kills.length ? d.kills.map(k => `<tr><td>${esc(k.boss)}</td><td>${fmt(k.count)}</td>${AI ? `<td>${k.ai ? fmt(k.ai) : '-'}</td>` : ''}</tr>`).join('') : '<tr><td class="dim">No boss kills yet.</td><td></td>' + (AI ? '<td></td>' : '') + '</tr>';
     const time = t => { const s = Math.floor(t * (d.tickMs || 600) / 100); return `${Math.floor(s / 600)}:${String(Math.floor(s / 10) % 60).padStart(2, '0')}.${s % 10}`; };
     $('tbody', $('#pl-runs')).innerHTML = d.speedruns.length ? d.speedruns.map(r => `<tr><td><a href="/hiscores?${new URLSearchParams({ board: 'speedruns', quest: r.quest })}">${esc(r.quest)}</a></td>`
         + `<td>${time(r.ticks)}</td><td>${r.rank ? fmt(r.rank) + (r.of ? ' of ' + fmt(r.of) : '') : '-'}</td></tr>`).join('') : '<tr><td class="dim">No quest speedruns yet.</td><td></td><td></td></tr>';
     $('#pl-log-count').textContent = `${fmt(d.log.have)} / ${fmt(d.log.of)}`
-        + (d.log.ai ? ` · ${fmt(d.log.ai)} (${pct(Math.floor(100 * d.log.ai / d.log.have), d.log.ai)}) obtained with an AI, counted since ${day(d.log.aiSince)}` : '');
+        + (AI && d.log.ai ? ` · ${fmt(d.log.ai)} (${pct(Math.floor(100 * d.log.ai / d.log.have), d.log.ai)}) obtained with an AI, counted since ${day(d.log.aiSince)}` : '');
     // an item an AI obtained: marked, and how many on hover
-    const logged = i => i.ai ? item({ ...i, name: `${i.name} (${fmt(i.ai)} with an AI)` }).replace('class="item"', 'class="item ai"') : item(i);
-    $('#pl-log-cats').innerHTML = d.log.categories.length ? d.log.categories.map(c => `<div class="cat"><h3>${esc(c.name)} <span class="dim">${c.have} / ${c.of}${c.ai ? ` · ${c.ai} with an AI` : ''} · ${esc(c.tab)}</span></h3>`
+    const logged = i => AI && i.ai ? item({ ...i, name: `${i.name} (${fmt(i.ai)} with an AI)` }).replace('class="item"', 'class="item ai"') : item(i);
+    $('#pl-log-cats').innerHTML = d.log.categories.length ? d.log.categories.map(c => `<div class="cat"><h3>${esc(c.name)} <span class="dim">${c.have} / ${c.of}${AI && c.ai ? ` · ${c.ai} with an AI` : ''} · ${esc(c.tab)}</span></h3>`
         + `<div class="items">${c.items.map(logged).join('')}</div></div>`).join('') : '<p class="dim">Nothing logged yet.</p>';
     $('#pl-body').hidden = $('#pl-log').hidden = false;
 }

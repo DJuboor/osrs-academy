@@ -56,12 +56,13 @@ object Mcp {
     fun plain(path: String?): Boolean = path != null && path.startsWith("/") && !UNPLAIN.containsMatchIn(path)
 
     /** [handler], answering before any route sees it: 400 to a path that is not [plain], 421 to a name this world is not
-     *  ([named]), 403 to another site's browser ([foreign]). */
+     *  ([named]), 403 to another site's browser ([foreign]), 404 to AI play where the world has it off ([AiPlay]). */
     private fun clean(handler: com.sun.net.httpserver.HttpHandler) = com.sun.net.httpserver.HttpHandler { ex ->
         val refused = when {
             !plain(ex.requestURI.path) -> 400
             !named(ex.requestHeaders.getFirst("Host"), Access.enforced) -> 421
             foreign(ex) -> 403
+            AiPlay.refuses(ex) -> 404
             else -> 0
         }
         if (refused == 0) handler.handle(ex) else { ex.sendResponseHeaders(refused, -1); ex.close() }

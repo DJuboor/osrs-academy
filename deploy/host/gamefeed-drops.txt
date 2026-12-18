@@ -1,0 +1,183 @@
+# The items the Discord game feed tells of when a person gets one (deploy/host/gamefeed.py).
+#
+# One item name a line, as the game spells it; capitals do not matter; * stands for any letters ("Ahrim's *").
+# [jackpot] and [notable] are the two tiers (gamefeed.py POST_TIERS says which are posted: both). Whatever is on no
+# list is never posted. A change here is live at the next deploy: no restart. deploy/host/test_gamefeed.py checks that
+# every line names an item the game has.
+
+[jackpot]
+# God Wars Dungeon
+Armadyl hilt
+Bandos hilt
+Saradomin hilt
+Zamorak hilt
+Armadyl helmet
+Armadyl chestplate
+Armadyl plateskirt
+Bandos chestplate
+Bandos tassets
+Bandos boots
+Saradomin sword
+Zamorakian spear
+# Nex
+Torva *
+Virtus *
+Zaryte *
+Ancient hilt
+# Corporeal Beast
+Arcane sigil
+Divine sigil
+Elysian sigil
+Spectral sigil
+Holy elixir
+Spirit shield
+# Zulrah
+Tanzanite fang
+Magic fang
+Serpentine visage
+Tanzanite mutagen
+Magma mutagen
+Jar of swamp
+# Barrows
+Ahrim's *
+Dharok's *
+Guthan's *
+Karil's *
+Torag's *
+Verac's *
+# Tormented demons
+Dragon claws
+Ruined dragon armour *
+# Dagannoth Kings
+Archers ring
+Berserker ring
+Seers ring
+Warrior ring
+Dragon axe
+Seercull
+Mud battlestaff
+# dragon items
+Dragon full helm
+Dragon chainbody
+Dragon platelegs
+Dragon plateskirt
+Dragon 2h sword
+Dragon boots
+Dragon pickaxe
+Dragon spear
+Dragon med helm
+Shield left half
+Draconic visage
+# Slayer
+Abyssal whip
+Dark bow
+Staff of light
+Black mask (10)
+Leaf-bladed sword
+Granite maul
+Imbued heart
+Eternal gem
+Hexcrest
+Focus sight
+# revenants, and the later bosses' gear
+Vesta's *
+Statius's *
+Zuriel's *
+Morrigan's *
+Drygore *
+Off-hand drygore *
+Malevolent *
+Merciless kiteshield
+Vengeful kiteshield
+# pets
+Nexling
+Pet snakeling
+Phoenix eggling
+# hard clues' top prizes
+3rd age *
+Gilded *
+* partyhat
+Santa hat
+* h'ween mask
+Ranger boots
+Robin hood hat
+# earned
+Fire cape
+Fighter torso
+Dragon defender
+Avernic defender
+Pharaoh's sceptre
+Void knight top
+Void knight robe
+Void knight gloves
+Void mage helm
+Void ranger helm
+Void melee helm
+
+[notable]
+Godsword shard *
+Kbd heads
+Kq head
+Mole skin
+Regen bracelet
+Spined body
+Spined chaps
+Skeletal top
+Skeletal bottoms
+Rock-shell plate
+Rock-shell legs
+Warrior helm
+Berserker helm
+Archer helm
+Farseer helm
+Mystic *
+Granite legs
+Granite shield
+Granite helm
+Toktz-*
+Tzhaar-ket-om
+Obsidian cape
+Ancient staff
+Dagon'hai *
+* dragon egg
+Uncut onyx
+Uncut dragonstone
+Spirit seed
+Lumberjack *
+Rune defender
+Infinity *
+Master wand
+Mage's book
+Black cavalier
+Dark cavalier
+Tan cavalier
+* headband
+* boater
+Pirate's hat
+Top hat
+Enchanted robe
+Enchanted top
+Enchanted hat
+Amulet of glory(t)
+Guthix full helm
+Guthix platebody
+Guthix platelegs
+Guthix plateskirt
+Guthix kiteshield
+Saradomin full helm
+Saradomin platebody
+Saradomin platelegs
+Saradomin plateskirt
+Saradomin kiteshield
+Zamorak full helm
+Zamorak platebody
+Zamorak platelegs
+Zamorak plateskirt
+Zamorak kiteshield
+Rune * (g)
+Rune * (t)
+Rune full helm(g)
+Rune full helm (t)
+Saradomin page *
+Guthix page *
+Zamorak page *

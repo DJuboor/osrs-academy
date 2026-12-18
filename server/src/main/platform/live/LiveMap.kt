@@ -108,6 +108,11 @@ object LiveMap {
     /** In the Wilderness or its dungeons: no player there is shown, nor an NPC or projectile a fight with one would show. */
     private fun wild(l: Location) = WildernessZone.isInZone(l)
     private fun wild(x: Any?, y: Any?) = x is Int && y is Int && wild(Location.create(x, y, 0))
+    /** Where the world's `map_hide_wilderness` is on: also whom the game itself flags as in the Wilderness (the places
+     *  it treats as Wilderness for fighting: Bounty Hunter's craters, the PvP minigames), and the website checks every
+     *  answer against the zone's borders again (web/maphide.py). */
+    @Volatile var hideFlagged: () -> Boolean = { try { core.game.system.config.ServerConfigParser.tomlData?.getBoolean("world.map_hide_wilderness") == true } catch (e: Exception) { false } }
+    private fun flagged(p: Player) = p.skullManager.isWilderness && hideFlagged()
 
     /** The game thread, every tick: everyone's state and what they showed, and the panels once a [PANEL_MS]. A staff
      *  member hidden in the world is never on the map. */
@@ -118,7 +123,7 @@ object LiveMap {
         val changed = ArrayList<Snap>()
         val shown = ArrayList<String?>()
         val seen = HashSet<String>(online.size + npcs.size)
-        val visible = online.filter { !it.isInvisible && !wild(it.location) }
+        val visible = online.filter { !it.isInvisible && !wild(it.location) && !flagged(it) }
         val awake = npcs.filter { it.isActive && !it.isInvisible && !wild(it.location) }
         // the keys and players' rows here (they keep this thread's maps); each entity's snap and what it showed, which only
         // read it, on the render's threads (most of a world's are its thousands of NPCs: a quarter of a quiet world's

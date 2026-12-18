@@ -89,6 +89,31 @@ class LiveMapTest {
         }
     }
 
+    /** With map_hide_wilderness on, whom the game itself flags as in the Wilderness (a Bounty Hunter crater) is off the
+     *  map too; without it, only the zone's tiles hide. */
+    @Test
+    fun aWorldThatHidesTheWildernessHidesWhomTheGameFlagsThere() {
+        TestUtils.getMockPlayer("mapcrater").use { p ->
+            val world = LiveMap.Area(0, 0, 16383, 16383, null)
+            // Given a character outside the zone that the game treats as in the Wilderness
+            p.location = Location.create(3222, 3218, 0)
+            p.skullManager.setWilderness(true)
+            try {
+                for ((t0, hide) in listOf(70_000_000_000L to false, 80_000_000_000L to true)) {
+                    LiveMap.clear()
+                    LiveMap.hideFlagged = { hide }
+                    LiveMap.tick(listOf(p), t0, npcs = emptyList())
+                    // When the whole world is asked for five minutes on: it is there only where the world does not hide it
+                    val shown = frames(at(t0 + LiveMap.DELAY_MS, world)).flatMap { entities(it) }.map { it["n"] }
+                    assertEquals(if (hide) emptyList() else listOf("mapcrater"), shown, "hide=$hide")
+                }
+            } finally {
+                LiveMap.hideFlagged = { false }
+                p.skullManager.setWilderness(false)
+            }
+        }
+    }
+
     @Test
     fun aFollowedCharacterIsSentWhereverItIs() {
         LiveMap.clear()

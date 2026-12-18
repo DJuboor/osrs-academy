@@ -83,6 +83,7 @@ public final class NPCDropTables {
 		int gold = platform.scaling.Drops.killCoins(npc, p); // academy: the kill_coins dial (Express): a pile of coins from every monster a person kills
 		if (gold > 0) drops.add(new Item(995, gold));
 		content.system.LootingBag.roll(npc, p, drops); // academy: OSRS's looting bag from Wilderness monsters
+		platform.live.GameFeed.npcDrops(p, npc, drops); // academy: the game feed's drops, where the world writes it
 		content.system.CollectionLog.obtain(p, drops); // academy: uniques go in the killer's collection log
 		long coins = 0; for (Item d : drops) if (d.getId() == 995) coins += platform.scaling.Drops.coins(d).getAmount(); // academy: coins into the people (E-9), as they land (x coin_drops, as createDrop scales them)
 		long kill = gold > 0 ? platform.scaling.Drops.coins(new Item(995, gold)).getAmount() : 0; // academy

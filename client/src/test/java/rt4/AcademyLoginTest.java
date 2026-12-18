@@ -84,4 +84,17 @@ public class AcademyLoginTest {
 		assertTrue(AcademyLogin.CAPABILITIES.indexOf('C') >= 0);
 		assertTrue(AcademyLinks.DISCORD.startsWith("https://discord.gg/"));
 	}
+
+	@Test
+	public void theDiscordButtonOpensTheConfigsDiscordElseTheCommunitys() {
+		GlobalJsonConfig was = GlobalJsonConfig.instance;
+		try {
+			GlobalJsonConfig.instance = new com.google.gson.Gson().fromJson("{}", GlobalJsonConfig.class);
+			assertEquals(AcademyLinks.DISCORD, GlobalJsonConfig.discordUrl());
+			GlobalJsonConfig.instance = new com.google.gson.Gson().fromJson("{\"discord_url\": \"https://discord.gg/abc\"}", GlobalJsonConfig.class);
+			assertEquals("https://discord.gg/abc", GlobalJsonConfig.discordUrl());
+		} finally {
+			GlobalJsonConfig.instance = was;
+		}
+	}
 }

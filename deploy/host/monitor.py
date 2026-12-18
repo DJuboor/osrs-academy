@@ -13,7 +13,8 @@ succeeded, uploaded when `backup_s3` is set); the TLS certificates' days left; t
 
 A check's level (ok, warn, alert) is kept in <data_dir>/monitor/state.json: a message goes out when a level changes
 and when it is ok again, never every five minutes; a noisy check must hold its new level for two runs first. Once a
-day (`digest_hour`, UTC) one line sums the day. Channels, each optional: a Discord webhook, an SNS topic (the AWS CLI
+day (`digest_hour`, UTC; or `recap_at`, "HH:MM" in the host's own time, which does not move with summer time) one line sums
+the day. Channels, each optional: a Discord webhook, an SNS topic (the AWS CLI
 with the instance's role) and email through config.yaml's `mail:`. A message no channel took is sent again next run.
 
 Each run, and each silence, also writes the website's status file (<data_dir>/web/status/status.json, web/serve.py's
@@ -48,9 +49,22 @@ DEFAULTS = {
     "job_hours": 26,                        # the nightly backup and prune
     "boot_s": 300,                          # a world this young may still be starting
     "digest_hour": 14,                      # UTC; -1: no digest
+    "recap_at": "",                         # "HH:MM", the host's local time: the digest then, in place of digest_hour
 }
 RANK = {"ok": 0, "warn": 1, "alert": 2}
 Row = dict  # key, level, value, and `hold`: the runs a new level must last before it is told
+
+
+def digest_day(t: dict, state: dict, now: float) -> str:
+    """The day the digest is due for, when it is due and not yet sent: at `recap_at` (the host's local time) where it is
+    set, else at `digest_hour` UTC; "" when not due."""
+    at = str(t.get("recap_at") or "").split(":")
+    if len(at) == 2 and all(x.isdigit() for x in at):
+        lt = time.localtime(now)
+        day = time.strftime("%Y-%m-%d", lt)
+        return day if (lt.tm_hour, lt.tm_min) >= (int(at[0]), int(at[1])) and state.get("digest") != day else ""
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    return day if 0 <= t["digest_hour"] <= time.gmtime(now).tm_hour and state.get("digest") != day else ""
 
 
 def row(key: str, level: str, value: str, hold: int = 1) -> Row:
@@ -446,12 +460,12 @@ def main() -> int:
         print("\n".join(outbox))
         if not o.dry and not send(cfg, f"{cfg['name']}: {told[0].strip() if len(told) == 1 else f'{len(told) or len(outbox)} changes'} ({worst} now)", "\n".join(outbox)):
             state["unsent"] = outbox[-10:]
-    hour = {**DEFAULTS, **cfg.get("thresholds", {})}["digest_hour"]
-    if o.mode == "digest" or (0 <= hour <= time.gmtime().tm_hour and state.get("digest") != state["today"]):
+    due = digest_day({**DEFAULTS, **cfg.get("thresholds", {})}, state, time.time())
+    if o.mode == "digest" or due:
         line = digest(cfg, rows, state)
         print(f"{stamp} digest: {line}")
         if o.dry or send(cfg, f"{cfg['name']} daily: {worst}", line):
-            state["digest"], state["day"] = state["today"], {"people": {}, "tick": {}, "restarts": 0}
+            state["digest"], state["day"] = due or state["today"], {"people": {}, "tick": {}, "restarts": 0}
     publish(cfg, data, state, quiet)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")

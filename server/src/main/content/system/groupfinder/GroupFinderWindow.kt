@@ -206,13 +206,13 @@ object GroupFinderWindow {
         for (m in g.members) {
             val q = m.player
             val note = listOfNotNull(if (m.player === p) "you" else null, if (q != null && (NameIcon.attributes(q) and NameIcon.ATTR_MOBILE) != 0) "on mobile" else null,
-                when (m.kind) { Kind.RESIDENT -> "resident"; Kind.COPILOT -> "co-pilot"; Kind.BOT -> "scripted bot"; Kind.RL -> listOfNotNull("RL agent", m.tier).joinToString(", "); else -> null }).joinToString(", ")
+                when (m.kind) { Kind.RESIDENT -> "resident"; Kind.COPILOT -> "co-pilot"; Kind.BOT -> "scripted bot"; Kind.RL -> listOfNotNull(platform.agent.AiPlay.shown("RL agent"), m.tier).joinToString(", "); else -> null }).joinToString(", ")
             rows.add(row("M", kindIcon(q), q?.username ?: m.name, q?.properties?.currentCombatLevel ?: 0, m.role, note, if (m.ready || m.bot) 1 else 0,
                 if (m.name == g.leader) 1 else 0, GroupFinder.share(g, m.name)?.let { "$it%" } ?: ""))
         }
         for ((name, until) in g.invited) rows.add(row("I", name, ((until - GroupFinder.now()) / 1000).coerceAtLeast(0)))
         val left = g.firstLeft()
-        val fill = Kind.values().filter { it != Kind.PEOPLE && g.has(it) }.map { it.label.lowercase().removeSuffix("s") }
+        val fill = Kind.values().filter { it != Kind.PEOPLE && g.has(it) && !(it == Kind.COPILOT && platform.agent.AiPlay.off()) }.map { it.label.lowercase().removeSuffix("s") }
         repeat(g.room.coerceAtLeast(0)) {
             rows.add(row("E", left, when {
                 fill.isEmpty() || left < 0 -> "A person may take it."

@@ -244,7 +244,7 @@ object RlMembers {
                 GroupFinder.join(p, g)?.let { return@game it }
                 tend(run, g.activity)
                 g.member(p)?.let { m -> m.tier = label(t); GroupFinder.ready(g, m, true) } // the window's "RL agent, untested"
-                say(run.name, "RL agent, ${role(g.activity)}: on my way.")
+                say(run.name, "${platform.agent.AiPlay.shown("RL agent").replaceFirstChar { it.uppercase() }}, ${role(g.activity)}: on my way.")
                 if (go(p, g.activity)) null else "its teleport did not go"
             }
             if (joined != null) { log("${run.name} not in ${g.name}: $joined"); return }

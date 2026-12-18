@@ -101,6 +101,12 @@ public class GlobalJsonConfig {
 		return instance != null && instance.site_url != null ? instance.site_url.replaceAll("/+$", "") : null;
 	}
 
+	String discord_url; // academy: the community's Discord, which the login screen's button opens (config.yaml web.discord); unset: AcademyLinks.DISCORD
+
+	public static String discordUrl() {
+		return instance != null && instance.discord_url != null && !instance.discord_url.isEmpty() ? instance.discord_url : AcademyLinks.DISCORD;
+	}
+
 	String world_name; // academy: the world's name for the window title (deploy/config.py client) until the world list names it
 
 	public static String worldName() {

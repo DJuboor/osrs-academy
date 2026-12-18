@@ -30,7 +30,7 @@ import javax.imageio.ImageIO;
  * sets the world the login goes to. With a remembered account, a line under the box says what the account's AIs are
  * doing (AcademyAgents: "Your AI is playing Kestrel on Quest (world 8)"); when an AI plays the character about to log in
  * on another world, the selector moves to that world once (logging in there takes over as co-pilot), and a world the
- * player picks instead gets "Go to world N". At the bottom right, the same button opens the Discord (AcademyLinks.DISCORD).
+ * player picks instead gets "Go to world N". At the bottom right, the same button opens the Discord (GlobalJsonConfig.discordUrl).
  * The title art in title/ is optional: without it the box and
  * buttons are drawn plain on black.
  *
@@ -819,7 +819,7 @@ public final class AcademyLogin {
 		if (AcademyPhone.on || cx < discordX() || cx >= discordX() + WORLD_W || cy < worldButtonY() || cy >= worldButtonY() + WORLD_H) {
 			return false;
 		}
-		AcademyWiki.browse(AcademyLinks.DISCORD);
+		AcademyWiki.browse(GlobalJsonConfig.discordUrl());
 		return true;
 	}
 

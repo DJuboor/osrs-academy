@@ -9,7 +9,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py setup                       make config.yaml from the example; check the game cache is built
     config.py which <public|dev>          the path of the public host's config (config.aws.yaml) or the dev one (config.yaml):
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
-    config.py get <key>                   dev, dev_worlds, player_worlds, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
+    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
                                           (--db-password -: the password read from stdin, off the command line)
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
@@ -167,7 +167,7 @@ DEFAULT_NUMBERS = {"normal": 1, "express": 2, "quest": 3, "beta": 4, "dev": 5}
 # (<data_dir>/<name>), so it is refused until the config and the host's folders are renamed
 RENAMED = {"live": "express", "questing": "quest", "next": "beta", "scratch": "dev"}
 # a world's keys that are not server settings; `saves: own` keeps a world's own save directory in another's account group
-META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "address", "cpuset", "bind", "agent_bind", "role", "stopped"}
+META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "address", "cpuset", "bind", "agent_bind", "role", "stopped", "about"}
 # a host the internet reaches (config names a `domain`): accounts one address may play in a day, as the engine's own default
 # (the 1000 of a home host let one machine play a farm of accounts on the public worlds)
 # and whose X-Forwarded-For and -Proto a world believes: the TLS proxy's. Caddy, on the host's network, reaches a world's
@@ -283,6 +283,7 @@ def load() -> dict:
     # the character the Discord server steers, on a paid API: {character: <name>@<world>, channel, staff_channel, daily, hourly, ceiling}
     c["discord_player"] = dict(c.get("discord_player") or {})
     c.setdefault("friends", {})
+    c["ops"] = dict(c.get("ops") or {})  # the host's optional Discord jobs: {game_feed, game_feed_channel}
     presets = json.loads(PRESETS.read_text())["presets"]
     ids = {}
     for name, w in c["worlds"].items():
@@ -447,6 +448,33 @@ def wiki_public_url(c: dict) -> str:
     return c["wiki"].get("url") or (f"https://wiki.{c['domain']}" if c["domain"] else f"http://{c['address']}:{c['wiki']['port']}")
 
 
+# what players' own AIs come in by (the world refuses them too while ai_play is off: platform.agent.AiPlay), and the
+# website's pages that are AI play's own: Connect, and the Bench its models enter (with its old names)
+AI_PATHS = ("/mcp", "/connect", "/api/mcp-token", "/api/copilot", "/api/devices", "/api/agents", "/.well-known/oauth-",
+            "/register", "/authorize", "/token", "/revoke", "/device_authorization", "/device")
+AI_PAGES = ["/connect", "/bench", "/league", "/ladder"]
+
+
+def ai_play(c: dict) -> bool:
+    """Whether players' AIs play here: config.yaml's defaults.ai_play, true unless it says false. Off, the worlds refuse
+    every way a player's AI comes in, the proxy passes none of its routes and the website has no word of it; the
+    world's own bots stay, called bots."""
+    return c["defaults"].get("ai_play", True) is not False
+
+
+def public_paths(c: dict) -> str:
+    """PUBLIC_PATHS, less AI play's (AI_PATHS) while ai_play is off."""
+    if ai_play(c):
+        return PUBLIC_PATHS
+    return " ".join(p for p in PUBLIC_PATHS.split() if not any(p == a or p.startswith(a if a.endswith("-") else a + "/")
+                                                               or p.startswith(a + "*") for a in AI_PATHS))
+
+
+def site_name(c: dict) -> str:
+    """The name the website, its mail and the client's links go by: web.name, else the Express world's name."""
+    return c["web"].get("name") or (table(c, "express")["name"] if "express" in c["worlds"] else ROLES["express"]["name"])
+
+
 def caddyfile(c: dict) -> str:
     """The TLS proxy's sites (the services' `tls` profile, Caddy on the host's network, a certificate a name by ACME):
     <domain> and www. the website, with FILES (the client's and the released models') served from disk in ranges, each
@@ -474,7 +502,7 @@ def caddyfile(c: dict) -> str:
     # the matchers below read the cleaned path and reverse_proxy sends the raw one: `/metrics/../api/world` matched as
     # `/api/world` and reached /metrics, so a `.` or `..` element or an empty one, escaped or not, is refused first
     world = ("{names} {{\n\t@operator header X-Academy-Token *\n\t@operator_old header X-Lab-Token *\n\t@unplain " + UNPLAIN.replace("{", "{{").replace("}", "}}") + "\n"
-             "\t@preset {{\n\t\tpath /api/world/preset\n\t\tmethod GET\n\t}}\n\t@public path " + PUBLIC_PATHS + "\n"
+             "\t@preset {{\n\t\tpath /api/world/preset\n\t\tmethod GET\n\t}}\n\t@public path " + public_paths(c) + "\n"
              "\troute {{\n\t\trespond @unplain 400\n\t\trespond @operator 403\n\t\trespond @operator_old 403\n\t\trequest_header -Cookie\n\t\treverse_proxy @public 127.0.0.1:{port}\n"
              "\t\treverse_proxy @preset 127.0.0.1:{port}\n\t\trespond 404\n\t}}\n}}\n")
     # while a world restarts (a ship) its port is closed: the proxy answers that, not a bare 502, with when to call again
@@ -651,10 +679,11 @@ def env(c: dict, world: str) -> dict:
 
 
 def wiki_url(c: dict) -> str:
-    """The wiki as the worlds reach it, for the agents' wiki tool: on a public host (a `domain`) its TLS name, since the
-    host's own address on the wiki's port is closed from outside and a world's request goes out by that address
-    (else the wiki tool answers "unreachable")."""
-    return c["wiki"].get("url") or (f"https://wiki.{c['domain']}" if c["domain"] else f"http://{c['address']}:{c['wiki']['port']}")
+    """The wiki as the worlds reach it, for the agents' wiki tool and Quest Helper's guides: wiki.world_url where the
+    worlds reach it another way than players do (its container by name, where a host's firewall keeps 443 from the
+    worlds); else on a public host (a `domain`) its TLS name, since the host's own address on the wiki's port is closed
+    from outside and a world's request goes out by that address (else the wiki tool answers "unreachable")."""
+    return c["wiki"].get("world_url") or c["wiki"].get("url") or (f"https://wiki.{c['domain']}" if c["domain"] else f"http://{c['address']}:{c['wiki']['port']}")
 
 
 def client(c: dict, world: str) -> dict:
@@ -670,6 +699,7 @@ def client(c: dict, world: str) -> dict:
             "world_name": t.get("list_name") or t["name"],
             "tick_ms": tick_ms(c, world), "xp_curve_divisor": t.get("xp_curve_divisor", dials["xp_curve_divisor"]),
             "copilot_url": agent, "orb_url": c["orb_url"] or agent, "wiki_url": wiki_public_url(c),
+            "discord_url": c["web"].get("discord", ""), "ai_play": ai_play(c),
             "mouseWheelZoom": True, "pluginsFolder": "plugins"}
 
 
@@ -902,15 +932,20 @@ def mail_config(c: dict) -> dict:
     """The website's mail sender (config.yaml `mail:`; web/serve.py Mail), which mails password-reset links. `backend`:
     `smtp` (host, port 587, starttls), `ses` (Amazon SES by its SMTP endpoint in `region`, us-east-1 unless named) or
     `log` (the mail goes to the website's log: development only); none: no mail, and the site says recovery is not
-    available. The sender is `from`, else no-reply@<domain>. The SMTP user and password are the host's secrets
-    (MAIL_USER, MAIL_PASSWORD in secrets.env), never here."""
+    available. The sender is `from`, else no-reply@<domain>, named as the site (site_name). `style: html` sends each mail
+    in the site's look beside its plain text; `caps: {day, month}` keeps a real sender under a service's allowance. The
+    SMTP user and password are the host's secrets (MAIL_USER, MAIL_PASSWORD in secrets.env), never here."""
     m = c["mail"]
     backend = m.get("backend") or ""
     if backend not in ("", "log", "smtp", "ses"):
         raise SystemExit(f"config.yaml: mail.backend is {backend!r}; it is smtp, ses or log")
     if not backend:
         return {}
-    out = {"backend": backend, "from": m.get("from") or (f"no-reply@{c['domain']}" if c["domain"] else "")}
+    out = {"backend": backend, "from": m.get("from") or (f"no-reply@{c['domain']}" if c["domain"] else ""), "name": site_name(c)}
+    if m.get("style"):  # html: each mail also in the site's look (web/mailstyle.py)
+        out["style"] = m["style"]
+    if m.get("caps"):  # {day, month}: the most mail a real sender sends (web/mailcaps.py)
+        out["caps"] = {"day": int(m["caps"]["day"]), "month": int(m["caps"]["month"])}
     if backend != "log":
         host = m.get("host") or (f"email-smtp.{m.get('region') or 'us-east-1'}.amazonaws.com" if backend == "ses" else "")
         if not host or not out["from"]:
@@ -936,11 +971,11 @@ def web_config(c: dict) -> dict:
     wiki = (w.get("wiki_url") or wiki_public_url(c)).rstrip("/")
     return {
         "worlds": [{"id": c["worlds"][n]["id"], "number": c["worlds"][n]["number"], "name": table(c, n).get("list_name") or table(c, n)["name"],
-                    "about": WEB_ABOUT.get(n) or WEB_ABOUT.get(table(c, n).get("preset"), ""), "url": url(n), "home": n == first,
+                    "about": c["worlds"][n].get("about") or WEB_ABOUT.get(n) or WEB_ABOUT.get(table(c, n).get("preset"), ""), "url": url(n), "home": n == first,
                     "boards": WEB_BOARDS.get(n, ["skills", "wealth"]),
                     "map": n in MAP_WORLDS,
                     # where a player's own AI connects, on a world that lets every account's (copilot_for_all)
-                    "mcp": public_url(c, n) + "/mcp" if table(c, n).get("copilot_for_all") else ""} for n in listed],
+                    "mcp": public_url(c, n) + "/mcp" if table(c, n).get("copilot_for_all") and ai_play(c) else ""} for n in listed],
         "signup": url(home(c, first)),
         "site": f"https://{c['domain']}" if c["domain"] else f"http://{c['address']}:{w['port']}",  # where a mailed link leads
         "mail": mail_config(c),
@@ -948,6 +983,10 @@ def web_config(c: dict) -> dict:
                   "testflight": w.get("testflight", ""), "contact": w.get("contact", "")},
         "reels": {"player": w.get("reel_player", ""), "research": w.get("reel_research", "")},
         "repo_name": w.get("repo_name", "osrs-academy"),  # the public repository's name: the folder a clone makes
+        "name": site_name(c),
+        "ai_play": ai_play(c),  # off: the site has no word of AI play (each page's no-AI form) and AI_PAGES answer 404
+        "hide": list(dict.fromkeys((w.get("hide") or []) + ([] if ai_play(c) else AI_PAGES))),  # pages this site does not have
+        "map_hide_wilderness": bool(c["defaults"].get("map_hide_wilderness")),  # the live map shows nobody in the Wilderness
         # where a client zip is, never through the website: the TLS proxy's file of the world's build, else the world's own
         "downloads": (f"https://github.com/{releases_repo(c)}/releases/download/client-{{build}}/{{file}}" if releases_repo(c)
                       else f"{CLIENT_FILES}/{{build}}/{{file}}" if c["domain"] else downloads_url(c) + "{key}"),
@@ -979,6 +1018,12 @@ def get(c: dict, key: str) -> str:
         return services_env(c)["WIKI_URL"]
     if key == "downloads_url":
         return downloads_url(c)
+    if key == "host_cron":  # the host's jobs (backups, health, the check) on a `host: local` that runs the worlds for good
+        return "true" if c.get("host_cron") else ""
+    if key == "game_feed_worlds":  # the worlds whose game feed the host posts to Discord (ops.game_feed, the world's game_feed)
+        return " ".join(w for w in c["worlds"] if c["ops"].get("game_feed") and table(c, w).get("game_feed")) if not dev(c) else ""
+    if key == "game_feed_channel":
+        return str(c["ops"].get("game_feed_channel") or "")
     if key == "releases_repo":
         return releases_repo(c)
     if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
