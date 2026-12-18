@@ -84,7 +84,8 @@ answers a list of loadout texts, one a seat (one for a one-player task): a side'
 one cash stack (`gold`, coins) and one total level (`levels`) for the whole side, to spread over its characters as you
 like. It is asked once for each bracket before any fight, of a `Bot()` of its own, and sealed before the other side's is
 seen; it answers within 5 seconds a bracket, or the bot scores 0, as a slow step does. A task draws its bracket from
-three, from scarce to generous, the same for both sides of a seed; `academy describe <task>` lists them.
+four, from scarce to generous, the same for both sides of a seed; the last is maxed, `gold` None (no cash limit) and
+every level 99; `academy describe <task>` lists them.
 
 ```python
 MAGE = "stats=1,1,1,60,1,43,94;sets=1381,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;pots=0,0,2,0,2,1;"\
