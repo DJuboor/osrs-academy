@@ -97,7 +97,7 @@ def test_without_a_registry_a_host_builds_its_own_images_as_before(stack):
     # Given a config that names no registry, and a host without this commit's build
     told = stack(HOME, "up", "all")
     # Then the tree goes to the host and the server image and every service's are built there
-    assert told["rsync"] == [f"box:rs/builds/{SHA}/"] and set(told) == {"rsync", "box", "out"}
+    assert told["rsync"] == [f"box:rs/builds/{SHA}/server/data/cache/"] and set(told) == {"rsync", "box", "out"}
     assert BUILD in told["box"]
     assert [c for c in told["box"] if " build -q " in c] == [f"{COMPOSE} build -q {s} >/dev/null" for s in ("wiki", "viewer", "web")]
     assert f"{COMPOSE} up -d --remove-orphans >/dev/null" in told["box"]
@@ -108,7 +108,7 @@ def test_with_a_registry_the_build_host_builds_and_pushes_and_the_host_only_pull
     # Given a registry that lacks this commit's images, and no build of it anywhere
     told = stack(PUBLIC, "up", "all")
     # Then both machines get the tree; the build host builds each image, the wiki with this config's addresses, and pushes it
-    assert told["rsync"] == [f"box:rs/builds/{SHA}/", f"builder:rs/builds/{SHA}/"]
+    assert told["rsync"] == [f"box:rs/builds/{SHA}/server/data/cache/", f"builder:rs/builds/{SHA}/server/data/cache/"]
     bh, box = " | ".join(told["builder"]), " | ".join(told["box"])
     wiki = next(c.split("docker push -q ")[1].split()[0] for c in told["builder"] if "docker push" in c and "academy-wiki" in c)
     assert BUILD in told["builder"] and f"docker tag academy:{SHA} {REGISTRY}/academy:{SHA}" in bh
@@ -128,7 +128,7 @@ def test_the_services_alone_take_the_tree_and_their_own_images_never_the_servers
     # Given a registry without this commit's images, and a ship that brings up the services alone (no world moved)
     told = stack(PUBLIC, "up", "services")
     # Then the host and the build host get the tree once each, and only the services' images are built and pulled
-    assert told["rsync"] == [f"box:rs/builds/{SHA}/", f"builder:rs/builds/{SHA}/"]
+    assert told["rsync"] == [f"box:rs/builds/{SHA}/server/data/cache/", f"builder:rs/builds/{SHA}/server/data/cache/"]
     assert not any("--target server" in c or BUILD in c or f"academy:{SHA}" in c for c in told["builder"] + told["box"])
     assert f"docker pull -q {REGISTRY}/academy-web:{SHA} >/dev/null" in told["box"] and f"touch ~/rs/builds/{SHA}/.built" not in told["box"]
 
@@ -161,7 +161,7 @@ def test_an_image_the_registry_has_is_pulled_and_the_build_host_is_left_alone(st
     # Given a registry that holds this commit's server image (another ship pushed it)
     told = stack(PUBLIC, "build", registry=(f"{REGISTRY}/academy:{SHA}",))
     # Then the host takes the tree and the image, and nothing is asked of the build host
-    assert told["rsync"] == [f"box:rs/builds/{SHA}/"] and "builder" not in told
+    assert told["rsync"] == [f"box:rs/builds/{SHA}/server/data/cache/"] and "builder" not in told
     assert f"docker tag {REGISTRY}/academy:{SHA} academy:{SHA} && docker rmi {REGISTRY}/academy:{SHA} >/dev/null" in told["box"]
     assert not any("docker build" in c for c in told["box"])
 
@@ -171,7 +171,7 @@ def test_a_build_host_of_another_architecture_builds_for_the_hosts_platform(stac
     told = stack(HOME + f"registry: {REGISTRY}\nbuild_host: box2\n", "build")
     built = " | ".join(told["box2"])
     # Then it takes only the tree, no build of its own, and builds the server image for linux/amd64 as the host's user
-    assert f"box2:rs/builds/{SHA}/" in told["rsync"] and BUILD not in told["box2"]
+    assert f"box2:rs/builds/{SHA}/server/data/cache/" in told["rsync"] and BUILD not in told["box2"]
     assert (f"docker build --platform linux/amd64 -f $(ls deploy/docker/Dockerfile.legacy 2>/dev/null || echo deploy/docker/Dockerfile) --target server "
             f"--build-arg UID=$(id -u) --build-arg GID=$(id -g) -t {REGISTRY}/academy:{SHA} .") in built
     assert f"docker push -q {REGISTRY}/academy:{SHA}" in built and "docker tag academy:" not in built
