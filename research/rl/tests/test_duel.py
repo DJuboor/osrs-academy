@@ -444,8 +444,8 @@ def test_the_macro_space_builds_its_net_from_the_committed_contract():
     c = for_task(load_contract(), "duel_macro")
     lay = layout(c)
     names = [h["name"] for h in c["actions"]["heads"]]
-    # Then it is the duel's three entries, Naton1's features, the kit (stage 7), Vengeance's (R31), the clicks (R33) and the gear, its heads in order, each dependency on an earlier head
-    assert [e["name"] for e in c["observation"]] == ["self", "opponent", "events", "fight", "kit", "venge", "clicks", "gear"]
+    # Then it is the duel's three entries, Naton1's features, the kit (stage 7), Vengeance's (R31), the clicks (R33), the gear and the build block every task's view shares, its heads in order, each dependency on an earlier head
+    assert [e["name"] for e in c["observation"]] == ["self", "opponent", "events", "fight", "kit", "venge", "clicks", "gear", "build"]
     assert names == ["attack", "melee", "mage", "potion", "food", "karambwan", "move", "farcast", "prayer", "venge"]
     assert len(c["observation"][3]["columns"]) == lay["obs"][3] and all(j < i for i, _, _, j, _ in lay["deps"])
     # And the macro net built on it never names a spell without a magic attack, nor a farcast tile without that move
