@@ -3,6 +3,12 @@
 # model ask for them (COMPOSE_PROFILES). Environment: deploy/config.py services-env and the host's secrets.env. Nothing
 # here builds from research/: the residents, the co-pilot and the RL servers run the research half's published images
 # (academy-agents, academy-rl: `just research publish`), which deploy/stack.sh pulls.
+# no Linux capabilities and no new privileges (a setuid program gains nothing): each service that runs as nobody or
+# needs no more, which is every one meant to face the internet
+x-harden: &harden
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 x-logging: &logging
   driver: json-file
   options: {max-size: "50m", max-file: "3"}
@@ -34,6 +40,7 @@ x-agent: &agent
 
 services:
   wiki:
+    <<: *harden
     profiles: [site]   # the wiki, the website and the viewer: not on a dev config (config.py dev)
     image: academy-wiki
     build: {context: ., dockerfile: deploy/docker/Dockerfile, target: wiki, args: {AGENT_URL: "${AGENT_URL}", DOWNLOADS_URL: "${DOWNLOADS_URL:-}"}}
@@ -46,6 +53,7 @@ services:
 
   web:   # the public website (web/): landing pages, signup, downloads, the world list and the hiscores. The one service
     # meant to face the internet (behind Caddy); it reaches the worlds on the home network and holds the signup token only
+    <<: *harden
     profiles: [site]
     image: academy-web
     build: {context: ., dockerfile: deploy/docker/Dockerfile, target: web}
@@ -198,6 +206,8 @@ services:
     # own Let's Encrypt certificates (kept in <data_dir>/caddy) and hands the requests to the wiki and the worlds' agent
     # layers on this host, the public paths only (deploy/config.py caddyfile); the names' DNS records must point here first.
     # The downloads it serves from disk itself: the client's files a ship places and the released models'
+    <<: *harden
+    cap_add: [NET_BIND_SERVICE]   # 80 and 443; Caddy stays root in its container
     profiles: [tls]
     image: caddy:2@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b   # pinned: a bump is a new digest here
     restart: unless-stopped
@@ -236,6 +246,7 @@ services:
     command: ["sh", "-c", "exec uv run -q --no-sync --group train python -m rs_rl.seats --port 7840 --mem-cap-gb ${SEATS_MEM_GB:-4} --log-dir /live ${SEATS_POLICIES:-}"]
 
   rlseats: &rl   # each a little of the CPU (the worlds win it) and at most 1 GB
+    <<: *harden
     profiles: [rl-seats]
     image: academy-rl   # research/rl, published (deploy/stack.sh pulls it: config.py published rl)
     container_name: rlseats
@@ -267,6 +278,8 @@ services:
     profiles: [ladder-bots]
     container_name: ladderbots
     user: "0"
+    cap_drop: []   # its bot sandbox needs root's own: not the other RL services' harden
+    security_opt: []
     cap_add: [SYS_ADMIN]
     cpu_shares: 128
     mem_limit: 2g

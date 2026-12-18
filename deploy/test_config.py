@@ -498,7 +498,11 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
     # and the proxy serves the website, the wiki and, of each world, what a player's client and AI ask of it
     sites = config.caddyfile(c)
     assert "tls" in config.services_env(c)["COMPOSE_PROFILES"]
-    web = sites.split("wiki.example.org {")[0]
+    # with its admin API off (a program on the host could rewrite the sites through it), and the wiki's safety headers
+    assert sites.startswith("{\n\tadmin off\n}\n\n") and sites.count("admin") == 1
+    wiki = sites.split("wiki.example.org {\n", 1)[1].split("\n}\n", 1)[0]
+    assert all(f"\theader {h}\n" in wiki for h in ("X-Content-Type-Options nosniff", "X-Frame-Options DENY", "Referrer-Policy same-origin"))
+    web = sites.removeprefix("{\n\tadmin off\n}\n\n").split("wiki.example.org {")[0]
     assert web.startswith("example.org, www.example.org {\n") and "\thandle {\n\t\treverse_proxy 127.0.0.1:7850\n\t}\n}\n" in web
     # with the client's files and the released models' from its own disk: only those, by name, no folder listed, and a
     # request for anything else there never reaches a file
@@ -522,7 +526,7 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
         assert f"\t{named}\n" in web, named
     assert not re.search(r"header (?![/@])\S+ \S+ \S+ \S", web)
     assert web.index('max-age=300"') < web.index('max-age=86400"') < web.index('max-age=30"')  # in a route: the narrower one last, so it stands
-    assert "wiki.example.org {\n\treverse_proxy 127.0.0.1:7810" in sites
+    assert "wiki.example.org {\n\theader X-Content-Type-Options nosniff\n" in sites and "\treverse_proxy 127.0.0.1:7810\n}" in sites
     assert "w6.play.example.org, play.example.org {" in sites and "w5.play.example.org {" in sites
     assert "reverse_proxy @public 127.0.0.1:7795" in sites and sites.count("respond 404") == 3
     # a world restarting (its port closed) is a 503 that says when to call again, as JSON-RPC, never a bare 502
@@ -1090,3 +1094,16 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert (config.client(ours, "express")["ai_play"], config.client(ours, "express")["brand"]) == (True, "")
     assert "AI_PLAY" not in config.wiki_args(ours)
     assert (config.get(ours, "host_cron"), config.get(ours, "game_feed_worlds")) == ("", "")
+
+
+def test_the_public_services_and_the_worlds_run_without_capabilities():
+    services = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]
+    for name in ("wiki", "web", "tls", "rlseats", "rlfight", "rlarena"):
+        s = services[name]
+        assert (s["cap_drop"], s["security_opt"]) == (["ALL"], ["no-new-privileges:true"]), name
+    assert services["tls"]["cap_add"] == ["NET_BIND_SERVICE"]  # 80 and 443, nothing else
+    assert (services["ladderbots"]["cap_drop"], services["ladderbots"]["cap_add"]) == ([], ["SYS_ADMIN"])  # its own sandbox
+    world = yaml.safe_load((ROOT / "deploy/docker/world.yml").read_text())["services"]
+    for name in ("net", "server"):
+        assert (world[name]["cap_drop"], world[name]["security_opt"]) == (["ALL"], ["no-new-privileges:true"]), name
+    assert world["db"]["security_opt"] == ["no-new-privileges:true"] and "cap_drop" not in world["db"]

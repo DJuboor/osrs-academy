@@ -132,6 +132,7 @@ is under it.
 | `server/mvnw`, `server/.mvn/wrapper/` | The Maven wrapper 3.3.4 | Maven Central (`org.apache.maven.wrapper:maven-wrapper-distribution:3.3.4`, sha1-checked); the jar and Maven 3.6.3 pinned by SHA-256 in `maven-wrapper.properties` | Apache-2.0 |
 | `server/src/main/core/game/system/security/` (BCrypt) | Password hashing | Upstream; the file names its authors (jBCrypt) | ISC-style, in the file header |
 | `server/data/botdata/botnames.txt`, `namesandarmor.txt`'s names | 64,494 made-up player-style names for bots | Generated here by a character model of upstream's list of real player names, every one checked to match no real name; the real names are not in this tree | this project's |
+| `deploy/config.py` `caddyfile()`: the TLS proxy's `admin off` and the wiki's safety headers | The public proxy without its admin API, and the wiki's answers with the headers the website sends | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `c73072c75` | AGPL-3.0 |
 
 ## Client
 

@@ -510,10 +510,15 @@ def caddyfile(c: dict) -> str:
     world = world.replace("\troute {{", DOWN.replace("{", "{{").replace("}", "}}") + "\troute {{", 1)
     # a world its own `bind` keeps on loopback (the dev world on a public host: fixtures and dev commands) gets no name
     here = [w["id"] for n, w in c["worlds"].items() if host(c, n) == c["host"] and not str(w.get("bind", "")).startswith("127.")]
-    out = web.format(names=f"{d}, www.{d}", port=c["web"]["port"]) + site.format(names=f"wiki.{d}", port=c["wiki"]["port"])
+    # the wiki gets the safety headers the website sends itself (no CSP: the wiki loads Google's fonts)
+    wiki = site.replace("\treverse_proxy", "\theader X-Content-Type-Options nosniff\n\theader X-Frame-Options DENY\n"
+                        "\theader Referrer-Policy same-origin\n\treverse_proxy", 1)
+    out = web.format(names=f"{d}, www.{d}", port=c["web"]["port"]) + wiki.format(names=f"wiki.{d}", port=c["wiki"]["port"])
     for k, wid in enumerate(here):
         out += world.format(names=f"w{wid}.play.{d}" + (f", play.{d}" if k == 0 else ""), port=7790 + wid)
-    return out
+    # Caddy runs on the host's network, so its admin API (127.0.0.1:2019) would let any program on the host rewrite the
+    # public sites; nothing needs it, since stack.sh restarts the proxy to read a new Caddyfile
+    return "{\n\tadmin off\n}\n\n" + out
 
 
 def monitor(c: dict, h: str, alerts: bool = True) -> dict:

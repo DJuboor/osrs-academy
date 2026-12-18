@@ -5,6 +5,10 @@
 # trace every tick would fill the disk.
 # The server runs as the host's user (deploy/docker/Dockerfile), so ./data and ./config stay that user's; up.sh hands back
 # anything an older root image left there.
+x-harden: &harden   # no Linux capabilities and no new privileges (a setuid program gains nothing)
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 x-logging: &logging
   driver: json-file
   options:
@@ -16,6 +20,7 @@ services:
   # Never restarted by a ship; on the name the server had before, so the wiki, the website and a group's worlds reach it
   # by that name as before
   net:
+    <<: *harden
     image: mariadb:11.4-noble@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476   # the db's: no other image to fetch
     entrypoint: ["sleep", "infinity"]
     init: true
@@ -29,6 +34,7 @@ services:
       default:
         aliases: ["${COMPOSE_PROJECT_NAME}-server-1"]
   server:
+    <<: *harden
     image: ${IMAGE:-academy:dev}
     network_mode: service:net
     restart: unless-stopped
@@ -66,6 +72,7 @@ services:
       - ../rl-runs/${WALL_RUN:-wall}/matches/queue:/app/server/data/rl-runs/${WALL_RUN:-wall}/matches/queue
       - ../rl-runs/${WALL_RUN:-wall}/matches/stop:/app/server/data/rl-runs/${WALL_RUN:-wall}/matches/stop
   db:
+    security_opt: ["no-new-privileges:true"]   # its entrypoint needs a few capabilities to hand its files to mysql
     image: mariadb:11.4-noble@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476   # pinned: a bump is a new digest here
     restart: unless-stopped
     cpuset: "${CPUSET:-}"
