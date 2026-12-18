@@ -233,6 +233,13 @@ public class Scenery extends Node {
 			destructionPulse.pulse();
 		}
 		super.setActive(active);
+		// academy: the shown forms of a varbit object live and die with it: a click goes to the form, and a form left inactive
+		// when its object is replaced (replaceScenery) would otherwise stay dead once the object is back
+		if (childs != null) {
+			for (Scenery child : childs) {
+				child.setActive(active);
+			}
+		}
 	}
 
 	/**

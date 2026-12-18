@@ -295,7 +295,11 @@ class WgsListeners : InteractionListener {
         on(W.WARDROBE_ELITE, IntType.SCENERY, "open") { player, node -> replaceScenery(node as Scenery, W.WARDROBE_ELITE_OPEN, 100); true }
         on(W.WARDROBE_ELITE_OPEN, IntType.SCENERY, "search") { player, _ -> WgsCatacombs.eliteWardrobe(player); true }
         on(intArrayOf(W.WARDROBE_ELITE_OPEN, W.WARDROBE_SQUALL_OPEN), IntType.SCENERY, "close") { player, node ->
-            replaceScenery(node as Scenery, if (node.id == W.WARDROBE_ELITE_OPEN) W.WARDROBE_ELITE else W.WARDROBE_SQUALL, 1); true
+            // the open one stands in for the shut one (the southern is a varbit object): that one goes back, for good
+            val open = node as Scenery
+            val shut = (open as? core.game.node.scenery.Constructed)?.replaced
+            core.game.node.scenery.SceneryBuilder.replace(open, shut ?: open.transform(if (open.id == W.WARDROBE_ELITE_OPEN) W.WARDROBE_ELITE else W.WARDROBE_SQUALL))
+            true
         }
         on(W.WARDROBE_SQUALL, IntType.SCENERY, "open") { player, node -> replaceScenery(node as Scenery, W.WARDROBE_SQUALL_OPEN, 100); true }
         on(W.WARDROBE_SQUALL_OPEN, IntType.SCENERY, "search") { player, _ -> WgsCatacombs.squallWardrobe(player); true }
