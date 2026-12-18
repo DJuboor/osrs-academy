@@ -68,8 +68,10 @@ object DiaryJournal {
     val AREAS = listOf(DiaryType.FALADOR, DiaryType.FREMENNIK, DiaryType.KARAMJA, DiaryType.LUMBRIDGE, DiaryType.SEERS_VILLAGE, DiaryType.VARROCK)
 
     private const val OPEN = "academy:diary-journal"
-    // on the scroll: 2009's diary colours for not started, started and done, and RuneLite's for a requirement
-    private val STATUS = arrayOf("<col=8A0808>", "<col=F7FE2E>", "<col=3ADF00>")
+    // on the scroll: a heading's colour for not started, started and done, in the journal's own dark red, blue and the
+    // green of a claimed reward (the list's yellow and light green are for its dark tab, and fade on the parchment);
+    // RuneLite's for a requirement
+    private val STATUS = arrayOf("<col=8A0808>", "<col=000080>", "<col=006000>")
     fun status(done: Int, total: Int) = STATUS[if (done == total) 2 else if (done > 0) 1 else 0]
     private const val BLUE = "<col=000080>"
     private const val UNMET = "<col=800000>"
