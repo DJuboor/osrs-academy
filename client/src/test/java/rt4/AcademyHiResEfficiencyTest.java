@@ -251,10 +251,11 @@ public class AcademyHiResEfficiencyTest {
 	@Test
 	public void everyHookIsInPlace() throws Exception {
 		String sr = src("ScriptRunner.java"), hi = src("AcademyHiRes.java"), sharp = src("AcademySharpStretch.java");
-		assertEquals("the scene's own clear is skipped while the big picture is drawn (begin cleared it)", 1,
-			count(sr, "if (!AcademyHiRes.cleared()) SoftwareRaster.fillRect(left, top, width, height, 0); // academy:"));
+		assertEquals("the scene's own clear is AcademyClear's, skipped while the big picture is drawn (begin cleared it)", 1,
+			count(sr, "if (!AcademyClear.scene(left, top, width, height)) SoftwareRaster.fillRect(left, top, width, height, 0); // academy:"));
+		assertEquals(1, count(src("AcademyClear.java"), "if (AcademyHiRes.cleared()) {"));
 		assertEquals("right before the scene is drawn", 1, count(sr, "cleared the big picture the scene goes into\n\t\t\tSceneGraph.setPlainTile("));
-		assertTrue("the clear comes after begin", sr.indexOf("AcademyHiRes.begin(left, top, width, height);") < sr.indexOf("if (!AcademyHiRes.cleared())"));
+		assertTrue("the clear comes after begin", sr.indexOf("AcademyHiRes.begin(left, top, width, height);") < sr.indexOf("if (!AcademyClear.scene("));
 		assertEquals("begin clears by rows", 1, count(hi, "java.util.Arrays.fill(hi, y * hiW + hl, y * hiW + hr, 0);"));
 		assertEquals("on all cores", 1, count(hi, "rows(ht, hb, (y0, y1) -> {"));
 		assertEquals("the reduced copy by rows on all cores", 1, count(hi, "rows(y0, y1, (ya, yb) -> {"));
