@@ -684,6 +684,13 @@ public class NPC extends Entity {
 	}
 
 	/**
+	 * The sound of a swing of [style]: its attack sound unless a kind overrides it.
+	 */
+	public Audio getAttackAudio(CombatStyle style) {
+		return getAudio(0);
+	}
+
+	/**
 	 * Configures the NPC. <br> <b>Override this instead of {@link #init()} when
 	 * creating a sub class.</b>
 	 */

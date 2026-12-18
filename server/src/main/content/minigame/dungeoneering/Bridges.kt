@@ -341,6 +341,9 @@ class StatueBridge(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         forceMove(p, p.location, p.location.transform(dx, dy, 0), 0, 30, null, PUSH)
         if (locs(PLATE).any { it.location == to }) {
             for (b in locs(BRIDGE)) {
+                // Frozen's and Warped's bridges slide only in a held pose, so the bridge laid out takes their place
+                val out = STILL_BRIDGES[Dg.themeOf(b.id)]
+                if (out != null) { SceneryBuilder.replace(b, b.transform(out)); continue }
                 animateScenery(b, Dg.seq(SLIDE))
                 // the bridge's own tiles open once it is out
                 for (x in 0 until b.sizeX) for (y in 0 until b.sizeY) RegionManager.removeClippingFlag(b.location.transform(x, y, 0), false, BLOCKED)
@@ -356,6 +359,12 @@ class StatueBridge(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         const val LUMP = 19877
         const val SLIDE = 14944
         private const val BLOCKED = 0x100
+        /**
+         * The bridge laid out across its gap, by theme (Theme.ordinal): Frozen's and Warped's are 634's, held in a pose that
+         * stacks the bridge at the near edge, and the cache tool's twin of each (server/tools/cache/src/StillBridges.kt, ids
+         * in step) is the bridge out and walkable. The other themes' bridges hold no pose.
+         */
+        val STILL_BRIDGES = mapOf(Theme.FROZEN.ordinal to 65399, Theme.WARPED.ordinal to 65398)
         private val PUSH get() = Dg.seq(3065)
     }
 }

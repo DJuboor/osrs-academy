@@ -199,9 +199,29 @@ object DungeonGenerator {
     private fun keyRoom(door: Int, rooms: List<Int>, parent: IntArray, doors: Map<Int, Door>, rnd: Random): Int? {
         fun under(r: Int, top: Int): Boolean { var c = r; while (c >= 0) { if (c == top) return true; c = parent[c] }; return false }
         fun open(r: Int): Boolean { var c = r; while (parent[c] >= 0) { if (doors[c] is Door.Key || doors[c] == Door.Boss) return false; c = parent[c] }; return true }
+        fun keys(r: Int) = doors.values.count { it is Door.Key && it.keyRoom == r }
         val ok = rooms.filter { !under(it, door) && open(it) }
-        // "one or two keys" a room (Rooms page, 2010-07): a third only where every room in reach has two
-        val free = ok.filter { r -> doors.values.count { it is Door.Key && it.keyRoom == r } < 2 }.ifEmpty { ok }
+        // "one or two keys" a room (Rooms page, 2010-07); where every room in reach has two, a room behind other key
+        // doors (2010's floors had keys behind keys) while a party starting with none still finds every key, and a
+        // third key only where neither is left
+        val free = ok.filter { keys(it) < 2 }
+            .ifEmpty { rooms.filter { keys(it) < 2 && !under(it, door) && doors[it] != Door.Boss && solvable(rooms, parent, doors + (door to Door.Key(0, 0, it))) } }
+            .ifEmpty { ok }
         return if (free.isEmpty()) null else free[rnd.nextInt(free.size)]
+    }
+
+    /** Whether a party with no keys, from the root, finds every key and opens every key door of [doors] (skill doors aside). */
+    fun solvable(rooms: List<Int>, parent: IntArray, doors: Map<Int, Door>): Boolean {
+        val reached = HashSet(rooms.filter { parent[it] < 0 })
+        var grew = true
+        while (grew) {
+            grew = false
+            for (room in rooms) if (room !in reached && parent[room] in reached) {
+                val d = doors[room]
+                if (d is Door.Skill || (d is Door.Key && d.keyRoom !in reached)) continue
+                reached += room; grew = true
+            }
+        }
+        return doors.filterValues { it is Door.Key }.keys.all { it in reached }
     }
 }

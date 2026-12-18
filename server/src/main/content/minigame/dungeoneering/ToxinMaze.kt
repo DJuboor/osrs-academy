@@ -59,7 +59,8 @@ class ToxinMaze(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
                 if (opened) return true
                 if (!expired()) return false
                 if (!warned) { warned = true; party().forEach { sendMessage(it, "A toxin starts to fill the room...") } }
-                for (m in party()) {
+                // only the living: a hit queued on one dying, or woken and not yet moved out, lands after they wake in the start room
+                for (m in party().filter { breathes(it) }) {
                     impact(m, m.skills.maximumLifepoints / 10)
                     sendMessage(m, "You take damage from the toxin in the room.")
                 }
@@ -107,6 +108,10 @@ class ToxinMaze(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     }
 
     companion object {
+        /** Whether [p] is alive, not dying and not on a death's way out of the room (its wake-up teleport not yet made). */
+        fun breathes(p: Player) = p.isActive && p.skills.lifepoints > 0 &&
+            !core.game.node.entity.combat.DeathTask.isDead(p) && p.properties.teleportLocation == null
+
         const val SWITCH = 49351
         const val SWITCH_DOWN = 49384
         const val BARRIER = 49341

@@ -134,6 +134,7 @@ public final class FireMakingPulse extends SkillPulse<Item> {
 		final Scenery object = new Scenery(fire.getFireId(), player.getLocation());
 		SceneryBuilder.add(object, content.minigame.questing.QuestingRules.fireTicks(fire.getLife()), getAsh(player, fire, object)); // academy: a minute on Questing
 		GroundItemManager.destroy(groundItem);
+		FireCatch.caught(player); // the tinderbox's loop stops and the fire sounds as it catches
 		player.moveStep();
 		player.faceLocation(object.getFaceLocation(player.getLocation()));
 		player.getSkills().addExperience(Skills.FIREMAKING,fire.getXp());

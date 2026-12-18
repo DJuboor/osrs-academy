@@ -1,0 +1,102 @@
+package content.minigame.dungeoneering
+
+import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.player.link.audio.Audio
+import org.rs09.consts.Sounds as S
+
+/**
+ * Daemonheim's monsters' and bosses' sounds as they attack, are hit and die. 601's floor npcs carry no "combat_audio"
+ * in npc_configs.json; each kind takes the 530 cache's sounds of its surface kind from that kind's npc configs (giant
+ * rat, ice warrior, dragons, demons, ...), and Daemonheim's own creatures and bosses, whose sounds this cache lacks, the
+ * nearest surface creature's (a hydra a big sea snake's, a brute a zogre's, a golem-like boss a golem's; open-notes.md).
+ * In npc_configs' order: attack, hit, death (NPC.getAudio's 0, 1, 2).
+ */
+object MonsterSounds {
+    private fun s(attack: Int, hit: Int, death: Int) = intArrayOf(attack, hit, death)
+
+    private val HUMAN = s(S.HUMAN_BLOCK_1_511, S.HUMAN_HIT_513, S.HUMAN_DEATH_512) // the surface's guards, men, wizards
+    private val RAT = s(S.ANGER_RAT_ATTACK_703, S.ANGER_RAT_HIT_705, S.ANGER_RAT_DEATH_704)
+    private val INSECT = s(S.INSECT_ATTACK_537, S.INSECT_HIT_539, S.INSECT_DEATH_538) // the surface's giant and ice spiders
+    private val GIANT = s(S.GIANT_ATTACK_448, S.GIANT_HIT_451, S.GIANT_DEATH_450)
+    private val TROLL = s(S.TROLL_ATTACK_861, S.ICE_TROLL_HIT_849, S.TROLL_DEATH_866)
+    private val DRAGON = s(S.DRAGON_ATTACK_408, S.DRAGON_HIT_410, S.DRAGON_DEATH_409)
+    private val SKELETON = s(S.ARMED_SKELETON_HIT_774, S.ARMED_SKELETON_775, S.SKELETON_DEATH_777) // the surface skeletons' own triple
+    private val ZOMBIE = s(S.ZOMBIE_ATTACK_918, S.ZOMBIE_HIT_923, S.ZOMBIE_DEATH_922)
+    private val BAT = s(S.BAT_ATTACK_292, S.BAT_HIT_294, S.BAT_DEATH_293)
+    private val DOG = s(S.DOG_ATTACK_3717, S.DOG_HIT_3719, S.DOG_DEATH_3718)
+    private val DEMON = s(S.DEMON_ATTACK_400, S.DEMON_HIT_404, S.DEMON_DEATH_403)
+    private val BLACK_DEMON = s(S.BLACK_DEMON_ATTACK_397, S.BLACK_DEMON_HIT_399, S.BLACK_DEMON_DEATH_398)
+    private val GHOST = s(S.GHOST_ATTACK_436, S.GHOST_HIT_439, S.GHOST_DEATH_438)
+    private val OGRE = s(S.ZOGRE_ATTACK_914, S.ZOGRE_HIT_917, S.ZOGRE_DEATH_916)
+    private val BEAST = s(S.BEAST_ATTACK_1262, S.BEAST_HIT_1264, S.BEAST_DEATH_1263)
+    private val DARK_BEAST = s(S.DARK_BEAST_ATTACK_389, S.DARK_BEAST_HIT_391, S.DARK_BEAST_DEATH_390)
+    private val GOLEM = s(S.GOLEM_ATTACK_474, S.GOLEM_HIT_476, S.GOLEM_DEATH_475)
+    private val ICEFIEND = s(S.ICEFIEND_ATTACK_531, S.ICEFIEND_HIT_533, S.ICEFIEND_DEATH_532)
+    private val ANIMATED = s(S.STABSWORD_STAB_2549, S.BLADE4_1979, S.HUMAN_DEATH_512) // the surface's animated armour
+
+    /** By the npc's name, as the cache names it. */
+    val BY_NAME: Map<String, IntArray> = mapOf(
+        // every floor
+        "Forgotten warrior" to HUMAN, "Forgotten ranger" to HUMAN, "Forgotten mage" to HUMAN, "Giant rat" to RAT,
+        "Mysterious shade" to s(S.SHADE_ATTACK_745, S.SHADE_HIT_747, S.SHADE_DEATH_746),
+        // frozen
+        "Ice warrior" to s(S.HACKSWORD_SLASH_2500, S.ICE_WARRIOR_HIT_530, S.ICE_WARRIOR_DEATH_529), "Ice spider" to INSECT,
+        "Thrower troll" to TROLL, "Ice troll" to TROLL, "Ice giant" to GIANT,
+        "Ice elemental" to s(S.WATER_ELEMENTAL_ATTACK_1543, S.WATER_ELEMENTAL_HIT_1546, S.WATER_ELEMENTAL_DEATH_1544),
+        "Frost dragon" to DRAGON, "Icefiend" to ICEFIEND,
+        "Hydra" to s(S.BIG_SEASNAKE_ATTACK_791, S.BIG_SEASNAKE_HIT_793, S.BIG_SEASNAKE_DEATH_792),
+        // abandoned, furnished, occult, warped
+        "Animated pickaxe" to ANIMATED, "Earth warrior" to HUMAN, "Hobgoblin" to s(S.GOBLIN_ATTACK_469, S.GOBLIN_HIT_472, S.GOBLIN_DEATH_471),
+        "Zombie" to ZOMBIE, "Giant skeleton" to SKELETON, "Skeleton" to SKELETON, "Dungeon spider" to INSECT, "Green dragon" to DRAGON,
+        "Hill giant" to GIANT, "Bat" to BAT, "Giant bat" to BAT, "Guard dog" to DOG, "Brute" to OGRE, "Iron dragon" to DRAGON,
+        "Animated book" to BAT, "Fire giant" to s(S.FIRE_GIANT_ATTACK_447, S.GIANT_HIT_451, S.GIANT_DEATH_450), "Hellhound" to DOG,
+        "Lesser demon" to DEMON, "Greater demon" to DEMON, "Black demon" to BLACK_DEMON, "Necromancer" to HUMAN, "Red dragon" to DRAGON,
+        "Ghost" to GHOST, "Black dragon" to DRAGON, "Reborn mage" to HUMAN, "Reborn warrior" to HUMAN,
+        "Ankou" to s(S.ZOMBIE_PIRATE_ATTACK_924, S.ZOMBIE_PIRATE_HIT_926, S.ZOMBIE_PIRATE_DEATH_925),
+        // Slayer creatures
+        "Crawling hand" to s(S.HAND_ATTACK_377, S.HAND_HIT_379, S.HAND_DEATH_378),
+        "Cave crawler" to s(S.CAVE_CRAWLER_ATTACK_341, S.CAVE_CRAWLER_HIT_343, S.CAVE_CRAWLER_DEATH_342),
+        "Cave slime" to s(S.SLIME_ATTACK_784, S.SLIME_HIT_786, S.SLIME_DEATH_785),
+        "Pyrefiend" to s(S.PYREFIEND_ATTACK_696, S.PYREFIEND_HIT_698, S.PYREFIEND_DEATH_697), "Night spider" to INSECT,
+        "Jelly" to s(S.JELLY_ATTACK_547, S.JELLY_HIT_550, S.JELLY_DEATH_549), "Spiritual guardian" to HUMAN,
+        "Seeker" to s(S.ABYSSAL_ATTACK_276, S.ABYSSAL_HIT_278, S.ABYSSAL_DEATH_277),
+        "Nechryael" to s(S.NECHRAYEL_ATTACK_645, S.NECHRAYEL_HIT_647, S.NECHRAYEL_DEATH_646), "Edimmu" to GHOST, "Soulgazer" to DARK_BEAST,
+        "Death spawn" to GHOST,
+        // bosses
+        "Gluttonous behemoth" to BEAST, "Astea Frostweb" to HUMAN,
+        "Icy Bones" to s(S.SKELETAL_HELLHOUND_ATTACK_1187, S.SKELETAL_HELLHOUND_HIT_1185, S.SKELETAL_HELLHOUND_DEATH_1188),
+        "Luminescent icefiend" to ICEFIEND, "Plane-freezer Lakhrahnaz" to DARK_BEAST, "To'Kash the Bloodchiller" to GIANT,
+        "Divine skinweaver" to HUMAN, "Hobgoblin Geomancer" to s(S.GOBLIN_ATTACK_469, S.GOBLIN_HIT_472, S.GOBLIN_DEATH_471),
+        "Bulwark beast" to BEAST, "Unholy cursebearer" to SKELETON,
+        "Shadow-Forger Ihlakhizan" to s(S.SHADOW_BEAST_ATTACK_749, S.SHADOW_BEAST_HIT_751, S.SHADOW_BEAST_DEATH_750),
+        "Bal'lak the Pummeller" to OGRE, "Rammernaut" to BEAST, "Stomp" to GOLEM, "Har'Lakk the Riftsplitter" to DEMON,
+        "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN, "Night-gazer Khighorahk" to DARK_BEAST,
+        "Skeletal warrior" to SKELETON, "Skeletal sorcerer" to SKELETON, "Skeletal archer" to SKELETON,
+        "Runebound behemoth" to GOLEM, "Gravecreeper" to ZOMBIE, "Necrolord" to HUMAN, "Flesh-Spoiler Haasghenahk" to DARK_BEAST,
+        "Yk'Lagor the Thunderous" to s(S.DEMON_CHAMPION_ATTACK_396, S.DEMON_CHAMPION_HIT_402, S.DEMON_CHAMPION_DEATH_401),
+        "Blink" to HUMAN, "Warped Gulega" to BEAST, "Dreadnaut" to GOLEM,
+        "Hope devourer" to s(S.ABYSSAL_ATTACK_276, S.ABYSSAL_HIT_278, S.ABYSSAL_DEATH_277), "World-gorger Shukarhazh" to DARK_BEAST,
+        "Kal'Ger the Warmonger" to BLACK_DEMON,
+    )
+
+    /** The kinds whose shot is a bow's (a humanoid's own attack sound is a grunt meant for its melee swing). */
+    private val BOW_KINDS = setOf(HUMAN, SKELETON, ZOMBIE)
+
+    /**
+     * The sound of npc [name]'s swing of [style]: a spell plays its own cast sound (MagicSpell.visualize), so a cast adds
+     * none of the kind's; a humanoid's arrow or bolt is the surface bow's shot (item_configs' shortbow and longbow) in
+     * place of its melee grunt; any other swing is the kind's attack sound.
+     */
+    @JvmStatic fun attack(name: String?, style: CombatStyle?): Audio? {
+        val kind = BY_NAME[name?.trim()] ?: return null
+        return when {
+            style == CombatStyle.MAGIC -> null
+            style == CombatStyle.RANGE && kind in BOW_KINDS -> Audio(BOW_SHOT)
+            else -> audio(name, 0)
+        }
+    }
+    const val BOW_SHOT = 2700
+
+    /** Npc [name]'s sound [index] (0 attack, 1 hit, 2 death), or null for a name not listed. */
+    @JvmStatic fun audio(name: String?, index: Int): Audio? = BY_NAME[name?.trim()]?.getOrNull(index)?.takeIf { it > 0 }?.let { Audio(it) }
+}
