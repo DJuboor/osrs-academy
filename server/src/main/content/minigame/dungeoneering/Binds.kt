@@ -10,22 +10,23 @@ import core.game.node.item.Item
  * dungeon is bound by its Bind option, becoming its "(b)" copy (601's 15775-16272, ours shifted), which every later
  * floor gives back. Since 13 November 2012 up to [pool] items are bound at once, and three loadouts of them are set up at
  * the Smuggler ([BindSetup]), each of up to [Floors.binds] items by Dungeoneering level (2013's five); the start-with
- * loadout's items come each floor. Apart from them two kinds of ammunition (arrows or runes), up to [AMMO] of each,
- * binding more adding to the stack (2013's captures hold one kind; the second is this world's). A bound item starts each
+ * loadout's items come each floor. Apart from them one kind of ammunition (arrows or runes, 2013's captures), up to
+ * [AMMO], binding more adding to the stack. A bound item starts each
  * floor worn where it can be (2011: "will always begin a raid with this item wielded"), the rest in the pack;
  * destroying a bound item unbinds it. The binds are kept between floors and logins; the items themselves, as all a
  * dungeon gives, stay behind when you leave.
  */
 object Binds {
-    const val AMMO = 125
+    /** 2013's Stacked task starts a floor with 225 of the one kind bound (2010's pages: 125). */
+    const val AMMO = 225
     /** Items bound at once: 2013's ten, twelve with the Hard Daemonheim Tasks' aura. */
     fun pool(p: Player) = DaemonheimTasks.pool(p)
     const val LOADOUTS = 3
     private const val ITEMS = "/save:dg:binds"
     private const val START = "/save:dg:loadout-start"
     private fun loadoutKey(n: Int) = "/save:dg:loadout-$n"
-    /** Each ammunition slot's kind and count attributes. */
-    private val AMMO_SLOTS = listOf("/save:dg:bound-ammo" to "/save:dg:bound-ammo-count", "/save:dg:bound-ammo2" to "/save:dg:bound-ammo2-count")
+    private const val AMMO_KIND = "/save:dg:bound-ammo"
+    private const val AMMO_COUNT = "/save:dg:bound-ammo-count"
 
     /** The bound copies, ours: 601's 15775-16272 shifted. */
     val BOUND = Dg.obj(15775)..Dg.obj(16272)
@@ -51,8 +52,8 @@ object Binds {
     fun isAmmo(id: Int): Boolean =ItemDefinition.forId(id)?.name?.let { it.endsWith("rune (b)") || it.contains("arrows") } == true
 
     fun items(p: Player): List<Int> = p.getAttribute(ITEMS, "").split(',').filter { it.isNotEmpty() }.map { it.toInt() }
-    /** The bound ammunition, each kind and its count. */
-    fun ammo(p: Player): List<Pair<Int, Int>> = AMMO_SLOTS.mapNotNull { (id, count) -> p.getAttribute(id, -1).takeIf { it > 0 }?.let { it to p.getAttribute(count, 0) } }
+    /** The bound ammunition: its kind and count, if any. */
+    fun ammo(p: Player): List<Pair<Int, Int>> = listOfNotNull(p.getAttribute(AMMO_KIND, -1).takeIf { it > 0 }?.let { it to p.getAttribute(AMMO_COUNT, 0) })
     private fun saveItems(p: Player, ids: List<Int>) = setAttribute(p, ITEMS, ids.joinToString(","))
 
     /** The bound items [p] may take onto a floor at their Dungeoneering level. */
@@ -108,14 +109,14 @@ object Binds {
         if (Dungeon.of(p) == null) return "You can only bind items inside Daemonheim."
         val bound = boundOf[item.id] ?: return "You can't bind that."
         if (isAmmo(bound)) {
-            val slot = AMMO_SLOTS.firstOrNull { p.getAttribute(it.first, -1) == bound } ?: AMMO_SLOTS.firstOrNull { p.getAttribute(it.first, -1) <= 0 }
-                ?: return "You already have two kinds of ammunition bound: destroy one first."
-            val have = if (p.getAttribute(slot.first, -1) == bound) p.getAttribute(slot.second, 0) else 0
+            val kind = p.getAttribute(AMMO_KIND, -1)
+            if (kind > 0 && kind != bound) return "You already have ammunition bound: destroy it first."
+            val have = if (kind == bound) p.getAttribute(AMMO_COUNT, 0) else 0
             val n = minOf(item.amount, AMMO - have)
             if (n <= 0) return "You can't bind more than $AMMO of your ammunition."
             if (!p.inventory.remove(Item(item.id, n))) return null
             p.inventory.add(Item(bound, n))
-            setAttribute(p, slot.first, bound); setAttribute(p, slot.second, have + n)
+            setAttribute(p, AMMO_KIND, bound); setAttribute(p, AMMO_COUNT, have + n)
             return null
         }
         val have = items(p)
@@ -133,8 +134,7 @@ object Binds {
     fun destroy(p: Player, id: Int) {
         val n = amountInInventory(p, id)
         if (n > 0) p.inventory.remove(Item(id, n)) else p.equipment.remove(Item(id, p.equipment.getAmount(id)))
-        val slot = AMMO_SLOTS.firstOrNull { p.getAttribute(it.first, -1) == id }
-        if (slot != null) { removeAttribute(p, slot.first); removeAttribute(p, slot.second); return }
+        if (p.getAttribute(AMMO_KIND, -1) == id) { removeAttribute(p, AMMO_KIND); removeAttribute(p, AMMO_COUNT); return }
         val loadouts = (0 until LOADOUTS).map { loadout(p, it) }
         saveItems(p, items(p) - id)
         loadouts.forEachIndexed { n, ids -> saveLoadout(p, n, ids - id) }

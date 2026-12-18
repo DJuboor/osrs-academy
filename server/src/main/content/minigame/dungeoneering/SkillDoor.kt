@@ -43,9 +43,8 @@ enum class SkillDoor(val skill: Int, val closed: Int, val opened: Int?, val tool
             val kind = of(door.skill) ?: return true
             val level = getDynLevel(p, door.skill)
             if (level < door.level) { sendMessage(p, "You need a ${Skills.SKILL_NAME[door.skill].lowercase()} level of ${door.level} to do that."); return false }
-            // carried, worn, or on the toolbelt where the belt's tool stands for the floor's (Supplies.beltCovers)
-            if (kind.tool != null && (p.inventory.toArray() + p.equipment.toArray()).none { it != null && it.name.lowercase().endsWith(kind.tool) } &&
-                Supplies.byName.none { (name, id) -> name.lowercase().endsWith(kind.tool) && Supplies.beltCovers(p, id) }) {
+            // carried or worn: no toolbelt works on a floor
+            if (kind.tool != null && (p.inventory.toArray() + p.equipment.toArray()).none { it != null && it.name.lowercase().endsWith(kind.tool) }) {
                 sendMessage(p, "You need a ${kind.tool} to do that."); return false
             }
             if (rnd.nextInt(100) < (20 - 2 * (level - door.level)).coerceAtLeast(0)) {

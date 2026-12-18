@@ -1,7 +1,5 @@
 package content.minigame.dungeoneering
 
-import content.data.skill.SkillingTool
-import content.item.Toolbelt
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.game.node.entity.player.Player
@@ -13,8 +11,8 @@ import core.game.node.entity.skill.Skills
  * (whose players smith their weapons), neither from 4 (where they make armour too), where the start room's tables hold a
  * few instead ([table]); and food by the difficulty set (main
  * page, 2010-09) at every one. The type is the player's strongest style by level; the gear is the first tier, the pages
- * giving none higher (no full promethium at 99 Defence). The tools a complexity's skills need come in the pack,
- * but not one the toolbelt stands in for ([beltCovers]).
+ * giving none higher (no full promethium at 99 Defence). The tools a complexity's skills need come in the pack: no
+ * toolbelt works on a floor (2010 had none; the floor's zone shuts it out).
  */
 object Supplies {
     val METALS = listOf("Novite", "Bathus", "Marmaros", "Kratonite", "Fractite", "Zephyrium", "Argonite", "Katagon", "Gorgonite", "Promethium", "Primal")
@@ -129,29 +127,8 @@ object Supplies {
         }
         kit += "Heim crab" to (2 + 2 * s.difficulty)
         val tools = TOOLS.take(when (s.complexity) { 1 -> 0; 2 -> 2; else -> 4 })
-        kit += tools.filter { t -> byName[t]?.let { !beltCovers(p, it) } ?: true }.map { it to 1 }
+        kit += tools.map { it to 1 }
         return kit
-    }
-
-    /**
-     * The floor's tools the toolbelt stands in for (the belt is this world's): its hammer,
-     * tinderbox, knife, chisel, needle, thread and fly fishing rod for theirs ([Dg.BELT]), and a belt pickaxe or hatchet
-     * for each tier whose level its own reaches (a rune hatchet, 41, for Novite to Fractite, 40); by floor obj, the belt's
-     * objs and that level.
-     */
-    private val beltTwins: Map<Int, Pair<List<Int>, Int>> by lazy {
-        val single = Dg.BELT.map { (tool601, belt) -> Dg.obj(tool601) to (listOf(belt) to 0) }
-        val graded = GatherTool.values().flatMap { g ->
-            (0..10).map { t -> Dg.obj(g.first601 + 2 * t) to ((if (g == GatherTool.PICKAXE) Toolbelt.PICKAXES else Toolbelt.AXES) to g.level(t)) }
-        }
-        (single + graded).toMap()
-    }
-
-    /** Whether [p]'s toolbelt holds a tool that stands for the floor's [id] (Toolbelt.holds asks, so every check finds it). */
-    fun beltCovers(p: Player, id: Int): Boolean {
-        if (id !in Dg.DUNGEON_OBJS) return false
-        val (belt, level) = beltTwins[id] ?: return false
-        return belt.any { (SkillingTool.forId(it)?.level ?: 0) >= level && Toolbelt.holds(p, it) }
     }
 
     private val TOOLS = listOf("Novite hatchet", "Tinderbox", "Novite pickaxe", "Hammer")

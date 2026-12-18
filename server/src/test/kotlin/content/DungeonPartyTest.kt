@@ -490,16 +490,15 @@ class DungeonPartyTest {
         assertEquals(listOf(1, 1, 20, 50, 90, 120), tests.guide(3355).getValue(2).map { it.first })
     }
 
-    @Test fun two_kinds_of_ammunition_bind_up_to_125_each() {
+    @Test fun one_kind_of_ammunition_binds_up_to_225() {
         val p = dungeoneer("ammo")
-        val (a, b, c) = Binds.boundOf.keys.filter { Binds.isAmmo(Binds.boundOf.getValue(it)) }.take(3)
+        val (a, b) = Binds.boundOf.keys.filter { Binds.isAmmo(Binds.boundOf.getValue(it)) }.take(2)
         val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
         TestUtils.advanceTicks(2, false)
         fun bind(id: Int, n: Int): String? { p.inventory.add(Item(id, n)); return Binds.bind(p, p.inventory[p.inventory.getSlot(Item(id))]) }
-        assertNull(bind(a, 200)) // 125 of it bound, the rest left as it was
-        assertNull(bind(b, 40))
-        assertNotNull(bind(c, 10)) // a third kind waits for one destroyed
-        assertEquals(listOf(Binds.boundOf.getValue(a) to 125, Binds.boundOf.getValue(b) to 40), Binds.ammo(p))
+        assertNull(bind(a, 300)) // 225 of it bound, the rest left as it was
+        assertNotNull(bind(b, 10)) // another kind waits for this one destroyed
+        assertEquals(listOf(Binds.boundOf.getValue(a) to 225), Binds.ammo(p))
         d.leave(p, false)
         Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
         TestUtils.advanceTicks(2, false)

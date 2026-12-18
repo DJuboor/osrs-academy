@@ -368,7 +368,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
      * Daemonheim's rules for the party inside: no teleports out but by the ladder, a death wakes you in the start room.
      * Followers are kept out at the door ([canEnter]), so the floor shows the familiars summoned inside (DgFamiliars).
      */
-    private inner class Floor : MapZone("daemonheim floor", true, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.CANNON) {
+    private inner class Floor : MapZone("daemonheim floor", true, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.CANNON, ZoneRestriction.TOOLBELT) {
         override fun leave(e: Entity, logout: Boolean): Boolean {
             val p = e as? Player ?: return true
             if (p in players && !borders.insideBorder(p.location)) this@Dungeon.leave(p, logout)

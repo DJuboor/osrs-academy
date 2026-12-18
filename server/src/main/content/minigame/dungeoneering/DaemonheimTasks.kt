@@ -175,7 +175,7 @@ object DaemonheimTasks {
         if (d.settings.complexity == 6 && GameWorld.ticks - d.startedAt < 600) complete(p, Task.WANT_IT_NOW) // six minutes of 600 ms ticks
     }
 
-    /** As a floor starts, the binds given: 225 ammunition (2013's one kind; here the two kinds together, this world's two slots of 125). */
+    /** As a floor starts, the binds given: 225 ammunition of the one kind ([Binds.AMMO]). */
     fun started(p: Player) { if (Binds.ammo(p).sumOf { it.second } >= 225) complete(p, Task.STACKED) }
 
     /** What [p] wears, checked every few ticks on a floor: a tier 1 suit, four bound items, a tier 10 ring. */

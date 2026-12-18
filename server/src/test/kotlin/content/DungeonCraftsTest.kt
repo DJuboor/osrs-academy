@@ -99,11 +99,12 @@ class DungeonCraftsTest {
         assertEquals(1, has(p, 17239)); assertEquals(0, has(p, 17650))
     }
 
-    @Test fun a_toolbelt_s_hammer_smiths_on_a_floor() = withFloor("belt", 4) { p, _ ->
+    @Test fun no_toolbelt_works_on_a_floor() = withFloor("belt", 4) { p, _ ->
         content.skill.slayer.GearTiers.setTier(p, content.skill.slayer.Gear.TOOLBELT, 1)
         p.inventory.add(Item(2347)); content.item.Toolbelt.deposit(p, Item(2347))
-        assertTrue(content.item.Toolbelt.holds(p, 2347)); assertEquals(0, p.inventory.getAmount(Dg.obj(Crafts.HAMMER)), "no floor hammer carried")
-        assertTrue(Dg.hasTool(p, Crafts.HAMMER))
+        p.inventory.remove(Item(Dg.obj(Crafts.HAMMER), p.inventory.getAmount(Dg.obj(Crafts.HAMMER))))
+        assertFalse(content.item.Toolbelt.holds(p, 2347), "the belt's hammer sits the floor out")
+        assertFalse(Dg.hasTool(p, Crafts.HAMMER))
     }
 
     @Test fun the_wheel_spins_textiles_into_cloth() = withFloor("spin", 4) { p, d ->

@@ -128,8 +128,6 @@ object Toolbelt {
         if (id in r.tools && accepts(player, id)) return true
         // a watering can on the belt is any watering can; the master gardener's never runs dry
         if (id in WATERING_CANS && (tier(player) >= 3 && platform.scaling.Power.on || tier(player) >= 2 && r.tools.any { it in WATERING_CANS })) return true
-        // a Daemonheim floor's own tools (its hammer, rod, hatchets...) are the belt's there too
-        if (content.minigame.dungeoneering.Supplies.beltCovers(player, id)) return true
         return false
     }
 

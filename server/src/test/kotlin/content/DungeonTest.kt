@@ -481,23 +481,11 @@ class DungeonTest {
         assertTrue("Heim crab" in kit(6))
     }
 
-    /** Inside a floor the toolbelt's tools are the floor's own: a fly fishing rod for the floor's rod, and a hatchet or
-     *  pickaxe for the floor's tiers its level reaches (a rune hatchet, 41, for Novite to Fractite's 40). */
-    @Test fun the_toolbelt_stands_in_for_the_floors_own_tools() = belted("belt", org.rs09.consts.Items.FLY_FISHING_ROD_309,
-        org.rs09.consts.Items.RUNE_AXE_1359, org.rs09.consts.Items.HAMMER_2347, org.rs09.consts.Items.TINDERBOX_590) { p ->
-        assertEquals(Supplies.byName.getValue("Fly fishing rod"), ResourceListeners.ROD)
-        for (tool in listOf("Fly fishing rod", "Hammer", "Tinderbox")) assertTrue(core.api.inInventory(p, Supplies.byName.getValue(tool)), tool)
-        assertFalse(core.api.inInventory(p, Supplies.byName.getValue("Knife")))
-        assertEquals(4, GatherTool.HATCHET.best(p))
-        assertNull(GatherTool.PICKAXE.best(p))
-    }
-
-    /** A floor's kit leaves out the tools the player's belt already covers. */
-    @Test fun the_kit_leaves_out_the_tools_on_the_belt() = belted("kitbelt", org.rs09.consts.Items.HAMMER_2347, org.rs09.consts.Items.TINDERBOX_590,
+    /** A floor's kit carries every tool its complexity needs, whatever the player's belt holds: no belt works on a floor. */
+    @Test fun the_kit_carries_the_tools_the_belt_holds_too() = belted("kitbelt", org.rs09.consts.Items.HAMMER_2347, org.rs09.consts.Items.TINDERBOX_590,
         org.rs09.consts.Items.BRONZE_AXE_1351) { p ->
         val kit = Supplies.kit(p, DungeonSettings(1, 3, DungeonSize.SMALL, 1)).map { it.first }
-        assertFalse("Hammer" in kit || "Tinderbox" in kit || "Novite hatchet" in kit, "$kit")
-        assertTrue("Novite pickaxe" in kit, "$kit")
+        assertTrue(listOf("Hammer", "Tinderbox", "Novite hatchet", "Novite pickaxe").all { it in kit }, "$kit")
     }
 
     private fun plainDoorFrom(d: Dungeon, room: Int): Pair<Int, Side>? = Side.values().firstOrNull { s ->

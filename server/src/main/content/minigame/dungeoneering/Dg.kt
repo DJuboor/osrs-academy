@@ -12,9 +12,7 @@ object Dg {
     fun npc(id601: Int): Int = id601 + 289
     fun obj(id601: Int): Int = id601 + 1400
 
-    /** 601's tools and the overworld's twin a toolbelt holds, which counts as the floor's (Supplies.beltCovers). */
-    val BELT = mapOf(17883 to 2347, 17754 to 946, 17446 to 1733, 17447 to 1734, 17444 to 1755, 17678 to 590, 17794 to 309)
-    /** [p] carries 601's tool [tool601], or holds its twin on their toolbelt (the inventory's check asks the belt). */
+    /** [p] carries 601's tool [tool601]. */
     fun hasTool(p: core.game.node.entity.player.Player, tool601: Int): Boolean = core.api.inInventory(p, obj(tool601))
 
     /**
