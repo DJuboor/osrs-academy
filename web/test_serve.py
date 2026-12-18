@@ -451,6 +451,12 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     assert ('<div class="tr-row tr-handin"><span class="tr-t">13:42</span><div><b>Handed in</b> · <code>/app/bot.py</code> is in place.'
             ' <span class="dim">bot.py v2</span><details class="tr-more"><summary>Report</summary>It rates 813.</details>') in panel
     assert serve.session_start("claude-opus-5-5_max-jad-20261216-201232") == 1797451952000
+    # And a stop with time left says when, and whether the agent was sent back to work
+    stop = serve.trace_rows({"rows": [{"t": 300, "k": "stop", "f": 0.167, "back": True, "why": "time left"},
+                                      {"t": 1700, "k": "stop", "f": 0.944, "back": False, "why": "under 2 minutes left"}]})
+    assert stop == ('<div class="tr-row tr-stop"><span class="tr-t">5:00</span><div><b>Stopped</b> · 17% of the session · sent back to work</div></div>'
+                    '<div class="tr-row tr-stop"><span class="tr-t">28:20</span><div><b>Stopped</b> · 94% of the session · '
+                    'let stop: under 2 minutes left</div></div>')
     # And a model without a trace on the task gives way to the top-rated one with
     assert "Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6, {})
 

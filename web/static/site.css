@@ -497,6 +497,7 @@ a.tr-chip:hover { color: var(--yellow); }
 .tr-measured .tr-t, .tr-measured b { color: var(--yellow); }
 .tr-handin { background: rgba(13, 193, 13, 0.14); }
 .tr-handin .tr-t, .tr-handin > div > b { color: #2ee82e; }
+.tr-stop .tr-t, .tr-stop b { color: var(--orange); }
 .tr-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; grid-column: 1 / -1; grid-row: 3; color: var(--dim); }
 .tr-key::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: var(--c); border: 1px solid #000; }
 .think { --c: #5b8fd6; } .write { --c: var(--orange); } .run { --c: #7d7663; }

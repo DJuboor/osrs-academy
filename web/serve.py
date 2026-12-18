@@ -1765,7 +1765,8 @@ def trace_text(s: str) -> str:
 def trace_rows(d: dict) -> str:
     """A trace's transcript, a row a moment in time order (rs_rl.benchtrace): the agent's words (its reasoning dimmed
     above them), its tool calls as chips (a run of more than three one disclosure that opens to them), each measurement
-    highlighted with the words said on reading it, and the hand-in with its first line (the rest of its report folded)."""
+    highlighted with the words said on reading it, each stop with time left (sent back to work, or let stop), and the
+    hand-in with its first line (the rest of its report folded)."""
     e = html.escape
     why = lambda r: f'<p class="tr-why">{trace_text(r["why"])}</p>' if r.get("why") else ""  # noqa: E731
     out = []
@@ -1790,6 +1791,10 @@ def trace_rows(d: dict) -> str:
                     else e(m.get("said") or f'{round(100 * m["win"])}% won') for m in r["m"]]
             text = f'<br>{trace_text(r["text"])}' if r.get("text") else ""
             out.append(f'<div class="tr-row tr-measured"><span class="tr-t">{t}</span><div>{why(r)}<b>Measured</b> · {" · ".join(said)}{text}</div></div>')
+        elif k == "stop":
+            went = "sent back to work" if r.get("back") else f'let stop: {e(r.get("why", ""))}'
+            out.append(f'<div class="tr-row tr-stop"><span class="tr-t">{t}</span><div><b>Stopped</b> · '
+                       f'{round(100 * r.get("f", 0))}% of the session · {went}</div></div>')
         elif k == "handin":
             v = f' <span class="dim">bot.py v{d["version"]}</span>' if d.get("version") else ""
             more = f'<details class="tr-more"><summary>Report</summary>{trace_text(r["more"])}</details>' if r.get("more") else ""
