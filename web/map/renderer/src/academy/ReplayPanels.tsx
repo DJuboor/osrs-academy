@@ -26,12 +26,15 @@ export type ReplayRow = {
     /** the winner's hitpoints at the end, and an upset's rating gap (the winner rated that much under) */
     left?: number;
     gap?: number;
+    /** a bracket task's Bench run: its budget as listed ("<10M", "Max") and its place among the task's brackets, 0 the scarcest */
+    bracket?: string;
+    tier?: number;
 };
 /** The list a replay was played from, for Prev and Next, and the bot whose page it is. */
 export type Queue = { items: ReplayRow[]; bot?: string };
 export type ListView = "picks" | "brackets" | "bench" | "bot";
 /** Where the lists were when a replay was picked (its world, view and bot, the task chip and the scroll), to come back to. */
-export type ListSpot = { key: string; task?: string; top: number };
+export type ListSpot = { key: string; task?: string; tier?: number; top: number };
 
 type Near = { name: string; rating?: number; wl?: [number, number] | string };
 
@@ -56,6 +59,10 @@ const MARK_PX = 26; // a mark's width on the strip: marks nearer than this fold 
 /** Why a row is listed, where it tells rows apart: a Bench run's median or best, never its practice seed (every
  *  run the lists keep is one). */
 const why = (r: ReplayRow) => (/^practice( seed \d+)?$/.test(r.why ?? "") ? "" : r.why);
+/** What a row says on its right: its bracket where it has one, and why it is listed. */
+const rightOf = (r: ReplayRow) => [r.bracket, why(r)].filter(Boolean).join(" · ");
+/** A bracket chip's name across every task: the one-fighter duels' budgets (a task's own when one is picked). */
+const TIERS = ["<1M", "<10M", "<100M", "Max"];
 /** Picks said short: by task in the order they rank, the same result between the same two once (its newest, and how
  *  many times it was picked). */
 function pickGroups(items: ReplayRow[]): { task: string; rows: { r: ReplayRow; n: number }[] }[] {
@@ -647,11 +654,13 @@ export function ReplaysBox(props: {
     const [task, setTask] = useState<string | undefined>(() =>
         spot.current?.key === key ? spot.current.task : new URLSearchParams(window.location.search).get("task") || undefined,
     );
+    // the bracket chip, kept as the task chip is
+    const [tier, setTier] = useState<number | undefined>(() => (spot.current?.key === key ? spot.current.tier : undefined));
     const [error, setError] = useState("");
     const scroller = useRef<HTMLDivElement>(null);
     // a replay picked: where the list was, so its way back opens it there
     const play = (row: ReplayRow, queue?: Queue) => {
-        spot.current = { key, task, top: scroller.current?.scrollTop ?? 0 };
+        spot.current = { key, task, tier, top: scroller.current?.scrollTop ?? 0 };
         props.play(row, queue);
     };
     // the list back as it was left, once it has loaded
@@ -689,7 +698,12 @@ export function ReplaysBox(props: {
         ? [...(data.items ?? []), ...(data.bracket?.rounds ?? []).flatMap((r: any) => r.nodes ?? []), ...(data.bot?.picks ?? []), ...(data.bot?.bench ?? [])]
         : [];
     const tasks = [...new Set(all.filter((r) => r.arena).map((r) => taskOf(r.arena)))];
-    const keep = (r: ReplayRow) => !task || taskOf(r.arena) === task;
+    // the Bench's brackets (its runs of a bracket task each name one): a chip a bracket, which keeps only its runs
+    const tiers = view === "bench" ? [...new Set(all.map((r) => r.tier).filter((x): x is number => x != null))].sort() : [];
+    const tierName = (n: number) =>
+        (task && all.find((r) => r.tier === n && taskOf(r.arena) === task)?.bracket) || TIERS[n] || `${n + 1}`;
+    const keep = (r: ReplayRow) =>
+        (!task || taskOf(r.arena) === task) && (tier == null || !tiers.includes(tier) || r.tier === tier);
     const rows = (items: ReplayRow[] | undefined, queue: Queue) =>
         (items ?? []).filter(keep).map((r, k) => (
             <div
@@ -706,7 +720,7 @@ export function ReplaysBox(props: {
                     <TaskIcon arena={r.arena} />
                     <span className="live-name">{listTitle(r)}</span>
                 </span>
-                <span className="live-dim">{why(r)}</span>
+                <span className="live-dim">{rightOf(r)}</span>
             </div>
         ));
     const section = (label: string) => <div className="rp-section live-dim">{label}</div>;
@@ -875,6 +889,24 @@ export function ReplaysBox(props: {
                     <button className="live-button" onClick={back}>
                         Back
                     </button>
+                </div>
+            )}
+            {tiers.length > 1 && (
+                <div className="rp-chips rp-tiers" role="group" aria-label="Brackets">
+                    <button type="button" className={"rp-chip" + (tier == null ? " on" : "")} title="Every bracket" onClick={() => setTier(undefined)}>
+                        All
+                    </button>
+                    {tiers.map((n) => (
+                        <button
+                            key={n}
+                            type="button"
+                            className={"rp-chip" + (tier === n ? " on" : "")}
+                            title={task ? `${taskName(task)}: ${tierName(n)}` : "Each task's own budget at this step"}
+                            onClick={() => setTier(tier === n ? undefined : n)}
+                        >
+                            {tierName(n)}
+                        </button>
+                    ))}
                 </div>
             )}
             {tasks.length > 1 && (

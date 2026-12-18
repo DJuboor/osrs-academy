@@ -327,6 +327,13 @@
     background: rgba(255, 152, 31, 0.18);
 }
 
+/* the Bench's bracket chips: a budget each, across the box */
+.rp-tiers .rp-chip {
+    flex: 1;
+    height: 22px;
+    padding: 0 4px;
+}
+
 /* a chosen fighter's side panel, left of the dock's column, over the scene */
 .rp-side {
     position: fixed;

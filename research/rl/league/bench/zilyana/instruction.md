@@ -9,14 +9,15 @@ target, pray, boost, drink, eat, move, the familiar). A leave or a death ends th
 
 Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
 of one loadout text. The seed draws the bracket, the same for every bot on it: 3,000,000 coins and a total level of 380;
-30,000,000 coins and a total level of 440; 100,000,000 coins and a total level of 500. Total level is the sum of the
-seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic), Hitpoints from 10 and the
-others from 1, each at most 99, and of its familiar's Summoning level; the levels stay as bought. The coins pay for
-every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables the
-kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). A Bot knows its `self.loadout` and the
-bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the
-baseline's: `academy team /app/bot.py zilyana` says what yours is worth and why one is refused, and `academy describe
-zilyana` how a loadout is written.
+30,000,000 coins and a total level of 440; 100,000,000 coins and a total level of 500; and maxed, no cash limit and a
+total level of 792 (`gold` None, every level 99, a familiar's Summoning with them, any piece the rules take, tradeable
+or not). Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer,
+Magic), Hitpoints from 10 and the others from 1, each at most 99, and of its familiar's Summoning level; the levels stay
+as bought. The coins pay for every piece and supply at the Grand Exchange's guide prices; they buy what the exchange
+sells and a few untradeables the kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). A Bot
+knows its `self.loadout` and the bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none, fights as the
+bracket's anchor team, the baseline's: `academy team /app/bot.py zilyana` says what yours is worth and why one is
+refused, and `academy describe zilyana` how a loadout is written.
 
 At a boss a loadout is one set worn and at most one special's weapon as the second set (the attack head's two options:
 the Armadyl, Bandos and Saradomin godswords, dragon claws, the dragon dagger, longsword and mace, the dark bow), no

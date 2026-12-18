@@ -273,11 +273,16 @@ def compact(doc: dict) -> str:
     return "{\n" + ",\n".join(rows) + "\n}\n"
 
 
+def by_bracket(b: tuple) -> tuple:
+    """A (gold, levels) bracket's place, scarce to generous: the maxed one (no cash limit, None) last."""
+    return b[0] is None, b
+
+
 def jobs(rows: list[dict], side: str) -> list[dict]:
     """Each seat of [side] over its games, a bracket each: its commonest job and how often it had it, its places' shares and
     the path most of its games took (each slot's commonest place), its deaths, kills shared and damage a game."""
     out = []
-    for gold, levels in sorted({(r["gold"], r["levels"]) for r in rows}):
+    for gold, levels in sorted({(r["gold"], r["levels"]) for r in rows}, key=by_bracket):
         of = [r["told"][side]["seats"] for r in rows if (r["gold"], r["levels"]) == (gold, levels)]
         for k, games in enumerate(zip(*of)):
             did = collections.Counter(x["job"] for x in games)
@@ -309,23 +314,24 @@ def summary(doc: dict, rows: list[dict], side: str) -> str:
         lines += [f"YOUR BOT STOPPED: {doc['failed'][side]}. From then on your seats stood still.", ""]
     if doc["step_errors"].get(side):
         lines += [f"Your bot's steps raised {doc['step_errors'][side]} errors; the last: {doc['last_error'].get(side)}", ""]
+    from .byok import cash
     lines += ["By bracket and castle (won-lost-drawn, captures for-against):"]
-    for gold, levels in sorted({(r["gold"], r["levels"]) for r in mine}):
+    for gold, levels in sorted({(r["gold"], r["levels"]) for r in mine}, key=by_bracket):
         for castle in ("Saradomin", "Zamorak"):
             got = [r for r in mine if (r["gold"], r["levels"], r["castle"]) == (gold, levels, castle)]
             if got:
                 w = collections.Counter(r["result"] for r in got)
-                lines.append(f"  {gold:,} coins, total level {levels:,}, as {castle}: {w['win']}-{w['loss']}-{w['draw']}, "
+                lines.append(f"  {cash(gold)}, total level {levels:,}, as {castle}: {w['win']}-{w['loss']}-{w['draw']}, "
                              f"{sum(r['own'] for r in got) / len(got):.2f}-{sum(r['their'] for r in got) / len(got):.2f}")
     lines += ["", "Your team, a bracket each:"]
     for t in doc["teams"][side]:
-        lines.append(f"  {t['gold']:,} / {t['levels']:,}: worth {t['worth']:,}, total level {t['total_level']:,}" + (f"; REFUSED, the anchor team fought: {t['refused']}" if t.get("refused") else ""))
+        lines.append(f"  {cash(t['gold'])} / {t['levels']:,}: worth {t['worth']:,}, total level {t['total_level']:,}" + (f"; REFUSED, the anchor team fought: {t['refused']}" if t.get("refused") else ""))
     lines += ["", "Your seats over the round (places and paths: " + "; ".join(f"{k} {v}" for k, v in PLACES.items()) + f"; a path's letter is {SLOT} ticks, the commonest over the games):"]
     for j in doc["jobs"][side]:
-        lines.append(f"  {j['gold']:,} s{j['seat']}: {j['job']} in {j['job_share']:.0%} of games; a game {j['deaths']} deaths, {j['kills_shared']} kills shared, {j['dealt']:.0f} damage, "
+        lines.append(f"  {cash(j['gold'])} s{j['seat']}: {j['job']} in {j['job_share']:.0%} of games; a game {j['deaths']} deaths, {j['kills_shared']} kills shared, {j['dealt']:.0f} damage, "
                      f"{j['took']} standards taken, {j['captures']} captures; {j['path']}")
     lines += ["", "The enemies as your seats saw them (combat level, gear seen, swings, where):"]
-    for gold, levels in sorted({(r["gold"], r["levels"]) for r in rows}):
+    for gold, levels in sorted({(r["gold"], r["levels"]) for r in rows}, key=by_bracket):
         of: dict[str, list[dict]] = collections.defaultdict(list)
         for r in rows:
             if (r["gold"], r["levels"]) == (gold, levels):
@@ -340,10 +346,10 @@ def summary(doc: dict, rows: list[dict], side: str) -> str:
             for e in (e for t in tags for e in of[t]):
                 swings.update(e["swings"])
                 stood.update(e["places"])
-            lines.append(f"  {gold:,} {len(tags)} alike ({' '.join(tags)}): level {level}; {', '.join(wore) or 'nothing worn'}; "
+            lines.append(f"  {cash(gold)} {len(tags)} alike ({' '.join(tags)}): level {level}; {', '.join(wore) or 'nothing worn'}; "
                          f"{', '.join(f'{k} {v}' for k, v in swings.most_common(4)) or 'no swing seen'}; mostly {'/'.join(p for p, _ in stood.most_common(3))}")
     lines += ["", "Games (each in games/<id>.json: the score as it went, every standard taken and lost, deaths, your seats, the enemies seen; its id is its replay's):"]
-    lines += [f"  {r['game']} {r['result']:4s} {r['own']:.0f}-{r['their']:.0f} as {r['castle']}, {r['gold']:,}/{r['levels']:,}" for r in mine]
+    lines += [f"  {r['game']} {r['result']:4s} {r['own']:.0f}-{r['their']:.0f} as {r['castle']}, {cash(r['gold'])}/{r['levels']:,}" for r in mine]
     return "\n".join(lines) + "\n"
 
 
