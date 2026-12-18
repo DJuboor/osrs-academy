@@ -294,6 +294,8 @@ pub struct Summon {
     pub summon_cost: i32,
     pub stock: [i32; 4],
     pub slots: usize,
+    /// its hitpoints (npc_configs' lifepoints): what the Corporeal Beast heals by a quarter of when he devours it
+    pub hp: i32,
 }
 
 /// Boss.Special: what a familiar's scroll special does on a trip: nothing (no scroll packed, or none that helps), the unicorn
@@ -314,11 +316,11 @@ pub enum Special {
 /// minutes, Swallow Whole eats a raw fish no kit carries: no scrolls). The last three's one-hots are the familiar entry's
 /// last columns.
 pub const SUMMONS: [Summon; 5] = [
-    Summon { key: "yak", pouch: 12093, scroll: 12435, scrolls: 0, special: Special::None, cost: 12, ticks: 5800, level: 96, summon_cost: 10, stock: [12, 6, 6, 6], slots: 30 },
-    Summon { key: "unicorn", pouch: 12039, scroll: 12434, scrolls: 50, special: Special::Heal, cost: 20, ticks: 5400, level: 88, summon_cost: 9, stock: [0; 4], slots: 0 },
-    Summon { key: "titan", pouch: 12790, scroll: 12825, scrolls: 50, special: Special::Charge, cost: 12, ticks: 6400, level: 99, summon_cost: 10, stock: [0; 4], slots: 0 },
-    Summon { key: "tortoise", pouch: 12031, scroll: 12439, scrolls: 50, special: Special::Defence, cost: 20, ticks: 4300, level: 67, summon_cost: 7, stock: [6, 4, 4, 4], slots: 18 },
-    Summon { key: "bunyip", pouch: 12029, scroll: 12438, scrolls: 0, special: Special::None, cost: 3, ticks: 4400, level: 68, summon_cost: 7, stock: [0; 4], slots: 0 },
+    Summon { key: "yak", pouch: 12093, scroll: 12435, scrolls: 0, special: Special::None, cost: 12, ticks: 5800, level: 96, summon_cost: 10, stock: [12, 6, 6, 6], slots: 30, hp: 710 },
+    Summon { key: "unicorn", pouch: 12039, scroll: 12434, scrolls: 50, special: Special::Heal, cost: 20, ticks: 5400, level: 88, summon_cost: 9, stock: [0; 4], slots: 0, hp: 100 },
+    Summon { key: "titan", pouch: 12790, scroll: 12825, scrolls: 50, special: Special::Charge, cost: 12, ticks: 6400, level: 99, summon_cost: 10, stock: [0; 4], slots: 0, hp: 750 },
+    Summon { key: "tortoise", pouch: 12031, scroll: 12439, scrolls: 50, special: Special::Defence, cost: 20, ticks: 4300, level: 67, summon_cost: 7, stock: [6, 4, 4, 4], slots: 18, hp: 95 },
+    Summon { key: "bunyip", pouch: 12029, scroll: 12438, scrolls: 0, special: Special::None, cost: 3, ticks: 4400, level: 68, summon_cost: 7, stock: [0; 4], slots: 0, hp: 40 },
 ];
 /// Cfg.familiar's none alone
 pub const NO_FAMILIAR: [f64; 1 + SUMMONS.len()] = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
@@ -334,6 +336,26 @@ const BUNYIP_HEAL: i32 = 2;
 const BUNYIP_EVERY: i32 = 26;
 /// Testudo's raise of Defence, and the most over its level it raises it to
 const TESTUDO: i32 = 9;
+/// RegionManager.getSpawnLocation: beside the player at `me`, the first of Direction's values (north, east, south, west,
+/// then north-east, south-east, south-west, north-west) whose tiles are all open at a familiar's size (2), one with no
+/// wall between it and the player first, else the first walled one.
+fn spawn(g: &crate::path::Ground, me: (i32, i32)) -> Option<(i32, i32)> {
+    const SIZE: i32 = 2;
+    let mut walled = None;
+    for (dx, dy) in [(0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (1, -1), (-1, -1), (-1, 1)] {
+        let l = (me.0 + if dx < 0 { dx - (SIZE - 1) } else { dx }, me.1 + if dy < 0 { dy - (SIZE - 1) } else { dy });
+        if !(0..SIZE).all(|x| (0..SIZE).all(|y| crate::path::permitted(g, (l.0 + x, l.1 + y)))) {
+            continue;
+        }
+        if !crate::path::clipped(g, l, 1, me, 1, false) {
+            walled.get_or_insert(l);
+            continue;
+        }
+        return Some(l);
+    }
+    walled
+}
+
 /// Boss.STOCK's kinds: a shark, then a prayer potion's, Saradomin brew's and super restore's ids from 4 doses to 1
 const STOCK: [[i32; 4]; 4] = [[385, 0, 0, 0], [2434, 139, 141, 143], [6685, 6687, 6689, 6691], [3024, 3026, 3028, 3030]];
 const STOCK_CARRIED: [i32; 4] = [12, 6, 6, 6];
@@ -663,8 +685,10 @@ pub trait Room: Send {
     fn act(&mut self, a: &[i32]);
     /// What Boss.settle does first: the special bar on after a weapon switch, the attack again.
     fn resume(&mut self);
-    /// The step's end: what the next step's swings are new since.
+    /// The step's end: what the next step's swings are new since (Boss.begin: the player's fight mark back on).
     fn mark(&mut self);
+    /// Boss.clear at a restart: the player's fight mark off till [Room::mark] (no swing at it kept meanwhile)
+    fn clear_fight(&mut self) {}
     /// The room's clock (its world's tick).
     fn tick(&self) -> i32;
 
@@ -681,6 +705,12 @@ pub trait Room: Send {
     /// Every item carried and worn: (id, count).
     fn items(&self, each: &mut dyn FnMut(i32, i32));
     fn vials(&self) -> i32;
+    /// The familiar of the player in focus as the room's NPCs see it this tick: its hitpoints (0: none out) and tile
+    fn familiar(&mut self, _hp: i32, _at: (i32, i32)) {}
+    /// The room devoured the familiar of the player in focus this tick (the Corporeal Beast: CorporealBeastNPC.devour)
+    fn devoured(&mut self) -> bool {
+        false
+    }
     /// the player's Summoning level now (the kit's fixture leaves it at 1; the Corporeal Beast drains it)
     fn summoning(&self) -> i32 {
         1
@@ -1081,6 +1111,7 @@ impl Episode {
             self.cfg.own = Some(own);
         }
         self.begin(false);
+        self.show_fam(false);
         self.fm().world_tick();
         self.first(row, mask)
     }
@@ -1148,6 +1179,9 @@ impl Episode {
         // a team fight goes on past a seat's episode (Team.Stage.enter: its next joins the fight as it stands)
         let going = f.fight().is_some_and(|x| x.stage().is_some() && x.ext.is_some());
         if carry && going { f.go_on() } else if join || going { f.rejoin() } else { f.begin(false) }
+        if !(carry && going) {
+            f.clear_fight();
+        }
         *f.prayed() = [0.0; 3];
         if !carry {
             f.outfit(a.levels, supplies);
@@ -1225,6 +1259,27 @@ impl Episode {
         self.titan_in();
     }
 
+    /// The familiar into the room as its NPCs see it at the tick to come ([Room::familiar]): none at a restart's tick
+    /// (`out` false: the engine summons once the fixture has landed, after it).
+    fn show_fam(&mut self, out: bool) {
+        let (hp, at) = match self.fam.s() {
+            Some(s) if out && self.fam.out => (s.hp, self.fam.at),
+            _ => (0, (0, 0)),
+        };
+        self.fm().familiar(hp, at);
+    }
+
+    /// Devoured at the tick (CorporealBeastNPC.devour): dismissed ahead of its own tick, a beast of burden's load with it.
+    fn devoured(&mut self) {
+        if self.fm().devoured() {
+            self.fam.out = false;
+            self.fam.bob = [crate::duel::Slot::default(); BOB];
+            if self.fam.summon == Some(TITAN) {
+                self.fm().titan_out();
+            }
+        }
+    }
+
     /// R39: a steel titan just summoned (Fam.call) into the room as an NPC there (crate::titan), beside the player.
     fn titan_in(&mut self) {
         if self.fam.out && self.fam.summon == Some(TITAN) {
@@ -1261,8 +1316,8 @@ impl Episode {
         *self.fm().prayed_by() = [0.0; 3];
         // the engine summons once the fixture has landed at the door: the familiar beside where the player now stands
         if self.fam.out {
-            let me = self.f().site().1;
-            (self.fam.at, self.fam.me) = ((me.0 - 2, me.1 + 1), me);
+            let (g, me, _, _) = self.f().site();
+            (self.fam.at, self.fam.me) = (spawn(g, me).unwrap_or((me.0 - 2, me.1 + 1)), me);
             self.titan_in();
         }
         self.ev = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0 / 8.0];
@@ -1522,6 +1577,7 @@ impl Episode {
     /// One step: the act, a tick, Boss.settle for the seat.
     pub fn step(&mut self, a: &[i32], row: &mut [f32], mask: &mut [i8]) -> Out {
         self.act(a);
+        self.show_fam(true);
         self.fm().world_tick();
         self.settle(row, mask)
     }
@@ -1535,6 +1591,7 @@ impl Episode {
         if self.fm().titan_died() {
             self.fam.out = false;
         }
+        self.devoured();
         // R43: the familiar's tick (an NPC's, after the room's pulses and NPCs)
         if self.fam.out {
             let me = self.f().site().1;
@@ -2106,6 +2163,7 @@ impl Episode {
     /// risen again taken back), a death let go by the fight and the way back in charged (Team.LEG at the hour's price),
     /// the kill ending every seat in it, the fight's age its budget.
     fn settle_team(&mut self, row: &mut [f32], mask: &mut [i8]) -> Out {
+        self.devoured();
         // the familiar's tick, as a trip's (its NPC ticks wherever its player is, benched outside or in the fight)
         if self.fam.out {
             let me = self.f().site().1;
@@ -2523,7 +2581,10 @@ impl Party {
                     eps[i].rolls = Some((-1, c1, c2));
                 }
             }
-            self.with(eps, i, |e| if fresh[i] { e.begin(!first || i > 0) } else { e.act(&acts.unwrap()[i * HEADS..(i + 1) * HEADS]) });
+            self.with(eps, i, |e| {
+                if fresh[i] { e.begin(!first || i > 0) } else { e.act(&acts.unwrap()[i * HEADS..(i + 1) * HEADS]) }
+                e.show_fam(!fresh[i]);
+            });
         }
         self.started = true;
         self.room.as_deref_mut().unwrap().world_tick();

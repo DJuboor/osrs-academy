@@ -336,6 +336,8 @@ pub struct Player {
     pub thaw: bool,
     /// its Summoning level (a fresh account's 1; the Corporeal Beast drains it), restored by a super restore
     pub summoning: i32,
+    /// Boss.clear took its fight's mark (Boss.FIGHT) off at a restart, till Boss.begin puts it back: no swing at it is kept
+    pub cleared: bool,
     /// R43: its static (99 with a familiar)
     pub summoning_max: i32,
     /// R30: the kit's spell is its autocast now (its staff in hand), and the autocast forgotten (runes run out: the staff
@@ -668,6 +670,19 @@ pub struct Fight {
     pub ext: Option<Box<dyn std::any::Any + Send + Sync>>,
     /// the fight's record for a world to draw (crate::tape), none unless asked for
     pub tape: Option<Box<crate::tape::Tape>>,
+    /// each player's familiar as the lair's NPCs see it, by the player's place (its seat's crate::seat::Fam)
+    pub fams: [Familiar; PARTY],
+}
+
+/// A player's familiar in the fight: its hitpoints (0: none out), its tile, and the Corporeal Beast's count on it
+/// (CorporealBeastNPC.devour's attributes: ticks left, the tick he last saw it in his lair), and whether he devoured it
+#[derive(Clone, Copy, Default)]
+pub struct Familiar {
+    pub hp: i32,
+    pub at: (i32, i32),
+    pub left: i32,
+    pub seen: i32,
+    pub eaten: bool,
 }
 
 /// R41: what of a fight is a party player's own (the player and its episode's counts), kept apart while another is in focus.
@@ -803,7 +818,7 @@ impl Player {
         let mut p = Player { fixed: kit.levels, dynamic: kit.levels, hp: kit.levels[HP], prayer_points: kit.levels[PRAY] as f64, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15], style: 0, bonus_type: 1, speed: 4,
             prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, spec_energy: 100, spec_on: false, w: Walker::new(at.0, at.1), c: Combat::default(),
             current: 0, walk_on: false, walk_gen: 0, walk_to: (0, 0), walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, lock_until: 0, dead: false,
-            frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, antipoison: 0, teleport: None, scene: at, thaw: false, summoning: 1, summoning_max: 1,
+            frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, antipoison: 0, teleport: None, scene: at, thaw: false, summoning: 1, cleared: false, summoning_max: 1,
             autocast: false, forgot: false, defensive: false, ov: 0, ov_next: 0, ov_elapsed: 0, ov_hits: 0, ov_dealt: 0, combat_time: -100, aggressor: false, move_lock: 0, run: false, own: None };
         for &id in kit.worn.iter().filter(|&&id| id > 0) {
             p.equip[it(id).slot as usize] = Slot { id, n: 1 };
@@ -996,7 +1011,7 @@ impl Fight {
         Fight { drawn: None, lair, p: Player::fixture(cfg.own.map(|o| o.kit).or(cfg.kit).unwrap_or(lair.kit()), g.start, cfg.own), mobs: [m0; MOBS], n: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), cfg,
             q: Line::new(Pulse::Hit(0)), q_live: 0, packets: Line::new(Packet::Walk(0, 0)), hits: vec![Hit::default(); HITS], steps: 0, ticks: 0, done: false, returned: 0.0, hp: [0; TEAM_SLOTS], form: 0,
             downed: [false; TEAM_SLOTS], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0, prayed: [0.0; 3],
-            taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 8], prayed_by: [0.0; 3], casts: [0; 10], inc: [Swing::default(); 16], ninc: 0, slots: [None; TEAM_SLOTS], lx: [0; 80], door: None, second: false, seq: 0, np: 1, me: 0, bench: Vec::new(), titan: None, titan_died: false, p_attacker: -1, striker: 0, ext: None, tape: None }
+            taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 8], prayed_by: [0.0; 3], casts: [0; 10], inc: [Swing::default(); 16], ninc: 0, slots: [None; TEAM_SLOTS], lx: [0; 80], door: None, second: false, seq: 0, np: 1, me: 0, bench: Vec::new(), titan: None, titan_died: false, p_attacker: -1, striker: 0, ext: None, tape: None, fams: [Familiar::default(); PARTY] }
     }
 
     pub fn g(&self) -> &'static Ground {
@@ -1187,6 +1202,12 @@ impl Fight {
         }
         // the boss's aggression's pick outlives the restart (an attribute Boss.clear leaves); its combat time does not
         p.aggressor = self.p.aggressor;
+        // the attack style chosen is the character's too (a forgotten autocast's defensive one): re-wielding the kit's
+        // weapon keeps it (WeaponInterface.ensureStyleIndex)
+        if self.p.defensive {
+            p.defensive = true;
+            p.worn_changed(true);
+        }
         self.p = p;
         self.second = false;
         self.counts();
@@ -1465,6 +1486,9 @@ impl Fight {
     /// prayer correctness (`prayed`: none for one through protection) and damage by source `src` ([Lair::sources]);
     /// `src` none for a swing Boss.swung does not account (its NPC ignores protection prayers).
     pub fn swung(&mut self, k: usize, s: Swing, prayed: Option<bool>, src: Option<usize>) {
+        if self.p.cleared {
+            return;
+        }
         if let Some(src) = src {
             if let Some(pr) = prayed {
                 let w = s.max as f64 / 99.0;
@@ -1488,6 +1512,9 @@ impl Fight {
     /// `k` at the player in focus, a special on its way; one of a style (0 melee, 1 ranged, 2 magic) is the mob's swing,
     /// in the prayer correctness by the overhead now and the damage by source `src`; one of none goes through every prayer.
     pub fn struck(&mut self, k: usize, style: Option<i32>, hit: i32, delay: i32, most: i32, src: usize) {
+        if self.p.cleared {
+            return;
+        }
         let s = Swing { tick: self.tick, style: style.unwrap_or(0), lands: self.tick + delay, damage: hit, special: true, area: false, through: style.is_none(), max: most };
         match style {
             Some(st) => {
@@ -4372,6 +4399,10 @@ impl crate::seat::Room for Fight {
     }
     fn mark(&mut self) {
         self.since = self.tick;
+        self.p.cleared = false;
+    }
+    fn clear_fight(&mut self) {
+        self.p.cleared = true;
     }
     fn tick(&self) -> i32 {
         self.tick
@@ -4425,6 +4456,13 @@ impl crate::seat::Room for Fight {
     }
     fn summoning(&self) -> i32 {
         self.p.summoning
+    }
+    fn familiar(&mut self, hp: i32, at: (i32, i32)) {
+        let d = &mut self.fams[self.me];
+        (d.hp, d.at) = (hp, at);
+    }
+    fn devoured(&mut self) -> bool {
+        std::mem::take(&mut self.fams[self.me].eaten)
     }
     fn npc(&self, s: usize) -> Option<(i32, (i32, i32))> {
         self.in_slot(s).map(|k| (self.mobs[k].id, self.mobs[k].w.at()))
