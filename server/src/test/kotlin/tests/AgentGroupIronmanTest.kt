@@ -134,6 +134,10 @@ class AgentGroupIronmanTest {
             assertEquals(IronmanMode.HARDCORE, ironman.ironmanManager.mode)
             assertFalse(GroupIronman.same(lead, ironman))
         } finally { listOf(lead, mate, ironman).forEach { it.close() } }
+        // a deleted character leaves its group: its name, made again, is nobody's member
+        assertEquals(null, platform.live.Account.dropHere("agimmate"))
+        assertEquals(listOf("agimlead"), GroupIronman.of("agimlead")!!.members)
+        assertEquals(null, GroupIronman.of("agimmate"))
     }
 
     @Test fun oneAgentMakesAWholeGroupAndPlaysIt() {
