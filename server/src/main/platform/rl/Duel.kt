@@ -375,7 +375,7 @@ object Duel {
      *  as a draw gives it with nothing moved (its own stats, food and tier; steps and Smite open, as every draw's), fought
      *  under that kit's own rules, as its stretch of the champions' wall is (env_reset kit: a wall champion, a live match).
      *  One of [MORE] by its name: the kit as defined (its own Smite; steps open, inside the fight zone). */
-    fun kit(name: String): Build? = tier(name) ?: (if ('=' in name) loadout(name) else null) ?: (MORE + STACK).firstOrNull { it.name == name } ?: Roles.kit(name) ?: MIXED.firstOrNull { it.name == name }?.let { b ->
+    fun kit(name: String): Build? = tier(name) ?: (if ('=' in name) loadout(name, fought = true) else null) ?: (MORE + STACK).firstOrNull { it.name == name } ?: Roles.kit(name) ?: MIXED.firstOrNull { it.name == name }?.let { b ->
         Build(b.name, b.stats, b.sets, b.food, b.foods, b.combo, b.combos, b.potions, b.boosts, quests = b.quests,
             spellbook = b.spellbook, steps = true, ammo = b.ammo, runes = b.runes, arenaRules = b.arenaRules, smite = true,
             styleBoosts = b.styleBoosts, items = b.items, attributes = b.attributes, ring = true)
@@ -391,8 +391,11 @@ object Duel {
      *  when it prays them (curses=1: the boosts are curses, Eagle Eye, Mystic Might and Smite stand for Leech Ranged, Leech
      *  Magic and Soul Split) and (the arms) its other runes when it carries any (more_runes: id x count each), ";" between fields. Named
      *  "drawn" (none of the kit entry's builds), fought as a draw is (steps open, inside the fight zone); with Piety the
-     *  Knight Waves done, as [MAIN]'s. Null for text that is no loadout. */
-    fun loadout(text: String): Build? = try {
+     *  Knight Waves done, as [MAIN]'s. Null for text that is no loadout. [fought]: its PvP armour (Vesta's, Statius's,
+     *  Zuriel's, Morrigan's) as a fight leaves it, its "(deg)" twin, which fights the same for an hour of combat: a piece
+     *  turns into it at its first use (EquipmentDegrader), and the heads, which find a set's pieces by id, would lose it. */
+    fun loadout(text: String, fought: Boolean = false): Build? = try {
+        fun worn(id: Int) = if (!fought) id else content.item.EquipmentDegrader.setList.firstOrNull { it.size == 2 && it[0] == id }?.get(1) ?: id
         val f = text.split(';').map { it.split('=', limit = 2) }.filter { it.size == 2 }.associate { it[0] to it[1] }
         fun ints(k: String) = f.getValue(k).let { v -> if (v.isEmpty()) emptyList() else v.split(',').map { it.toInt() } }
         fun pair(k: String) = f.getValue(k).split('x').let { it[0].toInt() to it[1].toInt() }
@@ -400,7 +403,7 @@ object Duel {
         val stats = linkedMapOf("Attack" to st[0], "Defence" to st[1], "Strength" to st[2], "Hitpoints" to st[3], "Ranged" to st[4], "Prayer" to st[5], "Magic" to st[6])
         // a Stealing Creation loadout's skills, in the game's order (Sc.SKILLS)
         f["skills"]?.split(',')?.map { it.toInt() }?.also { require(it.size == Sc.SKILLS.size) }?.forEachIndexed { k, v -> stats[Skills.SKILL_NAME[Sc.SKILLS[k]]] = v }
-        val sets = f.getValue("sets").split('/').map { s -> if (s.isEmpty()) emptyList() else s.split(',').map { it.toInt() } }
+        val sets = f.getValue("sets").split('/').map { s -> if (s.isEmpty()) emptyList() else s.split(',').map { worn(it.toInt()) } }
         val (food, foods) = pair("food"); val (combo, combos) = pair("combo")
         val boosts = ints("boosts").map { PrayerType.values()[it] }
         val book = f.getValue("book")
@@ -411,7 +414,7 @@ object Duel {
                 (f["more_runes"]?.split(',')?.map { r -> r.split('x').let { it[0].toInt() to it[1].toInt() } } ?: emptyList()), arenaRules = TRIBRID.arenaRules,
             smite = f["smite"] == "1", styleBoosts = listOfNotNull((if (curses) PrayerType.LEECH_RANGED else PrayerType.EAGLE_EYE).takeIf { f["eagle"] == "1" },
                 (if (curses) PrayerType.LEECH_MAGIC else PrayerType.MYSTIC_MIGHT).takeIf { f["mystic"] == "1" }),
-            items = ints("items"), attributes = if (PrayerType.PIETY in boosts) MAIN.attributes else emptyMap(), ring = true, curses = curses)
+            items = ints("items").map(::worn), attributes = if (PrayerType.PIETY in boosts) MAIN.attributes else emptyMap(), ring = true, curses = curses)
     } catch (x: RuntimeException) { null }
 
     /** [p]'s loadout as it stands (env_seat's duel: a player or bot seated in its own gear, nothing changed): what

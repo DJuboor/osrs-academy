@@ -9,7 +9,7 @@ their own), so on a lockstep world one seed plays the same each time it is playe
 a seed played to its end (the Inferno's up to 80,000 ticks), so a run of them takes hours at the default seeds.
 
 Runs on the host beside a lockstep world from this tree, not lean, that plays nothing else meanwhile (RS_BENCH_WORLD=
-http://127.0.0.1:7938, ACADEMY_TOKEN its operator token where it has one; RS_BENCH_SEEDS seeds a task, default 8): one
+http://127.0.0.1:7938, ACADEMY_TOKEN its operator token where it has one; RS_BENCH_SEEDS seeds a task, default 8, at most its practice seeds): one
 seed's fight on the engine scores anywhere in a wide spread (Graardor's first practice seed 2.3 to 6.9 over 16 plays), so
 the means are compared over enough seeds that the spread's own estimate holds (deploy/ship/parity.sh, `just research rl
 parity`)."""
@@ -144,12 +144,13 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
         text = bot.read_text() + f"\n\nclass Bot(Bot):\n    def team(self, gold, levels, seats):\n        return {teams!r}[(gold, levels)]\n"
         bot = tmp_path / "baseline.py"
         bot.write_text(text)
-    seeds = {**json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text()), "n": SEEDS}
-    seeds |= {"brackets": seeds["brackets"][:SEEDS]} if "brackets" in seeds else {}
+    seeds = json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text())
+    n = min(SEEDS, len(seeds["brackets"])) if "brackets" in seeds else SEEDS  # no more than its practice seeds hold
+    seeds |= {"n": n} | ({"brackets": seeds["brackets"][:n]} if "brackets" in seeds else {})
     player = Local("baseline", load_bot(str(bot)), Schema(task))
     # When the kernel plays it and the engine plays each seed
     world = [confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,
-                         against=against and [str(against)], player=f"rlpar{TASKS.index(case)}") for j in range(SEEDS)]
+                         against=against and [str(against)], player=f"rlpar{TASKS.index(case)}") for j in range(n)]
     differ = []
     if ARENAS[task].kind == "score":
         facts: dict = {}
@@ -159,7 +160,7 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
             k = np.array([f["dealt"] for f in facts["baseline"]])
             differ.append(alike(case, "dealt", k, np.array([w["dealt"] for w in world], float), SHARE * max(k.mean(), 1.0)))
     else:
-        games = kernel_games(task, player, seeds, SEEDS, against and Local(against.stem, load_bot(str(against)), Schema(task)))
+        games = kernel_games(task, player, seeds, n, against and Local(against.stem, load_bot(str(against)), Schema(task)))
         for key, of in (("ticks", lambda w: w["steps"]), ("dealt", lambda w: w["dealt"]), ("count", lambda w: world_count(task, w["info"]))):
             if key == "count" and task not in MARGINS:
                 continue
