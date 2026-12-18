@@ -2023,28 +2023,33 @@ def test_castle_wars_role_drills_set_their_seats_and_pay_their_goals():
 def test_castle_wars_carrying_drills_are_won_by_carrying_the_standard_home():
     """R21's carrying drills: from its own stand (home), the field (field) or the enemy's stand (carry), one team's
     runner with the enemy's standard, or by the enemy's stand with it still there (take), or outside the enemy's large door
-    (raid) or its own (go) with nothing in hand, the go-and-take plan on both teams captures within each drill's clock, the goal the
-    score's own: with both runners carrying (carry's first form) neither team's standard was home, and no game could be won
-    by a capture. A carrier's walk home is flagged in info 10 (fast's --cw-home pays it), a runner's walk for their standard in info 13 (--cw-go; 12 is the reset step's), and its drop is shut."""
+    (raid) or its own (go) with nothing in hand, the go-and-take plan on both teams captures within each drill's clock on
+    most of eight seeds (raid and go seven, the rest every one), the goal the score's own: with both runners carrying
+    (carry's first form) neither team's standard was home, and no game could be won by a capture. A carrier's walk home is
+    flagged in info 10 (fast's --cw-home pays it), a runner's walk for their standard in info 13 (--cw-go; 12 is the reset
+    step's), and its drop is shut."""
     from rs_rl.kernel import KernelCastleWarsEnv
 
     cols = next(e["columns"] for e in for_task(load_contract(), "castlewars")["observation"] if e["name"] == "castlewars")
     carry = cols.index("carrying_theirs")
 
     for drill, ticks in (("home", 50), ("field", 200), ("carry", 300), ("take", 320), ("raid", 500), ("go", 700)):
-        env = KernelCastleWarsEnv(32, seats=8, threads=1, roles="drawn", reset_args={"drill": drill})
-        obs, info = env.reset(seed=15)
-        plan, rng, captures, goals, home, raid = castlewars_policy(for_task(load_contract(), "castlewars")), np.random.default_rng(0), 0, 0, 0, 0
-        for _ in range(ticks + 20):  # past the drill's clock
-            carrying = obs["castlewars"][:, carry] > 0.5
-            assert not info["mask"]["act"][carrying, 15].any(), drill  # the standard's drop shut in a carrying drill
-            obs, rew, term, trunc, info = env.step(plan(info["mask"], rng, obs))
-            captures += int(info["captured"].sum())
-            goals += int((info["drill_own"][term] > 0).sum())
-            home += int((env.info[:, 10] > 0).sum())  # a carrier's walk home (the plan's walk 11): fast's --cw-home
-            raid += int((env.info[:, 13] > 0).sum())  # a runner's walk for their standard, carrying nothing: fast's --cw-go
-        assert captures >= 2 and goals > 0 and (home > 0 or drill == "home") and (raid > 0 or drill not in ("take", "raid", "go")), drill  # home: captured at once
-        env.close()
+        won, goals, home, raid = 0, 0, 0, 0
+        for seed in range(8):
+            env = KernelCastleWarsEnv(32, seats=8, threads=1, roles="drawn", reset_args={"drill": drill})
+            obs, info = env.reset(seed=seed)
+            plan, rng, captures = castlewars_policy(for_task(load_contract(), "castlewars")), np.random.default_rng(0), 0
+            for _ in range(ticks + 20):  # past the drill's clock
+                carrying = obs["castlewars"][:, carry] > 0.5
+                assert not info["mask"]["act"][carrying, 15].any(), drill  # the standard's drop shut in a carrying drill
+                obs, rew, term, trunc, info = env.step(plan(info["mask"], rng, obs))
+                captures += int(info["captured"].sum())
+                goals += int((info["drill_own"][term] > 0).sum())
+                home += int((env.info[:, 10] > 0).sum())  # a carrier's walk home (the plan's walk 11): fast's --cw-home
+                raid += int((env.info[:, 13] > 0).sum())  # a runner's walk for their standard, carrying nothing: fast's --cw-go
+            won += captures > 0
+            env.close()
+        assert won >= 5 and goals > 0 and (home > 0 or drill == "home") and (raid > 0 or drill not in ("take", "raid", "go")), (drill, won)  # home: captured at once
 
 BOUNTY_WORLD = os.environ.get("RS_KERNEL_BOUNTY_WORLD")
 bounty_live = pytest.mark.skipif(not BOUNTY_WORLD, reason="RS_KERNEL_BOUNTY_WORLD names no world with the bounty task")

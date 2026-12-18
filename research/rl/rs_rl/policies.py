@@ -232,22 +232,32 @@ class MacroBaseline:
 
 def castlewars_policy(contract: dict):
     """The go-and-take plan (r21-cw-selfplay's opponent, rl-meas/r21/castlewars/eval_cw.py's): go for the enemy's standard
-    (home with it), the standard act whenever it opens, a melee swing at a focus that is near on its floor, food when
-    below half its hitpoints, the respawn room's bandages when it carries none."""
+    (home with it), or for its own while that is away from its stand (into its castle with it, which sends it home); the
+    standard act whenever it opens; a melee swing only at an enemy carrying a standard in view or, where its walk is shut (frozen, or no way there),
+    at a focus within two tiles; food when below half its hitpoints, the respawn room's bandages when it carries none. A
+    seat on its way runs past the enemies beside it: one that stops to trade blows by the enemy's door never gets in, and
+    with both standards away from their stands no capture is open until one comes back."""
     cols = next(e["columns"] for e in contract["observation"] if e["name"] == "castlewars")
-    slot = [[i for i, c in enumerate(cols) if c[:1] == "p" and c.split("_", 1)[0][1:].isdigit() and c.endswith(f"_{x}")] for x in ("focus", "distance")]
-    room, bandages = cols.index("respawn_room"), cols.index("bandages")
+    slot = [[i for i, c in enumerate(cols) if c[:1] == "p" and c.split("_", 1)[0][1:].isdigit() and c.endswith(f"_{x}")]
+            for x in ("focus", "distance", "present", "teammate", "carrying")]
+    room, bandages, theirs, own, safe = (cols.index(c) for c in ("respawn_room", "bandages", "carrying_theirs", "carrying_own", "own_safe"))
 
     def act(mask: dict, rng: np.random.Generator, obs: dict) -> np.ndarray:
         heads = list(mask)
         n = len(mask["attack"])
         out = np.zeros((n, len(heads)), np.int32)
         cw = obs["castlewars"]
-        near = ((cw[:, slot[0]] > 0.5) & (cw[:, slot[1]] * 32 <= 2)).any(1)
-        melee = near & (mask["attack"][:, 3] > 0) & (mask["melee"][:, 1] > 0)
+        focus, present, mate, carries = (cw[:, slot[k]] > 0.5 for k in (0, 2, 3, 4))
+        near = (focus & (cw[:, slot[1]] * 32 <= 2)).any(1)
+        carrier = present & ~mate & carries & (mask["target"][:, 1:] > 0)
+        empty = (cw[:, theirs] < 0.5) & (cw[:, own] < 0.5)
+        way = np.where(cw[:, own] > 0.5, 12, np.where(empty & (cw[:, safe] < 0.5) & (mask["walk"][:, 13] > 0), 13, 11))
+        going = mask["walk"][np.arange(n), way] > 0
+        melee = empty & (carrier.any(1) | near & ~going) & (mask["attack"][:, 3] > 0) & (mask["melee"][:, 1] > 0)
+        out[:, heads.index("target")] = np.where(melee & carrier.any(1), carrier.argmax(1) + 1, 0)
         out[:, heads.index("attack")] = np.where(melee, 3, 0)
         out[:, heads.index("melee")] = np.where(melee, 1, 0)
-        out[:, heads.index("walk")] = np.where(melee, 0, np.where(mask["walk"][:, 11] > 0, 11, 0))
+        out[:, heads.index("walk")] = np.where(melee | ~going, 0, way)
         hurt = obs["self"][:, 0] < 0.5 * obs["self"][:, 1]
         out[:, heads.index("food")] = np.where(hurt & (mask["food"][:, 1] > 0), 1, 0)
         bandage = (cw[:, room] > 0.5) & (cw[:, bandages] < 0.05) & (mask["act"][:, 2] > 0)
