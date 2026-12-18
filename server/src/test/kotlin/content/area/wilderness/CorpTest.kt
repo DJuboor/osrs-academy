@@ -197,4 +197,31 @@ class CorpTest {
         assertTrue(RegionManager.isTeleportPermitted(at), "$at is blocked; x 2966-2986, y 4390 down to 4378:\n${near()}")
         assertTrue(CorpAreaController.borders.insideBorder(at), "inside the lair")
     }
+
+    @Test fun aFamiliarInHisLairLastsItsTicksThenHeDevoursItAndHealsAQuarterOfItsHitpoints() {
+        content.skill.summoning.PackYakNPC().newInstance(null)
+        TestUtils.getMockPlayer("corp-devour").use { p ->
+            // Given the beast down 300 hitpoints and a pack yak out beside its owner in his lair
+            val (npc, corp) = corp()
+            npc.skills.lifepoints -= 300
+            p.location = lair.transform(-8, 0, 0)
+            p.skills.setStaticLevel(Skills.SUMMONING, 99); p.skills.setLevel(Skills.SUMMONING, 99)
+            p.inventory.add(Item(12093, 1)); p.familiarManager.summon(Item(12093), false)
+            val yak = p.familiarManager.familiar
+            fun tick() { core.game.world.GameWorld.ticks++; corp.tick(npc) }
+            // When it leaves his lair before its time is up and comes in again, its count starts over
+            repeat(CorporealBeastNPC.DEVOUR_TICKS) { tick() }
+            val inside = yak.location
+            yak.location = lair.transform(-40, 0, 0); tick()
+            yak.location = inside
+            // and he ticks DEVOUR_TICKS times, then once more
+            repeat(CorporealBeastNPC.DEVOUR_TICKS) { tick() }
+            assertTrue(p.familiarManager.hasFamiliar(), "still out after its ticks")
+            tick()
+            // Then it is gone and he heals a quarter of its hitpoints
+            assertTrue(!p.familiarManager.hasFamiliar(), "devoured")
+            assertEquals(npc.skills.maximumLifepoints - 300 + yak.skills.lifepoints / 4, npc.skills.lifepoints)
+            npc.clear()
+        }
+    }
 }
