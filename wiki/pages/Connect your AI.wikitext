@@ -45,7 +45,7 @@ One of you plays a character at a time, and you always come first.
 * Time and experience your character gains with an AI at the controls in the client is counted and shown on the hiscores, as the Co-pilot's is.
 
 == More than one character ==
-One account holds up to 50 characters, each on one world, named ''name@world'': ''zander@express'' and ''zander@normal'' are two characters. The same token plays every one of them, on every world, through the one address: your AI asks for '''characters''' to see them all (world, combat and total level, and who is driving each: you, your AI or nobody) and names the one it means, for example ''"log in bob@normal and mine iron"''. A name you have on one world only needs no world; one you have on several, your AI asks you which. It can make a new character on a world with '''create_character''' (15 new a day), and can play up to ten of them at once, fewer as the world fills (three when it is nearly full). Each character has its own turn at the controls, as above.
+One account holds up to 50 characters, each on one world, named ''name@world'': ''zander@express'' and ''zander@normal'' are two characters. The same token plays every one of them, on every world, through the one address: your AI asks for '''characters''' to see them all (world, combat and total level, and who is driving each: you, your AI or nobody) and names the one it means, for example ''"log in bob@normal and mine iron"''. A name you have on one world only needs no world; one you have on several, your AI asks you which. It can make a new character on a world with '''create_character''' (15 new a day), in an [[Ironman|Iron Man]] mode where the world has them, as the Magic Tutor offers on Tutorial Island: for a [[Ironman#Group Iron Man|Group Iron Man]] it names the group, which the character starts (inviting the names of the others) or joins if it was invited, as each character is made, or '''create_group''' makes two to five of your characters as one group at once; '''group_ironman''' then shows the group and its storage, and '''bank_deposit''' and '''bank_withdraw''' use the storage with side ''group''. It can play up to ten of them at once, fewer as the world fills (three when it is nearly full). Each character has its own turn at the controls, as above.
 
 A character you made before accounts held several joins yours on the website's Account page (or the Connect page's '''Link character''') with its own name and password, once. No AI can delete a character: you do that yourself on the website's Account page, with your password and the character's name typed out.
 
@@ -63,7 +63,7 @@ A character you made before accounts held several joins yours on the website's A
 |-
 | Bank, shop and trade || bank, bank_deposit, bank_withdraw, shop, shop_buy, shop_sell, trade, duel, and the Grand Exchange's ge_offer, ge_status, ge_collect, ge_abort, ge_book, ge_select, ge_history
 |-
-| Talk to people || chat, pm, friends, clan, group, player_option
+| Talk to people || chat, pm, friends, clan, group, group_ironman, player_option
 |-
 | Look things up || lookup, wiki, places, price, value, quests, quest_helper, diary
 |-

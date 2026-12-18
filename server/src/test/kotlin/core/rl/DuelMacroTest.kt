@@ -165,6 +165,18 @@ class DuelMacroTest {
         assertEquals(open, DuelMacro.masks(a, side)["melee"], "the same melee options without it")
     }
 
+    /** PvP armour closes no set when a hit wears it: a loadout's Morrigan's fights as its "(deg)" twin, so the ranged set stays held. */
+    @Test fun pvpArmourAHitWearsClosesNoSet() = duel {
+        content.item.PVPEquipmentRegister().newInstance(null)
+        val text = "stats=1,78,1,99,99,70,94;sets=9185,11283,10499,6585,13870,13873,7462,13876,3105,6733;items=;food=385x16;combo=3144x4;pots=0,0,2,1,3,2;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x60;runes=0;book=modern;quests="
+        tool("env_reset", "players" to listOf(A, B), "task" to "duel_macro_mixed", "seed" to 4L, "kits" to listOf(text, "pure"))
+        val a = p(A)
+        val hit = core.game.node.entity.combat.BattleState(p(B), a); hit.estimatedHit = 5
+        a.onImpact(p(B), hit)
+        assertTrue(worn(a, 13872), "the body worn as a hit leaves it")
+        assertEquals(1, DuelMacro.masks(a, Duel.begin(a, p(B), Duel.kit(text)!!, Duel.kit("pure")!!))["attack"]!![2], "the ranged attack open")
+    }
+
     /** Food, a brew and a karambwan in one step (the triple eat's order), and the overhead: what each head names, at once. */
     @Test fun eatingDrinkingAndTheOverheadDoWhatTheySay() = duel {
         val r = reset(5L)

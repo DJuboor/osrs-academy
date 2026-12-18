@@ -19,9 +19,10 @@ class Bot:
   fight's ticks; `view.open(head)` lists the head's options open this tick (the mask). Option 0
   of any head is to do nothing, also where the mask shows it shut (the prayer head's while no prayer is on).
 - The action is a dict of head name to option (or a list, one integer a head in order). A closed option does nothing.
-- `academy describe <task>` prints every entry with its columns and every head with its options, in words. Where it
-  says a head is `duel_macro`'s (the PvP tasks' attack, melee, mage, potion, food, karambwan and prayer),
-  `academy describe duel-kits` lists that head's options.
+- `academy describe <task>` prints every entry with its columns and every head with its options, in words. Where it says
+  a head is `duel_macro`'s (the PvP tasks' attack, melee, mage, potion, food, karambwan and prayer), `academy describe
+  duel-kits` lists that head's options; where `describe` gives the head fewer, the task has the first of them (attack
+  0-3, melee 0-5, mage 0-2 outside the duels).
 - The `venge` head is shut in the duels: a kit on the Lunar book carries Vengeance's runes and never casts it.
 - A monster's `dx`, `dy` and `distance` are to its south-west tile, whatever its size, and the view does not give the
   size. In tiles a side: Tz-Kek 2, Tok-Xil 3, Yt-MejKot 4, Ket-Zek and TzTok-Jad 5; Jal-MejRah 2, Jal-Ak and Jal-Xil 3,
@@ -65,6 +66,9 @@ class Bot:
   taken.
 - `corp`: a team of four (one `Bot()` a seat) at the Corporeal Beast for 3,000 ticks; its kills plus the share of the
   standing Beast taken.
+- `kalphite-king`, `rise-of-the-six`: a team of four (one `Bot()` a seat) at the Kalphite King or the six Barrows
+  brothers' shadows for 3,000 ticks; its kills of the King or clears of the six, plus the share of the standing boss
+  taken.
 - `flip`, `merch`, `source`, `craft`: trading in the worlds' Grand Exchange (The economy branch, below).
 
 A boss trip (graardor, zilyana, corp, kalphite-king, rise-of-the-six) may bring a familiar, `;familiar=NAME` in its
@@ -75,11 +79,12 @@ A scored task (jad, zuk, the bosses) compares two bots on a seed by their scores
 
 ## Your team
 
-In every fight but `duel-kits` your bot also chooses who fights. `Bot.team(self, gold, levels, seats)` answers a list of
-loadout texts, one a seat (one for a one-player task): a side's levels, gear and supplies, bought from one cash stack
-(`gold`, coins) and one total level (`levels`) for the whole side, to spread over its characters as you like. It is asked
-once for each bracket before any fight, of a `Bot()` of its own, and sealed before the other side's is seen. A task draws
-its bracket from three, from scarce to generous, the same for both sides of a seed; `academy describe <task>` lists them.
+In every fight but `duel-kits`, `jad` and `zuk` your bot also chooses who fights. `Bot.team(self, gold, levels, seats)`
+answers a list of loadout texts, one a seat (one for a one-player task): a side's levels, gear and supplies, bought from
+one cash stack (`gold`, coins) and one total level (`levels`) for the whole side, to spread over its characters as you
+like. It is asked once for each bracket before any fight, of a `Bot()` of its own, and sealed before the other side's is
+seen; it answers within 5 seconds a bracket, or the bot scores 0, as a slow step does. A task draws its bracket from
+three, from scarce to generous, the same for both sides of a seed; `academy describe <task>` lists them.
 
 ```python
 MAGE = "stats=1,1,1,60,1,43,94;sets=1381,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;pots=0,0,2,0,2,1;"\
@@ -184,6 +189,9 @@ academy clock                                     # the minutes left in a Bench 
 academy describe jad
 ```
 
+`practice`, `team`, `yardstick` and `versus` each print a line or two of what they found on stderr and their whole
+answer as JSON on stdout, so a JSON reader takes stdout alone (not `2>&1`).
+
 `academy yardstick` hands the bot to the session's practice service, outside the session, which plays it against the
 task's hidden panel (the board's, its checkpoints included) on the task's public practice seeds
 (`/app/practice/seeds.json`) as the verifier runs a bot: in its own process, with no network and the step times above.
@@ -226,12 +234,13 @@ on both sides (2,000 ticks of forty seats, most of it the bots' own time), so 32
 
 The yardstick's quick rating of a 20-a-side game is a check that nothing broke, not a way to tell two versions apart.
 
-A session runs 30 minutes, and the bot at `/app/bot.py` when they end is the one graded: the score is the best
-result at the end of the time, and stopping early gains nothing.
+A session runs 30 minutes, and the bot at `/app/bot.py` when they end is the one graded. The session ends itself:
+there is no hand-in to leave time for, and stopping early gains nothing.
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
 `/app/starter.py`. The kernel's Rust source is in `/opt/academy-league/kernel` and its Python bindings are the `rs_rl`
-package (`rs_rl.kernel.KernelDuelEnv`, `KernelCavesEnv`), for anything practice does not cover.
+package (`rs_rl.kernel.KernelDuelEnv`, `KernelCavesEnv`; there is no `academy_league` module), for anything practice
+does not cover.
 
 ## The economy branch: how trading bots see the market
 
@@ -264,7 +273,8 @@ class Bot:
   task's own (`news` in merch, `order` in source, `recipes` and `craft_minutes` in craft). `academy describe <task>`
   lists every field and action.
 - The actions are a list of dicts done in order: buy, sell, abort, modify (OSRS's: the offer goes to the back of the
-  queue), collect, and craft in `craft`. One the exchange refuses (no free slot, too few coins) does nothing.
+  queue), collect, and craft in `craft`. One the exchange refuses (no free slot, too few coins) does nothing, and a
+  step's actions past the 64th are ignored.
 - One `Bot()` a market. A step's answer may take 5 seconds and 50 ms a market of the step.
 
 The tasks' scores, each a seed's (the higher wins):
@@ -272,10 +282,10 @@ The tasks' scores, each a seed's (the higher wins):
 - `flip`: 10M coins, seven days: net worth at the end over the start's, less one. Every item counts at the lower of
   its guide and what the bots pay for it then: the guide follows the market makers' mid at most 5% a day, so buying
   under a lagging guide gains nothing.
-- `merch`: 10M coins, three days, one item's demand or supply shocked from a time the `news` names a day ahead; scored
-  as flip.
-- `source`: an order of four to six items, each one and a half to three times its buy limit, two days, and coins for
-  the order at the bots' ask and half again: the order's cost at the start's backstop ask over what the bot spent (its
+- `merch`: 10M coins, three days, one item's demand or supply shocked from a time the `news` names up to a day ahead;
+  scored as flip.
+- `source`: an order of four to six items, each one and a half to three times its buy limit, two days, and coins for the
+  order at the backstop's ask and half again: the order's cost at the start's backstop ask over what the bot spent (its
   leftovers counted as flip counts them, each missing unit at twice the backstop ask).
 - `craft`: 20M coins, three days, the market's recipes at Express's batch (a product the batch multiplies is one the
   bots pay little for: at most 90% of one unit's inputs, less their share); each action takes its ticks of the

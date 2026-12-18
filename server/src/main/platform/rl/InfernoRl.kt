@@ -252,7 +252,7 @@ object InfernoRl {
             1 -> { p.properties.attackStyle = WeaponInterface.AttackStyle(WeaponInterface.STYLE_RAPID, WeaponInterface.BONUS_RANGE); did.add("rapid") }
             2 -> { p.properties.attackStyle = WeaponInterface.AttackStyle(WeaponInterface.STYLE_LONG_RANGE, WeaponInterface.BONUS_RANGE); did.add("longrange") }
         }
-        // its gear, food and potions; a click of theirs takes the attack off, which starts again at the step's end
+        // its gear, food and potions; a click of theirs takes the attack off: its own click goes in behind them
         val was = p.properties.combatPulse.let { if (it.isAttacking) it.getVictim() as? NPC else null }
         val clicked = kit != null && LoadoutHeads.outfit(a, p, kit, ::head, did)
         fun book(t: PrayerType) = if (kit == null) t else content.skill.prayer.AncientCurses.inOpenBook(p, t)
@@ -286,7 +286,7 @@ object InfernoRl {
         if (kit != null && k <= SLOTS) {
             val n = f.slots.getOrNull(k - 1)?.takeIf { alive(it) }
             if (LoadoutHeads.cast(a, p, kit, head("cast"), n, did)) return did.joinToString(", ")
-            if (clicked) { kit.again = n ?: was; return did.joinToString(", ") }
+            if (clicked) { (n ?: was)?.let { a.send(core.net.packet.`in`.Packet.PlayerAttack(p, it)) }; return did.joinToString(", ") }
         }
         if (k in 1..SLOTS) {
             val n = f.slots.getOrNull(k - 1)?.takeIf { alive(it) && !it.isInvisible }
@@ -306,7 +306,6 @@ object InfernoRl {
         e.steps++; e.ticks += stepTicks
         val info = linkedMapOf<String, Any?>("did" to did, "steps" to e.steps, "ticks" to e.ticks, "events" to kinds)
         if (p == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
-        f.kit?.let { LoadoutHeads.settle(p, it, dead(p)) }
         look(f, p)
         val killed = Inferno.killCount(p) > f.kc
         val z = f.zuk

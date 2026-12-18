@@ -137,7 +137,10 @@ def score(task: str, infos: list[dict], kills: float = 0.0) -> float | None:
     if ARENAS[task].kind != "score":
         return None
     f = [i.get("fight") or {} for i in infos]
-    standing = [1.0 - x["boss_left"] for x in f if 0.0 < float(x.get("boss_left", 0.0)) <= 1.0]
+    # the boss's share left at the end: a seat's fight's at its episode's end, else its last step's (a team's trip ends
+    # with its seats' episodes still going, as the grader reads info[10] of a seat still in it)
+    left = [float((x or i).get("boss_left", 0.0)) for x, i in zip(f, infos)]
+    standing = [1.0 - x for x in left if 0.0 < x <= 1.0]
     if task in ("jad", "zuk"):
         x = f[0]
         return dungeon_score(task, float(bool(x.get("killed"))), float(x.get("ticks", 0)), float(x.get("waves_cleared", 0)),

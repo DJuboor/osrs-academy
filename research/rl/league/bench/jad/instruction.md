@@ -12,11 +12,12 @@ answers one action (attack, pray, boost, eat or drink, move).
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py jad`. The kernel
   (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
-- Rate the bot as grading rates it: `academy yardstick /app/bot.py jad` hands it to a practice service outside this
-  environment (the panel's code never enters it), which plays it against the hidden panel on the task's public practice
-  seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel member's record
-  against it and the task's measurement. `academy versus baseline /app/bot.py jad` plays it against the baseline alone,
-  head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that there.
+- Rate the bot as the board rates it: `academy yardstick /app/bot.py jad` hands it to a practice service outside this
+  environment (the panel's code never enters it), which plays it against the hidden panel and the RL league's
+  checkpoints on the task's public practice seeds and answers with the rating the board computes (grading's own, the
+  session's reward, plays the panel without the checkpoints), its interval (the baseline at 1000), each panel member's
+  record against it and the task's measurement. `academy versus baseline /app/bot.py jad` plays it against the baseline
+  alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that there.
 - `academy versus /app/old.py /app/bot.py jad` says whether a change made the bot better: two of your bots
   head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 190 jad
@@ -40,6 +41,7 @@ outside its folder, opens a socket or starts a program scores 0. Only the one fi
 needs in it. At run time it has the Python standard library and numpy; weights or tables go inline in the file, which
 has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
-Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
-run out. Go on improving it until then: you are not done while `academy clock` shows time left. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
-throughout.
+Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
+Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
+`/app/bot.py` throughout.

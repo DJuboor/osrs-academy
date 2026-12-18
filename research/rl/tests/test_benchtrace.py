@@ -1,7 +1,7 @@
 """A Bench session to read (rs_rl.benchtrace): its transcript short, the bot's code never in it, no secret either."""
 import json
 
-from rs_rl.benchtrace import one_line, scrubbed, spans, transcript
+from rs_rl.benchtrace import census, one_line, scrubbed, spans, transcript
 
 YARDSTICK = ('rated 813 (780-850) on 128 public seeds, the baseline at 1000; measured 21% completed (the baseline 59% completed)\n'
              '{\n "rating": 812.7,\n "against_baseline": {"won": 29}\n}\n\n[stdout]\nrated 813 ...')
@@ -103,3 +103,16 @@ def test_no_token_or_key_reaches_the_trace():
     # Then none of them is written
     assert TOKEN not in text and "sk-ant-" not in text and "sk-or-v1" not in text and "Zq7Zq7" not in text
     assert "ANTHROPIC_API_KEY=[redacted]" in text
+
+
+def test_a_sessions_census_says_when_it_wrote_measured_and_stopped_and_what_failed_most():
+    # Given a session that fails one import twice and a command once, between its write, its measurement and its hand-in
+    t = trajectory()
+    t["steps"][4:4] = [step(7, "05:00", "", [("Bash", {"command": "python -c 'import academy_league'"})] * 2,
+                            ["Traceback (most recent call last):\n  File x\nModuleNotFoundError: No module named 'academy_league'"] * 2),
+                       step(8, "06:00", "", [("Bash", {"command": "academy nope"})], ["[error] tool reported failure"])]
+    t["steps"][-3]["observation"]["results"][0]["extra"] = {"tool_result_is_error": True}
+    got = census(t)
+    # Then its marks are seconds from the start, the clock's last reading, and its failures, the most repeated first
+    assert got["first"] == {"bot": 30, "yardstick": 60, "versus": None, "practice": None} and got["stopped"] == 822 and got["left"] == 29.9
+    assert got["failed"] == 3 and got["repeated"] == [("ModuleNotFoundError: No module named 'academy_league'", 2), ("academy nope", 1)]

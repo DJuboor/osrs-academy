@@ -82,11 +82,14 @@ def test_a_score_task_is_scored_as_the_grader_scores_it():
     caves = [{"success": False, "fight": {"killed": False, "goal_left": 0.25, "ticks": 9000, "waves_cleared": 62}}]
     inferno = [{"success": False, "fight": {"killed": False, "zuk_left": 1.0, "ticks": 30000, "waves_cleared": 34}}]
     team = [{"fight": {"boss_left": 0.6}}, {"fight": {"boss_left": 0.6}}, {}, {}]
+    # a team's trip ended with its seats' episodes going: no info.fight, the boss's share left in each step's info
+    trip = [{"boss_left": 0.75}, {"boss_left": 0.75}, {"boss_left": 0.75}, {"boss_left": 0.75}]
     # Then each is the kernel's score: the kills and the share dealt of the one standing; a dungeon's kill 2 and the budget
     # left, a failed run its waves cleared and the boss's share dealt over the waves; a team's kills
     assert abs(score("zilyana", zil) - 1.467) < 1e-9 and score("zuk", zuk) == 2.5 and score("jad", jad) == 3.0
     assert abs(score("jad", caves) - 62.75 / 63) < 1e-9 and abs(score("zuk", inferno) - 34 / 69) < 1e-9
     assert abs(score("kalphite-king", team, kills=2) - 2.4) < 1e-9 and score("duel-kits", [{}, {}]) is None
+    assert abs(score("corp", trip, kills=3) - 3.25) < 1e-9 and score("corp", [{"boss_left": 0.0}] * 4, kills=3) == 3.0
 
 
 def test_a_run_brings_each_sides_sealed_team_and_says_what_it_is_worth():

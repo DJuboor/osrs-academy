@@ -209,6 +209,8 @@ pub enum Packet {
     /// a spell (loadout::spell's numbering) clicked on a monster (its key), Vengeance's button
     Cast(i32, i32),
     Venge,
+    /// the Attack click on the monster of a key (Packet.AttackClick)
+    Attack(i32),
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -273,8 +275,6 @@ pub struct Fight {
     pub shots: Vec<Shot>,
     /// the count of entries into a chunk (Soft::seq)
     pub entries: u32,
-    /// a loadout head's click took the attack off: the monster it goes back to at the step's end (its key, -1 none)
-    pub again: i32,
     pub cfg: Cfg,
     pub rotation: i32,
     /// the player's fc_wave: the wave last brought (0 the first)
@@ -334,7 +334,7 @@ impl Fight {
     pub fn new(rolls: i64, index: i64, cfg: Cfg) -> Fight {
         let seed = rolls.wrapping_mul(1_000_003).wrapping_add(index * 16);
         let mob = Mob { key: 0, id: 0, size: 1, hp: 0, max: 1, w: Walker::new(0, 0), c: Combat::default(), distracted: false, minions: false, healed_last: false, swing: [-1; 3], met: [-1; 2], died: -1, restore: 0, soft: Soft::default() };
-        Fight { p: kit().start, lo: kit().clone(), kit: None, pool: None, drawn: -1, shots: Vec::new(), entries: 0, again: -1, mobs: [mob; MOBS], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), d: JavaRandom::new(mix(seed + 2)),
+        Fight { p: kit().start, lo: kit().clone(), kit: None, pool: None, drawn: -1, shots: Vec::new(), entries: 0, mobs: [mob; MOBS], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), d: JavaRandom::new(mix(seed + 2)),
             q: crate::duel::Line::new(Pulse::Hit(0)), packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); HITS], cfg, rotation: -1, wave: 0, next_wave: 0, start: 1, steps: 0, ticks: 0,
             done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0, goal_hp: 0, goal_max: 1, goal: false, seen: 0, wave_at: 0, cleared: 0, doses: 0, food: 0, drank: 0, ate: 0, drained: 0.0, swings: 0, met: 0, met_at: -1,
             dealt_total: 0, kills: 0, taken: 0, step_kills: 0, died_at: -1, ev: [0.0; 6], last_hp: -1, pending: 0, pending_at: 0, scene: (32, 32), taken_by: [0; 8], tape: None }
@@ -410,7 +410,6 @@ impl Fight {
         self.packets = crate::duel::Line::new(Packet::Walk(0, 0));
         self.hits = [Hit::default(); HITS];
         self.shots.clear();
-        self.again = -1;
         self.start = if self.next_wave > 0 {
             self.next_wave
         } else if self.cfg.wave_hi > self.cfg.wave_lo {
@@ -1204,6 +1203,7 @@ impl Fight {
                 }
                 Packet::Cast(spell, key) => self.cast(spell, key),
                 Packet::Venge => if self.p.can_venge(tick) { self.p.venge(tick, self.cfg.xp) },
+                Packet::Attack(key) => if self.mob(key).is_some_and(|k| self.alive(k)) { self.attack(key) },
             }
         }
         self.packets.shift(self.packets.len());
@@ -1495,7 +1495,7 @@ impl Fight {
             4 => if let Some((s, id)) = self.p.first_of(&BOOSTS) { self.packets.push(Packet::Item(s as u8, id)) },
             _ => {}
         }
-        // a gear, item, food or dose click's packet clears the attack the engine has under way: it starts again at the step's end
+        // a gear, item, food or dose click's packet clears the attack the engine has under way: its own click goes in behind them
         let was = if self.p.attacking() { self.p.c.victim } else { -1 };
         let mut clicked = false;
         if !self.lo.own {
@@ -1562,7 +1562,10 @@ impl Fight {
                 return; // the cast is the tick's click on the monster
             }
             if clicked {
-                self.again = if key > 0 { key } else { was };
+                let to = if key > 0 { key } else { was };
+                if to > 0 {
+                    self.packets.push(Packet::Attack(to)); // behind the clicks that clear it
+                }
                 return;
             }
         }
@@ -1602,10 +1605,6 @@ impl Fight {
     pub fn settle(&mut self) -> Out {
         self.steps += 1;
         self.ticks += 1;
-        let again = std::mem::replace(&mut self.again, -1);
-        if again > 0 && !self.p.dead && !(self.p.attacking() && self.p.c.victim == again) && self.mob(again).is_some_and(|k| self.alive(k)) {
-            self.attack(again);
-        }
         self.lo.refresh(&mut self.p);
         self.look();
         let now = self.goal_now();

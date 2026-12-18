@@ -367,6 +367,7 @@ object Account {
         val dir = File(ServerConstants.PLAYER_SAVE_PATH ?: "data/players")
         File(dir, "$k.json").delete(); File(dir, "$k.json.bak").delete() // the save and the one generation the saver keeps
         Hiscores.forget(k)
+        content.system.groupironman.GroupIronman.forget(k) // its name, free for another, joins no group by it
         // its offers, kill logs, milestones and play logs here go too (the login and its uid stay until its last world)
         Erasure.forget(k, try { GameWorld.authenticator.storageProvider.getAccountInfo(k).uid } catch (e: Exception) { null })
         Characters.remove(k, Characters.here())

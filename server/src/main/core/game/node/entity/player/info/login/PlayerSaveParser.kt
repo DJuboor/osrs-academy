@@ -42,6 +42,8 @@ class PlayerSaveParser(val player: Player) {
         if (!JSON.exists() && !player.isArtificial && platform.beta.Beta.on) platform.beta.Beta.seed(player.name)
         if (!JSON.exists()) {
             log(this::class.java, Log.WARN,  "Couldn't find save file for ${player.name}, or save is corrupted.")
+            // academy: a character made with an Iron Man mode (create_character) arrives in it (platform.agent.Tutorial.arrive)
+            if (!player.isArtificial) platform.agent.Tutorial.arrive(player)
             read = false
             return
         }

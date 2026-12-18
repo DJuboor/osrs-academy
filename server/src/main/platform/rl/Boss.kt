@@ -2173,6 +2173,9 @@ object Boss {
         ev[0] = dealtBoss / 50.0; ev[1] = dealtMinions / 50.0; ev[2] = taken / 50.0; ev[3] = kills.toDouble(); ev[4] = ate.toDouble(); ev[5] = drank.toDouble(); ev[6] = stepTicks / 8.0
         info["success"] = killed; info["return"] = e.returned; info["parts"] = parts
         info["dealt"] = dealtBoss; info["dealt_share"] = share; info["taken"] = taken
+        // the boss's hitpoints left as a share every step, as the kernel's info[10] (a team's trip outlasts its seats' episodes: its
+        // score reads the boss standing at the trip's end, rs_rl.confirm.score)
+        info["boss_left"] = remaining(f)
         // what a trainer's dense terms read (rs_rl.boss: --prayer-reward, --damage-scale, --taken-scale): the step's prayer correctness
         val pr = p.getAttribute<DoubleArray?>(PRAYED, null)
         info["shape"] = linkedMapOf("protected" to (pr?.get(0) ?: 0.0))
