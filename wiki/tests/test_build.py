@@ -297,3 +297,5 @@ def test_a_server_without_ai_play_says_no_word_of_it_on_any_page_or_quick_guide(
         if found := AI_WORDS.findall(GAME_AGENTS.sub("", shown)):
             said[title] = found
     assert not said, said
+    # and the build hands the world's switch to the guides it renders, as this test does
+    assert "lambda n: icon_ids.get(norm(n)), ai_play=ai_play)" in (build.WIKI / "site/build.py").read_text()

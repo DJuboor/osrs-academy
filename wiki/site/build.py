@@ -718,7 +718,7 @@ def main() -> None:
         if guides.MARK in r.html:
             slug, g = next((q, g) for q, (gt, g) in guide_of.items() if gt == t)
             r.html = re.sub(r"<p>\s*" + re.escape(guides.MARK) + r"\s*</p>|" + re.escape(guides.MARK),
-                            lambda _: guides.render_html(g, title_of, lambda n: icon_ids.get(norm(n))), r.html)
+                            lambda _: guides.render_html(g, title_of, lambda n: icon_ids.get(norm(n)), ai_play=ai_play), r.html)
             if t.removesuffix("/Quick guide") not in verified:
                 r.html = ('<div class="messagebox"><b>Unverified: this guide has not yet been walked end to end by the '
                           'model-free harness, so a step may be wrong.</b></div>') + r.html
