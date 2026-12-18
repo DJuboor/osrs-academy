@@ -137,7 +137,7 @@ TASKS: dict[str, tuple[type, str, str]] = {
 
 PLAN = "plan"  # --kick castlewars=plan: the scripted go-and-take plan on the runner seats (cw_plan)
 BOT = "bot"  # --kick TASK=bot: the panel bot's choices on the learner's own seats (the task's --bot and --bot-teach: rs_rl.fast.Bots)
-CW_AT = sum(n for _, n in CW_OBS[:-1])  # the castlewars entry's place in its rows
+CW_AT = sum(n for _, n in CW_OBS[:[e for e, _ in CW_OBS].index("castlewars")])  # the castlewars entry's place in its rows
 
 
 @functools.cache

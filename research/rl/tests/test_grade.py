@@ -210,10 +210,10 @@ def test_a_reference_checkpoint_that_does_not_load_is_failed_with_the_reason(tmp
 
 @kernel
 def test_a_boss_trips_seats_fight_in_the_teams_their_bot_brings():
-    # Given a corp bot that brings its first bracket's anchor with a pack yak for a unicorn, and one that brings none
-    gold, levels = byok.BRACKETS["corp"][0]
+    # Given a corp bot that brings its second bracket's anchor (the first with a familiar) with a bunyip for its pack yak
+    gold, levels = byok.BRACKETS["corp"][1]
     anchor = byok.anchor("corp", gold, levels)
-    mine = [t.replace("familiar=unicorn", "familiar=bunyip") for t in anchor]
+    mine = [t.replace("familiar=yak", "familiar=bunyip") for t in anchor]
     told = []
 
     class Bot:
